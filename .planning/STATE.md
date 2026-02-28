@@ -1,3 +1,17 @@
+---
+gsd_state_version: 1.0
+milestone: v1.0
+milestone_name: milestone
+status: unknown
+stopped_at: Completed 01-foundation/01-03-PLAN.md
+last_updated: "2026-02-28T19:29:36.112Z"
+progress:
+  total_phases: 1
+  completed_phases: 1
+  total_plans: 3
+  completed_plans: 3
+---
+
 # Project State: Futbold
 
 ## Project Reference
@@ -5,7 +19,7 @@
 See: .planning/PROJECT.md (updated 2026-02-27)
 
 **Core value:** A manager can run their entire team — roster to results — in one place, with stats flowing in automatically from SubTime CSV exports and available to players without extra work.
-**Current focus:** Phase 1 - Foundation (Plan 2 complete, advancing to Plan 3)
+**Current focus:** Phase 1 - Foundation COMPLETE — advancing to Phase 2
 
 ---
 
@@ -13,7 +27,7 @@ See: .planning/PROJECT.md (updated 2026-02-27)
 
 | Phase | Name | Status | Plans |
 |-------|------|--------|-------|
-| 1 | Foundation | ◑ In Progress | Plan 2/3 complete |
+| 1 | Foundation | ● Complete | 3/3 plans complete |
 | 2 | Tournament & Match Structure | ○ Pending | — |
 | 3 | Stats & Standings | ○ Pending | — |
 | 4 | CSV Import Pipeline | ○ Pending | — |
@@ -23,10 +37,10 @@ See: .planning/PROJECT.md (updated 2026-02-27)
 
 ## Current Phase
 
-**Phase 1: Foundation**
+**Phase 1: Foundation — COMPLETE**
 - Plan 01: Project scaffold + DB schema — COMPLETE (054b7b8, c881d49)
 - Plan 02: Player REST API + JPA entities — COMPLETE (79379a3, 41f0d10, 2e1f872)
-- Plan 03: Roster UI (React) — NEXT
+- Plan 03: Roster UI (React) — COMPLETE (ebab0d8, ab62109, d547c4f)
 
 ---
 
@@ -40,6 +54,9 @@ See: .planning/PROJECT.md (updated 2026-02-27)
 - **ResponseStatusException pattern:** No custom exception classes — ResponseStatusException propagated from service, GlobalExceptionHandler converts to JSON. Clean and minimal.
 - **disabledWithoutDocker=true on @Testcontainers:** Docker Desktop not installed on dev machine. This attribute makes tests skip gracefully (7 SKIPPED, BUILD SUCCESS) rather than fail with IllegalState.
 - **DataIntegrityViolationException caught at service layer:** Unique constraint on jersey_number caught in PlayerService to return 409 Conflict, not 500 Internal Error.
+- **z.number() + valueAsNumber instead of z.coerce.number():** Zod v4 coerce types input as unknown, breaking FieldValues in @hookform/resolvers v5. Fix: z.number() schema + valueAsNumber on the HTML input.
+- **DataTable + Dialog + TanStack Query canonical UI pattern:** useQuery fetches, useMutation + invalidateQueries(['players']) refreshes — every future CRUD feature follows this.
+- **PositionBadge selected prop:** Badge toggle buttons in forms must pass selected={field.value.includes(pos)} to show ring indicator — discovered via human review of roster UI.
 
 ---
 
@@ -49,8 +66,7 @@ See: .planning/PROJECT.md (updated 2026-02-27)
 |-------|------|----------|-------|-------|
 | 01-foundation | 01 | 6min | 3 | 21 |
 | 01-foundation | 02 | 5min | 3 | 10 |
-
----
+| 01-foundation | 03 | 17min | 3 | 10 |
 
 ## Notes
 
@@ -61,5 +77,5 @@ See: .planning/PROJECT.md (updated 2026-02-27)
 
 ## Last Session
 
-- **Stopped at:** Completed 01-foundation/01-02-PLAN.md
-- **Timestamp:** 2026-02-28T04:43:00Z
+- **Stopped at:** Completed 01-foundation/01-03-PLAN.md (Phase 1 complete)
+- **Timestamp:** 2026-02-28T19:30:00Z

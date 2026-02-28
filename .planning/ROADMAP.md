@@ -10,7 +10,7 @@
 
 | # | Phase | Goal | Requirements | Success Criteria |
 |---|-------|------|--------------|-----------------|
-| 1 | 2/3 | In Progress|  | 4 |
+| 1 | Foundation | Manager can build and maintain the roster that everything else depends on | ROST-01, ROST-02, ROST-03, ROST-04 | 4 |
 | 2 | Tournament & Match Structure | Manager can organize the season — tournaments, matches, results, squads | TOUR-01, MTCH-01, MTCH-02, MTCH-03, MTCH-04 | 5 |
 | 3 | Stats & Standings | Manager can see what players did and how the team is performing | STAT-01, STAT-02, STAT-03, STAT-04, TOUR-02, TOUR-03 | 6 |
 | 4 | CSV Import Pipeline | Manager can import SubTime CSV and trust the stats land correctly | IMPT-01, IMPT-02, IMPT-03 | 3 |
@@ -26,12 +26,11 @@
 
 **Requirements:** ROST-01, ROST-02, ROST-03, ROST-04
 
-**Plans:** 2/3 plans executed
+**Status: COMPLETE** — 3/3 plans complete
 
-Plans (1/3 complete):
 - [x] 01-01-PLAN.md — Scaffold Spring Boot backend + React frontend + Flyway full schema
-- [ ] 01-02-PLAN.md — Player REST API (entity, service, controller, integration tests)
-- [ ] 01-03-PLAN.md — Roster UI (DataTable, PlayerForm, mutations, human verification)
+- [x] 01-02-PLAN.md — Player REST API (entity, service, controller, integration tests)
+- [x] 01-03-PLAN.md — Roster UI (DataTable, PlayerForm, mutations, human verification)
 
 **Success criteria:**
 1. Manager can add a new player with name, jersey number, position(s), and an optional photo
@@ -110,10 +109,10 @@ Plans (1/3 complete):
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| ROST-01 | Phase 1 | Pending |
-| ROST-02 | Phase 1 | Pending |
-| ROST-03 | Phase 1 | Pending |
-| ROST-04 | Phase 1 | Pending |
+| ROST-01 | Phase 1 | Complete |
+| ROST-02 | Phase 1 | Complete |
+| ROST-03 | Phase 1 | Complete |
+| ROST-04 | Phase 1 | Complete |
 | TOUR-01 | Phase 2 | Pending |
 | MTCH-01 | Phase 2 | Pending |
 | MTCH-02 | Phase 2 | Pending |

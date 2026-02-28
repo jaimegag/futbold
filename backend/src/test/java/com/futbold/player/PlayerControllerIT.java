@@ -1,0 +1,141 @@
+package com.futbold.player;
+
+import org.junit.jupiter.api.*;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.web.client.TestRestTemplate;
+import org.springframework.boot.test.web.server.LocalServerPort;
+import org.springframework.core.ParameterizedTypeReference;
+import org.springframework.http.*;
+import org.springframework.test.context.DynamicPropertyRegistry;
+import org.springframework.test.context.DynamicPropertySource;
+import org.testcontainers.containers.PostgreSQLContainer;
+import org.testcontainers.junit.jupiter.Container;
+import org.testcontainers.junit.jupiter.Testcontainers;
+
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+
+import static org.assertj.core.api.Assertions.*;
+
+@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
+@Testcontainers(disabledWithoutDocker = true)
+class PlayerControllerIT {
+
+    @Container
+    static PostgreSQLContainer<?> postgres = new PostgreSQLContainer<>("postgres:16")
+        .withDatabaseName("futbold_test")
+        .withUsername("futbold")
+        .withPassword("futbold");
+
+    @DynamicPropertySource
+    static void configureDataSource(DynamicPropertyRegistry registry) {
+        registry.add("spring.datasource.url", postgres::getJdbcUrl);
+        registry.add("spring.datasource.username", postgres::getUsername);
+        registry.add("spring.datasource.password", postgres::getPassword);
+    }
+
+    @Autowired
+    TestRestTemplate restTemplate;
+
+    @LocalServerPort
+    int port;
+
+    private String baseUrl() {
+        return "http://localhost:" + port + "/api/players";
+    }
+
+    @BeforeEach
+    void cleanUp(@Autowired PlayerRepository repo) {
+        repo.deleteAll();
+    }
+
+    @Test
+    void createPlayer_returnsCreatedWithId() {
+        var req = new PlayerDto.CreatePlayerRequest("Alice Smith", 10, Set.of("ST", "LW"));
+        var response = restTemplate.postForEntity(baseUrl(), req, PlayerDto.PlayerResponse.class);
+
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.CREATED);
+        assertThat(response.getBody()).isNotNull();
+        assertThat(response.getBody().id()).isNotNull();
+        assertThat(response.getBody().name()).isEqualTo("Alice Smith");
+        assertThat(response.getBody().jerseyNumber()).isEqualTo(10);
+        assertThat(response.getBody().active()).isTrue();
+    }
+
+    @Test
+    void getAllPlayers_returnsSortedByJerseyNumber() {
+        restTemplate.postForEntity(baseUrl(), new PlayerDto.CreatePlayerRequest("Bob", 9, Set.of("CM")), PlayerDto.PlayerResponse.class);
+        restTemplate.postForEntity(baseUrl(), new PlayerDto.CreatePlayerRequest("Alice", 3, Set.of("GK")), PlayerDto.PlayerResponse.class);
+
+        var response = restTemplate.exchange(baseUrl(), HttpMethod.GET, null,
+            new ParameterizedTypeReference<List<PlayerDto.PlayerResponse>>() {});
+
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
+        var players = response.getBody();
+        assertThat(players).hasSize(2);
+        assertThat(players.get(0).jerseyNumber()).isEqualTo(3);
+        assertThat(players.get(1).jerseyNumber()).isEqualTo(9);
+    }
+
+    @Test
+    void duplicateJerseyNumber_returns409() {
+        restTemplate.postForEntity(baseUrl(), new PlayerDto.CreatePlayerRequest("Player1", 7, Set.of("CB")), PlayerDto.PlayerResponse.class);
+        var second = restTemplate.postForEntity(baseUrl(), new PlayerDto.CreatePlayerRequest("Player2", 7, Set.of("LB")), Map.class);
+
+        assertThat(second.getStatusCode()).isEqualTo(HttpStatus.CONFLICT);
+    }
+
+    @Test
+    void updatePlayer_changesNameAndJersey() {
+        var created = restTemplate.postForEntity(baseUrl(),
+            new PlayerDto.CreatePlayerRequest("Old Name", 5, Set.of("CM")), PlayerDto.PlayerResponse.class).getBody();
+
+        var updateReq = new PlayerDto.UpdatePlayerRequest("New Name", 6, Set.of("CAM"));
+        var updated = restTemplate.exchange(baseUrl() + "/" + created.id(),
+            HttpMethod.PUT,
+            new HttpEntity<>(updateReq),
+            PlayerDto.PlayerResponse.class).getBody();
+
+        assertThat(updated.name()).isEqualTo("New Name");
+        assertThat(updated.jerseyNumber()).isEqualTo(6);
+    }
+
+    @Test
+    void deactivatePlayer_setsActiveToFalse() {
+        var created = restTemplate.postForEntity(baseUrl(),
+            new PlayerDto.CreatePlayerRequest("Player", 11, Set.of("GK")), PlayerDto.PlayerResponse.class).getBody();
+
+        var deactivated = restTemplate.exchange(
+            baseUrl() + "/" + created.id() + "/deactivate",
+            HttpMethod.PATCH, null, PlayerDto.PlayerResponse.class).getBody();
+
+        assertThat(deactivated.active()).isFalse();
+    }
+
+    @Test
+    void deactivatedPlayer_stillAppearsInGetAll() {
+        var created = restTemplate.postForEntity(baseUrl(),
+            new PlayerDto.CreatePlayerRequest("Player", 12, Set.of("ST")), PlayerDto.PlayerResponse.class).getBody();
+        restTemplate.exchange(baseUrl() + "/" + created.id() + "/deactivate",
+            HttpMethod.PATCH, null, PlayerDto.PlayerResponse.class);
+
+        var all = restTemplate.exchange(baseUrl(), HttpMethod.GET, null,
+            new ParameterizedTypeReference<List<PlayerDto.PlayerResponse>>() {}).getBody();
+
+        assertThat(all).hasSize(1);
+        assertThat(all.get(0).active()).isFalse();
+    }
+
+    @Test
+    void getPlayer_notFound_returns404() {
+        var response = restTemplate.exchange(baseUrl() + "/99999",
+            HttpMethod.GET, null, Map.class);
+        // GET /api/players/99999 — not a mapped endpoint, returns 404 via Spring default
+        // (No single-player GET endpoint; test deactivate with missing id instead)
+        var deactivateResponse = restTemplate.exchange(
+            baseUrl() + "/99999/deactivate", HttpMethod.PATCH, null, Map.class);
+        assertThat(deactivateResponse.getStatusCode()).isEqualTo(HttpStatus.NOT_FOUND);
+    }
+}

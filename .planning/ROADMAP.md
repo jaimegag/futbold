@@ -26,6 +26,13 @@
 
 **Requirements:** ROST-01, ROST-02, ROST-03, ROST-04
 
+**Plans:** 3 plans
+
+Plans:
+- [ ] 01-01-PLAN.md — Scaffold Spring Boot backend + React frontend + Flyway full schema
+- [ ] 01-02-PLAN.md — Player REST API (entity, service, controller, integration tests)
+- [ ] 01-03-PLAN.md — Roster UI (DataTable, PlayerForm, mutations, human verification)
+
 **Success criteria:**
 1. Manager can add a new player with name, jersey number, position(s), and an optional photo
 2. Manager can edit any player's profile and see changes reflected immediately
@@ -80,7 +87,7 @@
 2. Import preview shows unmatched CSV player names and lets manager manually map them to roster players before confirming
 3. When re-importing a match CSV, the app warns if any stats were manually edited, requiring explicit confirmation before proceeding
 
-**Research flag:** ⚠️ Obtain a real SubTime CSV export before beginning planning for this phase. Column names, event types, and encoding are unknown until a real sample is analyzed.
+**Research flag:** Obtain a real SubTime CSV export before beginning planning for this phase. Column names, event types, and encoding are unknown until a real sample is analyzed.
 
 ---
 
@@ -129,3 +136,4 @@
 
 ---
 *Roadmap created: 2026-02-27*
+*Phase 1 plans added: 2026-02-27*

@@ -7,10 +7,10 @@
 
 ### Roster
 
-- [ ] **ROST-01**: Manager can add a player to the roster with name, jersey number, and position(s)
-- [ ] **ROST-02**: Manager can edit a player's profile details
-- [ ] **ROST-03**: Manager can deactivate a player (removed from active roster without deleting history)
-- [ ] **ROST-04**: Manager can upload a photo for each player
+- [x] **ROST-01**: Manager can add a player to the roster with name, jersey number, and position(s)
+- [x] **ROST-02**: Manager can edit a player's profile details
+- [x] **ROST-03**: Manager can deactivate a player (removed from active roster without deleting history)
+- [x] **ROST-04**: Manager can upload a photo for each player
 
 ### Tournament
 
@@ -88,10 +88,10 @@ Which phases cover which requirements. Updated during roadmap creation.
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| ROST-01 | Phase 1 | Pending |
-| ROST-02 | Phase 1 | Pending |
-| ROST-03 | Phase 1 | Pending |
-| ROST-04 | Phase 1 | Pending |
+| ROST-01 | Phase 1 | Complete |
+| ROST-02 | Phase 1 | Complete |
+| ROST-03 | Phase 1 | Complete |
+| ROST-04 | Phase 1 | Complete |
 | TOUR-01 | Phase 2 | Pending |
 | TOUR-02 | Phase 3 | Pending |
 | TOUR-03 | Phase 3 | Pending |

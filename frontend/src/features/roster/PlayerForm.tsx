@@ -143,17 +143,20 @@ export function PlayerForm({ open, onClose, editingPlayer }: PlayerFormProps) {
                 <FormItem>
                   <FormLabel>Positions</FormLabel>
                   <div className="flex flex-wrap gap-2 mt-1">
-                    {POSITIONS.map(pos => (
-                      <button
-                        key={pos}
-                        type="button"
-                        onClick={() => field.onChange(togglePosition(pos, field.value))}
-                        className="focus:outline-none"
-                        aria-pressed={field.value.includes(pos)}
-                      >
-                        <PositionBadge position={pos} />
-                      </button>
-                    ))}
+                    {POSITIONS.map(pos => {
+                      const isSelected = field.value.includes(pos);
+                      return (
+                        <button
+                          key={pos}
+                          type="button"
+                          onClick={() => field.onChange(togglePosition(pos, field.value))}
+                          className={`focus:outline-none rounded transition-opacity ${isSelected ? '' : 'opacity-40 hover:opacity-70'}`}
+                          aria-pressed={isSelected}
+                        >
+                          <PositionBadge position={pos} selected={isSelected} />
+                        </button>
+                      );
+                    })}
                   </div>
                   <FormMessage />
                 </FormItem>

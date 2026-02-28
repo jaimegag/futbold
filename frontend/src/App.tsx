@@ -1,9 +1,11 @@
+import { RosterPage } from './features/roster/RosterPage';
+
 function App() {
   return (
     <div className="min-h-screen bg-background">
-      <p className="p-4 text-muted-foreground">Futbold — loading...</p>
+      <RosterPage />
     </div>
-  )
+  );
 }
 
-export default App
+export default App;

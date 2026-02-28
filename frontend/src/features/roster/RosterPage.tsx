@@ -1,0 +1,80 @@
+import { useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
+import { Button } from '@/components/ui/button';
+import { PlayerTable } from './PlayerTable';
+import { PlayerForm } from './PlayerForm';
+import { useDeactivatePlayer } from './usePlayerMutations';
+import { playersApi } from '@/api/players';
+import type { Player } from '@/types/player';
+
+export function RosterPage() {
+  const [formOpen, setFormOpen] = useState(false);
+  const [editingPlayer, setEditingPlayer] = useState<Player | null>(null);
+
+  const { data: players = [], isLoading, error } = useQuery({
+    queryKey: ['players'],
+    queryFn: playersApi.getAll,
+  });
+
+  const deactivate = useDeactivatePlayer();
+
+  const handleEdit = (player: Player) => {
+    setEditingPlayer(player);
+    setFormOpen(true);
+  };
+
+  const handleDeactivate = (player: Player) => {
+    if (confirm(`Deactivate ${player.name}? They will remain in the roster history.`)) {
+      deactivate.mutate(player.id);
+    }
+  };
+
+  const handleCloseForm = () => {
+    setFormOpen(false);
+    setEditingPlayer(null);
+  };
+
+  if (isLoading) {
+    return (
+      <div className="p-6 text-muted-foreground">Loading roster...</div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="p-6 text-destructive">
+        Failed to load roster. Is the backend running?
+      </div>
+    );
+  }
+
+  return (
+    <div className="p-6 max-w-5xl mx-auto space-y-4">
+      <div className="flex items-center justify-between">
+        <div>
+          <h1 className="text-2xl font-bold">Roster</h1>
+          <p className="text-sm text-muted-foreground">
+            {players.filter(p => p.active).length} active players
+            {players.some(p => !p.active) &&
+              ` · ${players.filter(p => !p.active).length} inactive`}
+          </p>
+        </div>
+        <Button onClick={() => { setEditingPlayer(null); setFormOpen(true); }}>
+          Add player
+        </Button>
+      </div>
+
+      <PlayerTable
+        players={players}
+        onEdit={handleEdit}
+        onDeactivate={handleDeactivate}
+      />
+
+      <PlayerForm
+        open={formOpen}
+        onClose={handleCloseForm}
+        editingPlayer={editingPlayer}
+      />
+    </div>
+  );
+}

@@ -10,7 +10,7 @@
 
 | # | Phase | Goal | Requirements | Success Criteria |
 |---|-------|------|--------------|-----------------|
-| 1 | 1/3 | In Progress|  | 4 |
+| 1 | 2/3 | In Progress|  | 4 |
 | 2 | Tournament & Match Structure | Manager can organize the season — tournaments, matches, results, squads | TOUR-01, MTCH-01, MTCH-02, MTCH-03, MTCH-04 | 5 |
 | 3 | Stats & Standings | Manager can see what players did and how the team is performing | STAT-01, STAT-02, STAT-03, STAT-04, TOUR-02, TOUR-03 | 6 |
 | 4 | CSV Import Pipeline | Manager can import SubTime CSV and trust the stats land correctly | IMPT-01, IMPT-02, IMPT-03 | 3 |
@@ -26,7 +26,7 @@
 
 **Requirements:** ROST-01, ROST-02, ROST-03, ROST-04
 
-**Plans:** 1/3 plans executed
+**Plans:** 2/3 plans executed
 
 Plans (1/3 complete):
 - [x] 01-01-PLAN.md — Scaffold Spring Boot backend + React frontend + Flyway full schema

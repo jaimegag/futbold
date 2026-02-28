@@ -5,7 +5,7 @@
 See: .planning/PROJECT.md (updated 2026-02-27)
 
 **Core value:** A manager can run their entire team — roster to results — in one place, with stats flowing in automatically from SubTime CSV exports and available to players without extra work.
-**Current focus:** Phase 1 - Foundation (Plan 1 complete, advancing to Plan 2)
+**Current focus:** Phase 1 - Foundation (Plan 2 complete, advancing to Plan 3)
 
 ---
 
@@ -13,7 +13,7 @@ See: .planning/PROJECT.md (updated 2026-02-27)
 
 | Phase | Name | Status | Plans |
 |-------|------|--------|-------|
-| 1 | Foundation | ◑ In Progress | Plan 1/3 complete |
+| 1 | Foundation | ◑ In Progress | Plan 2/3 complete |
 | 2 | Tournament & Match Structure | ○ Pending | — |
 | 3 | Stats & Standings | ○ Pending | — |
 | 4 | CSV Import Pipeline | ○ Pending | — |
@@ -25,8 +25,8 @@ See: .planning/PROJECT.md (updated 2026-02-27)
 
 **Phase 1: Foundation**
 - Plan 01: Project scaffold + DB schema — COMPLETE (054b7b8, c881d49)
-- Plan 02: Player REST API + JPA entities — NEXT
-- Plan 03: Roster UI (React) — PENDING
+- Plan 02: Player REST API + JPA entities — COMPLETE (79379a3, 41f0d10, 2e1f872)
+- Plan 03: Roster UI (React) — NEXT
 
 ---
 
@@ -37,6 +37,9 @@ See: .planning/PROJECT.md (updated 2026-02-27)
 - **Tailwind CSS v4 with @tailwindcss/vite plugin:** shadcn/ui v3.x supports Tailwind v4 natively via Vite plugin (not PostCSS config).
 - **shadcn/ui new-york style, slate base color:** Per plan specification.
 - **JPA access layer (not jOOQ):** Spring Boot Data JPA selected (standard Spring approach, aligns with spring-boot-starter-data-jpa dependency).
+- **ResponseStatusException pattern:** No custom exception classes — ResponseStatusException propagated from service, GlobalExceptionHandler converts to JSON. Clean and minimal.
+- **disabledWithoutDocker=true on @Testcontainers:** Docker Desktop not installed on dev machine. This attribute makes tests skip gracefully (7 SKIPPED, BUILD SUCCESS) rather than fail with IllegalState.
+- **DataIntegrityViolationException caught at service layer:** Unique constraint on jersey_number caught in PlayerService to return 409 Conflict, not 500 Internal Error.
 
 ---
 
@@ -45,6 +48,7 @@ See: .planning/PROJECT.md (updated 2026-02-27)
 | Phase | Plan | Duration | Tasks | Files |
 |-------|------|----------|-------|-------|
 | 01-foundation | 01 | 6min | 3 | 21 |
+| 01-foundation | 02 | 5min | 3 | 10 |
 
 ---
 
@@ -57,5 +61,5 @@ See: .planning/PROJECT.md (updated 2026-02-27)
 
 ## Last Session
 
-- **Stopped at:** Completed 01-foundation/01-01-PLAN.md
-- **Timestamp:** 2026-02-28T04:35:00Z
+- **Stopped at:** Completed 01-foundation/01-02-PLAN.md
+- **Timestamp:** 2026-02-28T04:43:00Z

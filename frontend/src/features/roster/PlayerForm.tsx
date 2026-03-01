@@ -55,8 +55,9 @@ export function PlayerForm({ open, onClose, editingPlayer }: PlayerFormProps) {
       });
     } else {
       form.reset({ name: '', jerseyNumber: NaN, positions: [] });
+      if (fileInputRef.current) fileInputRef.current.value = '';
     }
-  }, [editingPlayer, form]);
+  }, [open, editingPlayer, form]);
 
   const togglePosition = (pos: string, current: string[]) => {
     return current.includes(pos)

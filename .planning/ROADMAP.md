@@ -26,17 +26,21 @@
 
 **Requirements:** ROST-01, ROST-02, ROST-03, ROST-04
 
-**Status: COMPLETE** — 3/3 plans complete
+**Status: GAP CLOSURE** — 3/3 plans complete + 2 gap closure plans from UAT
 
 - [x] 01-01-PLAN.md — Scaffold Spring Boot backend + React frontend + Flyway full schema
 - [x] 01-02-PLAN.md — Player REST API (entity, service, controller, integration tests)
 - [x] 01-03-PLAN.md — Roster UI (DataTable, PlayerForm, mutations, human verification)
+- [ ] 01-04-PLAN.md — Reactivate + Delete actions (backend endpoints + full frontend stack)
+- [ ] 01-05-PLAN.md — Form reset on re-open + avatar color distribution fix
 
 **Success criteria:**
 1. Manager can add a new player with name, jersey number, position(s), and an optional photo
 2. Manager can edit any player's profile and see changes reflected immediately
 3. Manager can deactivate a player, removing them from active roster selection without losing historical data
-4. The database schema supports both LEAGUE and CUP formats, squad selection, per-match stats with source tracking, and player access tokens from day one
+4. Manager can reactivate a deactivated player restoring them to active status
+5. Manager can permanently delete a player from the roster (with confirmation)
+6. The database schema supports both LEAGUE and CUP formats, squad selection, per-match stats with source tracking, and player access tokens from day one
 
 **Notes:** Schema is built here — designed from the start for both tournament formats, stat source tracking, and token-based player access. Getting this right prevents expensive rework in later phases.
 
@@ -136,3 +140,4 @@
 ---
 *Roadmap created: 2026-02-27*
 *Phase 1 plans added: 2026-02-27*
+*Phase 1 gap closure plans added: 2026-03-01*

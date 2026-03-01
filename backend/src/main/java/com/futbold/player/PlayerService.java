@@ -69,6 +69,19 @@ public class PlayerService {
     }
 
     @Transactional
+    public PlayerDto.PlayerResponse reactivate(Long id) {
+        Player player = findOrThrow(id);
+        player.setActive(true);
+        return toResponse(playerRepository.save(player));
+    }
+
+    @Transactional
+    public void delete(Long id) {
+        findOrThrow(id); // 404 if not found
+        playerRepository.deleteById(id);
+    }
+
+    @Transactional
     public PlayerDto.PlayerResponse uploadPhoto(Long id, MultipartFile file) {
         Player player = findOrThrow(id);
 

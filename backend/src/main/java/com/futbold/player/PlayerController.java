@@ -39,6 +39,17 @@ public class PlayerController {
         return playerService.deactivate(id);
     }
 
+    @PatchMapping("/{id}/reactivate")
+    public PlayerDto.PlayerResponse reactivate(@PathVariable Long id) {
+        return playerService.reactivate(id);
+    }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> delete(@PathVariable Long id) {
+        playerService.delete(id);
+        return ResponseEntity.noContent().build();
+    }
+
     @PostMapping("/{id}/photo")
     public PlayerDto.PlayerResponse uploadPhoto(
             @PathVariable Long id,

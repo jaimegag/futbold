@@ -7,6 +7,8 @@ import type { Player } from '@/types/player';
 interface ColumnActions {
   onEdit: (player: Player) => void;
   onDeactivate: (player: Player) => void;
+  onReactivate: (player: Player) => void;
+  onDelete: (player: Player) => void;
 }
 
 export function buildColumns(actions: ColumnActions): ColumnDef<Player>[] {
@@ -53,7 +55,7 @@ export function buildColumns(actions: ColumnActions): ColumnDef<Player>[] {
             <Button variant="ghost" size="sm" onClick={() => actions.onEdit(player)}>
               Edit
             </Button>
-            {player.active && (
+            {player.active ? (
               <Button
                 variant="ghost"
                 size="sm"
@@ -62,10 +64,27 @@ export function buildColumns(actions: ColumnActions): ColumnDef<Player>[] {
               >
                 Deactivate
               </Button>
+            ) : (
+              <Button
+                variant="ghost"
+                size="sm"
+                className="text-muted-foreground hover:text-green-600"
+                onClick={() => actions.onReactivate(player)}
+              >
+                Reactivate
+              </Button>
             )}
             {/* View stats — placeholder link for Phase 3 */}
             <Button variant="ghost" size="sm" disabled>
               Stats
+            </Button>
+            <Button
+              variant="ghost"
+              size="sm"
+              className="text-muted-foreground hover:text-destructive"
+              onClick={() => actions.onDelete(player)}
+            >
+              Delete
             </Button>
           </div>
         );

@@ -35,3 +35,19 @@ export function useUploadPhoto() {
     onSuccess: () => queryClient.invalidateQueries({ queryKey: PLAYERS_KEY }),
   });
 }
+
+export function useReactivatePlayer() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (id: number) => playersApi.reactivate(id),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: PLAYERS_KEY }),
+  });
+}
+
+export function useDeletePlayer() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (id: number) => playersApi.delete(id),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: PLAYERS_KEY }),
+  });
+}

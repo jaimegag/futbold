@@ -32,6 +32,14 @@ export const playersApi = {
     fetch(`${BASE}/players/${id}/deactivate`, { method: 'PATCH' })
       .then(r => handleResponse<Player>(r)),
 
+  reactivate: (id: number): Promise<Player> =>
+    fetch(`${BASE}/players/${id}/reactivate`, { method: 'PATCH' })
+      .then(r => handleResponse<Player>(r)),
+
+  delete: (id: number): Promise<void> =>
+    fetch(`${BASE}/players/${id}`, { method: 'DELETE' })
+      .then(r => { if (!r.ok) throw new Error('Delete failed'); }),
+
   uploadPhoto: (id: number, file: File): Promise<Player> => {
     const form = new FormData();
     form.append('file', file);

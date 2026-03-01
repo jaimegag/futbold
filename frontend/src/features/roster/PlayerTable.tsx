@@ -16,14 +16,16 @@ interface PlayerTableProps {
   players: Player[];
   onEdit: (player: Player) => void;
   onDeactivate: (player: Player) => void;
+  onReactivate: (player: Player) => void;
+  onDelete: (player: Player) => void;
 }
 
-export function PlayerTable({ players, onEdit, onDeactivate }: PlayerTableProps) {
+export function PlayerTable({ players, onEdit, onDeactivate, onReactivate, onDelete }: PlayerTableProps) {
   const [sorting, setSorting] = useState<SortingState>([
     { id: 'jerseyNumber', desc: false }, // default sort: jersey number ascending
   ]);
 
-  const columns = buildColumns({ onEdit, onDeactivate });
+  const columns = buildColumns({ onEdit, onDeactivate, onReactivate, onDelete });
 
   const table = useReactTable({
     data: players,

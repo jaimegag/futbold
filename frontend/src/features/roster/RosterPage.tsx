@@ -3,7 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import { Button } from '@/components/ui/button';
 import { PlayerTable } from './PlayerTable';
 import { PlayerForm } from './PlayerForm';
-import { useDeactivatePlayer } from './usePlayerMutations';
+import { useDeactivatePlayer, useReactivatePlayer, useDeletePlayer } from './usePlayerMutations';
 import { playersApi } from '@/api/players';
 import type { Player } from '@/types/player';
 
@@ -17,6 +17,8 @@ export function RosterPage() {
   });
 
   const deactivate = useDeactivatePlayer();
+  const reactivate = useReactivatePlayer();
+  const deletePlayer = useDeletePlayer();
 
   const handleEdit = (player: Player) => {
     setEditingPlayer(player);
@@ -26,6 +28,16 @@ export function RosterPage() {
   const handleDeactivate = (player: Player) => {
     if (confirm(`Deactivate ${player.name}? They will remain in the roster history.`)) {
       deactivate.mutate(player.id);
+    }
+  };
+
+  const handleReactivate = (player: Player) => {
+    reactivate.mutate(player.id);
+  };
+
+  const handleDelete = (player: Player) => {
+    if (confirm(`Permanently delete ${player.name}? This cannot be undone.`)) {
+      deletePlayer.mutate(player.id);
     }
   };
 
@@ -68,6 +80,8 @@ export function RosterPage() {
         players={players}
         onEdit={handleEdit}
         onDeactivate={handleDeactivate}
+        onReactivate={handleReactivate}
+        onDelete={handleDelete}
       />
 
       <PlayerForm

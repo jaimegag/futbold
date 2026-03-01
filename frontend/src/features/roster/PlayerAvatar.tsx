@@ -7,9 +7,11 @@ const PALETTE = [
 ];
 
 function colorForName(name: string): string {
-  let hash = 0;
-  for (const c of name) hash = (hash * 31 + c.charCodeAt(0)) & 0xffffffff;
-  return PALETTE[Math.abs(hash) % PALETTE.length];
+  let hash = 5381;
+  for (let i = 0; i < name.length; i++) {
+    hash = ((hash << 5) + hash) ^ name.charCodeAt(i);
+  }
+  return PALETTE[(hash >>> 0) % PALETTE.length];
 }
 
 function initials(name: string): string {

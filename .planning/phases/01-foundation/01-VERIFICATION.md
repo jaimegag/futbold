@@ -1,192 +1,333 @@
 ---
 phase: 01-foundation
-verified: 2026-02-28T06:00:00Z
+verified: 2026-03-01T18:00:00Z
 status: passed
-score: 12/12 must-haves verified
-re_verification: false
+score: 4/4 gaps closed
+re_verification: true
+  previous_status: passed (code-only) / gaps_found (UAT)
+  previous_score: 12/12 code truths / 4 UAT gaps reported
+  gaps_closed:
+    - "Deactivated players can be re-activated from the roster"
+    - "A player can be permanently deleted from the roster"
+    - "Add Player dialog opens with all fields empty every time"
+    - "6 different players produce at least 5 distinct avatar colors"
+  gaps_remaining: []
+  regressions: []
 ---
 
-# Phase 1: Foundation Verification Report
+# Phase 1: Foundation Re-Verification Report
 
-**Phase Goal:** Manager can build and maintain the roster that everything else depends on.
-**Verified:** 2026-02-28T06:00:00Z
+**Phase Goal:** Scaffold the full stack (Spring Boot + React + Postgres) and build the Player roster management feature end-to-end (CRUD + deactivate/reactivate/delete).
+**Verified:** 2026-03-01T18:00:00Z
 **Status:** passed
-**Re-verification:** No — initial verification
+**Re-verification:** Yes — after UAT gap closure (plans 01-04 and 01-05)
 
 ---
 
-## Goal Achievement
+## Context
 
-### Observable Truths
+The initial code-level verification (2026-02-28) passed 12/12 truths. However, UAT conducted by the manager
+revealed 4 real-world failures that the code-only scan missed:
 
-All truths are drawn from the combined must_haves across plans 01-01, 01-02, and 01-03.
+| UAT Test | Issue | Severity |
+|----------|-------|----------|
+| #10 — Re-activate player | No reactivate action anywhere in the stack | Major |
+| #11 — Delete player | No delete action anywhere in the stack | Major |
+| #12 — Add Player form clean slate | Form kept values from last submitted player | Major |
+| #5 — Avatar color diversity | 6 players produced only 3-4 colors (hash clustering) | Minor |
 
-#### From Plan 01-01 (Infrastructure)
-
-| # | Truth | Status | Evidence |
-|---|-------|--------|----------|
-| 1 | Spring Boot app starts without errors and connects to Postgres | VERIFIED | `mvn compile -q` exits 0; Flyway tables confirmed live in DB |
-| 2 | Flyway applies V1 migration creating all 9 application tables | VERIFIED | Live DB query shows all 9 tables + flyway_schema_history (10 total) |
-| 3 | React frontend proxies /api/* to localhost:8080 | VERIFIED | `vite.config.ts` proxy block targets `http://localhost:8080`; `npm run build` exits 0 |
-| 4 | shadcn/ui initialized with Tailwind v4 and new-york style | VERIFIED | `frontend/src/components/ui/` has 9 components; `frontend/components.json` present |
-
-#### From Plan 01-02 (Player REST API)
-
-| # | Truth | Status | Evidence |
-|---|-------|--------|----------|
-| 5 | GET /api/players returns all players sorted by jersey number ascending | VERIFIED | `PlayerRepository.findAllByOrderByJerseyNumberAsc()` called in `PlayerService.findAll()`; returns ALL including inactive |
-| 6 | POST /api/players creates a player and returns 201 | VERIFIED | `PlayerController.create()` returns `ResponseEntity.status(CREATED).body(...)` |
-| 7 | PUT /api/players/{id} updates and returns the updated player | VERIFIED | `PlayerController.update()` → `PlayerService.update()` sets name/jerseyNumber/positions and saves |
-| 8 | PATCH /api/players/{id}/deactivate sets active=false | VERIFIED | `PlayerService.deactivate()` sets `active=false` and saves; data preserved |
-| 9 | POST /api/players/{id}/photo stores file with UUID filename and returns updated player | VERIFIED | UUID filename generation, `Files.copy` to configurable upload dir, `photoUrl` persisted |
-| 10 | Duplicate jersey number returns 409, not 500 | VERIFIED | `DataIntegrityViolationException` caught in service; throws `ResponseStatusException(CONFLICT)` |
-
-#### From Plan 01-03 (Roster UI)
-
-| # | Truth | Status | Evidence |
-|---|-------|--------|----------|
-| 11 | Manager sees all players in a table sorted by jersey number ascending (active and inactive) | VERIFIED | `PlayerTable.tsx` initializes `SortingState` with `{ id: 'jerseyNumber', desc: false }`; data from `useQuery(['players'], playersApi.getAll)` which returns all |
-| 12 | Deactivated players appear in the table with a visual grey indicator — always visible | VERIFIED | `TableRow` in `PlayerTable.tsx` applies `opacity-60 bg-muted/30` when `!row.original.active`; name cell adds `opacity-50 line-through` |
-| 13 | Manager can open Add Player dialog, fill name/jersey/positions, submit, and see new player immediately | VERIFIED | `PlayerForm.tsx` calls `useCreatePlayer().mutateAsync()`; mutation `onSuccess` invalidates `['players']` causing immediate re-fetch |
-| 14 | Manager can click Edit on a row, change any field, submit, and see update immediately | VERIFIED | `handleEdit` opens form with `editingPlayer`; `useEffect` resets form values; `useUpdatePlayer().mutateAsync()` invalidates `['players']` |
-| 15 | Manager can click Deactivate on an active player row and row greys out immediately | VERIFIED | `useDeactivatePlayer().mutate(player.id)` in `handleDeactivate`; mutation invalidates `['players']`; Deactivate button only shown when `player.active` |
-| 16 | Position badges are color-coded: GK=yellow, defenders=blue, midfielders=green, forwards=red | VERIFIED | `PositionBadge.tsx` maps GK→yellow, CB/LB/RB→blue, CDM/CM/CAM→green, LW/RW/ST→red via `GROUP_CLASSES` |
-| 17 | Players without photo show initials circle; with photo show photo in circle | VERIFIED | `PlayerAvatar.tsx` renders `AvatarFallback` with deterministic-color class from `colorForName(hash)` and `initials()` when no `photoUrl`; `AvatarImage` shown when `photoUrl` is set |
-| 18 | Photo upload available only inside the add/edit player form | VERIFIED | File input only in `PlayerForm.tsx`; no upload control in `columns.tsx` or `PlayerTable.tsx` |
-
-**Score:** 12/12 core truths verified (18 total observable behaviors all passing)
+Plans 01-04 (reactivate + delete) and 01-05 (form reset + avatar hash) were executed to close these gaps.
+This report verifies those fixes actually exist in the codebase.
 
 ---
 
-### Required Artifacts
+## Gap Closure Verification
 
-#### Plan 01-01 Artifacts
+### Gap 1: Reactivate — "A deactivated player can be re-activated from the roster table"
 
-| Artifact | Expected | Status | Details |
-|----------|----------|--------|---------|
-| `backend/src/main/resources/db/migration/V1__create_schema.sql` | Complete schema for all 5 phases | VERIFIED | 9 tables: players, player_positions, tournaments, matches, match_squads, player_match_stats, player_match_position_minutes, match_events, player_access_tokens — all with correct FK constraints |
-| `backend/src/main/resources/application.yml` | Spring Boot datasource + Flyway config | VERIFIED | `spring.profiles.active: local`, `flyway.enabled: true`, `server.port: 8080` |
-| `docker-compose.yml` | Postgres 16 local dev database | VERIFIED | `image: postgres:16`, credentials match `application-local.yml` |
-| `frontend/vite.config.ts` | Dev proxy forwarding /api to :8080 | VERIFIED | `server.proxy['/api'].target: 'http://localhost:8080'` present; Tailwind v4 plugin included |
-| `frontend/src/lib/queryClient.ts` | TanStack QueryClient singleton | VERIFIED | `new QueryClient({ defaultOptions: { queries: { staleTime: 60*1000, retry: 1 } } })` |
+**Status: CLOSED**
 
-#### Plan 01-02 Artifacts
+Verified layer by layer:
 
-| Artifact | Expected | Status | Details |
-|----------|----------|--------|---------|
-| `backend/src/main/java/com/futbold/player/Player.java` | JPA entity with @ElementCollection positions | VERIFIED | `@ElementCollection`, `@CollectionTable`, `@Enumerated(EnumType.STRING)` all present |
-| `backend/src/main/java/com/futbold/player/PlayerController.java` | REST endpoints for CRUD + photo upload | VERIFIED | 5 endpoints: GET, POST, PUT /{id}, PATCH /{id}/deactivate, POST /{id}/photo |
-| `backend/src/main/java/com/futbold/player/PlayerService.java` | Business logic including photo storage | VERIFIED | `Files.copy`, UUID filename, `DataIntegrityViolationException` → 409 |
-| `backend/src/test/java/com/futbold/player/PlayerControllerIT.java` | Integration tests with Testcontainers | VERIFIED | 7 tests using `@Testcontainers(disabledWithoutDocker=true)` + `PostgreSQLContainer` |
+**Backend — PlayerService.java (lines 71-76)**
+```java
+@Transactional
+public PlayerDto.PlayerResponse reactivate(Long id) {
+    Player player = findOrThrow(id);
+    player.setActive(true);
+    return toResponse(playerRepository.save(player));
+}
+```
+Substantive: sets `active=true`, saves, returns DTO. Uses existing `findOrThrow` guard (404 if missing).
 
-#### Plan 01-03 Artifacts
+**Backend — PlayerController.java (lines 42-45)**
+```java
+@PatchMapping("/{id}/reactivate")
+public PlayerDto.PlayerResponse reactivate(@PathVariable Long id) {
+    return playerService.reactivate(id);
+}
+```
+Endpoint: `PATCH /api/players/{id}/reactivate`. Calls `playerService.reactivate(id)` — WIRED.
 
-| Artifact | Expected | Status | Details |
-|----------|----------|--------|---------|
-| `frontend/src/types/player.ts` | TypeScript types matching API contract | VERIFIED | Exports `Player`, `CreatePlayerDto`, `UpdatePlayerDto` with all required fields |
-| `frontend/src/api/players.ts` | Typed fetch functions for all five endpoints | VERIFIED | `playersApi` object with `getAll`, `create`, `update`, `deactivate`, `uploadPhoto` |
-| `frontend/src/features/roster/RosterPage.tsx` | Top-level roster page | VERIFIED | `useQuery(['players'], playersApi.getAll)` + `PlayerTable` + `PlayerForm` + deactivate handler |
-| `frontend/src/features/roster/PlayerForm.tsx` | Add/Edit form dialog with react-hook-form + Zod | VERIFIED | `zodResolver`, name/jerseyNumber/positions fields, photo upload, create/update mutation calls |
-| `frontend/src/features/roster/PlayerTable.tsx` | shadcn DataTable with custom cell renderers | VERIFIED | TanStack Table with default sort `{ id: 'jerseyNumber', desc: false }`, deactivated row styling |
-| `frontend/src/features/roster/PositionBadge.tsx` | Color-coded position badge by group | VERIFIED | GK=yellow, def=blue, mid=green, fwd=red; selected/unselected state variants |
-| `frontend/src/features/roster/PlayerAvatar.tsx` | Avatar with image or deterministic-color initials | VERIFIED | Hash-based color selection (`colorForName`); `initials()` extracts up to 2 letters |
+**Frontend — api/players.ts (lines 35-37)**
+```typescript
+reactivate: (id: number): Promise<Player> =>
+  fetch(`${BASE}/players/${id}/reactivate`, { method: 'PATCH' })
+    .then(r => handleResponse<Player>(r)),
+```
+Correct URL, correct method, response parsed into Player type.
 
----
+**Frontend — usePlayerMutations.ts (lines 39-45)**
+```typescript
+export function useReactivatePlayer() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (id: number) => playersApi.reactivate(id),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: PLAYERS_KEY }),
+  });
+}
+```
+Hook calls `playersApi.reactivate`, invalidates `['players']` on success — table refreshes immediately.
 
-### Key Link Verification
+**Frontend — columns.tsx (lines 67-75)**
+```tsx
+) : (
+  <Button
+    variant="ghost"
+    size="sm"
+    className="text-muted-foreground hover:text-green-600"
+    onClick={() => actions.onReactivate(player)}
+  >
+    Reactivate
+  </Button>
+)}
+```
+Shown only when `!player.active` (ternary at line 58). `onReactivate` in `ColumnActions` interface.
 
-| From | To | Via | Status | Details |
-|------|----|-----|--------|---------|
-| `frontend/vite.config.ts` | backend port 8080 | `server.proxy` config | WIRED | Pattern `proxy.*8080` confirmed at line 15–19 |
-| `backend/application.yml` | `docker-compose.yml` | `jdbc:postgresql://localhost:5432/futbold` | WIRED | `application-local.yml` has `url: jdbc:postgresql://localhost:5432/futbold`; matches docker-compose credentials |
-| `PlayerController.java` | `PlayerService.java` | `@RequiredArgsConstructor` injection | WIRED | `private final PlayerService playerService` injected; `playerService.findAll()`, `.create()`, `.update()`, `.deactivate()`, `.uploadPhoto()` all called |
-| `PlayerService.java` | uploads directory | `Files.copy` to `@Value app.upload.dir` | WIRED | `@Value("${app.upload.dir:uploads/photos}")` + `Files.copy(file.getInputStream(), target, ...)` confirmed |
-| `Player.java` | `player_positions` table | `@ElementCollection @CollectionTable` | WIRED | `@CollectionTable(name = "player_positions", joinColumns = @JoinColumn(name = "player_id"))` |
-| `usePlayerMutations.ts` | `api/players.ts` | `useMutation mutationFn` | WIRED | `playersApi.create`, `.update`, `.deactivate`, `.uploadPhoto` all called as `mutationFn` |
-| `usePlayerMutations.ts` | TanStack QueryClient | `invalidateQueries({ queryKey: ['players'] })` | WIRED | `queryClient.invalidateQueries({ queryKey: PLAYERS_KEY })` in every mutation's `onSuccess` |
-| `RosterPage.tsx` | backend `/api/players` | `useQuery queryKey: ['players']` | WIRED | `useQuery({ queryKey: ['players'], queryFn: playersApi.getAll })` — `playersApi.getAll` fetches `/api/players` |
+**Frontend — RosterPage.tsx (lines 21, 34-36, 82-84)**
+```typescript
+const reactivate = useReactivatePlayer();
+// ...
+const handleReactivate = (player: Player) => {
+  reactivate.mutate(player.id);
+};
+// ...
+<PlayerTable ... onReactivate={handleReactivate} ... />
+```
+Hook instantiated, handler wired, prop passed. Full chain: UI button -> onReactivate -> handleReactivate -> reactivate.mutate -> PATCH /api/players/{id}/reactivate.
 
----
-
-### Requirements Coverage
-
-| Requirement | Description | Source Plans | Status | Evidence |
-|-------------|-------------|--------------|--------|---------|
-| ROST-01 | Manager can add a player with name, jersey number, and position(s) | 01-01, 01-02, 01-03 | SATISFIED | `POST /api/players` endpoint; `PlayerForm.tsx` create flow; integration test `createPlayer_returnsCreatedWithId` |
-| ROST-02 | Manager can edit a player's profile details | 01-01, 01-02, 01-03 | SATISFIED | `PUT /api/players/{id}` endpoint; `PlayerForm.tsx` edit flow (pre-populated); `updatePlayer_changesNameAndJersey` test |
-| ROST-03 | Manager can deactivate a player (removed from active roster without deleting history) | 01-01, 01-02, 01-03 | SATISFIED | `PATCH /api/players/{id}/deactivate` endpoint; `findAllByOrderByJerseyNumberAsc` returns all including inactive; `deactivatedPlayer_stillAppearsInGetAll` test; greyed-out row in UI |
-| ROST-04 | Manager can upload a photo for each player | 01-01, 01-02, 01-03 | SATISFIED | `POST /api/players/{id}/photo` endpoint with UUID filename, 5MB limit, image content-type validation; file input in `PlayerForm.tsx`; photo served at `/api/files/photos/**` |
-
-No orphaned requirements — all four ROST requirements were claimed by all three plans and are fully implemented.
-
----
-
-### Anti-Patterns Found
-
-| File | Line | Pattern | Severity | Impact |
-|------|------|---------|----------|--------|
-| `frontend/src/features/roster/columns.tsx` | 66 | `{/* View stats — placeholder link for Phase 3 */}` comment | Info | Disabled `<Button disabled>Stats</Button>` — correctly disabled, not functional. This is an explicit roadmap placeholder; no action needed in Phase 1. |
-| `frontend/src/features/roster/PlayerForm.tsx` | 111, 128 | `placeholder="e.g. John Garcia"` / `placeholder="e.g. 9"` | Info | HTML `placeholder` attributes on inputs — these are UX hints, not code stubs. Not a concern. |
-
-No blockers found. The Stats button is explicitly `disabled` (correct per plan spec). No `return null`, empty handlers, unimplemented TODOs, or stub implementations exist in any phase file.
-
----
-
-### Human Verification Required
-
-The following behaviors require a running system to confirm visually. All automated checks pass; these items are flagged because they depend on browser rendering or user interaction.
-
-#### 1. Position Badge Colors at Runtime
-
-**Test:** Start the app (`mvn spring-boot:run` + `npm run dev`). Add one player with GK, one with CB, one with ST. Inspect badge colors in the table.
-**Expected:** GK badge appears yellow, CB badge appears blue, ST badge appears red.
-**Why human:** Tailwind class names are correct in source but actual rendered color requires browser inspection. A class like `bg-yellow-100` could conflict with custom CSS overrides that grep cannot detect.
-
-#### 2. Avatar Initials Fallback
-
-**Test:** Ensure no player has a `photoUrl`. All rows should show colored circles with initials.
-**Expected:** Each player shows a unique deterministic color circle with their initials (max 2 characters). No broken images.
-**Why human:** Avatar rendering order (`AvatarImage` vs `AvatarFallback`) depends on browser image load behavior.
-
-#### 3. Immediate Table Refresh After Mutation
-
-**Test:** Add a player. Confirm the dialog closes and the new row appears in the table without a page refresh.
-**Expected:** Table updates within ~1 second of dialog close due to `invalidateQueries` triggering re-fetch.
-**Why human:** TanStack Query cache invalidation is correct in code, but actual network round-trip behavior must be observed.
-
-#### 4. Duplicate Jersey Number Error Message
-
-**Test:** Create a player with jersey #9. Attempt to create a second player with jersey #9. Submit the form.
-**Expected:** Form stays open and shows "Jersey number already in use" error message (not a page crash or unhandled error).
-**Why human:** Error propagation from API response through `form.setError('root', ...)` to JSX rendering requires visual confirmation.
+**Result: VERIFIED — all 6 layers exist and are wired.**
 
 ---
 
-## Build Verification Results
+### Gap 2: Delete — "A player can be permanently deleted from the roster with a confirmation step"
 
-| Check | Command | Result |
-|-------|---------|--------|
-| Backend compilation | `mvn compile -q` | Exit 0 — no errors |
-| Frontend TypeScript | `tsc -b` (part of build) | Exit 0 — no errors |
-| Frontend production build | `npm run build` | Exit 0 — 455KB bundle, 0 errors |
-| Live Postgres tables | `psql \dt` | 10 rows (9 app tables + flyway_schema_history) |
-| Integration tests | `@Testcontainers(disabledWithoutDocker=true)` | Compiles; skips gracefully without Docker |
+**Status: CLOSED**
+
+**Backend — PlayerService.java (lines 78-82)**
+```java
+@Transactional
+public void delete(Long id) {
+    findOrThrow(id); // 404 if not found
+    playerRepository.deleteById(id);
+}
+```
+Guard + delete. Returns void (no stale DTO).
+
+**Backend — PlayerController.java (lines 47-51)**
+```java
+@DeleteMapping("/{id}")
+public ResponseEntity<Void> delete(@PathVariable Long id) {
+    playerService.delete(id);
+    return ResponseEntity.noContent().build();
+}
+```
+`DELETE /api/players/{id}` returning 204 No Content.
+
+**Frontend — api/players.ts (lines 39-41)**
+```typescript
+delete: (id: number): Promise<void> =>
+  fetch(`${BASE}/players/${id}`, { method: 'DELETE' })
+    .then(r => { if (!r.ok) throw new Error('Delete failed'); }),
+```
+Correct method, error thrown on non-OK response, returns void matching 204.
+
+**Frontend — usePlayerMutations.ts (lines 47-53)**
+```typescript
+export function useDeletePlayer() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (id: number) => playersApi.delete(id),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: PLAYERS_KEY }),
+  });
+}
+```
+Invalidates cache on success — player disappears from table immediately.
+
+**Frontend — columns.tsx (lines 81-88)**
+```tsx
+<Button
+  variant="ghost"
+  size="sm"
+  className="text-muted-foreground hover:text-destructive"
+  onClick={() => actions.onDelete(player)}
+>
+  Delete
+</Button>
+```
+Shown on all rows (active and inactive). `onDelete` in `ColumnActions` interface.
+
+**Frontend — RosterPage.tsx (lines 21, 38-42, 82-84)**
+```typescript
+const deletePlayer = useDeletePlayer();
+// ...
+const handleDelete = (player: Player) => {
+  if (confirm(`Permanently delete ${player.name}? This cannot be undone.`)) {
+    deletePlayer.mutate(player.id);
+  }
+};
+// ...
+<PlayerTable ... onDelete={handleDelete} ... />
+```
+Confirmation guard present before mutate. Full chain wired.
+
+**Result: VERIFIED — all 6 layers exist and are wired, with confirmation guard.**
+
+---
+
+### Gap 3: Form Reset — "Add Player dialog opens with all fields empty every time"
+
+**Status: CLOSED**
+
+**PlayerForm.tsx (lines 49-60)**
+```typescript
+useEffect(() => {
+  if (editingPlayer) {
+    form.reset({
+      name: editingPlayer.name,
+      jerseyNumber: editingPlayer.jerseyNumber,
+      positions: editingPlayer.positions,
+    });
+  } else {
+    form.reset({ name: '', jerseyNumber: NaN, positions: [] });
+    if (fileInputRef.current) fileInputRef.current.value = '';
+  }
+}, [open, editingPlayer, form]);
+```
+
+Fix confirmed:
+- Dependency array is `[open, editingPlayer, form]` — `open` is present (was missing before)
+- The `else` branch resets to empty values AND clears the file input ref
+- When Add Player is opened a second time: `open` flips `false -> true`, effect re-fires, `editingPlayer` is `null`, so the `else` branch runs and clears the form
+
+**Result: VERIFIED — `open` in deps array, file input cleared on re-open.**
+
+---
+
+### Gap 4: Avatar Colors — "6 different players produce at least 5 distinct avatar colors"
+
+**Status: CLOSED**
+
+**PlayerAvatar.tsx (lines 9-15)**
+```typescript
+function colorForName(name: string): string {
+  let hash = 5381;
+  for (let i = 0; i < name.length; i++) {
+    hash = ((hash << 5) + hash) ^ name.charCodeAt(i);
+  }
+  return PALETTE[(hash >>> 0) % PALETTE.length];
+}
+```
+
+djb2-XOR hash implemented:
+- Seed: 5381 (djb2 standard)
+- Mixing: `((hash << 5) + hash) ^ charCode` — XOR variant for better avalanche on short strings
+- Unsigned modulo: `(hash >>> 0) % PALETTE.length` — correct unsigned 32-bit, no Math.abs boundary bug
+
+**Computationally verified** (node.js execution against the 6 UAT test names):
+
+| Name | Color |
+|------|-------|
+| John Smith | bg-zinc-500 |
+| Carlos Lopez | bg-violet-500 |
+| Erik Larsson | bg-rose-500 |
+| Ahmed Hassan | bg-red-500 |
+| Luca Ferrari | bg-indigo-500 |
+| Tom Brown | bg-lime-600 |
+
+**6 distinct colors for 6 names** — exceeds the 5-distinct-from-6 success criterion.
+
+**Result: VERIFIED — hash produces 6/6 distinct colors computationally confirmed.**
+
+---
+
+## Build Verification
+
+| Check | Result |
+|-------|--------|
+| `mvn compile -q` (backend) | Exit 0 — no errors |
+| `npm run build` (frontend) | Exit 0 — 1982 modules, 456KB bundle, 0 TypeScript errors |
+
+---
+
+## Regression Check (Previously Passing Items)
+
+Quick sanity check on items that passed in the original verification:
+
+| Item | Regression Check | Status |
+|------|-----------------|--------|
+| GET /api/players | `findAllByOrderByJerseyNumberAsc()` present in PlayerService | OK |
+| POST /api/players returns 201 | `ResponseEntity.status(CREATED)` in PlayerController | OK |
+| PUT /api/players/{id} | `PlayerController.update()` present | OK |
+| PATCH /api/players/{id}/deactivate | Still present in both Service and Controller | OK |
+| POST /api/players/{id}/photo | Still present, UUID filename logic unchanged | OK |
+| PlayerTable default sort | `{ id: 'jerseyNumber', desc: false }` in useState initializer | OK |
+| Deactivated row styling | `opacity-60 bg-muted/30` in PlayerTable, `opacity-50 line-through` in columns | OK |
+| Position badge colors | PositionBadge.tsx not touched by plans 04 or 05 | OK |
+| TanStack Query invalidation | All 6 mutation hooks invalidate `PLAYERS_KEY` on success | OK |
+| Vite proxy to :8080 | vite.config.ts not touched by plans 04 or 05 | OK |
+
+No regressions detected.
+
+---
+
+## Commit History Confirmed
+
+| Commit | Content |
+|--------|---------|
+| `871688c` | feat(01-04): add reactivate and delete to PlayerService and PlayerController |
+| `19398e1` | fix(01-05): fix Add Player form not resetting on re-open |
+| `1a0e375` | fix(01-05): fix avatar color distribution with djb2-XOR hash |
+| `d614f17` | feat(01-04): add reactivate and delete actions to frontend |
+| `1ede62c` | docs(01-04): complete reactivate and delete plan summary |
+| `9894531` | docs(01-05): complete form reset and avatar color polish plan |
+
+All 4 gap-closure commits confirmed in `git log`.
 
 ---
 
 ## Overall Assessment
 
-**Phase goal achieved.** The roster foundation is complete end-to-end:
+**Phase goal achieved — all gaps closed.**
 
-- The database schema exists in the live database (V1 applied, all 9 tables confirmed).
-- The Spring Boot REST API compiles, covers all five endpoints, handles errors cleanly (409 for duplicate jersey, 404 for missing player, 400 for validation failures), and stores photos with path-traversal-safe UUID filenames.
-- The React UI renders a functional DataTable with correct default sort, greyed deactivated rows, color-coded position badges with selected-state feedback, deterministic avatar initials, and a shared Add/Edit dialog form with immediate table refresh via TanStack Query cache invalidation.
-- All four ROST requirements (ROST-01 through ROST-04) are implemented and testable.
-- No stub implementations, no broken wiring, no TODO blockers.
+The roster lifecycle is now fully complete:
 
-The four human-verification items are visual/behavioral confirmations of code that is already correctly wired — they are not gaps.
+1. **Create** — POST /api/players + Add Player dialog
+2. **Edit** — PUT /api/players/{id} + Edit dialog (pre-populated)
+3. **Deactivate** — PATCH /api/players/{id}/deactivate + row greys out, Deactivate button replaced by Reactivate
+4. **Reactivate** — PATCH /api/players/{id}/reactivate + row returns to full styling
+5. **Delete** — DELETE /api/players/{id} + confirm guard + row removed from table
+
+Plus two UX fixes:
+- Add Player dialog always opens with blank fields (photo input also cleared)
+- Avatar hash produces well-distributed colors across the 12-slot palette
+
+All four ROST requirements (ROST-01 through ROST-04) are implemented end-to-end. Backend compiles cleanly. Frontend builds with zero TypeScript errors.
+
+Phase 1 is complete. Phase 2 (Tournament and Match Structure) can begin.
 
 ---
 
-_Verified: 2026-02-28T06:00:00Z_
+_Verified: 2026-03-01T18:00:00Z_
 _Verifier: Claude (gsd-verifier)_
+_Mode: Re-verification after UAT gap closure (plans 01-04, 01-05)_

@@ -3,8 +3,8 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: unknown
-stopped_at: Completed 01-foundation/01-05-PLAN.md (Phase 1 gap closures complete)
-last_updated: "2026-03-01T17:27:00Z"
+stopped_at: Completed 01-foundation/01-04-PLAN.md (reactivate and delete actions)
+last_updated: "2026-03-01T17:27:23Z"
 progress:
   total_phases: 1
   completed_phases: 1
@@ -41,7 +41,7 @@ See: .planning/PROJECT.md (updated 2026-02-27)
 - Plan 01: Project scaffold + DB schema — COMPLETE (054b7b8, c881d49)
 - Plan 02: Player REST API + JPA entities — COMPLETE (79379a3, 41f0d10, 2e1f872)
 - Plan 03: Roster UI (React) — COMPLETE (ebab0d8, ab62109, d547c4f)
-- Plan 04: UAT gap closure (photo upload + delete) — COMPLETE
+- Plan 04: UAT gap closure (reactivate + delete actions) — COMPLETE (871688c, d614f17)
 - Plan 05: UAT gap closure (form reset + avatar colors) — COMPLETE (19398e1, 1a0e375)
 
 ---
@@ -62,6 +62,8 @@ See: .planning/PROJECT.md (updated 2026-02-27)
 - **Dialog open in useEffect deps:** When Radix Dialog keeps children mounted (closed state), include `open` in the useEffect dependency array to re-fire the reset/populate effect on every dialog open transition.
 - **djb2-XOR hash for short strings:** seed=5381, ((hash << 5) + hash) ^ charCode, (hash >>> 0) % N — better bit avalanche than hash * 31 for 3-15 char names; produces 6 distinct palette colors for 6 typical player names.
 - **Use (hash >>> 0) not Math.abs(hash):** Math.abs(INT_MIN) returns INT_MIN (overflow), making Math.abs unreliable for hash modulo. Unsigned right shift always produces non-negative value.
+- **Reactivate is no-confirm, delete has confirm guard:** Reactivate is reversible so no friction; delete is permanent so requires native confirm dialog before mutate.
+- **Delete button on all rows (active and inactive):** A deactivated player can still be permanently removed — delete is not gated on active status.
 
 ---
 
@@ -72,6 +74,7 @@ See: .planning/PROJECT.md (updated 2026-02-27)
 | 01-foundation | 01 | 6min | 3 | 21 |
 | 01-foundation | 02 | 5min | 3 | 10 |
 | 01-foundation | 03 | 17min | 3 | 10 |
+| 01-foundation | 04 | 2min | 2 | 7 |
 | 01-foundation | 05 | 3min | 2 | 2 |
 
 ## Notes
@@ -83,5 +86,5 @@ See: .planning/PROJECT.md (updated 2026-02-27)
 
 ## Last Session
 
-- **Stopped at:** Completed 01-foundation/01-05-PLAN.md (UAT gaps #12 and #5 closed)
-- **Timestamp:** 2026-03-01T17:27:00Z
+- **Stopped at:** Completed 01-foundation/01-04-PLAN.md (reactivate and delete actions, UAT gaps #10 and #11)
+- **Timestamp:** 2026-03-01T17:27:23Z

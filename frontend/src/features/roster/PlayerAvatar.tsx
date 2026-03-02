@@ -6,14 +6,6 @@ const PALETTE = [
   'bg-sky-500', 'bg-violet-500', 'bg-rose-500', 'bg-indigo-500',
 ];
 
-function colorForName(name: string): string {
-  let hash = 5381;
-  for (let i = 0; i < name.length; i++) {
-    hash = ((hash << 5) + hash) ^ name.charCodeAt(i);
-  }
-  return PALETTE[(hash >>> 0) % PALETTE.length];
-}
-
 function initials(name: string): string {
   return name
     .trim()
@@ -24,11 +16,11 @@ function initials(name: string): string {
     .slice(0, 2);
 }
 
-export function PlayerAvatar({ name, photoUrl }: { name: string; photoUrl: string | null }) {
+export function PlayerAvatar({ name, photoUrl, index }: { name: string; photoUrl: string | null; index: number }) {
   return (
     <Avatar className="size-8 rounded-full">
       {photoUrl && <AvatarImage src={photoUrl} alt={name} />}
-      <AvatarFallback className={`text-white text-xs font-medium ${colorForName(name)}`}>
+      <AvatarFallback className={`text-white text-xs font-medium ${PALETTE[index % PALETTE.length]}`}>
         {initials(name)}
       </AvatarFallback>
     </Avatar>

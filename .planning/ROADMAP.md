@@ -26,13 +26,14 @@
 
 **Requirements:** ROST-01, ROST-02, ROST-03, ROST-04
 
-**Status: GAP CLOSURE** — 3/3 plans complete + 2 gap closure plans from UAT
+**Status: GAP CLOSURE** — 3/3 plans complete + 3 gap closure plans from UAT
 
 - [x] 01-01-PLAN.md — Scaffold Spring Boot backend + React frontend + Flyway full schema
 - [x] 01-02-PLAN.md — Player REST API (entity, service, controller, integration tests)
 - [x] 01-03-PLAN.md — Roster UI (DataTable, PlayerForm, mutations, human verification)
 - [ ] 01-04-PLAN.md — Reactivate + Delete actions (backend endpoints + full frontend stack)
 - [ ] 01-05-PLAN.md — Form reset on re-open + avatar color distribution fix
+- [ ] 01-06-PLAN.md — Avatar index-based color (UAT gap: 7+ players show duplicate colors)
 
 **Success criteria:**
 1. Manager can add a new player with name, jersey number, position(s), and an optional photo

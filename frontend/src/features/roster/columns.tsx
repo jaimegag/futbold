@@ -17,7 +17,7 @@ export function buildColumns(actions: ColumnActions): ColumnDef<Player>[] {
       id: 'photo',
       header: '',
       cell: ({ row }) => (
-        <PlayerAvatar name={row.original.name} photoUrl={row.original.photoUrl} />
+        <PlayerAvatar name={row.original.name} photoUrl={row.original.photoUrl} index={row.index} />
       ),
     },
     {

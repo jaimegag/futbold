@@ -1,9 +1,9 @@
 ---
-status: complete
+status: diagnosed
 phase: 01-foundation
 source: [01-01-SUMMARY.md, 01-02-SUMMARY.md, 01-03-SUMMARY.md, 01-04-SUMMARY.md, 01-05-SUMMARY.md]
 started: 2026-02-28T05:30:00Z
-updated: 2026-03-01T17:45:00Z
+updated: 2026-03-01T17:50:00Z
 note: "Re-test of 4 gap-closure items after executing plans 01-04 and 01-05. Original 8 tests passed on 2026-02-28."
 ---
 
@@ -47,7 +47,12 @@ skipped: 0
   reason: "User reported: Added 7 players, got 5 different colors"
   severity: minor
   test: 4
-  root_cause: ""
-  artifacts: []
-  missing: []
+  root_cause: "Birthday-paradox collision — 12 palette slots and 7 names means 89% probability of at least one collision. Hash quality is fine; the fundamental problem is that any name-hash approach cannot guarantee uniqueness. Fix requires assigning colors by player list position (index prop) rather than hashing the name."
+  artifacts:
+    - path: "frontend/src/features/roster/PlayerAvatar.tsx"
+      issue: "colorForName() hashes name to 1 of 12 slots — collisions are statistically expected for 7+ players regardless of hash quality"
+  missing:
+    - "Pass index prop to PlayerAvatar and use PALETTE[index % PALETTE.length] instead of colorForName(name)"
+    - "Remove dead colorForName function"
+    - "Thread index from columns.tsx (row index available via TanStack Table) down to PlayerAvatar"
   debug_session: ""

@@ -10,7 +10,7 @@
 
 | # | Phase | Goal | Requirements | Success Criteria |
 |---|-------|------|--------------|-----------------|
-| 1 | 5/5 | Complete   | 2026-03-01 | 4 |
+| 1 | 6/6 | Complete   | 2026-03-02 | 4 |
 | 2 | Tournament & Match Structure | Manager can organize the season — tournaments, matches, results, squads | TOUR-01, MTCH-01, MTCH-02, MTCH-03, MTCH-04 | 5 |
 | 3 | Stats & Standings | Manager can see what players did and how the team is performing | STAT-01, STAT-02, STAT-03, STAT-04, TOUR-02, TOUR-03 | 6 |
 | 4 | CSV Import Pipeline | Manager can import SubTime CSV and trust the stats land correctly | IMPT-01, IMPT-02, IMPT-03 | 3 |

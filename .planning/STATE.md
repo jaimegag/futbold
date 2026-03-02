@@ -3,13 +3,13 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: unknown
-stopped_at: "Completed 01-foundation/01-04-PLAN.md (reactivate and delete actions, UAT gaps #10 and #11)"
-last_updated: "2026-03-01T17:37:57.876Z"
+stopped_at: Completed 01-foundation/01-06-PLAN.md (avatar color collision fix, index-based color selection)
+last_updated: "2026-03-02T00:21:24.308Z"
 progress:
   total_phases: 1
   completed_phases: 1
-  total_plans: 5
-  completed_plans: 5
+  total_plans: 6
+  completed_plans: 6
 ---
 
 # Project State: Futbold
@@ -66,6 +66,7 @@ See: .planning/PROJECT.md (updated 2026-02-27)
 - **Delete button on all rows (active and inactive):** A deactivated player can still be permanently removed — delete is not gated on active status.
 
 ---
+- [Phase 01-foundation]: Index-based avatar color instead of name-hash: guarantees uniqueness up to palette size (12), eliminates birthday-paradox collisions at 7+ players
 
 ## Performance Metrics
 
@@ -76,6 +77,7 @@ See: .planning/PROJECT.md (updated 2026-02-27)
 | 01-foundation | 03 | 17min | 3 | 10 |
 | 01-foundation | 04 | 2min | 2 | 7 |
 | 01-foundation | 05 | 3min | 2 | 2 |
+| Phase 01-foundation P06 | 1 | 2 tasks | 2 files |
 
 ## Notes
 
@@ -86,5 +88,5 @@ See: .planning/PROJECT.md (updated 2026-02-27)
 
 ## Last Session
 
-- **Stopped at:** Completed 01-foundation/01-04-PLAN.md (reactivate and delete actions, UAT gaps #10 and #11)
+- **Stopped at:** Completed 01-foundation/01-06-PLAN.md (avatar color collision fix, index-based color selection)
 - **Timestamp:** 2026-03-01T17:27:23Z

@@ -1,51 +1,40 @@
 # Roadmap: Futbold
 
-**Created:** 2026-02-27
-**Depth:** Quick (5 phases)
-**Requirements coverage:** 21/21 ✓
+**Updated:** 2026-03-02
 
 ---
 
-## Phase Overview
+## Milestones
 
-| # | Phase | Goal | Requirements | Success Criteria |
-|---|-------|------|--------------|-----------------|
-| 1 | 6/6 | Complete   | 2026-03-02 | 4 |
-| 2 | Tournament & Match Structure | Manager can organize the season — tournaments, matches, results, squads | TOUR-01, MTCH-01, MTCH-02, MTCH-03, MTCH-04 | 5 |
-| 3 | Stats & Standings | Manager can see what players did and how the team is performing | STAT-01, STAT-02, STAT-03, STAT-04, TOUR-02, TOUR-03 | 6 |
-| 4 | CSV Import Pipeline | Manager can import SubTime CSV and trust the stats land correctly | IMPT-01, IMPT-02, IMPT-03 | 3 |
-| 5 | Player Views | Manager can give each player a private read-only link to their stats | PLAY-01, PLAY-02, PLAY-03 | 3 |
+- ✅ **v0.1 Roster Management** — Phase 1 (shipped 2026-03-02)
+- 🚧 **v1.0 Full Product** — Phases 2–5 (in progress)
+
+---
+
+## Phases
+
+<details>
+<summary>✅ v0.1 Roster Management (Phase 1) — SHIPPED 2026-03-02</summary>
+
+- [x] Phase 1: Foundation — 6/6 plans — completed 2026-03-02
+
+**Goal:** Manager can build and maintain the roster that everything else depends on.
+**Requirements shipped:** ROST-01, ROST-02, ROST-03, ROST-04
+
+See `.planning/milestones/v0.1-ROADMAP.md` for full phase details.
+
+</details>
+
+### 🚧 v1.0 Full Product (Phases 2–5)
+
+- [ ] Phase 2: Tournament & Match Structure — Manager can organize the season — creating tournaments, scheduling matches, entering results, and selecting squads.
+- [ ] Phase 3: Stats & Standings — Manager can see what players did across matches and how the team is performing in tournaments.
+- [ ] Phase 4: CSV Import Pipeline — Manager can import a SubTime CSV file and trust that stats land correctly with full control over the process.
+- [ ] Phase 5: Player Views — Manager can share a private read-only link with each player so they can see their own stats and results.
 
 ---
 
 ## Phase Details
-
-### Phase 1: Foundation
-
-**Goal:** Manager can build and maintain the roster that everything else depends on.
-
-**Requirements:** ROST-01, ROST-02, ROST-03, ROST-04
-
-**Status: GAP CLOSURE** — 3/3 plans complete + 3 gap closure plans from UAT
-
-- [x] 01-01-PLAN.md — Scaffold Spring Boot backend + React frontend + Flyway full schema
-- [x] 01-02-PLAN.md — Player REST API (entity, service, controller, integration tests)
-- [x] 01-03-PLAN.md — Roster UI (DataTable, PlayerForm, mutations, human verification)
-- [ ] 01-04-PLAN.md — Reactivate + Delete actions (backend endpoints + full frontend stack)
-- [ ] 01-05-PLAN.md — Form reset on re-open + avatar color distribution fix
-- [ ] 01-06-PLAN.md — Avatar index-based color (UAT gap: 7+ players show duplicate colors)
-
-**Success criteria:**
-1. Manager can add a new player with name, jersey number, position(s), and an optional photo
-2. Manager can edit any player's profile and see changes reflected immediately
-3. Manager can deactivate a player, removing them from active roster selection without losing historical data
-4. Manager can reactivate a deactivated player restoring them to active status
-5. Manager can permanently delete a player from the roster (with confirmation)
-6. The database schema supports both LEAGUE and CUP formats, squad selection, per-match stats with source tracking, and player access tokens from day one
-
-**Notes:** Schema is built here — designed from the start for both tournament formats, stat source tracking, and token-based player access. Getting this right prevents expensive rework in later phases.
-
----
 
 ### Phase 2: Tournament & Match Structure
 
@@ -91,7 +80,7 @@
 2. Import preview shows unmatched CSV player names and lets manager manually map them to roster players before confirming
 3. When re-importing a match CSV, the app warns if any stats were manually edited, requiring explicit confirmation before proceeding
 
-**Research flag:** Obtain a real SubTime CSV export before beginning planning for this phase. Column names, event types, and encoding are unknown until a real sample is analyzed.
+**Research flag:** Obtain a real SubTime CSV export before beginning planning for this phase.
 
 ---
 
@@ -106,39 +95,20 @@
 2. Player sees their own per-match and season aggregate stats, scoped server-side to their identity
 3. Player can view past match results via their link
 
-**Notes:** Token-based access — UUID resolves to a player server-side. All queries scoped server-side to that player. No passwords, no registration in v1.
+**Notes:** Token-based access — UUID resolves to a player server-side. No passwords, no registration in v1.
 
 ---
 
-## Coverage Validation
+## Progress
 
-| Requirement | Phase | Status |
-|-------------|-------|--------|
-| ROST-01 | Phase 1 | Complete |
-| ROST-02 | Phase 1 | Complete |
-| ROST-03 | Phase 1 | Complete |
-| ROST-04 | Phase 1 | Complete |
-| TOUR-01 | Phase 2 | Pending |
-| MTCH-01 | Phase 2 | Pending |
-| MTCH-02 | Phase 2 | Pending |
-| MTCH-03 | Phase 2 | Pending |
-| MTCH-04 | Phase 2 | Pending |
-| STAT-01 | Phase 3 | Pending |
-| STAT-02 | Phase 3 | Pending |
-| STAT-03 | Phase 3 | Pending |
-| STAT-04 | Phase 3 | Pending |
-| TOUR-02 | Phase 3 | Pending |
-| TOUR-03 | Phase 3 | Pending |
-| IMPT-01 | Phase 4 | Pending |
-| IMPT-02 | Phase 4 | Pending |
-| IMPT-03 | Phase 4 | Pending |
-| PLAY-01 | Phase 5 | Pending |
-| PLAY-02 | Phase 5 | Pending |
-| PLAY-03 | Phase 5 | Pending |
-
-**v1 requirements: 21 total | Mapped: 21 | Unmapped: 0 ✓**
+| Phase | Milestone | Plans | Status | Completed |
+|-------|-----------|-------|--------|-----------|
+| 1 — Foundation | v0.1 | 6/6 | ✓ Complete | 2026-03-02 |
+| 2 — Tournament & Match Structure | v1.0 | 0/? | ○ Not started | — |
+| 3 — Stats & Standings | v1.0 | 0/? | ○ Not started | — |
+| 4 — CSV Import Pipeline | v1.0 | 0/? | ○ Not started | — |
+| 5 — Player Views | v1.0 | 0/? | ○ Not started | — |
 
 ---
 *Roadmap created: 2026-02-27*
-*Phase 1 plans added: 2026-02-27*
-*Phase 1 gap closure plans added: 2026-03-01*
+*v0.1 archived: 2026-03-02*

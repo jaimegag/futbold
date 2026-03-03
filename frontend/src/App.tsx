@@ -1,10 +1,26 @@
+import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { AppNav } from './components/layout/AppNav';
 import { RosterPage } from './features/roster/RosterPage';
+import { TournamentPage } from './features/tournament/TournamentPage';
+import { TournamentDetailPage } from './features/tournament/TournamentDetailPage';
+import { MatchesPage } from './features/match/MatchesPage';
+import { MatchDetailPage } from './features/match/MatchDetailPage';
 
 function App() {
   return (
-    <div className="min-h-screen bg-background">
-      <RosterPage />
-    </div>
+    <BrowserRouter>
+      <div className="min-h-screen bg-background">
+        <AppNav />
+        <Routes>
+          <Route path="/" element={<Navigate to="/roster" replace />} />
+          <Route path="/roster" element={<RosterPage />} />
+          <Route path="/tournaments" element={<TournamentPage />} />
+          <Route path="/tournaments/:id" element={<TournamentDetailPage />} />
+          <Route path="/matches" element={<MatchesPage />} />
+          <Route path="/matches/:id" element={<MatchDetailPage />} />
+        </Routes>
+      </div>
+    </BrowserRouter>
   );
 }
 

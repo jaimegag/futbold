@@ -1,0 +1,362 @@
+package com.futbold.match;
+
+import com.futbold.player.PlayerDto;
+import com.futbold.player.PlayerRepository;
+import com.futbold.tournament.TournamentDto;
+import com.futbold.tournament.TournamentRepository;
+import org.junit.jupiter.api.*;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.web.client.TestRestTemplate;
+import org.springframework.boot.test.web.server.LocalServerPort;
+import org.springframework.core.ParameterizedTypeReference;
+import org.springframework.http.*;
+import org.springframework.test.context.DynamicPropertyRegistry;
+import org.springframework.test.context.DynamicPropertySource;
+import org.testcontainers.containers.PostgreSQLContainer;
+import org.testcontainers.junit.jupiter.Container;
+import org.testcontainers.junit.jupiter.Testcontainers;
+
+import java.time.LocalDate;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+
+import static org.assertj.core.api.Assertions.*;
+
+@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
+@Testcontainers(disabledWithoutDocker = true)
+class MatchControllerIT {
+
+    @Container
+    static PostgreSQLContainer<?> postgres = new PostgreSQLContainer<>("postgres:16")
+        .withDatabaseName("futbold_test")
+        .withUsername("futbold")
+        .withPassword("futbold");
+
+    @DynamicPropertySource
+    static void configureDataSource(DynamicPropertyRegistry registry) {
+        registry.add("spring.datasource.url", postgres::getJdbcUrl);
+        registry.add("spring.datasource.username", postgres::getUsername);
+        registry.add("spring.datasource.password", postgres::getPassword);
+    }
+
+    @Autowired
+    TestRestTemplate restTemplate;
+
+    @LocalServerPort
+    int port;
+
+    private String matchUrl() {
+        return "http://localhost:" + port + "/api/matches";
+    }
+
+    private String tournamentUrl() {
+        return "http://localhost:" + port + "/api/tournaments";
+    }
+
+    private String playerUrl() {
+        return "http://localhost:" + port + "/api/players";
+    }
+
+    @BeforeEach
+    void cleanUp(
+            @Autowired MatchEventRepository eventRepo,
+            @Autowired MatchSquadRepository squadRepo,
+            @Autowired MatchRepository matchRepo,
+            @Autowired TournamentRepository tournamentRepo,
+            @Autowired PlayerRepository playerRepo) {
+        eventRepo.deleteAll();
+        squadRepo.deleteAll();
+        matchRepo.deleteAll();
+        tournamentRepo.deleteAll();
+        playerRepo.deleteAll();
+    }
+
+    private Long createTournament() {
+        var req = new TournamentDto.CreateTournamentRequest(
+            "Liga Test", "LEAGUE", "2025-26", null, null);
+        return restTemplate.postForEntity(tournamentUrl(), req, TournamentDto.TournamentResponse.class)
+            .getBody().id();
+    }
+
+    private Long createPlayer(String name, int jersey) {
+        var req = new PlayerDto.CreatePlayerRequest(name, jersey, Set.of("ST"));
+        return restTemplate.postForEntity(playerUrl(), req, PlayerDto.PlayerResponse.class)
+            .getBody().id();
+    }
+
+    @Test
+    void createMatch_returnsCreated() {
+        Long tournamentId = createTournament();
+
+        var req = new MatchDto.CreateMatchRequest(
+            tournamentId, LocalDate.of(2025, 10, 15), "FC Rival", null, null);
+        var response = restTemplate.postForEntity(matchUrl(), req, MatchDto.MatchResponse.class);
+
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.CREATED);
+        assertThat(response.getBody()).isNotNull();
+        assertThat(response.getBody().id()).isNotNull();
+        assertThat(response.getBody().opponent()).isEqualTo("FC Rival");
+        assertThat(response.getBody().status()).isEqualTo("SCHEDULED");
+        assertThat(response.getBody().result()).isNull();
+        assertThat(response.getBody().goalsFor()).isNull();
+        assertThat(response.getBody().goalsAgainst()).isNull();
+    }
+
+    @Test
+    void getMatch_withTournamentName() {
+        Long tournamentId = createTournament();
+        var req = new MatchDto.CreateMatchRequest(
+            tournamentId, LocalDate.of(2025, 10, 20), "Deportivo FC", "Home Stadium", "HOME");
+        Long matchId = restTemplate.postForEntity(matchUrl(), req, MatchDto.MatchResponse.class)
+            .getBody().id();
+
+        var response = restTemplate.getForEntity(matchUrl() + "/" + matchId, MatchDto.MatchResponse.class);
+
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(response.getBody().tournamentName()).isEqualTo("Liga Test");
+        assertThat(response.getBody().homeAway()).isEqualTo("HOME");
+        assertThat(response.getBody().venue()).isEqualTo("Home Stadium");
+    }
+
+    @Test
+    void getAllMatches_returnsList() {
+        Long tournamentId = createTournament();
+        restTemplate.postForEntity(matchUrl(),
+            new MatchDto.CreateMatchRequest(tournamentId, LocalDate.of(2025, 10, 1), "Club A", null, null),
+            MatchDto.MatchResponse.class);
+        restTemplate.postForEntity(matchUrl(),
+            new MatchDto.CreateMatchRequest(tournamentId, LocalDate.of(2025, 10, 8), "Club B", null, null),
+            MatchDto.MatchResponse.class);
+
+        var response = restTemplate.exchange(matchUrl(), HttpMethod.GET, null,
+            new ParameterizedTypeReference<List<MatchDto.MatchResponse>>() {});
+
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(response.getBody()).hasSize(2);
+        // All entries have tournamentName embedded
+        response.getBody().forEach(m -> assertThat(m.tournamentName()).isEqualTo("Liga Test"));
+    }
+
+    @Test
+    void updateScore_derivesResult() {
+        Long tournamentId = createTournament();
+        Long matchId = restTemplate.postForEntity(matchUrl(),
+            new MatchDto.CreateMatchRequest(tournamentId, LocalDate.of(2025, 10, 15), "FC Rival", null, null),
+            MatchDto.MatchResponse.class).getBody().id();
+
+        // Update score — status stays SCHEDULED, result should be null
+        var scoreReq = new MatchDto.UpdateScoreRequest(2, 1);
+        var scoreResp = restTemplate.exchange(matchUrl() + "/" + matchId + "/score",
+            HttpMethod.PATCH, new HttpEntity<>(scoreReq), MatchDto.MatchResponse.class);
+
+        assertThat(scoreResp.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(scoreResp.getBody().goalsFor()).isEqualTo(2);
+        assertThat(scoreResp.getBody().goalsAgainst()).isEqualTo(1);
+        assertThat(scoreResp.getBody().status()).isEqualTo("SCHEDULED");
+        assertThat(scoreResp.getBody().result()).isNull(); // Not COMPLETED yet
+
+        // Now set status to COMPLETED
+        var statusReq = new MatchDto.UpdateStatusRequest("COMPLETED");
+        var statusResp = restTemplate.exchange(matchUrl() + "/" + matchId + "/status",
+            HttpMethod.PATCH, new HttpEntity<>(statusReq), MatchDto.MatchResponse.class);
+
+        assertThat(statusResp.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(statusResp.getBody().status()).isEqualTo("COMPLETED");
+        assertThat(statusResp.getBody().result()).isEqualTo("W"); // 2-1 = Win
+    }
+
+    @Test
+    void updateStatus_manually() {
+        Long tournamentId = createTournament();
+        Long matchId = restTemplate.postForEntity(matchUrl(),
+            new MatchDto.CreateMatchRequest(tournamentId, LocalDate.of(2025, 11, 5), "Rival", null, null),
+            MatchDto.MatchResponse.class).getBody().id();
+
+        var req = new MatchDto.UpdateStatusRequest("CANCELLED");
+        var response = restTemplate.exchange(matchUrl() + "/" + matchId + "/status",
+            HttpMethod.PATCH, new HttpEntity<>(req), MatchDto.MatchResponse.class);
+
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(response.getBody().status()).isEqualTo("CANCELLED");
+        assertThat(response.getBody().result()).isNull();
+    }
+
+    @Test
+    void updateSquad_lockedWhenCompleted() {
+        Long tournamentId = createTournament();
+        Long playerId = createPlayer("Carlos", 7);
+        Long matchId = restTemplate.postForEntity(matchUrl(),
+            new MatchDto.CreateMatchRequest(tournamentId, LocalDate.of(2025, 10, 15), "FC Rival", null, null),
+            MatchDto.MatchResponse.class).getBody().id();
+
+        // Complete the match
+        restTemplate.exchange(matchUrl() + "/" + matchId + "/status",
+            HttpMethod.PATCH, new HttpEntity<>(new MatchDto.UpdateStatusRequest("COMPLETED")),
+            MatchDto.MatchResponse.class);
+
+        // Try to update squad without unlock — should get 409
+        var squadReq = new MatchDto.UpdateSquadRequest(
+            List.of(new MatchDto.SquadEntryRequest(playerId, "STARTER")));
+        var response = restTemplate.exchange(matchUrl() + "/" + matchId + "/squad",
+            HttpMethod.PUT, new HttpEntity<>(squadReq), Map.class);
+
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.CONFLICT);
+    }
+
+    @Test
+    void updateSquad_unlocksWithParam() {
+        Long tournamentId = createTournament();
+        Long playerId = createPlayer("Diego", 9);
+        Long matchId = restTemplate.postForEntity(matchUrl(),
+            new MatchDto.CreateMatchRequest(tournamentId, LocalDate.of(2025, 10, 15), "FC Rival", null, null),
+            MatchDto.MatchResponse.class).getBody().id();
+
+        // Complete the match
+        restTemplate.exchange(matchUrl() + "/" + matchId + "/status",
+            HttpMethod.PATCH, new HttpEntity<>(new MatchDto.UpdateStatusRequest("COMPLETED")),
+            MatchDto.MatchResponse.class);
+
+        // Update squad with unlock=true — should succeed
+        var squadReq = new MatchDto.UpdateSquadRequest(
+            List.of(new MatchDto.SquadEntryRequest(playerId, "STARTER")));
+        var response = restTemplate.exchange(
+            matchUrl() + "/" + matchId + "/squad?unlock=true",
+            HttpMethod.PUT, new HttpEntity<>(squadReq),
+            new ParameterizedTypeReference<List<MatchDto.SquadEntryResponse>>() {});
+
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(response.getBody()).hasSize(1);
+        assertThat(response.getBody().get(0).playerId()).isEqualTo(playerId);
+        assertThat(response.getBody().get(0).role()).isEqualTo("STARTER");
+    }
+
+    @Test
+    void bulkReplaceEvents_ownGoal() {
+        Long tournamentId = createTournament();
+        Long matchId = restTemplate.postForEntity(matchUrl(),
+            new MatchDto.CreateMatchRequest(tournamentId, LocalDate.of(2025, 10, 15), "FC Rival", null, null),
+            MatchDto.MatchResponse.class).getBody().id();
+
+        // Own goal: player_id null, is_own_goal = true
+        var events = new MatchDto.BulkEventsRequest(List.of(
+            new MatchDto.MatchEventRequest("GOAL", null, 23, null, null, true)
+        ));
+        var response = restTemplate.exchange(matchUrl() + "/" + matchId + "/events",
+            HttpMethod.POST, new HttpEntity<>(events),
+            new ParameterizedTypeReference<List<MatchDto.MatchEventResponse>>() {});
+
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(response.getBody()).hasSize(1);
+        assertThat(response.getBody().get(0).isOwnGoal()).isTrue();
+        assertThat(response.getBody().get(0).playerId()).isNull();
+        assertThat(response.getBody().get(0).minute()).isEqualTo(23);
+    }
+
+    @Test
+    void bulkReplaceEvents_substitution() {
+        Long tournamentId = createTournament();
+        Long playerOnId = createPlayer("Player On", 10);
+        Long playerOffId = createPlayer("Player Off", 11);
+        Long matchId = restTemplate.postForEntity(matchUrl(),
+            new MatchDto.CreateMatchRequest(tournamentId, LocalDate.of(2025, 10, 15), "FC Rival", null, null),
+            MatchDto.MatchResponse.class).getBody().id();
+
+        var events = new MatchDto.BulkEventsRequest(List.of(
+            new MatchDto.MatchEventRequest("SUBSTITUTION", playerOnId, 65, null, playerOffId, false)
+        ));
+        var response = restTemplate.exchange(matchUrl() + "/" + matchId + "/events",
+            HttpMethod.POST, new HttpEntity<>(events),
+            new ParameterizedTypeReference<List<MatchDto.MatchEventResponse>>() {});
+
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(response.getBody()).hasSize(1);
+        var event = response.getBody().get(0);
+        assertThat(event.eventType()).isEqualTo("SUBSTITUTION");
+        assertThat(event.playerId()).isEqualTo(playerOnId);
+        assertThat(event.playerOutId()).isEqualTo(playerOffId);
+        assertThat(event.minute()).isEqualTo(65);
+    }
+
+    @Test
+    void getEvents_sortedByMinute() {
+        Long tournamentId = createTournament();
+        Long playerId = createPlayer("Scorer", 8);
+        Long matchId = restTemplate.postForEntity(matchUrl(),
+            new MatchDto.CreateMatchRequest(tournamentId, LocalDate.of(2025, 10, 15), "FC Rival", null, null),
+            MatchDto.MatchResponse.class).getBody().id();
+
+        var events = new MatchDto.BulkEventsRequest(List.of(
+            new MatchDto.MatchEventRequest("GOAL", playerId, 75, null, null, false),
+            new MatchDto.MatchEventRequest("YELLOW_CARD", playerId, 30, null, null, false),
+            new MatchDto.MatchEventRequest("GOAL", playerId, 10, null, null, false)
+        ));
+        restTemplate.exchange(matchUrl() + "/" + matchId + "/events",
+            HttpMethod.POST, new HttpEntity<>(events),
+            new ParameterizedTypeReference<List<MatchDto.MatchEventResponse>>() {});
+
+        var getResp = restTemplate.exchange(matchUrl() + "/" + matchId + "/events",
+            HttpMethod.GET, null,
+            new ParameterizedTypeReference<List<MatchDto.MatchEventResponse>>() {});
+
+        assertThat(getResp.getStatusCode()).isEqualTo(HttpStatus.OK);
+        var returnedEvents = getResp.getBody();
+        assertThat(returnedEvents).hasSize(3);
+        assertThat(returnedEvents.get(0).minute()).isEqualTo(10);
+        assertThat(returnedEvents.get(1).minute()).isEqualTo(30);
+        assertThat(returnedEvents.get(2).minute()).isEqualTo(75);
+    }
+
+    @Test
+    void deleteMatch_returns204() {
+        Long tournamentId = createTournament();
+        Long matchId = restTemplate.postForEntity(matchUrl(),
+            new MatchDto.CreateMatchRequest(tournamentId, LocalDate.of(2025, 10, 15), "FC Rival", null, null),
+            MatchDto.MatchResponse.class).getBody().id();
+
+        var deleteResponse = restTemplate.exchange(
+            matchUrl() + "/" + matchId, HttpMethod.DELETE, null, Void.class);
+        assertThat(deleteResponse.getStatusCode()).isEqualTo(HttpStatus.NO_CONTENT);
+
+        var getResponse = restTemplate.exchange(
+            matchUrl() + "/" + matchId, HttpMethod.GET, null, Map.class);
+        assertThat(getResponse.getStatusCode()).isEqualTo(HttpStatus.NOT_FOUND);
+    }
+
+    @Test
+    void updateSquad_squadReplacedCompletely() {
+        Long tournamentId = createTournament();
+        Long player1Id = createPlayer("Player One", 1);
+        Long player2Id = createPlayer("Player Two", 2);
+        Long matchId = restTemplate.postForEntity(matchUrl(),
+            new MatchDto.CreateMatchRequest(tournamentId, LocalDate.of(2025, 10, 15), "FC Rival", null, null),
+            MatchDto.MatchResponse.class).getBody().id();
+
+        // Set initial squad
+        var initialSquad = new MatchDto.UpdateSquadRequest(
+            List.of(new MatchDto.SquadEntryRequest(player1Id, "STARTER")));
+        restTemplate.exchange(matchUrl() + "/" + matchId + "/squad",
+            HttpMethod.PUT, new HttpEntity<>(initialSquad),
+            new ParameterizedTypeReference<List<MatchDto.SquadEntryResponse>>() {});
+
+        // Replace with new squad
+        var newSquad = new MatchDto.UpdateSquadRequest(
+            List.of(
+                new MatchDto.SquadEntryRequest(player2Id, "STARTER"),
+                new MatchDto.SquadEntryRequest(player1Id, "SUB")
+            ));
+        var response = restTemplate.exchange(matchUrl() + "/" + matchId + "/squad",
+            HttpMethod.PUT, new HttpEntity<>(newSquad),
+            new ParameterizedTypeReference<List<MatchDto.SquadEntryResponse>>() {});
+
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(response.getBody()).hasSize(2);
+
+        // GET squad and verify
+        var getResp = restTemplate.exchange(matchUrl() + "/" + matchId + "/squad",
+            HttpMethod.GET, null,
+            new ParameterizedTypeReference<List<MatchDto.SquadEntryResponse>>() {});
+        assertThat(getResp.getBody()).hasSize(2);
+    }
+}

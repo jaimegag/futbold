@@ -6,8 +6,10 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { format, parseISO } from 'date-fns';
 import { matchesApi } from '@/api/matches';
+import { playersApi } from '@/api/players';
 import { useUpdateScore, useUpdateStatus, MATCHES_KEY } from './useMatchMutations';
 import { SquadPicker } from './SquadPicker';
+import { MatchEventTable } from './MatchEventTable';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
@@ -62,6 +64,20 @@ export function MatchDetailPage() {
     queryFn: () => matchesApi.getById(matchId),
     enabled: !isNaN(matchId),
   });
+
+  const { data: squad = [] } = useQuery({
+    queryKey: ['squad', matchId],
+    queryFn: () => matchesApi.getSquad(matchId),
+    enabled: !isNaN(matchId),
+  });
+
+  const { data: allPlayers = [] } = useQuery({
+    queryKey: ['players'],
+    queryFn: playersApi.getAll,
+  });
+
+  const squadPlayerOptions = squad.map(s => ({ playerId: s.playerId, playerName: s.playerName }));
+  const allPlayerOptions = allPlayers.map(p => ({ id: p.id, name: p.name }));
 
   const updateScore = useUpdateScore();
   const updateStatus = useUpdateStatus();
@@ -264,6 +280,19 @@ export function MatchDetailPage() {
       <section className="space-y-3">
         <h2 className="text-base font-semibold">Squad</h2>
         <SquadPicker matchId={matchId} matchStatus={match.status} />
+      </section>
+
+      {/* Match Events */}
+      <section className="mt-6">
+        <h2 className="text-lg font-semibold mb-3">Match Events</h2>
+        <p className="text-sm text-muted-foreground mb-3">
+          Log goals, cards, and substitutions. Click "Save events" to commit all changes.
+        </p>
+        <MatchEventTable
+          matchId={matchId}
+          squadPlayers={squadPlayerOptions}
+          allPlayers={allPlayerOptions}
+        />
       </section>
     </div>
   );

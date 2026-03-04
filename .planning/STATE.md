@@ -3,13 +3,13 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: Full Product
 status: executing
-stopped_at: "Completed 02-04-PLAN.md (Tournament Frontend CRUD)"
-last_updated: "2026-03-03"
+stopped_at: "Completed 02-05-PLAN.md (Match Backend CRUD)"
+last_updated: "2026-03-04"
 progress:
   total_phases: 5
   completed_phases: 0
   total_plans: 9
-  completed_plans: 4
+  completed_plans: 5
 ---
 
 # Project State: Futbold
@@ -28,7 +28,7 @@ See: .planning/PROJECT.md (updated 2026-03-02)
 | Phase | Name | Status | Plans |
 |-------|------|--------|-------|
 | 1 | Foundation | ✓ Shipped (v0.1) | 6/6 — archived |
-| 2 | Tournament & Match Structure | ● Executing | 4/9 — plans 01+02+03+04 complete |
+| 2 | Tournament & Match Structure | ● Executing | 5/9 — plans 01+02+03+04+05 complete |
 | 3 | Stats & Standings | ○ Not started | — |
 | 4 | CSV Import Pipeline | ○ Not started | — |
 | 5 | Player Views | ○ Not started | — |
@@ -73,9 +73,13 @@ Key decisions and patterns already established — see PROJECT.md Key Decisions 
 - **02-03:** GET /api/tournaments/{id} endpoint added (not in PlayerController) — needed for test verification and future frontend use
 - **02-04:** TOURNAMENTS_KEY exported from useTournamentMutations so TournamentPage and future pages share the same query key without duplication
 - **02-04:** TournamentDetailPage uses enabled: !isNaN(tournamentId) guard to prevent fetching with invalid id
+- **02-05:** W/D/L result derived at read time from goals + COMPLETED status — never stored as column
+- **02-05:** Status transitions are manual-only — updateScore does not change status
+- **02-05:** Squad lock returns 409 on COMPLETED match unless unlock=true query param provided
+- **02-05:** findMatchOrThrow uses findByIdWithTournament (JOIN FETCH) to prevent LazyInitializationException
 
 ## Last Session
 
-- **Stopped at:** Completed 02-04-PLAN.md (Tournament Frontend CRUD)
-- **Timestamp:** 2026-03-03
+- **Stopped at:** Completed 02-05-PLAN.md (Match Backend CRUD)
+- **Timestamp:** 2026-03-04
 

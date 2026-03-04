@@ -3,13 +3,13 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: Full Product
 status: executing
-stopped_at: "Completed 02-07-PLAN.md (Match Detail Page, Squad Picker, Tournament Detail)"
-last_updated: "2026-03-03"
+stopped_at: "Completed 02-08-PLAN.md (Match Event Bulk Entry Table)"
+last_updated: "2026-03-04"
 progress:
   total_phases: 5
   completed_phases: 0
   total_plans: 9
-  completed_plans: 7
+  completed_plans: 9
 ---
 
 # Project State: Futbold
@@ -28,7 +28,7 @@ See: .planning/PROJECT.md (updated 2026-03-02)
 | Phase | Name | Status | Plans |
 |-------|------|--------|-------|
 | 1 | Foundation | ✓ Shipped (v0.1) | 6/6 — archived |
-| 2 | Tournament & Match Structure | ● Executing | 7/9 — plans 01+02+03+04+05+06+07 complete |
+| 2 | Tournament & Match Structure | ✓ Complete | 9/9 — all plans complete |
 | 3 | Stats & Standings | ○ Not started | — |
 | 4 | CSV Import Pipeline | ○ Not started | — |
 | 5 | Player Views | ○ Not started | — |
@@ -83,9 +83,11 @@ Key decisions and patterns already established — see PROJECT.md Key Decisions 
 - **02-07:** SquadPicker uses local state (not RHF) because squad is a list structure, not a form
 - **02-07:** TournamentDetailPage filters allMatches client-side by tournamentId — no separate API endpoint needed for small datasets
 - **02-07:** window.confirm() used for squad unlock guard per CONTEXT.md specification — simple, no Dialog overhead
+- **02-08:** MatchEventTable is an inline table (not a Dialog) — bulk-fill before save matches spec; events can be logged on SCHEDULED and COMPLETED matches (no lock)
+- **02-08:** Squad players shown first in selectors; all players as fallback; own-goal path sets playerId=null per API spec
 
 ## Last Session
 
-- **Stopped at:** Completed 02-07-PLAN.md (Match Detail Page, Squad Picker, Tournament Detail)
-- **Timestamp:** 2026-03-03
+- **Stopped at:** Completed 02-08-PLAN.md (Match Event Bulk Entry Table)
+- **Timestamp:** 2026-03-04
 

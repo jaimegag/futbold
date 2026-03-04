@@ -104,7 +104,7 @@ See `.planning/milestones/v0.1-ROADMAP.md` for full phase details.
 | Phase | Milestone | Plans | Status | Completed |
 |-------|-----------|-------|--------|-----------|
 | 1 — Foundation | v0.1 | 6/6 | ✓ Complete | 2026-03-02 |
-| 2 — Tournament & Match Structure | 1/9 | In Progress|  | — |
+| 2 — Tournament & Match Structure | 2/9 | In Progress|  | — |
 | 3 — Stats & Standings | v1.0 | 0/? | ○ Not started | — |
 | 4 — CSV Import Pipeline | v1.0 | 0/? | ○ Not started | — |
 | 5 — Player Views | v1.0 | 0/? | ○ Not started | — |

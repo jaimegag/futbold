@@ -3,13 +3,13 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: Full Product
 status: executing
-stopped_at: "Completed 02-02-PLAN.md (Navigation Shell)"
+stopped_at: "Completed 02-01-PLAN.md (V2 Flyway Migration)"
 last_updated: "2026-03-03"
 progress:
   total_phases: 5
   completed_phases: 0
   total_plans: 9
-  completed_plans: 1
+  completed_plans: 2
 ---
 
 # Project State: Futbold
@@ -28,7 +28,7 @@ See: .planning/PROJECT.md (updated 2026-03-02)
 | Phase | Name | Status | Plans |
 |-------|------|--------|-------|
 | 1 | Foundation | ✓ Shipped (v0.1) | 6/6 — archived |
-| 2 | Tournament & Match Structure | ● Executing | 1/9 — plan 02 complete |
+| 2 | Tournament & Match Structure | ● Executing | 2/9 — plans 01+02 complete |
 | 3 | Stats & Standings | ○ Not started | — |
 | 4 | CSV Import Pipeline | ○ Not started | — |
 | 5 | Player Views | ○ Not started | — |
@@ -62,12 +62,16 @@ Key decisions and patterns already established — see PROJECT.md Key Decisions 
 
 ## Decisions
 
+- **02-01:** Single SUBSTITUTION event type (with player_out_id FK) replaces SUBSTITUTION_IN/SUBSTITUTION_OUT pair
+- **02-01:** ASSIST removed as standalone event type — assist tracked via assist_player_id FK on GOAL events
+- **02-01:** is_own_goal boolean flag on GOAL events; player_id remains nullable for unknown-scorer own goals
+- **02-01:** match_squads.role defaults to STARTER for backward compatibility
 - **02-02:** BrowserRouter placed inside App.tsx (inside QueryClientProvider from main.tsx) to keep router co-located with the App layout
 - **02-02:** NavLink className callback chosen for active pill — idiomatic react-router-dom v7, no useLocation boilerplate
 - **02-02:** Stub pages created as TypeScript-compilable placeholders; replaced by Plans 04/06/07
 
 ## Last Session
 
-- **Stopped at:** Completed 02-02-PLAN.md (Navigation Shell — BrowserRouter routing + AppNav)
+- **Stopped at:** Completed 02-01-PLAN.md (V2 Flyway Migration — event model and squad role)
 - **Timestamp:** 2026-03-03
 

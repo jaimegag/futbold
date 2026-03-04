@@ -91,7 +91,7 @@ export function PlayerForm({ open, onClose, editingPlayer }: PlayerFormProps) {
 
   return (
     <Dialog open={open} onOpenChange={(o) => { if (!o) onClose(); }}>
-      <DialogContent className="sm:max-w-md">
+      <DialogContent className="sm:max-w-md" aria-describedby={undefined}>
         <DialogHeader>
           <DialogTitle>{isEdit ? 'Edit Player' : 'Add Player'}</DialogTitle>
         </DialogHeader>

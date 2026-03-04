@@ -16,11 +16,11 @@ function resultClass(match: Match): string {
   return '';
 }
 
-function resultBadgeVariant(result: 'W' | 'D' | 'L' | null) {
-  if (result === 'W') return 'default' as const;
-  if (result === 'L') return 'destructive' as const;
-  if (result === 'D') return 'secondary' as const;
-  return 'outline' as const;
+function resultBadgeClass(result: 'W' | 'D' | 'L' | null): string {
+  if (result === 'W') return 'bg-green-100 text-green-800 border-green-300';
+  if (result === 'L') return 'bg-red-100 text-red-800 border-red-300';
+  if (result === 'D') return 'bg-amber-100 text-amber-800 border-amber-300';
+  return '';
 }
 
 export function TournamentDetailPage() {
@@ -142,7 +142,7 @@ export function TournamentDetailPage() {
                     </td>
                     <td className="px-4 py-2">
                       {match.result ? (
-                        <Badge variant={resultBadgeVariant(match.result)}>
+                        <Badge variant="outline" className={resultBadgeClass(match.result)}>
                           {match.result}
                         </Badge>
                       ) : null}

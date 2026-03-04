@@ -31,11 +31,11 @@ function resultClass(match: Match): string {
   return '';
 }
 
-function resultBadgeVariant(result: 'W' | 'D' | 'L' | null): 'default' | 'secondary' | 'destructive' | 'outline' {
-  if (result === 'W') return 'default';
-  if (result === 'L') return 'destructive';
-  if (result === 'D') return 'secondary';
-  return 'outline';
+function resultBadgeClass(result: 'W' | 'D' | 'L' | null): string {
+  if (result === 'W') return 'bg-green-100 text-green-800 border-green-300';
+  if (result === 'L') return 'bg-red-100 text-red-800 border-red-300';
+  if (result === 'D') return 'bg-amber-100 text-amber-800 border-amber-300';
+  return '';
 }
 
 const columnHelper = createColumnHelper<Match>();
@@ -76,7 +76,7 @@ export function MatchTable({ matches, onEdit, onDelete }: MatchTableProps) {
         const r = getValue();
         if (!r) return null;
         return (
-          <Badge variant={resultBadgeVariant(r)}>
+          <Badge variant="outline" className={resultBadgeClass(r)}>
             {r}
           </Badge>
         );

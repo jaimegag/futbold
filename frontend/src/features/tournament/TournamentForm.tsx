@@ -96,7 +96,7 @@ export function TournamentForm({ open, onClose, editingTournament }: TournamentF
 
   return (
     <Dialog open={open} onOpenChange={(o) => { if (!o) onClose(); }}>
-      <DialogContent className="sm:max-w-md">
+      <DialogContent className="sm:max-w-md" aria-describedby={undefined}>
         <DialogHeader>
           <DialogTitle>{isEdit ? 'Edit Tournament' : 'Add Tournament'}</DialogTitle>
         </DialogHeader>

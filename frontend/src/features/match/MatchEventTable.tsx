@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, Fragment } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { matchesApi } from '@/api/matches';
 import { useBulkReplaceEvents } from './useMatchMutations';
@@ -22,6 +22,7 @@ type EventRow = {
   assistPlayerId?: number | null;
   playerOutId?: number | null;
   isOwnGoal?: boolean;
+  isOpponentGoal?: boolean;
 };
 
 interface MatchEventTableProps {
@@ -33,13 +34,15 @@ interface MatchEventTableProps {
 function rowToRequest(r: EventRow): MatchEventRequest {
   return {
     eventType: r.eventType,
-    playerId: r.isOwnGoal ? null : r.playerId,
+    playerId: (r.isOwnGoal || r.isOpponentGoal) ? null : r.playerId,
     minute: r.minute,
     assistPlayerId: r.eventType === 'GOAL' ? (r.assistPlayerId ?? null) : null,
     playerOutId: r.eventType === 'SUBSTITUTION' ? (r.playerOutId ?? null) : null,
     isOwnGoal: r.isOwnGoal ?? false,
   };
 }
+
+const OPPONENT_SENTINEL = '__opponent__';
 
 function PlayerSelect({
   value,
@@ -48,6 +51,9 @@ function PlayerSelect({
   allPlayers,
   placeholder,
   disabled,
+  showOpponentOption,
+  isOpponent,
+  onOpponentSelect,
 }: {
   value: number | null;
   onChange: (id: number | null) => void;
@@ -55,14 +61,20 @@ function PlayerSelect({
   allPlayers: Array<{ id: number; name: string }>;
   placeholder?: string;
   disabled?: boolean;
+  showOpponentOption?: boolean;
+  isOpponent?: boolean;
+  onOpponentSelect?: () => void;
 }) {
-  const selectValue = value != null ? String(value) : '';
+  const selectValue = isOpponent ? OPPONENT_SENTINEL : (value != null ? String(value) : '');
 
   const handleValueChange = (v: string) => {
-    onChange(v ? Number(v) : null);
+    if (v === OPPONENT_SENTINEL) {
+      onOpponentSelect?.();
+    } else {
+      onChange(v ? Number(v) : null);
+    }
   };
 
-  // Build combined options: squad first, then any allPlayers not already in squad
   const squadIds = new Set(squadPlayers.map(s => s.playerId));
   const nonSquadPlayers = allPlayers.filter(p => !squadIds.has(p.id));
 
@@ -72,6 +84,12 @@ function PlayerSelect({
         <SelectValue placeholder={placeholder ?? 'Select player'} />
       </SelectTrigger>
       <SelectContent>
+        {showOpponentOption && (
+          <>
+            <SelectItem value={OPPONENT_SENTINEL}>Opponent</SelectItem>
+            <div className="my-1 border-t" />
+          </>
+        )}
         {squadPlayers.length > 0 && (
           <>
             <div className="px-2 py-1 text-xs text-muted-foreground font-medium">Squad</div>
@@ -120,6 +138,7 @@ export function MatchEventTable({ matchId, squadPlayers, allPlayers }: MatchEven
           assistPlayerId: e.assistPlayerId,
           playerOutId: e.playerOutId,
           isOwnGoal: e.isOwnGoal ?? false,
+          isOpponentGoal: e.eventType === 'GOAL' && !e.isOwnGoal && e.playerId == null,
         }))
       );
     }
@@ -128,7 +147,7 @@ export function MatchEventTable({ matchId, squadPlayers, allPlayers }: MatchEven
   const addRow = () =>
     setRows(prev => [
       ...prev,
-      { eventType: 'GOAL', playerId: null, minute: null, isOwnGoal: false },
+      { eventType: 'GOAL', playerId: null, minute: null, isOwnGoal: false, isOpponentGoal: false },
     ]);
 
   const removeRow = (i: number) => {
@@ -147,20 +166,18 @@ export function MatchEventTable({ matchId, squadPlayers, allPlayers }: MatchEven
   };
 
   const handleTypeChange = (i: number, eventType: EventType) => {
-    updateRow(i, { eventType, assistPlayerId: null, playerOutId: null, isOwnGoal: false });
+    updateRow(i, { eventType, assistPlayerId: null, playerOutId: null, isOwnGoal: false, isOpponentGoal: false });
   };
 
   const validate = (): boolean => {
     const errors: Record<number, string> = {};
     rows.forEach((row, i) => {
       if (row.eventType === 'SUBSTITUTION') {
-        if (!row.playerId && !row.isOwnGoal) {
+        if (!row.playerId) {
           errors[i] = 'Player on is required for substitution.';
         } else if (!row.playerOutId) {
           errors[i] = 'Player off is required for substitution.';
         }
-      } else if (row.eventType === 'GOAL' && !row.isOwnGoal && !row.playerId) {
-        errors[i] = 'Player is required for a non-own-goal.';
       }
     });
     setValidationErrors(errors);
@@ -193,8 +210,8 @@ export function MatchEventTable({ matchId, squadPlayers, allPlayers }: MatchEven
             </thead>
             <tbody className="divide-y">
               {rows.map((row, i) => (
-                <>
-                  <tr key={i} className="align-top">
+                <Fragment key={i}>
+                  <tr className="align-top">
                     {/* Type column */}
                     <td className="py-2 pr-3">
                       <Select
@@ -227,6 +244,16 @@ export function MatchEventTable({ matchId, squadPlayers, allPlayers }: MatchEven
                             allPlayers={allPlayers}
                           />
                         </div>
+                      ) : row.eventType === 'GOAL' ? (
+                        <PlayerSelect
+                          value={row.playerId}
+                          onChange={v => updateRow(i, { playerId: v, isOpponentGoal: false })}
+                          squadPlayers={squadPlayers}
+                          allPlayers={allPlayers}
+                          showOpponentOption
+                          isOpponent={row.isOpponentGoal}
+                          onOpponentSelect={() => updateRow(i, { isOpponentGoal: true, playerId: null })}
+                        />
                       ) : (
                         <PlayerSelect
                           value={row.playerId}
@@ -263,6 +290,7 @@ export function MatchEventTable({ matchId, squadPlayers, allPlayers }: MatchEven
                               onChange={e =>
                                 updateRow(i, {
                                   isOwnGoal: e.target.checked,
+                                  isOpponentGoal: false,
                                   playerId: e.target.checked ? null : row.playerId,
                                 })
                               }
@@ -270,7 +298,7 @@ export function MatchEventTable({ matchId, squadPlayers, allPlayers }: MatchEven
                             />
                             Own goal
                           </label>
-                          {!row.isOwnGoal && (
+                          {!row.isOwnGoal && !row.isOpponentGoal && (
                             <div className="flex items-center gap-1">
                               <span className="text-xs text-muted-foreground">Assist:</span>
                               <PlayerSelect
@@ -310,13 +338,13 @@ export function MatchEventTable({ matchId, squadPlayers, allPlayers }: MatchEven
                     </td>
                   </tr>
                   {validationErrors[i] && (
-                    <tr key={`err-${i}`}>
+                    <tr>
                       <td colSpan={5} className="pb-1">
                         <p className="text-xs text-destructive">{validationErrors[i]}</p>
                       </td>
                     </tr>
                   )}
-                </>
+                </Fragment>
               ))}
             </tbody>
           </table>

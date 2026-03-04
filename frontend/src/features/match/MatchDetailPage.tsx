@@ -31,15 +31,16 @@ const scoreSchema = z.object({
 
 type ScoreFormValues = z.infer<typeof scoreSchema>;
 
+const RESULT_CLASS: Record<'W' | 'D' | 'L', string> = {
+  W: 'bg-green-100 text-green-800 border-green-300',
+  D: 'bg-amber-100 text-amber-800 border-amber-300',
+  L: 'bg-red-100 text-red-800 border-red-300',
+};
+
 function resultBadge(result: 'W' | 'D' | 'L' | null) {
   if (!result) return null;
-  const variants = {
-    W: 'default' as const,
-    D: 'secondary' as const,
-    L: 'destructive' as const,
-  };
   return (
-    <Badge variant={variants[result]} className="text-lg px-3 py-1">
+    <Badge variant="outline" className={`text-lg px-3 py-1 ${RESULT_CLASS[result]}`}>
       {result === 'W' ? 'Win' : result === 'D' ? 'Draw' : 'Loss'}
     </Badge>
   );

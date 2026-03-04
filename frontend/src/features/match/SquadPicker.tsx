@@ -152,7 +152,32 @@ export function SquadPicker({ matchId, matchStatus }: SquadPickerProps) {
 
       {/* Player selector */}
       <div className="space-y-2">
-        <p className="text-sm font-medium text-muted-foreground">Select players</p>
+        <div className="flex items-center justify-between">
+          <p className="text-sm font-medium text-muted-foreground">Select players</p>
+          {!isLocked && (players ?? []).length > 0 && (
+            <Button
+              variant="ghost"
+              size="sm"
+              className="text-xs h-7 px-2"
+              onClick={() => {
+                const allIds = new Set(localSquad.map(e => e.playerId));
+                const allPlayers = players ?? [];
+                const allSelected = allPlayers.every(p => allIds.has(p.id));
+                if (allSelected) {
+                  setLocalSquad([]);
+                } else {
+                  const existing = new Map(localSquad.map(e => [e.playerId, e]));
+                  setLocalSquad(allPlayers.map(p => existing.get(p.id) ?? { playerId: p.id, role: 'STARTER' }));
+                }
+                setIsDirty(true);
+              }}
+            >
+              {(players ?? []).every(p => localSquad.some(e => e.playerId === p.id))
+                ? 'Remove all'
+                : 'Add all'}
+            </Button>
+          )}
+        </div>
         <div className="rounded-md border divide-y max-h-72 overflow-y-auto">
           {(players ?? []).map(player => {
             const entry = localSquad.find(e => e.playerId === player.id);

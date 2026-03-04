@@ -24,7 +24,7 @@ const matchSchema = z.object({
   matchDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Invalid date'),
   opponent: z.string().min(1, 'Opponent is required').max(200),
   venue: z.string().max(200).optional().or(z.literal('')),
-  homeAway: z.enum(['HOME', 'AWAY', '']).optional(),
+  homeAway: z.enum(['HOME', 'AWAY', 'none']).optional(),
 });
 
 type MatchFormValues = z.infer<typeof matchSchema>;
@@ -52,7 +52,7 @@ export function MatchForm({ open, onClose, editingMatch }: MatchFormProps) {
       matchDate: '',
       opponent: '',
       venue: '',
-      homeAway: '',
+      homeAway: 'none',
     },
   });
 
@@ -64,7 +64,7 @@ export function MatchForm({ open, onClose, editingMatch }: MatchFormProps) {
         matchDate: editingMatch.matchDate,
         opponent: editingMatch.opponent,
         venue: editingMatch.venue ?? '',
-        homeAway: (editingMatch.homeAway as 'HOME' | 'AWAY' | '' | null) ?? '',
+        homeAway: (editingMatch.homeAway as 'HOME' | 'AWAY' | null) ?? 'none',
       });
     } else {
       form.reset({
@@ -72,7 +72,7 @@ export function MatchForm({ open, onClose, editingMatch }: MatchFormProps) {
         matchDate: '',
         opponent: '',
         venue: '',
-        homeAway: '',
+        homeAway: 'none',
       });
     }
   }, [open, editingMatch, form]);
@@ -84,7 +84,7 @@ export function MatchForm({ open, onClose, editingMatch }: MatchFormProps) {
       matchDate: values.matchDate,
       opponent: values.opponent,
       venue: values.venue === '' ? null : (values.venue ?? null),
-      homeAway: (values.homeAway === '' ? null : (values.homeAway ?? null)) as 'HOME' | 'AWAY' | null,
+      homeAway: (values.homeAway === 'none' || values.homeAway == null ? null : values.homeAway) as 'HOME' | 'AWAY' | null,
     };
 
     try {
@@ -105,7 +105,7 @@ export function MatchForm({ open, onClose, editingMatch }: MatchFormProps) {
 
   return (
     <Dialog open={open} onOpenChange={(o) => { if (!o) onClose(); }}>
-      <DialogContent className="sm:max-w-md">
+      <DialogContent className="sm:max-w-md" aria-describedby={undefined}>
         <DialogHeader>
           <DialogTitle>{isEdit ? 'Edit Match' : 'Add Match'}</DialogTitle>
         </DialogHeader>
@@ -194,14 +194,14 @@ export function MatchForm({ open, onClose, editingMatch }: MatchFormProps) {
               render={({ field }) => (
                 <FormItem>
                   <FormLabel>Home / Away (optional)</FormLabel>
-                  <Select onValueChange={field.onChange} value={field.value ?? ''}>
+                  <Select onValueChange={field.onChange} value={field.value ?? 'none'}>
                     <FormControl>
                       <SelectTrigger>
                         <SelectValue placeholder="Select..." />
                       </SelectTrigger>
                     </FormControl>
                     <SelectContent>
-                      <SelectItem value="">—</SelectItem>
+                      <SelectItem value="none">—</SelectItem>
                       <SelectItem value="HOME">Home</SelectItem>
                       <SelectItem value="AWAY">Away</SelectItem>
                     </SelectContent>

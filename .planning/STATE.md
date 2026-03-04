@@ -3,13 +3,13 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: Full Product
 status: executing
-stopped_at: "Completed 02-01-PLAN.md (V2 Flyway Migration)"
+stopped_at: "Completed 02-03-PLAN.md (Tournament Backend CRUD)"
 last_updated: "2026-03-03"
 progress:
   total_phases: 5
   completed_phases: 0
   total_plans: 9
-  completed_plans: 2
+  completed_plans: 3
 ---
 
 # Project State: Futbold
@@ -28,7 +28,7 @@ See: .planning/PROJECT.md (updated 2026-03-02)
 | Phase | Name | Status | Plans |
 |-------|------|--------|-------|
 | 1 | Foundation | ✓ Shipped (v0.1) | 6/6 — archived |
-| 2 | Tournament & Match Structure | ● Executing | 2/9 — plans 01+02 complete |
+| 2 | Tournament & Match Structure | ● Executing | 3/9 — plans 01+02+03 complete |
 | 3 | Stats & Standings | ○ Not started | — |
 | 4 | CSV Import Pipeline | ○ Not started | — |
 | 5 | Player Views | ○ Not started | — |
@@ -69,9 +69,11 @@ Key decisions and patterns already established — see PROJECT.md Key Decisions 
 - **02-02:** BrowserRouter placed inside App.tsx (inside QueryClientProvider from main.tsx) to keep router co-located with the App layout
 - **02-02:** NavLink className callback chosen for active pill — idiomatic react-router-dom v7, no useLocation boilerplate
 - **02-02:** Stub pages created as TypeScript-compilable placeholders; replaced by Plans 04/06/07
+- **02-03:** Format validation via TournamentFormat.valueOf() in try/catch — invalid format returns 400 BAD_REQUEST
+- **02-03:** GET /api/tournaments/{id} endpoint added (not in PlayerController) — needed for test verification and future frontend use
 
 ## Last Session
 
-- **Stopped at:** Completed 02-01-PLAN.md (V2 Flyway Migration — event model and squad role)
+- **Stopped at:** Completed 02-03-PLAN.md (Tournament Backend CRUD)
 - **Timestamp:** 2026-03-03
 

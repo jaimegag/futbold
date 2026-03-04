@@ -3,13 +3,13 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: Full Product
 status: executing
-stopped_at: "Completed 02-05-PLAN.md (Match Backend CRUD)"
+stopped_at: "Completed 02-06-PLAN.md (Match List Frontend)"
 last_updated: "2026-03-04"
 progress:
   total_phases: 5
   completed_phases: 0
   total_plans: 9
-  completed_plans: 5
+  completed_plans: 6
 ---
 
 # Project State: Futbold
@@ -28,7 +28,7 @@ See: .planning/PROJECT.md (updated 2026-03-02)
 | Phase | Name | Status | Plans |
 |-------|------|--------|-------|
 | 1 | Foundation | ✓ Shipped (v0.1) | 6/6 — archived |
-| 2 | Tournament & Match Structure | ● Executing | 5/9 — plans 01+02+03+04+05 complete |
+| 2 | Tournament & Match Structure | ● Executing | 6/9 — plans 01+02+03+04+05+06 complete |
 | 3 | Stats & Standings | ○ Not started | — |
 | 4 | CSV Import Pipeline | ○ Not started | — |
 | 5 | Player Views | ○ Not started | — |
@@ -77,9 +77,12 @@ Key decisions and patterns already established — see PROJECT.md Key Decisions 
 - **02-05:** Status transitions are manual-only — updateScore does not change status
 - **02-05:** Squad lock returns 409 on COMPLETED match unless unlock=true query param provided
 - **02-05:** findMatchOrThrow uses findByIdWithTournament (JOIN FETCH) to prevent LazyInitializationException
+- **02-06:** Tournament selector disabled in edit mode — tournament is immutable after match creation (PUT endpoint only accepts matchDate/opponent/venue/homeAway)
+- **02-06:** MatchTable default sort is matchDate descending — most recent matches shown first
+- **02-06:** useUpdateSquad and useBulkReplaceEvents exported from useMatchMutations for Plan 07 (match detail) use
 
 ## Last Session
 
-- **Stopped at:** Completed 02-05-PLAN.md (Match Backend CRUD)
+- **Stopped at:** Completed 02-06-PLAN.md (Match List Frontend)
 - **Timestamp:** 2026-03-04
 

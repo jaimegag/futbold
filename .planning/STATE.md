@@ -2,14 +2,14 @@
 gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: Full Product
-status: unknown
-stopped_at: Phase 2 context gathered
-last_updated: "2026-03-02T03:41:15.704Z"
+status: executing
+stopped_at: "Completed 02-02-PLAN.md (Navigation Shell)"
+last_updated: "2026-03-03"
 progress:
-  total_phases: 1
+  total_phases: 5
   completed_phases: 0
-  total_plans: 0
-  completed_plans: 0
+  total_plans: 9
+  completed_plans: 1
 ---
 
 # Project State: Futbold
@@ -28,7 +28,7 @@ See: .planning/PROJECT.md (updated 2026-03-02)
 | Phase | Name | Status | Plans |
 |-------|------|--------|-------|
 | 1 | Foundation | ✓ Shipped (v0.1) | 6/6 — archived |
-| 2 | Tournament & Match Structure | ○ Not started | — |
+| 2 | Tournament & Match Structure | ● Executing | 1/9 — plan 02 complete |
 | 3 | Stats & Standings | ○ Not started | — |
 | 4 | CSV Import Pipeline | ○ Not started | — |
 | 5 | Player Views | ○ Not started | — |
@@ -37,9 +37,9 @@ See: .planning/PROJECT.md (updated 2026-03-02)
 
 ## Current Phase
 
-**Between milestones.** v0.1 (Roster Management) shipped 2026-03-02.
+**Phase 2: Ready to execute.** v0.1 shipped 2026-03-02.
 
-Next: Plan Phase 2 — Tournament & Match Structure.
+Next: Execute Phase 2 — 9 plans across 7 waves. Plans 01 and 02 (wave 1) run in parallel.
 
 ---
 
@@ -60,8 +60,14 @@ Key decisions and patterns already established — see PROJECT.md Key Decisions 
 
 ---
 
+## Decisions
+
+- **02-02:** BrowserRouter placed inside App.tsx (inside QueryClientProvider from main.tsx) to keep router co-located with the App layout
+- **02-02:** NavLink className callback chosen for active pill — idiomatic react-router-dom v7, no useLocation boilerplate
+- **02-02:** Stub pages created as TypeScript-compilable placeholders; replaced by Plans 04/06/07
+
 ## Last Session
 
-- **Stopped at:** Phase 2 context gathered
-- **Timestamp:** 2026-03-02
+- **Stopped at:** Completed 02-02-PLAN.md (Navigation Shell — BrowserRouter routing + AppNav)
+- **Timestamp:** 2026-03-03
 

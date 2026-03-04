@@ -1,0 +1,74 @@
+package com.futbold.match;
+
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+
+import java.time.LocalDate;
+import java.util.List;
+
+public class MatchDto {
+
+    // Match list/detail response — includes derived result and embedded tournamentName
+    public record MatchResponse(
+            Long id,
+            Long tournamentId,
+            String tournamentName,
+            LocalDate matchDate,
+            String opponent,
+            String venue,
+            String homeAway,
+            String status,
+            Integer goalsFor,
+            Integer goalsAgainst,
+            String result) {} // "W", "D", "L", or null
+
+    public record CreateMatchRequest(
+            @NotNull Long tournamentId,
+            @NotNull LocalDate matchDate,
+            @NotBlank String opponent,
+            String venue,
+            String homeAway) {} // venue and homeAway optional
+
+    public record UpdateMatchRequest(
+            @NotNull LocalDate matchDate,
+            @NotBlank String opponent,
+            String venue,
+            String homeAway) {}
+
+    public record UpdateScoreRequest(
+            @NotNull Integer goalsFor,
+            @NotNull Integer goalsAgainst) {}
+
+    public record UpdateStatusRequest(@NotBlank String status) {}
+
+    // Squad
+    public record SquadEntryResponse(Long playerId, String playerName, boolean playerActive, String role) {}
+
+    public record SquadEntryRequest(Long playerId, String role) {}
+
+    public record UpdateSquadRequest(List<SquadEntryRequest> squad) {}
+
+    // Events
+    public record MatchEventResponse(
+            Long id,
+            Long matchId,
+            String eventType,
+            Long playerId,
+            String playerName,
+            Integer minute,
+            Long assistPlayerId,
+            String assistPlayerName,
+            Long playerOutId,
+            String playerOutName,
+            boolean isOwnGoal) {}
+
+    public record MatchEventRequest(
+            String eventType,
+            Long playerId,
+            Integer minute,
+            Long assistPlayerId,
+            Long playerOutId,
+            boolean isOwnGoal) {}
+
+    public record BulkEventsRequest(List<MatchEventRequest> events) {}
+}

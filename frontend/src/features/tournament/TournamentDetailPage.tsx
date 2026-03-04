@@ -1,24 +1,55 @@
-import { useParams, Link } from 'react-router-dom';
+import { useParams, Link, useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { tournamentsApi } from '@/api/tournaments';
+import { matchesApi } from '@/api/matches';
 import { Badge } from '@/components/ui/badge';
 import { format, parseISO } from 'date-fns';
+import { cn } from '@/lib/utils';
+import { MATCHES_KEY } from '@/features/match/useMatchMutations';
+import type { Match } from '@/types/match';
+
+function resultClass(match: Match): string {
+  if (match.status !== 'COMPLETED') return '';
+  if (match.result === 'W') return 'bg-green-50 hover:bg-green-100';
+  if (match.result === 'L') return 'bg-red-50 hover:bg-red-100';
+  if (match.result === 'D') return 'bg-amber-50 hover:bg-amber-100';
+  return '';
+}
+
+function resultBadgeVariant(result: 'W' | 'D' | 'L' | null) {
+  if (result === 'W') return 'default' as const;
+  if (result === 'L') return 'destructive' as const;
+  if (result === 'D') return 'secondary' as const;
+  return 'outline' as const;
+}
 
 export function TournamentDetailPage() {
   const { id } = useParams<{ id: string }>();
   const tournamentId = Number(id);
+  const navigate = useNavigate();
 
-  const { data: tournament, isLoading, error } = useQuery({
+  const { data: tournament, isLoading: tournamentLoading, error: tournamentError } = useQuery({
     queryKey: ['tournament', tournamentId],
     queryFn: () => tournamentsApi.getById(tournamentId),
     enabled: !isNaN(tournamentId),
   });
 
+  const { data: allMatches, isLoading: matchesLoading } = useQuery({
+    queryKey: MATCHES_KEY,
+    queryFn: matchesApi.getAll,
+  });
+
+  const tournamentMatches = (allMatches ?? [])
+    .filter(m => m.tournamentId === tournamentId)
+    .sort((a, b) => (a.matchDate < b.matchDate ? 1 : -1)); // most recent first
+
+  const isLoading = tournamentLoading || matchesLoading;
+
   if (isLoading) {
     return <div className="p-6 text-muted-foreground">Loading tournament...</div>;
   }
 
-  if (error || !tournament) {
+  if (tournamentError || !tournament) {
     return (
       <div className="p-6">
         <Link to="/tournaments" className="text-sm text-muted-foreground hover:underline">
@@ -35,6 +66,7 @@ export function TournamentDetailPage() {
         &larr; Tournaments
       </Link>
 
+      {/* Tournament info */}
       <div className="space-y-2">
         <div className="flex items-center gap-3">
           <h1 className="text-2xl font-bold">{tournament.name}</h1>
@@ -65,11 +97,78 @@ export function TournamentDetailPage() {
         </dl>
       </div>
 
+      {/* Matches section */}
       <div className="space-y-3">
         <h2 className="text-lg font-semibold">Matches</h2>
-        <p className="text-sm text-muted-foreground">
-          No matches yet. Add a match from the Matches tab.
-        </p>
+
+        {tournamentMatches.length === 0 ? (
+          <p className="text-sm text-muted-foreground">
+            No matches in this tournament yet. Create matches from the Matches tab.
+          </p>
+        ) : (
+          <div className="rounded-md border overflow-hidden">
+            <table className="w-full text-sm">
+              <thead>
+                <tr className="border-b bg-muted/40">
+                  <th className="px-4 py-2 text-left font-medium text-muted-foreground">Date</th>
+                  <th className="px-4 py-2 text-left font-medium text-muted-foreground">Opponent</th>
+                  <th className="px-4 py-2 text-left font-medium text-muted-foreground">Score</th>
+                  <th className="px-4 py-2 text-left font-medium text-muted-foreground">Result</th>
+                  <th className="px-4 py-2 text-left font-medium text-muted-foreground">H/A</th>
+                  <th className="px-4 py-2 text-left font-medium text-muted-foreground">Status</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y">
+                {tournamentMatches.map(match => (
+                  <tr
+                    key={match.id}
+                    className={cn(resultClass(match), 'cursor-pointer')}
+                    onClick={() => navigate(`/matches/${match.id}`)}
+                  >
+                    <td className="px-4 py-2">
+                      {(() => {
+                        try {
+                          return format(parseISO(match.matchDate), 'EEE, MMM d, yyyy');
+                        } catch {
+                          return match.matchDate;
+                        }
+                      })()}
+                    </td>
+                    <td className="px-4 py-2 font-medium">{match.opponent}</td>
+                    <td className="px-4 py-2 tabular-nums">
+                      {match.goalsFor != null && match.goalsAgainst != null
+                        ? `${match.goalsFor} : ${match.goalsAgainst}`
+                        : '– : –'}
+                    </td>
+                    <td className="px-4 py-2">
+                      {match.result ? (
+                        <Badge variant={resultBadgeVariant(match.result)}>
+                          {match.result}
+                        </Badge>
+                      ) : null}
+                    </td>
+                    <td className="px-4 py-2">
+                      {match.homeAway ? (match.homeAway === 'HOME' ? 'Home' : 'Away') : '—'}
+                    </td>
+                    <td className="px-4 py-2">
+                      <Badge
+                        variant={
+                          match.status === 'SCHEDULED'
+                            ? 'secondary'
+                            : match.status === 'COMPLETED'
+                            ? 'default'
+                            : 'outline'
+                        }
+                      >
+                        {match.status}
+                      </Badge>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
       </div>
     </div>
   );

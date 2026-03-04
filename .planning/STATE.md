@@ -3,13 +3,13 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: Full Product
 status: executing
-stopped_at: "Completed 02-06-PLAN.md (Match List Frontend)"
-last_updated: "2026-03-04"
+stopped_at: "Completed 02-07-PLAN.md (Match Detail Page, Squad Picker, Tournament Detail)"
+last_updated: "2026-03-03"
 progress:
   total_phases: 5
   completed_phases: 0
   total_plans: 9
-  completed_plans: 6
+  completed_plans: 7
 ---
 
 # Project State: Futbold
@@ -28,7 +28,7 @@ See: .planning/PROJECT.md (updated 2026-03-02)
 | Phase | Name | Status | Plans |
 |-------|------|--------|-------|
 | 1 | Foundation | ✓ Shipped (v0.1) | 6/6 — archived |
-| 2 | Tournament & Match Structure | ● Executing | 6/9 — plans 01+02+03+04+05+06 complete |
+| 2 | Tournament & Match Structure | ● Executing | 7/9 — plans 01+02+03+04+05+06+07 complete |
 | 3 | Stats & Standings | ○ Not started | — |
 | 4 | CSV Import Pipeline | ○ Not started | — |
 | 5 | Player Views | ○ Not started | — |
@@ -80,9 +80,12 @@ Key decisions and patterns already established — see PROJECT.md Key Decisions 
 - **02-06:** Tournament selector disabled in edit mode — tournament is immutable after match creation (PUT endpoint only accepts matchDate/opponent/venue/homeAway)
 - **02-06:** MatchTable default sort is matchDate descending — most recent matches shown first
 - **02-06:** useUpdateSquad and useBulkReplaceEvents exported from useMatchMutations for Plan 07 (match detail) use
+- **02-07:** SquadPicker uses local state (not RHF) because squad is a list structure, not a form
+- **02-07:** TournamentDetailPage filters allMatches client-side by tournamentId — no separate API endpoint needed for small datasets
+- **02-07:** window.confirm() used for squad unlock guard per CONTEXT.md specification — simple, no Dialog overhead
 
 ## Last Session
 
-- **Stopped at:** Completed 02-06-PLAN.md (Match List Frontend)
-- **Timestamp:** 2026-03-04
+- **Stopped at:** Completed 02-07-PLAN.md (Match Detail Page, Squad Picker, Tournament Detail)
+- **Timestamp:** 2026-03-03
 

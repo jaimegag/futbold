@@ -1,0 +1,202 @@
+import { useEffect } from 'react';
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { z } from 'zod';
+import {
+  Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter,
+} from '@/components/ui/dialog';
+import {
+  Form, FormField, FormControl, FormItem, FormLabel, FormMessage,
+} from '@/components/ui/form';
+import {
+  Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
+} from '@/components/ui/select';
+import { Input } from '@/components/ui/input';
+import { Button } from '@/components/ui/button';
+import { useCreateTournament, useUpdateTournament } from './useTournamentMutations';
+import type { Tournament } from '@/types/tournament';
+
+const tournamentSchema = z.object({
+  name: z.string().min(1, 'Name is required').max(200),
+  format: z.enum(['LEAGUE', 'CUP'], { error: 'Format is required' }),
+  season: z
+    .string()
+    .regex(/^\d{4}(-\d{2})?$/, 'Season must be "YYYY" or "YYYY-YY" (e.g. "2025" or "2025-26")')
+    .optional()
+    .or(z.literal('')),
+  startDate: z
+    .string()
+    .regex(/^\d{4}-\d{2}-\d{2}$/, 'Invalid date')
+    .optional()
+    .or(z.literal('')),
+  endDate: z
+    .string()
+    .regex(/^\d{4}-\d{2}-\d{2}$/, 'Invalid date')
+    .optional()
+    .or(z.literal('')),
+});
+
+type TournamentFormValues = z.infer<typeof tournamentSchema>;
+
+interface TournamentFormProps {
+  open: boolean;
+  onClose: () => void;
+  editingTournament?: Tournament | null;
+}
+
+export function TournamentForm({ open, onClose, editingTournament }: TournamentFormProps) {
+  const isEdit = editingTournament != null;
+  const createMutation = useCreateTournament();
+  const updateMutation = useUpdateTournament();
+
+  const form = useForm<TournamentFormValues>({
+    resolver: zodResolver(tournamentSchema),
+    defaultValues: { name: '', format: 'LEAGUE', season: '', startDate: '', endDate: '' },
+  });
+
+  // Populate form when editing — open in deps ensures reset fires on re-open (CLAUDE.md)
+  useEffect(() => {
+    if (editingTournament) {
+      form.reset({
+        name: editingTournament.name,
+        format: editingTournament.format,
+        season: editingTournament.season ?? '',
+        startDate: editingTournament.startDate ?? '',
+        endDate: editingTournament.endDate ?? '',
+      });
+    } else {
+      form.reset({ name: '', format: 'LEAGUE', season: '', startDate: '', endDate: '' });
+    }
+  }, [open, editingTournament, form]);
+
+  const onSubmit = async (values: TournamentFormValues) => {
+    // Normalize empty strings to null for optional fields
+    const dto = {
+      name: values.name,
+      format: values.format,
+      season: values.season === '' ? null : (values.season ?? null),
+      startDate: values.startDate === '' ? null : (values.startDate ?? null),
+      endDate: values.endDate === '' ? null : (values.endDate ?? null),
+    };
+
+    try {
+      if (isEdit && editingTournament) {
+        await updateMutation.mutateAsync({ id: editingTournament.id, dto });
+      } else {
+        await createMutation.mutateAsync(dto);
+      }
+      onClose();
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : 'Failed to save tournament';
+      form.setError('root', { message });
+    }
+  };
+
+  const isPending = createMutation.isPending || updateMutation.isPending;
+
+  return (
+    <Dialog open={open} onOpenChange={(o) => { if (!o) onClose(); }}>
+      <DialogContent className="sm:max-w-md">
+        <DialogHeader>
+          <DialogTitle>{isEdit ? 'Edit Tournament' : 'Add Tournament'}</DialogTitle>
+        </DialogHeader>
+
+        <Form {...form}>
+          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+
+            {form.formState.errors.root && (
+              <p className="text-sm text-destructive">{form.formState.errors.root.message}</p>
+            )}
+
+            <FormField
+              control={form.control}
+              name="name"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Name</FormLabel>
+                  <FormControl>
+                    <Input placeholder="e.g. Liga Local" {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+
+            <FormField
+              control={form.control}
+              name="format"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Format</FormLabel>
+                  <Select onValueChange={field.onChange} value={field.value}>
+                    <FormControl>
+                      <SelectTrigger>
+                        <SelectValue placeholder="Select format" />
+                      </SelectTrigger>
+                    </FormControl>
+                    <SelectContent>
+                      <SelectItem value="LEAGUE">League</SelectItem>
+                      <SelectItem value="CUP">Cup</SelectItem>
+                    </SelectContent>
+                  </Select>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+
+            <FormField
+              control={form.control}
+              name="season"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Season (optional)</FormLabel>
+                  <FormControl>
+                    <Input placeholder="e.g. 2025 or 2025-26" {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+
+            <FormField
+              control={form.control}
+              name="startDate"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Start Date (optional)</FormLabel>
+                  <FormControl>
+                    <Input type="date" {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+
+            <FormField
+              control={form.control}
+              name="endDate"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>End Date (optional)</FormLabel>
+                  <FormControl>
+                    <Input type="date" {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+
+            <DialogFooter>
+              <Button type="button" variant="outline" onClick={onClose} disabled={isPending}>
+                Cancel
+              </Button>
+              <Button type="submit" disabled={isPending}>
+                {isPending ? 'Saving...' : isEdit ? 'Save changes' : 'Add tournament'}
+              </Button>
+            </DialogFooter>
+          </form>
+        </Form>
+      </DialogContent>
+    </Dialog>
+  );
+}

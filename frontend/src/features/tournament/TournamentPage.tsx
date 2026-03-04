@@ -1,8 +1,77 @@
+import { useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
+import { Button } from '@/components/ui/button';
+import { TournamentTable } from './TournamentTable';
+import { TournamentForm } from './TournamentForm';
+import { useDeleteTournament, TOURNAMENTS_KEY } from './useTournamentMutations';
+import { tournamentsApi } from '@/api/tournaments';
+import type { Tournament } from '@/types/tournament';
+
 export function TournamentPage() {
+  const [formOpen, setFormOpen] = useState(false);
+  const [editingTournament, setEditingTournament] = useState<Tournament | null>(null);
+
+  const { data: tournaments = [], isLoading, error } = useQuery({
+    queryKey: TOURNAMENTS_KEY,
+    queryFn: tournamentsApi.getAll,
+  });
+
+  const deleteTournament = useDeleteTournament();
+
+  const handleEdit = (tournament: Tournament) => {
+    setEditingTournament(tournament);
+    setFormOpen(true);
+  };
+
+  const handleDelete = (tournament: Tournament) => {
+    if (confirm(`Permanently delete "${tournament.name}"? This cannot be undone.`)) {
+      deleteTournament.mutate(tournament.id);
+    }
+  };
+
+  const handleCloseForm = () => {
+    setFormOpen(false);
+    setEditingTournament(null);
+  };
+
+  if (isLoading) {
+    return (
+      <div className="p-6 text-muted-foreground">Loading tournaments...</div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="p-6 text-destructive">
+        Failed to load tournaments. Is the backend running?
+      </div>
+    );
+  }
+
   return (
-    <div className="p-6">
-      <h1 className="text-2xl font-bold">Tournaments</h1>
-      <p className="text-muted-foreground mt-2">Coming soon...</p>
+    <div className="p-6 max-w-5xl mx-auto space-y-4">
+      <div className="flex items-center justify-between">
+        <h1 className="text-2xl font-bold">Tournaments</h1>
+        <Button onClick={() => { setEditingTournament(null); setFormOpen(true); }}>
+          Add tournament
+        </Button>
+      </div>
+
+      {tournaments.length === 0 && !isLoading && (
+        <p className="text-muted-foreground">No tournaments yet. Create one to get started.</p>
+      )}
+
+      <TournamentTable
+        tournaments={tournaments}
+        onEdit={handleEdit}
+        onDelete={handleDelete}
+      />
+
+      <TournamentForm
+        open={formOpen}
+        onClose={handleCloseForm}
+        editingTournament={editingTournament}
+      />
     </div>
   );
 }

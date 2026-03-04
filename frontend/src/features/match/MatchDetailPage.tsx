@@ -1,7 +1,270 @@
-export function MatchDetailPage() {
+import { useState, useEffect } from 'react';
+import { useParams, Link } from 'react-router-dom';
+import { useQuery } from '@tanstack/react-query';
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { z } from 'zod';
+import { format, parseISO } from 'date-fns';
+import { matchesApi } from '@/api/matches';
+import { useUpdateScore, useUpdateStatus, MATCHES_KEY } from './useMatchMutations';
+import { SquadPicker } from './SquadPicker';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Label } from '@/components/ui/label';
+import { Input } from '@/components/ui/input';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
+import { useQueryClient } from '@tanstack/react-query';
+
+// Score form schema — z.number() + valueAsNumber per project conventions
+const scoreSchema = z.object({
+  goalsFor: z.number({ invalid_type_error: 'Required' }).int().min(0, 'Min 0'),
+  goalsAgainst: z.number({ invalid_type_error: 'Required' }).int().min(0, 'Min 0'),
+});
+
+type ScoreFormValues = z.infer<typeof scoreSchema>;
+
+function resultBadge(result: 'W' | 'D' | 'L' | null) {
+  if (!result) return null;
+  const variants = {
+    W: 'default' as const,
+    D: 'secondary' as const,
+    L: 'destructive' as const,
+  };
   return (
-    <div className="p-6">
-      <h1 className="text-2xl font-bold">Match</h1>
+    <Badge variant={variants[result]} className="text-lg px-3 py-1">
+      {result === 'W' ? 'Win' : result === 'D' ? 'Draw' : 'Loss'}
+    </Badge>
+  );
+}
+
+function statusBadge(status: 'SCHEDULED' | 'COMPLETED' | 'CANCELLED') {
+  const variant =
+    status === 'SCHEDULED' ? 'secondary' : status === 'COMPLETED' ? 'default' : 'outline';
+  return <Badge variant={variant}>{status}</Badge>;
+}
+
+export function MatchDetailPage() {
+  const { id } = useParams<{ id: string }>();
+  const matchId = Number(id);
+  const queryClient = useQueryClient();
+
+  const [selectedStatus, setSelectedStatus] =
+    useState<'SCHEDULED' | 'COMPLETED' | 'CANCELLED'>('SCHEDULED');
+
+  const { data: match, isLoading, error } = useQuery({
+    queryKey: ['match', matchId],
+    queryFn: () => matchesApi.getById(matchId),
+    enabled: !isNaN(matchId),
+  });
+
+  const updateScore = useUpdateScore();
+  const updateStatus = useUpdateStatus();
+
+  const {
+    register,
+    handleSubmit,
+    reset,
+    formState: { errors },
+  } = useForm<ScoreFormValues>({
+    resolver: zodResolver(scoreSchema),
+    defaultValues: { goalsFor: 0, goalsAgainst: 0 },
+  });
+
+  // Populate form and status when match data loads
+  useEffect(() => {
+    if (match) {
+      reset({
+        goalsFor: match.goalsFor ?? 0,
+        goalsAgainst: match.goalsAgainst ?? 0,
+      });
+      setSelectedStatus(match.status);
+    }
+  }, [match, reset]);
+
+  const onSaveScore = (values: ScoreFormValues) => {
+    updateScore.mutate(
+      { id: matchId, dto: { goalsFor: values.goalsFor, goalsAgainst: values.goalsAgainst } },
+      {
+        onSuccess: () => {
+          queryClient.invalidateQueries({ queryKey: ['match', matchId] });
+          queryClient.invalidateQueries({ queryKey: MATCHES_KEY });
+        },
+      }
+    );
+  };
+
+  const onUpdateStatus = () => {
+    updateStatus.mutate(
+      { id: matchId, dto: { status: selectedStatus } },
+      {
+        onSuccess: () => {
+          queryClient.invalidateQueries({ queryKey: ['match', matchId] });
+          queryClient.invalidateQueries({ queryKey: MATCHES_KEY });
+        },
+      }
+    );
+  };
+
+  if (isLoading) {
+    return <div className="p-6 text-muted-foreground">Loading match...</div>;
+  }
+
+  if (error || !match) {
+    return (
+      <div className="p-6">
+        <Link to="/matches" className="text-sm text-muted-foreground hover:underline">
+          &larr; Matches
+        </Link>
+        <p className="mt-4 text-destructive">Match not found or failed to load.</p>
+      </div>
+    );
+  }
+
+  const hasScore = match.goalsFor != null && match.goalsAgainst != null;
+
+  return (
+    <div className="p-6 max-w-3xl mx-auto space-y-8">
+      {/* Header */}
+      <div>
+        <Link to="/matches" className="text-sm text-muted-foreground hover:underline">
+          &larr; Matches
+        </Link>
+        <div className="mt-3 flex items-start justify-between gap-4">
+          <div>
+            <h1 className="text-2xl font-bold">vs {match.opponent}</h1>
+            <p className="text-muted-foreground text-sm mt-1">
+              {format(parseISO(match.matchDate), 'EEEE, MMMM d, yyyy')}
+            </p>
+          </div>
+          <Badge variant="secondary" className="shrink-0 mt-1">
+            {match.tournamentName}
+          </Badge>
+        </div>
+      </div>
+
+      {/* Match info */}
+      <section className="space-y-2">
+        <h2 className="text-base font-semibold">Match Info</h2>
+        <dl className="grid grid-cols-2 gap-x-8 gap-y-2 text-sm max-w-md">
+          <dt className="text-muted-foreground font-medium">Status</dt>
+          <dd>{statusBadge(match.status)}</dd>
+          {match.venue && (
+            <>
+              <dt className="text-muted-foreground font-medium">Venue</dt>
+              <dd>{match.venue}</dd>
+            </>
+          )}
+          {match.homeAway && (
+            <>
+              <dt className="text-muted-foreground font-medium">Home / Away</dt>
+              <dd>{match.homeAway === 'HOME' ? 'Home' : 'Away'}</dd>
+            </>
+          )}
+        </dl>
+      </section>
+
+      {/* Score & Result */}
+      <section className="space-y-3">
+        <h2 className="text-base font-semibold">Score &amp; Result</h2>
+
+        {match.status === 'COMPLETED' && hasScore && (
+          <div className="flex items-center gap-4 mb-3">
+            <span className="text-4xl font-bold tabular-nums">
+              {match.goalsFor} &ndash; {match.goalsAgainst}
+            </span>
+            {resultBadge(match.result)}
+          </div>
+        )}
+
+        <form onSubmit={handleSubmit(onSaveScore)} className="flex items-end gap-4">
+          <div className="space-y-1">
+            <Label htmlFor="goalsFor">Goals For</Label>
+            <Input
+              id="goalsFor"
+              type="number"
+              min={0}
+              className="w-24"
+              {...register('goalsFor', { valueAsNumber: true })}
+            />
+            {errors.goalsFor && (
+              <p className="text-xs text-destructive">{errors.goalsFor.message}</p>
+            )}
+          </div>
+          <div className="space-y-1">
+            <Label htmlFor="goalsAgainst">Goals Against</Label>
+            <Input
+              id="goalsAgainst"
+              type="number"
+              min={0}
+              className="w-24"
+              {...register('goalsAgainst', { valueAsNumber: true })}
+            />
+            {errors.goalsAgainst && (
+              <p className="text-xs text-destructive">{errors.goalsAgainst.message}</p>
+            )}
+          </div>
+          <Button type="submit" disabled={updateScore.isPending} size="sm">
+            {updateScore.isPending ? 'Saving...' : 'Save score'}
+          </Button>
+        </form>
+
+        {updateScore.isError && (
+          <p className="text-sm text-destructive">
+            Failed to save score: {updateScore.error?.message}
+          </p>
+        )}
+
+        <p className="text-xs text-muted-foreground">
+          Score entry is separate from status — setting Completed does not auto-enter a score.
+        </p>
+      </section>
+
+      {/* Status */}
+      <section className="space-y-3">
+        <h2 className="text-base font-semibold">Status</h2>
+        <div className="flex items-center gap-3">
+          <Select
+            value={selectedStatus}
+            onValueChange={(v) =>
+              setSelectedStatus(v as 'SCHEDULED' | 'COMPLETED' | 'CANCELLED')
+            }
+          >
+            <SelectTrigger className="w-44">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="SCHEDULED">Scheduled</SelectItem>
+              <SelectItem value="COMPLETED">Completed</SelectItem>
+              <SelectItem value="CANCELLED">Cancelled</SelectItem>
+            </SelectContent>
+          </Select>
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={onUpdateStatus}
+            disabled={updateStatus.isPending}
+          >
+            {updateStatus.isPending ? 'Updating...' : 'Update status'}
+          </Button>
+        </div>
+        {updateStatus.isError && (
+          <p className="text-sm text-destructive">
+            Failed to update status: {updateStatus.error?.message}
+          </p>
+        )}
+      </section>
+
+      {/* Squad */}
+      <section className="space-y-3">
+        <h2 className="text-base font-semibold">Squad</h2>
+        <SquadPicker matchId={matchId} matchStatus={match.status} />
+      </section>
     </div>
   );
 }

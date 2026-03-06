@@ -27,4 +27,22 @@ public class StatsDto {
         List<PositionMinuteRequest> positionMinutes) {}
 
     public record SaveStatsRequest(List<StatRowRequest> stats) {}
+
+    public record AggregateStatResponse(
+            Long playerId,
+            String playerName,
+            long appearances,
+            long goals,
+            long assists,
+            long minutesPlayed) {}
+
+    public record MatchBreakdownRowResponse(
+            Long statId,
+            Long matchId,
+            String opponent,
+            String matchDate,
+            int goals,
+            int assists,
+            int minutesPlayed,
+            String source) {}
 }

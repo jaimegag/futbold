@@ -195,6 +195,41 @@ public class StatsService {
                 "Stat row not found after recompute"));
     }
 
+    // --- Aggregate stats ---
+
+    @Transactional(readOnly = true)
+    public List<StatsDto.AggregateStatResponse> getAggregateStats(Long tournamentId, String season) {
+        return statRepository.findAggregateStats(tournamentId, season).stream()
+                .map(row -> new StatsDto.AggregateStatResponse(
+                        (Long) row[0],
+                        (String) row[1],
+                        (Long) row[2],
+                        (Long) row[3],
+                        (Long) row[4],
+                        (Long) row[5]))
+                .collect(Collectors.toList());
+    }
+
+    @Transactional(readOnly = true)
+    public List<String> getDistinctSeasons() {
+        return statRepository.findDistinctSeasons();
+    }
+
+    @Transactional(readOnly = true)
+    public List<StatsDto.MatchBreakdownRowResponse> getPlayerStatBreakdown(Long playerId) {
+        return statRepository.findByPlayerIdWithMatch(playerId).stream()
+                .map(stat -> new StatsDto.MatchBreakdownRowResponse(
+                        stat.getId(),
+                        stat.getMatch().getId(),
+                        stat.getMatch().getOpponent(),
+                        stat.getMatch().getMatchDate().toString(),
+                        stat.getGoals(),
+                        stat.getAssists(),
+                        stat.getMinutesPlayed(),
+                        stat.getSource()))
+                .collect(Collectors.toList());
+    }
+
     // --- Helpers ---
 
     private Match findMatchOrThrow(Long matchId) {

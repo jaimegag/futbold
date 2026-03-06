@@ -1,6 +1,8 @@
 package com.futbold.stats;
 
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
@@ -14,4 +16,36 @@ public interface PlayerMatchStatRepository extends JpaRepository<PlayerMatchStat
     List<PlayerMatchStat> findByMatchId(Long matchId);
 
     void deleteByMatchIdAndPlayerId(Long matchId, Long playerId);
+
+    @Query("""
+            SELECT pms.player.id,
+                   pms.player.name,
+                   COUNT(pms.id),
+                   COALESCE(SUM(pms.goals), 0),
+                   COALESCE(SUM(pms.assists), 0),
+                   COALESCE(SUM(pms.minutesPlayed), 0)
+            FROM PlayerMatchStat pms
+            JOIN pms.match m
+            JOIN m.tournament t
+            WHERE (:tournamentId IS NULL OR m.tournament.id = :tournamentId)
+              AND (:season IS NULL OR t.season = :season)
+            GROUP BY pms.player.id, pms.player.name
+            ORDER BY COALESCE(SUM(pms.goals), 0) DESC, pms.player.name ASC
+            """)
+    List<Object[]> findAggregateStats(
+            @Param("tournamentId") Long tournamentId,
+            @Param("season") String season);
+
+    @Query("SELECT DISTINCT t.season FROM PlayerMatchStat pms JOIN pms.match m JOIN m.tournament t WHERE t.season IS NOT NULL ORDER BY t.season DESC")
+    List<String> findDistinctSeasons();
+
+    @Query("""
+            SELECT pms FROM PlayerMatchStat pms
+            JOIN FETCH pms.match m
+            JOIN FETCH m.tournament t
+            LEFT JOIN FETCH pms.positionMinutes
+            WHERE pms.player.id = :playerId
+            ORDER BY m.matchDate DESC
+            """)
+    List<PlayerMatchStat> findByPlayerIdWithMatch(@Param("playerId") Long playerId);
 }

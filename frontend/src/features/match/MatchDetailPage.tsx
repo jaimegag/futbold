@@ -10,6 +10,7 @@ import { playersApi } from '@/api/players';
 import { useUpdateScore, useUpdateStatus, MATCHES_KEY } from './useMatchMutations';
 import { SquadPicker } from './SquadPicker';
 import { MatchEventTable } from './MatchEventTable';
+import { PlayerStatsTable } from './PlayerStatsTable';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
@@ -294,6 +295,15 @@ export function MatchDetailPage() {
           squadPlayers={squadPlayerOptions}
           allPlayers={allPlayerOptions}
         />
+      </section>
+
+      {/* Player Stats */}
+      <section className="mt-6">
+        <h2 className="text-lg font-semibold mb-3">Player Stats</h2>
+        <p className="text-sm text-muted-foreground mb-3">
+          Goals and assists are auto-computed from events. Edit minutes played and position minutes manually.
+        </p>
+        <PlayerStatsTable matchId={matchId} matchStatus={match.status} />
       </section>
     </div>
   );

@@ -1,4 +1,6 @@
 import { useParams, Link, useNavigate } from 'react-router-dom';
+import { LeagueStandingsTable } from './LeagueStandingsTable';
+import { CupBracketSection } from './CupBracketSection';
 import { useQuery } from '@tanstack/react-query';
 import { tournamentsApi } from '@/api/tournaments';
 import { matchesApi } from '@/api/matches';
@@ -170,6 +172,24 @@ export function TournamentDetailPage() {
           </div>
         )}
       </div>
+      {/* League Standings — only for LEAGUE format */}
+      {tournament.format === 'LEAGUE' && (
+        <div className="space-y-3">
+          <h2 className="text-lg font-semibold">League Standings</h2>
+          <LeagueStandingsTable tournamentId={tournamentId} />
+        </div>
+      )}
+
+      {/* Cup Bracket — only for CUP format */}
+      {tournament.format === 'CUP' && (
+        <div className="space-y-3">
+          <h2 className="text-lg font-semibold">Cup Bracket</h2>
+          <p className="text-sm text-muted-foreground">
+            Matches with a round label appear here. Add external bracket results below.
+          </p>
+          <CupBracketSection tournamentId={tournamentId} />
+        </div>
+      )}
     </div>
   );
 }

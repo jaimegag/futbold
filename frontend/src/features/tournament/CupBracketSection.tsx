@@ -1,0 +1,140 @@
+import { useState } from 'react';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { Link } from 'react-router-dom';
+import { tournamentsApi } from '@/api/tournaments';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import type { BracketMatch } from '@/types/tournament';
+
+interface CupBracketSectionProps {
+  tournamentId: number;
+}
+
+function MatchCard({ match, onDelete }: { match: BracketMatch; onDelete: () => void }) {
+  const home = match.isOurTeamHome && match.type === 'OUR_MATCH' ? 'Us' : match.homeTeam;
+  const away = !match.isOurTeamHome && match.type === 'OUR_MATCH' ? 'Us' : match.awayTeam;
+  const score = match.homeScore != null && match.awayScore != null
+    ? `${match.homeScore} : ${match.awayScore}`
+    : '? : ?';
+
+  return (
+    <div className={`flex items-center justify-between rounded-md border px-3 py-2 text-sm ${match.type === 'OUR_MATCH' ? 'bg-muted/50' : ''}`}>
+      <span className="tabular-nums">
+        <span className="font-medium">{home}</span>
+        <span className="mx-2 text-muted-foreground">{score}</span>
+        <span className="font-medium">{away}</span>
+      </span>
+      <div className="flex items-center gap-2">
+        {match.type === 'OUR_MATCH' && match.matchId && (
+          <Link to={`/matches/${match.matchId}`} className="text-xs text-muted-foreground hover:underline">View</Link>
+        )}
+        {match.type === 'EXTERNAL' && (
+          <button type="button" onClick={onDelete} className="text-xs text-destructive hover:underline">Delete</button>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function AddExternalMatchForm({ tournamentId, roundName, onAdded }: { tournamentId: number; roundName: string; onAdded: () => void }) {
+  const [open, setOpen] = useState(false);
+  const [homeTeam, setHomeTeam] = useState('');
+  const [awayTeam, setAwayTeam] = useState('');
+  const [homeScore, setHomeScore] = useState('');
+  const [awayScore, setAwayScore] = useState('');
+  const queryClient = useQueryClient();
+
+  const mutation = useMutation({
+    mutationFn: () => tournamentsApi.createExternalMatch(tournamentId, {
+      round: roundName,
+      homeTeam,
+      awayTeam,
+      homeScore: homeScore !== '' ? Number(homeScore) : null,
+      awayScore: awayScore !== '' ? Number(awayScore) : null,
+    }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['bracket', tournamentId] });
+      setOpen(false); setHomeTeam(''); setAwayTeam(''); setHomeScore(''); setAwayScore('');
+      onAdded();
+    },
+  });
+
+  if (!open) return <Button variant="outline" size="sm" className="h-6 text-xs" onClick={() => setOpen(true)}>+ Add external match</Button>;
+
+  return (
+    <div className="flex flex-wrap gap-2 items-end border rounded-md p-2">
+      <Input placeholder="Home team" value={homeTeam} onChange={e => setHomeTeam(e.target.value)} className="h-7 text-xs w-28" />
+      <Input placeholder="Away team" value={awayTeam} onChange={e => setAwayTeam(e.target.value)} className="h-7 text-xs w-28" />
+      <Input type="number" placeholder="H" value={homeScore} onChange={e => setHomeScore(e.target.value)} className="h-7 text-xs w-12" />
+      <Input type="number" placeholder="A" value={awayScore} onChange={e => setAwayScore(e.target.value)} className="h-7 text-xs w-12" />
+      <Button size="sm" className="h-7 text-xs" onClick={() => mutation.mutate()} disabled={!homeTeam || !awayTeam || mutation.isPending}>Add</Button>
+      <Button size="sm" variant="ghost" className="h-7 text-xs" onClick={() => setOpen(false)}>Cancel</Button>
+    </div>
+  );
+}
+
+export function CupBracketSection({ tournamentId }: CupBracketSectionProps) {
+  const queryClient = useQueryClient();
+  const [newRound, setNewRound] = useState('');
+  const [newHome, setNewHome] = useState('');
+  const [newAway, setNewAway] = useState('');
+  const [showNewRound, setShowNewRound] = useState(false);
+
+  const { data, isLoading } = useQuery({
+    queryKey: ['bracket', tournamentId],
+    queryFn: () => tournamentsApi.getBracket(tournamentId),
+  });
+
+  const deleteMutation = useMutation({
+    mutationFn: (externalMatchId: number) => tournamentsApi.deleteExternalMatch(tournamentId, externalMatchId),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['bracket', tournamentId] }),
+  });
+
+  const addNewRoundMutation = useMutation({
+    mutationFn: () => tournamentsApi.createExternalMatch(tournamentId, { round: newRound, homeTeam: newHome, awayTeam: newAway }),
+    onSuccess: () => { queryClient.invalidateQueries({ queryKey: ['bracket', tournamentId] }); setShowNewRound(false); setNewRound(''); setNewHome(''); setNewAway(''); },
+  });
+
+  if (isLoading) return <p className="text-sm text-muted-foreground">Loading bracket...</p>;
+
+  const rounds = data?.rounds ?? [];
+
+  return (
+    <div className="space-y-6">
+      {rounds.length === 0 && (
+        <p className="text-sm text-muted-foreground">No bracket matches yet. Add matches with a round label from the match detail page, or add external results below.</p>
+      )}
+
+      {rounds.map(round => (
+        <div key={round.roundName} className="space-y-2">
+          <h3 className="text-base font-semibold border-b pb-1">{round.roundName}</h3>
+          <div className="space-y-1">
+            {round.matches.map(match => (
+              <MatchCard
+                key={match.id}
+                match={match}
+                onDelete={() => { if (window.confirm('Remove this external match?')) deleteMutation.mutate(match.id); }}
+              />
+            ))}
+          </div>
+          <AddExternalMatchForm tournamentId={tournamentId} roundName={round.roundName} onAdded={() => {}} />
+        </div>
+      ))}
+
+      {showNewRound ? (
+        <div className="border rounded-md p-3 space-y-2">
+          <p className="text-sm font-medium">Add external match to new round</p>
+          <div className="flex flex-wrap gap-2">
+            <Input placeholder="Round name" value={newRound} onChange={e => setNewRound(e.target.value)} className="h-7 text-xs w-32" />
+            <Input placeholder="Home team" value={newHome} onChange={e => setNewHome(e.target.value)} className="h-7 text-xs w-28" />
+            <Input placeholder="Away team" value={newAway} onChange={e => setNewAway(e.target.value)} className="h-7 text-xs w-28" />
+            <Button size="sm" className="h-7 text-xs" onClick={() => addNewRoundMutation.mutate()} disabled={!newRound || !newHome || !newAway || addNewRoundMutation.isPending}>Add</Button>
+            <Button size="sm" variant="ghost" className="h-7 text-xs" onClick={() => setShowNewRound(false)}>Cancel</Button>
+          </div>
+        </div>
+      ) : (
+        <Button variant="outline" size="sm" onClick={() => setShowNewRound(true)}>+ Add external match</Button>
+      )}
+    </div>
+  );
+}

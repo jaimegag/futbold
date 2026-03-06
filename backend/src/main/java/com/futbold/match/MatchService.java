@@ -2,6 +2,7 @@ package com.futbold.match;
 
 import com.futbold.player.Player;
 import com.futbold.player.PlayerRepository;
+import com.futbold.stats.StatsService;
 import com.futbold.tournament.Tournament;
 import com.futbold.tournament.TournamentRepository;
 import lombok.RequiredArgsConstructor;
@@ -22,6 +23,7 @@ public class MatchService {
     private final MatchEventRepository matchEventRepository;
     private final TournamentRepository tournamentRepository;
     private final PlayerRepository playerRepository;
+    private final StatsService statsService;
 
     // --- Matches ---
 
@@ -140,6 +142,8 @@ public class MatchService {
 
         List<MatchSquad> saved = matchSquadRepository.saveAll(squadEntries);
 
+        statsService.syncStatRowsToSquad(matchId);
+
         return saved.stream()
             .map(ms -> new MatchDto.SquadEntryResponse(
                 ms.getPlayer().getId(),
@@ -214,6 +218,8 @@ public class MatchService {
         }).collect(Collectors.toList());
 
         List<MatchEvent> saved = matchEventRepository.saveAll(events);
+
+        statsService.recomputeGoalsAssistsFromEvents(matchId);
 
         return saved.stream()
             .map(this::toEventResponse)

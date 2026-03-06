@@ -1,6 +1,6 @@
 # Roadmap: Futbold
 
-**Updated:** 2026-03-05
+**Updated:** 2026-03-06
 
 ---
 
@@ -28,7 +28,7 @@ See `.planning/milestones/v0.1-ROADMAP.md` for full phase details.
 ### 🚧 v1.0 Full Product (Phases 2–5)
 
 - [x] Phase 2: Tournament & Match Structure — Manager can organize the season — creating tournaments, scheduling matches, entering results, and selecting squads. — 9/9 plans — completed 2026-03-05
-- [ ] Phase 3: Stats & Standings — Manager can see what players did across matches and how the team is performing in tournaments.
+- [ ] Phase 3: Stats & Standings — Manager can see what players did across matches and how the team is performing in tournaments. — 6 plans planned
 - [ ] Phase 4: CSV Import Pipeline — Manager can import a SubTime CSV file and trust that stats land correctly with full control over the process.
 - [ ] Phase 5: Player Views — Manager can share a private read-only link with each player so they can see their own stats and results.
 
@@ -66,6 +66,16 @@ See `.planning/milestones/v0.1-ROADMAP.md` for full phase details.
 6. App displays a cup knockout bracket with winner advancement shown after each round
 
 **Notes:** Standings and aggregate stats are computed via SQL — never stored as cached totals.
+
+**Plans:** 6 plans
+
+Plans:
+- [ ] 03-01-PLAN.md — V3 Flyway migration (source constraint, round column, team_standings, external_matches)
+- [ ] 03-02-PLAN.md — Per-match stats backend (PlayerMatchStat entities, StatsService, StatsController, MatchService integration)
+- [ ] 03-03-PLAN.md — Standings + bracket backend (TeamStanding, ExternalMatch entities, TournamentService/Controller extensions)
+- [ ] 03-04-PLAN.md — Per-match stats frontend (PlayerStatsTable in MatchDetailPage, manual override, position minutes chips)
+- [ ] 03-05-PLAN.md — Aggregate stats backend + StatsPage frontend (three-tab filter, player breakdown dialog, nav + route)
+- [ ] 03-06-PLAN.md — Standings + bracket frontend (LeagueStandingsTable, CupBracketSection in TournamentDetailPage)
 
 ---
 
@@ -105,7 +115,7 @@ See `.planning/milestones/v0.1-ROADMAP.md` for full phase details.
 |-------|-----------|-------|--------|-----------|
 | 1 — Foundation | v0.1 | 6/6 | ✓ Complete | 2026-03-02 |
 | 2 — Tournament & Match Structure | v1.0 | 9/9 | ✓ Complete | 2026-03-05 |
-| 3 — Stats & Standings | v1.0 | 0/? | ○ Not started | — |
+| 3 — Stats & Standings | v1.0 | 0/6 | ○ Planned | — |
 | 4 — CSV Import Pipeline | v1.0 | 0/? | ○ Not started | — |
 | 5 — Player Views | v1.0 | 0/? | ○ Not started | — |
 

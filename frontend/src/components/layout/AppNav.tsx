@@ -4,6 +4,7 @@ const NAV_ITEMS = [
   { to: '/roster', label: 'Roster' },
   { to: '/tournaments', label: 'Tournaments' },
   { to: '/matches', label: 'Matches' },
+  { to: '/stats', label: 'Stats' },
 ] as const;
 
 export function AppNav() {

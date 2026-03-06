@@ -43,4 +43,62 @@ public class TournamentController {
         tournamentService.delete(id);
         return ResponseEntity.noContent().build();
     }
+
+    // --- Standings ---
+
+    @GetMapping("/{id}/standings")
+    public TournamentDto.StandingsResponse getStandings(@PathVariable Long id) {
+        return tournamentService.getStandings(id);
+    }
+
+    @PostMapping("/{id}/standings")
+    @ResponseStatus(HttpStatus.CREATED)
+    public TournamentDto.StandingsRowResponse addStanding(
+            @PathVariable Long id,
+            @RequestBody @Valid TournamentDto.CreateStandingRequest req) {
+        return tournamentService.addStanding(id, req);
+    }
+
+    @PutMapping("/{id}/standings/{standingId}")
+    public TournamentDto.StandingsRowResponse updateStanding(
+            @PathVariable Long id,
+            @PathVariable Long standingId,
+            @RequestBody @Valid TournamentDto.UpdateStandingRequest req) {
+        return tournamentService.updateStanding(id, standingId, req);
+    }
+
+    @DeleteMapping("/{id}/standings/{standingId}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void deleteStanding(@PathVariable Long id, @PathVariable Long standingId) {
+        tournamentService.deleteStanding(id, standingId);
+    }
+
+    // --- Bracket ---
+
+    @GetMapping("/{id}/bracket")
+    public TournamentDto.BracketResponse getBracket(@PathVariable Long id) {
+        return tournamentService.getBracket(id);
+    }
+
+    @PostMapping("/{id}/bracket/external")
+    @ResponseStatus(HttpStatus.CREATED)
+    public TournamentDto.BracketMatchResponse createExternalMatch(
+            @PathVariable Long id,
+            @RequestBody @Valid TournamentDto.CreateExternalMatchRequest req) {
+        return tournamentService.createExternalMatch(id, req);
+    }
+
+    @PutMapping("/{id}/bracket/external/{externalMatchId}")
+    public TournamentDto.BracketMatchResponse updateExternalMatch(
+            @PathVariable Long id,
+            @PathVariable Long externalMatchId,
+            @RequestBody @Valid TournamentDto.UpdateExternalMatchRequest req) {
+        return tournamentService.updateExternalMatch(id, externalMatchId, req);
+    }
+
+    @DeleteMapping("/{id}/bracket/external/{externalMatchId}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void deleteExternalMatch(@PathVariable Long id, @PathVariable Long externalMatchId) {
+        tournamentService.deleteExternalMatch(id, externalMatchId);
+    }
 }

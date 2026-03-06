@@ -17,4 +17,8 @@ public interface MatchRepository extends JpaRepository<Match, Long> {
 
     @Query("SELECT m FROM Match m JOIN FETCH m.tournament WHERE m.id = :id")
     Optional<Match> findByIdWithTournament(@Param("id") Long id);
+
+    List<Match> findByTournamentIdAndStatus(Long tournamentId, MatchStatus status);
+
+    List<Match> findByTournamentIdAndRoundIsNotNull(Long tournamentId);
 }

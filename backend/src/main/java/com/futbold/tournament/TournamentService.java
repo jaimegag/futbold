@@ -1,12 +1,20 @@
 package com.futbold.tournament;
 
+import com.futbold.match.Match;
+import com.futbold.match.MatchRepository;
+import com.futbold.match.MatchStatus;
 import lombok.RequiredArgsConstructor;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Collectors;
 
 @Service
@@ -14,6 +22,9 @@ import java.util.stream.Collectors;
 public class TournamentService {
 
     private final TournamentRepository tournamentRepository;
+    private final TeamStandingRepository standingRepository;
+    private final ExternalMatchRepository externalMatchRepository;
+    private final MatchRepository matchRepository;
 
     public List<TournamentDto.TournamentResponse> findAll() {
         return tournamentRepository.findAllByOrderByCreatedAtDesc()
@@ -57,6 +68,252 @@ public class TournamentService {
         tournamentRepository.deleteById(id);
     }
 
+    // --- Standings ---
+
+    @Transactional(readOnly = true)
+    public TournamentDto.StandingsResponse getStandings(Long tournamentId) {
+        Tournament tournament = findOrThrow(tournamentId);
+        if (tournament.getFormat() != TournamentFormat.LEAGUE) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "Standings are only available for LEAGUE tournaments");
+        }
+
+        // Compute our team row from completed matches
+        List<Match> completed = matchRepository.findByTournamentIdAndStatus(tournamentId, MatchStatus.COMPLETED);
+        int p = completed.size();
+        int w = (int) completed.stream()
+                .filter(m -> m.getGoalsFor() != null && m.getGoalsAgainst() != null
+                        && m.getGoalsFor() > m.getGoalsAgainst())
+                .count();
+        int d = (int) completed.stream()
+                .filter(m -> m.getGoalsFor() != null && m.getGoalsAgainst() != null
+                        && m.getGoalsFor().equals(m.getGoalsAgainst()))
+                .count();
+        int l = p - w - d;
+        int gf = completed.stream()
+                .filter(m -> m.getGoalsFor() != null)
+                .mapToInt(Match::getGoalsFor).sum();
+        int ga = completed.stream()
+                .filter(m -> m.getGoalsAgainst() != null)
+                .mapToInt(Match::getGoalsAgainst).sum();
+        int gd = gf - ga;
+        int pts = w * 3 + d;
+        TournamentDto.StandingsRowResponse ourRow = new TournamentDto.StandingsRowResponse(
+                null, "Our Team", p, w, d, l, gf, ga, gd, pts, true);
+
+        // Load manual opponent rows
+        List<TournamentDto.StandingsRowResponse> manualRows = standingRepository
+                .findByTournamentId(tournamentId)
+                .stream()
+                .map(this::toStandingsRow)
+                .collect(Collectors.toList());
+
+        // Combine and sort: pts desc, gd desc, gf desc
+        List<TournamentDto.StandingsRowResponse> allRows = new ArrayList<>();
+        allRows.add(ourRow);
+        allRows.addAll(manualRows);
+        allRows.sort(Comparator
+                .comparingInt(TournamentDto.StandingsRowResponse::points).reversed()
+                .thenComparingInt(TournamentDto.StandingsRowResponse::goalDifference).reversed()
+                .thenComparingInt(TournamentDto.StandingsRowResponse::goalsFor).reversed());
+
+        return new TournamentDto.StandingsResponse(allRows);
+    }
+
+    @Transactional
+    public TournamentDto.StandingsRowResponse addStanding(Long tournamentId,
+                                                           TournamentDto.CreateStandingRequest req) {
+        Tournament tournament = findOrThrow(tournamentId);
+        if (tournament.getFormat() != TournamentFormat.LEAGUE) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "Standings are only available for LEAGUE tournaments");
+        }
+
+        TeamStanding standing = TeamStanding.builder()
+                .tournament(tournament)
+                .teamName(req.teamName())
+                .played(req.played())
+                .won(req.won())
+                .drawn(req.drawn())
+                .lost(req.lost())
+                .goalsFor(req.goalsFor())
+                .goalsAgainst(req.goalsAgainst())
+                .build();
+
+        try {
+            TeamStanding saved = standingRepository.save(standing);
+            return toStandingsRow(saved);
+        } catch (DataIntegrityViolationException e) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT,
+                    "A standing for team '" + req.teamName() + "' already exists in this tournament");
+        }
+    }
+
+    @Transactional
+    public TournamentDto.StandingsRowResponse updateStanding(Long tournamentId, Long standingId,
+                                                              TournamentDto.UpdateStandingRequest req) {
+        Tournament tournament = findOrThrow(tournamentId);
+        if (tournament.getFormat() != TournamentFormat.LEAGUE) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "Standings are only available for LEAGUE tournaments");
+        }
+
+        TeamStanding standing = standingRepository.findById(standingId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Standing not found"));
+        if (!standing.getTournament().getId().equals(tournamentId)) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Standing not found in this tournament");
+        }
+
+        standing.setTeamName(req.teamName());
+        standing.setPlayed(req.played());
+        standing.setWon(req.won());
+        standing.setDrawn(req.drawn());
+        standing.setLost(req.lost());
+        standing.setGoalsFor(req.goalsFor());
+        standing.setGoalsAgainst(req.goalsAgainst());
+
+        return toStandingsRow(standingRepository.save(standing));
+    }
+
+    @Transactional
+    public void deleteStanding(Long tournamentId, Long standingId) {
+        findOrThrow(tournamentId);
+        TeamStanding standing = standingRepository.findById(standingId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Standing not found"));
+        if (!standing.getTournament().getId().equals(tournamentId)) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Standing not found in this tournament");
+        }
+        standingRepository.deleteById(standingId);
+    }
+
+    // --- Bracket ---
+
+    @Transactional(readOnly = true)
+    public TournamentDto.BracketResponse getBracket(Long tournamentId) {
+        Tournament tournament = findOrThrow(tournamentId);
+        if (tournament.getFormat() != TournamentFormat.CUP) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "Bracket is only available for CUP tournaments");
+        }
+
+        // Our matches with a round set
+        List<Match> ourMatches = matchRepository.findByTournamentIdAndRoundIsNotNull(tournamentId);
+        // External matches
+        List<ExternalMatch> externalMatches = externalMatchRepository.findByTournamentId(tournamentId);
+
+        // Group by round
+        // Track earliest date per round (from our matches only — external matches have no date)
+        Map<String, LocalDate> earliestDateByRound = ourMatches.stream()
+                .collect(Collectors.toMap(
+                        Match::getRound,
+                        Match::getMatchDate,
+                        (d1, d2) -> d1.isBefore(d2) ? d1 : d2));
+
+        // Collect bracket matches per round
+        Map<String, List<TournamentDto.BracketMatchResponse>> matchesByRound =
+                new java.util.LinkedHashMap<>();
+
+        for (Match m : ourMatches) {
+            String round = m.getRound();
+            boolean isHome = m.getHomeAway() != null &&
+                    m.getHomeAway().name().equals("HOME");
+            String homeTeam = isHome ? "Us" : m.getOpponent();
+            String awayTeam = isHome ? m.getOpponent() : "Us";
+            // If homeAway is null, default: homeTeam="Us", awayTeam=opponent, isOurTeamHome=false
+            if (m.getHomeAway() == null) {
+                homeTeam = "Us";
+                awayTeam = m.getOpponent();
+                isHome = false;
+            }
+            Integer homeScore = isHome ? m.getGoalsFor() : m.getGoalsAgainst();
+            Integer awayScore = isHome ? m.getGoalsAgainst() : m.getGoalsFor();
+            TournamentDto.BracketMatchResponse resp = new TournamentDto.BracketMatchResponse(
+                    m.getId(), "OUR_MATCH", homeTeam, awayTeam,
+                    homeScore, awayScore, isHome, m.getId());
+            matchesByRound.computeIfAbsent(round, k -> new ArrayList<>()).add(resp);
+        }
+
+        for (ExternalMatch em : externalMatches) {
+            String round = em.getRound();
+            TournamentDto.BracketMatchResponse resp = new TournamentDto.BracketMatchResponse(
+                    em.getId(), "EXTERNAL", em.getHomeTeam(), em.getAwayTeam(),
+                    em.getHomeScore(), em.getAwayScore(), false, null);
+            matchesByRound.computeIfAbsent(round, k -> new ArrayList<>()).add(resp);
+        }
+
+        // Sort rounds: by earliest match date, then alphabetically for rounds with no date
+        List<TournamentDto.BracketRoundResponse> rounds = matchesByRound.entrySet().stream()
+                .sorted(Comparator.comparing(
+                        (Map.Entry<String, List<TournamentDto.BracketMatchResponse>> e) -> {
+                            LocalDate date = earliestDateByRound.get(e.getKey());
+                            return date != null ? date : LocalDate.MAX;
+                        })
+                        .thenComparing(Map.Entry::getKey))
+                .map(e -> new TournamentDto.BracketRoundResponse(e.getKey(), e.getValue()))
+                .collect(Collectors.toList());
+
+        return new TournamentDto.BracketResponse(rounds);
+    }
+
+    @Transactional
+    public TournamentDto.BracketMatchResponse createExternalMatch(Long tournamentId,
+                                                                   TournamentDto.CreateExternalMatchRequest req) {
+        Tournament tournament = findOrThrow(tournamentId);
+        if (tournament.getFormat() != TournamentFormat.CUP) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "Bracket is only available for CUP tournaments");
+        }
+
+        ExternalMatch em = ExternalMatch.builder()
+                .tournament(tournament)
+                .round(req.round())
+                .homeTeam(req.homeTeam())
+                .awayTeam(req.awayTeam())
+                .homeScore(req.homeScore())
+                .awayScore(req.awayScore())
+                .build();
+
+        ExternalMatch saved = externalMatchRepository.save(em);
+        return new TournamentDto.BracketMatchResponse(
+                saved.getId(), "EXTERNAL", saved.getHomeTeam(), saved.getAwayTeam(),
+                saved.getHomeScore(), saved.getAwayScore(), false, null);
+    }
+
+    @Transactional
+    public TournamentDto.BracketMatchResponse updateExternalMatch(Long tournamentId, Long externalMatchId,
+                                                                   TournamentDto.UpdateExternalMatchRequest req) {
+        findOrThrow(tournamentId);
+        ExternalMatch em = externalMatchRepository.findById(externalMatchId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "External match not found"));
+        if (!em.getTournament().getId().equals(tournamentId)) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "External match not found in this tournament");
+        }
+
+        em.setRound(req.round());
+        em.setHomeTeam(req.homeTeam());
+        em.setAwayTeam(req.awayTeam());
+        em.setHomeScore(req.homeScore());
+        em.setAwayScore(req.awayScore());
+
+        ExternalMatch saved = externalMatchRepository.save(em);
+        return new TournamentDto.BracketMatchResponse(
+                saved.getId(), "EXTERNAL", saved.getHomeTeam(), saved.getAwayTeam(),
+                saved.getHomeScore(), saved.getAwayScore(), false, null);
+    }
+
+    @Transactional
+    public void deleteExternalMatch(Long tournamentId, Long externalMatchId) {
+        findOrThrow(tournamentId);
+        ExternalMatch em = externalMatchRepository.findById(externalMatchId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "External match not found"));
+        if (!em.getTournament().getId().equals(tournamentId)) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "External match not found in this tournament");
+        }
+        externalMatchRepository.deleteById(externalMatchId);
+    }
+
+    // --- Helpers ---
+
     private Tournament findOrThrow(Long id) {
         return tournamentRepository.findById(id)
             .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Tournament not found"));
@@ -79,5 +336,13 @@ public class TournamentService {
             t.getStartDate(),
             t.getEndDate()
         );
+    }
+
+    private TournamentDto.StandingsRowResponse toStandingsRow(TeamStanding s) {
+        int gd = s.getGoalsFor() - s.getGoalsAgainst();
+        int pts = s.getWon() * 3 + s.getDrawn();
+        return new TournamentDto.StandingsRowResponse(
+                s.getId(), s.getTeamName(), s.getPlayed(), s.getWon(), s.getDrawn(), s.getLost(),
+                s.getGoalsFor(), s.getGoalsAgainst(), gd, pts, false);
     }
 }

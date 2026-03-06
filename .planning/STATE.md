@@ -2,14 +2,14 @@
 gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: Full Product
-status: unknown
-stopped_at: Phase 3 context gathered
-last_updated: "2026-03-06T03:18:27.900Z"
+status: in-progress
+stopped_at: "Completed 03-01-PLAN.md (V3 Flyway migration)"
+last_updated: "2026-03-06T03:58:00.000Z"
 progress:
-  total_phases: 2
-  completed_phases: 1
-  total_plans: 9
-  completed_plans: 9
+  total_phases: 5
+  completed_phases: 2
+  total_plans: 10
+  completed_plans: 1
 ---
 
 # Project State: Futbold
@@ -19,7 +19,7 @@ progress:
 See: .planning/PROJECT.md (updated 2026-03-02)
 
 **Core value:** A manager can run their entire team — roster to results — in one place, with stats flowing in automatically from SubTime CSV exports and available to players without extra work.
-**Current focus:** v0.1 shipped — planning Phase 2 (Tournament & Match Structure)
+**Current focus:** Phase 3 (Stats & Standings) — plan 01 complete, V3 Flyway migration applied
 
 ---
 
@@ -29,7 +29,7 @@ See: .planning/PROJECT.md (updated 2026-03-02)
 |-------|------|--------|-------|
 | 1 | Foundation | ✓ Shipped (v0.1) | 6/6 — archived |
 | 2 | Tournament & Match Structure | ✓ Complete | 9/9 — all plans complete |
-| 3 | Stats & Standings | ○ Not started | — |
+| 3 | Stats & Standings | ◑ In progress | 1/? — plan 01 complete |
 | 4 | CSV Import Pipeline | ○ Not started | — |
 | 5 | Player Views | ○ Not started | — |
 
@@ -37,9 +37,9 @@ See: .planning/PROJECT.md (updated 2026-03-02)
 
 ## Current Phase
 
-**Phase 2: Ready to execute.** v0.1 shipped 2026-03-02.
+**Phase 3: In progress.** Plan 01 (V3 Flyway migration) complete.
 
-Next: Execute Phase 2 — 9 plans across 7 waves. Plans 01 and 02 (wave 1) run in parallel.
+Next: Execute Phase 3 plans 02+ (per-match stats backend, standings, bracket).
 
 ---
 
@@ -85,9 +85,13 @@ Key decisions and patterns already established — see PROJECT.md Key Decisions 
 - **02-07:** window.confirm() used for squad unlock guard per CONTEXT.md specification — simple, no Dialog overhead
 - **02-08:** MatchEventTable is an inline table (not a Dialog) — bulk-fill before save matches spec; events can be logged on SCHEDULED and COMPLETED matches (no lock)
 - **02-08:** Squad players shown first in selectors; all players as fallback; own-goal path sets playerId=null per API spec
+- **03-01:** EVENT_DERIVED added alongside CSV_IMPORT and MANUAL as valid source values for per-match stat derivation from events
+- **03-01:** team_standings stores opponent rows only; our team's row computed from matches at read time (no duplication)
+- **03-01:** external_matches kept separate from matches to avoid nullable columns for external-only bracket entries
+- **03-01:** round column on matches is nullable — existing matches predate cup bracket and have no round
 
 ## Last Session
 
-- **Stopped at:** Phase 3 context gathered
-- **Timestamp:** 2026-03-04
+- **Stopped at:** Completed 03-01-PLAN.md (V3 Flyway migration)
+- **Timestamp:** 2026-03-05
 

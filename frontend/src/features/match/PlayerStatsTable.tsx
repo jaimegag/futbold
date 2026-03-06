@@ -29,6 +29,7 @@ export function PlayerStatsTable({ matchId, matchStatus }: PlayerStatsTableProps
   const [isDirty, setIsDirty] = useState(false);
   const [addingPositionFor, setAddingPositionFor] = useState<number | null>(null);
   const [newPositionLabel, setNewPositionLabel] = useState('');
+  const [positionError, setPositionError] = useState('');
 
   const { data } = useQuery({
     queryKey: MATCH_STATS_KEY(matchId),
@@ -97,6 +98,11 @@ export function PlayerStatsTable({ matchId, matchStatus }: PlayerStatsTableProps
     if (!label) {
       setAddingPositionFor(null);
       setNewPositionLabel('');
+      setPositionError('');
+      return;
+    }
+    if (!/^[A-Z][A-Z0-9]{0,9}$/.test(label)) {
+      setPositionError('Letters/numbers only, max 10 chars');
       return;
     }
     setRows(prev =>
@@ -109,6 +115,7 @@ export function PlayerStatsTable({ matchId, matchStatus }: PlayerStatsTableProps
     setIsDirty(true);
     setAddingPositionFor(null);
     setNewPositionLabel('');
+    setPositionError('');
   };
 
   const inputCls =
@@ -289,22 +296,27 @@ export function PlayerStatsTable({ matchId, matchStatus }: PlayerStatsTableProps
                       ))}
 
                       {addingPositionFor === row.playerId ? (
-                        <input
-                          type="text"
-                          value={newPositionLabel}
-                          autoFocus
-                          placeholder="e.g. GK"
-                          onChange={e => setNewPositionLabel(e.target.value.toUpperCase())}
-                          onKeyDown={e => {
-                            if (e.key === 'Enter') handleAddPosition(row.playerId);
-                            if (e.key === 'Escape') {
-                              setAddingPositionFor(null);
-                              setNewPositionLabel('');
-                            }
-                          }}
-                          onBlur={() => handleAddPosition(row.playerId)}
-                          className="w-16 rounded-md border border-input bg-background px-2 py-0.5 text-xs focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
-                        />
+                        <span className="inline-flex flex-col gap-0.5">
+                          <input
+                            type="text"
+                            value={newPositionLabel}
+                            autoFocus
+                            placeholder="e.g. GK"
+                            maxLength={10}
+                            onChange={e => { setNewPositionLabel(e.target.value.toUpperCase()); setPositionError(''); }}
+                            onKeyDown={e => {
+                              if (e.key === 'Enter') handleAddPosition(row.playerId);
+                              if (e.key === 'Escape') {
+                                setAddingPositionFor(null);
+                                setNewPositionLabel('');
+                                setPositionError('');
+                              }
+                            }}
+                            onBlur={() => handleAddPosition(row.playerId)}
+                            className={`w-16 rounded-md border px-2 py-0.5 text-xs focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring ${positionError ? 'border-destructive bg-background' : 'border-input bg-background'}`}
+                          />
+                          {positionError && <span className="text-xs text-destructive whitespace-nowrap">{positionError}</span>}
+                        </span>
                       ) : (
                         <button
                           type="button"

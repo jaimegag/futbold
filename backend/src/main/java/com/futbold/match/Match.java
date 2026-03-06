@@ -43,6 +43,9 @@ public class Match {
     @Column(name = "goals_against")
     private Integer goalsAgainst;
 
+    @Column(name = "round")
+    private String round;
+
     @Column(name = "created_at", updatable = false)
     private LocalDateTime createdAt;
 

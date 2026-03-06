@@ -22,3 +22,69 @@ export interface UpdateTournamentDto {
   startDate?: string | null;
   endDate?: string | null;
 }
+
+export interface StandingsRow {
+  standingId: number | null;
+  teamName: string;
+  played: number;
+  won: number;
+  drawn: number;
+  lost: number;
+  goalsFor: number;
+  goalsAgainst: number;
+  goalDifference: number;
+  points: number;
+  isOurTeam: boolean;
+}
+
+export interface StandingsResponse {
+  rows: StandingsRow[];
+}
+
+export interface CreateStandingRequest {
+  teamName: string;
+  played: number;
+  won: number;
+  drawn: number;
+  lost: number;
+  goalsFor: number;
+  goalsAgainst: number;
+}
+
+export interface UpdateStandingRequest {
+  teamName: string;
+  played: number;
+  won: number;
+  drawn: number;
+  lost: number;
+  goalsFor: number;
+  goalsAgainst: number;
+}
+
+export interface BracketMatch {
+  id: number;
+  type: 'OUR_MATCH' | 'EXTERNAL';
+  homeTeam: string;
+  awayTeam: string;
+  homeScore: number | null;
+  awayScore: number | null;
+  isOurTeamHome: boolean;
+  matchId: number | null;
+}
+
+export interface BracketRound {
+  roundName: string;
+  matches: BracketMatch[];
+}
+
+export interface BracketResponse {
+  rounds: BracketRound[];
+}
+
+export interface CreateExternalMatchRequest {
+  round: string;
+  homeTeam: string;
+  awayTeam: string;
+  homeScore?: number | null;
+  awayScore?: number | null;
+}

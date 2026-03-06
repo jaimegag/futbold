@@ -1,4 +1,4 @@
-import type { Tournament, CreateTournamentDto, UpdateTournamentDto } from '@/types/tournament';
+import type { Tournament, CreateTournamentDto, UpdateTournamentDto, StandingsResponse, StandingsRow, CreateStandingRequest, UpdateStandingRequest, BracketResponse, BracketMatch, CreateExternalMatchRequest } from '@/types/tournament';
 
 const BASE = '/api';
 
@@ -33,5 +33,34 @@ export const tournamentsApi = {
 
   delete: (id: number): Promise<void> =>
     fetch(`${BASE}/tournaments/${id}`, { method: 'DELETE' })
+      .then(r => { if (!r.ok) throw new Error('Delete failed'); }),
+
+  getStandings: (tournamentId: number): Promise<StandingsResponse> =>
+    fetch(`${BASE}/tournaments/${tournamentId}/standings`).then(r => handleResponse<StandingsResponse>(r)),
+
+  addStanding: (tournamentId: number, req: CreateStandingRequest): Promise<StandingsRow> =>
+    fetch(`${BASE}/tournaments/${tournamentId}/standings`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(req),
+    }).then(r => handleResponse<StandingsRow>(r)),
+
+  updateStanding: (tournamentId: number, standingId: number, req: UpdateStandingRequest): Promise<StandingsRow> =>
+    fetch(`${BASE}/tournaments/${tournamentId}/standings/${standingId}`, {
+      method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(req),
+    }).then(r => handleResponse<StandingsRow>(r)),
+
+  deleteStanding: (tournamentId: number, standingId: number): Promise<void> =>
+    fetch(`${BASE}/tournaments/${tournamentId}/standings/${standingId}`, { method: 'DELETE' })
+      .then(r => { if (!r.ok) throw new Error('Delete failed'); }),
+
+  getBracket: (tournamentId: number): Promise<BracketResponse> =>
+    fetch(`${BASE}/tournaments/${tournamentId}/bracket`).then(r => handleResponse<BracketResponse>(r)),
+
+  createExternalMatch: (tournamentId: number, req: CreateExternalMatchRequest): Promise<BracketMatch> =>
+    fetch(`${BASE}/tournaments/${tournamentId}/bracket/external`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(req),
+    }).then(r => handleResponse<BracketMatch>(r)),
+
+  deleteExternalMatch: (tournamentId: number, externalMatchId: number): Promise<void> =>
+    fetch(`${BASE}/tournaments/${tournamentId}/bracket/external/${externalMatchId}`, { method: 'DELETE' })
       .then(r => { if (!r.ok) throw new Error('Delete failed'); }),
 };

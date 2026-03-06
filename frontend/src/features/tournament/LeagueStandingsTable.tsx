@@ -1,0 +1,162 @@
+import { useState } from 'react';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { tournamentsApi } from '@/api/tournaments';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+
+interface LeagueStandingsTableProps {
+  tournamentId: number;
+}
+
+type AddForm = {
+  teamName: string;
+  played: number;
+  won: number;
+  drawn: number;
+  lost: number;
+  goalsFor: number;
+  goalsAgainst: number;
+};
+
+const EMPTY_FORM: AddForm = { teamName: '', played: 0, won: 0, drawn: 0, lost: 0, goalsFor: 0, goalsAgainst: 0 };
+
+export function LeagueStandingsTable({ tournamentId }: LeagueStandingsTableProps) {
+  const queryClient = useQueryClient();
+  const STANDINGS_KEY = ['standings', tournamentId];
+
+  const { data, isLoading } = useQuery({
+    queryKey: STANDINGS_KEY,
+    queryFn: () => tournamentsApi.getStandings(tournamentId),
+  });
+
+  const [editingId, setEditingId] = useState<number | null>(null);
+  const [editForm, setEditForm] = useState<AddForm>(EMPTY_FORM);
+  const [showAddForm, setShowAddForm] = useState(false);
+  const [addForm, setAddForm] = useState<AddForm>(EMPTY_FORM);
+
+  const addMutation = useMutation({
+    mutationFn: (req: AddForm) => tournamentsApi.addStanding(tournamentId, req),
+    onSuccess: () => { queryClient.invalidateQueries({ queryKey: STANDINGS_KEY }); setShowAddForm(false); setAddForm(EMPTY_FORM); },
+  });
+
+  const updateMutation = useMutation({
+    mutationFn: ({ id, req }: { id: number; req: AddForm }) => tournamentsApi.updateStanding(tournamentId, id, req),
+    onSuccess: () => { queryClient.invalidateQueries({ queryKey: STANDINGS_KEY }); setEditingId(null); },
+  });
+
+  const deleteMutation = useMutation({
+    mutationFn: (standingId: number) => tournamentsApi.deleteStanding(tournamentId, standingId),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: STANDINGS_KEY }),
+  });
+
+  if (isLoading) return <p className="text-sm text-muted-foreground">Loading standings...</p>;
+
+  const rows = data?.rows ?? [];
+
+  const inputCls = 'w-14 h-7 text-xs px-1';
+
+  return (
+    <div className="space-y-4">
+      {rows.length === 0 ? (
+        <p className="text-sm text-muted-foreground">No standings data yet.</p>
+      ) : (
+        <div className="overflow-x-auto">
+          <table className="w-full text-sm border-collapse">
+            <thead>
+              <tr className="border-b text-muted-foreground text-xs">
+                <th className="py-2 pr-2 text-left font-medium w-8">#</th>
+                <th className="py-2 pr-3 text-left font-medium">Team</th>
+                <th className="py-2 pr-2 text-right font-medium w-10">P</th>
+                <th className="py-2 pr-2 text-right font-medium w-10">W</th>
+                <th className="py-2 pr-2 text-right font-medium w-10">D</th>
+                <th className="py-2 pr-2 text-right font-medium w-10">L</th>
+                <th className="py-2 pr-2 text-right font-medium w-10">GF</th>
+                <th className="py-2 pr-2 text-right font-medium w-10">GA</th>
+                <th className="py-2 pr-2 text-right font-medium w-10">GD</th>
+                <th className="py-2 pr-3 text-right font-medium w-10">Pts</th>
+                <th className="py-2 text-left font-medium w-28"></th>
+              </tr>
+            </thead>
+            <tbody className="divide-y">
+              {rows.map((row, index) => {
+                const isEditing = !row.isOurTeam && editingId === row.standingId;
+                const gd = isEditing ? editForm.goalsFor - editForm.goalsAgainst : row.goalDifference;
+                const pts = isEditing ? editForm.won * 3 + editForm.drawn : row.points;
+
+                return (
+                  <tr key={row.isOurTeam ? 'our-team' : row.standingId} className={row.isOurTeam ? 'bg-muted/50' : ''}>
+                    <td className="py-2 pr-2 text-muted-foreground tabular-nums">{index + 1}</td>
+
+                    <td className="py-2 pr-3 font-medium">
+                      {isEditing ? (
+                        <Input value={editForm.teamName} onChange={e => setEditForm(f => ({ ...f, teamName: e.target.value }))} className="h-7 text-xs w-32" />
+                      ) : (
+                        <span>{row.teamName}{row.isOurTeam && <span className="ml-1 text-xs text-muted-foreground">(us)</span>}</span>
+                      )}
+                    </td>
+
+                    {(['played', 'won', 'drawn', 'lost', 'goalsFor', 'goalsAgainst'] as const).map(field => (
+                      <td key={field} className="py-2 pr-2 text-right tabular-nums">
+                        {isEditing ? (
+                          <Input type="number" min={0} value={editForm[field]} onChange={e => setEditForm(f => ({ ...f, [field]: e.target.valueAsNumber || 0 }))} className={inputCls} />
+                        ) : (
+                          String(row[field])
+                        )}
+                      </td>
+                    ))}
+
+                    <td className="py-2 pr-2 text-right tabular-nums">{gd > 0 ? `+${gd}` : gd}</td>
+                    <td className="py-2 pr-3 text-right font-semibold tabular-nums">{pts}</td>
+
+                    <td className="py-2">
+                      {!row.isOurTeam && (
+                        <div className="flex items-center gap-1">
+                          {isEditing ? (
+                            <>
+                              <Button size="sm" className="h-6 text-xs px-2" onClick={() => updateMutation.mutate({ id: row.standingId!, req: editForm })} disabled={updateMutation.isPending}>Save</Button>
+                              <Button size="sm" variant="ghost" className="h-6 text-xs px-2" onClick={() => setEditingId(null)}>Cancel</Button>
+                            </>
+                          ) : (
+                            <>
+                              <Button size="sm" variant="ghost" className="h-6 text-xs px-2" onClick={() => { setEditingId(row.standingId!); setEditForm({ teamName: row.teamName, played: row.played, won: row.won, drawn: row.drawn, lost: row.lost, goalsFor: row.goalsFor, goalsAgainst: row.goalsAgainst }); }}>Edit</Button>
+                              <Button size="sm" variant="ghost" className="h-6 text-xs px-2 text-destructive hover:text-destructive" onClick={() => { if (window.confirm('Remove this team from the standings?')) deleteMutation.mutate(row.standingId!); }} disabled={deleteMutation.isPending}>Del</Button>
+                            </>
+                          )}
+                        </div>
+                      )}
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      )}
+
+      {/* Add team form */}
+      {showAddForm ? (
+        <div className="border rounded-md p-3 space-y-3">
+          <p className="text-sm font-medium">Add opponent team</p>
+          <div className="flex flex-wrap gap-2 items-end">
+            <div className="space-y-1">
+              <label className="text-xs text-muted-foreground">Team Name</label>
+              <Input value={addForm.teamName} onChange={e => setAddForm(f => ({ ...f, teamName: e.target.value }))} className="h-7 text-xs w-36" placeholder="Team name" />
+            </div>
+            {(['played', 'won', 'drawn', 'lost', 'goalsFor', 'goalsAgainst'] as const).map(field => (
+              <div key={field} className="space-y-1">
+                <label className="text-xs text-muted-foreground">{field === 'goalsFor' ? 'GF' : field === 'goalsAgainst' ? 'GA' : field.charAt(0).toUpperCase()}</label>
+                <Input type="number" min={0} value={addForm[field]} onChange={e => setAddForm(f => ({ ...f, [field]: e.target.valueAsNumber || 0 }))} className={inputCls} />
+              </div>
+            ))}
+          </div>
+          <div className="flex gap-2">
+            <Button size="sm" onClick={() => addMutation.mutate(addForm)} disabled={!addForm.teamName || addMutation.isPending}>Add team</Button>
+            <Button size="sm" variant="ghost" onClick={() => { setShowAddForm(false); setAddForm(EMPTY_FORM); }}>Cancel</Button>
+          </div>
+        </div>
+      ) : (
+        <Button variant="outline" size="sm" onClick={() => setShowAddForm(true)}>+ Add team</Button>
+      )}
+    </div>
+  );
+}

@@ -3,13 +3,13 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: Full Product
 status: in-progress
-stopped_at: "Completed 03-01-PLAN.md (V3 Flyway migration)"
-last_updated: "2026-03-06T03:58:00.000Z"
+stopped_at: "Completed 03-02-PLAN.md (per-match stats backend)"
+last_updated: "2026-03-06T04:10:00.000Z"
 progress:
   total_phases: 5
   completed_phases: 2
   total_plans: 10
-  completed_plans: 1
+  completed_plans: 3
 ---
 
 # Project State: Futbold
@@ -29,7 +29,7 @@ See: .planning/PROJECT.md (updated 2026-03-02)
 |-------|------|--------|-------|
 | 1 | Foundation | ✓ Shipped (v0.1) | 6/6 — archived |
 | 2 | Tournament & Match Structure | ✓ Complete | 9/9 — all plans complete |
-| 3 | Stats & Standings | ◑ In progress | 1/? — plan 01 complete |
+| 3 | Stats & Standings | ◑ In progress | 2/6 — plans 01, 03 complete |
 | 4 | CSV Import Pipeline | ○ Not started | — |
 | 5 | Player Views | ○ Not started | — |
 
@@ -37,9 +37,9 @@ See: .planning/PROJECT.md (updated 2026-03-02)
 
 ## Current Phase
 
-**Phase 3: In progress.** Plan 01 (V3 Flyway migration) complete.
+**Phase 3: In progress.** Plans 01 (V3 Flyway migration) and 03 (standings and bracket backend) complete.
 
-Next: Execute Phase 3 plans 02+ (per-match stats backend, standings, bracket).
+Next: Execute Phase 3 plans 02 (per-match stats backend), 04 (stats frontend), 05 (standings/bracket frontend).
 
 ---
 
@@ -89,9 +89,12 @@ Key decisions and patterns already established — see PROJECT.md Key Decisions 
 - **03-01:** team_standings stores opponent rows only; our team's row computed from matches at read time (no duplication)
 - **03-01:** external_matches kept separate from matches to avoid nullable columns for external-only bracket entries
 - **03-01:** round column on matches is nullable — existing matches predate cup bracket and have no round
+- **03-03:** Our team standing row computed at read time from COMPLETED matches; standingId=null marks it non-editable; team_standings stores opponent rows only
+- **03-03:** Bracket rounds sorted by earliest matchDate from our-team matches; rounds with no our-team match (external-only) sort last then alphabetically
+- **03-03:** OUR_MATCH entries default homeTeam="Us" / isOurTeamHome=false when homeAway is null on the match
 
 ## Last Session
 
-- **Stopped at:** Completed 03-01-PLAN.md (V3 Flyway migration)
-- **Timestamp:** 2026-03-05
+- **Stopped at:** Completed 03-03-PLAN.md (standings and bracket backend)
+- **Timestamp:** 2026-03-06
 

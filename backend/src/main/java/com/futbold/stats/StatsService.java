@@ -3,12 +3,14 @@ package com.futbold.stats;
 import com.futbold.match.*;
 import com.futbold.player.Player;
 import com.futbold.player.PlayerRepository;
+import com.futbold.player.Position;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -55,7 +57,15 @@ public class StatsService {
                 "Stats can only be saved for COMPLETED matches");
         }
 
+        Set<String> validPositions = Arrays.stream(Position.values())
+                .map(Enum::name).collect(Collectors.toSet());
         for (StatsDto.StatRowRequest rowReq : req.stats()) {
+            for (StatsDto.PositionMinuteRequest pm : rowReq.positionMinutes()) {
+                if (!validPositions.contains(pm.position())) {
+                    throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                        "Invalid position: " + pm.position());
+                }
+            }
             PlayerMatchStat stat = statRepository.findByMatchIdAndPlayerId(matchId, rowReq.playerId())
                 .orElseGet(() -> {
                     Player player = playerRepository.findById(rowReq.playerId())

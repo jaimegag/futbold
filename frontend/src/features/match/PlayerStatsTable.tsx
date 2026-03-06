@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { statsApi } from '@/api/stats';
 import { useSaveMatchStats, useResetStatToEvents, MATCH_STATS_KEY } from './useStatsMutations';
+import { POSITIONS } from '@/types/player';
 import { Button } from '@/components/ui/button';
 import type { SaveStatRow } from '@/types/stats';
 
@@ -28,8 +29,6 @@ export function PlayerStatsTable({ matchId, matchStatus }: PlayerStatsTableProps
   const [rows, setRows] = useState<StatRowState[]>([]);
   const [isDirty, setIsDirty] = useState(false);
   const [addingPositionFor, setAddingPositionFor] = useState<number | null>(null);
-  const [newPositionLabel, setNewPositionLabel] = useState('');
-  const [positionError, setPositionError] = useState('');
 
   const { data } = useQuery({
     queryKey: MATCH_STATS_KEY(matchId),
@@ -93,29 +92,16 @@ export function PlayerStatsTable({ matchId, matchStatus }: PlayerStatsTableProps
     resetStat.mutate(row.statId);
   };
 
-  const handleAddPosition = (playerId: number) => {
-    const label = newPositionLabel.trim().toUpperCase();
-    if (!label) {
-      setAddingPositionFor(null);
-      setNewPositionLabel('');
-      setPositionError('');
-      return;
-    }
-    if (!/^[A-Z][A-Z0-9]{0,9}$/.test(label)) {
-      setPositionError('Letters/numbers only, max 10 chars');
-      return;
-    }
+  const handleAddPosition = (playerId: number, position: string) => {
     setRows(prev =>
       prev.map(r =>
         r.playerId === playerId
-          ? { ...r, positionMinutes: { ...r.positionMinutes, [label]: r.positionMinutes[label] ?? 0 } }
+          ? { ...r, positionMinutes: { ...r.positionMinutes, [position]: r.positionMinutes[position] ?? 0 } }
           : r
       )
     );
     setIsDirty(true);
     setAddingPositionFor(null);
-    setNewPositionLabel('');
-    setPositionError('');
   };
 
   const inputCls =
@@ -296,27 +282,18 @@ export function PlayerStatsTable({ matchId, matchStatus }: PlayerStatsTableProps
                       ))}
 
                       {addingPositionFor === row.playerId ? (
-                        <span className="inline-flex flex-col gap-0.5">
-                          <input
-                            type="text"
-                            value={newPositionLabel}
-                            autoFocus
-                            placeholder="e.g. GK"
-                            maxLength={10}
-                            onChange={e => { setNewPositionLabel(e.target.value.toUpperCase()); setPositionError(''); }}
-                            onKeyDown={e => {
-                              if (e.key === 'Enter') handleAddPosition(row.playerId);
-                              if (e.key === 'Escape') {
-                                setAddingPositionFor(null);
-                                setNewPositionLabel('');
-                                setPositionError('');
-                              }
-                            }}
-                            onBlur={() => handleAddPosition(row.playerId)}
-                            className={`w-16 rounded-md border px-2 py-0.5 text-xs focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring ${positionError ? 'border-destructive bg-background' : 'border-input bg-background'}`}
-                          />
-                          {positionError && <span className="text-xs text-destructive whitespace-nowrap">{positionError}</span>}
-                        </span>
+                        <select
+                          autoFocus
+                          defaultValue=""
+                          onChange={e => { if (e.target.value) handleAddPosition(row.playerId, e.target.value); }}
+                          onBlur={() => setAddingPositionFor(null)}
+                          className="rounded-md border border-input bg-background px-1 py-0.5 text-xs focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+                        >
+                          <option value="" disabled>Position</option>
+                          {POSITIONS.filter(p => !(p in row.positionMinutes)).map(p => (
+                            <option key={p} value={p}>{p}</option>
+                          ))}
+                        </select>
                       ) : (
                         <button
                           type="button"

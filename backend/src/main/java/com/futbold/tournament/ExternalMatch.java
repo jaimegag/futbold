@@ -34,5 +34,6 @@ public class ExternalMatch {
     private Integer awayScore;
 
     @Column(name = "created_at", nullable = false, updatable = false)
+    @Builder.Default
     private LocalDateTime createdAt = LocalDateTime.now();
 }

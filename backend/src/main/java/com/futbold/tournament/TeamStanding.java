@@ -47,5 +47,6 @@ public class TeamStanding {
     private int goalsAgainst = 0;
 
     @Column(name = "created_at", nullable = false, updatable = false)
+    @Builder.Default
     private LocalDateTime createdAt = LocalDateTime.now();
 }

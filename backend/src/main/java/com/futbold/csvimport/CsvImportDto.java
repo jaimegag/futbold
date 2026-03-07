@@ -1,0 +1,99 @@
+package com.futbold.csvimport;
+
+import java.time.LocalDate;
+import java.util.List;
+
+public class CsvImportDto {
+
+    // ── Parse endpoint response ──────────────────────────────────────────────
+
+    public record ParseResponse(
+            String csvOpponent,
+            LocalDate csvMatchDate,
+            Integer csvGoalsFor,
+            Integer csvGoalsAgainst,
+            List<PlayerMapping> playerMappings,
+            boolean isReimport,
+            List<String> manuallyEditedPlayerNames,
+            ScoreConflict scoreConflict,      // null if no conflict or create mode
+            List<ParsedGoalEvent> goalEvents, // all goals + opp goals from Events section
+            List<ParsedSubEvent> subEvents    // all subs from Subs section (Swaps excluded)
+    ) {}
+
+    public record PlayerMapping(
+            String csvName,
+            int minutesPlayed,
+            List<PositionMinute> positionMinutes,
+            String status,               // "MATCHED", "AMBIGUOUS", "UNRECOGNIZED"
+            Long matchedPlayerId,        // null if ambiguous or unrecognized
+            String matchedPlayerName,    // null if ambiguous or unrecognized
+            List<PlayerOption> candidates  // populated for AMBIGUOUS + UNRECOGNIZED (all active roster for UNRECOGNIZED)
+    ) {}
+
+    public record PositionMinute(String position, int minutes) {}
+
+    public record PlayerOption(Long playerId, String playerName) {}
+
+    public record ScoreConflict(
+            int existingGoalsFor,
+            int existingGoalsAgainst,
+            int csvGoalsFor,
+            int csvGoalsAgainst
+    ) {}
+
+    // Raw CSV events returned in ParseResponse so the frontend can map CSV names to player IDs.
+    public record ParsedGoalEvent(
+            int minute,
+            String scorerCsvName,    // null for own goal
+            String assisterCsvName,  // null if no assist
+            boolean isOwnGoal
+    ) {}
+
+    public record ParsedSubEvent(
+            int minute,
+            String playerInCsvName,
+            String playerOutCsvName
+    ) {}
+
+    // ── Confirm endpoint request/response ────────────────────────────────────
+
+    public record ConfirmRequest(
+            String mode,               // "create" or "attach"
+            Long matchId,              // populated if mode=attach
+            Long tournamentId,         // populated if mode=create
+            LocalDate matchDate,       // populated if mode=create (editable by manager)
+            String opponent,           // populated if mode=create (editable by manager)
+            boolean updateScore,       // whether to update match score with CSV score
+            Integer goalsFor,
+            Integer goalsAgainst,
+            boolean confirmOverwrite,  // true if manager confirmed re-import warning
+            List<MappedPlayerDto> players, // resolved player stats
+            List<ParsedGoalDto> goals,     // resolved goal events (CSV names already resolved to IDs)
+            List<ParsedSubDto> subs        // resolved sub events
+    ) {}
+
+    public record MappedPlayerDto(
+            Long playerId,
+            int minutesPlayed,
+            List<PositionMinute> positionMinutes
+    ) {}
+
+    public record ParsedGoalDto(
+            int minute,
+            Long scorerPlayerId,      // null for own goal
+            Long assisterPlayerId,    // null if no assist
+            boolean isOwnGoal
+    ) {}
+
+    public record ParsedSubDto(
+            int minute,
+            Long playerInId,          // null if player not mapped
+            Long playerOutId          // null if player not mapped
+    ) {}
+
+    public record ConfirmResponse(
+            Long matchId,
+            int statsWritten,
+            int eventsWritten
+    ) {}
+}

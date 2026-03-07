@@ -1,0 +1,231 @@
+package com.futbold.csvimport;
+
+import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * Pure CSV parsing class for SubTime CSV exports.
+ * No Spring context, no database access — only string parsing.
+ */
+public class CsvParser {
+
+    // ── Inner result records ───────────────────────────────────────────────
+
+    public record CsvParseResult(
+            String csvOpponent,
+            LocalDate csvMatchDate,
+            int csvGoalsFor,
+            int csvGoalsAgainst,
+            List<String> positions,
+            List<PlayerRow> playerRows,
+            List<SubEvent> subEvents,
+            List<GoalEvent> goalEvents
+    ) {}
+
+    public record PlayerRow(
+            String csvName,
+            int minutesPlayed,
+            List<PositionMinuteRaw> positionMinutes
+    ) {}
+
+    public record PositionMinuteRaw(String position, int minutes) {}
+
+    public record SubEvent(int minute, String playerIn, String playerOut) {}
+
+    public record GoalEvent(int minute, String scorer, String assister, boolean isOwnGoal) {}
+
+    // ── Main parse method ──────────────────────────────────────────────────
+
+    public static CsvParseResult parse(List<String> lines) {
+        if (lines.size() < 2) {
+            throw new IllegalArgumentException("CSV file too short");
+        }
+
+        // Step 1: Parse metadata from line 2 (index 1)
+        String metaLine = lines.get(1);
+        String csvOpponent = metaLine.split(" , Time:")[0].trim();
+
+        // Extract date: after "Time: ", take first space-separated token (YYYY-MM-DD)
+        String timeSection = metaLine.substring(metaLine.indexOf("Time: ") + 6);
+        String csvMatchDateStr = timeSection.split("\\s+")[0].trim();
+        LocalDate csvMatchDate = LocalDate.parse(csvMatchDateStr);
+
+        // Extract score: after "Score: "
+        String scoreSection = metaLine.substring(metaLine.indexOf("Score: ") + 7).trim();
+        // Remove trailing comma or whitespace
+        String[] scoreParts = scoreSection.split(":")[0].trim().equals("")
+                ? new String[]{"0", "0"}
+                : new String[]{scoreSection.split(":")[0].trim(), scoreSection.split(":")[1].trim()};
+        int csvGoalsFor = Integer.parseInt(scoreParts[0]);
+        // Handle potential trailing text after the second number
+        String rawGoalsAgainst = scoreParts[1].replaceAll("[^0-9].*", "").trim();
+        int csvGoalsAgainst = Integer.parseInt(rawGoalsAgainst);
+
+        // Step 2: Find canonical header row
+        // Criteria: line does NOT start with whitespace, first col == "Name", last col == "Bench"
+        int canonicalHeaderIdx = -1;
+        for (int i = 2; i < lines.size(); i++) {
+            String line = lines.get(i);
+            if (line.isEmpty() || Character.isWhitespace(line.charAt(0))) {
+                continue;
+            }
+            String[] cols = line.split(",");
+            if (cols.length >= 2
+                    && cols[0].trim().equals("Name")
+                    && cols[cols.length - 1].trim().equals("Bench")) {
+                canonicalHeaderIdx = i;
+                break;
+            }
+        }
+
+        if (canonicalHeaderIdx == -1) {
+            throw new IllegalArgumentException("Canonical stats block header not found");
+        }
+
+        // Step 3: Extract positions from canonical header
+        // columns: [Name, Play Time (mins), pos0, pos1, ..., posN, Bench]
+        // positions = columns[2..cols.length-2]
+        String headerLine = lines.get(canonicalHeaderIdx);
+        String[] headerCols = headerLine.split(",");
+        List<String> positions = new ArrayList<>();
+        for (int i = 2; i < headerCols.length - 1; i++) {
+            positions.add(headerCols[i].trim());
+        }
+
+        // Step 4: Read player rows from canonical block until blank line
+        List<PlayerRow> playerRows = new ArrayList<>();
+        int i = canonicalHeaderIdx + 1;
+        while (i < lines.size()) {
+            String line = lines.get(i);
+            if (line.isBlank()) {
+                break;
+            }
+            String[] cols = line.split(",");
+            if (cols.length < 2) {
+                i++;
+                continue;
+            }
+            String csvName = cols[0].trim();
+            int minutesPlayed = Integer.parseInt(cols[1].trim());
+
+            // positionMinutes: cols[2..cols.length-2], matching positions list
+            List<PositionMinuteRaw> posMins = new ArrayList<>();
+            for (int p = 0; p < positions.size(); p++) {
+                int colIdx = 2 + p;
+                int mins = colIdx < cols.length ? Integer.parseInt(cols[colIdx].trim()) : 0;
+                posMins.add(new PositionMinuteRaw(positions.get(p), mins));
+            }
+            playerRows.add(new PlayerRow(csvName, minutesPlayed, posMins));
+            i++;
+        }
+
+        // Step 5: Find "Subs" section
+        List<SubEvent> subEvents = new ArrayList<>();
+        int subsIdx = -1;
+        for (int j = 0; j < lines.size(); j++) {
+            if (lines.get(j).trim().startsWith("Subs")) {
+                subsIdx = j;
+                break;
+            }
+        }
+
+        if (subsIdx >= 0) {
+            // Step 6: Read sub rows until blank line
+            int j = subsIdx + 1;
+            while (j < lines.size()) {
+                String line = lines.get(j);
+                if (line.isBlank()) {
+                    break;
+                }
+                // Skip Swap lines
+                if (line.contains(" Swap:")) {
+                    j++;
+                    continue;
+                }
+                // Parse: "MM:SS,  Sub: PlayerIn IN PlayerOut OUT"
+                if (line.contains("Sub:")) {
+                    String[] parts = line.split(",", 2);
+                    String timePart = parts[0].trim();
+                    int minute = Integer.parseInt(timePart.split(":")[0]);
+                    String subPart = parts[1].trim();
+                    // Remove "Sub: " prefix
+                    String names = subPart.substring(subPart.indexOf("Sub:") + 4).trim();
+                    // Split on " IN "
+                    String[] inOut = names.split(" IN ");
+                    String playerIn = inOut[0].trim();
+                    // Remove " OUT" suffix from playerOut
+                    String playerOut = inOut[1].trim().replaceAll("\\s+OUT$", "").trim();
+                    subEvents.add(new SubEvent(minute, playerIn, playerOut));
+                }
+                j++;
+            }
+        }
+
+        // Step 7: Find "Events" section
+        List<GoalEvent> goalEvents = new ArrayList<>();
+        int eventsIdx = -1;
+        for (int j = 0; j < lines.size(); j++) {
+            if (lines.get(j).trim().startsWith("Events")) {
+                eventsIdx = j;
+                break;
+            }
+        }
+
+        if (eventsIdx >= 0) {
+            // Step 8: Read event rows until blank or EOF
+            int j = eventsIdx + 1;
+            while (j < lines.size()) {
+                String line = lines.get(j);
+                if (line.isBlank()) {
+                    break;
+                }
+                // Skip rows not starting with digit (lineup rows)
+                if (line.isEmpty() || !Character.isDigit(line.charAt(0))) {
+                    j++;
+                    continue;
+                }
+                // Split on "," and trim each token
+                String[] tokens = line.split(",");
+                if (tokens.length < 2) {
+                    j++;
+                    continue;
+                }
+                // token[0] = "MM:SS "  token[1] = "  Goal" or "  Opp Goal"
+                String timePart = tokens[0].trim();
+                int minute = Integer.parseInt(timePart.split(":")[0]);
+                String eventType = tokens[1].trim();
+
+                if (eventType.equals("Goal")) {
+                    String scorer = tokens.length > 2 ? tokens[2].trim() : null;
+                    if (scorer != null && scorer.isEmpty()) scorer = null;
+
+                    String assister = null;
+                    if (tokens.length > 3) {
+                        String assistToken = tokens[3].trim();
+                        if (assistToken.startsWith("Assist:")) {
+                            assister = assistToken.substring("Assist:".length()).trim();
+                            if (assister.isEmpty()) assister = null;
+                        }
+                    }
+                    goalEvents.add(new GoalEvent(minute, scorer, assister, false));
+
+                } else if (eventType.equals("Opp Goal")) {
+                    goalEvents.add(new GoalEvent(minute, null, null, true));
+                }
+                j++;
+            }
+        }
+
+        return new CsvParseResult(
+                csvOpponent,
+                csvMatchDate,
+                csvGoalsFor,
+                csvGoalsAgainst,
+                positions,
+                playerRows,
+                subEvents,
+                goalEvents
+        );
+    }
+}

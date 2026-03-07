@@ -73,19 +73,30 @@ export function PlayerMatchBreakdownDialog({
                     <th className="py-2 pr-3 text-left font-medium">Opponent</th>
                     <th className="py-2 pr-3 text-right font-medium w-16">Goals</th>
                     <th className="py-2 pr-3 text-right font-medium w-16">Assists</th>
-                    <th className="py-2 text-right font-medium w-20">Minutes</th>
+                    <th className="py-2 pr-3 text-right font-medium w-20">Minutes</th>
+                    <th className="py-2 text-left font-medium">Positions</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y">
                   {data.map(row => (
-                    <tr key={row.statId}>
+                    <tr key={row.statId} className="align-top">
                       <td className="py-2 pr-3 tabular-nums">
                         {format(parseISO(row.matchDate), 'dd MMM yyyy')}
                       </td>
                       <td className="py-2 pr-3">{row.opponent}</td>
                       <td className="py-2 pr-3 text-right tabular-nums">{row.goals}</td>
                       <td className="py-2 pr-3 text-right tabular-nums">{row.assists}</td>
-                      <td className="py-2 text-right tabular-nums">{row.minutesPlayed}</td>
+                      <td className="py-2 pr-3 text-right tabular-nums">{row.minutesPlayed}</td>
+                      <td className="py-2">
+                        <div className="flex flex-wrap gap-1">
+                          {row.positionMinutes.map(pm => (
+                            <span key={pm.position} className="inline-flex items-center gap-0.5 rounded border border-input bg-muted px-1.5 py-0.5 text-xs">
+                              <span className="font-medium">{pm.position}</span>
+                              <span className="text-muted-foreground">{pm.minutes}'</span>
+                            </span>
+                          ))}
+                        </div>
+                      </td>
                     </tr>
                   ))}
                 </tbody>

@@ -91,7 +91,7 @@ class MatchControllerIT {
         Long tournamentId = createTournament();
 
         var req = new MatchDto.CreateMatchRequest(
-            tournamentId, LocalDate.of(2025, 10, 15), "FC Rival", null, null);
+            tournamentId, LocalDate.of(2025, 10, 15), "FC Rival", null, null, null);
         var response = restTemplate.postForEntity(matchUrl(), req, MatchDto.MatchResponse.class);
 
         assertThat(response.getStatusCode()).isEqualTo(HttpStatus.CREATED);
@@ -108,7 +108,7 @@ class MatchControllerIT {
     void getMatch_withTournamentName() {
         Long tournamentId = createTournament();
         var req = new MatchDto.CreateMatchRequest(
-            tournamentId, LocalDate.of(2025, 10, 20), "Deportivo FC", "Home Stadium", "HOME");
+            tournamentId, LocalDate.of(2025, 10, 20), "Deportivo FC", "Home Stadium", "HOME", null);
         Long matchId = restTemplate.postForEntity(matchUrl(), req, MatchDto.MatchResponse.class)
             .getBody().id();
 
@@ -124,10 +124,10 @@ class MatchControllerIT {
     void getAllMatches_returnsList() {
         Long tournamentId = createTournament();
         restTemplate.postForEntity(matchUrl(),
-            new MatchDto.CreateMatchRequest(tournamentId, LocalDate.of(2025, 10, 1), "Club A", null, null),
+            new MatchDto.CreateMatchRequest(tournamentId, LocalDate.of(2025, 10, 1), "Club A", null, null, null),
             MatchDto.MatchResponse.class);
         restTemplate.postForEntity(matchUrl(),
-            new MatchDto.CreateMatchRequest(tournamentId, LocalDate.of(2025, 10, 8), "Club B", null, null),
+            new MatchDto.CreateMatchRequest(tournamentId, LocalDate.of(2025, 10, 8), "Club B", null, null, null),
             MatchDto.MatchResponse.class);
 
         var response = restTemplate.exchange(matchUrl(), HttpMethod.GET, null,
@@ -143,7 +143,7 @@ class MatchControllerIT {
     void updateScore_derivesResult() {
         Long tournamentId = createTournament();
         Long matchId = restTemplate.postForEntity(matchUrl(),
-            new MatchDto.CreateMatchRequest(tournamentId, LocalDate.of(2025, 10, 15), "FC Rival", null, null),
+            new MatchDto.CreateMatchRequest(tournamentId, LocalDate.of(2025, 10, 15), "FC Rival", null, null, null),
             MatchDto.MatchResponse.class).getBody().id();
 
         // Update score — status stays SCHEDULED, result should be null
@@ -171,7 +171,7 @@ class MatchControllerIT {
     void updateStatus_manually() {
         Long tournamentId = createTournament();
         Long matchId = restTemplate.postForEntity(matchUrl(),
-            new MatchDto.CreateMatchRequest(tournamentId, LocalDate.of(2025, 11, 5), "Rival", null, null),
+            new MatchDto.CreateMatchRequest(tournamentId, LocalDate.of(2025, 11, 5), "Rival", null, null, null),
             MatchDto.MatchResponse.class).getBody().id();
 
         var req = new MatchDto.UpdateStatusRequest("CANCELLED");
@@ -188,7 +188,7 @@ class MatchControllerIT {
         Long tournamentId = createTournament();
         Long playerId = createPlayer("Carlos", 7);
         Long matchId = restTemplate.postForEntity(matchUrl(),
-            new MatchDto.CreateMatchRequest(tournamentId, LocalDate.of(2025, 10, 15), "FC Rival", null, null),
+            new MatchDto.CreateMatchRequest(tournamentId, LocalDate.of(2025, 10, 15), "FC Rival", null, null, null),
             MatchDto.MatchResponse.class).getBody().id();
 
         // Complete the match
@@ -210,7 +210,7 @@ class MatchControllerIT {
         Long tournamentId = createTournament();
         Long playerId = createPlayer("Diego", 9);
         Long matchId = restTemplate.postForEntity(matchUrl(),
-            new MatchDto.CreateMatchRequest(tournamentId, LocalDate.of(2025, 10, 15), "FC Rival", null, null),
+            new MatchDto.CreateMatchRequest(tournamentId, LocalDate.of(2025, 10, 15), "FC Rival", null, null, null),
             MatchDto.MatchResponse.class).getBody().id();
 
         // Complete the match
@@ -236,7 +236,7 @@ class MatchControllerIT {
     void bulkReplaceEvents_ownGoal() {
         Long tournamentId = createTournament();
         Long matchId = restTemplate.postForEntity(matchUrl(),
-            new MatchDto.CreateMatchRequest(tournamentId, LocalDate.of(2025, 10, 15), "FC Rival", null, null),
+            new MatchDto.CreateMatchRequest(tournamentId, LocalDate.of(2025, 10, 15), "FC Rival", null, null, null),
             MatchDto.MatchResponse.class).getBody().id();
 
         // Own goal: player_id null, is_own_goal = true
@@ -260,7 +260,7 @@ class MatchControllerIT {
         Long playerOnId = createPlayer("Player On", 10);
         Long playerOffId = createPlayer("Player Off", 11);
         Long matchId = restTemplate.postForEntity(matchUrl(),
-            new MatchDto.CreateMatchRequest(tournamentId, LocalDate.of(2025, 10, 15), "FC Rival", null, null),
+            new MatchDto.CreateMatchRequest(tournamentId, LocalDate.of(2025, 10, 15), "FC Rival", null, null, null),
             MatchDto.MatchResponse.class).getBody().id();
 
         var events = new MatchDto.BulkEventsRequest(List.of(
@@ -284,7 +284,7 @@ class MatchControllerIT {
         Long tournamentId = createTournament();
         Long playerId = createPlayer("Scorer", 8);
         Long matchId = restTemplate.postForEntity(matchUrl(),
-            new MatchDto.CreateMatchRequest(tournamentId, LocalDate.of(2025, 10, 15), "FC Rival", null, null),
+            new MatchDto.CreateMatchRequest(tournamentId, LocalDate.of(2025, 10, 15), "FC Rival", null, null, null),
             MatchDto.MatchResponse.class).getBody().id();
 
         var events = new MatchDto.BulkEventsRequest(List.of(
@@ -312,7 +312,7 @@ class MatchControllerIT {
     void deleteMatch_returns204() {
         Long tournamentId = createTournament();
         Long matchId = restTemplate.postForEntity(matchUrl(),
-            new MatchDto.CreateMatchRequest(tournamentId, LocalDate.of(2025, 10, 15), "FC Rival", null, null),
+            new MatchDto.CreateMatchRequest(tournamentId, LocalDate.of(2025, 10, 15), "FC Rival", null, null, null),
             MatchDto.MatchResponse.class).getBody().id();
 
         var deleteResponse = restTemplate.exchange(
@@ -330,7 +330,7 @@ class MatchControllerIT {
         Long player1Id = createPlayer("Player One", 1);
         Long player2Id = createPlayer("Player Two", 2);
         Long matchId = restTemplate.postForEntity(matchUrl(),
-            new MatchDto.CreateMatchRequest(tournamentId, LocalDate.of(2025, 10, 15), "FC Rival", null, null),
+            new MatchDto.CreateMatchRequest(tournamentId, LocalDate.of(2025, 10, 15), "FC Rival", null, null, null),
             MatchDto.MatchResponse.class).getBody().id();
 
         // Set initial squad

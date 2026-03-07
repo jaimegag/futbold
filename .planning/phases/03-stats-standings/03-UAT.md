@@ -1,5 +1,5 @@
 ---
-status: complete
+status: diagnosed
 phase: 03-stats-standings
 source: 03-04-SUMMARY.md, 03-05-SUMMARY.md, 03-06-SUMMARY.md
 started: 2026-03-06T05:00:00Z
@@ -99,19 +99,36 @@ skipped: 0
   reason: "User reported: The standings table only show my team, and when I try to add another team the backend fails with error: ERROR: null value in column \"created_at\" of relation \"team_standings\" violates not-null constraint"
   severity: blocker
   test: 12
-  root_cause: ""
-  artifacts: []
-  missing: []
+  root_cause: "Lombok @Builder bypasses field initializers — `createdAt = LocalDateTime.now()` on TeamStanding is ignored when using the builder. Missing @Builder.Default annotation."
+  artifacts:
+    - path: "backend/src/main/java/com/futbold/tournament/TeamStanding.java"
+      issue: "createdAt field missing @Builder.Default — initializer not executed by Lombok builder"
+  missing:
+    - "Add @Builder.Default to createdAt field in TeamStanding.java"
   debug_session: ""
 
 - truth: "Cup bracket shows our team's matches grouped by round"
   status: failed
   reason: "User reported: Cup bracket section is present but empty even with cup matches — no way to add a round label to a match from match detail page"
   severity: major
-  test: 13
-  root_cause: ""
-  artifacts: []
-  missing: []
+  root_cause: "The `round` field is fully orphaned — exists in DB and Match entity but absent from MatchDto (MatchResponse/CreateMatchRequest/UpdateMatchRequest), MatchService mapping, frontend Match type, MatchForm schema/UI, and MatchDetailPage display."
+  artifacts:
+    - path: "backend/src/main/java/com/futbold/match/MatchDto.java"
+      issue: "MatchResponse, CreateMatchRequest, UpdateMatchRequest all missing round field"
+    - path: "backend/src/main/java/com/futbold/match/MatchService.java"
+      issue: "create() doesn't set round on builder; update() doesn't call setRound(); toMatchResponse() doesn't pass round"
+    - path: "frontend/src/types/match.ts"
+      issue: "Match, CreateMatchDto, UpdateMatchDto all missing round field"
+    - path: "frontend/src/features/match/MatchForm.tsx"
+      issue: "No round field in schema or form UI"
+    - path: "frontend/src/features/match/MatchDetailPage.tsx"
+      issue: "round not displayed in match info"
+  missing:
+    - "Add String round to MatchResponse, CreateMatchRequest, UpdateMatchRequest in MatchDto.java"
+    - "Wire round in MatchService.create(), update(), and toMatchResponse()"
+    - "Add round: string | null to Match type and DTOs in types/match.ts"
+    - "Add optional round text input to MatchForm.tsx schema and UI"
+    - "Display match.round in MatchDetailPage.tsx match info block"
   debug_session: ""
 
 - truth: "External/additional matches can be added to cup bracket rounds without error"
@@ -119,9 +136,12 @@ skipped: 0
   reason: "User reported: Adding External Match gives 500: ERROR: null value in column \"created_at\" of relation \"external_matches\" violates not-null constraint. Failing row: (1, 3, SemiFinal, Rivals, Ironbound, null, null, null)"
   severity: blocker
   test: 13
-  root_cause: ""
-  artifacts: []
-  missing: []
+  root_cause: "Same @Builder.Default issue as TeamStanding — ExternalMatch.createdAt initializer bypassed by Lombok builder in TournamentService.createExternalMatch()."
+  artifacts:
+    - path: "backend/src/main/java/com/futbold/tournament/ExternalMatch.java"
+      issue: "createdAt field missing @Builder.Default — initializer not executed by Lombok builder"
+  missing:
+    - "Add @Builder.Default to createdAt field in ExternalMatch.java"
   debug_session: ""
 
 - truth: "Additional/external match label is intuitive and not confusing to the user"
@@ -129,7 +149,10 @@ skipped: 0
   reason: "User reported: \"External match\" sounds odd. Better rename as \"Additional match\" or something else, \"external\" sounds not from this tournament"
   severity: cosmetic
   test: 13
-  root_cause: ""
-  artifacts: []
-  missing: []
+  root_cause: "UI label 'External Match' in CupBracketSection.tsx uses internal terminology that is confusing to end users."
+  artifacts:
+    - path: "frontend/src/features/tournament/CupBracketSection.tsx"
+      issue: "Label 'External Match' should be renamed to something user-friendly like 'Additional Match'"
+  missing:
+    - "Rename 'External match' label to 'Additional match' (or similar) in CupBracketSection.tsx"
   debug_session: ""

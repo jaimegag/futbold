@@ -1,0 +1,135 @@
+---
+status: complete
+phase: 03-stats-standings
+source: 03-04-SUMMARY.md, 03-05-SUMMARY.md, 03-06-SUMMARY.md
+started: 2026-03-06T05:00:00Z
+updated: 2026-03-06T05:30:00Z
+---
+
+## Current Test
+<!-- OVERWRITE each test - shows where we are -->
+
+[testing complete]
+
+## Tests
+
+### 1. Player Stats section visible on completed match
+expected: Open a match that is in COMPLETED status. On the Match Detail page, below the Match Events section, a "Player Stats" table is visible showing one row per squad player with columns for goals, assists, minutes, and position minutes.
+result: pass
+
+### 2. Stats empty state for non-completed match
+expected: Open a match that is SCHEDULED or CANCELLED. The Player Stats section shows an empty/disabled state message (not an error, just a message indicating stats are only available for completed matches).
+result: pass
+
+### 3. Goals/Assists locked by default — pencil unlocks
+expected: In the Player Stats table for a completed match, goals and assists cells are read-only by default. Clicking the pencil icon next to a player's row unlocks those cells for inline editing.
+result: pass
+
+### 4. MANUAL source rows show asterisk
+expected: If a player's stat row has source = MANUAL (was manually entered, not derived from events), an asterisk (*) appears somewhere on that row to indicate it was manually set.
+result: pass
+
+### 5. Position minutes chips — add and edit
+expected: In the Player Stats table, each player row has a position minutes section where you can add chips (e.g., "GK: 90"). Clicking the area or an add button lets you enter a position label and minute count. The chip appears inline after saving.
+result: pass
+
+### 6. Save Stats button disabled until dirty
+expected: The "Save stats" button in the Player Stats table starts disabled. After editing any cell (goals, assists, minutes, position minutes), the button becomes enabled. After saving, it returns to disabled.
+result: pass
+
+### 7. Reset to events button
+expected: A "Reset to events" button is available for stat rows. Clicking it resets the row's goals/assists back to the values derived from match events, removing any manual override.
+result: pass
+
+### 8. Stats nav link and page loads
+expected: A "Stats" link is visible in the top navigation. Clicking it opens the Stats page showing an aggregate stats table with player data (name, goals, assists, matches played, etc.).
+result: pass
+
+### 9. Stats page filter tabs — All Time / By Season / By Tournament
+expected: On the Stats page, three filter options are available: "All Time", "By Season", and "By Tournament". Selecting each filters the table to the relevant scope.
+result: pass
+
+### 10. Aggregate stats table — sortable columns
+expected: On the Stats page, clicking a column header (e.g., Goals) sorts the table by that column. Clicking again reverses the sort order.
+result: pass
+
+### 11. Player match breakdown dialog
+expected: On the Stats page, clicking a player's row opens a dialog showing a per-match breakdown — a list of each match where the player appeared, with goals/assists/minutes for each match.
+result: pass
+
+### 12. League tournament shows standings table
+expected: Open a LEAGUE tournament. The Tournament Detail page shows a "League Standings" section with a table listing all teams (including our team highlighted), with columns for P/W/D/L/GF/GA/GD/Pts.
+result: issue
+reported: "The standings table only show my team, and when I try to add another team the backend fails with error: ERROR: null value in column \"created_at\" of relation \"team_standings\" violates not-null constraint"
+severity: blocker
+
+### 13. CUP tournament shows bracket, not standings
+expected: Open a CUP tournament. The Tournament Detail page shows a "Cup Bracket" section with rounds. There is no League Standings table. Conversely, a LEAGUE tournament should not show a Cup Bracket.
+result: issue
+reported: "Cup bracket section is present but empty even with cup matches — no way to add a round label to a match from match detail page. Adding External Match gives 500: ERROR: null value in column \"created_at\" of relation \"external_matches\" violates not-null constraint. Also \"External match\" label is confusing, should be renamed to something like \"Additional match\"."
+severity: blocker
+
+### 14. Standings — our team row highlighted and read-only
+expected: In the League Standings table, our team's row is visually highlighted (different background or style). It is not editable — no edit button or inline editing available for our row. Opponent rows have edit controls.
+result: pass
+
+### 15. Standings — opponent row CRUD
+expected: In the League Standings table, you can add a new opponent row, edit an existing opponent row's stats inline, and delete an opponent row. Deleting requires a browser confirm() dialog before proceeding.
+result: skipped
+reason: blocked by created_at bug from test 12
+
+### 16. Cup bracket — rounds with OUR_MATCH highlighted and external match CRUD
+expected: The Cup Bracket section shows matches grouped by round. Our team's matches are visually highlighted. You can add an external match (a match not involving our team) to a round, and delete it. Position numbers are shown in standings rows.
+result: skipped
+reason: blocked by created_at bug and missing round label UI from test 13
+
+## Summary
+
+total: 16
+passed: 12
+issues: 4
+pending: 0
+skipped: 2
+skipped: 0
+
+## Gaps
+
+- truth: "Opponent team rows can be added to League Standings without backend error"
+  status: failed
+  reason: "User reported: The standings table only show my team, and when I try to add another team the backend fails with error: ERROR: null value in column \"created_at\" of relation \"team_standings\" violates not-null constraint"
+  severity: blocker
+  test: 12
+  root_cause: ""
+  artifacts: []
+  missing: []
+  debug_session: ""
+
+- truth: "Cup bracket shows our team's matches grouped by round"
+  status: failed
+  reason: "User reported: Cup bracket section is present but empty even with cup matches — no way to add a round label to a match from match detail page"
+  severity: major
+  test: 13
+  root_cause: ""
+  artifacts: []
+  missing: []
+  debug_session: ""
+
+- truth: "External/additional matches can be added to cup bracket rounds without error"
+  status: failed
+  reason: "User reported: Adding External Match gives 500: ERROR: null value in column \"created_at\" of relation \"external_matches\" violates not-null constraint. Failing row: (1, 3, SemiFinal, Rivals, Ironbound, null, null, null)"
+  severity: blocker
+  test: 13
+  root_cause: ""
+  artifacts: []
+  missing: []
+  debug_session: ""
+
+- truth: "Additional/external match label is intuitive and not confusing to the user"
+  status: failed
+  reason: "User reported: \"External match\" sounds odd. Better rename as \"Additional match\" or something else, \"external\" sounds not from this tournament"
+  severity: cosmetic
+  test: 13
+  root_cause: ""
+  artifacts: []
+  missing: []
+  debug_session: ""

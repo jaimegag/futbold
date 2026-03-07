@@ -2,14 +2,14 @@
 gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: Full Product
-status: in-progress
-stopped_at: "Completed 03-02-PLAN.md (per-match stats backend)"
-last_updated: "2026-03-06T04:10:00.000Z"
+status: unknown
+stopped_at: Completed 03-08-PLAN.md (round field end-to-end)
+last_updated: "2026-03-07T16:18:35.015Z"
 progress:
-  total_phases: 5
-  completed_phases: 2
-  total_plans: 10
-  completed_plans: 3
+  total_phases: 2
+  completed_phases: 1
+  total_plans: 17
+  completed_plans: 16
 ---
 
 # Project State: Futbold
@@ -92,9 +92,11 @@ Key decisions and patterns already established — see PROJECT.md Key Decisions 
 - **03-03:** Our team standing row computed at read time from COMPLETED matches; standingId=null marks it non-editable; team_standings stores opponent rows only
 - **03-03:** Bracket rounds sorted by earliest matchDate from our-team matches; rounds with no our-team match (external-only) sort last then alphabetically
 - **03-03:** OUR_MATCH entries default homeTeam="Us" / isOurTeamHome=false when homeAway is null on the match
+- [Phase 03-08]: round cleared when UpdateMatchRequest.round is null — allows removing round assignment via edit
+- [Phase 03-08]: round field optional in MatchForm — empty string normalized to null before API call (consistent with venue pattern)
 
 ## Last Session
 
-- **Stopped at:** Completed 03-03-PLAN.md (standings and bracket backend)
+- **Stopped at:** Completed 03-08-PLAN.md (round field end-to-end)
 - **Timestamp:** 2026-03-06
 

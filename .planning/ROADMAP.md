@@ -67,7 +67,7 @@ See `.planning/milestones/v0.1-ROADMAP.md` for full phase details.
 
 **Notes:** Standings and aggregate stats are computed via SQL — never stored as cached totals.
 
-**Plans:** 1/6 plans executed
+**Plans:** 7/8 plans executed
 
 Plans:
 - [ ] 03-01-PLAN.md — V3 Flyway migration (source constraint, round column, team_standings, external_matches)
@@ -115,7 +115,7 @@ Plans:
 |-------|-----------|-------|--------|-----------|
 | 1 — Foundation | v0.1 | 6/6 | ✓ Complete | 2026-03-02 |
 | 2 — Tournament & Match Structure | v1.0 | 9/9 | ✓ Complete | 2026-03-05 |
-| 3 — Stats & Standings | 1/6 | In Progress|  | — |
+| 3 — Stats & Standings | 7/8 | In Progress|  | — |
 | 4 — CSV Import Pipeline | v1.0 | 0/? | ○ Not started | — |
 | 5 — Player Views | v1.0 | 0/? | ○ Not started | — |
 

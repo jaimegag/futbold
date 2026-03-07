@@ -25,6 +25,7 @@ const matchSchema = z.object({
   opponent: z.string().min(1, 'Opponent is required').max(200),
   venue: z.string().max(200).optional().or(z.literal('')),
   homeAway: z.enum(['HOME', 'AWAY', 'none']).optional(),
+  round: z.string().max(100).optional().or(z.literal('')),
 });
 
 type MatchFormValues = z.infer<typeof matchSchema>;
@@ -53,6 +54,7 @@ export function MatchForm({ open, onClose, editingMatch }: MatchFormProps) {
       opponent: '',
       venue: '',
       homeAway: 'none',
+      round: '',
     },
   });
 
@@ -65,6 +67,7 @@ export function MatchForm({ open, onClose, editingMatch }: MatchFormProps) {
         opponent: editingMatch.opponent,
         venue: editingMatch.venue ?? '',
         homeAway: (editingMatch.homeAway as 'HOME' | 'AWAY' | null) ?? 'none',
+        round: editingMatch.round ?? '',
       });
     } else {
       form.reset({
@@ -73,6 +76,7 @@ export function MatchForm({ open, onClose, editingMatch }: MatchFormProps) {
         opponent: '',
         venue: '',
         homeAway: 'none',
+        round: '',
       });
     }
   }, [open, editingMatch, form]);
@@ -85,6 +89,7 @@ export function MatchForm({ open, onClose, editingMatch }: MatchFormProps) {
       opponent: values.opponent,
       venue: values.venue === '' ? null : (values.venue ?? null),
       homeAway: (values.homeAway === 'none' || values.homeAway == null ? null : values.homeAway) as 'HOME' | 'AWAY' | null,
+      round: values.round === '' ? null : (values.round ?? null),
     };
 
     try {
@@ -206,6 +211,20 @@ export function MatchForm({ open, onClose, editingMatch }: MatchFormProps) {
                       <SelectItem value="AWAY">Away</SelectItem>
                     </SelectContent>
                   </Select>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+
+            <FormField
+              control={form.control}
+              name="round"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Round (optional)</FormLabel>
+                  <FormControl>
+                    <Input placeholder="e.g. Semi-Final" {...field} />
+                  </FormControl>
                   <FormMessage />
                 </FormItem>
               )}

@@ -9,6 +9,7 @@ export interface Match {
   status: 'SCHEDULED' | 'COMPLETED' | 'CANCELLED';
   goalsFor: number | null;
   goalsAgainst: number | null;
+  round: string | null;
   result: 'W' | 'D' | 'L' | null;  // derived at read time, never stored
 }
 
@@ -39,6 +40,7 @@ export interface CreateMatchDto {
   opponent: string;
   venue?: string | null;
   homeAway?: 'HOME' | 'AWAY' | null;
+  round?: string | null;
 }
 
 export interface UpdateMatchDto {
@@ -46,6 +48,7 @@ export interface UpdateMatchDto {
   opponent: string;
   venue?: string | null;
   homeAway?: 'HOME' | 'AWAY' | null;
+  round?: string | null;
 }
 
 export interface UpdateScoreDto {

@@ -184,6 +184,12 @@ export function MatchDetailPage() {
               <dd>{match.homeAway === 'HOME' ? 'Home' : 'Away'}</dd>
             </>
           )}
+          {match.round && (
+            <>
+              <dt className="text-muted-foreground font-medium">Round</dt>
+              <dd>{match.round}</dd>
+            </>
+          )}
         </dl>
       </section>
 

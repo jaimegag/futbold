@@ -1,13 +1,14 @@
 # Roadmap: Futbold
 
-**Updated:** 2026-03-06
+**Updated:** 2026-03-07
 
 ---
 
 ## Milestones
 
 - ✅ **v0.1 Roster Management** — Phase 1 (shipped 2026-03-02)
-- 🚧 **v1.0 Full Product** — Phases 2–5 (in progress)
+- 🚧 **v1.0 Full Product** — Phases 2–4 (in progress)
+- 📋 **v1.1 Player Views** — Phase 5 (planned)
 
 ---
 
@@ -25,11 +26,14 @@ See `.planning/milestones/v0.1-ROADMAP.md` for full phase details.
 
 </details>
 
-### 🚧 v1.0 Full Product (Phases 2–5)
+### 🚧 v1.0 Full Product (Phases 2–4)
 
 - [x] Phase 2: Tournament & Match Structure — Manager can organize the season — creating tournaments, scheduling matches, entering results, and selecting squads. — 9/9 plans — completed 2026-03-05
-- [x] Phase 3: Stats & Standings — Manager can see what players did across matches and how the team is performing in tournaments. — 6 plans planned (completed 2026-03-07)
+- [x] Phase 3: Stats & Standings — Manager can see what players did across matches and how the team is performing in tournaments. — 8/8 plans complete (completed 2026-03-07)
 - [ ] Phase 4: CSV Import Pipeline — Manager can import a SubTime CSV file and trust that stats land correctly with full control over the process.
+
+### 📋 v1.1 Player Views (Phase 5)
+
 - [ ] Phase 5: Player Views — Manager can share a private read-only link with each player so they can see their own stats and results.
 
 ---
@@ -115,9 +119,9 @@ Plans:
 |-------|-----------|-------|--------|-----------|
 | 1 — Foundation | v0.1 | 6/6 | ✓ Complete | 2026-03-02 |
 | 2 — Tournament & Match Structure | v1.0 | 9/9 | ✓ Complete | 2026-03-05 |
-| 3 — Stats & Standings | 8/8 | Complete   | 2026-03-07 | — |
+| 3 — Stats & Standings | v1.0 | 8/8 | ✓ Complete | 2026-03-07 |
 | 4 — CSV Import Pipeline | v1.0 | 0/? | ○ Not started | — |
-| 5 — Player Views | v1.0 | 0/? | ○ Not started | — |
+| 5 — Player Views | v1.1 | 0/? | ○ Not started | — |
 
 ---
 *Roadmap created: 2026-02-27*

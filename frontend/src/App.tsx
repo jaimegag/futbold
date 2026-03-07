@@ -6,6 +6,7 @@ import { TournamentDetailPage } from './features/tournament/TournamentDetailPage
 import { MatchesPage } from './features/match/MatchesPage';
 import { MatchDetailPage } from './features/match/MatchDetailPage';
 import { StatsPage } from './features/stats/StatsPage';
+import { ImportPage } from './features/import/ImportPage';
 
 function App() {
   return (
@@ -20,6 +21,7 @@ function App() {
           <Route path="/matches" element={<MatchesPage />} />
           <Route path="/matches/:id" element={<MatchDetailPage />} />
           <Route path="/stats" element={<StatsPage />} />
+          <Route path="/import" element={<ImportPage />} />
         </Routes>
       </div>
     </BrowserRouter>

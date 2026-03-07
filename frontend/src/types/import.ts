@@ -1,0 +1,92 @@
+export interface PositionMinute {
+  position: string;
+  minutes: number;
+}
+
+export interface PlayerOption {
+  playerId: number;
+  playerName: string;
+}
+
+export interface PlayerMapping {
+  csvName: string;
+  minutesPlayed: number;
+  positionMinutes: PositionMinute[];
+  status: 'MATCHED' | 'AMBIGUOUS' | 'UNRECOGNIZED';
+  matchedPlayerId: number | null;
+  matchedPlayerName: string | null;
+  candidates: PlayerOption[];  // populated for AMBIGUOUS and UNRECOGNIZED
+}
+
+export interface ScoreConflict {
+  existingGoalsFor: number;
+  existingGoalsAgainst: number;
+  csvGoalsFor: number;
+  csvGoalsAgainst: number;
+}
+
+export interface ParsedGoalEvent {
+  minute: number;
+  scorerCsvName: string | null;
+  assisterCsvName: string | null;
+  isOwnGoal: boolean;
+}
+
+export interface ParsedSubEvent {
+  minute: number;
+  playerInCsvName: string;
+  playerOutCsvName: string;
+}
+
+export interface ParseResponse {
+  csvOpponent: string;
+  csvMatchDate: string;    // "YYYY-MM-DD"
+  csvGoalsFor: number;
+  csvGoalsAgainst: number;
+  playerMappings: PlayerMapping[];
+  isReimport: boolean;
+  manuallyEditedPlayerNames: string[];
+  scoreConflict: ScoreConflict | null;
+  goalEvents: ParsedGoalEvent[];
+  subEvents: ParsedSubEvent[];
+}
+
+export interface MappedPlayerDto {
+  playerId: number;
+  minutesPlayed: number;
+  positionMinutes: PositionMinute[];
+}
+
+export interface ParsedGoalDto {
+  minute: number;
+  scorerPlayerId: number | null;
+  assisterPlayerId: number | null;
+  isOwnGoal: boolean;
+}
+
+export interface ParsedSubDto {
+  minute: number;
+  playerInId: number | null;
+  playerOutId: number | null;
+}
+
+export interface ConfirmRequest {
+  mode: 'create' | 'attach';
+  matchId?: number;
+  tournamentId?: number;
+  matchDate?: string;
+  opponent?: string;
+  updateScore: boolean;
+  goalsFor?: number;
+  goalsAgainst?: number;
+  confirmOverwrite: boolean;
+  players: MappedPlayerDto[];
+  goals: ParsedGoalDto[];
+  subs: ParsedSubDto[];
+}
+
+export interface ConfirmResponse {
+  matchId: number;
+  statsWritten: number;
+  eventsWritten: number;
+}

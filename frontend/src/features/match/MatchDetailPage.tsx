@@ -26,8 +26,8 @@ import { useQueryClient } from '@tanstack/react-query';
 
 // Score form schema — z.number() + valueAsNumber per project conventions
 const scoreSchema = z.object({
-  goalsFor: z.number({ invalid_type_error: 'Required' }).int().min(0, 'Min 0'),
-  goalsAgainst: z.number({ invalid_type_error: 'Required' }).int().min(0, 'Min 0'),
+  goalsFor: z.number({ error: 'Required' }).int().min(0, 'Min 0'),
+  goalsAgainst: z.number({ error: 'Required' }).int().min(0, 'Min 0'),
 });
 
 type ScoreFormValues = z.infer<typeof scoreSchema>;

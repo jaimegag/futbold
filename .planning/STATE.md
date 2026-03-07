@@ -3,13 +3,13 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: Full Product
 status: unknown
-stopped_at: Phase 4 context gathered
-last_updated: "2026-03-07T21:41:01.953Z"
+stopped_at: Completed 04-csv-import-pipeline 04-01-PLAN.md
+last_updated: "2026-03-07T22:51:38.832Z"
 progress:
   total_phases: 3
   completed_phases: 2
-  total_plans: 17
-  completed_plans: 17
+  total_plans: 20
+  completed_plans: 18
 ---
 
 # Project State: Futbold
@@ -19,7 +19,7 @@ progress:
 See: .planning/PROJECT.md (updated 2026-03-02)
 
 **Core value:** A manager can run their entire team — roster to results — in one place, with stats flowing in automatically from SubTime CSV exports and available to players without extra work.
-**Current focus:** Phase 3 (Stats & Standings) — plan 01 complete, V3 Flyway migration applied
+**Current focus:** Phase 4 (CSV Import Pipeline) — plan 01 complete, parse endpoint live
 
 ---
 
@@ -30,16 +30,16 @@ See: .planning/PROJECT.md (updated 2026-03-02)
 | 1 | Foundation | ✓ Shipped (v0.1) | 6/6 — archived |
 | 2 | Tournament & Match Structure | ✓ Complete | 9/9 — all plans complete |
 | 3 | Stats & Standings | ◑ In progress | 2/6 — plans 01, 03 complete |
-| 4 | CSV Import Pipeline | ○ Not started | — |
+| 4 | CSV Import Pipeline | ◑ In progress | 1/3 — plan 01 complete |
 | 5 | Player Views | ○ Not started | — |
 
 ---
 
 ## Current Phase
 
-**Phase 3: In progress.** Plans 01 (V3 Flyway migration) and 03 (standings and bracket backend) complete.
+**Phase 4: In progress.** Plan 01 (parse endpoint + CsvParser TDD + V4 migration) complete.
 
-Next: Execute Phase 3 plans 02 (per-match stats backend), 04 (stats frontend), 05 (standings/bracket frontend).
+Next: Execute Phase 4 plans 02 (confirm endpoint — writes stats + events to DB) and 03 (frontend import UI).
 
 ---
 
@@ -95,9 +95,12 @@ Key decisions and patterns already established — see PROJECT.md Key Decisions 
 - [Phase 03-08]: round cleared when UpdateMatchRequest.round is null — allows removing round assignment via edit
 - [Phase 03-08]: round field optional in MatchForm — empty string normalized to null before API call (consistent with venue pattern)
 - [Phase 03-07]: @Builder.Default required on all Lombok @Builder entity fields with initializers — field initializers are bypassed by Lombok-generated builders
+- [Phase 04-csv-import-pipeline]: CsvParser uses simple comma-split with trim rather than space-comma-two-space split — produces identical results and is simpler
+- [Phase 04-csv-import-pipeline]: ConfirmRequest uses pre-resolved structured lists (players/goals/subs) not a raw name->id map — frontend resolves CSV names to IDs before submitting
+- [Phase 04-csv-import-pipeline]: OPP_GOAL events NOT added to EventType enum — carried in ParseResponse as isOwnGoal=true, mapped to GOAL + is_own_goal flag in confirm step
 
 ## Last Session
 
-- **Stopped at:** Phase 4 context gathered
+- **Stopped at:** Completed 04-csv-import-pipeline 04-01-PLAN.md
 - **Timestamp:** 2026-03-06
 

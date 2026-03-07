@@ -120,7 +120,7 @@ Plans:
 | 1 — Foundation | v0.1 | 6/6 | ✓ Complete | 2026-03-02 |
 | 2 — Tournament & Match Structure | v1.0 | 9/9 | ✓ Complete | 2026-03-05 |
 | 3 — Stats & Standings | v1.0 | 8/8 | ✓ Complete | 2026-03-07 |
-| 4 — CSV Import Pipeline | v1.0 | 0/? | ○ Not started | — |
+| 4 — CSV Import Pipeline | 1/3 | In Progress|  | — |
 | 5 — Player Views | v1.1 | 0/? | ○ Not started | — |
 
 ---

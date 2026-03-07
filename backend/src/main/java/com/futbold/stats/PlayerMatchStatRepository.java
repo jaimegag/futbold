@@ -48,4 +48,10 @@ public interface PlayerMatchStatRepository extends JpaRepository<PlayerMatchStat
             ORDER BY m.matchDate DESC
             """)
     List<PlayerMatchStat> findByPlayerIdWithMatch(@Param("playerId") Long playerId);
+
+    boolean existsByMatchIdAndSource(Long matchId, String source);
+
+    List<PlayerMatchStat> findByMatchIdAndSource(Long matchId, String source);
+
+    void deleteByMatchIdAndSource(Long matchId, String source);
 }

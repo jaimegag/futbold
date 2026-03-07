@@ -28,7 +28,7 @@ See `.planning/milestones/v0.1-ROADMAP.md` for full phase details.
 ### 🚧 v1.0 Full Product (Phases 2–5)
 
 - [x] Phase 2: Tournament & Match Structure — Manager can organize the season — creating tournaments, scheduling matches, entering results, and selecting squads. — 9/9 plans — completed 2026-03-05
-- [ ] Phase 3: Stats & Standings — Manager can see what players did across matches and how the team is performing in tournaments. — 6 plans planned
+- [x] Phase 3: Stats & Standings — Manager can see what players did across matches and how the team is performing in tournaments. — 6 plans planned (completed 2026-03-07)
 - [ ] Phase 4: CSV Import Pipeline — Manager can import a SubTime CSV file and trust that stats land correctly with full control over the process.
 - [ ] Phase 5: Player Views — Manager can share a private read-only link with each player so they can see their own stats and results.
 
@@ -67,7 +67,7 @@ See `.planning/milestones/v0.1-ROADMAP.md` for full phase details.
 
 **Notes:** Standings and aggregate stats are computed via SQL — never stored as cached totals.
 
-**Plans:** 7/8 plans executed
+**Plans:** 8/8 plans complete
 
 Plans:
 - [ ] 03-01-PLAN.md — V3 Flyway migration (source constraint, round column, team_standings, external_matches)
@@ -115,7 +115,7 @@ Plans:
 |-------|-----------|-------|--------|-----------|
 | 1 — Foundation | v0.1 | 6/6 | ✓ Complete | 2026-03-02 |
 | 2 — Tournament & Match Structure | v1.0 | 9/9 | ✓ Complete | 2026-03-05 |
-| 3 — Stats & Standings | 7/8 | In Progress|  | — |
+| 3 — Stats & Standings | 8/8 | Complete   | 2026-03-07 | — |
 | 4 — CSV Import Pipeline | v1.0 | 0/? | ○ Not started | — |
 | 5 — Player Views | v1.0 | 0/? | ○ Not started | — |
 

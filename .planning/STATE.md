@@ -3,13 +3,13 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: Full Product
 status: unknown
-stopped_at: Completed 03-08-PLAN.md (round field end-to-end)
-last_updated: "2026-03-07T16:18:35.015Z"
+stopped_at: Completed 03-07-PLAN.md (createdAt @Builder.Default bug fix and UI label rename)
+last_updated: "2026-03-07T16:20:16.072Z"
 progress:
   total_phases: 2
-  completed_phases: 1
+  completed_phases: 2
   total_plans: 17
-  completed_plans: 16
+  completed_plans: 17
 ---
 
 # Project State: Futbold
@@ -94,9 +94,10 @@ Key decisions and patterns already established — see PROJECT.md Key Decisions 
 - **03-03:** OUR_MATCH entries default homeTeam="Us" / isOurTeamHome=false when homeAway is null on the match
 - [Phase 03-08]: round cleared when UpdateMatchRequest.round is null — allows removing round assignment via edit
 - [Phase 03-08]: round field optional in MatchForm — empty string normalized to null before API call (consistent with venue pattern)
+- [Phase 03-07]: @Builder.Default required on all Lombok @Builder entity fields with initializers — field initializers are bypassed by Lombok-generated builders
 
 ## Last Session
 
-- **Stopped at:** Completed 03-08-PLAN.md (round field end-to-end)
+- **Stopped at:** Completed 03-07-PLAN.md (createdAt @Builder.Default bug fix and UI label rename)
 - **Timestamp:** 2026-03-06
 

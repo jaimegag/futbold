@@ -42,6 +42,10 @@ public class MatchEvent {
     @Builder.Default
     private boolean ownGoal = false;
 
+    @Column(nullable = false)
+    @Builder.Default
+    private String source = "MANUAL";
+
     @Column(name = "created_at", updatable = false)
     private LocalDateTime createdAt;
 

@@ -18,4 +18,8 @@ public interface MatchEventRepository extends JpaRepository<MatchEvent, Long> {
 
     @Query("SELECT e.assistPlayer.id, COUNT(e) FROM MatchEvent e WHERE e.match.id = :matchId AND e.eventType = 'GOAL' AND e.assistPlayer IS NOT NULL GROUP BY e.assistPlayer.id")
     List<Object[]> countAssistsByPlayer(@Param("matchId") Long matchId);
+
+    void deleteByMatchIdAndSource(Long matchId, String source);
+
+    List<MatchEvent> findByMatchIdAndSource(Long matchId, String source);
 }

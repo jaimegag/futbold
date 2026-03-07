@@ -27,6 +27,18 @@ export interface SaveStatsRequest {
   stats: SaveStatRow[];
 }
 
+export interface MatchBreakdownRow {
+  statId: number;
+  matchId: number;
+  opponent: string;
+  matchDate: string;
+  goals: number;
+  assists: number;
+  minutesPlayed: number;
+  source: string;
+  positionMinutes: PositionMinute[];
+}
+
 export interface AggregateStat {
   playerId: number;
   playerName: string;

@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { statsApi } from '@/api/stats';
+import type { MatchBreakdownRow } from '@/types/stats';
 import {
   Dialog,
   DialogContent,
@@ -27,6 +28,17 @@ export function PlayerMatchBreakdownDialog({
     enabled: open && playerId != null,
   });
 
+  const aggregatedPositionMinutes = (data as MatchBreakdownRow[]).reduce<Record<string, number>>(
+    (acc, row) => {
+      for (const pm of row.positionMinutes) {
+        acc[pm.position] = (acc[pm.position] ?? 0) + pm.minutes;
+      }
+      return acc;
+    },
+    {}
+  );
+  const positionEntries = Object.entries(aggregatedPositionMinutes).sort((a, b) => b[1] - a[1]);
+
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-2xl">
@@ -39,31 +51,46 @@ export function PlayerMatchBreakdownDialog({
         ) : data.length === 0 ? (
           <p className="text-sm text-muted-foreground py-4">No match stats recorded yet.</p>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-sm border-collapse">
-              <thead>
-                <tr className="border-b text-muted-foreground text-xs">
-                  <th className="py-2 pr-3 text-left font-medium">Date</th>
-                  <th className="py-2 pr-3 text-left font-medium">Opponent</th>
-                  <th className="py-2 pr-3 text-right font-medium w-16">Goals</th>
-                  <th className="py-2 pr-3 text-right font-medium w-16">Assists</th>
-                  <th className="py-2 text-right font-medium w-20">Minutes</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y">
-                {data.map(row => (
-                  <tr key={row.statId}>
-                    <td className="py-2 pr-3 tabular-nums">
-                      {format(parseISO(row.matchDate), 'dd MMM yyyy')}
-                    </td>
-                    <td className="py-2 pr-3">{row.opponent}</td>
-                    <td className="py-2 pr-3 text-right tabular-nums">{row.goals}</td>
-                    <td className="py-2 pr-3 text-right tabular-nums">{row.assists}</td>
-                    <td className="py-2 text-right tabular-nums">{row.minutesPlayed}</td>
+          <div className="space-y-4">
+            {positionEntries.length > 0 && (
+              <div>
+                <p className="text-xs font-medium text-muted-foreground mb-1">Minutes by position</p>
+                <div className="flex flex-wrap gap-1.5">
+                  {positionEntries.map(([pos, mins]) => (
+                    <span key={pos} className="inline-flex items-center gap-1 rounded-md border border-input bg-muted px-2 py-0.5 text-xs">
+                      <span className="font-medium">{pos}</span>
+                      <span className="text-muted-foreground">{mins}'</span>
+                    </span>
+                  ))}
+                </div>
+              </div>
+            )}
+            <div className="overflow-x-auto">
+              <table className="w-full text-sm border-collapse">
+                <thead>
+                  <tr className="border-b text-muted-foreground text-xs">
+                    <th className="py-2 pr-3 text-left font-medium">Date</th>
+                    <th className="py-2 pr-3 text-left font-medium">Opponent</th>
+                    <th className="py-2 pr-3 text-right font-medium w-16">Goals</th>
+                    <th className="py-2 pr-3 text-right font-medium w-16">Assists</th>
+                    <th className="py-2 text-right font-medium w-20">Minutes</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody className="divide-y">
+                  {data.map(row => (
+                    <tr key={row.statId}>
+                      <td className="py-2 pr-3 tabular-nums">
+                        {format(parseISO(row.matchDate), 'dd MMM yyyy')}
+                      </td>
+                      <td className="py-2 pr-3">{row.opponent}</td>
+                      <td className="py-2 pr-3 text-right tabular-nums">{row.goals}</td>
+                      <td className="py-2 pr-3 text-right tabular-nums">{row.assists}</td>
+                      <td className="py-2 text-right tabular-nums">{row.minutesPlayed}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           </div>
         )}
       </DialogContent>

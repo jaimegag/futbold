@@ -44,5 +44,6 @@ public class StatsDto {
             int goals,
             int assists,
             int minutesPlayed,
-            String source) {}
+            String source,
+            List<PositionMinuteResponse> positionMinutes) {}
 }

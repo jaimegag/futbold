@@ -242,7 +242,10 @@ public class StatsService {
                         stat.getGoals(),
                         stat.getAssists(),
                         stat.getMinutesPlayed(),
-                        stat.getSource()))
+                        stat.getSource(),
+                        stat.getPositionMinutes().stream()
+                                .map(pm -> new StatsDto.PositionMinuteResponse(pm.getPosition(), pm.getMinutes()))
+                                .collect(Collectors.toList())))
                 .collect(Collectors.toList());
     }
 

@@ -56,6 +56,7 @@ public class MatchService {
             .opponent(req.opponent())
             .venue(req.venue())
             .homeAway(homeAway)
+            .round(req.round())
             .build();
 
         return toMatchResponse(matchRepository.save(match));
@@ -74,6 +75,7 @@ public class MatchService {
         match.setOpponent(req.opponent());
         match.setVenue(req.venue());
         match.setHomeAway(homeAway);
+        match.setRound(req.round());
 
         return toMatchResponse(matchRepository.save(match));
     }
@@ -252,6 +254,7 @@ public class MatchService {
             m.getStatus().name(),
             m.getGoalsFor(),
             m.getGoalsAgainst(),
+            m.getRound(),
             deriveResult(m));
     }
 

@@ -20,6 +20,7 @@ public class MatchDto {
             String status,
             Integer goalsFor,
             Integer goalsAgainst,
+            String round,
             String result) {} // "W", "D", "L", or null
 
     public record CreateMatchRequest(
@@ -27,13 +28,15 @@ public class MatchDto {
             @NotNull LocalDate matchDate,
             @NotBlank String opponent,
             String venue,
-            String homeAway) {} // venue and homeAway optional
+            String homeAway,
+            String round) {} // venue, homeAway, and round optional
 
     public record UpdateMatchRequest(
             @NotNull LocalDate matchDate,
             @NotBlank String opponent,
             String venue,
-            String homeAway) {}
+            String homeAway,
+            String round) {}
 
     public record UpdateScoreRequest(
             @NotNull Integer goalsFor,

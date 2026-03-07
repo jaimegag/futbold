@@ -59,7 +59,7 @@ function AddExternalMatchForm({ tournamentId, roundName, onAdded }: { tournament
     },
   });
 
-  if (!open) return <Button variant="outline" size="sm" className="h-6 text-xs" onClick={() => setOpen(true)}>+ Add external match</Button>;
+  if (!open) return <Button variant="outline" size="sm" className="h-6 text-xs" onClick={() => setOpen(true)}>+ Add additional match</Button>;
 
   return (
     <div className="flex flex-wrap gap-2 items-end border rounded-md p-2">
@@ -102,7 +102,7 @@ export function CupBracketSection({ tournamentId }: CupBracketSectionProps) {
   return (
     <div className="space-y-6">
       {rounds.length === 0 && (
-        <p className="text-sm text-muted-foreground">No bracket matches yet. Add matches with a round label from the match detail page, or add external results below.</p>
+        <p className="text-sm text-muted-foreground">No bracket matches yet. Add matches with a round label from the match detail page, or add additional results below.</p>
       )}
 
       {rounds.map(round => (
@@ -123,7 +123,7 @@ export function CupBracketSection({ tournamentId }: CupBracketSectionProps) {
 
       {showNewRound ? (
         <div className="border rounded-md p-3 space-y-2">
-          <p className="text-sm font-medium">Add external match to new round</p>
+          <p className="text-sm font-medium">Add additional match to new round</p>
           <div className="flex flex-wrap gap-2">
             <Input placeholder="Round name" value={newRound} onChange={e => setNewRound(e.target.value)} className="h-7 text-xs w-32" />
             <Input placeholder="Home team" value={newHome} onChange={e => setNewHome(e.target.value)} className="h-7 text-xs w-28" />
@@ -133,7 +133,7 @@ export function CupBracketSection({ tournamentId }: CupBracketSectionProps) {
           </div>
         </div>
       ) : (
-        <Button variant="outline" size="sm" onClick={() => setShowNewRound(true)}>+ Add external match</Button>
+        <Button variant="outline" size="sm" onClick={() => setShowNewRound(true)}>+ Add additional match</Button>
       )}
     </div>
   );

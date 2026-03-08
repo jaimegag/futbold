@@ -1,14 +1,15 @@
 package com.futbold.csvimport;
 
-import com.futbold.match.Match;
-import com.futbold.match.MatchRepository;
+import com.futbold.match.*;
 import com.futbold.player.Player;
 import com.futbold.player.PlayerRepository;
-import com.futbold.stats.PlayerMatchStat;
-import com.futbold.stats.PlayerMatchStatRepository;
+import com.futbold.stats.*;
+import com.futbold.tournament.Tournament;
+import com.futbold.tournament.TournamentRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.server.ResponseStatusException;
 
@@ -24,6 +25,10 @@ public class CsvImportService {
     private final PlayerRepository playerRepository;
     private final PlayerMatchStatRepository statRepository;
     private final MatchRepository matchRepository;
+    private final TournamentRepository tournamentRepository;
+    private final MatchSquadRepository matchSquadRepository;
+    private final PlayerMatchPositionMinuteRepository posMinRepository;
+    private final MatchEventRepository matchEventRepository;
 
     public CsvImportDto.ParseResponse parse(MultipartFile file, String mode, Long matchId) {
         // 1. Read CSV lines
@@ -159,5 +164,158 @@ public class CsvImportService {
                 .toLowerCase();
     }
 
-    // confirm() will be added in Plan 04-02
+    @Transactional
+    public CsvImportDto.ConfirmResponse confirm(CsvImportDto.ConfirmRequest req) {
+        // 1. Validate re-import consent
+        if ("attach".equals(req.mode()) && req.matchId() != null) {
+            boolean isReimport = statRepository.existsByMatchIdAndSource(req.matchId(), "CSV_IMPORT");
+            if (isReimport && !req.confirmOverwrite()) {
+                throw new ResponseStatusException(HttpStatus.CONFLICT,
+                    "Re-import detected. Set confirmOverwrite=true to proceed.");
+            }
+        }
+
+        // 2. Resolve target match
+        Match match;
+        if ("create".equals(req.mode())) {
+            Tournament tournament = tournamentRepository.findById(req.tournamentId())
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Tournament not found"));
+            match = Match.builder()
+                .tournament(tournament)
+                .matchDate(req.matchDate())
+                .opponent(req.opponent())
+                .status(MatchStatus.COMPLETED)
+                .goalsFor(req.goalsFor())
+                .goalsAgainst(req.goalsAgainst())
+                .build();
+            match = matchRepository.save(match);
+        } else {
+            match = matchRepository.findById(req.matchId())
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Match not found"));
+            if (req.updateScore()) {
+                match.setGoalsFor(req.goalsFor());
+                match.setGoalsAgainst(req.goalsAgainst());
+            }
+            match.setStatus(MatchStatus.COMPLETED);
+            match = matchRepository.save(match);
+
+            // Selective wipe: remove only CSV-sourced stats and events
+            statRepository.deleteByMatchIdAndSource(match.getId(), "CSV_IMPORT");
+            matchEventRepository.deleteByMatchIdAndSource(match.getId(), "CSV_IMPORT");
+        }
+
+        Long matchId = match.getId();
+        final Match finalMatch = match;
+        int statsWritten = 0;
+        int eventsWritten = 0;
+
+        // 3. Write player stats + position minutes
+        for (CsvImportDto.MappedPlayerDto p : req.players()) {
+            Player player = playerRepository.findById(p.playerId())
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND,
+                    "Player not found: " + p.playerId()));
+
+            PlayerMatchStat stat = statRepository.findByMatchIdAndPlayerId(matchId, p.playerId())
+                .orElseGet(() -> PlayerMatchStat.builder()
+                    .match(finalMatch)
+                    .player(player)
+                    .build());
+
+            stat.setMinutesPlayed(p.minutesPlayed());
+            stat.setSource("CSV_IMPORT");
+            stat.setGoals(0);
+            stat.setAssists(0);
+            stat.getPositionMinutes().clear();
+            for (CsvImportDto.PositionMinute pm : p.positionMinutes()) {
+                stat.getPositionMinutes().add(
+                    PlayerMatchPositionMinute.builder()
+                        .stat(stat)
+                        .position(pm.position())
+                        .minutes(pm.minutes())
+                        .build()
+                );
+            }
+            statRepository.save(stat);
+            statsWritten++;
+        }
+
+        // 4. Upsert match squad for all mapped players
+        List<Long> mappedPlayerIds = req.players().stream()
+            .map(CsvImportDto.MappedPlayerDto::playerId)
+            .collect(Collectors.toList());
+        for (Long pid : mappedPlayerIds) {
+            MatchSquadId squadId = new MatchSquadId(matchId, pid);
+            if (matchSquadRepository.existsById(squadId)) {
+                matchSquadRepository.deleteById(squadId);
+            }
+        }
+        for (CsvImportDto.MappedPlayerDto p : req.players()) {
+            Player player = playerRepository.getReferenceById(p.playerId());
+            MatchSquadId squadId = new MatchSquadId(matchId, p.playerId());
+            MatchSquad entry = MatchSquad.builder()
+                .id(squadId)
+                .match(match)
+                .player(player)
+                .role(SquadRole.STARTER)
+                .build();
+            matchSquadRepository.save(entry);
+        }
+
+        // 5. Write goal events (source=CSV_IMPORT)
+        for (CsvImportDto.ParsedGoalDto g : req.goals()) {
+            Player scorer = g.scorerPlayerId() != null
+                ? playerRepository.getReferenceById(g.scorerPlayerId())
+                : null;
+            Player assister = g.assisterPlayerId() != null
+                ? playerRepository.getReferenceById(g.assisterPlayerId())
+                : null;
+            MatchEvent event = MatchEvent.builder()
+                .match(match)
+                .eventType(EventType.GOAL)
+                .player(scorer)
+                .assistPlayer(assister)
+                .minute(g.minute())
+                .ownGoal(g.isOwnGoal())
+                .source("CSV_IMPORT")
+                .build();
+            matchEventRepository.save(event);
+            eventsWritten++;
+
+            // Update goals/assists on CSV_IMPORT stat rows
+            if (scorer != null && !g.isOwnGoal()) {
+                statRepository.findByMatchIdAndPlayerId(matchId, scorer.getId()).ifPresent(s -> {
+                    s.setGoals(s.getGoals() + 1);
+                    statRepository.save(s);
+                });
+            }
+            if (assister != null) {
+                statRepository.findByMatchIdAndPlayerId(matchId, assister.getId()).ifPresent(s -> {
+                    s.setAssists(s.getAssists() + 1);
+                    statRepository.save(s);
+                });
+            }
+        }
+
+        // 6. Write substitution events (source=CSV_IMPORT)
+        for (CsvImportDto.ParsedSubDto s : req.subs()) {
+            Player playerIn = s.playerInId() != null
+                ? playerRepository.getReferenceById(s.playerInId())
+                : null;
+            Player playerOut = s.playerOutId() != null
+                ? playerRepository.getReferenceById(s.playerOutId())
+                : null;
+            MatchEvent event = MatchEvent.builder()
+                .match(match)
+                .eventType(EventType.SUBSTITUTION)
+                .player(playerIn)
+                .playerOut(playerOut)
+                .minute(s.minute())
+                .source("CSV_IMPORT")
+                .build();
+            matchEventRepository.save(event);
+            eventsWritten++;
+        }
+
+        return new CsvImportDto.ConfirmResponse(matchId, statsWritten, eventsWritten);
+    }
 }

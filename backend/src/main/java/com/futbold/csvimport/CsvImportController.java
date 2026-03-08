@@ -2,6 +2,7 @@ package com.futbold.csvimport;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -20,5 +21,9 @@ public class CsvImportController {
         return csvImportService.parse(file, mode, matchId);
     }
 
-    // POST /api/import/confirm will be added in Plan 04-02
+    @PostMapping("/confirm")
+    public ResponseEntity<CsvImportDto.ConfirmResponse> confirm(
+            @RequestBody CsvImportDto.ConfirmRequest req) {
+        return ResponseEntity.ok(csvImportService.confirm(req));
+    }
 }

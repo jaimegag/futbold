@@ -199,9 +199,10 @@ public class CsvImportService {
             match.setStatus(MatchStatus.COMPLETED);
             match = matchRepository.save(match);
 
-            // Selective wipe: remove only CSV-sourced stats and events
+            // Stats: wipe only CSV_IMPORT rows (preserve MANUAL user-entered stats)
             statRepository.deleteByMatchIdAndSource(match.getId(), "CSV_IMPORT");
-            matchEventRepository.deleteByMatchIdAndSource(match.getId(), "CSV_IMPORT");
+            // Events: CSV is authoritative — wipe all events so nothing duplicates
+            matchEventRepository.deleteByMatchId(match.getId());
         }
 
         Long matchId = match.getId();

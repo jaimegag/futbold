@@ -174,7 +174,7 @@ export function ImportDialog({ open, onOpenChange }: Props) {
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-4xl w-full">
+      <DialogContent className="max-w-4xl sm:max-w-4xl w-full">
         <DialogHeader>
           <DialogTitle>Import SubTime CSV</DialogTitle>
         </DialogHeader>

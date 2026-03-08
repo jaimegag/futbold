@@ -1,9 +1,387 @@
+import { useEffect, useRef, useState } from 'react';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
+import { Button } from '@/components/ui/button';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Label } from '@/components/ui/label';
+import { Input } from '@/components/ui/input';
+import { useQuery } from '@tanstack/react-query';
+import { tournamentsApi } from '@/api/tournaments';
+import { matchesApi } from '@/api/matches';
+import type { ParseResponse, PlayerMapping, ConfirmRequest, MappedPlayerDto, ParsedGoalDto, ParsedSubDto } from '@/types/import';
+import { useParseCsv, useConfirmImport } from './useImportMutations';
+import { ImportPreviewTable } from './ImportPreviewTable';
+
+type Step = 'upload' | 'preview' | 'warning';
+
 interface Props {
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }
 
-// Stub — full implementation in Task 2
-export function ImportDialog({ open: _open, onOpenChange: _onOpenChange }: Props) {
-  return null;
+export function ImportDialog({ open, onOpenChange }: Props) {
+  const [step, setStep] = useState<Step>('upload');
+  const [file, setFile] = useState<File | null>(null);
+  const [mode, setMode] = useState<'create' | 'attach'>('create');
+  const [tournamentId, setTournamentId] = useState<number | ''>('');
+  const [matchId, setMatchId] = useState<number | ''>('');
+  const [parseResult, setParseResult] = useState<ParseResponse | null>(null);
+  const [resolvedOverrides, setResolvedOverrides] = useState<Record<string, number | null>>({});
+  const [updateScore, setUpdateScore] = useState(false);
+  const [editableOpponent, setEditableOpponent] = useState('');
+  const [editableDate, setEditableDate] = useState('');
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
+  const parseMutation = useParseCsv();
+  const confirmMutation = useConfirmImport();
+
+  const { data: tournaments = [] } = useQuery({
+    queryKey: ['tournaments'],
+    queryFn: tournamentsApi.getAll,
+    enabled: open,
+  });
+
+  const { data: matches = [] } = useQuery({
+    queryKey: ['matches'],
+    queryFn: matchesApi.getAll,
+    enabled: open && mode === 'attach',
+  });
+
+  // Reset on open/close — `open` in deps per CLAUDE.md dialog reset rule
+  useEffect(() => {
+    if (!open) {
+      setStep('upload');
+      setFile(null);
+      setMode('create');
+      setTournamentId('');
+      setMatchId('');
+      setParseResult(null);
+      setResolvedOverrides({});
+      setUpdateScore(false);
+      setEditableOpponent('');
+      setEditableDate('');
+      parseMutation.reset();
+      confirmMutation.reset();
+      if (fileInputRef.current) fileInputRef.current.value = '';
+    }
+  }, [open]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const hasUnresolvedAmbiguous = parseResult?.playerMappings.some(m => {
+    if (m.status !== 'AMBIGUOUS') return false;
+    return resolvedOverrides[m.csvName] === undefined;
+  }) ?? false;
+
+  function handleFileChange(e: React.ChangeEvent<HTMLInputElement>) {
+    setFile(e.target.files?.[0] ?? null);
+  }
+
+  function handleOverrideChange(csvName: string, playerId: number | null) {
+    setResolvedOverrides(prev => ({ ...prev, [csvName]: playerId }));
+  }
+
+  function handleUpload() {
+    if (!file) return;
+    const mId = mode === 'attach' && matchId !== '' ? Number(matchId) : undefined;
+    parseMutation.mutate(
+      { file, mode, matchId: mId },
+      {
+        onSuccess: (data) => {
+          setParseResult(data);
+          setEditableOpponent(data.csvOpponent);
+          setEditableDate(data.csvMatchDate);
+          setUpdateScore(false);
+          setStep('preview');
+        },
+      }
+    );
+  }
+
+  function handlePreviewNext() {
+    if (!parseResult) return;
+    if (parseResult.isReimport && parseResult.manuallyEditedPlayerNames.length > 0) {
+      setStep('warning');
+    } else {
+      handleConfirm(false);
+    }
+  }
+
+  function handleConfirm(confirmOverwrite: boolean) {
+    if (!parseResult) return;
+
+    const players: MappedPlayerDto[] = parseResult.playerMappings
+      .map(m => {
+        const override = resolvedOverrides[m.csvName];
+        const playerId = override !== undefined ? override : m.matchedPlayerId;
+        if (playerId === null || playerId === undefined) return null;
+        return {
+          playerId,
+          minutesPlayed: m.minutesPlayed,
+          positionMinutes: m.positionMinutes,
+        } satisfies MappedPlayerDto;
+      })
+      .filter((p): p is MappedPlayerDto => p !== null);
+
+    const goals: ParsedGoalDto[] = (parseResult.goalEvents ?? []).map(g => {
+      const scorerId = g.isOwnGoal
+        ? null
+        : resolveNameToId(g.scorerCsvName, parseResult.playerMappings, resolvedOverrides);
+      const assisterId = g.assisterCsvName
+        ? resolveNameToId(g.assisterCsvName, parseResult.playerMappings, resolvedOverrides)
+        : null;
+      return { minute: g.minute, scorerPlayerId: scorerId, assisterPlayerId: assisterId, isOwnGoal: g.isOwnGoal };
+    });
+
+    const subs: ParsedSubDto[] = (parseResult.subEvents ?? []).map(s => ({
+      minute: s.minute,
+      playerInId: resolveNameToId(s.playerInCsvName, parseResult.playerMappings, resolvedOverrides),
+      playerOutId: resolveNameToId(s.playerOutCsvName, parseResult.playerMappings, resolvedOverrides),
+    }));
+
+    const req: ConfirmRequest = {
+      mode,
+      matchId: mode === 'attach' && matchId !== '' ? Number(matchId) : undefined,
+      tournamentId: mode === 'create' && tournamentId !== '' ? Number(tournamentId) : undefined,
+      matchDate: mode === 'create' ? editableDate : undefined,
+      opponent: mode === 'create' ? editableOpponent : undefined,
+      updateScore,
+      goalsFor: parseResult.csvGoalsFor,
+      goalsAgainst: parseResult.csvGoalsAgainst,
+      confirmOverwrite,
+      players,
+      goals,
+      subs,
+    };
+
+    confirmMutation.mutate(req, {
+      onSuccess: () => {
+        onOpenChange(false);
+      },
+    });
+  }
+
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="max-w-3xl">
+        <DialogHeader>
+          <DialogTitle>Import SubTime CSV</DialogTitle>
+        </DialogHeader>
+
+        {/* STEP 1: Upload */}
+        {step === 'upload' && (
+          <div className="space-y-4">
+            <div>
+              <Label>CSV File</Label>
+              <Input ref={fileInputRef} type="file" accept=".csv" onChange={handleFileChange} className="mt-1" />
+            </div>
+            <div>
+              <Label>Match Mode</Label>
+              <Select value={mode} onValueChange={v => setMode(v as 'create' | 'attach')}>
+                <SelectTrigger className="mt-1">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="create">Create new match from CSV</SelectItem>
+                  <SelectItem value="attach">Attach to existing match</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+
+            {mode === 'create' && (
+              <div>
+                <Label>Tournament</Label>
+                <Select
+                  value={tournamentId !== '' ? String(tournamentId) : ''}
+                  onValueChange={v => setTournamentId(Number(v))}
+                >
+                  <SelectTrigger className="mt-1">
+                    <SelectValue placeholder="Select tournament..." />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {tournaments.map(t => (
+                      <SelectItem key={t.id} value={String(t.id)}>
+                        {t.name}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+            )}
+
+            {mode === 'attach' && (
+              <div>
+                <Label>Match</Label>
+                <Select
+                  value={matchId !== '' ? String(matchId) : ''}
+                  onValueChange={v => setMatchId(Number(v))}
+                >
+                  <SelectTrigger className="mt-1">
+                    <SelectValue placeholder="Select match..." />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {matches.map(m => (
+                      <SelectItem key={m.id} value={String(m.id)}>
+                        {m.opponent} — {m.matchDate}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+            )}
+
+            {parseMutation.isError && (
+              <p className="text-sm text-destructive">{parseMutation.error?.message}</p>
+            )}
+
+            <DialogFooter>
+              <Button variant="outline" onClick={() => onOpenChange(false)}>Cancel</Button>
+              <Button
+                onClick={handleUpload}
+                disabled={
+                  !file ||
+                  parseMutation.isPending ||
+                  (mode === 'create' && tournamentId === '') ||
+                  (mode === 'attach' && matchId === '')
+                }
+              >
+                {parseMutation.isPending ? 'Parsing...' : 'Upload & Preview'}
+              </Button>
+            </DialogFooter>
+          </div>
+        )}
+
+        {/* STEP 2: Preview */}
+        {step === 'preview' && parseResult && (
+          <div className="space-y-4">
+            {mode === 'create' ? (
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <Label>Opponent</Label>
+                  <Input
+                    className="mt-1"
+                    value={editableOpponent}
+                    onChange={e => setEditableOpponent(e.target.value)}
+                  />
+                </div>
+                <div>
+                  <Label>Match Date</Label>
+                  <Input
+                    className="mt-1"
+                    type="date"
+                    value={editableDate}
+                    onChange={e => setEditableDate(e.target.value)}
+                  />
+                </div>
+                <div className="col-span-2 text-sm text-muted-foreground">
+                  Score from CSV: {parseResult.csvGoalsFor}:{parseResult.csvGoalsAgainst}
+                </div>
+              </div>
+            ) : (
+              <div className="text-sm text-muted-foreground">
+                <span className="font-medium">{parseResult.csvOpponent}</span>
+                {' — '}{parseResult.csvMatchDate}
+                {' — '}{parseResult.csvGoalsFor}:{parseResult.csvGoalsAgainst}
+              </div>
+            )}
+
+            {parseResult.scoreConflict && (
+              <div className="border border-yellow-300 bg-yellow-50 rounded p-3 text-sm space-y-2">
+                <p className="font-medium">Score conflict</p>
+                <p>
+                  Existing: {parseResult.scoreConflict.existingGoalsFor}:{parseResult.scoreConflict.existingGoalsAgainst}
+                  {' vs CSV: '}{parseResult.scoreConflict.csvGoalsFor}:{parseResult.scoreConflict.csvGoalsAgainst}
+                </p>
+                <div className="flex gap-2">
+                  <Button
+                    size="sm"
+                    variant={!updateScore ? 'default' : 'outline'}
+                    onClick={() => setUpdateScore(false)}
+                  >
+                    Keep existing
+                  </Button>
+                  <Button
+                    size="sm"
+                    variant={updateScore ? 'default' : 'outline'}
+                    onClick={() => setUpdateScore(true)}
+                  >
+                    Update to CSV
+                  </Button>
+                </div>
+              </div>
+            )}
+
+            <ImportPreviewTable
+              mappings={parseResult.playerMappings}
+              resolvedOverrides={resolvedOverrides}
+              onOverrideChange={handleOverrideChange}
+            />
+
+            {hasUnresolvedAmbiguous && (
+              <p className="text-sm text-destructive">
+                Resolve all ambiguous players before confirming.
+              </p>
+            )}
+
+            {confirmMutation.isError && (
+              <p className="text-sm text-destructive">{confirmMutation.error?.message}</p>
+            )}
+
+            <DialogFooter>
+              <Button variant="outline" onClick={() => setStep('upload')}>Back</Button>
+              <Button
+                onClick={handlePreviewNext}
+                disabled={hasUnresolvedAmbiguous || confirmMutation.isPending}
+              >
+                {confirmMutation.isPending ? 'Importing...' : 'Confirm Import'}
+              </Button>
+            </DialogFooter>
+          </div>
+        )}
+
+        {/* STEP 3: Re-import warning */}
+        {step === 'warning' && parseResult && (
+          <div className="space-y-4">
+            <div className="border border-orange-300 bg-orange-50 rounded p-3 text-sm">
+              <p className="font-medium mb-2">Re-import warning</p>
+              <p>
+                The following players have manually edited stats that will be overwritten by this import:
+              </p>
+              <ul className="mt-2 list-disc list-inside">
+                {parseResult.manuallyEditedPlayerNames.map(name => (
+                  <li key={name}>{name}</li>
+                ))}
+              </ul>
+              <p className="mt-2">CSV-sourced stats and events will be replaced. Manual events (e.g. cards) are preserved.</p>
+            </div>
+
+            {confirmMutation.isError && (
+              <p className="text-sm text-destructive">{confirmMutation.error?.message}</p>
+            )}
+
+            <DialogFooter>
+              <Button variant="outline" onClick={() => setStep('preview')}>Back</Button>
+              <Button
+                variant="destructive"
+                onClick={() => handleConfirm(true)}
+                disabled={confirmMutation.isPending}
+              >
+                {confirmMutation.isPending ? 'Importing...' : 'Overwrite and Import'}
+              </Button>
+            </DialogFooter>
+          </div>
+        )}
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+function resolveNameToId(
+  csvName: string | null | undefined,
+  mappings: PlayerMapping[],
+  overrides: Record<string, number | null>
+): number | null {
+  if (!csvName) return null;
+  const mapping = mappings.find(m => m.csvName.trim() === csvName.trim());
+  if (!mapping) return null;
+  const override = overrides[mapping.csvName];
+  if (override !== undefined) return override;
+  return mapping.matchedPlayerId;
 }

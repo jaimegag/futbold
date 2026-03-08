@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -7,11 +8,11 @@ import { Input } from '@/components/ui/input';
 import { useQuery } from '@tanstack/react-query';
 import { tournamentsApi } from '@/api/tournaments';
 import { matchesApi } from '@/api/matches';
-import type { ParseResponse, PlayerMapping, ConfirmRequest, MappedPlayerDto, ParsedGoalDto, ParsedSubDto } from '@/types/import';
+import type { ParseResponse, PlayerMapping, ConfirmRequest, MappedPlayerDto, ParsedGoalDto, ParsedSubDto, ConfirmResponse } from '@/types/import';
 import { useParseCsv, useConfirmImport } from './useImportMutations';
 import { ImportPreviewTable } from './ImportPreviewTable';
 
-type Step = 'upload' | 'preview' | 'warning';
+type Step = 'upload' | 'preview' | 'warning' | 'success';
 
 interface Props {
   open: boolean;
@@ -19,6 +20,7 @@ interface Props {
 }
 
 export function ImportDialog({ open, onOpenChange }: Props) {
+  const navigate = useNavigate();
   const [step, setStep] = useState<Step>('upload');
   const [file, setFile] = useState<File | null>(null);
   const [mode, setMode] = useState<'create' | 'attach'>('create');
@@ -29,6 +31,7 @@ export function ImportDialog({ open, onOpenChange }: Props) {
   const [updateScore, setUpdateScore] = useState(false);
   const [editableOpponent, setEditableOpponent] = useState('');
   const [editableDate, setEditableDate] = useState('');
+  const [confirmResult, setConfirmResult] = useState<ConfirmResponse | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const parseMutation = useParseCsv();
@@ -59,6 +62,7 @@ export function ImportDialog({ open, onOpenChange }: Props) {
       setUpdateScore(false);
       setEditableOpponent('');
       setEditableDate('');
+      setConfirmResult(null);
       parseMutation.reset();
       confirmMutation.reset();
       if (fileInputRef.current) fileInputRef.current.value = '';
@@ -97,8 +101,13 @@ export function ImportDialog({ open, onOpenChange }: Props) {
 
   function handlePreviewNext() {
     if (!parseResult) return;
-    if (parseResult.isReimport && parseResult.manuallyEditedPlayerNames.length > 0) {
-      setStep('warning');
+    if (parseResult.isReimport) {
+      if (parseResult.manuallyEditedPlayerNames.length > 0) {
+        setStep('warning');
+      } else {
+        // Re-import but no manually edited stats — overwrite without warning
+        handleConfirm(true);
+      }
     } else {
       handleConfirm(false);
     }
@@ -120,15 +129,17 @@ export function ImportDialog({ open, onOpenChange }: Props) {
       })
       .filter((p): p is MappedPlayerDto => p !== null);
 
-    const goals: ParsedGoalDto[] = (parseResult.goalEvents ?? []).map(g => {
-      const scorerId = g.isOwnGoal
-        ? null
-        : resolveNameToId(g.scorerCsvName, parseResult.playerMappings, resolvedOverrides);
-      const assisterId = g.assisterCsvName
-        ? resolveNameToId(g.assisterCsvName, parseResult.playerMappings, resolvedOverrides)
-        : null;
-      return { minute: g.minute, scorerPlayerId: scorerId, assisterPlayerId: assisterId, isOwnGoal: g.isOwnGoal };
-    });
+    // Opponent goals (isOwnGoal=true) are already captured in the match score (goalsAgainst).
+    // We don't create match_event rows for them — there's no roster player to attribute them to.
+    const goals: ParsedGoalDto[] = (parseResult.goalEvents ?? [])
+      .filter(g => !g.isOwnGoal)
+      .map(g => {
+        const scorerId = resolveNameToId(g.scorerCsvName, parseResult.playerMappings, resolvedOverrides);
+        const assisterId = g.assisterCsvName
+          ? resolveNameToId(g.assisterCsvName, parseResult.playerMappings, resolvedOverrides)
+          : null;
+        return { minute: g.minute, scorerPlayerId: scorerId, assisterPlayerId: assisterId, isOwnGoal: false };
+      });
 
     const subs: ParsedSubDto[] = (parseResult.subEvents ?? []).map(s => ({
       minute: s.minute,
@@ -152,8 +163,9 @@ export function ImportDialog({ open, onOpenChange }: Props) {
     };
 
     confirmMutation.mutate(req, {
-      onSuccess: () => {
-        onOpenChange(false);
+      onSuccess: (data) => {
+        setConfirmResult(data);
+        setStep('success');
       },
     });
   }
@@ -364,6 +376,22 @@ export function ImportDialog({ open, onOpenChange }: Props) {
                 disabled={confirmMutation.isPending}
               >
                 {confirmMutation.isPending ? 'Importing...' : 'Overwrite and Import'}
+              </Button>
+            </DialogFooter>
+          </div>
+        )}
+
+        {/* STEP 4: Success */}
+        {step === 'success' && confirmResult && (
+          <div className="space-y-4">
+            <div className="border border-green-300 bg-green-50 rounded p-3 text-sm">
+              <p className="font-medium mb-1">Import complete</p>
+              <p>{confirmResult.statsWritten} player stat{confirmResult.statsWritten !== 1 ? 's' : ''} imported, {confirmResult.eventsWritten} event{confirmResult.eventsWritten !== 1 ? 's' : ''} recorded.</p>
+            </div>
+            <DialogFooter>
+              <Button variant="outline" onClick={() => onOpenChange(false)}>Close</Button>
+              <Button onClick={() => { onOpenChange(false); navigate(`/matches/${confirmResult.matchId}`); }}>
+                View Match
               </Button>
             </DialogFooter>
           </div>

@@ -129,17 +129,19 @@ export function ImportDialog({ open, onOpenChange }: Props) {
       })
       .filter((p): p is MappedPlayerDto => p !== null);
 
-    // Opponent goals (isOwnGoal=true) are already captured in the match score (goalsAgainst).
-    // We don't create match_event rows for them — there's no roster player to attribute them to.
-    const goals: ParsedGoalDto[] = (parseResult.goalEvents ?? [])
-      .filter(g => !g.isOwnGoal)
-      .map(g => {
-        const scorerId = resolveNameToId(g.scorerCsvName, parseResult.playerMappings, resolvedOverrides);
-        const assisterId = g.assisterCsvName
-          ? resolveNameToId(g.assisterCsvName, parseResult.playerMappings, resolvedOverrides)
-          : null;
-        return { minute: g.minute, scorerPlayerId: scorerId, assisterPlayerId: assisterId, isOwnGoal: false };
-      });
+    // Opponent goals from CSV (isOwnGoal=true in ParseResponse) are stored as GOAL + player=null + ownGoal=false.
+    // The MatchEventTable already handles this pattern as "isOpponentGoal" (GOAL, ownGoal=false, playerId=null).
+    const goals: ParsedGoalDto[] = (parseResult.goalEvents ?? []).map(g => {
+      if (g.isOwnGoal) {
+        // Opponent scored — no roster player, not an own goal by our team
+        return { minute: g.minute, scorerPlayerId: null, assisterPlayerId: null, isOwnGoal: false };
+      }
+      const scorerId = resolveNameToId(g.scorerCsvName, parseResult.playerMappings, resolvedOverrides);
+      const assisterId = g.assisterCsvName
+        ? resolveNameToId(g.assisterCsvName, parseResult.playerMappings, resolvedOverrides)
+        : null;
+      return { minute: g.minute, scorerPlayerId: scorerId, assisterPlayerId: assisterId, isOwnGoal: false };
+    });
 
     const subs: ParsedSubDto[] = (parseResult.subEvents ?? []).map(s => ({
       minute: s.minute,
@@ -172,7 +174,7 @@ export function ImportDialog({ open, onOpenChange }: Props) {
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-3xl">
+      <DialogContent className="max-w-4xl w-full">
         <DialogHeader>
           <DialogTitle>Import SubTime CSV</DialogTitle>
         </DialogHeader>

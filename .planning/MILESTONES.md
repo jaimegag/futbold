@@ -1,5 +1,37 @@
 # Milestones
 
+## v1.0 — Full Product (Shipped: 2026-03-08)
+
+**Phases:** 3 (Phases 2–4) | **Plans:** 20 | **Tasks:** ~60
+**Timeline:** Mar 2 → Mar 8, 2026 (6 days)
+**LOC:** ~3,784 Java + ~5,952 TypeScript/TSX | **Files changed:** 113
+
+### Delivered
+
+Full team management product — manager can create tournaments and matches, pick squads, enter scores and match events, view live league standings and cup brackets, see player stats aggregated across the season, and import match stats directly from SubTime CSV exports with a two-phase preview-and-confirm flow.
+
+### Key Accomplishments
+
+1. **Tournament & Match API** (Phase 2, 9 plans) — Flyway V2 migration refining event model; full tournament + match CRUD with league/cup format support; W/D/L derived at read time; squad management with lock on completed matches; GOAL/YELLOW_CARD/RED_CARD/SUBSTITUTION event model with assist and own-goal tracking
+2. **Tournament & Match UI** (Phase 2) — TournamentPage + TournamentDetailPage + MatchDetailPage; squad picker with unlock guard; bulk event entry table with inline selectors; navigation shell with React Router
+3. **Stats & Standings API** (Phase 3, 8 plans) — Flyway V3 migration adding EVENT_DERIVED source, round column, team_standings, external_matches; per-match stats (goals/assists/minutes); season aggregate stats computed via SQL (never cached); standings query from COMPLETED matches at read time
+4. **Stats & Standings UI** (Phase 3) — PlayerStatsTable in MatchDetailPage with manual override and position minutes chips; StatsPage with three-tab filter + player breakdown dialog; LeagueStandingsTable + CupBracketSection in TournamentDetailPage
+5. **CSV Import Pipeline** (Phase 4, 3 plans) — V4 migration adding source to match_events; pure static CsvParser with TDD (8 tests); two-phase parse/confirm API (multipart upload → atomic transactional write); first-name matching with MATCHED/AMBIGUOUS/UNRECOGNIZED classification; selective re-import wipe preserving MANUAL stats/events
+6. **CSV Import UI** (Phase 4) — 3-step ImportDialog (upload → preview → re-import warning); ImportPreviewTable with per-row name-mapping dropdowns; AMBIGUOUS gate blocks confirm until all mandatory rows are resolved; editable opponent and match date pre-filled from CSV
+
+### Decisions Made
+
+- W/D/L and standings computed at read time from match data — never stored as cached totals
+- EVENT_DERIVED added alongside CSV_IMPORT and MANUAL as stat source values
+- team_standings stores opponent rows only; our team row computed from matches at read time
+- CsvParser as pure static class (no Spring) — unit testable without application context
+- Two-phase import: /parse returns preview payload, /confirm commits atomically (@Transactional)
+- ConfirmRequest uses pre-resolved player IDs (not raw name map) — frontend resolves before submitting
+- OPP_GOAL not in EventType enum — carried in ParseResponse as isOwnGoal=true, mapped in confirm step
+- round column nullable on matches — existing matches predate cup bracket
+
+---
+
 ## v0.1 — Roster Management (Shipped: 2026-03-02)
 
 **Phases:** 1 | **Plans:** 6 | **Tasks:** 15

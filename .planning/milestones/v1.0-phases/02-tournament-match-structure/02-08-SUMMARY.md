@@ -104,6 +104,15 @@ None - no external service configuration required.
 - Phase 2 (all 9 plans) now complete — ready for Phase 3 Stats & Standings
 - Events are returned sorted ascending by minute from the backend; frontend displays them in load order
 
+## Self-Check: PASSED
+
+- FOUND: frontend/src/features/match/MatchEventTable.tsx
+- FOUND: frontend/src/features/match/MatchDetailPage.tsx
+- FOUND: .planning/phases/02-tournament-match-structure/02-08-SUMMARY.md
+- FOUND commit: d8da33b (Task 1)
+- FOUND commit: 4315ab0 (Task 2)
+- FOUND commit: 4b2c969 (docs)
+
 ---
 *Phase: 02-tournament-match-structure*
 *Completed: 2026-03-04*

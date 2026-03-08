@@ -86,7 +86,7 @@ Each task was committed atomically:
 1. **Task 1: Add entities, repositories, and round field on Match** - `e058632` (feat)
 2. **Task 2: Add standings + bracket DTOs, service methods, and controller endpoints** - `d619c35` (feat)
 
-**Plan metadata:** (to be added after final commit)
+**Plan metadata:** `8ffe38c` (docs: complete plan)
 
 ## Files Created/Modified
 - `backend/src/main/java/com/futbold/tournament/TeamStanding.java` - JPA entity for team_standings table with unique constraint on (tournament_id, team_name)
@@ -118,6 +118,10 @@ None - no external service configuration required.
 - All standings and bracket endpoints are live and compiling
 - Plan 03-06 (frontend standings and bracket UI) can now be executed — endpoints provide all required shapes
 - MatchRepository has findByTournamentIdAndStatus and findByTournamentIdAndRoundIsNotNull for Plan 03-02 (per-match stats backend) to reuse if needed
+
+## Self-Check: PASSED
+
+All files verified present. Task commits e058632 and d619c35 confirmed in git log.
 
 ---
 *Phase: 03-stats-standings*

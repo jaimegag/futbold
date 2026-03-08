@@ -3,13 +3,13 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: Full Product
 status: unknown
-stopped_at: Completed 04-csv-import-pipeline 04-01-PLAN.md
-last_updated: "2026-03-07T22:51:38.832Z"
+stopped_at: Completed 04-csv-import-pipeline 04-03-PLAN.md (pending human verification checkpoint)
+last_updated: "2026-03-07T23:45:00.000Z"
 progress:
   total_phases: 3
   completed_phases: 2
   total_plans: 20
-  completed_plans: 18
+  completed_plans: 20
 ---
 
 # Project State: Futbold
@@ -19,7 +19,7 @@ progress:
 See: .planning/PROJECT.md (updated 2026-03-02)
 
 **Core value:** A manager can run their entire team — roster to results — in one place, with stats flowing in automatically from SubTime CSV exports and available to players without extra work.
-**Current focus:** Phase 4 (CSV Import Pipeline) — plan 01 complete, parse endpoint live
+**Current focus:** Phase 4 (CSV Import Pipeline) — all 3 plans complete, pending human verification checkpoint
 
 ---
 
@@ -30,16 +30,19 @@ See: .planning/PROJECT.md (updated 2026-03-02)
 | 1 | Foundation | ✓ Shipped (v0.1) | 6/6 — archived |
 | 2 | Tournament & Match Structure | ✓ Complete | 9/9 — all plans complete |
 | 3 | Stats & Standings | ◑ In progress | 2/6 — plans 01, 03 complete |
-| 4 | CSV Import Pipeline | ◑ In progress | 1/3 — plan 01 complete |
+| 4 | CSV Import Pipeline | ◑ In progress | 3/3 — all plans done, pending human verification |
 | 5 | Player Views | ○ Not started | — |
 
 ---
 
 ## Current Phase
 
-**Phase 4: In progress.** Plan 01 (parse endpoint + CsvParser TDD + V4 migration) complete.
+**Phase 4: All plans complete — human verification checkpoint pending.**
+- 04-01: V4 migration, CsvParser TDD, parse endpoint
+- 04-02: confirm endpoint (atomic write: stats, events, squad)
+- 04-03: ImportDialog + ImportPreviewTable (upload → preview → re-import warning)
 
-Next: Execute Phase 4 plans 02 (confirm endpoint — writes stats + events to DB) and 03 (frontend import UI).
+Next: Start app, test full CSV import flow end-to-end with sample CSV (backend/uploads/).
 
 ---
 
@@ -101,6 +104,6 @@ Key decisions and patterns already established — see PROJECT.md Key Decisions 
 
 ## Last Session
 
-- **Stopped at:** Completed 04-csv-import-pipeline 04-01-PLAN.md
-- **Timestamp:** 2026-03-06
+- **Stopped at:** Completed 04-csv-import-pipeline 04-03-PLAN.md (human verification pending)
+- **Timestamp:** 2026-03-07
 

@@ -1,6 +1,6 @@
 # Roadmap: Futbold
 
-**Updated:** 2026-03-08
+**Updated:** 2026-03-09
 
 ---
 
@@ -42,7 +42,14 @@ See `.planning/milestones/v1.0-ROADMAP.md` for full phase details.
 
 ### 📋 v1.1 Player Views (Planned)
 
-- [ ] Phase 5: Player Views — Manager can share a private read-only link with each player so they can see their own stats and results.
+- [ ] Phase 5: Player Views — **5 plans**
+
+Plans:
+- [ ] 05-01-PLAN.md — Wave 0: test scaffolds (interceptor unit stubs + controller IT stubs)
+- [ ] 05-02-PLAN.md — Backend: V2 migration, entity, interceptor, service, controller
+- [ ] 05-03-PLAN.md — Frontend foundation: tabs.tsx, playerViewApi, GetLinkDialog, roster wiring
+- [ ] 05-04-PLAN.md — Frontend player page: PlayerViewPage, header, StatsTab, MatchHistoryTab, route
+- [ ] 05-05-PLAN.md — Human verification checkpoint
 
 ---
 
@@ -59,7 +66,7 @@ See `.planning/milestones/v1.0-ROADMAP.md` for full phase details.
 2. Player sees their own per-match and season aggregate stats, scoped server-side to their identity
 3. Player can view past match results via their link
 
-**Notes:** Token-based access — UUID resolves to a player server-side. No passwords, no registration in v1. Spring Security auth strategy (JWT vs session) to be decided before implementation.
+**Notes:** Token-based access — UUID resolves to a player server-side. No passwords, no registration in v1. Custom HandlerInterceptor (no Spring Security) registered only for /api/player/**.
 
 ---
 
@@ -71,7 +78,7 @@ See `.planning/milestones/v1.0-ROADMAP.md` for full phase details.
 | 2 — Tournament & Match Structure | v1.0 | 9/9 | ✓ Complete | 2026-03-05 |
 | 3 — Stats & Standings | v1.0 | 8/8 | ✓ Complete | 2026-03-07 |
 | 4 — CSV Import Pipeline | v1.0 | 3/3 | ✓ Complete | 2026-03-08 |
-| 5 — Player Views | v1.1 | 0/? | ○ Not started | — |
+| 5 — Player Views | v1.1 | 0/5 | ○ Not started | — |
 
 ---
 *Roadmap created: 2026-02-27*

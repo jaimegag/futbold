@@ -2,14 +2,14 @@
 gsd_state_version: 1.0
 milestone: v1.1
 milestone_name: Player Views
-current_plan: 04 (next to execute)
+current_plan: 05 (next to execute)
 status: unknown
-last_updated: "2026-03-09T21:23:05.858Z"
+last_updated: "2026-03-09T21:27:54.403Z"
 progress:
   total_phases: 1
   completed_phases: 0
   total_plans: 5
-  completed_plans: 3
+  completed_plans: 4
 ---
 
 # Project State: Futbold
@@ -19,7 +19,7 @@ progress:
 See: .planning/PROJECT.md (updated 2026-03-08)
 
 **Core value:** A manager can run their entire team — roster to results — in one place, with stats flowing in automatically from SubTime CSV exports and available to players without extra work.
-**Current focus:** v1.1 Player Views — Phase 5 in progress (plan 3/5 complete)
+**Current focus:** v1.1 Player Views — Phase 5 in progress (plan 4/5 complete)
 
 ---
 
@@ -31,14 +31,14 @@ See: .planning/PROJECT.md (updated 2026-03-08)
 | 2 | Tournament & Match Structure | ✓ Shipped (v1.0) | 9/9 — complete |
 | 3 | Stats & Standings | ✓ Shipped (v1.0) | 8/8 — complete |
 | 4 | CSV Import Pipeline | ✓ Shipped (v1.0) | 3/3 — complete |
-| 5 | Player Views | ◑ In progress | 3/5 — plans 01-03 complete |
+| 5 | Player Views | ◑ In progress | 4/5 — plans 01-04 complete |
 
 ---
 
 ## Current Phase: 05 — Player Views
 
-**Current Plan:** 04 (next to execute)
-**Completed Plans:** 01, 02, 03
+**Current Plan:** 05 (next to execute)
+**Completed Plans:** 01, 02, 03, 04
 
 ### Plan Progress
 
@@ -47,7 +47,7 @@ See: .planning/PROJECT.md (updated 2026-03-08)
 | 01 | Test Scaffold (Wave 0) | ✓ Complete |
 | 02 | Backend Core (Interceptor + Controller) | ✓ Complete |
 | 03 | Frontend Token Management UI | ✓ Complete |
-| 04 | Frontend Player View Pages | ○ Pending |
+| 04 | Frontend Player View Pages | ✓ Complete |
 | 05 | End-to-End Verification | ○ Pending |
 
 ---
@@ -61,6 +61,8 @@ See: .planning/PROJECT.md (updated 2026-03-08)
 - (05-02) deleteByPlayerId + flush before save ensures one active token per player respecting UNIQUE(player_id).
 - [Phase 05]: Separate playerViewApi module (not merged with players.ts) — player-facing routes have different auth semantics from manager routes
 - [Phase 05]: GetLinkDialog uses useQuery for existing token — server is source of truth; pre-populates URL without manager needing to click Generate
+- [Phase 05]: ManagerLayout layout route (not wrapper component) keeps AppNav for all manager routes while /p/:token renders standalone
+- [Phase 05]: Vite env vars (VITE_TEAM_NAME/VITE_TEAM_LOGO_URL) for team identity — avoids backend config endpoint for v1
 
 ## Performance Metrics
 
@@ -69,6 +71,7 @@ See: .planning/PROJECT.md (updated 2026-03-08)
 | 05 | 01 | 5min | 2 | 2 |
 | 05 | 02 | 4min | 3 | 10 |
 | 05 | 03 | 12min | 2 | 7 |
+| 05 | 04 | 2min | 2 | 7 |
 
 ## Notes
 

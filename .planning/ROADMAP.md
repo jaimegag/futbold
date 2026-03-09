@@ -78,7 +78,7 @@ Plans:
 | 2 — Tournament & Match Structure | v1.0 | 9/9 | ✓ Complete | 2026-03-05 |
 | 3 — Stats & Standings | v1.0 | 8/8 | ✓ Complete | 2026-03-07 |
 | 4 — CSV Import Pipeline | v1.0 | 3/3 | ✓ Complete | 2026-03-08 |
-| 5 — Player Views | 3/5 | In Progress|  | — |
+| 5 — Player Views | 4/5 | In Progress|  | — |
 
 ---
 *Roadmap created: 2026-02-27*

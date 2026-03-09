@@ -45,7 +45,7 @@ See `.planning/milestones/v1.0-ROADMAP.md` for full phase details.
 - [ ] Phase 5: Player Views — **5 plans**
 
 Plans:
-- [ ] 05-01-PLAN.md — Wave 0: test scaffolds (interceptor unit stubs + controller IT stubs)
+- [x] 05-01-PLAN.md — Wave 0: test scaffolds (interceptor unit stubs + controller IT stubs) — complete 2026-03-09
 - [ ] 05-02-PLAN.md — Backend: V2 migration, entity, interceptor, service, controller
 - [ ] 05-03-PLAN.md — Frontend foundation: tabs.tsx, playerViewApi, GetLinkDialog, roster wiring
 - [ ] 05-04-PLAN.md — Frontend player page: PlayerViewPage, header, StatsTab, MatchHistoryTab, route
@@ -78,7 +78,7 @@ Plans:
 | 2 — Tournament & Match Structure | v1.0 | 9/9 | ✓ Complete | 2026-03-05 |
 | 3 — Stats & Standings | v1.0 | 8/8 | ✓ Complete | 2026-03-07 |
 | 4 — CSV Import Pipeline | v1.0 | 3/3 | ✓ Complete | 2026-03-08 |
-| 5 — Player Views | v1.1 | 0/5 | ○ Not started | — |
+| 5 — Player Views | v1.1 | 1/5 | ◑ In progress | — |
 
 ---
 *Roadmap created: 2026-02-27*

@@ -24,3 +24,6 @@ server:
 app:
   upload:
     dir: uploads/photos
+  team:
+    name: ${APP_TEAM_NAME:My Team}        # set via env var; frontend reads VITE_TEAM_NAME from frontend/.env.local
+    logo-url: ${APP_TEAM_LOGO_URL:}       # optional; empty = no logo shown; frontend reads VITE_TEAM_LOGO_URL

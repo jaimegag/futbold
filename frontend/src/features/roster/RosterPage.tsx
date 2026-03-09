@@ -3,6 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import { Button } from '@/components/ui/button';
 import { PlayerTable } from './PlayerTable';
 import { PlayerForm } from './PlayerForm';
+import { GetLinkDialog } from './GetLinkDialog';
 import { useDeactivatePlayer, useReactivatePlayer, useDeletePlayer } from './usePlayerMutations';
 import { playersApi } from '@/api/players';
 import type { Player } from '@/types/player';
@@ -10,6 +11,7 @@ import type { Player } from '@/types/player';
 export function RosterPage() {
   const [formOpen, setFormOpen] = useState(false);
   const [editingPlayer, setEditingPlayer] = useState<Player | null>(null);
+  const [getLinkPlayer, setGetLinkPlayer] = useState<Player | null>(null);
 
   const { data: players = [], isLoading, error } = useQuery({
     queryKey: ['players'],
@@ -82,12 +84,19 @@ export function RosterPage() {
         onDeactivate={handleDeactivate}
         onReactivate={handleReactivate}
         onDelete={handleDelete}
+        onGetLink={(player) => setGetLinkPlayer(player)}
       />
 
       <PlayerForm
         open={formOpen}
         onClose={handleCloseForm}
         editingPlayer={editingPlayer}
+      />
+
+      <GetLinkDialog
+        player={getLinkPlayer}
+        open={getLinkPlayer !== null}
+        onOpenChange={(open) => { if (!open) setGetLinkPlayer(null); }}
       />
     </div>
   );

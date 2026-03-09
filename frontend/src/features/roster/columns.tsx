@@ -9,6 +9,7 @@ interface ColumnActions {
   onDeactivate: (player: Player) => void;
   onReactivate: (player: Player) => void;
   onDelete: (player: Player) => void;
+  onGetLink: (player: Player) => void;
 }
 
 export function buildColumns(actions: ColumnActions): ColumnDef<Player>[] {
@@ -74,9 +75,8 @@ export function buildColumns(actions: ColumnActions): ColumnDef<Player>[] {
                 Reactivate
               </Button>
             )}
-            {/* View stats — placeholder link for Phase 3 */}
-            <Button variant="ghost" size="sm" disabled>
-              Stats
+            <Button variant="ghost" size="sm" onClick={() => actions.onGetLink(player)}>
+              Get Link
             </Button>
             <Button
               variant="ghost"

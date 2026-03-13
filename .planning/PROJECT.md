@@ -4,7 +4,7 @@
 
 A web application for a soccer team manager/coach to organize their team — managing the roster, planning tournaments and matches, tracking results, player stats, and season standings — with stats flowing in automatically from SubTime CSV exports. Players can view their own stats and results via a private read-only link.
 
-**Current state (v1.1):** Full product shipped. Manager runs the entire season (roster → tournaments → matches → stats, CSV import) and can share read-only player links. No active development milestone.
+**Current state (v1.2):** Full product shipped. Manager runs the entire season (roster → tournaments → matches → stats, CSV import) and can share read-only player links. Active development: polish pass — stats enhancements, cup round UX, import history, team branding in nav.
 
 ## Core Value
 
@@ -29,9 +29,30 @@ A manager can run their entire team — roster to results — in one place, with
 - ✓ Manager can import a SubTime CSV file to populate match stats with preview and conflict handling — v1.0 (IMPT-01, IMPT-02, IMPT-03)
 - ✓ Players can view their own stats and match history via read-only private link — v1.1 (PLAY-01, PLAY-02, PLAY-03)
 
+## Current Milestone: v1.2 Polish & Enhancements
+
+**Goal:** Improve the stats experience, fix cup tournament UX, add team branding to the nav bar, and add import history.
+
+**Target features:**
+- Team name and logo in the manager navigation bar (env vars)
+- Stats table: Min/Game column and position % breakdown table
+- Tournament stats: % of available minutes played (with configurable game duration)
+- Rename "Apps" → "Games" across stats and player view
+- Cup round dropdown (dynamic by matches entered)
+- Match breakdown modal UX fix (wider, date never wraps)
+- Read-only CSV import history log
+
 ### Active
 
-(None — all v1.x requirements shipped)
+- [ ] NAV-01: Manager sees team name and logo in the navigation bar
+- [ ] STAT-05: Stats table shows a "Min/Game" column (total minutes ÷ games played)
+- [ ] STAT-06: Tournament stats table shows a "% Min" column (total minutes ÷ (games played × tournament game duration))
+- [ ] STAT-07: Stats view shows an additional position breakdown table below the existing stats table, with % time per position per player, with per-player gradient coloring; updates per Season/Tournament tab
+- [ ] STAT-08: "Apps" renamed to "Games" across Stats view and Player view
+- [ ] TOUR-04: Manager can set game duration (in minutes) when creating or editing a tournament
+- [ ] TOUR-05: Cup tournament match creation uses a round dropdown (Round of 16, QF, SF, Final); available options expand as matches are assigned to each round
+- [ ] UX-01: Match breakdown modal is wider with a date column wide enough that dates never wrap
+- [ ] IMPT-04: Manager can view a read-only import history log (import date, filename, linked match, rows processed)
 
 ### Out of Scope
 
@@ -90,4 +111,4 @@ A manager can run their entire team — roster to results — in one place, with
 | Vite env vars for team identity in player view | Configurable without DB changes; keeps model simple | ✓ Good — `VITE_TEAM_NAME` + `VITE_TEAM_LOGO_URL` in `.env.local` |
 
 ---
-*Last updated: 2026-03-13 after v1.1 milestone*
+*Last updated: 2026-03-12 after v1.2 milestone start*

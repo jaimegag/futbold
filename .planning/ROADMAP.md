@@ -42,7 +42,7 @@ See `.planning/milestones/v1.0-ROADMAP.md` for full phase details.
 
 ### 📋 v1.1 Player Views (Planned)
 
-- [ ] Phase 5: Player Views — **5 plans**
+- [x] Phase 5: Player Views — **5 plans** (completed 2026-03-13)
 
 Plans:
 - [x] 05-01-PLAN.md — Wave 0: test scaffolds (interceptor unit stubs + controller IT stubs) — complete 2026-03-09
@@ -78,7 +78,7 @@ Plans:
 | 2 — Tournament & Match Structure | v1.0 | 9/9 | ✓ Complete | 2026-03-05 |
 | 3 — Stats & Standings | v1.0 | 8/8 | ✓ Complete | 2026-03-07 |
 | 4 — CSV Import Pipeline | v1.0 | 3/3 | ✓ Complete | 2026-03-08 |
-| 5 — Player Views | 4/5 | In Progress|  | — |
+| 5 — Player Views | 5/5 | Complete   | 2026-03-13 | — |
 
 ---
 *Roadmap created: 2026-02-27*

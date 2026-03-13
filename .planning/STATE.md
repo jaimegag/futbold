@@ -2,14 +2,14 @@
 gsd_state_version: 1.0
 milestone: v1.1
 milestone_name: Player Views
-current_plan: 05 (next to execute)
-status: unknown
-last_updated: "2026-03-09T21:27:54.403Z"
+current_plan: 05 (complete)
+status: phase-complete
+last_updated: "2026-03-12T00:05:00Z"
 progress:
   total_phases: 1
-  completed_phases: 0
+  completed_phases: 1
   total_plans: 5
-  completed_plans: 4
+  completed_plans: 5
 ---
 
 # Project State: Futbold
@@ -19,7 +19,7 @@ progress:
 See: .planning/PROJECT.md (updated 2026-03-08)
 
 **Core value:** A manager can run their entire team — roster to results — in one place, with stats flowing in automatically from SubTime CSV exports and available to players without extra work.
-**Current focus:** v1.1 Player Views — Phase 5 in progress (plan 4/5 complete)
+**Current focus:** v1.1 Player Views — Phase 5 complete (all 5/5 plans done, pending /gsd:verify-work)
 
 ---
 
@@ -31,14 +31,14 @@ See: .planning/PROJECT.md (updated 2026-03-08)
 | 2 | Tournament & Match Structure | ✓ Shipped (v1.0) | 9/9 — complete |
 | 3 | Stats & Standings | ✓ Shipped (v1.0) | 8/8 — complete |
 | 4 | CSV Import Pipeline | ✓ Shipped (v1.0) | 3/3 — complete |
-| 5 | Player Views | ◑ In progress | 4/5 — plans 01-04 complete |
+| 5 | Player Views | ✓ Complete (v1.1) | 5/5 — all plans complete |
 
 ---
 
 ## Current Phase: 05 — Player Views
 
-**Current Plan:** 05 (next to execute)
-**Completed Plans:** 01, 02, 03, 04
+**Current Plan:** 05 (complete — phase done)
+**Completed Plans:** 01, 02, 03, 04, 05
 
 ### Plan Progress
 
@@ -48,7 +48,7 @@ See: .planning/PROJECT.md (updated 2026-03-08)
 | 02 | Backend Core (Interceptor + Controller) | ✓ Complete |
 | 03 | Frontend Token Management UI | ✓ Complete |
 | 04 | Frontend Player View Pages | ✓ Complete |
-| 05 | End-to-End Verification | ○ Pending |
+| 05 | End-to-End Verification | ✓ Complete |
 
 ---
 
@@ -72,6 +72,7 @@ See: .planning/PROJECT.md (updated 2026-03-08)
 | 05 | 02 | 4min | 3 | 10 |
 | 05 | 03 | 12min | 2 | 7 |
 | 05 | 04 | 2min | 2 | 7 |
+| 05 | 05 | ~5min | 1 | 0 |
 
 ## Notes
 

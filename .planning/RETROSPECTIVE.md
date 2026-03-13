@@ -106,13 +106,60 @@ Living retrospective — one section per milestone, cross-milestone trends at bo
 
 ---
 
+## Milestone: v1.1 — Player Views
+
+**Shipped:** 2026-03-13
+**Phases:** 1 (Phase 5) | **Plans:** 5
+**Timeline:** Mar 9 → Mar 13, 2026 (4 days)
+
+### What Was Built
+
+1. **TDD scaffold** — 11 @Disabled JUnit 5 stubs as red-test anchors before any production code; establishes verify commands for all subsequent plans
+2. **Backend token system** — V5 Flyway migration; `PlayerAccessToken` entity; custom `HandlerInterceptor` for UUID token auth; `PlayerViewService` with token generation/regeneration (delete + flush pattern); stats and match history endpoints
+3. **Frontend foundation** — `playerViewApi` client with EXPIRED error code; TanStack Query hooks; `GetLinkDialog` pre-populating from server with copy/regenerate flow; "Get Link" wired into roster table
+4. **Player-facing UI** — `/p/:token` standalone route outside `ManagerLayout`; `PlayerViewHeader` with team identity (env vars) and player photo; `StatsTab` and `MatchHistoryTab` with position badges
+
+### What Worked
+
+- **Single-phase milestone moved fast.** 5 plans, 4 days, no cross-phase coordination overhead. Clean scope helped.
+- **TDD scaffold as Wave 0.** Having test stubs in place before any production code meant Wave 2 could confidently fill them in. The "compile and run green (skipped) before production code" pattern is worth repeating.
+- **Sequential wave design was clear.** Each wave had an obvious dependency on the previous one — no ambiguity about execution order. The five-wave structure (scaffold → backend → frontend foundation → player UI → verify) told a complete story.
+- **Human verification caught a real bug.** The `LazyInitializationException` from `FetchType.LAZY` on `PlayerAccessToken.player` would not have been caught by any automated test — it required a real browser hitting a real running app. The checkpoint design paid off.
+
+### What Was Inefficient
+
+- **`FetchType.LAZY` on the token→player association.** The executor chose `LAZY` (the JPA default) without considering that the `HandlerInterceptor` runs outside a transaction — making the proxy uninitializable at the controller layer. A production-path code review would have caught this. The bug only surfaced during live human verification.
+- **MILESTONES.md auto-generated entry was empty.** The `gsd-tools milestone complete` CLI couldn't extract accomplishments from SUMMARY.md files (field extraction returned null). The accomplishments had to be written manually. The summary-extract tool needs a fix or the SUMMARY.md format needs to be more consistent.
+- **No audit step.** Skipped `/gsd:audit-milestone` again. For a single-phase milestone with human verification, the risk was low — but the pattern of skipping it is worth noting.
+
+### Patterns Established
+
+- `HandlerInterceptor` (not Spring Security) for token-scoped auth — lightweight, no framework overhead, sufficient for UUID token check
+- `FetchType.EAGER` on join associations used in interceptors — interceptors run outside transactions; lazy proxies become unusable by the time they reach the controller
+- `deleteByPlayerId + flush()` before insert for UNIQUE constraint enforcement at service level (JPA one-per-player pattern)
+- Standalone layout route pattern in React Router — `ManagerLayout` wraps all manager routes; player-facing routes placed outside it at router root level
+
+### Key Lessons
+
+1. **Consider transaction scope when choosing fetch type.** `HandlerInterceptor.preHandle()` runs before the controller and outside any `@Transactional` context. Any lazy association accessed after `preHandle` returns will fail. Rule of thumb: if an entity is loaded in an interceptor and its associations are used in the controller, make those associations `EAGER`.
+2. **Live human verification is irreplaceable for auth flows.** Token validation, clipboard copy, expired link error states — none of these are realistically unit-testable in a meaningful way. The checkpoint pattern (run app, follow steps, approve/report) is the right tool for this class of feature.
+3. **SUMMARY.md one-liner field needs consistent population.** The `gsd-tools summary-extract` command returned null for all 5 summaries in this phase. Either the field name is inconsistent or the YAML extraction logic has a bug. Worth investigating before the next milestone.
+
+### Cost Observations
+
+- Model mix: 100% sonnet (balanced profile)
+- Sessions: 2 (execute-phase, complete-milestone)
+- Notable: 5 plans across 4 days — the single-phase scope and clean wave dependencies made this the smoothest milestone yet
+
+---
+
 ## Cross-Milestone Trends
 
-| Metric | v0.1 | v1.0 |
-|--------|------|------|
-| UAT pass rate (first run) | 8/12 (67%) | n/a (no formal UAT) |
-| Gap closure plans needed | 3 | 0 (known gaps: human verification pending) |
-| Avg plan duration | ~5 min | ~8 min |
-| Phases | 1 | 3 |
-| Plans | 6 | 20 |
-| LOC | ~2,081 | ~9,736 |
+| Metric | v0.1 | v1.0 | v1.1 |
+|--------|------|------|------|
+| UAT pass rate (first run) | 8/12 (67%) | n/a (no formal UAT) | 1 bug caught (LazyInit) |
+| Gap closure plans needed | 3 | 0 | 0 |
+| Avg plan duration | ~5 min | ~8 min | ~7 min |
+| Phases | 1 | 3 | 1 |
+| Plans | 6 | 20 | 5 |
+| Files changed | 78 | 113 | 40 |

@@ -1,6 +1,6 @@
 # Roadmap: Futbold
 
-**Updated:** 2026-03-09
+**Updated:** 2026-03-13
 
 ---
 
@@ -8,7 +8,7 @@
 
 - ✅ **v0.1 Roster Management** — Phase 1 (shipped 2026-03-02)
 - ✅ **v1.0 Full Product** — Phases 2–4 (shipped 2026-03-08)
-- 📋 **v1.1 Player Views** — Phase 5 (planned)
+- ✅ **v1.1 Player Views** — Phase 5 (shipped 2026-03-13)
 
 ---
 
@@ -40,33 +40,17 @@ See `.planning/milestones/v1.0-ROADMAP.md` for full phase details.
 
 </details>
 
-### 📋 v1.1 Player Views (Planned)
+<details>
+<summary>✅ v1.1 Player Views (Phase 5) — SHIPPED 2026-03-13</summary>
 
-- [x] Phase 5: Player Views — **5 plans** (completed 2026-03-13)
-
-Plans:
-- [x] 05-01-PLAN.md — Wave 0: test scaffolds (interceptor unit stubs + controller IT stubs) — complete 2026-03-09
-- [ ] 05-02-PLAN.md — Backend: V2 migration, entity, interceptor, service, controller
-- [ ] 05-03-PLAN.md — Frontend foundation: tabs.tsx, playerViewApi, GetLinkDialog, roster wiring
-- [ ] 05-04-PLAN.md — Frontend player page: PlayerViewPage, header, StatsTab, MatchHistoryTab, route
-- [ ] 05-05-PLAN.md — Human verification checkpoint
-
----
-
-## Phase Details
-
-### Phase 5: Player Views
+- [x] Phase 5: Player Views — 5/5 plans — completed 2026-03-13
 
 **Goal:** Manager can share a private read-only link with each player so they can see their own stats and results.
+**Requirements shipped:** PLAY-01, PLAY-02, PLAY-03
 
-**Requirements:** PLAY-01, PLAY-02, PLAY-03
+See `.planning/milestones/v1.1-ROADMAP.md` for full phase details.
 
-**Success criteria:**
-1. Manager can generate a read-only link for any player — no player registration required
-2. Player sees their own per-match and season aggregate stats, scoped server-side to their identity
-3. Player can view past match results via their link
-
-**Notes:** Token-based access — UUID resolves to a player server-side. No passwords, no registration in v1. Custom HandlerInterceptor (no Spring Security) registered only for /api/player/**.
+</details>
 
 ---
 
@@ -78,9 +62,10 @@ Plans:
 | 2 — Tournament & Match Structure | v1.0 | 9/9 | ✓ Complete | 2026-03-05 |
 | 3 — Stats & Standings | v1.0 | 8/8 | ✓ Complete | 2026-03-07 |
 | 4 — CSV Import Pipeline | v1.0 | 3/3 | ✓ Complete | 2026-03-08 |
-| 5 — Player Views | 5/5 | Complete   | 2026-03-13 | — |
+| 5 — Player Views | v1.1 | 5/5 | ✓ Complete | 2026-03-13 |
 
 ---
 *Roadmap created: 2026-02-27*
 *v0.1 archived: 2026-03-02*
 *v1.0 archived: 2026-03-08*
+*v1.1 archived: 2026-03-13*

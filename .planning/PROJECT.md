@@ -4,7 +4,7 @@
 
 A web application for a soccer team manager/coach to organize their team — managing the roster, planning tournaments and matches, tracking results, player stats, and season standings — with stats flowing in automatically from SubTime CSV exports. Players can view their own stats and results via a private read-only link.
 
-**Current state (v1.0):** Full team management is shipped. Manager can run the entire season: roster → tournaments → matches → stats, with CSV import for automatic stat population. Player views (v1.1) are next.
+**Current state (v1.1):** Full product shipped. Manager runs the entire season (roster → tournaments → matches → stats, CSV import) and can share read-only player links. No active development milestone.
 
 ## Core Value
 
@@ -27,10 +27,11 @@ A manager can run their entire team — roster to results — in one place, with
 - ✓ Manager can manually edit any player stat after a match — v1.0 (STAT-04)
 - ✓ App displays live league standings and cup knockout brackets — v1.0 (TOUR-02, TOUR-03)
 - ✓ Manager can import a SubTime CSV file to populate match stats with preview and conflict handling — v1.0 (IMPT-01, IMPT-02, IMPT-03)
+- ✓ Players can view their own stats and match history via read-only private link — v1.1 (PLAY-01, PLAY-02, PLAY-03)
 
 ### Active
 
-- [ ] Players can view schedule, results, and their own stats via read-only private link (PLAY-01, PLAY-02, PLAY-03)
+(None — all v1.x requirements shipped)
 
 ### Out of Scope
 
@@ -44,18 +45,18 @@ A manager can run their entire team — roster to results — in one place, with
 
 ## Context
 
-**Codebase state (v1.0):**
-- ~3,784 LOC Java, ~5,952 LOC TypeScript/TSX, 113 files changed in v1.0
+**Codebase state (v1.1):**
 - Spring Boot 3 + React 19 + Postgres 16 + Vite + TanStack Query + shadcn/ui
-- All 9 DB tables in V1 Flyway migration; V2 (match events model), V3 (stats/standings/bracket), V4 (match_events source column) also applied
-- Canonical CRUD pattern: DataTable + Dialog + TanStack Query mutations — established in Phase 1, used through Phase 4
+- All 9 DB tables in V1 Flyway migration; V2–V4 (events, stats, source column); V5 (player_access_tokens UNIQUE constraint)
+- Canonical CRUD pattern: DataTable + Dialog + TanStack Query mutations — used throughout all phases
+- 5 Flyway migrations applied; no Docker Desktop on dev machine
 
-**Primary stats source:** SubTime (third-party app) — each CSV export is one match, contains full event log + player stats including minutes per position. Real CSV sample obtained and used in Phase 4 planning.
+**Primary stats source:** SubTime (third-party app) — each CSV export is one match, contains full event log + player stats including minutes per position.
 
 **Known operational notes:**
 - Docker Desktop not installed on dev machine — Testcontainers tests skip with `disabledWithoutDocker=true`
 - Local dev DB via Homebrew postgresql@16 with credentials matching docker-compose.yml
-- Phase 4 human verification checkpoint pending (live end-to-end import flow not yet confirmed in running app)
+- Team identity for player view configured via Vite env vars (`VITE_TEAM_NAME`, `VITE_TEAM_LOGO_URL`) in `frontend/.env.local`
 
 ## Constraints
 
@@ -68,7 +69,7 @@ A manager can run their entire team — roster to results — in one place, with
 | Decision | Rationale | Outcome |
 |----------|-----------|---------|
 | SubTime CSV as primary stats input | Manager already uses SubTime; import avoids double entry | ✓ Good — schema designed for it; Phase 4 delivered |
-| Read-only player access for v1 | Keeps app simple; no auth complexity for players yet | ✓ Good — token-based UUID approach designed in; Phase 5 next |
+| Read-only player access for v1 | Keeps app simple; no auth complexity for players yet | ✓ Good — token-based UUID approach shipped in Phase 5 |
 | Support both league and cup formats | Manager runs both types of tournaments | ✓ Good — tournament.format enum in schema; standings + bracket shipped |
 | Full 9-table schema in V1 Flyway migration | Avoid expensive FK retrofitting later | ✓ Good — paid off immediately in Phase 2–4 |
 | Spring Data JPA over jOOQ | Standard Spring approach; simpler for team | ✓ Good — adequate for CRUD-heavy phases |
@@ -83,7 +84,10 @@ A manager can run their entire team — roster to results — in one place, with
 | OPP_GOAL not in EventType enum | Opponent goals tracked via isOwnGoal flag on GOAL events | ✓ Good — simpler enum; correct semantic |
 | round column nullable on matches | Existing matches predate cup bracket; nullable avoids V2 migration issues | ✓ Good — clean backward compat |
 | `disabledWithoutDocker=true` on Testcontainers | Docker not installed on dev machine | — Pending — revisit when CI is set up |
-| Spring Security auth (JWT vs session) | Not yet needed — no auth in v1 player access | — Pending — decide before Phase 5 |
+| Spring Security auth (JWT vs session) | Not needed for v1 token-based player access | — Pending — decide before adding manager auth |
+| Custom `HandlerInterceptor` for player token auth (not Spring Security) | Minimal scope; no auth framework overhead for UUID token check | ✓ Good — ships in Phase 5; Spring Security still unconsidered |
+| `FetchType.EAGER` on `PlayerAccessToken.player` | Interceptor runs outside transaction; lazy proxy causes `LazyInitializationException` | ✓ Good — fixed post-execution; token loads always need the player |
+| Vite env vars for team identity in player view | Configurable without DB changes; keeps model simple | ✓ Good — `VITE_TEAM_NAME` + `VITE_TEAM_LOGO_URL` in `.env.local` |
 
 ---
-*Last updated: 2026-03-08 after v1.0 milestone*
+*Last updated: 2026-03-13 after v1.1 milestone*

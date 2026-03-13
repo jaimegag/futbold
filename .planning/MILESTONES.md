@@ -1,5 +1,33 @@
 # Milestones
 
+## v1.1 — Player Views (Shipped: 2026-03-13)
+
+**Phases:** 1 (Phase 5) | **Plans:** 5
+**Timeline:** Mar 9 → Mar 13, 2026 (4 days)
+**Files changed:** 40 | +4,351 / -34 lines
+
+### Delivered
+
+Token-based read-only player access — manager generates a shareable UUID link per player from the roster, and the player can view their season stats and match history in a standalone UI with no login required.
+
+### Key Accomplishments
+
+1. **TDD scaffold** (05-01) — 11 @Disabled JUnit 5 stubs (4 unit + 7 IT) compile and run green before any production code; red-test anchors for the entire phase
+2. **Backend token system** (05-02) — V5 Flyway migration (UNIQUE player_id constraint); `PlayerAccessToken` JPA entity; custom `HandlerInterceptor` for UUID token auth with INVALID_TOKEN / EXPIRED 401 responses; `PlayerViewService` generating/regenerating tokens (delete + flush to satisfy constraint); stats and match history endpoints
+3. **Frontend foundation** (05-03) — `playerViewApi` client with EXPIRED error code discrimination; TanStack Query hooks; `GetLinkDialog` pre-populating from server, copy to clipboard, regenerate with confirmation; "Get Link" button wired into roster table
+4. **Player-facing UI** (05-04) — `/p/:token` standalone route outside `ManagerLayout` (no nav bar); `PlayerViewHeader` with team name/logo (env vars) and player photo; `StatsTab` with 4 stat cards + position breakdown; `MatchHistoryTab` with per-match rows, W/D/L coloring, position badges
+5. **Human-verified E2E** (05-05) — PLAY-01, PLAY-02, PLAY-03 confirmed working in live app
+
+### Decisions Made
+
+- Custom `HandlerInterceptor` (not Spring Security) for player token auth — keeps scope minimal, no auth framework overhead for v1
+- `FetchType.EAGER` on `PlayerAccessToken.player` — interceptor runs outside a transaction; lazy proxy would cause `LazyInitializationException`
+- V5 Flyway migration (not V2) — V2–V4 already existed from prior phases; auto-corrected during execution
+- `deleteByPlayerId + flush()` before insert — enforces one-token-per-player UNIQUE constraint at service level
+- Vite env vars (`VITE_TEAM_NAME`, `VITE_TEAM_LOGO_URL`) for team identity in player view — keeps it configurable without DB changes
+
+---
+
 ## v1.0 — Full Product (Shipped: 2026-03-08)
 
 **Phases:** 3 (Phases 2–4) | **Plans:** 20 | **Tasks:** ~60

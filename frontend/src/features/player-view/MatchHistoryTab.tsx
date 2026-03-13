@@ -1,22 +1,9 @@
-import type { MatchHistoryResponse, MatchEventEntry } from '@/api/playerView';
+import type { MatchHistoryResponse } from '@/api/playerView';
 
 function resultClass(result: string | null): string {
   if (result === 'W') return 'text-green-600';
   if (result === 'L') return 'text-red-600';
   return 'text-muted-foreground';
-}
-
-function formatEventType(ev: MatchEventEntry): string {
-  const labels: Record<string, string> = {
-    GOAL: 'Goal',
-    ASSIST: 'Assist',
-    YELLOW_CARD: 'Yellow card',
-    RED_CARD: 'Red card',
-    SUBSTITUTION_IN: 'Sub in',
-    SUBSTITUTION_OUT: 'Sub off',
-  };
-  const label = labels[ev.eventType] ?? ev.eventType.replace(/_/g, ' ');
-  return ev.minute != null ? `${ev.minute}' ${label}` : label;
 }
 
 export function MatchHistoryTab({ data }: { data: MatchHistoryResponse }) {
@@ -41,16 +28,20 @@ export function MatchHistoryTab({ data }: { data: MatchHistoryResponse }) {
             {new Date(match.matchDate).toLocaleDateString()}
           </p>
           <p className="text-xs">
-            {match.playerGoals}G · {match.playerAssists}A · {match.playerMinutes}min
+            {match.playerGoals} Goals · {match.playerAssists} Assists · {match.playerMinutes} Minutes
           </p>
-          {match.events.length > 0 && (
-            <ul className="flex flex-wrap gap-1 mt-1">
-              {match.events.map((ev, i) => (
-                <li key={i} className="text-xs bg-muted rounded px-2 py-0.5">
-                  {formatEventType(ev)}
-                </li>
+          {match.positionMinutes.length > 0 && (
+            <div className="flex flex-wrap gap-1 mt-1">
+              {match.positionMinutes.map((pm) => (
+                <span
+                  key={pm.position}
+                  className="inline-flex items-center gap-1 rounded-md border border-input bg-muted px-2 py-0.5 text-xs"
+                >
+                  <span className="font-medium">{pm.position}</span>
+                  <span className="tabular-nums text-muted-foreground">{pm.minutes}'</span>
+                </span>
               ))}
-            </ul>
+            </div>
           )}
         </li>
       ))}

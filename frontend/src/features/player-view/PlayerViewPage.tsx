@@ -34,7 +34,7 @@ export function PlayerViewPage() {
 
   return (
     <div className="min-h-screen bg-background">
-      <PlayerViewHeader playerName={player.name} jerseyNumber={player.jerseyNumber} />
+      <PlayerViewHeader playerName={player.name} jerseyNumber={player.jerseyNumber} photoUrl={player.photoUrl} />
       <main className="max-w-2xl mx-auto px-4 py-6">
         <Tabs defaultValue="stats">
           <TabsList>

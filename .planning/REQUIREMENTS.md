@@ -43,25 +43,23 @@
 
 ## Traceability
 
-*(Populated during roadmap creation)*
-
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| NAV-01 | — | Pending |
-| STAT-05 | — | Pending |
-| STAT-06 | — | Pending |
-| STAT-07 | — | Pending |
-| STAT-08 | — | Pending |
-| TOUR-04 | — | Pending |
-| TOUR-05 | — | Pending |
-| UX-01 | — | Pending |
-| IMPT-04 | — | Pending |
+| NAV-01 | Phase 6 | Pending |
+| STAT-05 | Phase 6 | Pending |
+| STAT-06 | Phase 6 | Pending |
+| STAT-07 | Phase 6 | Pending |
+| STAT-08 | Phase 6 | Pending |
+| TOUR-04 | Phase 6 | Pending |
+| UX-01 | Phase 6 | Pending |
+| TOUR-05 | Phase 7 | Pending |
+| IMPT-04 | Phase 8 | Pending |
 
 **Coverage:**
 - v1.2 requirements: 9 total
-- Mapped to phases: 0
-- Unmapped: 9 ⚠️
+- Mapped to phases: 9
+- Unmapped: 0 ✓
 
 ---
 *Requirements defined: 2026-03-12*
-*Last updated: 2026-03-12 after initial definition*
+*Last updated: 2026-03-12 — traceability populated after roadmap creation*

@@ -1,6 +1,6 @@
 # Roadmap: Futbold
 
-**Updated:** 2026-03-13
+**Updated:** 2026-03-12
 
 ---
 
@@ -9,6 +9,7 @@
 - ✅ **v0.1 Roster Management** — Phase 1 (shipped 2026-03-02)
 - ✅ **v1.0 Full Product** — Phases 2–4 (shipped 2026-03-08)
 - ✅ **v1.1 Player Views** — Phase 5 (shipped 2026-03-13)
+- 🚧 **v1.2 Polish & Enhancements** — Phases 6–8 (in progress)
 
 ---
 
@@ -54,6 +55,94 @@ See `.planning/milestones/v1.1-ROADMAP.md` for full phase details.
 
 ---
 
+### 🚧 v1.2 Polish & Enhancements (In Progress)
+
+**Milestone Goal:** Improve the stats experience, standardize cup round UX, add team branding to the nav, and add an import history log.
+
+#### Phase 6: Stats Enhancements
+
+**Goal**: Stats view and tournament data model are polished — new columns, position breakdown, correct labels, and team branding in the nav.
+**Depends on**: Phase 5
+**Requirements**: NAV-01, TOUR-04, STAT-05, STAT-06, STAT-07, STAT-08, UX-01
+**Success Criteria** (what must be TRUE):
+  1. Team name and logo appear in the manager nav bar, sourced from env vars
+  2. Stats table shows a Min/Game column with the correct value (total minutes ÷ games played) for each player
+  3. Tournament stats table shows a % Min column computed from games played × tournament game duration; game duration is configurable on the tournament create/edit form
+  4. A position breakdown table appears below the main stats table showing each player's % time per position with per-player gradient coloring, and it updates when the Season/Tournament tab changes
+  5. The label "Apps" no longer appears anywhere in the Stats or Player views — it reads "Games" throughout; match breakdown modal is wide enough that dates never wrap
+**Plans**: TBD
+
+Plans:
+- [ ] 06-01: TBD
+- [ ] 06-02: TBD
+- [ ] 06-03: TBD
+
+#### Phase 7: Cup Round UX
+
+**Goal**: Cup tournament match creation uses a structured round dropdown instead of free-text, with rounds unlocking dynamically as the bracket fills in.
+**Depends on**: Phase 5
+**Requirements**: TOUR-05
+**Success Criteria** (what must be TRUE):
+  1. Creating a match in a cup tournament shows a round dropdown (Round of 16, QF, SF, Final) instead of a free-text field
+  2. The Final option is always available; other rounds only appear once at least one match has already been assigned to that round
+  3. Existing matches with round values display correctly after the change
+**Plans**: TBD
+
+Plans:
+- [ ] 07-01: TBD
+
+#### Phase 8: Import History
+
+**Goal**: Manager can review a log of all past CSV imports — what was imported, when, which match it linked to, and how many rows were processed.
+**Depends on**: Phase 5
+**Requirements**: IMPT-04
+**Success Criteria** (what must be TRUE):
+  1. An import history page (or section) lists all past imports with import date, filename, linked match, and row count
+  2. The log is read-only — no delete, undo, or re-trigger actions are present
+  3. New imports performed after this phase append a record to the history automatically
+**Plans**: TBD
+
+Plans:
+- [ ] 08-01: TBD
+
+---
+
+## Phase Details
+
+### Phase 6: Stats Enhancements
+**Goal**: Stats view and tournament data model are polished — new columns, position breakdown, correct labels, and team branding in the nav.
+**Depends on**: Phase 5
+**Requirements**: NAV-01, TOUR-04, STAT-05, STAT-06, STAT-07, STAT-08, UX-01
+**Success Criteria** (what must be TRUE):
+  1. Team name and logo appear in the manager nav bar, sourced from env vars
+  2. Stats table shows a Min/Game column with the correct value (total minutes ÷ games played) for each player
+  3. Tournament stats table shows a % Min column computed from games played × tournament game duration; game duration is configurable on the tournament create/edit form
+  4. A position breakdown table appears below the main stats table showing each player's % time per position with per-player gradient coloring, and it updates when the Season/Tournament tab changes
+  5. The label "Apps" no longer appears anywhere in the Stats or Player views — it reads "Games" throughout; match breakdown modal is wide enough that dates never wrap
+**Plans**: TBD
+
+### Phase 7: Cup Round UX
+**Goal**: Cup tournament match creation uses a structured round dropdown instead of free-text, with rounds unlocking dynamically as the bracket fills in.
+**Depends on**: Phase 5
+**Requirements**: TOUR-05
+**Success Criteria** (what must be TRUE):
+  1. Creating a match in a cup tournament shows a round dropdown (Round of 16, QF, SF, Final) instead of a free-text field
+  2. The Final option is always available; other rounds only appear once at least one match has already been assigned to that round
+  3. Existing matches with round values display correctly after the change
+**Plans**: TBD
+
+### Phase 8: Import History
+**Goal**: Manager can review a log of all past CSV imports — what was imported, when, which match it linked to, and how many rows were processed.
+**Depends on**: Phase 5
+**Requirements**: IMPT-04
+**Success Criteria** (what must be TRUE):
+  1. An import history page (or section) lists all past imports with import date, filename, linked match, and row count
+  2. The log is read-only — no delete, undo, or re-trigger actions are present
+  3. New imports performed after this phase append a record to the history automatically
+**Plans**: TBD
+
+---
+
 ## Progress
 
 | Phase | Milestone | Plans | Status | Completed |
@@ -63,9 +152,13 @@ See `.planning/milestones/v1.1-ROADMAP.md` for full phase details.
 | 3 — Stats & Standings | v1.0 | 8/8 | ✓ Complete | 2026-03-07 |
 | 4 — CSV Import Pipeline | v1.0 | 3/3 | ✓ Complete | 2026-03-08 |
 | 5 — Player Views | v1.1 | 5/5 | ✓ Complete | 2026-03-13 |
+| 6 — Stats Enhancements | v1.2 | 0/TBD | Not started | - |
+| 7 — Cup Round UX | v1.2 | 0/TBD | Not started | - |
+| 8 — Import History | v1.2 | 0/TBD | Not started | - |
 
 ---
 *Roadmap created: 2026-02-27*
 *v0.1 archived: 2026-03-02*
 *v1.0 archived: 2026-03-08*
 *v1.1 archived: 2026-03-13*
+*v1.2 roadmap added: 2026-03-12*

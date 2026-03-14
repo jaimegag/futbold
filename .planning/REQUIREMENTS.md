@@ -7,7 +7,7 @@
 
 ### Navigation & Branding
 
-- [ ] **NAV-01**: Manager sees team name and logo in the navigation bar (sourced from existing `VITE_TEAM_NAME` and `VITE_TEAM_LOGO_URL` env vars)
+- [x] **NAV-01**: Manager sees team name and logo in the navigation bar (sourced from existing `VITE_TEAM_NAME` and `VITE_TEAM_LOGO_URL` env vars)
 
 ### Stats Enhancements
 
@@ -45,7 +45,7 @@
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| NAV-01 | Phase 6 | Pending |
+| NAV-01 | Phase 6 | Complete |
 | STAT-05 | Phase 6 | Complete |
 | STAT-06 | Phase 6 | Complete |
 | STAT-07 | Phase 6 | Complete |

@@ -2,14 +2,15 @@
 gsd_state_version: 1.0
 milestone: v1.2
 milestone_name: Polish & Enhancements
-current_plan: "06-02"
-status: in progress
-last_updated: "2026-03-14T20:21:21Z"
+status: executing
+last_updated: "2026-03-14T20:25:55.350Z"
+last_activity: 2026-03-14 — 06-01 completed
 progress:
   total_phases: 3
   completed_phases: 0
   total_plans: 3
-  completed_plans: 1
+  completed_plans: 2
+  percent: 10
 ---
 
 # Project State: Futbold
@@ -65,3 +66,5 @@ Progress: [█░░░░░░░░░] 10%
 - [06-01] gameDuration nullable in V6 migration (no NOT NULL/default) — user clears test data before migration
 - [06-01] pctMinutes null unless single-tournament filter active AND tournament has gameDuration set
 - [06-01] minPerGame always computed when appearances > 0, independent of tournament filter
+- [Phase 06-03]: Nav logo: h-10 w-auto object-contain (40px), env-var-driven same pattern as PlayerViewHeader
+- [Phase 06-03]: gameDuration defaults to 90 in tournament form; edit pre-fills from tournament data (null -> 90)

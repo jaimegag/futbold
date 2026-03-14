@@ -1,6 +1,6 @@
 # Roadmap: Futbold
 
-**Updated:** 2026-03-12
+**Updated:** 2026-03-14
 
 ---
 
@@ -70,12 +70,12 @@ See `.planning/milestones/v1.1-ROADMAP.md` for full phase details.
   3. Tournament stats table shows a % Min column computed from games played × tournament game duration; game duration is configurable on the tournament create/edit form
   4. A position breakdown table appears below the main stats table showing each player's % time per position with per-player gradient coloring, and it updates when the Season/Tournament tab changes
   5. The label "Apps" no longer appears anywhere in the Stats or Player views — it reads "Games" throughout; match breakdown modal is wide enough that dates never wrap
-**Plans**: TBD
+**Plans**: 3 plans
 
 Plans:
-- [ ] 06-01: TBD
-- [ ] 06-02: TBD
-- [ ] 06-03: TBD
+- [ ] 06-01-PLAN.md — Backend: game_duration migration + aggregate stats computed fields + position breakdown endpoint
+- [ ] 06-02-PLAN.md — Stats UI: column updates, rename, position breakdown table, dialog widen
+- [ ] 06-03-PLAN.md — Nav branding + tournament form game_duration field
 
 #### Phase 7: Cup Round UX
 
@@ -119,7 +119,7 @@ Plans:
   3. Tournament stats table shows a % Min column computed from games played × tournament game duration; game duration is configurable on the tournament create/edit form
   4. A position breakdown table appears below the main stats table showing each player's % time per position with per-player gradient coloring, and it updates when the Season/Tournament tab changes
   5. The label "Apps" no longer appears anywhere in the Stats or Player views — it reads "Games" throughout; match breakdown modal is wide enough that dates never wrap
-**Plans**: TBD
+**Plans**: 3 plans
 
 ### Phase 7: Cup Round UX
 **Goal**: Cup tournament match creation uses a structured round dropdown instead of free-text, with rounds unlocking dynamically as the bracket fills in.
@@ -152,7 +152,7 @@ Plans:
 | 3 — Stats & Standings | v1.0 | 8/8 | ✓ Complete | 2026-03-07 |
 | 4 — CSV Import Pipeline | v1.0 | 3/3 | ✓ Complete | 2026-03-08 |
 | 5 — Player Views | v1.1 | 5/5 | ✓ Complete | 2026-03-13 |
-| 6 — Stats Enhancements | v1.2 | 0/TBD | Not started | - |
+| 6 — Stats Enhancements | v1.2 | 0/3 | Not started | - |
 | 7 — Cup Round UX | v1.2 | 0/TBD | Not started | - |
 | 8 — Import History | v1.2 | 0/TBD | Not started | - |
 
@@ -162,3 +162,4 @@ Plans:
 *v1.0 archived: 2026-03-08*
 *v1.1 archived: 2026-03-13*
 *v1.2 roadmap added: 2026-03-12*
+*Phase 6 planned: 2026-03-14*

@@ -41,7 +41,7 @@ export function PlayerMatchBreakdownDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-2xl">
+      <DialogContent className="max-w-4xl">
         <DialogHeader>
           <DialogTitle>{playerName} — Match Breakdown</DialogTitle>
         </DialogHeader>
@@ -69,7 +69,7 @@ export function PlayerMatchBreakdownDialog({
               <table className="w-full text-sm border-collapse">
                 <thead>
                   <tr className="border-b text-muted-foreground text-xs">
-                    <th className="py-2 pr-3 text-left font-medium">Date</th>
+                    <th className="py-2 pr-3 text-left font-medium whitespace-nowrap min-w-[8rem]">Date</th>
                     <th className="py-2 pr-3 text-left font-medium">Opponent</th>
                     <th className="py-2 pr-3 text-right font-medium w-16">Goals</th>
                     <th className="py-2 pr-3 text-right font-medium w-16">Assists</th>
@@ -80,7 +80,7 @@ export function PlayerMatchBreakdownDialog({
                 <tbody className="divide-y">
                   {data.map(row => (
                     <tr key={row.statId} className="align-top">
-                      <td className="py-2 pr-3 tabular-nums">
+                      <td className="py-2 pr-3 tabular-nums whitespace-nowrap">
                         {format(parseISO(row.matchDate), 'dd MMM yyyy')}
                       </td>
                       <td className="py-2 pr-3">{row.opponent}</td>

@@ -46,4 +46,12 @@ export interface AggregateStat {
   goals: number;
   assists: number;
   minutesPlayed: number;
+  minPerGame: number | null;
+  pctMinutes: number | null;
+}
+
+export interface PlayerPositionBreakdown {
+  playerId: number;
+  playerName: string;
+  positionMinutes: { position: string; minutes: number }[];
 }

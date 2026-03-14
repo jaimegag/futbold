@@ -1,4 +1,4 @@
-import type { PlayerMatchStat, SaveStatsRequest, AggregateStat, MatchBreakdownRow } from '@/types/stats';
+import type { PlayerMatchStat, SaveStatsRequest, AggregateStat, MatchBreakdownRow, PlayerPositionBreakdown } from '@/types/stats';
 
 const BASE = '/api';
 
@@ -43,4 +43,17 @@ export const statsApi = {
 
   getPlayerStatBreakdown: (playerId: number): Promise<MatchBreakdownRow[]> =>
     fetch(`${BASE}/players/${playerId}/stats`).then(r => handleResponse<MatchBreakdownRow[]>(r)),
+
+  getPositionBreakdown: (params?: { tournamentId?: number; season?: string }): Promise<PlayerPositionBreakdown[]> => {
+    const query = params
+      ? new URLSearchParams(
+          Object.entries(params)
+            .filter(([, v]) => v != null)
+            .map(([k, v]) => [k, String(v)])
+        ).toString()
+      : '';
+    return fetch(`${BASE}/stats/position-breakdown${query ? '?' + query : ''}`).then(r =>
+      handleResponse<PlayerPositionBreakdown[]>(r)
+    );
+  },
 };

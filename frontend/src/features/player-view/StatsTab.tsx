@@ -5,7 +5,7 @@ export function StatsTab({ data }: { data: StatsResponse }) {
     <div className="space-y-6">
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         {[
-          { label: 'Appearances', value: data.appearances },
+          { label: 'Games', value: data.appearances },
           { label: 'Goals', value: data.goals },
           { label: 'Assists', value: data.assists },
           { label: 'Minutes', value: data.minutesPlayed },

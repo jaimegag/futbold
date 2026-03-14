@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import {
   useReactTable,
   getCoreRowModel,
@@ -12,35 +12,55 @@ import type { AggregateStat } from '@/types/stats';
 interface AggregateStatsTableProps {
   data: AggregateStat[];
   onRowClick: (playerId: number, playerName: string) => void;
+  showPctMinutes?: boolean;
 }
 
 const columnHelper = createColumnHelper<AggregateStat>();
 
-const columns = [
-  columnHelper.accessor('playerName', {
-    header: 'Player',
-    cell: info => info.getValue(),
-  }),
-  columnHelper.accessor('appearances', {
-    header: 'Apps',
-    cell: info => info.getValue(),
-  }),
-  columnHelper.accessor('goals', {
-    header: 'Goals',
-    cell: info => info.getValue(),
-  }),
-  columnHelper.accessor('assists', {
-    header: 'Assists',
-    cell: info => info.getValue(),
-  }),
-  columnHelper.accessor('minutesPlayed', {
-    header: 'Minutes',
-    cell: info => info.getValue(),
-  }),
-];
+function getColumns(showPctMinutes: boolean) {
+  const base = [
+    columnHelper.accessor('playerName', {
+      header: 'Player',
+      cell: info => info.getValue(),
+    }),
+    columnHelper.accessor('appearances', {
+      header: 'Games',
+      cell: info => info.getValue(),
+    }),
+    columnHelper.accessor('goals', {
+      header: 'Goals',
+      cell: info => info.getValue(),
+    }),
+    columnHelper.accessor('assists', {
+      header: 'Assists',
+      cell: info => info.getValue(),
+    }),
+    columnHelper.accessor('minutesPlayed', {
+      header: 'Minutes',
+      cell: info => info.getValue(),
+    }),
+    columnHelper.accessor('minPerGame', {
+      header: 'Min/Game',
+      cell: info => info.getValue() != null ? info.getValue()!.toFixed(1) : '—',
+    }),
+  ];
 
-export function AggregateStatsTable({ data, onRowClick }: AggregateStatsTableProps) {
+  if (showPctMinutes) {
+    base.push(
+      columnHelper.accessor('pctMinutes', {
+        header: '% Min',
+        cell: info => info.getValue() != null ? `${info.getValue()!.toFixed(1)}%` : '—',
+      })
+    );
+  }
+
+  return base;
+}
+
+export function AggregateStatsTable({ data, onRowClick, showPctMinutes }: AggregateStatsTableProps) {
   const [sorting, setSorting] = useState<SortingState>([{ id: 'goals', desc: true }]);
+
+  const columns = useMemo(() => getColumns(showPctMinutes ?? false), [showPctMinutes]);
 
   const table = useReactTable({
     data,

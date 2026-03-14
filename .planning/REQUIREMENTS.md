@@ -11,14 +11,14 @@
 
 ### Stats Enhancements
 
-- [ ] **STAT-05**: Stats table shows a "Min/Game" column (total minutes ÷ games played) for each player
-- [ ] **STAT-06**: Tournament stats table shows a "% Min" column — percentage of available minutes played per player, computed as `total_minutes ÷ (games_played × tournament.game_duration) × 100`
-- [ ] **STAT-07**: Stats view shows an additional position breakdown table below the existing stats table, with each player's % time per position shown with per-player gradient coloring; table updates when Season vs Tournament tab changes
+- [x] **STAT-05**: Stats table shows a "Min/Game" column (total minutes ÷ games played) for each player
+- [x] **STAT-06**: Tournament stats table shows a "% Min" column — percentage of available minutes played per player, computed as `total_minutes ÷ (games_played × tournament.game_duration) × 100`
+- [x] **STAT-07**: Stats view shows an additional position breakdown table below the existing stats table, with each player's % time per position shown with per-player gradient coloring; table updates when Season vs Tournament tab changes
 - [ ] **STAT-08**: "Apps" label is renamed to "Games" across the Stats view and the Player view
 
 ### Tournament Enhancements
 
-- [ ] **TOUR-04**: Manager can set game duration (in minutes) when creating or editing a tournament (used to calculate STAT-06)
+- [x] **TOUR-04**: Manager can set game duration (in minutes) when creating or editing a tournament (used to calculate STAT-06)
 - [ ] **TOUR-05**: Cup tournament match creation uses a round dropdown (Round of 16, Quarter-Final, Semi-Final, Final); available options are determined dynamically — a round only appears once at least one match has already been assigned to it, with Final always available as the starting point
 
 ### UX Fixes
@@ -46,11 +46,11 @@
 | Requirement | Phase | Status |
 |-------------|-------|--------|
 | NAV-01 | Phase 6 | Pending |
-| STAT-05 | Phase 6 | Pending |
-| STAT-06 | Phase 6 | Pending |
-| STAT-07 | Phase 6 | Pending |
+| STAT-05 | Phase 6 | Complete |
+| STAT-06 | Phase 6 | Complete |
+| STAT-07 | Phase 6 | Complete |
 | STAT-08 | Phase 6 | Pending |
-| TOUR-04 | Phase 6 | Pending |
+| TOUR-04 | Phase 6 | Complete |
 | UX-01 | Phase 6 | Pending |
 | TOUR-05 | Phase 7 | Pending |
 | IMPT-04 | Phase 8 | Pending |

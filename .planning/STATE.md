@@ -2,14 +2,14 @@
 gsd_state_version: 1.0
 milestone: v1.2
 milestone_name: Polish & Enhancements
-current_plan: Not started
-status: ready to plan
-last_updated: "2026-03-12T00:00:00.000Z"
+current_plan: "06-02"
+status: in progress
+last_updated: "2026-03-14T20:21:21Z"
 progress:
   total_phases: 3
   completed_phases: 0
-  total_plans: 0
-  completed_plans: 0
+  total_plans: 3
+  completed_plans: 1
 ---
 
 # Project State: Futbold
@@ -32,7 +32,7 @@ See: .planning/PROJECT.md (updated 2026-03-12)
 | 3 | Stats & Standings | ✓ Shipped (v1.0) | 8/8 — archived |
 | 4 | CSV Import Pipeline | ✓ Shipped (v1.0) | 3/3 — archived |
 | 5 | Player Views | ✓ Shipped (v1.1) | 5/5 — archived |
-| 6 | Stats Enhancements | Not started | TBD |
+| 6 | Stats Enhancements | In progress | 1/3 |
 | 7 | Cup Round UX | Not started | TBD |
 | 8 | Import History | Not started | TBD |
 
@@ -41,20 +41,27 @@ See: .planning/PROJECT.md (updated 2026-03-12)
 ## Current Phase: Phase 6 — Stats Enhancements
 
 Phase: 6 of 8 (Stats Enhancements)
-Plan: 0 of TBD
-Status: Ready to plan
-Last activity: 2026-03-12 — Roadmap created for v1.2
+Plan: 1 of 3
+Status: In progress
+Last activity: 2026-03-14 — 06-01 completed
 
-Progress: [░░░░░░░░░░] 0%
+Progress: [█░░░░░░░░░] 10%
 
 ---
 
 ## Accumulated Context
 
 - v1.1 shipped 2026-03-13: token-based read-only player access via UUID link
-- Flyway migrations: V1–V5 applied; next will be V6 (needed for IMPT-04 import history table)
+- Flyway migrations: V1–V6 applied; V6 adds game_duration INTEGER to tournaments (nullable, no default)
 - No Docker Desktop on dev machine — Testcontainers skip gracefully
 - Team identity env vars (VITE_TEAM_NAME, VITE_TEAM_LOGO_URL) already in use in player view; NAV-01 reuses these
-- TOUR-04 (game_duration on tournament) is a prerequisite within Phase 6 for STAT-06 (% Min column)
+- TOUR-04 done: gameDuration in Tournament entity/DTO/service; required field on create/update (@NotNull, @Min(1), @Max(120))
+- STAT-05/06/07 done: AggregateStatResponse has minPerGame + pctMinutes; GET /api/stats/position-breakdown live
 - `round` column on matches is nullable and currently free-text; Phase 7 standardizes it as an enum dropdown
 - Phase 7 and Phase 8 both depend only on Phase 5 — they can be planned/executed independently of each other
+
+## Decisions
+
+- [06-01] gameDuration nullable in V6 migration (no NOT NULL/default) — user clears test data before migration
+- [06-01] pctMinutes null unless single-tournament filter active AND tournament has gameDuration set
+- [06-01] minPerGame always computed when appearances > 0, independent of tournament filter

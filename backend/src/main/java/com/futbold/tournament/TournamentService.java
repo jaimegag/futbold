@@ -46,6 +46,7 @@ public class TournamentService {
             .season(req.season())
             .startDate(req.startDate())
             .endDate(req.endDate())
+            .gameDuration(req.gameDuration())
             .build();
         return toResponse(tournamentRepository.save(tournament));
     }
@@ -59,6 +60,7 @@ public class TournamentService {
         tournament.setSeason(req.season());
         tournament.setStartDate(req.startDate());
         tournament.setEndDate(req.endDate());
+        tournament.setGameDuration(req.gameDuration());
         return toResponse(tournamentRepository.save(tournament));
     }
 
@@ -334,7 +336,8 @@ public class TournamentService {
             t.getFormat().name(),
             t.getSeason(),
             t.getStartDate(),
-            t.getEndDate()
+            t.getEndDate(),
+            t.getGameDuration()
         );
     }
 

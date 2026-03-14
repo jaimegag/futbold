@@ -1,6 +1,9 @@
 package com.futbold.tournament;
 
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 
 import java.time.LocalDate;
@@ -14,7 +17,8 @@ public class TournamentDto {
         String format,
         String season,
         LocalDate startDate,
-        LocalDate endDate
+        LocalDate endDate,
+        Integer gameDuration
     ) {}
 
     public record CreateTournamentRequest(
@@ -22,7 +26,8 @@ public class TournamentDto {
         @NotBlank(message = "Format is required") String format,
         String season,
         LocalDate startDate,
-        LocalDate endDate
+        LocalDate endDate,
+        @NotNull(message = "Game duration is required") @Min(1) @Max(120) Integer gameDuration
     ) {}
 
     public record UpdateTournamentRequest(
@@ -30,7 +35,8 @@ public class TournamentDto {
         @NotBlank(message = "Format is required") String format,
         String season,
         LocalDate startDate,
-        LocalDate endDate
+        LocalDate endDate,
+        @NotNull(message = "Game duration is required") @Min(1) @Max(120) Integer gameDuration
     ) {}
 
     // Standings

@@ -34,6 +34,10 @@ const tournamentSchema = z.object({
     .regex(/^\d{4}-\d{2}-\d{2}$/, 'Invalid date')
     .optional()
     .or(z.literal('')),
+  gameDuration: z.number({ invalid_type_error: 'Game duration is required' })
+    .int('Must be a whole number')
+    .min(1, 'Min 1 minute')
+    .max(120, 'Max 120 minutes'),
 });
 
 type TournamentFormValues = z.infer<typeof tournamentSchema>;
@@ -51,7 +55,7 @@ export function TournamentForm({ open, onClose, editingTournament }: TournamentF
 
   const form = useForm<TournamentFormValues>({
     resolver: zodResolver(tournamentSchema),
-    defaultValues: { name: '', format: 'LEAGUE', season: '', startDate: '', endDate: '' },
+    defaultValues: { name: '', format: 'LEAGUE', season: '', startDate: '', endDate: '', gameDuration: 90 },
   });
 
   // Populate form when editing — open in deps ensures reset fires on re-open (CLAUDE.md)
@@ -63,9 +67,10 @@ export function TournamentForm({ open, onClose, editingTournament }: TournamentF
         season: editingTournament.season ?? '',
         startDate: editingTournament.startDate ?? '',
         endDate: editingTournament.endDate ?? '',
+        gameDuration: editingTournament.gameDuration ?? 90,
       });
     } else {
-      form.reset({ name: '', format: 'LEAGUE', season: '', startDate: '', endDate: '' });
+      form.reset({ name: '', format: 'LEAGUE', season: '', startDate: '', endDate: '', gameDuration: 90 });
     }
   }, [open, editingTournament, form]);
 
@@ -77,6 +82,7 @@ export function TournamentForm({ open, onClose, editingTournament }: TournamentF
       season: values.season === '' ? null : (values.season ?? null),
       startDate: values.startDate === '' ? null : (values.startDate ?? null),
       endDate: values.endDate === '' ? null : (values.endDate ?? null),
+      gameDuration: values.gameDuration,
     };
 
     try {
@@ -180,6 +186,27 @@ export function TournamentForm({ open, onClose, editingTournament }: TournamentF
                   <FormLabel>End Date (optional)</FormLabel>
                   <FormControl>
                     <Input type="date" {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+
+            <FormField
+              control={form.control}
+              name="gameDuration"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Game Duration (minutes)</FormLabel>
+                  <FormControl>
+                    <Input
+                      type="number"
+                      min={1}
+                      max={120}
+                      placeholder="e.g. 90"
+                      {...field}
+                      onChange={e => field.onChange(e.target.valueAsNumber)}
+                    />
                   </FormControl>
                   <FormMessage />
                 </FormItem>

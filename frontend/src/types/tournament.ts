@@ -5,6 +5,7 @@ export interface Tournament {
   season: string | null;
   startDate: string | null;  // ISO date "YYYY-MM-DD"
   endDate: string | null;    // ISO date "YYYY-MM-DD"
+  gameDuration: number | null;
 }
 
 export interface CreateTournamentDto {
@@ -13,6 +14,7 @@ export interface CreateTournamentDto {
   season?: string | null;
   startDate?: string | null;
   endDate?: string | null;
+  gameDuration: number;
 }
 
 export interface UpdateTournamentDto {
@@ -21,6 +23,7 @@ export interface UpdateTournamentDto {
   season?: string | null;
   startDate?: string | null;
   endDate?: string | null;
+  gameDuration: number;
 }
 
 export interface StandingsRow {

@@ -1,5 +1,8 @@
 import { NavLink } from 'react-router-dom';
 
+const teamName = import.meta.env.VITE_TEAM_NAME ?? 'Futbold';
+const logoUrl = import.meta.env.VITE_TEAM_LOGO_URL as string | undefined;
+
 const NAV_ITEMS = [
   { to: '/roster', label: 'Roster' },
   { to: '/tournaments', label: 'Tournaments' },
@@ -11,7 +14,12 @@ const NAV_ITEMS = [
 export function AppNav() {
   return (
     <nav className="border-b bg-background px-6 py-3 flex items-center gap-6">
-      <span className="font-bold text-lg mr-4">Futbold</span>
+      <div className="flex items-center gap-2 mr-4">
+        {logoUrl && (
+          <img src={logoUrl} alt={teamName} className="h-10 w-auto object-contain" />
+        )}
+        <span className="font-bold text-lg">{teamName}</span>
+      </div>
       <div className="flex gap-1">
         {NAV_ITEMS.map(({ to, label }) => (
           <NavLink

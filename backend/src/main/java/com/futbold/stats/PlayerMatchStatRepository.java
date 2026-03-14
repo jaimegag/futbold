@@ -40,6 +40,24 @@ public interface PlayerMatchStatRepository extends JpaRepository<PlayerMatchStat
     List<String> findDistinctSeasons();
 
     @Query("""
+            SELECT pmpm.stat.player.id,
+                   pmpm.stat.player.name,
+                   pmpm.position,
+                   SUM(pmpm.minutes)
+            FROM PlayerMatchPositionMinute pmpm
+            JOIN pmpm.stat pms
+            JOIN pms.match m
+            JOIN m.tournament t
+            WHERE (:tournamentId IS NULL OR m.tournament.id = :tournamentId)
+              AND (:season IS NULL OR t.season = :season)
+            GROUP BY pmpm.stat.player.id, pmpm.stat.player.name, pmpm.position
+            ORDER BY pmpm.stat.player.name ASC, SUM(pmpm.minutes) DESC
+            """)
+    List<Object[]> findPositionBreakdown(
+            @Param("tournamentId") Long tournamentId,
+            @Param("season") String season);
+
+    @Query("""
             SELECT pms FROM PlayerMatchStat pms
             JOIN FETCH pms.match m
             JOIN FETCH m.tournament t

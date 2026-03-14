@@ -23,6 +23,13 @@ public class AggregateStatsController {
         return statsService.getDistinctSeasons();
     }
 
+    @GetMapping("/api/stats/position-breakdown")
+    public List<StatsDto.PlayerPositionMinutesResponse> getPositionBreakdown(
+            @RequestParam(required = false) Long tournamentId,
+            @RequestParam(required = false) String season) {
+        return statsService.getPositionBreakdown(tournamentId, season);
+    }
+
     @GetMapping("/api/players/{playerId}/stats")
     public List<StatsDto.MatchBreakdownRowResponse> getPlayerStatBreakdown(
             @PathVariable Long playerId) {

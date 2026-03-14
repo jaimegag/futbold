@@ -4,14 +4,17 @@ import com.futbold.match.*;
 import com.futbold.player.Player;
 import com.futbold.player.PlayerRepository;
 import com.futbold.player.Position;
+import com.futbold.tournament.TournamentRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -27,6 +30,7 @@ public class StatsService {
     private final MatchSquadRepository matchSquadRepository;
     private final MatchRepository matchRepository;
     private final PlayerRepository playerRepository;
+    private final TournamentRepository tournamentRepository;
 
     // --- Read ---
 
@@ -215,14 +219,46 @@ public class StatsService {
 
     @Transactional(readOnly = true)
     public List<StatsDto.AggregateStatResponse> getAggregateStats(Long tournamentId, String season) {
+        Integer gameDuration = null;
+        if (tournamentId != null) {
+            gameDuration = tournamentRepository.findById(tournamentId)
+                    .map(t -> t.getGameDuration())
+                    .orElse(null);
+        }
+        final Integer gd = gameDuration;
         return statRepository.findAggregateStats(tournamentId, season).stream()
-                .map(row -> new StatsDto.AggregateStatResponse(
-                        (Long) row[0],
-                        (String) row[1],
-                        (Long) row[2],
-                        (Long) row[3],
-                        (Long) row[4],
-                        (Long) row[5]))
+                .map(row -> {
+                    long apps = (Long) row[2];
+                    long mins = (Long) row[5];
+                    Double minPerGame = apps > 0 ? (double) mins / apps : null;
+                    Double pctMinutes = (gd != null && gd > 0 && apps > 0)
+                            ? (double) mins / ((double) apps * gd) * 100.0
+                            : null;
+                    return new StatsDto.AggregateStatResponse(
+                            (Long) row[0], (String) row[1], apps, (Long) row[3], (Long) row[4], mins,
+                            minPerGame != null ? Math.round(minPerGame * 10.0) / 10.0 : null,
+                            pctMinutes != null ? Math.round(pctMinutes * 10.0) / 10.0 : null);
+                })
+                .collect(Collectors.toList());
+    }
+
+    @Transactional(readOnly = true)
+    public List<StatsDto.PlayerPositionMinutesResponse> getPositionBreakdown(Long tournamentId, String season) {
+        List<Object[]> rows = statRepository.findPositionBreakdown(tournamentId, season);
+        Map<Long, List<StatsDto.PositionMinuteResponse>> byPlayer = new LinkedHashMap<>();
+        Map<Long, String> playerNames = new LinkedHashMap<>();
+        for (Object[] row : rows) {
+            Long pid = (Long) row[0];
+            String name = (String) row[1];
+            String pos = (String) row[2];
+            long mins = (Long) row[3];
+            playerNames.putIfAbsent(pid, name);
+            byPlayer.computeIfAbsent(pid, k -> new ArrayList<>())
+                    .add(new StatsDto.PositionMinuteResponse(pos, (int) mins));
+        }
+        return byPlayer.entrySet().stream()
+                .map(e -> new StatsDto.PlayerPositionMinutesResponse(
+                        e.getKey(), playerNames.get(e.getKey()), e.getValue()))
                 .collect(Collectors.toList());
     }
 

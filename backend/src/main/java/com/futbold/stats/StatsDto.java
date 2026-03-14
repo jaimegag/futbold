@@ -34,7 +34,14 @@ public class StatsDto {
             long appearances,
             long goals,
             long assists,
-            long minutesPlayed) {}
+            long minutesPlayed,
+            Double minPerGame,
+            Double pctMinutes) {}
+
+    public record PlayerPositionMinutesResponse(
+            Long playerId,
+            String playerName,
+            List<PositionMinuteResponse> positionMinutes) {}
 
     public record MatchBreakdownRowResponse(
             Long statId,

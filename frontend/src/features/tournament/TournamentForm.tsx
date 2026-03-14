@@ -34,7 +34,7 @@ const tournamentSchema = z.object({
     .regex(/^\d{4}-\d{2}-\d{2}$/, 'Invalid date')
     .optional()
     .or(z.literal('')),
-  gameDuration: z.number({ invalid_type_error: 'Game duration is required' })
+  gameDuration: z.number({ error: 'Game duration is required' })
     .int('Must be a whole number')
     .min(1, 'Min 1 minute')
     .max(120, 'Max 120 minutes'),

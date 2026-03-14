@@ -4,6 +4,7 @@ import { statsApi } from '@/api/stats';
 import { tournamentsApi } from '@/api/tournaments';
 import { AggregateStatsTable } from './AggregateStatsTable';
 import { PlayerMatchBreakdownDialog } from './PlayerMatchBreakdownDialog';
+import { PositionBreakdownTable } from './PositionBreakdownTable';
 import {
   Select,
   SelectContent,
@@ -42,6 +43,18 @@ export function StatsPage() {
   const { data: tournaments = [] } = useQuery({
     queryKey: ['tournaments'],
     queryFn: tournamentsApi.getAll,
+  });
+
+  const { data: positionBreakdown = [] } = useQuery({
+    queryKey: ['position-breakdown', tab, selectedSeason, selectedTournamentId],
+    queryFn: () =>
+      statsApi.getPositionBreakdown(
+        tab === 'by-tournament'
+          ? { tournamentId: selectedTournamentId ?? undefined }
+          : tab === 'by-season'
+          ? { season: selectedSeason ?? undefined }
+          : undefined
+      ),
   });
 
   const tabs: { id: Tab; label: string }[] = [
@@ -117,10 +130,14 @@ export function StatsPage() {
       {isLoading ? (
         <p className="text-sm text-muted-foreground">Loading stats...</p>
       ) : (
-        <AggregateStatsTable
-          data={aggregateStats}
-          onRowClick={(id, name) => setBreakdownPlayer({ id, name })}
-        />
+        <>
+          <AggregateStatsTable
+            data={aggregateStats}
+            onRowClick={(id, name) => setBreakdownPlayer({ id, name })}
+            showPctMinutes={tab === 'by-tournament'}
+          />
+          <PositionBreakdownTable data={positionBreakdown} />
+        </>
       )}
 
       <PlayerMatchBreakdownDialog

@@ -33,7 +33,7 @@ export const tournamentsApi = {
 
   delete: (id: number): Promise<void> =>
     fetch(`${BASE}/tournaments/${id}`, { method: 'DELETE' })
-      .then(r => { if (!r.ok) throw new Error('Delete failed'); }),
+      .then(r => { if (!r.ok) return handleResponse<void>(r); }),
 
   getStandings: (tournamentId: number): Promise<StandingsResponse> =>
     fetch(`${BASE}/tournaments/${tournamentId}/standings`).then(r => handleResponse<StandingsResponse>(r)),

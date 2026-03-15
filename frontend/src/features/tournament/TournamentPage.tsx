@@ -25,7 +25,9 @@ export function TournamentPage() {
 
   const handleDelete = (tournament: Tournament) => {
     if (confirm(`Permanently delete "${tournament.name}"? This cannot be undone.`)) {
-      deleteTournament.mutate(tournament.id);
+      deleteTournament.mutate(tournament.id, {
+        onError: (err) => alert(err instanceof Error ? err.message : 'Failed to delete tournament.'),
+      });
     }
   };
 

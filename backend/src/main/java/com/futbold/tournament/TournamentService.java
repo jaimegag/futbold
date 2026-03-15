@@ -67,7 +67,13 @@ public class TournamentService {
     @Transactional
     public void delete(Long id) {
         findOrThrow(id);
-        tournamentRepository.deleteById(id);
+        try {
+            tournamentRepository.deleteById(id);
+            tournamentRepository.flush();
+        } catch (DataIntegrityViolationException e) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT,
+                    "Cannot delete tournament: it still has matches. Delete all matches first.");
+        }
     }
 
     // --- Standings ---

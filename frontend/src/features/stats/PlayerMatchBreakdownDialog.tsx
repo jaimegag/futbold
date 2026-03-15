@@ -89,7 +89,7 @@ export function PlayerMatchBreakdownDialog({
                       <td className="py-2 pr-3 text-right tabular-nums">{row.minutesPlayed}</td>
                       <td className="py-2">
                         <div className="flex flex-wrap gap-1">
-                          {row.positionMinutes.map(pm => (
+                          {row.positionMinutes.filter(pm => pm.minutes > 0).map(pm => (
                             <span key={pm.position} className="inline-flex items-center gap-0.5 rounded border border-input bg-muted px-1.5 py-0.5 text-xs">
                               <span className="font-medium">{pm.position}</span>
                               <span className="text-muted-foreground">{pm.minutes}'</span>

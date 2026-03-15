@@ -41,7 +41,7 @@ export function PlayerMatchBreakdownDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-5xl">
+      <DialogContent className="max-w-6xl">
         <DialogHeader>
           <DialogTitle>{playerName} — Match Breakdown</DialogTitle>
         </DialogHeader>

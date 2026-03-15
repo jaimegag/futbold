@@ -80,6 +80,13 @@ class MatchControllerIT {
             .getBody().id();
     }
 
+    private Long createCupTournament() {
+        var req = new TournamentDto.CreateTournamentRequest(
+            "Cup Test", "CUP", "2025-26", null, null, 90);
+        return restTemplate.postForEntity(tournamentUrl(), req, TournamentDto.TournamentResponse.class)
+            .getBody().id();
+    }
+
     private Long createPlayer(String name, int jersey) {
         var req = new PlayerDto.CreatePlayerRequest(name, jersey, Set.of("ST"));
         return restTemplate.postForEntity(playerUrl(), req, PlayerDto.PlayerResponse.class)
@@ -322,6 +329,85 @@ class MatchControllerIT {
         var getResponse = restTemplate.exchange(
             matchUrl() + "/" + matchId, HttpMethod.GET, null, Map.class);
         assertThat(getResponse.getStatusCode()).isEqualTo(HttpStatus.NOT_FOUND);
+    }
+
+    @Test
+    @SuppressWarnings("unchecked")
+    void createMatch_cupRoundStored() {
+        Long cupId = createCupTournament();
+
+        var req = Map.of(
+            "tournamentId", cupId,
+            "matchDate", "2025-05-10",
+            "opponent", "FC Test",
+            "round", "QUARTER_FINAL"
+        );
+        var response = restTemplate.postForEntity(matchUrl(), req, Map.class);
+
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.CREATED);
+        assertThat(response.getBody()).isNotNull();
+        assertThat(response.getBody().get("round")).isEqualTo("QUARTER_FINAL");
+    }
+
+    @Test
+    @SuppressWarnings("unchecked")
+    void createMatch_invalidRound_returns400() {
+        Long cupId = createCupTournament();
+
+        var req = Map.of(
+            "tournamentId", cupId,
+            "matchDate", "2025-05-10",
+            "opponent", "FC Test",
+            "round", "FINALS"
+        );
+        var response = restTemplate.postForEntity(matchUrl(), req, Map.class);
+
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
+    }
+
+    @Test
+    @SuppressWarnings("unchecked")
+    void updateMatch_cupRoundUpdated() {
+        Long cupId = createCupTournament();
+
+        var createReq = Map.of(
+            "tournamentId", cupId,
+            "matchDate", "2025-05-10",
+            "opponent", "FC Test",
+            "round", "SEMI_FINAL"
+        );
+        var createResp = restTemplate.postForEntity(matchUrl(), createReq, Map.class);
+        assertThat(createResp.getStatusCode()).isEqualTo(HttpStatus.CREATED);
+        Long matchId = ((Number) createResp.getBody().get("id")).longValue();
+
+        var updateReq = Map.of(
+            "matchDate", "2025-05-10",
+            "opponent", "FC Test",
+            "round", "FINAL"
+        );
+        var updateResp = restTemplate.exchange(
+            matchUrl() + "/" + matchId, HttpMethod.PUT,
+            new HttpEntity<>(updateReq), Map.class);
+
+        assertThat(updateResp.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(updateResp.getBody().get("round")).isEqualTo("FINAL");
+    }
+
+    @Test
+    @SuppressWarnings("unchecked")
+    void createMatch_cupRoundNull_accepted() {
+        Long cupId = createCupTournament();
+
+        var req = new java.util.HashMap<String, Object>();
+        req.put("tournamentId", cupId);
+        req.put("matchDate", "2025-05-10");
+        req.put("opponent", "FC Test");
+        req.put("round", null);
+
+        var response = restTemplate.postForEntity(matchUrl(), req, Map.class);
+
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.CREATED);
+        assertThat(response.getBody().get("round")).isNull();
     }
 
     @Test

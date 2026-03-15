@@ -1,6 +1,6 @@
 # Roadmap: Futbold
 
-**Updated:** 2026-03-14
+**Updated:** 2026-03-15
 
 ---
 
@@ -79,17 +79,19 @@ Plans:
 
 #### Phase 7: Cup Round UX
 
-**Goal**: Cup tournament match creation uses a structured round dropdown instead of free-text, with rounds unlocking dynamically as the bracket fills in.
+**Goal**: Cup tournament match creation uses a structured round dropdown (Round of 16, Quarter-Final, Semi-Final, Final) instead of free-text; field is hidden for LEAGUE tournaments; all 4 rounds always available.
 **Depends on**: Phase 5
 **Requirements**: TOUR-05
 **Success Criteria** (what must be TRUE):
-  1. Creating a match in a cup tournament shows a round dropdown (Round of 16, QF, SF, Final) instead of a free-text field
-  2. The Final option is always available; other rounds only appear once at least one match has already been assigned to that round
-  3. Existing matches with round values display correctly after the change
-**Plans**: TBD
+  1. Creating a match in a cup tournament shows a round dropdown (Round of 16, Quarter-Final, Semi-Final, Final) instead of a free-text field
+  2. All 4 round options are always shown; no dynamic unlocking logic
+  3. Round field is hidden entirely for LEAGUE tournaments; optional even for CUP
+  4. Existing match display is unaffected (round stored as enum string in DB)
+**Plans**: 2 plans
 
 Plans:
-- [ ] 07-01: TBD
+- [ ] 07-01-PLAN.md — Backend: CupRound enum + V7 Flyway migration + Match entity/DTO/service + integration tests
+- [ ] 07-02-PLAN.md — Frontend: match.ts type narrowing + MatchForm conditional round Select + human verify
 
 #### Phase 8: Import History
 
@@ -122,14 +124,15 @@ Plans:
 **Plans**: 3 plans
 
 ### Phase 7: Cup Round UX
-**Goal**: Cup tournament match creation uses a structured round dropdown instead of free-text, with rounds unlocking dynamically as the bracket fills in.
+**Goal**: Cup tournament match creation uses a structured round dropdown (Round of 16, Quarter-Final, Semi-Final, Final) instead of free-text; field is hidden for LEAGUE tournaments; all 4 rounds always available.
 **Depends on**: Phase 5
 **Requirements**: TOUR-05
 **Success Criteria** (what must be TRUE):
-  1. Creating a match in a cup tournament shows a round dropdown (Round of 16, QF, SF, Final) instead of a free-text field
-  2. The Final option is always available; other rounds only appear once at least one match has already been assigned to that round
-  3. Existing matches with round values display correctly after the change
-**Plans**: TBD
+  1. Creating a match in a cup tournament shows a round dropdown (Round of 16, Quarter-Final, Semi-Final, Final) instead of a free-text field
+  2. All 4 round options are always shown; no dynamic unlocking logic
+  3. Round field is hidden entirely for LEAGUE tournaments; optional even for CUP
+  4. Existing match display is unaffected (round stored as enum string in DB)
+**Plans**: 2 plans
 
 ### Phase 8: Import History
 **Goal**: Manager can review a log of all past CSV imports — what was imported, when, which match it linked to, and how many rows were processed.
@@ -152,8 +155,8 @@ Plans:
 | 3 — Stats & Standings | v1.0 | 8/8 | ✓ Complete | 2026-03-07 |
 | 4 — CSV Import Pipeline | v1.0 | 3/3 | ✓ Complete | 2026-03-08 |
 | 5 — Player Views | v1.1 | 5/5 | ✓ Complete | 2026-03-13 |
-| 6 — Stats Enhancements | 2/3 | In Progress|  | - |
-| 7 — Cup Round UX | v1.2 | 0/TBD | Not started | - |
+| 6 — Stats Enhancements | v1.2 | 1/3 | In Progress | - |
+| 7 — Cup Round UX | v1.2 | 0/2 | Not started | - |
 | 8 — Import History | v1.2 | 0/TBD | Not started | - |
 
 ---
@@ -163,3 +166,4 @@ Plans:
 *v1.1 archived: 2026-03-13*
 *v1.2 roadmap added: 2026-03-12*
 *Phase 6 planned: 2026-03-14*
+*Phase 7 planned: 2026-03-15*

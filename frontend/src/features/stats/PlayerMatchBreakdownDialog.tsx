@@ -41,7 +41,7 @@ export function PlayerMatchBreakdownDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-4xl">
+      <DialogContent className="max-w-5xl">
         <DialogHeader>
           <DialogTitle>{playerName} — Match Breakdown</DialogTitle>
         </DialogHeader>
@@ -74,7 +74,7 @@ export function PlayerMatchBreakdownDialog({
                     <th className="py-2 pr-3 text-right font-medium w-16">Goals</th>
                     <th className="py-2 pr-3 text-right font-medium w-16">Assists</th>
                     <th className="py-2 pr-3 text-right font-medium w-20">Minutes</th>
-                    <th className="py-2 text-left font-medium">Positions</th>
+                    <th className="py-2 text-left font-medium min-w-[11rem]">Positions</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y">

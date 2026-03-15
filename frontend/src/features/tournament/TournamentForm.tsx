@@ -55,7 +55,7 @@ export function TournamentForm({ open, onClose, editingTournament }: TournamentF
 
   const form = useForm<TournamentFormValues>({
     resolver: zodResolver(tournamentSchema),
-    defaultValues: { name: '', format: 'LEAGUE', season: '', startDate: '', endDate: '', gameDuration: 90 },
+    defaultValues: { name: '', format: 'LEAGUE', season: '', startDate: '', endDate: '', gameDuration: 60 },
   });
 
   // Populate form when editing — open in deps ensures reset fires on re-open (CLAUDE.md)

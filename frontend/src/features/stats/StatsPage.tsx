@@ -23,18 +23,6 @@ export function StatsPage() {
     null
   );
 
-  const { data: aggregateStats = [], isLoading } = useQuery({
-    queryKey: ['aggregate-stats', tab, selectedSeason, selectedTournamentId],
-    queryFn: () =>
-      statsApi.getAggregateStats(
-        tab === 'by-tournament'
-          ? { tournamentId: selectedTournamentId ?? undefined }
-          : tab === 'by-season'
-          ? { season: selectedSeason ?? undefined }
-          : undefined
-      ),
-  });
-
   const { data: seasons = [] } = useQuery({
     queryKey: ['stats-seasons'],
     queryFn: statsApi.getSeasons,
@@ -45,14 +33,30 @@ export function StatsPage() {
     queryFn: tournamentsApi.getAll,
   });
 
+  const sortedSeasons = [...seasons].sort((a, b) => b.localeCompare(a));
+  const effectiveSeason = selectedSeason ?? (sortedSeasons[0] ?? null);
+  const effectiveTournamentId = selectedTournamentId ?? (tournaments[0]?.id ?? null);
+
+  const { data: aggregateStats = [], isLoading } = useQuery({
+    queryKey: ['aggregate-stats', tab, effectiveSeason, effectiveTournamentId],
+    queryFn: () =>
+      statsApi.getAggregateStats(
+        tab === 'by-tournament'
+          ? { tournamentId: effectiveTournamentId ?? undefined }
+          : tab === 'by-season'
+          ? { season: effectiveSeason ?? undefined }
+          : undefined
+      ),
+  });
+
   const { data: positionBreakdown = [] } = useQuery({
-    queryKey: ['position-breakdown', tab, selectedSeason, selectedTournamentId],
+    queryKey: ['position-breakdown', tab, effectiveSeason, effectiveTournamentId],
     queryFn: () =>
       statsApi.getPositionBreakdown(
         tab === 'by-tournament'
-          ? { tournamentId: selectedTournamentId ?? undefined }
+          ? { tournamentId: effectiveTournamentId ?? undefined }
           : tab === 'by-season'
-          ? { season: selectedSeason ?? undefined }
+          ? { season: effectiveSeason ?? undefined }
           : undefined
       ),
   });
@@ -89,14 +93,14 @@ export function StatsPage() {
       {tab === 'by-season' && (
         <div className="mb-4">
           <Select
-            value={selectedSeason ?? ''}
+            value={effectiveSeason ?? ''}
             onValueChange={v => setSelectedSeason(v || null)}
           >
             <SelectTrigger className="w-48">
               <SelectValue placeholder="Select season" />
             </SelectTrigger>
             <SelectContent>
-              {seasons.map(s => (
+              {sortedSeasons.map(s => (
                 <SelectItem key={s} value={s}>
                   {s}
                 </SelectItem>
@@ -110,7 +114,7 @@ export function StatsPage() {
       {tab === 'by-tournament' && (
         <div className="mb-4">
           <Select
-            value={selectedTournamentId != null ? String(selectedTournamentId) : ''}
+            value={effectiveTournamentId != null ? String(effectiveTournamentId) : ''}
             onValueChange={v => setSelectedTournamentId(v ? Number(v) : null)}
           >
             <SelectTrigger className="w-64">
@@ -134,6 +138,7 @@ export function StatsPage() {
           <AggregateStatsTable
             data={aggregateStats}
             onRowClick={(id, name) => setBreakdownPlayer({ id, name })}
+            showMinPerGame={tab === 'by-tournament'}
             showPctMinutes={tab === 'by-tournament'}
           />
           <PositionBreakdownTable data={positionBreakdown} />

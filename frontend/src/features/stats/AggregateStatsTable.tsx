@@ -12,13 +12,14 @@ import type { AggregateStat } from '@/types/stats';
 interface AggregateStatsTableProps {
   data: AggregateStat[];
   onRowClick: (playerId: number, playerName: string) => void;
+  showMinPerGame?: boolean;
   showPctMinutes?: boolean;
 }
 
 const columnHelper = createColumnHelper<AggregateStat>();
 
-function getColumns(showPctMinutes: boolean) {
-  const base = [
+function getColumns(showMinPerGame: boolean, showPctMinutes: boolean) {
+  return [
     columnHelper.accessor('playerName', {
       header: 'Player',
       cell: info => info.getValue(),
@@ -39,28 +40,29 @@ function getColumns(showPctMinutes: boolean) {
       header: 'Minutes',
       cell: info => info.getValue(),
     }),
-    columnHelper.accessor('minPerGame', {
-      header: 'Min/Game',
-      cell: info => info.getValue() != null ? info.getValue()!.toFixed(1) : '—',
-    }),
+    ...(showMinPerGame
+      ? [
+          columnHelper.accessor('minPerGame', {
+            header: 'Min/Game',
+            cell: info => info.getValue() != null ? info.getValue()!.toFixed(1) : '—',
+          }),
+        ]
+      : []),
+    ...(showPctMinutes
+      ? [
+          columnHelper.accessor('pctMinutes', {
+            header: '% Min',
+            cell: info => info.getValue() != null ? `${info.getValue()!.toFixed(1)}%` : '—',
+          }),
+        ]
+      : []),
   ];
-
-  if (showPctMinutes) {
-    base.push(
-      columnHelper.accessor('pctMinutes', {
-        header: '% Min',
-        cell: info => info.getValue() != null ? `${info.getValue()!.toFixed(1)}%` : '—',
-      })
-    );
-  }
-
-  return base;
 }
 
-export function AggregateStatsTable({ data, onRowClick, showPctMinutes }: AggregateStatsTableProps) {
+export function AggregateStatsTable({ data, onRowClick, showMinPerGame, showPctMinutes }: AggregateStatsTableProps) {
   const [sorting, setSorting] = useState<SortingState>([{ id: 'goals', desc: true }]);
 
-  const columns = useMemo(() => getColumns(showPctMinutes ?? false), [showPctMinutes]);
+  const columns = useMemo(() => getColumns(showMinPerGame ?? false, showPctMinutes ?? false), [showMinPerGame, showPctMinutes]);
 
   const table = useReactTable({
     data,

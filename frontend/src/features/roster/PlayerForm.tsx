@@ -14,7 +14,7 @@ import { PositionBadge } from './PositionBadge';
 import { useCreatePlayer, useUpdatePlayer, useUploadPhoto } from './usePlayerMutations';
 import type { Player } from '@/types/player';
 
-const POSITIONS = ['GK', 'CB', 'LB', 'RB', 'CDM', 'CM', 'CAM', 'LW', 'RW', 'ST'] as const;
+const POSITIONS = ['GK', 'CB', 'LB', 'RB', 'CDM', 'CM', 'CAM', 'LM', 'RM', 'ST'] as const;
 
 // Use z.number() (not z.coerce.number()) so the Zod v4 input type stays `number`,
 // which satisfies react-hook-form's FieldValues constraint. The HTML input uses

@@ -4,7 +4,7 @@ const POSITION_GROUP: Record<string, 'gk' | 'def' | 'mid' | 'fwd'> = {
   GK: 'gk',
   CB: 'def', LB: 'def', RB: 'def',
   CDM: 'mid', CM: 'mid', CAM: 'mid',
-  LW: 'fwd', RW: 'fwd', ST: 'fwd',
+  LM: 'mid', RM: 'mid', ST: 'fwd',
 };
 
 // Tailwind classes for each group — color values per user decision (GK=yellow, def=blue, mid=green, fwd=red)

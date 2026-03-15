@@ -53,7 +53,7 @@ class PlayerControllerIT {
 
     @Test
     void createPlayer_returnsCreatedWithId() {
-        var req = new PlayerDto.CreatePlayerRequest("Alice Smith", 10, Set.of("ST", "LW"));
+        var req = new PlayerDto.CreatePlayerRequest("Alice Smith", 10, Set.of("ST", "LM"));
         var response = restTemplate.postForEntity(baseUrl(), req, PlayerDto.PlayerResponse.class);
 
         assertThat(response.getStatusCode()).isEqualTo(HttpStatus.CREATED);

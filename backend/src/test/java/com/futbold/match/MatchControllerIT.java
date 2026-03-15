@@ -75,7 +75,7 @@ class MatchControllerIT {
 
     private Long createTournament() {
         var req = new TournamentDto.CreateTournamentRequest(
-            "Liga Test", "LEAGUE", "2025-26", null, null);
+            "Liga Test", "LEAGUE", "2025-26", null, null, 90);
         return restTemplate.postForEntity(tournamentUrl(), req, TournamentDto.TournamentResponse.class)
             .getBody().id();
     }

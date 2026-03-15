@@ -12,7 +12,7 @@ provides:
   - "AppNav team branding from VITE_TEAM_NAME and VITE_TEAM_LOGO_URL env vars"
   - "Tournament create/edit form with required gameDuration field (1–120 min integer)"
 affects:
-  - "06-stats-enhancements (checkpoint pending human verification)"
+  - "06-stats-enhancements (complete)"
 
 # Tech tracking
 tech-stack:
@@ -30,7 +30,7 @@ key-files:
 
 key-decisions:
   - "Nav logo h-10 w-auto object-contain — 40px height, aspect-ratio preserved"
-  - "gameDuration defaults to 90 in form (common game length); edit pre-fills from tournament data"
+  - "gameDuration defaults to 60 in form (post-checkpoint feedback); edit pre-fills from tournament data"
   - "z.number() not z.coerce.number() per CLAUDE.md (RHF v5 + Zod v4 compat)"
 
 patterns-established:
@@ -52,7 +52,7 @@ completed: 2026-03-14
 - **Duration:** ~2 min
 - **Started:** 2026-03-14T20:23:33Z
 - **Completed:** 2026-03-14T20:25:07Z
-- **Tasks:** 2 of 3 (Task 3 is a human-verify checkpoint — awaiting user approval)
+- **Tasks:** 3 of 3 (Task 3 human-verify checkpoint approved)
 - **Files modified:** 3
 
 ## Accomplishments
@@ -68,7 +68,7 @@ Each task was committed atomically:
 1. **Task 1: Nav branding** - `13f7132` (feat)
 2. **Task 2: gameDuration in tournament types and form** - `4bf9a23` (feat)
 
-**Plan metadata:** pending (after human checkpoint)
+**Task 3: Human-verify checkpoint** — approved by user
 
 ## Files Created/Modified
 
@@ -85,7 +85,9 @@ Each task was committed atomically:
 
 ## Deviations from Plan
 
-None - plan executed exactly as written.
+- **Zod v4 error key:** `invalid_type_error` → `error` in TournamentForm schema (plan used v3 key; fixed in `77b4493`)
+- **Default gameDuration:** Changed from 90 to 60 per user feedback during checkpoint review (`0eae21c`)
+- **Post-checkpoint UX fixes (shared with 06-02):** Stats selectors auto-select first entry, seasons sorted descending (`0eae21c`)
 
 ## Issues Encountered
 
@@ -97,8 +99,8 @@ Optional: Set `VITE_TEAM_NAME` and `VITE_TEAM_LOGO_URL` in `frontend/.env.local`
 
 ## Next Phase Readiness
 
-- Awaiting human verification of nav branding and tournament gameDuration form (checkpoint Task 3)
-- Once approved, Phase 6 Plan 3 is complete and Phase 6 can close
+- Human checkpoint approved — plan complete
+- Phase 6 all plans delivered
 
 ---
 *Phase: 06-stats-enhancements*

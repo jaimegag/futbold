@@ -17,6 +17,7 @@ import { Button } from '@/components/ui/button';
 import { tournamentsApi } from '@/api/tournaments';
 import { TOURNAMENTS_KEY } from '@/features/tournament/useTournamentMutations';
 import { useCreateMatch, useUpdateMatch } from './useMatchMutations';
+import { CUP_ROUNDS, type CupRound } from '@/types/match';
 import type { Match } from '@/types/match';
 
 const matchSchema = z.object({
@@ -25,7 +26,7 @@ const matchSchema = z.object({
   opponent: z.string().min(1, 'Opponent is required').max(200),
   venue: z.string().max(200).optional().or(z.literal('')),
   homeAway: z.enum(['HOME', 'AWAY', 'none']).optional(),
-  round: z.string().max(100).optional().or(z.literal('')),
+  round: z.enum(['none', ...CUP_ROUNDS]).optional(),
 });
 
 type MatchFormValues = z.infer<typeof matchSchema>;
@@ -54,9 +55,13 @@ export function MatchForm({ open, onClose, editingMatch }: MatchFormProps) {
       opponent: '',
       venue: '',
       homeAway: 'none',
-      round: '',
+      round: 'none',
     },
   });
+
+  const selectedTournamentId = form.watch('tournamentId');
+  const selectedTournament = tournaments.find(t => t.id === selectedTournamentId);
+  const isCup = selectedTournament?.format === 'CUP';
 
   // Populate form when editing — open in deps ensures reset fires on re-open (CLAUDE.md)
   useEffect(() => {
@@ -67,7 +72,7 @@ export function MatchForm({ open, onClose, editingMatch }: MatchFormProps) {
         opponent: editingMatch.opponent,
         venue: editingMatch.venue ?? '',
         homeAway: (editingMatch.homeAway as 'HOME' | 'AWAY' | null) ?? 'none',
-        round: editingMatch.round ?? '',
+        round: (editingMatch.round as CupRound | null) ?? 'none',
       });
     } else {
       form.reset({
@@ -76,7 +81,7 @@ export function MatchForm({ open, onClose, editingMatch }: MatchFormProps) {
         opponent: '',
         venue: '',
         homeAway: 'none',
-        round: '',
+        round: 'none',
       });
     }
   }, [open, editingMatch, form]);
@@ -89,7 +94,7 @@ export function MatchForm({ open, onClose, editingMatch }: MatchFormProps) {
       opponent: values.opponent,
       venue: values.venue === '' ? null : (values.venue ?? null),
       homeAway: (values.homeAway === 'none' || values.homeAway == null ? null : values.homeAway) as 'HOME' | 'AWAY' | null,
-      round: values.round === '' ? null : (values.round ?? null),
+      round: isCup ? (values.round === 'none' || !values.round ? null : values.round as CupRound) : null,
     };
 
     try {
@@ -216,19 +221,32 @@ export function MatchForm({ open, onClose, editingMatch }: MatchFormProps) {
               )}
             />
 
-            <FormField
-              control={form.control}
-              name="round"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Round (optional)</FormLabel>
-                  <FormControl>
-                    <Input placeholder="e.g. Semi-Final" {...field} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
+            {isCup && (
+              <FormField
+                control={form.control}
+                name="round"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Round (optional)</FormLabel>
+                    <Select onValueChange={field.onChange} value={field.value ?? 'none'}>
+                      <FormControl>
+                        <SelectTrigger>
+                          <SelectValue placeholder="Select round..." />
+                        </SelectTrigger>
+                      </FormControl>
+                      <SelectContent>
+                        <SelectItem value="none">—</SelectItem>
+                        <SelectItem value="ROUND_OF_16">Round of 16</SelectItem>
+                        <SelectItem value="QUARTER_FINAL">Quarter-Final</SelectItem>
+                        <SelectItem value="SEMI_FINAL">Semi-Final</SelectItem>
+                        <SelectItem value="FINAL">Final</SelectItem>
+                      </SelectContent>
+                    </Select>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            )}
 
             <DialogFooter>
               <Button type="button" variant="outline" onClick={onClose} disabled={isPending}>

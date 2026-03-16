@@ -1,6 +1,6 @@
 # Roadmap: Futbold
 
-**Updated:** 2026-03-15
+**Updated:** 2026-03-16
 
 ---
 
@@ -102,10 +102,11 @@ Plans:
   1. An import history page (or section) lists all past imports with import date, filename, linked match, and row count
   2. The log is read-only — no delete, undo, or re-trigger actions are present
   3. New imports performed after this phase append a record to the history automatically
-**Plans**: TBD
+**Plans**: 2 plans
 
 Plans:
-- [ ] 08-01: TBD
+- [ ] 08-01-PLAN.md — Backend: V9 import_log migration + ImportLog entity/repo/DTO/controller + confirm() hook point
+- [ ] 08-02-PLAN.md — Frontend: ImportLogEntry type + API + ImportHistoryTable component + ImportPage wiring + verify
 
 ---
 
@@ -142,7 +143,7 @@ Plans:
   1. An import history page (or section) lists all past imports with import date, filename, linked match, and row count
   2. The log is read-only — no delete, undo, or re-trigger actions are present
   3. New imports performed after this phase append a record to the history automatically
-**Plans**: TBD
+**Plans**: 2 plans
 
 ---
 
@@ -156,8 +157,8 @@ Plans:
 | 4 — CSV Import Pipeline | v1.0 | 3/3 | ✓ Complete | 2026-03-08 |
 | 5 — Player Views | v1.1 | 5/5 | ✓ Complete | 2026-03-13 |
 | 6 — Stats Enhancements | v1.2 | 1/3 | In Progress | - |
-| 7 — Cup Round UX | 2/2 | Complete   | 2026-03-16 | - |
-| 8 — Import History | v1.2 | 0/TBD | Not started | - |
+| 7 — Cup Round UX | v1.2 | 2/2 | Complete | 2026-03-16 |
+| 8 — Import History | v1.2 | 0/2 | Not started | - |
 
 ---
 *Roadmap created: 2026-02-27*
@@ -167,3 +168,4 @@ Plans:
 *v1.2 roadmap added: 2026-03-12*
 *Phase 6 planned: 2026-03-14*
 *Phase 7 planned: 2026-03-15*
+*Phase 8 planned: 2026-03-16*

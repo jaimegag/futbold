@@ -3,14 +3,14 @@ gsd_state_version: 1.0
 milestone: v1.2
 milestone_name: Polish & Enhancements
 status: executing
-last_updated: "2026-03-16T04:21:19.764Z"
-last_activity: 2026-03-16 — 07-02 completed
+last_updated: "2026-03-16T16:16:18.888Z"
+last_activity: 2026-03-16 — 08-01 completed
 progress:
   total_phases: 3
   completed_phases: 2
-  total_plans: 5
-  completed_plans: 5
-  percent: 13
+  total_plans: 7
+  completed_plans: 7
+  percent: 92
 ---
 
 # Project State: Futbold
@@ -35,18 +35,18 @@ See: .planning/PROJECT.md (updated 2026-03-12)
 | 5 | Player Views | ✓ Shipped (v1.1) | 5/5 — archived |
 | 6 | Stats Enhancements | In progress | 1/3 |
 | 7 | Cup Round UX | In progress | 1/TBD |
-| 8 | Import History | Not started | TBD |
+| 8 | Import History | In progress | 1/TBD |
 
 ---
 
-## Current Phase: Phase 7 — Cup Round UX
+## Current Phase: Phase 8 — Import History
 
-Phase: 7 of 8 (Cup Round UX)
-Plan: 2 of TBD
+Phase: 8 of 8 (Import History)
+Plan: 1 of TBD
 Status: In progress
-Last activity: 2026-03-16 — 07-02 completed
+Last activity: 2026-03-16 — 08-01 completed
 
-Progress: [█░░░░░░░░░] 13%
+Progress: [█████████░] 92%
 
 ---
 
@@ -60,6 +60,7 @@ Progress: [█░░░░░░░░░] 13%
 - STAT-05/06/07 done: AggregateStatResponse has minPerGame + pctMinutes; GET /api/stats/position-breakdown live
 - TOUR-05 done: CupRound enum (ROUND_OF_16, QUARTER_FINAL, SEMI_FINAL, FINAL); Match.round typed as CupRound; Jackson returns 400 for unknown values; V8 migration with chk_matches_round
 - Phase 7 and Phase 8 both depend only on Phase 5 — they can be planned/executed independently of each other
+- IMPT-04 done: import_log table (V9 migration); GET /api/import-log live; CsvImportService.confirm() writes log row; filename in ConfirmRequest
 
 ## Decisions
 
@@ -72,3 +73,5 @@ Progress: [█░░░░░░░░░] 13%
 - [07-01] MatchResponse keeps String round serialized via .name() — no breaking change to API consumers
 - [07-02] 'none' sentinel used for round Select empty state (consistent with homeAway Select pattern)
 - [07-02] Round normalization in onSubmit only — no useEffect to clear when tournament changes
+- [Phase 08-01]: filename carried in ConfirmRequest JSON body so frontend has it at confirm time
+- [Phase 08-01]: ON DELETE SET NULL on match_id FK — import log row persists even if match is deleted

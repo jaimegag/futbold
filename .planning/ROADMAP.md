@@ -158,7 +158,7 @@ Plans:
 | 5 — Player Views | v1.1 | 5/5 | ✓ Complete | 2026-03-13 |
 | 6 — Stats Enhancements | v1.2 | 1/3 | In Progress | - |
 | 7 — Cup Round UX | v1.2 | 2/2 | Complete | 2026-03-16 |
-| 8 — Import History | v1.2 | 0/2 | Not started | - |
+| 8 — Import History | 1/2 | In Progress|  | - |
 
 ---
 *Roadmap created: 2026-02-27*

@@ -27,7 +27,7 @@
 
 ### Import History
 
-- [ ] **IMPT-04**: Manager can view a read-only import history log showing import date, filename, linked match, and number of player rows processed for each past CSV import
+- [x] **IMPT-04**: Manager can view a read-only import history log showing import date, filename, linked match, and number of player rows processed for each past CSV import
 
 ## Future Requirements
 
@@ -53,7 +53,7 @@
 | TOUR-04 | Phase 6 | Complete |
 | UX-01 | Phase 6 | Complete |
 | TOUR-05 | Phase 7 | Complete |
-| IMPT-04 | Phase 8 | Pending |
+| IMPT-04 | Phase 8 | Complete |
 
 **Coverage:**
 - v1.2 requirements: 9 total

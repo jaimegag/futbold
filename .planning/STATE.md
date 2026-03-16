@@ -3,14 +3,14 @@ gsd_state_version: 1.0
 milestone: v1.2
 milestone_name: Polish & Enhancements
 status: executing
-last_updated: "2026-03-15T04:44:07.943Z"
-last_activity: 2026-03-14 — 06-01 completed
+last_updated: "2026-03-15T23:01:00Z"
+last_activity: 2026-03-15 — 07-01 completed
 progress:
   total_phases: 3
   completed_phases: 1
-  total_plans: 3
-  completed_plans: 3
-  percent: 10
+  total_plans: 4
+  completed_plans: 4
+  percent: 13
 ---
 
 # Project State: Futbold
@@ -34,31 +34,31 @@ See: .planning/PROJECT.md (updated 2026-03-12)
 | 4 | CSV Import Pipeline | ✓ Shipped (v1.0) | 3/3 — archived |
 | 5 | Player Views | ✓ Shipped (v1.1) | 5/5 — archived |
 | 6 | Stats Enhancements | In progress | 1/3 |
-| 7 | Cup Round UX | Not started | TBD |
+| 7 | Cup Round UX | In progress | 1/TBD |
 | 8 | Import History | Not started | TBD |
 
 ---
 
-## Current Phase: Phase 6 — Stats Enhancements
+## Current Phase: Phase 7 — Cup Round UX
 
-Phase: 6 of 8 (Stats Enhancements)
-Plan: 1 of 3
+Phase: 7 of 8 (Cup Round UX)
+Plan: 1 of TBD
 Status: In progress
-Last activity: 2026-03-14 — 06-01 completed
+Last activity: 2026-03-15 — 07-01 completed
 
-Progress: [█░░░░░░░░░] 10%
+Progress: [█░░░░░░░░░] 13%
 
 ---
 
 ## Accumulated Context
 
 - v1.1 shipped 2026-03-13: token-based read-only player access via UUID link
-- Flyway migrations: V1–V6 applied; V6 adds game_duration INTEGER to tournaments (nullable, no default)
+- Flyway migrations: V1–V8 applied; V8 adds CHECK constraint on matches.round
 - No Docker Desktop on dev machine — Testcontainers skip gracefully
 - Team identity env vars (VITE_TEAM_NAME, VITE_TEAM_LOGO_URL) already in use in player view; NAV-01 reuses these
 - TOUR-04 done: gameDuration in Tournament entity/DTO/service; required field on create/update (@NotNull, @Min(1), @Max(120))
 - STAT-05/06/07 done: AggregateStatResponse has minPerGame + pctMinutes; GET /api/stats/position-breakdown live
-- `round` column on matches is nullable and currently free-text; Phase 7 standardizes it as an enum dropdown
+- TOUR-05 done: CupRound enum (ROUND_OF_16, QUARTER_FINAL, SEMI_FINAL, FINAL); Match.round typed as CupRound; Jackson returns 400 for unknown values; V8 migration with chk_matches_round
 - Phase 7 and Phase 8 both depend only on Phase 5 — they can be planned/executed independently of each other
 
 ## Decisions
@@ -68,3 +68,5 @@ Progress: [█░░░░░░░░░] 10%
 - [06-01] minPerGame always computed when appearances > 0, independent of tournament filter
 - [Phase 06-03]: Nav logo: h-10 w-auto object-contain (40px), env-var-driven same pattern as PlayerViewHeader
 - [Phase 06-03]: gameDuration defaults to 90 in tournament form; edit pre-fills from tournament data (null -> 90)
+- [07-01] Jackson enum deserialization auto-returns 400 for unknown round values — no manual parse helper in service
+- [07-01] MatchResponse keeps String round serialized via .name() — no breaking change to API consumers

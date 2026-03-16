@@ -19,7 +19,7 @@
 ### Tournament Enhancements
 
 - [x] **TOUR-04**: Manager can set game duration (in minutes) when creating or editing a tournament (used to calculate STAT-06)
-- [ ] **TOUR-05**: Cup tournament match creation uses a round dropdown (Round of 16, Quarter-Final, Semi-Final, Final); available options are determined dynamically — a round only appears once at least one match has already been assigned to it, with Final always available as the starting point
+- [x] **TOUR-05**: Cup tournament match creation uses a round dropdown (Round of 16, Quarter-Final, Semi-Final, Final); available options are determined dynamically — a round only appears once at least one match has already been assigned to it, with Final always available as the starting point
 
 ### UX Fixes
 
@@ -52,7 +52,7 @@
 | STAT-08 | Phase 6 | Complete |
 | TOUR-04 | Phase 6 | Complete |
 | UX-01 | Phase 6 | Complete |
-| TOUR-05 | Phase 7 | Pending |
+| TOUR-05 | Phase 7 | Complete |
 | IMPT-04 | Phase 8 | Pending |
 
 **Coverage:**

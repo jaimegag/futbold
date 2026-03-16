@@ -1,4 +1,4 @@
-import type { ParseResponse, ConfirmRequest, ConfirmResponse } from '@/types/import';
+import type { ParseResponse, ConfirmRequest, ConfirmResponse, ImportLogEntry } from '@/types/import';
 
 const BASE = '/api';
 
@@ -26,4 +26,7 @@ export const importsApi = {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(req),
     }).then(r => handleResponse<ConfirmResponse>(r)),
+
+  listLog: (): Promise<ImportLogEntry[]> =>
+    fetch(`${BASE}/import-log`).then(r => handleResponse<ImportLogEntry[]>(r)),
 };

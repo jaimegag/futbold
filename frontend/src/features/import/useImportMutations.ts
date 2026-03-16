@@ -28,6 +28,7 @@ export function useConfirmImport() {
       queryClient.invalidateQueries({ queryKey: ['stats', data.matchId] });
       queryClient.invalidateQueries({ queryKey: ['events', data.matchId] });
       queryClient.invalidateQueries({ queryKey: ['squad', data.matchId] });
+      queryClient.invalidateQueries({ queryKey: ['import-log'] });
     },
   });
 }

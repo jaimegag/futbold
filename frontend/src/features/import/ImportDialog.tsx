@@ -162,6 +162,7 @@ export function ImportDialog({ open, onOpenChange }: Props) {
       players,
       goals,
       subs,
+      filename: file?.name ?? '',
     };
 
     confirmMutation.mutate(req, {

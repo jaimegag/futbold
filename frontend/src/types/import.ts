@@ -83,10 +83,19 @@ export interface ConfirmRequest {
   players: MappedPlayerDto[];
   goals: ParsedGoalDto[];
   subs: ParsedSubDto[];
+  filename: string;   // original CSV filename for import log
 }
 
 export interface ConfirmResponse {
   matchId: number;
   statsWritten: number;
   eventsWritten: number;
+}
+
+export interface ImportLogEntry {
+  id: number;
+  importedAt: string;   // ISO-8601 instant
+  filename: string;
+  rowCount: number;
+  matchLabel: string | null;
 }

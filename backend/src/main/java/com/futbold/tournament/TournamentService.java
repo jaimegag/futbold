@@ -213,7 +213,7 @@ public class TournamentService {
         // Track earliest date per round (from our matches only — external matches have no date)
         Map<String, LocalDate> earliestDateByRound = ourMatches.stream()
                 .collect(Collectors.toMap(
-                        Match::getRound,
+                        m -> m.getRound().name(),
                         Match::getMatchDate,
                         (d1, d2) -> d1.isBefore(d2) ? d1 : d2));
 
@@ -222,7 +222,7 @@ public class TournamentService {
                 new java.util.LinkedHashMap<>();
 
         for (Match m : ourMatches) {
-            String round = m.getRound();
+            String round = m.getRound().name();
             boolean isHome = m.getHomeAway() != null &&
                     m.getHomeAway().name().equals("HOME");
             String homeTeam = isHome ? "Us" : m.getOpponent();

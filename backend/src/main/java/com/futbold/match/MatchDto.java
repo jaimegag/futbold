@@ -29,14 +29,14 @@ public class MatchDto {
             @NotBlank String opponent,
             String venue,
             String homeAway,
-            String round) {} // venue, homeAway, and round optional
+            CupRound round) {} // venue, homeAway, and round optional
 
     public record UpdateMatchRequest(
             @NotNull LocalDate matchDate,
             @NotBlank String opponent,
             String venue,
             String homeAway,
-            String round) {}
+            CupRound round) {}
 
     public record UpdateScoreRequest(
             @NotNull Integer goalsFor,

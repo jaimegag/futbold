@@ -254,7 +254,7 @@ public class MatchService {
             m.getStatus().name(),
             m.getGoalsFor(),
             m.getGoalsAgainst(),
-            m.getRound(),
+            m.getRound() != null ? m.getRound().name() : null,
             deriveResult(m));
     }
 

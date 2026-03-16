@@ -44,7 +44,8 @@ public class Match {
     private Integer goalsAgainst;
 
     @Column(name = "round")
-    private String round;
+    @Enumerated(EnumType.STRING)
+    private CupRound round;
 
     @Column(name = "created_at", updatable = false)
     private LocalDateTime createdAt;

@@ -1,3 +1,6 @@
+export const CUP_ROUNDS = ['ROUND_OF_16', 'QUARTER_FINAL', 'SEMI_FINAL', 'FINAL'] as const;
+export type CupRound = typeof CUP_ROUNDS[number];
+
 export interface Match {
   id: number;
   tournamentId: number;
@@ -9,7 +12,7 @@ export interface Match {
   status: 'SCHEDULED' | 'COMPLETED' | 'CANCELLED';
   goalsFor: number | null;
   goalsAgainst: number | null;
-  round: string | null;
+  round: CupRound | null;
   result: 'W' | 'D' | 'L' | null;  // derived at read time, never stored
 }
 
@@ -40,7 +43,7 @@ export interface CreateMatchDto {
   opponent: string;
   venue?: string | null;
   homeAway?: 'HOME' | 'AWAY' | null;
-  round?: string | null;
+  round?: CupRound | null;
 }
 
 export interface UpdateMatchDto {
@@ -48,7 +51,7 @@ export interface UpdateMatchDto {
   opponent: string;
   venue?: string | null;
   homeAway?: 'HOME' | 'AWAY' | null;
-  round?: string | null;
+  round?: CupRound | null;
 }
 
 export interface UpdateScoreDto {

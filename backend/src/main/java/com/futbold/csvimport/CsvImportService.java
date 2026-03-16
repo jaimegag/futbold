@@ -29,6 +29,7 @@ public class CsvImportService {
     private final MatchSquadRepository matchSquadRepository;
     private final PlayerMatchPositionMinuteRepository posMinRepository;
     private final MatchEventRepository matchEventRepository;
+    private final ImportLogRepository importLogRepository;
 
     public CsvImportDto.ParseResponse parse(MultipartFile file, String mode, Long matchId) {
         // 1. Read CSV lines
@@ -165,7 +166,7 @@ public class CsvImportService {
     }
 
     @Transactional
-    public CsvImportDto.ConfirmResponse confirm(CsvImportDto.ConfirmRequest req) {
+    public CsvImportDto.ConfirmResponse confirm(CsvImportDto.ConfirmRequest req, String originalFilename) {
         // 1. Validate re-import consent
         if ("attach".equals(req.mode()) && req.matchId() != null) {
             boolean isReimport = statRepository.existsByMatchIdAndSource(req.matchId(), "CSV_IMPORT");
@@ -316,6 +317,15 @@ public class CsvImportService {
             matchEventRepository.save(event);
             eventsWritten++;
         }
+
+        // Write import log record
+        ImportLog logEntry = ImportLog.builder()
+            .importedAt(java.time.Instant.now())
+            .filename(originalFilename != null ? originalFilename : "unknown.csv")
+            .rowCount(req.players().size())
+            .match(match)
+            .build();
+        importLogRepository.save(logEntry);
 
         return new CsvImportDto.ConfirmResponse(matchId, statsWritten, eventsWritten);
     }

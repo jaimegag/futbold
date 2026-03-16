@@ -69,7 +69,8 @@ public class CsvImportDto {
             boolean confirmOverwrite,  // true if manager confirmed re-import warning
             List<MappedPlayerDto> players, // resolved player stats
             List<ParsedGoalDto> goals,     // resolved goal events (CSV names already resolved to IDs)
-            List<ParsedSubDto> subs        // resolved sub events
+            List<ParsedSubDto> subs,       // resolved sub events
+            String filename            // original CSV filename for the import log
     ) {}
 
     public record MappedPlayerDto(

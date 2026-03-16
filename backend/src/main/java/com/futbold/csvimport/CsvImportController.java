@@ -24,6 +24,6 @@ public class CsvImportController {
     @PostMapping("/confirm")
     public ResponseEntity<CsvImportDto.ConfirmResponse> confirm(
             @RequestBody CsvImportDto.ConfirmRequest req) {
-        return ResponseEntity.ok(csvImportService.confirm(req));
+        return ResponseEntity.ok(csvImportService.confirm(req, req.filename()));
     }
 }

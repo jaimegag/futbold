@@ -156,7 +156,7 @@ Plans:
 | 4 — CSV Import Pipeline | v1.0 | 3/3 | ✓ Complete | 2026-03-08 |
 | 5 — Player Views | v1.1 | 5/5 | ✓ Complete | 2026-03-13 |
 | 6 — Stats Enhancements | v1.2 | 1/3 | In Progress | - |
-| 7 — Cup Round UX | 1/2 | In Progress|  | - |
+| 7 — Cup Round UX | 2/2 | Complete   | 2026-03-16 | - |
 | 8 — Import History | v1.2 | 0/TBD | Not started | - |
 
 ---

@@ -3,13 +3,13 @@ gsd_state_version: 1.0
 milestone: v1.2
 milestone_name: Polish & Enhancements
 status: executing
-last_updated: "2026-03-15T23:01:00Z"
-last_activity: 2026-03-15 — 07-01 completed
+last_updated: "2026-03-16T02:44:38Z"
+last_activity: 2026-03-16 — 07-02 completed
 progress:
   total_phases: 3
   completed_phases: 1
   total_plans: 4
-  completed_plans: 4
+  completed_plans: 5
   percent: 13
 ---
 
@@ -42,9 +42,9 @@ See: .planning/PROJECT.md (updated 2026-03-12)
 ## Current Phase: Phase 7 — Cup Round UX
 
 Phase: 7 of 8 (Cup Round UX)
-Plan: 1 of TBD
+Plan: 2 of TBD
 Status: In progress
-Last activity: 2026-03-15 — 07-01 completed
+Last activity: 2026-03-16 — 07-02 completed
 
 Progress: [█░░░░░░░░░] 13%
 
@@ -70,3 +70,5 @@ Progress: [█░░░░░░░░░] 13%
 - [Phase 06-03]: gameDuration defaults to 90 in tournament form; edit pre-fills from tournament data (null -> 90)
 - [07-01] Jackson enum deserialization auto-returns 400 for unknown round values — no manual parse helper in service
 - [07-01] MatchResponse keeps String round serialized via .name() — no breaking change to API consumers
+- [07-02] 'none' sentinel used for round Select empty state (consistent with homeAway Select pattern)
+- [07-02] Round normalization in onSubmit only — no useEffect to clear when tournament changes

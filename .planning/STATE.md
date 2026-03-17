@@ -3,14 +3,14 @@ gsd_state_version: 1.0
 milestone: v1.2
 milestone_name: Polish & Enhancements
 status: executing
-last_updated: "2026-03-16T16:16:18.888Z"
-last_activity: 2026-03-16 — 08-01 completed
+last_updated: "2026-03-16T19:32:33.552Z"
+last_activity: 2026-03-16 — 08-02 completed
 progress:
   total_phases: 3
-  completed_phases: 2
-  total_plans: 7
-  completed_plans: 7
-  percent: 92
+  completed_phases: 3
+  total_plans: 8
+  completed_plans: 8
+  percent: 100
 ---
 
 # Project State: Futbold
@@ -35,18 +35,18 @@ See: .planning/PROJECT.md (updated 2026-03-12)
 | 5 | Player Views | ✓ Shipped (v1.1) | 5/5 — archived |
 | 6 | Stats Enhancements | In progress | 1/3 |
 | 7 | Cup Round UX | In progress | 1/TBD |
-| 8 | Import History | In progress | 1/TBD |
+| 8 | Import History | Complete | 2/2 |
 
 ---
 
 ## Current Phase: Phase 8 — Import History
 
 Phase: 8 of 8 (Import History)
-Plan: 1 of TBD
-Status: In progress
-Last activity: 2026-03-16 — 08-01 completed
+Plan: 2 of 2
+Status: Complete
+Last activity: 2026-03-16 — 08-02 completed
 
-Progress: [█████████░] 92%
+Progress: [██████████] 100%
 
 ---
 
@@ -61,6 +61,7 @@ Progress: [█████████░] 92%
 - TOUR-05 done: CupRound enum (ROUND_OF_16, QUARTER_FINAL, SEMI_FINAL, FINAL); Match.round typed as CupRound; Jackson returns 400 for unknown values; V8 migration with chk_matches_round
 - Phase 7 and Phase 8 both depend only on Phase 5 — they can be planned/executed independently of each other
 - IMPT-04 done: import_log table (V9 migration); GET /api/import-log live; CsvImportService.confirm() writes log row; filename in ConfirmRequest
+- Phase 8 complete: ImportHistoryTable on ImportPage shows all past imports; @Transactional(readOnly=true) on controller list() fixes lazy-load; cache invalidated on confirm
 
 ## Decisions
 
@@ -75,3 +76,4 @@ Progress: [█████████░] 92%
 - [07-02] Round normalization in onSubmit only — no useEffect to clear when tournament changes
 - [Phase 08-01]: filename carried in ConfirmRequest JSON body so frontend has it at confirm time
 - [Phase 08-01]: ON DELETE SET NULL on match_id FK — import log row persists even if match is deleted
+- [Phase 08-02]: Plain HTML table chosen over TanStack Table for read-only import log — no sorting/filtering/actions needed

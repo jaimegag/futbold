@@ -153,13 +153,52 @@ Living retrospective — one section per milestone, cross-milestone trends at bo
 
 ---
 
+## Milestone: v1.2 — Polish & Enhancements
+
+**Shipped:** 2026-03-19
+**Phases:** 3 (6–8) | **Plans:** 7 | **Files:** 73 | **Timeline:** 2026-03-14 → 2026-03-16
+
+### What Was Built
+
+1. Stats table gains Min/Game and % Min computed columns; position breakdown table with per-player red gradient coloring
+2. Tournament game duration field (V6 migration + form) powers the % Min computation
+3. Team name and logo displayed in manager nav bar via existing `VITE_TEAM_NAME`/`VITE_TEAM_LOGO_URL` env vars
+4. "Apps" renamed to "Games" throughout; match breakdown modal widened to max-w-5xl
+5. Cup round structured dropdown (Round of 16 → Final) on MatchForm — conditional on CUP format, hidden for LEAGUE
+6. Import history log: V9 migration + ImportLog entity + `GET /api/import-log` + read-only `ImportHistoryTable` on ImportPage
+
+### What Worked
+
+- **Phase independence:** Phases 7 and 8 both depend only on Phase 5 — they were planned/executed independently in parallel without blocking each other
+- **Existing pattern reuse:** Nav branding reused `import.meta.env` pattern already established in `PlayerViewHeader.tsx`; sentinel `'none'` for CupRound Select reused the homeAway pattern
+- **Checkpoint quality:** The Phase 06 checkpoint surfaced real feedback (modal too narrow, Min/Game column placement) before it became tech debt
+
+### What Was Inefficient
+
+- **Modal width iteration:** UX-01 required 7 commits to find the right modal width (`max-w-4xl` → `max-w-5xl`, then 6 CSS overrides for the narrower dialog variant). Better upfront context on target viewport would have saved back-and-forth
+- **LazyInitializationException:** `ImportLogController.list()` threw a `LazyInitializationException` at runtime — caught at verification rather than planning. The lazy-load risk for `@ManyToOne` associations accessed outside transactions should be a standard planning checklist item
+
+### Key Lessons
+
+- When a controller maps lazy-loaded associations in a stream, add `@Transactional(readOnly=true)` by default — don't wait for the runtime exception
+- Plain `<table>` (not TanStack Table) is the right call for read-only log-style data — avoid the abstraction when there's no sorting/filtering need
+- `form.watch()` for conditional field visibility is cleaner than `useEffect` to clear fields — Phase 7 pattern worth carrying forward
+
+### Cost Observations
+
+- Model mix: 100% sonnet (balanced profile)
+- Sessions: 3 (plan, execute phases 6–8, complete-milestone)
+- Notable: 3 phases in 2 calendar days; Phase 06 checkpoint feedback loop added ~1 day of refinement
+
+---
+
 ## Cross-Milestone Trends
 
-| Metric | v0.1 | v1.0 | v1.1 |
-|--------|------|------|------|
-| UAT pass rate (first run) | 8/12 (67%) | n/a (no formal UAT) | 1 bug caught (LazyInit) |
-| Gap closure plans needed | 3 | 0 | 0 |
-| Avg plan duration | ~5 min | ~8 min | ~7 min |
-| Phases | 1 | 3 | 1 |
-| Plans | 6 | 20 | 5 |
-| Files changed | 78 | 113 | 40 |
+| Metric | v0.1 | v1.0 | v1.1 | v1.2 |
+|--------|------|------|------|------|
+| UAT pass rate (first run) | 8/12 (67%) | n/a (no formal UAT) | 1 bug caught (LazyInit) | 1 bug caught (LazyInit on new controller) |
+| Gap closure plans needed | 3 | 0 | 0 | 0 |
+| Avg plan duration | ~5 min | ~8 min | ~7 min | ~8 min |
+| Phases | 1 | 3 | 1 | 3 |
+| Plans | 6 | 20 | 5 | 7 |
+| Files changed | 78 | 113 | 40 | 73 |

@@ -4,7 +4,7 @@
 
 A web application for a soccer team manager/coach to organize their team — managing the roster, planning tournaments and matches, tracking results, player stats, and season standings — with stats flowing in automatically from SubTime CSV exports. Players can view their own stats and results via a private read-only link.
 
-**Current state (v1.2):** Full product shipped. Manager runs the entire season (roster → tournaments → matches → stats, CSV import) and can share read-only player links. Active development: polish pass — stats enhancements, cup round UX, import history, team branding in nav.
+**Current state (v1.2):** Full product shipped with polish. Manager runs the entire season (roster → tournaments → matches → stats, CSV import) and can share read-only player links. Stats view has Min/Game, % Min, and position breakdown. Cup matches use a structured round dropdown. Team branding in nav. Import history log tracks all CSV imports.
 
 ## Core Value
 
@@ -28,31 +28,16 @@ A manager can run their entire team — roster to results — in one place, with
 - ✓ App displays live league standings and cup knockout brackets — v1.0 (TOUR-02, TOUR-03)
 - ✓ Manager can import a SubTime CSV file to populate match stats with preview and conflict handling — v1.0 (IMPT-01, IMPT-02, IMPT-03)
 - ✓ Players can view their own stats and match history via read-only private link — v1.1 (PLAY-01, PLAY-02, PLAY-03)
-
-## Current Milestone: v1.2 Polish & Enhancements
-
-**Goal:** Improve the stats experience, fix cup tournament UX, add team branding to the nav bar, and add import history.
-
-**Target features:**
-- Team name and logo in the manager navigation bar (env vars)
-- Stats table: Min/Game column and position % breakdown table
-- Tournament stats: % of available minutes played (with configurable game duration)
-- Rename "Apps" → "Games" across stats and player view
-- Cup round dropdown (dynamic by matches entered)
-- Match breakdown modal UX fix (wider, date never wraps)
-- Read-only CSV import history log
+- ✓ Manager sees team name and logo in the navigation bar — v1.2 (NAV-01)
+- ✓ Stats table shows Min/Game and % Min columns; position breakdown table with per-player gradient — v1.2 (STAT-05, STAT-06, STAT-07)
+- ✓ "Apps" renamed to "Games" across Stats and Player views; match breakdown modal widened — v1.2 (STAT-08, UX-01)
+- ✓ Manager can set game duration on tournaments (powers % Min) — v1.2 (TOUR-04)
+- ✓ Cup match creation uses structured round dropdown; hidden for LEAGUE — v1.2 (TOUR-05)
+- ✓ Read-only import history log shows every CSV import with date, filename, match, and row count — v1.2 (IMPT-04)
 
 ### Active
 
-- [ ] NAV-01: Manager sees team name and logo in the navigation bar
-- [ ] STAT-05: Stats table shows a "Min/Game" column (total minutes ÷ games played)
-- [ ] STAT-06: Tournament stats table shows a "% Min" column (total minutes ÷ (games played × tournament game duration))
-- [ ] STAT-07: Stats view shows an additional position breakdown table below the existing stats table, with % time per position per player, with per-player gradient coloring; updates per Season/Tournament tab
-- [ ] STAT-08: "Apps" renamed to "Games" across Stats view and Player view
-- [ ] TOUR-04: Manager can set game duration (in minutes) when creating or editing a tournament
-- [ ] TOUR-05: Cup tournament match creation uses a round dropdown (Round of 16, QF, SF, Final); available options expand as matches are assigned to each round
-- [ ] UX-01: Match breakdown modal is wider with a date column wide enough that dates never wrap
-- [ ] IMPT-04: Manager can view a read-only import history log (import date, filename, linked match, rows processed)
+*(None — planning next milestone)*
 
 ### Out of Scope
 
@@ -66,11 +51,11 @@ A manager can run their entire team — roster to results — in one place, with
 
 ## Context
 
-**Codebase state (v1.1):**
+**Codebase state (v1.2):**
 - Spring Boot 3 + React 19 + Postgres 16 + Vite + TanStack Query + shadcn/ui
-- All 9 DB tables in V1 Flyway migration; V2–V4 (events, stats, source column); V5 (player_access_tokens UNIQUE constraint)
+- 9 Flyway migrations applied (V1–V9); V6 adds game_duration to tournaments; V7 renames LW/RW positions; V8 adds CupRound CHECK constraint; V9 adds import_log table
 - Canonical CRUD pattern: DataTable + Dialog + TanStack Query mutations — used throughout all phases
-- 5 Flyway migrations applied; no Docker Desktop on dev machine
+- ~5,000 lines added in v1.2 across 73 files; no Docker Desktop on dev machine
 
 **Primary stats source:** SubTime (third-party app) — each CSV export is one match, contains full event log + player stats including minutes per position.
 
@@ -109,6 +94,10 @@ A manager can run their entire team — roster to results — in one place, with
 | Custom `HandlerInterceptor` for player token auth (not Spring Security) | Minimal scope; no auth framework overhead for UUID token check | ✓ Good — ships in Phase 5; Spring Security still unconsidered |
 | `FetchType.EAGER` on `PlayerAccessToken.player` | Interceptor runs outside transaction; lazy proxy causes `LazyInitializationException` | ✓ Good — fixed post-execution; token loads always need the player |
 | Vite env vars for team identity in player view | Configurable without DB changes; keeps model simple | ✓ Good — `VITE_TEAM_NAME` + `VITE_TEAM_LOGO_URL` in `.env.local` |
+| `@Transactional(readOnly=true)` on `ImportLogController.list()` | `@ManyToOne(LAZY)` on ImportLog.match causes `LazyInitializationException` outside session | ✓ Good — keeps session open for stream mapping; pattern to reuse for any lazy-loaded read endpoint |
+| Plain HTML `<table>` (not TanStack Table) for import log | Read-only, no sorting/filtering needed; TanStack Table overhead unjustified | ✓ Good — simpler code; use TanStack only when interactivity is needed |
+| Sentinel `'none'` for nullable Select fields | Radix Select requires a non-null value; sentinel avoids value/null impedance | ✓ Good — consistent with homeAway pattern; used for CupRound Select |
+| Cup round dynamic unlocking descoped | CONTEXT.md locked decisions simplified to static 4-option dropdown | — Deferred — aspirational behavior in TOUR-05; revisit if bracket management becomes a priority |
 
 ---
-*Last updated: 2026-03-12 after v1.2 milestone start*
+*Last updated: 2026-03-19 after v1.2 milestone complete*

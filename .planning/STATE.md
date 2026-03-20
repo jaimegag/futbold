@@ -3,7 +3,7 @@ gsd_state_version: 1.0
 milestone: v1.2
 milestone_name: Polish & Enhancements
 status: completed
-last_updated: "2026-03-20T03:01:53.604Z"
+last_updated: "2026-03-20T03:20:59.663Z"
 last_activity: 2026-03-16 — 08-02 completed
 progress:
   total_phases: 3
@@ -20,7 +20,7 @@ progress:
 See: .planning/PROJECT.md (updated 2026-03-12)
 
 **Core value:** A manager can run their entire team — roster to results — in one place, with stats flowing in automatically from SubTime CSV exports and available to players without extra work.
-**Current focus:** v1.2 Polish & Enhancements — ready to plan Phase 6
+**Current focus:** v1.2 complete — run /gsd:new-milestone to start next milestone
 
 ---
 

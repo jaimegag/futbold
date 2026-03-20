@@ -1,5 +1,14 @@
 # Milestones
 
+## v1.2 Polish & Enhancements (Shipped: 2026-03-20)
+
+**Phases completed:** 3 phases, 7 plans, 0 tasks
+
+**Key accomplishments:**
+- (none recorded)
+
+---
+
 ## v1.1 — Player Views (Shipped: 2026-03-13)
 
 **Phases:** 1 (Phase 5) | **Plans:** 5

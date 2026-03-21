@@ -1,0 +1,65 @@
+# Requirements: Futbold
+
+**Defined:** 2026-03-21
+**Core Value:** A manager can run their entire team — roster to results — in one place, with stats flowing in automatically from SubTime CSV exports and available to players without extra work.
+
+## v1.3 Requirements
+
+### Backend
+
+- [ ] **BACK-01**: App connection pool is tuned to eliminate HikariPool thread starvation warnings under normal load
+
+### Roster
+
+- [ ] **ROST-06**: Positions field in player add/edit form is labelled "Main positions"
+
+### CSV Import
+
+- [ ] **IMPT-05**: CSV import auto-detects the opponent team name from row 2 of the file (first token before the comma) — pre-fills the opponent field without manual entry
+- [ ] **IMPT-06**: Players with 0 total minutes across all positions are excluded from the imported match squad
+- [ ] **IMPT-07**: Position stats entries with 0 minutes are not written to the database during import confirm
+
+### Cup Bracket
+
+- [ ] **CUP-01**: Cup bracket rows display the correct team names — our team name from the `VITE_TEAM_NAME` env var, opponent name from the match data
+
+### League Standings
+
+- [ ] **STND-01**: League standings table shows our team name sourced from the `VITE_TEAM_NAME` env var instead of a hardcoded value
+
+### Stats
+
+- [ ] **STAT-09**: Stats page tabs are ordered: Tournament (first) → Season → All Time
+
+## Future Requirements
+
+*(None identified — all items scoped to v1.3)*
+
+## Out of Scope
+
+| Feature | Reason |
+|---------|--------|
+| Full Spring Security manager auth | Deferred — pending auth strategy decision (JWT vs session) |
+| Multi-team support | Architectural change, out of scope for this milestone |
+
+## Traceability
+
+| Requirement | Phase | Status |
+|-------------|-------|--------|
+| BACK-01 | TBD | Pending |
+| ROST-06 | TBD | Pending |
+| IMPT-05 | TBD | Pending |
+| IMPT-06 | TBD | Pending |
+| IMPT-07 | TBD | Pending |
+| CUP-01 | TBD | Pending |
+| STND-01 | TBD | Pending |
+| STAT-09 | TBD | Pending |
+
+**Coverage:**
+- v1.3 requirements: 8 total
+- Mapped to phases: TBD
+- Unmapped: 8 ⚠️
+
+---
+*Requirements defined: 2026-03-21*
+*Last updated: 2026-03-21 after initial definition*

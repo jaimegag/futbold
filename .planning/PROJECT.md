@@ -37,7 +37,16 @@ A manager can run their entire team — roster to results — in one place, with
 
 ### Active
 
-*(None — planning next milestone)*
+<!-- v1.3 Fixes & Improvements -->
+
+- [ ] **BACK-01**: App connection pool is tuned to eliminate HikariPool thread starvation warnings
+- [ ] **ROST-06**: Positions field is labelled "Main positions" in player add/edit form
+- [ ] **IMPT-05**: CSV import auto-detects opponent team name from row 2 (first token before comma)
+- [ ] **IMPT-06**: Players with 0 total minutes are excluded from the imported match squad
+- [ ] **IMPT-07**: Position stats with 0 minutes are not written during CSV import
+- [ ] **CUP-01**: Cup bracket rows show correct team names (our team from env var, opponent from match data)
+- [ ] **STND-01**: League standings table shows our team name from env var
+- [ ] **STAT-09**: Stats tabs are ordered Tournament → Season → All Time
 
 ### Out of Scope
 
@@ -99,5 +108,16 @@ A manager can run their entire team — roster to results — in one place, with
 | Sentinel `'none'` for nullable Select fields | Radix Select requires a non-null value; sentinel avoids value/null impedance | ✓ Good — consistent with homeAway pattern; used for CupRound Select |
 | Cup round dynamic unlocking descoped | CONTEXT.md locked decisions simplified to static 4-option dropdown | — Deferred — aspirational behavior in TOUR-05; revisit if bracket management becomes a priority |
 
+## Current Milestone: v1.3 Fixes & Improvements
+
+**Goal:** Address backend stability, fix display bugs in cup bracket and standings, and sharpen CSV import accuracy.
+
+**Target features:**
+- HikariPool connection pool tuning
+- Roster "Main positions" label rename
+- CSV import: opponent auto-detect, 0-minute player/position filtering
+- Cup bracket and league standings team name fixes
+- Stats tab reorder
+
 ---
-*Last updated: 2026-03-19 after v1.2 milestone complete*
+*Last updated: 2026-03-21 after v1.3 milestone started*

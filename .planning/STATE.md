@@ -1,16 +1,16 @@
 ---
 gsd_state_version: 1.0
-milestone: v1.2
-milestone_name: Polish & Enhancements
-status: completed
-last_updated: "2026-03-20T03:20:59.663Z"
-last_activity: 2026-03-16 — 08-02 completed
+milestone: v1.3
+milestone_name: Fixes & Improvements
+status: planning
+last_updated: "2026-03-21T00:00:00.000Z"
+last_activity: 2026-03-21 — Milestone v1.3 started
 progress:
-  total_phases: 3
-  completed_phases: 3
-  total_plans: 7
-  completed_plans: 7
-  percent: 100
+  total_phases: 0
+  completed_phases: 0
+  total_plans: 0
+  completed_plans: 0
+  percent: 0
 ---
 
 # Project State: Futbold
@@ -20,7 +20,7 @@ progress:
 See: .planning/PROJECT.md (updated 2026-03-12)
 
 **Core value:** A manager can run their entire team — roster to results — in one place, with stats flowing in automatically from SubTime CSV exports and available to players without extra work.
-**Current focus:** v1.2 complete — run /gsd:new-milestone to start next milestone
+**Current focus:** v1.3 Fixes & Improvements — defining requirements
 
 ---
 
@@ -33,20 +33,21 @@ See: .planning/PROJECT.md (updated 2026-03-12)
 | 3 | Stats & Standings | ✓ Shipped (v1.0) | 8/8 — archived |
 | 4 | CSV Import Pipeline | ✓ Shipped (v1.0) | 3/3 — archived |
 | 5 | Player Views | ✓ Shipped (v1.1) | 5/5 — archived |
-| 6 | Stats Enhancements | In progress | 1/3 |
-| 7 | Cup Round UX | In progress | 1/TBD |
-| 8 | Import History | Complete | 2/2 |
+| 6 | Stats Enhancements | ✓ Shipped (v1.2) | 3/3 — archived |
+| 7 | Cup Round UX | ✓ Shipped (v1.2) | 2/2 — archived |
+| 8 | Import History | ✓ Shipped (v1.2) | 2/2 — archived |
+| 9+ | v1.3 phases | ○ Pending roadmap | — |
 
 ---
 
-## Current Phase: Phase 8 — Import History
+## Current Phase: Not started
 
-Phase: 8 of 8 (Import History)
-Plan: 2 of 2
-Status: Complete
-Last activity: 2026-03-16 — 08-02 completed
+Phase: Not started (defining requirements)
+Plan: —
+Status: Defining requirements
+Last activity: 2026-03-21 — Milestone v1.3 started
 
-Progress: [██████████] 100%
+Progress: [░░░░░░░░░░] 0%
 
 ---
 

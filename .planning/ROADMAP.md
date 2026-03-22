@@ -85,6 +85,11 @@ Plans:
 
 - [ ] **Phase 10: Frontend Display Fixes** - Fix team name display bugs and label/ordering issues across roster, standings, bracket, and stats
 
+**Plans:** 1 plan
+
+Plans:
+- [ ] 10-01-PLAN.md — Fix team names, positions label, and stats tab order
+
 #### Phase 11: CSV Import Accuracy
 
 - [ ] **Phase 11: CSV Import Accuracy** - Fix opponent auto-detection and filter out zero-minute players and positions from imports
@@ -111,7 +116,7 @@ Plans:
   2. Cup bracket rows show the configured team name from VITE_TEAM_NAME for our team, and the actual opponent name from match data for the opponent
   3. League standings table shows the configured team name from VITE_TEAM_NAME in the our-team row (not a hardcoded value)
   4. Stats page tabs appear in order: Tournament, Season, All Time (left to right)
-**Plans**: TBD
+**Plans**: 1 plan
 
 ### Phase 11: CSV Import Accuracy
 **Goal**: CSV imports produce clean, accurate squad and stat data with no manual cleanup needed for zero-minute rows
@@ -138,7 +143,7 @@ Plans:
 | 7 — Cup Round UX | v1.2 | 2/2 | ✓ Complete | 2026-03-16 |
 | 8 — Import History | v1.2 | 2/2 | ✓ Complete | 2026-03-16 |
 | 9 — Backend Connection Pool Fix | 1/1 | Complete   | 2026-03-22 | - |
-| 10 — Frontend Display Fixes | v1.3 | 0/TBD | Not started | - |
+| 10 — Frontend Display Fixes | v1.3 | 0/1 | Not started | - |
 | 11 — CSV Import Accuracy | v1.3 | 0/TBD | Not started | - |
 
 ---

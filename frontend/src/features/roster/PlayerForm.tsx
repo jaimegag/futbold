@@ -142,7 +142,7 @@ export function PlayerForm({ open, onClose, editingPlayer }: PlayerFormProps) {
               name="positions"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Positions</FormLabel>
+                  <FormLabel>Main positions</FormLabel>
                   <div className="flex flex-wrap gap-2 mt-1">
                     {POSITIONS.map(pos => {
                       const isSelected = field.value.includes(pos);

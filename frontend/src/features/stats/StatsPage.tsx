@@ -16,7 +16,7 @@ import {
 type Tab = 'all-time' | 'by-season' | 'by-tournament';
 
 export function StatsPage() {
-  const [tab, setTab] = useState<Tab>('all-time');
+  const [tab, setTab] = useState<Tab>('by-tournament');
   const [selectedSeason, setSelectedSeason] = useState<string | null>(null);
   const [selectedTournamentId, setSelectedTournamentId] = useState<number | null>(null);
   const [breakdownPlayer, setBreakdownPlayer] = useState<{ id: number; name: string } | null>(
@@ -62,9 +62,9 @@ export function StatsPage() {
   });
 
   const tabs: { id: Tab; label: string }[] = [
-    { id: 'all-time', label: 'All Time' },
-    { id: 'by-season', label: 'By Season' },
     { id: 'by-tournament', label: 'By Tournament' },
+    { id: 'by-season', label: 'By Season' },
+    { id: 'all-time', label: 'All Time' },
   ];
 
   return (

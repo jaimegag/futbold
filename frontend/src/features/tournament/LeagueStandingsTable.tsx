@@ -20,6 +20,8 @@ type AddForm = {
 
 const EMPTY_FORM: AddForm = { teamName: '', played: 0, won: 0, drawn: 0, lost: 0, goalsFor: 0, goalsAgainst: 0 };
 
+const teamName = import.meta.env.VITE_TEAM_NAME ?? 'My Team';
+
 export function LeagueStandingsTable({ tournamentId }: LeagueStandingsTableProps) {
   const queryClient = useQueryClient();
   const STANDINGS_KEY = ['standings', tournamentId];
@@ -91,7 +93,7 @@ export function LeagueStandingsTable({ tournamentId }: LeagueStandingsTableProps
                       {isEditing ? (
                         <Input value={editForm.teamName} onChange={e => setEditForm(f => ({ ...f, teamName: e.target.value }))} className="h-7 text-xs w-32" />
                       ) : (
-                        <span>{row.teamName}{row.isOurTeam && <span className="ml-1 text-xs text-muted-foreground">(us)</span>}</span>
+                        <span>{row.isOurTeam ? teamName : row.teamName}</span>
                       )}
                     </td>
 

@@ -10,9 +10,11 @@ interface CupBracketSectionProps {
   tournamentId: number;
 }
 
+const teamName = import.meta.env.VITE_TEAM_NAME ?? 'My Team';
+
 function MatchCard({ match, onDelete }: { match: BracketMatch; onDelete: () => void }) {
-  const home = match.isOurTeamHome && match.type === 'OUR_MATCH' ? 'Us' : match.homeTeam;
-  const away = !match.isOurTeamHome && match.type === 'OUR_MATCH' ? 'Us' : match.awayTeam;
+  const home = match.isOurTeamHome && match.type === 'OUR_MATCH' ? teamName : match.homeTeam;
+  const away = !match.isOurTeamHome && match.type === 'OUR_MATCH' ? teamName : match.awayTeam;
   const score = match.homeScore != null && match.awayScore != null
     ? `${match.homeScore} : ${match.awayScore}`
     : '? : ?';

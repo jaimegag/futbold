@@ -120,4 +120,4 @@ A manager can run their entire team — roster to results — in one place, with
 - Stats tab reorder
 
 ---
-*Last updated: 2026-03-21 after v1.3 milestone started*
+*Last updated: 2026-03-22 — Phase 9 complete (HikariCP pool tuned, starvation warnings eliminated)*

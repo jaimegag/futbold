@@ -94,6 +94,11 @@ Plans:
 
 - [ ] **Phase 11: CSV Import Accuracy** - Fix opponent auto-detection and filter out zero-minute players and positions from imports
 
+**Plans:** 1 plan
+
+Plans:
+- [ ] 11-01-PLAN.md — Fix opponent parsing, zero-minute player filtering, and zero-minute position stat filtering
+
 ---
 
 ## Phase Details
@@ -126,7 +131,7 @@ Plans:
   1. The opponent field in the import dialog is pre-filled with the team name parsed from row 2 of the uploaded CSV (no manual entry required for standard SubTime exports)
   2. Players with 0 total minutes across all positions do not appear in the imported match squad
   3. Position stat entries with 0 minutes are not written to the database after confirming an import
-**Plans**: TBD
+**Plans**: 1 plan
 
 ---
 
@@ -144,7 +149,7 @@ Plans:
 | 8 — Import History | v1.2 | 2/2 | ✓ Complete | 2026-03-16 |
 | 9 — Backend Connection Pool Fix | 1/1 | Complete   | 2026-03-22 | - |
 | 10 — Frontend Display Fixes | 1/1 | Complete    | 2026-03-22 | - |
-| 11 — CSV Import Accuracy | v1.3 | 0/TBD | Not started | - |
+| 11 — CSV Import Accuracy | v1.3 | 0/1 | Not started | - |
 
 ---
 *Roadmap created: 2026-02-27*

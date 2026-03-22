@@ -24,6 +24,7 @@ class CsvParserTest {
 
     @Test
     void parseMetadata() {
+        // Opponent is parsed by splitting on the first comma (robust vs " , Time:" literal)
         assertEquals("Northern Eagles", result.csvOpponent());
         assertEquals(LocalDate.of(2026, 1, 24), result.csvMatchDate());
         assertEquals(7, result.csvGoalsFor());

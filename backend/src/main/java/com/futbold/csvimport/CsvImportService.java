@@ -115,7 +115,9 @@ public class CsvImportService {
                 .map(p -> new CsvImportDto.PlayerOption(p.getId(), p.getName()))
                 .collect(Collectors.toList());
 
-        return playerRows.stream().map(row -> {
+        return playerRows.stream()
+                .filter(row -> row.minutesPlayed() > 0)
+                .map(row -> {
             String csvFirstName = extractFirstName(row.csvName());
             List<Player> candidates = byFirstName.getOrDefault(csvFirstName, List.of());
 
@@ -229,6 +231,7 @@ public class CsvImportService {
             stat.setAssists(0);
             stat.getPositionMinutes().clear();
             for (CsvImportDto.PositionMinute pm : p.positionMinutes()) {
+                if (pm.minutes() == 0) continue;
                 stat.getPositionMinutes().add(
                     PlayerMatchPositionMinute.builder()
                         .stat(stat)

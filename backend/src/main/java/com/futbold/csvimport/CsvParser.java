@@ -44,7 +44,7 @@ public class CsvParser {
 
         // Step 1: Parse metadata from line 2 (index 1)
         String metaLine = lines.get(1);
-        String csvOpponent = metaLine.split(" , Time:")[0].trim();
+        String csvOpponent = metaLine.split(",")[0].trim();
 
         // Extract date: after "Time: ", take first space-separated token (YYYY-MM-DD)
         String timeSection = metaLine.substring(metaLine.indexOf("Time: ") + 6);

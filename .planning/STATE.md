@@ -2,14 +2,14 @@
 gsd_state_version: 1.0
 milestone: v1.3
 milestone_name: Fixes & Improvements
-status: ready_to_plan
-last_updated: "2026-03-21T00:00:00.000Z"
-last_activity: 2026-03-21 — v1.3 roadmap created (3 phases, 8 requirements)
+status: planning
+last_updated: "2026-03-22T01:50:34.408Z"
+last_activity: 2026-03-22
 progress:
   total_phases: 3
-  completed_phases: 0
-  total_plans: 0
-  completed_plans: 0
+  completed_phases: 1
+  total_plans: 1
+  completed_plans: 1
   percent: 0
 ---
 
@@ -20,7 +20,7 @@ progress:
 See: .planning/PROJECT.md (updated 2026-03-21)
 
 **Core value:** A manager can run their entire team — roster to results — in one place, with stats flowing in automatically from SubTime CSV exports and available to players without extra work.
-**Current focus:** v1.3 Fixes & Improvements — Phase 9 ready to plan
+**Current focus:** Phase 10 — frontend-display-fixes
 
 ---
 
@@ -36,20 +36,20 @@ See: .planning/PROJECT.md (updated 2026-03-21)
 | 6 | Stats Enhancements | ✓ Shipped (v1.2) | 3/3 — archived |
 | 7 | Cup Round UX | ✓ Shipped (v1.2) | 2/2 — archived |
 | 8 | Import History | ✓ Shipped (v1.2) | 2/2 — archived |
-| 9 | Backend Connection Pool Fix | ○ Ready to plan | TBD |
+| 9 | Backend Connection Pool Fix | ✓ Shipped (v1.3) | 1/1 |
 | 10 | Frontend Display Fixes | ○ Pending | TBD |
 | 11 | CSV Import Accuracy | ○ Pending | TBD |
 
 ---
 
-## Current Phase: Phase 9
+## Current Phase: Phase 10
 
-Phase: 9 of 11 (Backend Connection Pool Fix)
+Phase: 10 of 11 (Frontend Display Fixes)
 Plan: —
-Status: Ready to plan
-Last activity: 2026-03-21 — v1.3 roadmap created
+Status: Pending
+Last activity: 2026-03-22
 
-Progress: [░░░░░░░░░░] 0%
+Progress: [██████████] 100%
 
 ---
 
@@ -67,3 +67,4 @@ Progress: [░░░░░░░░░░] 0%
 - [Phase 08-01]: ON DELETE SET NULL on match_id FK — import log persists even if match deleted
 - [07-02]: 'none' sentinel for nullable round Select (consistent with homeAway pattern)
 - [06-01]: pctMinutes null unless single-tournament filter active AND tournament has gameDuration set
+- [Phase 09-backend-connection-pool-fix]: HikariCP pool settings in application.yml (not application-local.yml) — applies uniformly to all environments

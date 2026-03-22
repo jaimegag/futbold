@@ -7,7 +7,7 @@
 
 ### Backend
 
-- [ ] **BACK-01**: App connection pool is tuned to eliminate HikariPool thread starvation warnings under normal load
+- [x] **BACK-01**: App connection pool is tuned to eliminate HikariPool thread starvation warnings under normal load
 
 ### Roster
 
@@ -46,7 +46,7 @@
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| BACK-01 | Phase 9 | Pending |
+| BACK-01 | Phase 9 | Complete |
 | ROST-06 | Phase 10 | Pending |
 | CUP-01 | Phase 10 | Pending |
 | STND-01 | Phase 10 | Pending |

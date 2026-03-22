@@ -76,7 +76,7 @@ See `.planning/milestones/v1.2-ROADMAP.md` for full phase details.
 
 #### Phase 9: Backend Connection Pool Fix
 
-- [ ] **Phase 9: Backend Connection Pool Fix** - Tune HikariCP to eliminate thread starvation warnings
+- [x] **Phase 9: Backend Connection Pool Fix** - Tune HikariCP to eliminate thread starvation warnings (completed 2026-03-22)
 
 Plans:
 - [ ] 09-01-PLAN.md — Add HikariCP pool configuration to application.yml
@@ -137,7 +137,7 @@ Plans:
 | 6 — Stats Enhancements | v1.2 | 3/3 | ✓ Complete | 2026-03-14 |
 | 7 — Cup Round UX | v1.2 | 2/2 | ✓ Complete | 2026-03-16 |
 | 8 — Import History | v1.2 | 2/2 | ✓ Complete | 2026-03-16 |
-| 9 — Backend Connection Pool Fix | v1.3 | 0/1 | Not started | - |
+| 9 — Backend Connection Pool Fix | 1/1 | Complete   | 2026-03-22 | - |
 | 10 — Frontend Display Fixes | v1.3 | 0/TBD | Not started | - |
 | 11 — CSV Import Accuracy | v1.3 | 0/TBD | Not started | - |
 

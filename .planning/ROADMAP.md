@@ -143,7 +143,7 @@ Plans:
 | 7 — Cup Round UX | v1.2 | 2/2 | ✓ Complete | 2026-03-16 |
 | 8 — Import History | v1.2 | 2/2 | ✓ Complete | 2026-03-16 |
 | 9 — Backend Connection Pool Fix | 1/1 | Complete   | 2026-03-22 | - |
-| 10 — Frontend Display Fixes | 1/1 | Complete   | 2026-03-22 | - |
+| 10 — Frontend Display Fixes | 1/1 | Complete    | 2026-03-22 | - |
 | 11 — CSV Import Accuracy | v1.3 | 0/TBD | Not started | - |
 
 ---

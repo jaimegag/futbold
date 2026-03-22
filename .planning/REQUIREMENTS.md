@@ -46,20 +46,20 @@
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| BACK-01 | TBD | Pending |
-| ROST-06 | TBD | Pending |
-| IMPT-05 | TBD | Pending |
-| IMPT-06 | TBD | Pending |
-| IMPT-07 | TBD | Pending |
-| CUP-01 | TBD | Pending |
-| STND-01 | TBD | Pending |
-| STAT-09 | TBD | Pending |
+| BACK-01 | Phase 9 | Pending |
+| ROST-06 | Phase 10 | Pending |
+| CUP-01 | Phase 10 | Pending |
+| STND-01 | Phase 10 | Pending |
+| STAT-09 | Phase 10 | Pending |
+| IMPT-05 | Phase 11 | Pending |
+| IMPT-06 | Phase 11 | Pending |
+| IMPT-07 | Phase 11 | Pending |
 
 **Coverage:**
 - v1.3 requirements: 8 total
-- Mapped to phases: TBD
-- Unmapped: 8 ⚠️
+- Mapped to phases: 8
+- Unmapped: 0 ✓
 
 ---
 *Requirements defined: 2026-03-21*
-*Last updated: 2026-03-21 after initial definition*
+*Last updated: 2026-03-21 after v1.3 roadmap creation*

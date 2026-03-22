@@ -1,6 +1,6 @@
 # Roadmap: Futbold
 
-**Updated:** 2026-03-16
+**Updated:** 2026-03-21
 
 ---
 
@@ -10,6 +10,7 @@
 - ✅ **v1.0 Full Product** — Phases 2–4 (shipped 2026-03-08)
 - ✅ **v1.1 Player Views** — Phase 5 (shipped 2026-03-13)
 - ✅ **v1.2 Polish & Enhancements** — Phases 6–8 (shipped 2026-03-19)
+- 🚧 **v1.3 Fixes & Improvements** — Phases 9–11 (in progress)
 
 ---
 
@@ -69,6 +70,58 @@ See `.planning/milestones/v1.2-ROADMAP.md` for full phase details.
 
 ---
 
+### 🚧 v1.3 Fixes & Improvements (In Progress)
+
+**Milestone Goal:** Eliminate a backend stability warning, fix display bugs in cup bracket and standings, sharpen CSV import accuracy, and clean up two frontend labels.
+
+#### Phase 9: Backend Connection Pool Fix
+
+- [ ] **Phase 9: Backend Connection Pool Fix** - Tune HikariCP to eliminate thread starvation warnings
+
+#### Phase 10: Frontend Display Fixes
+
+- [ ] **Phase 10: Frontend Display Fixes** - Fix team name display bugs and label/ordering issues across roster, standings, bracket, and stats
+
+#### Phase 11: CSV Import Accuracy
+
+- [ ] **Phase 11: CSV Import Accuracy** - Fix opponent auto-detection and filter out zero-minute players and positions from imports
+
+---
+
+## Phase Details
+
+### Phase 9: Backend Connection Pool Fix
+**Goal**: The app runs without HikariCP thread starvation warnings under normal load
+**Depends on**: Phase 8
+**Requirements**: BACK-01
+**Success Criteria** (what must be TRUE):
+  1. App starts and handles normal manager workflows without HikariPool timeout or thread starvation log warnings
+  2. HikariCP pool size and timeout configuration is explicitly set in application properties (not relying on defaults)
+**Plans**: TBD
+
+### Phase 10: Frontend Display Fixes
+**Goal**: All team names, labels, and tab ordering are correct throughout the manager UI
+**Depends on**: Phase 9
+**Requirements**: ROST-06, CUP-01, STND-01, STAT-09
+**Success Criteria** (what must be TRUE):
+  1. Player add and edit form shows "Main positions" as the field label (not "Positions")
+  2. Cup bracket rows show the configured team name from VITE_TEAM_NAME for our team, and the actual opponent name from match data for the opponent
+  3. League standings table shows the configured team name from VITE_TEAM_NAME in the our-team row (not a hardcoded value)
+  4. Stats page tabs appear in order: Tournament, Season, All Time (left to right)
+**Plans**: TBD
+
+### Phase 11: CSV Import Accuracy
+**Goal**: CSV imports produce clean, accurate squad and stat data with no manual cleanup needed for zero-minute rows
+**Depends on**: Phase 10
+**Requirements**: IMPT-05, IMPT-06, IMPT-07
+**Success Criteria** (what must be TRUE):
+  1. The opponent field in the import dialog is pre-filled with the team name parsed from row 2 of the uploaded CSV (no manual entry required for standard SubTime exports)
+  2. Players with 0 total minutes across all positions do not appear in the imported match squad
+  3. Position stat entries with 0 minutes are not written to the database after confirming an import
+**Plans**: TBD
+
+---
+
 ## Progress
 
 | Phase | Milestone | Plans | Status | Completed |
@@ -81,6 +134,9 @@ See `.planning/milestones/v1.2-ROADMAP.md` for full phase details.
 | 6 — Stats Enhancements | v1.2 | 3/3 | ✓ Complete | 2026-03-14 |
 | 7 — Cup Round UX | v1.2 | 2/2 | ✓ Complete | 2026-03-16 |
 | 8 — Import History | v1.2 | 2/2 | ✓ Complete | 2026-03-16 |
+| 9 — Backend Connection Pool Fix | v1.3 | 0/TBD | Not started | - |
+| 10 — Frontend Display Fixes | v1.3 | 0/TBD | Not started | - |
+| 11 — CSV Import Accuracy | v1.3 | 0/TBD | Not started | - |
 
 ---
 *Roadmap created: 2026-02-27*
@@ -88,3 +144,4 @@ See `.planning/milestones/v1.2-ROADMAP.md` for full phase details.
 *v1.0 archived: 2026-03-08*
 *v1.1 archived: 2026-03-13*
 *v1.2 shipped: 2026-03-19*
+*v1.3 roadmap: 2026-03-21*

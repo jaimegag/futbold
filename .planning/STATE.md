@@ -3,13 +3,13 @@ gsd_state_version: 1.0
 milestone: v1.3
 milestone_name: Fixes & Improvements
 status: Pending
-last_updated: "2026-03-22T01:52:28.357Z"
+last_updated: "2026-03-22T02:13:13.132Z"
 last_activity: 2026-03-22
 progress:
   total_phases: 3
-  completed_phases: 1
-  total_plans: 1
-  completed_plans: 1
+  completed_phases: 2
+  total_plans: 2
+  completed_plans: 2
   percent: 100
 ---
 
@@ -37,14 +37,14 @@ See: .planning/PROJECT.md (updated 2026-03-21)
 | 7 | Cup Round UX | ✓ Shipped (v1.2) | 2/2 — archived |
 | 8 | Import History | ✓ Shipped (v1.2) | 2/2 — archived |
 | 9 | Backend Connection Pool Fix | ✓ Shipped (v1.3) | 1/1 |
-| 10 | Frontend Display Fixes | ○ Pending | TBD |
+| 10 | Frontend Display Fixes | ✓ Complete | 1/1 |
 | 11 | CSV Import Accuracy | ○ Pending | TBD |
 
 ---
 
-## Current Phase: Phase 10
+## Current Phase: Phase 11
 
-Phase: 10 of 11 (Frontend Display Fixes)
+Phase: 11 of 11 (CSV Import Accuracy)
 Plan: —
 Status: Pending
 Last activity: 2026-03-22
@@ -68,3 +68,5 @@ Progress: [██████████] 100%
 - [07-02]: 'none' sentinel for nullable round Select (consistent with homeAway pattern)
 - [06-01]: pctMinutes null unless single-tournament filter active AND tournament has gameDuration set
 - [Phase 09-backend-connection-pool-fix]: HikariCP pool settings in application.yml (not application-local.yml) — applies uniformly to all environments
+- [Phase 10-01]: Remove '(us)' annotation from standings — bg-muted/50 row highlight already identifies our team visually
+- [Phase 10-01]: Stats default tab is 'by-tournament' — most relevant view for active team management

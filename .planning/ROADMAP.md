@@ -83,9 +83,9 @@ Plans:
 
 #### Phase 10: Frontend Display Fixes
 
-- [ ] **Phase 10: Frontend Display Fixes** - Fix team name display bugs and label/ordering issues across roster, standings, bracket, and stats
+- [x] **Phase 10: Frontend Display Fixes** - Fix team name display bugs and label/ordering issues across roster, standings, bracket, and stats (completed 2026-03-22)
 
-**Plans:** 1 plan
+**Plans:** 1/1 plans complete
 
 Plans:
 - [ ] 10-01-PLAN.md — Fix team names, positions label, and stats tab order
@@ -143,7 +143,7 @@ Plans:
 | 7 — Cup Round UX | v1.2 | 2/2 | ✓ Complete | 2026-03-16 |
 | 8 — Import History | v1.2 | 2/2 | ✓ Complete | 2026-03-16 |
 | 9 — Backend Connection Pool Fix | 1/1 | Complete   | 2026-03-22 | - |
-| 10 — Frontend Display Fixes | v1.3 | 0/1 | Not started | - |
+| 10 — Frontend Display Fixes | 1/1 | Complete   | 2026-03-22 | - |
 | 11 — CSV Import Accuracy | v1.3 | 0/TBD | Not started | - |
 
 ---

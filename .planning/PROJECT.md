@@ -41,9 +41,9 @@ A manager can run their entire team — roster to results — in one place, with
 
 - [ ] **BACK-01**: App connection pool is tuned to eliminate HikariPool thread starvation warnings
 - [ ] **ROST-06**: Positions field is labelled "Main positions" in player add/edit form
-- [ ] **IMPT-05**: CSV import auto-detects opponent team name from row 2 (first token before comma)
-- [ ] **IMPT-06**: Players with 0 total minutes are excluded from the imported match squad
-- [ ] **IMPT-07**: Position stats with 0 minutes are not written during CSV import
+- [ ] **IMPT-05**: CSV import auto-detects opponent team name from row 2 (first token before comma) — Validated in Phase 11: CSV Import Accuracy
+- [ ] **IMPT-06**: Players with 0 total minutes are excluded from the imported match squad — Validated in Phase 11: CSV Import Accuracy
+- [ ] **IMPT-07**: Position stats with 0 minutes are not written during CSV import — Validated in Phase 11: CSV Import Accuracy
 - [ ] **CUP-01**: Cup bracket rows show correct team names (our team from env var, opponent from match data)
 - [ ] **STND-01**: League standings table shows our team name from env var
 - [ ] **STAT-09**: Stats tabs are ordered Tournament → Season → All Time
@@ -120,4 +120,4 @@ A manager can run their entire team — roster to results — in one place, with
 - Stats tab reorder
 
 ---
-*Last updated: 2026-03-22 — Phase 10 complete (team names fixed in bracket/standings, positions label fixed, stats tabs reordered)*
+*Last updated: 2026-03-22 — Phase 11 complete (CSV import accuracy: opponent auto-detect, zero-minute player/position filtering)*

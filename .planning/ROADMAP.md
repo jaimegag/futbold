@@ -92,9 +92,9 @@ Plans:
 
 #### Phase 11: CSV Import Accuracy
 
-- [ ] **Phase 11: CSV Import Accuracy** - Fix opponent auto-detection and filter out zero-minute players and positions from imports
+- [x] **Phase 11: CSV Import Accuracy** - Fix opponent auto-detection and filter out zero-minute players and positions from imports (completed 2026-03-22)
 
-**Plans:** 1 plan
+**Plans:** 1/1 plans complete
 
 Plans:
 - [ ] 11-01-PLAN.md — Fix opponent parsing, zero-minute player filtering, and zero-minute position stat filtering
@@ -149,7 +149,7 @@ Plans:
 | 8 — Import History | v1.2 | 2/2 | ✓ Complete | 2026-03-16 |
 | 9 — Backend Connection Pool Fix | 1/1 | Complete   | 2026-03-22 | - |
 | 10 — Frontend Display Fixes | 1/1 | Complete    | 2026-03-22 | - |
-| 11 — CSV Import Accuracy | v1.3 | 0/1 | Not started | - |
+| 11 — CSV Import Accuracy | 1/1 | Complete   | 2026-03-22 | - |
 
 ---
 *Roadmap created: 2026-02-27*

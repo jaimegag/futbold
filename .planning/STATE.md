@@ -3,13 +3,13 @@ gsd_state_version: 1.0
 milestone: v1.3
 milestone_name: Fixes & Improvements
 status: Pending
-last_updated: "2026-03-22T02:15:06.411Z"
+last_updated: "2026-03-22T03:04:23.227Z"
 last_activity: 2026-03-22
 progress:
   total_phases: 3
-  completed_phases: 2
-  total_plans: 2
-  completed_plans: 2
+  completed_phases: 3
+  total_plans: 3
+  completed_plans: 3
   percent: 100
 ---
 
@@ -20,7 +20,7 @@ progress:
 See: .planning/PROJECT.md (updated 2026-03-21)
 
 **Core value:** A manager can run their entire team — roster to results — in one place, with stats flowing in automatically from SubTime CSV exports and available to players without extra work.
-**Current focus:** Phase 10 — frontend-display-fixes
+**Current focus:** Phase 11 — csv-import-accuracy
 
 ---
 
@@ -38,15 +38,15 @@ See: .planning/PROJECT.md (updated 2026-03-21)
 | 8 | Import History | ✓ Shipped (v1.2) | 2/2 — archived |
 | 9 | Backend Connection Pool Fix | ✓ Shipped (v1.3) | 1/1 |
 | 10 | Frontend Display Fixes | ✓ Complete | 1/1 |
-| 11 | CSV Import Accuracy | ○ Pending | TBD |
+| 11 | CSV Import Accuracy | ✓ Complete | 1/1 |
 
 ---
 
 ## Current Phase: Phase 11
 
 Phase: 11 of 11 (CSV Import Accuracy)
-Plan: —
-Status: Pending
+Plan: 1/1
+Status: Complete
 Last activity: 2026-03-22
 
 Progress: [██████████] 100%
@@ -70,3 +70,5 @@ Progress: [██████████] 100%
 - [Phase 09-backend-connection-pool-fix]: HikariCP pool settings in application.yml (not application-local.yml) — applies uniformly to all environments
 - [Phase 10-01]: Remove '(us)' annotation from standings — bg-muted/50 row highlight already identifies our team visually
 - [Phase 10-01]: Stats default tab is 'by-tournament' — most relevant view for active team management
+- [Phase 11-csv-import-accuracy]: Opponent parsed via first comma (split(',')[0]) — more robust than ' , Time:' literal
+- [Phase 11-csv-import-accuracy]: Zero-minute players silently dropped at matchNames() — consistent rule for MATCHED and UNRECOGNIZED players

@@ -11,25 +11,25 @@
 
 ### Roster
 
-- [ ] **ROST-06**: Positions field in player add/edit form is labelled "Main positions"
+- [x] **ROST-06**: Positions field in player add/edit form is labelled "Main positions"
 
 ### CSV Import
 
-- [ ] **IMPT-05**: CSV import auto-detects the opponent team name from row 2 of the file (first token before the comma) — pre-fills the opponent field without manual entry
-- [ ] **IMPT-06**: Players with 0 total minutes across all positions are excluded from the imported match squad
-- [ ] **IMPT-07**: Position stats entries with 0 minutes are not written to the database during import confirm
+- [x] **IMPT-05**: CSV import auto-detects the opponent team name from row 2 of the file (first token before the comma) — pre-fills the opponent field without manual entry
+- [x] **IMPT-06**: Players with 0 total minutes across all positions are excluded from the imported match squad
+- [x] **IMPT-07**: Position stats entries with 0 minutes are not written to the database during import confirm
 
 ### Cup Bracket
 
-- [ ] **CUP-01**: Cup bracket rows display the correct team names — our team name from the `VITE_TEAM_NAME` env var, opponent name from the match data
+- [x] **CUP-01**: Cup bracket rows display the correct team names — our team name from the `VITE_TEAM_NAME` env var, opponent name from the match data
 
 ### League Standings
 
-- [ ] **STND-01**: League standings table shows our team name sourced from the `VITE_TEAM_NAME` env var instead of a hardcoded value
+- [x] **STND-01**: League standings table shows our team name sourced from the `VITE_TEAM_NAME` env var instead of a hardcoded value
 
 ### Stats
 
-- [ ] **STAT-09**: Stats page tabs are ordered: Tournament (first) → Season → All Time
+- [x] **STAT-09**: Stats page tabs are ordered: Tournament (first) → Season → All Time
 
 ## Future Requirements
 
@@ -47,13 +47,13 @@
 | Requirement | Phase | Status |
 |-------------|-------|--------|
 | BACK-01 | Phase 9 | Complete |
-| ROST-06 | Phase 10 | Pending |
-| CUP-01 | Phase 10 | Pending |
-| STND-01 | Phase 10 | Pending |
-| STAT-09 | Phase 10 | Pending |
-| IMPT-05 | Phase 11 | Pending |
-| IMPT-06 | Phase 11 | Pending |
-| IMPT-07 | Phase 11 | Pending |
+| ROST-06 | Phase 10 | Complete |
+| CUP-01 | Phase 10 | Complete |
+| STND-01 | Phase 10 | Complete |
+| STAT-09 | Phase 10 | Complete |
+| IMPT-05 | Phase 11 | Complete |
+| IMPT-06 | Phase 11 | Complete |
+| IMPT-07 | Phase 11 | Complete |
 
 **Coverage:**
 - v1.3 requirements: 8 total

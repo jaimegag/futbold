@@ -78,6 +78,9 @@ See `.planning/milestones/v1.2-ROADMAP.md` for full phase details.
 
 - [ ] **Phase 9: Backend Connection Pool Fix** - Tune HikariCP to eliminate thread starvation warnings
 
+Plans:
+- [ ] 09-01-PLAN.md — Add HikariCP pool configuration to application.yml
+
 #### Phase 10: Frontend Display Fixes
 
 - [ ] **Phase 10: Frontend Display Fixes** - Fix team name display bugs and label/ordering issues across roster, standings, bracket, and stats
@@ -97,7 +100,7 @@ See `.planning/milestones/v1.2-ROADMAP.md` for full phase details.
 **Success Criteria** (what must be TRUE):
   1. App starts and handles normal manager workflows without HikariPool timeout or thread starvation log warnings
   2. HikariCP pool size and timeout configuration is explicitly set in application properties (not relying on defaults)
-**Plans**: TBD
+**Plans**: 1 plan
 
 ### Phase 10: Frontend Display Fixes
 **Goal**: All team names, labels, and tab ordering are correct throughout the manager UI
@@ -134,7 +137,7 @@ See `.planning/milestones/v1.2-ROADMAP.md` for full phase details.
 | 6 — Stats Enhancements | v1.2 | 3/3 | ✓ Complete | 2026-03-14 |
 | 7 — Cup Round UX | v1.2 | 2/2 | ✓ Complete | 2026-03-16 |
 | 8 — Import History | v1.2 | 2/2 | ✓ Complete | 2026-03-16 |
-| 9 — Backend Connection Pool Fix | v1.3 | 0/TBD | Not started | - |
+| 9 — Backend Connection Pool Fix | v1.3 | 0/1 | Not started | - |
 | 10 — Frontend Display Fixes | v1.3 | 0/TBD | Not started | - |
 | 11 — CSV Import Accuracy | v1.3 | 0/TBD | Not started | - |
 

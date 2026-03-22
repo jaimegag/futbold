@@ -192,13 +192,55 @@ Living retrospective — one section per milestone, cross-milestone trends at bo
 
 ---
 
+## Milestone: v1.3 — Fixes & Improvements
+
+**Shipped:** 2026-03-22
+**Phases:** 3 (9–11) | **Plans:** 3 | **Files:** 7 | **Timeline:** 2026-03-19 → 2026-03-22
+
+### What Was Built
+
+1. HikariCP connection pool explicitly configured in `application.yml` — eliminates thread starvation warnings under normal load
+2. Cup bracket and league standings now source team name from `VITE_TEAM_NAME` env var (no hardcoded "Us")
+3. Player form positions field labelled "Main positions"; stats tabs reordered Tournament → Season → All Time
+4. CSV import opponent parsing switched to `split(",")[0].trim()` — more robust than `" , Time:"` split; zero-minute players and position stats filtered before DB write
+
+### What Worked
+
+- **Surgical precision:** 3 plans, 3 phases, all under 1 day execution. Targeted fixes with clear acceptance criteria moved extremely fast — no ambiguity about what "done" meant.
+- **discuss-phase for small bugs:** Even for tiny fixes, discuss-phase captured the exact filter location (service layer, not parser), the exact method (`matchNames()` vs `confirm()`), and the exact behavior for edge cases (UNRECOGNIZED players with 0 min also dropped). This prevented executor guesswork.
+- **Backend-only phase (9) was simplest execution:** Single file changed, HikariCP config, tests already passing. The pattern of separating infrastructure fixes from display/UX fixes made wave dependencies trivial.
+
+### What Was Inefficient
+
+- **No milestone audit before completion.** Consistent pattern across all milestones — audit is still being skipped. For a 3-plan bug-fix milestone the risk was low, but the habit should be corrected before larger milestones.
+- **Phase 10 plan list was stale in ROADMAP during execution** — plan checkboxes showed `[ ]` even for completed plans. Executor updates plan progress but ROADMAP plan-level checkboxes are not consistently updated.
+
+### Patterns Established
+
+- `spring.datasource.hikari.*` explicit config as standard for any Spring Boot app with Postgres — don't rely on HikariCP defaults
+- Service-layer filtering (not parser filtering) for data quality in CSV import — parser stays pure, service owns business rules
+- `split(",")[0].trim()` as the robust opponent-extraction pattern for SubTime CSV row 2
+
+### Key Lessons
+
+1. **Even small phases benefit from discuss-phase.** The 3-line backend fix in Phase 11 had 3 non-obvious decisions (where to filter, what to do with UNRECOGNIZED 0-min players, rowCount behavior). Without discuss-phase capturing them, an executor would have made 2/3 wrong.
+2. **Bug-fix phases have the best plan-to-execution ratio.** 3 plans → 3 surgically precise changes → all 8 requirements closed. No rework. The tight scope (no new UI, no new endpoints) is what made this clean.
+
+### Cost Observations
+
+- Model mix: 100% sonnet (balanced profile)
+- Sessions: 2 (plan-phase + execute-phase per phase, complete-milestone)
+- Notable: 3 phases in 3 days — one phase per day including discuss + plan + execute; smallest milestone yet
+
+---
+
 ## Cross-Milestone Trends
 
-| Metric | v0.1 | v1.0 | v1.1 | v1.2 |
-|--------|------|------|------|------|
-| UAT pass rate (first run) | 8/12 (67%) | n/a (no formal UAT) | 1 bug caught (LazyInit) | 1 bug caught (LazyInit on new controller) |
-| Gap closure plans needed | 3 | 0 | 0 | 0 |
-| Avg plan duration | ~5 min | ~8 min | ~7 min | ~8 min |
-| Phases | 1 | 3 | 1 | 3 |
-| Plans | 6 | 20 | 5 | 7 |
-| Files changed | 78 | 113 | 40 | 73 |
+| Metric | v0.1 | v1.0 | v1.1 | v1.2 | v1.3 |
+|--------|------|------|------|------|------|
+| UAT pass rate (first run) | 8/12 (67%) | n/a | 1 bug caught (LazyInit) | 1 bug caught (LazyInit on new controller) | n/a (backend-only fixes) |
+| Gap closure plans needed | 3 | 0 | 0 | 0 | 0 |
+| Avg plan duration | ~5 min | ~8 min | ~7 min | ~8 min | ~3 min |
+| Phases | 1 | 3 | 1 | 3 | 3 |
+| Plans | 6 | 20 | 5 | 7 | 3 |
+| Files changed | 78 | 113 | 40 | 73 | 7 |

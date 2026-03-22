@@ -1,6 +1,6 @@
 # Roadmap: Futbold
 
-**Updated:** 2026-03-21
+**Updated:** 2026-03-22
 
 ---
 
@@ -10,7 +10,7 @@
 - ✅ **v1.0 Full Product** — Phases 2–4 (shipped 2026-03-08)
 - ✅ **v1.1 Player Views** — Phase 5 (shipped 2026-03-13)
 - ✅ **v1.2 Polish & Enhancements** — Phases 6–8 (shipped 2026-03-19)
-- 🚧 **v1.3 Fixes & Improvements** — Phases 9–11 (in progress)
+- ✅ **v1.3 Fixes & Improvements** — Phases 9–11 (shipped 2026-03-22)
 
 ---
 
@@ -68,70 +68,19 @@ See `.planning/milestones/v1.2-ROADMAP.md` for full phase details.
 
 </details>
 
----
+<details>
+<summary>✅ v1.3 Fixes & Improvements (Phases 9–11) — SHIPPED 2026-03-22</summary>
 
-### 🚧 v1.3 Fixes & Improvements (In Progress)
+- [x] Phase 9: Backend Connection Pool Fix — 1/1 plans — completed 2026-03-22
+- [x] Phase 10: Frontend Display Fixes — 1/1 plans — completed 2026-03-22
+- [x] Phase 11: CSV Import Accuracy — 1/1 plans — completed 2026-03-22
 
-**Milestone Goal:** Eliminate a backend stability warning, fix display bugs in cup bracket and standings, sharpen CSV import accuracy, and clean up two frontend labels.
+**Goal:** Eliminate a backend stability warning, fix display bugs in cup bracket and standings, and sharpen CSV import accuracy.
+**Requirements shipped:** BACK-01, ROST-06, CUP-01, STND-01, STAT-09, IMPT-05, IMPT-06, IMPT-07
 
-#### Phase 9: Backend Connection Pool Fix
+See `.planning/milestones/v1.3-ROADMAP.md` for full phase details.
 
-- [x] **Phase 9: Backend Connection Pool Fix** - Tune HikariCP to eliminate thread starvation warnings (completed 2026-03-22)
-
-Plans:
-- [ ] 09-01-PLAN.md — Add HikariCP pool configuration to application.yml
-
-#### Phase 10: Frontend Display Fixes
-
-- [x] **Phase 10: Frontend Display Fixes** - Fix team name display bugs and label/ordering issues across roster, standings, bracket, and stats (completed 2026-03-22)
-
-**Plans:** 1/1 plans complete
-
-Plans:
-- [ ] 10-01-PLAN.md — Fix team names, positions label, and stats tab order
-
-#### Phase 11: CSV Import Accuracy
-
-- [x] **Phase 11: CSV Import Accuracy** - Fix opponent auto-detection and filter out zero-minute players and positions from imports (completed 2026-03-22)
-
-**Plans:** 1/1 plans complete
-
-Plans:
-- [ ] 11-01-PLAN.md — Fix opponent parsing, zero-minute player filtering, and zero-minute position stat filtering
-
----
-
-## Phase Details
-
-### Phase 9: Backend Connection Pool Fix
-**Goal**: The app runs without HikariCP thread starvation warnings under normal load
-**Depends on**: Phase 8
-**Requirements**: BACK-01
-**Success Criteria** (what must be TRUE):
-  1. App starts and handles normal manager workflows without HikariPool timeout or thread starvation log warnings
-  2. HikariCP pool size and timeout configuration is explicitly set in application properties (not relying on defaults)
-**Plans**: 1 plan
-
-### Phase 10: Frontend Display Fixes
-**Goal**: All team names, labels, and tab ordering are correct throughout the manager UI
-**Depends on**: Phase 9
-**Requirements**: ROST-06, CUP-01, STND-01, STAT-09
-**Success Criteria** (what must be TRUE):
-  1. Player add and edit form shows "Main positions" as the field label (not "Positions")
-  2. Cup bracket rows show the configured team name from VITE_TEAM_NAME for our team, and the actual opponent name from match data for the opponent
-  3. League standings table shows the configured team name from VITE_TEAM_NAME in the our-team row (not a hardcoded value)
-  4. Stats page tabs appear in order: Tournament, Season, All Time (left to right)
-**Plans**: 1 plan
-
-### Phase 11: CSV Import Accuracy
-**Goal**: CSV imports produce clean, accurate squad and stat data with no manual cleanup needed for zero-minute rows
-**Depends on**: Phase 10
-**Requirements**: IMPT-05, IMPT-06, IMPT-07
-**Success Criteria** (what must be TRUE):
-  1. The opponent field in the import dialog is pre-filled with the team name parsed from row 2 of the uploaded CSV (no manual entry required for standard SubTime exports)
-  2. Players with 0 total minutes across all positions do not appear in the imported match squad
-  3. Position stat entries with 0 minutes are not written to the database after confirming an import
-**Plans**: 1 plan
+</details>
 
 ---
 
@@ -147,14 +96,14 @@ Plans:
 | 6 — Stats Enhancements | v1.2 | 3/3 | ✓ Complete | 2026-03-14 |
 | 7 — Cup Round UX | v1.2 | 2/2 | ✓ Complete | 2026-03-16 |
 | 8 — Import History | v1.2 | 2/2 | ✓ Complete | 2026-03-16 |
-| 9 — Backend Connection Pool Fix | 1/1 | Complete   | 2026-03-22 | - |
-| 10 — Frontend Display Fixes | 1/1 | Complete    | 2026-03-22 | - |
-| 11 — CSV Import Accuracy | 1/1 | Complete   | 2026-03-22 | - |
+| 9 — Backend Connection Pool Fix | v1.3 | 1/1 | ✓ Complete | 2026-03-22 |
+| 10 — Frontend Display Fixes | v1.3 | 1/1 | ✓ Complete | 2026-03-22 |
+| 11 — CSV Import Accuracy | v1.3 | 1/1 | ✓ Complete | 2026-03-22 |
 
 ---
 *Roadmap created: 2026-02-27*
 *v0.1 archived: 2026-03-02*
 *v1.0 archived: 2026-03-08*
 *v1.1 archived: 2026-03-13*
-*v1.2 shipped: 2026-03-19*
-*v1.3 roadmap: 2026-03-21*
+*v1.2 archived: 2026-03-19*
+*v1.3 archived: 2026-03-22*

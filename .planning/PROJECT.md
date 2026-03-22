@@ -4,7 +4,7 @@
 
 A web application for a soccer team manager/coach to organize their team — managing the roster, planning tournaments and matches, tracking results, player stats, and season standings — with stats flowing in automatically from SubTime CSV exports. Players can view their own stats and results via a private read-only link.
 
-**Current state (v1.2):** Full product shipped with polish. Manager runs the entire season (roster → tournaments → matches → stats, CSV import) and can share read-only player links. Stats view has Min/Game, % Min, and position breakdown. Cup matches use a structured round dropdown. Team branding in nav. Import history log tracks all CSV imports.
+**Current state (v1.3):** Full product shipped with fixes and polish. Backend connection pool tuned, display correctness fixes across cup bracket and standings (using `VITE_TEAM_NAME`), and CSV import produces clean data (opponent auto-detected, zero-minute players/positions filtered).
 
 ## Core Value
 
@@ -34,19 +34,16 @@ A manager can run their entire team — roster to results — in one place, with
 - ✓ Manager can set game duration on tournaments (powers % Min) — v1.2 (TOUR-04)
 - ✓ Cup match creation uses structured round dropdown; hidden for LEAGUE — v1.2 (TOUR-05)
 - ✓ Read-only import history log shows every CSV import with date, filename, match, and row count — v1.2 (IMPT-04)
+- ✓ App connection pool tuned to eliminate HikariPool thread starvation warnings — v1.3 (BACK-01)
+- ✓ Positions field labelled "Main positions" in player add/edit form — v1.3 (ROST-06)
+- ✓ Cup bracket rows display correct team names from env var and match data — v1.3 (CUP-01)
+- ✓ League standings table shows team name from `VITE_TEAM_NAME` env var — v1.3 (STND-01)
+- ✓ Stats page tabs ordered Tournament → Season → All Time — v1.3 (STAT-09)
+- ✓ CSV import auto-detects opponent from first comma-delimited token; zero-minute players and position stats excluded — v1.3 (IMPT-05, IMPT-06, IMPT-07)
 
 ### Active
 
-<!-- v1.3 Fixes & Improvements -->
-
-- [ ] **BACK-01**: App connection pool is tuned to eliminate HikariPool thread starvation warnings
-- [ ] **ROST-06**: Positions field is labelled "Main positions" in player add/edit form
-- [ ] **IMPT-05**: CSV import auto-detects opponent team name from row 2 (first token before comma) — Validated in Phase 11: CSV Import Accuracy
-- [ ] **IMPT-06**: Players with 0 total minutes are excluded from the imported match squad — Validated in Phase 11: CSV Import Accuracy
-- [ ] **IMPT-07**: Position stats with 0 minutes are not written during CSV import — Validated in Phase 11: CSV Import Accuracy
-- [ ] **CUP-01**: Cup bracket rows show correct team names (our team from env var, opponent from match data)
-- [ ] **STND-01**: League standings table shows our team name from env var
-- [ ] **STAT-09**: Stats tabs are ordered Tournament → Season → All Time
+<!-- Next milestone requirements go here -->
 
 ### Out of Scope
 
@@ -60,18 +57,18 @@ A manager can run their entire team — roster to results — in one place, with
 
 ## Context
 
-**Codebase state (v1.2):**
+**Codebase state (v1.3):**
 - Spring Boot 3 + React 19 + Postgres 16 + Vite + TanStack Query + shadcn/ui
-- 9 Flyway migrations applied (V1–V9); V6 adds game_duration to tournaments; V7 renames LW/RW positions; V8 adds CupRound CHECK constraint; V9 adds import_log table
+- 9 Flyway migrations applied (V1–V9); schema complete
 - Canonical CRUD pattern: DataTable + Dialog + TanStack Query mutations — used throughout all phases
-- ~5,000 lines added in v1.2 across 73 files; no Docker Desktop on dev machine
+- No Docker Desktop on dev machine; Testcontainers tests skip with `disabledWithoutDocker=true`
 
 **Primary stats source:** SubTime (third-party app) — each CSV export is one match, contains full event log + player stats including minutes per position.
 
 **Known operational notes:**
 - Docker Desktop not installed on dev machine — Testcontainers tests skip with `disabledWithoutDocker=true`
 - Local dev DB via Homebrew postgresql@16 with credentials matching docker-compose.yml
-- Team identity for player view configured via Vite env vars (`VITE_TEAM_NAME`, `VITE_TEAM_LOGO_URL`) in `frontend/.env.local`
+- Team identity configured via Vite env vars (`VITE_TEAM_NAME`, `VITE_TEAM_LOGO_URL`) in `frontend/.env.local`
 
 ## Constraints
 
@@ -89,7 +86,7 @@ A manager can run their entire team — roster to results — in one place, with
 | Full 9-table schema in V1 Flyway migration | Avoid expensive FK retrofitting later | ✓ Good — paid off immediately in Phase 2–4 |
 | Spring Data JPA over jOOQ | Standard Spring approach; simpler for team | ✓ Good — adequate for CRUD-heavy phases |
 | `z.number()` + `valueAsNumber` over `z.coerce.number()` | Zod v4 coerce breaks RHF v5 FieldValues | ✓ Good — documented in CLAUDE.md |
-| DataTable + Dialog + TanStack Query as canonical CRUD pattern | Consistent; discoverable | ✓ Good — used in all 4 shipped phases |
+| DataTable + Dialog + TanStack Query as canonical CRUD pattern | Consistent; discoverable | ✓ Good — used in all phases |
 | Index-based avatar colors (PALETTE[index % len]) | Name-hash causes birthday-paradox collisions at 7+ players | ✓ Good — position-based guarantees distinct colors |
 | W/D/L and standings computed at read time (never cached) | Avoids data inconsistency when match results change | ✓ Good — simpler model, no sync issues |
 | EVENT_DERIVED source alongside CSV_IMPORT and MANUAL | Stats derived from events need distinct source for audit trail | ✓ Good — clean separation for selective re-import wipe |
@@ -102,22 +99,14 @@ A manager can run their entire team — roster to results — in one place, with
 | Spring Security auth (JWT vs session) | Not needed for v1 token-based player access | — Pending — decide before adding manager auth |
 | Custom `HandlerInterceptor` for player token auth (not Spring Security) | Minimal scope; no auth framework overhead for UUID token check | ✓ Good — ships in Phase 5; Spring Security still unconsidered |
 | `FetchType.EAGER` on `PlayerAccessToken.player` | Interceptor runs outside transaction; lazy proxy causes `LazyInitializationException` | ✓ Good — fixed post-execution; token loads always need the player |
-| Vite env vars for team identity in player view | Configurable without DB changes; keeps model simple | ✓ Good — `VITE_TEAM_NAME` + `VITE_TEAM_LOGO_URL` in `.env.local` |
-| `@Transactional(readOnly=true)` on `ImportLogController.list()` | `@ManyToOne(LAZY)` on ImportLog.match causes `LazyInitializationException` outside session | ✓ Good — keeps session open for stream mapping; pattern to reuse for any lazy-loaded read endpoint |
-| Plain HTML `<table>` (not TanStack Table) for import log | Read-only, no sorting/filtering needed; TanStack Table overhead unjustified | ✓ Good — simpler code; use TanStack only when interactivity is needed |
+| Vite env vars for team identity | Configurable without DB changes; keeps model simple | ✓ Good — `VITE_TEAM_NAME` + `VITE_TEAM_LOGO_URL` in `.env.local`; extended to bracket + standings in v1.3 |
+| `@Transactional(readOnly=true)` on `ImportLogController.list()` | `@ManyToOne(LAZY)` on ImportLog.match causes `LazyInitializationException` outside session | ✓ Good — pattern to reuse for any lazy-loaded read endpoint |
+| Plain HTML `<table>` (not TanStack Table) for import log | Read-only, no sorting/filtering needed | ✓ Good — simpler code; use TanStack only when interactivity is needed |
 | Sentinel `'none'` for nullable Select fields | Radix Select requires a non-null value; sentinel avoids value/null impedance | ✓ Good — consistent with homeAway pattern; used for CupRound Select |
-| Cup round dynamic unlocking descoped | CONTEXT.md locked decisions simplified to static 4-option dropdown | — Deferred — aspirational behavior in TOUR-05; revisit if bracket management becomes a priority |
-
-## Current Milestone: v1.3 Fixes & Improvements
-
-**Goal:** Address backend stability, fix display bugs in cup bracket and standings, and sharpen CSV import accuracy.
-
-**Target features:**
-- HikariPool connection pool tuning
-- Roster "Main positions" label rename
-- CSV import: opponent auto-detect, 0-minute player/position filtering
-- Cup bracket and league standings team name fixes
-- Stats tab reorder
+| Cup round dynamic unlocking descoped | CONTEXT.md locked decisions simplified to static 4-option dropdown | — Deferred — revisit if bracket management becomes a priority |
+| HikariCP configured explicitly (not defaults) | Default pool size caused thread starvation under load | ✓ Good — `spring.datasource.hikari.*` set in application.yml; v1.3 |
+| CSV opponent parsing via `split(",")[0]` not `split(" , Time:")` | First-comma rule is more robust to CSV format variations | ✓ Good — opponent auto-detect works reliably; v1.3 |
+| Zero-minute players filtered in service (not parser) | CsvParser stays a pure parser; filtering at service boundary is cleaner | ✓ Good — consistent rule: 0 minutes = never relevant; v1.3 |
 
 ---
-*Last updated: 2026-03-22 — Phase 11 complete (CSV import accuracy: opponent auto-detect, zero-minute player/position filtering)*
+*Last updated: 2026-03-22 after v1.3 milestone*

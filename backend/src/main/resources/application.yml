@@ -17,6 +17,15 @@ spring:
     multipart:
       max-file-size: 5MB
       max-request-size: 10MB
+  datasource:
+    hikari:
+      maximum-pool-size: 5          # generous for single-user CRUD; well under PG limits
+      minimum-idle: 2               # shrink pool when idle; expand up to max under load
+      connection-timeout: 20000     # 20s — fail fast if pool exhausted
+      idle-timeout: 300000          # 5 min — retire idle connections
+      max-lifetime: 600000          # 10 min — recycle before PG's default 2h tcp keepalive
+      keepalive-time: 60000         # 1 min — prevent NAT/firewall drops on idle connections
+      leak-detection-threshold: 10000  # 10s — warn if connection held unexpectedly long
 
 server:
   port: 8080

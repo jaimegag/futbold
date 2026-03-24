@@ -53,6 +53,23 @@ class CsvParserTest {
         assertEquals("LM", posMins.get(2).position()); assertEquals(4, posMins.get(2).minutes());
         assertEquals("RM", posMins.get(3).position()); assertEquals(6, posMins.get(3).minutes());
         assertEquals("ST", posMins.get(4).position()); assertEquals(0, posMins.get(4).minutes());
+
+        // Adrian is NOT in Starting Lineup — should be sub
+        assertFalse(aidan.isStarter(), "Adrian should be a sub (not in Starting Lineup)");
+    }
+
+    @Test
+    void parseStartingLineup() {
+        // Starting Lineup in fixture: Archie, Caspian, Otto, Rowan, Silas
+        List<String> starterNames = List.of("Archie", "Caspian", "Otto", "Rowan", "Silas");
+        for (CsvParser.PlayerRow row : result.playerRows()) {
+            if (row.minutesPlayed() == 0) continue;
+            if (starterNames.contains(row.csvName())) {
+                assertTrue(row.isStarter(), row.csvName() + " should be starter");
+            } else {
+                assertFalse(row.isStarter(), row.csvName() + " should be sub");
+            }
+        }
     }
 
     @Test

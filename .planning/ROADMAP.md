@@ -1,6 +1,6 @@
 # Roadmap: Futbold
 
-**Updated:** 2026-03-23
+**Updated:** 2026-03-24
 
 ---
 
@@ -102,7 +102,11 @@ See `.planning/milestones/v1.3-ROADMAP.md` for full phase details.
   1. After importing a SubTime CSV, players listed under "Starting Lineup" have role STARTER in match_squads
   2. After importing a SubTime CSV, all other squad members (not in "Starting Lineup") have role SUB
   3. Existing import behavior for stats, minutes, and opponent detection is unchanged
-**Plans**: TBD
+**Plans:** 2 plans
+
+Plans:
+- [ ] 12-01-PLAN.md — Backend: parse Starting Lineup, propagate isStarter through DTOs, fix SquadRole assignment
+- [ ] 12-02-PLAN.md — Frontend: add isStarter to types, Role badge column in preview table
 
 ### Phase 13: Cup Round Capacity
 **Goal**: Manager can assign a cup match to "3rd Place" and the UI prevents adding matches beyond each round's capacity
@@ -131,7 +135,7 @@ See `.planning/milestones/v1.3-ROADMAP.md` for full phase details.
 | 9 — Backend Connection Pool Fix | v1.3 | 1/1 | ✓ Complete | 2026-03-22 |
 | 10 — Frontend Display Fixes | v1.3 | 2/2 | ✓ Complete | 2026-03-24 |
 | 11 — CSV Import Accuracy | v1.3 | 1/1 | ✓ Complete | 2026-03-22 |
-| 12 — CSV Starter/Sub Detection | v1.4 | 0/TBD | Not started | - |
+| 12 — CSV Starter/Sub Detection | v1.4 | 0/2 | Planning | - |
 | 13 — Cup Round Capacity | v1.4 | 0/TBD | Not started | - |
 
 ---

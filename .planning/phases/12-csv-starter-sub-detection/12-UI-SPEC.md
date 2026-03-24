@@ -50,11 +50,11 @@ Exceptions: none — this phase adds one column to an existing table, no new lay
 | Role | Size | Weight | Line Height |
 |------|------|--------|-------------|
 | Body | 14px | 400 | 1.5 |
-| Label | 12px | 500 | 1.4 |
+| Label | 12px | 400 | 1.4 |
 | Heading | 16px | 600 | 1.2 |
 | Display | 20px | 600 | 1.2 |
 
-Source: shadcn new-york defaults; consistent with existing ImportPreviewTable text sizes (`text-xs` for badge, `text-sm` for table body).
+Source: shadcn new-york defaults; consistent with existing ImportPreviewTable text sizes (`text-xs` for badge, `text-sm` for table body). Label is differentiated from Body by size alone (12px vs 14px); weight `500` removed to stay within the 2-weight limit.
 
 ---
 

@@ -2,7 +2,9 @@ package com.futbold.csvimport;
 
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 /**
  * Pure CSV parsing class for SubTime CSV exports.
@@ -26,7 +28,8 @@ public class CsvParser {
     public record PlayerRow(
             String csvName,
             int minutesPlayed,
-            List<PositionMinuteRaw> positionMinutes
+            List<PositionMinuteRaw> positionMinutes,
+            boolean isStarter
     ) {}
 
     public record PositionMinuteRaw(String position, int minutes) {}
@@ -93,6 +96,28 @@ public class CsvParser {
             positions.add(headerCols[i].trim());
         }
 
+        // Step 4a: Scan all lines for "Starting Lineup" section to collect starter names
+        // This scan happens before building PlayerRow objects (two-pass approach).
+        // If the section is absent, starterNames is null → all players default to isStarter=true (backward compat).
+        Set<String> starterNames = null;
+        for (int j = 0; j < lines.size(); j++) {
+            if (lines.get(j).trim().startsWith("Starting Lineup")) {
+                // Next line has format: "pos,Name, pos,Name, ..." — odd-indexed tokens are names
+                if (j + 1 < lines.size()) {
+                    String lineupLine = lines.get(j + 1);
+                    String[] tokens = lineupLine.split(",");
+                    starterNames = new HashSet<>();
+                    for (int k = 1; k < tokens.length; k += 2) {
+                        String name = tokens[k].trim();
+                        if (!name.isEmpty()) {
+                            starterNames.add(name);
+                        }
+                    }
+                }
+                break;
+            }
+        }
+
         // Step 4: Read player rows from canonical block until blank line
         List<PlayerRow> playerRows = new ArrayList<>();
         int i = canonicalHeaderIdx + 1;
@@ -116,7 +141,11 @@ public class CsvParser {
                 int mins = colIdx < cols.length ? Integer.parseInt(cols[colIdx].trim()) : 0;
                 posMins.add(new PositionMinuteRaw(positions.get(p), mins));
             }
-            playerRows.add(new PlayerRow(csvName, minutesPlayed, posMins));
+
+            // isStarter: if no "Starting Lineup" section found, default all to true (backward compat)
+            boolean isStarter = (starterNames == null) || starterNames.contains(csvName);
+
+            playerRows.add(new PlayerRow(csvName, minutesPlayed, posMins, isStarter));
             i++;
         }
 

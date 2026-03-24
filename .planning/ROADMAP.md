@@ -1,6 +1,6 @@
 # Roadmap: Futbold
 
-**Updated:** 2026-03-22
+**Updated:** 2026-03-23
 
 ---
 
@@ -11,6 +11,7 @@
 - ✅ **v1.1 Player Views** — Phase 5 (shipped 2026-03-13)
 - ✅ **v1.2 Polish & Enhancements** — Phases 6–8 (shipped 2026-03-19)
 - ✅ **v1.3 Fixes & Improvements** — Phases 9–11 (shipped 2026-03-22)
+- 🚧 **v1.4 Fixes & Tweaks** — Phases 12–13 (in progress)
 
 ---
 
@@ -69,7 +70,7 @@ See `.planning/milestones/v1.2-ROADMAP.md` for full phase details.
 </details>
 
 <details>
-<summary>✅ v1.3 Fixes & Improvements (Phases 9–11) — SHIPPED 2026-03-24</summary>
+<summary>✅ v1.3 Fixes & Improvements (Phases 9–11) — SHIPPED 2026-03-22</summary>
 
 - [x] Phase 9: Backend Connection Pool Fix — 1/1 plans — completed 2026-03-22
 - [x] Phase 10: Frontend Display Fixes — 2/2 plans — completed 2026-03-24
@@ -81,6 +82,37 @@ See `.planning/milestones/v1.2-ROADMAP.md` for full phase details.
 See `.planning/milestones/v1.3-ROADMAP.md` for full phase details.
 
 </details>
+
+### 🚧 v1.4 Fixes & Tweaks (In Progress)
+
+**Milestone Goal:** Fix starter/sub detection in CSV import and close two cup round UX gaps (3rd Place round, capacity enforcement).
+
+- [ ] **Phase 12: CSV Starter/Sub Detection** — Correctly identify STARTER vs SUB role from SubTime CSV
+- [ ] **Phase 13: Cup Round Capacity** — Add 3rd Place round and enforce per-round match limits
+
+---
+
+## Phase Details
+
+### Phase 12: CSV Starter/Sub Detection
+**Goal**: CSV import correctly identifies which players started the match vs came on as substitutes
+**Depends on**: Phase 11
+**Requirements**: IMPT-08
+**Success Criteria** (what must be TRUE):
+  1. After importing a SubTime CSV, players listed under "Starting Lineup" have role STARTER in match_squads
+  2. After importing a SubTime CSV, all other squad members (not in "Starting Lineup") have role SUB
+  3. Existing import behavior for stats, minutes, and opponent detection is unchanged
+**Plans**: TBD
+
+### Phase 13: Cup Round Capacity
+**Goal**: Manager can assign a cup match to "3rd Place" and the UI prevents adding matches beyond each round's capacity
+**Depends on**: Phase 12
+**Requirements**: CUP-02, CUP-03, CUP-04
+**Success Criteria** (what must be TRUE):
+  1. "3rd Place" appears as a selectable option in the cup round dropdown alongside the existing four rounds
+  2. The "+ Add additional match" button is hidden on any bracket section that has reached its maximum game count (Final=1, 3rd Place=1, Semi-final=2, Quarter-final=4, Round of 16=8)
+  3. When creating or editing a cup match, any round already at capacity appears greyed out and cannot be selected in the dropdown
+**Plans**: TBD
 
 ---
 
@@ -99,6 +131,8 @@ See `.planning/milestones/v1.3-ROADMAP.md` for full phase details.
 | 9 — Backend Connection Pool Fix | v1.3 | 1/1 | ✓ Complete | 2026-03-22 |
 | 10 — Frontend Display Fixes | v1.3 | 2/2 | ✓ Complete | 2026-03-24 |
 | 11 — CSV Import Accuracy | v1.3 | 1/1 | ✓ Complete | 2026-03-22 |
+| 12 — CSV Starter/Sub Detection | v1.4 | 0/TBD | Not started | - |
+| 13 — Cup Round Capacity | v1.4 | 0/TBD | Not started | - |
 
 ---
 *Roadmap created: 2026-02-27*
@@ -107,3 +141,4 @@ See `.planning/milestones/v1.3-ROADMAP.md` for full phase details.
 *v1.1 archived: 2026-03-13*
 *v1.2 archived: 2026-03-19*
 *v1.3 archived: 2026-03-22*
+*v1.4 started: 2026-03-23*

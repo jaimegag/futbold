@@ -38,7 +38,7 @@
 
 | REQ-ID  | Phase | Plan |
 |---------|-------|------|
-| IMPT-08 | TBD   | TBD  |
-| CUP-02  | TBD   | TBD  |
-| CUP-03  | TBD   | TBD  |
-| CUP-04  | TBD   | TBD  |
+| IMPT-08 | Phase 12 | TBD |
+| CUP-02  | Phase 13 | TBD |
+| CUP-03  | Phase 13 | TBD |
+| CUP-04  | Phase 13 | TBD |

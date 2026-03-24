@@ -227,11 +227,11 @@ public class TournamentService {
                     m.getHomeAway().name().equals("HOME");
             String homeTeam = isHome ? "Us" : m.getOpponent();
             String awayTeam = isHome ? m.getOpponent() : "Us";
-            // If homeAway is null, default: homeTeam="Us", awayTeam=opponent, isOurTeamHome=false
+            // If homeAway is null, default: homeTeam="Us", awayTeam=opponent, isOurTeamHome=true
             if (m.getHomeAway() == null) {
                 homeTeam = "Us";
                 awayTeam = m.getOpponent();
-                isHome = false;
+                isHome = true;
             }
             Integer homeScore = isHome ? m.getGoalsFor() : m.getGoalsAgainst();
             Integer awayScore = isHome ? m.getGoalsAgainst() : m.getGoalsFor();

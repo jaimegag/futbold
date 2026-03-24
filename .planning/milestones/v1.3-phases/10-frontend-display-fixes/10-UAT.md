@@ -48,7 +48,13 @@ skipped: 0
   reason: "User reported: Match card for a Final shows own team name correctly, but the other team name says 'Us' — condition is inverted"
   severity: major
   test: 1
-  artifacts: []
+  artifacts:
+    - backend/src/main/java/com/futbold/tournament/TournamentService.java:231-234
+  root_cause: |
+    Backend null-homeAway branch (line 231-234) sets homeTeam="Us" but then isHome=false.
+    This is contradictory: frontend reads isOurTeamHome:false and does NOT replace the
+    literal "Us" string from homeTeam with teamName, so "Us" renders for the opponent slot.
+    Fix: change `isHome = false` to `isHome = true` on line 234 (neutral/null = treat as home).
   missing: []
 
 - truth: "The Roster table 'Positions' column header should be renamed to 'Main Positions' to match the form label"
@@ -56,5 +62,9 @@ skipped: 0
   reason: "User reported: Roster table column header still says 'Positions', not 'Main Positions'"
   severity: minor
   test: 3
-  artifacts: []
+  artifacts:
+    - frontend/src/features/roster/columns.tsx:40
+  root_cause: |
+    columns.tsx line 40 has `header: 'Positions'` — was not updated when the form label
+    was renamed. One-line fix: change to `header: 'Main Positions'`.
   missing: []

@@ -17,10 +17,10 @@ progress:
 
 ## Project Reference
 
-See: .planning/PROJECT.md (updated 2026-03-21)
+See: .planning/PROJECT.md (updated 2026-03-24)
 
 **Core value:** A manager can run their entire team — roster to results — in one place, with stats flowing in automatically from SubTime CSV exports and available to players without extra work.
-**Current focus:** Phase 10 — frontend-display-fixes
+**Current focus:** v1.3 milestone complete — planning next milestone
 
 ---
 
@@ -37,8 +37,8 @@ See: .planning/PROJECT.md (updated 2026-03-21)
 | 7 | Cup Round UX | ✓ Shipped (v1.2) | 2/2 — archived |
 | 8 | Import History | ✓ Shipped (v1.2) | 2/2 — archived |
 | 9 | Backend Connection Pool Fix | ✓ Shipped (v1.3) | 1/1 |
-| 10 | Frontend Display Fixes | ✓ Complete | 1/1 |
-| 11 | CSV Import Accuracy | ✓ Complete | 1/1 |
+| 10 | Frontend Display Fixes | ✓ Shipped (v1.3) | 2/2 — archived |
+| 11 | CSV Import Accuracy | ✓ Shipped (v1.3) | 1/1 — archived |
 
 ---
 

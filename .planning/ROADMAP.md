@@ -69,10 +69,10 @@ See `.planning/milestones/v1.2-ROADMAP.md` for full phase details.
 </details>
 
 <details>
-<summary>✅ v1.3 Fixes & Improvements (Phases 9–11) — SHIPPED 2026-03-22</summary>
+<summary>✅ v1.3 Fixes & Improvements (Phases 9–11) — SHIPPED 2026-03-24</summary>
 
 - [x] Phase 9: Backend Connection Pool Fix — 1/1 plans — completed 2026-03-22
-- [x] Phase 10: Frontend Display Fixes — 1/1 plans — completed 2026-03-22
+- [x] Phase 10: Frontend Display Fixes — 2/2 plans — completed 2026-03-24
 - [x] Phase 11: CSV Import Accuracy — 1/1 plans — completed 2026-03-22
 
 **Goal:** Eliminate a backend stability warning, fix display bugs in cup bracket and standings, and sharpen CSV import accuracy.
@@ -97,7 +97,7 @@ See `.planning/milestones/v1.3-ROADMAP.md` for full phase details.
 | 7 — Cup Round UX | v1.2 | 2/2 | ✓ Complete | 2026-03-16 |
 | 8 — Import History | v1.2 | 2/2 | ✓ Complete | 2026-03-16 |
 | 9 — Backend Connection Pool Fix | v1.3 | 1/1 | ✓ Complete | 2026-03-22 |
-| 10 — Frontend Display Fixes | v1.3 | 1/2 | Complete    | 2026-03-24 |
+| 10 — Frontend Display Fixes | v1.3 | 2/2 | ✓ Complete | 2026-03-24 |
 | 11 — CSV Import Accuracy | v1.3 | 1/1 | ✓ Complete | 2026-03-22 |
 
 ---

@@ -1,12 +1,16 @@
 # Milestones
 
-## v1.3 Fixes & Improvements (Shipped: 2026-03-22)
+## v1.3 Fixes & Improvements (Shipped: 2026-03-24)
 
-**Phases completed:** 3 phases, 3 plans, 0 tasks
+**Phases completed:** 3 phases, 4 plans (including gap closure), 8/8 requirements
 
 **Key accomplishments:**
 
-- (none recorded)
+- **HikariCP explicitly configured** (Phase 9) — connection pool tuned to eliminate thread starvation warnings under normal load
+- **Cup bracket team name fixed** (Phase 10) — `VITE_TEAM_NAME` env var used throughout; `isHome=true` fix for null `homeAway` matches closes the "Us" display bug found in UAT
+- **League standings + form labels + stats tabs** (Phase 10) — standings shows `VITE_TEAM_NAME`; positions form label and table column header both read "Main Positions"; stats tabs ordered Tournament → Season → All Time
+- **CSV import accuracy** (Phase 11) — opponent auto-detected from row 2 first comma token; zero-minute players and position stats filtered before DB write
+- **UAT-driven gap closure** — 2 runtime bugs found in Phase 10 UAT, fixed in plan 10-02, re-verified by human UAT
 
 ---
 

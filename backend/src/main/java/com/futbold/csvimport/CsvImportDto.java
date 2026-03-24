@@ -27,7 +27,8 @@ public class CsvImportDto {
             String status,               // "MATCHED", "AMBIGUOUS", "UNRECOGNIZED"
             Long matchedPlayerId,        // null if ambiguous or unrecognized
             String matchedPlayerName,    // null if ambiguous or unrecognized
-            List<PlayerOption> candidates  // populated for AMBIGUOUS + UNRECOGNIZED (all active roster for UNRECOGNIZED)
+            List<PlayerOption> candidates,  // populated for AMBIGUOUS + UNRECOGNIZED (all active roster for UNRECOGNIZED)
+            boolean isStarter
     ) {}
 
     public record PositionMinute(String position, int minutes) {}
@@ -76,7 +77,8 @@ public class CsvImportDto {
     public record MappedPlayerDto(
             Long playerId,
             int minutesPlayed,
-            List<PositionMinute> positionMinutes
+            List<PositionMinute> positionMinutes,
+            boolean isStarter
     ) {}
 
     public record ParsedGoalDto(

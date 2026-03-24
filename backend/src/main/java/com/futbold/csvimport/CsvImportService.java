@@ -154,7 +154,8 @@ public class CsvImportService {
                     status,
                     matchedPlayerId,
                     matchedPlayerName,
-                    options
+                    options,
+                    row.isStarter()    // propagate from parser
             );
         }).collect(Collectors.toList());
     }
@@ -261,7 +262,7 @@ public class CsvImportService {
                 .id(squadId)
                 .match(match)
                 .player(player)
-                .role(SquadRole.STARTER)
+                .role(p.isStarter() ? SquadRole.STARTER : SquadRole.SUB)
                 .build();
             matchSquadRepository.save(entry);
         }

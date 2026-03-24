@@ -97,7 +97,7 @@ See `.planning/milestones/v1.3-ROADMAP.md` for full phase details.
 | 7 — Cup Round UX | v1.2 | 2/2 | ✓ Complete | 2026-03-16 |
 | 8 — Import History | v1.2 | 2/2 | ✓ Complete | 2026-03-16 |
 | 9 — Backend Connection Pool Fix | v1.3 | 1/1 | ✓ Complete | 2026-03-22 |
-| 10 — Frontend Display Fixes | v1.3 | 1/1 | ✓ Complete | 2026-03-22 |
+| 10 — Frontend Display Fixes | v1.3 | 1/2 | Complete    | 2026-03-24 |
 | 11 — CSV Import Accuracy | v1.3 | 1/1 | ✓ Complete | 2026-03-22 |
 
 ---

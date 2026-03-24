@@ -1,15 +1,15 @@
 ---
 gsd_state_version: 1.0
-milestone: v1.3
-milestone_name: Fixes & Improvements
+milestone: v0.1
+milestone_name: milestone
 status: completed
-last_updated: "2026-03-22T03:34:20.040Z"
-last_activity: 2026-03-22
+last_updated: "2026-03-24T02:50:19.100Z"
+last_activity: 2026-03-24
 progress:
-  total_phases: 3
-  completed_phases: 3
-  total_plans: 3
-  completed_plans: 3
+  total_phases: 0
+  completed_phases: 0
+  total_plans: 0
+  completed_plans: 0
   percent: 100
 ---
 
@@ -20,7 +20,7 @@ progress:
 See: .planning/PROJECT.md (updated 2026-03-21)
 
 **Core value:** A manager can run their entire team — roster to results — in one place, with stats flowing in automatically from SubTime CSV exports and available to players without extra work.
-**Current focus:** Phase 11 — csv-import-accuracy
+**Current focus:** Phase 10 — frontend-display-fixes
 
 ---
 
@@ -44,10 +44,10 @@ See: .planning/PROJECT.md (updated 2026-03-21)
 
 ## Current Phase: Phase 11
 
-Phase: 11 of 11 (CSV Import Accuracy)
-Plan: 1/1
+Phase: 10 of 11 (CSV Import Accuracy)
+Plan: Not started
 Status: Complete
-Last activity: 2026-03-22
+Last activity: 2026-03-24
 
 Progress: [██████████] 100%
 
@@ -72,3 +72,4 @@ Progress: [██████████] 100%
 - [Phase 10-01]: Stats default tab is 'by-tournament' — most relevant view for active team management
 - [Phase 11-csv-import-accuracy]: Opponent parsed via first comma (split(',')[0]) — more robust than ' , Time:' literal
 - [Phase 11-csv-import-accuracy]: Zero-minute players silently dropped at matchNames() — consistent rule for MATCHED and UNRECOGNIZED players
+- [Phase Phase 10-02]: isHome=true for null homeAway — homeTeam slot is always 'Us' when homeAway is null so isOurTeamHome must be true for correct teamName substitution

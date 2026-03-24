@@ -109,4 +109,4 @@ A manager can run their entire team — roster to results — in one place, with
 | Zero-minute players filtered in service (not parser) | CsvParser stays a pure parser; filtering at service boundary is cleaner | ✓ Good — consistent rule: 0 minutes = never relevant; v1.3 |
 
 ---
-*Last updated: 2026-03-22 after v1.3 milestone*
+*Last updated: 2026-03-24 after Phase 10 gap closure complete*

@@ -37,7 +37,7 @@ export function buildColumns(actions: ColumnActions): ColumnDef<Player>[] {
     },
     {
       accessorKey: 'positions',
-      header: 'Positions',
+      header: 'Main Positions',
       cell: ({ row }) => (
         <div className="flex gap-1 flex-wrap">
           {row.original.positions.map(pos => (

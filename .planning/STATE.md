@@ -1,26 +1,26 @@
 ---
 gsd_state_version: 1.0
-milestone: v0.1
-milestone_name: milestone
-status: completed
-last_updated: "2026-03-24T02:50:19.100Z"
-last_activity: 2026-03-24
+milestone: v1.4
+milestone_name: Fixes & Tweaks
+status: planning
+last_updated: "2026-03-23T00:00:00.000Z"
+last_activity: 2026-03-23
 progress:
   total_phases: 0
   completed_phases: 0
   total_plans: 0
   completed_plans: 0
-  percent: 100
+  percent: 0
 ---
 
 # Project State: Futbold
 
 ## Project Reference
 
-See: .planning/PROJECT.md (updated 2026-03-24)
+See: .planning/PROJECT.md (updated 2026-03-23)
 
 **Core value:** A manager can run their entire team — roster to results — in one place, with stats flowing in automatically from SubTime CSV exports and available to players without extra work.
-**Current focus:** v1.3 milestone complete — planning next milestone
+**Current focus:** v1.4 — Defining requirements
 
 ---
 
@@ -42,14 +42,14 @@ See: .planning/PROJECT.md (updated 2026-03-24)
 
 ---
 
-## Current Phase: Phase 11
+## Current Phase: Not started (defining requirements)
 
-Phase: 10 of 11 (CSV Import Accuracy)
-Plan: Not started
-Status: Complete
-Last activity: 2026-03-24
+Phase: —
+Plan: —
+Status: Defining requirements
+Last activity: 2026-03-23 — Milestone v1.4 started
 
-Progress: [██████████] 100%
+Progress: [          ] 0%
 
 ---
 

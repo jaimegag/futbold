@@ -125,6 +125,7 @@ export function ImportDialog({ open, onOpenChange }: Props) {
           playerId,
           minutesPlayed: m.minutesPlayed,
           positionMinutes: m.positionMinutes,
+          isStarter: m.isStarter,
         } satisfies MappedPlayerDto;
       })
       .filter((p): p is MappedPlayerDto => p !== null);

@@ -16,6 +16,7 @@ export interface PlayerMapping {
   matchedPlayerId: number | null;
   matchedPlayerName: string | null;
   candidates: PlayerOption[];  // populated for AMBIGUOUS and UNRECOGNIZED
+  isStarter: boolean;
 }
 
 export interface ScoreConflict {
@@ -55,6 +56,7 @@ export interface MappedPlayerDto {
   playerId: number;
   minutesPlayed: number;
   positionMinutes: PositionMinute[];
+  isStarter: boolean;
 }
 
 export interface ParsedGoalDto {

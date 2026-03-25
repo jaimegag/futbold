@@ -14,7 +14,7 @@
 
 ### Cup Round Management
 
-- [ ] **CUP-02**: Manager can set a cup match round to "3rd Place" (added alongside Round of 16 / Quarter-Final / Semi-Final / Final)
+- [x] **CUP-02**: Manager can set a cup match round to "3rd Place" (added alongside Round of 16 / Quarter-Final / Semi-Final / Final)
 - [x] **CUP-03**: "+ Add additional match" button is hidden when a bracket round section is already at max capacity (Final=1, 3rd Place=1, Semi-final=2, Quarter-final=4, Round of 16=8)
 - [x] **CUP-04**: Round dropdown disables (greyed out, unselectable) any round already at capacity when creating or editing a cup match
 

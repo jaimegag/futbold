@@ -2,14 +2,14 @@
 gsd_state_version: 1.0
 milestone: v1.4
 milestone_name: Fixes & Tweaks
-current_plan: Not started
+current_plan: 1
 status: verifying
-last_updated: "2026-03-25T04:06:33.992Z"
+last_updated: "2026-03-25T13:32:20.410Z"
 last_activity: 2026-03-25
 progress:
   total_phases: 2
-  completed_phases: 2
-  total_plans: 5
+  completed_phases: 1
+  total_plans: 6
   completed_plans: 5
   percent: 75
 ---
@@ -48,7 +48,7 @@ See: .planning/PROJECT.md (updated 2026-03-23)
 ## Current Phase: Phase 13 — Cup Round Capacity (In Progress)
 
 Phase: 13 of 13 (cup round capacity)
-Current Plan: Not started
+Current Plan: 1
 Status: Plans 13-01 and 13-02 complete (THIRD_PLACE added, capacity enforcement done); Plan 03 pending (UAT/verification)
 Last activity: 2026-03-25
 
@@ -77,3 +77,4 @@ Progress: [████████░░] 75%
 - [Phase 13-01]: CUP_ROUND_CAPACITY and CUP_ROUND_LABELS exported from match.ts; MatchForm uses CUP_ROUNDS.map() for dropdown; bracket sorted by CUP_ROUNDS index order
 - [Phase 13-02]: isAtCapacity uses NOT RENDERED for bracket add button; bracket query in MatchForm gated by isCup; edit-mode adjustment excludes current round from capacity count
 - [Phase 13-03]: Drop and recreate chk_matches_round rather than ALTER — Postgres does not support incremental ADD CHECK values
+- [Phase 13-04]: Select value={newRound || undefined} so placeholder shows when no round selected (Radix requires undefined not empty string)

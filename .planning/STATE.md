@@ -2,13 +2,14 @@
 gsd_state_version: 1.0
 milestone: v1.4
 milestone_name: Fixes & Tweaks
-status: in_progress
-last_updated: "2026-03-25T03:27:00Z"
+current_plan: 1 of 3 complete
+status: completed
+last_updated: "2026-03-25T03:28:55.656Z"
 last_activity: 2026-03-25
 progress:
   total_phases: 2
   completed_phases: 1
-  total_plans: 5
+  total_plans: 4
   completed_plans: 3
   percent: 60
 ---
@@ -74,3 +75,4 @@ Progress: [######    ] 60%
 - [Phase 12-01]: Two-pass CSV scan for starter detection; null starterNames sentinel means all-starters fallback
 - [Phase 12-02]: ROLE_BADGE keyed by string label ('Starter'/'Sub'); Badge variant='outline' with className color overrides
 - [Phase 13-01]: CUP_ROUND_CAPACITY and CUP_ROUND_LABELS exported from match.ts; MatchForm uses CUP_ROUNDS.map() for dropdown; bracket sorted by CUP_ROUNDS index order
+- [Phase 13-02]: isAtCapacity uses NOT RENDERED for bracket add button; bracket query in MatchForm gated by isCup; edit-mode adjustment excludes current round from capacity count

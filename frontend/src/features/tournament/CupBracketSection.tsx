@@ -125,7 +125,7 @@ export function CupBracketSection({ tournamentId }: CupBracketSectionProps) {
         const isAtCapacity = capacity != null && round.matches.length >= capacity;
         return (
           <div key={round.roundName} className="space-y-2">
-            <h3 className="text-base font-semibold border-b pb-1">{round.roundName}</h3>
+            <h3 className="text-base font-semibold border-b pb-1">{CUP_ROUND_LABELS[round.roundName as CupRound] ?? round.roundName}</h3>
             <div className="space-y-1">
               {round.matches.map(match => (
                 <MatchCard

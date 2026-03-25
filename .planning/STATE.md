@@ -2,15 +2,15 @@
 gsd_state_version: 1.0
 milestone: v1.4
 milestone_name: Fixes & Tweaks
-status: planning
-last_updated: "2026-03-25T02:28:33.593Z"
+status: in_progress
+last_updated: "2026-03-25T03:27:00Z"
 last_activity: 2026-03-25
 progress:
   total_phases: 2
   completed_phases: 1
-  total_plans: 2
-  completed_plans: 2
-  percent: 50
+  total_plans: 5
+  completed_plans: 3
+  percent: 60
 ---
 
 # Project State: Futbold
@@ -40,18 +40,18 @@ See: .planning/PROJECT.md (updated 2026-03-23)
 | 10 | Frontend Display Fixes | ✓ Shipped (v1.3) | 2/2 — archived |
 | 11 | CSV Import Accuracy | ✓ Shipped (v1.3) | 1/1 — archived |
 | 12 | CSV Starter/Sub Detection | ✓ Complete | 2/2 |
-| 13 | Cup Round Capacity | Not started | TBD |
+| 13 | Cup Round Capacity | In progress | 1/3 |
 
 ---
 
-## Current Phase: Phase 12 Complete — Ready for Phase 13
+## Current Phase: Phase 13 — Cup Round Capacity (In Progress)
 
 Phase: 13 of 13 (cup round capacity)
-Next: Phase 13 (Cup Round Capacity)
-Status: Phase 12 shipped; ready to plan Phase 13
+Current Plan: 1 of 3 complete
+Status: Plan 13-01 complete (THIRD_PLACE added); Plans 02-03 pending (capacity enforcement)
 Last activity: 2026-03-25
 
-Progress: [#####     ] 50%
+Progress: [######    ] 60%
 
 ---
 
@@ -73,3 +73,4 @@ Progress: [#####     ] 50%
 - [Phase 10-02]: isHome=true for null homeAway — homeTeam slot is always 'Us' when homeAway is null
 - [Phase 12-01]: Two-pass CSV scan for starter detection; null starterNames sentinel means all-starters fallback
 - [Phase 12-02]: ROLE_BADGE keyed by string label ('Starter'/'Sub'); Badge variant='outline' with className color overrides
+- [Phase 13-01]: CUP_ROUND_CAPACITY and CUP_ROUND_LABELS exported from match.ts; MatchForm uses CUP_ROUNDS.map() for dropdown; bracket sorted by CUP_ROUNDS index order

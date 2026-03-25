@@ -239,13 +239,59 @@ Living retrospective — one section per milestone, cross-milestone trends at bo
 
 ---
 
+## Milestone: v1.4 — Fixes & Tweaks
+
+**Shipped:** 2026-03-25
+**Phases:** 2 | **Plans:** 6 | **Tasks:** 7
+
+### What Was Built
+
+1. CsvParser detects "Starting Lineup" section in SubTime CSV; isStarter flows end-to-end through DTOs to SquadRole.STARTER/SUB in confirm()
+2. Import preview table shows a Role column (Starter/Sub badge) as the 3rd column; isStarter sent in confirm request
+3. THIRD_PLACE added to CupRound enum, frontend type system (CUP_ROUNDS/CUP_ROUND_LABELS/CUP_ROUND_CAPACITY), and V10 DB constraint
+4. Per-round capacity enforcement: bracket hides add button when full; MatchForm disables at-capacity rounds with edit-mode adjustment
+5. Free-text round Input replaced with capacity-aware Select dropdown in bracket new-round form (gap closure)
+6. Bracket section headings now display human-readable labels via CUP_ROUND_LABELS (fast fix)
+
+### What Worked
+
+- **UAT caught a real structural gap before archiving.** UAT test 3 found the new-round form used a free-text Input that completely defeated capacity enforcement for new rounds. The gap closure cycle (diagnose → plan → execute → re-verify) worked cleanly and was identified before the milestone was archived.
+- **DB constraint gap was caught early.** V10 migration was added as plan 13-03 after TypeScript verification passed but before any browser testing — the constraint violation would have appeared only at runtime. Integration verification between backend enum and DB constraint is worth doing explicitly.
+- **Pure static CsvParser pattern paid off.** 9 unit tests ran instantly without application context overhead. TDD catch: `parseStartingLineup` test was written first, caught the null sentinel edge case before it became a prod bug.
+- **Fast task for cosmetic fix.** The bracket heading raw enum string issue was caught during the audit and fixed in under 2 minutes inline — exactly what `/gsd:fast` is for.
+
+### What Was Inefficient
+
+- **SUMMARY.md frontmatter requirements-completed was missing on 13-01 and 13-03.** The 3-source cross-reference in the audit caught this as a "partial" status for CUP-02. Plans that claim requirements in their PLAN.md frontmatter should consistently include `requirements-completed` in their SUMMARY.md frontmatter. The executor agents need a more reliable reminder to do this.
+- **5 human verification items outstanding at phase completion.** Items 1, 2, and 4 had already passed UAT but were re-listed in the VERIFICATION.md. Better separation between "previously verified, no regression risk" and "needs fresh retest" would reduce noise in the human_verification section.
+
+### Patterns Established
+
+- **Radix Select placeholder requires `value={state || undefined}`, not `value={state}`** — empty string does not trigger the placeholder; Radix needs `undefined` explicitly. Documented in CLAUDE.md.
+- **Postgres CHECK constraint modification requires DROP + ADD, not incremental ALTER.** V10 migration drop-and-recreate is the canonical pattern for updating enum-style check constraints.
+- **Capacity-aware Select pattern:** compute counts Map from data before JSX, apply `disabled={count >= capacity}` per SelectItem — works in both MatchForm and bracket new-round form.
+
+### Key Lessons
+
+- Always verify DB constraint compatibility when adding enum values — backend enum + frontend types passing TypeScript is not sufficient proof that the DB will accept the value.
+- `disabledWithoutDocker=true` on Testcontainers means integration tests never ran locally. Consider setting up CI or a lightweight DB container for periodic integration test runs.
+- The audit's 3-source cross-reference (VERIFICATION + SUMMARY frontmatter + REQUIREMENTS.md traceability) is worth running — it caught the CUP-02 tracking gap and the bracket heading cosmetic issue that wouldn't have surfaced otherwise.
+
+### Cost Observations
+
+- Model mix: sonnet executor throughout; opus planner not used (v1.4 requirements were clear, no discussion phase needed)
+- Sessions: ~3 sessions across 2 days
+- Notable: 6 plans executed, 2 gap closure plans (13-03, 13-04) added mid-milestone after UAT
+
+---
+
 ## Cross-Milestone Trends
 
-| Metric | v0.1 | v1.0 | v1.1 | v1.2 | v1.3 |
-|--------|------|------|------|------|------|
-| UAT pass rate (first run) | 8/12 (67%) | n/a | 1 bug caught (LazyInit) | 1 bug caught (LazyInit on new controller) | 2/4 tests had bugs (inverted isHome, missing column header rename) |
-| Gap closure plans needed | 3 | 0 | 0 | 0 | 1 (plan 10-02) |
-| Avg plan duration | ~5 min | ~8 min | ~7 min | ~8 min | ~3 min |
-| Phases | 1 | 3 | 1 | 3 | 3 |
-| Plans | 6 | 20 | 5 | 7 | 4 |
-| Files changed | 78 | 113 | 40 | 73 | 9 |
+| Metric | v0.1 | v1.0 | v1.1 | v1.2 | v1.3 | v1.4 |
+|--------|------|------|------|------|------|------|
+| UAT pass rate (first run) | 8/12 (67%) | n/a | 1 bug caught (LazyInit) | 1 bug caught (LazyInit on new controller) | 2/4 tests had bugs (inverted isHome, missing column header rename) | 3/4 passed; 1 gap (free-text Input bypassing capacity) |
+| Gap closure plans needed | 3 | 0 | 0 | 0 | 1 (plan 10-02) | 2 (13-03 DB constraint, 13-04 Select dropdown) |
+| Avg plan duration | ~5 min | ~8 min | ~7 min | ~8 min | ~3 min | ~4 min |
+| Phases | 1 | 3 | 1 | 3 | 3 | 2 |
+| Plans | 6 | 20 | 5 | 7 | 4 | 6 |
+| Files changed | 78 | 113 | 40 | 73 | 9 | ~15 |

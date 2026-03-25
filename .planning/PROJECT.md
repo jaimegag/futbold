@@ -4,17 +4,7 @@
 
 A web application for a soccer team manager/coach to organize their team — managing the roster, planning tournaments and matches, tracking results, player stats, and season standings — with stats flowing in automatically from SubTime CSV exports. Players can view their own stats and results via a private read-only link.
 
-**Current state (v1.4):** v1.4 complete — CSV import correctly identifies starters vs substitutes from SubTime's "Starting Lineup" section; cup round management has "3rd Place" option with capacity enforcement on both the bracket add-button and match form dropdown.
-
-## Current Milestone: v1.4 Fixes & Tweaks
-
-**Goal:** Fix starter/sub detection in CSV import and close two cup round UX gaps.
-
-**Target features:**
-- CSV import identifies STARTER vs SUB role from "Starting Lineup" section in SubTime CSV
-- "3rd Place" added as a valid cup round option
-- "+ Add additional match" hidden when a round is at capacity
-- Round dropdown disables full rounds when creating/editing a cup match
+**Current state (v1.4):** v1.4 shipped 2026-03-25 — CSV import correctly identifies starters vs substitutes from SubTime's "Starting Lineup" section; cup round management has "3rd Place" option with capacity enforcement on both the bracket add-button and match form dropdown; bracket section headings display human-readable round labels.
 
 ## Core Value
 
@@ -50,13 +40,12 @@ A manager can run their entire team — roster to results — in one place, with
 - ✓ League standings table shows team name from `VITE_TEAM_NAME` env var — v1.3 (STND-01)
 - ✓ Stats page tabs ordered Tournament → Season → All Time — v1.3 (STAT-09)
 - ✓ CSV import auto-detects opponent from first comma-delimited token; zero-minute players and position stats excluded — v1.3 (IMPT-05, IMPT-06, IMPT-07)
+- ✓ Import correctly assigns STARTER vs SUB role per player based on "Starting Lineup" section of SubTime CSV — v1.4 (IMPT-08)
+- ✓ Manager can set a cup match round to "3rd Place"; bracket enforces per-round capacity limits; at-capacity rounds disabled in match form and bracket new-round Select — v1.4 (CUP-02, CUP-03, CUP-04)
 
 ### Active
 
-- ✓ **IMPT-08**: Import correctly identifies which players were starters vs substitutes based on the "Starting Lineup" section of the SubTime CSV — Validated in Phase 12: CSV Starter/Sub Detection
-- ✓ **CUP-02**: Manager can set a cup match round to "3rd Place" — Validated in Phase 13: Cup Round Capacity
-- ✓ **CUP-03**: "+ Add additional match" button is hidden when a round has reached its maximum game count (Final=1, Semi-final=2, Quarter-final=4, Round of 16=8, 3rd Place=1) — Validated in Phase 13: Cup Round Capacity
-- ✓ **CUP-04**: Round dropdown disables (greyed out) rounds that are already at capacity when creating or editing a cup match — Validated in Phase 13: Cup Round Capacity
+_(no active requirements — next milestone to be defined)_
 
 ### Out of Scope
 
@@ -70,10 +59,11 @@ A manager can run their entire team — roster to results — in one place, with
 
 ## Context
 
-**Codebase state (v1.3):**
+**Codebase state (v1.4):**
 - Spring Boot 3 + React 19 + Postgres 16 + Vite + TanStack Query + shadcn/ui
-- 9 Flyway migrations applied (V1–V9); schema complete
+- 10 Flyway migrations applied (V1–V10); V10 adds THIRD_PLACE to cup round DB constraint
 - Canonical CRUD pattern: DataTable + Dialog + TanStack Query mutations — used throughout all phases
+- CsvParser is a pure static class with 9 unit tests (TDD); no Docker Desktop on dev machine
 - No Docker Desktop on dev machine; Testcontainers tests skip with `disabledWithoutDocker=true`
 
 **Primary stats source:** SubTime (third-party app) — each CSV export is one match, contains full event log + player stats including minutes per position.
@@ -122,4 +112,4 @@ A manager can run their entire team — roster to results — in one place, with
 | Zero-minute players filtered in service (not parser) | CsvParser stays a pure parser; filtering at service boundary is cleaner | ✓ Good — consistent rule: 0 minutes = never relevant; v1.3 |
 
 ---
-*Last updated: 2026-03-25 — Phase 13 complete; v1.4 all phases done*
+*Last updated: 2026-03-25 after v1.4 milestone*

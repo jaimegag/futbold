@@ -4,13 +4,13 @@ milestone: v1.4
 milestone_name: Fixes & Tweaks
 current_plan: 1
 status: verifying
-last_updated: "2026-03-25T13:32:20.410Z"
+last_updated: "2026-03-25T16:00:01.823Z"
 last_activity: 2026-03-25
 progress:
   total_phases: 2
-  completed_phases: 1
+  completed_phases: 2
   total_plans: 6
-  completed_plans: 5
+  completed_plans: 6
   percent: 75
 ---
 

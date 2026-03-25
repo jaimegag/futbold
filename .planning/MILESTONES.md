@@ -1,5 +1,20 @@
 # Milestones
 
+## v1.4 Fixes & Tweaks (Shipped: 2026-03-25)
+
+**Phases completed:** 2 phases, 6 plans, 7 tasks
+
+**Key accomplishments:**
+
+- CsvParser detects "Starting Lineup" section in SubTime CSV and tags PlayerRows with isStarter; isStarter flows through DTOs to confirm() which now writes SquadRole.STARTER or SquadRole.SUB per player
+- Starter/Sub role badge added to import preview table as the 3rd column; isStarter propagates from parse response through frontend types to confirm request MappedPlayerDto
+- One-liner:
+- Per-round capacity enforcement: bracket hides add button when full, match form greys out full rounds, edit mode preserves current round selectability
+- One-liner:
+- Select dropdown with at-capacity round disabling replaces free-text Input in CupBracketSection new-round form
+
+---
+
 ## v1.3 Fixes & Improvements (Shipped: 2026-03-24)
 
 **Phases completed:** 3 phases, 4 plans (including gap closure), 8/8 requirements

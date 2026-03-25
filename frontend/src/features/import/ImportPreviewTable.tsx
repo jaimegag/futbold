@@ -24,6 +24,11 @@ const STATUS_BADGE: Record<string, string> = {
   UNRECOGNIZED: 'bg-red-100 text-red-800',
 };
 
+const ROLE_BADGE: Record<string, string> = {
+  Starter: 'bg-blue-100 text-blue-800',
+  Sub: 'bg-slate-100 text-slate-600',
+};
+
 export function ImportPreviewTable({ mappings, resolvedOverrides, onOverrideChange }: Props) {
   const columns = [
     columnHelper.accessor('csvName', {
@@ -33,6 +38,17 @@ export function ImportPreviewTable({ mappings, resolvedOverrides, onOverrideChan
     columnHelper.accessor('minutesPlayed', {
       header: 'Minutes',
       cell: info => info.getValue(),
+    }),
+    columnHelper.accessor('isStarter', {
+      header: 'Role',
+      cell: info => {
+        const label = info.getValue() ? 'Starter' : 'Sub';
+        return (
+          <Badge variant="outline" className={ROLE_BADGE[label]}>
+            {label}
+          </Badge>
+        );
+      },
     }),
     columnHelper.display({
       id: 'rosterName',

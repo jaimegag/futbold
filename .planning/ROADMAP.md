@@ -99,7 +99,7 @@ See `.planning/milestones/v1.4-ROADMAP.md` for full phase details.
 
 ---
 
-### 🚧 v1.5 UX Polish & Fixes (In Progress)
+### v1.5 UX Polish & Fixes (In Progress)
 
 **Milestone Goal:** Close a persistent backend warning, fix several UX friction points, and improve CSV import for guest players.
 
@@ -112,7 +112,9 @@ See `.planning/milestones/v1.4-ROADMAP.md` for full phase details.
 **Success Criteria** (what must be TRUE):
   1. App server logs show no "Thread starvation or clock leap" warnings after sitting idle
   2. `.claude/` directory is listed in `.gitignore` and does not appear as an untracked file in git status
-**Plans**: TBD
+**Plans**: 1 plan
+Plans:
+- [ ] 14-01-PLAN.md — HikariCP minimum-idle fix and .gitignore update
 
 ### Phase 15: Frontend UX Polish
 **Goal**: Users experience less friction with numeric inputs, the cup bracket winner is visually clear, and the header logo navigates home
@@ -155,7 +157,7 @@ See `.planning/milestones/v1.4-ROADMAP.md` for full phase details.
 | 11 — CSV Import Accuracy | v1.3 | 1/1 | ✓ Complete | 2026-03-22 |
 | 12 — CSV Starter/Sub Detection | v1.4 | 2/2 | ✓ Complete | 2026-03-25 |
 | 13 — Cup Round Capacity | v1.4 | 4/4 | ✓ Complete | 2026-03-25 |
-| 14 — Backend & Config | v1.5 | 0/TBD | Not started | - |
+| 14 — Backend & Config | v1.5 | 0/1 | Not started | - |
 | 15 — Frontend UX Polish | v1.5 | 0/TBD | Not started | - |
 | 16 — CSV Import Guest & Skip Fix | v1.5 | 0/TBD | Not started | - |
 

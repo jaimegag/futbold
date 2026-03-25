@@ -2,8 +2,8 @@
 gsd_state_version: 1.0
 milestone: v1.4
 milestone_name: Fixes & Tweaks
-status: in-progress
-last_updated: "2026-03-25T00:11:06Z"
+status: planning
+last_updated: "2026-03-25T02:28:33.593Z"
 last_activity: 2026-03-25
 progress:
   total_phases: 2
@@ -46,10 +46,10 @@ See: .planning/PROJECT.md (updated 2026-03-23)
 
 ## Current Phase: Phase 12 Complete — Ready for Phase 13
 
-Phase: 12 of 13 (CSV Starter/Sub Detection) — COMPLETE
+Phase: 13 of 13 (cup round capacity)
 Next: Phase 13 (Cup Round Capacity)
 Status: Phase 12 shipped; ready to plan Phase 13
-Last activity: 2026-03-25 — Plans 12-01 and 12-02 complete
+Last activity: 2026-03-25
 
 Progress: [#####     ] 50%
 

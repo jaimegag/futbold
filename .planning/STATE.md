@@ -2,16 +2,16 @@
 gsd_state_version: 1.0
 milestone: v1.4
 milestone_name: Fixes & Tweaks
-current_plan: Not started
+current_plan: 1
 status: verifying
-last_updated: "2026-03-25T03:59:05Z"
+last_updated: "2026-03-25T04:00:07.423Z"
 last_activity: 2026-03-25
 progress:
   total_phases: 2
-  completed_phases: 2
+  completed_phases: 1
   total_plans: 5
-  completed_plans: 5
-  percent: 80
+  completed_plans: 4
+  percent: 75
 ---
 
 # Project State: Futbold
@@ -41,25 +41,25 @@ See: .planning/PROJECT.md (updated 2026-03-23)
 | 10 | Frontend Display Fixes | ✓ Shipped (v1.3) | 2/2 — archived |
 | 11 | CSV Import Accuracy | ✓ Shipped (v1.3) | 1/1 — archived |
 | 12 | CSV Starter/Sub Detection | ✓ Complete | 2/2 |
-| 13 | Cup Round Capacity | In progress | 3/3 |
+| 13 | Cup Round Capacity | In progress | 2/3 |
 
 ---
 
 ## Current Phase: Phase 13 — Cup Round Capacity (In Progress)
 
 Phase: 13 of 13 (cup round capacity)
-Current Plan: 13-03 (complete)
-Status: All 3 plans complete — V10 migration adds THIRD_PLACE to chk_matches_round; phase 13 fully done
+Current Plan: 1
+Status: Plans 13-01 and 13-02 complete (THIRD_PLACE added, capacity enforcement done); Plan 03 pending (UAT/verification)
 Last activity: 2026-03-25
 
-Progress: [████████░░] 80%
+Progress: [████████░░] 75%
 
 ---
 
 ## Accumulated Context
 
 - v1.3 shipped 2026-03-22: HikariCP fix, bracket/standings display fixes, CSV import accuracy
-- Flyway migrations: V1–V10 applied; V10 adds THIRD_PLACE to chk_matches_round constraint
+- Flyway migrations: V1–V9 applied; schema complete — no new tables needed for v1.4
 - CsvParser is a pure static class (no Spring) — unit testable without application context
 - SubTime CSV "Starting Lineup" section identifies starters — parser must detect this section boundary
 - Cup round capacity constants: Final=1, 3rd Place=1, Semi-final=2, Quarter-final=4, Round of 16=8

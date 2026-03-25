@@ -116,13 +116,13 @@ Plans:
   1. "3rd Place" appears as a selectable option in the cup round dropdown alongside the existing four rounds
   2. The "+ Add additional match" button is hidden on any bracket section that has reached its maximum game count (Final=1, 3rd Place=1, Semi-final=2, Quarter-final=4, Round of 16=8)
   3. When creating or editing a cup match, any round already at capacity appears greyed out and cannot be selected in the dropdown
-**Plans:** 3/4 plans executed
+**Plans:** 4/4 plans complete
 
 Plans:
 - [x] 13-01-PLAN.md — Add THIRD_PLACE to backend enum, frontend types, MatchForm dropdown, and bracket ordering
 - [x] 13-02-PLAN.md — Enforce per-round capacity in bracket add-button and MatchForm round dropdown
 - [x] 13-03-PLAN.md — Gap fix: add THIRD_PLACE to DB CHECK constraint via V10 migration
-- [ ] 13-04-PLAN.md — Gap fix: replace free-text Input with Select dropdown in bracket new-round form
+- [x] 13-04-PLAN.md — Gap fix: replace free-text Input with Select dropdown in bracket new-round form
 
 ---
 
@@ -142,7 +142,7 @@ Plans:
 | 10 — Frontend Display Fixes | v1.3 | 2/2 | ✓ Complete | 2026-03-24 |
 | 11 — CSV Import Accuracy | v1.3 | 1/1 | ✓ Complete | 2026-03-22 |
 | 12 — CSV Starter/Sub Detection | v1.4 | 1/2 | Complete    | 2026-03-25 |
-| 13 — Cup Round Capacity | v1.4 | 3/4 | In Progress|  |
+| 13 — Cup Round Capacity | v1.4 | 4/4 | Complete   | 2026-03-25 |
 
 ---
 *Roadmap created: 2026-02-27*

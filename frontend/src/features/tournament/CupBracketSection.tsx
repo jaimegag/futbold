@@ -5,7 +5,7 @@ import { tournamentsApi } from '@/api/tournaments';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import type { BracketMatch } from '@/types/tournament';
-import { CUP_ROUNDS } from '@/types/match';
+import { CUP_ROUNDS, CUP_ROUND_CAPACITY, type CupRound } from '@/types/match';
 
 interface CupBracketSectionProps {
   tournamentId: number;
@@ -115,21 +115,27 @@ export function CupBracketSection({ tournamentId }: CupBracketSectionProps) {
         <p className="text-sm text-muted-foreground">No bracket matches yet. Add matches with a round label from the match detail page, or add additional results below.</p>
       )}
 
-      {sortedRounds.map(round => (
-        <div key={round.roundName} className="space-y-2">
-          <h3 className="text-base font-semibold border-b pb-1">{round.roundName}</h3>
-          <div className="space-y-1">
-            {round.matches.map(match => (
-              <MatchCard
-                key={match.id}
-                match={match}
-                onDelete={() => { if (window.confirm('Remove this external match?')) deleteMutation.mutate(match.id); }}
-              />
-            ))}
+      {sortedRounds.map(round => {
+        const capacity = CUP_ROUND_CAPACITY[round.roundName as CupRound];
+        const isAtCapacity = capacity != null && round.matches.length >= capacity;
+        return (
+          <div key={round.roundName} className="space-y-2">
+            <h3 className="text-base font-semibold border-b pb-1">{round.roundName}</h3>
+            <div className="space-y-1">
+              {round.matches.map(match => (
+                <MatchCard
+                  key={match.id}
+                  match={match}
+                  onDelete={() => { if (window.confirm('Remove this external match?')) deleteMutation.mutate(match.id); }}
+                />
+              ))}
+            </div>
+            {!isAtCapacity && (
+              <AddExternalMatchForm tournamentId={tournamentId} roundName={round.roundName} onAdded={() => {}} />
+            )}
           </div>
-          <AddExternalMatchForm tournamentId={tournamentId} roundName={round.roundName} onAdded={() => {}} />
-        </div>
-      ))}
+        );
+      })}
 
       {showNewRound ? (
         <div className="border rounded-md p-3 space-y-2">

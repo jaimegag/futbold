@@ -53,7 +53,7 @@ A manager can run their entire team — roster to results — in one place, with
 
 ### Active
 
-- [ ] **IMPT-08**: Import correctly identifies which players were starters vs substitutes based on the "Starting Lineup" section of the SubTime CSV
+- ✓ **IMPT-08**: Import correctly identifies which players were starters vs substitutes based on the "Starting Lineup" section of the SubTime CSV — Validated in Phase 12: CSV Starter/Sub Detection
 - [ ] **CUP-02**: Manager can set a cup match round to "3rd Place"
 - [ ] **CUP-03**: "+ Add additional match" button is hidden when a round has reached its maximum game count (Final=1, Semi-final=2, Quarter-final=4, Round of 16=8, 3rd Place=1)
 - [ ] **CUP-04**: Round dropdown disables (greyed out) rounds that are already at capacity when creating or editing a cup match

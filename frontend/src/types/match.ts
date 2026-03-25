@@ -1,5 +1,21 @@
-export const CUP_ROUNDS = ['ROUND_OF_16', 'QUARTER_FINAL', 'SEMI_FINAL', 'FINAL'] as const;
+export const CUP_ROUNDS = ['ROUND_OF_16', 'QUARTER_FINAL', 'SEMI_FINAL', 'THIRD_PLACE', 'FINAL'] as const;
 export type CupRound = typeof CUP_ROUNDS[number];
+
+export const CUP_ROUND_CAPACITY: Record<CupRound, number> = {
+  ROUND_OF_16: 8,
+  QUARTER_FINAL: 4,
+  SEMI_FINAL: 2,
+  THIRD_PLACE: 1,
+  FINAL: 1,
+};
+
+export const CUP_ROUND_LABELS: Record<CupRound, string> = {
+  ROUND_OF_16: 'Round of 16',
+  QUARTER_FINAL: 'Quarter-Final',
+  SEMI_FINAL: 'Semi-Final',
+  THIRD_PLACE: '3rd Place',
+  FINAL: 'Final',
+};
 
 export interface Match {
   id: number;

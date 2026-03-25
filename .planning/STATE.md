@@ -2,15 +2,15 @@
 gsd_state_version: 1.0
 milestone: v1.4
 milestone_name: Fixes & Tweaks
-status: planning
-last_updated: "2026-03-23T00:00:00.000Z"
-last_activity: 2026-03-23
+status: in-progress
+last_updated: "2026-03-25T00:11:06Z"
+last_activity: 2026-03-25
 progress:
   total_phases: 2
-  completed_phases: 0
-  total_plans: 0
-  completed_plans: 0
-  percent: 0
+  completed_phases: 1
+  total_plans: 2
+  completed_plans: 2
+  percent: 50
 ---
 
 # Project State: Futbold
@@ -20,7 +20,7 @@ progress:
 See: .planning/PROJECT.md (updated 2026-03-23)
 
 **Core value:** A manager can run their entire team — roster to results — in one place, with stats flowing in automatically from SubTime CSV exports and available to players without extra work.
-**Current focus:** v1.4 — Roadmap defined, ready to plan Phase 12
+**Current focus:** v1.4 — Phase 12 complete (IMPT-08); ready to plan Phase 13
 
 ---
 
@@ -39,19 +39,19 @@ See: .planning/PROJECT.md (updated 2026-03-23)
 | 9 | Backend Connection Pool Fix | ✓ Shipped (v1.3) | 1/1 — archived |
 | 10 | Frontend Display Fixes | ✓ Shipped (v1.3) | 2/2 — archived |
 | 11 | CSV Import Accuracy | ✓ Shipped (v1.3) | 1/1 — archived |
-| 12 | CSV Starter/Sub Detection | Not started | TBD |
+| 12 | CSV Starter/Sub Detection | ✓ Complete | 2/2 |
 | 13 | Cup Round Capacity | Not started | TBD |
 
 ---
 
-## Current Phase: Ready to plan Phase 12
+## Current Phase: Phase 12 Complete — Ready for Phase 13
 
-Phase: 12 of 13 (CSV Starter/Sub Detection)
-Plan: —
-Status: Ready to plan
-Last activity: 2026-03-23 — Roadmap created for v1.4
+Phase: 12 of 13 (CSV Starter/Sub Detection) — COMPLETE
+Next: Phase 13 (Cup Round Capacity)
+Status: Phase 12 shipped; ready to plan Phase 13
+Last activity: 2026-03-25 — Plans 12-01 and 12-02 complete
 
-Progress: [          ] 0%
+Progress: [#####     ] 50%
 
 ---
 
@@ -71,3 +71,5 @@ Progress: [          ] 0%
 - [Phase 10-01]: Stats default tab is 'by-tournament'; bg-muted/50 highlights our team in standings
 - [Phase 11]: Opponent parsed via split(',')[0]; zero-minute players dropped at service boundary
 - [Phase 10-02]: isHome=true for null homeAway — homeTeam slot is always 'Us' when homeAway is null
+- [Phase 12-01]: Two-pass CSV scan for starter detection; null starterNames sentinel means all-starters fallback
+- [Phase 12-02]: ROLE_BADGE keyed by string label ('Starter'/'Sub'); Badge variant='outline' with className color overrides

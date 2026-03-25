@@ -4,7 +4,7 @@
 
 A web application for a soccer team manager/coach to organize their team — managing the roster, planning tournaments and matches, tracking results, player stats, and season standings — with stats flowing in automatically from SubTime CSV exports. Players can view their own stats and results via a private read-only link.
 
-**Current state (v1.4):** Fixing two known gaps — CSV import correctly identifies starters vs substitutes from SubTime's "Starting Lineup" section, and cup round management gains a "3rd Place" option plus capacity enforcement on the bracket and match form.
+**Current state (v1.4):** v1.4 complete — CSV import correctly identifies starters vs substitutes from SubTime's "Starting Lineup" section; cup round management has "3rd Place" option with capacity enforcement on both the bracket add-button and match form dropdown.
 
 ## Current Milestone: v1.4 Fixes & Tweaks
 
@@ -54,9 +54,9 @@ A manager can run their entire team — roster to results — in one place, with
 ### Active
 
 - ✓ **IMPT-08**: Import correctly identifies which players were starters vs substitutes based on the "Starting Lineup" section of the SubTime CSV — Validated in Phase 12: CSV Starter/Sub Detection
-- [ ] **CUP-02**: Manager can set a cup match round to "3rd Place"
-- [ ] **CUP-03**: "+ Add additional match" button is hidden when a round has reached its maximum game count (Final=1, Semi-final=2, Quarter-final=4, Round of 16=8, 3rd Place=1)
-- [ ] **CUP-04**: Round dropdown disables (greyed out) rounds that are already at capacity when creating or editing a cup match
+- ✓ **CUP-02**: Manager can set a cup match round to "3rd Place" — Validated in Phase 13: Cup Round Capacity
+- ✓ **CUP-03**: "+ Add additional match" button is hidden when a round has reached its maximum game count (Final=1, Semi-final=2, Quarter-final=4, Round of 16=8, 3rd Place=1) — Validated in Phase 13: Cup Round Capacity
+- ✓ **CUP-04**: Round dropdown disables (greyed out) rounds that are already at capacity when creating or editing a cup match — Validated in Phase 13: Cup Round Capacity
 
 ### Out of Scope
 
@@ -122,4 +122,4 @@ A manager can run their entire team — roster to results — in one place, with
 | Zero-minute players filtered in service (not parser) | CsvParser stays a pure parser; filtering at service boundary is cleaner | ✓ Good — consistent rule: 0 minutes = never relevant; v1.3 |
 
 ---
-*Last updated: 2026-03-23 — Milestone v1.4 started*
+*Last updated: 2026-03-25 — Phase 13 complete; v1.4 all phases done*

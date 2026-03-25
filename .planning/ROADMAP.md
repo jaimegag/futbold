@@ -102,10 +102,10 @@ See `.planning/milestones/v1.3-ROADMAP.md` for full phase details.
   1. After importing a SubTime CSV, players listed under "Starting Lineup" have role STARTER in match_squads
   2. After importing a SubTime CSV, all other squad members (not in "Starting Lineup") have role SUB
   3. Existing import behavior for stats, minutes, and opponent detection is unchanged
-**Plans:** 2 plans
+**Plans:** 1/2 plans executed
 
 Plans:
-- [ ] 12-01-PLAN.md — Backend: parse Starting Lineup, propagate isStarter through DTOs, fix SquadRole assignment
+- [x] 12-01-PLAN.md — Backend: parse Starting Lineup, propagate isStarter through DTOs, fix SquadRole assignment
 - [ ] 12-02-PLAN.md — Frontend: add isStarter to types, Role badge column in preview table
 
 ### Phase 13: Cup Round Capacity
@@ -135,7 +135,7 @@ Plans:
 | 9 — Backend Connection Pool Fix | v1.3 | 1/1 | ✓ Complete | 2026-03-22 |
 | 10 — Frontend Display Fixes | v1.3 | 2/2 | ✓ Complete | 2026-03-24 |
 | 11 — CSV Import Accuracy | v1.3 | 1/1 | ✓ Complete | 2026-03-22 |
-| 12 — CSV Starter/Sub Detection | v1.4 | 0/2 | Planning | - |
+| 12 — CSV Starter/Sub Detection | v1.4 | 1/2 | In Progress|  |
 | 13 — Cup Round Capacity | v1.4 | 0/TBD | Not started | - |
 
 ---

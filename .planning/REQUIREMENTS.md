@@ -10,7 +10,7 @@
 
 ### CSV Import
 
-- [ ] **IMPT-08**: Import correctly assigns STARTER vs SUB role per player based on the "Starting Lineup" section of the SubTime CSV — players listed under "Starting Lineup" get `STARTER`, all other squad members get `SUB`
+- [x] **IMPT-08**: Import correctly assigns STARTER vs SUB role per player based on the "Starting Lineup" section of the SubTime CSV — players listed under "Starting Lineup" get `STARTER`, all other squad members get `SUB`
 
 ### Cup Round Management
 

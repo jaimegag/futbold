@@ -5,6 +5,7 @@ import { tournamentsApi } from '@/api/tournaments';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import type { BracketMatch } from '@/types/tournament';
+import { CUP_ROUNDS } from '@/types/match';
 
 interface CupBracketSectionProps {
   tournamentId: number;
@@ -100,6 +101,13 @@ export function CupBracketSection({ tournamentId }: CupBracketSectionProps) {
   if (isLoading) return <p className="text-sm text-muted-foreground">Loading bracket...</p>;
 
   const rounds = data?.rounds ?? [];
+  const ROUND_ORDER = CUP_ROUNDS as readonly string[];
+  const sortedRounds = [...rounds].sort((a, b) => {
+    const ai = ROUND_ORDER.indexOf(a.roundName);
+    const bi = ROUND_ORDER.indexOf(b.roundName);
+    // Known rounds sort by CUP_ROUNDS order; unknown rounds go to end
+    return (ai === -1 ? 999 : ai) - (bi === -1 ? 999 : bi);
+  });
 
   return (
     <div className="space-y-6">
@@ -107,7 +115,7 @@ export function CupBracketSection({ tournamentId }: CupBracketSectionProps) {
         <p className="text-sm text-muted-foreground">No bracket matches yet. Add matches with a round label from the match detail page, or add additional results below.</p>
       )}
 
-      {rounds.map(round => (
+      {sortedRounds.map(round => (
         <div key={round.roundName} className="space-y-2">
           <h3 className="text-base font-semibold border-b pb-1">{round.roundName}</h3>
           <div className="space-y-1">

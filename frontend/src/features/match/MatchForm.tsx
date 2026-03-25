@@ -17,7 +17,7 @@ import { Button } from '@/components/ui/button';
 import { tournamentsApi } from '@/api/tournaments';
 import { TOURNAMENTS_KEY } from '@/features/tournament/useTournamentMutations';
 import { useCreateMatch, useUpdateMatch } from './useMatchMutations';
-import { CUP_ROUNDS, type CupRound } from '@/types/match';
+import { CUP_ROUNDS, CUP_ROUND_LABELS, type CupRound } from '@/types/match';
 import type { Match } from '@/types/match';
 
 const matchSchema = z.object({
@@ -236,10 +236,11 @@ export function MatchForm({ open, onClose, editingMatch }: MatchFormProps) {
                       </FormControl>
                       <SelectContent>
                         <SelectItem value="none">—</SelectItem>
-                        <SelectItem value="ROUND_OF_16">Round of 16</SelectItem>
-                        <SelectItem value="QUARTER_FINAL">Quarter-Final</SelectItem>
-                        <SelectItem value="SEMI_FINAL">Semi-Final</SelectItem>
-                        <SelectItem value="FINAL">Final</SelectItem>
+                        {CUP_ROUNDS.map(r => (
+                          <SelectItem key={r} value={r}>
+                            {CUP_ROUND_LABELS[r]}
+                          </SelectItem>
+                        ))}
                       </SelectContent>
                     </Select>
                     <FormMessage />

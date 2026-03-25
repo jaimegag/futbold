@@ -6,6 +6,18 @@ A web application for a soccer team manager/coach to organize their team — man
 
 **Current state (v1.4):** v1.4 shipped 2026-03-25 — CSV import correctly identifies starters vs substitutes from SubTime's "Starting Lineup" section; cup round management has "3rd Place" option with capacity enforcement on both the bracket add-button and match form dropdown; bracket section headings display human-readable round labels.
 
+## Current Milestone: v1.5 UX Polish & Fixes
+
+**Goal:** Close a persistent backend warning, fix several UX friction points, and improve CSV import for guest players.
+
+**Target features:**
+- HikariPool intermittent "Thread starvation or clock leap" housekeeper warning after idle — tune config
+- Add `.claude/` to `.gitignore`
+- Cup bracket: bold/distinct color on winning team's name and score
+- Numeric inputs: select-all on focus so typing immediately replaces "0"
+- Logo/name in header navigates to home page
+- CSV import: add "Guest" option alongside "Skip" — Guest keeps events with CSV name, no stats; fix Skip to drop events cleanly (no "Select player" ghosts)
+
 ## Core Value
 
 A manager can run their entire team — roster to results — in one place, with stats flowing in automatically from SubTime CSV exports and available to players without extra work.
@@ -45,7 +57,7 @@ A manager can run their entire team — roster to results — in one place, with
 
 ### Active
 
-_(no active requirements — next milestone to be defined)_
+_(v1.5 requirements defined in REQUIREMENTS.md)_
 
 ### Out of Scope
 
@@ -111,5 +123,22 @@ _(no active requirements — next milestone to be defined)_
 | CSV opponent parsing via `split(",")[0]` not `split(" , Time:")` | First-comma rule is more robust to CSV format variations | ✓ Good — opponent auto-detect works reliably; v1.3 |
 | Zero-minute players filtered in service (not parser) | CsvParser stays a pure parser; filtering at service boundary is cleaner | ✓ Good — consistent rule: 0 minutes = never relevant; v1.3 |
 
+## Evolution
+
+This document evolves at phase transitions and milestone boundaries.
+
+**After each phase transition** (via `/gsd:transition`):
+1. Requirements invalidated? → Move to Out of Scope with reason
+2. Requirements validated? → Move to Validated with phase reference
+3. New requirements emerged? → Add to Active
+4. Decisions to log? → Add to Key Decisions
+5. "What This Is" still accurate? → Update if drifted
+
+**After each milestone** (via `/gsd:complete-milestone`):
+1. Full review of all sections
+2. Core Value check — still the right priority?
+3. Audit Out of Scope — reasons still valid?
+4. Update Context with current state
+
 ---
-*Last updated: 2026-03-25 after v1.4 milestone*
+*Last updated: 2026-03-25 — v1.5 milestone started*

@@ -1,27 +1,27 @@
 ---
 gsd_state_version: 1.0
-milestone: v1.4
-milestone_name: Fixes & Tweaks
+milestone: v1.5
+milestone_name: UX Polish & Fixes
 current_plan: 1
-status: verifying
-last_updated: "2026-03-25T16:00:01.823Z"
+status: planning
+last_updated: "2026-03-25T00:00:00.000Z"
 last_activity: 2026-03-25
 progress:
-  total_phases: 2
-  completed_phases: 2
-  total_plans: 6
-  completed_plans: 6
-  percent: 75
+  total_phases: 0
+  completed_phases: 0
+  total_plans: 0
+  completed_plans: 0
+  percent: 0
 ---
 
 # Project State: Futbold
 
 ## Project Reference
 
-See: .planning/PROJECT.md (updated 2026-03-23)
+See: .planning/PROJECT.md (updated 2026-03-25)
 
 **Core value:** A manager can run their entire team — roster to results — in one place, with stats flowing in automatically from SubTime CSV exports and available to players without extra work.
-**Current focus:** Phase 13 — cup-round-capacity
+**Current focus:** v1.5 — defining requirements
 
 ---
 
@@ -40,19 +40,19 @@ See: .planning/PROJECT.md (updated 2026-03-23)
 | 9 | Backend Connection Pool Fix | ✓ Shipped (v1.3) | 1/1 — archived |
 | 10 | Frontend Display Fixes | ✓ Shipped (v1.3) | 2/2 — archived |
 | 11 | CSV Import Accuracy | ✓ Shipped (v1.3) | 1/1 — archived |
-| 12 | CSV Starter/Sub Detection | ✓ Complete | 2/2 |
-| 13 | Cup Round Capacity | In progress | 2/3 |
+| 12 | CSV Starter/Sub Detection | ✓ Shipped (v1.4) | 2/2 — archived |
+| 13 | Cup Round Capacity | ✓ Shipped (v1.4) | 4/4 — archived |
 
 ---
 
-## Current Phase: Phase 13 — Cup Round Capacity (In Progress)
+## Current Phase: Not started (defining requirements)
 
-Phase: 13 of 13 (cup round capacity)
-Current Plan: 1
-Status: Plans 13-01 and 13-02 complete (THIRD_PLACE added, capacity enforcement done); Plan 03 pending (UAT/verification)
-Last activity: 2026-03-25
+Phase: —
+Plan: —
+Status: Defining requirements
+Last activity: 2026-03-25 — Milestone v1.5 started
 
-Progress: [████████░░] 75%
+Progress: [░░░░░░░░░░] 0%
 
 ---
 

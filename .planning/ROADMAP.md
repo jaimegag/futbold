@@ -12,6 +12,7 @@
 - ✅ **v1.2 Polish & Enhancements** — Phases 6–8 (shipped 2026-03-19)
 - ✅ **v1.3 Fixes & Improvements** — Phases 9–11 (shipped 2026-03-22)
 - ✅ **v1.4 Fixes & Tweaks** — Phases 12–13 (shipped 2026-03-25)
+- 🚧 **v1.5 UX Polish & Fixes** — Phases 14–16 (in progress)
 
 ---
 
@@ -98,6 +99,45 @@ See `.planning/milestones/v1.4-ROADMAP.md` for full phase details.
 
 ---
 
+### 🚧 v1.5 UX Polish & Fixes (In Progress)
+
+**Milestone Goal:** Close a persistent backend warning, fix several UX friction points, and improve CSV import for guest players.
+
+#### Phase Details
+
+### Phase 14: Backend & Config
+**Goal**: The app runs without HikariPool housekeeper warnings and the `.claude/` directory is excluded from version control
+**Depends on**: Phase 13
+**Requirements**: BACK-02, DEV-01
+**Success Criteria** (what must be TRUE):
+  1. App server logs show no "Thread starvation or clock leap" warnings after sitting idle
+  2. `.claude/` directory is listed in `.gitignore` and does not appear as an untracked file in git status
+**Plans**: TBD
+
+### Phase 15: Frontend UX Polish
+**Goal**: Users experience less friction with numeric inputs, the cup bracket winner is visually clear, and the header logo navigates home
+**Depends on**: Phase 13
+**Requirements**: CUP-05, UX-02, UX-03
+**Success Criteria** (what must be TRUE):
+  1. Clicking a numeric input containing "0" selects the entire value so typing immediately replaces it
+  2. In a completed cup bracket match row, the winning team's name and score are visually distinguished (bold or distinct color) from the losing team
+  3. Clicking the team logo or name in the app header navigates to the home page
+**Plans**: TBD
+**UI hint**: yes
+
+### Phase 16: CSV Import Guest & Skip Fix
+**Goal**: CSV import handles unmatched players cleanly — Skip drops all related events, Guest keeps events attributed to the CSV name without touching roster stats
+**Depends on**: Phase 15
+**Requirements**: IMPT-09, IMPT-10
+**Success Criteria** (what must be TRUE):
+  1. Selecting "Skip" for an unmatched CSV player removes all events referencing that player from the import preview — no ghost "Select player" entries appear after confirming
+  2. A "Guest" option is available in the player mapping dropdown for unmatched CSV names
+  3. Confirming an import with a Guest-mapped player records the events with the CSV player name displayed, but no stats are attributed to any roster player
+  4. The `guest_player_name` column exists on `match_events` (new Flyway migration) and stores the CSV name for guest-mapped players
+**Plans**: TBD
+
+---
+
 ## Progress
 
 | Phase | Milestone | Plans | Status | Completed |
@@ -115,6 +155,9 @@ See `.planning/milestones/v1.4-ROADMAP.md` for full phase details.
 | 11 — CSV Import Accuracy | v1.3 | 1/1 | ✓ Complete | 2026-03-22 |
 | 12 — CSV Starter/Sub Detection | v1.4 | 2/2 | ✓ Complete | 2026-03-25 |
 | 13 — Cup Round Capacity | v1.4 | 4/4 | ✓ Complete | 2026-03-25 |
+| 14 — Backend & Config | v1.5 | 0/TBD | Not started | - |
+| 15 — Frontend UX Polish | v1.5 | 0/TBD | Not started | - |
+| 16 — CSV Import Guest & Skip Fix | v1.5 | 0/TBD | Not started | - |
 
 ---
 *Roadmap created: 2026-02-27*
@@ -124,3 +167,4 @@ See `.planning/milestones/v1.4-ROADMAP.md` for full phase details.
 *v1.2 archived: 2026-03-19*
 *v1.3 archived: 2026-03-22*
 *v1.4 archived: 2026-03-25*
+*v1.5 roadmap added: 2026-03-25*

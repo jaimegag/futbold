@@ -7,7 +7,7 @@ status: planning
 last_updated: "2026-03-25T00:00:00.000Z"
 last_activity: 2026-03-25
 progress:
-  total_phases: 0
+  total_phases: 3
   completed_phases: 0
   total_plans: 0
   completed_plans: 0
@@ -21,7 +21,7 @@ progress:
 See: .planning/PROJECT.md (updated 2026-03-25)
 
 **Core value:** A manager can run their entire team — roster to results — in one place, with stats flowing in automatically from SubTime CSV exports and available to players without extra work.
-**Current focus:** v1.5 — defining requirements
+**Current focus:** v1.5 — Phase 14 (Backend & Config)
 
 ---
 
@@ -29,28 +29,19 @@ See: .planning/PROJECT.md (updated 2026-03-25)
 
 | Phase | Name | Status | Plans |
 |-------|------|--------|-------|
-| 1 | Foundation | ✓ Shipped (v0.1) | 6/6 — archived |
-| 2 | Tournament & Match Structure | ✓ Shipped (v1.0) | 9/9 — archived |
-| 3 | Stats & Standings | ✓ Shipped (v1.0) | 8/8 — archived |
-| 4 | CSV Import Pipeline | ✓ Shipped (v1.0) | 3/3 — archived |
-| 5 | Player Views | ✓ Shipped (v1.1) | 5/5 — archived |
-| 6 | Stats Enhancements | ✓ Shipped (v1.2) | 3/3 — archived |
-| 7 | Cup Round UX | ✓ Shipped (v1.2) | 2/2 — archived |
-| 8 | Import History | ✓ Shipped (v1.2) | 2/2 — archived |
-| 9 | Backend Connection Pool Fix | ✓ Shipped (v1.3) | 1/1 — archived |
-| 10 | Frontend Display Fixes | ✓ Shipped (v1.3) | 2/2 — archived |
-| 11 | CSV Import Accuracy | ✓ Shipped (v1.3) | 1/1 — archived |
-| 12 | CSV Starter/Sub Detection | ✓ Shipped (v1.4) | 2/2 — archived |
-| 13 | Cup Round Capacity | ✓ Shipped (v1.4) | 4/4 — archived |
+| 1–13 | Phases 1–13 | ✓ Shipped (v0.1–v1.4) | archived |
+| 14 | Backend & Config | Not started | TBD |
+| 15 | Frontend UX Polish | Not started | TBD |
+| 16 | CSV Import Guest & Skip Fix | Not started | TBD |
 
 ---
 
-## Current Phase: Not started (defining requirements)
+## Current Phase: Phase 14 — Backend & Config
 
-Phase: —
+Phase: 14 of 16
 Plan: —
-Status: Defining requirements
-Last activity: 2026-03-25 — Milestone v1.5 started
+Status: Ready to plan
+Last activity: 2026-03-25 — v1.5 roadmap created
 
 Progress: [░░░░░░░░░░] 0%
 
@@ -58,23 +49,15 @@ Progress: [░░░░░░░░░░] 0%
 
 ## Accumulated Context
 
-- v1.3 shipped 2026-03-22: HikariCP fix, bracket/standings display fixes, CSV import accuracy
-- Flyway migrations: V1–V9 applied; schema complete — no new tables needed for v1.4
+- v1.4 shipped 2026-03-25: CSV starter/sub detection, cup round 3rd Place + capacity enforcement
+- Flyway migrations: V1–V10 applied; V11 needed for IMPT-10 (`guest_player_name` on match_events)
 - CsvParser is a pure static class (no Spring) — unit testable without application context
-- SubTime CSV "Starting Lineup" section identifies starters — parser must detect this section boundary
-- Cup round capacity constants: Final=1, 3rd Place=1, Semi-final=2, Quarter-final=4, Round of 16=8
-- CupRound enum lives in the backend; frontend dropdown uses 'none' sentinel for nullable round
+- CUP_ROUND_CAPACITY and CUP_ROUND_LABELS exported from match.ts; used in bracket + match form
+- BACK-02 is a HikariPool housekeeper warning (idle timeout / clock-leap config) — similar to BACK-01 in v1.3 but a different symptom; review application.yml hikari settings
 
 ## Decisions
 
-- [Phase 08-02]: Plain HTML table for import log — no sorting/filtering needed
 - [Phase 09]: HikariCP pool settings in application.yml — applies to all environments uniformly
-- [Phase 10-01]: Stats default tab is 'by-tournament'; bg-muted/50 highlights our team in standings
-- [Phase 11]: Opponent parsed via split(',')[0]; zero-minute players dropped at service boundary
-- [Phase 10-02]: isHome=true for null homeAway — homeTeam slot is always 'Us' when homeAway is null
-- [Phase 12-01]: Two-pass CSV scan for starter detection; null starterNames sentinel means all-starters fallback
-- [Phase 12-02]: ROLE_BADGE keyed by string label ('Starter'/'Sub'); Badge variant='outline' with className color overrides
-- [Phase 13-01]: CUP_ROUND_CAPACITY and CUP_ROUND_LABELS exported from match.ts; MatchForm uses CUP_ROUNDS.map() for dropdown; bracket sorted by CUP_ROUNDS index order
-- [Phase 13-02]: isAtCapacity uses NOT RENDERED for bracket add button; bracket query in MatchForm gated by isCup; edit-mode adjustment excludes current round from capacity count
-- [Phase 13-03]: Drop and recreate chk_matches_round rather than ALTER — Postgres does not support incremental ADD CHECK values
-- [Phase 13-04]: Select value={newRound || undefined} so placeholder shows when no round selected (Radix requires undefined not empty string)
+- [Phase 13-01]: CUP_ROUND_CAPACITY and CUP_ROUND_LABELS exported from match.ts
+- [Phase 13-03]: Drop and recreate chk_matches_round — Postgres does not support incremental ADD CHECK values
+- [Phase 13-04]: Select value={newRound || undefined} so placeholder shows when no round selected

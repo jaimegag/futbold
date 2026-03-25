@@ -43,19 +43,19 @@ _(none deferred — all items are small fixes in scope for v1.5)_
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| BACK-02 | TBD | Pending |
-| DEV-01 | TBD | Pending |
-| CUP-05 | TBD | Pending |
-| UX-02 | TBD | Pending |
-| UX-03 | TBD | Pending |
-| IMPT-09 | TBD | Pending |
-| IMPT-10 | TBD | Pending |
+| BACK-02 | Phase 14 | Pending |
+| DEV-01 | Phase 14 | Pending |
+| CUP-05 | Phase 15 | Pending |
+| UX-02 | Phase 15 | Pending |
+| UX-03 | Phase 15 | Pending |
+| IMPT-09 | Phase 16 | Pending |
+| IMPT-10 | Phase 16 | Pending |
 
 **Coverage:**
 - v1.5 requirements: 7 total
-- Mapped to phases: 0 (roadmap pending)
-- Unmapped: 7 ⚠️
+- Mapped to phases: 7 (100%)
+- Unmapped: 0 ✓
 
 ---
 *Requirements defined: 2026-03-25*
-*Last updated: 2026-03-25 after initial definition*
+*Last updated: 2026-03-25 — traceability updated after roadmap creation*

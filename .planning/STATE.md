@@ -2,16 +2,15 @@
 gsd_state_version: 1.0
 milestone: v1.4
 milestone_name: Fixes & Tweaks
-current_plan: 1 of 3 complete
-status: completed
-last_updated: "2026-03-25T03:28:55.656Z"
+status: in_progress
+last_updated: "2026-03-25T03:28:55Z"
 last_activity: 2026-03-25
 progress:
   total_phases: 2
   completed_phases: 1
-  total_plans: 4
-  completed_plans: 3
-  percent: 60
+  total_plans: 5
+  completed_plans: 4
+  percent: 75
 ---
 
 # Project State: Futbold
@@ -41,18 +40,18 @@ See: .planning/PROJECT.md (updated 2026-03-23)
 | 10 | Frontend Display Fixes | ✓ Shipped (v1.3) | 2/2 — archived |
 | 11 | CSV Import Accuracy | ✓ Shipped (v1.3) | 1/1 — archived |
 | 12 | CSV Starter/Sub Detection | ✓ Complete | 2/2 |
-| 13 | Cup Round Capacity | In progress | 1/3 |
+| 13 | Cup Round Capacity | In progress | 2/3 |
 
 ---
 
 ## Current Phase: Phase 13 — Cup Round Capacity (In Progress)
 
 Phase: 13 of 13 (cup round capacity)
-Current Plan: 1 of 3 complete
-Status: Plan 13-01 complete (THIRD_PLACE added); Plans 02-03 pending (capacity enforcement)
+Current Plan: 2 of 3 complete
+Status: Plans 13-01 and 13-02 complete (THIRD_PLACE added, capacity enforcement done); Plan 03 pending (UAT/verification)
 Last activity: 2026-03-25
 
-Progress: [######    ] 60%
+Progress: [████████░░] 75%
 
 ---
 

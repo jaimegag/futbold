@@ -17,7 +17,7 @@ import { Button } from '@/components/ui/button';
 import { tournamentsApi } from '@/api/tournaments';
 import { TOURNAMENTS_KEY } from '@/features/tournament/useTournamentMutations';
 import { useCreateMatch, useUpdateMatch } from './useMatchMutations';
-import { CUP_ROUNDS, CUP_ROUND_LABELS, type CupRound } from '@/types/match';
+import { CUP_ROUNDS, CUP_ROUND_LABELS, CUP_ROUND_CAPACITY, type CupRound } from '@/types/match';
 import type { Match } from '@/types/match';
 
 const matchSchema = z.object({
@@ -62,6 +62,28 @@ export function MatchForm({ open, onClose, editingMatch }: MatchFormProps) {
   const selectedTournamentId = form.watch('tournamentId');
   const selectedTournament = tournaments.find(t => t.id === selectedTournamentId);
   const isCup = selectedTournament?.format === 'CUP';
+
+  const { data: bracketData } = useQuery({
+    queryKey: ['bracket', selectedTournamentId],
+    queryFn: () => tournamentsApi.getBracket(selectedTournamentId!),
+    enabled: isCup && selectedTournamentId != null,
+  });
+
+  const roundMatchCounts: Record<string, number> = {};
+  if (bracketData?.rounds) {
+    for (const r of bracketData.rounds) {
+      roundMatchCounts[r.roundName] = r.matches.length;
+    }
+  }
+
+  const isRoundAtCapacity = (round: string): boolean => {
+    const capacity = CUP_ROUND_CAPACITY[round as CupRound];
+    if (capacity == null) return false;
+    const currentCount = roundMatchCounts[round] ?? 0;
+    // When editing, if the match is already in this round, don't count it against capacity
+    const adjustment = isEdit && editingMatch?.round === round ? 1 : 0;
+    return currentCount - adjustment >= capacity;
+  };
 
   // Populate form when editing — open in deps ensures reset fires on re-open (CLAUDE.md)
   useEffect(() => {
@@ -237,7 +259,7 @@ export function MatchForm({ open, onClose, editingMatch }: MatchFormProps) {
                       <SelectContent>
                         <SelectItem value="none">—</SelectItem>
                         {CUP_ROUNDS.map(r => (
-                          <SelectItem key={r} value={r}>
+                          <SelectItem key={r} value={r} disabled={isRoundAtCapacity(r)}>
                             {CUP_ROUND_LABELS[r]}
                           </SelectItem>
                         ))}

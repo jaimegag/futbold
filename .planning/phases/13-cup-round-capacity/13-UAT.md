@@ -1,9 +1,9 @@
 ---
-status: diagnosed
+status: resolved
 phase: 13-cup-round-capacity
 source: [13-01-SUMMARY.md, 13-02-SUMMARY.md]
 started: "2026-03-25T03:40:00Z"
-updated: "2026-03-25T03:40:00Z"
+updated: "2026-03-25T04:08:00Z"
 ---
 
 ## Current Test
@@ -46,7 +46,7 @@ blocked: 0
 ## Gaps
 
 - truth: "Saving a cup match with round=3rd Place succeeds without a database constraint violation"
-  status: failed
+  status: resolved
   reason: "User reported: DataIntegrityViolationException on chk_matches_round — THIRD_PLACE not in the allowed values list in V8__cup_round_enum.sql"
   severity: blocker
   test: 1

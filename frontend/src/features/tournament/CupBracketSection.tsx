@@ -4,8 +4,9 @@ import { Link } from 'react-router-dom';
 import { tournamentsApi } from '@/api/tournaments';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import type { BracketMatch } from '@/types/tournament';
-import { CUP_ROUNDS, CUP_ROUND_CAPACITY, type CupRound } from '@/types/match';
+import { CUP_ROUNDS, CUP_ROUND_CAPACITY, CUP_ROUND_LABELS, type CupRound } from '@/types/match';
 
 interface CupBracketSectionProps {
   tournamentId: number;
@@ -101,6 +102,10 @@ export function CupBracketSection({ tournamentId }: CupBracketSectionProps) {
   if (isLoading) return <p className="text-sm text-muted-foreground">Loading bracket...</p>;
 
   const rounds = data?.rounds ?? [];
+
+  const roundMatchCounts = new Map<string, number>();
+  rounds.forEach(r => roundMatchCounts.set(r.roundName, r.matches.length));
+
   const ROUND_ORDER = CUP_ROUNDS as readonly string[];
   const sortedRounds = [...rounds].sort((a, b) => {
     const ai = ROUND_ORDER.indexOf(a.roundName);
@@ -141,7 +146,22 @@ export function CupBracketSection({ tournamentId }: CupBracketSectionProps) {
         <div className="border rounded-md p-3 space-y-2">
           <p className="text-sm font-medium">Add additional match to new round</p>
           <div className="flex flex-wrap gap-2">
-            <Input placeholder="Round name" value={newRound} onChange={e => setNewRound(e.target.value)} className="h-7 text-xs w-32" />
+            <Select value={newRound || undefined} onValueChange={setNewRound}>
+              <SelectTrigger className="h-7 text-xs w-40">
+                <SelectValue placeholder="Select round..." />
+              </SelectTrigger>
+              <SelectContent>
+                {CUP_ROUNDS.map(r => {
+                  const count = roundMatchCounts.get(r) ?? 0;
+                  const atCapacity = count >= CUP_ROUND_CAPACITY[r];
+                  return (
+                    <SelectItem key={r} value={r} disabled={atCapacity}>
+                      {CUP_ROUND_LABELS[r]}
+                    </SelectItem>
+                  );
+                })}
+              </SelectContent>
+            </Select>
             <Input placeholder="Home team" value={newHome} onChange={e => setNewHome(e.target.value)} className="h-7 text-xs w-28" />
             <Input placeholder="Away team" value={newAway} onChange={e => setNewAway(e.target.value)} className="h-7 text-xs w-28" />
             <Button size="sm" className="h-7 text-xs" onClick={() => addNewRoundMutation.mutate()} disabled={!newRound || !newHome || !newAway || addNewRoundMutation.isPending}>Add</Button>

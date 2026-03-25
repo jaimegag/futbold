@@ -20,7 +20,7 @@ progress:
 See: .planning/PROJECT.md (updated 2026-03-23)
 
 **Core value:** A manager can run their entire team — roster to results — in one place, with stats flowing in automatically from SubTime CSV exports and available to players without extra work.
-**Current focus:** v1.4 — Phase 12 complete (IMPT-08); ready to plan Phase 13
+**Current focus:** Phase 13 — cup-round-capacity
 
 ---
 

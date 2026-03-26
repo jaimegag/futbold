@@ -1,10 +1,11 @@
 ---
 phase: 15
 slug: frontend-ux-polish
-status: draft
-nyquist_compliant: false
-wave_0_complete: false
+status: complete
+nyquist_compliant: true
+wave_0_complete: true
 created: 2026-03-25
+updated: 2026-03-26
 ---
 
 # Phase 15 — Validation Strategy
@@ -17,18 +18,18 @@ created: 2026-03-25
 
 | Property | Value |
 |----------|-------|
-| **Framework** | Vitest (^4.0.18) — installed but not configured |
-| **Config file** | None — Wave 0 creates `frontend/vitest.config.ts` and test script |
-| **Quick run command** | `cd frontend && npx vitest run` |
-| **Full suite command** | `cd frontend && npx vitest run` |
-| **Estimated runtime** | ~5 seconds |
+| **Framework** | Vitest 4.0.18 + jsdom 29.0.1 |
+| **Config file** | `frontend/vitest.config.ts` (jsdom env, @ alias, React plugin) |
+| **Quick run command** | `cd frontend && npm test` |
+| **Full suite command** | `cd frontend && npm test` |
+| **Estimated runtime** | ~4 seconds |
 
 ---
 
 ## Sampling Rate
 
 - **After every task commit:** Manual visual check in browser
-- **After every plan wave:** Run `cd frontend && npx vitest run`
+- **After every plan wave:** Run `cd frontend && npm test`
 - **Before `/gsd:verify-work`:** Full suite must be green + manual UX checks complete
 - **Max feedback latency:** ~5 seconds
 
@@ -38,20 +39,22 @@ created: 2026-03-25
 
 | Task ID | Plan | Wave | Requirement | Test Type | Automated Command | File Exists | Status |
 |---------|------|------|-------------|-----------|-------------------|-------------|--------|
-| 15-01-01 | 01 | 1 | UX-02 | unit | `cd frontend && npx vitest run src/lib/utils.test.ts` | ❌ W0 | ⬜ pending |
-| 15-01-02 | 01 | 1 | CUP-05 | unit | `cd frontend && npx vitest run src/features/tournament/CupBracketSection.test.ts` | ❌ W0 | ⬜ pending |
-| 15-01-03 | 01 | 1 | UX-03 | manual-only | — | — | ⬜ pending |
+| 15-01-01 | 01 | 1 | UX-02 | unit | `cd frontend && npm test src/lib/utils.test.ts` | ✅ | ✅ green |
+| 15-01-02 | 01 | 1 | CUP-05 | unit | `cd frontend && npm test src/features/tournament/CupBracketSection.test.ts` | ✅ | ✅ green |
+| 15-01-03 | 01 | 1 | UX-03 | manual-only | — | — | ⚪ manual |
 
-*Status: ⬜ pending · ✅ green · ❌ red · ⚠️ flaky*
+*Status: ⬜ pending · ✅ green · ❌ red · ⚠️ flaky · ⚪ manual-only*
+
+**Test results (2026-03-26):** 6/6 tests pass — `utils.test.ts` (1), `CupBracketSection.test.ts` (5)
 
 ---
 
 ## Wave 0 Requirements
 
-- [ ] `frontend/vitest.config.ts` — Vitest config (framework installed but unconfigured)
-- [ ] `frontend/package.json` `"test": "vitest run"` script — no test script currently defined
-- [ ] `frontend/src/lib/utils.test.ts` — stubs for UX-02 (`onFocusSelectAll`)
-- [ ] `frontend/src/features/tournament/CupBracketSection.test.ts` — stubs for CUP-05 (winner/loser/draw logic)
+- [x] `frontend/vitest.config.ts` — created in plan 15-00 Task 1 (commit 9419001)
+- [x] `frontend/package.json` `"test": "vitest run"` script — added in plan 15-00 Task 1
+- [x] `frontend/src/lib/utils.test.ts` — created in plan 15-00 Task 2 (commit c2262cb); turned GREEN in plan 15-01 Task 1
+- [x] `frontend/src/features/tournament/CupBracketSection.test.ts` — created in plan 15-00 Task 2; 5 scenarios all GREEN
 
 ---
 
@@ -65,11 +68,25 @@ created: 2026-03-25
 
 ## Validation Sign-Off
 
-- [ ] All tasks have `<automated>` verify or Wave 0 dependencies
-- [ ] Sampling continuity: no 3 consecutive tasks without automated verify
-- [ ] Wave 0 covers all MISSING references
-- [ ] No watch-mode flags
-- [ ] Feedback latency < 10s
-- [ ] `nyquist_compliant: true` set in frontmatter
+- [x] All tasks have `<automated>` verify or Wave 0 dependencies
+- [x] Sampling continuity: no 3 consecutive tasks without automated verify
+- [x] Wave 0 covers all MISSING references
+- [x] No watch-mode flags
+- [x] Feedback latency < 10s
+- [x] `nyquist_compliant: true` set in frontmatter
 
-**Approval:** pending
+**Approval:** complete — 2026-03-26
+
+---
+
+## Validation Audit 2026-03-26
+
+| Metric | Count |
+|--------|-------|
+| Gaps found | 0 |
+| Resolved | 0 |
+| Escalated to manual-only | 0 |
+| Tests already green | 6 |
+| Manual-only (by design) | 1 (UX-03) |
+
+VALIDATION.md was a stale pre-execution draft. Updated to reflect post-execution state: Wave 0 complete, all tests GREEN, nyquist_compliant set to true.

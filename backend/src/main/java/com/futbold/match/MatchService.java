@@ -265,11 +265,14 @@ public class MatchService {
             e.getEventType().name(),
             e.getPlayer() != null ? e.getPlayer().getId() : null,
             e.getPlayer() != null ? e.getPlayer().getName() : null,
+            e.getGuestPlayerName(),
             e.getMinute(),
             e.getAssistPlayer() != null ? e.getAssistPlayer().getId() : null,
             e.getAssistPlayer() != null ? e.getAssistPlayer().getName() : null,
+            e.getAssistGuestName(),
             e.getPlayerOut() != null ? e.getPlayerOut().getId() : null,
             e.getPlayerOut() != null ? e.getPlayerOut().getName() : null,
+            e.getPlayerOutGuestName(),
             e.isOwnGoal());
     }
 

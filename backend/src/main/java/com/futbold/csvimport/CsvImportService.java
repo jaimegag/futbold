@@ -282,6 +282,8 @@ public class CsvImportService {
                 .assistPlayer(assister)
                 .minute(g.minute())
                 .ownGoal(g.isOwnGoal())
+                .guestPlayerName(g.scorerGuestName())
+                .assistGuestName(g.assisterGuestName())
                 .source("CSV_IMPORT")
                 .build();
             matchEventRepository.save(event);
@@ -316,6 +318,8 @@ public class CsvImportService {
                 .player(playerIn)
                 .playerOut(playerOut)
                 .minute(s.minute())
+                .guestPlayerName(s.playerInGuestName())
+                .playerOutGuestName(s.playerOutGuestName())
                 .source("CSV_IMPORT")
                 .build();
             matchEventRepository.save(event);

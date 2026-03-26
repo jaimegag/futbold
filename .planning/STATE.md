@@ -2,15 +2,15 @@
 gsd_state_version: 1.0
 milestone: v1.5
 milestone_name: UX Polish & Fixes
-status: planning
-last_updated: "2026-03-26T03:15:05.090Z"
+status: executing
+last_updated: "2026-03-26T03:21:08.939Z"
 last_activity: 2026-03-26
 progress:
   total_phases: 3
-  completed_phases: 1
+  completed_phases: 2
   total_plans: 3
-  completed_plans: 2
-  percent: 0
+  completed_plans: 3
+  percent: 67
 ---
 
 # Project State: Futbold
@@ -64,3 +64,6 @@ Progress: [███████░░░] 67%
 - [Phase 14]: Single .claude/ entry in .gitignore — no subdirectory specificity needed
 - [Phase 15-00]: Use vitest/config import for proper Vitest typing in vitest.config.ts
 - [Phase 15-00]: Install jsdom separately — not bundled with vitest; required for jsdom environment
+- [Phase 15-01]: onFocus placed after RHF spread so handler wins over RHF isTouched tracking
+- [Phase 15-01]: Cup winner detection uses raw score values not parsed score string
+- [Phase 15-01]: Use Link not NavLink for logo brand element — no active-state needed

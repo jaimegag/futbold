@@ -20,7 +20,7 @@
 ### UX
 
 - [x] **UX-02**: Clicking a numeric input that contains "0" selects the entire value, so typing immediately replaces it
-- [ ] **UX-03**: Clicking the team logo or name in the app header navigates to the home page (`/`)
+- [x] **UX-03**: Clicking the team logo or name in the app header navigates to the home page (`/`)
 
 ### CSV Import
 
@@ -47,7 +47,7 @@ _(none deferred — all items are small fixes in scope for v1.5)_
 | DEV-01 | Phase 14 | Complete |
 | CUP-05 | Phase 15 | Complete |
 | UX-02 | Phase 15 | Complete |
-| UX-03 | Phase 15 | Pending |
+| UX-03 | Phase 15 | Complete |
 | IMPT-09 | Phase 16 | Pending |
 | IMPT-10 | Phase 16 | Pending |
 

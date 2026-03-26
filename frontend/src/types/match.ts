@@ -38,11 +38,14 @@ export interface MatchEvent {
   eventType: 'GOAL' | 'YELLOW_CARD' | 'RED_CARD' | 'SUBSTITUTION';
   playerId: number | null;
   playerName: string | null;
+  guestPlayerName?: string | null;
   minute: number | null;
   assistPlayerId: number | null;
   assistPlayerName: string | null;
+  assistGuestName?: string | null;
   playerOutId: number | null;
   playerOutName: string | null;
+  playerOutGuestName?: string | null;
   isOwnGoal: boolean;
 }
 

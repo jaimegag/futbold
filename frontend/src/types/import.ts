@@ -62,14 +62,18 @@ export interface MappedPlayerDto {
 export interface ParsedGoalDto {
   minute: number;
   scorerPlayerId: number | null;
+  scorerGuestName?: string | null;
   assisterPlayerId: number | null;
+  assisterGuestName?: string | null;
   isOwnGoal: boolean;
 }
 
 export interface ParsedSubDto {
   minute: number;
   playerInId: number | null;
+  playerInGuestName?: string | null;
   playerOutId: number | null;
+  playerOutGuestName?: string | null;
 }
 
 export interface ConfirmRequest {

@@ -27,7 +27,7 @@ export function ImportDialog({ open, onOpenChange }: Props) {
   const [tournamentId, setTournamentId] = useState<number | ''>('');
   const [matchId, setMatchId] = useState<number | ''>('');
   const [parseResult, setParseResult] = useState<ParseResponse | null>(null);
-  const [resolvedOverrides, setResolvedOverrides] = useState<Record<string, number | null>>({});
+  const [resolvedOverrides, setResolvedOverrides] = useState<Record<string, number | null | 'guest'>>({});
   const [updateScore, setUpdateScore] = useState(false);
   const [editableOpponent, setEditableOpponent] = useState('');
   const [editableDate, setEditableDate] = useState('');
@@ -78,7 +78,7 @@ export function ImportDialog({ open, onOpenChange }: Props) {
     setFile(e.target.files?.[0] ?? null);
   }
 
-  function handleOverrideChange(csvName: string, playerId: number | null) {
+  function handleOverrideChange(csvName: string, playerId: number | null | 'guest') {
     setResolvedOverrides(prev => ({ ...prev, [csvName]: playerId }));
   }
 
@@ -119,10 +119,11 @@ export function ImportDialog({ open, onOpenChange }: Props) {
     const players: MappedPlayerDto[] = parseResult.playerMappings
       .map(m => {
         const override = resolvedOverrides[m.csvName];
+        if (override === null || override === 'guest') return null; // skip and guest both excluded from stats
         const playerId = override !== undefined ? override : m.matchedPlayerId;
         if (playerId === null || playerId === undefined) return null;
         return {
-          playerId,
+          playerId: playerId as number,
           minutesPlayed: m.minutesPlayed,
           positionMinutes: m.positionMinutes,
           isStarter: m.isStarter,
@@ -130,25 +131,72 @@ export function ImportDialog({ open, onOpenChange }: Props) {
       })
       .filter((p): p is MappedPlayerDto => p !== null);
 
+    function isSkipped(csvName: string | null | undefined): boolean {
+      if (!csvName) return false;
+      const mapping = parseResult!.playerMappings.find(m => m.csvName.trim() === csvName.trim());
+      if (!mapping) return false;
+      return resolvedOverrides[mapping.csvName] === null;
+    }
+
+    function isGuest(csvName: string | null | undefined): boolean {
+      if (!csvName) return false;
+      const mapping = parseResult!.playerMappings.find(m => m.csvName.trim() === csvName.trim());
+      if (!mapping) return false;
+      return resolvedOverrides[mapping.csvName] === 'guest';
+    }
+
+    function getGuestName(csvName: string | null | undefined): string | null {
+      if (!csvName) return null;
+      const mapping = parseResult!.playerMappings.find(m => m.csvName.trim() === csvName.trim());
+      if (!mapping) return null;
+      if (resolvedOverrides[mapping.csvName] === 'guest') return mapping.csvName;
+      return null;
+    }
+
     // Opponent goals from CSV (isOwnGoal=true in ParseResponse) are stored as GOAL + player=null + ownGoal=false.
     // The MatchEventTable already handles this pattern as "isOpponentGoal" (GOAL, ownGoal=false, playerId=null).
-    const goals: ParsedGoalDto[] = (parseResult.goalEvents ?? []).map(g => {
-      if (g.isOwnGoal) {
-        // Opponent scored — no roster player, not an own goal by our team
-        return { minute: g.minute, scorerPlayerId: null, assisterPlayerId: null, isOwnGoal: false };
-      }
-      const scorerId = resolveNameToId(g.scorerCsvName, parseResult.playerMappings, resolvedOverrides);
-      const assisterId = g.assisterCsvName
-        ? resolveNameToId(g.assisterCsvName, parseResult.playerMappings, resolvedOverrides)
-        : null;
-      return { minute: g.minute, scorerPlayerId: scorerId, assisterPlayerId: assisterId, isOwnGoal: false };
-    });
+    const goals: ParsedGoalDto[] = (parseResult.goalEvents ?? [])
+      .filter(g => {
+        // Drop goal if scorer is skipped (own goals have no scorer, always keep)
+        if (!g.isOwnGoal && g.scorerCsvName && isSkipped(g.scorerCsvName)) return false;
+        return true;
+      })
+      .map(g => {
+        if (g.isOwnGoal) {
+          // Opponent scored — no roster player, not an own goal by our team
+          return { minute: g.minute, scorerPlayerId: null, assisterPlayerId: null, isOwnGoal: false };
+        }
+        const scorerId = isGuest(g.scorerCsvName) ? null : resolveNameToId(g.scorerCsvName, parseResult!.playerMappings, resolvedOverrides);
+        const scorerGuestName = getGuestName(g.scorerCsvName);
+        // If assister is skipped, set assister to null but keep the goal
+        const assisterSkipped = g.assisterCsvName ? isSkipped(g.assisterCsvName) : false;
+        const assisterId = assisterSkipped ? null
+          : isGuest(g.assisterCsvName) ? null
+          : (g.assisterCsvName ? resolveNameToId(g.assisterCsvName, parseResult!.playerMappings, resolvedOverrides) : null);
+        const assisterGuestName = assisterSkipped ? null : getGuestName(g.assisterCsvName);
+        return {
+          minute: g.minute,
+          scorerPlayerId: scorerId,
+          scorerGuestName: scorerGuestName ?? undefined,
+          assisterPlayerId: assisterId,
+          assisterGuestName: assisterGuestName ?? undefined,
+          isOwnGoal: false,
+        };
+      });
 
-    const subs: ParsedSubDto[] = (parseResult.subEvents ?? []).map(s => ({
-      minute: s.minute,
-      playerInId: resolveNameToId(s.playerInCsvName, parseResult.playerMappings, resolvedOverrides),
-      playerOutId: resolveNameToId(s.playerOutCsvName, parseResult.playerMappings, resolvedOverrides),
-    }));
+    const subs: ParsedSubDto[] = (parseResult.subEvents ?? [])
+      .filter(s => {
+        // Drop sub if EITHER player is skipped
+        if (isSkipped(s.playerInCsvName) || isSkipped(s.playerOutCsvName)) return false;
+        return true;
+      })
+      .map(s => ({
+        minute: s.minute,
+        playerInId: isGuest(s.playerInCsvName) ? null : resolveNameToId(s.playerInCsvName, parseResult!.playerMappings, resolvedOverrides),
+        playerInGuestName: getGuestName(s.playerInCsvName) ?? undefined,
+        playerOutId: isGuest(s.playerOutCsvName) ? null : resolveNameToId(s.playerOutCsvName, parseResult!.playerMappings, resolvedOverrides),
+        playerOutGuestName: getGuestName(s.playerOutCsvName) ?? undefined,
+      }));
 
     const req: ConfirmRequest = {
       mode,
@@ -408,12 +456,13 @@ export function ImportDialog({ open, onOpenChange }: Props) {
 function resolveNameToId(
   csvName: string | null | undefined,
   mappings: PlayerMapping[],
-  overrides: Record<string, number | null>
+  overrides: Record<string, number | null | 'guest'>
 ): number | null {
   if (!csvName) return null;
   const mapping = mappings.find(m => m.csvName.trim() === csvName.trim());
   if (!mapping) return null;
   const override = overrides[mapping.csvName];
+  if (override === null || override === 'guest') return null;
   if (override !== undefined) return override;
   return mapping.matchedPlayerId;
 }

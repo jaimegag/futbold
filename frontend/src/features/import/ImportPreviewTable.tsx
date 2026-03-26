@@ -11,9 +11,9 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 
 interface Props {
   mappings: PlayerMapping[];
-  // resolvedOverrides: csvName -> playerId (null = skip). Manager can override any row.
-  resolvedOverrides: Record<string, number | null>;
-  onOverrideChange: (csvName: string, playerId: number | null) => void;
+  // resolvedOverrides: csvName -> playerId (null = skip, 'guest' = guest). Manager can override any row.
+  resolvedOverrides: Record<string, number | null | 'guest'>;
+  onOverrideChange: (csvName: string, playerId: number | null | 'guest') => void;
 }
 
 const columnHelper = createColumnHelper<PlayerMapping>();
@@ -65,7 +65,7 @@ export function ImportPreviewTable({ mappings, resolvedOverrides, onOverrideChan
             <Select
               value={String(m.matchedPlayerId)}
               onValueChange={val =>
-                onOverrideChange(m.csvName, val === 'skip' ? null : Number(val))
+                onOverrideChange(m.csvName, val === 'skip' ? null : val === 'guest' ? 'guest' : Number(val))
               }
             >
               <SelectTrigger className="w-48">
@@ -73,6 +73,7 @@ export function ImportPreviewTable({ mappings, resolvedOverrides, onOverrideChan
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="skip">— Skip this player —</SelectItem>
+                <SelectItem value="guest">— Guest (keep events, no stats) —</SelectItem>
                 {m.candidates.length > 0
                   ? m.candidates.map(opt => (
                       <SelectItem key={opt.playerId} value={String(opt.playerId)}>
@@ -93,14 +94,14 @@ export function ImportPreviewTable({ mappings, resolvedOverrides, onOverrideChan
         void needsDropdown;
 
         const currentValue = override !== undefined
-          ? (override === null ? 'skip' : String(override))
+          ? (override === null ? 'skip' : override === 'guest' ? 'guest' : String(override))
           : '';
 
         return (
           <Select
             value={currentValue}
             onValueChange={val =>
-              onOverrideChange(m.csvName, val === 'skip' ? null : Number(val))
+              onOverrideChange(m.csvName, val === 'skip' ? null : val === 'guest' ? 'guest' : Number(val))
             }
           >
             <SelectTrigger className="w-48">
@@ -108,6 +109,7 @@ export function ImportPreviewTable({ mappings, resolvedOverrides, onOverrideChan
             </SelectTrigger>
             <SelectContent>
               <SelectItem value="skip">— Skip this player —</SelectItem>
+              <SelectItem value="guest">— Guest (keep events, no stats) —</SelectItem>
               {m.candidates.map(opt => (
                 <SelectItem key={opt.playerId} value={String(opt.playerId)}>
                   {opt.playerName}

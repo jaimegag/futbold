@@ -45,16 +45,19 @@ Exceptions: none — this phase does not introduce new layout structures; all th
 
 ## Typography
 
-Existing app typographic patterns carried forward from established codebase (no new type roles introduced in this phase):
+### Phase-specific contract (CUP-05) — 2 weights declared
 
-| Role | Size | Weight | Line Height |
-|------|------|--------|-------------|
-| Body | 14px (text-sm) | 400 (normal) | 1.5 |
-| Label / nav | 14px (text-sm) | 500 (font-medium) | 1.5 |
-| Heading (section) | 16px (text-base) | 600 (font-semibold) | 1.2 |
-| Brand name in nav | 18px (text-lg) | 700 (font-bold) | 1.2 |
+| Role | Weight | Tailwind class | Usage |
+|------|--------|----------------|-------|
+| Winner row emphasis | 700 (bold) | `font-bold` | Winner team name and score in `MatchCard` |
+| Loser / draw row | 500 (medium) | `font-medium` | Loser or draw team name in `MatchCard` (unchanged from current) |
 
-### Phase-specific typography contract (CUP-05)
+Line height: 1.5 for both (inherits body default).
+
+> App baseline reference only (pre-existing shadcn/ui defaults, not introduced by this phase):
+> body 14px/400, label 14px/500, section heading 16px/600, brand name 18px/700.
+
+### Winner / loser styling logic (CUP-05)
 
 Winner row (both home and away sides of the winning team):
 - Team name: `font-bold text-foreground` — replaces current `font-medium`

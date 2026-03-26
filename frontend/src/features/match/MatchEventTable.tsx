@@ -24,6 +24,9 @@ type EventRow = {
   playerOutId?: number | null;
   isOwnGoal?: boolean;
   isOpponentGoal?: boolean;
+  guestPlayerName?: string | null;
+  assistGuestName?: string | null;
+  playerOutGuestName?: string | null;
 };
 
 interface MatchEventTableProps {
@@ -116,6 +119,10 @@ function PlayerSelect({
   );
 }
 
+function GuestLabel({ name }: { name: string }) {
+  return <span className="text-xs text-muted-foreground italic">{name} (guest)</span>;
+}
+
 export function MatchEventTable({ matchId, squadPlayers, allPlayers }: MatchEventTableProps) {
   const [rows, setRows] = useState<EventRow[]>([]);
   const [isDirty, setIsDirty] = useState(false);
@@ -139,7 +146,10 @@ export function MatchEventTable({ matchId, squadPlayers, allPlayers }: MatchEven
           assistPlayerId: e.assistPlayerId,
           playerOutId: e.playerOutId,
           isOwnGoal: e.isOwnGoal ?? false,
-          isOpponentGoal: e.eventType === 'GOAL' && !e.isOwnGoal && e.playerId == null,
+          isOpponentGoal: e.eventType === 'GOAL' && !e.isOwnGoal && e.playerId == null && !e.guestPlayerName,
+          guestPlayerName: e.guestPlayerName,
+          assistGuestName: e.assistGuestName,
+          playerOutGuestName: e.playerOutGuestName,
         }))
       );
     }
@@ -236,15 +246,24 @@ export function MatchEventTable({ matchId, squadPlayers, allPlayers }: MatchEven
                       {row.eventType === 'GOAL' && row.isOwnGoal ? (
                         <span className="text-xs text-muted-foreground italic">Own Goal</span>
                       ) : row.eventType === 'SUBSTITUTION' ? (
-                        <div className="flex items-center gap-1">
-                          <span className="text-xs text-muted-foreground">On:</span>
-                          <PlayerSelect
-                            value={row.playerId}
-                            onChange={v => updateRow(i, { playerId: v })}
-                            squadPlayers={squadPlayers}
-                            allPlayers={allPlayers}
-                          />
-                        </div>
+                        row.guestPlayerName ? (
+                          <div className="flex items-center gap-1">
+                            <span className="text-xs text-muted-foreground">On:</span>
+                            <GuestLabel name={row.guestPlayerName} />
+                          </div>
+                        ) : (
+                          <div className="flex items-center gap-1">
+                            <span className="text-xs text-muted-foreground">On:</span>
+                            <PlayerSelect
+                              value={row.playerId}
+                              onChange={v => updateRow(i, { playerId: v })}
+                              squadPlayers={squadPlayers}
+                              allPlayers={allPlayers}
+                            />
+                          </div>
+                        )
+                      ) : row.eventType === 'GOAL' && row.guestPlayerName ? (
+                        <GuestLabel name={row.guestPlayerName} />
                       ) : row.eventType === 'GOAL' ? (
                         <PlayerSelect
                           value={row.playerId}
@@ -303,13 +322,17 @@ export function MatchEventTable({ matchId, squadPlayers, allPlayers }: MatchEven
                           {!row.isOwnGoal && !row.isOpponentGoal && (
                             <div className="flex items-center gap-1">
                               <span className="text-xs text-muted-foreground">Assist:</span>
-                              <PlayerSelect
-                                value={row.assistPlayerId ?? null}
-                                onChange={v => updateRow(i, { assistPlayerId: v })}
-                                squadPlayers={squadPlayers}
-                                allPlayers={allPlayers}
-                                placeholder="None"
-                              />
+                              {row.assistGuestName ? (
+                                <GuestLabel name={row.assistGuestName} />
+                              ) : (
+                                <PlayerSelect
+                                  value={row.assistPlayerId ?? null}
+                                  onChange={v => updateRow(i, { assistPlayerId: v })}
+                                  squadPlayers={squadPlayers}
+                                  allPlayers={allPlayers}
+                                  placeholder="None"
+                                />
+                              )}
                             </div>
                           )}
                         </div>
@@ -317,12 +340,16 @@ export function MatchEventTable({ matchId, squadPlayers, allPlayers }: MatchEven
                       {row.eventType === 'SUBSTITUTION' && (
                         <div className="flex items-center gap-1">
                           <span className="text-xs text-muted-foreground">Off:</span>
-                          <PlayerSelect
-                            value={row.playerOutId ?? null}
-                            onChange={v => updateRow(i, { playerOutId: v })}
-                            squadPlayers={squadPlayers}
-                            allPlayers={allPlayers}
-                          />
+                          {row.playerOutGuestName ? (
+                            <GuestLabel name={row.playerOutGuestName} />
+                          ) : (
+                            <PlayerSelect
+                              value={row.playerOutId ?? null}
+                              onChange={v => updateRow(i, { playerOutId: v })}
+                              squadPlayers={squadPlayers}
+                              allPlayers={allPlayers}
+                            />
+                          )}
                         </div>
                       )}
                     </td>

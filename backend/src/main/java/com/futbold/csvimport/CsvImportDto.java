@@ -84,14 +84,18 @@ public class CsvImportDto {
     public record ParsedGoalDto(
             int minute,
             Long scorerPlayerId,      // null for own goal
+            String scorerGuestName,   // non-null when scorer mapped as Guest
             Long assisterPlayerId,    // null if no assist
+            String assisterGuestName, // non-null when assister mapped as Guest
             boolean isOwnGoal
     ) {}
 
     public record ParsedSubDto(
             int minute,
             Long playerInId,          // null if player not mapped
-            Long playerOutId          // null if player not mapped
+            String playerInGuestName, // non-null when playerIn mapped as Guest
+            Long playerOutId,         // null if player not mapped
+            String playerOutGuestName // non-null when playerOut mapped as Guest
     ) {}
 
     public record ConfirmResponse(

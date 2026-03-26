@@ -58,11 +58,14 @@ public class MatchDto {
             String eventType,
             Long playerId,
             String playerName,
+            String guestPlayerName,
             Integer minute,
             Long assistPlayerId,
             String assistPlayerName,
+            String assistGuestName,
             Long playerOutId,
             String playerOutName,
+            String playerOutGuestName,
             boolean isOwnGoal) {}
 
     public record MatchEventRequest(

@@ -46,6 +46,15 @@ public class MatchEvent {
     @Builder.Default
     private String source = "MANUAL";
 
+    @Column(name = "guest_player_name", length = 100)
+    private String guestPlayerName;
+
+    @Column(name = "assist_guest_name", length = 100)
+    private String assistGuestName;
+
+    @Column(name = "player_out_guest_name", length = 100)
+    private String playerOutGuestName;
+
     @Column(name = "created_at", updatable = false)
     private LocalDateTime createdAt;
 

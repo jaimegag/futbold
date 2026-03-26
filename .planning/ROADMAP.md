@@ -140,7 +140,7 @@ Plans:
   4. The `guest_player_name` column exists on `match_events` (new Flyway migration) and stores the CSV name for guest-mapped players
 **Plans**: 2 plans
 Plans:
-- [ ] 16-01-PLAN.md — Backend: V11 migration, guest name DTOs, service write logic, response mapping
+- [x] 16-01-PLAN.md — Backend: V11 migration, guest name DTOs, service write logic, response mapping
 - [ ] 16-02-PLAN.md — Frontend: Skip event filtering, Guest option in dropdown, guest name display
 
 ---
@@ -164,7 +164,7 @@ Plans:
 | 13 — Cup Round Capacity | v1.4 | 4/4 | ✓ Complete | 2026-03-25 |
 | 14 — Backend & Config | v1.5 | 0/1 | Complete    | 2026-03-26 |
 | 15 — Frontend UX Polish | v1.5 | 2/2 | Complete    | 2026-03-26 |
-| 16 — CSV Import Guest & Skip Fix | v1.5 | 0/2 | Not started | - |
+| 16 — CSV Import Guest & Skip Fix | v1.5 | 1/2 | Complete    | 2026-03-26 |
 
 ---
 *Roadmap created: 2026-02-27*

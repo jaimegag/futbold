@@ -3,13 +3,13 @@ gsd_state_version: 1.0
 milestone: v1.5
 milestone_name: UX Polish & Fixes
 status: executing
-last_updated: "2026-03-26T03:24:41.105Z"
+last_updated: "2026-03-26T23:18:01.331Z"
 last_activity: 2026-03-26
 progress:
   total_phases: 3
-  completed_phases: 2
-  total_plans: 3
-  completed_plans: 3
+  completed_phases: 3
+  total_plans: 5
+  completed_plans: 5
   percent: 67
 ---
 
@@ -20,7 +20,7 @@ progress:
 See: .planning/PROJECT.md (updated 2026-03-25)
 
 **Core value:** A manager can run their entire team — roster to results — in one place, with stats flowing in automatically from SubTime CSV exports and available to players without extra work.
-**Current focus:** Phase 15 — frontend-ux-polish
+**Current focus:** Phase 16 — csv-import-guest-skip-fix
 
 ---
 
@@ -67,3 +67,6 @@ Progress: [███████░░░] 67%
 - [Phase 15-01]: onFocus placed after RHF spread so handler wins over RHF isTouched tracking
 - [Phase 15-01]: Cup winner detection uses raw score values not parsed score string
 - [Phase 15-01]: Use Link not NavLink for logo brand element — no active-state needed
+- [Phase 16-01]: Guest player names stored as raw strings on MatchEvent — guest-mapped players have no Player record so FK is wrong; denormalized string is correct
+- [Phase 16]: Guest sentinel 'guest' added to resolvedOverrides type alongside null (skip) and number (roster player ID)
+- [Phase 16]: isOpponentGoal detection updated to exclude guest scorers (playerId=null + guestPlayerName set)

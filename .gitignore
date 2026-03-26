@@ -17,3 +17,6 @@ Thumbs.db
 .idea/
 *.iml
 .vscode/settings.json
+
+# Claude Code
+.claude/

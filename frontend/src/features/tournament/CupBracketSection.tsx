@@ -18,16 +18,32 @@ const teamName = import.meta.env.VITE_TEAM_NAME ?? 'My Team';
 function MatchCard({ match, onDelete }: { match: BracketMatch; onDelete: () => void }) {
   const home = match.isOurTeamHome && match.type === 'OUR_MATCH' ? teamName : match.homeTeam;
   const away = !match.isOurTeamHome && match.type === 'OUR_MATCH' ? teamName : match.awayTeam;
-  const score = match.homeScore != null && match.awayScore != null
-    ? `${match.homeScore} : ${match.awayScore}`
-    : '? : ?';
+
+  const scoresComplete = match.homeScore != null && match.awayScore != null;
+  const homeWins = scoresComplete && match.homeScore! > match.awayScore!;
+  const awayWins = scoresComplete && match.awayScore! > match.homeScore!;
+
+  const homeNameCls = homeWins ? 'font-bold text-foreground' : awayWins ? 'text-muted-foreground' : 'font-medium';
+  const awayNameCls = awayWins ? 'font-bold text-foreground' : homeWins ? 'text-muted-foreground' : 'font-medium';
+  const homeScoreCls = homeWins ? 'font-bold text-foreground' : awayWins ? 'text-muted-foreground' : '';
+  const awayScoreCls = awayWins ? 'font-bold text-foreground' : homeWins ? 'text-muted-foreground' : '';
 
   return (
     <div className={`flex items-center justify-between rounded-md border px-3 py-2 text-sm ${match.type === 'OUR_MATCH' ? 'bg-muted/50' : ''}`}>
       <span className="tabular-nums">
-        <span className="font-medium">{home}</span>
-        <span className="mx-2 text-muted-foreground">{score}</span>
-        <span className="font-medium">{away}</span>
+        <span className={homeNameCls}>{home}</span>
+        <span className="mx-1 text-muted-foreground"> </span>
+        {scoresComplete ? (
+          <>
+            <span className={homeScoreCls}>{match.homeScore}</span>
+            <span className="mx-1 text-muted-foreground">:</span>
+            <span className={awayScoreCls}>{match.awayScore}</span>
+          </>
+        ) : (
+          <span className="text-muted-foreground">? : ?</span>
+        )}
+        <span className="mx-1 text-muted-foreground"> </span>
+        <span className={awayNameCls}>{away}</span>
       </span>
       <div className="flex items-center gap-2">
         {match.type === 'OUR_MATCH' && match.matchId && (

@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { onFocusSelectAll } from '@/lib/utils';
 import { Link } from 'react-router-dom';
 import { tournamentsApi } from '@/api/tournaments';
 import { Button } from '@/components/ui/button';
@@ -69,8 +70,8 @@ function AddExternalMatchForm({ tournamentId, roundName, onAdded }: { tournament
     <div className="flex flex-wrap gap-2 items-end border rounded-md p-2">
       <Input placeholder="Home team" value={homeTeam} onChange={e => setHomeTeam(e.target.value)} className="h-7 text-xs w-28" />
       <Input placeholder="Away team" value={awayTeam} onChange={e => setAwayTeam(e.target.value)} className="h-7 text-xs w-28" />
-      <Input type="number" placeholder="H" value={homeScore} onChange={e => setHomeScore(e.target.value)} className="h-7 text-xs w-12" />
-      <Input type="number" placeholder="A" value={awayScore} onChange={e => setAwayScore(e.target.value)} className="h-7 text-xs w-12" />
+      <Input type="number" placeholder="H" value={homeScore} onChange={e => setHomeScore(e.target.value)} onFocus={onFocusSelectAll} className="h-7 text-xs w-12" />
+      <Input type="number" placeholder="A" value={awayScore} onChange={e => setAwayScore(e.target.value)} onFocus={onFocusSelectAll} className="h-7 text-xs w-12" />
       <Button size="sm" className="h-7 text-xs" onClick={() => mutation.mutate()} disabled={!homeTeam || !awayTeam || mutation.isPending}>Add</Button>
       <Button size="sm" variant="ghost" className="h-7 text-xs" onClick={() => setOpen(false)}>Cancel</Button>
     </div>

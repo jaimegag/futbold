@@ -1,5 +1,6 @@
 import { useState, useEffect, Fragment } from 'react';
 import { useQuery } from '@tanstack/react-query';
+import { onFocusSelectAll } from '@/lib/utils';
 import { matchesApi } from '@/api/matches';
 import { useBulkReplaceEvents } from './useMatchMutations';
 import { Button } from '@/components/ui/button';
@@ -274,6 +275,7 @@ export function MatchEventTable({ matchId, squadPlayers, allPlayers }: MatchEven
                         onChange={e =>
                           updateRow(i, { minute: e.target.valueAsNumber || null })
                         }
+                        onFocus={onFocusSelectAll}
                         className="w-20 rounded-md border border-input bg-background px-2 py-1.5 text-xs focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
                         placeholder="Min"
                       />

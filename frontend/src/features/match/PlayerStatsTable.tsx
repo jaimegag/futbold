@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useQuery } from '@tanstack/react-query';
+import { onFocusSelectAll } from '@/lib/utils';
 import { statsApi } from '@/api/stats';
 import { useSaveMatchStats, useResetStatToEvents, MATCH_STATS_KEY } from './useStatsMutations';
 import { POSITIONS } from '@/types/player';
@@ -147,6 +148,7 @@ export function PlayerStatsTable({ matchId, matchStatus }: PlayerStatsTableProps
                             })
                           }
                           onBlur={() => updateRow(row.playerId, { goalsEditing: false })}
+                          onFocus={onFocusSelectAll}
                           className={inputCls}
                         />
                       ) : (
@@ -197,6 +199,7 @@ export function PlayerStatsTable({ matchId, matchStatus }: PlayerStatsTableProps
                             })
                           }
                           onBlur={() => updateRow(row.playerId, { assistsEditing: false })}
+                          onFocus={onFocusSelectAll}
                           className={inputCls}
                         />
                       ) : (
@@ -241,6 +244,7 @@ export function PlayerStatsTable({ matchId, matchStatus }: PlayerStatsTableProps
                       onChange={e =>
                         updateRow(row.playerId, { minutesPlayed: e.target.valueAsNumber || 0 })
                       }
+                      onFocus={onFocusSelectAll}
                       className={inputCls}
                     />
                   </td>
@@ -265,6 +269,7 @@ export function PlayerStatsTable({ matchId, matchStatus }: PlayerStatsTableProps
                                 positionMinutes: { ...row.positionMinutes, [pos]: v },
                               });
                             }}
+                            onFocus={onFocusSelectAll}
                             className="w-10 bg-transparent border-none outline-none text-xs tabular-nums"
                           />
                           <button

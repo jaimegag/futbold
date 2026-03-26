@@ -23,6 +23,7 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { useQueryClient } from '@tanstack/react-query';
+import { onFocusSelectAll } from '@/lib/utils';
 
 // Score form schema — z.number() + valueAsNumber per project conventions
 const scoreSchema = z.object({
@@ -215,6 +216,7 @@ export function MatchDetailPage() {
               min={0}
               className="w-24"
               {...register('goalsFor', { valueAsNumber: true })}
+              onFocus={onFocusSelectAll}
             />
             {errors.goalsFor && (
               <p className="text-xs text-destructive">{errors.goalsFor.message}</p>
@@ -228,6 +230,7 @@ export function MatchDetailPage() {
               min={0}
               className="w-24"
               {...register('goalsAgainst', { valueAsNumber: true })}
+              onFocus={onFocusSelectAll}
             />
             {errors.goalsAgainst && (
               <p className="text-xs text-destructive">{errors.goalsAgainst.message}</p>

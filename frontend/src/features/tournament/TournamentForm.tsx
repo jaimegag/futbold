@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import { useForm } from 'react-hook-form';
+import { onFocusSelectAll } from '@/lib/utils';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import {
@@ -206,6 +207,7 @@ export function TournamentForm({ open, onClose, editingTournament }: TournamentF
                       placeholder="e.g. 90"
                       {...field}
                       onChange={e => field.onChange(e.target.valueAsNumber)}
+                      onFocus={onFocusSelectAll}
                     />
                   </FormControl>
                   <FormMessage />

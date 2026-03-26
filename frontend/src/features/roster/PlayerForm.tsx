@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { useForm } from 'react-hook-form';
+import { onFocusSelectAll } from '@/lib/utils';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import {
@@ -130,6 +131,7 @@ export function PlayerForm({ open, onClose, editingPlayer }: PlayerFormProps) {
                       {...field}
                       value={Number.isNaN(field.value) ? '' : field.value}
                       onChange={e => field.onChange(e.target.valueAsNumber)}
+                      onFocus={onFocusSelectAll}
                     />
                   </FormControl>
                   <FormMessage />

@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { onFocusSelectAll } from '@/lib/utils';
 import { tournamentsApi } from '@/api/tournaments';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -100,7 +101,7 @@ export function LeagueStandingsTable({ tournamentId }: LeagueStandingsTableProps
                     {(['played', 'won', 'drawn', 'lost', 'goalsFor', 'goalsAgainst'] as const).map(field => (
                       <td key={field} className="py-2 pr-2 text-right tabular-nums">
                         {isEditing ? (
-                          <Input type="number" min={0} value={editForm[field]} onChange={e => setEditForm(f => ({ ...f, [field]: e.target.valueAsNumber || 0 }))} className={inputCls} />
+                          <Input type="number" min={0} value={editForm[field]} onChange={e => setEditForm(f => ({ ...f, [field]: e.target.valueAsNumber || 0 }))} onFocus={onFocusSelectAll} className={inputCls} />
                         ) : (
                           String(row[field])
                         )}
@@ -147,7 +148,7 @@ export function LeagueStandingsTable({ tournamentId }: LeagueStandingsTableProps
             {(['played', 'won', 'drawn', 'lost', 'goalsFor', 'goalsAgainst'] as const).map(field => (
               <div key={field} className="space-y-1">
                 <label className="text-xs text-muted-foreground">{field === 'goalsFor' ? 'GF' : field === 'goalsAgainst' ? 'GA' : field.charAt(0).toUpperCase()}</label>
-                <Input type="number" min={0} value={addForm[field]} onChange={e => setAddForm(f => ({ ...f, [field]: e.target.valueAsNumber || 0 }))} className={inputCls} />
+                <Input type="number" min={0} value={addForm[field]} onChange={e => setAddForm(f => ({ ...f, [field]: e.target.valueAsNumber || 0 }))} onFocus={onFocusSelectAll} className={inputCls} />
               </div>
             ))}
           </div>

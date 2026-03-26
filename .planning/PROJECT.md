@@ -54,6 +54,7 @@ A manager can run their entire team — roster to results — in one place, with
 - ✓ CSV import auto-detects opponent from first comma-delimited token; zero-minute players and position stats excluded — v1.3 (IMPT-05, IMPT-06, IMPT-07)
 - ✓ Import correctly assigns STARTER vs SUB role per player based on "Starting Lineup" section of SubTime CSV — v1.4 (IMPT-08)
 - ✓ Manager can set a cup match round to "3rd Place"; bracket enforces per-round capacity limits; at-capacity rounds disabled in match form and bracket new-round Select — v1.4 (CUP-02, CUP-03, CUP-04)
+- ✓ Cup bracket winner/loser visually distinguished (bold + foreground vs muted); all numeric inputs select-all on focus; header logo navigates home — v1.5 (CUP-05, UX-02, UX-03)
 
 ### Active
 
@@ -141,4 +142,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-03-25 — Phase 14 complete (HikariCP minimum-idle fix + .claude/ gitignore)*
+*Last updated: 2026-03-26 — Phase 15 complete (cup bracket winner distinction, numeric select-all, header home link)*

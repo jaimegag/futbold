@@ -3,7 +3,7 @@ gsd_state_version: 1.0
 milestone: v1.5
 milestone_name: UX Polish & Fixes
 status: executing
-last_updated: "2026-03-26T03:21:08.939Z"
+last_updated: "2026-03-26T03:24:41.105Z"
 last_activity: 2026-03-26
 progress:
   total_phases: 3
@@ -37,8 +37,8 @@ See: .planning/PROJECT.md (updated 2026-03-25)
 
 ## Current Phase: Phase 15 — Frontend UX Polish
 
-Phase: 15 of 16 (frontend ux polish)
-Plan: 15-00 complete, next: 15-01
+Phase: 16 of 16 (csv import guest & skip fix)
+Plan: Not started
 Status: In progress
 Last activity: 2026-03-26
 

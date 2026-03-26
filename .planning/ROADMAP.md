@@ -124,8 +124,9 @@ Plans:
   1. Clicking a numeric input containing "0" selects the entire value so typing immediately replaces it
   2. In a completed cup bracket match row, the winning team's name and score are visually distinguished (bold or distinct color) from the losing team
   3. Clicking the team logo or name in the app header navigates to the home page
-**Plans**: 1 plan
+**Plans**: 2 plans
 Plans:
+- [ ] 15-00-PLAN.md — Wave 0: Vitest config, test script, test stubs
 - [ ] 15-01-PLAN.md — Numeric select-on-focus, cup bracket winner styling, header home link
 
 ### Phase 16: CSV Import Guest & Skip Fix
@@ -159,7 +160,7 @@ Plans:
 | 12 — CSV Starter/Sub Detection | v1.4 | 2/2 | ✓ Complete | 2026-03-25 |
 | 13 — Cup Round Capacity | v1.4 | 4/4 | ✓ Complete | 2026-03-25 |
 | 14 — Backend & Config | v1.5 | 0/1 | Complete    | 2026-03-26 |
-| 15 — Frontend UX Polish | v1.5 | 0/1 | Not started | - |
+| 15 — Frontend UX Polish | v1.5 | 0/2 | Not started | - |
 | 16 — CSV Import Guest & Skip Fix | v1.5 | 0/TBD | Not started | - |
 
 ---

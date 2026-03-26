@@ -2,15 +2,14 @@
 gsd_state_version: 1.0
 milestone: v1.5
 milestone_name: UX Polish & Fixes
-current_plan: 1
 status: planning
-last_updated: "2026-03-25T00:00:00.000Z"
-last_activity: 2026-03-25
+last_updated: "2026-03-26T01:40:09.997Z"
+last_activity: 2026-03-26
 progress:
   total_phases: 3
-  completed_phases: 0
-  total_plans: 0
-  completed_plans: 0
+  completed_phases: 1
+  total_plans: 1
+  completed_plans: 1
   percent: 0
 ---
 
@@ -21,7 +20,7 @@ progress:
 See: .planning/PROJECT.md (updated 2026-03-25)
 
 **Core value:** A manager can run their entire team — roster to results — in one place, with stats flowing in automatically from SubTime CSV exports and available to players without extra work.
-**Current focus:** v1.5 — Phase 14 (Backend & Config)
+**Current focus:** Phase 14 — backend-config
 
 ---
 
@@ -38,10 +37,10 @@ See: .planning/PROJECT.md (updated 2026-03-25)
 
 ## Current Phase: Phase 14 — Backend & Config
 
-Phase: 14 of 16
-Plan: —
+Phase: 15 of 16 (frontend ux polish)
+Plan: Not started
 Status: Ready to plan
-Last activity: 2026-03-25 — v1.5 roadmap created
+Last activity: 2026-03-26
 
 Progress: [░░░░░░░░░░] 0%
 
@@ -61,3 +60,5 @@ Progress: [░░░░░░░░░░] 0%
 - [Phase 13-01]: CUP_ROUND_CAPACITY and CUP_ROUND_LABELS exported from match.ts
 - [Phase 13-03]: Drop and recreate chk_matches_round — Postgres does not support incremental ADD CHECK values
 - [Phase 13-04]: Select value={newRound || undefined} so placeholder shows when no round selected
+- [Phase 14]: Set HikariCP minimum-idle to 0 — drain pool completely when idle to eliminate housekeeper warnings
+- [Phase 14]: Single .claude/ entry in .gitignore — no subdirectory specificity needed

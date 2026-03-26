@@ -157,7 +157,7 @@ Plans:
 | 11 — CSV Import Accuracy | v1.3 | 1/1 | ✓ Complete | 2026-03-22 |
 | 12 — CSV Starter/Sub Detection | v1.4 | 2/2 | ✓ Complete | 2026-03-25 |
 | 13 — Cup Round Capacity | v1.4 | 4/4 | ✓ Complete | 2026-03-25 |
-| 14 — Backend & Config | v1.5 | 0/1 | Not started | - |
+| 14 — Backend & Config | v1.5 | 0/1 | Complete    | 2026-03-26 |
 | 15 — Frontend UX Polish | v1.5 | 0/TBD | Not started | - |
 | 16 — CSV Import Guest & Skip Fix | v1.5 | 0/TBD | Not started | - |
 

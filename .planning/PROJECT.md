@@ -4,7 +4,7 @@
 
 A web application for a soccer team manager/coach to organize their team — managing the roster, planning tournaments and matches, tracking results, player stats, and season standings — with stats flowing in automatically from SubTime CSV exports. Players can view their own stats and results via a private read-only link.
 
-**Current state (v1.4):** v1.4 shipped 2026-03-25 — CSV import correctly identifies starters vs substitutes from SubTime's "Starting Lineup" section; cup round management has "3rd Place" option with capacity enforcement on both the bracket add-button and match form dropdown; bracket section headings display human-readable round labels.
+**Current state (v1.5):** Phase 16 complete 2026-03-26 — CSV import Skip correctly drops events for skipped players (no ghost "Select player" rows); Guest option keeps events with CSV name as italic read-only label without writing stats; V11 Flyway migration adds 3 guest name columns to match_events.
 
 ## Current Milestone: v1.5 UX Polish & Fixes
 
@@ -55,6 +55,7 @@ A manager can run their entire team — roster to results — in one place, with
 - ✓ Import correctly assigns STARTER vs SUB role per player based on "Starting Lineup" section of SubTime CSV — v1.4 (IMPT-08)
 - ✓ Manager can set a cup match round to "3rd Place"; bracket enforces per-round capacity limits; at-capacity rounds disabled in match form and bracket new-round Select — v1.4 (CUP-02, CUP-03, CUP-04)
 - ✓ Cup bracket winner/loser visually distinguished (bold + foreground vs muted); all numeric inputs select-all on focus; header logo navigates home — v1.5 (CUP-05, UX-02, UX-03)
+- ✓ CSV import Skip correctly drops events for skipped players; Guest option keeps events with CSV name without writing stats — v1.5 (IMPT-09, IMPT-10)
 
 ### Active
 
@@ -72,9 +73,9 @@ _(v1.5 requirements defined in REQUIREMENTS.md)_
 
 ## Context
 
-**Codebase state (v1.4):**
+**Codebase state (v1.5):**
 - Spring Boot 3 + React 19 + Postgres 16 + Vite + TanStack Query + shadcn/ui
-- 10 Flyway migrations applied (V1–V10); V10 adds THIRD_PLACE to cup round DB constraint
+- 11 Flyway migrations applied (V1–V11); V11 adds guest_player_name, assist_guest_name, player_out_guest_name to match_events
 - Canonical CRUD pattern: DataTable + Dialog + TanStack Query mutations — used throughout all phases
 - CsvParser is a pure static class with 9 unit tests (TDD); no Docker Desktop on dev machine
 - No Docker Desktop on dev machine; Testcontainers tests skip with `disabledWithoutDocker=true`
@@ -142,4 +143,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-03-26 — Phase 15 complete (cup bracket winner distinction, numeric select-all, header home link)*
+*Last updated: 2026-03-26 — Phase 16 complete (CSV import Skip/Guest player handling)*

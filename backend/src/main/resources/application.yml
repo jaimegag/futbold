@@ -20,7 +20,7 @@ spring:
   datasource:
     hikari:
       maximum-pool-size: 5          # generous for single-user CRUD; well under PG limits
-      minimum-idle: 2               # shrink pool when idle; expand up to max under load
+      minimum-idle: 0               # drain pool completely when idle — prevents housekeeper warnings on clock leap
       connection-timeout: 20000     # 20s — fail fast if pool exhausted
       idle-timeout: 300000          # 5 min — retire idle connections
       max-lifetime: 600000          # 10 min — recycle before PG's default 2h tcp keepalive

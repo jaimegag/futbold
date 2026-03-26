@@ -3,13 +3,13 @@ gsd_state_version: 1.0
 milestone: v1.5
 milestone_name: UX Polish & Fixes
 status: planning
-last_updated: "2026-03-26T01:40:09.997Z"
+last_updated: "2026-03-26T03:15:05.090Z"
 last_activity: 2026-03-26
 progress:
   total_phases: 3
   completed_phases: 1
-  total_plans: 1
-  completed_plans: 1
+  total_plans: 3
+  completed_plans: 2
   percent: 0
 ---
 
@@ -20,7 +20,7 @@ progress:
 See: .planning/PROJECT.md (updated 2026-03-25)
 
 **Core value:** A manager can run their entire team — roster to results — in one place, with stats flowing in automatically from SubTime CSV exports and available to players without extra work.
-**Current focus:** Phase 14 — backend-config
+**Current focus:** Phase 15 — frontend-ux-polish
 
 ---
 
@@ -35,14 +35,14 @@ See: .planning/PROJECT.md (updated 2026-03-25)
 
 ---
 
-## Current Phase: Phase 14 — Backend & Config
+## Current Phase: Phase 15 — Frontend UX Polish
 
 Phase: 15 of 16 (frontend ux polish)
-Plan: Not started
-Status: Ready to plan
+Plan: 15-00 complete, next: 15-01
+Status: In progress
 Last activity: 2026-03-26
 
-Progress: [░░░░░░░░░░] 0%
+Progress: [███████░░░] 67%
 
 ---
 
@@ -62,3 +62,5 @@ Progress: [░░░░░░░░░░] 0%
 - [Phase 13-04]: Select value={newRound || undefined} so placeholder shows when no round selected
 - [Phase 14]: Set HikariCP minimum-idle to 0 — drain pool completely when idle to eliminate housekeeper warnings
 - [Phase 14]: Single .claude/ entry in .gitignore — no subdirectory specificity needed
+- [Phase 15-00]: Use vitest/config import for proper Vitest typing in vitest.config.ts
+- [Phase 15-00]: Install jsdom separately — not bundled with vitest; required for jsdom environment

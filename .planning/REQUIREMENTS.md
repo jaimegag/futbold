@@ -7,19 +7,19 @@
 
 ### Backend
 
-- [ ] **BACK-02**: App does not emit HikariPool "Thread starvation or clock leap" housekeeper warnings after idle periods
+- [x] **BACK-02**: App does not emit HikariPool "Thread starvation or clock leap" housekeeper warnings after idle periods
 
 ### Dev Config
 
-- [ ] **DEV-01**: `.claude/` directory is listed in `.gitignore` and not tracked by git
+- [x] **DEV-01**: `.claude/` directory is listed in `.gitignore` and not tracked by git
 
 ### Cup Bracket
 
-- [ ] **CUP-05**: In cup bracket match rows, the winning team's name and score are visually distinguished (bold or distinct color) from the losing team
+- [x] **CUP-05**: In cup bracket match rows, the winning team's name and score are visually distinguished (bold or distinct color) from the losing team
 
 ### UX
 
-- [ ] **UX-02**: Clicking a numeric input that contains "0" selects the entire value, so typing immediately replaces it
+- [x] **UX-02**: Clicking a numeric input that contains "0" selects the entire value, so typing immediately replaces it
 - [ ] **UX-03**: Clicking the team logo or name in the app header navigates to the home page (`/`)
 
 ### CSV Import
@@ -43,10 +43,10 @@ _(none deferred — all items are small fixes in scope for v1.5)_
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| BACK-02 | Phase 14 | Pending |
-| DEV-01 | Phase 14 | Pending |
-| CUP-05 | Phase 15 | Pending |
-| UX-02 | Phase 15 | Pending |
+| BACK-02 | Phase 14 | Complete |
+| DEV-01 | Phase 14 | Complete |
+| CUP-05 | Phase 15 | Complete |
+| UX-02 | Phase 15 | Complete |
 | UX-03 | Phase 15 | Pending |
 | IMPT-09 | Phase 16 | Pending |
 | IMPT-10 | Phase 16 | Pending |

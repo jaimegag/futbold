@@ -124,8 +124,9 @@ Plans:
   1. Clicking a numeric input containing "0" selects the entire value so typing immediately replaces it
   2. In a completed cup bracket match row, the winning team's name and score are visually distinguished (bold or distinct color) from the losing team
   3. Clicking the team logo or name in the app header navigates to the home page
-**Plans**: TBD
-**UI hint**: yes
+**Plans**: 1 plan
+Plans:
+- [ ] 15-01-PLAN.md — Numeric select-on-focus, cup bracket winner styling, header home link
 
 ### Phase 16: CSV Import Guest & Skip Fix
 **Goal**: CSV import handles unmatched players cleanly — Skip drops all related events, Guest keeps events attributed to the CSV name without touching roster stats
@@ -158,7 +159,7 @@ Plans:
 | 12 — CSV Starter/Sub Detection | v1.4 | 2/2 | ✓ Complete | 2026-03-25 |
 | 13 — Cup Round Capacity | v1.4 | 4/4 | ✓ Complete | 2026-03-25 |
 | 14 — Backend & Config | v1.5 | 0/1 | Complete    | 2026-03-26 |
-| 15 — Frontend UX Polish | v1.5 | 0/TBD | Not started | - |
+| 15 — Frontend UX Polish | v1.5 | 0/1 | Not started | - |
 | 16 — CSV Import Guest & Skip Fix | v1.5 | 0/TBD | Not started | - |
 
 ---

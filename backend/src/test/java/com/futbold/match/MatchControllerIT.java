@@ -248,7 +248,7 @@ class MatchControllerIT {
 
         // Own goal: player_id null, is_own_goal = true
         var events = new MatchDto.BulkEventsRequest(List.of(
-            new MatchDto.MatchEventRequest("GOAL", null, 23, null, null, true)
+            new MatchDto.MatchEventRequest("GOAL", null, 23, null, null, true, null, null, null)
         ));
         var response = restTemplate.exchange(matchUrl() + "/" + matchId + "/events",
             HttpMethod.POST, new HttpEntity<>(events),
@@ -271,7 +271,7 @@ class MatchControllerIT {
             MatchDto.MatchResponse.class).getBody().id();
 
         var events = new MatchDto.BulkEventsRequest(List.of(
-            new MatchDto.MatchEventRequest("SUBSTITUTION", playerOnId, 65, null, playerOffId, false)
+            new MatchDto.MatchEventRequest("SUBSTITUTION", playerOnId, 65, null, playerOffId, false, null, null, null)
         ));
         var response = restTemplate.exchange(matchUrl() + "/" + matchId + "/events",
             HttpMethod.POST, new HttpEntity<>(events),
@@ -295,9 +295,9 @@ class MatchControllerIT {
             MatchDto.MatchResponse.class).getBody().id();
 
         var events = new MatchDto.BulkEventsRequest(List.of(
-            new MatchDto.MatchEventRequest("GOAL", playerId, 75, null, null, false),
-            new MatchDto.MatchEventRequest("YELLOW_CARD", playerId, 30, null, null, false),
-            new MatchDto.MatchEventRequest("GOAL", playerId, 10, null, null, false)
+            new MatchDto.MatchEventRequest("GOAL", playerId, 75, null, null, false, null, null, null),
+            new MatchDto.MatchEventRequest("YELLOW_CARD", playerId, 30, null, null, false, null, null, null),
+            new MatchDto.MatchEventRequest("GOAL", playerId, 10, null, null, false, null, null, null)
         ));
         restTemplate.exchange(matchUrl() + "/" + matchId + "/events",
             HttpMethod.POST, new HttpEntity<>(events),

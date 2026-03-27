@@ -172,9 +172,11 @@ public class MatchService {
         // Validate events
         for (MatchDto.MatchEventRequest evtReq : req.events()) {
             EventType eventType = parseEventType(evtReq.eventType());
-            if (eventType == EventType.SUBSTITUTION && evtReq.playerOutId() == null) {
+            if (eventType == EventType.SUBSTITUTION
+                    && evtReq.playerOutId() == null
+                    && (evtReq.playerOutGuestName() == null || evtReq.playerOutGuestName().isBlank())) {
                 throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
-                    "SUBSTITUTION event requires player_out_id");
+                    "SUBSTITUTION event requires player_out_id or player_out_guest_name");
             }
             if (eventType == EventType.GOAL && evtReq.isOwnGoal() && evtReq.playerId() != null) {
                 throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
@@ -216,6 +218,9 @@ public class MatchService {
                 .assistPlayer(assistPlayer)
                 .playerOut(playerOut)
                 .ownGoal(evtReq.isOwnGoal())
+                .guestPlayerName(evtReq.guestPlayerName())
+                .assistGuestName(evtReq.assistGuestName())
+                .playerOutGuestName(evtReq.playerOutGuestName())
                 .build();
         }).collect(Collectors.toList());
 

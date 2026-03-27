@@ -74,7 +74,10 @@ public class MatchDto {
             Integer minute,
             Long assistPlayerId,
             Long playerOutId,
-            boolean isOwnGoal) {}
+            boolean isOwnGoal,
+            String guestPlayerName,
+            String assistGuestName,
+            String playerOutGuestName) {}
 
     public record BulkEventsRequest(List<MatchEventRequest> events) {}
 }

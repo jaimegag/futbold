@@ -285,13 +285,59 @@ Living retrospective — one section per milestone, cross-milestone trends at bo
 
 ---
 
+## Milestone: v1.5 — UX Polish & Fixes
+
+**Shipped:** 2026-03-27
+**Phases:** 4 (14–17) | **Plans:** 6
+
+### What Was Built
+
+1. HikariCP `minimum-idle: 0` — eliminates idle pool housekeeper warnings; `.claude/` added to `.gitignore`
+2. Select-all on focus for all 8 numeric inputs app-wide via `onFocusSelectAll` helper in `utils.ts`
+3. Cup bracket winner/loser visually distinguished (bold + foreground vs muted); header logo/name navigates home via `<Link>`
+4. CSV import Skip correctly drops all events for skipped players; Guest option keeps events with CSV player name, no stats attributed to roster players; V11 Flyway migration adds three guest name columns to `match_events`
+5. Phase 17 (gap closure): `MatchEventTable validate()` exempts guest rows; `rowToRequest()` + `MatchEventRequest` + backend `bulkReplaceEvents` pass guest name fields through the manual save path
+
+### What Worked
+
+- **Milestone audit caught a real integration bug post-verification.** Phase 16 passed its phase verifier, but the cross-phase integration check found that `validate()` blocked guest substitution rows and `rowToRequest()` dropped guest names on manual save. The audit's integration analysis layer caught what the phase verifier missed.
+- **Gap closure was clean and fast.** Phase 17 was scoped precisely (3 success criteria, 1 plan), executed in one session, and closed the gap fully. The pattern of adding a decimal-numbered gap closure phase is working well.
+- **Vitest scaffold from Phase 15 pays forward.** Wave 0 established `vitest.config.ts` + jsdom + @ alias in one short plan. The cup bracket winner logic test is now a regression guard.
+- **Denormalized guest name columns were the right call.** Guest players have no Player record, so a FK would have been semantically wrong. The raw string columns on `match_events` cleanly model "a name we know from CSV but don't have a roster entry for."
+
+### What Was Inefficient
+
+- **Phase 16 SUMMARY.md missing `requirements_completed` frontmatter.** IMPT-09 and IMPT-10 were not extractable via `summary-extract`, complicating the MILESTONES.md entry. Executor agents need a more reliable reminder to include this field.
+- **Inline MatchEventRequest type caused the v1.5 gap.** The type defined inline in `useMatchMutations.ts` drifted from the backend DTO — guest name fields were added to the backend but the frontend type never updated. Centralizing types in `match.ts` (Phase 17 fix) eliminates this class of drift entirely.
+- **Two phases (14, 16) had no Nyquist research.** Both were planned directly without research. Phase 14 (config-only) was fine; Phase 16 (multi-file feature) would have benefited from research to identify the inline type drift risk before execution.
+
+### Patterns Established
+
+- **`onFocusSelectAll` helper in `utils.ts`** — spread after RHF props so handler wins over `isTouched` tracking; applied to 8 numeric inputs app-wide. Pattern to reuse for any new numeric input.
+- **Guest sentinel values in resolvedOverrides:** `null` = skip, `'guest'` = guest, `number` = roster player ID — discriminated union maps cleanly to backend ConfirmRequest behavior.
+- **`minimum-idle: 0` for HikariCP** — cleaner than logback suppression; drains pool completely on idle; no ghost connections for housekeeper to warn about.
+
+### Key Lessons
+
+1. **Phase-level verification is insufficient for integration correctness.** A feature (IMPT-10) can pass its own VERIFICATION.md checks but still have a broken integration path that only surfaces when cross-phase analysis is run. Always run `/gsd:audit-milestone` before archiving.
+2. **Inline types in hooks are a drift vector.** If a type is shared between frontend hook and backend DTO, define it once in `types/` — not inline in the hook file. One definition, one place to update.
+3. **Research phases 14 and 16 were skipped; 14 was safe (config change), 16 was not (multi-file feature with cross-cutting type contract).** Heuristic: skip research for pure config/fix phases; always run research for features that touch multiple files or introduce new data contracts.
+
+### Cost Observations
+
+- Model mix: sonnet executor throughout
+- Sessions: ~4–5 sessions across 3 days (Mar 25–27)
+- Notable: 1 gap closure phase (17) added after audit; audit ROI positive — caught a real bug that would have silently corrupted guest names on every manual event save
+
+---
+
 ## Cross-Milestone Trends
 
-| Metric | v0.1 | v1.0 | v1.1 | v1.2 | v1.3 | v1.4 |
-|--------|------|------|------|------|------|------|
-| UAT pass rate (first run) | 8/12 (67%) | n/a | 1 bug caught (LazyInit) | 1 bug caught (LazyInit on new controller) | 2/4 tests had bugs (inverted isHome, missing column header rename) | 3/4 passed; 1 gap (free-text Input bypassing capacity) |
-| Gap closure plans needed | 3 | 0 | 0 | 0 | 1 (plan 10-02) | 2 (13-03 DB constraint, 13-04 Select dropdown) |
-| Avg plan duration | ~5 min | ~8 min | ~7 min | ~8 min | ~3 min | ~4 min |
-| Phases | 1 | 3 | 1 | 3 | 3 | 2 |
-| Plans | 6 | 20 | 5 | 7 | 4 | 6 |
-| Files changed | 78 | 113 | 40 | 73 | 9 | ~15 |
+| Metric | v0.1 | v1.0 | v1.1 | v1.2 | v1.3 | v1.4 | v1.5 |
+|--------|------|------|------|------|------|------|------|
+| UAT pass rate (first run) | 8/12 (67%) | n/a | 1 bug caught (LazyInit) | 1 bug caught (LazyInit on new controller) | 2/4 tests had bugs (inverted isHome, missing column header rename) | 3/4 passed; 1 gap (free-text Input bypassing capacity) | Audit caught integration gap (inline type drift) missed by phase verifier |
+| Gap closure plans needed | 3 | 0 | 0 | 0 | 1 (plan 10-02) | 2 (13-03 DB constraint, 13-04 Select dropdown) | 1 (phase 17 — MatchEventTable guest save fix) |
+| Avg plan duration | ~5 min | ~8 min | ~7 min | ~8 min | ~3 min | ~4 min | ~5 min |
+| Phases | 1 | 3 | 1 | 3 | 3 | 2 | 4 |
+| Plans | 6 | 20 | 5 | 7 | 4 | 6 | 6 |
+| Files changed | 78 | 113 | 40 | 73 | 9 | ~15 | 30 |

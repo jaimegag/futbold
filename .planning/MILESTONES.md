@@ -1,5 +1,18 @@
 # Milestones
 
+## v1.5 UX Polish & Fixes (Shipped: 2026-03-27)
+
+**Phases completed:** 5 phases, 7 plans, 11 tasks
+
+**Key accomplishments:**
+
+- HikariCP minimum-idle set to 0 to drain idle pool completely and eliminate "Thread starvation or clock leap" warnings; .claude/ added to .gitignore
+- Vitest configured with jsdom + @ alias; RED stub for onFocusSelectAll and GREEN contract tests for cup bracket winner/loser logic establish Wave 1 test harness
+- Three UX improvements: select-all on numeric input focus (8 inputs across 7 files), cup bracket bold/muted winner-loser styling, and header logo+name as home navigation link
+- 1. [Rule 3 - Blocking] Compile dependency between Task 1 and Task 2
+
+---
+
 ## v1.4 Fixes & Tweaks (Shipped: 2026-03-25)
 
 **Phases completed:** 2 phases, 6 plans, 7 tasks

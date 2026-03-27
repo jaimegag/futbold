@@ -4,19 +4,7 @@
 
 A web application for a soccer team manager/coach to organize their team — managing the roster, planning tournaments and matches, tracking results, player stats, and season standings — with stats flowing in automatically from SubTime CSV exports. Players can view their own stats and results via a private read-only link.
 
-**Current state (v1.5):** Phase 999.1 complete 2026-03-27 — Cup bracket EXTERNAL match score input added: inline pencil-edit on MatchCards (H/A inputs → Save/Cancel via PUT endpoint) and optional score inputs on the new-round form.
-
-## Current Milestone: v1.5 UX Polish & Fixes
-
-**Goal:** Close a persistent backend warning, fix several UX friction points, and improve CSV import for guest players.
-
-**Target features:**
-- HikariPool intermittent "Thread starvation or clock leap" housekeeper warning after idle — tune config
-- Add `.claude/` to `.gitignore`
-- Cup bracket: bold/distinct color on winning team's name and score
-- Numeric inputs: select-all on focus so typing immediately replaces "0"
-- Logo/name in header navigates to home page
-- CSV import: add "Guest" option alongside "Skip" — Guest keeps events with CSV name, no stats; fix Skip to drop events cleanly (no "Select player" ghosts)
+**Current state (v1.5 shipped 2026-03-27):** 17 phases complete across 6 milestones. All UX friction points resolved, CSV import handles guest players end-to-end (import + manual save), HikariCP idle warnings eliminated. Backlog item 999.1 also shipped: inline score editing for EXTERNAL cup bracket matches. Next milestone TBD.
 
 ## Core Value
 
@@ -60,7 +48,7 @@ A manager can run their entire team — roster to results — in one place, with
 
 ### Active
 
-_(v1.5 requirements defined in REQUIREMENTS.md)_
+_(none — v1.5 shipped; next milestone requirements to be defined via `/gsd:new-milestone`)_
 
 ### Out of Scope
 
@@ -74,9 +62,11 @@ _(v1.5 requirements defined in REQUIREMENTS.md)_
 
 ## Context
 
-**Codebase state (v1.5):**
+**Codebase state (v1.5 shipped):**
 - Spring Boot 3 + React 19 + Postgres 16 + Vite + TanStack Query + shadcn/ui
 - 11 Flyway migrations applied (V1–V11); V11 adds guest_player_name, assist_guest_name, player_out_guest_name to match_events
+- 30 production files changed in v1.5; +915 / -96 lines
+- Vitest configured with jsdom + @ alias; 3 frontend unit tests (cup bracket winner/loser logic)
 - Canonical CRUD pattern: DataTable + Dialog + TanStack Query mutations — used throughout all phases
 - CsvParser is a pure static class with 9 unit tests (TDD); no Docker Desktop on dev machine
 - No Docker Desktop on dev machine; Testcontainers tests skip with `disabledWithoutDocker=true`
@@ -125,6 +115,10 @@ _(v1.5 requirements defined in REQUIREMENTS.md)_
 | HikariCP configured explicitly (not defaults) | Default pool size caused thread starvation under load | ✓ Good — `spring.datasource.hikari.*` set in application.yml; v1.3 |
 | CSV opponent parsing via `split(",")[0]` not `split(" , Time:")` | First-comma rule is more robust to CSV format variations | ✓ Good — opponent auto-detect works reliably; v1.3 |
 | Zero-minute players filtered in service (not parser) | CsvParser stays a pure parser; filtering at service boundary is cleaner | ✓ Good — consistent rule: 0 minutes = never relevant; v1.3 |
+| `HikariCP minimum-idle: 0` to eliminate idle housekeeper warnings | Drains pool completely on idle — no ghost connections for housekeeper to monitor | ✓ Good — cleaner than logback suppression; root-cause fix; v1.5 |
+| Guest player names stored as raw string on `match_events` (denormalized) | Guest-mapped players have no Player record; FK would be wrong; denormalized string is semantically correct | ✓ Good — CSV import + manual save both work; v1.5 |
+| `MatchEventRequest` shared type (not inline in hook) | Inline type in `useMatchMutations` drifted from backend DTO causing guest name fields to be dropped on manual save | ✓ Good — single source of truth eliminates drift vector; v1.5 |
+| `onFocus` handler placed after RHF spread on numeric inputs | RHF spread includes `onFocus` for `isTouched` tracking; placing custom handler after spread ensures select-all wins | ✓ Good — 8 inputs app-wide; v1.5 |
 
 ## Evolution
 
@@ -144,4 +138,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-03-27 — Phase 17 complete (MatchEventTable guest save fix)*
+*Last updated: 2026-03-27 after v1.5 milestone*

@@ -12,7 +12,7 @@
 - ✅ **v1.2 Polish & Enhancements** — Phases 6–8 (shipped 2026-03-19)
 - ✅ **v1.3 Fixes & Improvements** — Phases 9–11 (shipped 2026-03-22)
 - ✅ **v1.4 Fixes & Tweaks** — Phases 12–13 (shipped 2026-03-25)
-- 🚧 **v1.5 UX Polish & Fixes** — Phases 14–16 (in progress)
+- ✅ **v1.5 UX Polish & Fixes** — Phases 14–17 (shipped 2026-03-27)
 
 ---
 
@@ -97,65 +97,20 @@ See `.planning/milestones/v1.4-ROADMAP.md` for full phase details.
 
 </details>
 
----
+<details>
+<summary>✅ v1.5 UX Polish & Fixes (Phases 14–17) — SHIPPED 2026-03-27</summary>
 
-### v1.5 UX Polish & Fixes (In Progress)
+- [x] Phase 14: Backend & Config — 1/1 plans — completed 2026-03-26
+- [x] Phase 15: Frontend UX Polish — 2/2 plans — completed 2026-03-26
+- [x] Phase 16: CSV Import Guest & Skip Fix — 2/2 plans — completed 2026-03-26
+- [x] Phase 17: MatchEventTable Guest Save Fix — 1/1 plans — completed 2026-03-27
 
-**Milestone Goal:** Close a persistent backend warning, fix several UX friction points, and improve CSV import for guest players.
+**Goal:** Close a persistent backend warning, fix several UX friction points, and improve CSV import for guest players.
+**Requirements shipped:** BACK-02, DEV-01, CUP-05, UX-02, UX-03, IMPT-09, IMPT-10
 
-#### Phase Details
+See `.planning/milestones/v1.5-ROADMAP.md` for full phase details.
 
-### Phase 14: Backend & Config
-**Goal**: The app runs without HikariPool housekeeper warnings and the `.claude/` directory is excluded from version control
-**Depends on**: Phase 13
-**Requirements**: BACK-02, DEV-01
-**Success Criteria** (what must be TRUE):
-  1. App server logs show no "Thread starvation or clock leap" warnings after sitting idle
-  2. `.claude/` directory is listed in `.gitignore` and does not appear as an untracked file in git status
-**Plans**: 1 plan
-Plans:
-- [ ] 14-01-PLAN.md — HikariCP minimum-idle fix and .gitignore update
-
-### Phase 15: Frontend UX Polish
-**Goal**: Users experience less friction with numeric inputs, the cup bracket winner is visually clear, and the header logo navigates home
-**Depends on**: Phase 13
-**Requirements**: CUP-05, UX-02, UX-03
-**Success Criteria** (what must be TRUE):
-  1. Clicking a numeric input containing "0" selects the entire value so typing immediately replaces it
-  2. In a completed cup bracket match row, the winning team's name and score are visually distinguished (bold or distinct color) from the losing team
-  3. Clicking the team logo or name in the app header navigates to the home page
-**Plans**: 2 plans
-Plans:
-- [x] 15-00-PLAN.md — Wave 0: Vitest config, test script, test stubs
-- [x] 15-01-PLAN.md — Numeric select-on-focus, cup bracket winner styling, header home link
-
-### Phase 16: CSV Import Guest & Skip Fix
-**Goal**: CSV import handles unmatched players cleanly — Skip drops all related events, Guest keeps events attributed to the CSV name without touching roster stats
-**Depends on**: Phase 15
-**Requirements**: IMPT-09, IMPT-10
-**Success Criteria** (what must be TRUE):
-  1. Selecting "Skip" for an unmatched CSV player removes all events referencing that player from the import preview — no ghost "Select player" entries appear after confirming
-  2. A "Guest" option is available in the player mapping dropdown for unmatched CSV names
-  3. Confirming an import with a Guest-mapped player records the events with the CSV player name displayed, but no stats are attributed to any roster player
-  4. The `guest_player_name` column exists on `match_events` (new Flyway migration) and stores the CSV name for guest-mapped players
-**Plans**: 2 plans
-Plans:
-- [x] 16-01-PLAN.md — Backend: V11 migration, guest name DTOs, service write logic, response mapping
-- [ ] 16-02-PLAN.md — Frontend: Skip event filtering, Guest option in dropdown, guest name display
-
-### Phase 17: MatchEventTable Guest Save Fix
-**Goal**: Editing and saving events on a match with CSV-imported guest players works correctly — guest substitution rows pass validation and guest names are preserved through the manual save path
-**Depends on**: Phase 16
-**Requirements**: IMPT-10
-**Gap Closure**: Closes gaps from v1.5 milestone audit
-**Success Criteria** (what must be TRUE):
-  1. Clicking "Save events" on a match with guest substitutions does not show a validation error for those rows
-  2. After saving events manually, guest player names remain visible as italic labels in the event table (not lost)
-  3. `MatchEventRequest` type includes `guestPlayerName`, `assistGuestName`, and `playerOutGuestName` optional fields
-**Plans**: 1 plan
-
-Plans:
-- [ ] 17-01-PLAN.md — Backend DTO + service fix, frontend type + validate + rowToRequest fix
+</details>
 
 ---
 
@@ -176,10 +131,10 @@ Plans:
 | 11 — CSV Import Accuracy | v1.3 | 1/1 | ✓ Complete | 2026-03-22 |
 | 12 — CSV Starter/Sub Detection | v1.4 | 2/2 | ✓ Complete | 2026-03-25 |
 | 13 — Cup Round Capacity | v1.4 | 4/4 | ✓ Complete | 2026-03-25 |
-| 14 — Backend & Config | v1.5 | 0/1 | Complete    | 2026-03-26 |
-| 15 — Frontend UX Polish | v1.5 | 2/2 | Complete    | 2026-03-26 |
-| 16 — CSV Import Guest & Skip Fix | v1.5 | 1/2 | Complete    | 2026-03-26 |
-| 17 — MatchEventTable Guest Save Fix | v1.5 | 0/1 | Complete    | 2026-03-27 |
+| 14 — Backend & Config | v1.5 | 1/1 | ✓ Complete | 2026-03-26 |
+| 15 — Frontend UX Polish | v1.5 | 2/2 | ✓ Complete | 2026-03-26 |
+| 16 — CSV Import Guest & Skip Fix | v1.5 | 2/2 | ✓ Complete | 2026-03-26 |
+| 17 — MatchEventTable Guest Save Fix | v1.5 | 1/1 | ✓ Complete | 2026-03-27 |
 
 ---
 *Roadmap created: 2026-02-27*
@@ -189,6 +144,7 @@ Plans:
 *v1.2 archived: 2026-03-19*
 *v1.3 archived: 2026-03-22*
 *v1.4 archived: 2026-03-25*
+*v1.5 archived: 2026-03-27*
 
 ---
 
@@ -201,5 +157,5 @@ Plans:
 **Plans:** 1/1 plans complete
 
 Plans:
-- [ ] 999.1-01-PLAN.md — Type + API method for PUT endpoint, inline score edit on MatchCard, new-round form score inputs
+- [x] 999.1-01-PLAN.md — Type + API method for PUT endpoint, inline score edit on MatchCard, new-round form score inputs
 *v1.5 roadmap added: 2026-03-25*

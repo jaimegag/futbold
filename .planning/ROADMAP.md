@@ -198,7 +198,7 @@ Plans:
 
 **Goal:** Add score input UI for additional matches added to cup brackets — currently these matches have no way to enter scores, which also blocks winner styling verification
 **Requirements:** TBD
-**Plans:** 1 plan
+**Plans:** 1/1 plans complete
 
 Plans:
 - [ ] 999.1-01-PLAN.md — Type + API method for PUT endpoint, inline score edit on MatchCard, new-round form score inputs

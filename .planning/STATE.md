@@ -3,13 +3,13 @@ gsd_state_version: 1.0
 milestone: v1.5
 milestone_name: UX Polish & Fixes
 status: executing
-last_updated: "2026-03-27T02:25:12.817Z"
+last_updated: "2026-03-27T03:26:06.101Z"
 last_activity: 2026-03-27
 progress:
   total_phases: 5
-  completed_phases: 4
-  total_plans: 6
-  completed_plans: 6
+  completed_phases: 5
+  total_plans: 7
+  completed_plans: 7
   percent: 67
 ---
 
@@ -20,7 +20,7 @@ progress:
 See: .planning/PROJECT.md (updated 2026-03-25)
 
 **Core value:** A manager can run their entire team — roster to results — in one place, with stats flowing in automatically from SubTime CSV exports and available to players without extra work.
-**Current focus:** Phase 17 — match-event-table-guest-save-fix
+**Current focus:** Phase 999.1 — cup-bracket-additional-matches-score-input-ui
 
 ---
 
@@ -71,3 +71,5 @@ Progress: [███████░░░] 67%
 - [Phase 16]: Guest sentinel 'guest' added to resolvedOverrides type alongside null (skip) and number (roster player ID)
 - [Phase 16]: isOpponentGoal detection updated to exclude guest scorers (playerId=null + guestPlayerName set)
 - [Phase 17]: MatchEventRequest inline type in useMatchMutations replaced with shared MatchEventRequest import to eliminate drift vector
+- [Phase 999.1-01]: UpdateExternalMatchRequest mirrors CreateExternalMatchRequest — same shape, separate type for clarity
+- [Phase 999.1-01]: MatchCard receives roundName prop from call site (CupBracketSection knows round context)

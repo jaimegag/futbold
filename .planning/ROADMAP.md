@@ -174,4 +174,17 @@ Plans:
 *v1.2 archived: 2026-03-19*
 *v1.3 archived: 2026-03-22*
 *v1.4 archived: 2026-03-25*
+
+---
+
+## Backlog
+
+### Phase 999.1: Cup Bracket Additional Matches Score Input UI (BACKLOG)
+
+**Goal:** Add score input UI for additional matches added to cup brackets — currently these matches have no way to enter scores, which also blocks winner styling verification
+**Requirements:** TBD
+**Plans:** 0 plans
+
+Plans:
+- [ ] TBD (promote with /gsd:review-backlog when ready)
 *v1.5 roadmap added: 2026-03-25*

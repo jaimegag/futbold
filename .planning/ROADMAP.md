@@ -143,6 +143,20 @@ Plans:
 - [x] 16-01-PLAN.md — Backend: V11 migration, guest name DTOs, service write logic, response mapping
 - [ ] 16-02-PLAN.md — Frontend: Skip event filtering, Guest option in dropdown, guest name display
 
+### Phase 17: MatchEventTable Guest Save Fix
+**Goal**: Editing and saving events on a match with CSV-imported guest players works correctly — guest substitution rows pass validation and guest names are preserved through the manual save path
+**Depends on**: Phase 16
+**Requirements**: IMPT-10
+**Gap Closure**: Closes gaps from v1.5 milestone audit
+**Success Criteria** (what must be TRUE):
+  1. Clicking "Save events" on a match with guest substitutions does not show a validation error for those rows
+  2. After saving events manually, guest player names remain visible as italic labels in the event table (not lost)
+  3. `MatchEventRequest` type includes `guestPlayerName`, `assistGuestName`, and `playerOutGuestName` optional fields
+**Plans**: 0 plans
+
+Plans:
+- [ ] TBD
+
 ---
 
 ## Progress
@@ -165,6 +179,7 @@ Plans:
 | 14 — Backend & Config | v1.5 | 0/1 | Complete    | 2026-03-26 |
 | 15 — Frontend UX Polish | v1.5 | 2/2 | Complete    | 2026-03-26 |
 | 16 — CSV Import Guest & Skip Fix | v1.5 | 1/2 | Complete    | 2026-03-26 |
+| 17 — MatchEventTable Guest Save Fix | v1.5 | 0/1 | Pending     |            |
 
 ---
 *Roadmap created: 2026-02-27*

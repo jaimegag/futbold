@@ -61,9 +61,9 @@ function MatchCard({ match, tournamentId, roundName, onDelete }: { match: Bracke
         <span className="mx-1 text-muted-foreground"> </span>
         {editing ? (
           <>
-            <Input type="number" placeholder="H" value={editHomeScore} onChange={e => setEditHomeScore(e.target.value)} onFocus={onFocusSelectAll} className="inline-flex h-7 text-xs w-12" />
+            <Input type="number" placeholder="H" value={editHomeScore} onChange={e => setEditHomeScore(e.target.value)} onFocus={onFocusSelectAll} className="inline-flex h-7 text-xs w-14" />
             <span className="mx-1 text-muted-foreground">:</span>
-            <Input type="number" placeholder="A" value={editAwayScore} onChange={e => setEditAwayScore(e.target.value)} onFocus={onFocusSelectAll} className="inline-flex h-7 text-xs w-12" />
+            <Input type="number" placeholder="A" value={editAwayScore} onChange={e => setEditAwayScore(e.target.value)} onFocus={onFocusSelectAll} className="inline-flex h-7 text-xs w-14" />
           </>
         ) : scoresComplete ? (
           <>
@@ -132,8 +132,8 @@ function AddExternalMatchForm({ tournamentId, roundName, onAdded }: { tournament
     <div className="flex flex-wrap gap-2 items-end border rounded-md p-2">
       <Input placeholder="Home team" value={homeTeam} onChange={e => setHomeTeam(e.target.value)} className="h-7 text-xs w-28" />
       <Input placeholder="Away team" value={awayTeam} onChange={e => setAwayTeam(e.target.value)} className="h-7 text-xs w-28" />
-      <Input type="number" placeholder="H" value={homeScore} onChange={e => setHomeScore(e.target.value)} onFocus={onFocusSelectAll} className="h-7 text-xs w-12" />
-      <Input type="number" placeholder="A" value={awayScore} onChange={e => setAwayScore(e.target.value)} onFocus={onFocusSelectAll} className="h-7 text-xs w-12" />
+      <Input type="number" placeholder="H" value={homeScore} onChange={e => setHomeScore(e.target.value)} onFocus={onFocusSelectAll} className="h-7 text-xs w-14" />
+      <Input type="number" placeholder="A" value={awayScore} onChange={e => setAwayScore(e.target.value)} onFocus={onFocusSelectAll} className="h-7 text-xs w-14" />
       <Button size="sm" className="h-7 text-xs" onClick={() => mutation.mutate()} disabled={!homeTeam || !awayTeam || mutation.isPending}>Add</Button>
       <Button size="sm" variant="ghost" className="h-7 text-xs" onClick={() => setOpen(false)}>Cancel</Button>
     </div>
@@ -237,8 +237,8 @@ export function CupBracketSection({ tournamentId }: CupBracketSectionProps) {
             </Select>
             <Input placeholder="Home team" value={newHome} onChange={e => setNewHome(e.target.value)} className="h-7 text-xs w-28" />
             <Input placeholder="Away team" value={newAway} onChange={e => setNewAway(e.target.value)} className="h-7 text-xs w-28" />
-            <Input type="number" placeholder="H" value={newHomeScore} onChange={e => setNewHomeScore(e.target.value)} onFocus={onFocusSelectAll} className="h-7 text-xs w-12" />
-            <Input type="number" placeholder="A" value={newAwayScore} onChange={e => setNewAwayScore(e.target.value)} onFocus={onFocusSelectAll} className="h-7 text-xs w-12" />
+            <Input type="number" placeholder="H" value={newHomeScore} onChange={e => setNewHomeScore(e.target.value)} onFocus={onFocusSelectAll} className="h-7 text-xs w-14" />
+            <Input type="number" placeholder="A" value={newAwayScore} onChange={e => setNewAwayScore(e.target.value)} onFocus={onFocusSelectAll} className="h-7 text-xs w-14" />
             <Button size="sm" className="h-7 text-xs" onClick={() => addNewRoundMutation.mutate()} disabled={!newRound || !newHome || !newAway || addNewRoundMutation.isPending}>Add</Button>
             <Button size="sm" variant="ghost" className="h-7 text-xs" onClick={() => setShowNewRound(false)}>Cancel</Button>
           </div>

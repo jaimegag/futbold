@@ -3,13 +3,13 @@ gsd_state_version: 1.0
 milestone: v1.5
 milestone_name: UX Polish & Fixes
 status: executing
-last_updated: "2026-03-26T23:18:01.331Z"
-last_activity: 2026-03-26
+last_updated: "2026-03-27T02:25:12.817Z"
+last_activity: 2026-03-27
 progress:
-  total_phases: 3
-  completed_phases: 3
-  total_plans: 5
-  completed_plans: 5
+  total_phases: 5
+  completed_phases: 4
+  total_plans: 6
+  completed_plans: 6
   percent: 67
 ---
 
@@ -20,7 +20,7 @@ progress:
 See: .planning/PROJECT.md (updated 2026-03-25)
 
 **Core value:** A manager can run their entire team — roster to results — in one place, with stats flowing in automatically from SubTime CSV exports and available to players without extra work.
-**Current focus:** Phase 16 — csv-import-guest-skip-fix
+**Current focus:** Phase 17 — match-event-table-guest-save-fix
 
 ---
 
@@ -37,10 +37,10 @@ See: .planning/PROJECT.md (updated 2026-03-25)
 
 ## Current Phase: Phase 15 — Frontend UX Polish
 
-Phase: 16 of 16 (csv import guest & skip fix)
+Phase: 999.1 of 16 (cup bracket additional matches score input ui)
 Plan: Not started
 Status: In progress
-Last activity: 2026-03-26
+Last activity: 2026-03-27
 
 Progress: [███████░░░] 67%
 
@@ -70,3 +70,4 @@ Progress: [███████░░░] 67%
 - [Phase 16-01]: Guest player names stored as raw strings on MatchEvent — guest-mapped players have no Player record so FK is wrong; denormalized string is correct
 - [Phase 16]: Guest sentinel 'guest' added to resolvedOverrides type alongside null (skip) and number (roster player ID)
 - [Phase 16]: isOpponentGoal detection updated to exclude guest scorers (playerId=null + guestPlayerName set)
+- [Phase 17]: MatchEventRequest inline type in useMatchMutations replaced with shared MatchEventRequest import to eliminate drift vector

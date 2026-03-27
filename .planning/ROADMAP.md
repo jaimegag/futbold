@@ -179,7 +179,7 @@ Plans:
 | 14 — Backend & Config | v1.5 | 0/1 | Complete    | 2026-03-26 |
 | 15 — Frontend UX Polish | v1.5 | 2/2 | Complete    | 2026-03-26 |
 | 16 — CSV Import Guest & Skip Fix | v1.5 | 1/2 | Complete    | 2026-03-26 |
-| 17 — MatchEventTable Guest Save Fix | v1.5 | 0/1 | Pending     |            |
+| 17 — MatchEventTable Guest Save Fix | v1.5 | 0/1 | Complete    | 2026-03-27 |
 
 ---
 *Roadmap created: 2026-02-27*
@@ -198,7 +198,7 @@ Plans:
 
 **Goal:** Add score input UI for additional matches added to cup brackets — currently these matches have no way to enter scores, which also blocks winner styling verification
 **Requirements:** TBD
-**Plans:** 0 plans
+**Plans:** 1/1 plans complete
 
 Plans:
 - [ ] TBD (promote with /gsd:review-backlog when ready)

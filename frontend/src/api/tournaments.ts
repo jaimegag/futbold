@@ -1,4 +1,4 @@
-import type { Tournament, CreateTournamentDto, UpdateTournamentDto, StandingsResponse, StandingsRow, CreateStandingRequest, UpdateStandingRequest, BracketResponse, BracketMatch, CreateExternalMatchRequest } from '@/types/tournament';
+import type { Tournament, CreateTournamentDto, UpdateTournamentDto, StandingsResponse, StandingsRow, CreateStandingRequest, UpdateStandingRequest, BracketResponse, BracketMatch, CreateExternalMatchRequest, UpdateExternalMatchRequest } from '@/types/tournament';
 
 const BASE = '/api';
 
@@ -63,4 +63,9 @@ export const tournamentsApi = {
   deleteExternalMatch: (tournamentId: number, externalMatchId: number): Promise<void> =>
     fetch(`${BASE}/tournaments/${tournamentId}/bracket/external/${externalMatchId}`, { method: 'DELETE' })
       .then(r => { if (!r.ok) throw new Error('Delete failed'); }),
+
+  updateExternalMatch: (tournamentId: number, externalMatchId: number, req: UpdateExternalMatchRequest): Promise<BracketMatch> =>
+    fetch(`${BASE}/tournaments/${tournamentId}/bracket/external/${externalMatchId}`, {
+      method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(req),
+    }).then(r => handleResponse<BracketMatch>(r)),
 };

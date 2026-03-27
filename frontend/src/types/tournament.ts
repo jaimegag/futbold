@@ -91,3 +91,11 @@ export interface CreateExternalMatchRequest {
   homeScore?: number | null;
   awayScore?: number | null;
 }
+
+export interface UpdateExternalMatchRequest {
+  round: string;
+  homeTeam: string;
+  awayTeam: string;
+  homeScore?: number | null;
+  awayScore?: number | null;
+}

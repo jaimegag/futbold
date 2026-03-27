@@ -4,7 +4,7 @@
 
 A web application for a soccer team manager/coach to organize their team — managing the roster, planning tournaments and matches, tracking results, player stats, and season standings — with stats flowing in automatically from SubTime CSV exports. Players can view their own stats and results via a private read-only link.
 
-**Current state (v1.5):** Phase 17 complete 2026-03-27 — MatchEventTable guest save path fixed: guest substitution rows pass frontend and backend validation; guest names survive the full round-trip through DTO deserialization, service builder, and entity persistence.
+**Current state (v1.5):** Phase 999.1 complete 2026-03-27 — Cup bracket EXTERNAL match score input added: inline pencil-edit on MatchCards (H/A inputs → Save/Cancel via PUT endpoint) and optional score inputs on the new-round form.
 
 ## Current Milestone: v1.5 UX Polish & Fixes
 
@@ -56,6 +56,7 @@ A manager can run their entire team — roster to results — in one place, with
 - ✓ Manager can set a cup match round to "3rd Place"; bracket enforces per-round capacity limits; at-capacity rounds disabled in match form and bracket new-round Select — v1.4 (CUP-02, CUP-03, CUP-04)
 - ✓ Cup bracket winner/loser visually distinguished (bold + foreground vs muted); all numeric inputs select-all on focus; header logo navigates home — v1.5 (CUP-05, UX-02, UX-03)
 - ✓ CSV import Skip correctly drops events for skipped players; Guest option keeps events with CSV name without writing stats — v1.5 (IMPT-09, IMPT-10)
+- ✓ EXTERNAL cup bracket matches support inline score editing (pencil icon → H/A inputs → Save/Cancel) and score entry in new-round form — v1.5 (Validated in Phase 999.1)
 
 ### Active
 

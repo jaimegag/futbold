@@ -4,7 +4,7 @@
 
 A web application for a soccer team manager/coach to organize their team — managing the roster, planning tournaments and matches, tracking results, player stats, and season standings — with stats flowing in automatically from SubTime CSV exports. Players can view their own stats and results via a private read-only link.
 
-**Current state (v1.5):** Phase 16 complete 2026-03-26 — CSV import Skip correctly drops events for skipped players (no ghost "Select player" rows); Guest option keeps events with CSV name as italic read-only label without writing stats; V11 Flyway migration adds 3 guest name columns to match_events.
+**Current state (v1.5):** Phase 17 complete 2026-03-27 — MatchEventTable guest save path fixed: guest substitution rows pass frontend and backend validation; guest names survive the full round-trip through DTO deserialization, service builder, and entity persistence.
 
 ## Current Milestone: v1.5 UX Polish & Fixes
 
@@ -143,4 +143,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-03-26 — Phase 16 complete (CSV import Skip/Guest player handling)*
+*Last updated: 2026-03-27 — Phase 17 complete (MatchEventTable guest save fix)*

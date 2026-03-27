@@ -5,6 +5,7 @@ import type {
   UpdateMatchDto,
   UpdateScoreDto,
   UpdateStatusDto,
+  MatchEventRequest,
 } from '@/types/match';
 
 export const MATCHES_KEY = ['matches'] as const;
@@ -87,14 +88,7 @@ export function useBulkReplaceEvents() {
       events,
     }: {
       matchId: number;
-      events: Array<{
-        eventType: 'GOAL' | 'YELLOW_CARD' | 'RED_CARD' | 'SUBSTITUTION';
-        playerId: number | null;
-        minute: number | null;
-        assistPlayerId?: number | null;
-        playerOutId?: number | null;
-        isOwnGoal?: boolean;
-      }>;
+      events: Array<MatchEventRequest>;
     }) => matchesApi.bulkReplaceEvents(matchId, events),
     onSuccess: (_, { matchId }) => {
       queryClient.invalidateQueries({ queryKey: ['events', matchId] });

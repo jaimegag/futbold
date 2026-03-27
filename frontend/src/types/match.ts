@@ -89,4 +89,7 @@ export interface MatchEventRequest {
   assistPlayerId?: number | null;
   playerOutId?: number | null;
   isOwnGoal?: boolean;
+  guestPlayerName?: string | null;
+  assistGuestName?: string | null;
+  playerOutGuestName?: string | null;
 }

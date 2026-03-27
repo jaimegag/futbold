@@ -41,7 +41,10 @@ function rowToRequest(r: EventRow): MatchEventRequest {
     playerId: (r.isOwnGoal || r.isOpponentGoal) ? null : r.playerId,
     minute: r.minute,
     assistPlayerId: r.eventType === 'GOAL' ? (r.assistPlayerId ?? null) : null,
+    assistGuestName: r.eventType === 'GOAL' ? (r.assistGuestName ?? null) : null,
     playerOutId: r.eventType === 'SUBSTITUTION' ? (r.playerOutId ?? null) : null,
+    playerOutGuestName: r.eventType === 'SUBSTITUTION' ? (r.playerOutGuestName ?? null) : null,
+    guestPlayerName: (r.isOwnGoal || r.isOpponentGoal) ? null : (r.guestPlayerName ?? null),
     isOwnGoal: r.isOwnGoal ?? false,
   };
 }
@@ -184,9 +187,11 @@ export function MatchEventTable({ matchId, squadPlayers, allPlayers }: MatchEven
     const errors: Record<number, string> = {};
     rows.forEach((row, i) => {
       if (row.eventType === 'SUBSTITUTION') {
-        if (!row.playerId) {
+        const hasPlayerOn = !!row.playerId || !!row.guestPlayerName;
+        const hasPlayerOff = !!row.playerOutId || !!row.playerOutGuestName;
+        if (!hasPlayerOn) {
           errors[i] = 'Player on is required for substitution.';
-        } else if (!row.playerOutId) {
+        } else if (!hasPlayerOff) {
           errors[i] = 'Player off is required for substitution.';
         }
       }

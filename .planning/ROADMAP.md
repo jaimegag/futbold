@@ -152,10 +152,10 @@ Plans:
   1. Clicking "Save events" on a match with guest substitutions does not show a validation error for those rows
   2. After saving events manually, guest player names remain visible as italic labels in the event table (not lost)
   3. `MatchEventRequest` type includes `guestPlayerName`, `assistGuestName`, and `playerOutGuestName` optional fields
-**Plans**: 0 plans
+**Plans**: 1 plan
 
 Plans:
-- [ ] TBD
+- [ ] 17-01-PLAN.md — Backend DTO + service fix, frontend type + validate + rowToRequest fix
 
 ---
 

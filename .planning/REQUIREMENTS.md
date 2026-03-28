@@ -54,15 +54,15 @@
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| AUTH-01 | TBD | Pending |
-| AUTH-02 | TBD | Pending |
-| AUTH-03 | TBD | Pending |
-| AUTH-04 | TBD | Pending |
-| STAT-10 | TBD | Pending |
-| CARD-01 | TBD | Pending |
-| CARD-02 | TBD | Pending |
-| CARD-03 | TBD | Pending |
-| CARD-04 | TBD | Pending |
-| CARD-05 | TBD | Pending |
-| CARD-06 | TBD | Pending |
-| CARD-07 | TBD | Pending |
+| AUTH-01 | Phase 18 | Pending |
+| AUTH-02 | Phase 18 | Pending |
+| AUTH-03 | Phase 18 | Pending |
+| AUTH-04 | Phase 18 | Pending |
+| STAT-10 | Phase 19 | Pending |
+| CARD-01 | Phase 19 | Pending |
+| CARD-02 | Phase 19 | Pending |
+| CARD-03 | Phase 19 | Pending |
+| CARD-04 | Phase 20 | Pending |
+| CARD-05 | Phase 20 | Pending |
+| CARD-06 | Phase 20 | Pending |
+| CARD-07 | Phase 20 | Pending |

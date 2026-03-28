@@ -12,7 +12,7 @@
 - ✅ **v1.2 Polish & Enhancements** — Phases 6–8 (shipped 2026-03-19)
 - ✅ **v1.3 Fixes & Improvements** — Phases 9–11 (shipped 2026-03-22)
 - ✅ **v1.4 Fixes & Tweaks** — Phases 12–13 (shipped 2026-03-25)
-- ✅ **v1.5 UX Polish & Fixes** — Phases 14–17 (shipped 2026-03-27)
+- ✅ **v1.5 UX Polish & Fixes** — Phases 14–17 + 999.1 (shipped 2026-03-27)
 
 ---
 
@@ -98,14 +98,15 @@ See `.planning/milestones/v1.4-ROADMAP.md` for full phase details.
 </details>
 
 <details>
-<summary>✅ v1.5 UX Polish & Fixes (Phases 14–17) — SHIPPED 2026-03-27</summary>
+<summary>✅ v1.5 UX Polish & Fixes (Phases 14–17 + 999.1) — SHIPPED 2026-03-27</summary>
 
 - [x] Phase 14: Backend & Config — 1/1 plans — completed 2026-03-26
 - [x] Phase 15: Frontend UX Polish — 2/2 plans — completed 2026-03-26
 - [x] Phase 16: CSV Import Guest & Skip Fix — 2/2 plans — completed 2026-03-26
 - [x] Phase 17: MatchEventTable Guest Save Fix — 1/1 plans — completed 2026-03-27
+- [x] Phase 999.1: Cup Bracket Additional Matches Score Input UI — 1/1 plans — completed 2026-03-27
 
-**Goal:** Close a persistent backend warning, fix several UX friction points, and improve CSV import for guest players.
+**Goal:** Close a persistent backend warning, fix several UX friction points, improve CSV import for guest players, and add score input for additional cup bracket matches.
 **Requirements shipped:** BACK-02, DEV-01, CUP-05, UX-02, UX-03, IMPT-09, IMPT-10
 
 See `.planning/milestones/v1.5-ROADMAP.md` for full phase details.
@@ -135,6 +136,7 @@ See `.planning/milestones/v1.5-ROADMAP.md` for full phase details.
 | 15 — Frontend UX Polish | v1.5 | 2/2 | ✓ Complete | 2026-03-26 |
 | 16 — CSV Import Guest & Skip Fix | v1.5 | 2/2 | ✓ Complete | 2026-03-26 |
 | 17 — MatchEventTable Guest Save Fix | v1.5 | 1/1 | ✓ Complete | 2026-03-27 |
+| 999.1 — Cup Bracket Score Input UI | v1.5 | 1/1 | ✓ Complete | 2026-03-27 |
 
 ---
 *Roadmap created: 2026-02-27*
@@ -144,18 +146,4 @@ See `.planning/milestones/v1.5-ROADMAP.md` for full phase details.
 *v1.2 archived: 2026-03-19*
 *v1.3 archived: 2026-03-22*
 *v1.4 archived: 2026-03-25*
-*v1.5 archived: 2026-03-27*
-
----
-
-## Backlog
-
-### Phase 999.1: Cup Bracket Additional Matches Score Input UI (BACKLOG)
-
-**Goal:** Add score input UI for additional matches added to cup brackets — currently these matches have no way to enter scores, which also blocks winner styling verification
-**Requirements:** TBD
-**Plans:** 1/1 plans complete
-
-Plans:
-- [x] 999.1-01-PLAN.md — Type + API method for PUT endpoint, inline score edit on MatchCard, new-round form score inputs
-*v1.5 roadmap added: 2026-03-25*
+*v1.5 archived: 2026-03-27 (includes Phase 999.1 backlog)*

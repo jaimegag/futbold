@@ -2,14 +2,15 @@
 
 ## v1.5 UX Polish & Fixes (Shipped: 2026-03-27)
 
-**Phases completed:** 5 phases, 7 plans, 11 tasks
+**Phases completed:** 6 phases, 8 plans (includes Phase 999.1 backlog shipped same day)
 
 **Key accomplishments:**
 
 - HikariCP minimum-idle set to 0 to drain idle pool completely and eliminate "Thread starvation or clock leap" warnings; .claude/ added to .gitignore
 - Vitest configured with jsdom + @ alias; RED stub for onFocusSelectAll and GREEN contract tests for cup bracket winner/loser logic establish Wave 1 test harness
 - Three UX improvements: select-all on numeric input focus (8 inputs across 7 files), cup bracket bold/muted winner-loser styling, and header logo+name as home navigation link
-- 1. [Rule 3 - Blocking] Compile dependency between Task 1 and Task 2
+- CSV import guest player support: Skip removes all related events, Guest records events with CSV name without touching roster stats; MatchEventTable handles guest substitution validation
+- Inline score edit UI for additional matches added to cup brackets — pencil icon triggers edit mode on MatchCard, wired to PUT endpoint via `updateExternalMatch`
 
 ---
 

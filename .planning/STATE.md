@@ -1,16 +1,16 @@
 ---
 gsd_state_version: 1.0
-milestone: v1.5
-milestone_name: UX Polish & Fixes
-status: complete
+milestone: v1.6
+milestone_name: Auth & Stats
+status: planning
 last_updated: "2026-03-27T00:00:00.000Z"
 last_activity: 2026-03-27
 progress:
-  total_phases: 5
-  completed_phases: 5
-  total_plans: 7
-  completed_plans: 7
-  percent: 100
+  total_phases: 0
+  completed_phases: 0
+  total_plans: 0
+  completed_plans: 0
+  percent: 0
 ---
 
 # Project State: Futbold
@@ -20,36 +20,28 @@ progress:
 See: .planning/PROJECT.md (updated 2026-03-27)
 
 **Core value:** A manager can run their entire team — roster to results — in one place, with stats flowing in automatically from SubTime CSV exports and available to players without extra work.
-**Current focus:** Planning next milestone — run `/gsd:new-milestone`
+**Current focus:** Milestone v1.6 — Auth & Stats
 
 ---
 
-## Phase Status
+## Current Position
 
-| Phase | Name | Status | Plans |
-|-------|------|--------|-------|
-| 1–13 | Phases 1–13 | ✓ Shipped (v0.1–v1.4) | archived |
-| 14 | Backend & Config | ✓ Complete | 1/1 |
-| 15 | Frontend UX Polish | ✓ Complete | 2/2 |
-| 16 | CSV Import Guest & Skip Fix | ✓ Complete | 2/2 |
-| 17 | MatchEventTable Guest Save Fix | ✓ Complete | 1/1 |
-| 999.1 | Cup Bracket Score Input UI | ✓ Complete | 1/1 |
-
----
-
-## Milestone v1.5 Summary
-
-**Shipped:** 2026-03-27
-**Phases 14–17 + 999.1:** 5 phases, 7 plans, all complete
-**Requirements:** 7/7 v1.5 requirements satisfied (Phase 999.1 was a backlog item)
-
-**Archived to:**
-- `.planning/milestones/v1.5-ROADMAP.md`
-- `.planning/milestones/v1.5-REQUIREMENTS.md`
-- `.planning/milestones/v1.5-MILESTONE-AUDIT.md`
+Phase: Not started (defining requirements)
+Plan: —
+Status: Defining requirements
+Last activity: 2026-03-27 — Milestone v1.6 started
 
 ---
 
 ## Open Blockers
 
-- Spring Security auth strategy (JWT vs session) — decide before adding manager auth in a future milestone
+- Spring Security auth strategy (JWT vs session) — decide as part of v1.6 manager auth phase
+
+---
+
+## Accumulated Context
+
+- Docker Desktop not installed on dev machine — Testcontainers tests skip with `disabledWithoutDocker=true`
+- Local dev DB via Homebrew postgresql@16
+- Team identity via `VITE_TEAM_NAME` + `VITE_TEAM_LOGO_URL` in `frontend/.env.local`
+- 11 Flyway migrations applied (V1–V11); next migration is V12

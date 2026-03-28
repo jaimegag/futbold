@@ -4,7 +4,7 @@
 
 A web application for a soccer team manager/coach to organize their team — managing the roster, planning tournaments and matches, tracking results, player stats, and season standings — with stats flowing in automatically from SubTime CSV exports. Players can view their own stats and results via a private read-only link.
 
-**Current state (v1.5 shipped 2026-03-27):** 17 phases complete across 6 milestones. All UX friction points resolved, CSV import handles guest players end-to-end (import + manual save), HikariCP idle warnings eliminated. Backlog item 999.1 also shipped: inline score editing for EXTERNAL cup bracket matches. Next milestone TBD.
+**Current state (v1.6 in progress):** 17 phases complete across 6 milestones (v0.1–v1.5). v1.6 adds manager authentication (username + password) and stats enhancements (top performers dashboard + player cards with per-season/tournament stats).
 
 ## Core Value
 
@@ -46,9 +46,16 @@ A manager can run their entire team — roster to results — in one place, with
 - ✓ CSV import Skip correctly drops events for skipped players; Guest option keeps events with CSV name without writing stats — v1.5 (IMPT-09, IMPT-10)
 - ✓ EXTERNAL cup bracket matches support inline score editing (pencil icon → H/A inputs → Save/Cancel) and score entry in new-round form — v1.5 (Validated in Phase 999.1)
 
-### Active
+## Current Milestone: v1.6 Auth & Stats
 
-_(none — v1.5 shipped; next milestone requirements to be defined via `/gsd:new-milestone`)_
+**Goal:** Lock down manager access with username + password login and surface richer per-player stats throughout the app.
+
+**Target features:**
+- Manager login (username + password) protecting all manager routes; session persists across browser refresh
+- Top performers dashboard — top scorer, top assister, most minutes at a glance
+- Player cards — per-player profile with photo, info, and stats broken down by season or tournament
+
+### Active
 
 ### Out of Scope
 
@@ -138,4 +145,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-03-27 after v1.5 milestone*
+*Last updated: 2026-03-27 — milestone v1.6 started*

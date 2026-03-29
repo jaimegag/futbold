@@ -46,10 +46,10 @@ public class SecurityConfig {
     }
 
     @Bean
-    public UserDetailsService userDetailsService() {
+    public UserDetailsService userDetailsService(PasswordEncoder passwordEncoder) {
         var manager = User.builder()
             .username(managerUsername)
-            .password(managerPassword)
+            .password(passwordEncoder.encode(managerPassword))
             .roles("MANAGER")
             .build();
         return new InMemoryUserDetailsManager(manager);

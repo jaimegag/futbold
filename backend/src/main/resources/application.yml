@@ -29,6 +29,9 @@ spring:
 
 server:
   port: 8080
+  servlet:
+    session:
+      timeout: 604800s
 
 app:
   upload:
@@ -36,3 +39,7 @@ app:
   team:
     name: ${APP_TEAM_NAME:My Team}        # set via env var; frontend reads VITE_TEAM_NAME from frontend/.env.local
     logo-url: ${APP_TEAM_LOGO_URL:}       # optional; empty = no logo shown; frontend reads VITE_TEAM_LOGO_URL
+
+manager:
+  username: ${MANAGER_USERNAME:admin}
+  password: ${MANAGER_PASSWORD:$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy}

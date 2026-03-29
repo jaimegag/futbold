@@ -118,7 +118,7 @@ See `.planning/milestones/v1.5-ROADMAP.md` for full phase details.
 
 **Milestone Goal:** Lock down manager access with username + password login and surface richer per-player stats throughout the app.
 
-- [ ] **Phase 18: Manager Authentication** — Username + password login protecting all manager routes
+- [x] **Phase 18: Manager Authentication** — Username + password login protecting all manager routes (completed 2026-03-29)
 - [ ] **Phase 19: Unified Player Detail & Top Performers** — /players/:id as canonical player URL (token + session), top performers dashboard
 - [ ] **Phase 20: Trading Card View** — Manager-facing card view with trading card UI and per-season/tournament stat breakdown
 
@@ -135,8 +135,8 @@ See `.planning/milestones/v1.5-ROADMAP.md` for full phase details.
   4. Manager can log out from within the app and subsequent navigation to protected routes redirects to /login
 **Plans**: 2 plans
 Plans:
-- [ ] 18-01-PLAN.md — Spring Security backend: SecurityConfig, AuthController (login/me/logout), env var credentials
-- [ ] 18-02-PLAN.md — Frontend auth: LoginPage, AuthContext, ProtectedRoute, AppNav user menu with logout
+- [x] 18-01-PLAN.md — Spring Security backend: SecurityConfig, AuthController (login/me/logout), env var credentials
+- [x] 18-02-PLAN.md — Frontend auth: LoginPage, AuthContext, ProtectedRoute, AppNav user menu with logout
 **UI hint**: yes
 
 ### Phase 19: Unified Player Detail & Top Performers
@@ -187,7 +187,7 @@ Plans:
 | 16 — CSV Import Guest & Skip Fix | v1.5 | 2/2 | ✓ Complete | 2026-03-26 |
 | 17 — MatchEventTable Guest Save Fix | v1.5 | 1/1 | ✓ Complete | 2026-03-27 |
 | 999.1 — Cup Bracket Score Input UI | v1.5 | 1/1 | ✓ Complete | 2026-03-27 |
-| 18 — Manager Authentication | v1.6 | 0/2 | Planning | - |
+| 18 — Manager Authentication | v1.6 | 2/2 | Complete   | 2026-03-29 |
 | 19 — Unified Player Detail & Top Performers | v1.6 | TBD | Not started | - |
 | 20 — Trading Card View | v1.6 | TBD | Not started | - |
 

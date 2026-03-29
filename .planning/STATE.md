@@ -2,15 +2,15 @@
 gsd_state_version: 1.0
 milestone: v1.6
 milestone_name: Auth & Stats
-status: executing
-stopped_at: Phase 18 Plan 01 complete — resume at 18-02-PLAN.md
-last_updated: "2026-03-29T03:02:32Z"
-last_activity: 2026-03-29 -- Phase 18 Plan 01 complete
+status: verifying
+stopped_at: Phase 18 complete — both plans done, ready for verification
+last_updated: "2026-03-29T22:16:58.017Z"
+last_activity: 2026-03-29
 progress:
   total_phases: 3
-  completed_phases: 0
+  completed_phases: 1
   total_plans: 2
-  completed_plans: 1
+  completed_plans: 2
   percent: 50
 ---
 
@@ -29,10 +29,10 @@ See: .planning/PROJECT.md (updated 2026-03-27)
 
 Phase: 18 (manager-authentication) — EXECUTING
 Plan: 2 of 2
-Status: Executing Phase 18
-Last activity: 2026-03-29 -- Phase 18 Plan 01 complete
+Status: Phase complete — ready for verification
+Last activity: 2026-03-29
 
-Progress: [█████░░░░░] 50% (v1.6)
+Progress: [██████████] 100% (v1.6 Phase 18)
 
 ---
 
@@ -54,11 +54,15 @@ Progress: [█████░░░░░] 50% (v1.6)
 - Manager credentials: MANAGER_USERNAME / MANAGER_PASSWORD env vars; local dev default admin/admin
 - CSRF disabled globally; /api/player/** and /api/files/** permitted without auth; all other /api/** require session
 - Session timeout: 7 days (server.servlet.session.timeout=604800s); maximumSessions(1)
+- Phase 18 complete: frontend auth layer shipped — LoginPage, AuthContext, ProtectedRoute, AppNav user menu
+- ProtectedRoute returns null during session check (blank screen, no flash); AuthProvider inside BrowserRouter
+- Pre-hashed bcrypt in application.yml caused login failures — fixed to plaintext + runtime encoding in SecurityConfig
+- /p/:token player view route untouched; Phase 19 will migrate to /players/:id?token=uuid
 
 ---
 
 ## Session Continuity
 
-Last session: 2026-03-29T03:02:32Z
-Stopped at: Phase 18 Plan 01 complete — resume at 18-02-PLAN.md
-Resume file: .planning/phases/18-manager-authentication/18-02-PLAN.md
+Last session: 2026-03-29T22:16:58.015Z
+Stopped at: Phase 18 complete — both plans done, ready for verification
+Resume file: None

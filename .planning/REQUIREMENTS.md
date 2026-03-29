@@ -10,10 +10,10 @@
 
 ### Auth (Manager Authentication)
 
-- [ ] **AUTH-01**: Manager can log in with username + password via a dedicated /login page; credentials configured via environment variables
-- [ ] **AUTH-02**: Authenticated session persists across browser refresh
-- [ ] **AUTH-03**: All manager routes redirect to /login when session is absent or expired
-- [ ] **AUTH-04**: Manager can log out and session is invalidated
+- [x] **AUTH-01**: Manager can log in with username + password via a dedicated /login page; credentials configured via environment variables
+- [x] **AUTH-02**: Authenticated session persists across browser refresh
+- [x] **AUTH-03**: All manager routes redirect to /login when session is absent or expired
+- [x] **AUTH-04**: Manager can log out and session is invalidated
 
 ### Stats (Enhancements)
 
@@ -54,10 +54,10 @@
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| AUTH-01 | Phase 18 | Pending |
-| AUTH-02 | Phase 18 | Pending |
-| AUTH-03 | Phase 18 | Pending |
-| AUTH-04 | Phase 18 | Pending |
+| AUTH-01 | Phase 18 | Complete |
+| AUTH-02 | Phase 18 | Complete |
+| AUTH-03 | Phase 18 | Complete |
+| AUTH-04 | Phase 18 | Complete |
 | STAT-10 | Phase 19 | Pending |
 | CARD-01 | Phase 19 | Pending |
 | CARD-02 | Phase 19 | Pending |

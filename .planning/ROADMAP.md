@@ -1,6 +1,6 @@
 # Roadmap: Futbold
 
-**Updated:** 2026-03-27
+**Updated:** 2026-03-28
 
 ---
 
@@ -133,7 +133,10 @@ See `.planning/milestones/v1.5-ROADMAP.md` for full phase details.
   2. After login, the session persists when the browser is refreshed — manager is not logged out
   3. Any manager route visited without a valid session redirects to /login
   4. Manager can log out from within the app and subsequent navigation to protected routes redirects to /login
-**Plans**: TBD
+**Plans**: 2 plans
+Plans:
+- [ ] 18-01-PLAN.md — Spring Security backend: SecurityConfig, AuthController (login/me/logout), env var credentials
+- [ ] 18-02-PLAN.md — Frontend auth: LoginPage, AuthContext, ProtectedRoute, AppNav user menu with logout
 **UI hint**: yes
 
 ### Phase 19: Unified Player Detail & Top Performers
@@ -184,7 +187,7 @@ See `.planning/milestones/v1.5-ROADMAP.md` for full phase details.
 | 16 — CSV Import Guest & Skip Fix | v1.5 | 2/2 | ✓ Complete | 2026-03-26 |
 | 17 — MatchEventTable Guest Save Fix | v1.5 | 1/1 | ✓ Complete | 2026-03-27 |
 | 999.1 — Cup Bracket Score Input UI | v1.5 | 1/1 | ✓ Complete | 2026-03-27 |
-| 18 — Manager Authentication | v1.6 | TBD | Not started | - |
+| 18 — Manager Authentication | v1.6 | 0/2 | Planning | - |
 | 19 — Unified Player Detail & Top Performers | v1.6 | TBD | Not started | - |
 | 20 — Trading Card View | v1.6 | TBD | Not started | - |
 

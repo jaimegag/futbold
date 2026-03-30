@@ -44,23 +44,23 @@ Declared values (multiples of 4):
 Exceptions:
 - Player photo in standalone header: 48px × 48px (`h-12 w-12`) — source: existing `PlayerViewHeader.tsx`
 - Team logo in standalone header: 32px × 32px (`h-8 w-8`) — source: existing `PlayerViewHeader.tsx`
-- Manager action buttons in player detail header: minimum 36px height (shadcn `Button` default, size="sm")
+- Manager action buttons in player detail header: minimum 36px height (shadcn `Button` default, size="sm") — framework-imposed, not a design choice; do not treat 36px as a reusable spacing token
 
 ---
 
 ## Typography
 
+Declared type scale (2 weights):
+
 | Role | Size | Weight | Line Height | Usage |
 |------|------|--------|-------------|-------|
-| Body | 14px (text-sm) | 400 (regular) | 1.5 | Table cell content, match history rows, stats values |
-| Label | 14px (text-sm) | 500 (medium) | 1.5 | Table column headers, form labels |
+| Body | 14px (text-sm) | 400 (regular) | 1.5 | Table cell content, match history rows, stats values, jersey + name in standalone header |
 | Heading | 18px (text-lg) | 600 (semibold) | 1.2 | Player detail page section headings, team name in standalone header |
-| Display | 28px (text-2xl) | 700 (bold) | 1.2 | Not used in this phase |
 
-Additional declared:
-- Section subheading for "Top Performers" label: 14px (text-sm), weight 500 (font-medium), color `text-muted-foreground` — source: RESEARCH.md pattern
-- Roster name link: 14px (text-sm), weight 500 (font-medium), hover:underline — active players; weight 500 + `opacity-50 line-through` — inactive players — source: RESEARCH.md Pattern 5
-- Player jersey + name in standalone header: 14px (text-sm), weight 400, color `text-muted-foreground` — source: existing `PlayerViewHeader.tsx`
+Usage notes (inline Tailwind utilities, not additional declared weights):
+- Table column headers and form labels: `text-sm` at weight 400 baseline; where visual emphasis is needed use the inline utility `font-medium` (Tailwind `font-medium` = 500) — this is a local utility override, not a standalone type-scale entry.
+- Roster name link: `text-sm font-medium hover:underline` — active players; `text-sm font-medium opacity-50 line-through` — inactive players — source: RESEARCH.md Pattern 5.
+- Top Performers section heading: `text-sm font-medium text-muted-foreground` — uses the same inline `font-medium` utility override.
 
 ---
 

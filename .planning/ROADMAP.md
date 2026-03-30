@@ -1,6 +1,6 @@
 # Roadmap: Futbold
 
-**Updated:** 2026-03-28
+**Updated:** 2026-03-29
 
 ---
 
@@ -148,7 +148,10 @@ Plans:
   2. An external user opens /players/:id?token=uuid and sees read-only stats and match history with no manager actions visible
   3. "Get Link" in the roster table generates a /players/:id?token=uuid URL; the old /p/:token route no longer applies
   4. Stats page shows a top performers section — top scorer, top assister, most minutes — that responds to the existing tournament tab filter
-**Plans**: TBD
+**Plans**: 2 plans
+Plans:
+- [ ] 19-01-PLAN.md — Unified player detail page with dual-auth routing, roster name links, GetLink URL format
+- [ ] 19-02-PLAN.md — Top performers mini-table on Stats page (top scorer + top assister)
 **UI hint**: yes
 
 ### Phase 20: Trading Card View
@@ -188,7 +191,7 @@ Plans:
 | 17 — MatchEventTable Guest Save Fix | v1.5 | 1/1 | ✓ Complete | 2026-03-27 |
 | 999.1 — Cup Bracket Score Input UI | v1.5 | 1/1 | ✓ Complete | 2026-03-27 |
 | 18 — Manager Authentication | v1.6 | 2/2 | Complete   | 2026-03-29 |
-| 19 — Unified Player Detail & Top Performers | v1.6 | TBD | Not started | - |
+| 19 — Unified Player Detail & Top Performers | v1.6 | 2 | Planning | - |
 | 20 — Trading Card View | v1.6 | TBD | Not started | - |
 
 ---

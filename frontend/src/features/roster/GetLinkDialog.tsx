@@ -52,8 +52,8 @@ export function GetLinkDialog({ player, open, onOpenChange }: GetLinkDialogProps
     },
   });
 
-  const shareUrl = generatedToken
-    ? `${window.location.origin}/p/${generatedToken}`
+  const shareUrl = generatedToken && player
+    ? `${window.location.origin}/players/${player.id}?token=${generatedToken}`
     : null;
 
   const handleCopy = () => {

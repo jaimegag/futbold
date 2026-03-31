@@ -10,7 +10,7 @@ import { MatchesPage } from './features/match/MatchesPage';
 import { MatchDetailPage } from './features/match/MatchDetailPage';
 import { StatsPage } from './features/stats/StatsPage';
 import { ImportPage } from './features/import/ImportPage';
-import { PlayerViewPage } from './features/player-view/PlayerViewPage';
+import { PlayerDetailPage } from './features/player-detail/PlayerDetailPage';
 
 function ManagerLayout() {
   return (
@@ -28,8 +28,8 @@ function App() {
         <Routes>
           {/* Login — standalone, no AppNav */}
           <Route path="/login" element={<LoginPage />} />
-          {/* Player view — standalone, no AppNav */}
-          <Route path="/p/:token" element={<PlayerViewPage />} />
+          {/* Player detail — standalone, dual-auth (session for managers, token for external) */}
+          <Route path="/players/:id" element={<PlayerDetailPage />} />
           {/* Manager shell — has AppNav, requires auth */}
           <Route element={<ProtectedRoute><ManagerLayout /></ProtectedRoute>}>
             <Route path="/" element={<Navigate to="/roster" replace />} />

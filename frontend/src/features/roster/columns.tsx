@@ -1,4 +1,5 @@
 import { type ColumnDef } from '@tanstack/react-table';
+import { Link } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { PlayerAvatar } from './PlayerAvatar';
 import { PositionBadge } from './PositionBadge';
@@ -30,9 +31,16 @@ export function buildColumns(actions: ColumnActions): ColumnDef<Player>[] {
       accessorKey: 'name',
       header: 'Name',
       cell: ({ row }) => (
-        <span className={row.original.active ? 'font-medium' : 'font-medium opacity-50 line-through'}>
+        <Link
+          to={`/players/${row.original.id}`}
+          className={
+            row.original.active
+              ? 'font-medium hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-sm'
+              : 'font-medium opacity-50 line-through pointer-events-none'
+          }
+        >
           {row.original.name}
-        </span>
+        </Link>
       ),
     },
     {

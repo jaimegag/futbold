@@ -1,6 +1,6 @@
 # Roadmap: Futbold
 
-**Updated:** 2026-03-29
+**Updated:** 2026-03-31
 
 ---
 
@@ -163,7 +163,10 @@ Plans:
   2. Card view displays a portrait-ratio trading card with player photo, name, jersey number, goals, assists, minutes played, and % time per position
   3. A dropdown above the card lets the manager switch displayed stats between season totals and per-tournament breakdown
   4. The card has a visually distinctive design that looks like a trading card, clearly different from the table view
-**Plans**: TBD
+**Plans**: 2 plans
+Plans:
+- [ ] 20-01-PLAN.md — Backend: extend stats endpoint with optional tournamentId/season filter params
+- [ ] 20-02-PLAN.md — Frontend: PlayerTradingCard component, toggle in PlayerDetailPage, stats selector
 **UI hint**: yes
 
 ---
@@ -191,8 +194,8 @@ Plans:
 | 17 — MatchEventTable Guest Save Fix | v1.5 | 1/1 | ✓ Complete | 2026-03-27 |
 | 999.1 — Cup Bracket Score Input UI | v1.5 | 1/1 | ✓ Complete | 2026-03-27 |
 | 18 — Manager Authentication | v1.6 | 2/2 | Complete   | 2026-03-29 |
-| 19 — Unified Player Detail & Top Performers | v1.6 | 1/2 | Complete    | 2026-03-31 |
-| 20 — Trading Card View | v1.6 | TBD | Not started | - |
+| 19 — Unified Player Detail & Top Performers | v1.6 | 2/2 | Complete    | 2026-03-31 |
+| 20 — Trading Card View | v1.6 | 0/2 | Not started | - |
 
 ---
 *Roadmap created: 2026-02-27*

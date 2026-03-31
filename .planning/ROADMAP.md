@@ -119,7 +119,7 @@ See `.planning/milestones/v1.5-ROADMAP.md` for full phase details.
 **Milestone Goal:** Lock down manager access with username + password login and surface richer per-player stats throughout the app.
 
 - [x] **Phase 18: Manager Authentication** — Username + password login protecting all manager routes (completed 2026-03-29)
-- [ ] **Phase 19: Unified Player Detail & Top Performers** — /players/:id as canonical player URL (token + session), top performers dashboard
+- [x] **Phase 19: Unified Player Detail & Top Performers** — /players/:id as canonical player URL (token + session), top performers dashboard (completed 2026-03-31)
 - [ ] **Phase 20: Trading Card View** — Manager-facing card view with trading card UI and per-season/tournament stat breakdown
 
 ## Phase Details
@@ -191,7 +191,7 @@ Plans:
 | 17 — MatchEventTable Guest Save Fix | v1.5 | 1/1 | ✓ Complete | 2026-03-27 |
 | 999.1 — Cup Bracket Score Input UI | v1.5 | 1/1 | ✓ Complete | 2026-03-27 |
 | 18 — Manager Authentication | v1.6 | 2/2 | Complete   | 2026-03-29 |
-| 19 — Unified Player Detail & Top Performers | v1.6 | 1/2 | In Progress|  |
+| 19 — Unified Player Detail & Top Performers | v1.6 | 1/2 | Complete    | 2026-03-31 |
 | 20 — Trading Card View | v1.6 | TBD | Not started | - |
 
 ---

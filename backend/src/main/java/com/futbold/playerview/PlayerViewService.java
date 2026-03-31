@@ -29,6 +29,11 @@ public class PlayerViewService {
     private final MatchEventRepository matchEventRepository;
     private final MatchRepository matchRepository;
 
+    public Player getPlayerById(Long playerId) {
+        return playerRepository.findById(playerId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Player not found: " + playerId));
+    }
+
     @Transactional
     public PlayerAccessToken generateToken(Long playerId) {
         Player player = playerRepository.findById(playerId)

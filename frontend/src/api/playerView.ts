@@ -31,6 +31,10 @@ export const playerViewApi = {
     fetch(`/api/player/${playerId}/token`).then(r =>
       r.status === 404 ? null : handleResponse<TokenResponse>(r)
     ),
+  getManagerStats: (playerId: number) =>
+    fetch(`/api/players/${playerId}/view/stats`).then(r => handleResponse<StatsResponse>(r)),
+  getManagerMatchHistory: (playerId: number) =>
+    fetch(`/api/players/${playerId}/view/matches`).then(r => handleResponse<MatchHistoryResponse>(r)),
 };
 
 // Types matching backend PlayerViewDto

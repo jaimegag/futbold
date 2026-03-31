@@ -49,14 +49,16 @@ Exceptions:
 
 All type within the card is rendered over a dark gradient background (`slate-900 → slate-700`). All card text uses `text-white` with muted variants for secondary labels.
 
+Two weights only: `400` (normal) and `700` (bold). `font-semibold` (600) is not used in this phase.
+
 | Role | Size | Weight | Line Height | Usage |
 |------|------|--------|-------------|-------|
 | Body | 14px | 400 | 1.5 | Position badge labels, stat labels (GLS / AST / GP), selector dropdowns |
-| Label | 14px | 600 | 1.4 | Jersey number row (`#7`), stat value numbers on card |
+| Label | 14px | 700 | 1.4 | Jersey number row (`#7`), stat value numbers on card |
 | Heading | 18px | 700 | 1.2 | Player name on card |
-| Display | 28px | 700 | 1.0 | Stat numerals (goals, assists, games played) inside the stats row |
+| Display | 24px | 700 | 1.0 | Stat numerals (goals, assists, games played) inside the stats row |
 
-Source: body/label size from existing PlayerDetailPage (`text-sm` = 14px, `text-lg font-semibold` = 18px 600). Display size is discretionary for card stat numerals — chosen for visual impact in the FIFA/Panini aesthetic.
+Source: body/label size from existing PlayerDetailPage (`text-sm` = 14px, `text-lg font-bold` = 18px 700). Display size is discretionary for card stat numerals — chosen for visual impact in the FIFA/Panini aesthetic.
 
 ---
 
@@ -124,6 +126,8 @@ New component (not a shadcn component):
 
 ## Layout Contract
 
+Primary visual anchor: the trading card surface — dark gradient against the light page background draws the eye immediately.
+
 ### Card dimensions
 
 - Container: `w-full max-w-xs mx-auto` — centers at 320px max on wide screens, fills width on mobile
@@ -137,11 +141,11 @@ New component (not a shadcn component):
 2. **Info block** — `px-4 py-3 flex flex-col gap-1`
    - Player name: `text-lg font-bold text-white`
    - Jersey number: `text-sm text-slate-300` (e.g. `#7`)
-   - Position badges row: `flex flex-wrap gap-1 mt-1` — each badge `text-xs font-semibold px-2 py-0.5 rounded-full` with gradient background
+   - Position badges row: `flex flex-wrap gap-1 mt-1` — each badge `text-xs font-bold px-2 py-0.5 rounded-full` with gradient background
 3. **Divider** — `border-t border-slate-600 mx-4`
-4. **Stats row** — `flex justify-around px-4 py-3` — three equal columns, each `flex flex-col items-center gap-0.5`
+4. **Stats row** — `flex justify-around px-4 py-3` — three equal columns, each `flex flex-col items-center gap-1`
    - Stat numeral: `text-2xl font-bold text-white`
-   - Stat label: `text-xs font-medium text-slate-300 uppercase tracking-wide`
+   - Stat label: `text-xs font-bold text-slate-300 uppercase tracking-wide`
 
 ### Stats selector (above card)
 
@@ -193,7 +197,7 @@ Placed in a `flex items-center gap-2 mb-4 max-w-xs mx-auto` row above the card c
 
 | Element | Copy | Source |
 |---------|------|--------|
-| Primary CTA (toggle button label) | `Card` (icon-only button with aria-label "Toggle card view") | D-01 + D-02: single toggle; label is implicit from icon |
+| Primary CTA (toggle button label) | `Toggle card view` (aria-label; button is icon-only) | D-01 + D-02: single toggle; label is implicit from icon |
 | Stats selector default label | `All Time` | D-05 |
 | Stats selector option 2 | `By Season` | D-05 |
 | Stats selector option 3 | `By Tournament` | D-05 |

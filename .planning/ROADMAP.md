@@ -151,7 +151,7 @@ Plans:
 **Plans**: 2 plans
 Plans:
 - [x] 19-01-PLAN.md — Unified player detail page with dual-auth routing, roster name links, GetLink URL format
-- [ ] 19-02-PLAN.md — Top performers mini-table on Stats page (top scorer + top assister)
+- [x] 19-02-PLAN.md — Top performers mini-table on Stats page (top scorer + top assister)
 **UI hint**: yes
 
 ### Phase 20: Trading Card View

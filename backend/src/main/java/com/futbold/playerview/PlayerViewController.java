@@ -12,7 +12,21 @@ public class PlayerViewController {
 
     private final PlayerViewService playerViewService;
 
-    // --- Manager-facing endpoints (not intercepted — numeric playerId, not UUID) ---
+    // --- Manager-facing player view endpoints (session-authenticated, /api/players/** path) ---
+
+    @GetMapping("/api/players/{playerId}/view/stats")
+    public PlayerViewDto.StatsResponse getManagerPlayerStats(@PathVariable Long playerId) {
+        Player player = playerViewService.getPlayerById(playerId);
+        return playerViewService.getPlayerStats(player);
+    }
+
+    @GetMapping("/api/players/{playerId}/view/matches")
+    public PlayerViewDto.MatchHistoryResponse getManagerMatchHistory(@PathVariable Long playerId) {
+        Player player = playerViewService.getPlayerById(playerId);
+        return playerViewService.getMatchHistory(player);
+    }
+
+    // --- Token management endpoints (not intercepted — numeric playerId, not UUID) ---
 
     @PostMapping("/api/player/{playerId}/token")
     public ResponseEntity<PlayerViewDto.TokenResponse> generateToken(

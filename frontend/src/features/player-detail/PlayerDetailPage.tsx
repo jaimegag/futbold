@@ -1,0 +1,191 @@
+import { useState } from 'react';
+import { useParams, useSearchParams } from 'react-router-dom';
+import { useQuery } from '@tanstack/react-query';
+import { useAuth } from '@/hooks/useAuth';
+import { playerViewApi } from '@/api/playerView';
+import { PlayerViewHeader } from '@/features/player-view/PlayerViewHeader';
+import { StatsTab } from '@/features/player-view/StatsTab';
+import { MatchHistoryTab } from '@/features/player-view/MatchHistoryTab';
+import { AppNav } from '@/components/layout/AppNav';
+import { PlayerForm } from '@/features/roster/PlayerForm';
+import { GetLinkDialog } from '@/features/roster/GetLinkDialog';
+import { Button } from '@/components/ui/button';
+import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
+import type { Player } from '@/types/player';
+
+export function PlayerDetailPage() {
+  const { id } = useParams<{ id: string }>();
+  const [searchParams] = useSearchParams();
+  const { user, isLoading: authLoading } = useAuth();
+  const token = searchParams.get('token');
+  const isManager = !!user;
+  const playerId = Number(id);
+
+  const [editOpen, setEditOpen] = useState(false);
+  const [getLinkOpen, setGetLinkOpen] = useState(false);
+
+  const statsQuery = useQuery({
+    queryKey: isManager ? ['player-detail', 'stats', playerId] : ['player-view', 'stats', token],
+    queryFn: () =>
+      isManager
+        ? playerViewApi.getManagerStats(playerId)
+        : playerViewApi.getStats(token!),
+    enabled: !authLoading && (isManager || !!token),
+    retry: false,
+  });
+
+  const matchQuery = useQuery({
+    queryKey: isManager ? ['player-detail', 'matches', playerId] : ['player-view', 'matches', token],
+    queryFn: () =>
+      isManager
+        ? playerViewApi.getManagerMatchHistory(playerId)
+        : playerViewApi.getMatchHistory(token!),
+    enabled: !authLoading && (isManager || !!token),
+    retry: false,
+  });
+
+  // Full Player object for Edit and GetLink dialogs (manager only)
+  const playerQuery = useQuery<Player>({
+    queryKey: ['player', playerId],
+    queryFn: () =>
+      fetch(`/api/players/${playerId}`).then(r => {
+        if (!r.ok) throw new Error('Failed to fetch player');
+        return r.json() as Promise<Player>;
+      }),
+    enabled: isManager,
+  });
+
+  // 1. Auth still loading — show neutral spinner to prevent layout flash
+  if (authLoading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <div className="h-6 w-6 rounded-full border-2 border-primary border-t-transparent animate-spin" />
+      </div>
+    );
+  }
+
+  // 2. No session and no token — access denied
+  if (!user && !token) {
+    return (
+      <div className="min-h-screen flex items-center justify-center px-4">
+        <p className="text-center text-muted-foreground max-w-sm">
+          You need a valid player link to view this page.
+        </p>
+      </div>
+    );
+  }
+
+  // 3. Stats error
+  if (statsQuery.error) {
+    const isExpired = (statsQuery.error as Error & { code?: string }).code === 'EXPIRED';
+    return (
+      <div className="min-h-screen flex items-center justify-center px-4">
+        <p className="text-center text-muted-foreground max-w-sm">
+          {isExpired
+            ? 'This link has expired. Ask your manager for a new one.'
+            : 'Player not found.'}
+        </p>
+      </div>
+    );
+  }
+
+  // 4. Stats loading
+  if (statsQuery.isLoading || !statsQuery.data) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <div className="h-6 w-6 rounded-full border-2 border-primary border-t-transparent animate-spin" />
+      </div>
+    );
+  }
+
+  const tabContent = (
+    <Tabs defaultValue="stats">
+      <TabsList>
+        <TabsTrigger value="stats">Stats</TabsTrigger>
+        <TabsTrigger value="matches">Match History</TabsTrigger>
+      </TabsList>
+      <TabsContent value="stats">
+        <StatsTab data={statsQuery.data} />
+      </TabsContent>
+      <TabsContent value="matches">
+        {matchQuery.isLoading && (
+          <p className="text-sm text-muted-foreground">Loading...</p>
+        )}
+        {matchQuery.data && <MatchHistoryTab data={matchQuery.data} />}
+      </TabsContent>
+    </Tabs>
+  );
+
+  // 5. Manager layout
+  if (isManager) {
+    const { player } = statsQuery.data;
+    return (
+      <div className="min-h-screen bg-background">
+        <AppNav />
+        <main className="max-w-2xl mx-auto px-4 py-6">
+          <div className="flex items-center gap-3 mb-6">
+            {player.photoUrl && (
+              <img
+                src={player.photoUrl}
+                alt={player.name}
+                className="h-12 w-12 rounded-full object-cover"
+              />
+            )}
+            <div className="flex-1">
+              <h1 className="text-lg font-semibold">{player.name}</h1>
+              <p className="text-sm text-muted-foreground">#{player.jerseyNumber}</p>
+            </div>
+            <div className="flex gap-2">
+              <Button
+                size="sm"
+                variant="default"
+                onClick={() => setEditOpen(true)}
+                disabled={!playerQuery.data}
+              >
+                Edit
+              </Button>
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={() => setGetLinkOpen(true)}
+                disabled={!playerQuery.data}
+              >
+                Get Link
+              </Button>
+            </div>
+          </div>
+          {tabContent}
+        </main>
+        {playerQuery.data && (
+          <>
+            <PlayerForm
+              editingPlayer={playerQuery.data}
+              open={editOpen}
+              onClose={() => setEditOpen(false)}
+            />
+            <GetLinkDialog
+              player={playerQuery.data}
+              open={getLinkOpen}
+              onOpenChange={setGetLinkOpen}
+            />
+          </>
+        )}
+      </div>
+    );
+  }
+
+  // 6. External layout (token-based, read-only)
+  const { player } = statsQuery.data;
+  return (
+    <div className="min-h-screen bg-background">
+      <PlayerViewHeader
+        playerName={player.name}
+        jerseyNumber={player.jerseyNumber}
+        photoUrl={player.photoUrl}
+      />
+      <main className="max-w-2xl mx-auto px-4 py-6">
+        {tabContent}
+      </main>
+    </div>
+  );
+}

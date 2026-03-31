@@ -4,7 +4,7 @@
 
 A web application for a soccer team manager/coach to organize their team — managing the roster, planning tournaments and matches, tracking results, player stats, and season standings — with stats flowing in automatically from SubTime CSV exports. Players can view their own stats and results via a private read-only link.
 
-**Current state (v1.6 in progress):** 17 phases complete across 6 milestones (v0.1–v1.5). v1.6 adds manager authentication (username + password) and stats enhancements (top performers dashboard + player cards with per-season/tournament stats).
+**Current state (v1.6 in progress):** 19 phases complete across 6 milestones (v0.1–v1.5). v1.6 adds manager authentication (username + password) and stats enhancements (top performers dashboard + player cards with per-season/tournament stats). Phases 18–19 complete: login/session auth shipped; unified player detail page with dual-auth + top performers table on Stats page.
 
 ## Core Value
 
@@ -54,6 +54,12 @@ A manager can run their entire team — roster to results — in one place, with
 - Manager login (username + password) protecting all manager routes; session persists across browser refresh
 - Top performers dashboard — top scorer, top assister, most minutes at a glance
 - Player cards — per-player profile with photo, info, and stats broken down by season or tournament
+
+### Validated in v1.6
+
+- ✓ Manager login (username + password) — session-based auth, 7-day timeout — Phase 18
+- ✓ Unified player detail page at /players/:id with dual-auth (manager session + external token) — Phase 19 (CARD-01, CARD-02, CARD-03)
+- ✓ Top performers mini-table on Stats page (top scorer + top assister, filter-reactive) — Phase 19 (STAT-10)
 
 ### Active
 
@@ -111,7 +117,7 @@ A manager can run their entire team — roster to results — in one place, with
 | OPP_GOAL not in EventType enum | Opponent goals tracked via isOwnGoal flag on GOAL events | ✓ Good — simpler enum; correct semantic |
 | round column nullable on matches | Existing matches predate cup bracket; nullable avoids V2 migration issues | ✓ Good — clean backward compat |
 | `disabledWithoutDocker=true` on Testcontainers | Docker not installed on dev machine | — Pending — revisit when CI is set up |
-| Spring Security auth (JWT vs session) | Not needed for v1 token-based player access | — Pending — decide before adding manager auth |
+| Spring Security auth (JWT vs session) | Not needed for v1 token-based player access | ✓ Session-based chosen — InMemoryUserDetailsManager + BCrypt + JSESSIONID; Phase 18 |
 | Custom `HandlerInterceptor` for player token auth (not Spring Security) | Minimal scope; no auth framework overhead for UUID token check | ✓ Good — ships in Phase 5; Spring Security still unconsidered |
 | `FetchType.EAGER` on `PlayerAccessToken.player` | Interceptor runs outside transaction; lazy proxy causes `LazyInitializationException` | ✓ Good — fixed post-execution; token loads always need the player |
 | Vite env vars for team identity | Configurable without DB changes; keeps model simple | ✓ Good — `VITE_TEAM_NAME` + `VITE_TEAM_LOGO_URL` in `.env.local`; extended to bracket + standings in v1.3 |
@@ -145,4 +151,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-03-27 — milestone v1.6 started*
+*Last updated: 2026-03-31 — Phase 19 complete (unified player detail + top performers)*

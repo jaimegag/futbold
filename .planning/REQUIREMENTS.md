@@ -17,7 +17,7 @@
 
 ### Stats (Enhancements)
 
-- [ ] **STAT-10**: Stats page shows a top performers section — top scorer, top assister, most minutes — filterable by tournament (using existing tab filter)
+- [x] **STAT-10**: Stats page shows a top performers section — top scorer, top assister, most minutes — filterable by tournament (using existing tab filter)
 
 ### Card (Player Detail Page)
 
@@ -58,7 +58,7 @@
 | AUTH-02 | Phase 18 | Complete |
 | AUTH-03 | Phase 18 | Complete |
 | AUTH-04 | Phase 18 | Complete |
-| STAT-10 | Phase 19 | Pending |
+| STAT-10 | Phase 19 | Complete |
 | CARD-01 | Phase 19 | Pending |
 | CARD-02 | Phase 19 | Pending |
 | CARD-03 | Phase 19 | Pending |

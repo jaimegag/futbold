@@ -151,7 +151,7 @@ Plans:
 **Plans**: 2 plans
 Plans:
 - [ ] 19-01-PLAN.md — Unified player detail page with dual-auth routing, roster name links, GetLink URL format
-- [ ] 19-02-PLAN.md — Top performers mini-table on Stats page (top scorer + top assister)
+- [x] 19-02-PLAN.md — Top performers mini-table on Stats page (top scorer + top assister)
 **UI hint**: yes
 
 ### Phase 20: Trading Card View
@@ -191,7 +191,7 @@ Plans:
 | 17 — MatchEventTable Guest Save Fix | v1.5 | 1/1 | ✓ Complete | 2026-03-27 |
 | 999.1 — Cup Bracket Score Input UI | v1.5 | 1/1 | ✓ Complete | 2026-03-27 |
 | 18 — Manager Authentication | v1.6 | 2/2 | Complete   | 2026-03-29 |
-| 19 — Unified Player Detail & Top Performers | v1.6 | 2 | Planning | - |
+| 19 — Unified Player Detail & Top Performers | v1.6 | 1/2 | In Progress|  |
 | 20 — Trading Card View | v1.6 | TBD | Not started | - |
 
 ---

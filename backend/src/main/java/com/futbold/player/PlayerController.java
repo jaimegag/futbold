@@ -21,6 +21,11 @@ public class PlayerController {
         return playerService.findAll();
     }
 
+    @GetMapping("/{id}")
+    public PlayerDto.PlayerResponse getById(@PathVariable Long id) {
+        return playerService.findById(id);
+    }
+
     @PostMapping
     public ResponseEntity<PlayerDto.PlayerResponse> create(
             @Valid @RequestBody PlayerDto.CreatePlayerRequest req) {

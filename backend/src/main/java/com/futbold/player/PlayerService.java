@@ -26,6 +26,10 @@ public class PlayerService {
     @Value("${app.upload.dir:uploads/photos}")
     private String uploadDir;
 
+    public PlayerDto.PlayerResponse findById(Long id) {
+        return toResponse(findOrThrow(id));
+    }
+
     public List<PlayerDto.PlayerResponse> findAll() {
         return playerRepository.findAllByOrderByJerseyNumberAsc()
             .stream()

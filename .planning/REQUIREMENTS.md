@@ -21,9 +21,9 @@
 
 ### Card (Player Detail Page)
 
-- [ ] **CARD-01**: /players/:id is the unified player detail page — manager accesses via session, external users (parents/players) via ?token=uuid query param
-- [ ] **CARD-02**: "Get Link" generates /players/:id?token=uuid (replaces /p/:token); existing token records remain valid, served at the new URL
-- [ ] **CARD-03**: External users see read-only content — stats and match history (no manager actions)
+- [x] **CARD-01**: /players/:id is the unified player detail page — manager accesses via session, external users (parents/players) via ?token=uuid query param
+- [x] **CARD-02**: "Get Link" generates /players/:id?token=uuid (replaces /p/:token); existing token records remain valid, served at the new URL
+- [x] **CARD-03**: External users see read-only content — stats and match history (no manager actions)
 - [ ] **CARD-04**: Manager sees a toggle between table view (existing stats/match history) and card view
 - [ ] **CARD-05**: Card view shows a trading card (portrait ratio) with player photo, name, jersey number, total goals, assists, minutes played, and % time per position
 - [ ] **CARD-06**: A dropdown above the card switches displayed stats between season and per-tournament breakdown
@@ -59,9 +59,9 @@
 | AUTH-03 | Phase 18 | Complete |
 | AUTH-04 | Phase 18 | Complete |
 | STAT-10 | Phase 19 | Pending |
-| CARD-01 | Phase 19 | Pending |
-| CARD-02 | Phase 19 | Pending |
-| CARD-03 | Phase 19 | Pending |
+| CARD-01 | Phase 19 | Complete |
+| CARD-02 | Phase 19 | Complete |
+| CARD-03 | Phase 19 | Complete |
 | CARD-04 | Phase 20 | Pending |
 | CARD-05 | Phase 20 | Pending |
 | CARD-06 | Phase 20 | Pending |

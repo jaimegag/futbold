@@ -5,6 +5,7 @@ import { tournamentsApi } from '@/api/tournaments';
 import { AggregateStatsTable } from './AggregateStatsTable';
 import { PlayerMatchBreakdownDialog } from './PlayerMatchBreakdownDialog';
 import { PositionBreakdownTable } from './PositionBreakdownTable';
+import { TopPerformersTable } from './TopPerformersTable';
 import {
   Select,
   SelectContent,
@@ -141,6 +142,7 @@ export function StatsPage() {
             showMinPerGame={tab === 'by-tournament'}
             showPctMinutes={tab === 'by-tournament'}
           />
+          <TopPerformersTable data={aggregateStats} />
           <PositionBreakdownTable data={positionBreakdown} />
         </>
       )}

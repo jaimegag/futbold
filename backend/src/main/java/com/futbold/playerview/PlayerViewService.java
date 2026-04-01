@@ -58,8 +58,10 @@ public class PlayerViewService {
     }
 
     @Transactional(readOnly = true)
-    public PlayerViewDto.StatsResponse getPlayerStats(Player player) {
-        List<PlayerMatchStat> stats = statRepository.findByPlayerIdWithMatch(player.getId());
+    public PlayerViewDto.StatsResponse getPlayerStats(Player player, Long tournamentId, String season) {
+        List<PlayerMatchStat> stats = (tournamentId != null || season != null)
+                ? statRepository.findByPlayerIdWithMatchFiltered(player.getId(), tournamentId, season)
+                : statRepository.findByPlayerIdWithMatch(player.getId());
 
         long appearances = stats.size();
         long goals = stats.stream().mapToLong(PlayerMatchStat::getGoals).sum();

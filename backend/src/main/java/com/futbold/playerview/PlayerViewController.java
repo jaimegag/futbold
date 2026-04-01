@@ -15,9 +15,12 @@ public class PlayerViewController {
     // --- Manager-facing player view endpoints (session-authenticated, /api/players/** path) ---
 
     @GetMapping("/api/players/{playerId}/view/stats")
-    public PlayerViewDto.StatsResponse getManagerPlayerStats(@PathVariable Long playerId) {
+    public PlayerViewDto.StatsResponse getManagerPlayerStats(
+            @PathVariable Long playerId,
+            @RequestParam(required = false) Long tournamentId,
+            @RequestParam(required = false) String season) {
         Player player = playerViewService.getPlayerById(playerId);
-        return playerViewService.getPlayerStats(player);
+        return playerViewService.getPlayerStats(player, tournamentId, season);
     }
 
     @GetMapping("/api/players/{playerId}/view/matches")
@@ -58,7 +61,7 @@ public class PlayerViewController {
             @PathVariable String token,
             HttpServletRequest request) {
         Player player = (Player) request.getAttribute("resolvedPlayer");
-        return playerViewService.getPlayerStats(player);
+        return playerViewService.getPlayerStats(player, null, null);
     }
 
     @GetMapping("/api/player/{token}/matches")

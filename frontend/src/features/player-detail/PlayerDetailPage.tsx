@@ -11,6 +11,8 @@ import { PlayerForm } from '@/features/roster/PlayerForm';
 import { GetLinkDialog } from '@/features/roster/GetLinkDialog';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
+import { CreditCard } from 'lucide-react';
+import { PlayerTradingCard } from './PlayerTradingCard';
 import type { Player } from '@/types/player';
 
 export function PlayerDetailPage() {
@@ -23,6 +25,7 @@ export function PlayerDetailPage() {
 
   const [editOpen, setEditOpen] = useState(false);
   const [getLinkOpen, setGetLinkOpen] = useState(false);
+  const [cardView, setCardView] = useState(false);
 
   const statsQuery = useQuery({
     queryKey: isManager ? ['player-detail', 'stats', playerId] : ['player-view', 'stats', token],
@@ -152,9 +155,24 @@ export function PlayerDetailPage() {
               >
                 Get Link
               </Button>
+              <Button
+                size="sm"
+                variant={cardView ? "default" : "outline"}
+                onClick={() => setCardView(v => !v)}
+                aria-label="Toggle card view"
+              >
+                <CreditCard className="h-4 w-4" />
+              </Button>
             </div>
           </div>
-          {tabContent}
+          {cardView ? (
+            <PlayerTradingCard
+              playerId={playerId}
+              player={statsQuery.data.player}
+            />
+          ) : (
+            tabContent
+          )}
         </main>
         {playerQuery.data && (
           <>

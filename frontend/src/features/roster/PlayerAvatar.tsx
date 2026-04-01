@@ -1,12 +1,12 @@
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
 
-const PALETTE = [
+export const PALETTE = [
   'bg-slate-500', 'bg-zinc-500', 'bg-red-500', 'bg-orange-500',
   'bg-amber-500', 'bg-lime-600', 'bg-teal-500', 'bg-cyan-600',
   'bg-sky-500', 'bg-violet-500', 'bg-rose-500', 'bg-indigo-500',
 ];
 
-function initials(name: string): string {
+export function initials(name: string): string {
   return name
     .trim()
     .split(/\s+/)

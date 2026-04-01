@@ -31,8 +31,17 @@ export const playerViewApi = {
     fetch(`/api/player/${playerId}/token`).then(r =>
       r.status === 404 ? null : handleResponse<TokenResponse>(r)
     ),
-  getManagerStats: (playerId: number) =>
-    fetch(`/api/players/${playerId}/view/stats`).then(r => handleResponse<StatsResponse>(r)),
+  getManagerStats: (playerId: number, params?: { tournamentId?: number; season?: string }) => {
+    const query = params
+      ? new URLSearchParams(
+          Object.entries(params)
+            .filter(([, v]) => v != null)
+            .map(([k, v]) => [k, String(v)])
+        ).toString()
+      : '';
+    return fetch(`/api/players/${playerId}/view/stats${query ? '?' + query : ''}`)
+      .then(r => handleResponse<StatsResponse>(r));
+  },
   getManagerMatchHistory: (playerId: number) =>
     fetch(`/api/players/${playerId}/view/matches`).then(r => handleResponse<MatchHistoryResponse>(r)),
 };

@@ -26,7 +26,7 @@
 - [x] **CARD-03**: External users see read-only content — stats and match history (no manager actions)
 - [ ] **CARD-04**: Manager sees a toggle between table view (existing stats/match history) and card view
 - [ ] **CARD-05**: Card view shows a trading card (portrait ratio) with player photo, name, jersey number, total goals, assists, minutes played, and % time per position
-- [ ] **CARD-06**: A dropdown above the card switches displayed stats between season and per-tournament breakdown
+- [x] **CARD-06**: A dropdown above the card switches displayed stats between season and per-tournament breakdown
 - [ ] **CARD-07**: Card uses a visually distinctive design (trading card style)
 
 ---
@@ -68,5 +68,5 @@
 | CARD-03 | Phase 19 | Pending |
 | CARD-04 | Phase 20 | Pending |
 | CARD-05 | Phase 20 | Pending |
-| CARD-06 | Phase 20 | Pending |
+| CARD-06 | Phase 20 | Complete |
 | CARD-07 | Phase 20 | Pending |

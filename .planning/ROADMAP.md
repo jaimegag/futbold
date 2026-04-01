@@ -165,7 +165,7 @@ Plans:
   4. The card has a visually distinctive design that looks like a trading card, clearly different from the table view
 **Plans**: 2 plans
 Plans:
-- [ ] 20-01-PLAN.md — Backend: extend stats endpoint with optional tournamentId/season filter params
+- [x] 20-01-PLAN.md — Backend: extend stats endpoint with optional tournamentId/season filter params
 - [ ] 20-02-PLAN.md — Frontend: PlayerTradingCard component, toggle in PlayerDetailPage, stats selector
 **UI hint**: yes
 
@@ -195,7 +195,7 @@ Plans:
 | 999.1 — Cup Bracket Score Input UI | v1.5 | 1/1 | ✓ Complete | 2026-03-27 |
 | 18 — Manager Authentication | v1.6 | 2/2 | Complete   | 2026-03-29 |
 | 19 — Unified Player Detail & Top Performers | v1.6 | 2/2 | Complete    | 2026-03-31 |
-| 20 — Trading Card View | v1.6 | 0/2 | Not started | - |
+| 20 — Trading Card View | v1.6 | 1/2 | In Progress|  |
 
 ---
 *Roadmap created: 2026-02-27*

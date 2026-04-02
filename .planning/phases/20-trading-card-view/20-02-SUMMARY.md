@@ -141,4 +141,9 @@ None - no external service configuration required.
 - FOUND: .planning/phases/20-trading-card-view/20-02-SUMMARY.md
 - FOUND commit: 5a450b1 (Task 1)
 - FOUND commit: 89b046b (Task 2)
-- FOUND commit: 467e387 (Task 3 checkpoint feedback)
+- FOUND commit: 4edce05 (Task 3 checkpoint feedback — cherry-picked to main)
+- Fix 1 verified: external layout has cardView toggle (PlayerDetailPage.tsx line 208+)
+- Fix 2 verified: card has border border-slate-600 and p-3
+- Fix 3 verified: redBadgeStyle() function with rgba(239,68,68,opacity) scaling
+- Fix 4 verified: PALETTE[player.id % PALETTE.length] for fallback bgClass
+- Fix 5 verified: w-28 h-28 rounded-full photo with absolute-positioned team logo + jersey number

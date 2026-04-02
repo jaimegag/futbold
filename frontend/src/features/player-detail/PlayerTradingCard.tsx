@@ -21,15 +21,14 @@ interface PlayerTradingCardProps {
 
 type Tab = 'all-time' | 'by-season' | 'by-tournament';
 
-/** Maps percentage (0–100) to a red background: low % = red-200, high % = red-900. */
-function redBadgeStyle(pct: number): React.CSSProperties {
-  const t = pct / 100;
+/** Maps a normalized t (0=lowest %, 1=highest %) to red-200 → red-900. */
+function redBadgeStyle(t: number): React.CSSProperties {
   const r = Math.round(254 - 127 * t);  // red-200(254) → red-900(127)
   const g = Math.round(202 - 173 * t);  // red-200(202) → red-900(29)
   const b = Math.round(202 - 173 * t);
   return {
     backgroundColor: `rgb(${r}, ${g}, ${b})`,
-    color: pct < 50 ? 'rgb(30, 27, 27)' : 'white',
+    color: t < 0.5 ? 'rgb(30, 27, 27)' : 'white',
   };
 }
 
@@ -73,6 +72,9 @@ export function PlayerTradingCard({ playerId, player, token }: PlayerTradingCard
     position: pm.position,
     pct: totalMinutes > 0 ? Math.round((pm.minutes / totalMinutes) * 100) : 0,
   }));
+  const pctMin = badges.length > 0 ? Math.min(...badges.map(b => b.pct)) : 0;
+  const pctMax = badges.length > 0 ? Math.max(...badges.map(b => b.pct)) : 0;
+  const pctRange = pctMax - pctMin;
 
   // Fix 4: fallback bg color matches roster avatar — PALETTE[player.id % PALETTE.length]
   const bgClass = PALETTE[player.id % PALETTE.length];
@@ -152,7 +154,7 @@ export function PlayerTradingCard({ playerId, player, token }: PlayerTradingCard
               <span
                 key={b.position}
                 className="text-xs font-bold px-2 py-0.5 rounded-full"
-                style={redBadgeStyle(b.pct)}
+                style={redBadgeStyle(pctRange === 0 ? 1 : (b.pct - pctMin) / pctRange)}
                 aria-label={`${b.position} ${b.pct}% of minutes`}
               >
                 {b.position} {b.pct}%

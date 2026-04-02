@@ -21,14 +21,14 @@ interface PlayerTradingCardProps {
 
 type Tab = 'all-time' | 'by-season' | 'by-tournament';
 
-/** Maps a normalized t (0=lowest %, 1=highest %) to red-200 → red-900. */
+/** Maps a normalized t (0=lowest %, 1=highest %) to red-200 → red-700 (vivid red scale). */
 function redBadgeStyle(t: number): React.CSSProperties {
-  const r = Math.round(254 - 127 * t);  // red-200(254) → red-900(127)
-  const g = Math.round(202 - 173 * t);  // red-200(202) → red-900(29)
-  const b = Math.round(202 - 173 * t);
+  const r = Math.round(254 - 69 * t);   // red-200(254) → red-700(185)
+  const g = Math.round(202 - 174 * t);  // red-200(202) → red-700(28)
+  const b = Math.round(202 - 174 * t);
   return {
     backgroundColor: `rgb(${r}, ${g}, ${b})`,
-    color: t < 0.5 ? 'rgb(30, 27, 27)' : 'white',
+    color: t < 0.2 ? 'rgb(30, 27, 27)' : 'white',
   };
 }
 

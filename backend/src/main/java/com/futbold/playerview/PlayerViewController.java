@@ -59,9 +59,11 @@ public class PlayerViewController {
     @GetMapping("/api/player/{token}/stats")
     public PlayerViewDto.StatsResponse getStats(
             @PathVariable String token,
+            @RequestParam(required = false) Long tournamentId,
+            @RequestParam(required = false) String season,
             HttpServletRequest request) {
         Player player = (Player) request.getAttribute("resolvedPlayer");
-        return playerViewService.getPlayerStats(player, null, null);
+        return playerViewService.getPlayerStats(player, tournamentId, season);
     }
 
     @GetMapping("/api/player/{token}/matches")

@@ -216,6 +216,7 @@ export function PlayerDetailPage() {
           <PlayerTradingCard
             playerId={playerId}
             player={statsQuery.data.player}
+            token={token ?? undefined}
           />
         ) : (
           tabContent

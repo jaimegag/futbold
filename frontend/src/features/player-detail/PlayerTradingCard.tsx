@@ -15,6 +15,8 @@ import {
 interface PlayerTradingCardProps {
   playerId: number;
   player: { id: number; name: string; jerseyNumber: number; photoUrl: string | null };
+  /** Present for external (token-based) users — routes stats fetches to the public endpoint */
+  token?: string;
 }
 
 type Tab = 'all-time' | 'by-season' | 'by-tournament';
@@ -28,7 +30,7 @@ function redBadgeStyle(pct: number): React.CSSProperties {
 
 const teamLogoUrl = import.meta.env.VITE_TEAM_LOGO_URL as string | undefined;
 
-export function PlayerTradingCard({ playerId, player }: PlayerTradingCardProps) {
+export function PlayerTradingCard({ playerId, player, token }: PlayerTradingCardProps) {
   const [tab, setTab] = useState<Tab>('all-time');
   const [selectedSeason, setSelectedSeason] = useState<string | null>(null);
   const [selectedTournamentId, setSelectedTournamentId] = useState<number | null>(null);
@@ -47,13 +49,17 @@ export function PlayerTradingCard({ playerId, player }: PlayerTradingCardProps) 
   const effectiveSeason = selectedSeason ?? (sortedSeasons[0] ?? null);
   const effectiveTournamentId = selectedTournamentId ?? (tournaments[0]?.id ?? null);
 
+  const filterParams = {
+    tournamentId: tab === 'by-tournament' ? effectiveTournamentId ?? undefined : undefined,
+    season: tab === 'by-season' ? effectiveSeason ?? undefined : undefined,
+  };
+
   const { data: cardStats, isLoading } = useQuery({
     queryKey: ['player-detail', 'card-stats', playerId, tab, effectiveTournamentId, effectiveSeason],
     queryFn: () =>
-      playerViewApi.getManagerStats(playerId, {
-        tournamentId: tab === 'by-tournament' ? effectiveTournamentId ?? undefined : undefined,
-        season: tab === 'by-season' ? effectiveSeason ?? undefined : undefined,
-      }),
+      token
+        ? playerViewApi.getStats(token, filterParams)
+        : playerViewApi.getManagerStats(playerId, filterParams),
   });
 
   const positionBreakdown = cardStats?.positionBreakdown ?? [];

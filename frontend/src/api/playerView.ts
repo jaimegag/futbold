@@ -17,8 +17,18 @@ async function handleResponse<T>(res: Response): Promise<T> {
 }
 
 export const playerViewApi = {
-  getStats: (token: string) =>
-    fetch(`${BASE}/${token}/stats`).then(r => handleResponse<StatsResponse>(r)),
+  getStats: (token: string, params?: { tournamentId?: number; season?: string }) => {
+    const query = params
+      ? new URLSearchParams(
+          Object.entries(params)
+            .filter(([, v]) => v != null)
+            .map(([k, v]) => [k, String(v)])
+        ).toString()
+      : '';
+    return fetch(`${BASE}/${token}/stats${query ? '?' + query : ''}`).then(r =>
+      handleResponse<StatsResponse>(r)
+    );
+  },
   getMatchHistory: (token: string) =>
     fetch(`${BASE}/${token}/matches`).then(r =>
       handleResponse<MatchHistoryResponse>(r)

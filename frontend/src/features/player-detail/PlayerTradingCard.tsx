@@ -19,13 +19,14 @@ interface PlayerTradingCardProps {
 
 type Tab = 'all-time' | 'by-season' | 'by-tournament';
 
-const POSITION_GRADIENTS: Record<string, string> = {
-  GK: 'from-amber-600 to-yellow-500',
-  DEF: 'from-blue-700 to-blue-500',
-  MID: 'from-green-700 to-emerald-500',
-  FWD: 'from-red-700 to-rose-500',
-};
-const DEFAULT_GRADIENT = 'from-purple-700 to-violet-500';
+/** Maps percentage (0–100) to a red rgba background matching the PositionBreakdownTable gradient. */
+function redBadgeStyle(pct: number): React.CSSProperties {
+  // Scale opacity 10–90: higher % → more saturated red
+  const opacity = pct === 0 ? 0.1 : Math.max(0.1, Math.min(0.9, 0.1 + (pct / 100) * 0.8));
+  return { backgroundColor: `rgba(239, 68, 68, ${opacity})` };
+}
+
+const teamLogoUrl = import.meta.env.VITE_TEAM_LOGO_URL as string | undefined;
 
 export function PlayerTradingCard({ playerId, player }: PlayerTradingCardProps) {
   const [tab, setTab] = useState<Tab>('all-time');
@@ -62,6 +63,7 @@ export function PlayerTradingCard({ playerId, player }: PlayerTradingCardProps) 
     pct: totalMinutes > 0 ? Math.round((pm.minutes / totalMinutes) * 100) : 0,
   }));
 
+  // Fix 4: fallback bg color matches roster avatar — PALETTE[player.id % PALETTE.length]
   const bgClass = PALETTE[player.id % PALETTE.length];
 
   return (
@@ -97,30 +99,49 @@ export function PlayerTradingCard({ playerId, player }: PlayerTradingCardProps) 
         )}
       </div>
 
-      {/* Card container */}
-      <div className="w-full max-w-xs mx-auto rounded-2xl overflow-hidden bg-gradient-to-br from-slate-900 to-slate-700 shadow-2xl aspect-[3/4] flex flex-col text-white">
-        {/* Photo area: flex-1, fills top portion */}
-        <div className="flex-1 flex items-center justify-center overflow-hidden">
-          {player.photoUrl ? (
-            <img src={player.photoUrl} alt={player.name} className="w-full h-full object-cover" />
-          ) : (
-            <div className={`w-full h-full flex items-center justify-center ${bgClass}`}>
-              <span className="text-2xl font-bold text-white">{initials(player.name)}</span>
-            </div>
+      {/* Fix 2: Card container with visible border and padding */}
+      <div className="w-full max-w-xs mx-auto rounded-2xl overflow-hidden border border-slate-600 bg-gradient-to-br from-slate-900 to-slate-700 shadow-2xl aspect-[3/4] flex flex-col text-white p-3">
+        {/* Fix 5: Photo area — header with team logo (upper-left), jersey number (upper-right), photo circle centered */}
+        <div className="relative flex items-center justify-center mb-2 pt-1">
+          {/* Team logo — upper left */}
+          {teamLogoUrl && (
+            <img
+              src={teamLogoUrl}
+              alt="Team logo"
+              className="absolute left-0 top-0 h-8 w-8 object-contain"
+            />
           )}
+          {/* Jersey number — upper right */}
+          <span className="absolute right-0 top-0 text-lg font-black text-white leading-none">
+            #{player.jerseyNumber}
+          </span>
+          {/* Photo: circle with initials fallback */}
+          <div className="w-28 h-28 rounded-full overflow-hidden border-2 border-slate-500 mt-4 flex-shrink-0">
+            {player.photoUrl ? (
+              <img
+                src={player.photoUrl}
+                alt={player.name}
+                className="w-full h-full object-cover"
+              />
+            ) : (
+              <div className={`w-full h-full flex items-center justify-center ${bgClass}`}>
+                <span className="text-2xl font-bold text-white">{initials(player.name)}</span>
+              </div>
+            )}
+          </div>
         </div>
 
         {/* Info block */}
-        <div className="px-4 py-3 flex flex-col gap-1">
-          <h2 className="text-lg font-bold text-white">{player.name}</h2>
-          <p className="text-sm text-slate-300">#{player.jerseyNumber}</p>
+        <div className="px-2 py-2 flex flex-col gap-1">
+          <h2 className="text-base font-bold text-white text-center">{player.name}</h2>
 
-          {/* Position badges */}
-          <div className="flex flex-wrap gap-1 mt-1">
+          {/* Fix 3: Position badges with red-scale gradient — higher % = darker red */}
+          <div className="flex flex-wrap gap-1 mt-1 justify-center">
             {badges.length > 0 ? badges.map(b => (
               <span
                 key={b.position}
-                className={`text-xs font-bold px-2 py-0.5 rounded-full bg-gradient-to-r ${POSITION_GRADIENTS[b.position] ?? DEFAULT_GRADIENT} text-white`}
+                className="text-xs font-bold px-2 py-0.5 rounded-full text-white"
+                style={redBadgeStyle(b.pct)}
                 aria-label={`${b.position} ${b.pct}% of minutes`}
               >
                 {b.position} {b.pct}%
@@ -132,10 +153,10 @@ export function PlayerTradingCard({ playerId, player }: PlayerTradingCardProps) 
         </div>
 
         {/* Divider */}
-        <div className="border-t border-slate-600 mx-4" />
+        <div className="border-t border-slate-600 mx-2 mt-auto" />
 
         {/* Stats row: GLS | AST | GP */}
-        <div className="flex justify-around px-4 py-3">
+        <div className="flex justify-around px-2 py-3">
           {[
             { label: 'GLS', value: isLoading ? '\u2014' : (cardStats?.goals ?? 0) },
             { label: 'AST', value: isLoading ? '\u2014' : (cardStats?.assists ?? 0) },

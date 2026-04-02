@@ -192,7 +192,7 @@ export function PlayerDetailPage() {
     );
   }
 
-  // 6. External layout (token-based, read-only)
+  // 6. External layout (token-based, read-only) — also has card toggle
   const { player } = statsQuery.data;
   return (
     <div className="min-h-screen bg-background">
@@ -202,7 +202,24 @@ export function PlayerDetailPage() {
         photoUrl={player.photoUrl}
       />
       <main className="max-w-2xl mx-auto px-4 py-6">
-        {tabContent}
+        <div className="flex justify-end mb-4">
+          <Button
+            size="sm"
+            variant={cardView ? "default" : "outline"}
+            onClick={() => setCardView(v => !v)}
+            aria-label="Toggle card view"
+          >
+            <CreditCard className="h-4 w-4" />
+          </Button>
+        </div>
+        {cardView ? (
+          <PlayerTradingCard
+            playerId={playerId}
+            player={statsQuery.data.player}
+          />
+        ) : (
+          tabContent
+        )}
       </main>
     </div>
   );

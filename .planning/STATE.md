@@ -2,10 +2,10 @@
 gsd_state_version: 1.0
 milestone: v1.6
 milestone_name: Auth & Stats
-status: complete
-stopped_at: Completed 20-02-PLAN.md (all checkpoint feedback applied)
-last_updated: "2026-03-31T00:00:00Z"
-last_activity: 2026-03-31
+status: completed
+stopped_at: Completed 20-02-PLAN.md with checkpoint feedback (all 5 fixes applied)
+last_updated: "2026-04-02T04:02:33.218Z"
+last_activity: 2026-04-02
 progress:
   total_phases: 3
   completed_phases: 3
@@ -27,10 +27,10 @@ See: .planning/PROJECT.md (updated 2026-03-27)
 
 ## Current Position
 
-Phase: 20 (trading-card-view) — EXECUTING
-Plan: 2 of 2
+Phase: 20
+Plan: Not started
 Status: Phase complete — all feedback applied
-Last activity: 2026-03-31
+Last activity: 2026-04-02
 
 Progress: [██████████] 100% (v1.6 Phase 18)
 

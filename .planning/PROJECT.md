@@ -4,7 +4,7 @@
 
 A web application for a soccer team manager/coach to organize their team — managing the roster, planning tournaments and matches, tracking results, player stats, and season standings — with stats flowing in automatically from SubTime CSV exports. Players can view their own stats and results via a private read-only link.
 
-**Current state (v1.6 in progress):** 19 phases complete across 6 milestones (v0.1–v1.5). v1.6 adds manager authentication (username + password) and stats enhancements (top performers dashboard + player cards with per-season/tournament stats). Phases 18–19 complete: login/session auth shipped; unified player detail page with dual-auth + top performers table on Stats page.
+**Current state (v1.6 complete):** 20 phases complete across 6 milestones (v0.1–v1.5) plus v1.6. v1.6 added manager authentication (username + password), top performers dashboard, and a trading card view for player detail pages. Phase 20 complete: portrait trading card with photo, position badges (red-scale gradient normalized to player's actual % range), stats filter (All Time / By Season / By Tournament), available to both manager and external token users.
 
 ## Core Value
 
@@ -60,6 +60,7 @@ A manager can run their entire team — roster to results — in one place, with
 - ✓ Manager login (username + password) — session-based auth, 7-day timeout — Phase 18
 - ✓ Unified player detail page at /players/:id with dual-auth (manager session + external token) — Phase 19 (CARD-01, CARD-02, CARD-03)
 - ✓ Top performers mini-table on Stats page (top scorer + top assister, filter-reactive) — Phase 19 (STAT-10)
+- ✓ Trading card view on player detail page — portrait card with photo, red-scale position badges, season/tournament stats filter, available to manager and external token users — Phase 20 (CARD-04, CARD-05, CARD-06, CARD-07)
 
 ### Active
 

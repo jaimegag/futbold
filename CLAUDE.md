@@ -36,8 +36,11 @@ Every CRUD feature follows this pattern — do not deviate:
 ## UI Components
 
 - **Position badges:** Must pass `selected={field.value.includes(pos)}` to show the ring indicator.
+- **Position badge red-scale gradient:** Use inline `rgba(239,68,68,opacity)` style where opacity scales 0.1–0.9 by percentage — do NOT use Tailwind gradient classes (mirrors `PositionBreakdownTable` approach).
 - **Avatar colors:** Use `PALETTE[index % PALETTE.length]` where `index` is the TanStack Table `row.index`. Do NOT hash player names — name-hashing causes birthday-paradox collisions at 7+ players.
+- **Avatar colors (non-table contexts):** When no TanStack Table row is available (e.g. a standalone card), use `player.id % PALETTE.length` instead.
 - When computing unsigned hash modulo, use `(hash >>> 0) % N` not `Math.abs(hash) % N` — `Math.abs(INT_MIN)` overflows back to `INT_MIN`.
+- **Team branding env vars:** `VITE_TEAM_NAME` and `VITE_TEAM_LOGO_URL` (defined in `.env.local`) are available app-wide for team logo and name display (LoginPage, TradingCard, etc.).
 
 ## Database
 
@@ -51,7 +54,11 @@ Every CRUD feature follows this pattern — do not deviate:
 - Delete: `DELETE /{id}` → 204 No Content — requires `confirm()` guard in UI (irreversible)
 - Conflict: 409 with JSON error body
 
-## Notes
+## Authentication
 
-- Phase 4 (CSV Import) requires a real SubTime CSV export before planning begins
-- Spring Security auth strategy (JWT vs session) to be decided before Phase 5
+- **Strategy:** Session-based auth (JSESSIONID cookie) via Spring Security — decided in Phase 18, not JWT.
+- **Password config:** Store plaintext password in `application.yml` with `{noop}` prefix handled by `InMemoryUserDetailsManager`. Use `PasswordEncoderFactories.createDelegatingPasswordEncoder()` in `SecurityConfig`. Do NOT pre-hash bcrypt values in config — Spring Security re-encodes them and login will always fail.
+- **AuthContext pattern:** `AuthProvider` fetches `GET /api/auth/me` on mount; exposes `user`, `isLoading`, `setUser`. Place `AuthProvider` inside `BrowserRouter` so mutations can call `useNavigate()`.
+- **ProtectedRoute:** Returns `null` during session check (blank screen — no flash of protected content), `<Navigate to="/login">` when unauthenticated, `children` otherwise.
+- **Login error pattern:** Use `form.setError('root', { message: '...' })` to surface API-level errors (e.g. 401) in the login form.
+- **Public routes:** `/p/:token` player view and `/login` are outside `ProtectedRoute` — all manager routes are inside it.

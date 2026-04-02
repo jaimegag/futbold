@@ -116,13 +116,15 @@ export function PlayerTradingCard({ playerId, player, token }: PlayerTradingCard
       <div className="w-full max-w-xs mx-auto rounded-2xl overflow-hidden border-4 border-slate-500 bg-gradient-to-br from-slate-100 to-slate-200 shadow-2xl aspect-[3/4] flex flex-col text-slate-900 p-3">
         {/* Fix 5: Photo area — header with team logo (upper-left), jersey number (upper-right), photo circle centered */}
         <div className="relative flex items-center justify-center mb-2 pt-1">
-          {/* Team logo — upper left */}
+          {/* Team logo — upper left, clipped to circle to hide white-background corners */}
           {teamLogoUrl && (
-            <img
-              src={teamLogoUrl}
-              alt="Team logo"
-              className="absolute left-0 top-0 h-14 w-14 object-contain"
-            />
+            <div className="absolute left-0 top-0 h-14 w-14 rounded-full overflow-hidden bg-white">
+              <img
+                src={teamLogoUrl}
+                alt="Team logo"
+                className="h-full w-full object-contain"
+              />
+            </div>
           )}
           {/* Jersey number — upper right */}
           <span className="absolute right-0 top-0 text-lg font-black text-slate-700 leading-none">

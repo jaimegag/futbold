@@ -195,7 +195,7 @@ Plans:
 | 999.1 — Cup Bracket Score Input UI | v1.5 | 1/1 | ✓ Complete | 2026-03-27 |
 | 18 — Manager Authentication | v1.6 | 2/2 | Complete   | 2026-03-29 |
 | 19 — Unified Player Detail & Top Performers | v1.6 | 2/2 | Complete    | 2026-03-31 |
-| 20 — Trading Card View | v1.6 | 2/2 | Complete   | 2026-04-01 |
+| 20 — Trading Card View | v1.6 | 2/2 | Complete   | 2026-04-02 |
 
 ---
 *Roadmap created: 2026-02-27*

@@ -1,5 +1,22 @@
 # Milestones
 
+## v1.6 Auth & Stats (Shipped: 2026-04-02)
+
+**Phases completed:** 3 phases (18–20), 6 plans, 13 tasks
+**Timeline:** 2026-03-29 → 2026-04-02 (4 days)
+**Files changed:** 59 | +7,584 / -63 lines
+
+**Key accomplishments:**
+
+1. Spring Security session-based auth: JSESSIONID login/logout/me endpoints, BCrypt credentials from env vars, all `/api/**` manager routes protected (Phase 18)
+2. React login page + AuthContext + ProtectedRoute guard wiring all manager routes behind username/password auth; AppNav user menu with logout (Phase 18)
+3. Unified `/players/:id` page with dual-auth: managers via session get full view + Edit + Get Link; external users via `?token=uuid` see read-only stats (Phase 19)
+4. Top performers mini-table on Stats page (top scorer + top assister, reactive to existing tournament filter, no extra API call) (Phase 19)
+5. Stats endpoint extended with optional `tournamentId`/`season` filter params via JPQL `IS NULL OR` pattern (Phase 20)
+6. Trading card view — portrait card with player photo, red-scale position badges normalized to player's actual % range, team logo overlay, jersey number, and All Time / By Season / By Tournament stats selector (Phase 20)
+
+---
+
 ## v1.5 UX Polish & Fixes (Shipped: 2026-03-27)
 
 **Phases completed:** 6 phases, 8 plans (includes Phase 999.1 backlog shipped same day)

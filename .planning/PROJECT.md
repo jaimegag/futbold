@@ -4,7 +4,7 @@
 
 A web application for a soccer team manager/coach to organize their team — managing the roster, planning tournaments and matches, tracking results, player stats, and season standings — with stats flowing in automatically from SubTime CSV exports. Players can view their own stats and results via a private read-only link.
 
-**Current state (v1.6 complete):** 20 phases complete across 6 milestones (v0.1–v1.5) plus v1.6. v1.6 added manager authentication (username + password), top performers dashboard, and a trading card view for player detail pages. Phase 20 complete: portrait trading card with photo, position badges (red-scale gradient normalized to player's actual % range), stats filter (All Time / By Season / By Tournament), available to both manager and external token users.
+**Current state (v1.6 shipped 2026-04-02):** 20 phases complete across 7 milestones (v0.1–v1.6). v1.6 added manager authentication (username + password session), unified player detail page with dual-auth, top performers dashboard on Stats page, and a trading card view for player detail pages. All manager routes are now protected; external players access stats via `?token=uuid` on the same `/players/:id` URL.
 
 ## Core Value
 
@@ -45,22 +45,10 @@ A manager can run their entire team — roster to results — in one place, with
 - ✓ Cup bracket winner/loser visually distinguished (bold + foreground vs muted); all numeric inputs select-all on focus; header logo navigates home — v1.5 (CUP-05, UX-02, UX-03)
 - ✓ CSV import Skip correctly drops events for skipped players; Guest option keeps events with CSV name without writing stats — v1.5 (IMPT-09, IMPT-10)
 - ✓ EXTERNAL cup bracket matches support inline score editing (pencil icon → H/A inputs → Save/Cancel) and score entry in new-round form — v1.5 (Validated in Phase 999.1)
-
-## Current Milestone: v1.6 Auth & Stats
-
-**Goal:** Lock down manager access with username + password login and surface richer per-player stats throughout the app.
-
-**Target features:**
-- Manager login (username + password) protecting all manager routes; session persists across browser refresh
-- Top performers dashboard — top scorer, top assister, most minutes at a glance
-- Player cards — per-player profile with photo, info, and stats broken down by season or tournament
-
-### Validated in v1.6
-
-- ✓ Manager login (username + password) — session-based auth, 7-day timeout — Phase 18
-- ✓ Unified player detail page at /players/:id with dual-auth (manager session + external token) — Phase 19 (CARD-01, CARD-02, CARD-03)
-- ✓ Top performers mini-table on Stats page (top scorer + top assister, filter-reactive) — Phase 19 (STAT-10)
-- ✓ Trading card view on player detail page — portrait card with photo, red-scale position badges, season/tournament stats filter, available to manager and external token users — Phase 20 (CARD-04, CARD-05, CARD-06, CARD-07)
+- ✓ Manager routes protected by username + password session auth (Spring Security, JSESSIONID, 7-day timeout, BCrypt credentials from env vars) — v1.6 (AUTH-01, AUTH-02, AUTH-03, AUTH-04)
+- ✓ Unified player detail page at `/players/:id` — managers via session (full view + Edit + Get Link), external users via `?token=uuid` (read-only) — v1.6 (CARD-01, CARD-02, CARD-03)
+- ✓ Top performers mini-table on Stats page (top scorer + top assister, reactive to tournament filter, client-side derivation from existing query data) — v1.6 (STAT-10)
+- ✓ Trading card view — portrait card with photo, red-scale position badges normalized to player's % range, team logo overlay, jersey number, stats selector (All Time / By Season / By Tournament), available to both manager and external token users — v1.6 (CARD-04, CARD-05, CARD-06, CARD-07)
 
 ### Active
 
@@ -72,14 +60,17 @@ A manager can run their entire team — roster to results — in one place, with
 - Mobile native app — responsive web is sufficient for sideline use
 - Multi-team support — single-team model simplifies all data relationships
 - Financial tracking — different product category
-- OAuth / social login — email/magic link sufficient for single manager
+- OAuth / social login — username+password via env vars sufficient for single manager
 
 ## Context
 
-**Codebase state (v1.5 shipped):**
+**Codebase state (v1.6 shipped 2026-04-02):**
 - Spring Boot 3 + React 19 + Postgres 16 + Vite + TanStack Query + shadcn/ui
-- 11 Flyway migrations applied (V1–V11); V11 adds guest_player_name, assist_guest_name, player_out_guest_name to match_events
-- 30 production files changed in v1.5; +915 / -96 lines
+- 11 Flyway migrations applied (V1–V11); next migration is V12
+- 59 files changed in v1.6; +7,584 / -63 lines
+- Spring Security added: SecurityConfig + AuthController; session-based auth protecting all `/api/**` (except `/api/player/**`, `/api/files/**`)
+- Unified `/players/:id` route replacing `/p/:token`; dual-auth (session + token) handled client-side in `PlayerDetailPage`
+- `PlayerTradingCard.tsx` — self-contained card component with filter state, TanStack Query fetch, dark gradient layout
 - Vitest configured with jsdom + @ alias; 3 frontend unit tests (cup bracket winner/loser logic)
 - Canonical CRUD pattern: DataTable + Dialog + TanStack Query mutations — used throughout all phases
 - CsvParser is a pure static class with 9 unit tests (TDD); no Docker Desktop on dev machine
@@ -133,6 +124,12 @@ A manager can run their entire team — roster to results — in one place, with
 | Guest player names stored as raw string on `match_events` (denormalized) | Guest-mapped players have no Player record; FK would be wrong; denormalized string is semantically correct | ✓ Good — CSV import + manual save both work; v1.5 |
 | `MatchEventRequest` shared type (not inline in hook) | Inline type in `useMatchMutations` drifted from backend DTO causing guest name fields to be dropped on manual save | ✓ Good — single source of truth eliminates drift vector; v1.5 |
 | `onFocus` handler placed after RHF spread on numeric inputs | RHF spread includes `onFocus` for `isTouched` tracking; placing custom handler after spread ensures select-all wins | ✓ Good — 8 inputs app-wide; v1.5 |
+| `GET /api/auth/me` as `permitAll` + self-reports 401 via `SecurityContextHolder` | Simpler than filter-level protection; frontend AuthContext treats any non-OK as unauthenticated | — Pending — functional but unconventional; revisit if endpoint is extended |
+| `ProtectedRoute` returns `null` during session check (blank screen, no spinner) | Avoids flash of protected content before session resolves | ✓ Good — clean UX; no content flicker; v1.6 |
+| `AuthProvider` placed inside `BrowserRouter` | `useNavigate()` inside `useLogin`/`useLogout` mutations requires Router context | ✓ Good — auth mutations need navigation; fixed ordering; v1.6 |
+| `'card-stats'` queryKey prefix for trading card stats query | Avoids TanStack Query cache collision with table view's `['player-detail', 'stats', playerId]` query | ✓ Good — cache isolation; v1.6 |
+| `player.id % PALETTE.length` for photo fallback color on trading card | Trading card has no TanStack Table row; use entity ID instead of row index — consistent with CLAUDE.md index-based rule | ✓ Good — consistent pattern; v1.6 |
+| JPQL `(:param IS NULL OR ...)` pattern for optional filter params | Mirrors existing `findAggregateStats` filter pattern; reuses unfiltered query when both params null | ✓ Good — consistent with existing codebase; v1.6 |
 
 ## Evolution
 
@@ -152,4 +149,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-03-31 — Phase 19 complete (unified player detail + top performers)*
+*Last updated: 2026-04-02 after v1.6 milestone*

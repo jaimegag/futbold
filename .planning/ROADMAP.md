@@ -13,7 +13,7 @@
 - ✅ **v1.3 Fixes & Improvements** — Phases 9–11 (shipped 2026-03-22)
 - ✅ **v1.4 Fixes & Tweaks** — Phases 12–13 (shipped 2026-03-25)
 - ✅ **v1.5 UX Polish & Fixes** — Phases 14–17 + 999.1 (shipped 2026-03-27)
-- 🚧 **v1.6 Auth & Stats** — Phases 18–20 (in progress)
+- ✅ **v1.6 Auth & Stats** — Phases 18–20 (shipped 2026-04-02)
 
 ---
 
@@ -114,60 +114,19 @@ See `.planning/milestones/v1.5-ROADMAP.md` for full phase details.
 
 </details>
 
-### 🚧 v1.6 Auth & Stats (In Progress)
+<details>
+<summary>✅ v1.6 Auth & Stats (Phases 18–20) — SHIPPED 2026-04-02</summary>
 
-**Milestone Goal:** Lock down manager access with username + password login and surface richer per-player stats throughout the app.
+- [x] Phase 18: Manager Authentication — 2/2 plans — completed 2026-03-29
+- [x] Phase 19: Unified Player Detail & Top Performers — 2/2 plans — completed 2026-03-31
+- [x] Phase 20: Trading Card View — 2/2 plans — completed 2026-04-02
 
-- [x] **Phase 18: Manager Authentication** — Username + password login protecting all manager routes (completed 2026-03-29)
-- [x] **Phase 19: Unified Player Detail & Top Performers** — /players/:id as canonical player URL (token + session), top performers dashboard (completed 2026-03-31)
-- [x] **Phase 20: Trading Card View** — Manager-facing card view with trading card UI and per-season/tournament stat breakdown (completed 2026-04-01)
+**Goal:** Lock down manager access with username + password login and surface richer per-player stats throughout the app.
+**Requirements shipped:** AUTH-01, AUTH-02, AUTH-03, AUTH-04, STAT-10, CARD-01, CARD-02, CARD-03, CARD-04, CARD-05, CARD-06, CARD-07
 
-## Phase Details
+See `.planning/milestones/v1.6-ROADMAP.md` for full phase details.
 
-### Phase 18: Manager Authentication
-**Goal**: Manager can securely log in and all manager routes are protected from unauthenticated access
-**Depends on**: Phase 17 (v1.5 complete)
-**Requirements**: AUTH-01, AUTH-02, AUTH-03, AUTH-04
-**Success Criteria** (what must be TRUE):
-  1. Manager can navigate to /login and authenticate with username + password configured via environment variables
-  2. After login, the session persists when the browser is refreshed — manager is not logged out
-  3. Any manager route visited without a valid session redirects to /login
-  4. Manager can log out from within the app and subsequent navigation to protected routes redirects to /login
-**Plans**: 2 plans
-Plans:
-- [x] 18-01-PLAN.md — Spring Security backend: SecurityConfig, AuthController (login/me/logout), env var credentials
-- [x] 18-02-PLAN.md — Frontend auth: LoginPage, AuthContext, ProtectedRoute, AppNav user menu with logout
-**UI hint**: yes
-
-### Phase 19: Unified Player Detail & Top Performers
-**Goal**: /players/:id is the single canonical URL for player detail — accessible to managers via session and to players/parents via ?token=uuid — and the stats page shows top performers at a glance
-**Depends on**: Phase 18
-**Requirements**: CARD-01, CARD-02, CARD-03, STAT-10
-**Success Criteria** (what must be TRUE):
-  1. Manager navigates to /players/:id via session and sees the full player detail page (same content as before, now at this URL)
-  2. An external user opens /players/:id?token=uuid and sees read-only stats and match history with no manager actions visible
-  3. "Get Link" in the roster table generates a /players/:id?token=uuid URL; the old /p/:token route no longer applies
-  4. Stats page shows a top performers section — top scorer, top assister, most minutes — that responds to the existing tournament tab filter
-**Plans**: 2 plans
-Plans:
-- [x] 19-01-PLAN.md — Unified player detail page with dual-auth routing, roster name links, GetLink URL format
-- [x] 19-02-PLAN.md — Top performers mini-table on Stats page (top scorer + top assister)
-**UI hint**: yes
-
-### Phase 20: Trading Card View
-**Goal**: Manager can switch any player's detail page to a trading card view that displays a visually distinctive portrait card with photo, key stats, and a season/tournament breakdown selector
-**Depends on**: Phase 19
-**Requirements**: CARD-04, CARD-05, CARD-06, CARD-07
-**Success Criteria** (what must be TRUE):
-  1. On /players/:id, manager sees a toggle that switches between table view (existing stats/match history) and card view
-  2. Card view displays a portrait-ratio trading card with player photo, name, jersey number, goals, assists, minutes played, and % time per position
-  3. A dropdown above the card lets the manager switch displayed stats between season totals and per-tournament breakdown
-  4. The card has a visually distinctive design that looks like a trading card, clearly different from the table view
-**Plans**: 2 plans
-Plans:
-- [x] 20-01-PLAN.md — Backend: extend stats endpoint with optional tournamentId/season filter params
-- [x] 20-02-PLAN.md — Frontend: PlayerTradingCard component, toggle in PlayerDetailPage, stats selector
-**UI hint**: yes
+</details>
 
 ---
 
@@ -193,9 +152,9 @@ Plans:
 | 16 — CSV Import Guest & Skip Fix | v1.5 | 2/2 | ✓ Complete | 2026-03-26 |
 | 17 — MatchEventTable Guest Save Fix | v1.5 | 1/1 | ✓ Complete | 2026-03-27 |
 | 999.1 — Cup Bracket Score Input UI | v1.5 | 1/1 | ✓ Complete | 2026-03-27 |
-| 18 — Manager Authentication | v1.6 | 2/2 | Complete   | 2026-03-29 |
-| 19 — Unified Player Detail & Top Performers | v1.6 | 2/2 | Complete    | 2026-03-31 |
-| 20 — Trading Card View | v1.6 | 2/2 | Complete    | 2026-04-02 |
+| 18 — Manager Authentication | v1.6 | 2/2 | ✓ Complete | 2026-03-29 |
+| 19 — Unified Player Detail & Top Performers | v1.6 | 2/2 | ✓ Complete | 2026-03-31 |
+| 20 — Trading Card View | v1.6 | 2/2 | ✓ Complete | 2026-04-02 |
 
 ---
 *Roadmap created: 2026-02-27*
@@ -207,3 +166,4 @@ Plans:
 *v1.4 archived: 2026-03-25*
 *v1.5 archived: 2026-03-27 (includes Phase 999.1 backlog)*
 *v1.6 roadmap added: 2026-03-27*
+*v1.6 archived: 2026-04-02*

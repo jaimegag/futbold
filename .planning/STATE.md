@@ -2,9 +2,9 @@
 gsd_state_version: 1.0
 milestone: v1.6
 milestone_name: Auth & Stats
-status: completed
-stopped_at: Completed 20-02-PLAN.md with checkpoint feedback (all 5 fixes applied)
-last_updated: "2026-04-02T04:02:33.218Z"
+status: archived
+stopped_at: v1.6 milestone archived 2026-04-02
+last_updated: "2026-04-02T12:11:20.202Z"
 last_activity: 2026-04-02
 progress:
   total_phases: 3
@@ -18,27 +18,27 @@ progress:
 
 ## Project Reference
 
-See: .planning/PROJECT.md (updated 2026-03-27)
+See: .planning/PROJECT.md (updated 2026-04-02)
 
 **Core value:** A manager can run their entire team — roster to results — in one place, with stats flowing in automatically from SubTime CSV exports and available to players without extra work.
-**Current focus:** Phase 20 — trading-card-view
+**Current focus:** Planning next milestone (v1.7)
 
 ---
 
 ## Current Position
 
-Phase: 20
-Plan: Not started
-Status: Phase complete — all feedback applied
+Phase: —
+Plan: —
+Status: v1.6 archived — ready for next milestone
 Last activity: 2026-04-02
 
-Progress: [██████████] 100% (v1.6 Phase 18)
+Progress: [██████████] 100% (v1.6 complete)
 
 ---
 
 ## Open Blockers
 
-- ~~Spring Security auth strategy (JWT vs session) — must decide before planning Phase 18~~ (resolved: session-based auth chosen)
+(none)
 
 ---
 
@@ -48,21 +48,16 @@ Progress: [██████████] 100% (v1.6 Phase 18)
 - Local dev DB via Homebrew postgresql@16
 - Team identity via `VITE_TEAM_NAME` + `VITE_TEAM_LOGO_URL` in `frontend/.env.local`
 - 11 Flyway migrations applied (V1–V11); next migration is V12
-- Phase 19 touches the existing `/p/:token` HandlerInterceptor — new URL is `/players/:id?token=uuid`
-- Phase 19 must ensure old token records remain valid (no data migration needed, just URL change)
-- Spring Security auth strategy decided: session-based (not JWT) — InMemoryUserDetailsManager + BCrypt + JSESSIONID cookie
+- Spring Security: session-based auth, InMemoryUserDetailsManager + BCrypt, JSESSIONID, 7-day timeout
 - Manager credentials: MANAGER_USERNAME / MANAGER_PASSWORD env vars; local dev default admin/admin
 - CSRF disabled globally; /api/player/** and /api/files/** permitted without auth; all other /api/** require session
-- Session timeout: 7 days (server.servlet.session.timeout=604800s); maximumSessions(1)
-- Phase 18 complete: frontend auth layer shipped — LoginPage, AuthContext, ProtectedRoute, AppNav user menu
-- ProtectedRoute returns null during session check (blank screen, no flash); AuthProvider inside BrowserRouter
-- Pre-hashed bcrypt in application.yml caused login failures — fixed to plaintext + runtime encoding in SecurityConfig
-- /p/:token player view route untouched; Phase 19 will migrate to /players/:id?token=uuid
+- `/players/:id` is the unified player detail route — manager via session, external via `?token=uuid`
+- `PlayerTradingCard.tsx` added to `player-detail` feature; PALETTE + initials exported from PlayerAvatar
 
 ---
 
 ## Session Continuity
 
-Last session: 2026-03-31T00:00:00Z
-Stopped at: Completed 20-02-PLAN.md with checkpoint feedback (all 5 fixes applied)
+Last session: 2026-04-02
+Stopped at: v1.6 milestone archived
 Resume file: None

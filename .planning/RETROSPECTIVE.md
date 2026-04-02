@@ -331,13 +331,62 @@ Living retrospective — one section per milestone, cross-milestone trends at bo
 
 ---
 
+## Milestone: v1.6 — Auth & Stats
+
+**Shipped:** 2026-04-02
+**Phases:** 3 (18–20) | **Plans:** 6 | **Tasks:** 13
+**Timeline:** 2026-03-29 → 2026-04-02 (4 days)
+**Files changed:** 59 | +7,584 / -63 lines
+
+### What Was Built
+
+1. **Spring Security session auth** (Phase 18) — SecurityConfig + AuthController; BCrypt credentials from env vars; JSESSIONID cookie; 7-day session timeout; `maximumSessions(1)`
+2. **React auth layer** (Phase 18) — LoginPage + AuthContext + ProtectedRoute + AppNav user menu; all manager routes guarded; blank-screen wait during session check (no content flash)
+3. **Unified `/players/:id` + dual-auth** (Phase 19) — single route serves both manager (session) and external user (token); manager sees Edit + Get Link; external sees read-only; `PlayerDetailPage` branches on `useAuth()` result
+4. **Top performers mini-table** (Phase 19) — client-side derivation from already-fetched `aggregateStats` query data; top scorer + top assister; reactive to existing tournament filter with no extra API call
+5. **Stats filter endpoint extension** (Phase 20) — JPQL `(:param IS NULL OR ...)` pattern for optional `tournamentId`/`season` filter params on manager stats endpoint
+6. **Trading card view** (Phase 20) — `PlayerTradingCard.tsx` with dark gradient design, circle photo + team logo overlay + jersey number, red-scale position badges normalized to player's actual % range, All Time / By Season / By Tournament stats selector; toggle visible to both manager and external users
+
+### What Worked
+
+- **Spring Security integration was clean.** Session-based auth required no schema changes and minimal configuration. InMemoryUserDetailsManager + BCrypt from env vars is exactly right for a single-manager app. Phase 18 delivered in under 35 minutes total.
+- **Dual-auth page design.** `PlayerDetailPage` branching on `useAuth().user` + `token` query param cleanly consolidated two access patterns into one route. `authLoading` spinner prevents flash. Pattern is reusable.
+- **Client-side top performers derivation.** No backend changes needed — `aggregateStats` is already sorted by goals desc. One `[...data].sort()` for assists. Zero extra API calls. Clean and fast.
+- **JPQL `IS NULL OR` pattern.** Consistent with `findAggregateStats`. One filtered query, one branch at service layer. Readable and regression-safe.
+- **Audit before milestone.** The pre-completion audit caught the orphaned `PlayerViewPage.tsx` and fixed duplicate/stale traceability rows before archival. Clean milestone record.
+
+### What Was Inefficient
+
+- **Pre-hashed bcrypt in config caused login failures.** Storing `$2a$...` in `application.yml` instead of plaintext caused Spring Security to double-encode the hash, making every login fail. This required a fix commit after Task 3 verification. Should have been caught by reading the Spring Security credential encoding docs before writing the plan.
+- **Trading card required multiple post-UAT fix passes.** Phase 20 needed 5 fix commits after the initial implementation: badge gradient, badge text color, badge range normalization, photo layout, logo clipping. The UI-SPEC was detailed but visual verification is inherently iterative — this is expected, not a failure.
+
+### Patterns Established
+
+- **AuthContext + ProtectedRoute** — `createContext` Provider fetches `/api/auth/me` on mount; `ProtectedRoute` returns `null` during loading, redirects on no user; `AuthProvider` inside `BrowserRouter`
+- **Dual-auth page pattern** — single route handles two access modes; `useAuth()` + query param determines layout branch; `authLoading` spinner prevents external layout flash for managers
+- **`'card-stats'` queryKey prefix** — separate TanStack Query cache namespace when the same logical data is fetched in two different contexts on the same page
+
+### Key Lessons
+
+1. **Read Spring Security credential encoding docs before writing auth plans.** The `{noop}` prefix vs plaintext-in-InMemoryUserDetailsManager vs runtime BCryptEncoder distinctions are not obvious. The fix was simple once diagnosed but cost a debugging round.
+2. **Visual components need UAT budget.** Trading card fix rounds were productive but expected. Plan for 1–2 iteration cycles on any phase that ships a novel visual component.
+3. **Client-side derivation of secondary stats is often sufficient.** Top performers required no backend endpoint changes because the primary data was already fetched. Check existing query data before adding endpoints.
+
+### Cost Observations
+
+- Model mix: sonnet executor throughout (balanced profile)
+- Sessions: ~6 sessions (discuss, plan, execute ×2, verify, complete-milestone)
+- Notable: Phase 18 shipped in ~35 min total (2 plans). Phase 19 in ~20 min. Phase 20 in ~20 min + post-UAT fix rounds. Auth integration was the fastest phase type in the project.
+
+---
+
 ## Cross-Milestone Trends
 
-| Metric | v0.1 | v1.0 | v1.1 | v1.2 | v1.3 | v1.4 | v1.5 |
-|--------|------|------|------|------|------|------|------|
-| UAT pass rate (first run) | 8/12 (67%) | n/a | 1 bug caught (LazyInit) | 1 bug caught (LazyInit on new controller) | 2/4 tests had bugs (inverted isHome, missing column header rename) | 3/4 passed; 1 gap (free-text Input bypassing capacity) | Audit caught integration gap (inline type drift) missed by phase verifier |
-| Gap closure plans needed | 3 | 0 | 0 | 0 | 1 (plan 10-02) | 2 (13-03 DB constraint, 13-04 Select dropdown) | 1 (phase 17 — MatchEventTable guest save fix) |
-| Avg plan duration | ~5 min | ~8 min | ~7 min | ~8 min | ~3 min | ~4 min | ~5 min |
-| Phases | 1 | 3 | 1 | 3 | 3 | 2 | 4 |
-| Plans | 6 | 20 | 5 | 7 | 4 | 6 | 6 |
-| Files changed | 78 | 113 | 40 | 73 | 9 | ~15 | 30 |
+| Metric | v0.1 | v1.0 | v1.1 | v1.2 | v1.3 | v1.4 | v1.5 | v1.6 |
+|--------|------|------|------|------|------|------|------|------|
+| UAT pass rate (first run) | 8/12 (67%) | n/a | 1 bug caught (LazyInit) | 1 bug caught (LazyInit on new controller) | 2/4 tests had bugs (inverted isHome, missing column header rename) | 3/4 passed; 1 gap (free-text Input bypassing capacity) | Audit caught integration gap (inline type drift) missed by phase verifier | Login fix needed (bcrypt double-encode); trading card 5 post-UAT fix commits |
+| Gap closure plans needed | 3 | 0 | 0 | 0 | 1 (plan 10-02) | 2 (13-03 DB constraint, 13-04 Select dropdown) | 1 (phase 17 — MatchEventTable guest save fix) | 0 |
+| Avg plan duration | ~5 min | ~8 min | ~7 min | ~8 min | ~3 min | ~4 min | ~5 min | ~13 min |
+| Phases | 1 | 3 | 1 | 3 | 3 | 2 | 4 | 3 |
+| Plans | 6 | 20 | 5 | 7 | 4 | 6 | 6 | 6 |
+| Files changed | 78 | 113 | 40 | 73 | 9 | ~15 | 30 | 59 |

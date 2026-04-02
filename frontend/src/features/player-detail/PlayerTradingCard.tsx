@@ -21,13 +21,16 @@ interface PlayerTradingCardProps {
 
 type Tab = 'all-time' | 'by-season' | 'by-tournament';
 
-/** Maps percentage (0–100) to a red background: low % = bright red-400, high % = deep red-800. */
+/** Maps percentage (0–100) to a red background: low % = red-200, high % = red-900. */
 function redBadgeStyle(pct: number): React.CSSProperties {
   const t = pct / 100;
-  const r = Math.round(248 - 95 * t);  // red-400(248) → red-800(153)
-  const g = Math.round(113 - 86 * t);  // red-400(113) → red-800(27)
-  const b = Math.round(113 - 86 * t);
-  return { backgroundColor: `rgb(${r}, ${g}, ${b})` };
+  const r = Math.round(254 - 127 * t);  // red-200(254) → red-900(127)
+  const g = Math.round(202 - 173 * t);  // red-200(202) → red-900(29)
+  const b = Math.round(202 - 173 * t);
+  return {
+    backgroundColor: `rgb(${r}, ${g}, ${b})`,
+    color: pct < 50 ? 'rgb(30, 27, 27)' : 'white',
+  };
 }
 
 const teamLogoUrl = import.meta.env.VITE_TEAM_LOGO_URL as string | undefined;
@@ -148,7 +151,7 @@ export function PlayerTradingCard({ playerId, player, token }: PlayerTradingCard
             {badges.length > 0 ? badges.map(b => (
               <span
                 key={b.position}
-                className="text-xs font-bold px-2 py-0.5 rounded-full text-white"
+                className="text-xs font-bold px-2 py-0.5 rounded-full"
                 style={redBadgeStyle(b.pct)}
                 aria-label={`${b.position} ${b.pct}% of minutes`}
               >

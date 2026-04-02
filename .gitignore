@@ -1,6 +1,9 @@
 # Backend build output
 backend/target/
 
+# Uploaded files (runtime data)
+backend/uploads/
+
 # Frontend build output and dependencies
 frontend/dist/
 frontend/node_modules/

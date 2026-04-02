@@ -21,11 +21,13 @@ interface PlayerTradingCardProps {
 
 type Tab = 'all-time' | 'by-season' | 'by-tournament';
 
-/** Maps percentage (0–100) to a red rgba background matching the PositionBreakdownTable gradient. */
+/** Maps percentage (0–100) to a red background: low % = bright red-400, high % = deep red-800. */
 function redBadgeStyle(pct: number): React.CSSProperties {
-  // Scale opacity 10–90: higher % → more saturated red
-  const opacity = pct === 0 ? 0.6 : Math.max(0.6, Math.min(1.0, 0.6 + (pct / 100) * 0.4));
-  return { backgroundColor: `rgba(239, 68, 68, ${opacity})` };
+  const t = pct / 100;
+  const r = Math.round(248 - 95 * t);  // red-400(248) → red-800(153)
+  const g = Math.round(113 - 86 * t);  // red-400(113) → red-800(27)
+  const b = Math.round(113 - 86 * t);
+  return { backgroundColor: `rgb(${r}, ${g}, ${b})` };
 }
 
 const teamLogoUrl = import.meta.env.VITE_TEAM_LOGO_URL as string | undefined;

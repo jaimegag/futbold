@@ -24,7 +24,7 @@ type Tab = 'all-time' | 'by-season' | 'by-tournament';
 /** Maps percentage (0–100) to a red rgba background matching the PositionBreakdownTable gradient. */
 function redBadgeStyle(pct: number): React.CSSProperties {
   // Scale opacity 10–90: higher % → more saturated red
-  const opacity = pct === 0 ? 0.1 : Math.max(0.1, Math.min(0.9, 0.1 + (pct / 100) * 0.8));
+  const opacity = pct === 0 ? 0.3 : Math.max(0.3, Math.min(0.7, 0.3 + (pct / 100) * 0.4));
   return { backgroundColor: `rgba(239, 68, 68, ${opacity})` };
 }
 
@@ -106,7 +106,7 @@ export function PlayerTradingCard({ playerId, player, token }: PlayerTradingCard
       </div>
 
       {/* Card container — light background so red badges pop, decorative border */}
-      <div className="w-full max-w-xs mx-auto rounded-2xl overflow-hidden border-4 border-slate-300 bg-gradient-to-br from-slate-100 to-slate-200 shadow-2xl aspect-[3/4] flex flex-col text-slate-900 p-3">
+      <div className="w-full max-w-xs mx-auto rounded-2xl overflow-hidden border-4 border-slate-500 bg-gradient-to-br from-slate-100 to-slate-200 shadow-2xl aspect-[3/4] flex flex-col text-slate-900 p-3">
         {/* Fix 5: Photo area — header with team logo (upper-left), jersey number (upper-right), photo circle centered */}
         <div className="relative flex items-center justify-center mb-2 pt-1">
           {/* Team logo — upper left */}
@@ -122,7 +122,7 @@ export function PlayerTradingCard({ playerId, player, token }: PlayerTradingCard
             #{player.jerseyNumber}
           </span>
           {/* Photo: rounded square with initials fallback */}
-          <div className="w-28 h-28 rounded-xl overflow-hidden border-2 border-slate-400 mt-4 flex-shrink-0">
+          <div className="w-36 h-36 rounded-xl overflow-hidden border-2 border-slate-400 mt-4 flex-shrink-0">
             {player.photoUrl ? (
               <img
                 src={player.photoUrl}
@@ -139,7 +139,7 @@ export function PlayerTradingCard({ playerId, player, token }: PlayerTradingCard
 
         {/* Info block */}
         <div className="px-2 py-2 flex flex-col gap-1">
-          <h2 className="text-base font-bold text-slate-900 text-center">{player.name}</h2>
+          <h2 className="text-lg font-bold text-slate-900 text-center">{player.name}</h2>
 
           {/* Fix 3: Position badges with red-scale gradient — higher % = darker red */}
           <div className="flex flex-wrap gap-1 mt-1 justify-center">

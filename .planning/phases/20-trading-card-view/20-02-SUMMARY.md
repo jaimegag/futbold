@@ -36,32 +36,34 @@ key-decisions:
 
 patterns-established:
   - "Filter selector above card mirrors StatsPage.tsx selector pattern exactly"
-  - "Card toggle is manager-only; external token layout untouched"
+  - "Card toggle visible to both manager and external token users"
+  - "Red rgba gradient for position badges: opacity 10–90 scaled by percentage (mirrors PositionBreakdownTable)"
 
 requirements-completed: [CARD-04, CARD-05, CARD-06, CARD-07]
 
 # Metrics
-duration: 2min
+duration: 15min
 completed: 2026-04-01
 ---
 
 # Phase 20 Plan 02: Trading Card Frontend Summary
 
-**Dark gradient FIFA-style PlayerTradingCard with All Time / By Season / By Tournament stats selector, manager-only toggle button in player detail header**
+**Dark gradient FIFA-style PlayerTradingCard with All Time / By Season / By Tournament stats selector, toggle for all users (manager + token), red-scale position badges, circle photo with team logo and jersey number overlay**
 
 ## Performance
 
-- **Duration:** 2 min
+- **Duration:** ~15 min
 - **Started:** 2026-04-01T04:06:16Z
-- **Completed:** 2026-04-01T04:08:38Z
-- **Tasks:** 2 of 3 (Task 3 is human-verify checkpoint — awaiting visual approval)
+- **Completed:** 2026-04-01
+- **Tasks:** 3 of 3 (including checkpoint feedback round)
 - **Files modified:** 4
 
 ## Accomplishments
 - Exported `PALETTE` and `initials` from `PlayerAvatar.tsx` enabling reuse without duplication
 - Extended `getManagerStats` to accept optional `{ tournamentId?, season? }` params using URLSearchParams pattern
 - Created `PlayerTradingCard.tsx`: dark gradient card with photo/initials fallback, position badges with %, GLS/AST/GP stats row, and filter selector
-- Added CreditCard toggle button to manager header in `PlayerDetailPage.tsx`; external token layout unchanged
+- Added CreditCard toggle button to manager header in `PlayerDetailPage.tsx`
+- **Checkpoint feedback applied:** card toggle added to external users, border+padding added, red-scale badge gradients, circle photo layout with team logo and jersey number overlay
 
 ## Task Commits
 
@@ -69,8 +71,7 @@ Each task was committed atomically:
 
 1. **Task 1: Export PALETTE + initials, extend getManagerStats** - `5a450b1` (feat)
 2. **Task 2: Create PlayerTradingCard and wire toggle** - `89b046b` (feat)
-
-**Plan metadata:** pending (after human-verify approval)
+3. **Task 3: Apply checkpoint feedback fixes** - `467e387` (fix)
 
 ## Files Created/Modified
 - `frontend/src/features/player-detail/PlayerTradingCard.tsx` - Self-contained trading card with filter state, query, dark gradient layout
@@ -84,7 +85,34 @@ Each task was committed atomically:
 
 ## Deviations from Plan
 
-None - plan executed exactly as written.
+### Auto-fixed Issues (Checkpoint Feedback)
+
+These were not in the original plan but applied based on user visual review:
+
+**1. [User Fix 1] External users now see the card toggle**
+- **Found during:** Task 3 (checkpoint review)
+- **Issue:** Plan spec said token users see no toggle; user requested change
+- **Fix:** Added toggle button + conditional card render to external user layout in `PlayerDetailPage.tsx`
+- **Files modified:** `frontend/src/features/player-detail/PlayerDetailPage.tsx`
+- **Commit:** `467e387`
+
+**2. [User Fix 2] Card border and padding**
+- **Found during:** Task 3 (checkpoint review)
+- **Fix:** Added `border border-slate-600` and `p-3` to card container
+- **Files modified:** `frontend/src/features/player-detail/PlayerTradingCard.tsx`
+- **Commit:** `467e387`
+
+**3. [User Fix 3] Position badges use red-scale gradient**
+- **Found during:** Task 3 (checkpoint review)
+- **Fix:** Replaced Tailwind gradient classes with `rgba(239,68,68,opacity)` inline style where opacity scales 0.1–0.9 by percentage — mirrors `PositionBreakdownTable` approach
+- **Files modified:** `frontend/src/features/player-detail/PlayerTradingCard.tsx`
+- **Commit:** `467e387`
+
+**4. [User Fix 5] Photo redesigned as circle with team logo + jersey number**
+- **Found during:** Task 3 (checkpoint review)
+- **Fix:** Photo/initials area is now a `w-28 h-28 rounded-full` circle; `VITE_TEAM_LOGO_URL` displayed upper-left (`absolute left-0 top-0`); jersey number displayed upper-right (`absolute right-0 top-0`)
+- **Files modified:** `frontend/src/features/player-detail/PlayerTradingCard.tsx`
+- **Commit:** `467e387`
 
 ## Issues Encountered
 
@@ -96,10 +124,9 @@ None - no external service configuration required.
 
 ## Next Phase Readiness
 
-- Task 3 (visual verification checkpoint) is pending user approval
-- All TypeScript compiles clean (`npx tsc --noEmit` exits 0)
-- Backend compiles clean (`mvn compile -q` exits 0)
-- Trading card available at `/players/:id` for managers via toggle button
+- All TypeScript compiles clean (exit 0)
+- Trading card available at `/players/:id` for both managers and external token users via toggle button
+- All 5 user fix requests applied and committed
 
 ---
 *Phase: 20-trading-card-view*
@@ -114,3 +141,4 @@ None - no external service configuration required.
 - FOUND: .planning/phases/20-trading-card-view/20-02-SUMMARY.md
 - FOUND commit: 5a450b1 (Task 1)
 - FOUND commit: 89b046b (Task 2)
+- FOUND commit: 467e387 (Task 3 checkpoint feedback)

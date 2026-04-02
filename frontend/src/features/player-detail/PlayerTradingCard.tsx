@@ -105,8 +105,8 @@ export function PlayerTradingCard({ playerId, player, token }: PlayerTradingCard
         )}
       </div>
 
-      {/* Fix 2: Card container with visible border and padding */}
-      <div className="w-full max-w-xs mx-auto rounded-2xl overflow-hidden border border-slate-600 bg-gradient-to-br from-slate-900 to-slate-700 shadow-2xl aspect-[3/4] flex flex-col text-white p-3">
+      {/* Card container — light background so red badges pop, decorative border */}
+      <div className="w-full max-w-xs mx-auto rounded-2xl overflow-hidden border-4 border-slate-300 bg-gradient-to-br from-slate-100 to-slate-200 shadow-2xl aspect-[3/4] flex flex-col text-slate-900 p-3">
         {/* Fix 5: Photo area — header with team logo (upper-left), jersey number (upper-right), photo circle centered */}
         <div className="relative flex items-center justify-center mb-2 pt-1">
           {/* Team logo — upper left */}
@@ -114,15 +114,15 @@ export function PlayerTradingCard({ playerId, player, token }: PlayerTradingCard
             <img
               src={teamLogoUrl}
               alt="Team logo"
-              className="absolute left-0 top-0 h-8 w-8 object-contain"
+              className="absolute left-0 top-0 h-14 w-14 object-contain"
             />
           )}
           {/* Jersey number — upper right */}
-          <span className="absolute right-0 top-0 text-lg font-black text-white leading-none">
+          <span className="absolute right-0 top-0 text-lg font-black text-slate-700 leading-none">
             #{player.jerseyNumber}
           </span>
-          {/* Photo: circle with initials fallback */}
-          <div className="w-28 h-28 rounded-full overflow-hidden border-2 border-slate-500 mt-4 flex-shrink-0">
+          {/* Photo: rounded square with initials fallback */}
+          <div className="w-28 h-28 rounded-xl overflow-hidden border-2 border-slate-400 mt-4 flex-shrink-0">
             {player.photoUrl ? (
               <img
                 src={player.photoUrl}
@@ -139,7 +139,7 @@ export function PlayerTradingCard({ playerId, player, token }: PlayerTradingCard
 
         {/* Info block */}
         <div className="px-2 py-2 flex flex-col gap-1">
-          <h2 className="text-base font-bold text-white text-center">{player.name}</h2>
+          <h2 className="text-base font-bold text-slate-900 text-center">{player.name}</h2>
 
           {/* Fix 3: Position badges with red-scale gradient — higher % = darker red */}
           <div className="flex flex-wrap gap-1 mt-1 justify-center">
@@ -159,7 +159,7 @@ export function PlayerTradingCard({ playerId, player, token }: PlayerTradingCard
         </div>
 
         {/* Divider */}
-        <div className="border-t border-slate-600 mx-2 mt-auto" />
+        <div className="border-t border-slate-300 mx-2 mt-auto" />
 
         {/* Stats row: GLS | AST | GP */}
         <div className="flex justify-around px-2 py-3">
@@ -169,8 +169,8 @@ export function PlayerTradingCard({ playerId, player, token }: PlayerTradingCard
             { label: 'GP', value: isLoading ? '\u2014' : (cardStats?.appearances ?? 0) },
           ].map(stat => (
             <div key={stat.label} className="flex flex-col items-center gap-1" role="group" aria-label={`${stat.label}: ${stat.value}`}>
-              <span className="text-2xl font-bold text-white">{stat.value}</span>
-              <span className="text-xs font-bold text-slate-300 uppercase tracking-wide">{stat.label}</span>
+              <span className="text-2xl font-bold text-slate-900">{stat.value}</span>
+              <span className="text-xs font-bold text-slate-500 uppercase tracking-wide">{stat.label}</span>
             </div>
           ))}
         </div>

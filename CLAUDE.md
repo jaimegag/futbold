@@ -4,7 +4,7 @@
 
 - **Backend:** Spring Boot 3, Spring Data JPA, Flyway, Postgres 16
 - **Frontend:** React 19, Vite, TanStack Query v5, TanStack Table v8, React Hook Form v5, Zod v4, shadcn/ui (new-york style, slate base), Tailwind v4
-- **Dev DB:** Homebrew postgresql@16 — Docker Desktop is NOT installed; `docker-compose.yml` is for CI/prod only
+- **Dev DB:** Homebrew postgresql@16 — Docker Desktop IS installed; `docker-compose.yml` usable locally and in CI/prod
 
 ## Package Structure
 
@@ -19,7 +19,7 @@ Every CRUD feature follows this pattern — do not deviate:
 - Entity → Repository (Spring Data JPA) → Service → Controller
 - `ResponseStatusException` thrown from service, caught by `GlobalExceptionHandler` → JSON error response
 - Unique constraint violations: catch `DataIntegrityViolationException` in service, re-throw as `409 Conflict`
-- Integration tests: `@SpringBootTest` + Testcontainers with `disabledWithoutDocker=true` (skips gracefully on dev machine)
+- Integration tests: `@SpringBootTest` + Testcontainers — Docker Desktop is available so tests run locally and in CI
 
 **Frontend:**
 - `useQuery(['key'])` fetches list, `useMutation` + `invalidateQueries(['key'])` on success

@@ -8,8 +8,9 @@ import type {
   UpdateStatusDto,
   MatchEventRequest,
 } from '@/types/match';
+import { API_BASE } from './config';
 
-const BASE = '/api';
+const BASE = `${API_BASE}/api`;
 
 async function handleResponse<T>(res: Response): Promise<T> {
   if (!res.ok) {
@@ -21,16 +22,17 @@ async function handleResponse<T>(res: Response): Promise<T> {
 
 export const matchesApi = {
   getAll: (): Promise<Match[]> =>
-    fetch(`${BASE}/matches`).then(r => handleResponse<Match[]>(r)),
+    fetch(`${BASE}/matches`, { credentials: 'include' }).then(r => handleResponse<Match[]>(r)),
 
   getById: (id: number): Promise<Match> =>
-    fetch(`${BASE}/matches/${id}`).then(r => handleResponse<Match>(r)),
+    fetch(`${BASE}/matches/${id}`, { credentials: 'include' }).then(r => handleResponse<Match>(r)),
 
   create: (dto: CreateMatchDto): Promise<Match> =>
     fetch(`${BASE}/matches`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(dto),
+      credentials: 'include',
     }).then(r => handleResponse<Match>(r)),
 
   update: (id: number, dto: UpdateMatchDto): Promise<Match> =>
@@ -38,6 +40,7 @@ export const matchesApi = {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(dto),
+      credentials: 'include',
     }).then(r => handleResponse<Match>(r)),
 
   updateScore: (id: number, dto: UpdateScoreDto): Promise<Match> =>
@@ -45,6 +48,7 @@ export const matchesApi = {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(dto),
+      credentials: 'include',
     }).then(r => handleResponse<Match>(r)),
 
   updateStatus: (id: number, dto: UpdateStatusDto): Promise<Match> =>
@@ -52,14 +56,15 @@ export const matchesApi = {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(dto),
+      credentials: 'include',
     }).then(r => handleResponse<Match>(r)),
 
   delete: (id: number): Promise<void> =>
-    fetch(`${BASE}/matches/${id}`, { method: 'DELETE' })
+    fetch(`${BASE}/matches/${id}`, { method: 'DELETE', credentials: 'include' })
       .then(r => { if (!r.ok) throw new Error('Delete failed'); }),
 
   getSquad: (matchId: number): Promise<SquadEntry[]> =>
-    fetch(`${BASE}/matches/${matchId}/squad`).then(r => handleResponse<SquadEntry[]>(r)),
+    fetch(`${BASE}/matches/${matchId}/squad`, { credentials: 'include' }).then(r => handleResponse<SquadEntry[]>(r)),
 
   updateSquad: (
     matchId: number,
@@ -70,15 +75,17 @@ export const matchesApi = {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ squad }),
+      credentials: 'include',
     }).then(r => handleResponse<SquadEntry[]>(r)),
 
   getEvents: (matchId: number): Promise<MatchEvent[]> =>
-    fetch(`${BASE}/matches/${matchId}/events`).then(r => handleResponse<MatchEvent[]>(r)),
+    fetch(`${BASE}/matches/${matchId}/events`, { credentials: 'include' }).then(r => handleResponse<MatchEvent[]>(r)),
 
   bulkReplaceEvents: (matchId: number, events: MatchEventRequest[]): Promise<MatchEvent[]> =>
     fetch(`${BASE}/matches/${matchId}/events`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ events }),
+      credentials: 'include',
     }).then(r => handleResponse<MatchEvent[]>(r)),
 };

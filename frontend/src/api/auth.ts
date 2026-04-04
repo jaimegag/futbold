@@ -1,4 +1,6 @@
-const BASE = '/api/auth';
+import { API_BASE } from './config';
+
+const BASE = `${API_BASE}/api/auth`;
 
 async function handleResponse<T>(res: Response): Promise<T> {
   if (!res.ok) {
@@ -18,13 +20,14 @@ export const authApi = {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ username, password }),
+      credentials: 'include',
     }).then(r => handleResponse<AuthUser>(r)),
 
   me: (): Promise<AuthUser> =>
-    fetch(`${BASE}/me`).then(r => handleResponse<AuthUser>(r)),
+    fetch(`${BASE}/me`, { credentials: 'include' }).then(r => handleResponse<AuthUser>(r)),
 
   logout: (): Promise<void> =>
-    fetch(`${BASE}/logout`, { method: 'POST' }).then(r => {
+    fetch(`${BASE}/logout`, { method: 'POST', credentials: 'include' }).then(r => {
       if (!r.ok) throw new Error('Logout failed');
     }),
 };

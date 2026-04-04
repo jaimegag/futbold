@@ -1,6 +1,7 @@
 import type { ParseResponse, ConfirmRequest, ConfirmResponse, ImportLogEntry } from '@/types/import';
+import { API_BASE } from './config';
 
-const BASE = '/api';
+const BASE = `${API_BASE}/api`;
 
 async function handleResponse<T>(res: Response): Promise<T> {
   if (!res.ok) {
@@ -16,7 +17,7 @@ export const importsApi = {
     form.append('file', file);
     const params = new URLSearchParams({ mode });
     if (matchId != null) params.set('matchId', String(matchId));
-    return fetch(`${BASE}/import/parse?${params}`, { method: 'POST', body: form })
+    return fetch(`${BASE}/import/parse?${params}`, { method: 'POST', body: form, credentials: 'include' })
       .then(r => handleResponse<ParseResponse>(r));
   },
 
@@ -25,8 +26,9 @@ export const importsApi = {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(req),
+      credentials: 'include',
     }).then(r => handleResponse<ConfirmResponse>(r)),
 
   listLog: (): Promise<ImportLogEntry[]> =>
-    fetch(`${BASE}/import-log`).then(r => handleResponse<ImportLogEntry[]>(r)),
+    fetch(`${BASE}/import-log`, { credentials: 'include' }).then(r => handleResponse<ImportLogEntry[]>(r)),
 };

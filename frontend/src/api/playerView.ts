@@ -1,4 +1,6 @@
-const BASE = '/api/player';
+import { API_BASE } from './config';
+
+const BASE = `${API_BASE}/api/player`;
 
 interface PlayerApiError extends Error {
   code?: string;
@@ -25,20 +27,20 @@ export const playerViewApi = {
             .map(([k, v]) => [k, String(v)])
         ).toString()
       : '';
-    return fetch(`${BASE}/${token}/stats${query ? '?' + query : ''}`).then(r =>
+    return fetch(`${BASE}/${token}/stats${query ? '?' + query : ''}`, { credentials: 'include' }).then(r =>
       handleResponse<StatsResponse>(r)
     );
   },
   getMatchHistory: (token: string) =>
-    fetch(`${BASE}/${token}/matches`).then(r =>
+    fetch(`${BASE}/${token}/matches`, { credentials: 'include' }).then(r =>
       handleResponse<MatchHistoryResponse>(r)
     ),
   generateToken: (playerId: number) =>
-    fetch(`/api/player/${playerId}/token`, { method: 'POST' }).then(r =>
+    fetch(`${API_BASE}/api/player/${playerId}/token`, { method: 'POST', credentials: 'include' }).then(r =>
       handleResponse<TokenResponse>(r)
     ),
   getExistingToken: (playerId: number) =>
-    fetch(`/api/player/${playerId}/token`).then(r =>
+    fetch(`${API_BASE}/api/player/${playerId}/token`, { credentials: 'include' }).then(r =>
       r.status === 404 ? null : handleResponse<TokenResponse>(r)
     ),
   getManagerStats: (playerId: number, params?: { tournamentId?: number; season?: string }) => {
@@ -49,11 +51,11 @@ export const playerViewApi = {
             .map(([k, v]) => [k, String(v)])
         ).toString()
       : '';
-    return fetch(`/api/players/${playerId}/view/stats${query ? '?' + query : ''}`)
+    return fetch(`${API_BASE}/api/players/${playerId}/view/stats${query ? '?' + query : ''}`, { credentials: 'include' })
       .then(r => handleResponse<StatsResponse>(r));
   },
   getManagerMatchHistory: (playerId: number) =>
-    fetch(`/api/players/${playerId}/view/matches`).then(r => handleResponse<MatchHistoryResponse>(r)),
+    fetch(`${API_BASE}/api/players/${playerId}/view/matches`, { credentials: 'include' }).then(r => handleResponse<MatchHistoryResponse>(r)),
 };
 
 // Types matching backend PlayerViewDto

@@ -8,7 +8,7 @@
 ### Containers
 
 - [x] **CONT-01**: Backend can be built and run as a Docker container (multi-stage Dockerfile: Maven build → minimal JRE image)
-- [ ] **CONT-02**: Frontend can be built and served as a Docker container (multi-stage Dockerfile: Node build → Nginx static serving)
+- [x] **CONT-02**: Frontend can be built and served as a Docker container (multi-stage Dockerfile: Node build → Nginx static serving)
 - [x] **CONT-03**: Both services can be run together locally via docker-compose for end-to-end verification
 
 ### Configuration
@@ -46,7 +46,7 @@
 | Requirement | Phase | Status |
 |-------------|-------|--------|
 | CONT-01 | Phase 21 | Complete |
-| CONT-02 | Phase 21 | Pending |
+| CONT-02 | Phase 21 | Complete |
 | CONT-03 | Phase 21 | Complete |
 | CONF-01 | Phase 22 | Pending |
 | CONF-02 | Phase 22 | Pending |

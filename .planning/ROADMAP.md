@@ -135,7 +135,7 @@ See `.planning/milestones/v1.6-ROADMAP.md` for full phase details.
 
 **Milestone Goal:** Deploy Futbold to Railway with frontend on a custom domain, backend on a custom api.* domain, and a GitHub Actions CI/CD pipeline that runs all tests before deploying.
 
-- [ ] **Phase 21: Docker Containers** — Build and run both services as Docker containers
+- [x] **Phase 21: Docker Containers** — Build and run both services as Docker containers (completed 2026-04-04)
 - [ ] **Phase 22: Production Configuration** — Backend prod profile, CORS, frontend API URL, and integration test enablement
 - [ ] **Phase 23: CI/CD Pipeline** — GitHub Actions test suite + Railway auto-deploy on main push
 
@@ -149,10 +149,10 @@ See `.planning/milestones/v1.6-ROADMAP.md` for full phase details.
   1. `docker build` succeeds for the backend and the resulting image runs a working Spring Boot app
   2. `docker build` succeeds for the frontend and the resulting image serves the React app via Nginx
   3. `docker-compose up` brings up both services together and the manager can log in and use the app end-to-end
-**Plans:** 1/2 plans executed
+**Plans:** 2/2 plans complete
 Plans:
 - [x] 21-01-PLAN.md — Wire frontend API_BASE + credentials and add backend CORS config
-- [ ] 21-02-PLAN.md — Create Dockerfiles, nginx.conf, and extend docker-compose.yml
+- [x] 21-02-PLAN.md — Create Dockerfiles, nginx.conf, and extend docker-compose.yml
 
 ### Phase 22: Production Configuration
 **Goal**: Both services are fully configured for production via environment variables, and integration tests run when Docker is available
@@ -203,7 +203,7 @@ Plans:
 | 18 — Manager Authentication | v1.6 | 2/2 | ✓ Complete | 2026-03-29 |
 | 19 — Unified Player Detail & Top Performers | v1.6 | 2/2 | ✓ Complete | 2026-03-31 |
 | 20 — Trading Card View | v1.6 | 2/2 | ✓ Complete | 2026-04-02 |
-| 21 — Docker Containers | v2.0 | 1/2 | In Progress|  |
+| 21 — Docker Containers | v2.0 | 2/2 | Complete   | 2026-04-04 |
 | 22 — Production Configuration | v2.0 | 0/TBD | Not started | - |
 | 23 — CI/CD Pipeline | v2.0 | 0/TBD | Not started | - |
 

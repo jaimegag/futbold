@@ -203,7 +203,7 @@ Plans:
 | 18 — Manager Authentication | v1.6 | 2/2 | ✓ Complete | 2026-03-29 |
 | 19 — Unified Player Detail & Top Performers | v1.6 | 2/2 | ✓ Complete | 2026-03-31 |
 | 20 — Trading Card View | v1.6 | 2/2 | ✓ Complete | 2026-04-02 |
-| 21 — Docker Containers | v2.0 | 2/2 | Complete   | 2026-04-04 |
+| 21 — Docker Containers | v2.0 | 2/2 | Complete    | 2026-04-04 |
 | 22 — Production Configuration | v2.0 | 0/TBD | Not started | - |
 | 23 — CI/CD Pipeline | v2.0 | 0/TBD | Not started | - |
 

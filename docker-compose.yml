@@ -39,6 +39,8 @@ services:
       dockerfile: Dockerfile
       args:
         VITE_API_URL: http://localhost:8080
+        VITE_TEAM_NAME: ${VITE_TEAM_NAME:-}
+        VITE_TEAM_LOGO_URL: ${VITE_TEAM_LOGO_URL:-}
     ports:
       - "80:80"
     depends_on:

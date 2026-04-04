@@ -4,7 +4,7 @@
 
 A web application for a soccer team manager/coach to organize their team — managing the roster, planning tournaments and matches, tracking results, player stats, and season standings — with stats flowing in automatically from SubTime CSV exports. Players can view their own stats and results via a private read-only link.
 
-**Current state (v2.0 in progress):** 20 phases complete across 7 milestones (v0.1–v1.6). v2.0 targets production deployment to Railway — Dockerfiles for both services, Spring prod profile, CORS config, VITE_API_URL env var, and a GitHub Actions CI/CD pipeline.
+**Current state (v2.0 in progress):** 21 phases complete across 7 milestones (v0.1–v1.6) + Phase 21. Phase 21 complete — multi-stage Dockerfiles for both services, nginx SPA config, docker-compose full-stack wiring, VITE_API_URL + team branding build args, and Spring Security CORS config. v2.0 continues with Phase 22 (production configuration) and Phase 23 (CI/CD pipeline).
 
 ## Core Value
 

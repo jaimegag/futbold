@@ -4,7 +4,7 @@
 
 A web application for a soccer team manager/coach to organize their team — managing the roster, planning tournaments and matches, tracking results, player stats, and season standings — with stats flowing in automatically from SubTime CSV exports. Players can view their own stats and results via a private read-only link.
 
-**Current state (v1.6 shipped 2026-04-02):** 20 phases complete across 7 milestones (v0.1–v1.6). v1.6 added manager authentication (username + password session), unified player detail page with dual-auth, top performers dashboard on Stats page, and a trading card view for player detail pages. All manager routes are now protected; external players access stats via `?token=uuid` on the same `/players/:id` URL.
+**Current state (v2.0 in progress):** 20 phases complete across 7 milestones (v0.1–v1.6). v2.0 targets production deployment to Railway — Dockerfiles for both services, Spring prod profile, CORS config, VITE_API_URL env var, and a GitHub Actions CI/CD pipeline.
 
 ## Core Value
 
@@ -52,6 +52,8 @@ A manager can run their entire team — roster to results — in one place, with
 
 ### Active
 
+*(v2.0 requirements — see REQUIREMENTS.md)*
+
 ### Out of Scope
 
 - Player availability / RSVP — adds write-access complexity; not needed for v1
@@ -64,7 +66,7 @@ A manager can run their entire team — roster to results — in one place, with
 
 ## Context
 
-**Codebase state (v1.6 shipped 2026-04-02):**
+**Codebase state (v1.6 shipped 2026-04-02, v2.0 in progress):**
 - Spring Boot 3 + React 19 + Postgres 16 + Vite + TanStack Query + shadcn/ui
 - 11 Flyway migrations applied (V1–V11); next migration is V12
 - 59 files changed in v1.6; +7,584 / -63 lines
@@ -79,7 +81,7 @@ A manager can run their entire team — roster to results — in one place, with
 **Primary stats source:** SubTime (third-party app) — each CSV export is one match, contains full event log + player stats including minutes per position.
 
 **Known operational notes:**
-- Docker Desktop not installed on dev machine — Testcontainers tests skip with `disabledWithoutDocker=true`
+- Docker Desktop is available on dev machine — Testcontainers integration tests can run locally
 - Local dev DB via Homebrew postgresql@16 with credentials matching docker-compose.yml
 - Team identity configured via Vite env vars (`VITE_TEAM_NAME`, `VITE_TEAM_LOGO_URL`) in `frontend/.env.local`
 
@@ -131,6 +133,18 @@ A manager can run their entire team — roster to results — in one place, with
 | `player.id % PALETTE.length` for photo fallback color on trading card | Trading card has no TanStack Table row; use entity ID instead of row index — consistent with CLAUDE.md index-based rule | ✓ Good — consistent pattern; v1.6 |
 | JPQL `(:param IS NULL OR ...)` pattern for optional filter params | Mirrors existing `findAggregateStats` filter pattern; reuses unfiltered query when both params null | ✓ Good — consistent with existing codebase; v1.6 |
 
+## Current Milestone: v2.0 Production Deployment
+
+**Goal:** Deploy Futbold to Railway with frontend on a custom domain, backend on a custom api.* domain, and a GitHub Actions CI/CD pipeline.
+
+**Target features:**
+- Dockerfile (backend): multi-stage Maven build → minimal JRE image
+- Dockerfile (frontend): Node build → Nginx static serving
+- Backend prod config: Spring production profile, CORS locked to frontend domain, credentials via env vars
+- Frontend prod config: `VITE_API_URL` env var pointing to api.* custom domain
+- GitHub Actions pipeline: full test suite (unit + Testcontainers integration) + frontend checks → Railway deploy on main push
+- Remove `disabledWithoutDocker=true` from Testcontainers tests (Docker now available)
+
 ## Evolution
 
 This document evolves at phase transitions and milestone boundaries.
@@ -149,4 +163,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-04-02 after v1.6 milestone*
+*Last updated: 2026-04-02 — v2.0 milestone started*

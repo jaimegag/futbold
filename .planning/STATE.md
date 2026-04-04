@@ -2,10 +2,10 @@
 gsd_state_version: 1.0
 milestone: v2.0
 milestone_name: Production Deployment
-status: planning
-stopped_at: Completed 21-01-PLAN.md
+status: executing
+stopped_at: Completed 21-01 — proceeding to Wave 2
 last_updated: "2026-04-04T12:45:52.520Z"
-last_activity: 2026-04-02 — v2.0 roadmap created; phases 21–23 defined
+last_activity: 2026-04-04 -- Phase 21 Wave 1 complete
 progress:
   total_phases: 3
   completed_phases: 0
@@ -21,16 +21,16 @@ progress:
 See: .planning/PROJECT.md (updated 2026-04-02)
 
 **Core value:** A manager can run their entire team — roster to results — in one place, with stats flowing in automatically from SubTime CSV exports and available to players without extra work.
-**Current focus:** Phase 21 — Docker Containers
+**Current focus:** Phase 21 — docker-containers
 
 ---
 
 ## Current Position
 
-Phase: 21 of 23 (Docker Containers)
-Plan: 0 of TBD in current phase
-Status: Ready to plan
-Last activity: 2026-04-02 — v2.0 roadmap created; phases 21–23 defined
+Phase: 21 (docker-containers) — EXECUTING
+Plan: 2 of 2
+Status: Wave 1 complete — executing Wave 2 (Dockerfiles)
+Last activity: 2026-04-04 -- Phase 21 Wave 1 complete
 
 Progress: [░░░░░░░░░░] 0% (v2.0 milestone)
 
@@ -55,11 +55,12 @@ Progress: [░░░░░░░░░░] 0% (v2.0 milestone)
 - Target: Railway.com deployment — frontend custom domain, backend custom api.* domain, Railway Postgres
 - Frontend calls backend via public api.* domain (browser cannot use railway.internal)
 - Existing `docker-compose.yml` present in repo root — for CI/prod reference
+- 21-01 complete: `frontend/src/api/config.ts` created, all API files use `VITE_API_URL`, CORS added to SecurityConfig
 
 ---
 
 ## Session Continuity
 
 Last session: 2026-04-04T12:45:52.508Z
-Stopped at: Completed 21-01-PLAN.md
+Stopped at: Wave 1 complete — starting Wave 2 (Dockerfiles + docker-compose)
 Resume file: None

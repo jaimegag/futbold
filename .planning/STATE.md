@@ -7,7 +7,7 @@ stopped_at: null
 last_updated: "2026-04-02T00:00:00.000Z"
 last_activity: 2026-04-02
 progress:
-  total_phases: 0
+  total_phases: 3
   completed_phases: 0
   total_plans: 0
   completed_plans: 0
@@ -21,16 +21,18 @@ progress:
 See: .planning/PROJECT.md (updated 2026-04-02)
 
 **Core value:** A manager can run their entire team — roster to results — in one place, with stats flowing in automatically from SubTime CSV exports and available to players without extra work.
-**Current focus:** v2.0 — Production Deployment to Railway
+**Current focus:** Phase 21 — Docker Containers
 
 ---
 
 ## Current Position
 
-Phase: Not started (defining requirements)
-Plan: —
-Status: Defining requirements
-Last activity: 2026-04-02 — Milestone v2.0 started
+Phase: 21 of 23 (Docker Containers)
+Plan: 0 of TBD in current phase
+Status: Ready to plan
+Last activity: 2026-04-02 — v2.0 roadmap created; phases 21–23 defined
+
+Progress: [░░░░░░░░░░] 0% (v2.0 milestone)
 
 ---
 
@@ -42,7 +44,7 @@ Last activity: 2026-04-02 — Milestone v2.0 started
 
 ## Accumulated Context
 
-- Docker Desktop IS available on dev machine — Testcontainers tests can run locally; `disabledWithoutDocker=true` to be removed
+- Docker Desktop IS available on dev machine — Testcontainers tests can run locally; `disabledWithoutDocker=true` to be removed in Phase 22
 - Local dev DB via Homebrew postgresql@16
 - Team identity via `VITE_TEAM_NAME` + `VITE_TEAM_LOGO_URL` in `frontend/.env.local`
 - 11 Flyway migrations applied (V1–V11); next migration is V12
@@ -50,14 +52,14 @@ Last activity: 2026-04-02 — Milestone v2.0 started
 - Manager credentials: MANAGER_USERNAME / MANAGER_PASSWORD env vars; local dev default admin/admin
 - CSRF disabled globally; /api/player/** and /api/files/** permitted without auth; all other /api/** require session
 - `/players/:id` is the unified player detail route — manager via session, external via `?token=uuid`
-- `PlayerTradingCard.tsx` added to `player-detail` feature; PALETTE + initials exported from PlayerAvatar
 - Target: Railway.com deployment — frontend custom domain, backend custom api.* domain, Railway Postgres
 - Frontend calls backend via public api.* domain (browser cannot use railway.internal)
+- Existing `docker-compose.yml` present in repo root — for CI/prod reference
 
 ---
 
 ## Session Continuity
 
 Last session: 2026-04-02
-Stopped at: v2.0 milestone started — defining requirements
+Stopped at: v2.0 roadmap created — Phases 21, 22, 23 defined. Ready to plan Phase 21.
 Resume file: None

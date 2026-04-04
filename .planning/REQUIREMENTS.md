@@ -45,22 +45,22 @@
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| CONT-01 | TBD | Pending |
-| CONT-02 | TBD | Pending |
-| CONT-03 | TBD | Pending |
-| CONF-01 | TBD | Pending |
-| CONF-02 | TBD | Pending |
-| CONF-03 | TBD | Pending |
-| PIPE-01 | TBD | Pending |
-| PIPE-02 | TBD | Pending |
-| PIPE-03 | TBD | Pending |
-| TEST-01 | TBD | Pending |
+| CONT-01 | Phase 21 | Pending |
+| CONT-02 | Phase 21 | Pending |
+| CONT-03 | Phase 21 | Pending |
+| CONF-01 | Phase 22 | Pending |
+| CONF-02 | Phase 22 | Pending |
+| CONF-03 | Phase 22 | Pending |
+| TEST-01 | Phase 22 | Pending |
+| PIPE-01 | Phase 23 | Pending |
+| PIPE-02 | Phase 23 | Pending |
+| PIPE-03 | Phase 23 | Pending |
 
 **Coverage:**
 - v2.0 requirements: 10 total
-- Mapped to phases: 0 (pending roadmap)
-- Unmapped: 10 ⚠️
+- Mapped to phases: 10 ✓
+- Unmapped: 0 ✓
 
 ---
 *Requirements defined: 2026-04-02*
-*Last updated: 2026-04-02 after initial definition*
+*Last updated: 2026-04-02 — traceability filled after roadmap creation*

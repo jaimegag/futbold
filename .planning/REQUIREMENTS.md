@@ -13,8 +13,8 @@
 
 ### Configuration
 
-- [ ] **CONF-01**: Backend production Spring profile reads all sensitive config from environment variables (`DATABASE_URL`, `MANAGER_USERNAME`, `MANAGER_PASSWORD`, `ALLOWED_ORIGIN`)
-- [ ] **CONF-02**: Backend CORS is restricted to the `ALLOWED_ORIGIN` env var in production (not wildcard)
+- [x] **CONF-01**: Backend production Spring profile reads all sensitive config from environment variables (`DATABASE_URL`, `MANAGER_USERNAME`, `MANAGER_PASSWORD`, `ALLOWED_ORIGIN`)
+- [x] **CONF-02**: Backend CORS is restricted to the `ALLOWED_ORIGIN` env var in production (not wildcard)
 - [ ] **CONF-03**: Frontend resolves backend API base URL from `VITE_API_URL` env var at build time
 
 ### CI/CD Pipeline
@@ -48,8 +48,8 @@
 | CONT-01 | Phase 21 | Complete |
 | CONT-02 | Phase 21 | Complete |
 | CONT-03 | Phase 21 | Complete |
-| CONF-01 | Phase 22 | Pending |
-| CONF-02 | Phase 22 | Pending |
+| CONF-01 | Phase 22 | Complete |
+| CONF-02 | Phase 22 | Complete |
 | CONF-03 | Phase 22 | Pending |
 | TEST-01 | Phase 22 | Pending |
 | PIPE-01 | Phase 23 | Pending |

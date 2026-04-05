@@ -136,7 +136,7 @@ See `.planning/milestones/v1.6-ROADMAP.md` for full phase details.
 **Milestone Goal:** Deploy Futbold to Railway with frontend on a custom domain, backend on a custom api.* domain, and a GitHub Actions CI/CD pipeline that runs all tests before deploying.
 
 - [x] **Phase 21: Docker Containers** — Build and run both services as Docker containers (completed 2026-04-04)
-- [ ] **Phase 22: Production Configuration** — Backend prod profile, CORS, frontend API URL, and integration test enablement
+- [x] **Phase 22: Production Configuration** — Backend prod profile, CORS, frontend API URL, and integration test enablement (completed 2026-04-05)
 - [ ] **Phase 23: CI/CD Pipeline** — GitHub Actions test suite + Railway auto-deploy on main push
 
 ## Phase Details
@@ -163,7 +163,7 @@ Plans:
   2. Backend CORS rejects requests from origins not matching `ALLOWED_ORIGIN` in production
   3. Frontend built with `VITE_API_URL` set to an api.* domain sends all API requests to that domain
   4. Testcontainers integration tests run (not skipped) when Docker is available in the environment
-**Plans:** 1/2 plans executed
+**Plans:** 2/2 plans complete
 Plans:
 - [x] 22-01-PLAN.md — Backend prod profile, CORS @Value injection, and local profile default
 - [ ] 22-02-PLAN.md — Enable Testcontainers ITs without Docker skip + verify CONF-03 frontend wiring
@@ -207,7 +207,7 @@ Plans:
 | 19 — Unified Player Detail & Top Performers | v1.6 | 2/2 | ✓ Complete | 2026-03-31 |
 | 20 — Trading Card View | v1.6 | 2/2 | ✓ Complete | 2026-04-02 |
 | 21 — Docker Containers | v2.0 | 2/2 | Complete    | 2026-04-04 |
-| 22 — Production Configuration | v2.0 | 1/2 | In Progress|  |
+| 22 — Production Configuration | v2.0 | 1/2 | Complete    | 2026-04-05 |
 | 23 — CI/CD Pipeline | v2.0 | 0/TBD | Not started | - |
 
 ---

@@ -26,12 +26,15 @@ public class SecurityConfig {
     @Value("${manager.password}")
     private String managerPassword;
 
+    @Value("${app.allowed-origin}")
+    private String allowedOrigin;
+
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
         http
             .cors(cors -> cors.configurationSource(request -> {
                 var config = new CorsConfiguration();
-                config.setAllowedOrigins(List.of("http://localhost", "http://localhost:80"));
+                config.setAllowedOrigins(List.of(allowedOrigin));
                 config.setAllowedMethods(List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
                 config.setAllowedHeaders(List.of("*"));
                 config.setAllowCredentials(true);

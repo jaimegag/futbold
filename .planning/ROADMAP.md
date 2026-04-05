@@ -163,7 +163,10 @@ Plans:
   2. Backend CORS rejects requests from origins not matching `ALLOWED_ORIGIN` in production
   3. Frontend built with `VITE_API_URL` set to an api.* domain sends all API requests to that domain
   4. Testcontainers integration tests run (not skipped) when Docker is available in the environment
-**Plans**: TBD
+**Plans:** 2 plans
+Plans:
+- [ ] 22-01-PLAN.md — Backend prod profile, CORS @Value injection, and local profile default
+- [ ] 22-02-PLAN.md — Enable Testcontainers ITs without Docker skip + verify CONF-03 frontend wiring
 
 ### Phase 23: CI/CD Pipeline
 **Goal**: Every push to main runs the full test suite and deploys to Railway automatically if all tests pass
@@ -204,7 +207,7 @@ Plans:
 | 19 — Unified Player Detail & Top Performers | v1.6 | 2/2 | ✓ Complete | 2026-03-31 |
 | 20 — Trading Card View | v1.6 | 2/2 | ✓ Complete | 2026-04-02 |
 | 21 — Docker Containers | v2.0 | 2/2 | Complete    | 2026-04-04 |
-| 22 — Production Configuration | v2.0 | 0/TBD | Not started | - |
+| 22 — Production Configuration | v2.0 | 0/2 | Not started | - |
 | 23 — CI/CD Pipeline | v2.0 | 0/TBD | Not started | - |
 
 ---

@@ -1,0 +1,117 @@
+# Railway Setup Runbook
+
+This runbook documents every manual step required to make the Phase 23 CI/CD pipeline
+(`.github/workflows/ci.yml`) deploy successfully. Follow in order. All steps are manual —
+Claude cannot automate them because they require Railway dashboard and GitHub UI access.
+
+Status reference:
+- `.github/workflows/ci.yml` — the automated pipeline that consumes the `RAILWAY_TOKEN` secret created here
+- Decisions: D-01, D-03, D-06, D-07 in `.planning/phases/23-ci-cd-pipeline/23-CONTEXT.md`
+
+## 1. Create GitHub Repository (D-01)
+
+1. Go to https://github.com/new
+2. Owner: your personal account (or org)
+3. Repository name: `futbold`
+4. Visibility: **Private**
+5. Do NOT initialize with README/.gitignore/license (repo already has content locally)
+6. Click **Create repository**
+7. From the local repo root, add the remote and push:
+   ```bash
+   git remote add origin git@github.com:<owner>/futbold.git
+   git push -u origin main
+   ```
+
+## 2. Create Railway Project (D-06)
+
+1. Go to https://railway.app/new
+2. Click **Deploy from GitHub repo**
+3. Authorize Railway to access the `futbold` repository if not already authorized
+4. Select the `futbold` repository
+5. When Railway asks which service to create, let it create a default — we will reconfigure in the next steps
+6. Name the project: `futbold-production`
+7. Ensure the environment is named `production` (this is Railway's default name; confirm under Project Settings → Environments)
+
+## 3. Configure the Backend Service
+
+1. In the project, rename (or create) a service named exactly `backend`
+2. Settings → Source:
+   - Connected Repo: `futbold`
+   - Root Directory: `backend`
+   - Builder: Dockerfile (Railway auto-detects `backend/Dockerfile`)
+3. Settings → Variables — add exactly these variables (values are yours to supply; the names must match):
+   - `DATABASE_JDBC_URL` — the JDBC URL for the Railway Postgres plugin (see step 5); format `jdbc:postgresql://<host>:<port>/<db>?user=<user>&password=<pw>`
+   - `ALLOWED_ORIGIN` — the custom frontend domain (e.g. `https://futbold.example.com`)
+   - `MANAGER_USERNAME` — your chosen manager login username
+   - `MANAGER_PASSWORD` — your chosen manager login password (plaintext; Spring Security will encode via `{noop}` wrapper per CLAUDE.md auth rules)
+   - `SPRING_PROFILES_ACTIVE` — set to exactly `prod`
+4. Settings → Networking → Public Networking → Generate Domain or add custom domain `api.<yourdomain>`
+5. Settings → Source → **Disconnect** the GitHub branch autodeploy (Pattern 4 / D-03). The Service must show "Not connected to a branch" so Railway does NOT auto-deploy on push. GHA's `deploy` job will be the only trigger.
+
+## 4. Configure the Frontend Service
+
+1. Create a second service named exactly `frontend`
+2. Settings → Source:
+   - Connected Repo: `futbold`
+   - Root Directory: `frontend`
+   - Builder: Dockerfile (Railway auto-detects `frontend/Dockerfile`)
+3. Settings → Variables — add exactly these build-time variables:
+   - `VITE_API_URL` — the backend custom domain, e.g. `https://api.<yourdomain>`
+   - `VITE_TEAM_NAME` — your team name (e.g. `Futbold FC`)
+   - `VITE_TEAM_LOGO_URL` — the URL of your team logo
+4. Settings → Networking → Public Networking → add your custom frontend domain (e.g. `futbold.example.com`)
+5. Settings → Source → **Disconnect** the GitHub branch autodeploy (same as backend, Pattern 4 / D-03).
+
+## 5. Add Railway Postgres Plugin
+
+1. In the project, click **+ New** → **Database** → **Add PostgreSQL**
+2. Railway provisions a Postgres instance. Open it → Connect tab
+3. Copy the JDBC connection string (or construct from host/port/db/user/password) and paste into the backend service's `DATABASE_JDBC_URL` variable from step 3.3
+4. Verify that `jdbc:postgresql://...` is the scheme (NOT `postgresql://...`)
+
+## 6. Create Railway Project Token (RAILWAY_TOKEN)
+
+1. Railway Project → Settings → Tokens
+2. Click **Create Token**
+3. Environment: **production** (Pitfall 2: tokens are environment-scoped — must match the environment containing the `backend` and `frontend` services)
+4. Name: `github-actions-deploy`
+5. Copy the generated token **immediately** (Railway only shows it once)
+
+## 7. Add RAILWAY_TOKEN as a GitHub Actions Secret
+
+1. Go to your GitHub repo → Settings → Secrets and variables → Actions
+2. Click **New repository secret**
+3. Name: `RAILWAY_TOKEN` (must match exactly — `.github/workflows/ci.yml` reads `${{ secrets.RAILWAY_TOKEN }}`)
+4. Value: paste the token from step 6.5
+5. Click **Add secret**
+
+## 8. Trigger First Deploy
+
+1. Commit and push any change to `main` (or use **Actions → CI/CD → Run workflow** for `workflow_dispatch`)
+2. Watch GitHub → Actions tab → the CI/CD workflow runs
+3. Verify all three jobs complete in order:
+   - `test-backend` ✓
+   - `test-frontend` ✓ (parallel with backend)
+   - `deploy` ✓ (runs only after both test jobs green)
+4. Verify in Railway dashboard that new deployments appear for both `backend` and `frontend` services, initiated via CLI (not via GitHub webhook)
+5. Open `https://<frontend-domain>` — the app should load
+6. Open `https://api.<yourdomain>/api/auth/me` — expect `401 Unauthorized` JSON (proves backend is reachable and Spring Security is active)
+
+## 9. Verify Test-Gating Works (negative check)
+
+1. On a scratch branch, intentionally break a test (e.g., change an assertion in `PlayerControllerIT`)
+2. Push the branch and open a PR into `main`
+3. Merge the PR (or push the break directly to main)
+4. Verify the `test-backend` job fails and the `deploy` job is **skipped** (not just failed — GitHub shows "skipped" when `needs` dependency fails)
+5. Revert the broken commit
+
+## Troubleshooting
+
+| Symptom | Cause | Fix |
+|---------|-------|-----|
+| `deploy` job errors `No service found` | Service name mismatch | Railway services must be named exactly `backend` and `frontend` (step 3.1, 4.1) |
+| Railway deploys before GHA tests finish | Branch autodeploy still connected | Redo steps 3.5 and 4.5 — Source tab must show "Not connected to a branch" |
+| `railway up` errors `Unauthorized` | Token scoped to wrong environment | Pitfall 2 — recreate token under `production` environment (step 6.3) |
+| Testcontainers IT fails in GHA with Docker API error | `docker-java.properties` missing | Verify `backend/src/test/resources/docker-java.properties` exists with `api.version=1.40` (should already be committed) |
+| Backend 502 on first request | `DATABASE_JDBC_URL` not set or wrong scheme | Step 5.4 — must use `jdbc:postgresql://` prefix |
+| CORS errors in browser | `ALLOWED_ORIGIN` mismatch | Step 3.3 — must equal the frontend custom domain including `https://` |

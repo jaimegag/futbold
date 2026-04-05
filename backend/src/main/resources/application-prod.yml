@@ -1,0 +1,10 @@
+spring:
+  datasource:
+    url: ${DATABASE_JDBC_URL}
+
+app:
+  allowed-origin: ${ALLOWED_ORIGIN}
+
+manager:
+  username: ${MANAGER_USERNAME}
+  password: ${MANAGER_PASSWORD}

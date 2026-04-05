@@ -4,7 +4,7 @@
 
 A web application for a soccer team manager/coach to organize their team — managing the roster, planning tournaments and matches, tracking results, player stats, and season standings — with stats flowing in automatically from SubTime CSV exports. Players can view their own stats and results via a private read-only link.
 
-**Current state (v2.0 in progress):** 21 phases complete across 7 milestones (v0.1–v1.6) + Phase 21. Phase 21 complete — multi-stage Dockerfiles for both services, nginx SPA config, docker-compose full-stack wiring, VITE_API_URL + team branding build args, and Spring Security CORS config. v2.0 continues with Phase 22 (production configuration) and Phase 23 (CI/CD pipeline).
+**Current state (v2.0 in progress):** 22 phases complete across 7 milestones (v0.1–v1.6) + Phases 21–22. Phase 22 complete — `application-prod.yml` with env-var-only config (DATABASE_JDBC_URL, ALLOWED_ORIGIN, MANAGER_USERNAME, MANAGER_PASSWORD), CORS `@Value` injection in SecurityConfig, and 37 Testcontainers ITs passing against Docker Engine 29.3.1 with TestSecurityConfig `@Profile("it")` pattern. v2.0 continues with Phase 23 (CI/CD pipeline).
 
 ## Core Value
 
@@ -49,10 +49,12 @@ A manager can run their entire team — roster to results — in one place, with
 - ✓ Unified player detail page at `/players/:id` — managers via session (full view + Edit + Get Link), external users via `?token=uuid` (read-only) — v1.6 (CARD-01, CARD-02, CARD-03)
 - ✓ Top performers mini-table on Stats page (top scorer + top assister, reactive to tournament filter, client-side derivation from existing query data) — v1.6 (STAT-10)
 - ✓ Trading card view — portrait card with photo, red-scale position badges normalized to player's % range, team logo overlay, jersey number, stats selector (All Time / By Season / By Tournament), available to both manager and external token users — v1.6 (CARD-04, CARD-05, CARD-06, CARD-07)
+- ✓ Backend prod profile reads all secrets from env vars (DATABASE_JDBC_URL, ALLOWED_ORIGIN, MANAGER_USERNAME, MANAGER_PASSWORD) — no committed secrets, fail-fast on missing vars — v2.0 (CONF-01, CONF-02, CONF-03)
+- ✓ Testcontainers integration tests run without skipping when Docker is available; TestSecurityConfig @Profile("it") pattern; 37 ITs pass against Docker Engine 29.3.1 — v2.0 (TEST-01)
 
 ### Active
 
-*(v2.0 requirements — see REQUIREMENTS.md)*
+*(v2.0 remaining requirements: PIPE-01, PIPE-02, PIPE-03 — see REQUIREMENTS.md)*
 
 ### Out of Scope
 

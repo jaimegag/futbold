@@ -3,3 +3,6 @@ spring:
     url: jdbc:postgresql://localhost:5432/futbold
     username: futbold
     password: futbold
+
+app:
+  allowed-origin: http://localhost

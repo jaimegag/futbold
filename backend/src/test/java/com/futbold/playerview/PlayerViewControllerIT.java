@@ -26,7 +26,7 @@ import static org.assertj.core.api.Assertions.assertThat;
  * Requires Docker — skips gracefully on dev machine without Docker.
  */
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
-@Testcontainers(disabledWithoutDocker = true)
+@Testcontainers
 class PlayerViewControllerIT {
 
     @Container

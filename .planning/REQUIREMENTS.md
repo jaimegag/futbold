@@ -19,8 +19,8 @@
 
 ### CI/CD Pipeline
 
-- [ ] **PIPE-01**: GitHub Actions runs backend tests (unit + Testcontainers integration) on push to main
-- [ ] **PIPE-02**: GitHub Actions runs frontend type-check (`tsc --noEmit`), lint, and Vitest on push to main
+- [x] **PIPE-01**: GitHub Actions runs backend tests (unit + Testcontainers integration) on push to main
+- [x] **PIPE-02**: GitHub Actions runs frontend type-check (`tsc --noEmit`), lint, and Vitest on push to main
 - [ ] **PIPE-03**: Railway deploy triggers automatically after all tests pass on main push
 
 ### Testing
@@ -52,8 +52,8 @@
 | CONF-02 | Phase 22 | Complete |
 | CONF-03 | Phase 22 | Pending |
 | TEST-01 | Phase 22 | Pending |
-| PIPE-01 | Phase 23 | Pending |
-| PIPE-02 | Phase 23 | Pending |
+| PIPE-01 | Phase 23 | Complete |
+| PIPE-02 | Phase 23 | Complete |
 | PIPE-03 | Phase 23 | Pending |
 
 **Coverage:**

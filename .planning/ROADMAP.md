@@ -177,9 +177,9 @@ Plans:
   2. The same workflow runs frontend type-check (`tsc --noEmit`), ESLint, and Vitest
   3. Railway deployment triggers automatically after all test jobs pass — a failed test prevents deploy
   4. The deployed app is reachable at the custom frontend domain and the custom api.* domain
-**Plans:** 2 plans
+**Plans:** 1/2 plans executed
 Plans:
-- [ ] 23-01-PLAN.md — Create GHA workflow (ci.yml) and Railway setup runbook
+- [x] 23-01-PLAN.md — Create GHA workflow (ci.yml) and Railway setup runbook
 - [ ] 23-02-PLAN.md — Execute manual Railway + GitHub setup and verify end-to-end deploy
 
 ---
@@ -211,7 +211,7 @@ Plans:
 | 20 — Trading Card View | v1.6 | 2/2 | ✓ Complete | 2026-04-02 |
 | 21 — Docker Containers | v2.0 | 2/2 | Complete    | 2026-04-04 |
 | 22 — Production Configuration | v2.0 | 1/2 | Complete    | 2026-04-05 |
-| 23 — CI/CD Pipeline | v2.0 | 0/2 | Planned     | - |
+| 23 — CI/CD Pipeline | v2.0 | 1/2 | In Progress|  |
 
 ---
 *Roadmap created: 2026-02-27*

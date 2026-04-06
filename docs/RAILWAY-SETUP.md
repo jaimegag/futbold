@@ -34,7 +34,7 @@ Status reference:
 
 ## 3. Configure the Backend Service
 
-1. In the project, rename (or create) a service named exactly `backend`
+1. Railway auto-created a service named `futbold` (matching the repo name) in step 2. Rename it to exactly `backend`: Service → Settings → General → Service Name → change to `backend`
 2. Settings → Source:
    - Connected Repo: `futbold`
    - Root Directory: `backend`
@@ -46,7 +46,7 @@ Status reference:
    - `MANAGER_PASSWORD` — your chosen manager login password (plaintext; Spring Security will encode via `{noop}` wrapper per CLAUDE.md auth rules)
    - `SPRING_PROFILES_ACTIVE` — set to exactly `prod`
 4. Settings → Networking → Public Networking → Generate Domain or add custom domain `api.<yourdomain>`
-5. Settings → Source → **Disconnect** the GitHub branch autodeploy (Pattern 4 / D-03). The Service must show "Not connected to a branch" so Railway does NOT auto-deploy on push. GHA's `deploy` job will be the only trigger.
+5. Settings → **Deploy** → find the connected branch (e.g. `main`) → click **Disconnect** next to it. The service must no longer show a connected branch so Railway does NOT auto-deploy on push. GHA's `deploy` job will be the only trigger.
 
 ## 4. Configure the Frontend Service
 
@@ -60,7 +60,7 @@ Status reference:
    - `VITE_TEAM_NAME` — your team name (e.g. `Futbold FC`)
    - `VITE_TEAM_LOGO_URL` — the URL of your team logo
 4. Settings → Networking → Public Networking → add your custom frontend domain (e.g. `futbold.example.com`)
-5. Settings → Source → **Disconnect** the GitHub branch autodeploy (same as backend, Pattern 4 / D-03).
+5. Settings → **Deploy** → find the connected branch → click **Disconnect** (same as backend, Pattern 4 / D-03).
 
 ## 5. Add Railway Postgres Plugin
 

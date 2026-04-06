@@ -47,7 +47,7 @@ Status reference:
    - Root Directory: `backend`
    - Builder: Dockerfile (Railway auto-detects `backend/Dockerfile`)
 3. Settings → Variables — add exactly these variables (values are yours to supply; the names must match):
-   - `DATABASE_JDBC_URL` — set the value to `jdbc:${{Postgres.DATABASE_URL}}` (Railway interpolates the Postgres service's internal URL at runtime; prepending `jdbc:` makes it a valid JDBC URL for Spring Boot — no copy/paste needed)
+   - `DATABASE_JDBC_URL` — set the value to `jdbc:postgresql://${{Postgres.PGHOST}}:${{Postgres.PGPORT}}/${{Postgres.PGDATABASE}}?user=${{Postgres.PGUSER}}&password=${{Postgres.PGPASSWORD}}` (Railway interpolates each variable from the Postgres service at runtime; this avoids URL parsing issues caused by prepending `jdbc:` to `DATABASE_URL` directly)
    - `ALLOWED_ORIGIN` — the custom frontend domain (e.g. `https://futbold.example.com`)
    - `MANAGER_USERNAME` — your chosen manager login username
    - `MANAGER_PASSWORD` — your chosen manager login password (plaintext; Spring Security will encode via `{noop}` wrapper per CLAUDE.md auth rules)
@@ -114,5 +114,6 @@ Status reference:
 | Railway deploys before GHA tests finish | Branch autodeploy still connected | Redo steps 4.5 and 5.5 — Source tab must show "Not connected to a branch" |
 | `railway up` errors `Unauthorized` | Token scoped to wrong environment | Pitfall 2 — recreate token under `production` environment (step 6.3) |
 | Testcontainers IT fails in GHA with Docker API error | `docker-java.properties` missing | Verify `backend/src/test/resources/docker-java.properties` exists with `api.version=1.40` (should already be committed) |
-| Backend 502 on first request | `DATABASE_JDBC_URL` not set or wrong scheme | Step 4.3 — value must be `jdbc:${{Postgres.DATABASE_URL}}` (Railway interpolates the internal URL; `jdbc:` prefix is required for Spring Boot) |
+| Backend fails with `UnknownHostException: user:pass@host` | `jdbc:${{Postgres.DATABASE_URL}}` produces a malformed URL | Use individual variables instead: `jdbc:postgresql://${{Postgres.PGHOST}}:${{Postgres.PGPORT}}/${{Postgres.PGDATABASE}}?user=${{Postgres.PGUSER}}&password=${{Postgres.PGPASSWORD}}` |
+| Backend 502 on first request | `DATABASE_JDBC_URL` not set or wrong scheme | Step 4.3 — use the individual PGHOST/PGPORT/etc. variables as shown above |
 | CORS errors in browser | `ALLOWED_ORIGIN` mismatch | Step 4.3 — must equal the frontend custom domain including `https://` |

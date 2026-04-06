@@ -35,9 +35,8 @@ Status reference:
 ## 3. Add Railway Postgres Plugin
 
 1. In the project, click **+ New** → **Database** → **Add PostgreSQL**
-2. Railway provisions a Postgres instance. Open it → **Connect** tab
-3. Copy the JDBC connection string and keep it handy — you'll paste it into the backend service's `DATABASE_JDBC_URL` variable in the next step
-4. Verify that the URL starts with `jdbc:postgresql://` (NOT `postgresql://`)
+2. Railway provisions a Postgres instance — no further configuration needed here
+3. Note the service name Railway assigned (usually `Postgres`). You'll reference it via Railway's variable interpolation in the next step — no need to copy any URL manually.
 
 ## 4. Configure the Backend Service
 
@@ -47,7 +46,7 @@ Status reference:
    - Root Directory: `backend`
    - Builder: Dockerfile (Railway auto-detects `backend/Dockerfile`)
 3. Settings → Variables — add exactly these variables (values are yours to supply; the names must match):
-   - `DATABASE_JDBC_URL` — the JDBC URL copied in step 3.3; format `jdbc:postgresql://<host>:<port>/<db>?user=<user>&password=<pw>`
+   - `DATABASE_JDBC_URL` — set the value to `jdbc:${{Postgres.DATABASE_URL}}` (Railway interpolates the Postgres service's internal URL at runtime; prepending `jdbc:` makes it a valid JDBC URL for Spring Boot — no copy/paste needed)
    - `ALLOWED_ORIGIN` — the custom frontend domain (e.g. `https://futbold.example.com`)
    - `MANAGER_USERNAME` — your chosen manager login username
    - `MANAGER_PASSWORD` — your chosen manager login password (plaintext; Spring Security will encode via `{noop}` wrapper per CLAUDE.md auth rules)
@@ -114,5 +113,5 @@ Status reference:
 | Railway deploys before GHA tests finish | Branch autodeploy still connected | Redo steps 4.5 and 5.5 — Source tab must show "Not connected to a branch" |
 | `railway up` errors `Unauthorized` | Token scoped to wrong environment | Pitfall 2 — recreate token under `production` environment (step 6.3) |
 | Testcontainers IT fails in GHA with Docker API error | `docker-java.properties` missing | Verify `backend/src/test/resources/docker-java.properties` exists with `api.version=1.40` (should already be committed) |
-| Backend 502 on first request | `DATABASE_JDBC_URL` not set or wrong scheme | Step 3.4 — must use `jdbc:postgresql://` prefix |
+| Backend 502 on first request | `DATABASE_JDBC_URL` not set or wrong scheme | Step 4.3 — value must be `jdbc:${{Postgres.DATABASE_URL}}` (Railway interpolates the internal URL; `jdbc:` prefix is required for Spring Boot) |
 | CORS errors in browser | `ALLOWED_ORIGIN` mismatch | Step 4.3 — must equal the frontend custom domain including `https://` |

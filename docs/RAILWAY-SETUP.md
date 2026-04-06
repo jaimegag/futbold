@@ -35,7 +35,7 @@ Status reference:
 ## 3. Add Railway Postgres Plugin
 
 1. In the project, click **+ New** → **Database** → **Add PostgreSQL**
-2. Railway provisions a Postgres instance — no further configuration needed here
+2. Railway provisions a Postgres instance using its default image (currently v18). **Change it to v16** to match the rest of the stack (local dev, docker-compose, Testcontainers): Service → Settings → Image → change tag from `:18` to `:16` → `ghcr.io/railwayapp-templates/postgres-ssl:16` → redeploy. Do this before any data is written.
 3. Note the service name Railway assigned (usually `Postgres`). You'll reference it via Railway's variable interpolation in the next step — no need to copy any URL manually.
 
 ## 4. Configure the Backend Service

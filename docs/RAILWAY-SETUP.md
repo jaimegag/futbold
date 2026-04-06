@@ -52,7 +52,7 @@ Status reference:
    - `MANAGER_USERNAME` — your chosen manager login username
    - `MANAGER_PASSWORD` — your chosen manager login password (plaintext; Spring Security will encode via `{noop}` wrapper per CLAUDE.md auth rules)
    - `SPRING_PROFILES_ACTIVE` — set to exactly `prod`
-4. Settings → Networking → Public Networking → Generate Domain or add custom domain `api.<yourdomain>`
+4. Settings → Networking → Public Networking → add custom domain `api.<yourdomain>`, port `8080`. Railway will display a **CNAME record** and a **TXT record** — add both to your registrar's DNS config. The TXT record is used by Railway to verify domain ownership; the CNAME points the subdomain to Railway's edge. SSL is provisioned automatically once DNS propagates.
 5. Settings → Source → find the connected branch (e.g. `main`) → click **Disconnect** next to it. The service must no longer show a connected branch so Railway does NOT auto-deploy on push. GHA's `deploy` job will be the only trigger.
 
 ## 5. Configure the Frontend Service

@@ -32,7 +32,14 @@ Status reference:
 6. Name the project: `futbold-production`
 7. Ensure the environment is named `production` (Railway's default; confirm under Project Settings → Environments)
 
-## 3. Configure the Backend Service
+## 3. Add Railway Postgres Plugin
+
+1. In the project, click **+ New** → **Database** → **Add PostgreSQL**
+2. Railway provisions a Postgres instance. Open it → **Connect** tab
+3. Copy the JDBC connection string and keep it handy — you'll paste it into the backend service's `DATABASE_JDBC_URL` variable in the next step
+4. Verify that the URL starts with `jdbc:postgresql://` (NOT `postgresql://`)
+
+## 4. Configure the Backend Service
 
 1. Railway auto-created a service named `futbold` (matching the repo name) in step 2. Rename it to exactly `backend`: Service → Settings → General → Service Name → change to `backend`
 2. Settings → Source:
@@ -40,17 +47,17 @@ Status reference:
    - Root Directory: `backend`
    - Builder: Dockerfile (Railway auto-detects `backend/Dockerfile`)
 3. Settings → Variables — add exactly these variables (values are yours to supply; the names must match):
-   - `DATABASE_JDBC_URL` — the JDBC URL for the Railway Postgres plugin (see step 5); format `jdbc:postgresql://<host>:<port>/<db>?user=<user>&password=<pw>`
+   - `DATABASE_JDBC_URL` — the JDBC URL copied in step 3.3; format `jdbc:postgresql://<host>:<port>/<db>?user=<user>&password=<pw>`
    - `ALLOWED_ORIGIN` — the custom frontend domain (e.g. `https://futbold.example.com`)
    - `MANAGER_USERNAME` — your chosen manager login username
    - `MANAGER_PASSWORD` — your chosen manager login password (plaintext; Spring Security will encode via `{noop}` wrapper per CLAUDE.md auth rules)
    - `SPRING_PROFILES_ACTIVE` — set to exactly `prod`
 4. Settings → Networking → Public Networking → Generate Domain or add custom domain `api.<yourdomain>`
-5. Settings → **Deploy** → find the connected branch (e.g. `main`) → click **Disconnect** next to it. The service must no longer show a connected branch so Railway does NOT auto-deploy on push. GHA's `deploy` job will be the only trigger.
+5. Settings → Source → find the connected branch (e.g. `main`) → click **Disconnect** next to it. The service must no longer show a connected branch so Railway does NOT auto-deploy on push. GHA's `deploy` job will be the only trigger.
 
-## 4. Configure the Frontend Service
+## 5. Configure the Frontend Service
 
-1. Create a second service named exactly `frontend`
+1. Create a second service named exactly `frontend`: Project → **+ New** → **GitHub Repository** → select `futbold`
 2. Settings → Source:
    - Connected Repo: `futbold`
    - Root Directory: `frontend`
@@ -60,14 +67,7 @@ Status reference:
    - `VITE_TEAM_NAME` — your team name (e.g. `Futbold FC`)
    - `VITE_TEAM_LOGO_URL` — the URL of your team logo
 4. Settings → Networking → Public Networking → add your custom frontend domain (e.g. `futbold.example.com`)
-5. Settings → **Deploy** → find the connected branch → click **Disconnect** (same as backend, Pattern 4 / D-03).
-
-## 5. Add Railway Postgres Plugin
-
-1. In the project, click **+ New** → **Database** → **Add PostgreSQL**
-2. Railway provisions a Postgres instance. Open it → Connect tab
-3. Copy the JDBC connection string (or construct from host/port/db/user/password) and paste into the backend service's `DATABASE_JDBC_URL` variable from step 3.3
-4. Verify that `jdbc:postgresql://...` is the scheme (NOT `postgresql://...`)
+5. Settings → Source → find the connected branch → click **Disconnect** (same as backend, Pattern 4 / D-03).
 
 ## 6. Create Railway Project Token (RAILWAY_TOKEN)
 
@@ -109,10 +109,10 @@ Status reference:
 
 | Symptom | Cause | Fix |
 |---------|-------|-----|
-| Railway shows "Build failed" immediately after connecting GitHub repo | Railway auto-triggered a build before env vars/Postgres were configured | Expected — ignore it. Configure services (steps 3–5), then disconnect branch autodeploy (steps 3.5, 4.5). GHA will trigger the real first deploy. |
-| `deploy` job errors `No service found` | Service name mismatch | Railway services must be named exactly `backend` and `frontend` (step 3.1, 4.1) |
-| Railway deploys before GHA tests finish | Branch autodeploy still connected | Redo steps 3.5 and 4.5 — Source tab must show "Not connected to a branch" |
+| Railway shows "Build failed" immediately after connecting GitHub repo | Railway auto-triggered a build before env vars/Postgres were configured | Expected — ignore it. Configure services (steps 4–5), then disconnect branch autodeploy (steps 4.5, 5.5). GHA will trigger the real first deploy. |
+| `deploy` job errors `No service found` | Service name mismatch | Railway services must be named exactly `backend` and `frontend` (step 4.1, 5.1) |
+| Railway deploys before GHA tests finish | Branch autodeploy still connected | Redo steps 4.5 and 5.5 — Source tab must show "Not connected to a branch" |
 | `railway up` errors `Unauthorized` | Token scoped to wrong environment | Pitfall 2 — recreate token under `production` environment (step 6.3) |
 | Testcontainers IT fails in GHA with Docker API error | `docker-java.properties` missing | Verify `backend/src/test/resources/docker-java.properties` exists with `api.version=1.40` (should already be committed) |
-| Backend 502 on first request | `DATABASE_JDBC_URL` not set or wrong scheme | Step 5.4 — must use `jdbc:postgresql://` prefix |
-| CORS errors in browser | `ALLOWED_ORIGIN` mismatch | Step 3.3 — must equal the frontend custom domain including `https://` |
+| Backend 502 on first request | `DATABASE_JDBC_URL` not set or wrong scheme | Step 3.4 — must use `jdbc:postgresql://` prefix |
+| CORS errors in browser | `ALLOWED_ORIGIN` mismatch | Step 4.3 — must equal the frontend custom domain including `https://` |

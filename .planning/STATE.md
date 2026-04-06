@@ -2,16 +2,16 @@
 gsd_state_version: 1.0
 milestone: v2.0
 milestone_name: Production Deployment
-status: completed
-stopped_at: Completed 23-ci-cd-pipeline/23-01-PLAN.md
-last_updated: "2026-04-05T21:59:02.118Z"
-last_activity: 2026-04-05
+status: executing
+stopped_at: Completed 22-production-configuration/22-02-PLAN.md
+last_updated: "2026-04-05T21:55:42.815Z"
+last_activity: 2026-04-05 -- Phase 23 execution started
 progress:
   total_phases: 3
   completed_phases: 2
   total_plans: 6
-  completed_plans: 5
-  percent: 83
+  completed_plans: 4
+  percent: 50
 ---
 
 # Project State: Futbold
@@ -27,12 +27,12 @@ See: .planning/PROJECT.md (updated 2026-04-02)
 
 ## Current Position
 
-Phase: 23
-Plan: 01 complete — Plan 02 (manual Railway + GitHub setup checkpoint) next
-Status: 23-01 complete — .github/workflows/ci.yml and docs/RAILWAY-SETUP.md committed
-Last activity: 2026-04-05
+Phase: 23 (ci-cd-pipeline) — EXECUTING
+Plan: 1 of 2
+Status: Executing Phase 23
+Last activity: 2026-04-05 -- Phase 23 execution started
 
-Progress: [████████░░] 83% (v2.0 milestone)
+Progress: [█████░░░░░] 50% (v2.0 milestone)
 
 ---
 
@@ -60,14 +60,11 @@ Progress: [████████░░] 83% (v2.0 milestone)
 - 22-02 complete: Testcontainers ITs run against Docker Engine 29.3.1 — docker-java.properties api.version=1.40 fix, Testcontainers 1.21.0, @Profile("!it") on SecurityConfig, TestSecurityConfig for IT context; 37 IT tests pass; CONF-03 confirmed
 - Docker Engine 29.3.1 requires API >= 1.40 — `docker-java.properties` with api.version=1.40 in src/test/resources/ fixes Testcontainers compatibility
 - TestSecurityConfig pattern: @Profile("it") permit-all SecurityFilterChain + AuthManager beans; SecurityConfig @Profile("!it") excludes from IT context
-- 23-01 complete: .github/workflows/ci.yml with three-job pipeline (test-backend, test-frontend, deploy); docs/RAILWAY-SETUP.md 9-section runbook; PIPE-01 and PIPE-02 satisfied
-- GHA pipeline: test-backend (Java 21 + maven cache + mvn verify + SPRING_PROFILES_ACTIVE=it), test-frontend (Node 24 + npm cache + tsc --noEmit + lint + vitest), deploy (Railway CLI via RAILWAY_TOKEN secret, --detach per service)
-- Railway autodeploy must be disabled in both service Settings (D-03); deployment triggered exclusively by GHA deploy job
 
 ---
 
 ## Session Continuity
 
-Last session: 2026-04-05T21:59:02.115Z
-Stopped at: Completed 23-ci-cd-pipeline/23-01-PLAN.md
+Last session: 2026-04-05T03:10:00.000Z
+Stopped at: Completed 22-production-configuration/22-02-PLAN.md
 Resume file: None

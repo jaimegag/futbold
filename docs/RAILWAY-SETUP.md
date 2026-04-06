@@ -25,12 +25,12 @@ Status reference:
 ## 2. Create Railway Project (D-06)
 
 1. Go to https://railway.app/new
-2. Click **Deploy from GitHub repo**
-3. Authorize Railway to access the `futbold` repository if not already authorized
-4. Select the `futbold` repository
-5. When Railway asks which service to create, let it create a default — we will reconfigure in the next steps
+2. Click **GitHub Repository**
+3. If no repositories appear, click **Configure GitHub App** → select your GitHub user → on the GitHub permissions page, choose **Only select repositories** → select `futbold` → click **Install & Authorize**. Railway will redirect back and `futbold` will now appear.
+4. Select the `futbold` repository — Railway creates a project and an initial service
+5. Railway will immediately attempt a build (which may fail — this is expected since env vars and Postgres aren't configured yet; ignore it and continue)
 6. Name the project: `futbold-production`
-7. Ensure the environment is named `production` (this is Railway's default name; confirm under Project Settings → Environments)
+7. Ensure the environment is named `production` (Railway's default; confirm under Project Settings → Environments)
 
 ## 3. Configure the Backend Service
 
@@ -109,6 +109,7 @@ Status reference:
 
 | Symptom | Cause | Fix |
 |---------|-------|-----|
+| Railway shows "Build failed" immediately after connecting GitHub repo | Railway auto-triggered a build before env vars/Postgres were configured | Expected — ignore it. Configure services (steps 3–5), then disconnect branch autodeploy (steps 3.5, 4.5). GHA will trigger the real first deploy. |
 | `deploy` job errors `No service found` | Service name mismatch | Railway services must be named exactly `backend` and `frontend` (step 3.1, 4.1) |
 | Railway deploys before GHA tests finish | Branch autodeploy still connected | Redo steps 3.5 and 4.5 — Source tab must show "Not connected to a branch" |
 | `railway up` errors `Unauthorized` | Token scoped to wrong environment | Pitfall 2 — recreate token under `production` environment (step 6.3) |

@@ -4,7 +4,7 @@
 
 A web application for a soccer team manager/coach to organize their team — managing the roster, planning tournaments and matches, tracking results, player stats, and season standings — with stats flowing in automatically from SubTime CSV exports. Players can view their own stats and results via a private read-only link.
 
-**Current state (v2.0 in progress):** 22 phases complete across 7 milestones (v0.1–v1.6) + Phases 21–22. Phase 22 complete — `application-prod.yml` with env-var-only config (DATABASE_JDBC_URL, ALLOWED_ORIGIN, MANAGER_USERNAME, MANAGER_PASSWORD), CORS `@Value` injection in SecurityConfig, and 37 Testcontainers ITs passing against Docker Engine 29.3.1 with TestSecurityConfig `@Profile("it")` pattern. v2.0 continues with Phase 23 (CI/CD pipeline).
+**Current state (v2.0 complete):** 23 phases complete across 7 milestones (v0.1–v1.6) + Phases 21–23. Phase 23 complete — GitHub Actions CI/CD pipeline with three-job workflow (test-backend, test-frontend, deploy); both services deployed to Railway with custom domains; test-gating verified (broken test causes deploy job to be skipped). App live at custom frontend and api.* domains.
 
 ## Core Value
 
@@ -54,7 +54,7 @@ A manager can run their entire team — roster to results — in one place, with
 
 ### Active
 
-*(v2.0 remaining requirements: PIPE-01, PIPE-02, PIPE-03 — see REQUIREMENTS.md)*
+*(all v2.0 requirements validated — see REQUIREMENTS.md)*
 
 ### Out of Scope
 
@@ -165,4 +165,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-04-02 — v2.0 milestone started*
+*Last updated: 2026-04-06 — Phase 23 complete, v2.0 fully deployed*

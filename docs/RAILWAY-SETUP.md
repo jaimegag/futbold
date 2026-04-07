@@ -6,9 +6,8 @@ Claude cannot automate them because they require Railway dashboard and GitHub UI
 
 Status reference:
 - `.github/workflows/ci.yml` — the automated pipeline that consumes the `RAILWAY_TOKEN` secret created here
-- Decisions: D-01, D-03, D-06, D-07 in `.planning/phases/23-ci-cd-pipeline/23-CONTEXT.md`
 
-## 1. Create GitHub Repository (D-01)
+## 1. Create GitHub Repository
 
 1. Go to https://github.com/new
 2. Owner: your personal account (or org)
@@ -22,7 +21,7 @@ Status reference:
    git push -u origin main
    ```
 
-## 2. Create Railway Project (D-06)
+## 2. Create Railway Project
 
 1. Go to https://railway.app/new
 2. Click **GitHub Repository**
@@ -67,7 +66,7 @@ Status reference:
    - `VITE_TEAM_NAME` — your team name (e.g. `Futbold FC`)
    - `VITE_TEAM_LOGO_URL` — the URL of your team logo
 4. Settings → Networking → Public Networking → add your custom frontend domain (e.g. `futbold.example.com`), port `80` (nginx serves on port 80 per `frontend/Dockerfile`). Railway will display a **CNAME record** and a **TXT record** — add both to your registrar's DNS config. SSL is provisioned automatically once DNS propagates.
-5. Settings → Source → find the connected branch → click **Disconnect** (same as backend, Pattern 4 / D-03).
+5. Settings → Source → find the connected branch → click **Disconnect** (same as backend — GHA's `deploy` job will be the only deploy trigger).
 
 ## 6. Create Railway Project Token (RAILWAY_TOKEN)
 

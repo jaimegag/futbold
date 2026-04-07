@@ -4,6 +4,7 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
 import java.io.IOException;
+import java.net.URISyntaxException;
 import java.nio.file.Files;
 import java.nio.file.Paths;
 import java.time.LocalDate;
@@ -16,9 +17,9 @@ class CsvParserTest {
     private static CsvParser.CsvParseResult result;
 
     @BeforeAll
-    static void loadCsv() throws IOException {
-        List<String> lines = Files.readAllLines(
-                Paths.get("uploads/Game1769265579865.csv"));
+    static void loadCsv() throws IOException, URISyntaxException {
+        var url = CsvParserTest.class.getClassLoader().getResource("csvimport/test-game.csv");
+        List<String> lines = Files.readAllLines(Paths.get(url.toURI()));
         result = CsvParser.parse(lines);
     }
 

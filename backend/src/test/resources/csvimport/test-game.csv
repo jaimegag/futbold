@@ -1,0 +1,87 @@
+Team, Riverbend2016Blue Harbor
+Silver Quarry, Time: 2026-04-18 09:00 , Duration:  50 min, Score: 2:9
+     Name,  Number, Play Time (mins)
+     Anders  ,3,36, LM,10,RB,0,CM,4,LB,21,,  
+        Bram  ,8,50, CM,20,RB,4,GK,25,,  
+        Cato  ,11,0, ,  
+        Felix. M  ,17,29, RM,17,ST,4,CM,6,,  
+        Felix. S  ,,27, LM,27,,  
+        Goran  ,22,43, ST,9,RM,15,CM,18,,  
+        Henrik  ,25,50, GK,25,ST,25,,  
+        Ingmar  ,28,30, RM,6,ST,11,LM,12,,  
+        Joris  ,31,38, LB,28,RM,9,,  
+        Kai  ,35,45, RB,45,,  
+        
+Name,  Play Time (mins), GK,LB,RB,LM,CM,RM,ST, Bench 
+Anders, 36,0,21,0,10,4,0,0,14
+Bram, 50,25,0,4,0,20,0,0,0
+Cato, 0,0,0,0,0,0,0,0,50
+Felix. M, 29,0,0,0,0,6,17,4,21
+Felix. S, 27,0,0,0,27,0,0,0,23
+Goran, 43,0,0,0,0,18,15,9,7
+Henrik, 50,25,0,0,0,0,0,25,0
+Ingmar, 30,0,0,0,12,0,6,11,20
+Joris, 38,0,28,0,0,0,9,0,12
+Kai, 45,0,0,45,0,0,0,0,5
+
+
+Name,GS,MPG,G,AS,GA,+/-
+Name,Game Started,Minutes per Game,Goal,Assist,Goal Allowed,On‑Field Score Differential
+Anders,1,36,0,0,0,-7
+Bram,1,50,0,0,4,-7
+Cato,0,0,0,0,0,0
+Felix. M,1,29,0,1,0,-5
+Goran,1,43,2,0,0,-6
+Henrik,1,50,0,0,5,-7
+Ingmar,0,30,0,0,0,-4
+Joris,1,38,0,0,0,-4
+Kai,1,45,0,0,0,-5
+Felix. S,0,27,0,0,0,-4
+
+
+Starting Lineup 
+LM,Anders, CM,Bram, RM,Felix. M, ST,Goran, GK,Henrik, LB,Joris, RB,Kai
+
+Subs 
+9:34,  Sub: Ingmar IN Felix. M OUT
+9:35,  Swap: Ingmar <-> Goran
+10:37,  Sub: Felix. S IN Anders OUT
+20:39,  Sub: Felix. M IN Ingmar OUT
+20:44,  Sub: Anders IN Kai OUT
+20:45,  Swap: Bram <-> Anders
+25:02,  Swap: Bram <-> Henrik
+25:02,  Swap: Felix. S <-> Anders
+25:02,  Swap: Henrik <-> Felix. M
+25:02,  Sub: Kai IN Felix. M OUT
+25:02,  Sub: Ingmar IN Goran OUT
+25:02,  Sub: Felix. M IN Felix. S OUT
+25:02,  Swap: Anders <-> Joris
+25:02,  Sub: Felix. S IN Joris OUT
+31:54,  Sub: Goran IN Felix. M OUT
+31:57,  Sub: Joris IN Ingmar OUT
+37:51,  Sub: Ingmar IN Felix. S OUT
+41:48,  Sub: Felix. M IN Joris OUT
+46:26,  Sub: Joris IN Anders OUT
+Events 
+1:48 ,  Opp Goal, , , 
+LM,Anders, CM,Bram, RM,Felix. M, ST,Goran, GK,Henrik, LB,Joris, RB,Kai
+14:37 ,  Opp Goal, , , 
+CM,Bram, LM,Felix. S, RM,Goran, GK,Henrik, ST,Ingmar, LB,Joris, RB,Kai
+17:10 ,  Goal, Goran , , 
+CM,Bram, LM,Felix. S, RM,Goran, GK,Henrik, ST,Ingmar, LB,Joris, RB,Kai
+19:09 ,  Opp Goal, , , 
+CM,Bram, LM,Felix. S, RM,Goran, GK,Henrik, ST,Ingmar, LB,Joris, RB,Kai
+21:05 ,  Opp Goal, , , 
+CM,Anders, RB,Bram, ST,Felix. M, LM,Felix. S, RM,Goran, GK,Henrik, LB,Joris
+24:49 ,  Opp Goal, , , 
+CM,Anders, RB,Bram, ST,Felix. M, LM,Felix. S, RM,Goran, GK,Henrik, LB,Joris
+25:37 ,  Opp Goal, , , 
+LB,Anders, GK,Bram, CM,Felix. M, LM,Felix. S, ST,Henrik, RM,Ingmar, RB,Kai
+40:16 ,  Opp Goal, , , 
+LB,Anders, GK,Bram, CM,Goran, ST,Henrik, LM,Ingmar, RM,Joris, RB,Kai
+42:29 ,  Opp Goal, , , 
+LB,Anders, GK,Bram, RM,Felix. M, CM,Goran, ST,Henrik, LM,Ingmar, RB,Kai
+46:10 ,  Opp Goal, , , 
+LB,Anders, GK,Bram, RM,Felix. M, CM,Goran, ST,Henrik, LM,Ingmar, RB,Kai
+49:52 ,  Goal, Goran , Assist: Felix. M , 
+GK,Bram, RM,Felix. M, CM,Goran, ST,Henrik, LM,Ingmar, LB,Joris, RB,Kai

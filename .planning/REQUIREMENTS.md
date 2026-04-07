@@ -21,7 +21,7 @@
 
 - [x] **PIPE-01**: GitHub Actions runs backend tests (unit + Testcontainers integration) on push to main
 - [x] **PIPE-02**: GitHub Actions runs frontend type-check (`tsc --noEmit`), lint, and Vitest on push to main
-- [ ] **PIPE-03**: Railway deploy triggers automatically after all tests pass on main push
+- [x] **PIPE-03**: Railway deploy triggers automatically after all tests pass on main push
 
 ### Testing
 
@@ -54,7 +54,7 @@
 | TEST-01 | Phase 22 | Pending |
 | PIPE-01 | Phase 23 | Complete |
 | PIPE-02 | Phase 23 | Complete |
-| PIPE-03 | Phase 23 | Pending |
+| PIPE-03 | Phase 23 | Complete |
 
 **Coverage:**
 - v2.0 requirements: 10 total
@@ -63,4 +63,4 @@
 
 ---
 *Requirements defined: 2026-04-02*
-*Last updated: 2026-04-02 — traceability filled after roadmap creation*
+*Last updated: 2026-04-06 — PIPE-03 marked complete after phase 23 verification*

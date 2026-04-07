@@ -137,7 +137,7 @@ See `.planning/milestones/v1.6-ROADMAP.md` for full phase details.
 
 - [x] **Phase 21: Docker Containers** — Build and run both services as Docker containers (completed 2026-04-04)
 - [x] **Phase 22: Production Configuration** — Backend prod profile, CORS, frontend API URL, and integration test enablement (completed 2026-04-05)
-- [ ] **Phase 23: CI/CD Pipeline** — GitHub Actions test suite + Railway auto-deploy on main push
+- [x] **Phase 23: CI/CD Pipeline** — GitHub Actions test suite + Railway auto-deploy on main push (completed 2026-04-07)
 
 ## Phase Details
 
@@ -177,7 +177,7 @@ Plans:
   2. The same workflow runs frontend type-check (`tsc --noEmit`), ESLint, and Vitest
   3. Railway deployment triggers automatically after all test jobs pass — a failed test prevents deploy
   4. The deployed app is reachable at the custom frontend domain and the custom api.* domain
-**Plans:** 1/2 plans executed
+**Plans:** 2/2 plans complete
 Plans:
 - [x] 23-01-PLAN.md — Create GHA workflow (ci.yml) and Railway setup runbook
 - [ ] 23-02-PLAN.md — Execute manual Railway + GitHub setup and verify end-to-end deploy
@@ -211,7 +211,7 @@ Plans:
 | 20 — Trading Card View | v1.6 | 2/2 | ✓ Complete | 2026-04-02 |
 | 21 — Docker Containers | v2.0 | 2/2 | Complete    | 2026-04-04 |
 | 22 — Production Configuration | v2.0 | 1/2 | Complete    | 2026-04-05 |
-| 23 — CI/CD Pipeline | v2.0 | 1/2 | In Progress|  |
+| 23 — CI/CD Pipeline | v2.0 | 1/2 | Complete    | 2026-04-07 |
 
 ---
 *Roadmap created: 2026-02-27*

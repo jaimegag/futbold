@@ -19,5 +19,19 @@ export default defineConfig([
       ecmaVersion: 2020,
       globals: globals.browser,
     },
+    rules: {
+      // Allow _-prefixed vars as intentionally unused (e.g. destructuring to omit keys)
+      '@typescript-eslint/no-unused-vars': ['error', {
+        varsIgnorePattern: '^_',
+        argsIgnorePattern: '^_',
+        destructuredArrayIgnorePattern: '^_',
+        ignoreRestSiblings: true,
+      }],
+      // React Compiler rules (react-hooks v7) flag the dialog reset pattern
+      // (useEffect with setState when `open` changes) which is the canonical pattern
+      // in this codebase per CLAUDE.md. These are not errors here.
+      'react-hooks/set-state-in-effect': 'off',
+      'react-hooks/refs': 'off',
+    },
   },
 ])

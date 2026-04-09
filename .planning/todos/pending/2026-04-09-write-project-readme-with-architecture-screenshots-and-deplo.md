@@ -31,6 +31,7 @@ Create `README.md` at the repo root with the following sections:
    - Player card: `docs/images/player-card.png` (user will add)
    - Match view: `docs/images/match-view.png` (user will add)
 8. **CSV import** — one-liner on importing an existing roster via the CSV import feature
+9. **Built with GSD** — one-liner at the bottom noting the project was designed and built using the GSD workflow; mention `.planning/` folder is included in the repo and contains project definition, roadmap, phase plans, and decision log for anyone interested
 
 Note: public player card (`/p/:token`) intentionally excluded — redesign planned next milestone.
 

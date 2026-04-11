@@ -1,6 +1,6 @@
 # Roadmap: Futbold
 
-**Updated:** 2026-04-04
+**Updated:** 2026-04-11
 
 ---
 
@@ -14,7 +14,7 @@
 - ✅ **v1.4 Fixes & Tweaks** — Phases 12–13 (shipped 2026-03-25)
 - ✅ **v1.5 UX Polish & Fixes** — Phases 14–17 + 999.1 (shipped 2026-03-27)
 - ✅ **v1.6 Auth & Stats** — Phases 18–20 (shipped 2026-04-02)
-- 🚧 **v2.0 Production Deployment** — Phases 21–23 (in progress)
+- ✅ **v2.0 Production Deployment** — Phases 21–23 (shipped 2026-04-11)
 
 ---
 
@@ -129,58 +129,19 @@ See `.planning/milestones/v1.6-ROADMAP.md` for full phase details.
 
 </details>
 
----
+<details>
+<summary>✅ v2.0 Production Deployment (Phases 21–23) — SHIPPED 2026-04-11</summary>
 
-### v2.0 Production Deployment (In Progress)
+- [x] Phase 21: Docker Containers — 2/2 plans — completed 2026-04-04
+- [x] Phase 22: Production Configuration — 2/2 plans — completed 2026-04-05
+- [x] Phase 23: CI/CD Pipeline — 2/2 plans — completed 2026-04-07
 
-**Milestone Goal:** Deploy Futbold to Railway with frontend on a custom domain, backend on a custom api.* domain, and a GitHub Actions CI/CD pipeline that runs all tests before deploying.
+**Goal:** Deploy Futbold to Railway with frontend on a custom domain, backend on a custom api.* domain, and a GitHub Actions CI/CD pipeline that runs all tests before deploying.
+**Requirements shipped:** CONT-01, CONT-02, CONT-03, CONF-01, CONF-02, CONF-03, TEST-01, PIPE-01, PIPE-02, PIPE-03
 
-- [x] **Phase 21: Docker Containers** — Build and run both services as Docker containers (completed 2026-04-04)
-- [x] **Phase 22: Production Configuration** — Backend prod profile, CORS, frontend API URL, and integration test enablement (completed 2026-04-05)
-- [x] **Phase 23: CI/CD Pipeline** — GitHub Actions test suite + Railway auto-deploy on main push (completed 2026-04-07)
+See `.planning/milestones/v2.0-ROADMAP.md` for full phase details.
 
-## Phase Details
-
-### Phase 21: Docker Containers
-**Goal**: Both services can be built and run as production-ready Docker containers verified end-to-end locally
-**Depends on**: Phase 20
-**Requirements**: CONT-01, CONT-02, CONT-03
-**Success Criteria** (what must be TRUE):
-  1. `docker build` succeeds for the backend and the resulting image runs a working Spring Boot app
-  2. `docker build` succeeds for the frontend and the resulting image serves the React app via Nginx
-  3. `docker-compose up` brings up both services together and the manager can log in and use the app end-to-end
-**Plans:** 2/2 plans complete
-Plans:
-- [x] 21-01-PLAN.md — Wire frontend API_BASE + credentials and add backend CORS config
-- [x] 21-02-PLAN.md — Create Dockerfiles, nginx.conf, and extend docker-compose.yml
-
-### Phase 22: Production Configuration
-**Goal**: Both services are fully configured for production via environment variables, and integration tests run when Docker is available
-**Depends on**: Phase 21
-**Requirements**: CONF-01, CONF-02, CONF-03, TEST-01
-**Success Criteria** (what must be TRUE):
-  1. Backend started with the prod Spring profile reads `DATABASE_URL`, `MANAGER_USERNAME`, `MANAGER_PASSWORD`, and `ALLOWED_ORIGIN` from environment variables — no secrets in committed config files
-  2. Backend CORS rejects requests from origins not matching `ALLOWED_ORIGIN` in production
-  3. Frontend built with `VITE_API_URL` set to an api.* domain sends all API requests to that domain
-  4. Testcontainers integration tests run (not skipped) when Docker is available in the environment
-**Plans:** 2/2 plans complete
-Plans:
-- [x] 22-01-PLAN.md — Backend prod profile, CORS @Value injection, and local profile default
-- [ ] 22-02-PLAN.md — Enable Testcontainers ITs without Docker skip + verify CONF-03 frontend wiring
-
-### Phase 23: CI/CD Pipeline
-**Goal**: Every push to main runs the full test suite and deploys to Railway automatically if all tests pass
-**Depends on**: Phase 22
-**Requirements**: PIPE-01, PIPE-02, PIPE-03
-**Success Criteria** (what must be TRUE):
-  1. A push to main triggers a GitHub Actions workflow that runs backend unit tests and Testcontainers integration tests
-  2. The same workflow runs frontend type-check (`tsc --noEmit`), ESLint, and Vitest
-  3. Railway deployment triggers automatically after all test jobs pass — a failed test prevents deploy
-  4. The deployed app is reachable at the custom frontend domain and the custom api.* domain
-**Plans:** 2/2 plans complete
-Plans:
-- [x] 23-01-PLAN.md — Create GHA workflow (ci.yml) and Railway setup runbook
-- [ ] 23-02-PLAN.md — Execute manual Railway + GitHub setup and verify end-to-end deploy
+</details>
 
 ---
 
@@ -209,9 +170,9 @@ Plans:
 | 18 — Manager Authentication | v1.6 | 2/2 | ✓ Complete | 2026-03-29 |
 | 19 — Unified Player Detail & Top Performers | v1.6 | 2/2 | ✓ Complete | 2026-03-31 |
 | 20 — Trading Card View | v1.6 | 2/2 | ✓ Complete | 2026-04-02 |
-| 21 — Docker Containers | v2.0 | 2/2 | Complete    | 2026-04-04 |
-| 22 — Production Configuration | v2.0 | 1/2 | Complete    | 2026-04-05 |
-| 23 — CI/CD Pipeline | v2.0 | 1/2 | Complete    | 2026-04-07 |
+| 21 — Docker Containers | v2.0 | 2/2 | ✓ Complete | 2026-04-04 |
+| 22 — Production Configuration | v2.0 | 2/2 | ✓ Complete | 2026-04-05 |
+| 23 — CI/CD Pipeline | v2.0 | 2/2 | ✓ Complete | 2026-04-07 |
 
 ---
 *Roadmap created: 2026-02-27*
@@ -223,4 +184,4 @@ Plans:
 *v1.4 archived: 2026-03-25*
 *v1.5 archived: 2026-03-27 (includes Phase 999.1 backlog)*
 *v1.6 archived: 2026-04-02*
-*v2.0 roadmap added: 2026-04-02*
+*v2.0 archived: 2026-04-11*

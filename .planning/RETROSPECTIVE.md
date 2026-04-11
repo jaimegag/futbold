@@ -380,13 +380,59 @@ Living retrospective — one section per milestone, cross-milestone trends at bo
 
 ---
 
+## Milestone: v2.0 — Production Deployment
+
+**Shipped:** 2026-04-11
+**Phases:** 3 (21–23) | **Plans:** 6 | **Tasks:** 10
+**Timeline:** 2026-04-04 → 2026-04-11 (7 days)
+**Files changed:** 66 | +4,541 / -101 lines
+
+### What Was Built
+
+1. **Docker containers** (Phase 21) — `VITE_API_URL` wired across all frontend API calls; CORS locked to explicit origins; multi-stage Dockerfiles for backend (Maven → JRE) and frontend (Node → Nginx); docker-compose with team branding vars baked in via build args
+2. **Production configuration** (Phase 22) — `application-prod.yml` reads all secrets from env vars (DATABASE_JDBC_URL, ALLOWED_ORIGIN, MANAGER_USERNAME, MANAGER_PASSWORD); fail-fast on missing config; `disabledWithoutDocker` removed; `docker-java.properties` with `api.version=1.40`; TestSecurityConfig @Profile("it") permits all in test context; SecurityConfig @Profile("!it") excluded from IT context; 37 ITs pass
+3. **CI/CD pipeline** (Phase 23) — GitHub Actions 3-job workflow (test-backend ‖ test-frontend → deploy); deploy gated by both test jobs; 9-section Railway setup runbook; both services deployed with custom domains; Railway auto-deploy disabled so GHA is the sole trigger; test-gating verified end-to-end in production
+
+### What Worked
+
+- **Infrastructure phases stayed in tight scope.** 3 phases, 6 plans, no scope creep. Each phase had a clear end state that was easy to verify.
+- **Railway runbook approach.** Documenting every manual step in `docs/RAILWAY-SETUP.md` as the plan was executed turned trial-and-error Railway configuration into a reusable reference. The multiple fix commits during Phase 23 drove runbook corrections, not code changes.
+- **TestSecurityConfig @Profile("it") pattern.** Isolating the permit-all test chain to the IT profile while excluding the real SecurityConfig with `@Profile("!it")` is clean and safe — real security applies to prod/local; ITs get unobstructed access. Zero test changes needed.
+- **docker-java API version pin.** A single-line `api.version=1.40` property in `docker-java.properties` resolved version negotiation failures with Docker Engine 29.3.1. No Testcontainers version upgrade needed.
+
+### What Was Inefficient
+
+- **REQUIREMENTS.md had 2 stale unchecked items at milestone completion.** CONF-03 and TEST-01 were both delivered in Phase 22 but the checkboxes were never updated. The traceability table showed "Pending" for both. Requirement status should be updated in the SUMMARY.md close-out or immediately after plan execution.
+- **Railway UI changed mid-runbook.** The "Deploy from GitHub repo" option was replaced by a GitHub App install flow between when the plan was written and when it was executed. 4 fix commits were needed to keep the runbook accurate. For third-party UIs, runbooks should be written during execution (not upfront) to capture the actual flow.
+- **DATABASE_JDBC_URL interpolation required multiple iterations.** `jdbc:${{Postgres.DATABASE_URL}}` produced a malformed URL; the fix was to use individual PG vars and construct the JDBC URL manually. A 5-minute test of Railway variable interpolation patterns before writing the plan would have caught this.
+
+### Patterns Established
+
+- **`application-prod.yml` reads all config from env vars; fail-fast if missing** — no committed secrets, clear startup failure on misconfiguration. Standard pattern for any future Spring Boot prod profile.
+- **Railway variable interpolation:** `${{Postgres.PGHOST}}`, `${{Postgres.PGPORT}}` etc. — individual vars compose more reliably into JDBC URLs than `${{Postgres.DATABASE_URL}}`
+- **GHA as sole deploy trigger:** Railway auto-deploy disabled on both services; `railway up --service` called from the GHA deploy job after tests pass — clean gate between testing and deployment
+
+### Key Lessons
+
+1. **Close requirement checkboxes at plan execution time, not milestone time.** Stale REQUIREMENTS.md is hard to reconcile at archival. Executor should update the traceability table as the final step of each plan.
+2. **Write runbooks during execution for third-party UIs.** Railway's UI changed between planning and execution. Writing the runbook while doing the steps avoids documenting a UI that no longer exists.
+3. **Test infrastructure config assumptions early.** Railway variable interpolation, docker-java API compatibility, and Testcontainers profile isolation were all non-obvious. Spending 10 minutes verifying these assumptions before planning would have saved several fix-and-retry cycles.
+
+### Cost Observations
+
+- Model mix: sonnet executor throughout (quality profile)
+- Sessions: ~5 sessions (research, discuss, plan, execute ×2, complete-milestone)
+- Notable: Phase 23 required the most iterative runbook corrections (5 fix commits) — all documentation, zero code regressions. The CI/CD work was inherently manual-verification-heavy.
+
+---
+
 ## Cross-Milestone Trends
 
-| Metric | v0.1 | v1.0 | v1.1 | v1.2 | v1.3 | v1.4 | v1.5 | v1.6 |
-|--------|------|------|------|------|------|------|------|------|
-| UAT pass rate (first run) | 8/12 (67%) | n/a | 1 bug caught (LazyInit) | 1 bug caught (LazyInit on new controller) | 2/4 tests had bugs (inverted isHome, missing column header rename) | 3/4 passed; 1 gap (free-text Input bypassing capacity) | Audit caught integration gap (inline type drift) missed by phase verifier | Login fix needed (bcrypt double-encode); trading card 5 post-UAT fix commits |
-| Gap closure plans needed | 3 | 0 | 0 | 0 | 1 (plan 10-02) | 2 (13-03 DB constraint, 13-04 Select dropdown) | 1 (phase 17 — MatchEventTable guest save fix) | 0 |
-| Avg plan duration | ~5 min | ~8 min | ~7 min | ~8 min | ~3 min | ~4 min | ~5 min | ~13 min |
-| Phases | 1 | 3 | 1 | 3 | 3 | 2 | 4 | 3 |
-| Plans | 6 | 20 | 5 | 7 | 4 | 6 | 6 | 6 |
-| Files changed | 78 | 113 | 40 | 73 | 9 | ~15 | 30 | 59 |
+| Metric | v0.1 | v1.0 | v1.1 | v1.2 | v1.3 | v1.4 | v1.5 | v1.6 | v2.0 |
+|--------|------|------|------|------|------|------|------|------|------|
+| UAT pass rate (first run) | 8/12 (67%) | n/a | 1 bug caught (LazyInit) | 1 bug caught (LazyInit on new controller) | 2/4 tests had bugs (inverted isHome, missing column header rename) | 3/4 passed; 1 gap (free-text Input bypassing capacity) | Audit caught integration gap (inline type drift) missed by phase verifier | Login fix needed (bcrypt double-encode); trading card 5 post-UAT fix commits | No UAT — infra milestone; production verification via GHA logs |
+| Gap closure plans needed | 3 | 0 | 0 | 0 | 1 (plan 10-02) | 2 (13-03 DB constraint, 13-04 Select dropdown) | 1 (phase 17 — MatchEventTable guest save fix) | 0 | 0 |
+| Avg plan duration | ~5 min | ~8 min | ~7 min | ~8 min | ~3 min | ~4 min | ~5 min | ~13 min | ~20 min |
+| Phases | 1 | 3 | 1 | 3 | 3 | 2 | 4 | 3 | 3 |
+| Plans | 6 | 20 | 5 | 7 | 4 | 6 | 6 | 6 | 6 |
+| Files changed | 78 | 113 | 40 | 73 | 9 | ~15 | 30 | 59 | 66 |

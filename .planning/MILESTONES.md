@@ -1,5 +1,19 @@
 # Milestones
 
+## v2.0 Production Deployment (Shipped: 2026-04-11)
+
+**Phases completed:** 3 phases, 6 plans, 10 tasks
+
+**Key accomplishments:**
+
+- One-liner:
+- Multi-stage Dockerfiles for Spring Boot + Nginx/React with docker-compose orchestration; team branding vars baked into frontend bundle via Docker build args from root .env
+- One-liner:
+- 37 Testcontainers integration tests pass against Docker Engine 29.3.1 after fixing docker-java API version negotiation and adding IT-profile security bypass
+- Three-job GitHub Actions pipeline (test-backend parallel with test-frontend, deploy gated by both) and a 9-section Railway dashboard runbook covering PIPE-01 and PIPE-02
+
+---
+
 ## v1.6 Auth & Stats (Shipped: 2026-04-02)
 
 **Phases completed:** 3 phases (18–20), 6 plans, 13 tasks

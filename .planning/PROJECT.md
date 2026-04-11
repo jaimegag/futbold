@@ -51,10 +51,13 @@ A manager can run their entire team — roster to results — in one place, with
 - ✓ Trading card view — portrait card with photo, red-scale position badges normalized to player's % range, team logo overlay, jersey number, stats selector (All Time / By Season / By Tournament), available to both manager and external token users — v1.6 (CARD-04, CARD-05, CARD-06, CARD-07)
 - ✓ Backend prod profile reads all secrets from env vars (DATABASE_JDBC_URL, ALLOWED_ORIGIN, MANAGER_USERNAME, MANAGER_PASSWORD) — no committed secrets, fail-fast on missing vars — v2.0 (CONF-01, CONF-02, CONF-03)
 - ✓ Testcontainers integration tests run without skipping when Docker is available; TestSecurityConfig @Profile("it") pattern; 37 ITs pass against Docker Engine 29.3.1 — v2.0 (TEST-01)
+- ✓ Backend and frontend built and run as production Docker containers (multi-stage Dockerfiles: Maven → JRE, Node → Nginx); docker-compose orchestrates full stack locally — v2.0 (CONT-01, CONT-02, CONT-03)
+- ✓ GitHub Actions three-job CI/CD pipeline (test-backend ‖ test-frontend → deploy) runs on every push to main; deploy gated by both test jobs — v2.0 (PIPE-01, PIPE-02, PIPE-03)
+- ✓ App deployed to Railway with custom frontend domain and api.* backend domain; test-gating verified end-to-end in production — v2.0
 
 ### Active
 
-*(all v2.0 requirements validated — see REQUIREMENTS.md)*
+*(no active requirements — planning next milestone)*
 
 ### Out of Scope
 
@@ -68,17 +71,16 @@ A manager can run their entire team — roster to results — in one place, with
 
 ## Context
 
-**Codebase state (v1.6 shipped 2026-04-02, v2.0 in progress):**
-- Spring Boot 3 + React 19 + Postgres 16 + Vite + TanStack Query + shadcn/ui
+**Codebase state (v2.0 shipped 2026-04-11):**
+- Spring Boot 3 + React 19 + Postgres 16 + Vite + TanStack Query + shadcn/ui — deployed to Railway
 - 11 Flyway migrations applied (V1–V11); next migration is V12
-- 59 files changed in v1.6; +7,584 / -63 lines
-- Spring Security added: SecurityConfig + AuthController; session-based auth protecting all `/api/**` (except `/api/player/**`, `/api/files/**`)
-- Unified `/players/:id` route replacing `/p/:token`; dual-auth (session + token) handled client-side in `PlayerDetailPage`
-- `PlayerTradingCard.tsx` — self-contained card component with filter state, TanStack Query fetch, dark gradient layout
-- Vitest configured with jsdom + @ alias; 3 frontend unit tests (cup bracket winner/loser logic)
-- Canonical CRUD pattern: DataTable + Dialog + TanStack Query mutations — used throughout all phases
-- CsvParser is a pure static class with 9 unit tests (TDD); no Docker Desktop on dev machine
-- No Docker Desktop on dev machine; Testcontainers tests skip with `disabledWithoutDocker=true`
+- 66 files changed in v2.0; +4,541 / -101 lines
+- Multi-stage Dockerfiles for backend (Maven → JRE) and frontend (Node → Nginx)
+- `application-prod.yml` reads all secrets from env vars; `application-local.yml` for local dev; `local` is the default active profile
+- GitHub Actions: 3-job workflow (test-backend ‖ test-frontend → deploy); Railway deploys only when both test jobs pass
+- 37 Testcontainers integration tests pass; `disabledWithoutDocker` removed; docker-java API version pinned to 1.40
+- TestSecurityConfig @Profile("it") permits all requests in IT context; production SecurityConfig excluded via @Profile("!it")
+- App live at custom frontend domain and api.* backend domain on Railway (Postgres 16 plugin)
 
 **Primary stats source:** SubTime (third-party app) — each CSV export is one match, contains full event log + player stats including minutes per position.
 
@@ -86,6 +88,7 @@ A manager can run their entire team — roster to results — in one place, with
 - Docker Desktop is available on dev machine — Testcontainers integration tests can run locally
 - Local dev DB via Homebrew postgresql@16 with credentials matching docker-compose.yml
 - Team identity configured via Vite env vars (`VITE_TEAM_NAME`, `VITE_TEAM_LOGO_URL`) in `frontend/.env.local`
+- Railway auto-deploy disabled on both services — GitHub Actions is the sole deploy trigger
 
 ## Constraints
 
@@ -112,7 +115,7 @@ A manager can run their entire team — roster to results — in one place, with
 | ConfirmRequest uses pre-resolved player IDs | Frontend resolves CSV names to IDs before submitting | ✓ Good — cleaner contract; backend doesn't do name re-matching |
 | OPP_GOAL not in EventType enum | Opponent goals tracked via isOwnGoal flag on GOAL events | ✓ Good — simpler enum; correct semantic |
 | round column nullable on matches | Existing matches predate cup bracket; nullable avoids V2 migration issues | ✓ Good — clean backward compat |
-| `disabledWithoutDocker=true` on Testcontainers | Docker not installed on dev machine | — Pending — revisit when CI is set up |
+| `disabledWithoutDocker=true` removed from Testcontainers | Docker Desktop available on dev machine; CI uses Docker via GitHub Actions | ✓ Good — 37 ITs run locally and in CI; v2.0 |
 | Spring Security auth (JWT vs session) | Not needed for v1 token-based player access | ✓ Session-based chosen — InMemoryUserDetailsManager + BCrypt + JSESSIONID; Phase 18 |
 | Custom `HandlerInterceptor` for player token auth (not Spring Security) | Minimal scope; no auth framework overhead for UUID token check | ✓ Good — ships in Phase 5; Spring Security still unconsidered |
 | `FetchType.EAGER` on `PlayerAccessToken.player` | Interceptor runs outside transaction; lazy proxy causes `LazyInitializationException` | ✓ Good — fixed post-execution; token loads always need the player |
@@ -134,18 +137,23 @@ A manager can run their entire team — roster to results — in one place, with
 | `'card-stats'` queryKey prefix for trading card stats query | Avoids TanStack Query cache collision with table view's `['player-detail', 'stats', playerId]` query | ✓ Good — cache isolation; v1.6 |
 | `player.id % PALETTE.length` for photo fallback color on trading card | Trading card has no TanStack Table row; use entity ID instead of row index — consistent with CLAUDE.md index-based rule | ✓ Good — consistent pattern; v1.6 |
 | JPQL `(:param IS NULL OR ...)` pattern for optional filter params | Mirrors existing `findAggregateStats` filter pattern; reuses unfiltered query when both params null | ✓ Good — consistent with existing codebase; v1.6 |
+| Multi-stage Docker builds (Maven → JRE, Node → Nginx) | Minimal runtime images; build tooling not shipped to prod | ✓ Good — standard pattern; backend ~200MB JRE image; v2.0 |
+| `DATABASE_JDBC_URL` via Railway variable interpolation (`${{Postgres.PGHOST}}` etc.) | Direct `jdbc:${{Postgres.DATABASE_URL}}` produces malformed URL; individual vars avoid parsing issues | ✓ Good — reliable env var wiring; v2.0 |
+| Railway auto-deploy disabled; GHA is sole deploy trigger | Prevents untested pushes from reaching production | ✓ Good — test-gating verified in production; v2.0 |
+| docker-java `api.version=1.40` pinned in `docker-java.properties` | Docker Engine 29.3.1 / API 1.48 causes version negotiation failure without explicit pin | ✓ Good — Testcontainers ITs stable in CI; v2.0 |
+| `X-Forwarded-Proto` trusted via `server.forward-headers-strategy=native` | Railway reverse proxy sends https but Spring sees http; trust headers so redirects use correct scheme | ✓ Good — fixes HTTPS redirect loop behind Railway edge; v2.0 |
 
-## Current Milestone: v2.0 Production Deployment
+## Current State: v2.0 Shipped
 
-**Goal:** Deploy Futbold to Railway with frontend on a custom domain, backend on a custom api.* domain, and a GitHub Actions CI/CD pipeline.
+**Shipped 2026-04-11** — App is live in production on Railway.
 
-**Target features:**
-- Dockerfile (backend): multi-stage Maven build → minimal JRE image
-- Dockerfile (frontend): Node build → Nginx static serving
-- Backend prod config: Spring production profile, CORS locked to frontend domain, credentials via env vars
-- Frontend prod config: `VITE_API_URL` env var pointing to api.* custom domain
-- GitHub Actions pipeline: full test suite (unit + Testcontainers integration) + frontend checks → Railway deploy on main push
-- Remove `disabledWithoutDocker=true` from Testcontainers tests (Docker now available)
+- 23 phases complete across v0.1–v2.0
+- Full CI/CD pipeline: every push to main runs tests and deploys automatically if green
+- No known blockers or outstanding tech debt from this milestone
+
+## Next Milestone
+
+*(not yet planned — run `/gsd-new-milestone` to start)*
 
 ## Evolution
 
@@ -165,4 +173,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-04-06 — Phase 23 complete, v2.0 fully deployed*
+*Last updated: 2026-04-11 — v2.0 milestone complete and archived*

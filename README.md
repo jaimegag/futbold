@@ -2,6 +2,12 @@
 
 A web application for a soccer team manager to run their entire team — roster, tournaments, matches, stats, and standings — in one place. Stats flow in automatically from [SubTime](https://www.subtimeapp.com/) CSV exports. Players can view their own stats via a private read-only link.
 
+![Spring Boot](https://img.shields.io/badge/Spring_Boot-3.4-6DB33F?logo=springboot&logoColor=white)
+![Java](https://img.shields.io/badge/Java-21-ED8B00?logo=openjdk&logoColor=white)
+![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16-4169E1?logo=postgresql&logoColor=white)
+![Railway](https://img.shields.io/badge/Deployed_on-Railway-0B0D0E?logo=railway&logoColor=white)
+
 ## Features
 
 - **Roster management** — add, edit, deactivate, and reactivate players with name, jersey number, positions, and photo
@@ -11,12 +17,6 @@ A web application for a soccer team manager to run their entire team — roster,
 - **SubTime CSV import** — import a match export from SubTime to populate stats automatically, with a player-mapping preview and conflict handling before committing
 - **Player cards** — trading card view per player with photo, position badges, jersey number, team logo, and stats selector (All Time / By Season / By Tournament)
 - **Manager auth** — username + password session login protecting all manager routes
-
-![Spring Boot](https://img.shields.io/badge/Spring_Boot-3.4-6DB33F?logo=springboot&logoColor=white)
-![Java](https://img.shields.io/badge/Java-21-ED8B00?logo=openjdk&logoColor=white)
-![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)
-![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16-4169E1?logo=postgresql&logoColor=white)
-![Railway](https://img.shields.io/badge/Deployed_on-Railway-0B0D0E?logo=railway&logoColor=white)
 
 ## Architecture
 

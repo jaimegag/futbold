@@ -1,6 +1,16 @@
 # Futbold
 
-A web application for a soccer team manager to run their entire team — roster, tournaments, matches, stats, and standings — in one place. Stats flow in automatically from [SubTime](https://www.subtime.app/) CSV exports. Players can view their own stats via a private read-only link.
+A web application for a soccer team manager to run their entire team — roster, tournaments, matches, stats, and standings — in one place. Stats flow in automatically from [SubTime](https://www.subtimeapp.com/) CSV exports. Players can view their own stats via a private read-only link.
+
+## Features
+
+- **Roster management** — add, edit, deactivate, and reactivate players with name, jersey number, positions, and photo
+- **Tournaments** — league format (standings table with W/D/L/GD) and cup format (knockout bracket with 3rd-place match support)
+- **Match tracking** — squad selection per match, goal/assist/card/substitution events with minute, and full match stats
+- **Player stats** — goals, assists, and minutes played per position; filterable by tournament or season; top scorer and top assister highlights
+- **SubTime CSV import** — import a match export from SubTime to populate stats automatically, with a player-mapping preview and conflict handling before committing
+- **Player cards** — trading card view per player with photo, position badges, jersey number, team logo, and stats selector (All Time / By Season / By Tournament)
+- **Manager auth** — username + password session login protecting all manager routes
 
 ![Spring Boot](https://img.shields.io/badge/Spring_Boot-3.4-6DB33F?logo=springboot&logoColor=white)
 ![Java](https://img.shields.io/badge/Java-21-ED8B00?logo=openjdk&logoColor=white)
@@ -65,10 +75,10 @@ The stack starts in order: Postgres → backend (port 8080) → frontend (port 8
    brew services start postgresql@16
    ```
 
-2. Run the backend with the `local` profile:
+2. Run the backend:
    ```bash
    cd backend
-   mvn spring-boot:run -Dspring-boot.run.profiles=local
+   mvn spring-boot:run
    ```
 
 3. Run the frontend dev server:
@@ -84,10 +94,6 @@ The stack starts in order: Postgres → backend (port 8080) → frontend (port 8
 ### First Login
 
 The default manager credentials are `admin` / `admin`. To change them, set `MANAGER_USERNAME` and `MANAGER_PASSWORD` environment variables before starting (or edit `docker-compose.yml` for local use).
-
-## CSV Import
-
-Futbold imports match stats directly from SubTime CSV exports — one file per match. After creating a match, go to **Import** on the match detail page, upload the CSV, review the player mapping preview, and confirm. Stats (goals, assists, minutes per position) are populated automatically.
 
 ## Deploy to Railway
 

@@ -57,10 +57,7 @@ A manager can run their entire team — roster to results — in one place, with
 
 ### Active
 
-- [ ] **CI-01**: GitHub Actions workflows target Node.js 24 (no deprecation warnings for checkout, setup-java, setup-node actions)
-- [ ] **UI-01**: Tournament bracket refreshes immediately after adding a round without requiring a browser reload
-- [ ] **UI-02**: Top performers section shows all tied players when multiple players share the top stat value
-- [ ] **UX-01**: Match detail and match edit views are consolidated into a coherent, consistent editing experience
+*(no active requirements — planning next milestone)*
 
 ### Out of Scope
 
@@ -154,15 +151,9 @@ A manager can run their entire team — roster to results — in one place, with
 - Full CI/CD pipeline: every push to main runs tests and deploys automatically if green
 - No known blockers or outstanding tech debt from this milestone
 
-## Current Milestone: v2.1 Fixes & Polish
+## Next Milestone
 
-**Goal:** Fix post-launch issues and polish key UX rough edges in the live app.
-
-**Target features:**
-- Fix GitHub Actions Node.js 20 deprecation warnings (bump action versions to Node.js 24 targets)
-- Fix tournament bracket not refreshing after adding a round (missing query invalidation)
-- Top performers: show all tied players, not just one name
-- Match view UX audit: map what's editable where, decide consolidation vs separation, implement
+*(not yet planned — run `/gsd-new-milestone` to start)*
 
 ## Evolution
 
@@ -182,4 +173,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-04-12 — v2.1 milestone started*
+*Last updated: 2026-04-11 — v2.0 milestone complete and archived*

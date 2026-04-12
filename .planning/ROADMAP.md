@@ -146,7 +146,7 @@ See `.planning/milestones/v2.0-ROADMAP.md` for full phase details.
 
 ---
 
-### 🚧 v2.1 Fixes & Polish (Phases 24–26)
+### v2.1 Fixes & Polish (Phases 24–26)
 
 **Milestone Goal:** Fix post-launch issues and polish key UX rough edges in the live app.
 
@@ -164,7 +164,10 @@ See `.planning/milestones/v2.0-ROADMAP.md` for full phase details.
   1. GitHub Actions workflow runs with no Node.js deprecation warnings for checkout, setup-java, or setup-node actions
   2. After adding a round to a cup tournament, the bracket updates on screen without requiring a manual browser reload
   3. The bracket query invalidation fires on the same user action that creates the round (no extra steps required)
-**Plans**: TBD
+**Plans:** 2 plans
+Plans:
+- [ ] 24-01-PLAN.md — Bump GitHub Actions to Node 24-native versions
+- [ ] 24-02-PLAN.md — Fix bracket query invalidation on match create/edit
 
 ### Phase 25: Top Performers Ties
 **Goal**: The top performers section accurately reflects ties — every player sharing the top value is shown, not just one
@@ -219,7 +222,7 @@ See `.planning/milestones/v2.0-ROADMAP.md` for full phase details.
 | 21 — Docker Containers | v2.0 | 2/2 | ✓ Complete | 2026-04-04 |
 | 22 — Production Configuration | v2.0 | 2/2 | ✓ Complete | 2026-04-05 |
 | 23 — CI/CD Pipeline | v2.0 | 2/2 | ✓ Complete | 2026-04-07 |
-| 24 — CI & Bracket Quick Fixes | v2.1 | 0/TBD | Not started | - |
+| 24 — CI & Bracket Quick Fixes | v2.1 | 0/2 | Not started | - |
 | 25 — Top Performers Ties | v2.1 | 0/TBD | Not started | - |
 | 26 — Match View UX Refactor | v2.1 | 0/TBD | Not started | - |
 

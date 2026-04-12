@@ -45,9 +45,9 @@ Fix post-launch issues and polish key UX rough edges in the live app.
 
 | REQ-ID   | Phase | Status  |
 |----------|-------|---------|
-| CI-01    | —     | Pending |
-| BUG-01   | —     | Pending |
-| PERF-01  | —     | Pending |
-| MATCH-01 | —     | Pending |
-| MATCH-02 | —     | Pending |
-| MATCH-03 | —     | Pending |
+| CI-01    | 24    | Pending |
+| BUG-01   | 24    | Pending |
+| PERF-01  | 25    | Pending |
+| MATCH-01 | 26    | Pending |
+| MATCH-02 | 26    | Pending |
+| MATCH-03 | 26    | Pending |

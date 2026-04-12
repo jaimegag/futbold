@@ -2,12 +2,12 @@
 gsd_state_version: 1.0
 milestone: v2.1
 milestone_name: Fixes & Polish
-status: defining_requirements
-stopped_at: Milestone v2.1 started — defining requirements
+status: ready_to_plan
+stopped_at: Roadmap created — Phase 24 ready to plan
 last_updated: "2026-04-12T00:00:00.000Z"
 last_activity: 2026-04-12
 progress:
-  total_phases: 0
+  total_phases: 3
   completed_phases: 0
   total_plans: 0
   completed_plans: 0
@@ -21,16 +21,18 @@ progress:
 See: .planning/PROJECT.md (updated 2026-04-12)
 
 **Core value:** A manager can run their entire team — roster to results — in one place, with stats flowing in automatically from SubTime CSV exports and available to players without extra work.
-**Current focus:** Defining requirements for v2.1
+**Current focus:** Phase 24 — CI & Bracket Quick Fixes
 
 ---
 
 ## Current Position
 
-Phase: Not started (defining requirements)
-Plan: —
-Status: Defining requirements
-Last activity: 2026-04-12 — Milestone v2.1 started
+Phase: 24 of 26 (CI & Bracket Quick Fixes)
+Plan: — of — in current phase
+Status: Ready to plan
+Last activity: 2026-04-12 — v2.1 roadmap created, Phase 24 ready to plan
+
+Progress: [░░░░░░░░░░] 0%
 
 ---
 
@@ -57,5 +59,5 @@ Last activity: 2026-04-12 — Milestone v2.1 started
 ## Session Continuity
 
 Last session: 2026-04-12
-Stopped at: Milestone v2.1 started
+Stopped at: v2.1 roadmap created — Phase 24 ready to plan
 Resume file: None

@@ -13,19 +13,28 @@ export const MATCHES_KEY = ['matches'] as const;
 export function useCreateMatch() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (dto: CreateMatchDto) => matchesApi.create(dto),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: MATCHES_KEY }),
+    mutationFn: ({ dto }: { dto: CreateMatchDto; tournamentId?: number }) =>
+      matchesApi.create(dto),
+    onSuccess: (_, { tournamentId }) => {
+      queryClient.invalidateQueries({ queryKey: MATCHES_KEY });
+      if (tournamentId) {
+        queryClient.invalidateQueries({ queryKey: ['bracket', tournamentId] });
+      }
+    },
   });
 }
 
 export function useUpdateMatch() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: ({ id, dto }: { id: number; dto: UpdateMatchDto }) =>
+    mutationFn: ({ id, dto }: { id: number; dto: UpdateMatchDto; tournamentId?: number }) =>
       matchesApi.update(id, dto),
-    onSuccess: (_, { id }) => {
+    onSuccess: (_, { id, tournamentId }) => {
       queryClient.invalidateQueries({ queryKey: MATCHES_KEY });
       queryClient.invalidateQueries({ queryKey: ['match', id] });
+      if (tournamentId) {
+        queryClient.invalidateQueries({ queryKey: ['bracket', tournamentId] });
+      }
     },
   });
 }

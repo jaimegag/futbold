@@ -122,9 +122,13 @@ export function MatchForm({ open, onClose, editingMatch }: MatchFormProps) {
     try {
       if (isEdit && editingMatch) {
         const { tournamentId: _tid, ...updateDto } = dto;
-        await updateMutation.mutateAsync({ id: editingMatch.id, dto: updateDto });
+        await updateMutation.mutateAsync({
+          id: editingMatch.id,
+          dto: updateDto,
+          tournamentId: editingMatch.tournamentId ?? dto.tournamentId,
+        });
       } else {
-        await createMutation.mutateAsync(dto);
+        await createMutation.mutateAsync({ dto, tournamentId: dto.tournamentId });
       }
       onClose();
     } catch (err: unknown) {

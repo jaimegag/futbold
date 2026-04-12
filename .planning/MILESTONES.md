@@ -6,11 +6,12 @@
 
 **Key accomplishments:**
 
-- One-liner:
+- Configurable API_BASE via VITE_API_URL prefix on all 7 frontend API files with credentials:include, plus Spring Security CORS allowing http://localhost with credentials for Docker separate-ports topology
 - Multi-stage Dockerfiles for Spring Boot + Nginx/React with docker-compose orchestration; team branding vars baked into frontend bundle via Docker build args from root .env
-- One-liner:
+- Spring prod profile reads DATABASE_JDBC_URL, ALLOWED_ORIGIN, MANAGER_USERNAME, MANAGER_PASSWORD from env vars only — no committed secrets, CORS restricted to injected origin
 - 37 Testcontainers integration tests pass against Docker Engine 29.3.1 after fixing docker-java API version negotiation and adding IT-profile security bypass
 - Three-job GitHub Actions pipeline (test-backend parallel with test-frontend, deploy gated by both) and a 9-section Railway dashboard runbook covering PIPE-01 and PIPE-02
+- End-to-end CI/CD pipeline verified in production — both test jobs pass in parallel, deploy job fires only after tests are green
 
 ---
 

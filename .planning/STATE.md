@@ -2,10 +2,10 @@
 gsd_state_version: 1.0
 milestone: v2.0
 milestone_name: Production Deployment
-status: executing
-stopped_at: Completed 22-production-configuration/22-02-PLAN.md
-last_updated: "2026-04-11T06:09:18.861Z"
-last_activity: 2026-04-11
+status: complete
+stopped_at: v2.0 milestone complete — archived 2026-04-11
+last_updated: "2026-04-12T00:00:00.000Z"
+last_activity: 2026-04-12
 progress:
   total_phases: 3
   completed_phases: 3
@@ -18,21 +18,19 @@ progress:
 
 ## Project Reference
 
-See: .planning/PROJECT.md (updated 2026-04-02)
+See: .planning/PROJECT.md (updated 2026-04-11)
 
 **Core value:** A manager can run their entire team — roster to results — in one place, with stats flowing in automatically from SubTime CSV exports and available to players without extra work.
-**Current focus:** Phase 23 — ci-cd-pipeline
+**Current focus:** Planning next milestone
 
 ---
 
 ## Current Position
 
-Phase: 23
-Plan: Not started
-Status: Executing Phase 23
-Last activity: 2026-04-11
+Status: v2.0 milestone complete — app live in production on Railway
+Last activity: 2026-04-12
 
-Progress: [█████░░░░░] 50% (v2.0 milestone)
+All 23 phases complete across v0.1–v2.0. Ready for next milestone planning.
 
 ---
 
@@ -44,27 +42,20 @@ Progress: [█████░░░░░] 50% (v2.0 milestone)
 
 ## Accumulated Context
 
-- Docker Desktop IS available on dev machine — Testcontainers tests can run locally; `disabledWithoutDocker=true` to be removed in Phase 22
-- Local dev DB via Homebrew postgresql@16
-- Team identity via `VITE_TEAM_NAME` + `VITE_TEAM_LOGO_URL` in `frontend/.env.local`
+- App deployed to Railway: frontend at custom domain, backend at api.* domain, Postgres 16 plugin
+- GitHub Actions CI/CD: 3-job workflow (test-backend ‖ test-frontend → deploy); Railway auto-deploy disabled
+- 37 Testcontainers ITs pass; docker-java api.version=1.40 in docker-java.properties
+- TestSecurityConfig @Profile("it") + SecurityConfig @Profile("!it") pattern for IT isolation
+- Local dev DB via Homebrew postgresql@16; credentials match docker-compose.yml
 - 11 Flyway migrations applied (V1–V11); next migration is V12
-- Spring Security: session-based auth, InMemoryUserDetailsManager + BCrypt, JSESSIONID, 7-day timeout
-- Manager credentials: MANAGER_USERNAME / MANAGER_PASSWORD env vars; local dev default admin/admin
-- CSRF disabled globally; /api/player/** and /api/files/** permitted without auth; all other /api/** require session
-- `/players/:id` is the unified player detail route — manager via session, external via `?token=uuid`
-- Target: Railway.com deployment — frontend custom domain, backend custom api.* domain, Railway Postgres
-- Frontend calls backend via public api.* domain (browser cannot use railway.internal)
-- Existing `docker-compose.yml` present in repo root — for CI/prod reference
-- 21-01 complete: `frontend/src/api/config.ts` created, all API files use `VITE_API_URL`, CORS added to SecurityConfig
-- 22-01 complete: `application-prod.yml` with env-var-only config, CORS `app.allowed-origin` via `@Value`, Spring `prod` profile
-- 22-02 complete: Testcontainers ITs run against Docker Engine 29.3.1 — docker-java.properties api.version=1.40 fix, Testcontainers 1.21.0, @Profile("!it") on SecurityConfig, TestSecurityConfig for IT context; 37 IT tests pass; CONF-03 confirmed
-- Docker Engine 29.3.1 requires API >= 1.40 — `docker-java.properties` with api.version=1.40 in src/test/resources/ fixes Testcontainers compatibility
-- TestSecurityConfig pattern: @Profile("it") permit-all SecurityFilterChain + AuthManager beans; SecurityConfig @Profile("!it") excludes from IT context
+- Spring Security: session-based auth, JSESSIONID, 7-day timeout, BCrypt credentials from env vars
+- Team identity via `VITE_TEAM_NAME` + `VITE_TEAM_LOGO_URL` in `frontend/.env.local`
+- `application-prod.yml` reads DATABASE_JDBC_URL, ALLOWED_ORIGIN, MANAGER_USERNAME, MANAGER_PASSWORD from env vars
 
 ---
 
 ## Session Continuity
 
-Last session: 2026-04-05T03:10:00.000Z
-Stopped at: Completed 22-production-configuration/22-02-PLAN.md
+Last session: 2026-04-12
+Stopped at: v2.0 milestone cleanup complete
 Resume file: None

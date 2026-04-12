@@ -1,36 +1,38 @@
 ---
 gsd_state_version: 1.0
-milestone: v2.0
-milestone_name: Production Deployment
-status: complete
-stopped_at: v2.0 milestone complete — archived 2026-04-11
-last_updated: "2026-04-12T00:00:00.000Z"
-last_activity: 2026-04-12
+milestone: v2.1
+milestone_name: Fixes & Polish
+status: executing
+stopped_at: v2.1 roadmap created — Phase 24 ready to plan
+last_updated: "2026-04-12T05:28:53.181Z"
+last_activity: 2026-04-12 -- Phase 24 planning complete
 progress:
   total_phases: 3
-  completed_phases: 3
-  total_plans: 6
-  completed_plans: 6
-  percent: 100
+  completed_phases: 0
+  total_plans: 2
+  completed_plans: 0
+  percent: 0
 ---
 
 # Project State: Futbold
 
 ## Project Reference
 
-See: .planning/PROJECT.md (updated 2026-04-11)
+See: .planning/PROJECT.md (updated 2026-04-12)
 
 **Core value:** A manager can run their entire team — roster to results — in one place, with stats flowing in automatically from SubTime CSV exports and available to players without extra work.
-**Current focus:** Planning next milestone
+**Current focus:** Phase 24 — CI & Bracket Quick Fixes
 
 ---
 
 ## Current Position
 
-Status: v2.0 milestone complete — app live in production on Railway
-Last activity: 2026-04-12
+Phase: 24 of 26 (CI & Bracket Quick Fixes)
+Plan: — of — in current phase
+Status: Ready to execute
+Last activity: 2026-04-12 -- Phase 24 planning complete
 
-All 23 phases complete across v0.1–v2.0. Ready for next milestone planning.
+Progress: [░░░░░░░░░░] 0%
 
 ---
 
@@ -57,5 +59,5 @@ All 23 phases complete across v0.1–v2.0. Ready for next milestone planning.
 ## Session Continuity
 
 Last session: 2026-04-12
-Stopped at: v2.0 milestone cleanup complete
+Stopped at: v2.1 roadmap created — Phase 24 ready to plan
 Resume file: None

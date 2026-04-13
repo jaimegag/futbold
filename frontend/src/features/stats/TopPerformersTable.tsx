@@ -8,15 +8,31 @@ export function TopPerformersTable({ data }: TopPerformersTableProps) {
   // D-13: hidden when no stats data
   if (data.length === 0) return null;
 
-  // aggregateStats is already sorted by goals desc from backend,
-  // so topScorer = data[0]. For assister, need a sort pass.
-  const topScorer = data[0];
-  const topAssister = [...data].sort((a, b) => b.assists - a.assists)[0];
+  const maxGoals = Math.max(...data.map(d => d.goals));
+  const maxAssists = Math.max(...data.map(d => d.assists));
 
-  const rows = [
-    { category: 'Top Scorer', playerName: topScorer.playerName, value: topScorer.goals },
-    { category: 'Top Assister', playerName: topAssister.playerName, value: topAssister.assists },
-  ];
+  const topScorers = data.filter(d => d.goals === maxGoals);
+  const topAssisters = data.filter(d => d.assists === maxAssists);
+
+  const rows: { category: string; playerName: string; value: number }[] = [];
+
+  if (maxGoals > 0) {
+    rows.push({
+      category: topScorers.length > 1 ? 'Top Scorers' : 'Top Scorer',
+      playerName: topScorers.map(p => p.playerName).join(', '),
+      value: maxGoals,
+    });
+  }
+
+  if (maxAssists > 0) {
+    rows.push({
+      category: topAssisters.length > 1 ? 'Top Assisters' : 'Top Assister',
+      playerName: topAssisters.map(p => p.playerName).join(', '),
+      value: maxAssists,
+    });
+  }
+
+  if (rows.length === 0) return null;
 
   return (
     <div className="mt-6">

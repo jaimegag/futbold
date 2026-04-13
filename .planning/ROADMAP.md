@@ -150,7 +150,7 @@ See `.planning/milestones/v2.0-ROADMAP.md` for full phase details.
 
 **Milestone Goal:** Fix post-launch issues and polish key UX rough edges in the live app.
 
-- [ ] **Phase 24: CI & Bracket Quick Fixes** — Silence CI Node.js deprecation warnings and fix bracket query invalidation
+- [x] **Phase 24: CI & Bracket Quick Fixes** — Silence CI Node.js deprecation warnings and fix bracket query invalidation (completed 2026-04-12)
 - [ ] **Phase 25: Top Performers Ties** — Show all tied players in the top performers section
 - [ ] **Phase 26: Match View UX Refactor** — Consolidate match detail and edit into a coherent editing experience
 
@@ -164,10 +164,10 @@ See `.planning/milestones/v2.0-ROADMAP.md` for full phase details.
   1. GitHub Actions workflow runs with no Node.js deprecation warnings for checkout, setup-java, or setup-node actions
   2. After adding a round to a cup tournament, the bracket updates on screen without requiring a manual browser reload
   3. The bracket query invalidation fires on the same user action that creates the round (no extra steps required)
-**Plans:** 2 plans
+**Plans:** 2/2 plans complete
 Plans:
-- [ ] 24-01-PLAN.md — Bump GitHub Actions to Node 24-native versions
-- [ ] 24-02-PLAN.md — Fix bracket query invalidation on match create/edit
+- [x] 24-01-PLAN.md — Bump GitHub Actions to Node 24-native versions
+- [x] 24-02-PLAN.md — Fix bracket query invalidation on match create/edit
 
 ### Phase 25: Top Performers Ties
 **Goal**: The top performers section accurately reflects ties — every player sharing the top value is shown, not just one
@@ -177,7 +177,9 @@ Plans:
   1. When two or more players share the highest goal count, all tied players appear in the top scorer row
   2. When two or more players share the highest assist count, all tied players appear in the top assister row
   3. When a single player leads with no tie, the display is unchanged from current behavior
-**Plans**: TBD
+**Plans:** 1 plan
+Plans:
+- [ ] 25-01-PLAN.md — Fix tie logic, label pluralization, zero-value row hiding
 **UI hint**: yes
 
 ### Phase 26: Match View UX Refactor
@@ -222,8 +224,8 @@ Plans:
 | 21 — Docker Containers | v2.0 | 2/2 | ✓ Complete | 2026-04-04 |
 | 22 — Production Configuration | v2.0 | 2/2 | ✓ Complete | 2026-04-05 |
 | 23 — CI/CD Pipeline | v2.0 | 2/2 | ✓ Complete | 2026-04-07 |
-| 24 — CI & Bracket Quick Fixes | v2.1 | 0/2 | Not started | - |
-| 25 — Top Performers Ties | v2.1 | 0/TBD | Not started | - |
+| 24 — CI & Bracket Quick Fixes | v2.1 | 2/2 | Complete   | 2026-04-12 |
+| 25 — Top Performers Ties | v2.1 | 0/1 | Planning | - |
 | 26 — Match View UX Refactor | v2.1 | 0/TBD | Not started | - |
 
 ---

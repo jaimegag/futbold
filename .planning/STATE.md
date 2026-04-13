@@ -2,16 +2,16 @@
 gsd_state_version: 1.0
 milestone: v2.1
 milestone_name: Fixes & Polish
-status: executing
-stopped_at: Phase 24 complete — Phase 25 ready to plan
-last_updated: "2026-04-12T05:40:00.000Z"
+status: planning
+stopped_at: Phase 25 context gathered
+last_updated: "2026-04-13T03:22:25.969Z"
 last_activity: 2026-04-12 -- Phase 24 complete (CI actions bumped, bracket invalidation fixed)
 progress:
   total_phases: 3
   completed_phases: 1
   total_plans: 2
   completed_plans: 2
-  percent: 33
+  percent: 100
 ---
 
 # Project State: Futbold
@@ -58,6 +58,6 @@ Progress: [███░░░░░░░] 33%
 
 ## Session Continuity
 
-Last session: 2026-04-12
-Stopped at: v2.1 roadmap created — Phase 24 ready to plan
-Resume file: None
+Last session: 2026-04-13T03:22:25.949Z
+Stopped at: Phase 25 context gathered
+Resume file: .planning/phases/25-top-performers-ties/25-CONTEXT.md

@@ -23,6 +23,7 @@ metrics:
   tasks_completed: 1
   tasks_total: 1
   files_changed: 2
+requirements_completed: [BUG-01]
 ---
 
 # Phase 24 Plan 02: Bracket Query Invalidation on Match Save Summary

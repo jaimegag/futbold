@@ -32,6 +32,9 @@ export default defineConfig([
       // in this codebase per CLAUDE.md. These are not errors here.
       'react-hooks/set-state-in-effect': 'off',
       'react-hooks/refs': 'off',
+      // TanStack Table and React Hook Form are known React Compiler-incompatible libraries.
+      // The compiler already skips memoizing these components automatically — nothing to fix.
+      'react-hooks/incompatible-library': 'off',
     },
   },
 ])

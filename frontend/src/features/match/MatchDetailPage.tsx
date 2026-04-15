@@ -50,12 +50,6 @@ function resultBadge(result: 'W' | 'D' | 'L' | null) {
   );
 }
 
-function statusBadge(status: 'SCHEDULED' | 'COMPLETED' | 'CANCELLED') {
-  const variant =
-    status === 'SCHEDULED' ? 'secondary' : status === 'COMPLETED' ? 'default' : 'outline';
-  return <Badge variant={variant}>{status}</Badge>;
-}
-
 export function MatchDetailPage() {
   const { id } = useParams<{ id: string }>();
   const matchId = Number(id);

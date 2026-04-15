@@ -5,4 +5,4 @@ spring:
     password: futbold
 
 app:
-  allowed-origin: http://localhost
+  allowed-origin: http://localhost:5173,http://localhost

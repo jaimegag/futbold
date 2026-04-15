@@ -1,5 +1,6 @@
 package com.futbold.config;
 
+import java.util.Arrays;
 import java.util.List;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
@@ -29,14 +30,14 @@ public class SecurityConfig {
     private String managerPassword;
 
     @Value("${app.allowed-origin}")
-    private String allowedOrigin;
+    private String allowedOriginRaw;
 
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
         http
             .cors(cors -> cors.configurationSource(request -> {
                 var config = new CorsConfiguration();
-                config.setAllowedOrigins(List.of(allowedOrigin));
+                config.setAllowedOrigins(Arrays.asList(allowedOriginRaw.split(",")));
                 config.setAllowedMethods(List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
                 config.setAllowedHeaders(List.of("*"));
                 config.setAllowCredentials(true);

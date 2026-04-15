@@ -180,8 +180,6 @@ export function MatchDetailPage() {
       <section className="space-y-2">
         <h2 className="text-base font-semibold">Match Info</h2>
         <dl className="grid grid-cols-2 gap-x-8 gap-y-2 text-sm max-w-md">
-          <dt className="text-muted-foreground font-medium">Status</dt>
-          <dd>{statusBadge(match.status)}</dd>
           {match.venue && (
             <>
               <dt className="text-muted-foreground font-medium">Venue</dt>
@@ -203,12 +201,13 @@ export function MatchDetailPage() {
         </dl>
       </section>
 
-      {/* Score & Result */}
-      <section className="space-y-3">
-        <h2 className="text-base font-semibold">Score &amp; Result</h2>
+      {/* Result */}
+      <section className="space-y-4">
+        <h2 className="text-base font-semibold">Result</h2>
 
+        {/* Score display for completed matches */}
         {match.status === 'COMPLETED' && hasScore && (
-          <div className="flex items-center gap-4 mb-3">
+          <div className="flex items-center gap-4">
             <span className="text-4xl font-bold tabular-nums">
               {match.goalsFor} &ndash; {match.goalsAgainst}
             </span>
@@ -216,6 +215,39 @@ export function MatchDetailPage() {
           </div>
         )}
 
+        {/* Status */}
+        <div className="flex items-center gap-3">
+          <Select
+            value={selectedStatus}
+            onValueChange={(v) =>
+              setSelectedStatus(v as 'SCHEDULED' | 'COMPLETED' | 'CANCELLED')
+            }
+          >
+            <SelectTrigger className="w-44">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="SCHEDULED">Scheduled</SelectItem>
+              <SelectItem value="COMPLETED">Completed</SelectItem>
+              <SelectItem value="CANCELLED">Cancelled</SelectItem>
+            </SelectContent>
+          </Select>
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={onUpdateStatus}
+            disabled={updateStatus.isPending}
+          >
+            {updateStatus.isPending ? 'Updating...' : 'Update status'}
+          </Button>
+        </div>
+        {updateStatus.isError && (
+          <p className="text-sm text-destructive">
+            Failed to update status: {updateStatus.error?.message}
+          </p>
+        )}
+
+        {/* Score form */}
         <form onSubmit={handleSubmit(onSaveScore)} className="flex items-end gap-4">
           <div className="space-y-1">
             <Label htmlFor="goalsFor">Goals For</Label>
@@ -253,45 +285,6 @@ export function MatchDetailPage() {
         {updateScore.isError && (
           <p className="text-sm text-destructive">
             Failed to save score: {updateScore.error?.message}
-          </p>
-        )}
-
-        <p className="text-xs text-muted-foreground">
-          Score entry is separate from status — setting Completed does not auto-enter a score.
-        </p>
-      </section>
-
-      {/* Status */}
-      <section className="space-y-3">
-        <h2 className="text-base font-semibold">Status</h2>
-        <div className="flex items-center gap-3">
-          <Select
-            value={selectedStatus}
-            onValueChange={(v) =>
-              setSelectedStatus(v as 'SCHEDULED' | 'COMPLETED' | 'CANCELLED')
-            }
-          >
-            <SelectTrigger className="w-44">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="SCHEDULED">Scheduled</SelectItem>
-              <SelectItem value="COMPLETED">Completed</SelectItem>
-              <SelectItem value="CANCELLED">Cancelled</SelectItem>
-            </SelectContent>
-          </Select>
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={onUpdateStatus}
-            disabled={updateStatus.isPending}
-          >
-            {updateStatus.isPending ? 'Updating...' : 'Update status'}
-          </Button>
-        </div>
-        {updateStatus.isError && (
-          <p className="text-sm text-destructive">
-            Failed to update status: {updateStatus.error?.message}
           </p>
         )}
       </section>

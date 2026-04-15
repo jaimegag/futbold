@@ -9,7 +9,6 @@ import type { Match } from '@/types/match';
 
 export function MatchesPage() {
   const [formOpen, setFormOpen] = useState(false);
-  const [editingMatch, setEditingMatch] = useState<Match | null>(null);
 
   const { data: matches = [], isLoading, error } = useQuery({
     queryKey: MATCHES_KEY,
@@ -17,11 +16,6 @@ export function MatchesPage() {
   });
 
   const deleteMatch = useDeleteMatch();
-
-  const handleEdit = (match: Match) => {
-    setEditingMatch(match);
-    setFormOpen(true);
-  };
 
   const handleDelete = (match: Match) => {
     if (confirm(`Permanently delete match vs "${match.opponent}"? This cannot be undone.`)) {
@@ -31,7 +25,6 @@ export function MatchesPage() {
 
   const handleCloseForm = () => {
     setFormOpen(false);
-    setEditingMatch(null);
   };
 
   if (isLoading) {
@@ -57,21 +50,19 @@ export function MatchesPage() {
             {matches.length} match{matches.length !== 1 ? 'es' : ''}
           </p>
         </div>
-        <Button onClick={() => { setEditingMatch(null); setFormOpen(true); }}>
+        <Button onClick={() => setFormOpen(true)}>
           Add match
         </Button>
       </div>
 
       <MatchTable
         matches={matches}
-        onEdit={handleEdit}
         onDelete={handleDelete}
       />
 
       <MatchForm
         open={formOpen}
         onClose={handleCloseForm}
-        editingMatch={editingMatch}
       />
     </div>
   );

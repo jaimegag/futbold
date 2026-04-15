@@ -54,6 +54,11 @@ A manager can run their entire team — roster to results — in one place, with
 - ✓ Backend and frontend built and run as production Docker containers (multi-stage Dockerfiles: Maven → JRE, Node → Nginx); docker-compose orchestrates full stack locally — v2.0 (CONT-01, CONT-02, CONT-03)
 - ✓ GitHub Actions three-job CI/CD pipeline (test-backend ‖ test-frontend → deploy) runs on every push to main; deploy gated by both test jobs — v2.0 (PIPE-01, PIPE-02, PIPE-03)
 - ✓ App deployed to Railway with custom frontend domain and api.* backend domain; test-gating verified end-to-end in production — v2.0
+- ✓ GitHub Actions CI actions bumped to v5 — no Node.js deprecation warnings in CI output — v2.1 (CI-01)
+- ✓ Bracket query invalidated on match create/edit — bracket auto-refreshes without manual reload — v2.1 (BUG-01)
+- ✓ Top performers table shows all tied players comma-separated, pluralizes labels, hides zero-value rows — v2.1 (PERF-01)
+- ✓ Match editing consolidated to MatchDetailPage — single "Edit match ✎" entry point for metadata; list is view-only — v2.1 (MATCH-01, MATCH-02)
+- ✓ Score and Status sections merged into single inline Result section — no duplicate fields — v2.1 (MATCH-03)
 
 ### Active
 
@@ -71,14 +76,14 @@ A manager can run their entire team — roster to results — in one place, with
 
 ## Context
 
-**Codebase state (v2.0 shipped 2026-04-11):**
+**Codebase state (v2.1 shipped 2026-04-15):**
 - Spring Boot 3 + React 19 + Postgres 16 + Vite + TanStack Query + shadcn/ui — deployed to Railway
 - 11 Flyway migrations applied (V1–V11); next migration is V12
-- 66 files changed in v2.0; +4,541 / -101 lines
+- 37 files changed in v2.1; +3,072 / -146 lines
 - Multi-stage Dockerfiles for backend (Maven → JRE) and frontend (Node → Nginx)
-- `application-prod.yml` reads all secrets from env vars; `application-local.yml` for local dev; `local` is the default active profile
-- GitHub Actions: 3-job workflow (test-backend ‖ test-frontend → deploy); Railway deploys only when both test jobs pass
-- 37 Testcontainers integration tests pass; `disabledWithoutDocker` removed; docker-java API version pinned to 1.40
+- `application-prod.yml` reads all secrets from env vars; `app.allowed-origin` comma-separated for multi-origin CORS
+- GitHub Actions: 3-job workflow (test-backend ‖ test-frontend → deploy); CI actions on v5; no deprecation warnings
+- 37 Testcontainers integration tests pass; docker-java API version pinned to 1.40
 - TestSecurityConfig @Profile("it") permits all requests in IT context; production SecurityConfig excluded via @Profile("!it")
 - App live at custom frontend domain and api.* backend domain on Railway (Postgres 16 plugin)
 
@@ -142,14 +147,17 @@ A manager can run their entire team — roster to results — in one place, with
 | Railway auto-deploy disabled; GHA is sole deploy trigger | Prevents untested pushes from reaching production | ✓ Good — test-gating verified in production; v2.0 |
 | docker-java `api.version=1.40` pinned in `docker-java.properties` | Docker Engine 29.3.1 / API 1.48 causes version negotiation failure without explicit pin | ✓ Good — Testcontainers ITs stable in CI; v2.0 |
 | `X-Forwarded-Proto` trusted via `server.forward-headers-strategy=native` | Railway reverse proxy sends https but Spring sees http; trust headers so redirects use correct scheme | ✓ Good — fixes HTTPS redirect loop behind Railway edge; v2.0 |
+| `app.allowed-origin` accepts comma-separated values | Local dev needs both `localhost:5173` (Vite) and `localhost` (Docker); split in `SecurityConfig` at startup | ✓ Good — single property, no code duplication; v2.1 |
+| Match edit entry point consolidated to MatchDetailPage | Dual entry (list Edit + detail Edit) created confusion; single entry point is predictable | ✓ Good — list is now view-only; MatchForm reused without modification; v2.1 |
+| Score + Status shown inline (side by side) in Result section | Stacked layout felt disconnected; inline groups operational fields logically | ✓ Good — `flex-wrap` handles narrow screens; v2.1 |
 
-## Current State: v2.0 Shipped
+## Current State: v2.1 Shipped
 
-**Shipped 2026-04-11** — App is live in production on Railway.
+**Shipped 2026-04-15** — 26 phases complete across v0.1–v2.1.
 
-- 23 phases complete across v0.1–v2.0
-- Full CI/CD pipeline: every push to main runs tests and deploys automatically if green
-- No known blockers or outstanding tech debt from this milestone
+- CI pipeline runs silently with no deprecation warnings; bracket auto-refreshes after changes
+- Top performers table correctly reflects ties; match editing has a single predictable entry point
+- App live in production on Railway; CI/CD pipeline stable
 
 ## Next Milestone
 
@@ -173,4 +181,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-04-11 — v2.0 milestone complete and archived*
+*Last updated: 2026-04-15 — v2.1 milestone complete and archived*

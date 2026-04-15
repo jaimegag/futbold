@@ -1,5 +1,19 @@
 # Milestones
 
+## v2.1 Fixes & Polish (Shipped: 2026-04-15)
+
+**Phases completed:** 3 phases, 5 plans, 7 tasks
+
+**Key accomplishments:**
+
+- Bumped actions/checkout, setup-java, and setup-node from v4 to v5 across all CI jobs to eliminate Node.js 20 deprecation warnings natively
+- One-liner:
+- TopPerformersTable now shows all tied players comma-separated with pluralized labels and hides zero-value rows
+- Edit match button added to MatchDetailPage header; separate Score & Result and Status sections merged into one Result section
+- Edit button removed from MatchTable row actions and edit state cleaned up in MatchesPage — list is now view-only with Delete; all editing goes through the detail page
+
+---
+
 ## v2.0 Production Deployment (Shipped: 2026-04-11)
 
 **Phases completed:** 3 phases, 6 plans, 10 tasks

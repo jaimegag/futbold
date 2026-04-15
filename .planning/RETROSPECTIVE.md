@@ -426,13 +426,58 @@ Living retrospective — one section per milestone, cross-milestone trends at bo
 
 ---
 
+## Milestone: v2.1 — Fixes & Polish
+
+**Shipped:** 2026-04-15
+**Phases:** 3 | **Plans:** 5 | **Tasks:** 7
+
+### What Was Built
+
+1. CI GitHub Actions bumped to v5 — Node.js 20 deprecation warnings eliminated from all jobs
+2. Bracket query invalidated on match create/edit — view auto-refreshes without manual reload
+3. Top performers table shows all tied players, pluralizes labels, hides zero-value rows
+4. Match detail page has single "Edit match ✎" entry point — MatchForm reused as-is, no duplication
+5. Match list is now view-only (Delete only) — edit path consolidated to detail page
+6. Score and Status merged into one inline Result section — score left, status right
+
+### What Worked
+
+- **Tight scope paid off.** All 3 phases were surgical fixes/refactors with no backend changes. Execution was fast — 4 days for 3 phases.
+- **CONTEXT.md with locked decisions made planning trivial.** Phase 26's discuss-phase produced D-01 through D-06 with enough specificity that the planner had no ambiguity to resolve. Plan checker passed first time.
+- **Reusing MatchForm without modification.** Rather than duplicating or refactoring the form, moving `editingMatch` state to MatchDetailPage was the right call — zero risk, zero duplication.
+- **UAT caught a real layout preference.** Status-above-score was technically correct but felt wrong. The inline layout tweak (2 edits) was caught in the same session — zero rework cycle.
+
+### What Was Inefficient
+
+- **CORS issue blocked UAT.** `allowed-origin: http://localhost` didn't include `:5173` — login failed with no clear error. A misconfigured local dev default wasted time diagnosing what should have been obvious. Multi-origin CORS support should have been set up at Phase 18 (auth).
+- **`application.yml` had a leading space** that broke YAML parsing. Small but avoidable — a linter would catch this instantly.
+- **Milestone audit was stale before completion.** Audit ran at v2.1 start (phases 25–26 not started), so `status: gaps_found` at completion was misleading. Running audit after all phases complete (not before) gives a more useful signal.
+
+### Patterns Established
+
+- `app.allowed-origin` comma-separated for multi-origin CORS — documented in CLAUDE.md-equivalent notes.
+- Match editing: detail page is the canonical hub; list is view-only. This pattern generalises — lists should not be edit entry points.
+
+### Key Lessons
+
+- **Multi-origin CORS for local dev should be set up when auth ships**, not discovered during UAT of a later phase.
+- **Short milestones (3 phases, 4 days) complete cleanly.** No carry-over issues, no stale context. v2.1 scope was well-calibrated.
+- **UAT layout feedback is fast to act on** when the change is a CSS restructure (flex order swap) — don't defer these to a follow-up phase.
+
+### Cost Observations
+
+- Sessions: ~3 (plan+execute per phase, milestone wrap)
+- Notable: Phase 25 and 26 executed in parallel worktrees cleanly — no merge conflicts on disjoint file sets.
+
+---
+
 ## Cross-Milestone Trends
 
-| Metric | v0.1 | v1.0 | v1.1 | v1.2 | v1.3 | v1.4 | v1.5 | v1.6 | v2.0 |
-|--------|------|------|------|------|------|------|------|------|------|
-| UAT pass rate (first run) | 8/12 (67%) | n/a | 1 bug caught (LazyInit) | 1 bug caught (LazyInit on new controller) | 2/4 tests had bugs (inverted isHome, missing column header rename) | 3/4 passed; 1 gap (free-text Input bypassing capacity) | Audit caught integration gap (inline type drift) missed by phase verifier | Login fix needed (bcrypt double-encode); trading card 5 post-UAT fix commits | No UAT — infra milestone; production verification via GHA logs |
-| Gap closure plans needed | 3 | 0 | 0 | 0 | 1 (plan 10-02) | 2 (13-03 DB constraint, 13-04 Select dropdown) | 1 (phase 17 — MatchEventTable guest save fix) | 0 | 0 |
-| Avg plan duration | ~5 min | ~8 min | ~7 min | ~8 min | ~3 min | ~4 min | ~5 min | ~13 min | ~20 min |
-| Phases | 1 | 3 | 1 | 3 | 3 | 2 | 4 | 3 | 3 |
-| Plans | 6 | 20 | 5 | 7 | 4 | 6 | 6 | 6 | 6 |
-| Files changed | 78 | 113 | 40 | 73 | 9 | ~15 | 30 | 59 | 66 |
+| Metric | v0.1 | v1.0 | v1.1 | v1.2 | v1.3 | v1.4 | v1.5 | v1.6 | v2.0 | v2.1 |
+|--------|------|------|------|------|------|------|------|------|------|------|
+| UAT pass rate (first run) | 8/12 (67%) | n/a | 1 bug caught (LazyInit) | 1 bug caught (LazyInit on new controller) | 2/4 tests had bugs (inverted isHome, missing column header rename) | 3/4 passed; 1 gap (free-text Input bypassing capacity) | Audit caught integration gap (inline type drift) missed by phase verifier | Login fix needed (bcrypt double-encode); trading card 5 post-UAT fix commits | No UAT — infra milestone; production verification via GHA logs | 2/3 passed; layout preference (score/status order) caught + fixed inline |
+| Gap closure plans needed | 3 | 0 | 0 | 0 | 1 (plan 10-02) | 2 (13-03 DB constraint, 13-04 Select dropdown) | 1 (phase 17 — MatchEventTable guest save fix) | 0 | 0 | 0 |
+| Avg plan duration | ~5 min | ~8 min | ~7 min | ~8 min | ~3 min | ~4 min | ~5 min | ~13 min | ~20 min | ~10 min |
+| Phases | 1 | 3 | 1 | 3 | 3 | 2 | 4 | 3 | 3 | 3 |
+| Plans | 6 | 20 | 5 | 7 | 4 | 6 | 6 | 6 | 6 | 5 |
+| Files changed | 78 | 113 | 40 | 73 | 9 | ~15 | 30 | 59 | 66 | 37 |

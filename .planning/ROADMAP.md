@@ -15,7 +15,7 @@
 - ✅ **v1.5 UX Polish & Fixes** — Phases 14–17 + 999.1 (shipped 2026-03-27)
 - ✅ **v1.6 Auth & Stats** — Phases 18–20 (shipped 2026-04-02)
 - ✅ **v2.0 Production Deployment** — Phases 21–23 (shipped 2026-04-11)
-- 🚧 **v2.1 Fixes & Polish** — Phases 24–26 (in progress)
+- ✅ **v2.1 Fixes & Polish** — Phases 24–26 (shipped 2026-04-15)
 
 ---
 
@@ -144,58 +144,19 @@ See `.planning/milestones/v2.0-ROADMAP.md` for full phase details.
 
 </details>
 
----
+<details>
+<summary>✅ v2.1 Fixes & Polish (Phases 24–26) — SHIPPED 2026-04-15</summary>
 
-### v2.1 Fixes & Polish (Phases 24–26)
+- [x] Phase 24: CI & Bracket Quick Fixes — 2/2 plans — completed 2026-04-12
+- [x] Phase 25: Top Performers Ties — 1/1 plans — completed 2026-04-13
+- [x] Phase 26: Match View UX Refactor — 2/2 plans — completed 2026-04-15
 
-**Milestone Goal:** Fix post-launch issues and polish key UX rough edges in the live app.
+**Goal:** Fix post-launch issues and polish key UX rough edges in the live app.
+**Requirements shipped:** CI-01, BUG-01, PERF-01, MATCH-01, MATCH-02, MATCH-03
 
-- [x] **Phase 24: CI & Bracket Quick Fixes** — Silence CI Node.js deprecation warnings and fix bracket query invalidation (completed 2026-04-12)
-- [x] **Phase 25: Top Performers Ties** — Show all tied players in the top performers section (completed 2026-04-13)
-- [x] **Phase 26: Match View UX Refactor** — Consolidate match detail and edit into a coherent editing experience (completed 2026-04-15)
+See `.planning/milestones/v2.1-ROADMAP.md` for full phase details.
 
-## Phase Details
-
-### Phase 24: CI & Bracket Quick Fixes
-**Goal**: The CI pipeline runs silently on current Node.js tooling and the bracket view reflects reality immediately after changes
-**Depends on**: Phase 23
-**Requirements**: CI-01, BUG-01
-**Success Criteria** (what must be TRUE):
-  1. GitHub Actions workflow runs with no Node.js deprecation warnings for checkout, setup-java, or setup-node actions
-  2. After adding a round to a cup tournament, the bracket updates on screen without requiring a manual browser reload
-  3. The bracket query invalidation fires on the same user action that creates the round (no extra steps required)
-**Plans:** 2/2 plans complete
-Plans:
-- [x] 24-01-PLAN.md — Bump GitHub Actions to Node 24-native versions
-- [x] 24-02-PLAN.md — Fix bracket query invalidation on match create/edit
-
-### Phase 25: Top Performers Ties
-**Goal**: The top performers section accurately reflects ties — every player sharing the top value is shown, not just one
-**Depends on**: Phase 24
-**Requirements**: PERF-01
-**Success Criteria** (what must be TRUE):
-  1. When two or more players share the highest goal count, all tied players appear in the top scorer row
-  2. When two or more players share the highest assist count, all tied players appear in the top assister row
-  3. When a single player leads with no tie, the display is unchanged from current behavior
-**Plans:** 1/1 plans complete
-Plans:
-- [x] 25-01-PLAN.md — Fix tie logic, label pluralization, zero-value row hiding
-**UI hint**: yes
-
-### Phase 26: Match View UX Refactor
-**Goal**: Editing match information follows a single, predictable model — the manager always knows where to make a change and how
-**Depends on**: Phase 25
-**Requirements**: MATCH-01, MATCH-02, MATCH-03
-**Success Criteria** (what must be TRUE):
-  1. Every editable field in the match view is reachable from one consistent entry point (no fields scattered across detail and edit form with no pattern)
-  2. The chosen editing model (inline, separate form, or hybrid) is documented in a decision record before implementation begins
-  3. After implementation, the match detail and edit experience behaves consistently — no duplicate fields, no fields that appear editable but aren't
-  4. The manager can complete a typical match edit without switching between views unexpectedly
-**Plans:** 2/2 plans complete
-Plans:
-- [x] 26-01-PLAN.md — Add Edit match button to MatchDetailPage + consolidate Result section
-- [x] 26-02-PLAN.md — Remove Edit button from MatchTable and clean up MatchesPage
-**UI hint**: yes
+</details>
 
 ---
 
@@ -227,9 +188,9 @@ Plans:
 | 21 — Docker Containers | v2.0 | 2/2 | ✓ Complete | 2026-04-04 |
 | 22 — Production Configuration | v2.0 | 2/2 | ✓ Complete | 2026-04-05 |
 | 23 — CI/CD Pipeline | v2.0 | 2/2 | ✓ Complete | 2026-04-07 |
-| 24 — CI & Bracket Quick Fixes | v2.1 | 2/2 | Complete   | 2026-04-12 |
-| 25 — Top Performers Ties | v2.1 | 1/1 | Complete    | 2026-04-13 |
-| 26 — Match View UX Refactor | v2.1 | 2/2 | Complete   | 2026-04-15 |
+| 24 — CI & Bracket Quick Fixes | v2.1 | 2/2 | ✓ Complete | 2026-04-12 |
+| 25 — Top Performers Ties | v2.1 | 1/1 | ✓ Complete | 2026-04-13 |
+| 26 — Match View UX Refactor | v2.1 | 2/2 | ✓ Complete | 2026-04-15 |
 
 ---
 *Roadmap created: 2026-02-27*
@@ -242,4 +203,4 @@ Plans:
 *v1.5 archived: 2026-03-27 (includes Phase 999.1 backlog)*
 *v1.6 archived: 2026-04-02*
 *v2.0 archived: 2026-04-11*
-*v2.1 roadmap created: 2026-04-12*
+*v2.1 archived: 2026-04-15*

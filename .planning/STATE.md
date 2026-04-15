@@ -2,15 +2,15 @@
 gsd_state_version: 1.0
 milestone: v2.1
 milestone_name: Fixes & Polish
-status: executing
-stopped_at: Phase 25 context gathered
-last_updated: "2026-04-13T03:48:12.549Z"
-last_activity: 2026-04-13
+status: complete
+stopped_at: v2.1 milestone complete
+last_updated: "2026-04-15T00:00:00.000Z"
+last_activity: 2026-04-15
 progress:
   total_phases: 3
-  completed_phases: 2
-  total_plans: 3
-  completed_plans: 3
+  completed_phases: 3
+  total_plans: 5
+  completed_plans: 5
   percent: 100
 ---
 
@@ -18,21 +18,21 @@ progress:
 
 ## Project Reference
 
-See: .planning/PROJECT.md (updated 2026-04-12)
+See: .planning/PROJECT.md (updated 2026-04-15)
 
 **Core value:** A manager can run their entire team — roster to results — in one place, with stats flowing in automatically from SubTime CSV exports and available to players without extra work.
-**Current focus:** Phase 25 — top-performers-ties
+**Current focus:** v2.1 milestone complete — planning next milestone
 
 ---
 
 ## Current Position
 
-Phase: 26
-Plan: Not started
-Status: Executing Phase 25
-Last activity: 2026-04-13
+Phase: —
+Plan: —
+Status: v2.1 Complete
+Last activity: 2026-04-15
 
-Progress: [███░░░░░░░] 33%
+Progress: [██████████] 100%
 
 ---
 
@@ -48,7 +48,8 @@ Progress: [███░░░░░░░] 33%
 - GitHub Actions CI/CD: 3-job workflow (test-backend ‖ test-frontend → deploy); Railway auto-deploy disabled
 - 37 Testcontainers ITs pass; docker-java api.version=1.40 in docker-java.properties
 - TestSecurityConfig @Profile("it") + SecurityConfig @Profile("!it") pattern for IT isolation
-- Local dev DB via Homebrew postgresql@16; credentials match docker-compose.yml
+- Local dev DB via Homebrew postgresql@16; credentials match docker-compose.yml; also docker-compose.yml for CI/prod
+- `app.allowed-origin` accepts comma-separated values for multi-origin CORS (local: localhost:5173,localhost)
 - 11 Flyway migrations applied (V1–V11); next migration is V12
 - Spring Security: session-based auth, JSESSIONID, 7-day timeout, BCrypt credentials from env vars
 - Team identity via `VITE_TEAM_NAME` + `VITE_TEAM_LOGO_URL` in `frontend/.env.local`
@@ -58,6 +59,6 @@ Progress: [███░░░░░░░] 33%
 
 ## Session Continuity
 
-Last session: 2026-04-13T03:22:25.949Z
-Stopped at: Phase 25 context gathered
-Resume file: .planning/phases/25-top-performers-ties/25-CONTEXT.md
+Last session: 2026-04-15
+Stopped at: v2.1 milestone archived
+Resume: Run `/gsd-new-milestone` to start v2.2 planning

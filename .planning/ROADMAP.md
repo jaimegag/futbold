@@ -152,7 +152,7 @@ See `.planning/milestones/v2.0-ROADMAP.md` for full phase details.
 
 - [x] **Phase 24: CI & Bracket Quick Fixes** — Silence CI Node.js deprecation warnings and fix bracket query invalidation (completed 2026-04-12)
 - [x] **Phase 25: Top Performers Ties** — Show all tied players in the top performers section (completed 2026-04-13)
-- [ ] **Phase 26: Match View UX Refactor** — Consolidate match detail and edit into a coherent editing experience
+- [x] **Phase 26: Match View UX Refactor** — Consolidate match detail and edit into a coherent editing experience (completed 2026-04-15)
 
 ## Phase Details
 
@@ -191,10 +191,10 @@ Plans:
   2. The chosen editing model (inline, separate form, or hybrid) is documented in a decision record before implementation begins
   3. After implementation, the match detail and edit experience behaves consistently — no duplicate fields, no fields that appear editable but aren't
   4. The manager can complete a typical match edit without switching between views unexpectedly
-**Plans:** 2 plans
+**Plans:** 2/2 plans complete
 Plans:
-- [ ] 26-01-PLAN.md — Add Edit match button to MatchDetailPage + consolidate Result section
-- [ ] 26-02-PLAN.md — Remove Edit button from MatchTable and clean up MatchesPage
+- [x] 26-01-PLAN.md — Add Edit match button to MatchDetailPage + consolidate Result section
+- [x] 26-02-PLAN.md — Remove Edit button from MatchTable and clean up MatchesPage
 **UI hint**: yes
 
 ---
@@ -229,7 +229,7 @@ Plans:
 | 23 — CI/CD Pipeline | v2.0 | 2/2 | ✓ Complete | 2026-04-07 |
 | 24 — CI & Bracket Quick Fixes | v2.1 | 2/2 | Complete   | 2026-04-12 |
 | 25 — Top Performers Ties | v2.1 | 1/1 | Complete    | 2026-04-13 |
-| 26 — Match View UX Refactor | v2.1 | 0/2 | Not started | - |
+| 26 — Match View UX Refactor | v2.1 | 2/2 | Complete   | 2026-04-15 |
 
 ---
 *Roadmap created: 2026-02-27*

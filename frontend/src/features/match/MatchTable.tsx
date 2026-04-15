@@ -19,7 +19,6 @@ import type { Match } from '@/types/match';
 
 interface MatchTableProps {
   matches: Match[];
-  onEdit: (match: Match) => void;
   onDelete: (match: Match) => void;
 }
 
@@ -40,7 +39,7 @@ function resultBadgeClass(result: 'W' | 'D' | 'L' | null): string {
 
 const columnHelper = createColumnHelper<Match>();
 
-export function MatchTable({ matches, onEdit, onDelete }: MatchTableProps) {
+export function MatchTable({ matches, onDelete }: MatchTableProps) {
   const [sorting, setSorting] = useState<SortingState>([{ id: 'matchDate', desc: true }]);
   const navigate = useNavigate();
 
@@ -109,13 +108,6 @@ export function MatchTable({ matches, onEdit, onDelete }: MatchTableProps) {
       header: 'Actions',
       cell: ({ row }) => (
         <div className="flex gap-2" onClick={(e) => e.stopPropagation()}>
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => onEdit(row.original)}
-          >
-            Edit
-          </Button>
           <Button
             variant="destructive"
             size="sm"

@@ -1,6 +1,6 @@
 # Roadmap: Futbold
 
-**Updated:** 2026-04-12
+**Updated:** 2026-04-14
 
 ---
 
@@ -191,7 +191,10 @@ Plans:
   2. The chosen editing model (inline, separate form, or hybrid) is documented in a decision record before implementation begins
   3. After implementation, the match detail and edit experience behaves consistently — no duplicate fields, no fields that appear editable but aren't
   4. The manager can complete a typical match edit without switching between views unexpectedly
-**Plans**: TBD
+**Plans:** 2 plans
+Plans:
+- [ ] 26-01-PLAN.md — Add Edit match button to MatchDetailPage + consolidate Result section
+- [ ] 26-02-PLAN.md — Remove Edit button from MatchTable and clean up MatchesPage
 **UI hint**: yes
 
 ---
@@ -226,7 +229,7 @@ Plans:
 | 23 — CI/CD Pipeline | v2.0 | 2/2 | ✓ Complete | 2026-04-07 |
 | 24 — CI & Bracket Quick Fixes | v2.1 | 2/2 | Complete   | 2026-04-12 |
 | 25 — Top Performers Ties | v2.1 | 1/1 | Complete    | 2026-04-13 |
-| 26 — Match View UX Refactor | v2.1 | 0/TBD | Not started | - |
+| 26 — Match View UX Refactor | v2.1 | 0/2 | Not started | - |
 
 ---
 *Roadmap created: 2026-02-27*

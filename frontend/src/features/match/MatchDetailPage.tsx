@@ -5,9 +5,11 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { format, parseISO } from 'date-fns';
+import { Pencil } from 'lucide-react';
 import { matchesApi } from '@/api/matches';
 import { playersApi } from '@/api/players';
 import { useUpdateScore, useUpdateStatus, MATCHES_KEY } from './useMatchMutations';
+import { MatchForm } from './MatchForm';
 import { SquadPicker } from './SquadPicker';
 import { MatchEventTable } from './MatchEventTable';
 import { PlayerStatsTable } from './PlayerStatsTable';
@@ -59,6 +61,7 @@ export function MatchDetailPage() {
   const matchId = Number(id);
   const queryClient = useQueryClient();
 
+  const [formOpen, setFormOpen] = useState(false);
   const [selectedStatus, setSelectedStatus] =
     useState<'SCHEDULED' | 'COMPLETED' | 'CANCELLED'>('SCHEDULED');
 
@@ -161,9 +164,15 @@ export function MatchDetailPage() {
               {format(parseISO(match.matchDate), 'EEEE, MMMM d, yyyy')}
             </p>
           </div>
-          <Badge variant="secondary" className="shrink-0 mt-1">
-            {match.tournamentName}
-          </Badge>
+          <div className="flex items-center gap-2 shrink-0 mt-1">
+            <Button variant="outline" size="sm" onClick={() => setFormOpen(true)}>
+              <Pencil className="h-4 w-4 mr-1.5" />
+              Edit match
+            </Button>
+            <Badge variant="secondary">
+              {match.tournamentName}
+            </Badge>
+          </div>
         </div>
       </div>
 
@@ -314,6 +323,12 @@ export function MatchDetailPage() {
         </p>
         <PlayerStatsTable matchId={matchId} matchStatus={match.status} />
       </section>
+
+      <MatchForm
+        open={formOpen}
+        onClose={() => setFormOpen(false)}
+        editingMatch={match}
+      />
     </div>
   );
 }

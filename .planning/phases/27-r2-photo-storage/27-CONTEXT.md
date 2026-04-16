@@ -14,14 +14,13 @@ Player photos uploaded in prod are stored in Cloudflare R2 and served from R2's 
 ## Implementation Decisions
 
 ### Fallback Trigger
-- **D-01:** R2 activation is credential-driven, not profile-driven. If all four required env vars are present (`R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET_NAME`), use R2. If none are set, fall back to local filesystem.
+- **D-01:** R2 activation is credential-driven, not profile-driven. If all five required env vars are present (`R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET_NAME`, `R2_PUBLIC_URL`), use R2. If none are set, fall back to local filesystem.
 - **D-02:** Partial config (some vars set but not all) must cause a fail-fast error at startup — not a silent fallback. Prevents misconfiguration in prod going unnoticed.
-- **D-03:** Four required R2 env vars: `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET_NAME`. No additional `R2_PUBLIC_URL` var.
+- **D-03:** Five required R2 env vars: `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET_NAME`, `R2_PUBLIC_URL`. The `R2_PUBLIC_URL` is the base public URL pasted from the Cloudflare dashboard (e.g. `https://pub-<hash>.r2.dev` or a custom domain). *(Updated: r2.dev URLs are opaque hashes not constructible from account/bucket.)*
 
 ### URL Storage Format
-- **D-04:** In prod (R2 active), `player.photoUrl` stores the full R2 public URL directly (e.g., `https://{accountId}.r2.cloudflarestorage.com/{bucket}/filename`). Frontend uses it as-is — no resolution step at serve time.
-- **D-05:** The R2 public base URL is constructed from the `R2_ACCOUNT_ID` and `R2_BUCKET_NAME` env vars. No extra env var for the base URL.
-  - **Note for implementer:** Verify the correct R2 public serving URL format. The S3-compatible endpoint (`https://{accountId}.r2.cloudflarestorage.com`) is for uploads; the public serving URL may differ (e.g., the r2.dev subdomain assigned when enabling public access). Researcher/planner must confirm the right URL format to store and whether R2 public bucket access needs to be enabled separately.
+- **D-04:** In prod (R2 active), `player.photoUrl` stores the full R2 public URL directly (e.g., `https://pub-<hash>.r2.dev/filename`). Frontend uses it as-is — no resolution step at serve time.
+- **D-05:** The R2 public base URL comes from the `R2_PUBLIC_URL` env var. `R2StorageService` constructs the stored URL as `R2_PUBLIC_URL.trimEnd('/') + "/" + objectKey`. *(Updated: URL cannot be constructed from R2_ACCOUNT_ID/R2_BUCKET_NAME — r2.dev subdomain is an opaque Cloudflare-assigned hash.)*
 - **D-06:** Local filesystem uploads continue to store `/api/files/photos/filename` (relative path) — no change to existing local behavior.
 
 ### Storage Abstraction

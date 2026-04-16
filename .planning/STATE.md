@@ -2,10 +2,9 @@
 gsd_state_version: 1.0
 milestone: v2.2
 milestone_name: UX & Prod Fixes
-status: active
-stopped_at: roadmap created
-last_updated: "2026-04-15T00:00:00.000Z"
-last_activity: 2026-04-15
+status: Not started
+last_updated: "2026-04-16T03:33:26.536Z"
+last_activity: 2026-04-15 — Roadmap created for v2.2
 progress:
   total_phases: 3
   completed_phases: 0

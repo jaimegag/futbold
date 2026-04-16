@@ -1,6 +1,6 @@
 # Roadmap: Futbold
 
-**Updated:** 2026-04-14
+**Updated:** 2026-04-15
 
 ---
 
@@ -16,6 +16,7 @@
 - ✅ **v1.6 Auth & Stats** — Phases 18–20 (shipped 2026-04-02)
 - ✅ **v2.0 Production Deployment** — Phases 21–23 (shipped 2026-04-11)
 - ✅ **v2.1 Fixes & Polish** — Phases 24–26 (shipped 2026-04-15)
+- **v2.2 UX & Prod Fixes** — Phases 27–29 (active)
 
 ---
 
@@ -158,6 +159,50 @@ See `.planning/milestones/v2.1-ROADMAP.md` for full phase details.
 
 </details>
 
+### v2.2 UX & Prod Fixes (Phases 27–29) — Active
+
+- [ ] **Phase 27: R2 Photo Storage** — Migrate photo uploads from ephemeral container disk to Cloudflare R2 with local filesystem fallback
+- [ ] **Phase 28: Session Auth in Prod** — Fix Edit/Get Link buttons invisible to authenticated managers behind Railway proxy
+- [ ] **Phase 29: Player UI Visual Redesign** — Redesign position breakdown as progress bars and trading card with dynamic CSS gradients
+
+---
+
+## Phase Details
+
+### Phase 27: R2 Photo Storage
+**Goal**: Player photos survive container redeploys — uploaded in prod, served persistently from R2 public URLs; local dev continues using the filesystem
+**Depends on**: Nothing (independent of other v2.2 phases)
+**Requirements**: PHOTO-01, PHOTO-02
+**Success Criteria** (what must be TRUE):
+  1. Manager uploads a photo in production and it is still visible after a Railway service redeploy
+  2. Photo URL served to the frontend is an R2 public URL (not a local `/uploads/` path) in the prod environment
+  3. Manager uploads a photo in local dev (no R2 credentials configured) and it saves to the local filesystem without error
+  4. Existing photo upload form UX is unchanged — no new steps or UI for the manager
+**Plans**: TBD
+
+### Phase 28: Session Auth in Prod
+**Goal**: Authenticated managers see the Edit and Get Link buttons on the player detail page when accessing the live Railway-deployed app
+**Depends on**: Nothing (independent of other v2.2 phases)
+**Requirements**: BUG-02
+**Success Criteria** (what must be TRUE):
+  1. Manager logs in on the live Railway app and navigates to `/players/{id}` — Edit button is visible and functional
+  2. Manager on the live Railway app sees the Get Link button and can generate a player share link
+  3. External token users accessing `/players/{id}?token=uuid` continue to see the read-only view (no regression)
+**Plans**: TBD
+**UI hint**: yes
+
+### Phase 29: Player UI Visual Redesign
+**Goal**: The player detail page and trading card present a visually rich, colorful experience — position breakdown uses horizontal progress bars; trading card uses dynamic CSS gradients and color
+**Depends on**: Nothing (independent of other v2.2 phases)
+**Requirements**: UX-04, CARD-08
+**Success Criteria** (what must be TRUE):
+  1. Position breakdown section on `/players/{id}` shows horizontal bars instead of a table — bar width reflects usage percentage
+  2. Each position bar is colored by usage percentage (higher usage = stronger color)
+  3. Trading card displays dynamic CSS gradients or wave design elements — visually distinct from the current flat layout
+  4. Both redesigns render correctly in the manager view and in the external token (read-only) view
+**Plans**: TBD
+**UI hint**: yes
+
 ---
 
 ## Progress
@@ -191,6 +236,9 @@ See `.planning/milestones/v2.1-ROADMAP.md` for full phase details.
 | 24 — CI & Bracket Quick Fixes | v2.1 | 2/2 | ✓ Complete | 2026-04-12 |
 | 25 — Top Performers Ties | v2.1 | 1/1 | ✓ Complete | 2026-04-13 |
 | 26 — Match View UX Refactor | v2.1 | 2/2 | ✓ Complete | 2026-04-15 |
+| 27 — R2 Photo Storage | v2.2 | 0/? | Not started | — |
+| 28 — Session Auth in Prod | v2.2 | 0/? | Not started | — |
+| 29 — Player UI Visual Redesign | v2.2 | 0/? | Not started | — |
 
 ---
 *Roadmap created: 2026-02-27*

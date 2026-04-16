@@ -3,11 +3,11 @@ gsd_state_version: 1.0
 milestone: v2.2
 milestone_name: UX & Prod Fixes
 status: active
-stopped_at: defining requirements
+stopped_at: roadmap created
 last_updated: "2026-04-15T00:00:00.000Z"
 last_activity: 2026-04-15
 progress:
-  total_phases: 0
+  total_phases: 3
   completed_phases: 0
   total_plans: 0
   completed_plans: 0
@@ -21,16 +21,18 @@ progress:
 See: .planning/PROJECT.md (updated 2026-04-15)
 
 **Core value:** A manager can run their entire team — roster to results — in one place, with stats flowing in automatically from SubTime CSV exports and available to players without extra work.
-**Current focus:** v2.2 UX & Prod Fixes — defining requirements
+**Current focus:** v2.2 UX & Prod Fixes — Phase 27: R2 Photo Storage
 
 ---
 
 ## Current Position
 
-Phase: Not started (defining requirements)
+Phase: 27 — R2 Photo Storage
 Plan: —
-Status: Defining requirements
-Last activity: 2026-04-15 — Milestone v2.2 started
+Status: Not started
+Last activity: 2026-04-15 — Roadmap created for v2.2
+
+Progress: [----------] 0% (0/3 phases)
 
 ---
 
@@ -52,5 +54,13 @@ Last activity: 2026-04-15 — Milestone v2.2 started
 - Spring Security: session-based auth, JSESSIONID, 7-day timeout, BCrypt credentials from env vars
 - Team identity via `VITE_TEAM_NAME` + `VITE_TEAM_LOGO_URL` in `frontend/.env.local`
 - `application-prod.yml` reads DATABASE_JDBC_URL, ALLOWED_ORIGIN, MANAGER_USERNAME, MANAGER_PASSWORD from env vars
-- Photos currently stored on local container filesystem (ephemeral) — prod photos lost on redeploy; v2.2 migrates to blobstore
-- Prod bugs: photo upload never shows (path/Nginx issue + ephemeral FS); Edit/Get Link greyed out in /players/{id} (session cookie behind Railway proxy)
+- Photos currently stored on local container filesystem (ephemeral) — prod photos lost on redeploy; Phase 27 migrates to Cloudflare R2
+- Prod bug: Edit/Get Link buttons invisible in /players/{id} behind Railway proxy — session cookie SameSite/HTTPS/CORS issue; Phase 28 fixes this
+- `server.forward-headers-strategy=native` already set (fixes HTTPS redirect loop) — related but separate from session cookie visibility issue
+- Phase 29 touches both PositionBreakdownTable (replace with progress bars) and TradingCard (CSS gradients/waves)
+
+---
+
+## Session Continuity
+
+Next action: `/gsd-plan-phase 27`

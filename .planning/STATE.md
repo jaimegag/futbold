@@ -1,17 +1,17 @@
 ---
 gsd_state_version: 1.0
-milestone: v2.1
-milestone_name: Fixes & Polish
-status: complete
-stopped_at: v2.1 milestone complete
+milestone: v2.2
+milestone_name: UX & Prod Fixes
+status: active
+stopped_at: defining requirements
 last_updated: "2026-04-15T00:00:00.000Z"
 last_activity: 2026-04-15
 progress:
-  total_phases: 3
-  completed_phases: 3
-  total_plans: 5
-  completed_plans: 5
-  percent: 100
+  total_phases: 0
+  completed_phases: 0
+  total_plans: 0
+  completed_plans: 0
+  percent: 0
 ---
 
 # Project State: Futbold
@@ -21,18 +21,16 @@ progress:
 See: .planning/PROJECT.md (updated 2026-04-15)
 
 **Core value:** A manager can run their entire team — roster to results — in one place, with stats flowing in automatically from SubTime CSV exports and available to players without extra work.
-**Current focus:** v2.1 milestone complete — planning next milestone
+**Current focus:** v2.2 UX & Prod Fixes — defining requirements
 
 ---
 
 ## Current Position
 
-Phase: —
+Phase: Not started (defining requirements)
 Plan: —
-Status: v2.1 Complete
-Last activity: 2026-04-15
-
-Progress: [██████████] 100%
+Status: Defining requirements
+Last activity: 2026-04-15 — Milestone v2.2 started
 
 ---
 
@@ -54,11 +52,5 @@ Progress: [██████████] 100%
 - Spring Security: session-based auth, JSESSIONID, 7-day timeout, BCrypt credentials from env vars
 - Team identity via `VITE_TEAM_NAME` + `VITE_TEAM_LOGO_URL` in `frontend/.env.local`
 - `application-prod.yml` reads DATABASE_JDBC_URL, ALLOWED_ORIGIN, MANAGER_USERNAME, MANAGER_PASSWORD from env vars
-
----
-
-## Session Continuity
-
-Last session: 2026-04-15
-Stopped at: v2.1 milestone archived
-Resume: Run `/gsd-new-milestone` to start v2.2 planning
+- Photos currently stored on local container filesystem (ephemeral) — prod photos lost on redeploy; v2.2 migrates to blobstore
+- Prod bugs: photo upload never shows (path/Nginx issue + ephemeral FS); Edit/Get Link greyed out in /players/{id} (session cookie behind Railway proxy)

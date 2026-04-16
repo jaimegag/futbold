@@ -151,6 +151,16 @@ A manager can run their entire team — roster to results — in one place, with
 | Match edit entry point consolidated to MatchDetailPage | Dual entry (list Edit + detail Edit) created confusion; single entry point is predictable | ✓ Good — list is now view-only; MatchForm reused without modification; v2.1 |
 | Score + Status shown inline (side by side) in Result section | Stacked layout felt disconnected; inline groups operational fields logically | ✓ Good — `flex-wrap` handles narrow screens; v2.1 |
 
+## Current Milestone: v2.2 UX & Prod Fixes
+
+**Goal:** Fix two production-only auth/storage bugs and polish the player-facing UI with visual redesigns.
+
+**Target features:**
+- Photo storage migrated from ephemeral local disk to a blobstore (S3/R2) for persistent, prod-safe photo serving
+- Edit/Get Link buttons visible in prod (session cookie behind Railway proxy — SameSite/HTTPS/CORS issue)
+- Position breakdown redesigned as horizontal progress bars colored by usage percentage
+- Player card redesigned with dynamic CSS gradients/waves and more color
+
 ## Current State: v2.1 Shipped
 
 **Shipped 2026-04-15** — 26 phases complete across v0.1–v2.1.
@@ -158,10 +168,6 @@ A manager can run their entire team — roster to results — in one place, with
 - CI pipeline runs silently with no deprecation warnings; bracket auto-refreshes after changes
 - Top performers table correctly reflects ties; match editing has a single predictable entry point
 - App live in production on Railway; CI/CD pipeline stable
-
-## Next Milestone
-
-*(not yet planned — run `/gsd-new-milestone` to start)*
 
 ## Evolution
 

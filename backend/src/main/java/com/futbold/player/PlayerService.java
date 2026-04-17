@@ -1,7 +1,7 @@
 package com.futbold.player;
 
+import com.futbold.storage.StorageService;
 import lombok.RequiredArgsConstructor;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -11,7 +11,6 @@ import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.io.IOException;
-import java.nio.file.*;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
@@ -22,9 +21,7 @@ import java.util.stream.Collectors;
 public class PlayerService {
 
     private final PlayerRepository playerRepository;
-
-    @Value("${app.upload.dir:uploads/photos}")
-    private String uploadDir;
+    private final StorageService storageService;
 
     public PlayerDto.PlayerResponse findById(Long id) {
         return toResponse(findOrThrow(id));
@@ -105,14 +102,13 @@ public class PlayerService {
         String filename = id + "_" + UUID.randomUUID() + "." + extension;
 
         try {
-            Path target = Paths.get(uploadDir).resolve(filename);
-            Files.createDirectories(target.getParent());
-            Files.copy(file.getInputStream(), target, StandardCopyOption.REPLACE_EXISTING);
+            String photoUrl = storageService.store(filename, file.getInputStream(),
+                file.getSize(), contentType);
+            player.setPhotoUrl(photoUrl);
         } catch (IOException e) {
-            throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Failed to store photo");
+            throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Failed to read uploaded file");
         }
 
-        player.setPhotoUrl("/api/files/photos/" + filename);
         return toResponse(playerRepository.save(player));
     }
 

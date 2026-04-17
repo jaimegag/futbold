@@ -161,7 +161,7 @@ See `.planning/milestones/v2.1-ROADMAP.md` for full phase details.
 
 ### v2.2 UX & Prod Fixes (Phases 27–29) — Active
 
-- [ ] **Phase 27: R2 Photo Storage** — Migrate photo uploads from ephemeral container disk to Cloudflare R2 with local filesystem fallback
+- [x] **Phase 27: R2 Photo Storage** — Migrate photo uploads from ephemeral container disk to Cloudflare R2 with local filesystem fallback (completed 2026-04-17)
 - [ ] **Phase 28: Session Auth in Prod** — Fix Edit/Get Link buttons invisible to authenticated managers behind Railway proxy
 - [ ] **Phase 29: Player UI Visual Redesign** — Redesign position breakdown as progress bars and trading card with dynamic CSS gradients
 
@@ -181,7 +181,7 @@ See `.planning/milestones/v2.1-ROADMAP.md` for full phase details.
 **Plans**: 3 plans
 - [x] 27-01-PLAN.md — Foundations: AWS SDK v2 deps, R2 env-var bindings in YAML, StorageService interface
 - [x] 27-02-PLAN.md — LocalStorageService + R2StorageService + StorageConfig (bean wiring + fail-fast validator) with unit tests
-- [ ] 27-03-PLAN.md — Refactor PlayerService.uploadPhoto to delegate to injected StorageService
+- [x] 27-03-PLAN.md — Refactor PlayerService.uploadPhoto to delegate to injected StorageService
 
 ### Phase 28: Session Auth in Prod
 **Goal**: Authenticated managers see the Edit and Get Link buttons on the player detail page when accessing the live Railway-deployed app
@@ -239,7 +239,7 @@ See `.planning/milestones/v2.1-ROADMAP.md` for full phase details.
 | 24 — CI & Bracket Quick Fixes | v2.1 | 2/2 | ✓ Complete | 2026-04-12 |
 | 25 — Top Performers Ties | v2.1 | 1/1 | ✓ Complete | 2026-04-13 |
 | 26 — Match View UX Refactor | v2.1 | 2/2 | ✓ Complete | 2026-04-15 |
-| 27 — R2 Photo Storage | v2.2 | 2/3 | In Progress|  |
+| 27 — R2 Photo Storage | v2.2 | 3/3 | Complete   | 2026-04-17 |
 | 28 — Session Auth in Prod | v2.2 | 0/? | Not started | — |
 | 29 — Player UI Visual Redesign | v2.2 | 0/? | Not started | — |
 

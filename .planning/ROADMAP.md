@@ -180,7 +180,7 @@ See `.planning/milestones/v2.1-ROADMAP.md` for full phase details.
   4. Existing photo upload form UX is unchanged — no new steps or UI for the manager
 **Plans**: 3 plans
 - [x] 27-01-PLAN.md — Foundations: AWS SDK v2 deps, R2 env-var bindings in YAML, StorageService interface
-- [ ] 27-02-PLAN.md — LocalStorageService + R2StorageService + StorageConfig (bean wiring + fail-fast validator) with unit tests
+- [x] 27-02-PLAN.md — LocalStorageService + R2StorageService + StorageConfig (bean wiring + fail-fast validator) with unit tests
 - [ ] 27-03-PLAN.md — Refactor PlayerService.uploadPhoto to delegate to injected StorageService
 
 ### Phase 28: Session Auth in Prod
@@ -239,7 +239,7 @@ See `.planning/milestones/v2.1-ROADMAP.md` for full phase details.
 | 24 — CI & Bracket Quick Fixes | v2.1 | 2/2 | ✓ Complete | 2026-04-12 |
 | 25 — Top Performers Ties | v2.1 | 1/1 | ✓ Complete | 2026-04-13 |
 | 26 — Match View UX Refactor | v2.1 | 2/2 | ✓ Complete | 2026-04-15 |
-| 27 — R2 Photo Storage | v2.2 | 1/3 | In Progress|  |
+| 27 — R2 Photo Storage | v2.2 | 2/3 | In Progress|  |
 | 28 — Session Auth in Prod | v2.2 | 0/? | Not started | — |
 | 29 — Player UI Visual Redesign | v2.2 | 0/? | Not started | — |
 

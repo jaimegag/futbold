@@ -60,6 +60,9 @@ A manager can run their entire team — roster to results — in one place, with
 - ✓ Match editing consolidated to MatchDetailPage — single "Edit match ✎" entry point for metadata; list is view-only — v2.1 (MATCH-01, MATCH-02)
 - ✓ Score and Status sections merged into single inline Result section — no duplicate fields — v2.1 (MATCH-03)
 
+- ✓ Player photos stored in Cloudflare R2; prod photos survive container redeploys; URL stored as full R2 public URL — v2.2 (PHOTO-01)
+- ✓ Partial R2 config (some but not all 5 env vars) causes fail-fast at startup with clear error — v2.2 (PHOTO-02)
+
 ### Active
 
 *(no active requirements — planning next milestone)*
@@ -150,6 +153,8 @@ A manager can run their entire team — roster to results — in one place, with
 | `app.allowed-origin` accepts comma-separated values | Local dev needs both `localhost:5173` (Vite) and `localhost` (Docker); split in `SecurityConfig` at startup | ✓ Good — single property, no code duplication; v2.1 |
 | Match edit entry point consolidated to MatchDetailPage | Dual entry (list Edit + detail Edit) created confusion; single entry point is predictable | ✓ Good — list is now view-only; MatchForm reused without modification; v2.1 |
 | Score + Status shown inline (side by side) in Result section | Stacked layout felt disconnected; inline groups operational fields logically | ✓ Good — `flex-wrap` handles narrow screens; v2.1 |
+| `StorageService` interface + `LocalStorageService` / `R2StorageService` factory pattern | Credential-driven backend selection at startup without profile switching; partial config fails fast via `SmartInitializingSingleton` | ✓ Good — clean abstraction; zero change to upload UX; v2.2 |
+| `RequestBody.fromBytes()` over `RequestBody.fromInputStream()` in R2StorageService | Spring `MultipartFile.getInputStream()` doesn't support mark/reset; AWS SDK v2 requires it for retries — discovered during UAT | ✓ Good — buffers bytes upfront; eliminates stream re-read error; v2.2 |
 
 ## Current Milestone: v2.2 UX & Prod Fixes
 
@@ -187,4 +192,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-04-15 — v2.1 milestone complete and archived*
+*Last updated: 2026-04-17 — after Phase 27 (r2-photo-storage)*

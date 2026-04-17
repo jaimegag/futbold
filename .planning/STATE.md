@@ -3,35 +3,35 @@ gsd_state_version: 1.0
 milestone: v2.2
 milestone_name: UX & Prod Fixes
 status: executing
-last_updated: "2026-04-17T02:28:27.463Z"
-last_activity: 2026-04-17 -- Phase 27 execution started
+last_updated: "2026-04-17T04:20:27.357Z"
+last_activity: 2026-04-17
 progress:
   total_phases: 3
-  completed_phases: 0
+  completed_phases: 1
   total_plans: 3
-  completed_plans: 0
-  percent: 0
+  completed_plans: 3
+  percent: 100
 ---
 
 # Project State: Futbold
 
 ## Project Reference
 
-See: .planning/PROJECT.md (updated 2026-04-15)
+See: .planning/PROJECT.md (updated 2026-04-17)
 
 **Core value:** A manager can run their entire team — roster to results — in one place, with stats flowing in automatically from SubTime CSV exports and available to players without extra work.
-**Current focus:** Phase 27 — r2-photo-storage
+**Current focus:** Phase 28 — session-auth-in-prod
 
 ---
 
 ## Current Position
 
-Phase: 27 (r2-photo-storage) — EXECUTING
-Plan: 1 of 3
-Status: Executing Phase 27
-Last activity: 2026-04-17 -- Phase 27 execution started
+Phase: 28
+Plan: Not started
+Status: Ready to plan
+Last activity: 2026-04-17
 
-Progress: [----------] 0% (0/3 phases)
+Progress: [███-------] 33% (1/3 phases)
 
 ---
 
@@ -53,7 +53,7 @@ Progress: [----------] 0% (0/3 phases)
 - Spring Security: session-based auth, JSESSIONID, 7-day timeout, BCrypt credentials from env vars
 - Team identity via `VITE_TEAM_NAME` + `VITE_TEAM_LOGO_URL` in `frontend/.env.local`
 - `application-prod.yml` reads DATABASE_JDBC_URL, ALLOWED_ORIGIN, MANAGER_USERNAME, MANAGER_PASSWORD from env vars
-- Photos currently stored on local container filesystem (ephemeral) — prod photos lost on redeploy; Phase 27 migrates to Cloudflare R2
+- Player photos stored in Cloudflare R2 (Phase 27); backend activates R2 when all 5 R2_* env vars present; falls back to local filesystem otherwise; partial config fails fast at startup
 - Prod bug: Edit/Get Link buttons invisible in /players/{id} behind Railway proxy — session cookie SameSite/HTTPS/CORS issue; Phase 28 fixes this
 - `server.forward-headers-strategy=native` already set (fixes HTTPS redirect loop) — related but separate from session cookie visibility issue
 - Phase 29 touches both PositionBreakdownTable (replace with progress bars) and TradingCard (CSS gradients/waves)
@@ -62,4 +62,6 @@ Progress: [----------] 0% (0/3 phases)
 
 ## Session Continuity
 
-Next action: `/gsd-plan-phase 27`
+Last session: 2026-04-17
+Stopped at: Phase 27 complete (UAT 4/4 passed), ready to plan Phase 28
+Resume file: None

@@ -97,6 +97,19 @@
       <artifactId>postgresql</artifactId>
       <scope>test</scope>
     </dependency>
+
+    <!-- AWS SDK v2 S3 client (for Cloudflare R2 upload) -->
+    <dependency>
+      <groupId>software.amazon.awssdk</groupId>
+      <artifactId>s3</artifactId>
+      <version>2.34.0</version>
+    </dependency>
+    <!-- Sync HTTP transport (required for S3Client without Netty) -->
+    <dependency>
+      <groupId>software.amazon.awssdk</groupId>
+      <artifactId>url-connection-client</artifactId>
+      <version>2.34.0</version>
+    </dependency>
   </dependencies>
 
   <dependencyManagement>

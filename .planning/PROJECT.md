@@ -62,6 +62,7 @@ A manager can run their entire team — roster to results — in one place, with
 
 - ✓ Player photos stored in Cloudflare R2; prod photos survive container redeploys; URL stored as full R2 public URL — v2.2 (PHOTO-01)
 - ✓ Partial R2 config (some but not all 5 env vars) causes fail-fast at startup with clear error — v2.2 (PHOTO-02)
+- ✓ Edit and Get Link buttons visible on /players/{id} in prod; JSESSIONID cookie carries SameSite=None; Secure; cross-origin session auth works on Railway — v2.2 (BUG-02)
 
 ### Active
 

@@ -3,6 +3,7 @@ import { useParams, useSearchParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { useAuth } from '@/hooks/useAuth';
 import { playerViewApi } from '@/api/playerView';
+import { playersApi } from '@/api/players';
 import { PlayerViewHeader } from '@/features/player-view/PlayerViewHeader';
 import { StatsTab } from '@/features/player-view/StatsTab';
 import { MatchHistoryTab } from '@/features/player-view/MatchHistoryTab';
@@ -50,11 +51,7 @@ export function PlayerDetailPage() {
   // Full Player object for Edit and GetLink dialogs (manager only)
   const playerQuery = useQuery<Player>({
     queryKey: ['player', playerId],
-    queryFn: () =>
-      fetch(`/api/players/${playerId}`).then(r => {
-        if (!r.ok) throw new Error('Failed to fetch player');
-        return r.json() as Promise<Player>;
-      }),
+    queryFn: () => playersApi.getById(playerId),
     enabled: isManager,
   });
 

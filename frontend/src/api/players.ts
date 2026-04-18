@@ -15,6 +15,9 @@ export const playersApi = {
   getAll: (): Promise<Player[]> =>
     fetch(`${BASE}/players`, { credentials: 'include' }).then(r => handleResponse<Player[]>(r)),
 
+  getById: (id: number): Promise<Player> =>
+    fetch(`${BASE}/players/${id}`, { credentials: 'include' }).then(r => handleResponse<Player>(r)),
+
   create: (dto: CreatePlayerDto): Promise<Player> =>
     fetch(`${BASE}/players`, {
       method: 'POST',

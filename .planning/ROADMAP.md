@@ -191,8 +191,8 @@ See `.planning/milestones/v2.1-ROADMAP.md` for full phase details.
   1. Manager logs in on the live Railway app and navigates to `/players/{id}` — Edit button is visible and functional
   2. Manager on the live Railway app sees the Get Link button and can generate a player share link
   3. External token users accessing `/players/{id}?token=uuid` continue to see the read-only view (no regression)
-**Plans**: TBD
-**UI hint**: yes
+**Plans**: 1 plan
+- [ ] 28-01-PLAN.md — Diagnose SameSite cookie value in prod, add SameSite=None + Secure to application-prod.yml, UAT on Railway
 
 ### Phase 29: Player UI Visual Redesign
 **Goal**: The player detail page and trading card present a visually rich, colorful experience — position breakdown uses horizontal progress bars; trading card uses dynamic CSS gradients and color
@@ -239,8 +239,8 @@ See `.planning/milestones/v2.1-ROADMAP.md` for full phase details.
 | 24 — CI & Bracket Quick Fixes | v2.1 | 2/2 | ✓ Complete | 2026-04-12 |
 | 25 — Top Performers Ties | v2.1 | 1/1 | ✓ Complete | 2026-04-13 |
 | 26 — Match View UX Refactor | v2.1 | 2/2 | ✓ Complete | 2026-04-15 |
-| 27 — R2 Photo Storage | v2.2 | 3/3 | Complete   | 2026-04-17 |
-| 28 — Session Auth in Prod | v2.2 | 0/? | Not started | — |
+| 27 — R2 Photo Storage | v2.2 | 3/3 | Complete    | 2026-04-17 |
+| 28 — Session Auth in Prod | v2.2 | 0/1 | Not started | — |
 | 29 — Player UI Visual Redesign | v2.2 | 0/? | Not started | — |
 
 ---

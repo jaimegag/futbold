@@ -203,7 +203,9 @@ See `.planning/milestones/v2.1-ROADMAP.md` for full phase details.
   2. Each position bar is colored by usage percentage (higher usage = stronger color)
   3. Trading card displays dynamic CSS gradients or wave design elements — visually distinct from the current flat layout
   4. Both redesigns render correctly in the manager view and in the external token (read-only) view
-**Plans**: TBD
+**Plans**: 2 plans
+- [ ] 29-01-PLAN.md — Replace position-breakdown <ul> with PositionBars horizontal bars (UX-04)
+- [ ] 29-02-PLAN.md — Restyle PlayerTradingCard: red gradient, wave divider, gold jersey (CARD-08)
 **UI hint**: yes
 
 ---
@@ -241,7 +243,7 @@ See `.planning/milestones/v2.1-ROADMAP.md` for full phase details.
 | 26 — Match View UX Refactor | v2.1 | 2/2 | ✓ Complete | 2026-04-15 |
 | 27 — R2 Photo Storage | v2.2 | 3/3 | Complete    | 2026-04-17 |
 | 28 — Session Auth in Prod | v2.2 | 1/1 | Complete    | 2026-04-18 |
-| 29 — Player UI Visual Redesign | v2.2 | 0/? | Not started | — |
+| 29 — Player UI Visual Redesign | v2.2 | 0/2 | Planned     | — |
 
 ---
 *Roadmap created: 2026-02-27*

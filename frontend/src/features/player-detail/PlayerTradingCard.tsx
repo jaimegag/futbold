@@ -155,7 +155,7 @@ export function PlayerTradingCard({ playerId, player, token }: PlayerTradingCard
         {/* Info block — frosted frame so badges read against the gradient */}
         <div
           className="px-3 py-2 flex flex-col gap-1 rounded-xl mx-1"
-          style={{ backgroundColor: 'rgba(255,255,255,0.12)' }}
+          style={{ backgroundColor: 'rgba(255,255,255,0.22)' }}
         >
           <h2 className="text-[21px] font-bold text-white text-center">{player.name}</h2>
 
@@ -176,18 +176,19 @@ export function PlayerTradingCard({ playerId, player, token }: PlayerTradingCard
           </div>
         </div>
 
-        {/* Wave divider — lighter bg above so dark wave shape is visible */}
+        {/* Wave divider — two SVG paths fill entire container, no rectangular bg leak */}
         <div className="mt-auto">
-          <div
-            className="relative w-full overflow-hidden"
-            style={{ height: 24, backgroundColor: 'rgb(185,28,28)' }}
-          >
+          <div className="relative w-full overflow-hidden" style={{ height: 24 }}>
             <svg
               viewBox="0 0 320 24"
               preserveAspectRatio="none"
               className="absolute inset-0 w-full h-full"
               aria-hidden="true"
             >
+              <path
+                d="M0,0 L320,0 L320,12 C267,24 213,0 160,12 C107,24 53,0 0,12 Z"
+                fill="rgb(185,28,28)"
+              />
               <path
                 d="M0,12 C53,0 107,24 160,12 C213,0 267,24 320,12 L320,24 L0,24 Z"
                 fill="rgb(69,10,10)"

@@ -1,4 +1,5 @@
 import type { StatsResponse } from '@/api/playerView';
+import { PositionBars } from './PositionBars';
 
 export function StatsTab({ data }: { data: StatsResponse }) {
   return (
@@ -16,21 +17,7 @@ export function StatsTab({ data }: { data: StatsResponse }) {
           </div>
         ))}
       </div>
-      {data.positionBreakdown.length > 0 ? (
-        <div>
-          <h3 className="text-sm font-medium mb-2">Position Breakdown</h3>
-          <ul className="space-y-1">
-            {data.positionBreakdown.map(({ position, minutes }) => (
-              <li key={position} className="flex justify-between text-sm">
-                <span>{position}</span>
-                <span className="text-muted-foreground">{minutes} min</span>
-              </li>
-            ))}
-          </ul>
-        </div>
-      ) : (
-        <p className="text-sm text-muted-foreground">No position data recorded.</p>
-      )}
+      <PositionBars positionBreakdown={data.positionBreakdown} />
     </div>
   );
 }

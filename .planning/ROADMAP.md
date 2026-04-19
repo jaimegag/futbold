@@ -163,7 +163,7 @@ See `.planning/milestones/v2.1-ROADMAP.md` for full phase details.
 
 - [x] **Phase 27: R2 Photo Storage** — Migrate photo uploads from ephemeral container disk to Cloudflare R2 with local filesystem fallback (completed 2026-04-17)
 - [x] **Phase 28: Session Auth in Prod** — Fix Edit/Get Link buttons invisible to authenticated managers behind Railway proxy (completed 2026-04-18)
-- [ ] **Phase 29: Player UI Visual Redesign** — Redesign position breakdown as progress bars and trading card with dynamic CSS gradients
+- [x] **Phase 29: Player UI Visual Redesign** — Redesign position breakdown as progress bars and trading card with dynamic CSS gradients (completed 2026-04-19)
 
 ---
 
@@ -204,8 +204,8 @@ See `.planning/milestones/v2.1-ROADMAP.md` for full phase details.
   3. Trading card displays dynamic CSS gradients or wave design elements — visually distinct from the current flat layout
   4. Both redesigns render correctly in the manager view and in the external token (read-only) view
 **Plans**: 2 plans
-- [ ] 29-01-PLAN.md — Replace position-breakdown <ul> with PositionBars horizontal bars (UX-04)
-- [ ] 29-02-PLAN.md — Restyle PlayerTradingCard: red gradient, wave divider, gold jersey (CARD-08)
+- [x] 29-01-PLAN.md — Replace position-breakdown <ul> with PositionBars horizontal bars (UX-04)
+- [x] 29-02-PLAN.md — Restyle PlayerTradingCard: red gradient, wave divider, gold jersey (CARD-08)
 **UI hint**: yes
 
 ---
@@ -243,7 +243,7 @@ See `.planning/milestones/v2.1-ROADMAP.md` for full phase details.
 | 26 — Match View UX Refactor | v2.1 | 2/2 | ✓ Complete | 2026-04-15 |
 | 27 — R2 Photo Storage | v2.2 | 3/3 | Complete    | 2026-04-17 |
 | 28 — Session Auth in Prod | v2.2 | 1/1 | Complete    | 2026-04-18 |
-| 29 — Player UI Visual Redesign | v2.2 | 0/2 | Planned     | — |
+| 29 — Player UI Visual Redesign | v2.2 | 2/2 | Complete   | 2026-04-19 |
 
 ---
 *Roadmap created: 2026-02-27*

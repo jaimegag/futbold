@@ -173,8 +173,22 @@ export function PlayerTradingCard({ playerId, player, token }: PlayerTradingCard
           </div>
         </div>
 
-        {/* Divider */}
-        <div className="border-t border-slate-300 mx-2 mt-auto" />
+        {/* Wave divider */}
+        <div className="mt-auto">
+          <div className="relative w-full overflow-hidden" style={{ height: 24 }}>
+            <svg
+              viewBox="0 0 320 24"
+              preserveAspectRatio="none"
+              className="absolute inset-0 w-full h-full"
+              aria-hidden="true"
+            >
+              <path
+                d="M0,12 C53,0 107,24 160,12 C213,0 267,24 320,12 L320,24 L0,24 Z"
+                fill="rgb(69,10,10)"
+              />
+            </svg>
+          </div>
+        </div>
 
         {/* Stats row: GLS | AST | GP */}
         <div className="flex justify-around px-2 py-3" style={{ backgroundColor: 'rgb(69,10,10)' }}>

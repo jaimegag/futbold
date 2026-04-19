@@ -152,11 +152,14 @@ export function PlayerTradingCard({ playerId, player, token }: PlayerTradingCard
           </div>
         </div>
 
-        {/* Info block */}
-        <div className="px-2 py-2 flex flex-col gap-1">
+        {/* Info block — frosted frame so badges read against the gradient */}
+        <div
+          className="px-3 py-2 flex flex-col gap-1 rounded-xl mx-1"
+          style={{ backgroundColor: 'rgba(255,255,255,0.12)' }}
+        >
           <h2 className="text-[21px] font-bold text-white text-center">{player.name}</h2>
 
-          {/* Fix 3: Position badges with red-scale gradient — higher % = darker red */}
+          {/* Position badges with red-scale gradient — higher % = darker red */}
           <div className="flex flex-wrap gap-1 mt-1 justify-center">
             {badges.length > 0 ? badges.map(b => (
               <span
@@ -173,9 +176,12 @@ export function PlayerTradingCard({ playerId, player, token }: PlayerTradingCard
           </div>
         </div>
 
-        {/* Wave divider */}
+        {/* Wave divider — lighter bg above so dark wave shape is visible */}
         <div className="mt-auto">
-          <div className="relative w-full overflow-hidden" style={{ height: 24 }}>
+          <div
+            className="relative w-full overflow-hidden"
+            style={{ height: 24, backgroundColor: 'rgb(185,28,28)' }}
+          >
             <svg
               viewBox="0 0 320 24"
               preserveAspectRatio="none"

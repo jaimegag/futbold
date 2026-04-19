@@ -112,8 +112,11 @@ export function PlayerTradingCard({ playerId, player, token }: PlayerTradingCard
         )}
       </div>
 
-      {/* Card container — light background so red badges pop, decorative border */}
-      <div className="w-full max-w-xs mx-auto rounded-2xl overflow-hidden border-4 border-slate-500 bg-gradient-to-br from-slate-100 to-slate-200 shadow-2xl aspect-[3/4] flex flex-col text-slate-900 p-3">
+      {/* Card container — red gradient background */}
+      <div
+        className="w-full max-w-xs mx-auto rounded-2xl overflow-hidden border-4 border-red-900 shadow-2xl aspect-[3/4] flex flex-col text-white p-3"
+        style={{ background: 'linear-gradient(135deg, rgb(185,28,28) 0%, rgb(69,10,10) 100%)' }}
+      >
         {/* Fix 5: Photo area — header with team logo (upper-left), jersey number (upper-right), photo circle centered */}
         <div className="relative flex items-center justify-center mb-2 pt-1">
           {/* Team logo — upper left, clipped to circle to hide white-background corners */}
@@ -127,11 +130,14 @@ export function PlayerTradingCard({ playerId, player, token }: PlayerTradingCard
             </div>
           )}
           {/* Jersey number — upper right */}
-          <span className="absolute right-0 top-0 text-lg font-black text-slate-700 leading-none">
+          <span
+            className="absolute right-0 top-0 text-lg font-black leading-none"
+            style={{ color: 'rgb(234,179,8)' }}
+          >
             #{player.jerseyNumber}
           </span>
           {/* Photo: rounded square with initials fallback */}
-          <div className="w-36 h-36 rounded-xl overflow-hidden border-2 border-slate-400 mt-4 flex-shrink-0">
+          <div className="w-36 h-36 rounded-xl overflow-hidden border-2 border-red-300 mt-4 flex-shrink-0">
             {player.photoUrl ? (
               <img
                 src={player.photoUrl}
@@ -148,7 +154,7 @@ export function PlayerTradingCard({ playerId, player, token }: PlayerTradingCard
 
         {/* Info block */}
         <div className="px-2 py-2 flex flex-col gap-1">
-          <h2 className="text-[21px] font-bold text-slate-900 text-center">{player.name}</h2>
+          <h2 className="text-[21px] font-bold text-white text-center">{player.name}</h2>
 
           {/* Fix 3: Position badges with red-scale gradient — higher % = darker red */}
           <div className="flex flex-wrap gap-1 mt-1 justify-center">
@@ -156,30 +162,44 @@ export function PlayerTradingCard({ playerId, player, token }: PlayerTradingCard
               <span
                 key={b.position}
                 className="text-xs font-bold px-2 py-0.5 rounded-full"
-                style={redBadgeStyle(pctRange === 0 ? 1 : (b.pct - pctMin) / pctRange)}
+                style={redBadgeStyle(Math.max(0.15, pctRange === 0 ? 1 : (b.pct - pctMin) / pctRange))}
                 aria-label={`${b.position} ${b.pct}% of minutes`}
               >
                 {b.position} {b.pct}%
               </span>
             )) : (
-              <span className="text-xs text-slate-400">No match data yet</span>
+              <span className="text-xs text-red-200">No match data yet</span>
             )}
           </div>
         </div>
 
-        {/* Divider */}
-        <div className="border-t border-slate-300 mx-2 mt-auto" />
+        {/* Wave divider */}
+        <div className="mt-auto">
+          <div className="relative w-full overflow-hidden" style={{ height: 24 }}>
+            <svg
+              viewBox="0 0 320 24"
+              preserveAspectRatio="none"
+              className="absolute inset-0 w-full h-full"
+              aria-hidden="true"
+            >
+              <path
+                d="M0,12 C53,0 107,24 160,12 C213,0 267,24 320,12 L320,24 L0,24 Z"
+                fill="rgb(69,10,10)"
+              />
+            </svg>
+          </div>
+        </div>
 
         {/* Stats row: GLS | AST | GP */}
-        <div className="flex justify-around px-2 py-3">
+        <div className="flex justify-around px-2 py-3" style={{ backgroundColor: 'rgb(69,10,10)' }}>
           {[
             { label: 'GLS', value: isLoading ? '\u2014' : (cardStats?.goals ?? 0) },
             { label: 'AST', value: isLoading ? '\u2014' : (cardStats?.assists ?? 0) },
             { label: 'GP', value: isLoading ? '\u2014' : (cardStats?.appearances ?? 0) },
           ].map(stat => (
             <div key={stat.label} className="flex flex-col items-center gap-1" role="group" aria-label={`${stat.label}: ${stat.value}`}>
-              <span className="text-2xl font-bold text-slate-900">{stat.value}</span>
-              <span className="text-xs font-bold text-slate-500 uppercase tracking-wide">{stat.label}</span>
+              <span className="text-2xl font-bold text-white">{stat.value}</span>
+              <span className="text-xs font-bold text-red-200 uppercase tracking-wide">{stat.label}</span>
             </div>
           ))}
         </div>

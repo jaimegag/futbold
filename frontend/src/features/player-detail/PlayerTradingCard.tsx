@@ -152,10 +152,10 @@ export function PlayerTradingCard({ playerId, player, token }: PlayerTradingCard
           </div>
         </div>
 
-        {/* Info block — frosted frame so badges read against the gradient */}
+        {/* Info block — solid lighter-red frame so badges read against the gradient */}
         <div
           className="px-3 py-2 flex flex-col gap-1 rounded-xl mx-1"
-          style={{ backgroundColor: 'rgba(255,255,255,0.22)' }}
+          style={{ backgroundColor: 'rgb(185,28,28)' }}
         >
           <h2 className="text-[21px] font-bold text-white text-center">{player.name}</h2>
 
@@ -176,29 +176,20 @@ export function PlayerTradingCard({ playerId, player, token }: PlayerTradingCard
           </div>
         </div>
 
-        {/* Wave divider — two SVG paths fill entire container, no rectangular bg leak */}
-        <div className="mt-auto">
-          <div className="relative w-full overflow-hidden" style={{ height: 24 }}>
-            <svg
-              viewBox="0 0 320 24"
-              preserveAspectRatio="none"
-              className="absolute inset-0 w-full h-full"
-              aria-hidden="true"
-            >
-              <path
-                d="M0,0 L320,0 L320,12 C267,24 213,0 160,12 C107,24 53,0 0,12 Z"
-                fill="rgb(185,28,28)"
-              />
-              <path
-                d="M0,12 C53,0 107,24 160,12 C213,0 267,24 320,12 L320,24 L0,24 Z"
-                fill="rgb(69,10,10)"
-              />
-            </svg>
-          </div>
-        </div>
-
-        {/* Stats row: GLS | AST | GP */}
-        <div className="flex justify-around px-2 py-3" style={{ backgroundColor: 'rgb(69,10,10)' }}>
+        {/* Stats row with wave top — SVG sits at top of stats div, no wrapper needed */}
+        <div className="mt-auto" style={{ backgroundColor: 'rgb(69,10,10)' }}>
+          <svg
+            viewBox="0 0 320 24"
+            preserveAspectRatio="none"
+            aria-hidden="true"
+            style={{ display: 'block', width: '100%', height: 24 }}
+          >
+            <path
+              d="M0,24 L0,12 C53,0 107,24 160,12 C213,0 267,24 320,12 L320,24 Z"
+              fill="rgb(69,10,10)"
+            />
+          </svg>
+        <div className="flex justify-around px-2 py-3">
           {[
             { label: 'GLS', value: isLoading ? '\u2014' : (cardStats?.goals ?? 0) },
             { label: 'AST', value: isLoading ? '\u2014' : (cardStats?.assists ?? 0) },
@@ -209,6 +200,7 @@ export function PlayerTradingCard({ playerId, player, token }: PlayerTradingCard
               <span className="text-xs font-bold text-red-200 uppercase tracking-wide">{stat.label}</span>
             </div>
           ))}
+        </div>
         </div>
       </div>
     </div>

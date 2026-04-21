@@ -63,6 +63,8 @@ A manager can run their entire team — roster to results — in one place, with
 - ✓ Player photos stored in Cloudflare R2; prod photos survive container redeploys; URL stored as full R2 public URL — v2.2 (PHOTO-01)
 - ✓ Partial R2 config (some but not all 5 env vars) causes fail-fast at startup with clear error — v2.2 (PHOTO-02)
 - ✓ Edit and Get Link buttons visible on /players/{id} in prod; JSESSIONID cookie carries SameSite=None; Secure; cross-origin session auth works on Railway — v2.2 (BUG-02)
+- ✓ Position breakdown on player detail page redesigned as horizontal progress bars with red-scale opacity gradient proportional to usage % — v2.2 (UX-04)
+- ✓ Trading card redesigned with textured red gradient, tier-based position badges (primary/secondary/tertiary), SVG wave divider, and gold-bordered stat boxes with icons — v2.2 (CARD-08)
 
 ### Active
 
@@ -80,10 +82,12 @@ A manager can run their entire team — roster to results — in one place, with
 
 ## Context
 
-**Codebase state (v2.1 shipped 2026-04-15):**
+**Codebase state (v2.2 shipped 2026-04-21):**
 - Spring Boot 3 + React 19 + Postgres 16 + Vite + TanStack Query + shadcn/ui — deployed to Railway
 - 11 Flyway migrations applied (V1–V11); next migration is V12
-- 37 files changed in v2.1; +3,072 / -146 lines
+- 48 files changed in v2.2; +5,662 / -116 lines across 47 commits
+- Player photos stored in Cloudflare R2 (prod) or local filesystem (dev); `StorageService` interface wires correct backend at startup
+- `application-prod.yml`: SameSite=None; Secure on JSESSIONID cookie for cross-origin Railway session auth
 - Multi-stage Dockerfiles for backend (Maven → JRE) and frontend (Node → Nginx)
 - `application-prod.yml` reads all secrets from env vars; `app.allowed-origin` comma-separated for multi-origin CORS
 - GitHub Actions: 3-job workflow (test-backend ‖ test-frontend → deploy); CI actions on v5; no deprecation warnings
@@ -156,23 +160,17 @@ A manager can run their entire team — roster to results — in one place, with
 | Score + Status shown inline (side by side) in Result section | Stacked layout felt disconnected; inline groups operational fields logically | ✓ Good — `flex-wrap` handles narrow screens; v2.1 |
 | `StorageService` interface + `LocalStorageService` / `R2StorageService` factory pattern | Credential-driven backend selection at startup without profile switching; partial config fails fast via `SmartInitializingSingleton` | ✓ Good — clean abstraction; zero change to upload UX; v2.2 |
 | `RequestBody.fromBytes()` over `RequestBody.fromInputStream()` in R2StorageService | Spring `MultipartFile.getInputStream()` doesn't support mark/reset; AWS SDK v2 requires it for retries — discovered during UAT | ✓ Good — buffers bytes upfront; eliminates stream re-read error; v2.2 |
+| `SameSite=None; Secure` on JSESSIONID via `application-prod.yml` (not SecurityConfig) | Railway proxy terminates TLS — session cookie must be cross-origin safe; prod-only setting keeps dev unaffected | ✓ Good — Edit/Get Link buttons functional in prod; `credentials: include` on playerApi calls; v2.2 |
+| Tier-based position badges (primary/secondary/tertiary) over continuous red-scale gradient | Categorical visual hierarchy is more intuitive than subtle color gradient alone; sizes + colors both signal rank | ✓ Good — primary=larger+dark-red, secondary=cream, tertiary=muted; v2.2 |
+| SVG wave divider placed outside stats div (paints on gradient bg) | Wave fill matches stats row color — visible against gradient above; invisible when inside same-color parent | ✓ Good — wave effect works without extra wrapper; v2.2 |
 
-## Current Milestone: v2.2 UX & Prod Fixes
+## Current State: v2.2 Shipped
 
-**Goal:** Fix two production-only auth/storage bugs and polish the player-facing UI with visual redesigns.
+**Shipped 2026-04-21** — 29 phases complete across v0.1–v2.2.
 
-**Target features:**
-- Photo storage migrated from ephemeral local disk to a blobstore (S3/R2) for persistent, prod-safe photo serving
-- Edit/Get Link buttons visible in prod (session cookie behind Railway proxy — SameSite/HTTPS/CORS issue)
-- Position breakdown redesigned as horizontal progress bars colored by usage percentage
-- Player card redesigned with dynamic CSS gradients/waves and more color
-
-## Current State: v2.1 Shipped
-
-**Shipped 2026-04-15** — 26 phases complete across v0.1–v2.1.
-
-- CI pipeline runs silently with no deprecation warnings; bracket auto-refreshes after changes
-- Top performers table correctly reflects ties; match editing has a single predictable entry point
+- Player photos persist across Railway container redeploys via Cloudflare R2; local dev falls back to filesystem
+- Edit/Get Link buttons functional in prod — session cookie fixed with SameSite=None; Secure in prod profile
+- Position breakdown redesigned as red-scale opacity progress bars; trading card has textured gradient, tier-based badges, gold stat boxes
 - App live in production on Railway; CI/CD pipeline stable
 
 ## Evolution
@@ -193,4 +191,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-04-17 — after Phase 27 (r2-photo-storage)*
+*Last updated: 2026-04-21 — after v2.2 milestone (phases 27–29)*

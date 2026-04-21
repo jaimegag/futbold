@@ -2,37 +2,36 @@
 gsd_state_version: 1.0
 milestone: v2.2
 milestone_name: UX & Prod Fixes
-status: executing
-stopped_at: Phase 29 UI-SPEC approved
-last_updated: "2026-04-19T02:13:51.252Z"
-last_activity: 2026-04-19 -- Phase 29 execution started
+status: v2.2 milestone complete
+stopped_at: v2.2 milestone complete
+last_updated: "2026-04-21T04:20:59.569Z"
+last_activity: 2026-04-21
 progress:
   total_phases: 3
-  completed_phases: 2
+  completed_phases: 3
   total_plans: 6
-  completed_plans: 4
-  percent: 67
+  completed_plans: 6
+  percent: 100
 ---
 
 # Project State: Futbold
 
 ## Project Reference
 
-See: .planning/PROJECT.md (updated 2026-04-17)
+See: .planning/PROJECT.md (updated 2026-04-21)
 
 **Core value:** A manager can run their entire team — roster to results — in one place, with stats flowing in automatically from SubTime CSV exports and available to players without extra work.
-**Current focus:** Phase 29 — Player UI Visual Redesign
+**Current focus:** v2.2 complete — planning next milestone
 
 ---
 
 ## Current Position
 
-Phase: 29 (Player UI Visual Redesign) — EXECUTING
-Plan: 1 of 2
-Status: Executing Phase 29
-Last activity: 2026-04-19 -- Phase 29 execution started
+Milestone v2.2 (UX & Prod Fixes) — COMPLETE
+Phases 27, 28, 29 all complete (6/6 plans)
+Last activity: 2026-04-21
 
-Progress: [███-------] 33% (1/3 phases)
+Progress: [██████████] 100% (3/3 phases)
 
 ---
 
@@ -55,14 +54,15 @@ Progress: [███-------] 33% (1/3 phases)
 - Team identity via `VITE_TEAM_NAME` + `VITE_TEAM_LOGO_URL` in `frontend/.env.local`
 - `application-prod.yml` reads DATABASE_JDBC_URL, ALLOWED_ORIGIN, MANAGER_USERNAME, MANAGER_PASSWORD from env vars
 - Player photos stored in Cloudflare R2 (Phase 27); backend activates R2 when all 5 R2_* env vars present; falls back to local filesystem otherwise; partial config fails fast at startup
-- Prod bug: Edit/Get Link buttons invisible in /players/{id} behind Railway proxy — session cookie SameSite/HTTPS/CORS issue; Phase 28 fixes this
-- `server.forward-headers-strategy=native` already set (fixes HTTPS redirect loop) — related but separate from session cookie visibility issue
-- Phase 29 touches both PositionBreakdownTable (replace with progress bars) and TradingCard (CSS gradients/waves)
+- Edit/Get Link buttons fixed in prod (Phase 28): SameSite=None; Secure on JSESSIONID in application-prod.yml; credentials:include on playerApi calls
+- `server.forward-headers-strategy=native` set — fixes HTTPS redirect loop behind Railway edge
+- Position breakdown: horizontal progress bars with red-scale opacity gradient (Phase 29)
+- Trading card: textured red gradient, tier-based position badges, SVG wave divider, gold-bordered stat boxes with icons (Phase 29)
 
 ---
 
 ## Session Continuity
 
-Last session: 2026-04-18T13:43:56.181Z
-Stopped at: Phase 29 UI-SPEC approved
-Resume file: .planning/phases/29-player-ui-visual-redesign/29-UI-SPEC.md
+Last session: 2026-04-21
+Stopped at: v2.2 milestone complete
+Resume with: /gsd-new-milestone

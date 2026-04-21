@@ -1,5 +1,19 @@
 # Milestones
 
+## v2.2 UX & Prod Fixes (Shipped: 2026-04-21)
+
+**Phases completed:** 3 phases, 6 plans
+**Files changed:** 48 | +5,662 / -116 lines | 47 commits | Apr 15 → Apr 21
+
+**Key accomplishments:**
+
+1. **R2 photo storage** (Phase 27) — `StorageService` interface with `LocalStorageService`/`R2StorageService`; credential-driven selection at startup; partial R2 config fails fast; player photos now persist across Railway container redeploys
+2. **Prod session auth fix** (Phase 28) — `SameSite=None; Secure` on JSESSIONID in `application-prod.yml`; `credentials: include` on player API calls; Edit and Get Link buttons now visible and functional in Railway prod
+3. **Position breakdown redesign** (Phase 29) — horizontal progress bars replace table layout; red-scale opacity (0.10–0.90) gradient proportional to usage percentage
+4. **Trading card visual redesign** (Phase 29) — textured red gradient background (crosshatch pattern), tier-based position badges (primary/secondary/tertiary by %), SVG wave divider, gold-bordered stat boxes with inline SVG icons
+
+---
+
 ## v2.1 Fixes & Polish (Shipped: 2026-04-15)
 
 **Phases completed:** 3 phases, 5 plans, 7 tasks

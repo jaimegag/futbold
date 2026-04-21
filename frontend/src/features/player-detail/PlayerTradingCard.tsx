@@ -21,18 +21,10 @@ interface PlayerTradingCardProps {
 
 type Tab = 'all-time' | 'by-season' | 'by-tournament';
 
-/** Maps a normalized t (0=lowest %, 1=highest %) to red-200 → red-700 (vivid red scale). */
-function redBadgeStyle(t: number): React.CSSProperties {
-  const r = Math.round(254 - 69 * t);   // red-200(254) → red-700(185)
-  const g = Math.round(202 - 174 * t);  // red-200(202) → red-700(28)
-  const b = Math.round(202 - 174 * t);
-  return {
-    backgroundColor: `rgb(${r}, ${g}, ${b})`,
-    color: t < 0.2 ? 'rgb(30, 27, 27)' : 'white',
-  };
-}
 
 const teamLogoUrl = import.meta.env.VITE_TEAM_LOGO_URL as string | undefined;
+
+const POSITION_ORDER = ['GK', 'CB', 'LB', 'RB', 'CDM', 'CM', 'CAM', 'LM', 'RM', 'ST'];
 
 export function PlayerTradingCard({ playerId, player, token }: PlayerTradingCardProps) {
   const [tab, setTab] = useState<Tab>('all-time');
@@ -68,13 +60,24 @@ export function PlayerTradingCard({ playerId, player, token }: PlayerTradingCard
 
   const positionBreakdown = cardStats?.positionBreakdown ?? [];
   const totalMinutes = positionBreakdown.reduce((s, pm) => s + pm.minutes, 0);
-  const badges = positionBreakdown.map(pm => ({
-    position: pm.position,
-    pct: totalMinutes > 0 ? Math.round((pm.minutes / totalMinutes) * 100) : 0,
-  }));
-  const pctMin = badges.length > 0 ? Math.min(...badges.map(b => b.pct)) : 0;
-  const pctMax = badges.length > 0 ? Math.max(...badges.map(b => b.pct)) : 0;
-  const pctRange = pctMax - pctMin;
+  const badges = positionBreakdown
+    .map(pm => ({
+      position: pm.position,
+      pct: totalMinutes > 0 ? Math.round((pm.minutes / totalMinutes) * 100) : 0,
+    }))
+    .sort((a, b) => {
+      const ai = POSITION_ORDER.indexOf(a.position);
+      const bi = POSITION_ORDER.indexOf(b.position);
+      return (ai === -1 ? 999 : ai) - (bi === -1 ? 999 : bi);
+    });
+  // Tier assignment: sort by pct to rank, then map back to position set
+  const byPct = [...badges].sort((a, b) => b.pct - a.pct);
+  const primaryPos = byPct[0]?.position ?? null;
+  const secondarySet = new Set<string>();
+  if (byPct[1]) secondarySet.add(byPct[1].position);
+  if (byPct[2]) secondarySet.add(byPct[2].position);
+  // Include 4th if very close to 3rd (within 5 pct points)
+  if (byPct[3] && byPct[2] && byPct[2].pct - byPct[3].pct < 5) secondarySet.add(byPct[3].position);
 
   // Fix 4: fallback bg color matches roster avatar — PALETTE[player.id % PALETTE.length]
   const bgClass = PALETTE[player.id % PALETTE.length];
@@ -112,10 +115,16 @@ export function PlayerTradingCard({ playerId, player, token }: PlayerTradingCard
         )}
       </div>
 
-      {/* Card container — red gradient background */}
+      {/* Card container — textured red gradient background */}
       <div
         className="w-full max-w-xs mx-auto rounded-2xl overflow-hidden border-4 border-red-900 shadow-2xl aspect-[3/4] flex flex-col text-white p-3"
-        style={{ background: 'linear-gradient(135deg, rgb(185,28,28) 0%, rgb(69,10,10) 100%)' }}
+        style={{
+          backgroundImage: [
+            'repeating-linear-gradient(45deg, rgba(0,0,0,0.07) 0px, rgba(0,0,0,0.07) 1px, transparent 1px, transparent 7px)',
+            'repeating-linear-gradient(-45deg, rgba(0,0,0,0.07) 0px, rgba(0,0,0,0.07) 1px, transparent 1px, transparent 7px)',
+            'linear-gradient(135deg, rgb(220,38,38) 0%, rgb(127,29,29) 100%)',
+          ].join(', '),
+        }}
       >
         {/* Fix 5: Photo area — header with team logo (upper-left), jersey number (upper-right), photo circle centered */}
         <div className="relative flex items-center justify-center mb-2 pt-1">
@@ -152,32 +161,59 @@ export function PlayerTradingCard({ playerId, player, token }: PlayerTradingCard
           </div>
         </div>
 
-        {/* Info block — solid lighter-red frame so badges read against the gradient */}
+        {/* Info block — dark translucent frame contrasts with red gradient */}
         <div
-          className="px-3 py-2 flex flex-col gap-1 rounded-xl mx-1"
-          style={{ backgroundColor: 'rgb(185,28,28)' }}
+          className="px-1 py-2 flex flex-col gap-1 rounded-xl mx-0"
+          style={{ backgroundColor: 'rgb(69,10,10)' }}
         >
           <h2 className="text-[21px] font-bold text-white text-center">{player.name}</h2>
 
-          {/* Position badges with red-scale gradient — higher % = darker red */}
-          <div className="flex flex-wrap gap-1 mt-1 justify-center">
-            {badges.length > 0 ? badges.map(b => (
-              <span
-                key={b.position}
-                className="text-xs font-bold px-2 py-0.5 rounded-full"
-                style={redBadgeStyle(Math.max(0.15, pctRange === 0 ? 1 : (b.pct - pctMin) / pctRange))}
-                aria-label={`${b.position} ${b.pct}% of minutes`}
-              >
-                {b.position} {b.pct}%
-              </span>
-            )) : (
+          {/* Position badges — tier-based: primary larger+bold-red, secondary warm, tertiary muted */}
+          <div className="flex gap-0.5 mt-1 justify-center items-center flex-wrap">
+            {badges.length > 0 ? badges.map(b => {
+              const isPrimary = b.position === primaryPos;
+              const isSecondary = !isPrimary && secondarySet.has(b.position);
+              return (
+                <div
+                  key={b.position}
+                  className="flex flex-col items-center rounded-lg"
+                  style={isPrimary
+                    ? { backgroundColor: 'rgb(153,27,27)', padding: '5px 9px' }
+                    : isSecondary
+                    ? { backgroundColor: 'rgb(254,243,199)', padding: '4px 6px' }
+                    : { backgroundColor: 'rgba(255,255,255,0.12)', padding: '4px 6px' }
+                  }
+                  aria-label={`${b.position} ${b.pct}% of minutes`}
+                >
+                  <span
+                    className="font-bold leading-tight"
+                    style={isPrimary
+                      ? { fontSize: 14, color: 'white' }
+                      : isSecondary
+                      ? { fontSize: 11, color: 'rgb(120,53,15)' }
+                      : { fontSize: 11, color: 'rgba(255,255,255,0.5)' }
+                    }
+                  >{b.position}</span>
+                  <span
+                    className="leading-tight"
+                    style={isPrimary
+                      ? { fontSize: 12, color: 'rgb(254,202,202)' }
+                      : isSecondary
+                      ? { fontSize: 10, color: 'rgb(146,64,14)' }
+                      : { fontSize: 10, color: 'rgba(255,255,255,0.4)' }
+                    }
+                  >{b.pct}%</span>
+                </div>
+              );
+            }) : (
               <span className="text-xs text-red-200">No match data yet</span>
             )}
           </div>
         </div>
 
-        {/* Stats row with wave top — SVG sits at top of stats div, no wrapper needed */}
-        <div className="mt-auto" style={{ backgroundColor: 'rgb(69,10,10)' }}>
+        {/* Wave + stats pinned to card bottom */}
+        <div className="mt-auto">
+          {/* SVG paints on gradient bg; fill matches stats-row to carve a visible wave edge */}
           <svg
             viewBox="0 0 320 24"
             preserveAspectRatio="none"
@@ -189,18 +225,55 @@ export function PlayerTradingCard({ playerId, player, token }: PlayerTradingCard
               fill="rgb(69,10,10)"
             />
           </svg>
-        <div className="flex justify-around px-2 py-3">
-          {[
-            { label: 'GLS', value: isLoading ? '\u2014' : (cardStats?.goals ?? 0) },
-            { label: 'AST', value: isLoading ? '\u2014' : (cardStats?.assists ?? 0) },
-            { label: 'GP', value: isLoading ? '\u2014' : (cardStats?.appearances ?? 0) },
-          ].map(stat => (
-            <div key={stat.label} className="flex flex-col items-center gap-1" role="group" aria-label={`${stat.label}: ${stat.value}`}>
-              <span className="text-2xl font-bold text-white">{stat.value}</span>
-              <span className="text-xs font-bold text-red-200 uppercase tracking-wide">{stat.label}</span>
-            </div>
-          ))}
-        </div>
+          <div className="flex justify-around px-2 py-3" style={{ backgroundColor: 'rgb(69,10,10)' }}>
+            {[
+              {
+                label: 'GLS',
+                value: isLoading ? '\u2014' : (cardStats?.goals ?? 0),
+                icon: (
+                  <svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="rgb(234,179,8)" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <circle cx="8" cy="8" r="5.5"/>
+                    <polygon points="8,5.5 10,6.8 9.2,9 6.8,9 6,6.8" strokeWidth="1"/>
+                    <line x1="8" y1="2.5" x2="8" y2="5.5"/>
+                    <line x1="13.5" y1="8" x2="10" y2="6.8"/>
+                    <line x1="11.2" y1="12.8" x2="9.2" y2="9"/>
+                    <line x1="4.8" y1="12.8" x2="6.8" y2="9"/>
+                    <line x1="2.5" y1="8" x2="6" y2="6.8"/>
+                  </svg>
+                ),
+              },
+              {
+                label: 'AST',
+                value: isLoading ? '\u2014' : (cardStats?.assists ?? 0),
+                icon: (
+                  <svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="rgb(234,179,8)" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <path d="M9 2L5 8h4l-2 6 6-8H9l2-4z"/>
+                  </svg>
+                ),
+              },
+              {
+                label: 'GP',
+                value: isLoading ? '\u2014' : (cardStats?.appearances ?? 0),
+                icon: (
+                  <svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="rgb(234,179,8)" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <circle cx="8" cy="5" r="2.5"/>
+                    <path d="M3 14c0-2.8 2.2-5 5-5s5 2.2 5 5"/>
+                  </svg>
+                ),
+              },
+            ].map(stat => (
+              <div key={stat.label} className="flex flex-col items-center gap-1" role="group" aria-label={`${stat.label}: ${stat.value}`}>
+                <div
+                  className="flex flex-col items-center justify-center rounded-lg px-4 py-1.5 gap-0.5 min-w-[54px]"
+                  style={{ border: '2px solid rgb(234,179,8)' }}
+                >
+                  <span className="text-xl font-bold text-white leading-none">{stat.value}</span>
+                  {stat.icon}
+                </div>
+                <span className="text-xs font-bold uppercase tracking-wide" style={{ color: 'rgb(234,179,8)' }}>{stat.label}</span>
+              </div>
+            ))}
+          </div>
         </div>
       </div>
     </div>

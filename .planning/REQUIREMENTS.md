@@ -44,16 +44,16 @@
 
 ## Traceability
 
-| REQ-ID  | Phase | Plan |
-|---------|-------|------|
-| MOB-01  | —     | —    |
-| MOB-02  | —     | —    |
-| MOB-03  | —     | —    |
-| MOB-04  | —     | —    |
-| MOB-05  | —     | —    |
-| MOB-06  | —     | —    |
-| MOB-07  | —     | —    |
-| MOB-08  | —     | —    |
-| GRID-01 | —     | —    |
-| GRID-02 | —     | —    |
-| GRID-03 | —     | —    |
+| REQ-ID  | Phase    | Plan |
+|---------|----------|------|
+| MOB-01  | Phase 30 | —    |
+| MOB-02  | Phase 30 | —    |
+| MOB-03  | Phase 30 | —    |
+| MOB-04  | Phase 30 | —    |
+| MOB-05  | Phase 31 | —    |
+| MOB-06  | Phase 31 | —    |
+| MOB-07  | Phase 31 | —    |
+| MOB-08  | Phase 31 | —    |
+| GRID-01 | Phase 32 | —    |
+| GRID-02 | Phase 32 | —    |
+| GRID-03 | Phase 32 | —    |

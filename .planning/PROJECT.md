@@ -4,7 +4,7 @@
 
 A web application for a soccer team manager/coach to organize their team — managing the roster, planning tournaments and matches, tracking results, player stats, and season standings — with stats flowing in automatically from SubTime CSV exports. Players can view their own stats and results via a private read-only link.
 
-**Current state (v2.0 complete):** 23 phases complete across 7 milestones (v0.1–v1.6) + Phases 21–23. Phase 23 complete — GitHub Actions CI/CD pipeline with three-job workflow (test-backend, test-frontend, deploy); both services deployed to Railway with custom domains; test-gating verified (broken test causes deploy job to be skipped). App live at custom frontend and api.* domains.
+**Current state (v2.2 complete):** 29 phases complete across milestones v0.1–v2.2. App deployed to Railway with CI/CD; player photos in Cloudflare R2; session auth working cross-origin in prod; trading card redesigned with textured gradient, tier-based badges, gold stat boxes.
 
 ## Core Value
 
@@ -68,7 +68,15 @@ A manager can run their entire team — roster to results — in one place, with
 
 ### Active
 
-*(no active requirements — planning next milestone)*
+- [ ] **MOB-01**: Manager can open a hamburger menu on mobile to navigate between Roster, Tournaments, and Stats — top nav bar collapses on small screens
+- [ ] **MOB-02**: Slide-in drawer closes when a nav link is selected or the overlay is tapped
+- [ ] **MOB-03**: Roster page is usable on a phone screen (player list readable, actions accessible)
+- [ ] **MOB-04**: Tournament detail page (bracket and standings) is usable on a phone screen
+- [ ] **MOB-05**: Stats page is usable on a phone screen
+- [ ] **MOB-06**: Match detail page (squad picker and event entry) is usable on a phone screen
+- [ ] **GRID-01**: Manager can view all active players' trading cards on a dedicated Cards page
+- [ ] **GRID-02**: Cards grid is responsive — 1 column on mobile, 2–3 columns on larger screens
+- [ ] **GRID-03**: A top-level stats filter (All Time / By Season / By Tournament) applies to all cards on the page simultaneously
 
 ### Out of Scope
 
@@ -164,6 +172,15 @@ A manager can run their entire team — roster to results — in one place, with
 | Tier-based position badges (primary/secondary/tertiary) over continuous red-scale gradient | Categorical visual hierarchy is more intuitive than subtle color gradient alone; sizes + colors both signal rank | ✓ Good — primary=larger+dark-red, secondary=cream, tertiary=muted; v2.2 |
 | SVG wave divider placed outside stats div (paints on gradient bg) | Wave fill matches stats row color — visible against gradient above; invisible when inside same-color parent | ✓ Good — wave effect works without extra wrapper; v2.2 |
 
+## Current Milestone: v2.3 Mobile UX & Cards Grid
+
+**Goal:** Make the app usable on mobile phones and add a manager-facing squad cards grid page.
+
+**Target features:**
+- Hamburger nav on mobile — slide-in drawer with Roster, Tournaments, Stats, Logout; desktop keeps existing top bar
+- Mobile layout fixes — Roster, Tournament detail, Stats, Match detail usable on phone screens
+- Cards grid page — all active player trading cards in a responsive 1/2-3 col grid with a shared stats filter
+
 ## Current State: v2.2 Shipped
 
 **Shipped 2026-04-21** — 29 phases complete across v0.1–v2.2.
@@ -191,4 +208,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-04-21 — after v2.2 milestone (phases 27–29)*
+*Last updated: 2026-04-23 — after v2.3 milestone started*

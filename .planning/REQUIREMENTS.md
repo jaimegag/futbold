@@ -1,45 +1,59 @@
-# Requirements: v2.2 UX & Prod Fixes
+# Requirements — v2.3 Mobile UX & Cards Grid
 
-**Milestone:** v2.2
+**Milestone:** v2.3
 **Status:** Active
-**Created:** 2026-04-15
+**Created:** 2026-04-23
 
 ---
 
-## Photo Storage
+## Mobile Navigation
 
-- [ ] **PHOTO-01**: Photos uploaded in prod are stored in Cloudflare R2 and served from the R2 public URL (persistent across container redeploys)
-- [ ] **PHOTO-02**: Photo upload falls back to local filesystem when no R2 credentials are configured (local dev workflow unchanged)
+- [ ] **MOB-01**: Manager can tap a hamburger icon in the top bar on mobile to open a slide-in navigation drawer
+- [ ] **MOB-02**: Navigation drawer contains links to Roster, Tournaments, and Stats, plus a Logout action
+- [ ] **MOB-03**: Navigation drawer closes when a nav link is selected or the background overlay is tapped
+- [ ] **MOB-04**: Desktop top navigation bar is unchanged — hamburger pattern applies to mobile screens only
 
-## Prod Bugs
+## Mobile Layout Fixes
 
-- [ ] **BUG-02**: Manager sees Edit and Get Link buttons in `/players/{id}` when authenticated via session cookie in prod (Railway/Docker)
+- [ ] **MOB-05**: Roster player list is readable and actionable on a phone screen (no horizontal overflow or clipped buttons)
+- [ ] **MOB-06**: Tournament detail page (league standings table and cup bracket) is usable on a phone screen
+- [ ] **MOB-07**: Stats page (tabs, player stats table) is usable on a phone screen
+- [ ] **MOB-08**: Match detail page (squad picker and event entry table) is usable on a phone screen
 
-## UX Improvements
+## Cards Grid Page
 
-- [ ] **UX-04**: Position breakdown in `/players/{id}` shows horizontal progress bars colored by usage percentage, replacing the current table layout
-- [ ] **CARD-08**: Player card uses dynamic CSS gradients and color design elements for a visually rich, colorful presentation
+- [ ] **GRID-01**: Manager can navigate to a dedicated Cards page that displays all active players' trading cards
+- [ ] **GRID-02**: Cards grid is responsive — 1 column on mobile, 2 columns on medium screens, 3 columns on large screens
+- [ ] **GRID-03**: A top-level filter (All Time / By Season / By Tournament) controls the stats period shown on all cards simultaneously
 
 ---
 
 ## Future Requirements
 
-- Migrate existing locally-stored player photos to R2 (not in v2.2 scope — existing photos can be re-uploaded)
+- Player-facing public cards grid (shareable link without login)
+- Individual card download / share action
+- Inactive player toggle on the cards grid
 
 ## Out of Scope
 
-- MinIO or local blobstore emulation for dev — local filesystem fallback is sufficient
-- Alternative blobstore providers (AWS S3, Railway Volume) — R2 chosen for v2.2
-- Player avatar redesign beyond the card/breakdown views
+- Player-facing public cards grid — manager-only for this milestone; sharing complexity deferred
+- Per-card stats filter override — top-level filter applies to all cards; individual overrides add UI complexity without clear value
+- Native mobile app — responsive web is sufficient
 
 ---
 
 ## Traceability
 
-| REQ-ID   | Phase | Plan |
-|----------|-------|------|
-| PHOTO-01 | 27    | —    |
-| PHOTO-02 | 27    | —    |
-| BUG-02   | 28    | —    |
-| UX-04    | 29    | —    |
-| CARD-08  | 29    | —    |
+| REQ-ID  | Phase | Plan |
+|---------|-------|------|
+| MOB-01  | —     | —    |
+| MOB-02  | —     | —    |
+| MOB-03  | —     | —    |
+| MOB-04  | —     | —    |
+| MOB-05  | —     | —    |
+| MOB-06  | —     | —    |
+| MOB-07  | —     | —    |
+| MOB-08  | —     | —    |
+| GRID-01 | —     | —    |
+| GRID-02 | —     | —    |
+| GRID-03 | —     | —    |

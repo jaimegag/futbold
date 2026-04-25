@@ -209,7 +209,8 @@ See `.planning/milestones/v2.2-ROADMAP.md` for full phase details.
   2. The Tournament detail page (league standings table and cup bracket) renders without horizontal scroll and all actions remain reachable on a phone screen
   3. The Stats page (tabs and player stats table) is scrollable and readable on a phone screen without truncated columns
   4. The Match detail page (squad picker and event entry table) is usable on a phone screen with no overlapping or inaccessible controls
-**Plans**: TBD
+**Plans**: 1 plan
+- [ ] 31-01-PLAN.md — Apply mobile responsive CSS fixes (overflow wrappers, padding, selector widths) across 5 files
 **UI hint**: yes
 
 ### Phase 32: Cards Grid Page
@@ -260,7 +261,7 @@ See `.planning/milestones/v2.2-ROADMAP.md` for full phase details.
 | 28 — Session Auth in Prod | v2.2 | 1/1 | ✓ Complete | 2026-04-18 |
 | 29 — Player UI Visual Redesign | v2.2 | 2/2 | ✓ Complete | 2026-04-21 |
 | 30 — Mobile Navigation | v2.3 | 2/2 | Complete    | 2026-04-25 |
-| 31 — Mobile Layout Fixes | v2.3 | 0/TBD | Not started | - |
+| 31 — Mobile Layout Fixes | v2.3 | 0/1 | Not started | - |
 | 32 — Cards Grid Page | v2.3 | 0/TBD | Not started | - |
 
 ---

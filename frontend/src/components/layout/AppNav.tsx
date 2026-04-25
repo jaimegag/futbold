@@ -1,5 +1,6 @@
+import * as React from 'react';
 import { NavLink, Link } from 'react-router-dom';
-import { UserCircle } from 'lucide-react';
+import { Menu, UserCircle, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
   DropdownMenu,
@@ -7,6 +8,13 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
+import {
+  Sheet,
+  SheetContent,
+  SheetHeader,
+  SheetTitle,
+  SheetClose,
+} from '@/components/ui/sheet';
 import { useLogout } from '@/features/auth/useAuthMutations';
 
 const teamName = import.meta.env.VITE_TEAM_NAME ?? 'Futbold';
@@ -22,16 +30,26 @@ const NAV_ITEMS = [
 
 export function AppNav() {
   const logout = useLogout();
+  const [open, setOpen] = React.useState(false);
 
   return (
     <nav className="border-b bg-background px-6 py-3 flex items-center gap-6">
+      <Button
+        variant="ghost"
+        size="icon"
+        aria-label="Open navigation menu"
+        className="h-10 w-10 md:hidden"
+        onClick={() => setOpen(true)}
+      >
+        <Menu className="h-5 w-5" />
+      </Button>
       <Link to="/" className="flex items-center gap-2 mr-4 no-underline cursor-pointer">
         {logoUrl && (
           <img src={logoUrl} alt={teamName} className="h-10 w-auto object-contain" />
         )}
         <span className="font-bold text-lg">{teamName}</span>
       </Link>
-      <div className="flex gap-1">
+      <div className="hidden md:flex gap-1">
         {NAV_ITEMS.map(({ to, label }) => (
           <NavLink
             key={to}
@@ -46,7 +64,7 @@ export function AppNav() {
           </NavLink>
         ))}
       </div>
-      <div className="ml-auto">
+      <div className="ml-auto hidden md:block">
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <Button variant="ghost" size="icon" aria-label="User menu" className="h-10 w-10">
@@ -60,6 +78,58 @@ export function AppNav() {
           </DropdownMenuContent>
         </DropdownMenu>
       </div>
+      <Sheet open={open} onOpenChange={setOpen}>
+        <SheetContent side="left" className="w-72 flex flex-col p-0" showCloseButton={false}>
+          <SheetHeader className="flex-row items-center justify-between border-b mb-2 px-4 py-3 space-y-0">
+            <SheetTitle className="sr-only">Navigation</SheetTitle>
+            <Link
+              to="/"
+              onClick={() => setOpen(false)}
+              className="flex items-center gap-2 no-underline cursor-pointer"
+            >
+              {logoUrl && (
+                <img src={logoUrl} alt={teamName} className="h-8 w-auto object-contain" />
+              )}
+              <span className="font-bold text-base">{teamName}</span>
+            </Link>
+            <SheetClose asChild>
+              <Button
+                variant="ghost"
+                size="icon"
+                aria-label="Close navigation menu"
+                className="h-10 w-10"
+              >
+                <X className="h-5 w-5" />
+              </Button>
+            </SheetClose>
+          </SheetHeader>
+          <nav className="flex flex-col gap-1 px-3 py-2">
+            {NAV_ITEMS.map(({ to, label }) => (
+              <NavLink
+                key={to}
+                to={to}
+                onClick={() => setOpen(false)}
+                className={({ isActive }) =>
+                  isActive
+                    ? 'flex items-center px-3 py-2.5 rounded-full bg-foreground text-background text-base font-medium'
+                    : 'flex items-center px-3 py-2.5 rounded-full text-muted-foreground text-base font-medium hover:text-foreground transition-colors'
+                }
+              >
+                {label}
+              </NavLink>
+            ))}
+          </nav>
+          <div className="border-t mt-auto px-3 py-3">
+            <Button
+              variant="ghost"
+              className="w-full justify-start text-destructive hover:text-destructive px-3 py-2.5 text-base"
+              onClick={() => logout.mutate()}
+            >
+              Log out
+            </Button>
+          </div>
+        </SheetContent>
+      </Sheet>
     </nav>
   );
 }

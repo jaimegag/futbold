@@ -120,6 +120,9 @@ export function AppNav() {
             ))}
           </nav>
           <div className="border-t mt-auto px-3 py-3">
+            {logout.isError && (
+              <p className="text-sm text-destructive px-3 pb-2">Logout failed. Please try again.</p>
+            )}
             <Button
               variant="ghost"
               className="w-full justify-start text-destructive hover:text-destructive px-3 py-2.5 text-base"

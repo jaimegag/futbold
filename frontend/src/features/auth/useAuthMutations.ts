@@ -27,5 +27,8 @@ export function useLogout() {
       setUser(null);
       navigate('/login'); // D-10: redirect to /login after logout
     },
+    onError: (error) => {
+      console.error('Logout failed:', error);
+    },
   });
 }

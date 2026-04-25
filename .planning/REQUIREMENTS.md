@@ -8,7 +8,8 @@
 
 ## Mobile Navigation
 
-- [ ] **MOB-01**: Manager can tap a hamburger icon in the top bar on mobile to open a slide-in navigation drawer
+- [x] **MOB-01
+**: Manager can tap a hamburger icon in the top bar on mobile to open a slide-in navigation drawer
 - [ ] **MOB-02**: Navigation drawer contains links to Roster, Tournaments, and Stats, plus a Logout action
 - [ ] **MOB-03**: Navigation drawer closes when a nav link is selected or the background overlay is tapped
 - [ ] **MOB-04**: Desktop top navigation bar is unchanged — hamburger pattern applies to mobile screens only

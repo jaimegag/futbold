@@ -75,9 +75,11 @@ Unchanged from the established project defaults. No new type styles are introduc
 | Role | Size | Weight | Line Height | Source |
 |------|------|--------|-------------|--------|
 | Body | 14px (text-sm) | 400 (regular) | 1.5 | Tailwind default + shadcn base |
-| Label | 14px (text-sm) | 500 (medium) | 1.5 | Table headers, filter labels |
-| Heading (section) | 18px (text-lg) | 600 (semibold) | 1.2 | `h2` elements (e.g. "Matches", "League Standings") |
+| Label | 14px (text-sm) | 400 (regular) | 1.5 | Table headers, filter labels — differentiated by muted color, not weight |
+| Heading (section) | 18px (text-lg) | 700 (bold) | 1.2 | `h2` elements (e.g. "Matches", "League Standings") |
 | Heading (page) | 24px (text-2xl) | 700 (bold) | 1.2 | `h1` elements (e.g. "Stats", tournament name) |
+
+**Declared weights: 400 (body + labels) and 700 (all headings). Maximum 2 weights.**
 
 No responsive font-size changes. Type sizes are readable at 14–24px on all screens.
 

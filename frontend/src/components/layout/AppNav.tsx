@@ -79,7 +79,7 @@ export function AppNav() {
         </DropdownMenu>
       </div>
       <Sheet open={open} onOpenChange={setOpen}>
-        <SheetContent side="left" className="w-72 flex flex-col p-0" showCloseButton={false}>
+        <SheetContent side="left" className="w-72 flex flex-col p-0" showCloseButton={false} aria-describedby={undefined}>
           <SheetHeader className="flex-row items-center justify-between border-b mb-2 px-4 py-3 space-y-0">
             <SheetTitle className="sr-only">Navigation</SheetTitle>
             <Link

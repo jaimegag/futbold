@@ -4,7 +4,7 @@
 
 A web application for a soccer team manager/coach to organize their team — managing the roster, planning tournaments and matches, tracking results, player stats, and season standings — with stats flowing in automatically from SubTime CSV exports. Players can view their own stats and results via a private read-only link.
 
-**Current state (v2.2 complete):** 29 phases complete across milestones v0.1–v2.2. App deployed to Railway with CI/CD; player photos in Cloudflare R2; session auth working cross-origin in prod; trading card redesigned with textured gradient, tier-based badges, gold stat boxes.
+**Current state (v2.3 in progress):** 30 phases complete across milestones v0.1–v2.3. App deployed to Railway with CI/CD; player photos in Cloudflare R2; session auth working cross-origin in prod; trading card redesigned with textured gradient, tier-based badges, gold stat boxes. Phase 30 complete: mobile hamburger + slide-in drawer navigation added to AppNav.
 
 ## Core Value
 
@@ -65,11 +65,11 @@ A manager can run their entire team — roster to results — in one place, with
 - ✓ Edit and Get Link buttons visible on /players/{id} in prod; JSESSIONID cookie carries SameSite=None; Secure; cross-origin session auth works on Railway — v2.2 (BUG-02)
 - ✓ Position breakdown on player detail page redesigned as horizontal progress bars with red-scale opacity gradient proportional to usage % — v2.2 (UX-04)
 - ✓ Trading card redesigned with textured red gradient, tier-based position badges (primary/secondary/tertiary), SVG wave divider, and gold-bordered stat boxes with icons — v2.2 (CARD-08)
+- ✓ Manager can open a hamburger menu on mobile; top nav bar collapses on small screens, slide-in drawer with 5 nav links + Logout — v2.3 (MOB-01)
+- ✓ Slide-in drawer closes when a nav link is selected, overlay is tapped, or X button is tapped — v2.3 (MOB-02)
 
 ### Active
 
-- [ ] **MOB-01**: Manager can open a hamburger menu on mobile to navigate between Roster, Tournaments, and Stats — top nav bar collapses on small screens
-- [ ] **MOB-02**: Slide-in drawer closes when a nav link is selected or the overlay is tapped
 - [ ] **MOB-03**: Roster page is usable on a phone screen (player list readable, actions accessible)
 - [ ] **MOB-04**: Tournament detail page (bracket and standings) is usable on a phone screen
 - [ ] **MOB-05**: Stats page is usable on a phone screen
@@ -181,13 +181,13 @@ A manager can run their entire team — roster to results — in one place, with
 - Mobile layout fixes — Roster, Tournament detail, Stats, Match detail usable on phone screens
 - Cards grid page — all active player trading cards in a responsive 1/2-3 col grid with a shared stats filter
 
-## Current State: v2.2 Shipped
+## Current State: v2.3 In Progress
 
-**Shipped 2026-04-21** — 29 phases complete across v0.1–v2.2.
+**Phase 30 complete 2026-04-25** — 30 phases complete across v0.1–v2.3.
 
+- Mobile hamburger + slide-in drawer navigation added to AppNav; desktop nav unchanged
+- shadcn Sheet primitive installed; responsive breakpoint at 768px (`md:`) throughout AppNav
 - Player photos persist across Railway container redeploys via Cloudflare R2; local dev falls back to filesystem
-- Edit/Get Link buttons functional in prod — session cookie fixed with SameSite=None; Secure in prod profile
-- Position breakdown redesigned as red-scale opacity progress bars; trading card has textured gradient, tier-based badges, gold stat boxes
 - App live in production on Railway; CI/CD pipeline stable
 
 ## Evolution

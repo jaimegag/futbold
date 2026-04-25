@@ -1,7 +1,8 @@
 ---
 phase: 30
 slug: mobile-navigation
-status: draft
+status: approved
+reviewed_at: 2026-04-24
 shadcn_initialized: true
 preset: new-york / slate
 created: 2026-04-24
@@ -51,10 +52,10 @@ Exceptions:
 
 | Role | Size | Weight | Line Height |
 |------|------|--------|-------------|
-| Body / nav label | 14px (`text-sm`) | 500 (`font-medium`) | 1.4 |
-| Team name in top bar | 18px (`text-lg`) | 700 (`font-bold`) | 1.2 |
-| Drawer nav link | 16px (`text-base`) | 400 inactive / 500 active (`font-medium`) | 1.5 |
-| Drawer section divider label | 12px (`text-xs`) | 400 (`font-normal`) | 1.3 |
+| Body / nav label / drawer nav link / drawer section divider label | 14px–16px (`text-sm` to `text-base`) | 500 (`font-medium`) | 1.4–1.5 |
+| Team name in top bar and drawer header | 18px (`text-lg`) | 700 (`font-bold`) | 1.2 |
+
+Weight contrast is binary: `font-medium` (500) for all navigation text (active, inactive, drawer links, divider labels), `font-bold` (700) for the team name branding element only.
 
 Source: Inherited from `AppNav.tsx` (`text-sm font-medium` on nav links, `font-bold text-lg` on team name). Drawer links use `text-base` to give larger touch-friendly targets on mobile.
 
@@ -107,6 +108,10 @@ Both are Lucide icons, already available via the installed `lucide-react` packag
 
 ## Layout Contract
 
+| Property | Value |
+|----------|-------|
+| Primary focal point | Active nav pill — filled `bg-foreground` pill draws the eye to the current route; it is the dominant visual anchor in both the desktop nav bar and the mobile drawer. |
+
 ### Mobile top bar (`< md`, i.e. `< 768px`)
 
 ```
@@ -154,7 +159,7 @@ SheetContent (side="left", w-72)
 
 **Drawer nav link classes (same pill style as desktop):**
 - Active: `flex items-center px-3 py-2.5 rounded-full bg-foreground text-background text-base font-medium`
-- Inactive: `flex items-center px-3 py-2.5 rounded-full text-muted-foreground text-base hover:text-foreground transition-colors`
+- Inactive: `flex items-center px-3 py-2.5 rounded-full text-muted-foreground text-base font-medium hover:text-foreground transition-colors`
 
 **Logout button in drawer:**
 - Placed after a `border-t mt-auto pt-3` divider
@@ -220,11 +225,11 @@ No third-party registries. No vetting gate required.
 
 ## Checker Sign-Off
 
-- [ ] Dimension 1 Copywriting: PASS
-- [ ] Dimension 2 Visuals: PASS
-- [ ] Dimension 3 Color: PASS
-- [ ] Dimension 4 Typography: PASS
-- [ ] Dimension 5 Spacing: PASS
-- [ ] Dimension 6 Registry Safety: PASS
+- [x] Dimension 1 Copywriting: PASS
+- [x] Dimension 2 Visuals: PASS
+- [x] Dimension 3 Color: PASS
+- [x] Dimension 4 Typography: PASS
+- [x] Dimension 5 Spacing: PASS
+- [x] Dimension 6 Registry Safety: PASS
 
-**Approval:** pending
+**Approval:** approved 2026-04-24

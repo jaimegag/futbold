@@ -195,7 +195,9 @@ See `.planning/milestones/v2.2-ROADMAP.md` for full phase details.
   2. Tapping the hamburger icon opens a slide-in drawer containing links to Roster, Tournaments, Stats, and a Logout action
   3. Tapping any nav link in the drawer navigates to that page and closes the drawer
   4. Tapping the background overlay dismisses the drawer without navigating
-**Plans**: TBD
+**Plans**: 2 plans
+- [ ] 30-01-PLAN.md — Install shadcn Sheet primitive
+- [ ] 30-02-PLAN.md — Implement mobile hamburger + slide-in drawer in AppNav.tsx
 **UI hint**: yes
 
 ### Phase 31: Mobile Layout Fixes

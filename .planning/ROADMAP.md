@@ -180,7 +180,7 @@ See `.planning/milestones/v2.2-ROADMAP.md` for full phase details.
 
 **Milestone Goal:** Make the app usable on mobile phones and add a manager-facing squad cards grid page.
 
-- [ ] **Phase 30: Mobile Navigation** — Hamburger menu and slide-in drawer on mobile
+- [x] **Phase 30: Mobile Navigation** — Hamburger menu and slide-in drawer on mobile (completed 2026-04-25)
 - [ ] **Phase 31: Mobile Layout Fixes** — Roster, Tournaments, Stats, and Match detail pages usable on phone screens
 - [ ] **Phase 32: Cards Grid Page** — Dedicated page showing all active players' trading cards in a responsive grid
 
@@ -196,8 +196,8 @@ See `.planning/milestones/v2.2-ROADMAP.md` for full phase details.
   3. Tapping any nav link in the drawer navigates to that page and closes the drawer
   4. Tapping the background overlay dismisses the drawer without navigating
 **Plans**: 2 plans
-- [ ] 30-01-PLAN.md — Install shadcn Sheet primitive
-- [ ] 30-02-PLAN.md — Implement mobile hamburger + slide-in drawer in AppNav.tsx
+- [x] 30-01-PLAN.md — Install shadcn Sheet primitive
+- [x] 30-02-PLAN.md — Implement mobile hamburger + slide-in drawer in AppNav.tsx
 **UI hint**: yes
 
 ### Phase 31: Mobile Layout Fixes
@@ -259,7 +259,7 @@ See `.planning/milestones/v2.2-ROADMAP.md` for full phase details.
 | 27 — R2 Photo Storage | v2.2 | 3/3 | ✓ Complete | 2026-04-17 |
 | 28 — Session Auth in Prod | v2.2 | 1/1 | ✓ Complete | 2026-04-18 |
 | 29 — Player UI Visual Redesign | v2.2 | 2/2 | ✓ Complete | 2026-04-21 |
-| 30 — Mobile Navigation | v2.3 | 0/TBD | Not started | - |
+| 30 — Mobile Navigation | v2.3 | 2/2 | Complete    | 2026-04-25 |
 | 31 — Mobile Layout Fixes | v2.3 | 0/TBD | Not started | - |
 | 32 — Cards Grid Page | v2.3 | 0/TBD | Not started | - |
 

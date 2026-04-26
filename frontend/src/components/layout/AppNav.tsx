@@ -25,6 +25,7 @@ const NAV_ITEMS = [
   { to: '/tournaments', label: 'Tournaments' },
   { to: '/matches', label: 'Matches' },
   { to: '/stats', label: 'Stats' },
+  { to: '/cards', label: 'Cards' },
   { to: '/import', label: 'Import' },
 ] as const;
 

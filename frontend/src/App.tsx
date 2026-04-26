@@ -10,6 +10,7 @@ import { MatchesPage } from './features/match/MatchesPage';
 import { MatchDetailPage } from './features/match/MatchDetailPage';
 import { StatsPage } from './features/stats/StatsPage';
 import { ImportPage } from './features/import/ImportPage';
+import { CardsPage } from './features/cards/CardsPage';
 import { PlayerDetailPage } from './features/player-detail/PlayerDetailPage';
 
 function ManagerLayout() {
@@ -39,6 +40,7 @@ function App() {
             <Route path="/matches" element={<MatchesPage />} />
             <Route path="/matches/:id" element={<MatchDetailPage />} />
             <Route path="/stats" element={<StatsPage />} />
+            <Route path="/cards" element={<CardsPage />} />
             <Route path="/import" element={<ImportPage />} />
           </Route>
         </Routes>

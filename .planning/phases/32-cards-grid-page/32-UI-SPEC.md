@@ -1,7 +1,8 @@
 ---
 phase: 32
 slug: cards-grid-page
-status: draft
+status: approved
+reviewed_at: 2026-04-26
 shadcn_initialized: true
 preset: new-york / slate / cssVariables
 created: 2026-04-26
@@ -44,7 +45,7 @@ Declared values (multiples of 4 — 8-point grid):
 Grid gap: `gap-4` (16px) between card cells on all breakpoints. Consistent with `gap-2`/`gap-4` patterns used across the app.
 
 Exceptions:
-- Sticky filter bar top padding: `py-3` (12px) to match AppNav height rhythm
+- Sticky filter bar top padding: `py-4` (16px) — standard-set value; provides adequate breathing room between AppNav and filter tab row
 - Card border-radius: `rounded-2xl` — inherited from existing `PlayerTradingCard`
 
 ---
@@ -54,11 +55,12 @@ Exceptions:
 | Role | Size | Weight | Line Height |
 |------|------|--------|-------------|
 | Page heading | 24px (`text-2xl`) | 700 (`font-bold`) | 1.2 |
-| Filter tab label | 14px (`text-sm`) | 500 (`font-medium`) | 1.0 |
-| Filter secondary selector label | 14px (`text-sm`) | 400 (regular) | 1.0 |
+| Filter tab label (active and inactive) | 14px (`text-sm`) | 400 (regular) | 1.0 |
 | Empty / loading state body | 14px (`text-sm`) | 400 (regular) | 1.5 |
 
-Source: `StatsPage.tsx` — `text-2xl font-bold` for `<h1>`, `text-sm` tabs with `font-medium` active / `text-muted-foreground` inactive. Card internal typography is unchanged from existing `PlayerTradingCard`.
+Active vs inactive filter tab state is communicated by color contrast alone: active tab uses `text-foreground` + `border-b-2 border-foreground`; inactive tab uses `text-muted-foreground`. No weight difference between active and inactive tabs.
+
+Source: `StatsPage.tsx` — `text-2xl font-bold` for `<h1>`, `text-sm` tabs differentiated by color only. Card internal typography is unchanged from existing `PlayerTradingCard`.
 
 ---
 
@@ -72,6 +74,8 @@ Source: `StatsPage.tsx` — `text-2xl font-bold` for `<h1>`, `text-sm` tabs with
 | Destructive | `--destructive` (`oklch(0.577 0.245 27.325)` ≈ red-600) | No destructive actions in this phase |
 
 Accent reserved for: active filter tab indicator (border-b-2 + text) and active nav pill in AppNav. Not used on card backgrounds or inactive UI chrome.
+
+Primary visual anchor: the card grid — each `PlayerTradingCard` with its red-gradient + gold stat treatment draws the eye first on scroll, making the grid the unmistakable focal point of the page.
 
 Trading card internal palette (pre-existing, do not change):
 - Card background: `linear-gradient(135deg, rgb(220,38,38) 0%, rgb(127,29,29) 100%)` with crosshatch texture
@@ -96,7 +100,7 @@ px-4 py-6 md:p-6 max-w-6xl mx-auto
 
 ### Sticky Filter Bar
 ```
-sticky top-0 z-10 bg-background border-b py-3 -mx-4 px-4 md:-mx-6 md:px-6 mb-6
+sticky top-0 z-10 bg-background border-b py-4 -mx-4 px-4 md:-mx-6 md:px-6 mb-6
 ```
 - `sticky top-0 z-10` — stays visible while scrolling the grid (D-05 locked)
 - `bg-background` — matches page background so cards do not show through
@@ -111,7 +115,7 @@ Tab toggle group (primary selector):
 flex gap-1 border-b-0
 ```
 Each tab button follows exact StatsPage pattern:
-- Active: `px-4 py-2 border-b-2 border-foreground font-medium text-sm -mb-px`
+- Active: `px-4 py-2 border-b-2 border-foreground text-foreground text-sm -mb-px`
 - Inactive: `px-4 py-2 text-sm text-muted-foreground hover:text-foreground`
 
 Tab labels (order matches StatsPage): "All Time" | "By Season" | "By Tournament"

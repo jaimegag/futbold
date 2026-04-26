@@ -92,12 +92,12 @@ export function StatsPage() {
 
       {/* Season selector */}
       {tab === 'by-season' && (
-        <div className="mb-4">
+        <div className="mb-4 w-full md:w-48">
           <Select
             value={effectiveSeason ?? ''}
             onValueChange={v => setSelectedSeason(v || null)}
           >
-            <SelectTrigger className="w-full md:w-48">
+            <SelectTrigger className="w-full">
               <SelectValue placeholder="Select season" />
             </SelectTrigger>
             <SelectContent>
@@ -113,12 +113,12 @@ export function StatsPage() {
 
       {/* Tournament selector */}
       {tab === 'by-tournament' && (
-        <div className="mb-4">
+        <div className="mb-4 w-full md:w-64">
           <Select
             value={effectiveTournamentId != null ? String(effectiveTournamentId) : ''}
             onValueChange={v => setSelectedTournamentId(v ? Number(v) : null)}
           >
-            <SelectTrigger className="w-full md:w-64">
+            <SelectTrigger className="w-full">
               <SelectValue placeholder="Select tournament" />
             </SelectTrigger>
             <SelectContent>

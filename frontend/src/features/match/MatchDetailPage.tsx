@@ -145,7 +145,7 @@ export function MatchDetailPage() {
   const hasScore = match.goalsFor != null && match.goalsAgainst != null;
 
   return (
-    <div className="p-6 max-w-3xl mx-auto space-y-8">
+    <div className="px-4 py-6 md:p-6 max-w-3xl mx-auto space-y-8">
       {/* Header */}
       <div>
         <Link to="/matches" className="text-sm text-muted-foreground hover:underline">

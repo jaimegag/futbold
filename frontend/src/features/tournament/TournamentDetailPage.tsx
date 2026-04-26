@@ -63,7 +63,7 @@ export function TournamentDetailPage() {
   }
 
   return (
-    <div className="p-6 max-w-5xl mx-auto space-y-6">
+    <div className="px-4 py-6 md:p-6 max-w-5xl mx-auto space-y-6">
       <Link to="/tournaments" className="text-sm text-muted-foreground hover:underline">
         &larr; Tournaments
       </Link>
@@ -108,7 +108,8 @@ export function TournamentDetailPage() {
             No matches in this tournament yet. Create matches from the Matches tab.
           </p>
         ) : (
-          <div className="rounded-md border overflow-hidden">
+          <div className="overflow-x-auto">
+            <div className="rounded-md border overflow-hidden">
             <table className="w-full text-sm">
               <thead>
                 <tr className="border-b bg-muted/40">
@@ -169,6 +170,7 @@ export function TournamentDetailPage() {
                 ))}
               </tbody>
             </table>
+            </div>
           </div>
         )}
       </div>

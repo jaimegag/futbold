@@ -69,7 +69,7 @@ export function StatsPage() {
   ];
 
   return (
-    <div className="p-6 max-w-4xl mx-auto">
+    <div className="px-4 py-6 md:p-6 max-w-4xl mx-auto">
       <h1 className="text-2xl font-bold mb-6">Stats</h1>
 
       {/* Tab filter */}
@@ -97,7 +97,7 @@ export function StatsPage() {
             value={effectiveSeason ?? ''}
             onValueChange={v => setSelectedSeason(v || null)}
           >
-            <SelectTrigger className="w-48">
+            <SelectTrigger className="w-full md:w-48">
               <SelectValue placeholder="Select season" />
             </SelectTrigger>
             <SelectContent>
@@ -118,7 +118,7 @@ export function StatsPage() {
             value={effectiveTournamentId != null ? String(effectiveTournamentId) : ''}
             onValueChange={v => setSelectedTournamentId(v ? Number(v) : null)}
           >
-            <SelectTrigger className="w-64">
+            <SelectTrigger className="w-full md:w-64">
               <SelectValue placeholder="Select tournament" />
             </SelectTrigger>
             <SelectContent>

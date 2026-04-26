@@ -4,7 +4,7 @@
 
 A web application for a soccer team manager/coach to organize their team — managing the roster, planning tournaments and matches, tracking results, player stats, and season standings — with stats flowing in automatically from SubTime CSV exports. Players can view their own stats and results via a private read-only link.
 
-**Current state (v2.3 in progress):** 30 phases complete across milestones v0.1–v2.3. App deployed to Railway with CI/CD; player photos in Cloudflare R2; session auth working cross-origin in prod; trading card redesigned with textured gradient, tier-based badges, gold stat boxes. Phase 30 complete: mobile hamburger + slide-in drawer navigation added to AppNav.
+**Current state (v2.3 in progress):** 31 phases complete across milestones v0.1–v2.3. App deployed to Railway with CI/CD; player photos in Cloudflare R2; session auth working cross-origin in prod; trading card redesigned with textured gradient, tier-based badges, gold stat boxes. Phase 31 complete: mobile layout fixes across Roster, Tournament detail, Stats, and Match detail pages.
 
 ## Core Value
 
@@ -67,13 +67,12 @@ A manager can run their entire team — roster to results — in one place, with
 - ✓ Trading card redesigned with textured red gradient, tier-based position badges (primary/secondary/tertiary), SVG wave divider, and gold-bordered stat boxes with icons — v2.2 (CARD-08)
 - ✓ Manager can open a hamburger menu on mobile; top nav bar collapses on small screens, slide-in drawer with 5 nav links + Logout — v2.3 (MOB-01)
 - ✓ Slide-in drawer closes when a nav link is selected, overlay is tapped, or X button is tapped — v2.3 (MOB-02)
+- ✓ Roster, Tournament detail, Stats, and Match detail pages readable and actionable on phone screens — overflow-x-auto on tables, responsive padding, full-width selectors on mobile — v2.3 (MOB-05, MOB-06, MOB-07, MOB-08). Validated in Phase 31.
 
 ### Active
 
 - [ ] **MOB-03**: Roster page is usable on a phone screen (player list readable, actions accessible)
 - [ ] **MOB-04**: Tournament detail page (bracket and standings) is usable on a phone screen
-- [ ] **MOB-05**: Stats page is usable on a phone screen
-- [ ] **MOB-06**: Match detail page (squad picker and event entry) is usable on a phone screen
 - [ ] **GRID-01**: Manager can view all active players' trading cards on a dedicated Cards page
 - [ ] **GRID-02**: Cards grid is responsive — 1 column on mobile, 2–3 columns on larger screens
 - [ ] **GRID-03**: A top-level stats filter (All Time / By Season / By Tournament) applies to all cards on the page simultaneously
@@ -183,10 +182,11 @@ A manager can run their entire team — roster to results — in one place, with
 
 ## Current State: v2.3 In Progress
 
-**Phase 30 complete 2026-04-25** — 30 phases complete across v0.1–v2.3.
+**Phase 31 complete 2026-04-26** — 31 phases complete across v0.1–v2.3.
 
-- Mobile hamburger + slide-in drawer navigation added to AppNav; desktop nav unchanged
-- shadcn Sheet primitive installed; responsive breakpoint at 768px (`md:`) throughout AppNav
+- Mobile layout fixes applied to 4 core manager pages — overflow-x-auto on Roster and Tournament tables, full-width selectors on Stats, responsive padding on all four containers
+- Radix Select full-width pattern established: wrapper div carries responsive width class, SelectTrigger uses plain w-full
+- Mobile hamburger + slide-in drawer navigation added to AppNav (Phase 30)
 - Player photos persist across Railway container redeploys via Cloudflare R2; local dev falls back to filesystem
 - App live in production on Railway; CI/CD pipeline stable
 
@@ -208,4 +208,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-04-23 — after v2.3 milestone started*
+*Last updated: 2026-04-26 — after Phase 31 complete*

@@ -181,7 +181,7 @@ See `.planning/milestones/v2.2-ROADMAP.md` for full phase details.
 **Milestone Goal:** Make the app usable on mobile phones and add a manager-facing squad cards grid page.
 
 - [x] **Phase 30: Mobile Navigation** — Hamburger menu and slide-in drawer on mobile (completed 2026-04-25)
-- [ ] **Phase 31: Mobile Layout Fixes** — Roster, Tournaments, Stats, and Match detail pages usable on phone screens
+- [x] **Phase 31: Mobile Layout Fixes** — Roster, Tournaments, Stats, and Match detail pages usable on phone screens (completed 2026-04-26)
 - [ ] **Phase 32: Cards Grid Page** — Dedicated page showing all active players' trading cards in a responsive grid
 
 ## Phase Details
@@ -261,7 +261,7 @@ See `.planning/milestones/v2.2-ROADMAP.md` for full phase details.
 | 28 — Session Auth in Prod | v2.2 | 1/1 | ✓ Complete | 2026-04-18 |
 | 29 — Player UI Visual Redesign | v2.2 | 2/2 | ✓ Complete | 2026-04-21 |
 | 30 — Mobile Navigation | v2.3 | 2/2 | Complete    | 2026-04-25 |
-| 31 — Mobile Layout Fixes | v2.3 | 0/1 | Not started | - |
+| 31 — Mobile Layout Fixes | v2.3 | 1/1 | Complete    | 2026-04-26 |
 | 32 — Cards Grid Page | v2.3 | 0/TBD | Not started | - |
 
 ---

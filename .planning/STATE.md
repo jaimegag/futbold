@@ -2,13 +2,13 @@
 gsd_state_version: 1.0
 milestone: v2.3
 milestone_name: Mobile UX & Cards Grid
-status: executing
+status: ready_to_plan
 stopped_at: Phase 31 UI-SPEC approved
 last_updated: "2026-04-26T02:31:22.698Z"
 last_activity: 2026-04-26 -- Phase 31 execution started
 progress:
   total_phases: 3
-  completed_phases: 1
+  completed_phases: 2
   total_plans: 3
   completed_plans: 2
   percent: 67
@@ -27,10 +27,10 @@ See: .planning/PROJECT.md (updated 2026-04-23)
 
 ## Current Position
 
-Phase: 31 (mobile-layout-fixes) — EXECUTING
-Plan: 1 of 1
-Status: Executing Phase 31
-Last activity: 2026-04-26 -- Phase 31 execution started
+Phase: 32
+Plan: Not started
+Status: Ready to plan
+Last activity: 2026-04-26
 
 Progress: [██████████] 100%
 

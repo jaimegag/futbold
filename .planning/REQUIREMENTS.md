@@ -16,10 +16,10 @@
 
 ## Mobile Layout Fixes
 
-- [ ] **MOB-05**: Roster player list is readable and actionable on a phone screen (no horizontal overflow or clipped buttons)
-- [ ] **MOB-06**: Tournament detail page (league standings table and cup bracket) is usable on a phone screen
-- [ ] **MOB-07**: Stats page (tabs, player stats table) is usable on a phone screen
-- [ ] **MOB-08**: Match detail page (squad picker and event entry table) is usable on a phone screen
+- [x] **MOB-05**: Roster player list is readable and actionable on a phone screen (no horizontal overflow or clipped buttons)
+- [x] **MOB-06**: Tournament detail page (league standings table and cup bracket) is usable on a phone screen
+- [x] **MOB-07**: Stats page (tabs, player stats table) is usable on a phone screen
+- [x] **MOB-08**: Match detail page (squad picker and event entry table) is usable on a phone screen
 
 ## Cards Grid Page
 

@@ -210,7 +210,7 @@ See `.planning/milestones/v2.2-ROADMAP.md` for full phase details.
   3. The Stats page (tabs and player stats table) is scrollable and readable on a phone screen without truncated columns
   4. The Match detail page (squad picker and event entry table) is usable on a phone screen with no overlapping or inaccessible controls
 **Plans**: 1 plan
-- [ ] 31-01-PLAN.md — Apply mobile responsive CSS fixes (overflow wrappers, padding, selector widths) across 5 files
+- [x] 31-01-PLAN.md — Apply mobile responsive CSS fixes (overflow wrappers, padding, selector widths) across 5 files
 **UI hint**: yes
 
 ### Phase 32: Cards Grid Page

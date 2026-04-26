@@ -12,24 +12,40 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 
+type Tab = 'all-time' | 'by-season' | 'by-tournament';
+
 interface PlayerTradingCardProps {
   playerId: number;
   player: { id: number; name: string; jerseyNumber: number; photoUrl: string | null };
   /** Present for external (token-based) users — routes stats fetches to the public endpoint */
   token?: string;
+  /** When provided, card uses this tab value and hides its own filter Select row */
+  controlledTab?: Tab;
+  /** When provided alongside controlledTab='by-season', card uses this season; otherwise the card's own selectedSeason wins */
+  controlledSeason?: string | null;
+  /** When provided alongside controlledTab='by-tournament', card uses this tournament id; otherwise the card's own selectedTournamentId wins */
+  controlledTournamentId?: number | null;
 }
-
-type Tab = 'all-time' | 'by-season' | 'by-tournament';
 
 
 const teamLogoUrl = import.meta.env.VITE_TEAM_LOGO_URL as string | undefined;
 
 const POSITION_ORDER = ['GK', 'CB', 'LB', 'RB', 'CDM', 'CM', 'CAM', 'LM', 'RM', 'ST'];
 
-export function PlayerTradingCard({ playerId, player, token }: PlayerTradingCardProps) {
+export function PlayerTradingCard({
+  playerId,
+  player,
+  token,
+  controlledTab,
+  controlledSeason,
+  controlledTournamentId,
+}: PlayerTradingCardProps) {
   const [tab, setTab] = useState<Tab>('all-time');
   const [selectedSeason, setSelectedSeason] = useState<string | null>(null);
   const [selectedTournamentId, setSelectedTournamentId] = useState<number | null>(null);
+
+  const isControlled = controlledTab !== undefined;
+  const activeTab = isControlled ? controlledTab : tab;
 
   const { data: seasons = [] } = useQuery({
     queryKey: ['stats-seasons'],
@@ -42,16 +58,20 @@ export function PlayerTradingCard({ playerId, player, token }: PlayerTradingCard
   });
 
   const sortedSeasons = [...seasons].sort((a, b) => b.localeCompare(a));
-  const effectiveSeason = selectedSeason ?? (sortedSeasons[0] ?? null);
-  const effectiveTournamentId = selectedTournamentId ?? (tournaments[0]?.id ?? null);
+  const effectiveSeason = isControlled
+    ? (controlledSeason ?? (sortedSeasons[0] ?? null))
+    : (selectedSeason ?? (sortedSeasons[0] ?? null));
+  const effectiveTournamentId = isControlled
+    ? (controlledTournamentId ?? (tournaments[0]?.id ?? null))
+    : (selectedTournamentId ?? (tournaments[0]?.id ?? null));
 
   const filterParams = {
-    tournamentId: tab === 'by-tournament' ? effectiveTournamentId ?? undefined : undefined,
-    season: tab === 'by-season' ? effectiveSeason ?? undefined : undefined,
+    tournamentId: activeTab === 'by-tournament' ? effectiveTournamentId ?? undefined : undefined,
+    season: activeTab === 'by-season' ? effectiveSeason ?? undefined : undefined,
   };
 
   const { data: cardStats, isLoading } = useQuery({
-    queryKey: ['player-detail', 'card-stats', playerId, tab, effectiveTournamentId, effectiveSeason],
+    queryKey: ['player-detail', 'card-stats', playerId, activeTab, effectiveTournamentId, effectiveSeason],
     queryFn: () =>
       token
         ? playerViewApi.getStats(token, filterParams)
@@ -84,40 +104,42 @@ export function PlayerTradingCard({ playerId, player, token }: PlayerTradingCard
 
   return (
     <div className="flex flex-col items-center">
-      {/* Stats selector row */}
-      <div className="flex items-center gap-2 mb-4 max-w-xs mx-auto">
-        <Select value={tab} onValueChange={(v) => setTab(v as Tab)}>
-          <SelectTrigger className="w-40"><SelectValue /></SelectTrigger>
-          <SelectContent>
-            <SelectItem value="all-time">All Time</SelectItem>
-            <SelectItem value="by-season">By Season</SelectItem>
-            <SelectItem value="by-tournament">By Tournament</SelectItem>
-          </SelectContent>
-        </Select>
-        {tab === 'by-season' && sortedSeasons.length > 0 && (
-          <Select value={effectiveSeason ?? ''} onValueChange={setSelectedSeason}>
+      {/* Stats selector row — hidden when filter is controlled externally (grid mode) */}
+      {!isControlled && (
+        <div className="flex items-center gap-2 mb-4 max-w-xs mx-auto">
+          <Select value={tab} onValueChange={(v) => setTab(v as Tab)}>
             <SelectTrigger className="w-40"><SelectValue /></SelectTrigger>
             <SelectContent>
-              {sortedSeasons.map(s => <SelectItem key={s} value={s}>{s}</SelectItem>)}
+              <SelectItem value="all-time">All Time</SelectItem>
+              <SelectItem value="by-season">By Season</SelectItem>
+              <SelectItem value="by-tournament">By Tournament</SelectItem>
             </SelectContent>
           </Select>
-        )}
-        {tab === 'by-tournament' && tournaments.length > 0 && (
-          <Select
-            value={effectiveTournamentId != null ? String(effectiveTournamentId) : ''}
-            onValueChange={(v) => setSelectedTournamentId(Number(v))}
-          >
-            <SelectTrigger className="w-40"><SelectValue /></SelectTrigger>
-            <SelectContent>
-              {tournaments.map(t => <SelectItem key={t.id} value={String(t.id)}>{t.name}</SelectItem>)}
-            </SelectContent>
-          </Select>
-        )}
-      </div>
+          {tab === 'by-season' && sortedSeasons.length > 0 && (
+            <Select value={effectiveSeason ?? ''} onValueChange={setSelectedSeason}>
+              <SelectTrigger className="w-40"><SelectValue /></SelectTrigger>
+              <SelectContent>
+                {sortedSeasons.map(s => <SelectItem key={s} value={s}>{s}</SelectItem>)}
+              </SelectContent>
+            </Select>
+          )}
+          {tab === 'by-tournament' && tournaments.length > 0 && (
+            <Select
+              value={effectiveTournamentId != null ? String(effectiveTournamentId) : ''}
+              onValueChange={(v) => setSelectedTournamentId(Number(v))}
+            >
+              <SelectTrigger className="w-40"><SelectValue /></SelectTrigger>
+              <SelectContent>
+                {tournaments.map(t => <SelectItem key={t.id} value={String(t.id)}>{t.name}</SelectItem>)}
+              </SelectContent>
+            </Select>
+          )}
+        </div>
+      )}
 
       {/* Card container — textured red gradient background */}
       <div
-        className="w-full max-w-xs mx-auto rounded-2xl overflow-hidden border-4 border-red-900 shadow-2xl aspect-[3/4] flex flex-col text-white p-3"
+        className={`w-full mx-auto rounded-2xl overflow-hidden border-4 border-red-900 shadow-2xl aspect-[3/4] flex flex-col text-white p-3 ${isControlled ? '' : 'max-w-xs'}`}
         style={{
           backgroundImage: [
             'repeating-linear-gradient(45deg, rgba(0,0,0,0.07) 0px, rgba(0,0,0,0.07) 1px, transparent 1px, transparent 7px)',
@@ -229,7 +251,7 @@ export function PlayerTradingCard({ playerId, player, token }: PlayerTradingCard
             {[
               {
                 label: 'GLS',
-                value: isLoading ? '\u2014' : (cardStats?.goals ?? 0),
+                value: isLoading ? '—' : (cardStats?.goals ?? 0),
                 icon: (
                   <svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="rgb(234,179,8)" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                     <circle cx="8" cy="8" r="5.5"/>
@@ -244,7 +266,7 @@ export function PlayerTradingCard({ playerId, player, token }: PlayerTradingCard
               },
               {
                 label: 'AST',
-                value: isLoading ? '\u2014' : (cardStats?.assists ?? 0),
+                value: isLoading ? '—' : (cardStats?.assists ?? 0),
                 icon: (
                   <svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="rgb(234,179,8)" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                     <path d="M9 2L5 8h4l-2 6 6-8H9l2-4z"/>
@@ -253,7 +275,7 @@ export function PlayerTradingCard({ playerId, player, token }: PlayerTradingCard
               },
               {
                 label: 'GP',
-                value: isLoading ? '\u2014' : (cardStats?.appearances ?? 0),
+                value: isLoading ? '—' : (cardStats?.appearances ?? 0),
                 icon: (
                   <svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="rgb(234,179,8)" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                     <circle cx="8" cy="5" r="2.5"/>

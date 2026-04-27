@@ -58,11 +58,13 @@ export function PlayerTradingCard({
   });
 
   const sortedSeasons = [...seasons].sort((a, b) => b.localeCompare(a));
+  // Controlled: pass exactly what the parent provided (may be null — honour "no filter" intent)
+  // Uncontrolled: apply local defaults (first season / first tournament)
   const effectiveSeason = isControlled
-    ? (controlledSeason ?? (sortedSeasons[0] ?? null))
+    ? controlledSeason ?? null
     : (selectedSeason ?? (sortedSeasons[0] ?? null));
   const effectiveTournamentId = isControlled
-    ? (controlledTournamentId ?? (tournaments[0]?.id ?? null))
+    ? controlledTournamentId ?? null
     : (selectedTournamentId ?? (tournaments[0]?.id ?? null));
 
   const filterParams = {
@@ -126,7 +128,7 @@ export function PlayerTradingCard({
           {tab === 'by-tournament' && tournaments.length > 0 && (
             <Select
               value={effectiveTournamentId != null ? String(effectiveTournamentId) : ''}
-              onValueChange={(v) => setSelectedTournamentId(Number(v))}
+              onValueChange={(v) => setSelectedTournamentId(v ? Number(v) : null)}
             >
               <SelectTrigger className="w-40"><SelectValue /></SelectTrigger>
               <SelectContent>

@@ -68,14 +68,12 @@ A manager can run their entire team — roster to results — in one place, with
 - ✓ Manager can open a hamburger menu on mobile; top nav bar collapses on small screens, slide-in drawer with 5 nav links + Logout — v2.3 (MOB-01)
 - ✓ Slide-in drawer closes when a nav link is selected, overlay is tapped, or X button is tapped — v2.3 (MOB-02)
 - ✓ Roster, Tournament detail, Stats, and Match detail pages readable and actionable on phone screens — overflow-x-auto on tables, responsive padding, full-width selectors on mobile — v2.3 (MOB-05, MOB-06, MOB-07, MOB-08). Validated in Phase 31.
+- ✓ Manager can view all active players' trading cards on a dedicated /cards page; responsive 1/2/3-column grid; single sticky filter bar (All Time / By Season / By Tournament) drives all cards simultaneously; Cards nav entry between Stats and Import — v2.3 (GRID-01, GRID-02, GRID-03). Validated in Phase 32.
 
 ### Active
 
 - [ ] **MOB-03**: Roster page is usable on a phone screen (player list readable, actions accessible)
 - [ ] **MOB-04**: Tournament detail page (bracket and standings) is usable on a phone screen
-- [ ] **GRID-01**: Manager can view all active players' trading cards on a dedicated Cards page
-- [ ] **GRID-02**: Cards grid is responsive — 1 column on mobile, 2–3 columns on larger screens
-- [ ] **GRID-03**: A top-level stats filter (All Time / By Season / By Tournament) applies to all cards on the page simultaneously
 
 ### Out of Scope
 

@@ -1,51 +1,51 @@
 ---
-status: partial
+status: complete
 phase: 32-cards-grid-page
 source: [32-VERIFICATION.md]
 started: 2026-04-26T00:00:00Z
-updated: 2026-04-26T00:00:00Z
+updated: 2026-04-27T03:30:00Z
 ---
 
 ## Current Test
 
-[awaiting human confirmation]
+[testing complete]
 
 ## Tests
 
 ### 1. 3-column layout at ≥1024px
 expected: Grid renders 3 columns at 1024px and above
-result: [pending]
+result: pass
 
 ### 2. 2-column layout at 768–1023px
 expected: Grid renders 2 columns between 768px and 1023px
-result: [pending]
+result: pass
 
 ### 3. 1-column layout below 768px
 expected: Grid renders 1 column below 768px (e.g. iPhone SE 375px)
-result: [pending]
+result: pass
 
 ### 4. Shared filter updates all cards simultaneously
 expected: Picking By Season or By Tournament and selecting a value updates GLS/AST/GP on every card at once
-result: [pending]
+result: pass
 
 ### 5. No per-card filter UI in grid
 expected: Cards in /cards grid show no internal Select row — filter is page-level only
-result: [pending]
+result: pass
 
 ### 6. PlayerDetailPage regression
 expected: /players/:id still shows its own Select row and card sized at max-w-[357px]
-result: [pending]
+result: pass
 
 ### 7. Auth redirect
 expected: Unauthenticated access to /cards redirects to /login
-result: [pending]
+result: pass
 
 ## Summary
 
 total: 7
-passed: 0
+passed: 7
 issues: 0
-pending: 7
+pending: 0
 skipped: 0
 blocked: 0
 

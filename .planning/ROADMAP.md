@@ -182,7 +182,7 @@ See `.planning/milestones/v2.2-ROADMAP.md` for full phase details.
 
 - [x] **Phase 30: Mobile Navigation** — Hamburger menu and slide-in drawer on mobile (completed 2026-04-25)
 - [x] **Phase 31: Mobile Layout Fixes** — Roster, Tournaments, Stats, and Match detail pages usable on phone screens (completed 2026-04-26)
-- [ ] **Phase 32: Cards Grid Page** — Dedicated page showing all active players' trading cards in a responsive grid
+- [x] **Phase 32: Cards Grid Page** — Dedicated page showing all active players' trading cards in a responsive grid (completed 2026-04-27)
 
 ## Phase Details
 
@@ -222,8 +222,8 @@ See `.planning/milestones/v2.2-ROADMAP.md` for full phase details.
   2. The grid renders as 1 column on mobile, 2 columns on medium screens, and 3 columns on large screens
   3. A top-level filter (All Time / By Season / By Tournament) updates the stats displayed on all cards simultaneously
 **Plans**: 2 plans
-- [ ] 32-01-PLAN.md — Extend PlayerTradingCard with optional controlled props
-- [ ] 32-02-PLAN.md — Build CardsPage with shared filter, add /cards route and nav entry
+- [x] 32-01-PLAN.md — Extend PlayerTradingCard with optional controlled props
+- [x] 32-02-PLAN.md — Build CardsPage with shared filter, add /cards route and nav entry
 **UI hint**: yes
 
 ---
@@ -264,7 +264,7 @@ See `.planning/milestones/v2.2-ROADMAP.md` for full phase details.
 | 29 — Player UI Visual Redesign | v2.2 | 2/2 | ✓ Complete | 2026-04-21 |
 | 30 — Mobile Navigation | v2.3 | 2/2 | Complete    | 2026-04-25 |
 | 31 — Mobile Layout Fixes | v2.3 | 1/1 | Complete    | 2026-04-26 |
-| 32 — Cards Grid Page | v2.3 | 0/2 | Not started | - |
+| 32 — Cards Grid Page | v2.3 | 2/2 | Complete    | 2026-04-27 |
 
 ---
 *Roadmap created: 2026-02-27*

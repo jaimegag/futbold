@@ -23,9 +23,9 @@
 
 ## Cards Grid Page
 
-- [ ] **GRID-01**: Manager can navigate to a dedicated Cards page that displays all active players' trading cards
-- [ ] **GRID-02**: Cards grid is responsive — 1 column on mobile, 2 columns on medium screens, 3 columns on large screens
-- [ ] **GRID-03**: A top-level filter (All Time / By Season / By Tournament) controls the stats period shown on all cards simultaneously
+- [x] **GRID-01**: Manager can navigate to a dedicated Cards page that displays all active players' trading cards
+- [x] **GRID-02**: Cards grid is responsive — 1 column on mobile, 2 columns on medium screens, 3 columns on large screens
+- [x] **GRID-03**: A top-level filter (All Time / By Season / By Tournament) controls the stats period shown on all cards simultaneously
 
 ---
 

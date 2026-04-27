@@ -4,6 +4,7 @@ import { PALETTE, initials } from '@/features/roster/PlayerAvatar';
 import { playerViewApi } from '@/api/playerView';
 import { statsApi } from '@/api/stats';
 import { tournamentsApi } from '@/api/tournaments';
+import { POSITIONS } from '@/types/player';
 import {
   Select,
   SelectTrigger,
@@ -30,7 +31,6 @@ interface PlayerTradingCardProps {
 
 const teamLogoUrl = import.meta.env.VITE_TEAM_LOGO_URL as string | undefined;
 
-const POSITION_ORDER = ['GK', 'CB', 'LB', 'RB', 'CDM', 'CM', 'CAM', 'LM', 'RM', 'ST'];
 
 export function PlayerTradingCard({
   playerId,
@@ -88,8 +88,8 @@ export function PlayerTradingCard({
       pct: totalMinutes > 0 ? Math.round((pm.minutes / totalMinutes) * 100) : 0,
     }))
     .sort((a, b) => {
-      const ai = POSITION_ORDER.indexOf(a.position);
-      const bi = POSITION_ORDER.indexOf(b.position);
+      const ai = POSITIONS.indexOf(a.position as typeof POSITIONS[number]);
+      const bi = POSITIONS.indexOf(b.position as typeof POSITIONS[number]);
       return (ai === -1 ? 999 : ai) - (bi === -1 ? 999 : bi);
     });
   // Tier assignment: sort by pct to rank, then map back to position set

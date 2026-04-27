@@ -25,20 +25,24 @@ export function CardsPage() {
   const [selectedSeason, setSelectedSeason] = useState<string | null>(null);
   const [selectedTournamentId, setSelectedTournamentId] = useState<number | null>(null);
 
-  const { data: allPlayers = [], isLoading, error } = useQuery({
+  const { data: allPlayers = [], isLoading: playersLoading, error } = useQuery({
     queryKey: ['players'],
     queryFn: playersApi.getAll,
   });
 
-  const { data: seasons = [] } = useQuery({
+  const { data: seasons = [], isLoading: seasonsLoading } = useQuery({
     queryKey: ['stats-seasons'],
     queryFn: statsApi.getSeasons,
   });
 
-  const { data: tournaments = [] } = useQuery({
+  const { data: tournaments = [], isLoading: tournamentsLoading } = useQuery({
     queryKey: ['tournaments'],
     queryFn: tournamentsApi.getAll,
   });
+
+  // Combined loading: hold skeleton until all three queries resolve so the
+  // filter bar never renders with empty season/tournament dropdowns.
+  const isLoading = playersLoading || seasonsLoading || tournamentsLoading;
 
   const sortedSeasons = [...seasons].sort((a, b) => b.localeCompare(a));
   const effectiveSeason = selectedSeason ?? (sortedSeasons[0] ?? null);

@@ -141,14 +141,15 @@ export function CardsPage() {
           </div>
         ) : (
           players.map(player => (
-            <PlayerTradingCard
-              key={player.id}
-              playerId={player.id}
-              player={player}
-              controlledTab={tab}
-              controlledSeason={tab === 'by-season' ? effectiveSeason : null}
-              controlledTournamentId={tab === 'by-tournament' ? effectiveTournamentId : null}
-            />
+            <div key={player.id} className="mx-auto w-full max-w-[357px]">
+              <PlayerTradingCard
+                playerId={player.id}
+                player={player}
+                controlledTab={tab}
+                controlledSeason={tab === 'by-season' ? effectiveSeason : null}
+                controlledTournamentId={tab === 'by-tournament' ? effectiveTournamentId : null}
+              />
+            </div>
           ))
         )}
       </div>

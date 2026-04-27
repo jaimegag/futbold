@@ -106,7 +106,7 @@ export function PlayerTradingCard({
     <div className="flex flex-col items-center">
       {/* Stats selector row — hidden when filter is controlled externally (grid mode) */}
       {!isControlled && (
-        <div className="flex items-center gap-2 mb-4 max-w-xs mx-auto">
+        <div className="flex items-center gap-2 mb-4 max-w-[357px] mx-auto">
           <Select value={tab} onValueChange={(v) => setTab(v as Tab)}>
             <SelectTrigger className="w-40"><SelectValue /></SelectTrigger>
             <SelectContent>
@@ -139,7 +139,7 @@ export function PlayerTradingCard({
 
       {/* Card container — textured red gradient background */}
       <div
-        className={`w-full mx-auto rounded-2xl overflow-hidden border-4 border-red-900 shadow-2xl aspect-[3/4] flex flex-col text-white p-3 ${isControlled ? '' : 'max-w-xs'}`}
+        className={`w-full mx-auto rounded-2xl overflow-hidden border-4 border-red-900 shadow-2xl aspect-[3/4] flex flex-col text-white p-3 ${isControlled ? '' : 'max-w-[357px]'}`}
         style={{
           backgroundImage: [
             'repeating-linear-gradient(45deg, rgba(0,0,0,0.07) 0px, rgba(0,0,0,0.07) 1px, transparent 1px, transparent 7px)',

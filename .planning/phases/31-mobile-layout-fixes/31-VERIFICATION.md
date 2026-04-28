@@ -1,8 +1,8 @@
 ---
 phase: 31-mobile-layout-fixes
 verified: 2026-04-26T04:03:39Z
-status: human_needed
-score: 7/8 must-haves verified
+status: passed
+score: 8/8 must-haves verified (human confirmed 375px roster scroll behavior 2026-04-27)
 overrides_applied: 0
 human_verification:
   - test: "Open Roster page at 375px viewport — scroll player table horizontally, confirm action buttons (Edit / Get Link / Deactivate / Delete) are reachable without page-level horizontal overflow"

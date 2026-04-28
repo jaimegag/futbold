@@ -17,7 +17,7 @@
 - ✅ **v2.0 Production Deployment** — Phases 21–23 (shipped 2026-04-11)
 - ✅ **v2.1 Fixes & Polish** — Phases 24–26 (shipped 2026-04-15)
 - ✅ **v2.2 UX & Prod Fixes** — Phases 27–29 (shipped 2026-04-21)
-- 🚧 **v2.3 Mobile UX & Cards Grid** — Phases 30–32 (in progress)
+- ✅ **v2.3 Mobile UX & Cards Grid** — Phases 30–32 (shipped 2026-04-27)
 
 ---
 
@@ -174,57 +174,20 @@ See `.planning/milestones/v2.2-ROADMAP.md` for full phase details.
 
 </details>
 
----
 
-### 🚧 v2.3 Mobile UX & Cards Grid (In Progress)
+<details>
+<summary>✅ v2.3 Mobile UX & Cards Grid (Phases 30–32) — SHIPPED 2026-04-27</summary>
 
-**Milestone Goal:** Make the app usable on mobile phones and add a manager-facing squad cards grid page.
+- [x] Phase 30: Mobile Navigation — 2/2 plans — completed 2026-04-25
+- [x] Phase 31: Mobile Layout Fixes — 1/1 plan — completed 2026-04-26
+- [x] Phase 32: Cards Grid Page — 2/2 plans — completed 2026-04-27
 
-- [x] **Phase 30: Mobile Navigation** — Hamburger menu and slide-in drawer on mobile (completed 2026-04-25)
-- [x] **Phase 31: Mobile Layout Fixes** — Roster, Tournaments, Stats, and Match detail pages usable on phone screens (completed 2026-04-26)
-- [x] **Phase 32: Cards Grid Page** — Dedicated page showing all active players' trading cards in a responsive grid (completed 2026-04-27)
+**Goal:** Make the app usable on mobile phones and add a manager-facing squad cards grid page.
+**Requirements shipped:** MOB-01, MOB-02, MOB-03, MOB-04, MOB-05, MOB-06, MOB-07, MOB-08, GRID-01, GRID-02, GRID-03
 
-## Phase Details
+See `.planning/milestones/v2.3-ROADMAP.md` for full phase details.
 
-### Phase 30: Mobile Navigation
-**Goal**: Manager can navigate the app on a phone via a hamburger menu and slide-in drawer
-**Depends on**: Phase 29
-**Requirements**: MOB-01, MOB-02, MOB-03, MOB-04
-**Success Criteria** (what must be TRUE):
-  1. A hamburger icon appears in the top bar on mobile (small screens); the existing desktop nav bar is unchanged on larger screens
-  2. Tapping the hamburger icon opens a slide-in drawer containing links to Roster, Tournaments, Stats, and a Logout action
-  3. Tapping any nav link in the drawer navigates to that page and closes the drawer
-  4. Tapping the background overlay dismisses the drawer without navigating
-**Plans**: 2 plans
-- [x] 30-01-PLAN.md — Install shadcn Sheet primitive
-- [x] 30-02-PLAN.md — Implement mobile hamburger + slide-in drawer in AppNav.tsx
-**UI hint**: yes
-
-### Phase 31: Mobile Layout Fixes
-**Goal**: The four core pages — Roster, Tournament detail, Stats, and Match detail — are readable and actionable on a phone screen
-**Depends on**: Phase 30
-**Requirements**: MOB-05, MOB-06, MOB-07, MOB-08
-**Success Criteria** (what must be TRUE):
-  1. The Roster page shows a full player list with no horizontal overflow or clipped action buttons on a phone screen
-  2. The Tournament detail page (league standings table and cup bracket) renders without horizontal scroll and all actions remain reachable on a phone screen
-  3. The Stats page (tabs and player stats table) is scrollable and readable on a phone screen without truncated columns
-  4. The Match detail page (squad picker and event entry table) is usable on a phone screen with no overlapping or inaccessible controls
-**Plans**: 1 plan
-- [x] 31-01-PLAN.md — Apply mobile responsive CSS fixes (overflow wrappers, padding, selector widths) across 5 files
-**UI hint**: yes
-
-### Phase 32: Cards Grid Page
-**Goal**: Manager can view all active players' trading cards together on one page with a shared stats filter
-**Depends on**: Phase 31
-**Requirements**: GRID-01, GRID-02, GRID-03
-**Success Criteria** (what must be TRUE):
-  1. A dedicated Cards page is reachable from the navigation and displays a trading card for every active player
-  2. The grid renders as 1 column on mobile, 2 columns on medium screens, and 3 columns on large screens
-  3. A top-level filter (All Time / By Season / By Tournament) updates the stats displayed on all cards simultaneously
-**Plans**: 2 plans
-- [x] 32-01-PLAN.md — Extend PlayerTradingCard with optional controlled props
-- [x] 32-02-PLAN.md — Build CardsPage with shared filter, add /cards route and nav entry
-**UI hint**: yes
+</details>
 
 ---
 
@@ -262,9 +225,9 @@ See `.planning/milestones/v2.2-ROADMAP.md` for full phase details.
 | 27 — R2 Photo Storage | v2.2 | 3/3 | ✓ Complete | 2026-04-17 |
 | 28 — Session Auth in Prod | v2.2 | 1/1 | ✓ Complete | 2026-04-18 |
 | 29 — Player UI Visual Redesign | v2.2 | 2/2 | ✓ Complete | 2026-04-21 |
-| 30 — Mobile Navigation | v2.3 | 2/2 | Complete    | 2026-04-25 |
-| 31 — Mobile Layout Fixes | v2.3 | 1/1 | Complete    | 2026-04-26 |
-| 32 — Cards Grid Page | v2.3 | 2/2 | Complete    | 2026-04-27 |
+| 30 — Mobile Navigation | v2.3 | 2/2 | ✓ Complete | 2026-04-25 |
+| 31 — Mobile Layout Fixes | v2.3 | 1/1 | ✓ Complete | 2026-04-26 |
+| 32 — Cards Grid Page | v2.3 | 2/2 | ✓ Complete | 2026-04-27 |
 
 ---
 *Roadmap created: 2026-02-27*
@@ -279,3 +242,4 @@ See `.planning/milestones/v2.2-ROADMAP.md` for full phase details.
 *v2.0 archived: 2026-04-11*
 *v2.1 archived: 2026-04-15*
 *v2.2 archived: 2026-04-21*
+*v2.3 archived: 2026-04-27*

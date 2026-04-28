@@ -2,15 +2,15 @@
 gsd_state_version: 1.0
 milestone: v2.3
 milestone_name: Mobile UX & Cards Grid
-status: milestone_complete
-stopped_at: Phase 32 UI-SPEC approved
-last_updated: "2026-04-26T13:40:22.458Z"
-last_activity: 2026-04-26 -- Phase 32 execution started
+status: archived
+stopped_at: v2.3 milestone archived
+last_updated: "2026-04-27T00:00:00.000Z"
+last_activity: 2026-04-27 -- v2.3 milestone archived
 progress:
   total_phases: 3
   completed_phases: 3
   total_plans: 5
-  completed_plans: 3
+  completed_plans: 5
   percent: 100
 ---
 
@@ -18,18 +18,17 @@ progress:
 
 ## Project Reference
 
-See: .planning/PROJECT.md (updated 2026-04-23)
+See: .planning/PROJECT.md (updated 2026-04-27)
 
 **Core value:** A manager can run their entire team — roster to results — in one place, with stats flowing in automatically from SubTime CSV exports and available to players without extra work.
-**Current focus:** Phase 32 — cards-grid-page
+**Current focus:** Planning next milestone
 
 ---
 
 ## Current Position
 
-Phase: 32
-Plan: Not started
-Status: Milestone complete
+Phase: 32 (final phase of v2.3)
+Status: Milestone archived
 Last activity: 2026-04-27
 
 Progress: [██████████] 100%
@@ -59,13 +58,15 @@ Progress: [██████████] 100%
 - `server.forward-headers-strategy=native` set — fixes HTTPS redirect loop behind Railway edge
 - Position breakdown: horizontal progress bars with red-scale opacity gradient (Phase 29)
 - Trading card: textured red gradient, tier-based position badges, SVG wave divider, gold-bordered stat boxes (Phase 29)
+- AppNav: hamburger + Sheet drawer for <768px; desktop pills for >=768px; all 5 nav links + Logout in drawer (Phase 30)
+- Mobile layout fixes: overflow-x-auto on PlayerTable and TournamentDetailPage match list; responsive padding on all 4 pages; full-width Radix Select via block-container wrapper (Phase 31)
+- CardsPage at /cards: 1/2/3-col responsive grid, sticky shared filter bar, max-w-[357px] card cap; Cards nav entry between Stats and Import (Phase 32)
+- PlayerTradingCard supports controlled mode (controlledTab/controlledSeason/controlledTournamentId props) for grid use (Phase 32)
 
 ---
 
 ## Session Continuity
 
-Last session: --stopped-at
-Stopped at: Phase 32 UI-SPEC approved
-Resume with: /gsd-plan-phase 30
-
-**Planned Phase:** 32 (Cards Grid Page) — 2 plans — 2026-04-26T13:38:53.299Z
+Last session: v2.3 milestone close
+Stopped at: Milestone archived — ready for next milestone
+Resume with: /gsd-new-milestone

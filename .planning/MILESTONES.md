@@ -1,5 +1,19 @@
 # Milestones
 
+## v2.3 Mobile UX & Cards Grid (Shipped: 2026-04-27)
+
+**Phases completed:** 3 phases, 5 plans
+**Files changed:** 48 | +5,950 / -136 lines | 54 commits | Apr 24 → Apr 27
+
+**Key accomplishments:**
+
+1. **Mobile hamburger nav** (Phase 30) — shadcn Sheet drawer added to AppNav.tsx; hamburger (md:hidden) opens left slide-in drawer with all 5 nav links + Logout; desktop nav at ≥768px unchanged; 19-item human verification passed
+2. **Mobile layout fixes** (Phase 31) — overflow-x-auto wrappers on PlayerTable and TournamentDetailPage match list; responsive page padding (px-4 py-6 md:p-6) on all four page containers; Radix Select full-width fix via block-container approach
+3. **PlayerTradingCard controlled mode** (Phase 32-01) — optional controlledTab/controlledSeason/controlledTournamentId props enable external filter state without modifying PlayerDetailPage
+4. **Cards grid page** (Phase 32-02) — `/cards` page with 1/2/3-column responsive grid, sticky shared filter bar driving all cards simultaneously via controlled props; max-w-[357px] card cap; Cards nav entry between Stats and Import
+
+---
+
 ## v2.2 UX & Prod Fixes (Shipped: 2026-04-21)
 
 **Phases completed:** 3 phases, 6 plans

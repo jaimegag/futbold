@@ -4,7 +4,7 @@
 
 A web application for a soccer team manager/coach to organize their team — managing the roster, planning tournaments and matches, tracking results, player stats, and season standings — with stats flowing in automatically from SubTime CSV exports. Players can view their own stats and results via a private read-only link.
 
-**Current state (v2.3 in progress):** 31 phases complete across milestones v0.1–v2.3. App deployed to Railway with CI/CD; player photos in Cloudflare R2; session auth working cross-origin in prod; trading card redesigned with textured gradient, tier-based badges, gold stat boxes. Phase 31 complete: mobile layout fixes across Roster, Tournament detail, Stats, and Match detail pages.
+**Current state (v2.3 shipped 2026-04-27):** 32 phases complete across milestones v0.1–v2.3. App deployed to Railway with CI/CD; player photos in Cloudflare R2; session auth working cross-origin in prod; full mobile UX (hamburger drawer nav + responsive page layouts); squad cards grid at /cards with shared stats filter.
 
 ## Core Value
 
@@ -65,15 +65,13 @@ A manager can run their entire team — roster to results — in one place, with
 - ✓ Edit and Get Link buttons visible on /players/{id} in prod; JSESSIONID cookie carries SameSite=None; Secure; cross-origin session auth works on Railway — v2.2 (BUG-02)
 - ✓ Position breakdown on player detail page redesigned as horizontal progress bars with red-scale opacity gradient proportional to usage % — v2.2 (UX-04)
 - ✓ Trading card redesigned with textured red gradient, tier-based position badges (primary/secondary/tertiary), SVG wave divider, and gold-bordered stat boxes with icons — v2.2 (CARD-08)
-- ✓ Manager can open a hamburger menu on mobile; top nav bar collapses on small screens, slide-in drawer with 5 nav links + Logout — v2.3 (MOB-01)
-- ✓ Slide-in drawer closes when a nav link is selected, overlay is tapped, or X button is tapped — v2.3 (MOB-02)
-- ✓ Roster, Tournament detail, Stats, and Match detail pages readable and actionable on phone screens — overflow-x-auto on tables, responsive padding, full-width selectors on mobile — v2.3 (MOB-05, MOB-06, MOB-07, MOB-08). Validated in Phase 31.
-- ✓ Manager can view all active players' trading cards on a dedicated /cards page; responsive 1/2/3-column grid; single sticky filter bar (All Time / By Season / By Tournament) drives all cards simultaneously; Cards nav entry between Stats and Import — v2.3 (GRID-01, GRID-02, GRID-03). Validated in Phase 32.
+- ✓ Manager can open a hamburger menu on mobile; top nav bar collapses on small screens, slide-in drawer with 5 nav links + Logout; drawer closes on nav link tap, overlay tap, or X; desktop nav unchanged at ≥768px — v2.3 (MOB-01, MOB-02, MOB-03, MOB-04)
+- ✓ Roster, Tournament detail, Stats, and Match detail pages readable and actionable on phone screens — overflow-x-auto on tables, responsive padding, full-width selectors on mobile — v2.3 (MOB-05, MOB-06, MOB-07, MOB-08)
+- ✓ Manager can view all active players' trading cards on a dedicated /cards page; responsive 1/2/3-column grid; single sticky filter bar (All Time / By Season / By Tournament) drives all cards simultaneously; Cards nav entry between Stats and Import — v2.3 (GRID-01, GRID-02, GRID-03)
 
 ### Active
 
-- [ ] **MOB-03**: Roster page is usable on a phone screen (player list readable, actions accessible)
-- [ ] **MOB-04**: Tournament detail page (bracket and standings) is usable on a phone screen
+(none — planning next milestone)
 
 ### Out of Scope
 
@@ -87,10 +85,14 @@ A manager can run their entire team — roster to results — in one place, with
 
 ## Context
 
-**Codebase state (v2.2 shipped 2026-04-21):**
+**Codebase state (v2.3 shipped 2026-04-27):**
 - Spring Boot 3 + React 19 + Postgres 16 + Vite + TanStack Query + shadcn/ui — deployed to Railway
 - 11 Flyway migrations applied (V1–V11); next migration is V12
-- 48 files changed in v2.2; +5,662 / -116 lines across 47 commits
+- 48 files changed in v2.3; +5,950 / -136 lines across 54 commits
+- AppNav.tsx handles both desktop (≥768px pills) and mobile (<768px hamburger + Sheet drawer) in a single component
+- PlayerTradingCard supports controlled mode (pass controlledTab/controlledSeason/controlledTournamentId) and self-managed mode (legacy behavior)
+- CardsPage at /cards — responsive 1/2/3-col grid, sticky filter bar, max-w-[357px] card cap
+- Radix Select full-width mobile pattern: wrapper div carries responsive width, SelectTrigger uses plain w-full
 - Player photos stored in Cloudflare R2 (prod) or local filesystem (dev); `StorageService` interface wires correct backend at startup
 - `application-prod.yml`: SameSite=None; Secure on JSESSIONID cookie for cross-origin Railway session auth
 - Multi-stage Dockerfiles for backend (Maven → JRE) and frontend (Node → Nginx)
@@ -168,25 +170,22 @@ A manager can run their entire team — roster to results — in one place, with
 | `SameSite=None; Secure` on JSESSIONID via `application-prod.yml` (not SecurityConfig) | Railway proxy terminates TLS — session cookie must be cross-origin safe; prod-only setting keeps dev unaffected | ✓ Good — Edit/Get Link buttons functional in prod; `credentials: include` on playerApi calls; v2.2 |
 | Tier-based position badges (primary/secondary/tertiary) over continuous red-scale gradient | Categorical visual hierarchy is more intuitive than subtle color gradient alone; sizes + colors both signal rank | ✓ Good — primary=larger+dark-red, secondary=cream, tertiary=muted; v2.2 |
 | SVG wave divider placed outside stats div (paints on gradient bg) | Wave fill matches stats row color — visible against gradient above; invisible when inside same-color parent | ✓ Good — wave effect works without extra wrapper; v2.2 |
+| Drawer JSX inline in AppNav.tsx (no MobileNav sibling component) | Only one consumer; extracting a sibling adds indirection without benefit | ✓ Good — single-file approach; v2.3 |
+| Only md: breakpoint in AppNav and page containers | Matches existing AppNav convention; no need for sm:/lg: breakpoints for this layout | ✓ Good — consistent breakpoint vocabulary; v2.3 |
+| Radix Select full-width fix via block-container wrapper | Radix Select root renders inline — w-full on SelectTrigger alone cannot expand beyond inline parent; wrapper div carries the responsive width | ✓ Good — pattern documented in CLAUDE.md; v2.3 |
+| PlayerTradingCard controlled mode via optional prop presence (undefined = self-managed) | Backwards-compatible extension; PlayerDetailPage unchanged; isControlled = controlledTab !== undefined follows TypeScript optional prop semantics | ✓ Good — clean dual-mode component; v2.3 |
+| max-w-[357px] as card width cap | Matches natural 3-col column width at 1300px viewport; ensures visual consistency when cards appear in 1-col or 2-col breakpoints | ✓ Good — settled after UAT iteration; v2.3 |
+| controlledSeason/controlledTournamentId passed as null (not undefined) when inactive tab | null correctly bypasses the default-first-item fallback inside PlayerTradingCard; undefined would be treated as "not provided" | ✓ Good — matches filterParams shape; v2.3 |
 
-## Current Milestone: v2.3 Mobile UX & Cards Grid
+## Current State: v2.3 Complete (2026-04-27)
 
-**Goal:** Make the app usable on mobile phones and add a manager-facing squad cards grid page.
+**32 phases complete across v0.1–v2.3.**
 
-**Target features:**
-- Hamburger nav on mobile — slide-in drawer with Roster, Tournaments, Stats, Logout; desktop keeps existing top bar
-- Mobile layout fixes — Roster, Tournament detail, Stats, Match detail usable on phone screens
-- Cards grid page — all active player trading cards in a responsive 1/2-3 col grid with a shared stats filter
-
-## Current State: v2.3 In Progress
-
-**Phase 31 complete 2026-04-26** — 31 phases complete across v0.1–v2.3.
-
-- Mobile layout fixes applied to 4 core manager pages — overflow-x-auto on Roster and Tournament tables, full-width selectors on Stats, responsive padding on all four containers
-- Radix Select full-width pattern established: wrapper div carries responsive width class, SelectTrigger uses plain w-full
-- Mobile hamburger + slide-in drawer navigation added to AppNav (Phase 30)
-- Player photos persist across Railway container redeploys via Cloudflare R2; local dev falls back to filesystem
+- Mobile nav: hamburger + Sheet drawer in AppNav; 5 nav links + Logout; desktop unchanged at ≥768px
+- Mobile layouts: all 4 core pages usable at 375px viewport (overflow-x-auto, responsive padding, full-width selectors)
+- Cards grid: /cards page with 1/2/3-col responsive grid, sticky shared filter bar, max-w-[357px] card cap
 - App live in production on Railway; CI/CD pipeline stable
+- Player photos persist via Cloudflare R2; local dev falls back to filesystem
 
 ## Evolution
 
@@ -206,4 +205,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-04-26 — after Phase 31 complete*
+*Last updated: 2026-04-27 — after v2.3 milestone complete*

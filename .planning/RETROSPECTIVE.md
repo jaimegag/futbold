@@ -4,6 +4,52 @@ Living retrospective — one section per milestone, cross-milestone trends at bo
 
 ---
 
+## Milestone: v2.3 — Mobile UX & Cards Grid
+
+**Shipped:** 2026-04-27
+**Phases:** 3 (30–32) | **Plans:** 5 | **Commits:** 54
+
+### What Was Built
+
+1. Mobile hamburger nav drawer in AppNav.tsx — Sheet primitive, all 5 nav links + Logout, desktop unchanged at ≥768px
+2. Responsive layout fixes across 4 pages — overflow-x-auto on tables, px-4 py-6 md:p-6 padding, full-width Radix Select
+3. PlayerTradingCard controlled mode — optional props enable external filter state without breaking PlayerDetailPage
+4. CardsPage at /cards — 1/2/3-col responsive grid, sticky shared filter bar, max-w-[357px] card cap
+
+### What Worked
+
+- **Single-component responsive nav** — keeping desktop and mobile in AppNav.tsx (with Tailwind md: guards) avoided creating a sibling component with prop drilling. Simple and clean.
+- **Controlled/uncontrolled component pattern** — extending PlayerTradingCard with optional props rather than forking it kept backwards compatibility at zero cost. The `isControlled = controlledTab !== undefined` idiom is clean TypeScript.
+- **overflow-x-auto strategy** — adding a scroll wrapper rather than hiding columns means all data is accessible on mobile without trade-offs. No columns hidden, no media query logic in component JS.
+- **UAT-driven refinement** — the max-w-[357px] card cap was found and fixed during Phase 32 UAT. Having a UAT checkpoint baked into the plan caught a real visual regression before shipping.
+
+### What Was Inefficient
+
+- **Radix Select full-width failure** — the plan specified `SelectTrigger className="w-full md:w-48"` which silently failed (Radix Select renders inline). Required a second commit after human verification. Pattern is now documented; shouldn't recur.
+- **aria-describedby warning in Phase 30** — the SheetContent console warning wasn't anticipated in the plan and needed a fix commit. Minor, but adds to commit noise.
+- **Verification files stuck at `human_needed`** — all 3 phases ended with `human_needed` status because the verifier can't confirm interaction behaviors statically. This is expected for UI phases but means milestone close always requires a manual "I verified this" step.
+
+### Patterns Established
+
+- `overflow-x-auto` outer div wrapping `rounded-md border` inner div — standard pattern for shadcn Table on mobile
+- Full-width Radix Select: wrapper `<div className="w-full md:w-XX">` + `SelectTrigger className="w-full"` — documented in CLAUDE.md
+- Controlled component mode: optional prop presence as isControlled signal; `null` (not `undefined`) for inactive filter values
+- `max-w-[357px]` as card width cap for consistent sizing across grid breakpoints
+
+### Key Lessons
+
+- For Radix primitives that render inline, always put responsive width on a wrapper div — not on the trigger/content element.
+- UI phases always produce `human_needed` verification. Accept it, verify manually, close cleanly.
+- The Card controlled-mode pattern (optional props → dual behavior) generalizes well to any component that needs both standalone and page-driven modes.
+
+### Cost Observations
+
+- Model mix: primarily Sonnet for research/checking, Opus for planning
+- Sessions: ~3 focused sessions across 4 days
+- Notable: Phase 31 shipped in ~25 min — responsive CSS fixes are fast when patterns are clear from prior phases
+
+---
+
 ## Milestone: v0.1 — Roster Management
 
 **Shipped:** 2026-03-02

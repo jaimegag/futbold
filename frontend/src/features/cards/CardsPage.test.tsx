@@ -20,7 +20,7 @@ function makePlayer(overrides: Partial<Player> & { id: number; jerseyNumber: num
   };
 }
 
-function renderWithQueryClient(players: Player[], isLoading = false) {
+function renderWithQueryClient(players: Player[]) {
   const client = new QueryClient({
     defaultOptions: { queries: { retry: false } },
   });

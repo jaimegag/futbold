@@ -26,3 +26,9 @@ Thumbs.db
 
 # Claude Code
 .claude/
+
+# Local-only files (data seeds, scripts not for repo)
+local/
+
+# Planning UI review screenshots (binary assets)
+.planning/ui-reviews/

@@ -30,12 +30,12 @@ export function CardsPage() {
     queryFn: playersApi.getAll,
   });
 
-  const { data: seasons = [], isLoading: seasonsLoading } = useQuery({
+  const { data: seasons = [], isLoading: seasonsLoading, isError: seasonsError } = useQuery({
     queryKey: ['stats-seasons'],
     queryFn: statsApi.getSeasons,
   });
 
-  const { data: tournaments = [], isLoading: tournamentsLoading } = useQuery({
+  const { data: tournaments = [], isLoading: tournamentsLoading, isError: tournamentsError } = useQuery({
     queryKey: ['tournaments'],
     queryFn: tournamentsApi.getAll,
   });
@@ -77,13 +77,14 @@ export function CardsPage() {
       <h1 className="text-2xl font-bold mb-4">Squad Cards</h1>
 
       {/* Sticky filter bar — shared filter for every card in the grid (D-02, D-05) */}
-      <div className="sticky top-0 z-10 bg-background border-b py-4 -mx-4 px-4 md:-mx-6 md:px-6 mb-6">
+      <div className="sticky top-16 z-10 bg-background border-b py-4 -mx-4 px-4 md:-mx-6 md:px-6 mb-6">
         <div className="flex flex-wrap items-center gap-2">
           <div className="flex gap-1">
             {tabs.map(t => (
               <button
                 key={t.id}
                 type="button"
+                aria-pressed={tab === t.id}
                 onClick={() => setTab(t.id)}
                 className={
                   tab === t.id
@@ -98,37 +99,45 @@ export function CardsPage() {
 
           {tab === 'by-season' && (
             <div className="w-full md:w-48">
-              <Select
-                value={effectiveSeason ?? ''}
-                onValueChange={v => setSelectedSeason(v || null)}
-              >
-                <SelectTrigger className="w-full">
-                  <SelectValue placeholder="Select season" />
-                </SelectTrigger>
-                <SelectContent>
-                  {sortedSeasons.map(s => (
-                    <SelectItem key={s} value={s}>{s}</SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+              {seasonsError ? (
+                <p className="text-xs text-destructive">Failed to load seasons.</p>
+              ) : (
+                <Select
+                  value={effectiveSeason ?? ''}
+                  onValueChange={v => setSelectedSeason(v || null)}
+                >
+                  <SelectTrigger className="w-full">
+                    <SelectValue placeholder="Select season" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {sortedSeasons.map(s => (
+                      <SelectItem key={s} value={s}>{s}</SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              )}
             </div>
           )}
 
           {tab === 'by-tournament' && (
             <div className="w-full md:w-64">
-              <Select
-                value={effectiveTournamentId != null ? String(effectiveTournamentId) : ''}
-                onValueChange={v => setSelectedTournamentId(v ? Number(v) : null)}
-              >
-                <SelectTrigger className="w-full">
-                  <SelectValue placeholder="Select tournament" />
-                </SelectTrigger>
-                <SelectContent>
-                  {tournaments.map(t => (
-                    <SelectItem key={t.id} value={String(t.id)}>{t.name}</SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+              {tournamentsError ? (
+                <p className="text-xs text-destructive">Failed to load tournaments.</p>
+              ) : (
+                <Select
+                  value={effectiveTournamentId != null ? String(effectiveTournamentId) : ''}
+                  onValueChange={v => setSelectedTournamentId(v ? Number(v) : null)}
+                >
+                  <SelectTrigger className="w-full">
+                    <SelectValue placeholder="Select tournament" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {tournaments.map(t => (
+                      <SelectItem key={t.id} value={String(t.id)}>{t.name}</SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              )}
             </div>
           )}
         </div>

@@ -73,6 +73,9 @@ export function AppNav() {
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end">
+            {logout.isError && (
+              <p className="text-sm text-destructive px-2 py-1.5">Logout failed. Please try again.</p>
+            )}
             <DropdownMenuItem onClick={() => logout.mutate()}>
               Log out
             </DropdownMenuItem>

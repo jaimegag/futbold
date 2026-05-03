@@ -265,7 +265,7 @@ See `.planning/milestones/v2.3-ROADMAP.md` for full phase details.
 | 30 — Mobile Navigation | v2.3 | 2/2 | ✓ Complete | 2026-04-25 |
 | 31 — Mobile Layout Fixes | v2.3 | 1/1 | ✓ Complete | 2026-04-26 |
 | 32 — Cards Grid Page | v2.3 | 2/2 | ✓ Complete | 2026-04-27 |
-| 33 — Cards Page Sticky Fix | v2.4 | 1/1 | Complete   | 2026-05-03 |
+| 33 — Cards Page Sticky Fix | v2.4 | 1/1 | Complete    | 2026-05-03 |
 | 34 — Trading Card Sizing | v2.4 | 0/? | Not started | - |
 
 ---

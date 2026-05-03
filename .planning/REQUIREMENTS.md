@@ -8,7 +8,7 @@
 
 ### Cards Page
 
-- [ ] **CARDS-01**: Manager sees the filter bar dock below the nav bar when scrolling down on /cards, with no card content visible above it
+- [x] **CARDS-01**: Manager sees the filter bar dock below the nav bar when scrolling down on /cards, with no card content visible above it
 
 ### Trading Card Design
 
@@ -30,7 +30,7 @@
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| CARDS-01 | Phase 33 | Pending |
+| CARDS-01 | Phase 33 | Complete |
 | CARD-09 | Phase 34 | Pending |
 | CARD-10 | Phase 34 | Pending |
 

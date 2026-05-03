@@ -53,12 +53,10 @@ No new typography introduced in this phase. The following are pre-existing value
 
 | Role | Size | Weight | Line Height |
 |------|------|--------|-------------|
-| Body | 14px | 400 (regular) | 1.5 |
-| Label / nav item | 14px | 500 (medium) | 1.0 |
-| Page heading | 24px | 700 (bold) | 1.2 |
-| Display | 28px | 700 (bold) | 1.2 |
+| Body / label / nav item | 14px–16px | 500 (medium) | 1.5 |
+| Page heading / display | 24px–28px | 700 (bold) | 1.2 |
 
-Source: Observed in `AppNav.tsx` (`text-sm font-medium`), `CardsPage.tsx` (`text-2xl font-bold`).
+Source: Observed in `AppNav.tsx` (`text-sm font-medium`, `text-base font-medium`, `font-bold`) and `CardsPage.tsx` (`text-2xl font-bold`, `text-sm font-medium`). Weight 400 is not explicitly applied anywhere in these files; weights in use are 500 and 700 only.
 
 ---
 

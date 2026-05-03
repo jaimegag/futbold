@@ -1,10 +1,11 @@
 ---
 phase: 33
 slug: cards-page-sticky-fix
-status: draft
+status: approved
 shadcn_initialized: true
 preset: new-york / slate / cssVariables
 created: 2026-05-03
+reviewed_at: 2026-05-03
 ---
 
 # Phase 33 — UI Design Contract

@@ -30,15 +30,15 @@
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| CARDS-01 | TBD | Pending |
-| CARD-09 | TBD | Pending |
-| CARD-10 | TBD | Pending |
+| CARDS-01 | Phase 33 | Pending |
+| CARD-09 | Phase 34 | Pending |
+| CARD-10 | Phase 34 | Pending |
 
 **Coverage:**
 - v2.4 requirements: 3 total
-- Mapped to phases: 0 (roadmap pending)
-- Unmapped: 3 ⚠️
+- Mapped to phases: 3
+- Unmapped: 0 ✓
 
 ---
 *Requirements defined: 2026-05-03*
-*Last updated: 2026-05-03 after initial definition*
+*Last updated: 2026-05-03 — traceability updated after roadmap creation*

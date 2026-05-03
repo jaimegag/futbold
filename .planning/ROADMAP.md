@@ -1,6 +1,6 @@
 # Roadmap: Futbold
 
-**Updated:** 2026-04-23
+**Updated:** 2026-05-03
 
 ---
 
@@ -18,6 +18,7 @@
 - ✅ **v2.1 Fixes & Polish** — Phases 24–26 (shipped 2026-04-15)
 - ✅ **v2.2 UX & Prod Fixes** — Phases 27–29 (shipped 2026-04-21)
 - ✅ **v2.3 Mobile UX & Cards Grid** — Phases 30–32 (shipped 2026-04-27)
+- 🚧 **v2.4 Cards UI Polish** — Phases 33–34 (in progress)
 
 ---
 
@@ -174,7 +175,6 @@ See `.planning/milestones/v2.2-ROADMAP.md` for full phase details.
 
 </details>
 
-
 <details>
 <summary>✅ v2.3 Mobile UX & Cards Grid (Phases 30–32) — SHIPPED 2026-04-27</summary>
 
@@ -188,6 +188,42 @@ See `.planning/milestones/v2.2-ROADMAP.md` for full phase details.
 See `.planning/milestones/v2.3-ROADMAP.md` for full phase details.
 
 </details>
+
+---
+
+### v2.4 Cards UI Polish (In Progress)
+
+**Milestone Goal:** Fix the /cards page sticky filter bar scroll behavior and improve the trading card visual sizing.
+
+#### Phases
+
+- [ ] **Phase 33: Cards Page Sticky Fix** - Dock the filter bar flush below the nav bar on scroll so no card content bleeds above it
+- [ ] **Phase 34: Trading Card Sizing** - Taller photo area and larger stats section icons/numbers/labels on the trading card
+
+## Phase Details
+
+### Phase 33: Cards Page Sticky Fix
+**Goal**: The /cards filter bar stays docked below the nav bar when scrolling — no card content is ever visible above it
+**Depends on**: Phase 32
+**Requirements**: CARDS-01
+**Success Criteria** (what must be TRUE):
+  1. Scrolling down on /cards keeps the filter bar pinned immediately below the nav bar with no gap
+  2. Card content scrolling behind the filter bar is hidden — no card bleeds above the sticky bar
+  3. The fix works at all three grid breakpoints (1-col mobile, 2-col tablet, 3-col desktop)
+**Plans**: TBD
+**UI hint**: yes
+
+### Phase 34: Trading Card Sizing
+**Goal**: The trading card shows a taller player photo and a more legible stats section that fills the available card space
+**Depends on**: Phase 33
+**Requirements**: CARD-09, CARD-10
+**Success Criteria** (what must be TRUE):
+  1. Player photo occupies a visibly taller area on the card while maintaining its natural aspect ratio (no stretching or cropping distortion)
+  2. Stats section icons, numbers, and labels are larger and easier to read at a glance
+  3. The enlarged stats section fits within the card without overflowing or clipping
+  4. The visual changes apply consistently on both /cards grid and the /players/:id detail page
+**Plans**: TBD
+**UI hint**: yes
 
 ---
 
@@ -228,6 +264,8 @@ See `.planning/milestones/v2.3-ROADMAP.md` for full phase details.
 | 30 — Mobile Navigation | v2.3 | 2/2 | ✓ Complete | 2026-04-25 |
 | 31 — Mobile Layout Fixes | v2.3 | 1/1 | ✓ Complete | 2026-04-26 |
 | 32 — Cards Grid Page | v2.3 | 2/2 | ✓ Complete | 2026-04-27 |
+| 33 — Cards Page Sticky Fix | v2.4 | 0/? | Not started | - |
+| 34 — Trading Card Sizing | v2.4 | 0/? | Not started | - |
 
 ---
 *Roadmap created: 2026-02-27*
@@ -243,3 +281,4 @@ See `.planning/milestones/v2.3-ROADMAP.md` for full phase details.
 *v2.1 archived: 2026-04-15*
 *v2.2 archived: 2026-04-21*
 *v2.3 archived: 2026-04-27*
+*v2.4 roadmap created: 2026-05-03*

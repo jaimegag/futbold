@@ -34,7 +34,7 @@ export function AppNav() {
   const [open, setOpen] = React.useState(false);
 
   return (
-    <nav className="border-b bg-background px-6 py-3 flex items-center gap-6">
+    <nav className="sticky top-0 z-20 border-b bg-background px-6 py-3 flex items-center gap-6">
       <Button
         variant="ghost"
         size="icon"

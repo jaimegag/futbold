@@ -1,17 +1,16 @@
 ---
 gsd_state_version: 1.0
-milestone: v2.3
-milestone_name: Mobile UX & Cards Grid
-status: archived
-stopped_at: v2.3 milestone archived
-last_updated: "2026-04-27T00:00:00.000Z"
-last_activity: 2026-04-27 -- v2.3 milestone archived
+milestone: v2.4
+milestone_name: Cards UI Polish
+status: planning
+last_updated: "2026-05-03T16:55:50.217Z"
+last_activity: 2026-05-03
 progress:
-  total_phases: 3
-  completed_phases: 3
-  total_plans: 5
-  completed_plans: 5
-  percent: 100
+  total_phases: 0
+  completed_phases: 0
+  total_plans: 0
+  completed_plans: 0
+  percent: 0
 ---
 
 # Project State: Futbold
@@ -27,13 +26,10 @@ See: .planning/PROJECT.md (updated 2026-04-27)
 
 ## Current Position
 
-Phase: 32 (final phase of v2.3)
-Status: Milestone archived
-Last activity: 2026-04-27
-
-Progress: [██████████] 100%
-
----
+Phase: Not started (defining requirements)
+Plan: —
+Status: Defining requirements
+Last activity: 2026-05-03 — Milestone v2.4 started
 
 ## Open Blockers
 

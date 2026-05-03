@@ -4,7 +4,7 @@
 
 A web application for a soccer team manager/coach to organize their team — managing the roster, planning tournaments and matches, tracking results, player stats, and season standings — with stats flowing in automatically from SubTime CSV exports. Players can view their own stats and results via a private read-only link.
 
-**Current state (v2.3 shipped 2026-04-27):** 32 phases complete across milestones v0.1–v2.3. App deployed to Railway with CI/CD; player photos in Cloudflare R2; session auth working cross-origin in prod; full mobile UX (hamburger drawer nav + responsive page layouts); squad cards grid at /cards with shared stats filter.
+**Current state (v2.4 in progress):** 32 phases complete across milestones v0.1–v2.3. App deployed to Railway with CI/CD; player photos in Cloudflare R2; session auth working cross-origin in prod; full mobile UX (hamburger drawer nav + responsive page layouts); squad cards grid at /cards with shared stats filter.
 
 ## Core Value
 
@@ -71,7 +71,9 @@ A manager can run their entire team — roster to results — in one place, with
 
 ### Active
 
-(none — planning next milestone)
+- [ ] CARDS-01: Fix /cards sticky filter bar to dock below the nav bar when scrolling (nothing visible above it)
+- [ ] CARD-09: Trading card displays a larger player photo (taller image area, aspect ratio preserved)
+- [ ] CARD-10: Trading card stats section uses larger icons, numbers, and labels to fill the bottom of the card
 
 ### Out of Scope
 
@@ -177,6 +179,15 @@ A manager can run their entire team — roster to results — in one place, with
 | max-w-[357px] as card width cap | Matches natural 3-col column width at 1300px viewport; ensures visual consistency when cards appear in 1-col or 2-col breakpoints | ✓ Good — settled after UAT iteration; v2.3 |
 | controlledSeason/controlledTournamentId passed as null (not undefined) when inactive tab | null correctly bypasses the default-first-item fallback inside PlayerTradingCard; undefined would be treated as "not provided" | ✓ Good — matches filterParams shape; v2.3 |
 
+## Current Milestone: v2.4 Cards UI Polish
+
+**Goal:** Fix the /cards page sticky filter bar scroll behavior and improve the trading card visual design.
+
+**Target features:**
+- Sticky filter bar docks below the nav bar when scrolling on /cards (no card bleed-through above it)
+- Larger player photo in the trading card (aspect ratio preserved)
+- Taller stats section: bigger icons, numbers, and labels in the bottom row
+
 ## Current State: v2.3 Complete (2026-04-27)
 
 **32 phases complete across v0.1–v2.3.**
@@ -205,4 +216,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-04-27 — after v2.3 milestone complete*
+*Last updated: 2026-05-03 — after v2.4 milestone started*

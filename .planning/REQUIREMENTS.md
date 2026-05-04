@@ -12,8 +12,8 @@
 
 ### Trading Card Design
 
-- [ ] **CARD-09**: Trading card displays a larger player photo (taller image area, aspect ratio preserved)
-- [ ] **CARD-10**: Trading card stats section (bottom row) uses larger icons, numbers, and labels to fill the available space
+- [x] **CARD-09**: Trading card displays a larger player photo (taller image area, aspect ratio preserved)
+- [x] **CARD-10**: Trading card stats section (bottom row) uses larger icons, numbers, and labels to fill the available space
 
 ## Future Requirements
 
@@ -31,8 +31,8 @@
 | Requirement | Phase | Status |
 |-------------|-------|--------|
 | CARDS-01 | Phase 33 | Complete |
-| CARD-09 | Phase 34 | Pending |
-| CARD-10 | Phase 34 | Pending |
+| CARD-09 | Phase 34 | Complete |
+| CARD-10 | Phase 34 | Complete |
 
 **Coverage:**
 - v2.4 requirements: 3 total

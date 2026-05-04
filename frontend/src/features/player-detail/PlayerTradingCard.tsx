@@ -170,7 +170,7 @@ export function PlayerTradingCard({
             #{player.jerseyNumber}
           </span>
           {/* Photo: rounded square with initials fallback */}
-          <div className="w-36 h-36 rounded-xl overflow-hidden border-2 border-red-300 mt-4 flex-shrink-0">
+          <div className="w-44 h-44 rounded-xl overflow-hidden border-2 border-red-300 mt-4 flex-shrink-0">
             {player.photoUrl ? (
               <img
                 src={player.photoUrl}
@@ -179,7 +179,7 @@ export function PlayerTradingCard({
               />
             ) : (
               <div className={`w-full h-full flex items-center justify-center ${bgClass}`}>
-                <span className="text-2xl font-bold text-white">{initials(player.name)}</span>
+                <span className="text-3xl font-bold text-white">{initials(player.name)}</span>
               </div>
             )}
           </div>
@@ -255,7 +255,7 @@ export function PlayerTradingCard({
                 label: 'GLS',
                 value: isLoading ? '—' : (cardStats?.goals ?? 0),
                 icon: (
-                  <svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="rgb(234,179,8)" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <svg viewBox="0 0 16 16" width="20" height="20" fill="none" stroke="rgb(234,179,8)" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                     <circle cx="8" cy="8" r="5.5"/>
                     <polygon points="8,5.5 10,6.8 9.2,9 6.8,9 6,6.8" strokeWidth="1"/>
                     <line x1="8" y1="2.5" x2="8" y2="5.5"/>
@@ -270,7 +270,7 @@ export function PlayerTradingCard({
                 label: 'AST',
                 value: isLoading ? '—' : (cardStats?.assists ?? 0),
                 icon: (
-                  <svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="rgb(234,179,8)" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <svg viewBox="0 0 16 16" width="20" height="20" fill="none" stroke="rgb(234,179,8)" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                     <path d="M9 2L5 8h4l-2 6 6-8H9l2-4z"/>
                   </svg>
                 ),
@@ -279,7 +279,7 @@ export function PlayerTradingCard({
                 label: 'GP',
                 value: isLoading ? '—' : (cardStats?.appearances ?? 0),
                 icon: (
-                  <svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="rgb(234,179,8)" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <svg viewBox="0 0 16 16" width="20" height="20" fill="none" stroke="rgb(234,179,8)" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                     <circle cx="8" cy="5" r="2.5"/>
                     <path d="M3 14c0-2.8 2.2-5 5-5s5 2.2 5 5"/>
                   </svg>
@@ -288,13 +288,13 @@ export function PlayerTradingCard({
             ].map(stat => (
               <div key={stat.label} className="flex flex-col items-center gap-1" role="group" aria-label={`${stat.label}: ${stat.value}`}>
                 <div
-                  className="flex flex-col items-center justify-center rounded-lg px-4 py-1.5 gap-0.5 min-w-[54px]"
+                  className="flex flex-col items-center justify-center rounded-lg px-4 py-3 gap-0.5 min-w-[54px]"
                   style={{ border: '2px solid rgb(234,179,8)' }}
                 >
-                  <span className="text-xl font-bold text-white leading-none">{stat.value}</span>
+                  <span className="text-3xl font-bold text-white leading-none">{stat.value}</span>
                   {stat.icon}
                 </div>
-                <span className="text-xs font-bold uppercase tracking-wide" style={{ color: 'rgb(234,179,8)' }}>{stat.label}</span>
+                <span className="text-sm font-bold uppercase tracking-wide" style={{ color: 'rgb(234,179,8)' }}>{stat.label}</span>
               </div>
             ))}
           </div>

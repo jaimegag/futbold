@@ -4,7 +4,7 @@
 
 A web application for a soccer team manager/coach to organize their team — managing the roster, planning tournaments and matches, tracking results, player stats, and season standings — with stats flowing in automatically from SubTime CSV exports. Players can view their own stats and results via a private read-only link.
 
-**Current state (v2.4 in progress):** 33 phases complete across milestones v0.1–v2.4. App deployed to Railway with CI/CD; player photos in Cloudflare R2; session auth working cross-origin in prod; full mobile UX (hamburger drawer nav + responsive page layouts); squad cards grid at /cards with globally sticky AppNav and docked filter bar.
+**Current state (v2.4 in progress):** 34 phases complete across milestones v0.1–v2.4. App deployed to Railway with CI/CD; player photos in Cloudflare R2; session auth working cross-origin in prod; full mobile UX (hamburger drawer nav + responsive page layouts); squad cards grid at /cards with globally sticky AppNav and docked filter bar; trading card photo enlarged to 176px and stats section (icons, numbers, labels) visually balanced.
 
 ## Core Value
 

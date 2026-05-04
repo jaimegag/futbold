@@ -170,7 +170,7 @@ export function PlayerTradingCard({
             #{player.jerseyNumber}
           </span>
           {/* Photo: rounded square with initials fallback */}
-          <div className="w-36 h-36 rounded-xl overflow-hidden border-2 border-red-300 mt-4 flex-shrink-0">
+          <div className="w-44 h-44 rounded-xl overflow-hidden border-2 border-red-300 mt-4 flex-shrink-0">
             {player.photoUrl ? (
               <img
                 src={player.photoUrl}
@@ -179,7 +179,7 @@ export function PlayerTradingCard({
               />
             ) : (
               <div className={`w-full h-full flex items-center justify-center ${bgClass}`}>
-                <span className="text-2xl font-bold text-white">{initials(player.name)}</span>
+                <span className="text-3xl font-bold text-white">{initials(player.name)}</span>
               </div>
             )}
           </div>

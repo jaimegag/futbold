@@ -212,10 +212,10 @@ export function PlayerTradingCard({
                   <span
                     className="font-bold leading-tight"
                     style={isPrimary
-                      ? { fontSize: 14, color: 'white' }
+                      ? { fontSize: 18, color: 'white' }
                       : isSecondary
-                      ? { fontSize: 11, color: 'rgb(120,53,15)' }
-                      : { fontSize: 11, color: 'rgba(255,255,255,0.5)' }
+                      ? { fontSize: 15, color: 'rgb(120,53,15)' }
+                      : { fontSize: 15, color: 'rgba(255,255,255,0.5)' }
                     }
                   >{b.position}</span>
                   <span
@@ -291,7 +291,7 @@ export function PlayerTradingCard({
                   className="flex flex-col items-center justify-center rounded-lg px-4 py-3 gap-0.5 min-w-[54px]"
                   style={{ border: '2px solid rgb(234,179,8)' }}
                 >
-                  <span className="text-3xl font-bold text-white leading-none">{stat.value}</span>
+                  <span className="text-2xl font-bold text-white leading-none">{stat.value}</span>
                   {stat.icon}
                 </div>
                 <span className="text-sm font-bold uppercase tracking-wide" style={{ color: 'rgb(234,179,8)' }}>{stat.label}</span>

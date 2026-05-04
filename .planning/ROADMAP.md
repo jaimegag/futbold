@@ -223,7 +223,8 @@ See `.planning/milestones/v2.3-ROADMAP.md` for full phase details.
   2. Stats section icons, numbers, and labels are larger and easier to read at a glance
   3. The enlarged stats section fits within the card without overflowing or clipping
   4. The visual changes apply consistently on both /cards grid and the /players/:id detail page
-**Plans**: TBD
+**Plans**: 1 plan
+- [ ] 34-01-PLAN.md — Resize PlayerTradingCard photo (w-36 h-36 → w-44 h-44) and stats section (icons 13→20, numbers text-xl→text-3xl, labels text-xs→text-sm, box py-1.5→py-3); single-component change reaches both /cards and /players/:id; human-verify at 3 breakpoints
 **UI hint**: yes
 
 ---
@@ -266,7 +267,7 @@ See `.planning/milestones/v2.3-ROADMAP.md` for full phase details.
 | 31 — Mobile Layout Fixes | v2.3 | 1/1 | ✓ Complete | 2026-04-26 |
 | 32 — Cards Grid Page | v2.3 | 2/2 | ✓ Complete | 2026-04-27 |
 | 33 — Cards Page Sticky Fix | v2.4 | 1/1 | Complete    | 2026-05-03 |
-| 34 — Trading Card Sizing | v2.4 | 0/? | Not started | - |
+| 34 — Trading Card Sizing | v2.4 | 0/1 | Planned     | - |
 
 ---
 *Roadmap created: 2026-02-27*

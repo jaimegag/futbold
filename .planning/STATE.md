@@ -2,15 +2,15 @@
 gsd_state_version: 1.0
 milestone: v2.4
 milestone_name: Cards UI Polish
-status: milestone_complete
-stopped_at: Phase 34 UI-SPEC approved
-last_updated: "2026-05-04T22:15:47.567Z"
-last_activity: 2026-05-04 -- Phase 34 execution started
+status: archived
+stopped_at: v2.4 milestone archived
+last_updated: "2026-05-04T00:00:00.000Z"
+last_activity: 2026-05-04 -- v2.4 milestone archived
 progress:
   total_phases: 2
   completed_phases: 2
   total_plans: 2
-  completed_plans: 1
+  completed_plans: 2
   percent: 100
 ---
 
@@ -18,21 +18,21 @@ progress:
 
 ## Project Reference
 
-See: .planning/PROJECT.md (updated 2026-05-03)
+See: .planning/PROJECT.md (updated 2026-05-04)
 
 **Core value:** A manager can run their entire team — roster to results — in one place, with stats flowing in automatically from SubTime CSV exports and available to players without extra work.
-**Current focus:** Phase 34 — trading-card-sizing
+**Current focus:** Planning next milestone (v2.5) — run `/gsd-new-milestone`
 
 ---
 
 ## Current Position
 
-Phase: 34
-Plan: Not started
-Status: Milestone complete
+Phase: —
+Plan: —
+Status: v2.4 archived — ready for next milestone
 Last activity: 2026-05-04
 
-Progress: [░░░░░░░░░░] 0%
+Progress: [██████████] 100% (v2.4 complete)
 
 ## Open Blockers
 
@@ -48,15 +48,16 @@ Progress: [░░░░░░░░░░] 0%
 - 11 Flyway migrations applied (V1–V11); next migration is V12
 - Spring Security: session-based auth, JSESSIONID, 7-day timeout, BCrypt credentials from env vars
 - Player photos stored in Cloudflare R2 (Phase 27); falls back to local filesystem
-- CardsPage at /cards: 1/2/3-col responsive grid, sticky shared filter bar, max-w-[357px] card cap (Phase 32)
+- CardsPage at /cards: 1/2/3-col responsive grid, sticky shared filter bar (top-16 z-10), max-w-[357px] card cap
+- AppNav globally sticky (sticky top-0 z-20) — filter bar docks flush below at all breakpoints (Phase 33)
+- PlayerTradingCard: photo 176px, stats icons 20px, numbers text-2xl, labels text-sm, box py-3; badge 18/15px (Phase 34)
 - PlayerTradingCard supports controlled mode (controlledTab/controlledSeason/controlledTournamentId props) for grid use (Phase 32)
-- AppNav height must be known to set correct `top-[nav-height]` offset for sticky filter bar in Phase 33
-- CARD-09 and CARD-10 both touch PlayerTradingCard.tsx — grouped in Phase 34
+- Pre-existing PlayerTradingCard query bugs noted as todos for next milestone (see docs commit 9f1ca60)
 
 ---
 
 ## Session Continuity
 
-Last session: 2026-05-04T04:32:02.098Z
-Stopped at: Phase 34 UI-SPEC approved
-Resume with: /gsd-plan-phase 33
+Last session: 2026-05-04
+Stopped at: v2.4 milestone archived
+Resume with: /gsd-new-milestone

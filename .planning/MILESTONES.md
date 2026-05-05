@@ -1,5 +1,18 @@
 # Milestones
 
+## v2.4 Cards UI Polish (Shipped: 2026-05-04)
+
+**Phases completed:** 2 phases, 2 plans
+**Files changed:** 26 | +2,394 / -51 lines | 32 commits | May 3 → May 4
+
+**Key accomplishments:**
+
+1. **Globally sticky AppNav** (Phase 33) — `sticky top-0 z-20` prepended to AppNav root `<nav>`; filter bar on /cards docks flush below nav at all 3 breakpoints; Radix overlays (z-50) confirmed above nav; human-verified with no regressions on 5 other routes
+2. **Trading card photo enlarged** (Phase 34) — photo area `w-36 h-36` → `w-44 h-44` (144px → 176px); aspect ratio and card frame unchanged; initials fallback scaled proportionally
+3. **Stats section legibility** (Phase 34) — icons 13→20px, stat numbers `text-xl`→`text-2xl`, labels `text-xs`→`text-sm`, box padding `py-1.5`→`py-3`; badge fonts iteratively tuned (primary 14→18px, secondary/tertiary 11→15px) during human visual balance checkpoint
+
+---
+
 ## v2.3 Mobile UX & Cards Grid (Shipped: 2026-04-27)
 
 **Phases completed:** 3 phases, 5 plans

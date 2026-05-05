@@ -4,7 +4,7 @@
 
 A web application for a soccer team manager/coach to organize their team — managing the roster, planning tournaments and matches, tracking results, player stats, and season standings — with stats flowing in automatically from SubTime CSV exports. Players can view their own stats and results via a private read-only link.
 
-**Current state (v2.4 in progress):** 34 phases complete across milestones v0.1–v2.4. App deployed to Railway with CI/CD; player photos in Cloudflare R2; session auth working cross-origin in prod; full mobile UX (hamburger drawer nav + responsive page layouts); squad cards grid at /cards with globally sticky AppNav and docked filter bar; trading card photo enlarged to 176px and stats section (icons, numbers, labels) visually balanced.
+**Current state (v2.4 shipped 2026-05-04):** 34 phases complete across milestones v0.1–v2.4. App deployed to Railway with CI/CD; player photos in Cloudflare R2; session auth working cross-origin in prod; full mobile UX (hamburger drawer nav + responsive page layouts); squad cards grid at /cards with globally sticky AppNav and docked filter bar; trading card photo enlarged to 176px and stats section (icons, numbers, labels) visually balanced.
 
 ## Core Value
 
@@ -69,11 +69,13 @@ A manager can run their entire team — roster to results — in one place, with
 - ✓ Roster, Tournament detail, Stats, and Match detail pages readable and actionable on phone screens — overflow-x-auto on tables, responsive padding, full-width selectors on mobile — v2.3 (MOB-05, MOB-06, MOB-07, MOB-08)
 - ✓ Manager can view all active players' trading cards on a dedicated /cards page; responsive 1/2/3-column grid; single sticky filter bar (All Time / By Season / By Tournament) drives all cards simultaneously; Cards nav entry between Stats and Import — v2.3 (GRID-01, GRID-02, GRID-03)
 
+- ✓ Manager scrolling /cards sees filter bar dock flush below AppNav — AppNav is globally sticky (z-20), filter bar anchors at top-16; no card content bleeds above filter at any breakpoint — v2.4 (CARDS-01)
+- ✓ Trading card displays a larger player photo — photo area 144px → 176px square; aspect-[3/4] and card frame unchanged — v2.4 (CARD-09)
+- ✓ Trading card stats section uses larger icons (20px), numbers (`text-2xl`), and labels (`text-sm`) with more padding (`py-3`) — visually balanced with badge fonts tuned to match — v2.4 (CARD-10)
+
 ### Active
 
-- ✓ Manager scrolling /cards sees filter bar dock flush below AppNav — AppNav is globally sticky (z-20), filter bar anchors at top-16; no card content bleeds above filter at any breakpoint — v2.4 (CARDS-01)
-- [ ] CARD-09: Trading card displays a larger player photo (taller image area, aspect ratio preserved)
-- [ ] CARD-10: Trading card stats section uses larger icons, numbers, and labels to fill the bottom of the card
+(none — v2.4 complete; see /gsd-new-milestone for next cycle)
 
 ### Out of Scope
 
@@ -87,13 +89,14 @@ A manager can run their entire team — roster to results — in one place, with
 
 ## Context
 
-**Codebase state (v2.3 shipped 2026-04-27):**
+**Codebase state (v2.4 shipped 2026-05-04):**
 - Spring Boot 3 + React 19 + Postgres 16 + Vite + TanStack Query + shadcn/ui — deployed to Railway
 - 11 Flyway migrations applied (V1–V11); next migration is V12
-- 48 files changed in v2.3; +5,950 / -136 lines across 54 commits
-- AppNav.tsx handles both desktop (≥768px pills) and mobile (<768px hamburger + Sheet drawer) in a single component
+- 2 files changed in v2.4 (AppNav.tsx + PlayerTradingCard.tsx); +2,394 / -51 lines across 32 commits (mostly planning docs)
+- AppNav.tsx: globally sticky (`sticky top-0 z-20`); handles desktop (≥768px pills) and mobile (<768px hamburger + Sheet drawer)
+- PlayerTradingCard: photo 176px square, stats icons 20px, numbers text-2xl, labels text-sm, box py-3; badge fonts primary 18px / secondary+tertiary 15px
 - PlayerTradingCard supports controlled mode (pass controlledTab/controlledSeason/controlledTournamentId) and self-managed mode (legacy behavior)
-- CardsPage at /cards — responsive 1/2/3-col grid, sticky filter bar, max-w-[357px] card cap
+- CardsPage at /cards — responsive 1/2/3-col grid, sticky filter bar top-16 z-10 docked below AppNav, max-w-[357px] card cap
 - Radix Select full-width mobile pattern: wrapper div carries responsive width, SelectTrigger uses plain w-full
 - Player photos stored in Cloudflare R2 (prod) or local filesystem (dev); `StorageService` interface wires correct backend at startup
 - `application-prod.yml`: SameSite=None; Secure on JSESSIONID cookie for cross-origin Railway session auth
@@ -178,23 +181,16 @@ A manager can run their entire team — roster to results — in one place, with
 | PlayerTradingCard controlled mode via optional prop presence (undefined = self-managed) | Backwards-compatible extension; PlayerDetailPage unchanged; isControlled = controlledTab !== undefined follows TypeScript optional prop semantics | ✓ Good — clean dual-mode component; v2.3 |
 | max-w-[357px] as card width cap | Matches natural 3-col column width at 1300px viewport; ensures visual consistency when cards appear in 1-col or 2-col breakpoints | ✓ Good — settled after UAT iteration; v2.3 |
 | controlledSeason/controlledTournamentId passed as null (not undefined) when inactive tab | null correctly bypasses the default-first-item fallback inside PlayerTradingCard; undefined would be treated as "not provided" | ✓ Good — matches filterParams shape; v2.3 |
+| `sticky top-0 z-20` prepended to AppNav root `<nav>` (no wrapper, no reorder) | Single-class prepend is least disruptive; no reorder prevents downstream specificity issues | ✓ Good — one-line fix; filter bar docks correctly at all breakpoints; v2.4 |
+| Stat numbers shipped as `text-2xl` (24px) not planned `text-3xl` (30px) | `text-3xl` created visual imbalance with badge fonts; pulled back during user-gated Task 3 checkpoint; success criterion met (24px > original 20px) | ✓ Good — human-approved deviation; visually balanced; v2.4 |
+| Badge font sizes tuned iteratively (14→18px primary, 11→15px secondary/tertiary) | Stat number pullback exposed badge/stat gap; iterative human tuning during verify checkpoint converged on balanced values | ✓ Good — neither stat numbers nor badges dominate; v2.4 |
 
-## Current Milestone: v2.4 Cards UI Polish
+## Current State: v2.4 Complete (2026-05-04)
 
-**Goal:** Fix the /cards page sticky filter bar scroll behavior and improve the trading card visual design.
+**34 phases complete across v0.1–v2.4.**
 
-**Target features:**
-- Sticky filter bar docks below the nav bar when scrolling on /cards (no card bleed-through above it)
-- Larger player photo in the trading card (aspect ratio preserved)
-- Taller stats section: bigger icons, numbers, and labels in the bottom row
-
-## Current State: v2.3 Complete (2026-04-27)
-
-**32 phases complete across v0.1–v2.3.**
-
-- Mobile nav: hamburger + Sheet drawer in AppNav; 5 nav links + Logout; desktop unchanged at ≥768px
-- Mobile layouts: all 4 core pages usable at 375px viewport (overflow-x-auto, responsive padding, full-width selectors)
-- Cards grid: /cards page with 1/2/3-col responsive grid, sticky shared filter bar, max-w-[357px] card cap
+- AppNav globally sticky on all manager routes; filter bar on /cards docks flush below it at all breakpoints
+- Trading card: photo 176px, stats section enlarged and visually balanced
 - App live in production on Railway; CI/CD pipeline stable
 - Player photos persist via Cloudflare R2; local dev falls back to filesystem
 
@@ -216,4 +212,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-05-03 — after v2.4 milestone started*
+*Last updated: 2026-05-04 after v2.4 milestone*

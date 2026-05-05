@@ -1,6 +1,6 @@
 # Roadmap: Futbold
 
-**Updated:** 2026-05-03
+**Updated:** 2026-05-04
 
 ---
 
@@ -18,7 +18,7 @@
 - ✅ **v2.1 Fixes & Polish** — Phases 24–26 (shipped 2026-04-15)
 - ✅ **v2.2 UX & Prod Fixes** — Phases 27–29 (shipped 2026-04-21)
 - ✅ **v2.3 Mobile UX & Cards Grid** — Phases 30–32 (shipped 2026-04-27)
-- 🚧 **v2.4 Cards UI Polish** — Phases 33–34 (in progress)
+- ✅ **v2.4 Cards UI Polish** — Phases 33–34 (shipped 2026-05-04)
 
 ---
 
@@ -189,43 +189,18 @@ See `.planning/milestones/v2.3-ROADMAP.md` for full phase details.
 
 </details>
 
----
+<details>
+<summary>✅ v2.4 Cards UI Polish (Phases 33–34) — SHIPPED 2026-05-04</summary>
 
-### v2.4 Cards UI Polish (In Progress)
+- [x] Phase 33: Cards Page Sticky Fix — 1/1 plans — completed 2026-05-03
+- [x] Phase 34: Trading Card Sizing — 1/1 plans — completed 2026-05-04
 
-**Milestone Goal:** Fix the /cards page sticky filter bar scroll behavior and improve the trading card visual sizing.
+**Goal:** Fix the /cards page sticky filter bar scroll behavior and improve the trading card visual sizing.
+**Requirements shipped:** CARDS-01, CARD-09, CARD-10
 
-#### Phases
+See `.planning/milestones/v2.4-ROADMAP.md` for full phase details.
 
-- [x] **Phase 33: Cards Page Sticky Fix** - Dock the filter bar flush below the nav bar on scroll so no card content bleeds above it (completed 2026-05-03)
-- [x] **Phase 34: Trading Card Sizing** - Taller photo area and larger stats section icons/numbers/labels on the trading card (completed 2026-05-04)
-
-## Phase Details
-
-### Phase 33: Cards Page Sticky Fix
-**Goal**: The /cards filter bar stays docked below the nav bar when scrolling — no card content is ever visible above it
-**Depends on**: Phase 32
-**Requirements**: CARDS-01
-**Success Criteria** (what must be TRUE):
-  1. Scrolling down on /cards keeps the filter bar pinned immediately below the nav bar with no gap
-  2. Card content scrolling behind the filter bar is hidden — no card bleeds above the sticky bar
-  3. The fix works at all three grid breakpoints (1-col mobile, 2-col tablet, 3-col desktop)
-**Plans**: 1 plan
-- [x] 33-01-PLAN.md — Make AppNav globally sticky (sticky top-0 z-20) so existing /cards filter bar (top-16 z-10) docks flush below it; visual verification across 3 breakpoints + 3 other manager routes
-**UI hint**: yes
-
-### Phase 34: Trading Card Sizing
-**Goal**: The trading card shows a taller player photo and a more legible stats section that fills the available card space
-**Depends on**: Phase 33
-**Requirements**: CARD-09, CARD-10
-**Success Criteria** (what must be TRUE):
-  1. Player photo occupies a visibly taller area on the card while maintaining its natural aspect ratio (no stretching or cropping distortion)
-  2. Stats section icons, numbers, and labels are larger and easier to read at a glance
-  3. The enlarged stats section fits within the card without overflowing or clipping
-  4. The visual changes apply consistently on both /cards grid and the /players/:id detail page
-**Plans**: 1 plan
-- [x] 34-01-PLAN.md — Resize PlayerTradingCard photo (w-36 h-36 → w-44 h-44) and stats section (icons 13→20, numbers text-xl→text-3xl, labels text-xs→text-sm, box py-1.5→py-3); single-component change reaches both /cards and /players/:id; human-verify at 3 breakpoints
-**UI hint**: yes
+</details>
 
 ---
 
@@ -266,8 +241,8 @@ See `.planning/milestones/v2.3-ROADMAP.md` for full phase details.
 | 30 — Mobile Navigation | v2.3 | 2/2 | ✓ Complete | 2026-04-25 |
 | 31 — Mobile Layout Fixes | v2.3 | 1/1 | ✓ Complete | 2026-04-26 |
 | 32 — Cards Grid Page | v2.3 | 2/2 | ✓ Complete | 2026-04-27 |
-| 33 — Cards Page Sticky Fix | v2.4 | 1/1 | Complete    | 2026-05-03 |
-| 34 — Trading Card Sizing | v2.4 | 1/1 | Complete    | 2026-05-04 |
+| 33 — Cards Page Sticky Fix | v2.4 | 1/1 | ✓ Complete | 2026-05-03 |
+| 34 — Trading Card Sizing | v2.4 | 1/1 | ✓ Complete | 2026-05-04 |
 
 ---
 *Roadmap created: 2026-02-27*
@@ -283,4 +258,4 @@ See `.planning/milestones/v2.3-ROADMAP.md` for full phase details.
 *v2.1 archived: 2026-04-15*
 *v2.2 archived: 2026-04-21*
 *v2.3 archived: 2026-04-27*
-*v2.4 roadmap created: 2026-05-03*
+*v2.4 archived: 2026-05-04*

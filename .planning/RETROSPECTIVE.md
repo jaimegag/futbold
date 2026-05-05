@@ -4,6 +4,46 @@ Living retrospective — one section per milestone, cross-milestone trends at bo
 
 ---
 
+## Milestone: v2.4 — Cards UI Polish
+
+**Shipped:** 2026-05-04
+**Phases:** 2 (33–34) | **Plans:** 2 | **Commits:** 32 (including planning docs)
+
+### What Was Built
+
+1. AppNav globally sticky (`sticky top-0 z-20`) — filter bar on /cards docks flush below nav at all breakpoints
+2. PlayerTradingCard enlarged — photo 144px → 176px, icons 13→20px, stat numbers text-xl→text-2xl, labels text-xs→text-sm, padding py-1.5→py-3, badge fonts tuned (primary 14→18px, secondary/tertiary 11→15px)
+
+### What Worked
+
+- **Minimal surgical fixes** — Phase 33 was a single-line CSS change; Phase 34 touched one component file. Scoping tightly to the symptom (sticky behavior broken, card undersized) avoided scope creep and kept execution fast.
+- **Controlled human verify checkpoints** — Phase 34 used a Task 3 human-gated checkpoint mid-execution to tune font balance iteratively. The checkpoint caught a visual imbalance (`text-3xl` too large relative to badge fonts) before it shipped. Deviation was captured in SUMMARY and AUDIT — clean paper trail.
+- **Single-component reach** — both /cards and /players/:id benefit from Phase 34 changes automatically because they share PlayerTradingCard. No duplication, no divergence risk.
+
+### What Was Inefficient
+
+- **Pre-existing query bugs not caught earlier** — SUMMARY for Phase 34 captured pre-existing PlayerTradingCard query bugs as todos. These were always there but only surfaced during this close look at the component. Could have been caught at v2.3 close.
+- **Stat number deviation required re-documentation** — the text-3xl → text-2xl pullback is recorded in three places (SUMMARY decisions table, SUMMARY one-liner, AUDIT) with slight inconsistency. A single source of truth for deviations would be cleaner.
+
+### Patterns Established
+
+- `sticky top-0 z-20` on the root layout nav — always prepend (don't reorder) to preserve specificity
+- z-layer vocabulary: AppNav z-20, filter bars z-10, Radix overlays z-50 — keep this hierarchy consistent
+- Human visual balance checkpoint mid-task for iterative UI tuning — works well for typography changes where "correct" is subjective
+
+### Key Lessons
+
+- For layout stickiness bugs, the fix is almost always on the wrong ancestor. Check the nav/container first, not the sticky element.
+- Typography is subjective — plan the target sizes but build in a human-gated tuning checkpoint. It always needs iteration.
+- Small milestones (2 phases, 2 files changed) close fast. The overhead is in planning docs, not implementation.
+
+### Cost Observations
+
+- Sessions: 2 focused sessions across 2 days
+- Notable: Phase 33 < 10 minutes execution; Phase 34 ~20 minutes — entire milestone shipped in under an hour of active work
+
+---
+
 ## Milestone: v2.3 — Mobile UX & Cards Grid
 
 **Shipped:** 2026-04-27

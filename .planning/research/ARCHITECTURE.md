@@ -1,191 +1,184 @@
-# Architecture Research
+# Architecture Research — v2.5 Cloud Run Integration
 
-**Domain:** Soccer team management web app
-**Researched:** 2026-02-27
-**Confidence:** HIGH (data model patterns), MEDIUM (specific implementation choices)
-
----
-
-## System Overview
-
-Two-tier architecture: React SPA (frontend) communicating with Spring Boot REST API (backend), backed by PostgreSQL.
-
-```
-┌─────────────────────────┐     REST API      ┌─────────────────────────┐
-│   React SPA (Vite)      │ ◄──────────────► │   Spring Boot API       │
-│   Manager UI            │                   │   Controllers           │
-│   Player read-only UI   │                   │   Services              │
-└─────────────────────────┘                   │   Repositories          │
-                                               └────────────┬────────────┘
-                                                            │
-                                               ┌────────────▼────────────┐
-                                               │      PostgreSQL         │
-                                               └─────────────────────────┘
-```
+**Project:** Futbold v2.5
+**Focus:** How Cloud Run components integrate with the existing Spring Boot + React stack
+**Researched:** 2026-05-16
+**Confidence:** HIGH (Cloud SQL connector, Cloud Run secrets/env, Nginx PORT, Workload Identity — all well-documented GCP patterns)
 
 ---
 
-## Data Models
+## New Components
 
-### Core Entities
-
-**Player**
-- id, name, jerseyNumber, positions (array/enum), photoUrl, active, createdAt
-
-**Tournament**
-- id, name, format (LEAGUE | CUP), season, startDate, endDate
-
-**Match**
-- id, tournamentId, date, opponent, venue, homeAway, status (SCHEDULED | COMPLETED | CANCELLED)
-- result: goalsFor, goalsAgainst (nullable until completed)
-
-**MatchSquad**
-- matchId, playerId
-- Represents which players were selected for a specific match
-
-**PlayerMatchStat**
-- matchId, playerId, goals, assists, minutesPlayed, source (CSV_IMPORT | MANUAL)
-- minutesPerPosition: stored as JSON or separate rows (e.g. [{position: "CB", minutes: 45}])
-
-**MatchEvent**
-- matchId, playerId (nullable for own goals etc.), type (GOAL | ASSIST | YELLOW_CARD | RED_CARD | SUBSTITUTION_IN | SUBSTITUTION_OUT), minute
-
-**PlayerAccessToken**
-- playerId, token (UUID), expiresAt
-- Used for read-only player view — no password/registration in v1
+| Component | Type | Purpose |
+|-----------|------|---------|
+| Artifact Registry (1 repo, 2 image paths) | GCP managed | Stores backend and frontend Docker images (`futbold/backend`, `futbold/frontend`) |
+| Cloud SQL instance (Postgres 16) | GCP managed | Production database; replaces Railway Postgres plugin |
+| Cloud SQL database + user | Cloud SQL object | Database `futbold`, user `futbold` with password |
+| Secret Manager secrets (9 secrets) | GCP managed | All env var values stored as versioned secrets |
+| Cloud Run service: backend | GCP managed | Runs Spring Boot container; receives HTTPS traffic on custom domain |
+| Cloud Run service: frontend | GCP managed | Runs Nginx container; receives HTTPS traffic on custom domain |
+| Workload Identity pool + provider | GCP IAM | Allows GitHub Actions to authenticate to GCP without a stored service account key |
+| Service account (deploy SA) | GCP IAM | Identity used by GitHub Actions via Workload Identity |
+| Service account (runtime SA) | GCP IAM | Identity the Cloud Run services run as; bound to Cloud SQL Client + Secret Manager Accessor |
+| Cloud Run domain mappings | GCP managed | Custom domains (same topology as Railway: `api.*` + root domain) |
 
 ---
 
-## Component Boundaries
+## Modified Components
+
+| Component | Change | Reason |
+|-----------|--------|--------|
+| `backend/pom.xml` | Add `postgres-socket-factory` dependency | Cloud SQL connector JAR required for socket-based JDBC connection |
+| `.github/workflows/` | Add new `deploy-gcp.yml` (workflow_dispatch only) | Keep Railway and GCP deploys fully independent |
+| Secret Manager `DATABASE_JDBC_URL` value | Cloud SQL connector JDBC URL format | URL format differs from Railway's plain JDBC URL; same env var name, different value |
+
+**What is NOT modified:** `application-prod.yml`, `application.yml`, `SecurityConfig`, CORS config, session cookie settings, `docker-compose.yml`, existing Railway workflow, frontend Dockerfile, Nginx config.
+
+---
+
+## Cloud SQL Integration
+
+**Approach: Cloud SQL Java Connector (socket factory) — no Auth Proxy sidecar**
+
+The connector handles TLS and IAM authentication transparently in-process. Cloud Run's single-container model makes the Auth Proxy sidecar impractical (requires multi-container 2nd gen setup).
+
+**Maven dependency to add to `backend/pom.xml`:**
+```xml
+<dependency>
+  <groupId>com.google.cloud.sql</groupId>
+  <artifactId>postgres-socket-factory</artifactId>
+  <version>1.21.0</version>  <!-- verify latest at mvnrepository.com -->
+</dependency>
+```
+
+**JDBC URL format (stored as `DATABASE_JDBC_URL` secret in Secret Manager):**
+```
+jdbc:postgresql:///futbold?cloudSqlInstance=PROJECT_ID:REGION:INSTANCE_NAME&socketFactory=com.google.cloud.sql.postgres.SocketFactory&user=futbold&password=DBPASS
+```
+
+- Three slashes (`///`) — no hostname; connector supplies the socket path
+- `spring.datasource.url: ${DATABASE_JDBC_URL}` in `application-prod.yml` requires **no change** — only the value differs
+- HikariCP settings unchanged; cap `maximum-pool-size: 5` to stay within Cloud SQL connection limits
+
+**Runtime SA needs:** `roles/cloudsql.client` on the Cloud SQL instance.
+
+---
+
+## Spring Profile
+
+**Use `application-prod.yml` as-is. No new `application-gcp.yml` profile needed.**
+
+All settings are correct for Cloud Run without modification:
+- `server.forward-headers-strategy: native` — Cloud Run also uses a reverse proxy that sets `X-Forwarded-Proto`
+- `server.servlet.session.cookie.same-site: none` + `secure: true` — same cross-origin situation as Railway
+- `spring.datasource.url: ${DATABASE_JDBC_URL}` — Cloud Run mounts Secret Manager secret as this env var
+- `app.allowed-origin: ${ALLOWED_ORIGIN}` — set to the frontend Cloud Run custom domain
+
+Set `SPRING_PROFILES_ACTIVE=prod` on the backend Cloud Run service at deploy time.
+
+---
+
+## Nginx Config for Cloud Run
+
+**No changes needed.** Pass `--port=80` to `gcloud run deploy` for the frontend service. Cloud Run routes external HTTPS to container port 80. The existing `nginx.conf` with `listen 80;` works without modification.
+
+Alternative (if `--port` flag is unavailable in a future Cloud Run version): Use `nginx.conf.template` with `envsubst` on `${PORT}` via the official nginx:alpine template mechanism. Not needed for v2.5.
+
+---
+
+## Frontend-to-Backend API Calls
+
+**Approach: build-time `VITE_API_URL` (same as Railway) — no Nginx proxy block needed.**
+
+Pass the backend Cloud Run custom domain as a Docker `--build-arg` when building the frontend image in `deploy-gcp.yml`. The React bundle calls the backend domain directly. The existing `SameSite=None; Secure` session cookie handles cross-origin auth.
+
+```yaml
+# In deploy-gcp.yml build step:
+docker build \
+  --build-arg VITE_API_URL=https://api.yourdomain.com \
+  --build-arg VITE_TEAM_NAME=${{ secrets.VITE_TEAM_NAME }} \
+  --build-arg VITE_TEAM_LOGO_URL=${{ secrets.VITE_TEAM_LOGO_URL }} \
+  -t REGION-docker.pkg.dev/PROJECT_ID/futbold/frontend:${{ github.sha }} \
+  ./frontend
+```
+
+These are build-time values stored in GitHub Actions secrets (not Secret Manager) — they're embedded in the public JS bundle, not sensitive.
+
+---
+
+## Flyway on Cloud Run
+
+**No changes needed.** Flyway runs on Spring Boot startup as-is.
+
+- On first deploy: Spring Boot connects to Cloud SQL via connector → Flyway runs V1–V11 (or V12) → app starts serving traffic
+- Concurrent startup safety: Flyway uses Postgres advisory locks — if two instances start simultaneously, one runs migrations, the other waits safely
+- V12 and future migrations follow the same pattern as all prior ones (new tables/columns, no long-running table rewrites)
+
+---
+
+## Data Flow
+
+Topology is identical to Railway — same two-service model, same cross-origin session auth, same build-time frontend configuration.
 
 ```
-Frontend (React)                    Backend (Spring Boot)
-─────────────────────────────────   ────────────────────────────────
-RosterModule                        PlayerController / PlayerService
-  PlayerList                        TournamentController
-  PlayerForm                        MatchController
-TournamentModule                    SquadController
-  TournamentList                    StatController
-  TournamentForm                    ImportController (CSV)
-MatchModule                         PlayerAccessController (tokens)
-  MatchList
-  MatchDetail
-  SquadSelector
-ImportModule
-  CSVUpload
-  ImportPreview          ─────►    POST /api/import/preview
-  ImportConfirm          ─────►    POST /api/import/confirm
-StatsModule
-  PlayerStatsList
-  StandingsTable
-  CupBracket
-PlayerView (read-only)
-  MyStats
-  Schedule
-  Results
+Browser
+  │ HTTPS
+  ▼
+Cloud Run: frontend (Nginx, --port=80)
+  └─ serves static React bundle (VITE_API_URL baked in at build time)
+
+Browser JS
+  │ HTTPS (credentials: include for JSESSIONID)
+  ▼
+Cloud Run: backend (Spring Boot, SPRING_PROFILES_ACTIVE=prod)
+  │ Cloud SQL connector socket (socketFactory in JDBC URL)
+  ▼
+Cloud SQL: Postgres 16 (futbold database)
+
+Secrets: Secret Manager → mounted as env vars on Cloud Run backend
+Images: Artifact Registry → pulled by Cloud Run on deploy
+GitHub Actions auth: Workload Identity Federation (no stored GCP keys)
+ALLOWED_ORIGIN: includes both Cloud Run backend URL and custom domain
 ```
 
 ---
 
-## Data Flows
+## Build Order for Phases
 
-### Manager Write Flow
-```
-Manager fills form → React validates (Zod) → POST/PUT to Spring Boot
-→ Service validates → Repository saves → Return updated entity → UI refreshes (TanStack Query)
-```
-
-### CSV Import Flow (Two-Step)
-```
-1. PREVIEW:
-   Manager uploads CSV → React parses client-side (PapaParse)
-   → POST /api/import/preview (raw CSV or parsed rows)
-   → Spring Boot parses with Apache Commons CSV
-   → Match players in CSV to roster (name matching)
-   → Return: mapped stats, unmatched players, conflicts with existing data
-   → Show preview UI to manager
-
-2. CONFIRM:
-   Manager reviews, resolves mismatches
-   → POST /api/import/confirm
-   → Spring Boot writes PlayerMatchStat rows (source: CSV_IMPORT)
-   → Writes MatchEvent rows
-   → Idempotent: upsert by (matchId, playerId) — re-import is safe
-```
-
-### Player Read-Only Flow
-```
-Manager generates player link (token) → Shares URL with player
-→ Player opens /player/{token}
-→ Spring Boot resolves token to playerId
-→ Returns: player's matches, stats, schedule — filtered to that player only
-→ No authentication required; token acts as capability
-```
+| Step | Work | Depends On |
+|------|------|------------|
+| 1 | GCP bootstrap: enable APIs, create both SAs, configure WIF, create Artifact Registry repo | GCP project exists |
+| 2 | Cloud SQL: create Postgres 16 instance + database + user | Step 1 (SA needs Cloud SQL Client role) |
+| 3 | Secret Manager: populate all 9 backend secrets | Step 2 (JDBC URL needs instance connection name) |
+| 4 | Add `postgres-socket-factory` to `backend/pom.xml` | Step 2 (need instance name to test locally) |
+| 5 | Deploy backend Cloud Run service (manually via gcloud) | Steps 3, 4 — verify Flyway + app starts |
+| 6 | Deploy frontend Cloud Run service (manually via gcloud, --port=80) | Step 5 — need backend URL for VITE_API_URL build arg |
+| 7 | Map custom domains to both services | Steps 5, 6 — requires live services |
+| 8 | Build `deploy-gcp.yml` GitHub Actions workflow | Steps 1–7 — workflow ties everything together |
 
 ---
 
-## Architectural Patterns to Follow
+## Key Architecture Decisions
 
-### 1. Two-Step Import (Preview → Confirm)
-Never blindly write CSV data. Always show a preview with mapped players and stat values before committing. Builds trust in the import pipeline.
-
-### 2. Source Tracking on Stats
-Every `PlayerMatchStat` row carries a `source` field: `CSV_IMPORT` or `MANUAL`. This enables:
-- Conflict detection when re-importing
-- Audit trail for corrections
-- UI to show "imported" vs "manually entered" values
-
-### 3. Token-Based Player Access
-No player registration or passwords in v1. Manager generates a share link per player. Token resolves to a player and scopes all queries to that player's data. Tokens should have expiry.
-
-### 4. Computed Standings
-Never store standings as a table. Derive from match results via SQL aggregation:
-```sql
-SELECT team, SUM(wins), SUM(draws), SUM(losses), SUM(goals_for) ...
-FROM match_results
-WHERE tournament_id = ?
-GROUP BY team
-```
-Standings are always current; no sync needed.
-
-### 5. Flat Stats Rows Per Player Per Match
-Store one `PlayerMatchStat` row per (match, player). Aggregate to season totals at query time. Never store career totals — they go stale and introduce bugs.
+1. **Only one new Maven dependency** — `postgres-socket-factory` is the sole Spring Boot code change
+2. **Same env var names, different values** — `DATABASE_JDBC_URL` is the only Railway-vs-GCP difference; `application-prod.yml` unchanged
+3. **No new Spring profile** — `prod` profile works on both Railway and Cloud Run
+4. **Frontend build-time VITE_API_URL** — same pattern as Railway; no Nginx proxy needed
+5. **Both Railway and Cloud Run can coexist** — same env var names, independent deployment workflows
+6. **`--port=80` approach** — avoids any Nginx config change and keeps the existing `nginx.conf` working on both Railway and Cloud Run
+7. **ALLOWED_ORIGIN bootstrap sequence** — deploy backend first with a placeholder origin, get frontend URL, update secret, redeploy backend (comma-separated already supported)
 
 ---
 
-## Anti-Patterns to Avoid
+## Confidence Assessment
 
-| Anti-Pattern | Problem | Do Instead |
-|--------------|---------|------------|
-| Storing career totals | Go stale; require sync logic | Compute from per-match rows |
-| Single-pass CSV import | No preview = data trust issues; hard to recover from mistakes | Always two-step: preview then confirm |
-| Conflating squad selection with stats | Different concerns; squad = who was available, stats = what they did | Separate `MatchSquad` and `PlayerMatchStat` tables |
-| Duplicating cup/league logic | Code divergence; hard to maintain | Shared `Match` model; format-specific views only |
-| Exposing tokens without expiry | Security risk | Always set `expiresAt` on player tokens |
-
----
-
-## Suggested Build Order
-
-| Stage | What | Why First |
-|-------|------|-----------|
-| 1 | DB schema (all tables) | Everything depends on this |
-| 2 | Roster CRUD (Player) | Foundation; needed before anything else |
-| 3 | Tournament + Match creation | Structure before stats |
-| 4 | Per-match squad selection | Who played; before stats |
-| 5 | Manual stat entry | Baseline stats path before import |
-| 6 | SubTime CSV import pipeline | Primary stats path; builds on manual stats model |
-| 7 | League standings + Cup bracket | Depends on match results existing |
-| 8 | Player-facing token views | Reads all prior data; build last |
-
----
-
-## Sources
-
-- Data model patterns: derived from domain analysis of soccer management systems
-- Import flow: two-step preview/confirm is standard pattern for CSV import tools
-- Token-based access: established pattern for read-only share links
-
----
-*Architecture research for: soccer team management web app*
-*Researched: 2026-02-27*
+| Area | Level | Basis |
+|------|-------|-------|
+| Cloud SQL connector + JDBC URL format | HIGH | Canonical GCP pattern; documented for Cloud Run |
+| Secret Manager env var mounting | HIGH | Standard `--set-secrets` Cloud Run feature |
+| Nginx `--port=80` approach | HIGH | Cloud Run `--port` flag is documented and stable |
+| Workload Identity Federation for GitHub Actions | HIGH | `google-github-actions/auth` official pattern |
+| Flyway concurrent startup safety | HIGH | Postgres advisory locks are documented Flyway behavior |
+| `application-prod.yml` reuse (no new profile) | HIGH | All env var names are identical; only values differ |
+| `forward-headers-strategy: native` on Cloud Run | HIGH | Cloud Run reverse proxy sets `X-Forwarded-Proto`; same as Railway |
+| Frontend build-time `VITE_API_URL` | HIGH | Same pattern as Railway; no architectural change |

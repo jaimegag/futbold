@@ -1,210 +1,124 @@
-# Project Research Summary
+# Research Summary — v2.5 Cloud Run & Bug Fixes
 
-**Project:** futbold — Soccer team management web app
-**Domain:** Amateur/semi-pro single-team management (manager + player roles)
-**Researched:** 2026-02-27
-**Confidence:** MEDIUM-HIGH overall
+**Project:** Futbold v2.5
+**Researched:** 2026-05-16
+**Sources:** STACK.md, FEATURES.md, ARCHITECTURE.md, PITFALLS.md
+**Confidence:** HIGH for architecture decisions and GCP service choices; MEDIUM for exact library versions (verify at bootstrap time)
+
+---
 
 ## Executive Summary
 
-Futbold is a single-team soccer management web app built for a team manager who runs their workflow through SubTime (a sideline substitution-tracking app). The central challenge is not building generic team management features — those are well-understood — but building a reliable, trust-worthy import pipeline from SubTime's CSV export format. Every major feature (player stats, minutes-per-position, match events) flows through that CSV. If the import is fragile, the entire product fails. The recommended approach is a Spring Boot REST API backed by PostgreSQL for the backend, and a React/Vite SPA for the frontend, using a two-step (preview → confirm) CSV import pattern that gives the manager confidence before any data is committed.
+The Cloud Run milestone adds an alternative production deployment path alongside Railway. The architectural impact is minimal — **one new Maven dependency, no new Spring profile, no Dockerf ile changes, and no application code changes beyond the pom.xml**. The complexity is concentrated in GCP bootstrap (IAM, WIF, Cloud SQL setup) and the GitHub Actions workflow. The existing `application-prod.yml` works on Cloud Run without modification because Cloud Run's environment mirrors Railway's (reverse proxy, cross-origin session, env var injection).
 
-The architecture is deliberately simple: a two-tier SPA + REST API, a clean relational data model designed from day one to handle both league and cup tournaments, and token-based (no-registration) read-only links for players. Computed standings and aggregate stats are derived at query time via SQL — never stored as cached totals that can go stale. The build order is strictly dictated by data dependencies: schema first, roster second, match structure third, stats fourth, views last.
-
-The primary risks are all concentrated in the CSV import phase. The SubTime CSV schema is unknown until a real export is obtained — the parser must not be built before that sample exists. Player name mismatches between SubTime and the app roster will be the most common day-one friction point and require a mapping UI in the import preview step. The secondary risk is data corruption from re-import overwriting manual corrections, which is prevented by tracking `source` (CSV vs manual) on every stat row and showing a conflict summary before re-import commits.
+The highest-risk pitfalls are all operational: wrong JDBC URL format, missing `--set-cloudsql-instances` flag, forgetting to create the database before first deploy, and Spring Boot cold starts at `min-instances=0`. All are well-understood and preventable with explicit phase plan steps.
 
 ---
 
-## Key Findings
+## Stack Additions
 
-### Recommended Stack
+| Addition | Type | Why |
+|----------|------|-----|
+| `postgres-socket-factory` Maven dependency | Backend only | Cloud SQL Connector — IAM-authenticated TLS tunnel to Cloud SQL in-process |
+| GCP APIs (7) | GCP project config | Cloud Run, Artifact Registry, Cloud SQL, Secret Manager, IAM, IAM Credentials, CRM |
+| Artifact Registry (1 repo) | GCP infrastructure | Docker image storage; Container Registry is deprecated |
+| Cloud SQL for Postgres 16 | GCP infrastructure | Production database; replaces Railway Postgres plugin |
+| Google Secret Manager (9 secrets) | GCP infrastructure | All backend secrets; mounted as env vars via `--set-secrets` |
+| Workload Identity Federation | GCP IAM | Keyless GitHub Actions → GCP auth; no stored service account keys |
+| `deploy-cloudrun.yml` GitHub Actions workflow | CI/CD | `workflow_dispatch` Cloud Run deploy; independent of Railway `ci.yml` |
 
-The full-stack choice is Java 21 + Spring Boot 3.x on the backend with a React 19 + Vite 6 SPA on the frontend, communicating via REST, with PostgreSQL 16+ as the database. This is a conventional, battle-tested pairing for a relational-data-heavy CRUD application. Spring Data JPA is the default ORM choice (jOOQ is the alternative if full SQL control is preferred — this decision should be locked before the schema phase). See `.planning/research/STACK.md` for full details.
-
-**Core technologies:**
-- **Spring Boot 3.x + Java 21:** REST API — Java LTS with virtual threads; excellent for relational-data-heavy apps
-- **Spring Security 6.x:** Authentication — handles manager JWT session and player token verification
-- **Spring Data JPA + PostgreSQL 16+:** Persistence — Hibernate ORM over a relational schema; strong aggregate query support
-- **Apache Commons CSV:** Server-side CSV parsing — standard Java library for SubTime import
-- **React 19 + Vite 6 + TypeScript 5:** Frontend SPA — largest ecosystem; type-safe API contracts
-- **TanStack Query v5:** Server state — caching and refetching from REST API without Redux overhead
-- **shadcn/ui + Tailwind v4:** UI components + styling — accessible primitives for tables, forms, dialogs
-- **PapaParse 5.x:** Client-side CSV preview — parse in browser before sending to API
-- **react-hook-form + Zod:** Forms + validation — match creation, player profiles, stat editing
-
-**Version constraint to note:** Spring Security 6.x is required for Spring Boot 3.x; 5.x is incompatible. Verify shadcn/ui React 19 compatibility at init time.
-
-### Expected Features
-
-The core user loop is: create tournament → add matches → import SubTime CSV → review stats and standings → share player links. Everything else is secondary. See `.planning/research/FEATURES.md` for full feature table.
-
-**Must have (table stakes):**
-- Roster management (add/edit/deactivate players) — foundation for all other features
-- Tournament and match creation (league and cup) — structure before any stats
-- Per-match squad selection — who played in each game
-- Match results entry (score, W/D/L derived) — minimum viable result tracking
-- SubTime CSV import — eliminating double-entry is the primary value proposition
-- Manual stat editing — corrections after import are essential
-- Player stats per match and season aggregates — core output
-- League standings table — computed from results, checked constantly
-- Cup bracket visualization — knockout tournaments are painful in spreadsheets
-- Player-facing read-only view with token-based access — share stats without player accounts
-
-**Should have (differentiators):**
-- Minutes-per-position tracking — SubTime captures this; most tools don't surface it
-- Two-step import preview with player name mapping UI — trust in the import pipeline
-- Import conflict detection — warn when re-import would overwrite manual edits
-- Match event log (goals, cards, substitutions with minute) — store in v1, display in v1
-
-**Defer to v2+:**
-- Import conflict detection UI (v1: warn and require confirmation; full UI in v2)
-- Match event log display (store in v1, surface in v2)
-- Unified manager dashboard
-- Player availability / RSVP (explicitly out of scope)
-
-### Architecture Approach
-
-The system is a two-tier architecture: React SPA (Vite) + Spring Boot REST API + PostgreSQL. The data model is built around five core entities — Player, Tournament, Match, MatchSquad, PlayerMatchStat — designed from day one to handle both LEAGUE and CUP formats via a `Tournament.format` enum. Stats are stored as flat per-(match, player) rows and aggregated at query time. Player access uses capability tokens (UUID) with expiry, with no player registration or passwords in v1. See `.planning/research/ARCHITECTURE.md` for full data model and component map.
-
-**Major components:**
-1. **ImportModule (React) + ImportController (Spring Boot)** — Two-step preview/confirm CSV pipeline; highest complexity; most critical to get right
-2. **StatsModule (React) + StatController (Spring Boot)** — Per-match and aggregate stats; standings (SQL aggregation); cup bracket rendering
-3. **PlayerView (React) + PlayerAccessController (Spring Boot)** — Token-resolved read-only player views; all queries scoped server-side to the token's playerId
-
-**Key patterns to follow:**
-- Two-step CSV import (preview → confirm): never blindly write CSV data
-- Source tracking on every stat row (`CSV_IMPORT` | `MANUAL`): enables conflict detection and audit trail
-- Computed standings via SQL `GROUP BY`: never store cached totals
-- Token-based player access with expiry: no passwords, no registration in v1
-- Separate `MatchSquad` and `PlayerMatchStat` tables: squad selection and stat recording are different concerns
-
-### Critical Pitfalls
-
-1. **Fragile CSV parser tied to unknown SubTime format** — Obtain a real SubTime CSV export before writing any parser code. Look up columns by header name, not position index. Add a validation layer that surfaces clear errors if expected headers are missing.
-
-2. **Data model that can't handle both league and cup** — Model `Tournament.format` (LEAGUE | CUP) from day one. Use a shared `Match` entity for both formats. Format-specific logic belongs only in standings computation and bracket rendering. Do not add this later.
-
-3. **Re-import silently overwrites manual stat corrections** — Every `PlayerMatchStat` row must carry a `source` field. On re-import, detect rows with manual edits and show a conflict summary requiring manager confirmation before committing. For v1, at minimum surface a warning count.
-
-4. **Player name mismatches between SubTime and roster** — The import preview UI must explicitly show unmatched CSV players. Provide a mapping UI. Persist name mappings for future imports. Silently dropping unmatched rows = missing stats that won't be noticed until later.
-
-5. **Stat aggregation in application code (N+1 and memory issues)** — All aggregate stats (season totals, standings) must be computed in SQL via `GROUP BY` from day one. Never store derived totals in a `PlayerSeasonStats` table. Never iterate over all rows in Java.
+**What does NOT change:** `application-prod.yml`, Spring Security config, CORS config, session cookie settings, existing Dockerfiles, `nginx.conf`, `ci.yml`, `docker-compose.yml`, Cloudflare R2 storage.
 
 ---
 
-## Implications for Roadmap
+## Feature Table Stakes
 
-Research strongly indicates an 8-phase build order dictated by data dependencies. The architecture research and pitfalls research converge on the same sequence. Deviating from it creates rework.
+All 6 GCR requirements are table stakes — none is optional:
 
-### Phase 1: Database Schema
-**Rationale:** Every phase depends on this. The schema must be designed for both LEAGUE and CUP from day one (Pitfall 2). Changing it later is the most expensive kind of rework.
-**Delivers:** Full relational schema — Player, Tournament, Match, MatchSquad, PlayerMatchStat, MatchEvent, PlayerAccessToken tables
-**Addresses:** Roster, tournament structure, match tracking, stats storage, player access
-**Avoids:** Split tournament model pitfall; stat-total staleness pitfall; season-scoping confusion pitfall
+| Requirement | What It Delivers |
+|-------------|-----------------|
+| GCR-01: GCP Bootstrap | APIs enabled, service accounts, WIF, Artifact Registry, domain verification |
+| GCR-02: Backend on Cloud Run | Spring Boot + Cloud SQL; secrets from Secret Manager; always-warm with `min-instances 1` |
+| GCR-03: Frontend on Cloud Run | Nginx serving static React bundle; `--port 80` |
+| GCR-04: Secrets in Secret Manager | All 9 backend secrets stored and injected; no plaintext credentials |
+| GCR-05: Custom Domains | Both services on custom domains; auto-TLS via GCP |
+| GCR-06: GitHub Actions workflow | `workflow_dispatch` build + push to Artifact Registry + deploy both services |
 
-### Phase 2: Roster Management
-**Rationale:** Foundation for everything. No stats, squads, or imports work without a player roster.
-**Delivers:** Add/edit/deactivate players; jersey number; positions; full CRUD
-**Addresses:** Roster management, player profiles (table stakes)
-**Stack used:** Spring Boot REST + Spring Data JPA + React + shadcn/ui forms
-
-### Phase 3: Tournament and Match Structure
-**Rationale:** Matches must exist before stats or results. Tournament format (league vs cup) must be established before building league standings or cup bracket.
-**Delivers:** Create tournaments (LEAGUE or CUP); create matches with date/opponent/venue; enter results
-**Addresses:** Tournament structure, match creation, match results entry (table stakes)
-**Avoids:** Late addition of cup format pitfall
-
-### Phase 4: Per-Match Squad Selection
-**Rationale:** Squad selection (who was in the squad) and stat recording (what they did) are separate concerns. Squad must exist before stats can be recorded against it.
-**Delivers:** Multi-select roster per match; saved MatchSquad records
-**Addresses:** Season roster vs match squad (table stakes)
-
-### Phase 5: Manual Stat Entry
-**Rationale:** Establish the baseline stats data path before building the CSV import pipeline. Manual entry validates the data model and the stats display layer before the complex import logic is added.
-**Delivers:** Enter goals, assists, minutes played per player per match; season aggregate stats view
-**Addresses:** Player stats per match, season aggregate stats (table stakes)
-**Avoids:** Building import before stats model is validated
-
-### Phase 6: SubTime CSV Import Pipeline
-**Rationale:** This is the highest-complexity phase and the primary product differentiator. It builds on the stable stats model established in Phase 5. Must use two-step preview/confirm pattern. Must not be built before obtaining a real SubTime CSV sample.
-**Delivers:** Upload CSV → preview mapped stats + unmatched players → resolve mismatches → confirm import; source tracking on all imported stats; idempotent upsert
-**Addresses:** CSV import (table stakes), manual stat editing (table stakes), import conflict detection (differentiator)
-**Avoids:** Fragile parser pitfall; silent overwrite pitfall; name mismatch pitfall; encoding pitfall
-**Research flag:** NEEDS phase research — SubTime CSV schema must be validated against a real export before implementation begins
-
-### Phase 7: Standings and Cup Bracket
-**Rationale:** Depends on match results existing (Phase 3+). Standings must be built before bracket (simpler logic validates the query patterns first).
-**Delivers:** League standings table (SQL-aggregated, always current); cup bracket visualization with winner advancement
-**Addresses:** League standings, cup bracket (table stakes + differentiator)
-**Avoids:** Bracket-before-logic pitfall; app-code aggregation pitfall
-
-### Phase 8: Player-Facing Read-Only Views
-**Rationale:** Reads all prior data — built last. Player view must be built as separate components with server-side data scoping, not manager components with visibility flags.
-**Delivers:** Manager generates per-player token link; player opens /player/{token}; sees own schedule, results, stats — scoped server-side
-**Addresses:** Shareable player view, schedule view, results history (table stakes)
-**Avoids:** Data leak via frontend visibility flags pitfall; over-engineered auth pitfall
-
-### Phase Ordering Rationale
-
-- Schema-first is non-negotiable: the LEAGUE/CUP unification and source-tracking fields are expensive to retrofit
-- Manual stats before CSV import: validates the data model and UI before the complex import path is added
-- Standings and bracket after match results: both features require completed match data to be meaningful
-- Player views last: the safest read-only layer over all prior work; no new data model needed
-
-### Research Flags
-
-Phases likely needing deeper research during planning:
-- **Phase 6 (CSV Import):** Obtain a real SubTime CSV export and analyze the actual schema before designing the parser or finalizing the data model for MatchEvent. Column names, event types, and encoding are all unknowns until a real sample is available.
-
-Phases with well-documented standard patterns (skip research-phase):
-- **Phase 1 (Schema):** Standard relational design — patterns are clear from architecture research
-- **Phase 2 (Roster):** Standard CRUD — no unknowns
-- **Phase 3 (Tournament/Match):** Standard relational structure — well-understood
-- **Phase 4 (Squad Selection):** Simple join table pattern
-- **Phase 5 (Manual Stats):** Standard form + aggregation pattern
-- **Phase 7 (Standings/Bracket):** SQL aggregation is standard; bracket rendering has established component patterns
-- **Phase 8 (Player Views):** Token-based share links are an established pattern
+**Strongly recommended additions (include in phase plans):**
+- `--min-instances 1` on backend — eliminates 15–20s Spring Boot cold starts (~$10/month)
+- `--cpu-boost` on backend deploy — prevents Flyway from being throttled during startup
+- `--memory 512Mi` on backend, `--memory 128Mi` on frontend
+- `--max-instances 3` on backend — caps connections at 15 (safe for Cloud SQL db-g1-small)
 
 ---
 
-## Confidence Assessment
+## Architecture Integration Points
 
-| Area | Confidence | Notes |
-|------|------------|-------|
-| Stack | HIGH (core) / MEDIUM (auth versions) | Spring Boot 3.x, React 19, Vite 6 confirmed; verify Spring Security 6.x + shadcn/ui React 19 compatibility at init |
-| Features | MEDIUM | Based on domain knowledge of comparable tools (TeamSnap, Spond, etc.); no live research session |
-| Architecture | HIGH (data model) / MEDIUM (implementation) | Patterns derived from strong domain analysis; specific query patterns to verify during implementation |
-| Pitfalls | MEDIUM | Training-data sourced; SubTime-specific pitfalls are high-confidence given the constraints; encoding/format specifics TBD |
+**New components introduced:**
+- 1 Artifact Registry repo (`futbold`) with 2 image paths (`/backend`, `/frontend`)
+- 1 Cloud SQL Postgres 16 instance + database + user
+- 9 Secret Manager secrets
+- 2 Cloud Run services (backend + frontend)
+- 2 service accounts (runtime SA + deployer SA)
+- 1 Workload Identity pool + provider
+- 2 Cloud Run domain mappings (custom domains)
 
-**Overall confidence:** MEDIUM-HIGH
+**Modified components:**
+- `backend/pom.xml` — add `postgres-socket-factory` dependency
+- `.github/workflows/` — add new `deploy-cloudrun.yml`
+- `DATABASE_JDBC_URL` env var value — Cloud SQL Connector format (same variable name, different value)
 
-### Gaps to Address
+**Key architectural facts:**
+- JDBC URL changes from `jdbc:postgresql://HOST:5432/db` → `jdbc:postgresql:///db?cloudSqlInstance=...&socketFactory=...`
+- `VITE_*` vars must be Docker build args (baked at build time) — cannot come from Secret Manager
+- `ALLOWED_ORIGIN` bootstrap sequence: deploy backend first → get frontend URL → update secret → redeploy backend
+- Flyway runs migrations on first deploy from a clean Cloud SQL database — `baseline-on-migrate: false` is correct
+- `--port 80` on frontend `gcloud run deploy` eliminates any Nginx config change
 
-- **SubTime CSV schema (CRITICAL):** The actual column names, event types, and encoding of SubTime's CSV export are unknown. This must be resolved before Phase 6 begins — obtain a real export and analyze it. Do not design the CSV parser or finalize MatchEvent data model without it.
-- **Player name matching strategy:** The mechanism for persisting CSV-to-roster name mappings across imports (in-DB alias table vs. fuzzy match) needs a design decision during Phase 6 planning.
-- **Spring Security auth flow for manager:** JWT vs session-based for the manager login needs a decision before Phase 8. For a single-manager app, session-based is simpler; JWT is needed if the frontend and backend are served from different origins.
-- **Cup bracket edge cases:** Bye rounds, replays, and extra time handling should be scoped explicitly during Phase 7 planning. Deferred edge cases can force bracket UI rework.
-- **DB access layer decision (JPA vs jOOQ):** Must be locked before Phase 1. Spring Data JPA is the default recommendation; jOOQ only if full SQL control is a priority.
+---
+
+## Watch Out For
+
+**Critical — will block deployment:**
+1. **Missing `--set-cloudsql-instances`** — Cloud SQL socket not created; connector fails silently
+2. **Database not created before first deploy** — Flyway gets "database does not exist" error, looks like connection failure
+3. **JDBC URL format** — Railway TCP format (`//host:5432/db`) does NOT work with Cloud SQL Connector
+4. **WIF numeric project number** — provider path requires `projects/1234567890/...` not project ID string
+
+**High — causes hard-to-diagnose failures:**
+5. **`min-instances=0` on backend** — 15–20s cold start; appears broken on first daily use
+6. **`VITE_*` from Secret Manager** — Vite bakes vars at build time; runtime injection doesn't reach the bundle
+7. **`ALLOWED_ORIGIN` not updated** — all API calls return CORS 403 before custom domains are mapped
+8. **Domain ownership not verified early** — blocks GCR-05; can take 48 hours to propagate
+
+**Medium — preventable with correct commands:**
+9. **CPU throttling during Flyway** — add `--cpu-boost` to backend deploy
+10. **`id-token: write` missing** — WIF fails; add to every job that uses `google-github-actions/auth@v2`
+11. **Wrong docker build context** — use `docker build backend/` not `-f backend/Dockerfile .`
+12. **Cloud Run region without domain mapping** — use `us-central1`
 
 ---
 
-## Sources
+## Roadmap Implications
 
-### Primary (HIGH confidence)
-- Spring Boot 3.x official docs — framework version and Java 21 compatibility confirmed
-- Vite 6 release docs — build tool version confirmed
-- TanStack Query v5 stable release — data-fetching library
-- PapaParse 5.x — dominant browser CSV library
+**Suggested phase structure:**
 
-### Secondary (MEDIUM confidence)
-- Domain knowledge of soccer management tools: TeamSnap, Spond, SportsEngine, LeagueApps, Goalkeeper — feature landscape
-- SubTime app — substitution tracking workflow and CSV export behavior (training data; verify against real export)
-- Established patterns: two-step CSV import preview/confirm, token-based read-only share links, SQL-aggregated standings
+| Phase | Focus | Key Deliverables |
+|-------|-------|-----------------|
+| Bug Fixes | BUG-03, BUG-04, BUG-05 | Fix PlayerTradingCard query key, conditional queries, isFetching |
+| GCP Bootstrap | GCR-01 | Enable APIs; create SAs + WIF; Artifact Registry; Cloud SQL; Secret Manager; domain verification |
+| Backend Deploy | GCR-02 + GCR-04 | Add `postgres-socket-factory`; create database; deploy backend to Cloud Run; verify Flyway + app starts |
+| Frontend Deploy | GCR-03 | Deploy frontend to Cloud Run with `--port 80`; verify SPA loads + API calls work |
+| Custom Domains + CI/CD | GCR-05 + GCR-06 | Map domains; update ALLOWED_ORIGIN; build `deploy-cloudrun.yml` workflow |
 
-### Tertiary (needs validation)
-- SubTime CSV column names and event types — completely unverified; must obtain real export before Phase 6
-- Spring Security 6.x + Auth.js current stable versions — verify before auth implementation phase
+**Phase dependency order:** GCP Bootstrap → Backend Deploy → Frontend Deploy → Custom Domains + CI/CD. Bug Fixes are independent and can be done first.
 
 ---
-*Research completed: 2026-02-27*
-*Ready for roadmap: yes*
+
+## Verify at Bootstrap Time
+
+Before writing any implementation code, confirm:
+1. `postgres-socket-factory` latest version — [mvnrepository.com](https://mvnrepository.com/artifact/com.google.cloud.sql/postgres-socket-factory)
+2. Cloud SQL `max_connections` after instance creation — `SHOW max_connections;`
+3. WIF `attribute-mapping` attribute names — current `github-actions/auth` README
+4. Domain mapping availability in chosen region — `gcloud run domain-mappings list --region=us-central1`

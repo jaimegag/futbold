@@ -1,5 +1,18 @@
 # Futbold
 
+## Current Milestone: v2.5 Cloud Run & Bug Fixes
+
+**Goal:** Fix 3 pending PlayerTradingCard bugs and establish Google Cloud Run as a fully operational alternative production deployment to Railway — full stack (backend + frontend + Cloud SQL), with custom domains and a manual GitHub Actions deploy workflow.
+
+**Target features:**
+- PlayerTradingCard bug fixes (critical token query key + 2 warnings)
+- GCP infrastructure: Cloud SQL Postgres 16, Artifact Registry, Secret Manager, Workload Identity Federation
+- Cloud Run services: backend (Spring Boot) + frontend (Nginx), both with custom domains
+- GitHub Actions `workflow_dispatch` deploy workflow (independent of Railway workflow)
+- Photo storage: Cloudflare R2 unchanged (no migration this milestone)
+
+---
+
 ## What This Is
 
 A web application for a soccer team manager/coach to organize their team — managing the roster, planning tournaments and matches, tracking results, player stats, and season standings — with stats flowing in automatically from SubTime CSV exports. Players can view their own stats and results via a private read-only link.
@@ -75,7 +88,18 @@ A manager can run their entire team — roster to results — in one place, with
 
 ### Active
 
-(none — v2.4 complete; see /gsd-new-milestone for next cycle)
+**v2.5 Bug Fixes:**
+- [ ] **BUG-03**: Trading card query key includes token prop — manager and public token routes never share cached stats
+- [ ] **BUG-04**: Seasons/tournaments queries skip network calls when PlayerTradingCard is in controlled mode
+- [ ] **BUG-05**: Card stats re-fetch shows loading indicator via isFetching — no stale data silently displayed on tab switch
+
+**v2.5 Cloud Run Deployment:**
+- [ ] **GCR-01**: GCP project bootstrapped — Cloud Run, Artifact Registry, Cloud SQL, Secret Manager APIs enabled; service account and Workload Identity Federation configured for GitHub Actions
+- [ ] **GCR-02**: Spring Boot backend containerized to Artifact Registry and deployed as a Cloud Run service connected to Cloud SQL Postgres 16 via Cloud SQL JDBC connector
+- [ ] **GCR-03**: React/Nginx frontend containerized to Artifact Registry and deployed as a Cloud Run service
+- [ ] **GCR-04**: All production secrets stored in Google Secret Manager and mounted into Cloud Run services — no plaintext credentials in service config
+- [ ] **GCR-05**: Custom domains mapped to Cloud Run backend and frontend services — topology mirrors Railway setup
+- [ ] **GCR-06**: GitHub Actions `workflow_dispatch` workflow builds both containers, pushes to Artifact Registry, and deploys to Cloud Run — authenticated via Workload Identity Federation
 
 ### Out of Scope
 
@@ -212,4 +236,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-05-04 after v2.4 milestone*
+*Last updated: 2026-05-16 — v2.5 milestone started*

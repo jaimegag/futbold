@@ -1,17 +1,16 @@
 ---
 gsd_state_version: 1.0
-milestone: v2.4
-milestone_name: Cards UI Polish
-status: archived
-stopped_at: v2.4 milestone archived
-last_updated: "2026-05-04T00:00:00.000Z"
-last_activity: 2026-05-04 -- v2.4 milestone archived
+milestone: v2.5
+milestone_name: Cloud Run & Bug Fixes
+status: planning
+last_updated: "2026-05-16T04:44:53.503Z"
+last_activity: 2026-05-16
 progress:
-  total_phases: 2
-  completed_phases: 2
-  total_plans: 2
-  completed_plans: 2
-  percent: 100
+  total_phases: 0
+  completed_phases: 0
+  total_plans: 0
+  completed_plans: 0
+  percent: 0
 ---
 
 # Project State: Futbold
@@ -27,12 +26,10 @@ See: .planning/PROJECT.md (updated 2026-05-04)
 
 ## Current Position
 
-Phase: —
+Phase: Not started (defining requirements)
 Plan: —
-Status: v2.4 archived — ready for next milestone
-Last activity: 2026-05-04
-
-Progress: [██████████] 100% (v2.4 complete)
+Status: Defining requirements
+Last activity: 2026-05-16 — Milestone v2.5 started
 
 ## Open Blockers
 

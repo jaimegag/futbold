@@ -3,10 +3,10 @@ gsd_state_version: 1.0
 milestone: v2.5
 milestone_name: Cloud Run & Bug Fixes
 status: planning
-last_updated: "2026-05-16T04:44:53.503Z"
+last_updated: "2026-05-16"
 last_activity: 2026-05-16
 progress:
-  total_phases: 0
+  total_phases: 4
   completed_phases: 0
   total_plans: 0
   completed_plans: 0
@@ -17,19 +17,21 @@ progress:
 
 ## Project Reference
 
-See: .planning/PROJECT.md (updated 2026-05-04)
+See: .planning/PROJECT.md (updated 2026-05-16)
 
 **Core value:** A manager can run their entire team — roster to results — in one place, with stats flowing in automatically from SubTime CSV exports and available to players without extra work.
-**Current focus:** Planning next milestone (v2.5) — run `/gsd-new-milestone`
+**Current focus:** Phase 35 — PlayerTradingCard Bug Fixes
 
 ---
 
 ## Current Position
 
-Phase: Not started (defining requirements)
+Phase: 35 of 38 (PlayerTradingCard Bug Fixes)
 Plan: —
-Status: Defining requirements
-Last activity: 2026-05-16 — Milestone v2.5 started
+Status: Ready to plan
+Last activity: 2026-05-16 — Roadmap created for v2.5
+
+Progress: [░░░░░░░░░░] 0%
 
 ## Open Blockers
 
@@ -49,12 +51,16 @@ Last activity: 2026-05-16 — Milestone v2.5 started
 - AppNav globally sticky (sticky top-0 z-20) — filter bar docks flush below at all breakpoints (Phase 33)
 - PlayerTradingCard: photo 176px, stats icons 20px, numbers text-2xl, labels text-sm, box py-3; badge 18/15px (Phase 34)
 - PlayerTradingCard supports controlled mode (controlledTab/controlledSeason/controlledTournamentId props) for grid use (Phase 32)
-- Pre-existing PlayerTradingCard query bugs noted as todos for next milestone (see docs commit 9f1ca60)
+- Pre-existing PlayerTradingCard query bugs (BUG-03, BUG-04, BUG-05) are Phase 35 — noted in docs commit 9f1ca60
+- GCP research complete (research/SUMMARY.md): one new Maven dep (postgres-socket-factory), no Dockerfile changes, no new Spring profile needed
+- JDBC URL format change for Cloud SQL Connector: `jdbc:postgresql:///db?cloudSqlInstance=...&socketFactory=...`
+- VITE_* vars baked at Docker build time — cannot come from Secret Manager
+- Domain ownership verification can take 48 hours — start early in Phase 36
 
 ---
 
 ## Session Continuity
 
-Last session: 2026-05-04
-Stopped at: v2.4 milestone archived
-Resume with: /gsd-new-milestone
+Last session: 2026-05-16
+Stopped at: Roadmap created — v2.5 phases 35–38 defined
+Resume with: /gsd:plan-phase 35

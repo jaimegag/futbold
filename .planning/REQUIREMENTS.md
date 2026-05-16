@@ -47,16 +47,14 @@
 
 ## Traceability
 
-_Filled by roadmapper during phase planning._
-
-| Requirement | Phase |
-|-------------|-------|
-| BUG-03 | — |
-| BUG-04 | — |
-| BUG-05 | — |
-| GCR-01 | — |
-| GCR-02 | — |
-| GCR-03 | — |
-| GCR-04 | — |
-| GCR-05 | — |
-| GCR-06 | — |
+| Requirement | Phase | Status |
+|-------------|-------|--------|
+| BUG-03 | Phase 35 | Pending |
+| BUG-04 | Phase 35 | Pending |
+| BUG-05 | Phase 35 | Pending |
+| GCR-01 | Phase 36 | Pending |
+| GCR-02 | Phase 37 | Pending |
+| GCR-03 | Phase 37 | Pending |
+| GCR-04 | Phase 37 | Pending |
+| GCR-05 | Phase 38 | Pending |
+| GCR-06 | Phase 38 | Pending |

@@ -210,11 +210,11 @@ The existing `application-prod.yml` settings are correct for Cloud Run cross-ori
 
 ---
 
-### Pitfall 17: `ALLOWED_ORIGIN` Must Be Updated for Cloud Run URLs
+### Pitfall 17: `ALLOWED_ORIGIN` Must Point to the Cloud Run Frontend URL
 
-Before custom domains, the frontend hits `backend-xxxx.run.app` from `frontend-yyyy.run.app`. `ALLOWED_ORIGIN` must include the exact frontend Cloud Run URL (no trailing slash). `*.run.app` wildcard is NOT supported in CORS.
+Railway and Cloud Run are fully isolated environments — each backend only serves its own frontend. The Cloud Run backend's `ALLOWED_ORIGIN` secret is set independently of Railway's.
 
-**Prevention:** During testing, set `ALLOWED_ORIGIN` to the frontend Cloud Run URL. After custom domains, update to the custom domain. The existing comma-separated multi-origin pattern handles both simultaneously.
+Before custom domains (testing): set the Cloud Run backend's `ALLOWED_ORIGIN` to the frontend Cloud Run URL (`https://frontend-xxxx-uc.a.run.app`). After custom domains: update to the Cloud Run frontend custom domain. `*.run.app` wildcard is NOT supported in CORS — exact origin URL required.
 
 **Phase:** GCR-02, GCR-03, GCR-05
 

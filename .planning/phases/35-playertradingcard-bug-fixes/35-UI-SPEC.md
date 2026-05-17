@@ -60,14 +60,12 @@ Source: `PlayerTradingCard.tsx` existing implementation.
 
 | Role | Size | Weight | Line Height |
 |------|------|--------|-------------|
-| Body / stat label | 14px (`text-sm`) | 700 (bold) | 1.5 |
-| Badge label | 15px (inline `fontSize: 15`) | 700 (bold) | tight (`leading-tight`) |
+| Body / stat label / badge label | 14px (`text-sm`) | 700 (bold) | 1.5 |
+| Jersey number / primary badge label | 18px (`text-lg` / inline `fontSize: 18`) | 900 (black) / 700 (bold) | tight |
 | Player name | 21px (inline `text-[21px]`) | 700 (bold) | 1.2 |
 | Stat number | 24px (`text-2xl`) | 700 (bold) | none (`leading-none`) |
 
 Notes:
-- Jersey number: 18px (`text-lg`), weight 900 (`font-black`) — display accent only
-- Primary badge label: 18px inline, weight 700
 - All type on the card is white (`text-white`) or gold (`rgb(234,179,8)`) against the dark red gradient
 - No new type roles are introduced in Phase 35
 

@@ -222,7 +222,9 @@ See `.planning/milestones/v2.4-ROADMAP.md` for full phase details.
   1. A manager viewing their own card and a visitor viewing the same card via public token never share the same TanStack Query cache entry — each sees their own data
   2. Seasons and tournaments dropdown queries do not fire network requests when PlayerTradingCard is rendered in controlled (grid) mode on the /cards page
   3. Switching tabs on a trading card shows a loading indicator while refetching — no stale stats are silently displayed during the transition
-**Plans**: TBD
+**Plans**: 1 plan
+Plans:
+- [ ] 35-01-PLAN.md — Fix BUG-03/04/05 in PlayerTradingCard (token cache discriminant, enabled guard on secondary queries, isFetching dim on refetch)
 **UI hint**: yes
 
 ### Phase 36: GCP Bootstrap
@@ -301,7 +303,7 @@ See `.planning/milestones/v2.4-ROADMAP.md` for full phase details.
 | 32 — Cards Grid Page | v2.3 | 2/2 | ✓ Complete | 2026-04-27 |
 | 33 — Cards Page Sticky Fix | v2.4 | 1/1 | ✓ Complete | 2026-05-03 |
 | 34 — Trading Card Sizing | v2.4 | 1/1 | ✓ Complete | 2026-05-04 |
-| 35 — PlayerTradingCard Bug Fixes | v2.5 | 0/TBD | Not started | - |
+| 35 — PlayerTradingCard Bug Fixes | v2.5 | 0/1 | In progress | - |
 | 36 — GCP Bootstrap | v2.5 | 0/TBD | Not started | - |
 | 37 — Cloud Run Deployment | v2.5 | 0/TBD | Not started | - |
 | 38 — Custom Domains & CI/CD | v2.5 | 0/TBD | Not started | - |

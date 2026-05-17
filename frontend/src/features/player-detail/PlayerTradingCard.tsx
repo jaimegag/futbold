@@ -50,11 +50,13 @@ export function PlayerTradingCard({
   const { data: seasons = [] } = useQuery({
     queryKey: ['stats-seasons'],
     queryFn: statsApi.getSeasons,
+    enabled: !isControlled,
   });
 
   const { data: tournaments = [] } = useQuery({
     queryKey: ['tournaments'],
     queryFn: tournamentsApi.getAll,
+    enabled: !isControlled,
   });
 
   const sortedSeasons = [...seasons].sort((a, b) => b.localeCompare(a));
@@ -72,8 +74,8 @@ export function PlayerTradingCard({
     season: activeTab === 'by-season' ? effectiveSeason ?? undefined : undefined,
   };
 
-  const { data: cardStats, isLoading } = useQuery({
-    queryKey: ['player-detail', 'card-stats', playerId, activeTab, effectiveTournamentId, effectiveSeason],
+  const { data: cardStats, isLoading, isFetching } = useQuery({
+    queryKey: ['player-detail', 'card-stats', playerId, token ?? 'manager', activeTab, effectiveTournamentId, effectiveSeason],
     queryFn: () =>
       token
         ? playerViewApi.getStats(token, filterParams)
@@ -236,7 +238,7 @@ export function PlayerTradingCard({
         </div>
 
         {/* Wave + stats pinned to card bottom */}
-        <div className="mt-auto">
+        <div className={`mt-auto${isFetching && !isLoading ? ' opacity-50' : ''}`}>
           {/* SVG paints on gradient bg; fill matches stats-row to carve a visible wave edge */}
           <svg
             viewBox="0 0 320 24"

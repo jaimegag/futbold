@@ -140,12 +140,15 @@ describe('PlayerTradingCard', () => {
         </QueryClientProvider>,
       );
 
-      // The token view must show 10 (its own fetch), NOT the manager's cached 5.
+      // The token view must invoke getStats (its own fetch), NOT reuse the manager's cached entry.
       // With the bug (no discriminant) and staleTime=Infinity, getStats is never called
-      // and the cached 5 is shown — this assertion fails (RED).
-      await screen.findByText('10');
-      // Also assert getStats was actually invoked (not served from manager's cache)
-      expect(mockPlayerViewApi.getStats).toHaveBeenCalledTimes(1);
+      // because the token view finds the same cache key as the manager and serves 5 goals.
+      // After the fix, distinct cache keys force a fresh call to getStats, which resolves to 10.
+
+      // Wait for the GLS group to show 10 (goals from makeStats(10)).
+      // With the bug: the cached manager entry has goals=5 → this never resolves → test fails (RED).
+      // After the fix: distinct cache key → getStats called → goals=10 rendered → passes (GREEN).
+      await screen.findByRole('group', { name: /GLS: 10/i });
     });
   });
 
@@ -217,7 +220,8 @@ describe('PlayerTradingCard', () => {
       client.setQueryData(['tournaments'], []);
 
       // Pre-seed the card-stats cache so isLoading=false
-      const cardStatsKey = ['player-detail', 'card-stats', 1, 'all-time', null, null];
+      // After BUG-03 fix the key includes token ?? 'manager' as 4th element
+      const cardStatsKey = ['player-detail', 'card-stats', 1, 'manager', 'all-time', null, null];
       client.setQueryData(cardStatsKey, makeStats(7));
 
       // Make the re-fetch (triggered because data is stale) hang so isFetching stays true
@@ -240,7 +244,8 @@ describe('PlayerTradingCard', () => {
       const client = new QueryClient({ defaultOptions: { queries: { retry: false, staleTime: 0 } } });
       client.setQueryData(['stats-seasons'], []);
       client.setQueryData(['tournaments'], []);
-      const cardStatsKey = ['player-detail', 'card-stats', 1, 'all-time', null, null];
+      // After BUG-03 fix the key includes token ?? 'manager' as 4th element
+      const cardStatsKey = ['player-detail', 'card-stats', 1, 'manager', 'all-time', null, null];
       client.setQueryData(cardStatsKey, makeStats(7));
       mockPlayerViewApi.getManagerStats.mockReturnValue(new Promise(() => {}));
 

@@ -3,8 +3,9 @@ gsd_state_version: 1.0
 milestone: v2.5
 milestone_name: Cloud Run & Bug Fixes
 status: planning
-last_updated: "2026-05-16"
-last_activity: 2026-05-16
+stopped_at: Phase 35 context gathered
+last_updated: "2026-05-17T00:20:20.160Z"
+last_activity: 2026-05-16 — Roadmap created for v2.5
 progress:
   total_phases: 4
   completed_phases: 0
@@ -61,6 +62,6 @@ Progress: [░░░░░░░░░░] 0%
 
 ## Session Continuity
 
-Last session: 2026-05-16
-Stopped at: Roadmap created — v2.5 phases 35–38 defined
+Last session: 2026-05-17T00:20:20.152Z
+Stopped at: Phase 35 context gathered
 Resume with: /gsd:plan-phase 35

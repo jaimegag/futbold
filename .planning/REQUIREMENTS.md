@@ -10,9 +10,9 @@
 
 ### Bug Fixes
 
-- [ ] **BUG-03**: Trading card query key includes token prop — manager and public token routes never share cached stats
-- [ ] **BUG-04**: Seasons/tournaments queries skip network calls when PlayerTradingCard is in controlled (grid) mode
-- [ ] **BUG-05**: Card stats re-fetch shows loading indicator via `isFetching` — no stale data silently displayed on tab switch
+- [x] **BUG-03**: Trading card query key includes token prop — manager and public token routes never share cached stats
+- [x] **BUG-04**: Seasons/tournaments queries skip network calls when PlayerTradingCard is in controlled (grid) mode
+- [x] **BUG-05**: Card stats re-fetch shows loading indicator via `isFetching` — no stale data silently displayed on tab switch
 
 ### Cloud Run Deployment
 
@@ -49,9 +49,9 @@
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| BUG-03 | Phase 35 | Pending |
-| BUG-04 | Phase 35 | Pending |
-| BUG-05 | Phase 35 | Pending |
+| BUG-03 | Phase 35 | Complete |
+| BUG-04 | Phase 35 | Complete |
+| BUG-05 | Phase 35 | Complete |
 | GCR-01 | Phase 36 | Pending |
 | GCR-02 | Phase 37 | Pending |
 | GCR-03 | Phase 37 | Pending |

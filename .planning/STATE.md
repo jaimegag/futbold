@@ -3,15 +3,15 @@ gsd_state_version: 1.0
 milestone: v2.5
 milestone_name: Cloud Run & Bug Fixes
 status: executing
-stopped_at: Phase 35 UI-SPEC approved
-last_updated: "2026-05-17T01:18:35.781Z"
-last_activity: 2026-05-17 -- Phase 35 planning complete
+stopped_at: Phase 35 Plan 01 complete
+last_updated: "2026-05-17T01:37:00.000Z"
+last_activity: 2026-05-17 -- Phase 35 Plan 01 executed — BUG-03/04/05 fixed in PlayerTradingCard
 progress:
   total_phases: 4
-  completed_phases: 0
+  completed_phases: 1
   total_plans: 1
-  completed_plans: 0
-  percent: 0
+  completed_plans: 1
+  percent: 25
 ---
 
 # Project State: Futbold
@@ -28,11 +28,11 @@ See: .planning/PROJECT.md (updated 2026-05-16)
 ## Current Position
 
 Phase: 35 of 38 (PlayerTradingCard Bug Fixes)
-Plan: —
-Status: Ready to execute
-Last activity: 2026-05-17 -- Phase 35 planning complete
+Plan: 01 complete
+Status: Phase 35 complete — ready for Phase 36
+Last activity: 2026-05-17 -- Phase 35 Plan 01 executed — BUG-03/04/05 fixed in PlayerTradingCard
 
-Progress: [░░░░░░░░░░] 0%
+Progress: [██████████] 100%
 
 ## Open Blockers
 
@@ -52,7 +52,7 @@ Progress: [░░░░░░░░░░] 0%
 - AppNav globally sticky (sticky top-0 z-20) — filter bar docks flush below at all breakpoints (Phase 33)
 - PlayerTradingCard: photo 176px, stats icons 20px, numbers text-2xl, labels text-sm, box py-3; badge 18/15px (Phase 34)
 - PlayerTradingCard supports controlled mode (controlledTab/controlledSeason/controlledTournamentId props) for grid use (Phase 32)
-- Pre-existing PlayerTradingCard query bugs (BUG-03, BUG-04, BUG-05) are Phase 35 — noted in docs commit 9f1ca60
+- PlayerTradingCard BUG-03/04/05 fixed in Phase 35: token discriminant in queryKey, enabled guard on secondary queries, opacity-50 dim on isFetching
 - GCP research complete (research/SUMMARY.md): one new Maven dep (postgres-socket-factory), no Dockerfile changes, no new Spring profile needed
 - JDBC URL format change for Cloud SQL Connector: `jdbc:postgresql:///db?cloudSqlInstance=...&socketFactory=...`
 - VITE_* vars baked at Docker build time — cannot come from Secret Manager
@@ -62,6 +62,6 @@ Progress: [░░░░░░░░░░] 0%
 
 ## Session Continuity
 
-Last session: 2026-05-17T00:34:59.197Z
-Stopped at: Phase 35 UI-SPEC approved
-Resume with: /gsd:plan-phase 35
+Last session: 2026-05-17T01:37:00Z
+Stopped at: Phase 35 Plan 01 complete
+Resume with: /gsd:transition (Phase 35 complete)

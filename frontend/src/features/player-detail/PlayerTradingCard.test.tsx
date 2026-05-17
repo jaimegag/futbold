@@ -1,0 +1,262 @@
+import { render, screen } from '@testing-library/react';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { PlayerTradingCard } from './PlayerTradingCard';
+import type { StatsResponse } from '@/api/playerView';
+
+// Mock all three api modules so no real network calls happen
+vi.mock('@/api/playerView', () => ({
+  playerViewApi: {
+    getManagerStats: vi.fn(),
+    getStats: vi.fn(),
+    getMatchHistory: vi.fn(),
+    generateToken: vi.fn(),
+    getExistingToken: vi.fn(),
+    getManagerMatchHistory: vi.fn(),
+  },
+}));
+vi.mock('@/api/stats', () => ({
+  statsApi: {
+    getSeasons: vi.fn(),
+    getMatchStats: vi.fn(),
+    saveMatchStats: vi.fn(),
+    resetStatToEvents: vi.fn(),
+    getAggregateStats: vi.fn(),
+    getPlayerStatBreakdown: vi.fn(),
+    getPositionBreakdown: vi.fn(),
+  },
+}));
+vi.mock('@/api/tournaments', () => ({
+  tournamentsApi: {
+    getAll: vi.fn(),
+    getById: vi.fn(),
+    create: vi.fn(),
+    update: vi.fn(),
+    delete: vi.fn(),
+    getStandings: vi.fn(),
+    addStanding: vi.fn(),
+    updateStanding: vi.fn(),
+    deleteStanding: vi.fn(),
+    getBracket: vi.fn(),
+    createExternalMatch: vi.fn(),
+    deleteExternalMatch: vi.fn(),
+    updateExternalMatch: vi.fn(),
+  },
+}));
+
+// Import mocked modules so we can control return values and spy on calls
+import { playerViewApi } from '@/api/playerView';
+import { statsApi } from '@/api/stats';
+import { tournamentsApi } from '@/api/tournaments';
+
+const mockPlayerViewApi = playerViewApi as {
+  getManagerStats: ReturnType<typeof vi.fn>;
+  getStats: ReturnType<typeof vi.fn>;
+};
+const mockStatsApi = statsApi as { getSeasons: ReturnType<typeof vi.fn> };
+const mockTournamentsApi = tournamentsApi as { getAll: ReturnType<typeof vi.fn> };
+
+const PLAYER = { id: 1, name: 'Test Player', jerseyNumber: 7, photoUrl: null };
+
+function makeStats(goals: number): StatsResponse {
+  return {
+    player: { id: 1, name: 'Test Player', jerseyNumber: 7, photoUrl: null },
+    appearances: 10,
+    goals,
+    assists: 3,
+    minutesPlayed: 900,
+    positionBreakdown: [],
+  };
+}
+
+/** Wrap component in a fresh QueryClient with retry disabled */
+function renderCard(
+  props: Partial<Parameters<typeof PlayerTradingCard>[0]> & { client?: QueryClient } = {},
+) {
+  const { client: existingClient, ...cardProps } = props;
+  const client = existingClient ?? new QueryClient({
+    defaultOptions: { queries: { retry: false } },
+  });
+  // Pre-seed secondary queries to avoid unrelated pending-query noise
+  if (!existingClient) {
+    client.setQueryData(['stats-seasons'], []);
+    client.setQueryData(['tournaments'], []);
+  }
+  return render(
+    <QueryClientProvider client={client}>
+      <PlayerTradingCard
+        playerId={1}
+        player={PLAYER}
+        {...cardProps}
+      />
+    </QueryClientProvider>,
+  );
+}
+
+describe('PlayerTradingCard', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    // Default: both api fns return a never-resolving promise (pending)
+    mockPlayerViewApi.getManagerStats.mockReturnValue(new Promise(() => {}));
+    mockPlayerViewApi.getStats.mockReturnValue(new Promise(() => {}));
+    mockStatsApi.getSeasons.mockReturnValue(new Promise(() => {}));
+    mockTournamentsApi.getAll.mockReturnValue(new Promise(() => {}));
+  });
+
+  // ---------------------------------------------------------------------------
+  // BUG-03: Cache isolation — manager and token views must NOT share cache entry
+  // ---------------------------------------------------------------------------
+  describe('BUG-03: cache isolation between manager and token views', () => {
+    it('card-stats query key includes token so manager and token renders use distinct cache entries', async () => {
+      // Shared QueryClient — simulates the browser's single shared cache (as in production)
+      const sharedClient = new QueryClient({
+        defaultOptions: { queries: { retry: false, staleTime: Infinity } },
+      });
+      sharedClient.setQueryData(['stats-seasons'], []);
+      sharedClient.setQueryData(['tournaments'], []);
+
+      // Manager gets 5 goals; getStats (token path) returns 10 goals
+      mockPlayerViewApi.getManagerStats.mockResolvedValue(makeStats(5));
+      mockPlayerViewApi.getStats.mockResolvedValue(makeStats(10));
+
+      // Render manager view first — populates the cache
+      const { unmount: unmount1 } = render(
+        <QueryClientProvider client={sharedClient}>
+          <PlayerTradingCard playerId={1} player={PLAYER} />
+        </QueryClientProvider>,
+      );
+      await screen.findByText('5');
+      unmount1();
+
+      // Now render the token view with the SAME shared client.
+      // BUG (before fix): queryKey is ['player-detail', 'card-stats', 1, 'all-time', null, null]
+      // for BOTH manager and token sessions (no discriminant). With staleTime=Infinity the
+      // token view picks up the cached manager entry (5 goals) and never calls getStats.
+      // FIX: queryKey includes token ?? 'manager' so it becomes
+      //   ['player-detail', 'card-stats', 1, 'abc123', 'all-time', null, null]
+      // — a distinct cache miss that calls getStats and renders 10.
+      render(
+        <QueryClientProvider client={sharedClient}>
+          <PlayerTradingCard playerId={1} player={PLAYER} token="abc123" />
+        </QueryClientProvider>,
+      );
+
+      // The token view must show 10 (its own fetch), NOT the manager's cached 5.
+      // With the bug (no discriminant) and staleTime=Infinity, getStats is never called
+      // and the cached 5 is shown — this assertion fails (RED).
+      await screen.findByText('10');
+      // Also assert getStats was actually invoked (not served from manager's cache)
+      expect(mockPlayerViewApi.getStats).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  // ---------------------------------------------------------------------------
+  // BUG-04: Secondary queries must be suppressed in controlled (grid) mode
+  // ---------------------------------------------------------------------------
+  describe('BUG-04: secondary queries suppressed in controlled mode', () => {
+    it('does NOT call statsApi.getSeasons or tournamentsApi.getAll in controlled mode', async () => {
+      // Pre-seed card-stats so the main query resolves quickly
+      const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+      client.setQueryData(['stats-seasons'], ['2024']);
+      client.setQueryData(['tournaments'], []);
+      mockPlayerViewApi.getManagerStats.mockResolvedValue(makeStats(0));
+
+      render(
+        <QueryClientProvider client={client}>
+          <PlayerTradingCard playerId={1} player={PLAYER} controlledTab="all-time" />
+        </QueryClientProvider>,
+      );
+
+      // Neither secondary query should fire in controlled mode
+      expect(mockStatsApi.getSeasons).not.toHaveBeenCalled();
+      expect(mockTournamentsApi.getAll).not.toHaveBeenCalled();
+    });
+
+    it('DOES call statsApi.getSeasons and tournamentsApi.getAll in uncontrolled mode (negative control)', async () => {
+      mockStatsApi.getSeasons.mockResolvedValue([]);
+      mockTournamentsApi.getAll.mockResolvedValue([]);
+      mockPlayerViewApi.getManagerStats.mockResolvedValue(makeStats(0));
+
+      renderCard(); // No controlledTab → uncontrolled mode
+
+      // Both secondary queries should be invoked when not in controlled mode
+      expect(mockStatsApi.getSeasons).toHaveBeenCalled();
+      expect(mockTournamentsApi.getAll).toHaveBeenCalled();
+    });
+  });
+
+  // ---------------------------------------------------------------------------
+  // BUG-05: Background refetch dims stats section; initial load unchanged
+  // ---------------------------------------------------------------------------
+  describe('BUG-05: stats section opacity during fetch states', () => {
+    it('shows em-dash placeholders at full opacity during initial load (isLoading=true)', () => {
+      // No pre-seeded card-stats → isLoading=true (query pending)
+      const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+      client.setQueryData(['stats-seasons'], []);
+      client.setQueryData(['tournaments'], []);
+      // getManagerStats stays pending (never resolves) → isLoading=true
+
+      const { container } = render(
+        <QueryClientProvider client={client}>
+          <PlayerTradingCard playerId={1} player={PLAYER} />
+        </QueryClientProvider>,
+      );
+
+      const mtAutoDiv = container.querySelector('.mt-auto');
+      expect(mtAutoDiv).not.toBeNull();
+      // During initial load: NO opacity-50 (full opacity)
+      expect(mtAutoDiv!.className).not.toContain('opacity-50');
+      // Stats show '—' placeholders
+      const dashes = screen.getAllByText('—');
+      expect(dashes.length).toBeGreaterThanOrEqual(3);
+    });
+
+    it('applies opacity-50 to the mt-auto stats wrapper during background refetch (isFetching && !isLoading)', async () => {
+      // Pre-seed card-stats data so isLoading=false but the component fires a background refetch
+      const client = new QueryClient({ defaultOptions: { queries: { retry: false, staleTime: 0 } } });
+      client.setQueryData(['stats-seasons'], []);
+      client.setQueryData(['tournaments'], []);
+
+      // Pre-seed the card-stats cache so isLoading=false
+      const cardStatsKey = ['player-detail', 'card-stats', 1, 'all-time', null, null];
+      client.setQueryData(cardStatsKey, makeStats(7));
+
+      // Make the re-fetch (triggered because data is stale) hang so isFetching stays true
+      mockPlayerViewApi.getManagerStats.mockReturnValue(new Promise(() => {}));
+
+      const { container } = render(
+        <QueryClientProvider client={client}>
+          <PlayerTradingCard playerId={1} player={PLAYER} />
+        </QueryClientProvider>,
+      );
+
+      // isLoading=false (we have data), isFetching=true (background refetch in progress)
+      // The mt-auto wrapper should carry opacity-50
+      const mtAutoDiv = container.querySelector('.mt-auto');
+      expect(mtAutoDiv).not.toBeNull();
+      expect(mtAutoDiv!.className).toContain('opacity-50');
+    });
+
+    it('does NOT apply opacity-50 to photo or player name during background refetch', async () => {
+      const client = new QueryClient({ defaultOptions: { queries: { retry: false, staleTime: 0 } } });
+      client.setQueryData(['stats-seasons'], []);
+      client.setQueryData(['tournaments'], []);
+      const cardStatsKey = ['player-detail', 'card-stats', 1, 'all-time', null, null];
+      client.setQueryData(cardStatsKey, makeStats(7));
+      mockPlayerViewApi.getManagerStats.mockReturnValue(new Promise(() => {}));
+
+      const { container } = render(
+        <QueryClientProvider client={client}>
+          <PlayerTradingCard playerId={1} player={PLAYER} />
+        </QueryClientProvider>,
+      );
+
+      // Player name heading must NOT be inside a dimmed wrapper
+      const nameEl = screen.getByText('Test Player');
+      expect(nameEl.closest('.opacity-50')).toBeNull();
+
+      // Photo container (the card outer div) must NOT have opacity-50
+      const cardRoot = container.firstChild as HTMLElement;
+      expect(cardRoot.className).not.toContain('opacity-50');
+    });
+  });
+});

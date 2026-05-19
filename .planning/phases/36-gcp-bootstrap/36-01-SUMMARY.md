@@ -11,7 +11,7 @@ requires:
 provides:
   - postgres-socket-factory Maven dependency on backend classpath (Cloud SQL connector)
   - scripts/bootstrap-gcp.sh: fail-loud GCP bootstrap script covering all 6 D-13 sections
-  - Domain verification clock started for example-project-000000.co (Task 3 — pending human action)
+  - Domain ownership for example-project-000000.co verified in Google Search Console (Task 3 — complete)
 affects: [36-gcp-bootstrap/36-02, 37-gcp-deploy, 38-gcp-domains]
 
 # Tech tracking
@@ -55,7 +55,7 @@ completed: 2026-05-18
 - **Duration:** ~12 min
 - **Started:** 2026-05-18T00:00:00Z
 - **Completed:** 2026-05-18T00:12:00Z
-- **Tasks:** 2 of 3 complete (Task 3 blocked: human-verify checkpoint)
+- **Tasks:** 3 of 3 complete
 - **Files modified:** 2
 
 ## Accomplishments
@@ -67,7 +67,7 @@ completed: 2026-05-18
 
 1. **Task 1: Add postgres-socket-factory dependency** - `fd618f5` (feat)
 2. **Task 2: Author scripts/bootstrap-gcp.sh** - `413da71` (feat)
-3. **Task 3: Domain verification checkpoint** - PENDING (blocking-human checkpoint — not automated)
+3. **Task 3: Domain verification checkpoint** - COMPLETE (human-verified: example-project-000000.co confirmed in Google Search Console)
 
 ## Files Created/Modified
 - `backend/pom.xml` - postgres-socket-factory:1.25.1 dependency block added as last `<dependency>` entry
@@ -100,8 +100,8 @@ No new network endpoints, auth paths, or file access patterns introduced. The po
 None — both artifacts are complete. scripts/bootstrap-gcp.sh intentionally excludes Cloud SQL database/user creation (D-14; deferred by design to Plan 02).
 
 ## Next Phase Readiness
-- Task 3 is a **blocking human-verify checkpoint** (gate="blocking-human"): user must verify example-project-000000.co domain ownership in Google Search Console before the orchestrator can continue
-- Once Task 3 is confirmed (verified or pending/propagating), Plan 36-02 can proceed (run the bootstrap script)
+- Task 3 **complete**: example-project-000000.co domain ownership verified in Google Search Console (confirmed by operator)
+- Plan 36-02 can proceed: all Phase 36 code artifacts delivered, gcloud auth required as first step
 - ci.yml is unchanged (confirmed via git status)
 
 ---

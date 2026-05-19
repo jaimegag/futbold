@@ -110,6 +110,12 @@
       <artifactId>url-connection-client</artifactId>
       <version>2.34.0</version>
     </dependency>
+    <!-- Cloud SQL JDBC Connector (for Google Cloud SQL on Cloud Run) -->
+    <dependency>
+      <groupId>com.google.cloud.sql</groupId>
+      <artifactId>postgres-socket-factory</artifactId>
+      <version>1.25.1</version>
+    </dependency>
   </dependencies>
 
   <dependencyManagement>

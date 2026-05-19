@@ -207,7 +207,7 @@ See `.planning/milestones/v2.4-ROADMAP.md` for full phase details.
 
 **Milestone Goal:** Fix 3 pending PlayerTradingCard bugs and establish Google Cloud Run as a fully operational alternative production deployment — full stack (backend + frontend + Cloud SQL), with custom domains and a manual GitHub Actions deploy workflow.
 
-- [ ] **Phase 35: PlayerTradingCard Bug Fixes** — Fix 3 pre-existing query bugs in the trading card component
+- [x] **Phase 35: PlayerTradingCard Bug Fixes** — Fix 3 pre-existing query bugs in the trading card component (completed 2026-05-17)
 - [ ] **Phase 36: GCP Bootstrap** — Provision all GCP infrastructure needed before any deployment
 - [ ] **Phase 37: Cloud Run Deployment** — Deploy backend + frontend to Cloud Run with secrets from Secret Manager
 - [ ] **Phase 38: Custom Domains & CI/CD** — Map custom domains and create the GitHub Actions deploy workflow
@@ -224,7 +224,7 @@ See `.planning/milestones/v2.4-ROADMAP.md` for full phase details.
   3. Switching tabs on a trading card shows a loading indicator while refetching — no stale stats are silently displayed during the transition
 **Plans**: 1 plan
 Plans:
-- [ ] 35-01-PLAN.md — Fix BUG-03/04/05 in PlayerTradingCard (token cache discriminant, enabled guard on secondary queries, isFetching dim on refetch)
+- [x] 35-01-PLAN.md — Fix BUG-03/04/05 in PlayerTradingCard (token cache discriminant, enabled guard on secondary queries, isFetching dim on refetch)
 **UI hint**: yes
 
 ### Phase 36: GCP Bootstrap
@@ -237,7 +237,10 @@ Plans:
   3. An Artifact Registry Docker repository exists and a test image can be pushed and pulled from it
   4. A Cloud SQL Postgres 16 instance is running with an empty database and a dedicated database user ready to accept a Flyway migration
   5. Domain ownership is verified in Google Search Console for the domains to be mapped in Phase 38
-**Plans**: TBD
+**Plans**: 2 plans
+Plans:
+- [ ] 36-01-PLAN.md — Add postgres-socket-factory to pom.xml, author scripts/bootstrap-gcp.sh, start example-project-000000.co domain verification
+- [ ] 36-02-PLAN.md — Execute bootstrap script, create Cloud SQL DB/user, verify all GCP resources, test Artifact Registry image push/pull
 
 ### Phase 37: Cloud Run Deployment
 **Goal**: The full Futbold stack runs on Cloud Run — Spring Boot backend connected to Cloud SQL with all secrets injected from Secret Manager, and React/Nginx frontend serving the SPA and successfully calling the backend API
@@ -303,8 +306,8 @@ Plans:
 | 32 — Cards Grid Page | v2.3 | 2/2 | ✓ Complete | 2026-04-27 |
 | 33 — Cards Page Sticky Fix | v2.4 | 1/1 | ✓ Complete | 2026-05-03 |
 | 34 — Trading Card Sizing | v2.4 | 1/1 | ✓ Complete | 2026-05-04 |
-| 35 — PlayerTradingCard Bug Fixes | v2.5 | 0/1 | In progress | - |
-| 36 — GCP Bootstrap | v2.5 | 0/TBD | Not started | - |
+| 35 — PlayerTradingCard Bug Fixes | v2.5 | 1/1 | Complete   | 2026-05-17 |
+| 36 — GCP Bootstrap | v2.5 | 0/2 | Not started | - |
 | 37 — Cloud Run Deployment | v2.5 | 0/TBD | Not started | - |
 | 38 — Custom Domains & CI/CD | v2.5 | 0/TBD | Not started | - |
 

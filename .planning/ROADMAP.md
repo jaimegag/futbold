@@ -215,54 +215,73 @@ See `.planning/milestones/v2.4-ROADMAP.md` for full phase details.
 ## Phase Details
 
 ### Phase 35: PlayerTradingCard Bug Fixes
+
 **Goal**: The trading card component fetches the correct data in every context — manager view, public token view, and the /cards grid — without stale data, redundant network calls, or silent cache collisions
 **Depends on**: Nothing (independent frontend fixes)
 **Requirements**: BUG-03, BUG-04, BUG-05
 **Success Criteria** (what must be TRUE):
+
   1. A manager viewing their own card and a visitor viewing the same card via public token never share the same TanStack Query cache entry — each sees their own data
   2. Seasons and tournaments dropdown queries do not fire network requests when PlayerTradingCard is rendered in controlled (grid) mode on the /cards page
   3. Switching tabs on a trading card shows a loading indicator while refetching — no stale stats are silently displayed during the transition
+
 **Plans**: 1 plan
 Plans:
+
 - [x] 35-01-PLAN.md — Fix BUG-03/04/05 in PlayerTradingCard (token cache discriminant, enabled guard on secondary queries, isFetching dim on refetch)
+
 **UI hint**: yes
 
 ### Phase 36: GCP Bootstrap
+
 **Goal**: All GCP infrastructure prerequisites are in place so that a backend or frontend container can be deployed to Cloud Run at any time — APIs enabled, IAM roles granted, Workload Identity Federation wired to GitHub Actions, Artifact Registry ready to receive images, Cloud SQL instance running, and domain ownership verified
 **Depends on**: Phase 35
 **Requirements**: GCR-01
 **Success Criteria** (what must be TRUE):
+
   1. Cloud Run, Artifact Registry, Cloud SQL, and Secret Manager APIs are enabled in the GCP project
   2. A runtime service account and a deployer service account exist with the correct IAM roles; a GitHub Actions workflow can authenticate to GCP via Workload Identity Federation without a stored service account key
   3. An Artifact Registry Docker repository exists and a test image can be pushed and pulled from it
   4. A Cloud SQL Postgres 16 instance is running with an empty database and a dedicated database user ready to accept a Flyway migration
   5. Domain ownership is verified in Google Search Console for the domains to be mapped in Phase 38
+
 **Plans**: 2 plans
 Plans:
+**Wave 1**
+
 - [ ] 36-01-PLAN.md — Add postgres-socket-factory to pom.xml, author scripts/bootstrap-gcp.sh, start example-project-000000.co domain verification
+
+**Wave 2** *(blocked on Wave 1 completion)*
+
 - [ ] 36-02-PLAN.md — Execute bootstrap script, create Cloud SQL DB/user, verify all GCP resources, test Artifact Registry image push/pull
 
 ### Phase 37: Cloud Run Deployment
+
 **Goal**: The full Futbold stack runs on Cloud Run — Spring Boot backend connected to Cloud SQL with all secrets injected from Secret Manager, and React/Nginx frontend serving the SPA and successfully calling the backend API
 **Depends on**: Phase 36
 **Requirements**: GCR-02, GCR-03, GCR-04
 **Success Criteria** (what must be TRUE):
+
   1. The backend Cloud Run service starts cleanly — Flyway runs V1–V11 migrations on the fresh Cloud SQL database and the Spring Boot app serves API requests
   2. All 9 production secrets are stored in Google Secret Manager and mounted into the backend Cloud Run service via `--set-secrets` — no plaintext credentials appear in service configuration or deploy commands
   3. The frontend Cloud Run service serves the React SPA at its Cloud Run URL and API calls from the browser reach the backend service successfully
   4. The backend service runs with `--min-instances 1` (no cold starts) and `--max-instances 3` (bounded Cloud SQL connections)
+
 **Plans**: TBD
 
 ### Phase 38: Custom Domains & CI/CD
+
 **Goal**: The Cloud Run deployment is production-ready — both services are reachable at custom domains with auto-TLS, CORS is updated to the real frontend domain, and a `workflow_dispatch` GitHub Actions workflow can rebuild and redeploy the full stack to Cloud Run on demand
 **Depends on**: Phase 37
 **Requirements**: GCR-05, GCR-06
 **Success Criteria** (what must be TRUE):
+
   1. The backend Cloud Run service is reachable at its custom domain (mirroring the Railway api.* topology) with GCP-provisioned TLS
   2. The frontend Cloud Run service is reachable at its custom domain with GCP-provisioned TLS; the manager can log in and use the full app
   3. The Cloud Run backend's `ALLOWED_ORIGIN` secret is set to the Cloud Run frontend custom domain — no CORS errors when the Cloud Run frontend calls the Cloud Run backend
   4. Running the `workflow_dispatch` GitHub Actions workflow builds both Docker images, pushes them to Artifact Registry, and deploys both Cloud Run services — authenticated via Workload Identity Federation without stored keys
   5. The new `ci-cloudrun.yml` workflow is independent of the existing `ci.yml` Railway workflow — triggering one does not affect the other
+
 **Plans**: TBD
 
 ---

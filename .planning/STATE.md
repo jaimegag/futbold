@@ -2,16 +2,16 @@
 gsd_state_version: 1.0
 milestone: v2.5
 milestone_name: Cloud Run & Bug Fixes
-status: executing
+status: verifying
 stopped_at: Phase 36 context gathered
-last_updated: "2026-05-19T03:18:04.098Z"
-last_activity: 2026-05-19 -- Phase 36 planning complete
+last_updated: "2026-05-21T03:30:12.533Z"
+last_activity: 2026-05-21
 progress:
   total_phases: 4
-  completed_phases: 1
+  completed_phases: 2
   total_plans: 3
-  completed_plans: 1
-  percent: 25
+  completed_plans: 3
+  percent: 50
 ---
 
 # Project State: Futbold
@@ -21,16 +21,16 @@ progress:
 See: .planning/PROJECT.md (updated 2026-05-16)
 
 **Core value:** A manager can run their entire team — roster to results — in one place, with stats flowing in automatically from SubTime CSV exports and available to players without extra work.
-**Current focus:** Phase 35 — PlayerTradingCard Bug Fixes
+**Current focus:** Phase 36 — gcp-bootstrap
 
 ---
 
 ## Current Position
 
-Phase: 35 of 38 (PlayerTradingCard Bug Fixes)
-Plan: 01 complete
-Status: Ready to execute
-Last activity: 2026-05-19 -- Phase 36 planning complete
+Phase: 36 (gcp-bootstrap) — EXECUTING
+Plan: 2 of 2
+Status: Phase complete — ready for verification
+Last activity: 2026-05-21
 
 Progress: [██████████] 100%
 
@@ -62,6 +62,6 @@ Progress: [██████████] 100%
 
 ## Session Continuity
 
-Last session: 2026-05-19T02:59:42.640Z
+Last session: 2026-05-21T03:30:12.525Z
 Stopped at: Phase 36 context gathered
 Resume with: /gsd:transition (Phase 35 complete)

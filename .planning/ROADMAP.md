@@ -208,7 +208,7 @@ See `.planning/milestones/v2.4-ROADMAP.md` for full phase details.
 **Milestone Goal:** Fix 3 pending PlayerTradingCard bugs and establish Google Cloud Run as a fully operational alternative production deployment — full stack (backend + frontend + Cloud SQL), with custom domains and a manual GitHub Actions deploy workflow.
 
 - [x] **Phase 35: PlayerTradingCard Bug Fixes** — Fix 3 pre-existing query bugs in the trading card component (completed 2026-05-17)
-- [ ] **Phase 36: GCP Bootstrap** — Provision all GCP infrastructure needed before any deployment
+- [x] **Phase 36: GCP Bootstrap** — Provision all GCP infrastructure needed before any deployment (completed 2026-05-21)
 - [ ] **Phase 37: Cloud Run Deployment** — Deploy backend + frontend to Cloud Run with secrets from Secret Manager
 - [ ] **Phase 38: Custom Domains & CI/CD** — Map custom domains and create the GitHub Actions deploy workflow
 
@@ -249,11 +249,11 @@ Plans:
 Plans:
 **Wave 1**
 
-- [ ] 36-01-PLAN.md — Add postgres-socket-factory to pom.xml, author scripts/bootstrap-gcp.sh, start example-project-000000.co domain verification
+- [x] 36-01-PLAN.md — Add postgres-socket-factory to pom.xml, author scripts/bootstrap-gcp.sh, start example-project-000000.co domain verification
 
 **Wave 2** *(blocked on Wave 1 completion)*
 
-- [ ] 36-02-PLAN.md — Execute bootstrap script, create Cloud SQL DB/user, verify all GCP resources, test Artifact Registry image push/pull
+- [x] 36-02-PLAN.md — Execute bootstrap script, create Cloud SQL DB/user, verify all GCP resources, test Artifact Registry image push/pull
 
 ### Phase 37: Cloud Run Deployment
 
@@ -326,7 +326,7 @@ Plans:
 | 33 — Cards Page Sticky Fix | v2.4 | 1/1 | ✓ Complete | 2026-05-03 |
 | 34 — Trading Card Sizing | v2.4 | 1/1 | ✓ Complete | 2026-05-04 |
 | 35 — PlayerTradingCard Bug Fixes | v2.5 | 1/1 | Complete   | 2026-05-17 |
-| 36 — GCP Bootstrap | v2.5 | 0/2 | Not started | - |
+| 36 — GCP Bootstrap | v2.5 | 2/2 | Complete   | 2026-05-21 |
 | 37 — Cloud Run Deployment | v2.5 | 0/TBD | Not started | - |
 | 38 — Custom Domains & CI/CD | v2.5 | 0/TBD | Not started | - |
 

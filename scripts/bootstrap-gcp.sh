@@ -93,6 +93,7 @@ gcloud artifacts repositories create "${REPO_NAME}" \
 gcloud sql instances create "${SQL_INSTANCE}" \
   --database-version=POSTGRES_16 \
   --tier=db-f1-micro \
+  --edition=ENTERPRISE \
   --region="${REGION}" \
   --project="${PROJECT_ID}"
 

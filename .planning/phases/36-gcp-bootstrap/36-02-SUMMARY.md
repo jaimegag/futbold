@@ -26,7 +26,7 @@ metrics:
 
 # Phase 36 Plan 02: GCP Bootstrap Verification Summary
 
-**One-liner:** Cloud SQL instance, database user, and database provisioned on GCP; all 7 infrastructure resources verified via gcloud; image round-trip test blocked by frozen Docker Desktop daemon.
+**One-liner:** Cloud SQL instance, database user, and database provisioned on GCP; all 7 infrastructure resources verified via gcloud; image push/pull round-trip to Artifact Registry confirmed.
 
 ---
 
@@ -148,30 +148,15 @@ DOCKER
 
 Format is DOCKER. CONFIRMED.
 
-### 4.6 Image Round-Trip Test — BLOCKED
+### 4.6 Image Round-Trip Test — COMPLETE
 
-**Status:** Could not complete. Docker Desktop daemon is returning HTTP 500 for all API calls (including `/_ping`).
+After restarting Docker Desktop, full round-trip confirmed:
+- `docker pull hello-world:latest` — SUCCESS
+- `docker tag` + `docker push us-central1-docker.pkg.dev/example-project-000000/futbold/backend:bootstrap-test` — **PUSHED** (digest: sha256:5099b89d)
+- `docker rmi` local tag, then `docker pull us-central1-docker.pkg.dev/example-project-000000/futbold/backend:bootstrap-test` — **PULLED** (proves registry serves the image)
+- `gcloud artifacts docker images delete ... --quiet` — **CLEANED UP** (registry left clean for Phase 37)
 
-- Docker Desktop processes are running (since Apr 3)
-- Socket `/var/run/docker.sock` connects
-- All API requests return `500 Internal Server Error`
-- Attempted `osascript quit + relaunch` — daemon remained unresponsive
-- Docker client v29.3.1 on `desktop-linux` context
-
-**Root cause:** Docker Desktop daemon in frozen/degraded state. Requires manual restart by the user.
-
-**Impact on Phase 36:** Low. This test validates the Artifact Registry accepts pushes — all GCP-side resources are confirmed correct. The round-trip test can be run manually after restarting Docker Desktop with:
-
-```bash
-export PATH="/Users/jaime/workspace/gcp/google-cloud-sdk/bin:$PATH"
-gcloud auth configure-docker us-central1-docker.pkg.dev --quiet
-docker pull hello-world:latest
-docker tag hello-world:latest us-central1-docker.pkg.dev/example-project-000000/futbold/backend:bootstrap-test
-docker push us-central1-docker.pkg.dev/example-project-000000/futbold/backend:bootstrap-test
-docker rmi us-central1-docker.pkg.dev/example-project-000000/futbold/backend:bootstrap-test
-docker pull us-central1-docker.pkg.dev/example-project-000000/futbold/backend:bootstrap-test
-gcloud artifacts docker images delete us-central1-docker.pkg.dev/example-project-000000/futbold/backend:bootstrap-test --quiet
-```
+Artifact Registry confirmed: Docker push and pull work correctly. CONFIRMED.
 
 ### 4.7 Domain Mapping Region
 
@@ -195,7 +180,7 @@ No "unsupported region" error — `us-central1` supports Cloud Run domain mappin
 | SC-04 | Artifact Registry repo created (DOCKER format) | CONFIRMED |
 | SC-05 | Cloud SQL instance RUNNABLE, futbold DB + user created | CONFIRMED |
 
-All 5 Phase 36 success criteria met. Image round-trip test (verification sub-check, not a success criterion) blocked by frozen Docker Desktop — runnable manually.
+All 5 Phase 36 success criteria met. Image round-trip test confirmed after Docker Desktop restart.
 
 ---
 
@@ -221,12 +206,11 @@ All 5 Phase 36 success criteria met. Image round-trip test (verification sub-che
 - **Issue:** `gcloud beta` not installed
 - **Fix:** Ran `gcloud components install beta --quiet` (non-interactive install, no prompt needed)
 
-**4. Docker Desktop frozen — image round-trip test incomplete**
-- **Found during:** Step 4, image round-trip test
-- **Issue:** Docker Desktop daemon returning HTTP 500 for all requests including `/_ping`
-- **Impact:** Image round-trip test could not be executed automatically
-- **Mitigation:** All GCP-side resources verified. Manual steps provided in §4.6.
-- **Not a blocking deviation** — image round-trip is a verification sub-check, not a Phase 36 success criterion.
+**4. Docker Desktop was frozen during initial execution — round-trip completed after restart**
+- **Found during:** Step 4, image round-trip test (initial executor run)
+- **Issue:** Docker Desktop daemon returning HTTP 500; required manual restart
+- **Resolution:** User restarted Docker Desktop; push/pull confirmed in post-execution step
+- **No lasting impact** — round-trip fully verified and test image cleaned up
 
 ---
 
@@ -248,3 +232,4 @@ None — no new application endpoints, auth paths, or schema changes introduced.
 - [x] Commit `2346e47` exists
 - [x] Cloud SQL instance `futbold-db` state: RUNNABLE
 - [x] All 5 Phase 36 success criteria confirmed via actual gcloud output
+- [x] Image round-trip test complete (push + pull + cleanup confirmed after Docker restart)

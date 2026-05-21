@@ -85,16 +85,14 @@ A manager can run their entire team — roster to results — in one place, with
 - ✓ Manager scrolling /cards sees filter bar dock flush below AppNav — AppNav is globally sticky (z-20), filter bar anchors at top-16; no card content bleeds above filter at any breakpoint — v2.4 (CARDS-01)
 - ✓ Trading card displays a larger player photo — photo area 144px → 176px square; aspect-[3/4] and card frame unchanged — v2.4 (CARD-09)
 - ✓ Trading card stats section uses larger icons (20px), numbers (`text-2xl`), and labels (`text-sm`) with more padding (`py-3`) — visually balanced with badge fonts tuned to match — v2.4 (CARD-10)
+- ✓ Trading card query key includes token prop — manager and public token routes never share cached stats — v2.5 Phase 35 (BUG-03)
+- ✓ Seasons/tournaments queries skip network calls when PlayerTradingCard is in controlled mode — v2.5 Phase 35 (BUG-04)
+- ✓ Card stats re-fetch shows loading indicator via isFetching dim — no stale data silently displayed on tab switch — v2.5 Phase 35 (BUG-05)
+- ✓ GCP project bootstrapped — Cloud Run, Artifact Registry, Cloud SQL, Secret Manager APIs enabled; service accounts + WIF configured for GitHub Actions; Cloud SQL instance RUNNABLE with futbold DB + user; Artifact Registry push/pull confirmed — v2.5 Phase 36 (GCR-01)
 
 ### Active
 
-**v2.5 Bug Fixes:**
-- [ ] **BUG-03**: Trading card query key includes token prop — manager and public token routes never share cached stats
-- [ ] **BUG-04**: Seasons/tournaments queries skip network calls when PlayerTradingCard is in controlled mode
-- [ ] **BUG-05**: Card stats re-fetch shows loading indicator via isFetching — no stale data silently displayed on tab switch
-
 **v2.5 Cloud Run Deployment:**
-- [ ] **GCR-01**: GCP project bootstrapped — Cloud Run, Artifact Registry, Cloud SQL, Secret Manager APIs enabled; service account and Workload Identity Federation configured for GitHub Actions
 - [ ] **GCR-02**: Spring Boot backend containerized to Artifact Registry and deployed as a Cloud Run service connected to Cloud SQL Postgres 16 via Cloud SQL JDBC connector
 - [ ] **GCR-03**: React/Nginx frontend containerized to Artifact Registry and deployed as a Cloud Run service
 - [ ] **GCR-04**: All production secrets stored in Google Secret Manager and mounted into Cloud Run services — no plaintext credentials in service config
@@ -209,13 +207,23 @@ A manager can run their entire team — roster to results — in one place, with
 | Stat numbers shipped as `text-2xl` (24px) not planned `text-3xl` (30px) | `text-3xl` created visual imbalance with badge fonts; pulled back during user-gated Task 3 checkpoint; success criterion met (24px > original 20px) | ✓ Good — human-approved deviation; visually balanced; v2.4 |
 | Badge font sizes tuned iteratively (14→18px primary, 11→15px secondary/tertiary) | Stat number pullback exposed badge/stat gap; iterative human tuning during verify checkpoint converged on balanced values | ✓ Good — neither stat numbers nor badges dominate; v2.4 |
 
-## Current State: v2.4 Complete (2026-05-04)
+| `['card-stats', playerId, token]` queryKey shape for trading card stats | Token prop must be part of the cache key — without it, manager and public token views share the same entry and one sees the other's stale data | ✓ Good — BUG-03 fixed; Phase 35 |
+| `enabled: !isControlled` guard on secondary queries (seasons, tournaments) in PlayerTradingCard | Controlled mode (grid) passes all filter values as props — firing network requests for dropdowns that are never shown wastes bandwidth and pollutes query cache | ✓ Good — BUG-04 fixed; Phase 35 |
+| `opacity-50` on `isFetching` to dim stale stats during tab switch refetch | Unmounting on refetch causes layout shift; opacity dim communicates "loading" without removing content | ✓ Good — BUG-05 fixed; Phase 35 |
+| `postgres-socket-factory:1.25.1` as Cloud SQL JDBC connector | Cloud Run → Cloud SQL connectivity via Unix domain socket (no public IP, no manual SSL certs); connector handles IAM auth automatically | ✓ Good — added to pom.xml Phase 36-01; version verified at Maven Central |
+| Workload Identity Federation (keyless auth) for GitHub Actions → GCP | No stored service account key in GitHub secrets; short-lived OIDC token exchanged for GCP access token; attribute condition pins exact repo | ✓ Good — WIF pool + provider ACTIVE; Phase 36 |
+| `--edition=ENTERPRISE` required for db-f1-micro + Postgres 16 in GCP | GCP enforced ENTERPRISE edition for all new Postgres 16 instances on shared-core tiers (late 2024); bootstrap script fails without it | ✓ Good — bootstrap script updated; Cloud SQL instance RUNNABLE; Phase 36-02 |
+| Cloud SQL database + user created manually, not in bootstrap script | Avoids storing database credentials in committed script; matches D-14 constraint — no secrets in source control | ✓ Good — password recorded out-of-band for Phase 37 Secret Manager; Phase 36-02 |
 
-**34 phases complete across v0.1–v2.4.**
+## Current State: v2.5 In Progress (2026-05-21)
 
-- AppNav globally sticky on all manager routes; filter bar on /cards docks flush below it at all breakpoints
-- Trading card: photo 176px, stats section enlarged and visually balanced
-- App live in production on Railway; CI/CD pipeline stable
+**36 phases complete across v0.1–v2.5 (partial).**
+
+- Phases 35 and 36 complete; phases 37 (Cloud Run Deploy) and 38 (Custom Domains & CI/CD) remaining
+- PlayerTradingCard BUG-03/04/05 resolved: token queryKey, enabled guard, isFetching dim
+- GCP infrastructure fully bootstrapped: 7 APIs enabled, 2 SAs + IAM, WIF ACTIVE, Artifact Registry DOCKER, Cloud SQL RUNNABLE (futbold DB + user)
+- Cloud SQL user password recorded out-of-band; ready for Phase 37 Secret Manager population
+- App live in production on Railway; CI/CD pipeline stable; Railway remains primary prod deployment
 - Player photos persist via Cloudflare R2; local dev falls back to filesystem
 
 ## Evolution
@@ -236,4 +244,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-05-16 — v2.5 milestone started*
+*Last updated: 2026-05-21 — after Phase 36 (GCP Bootstrap)*

@@ -53,15 +53,15 @@ Progress: [██████████] 100%
 - PlayerTradingCard: photo 176px, stats icons 20px, numbers text-2xl, labels text-sm, box py-3; badge 18/15px (Phase 34)
 - PlayerTradingCard supports controlled mode (controlledTab/controlledSeason/controlledTournamentId props) for grid use (Phase 32)
 - PlayerTradingCard BUG-03/04/05 fixed in Phase 35: token discriminant in queryKey, enabled guard on secondary queries, opacity-50 dim on isFetching
-- GCP research complete (research/SUMMARY.md): one new Maven dep (postgres-socket-factory), no Dockerfile changes, no new Spring profile needed
-- JDBC URL format change for Cloud SQL Connector: `jdbc:postgresql:///db?cloudSqlInstance=...&socketFactory=...`
-- VITE_* vars baked at Docker build time — cannot come from Secret Manager
-- Domain ownership verification can take 48 hours — start early in Phase 36
+- GCP bootstrapped (Phase 36): APIs enabled, WIF ACTIVE (github-pool/github-provider → jaimegag/futbold), Artifact Registry DOCKER repo, Cloud SQL futbold-db RUNNABLE (futbold DB + user, password out-of-band)
+- postgres-socket-factory:1.25.1 in pom.xml; JDBC URL for Phase 37: `jdbc:postgresql:///futbold?cloudSqlInstance=example-project-000000:us-central1:futbold-db&socketFactory=com.google.cloud.sql.postgres.SocketFactory`
+- VITE_* vars baked at Docker build time — cannot come from Secret Manager (must be passed as build args)
+- example-project-000000.co domain verified in Google Search Console (Phase 36 Task 3)
 
 ---
 
 ## Session Continuity
 
-Last session: 2026-05-21T03:30:12.525Z
-Stopped at: Phase 36 context gathered
-Resume with: /gsd:transition (Phase 35 complete)
+Last session: 2026-05-21
+Stopped at: Phase 36 UAT complete — all 8 tests passed; ready to plan Phase 37
+Resume with: /gsd:discuss-phase 37 or /gsd:plan-phase 37

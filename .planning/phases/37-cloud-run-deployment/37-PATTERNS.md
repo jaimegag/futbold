@@ -68,7 +68,7 @@ VITE_API_URL="https://api.riverbendfc.futbold.example-project-000000.co"
 
 For `deploy-cloudrun.sh` the sections are:
 ```bash
-# ── 1. Create Secrets ────────────────────────────────────────────────────────
+# ── 1. Pre-flight: Verify Secrets Exist ──────────────────────────────────────
 # ── 2. Build + Push Backend Image ────────────────────────────────────────────
 # ── 3. Build + Push Frontend Image ───────────────────────────────────────────
 # ── 4. Deploy Backend Cloud Run Service ──────────────────────────────────────

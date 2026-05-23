@@ -271,7 +271,7 @@ Plans:
 Plans:
 **Wave 1**
 
-- [ ] 37-01-PLAN.md — Update frontend/nginx.conf to nginx.conf.template (listen ${PORT}) and frontend/Dockerfile CMD with envsubst '$PORT' (D-07)
+- [x] 37-01-PLAN.md — Update frontend/nginx.conf to nginx.conf.template (listen ${PORT}) and frontend/Dockerfile CMD with envsubst '$PORT' (D-07)
 
 **Wave 2** *(blocked on Wave 1 completion)*
 
@@ -339,7 +339,7 @@ Plans:
 | 34 — Trading Card Sizing | v2.4 | 1/1 | ✓ Complete | 2026-05-04 |
 | 35 — PlayerTradingCard Bug Fixes | v2.5 | 1/1 | Complete   | 2026-05-17 |
 | 36 — GCP Bootstrap | v2.5 | 2/2 | Complete   | 2026-05-21 |
-| 37 — Cloud Run Deployment | v2.5 | 0/3 | Not started | - |
+| 37 — Cloud Run Deployment | v2.5 | 1/3 | In Progress|  |
 | 38 — Custom Domains & CI/CD | v2.5 | 0/TBD | Not started | - |
 
 ---

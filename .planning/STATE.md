@@ -4,8 +4,8 @@ milestone: v2.5
 milestone_name: Cloud Run & Bug Fixes
 status: executing
 stopped_at: Phase 37 context gathered
-last_updated: "2026-05-23T03:41:48.510Z"
-last_activity: 2026-05-23 -- Phase 37 planning complete
+last_updated: "2026-05-23T04:38:03.896Z"
+last_activity: 2026-05-23 -- Phase 37 execution started
 progress:
   total_phases: 4
   completed_phases: 2
@@ -21,16 +21,16 @@ progress:
 See: .planning/PROJECT.md (updated 2026-05-16)
 
 **Core value:** A manager can run their entire team — roster to results — in one place, with stats flowing in automatically from SubTime CSV exports and available to players without extra work.
-**Current focus:** Phase 36 — gcp-bootstrap
+**Current focus:** Phase 37 — cloud-run-deployment
 
 ---
 
 ## Current Position
 
-Phase: 36 — COMPLETE
-Plan: 2 of 2
-Status: Ready to execute
-Last activity: 2026-05-23 -- Phase 37 planning complete
+Phase: 37 (cloud-run-deployment) — EXECUTING
+Plan: 1 of 3
+Status: Executing Phase 37
+Last activity: 2026-05-23 -- Phase 37 execution started
 
 Progress: [██████████] 100%
 

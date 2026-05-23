@@ -267,7 +267,19 @@ Plans:
   3. The frontend Cloud Run service serves the React SPA at its Cloud Run URL and API calls from the browser reach the backend service successfully
   4. The backend service runs with `--min-instances 1` (no cold starts) and `--max-instances 3` (bounded Cloud SQL connections)
 
-**Plans**: TBD
+**Plans**: 3 plans
+Plans:
+**Wave 1**
+
+- [ ] 37-01-PLAN.md — Update frontend/nginx.conf to nginx.conf.template (listen ${PORT}) and frontend/Dockerfile CMD with envsubst '$PORT' (D-07)
+
+**Wave 2** *(blocked on Wave 1 completion)*
+
+- [ ] 37-02-PLAN.md — Author scripts/deploy-cloudrun.sh: build+push both images and gcloud run deploy both services with all mandatory flags (D-05, D-01, D-03)
+
+**Wave 3** *(blocked on Wave 2 completion)*
+
+- [ ] 37-03-PLAN.md — Create 9 Secret Manager secrets and execute deploy script; verify backend health, Flyway V1-V11 ran, 9 secrets mounted, frontend SPA loads (GCR-02, GCR-03, GCR-04, D-08)
 
 ### Phase 38: Custom Domains & CI/CD
 
@@ -327,7 +339,7 @@ Plans:
 | 34 — Trading Card Sizing | v2.4 | 1/1 | ✓ Complete | 2026-05-04 |
 | 35 — PlayerTradingCard Bug Fixes | v2.5 | 1/1 | Complete   | 2026-05-17 |
 | 36 — GCP Bootstrap | v2.5 | 2/2 | Complete   | 2026-05-21 |
-| 37 — Cloud Run Deployment | v2.5 | 0/TBD | Not started | - |
+| 37 — Cloud Run Deployment | v2.5 | 0/3 | Not started | - |
 | 38 — Custom Domains & CI/CD | v2.5 | 0/TBD | Not started | - |
 
 ---

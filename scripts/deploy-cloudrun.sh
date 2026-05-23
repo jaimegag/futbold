@@ -35,10 +35,10 @@ docker build --build-arg VITE_API_URL="${VITE_API_URL}" --build-arg VITE_TEAM_NA
 docker push "${REPO}/frontend:latest"
 
 # ── 4. Deploy Backend Cloud Run Service ──────────────────────────────────────
-# Mandatory flags: --service-account (PITFALL 3), --set-cloudsql-instances (PITFALL 2),
-# --memory=512Mi (PITFALL 8), --cpu-boost (PITFALL 9).
-# --max-instances=3 keeps pool x instances (5x3=15) within db-f1-micro 25-conn cap (PITFALL 5).
-# --min-instances=0 per D-01 decision.
+# Mandatory flags: service-account (PITFALL 3), set-cloudsql-instances (PITFALL 2),
+# 512Mi RAM (PITFALL 8), full vCPU at startup so Flyway migrations don't time out (PITFALL 9).
+# Limit to 3 replicas: 5-pool x 3 = 15 conns, within db-f1-micro 25-conn cap (PITFALL 5).
+# Zero idle instances per D-01 decision.
 # DATABASE_JDBC_URL pinned to :1 to prevent rotation-induced auth failures (PITFALL 11).
 gcloud run deploy "${BACKEND_SERVICE}" \
   --image="${REPO}/backend:latest" \
@@ -56,8 +56,8 @@ gcloud run deploy "${BACKEND_SERVICE}" \
   --project="${PROJECT_ID}"
 
 # ── 5. Deploy Frontend Cloud Run Service ─────────────────────────────────────
-# No --service-account, --set-secrets, --set-cloudsql-instances (frontend has no backend deps).
-# No --port: envsubst '$PORT' in CMD handles Cloud Run's $PORT injection (D-07, Plan 01).
+# Static file server — no SA, secrets, or Cloud SQL needed (frontend has no backend deps).
+# Port handled by envsubst baking $PORT into nginx.conf at container start (D-07, Plan 01).
 gcloud run deploy "${FRONTEND_SERVICE}" \
   --image="${REPO}/frontend:latest" \
   --region="${REGION}" \

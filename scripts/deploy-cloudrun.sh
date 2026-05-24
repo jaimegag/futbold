@@ -37,7 +37,7 @@ docker push "${REPO}/frontend:latest"
 # ── 4. Deploy Backend Cloud Run Service ──────────────────────────────────────
 # Mandatory flags: service-account (PITFALL 3), set-cloudsql-instances (PITFALL 2),
 # 512Mi RAM (PITFALL 8), full vCPU at startup so Flyway migrations don't time out (PITFALL 9).
-# Limit to 3 replicas: 5-pool x 3 = 15 conns, within db-f1-micro 25-conn cap (PITFALL 5).
+# Limit to 1 replica for initial deploy: 5-pool x 1 = 5 conns, well within db-f1-micro 25-conn cap (PITFALL 5).
 # Zero idle instances per D-01 decision.
 # DATABASE_JDBC_URL pinned to :1 to prevent rotation-induced auth failures (PITFALL 11).
 gcloud run deploy "${BACKEND_SERVICE}" \
@@ -49,7 +49,7 @@ gcloud run deploy "${BACKEND_SERVICE}" \
   --set-secrets="DATABASE_JDBC_URL=DATABASE_JDBC_URL:1,ALLOWED_ORIGIN=ALLOWED_ORIGIN:latest,MANAGER_USERNAME=MANAGER_USERNAME:latest,MANAGER_PASSWORD=MANAGER_PASSWORD:latest,R2_ACCOUNT_ID=R2_ACCOUNT_ID:latest,R2_ACCESS_KEY_ID=R2_ACCESS_KEY_ID:latest,R2_SECRET_ACCESS_KEY=R2_SECRET_ACCESS_KEY:latest,R2_BUCKET_NAME=R2_BUCKET_NAME:latest,R2_PUBLIC_URL=R2_PUBLIC_URL:latest" \
   --set-env-vars="SPRING_PROFILES_ACTIVE=prod" \
   --min-instances=0 \
-  --max-instances=3 \
+  --max-instances=1 \
   --memory=512Mi \
   --cpu-boost \
   --allow-unauthenticated \

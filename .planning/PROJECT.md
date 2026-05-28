@@ -89,13 +89,12 @@ A manager can run their entire team — roster to results — in one place, with
 - ✓ Seasons/tournaments queries skip network calls when PlayerTradingCard is in controlled mode — v2.5 Phase 35 (BUG-04)
 - ✓ Card stats re-fetch shows loading indicator via isFetching dim — no stale data silently displayed on tab switch — v2.5 Phase 35 (BUG-05)
 - ✓ GCP project bootstrapped — Cloud Run, Artifact Registry, Cloud SQL, Secret Manager APIs enabled; service accounts + WIF configured for GitHub Actions; Cloud SQL instance RUNNABLE with futbold DB + user; Artifact Registry push/pull confirmed — v2.5 Phase 36 (GCR-01)
+- ✓ Spring Boot backend deployed to Cloud Run connected to Cloud SQL via Cloud SQL JDBC connector; Flyway V1–V11 applied; 9 secrets in Secret Manager mounted via --set-secrets — v2.5 Phase 37 (GCR-02, GCR-04)
+- ✓ React/Nginx frontend deployed to Cloud Run with envsubst PORT injection; SPA serves at *.run.app URL — v2.5 Phase 37 (GCR-03)
 
 ### Active
 
-**v2.5 Cloud Run Deployment:**
-- [ ] **GCR-02**: Spring Boot backend containerized to Artifact Registry and deployed as a Cloud Run service connected to Cloud SQL Postgres 16 via Cloud SQL JDBC connector
-- [ ] **GCR-03**: React/Nginx frontend containerized to Artifact Registry and deployed as a Cloud Run service
-- [ ] **GCR-04**: All production secrets stored in Google Secret Manager and mounted into Cloud Run services — no plaintext credentials in service config
+**v2.5 Custom Domains & CI/CD:**
 - [ ] **GCR-05**: Custom domains mapped to Cloud Run backend and frontend services — topology mirrors Railway setup
 - [ ] **GCR-06**: GitHub Actions `workflow_dispatch` workflow builds both containers, pushes to Artifact Registry, and deploys to Cloud Run — authenticated via Workload Identity Federation
 
@@ -215,15 +214,14 @@ A manager can run their entire team — roster to results — in one place, with
 | `--edition=ENTERPRISE` required for db-f1-micro + Postgres 16 in GCP | GCP enforced ENTERPRISE edition for all new Postgres 16 instances on shared-core tiers (late 2024); bootstrap script fails without it | ✓ Good — bootstrap script updated; Cloud SQL instance RUNNABLE; Phase 36-02 |
 | Cloud SQL database + user created manually, not in bootstrap script | Avoids storing database credentials in committed script; matches D-14 constraint — no secrets in source control | ✓ Good — password recorded out-of-band for Phase 37 Secret Manager; Phase 36-02 |
 
-## Current State: v2.5 In Progress (2026-05-21)
+## Current State: v2.5 In Progress (2026-05-27)
 
-**36 phases complete across v0.1–v2.5 (partial).**
+**37 phases complete across v0.1–v2.5 (partial).**
 
-- Phases 35 and 36 complete; phases 37 (Cloud Run Deploy) and 38 (Custom Domains & CI/CD) remaining
+- Phases 35, 36, and 37 complete; phase 38 (Custom Domains & CI/CD) remaining
 - PlayerTradingCard BUG-03/04/05 resolved: token queryKey, enabled guard, isFetching dim
-- GCP infrastructure fully bootstrapped: 7 APIs enabled, 2 SAs + IAM, WIF ACTIVE, Artifact Registry DOCKER, Cloud SQL RUNNABLE (futbold DB + user)
-- Cloud SQL user password recorded out-of-band; ready for Phase 37 Secret Manager population
-- App live in production on Railway; CI/CD pipeline stable; Railway remains primary prod deployment
+- GCP infrastructure fully bootstrapped and stack deployed: Cloud Run backend + frontend live at *.run.app URLs; Flyway V1–V11 applied to Cloud SQL; 9 secrets in Secret Manager
+- App live in production on Railway; Cloud Run running in parallel at *.run.app (custom domains in Phase 38)
 - Player photos persist via Cloudflare R2; local dev falls back to filesystem
 
 ## Evolution
@@ -244,4 +242,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-05-21 — after Phase 36 (GCP Bootstrap)*
+*Last updated: 2026-05-27 — after Phase 37 (Cloud Run Deployment)*

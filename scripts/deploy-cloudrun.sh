@@ -63,6 +63,7 @@ gcloud run deploy "${FRONTEND_SERVICE}" \
   --region="${REGION}" \
   --platform=managed \
   --min-instances=0 \
+  --max-instances=1 \
   --memory=128Mi \
   --allow-unauthenticated \
   --project="${PROJECT_ID}"

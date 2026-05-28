@@ -2,15 +2,15 @@
 gsd_state_version: 1.0
 milestone: v2.5
 milestone_name: Cloud Run & Bug Fixes
-status: executing
-stopped_at: Phase 37 context gathered
-last_updated: "2026-05-23T19:47:05.124Z"
+status: ready_to_plan
+stopped_at: Phase 37 complete (3/3) — ready to discuss Phase 38
+last_updated: 2026-05-28T03:36:01.119Z
 last_activity: 2026-05-23 -- Phase 37 execution started
 progress:
   total_phases: 4
   completed_phases: 2
   total_plans: 6
-  completed_plans: 4
+  completed_plans: 6
   percent: 50
 ---
 
@@ -21,16 +21,16 @@ progress:
 See: .planning/PROJECT.md (updated 2026-05-16)
 
 **Core value:** A manager can run their entire team — roster to results — in one place, with stats flowing in automatically from SubTime CSV exports and available to players without extra work.
-**Current focus:** Phase 37 — cloud-run-deployment
+**Current focus:** Phase 38 — custom domains & ci/cd
 
 ---
 
 ## Current Position
 
-Phase: 37 (cloud-run-deployment) — EXECUTING
-Plan: 1 of 3
-Status: Executing Phase 37
-Last activity: 2026-05-23 -- Phase 37 execution started
+Phase: 38
+Plan: Not started
+Status: Ready to plan
+Last activity: 2026-05-28
 
 Progress: [██████████] 100%
 

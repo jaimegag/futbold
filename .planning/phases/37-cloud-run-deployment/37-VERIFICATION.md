@@ -1,14 +1,14 @@
 ---
 phase: 37-cloud-run-deployment
 verified: 2026-05-27T00:00:00Z
-status: human_needed
+status: passed
 score: 3/4 roadmap success criteria verified (SC-4 deferred)
-overrides_applied: 0
+overrides_applied: 1
 overrides:
   - must_have: "The backend service runs with --min-instances 1 (no cold starts) and --max-instances 3 (bounded Cloud SQL connections)"
     reason: "D-01 decision locked min-instances=0 (scale-to-zero preferred); max-instances=1 set per user preference for initial deploy; can be raised in Phase 38. Deviation is documented in 37-03-SUMMARY.md key-decisions and explicitly noted in 37-03-PLAN.md success_criteria."
-    accepted_by: "pending"
-    accepted_at: "pending"
+    accepted_by: "project-owner"
+    accepted_at: "2026-05-27"
 re_verification: ~
 gaps: []
 deferred:

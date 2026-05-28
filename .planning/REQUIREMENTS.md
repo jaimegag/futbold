@@ -17,9 +17,9 @@
 ### Cloud Run Deployment
 
 - [ ] **GCR-01**: GCP project bootstrapped — Cloud Run, Artifact Registry, Cloud SQL, Secret Manager APIs enabled; runtime + deployer service accounts created with correct IAM roles; Workload Identity Federation configured for GitHub Actions; domain ownership verified in Google Search Console
-- [ ] **GCR-02**: Spring Boot backend deployed to Cloud Run with Cloud SQL Postgres 16 via Cloud SQL JDBC connector (`postgres-socket-factory`); all secrets injected from Secret Manager; service starts clean (Flyway V1–V11 migrations run on fresh database, app serves requests)
-- [ ] **GCR-03**: React/Nginx frontend deployed to Cloud Run; SPA loads and API calls succeed against Cloud Run backend service
-- [ ] **GCR-04**: All 9 production secrets stored in Google Secret Manager and mounted into Cloud Run services via `--set-secrets` — no plaintext credentials in service config or GitHub Actions secrets
+- [x] **GCR-02**: Spring Boot backend deployed to Cloud Run with Cloud SQL Postgres 16 via Cloud SQL JDBC connector (`postgres-socket-factory`); all secrets injected from Secret Manager; service starts clean (Flyway V1–V11 migrations run on fresh database, app serves requests)
+- [x] **GCR-03**: React/Nginx frontend deployed to Cloud Run; SPA loads and API calls succeed against Cloud Run backend service
+- [x] **GCR-04**: All 9 production secrets stored in Google Secret Manager and mounted into Cloud Run services via `--set-secrets` — no plaintext credentials in service config or GitHub Actions secrets
 - [ ] **GCR-05**: Custom domains mapped to Cloud Run backend and frontend services — topology mirrors Railway setup; auto-TLS provisioned by GCP; `ALLOWED_ORIGIN` updated to custom domain
 - [ ] **GCR-06**: GitHub Actions `workflow_dispatch` workflow builds both containers, pushes to Artifact Registry, and deploys to Cloud Run — authenticated via Workload Identity Federation; independent of existing `ci.yml` Railway workflow
 
@@ -53,8 +53,8 @@
 | BUG-04 | Phase 35 | Complete |
 | BUG-05 | Phase 35 | Complete |
 | GCR-01 | Phase 36 | Pending |
-| GCR-02 | Phase 37 | Pending |
-| GCR-03 | Phase 37 | Pending |
-| GCR-04 | Phase 37 | Pending |
+| GCR-02 | Phase 37 | Complete |
+| GCR-03 | Phase 37 | Complete |
+| GCR-04 | Phase 37 | Complete |
 | GCR-05 | Phase 38 | Pending |
 | GCR-06 | Phase 38 | Pending |

@@ -339,7 +339,7 @@ Plans:
 | 34 — Trading Card Sizing | v2.4 | 1/1 | ✓ Complete | 2026-05-04 |
 | 35 — PlayerTradingCard Bug Fixes | v2.5 | 1/1 | Complete   | 2026-05-17 |
 | 36 — GCP Bootstrap | v2.5 | 2/2 | Complete   | 2026-05-21 |
-| 37 — Cloud Run Deployment | v2.5 | 3/3 | Complete   | 2026-05-28 |
+| 37 — Cloud Run Deployment | v2.5 | 3/3 | Complete    | 2026-05-28 |
 | 38 — Custom Domains & CI/CD | v2.5 | 0/TBD | Not started | - |
 
 ---

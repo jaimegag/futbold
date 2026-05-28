@@ -209,7 +209,7 @@ See `.planning/milestones/v2.4-ROADMAP.md` for full phase details.
 
 - [x] **Phase 35: PlayerTradingCard Bug Fixes** — Fix 3 pre-existing query bugs in the trading card component (completed 2026-05-17)
 - [x] **Phase 36: GCP Bootstrap** — Provision all GCP infrastructure needed before any deployment (completed 2026-05-21)
-- [ ] **Phase 37: Cloud Run Deployment** — Deploy backend + frontend to Cloud Run with secrets from Secret Manager
+- [x] **Phase 37: Cloud Run Deployment** — Deploy backend + frontend to Cloud Run with secrets from Secret Manager (completed 2026-05-28)
 - [ ] **Phase 38: Custom Domains & CI/CD** — Map custom domains and create the GitHub Actions deploy workflow
 
 ## Phase Details
@@ -279,7 +279,7 @@ Plans:
 
 **Wave 3** *(blocked on Wave 2 completion)*
 
-- [ ] 37-03-PLAN.md — Create 9 Secret Manager secrets and execute deploy script; verify backend health, Flyway V1-V11 ran, 9 secrets mounted, frontend SPA loads (GCR-02, GCR-03, GCR-04, D-08)
+- [x] 37-03-PLAN.md — Create 9 Secret Manager secrets and execute deploy script; verify backend health, Flyway V1-V11 ran, 9 secrets mounted, frontend SPA loads (GCR-02, GCR-03, GCR-04, D-08)
 
 ### Phase 38: Custom Domains & CI/CD
 
@@ -339,7 +339,7 @@ Plans:
 | 34 — Trading Card Sizing | v2.4 | 1/1 | ✓ Complete | 2026-05-04 |
 | 35 — PlayerTradingCard Bug Fixes | v2.5 | 1/1 | Complete   | 2026-05-17 |
 | 36 — GCP Bootstrap | v2.5 | 2/2 | Complete   | 2026-05-21 |
-| 37 — Cloud Run Deployment | v2.5 | 2/3 | In Progress|  |
+| 37 — Cloud Run Deployment | v2.5 | 3/3 | Complete   | 2026-05-28 |
 | 38 — Custom Domains & CI/CD | v2.5 | 0/TBD | Not started | - |
 
 ---

@@ -294,7 +294,12 @@ Plans:
   4. Running the `workflow_dispatch` GitHub Actions workflow builds both Docker images, pushes them to Artifact Registry, and deploys both Cloud Run services — authenticated via Workload Identity Federation without stored keys
   5. The new `ci-cloudrun.yml` workflow is independent of the existing `ci.yml` Railway workflow — triggering one does not affect the other
 
-**Plans**: TBD
+**Plans**: 2 plans
+Plans:
+**Wave 1** *(parallel — disjoint file ownership)*
+
+- [ ] 38-01-PLAN.md — Map custom domains to Cloud Run services (manual gcloud + registrar DNS + auto-TLS) and verify end-to-end CORS via browser session at custom domains (GCR-05, D-03, D-04)
+- [ ] 38-02-PLAN.md — Author .github/workflows/ci-cloudrun.yml (workflow_dispatch only, WIF auth, build+push+deploy both services), configure GCP_PROJECT_NUMBER secret and VITE_* repository variables, trigger and verify first workflow_dispatch run (GCR-06, D-01, D-02)
 
 ---
 
@@ -340,7 +345,7 @@ Plans:
 | 35 — PlayerTradingCard Bug Fixes | v2.5 | 1/1 | Complete   | 2026-05-17 |
 | 36 — GCP Bootstrap | v2.5 | 2/2 | Complete   | 2026-05-21 |
 | 37 — Cloud Run Deployment | v2.5 | 3/3 | Complete    | 2026-05-28 |
-| 38 — Custom Domains & CI/CD | v2.5 | 0/TBD | Not started | - |
+| 38 — Custom Domains & CI/CD | v2.5 | 0/2 | Planned    | - |
 
 ---
 *Roadmap created: 2026-02-27*

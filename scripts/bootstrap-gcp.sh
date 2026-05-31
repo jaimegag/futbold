@@ -59,6 +59,12 @@ gcloud iam service-accounts add-iam-policy-binding \
   --member="serviceAccount:${DEPLOYER_SA}@${PROJECT_ID}.iam.gserviceaccount.com" \
   --role="roles/iam.serviceAccountTokenCreator"
 
+# Deployer SA must be able to act as the runtime SA when using --service-account in gcloud run deploy
+gcloud iam service-accounts add-iam-policy-binding \
+  "${RUNTIME_SA}@${PROJECT_ID}.iam.gserviceaccount.com" \
+  --member="serviceAccount:${DEPLOYER_SA}@${PROJECT_ID}.iam.gserviceaccount.com" \
+  --role="roles/iam.serviceAccountUser"
+
 # ── 3. Workload Identity Federation ─────────────────────────────────────────
 # Numeric project number required (not project ID string) — PITFALL 14
 PROJECT_NUMBER=$(gcloud projects describe "${PROJECT_ID}" --format='value(projectNumber)')

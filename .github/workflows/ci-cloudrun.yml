@@ -1,0 +1,87 @@
+name: Cloud Run CI/CD
+
+on:
+  workflow_dispatch: {}
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment: production
+    permissions:
+      contents: read
+      id-token: write
+
+    env:
+      PROJECT_ID: example-project-000000
+      REGION: us-central1
+      REPO: us-central1-docker.pkg.dev/example-project-000000/futbold
+      BACKEND_SERVICE: futbold-backend
+      FRONTEND_SERVICE: futbold-frontend
+      RUNTIME_SA: futbold-runtime@example-project-000000.iam.gserviceaccount.com
+      SQL_INSTANCE_CONN: example-project-000000:us-central1:futbold-db
+      VITE_API_URL: https://api.riverbendfc.futbold.example-project-000000.co
+
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Authenticate to GCP
+        uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: 'projects/${{ secrets.GCP_PROJECT_NUMBER }}/locations/global/workloadIdentityPools/github-pool/providers/github-provider'
+          service_account: 'futbold-deployer@example-project-000000.iam.gserviceaccount.com'
+
+      - name: Set up Cloud SDK
+        uses: google-github-actions/setup-gcloud@v2
+
+      - name: Configure Docker for Artifact Registry
+        run: gcloud auth configure-docker us-central1-docker.pkg.dev --quiet
+
+      - name: Build backend image
+        run: |
+          docker build --platform linux/amd64 \
+            -t ${{ env.REPO }}/backend:latest \
+            backend/
+
+      - name: Push backend image
+        run: docker push ${{ env.REPO }}/backend:latest
+
+      - name: Build frontend image
+        run: |
+          docker build --platform linux/amd64 \
+            --build-arg VITE_API_URL=${{ env.VITE_API_URL }} \
+            --build-arg VITE_TEAM_NAME=${{ vars.VITE_TEAM_NAME }} \
+            --build-arg VITE_TEAM_LOGO_URL=${{ vars.VITE_TEAM_LOGO_URL }} \
+            -t ${{ env.REPO }}/frontend:latest \
+            frontend/
+
+      - name: Push frontend image
+        run: docker push ${{ env.REPO }}/frontend:latest
+
+      - name: Deploy backend to Cloud Run
+        run: |
+          gcloud run deploy ${{ env.BACKEND_SERVICE }} \
+            --image=${{ env.REPO }}/backend:latest \
+            --region=${{ env.REGION }} \
+            --platform=managed \
+            --service-account=${{ env.RUNTIME_SA }} \
+            --set-cloudsql-instances=example-project-000000:us-central1:futbold-db \
+            --set-secrets="DATABASE_JDBC_URL=DATABASE_JDBC_URL:1,ALLOWED_ORIGIN=ALLOWED_ORIGIN:latest,MANAGER_USERNAME=MANAGER_USERNAME:latest,MANAGER_PASSWORD=MANAGER_PASSWORD:latest,R2_ACCOUNT_ID=R2_ACCOUNT_ID:latest,R2_ACCESS_KEY_ID=R2_ACCESS_KEY_ID:latest,R2_SECRET_ACCESS_KEY=R2_SECRET_ACCESS_KEY:latest,R2_BUCKET_NAME=R2_BUCKET_NAME:latest,R2_PUBLIC_URL=R2_PUBLIC_URL:latest" \
+            --set-env-vars=SPRING_PROFILES_ACTIVE=prod \
+            --min-instances=0 \
+            --max-instances=1 \
+            --memory=512Mi \
+            --cpu-boost \
+            --allow-unauthenticated \
+            --project=${{ env.PROJECT_ID }}
+
+      - name: Deploy frontend to Cloud Run
+        run: |
+          gcloud run deploy ${{ env.FRONTEND_SERVICE }} \
+            --image=${{ env.REPO }}/frontend:latest \
+            --region=${{ env.REGION }} \
+            --platform=managed \
+            --min-instances=0 \
+            --max-instances=1 \
+            --memory=128Mi \
+            --allow-unauthenticated \
+            --project=${{ env.PROJECT_ID }}

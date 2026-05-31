@@ -62,6 +62,7 @@ gcloud run deploy "${FRONTEND_SERVICE}" \
   --image="${REPO}/frontend:latest" \
   --region="${REGION}" \
   --platform=managed \
+  --service-account="${RUNTIME_SA}" \
   --min-instances=0 \
   --max-instances=1 \
   --memory=128Mi \

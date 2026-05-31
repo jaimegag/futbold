@@ -80,6 +80,7 @@ jobs:
             --image=${{ env.REPO }}/frontend:latest \
             --region=${{ env.REGION }} \
             --platform=managed \
+            --service-account=${{ env.RUNTIME_SA }} \
             --min-instances=0 \
             --max-instances=1 \
             --memory=128Mi \

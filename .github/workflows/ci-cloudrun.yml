@@ -48,9 +48,9 @@ jobs:
       - name: Build frontend image
         run: |
           docker build --platform linux/amd64 \
-            --build-arg VITE_API_URL=${{ env.VITE_API_URL }} \
-            --build-arg VITE_TEAM_NAME=${{ vars.VITE_TEAM_NAME }} \
-            --build-arg VITE_TEAM_LOGO_URL=${{ vars.VITE_TEAM_LOGO_URL }} \
+            --build-arg VITE_API_URL="${{ env.VITE_API_URL }}" \
+            --build-arg VITE_TEAM_NAME="${{ vars.VITE_TEAM_NAME }}" \
+            --build-arg VITE_TEAM_LOGO_URL="${{ vars.VITE_TEAM_LOGO_URL }}" \
             -t ${{ env.REPO }}/frontend:latest \
             frontend/
 

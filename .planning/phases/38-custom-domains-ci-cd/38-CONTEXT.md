@@ -25,6 +25,13 @@ Make the Cloud Run deployment production-ready: map custom domains to both Cloud
 ### ALLOWED_ORIGIN Status
 - **D-04:** `ALLOWED_ORIGIN` Secret Manager secret is already set to `https://riverbendfc.futbold.example-project-000000.co` (Phase 37 D-02). No secret update needed in Phase 38 — only end-to-end CORS verification via the custom domains.
 
+### Frontend nginx Port — Railway vs Cloud Run
+- **D-05:** nginx listens on **static port 80** (hardcoded in `nginx.conf`). No `$PORT` envsubst at container startup.
+  - **Railway:** EXPOSE 80, no CMD override — nginx:alpine uses its default startup. Railway routes to EXPOSE port (80). This was the original working approach and must not use a custom CMD override.
+  - **Cloud Run:** `gcloud run deploy --port=80` tells Cloud Run to route to port 80 and inject `PORT=80`. Cloud Run normally defaults to PORT=8080 but the flag overrides it. This flag is required in **both** `scripts/deploy-cloudrun.sh` and `.github/workflows/ci-cloudrun.yml`.
+  - **Why not envsubst/dynamic PORT?** Phase 37 introduced a `CMD ["/bin/sh", "-c", "envsubst '$PORT' < ..."]` approach for Cloud Run. This broke Railway: a custom CMD causes different nginx:alpine entrypoint behavior, and Railway's PORT injection can mismatch the EXPOSE-based routing. The root cause is that Railway and Cloud Run disagree on what "PORT" means — Railway routes to EXPOSE and may inject a different PORT value; Cloud Run always injects PORT=8080 regardless of EXPOSE unless `--port` overrides it. Static port 80 with an explicit `--port=80` flag is the only approach that works unambiguously on both platforms.
+  - **Do NOT add envsubst or dynamic PORT back** to the frontend Dockerfile — it silently breaks Railway even when Cloud Run tests pass.
+
 ### Infrastructure Carryovers (from Phase 36/37 — do NOT re-decide)
 - min-instances=0 for both services (D-01 in Phase 37, user-locked)
 - max-instances=1 for both services (user preference set in Phase 37)

@@ -54,6 +54,14 @@ Every CRUD feature follows this pattern — do not deviate:
 - Delete: `DELETE /{id}` → 204 No Content — requires `confirm()` guard in UI (irreversible)
 - Conflict: 409 with JSON error body
 
+## Deployment — Frontend Port
+
+nginx listens on **static port 80** (`frontend/nginx.conf`, `listen 80;`). No `$PORT` envsubst or custom CMD override in the Dockerfile — use nginx:alpine's default startup.
+
+- **Railway:** routes to EXPOSE 80 automatically. No additional config needed.
+- **Cloud Run:** requires `--port=80` in every `gcloud run deploy` for the frontend (`scripts/deploy-cloudrun.sh` and `.github/workflows/ci-cloudrun.yml`). Without it Cloud Run defaults to PORT=8080, health checks fail, and the service returns 503.
+- **Do NOT introduce dynamic PORT / envsubst** in the frontend Dockerfile. A custom CMD with `/bin/sh -c "envsubst..."` changes nginx:alpine's entrypoint behavior and causes Railway 502s even when Cloud Run tests pass — the two platforms disagree on PORT semantics.
+
 ## Authentication
 
 - **Strategy:** Session-based auth (JSESSIONID cookie) via Spring Security — decided in Phase 18, not JWT.

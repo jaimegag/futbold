@@ -57,12 +57,13 @@ gcloud run deploy "${BACKEND_SERVICE}" \
 
 # ── 5. Deploy Frontend Cloud Run Service ─────────────────────────────────────
 # Static file server — no SA, secrets, or Cloud SQL needed (frontend has no backend deps).
-# Port handled by envsubst baking $PORT into nginx.conf at container start (D-07, Plan 01).
+# --port=80: nginx listens on port 80 (static config); Cloud Run must route to 80 explicitly.
 gcloud run deploy "${FRONTEND_SERVICE}" \
   --image="${REPO}/frontend:latest" \
   --region="${REGION}" \
   --platform=managed \
   --service-account="${RUNTIME_SA}" \
+  --port=80 \
   --min-instances=0 \
   --max-instances=1 \
   --memory=128Mi \

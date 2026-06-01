@@ -81,6 +81,7 @@ jobs:
             --region=${{ env.REGION }} \
             --platform=managed \
             --service-account=${{ env.RUNTIME_SA }} \
+            --port=80 \
             --min-instances=0 \
             --max-instances=1 \
             --memory=128Mi \

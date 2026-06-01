@@ -34,6 +34,7 @@ Make the Cloud Run deployment production-ready: map custom domains to both Cloud
 
 ### Domain Mapping Commands (executed 2026-05-31)
 - **D-06:** `gcloud beta run domain-mappings` requires the **`beta`** track — `gcloud run domain-mappings` (without beta) fails with "unrecognized arguments: --region".
+- **Railway vs Cloud Run domain setup:** Railway has an integrated `railway-verify` service that creates TXT ownership-verification records at your registrar automatically through their dashboard — once verified, Railway provisions CNAME routing without any manual DNS editing. Cloud Run has no such agent: domain ownership was verified separately via Google Search Console (Phase 36 D-10), and after `domain-mappings create` GCP simply returns CNAME values for you to add at your registrar manually. TLS provisioning on both platforms is automatic once DNS propagates.
 - Commands run:
   ```
   gcloud beta run domain-mappings create \

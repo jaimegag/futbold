@@ -52,9 +52,9 @@
 | BUG-03 | Phase 35 | Complete |
 | BUG-04 | Phase 35 | Complete |
 | BUG-05 | Phase 35 | Complete |
-| GCR-01 | Phase 36 | Pending |
+| GCR-01 | Phase 36 | Complete |
 | GCR-02 | Phase 37 | Complete |
 | GCR-03 | Phase 37 | Complete |
 | GCR-04 | Phase 37 | Complete |
-| GCR-05 | Phase 38 | Pending |
-| GCR-06 | Phase 38 | Pending |
+| GCR-05 | Phase 38 | Complete |
+| GCR-06 | Phase 38 | Complete |

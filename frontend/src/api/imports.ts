@@ -1,15 +1,8 @@
 import type { ParseResponse, ConfirmRequest, ConfirmResponse, ImportLogEntry } from '@/types/import';
 import { API_BASE } from './config';
+import { handleResponse } from './client';
 
 const BASE = `${API_BASE}/api`;
-
-async function handleResponse<T>(res: Response): Promise<T> {
-  if (!res.ok) {
-    const body = await res.json().catch(() => ({ error: res.statusText }));
-    throw new Error((body as { error?: string }).error ?? 'Request failed');
-  }
-  return res.json() as Promise<T>;
-}
 
 export const importsApi = {
   parse: (file: File, mode: 'create' | 'attach', matchId?: number): Promise<ParseResponse> => {

@@ -1,22 +1,7 @@
 import { API_BASE } from './config';
+import { handleResponse } from './client';
 
 const BASE = `${API_BASE}/api/player`;
-
-interface PlayerApiError extends Error {
-  code?: string;
-}
-
-async function handleResponse<T>(res: Response): Promise<T> {
-  if (!res.ok) {
-    const body = await res.json().catch(() => ({ error: res.statusText }));
-    const err = new Error(
-      (body as { error?: string }).error ?? 'Request failed'
-    ) as PlayerApiError;
-    err.code = (body as { error?: string }).error;
-    throw err;
-  }
-  return res.json() as Promise<T>;
-}
 
 export const playerViewApi = {
   getStats: (token: string, params?: { tournamentId?: number; season?: string }) => {

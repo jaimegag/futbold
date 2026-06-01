@@ -2,7 +2,7 @@
 
 **Milestone:** v2.5
 **Created:** 2026-05-16
-**Status:** Active
+**Status:** Complete
 
 ---
 
@@ -16,12 +16,12 @@
 
 ### Cloud Run Deployment
 
-- [ ] **GCR-01**: GCP project bootstrapped — Cloud Run, Artifact Registry, Cloud SQL, Secret Manager APIs enabled; runtime + deployer service accounts created with correct IAM roles; Workload Identity Federation configured for GitHub Actions; domain ownership verified in Google Search Console
+- [x] **GCR-01**: GCP project bootstrapped — Cloud Run, Artifact Registry, Cloud SQL, Secret Manager APIs enabled; runtime + deployer service accounts created with correct IAM roles; Workload Identity Federation configured for GitHub Actions; domain ownership verified in Google Search Console
 - [x] **GCR-02**: Spring Boot backend deployed to Cloud Run with Cloud SQL Postgres 16 via Cloud SQL JDBC connector (`postgres-socket-factory`); all secrets injected from Secret Manager; service starts clean (Flyway V1–V11 migrations run on fresh database, app serves requests)
 - [x] **GCR-03**: React/Nginx frontend deployed to Cloud Run; SPA loads and API calls succeed against Cloud Run backend service
 - [x] **GCR-04**: All 9 production secrets stored in Google Secret Manager and mounted into Cloud Run services via `--set-secrets` — no plaintext credentials in service config or GitHub Actions secrets
-- [ ] **GCR-05**: Custom domains mapped to Cloud Run backend and frontend services — topology mirrors Railway setup; auto-TLS provisioned by GCP; `ALLOWED_ORIGIN` updated to custom domain
-- [ ] **GCR-06**: GitHub Actions `workflow_dispatch` workflow builds both containers, pushes to Artifact Registry, and deploys to Cloud Run — authenticated via Workload Identity Federation; independent of existing `ci.yml` Railway workflow
+- [x] **GCR-05**: Custom domains mapped to Cloud Run backend and frontend services — topology mirrors Railway setup; auto-TLS provisioned by GCP; `ALLOWED_ORIGIN` updated to custom domain
+- [x] **GCR-06**: GitHub Actions `workflow_dispatch` workflow builds both containers, pushes to Artifact Registry, and deploys to Cloud Run — authenticated via Workload Identity Federation; independent of existing `ci.yml` Railway workflow
 
 ---
 

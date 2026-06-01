@@ -32,6 +32,33 @@ Make the Cloud Run deployment production-ready: map custom domains to both Cloud
   - **Why not envsubst/dynamic PORT?** Phase 37 introduced a `CMD ["/bin/sh", "-c", "envsubst '$PORT' < ..."]` approach for Cloud Run. This broke Railway: a custom CMD causes different nginx:alpine entrypoint behavior, and Railway's PORT injection can mismatch the EXPOSE-based routing. The root cause is that Railway and Cloud Run disagree on what "PORT" means — Railway routes to EXPOSE and may inject a different PORT value; Cloud Run always injects PORT=8080 regardless of EXPOSE unless `--port` overrides it. Static port 80 with an explicit `--port=80` flag is the only approach that works unambiguously on both platforms.
   - **Do NOT add envsubst or dynamic PORT back** to the frontend Dockerfile — it silently breaks Railway even when Cloud Run tests pass.
 
+### Domain Mapping Commands (executed 2026-05-31)
+- **D-06:** `gcloud beta run domain-mappings` requires the **`beta`** track — `gcloud run domain-mappings` (without beta) fails with "unrecognized arguments: --region".
+- Commands run:
+  ```
+  gcloud beta run domain-mappings create \
+    --service=futbold-backend \
+    --domain=api.riverbendfc.futbold.example-project-000000.co \
+    --region=us-central1 \
+    --project=example-project-000000
+
+  gcloud beta run domain-mappings create \
+    --service=futbold-frontend \
+    --domain=riverbendfc.futbold.example-project-000000.co \
+    --region=us-central1 \
+    --project=example-project-000000
+  ```
+- DNS records returned by GCP (publish at registrar):
+  | Hostname | Type | Value |
+  |----------|------|-------|
+  | `api.riverbendfc.futbold` | CNAME | `ghs.googlehosted.com.` |
+  | `riverbendfc.futbold` | CNAME | `ghs.googlehosted.com.` |
+- Inspect status with:
+  ```
+  gcloud beta run domain-mappings describe --domain=api.riverbendfc.futbold.example-project-000000.co --region=us-central1 --project=example-project-000000
+  gcloud beta run domain-mappings describe --domain=riverbendfc.futbold.example-project-000000.co --region=us-central1 --project=example-project-000000
+  ```
+
 ### Infrastructure Carryovers (from Phase 36/37 — do NOT re-decide)
 - min-instances=0 for both services (D-01 in Phase 37, user-locked)
 - max-instances=1 for both services (user preference set in Phase 37)

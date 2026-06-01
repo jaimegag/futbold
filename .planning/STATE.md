@@ -2,16 +2,16 @@
 gsd_state_version: 1.0
 milestone: v2.5
 milestone_name: Cloud Run & Bug Fixes
-status: executing
-stopped_at: Phase 38 context gathered
-last_updated: "2026-05-30T12:33:26.536Z"
-last_activity: 2026-05-30 -- Phase 38 planning complete
+status: complete
+stopped_at: Phase 38 complete — milestone v2.5 done (2026-06-01)
+last_updated: "2026-06-01T02:45:00.000Z"
+last_activity: 2026-06-01 -- Phase 38 complete, all plans verified
 progress:
   total_phases: 4
-  completed_phases: 3
+  completed_phases: 4
   total_plans: 8
-  completed_plans: 6
-  percent: 75
+  completed_plans: 8
+  percent: 100
 ---
 
 # Project State: Futbold
@@ -21,16 +21,16 @@ progress:
 See: .planning/PROJECT.md (updated 2026-05-16)
 
 **Core value:** A manager can run their entire team — roster to results — in one place, with stats flowing in automatically from SubTime CSV exports and available to players without extra work.
-**Current focus:** Phase 38 — custom domains & ci/cd
+**Current focus:** Milestone v2.5 complete — GCP Cloud Run deployment live at custom domains
 
 ---
 
 ## Current Position
 
-Phase: 38
-Plan: Not started
-Status: Ready to execute
-Last activity: 2026-05-30 -- Phase 38 planning complete
+Phase: 38 (custom-domains-ci-cd) — COMPLETE
+Plan: 2 of 2
+Status: Milestone v2.5 complete
+Last activity: 2026-06-01 -- Phase 38 complete, both custom domains live with TLS, CI/CD workflow operational
 
 Progress: [██████████] 100%
 
@@ -57,11 +57,15 @@ Progress: [██████████] 100%
 - postgres-socket-factory:1.25.1 in pom.xml; JDBC URL for Phase 37: `jdbc:postgresql:///futbold?cloudSqlInstance=example-project-000000:us-central1:futbold-db&socketFactory=com.google.cloud.sql.postgres.SocketFactory`
 - VITE_* vars baked at Docker build time — cannot come from Secret Manager (must be passed as build args)
 - example-project-000000.co domain verified in Google Search Console (Phase 36 Task 3)
+- GCP domain mappings use `gcloud beta run domain-mappings` (non-beta fails with "unrecognized arguments: --region") — D-06
+- VITE_TEAM_LOGO_URL in GitHub Actions must be the full Cloudinary URL, not /logo.jpeg (which is local-dev only, not in git)
+- Cloud Run custom domains live: frontend at riverbendfc.futbold.example-project-000000.co, backend at api.riverbendfc.futbold.example-project-000000.co
+- ci-cloudrun.yml workflow operational: workflow_dispatch rebuilds + redeploys both services via WIF
 
 ---
 
 ## Session Continuity
 
-Last session: 2026-05-29T18:50:02.120Z
-Stopped at: Phase 38 context gathered
-Resume with: /gsd:discuss-phase 37 or /gsd:plan-phase 37
+Last session: 2026-06-01T02:45:00.000Z
+Stopped at: Milestone v2.5 complete — all phases done
+Resume with: /gsd:complete-milestone or start new milestone planning

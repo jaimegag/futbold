@@ -64,10 +64,6 @@ Last activity: 2026-06-01 — Milestone v2.5 completed and archived
 
 ## Session Continuity
 
-Last session: 2026-06-01T02:45:00.000Z
-Stopped at: Milestone v2.5 complete — all phases done
-Resume with: /gsd:complete-milestone or start new milestone planning
-
-## Operator Next Steps
-
-- Start the next milestone with /gsd-new-milestone
+Last session: 2026-06-01T04:15:00.000Z
+Stopped at: Milestone v2.5 archived — tag v2.5 pushed to remote
+Resume with: /gsd:new-milestone to start v3.0 planning

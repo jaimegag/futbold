@@ -2,10 +2,10 @@
 gsd_state_version: 1.0
 milestone: v2.5
 milestone_name: Cloud Run & Bug Fixes
-status: complete
-stopped_at: Phase 38 complete — milestone v2.5 done (2026-06-01)
-last_updated: "2026-06-01T02:45:00.000Z"
-last_activity: 2026-06-01 -- Phase 38 complete, all plans verified
+status: Awaiting next milestone
+stopped_at: Milestone v2.5 complete — all phases done
+last_updated: "2026-06-01T04:02:44.797Z"
+last_activity: 2026-06-01 — Milestone v2.5 completed and archived
 progress:
   total_phases: 4
   completed_phases: 4
@@ -27,12 +27,10 @@ See: .planning/PROJECT.md (updated 2026-05-16)
 
 ## Current Position
 
-Phase: 38 (custom-domains-ci-cd) — COMPLETE
-Plan: 2 of 2
-Status: Milestone v2.5 complete
-Last activity: 2026-06-01 -- Phase 38 complete, both custom domains live with TLS, CI/CD workflow operational
-
-Progress: [██████████] 100%
+Phase: Milestone v2.5 complete
+Plan: —
+Status: Awaiting next milestone
+Last activity: 2026-06-01 — Milestone v2.5 completed and archived
 
 ## Open Blockers
 
@@ -69,3 +67,7 @@ Progress: [██████████] 100%
 Last session: 2026-06-01T02:45:00.000Z
 Stopped at: Milestone v2.5 complete — all phases done
 Resume with: /gsd:complete-milestone or start new milestone planning
+
+## Operator Next Steps
+
+- Start the next milestone with /gsd-new-milestone

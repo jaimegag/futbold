@@ -4,6 +4,53 @@ Living retrospective — one section per milestone, cross-milestone trends at bo
 
 ---
 
+## Milestone: v2.5 — Cloud Run & Bug Fixes
+
+**Shipped:** 2026-06-01
+**Phases:** 4 (35–38) | **Plans:** 8 | **Commits:** 91 | **Timeline:** 2026-05-04 → 2026-06-01 (27 days)
+
+### What Was Built
+
+1. PlayerTradingCard BUG-03/04/05 fixed: token discriminant in queryKey, `enabled: !isControlled` on secondary queries, `isFetching` opacity-50 dim on tab switch — with 6 TDD behavior tests
+2. GCP infrastructure bootstrapped: Cloud Run, Artifact Registry, Cloud SQL, Secret Manager APIs; WIF keyless auth for GitHub Actions; Cloud SQL db-f1-micro Postgres 16 instance; domain ownership verified
+3. Full stack deployed to Cloud Run: Spring Boot backend with 9 Secret Manager secrets + Cloud SQL JDBC connector; React/Nginx frontend with envsubst PORT injection; Flyway V1–V11 applied to fresh Cloud SQL
+4. Custom domains mapped via `gcloud beta run domain-mappings` with GCP-managed TLS; CORS updated; full app verified at custom domains
+5. GitHub Actions `workflow_dispatch` workflow (`ci-cloudrun.yml`) — WIF auth, build+push+deploy both services — independent of Railway `ci.yml`
+
+### What Worked
+
+- **WIF (keyless auth) worked cleanly.** No stored service account keys in GitHub secrets. Short-lived OIDC tokens exchanged for GCP access tokens. The attribute condition pinning to the exact repo is a simple, effective security control.
+- **Bootstrap script as executable artifact.** `scripts/bootstrap-gcp.sh` with `set -euo pipefail` gave confidence that GCP prerequisites were fully and reproducibly set up. Fail-loud beats silent success.
+- **Phase 35 fixed bugs with TDD.** Writing 6 failing tests first (cache key isolation, controlled-mode suppression, isFetching dim) then making them pass gave a crisp validation signal — no manual UI testing needed for correctness.
+- **`--platform linux/amd64` in deploy script.** Encoding this in the script (not just known in someone's head) prevented a subtle Apple Silicon pitfall before it could cost time.
+
+### What Was Inefficient
+
+- **D-07 envsubst reversal.** Phase 37-01 introduced `nginx.conf.template` + envsubst CMD for Cloud Run's dynamic PORT. This pattern then caused Railway 502s (Railway and Cloud Run disagree on PORT semantics). Phase 37-01 was effectively reverted — the nginx.conf.template was created but the `--port=80` flag was added to Cloud Run deploys instead. The root cause was not verifying Railway behavior before committing to a dynamic-port pattern.
+- **`futbold-deployer` missing `serviceAccountUser` binding on `futbold-runtime`.** The bootstrap script never granted this IAM binding. Discovered during Phase 38-02 when the frontend deploy failed. The bootstrap script's IAM section didn't enumerate all cross-SA bindings.
+- **Frontend `--service-account` not in original deploy script.** Same root cause as above — the deployer SA's trust relationship with the runtime SA was incomplete. Required a fix commit to both `deploy-cloudrun.sh` and `ci-cloudrun.yml`.
+
+### Patterns Established
+
+- **`gcloud beta run domain-mappings`** — non-beta track fails; use beta for domain mapping commands
+- **`--platform linux/amd64`** required in Docker build on Apple Silicon for Cloud Run targets
+- **WIF attribute condition:** `attribute.repository == 'owner/repo'` pins keyless auth to exact repo
+- **Secret version pin (`:1`)** in `--set-secrets` prevents rotation-induced auth failures
+- **`nginx.conf` static port 80 + `--port=80` on Cloud Run** — do NOT use envsubst/dynamic PORT on Railway; encode `--port=80` in Cloud Run deploy commands instead (CLAUDE.md D-07 reversal)
+
+### Key Lessons
+
+1. **Verify cross-platform behavior before committing to a port-injection pattern.** Railway and Cloud Run handle PORT differently. A 5-minute test of both platforms before implementing envsubst would have prevented the Phase 37-01 reversal.
+2. **Enumerate all IAM bindings in bootstrap scripts.** Cross-SA `serviceAccountUser` bindings are easily overlooked — they're asymmetric (A grants actAs on B, not automatically mutual). List all expected bindings and verify each in the script.
+3. **Phase 35 TDD approach was the right call for bug fixes.** Writing tests that encode expected behavior (cache isolation, network suppression, loading feedback) gives a clean regression guard — especially valuable for a component used in 3 different contexts.
+
+### Cost Observations
+
+- Sessions: ~8 sessions (discuss, plan, execute ×4 phases, plus verification and retrospective)
+- Notable: Phase 36 (GCP bootstrap) was the most manual phase — all infrastructure tasks, no automated verification. Phase 37-01 reversal added a fix cycle that could have been avoided with cross-platform PORT testing.
+
+---
+
 ## Milestone: v2.4 — Cards UI Polish
 
 **Shipped:** 2026-05-04
@@ -559,11 +606,11 @@ Living retrospective — one section per milestone, cross-milestone trends at bo
 
 ## Cross-Milestone Trends
 
-| Metric | v0.1 | v1.0 | v1.1 | v1.2 | v1.3 | v1.4 | v1.5 | v1.6 | v2.0 | v2.1 |
-|--------|------|------|------|------|------|------|------|------|------|------|
-| UAT pass rate (first run) | 8/12 (67%) | n/a | 1 bug caught (LazyInit) | 1 bug caught (LazyInit on new controller) | 2/4 tests had bugs (inverted isHome, missing column header rename) | 3/4 passed; 1 gap (free-text Input bypassing capacity) | Audit caught integration gap (inline type drift) missed by phase verifier | Login fix needed (bcrypt double-encode); trading card 5 post-UAT fix commits | No UAT — infra milestone; production verification via GHA logs | 2/3 passed; layout preference (score/status order) caught + fixed inline |
-| Gap closure plans needed | 3 | 0 | 0 | 0 | 1 (plan 10-02) | 2 (13-03 DB constraint, 13-04 Select dropdown) | 1 (phase 17 — MatchEventTable guest save fix) | 0 | 0 | 0 |
-| Avg plan duration | ~5 min | ~8 min | ~7 min | ~8 min | ~3 min | ~4 min | ~5 min | ~13 min | ~20 min | ~10 min |
-| Phases | 1 | 3 | 1 | 3 | 3 | 2 | 4 | 3 | 3 | 3 |
-| Plans | 6 | 20 | 5 | 7 | 4 | 6 | 6 | 6 | 6 | 5 |
-| Files changed | 78 | 113 | 40 | 73 | 9 | ~15 | 30 | 59 | 66 | 37 |
+| Metric | v0.1 | v1.0 | v1.1 | v1.2 | v1.3 | v1.4 | v1.5 | v1.6 | v2.0 | v2.1 | v2.5 |
+|--------|------|------|------|------|------|------|------|------|------|------|------|
+| UAT pass rate (first run) | 8/12 (67%) | n/a | 1 bug caught (LazyInit) | 1 bug caught (LazyInit on new controller) | 2/4 tests had bugs (inverted isHome, missing column header rename) | 3/4 passed; 1 gap (free-text Input bypassing capacity) | Audit caught integration gap (inline type drift) missed by phase verifier | Login fix needed (bcrypt double-encode); trading card 5 post-UAT fix commits | No UAT — infra milestone; production verification via GHA logs | 2/3 passed; layout preference (score/status order) caught + fixed inline | Infra milestone; verification via browser session at custom domains + GHA workflow run |
+| Gap closure plans needed | 3 | 0 | 0 | 0 | 1 (plan 10-02) | 2 (13-03 DB constraint, 13-04 Select dropdown) | 1 (phase 17 — MatchEventTable guest save fix) | 0 | 0 | 0 | 0 |
+| Avg plan duration | ~5 min | ~8 min | ~7 min | ~8 min | ~3 min | ~4 min | ~5 min | ~13 min | ~20 min | ~10 min | ~25 min |
+| Phases | 1 | 3 | 1 | 3 | 3 | 2 | 4 | 3 | 3 | 3 | 4 |
+| Plans | 6 | 20 | 5 | 7 | 4 | 6 | 6 | 6 | 6 | 5 | 8 |
+| Files changed | 78 | 113 | 40 | 73 | 9 | ~15 | 30 | 59 | 66 | 37 | 86 |

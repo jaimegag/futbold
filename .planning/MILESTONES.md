@@ -1,5 +1,20 @@
 # Milestones
 
+## v2.5 Cloud Run & Bug Fixes (Shipped: 2026-06-01)
+
+**Phases completed:** 4 phases, 8 plans, 11 tasks
+
+**Key accomplishments:**
+
+- Token query-key discriminant, controlled-mode query gating, and background-refetch opacity dim applied to PlayerTradingCard via TDD (RED/GREEN) with 6 behavior tests
+- postgres-socket-factory:1.25.1 added to pom.xml and fail-loud GCP bootstrap script covering 6 D-13 sections (APIs, IAM, WIF, Artifact Registry, Cloud SQL) checked in at scripts/bootstrap-gcp.sh
+- One-liner:
+- One-liner:
+- deploy-cloudrun.sh completed with backend deploy (9 secrets, 4 mandatory flags, max-instances=3), frontend deploy (minimal, memory=128Mi), and URL capture + Flyway log hint in Section 6
+- One-liner:
+
+---
+
 ## v2.4 Cards UI Polish (Shipped: 2026-05-04)
 
 **Phases completed:** 2 phases, 2 plans

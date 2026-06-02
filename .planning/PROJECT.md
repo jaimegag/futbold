@@ -1,23 +1,10 @@
 # Futbold
 
-## Current Milestone: v2.5 Cloud Run & Bug Fixes
-
-**Goal:** Fix 3 pending PlayerTradingCard bugs and establish Google Cloud Run as a fully operational alternative production deployment to Railway — full stack (backend + frontend + Cloud SQL), with custom domains and a manual GitHub Actions deploy workflow.
-
-**Target features:**
-- PlayerTradingCard bug fixes (critical token query key + 2 warnings)
-- GCP infrastructure: Cloud SQL Postgres 16, Artifact Registry, Secret Manager, Workload Identity Federation
-- Cloud Run services: backend (Spring Boot) + frontend (Nginx), both with custom domains
-- GitHub Actions `workflow_dispatch` deploy workflow (independent of Railway workflow)
-- Photo storage: Cloudflare R2 unchanged (no migration this milestone)
-
----
-
 ## What This Is
 
 A web application for a soccer team manager/coach to organize their team — managing the roster, planning tournaments and matches, tracking results, player stats, and season standings — with stats flowing in automatically from SubTime CSV exports. Players can view their own stats and results via a private read-only link.
 
-**Current state (v2.4 shipped 2026-05-04):** 34 phases complete across milestones v0.1–v2.4. App deployed to Railway with CI/CD; player photos in Cloudflare R2; session auth working cross-origin in prod; full mobile UX (hamburger drawer nav + responsive page layouts); squad cards grid at /cards with globally sticky AppNav and docked filter bar; trading card photo enlarged to 176px and stats section (icons, numbers, labels) visually balanced.
+**Current state (v2.5 shipped 2026-06-01):** 38 phases complete across milestones v0.1–v2.5. App deployed to both Railway (primary, custom domains) and Google Cloud Run (alternative, custom domains with GCP-managed TLS); GitHub Actions CI/CD for both platforms; player photos in Cloudflare R2; full mobile UX; squad cards grid at /cards; trading card photo 176px with balanced stats section.
 
 ## Core Value
 
@@ -91,12 +78,12 @@ A manager can run their entire team — roster to results — in one place, with
 - ✓ GCP project bootstrapped — Cloud Run, Artifact Registry, Cloud SQL, Secret Manager APIs enabled; service accounts + WIF configured for GitHub Actions; Cloud SQL instance RUNNABLE with futbold DB + user; Artifact Registry push/pull confirmed — v2.5 Phase 36 (GCR-01)
 - ✓ Spring Boot backend deployed to Cloud Run connected to Cloud SQL via Cloud SQL JDBC connector; Flyway V1–V11 applied; 9 secrets in Secret Manager mounted via --set-secrets — v2.5 Phase 37 (GCR-02, GCR-04)
 - ✓ React/Nginx frontend deployed to Cloud Run with envsubst PORT injection; SPA serves at *.run.app URL — v2.5 Phase 37 (GCR-03)
+- ✓ Custom domains mapped to Cloud Run services with GCP-managed TLS; CORS updated to frontend custom domain — v2.5 Phase 38 (GCR-05)
+- ✓ GitHub Actions `workflow_dispatch` workflow builds both images, pushes to Artifact Registry, deploys both Cloud Run services via WIF — independent of Railway `ci.yml` — v2.5 Phase 38 (GCR-06)
 
 ### Active
 
-**v2.5 Custom Domains & CI/CD:**
-- [ ] **GCR-05**: Custom domains mapped to Cloud Run backend and frontend services — topology mirrors Railway setup
-- [ ] **GCR-06**: GitHub Actions `workflow_dispatch` workflow builds both containers, pushes to Artifact Registry, and deploys to Cloud Run — authenticated via Workload Identity Federation
+(none — next milestone requirements TBD)
 
 ### Out of Scope
 
@@ -110,23 +97,24 @@ A manager can run their entire team — roster to results — in one place, with
 
 ## Context
 
-**Codebase state (v2.4 shipped 2026-05-04):**
-- Spring Boot 3 + React 19 + Postgres 16 + Vite + TanStack Query + shadcn/ui — deployed to Railway
-- 11 Flyway migrations applied (V1–V11); next migration is V12
-- 2 files changed in v2.4 (AppNav.tsx + PlayerTradingCard.tsx); +2,394 / -51 lines across 32 commits (mostly planning docs)
+**Codebase state (v2.5 shipped 2026-06-01):**
+- Spring Boot 3 + React 19 + Postgres 16 + Vite + TanStack Query + shadcn/ui
+- Deployable to Railway (push-trigger CI/CD) and Google Cloud Run (workflow_dispatch CI/CD)
+- 86 files changed in v2.5; +8,939 / -823 lines across 91 commits
 - AppNav.tsx: globally sticky (`sticky top-0 z-20`); handles desktop (≥768px pills) and mobile (<768px hamburger + Sheet drawer)
-- PlayerTradingCard: photo 176px square, stats icons 20px, numbers text-2xl, labels text-sm, box py-3; badge fonts primary 18px / secondary+tertiary 15px
-- PlayerTradingCard supports controlled mode (pass controlledTab/controlledSeason/controlledTournamentId) and self-managed mode (legacy behavior)
+- PlayerTradingCard: photo 176px square, stats icons 20px, numbers text-2xl, labels text-sm, box py-3; badge fonts primary 18px / secondary+tertiary 15px; token discriminant in queryKey; `enabled: !isControlled` on secondary queries; `isFetching` opacity-50 dim
 - CardsPage at /cards — responsive 1/2/3-col grid, sticky filter bar top-16 z-10 docked below AppNav, max-w-[357px] card cap
+- PlayerTradingCard supports controlled mode (pass controlledTab/controlledSeason/controlledTournamentId) and self-managed mode (legacy behavior)
 - Radix Select full-width mobile pattern: wrapper div carries responsive width, SelectTrigger uses plain w-full
 - Player photos stored in Cloudflare R2 (prod) or local filesystem (dev); `StorageService` interface wires correct backend at startup
-- `application-prod.yml`: SameSite=None; Secure on JSESSIONID cookie for cross-origin Railway session auth
-- Multi-stage Dockerfiles for backend (Maven → JRE) and frontend (Node → Nginx)
+- `application-prod.yml`: SameSite=None; Secure on JSESSIONID cookie for cross-origin session auth
+- Multi-stage Dockerfiles for backend (Maven → JRE) and frontend (Node → Nginx with envsubst PORT injection)
 - `application-prod.yml` reads all secrets from env vars; `app.allowed-origin` comma-separated for multi-origin CORS
-- GitHub Actions: 3-job workflow (test-backend ‖ test-frontend → deploy); CI actions on v5; no deprecation warnings
+- Railway: 3-job GitHub Actions workflow (test-backend ‖ test-frontend → deploy); auto-deploy disabled
+- Cloud Run: `workflow_dispatch` workflow (ci-cloudrun.yml) builds + pushes both images, deploys both services via WIF
+- GCP: Cloud SQL `example-project-000000:us-central1:futbold-db` (db-f1-micro, Postgres 16); 9 secrets in Secret Manager; Artifact Registry `us-central1-docker.pkg.dev/example-project-000000/futbold`
 - 37 Testcontainers integration tests pass; docker-java API version pinned to 1.40
 - TestSecurityConfig @Profile("it") permits all requests in IT context; production SecurityConfig excluded via @Profile("!it")
-- App live at custom frontend domain and api.* backend domain on Railway (Postgres 16 plugin)
 
 **Primary stats source:** SubTime (third-party app) — each CSV export is one match, contains full event log + player stats including minutes per position.
 
@@ -213,16 +201,24 @@ A manager can run their entire team — roster to results — in one place, with
 | Workload Identity Federation (keyless auth) for GitHub Actions → GCP | No stored service account key in GitHub secrets; short-lived OIDC token exchanged for GCP access token; attribute condition pins exact repo | ✓ Good — WIF pool + provider ACTIVE; Phase 36 |
 | `--edition=ENTERPRISE` required for db-f1-micro + Postgres 16 in GCP | GCP enforced ENTERPRISE edition for all new Postgres 16 instances on shared-core tiers (late 2024); bootstrap script fails without it | ✓ Good — bootstrap script updated; Cloud SQL instance RUNNABLE; Phase 36-02 |
 | Cloud SQL database + user created manually, not in bootstrap script | Avoids storing database credentials in committed script; matches D-14 constraint — no secrets in source control | ✓ Good — password recorded out-of-band for Phase 37 Secret Manager; Phase 36-02 |
+| `envsubst '$PORT'` template pattern for nginx on Cloud Run (D-07) | Cloud Run injects PORT env var at runtime — static listen 80 fails; single-quoted allowlist prevents clobbering nginx's own $uri/$request_uri variables | ✓ Good — nginx.conf.template + Dockerfile CMD with envsubst; Phase 37-01 |
+| `--platform linux/amd64` on Docker builds | Apple Silicon (ARM) builds push ARM images; Cloud Run requires amd64 — without this flag, containers fail to start on Cloud Run | ✓ Good — added to deploy-cloudrun.sh; Phase 37-03 |
+| `DATABASE_JDBC_URL:1` secret version pinned | Avoids rotation-induced auth failures; pin to :1 until explicit rotation intent | ✓ Good — encoded in deploy-cloudrun.sh and ci-cloudrun.yml; Phase 37-02 |
+| `gcloud beta run domain-mappings` (not `gcloud run`) | Non-beta `gcloud run domain-mappings` fails with "unrecognized arguments: --region"; beta track required for domain mapping commands (D-06) | ✓ Good — domain mappings working; Phase 38-01 |
+| `--service-account` flag on frontend Cloud Run deploy | Deployer SA only has `actAs` on `futbold-runtime`, not on the default Compute Engine SA; omitting flag causes deploy to fail | ✓ Good — added to deploy-cloudrun.sh and ci-cloudrun.yml; Phase 38-02 |
+| `workflow_dispatch` only for ci-cloudrun.yml (no `push` trigger) | Cloud Run is the alternative deployment target, not the primary; push-trigger would race with Railway ci.yml | ✓ Good — independent of Railway workflow; Phase 38-02 |
 
-## Current State: v2.5 In Progress (2026-05-27)
+## Current State: v2.5 Shipped (2026-06-01)
 
-**37 phases complete across v0.1–v2.5 (partial).**
+**38 phases complete across v0.1–v2.5.**
 
-- Phases 35, 36, and 37 complete; phase 38 (Custom Domains & CI/CD) remaining
 - PlayerTradingCard BUG-03/04/05 resolved: token queryKey, enabled guard, isFetching dim
-- GCP infrastructure fully bootstrapped and stack deployed: Cloud Run backend + frontend live at *.run.app URLs; Flyway V1–V11 applied to Cloud SQL; 9 secrets in Secret Manager
-- App live in production on Railway; Cloud Run running in parallel at *.run.app (custom domains in Phase 38)
+- App deployed to two production targets: Railway (primary, push-triggered CI/CD) and Google Cloud Run (alternative, `workflow_dispatch` CI/CD)
+- Cloud Run: backend at `api.riverbendfc.futbold.example-project-000000.co`, frontend at `riverbendfc.futbold.example-project-000000.co` — both with GCP-managed TLS
+- Railway: frontend at custom domain, backend at api.* domain — unchanged and operational
+- 9 GCP secrets in Secret Manager; Flyway V1–V11 applied to Cloud SQL (db-f1-micro, Postgres 16, `example-project-000000:us-central1:futbold-db`)
 - Player photos persist via Cloudflare R2; local dev falls back to filesystem
+- 11 Flyway migrations applied (V1–V11); next migration is V12
 
 ## Evolution
 
@@ -242,4 +238,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-05-27 — after Phase 37 (Cloud Run Deployment)*
+*Last updated: 2026-06-01 after v2.5 milestone*

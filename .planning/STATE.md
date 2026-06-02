@@ -1,17 +1,16 @@
 ---
 gsd_state_version: 1.0
-milestone: v2.5
-milestone_name: Cloud Run & Bug Fixes
-status: Awaiting next milestone
-stopped_at: Milestone v2.5 complete — all phases done
-last_updated: "2026-06-01T04:02:44.797Z"
-last_activity: 2026-06-01 — Milestone v2.5 completed and archived
+milestone: v2.6
+milestone_name: Documentation & Card Redesign
+status: planning
+last_updated: "2026-06-02T02:13:02.091Z"
+last_activity: 2026-06-02
 progress:
-  total_phases: 4
-  completed_phases: 4
-  total_plans: 8
-  completed_plans: 8
-  percent: 100
+  total_phases: 0
+  completed_phases: 0
+  total_plans: 0
+  completed_plans: 0
+  percent: 0
 ---
 
 # Project State: Futbold
@@ -27,10 +26,10 @@ See: .planning/PROJECT.md (updated 2026-05-16)
 
 ## Current Position
 
-Phase: Milestone v2.5 complete
+Phase: Not started (defining requirements)
 Plan: —
-Status: Awaiting next milestone
-Last activity: 2026-06-01 — Milestone v2.5 completed and archived
+Status: Defining requirements
+Last activity: 2026-06-02 — Milestone v2.6 started
 
 ## Open Blockers
 

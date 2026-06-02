@@ -10,6 +10,15 @@ A web application for a soccer team manager/coach to organize their team — man
 
 A manager can run their entire team — roster to results — in one place, with stats flowing in automatically from SubTime CSV exports and available to players without extra work.
 
+## Current Milestone: v2.6 Documentation & Card Redesign
+
+**Goal:** Make the app easier to onboard and operate by adding developer docs, and give the player trading card a significantly better visual design.
+
+**Target features:**
+- Developer README documentation (local dev, env vars, GCP manual setup, Railway and Cloud Run prod env vars)
+- Local env file audit and rationalization (`.env`, `.env.example`, `frontend/.env.local`)
+- Player trading card visual redesign (color palette, wave removal, stats section depth/texture)
+
 ## Requirements
 
 ### Validated
@@ -83,7 +92,9 @@ A manager can run their entire team — roster to results — in one place, with
 
 ### Active
 
-(none — next milestone requirements TBD)
+- [ ] Developer documentation — local dev guide (with/without Docker), env var reference, GCP Cloud Run manual setup steps, Railway and Cloud Run prod env vars
+- [ ] Local env file audit — document and rationalize `.env`, `.env.example`, `frontend/.env.local`; ensure `.env.example` is referenced if kept
+- [ ] Player trading card redesign — new color palette, remove SVG wave, improved stats section with more visual depth and texture
 
 ### Out of Scope
 
@@ -238,4 +249,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-06-01 after v2.5 milestone*
+*Last updated: 2026-06-01 after v2.6 milestone start*

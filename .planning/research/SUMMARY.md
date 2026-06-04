@@ -1,124 +1,127 @@
-# Research Summary — v2.5 Cloud Run & Bug Fixes
+# Research Summary: v2.6 — PlayerTradingCard Visual Redesign
 
-**Project:** Futbold v2.5
-**Researched:** 2026-05-16
-**Sources:** STACK.md, FEATURES.md, ARCHITECTURE.md, PITFALLS.md
-**Confidence:** HIGH for architecture decisions and GCP service choices; MEDIUM for exact library versions (verify at bootstrap time)
+**Synthesized:** 2026-06-02
+**Sources:** STACK (CSS techniques), FEATURES (design patterns), ARCHITECTURE (component structure), PITFALLS (redesign risks)
 
 ---
 
 ## Executive Summary
 
-The Cloud Run milestone adds an alternative production deployment path alongside Railway. The architectural impact is minimal — **one new Maven dependency, no new Spring profile, no Dockerf ile changes, and no application code changes beyond the pom.xml**. The complexity is concentrated in GCP bootstrap (IAM, WIF, Cloud SQL setup) and the GitHub Actions workflow. The existing `application-prod.yml` works on Cloud Run without modification because Cloud Run's environment mirrors Railway's (reverse proxy, cross-origin session, env var injection).
-
-The highest-risk pitfalls are all operational: wrong JDBC URL format, missing `--set-cloudsql-instances` flag, forgetting to create the database before first deploy, and Spring Boot cold starts at `min-instances=0`. All are well-understood and preventable with explicit phase plan steps.
+The card redesign requires **zero new npm packages and zero backend changes**. All required effects are native browser CSS (Baseline) and Tailwind v4 utilities. The highest-impact changes are: (1) replacing the flat CSS gradient with a configurable background image template + curated color palette, (2) removing the SVG wave and replacing with a frosted-glass stats panel, and (3) refactoring the card container from `flex flex-col` to a `relative` + `absolute` layer stack. The dual-mode (controlled/self-managed) mechanism, all queries, and all props survive the restructure untouched.
 
 ---
 
 ## Stack Additions
 
-| Addition | Type | Why |
-|----------|------|-----|
-| `postgres-socket-factory` Maven dependency | Backend only | Cloud SQL Connector — IAM-authenticated TLS tunnel to Cloud SQL in-process |
-| GCP APIs (7) | GCP project config | Cloud Run, Artifact Registry, Cloud SQL, Secret Manager, IAM, IAM Credentials, CRM |
-| Artifact Registry (1 repo) | GCP infrastructure | Docker image storage; Container Registry is deprecated |
-| Cloud SQL for Postgres 16 | GCP infrastructure | Production database; replaces Railway Postgres plugin |
-| Google Secret Manager (9 secrets) | GCP infrastructure | All backend secrets; mounted as env vars via `--set-secrets` |
-| Workload Identity Federation | GCP IAM | Keyless GitHub Actions → GCP auth; no stored service account keys |
-| `deploy-cloudrun.yml` GitHub Actions workflow | CI/CD | `workflow_dispatch` Cloud Run deploy; independent of Railway `ci.yml` |
+**No new npm packages.** All capabilities are Tailwind v4 or native browser CSS.
 
-**What does NOT change:** `application-prod.yml`, Spring Security config, CORS config, session cookie settings, existing Dockerfiles, `nginx.conf`, `ci.yml`, `docker-compose.yml`, Cloudflare R2 storage.
+### New Tailwind v4 Utilities to Use
 
----
+| Utility | Purpose |
+|---------|---------|
+| `text-shadow-sm` / `text-shadow-md text-shadow-black/60` | Legibility on image backgrounds (player name, jersey number) |
+| `inset-shadow-sm inset-shadow-white/20` | Stat box depth — replaces/augments gold border |
+| `mask-b-from-70% mask-b-to-100%` | Photo bottom-edge fade into card background |
+| `bg-linear-to-t from-black/80 via-black/20 to-transparent` | Gradient overlay (renamed from `bg-gradient-to-t` in v4) |
+| `backdrop-blur-md` / `backdrop-brightness-75` | Frosted-glass stats panel |
+| `mix-blend-soft-light` / `isolate` | Photo-on-template integration; stacking context containment |
 
-## Feature Table Stakes
+### Key Pattern: Multi-Layer CSS Background
 
-All 6 GCR requirements are table stakes — none is optional:
+Extend the existing `style={{ backgroundImage: [...].join(', ') }}` pattern — add `url(${cardTemplateUrl})` as the bottommost layer:
 
-| Requirement | What It Delivers |
-|-------------|-----------------|
-| GCR-01: GCP Bootstrap | APIs enabled, service accounts, WIF, Artifact Registry, domain verification |
-| GCR-02: Backend on Cloud Run | Spring Boot + Cloud SQL; secrets from Secret Manager; always-warm with `min-instances 1` |
-| GCR-03: Frontend on Cloud Run | Nginx serving static React bundle; `--port 80` |
-| GCR-04: Secrets in Secret Manager | All 9 backend secrets stored and injected; no plaintext credentials |
-| GCR-05: Custom Domains | Both services on custom domains; auto-TLS via GCP |
-| GCR-06: GitHub Actions workflow | `workflow_dispatch` build + push to Artifact Registry + deploy both services |
-
-**Strongly recommended additions (include in phase plans):**
-- `--min-instances 1` on backend — eliminates 15–20s Spring Boot cold starts (~$10/month)
-- `--cpu-boost` on backend deploy — prevents Flyway from being throttled during startup
-- `--memory 512Mi` on backend, `--memory 128Mi` on frontend
-- `--max-instances 3` on backend — caps connections at 15 (safe for Cloud SQL db-g1-small)
+```js
+style={{
+  backgroundImage: [
+    'linear-gradient(to bottom, rgba(0,0,0,0.35) 0%, rgba(0,0,0,0.15) 40%, rgba(0,0,0,0.60) 100%)',
+    `url(${cardTemplateUrl})`,  // bottommost = renders behind overlay
+  ].join(', '),
+  backgroundSize: 'cover',
+  backgroundPosition: 'center top',
+}}
+```
 
 ---
 
-## Architecture Integration Points
+## Feature Priorities
 
-**New components introduced:**
-- 1 Artifact Registry repo (`futbold`) with 2 image paths (`/backend`, `/frontend`)
-- 1 Cloud SQL Postgres 16 instance + database + user
-- 9 Secret Manager secrets
-- 2 Cloud Run services (backend + frontend)
-- 2 service accounts (runtime SA + deployer SA)
-- 1 Workload Identity pool + provider
-- 2 Cloud Run domain mappings (custom domains)
+### MVP (Ordered by Impact)
 
-**Modified components:**
-- `backend/pom.xml` — add `postgres-socket-factory` dependency
-- `.github/workflows/` — add new `deploy-cloudrun.yml`
-- `DATABASE_JDBC_URL` env var value — Cloud SQL Connector format (same variable name, different value)
+| # | Change | Complexity | Eliminates |
+|---|--------|------------|------------|
+| 1 | Background image template + configurable color palette | Low-Med | Bland/wrong color AND lacks depth simultaneously |
+| 2 | Remove SVG wave + frosted glass stats panel | Low (after #1) | Wave unconvincing AND stats visually disconnected |
+| 3 | CSS 3D hover tilt | Low-Med | Generic feel; adds premium physical-card illusion |
 
-**Key architectural facts:**
-- JDBC URL changes from `jdbc:postgresql://HOST:5432/db` → `jdbc:postgresql:///db?cloudSqlInstance=...&socketFactory=...`
-- `VITE_*` vars must be Docker build args (baked at build time) — cannot come from Secret Manager
-- `ALLOWED_ORIGIN` bootstrap sequence: deploy backend first → get frontend URL → update secret → redeploy backend
-- Flyway runs migrations on first deploy from a clean Cloud SQL database — `baseline-on-migrate: false` is correct
-- `--port 80` on frontend `gcloud run deploy` eliminates any Nginx config change
+### Curated Color Palettes
+
+| Name | Base | Accent | Notes |
+|------|------|--------|-------|
+| Refined Crimson | `#7f1d1d` | `#ffd700` true gold | Same hue, premium execution — lowest risk |
+| Midnight Blue + Gold | `#1e3a5f` | `#f5c518` | Most universally premium |
+| Deep Slate + Amber | `#1e2a3a` | `#e0a030` | Neutral, works with any club logo |
+| Forest Green + Silver | `#1a4731` | `#c0c0c0` | Distinctive, clean |
+| Royal Purple + Cream | `#3b1f6e` | `#e8d5a3` | Very distinctive, high-end feel |
+
+### Post-MVP (Defer)
+
+- **Gradient/metallic border:** CSS `border-image` — pairs with 3D tilt
+- **Nameplate zone:** Dedicated strip for name + badges between photo and stats (Panini pattern)
+- **Foil shimmer:** Only on single-card view (`PlayerDetailPage`); disable in grid via `isControlled` — performance risk with 12+ simultaneous `mousemove` listeners
+
+### Anti-Features (Do Not Build)
+
+- SVG wave → remove (looks like a UI widget, not a card design element)
+- Holographic shimmer on `/cards` grid → measurable frame rate drop on mid-range hardware
+- Player photo bleeding outside card → breaks `aspect-[3/4]` grid layout
+- OVR player rating number → no data model; jersey number fills the same visual slot
+
+---
+
+## Architecture: Component Changes
+
+### Structural Refactor
+
+**Card container — remove** `flex flex-col text-white p-3` + `backgroundImage` inline style, **add** `relative`
+
+**New layer stack:**
+
+```
+z-0  absolute inset-0 → background image (CSS backgroundImage inline style, NOT <img>)
+z-0  absolute inset-0 → gradient overlay (darkens photo top + stats bottom)
+z-10 absolute top-2 inset-x-3 → team logo + jersey number row
+z-10 absolute [centered] → player photo + initials fallback
+z-10 absolute bottom-0 inset-x-0 → frosted-glass stats panel
+```
+
+**Wave:** Delete SVG element entirely. Color-coupling to gradient was the entire reason it existed.
+
+**New env var:** `VITE_CARD_TEMPLATE_URL` (same pattern as `VITE_TEAM_LOGO_URL`). When unset → gradient fallback renders. No visual regression in any existing environment.
+
+**All unchanged:** Queries, props, `isControlled` dual-mode logic, `CardsPage.tsx`, `PlayerDetailPage.tsx`.
+
+### Build Order
+
+1. Structural refactor: add `relative` to container; wrap existing content in `absolute inset-0 flex flex-col` overlay
+2. Wire `VITE_CARD_TEMPLATE_URL` + gradient fallback
+3. Remove SVG wave; add `backdrop-blur-md bg-black/30` on stats section
+4. Apply `text-shadow-sm` to name + jersey number
+5. Tune info block contrast against actual image
+6. Add 3D tilt hover effect (`perspective: 800px` + `onMouseMove` rotateX/Y)
 
 ---
 
 ## Watch Out For
 
-**Critical — will block deployment:**
-1. **Missing `--set-cloudsql-instances`** — Cloud SQL socket not created; connector fails silently
-2. **Database not created before first deploy** — Flyway gets "database does not exist" error, looks like connection failure
-3. **JDBC URL format** — Railway TCP format (`//host:5432/db`) does NOT work with Cloud SQL Connector
-4. **WIF numeric project number** — provider path requires `projects/1234567890/...` not project ID string
-
-**High — causes hard-to-diagnose failures:**
-5. **`min-instances=0` on backend** — 15–20s cold start; appears broken on first daily use
-6. **`VITE_*` from Secret Manager** — Vite bakes vars at build time; runtime injection doesn't reach the bundle
-7. **`ALLOWED_ORIGIN` not updated** — all API calls return CORS 403 before custom domains are mapped
-8. **Domain ownership not verified early** — blocks GCR-05; can take 48 hours to propagate
-
-**Medium — preventable with correct commands:**
-9. **CPU throttling during Flyway** — add `--cpu-boost` to backend deploy
-10. **`id-token: write` missing** — WIF fails; add to every job that uses `google-github-actions/auth@v2`
-11. **Wrong docker build context** — use `docker build backend/` not `-f backend/Dockerfile .`
-12. **Cloud Run region without domain mapping** — use `us-central1`
-
----
-
-## Roadmap Implications
-
-**Suggested phase structure:**
-
-| Phase | Focus | Key Deliverables |
-|-------|-------|-----------------|
-| Bug Fixes | BUG-03, BUG-04, BUG-05 | Fix PlayerTradingCard query key, conditional queries, isFetching |
-| GCP Bootstrap | GCR-01 | Enable APIs; create SAs + WIF; Artifact Registry; Cloud SQL; Secret Manager; domain verification |
-| Backend Deploy | GCR-02 + GCR-04 | Add `postgres-socket-factory`; create database; deploy backend to Cloud Run; verify Flyway + app starts |
-| Frontend Deploy | GCR-03 | Deploy frontend to Cloud Run with `--port 80`; verify SPA loads + API calls work |
-| Custom Domains + CI/CD | GCR-05 + GCR-06 | Map domains; update ALLOWED_ORIGIN; build `deploy-cloudrun.yml` workflow |
-
-**Phase dependency order:** GCP Bootstrap → Backend Deploy → Frontend Deploy → Custom Domains + CI/CD. Bug Fixes are independent and can be done first.
-
----
-
-## Verify at Bootstrap Time
-
-Before writing any implementation code, confirm:
-1. `postgres-socket-factory` latest version — [mvnrepository.com](https://mvnrepository.com/artifact/com.google.cloud.sql/postgres-socket-factory)
-2. Cloud SQL `max_connections` after instance creation — `SHOW max_connections;`
-3. WIF `attribute-mapping` attribute names — current `github-actions/auth` README
-4. Domain mapping availability in chosen region — `gcloud run domain-mappings list --region=us-central1`
+| Risk | Prevention |
+|------|------------|
+| `.mt-auto` is a test selector in `PlayerTradingCard.test.tsx` | Add `data-testid="stats-section"` before restructuring; run `npx vitest run` after class changes |
+| `backdrop-filter` breaks when background layer has `filter`/`transform`/`opacity` | Never apply these to the background image layer |
+| Use CSS `backgroundImage` inline style, NOT `<img>` for template | `<img>` causes CLS in 3-column grid; CSS background-image never affects intrinsic element size |
+| Wave removal orphans two `backgroundColor: 'rgb(69,10,10)'` values | Audit both info block and stats section when removing wave |
+| Tailwind v4 purges dynamic class strings | Continue using `style={{}}` for all color values (current pattern is correct) |
+| Keep `aspect-[3/4]` | Without it, varying badge counts cause ragged grid rows in CardsPage |
+| `opacity-50` isFetching wrapper must stay on stats content only | If it wraps a `backdrop-filter` layer, blur breaks |
+| `isControlled` branch logic | Audit every branch when adding new conditional sections; controlled = grid, uncontrolled = standalone |
+| Safari `mix-blend-mode` differs from Chrome | Test on physical iOS; use `screen` blend mode as most cross-browser consistent |
+| `bg-linear-to-t` not `bg-gradient-to-t` | Renamed in Tailwind v4; verify build output CSS includes the class |

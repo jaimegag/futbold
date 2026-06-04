@@ -3,10 +3,10 @@ gsd_state_version: 1.0
 milestone: v2.6
 milestone_name: Documentation & Card Redesign
 status: planning
-last_updated: "2026-06-02T02:13:02.091Z"
-last_activity: 2026-06-02
+last_updated: "2026-06-03"
+last_activity: 2026-06-03
 progress:
-  total_phases: 0
+  total_phases: 3
   completed_phases: 0
   total_plans: 0
   completed_plans: 0
@@ -17,19 +17,23 @@ progress:
 
 ## Project Reference
 
-See: .planning/PROJECT.md (updated 2026-05-16)
+See: .planning/PROJECT.md (updated 2026-06-01)
 
 **Core value:** A manager can run their entire team — roster to results — in one place, with stats flowing in automatically from SubTime CSV exports and available to players without extra work.
-**Current focus:** Milestone v2.5 complete — GCP Cloud Run deployment live at custom domains
+**Current focus:** v2.6 — Phase 39 (Developer Documentation)
 
 ---
 
 ## Current Position
 
-Phase: Not started (defining requirements)
+Phase: 39 of 41 (Developer Documentation)
 Plan: —
-Status: Defining requirements
-Last activity: 2026-06-02 — Milestone v2.6 started
+Status: Ready to plan
+Last activity: 2026-06-03 — v2.6 roadmap created (3 phases, 13 requirements mapped)
+
+Progress: [░░░░░░░░░░] 0%
+
+---
 
 ## Open Blockers
 
@@ -39,30 +43,18 @@ Last activity: 2026-06-02 — Milestone v2.6 started
 
 ## Accumulated Context
 
-- App deployed to Railway: frontend at custom domain, backend at api.* domain, Postgres 16 plugin
-- GitHub Actions CI/CD: 3-job workflow (test-backend ‖ test-frontend → deploy); Railway auto-deploy disabled
-- 37 Testcontainers ITs pass; docker-java api.version=1.40 in docker-java.properties
+- App deployed to Railway (primary) and GCP Cloud Run (alternative) with custom domains on both
+- Cloud Run: backend at api.riverbendfc.futbold.example-project-000000.co, frontend at riverbendfc.futbold.example-project-000000.co
+- ci-cloudrun.yml: workflow_dispatch only (not push-triggered — independent of Railway ci.yml)
 - 11 Flyway migrations applied (V1–V11); next migration is V12
-- Spring Security: session-based auth, JSESSIONID, 7-day timeout, BCrypt credentials from env vars
-- Player photos stored in Cloudflare R2 (Phase 27); falls back to local filesystem
-- CardsPage at /cards: 1/2/3-col responsive grid, sticky shared filter bar (top-16 z-10), max-w-[357px] card cap
-- AppNav globally sticky (sticky top-0 z-20) — filter bar docks flush below at all breakpoints (Phase 33)
-- PlayerTradingCard: photo 176px, stats icons 20px, numbers text-2xl, labels text-sm, box py-3; badge 18/15px (Phase 34)
-- PlayerTradingCard supports controlled mode (controlledTab/controlledSeason/controlledTournamentId props) for grid use (Phase 32)
-- PlayerTradingCard BUG-03/04/05 fixed in Phase 35: token discriminant in queryKey, enabled guard on secondary queries, opacity-50 dim on isFetching
-- GCP bootstrapped (Phase 36): APIs enabled, WIF ACTIVE (github-pool/github-provider → jaimegag/futbold), Artifact Registry DOCKER repo, Cloud SQL futbold-db RUNNABLE (futbold DB + user, password out-of-band)
-- postgres-socket-factory:1.25.1 in pom.xml; JDBC URL for Phase 37: `jdbc:postgresql:///futbold?cloudSqlInstance=example-project-000000:us-central1:futbold-db&socketFactory=com.google.cloud.sql.postgres.SocketFactory`
-- VITE_* vars baked at Docker build time — cannot come from Secret Manager (must be passed as build args)
-- example-project-000000.co domain verified in Google Search Console (Phase 36 Task 3)
-- GCP domain mappings use `gcloud beta run domain-mappings` (non-beta fails with "unrecognized arguments: --region") — D-06
-- VITE_TEAM_LOGO_URL in GitHub Actions must be the full Cloudinary URL, not /logo.jpeg (which is local-dev only, not in git)
-- Cloud Run custom domains live: frontend at riverbendfc.futbold.example-project-000000.co, backend at api.riverbendfc.futbold.example-project-000000.co
-- ci-cloudrun.yml workflow operational: workflow_dispatch rebuilds + redeploys both services via WIF
+- PlayerTradingCard: photo 176px, stats icons 20px, numbers text-2xl, badge 18/15px; token in queryKey; enabled guard; isFetching dim
+- CardsPage: 1/2/3-col grid, sticky filter bar top-16 z-10, max-w-[357px] card cap
+- Phase 40 uses /gsd:sketch skill to build throwaway HTML mockup — design must be approved before Phase 41
 
 ---
 
 ## Session Continuity
 
-Last session: 2026-06-01T04:15:00.000Z
-Stopped at: Milestone v2.5 archived — tag v2.5 pushed to remote
-Resume with: /gsd:new-milestone to start v3.0 planning
+Last session: 2026-06-03
+Stopped at: Roadmap created — 3 phases (39-41), 13/13 requirements mapped
+Resume with: /gsd:plan-phase 39

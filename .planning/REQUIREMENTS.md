@@ -53,25 +53,25 @@ README split:
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| DOC-01 | TBD | Pending |
-| DOC-02 | TBD | Pending |
-| DOC-03 | TBD | Pending |
-| DOC-04 | TBD | Pending |
-| DOC-05 | TBD | Pending |
-| DOC-06 | TBD | Pending |
-| DOC-07 | TBD | Pending |
-| DOC-08 | TBD | Pending |
-| CARD-11 | TBD | Pending |
-| CARD-12 | TBD | Pending |
-| CARD-13 | TBD | Pending |
-| CARD-14 | TBD | Pending |
-| CARD-15 | TBD | Pending |
+| DOC-01 | Phase 39 | Pending |
+| DOC-02 | Phase 39 | Pending |
+| DOC-03 | Phase 39 | Pending |
+| DOC-04 | Phase 39 | Pending |
+| DOC-05 | Phase 39 | Pending |
+| DOC-06 | Phase 39 | Pending |
+| DOC-07 | Phase 39 | Pending |
+| DOC-08 | Phase 39 | Pending |
+| CARD-15 | Phase 40 | Pending |
+| CARD-11 | Phase 41 | Pending |
+| CARD-12 | Phase 41 | Pending |
+| CARD-13 | Phase 41 | Pending |
+| CARD-14 | Phase 41 | Pending |
 
 **Coverage:**
 - v2.6 requirements: 13 total
-- Mapped to phases: 0 (pending roadmap)
-- Unmapped: 13 ⚠️
+- Mapped to phases: 13 (100%)
+- Unmapped: 0
 
 ---
 *Requirements defined: 2026-06-02*
-*Last updated: 2026-06-02 after initial definition*
+*Last updated: 2026-06-03 after roadmap creation (phases 39-41 assigned)*

@@ -1,6 +1,6 @@
 # Roadmap: Futbold
 
-**Updated:** 2026-06-01
+**Updated:** 2026-06-03
 
 ---
 
@@ -20,6 +20,7 @@
 - ✅ **v2.3 Mobile UX & Cards Grid** — Phases 30–32 (shipped 2026-04-27)
 - ✅ **v2.4 Cards UI Polish** — Phases 33–34 (shipped 2026-05-04)
 - ✅ **v2.5 Cloud Run & Bug Fixes** — Phases 35–38 (shipped 2026-06-01)
+- 🚧 **v2.6 Documentation & Card Redesign** — Phases 39–41 (in progress)
 
 ---
 
@@ -218,6 +219,53 @@ See `.planning/milestones/v2.5-ROADMAP.md` for full phase details.
 
 </details>
 
+### 🚧 v2.6 Documentation & Card Redesign (In Progress)
+
+**Milestone Goal:** Make the app easier to onboard and operate by adding developer docs, and give the player trading card a significantly better visual design.
+
+## Phase Details
+
+### Phase 39: Developer Documentation
+**Goal**: A developer can onboard to local dev and understand all production configuration by reading the READMEs alone
+**Depends on**: Nothing (first phase of v2.6)
+**Requirements**: DOC-01, DOC-02, DOC-03, DOC-04, DOC-05, DOC-06, DOC-07, DOC-08
+**Success Criteria** (what must be TRUE):
+  1. A developer with no prior context can follow the root README to run the app locally — both the no-Docker path (Homebrew Postgres + dev servers) and the Docker path (docker-compose)
+  2. The root README lists every local config file (`.env`, `frontend/.env.local`), explains each file's purpose, and points to `.env.example` as the copy-and-fill-in template
+  3. `frontend/README` contains a complete env var table for both Railway and GCP Cloud Run — a developer knows what to set and where
+  4. `backend/README` contains a complete env var table covering both platforms, plus the full GCP Cloud Run manual setup procedure (bootstrap script, Secret Manager, domain verification, what CI/CD handles)
+**Plans**: TBD
+
+### Phase 40: Card Design Exploration
+**Goal**: A human-approved card design direction exists as a throwaway HTML mockup before any React code is touched
+**Depends on**: Phase 39
+**Requirements**: CARD-15
+**Success Criteria** (what must be TRUE):
+  1. A self-contained HTML file renders the card design in a browser with the new color palette, no SVG wave, and a frosted-glass stats section
+  2. The design direction has been reviewed and approved by the user before Phase 41 begins
+  3. The mockup captures the `VITE_CARD_TEMPLATE_URL` background image concept — demonstrating both the image-present and fallback-to-gradient states
+**Plans**: TBD
+**UI hint**: yes
+
+### Phase 41: Card React Implementation
+**Goal**: PlayerTradingCard renders the approved design in the live app with no visual regressions on existing card consumers
+**Depends on**: Phase 40
+**Requirements**: CARD-11, CARD-12, CARD-13, CARD-14
+**Success Criteria** (what must be TRUE):
+  1. The card uses the background image from `VITE_CARD_TEMPLATE_URL` when the env var is set, and falls back cleanly to a gradient when it is not
+  2. The SVG wave divider is gone; the stats section renders with a frosted-glass treatment (backdrop-blur + semi-transparent dark panel) that is legible against any background
+  3. Player name and jersey number have text shadow and remain readable over any background image content
+  4. The new color palette (dark-base + accent) is applied consistently to border, panel background, and accent elements — the flat red gradient is gone
+  5. The card looks correct in all three consumers: `/players/:id` (self-managed mode), `/cards` grid (controlled mode), and the public `/p/:token` view
+**Plans**: TBD
+**UI hint**: yes
+
+## Phases
+
+- [ ] **Phase 39: Developer Documentation** - Write root, backend, and frontend READMEs covering local dev, env vars, and GCP Cloud Run setup
+- [ ] **Phase 40: Card Design Exploration** - Build and approve a throwaway HTML mockup validating the new card design direction
+- [ ] **Phase 41: Card React Implementation** - Implement the approved design in PlayerTradingCard.tsx
+
 ## Progress
 
 | Phase | Milestone | Plans | Status | Completed |
@@ -261,6 +309,9 @@ See `.planning/milestones/v2.5-ROADMAP.md` for full phase details.
 | 36 — GCP Bootstrap | v2.5 | 2/2 | ✓ Complete | 2026-05-21 |
 | 37 — Cloud Run Deployment | v2.5 | 3/3 | ✓ Complete | 2026-05-28 |
 | 38 — Custom Domains & CI/CD | v2.5 | 2/2 | ✓ Complete | 2026-06-01 |
+| 39 — Developer Documentation | v2.6 | 0/TBD | Not started | - |
+| 40 — Card Design Exploration | v2.6 | 0/TBD | Not started | - |
+| 41 — Card React Implementation | v2.6 | 0/TBD | Not started | - |
 
 ---
 *Roadmap created: 2026-02-27*
@@ -278,3 +329,4 @@ See `.planning/milestones/v2.5-ROADMAP.md` for full phase details.
 *v2.3 archived: 2026-04-27*
 *v2.4 archived: 2026-05-04*
 *v2.5 archived: 2026-06-01*
+*v2.6 roadmap created: 2026-06-03*

@@ -3,15 +3,15 @@ gsd_state_version: 1.0
 milestone: v2.6
 milestone_name: Documentation & Card Redesign
 status: executing
-stopped_at: Phase 39 context gathered
-last_updated: "2026-06-06T04:26:09.673Z"
-last_activity: 2026-06-06 -- Phase 39 planning complete
+stopped_at: Phase 39 Plan 01 complete
+last_updated: "2026-06-06"
+last_activity: 2026-06-06 -- Phase 39 Plan 01 complete (env file consolidation)
 progress:
   total_phases: 3
   completed_phases: 0
   total_plans: 4
-  completed_plans: 0
-  percent: 0
+  completed_plans: 1
+  percent: 25
 ---
 
 # Project State: Futbold
@@ -28,17 +28,22 @@ See: .planning/PROJECT.md (updated 2026-06-01)
 ## Current Position
 
 Phase: 39 of 41 (Developer Documentation)
-Plan: —
-Status: Ready to execute
-Last activity: 2026-06-06 -- Phase 39 planning complete
+Plan: 01 of 04 COMPLETE — env file consolidation
+Status: Executing — Plan 02 next
+Last activity: 2026-06-06 -- Phase 39 Plan 01 complete (env file consolidation)
 
-Progress: [░░░░░░░░░░] 0%
+Progress: [##░░░░░░░░] 25%
 
 ---
 
 ## Open Blockers
 
 (none)
+
+## Decisions
+
+- Phase 39 Plan 01: frontend/.env.example is the canonical onboarding template for VITE_ env vars (root .env.example deleted)
+- Phase 39 Plan 01: docker-compose.yml NOT modified — Docker Compose v5.1.1 rejects top-level env_file key; --env-file CLI flag is the mechanism: `docker compose --env-file frontend/.env.local up --build`
 
 ---
 
@@ -56,6 +61,6 @@ Progress: [░░░░░░░░░░] 0%
 
 ## Session Continuity
 
-Last session: 2026-06-06T03:31:40.625Z
-Stopped at: Phase 39 context gathered
-Resume with: /gsd:plan-phase 39
+Last session: 2026-06-06
+Stopped at: Phase 39 Plan 01 complete
+Resume with: /gsd:execute-phase 39 (Plan 02 — root README)

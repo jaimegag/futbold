@@ -1,6 +1,6 @@
 # Roadmap: Futbold
 
-**Updated:** 2026-06-03
+**Updated:** 2026-06-05
 
 ---
 
@@ -231,10 +231,15 @@ See `.planning/milestones/v2.5-ROADMAP.md` for full phase details.
 **Requirements**: DOC-01, DOC-02, DOC-03, DOC-04, DOC-05, DOC-06, DOC-07, DOC-08
 **Success Criteria** (what must be TRUE):
   1. A developer with no prior context can follow the root README to run the app locally — both the no-Docker path (Homebrew Postgres + dev servers) and the Docker path (docker-compose)
-  2. The root README lists every local config file (`.env`, `frontend/.env.local`), explains each file's purpose, and points to `.env.example` as the copy-and-fill-in template
+  2. The root README lists every local config file, explains each file's purpose, and points to `frontend/.env.example` as the copy-and-fill-in template
   3. `frontend/README` contains a complete env var table for both Railway and GCP Cloud Run — a developer knows what to set and where
   4. `backend/README` contains a complete env var table covering both platforms, plus the full GCP Cloud Run manual setup procedure (bootstrap script, Secret Manager, domain verification, what CI/CD handles)
-**Plans**: TBD
+**Plans**: 4 plans
+Plans:
+- [ ] 39-01-PLAN.md — Consolidate env files: create frontend/.env.example, wire docker-compose to it, delete root .env and root .env.example
+- [ ] 39-02-PLAN.md — Extend root README: add Configuration section, fix Option A and Option B steps, add Deploy to GCP Cloud Run section
+- [ ] 39-03-PLAN.md — Rewrite frontend/README.md with Railway and GCP Cloud Run env var tables plus Development section
+- [ ] 39-04-PLAN.md — Create backend/README.md with unified env var table and script-first GCP Cloud Run runbook
 
 ### Phase 40: Card Design Exploration
 **Goal**: A human-approved card design direction exists as a throwaway HTML mockup before any React code is touched
@@ -309,7 +314,7 @@ See `.planning/milestones/v2.5-ROADMAP.md` for full phase details.
 | 36 — GCP Bootstrap | v2.5 | 2/2 | ✓ Complete | 2026-05-21 |
 | 37 — Cloud Run Deployment | v2.5 | 3/3 | ✓ Complete | 2026-05-28 |
 | 38 — Custom Domains & CI/CD | v2.5 | 2/2 | ✓ Complete | 2026-06-01 |
-| 39 — Developer Documentation | v2.6 | 0/TBD | Not started | - |
+| 39 — Developer Documentation | v2.6 | 0/4 | Planned | - |
 | 40 — Card Design Exploration | v2.6 | 0/TBD | Not started | - |
 | 41 — Card React Implementation | v2.6 | 0/TBD | Not started | - |
 
@@ -330,3 +335,4 @@ See `.planning/milestones/v2.5-ROADMAP.md` for full phase details.
 *v2.4 archived: 2026-05-04*
 *v2.5 archived: 2026-06-01*
 *v2.6 roadmap created: 2026-06-03*
+*Phase 39 planned: 2026-06-05*

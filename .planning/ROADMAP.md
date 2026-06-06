@@ -241,7 +241,7 @@ See `.planning/milestones/v2.5-ROADMAP.md` for full phase details.
 Plans:
 **Wave 1**
 
-- [x] 39-01-PLAN.md — Consolidate env files: create frontend/.env.example, wire docker-compose to it, delete root .env and root .env.example
+- [ ] 39-01-PLAN.md — Consolidate env files: create frontend/.env.example, wire docker-compose to it, delete root .env and root .env.example
 
 **Wave 2** *(blocked on Wave 1 completion)*
 

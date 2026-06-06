@@ -43,6 +43,23 @@ The backend is a Spring Boot 3 REST API backed by PostgreSQL 16. The frontend is
 
 > For local development without Docker, you also need **PostgreSQL 16** (e.g. via Homebrew: `brew install postgresql@16`).
 
+## Configuration
+
+All local configuration lives in a single file: `frontend/.env.local`. Copy the template and fill in your team's values:
+
+```bash
+cp frontend/.env.example frontend/.env.local
+```
+
+Then edit `frontend/.env.local`:
+
+| Variable | Description |
+|----------|-------------|
+| `VITE_TEAM_NAME` | Display name shown in the app header, login page, and trading cards |
+| `VITE_TEAM_LOGO_URL` | Path to your team logo (e.g. `/logo.jpeg` — place the file at `frontend/public/logo.jpeg`) |
+
+This same file is used by both local run paths: docker-compose reads it via `--env-file` (Option A), and the Vite dev server reads it natively (Option B).
+
 ## Run Locally
 
 ### Option A — Full stack with Docker Compose (recommended)
@@ -53,15 +70,15 @@ The backend is a Spring Boot 3 REST API backed by PostgreSQL 16. The frontend is
    cd futbold
    ```
 
-2. Create `frontend/.env.local` to configure team branding:
+2. Set up team branding:
    ```bash
-   VITE_TEAM_NAME=My Team Name
-   VITE_TEAM_LOGO_URL=/logo.jpeg   # place your logo at frontend/public/logo.jpeg
+   cp frontend/.env.example frontend/.env.local
+   # Edit VITE_TEAM_NAME and VITE_TEAM_LOGO_URL in frontend/.env.local
    ```
 
 3. Start everything:
    ```bash
-   docker compose up --build
+   docker compose --env-file frontend/.env.local up --build
    ```
 
 4. Open [http://localhost](http://localhost) in your browser.
@@ -70,9 +87,12 @@ The stack starts in order: Postgres → backend (port 8080) → frontend (port 8
 
 ### Option B — Backend + frontend separately (dev mode)
 
-1. Start Postgres (Homebrew):
+1. Start Postgres (Homebrew) and create the local database:
    ```bash
    brew services start postgresql@16
+   psql postgres -c "CREATE DATABASE futbold;"
+   psql postgres -c "CREATE USER futbold WITH PASSWORD 'futbold';"
+   psql postgres -c "GRANT ALL ON DATABASE futbold TO futbold;"
    ```
 
 2. Run the backend:
@@ -84,7 +104,7 @@ The stack starts in order: Postgres → backend (port 8080) → frontend (port 8
 3. Run the frontend dev server:
    ```bash
    cd frontend
-   cp .env.local.example .env.local   # then edit VITE_TEAM_NAME and VITE_TEAM_LOGO_URL
+   cp .env.example .env.local   # then edit VITE_TEAM_NAME and VITE_TEAM_LOGO_URL
    npm install
    npm run dev
    ```
@@ -102,6 +122,16 @@ See **[docs/RAILWAY-SETUP.md](docs/RAILWAY-SETUP.md)** for the full step-by-step
 - Configuring backend and frontend services with environment variables
 - Setting up custom domains (frontend + `api.*`)
 - Connecting GitHub Actions for CI/CD (automated test → deploy on push to `main`)
+
+## Deploy to GCP Cloud Run
+
+Futbold also runs as an alternative production deployment on Google Cloud Run, backed by Cloud SQL (Postgres 16). The frontend serves from Cloud Run, the backend connects to Cloud SQL via the Cloud SQL Auth Proxy, and CI/CD is via a manual GitHub Actions workflow (`.github/workflows/ci-cloudrun.yml`).
+
+See **[backend/README.md](backend/README.md)** for the full runbook, which covers:
+- Running `bash scripts/bootstrap-gcp.sh` to provision APIs, service accounts, Workload Identity Federation, Artifact Registry, and a Cloud SQL instance
+- Creating Secret Manager secrets and populating them with production values
+- Verifying domain ownership and mapping custom domains (`api.*` for the backend, root for the frontend)
+- First deploy via `scripts/deploy-cloudrun.sh` and subsequent deploys via the `Cloud Run CI/CD` workflow
 
 ## Built with GSD
 

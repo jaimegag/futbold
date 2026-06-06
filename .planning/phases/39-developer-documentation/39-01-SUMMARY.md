@@ -7,61 +7,79 @@ tags: [env-config, docker-compose, vite, documentation]
 requires: []
 provides:
   - "frontend/.env.example onboarding template with VITE_TEAM_NAME and VITE_TEAM_LOGO_URL placeholders"
+  - "Root .env.example deleted — frontend/.env.example is now the single onboarding template"
 affects:
-  - "39-02 (root README references frontend/.env.example)"
+  - "39-02 (root README must document: docker compose --env-file frontend/.env.local up --build)"
+  - "39-03 (frontend README should reference --env-file frontend/.env.local)"
 
 tech-stack:
   added: []
   patterns:
-    - "frontend/.env.example as onboarding template — developer copies to frontend/.env.local"
+    - "frontend/.env.example as canonical onboarding template — developer copies to frontend/.env.local"
+    - "docker compose --env-file frontend/.env.local up --build is the local docker-compose run command"
 
 key-files:
   created:
     - frontend/.env.example
   modified: []
+  deleted:
+    - .env.example
 
 key-decisions:
   - "frontend/.env.example uses VITE_TEAM_NAME=My Team Name and VITE_TEAM_LOGO_URL=/logo.jpeg as placeholder values (per D-07)"
-  - "top-level env_file not supported by Docker Compose v5.1.1 — Plan 01 Task 2 blocked; docker-compose.yml not modified"
+  - "docker-compose.yml NOT modified — top-level env_file not supported by Docker Compose v5.1.1; --env-file CLI flag is the mechanism (user decision)"
+  - "docker-compose.yml ${VITE_TEAM_NAME:-} / ${VITE_TEAM_LOGO_URL:-} build args continue to work via: docker compose --env-file frontend/.env.local up --build"
 
 patterns-established:
   - "frontend/.env.example is the canonical onboarding template for VITE_ env vars"
+  - "docker compose --env-file frontend/.env.local up --build is the standard local run command"
 
 requirements-completed: []
+requirements-partial:
+  - "DOC-05 (frontend/.env.example artifact created — Plan 03 completes the requirement by writing the frontend README)"
 
-duration: 15min
+duration: 20min
 completed: 2026-06-06
 ---
 
 # Phase 39 Plan 01: Env File Consolidation Summary
 
-**frontend/.env.example created with VITE_TEAM_NAME and VITE_TEAM_LOGO_URL onboarding template; docker-compose.yml top-level env_file blocked — Docker Compose v5.1.1 does not support top-level `env_file` key (Rule 4 architectural blocker)**
+**frontend/.env.example created as canonical onboarding template; root .env.example deleted; docker-compose.yml unchanged — --env-file CLI flag resolves VITE_ build args from frontend/.env.local**
 
 ## Performance
 
-- **Duration:** ~15 min
+- **Duration:** ~20 min (across two agent sessions)
 - **Started:** 2026-06-06T05:00:00Z
-- **Completed:** 2026-06-06T05:17:15Z
-- **Tasks:** 1 of 3 completed (2 blocked, see below)
-- **Files modified:** 1
+- **Completed:** 2026-06-06
+- **Tasks:** 3 of 3 complete
+- **Files created:** 1 (`frontend/.env.example`)
+- **Files deleted:** 1 (`.env.example`)
+- **Files modified:** 0
 
 ## Accomplishments
+
 - `frontend/.env.example` created with two VITE_ placeholder entries and inline onboarding comments
 - Header comment directs developer to copy to `frontend/.env.local`
 - File contains no non-VITE_ vars and no `VITE_CARD_TEMPLATE_URL` (per D-08)
+- Root `.env.example` deleted — superseded by `frontend/.env.example`
+- Root `.env` was already absent (gitignored, never tracked)
+- `docker-compose.yml` left unchanged — `${VITE_TEAM_NAME:-}` / `${VITE_TEAM_LOGO_URL:-}` interpolations already in place; resolved via `--env-file` CLI flag
 
 ## Task Commits
 
-1. **Task 1: Create frontend/.env.example** - `8ee214d` (feat)
-2. **Task 2: docker-compose.yml top-level env_file** - BLOCKED (see Rule 4 below)
-3. **Task 3: Remove root .env and .env.example** - NOT STARTED (depends on Task 2)
+| Task | Name | Commit | Files |
+|------|------|--------|-------|
+| 1 | Create frontend/.env.example | `8ee214d` | frontend/.env.example (created) |
+| 2 | docker-compose.yml (no-op) | — | docker-compose.yml NOT changed (user decision: --env-file flag approach) |
+| 3 | Remove root .env.example | `637e915` | .env.example (deleted) |
 
-**Plan metadata:** (see below — committed after SUMMARY)
+## Files Created/Modified/Deleted
 
-## Files Created/Modified
-- `frontend/.env.example` — Onboarding template: `cp frontend/.env.example frontend/.env.local`, two VITE_ vars with inline comments
+- `frontend/.env.example` (CREATED) — Onboarding template: copy to `frontend/.env.local`, two VITE_ vars with inline comments
+- `.env.example` (DELETED) — Removed from root; VITE_ vars now in `frontend/.env.example`
 
-## Final frontend/.env.example contents (for downstream Plan 02 reference)
+## Final frontend/.env.example contents (for downstream Plan 02/03 reference)
+
 ```
 # Team branding — copy to frontend/.env.local and fill in your values.
 # Both Docker (docker-compose) and the Vite dev server read from frontend/.env.local.
@@ -77,70 +95,62 @@ VITE_TEAM_NAME=My Team Name
 VITE_TEAM_LOGO_URL=/logo.jpeg
 ```
 
-## Decisions Made
-- Created `frontend/.env.example` per D-07 with exact prescribed placeholder values
-- Did NOT modify `docker-compose.yml` or delete root files — blocked by architectural issue (see below)
+## docker-compose.yml Status (for downstream Plans 02 and 03)
+
+`docker-compose.yml` was NOT changed. The `${VITE_TEAM_NAME:-}` and `${VITE_TEAM_LOGO_URL:-}` build args under `services.frontend.build.args` continue to work via the `--env-file` CLI flag:
+
+```
+docker compose --env-file frontend/.env.local up --build
+```
+
+**Critical notes for Plan 02 (root README) and Plan 03 (frontend README):**
+- The standard local docker-compose run command is `docker compose --env-file frontend/.env.local up --build`
+- Without `--env-file frontend/.env.local`, the VITE_ build args resolve to empty strings (acceptable for basic runs but team branding will not appear)
+- `frontend/.env.local` is the single source of truth for VITE_ vars (both docker-compose and Vite dev server)
+- Developers copy `frontend/.env.example` to `frontend/.env.local` as the onboarding step
+- There is NO root `.env` in the repo and NO root `.env.example`
 
 ## Deviations from Plan
 
-### Rule 4 Blocker — Docker Compose v5.1.1 Does Not Support Top-Level `env_file`
+### Rule 4 Blocker (Resolved by User) — Docker Compose v5.1.1 Does Not Support Top-Level `env_file`
 
-**Found during:** Task 2 (Add top-level env_file to docker-compose.yml)
+**Found during:** Task 2 (first agent session)
+**Resolution:** User provided architectural decision to use `--env-file` CLI flag approach
 
-**Issue:** The plan specifies adding `env_file: ./frontend/.env.local` as a TOP-LEVEL key in `docker-compose.yml` (sibling of `services:` and `volumes:`), citing it as a "modern Docker Compose feature (v2.24+)". However, Docker Compose v5.1.1 (currently installed) **rejects this key** during validation:
-
+**Issue:** The plan specified adding `env_file: ./frontend/.env.local` as a top-level key in `docker-compose.yml`. Docker Compose v5.1.1 rejects this key:
 ```
 validating docker-compose.yml: additional properties 'env_file' not allowed
 ```
 
-This was confirmed by testing multiple compose file variants — the top-level `env_file` key is not in Docker Compose v5's JSON schema, even though it was discussed as a planned v2.24+ feature in the Compose Specification.
+**User decision:** Use `--env-file frontend/.env.local` CLI flag approach (Option A from blocker report):
+- `docker-compose.yml` requires NO changes
+- Developers run: `docker compose --env-file frontend/.env.local up --build`
+- The `${VITE_TEAM_NAME:-}` / `${VITE_TEAM_LOGO_URL:-}` interpolations already in the file continue to work via the CLI flag
 
-**What does work:**
-1. **Standard root `.env` auto-loading** — Docker Compose automatically loads `.env` from the project root for variable substitution. The current docker-compose.yml already works this way when a root `.env` exists.
-2. **`--env-file frontend/.env.local` CLI flag** — `docker compose --env-file frontend/.env.local up` correctly resolves `${VITE_TEAM_NAME:-}` from `frontend/.env.local`. Verified working.
-3. **`COMPOSE_ENV_FILES` environment variable** — `COMPOSE_ENV_FILES=frontend/.env.local docker compose up` also works but is less ergonomic.
+**Impact on Task 3:** Task 3 (delete root `.env.example`) proceeded as planned — it doesn't depend on docker-compose.yml being modified.
 
-**Blocked tasks:**
-- Task 2: `docker-compose.yml` not modified (top-level `env_file` fails validation)
-- Task 3: Root `.env.example` not deleted (dependent on Task 2 being resolved)
-- Root `.env` does not exist in repo (gitignored) so nothing to delete there
+**Tracking:** `[Rule 4 - Architectural] docker-compose.yml top-level env_file not supported in v5.1.1 — user selected --env-file CLI flag approach`
 
-**Decision required:** Choose one of the following approaches:
+## Known Stubs
 
-| Option | Change | Developer Run Command | Pros | Cons |
-|--------|--------|----------------------|------|------|
-| A. `--env-file` flag | Update run commands in README | `docker compose --env-file frontend/.env.local up` | Works with v5; explicit | Changes documented run command |
-| B. Keep root `.env` symlink | `ln -s frontend/.env.local .env` in README setup | `docker compose up` (unchanged) | No run command change | Two files exist (symlink); unusual pattern |
-| C. Keep root `.env.example`, no docker-compose change | Revert D-05, D-06 scope | `docker compose up` (unchanged) | No change needed | Root `.env.example` stays; does not eliminate the duplication D-05 intended to fix |
-| D. Use `COMPOSE_ENV_FILES` env var | Document in README | `COMPOSE_ENV_FILES=frontend/.env.local docker compose up` | Configurable | Requires shell env var; verbose |
+None.
 
-**Recommended:** Option A (`--env-file` flag) — explicit, works with any Docker Compose version, and the README update (Plan 02) can document it cleanly as `docker compose --env-file frontend/.env.local up`. Task 3 (delete root `.env.example`) can proceed once Option A is confirmed since it doesn't depend on docker-compose.yml working first.
+## Threat Flags
 
-**Note on root `.env`:** The root `.env` file is gitignored and does not currently exist in the worktree. The root `.env.example` exists and is tracked. Task 3 would delete only `.env.example` (the tracked file); `.env` is already absent from the worktree.
-
-## Issues Encountered
-- Docker Compose v5.1.1 validation does not accept top-level `env_file` key despite it being discussed in Compose Specification planning. The exact compose feature specified in the plan is not available in the installed tool version.
-
-## User Setup Required
-None for Task 1. Tasks 2 and 3 require resolution of the Rule 4 blocker above.
-
-## Next Phase Readiness
-- `frontend/.env.example` is complete and ready for Plan 02 README to reference
-- Tasks 2 (docker-compose.yml update) and 3 (delete root .env.example) are blocked pending architectural decision
-- Plan 02 (root README) can proceed with Option A already chosen in its documentation if user selects Option A
+None — no new network endpoints, auth paths, or trust boundary changes. `frontend/.env.example` is a documentation file only.
 
 ---
-*Phase: 39-developer-documentation*
-*Completed: 2026-06-06 (partial — 1/3 tasks)*
 
 ## Self-Check
 
 ### Files exist:
 - `frontend/.env.example`: FOUND
-- `docker-compose.yml`: unchanged (top-level env_file NOT added — blocked)
-- `.env.example`: still exists at root (Task 3 not executed)
+- Root `.env.example`: ABSENT (deleted, as intended)
+- Root `.env`: ABSENT (gitignored, was already absent)
+- `docker-compose.yml`: unchanged (no env_file key added)
 
 ### Commits exist:
-- `8ee214d` (Task 1): FOUND
+- `8ee214d` (Task 1 — create frontend/.env.example): FOUND
+- `637e915` (Task 3 — delete root .env.example): FOUND
 
-## Self-Check: PARTIAL — Task 1 complete, Tasks 2-3 blocked by Rule 4
+## Self-Check: PASSED

@@ -119,7 +119,9 @@ The default manager credentials are `admin` / `admin`. To change them, set `MANA
 
 ## Deploy to Railway
 
-See **[docs/RAILWAY-SETUP.md](docs/RAILWAY-SETUP.md)** for the full step-by-step runbook covering:
+Futbold's primary production deployment runs on Railway. CI/CD is handled by a GitHub Actions workflow that tests and deploys on every push to `main`.
+
+See **[docs/RAILWAY-SETUP.md](docs/RAILWAY-SETUP.md)** for the full step-by-step runbook and **[frontend/README.md](frontend/README.md)** for frontend env vars. The runbook covers:
 - Creating the Railway project and Postgres plugin
 - Configuring backend and frontend services with environment variables
 - Setting up custom domains (frontend + `api.*`)
@@ -129,7 +131,7 @@ See **[docs/RAILWAY-SETUP.md](docs/RAILWAY-SETUP.md)** for the full step-by-step
 
 Futbold also runs as an alternative production deployment on Google Cloud Run, backed by Cloud SQL (Postgres 16). The frontend serves from Cloud Run, the backend connects to Cloud SQL via the Cloud SQL Auth Proxy, and CI/CD is via a manual GitHub Actions workflow (`.github/workflows/ci-cloudrun.yml`).
 
-See **[backend/README.md](backend/README.md)** for the full runbook, which covers:
+See **[backend/README.md](backend/README.md)** for the full runbook and **[frontend/README.md](frontend/README.md)** for frontend env vars. The runbook covers:
 - Running `bash scripts/bootstrap-gcp.sh` to provision APIs, service accounts, Workload Identity Federation, Artifact Registry, and a Cloud SQL instance
 - Creating Secret Manager secrets and populating them with production values
 - Verifying domain ownership and mapping custom domains (`api.*` for the backend, root for the frontend)

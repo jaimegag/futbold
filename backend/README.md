@@ -33,6 +33,10 @@ All backend env vars apply to both Railway and GCP Cloud Run unless otherwise no
 
 **R2 fallback behavior:** When the `R2_*` vars are unset, the backend persists uploaded photos to the local volume at `app.upload.dir` (`uploads/photos`). Production deployments should set all five R2 vars to use durable object storage. Omit them only for local-only testing or single-instance deploys where restart survival is not required.
 
+## Railway Setup
+
+See **[docs/RAILWAY-SETUP.md](../docs/RAILWAY-SETUP.md)** for the full step-by-step runbook. It covers creating the Railway project and Postgres plugin, configuring all backend env vars listed above, setting up custom domains, and connecting GitHub Actions for CI/CD (automated deploy on push to `main`).
+
 ## GCP Cloud Run Setup
 
 ### One-Time Bootstrap

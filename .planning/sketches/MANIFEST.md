@@ -14,4 +14,4 @@ Redesign the PlayerTradingCard from its current flat red gradient + yellow-gold 
 
 | # | Name | Design Question | Winner | Tags |
 |---|------|----------------|--------|------|
-| 001 | card-redesign | Does the dark maroon + silver palette with frosted-glass stats look right? | null | card, palette, frosted-glass, trading-card |
+| 001 | card-redesign | Does the dark maroon + silver palette with frosted-glass stats look right? | C — Silver Forward (platinum #b8b8c8, light frosted rgba(0,0,0,0.25), more image shows through) | card, palette, frosted-glass, trading-card |

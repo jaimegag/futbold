@@ -2,7 +2,7 @@
 sketch: 001
 name: card-redesign
 question: "Does the dark maroon + silver palette with frosted-glass stats look right?"
-winner: null
+winner: "C"
 tags: [card, palette, frosted-glass, trading-card]
 ---
 

@@ -35,14 +35,14 @@ Declared values (must be multiples of 4):
 |-------|-------|-------|
 | xs | 4px | Badge gap, stat-box inner gap (3px rounds to 4px grid) |
 | sm | 8px | Name block margin-bottom before stats panel; header padding |
-| md | 12px | Card content padding (all sides); name block padding (8px 10px) |
+| md | 12px | Card content padding (all sides); name block padding |
 | lg | 16px | n/a in card; used outside card in page context |
 | xl | 24px | n/a in card |
 | 2xl | 32px | Grid gap between cards (CardsPage, 3-col layout) |
 | 3xl | 64px | n/a in this phase |
 
 Exceptions:
-- Stat box padding: `8px 14px` (8px vertical — nearest grid-compliant substitute for sketch-derived 9px)
+- 12px (card content padding) — not in standard set; sketch-validated spacing between card edge and content column. Keep.
 - Photo zone: `176×176px` — fixed, not a spacing token
 
 **Source:** sketch-findings-futbold SKILL.md + trading-card-design.md (pre-validated)
@@ -164,6 +164,7 @@ The **photo zone (176×176px) is the primary visual focal point of the card.** A
 2. **Photo zone wrapper** — `flex: 1`, centers the 176×176px photo zone vertically
 3. **Name/positions block** — `rgba(69,10,10,0.65)` bg, `border-radius: 12px`, `margin-bottom: 8px`
    - Player name: `text-prominent` 20px/700 (or 15px/700 if >24 chars), white, `text-shadow`
+   - padding: `8px` (all sides)
    - Position badges: max 4, three-tier hierarchy (primary / secondary / tertiary)
 4. **Frosted stats panel** — `rgba(0,0,0,0.25)` + `blur(10px)`, `border-radius: 12px`
    - Three stat boxes: GLS, AST, GP
@@ -197,7 +198,7 @@ Badge border radius: `8px`.
 |----------|-------|
 | Border | `2px solid #b8b8c8` |
 | Border radius | `10px` |
-| Padding | `8px 14px` |
+| Padding | `8px 12px` |
 | Min-width | `56px` |
 | Value font (1–2 digit) | `text-stat` 25px / 800 / #fff / line-height: 1 |
 | Value font (3+ digits) | 19px / 800 / #fff / line-height: 1 (overflow rule under `text-stat`) |

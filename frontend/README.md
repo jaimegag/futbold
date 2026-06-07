@@ -1,73 +1,35 @@
-# React + TypeScript + Vite
+# Frontend
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+React 19 + Vite SPA, served by Nginx in production. This document covers production env vars (Railway and GCP Cloud Run) and local development commands. For local dev configuration see the [root README](../README.md).
 
-Currently, two official plugins are available:
+## Environment Variables
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+All `VITE_*` variables are **baked into the JS bundle at Docker build time** — they are passed as `--build-arg` to `frontend/Dockerfile`. Changing a value requires a rebuild and redeploy, not just a service restart.
 
-## React Compiler
+### Railway
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+| Variable | What it controls | Required | Where to set |
+|----------|-----------------|----------|--------------|
+| `VITE_API_URL` | Backend base URL the frontend calls (e.g. `https://api.<your-domain>`) | Yes | Railway → frontend service → Variables → Build-time |
+| `VITE_TEAM_NAME` | Display name shown in the app header, login page, and trading cards | Yes | Railway → frontend service → Variables → Build-time |
+| `VITE_TEAM_LOGO_URL` | Path to the team logo served by the frontend container (e.g. `/logo.jpeg` — place the file at `frontend/public/`) | No | Railway → frontend service → Variables → Build-time |
 
-## Expanding the ESLint configuration
+### GCP Cloud Run
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+| Variable | What it controls | Required | Where to set |
+|----------|-----------------|----------|--------------|
+| `VITE_API_URL` | Backend base URL (e.g. `https://api.<your-domain>`) | Yes | Hardcoded as a workflow-level env var in `.github/workflows/ci-cloudrun.yml`, or exported in shell before running `scripts/deploy-cloudrun.sh` manually |
+| `VITE_TEAM_NAME` | Display name shown in the app header, login page, and trading cards | Yes | GitHub Actions repository Variable `vars.VITE_TEAM_NAME` — the `ci-cloudrun.yml` workflow passes it as a Docker build-arg; or exported in shell when running `scripts/deploy-cloudrun.sh` |
+| `VITE_TEAM_LOGO_URL` | Path to the team logo served by the frontend container | No | GitHub Actions repository Variable `vars.VITE_TEAM_LOGO_URL` (same pattern as `VITE_TEAM_NAME`) |
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
+`VITE_*` vars are **not** in Secret Manager — they are public branding values baked at Docker build time, not runtime secrets.
 
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
+## Development
 
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+```bash
+npm install        # install dependencies (once after clone, or when package.json changes)
+npm run dev        # start the Vite dev server at http://localhost:5173 (reads frontend/.env.local, hot module reload)
+npm run build      # produce a production build under frontend/dist/ (what the Docker image serves via Nginx)
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
-
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
-
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-```
+For first-time local setup see the [root README → Configuration](../README.md#configuration).

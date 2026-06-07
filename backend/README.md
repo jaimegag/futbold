@@ -64,6 +64,8 @@ What the script does:
    CREATE DATABASE futbold;
    CREATE USER futbold WITH PASSWORD '<chosen-password>';
    GRANT ALL ON DATABASE futbold TO futbold;
+   \connect futbold
+   GRANT ALL ON SCHEMA public TO futbold;
    ```
 
 3. **Populate Secret Manager** with all required secrets:

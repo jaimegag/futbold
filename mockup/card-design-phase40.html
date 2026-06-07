@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Card Design Exploration — Phase 40</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --maroon-base: rgb(69,10,10);
+      --maroon-light: #8b1c1c;
+      --maroon-dark: #2d0606;
+      --silver-platinum: #b8b8c8;
+      --shadow-card: 0 20px 50px rgba(0,0,0,0.75), 0 4px 16px rgba(0,0,0,0.5);
+      --radius-xl: 16px;
+      --radius-lg: 12px;
+      --font-sans: system-ui, -apple-system, sans-serif;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background: #111111;
+      color: #ffffff;
+      min-height: 100vh;
+      padding: 40px 24px;
+    }
+
+    h1 {
+      text-align: center;
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      color: rgba(255,255,255,0.55);
+      text-transform: uppercase;
+      margin-bottom: 40px;
+    }
+
+    .card-stage {
+      display: flex;
+      gap: 48px;
+      justify-content: center;
+      align-items: flex-start;
+      flex-wrap: wrap;
+    }
+
+    .card-wrapper {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 11px;
+    }
+
+    .state-label {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: rgba(255,255,255,0.32);
+      border: 1px solid rgba(255,255,255,0.09);
+      padding: 3px 12px;
+      border-radius: 3px;
+    }
+
+    .card {
+      width: 357px;
+      height: 476px;
+      aspect-ratio: 3/4;
+      border-radius: var(--radius-xl);
+      overflow: hidden;
+      position: relative;
+      flex-shrink: 0;
+      border: 4px solid #b8b8c8;
+      box-shadow: var(--shadow-card);
+      transition: transform 0.25s ease;
+    }
+
+    .card:hover {
+      transform: translateY(-10px);
+    }
+
+    /* Layer 0: background */
+    .card-bg {
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+    }
+
+    /* Layer 1: legibility overlay (image card only) */
+    .card-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      background: linear-gradient(to top, rgba(0,0,0,0.64) 0%, rgba(0,0,0,0.22) 40%, rgba(0,0,0,0) 62%);
+    }
+
+    /* Layer 2: content */
+    .card-content {
+      position: relative;
+      z-index: 2;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      padding: 12px;
+    }
+
+    /* Header row */
+    .card-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      height: 52px;
+    }
+
+    .team-logo {
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      background: #ffffff;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .team-logo-inner {
+      font-size: 11px;
+      font-weight: 800;
+      color: #450a0a;
+      letter-spacing: -0.02em;
+    }
+
+    .jersey-number {
+      font-size: 19px;
+      font-weight: 800;
+      line-height: 1;
+      color: #b8b8c8;
+      text-shadow: 0 1px 8px rgba(0,0,0,0.8);
+    }
+
+    /* Photo zone */
+    .photo-zone-wrapper {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 2px 0;
+    }
+
+    .photo-zone {
+      width: 176px;
+      height: 176px;
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      border: 2px solid rgba(184,184,200,0.45);
+      flex-shrink: 0;
+      background: linear-gradient(140deg, #7f1d1d 0%, #3a0808 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .photo-initials {
+      font-size: 50px;
+      font-weight: 700;
+      color: rgba(255,255,255,0.82);
+    }
+
+    /* Name + positions block */
+    .name-block {
+      border-radius: var(--radius-lg);
+      padding: 8px;
+      margin-bottom: 8px;
+      background: rgba(69,10,10,0.65);
+    }
+
+    .player-name {
+      font-size: 20px;
+      font-weight: 700;
+      text-align: center;
+      color: #fff;
+      margin-bottom: 7px;
+      text-shadow: 0 1px 8px rgba(0,0,0,0.85);
+    }
+
+    .badge-row {
+      display: flex;
+      gap: 4px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .badge {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      border-radius: 8px;
+    }
+
+    .badge-primary {
+      background: #8b1c1c;
+      padding: 5px 9px;
+    }
+
+    .badge-secondary {
+      background: rgba(184,184,200,0.18);
+      padding: 4px 7px;
+    }
+
+    .badge-tertiary {
+      background: rgba(255,255,255,0.07);
+      padding: 4px 7px;
+    }
+
+    .badge-code-primary {
+      font-size: 17px;
+      font-weight: 700;
+      line-height: 1.1;
+      color: #b8b8c8;
+    }
+
+    .badge-code-secondary {
+      font-size: 14px;
+      font-weight: 700;
+      line-height: 1.1;
+      color: #b8b8c8;
+    }
+
+    .badge-code-tertiary {
+      font-size: 14px;
+      font-weight: 700;
+      line-height: 1.1;
+      color: rgba(255,255,255,0.4);
+    }
+
+    .badge-pct-primary {
+      font-size: 10px;
+      font-weight: 700;
+      line-height: 1.1;
+      color: rgba(184,184,200,0.68);
+    }
+
+    .badge-pct-secondary {
+      font-size: 10px;
+      font-weight: 700;
+      line-height: 1.1;
+      color: rgba(184,184,200,0.52);
+    }
+
+    .badge-pct-tertiary {
+      font-size: 10px;
+      font-weight: 700;
+      line-height: 1.1;
+      color: rgba(255,255,255,0.26);
+    }
+
+    /* Frosted stats panel */
+    .stats-panel {
+      border-radius: var(--radius-lg);
+      padding: 10px 6px;
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      background: rgba(0,0,0,0.25);
+      border-top: 1px solid rgba(184,184,200,0.12);
+    }
+
+    .stat-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+    }
+
+    .stat-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      border-radius: 10px;
+      padding: 8px 12px;
+      gap: 2px;
+      min-width: 56px;
+      border: 2px solid #b8b8c8;
+    }
+
+    .stat-value {
+      font-size: 25px;
+      font-weight: 800;
+      color: #fff;
+      line-height: 1;
+    }
+
+    .stat-label {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: #b8b8c8;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>Card Design Exploration — Phase 40</h1>
+
+  <div class="card-stage">
+
+    <!-- LEFT CARD: With background image -->
+    <div class="card-wrapper">
+      <div class="state-label">With background image</div>
+      <div class="card">
+
+        <!-- Layer 0: Stadium background (simulated via CSS gradients, no external URL) -->
+        <div class="card-bg" style="background:
+          linear-gradient(180deg, #1c1f3a 0%, #101425 28%, #091c09 60%, #040d04 100%),
+          radial-gradient(ellipse 200% 65% at 50% 118%, rgba(30,100,30,0.42) 0%, transparent 52%),
+          radial-gradient(ellipse 130% 55% at 14% 0%, rgba(220,165,60,0.14) 0%, transparent 44%),
+          radial-gradient(ellipse 130% 55% at 86% 0%, rgba(220,165,60,0.14) 0%, transparent 44%),
+          radial-gradient(ellipse 70% 40% at 50% 45%, rgba(40,80,40,0.10) 0%, transparent 60%);
+          background-size: cover;
+          background-position: center;">
+        </div>
+
+        <!-- Layer 1: Bottom-up legibility overlay (image state only, per D-06) -->
+        <div class="card-overlay"></div>
+
+        <!-- Layer 2: Content -->
+        <div class="card-content">
+
+          <!-- Header row -->
+          <div class="card-header">
+            <div class="team-logo">
+              <span class="team-logo-inner">FTB</span>
+            </div>
+            <span class="jersey-number">#9</span>
+          </div>
+
+          <!-- Photo zone -->
+          <div class="photo-zone-wrapper">
+            <div class="photo-zone">
+              <span class="photo-initials">MR</span>
+            </div>
+          </div>
+
+          <!-- Name + positions block (separate zone, not merged with stats, per D-10) -->
+          <div class="name-block">
+            <div class="player-name">Marco Rossi</div>
+            <div class="badge-row">
+              <!-- Primary badge -->
+              <div class="badge badge-primary">
+                <span class="badge-code-primary">CF</span>
+                <span class="badge-pct-primary">58%</span>
+              </div>
+              <!-- Secondary badge -->
+              <div class="badge badge-secondary">
+                <span class="badge-code-secondary">ST</span>
+                <span class="badge-pct-secondary">28%</span>
+              </div>
+              <!-- Tertiary badge -->
+              <div class="badge badge-tertiary">
+                <span class="badge-code-tertiary">RW</span>
+                <span class="badge-pct-tertiary">14%</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Frosted stats panel (per D-09 no SVG wave, D-10 stats only, D-12 medium opacity) -->
+          <div class="stats-panel">
+
+            <!-- GLS -->
+            <div class="stat-item">
+              <div class="stat-box">
+                <span class="stat-value">12</span>
+                <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="#b8b8c8"
+                     stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="8" cy="8" r="5.5"/>
+                  <polygon points="8,5.5 10,6.8 9.2,9 6.8,9 6,6.8" stroke-width="1"/>
+                  <line x1="8" y1="2.5" x2="8" y2="5.5"/>
+                  <line x1="13.5" y1="8" x2="10" y2="6.8"/>
+                  <line x1="11.2" y1="12.8" x2="9.2" y2="9"/>
+                  <line x1="4.8" y1="12.8" x2="6.8" y2="9"/>
+                  <line x1="2.5" y1="8" x2="6" y2="6.8"/>
+                </svg>
+              </div>
+              <span class="stat-label">GLS</span>
+            </div>
+
+            <!-- AST -->
+            <div class="stat-item">
+              <div class="stat-box">
+                <span class="stat-value">7</span>
+                <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="#b8b8c8"
+                     stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M9 2L5 8h4l-2 6 6-8H9l2-4z"/>
+                </svg>
+              </div>
+              <span class="stat-label">AST</span>
+            </div>
+
+            <!-- GP -->
+            <div class="stat-item">
+              <div class="stat-box">
+                <span class="stat-value">24</span>
+                <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="#b8b8c8"
+                     stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="8" cy="5" r="2.5"/>
+                  <path d="M3 14c0-2.8 2.2-5 5-5s5 2.2 5 5"/>
+                </svg>
+              </div>
+              <span class="stat-label">GP</span>
+            </div>
+
+          </div><!-- /stats-panel -->
+
+        </div><!-- /card-content -->
+
+      </div><!-- /card -->
+    </div><!-- /card-wrapper -->
+
+    <!-- RIGHT CARD: Fallback — no image -->
+    <div class="card-wrapper">
+      <div class="state-label">Fallback: no image</div>
+      <div class="card">
+
+        <!-- Layer 0: Fallback radial gradient + crosshatch (per D-07; no external image) -->
+        <div class="card-bg" style="background:
+          radial-gradient(circle at 40% 32%, #8b1c1c 0%, #560d0d 36%, #2d0606 66%, #0d0101 100%),
+          repeating-linear-gradient(45deg, rgba(0,0,0,0.032) 0px, rgba(0,0,0,0.032) 1px, transparent 1px, transparent 8px),
+          repeating-linear-gradient(-45deg, rgba(0,0,0,0.032) 0px, rgba(0,0,0,0.032) 1px, transparent 1px, transparent 8px);">
+        </div>
+
+        <!-- Layer 1: NO overlay in fallback state (per D-07) — layer omitted entirely -->
+
+        <!-- Layer 2: Content -->
+        <div class="card-content">
+
+          <!-- Header row -->
+          <div class="card-header">
+            <div class="team-logo">
+              <span class="team-logo-inner">FTB</span>
+            </div>
+            <span class="jersey-number">#9</span>
+          </div>
+
+          <!-- Photo zone -->
+          <div class="photo-zone-wrapper">
+            <div class="photo-zone">
+              <span class="photo-initials">MR</span>
+            </div>
+          </div>
+
+          <!-- Name + positions block -->
+          <div class="name-block">
+            <div class="player-name">Marco Rossi</div>
+            <div class="badge-row">
+              <!-- Primary badge -->
+              <div class="badge badge-primary">
+                <span class="badge-code-primary">CF</span>
+                <span class="badge-pct-primary">58%</span>
+              </div>
+              <!-- Secondary badge -->
+              <div class="badge badge-secondary">
+                <span class="badge-code-secondary">ST</span>
+                <span class="badge-pct-secondary">28%</span>
+              </div>
+              <!-- Tertiary badge -->
+              <div class="badge badge-tertiary">
+                <span class="badge-code-tertiary">RW</span>
+                <span class="badge-pct-tertiary">14%</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Frosted stats panel -->
+          <div class="stats-panel">
+
+            <!-- GLS -->
+            <div class="stat-item">
+              <div class="stat-box">
+                <span class="stat-value">12</span>
+                <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="#b8b8c8"
+                     stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="8" cy="8" r="5.5"/>
+                  <polygon points="8,5.5 10,6.8 9.2,9 6.8,9 6,6.8" stroke-width="1"/>
+                  <line x1="8" y1="2.5" x2="8" y2="5.5"/>
+                  <line x1="13.5" y1="8" x2="10" y2="6.8"/>
+                  <line x1="11.2" y1="12.8" x2="9.2" y2="9"/>
+                  <line x1="4.8" y1="12.8" x2="6.8" y2="9"/>
+                  <line x1="2.5" y1="8" x2="6" y2="6.8"/>
+                </svg>
+              </div>
+              <span class="stat-label">GLS</span>
+            </div>
+
+            <!-- AST -->
+            <div class="stat-item">
+              <div class="stat-box">
+                <span class="stat-value">7</span>
+                <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="#b8b8c8"
+                     stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M9 2L5 8h4l-2 6 6-8H9l2-4z"/>
+                </svg>
+              </div>
+              <span class="stat-label">AST</span>
+            </div>
+
+            <!-- GP -->
+            <div class="stat-item">
+              <div class="stat-box">
+                <span class="stat-value">24</span>
+                <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="#b8b8c8"
+                     stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="8" cy="5" r="2.5"/>
+                  <path d="M3 14c0-2.8 2.2-5 5-5s5 2.2 5 5"/>
+                </svg>
+              </div>
+              <span class="stat-label">GP</span>
+            </div>
+
+          </div><!-- /stats-panel -->
+
+        </div><!-- /card-content -->
+
+      </div><!-- /card -->
+    </div><!-- /card-wrapper -->
+
+  </div><!-- /card-stage -->
+
+</body>
+</html>

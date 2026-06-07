@@ -1,0 +1,43 @@
+/* Futbold Card Redesign — Shared Theme */
+:root {
+  /* Base palette */
+  --color-bg: #111111;
+  --color-surface: #1a1a1a;
+  --color-border: rgba(255,255,255,0.12);
+  --color-text: #ffffff;
+  --color-text-muted: rgba(255,255,255,0.4);
+
+  /* Card maroon family */
+  --maroon-base: rgb(69,10,10);         /* #450a0a — current card panel */
+  --maroon-light: #8b1c1c;              /* primary badge background */
+  --maroon-dark: #2d0606;               /* deep drama base */
+  --maroon-radial-peak: #8b1c1c;        /* fallback gradient center */
+
+  /* Accent families */
+  --silver-mid: #c0c0c0;               /* Variant A */
+  --silver-bright: #e0e0e0;            /* Variant B */
+  --silver-platinum: #b8b8c8;          /* Variant C */
+
+  /* Typography */
+  --font-sans: system-ui, -apple-system, sans-serif;
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+
+  /* Spacing */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-8: 32px;
+
+  /* Shapes */
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+
+  /* Shadows */
+  --shadow-card: 0 20px 50px rgba(0,0,0,0.75), 0 4px 16px rgba(0,0,0,0.5);
+}

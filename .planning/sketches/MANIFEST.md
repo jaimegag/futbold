@@ -1,0 +1,17 @@
+# Sketch Manifest
+
+## Design Direction
+
+Redesign the PlayerTradingCard from its current flat red gradient + yellow-gold scheme to a dark maroon + silver/platinum palette with full-card background image support. The card must feel premium — like a physical collectible — while staying legible across any background image. Key moves: remove the SVG wave divider, introduce a frosted-glass stats section (backdrop-blur), switch accent from yellow to silver, and add a configurable background image (`VITE_CARD_TEMPLATE_URL`) that falls back to a rich radial gradient.
+
+## Reference Points
+
+- Current card: flat `linear-gradient(135deg, rgb(220,38,38), rgb(127,29,29))` with yellow `rgb(234,179,8)` accents
+- Target feel: premium sports collectible card — dark, metallic, depth through layering
+- Background image concept: team-branded template image (stadium / team graphic) that tiles consistently across all player cards
+
+## Sketches
+
+| # | Name | Design Question | Winner | Tags |
+|---|------|----------------|--------|------|
+| 001 | card-redesign | Does the dark maroon + silver palette with frosted-glass stats look right? | null | card, palette, frosted-glass, trading-card |

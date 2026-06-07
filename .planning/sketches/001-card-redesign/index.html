@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Phase 40 — Card Redesign</title>
+  <link rel="stylesheet" href="../themes/default.css">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: var(--font-sans);
+      background: var(--color-bg);
+      color: var(--color-text);
+      min-height: 100vh;
+    }
+
+    /* ─── Variant Nav ─── */
+    #variant-nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 9998;
+      background: rgba(8,8,8,0.95);
+      border-bottom: 1px solid rgba(255,255,255,0.09);
+      padding: 8px 20px;
+      display: flex; align-items: center; gap: 10px;
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+    .nav-label {
+      font-size: 11px; font-weight: 700; letter-spacing: 0.12em;
+      text-transform: uppercase; color: rgba(255,255,255,0.28);
+      padding-right: 12px;
+      border-right: 1px solid rgba(255,255,255,0.1);
+    }
+    .variant-tab {
+      padding: 5px 15px;
+      border: 1px solid rgba(255,255,255,0.17);
+      border-radius: var(--radius-sm);
+      background: transparent;
+      color: rgba(255,255,255,0.5);
+      cursor: pointer;
+      font-size: 12px; font-weight: 500;
+      transition: all 0.15s;
+      font-family: var(--font-sans);
+    }
+    .variant-tab:hover { color: #fff; border-color: rgba(255,255,255,0.38); }
+    .variant-tab.active {
+      background: rgba(192,192,192,0.14);
+      border-color: rgba(192,192,192,0.65);
+      color: #fff;
+    }
+
+    /* ─── Page ─── */
+    .page { padding: 70px 32px 56px; }
+
+    .variant { display: none; }
+    .variant.active { display: block; }
+
+    .variant-header {
+      text-align: center;
+      margin-bottom: 32px;
+    }
+    .variant-header h2 {
+      font-size: 16px; font-weight: 700;
+      color: rgba(255,255,255,0.85); margin-bottom: 5px;
+    }
+    .variant-header p {
+      font-size: 11px; color: rgba(255,255,255,0.35);
+      letter-spacing: 0.05em;
+    }
+
+    /* ─── Card Stage ─── */
+    .card-stage {
+      display: flex;
+      gap: 48px;
+      justify-content: center;
+      align-items: flex-start;
+      flex-wrap: wrap;
+    }
+    .card-wrapper {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 11px;
+    }
+    .state-label {
+      font-size: 10px; font-weight: 700;
+      letter-spacing: 0.12em; text-transform: uppercase;
+      color: rgba(255,255,255,0.32);
+      border: 1px solid rgba(255,255,255,0.09);
+      padding: 3px 12px; border-radius: 3px;
+    }
+
+    /* ─── Card Shell ─── */
+    .card {
+      width: 357px;
+      height: 476px;  /* 357 × 4/3 */
+      border-radius: var(--radius-xl);
+      overflow: hidden;
+      position: relative;
+      flex-shrink: 0;
+    }
+
+    /* ─── Notes ─── */
+    .notes {
+      margin-top: 36px;
+      max-width: 780px;
+      margin-left: auto; margin-right: auto;
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 16px;
+    }
+    .note-card {
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+    }
+    .note-card h4 {
+      font-size: 11px; font-weight: 700;
+      letter-spacing: 0.1em; text-transform: uppercase;
+      color: rgba(255,255,255,0.35); margin-bottom: 8px;
+    }
+    .note-card ul {
+      list-style: none; padding: 0;
+    }
+    .note-card li {
+      font-size: 12px; color: rgba(255,255,255,0.55);
+      padding: 2px 0;
+    }
+    .note-card li::before { content: "·  "; color: rgba(255,255,255,0.2); }
+
+    /* ─── Approval Banner ─── */
+    .approval-area {
+      margin-top: 40px;
+      text-align: center;
+    }
+    .approve-btn {
+      padding: 10px 28px;
+      background: rgba(192,192,192,0.12);
+      border: 1px solid rgba(192,192,192,0.4);
+      border-radius: var(--radius-md);
+      color: #fff;
+      font-family: var(--font-sans);
+      font-size: 13px; font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+      letter-spacing: 0.04em;
+    }
+    .approve-btn:hover {
+      background: rgba(192,192,192,0.22);
+      border-color: rgba(192,192,192,0.7);
+    }
+    .approve-btn.approved {
+      background: rgba(34,197,94,0.15);
+      border-color: rgba(34,197,94,0.6);
+      color: #4ade80;
+    }
+    .approval-note {
+      font-size: 11px;
+      color: rgba(255,255,255,0.3);
+      margin-top: 8px;
+    }
+
+    /* ─── Sketch Toolbar ─── */
+    #sketch-tools {
+      position: fixed; bottom: 14px; right: 14px; z-index: 9999;
+      font-family: var(--font-sans); font-size: 11px;
+      background: rgba(0,0,0,0.72); color: white;
+      padding: 9px 13px; border-radius: var(--radius-md);
+      opacity: 0.35; transition: opacity 0.2s;
+      cursor: default; user-select: none;
+      min-width: 120px;
+    }
+    #sketch-tools:hover { opacity: 1; }
+    #sketch-tools .tool-title {
+      font-size: 10px; opacity: 0.5;
+      text-transform: uppercase; letter-spacing: 0.1em;
+      margin-bottom: 5px;
+    }
+    #sketch-tools label {
+      font-size: 10px; opacity: 0.55;
+      text-transform: uppercase; letter-spacing: 0.08em;
+      display: block; margin-top: 8px; margin-bottom: 3px;
+    }
+    #sketch-tools select {
+      font-size: 11px; font-family: var(--font-sans);
+      background: rgba(255,255,255,0.12);
+      border: 1px solid rgba(255,255,255,0.22);
+      border-radius: 4px; color: white;
+      padding: 3px 6px; cursor: pointer; width: 100%;
+    }
+  </style>
+</head>
+<body>
+
+<!-- ─── Variant Nav ─── -->
+<nav id="variant-nav">
+  <span class="nav-label">Phase 40 — Sketch 001</span>
+  <button class="variant-tab active" id="tab-a" onclick="showVariant('a')">A: Primary Direction</button>
+  <button class="variant-tab"        id="tab-b" onclick="showVariant('b')">B: Deep Drama</button>
+  <button class="variant-tab"        id="tab-c" onclick="showVariant('c')">C: Silver Forward</button>
+</nav>
+
+<!-- ─── Sketch Toolbar ─── -->
+<div id="sketch-tools">
+  <div class="tool-title">Sketch 001</div>
+  Card Redesign
+  <label>Theme</label>
+  <select onchange="document.querySelector('link[href*=themes]').href='../themes/'+this.value+'.css'">
+    <option value="default">Dark Maroon</option>
+  </select>
+</div>
+
+<!-- ─── Variant A ─── -->
+<section id="variant-a" class="variant active">
+  <div class="page">
+    <div class="variant-header">
+      <h2>A: Primary Direction</h2>
+      <p>Dark maroon #450a0a · Silver #c0c0c0 · Frosted panel rgba(0,0,0,0.40) · 4px silver border</p>
+    </div>
+    <div class="card-stage" id="stage-a"></div>
+    <div class="notes">
+      <div class="note-card">
+        <h4>Color</h4>
+        <ul>
+          <li>Border: 4px solid #c0c0c0</li>
+          <li>Accent: #c0c0c0 mid-silver</li>
+          <li>Photo border: silver 50% opacity</li>
+        </ul>
+      </div>
+      <div class="note-card">
+        <h4>Panels</h4>
+        <ul>
+          <li>Name block: rgba(69,10,10,0.78)</li>
+          <li>Stats: rgba(0,0,0,0.40) + blur(10px)</li>
+          <li>Gap between zones: 8px</li>
+        </ul>
+      </div>
+      <div class="note-card">
+        <h4>What to check</h4>
+        <ul>
+          <li>Is silver too muted?</li>
+          <li>Frosted panel legibility</li>
+          <li>Maroon identity preserved?</li>
+        </ul>
+      </div>
+    </div>
+    <div class="approval-area">
+      <button class="approve-btn" onclick="approveVariant('A', this)">✓ Approve this direction</button>
+      <p class="approval-note">Or pick elements across variants and describe the synthesis</p>
+    </div>
+  </div>
+</section>
+
+<!-- ─── Variant B ─── -->
+<section id="variant-b" class="variant">
+  <div class="page">
+    <div class="variant-header">
+      <h2>B: Deep Drama</h2>
+      <p>Very dark maroon #140404 · Brighter silver #e0e0e0 · More opaque frosted panel rgba(0,0,0,0.55)</p>
+    </div>
+    <div class="card-stage" id="stage-b"></div>
+    <div class="notes">
+      <div class="note-card">
+        <h4>Color</h4>
+        <ul>
+          <li>Border: 4px solid #e0e0e0</li>
+          <li>Accent: #e0e0e0 bright silver</li>
+          <li>Base much darker than A</li>
+        </ul>
+      </div>
+      <div class="note-card">
+        <h4>Panels</h4>
+        <ul>
+          <li>Name block: rgba(20,4,4,0.90)</li>
+          <li>Stats: rgba(0,0,0,0.55) + blur(10px)</li>
+          <li>More opaque → less image shows</li>
+        </ul>
+      </div>
+      <div class="note-card">
+        <h4>What to check</h4>
+        <ul>
+          <li>Is the darkness too heavy?</li>
+          <li>Silver pops well against dark?</li>
+          <li>Fallback: too bleak or premium?</li>
+        </ul>
+      </div>
+    </div>
+    <div class="approval-area">
+      <button class="approve-btn" onclick="approveVariant('B', this)">✓ Approve this direction</button>
+      <p class="approval-note">Or pick elements across variants and describe the synthesis</p>
+    </div>
+  </div>
+</section>
+
+<!-- ─── Variant C ─── -->
+<section id="variant-c" class="variant">
+  <div class="page">
+    <div class="variant-header">
+      <h2>C: Silver Forward</h2>
+      <p>Dark maroon #450a0a · Platinum silver #b8b8c8 · Lighter frosted panel rgba(0,0,0,0.25) — more image visible</p>
+    </div>
+    <div class="card-stage" id="stage-c"></div>
+    <div class="notes">
+      <div class="note-card">
+        <h4>Color</h4>
+        <ul>
+          <li>Border: 4px solid #b8b8c8</li>
+          <li>Accent: #b8b8c8 cool platinum</li>
+          <li>Same maroon base as A</li>
+        </ul>
+      </div>
+      <div class="note-card">
+        <h4>Panels</h4>
+        <ul>
+          <li>Name block: rgba(69,10,10,0.65)</li>
+          <li>Stats: rgba(0,0,0,0.25) + blur(10px)</li>
+          <li>Lighter → image shows through more</li>
+        </ul>
+      </div>
+      <div class="note-card">
+        <h4>What to check</h4>
+        <ul>
+          <li>Stats legible with lighter panel?</li>
+          <li>Cool platinum vs warm maroon?</li>
+          <li>Does image show through enough?</li>
+        </ul>
+      </div>
+    </div>
+    <div class="approval-area">
+      <button class="approve-btn" onclick="approveVariant('C', this)">✓ Approve this direction</button>
+      <p class="approval-note">Or pick elements across variants and describe the synthesis</p>
+    </div>
+  </div>
+</section>
+
+<script>
+// ─── Variant Switching ───────────────────────────────────────────
+function showVariant(v) {
+  document.querySelectorAll('.variant').forEach(el => el.classList.remove('active'));
+  document.querySelectorAll('.variant-tab').forEach(el => el.classList.remove('active'));
+  document.getElementById('variant-' + v).classList.add('active');
+  document.getElementById('tab-' + v).classList.add('active');
+}
+
+function approveVariant(letter, btn) {
+  document.querySelectorAll('.approve-btn').forEach(b => b.classList.remove('approved'));
+  btn.classList.add('approved');
+  btn.textContent = '✓ Approved — Variant ' + letter;
+  const tabId = 'tab-' + letter.toLowerCase();
+  document.getElementById(tabId).textContent =
+    document.getElementById(tabId).textContent.replace(' ★', '') + ' ★';
+}
+
+// ─── Stadium Background ──────────────────────────────────────────
+// Simulates a branded team template image (night stadium with floodlights)
+const STADIUM_BG = [
+  'linear-gradient(180deg, #1c1f3a 0%, #101425 28%, #091c09 60%, #040d04 100%)',
+  'radial-gradient(ellipse 200% 65% at 50% 118%, rgba(30,100,30,0.42) 0%, transparent 52%)',
+  'radial-gradient(ellipse 130% 55% at 14% 0%, rgba(220,165,60,0.14) 0%, transparent 44%)',
+  'radial-gradient(ellipse 130% 55% at 86% 0%, rgba(220,165,60,0.14) 0%, transparent 44%)',
+  'radial-gradient(ellipse 70% 40% at 50% 45%, rgba(40,80,40,0.10) 0%, transparent 60%)'
+].join(', ');
+
+// ─── Card Builder ────────────────────────────────────────────────
+function makeCard({ bg, overlay, nameBg, statsBg, accent, primaryBadgeBg, secBadgeBg }) {
+  // Compute rgba components for the accent color semi-transparent uses
+  const accentRgb = accent === '#c0c0c0' ? '192,192,192'
+                  : accent === '#e0e0e0' ? '224,224,224'
+                  : '184,184,200';  // #b8b8c8
+
+  const soccer = `<svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="${accent}" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <circle cx="8" cy="8" r="5.5"/>
+    <polygon points="8,5.5 10,6.8 9.2,9 6.8,9 6,6.8" stroke-width="1"/>
+    <line x1="8" y1="2.5" x2="8" y2="5.5"/>
+    <line x1="13.5" y1="8" x2="10" y2="6.8"/>
+    <line x1="11.2" y1="12.8" x2="9.2" y2="9"/>
+    <line x1="4.8" y1="12.8" x2="6.8" y2="9"/>
+    <line x1="2.5" y1="8" x2="6" y2="6.8"/>
+  </svg>`;
+
+  const bolt = `<svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="${accent}" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path d="M9 2L5 8h4l-2 6 6-8H9l2-4z"/>
+  </svg>`;
+
+  const person = `<svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="${accent}" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <circle cx="8" cy="5" r="2.5"/>
+    <path d="M3 14c0-2.8 2.2-5 5-5s5 2.2 5 5"/>
+  </svg>`;
+
+  function statBox(val, lbl, icon) {
+    return `
+      <div style="display:flex;flex-direction:column;align-items:center;gap:3px;">
+        <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:10px;padding:9px 14px;gap:2px;min-width:56px;border:2px solid ${accent};">
+          <span style="font-size:25px;font-weight:800;color:#fff;line-height:1;">${val}</span>
+          ${icon}
+        </div>
+        <span style="font-size:10px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:${accent};">${lbl}</span>
+      </div>`;
+  }
+
+  return `
+    <div class="card" style="border:4px solid ${accent};box-shadow:var(--shadow-card);">
+      <!-- Background layer -->
+      <div style="position:absolute;inset:0;z-index:0;background:${bg};"></div>
+      <!-- Gradient overlay (image state only) -->
+      ${overlay ? `<div style="position:absolute;inset:0;z-index:1;pointer-events:none;background:${overlay};"></div>` : ''}
+      <!-- Content -->
+      <div style="position:relative;z-index:2;height:100%;display:flex;flex-direction:column;padding:12px;">
+
+        <!-- Header: logo left, jersey number right -->
+        <div style="display:flex;align-items:flex-start;justify-content:space-between;height:52px;">
+          <div style="width:46px;height:46px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;font-size:7px;font-weight:900;color:#8b0000;text-align:center;line-height:1.35;flex-shrink:0;padding:2px;overflow:hidden;">
+            HUB<br>2016<br>RED
+          </div>
+          <span style="font-size:19px;font-weight:900;line-height:1;color:${accent};text-shadow:0 1px 8px rgba(0,0,0,0.8);">#9</span>
+        </div>
+
+        <!-- Photo zone: flex-1 to push bottom content down -->
+        <div style="flex:1;display:flex;align-items:center;justify-content:center;margin:2px 0;">
+          <div style="width:176px;height:176px;border-radius:12px;overflow:hidden;display:flex;align-items:center;justify-content:center;font-size:50px;font-weight:700;color:rgba(255,255,255,0.82);background:linear-gradient(140deg,#7f1d1d 0%,#3a0808 100%);border:2px solid rgba(${accentRgb},0.45);flex-shrink:0;">
+            MR
+          </div>
+        </div>
+
+        <!-- Name + positions block -->
+        <div style="border-radius:12px;padding:8px 10px;margin-bottom:8px;background:${nameBg};">
+          <div style="font-size:20px;font-weight:700;text-align:center;color:#fff;margin-bottom:7px;text-shadow:0 1px 8px rgba(0,0,0,0.85);">Marco Rossi</div>
+          <div style="display:flex;gap:4px;justify-content:center;flex-wrap:wrap;">
+            <!-- Primary badge: CF -->
+            <div style="display:flex;flex-direction:column;align-items:center;border-radius:8px;padding:5px 9px;background:${primaryBadgeBg};">
+              <span style="font-size:17px;font-weight:700;line-height:1.1;color:${accent};">CF</span>
+              <span style="font-size:11px;line-height:1.1;color:rgba(${accentRgb},0.68);">58%</span>
+            </div>
+            <!-- Secondary badge: ST -->
+            <div style="display:flex;flex-direction:column;align-items:center;border-radius:8px;padding:4px 7px;background:${secBadgeBg};">
+              <span style="font-size:14px;font-weight:700;line-height:1.1;color:${accent};">ST</span>
+              <span style="font-size:10px;line-height:1.1;color:rgba(${accentRgb},0.52);">28%</span>
+            </div>
+            <!-- Tertiary badge: RW -->
+            <div style="display:flex;flex-direction:column;align-items:center;border-radius:8px;padding:4px 7px;background:rgba(255,255,255,0.07);">
+              <span style="font-size:14px;font-weight:700;line-height:1.1;color:rgba(255,255,255,0.4);">RW</span>
+              <span style="font-size:10px;line-height:1.1;color:rgba(255,255,255,0.26);">14%</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Frosted stats panel -->
+        <div style="border-radius:12px;padding:10px 6px;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);display:flex;justify-content:space-around;align-items:center;background:${statsBg};border-top:1px solid rgba(${accentRgb},0.12);">
+          ${statBox(12, 'GLS', soccer)}
+          ${statBox(5,  'AST', bolt)}
+          ${statBox(18, 'GP',  person)}
+        </div>
+
+      </div><!-- /content -->
+    </div><!-- /card -->`;
+}
+
+// ─── Variant Configs ─────────────────────────────────────────────
+const VARIANTS = {
+  a: {
+    accent: '#c0c0c0',
+    primaryBadgeBg: '#7f1d1d',
+    secBadgeBg: 'rgba(192,192,192,0.15)',
+    image: {
+      bg: STADIUM_BG,
+      overlay: 'linear-gradient(to top, rgba(0,0,0,0.82) 0%, rgba(0,0,0,0.38) 42%, rgba(0,0,0,0) 66%)',
+      nameBg: 'rgba(69,10,10,0.78)',
+      statsBg: 'rgba(0,0,0,0.40)',
+    },
+    fallback: {
+      bg: [
+        'radial-gradient(circle at 40% 32%, #8b1c1c 0%, #560d0d 36%, #2d0606 66%, #0d0101 100%)',
+        'repeating-linear-gradient(45deg, rgba(0,0,0,0.032) 0px, rgba(0,0,0,0.032) 1px, transparent 1px, transparent 8px)',
+        'repeating-linear-gradient(-45deg, rgba(0,0,0,0.032) 0px, rgba(0,0,0,0.032) 1px, transparent 1px, transparent 8px)'
+      ].join(', '),
+      overlay: null,
+      nameBg: 'rgb(69,10,10)',
+      statsBg: 'rgba(0,0,0,0.40)',
+    }
+  },
+  b: {
+    accent: '#e0e0e0',
+    primaryBadgeBg: '#5c1010',
+    secBadgeBg: 'rgba(224,224,224,0.11)',
+    image: {
+      bg: STADIUM_BG,
+      overlay: 'linear-gradient(to top, rgba(0,0,0,0.92) 0%, rgba(0,0,0,0.52) 44%, rgba(0,0,0,0) 70%)',
+      nameBg: 'rgba(20,4,4,0.90)',
+      statsBg: 'rgba(0,0,0,0.55)',
+    },
+    fallback: {
+      bg: [
+        'radial-gradient(circle at 40% 32%, #6b1212 0%, #380808 36%, #150303 66%, #040000 100%)',
+        'repeating-linear-gradient(45deg, rgba(0,0,0,0.04) 0px, rgba(0,0,0,0.04) 1px, transparent 1px, transparent 8px)'
+      ].join(', '),
+      overlay: null,
+      nameBg: 'rgb(18,4,4)',
+      statsBg: 'rgba(0,0,0,0.55)',
+    }
+  },
+  c: {
+    accent: '#b8b8c8',
+    primaryBadgeBg: '#8b1c1c',
+    secBadgeBg: 'rgba(184,184,200,0.18)',
+    image: {
+      bg: STADIUM_BG,
+      overlay: 'linear-gradient(to top, rgba(0,0,0,0.64) 0%, rgba(0,0,0,0.22) 40%, rgba(0,0,0,0) 62%)',
+      nameBg: 'rgba(69,10,10,0.65)',
+      statsBg: 'rgba(0,0,0,0.25)',
+    },
+    fallback: {
+      bg: [
+        'radial-gradient(circle at 40% 32%, #8b1c1c 0%, #560d0d 36%, #2d0606 66%, #0d0101 100%)',
+        'repeating-linear-gradient(45deg, rgba(0,0,0,0.032) 0px, rgba(0,0,0,0.032) 1px, transparent 1px, transparent 8px)'
+      ].join(', '),
+      overlay: null,
+      nameBg: 'rgb(60,10,10)',
+      statsBg: 'rgba(0,0,0,0.25)',
+    }
+  }
+};
+
+// ─── Render All Stages ────────────────────────────────────────────
+function renderStage(key) {
+  const cfg = VARIANTS[key];
+  const stage = document.getElementById('stage-' + key);
+
+  function cardHtml(state) {
+    return makeCard({
+      bg: cfg[state].bg,
+      overlay: cfg[state].overlay,
+      nameBg: cfg[state].nameBg,
+      statsBg: cfg[state].statsBg,
+      accent: cfg.accent,
+      primaryBadgeBg: cfg.primaryBadgeBg,
+      secBadgeBg: cfg.secBadgeBg,
+    });
+  }
+
+  stage.innerHTML = `
+    <div class="card-wrapper">
+      <div class="state-label">With background image</div>
+      ${cardHtml('image')}
+    </div>
+    <div class="card-wrapper">
+      <div class="state-label">Fallback: no image</div>
+      ${cardHtml('fallback')}
+    </div>`;
+}
+
+['a', 'b', 'c'].forEach(renderStage);
+</script>
+</body>
+</html>

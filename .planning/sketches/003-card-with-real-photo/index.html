@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sketch 003 — Card with Real Photo</title>
+  <link rel="stylesheet" href="../themes/default.css">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: var(--font-sans); background: var(--color-bg); color: var(--color-text); min-height: 100vh; }
+
+    #variant-nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 9998;
+      background: rgba(8,8,8,0.95); border-bottom: 1px solid rgba(255,255,255,0.09);
+      padding: 8px 20px; display: flex; align-items: center; gap: 10px;
+      backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+    }
+    .nav-label { font-size: 11px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: rgba(255,255,255,0.28); padding-right: 12px; border-right: 1px solid rgba(255,255,255,0.1); }
+    .variant-tab { padding: 5px 15px; border: 1px solid rgba(255,255,255,0.17); border-radius: var(--radius-sm); background: transparent; color: rgba(255,255,255,0.5); cursor: pointer; font-size: 12px; font-weight: 500; transition: all 0.15s; font-family: var(--font-sans); }
+    .variant-tab:hover { color: #fff; border-color: rgba(255,255,255,0.38); }
+    .variant-tab.active { background: rgba(192,192,192,0.14); border-color: rgba(192,192,192,0.65); color: #fff; }
+
+    .page { padding: 76px 32px 60px; }
+    .variant { display: none; }
+    .variant.active { display: block; }
+    .variant-header { text-align: center; margin-bottom: 36px; }
+    .variant-header h2 { font-size: 15px; font-weight: 700; color: rgba(255,255,255,0.85); margin-bottom: 4px; }
+    .variant-header p { font-size: 11px; color: rgba(255,255,255,0.35); letter-spacing: 0.05em; }
+
+    .card-stage { display: flex; gap: 56px; justify-content: center; align-items: flex-start; flex-wrap: wrap; }
+    .card-wrapper { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+    .state-label { font-size: 10px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: rgba(255,255,255,0.32); border: 1px solid rgba(255,255,255,0.09); padding: 3px 12px; border-radius: 3px; }
+
+    .comparison-note { margin-top: 28px; max-width: 700px; margin-left: auto; margin-right: auto; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08); border-radius: 10px; padding: 14px 20px; }
+    .comparison-note h4 { font-size: 11px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: rgba(255,255,255,0.35); margin-bottom: 8px; }
+    .comparison-note ul { list-style: none; }
+    .comparison-note li { font-size: 12px; color: rgba(255,255,255,0.55); padding: 3px 0; }
+    .comparison-note li::before { content: "· "; color: rgba(255,255,255,0.2); }
+
+    .approval-area { margin-top: 40px; text-align: center; }
+    .approve-btn { padding: 10px 28px; background: rgba(192,192,192,0.12); border: 1px solid rgba(192,192,192,0.4); border-radius: var(--radius-md); color: #fff; font-family: var(--font-sans); font-size: 13px; font-weight: 600; cursor: pointer; transition: all 0.2s; letter-spacing: 0.04em; }
+    .approve-btn:hover { background: rgba(192,192,192,0.22); border-color: rgba(192,192,192,0.7); }
+    .approve-btn.approved { background: rgba(34,197,94,0.15); border-color: rgba(34,197,94,0.6); color: #4ade80; }
+
+    #sketch-tools { position: fixed; bottom: 14px; right: 14px; z-index: 9999; font-family: var(--font-sans); font-size: 11px; background: rgba(0,0,0,0.72); color: white; padding: 9px 13px; border-radius: var(--radius-md); opacity: 0.35; transition: opacity 0.2s; min-width: 120px; }
+    #sketch-tools:hover { opacity: 1; }
+    #sketch-tools .tool-title { font-size: 10px; opacity: 0.5; text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 5px; }
+    #sketch-tools label { font-size: 10px; opacity: 0.55; text-transform: uppercase; letter-spacing: 0.08em; display: block; margin-top: 8px; margin-bottom: 3px; }
+    #sketch-tools select { font-size: 11px; font-family: var(--font-sans); background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.22); border-radius: 4px; color: white; padding: 3px 6px; cursor: pointer; width: 100%; }
+  </style>
+</head>
+<body>
+
+<nav id="variant-nav">
+  <span class="nav-label">Sketch 003</span>
+  <button class="variant-tab active" id="tab-a" onclick="showVariant('a')">A: Photo in Zone (176px)</button>
+  <button class="variant-tab"        id="tab-b" onclick="showVariant('b')">B: Photo Fills Card</button>
+  <button class="variant-tab"        id="tab-c" onclick="showVariant('c')">C: Photo in Zone (220px)</button>
+</nav>
+
+<div id="sketch-tools">
+  <div class="tool-title">Sketch 003</div>
+  Card + Photo
+  <label>Theme</label>
+  <select onchange="document.querySelector('link[href*=themes]').href='../themes/'+this.value+'.css'">
+    <option value="default">Dark Maroon</option>
+  </select>
+</div>
+
+<!-- Variant A: Photo in 176×176 zone, card bg = stadium/fallback -->
+<section id="variant-a" class="variant active">
+  <div class="page">
+    <div class="variant-header">
+      <h2>A: Photo in Zone (176px)</h2>
+      <p>Player photo confined to the 176×176 box · card background stays as stadium/fallback</p>
+    </div>
+    <div class="card-stage">
+      <div class="card-wrapper">
+        <div class="state-label">Stadium background</div>
+        <div id="card-a-stadium"></div>
+      </div>
+      <div class="card-wrapper">
+        <div class="state-label">Fallback background</div>
+        <div id="card-a-fallback"></div>
+      </div>
+    </div>
+    <div class="comparison-note">
+      <h4>What to look for</h4>
+      <ul>
+        <li>Does the face read clearly inside the 176px zone with the accent border?</li>
+        <li>Is the zone big enough — does it feel too small for a face photo?</li>
+        <li>Does the photo border (accent at 45% opacity) look right against a face?</li>
+        <li>Does the card feel balanced — photo on top, info below?</li>
+      </ul>
+    </div>
+    <div class="approval-area">
+      <button class="approve-btn" onclick="approveVariant('A', this)">✓ Approve this photo treatment</button>
+    </div>
+  </div>
+</section>
+
+<!-- Variant B: Photo fills entire card background -->
+<section id="variant-b" class="variant">
+  <div class="page">
+    <div class="variant-header">
+      <h2>B: Photo Fills Card</h2>
+      <p>Player portrait is the card background — no separate photo zone · content floats on top with overlay</p>
+    </div>
+    <div class="card-stage">
+      <div class="card-wrapper">
+        <div class="state-label">With player photo</div>
+        <div id="card-b-photo"></div>
+      </div>
+      <div class="card-wrapper">
+        <div class="state-label">Fallback (no photo)</div>
+        <div id="card-b-fallback"></div>
+      </div>
+    </div>
+    <div class="comparison-note">
+      <h4>What to look for</h4>
+      <ul>
+        <li>Does the player's face stay visible above the gradient overlay?</li>
+        <li>Is legibility maintained in name block + stats panel?</li>
+        <li>Does this feel more "premium" than A, or busier?</li>
+        <li>Is the fallback (no photo) state still acceptable?</li>
+      </ul>
+    </div>
+    <div class="approval-area">
+      <button class="approve-btn" onclick="approveVariant('B', this)">✓ Approve this photo treatment</button>
+    </div>
+  </div>
+</section>
+
+<!-- Variant C: Photo in 220×220 zone -->
+<section id="variant-c" class="variant">
+  <div class="page">
+    <div class="variant-header">
+      <h2>C: Photo in Zone (220px)</h2>
+      <p>Enlarged photo zone (220×220) — more face real estate · name + stats pushed closer to bottom</p>
+    </div>
+    <div class="card-stage">
+      <div class="card-wrapper">
+        <div class="state-label">Stadium background</div>
+        <div id="card-c-stadium"></div>
+      </div>
+      <div class="card-wrapper">
+        <div class="state-label">Fallback background</div>
+        <div id="card-c-fallback"></div>
+      </div>
+    </div>
+    <div class="comparison-note">
+      <h4>What to look for</h4>
+      <ul>
+        <li>Does 220px feel more face-prominent vs 176px?</li>
+        <li>Is the name block + stats panel still comfortable at the bottom?</li>
+        <li>Is there enough header space above (jersey number, logo)?</li>
+        <li>Does enlarging the zone change the card's visual hierarchy?</li>
+      </ul>
+    </div>
+    <div class="approval-area">
+      <button class="approve-btn" onclick="approveVariant('C', this)">✓ Approve this photo treatment</button>
+    </div>
+  </div>
+</section>
+
+<script>
+function showVariant(v) {
+  document.querySelectorAll('.variant').forEach(el => el.classList.remove('active'));
+  document.querySelectorAll('.variant-tab').forEach(el => el.classList.remove('active'));
+  document.getElementById('variant-' + v).classList.add('active');
+  document.getElementById('tab-' + v).classList.add('active');
+}
+function approveVariant(letter, btn) {
+  document.querySelectorAll('.approve-btn').forEach(b => b.classList.remove('approved'));
+  btn.classList.add('approved');
+  btn.textContent = '✓ Approved — Variant ' + letter;
+  const tid = 'tab-' + letter.toLowerCase();
+  document.getElementById(tid).textContent = document.getElementById(tid).textContent.replace(' ★', '') + ' ★';
+}
+
+const ACCENT = '#b8b8c8';
+const ACCENT_RGB = '184,184,200';
+
+const STADIUM_BG = [
+  'linear-gradient(180deg, #1c1f3a 0%, #101425 28%, #091c09 60%, #040d04 100%)',
+  'radial-gradient(ellipse 200% 65% at 50% 118%, rgba(30,100,30,0.42) 0%, transparent 52%)',
+  'radial-gradient(ellipse 130% 55% at 14% 0%, rgba(220,165,60,0.14) 0%, transparent 44%)',
+  'radial-gradient(ellipse 130% 55% at 86% 0%, rgba(220,165,60,0.14) 0%, transparent 44%)',
+].join(', ');
+
+const FALLBACK_BG = [
+  'radial-gradient(circle at 40% 32%, #8b1c1c 0%, #560d0d 36%, #2d0606 66%, #0d0101 100%)',
+  'repeating-linear-gradient(45deg, rgba(0,0,0,0.032) 0px, rgba(0,0,0,0.032) 1px, transparent 1px, transparent 8px)',
+  'repeating-linear-gradient(-45deg, rgba(0,0,0,0.032) 0px, rgba(0,0,0,0.032) 1px, transparent 1px, transparent 8px)',
+].join(', ');
+
+const SOCCER = `<svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="${ACCENT}" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="5.5"/><polygon points="8,5.5 10,6.8 9.2,9 6.8,9 6,6.8" stroke-width="1"/></svg>`;
+const BOLT   = `<svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="${ACCENT}" stroke-width="1.5" stroke-linecap="round"><path d="M9 2L5 8h4l-2 6 6-8H9l2-4z"/></svg>`;
+const PERSON = `<svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="${ACCENT}" stroke-width="1.5" stroke-linecap="round"><circle cx="8" cy="5" r="2.5"/><path d="M3 14c0-2.8 2.2-5 5-5s5 2.2 5 5"/></svg>`;
+
+// ─── Face SVG builders ────────────────────────────────────────────────
+// A simple but clearly human face silhouette — simulates a player photo
+function makeFaceSVG(w, h, opts = {}) {
+  const {
+    skin  = '#c49a6c',
+    hair  = '#2d1b00',
+    jersey = '#7a0000',
+    num   = 9,
+    skyTop = '#3a5fa0',
+    skyBot = '#2a4080',
+    pitch  = '#1a5a1a',
+  } = opts;
+
+  const cx = w / 2;
+  const headCY = h * 0.40;
+  const headRX = w * 0.21;
+  const headRY = h * 0.23;
+
+  return `<svg viewBox="0 0 ${w} ${h}" xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}">
+    <defs>
+      <linearGradient id="sky${w}" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="${skyTop}"/>
+        <stop offset="70%" stop-color="${skyBot}"/>
+        <stop offset="100%" stop-color="${pitch}"/>
+      </linearGradient>
+    </defs>
+    <rect width="${w}" height="${h}" fill="url(#sky${w})"/>
+    <!-- Pitch ground -->
+    <rect x="0" y="${h * 0.72}" width="${w}" height="${h * 0.28}" fill="${pitch}" opacity="0.7"/>
+    <!-- Jersey + shoulders -->
+    <path d="M${-w*0.1} ${h} L${-w*0.1} ${h*0.74}
+             Q${w*0.1} ${h*0.62} ${w*0.28} ${h*0.56}
+             Q${w*0.42} ${h*0.51} ${cx} ${h*0.50}
+             Q${w*0.58} ${h*0.51} ${w*0.72} ${h*0.56}
+             Q${w*0.9} ${h*0.62} ${w*1.1} ${h*0.74}
+             L${w*1.1} ${h} Z" fill="${jersey}"/>
+    <!-- Jersey number -->
+    <text x="${cx}" y="${h*0.92}" text-anchor="middle"
+          fill="rgba(255,255,255,0.35)" font-size="${w*0.12}" font-weight="700"
+          font-family="system-ui,sans-serif">${num}</text>
+    <!-- Neck -->
+    <rect x="${cx - w*0.09}" y="${h*0.57}" width="${w*0.18}" height="${h*0.13}" rx="${w*0.025}" fill="${skin}"/>
+    <!-- Head -->
+    <ellipse cx="${cx}" cy="${headCY}" rx="${headRX}" ry="${headRY}" fill="${skin}"/>
+    <!-- Hair top -->
+    <path d="M${cx - headRX} ${headCY - headRY*0.25}
+             Q${cx - headRX} ${headCY - headRY*1.1} ${cx} ${headCY - headRY*1.12}
+             Q${cx + headRX} ${headCY - headRY*1.1} ${cx + headRX} ${headCY - headRY*0.25}
+             Q${cx + headRX*0.8} ${headCY - headRY*0.62} ${cx} ${headCY - headRY*0.65}
+             Q${cx - headRX*0.8} ${headCY - headRY*0.62} ${cx - headRX} ${headCY - headRY*0.25} Z"
+          fill="${hair}"/>
+    <!-- Ears -->
+    <ellipse cx="${cx - headRX - w*0.015}" cy="${headCY + headRY*0.05}"
+             rx="${w*0.045}" ry="${h*0.06}" fill="${skin}"/>
+    <ellipse cx="${cx + headRX + w*0.015}" cy="${headCY + headRY*0.05}"
+             rx="${w*0.045}" ry="${h*0.06}" fill="${skin}"/>
+    <!-- Eyes -->
+    <ellipse cx="${cx - headRX*0.38}" cy="${headCY}" rx="${w*0.055}" ry="${h*0.038}" fill="white"/>
+    <circle  cx="${cx - headRX*0.38}" cy="${headCY}" r="${w*0.030}" fill="#1a0a00"/>
+    <ellipse cx="${cx + headRX*0.38}" cy="${headCY}" rx="${w*0.055}" ry="${h*0.038}" fill="white"/>
+    <circle  cx="${cx + headRX*0.38}" cy="${headCY}" r="${w*0.030}" fill="#1a0a00"/>
+    <!-- Eyebrows -->
+    <path d="M${cx - headRX*0.56} ${headCY - headRY*0.22}
+             Q${cx - headRX*0.3} ${headCY - headRY*0.32} ${cx - headRX*0.1} ${headCY - headRY*0.20}"
+          stroke="${hair}" stroke-width="${w*0.014}" fill="none" stroke-linecap="round"/>
+    <path d="M${cx + headRX*0.1} ${headCY - headRY*0.20}
+             Q${cx + headRX*0.3} ${headCY - headRY*0.32} ${cx + headRX*0.56} ${headCY - headRY*0.22}"
+          stroke="${hair}" stroke-width="${w*0.014}" fill="none" stroke-linecap="round"/>
+    <!-- Nostrils -->
+    <circle cx="${cx - headRX*0.18}" cy="${headCY + headRY*0.32}" r="${w*0.024}" fill="${skin}" opacity="0.5"/>
+    <circle cx="${cx + headRX*0.18}" cy="${headCY + headRY*0.32}" r="${w*0.024}" fill="${skin}" opacity="0.5"/>
+    <!-- Mouth (neutral-positive) -->
+    <path d="M${cx - headRX*0.3} ${headCY + headRY*0.54}
+             Q${cx} ${headCY + headRY*0.67} ${cx + headRX*0.3} ${headCY + headRY*0.54}"
+          stroke="rgba(0,0,0,0.3)" stroke-width="${w*0.018}" fill="none" stroke-linecap="round"/>
+  </svg>`;
+}
+
+// Full-card portrait (357×476) — player fills the card
+function makeFullPortrait(w, h, opts = {}) {
+  const {
+    skin  = '#c49a6c',
+    hair  = '#2d1b00',
+    jersey = '#7a0000',
+    num   = 9,
+  } = opts;
+  const cx = w / 2;
+  const headCY = h * 0.30;
+  const headRX = w * 0.20;
+  const headRY = h * 0.16;
+
+  return `<svg viewBox="0 0 ${w} ${h}" xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}">
+    <!-- Sky + pitch background -->
+    <defs>
+      <linearGradient id="sky-full" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#243a6a"/>
+        <stop offset="55%" stop-color="#182848"/>
+        <stop offset="100%" stop-color="#0d1a0d"/>
+      </linearGradient>
+    </defs>
+    <rect width="${w}" height="${h}" fill="url(#sky-full)"/>
+    <!-- Pitch -->
+    <rect x="0" y="${h * 0.68}" width="${w}" height="${h * 0.32}" fill="#133a13" opacity="0.9"/>
+    <!-- Stadium lights (subtle) -->
+    <radial-gradient id="gl"/>
+    <ellipse cx="${w*0.18}" cy="${h*0.06}" rx="${w*0.22}" ry="${h*0.12}" fill="rgba(220,200,120,0.07)"/>
+    <ellipse cx="${w*0.82}" cy="${h*0.06}" rx="${w*0.22}" ry="${h*0.12}" fill="rgba(220,200,120,0.07)"/>
+    <!-- Body / Jersey -->
+    <path d="M${-w*0.15} ${h} L${-w*0.15} ${h*0.70}
+             Q${w*0.05} ${h*0.57} ${w*0.22} ${h*0.52}
+             Q${w*0.38} ${h*0.48} ${cx} ${h*0.46}
+             Q${w*0.62} ${h*0.48} ${w*0.78} ${h*0.52}
+             Q${w*0.95} ${h*0.57} ${w*1.15} ${h*0.70}
+             L${w*1.15} ${h} Z" fill="${jersey}"/>
+    <!-- Jersey stripe -->
+    <line x1="${cx}" y1="${h*0.46}" x2="${cx}" y2="${h}" stroke="rgba(255,255,255,0.06)" stroke-width="${w*0.12}"/>
+    <!-- Jersey number large -->
+    <text x="${cx}" y="${h*0.88}" text-anchor="middle"
+          fill="rgba(255,255,255,0.25)" font-size="${w*0.22}" font-weight="900"
+          font-family="system-ui,sans-serif">${num}</text>
+    <!-- Neck -->
+    <rect x="${cx - w*0.08}" y="${h*0.43}" width="${w*0.16}" height="${h*0.10}" rx="${w*0.02}" fill="${skin}"/>
+    <!-- Head -->
+    <ellipse cx="${cx}" cy="${headCY}" rx="${headRX}" ry="${headRY}" fill="${skin}"/>
+    <!-- Hair -->
+    <path d="M${cx - headRX} ${headCY - headRY*0.2}
+             Q${cx - headRX} ${headCY - headRY*1.1} ${cx} ${headCY - headRY*1.12}
+             Q${cx + headRX} ${headCY - headRY*1.1} ${cx + headRX} ${headCY - headRY*0.2}
+             Q${cx + headRX*0.8} ${headCY - headRY*0.6} ${cx} ${headCY - headRY*0.63}
+             Q${cx - headRX*0.8} ${headCY - headRY*0.6} ${cx - headRX} ${headCY - headRY*0.2} Z"
+          fill="${hair}"/>
+    <!-- Ears -->
+    <ellipse cx="${cx - headRX - w*0.01}" cy="${headCY + headRY*0.05}"
+             rx="${w*0.04}" ry="${h*0.05}" fill="${skin}"/>
+    <ellipse cx="${cx + headRX + w*0.01}" cy="${headCY + headRY*0.05}"
+             rx="${w*0.04}" ry="${h*0.05}" fill="${skin}"/>
+    <!-- Eyes -->
+    <ellipse cx="${cx - headRX*0.36}" cy="${headCY}" rx="${w*0.050}" ry="${h*0.032}" fill="white"/>
+    <circle  cx="${cx - headRX*0.36}" cy="${headCY}" r="${w*0.026}" fill="#1a0a00"/>
+    <ellipse cx="${cx + headRX*0.36}" cy="${headCY}" rx="${w*0.050}" ry="${h*0.032}" fill="white"/>
+    <circle  cx="${cx + headRX*0.36}" cy="${headCY}" r="${w*0.026}" fill="#1a0a00"/>
+    <!-- Eyebrows -->
+    <path d="M${cx - headRX*0.52} ${headCY - headRY*0.23}
+             Q${cx - headRX*0.28} ${headCY - headRY*0.33} ${cx - headRX*0.08} ${headCY - headRY*0.21}"
+          stroke="${hair}" stroke-width="${w*0.012}" fill="none" stroke-linecap="round"/>
+    <path d="M${cx + headRX*0.08} ${headCY - headRY*0.21}
+             Q${cx + headRX*0.28} ${headCY - headRY*0.33} ${cx + headRX*0.52} ${headCY - headRY*0.23}"
+          stroke="${hair}" stroke-width="${w*0.012}" fill="none" stroke-linecap="round"/>
+    <!-- Nostrils -->
+    <circle cx="${cx - headRX*0.16}" cy="${headCY + headRY*0.35}" r="${w*0.020}" fill="${skin}" opacity="0.5"/>
+    <circle cx="${cx + headRX*0.16}" cy="${headCY + headRY*0.35}" r="${w*0.020}" fill="${skin}" opacity="0.5"/>
+    <!-- Mouth -->
+    <path d="M${cx - headRX*0.28} ${headCY + headRY*0.56}
+             Q${cx} ${headCY + headRY*0.70} ${cx + headRX*0.28} ${headCY + headRY*0.56}"
+          stroke="rgba(0,0,0,0.28)" stroke-width="${w*0.016}" fill="none" stroke-linecap="round"/>
+  </svg>`;
+}
+
+// ─── Shared card constants ────────────────────────────────────────────
+const PLAYER = { name:'Marco Rossi', num:9, pos:[{c:'CF',p:58},{c:'ST',p:28},{c:'RW',p:14}], gls:12, ast:5, gp:18 };
+
+const FACE_OPTS = { skin:'#c49a6c', hair:'#2d1b00', jersey:'#7a0000', num:9 };
+
+const statBox = (val, lbl, icon) =>
+  `<div style="display:flex;flex-direction:column;align-items:center;gap:3px;">
+     <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:10px;padding:9px 14px;gap:2px;min-width:56px;border:2px solid ${ACCENT};">
+       <span style="font-size:25px;font-weight:800;color:#fff;line-height:1;">${val}</span>${icon}
+     </div>
+     <span style="font-size:10px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:${ACCENT};">${lbl}</span>
+   </div>`;
+
+const statsPanel = (gls, ast, gp) =>
+  `<div style="border-radius:12px;padding:10px 6px;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);display:flex;justify-content:space-around;align-items:center;background:rgba(0,0,0,0.25);border-top:1px solid rgba(${ACCENT_RGB},0.12);">
+     ${statBox(gls,'GLS',SOCCER)}
+     ${statBox(ast,'AST',BOLT)}
+     ${statBox(gp,'GP',PERSON)}
+   </div>`;
+
+const badges = (pos) => pos.map((p, i) => {
+  if (i === 0) return `<div style="display:flex;flex-direction:column;align-items:center;border-radius:8px;padding:5px 9px;background:#8b1c1c;"><span style="font-size:17px;font-weight:700;color:${ACCENT};line-height:1.1;">${p.c}</span><span style="font-size:11px;color:rgba(${ACCENT_RGB},0.68);line-height:1.1;">${p.p}%</span></div>`;
+  if (i === 1) return `<div style="display:flex;flex-direction:column;align-items:center;border-radius:8px;padding:4px 7px;background:rgba(${ACCENT_RGB},0.18);"><span style="font-size:14px;font-weight:700;color:${ACCENT};line-height:1.1;">${p.c}</span><span style="font-size:10px;color:rgba(${ACCENT_RGB},0.52);line-height:1.1;">${p.p}%</span></div>`;
+  return `<div style="display:flex;flex-direction:column;align-items:center;border-radius:8px;padding:4px 7px;background:rgba(255,255,255,0.07);"><span style="font-size:14px;font-weight:700;color:rgba(255,255,255,0.4);line-height:1.1;">${p.c}</span><span style="font-size:10px;color:rgba(255,255,255,0.26);line-height:1.1;">${p.p}%</span></div>`;
+}).join('');
+
+const header = () =>
+  `<div style="display:flex;align-items:flex-start;justify-content:space-between;height:52px;">
+     <div style="width:46px;height:46px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;font-size:7px;font-weight:900;color:#8b0000;text-align:center;line-height:1.35;flex-shrink:0;padding:2px;overflow:hidden;">HUB<br>2016<br>RED</div>
+     <span style="font-size:19px;font-weight:900;line-height:1;color:${ACCENT};text-shadow:0 1px 8px rgba(0,0,0,0.8);">#${PLAYER.num}</span>
+   </div>`;
+
+const nameBlock = (bg) =>
+  `<div style="border-radius:12px;padding:8px 10px;margin-bottom:8px;background:${bg};">
+     <div style="font-size:20px;font-weight:700;text-align:center;color:#fff;margin-bottom:7px;text-shadow:0 1px 8px rgba(0,0,0,0.85);">${PLAYER.name}</div>
+     <div style="display:flex;gap:4px;justify-content:center;flex-wrap:wrap;">${badges(PLAYER.pos)}</div>
+   </div>`;
+
+// ─── Card A: photo in 176px zone ─────────────────────────────────────
+function renderCardA(bgStyle, overlay, nameBg, containerId) {
+  const faceSvg = makeFaceSVG(176, 176, FACE_OPTS);
+  const photoZone = `<div style="width:176px;height:176px;border-radius:12px;overflow:hidden;border:2px solid rgba(${ACCENT_RGB},0.45);">${faceSvg}</div>`;
+  document.getElementById(containerId).innerHTML =
+    `<div style="width:357px;height:476px;border-radius:16px;overflow:hidden;position:relative;border:4px solid ${ACCENT};box-shadow:0 20px 50px rgba(0,0,0,0.75),0 4px 16px rgba(0,0,0,0.5);">
+       <div style="position:absolute;inset:0;z-index:0;background:${bgStyle};"></div>
+       ${overlay ? `<div style="position:absolute;inset:0;z-index:1;pointer-events:none;background:${overlay};"></div>` : ''}
+       <div style="position:relative;z-index:2;height:100%;display:flex;flex-direction:column;padding:12px;">
+         ${header()}
+         <div style="flex:1;display:flex;align-items:center;justify-content:center;margin:2px 0;">${photoZone}</div>
+         ${nameBlock(nameBg)}
+         ${statsPanel(PLAYER.gls, PLAYER.ast, PLAYER.gp)}
+       </div>
+     </div>`;
+}
+
+// ─── Card B: photo fills entire card background ────────────────────────
+function renderCardB(containerId, usePhoto) {
+  const portrait = makeFullPortrait(357, 476, FACE_OPTS);
+  const bgStyle  = usePhoto
+    ? `url("data:image/svg+xml,${encodeURIComponent(portrait)}")`
+    : FALLBACK_BG;
+  const bgSize   = usePhoto ? 'cover' : 'auto';
+  const overlay  = usePhoto
+    ? 'linear-gradient(to top, rgba(0,0,0,0.82) 0%, rgba(0,0,0,0.50) 45%, rgba(0,0,0,0.10) 68%)'
+    : null;
+  const nameBg   = usePhoto ? 'rgba(69,10,10,0.72)' : 'rgb(60,10,10)';
+
+  document.getElementById(containerId).innerHTML =
+    `<div style="width:357px;height:476px;border-radius:16px;overflow:hidden;position:relative;border:4px solid ${ACCENT};box-shadow:0 20px 50px rgba(0,0,0,0.75),0 4px 16px rgba(0,0,0,0.5);">
+       <div style="position:absolute;inset:0;z-index:0;background:${bgStyle};background-size:cover;background-position:top center;"></div>
+       ${overlay ? `<div style="position:absolute;inset:0;z-index:1;pointer-events:none;background:${overlay};"></div>` : ''}
+       <div style="position:relative;z-index:2;height:100%;display:flex;flex-direction:column;padding:12px;">
+         ${header()}
+         <div style="flex:1;"></div>
+         ${nameBlock(nameBg)}
+         ${statsPanel(PLAYER.gls, PLAYER.ast, PLAYER.gp)}
+       </div>
+     </div>`;
+}
+
+// ─── Card C: photo in 220px zone ─────────────────────────────────────
+function renderCardC(bgStyle, overlay, nameBg, containerId) {
+  const faceSvg = makeFaceSVG(220, 220, FACE_OPTS);
+  const photoZone = `<div style="width:220px;height:220px;border-radius:14px;overflow:hidden;border:2px solid rgba(${ACCENT_RGB},0.45);">${faceSvg}</div>`;
+  document.getElementById(containerId).innerHTML =
+    `<div style="width:357px;height:476px;border-radius:16px;overflow:hidden;position:relative;border:4px solid ${ACCENT};box-shadow:0 20px 50px rgba(0,0,0,0.75),0 4px 16px rgba(0,0,0,0.5);">
+       <div style="position:absolute;inset:0;z-index:0;background:${bgStyle};"></div>
+       ${overlay ? `<div style="position:absolute;inset:0;z-index:1;pointer-events:none;background:${overlay};"></div>` : ''}
+       <div style="position:relative;z-index:2;height:100%;display:flex;flex-direction:column;padding:12px;">
+         ${header()}
+         <div style="flex:1;display:flex;align-items:center;justify-content:center;margin:2px 0;">${photoZone}</div>
+         ${nameBlock(nameBg)}
+         ${statsPanel(PLAYER.gls, PLAYER.ast, PLAYER.gp)}
+       </div>
+     </div>`;
+}
+
+// ─── Render all cards ─────────────────────────────────────────────────
+renderCardA(STADIUM_BG,   'linear-gradient(to top,rgba(0,0,0,0.64) 0%,rgba(0,0,0,0.22) 40%,rgba(0,0,0,0) 62%)', 'rgba(69,10,10,0.65)', 'card-a-stadium');
+renderCardA(FALLBACK_BG,  null, 'rgb(60,10,10)', 'card-a-fallback');
+
+renderCardB('card-b-photo',   true);
+renderCardB('card-b-fallback', false);
+
+renderCardC(STADIUM_BG,  'linear-gradient(to top,rgba(0,0,0,0.64) 0%,rgba(0,0,0,0.22) 40%,rgba(0,0,0,0) 62%)', 'rgba(69,10,10,0.65)', 'card-c-stadium');
+renderCardC(FALLBACK_BG, null, 'rgb(60,10,10)', 'card-c-fallback');
+</script>
+</body>
+</html>

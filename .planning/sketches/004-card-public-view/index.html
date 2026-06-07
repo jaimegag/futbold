@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sketch 004 — Card Public View</title>
+  <link rel="stylesheet" href="../themes/default.css">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: var(--font-sans); background: var(--color-bg); color: var(--color-text); min-height: 100vh; }
+
+    #variant-nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 9998;
+      background: rgba(8,8,8,0.95); border-bottom: 1px solid rgba(255,255,255,0.09);
+      padding: 8px 20px; display: flex; align-items: center; gap: 10px;
+      backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+    }
+    .nav-label { font-size: 11px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: rgba(255,255,255,0.28); padding-right: 12px; border-right: 1px solid rgba(255,255,255,0.1); }
+    .variant-tab { padding: 5px 15px; border: 1px solid rgba(255,255,255,0.17); border-radius: var(--radius-sm); background: transparent; color: rgba(255,255,255,0.5); cursor: pointer; font-size: 12px; font-weight: 500; transition: all 0.15s; font-family: var(--font-sans); }
+    .variant-tab:hover { color: #fff; border-color: rgba(255,255,255,0.38); }
+    .variant-tab.active { background: rgba(192,192,192,0.14); border-color: rgba(192,192,192,0.65); color: #fff; }
+
+    .variant { display: none; }
+    .variant.active { display: block; }
+
+    /* Approval */
+    .approve-btn { padding: 10px 28px; background: rgba(192,192,192,0.12); border: 1px solid rgba(192,192,192,0.4); border-radius: 8px; color: #fff; font-family: var(--font-sans); font-size: 13px; font-weight: 600; cursor: pointer; transition: all 0.2s; letter-spacing: 0.04em; }
+    .approve-btn:hover { background: rgba(192,192,192,0.22); border-color: rgba(192,192,192,0.7); }
+    .approve-btn.approved { background: rgba(34,197,94,0.15); border-color: rgba(34,197,94,0.6); color: #4ade80; }
+
+    /* ── Variant A: Minimal page ── */
+    .page-minimal {
+      min-height: 100vh;
+      padding-top: 44px;
+      background: #0a0a0a;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 0;
+    }
+    .page-minimal .brand-header {
+      display: flex; flex-direction: column; align-items: center; gap: 6px;
+      margin-bottom: 24px;
+    }
+    .page-minimal .team-logo-large {
+      width: 52px; height: 52px; border-radius: 50%; background: #fff;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 8px; font-weight: 900; color: #8b0000;
+      text-align: center; line-height: 1.3;
+    }
+    .page-minimal .team-name {
+      font-size: 11px; font-weight: 700; letter-spacing: 0.18em;
+      text-transform: uppercase; color: rgba(255,255,255,0.38);
+    }
+    .page-minimal .action-row {
+      margin-top: 24px;
+      display: flex; gap: 10px; align-items: center; justify-content: center;
+    }
+    .btn-share { padding: 9px 22px; background: rgba(184,184,200,0.14); border: 1px solid rgba(184,184,200,0.45); border-radius: 8px; color: #b8b8c8; font-family: var(--font-sans); font-size: 12px; font-weight: 600; cursor: pointer; transition: all 0.18s; letter-spacing: 0.05em; }
+    .btn-share:hover { background: rgba(184,184,200,0.24); border-color: rgba(184,184,200,0.7); }
+    .btn-download { padding: 9px 22px; background: transparent; border: 1px solid rgba(255,255,255,0.15); border-radius: 8px; color: rgba(255,255,255,0.45); font-family: var(--font-sans); font-size: 12px; font-weight: 600; cursor: pointer; transition: all 0.18s; letter-spacing: 0.05em; }
+    .btn-download:hover { color: rgba(255,255,255,0.72); border-color: rgba(255,255,255,0.35); }
+    .page-minimal .footer-text { margin-top: 28px; font-size: 10px; color: rgba(255,255,255,0.2); letter-spacing: 0.08em; }
+
+    /* ── Variant B: Spotlight page ── */
+    .page-spotlight {
+      min-height: 100vh;
+      padding-top: 44px;
+      background: #060606;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .spotlight-glow {
+      position: absolute;
+      width: 600px; height: 600px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(139,28,28,0.18) 0%, rgba(69,10,10,0.09) 45%, transparent 70%);
+      pointer-events: none;
+      z-index: 0;
+    }
+    .page-spotlight .brand-header {
+      display: flex; align-items: center; gap: 10px;
+      margin-bottom: 28px; position: relative; z-index: 1;
+    }
+    .page-spotlight .team-logo-large {
+      width: 40px; height: 40px; border-radius: 50%; background: #fff;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 6px; font-weight: 900; color: #8b0000;
+      text-align: center; line-height: 1.3;
+    }
+    .page-spotlight .team-name {
+      font-size: 13px; font-weight: 700; letter-spacing: 0.15em;
+      text-transform: uppercase; color: rgba(255,255,255,0.55);
+    }
+    .spotlight-card-wrap { position: relative; z-index: 1; }
+    .page-spotlight .action-row {
+      margin-top: 24px; position: relative; z-index: 1;
+      display: flex; gap: 10px; align-items: center; justify-content: center;
+    }
+    .page-spotlight .footer-text {
+      margin-top: 24px; font-size: 10px; color: rgba(255,255,255,0.2);
+      letter-spacing: 0.08em; position: relative; z-index: 1;
+    }
+
+    /* ── Variant C: Rich page with sidebar ── */
+    .page-rich {
+      min-height: 100vh;
+      padding: 52px 40px 60px;
+      background: #0a0a0a;
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      gap: 48px;
+      flex-wrap: wrap;
+    }
+    .rich-card-col { display: flex; flex-direction: column; gap: 16px; align-items: center; }
+    .rich-brand { display: flex; align-items: center; gap: 10px; }
+    .rich-brand .team-logo-sm { width: 32px; height: 32px; border-radius: 50%; background: #fff; display: flex; align-items: center; justify-content: center; font-size: 5px; font-weight: 900; color: #8b0000; text-align: center; line-height: 1.3; }
+    .rich-brand .team-name-sm { font-size: 11px; font-weight: 700; letter-spacing: 0.15em; text-transform: uppercase; color: rgba(255,255,255,0.4); }
+    .rich-info-col {
+      width: 320px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      padding-top: 52px;
+    }
+    .info-panel {
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 12px;
+      padding: 16px 18px;
+    }
+    .info-panel h3 {
+      font-size: 10px; font-weight: 700; letter-spacing: 0.14em;
+      text-transform: uppercase; color: rgba(255,255,255,0.3);
+      margin-bottom: 12px;
+    }
+    .stat-row { display: flex; justify-content: space-between; align-items: center; padding: 7px 0; border-bottom: 1px solid rgba(255,255,255,0.05); }
+    .stat-row:last-child { border-bottom: none; }
+    .stat-label-text { font-size: 12px; color: rgba(255,255,255,0.5); }
+    .stat-value-text { font-size: 12px; font-weight: 700; color: #b8b8c8; }
+    .pos-bar-row { margin-bottom: 10px; }
+    .pos-bar-row:last-child { margin-bottom: 0; }
+    .pos-bar-label { display: flex; justify-content: space-between; margin-bottom: 4px; }
+    .pos-bar-name { font-size: 11px; font-weight: 700; color: rgba(255,255,255,0.7); }
+    .pos-bar-pct  { font-size: 11px; color: rgba(184,184,200,0.8); }
+    .pos-bar-track { height: 4px; background: rgba(255,255,255,0.08); border-radius: 2px; overflow: hidden; }
+    .pos-bar-fill  { height: 100%; border-radius: 2px; background: #b8b8c8; }
+    .rich-share-row { display: flex; gap: 10px; }
+
+    #sketch-tools { position: fixed; bottom: 14px; right: 14px; z-index: 9999; font-family: var(--font-sans); font-size: 11px; background: rgba(0,0,0,0.72); color: white; padding: 9px 13px; border-radius: 8px; opacity: 0.35; transition: opacity 0.2s; min-width: 130px; }
+    #sketch-tools:hover { opacity: 1; }
+    #sketch-tools .tool-title { font-size: 10px; opacity: 0.5; text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 5px; }
+    #sketch-tools label { font-size: 10px; opacity: 0.55; text-transform: uppercase; letter-spacing: 0.08em; display: block; margin-top: 8px; margin-bottom: 3px; }
+    #sketch-tools select { font-size: 11px; font-family: var(--font-sans); background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.22); border-radius: 4px; color: white; padding: 3px 6px; cursor: pointer; width: 100%; }
+    #sketch-tools button.vp-btn { font-size: 10px; font-family: var(--font-sans); background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.18); border-radius: 3px; color: rgba(255,255,255,0.6); padding: 2px 6px; cursor: pointer; }
+    #sketch-tools button.vp-btn:hover { color: #fff; }
+    .vp-row { display: flex; gap: 4px; margin-top: 2px; }
+  </style>
+</head>
+<body>
+
+<nav id="variant-nav">
+  <span class="nav-label">Sketch 004</span>
+  <button class="variant-tab active" id="tab-a" onclick="showVariant('a')">A: Minimal</button>
+  <button class="variant-tab"        id="tab-b" onclick="showVariant('b')">B: Spotlight</button>
+  <button class="variant-tab"        id="tab-c" onclick="showVariant('c')">C: Rich + Sidebar</button>
+</nav>
+
+<div id="sketch-tools">
+  <div class="tool-title">Sketch 004</div>
+  Public View
+  <label>Theme</label>
+  <select onchange="document.querySelector('link[href*=themes]').href='../themes/'+this.value+'.css'">
+    <option value="default">Dark Maroon</option>
+  </select>
+  <label>Viewport</label>
+  <div class="vp-row">
+    <button class="vp-btn" onclick="setViewport(375)">📱</button>
+    <button class="vp-btn" onclick="setViewport(768)">⬜</button>
+    <button class="vp-btn" onclick="setViewport(null)">🖥</button>
+  </div>
+</div>
+
+<!-- ─── Variant A: Minimal ─── -->
+<section id="variant-a" class="variant active">
+  <div class="page-minimal" id="page-a">
+    <div class="brand-header">
+      <div class="team-logo-large">HUB<br>2016<br>RED</div>
+      <div class="team-name">Hubtown Reds</div>
+    </div>
+    <div id="card-a"></div>
+    <div class="action-row">
+      <button class="btn-share" onclick="this.textContent='Link copied!'">Share Link</button>
+      <button class="btn-download">Save Card</button>
+      <button class="approve-btn" onclick="approveVariant('A', this)">✓ Approve</button>
+    </div>
+    <div class="footer-text">futbold.app · Player Profile</div>
+  </div>
+</section>
+
+<!-- ─── Variant B: Spotlight ─── -->
+<section id="variant-b" class="variant">
+  <div class="page-spotlight" id="page-b">
+    <div class="spotlight-glow" id="glow"></div>
+    <div class="brand-header">
+      <div class="team-logo-large">HUB<br>2016<br>RED</div>
+      <div class="team-name">Hubtown Reds · Player Profile</div>
+    </div>
+    <div class="spotlight-card-wrap" id="card-b"></div>
+    <div class="action-row">
+      <button class="btn-share" onclick="this.textContent='Link copied!'">Share Link</button>
+      <button class="btn-download">Save Card</button>
+      <button class="approve-btn" onclick="approveVariant('B', this)">✓ Approve</button>
+    </div>
+    <div class="footer-text">futbold.app</div>
+  </div>
+</section>
+
+<!-- ─── Variant C: Rich + Sidebar ─── -->
+<section id="variant-c" class="variant">
+  <div class="page-rich" id="page-c">
+    <div class="rich-card-col">
+      <div class="rich-brand">
+        <div class="team-logo-sm">HUB<br>16</div>
+        <div class="team-name-sm">Hubtown Reds</div>
+      </div>
+      <div id="card-c"></div>
+      <div class="rich-share-row">
+        <button class="btn-share" onclick="this.textContent='Link copied!'">Share Link</button>
+        <button class="btn-download">Save Card</button>
+      </div>
+    </div>
+
+    <div class="rich-info-col">
+      <div class="info-panel">
+        <h3>Season Stats</h3>
+        <div class="stat-row"><span class="stat-label-text">Goals</span><span class="stat-value-text">12</span></div>
+        <div class="stat-row"><span class="stat-label-text">Assists</span><span class="stat-value-text">5</span></div>
+        <div class="stat-row"><span class="stat-label-text">Games Played</span><span class="stat-value-text">18</span></div>
+        <div class="stat-row"><span class="stat-label-text">Goals per game</span><span class="stat-value-text">0.67</span></div>
+        <div class="stat-row"><span class="stat-label-text">Minutes played</span><span class="stat-value-text">1,530</span></div>
+      </div>
+
+      <div class="info-panel">
+        <h3>Position Breakdown</h3>
+        <div class="pos-bar-row">
+          <div class="pos-bar-label"><span class="pos-bar-name">Centre Forward</span><span class="pos-bar-pct">58%</span></div>
+          <div class="pos-bar-track"><div class="pos-bar-fill" style="width:58%;"></div></div>
+        </div>
+        <div class="pos-bar-row">
+          <div class="pos-bar-label"><span class="pos-bar-name">Striker</span><span class="pos-bar-pct">28%</span></div>
+          <div class="pos-bar-track"><div class="pos-bar-fill" style="width:28%;opacity:0.65;"></div></div>
+        </div>
+        <div class="pos-bar-row">
+          <div class="pos-bar-label"><span class="pos-bar-name">Right Wing</span><span class="pos-bar-pct">14%</span></div>
+          <div class="pos-bar-track"><div class="pos-bar-fill" style="width:14%;opacity:0.4;"></div></div>
+        </div>
+      </div>
+
+      <div class="info-panel">
+        <h3>Match History</h3>
+        <div class="stat-row"><span class="stat-label-text">Last match: vs FC Northside</span><span class="stat-value-text" style="color:#4ade80;">W 3–1</span></div>
+        <div class="stat-row"><span class="stat-label-text">vs Downtown United</span><span class="stat-value-text" style="color:#4ade80;">W 2–0</span></div>
+        <div class="stat-row"><span class="stat-label-text">vs Riverside FC</span><span class="stat-value-text" style="color:rgba(255,255,255,0.4);">D 1–1</span></div>
+      </div>
+
+      <button class="approve-btn" onclick="approveVariant('C', this)">✓ Approve this layout</button>
+    </div>
+  </div>
+</section>
+
+<script>
+function showVariant(v) {
+  document.querySelectorAll('.variant').forEach(el => el.classList.remove('active'));
+  document.querySelectorAll('.variant-tab').forEach(el => el.classList.remove('active'));
+  document.getElementById('variant-' + v).classList.add('active');
+  document.getElementById('tab-' + v).classList.add('active');
+}
+function approveVariant(letter, btn) {
+  document.querySelectorAll('.approve-btn').forEach(b => b.classList.remove('approved'));
+  btn.classList.add('approved');
+  btn.textContent = '✓ Approved — Variant ' + letter;
+  const tid = 'tab-' + letter.toLowerCase();
+  document.getElementById(tid).textContent = document.getElementById(tid).textContent.replace(' ★', '') + ' ★';
+}
+function setViewport(width) {
+  const pages = document.querySelectorAll('.page-minimal, .page-spotlight, .page-rich');
+  pages.forEach(p => {
+    if (width === null) {
+      p.style.maxWidth = '';
+      p.style.margin = '';
+    } else {
+      p.style.maxWidth = width + 'px';
+      p.style.margin = '0 auto';
+    }
+  });
+}
+
+const ACCENT = '#b8b8c8';
+const ACCENT_RGB = '184,184,200';
+
+const STADIUM_BG = [
+  'linear-gradient(180deg, #1c1f3a 0%, #101425 28%, #091c09 60%, #040d04 100%)',
+  'radial-gradient(ellipse 200% 65% at 50% 118%, rgba(30,100,30,0.42) 0%, transparent 52%)',
+  'radial-gradient(ellipse 130% 55% at 14% 0%, rgba(220,165,60,0.14) 0%, transparent 44%)',
+  'radial-gradient(ellipse 130% 55% at 86% 0%, rgba(220,165,60,0.14) 0%, transparent 44%)',
+].join(', ');
+
+const SOCCER = `<svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="${ACCENT}" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="5.5"/><polygon points="8,5.5 10,6.8 9.2,9 6.8,9 6,6.8" stroke-width="1"/></svg>`;
+const BOLT   = `<svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="${ACCENT}" stroke-width="1.5" stroke-linecap="round"><path d="M9 2L5 8h4l-2 6 6-8H9l2-4z"/></svg>`;
+const PERSON = `<svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="${ACCENT}" stroke-width="1.5" stroke-linecap="round"><circle cx="8" cy="5" r="2.5"/><path d="M3 14c0-2.8 2.2-5 5-5s5 2.2 5 5"/></svg>`;
+
+const PLAYER = { name:'Marco Rossi', num:9, gls:12, ast:5, gp:18, pos:[{c:'CF',p:58},{c:'ST',p:28},{c:'RW',p:14}] };
+
+function buildCard() {
+  const badges = PLAYER.pos.map((p, i) => {
+    if (i === 0) return `<div style="display:flex;flex-direction:column;align-items:center;border-radius:8px;padding:5px 9px;background:#8b1c1c;"><span style="font-size:17px;font-weight:700;color:${ACCENT};line-height:1.1;">${p.c}</span><span style="font-size:11px;color:rgba(${ACCENT_RGB},0.68);line-height:1.1;">${p.p}%</span></div>`;
+    if (i === 1) return `<div style="display:flex;flex-direction:column;align-items:center;border-radius:8px;padding:4px 7px;background:rgba(${ACCENT_RGB},0.18);"><span style="font-size:14px;font-weight:700;color:${ACCENT};line-height:1.1;">${p.c}</span><span style="font-size:10px;color:rgba(${ACCENT_RGB},0.52);line-height:1.1;">${p.p}%</span></div>`;
+    return `<div style="display:flex;flex-direction:column;align-items:center;border-radius:8px;padding:4px 7px;background:rgba(255,255,255,0.07);"><span style="font-size:14px;font-weight:700;color:rgba(255,255,255,0.4);line-height:1.1;">${p.c}</span><span style="font-size:10px;color:rgba(255,255,255,0.26);line-height:1.1;">${p.p}%</span></div>`;
+  }).join('');
+
+  const statBox = (val, lbl, icon) =>
+    `<div style="display:flex;flex-direction:column;align-items:center;gap:3px;">
+       <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:10px;padding:9px 14px;gap:2px;min-width:56px;border:2px solid ${ACCENT};">
+         <span style="font-size:25px;font-weight:800;color:#fff;line-height:1;">${val}</span>${icon}
+       </div>
+       <span style="font-size:10px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:${ACCENT};">${lbl}</span>
+     </div>`;
+
+  return `<div style="width:357px;height:476px;border-radius:16px;overflow:hidden;position:relative;border:4px solid ${ACCENT};box-shadow:0 20px 50px rgba(0,0,0,0.75),0 4px 16px rgba(0,0,0,0.5);">
+    <div style="position:absolute;inset:0;z-index:0;background:${STADIUM_BG};"></div>
+    <div style="position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(to top,rgba(0,0,0,0.64) 0%,rgba(0,0,0,0.22) 40%,rgba(0,0,0,0) 62%);"></div>
+    <div style="position:relative;z-index:2;height:100%;display:flex;flex-direction:column;padding:12px;">
+      <div style="display:flex;align-items:flex-start;justify-content:space-between;height:52px;">
+        <div style="width:46px;height:46px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;font-size:7px;font-weight:900;color:#8b0000;text-align:center;line-height:1.35;flex-shrink:0;padding:2px;overflow:hidden;">HUB<br>2016<br>RED</div>
+        <span style="font-size:19px;font-weight:900;line-height:1;color:${ACCENT};text-shadow:0 1px 8px rgba(0,0,0,0.8);">#${PLAYER.num}</span>
+      </div>
+      <div style="flex:1;display:flex;align-items:center;justify-content:center;margin:2px 0;">
+        <div style="width:176px;height:176px;border-radius:12px;overflow:hidden;display:flex;align-items:center;justify-content:center;font-size:50px;font-weight:700;color:rgba(255,255,255,0.82);background:linear-gradient(140deg,#7f1d1d 0%,#3a0808 100%);border:2px solid rgba(${ACCENT_RGB},0.45);">MR</div>
+      </div>
+      <div style="border-radius:12px;padding:8px 10px;margin-bottom:8px;background:rgba(69,10,10,0.65);">
+        <div style="font-size:20px;font-weight:700;text-align:center;color:#fff;margin-bottom:7px;text-shadow:0 1px 8px rgba(0,0,0,0.85);">${PLAYER.name}</div>
+        <div style="display:flex;gap:4px;justify-content:center;flex-wrap:wrap;">${badges}</div>
+      </div>
+      <div style="border-radius:12px;padding:10px 6px;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);display:flex;justify-content:space-around;align-items:center;background:rgba(0,0,0,0.25);border-top:1px solid rgba(${ACCENT_RGB},0.12);">
+        ${statBox(PLAYER.gls,'GLS',SOCCER)}
+        ${statBox(PLAYER.ast,'AST',BOLT)}
+        ${statBox(PLAYER.gp,'GP',PERSON)}
+      </div>
+    </div>
+  </div>`;
+}
+
+const cardHtml = buildCard();
+document.getElementById('card-a').innerHTML = cardHtml;
+document.getElementById('card-b').innerHTML = cardHtml;
+document.getElementById('card-c').innerHTML = cardHtml;
+
+// Position spotlight glow behind the card
+const glow = document.getElementById('glow');
+const cardB = document.getElementById('card-b');
+function positionGlow() {
+  const rect = cardB.getBoundingClientRect();
+  const cx = rect.left + rect.width / 2 - 300;
+  const cy = rect.top + rect.height / 2 - 300;
+  glow.style.transform = `translate(${cx}px, ${cy}px)`;
+}
+window.addEventListener('resize', positionGlow);
+setTimeout(positionGlow, 100);
+</script>
+</body>
+</html>

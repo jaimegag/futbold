@@ -241,13 +241,13 @@ See `.planning/milestones/v2.5-ROADMAP.md` for full phase details.
 Plans:
 **Wave 1**
 
-- [ ] 39-01-PLAN.md — Consolidate env files: create frontend/.env.example, wire docker-compose to it, delete root .env and root .env.example
+- [x] 39-01-PLAN.md — Consolidate env files: create frontend/.env.example, wire docker-compose to it, delete root .env and root .env.example
 
 **Wave 2** *(blocked on Wave 1 completion)*
 
-- [ ] 39-02-PLAN.md — Extend root README: add Configuration section, fix Option A and Option B steps, add Deploy to GCP Cloud Run section
-- [ ] 39-03-PLAN.md — Rewrite frontend/README.md with Railway and GCP Cloud Run env var tables plus Development section
-- [ ] 39-04-PLAN.md — Create backend/README.md with unified env var table and script-first GCP Cloud Run runbook
+- [x] 39-02-PLAN.md — Extend root README: add Configuration section, fix Option A and Option B steps, add Deploy to GCP Cloud Run section
+- [x] 39-03-PLAN.md — Rewrite frontend/README.md with Railway and GCP Cloud Run env var tables plus Development section
+- [x] 39-04-PLAN.md — Create backend/README.md with unified env var table and script-first GCP Cloud Run runbook
 
 ### Phase 40: Card Design Exploration
 
@@ -281,7 +281,7 @@ Plans:
 
 ## Phases
 
-- [ ] **Phase 39: Developer Documentation** - Write root, backend, and frontend READMEs covering local dev, env vars, and GCP Cloud Run setup
+- [x] **Phase 39: Developer Documentation** - Write root, backend, and frontend READMEs covering local dev, env vars, and GCP Cloud Run setup (completed 2026-06-07)
 - [ ] **Phase 40: Card Design Exploration** - Build and approve a throwaway HTML mockup validating the new card design direction
 - [ ] **Phase 41: Card React Implementation** - Implement the approved design in PlayerTradingCard.tsx
 
@@ -328,7 +328,7 @@ Plans:
 | 36 — GCP Bootstrap | v2.5 | 2/2 | ✓ Complete | 2026-05-21 |
 | 37 — Cloud Run Deployment | v2.5 | 3/3 | ✓ Complete | 2026-05-28 |
 | 38 — Custom Domains & CI/CD | v2.5 | 2/2 | ✓ Complete | 2026-06-01 |
-| 39 — Developer Documentation | v2.6 | 0/4 | Planned | - |
+| 39 — Developer Documentation | v2.6 | 4/4 | Complete   | 2026-06-07 |
 | 40 — Card Design Exploration | v2.6 | 0/TBD | Not started | - |
 | 41 — Card React Implementation | v2.6 | 0/TBD | Not started | - |
 

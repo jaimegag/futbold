@@ -2,7 +2,7 @@
 sketch: 004
 name: card-public-view
 question: "What does the standalone public player page look like — optimized for sharing?"
-winner: null
+winner: "C"
 tags: [public-view, page-layout, sharing, /p/:token]
 ---
 

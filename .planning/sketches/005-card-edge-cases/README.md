@@ -2,7 +2,7 @@
 sketch: 005
 name: card-edge-cases
 question: "Does the card layout hold up under data extremes — long names, many badges, 3-digit stats?"
-winner: null
+winner: "B"
 tags: [edge-cases, overflow, stress-test, layout]
 ---
 

@@ -2,7 +2,7 @@
 sketch: 003
 name: card-with-real-photo
 question: "How does a real player face interact with the frosted glass and gradient overlay?"
-winner: null
+winner: "A"
 tags: [photo, card, image, photo-zone]
 ---
 

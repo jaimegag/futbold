@@ -70,3 +70,7 @@ nginx listens on **static port 80** (`frontend/nginx.conf`, `listen 80;`). No `$
 - **ProtectedRoute:** Returns `null` during session check (blank screen — no flash of protected content), `<Navigate to="/login">` when unauthenticated, `children` otherwise.
 - **Login error pattern:** Use `form.setError('root', { message: '...' })` to surface API-level errors (e.g. 401) in the login form.
 - **Public routes:** `/p/:token` player view and `/login` are outside `ProtectedRoute` — all manager routes are inside it.
+
+## Design Findings
+
+- **Sketch findings for futbold** (PlayerTradingCard design decisions, CSS patterns, visual direction) → `Skill("sketch-findings-futbold")`

@@ -42,7 +42,7 @@ Declared values (must be multiples of 4):
 | 3xl | 64px | n/a in this phase |
 
 Exceptions:
-- Stat box padding: `9px 14px` (vertical is 9px — not a strict multiple of 4; this is the sketch-validated value, do not change)
+- Stat box padding: `8px 14px` (8px vertical — nearest grid-compliant substitute for sketch-derived 9px)
 - Photo zone: `176×176px` — fixed, not a spacing token
 
 **Source:** sketch-findings-futbold SKILL.md + trading-card-design.md (pre-validated)
@@ -53,19 +53,19 @@ Exceptions:
 
 Card-specific type scale. The card is self-contained and uses absolute px values rather than shadcn's rem tokens.
 
-| Role | Size | Weight | Line Height |
-|------|------|--------|-------------|
-| Player name (default) | 20px | 700 | 1.2 |
-| Player name (long, >24 chars) | 15px | 700 | 1.3 |
-| Stat value (1–2 digit) | 25px | 800 | 1 |
-| Stat value (3+ digits) | 19px | 800 | 1 |
-| Position code — primary badge | 17px | 700 | 1 |
-| Position code — secondary/tertiary badge | 14px | 700 | 1 |
-| Position percentage — primary | 11px | 400 | 1 |
-| Position percentage — secondary/tertiary | 10px | 400 | 1 |
-| Stat label (GLS / AST / GP) | 10px | 700 | 1 |
-| Jersey number | 19px | 900 | 1 |
-| Initials fallback | 50px | 700 | 1 |
+| Token | Size | Weight | Line Height | Usage |
+|-------|------|--------|-------------|-------|
+| `text-label` | 10px | 700 | 1 | Stat labels (GLS / AST / GP), position percentages secondary/tertiary |
+| `text-badge` | 14px | 700 | 1 | Position code — secondary/tertiary badges |
+| `text-prominent` | 20px | 700 | 1.2 | Player name (default) |
+| `text-stat` | 25px | 800 | 1 | Stat values (1–2 digit) |
+
+Overflow and adaptive rules (not separate scale entries):
+- Player name >24 chars: reduce to `15px`, `line-height: 1.3`, `white-space: normal; word-break: break-word`
+- Stat value ≥3 digits: reduce from `text-stat` (25px) to `19px` (overflows 56px min-width box otherwise)
+- Position code — primary badge: `17px / 700` (larger variant of `text-badge`; not a separate token)
+- Jersey number: `19px / 800` (between `text-badge` and `text-stat`; inline rule, not a separate token)
+- Initials fallback: `50px / 700 / rgba(255,255,255,0.82)` (special-case for the photo zone fallback only)
 
 Typography rules:
 - All card text is `color: #ffffff` unless specifically overridden
@@ -158,10 +158,12 @@ Name block:
 
 ### Content Stack (top to bottom, flex column)
 
+The **photo zone (176×176px) is the primary visual focal point of the card.** All surrounding elements — header row, name block, stats panel — are subordinate to it.
+
 1. **Header row** — team logo (46×46px circle, white bg, top-left) + jersey number (top-right, platinum `#b8b8c8`, `text-shadow`)
 2. **Photo zone wrapper** — `flex: 1`, centers the 176×176px photo zone vertically
 3. **Name/positions block** — `rgba(69,10,10,0.65)` bg, `border-radius: 12px`, `margin-bottom: 8px`
-   - Player name: 20px/700 (or 15px/700 if >24 chars), white, `text-shadow`
+   - Player name: `text-prominent` 20px/700 (or 15px/700 if >24 chars), white, `text-shadow`
    - Position badges: max 4, three-tier hierarchy (primary / secondary / tertiary)
 4. **Frosted stats panel** — `rgba(0,0,0,0.25)` + `blur(10px)`, `border-radius: 12px`
    - Three stat boxes: GLS, AST, GP
@@ -176,15 +178,15 @@ Name block:
 | Overflow | `hidden` |
 | Photo fit | `object-fit: cover; object-position: top center` |
 | Initials fallback bg | `linear-gradient(140deg, #7f1d1d 0%, #3a0808 100%)` |
-| Initials font | `50px / 700 / rgba(255,255,255,0.82)` |
+| Initials font | `50px / 700 / rgba(255,255,255,0.82)` (special case — not in type scale table) |
 
 ### Position Badge Tiers
 
 | Tier | Background | Code color | Code size | Pct color | Pct size |
 |------|-----------|-----------|-----------|-----------|---------|
-| Primary (top pct) | `#8b1c1c` | `#b8b8c8` | 17px/700 | `rgba(184,184,200,0.68)` | 11px |
-| Secondary (2nd–3rd pct) | `rgba(184,184,200,0.18)` | `#b8b8c8` | 14px/700 | `rgba(184,184,200,0.52)` | 10px |
-| Tertiary (4th) | `rgba(255,255,255,0.07)` | `rgba(255,255,255,0.4)` | 14px/700 | `rgba(255,255,255,0.26)` | 10px |
+| Primary (top pct) | `#8b1c1c` | `#b8b8c8` | 17px/700 | `rgba(184,184,200,0.68)` | 10px/700 |
+| Secondary (2nd–3rd pct) | `rgba(184,184,200,0.18)` | `#b8b8c8` | 14px/700 | `rgba(184,184,200,0.52)` | 10px/700 |
+| Tertiary (4th) | `rgba(255,255,255,0.07)` | `rgba(255,255,255,0.4)` | 14px/700 | `rgba(255,255,255,0.26)` | 10px/700 |
 
 Badge cap: maximum 4 badges displayed. Discard 5th+ by percentage (no "+N more" indicator).
 Badge border radius: `8px`.
@@ -195,12 +197,12 @@ Badge border radius: `8px`.
 |----------|-------|
 | Border | `2px solid #b8b8c8` |
 | Border radius | `10px` |
-| Padding | `9px 14px` |
+| Padding | `8px 14px` |
 | Min-width | `56px` |
-| Value font (1–2 digit) | `25px / 800 / #fff / line-height: 1` |
-| Value font (3+ digits) | `19px / 800 / #fff / line-height: 1` |
+| Value font (1–2 digit) | `text-stat` 25px / 800 / #fff / line-height: 1 |
+| Value font (3+ digits) | 19px / 800 / #fff / line-height: 1 (overflow rule under `text-stat`) |
 | Icon | SVG 16×16 (20px display), stroke `#b8b8c8` |
-| Label | `10px / 700 / #b8b8c8 / uppercase / letter-spacing 0.1em` |
+| Label | `text-label` 10px / 700 / #b8b8c8 / uppercase / letter-spacing 0.1em |
 
 ---
 

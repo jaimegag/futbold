@@ -33,13 +33,13 @@ key-decisions:
   - "D-02: Yellow-gold rgb(234,179,8) fully replaced by platinum silver #b8b8c8 — confirmed in mockup"
   - "D-03: 4px solid #b8b8c8 card border — confirmed in mockup"
   - "D-05: Full-bleed CSS background-image (simulated by STADIUM_BG gradient) — confirmed in mockup"
-  - "D-06: Bottom-up legibility overlay linear-gradient(to top, rgba(0,0,0,0.64)…) on image state only — awaiting user approval"
-  - "D-07: Radial fallback gradient radial-gradient(circle at 40% 32%, #8b1c1c…) + crosshatch — awaiting user approval"
+  - "D-06: Bottom-up legibility overlay linear-gradient(to top, rgba(0,0,0,0.64)…) on image state only — APPROVED"
+  - "D-07: Radial fallback gradient radial-gradient(circle at 40% 32%, #8b1c1c…) + crosshatch — APPROVED"
   - "D-08: Two-up comparison layout with 'With background image' / 'Fallback: no image' labels — confirmed in mockup"
   - "D-09: SVG wave divider removed; stats panel follows name block directly — confirmed in mockup"
   - "D-10: Stats section and name block are separate zones — confirmed in mockup"
   - "D-11: 8px margin-bottom between name block and stats panel — confirmed in mockup"
-  - "D-12: Frosted stats panel with medium opacity rgba(0,0,0,0.25) + backdrop-blur(10px) — awaiting user approval"
+  - "D-12: Frosted stats panel with medium opacity rgba(0,0,0,0.25) + backdrop-blur(10px) — APPROVED"
 
 patterns-established:
   - "Throwaway HTML mockup pattern: single self-contained .html with inline <style>, no CDN/npm/React, opens via file://"
@@ -54,14 +54,14 @@ completed: 2026-06-07
 
 # Phase 40 Plan 01: Card Design Mockup Summary
 
-**Self-contained two-state HTML mockup of the redesigned PlayerTradingCard using dark maroon #450a0a + platinum silver #b8b8c8 Variant C palette with frosted-glass stats panel and no SVG wave divider — awaiting human approval at checkpoint before Phase 41 React port**
+**Self-contained two-state HTML mockup of the redesigned PlayerTradingCard using dark maroon #450a0a + platinum silver #b8b8c8 Variant C palette with frosted-glass stats panel and no SVG wave divider — design direction APPROVED by user, all CSS values locked for Phase 41 React port**
 
 ## Performance
 
 - **Duration:** ~10 min
 - **Started:** 2026-06-07T00:00:00Z
 - **Completed:** 2026-06-07T00:10:00Z
-- **Tasks:** 1 of 2 complete (Task 2 is a human-verify checkpoint — awaiting approval)
+- **Tasks:** 2 of 2 complete
 - **Files modified:** 1
 
 ## Accomplishments
@@ -78,7 +78,7 @@ completed: 2026-06-07
 Each task was committed atomically:
 
 1. **Task 1: Build the two-state card mockup HTML** - `9f4a5d8` (feat)
-2. **Task 2: Human approval checkpoint** - PENDING (awaiting user review)
+2. **Task 2: Human approval checkpoint** - APPROVED by user (2026-06-07)
 
 **Plan metadata:** (committed with SUMMARY.md)
 
@@ -98,9 +98,7 @@ None — the PATTERNS.md file provided complete copy-ready CSS and HTML patterns
 
 ## Approved Values for Phase 41
 
-**NOTE: These are provisional until the user approves at checkpoint Task 2.**
-
-Once the user approves, Phase 41 should port these exact values to `PlayerTradingCard.tsx`:
+**APPROVED by user on 2026-06-07. Phase 41 should port these exact values to `PlayerTradingCard.tsx`:**
 
 | Property | Value |
 |----------|-------|
@@ -126,8 +124,8 @@ None — throwaway local HTML file, no external service configuration required.
 
 ## Next Phase Readiness
 - `mockup/card-design-phase40.html` is ready for browser review
-- Phase 41 (React port) is BLOCKED until the user approves this mockup (CARD-15 gate)
-- After approval, all CSS values above are locked for Phase 41 to port verbatim into `PlayerTradingCard.tsx`
+- Phase 41 (React port) is UNBLOCKED — user has approved the design direction (CARD-15 gate satisfied)
+- All CSS values above are locked for Phase 41 to port verbatim into `PlayerTradingCard.tsx`
 
 ## Threat Surface Scan
 No new threat surface introduced — throwaway local HTML with placeholder data only, no external URLs, no network requests, no real PII. T-40-02 mitigated by construction (no CDN links, no external image URLs).
@@ -146,4 +144,4 @@ None — the mockup uses representative static placeholder data ("Marco Rossi", 
 
 ---
 *Phase: 40-card-design-exploration*
-*Completed: 2026-06-07 (checkpoint pending user approval)*
+*Completed: 2026-06-07 — CARD-15 gate approved*

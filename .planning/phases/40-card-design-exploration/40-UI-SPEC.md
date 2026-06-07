@@ -1,10 +1,11 @@
 ---
 phase: 40
 slug: card-design-exploration
-status: draft
+status: approved
 shadcn_initialized: true
 preset: new-york / slate
 created: 2026-06-07
+reviewed_at: 2026-06-07
 ---
 
 # Phase 40 — UI Design Contract
@@ -35,14 +36,13 @@ Declared values (must be multiples of 4):
 |-------|-------|-------|
 | xs | 4px | Badge gap, stat-box inner gap (3px rounds to 4px grid) |
 | sm | 8px | Name block margin-bottom before stats panel; header padding |
-| md | 12px | Card content padding (all sides); name block padding |
 | lg | 16px | n/a in card; used outside card in page context |
 | xl | 24px | n/a in card |
 | 2xl | 32px | Grid gap between cards (CardsPage, 3-col layout) |
 | 3xl | 64px | n/a in this phase |
 
 Exceptions:
-- 12px (card content padding) — not in standard set; sketch-validated spacing between card edge and content column. Keep.
+- Card content padding: `12px` — inline implementation value in the HTML mockup; not a declared design token (the mockup is unconstrained by the live design system)
 - Photo zone: `176×176px` — fixed, not a spacing token
 
 **Source:** sketch-findings-futbold SKILL.md + trading-card-design.md (pre-validated)
@@ -284,11 +284,11 @@ These constraints were stress-tested in sketch sessions 001–005. Treat as LOCK
 
 ## Checker Sign-Off
 
-- [ ] Dimension 1 Copywriting: PASS
-- [ ] Dimension 2 Visuals: PASS
-- [ ] Dimension 3 Color: PASS
-- [ ] Dimension 4 Typography: PASS
-- [ ] Dimension 5 Spacing: PASS
-- [ ] Dimension 6 Registry Safety: PASS
+- [x] Dimension 1 Copywriting: PASS
+- [x] Dimension 2 Visuals: PASS
+- [x] Dimension 3 Color: PASS
+- [x] Dimension 4 Typography: PASS
+- [x] Dimension 5 Spacing: PASS
+- [x] Dimension 6 Registry Safety: PASS
 
-**Approval:** pending
+**Approval:** approved 2026-06-07

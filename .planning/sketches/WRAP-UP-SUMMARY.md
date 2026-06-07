@@ -1,60 +1,53 @@
 # Sketch Wrap-Up Summary
 
 **Date:** 2026-06-07
-**Sketches processed:** 1
-**Design areas:** Trading Card Design
+**Sketches processed:** 5 total (001 in prior session, 002–005 in this session)
+**Design areas:** Trading Card Design, Grid Layout, Photo Zone, Public Player Page, Implementation Constraints
 **Skill output:** `./.claude/skills/sketch-findings-futbold/`
 
 ## Included Sketches
 
 | # | Name | Winner | Design Area |
 |---|------|--------|-------------|
-| 001 | card-redesign | Variant C — Silver Forward | Trading Card Design |
+| 001 | card-redesign | C — Silver Forward (platinum #b8b8c8, frosted rgba(0,0,0,0.25)) | Trading Card Design |
+| 002 | card-in-grid | A — 3-col Spacious (357px, 32px gap, hover lift) | Grid Layout |
+| 003 | card-with-real-photo | A — Photo in Zone (176px, platinum border ring) | Photo Zone |
+| 004 | card-public-view | C — Rich + Sidebar (card + season stats + position bars + match history) | Public Player Page |
+| 005 | card-edge-cases | B — Badge Extremes (cap at 4 badges; name wrap at >24 chars; triple-digit stat 19px) | Implementation Constraints |
 
 ## Excluded Sketches
 
-None.
+None — all 5 sketches included.
 
 ## Design Direction
 
-Upgrade the PlayerTradingCard from flat red-gradient + yellow-gold to dark maroon + platinum silver with full-card background image support. The card should feel like a premium physical collectible — achieved through layered backgrounds, frosted glass, and a cool platinum accent tone.
+The PlayerTradingCard is redesigned from its flat red-gradient + yellow-gold scheme to a **dark maroon + platinum silver** premium collectible card. The card lives in a 3-column grid at full 357px width with generous 32px gaps. Player photos slot into a fixed 176×176px zone with a platinum border ring — the card background stays as the team template image. The `/p/:token` public page wraps the card in a rich sidebar layout with season stats, position breakdown bars, and match history.
 
 ## Key Decisions
 
-**Palette:**
-- Accent: `#b8b8c8` cool platinum (won over warm `#c0c0c0` and bright `#e0e0e0`)
-- Maroon base: `rgb(69,10,10)` preserved — brand identity kept
-- Card border: `4px solid #b8b8c8`
+**Card design:**
+- Accent: `#b8b8c8` cool platinum; maroon base `rgb(69,10,10)` preserved
+- Card border: `4px solid #b8b8c8`; size: 357×476px
+- Three z-index layers: background image / gradient overlay / content flex column
+- Frosted glass stats: `rgba(0,0,0,0.25)` + `blur(10px)` — do not exceed 0.25 opacity
+- Name block: `rgba(69,10,10,0.65)` semi-transparent, `border-radius: 12px`
+- Position badges: primary `#8b1c1c` bg / 17px, secondary `rgba(184,184,200,0.18)` / 14px, tertiary muted / 14px
 
-**Layout:**
-- Card size: `357px × 476px` (4:3 portrait)
-- Three z-index layers: background / gradient overlay / content
-- Content flex column: header row → photo zone (flex-1) → name block → stats panel
+**Grid layout:** 3-col, `repeat(3, 357px)`, 32px gap, `justify-content: center`. Hover: `translateY(-10px)` + `drop-shadow(0 28px 44px rgba(0,0,0,0.7))` at 0.22s ease.
 
-**Background:**
-- Image state: `VITE_CARD_TEMPLATE_URL` fills card; `linear-gradient(to top, rgba(0,0,0,0.64) 0%, transparent 62%)` overlay
-- Fallback: radial gradient `#8b1c1c` → `#0d0101` with subtle crosshatch pattern
+**Photo zone:** 176×176px fixed, `border-radius: 12px`, `border: 2px solid rgba(184,184,200,0.45)`. Card background stays as template image. Initials fallback: 50px/700 on maroon gradient.
 
-**Frosted glass (stats):**
-- `background: rgba(0,0,0,0.25)` + `backdrop-filter: blur(10px)` — light opacity critical for image visibility
-- `border-top: 1px solid rgba(184,184,200,0.12)` subtle separator
+**Public page (`/p/:token`):** Two-column: card col (brand + card + share/save) + 320px info col with `padding-top: 52px` (Season Stats, Position Breakdown bars, Match History). Page bg `#0a0a0a`, column gap 48px. Info panels: `rgba(255,255,255,0.04)` surface, `1px solid rgba(255,255,255,0.08)` border.
 
-**Name block:**
-- `background: rgba(69,10,10,0.65)` — semi-transparent so image bleeds through
-- `border-radius: 12px`, `margin-bottom: 8px` gap before stats
+**Implementation constraints:**
+- Badge cap: 4 max (5th badge causes photo-zone compression — discard silently)
+- Name >24 chars: switch to `white-space: normal; word-break: break-word; font-size: 15px`
+- Stat value ≥3 digits: reduce font from 25px to 19px
+- Zero stats: render "0" as-is — no placeholder or dash
+- Card height: always `476px` fixed
 
-**Position badges:**
-- Primary: `background: #8b1c1c`, `font-size: 17px`, full platinum accent
-- Secondary: `background: rgba(184,184,200,0.18)`, `font-size: 14px`
-- Tertiary: `background: rgba(255,255,255,0.07)`, muted `rgba(255,255,255,0.4)`
-
-**Stat boxes:**
-- `border: 2px solid #b8b8c8`, `border-radius: 10px`, `25px/800` value font
-- SVG icon (soccer ball / bolt / person) below value in accent color
-
-**Anti-patterns established:**
-- No yellow-gold accent
-- No flat linear-gradient card background
-- No SVG wave divider
-- No frosted panel opacity above 0.25
-- No bright silver `#e0e0e0` or warm silver `#c0c0c0`
+**Anti-patterns:**
+- No yellow-gold accent; no flat linear-gradient card bg; no SVG wave divider
+- No frosted panel opacity above 0.25; no bright/warm silver (`#e0e0e0`, `#c0c0c0`)
+- No CSS zoom scaling of cards; no grid gap < 32px
+- No 5+ badges rendered; no growing card height

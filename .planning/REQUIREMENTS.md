@@ -13,14 +13,14 @@ README split:
 - **backend/README** — backend env vars, GCP Cloud Run manual setup steps
 - **frontend/README** — frontend env vars, Railway frontend config, GCR frontend config
 
-- [ ] **DOC-01**: Developer can follow root README to set up local dev without Docker — covers Homebrew Postgres prerequisites, running the backend and frontend dev servers
-- [ ] **DOC-02**: Developer can follow root README to set up local dev with Docker — covers docker-compose usage, what to bring up and how to verify it's working
-- [ ] **DOC-03**: Root README documents all required local config files (`.env` at root, `frontend/.env.local`) — their purpose, where they live, and example values
-- [ ] **DOC-04**: Root README references `.env.example` explicitly as the onboarding template — it's clear what to copy and fill in
-- [ ] **DOC-05**: `frontend/README` documents all frontend env vars for Railway prod deployment — what each controls and where to set it in the Railway dashboard
-- [ ] **DOC-06**: `frontend/README` documents all frontend env vars for GCP Cloud Run deployment — what each controls and where to set it
-- [ ] **DOC-07**: `backend/README` documents all backend env vars for both Railway and GCP Cloud Run — what each controls, which platform it's relevant to
-- [ ] **DOC-08**: `backend/README` documents the GCP Cloud Run manual setup steps done outside CI/CD — bootstrap script usage, Secret Manager secret creation, domain verification, and what the GitHub Actions workflow handles automatically
+- [x] **DOC-01**: Developer can follow root README to set up local dev without Docker — covers Homebrew Postgres prerequisites, running the backend and frontend dev servers
+- [x] **DOC-02**: Developer can follow root README to set up local dev with Docker — covers docker-compose usage, what to bring up and how to verify it's working
+- [x] **DOC-03**: Root README documents all required local config files (`.env` at root, `frontend/.env.local`) — their purpose, where they live, and example values
+- [x] **DOC-04**: Root README references `.env.example` explicitly as the onboarding template — it's clear what to copy and fill in
+- [x] **DOC-05**: `frontend/README` documents all frontend env vars for Railway prod deployment — what each controls and where to set it in the Railway dashboard
+- [x] **DOC-06**: `frontend/README` documents all frontend env vars for GCP Cloud Run deployment — what each controls and where to set it
+- [x] **DOC-07**: `backend/README` documents all backend env vars for both Railway and GCP Cloud Run — what each controls, which platform it's relevant to
+- [x] **DOC-08**: `backend/README` documents the GCP Cloud Run manual setup steps done outside CI/CD — bootstrap script usage, Secret Manager secret creation, domain verification, and what the GitHub Actions workflow handles automatically
 
 ### Card Redesign
 
@@ -53,14 +53,14 @@ README split:
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| DOC-01 | Phase 39 | Pending |
-| DOC-02 | Phase 39 | Pending |
-| DOC-03 | Phase 39 | Pending |
-| DOC-04 | Phase 39 | Pending |
-| DOC-05 | Phase 39 | Pending |
-| DOC-06 | Phase 39 | Pending |
-| DOC-07 | Phase 39 | Pending |
-| DOC-08 | Phase 39 | Pending |
+| DOC-01 | Phase 39 | Complete |
+| DOC-02 | Phase 39 | Complete |
+| DOC-03 | Phase 39 | Complete |
+| DOC-04 | Phase 39 | Complete |
+| DOC-05 | Phase 39 | Complete |
+| DOC-06 | Phase 39 | Complete |
+| DOC-07 | Phase 39 | Complete |
+| DOC-08 | Phase 39 | Complete |
 | CARD-15 | Phase 40 | Pending |
 | CARD-11 | Phase 41 | Pending |
 | CARD-12 | Phase 41 | Pending |

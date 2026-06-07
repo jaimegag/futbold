@@ -2,7 +2,7 @@
 sketch: 002
 name: card-in-grid
 question: "Does the platinum border + shadow hold up when 6–8 cards sit side by side in a grid?"
-winner: null
+winner: "A"
 tags: [grid, layout, spacing, hover]
 ---
 

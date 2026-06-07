@@ -264,7 +264,7 @@ Plans:
 Plans:
 **Wave 1**
 
-- [ ] 40-01-PLAN.md — Build self-contained two-state card mockup (image + fallback) and obtain human design approval (CARD-15)
+- [x] 40-01-PLAN.md — Build self-contained two-state card mockup (image + fallback) and obtain human design approval (CARD-15)
 
 **UI hint**: yes
 
@@ -287,7 +287,7 @@ Plans:
 ## Phases
 
 - [x] **Phase 39: Developer Documentation** - Write root, backend, and frontend READMEs covering local dev, env vars, and GCP Cloud Run setup (completed 2026-06-07)
-- [ ] **Phase 40: Card Design Exploration** - Build and approve a throwaway HTML mockup validating the new card design direction
+- [x] **Phase 40: Card Design Exploration** - Build and approve a throwaway HTML mockup validating the new card design direction (completed 2026-06-07)
 - [ ] **Phase 41: Card React Implementation** - Implement the approved design in PlayerTradingCard.tsx
 
 ## Progress
@@ -334,7 +334,7 @@ Plans:
 | 37 — Cloud Run Deployment | v2.5 | 3/3 | ✓ Complete | 2026-05-28 |
 | 38 — Custom Domains & CI/CD | v2.5 | 2/2 | ✓ Complete | 2026-06-01 |
 | 39 — Developer Documentation | v2.6 | 4/4 | Complete    | 2026-06-07 |
-| 40 — Card Design Exploration | v2.6 | 0/1 | Not started | - |
+| 40 — Card Design Exploration | v2.6 | 1/1 | Complete   | 2026-06-07 |
 | 41 — Card React Implementation | v2.6 | 0/TBD | Not started | - |
 
 ---

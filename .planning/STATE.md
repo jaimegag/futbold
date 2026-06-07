@@ -4,8 +4,8 @@ milestone: v2.6
 milestone_name: Documentation & Card Redesign
 status: executing
 stopped_at: Phase 40 UI-SPEC approved
-last_updated: "2026-06-07T19:13:51.030Z"
-last_activity: 2026-06-07 -- Phase 40 planning complete
+last_updated: "2026-06-07T19:28:50.480Z"
+last_activity: 2026-06-07 -- Phase 40 execution started
 progress:
   total_phases: 3
   completed_phases: 1
@@ -21,16 +21,16 @@ progress:
 See: .planning/PROJECT.md (updated 2026-06-01)
 
 **Core value:** A manager can run their entire team — roster to results — in one place, with stats flowing in automatically from SubTime CSV exports and available to players without extra work.
-**Current focus:** Phase 40 — card design exploration
+**Current focus:** Phase 40 — card-design-exploration
 
 ---
 
 ## Current Position
 
-Phase: 40
-Plan: Not started
-Status: Ready to execute
-Last activity: 2026-06-07 -- Phase 40 planning complete
+Phase: 40 (card-design-exploration) — EXECUTING
+Plan: 1 of 1
+Status: Executing Phase 40
+Last activity: 2026-06-07 -- Phase 40 execution started
 
 Progress: [░░░░░░░░░░] 0%
 

@@ -28,7 +28,7 @@ README split:
 - [ ] **CARD-12**: Card color palette updated to a curated dark-base + accent scheme — moves away from the flat red gradient; palette drives border, panel background, and accent colors consistently
 - [ ] **CARD-13**: SVG wave divider removed; stats section replaced with a frosted-glass treatment (backdrop-blur + semi-transparent dark panel) that works against any background image
 - [ ] **CARD-14**: Player name and jersey number render with text shadow for legibility on any background image content
-- [ ] **CARD-15**: Card design direction validated via throwaway HTML mockup before React implementation — design is human-approved before any component code is changed
+- [x] **CARD-15**: Card design direction validated via throwaway HTML mockup before React implementation — design is human-approved before any component code is changed
 
 ## Future Requirements
 
@@ -61,7 +61,7 @@ README split:
 | DOC-06 | Phase 39 | Complete |
 | DOC-07 | Phase 39 | Complete |
 | DOC-08 | Phase 39 | Complete |
-| CARD-15 | Phase 40 | Pending |
+| CARD-15 | Phase 40 | Complete |
 | CARD-11 | Phase 41 | Pending |
 | CARD-12 | Phase 41 | Pending |
 | CARD-13 | Phase 41 | Pending |

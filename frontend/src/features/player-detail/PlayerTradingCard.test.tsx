@@ -198,22 +198,21 @@ describe('PlayerTradingCard', () => {
       client.setQueryData(['tournaments'], []);
       // getManagerStats stays pending (never resolves) → isLoading=true
 
-      const { container } = render(
+      render(
         <QueryClientProvider client={client}>
           <PlayerTradingCard playerId={1} player={PLAYER} />
         </QueryClientProvider>,
       );
 
-      const mtAutoDiv = container.querySelector('.mt-auto');
-      expect(mtAutoDiv).not.toBeNull();
-      // During initial load: NO opacity-50 (full opacity)
-      expect(mtAutoDiv!.className).not.toContain('opacity-50');
+      // During initial load: the GLS group's nearest .opacity-50 ancestor must be null (full opacity)
+      const glsGroup = screen.getByRole('group', { name: /GLS/i });
+      expect(glsGroup.closest('.opacity-50')).toBeNull();
       // Stats show '—' placeholders
       const dashes = screen.getAllByText('—');
       expect(dashes.length).toBeGreaterThanOrEqual(3);
     });
 
-    it('applies opacity-50 to the mt-auto stats wrapper during background refetch (isFetching && !isLoading)', async () => {
+    it('applies opacity-50 to the frosted stats panel during background refetch (isFetching && !isLoading)', async () => {
       // Pre-seed card-stats data so isLoading=false but the component fires a background refetch
       const client = new QueryClient({ defaultOptions: { queries: { retry: false, staleTime: 0 } } });
       client.setQueryData(['stats-seasons'], []);
@@ -227,17 +226,16 @@ describe('PlayerTradingCard', () => {
       // Make the re-fetch (triggered because data is stale) hang so isFetching stays true
       mockPlayerViewApi.getManagerStats.mockReturnValue(new Promise(() => {}));
 
-      const { container } = render(
+      render(
         <QueryClientProvider client={client}>
           <PlayerTradingCard playerId={1} player={PLAYER} />
         </QueryClientProvider>,
       );
 
       // isLoading=false (we have data), isFetching=true (background refetch in progress)
-      // The mt-auto wrapper should carry opacity-50
-      const mtAutoDiv = container.querySelector('.mt-auto');
-      expect(mtAutoDiv).not.toBeNull();
-      expect(mtAutoDiv!.className).toContain('opacity-50');
+      // The frosted stats panel (GLS group's ancestor) should carry opacity-50
+      const glsGroup = screen.getByRole('group', { name: /GLS/i });
+      expect(glsGroup.closest('.opacity-50')).not.toBeNull();
     });
 
     it('does NOT apply opacity-50 to photo or player name during background refetch', async () => {

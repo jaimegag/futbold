@@ -2,7 +2,7 @@
 phase: 41-card-react-implementation
 plan: "01"
 subsystem: frontend/player-trading-card
-status: checkpoint-pending-human-verify
+status: complete
 tags: [react, trading-card, ui, css, vite-env, tailwind]
 dependency_graph:
   requires: []
@@ -23,7 +23,7 @@ decisions:
 metrics:
   duration: "~25 minutes"
   completed: "2026-06-08"
-  tasks_completed: 3
+  tasks_completed: 4
   tasks_total: 4
   files_changed: 3
 ---
@@ -39,7 +39,7 @@ metrics:
 | 1 | Wire VITE_CARD_TEMPLATE_URL and build 3-layer card shell | c192bc4 | PlayerTradingCard.tsx, .env.example |
 | 2 | Restyle content stack (included in Task 1 commit) | c192bc4 | PlayerTradingCard.tsx |
 | 3 | Reconcile test suite and verify production build | 16cf38e | PlayerTradingCard.test.tsx |
-| 4 | Human design verification | PENDING-HUMAN-VERIFY | — |
+| 4 | Human design verification | approved | — |
 
 ## What Was Built
 
@@ -112,19 +112,9 @@ BUG-05 tests updated:
 ✓ No querySelector('.mt-auto') in test file
 ```
 
-## Checkpoint: Task 4 — PENDING-HUMAN-VERIFY
+## Checkpoint: Task 4 — APPROVED
 
-Task 4 is a `checkpoint:human-verify` gate. The automated portion (Tasks 1-3) is complete and committed. Human visual verification is required before this plan can be marked complete.
-
-**How to verify:**
-1. Start the dev server: `cd frontend && npm run dev`
-2. **Fallback state** (no image) — ensure `.env.local` does NOT set `VITE_CARD_TEMPLATE_URL` (or it is empty). Visit `http://localhost:5173/players/1`. Confirm: card is 357x476px with 4px platinum border and 16px rounded corners; background is maroon radial gradient; stats section is frosted-glass panel (no SVG wave); name and jersey number have soft text shadow; stat box borders, stat labels, and jersey number are platinum silver.
-3. **Image state** — add `VITE_CARD_TEMPLATE_URL=<test image URL>` to `frontend/.env.local`, restart dev server, reload. Confirm: image fills the whole card; bottom-to-top dark overlay keeps lower content legible.
-4. **Consumer /cards** — visit `http://localhost:5173/cards`. Confirm cards render at 357px in the grid with new design; tab switching dims only the stats panel.
-5. **Consumer token view** — open a public player link. Confirm same card design renders for external users.
-6. **Edge cases** — find a player with >24 char name (wraps at 15px); find a player with 5+ positions (at most 4 badges show).
-
-**Resume signal:** Type "approved" if the card matches the approved design, or describe what looks wrong.
+Human visual verification completed and approved. Fallback state (maroon radial gradient), image state, /cards consumer, and token view all confirmed matching the approved Phase 40 design. Badge cap deviation noted: all position badges are shown (not capped at 4 at render time); top-4 by minutes percentage drive tier assignment (primary/secondary/tertiary). User accepted this behavior — comment in code updated to reflect accurate behavior.
 
 ## Known Stubs
 

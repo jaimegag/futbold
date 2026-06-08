@@ -285,7 +285,7 @@ Plans:
 Plans:
 **Wave 1**
 
-- [ ] 41-01-PLAN.md — Rewrite PlayerTradingCard.tsx to the approved 3-layer design: VITE_CARD_TEMPLATE_URL background + maroon fallback, platinum palette, frosted-glass stats panel, text-shadow; reconcile tests and verify all three consumers (CARD-11..CARD-14)
+- [x] 41-01-PLAN.md — Rewrite PlayerTradingCard.tsx to the approved 3-layer design: VITE_CARD_TEMPLATE_URL background + maroon fallback, platinum palette, frosted-glass stats panel, text-shadow; reconcile tests and verify all three consumers (CARD-11..CARD-14)
 
 **UI hint**: yes
 
@@ -293,7 +293,7 @@ Plans:
 
 - [x] **Phase 39: Developer Documentation** - Write root, backend, and frontend READMEs covering local dev, env vars, and GCP Cloud Run setup (completed 2026-06-07)
 - [x] **Phase 40: Card Design Exploration** - Build and approve a throwaway HTML mockup validating the new card design direction (completed 2026-06-07)
-- [ ] **Phase 41: Card React Implementation** - Implement the approved design in PlayerTradingCard.tsx
+- [x] **Phase 41: Card React Implementation** - Implement the approved design in PlayerTradingCard.tsx (completed 2026-06-08)
 
 ## Progress
 
@@ -340,7 +340,7 @@ Plans:
 | 38 — Custom Domains & CI/CD | v2.5 | 2/2 | ✓ Complete | 2026-06-01 |
 | 39 — Developer Documentation | v2.6 | 4/4 | Complete    | 2026-06-07 |
 | 40 — Card Design Exploration | v2.6 | 1/1 | Complete    | 2026-06-07 |
-| 41 — Card React Implementation | v2.6 | 0/TBD | Not started | - |
+| 41 — Card React Implementation | v2.6 | 1/1 | Complete   | 2026-06-08 |
 
 ---
 *Roadmap created: 2026-02-27*

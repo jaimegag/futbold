@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { PALETTE, initials } from '@/features/roster/PlayerAvatar';
+import { initials } from '@/features/roster/PlayerAvatar';
 import { playerViewApi } from '@/api/playerView';
 import { statsApi } from '@/api/stats';
 import { tournamentsApi } from '@/api/tournaments';
@@ -30,6 +30,7 @@ interface PlayerTradingCardProps {
 
 
 const teamLogoUrl = import.meta.env.VITE_TEAM_LOGO_URL as string | undefined;
+const cardBgUrl = import.meta.env.VITE_CARD_TEMPLATE_URL as string | undefined;
 
 
 export function PlayerTradingCard({
@@ -94,17 +95,14 @@ export function PlayerTradingCard({
       const bi = POSITIONS.indexOf(b.position as typeof POSITIONS[number]);
       return (ai === -1 ? 999 : ai) - (bi === -1 ? 999 : bi);
     });
-  // Tier assignment: sort by pct to rank, then map back to position set
-  const byPct = [...badges].sort((a, b) => b.pct - a.pct);
+  // Tier assignment: sort by pct to rank, then map back to position set; hard cap at 4 badges
+  const byPct = [...badges].sort((a, b) => b.pct - a.pct).slice(0, 4);
   const primaryPos = byPct[0]?.position ?? null;
   const secondarySet = new Set<string>();
   if (byPct[1]) secondarySet.add(byPct[1].position);
   if (byPct[2]) secondarySet.add(byPct[2].position);
   // Include 4th if very close to 3rd (within 5 pct points)
   if (byPct[3] && byPct[2] && byPct[2].pct - byPct[3].pct < 5) secondarySet.add(byPct[3].position);
-
-  // Fix 4: fallback bg color matches roster avatar — PALETTE[player.id % PALETTE.length]
-  const bgClass = PALETTE[player.id % PALETTE.length];
 
   return (
     <div className="flex flex-col items-center">
@@ -141,123 +139,198 @@ export function PlayerTradingCard({
         </div>
       )}
 
-      {/* Card container — textured red gradient background */}
+      {/* Card shell — fixed 357x476px, 3-layer absolute-position stack (D-04) */}
       <div
-        className={`w-full mx-auto rounded-2xl overflow-hidden border-4 border-red-900 shadow-2xl aspect-[3/4] flex flex-col text-white p-3 ${isControlled ? '' : 'max-w-[357px]'}`}
+        className="relative overflow-hidden flex-shrink-0"
         style={{
-          backgroundImage: [
-            'repeating-linear-gradient(45deg, rgba(0,0,0,0.07) 0px, rgba(0,0,0,0.07) 1px, transparent 1px, transparent 7px)',
-            'repeating-linear-gradient(-45deg, rgba(0,0,0,0.07) 0px, rgba(0,0,0,0.07) 1px, transparent 1px, transparent 7px)',
-            'linear-gradient(135deg, rgb(220,38,38) 0%, rgb(127,29,29) 100%)',
-          ].join(', '),
+          width: '357px',
+          height: '476px',
+          borderRadius: '16px',
+          border: '4px solid #b8b8c8',
+          boxShadow: '0 20px 50px rgba(0,0,0,0.75), 0 4px 16px rgba(0,0,0,0.5)',
         }}
       >
-        {/* Fix 5: Photo area — header with team logo (upper-left), jersey number (upper-right), photo circle centered */}
-        <div className="relative flex items-center justify-center mb-2 pt-1">
-          {/* Team logo — upper left, clipped to circle to hide white-background corners */}
-          {teamLogoUrl && (
-            <div className="absolute left-0 top-0 h-14 w-14 rounded-full overflow-hidden bg-white">
-              <img
-                src={teamLogoUrl}
-                alt="Team logo"
-                className="h-full w-full object-contain"
-              />
-            </div>
-          )}
-          {/* Jersey number — upper right */}
-          <span
-            className="absolute right-0 top-0 text-lg font-black leading-none"
-            style={{ color: 'rgb(234,179,8)' }}
-          >
-            #{player.jerseyNumber}
-          </span>
-          {/* Photo: rounded square with initials fallback */}
-          <div className="w-44 h-44 rounded-xl overflow-hidden border-2 border-red-300 mt-4 flex-shrink-0">
-            {player.photoUrl ? (
-              <img
-                src={player.photoUrl}
-                alt={player.name}
-                className="w-full h-full object-cover"
-              />
-            ) : (
-              <div className={`w-full h-full flex items-center justify-center ${bgClass}`}>
-                <span className="text-3xl font-bold text-white">{initials(player.name)}</span>
-              </div>
-            )}
-          </div>
-        </div>
+        {/* Layer 0: background image or fallback gradient (z-index 0) */}
+        {cardBgUrl ? (
+          <div
+            className="absolute inset-0"
+            style={{
+              zIndex: 0,
+              backgroundImage: `url(${cardBgUrl})`,
+              backgroundSize: 'cover',
+              backgroundPosition: 'center',
+            }}
+          />
+        ) : (
+          <div
+            className="absolute inset-0"
+            style={{
+              zIndex: 0,
+              backgroundImage: [
+                'radial-gradient(circle at 40% 32%, #8b1c1c 0%, #560d0d 36%, #2d0606 66%, #0d0101 100%)',
+                'repeating-linear-gradient(45deg, rgba(0,0,0,0.032) 0px, rgba(0,0,0,0.032) 1px, transparent 1px, transparent 8px)',
+                'repeating-linear-gradient(-45deg, rgba(0,0,0,0.032) 0px, rgba(0,0,0,0.032) 1px, transparent 1px, transparent 8px)',
+              ].join(', '),
+            }}
+          />
+        )}
 
-        {/* Info block — dark translucent frame contrasts with red gradient */}
+        {/* Layer 1: gradient overlay for legibility — only in image state (D-02) */}
+        {cardBgUrl && (
+          <div
+            className="absolute inset-0 pointer-events-none"
+            style={{
+              zIndex: 1,
+              background: 'linear-gradient(to top, rgba(0,0,0,0.64) 0%, rgba(0,0,0,0.22) 40%, rgba(0,0,0,0) 62%)',
+            }}
+          />
+        )}
+
+        {/* Layer 2: content stack (z-index 2) */}
         <div
-          className="px-1 py-2 flex flex-col gap-1 rounded-xl mx-0"
-          style={{ backgroundColor: 'rgb(69,10,10)' }}
+          className="relative flex flex-col text-white"
+          style={{ zIndex: 2, height: '100%', padding: '12px' }}
         >
-          <h2 className="text-[21px] font-bold text-white text-center">{player.name}</h2>
-
-          {/* Position badges — tier-based: primary larger+bold-red, secondary warm, tertiary muted */}
-          <div className="flex gap-0.5 mt-1 justify-center items-center flex-wrap">
-            {badges.length > 0 ? badges.map(b => {
-              const isPrimary = b.position === primaryPos;
-              const isSecondary = !isPrimary && secondarySet.has(b.position);
-              return (
-                <div
-                  key={b.position}
-                  className="flex flex-col items-center rounded-lg"
-                  style={isPrimary
-                    ? { backgroundColor: 'rgb(153,27,27)', padding: '5px 9px' }
-                    : isSecondary
-                    ? { backgroundColor: 'rgb(254,243,199)', padding: '4px 6px' }
-                    : { backgroundColor: 'rgba(255,255,255,0.12)', padding: '4px 6px' }
-                  }
-                  aria-label={`${b.position} ${b.pct}% of minutes`}
-                >
-                  <span
-                    className="font-bold leading-tight"
-                    style={isPrimary
-                      ? { fontSize: 18, color: 'white' }
-                      : isSecondary
-                      ? { fontSize: 15, color: 'rgb(120,53,15)' }
-                      : { fontSize: 15, color: 'rgba(255,255,255,0.5)' }
-                    }
-                  >{b.position}</span>
-                  <span
-                    className="leading-tight"
-                    style={isPrimary
-                      ? { fontSize: 12, color: 'rgb(254,202,202)' }
-                      : isSecondary
-                      ? { fontSize: 10, color: 'rgb(146,64,14)' }
-                      : { fontSize: 10, color: 'rgba(255,255,255,0.4)' }
-                    }
-                  >{b.pct}%</span>
-                </div>
-              );
-            }) : (
-              <span className="text-xs text-red-200">No match data yet</span>
+          {/* Header row: team logo (upper-left) + jersey number (upper-right) */}
+          <div className="flex items-start justify-between" style={{ height: '52px' }}>
+            {teamLogoUrl ? (
+              <div className="rounded-full overflow-hidden bg-white flex-shrink-0" style={{ width: '46px', height: '46px' }}>
+                <img src={teamLogoUrl} alt="Team logo" className="h-full w-full object-contain" />
+              </div>
+            ) : (
+              <div style={{ width: '46px' }} />
             )}
+            <span
+              style={{
+                fontSize: '19px',
+                fontWeight: 900,
+                lineHeight: 1,
+                color: '#b8b8c8',
+                textShadow: '0 1px 8px rgba(0,0,0,0.8)',
+              }}
+            >
+              #{player.jerseyNumber}
+            </span>
           </div>
-        </div>
 
-        {/* Wave + stats pinned to card bottom */}
-        <div className={`mt-auto${isFetching && !isLoading ? ' opacity-50' : ''}`}>
-          {/* SVG paints on gradient bg; fill matches stats-row to carve a visible wave edge */}
-          <svg
-            viewBox="0 0 320 24"
-            preserveAspectRatio="none"
-            aria-hidden="true"
-            style={{ display: 'block', width: '100%', height: 24 }}
+          {/* Photo zone wrapper — flex:1 centers the zone vertically */}
+          <div className="flex items-center justify-center" style={{ flex: 1, margin: '2px 0' }}>
+            <div
+              className="overflow-hidden flex-shrink-0 flex items-center justify-center"
+              style={{
+                width: '176px',
+                height: '176px',
+                borderRadius: '12px',
+                border: '2px solid rgba(184,184,200,0.45)',
+                background: 'linear-gradient(140deg, #7f1d1d 0%, #3a0808 100%)',
+              }}
+            >
+              {player.photoUrl ? (
+                <img
+                  src={player.photoUrl}
+                  alt={player.name}
+                  className="w-full h-full object-cover object-top"
+                />
+              ) : (
+                <span style={{ fontSize: '50px', fontWeight: 700, color: 'rgba(255,255,255,0.82)' }}>
+                  {initials(player.name)}
+                </span>
+              )}
+            </div>
+          </div>
+
+          {/* Name + positions block */}
+          <div
+            style={{
+              borderRadius: '12px',
+              padding: '8px 10px',
+              marginBottom: '8px',
+              background: 'rgba(69,10,10,0.65)',
+            }}
           >
-            <path
-              d="M0,24 L0,12 C53,0 107,24 160,12 C213,0 267,24 320,12 L320,24 Z"
-              fill="rgb(69,10,10)"
-            />
-          </svg>
-          <div className="flex justify-around px-2 py-3" style={{ backgroundColor: 'rgb(69,10,10)' }}>
+            <h2
+              className="text-center text-white"
+              style={
+                player.name.length > 24
+                  ? { fontSize: '15px', fontWeight: 700, textShadow: '0 1px 8px rgba(0,0,0,0.85)', whiteSpace: 'normal', wordBreak: 'break-word', marginBottom: '7px' }
+                  : { fontSize: '20px', fontWeight: 700, textShadow: '0 1px 8px rgba(0,0,0,0.85)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', marginBottom: '7px' }
+              }
+            >
+              {player.name}
+            </h2>
+
+            {/* Position badge row — capped at 4 via byPct.slice(0,4) above */}
+            <div className="flex gap-1 justify-center flex-wrap">
+              {badges.length > 0 ? badges.map(b => {
+                const isPrimary = b.position === primaryPos;
+                const isSecondary = !isPrimary && secondarySet.has(b.position);
+                return (
+                  <div
+                    key={b.position}
+                    className="flex flex-col items-center"
+                    style={{
+                      borderRadius: '8px',
+                      ...(isPrimary
+                        ? { background: '#8b1c1c', padding: '5px 9px' }
+                        : isSecondary
+                        ? { background: 'rgba(184,184,200,0.18)', padding: '4px 7px' }
+                        : { background: 'rgba(255,255,255,0.07)', padding: '4px 7px' }),
+                    }}
+                    aria-label={`${b.position} ${b.pct}% of minutes`}
+                  >
+                    <span
+                      style={{
+                        fontWeight: 700,
+                        lineHeight: 1.1,
+                        ...(isPrimary
+                          ? { fontSize: '17px', color: '#b8b8c8' }
+                          : isSecondary
+                          ? { fontSize: '14px', color: '#b8b8c8' }
+                          : { fontSize: '14px', color: 'rgba(255,255,255,0.4)' }),
+                      }}
+                    >{b.position}</span>
+                    <span
+                      style={{
+                        fontSize: '10px',
+                        fontWeight: 700,
+                        lineHeight: 1.1,
+                        ...(isPrimary
+                          ? { color: 'rgba(184,184,200,0.68)' }
+                          : isSecondary
+                          ? { color: 'rgba(184,184,200,0.52)' }
+                          : { color: 'rgba(255,255,255,0.26)' }),
+                      }}
+                    >{b.pct}%</span>
+                  </div>
+                );
+              }) : (
+                <span className="text-xs" style={{ color: 'rgba(255,255,255,0.5)' }}>No match data yet</span>
+              )}
+            </div>
+          </div>
+
+          {/* Frosted stats panel — dim only here during background refetch (D-06) */}
+          <div
+            className={isFetching && !isLoading ? 'opacity-50' : ''}
+            style={{
+              borderRadius: '12px',
+              padding: '10px 6px',
+              backdropFilter: 'blur(10px)',
+              WebkitBackdropFilter: 'blur(10px)',
+              display: 'flex',
+              justifyContent: 'space-around',
+              alignItems: 'center',
+              background: 'rgba(0,0,0,0.25)',
+              borderTop: '1px solid rgba(184,184,200,0.12)',
+            }}
+          >
             {[
               {
                 label: 'GLS',
                 value: isLoading ? '—' : (cardStats?.goals ?? 0),
                 icon: (
-                  <svg viewBox="0 0 16 16" width="20" height="20" fill="none" stroke="rgb(234,179,8)" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="#b8b8c8"
+                       strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                     <circle cx="8" cy="8" r="5.5"/>
                     <polygon points="8,5.5 10,6.8 9.2,9 6.8,9 6,6.8" strokeWidth="1"/>
                     <line x1="8" y1="2.5" x2="8" y2="5.5"/>
@@ -272,7 +345,8 @@ export function PlayerTradingCard({
                 label: 'AST',
                 value: isLoading ? '—' : (cardStats?.assists ?? 0),
                 icon: (
-                  <svg viewBox="0 0 16 16" width="20" height="20" fill="none" stroke="rgb(234,179,8)" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="#b8b8c8"
+                       strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                     <path d="M9 2L5 8h4l-2 6 6-8H9l2-4z"/>
                   </svg>
                 ),
@@ -281,24 +355,48 @@ export function PlayerTradingCard({
                 label: 'GP',
                 value: isLoading ? '—' : (cardStats?.appearances ?? 0),
                 icon: (
-                  <svg viewBox="0 0 16 16" width="20" height="20" fill="none" stroke="rgb(234,179,8)" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="#b8b8c8"
+                       strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                     <circle cx="8" cy="5" r="2.5"/>
                     <path d="M3 14c0-2.8 2.2-5 5-5s5 2.2 5 5"/>
                   </svg>
                 ),
               },
-            ].map(stat => (
-              <div key={stat.label} className="flex flex-col items-center gap-1" role="group" aria-label={`${stat.label}: ${stat.value}`}>
-                <div
-                  className="flex flex-col items-center justify-center rounded-lg px-4 py-3 gap-0.5 min-w-[54px]"
-                  style={{ border: '2px solid rgb(234,179,8)' }}
-                >
-                  <span className="text-2xl font-bold text-white leading-none">{stat.value}</span>
-                  {stat.icon}
+            ].map(stat => {
+              const isTripleDigit = String(stat.value).length >= 3;
+              return (
+                <div key={stat.label} className="flex flex-col items-center" style={{ gap: '3px' }}
+                     role="group" aria-label={`${stat.label}: ${stat.value}`}>
+                  <div
+                    className="flex flex-col items-center justify-center"
+                    style={{
+                      borderRadius: '10px',
+                      padding: '9px 14px',
+                      gap: '2px',
+                      minWidth: '56px',
+                      border: '2px solid #b8b8c8',
+                    }}
+                  >
+                    <span
+                      className="text-white leading-none"
+                      style={{ fontSize: isTripleDigit ? '19px' : '25px', fontWeight: 800 }}
+                    >
+                      {stat.value}
+                    </span>
+                    {stat.icon}
+                  </div>
+                  <span
+                    style={{
+                      fontSize: '10px',
+                      fontWeight: 700,
+                      letterSpacing: '0.1em',
+                      textTransform: 'uppercase',
+                      color: '#b8b8c8',
+                    }}
+                  >{stat.label}</span>
                 </div>
-                <span className="text-sm font-bold uppercase tracking-wide" style={{ color: 'rgb(234,179,8)' }}>{stat.label}</span>
-              </div>
-            ))}
+              );
+            })}
           </div>
         </div>
       </div>

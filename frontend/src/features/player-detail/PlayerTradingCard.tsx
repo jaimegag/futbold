@@ -76,7 +76,11 @@ export function PlayerTradingCard({
   };
 
   const { data: cardStats, isLoading, isFetching } = useQuery({
-    queryKey: ['player-detail', 'card-stats', playerId, token ?? 'manager', activeTab, effectiveTournamentId, effectiveSeason],
+    queryKey: [
+      'player-detail', 'card-stats', playerId, token ?? 'manager', activeTab,
+      activeTab === 'by-tournament' ? effectiveTournamentId : null,
+      activeTab === 'by-season'     ? effectiveSeason        : null,
+    ],
     queryFn: () =>
       token
         ? playerViewApi.getStats(token, filterParams)

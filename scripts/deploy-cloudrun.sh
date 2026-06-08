@@ -30,7 +30,7 @@ docker push "${REPO}/backend:latest"
 # ── 3. Build + Push Frontend Image ───────────────────────────────────────────
 # VITE_* vars baked at build time — cannot come from Secret Manager (PITFALL 10)
 # build-args passed from caller's shell env (D-06); context is frontend/ (PITFALL 26)
-docker build --platform linux/amd64 --build-arg VITE_API_URL="${VITE_API_URL}" --build-arg VITE_TEAM_NAME="${VITE_TEAM_NAME}" --build-arg VITE_TEAM_LOGO_URL="${VITE_TEAM_LOGO_URL}" -t "${REPO}/frontend:latest" frontend/
+docker build --platform linux/amd64 --build-arg VITE_API_URL="${VITE_API_URL}" --build-arg VITE_TEAM_NAME="${VITE_TEAM_NAME}" --build-arg VITE_TEAM_LOGO_URL="${VITE_TEAM_LOGO_URL}" --build-arg VITE_CARD_TEMPLATE_URL="${VITE_CARD_TEMPLATE_URL:-}" -t "${REPO}/frontend:latest" frontend/
 
 docker push "${REPO}/frontend:latest"
 

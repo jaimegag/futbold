@@ -94,7 +94,7 @@ A manager can run their entire team — roster to results — in one place, with
 
 - [ ] Developer documentation — local dev guide (with/without Docker), env var reference, GCP Cloud Run manual setup steps, Railway and Cloud Run prod env vars
 - [ ] Local env file audit — document and rationalize `.env`, `.env.example`, `frontend/.env.local`; ensure `.env.example` is referenced if kept
-- [ ] Player trading card redesign — new color palette, remove SVG wave, improved stats section with more visual depth and texture
+- [x] Player trading card redesign — new color palette, remove SVG wave, improved stats section with more visual depth and texture (Phase 40: mockup approved; Phase 41: React port pending)
 
 ### Out of Scope
 
@@ -219,11 +219,11 @@ A manager can run their entire team — roster to results — in one place, with
 | `--service-account` flag on frontend Cloud Run deploy | Deployer SA only has `actAs` on `futbold-runtime`, not on the default Compute Engine SA; omitting flag causes deploy to fail | ✓ Good — added to deploy-cloudrun.sh and ci-cloudrun.yml; Phase 38-02 |
 | `workflow_dispatch` only for ci-cloudrun.yml (no `push` trigger) | Cloud Run is the alternative deployment target, not the primary; push-trigger would race with Railway ci.yml | ✓ Good — independent of Railway workflow; Phase 38-02 |
 
-## Current State: v2.5 Shipped (2026-06-01)
+## Current State: v2.6 in progress (2026-06-07)
 
-**38 phases complete across v0.1–v2.5.**
+**39 phases complete across v0.1–v2.6 (1 phase complete in current milestone).**
 
-- PlayerTradingCard BUG-03/04/05 resolved: token queryKey, enabled guard, isFetching dim
+- Phase 40 complete: throwaway HTML mockup (`mockup/card-design-phase40.html`) validates redesigned PlayerTradingCard visual direction; dark maroon #450a0a + platinum silver #b8b8c8 Variant C palette approved; all CSS values locked for Phase 41 React port
 - App deployed to two production targets: Railway (primary, push-triggered CI/CD) and Google Cloud Run (alternative, `workflow_dispatch` CI/CD)
 - Cloud Run: backend at `api.riverbendfc.futbold.example-project-000000.co`, frontend at `riverbendfc.futbold.example-project-000000.co` — both with GCP-managed TLS
 - Railway: frontend at custom domain, backend at api.* domain — unchanged and operational
@@ -249,4 +249,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-06-01 after v2.6 milestone start*
+*Last updated: 2026-06-07 after Phase 40 complete (card design mockup approved)*

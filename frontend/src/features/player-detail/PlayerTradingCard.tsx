@@ -95,7 +95,7 @@ export function PlayerTradingCard({
       const bi = POSITIONS.indexOf(b.position as typeof POSITIONS[number]);
       return (ai === -1 ? 999 : ai) - (bi === -1 ? 999 : bi);
     });
-  // Tier assignment: sort by pct to rank, then map back to position set; hard cap at 4 badges
+  // Tier assignment: sort by pct to rank top 4 positions for primary/secondary/tertiary tiers
   const byPct = [...badges].sort((a, b) => b.pct - a.pct).slice(0, 4);
   const primaryPos = byPct[0]?.position ?? null;
   const secondarySet = new Set<string>();
@@ -259,7 +259,7 @@ export function PlayerTradingCard({
               {player.name}
             </h2>
 
-            {/* Position badge row — capped at 4 via byPct.slice(0,4) above */}
+            {/* Position badge row — all positions shown; top-4 by pct get primary/secondary tiers */}
             <div className="flex gap-1 justify-center flex-wrap">
               {badges.length > 0 ? badges.map(b => {
                 const isPrimary = b.position === primaryPos;

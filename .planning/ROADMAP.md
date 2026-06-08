@@ -281,7 +281,12 @@ Plans:
   4. The new color palette (dark-base + accent) is applied consistently to border, panel background, and accent elements — the flat red gradient is gone
   5. The card looks correct in all three consumers: `/players/:id` (self-managed mode), `/cards` grid (controlled mode), and the public `/p/:token` view
 
-**Plans**: TBD
+**Plans**: 1 plan
+Plans:
+**Wave 1**
+
+- [ ] 41-01-PLAN.md — Rewrite PlayerTradingCard.tsx to the approved 3-layer design: VITE_CARD_TEMPLATE_URL background + maroon fallback, platinum palette, frosted-glass stats panel, text-shadow; reconcile tests and verify all three consumers (CARD-11..CARD-14)
+
 **UI hint**: yes
 
 ## Phases
@@ -356,3 +361,4 @@ Plans:
 *v2.6 roadmap created: 2026-06-03*
 *Phase 39 planned: 2026-06-05*
 *Phase 40 planned: 2026-06-07*
+*Phase 41 planned: 2026-06-08*

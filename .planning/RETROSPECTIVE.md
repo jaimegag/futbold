@@ -4,6 +4,50 @@ Living retrospective — one section per milestone, cross-milestone trends at bo
 
 ---
 
+## Milestone: v2.6 — Documentation & Card Redesign
+
+**Shipped:** 2026-06-08
+**Phases:** 3 (39–41) | **Plans:** 6 | **Commits:** 65 | **Timeline:** 2026-06-01 → 2026-06-08 (7 days)
+
+### What Was Built
+
+1. Developer onboarding docs — `frontend/.env.example` as single onboarding template; root README with Configuration section + GCP Cloud Run section; `frontend/README.md` with Railway + GCR env var tables; `backend/README.md` with 12-var unified table and GCP Cloud Run runbook
+2. Throwaway HTML card design mockup (`mockup/card-design-phase40.html`) — two-state comparison (image vs. fallback), dark maroon + platinum palette, frosted glass stats panel; human-approved before React code touched
+3. PlayerTradingCard full rewrite — 3-layer absolute stack, `VITE_CARD_TEMPLATE_URL` background/fallback, platinum `#b8b8c8` palette replacing yellow-gold, frosted-glass stats panel replacing SVG wave, text-shadow on name and jersey number; UAT 6/6 passed
+4. `VITE_CARD_TEMPLATE_URL` wired end-to-end across all 7 build/deploy paths (README, frontend/README, RAILWAY-SETUP, ci-cloudrun.yml, Dockerfile, docker-compose.yml, deploy-cloudrun.sh)
+
+### What Worked
+
+- **Mockup-first gate (Phase 40).** Building a throwaway HTML mockup before touching React locked all CSS values before a single component line was written. Phase 41 porting was mechanical — no design decisions made during implementation, no iteration. The HTML mockup was also a useful reference during code review to verify values matched.
+- **7-day milestone pace.** 3 phases, 6 plans, 61 files, 65 commits in 7 days. Documentation + a focused UI redesign is a naturally scoped milestone — concrete deliverables, clear done state.
+- **Phase 39-02 root README option A bug caught.** The `cp` command was missing the `frontend/` prefix. Phase 39 verification caught it. Verification prevents docs from shipping with broken onboarding steps.
+- **VITE_CARD_TEMPLATE_URL end-to-end wiring commit (6f17997).** Phase 41 added the var to all 7 downstream config files in a single commit. Clean artifact — one commit, all config surfaces updated.
+
+### What Was Inefficient
+
+- **Root `.env` local file gap.** Phase 39 Plan 01 Task 3 was to delete the root `.env` file. The SUMMARY claimed it was "already absent." The verifier caught it (14/15). The file was gitignored so it had no impact, but the SUMMARY claim was false — a gap between what the agent said it did and what it actually did. Should have verified the deletion in the same task execution.
+- **REQUIREMENTS.md stale checkboxes.** CARD-11 through CARD-14 remained `[ ]` unchecked after Phase 41 completed. Requirements should be marked in the same commit that delivers the work — not left for milestone close to clean up.
+
+### Patterns Established
+
+- **Throwaway HTML mockup before UI component rewrite** — locks design decisions before code; cheaper to iterate on HTML than React; creates a reference spec for verification
+- **Module-level const for Vite env vars in components** — `const cardBgUrl = import.meta.env.VITE_CARD_TEMPLATE_URL as string | undefined;` at module top-level, not in component body
+- **3-layer absolute-position card shell** — `position: relative` container; Layer 0 bg (z:0), Layer 1 overlay (z:1, conditional), Layer 2 content (z:2)
+- **`--env-file frontend/.env.local` pattern** for docker-compose — Docker Compose v5.1.1 rejects top-level `env_file`; CLI flag is the correct workaround
+
+### Key Lessons
+
+1. **Verify deletions in the task that performs them.** A task that says "delete X" should `test -f X` in its acceptance criteria. Don't rely on the SUMMARY's self-report — the verifier found this gap.
+2. **Mark requirements at ship time.** CARD-11–14 should have been marked `[x]` in REQUIREMENTS.md in the same commit as the implementation. Leaving checkbox updates for milestone close creates a stale data window.
+3. **Documentation phases benefit from Wave 2 blocking.** Phase 39's wave structure (Wave 1: env file cleanup → Wave 2: all READMEs) meant all README authors had the correct `--env-file` pattern before writing. No rework.
+
+### Cost Observations
+
+- Sessions: ~4 sessions across 7 days (audit, documentation phase, design mockup, React implementation)
+- Notable: Phase 41 implementation took ~25 minutes (SUMMARY), which reflects the value of the Phase 40 design gate — no UI iteration during implementation
+
+---
+
 ## Milestone: v2.5 — Cloud Run & Bug Fixes
 
 **Shipped:** 2026-06-01

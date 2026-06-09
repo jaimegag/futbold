@@ -20,7 +20,7 @@
 - ✅ **v2.3 Mobile UX & Cards Grid** — Phases 30–32 (shipped 2026-04-27)
 - ✅ **v2.4 Cards UI Polish** — Phases 33–34 (shipped 2026-05-04)
 - ✅ **v2.5 Cloud Run & Bug Fixes** — Phases 35–38 (shipped 2026-06-01)
-- 🚧 **v2.6 Documentation & Card Redesign** — Phases 39–41 (in progress)
+- ✅ **v2.6 Documentation & Card Redesign** — Phases 39–41 (shipped 2026-06-08)
 
 ---
 
@@ -219,75 +219,19 @@ See `.planning/milestones/v2.5-ROADMAP.md` for full phase details.
 
 </details>
 
-### 🚧 v2.6 Documentation & Card Redesign (In Progress)
+<details>
+<summary>✅ v2.6 Documentation & Card Redesign (Phases 39–41) — SHIPPED 2026-06-08</summary>
 
-**Milestone Goal:** Make the app easier to onboard and operate by adding developer docs, and give the player trading card a significantly better visual design.
+- [x] Phase 39: Developer Documentation — 4/4 plans — completed 2026-06-07
+- [x] Phase 40: Card Design Exploration — 1/1 plans — completed 2026-06-07
+- [x] Phase 41: Card React Implementation — 1/1 plans — completed 2026-06-08
 
-## Phase Details
+**Goal:** Developer onboarding docs (root/frontend/backend READMEs, env var tables, GCP Cloud Run runbook) + PlayerTradingCard visual redesign (platinum palette, VITE_CARD_TEMPLATE_URL background, frosted-glass stats panel).
+**Requirements shipped:** DOC-01–08, CARD-11–15
 
-### Phase 39: Developer Documentation
+See `.planning/milestones/v2.6-ROADMAP.md` for full phase details.
 
-**Goal**: A developer can onboard to local dev and understand all production configuration by reading the READMEs alone
-**Depends on**: Nothing (first phase of v2.6)
-**Requirements**: DOC-01, DOC-02, DOC-03, DOC-04, DOC-05, DOC-06, DOC-07, DOC-08
-**Success Criteria** (what must be TRUE):
-
-  1. A developer with no prior context can follow the root README to run the app locally — both the no-Docker path (Homebrew Postgres + dev servers) and the Docker path (docker-compose)
-  2. The root README lists every local config file, explains each file's purpose, and points to `frontend/.env.example` as the copy-and-fill-in template
-  3. `frontend/README` contains a complete env var table for both Railway and GCP Cloud Run — a developer knows what to set and where
-  4. `backend/README` contains a complete env var table covering both platforms, plus the full GCP Cloud Run manual setup procedure (bootstrap script, Secret Manager, domain verification, what CI/CD handles)
-
-**Plans**: 4 plans
-Plans:
-**Wave 1**
-
-- [x] 39-01-PLAN.md — Consolidate env files: create frontend/.env.example, wire docker-compose to it, delete root .env and root .env.example
-
-**Wave 2** *(blocked on Wave 1 completion)*
-
-- [x] 39-02-PLAN.md — Extend root README: add Configuration section, fix Option A and Option B steps, add Deploy to GCP Cloud Run section
-- [x] 39-03-PLAN.md — Rewrite frontend/README.md with Railway and GCP Cloud Run env var tables plus Development section
-- [x] 39-04-PLAN.md — Create backend/README.md with unified env var table and script-first GCP Cloud Run runbook
-
-### Phase 40: Card Design Exploration
-
-**Goal**: A human-approved card design direction exists as a throwaway HTML mockup before any React code is touched
-**Depends on**: Phase 39
-**Requirements**: CARD-15
-**Success Criteria** (what must be TRUE):
-
-  1. A self-contained HTML file renders the card design in a browser with the new color palette, no SVG wave, and a frosted-glass stats section
-  2. The design direction has been reviewed and approved by the user before Phase 41 begins
-  3. The mockup captures the `VITE_CARD_TEMPLATE_URL` background image concept — demonstrating both the image-present and fallback-to-gradient states
-
-**Plans**: 1 plan
-Plans:
-**Wave 1**
-
-- [x] 40-01-PLAN.md — Build self-contained two-state card mockup (image + fallback) and obtain human design approval (CARD-15)
-
-**UI hint**: yes
-
-### Phase 41: Card React Implementation
-
-**Goal**: PlayerTradingCard renders the approved design in the live app with no visual regressions on existing card consumers
-**Depends on**: Phase 40
-**Requirements**: CARD-11, CARD-12, CARD-13, CARD-14
-**Success Criteria** (what must be TRUE):
-
-  1. The card uses the background image from `VITE_CARD_TEMPLATE_URL` when the env var is set, and falls back cleanly to a gradient when it is not
-  2. The SVG wave divider is gone; the stats section renders with a frosted-glass treatment (backdrop-blur + semi-transparent dark panel) that is legible against any background
-  3. Player name and jersey number have text shadow and remain readable over any background image content
-  4. The new color palette (dark-base + accent) is applied consistently to border, panel background, and accent elements — the flat red gradient is gone
-  5. The card looks correct in all three consumers: `/players/:id` (self-managed mode), `/cards` grid (controlled mode), and the public `/p/:token` view
-
-**Plans**: 1 plan
-Plans:
-**Wave 1**
-
-- [x] 41-01-PLAN.md — Rewrite PlayerTradingCard.tsx to the approved 3-layer design: VITE_CARD_TEMPLATE_URL background + maroon fallback, platinum palette, frosted-glass stats panel, text-shadow; reconcile tests and verify all three consumers (CARD-11..CARD-14)
-
-**UI hint**: yes
+</details>
 
 ## Phases
 
@@ -338,9 +282,9 @@ Plans:
 | 36 — GCP Bootstrap | v2.5 | 2/2 | ✓ Complete | 2026-05-21 |
 | 37 — Cloud Run Deployment | v2.5 | 3/3 | ✓ Complete | 2026-05-28 |
 | 38 — Custom Domains & CI/CD | v2.5 | 2/2 | ✓ Complete | 2026-06-01 |
-| 39 — Developer Documentation | v2.6 | 4/4 | Complete    | 2026-06-07 |
-| 40 — Card Design Exploration | v2.6 | 1/1 | Complete    | 2026-06-07 |
-| 41 — Card React Implementation | v2.6 | 1/1 | Complete   | 2026-06-08 |
+| 39 — Developer Documentation | v2.6 | 4/4 | ✓ Complete | 2026-06-07 |
+| 40 — Card Design Exploration | v2.6 | 1/1 | ✓ Complete | 2026-06-07 |
+| 41 — Card React Implementation | v2.6 | 1/1 | ✓ Complete | 2026-06-08 |
 
 ---
 *Roadmap created: 2026-02-27*
@@ -359,6 +303,4 @@ Plans:
 *v2.4 archived: 2026-05-04*
 *v2.5 archived: 2026-06-01*
 *v2.6 roadmap created: 2026-06-03*
-*Phase 39 planned: 2026-06-05*
-*Phase 40 planned: 2026-06-07*
-*Phase 41 planned: 2026-06-08*
+*v2.6 archived: 2026-06-08*

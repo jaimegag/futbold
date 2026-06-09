@@ -4,20 +4,15 @@
 
 A web application for a soccer team manager/coach to organize their team — managing the roster, planning tournaments and matches, tracking results, player stats, and season standings — with stats flowing in automatically from SubTime CSV exports. Players can view their own stats and results via a private read-only link.
 
-**Current state (v2.5 shipped 2026-06-01):** 38 phases complete across milestones v0.1–v2.5. App deployed to both Railway (primary, custom domains) and Google Cloud Run (alternative, custom domains with GCP-managed TLS); GitHub Actions CI/CD for both platforms; player photos in Cloudflare R2; full mobile UX; squad cards grid at /cards; trading card photo 176px with balanced stats section.
+**Current state (v2.6 shipped 2026-06-08):** 41 phases complete across milestones v0.1–v2.6. App deployed to both Railway (primary) and Google Cloud Run (alternative) with custom domains and GCP-managed TLS; GitHub Actions CI/CD for both platforms; developer onboarding docs (root/frontend/backend READMEs covering local dev, env vars, GCP Cloud Run manual setup); PlayerTradingCard redesigned with dark maroon + platinum palette, VITE_CARD_TEMPLATE_URL background image, frosted-glass stats panel.
 
 ## Core Value
 
 A manager can run their entire team — roster to results — in one place, with stats flowing in automatically from SubTime CSV exports and available to players without extra work.
 
-## Current Milestone: v2.6 Documentation & Card Redesign
+## Current Milestone: v2.6 Shipped ✅
 
-**Goal:** Make the app easier to onboard and operate by adding developer docs, and give the player trading card a significantly better visual design.
-
-**Target features:**
-- Developer README documentation (local dev, env vars, GCP manual setup, Railway and Cloud Run prod env vars)
-- Local env file audit and rationalization (`.env`, `.env.example`, `frontend/.env.local`)
-- Player trading card visual redesign (color palette, wave removal, stats section depth/texture)
+**Shipped 2026-06-08.** Next milestone to be defined via `/gsd:new-milestone`.
 
 ## Requirements
 
@@ -89,12 +84,13 @@ A manager can run their entire team — roster to results — in one place, with
 - ✓ React/Nginx frontend deployed to Cloud Run with envsubst PORT injection; SPA serves at *.run.app URL — v2.5 Phase 37 (GCR-03)
 - ✓ Custom domains mapped to Cloud Run services with GCP-managed TLS; CORS updated to frontend custom domain — v2.5 Phase 38 (GCR-05)
 - ✓ GitHub Actions `workflow_dispatch` workflow builds both images, pushes to Artifact Registry, deploys both Cloud Run services via WIF — independent of Railway `ci.yml` — v2.5 Phase 38 (GCR-06)
+- ✓ Developer documentation — root README covers local dev (with/without Docker), env var table; `frontend/README.md` covers Railway + GCR env vars; `backend/README.md` covers all backend env vars + GCP Cloud Run runbook — v2.6 Phase 39 (DOC-01–08)
+- ✓ `frontend/.env.example` created as single canonical onboarding template; root `.env.example` deleted; `VITE_CARD_TEMPLATE_URL` documented across all build/deploy paths — v2.6 Phase 39
+- ✓ PlayerTradingCard redesigned — dark maroon `#450a0a` + platinum silver `#b8b8c8` palette; `VITE_CARD_TEMPLATE_URL` full-bleed background with maroon radial fallback; SVG wave replaced by frosted-glass stats panel; text-shadow on name and jersey number; human-approved mockup gate (Phase 40) before React port (Phase 41) — v2.6 (CARD-11–15)
 
 ### Active
 
-- [ ] Developer documentation — local dev guide (with/without Docker), env var reference, GCP Cloud Run manual setup steps, Railway and Cloud Run prod env vars
-- [ ] Local env file audit — document and rationalize `.env`, `.env.example`, `frontend/.env.local`; ensure `.env.example` is referenced if kept
-- [x] Player trading card redesign — new color palette, remove SVG wave, improved stats section with more visual depth and texture (Phase 40: mockup approved; Phase 41: React port pending)
+(none — requirements for next milestone defined via `/gsd:new-milestone`)
 
 ### Out of Scope
 
@@ -218,15 +214,22 @@ A manager can run their entire team — roster to results — in one place, with
 | `gcloud beta run domain-mappings` (not `gcloud run`) | Non-beta `gcloud run domain-mappings` fails with "unrecognized arguments: --region"; beta track required for domain mapping commands (D-06) | ✓ Good — domain mappings working; Phase 38-01 |
 | `--service-account` flag on frontend Cloud Run deploy | Deployer SA only has `actAs` on `futbold-runtime`, not on the default Compute Engine SA; omitting flag causes deploy to fail | ✓ Good — added to deploy-cloudrun.sh and ci-cloudrun.yml; Phase 38-02 |
 | `workflow_dispatch` only for ci-cloudrun.yml (no `push` trigger) | Cloud Run is the alternative deployment target, not the primary; push-trigger would race with Railway ci.yml | ✓ Good — independent of Railway workflow; Phase 38-02 |
+| `frontend/.env.example` replaces root `.env.example` as canonical onboarding template | Single onboarding template in the directory it belongs to; root `.env.example` deleted | ✓ Good — cp command simpler (`cp frontend/.env.example frontend/.env.local`); v2.6 Phase 39 |
+| `docker-compose.yml` uses `--env-file frontend/.env.local` CLI flag (not top-level `env_file` key) | Docker Compose v5.1.1 rejected top-level `env_file` with "additional properties not allowed"; user-approved CLI flag workaround | ✓ Good — documented in README; functionally equivalent; v2.6 Phase 39 |
+| Mockup-first gate for card redesign (Phase 40 before Phase 41) | Visual components benefit from human design approval before code; throwaway HTML cheaper to iterate than React | ✓ Good — approved design locked all CSS values; Phase 41 porting was mechanical; v2.6 Phase 40 |
+| `VITE_CARD_TEMPLATE_URL` as module-level const in PlayerTradingCard.tsx | Baked at Vite build time; not a prop (avoids 3 call-site changes); not context (overkill for single component) | ✓ Good — clean; optional by nature (undefined = fallback gradient); v2.6 Phase 41 |
+| Card dimensions fixed 357×476px inline (not aspect-ratio responsive) | Locks pixel-perfect grid layout in CardsPage; 357px column width already established | ✓ Good — no CardsPage changes needed; consistent with existing max-w-[357px] cap; v2.6 Phase 41 |
+| All badge positions rendered; only top-4 by % drive tier assignment (not hard-capped at 4) | Plan wording implied hard-cap; implementation shows all for completeness; tier is visual rank signal | ✓ Good — developer-approved; more informative; v2.6 Phase 41 |
 
-## Current State: v2.6 in progress (2026-06-07)
+## Current State: v2.6 shipped (2026-06-08)
 
-**39 phases complete across v0.1–v2.6 (1 phase complete in current milestone).**
+**41 phases complete across v0.1–v2.6.**
 
-- Phase 40 complete: throwaway HTML mockup (`mockup/card-design-phase40.html`) validates redesigned PlayerTradingCard visual direction; dark maroon #450a0a + platinum silver #b8b8c8 Variant C palette approved; all CSS values locked for Phase 41 React port
+- Developer onboarding docs complete: root README covers both Docker and non-Docker local dev paths; `frontend/README.md` has Railway + GCR env var tables; `backend/README.md` has unified env var table + GCP Cloud Run runbook
+- `frontend/.env.example` is the single canonical onboarding template (3 vars: VITE_API_URL, VITE_TEAM_NAME, VITE_TEAM_LOGO_URL, VITE_CARD_TEMPLATE_URL)
+- PlayerTradingCard: dark maroon `#450a0a` + platinum `#b8b8c8` palette; 357×476px fixed; 3-layer absolute stack; VITE_CARD_TEMPLATE_URL background with maroon radial fallback; frosted stats panel (`backdrop-filter: blur(10px)` + `rgba(0,0,0,0.25)`); text-shadow on name and jersey number; no SVG wave; no yellow-gold
 - App deployed to two production targets: Railway (primary, push-triggered CI/CD) and Google Cloud Run (alternative, `workflow_dispatch` CI/CD)
 - Cloud Run: backend at `api.riverbendfc.futbold.example-project-000000.co`, frontend at `riverbendfc.futbold.example-project-000000.co` — both with GCP-managed TLS
-- Railway: frontend at custom domain, backend at api.* domain — unchanged and operational
 - 9 GCP secrets in Secret Manager; Flyway V1–V11 applied to Cloud SQL (db-f1-micro, Postgres 16, `example-project-000000:us-central1:futbold-db`)
 - Player photos persist via Cloudflare R2; local dev falls back to filesystem
 - 11 Flyway migrations applied (V1–V11); next migration is V12
@@ -249,4 +252,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-06-07 after Phase 40 complete (card design mockup approved)*
+*Last updated: 2026-06-08 after v2.6 milestone complete (documentation + card redesign shipped)*

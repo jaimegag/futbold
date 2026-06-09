@@ -1,5 +1,19 @@
 # Milestones
 
+## v2.6 Documentation & Card Redesign (Shipped: 2026-06-08)
+
+**Phases completed:** 3 phases, 6 plans
+**Files changed:** 61 | +8,366 / -344 lines | 65 commits | Jun 1 → Jun 8
+
+**Key accomplishments:**
+
+1. **Developer onboarding docs** (Phase 39) — `frontend/.env.example` created as single onboarding template; root README gained Configuration section and Deploy to GCP Cloud Run section; `frontend/README.md` replaced with Railway + GCR env var tables; `backend/README.md` created with 12-var unified table and GCP Cloud Run runbook (bootstrap script, 5 manual steps, CI/CD split)
+2. **Card design direction locked** (Phase 40) — throwaway HTML mockup (`mockup/card-design-phase40.html`) validated dark maroon `#450a0a` + platinum silver `#b8b8c8` palette with frosted-glass stats panel; human-approved 2026-06-07 before any React code touched
+3. **PlayerTradingCard redesigned** (Phase 41) — full rewrite to 3-layer absolute stack; `VITE_CARD_TEMPLATE_URL` env var wires full-bleed background image with maroon radial fallback; SVG wave replaced by frosted panel (`backdrop-filter: blur(10px)`); text-shadow on name and jersey number; yellow-gold entirely removed; UAT 6/6 passed
+4. **VITE_CARD_TEMPLATE_URL wired end-to-end** (Phase 41) — documented in root README, `frontend/README.md`, `RAILWAY-SETUP.md`, `ci-cloudrun.yml`, `Dockerfile`, `docker-compose.yml`, `deploy-cloudrun.sh`
+
+---
+
 ## v2.5 Cloud Run & Bug Fixes (Shipped: 2026-06-01)
 
 **Phases completed:** 4 phases, 8 plans, 11 tasks

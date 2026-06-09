@@ -22,3 +22,8 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Local background images for card template testing
+public/background-*.jpeg
+public/background-*.jpg
+public/background-*.png

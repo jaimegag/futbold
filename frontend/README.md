@@ -13,6 +13,7 @@ All `VITE_*` variables are **baked into the JS bundle at Docker build time** —
 | `VITE_API_URL` | Backend base URL the frontend calls (e.g. `https://api.<your-domain>`) | Yes | Railway → frontend service → Variables → Build-time |
 | `VITE_TEAM_NAME` | Display name shown in the app header, login page, and trading cards | Yes | Railway → frontend service → Variables → Build-time |
 | `VITE_TEAM_LOGO_URL` | Path to the team logo served by the frontend container (e.g. `/logo.jpeg` — place the file at `frontend/public/`) | No | Railway → frontend service → Variables → Build-time |
+| `VITE_CARD_TEMPLATE_URL` | Full URL of a background image for player trading cards. Unset = maroon radial gradient fallback. | No | Railway → frontend service → Variables → Build-time |
 
 ### GCP Cloud Run
 
@@ -21,6 +22,7 @@ All `VITE_*` variables are **baked into the JS bundle at Docker build time** —
 | `VITE_API_URL` | Backend base URL (e.g. `https://api.<your-domain>`) | Yes | Hardcoded as a workflow-level env var in `.github/workflows/ci-cloudrun.yml`, or exported in shell before running `scripts/deploy-cloudrun.sh` manually |
 | `VITE_TEAM_NAME` | Display name shown in the app header, login page, and trading cards | Yes | GitHub Actions repository Variable `vars.VITE_TEAM_NAME` — the `ci-cloudrun.yml` workflow passes it as a Docker build-arg; or exported in shell when running `scripts/deploy-cloudrun.sh` |
 | `VITE_TEAM_LOGO_URL` | Path to the team logo served by the frontend container | No | GitHub Actions repository Variable `vars.VITE_TEAM_LOGO_URL` (same pattern as `VITE_TEAM_NAME`) |
+| `VITE_CARD_TEMPLATE_URL` | Full URL of a background image for player trading cards. Unset = maroon radial gradient fallback. | No | GitHub Actions repository Variable `vars.VITE_CARD_TEMPLATE_URL` (same pattern as `VITE_TEAM_LOGO_URL`) |
 
 `VITE_*` vars are **not** in Secret Manager — they are public branding values baked at Docker build time, not runtime secrets.
 

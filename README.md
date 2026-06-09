@@ -58,6 +58,7 @@ Then edit `frontend/.env.local`:
 | `VITE_API_URL` | Backend base URL (default `http://localhost:8080` for local dev; set to your production backend URL for deployments) |
 | `VITE_TEAM_NAME` | Display name shown in the app header, login page, and trading cards |
 | `VITE_TEAM_LOGO_URL` | Path to your team logo (e.g. `/logo.jpeg` — place the file at `frontend/public/logo.jpeg`) |
+| `VITE_CARD_TEMPLATE_URL` | Full URL of a background image for player trading cards. When unset, cards use the maroon radial gradient fallback. |
 
 This same file is used by both local run paths: docker-compose reads it via `--env-file` (Option A), and the Vite dev server reads it natively (Option B).
 

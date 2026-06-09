@@ -65,6 +65,7 @@ Status reference:
    - `VITE_API_URL` — the backend custom domain, e.g. `https://api.<yourdomain>`
    - `VITE_TEAM_NAME` — your team name (e.g. `Futbold FC`)
    - `VITE_TEAM_LOGO_URL` — the URL of your team logo
+   - `VITE_CARD_TEMPLATE_URL` — (optional) full URL of a background image for player trading cards; leave unset to use the maroon radial gradient fallback
 4. Settings → Networking → Public Networking → add your custom frontend domain (e.g. `futbold.example.com`), port `80` (nginx serves on port 80 per `frontend/Dockerfile`). Railway will display a **CNAME record** and a **TXT record** — add both to your registrar's DNS config. SSL is provisioned automatically once DNS propagates.
 5. Settings → Source → find the connected branch → click **Disconnect** (same as backend — GHA's `deploy` job will be the only deploy trigger).
 

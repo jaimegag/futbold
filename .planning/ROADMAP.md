@@ -1,6 +1,6 @@
 # Roadmap: Futbold
 
-**Updated:** 2026-06-05
+**Updated:** 2026-06-09
 
 ---
 
@@ -21,6 +21,7 @@
 - ✅ **v2.4 Cards UI Polish** — Phases 33–34 (shipped 2026-05-04)
 - ✅ **v2.5 Cloud Run & Bug Fixes** — Phases 35–38 (shipped 2026-06-01)
 - ✅ **v2.6 Documentation & Card Redesign** — Phases 39–41 (shipped 2026-06-08)
+- [ ] **v2.7 Ops Tooling** — Phases 42–43 (in progress)
 
 ---
 
@@ -233,58 +234,86 @@ See `.planning/milestones/v2.6-ROADMAP.md` for full phase details.
 
 </details>
 
-## Phases
+---
 
-- [x] **Phase 39: Developer Documentation** - Write root, backend, and frontend READMEs covering local dev, env vars, and GCP Cloud Run setup (completed 2026-06-07)
-- [x] **Phase 40: Card Design Exploration** - Build and approve a throwaway HTML mockup validating the new card design direction (completed 2026-06-07)
-- [x] **Phase 41: Card React Implementation** - Implement the approved design in PlayerTradingCard.tsx (completed 2026-06-08)
+## v2.7 Ops Tooling
+
+- [ ] **Phase 42: DB Data Migration** - Shell scripts to export data from Railway Postgres and import into Cloud SQL via Cloud SQL Proxy
+- [ ] **Phase 43: CSV Cleanup** - Python script to strip trailing empty comma-separated fields from Google Sheets CSV exports
+
+## Phase Details
+
+### Phase 42: DB Data Migration
+**Goal**: Developer can move all live data from Railway Postgres to Cloud SQL without manual SQL editing
+**Depends on**: Nothing (standalone scripts)
+**Requirements**: OPS-01, OPS-02
+**Success Criteria** (what must be TRUE):
+  1. Developer runs the export script and receives a local `.sql` data file containing all table rows from Railway Postgres
+  2. Developer runs the import script, sees a confirmation prompt listing what will be wiped, confirms, and the Cloud SQL instance contains the same data as Railway
+  3. Running the import script a second time against the same `.sql` file produces the same end state (idempotent re-run)
+  4. Neither script requires manual SQL editing or intervention beyond answering the confirmation prompt
+**Plans**: TBD
+
+### Phase 43: CSV Cleanup
+**Goal**: Developer can normalize one or more Google Sheets CSV exports so the existing Spring Boot CsvParser processes them without errors
+**Depends on**: Nothing (standalone script, no Phase 42 dependency)
+**Requirements**: OPS-03, OPS-04, OPS-05
+**Success Criteria** (what must be TRUE):
+  1. Developer runs the cleanup script against a Google Sheets CSV export and the output file passes through the existing Spring Boot import pipeline without errors
+  2. Trailing empty comma-separated fields are stripped from every row in the output (fixing header detection, blank-line loop termination, and sub playerOut regex)
+  3. Output file is written as `<original>_clean.csv` alongside the source file; source file is not modified
+  4. Developer passes `--in-place` flag and the source file is modified directly (no separate output file created)
+  5. Script accepts multiple input files in a single invocation and processes each one
+**Plans**: TBD
 
 ## Progress
 
-| Phase | Milestone | Plans | Status | Completed |
-|-------|-----------|-------|--------|-----------|
-| 1 — Foundation | v0.1 | 6/6 | ✓ Complete | 2026-03-02 |
-| 2 — Tournament & Match Structure | v1.0 | 9/9 | ✓ Complete | 2026-03-05 |
-| 3 — Stats & Standings | v1.0 | 8/8 | ✓ Complete | 2026-03-07 |
-| 4 — CSV Import Pipeline | v1.0 | 3/3 | ✓ Complete | 2026-03-08 |
-| 5 — Player Views | v1.1 | 5/5 | ✓ Complete | 2026-03-13 |
-| 6 — Stats Enhancements | v1.2 | 3/3 | ✓ Complete | 2026-03-14 |
-| 7 — Cup Round UX | v1.2 | 2/2 | ✓ Complete | 2026-03-16 |
-| 8 — Import History | v1.2 | 2/2 | ✓ Complete | 2026-03-16 |
-| 9 — Backend Connection Pool Fix | v1.3 | 1/1 | ✓ Complete | 2026-03-22 |
-| 10 — Frontend Display Fixes | v1.3 | 2/2 | ✓ Complete | 2026-03-24 |
-| 11 — CSV Import Accuracy | v1.3 | 1/1 | ✓ Complete | 2026-03-22 |
-| 12 — CSV Starter/Sub Detection | v1.4 | 2/2 | ✓ Complete | 2026-03-25 |
-| 13 — Cup Round Capacity | v1.4 | 4/4 | ✓ Complete | 2026-03-25 |
-| 14 — Backend & Config | v1.5 | 1/1 | ✓ Complete | 2026-03-26 |
-| 15 — Frontend UX Polish | v1.5 | 2/2 | ✓ Complete | 2026-03-26 |
-| 16 — CSV Import Guest & Skip Fix | v1.5 | 2/2 | ✓ Complete | 2026-03-26 |
-| 17 — MatchEventTable Guest Save Fix | v1.5 | 1/1 | ✓ Complete | 2026-03-27 |
-| 999.1 — Cup Bracket Score Input UI | v1.5 | 1/1 | ✓ Complete | 2026-03-27 |
-| 18 — Manager Authentication | v1.6 | 2/2 | ✓ Complete | 2026-03-29 |
-| 19 — Unified Player Detail & Top Performers | v1.6 | 2/2 | ✓ Complete | 2026-03-31 |
-| 20 — Trading Card View | v1.6 | 2/2 | ✓ Complete | 2026-04-02 |
-| 21 — Docker Containers | v2.0 | 2/2 | ✓ Complete | 2026-04-04 |
-| 22 — Production Configuration | v2.0 | 2/2 | ✓ Complete | 2026-04-05 |
-| 23 — CI/CD Pipeline | v2.0 | 2/2 | ✓ Complete | 2026-04-07 |
-| 24 — CI & Bracket Quick Fixes | v2.1 | 2/2 | ✓ Complete | 2026-04-12 |
-| 25 — Top Performers Ties | v2.1 | 1/1 | ✓ Complete | 2026-04-13 |
-| 26 — Match View UX Refactor | v2.1 | 2/2 | ✓ Complete | 2026-04-15 |
-| 27 — R2 Photo Storage | v2.2 | 3/3 | ✓ Complete | 2026-04-17 |
-| 28 — Session Auth in Prod | v2.2 | 1/1 | ✓ Complete | 2026-04-18 |
-| 29 — Player UI Visual Redesign | v2.2 | 2/2 | ✓ Complete | 2026-04-21 |
-| 30 — Mobile Navigation | v2.3 | 2/2 | ✓ Complete | 2026-04-25 |
-| 31 — Mobile Layout Fixes | v2.3 | 1/1 | ✓ Complete | 2026-04-26 |
-| 32 — Cards Grid Page | v2.3 | 2/2 | ✓ Complete | 2026-04-27 |
-| 33 — Cards Page Sticky Fix | v2.4 | 1/1 | ✓ Complete | 2026-05-03 |
-| 34 — Trading Card Sizing | v2.4 | 1/1 | ✓ Complete | 2026-05-04 |
-| 35 — PlayerTradingCard Bug Fixes | v2.5 | 1/1 | ✓ Complete | 2026-05-17 |
-| 36 — GCP Bootstrap | v2.5 | 2/2 | ✓ Complete | 2026-05-21 |
-| 37 — Cloud Run Deployment | v2.5 | 3/3 | ✓ Complete | 2026-05-28 |
-| 38 — Custom Domains & CI/CD | v2.5 | 2/2 | ✓ Complete | 2026-06-01 |
-| 39 — Developer Documentation | v2.6 | 4/4 | ✓ Complete | 2026-06-07 |
-| 40 — Card Design Exploration | v2.6 | 1/1 | ✓ Complete | 2026-06-07 |
-| 41 — Card React Implementation | v2.6 | 1/1 | ✓ Complete | 2026-06-08 |
+| Phase | Plans Complete | Status | Completed |
+|-------|----------------|--------|-----------|
+| 1 — Foundation | 6/6 | ✓ Complete | 2026-03-02 |
+| 2 — Tournament & Match Structure | 9/9 | ✓ Complete | 2026-03-05 |
+| 3 — Stats & Standings | 8/8 | ✓ Complete | 2026-03-07 |
+| 4 — CSV Import Pipeline | 3/3 | ✓ Complete | 2026-03-08 |
+| 5 — Player Views | 5/5 | ✓ Complete | 2026-03-13 |
+| 6 — Stats Enhancements | 3/3 | ✓ Complete | 2026-03-14 |
+| 7 — Cup Round UX | 2/2 | ✓ Complete | 2026-03-16 |
+| 8 — Import History | 2/2 | ✓ Complete | 2026-03-16 |
+| 9 — Backend Connection Pool Fix | 1/1 | ✓ Complete | 2026-03-22 |
+| 10 — Frontend Display Fixes | 2/2 | ✓ Complete | 2026-03-24 |
+| 11 — CSV Import Accuracy | 1/1 | ✓ Complete | 2026-03-22 |
+| 12 — CSV Starter/Sub Detection | 2/2 | ✓ Complete | 2026-03-25 |
+| 13 — Cup Round Capacity | 4/4 | ✓ Complete | 2026-03-25 |
+| 14 — Backend & Config | 1/1 | ✓ Complete | 2026-03-26 |
+| 15 — Frontend UX Polish | 2/2 | ✓ Complete | 2026-03-26 |
+| 16 — CSV Import Guest & Skip Fix | 2/2 | ✓ Complete | 2026-03-26 |
+| 17 — MatchEventTable Guest Save Fix | 1/1 | ✓ Complete | 2026-03-27 |
+| 999.1 — Cup Bracket Score Input UI | 1/1 | ✓ Complete | 2026-03-27 |
+| 18 — Manager Authentication | 2/2 | ✓ Complete | 2026-03-29 |
+| 19 — Unified Player Detail & Top Performers | 2/2 | ✓ Complete | 2026-03-31 |
+| 20 — Trading Card View | 2/2 | ✓ Complete | 2026-04-02 |
+| 21 — Docker Containers | 2/2 | ✓ Complete | 2026-04-04 |
+| 22 — Production Configuration | 2/2 | ✓ Complete | 2026-04-05 |
+| 23 — CI/CD Pipeline | 2/2 | ✓ Complete | 2026-04-07 |
+| 24 — CI & Bracket Quick Fixes | 2/2 | ✓ Complete | 2026-04-12 |
+| 25 — Top Performers Ties | 1/1 | ✓ Complete | 2026-04-13 |
+| 26 — Match View UX Refactor | 2/2 | ✓ Complete | 2026-04-15 |
+| 27 — R2 Photo Storage | 3/3 | ✓ Complete | 2026-04-17 |
+| 28 — Session Auth in Prod | 1/1 | ✓ Complete | 2026-04-18 |
+| 29 — Player UI Visual Redesign | 2/2 | ✓ Complete | 2026-04-21 |
+| 30 — Mobile Navigation | 2/2 | ✓ Complete | 2026-04-25 |
+| 31 — Mobile Layout Fixes | 1/1 | ✓ Complete | 2026-04-26 |
+| 32 — Cards Grid Page | 2/2 | ✓ Complete | 2026-04-27 |
+| 33 — Cards Page Sticky Fix | 1/1 | ✓ Complete | 2026-05-03 |
+| 34 — Trading Card Sizing | 1/1 | ✓ Complete | 2026-05-04 |
+| 35 — PlayerTradingCard Bug Fixes | 1/1 | ✓ Complete | 2026-05-17 |
+| 36 — GCP Bootstrap | 2/2 | ✓ Complete | 2026-05-21 |
+| 37 — Cloud Run Deployment | 3/3 | ✓ Complete | 2026-05-28 |
+| 38 — Custom Domains & CI/CD | 2/2 | ✓ Complete | 2026-06-01 |
+| 39 — Developer Documentation | 4/4 | ✓ Complete | 2026-06-07 |
+| 40 — Card Design Exploration | 1/1 | ✓ Complete | 2026-06-07 |
+| 41 — Card React Implementation | 1/1 | ✓ Complete | 2026-06-08 |
+| 42 — DB Data Migration | 0/TBD | Not started | - |
+| 43 — CSV Cleanup | 0/TBD | Not started | - |
 
 ---
 *Roadmap created: 2026-02-27*
@@ -302,5 +331,5 @@ See `.planning/milestones/v2.6-ROADMAP.md` for full phase details.
 *v2.3 archived: 2026-04-27*
 *v2.4 archived: 2026-05-04*
 *v2.5 archived: 2026-06-01*
-*v2.6 roadmap created: 2026-06-03*
 *v2.6 archived: 2026-06-08*
+*v2.7 roadmap created: 2026-06-09*

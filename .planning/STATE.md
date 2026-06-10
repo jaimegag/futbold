@@ -2,11 +2,11 @@
 gsd_state_version: 1.0
 milestone: v2.7
 milestone_name: Ops Tooling
-status: planning
-last_updated: "2026-06-10T03:27:34.395Z"
-last_activity: 2026-06-10
+status: in_progress
+last_updated: "2026-06-09T00:00:00.000Z"
+last_activity: 2026-06-09
 progress:
-  total_phases: 0
+  total_phases: 2
   completed_phases: 0
   total_plans: 0
   completed_plans: 0
@@ -17,19 +17,19 @@ progress:
 
 ## Project Reference
 
-See: .planning/PROJECT.md (updated 2026-06-08)
+See: .planning/PROJECT.md (updated 2026-06-09)
 
 **Core value:** A manager can run their entire team — roster to results — in one place, with stats flowing in automatically from SubTime CSV exports and available to players without extra work.
-**Current focus:** Planning next milestone — run `/gsd:new-milestone`
+**Current focus:** v2.7 Ops Tooling — two standalone scripts to remove operational friction
 
 ---
 
 ## Current Position
 
-Phase: Not started (defining requirements)
+Phase: 42 — DB Data Migration
 Plan: —
-Status: Defining requirements
-Last activity: 2026-06-10 — Milestone v2.7 started
+Status: Ready to plan (roadmap defined, no plans created yet)
+Last activity: 2026-06-09 — v2.7 roadmap created
 
 ## Open Blockers
 
@@ -45,12 +45,14 @@ Last activity: 2026-06-10 — Milestone v2.7 started
 - 11 Flyway migrations applied (V1–V11); next migration is V12
 - PlayerTradingCard: photo 176px, stats icons 20px, numbers text-2xl, badge 18/15px; token in queryKey; enabled guard; isFetching dim
 - CardsPage: 1/2/3-col grid, sticky filter bar top-16 z-10, max-w-[357px] card cap
-- Phase 40 uses /gsd:sketch skill to build throwaway HTML mockup — design must be approved before Phase 41
+- v2.7 scripts live in `scripts/` directory alongside existing deploy-related scripts
+- Phase 42 uses pg_dump (data-only) from Railway + psql into Cloud SQL via Cloud SQL Proxy — shell scripts
+- Phase 43 uses Python — strips trailing empty comma-separated fields from Google Sheets CSV exports
 
 ---
 
 ## Session Continuity
 
-Last session: 2026-06-08
-Stopped at: v2.6 milestone archived
-Resume with: /gsd:new-milestone
+Last session: 2026-06-09
+Stopped at: v2.7 roadmap created (Phases 42–43 defined)
+Resume with: /gsd:plan-phase 42

@@ -4,15 +4,19 @@
 
 A web application for a soccer team manager/coach to organize their team — managing the roster, planning tournaments and matches, tracking results, player stats, and season standings — with stats flowing in automatically from SubTime CSV exports. Players can view their own stats and results via a private read-only link.
 
-**Current state (v2.6 shipped 2026-06-08):** 41 phases complete across milestones v0.1–v2.6. App deployed to both Railway (primary) and Google Cloud Run (alternative) with custom domains and GCP-managed TLS; GitHub Actions CI/CD for both platforms; developer onboarding docs (root/frontend/backend READMEs covering local dev, env vars, GCP Cloud Run manual setup); PlayerTradingCard redesigned with dark maroon + platinum palette, VITE_CARD_TEMPLATE_URL background image, frosted-glass stats panel.
+**Current state (v2.7 in progress — v2.6 shipped 2026-06-08):** 41 phases complete across milestones v0.1–v2.6. App deployed to both Railway (primary) and Google Cloud Run (alternative) with custom domains and GCP-managed TLS; GitHub Actions CI/CD for both platforms; developer onboarding docs (root/frontend/backend READMEs covering local dev, env vars, GCP Cloud Run manual setup); PlayerTradingCard redesigned with dark maroon + platinum palette, VITE_CARD_TEMPLATE_URL background image, frosted-glass stats panel.
 
 ## Core Value
 
 A manager can run their entire team — roster to results — in one place, with stats flowing in automatically from SubTime CSV exports and available to players without extra work.
 
-## Current Milestone: v2.6 Shipped ✅
+## Current Milestone: v2.7 Ops Tooling
 
-**Shipped 2026-06-08.** Next milestone to be defined via `/gsd:new-milestone`.
+**Goal:** Two standalone scripts that remove manual operational friction — one to migrate data between databases, one to normalize Google Sheets CSV exports for import.
+
+**Target features:**
+- **DB data export/import script** — `pg_dump --data-only` from Railway Postgres, `psql` restore into Cloud SQL; designed to re-run safely
+- **CSV cleanup script** — strips trailing empty comma-fields from Google Sheets exports so the existing Spring Boot parser can process them without modification
 
 ## Requirements
 
@@ -90,7 +94,9 @@ A manager can run their entire team — roster to results — in one place, with
 
 ### Active
 
-(none — requirements for next milestone defined via `/gsd:new-milestone`)
+- [ ] **OPS-01**: Manager can export all data from a running Postgres instance (Railway) to a portable file
+- [ ] **OPS-02**: Manager can import exported data into a target Postgres instance (Cloud SQL) safely
+- [ ] **OPS-03**: Manager can clean a Google Sheets CSV export so it is parseable by the existing SubTime CSV importer
 
 ### Out of Scope
 
@@ -252,4 +258,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-06-08 after v2.6 milestone complete (documentation + card redesign shipped)*
+*Last updated: 2026-06-09 — v2.7 Ops Tooling milestone started*

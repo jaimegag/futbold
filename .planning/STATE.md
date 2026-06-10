@@ -1,17 +1,16 @@
 ---
 gsd_state_version: 1.0
-milestone: v2.6
-milestone_name: Documentation & Card Redesign
-status: complete
-stopped_at: Milestone v2.6 archived
-last_updated: "2026-06-08T00:00:00Z"
-last_activity: 2026-06-08 -- v2.6 milestone archived
+milestone: v2.7
+milestone_name: Ops Tooling
+status: planning
+last_updated: "2026-06-10T03:27:34.395Z"
+last_activity: 2026-06-10
 progress:
-  total_phases: 3
-  completed_phases: 3
-  total_plans: 6
-  completed_plans: 6
-  percent: 100
+  total_phases: 0
+  completed_phases: 0
+  total_plans: 0
+  completed_plans: 0
+  percent: 0
 ---
 
 # Project State: Futbold
@@ -27,12 +26,10 @@ See: .planning/PROJECT.md (updated 2026-06-08)
 
 ## Current Position
 
-Milestone v2.6 complete — 3 phases, 6 plans, all shipped.
-Last activity: 2026-06-08 -- v2.6 milestone archived
-
-Progress: [██████████] 100%
-
----
+Phase: Not started (defining requirements)
+Plan: —
+Status: Defining requirements
+Last activity: 2026-06-10 — Milestone v2.7 started
 
 ## Open Blockers
 

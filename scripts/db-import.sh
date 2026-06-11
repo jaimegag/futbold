@@ -23,10 +23,23 @@ trap 'kill "${PROXY_PID}" 2>/dev/null || true' EXIT
 sleep 3
 
 # ── 3. Confirmation ────────────────────────────────────────────────────────────
-# (Filled in Task 2)
+TABLES=$(psql "${CLOUDSQL_DATABASE_URL}" -t -A -c \
+  "SELECT string_agg(tablename, ', ') FROM pg_tables WHERE schemaname='public' AND tablename != 'flyway_schema_history';")
+
+echo "Will TRUNCATE and reload:"
+echo "  ${TABLES}"
+echo "Target DB: ${SQL_DATABASE} @ 127.0.0.1"
+read -r -p "Continue? [y/N]: " CONFIRM
+
+if [[ "${CONFIRM}" != "y" && "${CONFIRM}" != "Y" ]]; then
+  echo "Aborted."
+  exit 1
+fi
 
 # ── 4. Truncate + Import ───────────────────────────────────────────────────────
-# (Filled in Task 2)
+psql "${CLOUDSQL_DATABASE_URL}" -v ON_ERROR_STOP=1 -c "TRUNCATE ${TABLES} RESTART IDENTITY CASCADE;"
+
+psql "${CLOUDSQL_DATABASE_URL}" -v ON_ERROR_STOP=1 -f "${SQL_FILE}"
 
 echo ""
 echo "Import complete: loaded ${SQL_FILE} into ${SQL_DATABASE}."

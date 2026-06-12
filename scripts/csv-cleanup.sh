@@ -58,6 +58,7 @@ run_pipeline() {
 # ── 4. Output Routing ──────────────────────────────────────────────────────────
 if [[ "${IN_PLACE}" == "true" ]]; then
   TEMP_FILE=$(mktemp)
+  trap 'rm -f "${TEMP_FILE}"' EXIT
   run_pipeline > "${TEMP_FILE}"
   mv "${TEMP_FILE}" "${CSV_FILE}"
 else

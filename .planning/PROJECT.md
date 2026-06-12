@@ -227,9 +227,11 @@ A manager can run their entire team — roster to results — in one place, with
 | Card dimensions fixed 357×476px inline (not aspect-ratio responsive) | Locks pixel-perfect grid layout in CardsPage; 357px column width already established | ✓ Good — no CardsPage changes needed; consistent with existing max-w-[357px] cap; v2.6 Phase 41 |
 | All badge positions rendered; only top-4 by % drive tier assignment (not hard-capped at 4) | Plan wording implied hard-cap; implementation shows all for completeness; tier is visual rank signal | ✓ Good — developer-approved; more informative; v2.6 Phase 41 |
 
-## Current State: v2.6 shipped (2026-06-08)
+## Current State: v2.7 in progress (2026-06-12)
 
-**41 phases complete across v0.1–v2.6.**
+**42 phases complete across v0.1–v2.7 (in progress).**
+
+- Phase 42 complete: `scripts/db-export.sh` + `scripts/db-import.sh` deliver one-command Railway → Cloud SQL data migration; `docs/DB-MIGRATION.md` runbook covers prerequisites, env vars, and troubleshooting
 
 - Developer onboarding docs complete: root README covers both Docker and non-Docker local dev paths; `frontend/README.md` has Railway + GCR env var tables; `backend/README.md` has unified env var table + GCP Cloud Run runbook
 - `frontend/.env.example` is the single canonical onboarding template (3 vars: VITE_API_URL, VITE_TEAM_NAME, VITE_TEAM_LOGO_URL, VITE_CARD_TEMPLATE_URL)
@@ -258,4 +260,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-06-09 — v2.7 Ops Tooling milestone started*
+*Last updated: 2026-06-12 — Phase 42 complete (db-data-migration)*

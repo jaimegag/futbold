@@ -63,6 +63,11 @@ if [[ "${IN_PLACE}" == "true" ]]; then
   mv "${TEMP_FILE}" "${CSV_FILE}"
 else
   OUTPUT_FILE="${CSV_FILE%.csv}_clean.csv"
+  if [[ -f "${OUTPUT_FILE}" ]]; then
+    echo "Error: output file already exists: ${OUTPUT_FILE}"
+    echo "Remove it or pass --in-place to overwrite the source instead."
+    exit 1
+  fi
   run_pipeline > "${OUTPUT_FILE}"
 fi
 

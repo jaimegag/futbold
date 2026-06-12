@@ -2,35 +2,35 @@
 gsd_state_version: 1.0
 milestone: v2.7
 milestone_name: Ops Tooling
-status: executing
-stopped_at: Phase 43 context gathered
-last_updated: "2026-06-12T20:26:04.360Z"
+status: milestone_complete
+stopped_at: Milestone complete (Phase 43 was final phase)
+last_updated: 2026-06-12T22:33:26.794Z
 last_activity: 2026-06-12 -- Phase 43 execution started
 progress:
   total_phases: 2
-  completed_phases: 1
+  completed_phases: 2
   total_plans: 3
-  completed_plans: 2
-  percent: 50
+  completed_plans: 3
+  percent: 100
 ---
 
 # Project State: Futbold
 
 ## Project Reference
 
-See: .planning/PROJECT.md (updated 2026-06-09)
+See: .planning/PROJECT.md (updated 2026-06-12)
 
 **Core value:** A manager can run their entire team — roster to results — in one place, with stats flowing in automatically from SubTime CSV exports and available to players without extra work.
-**Current focus:** Phase 43 — csv-cleanup
+**Current focus:** v2.7 milestone complete — define v2.8 via /gsd:new-milestone
 
 ---
 
 ## Current Position
 
-Phase: 43 (csv-cleanup) — EXECUTING
-Plan: 1 of 1
-Status: Executing Phase 43
-Last activity: 2026-06-12 -- Phase 43 execution started
+Phase: 43
+Plan: Not started
+Status: Milestone complete
+Last activity: 2026-06-12
 
 ## Open Blockers
 
@@ -48,12 +48,12 @@ Last activity: 2026-06-12 -- Phase 43 execution started
 - CardsPage: 1/2/3-col grid, sticky filter bar top-16 z-10, max-w-[357px] card cap
 - v2.7 scripts live in `scripts/` directory alongside existing deploy-related scripts
 - Phase 42 uses pg_dump (data-only) from Railway + psql into Cloud SQL via Cloud SQL Proxy — shell scripts
-- Phase 43 uses Python — strips trailing empty comma-separated fields from Google Sheets CSV exports
+- Phase 43 complete: `scripts/csv-cleanup.sh` (Bash + awk/sed) strips trailing empty fields + emits blank separator rows — fixes all three CsvParser failure points without modifying the parser
 
 ---
 
 ## Session Continuity
 
-Last session: 2026-06-12T03:32:33.878Z
-Stopped at: Phase 43 context gathered
-Resume with: /gsd:plan-phase 42
+Last session: 2026-06-12
+Stopped at: v2.7 milestone complete (Phase 43 UAT passed, all transitions done)
+Resume with: /gsd:new-milestone

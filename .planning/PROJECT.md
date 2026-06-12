@@ -91,12 +91,12 @@ A manager can run their entire team — roster to results — in one place, with
 - ✓ Developer documentation — root README covers local dev (with/without Docker), env var table; `frontend/README.md` covers Railway + GCR env vars; `backend/README.md` covers all backend env vars + GCP Cloud Run runbook — v2.6 Phase 39 (DOC-01–08)
 - ✓ `frontend/.env.example` created as single canonical onboarding template; root `.env.example` deleted; `VITE_CARD_TEMPLATE_URL` documented across all build/deploy paths — v2.6 Phase 39
 - ✓ PlayerTradingCard redesigned — dark maroon `#450a0a` + platinum silver `#b8b8c8` palette; `VITE_CARD_TEMPLATE_URL` full-bleed background with maroon radial fallback; SVG wave replaced by frosted-glass stats panel; text-shadow on name and jersey number; human-approved mockup gate (Phase 40) before React port (Phase 41) — v2.6 (CARD-11–15)
+- ✓ Manager can export Railway Postgres data (data-only pg_dump) and import into Cloud SQL via Cloud SQL Proxy with safe re-run behavior — v2.7 Phase 42 (OPS-01, OPS-02)
+- ✓ Manager can clean a Google Sheets CSV export (strips trailing empty fields, emits blank separator rows) so the existing SubTime importer processes it without parser changes — v2.7 Phase 43 (OPS-03)
 
 ### Active
 
-- [ ] **OPS-01**: Manager can export all data from a running Postgres instance (Railway) to a portable file
-- [ ] **OPS-02**: Manager can import exported data into a target Postgres instance (Cloud SQL) safely
-- [ ] **OPS-03**: Manager can clean a Google Sheets CSV export so it is parseable by the existing SubTime CSV importer
+(none — v2.7 milestone complete)
 
 ### Out of Scope
 
@@ -226,15 +226,18 @@ A manager can run their entire team — roster to results — in one place, with
 | `VITE_CARD_TEMPLATE_URL` as module-level const in PlayerTradingCard.tsx | Baked at Vite build time; not a prop (avoids 3 call-site changes); not context (overkill for single component) | ✓ Good — clean; optional by nature (undefined = fallback gradient); v2.6 Phase 41 |
 | Card dimensions fixed 357×476px inline (not aspect-ratio responsive) | Locks pixel-perfect grid layout in CardsPage; 357px column width already established | ✓ Good — no CardsPage changes needed; consistent with existing max-w-[357px] cap; v2.6 Phase 41 |
 | All badge positions rendered; only top-4 by % drive tier assignment (not hard-capped at 4) | Plan wording implied hard-cap; implementation shows all for completeness; tier is visual rank signal | ✓ Good — developer-approved; more informative; v2.6 Phase 41 |
+| `scripts/db-export.sh` + `scripts/db-import.sh` as standalone Bash scripts (no Python/Node) | Keeps all ops scripts in the same language; `pg_dump --data-only` avoids schema drift on import; `--inserts` for portability | ✓ Good — pg_dump data-only is idiomatic; v2.7 Phase 42 |
+| `csv-cleanup.sh` uses bare `awk -F','` split (no CSV quoting layer) | Must match `CsvParser.java`'s own `line.split(",")` — a quoting layer would diverge and break parser compat | ✓ Good — consistent with parser assumptions; v2.7 Phase 43 |
+| All-comma rows emit blank line (not omitted) in csv-cleanup.sh | CsvParser's `isBlank()` terminator requires a blank line; silently dropping the row would break section detection | ✓ Good — correct semantic; v2.7 Phase 43 |
 
-## Current State: v2.7 in progress (2026-06-12)
+## Current State: v2.7 complete (2026-06-12)
 
-**42 phases complete across v0.1–v2.7 (in progress).**
+**43 phases complete across v0.1–v2.7.**
 
+- Phase 43 complete: `scripts/csv-cleanup.sh` (Bash + awk/sed, 74 lines) strips trailing empty comma-fields and emits blank separator rows — fixes all three CsvParser failure points without modifying the parser. Dirty fixture at `scripts/__tests__/csv-cleanup-dirty.csv` proves all three patterns.
 - Phase 42 complete: `scripts/db-export.sh` + `scripts/db-import.sh` deliver one-command Railway → Cloud SQL data migration; `docs/DB-MIGRATION.md` runbook covers prerequisites, env vars, and troubleshooting
-
 - Developer onboarding docs complete: root README covers both Docker and non-Docker local dev paths; `frontend/README.md` has Railway + GCR env var tables; `backend/README.md` has unified env var table + GCP Cloud Run runbook
-- `frontend/.env.example` is the single canonical onboarding template (3 vars: VITE_API_URL, VITE_TEAM_NAME, VITE_TEAM_LOGO_URL, VITE_CARD_TEMPLATE_URL)
+- `frontend/.env.example` is the single canonical onboarding template (VITE_API_URL, VITE_TEAM_NAME, VITE_TEAM_LOGO_URL, VITE_CARD_TEMPLATE_URL)
 - PlayerTradingCard: dark maroon `#450a0a` + platinum `#b8b8c8` palette; 357×476px fixed; 3-layer absolute stack; VITE_CARD_TEMPLATE_URL background with maroon radial fallback; frosted stats panel (`backdrop-filter: blur(10px)` + `rgba(0,0,0,0.25)`); text-shadow on name and jersey number; no SVG wave; no yellow-gold
 - App deployed to two production targets: Railway (primary, push-triggered CI/CD) and Google Cloud Run (alternative, `workflow_dispatch` CI/CD)
 - Cloud Run: backend at `api.riverbendfc.futbold.example-project-000000.co`, frontend at `riverbendfc.futbold.example-project-000000.co` — both with GCP-managed TLS
@@ -260,4 +263,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-06-12 — Phase 42 complete (db-data-migration)*
+*Last updated: 2026-06-12 — Phase 43 complete (csv-cleanup) — v2.7 milestone complete*

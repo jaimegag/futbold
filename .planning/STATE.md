@@ -2,15 +2,15 @@
 gsd_state_version: 1.0
 milestone: v2.7
 milestone_name: Ops Tooling
-status: executing
-stopped_at: Phase 42 context gathered
-last_updated: "2026-06-11T23:02:06.242Z"
+status: ready_to_plan
+stopped_at: Phase 42 complete (2/2) — ready to discuss Phase 43
+last_updated: 2026-06-12T03:05:08.867Z
 last_activity: 2026-06-11 -- Phase 42 execution started
 progress:
   total_phases: 2
   completed_phases: 0
   total_plans: 2
-  completed_plans: 0
+  completed_plans: 2
   percent: 0
 ---
 
@@ -21,16 +21,16 @@ progress:
 See: .planning/PROJECT.md (updated 2026-06-09)
 
 **Core value:** A manager can run their entire team — roster to results — in one place, with stats flowing in automatically from SubTime CSV exports and available to players without extra work.
-**Current focus:** Phase 42 — db-data-migration
+**Current focus:** Phase 43 — csv cleanup
 
 ---
 
 ## Current Position
 
-Phase: 42 (db-data-migration) — EXECUTING
-Plan: 1 of 2
-Status: Executing Phase 42
-Last activity: 2026-06-11 -- Phase 42 execution started
+Phase: 43
+Plan: Not started
+Status: Ready to plan
+Last activity: 2026-06-12
 
 ## Open Blockers
 

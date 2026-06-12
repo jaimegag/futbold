@@ -8,8 +8,8 @@
 
 ### DB Data Migration
 
-- [ ] **OPS-01**: Developer can run an export script that dumps all table data from a Railway Postgres instance to a local `.sql` file
-- [ ] **OPS-02**: Developer can run an import script that restores an exported `.sql` file into a Cloud SQL instance via Cloud SQL Proxy, with a confirmation prompt before wiping and re-loading data
+- [x] **OPS-01**: Developer can run an export script that dumps all table data from a Railway Postgres instance to a local `.sql` file
+- [x] **OPS-02**: Developer can run an import script that restores an exported `.sql` file into a Cloud SQL instance via Cloud SQL Proxy, with a confirmation prompt before wiping and re-loading data
 
 ### CSV Normalization
 
@@ -34,8 +34,8 @@
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| OPS-01 | Phase 42 | Pending |
-| OPS-02 | Phase 42 | Pending |
+| OPS-01 | Phase 42 | Complete |
+| OPS-02 | Phase 42 | Complete |
 | OPS-03 | Phase 43 | Pending |
 | OPS-04 | Phase 43 | Pending |
 | OPS-05 | Phase 43 | Pending |

@@ -238,7 +238,7 @@ See `.planning/milestones/v2.6-ROADMAP.md` for full phase details.
 
 ## v2.7 Ops Tooling
 
-- [ ] **Phase 42: DB Data Migration** - Shell scripts to export data from Railway Postgres and import into Cloud SQL via Cloud SQL Proxy
+- [x] **Phase 42: DB Data Migration** - Shell scripts to export data from Railway Postgres and import into Cloud SQL via Cloud SQL Proxy (completed 2026-06-12)
 - [ ] **Phase 43: CSV Cleanup** - Python script to strip trailing empty comma-separated fields from Google Sheets CSV exports
 
 ## Phase Details
@@ -253,8 +253,8 @@ See `.planning/milestones/v2.6-ROADMAP.md` for full phase details.
   3. Running the import script a second time against the same `.sql` file produces the same end state (idempotent re-run)
   4. Neither script requires manual SQL editing or intervention beyond answering the confirmation prompt
 **Plans**: 2 plans
-- [ ] 42-01-PLAN.md — db-export.sh: data-only pg_dump from Railway to timestamped .sql (OPS-01)
-- [ ] 42-02-PLAN.md — db-import.sh: Cloud SQL Proxy lifecycle, confirmation prompt, idempotent TRUNCATE + psql import (OPS-02)
+- [x] 42-01-PLAN.md — db-export.sh: data-only pg_dump from Railway to timestamped .sql (OPS-01)
+- [x] 42-02-PLAN.md — db-import.sh: Cloud SQL Proxy lifecycle, confirmation prompt, idempotent TRUNCATE + psql import (OPS-02)
 
 ### Phase 43: CSV Cleanup
 **Goal**: Developer can normalize one or more Google Sheets CSV exports so the existing Spring Boot CsvParser processes them without errors
@@ -314,7 +314,7 @@ See `.planning/milestones/v2.6-ROADMAP.md` for full phase details.
 | 39 — Developer Documentation | 4/4 | ✓ Complete | 2026-06-07 |
 | 40 — Card Design Exploration | 1/1 | ✓ Complete | 2026-06-07 |
 | 41 — Card React Implementation | 1/1 | ✓ Complete | 2026-06-08 |
-| 42 — DB Data Migration | 0/2 | Not started | - |
+| 42 — DB Data Migration | 2/2 | Complete   | 2026-06-12 |
 | 43 — CSV Cleanup | 0/TBD | Not started | - |
 
 ---

@@ -4,8 +4,8 @@ milestone: v2.7
 milestone_name: Ops Tooling
 status: executing
 stopped_at: Phase 42 context gathered
-last_updated: "2026-06-11T22:59:36.359Z"
-last_activity: 2026-06-11 -- Phase 42 planning complete
+last_updated: "2026-06-11T23:02:06.242Z"
+last_activity: 2026-06-11 -- Phase 42 execution started
 progress:
   total_phases: 2
   completed_phases: 0
@@ -21,16 +21,16 @@ progress:
 See: .planning/PROJECT.md (updated 2026-06-09)
 
 **Core value:** A manager can run their entire team — roster to results — in one place, with stats flowing in automatically from SubTime CSV exports and available to players without extra work.
-**Current focus:** v2.7 Ops Tooling — two standalone scripts to remove operational friction
+**Current focus:** Phase 42 — db-data-migration
 
 ---
 
 ## Current Position
 
-Phase: 42 — DB Data Migration
-Plan: —
-Status: Ready to execute
-Last activity: 2026-06-11 -- Phase 42 planning complete
+Phase: 42 (db-data-migration) — EXECUTING
+Plan: 1 of 2
+Status: Executing Phase 42
+Last activity: 2026-06-11 -- Phase 42 execution started
 
 ## Open Blockers
 

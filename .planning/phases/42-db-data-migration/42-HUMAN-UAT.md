@@ -1,5 +1,5 @@
 ---
-status: partial
+status: complete
 phase: 42-db-data-migration
 source: [42-VERIFICATION.md]
 started: 2026-06-11T23:00:00Z
@@ -8,7 +8,7 @@ updated: 2026-06-12T00:00:00Z
 
 ## Current Test
 
-Test 2: Export error path — missing env var
+All tests complete
 
 ## Tests
 
@@ -26,26 +26,26 @@ result: passed
 
 ### 4. Live import + idempotency check
 expected: Running `./scripts/db-import.sh railway-export-YYYYMMDD.sql` twice in sequence produces an identical Cloud SQL dataset on both runs (TRUNCATE RESTART IDENTITY CASCADE makes it idempotent)
-result: [pending]
+result: passed
 
 ### 5. Import error path — missing CLOUDSQL_DATABASE_URL
 expected: Running `./scripts/db-import.sh railway-export-YYYYMMDD.sql` without CLOUDSQL_DATABASE_URL exits immediately with a human-readable error before the Cloud SQL Proxy starts
-result: [pending]
+result: passed
 
 ### 6. Import error path — nonexistent .sql file
 expected: Running `./scripts/db-import.sh nonexistent.sql` exits with "Error: file not found: nonexistent.sql" before the Cloud SQL Proxy starts
-result: [pending]
+result: passed
 
 ### 7. Proxy cleanup on interrupt
 expected: After script exits (normally or via Ctrl-C), `pgrep cloud-sql-proxy` returns nothing — no orphaned proxy process left in the process table
-result: [pending]
+result: passed
 
 ## Summary
 
 total: 7
-passed: 1
+passed: 7
 issues: 0
-pending: 6
+pending: 0
 skipped: 0
 blocked: 0
 

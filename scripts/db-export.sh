@@ -19,6 +19,7 @@ TEMP_FILE="${OUTPUT_FILE}.tmp"
 pg_dump "${RAILWAY_DATABASE_URL}" --data-only \
   --no-owner \
   --no-privileges \
+  --exclude-table=flyway_schema_history \
   > "${TEMP_FILE}"
 mv "${TEMP_FILE}" "${OUTPUT_FILE}"
 

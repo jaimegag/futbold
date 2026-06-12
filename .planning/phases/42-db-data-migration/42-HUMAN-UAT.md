@@ -3,18 +3,18 @@ status: partial
 phase: 42-db-data-migration
 source: [42-VERIFICATION.md]
 started: 2026-06-11T23:00:00Z
-updated: 2026-06-11T23:00:00Z
+updated: 2026-06-12T00:00:00Z
 ---
 
 ## Current Test
 
-[awaiting human testing]
+Test 2: Export error path — missing env var
 
 ## Tests
 
 ### 1. Live export smoke test
-expected: Running `./scripts/db-export.sh` with RAILWAY_DATABASE_URL exported produces a non-empty `railway-export-YYYYMMDD.sql` containing INSERT rows for all 9 application tables
-result: [pending]
+expected: Running `./scripts/db-export.sh` with RAILWAY_DATABASE_URL exported produces a non-empty `railway-export-YYYYMMDD.sql` containing data for all 13 tables (12 application tables + flyway_schema_history)
+result: passed
 
 ### 2. Export error path — missing env var
 expected: Running `./scripts/db-export.sh` without RAILWAY_DATABASE_URL exits immediately with a human-readable error (e.g. "Error: RAILWAY_DATABASE_URL is not set...") before any pg_dump is attempted
@@ -43,9 +43,9 @@ result: [pending]
 ## Summary
 
 total: 7
-passed: 0
+passed: 1
 issues: 0
-pending: 7
+pending: 6
 skipped: 0
 blocked: 0
 

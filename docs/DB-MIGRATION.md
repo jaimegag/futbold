@@ -63,7 +63,7 @@ Run the export from the repo root (or any directory where you want the file writ
 ./scripts/db-export.sh
 ```
 
-Output: `railway-export-YYYYMMDD.sql` in the current directory. The script exits with an error if a file for today's date already exists — remove or rename the old file to re-run.
+Output: `railway-export-YYYYMMDD.sql` in the current directory containing data from all 13 tables (12 application tables + `flyway_schema_history`). The script exits with an error if a file for today's date already exists — remove or rename the old file to re-run.
 
 ---
 

@@ -44,7 +44,7 @@ Every CRUD feature follows this pattern — do not deviate:
 
 ## Database
 
-- All 9 tables created in `V1__create_schema.sql` (players, player_positions, tournaments, matches, match_squads, player_match_stats, player_match_position_minutes, match_events, player_access_tokens). The schema is complete — do not add new tables without a new Flyway migration.
+- 12 application tables across V1–V9 migrations: players, player_positions, tournaments, matches, match_squads, player_match_stats, player_match_position_minutes, match_events, player_access_tokens (V1), team_standings (V3), import_log, external_matches (V9). Do not add new tables without a new Flyway migration.
 - Local dev credentials match `docker-compose.yml` (see `application-local.yml`).
 
 ## API Conventions

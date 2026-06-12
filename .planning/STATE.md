@@ -4,8 +4,8 @@ milestone: v2.7
 milestone_name: Ops Tooling
 status: executing
 stopped_at: Phase 43 context gathered
-last_updated: "2026-06-12T03:59:20.641Z"
-last_activity: 2026-06-12 -- Phase 43 planning complete
+last_updated: "2026-06-12T20:26:04.360Z"
+last_activity: 2026-06-12 -- Phase 43 execution started
 progress:
   total_phases: 2
   completed_phases: 1
@@ -21,16 +21,16 @@ progress:
 See: .planning/PROJECT.md (updated 2026-06-09)
 
 **Core value:** A manager can run their entire team — roster to results — in one place, with stats flowing in automatically from SubTime CSV exports and available to players without extra work.
-**Current focus:** Phase 43 — csv cleanup
+**Current focus:** Phase 43 — csv-cleanup
 
 ---
 
 ## Current Position
 
-Phase: 43
-Plan: Not started
-Status: Ready to execute
-Last activity: 2026-06-12 -- Phase 43 planning complete
+Phase: 43 (csv-cleanup) — EXECUTING
+Plan: 1 of 1
+Status: Executing Phase 43
+Last activity: 2026-06-12 -- Phase 43 execution started
 
 ## Open Blockers
 

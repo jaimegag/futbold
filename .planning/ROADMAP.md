@@ -239,7 +239,7 @@ See `.planning/milestones/v2.6-ROADMAP.md` for full phase details.
 ## v2.7 Ops Tooling
 
 - [x] **Phase 42: DB Data Migration** - Shell scripts to export data from Railway Postgres and import into Cloud SQL via Cloud SQL Proxy (completed 2026-06-12)
-- [ ] **Phase 43: CSV Cleanup** - Bash script to strip trailing empty comma-separated fields from Google Sheets CSV exports
+- [x] **Phase 43: CSV Cleanup** - Bash script to strip trailing empty comma-separated fields from Google Sheets CSV exports (completed 2026-06-12)
 
 ## Phase Details
 
@@ -267,7 +267,7 @@ See `.planning/milestones/v2.6-ROADMAP.md` for full phase details.
   4. Developer passes `--in-place` flag and the source file is modified directly (no separate output file created)
   5. Single file per invocation (multi-file simplified to single-file per D-07; caller can loop if needed)
 **Plans**: 1 plan
-- [ ] 43-01-PLAN.md — csv-cleanup.sh: bash BOM strip + trailing-empty-field strip, `<original>_clean.csv` default + `--in-place` mode (OPS-03, OPS-04, OPS-05)
+- [x] 43-01-PLAN.md — csv-cleanup.sh: bash BOM strip + trailing-empty-field strip, `<original>_clean.csv` default + `--in-place` mode (OPS-03, OPS-04, OPS-05)
 
 ## Progress
 
@@ -316,7 +316,7 @@ See `.planning/milestones/v2.6-ROADMAP.md` for full phase details.
 | 40 — Card Design Exploration | 1/1 | ✓ Complete | 2026-06-07 |
 | 41 — Card React Implementation | 1/1 | ✓ Complete | 2026-06-08 |
 | 42 — DB Data Migration | 2/2 | Complete    | 2026-06-12 |
-| 43 — CSV Cleanup | 0/1 | Not started | - |
+| 43 — CSV Cleanup | 1/1 | Complete   | 2026-06-12 |
 
 ---
 *Roadmap created: 2026-02-27*

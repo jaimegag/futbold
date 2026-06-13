@@ -10,13 +10,17 @@ A web application for a soccer team manager/coach to organize their team — man
 
 A manager can run their entire team — roster to results — in one place, with stats flowing in automatically from SubTime CSV exports and available to players without extra work.
 
-## Current Milestone: v2.7 Ops Tooling
+## Current Milestone: v2.8 Filters & Cloud Ops Cleanup
 
-**Goal:** Two standalone scripts that remove manual operational friction — one to migrate data between databases, one to normalize Google Sheets CSV exports for import.
+**Goal:** Add multi-select filtering to stats/cards, right-size Cloud Run cost/availability, and bring the GCP deployment docs up to a complete, well-structured standard.
 
 **Target features:**
-- **DB data export/import script** — `pg_dump --data-only` from Railway Postgres, `psql` restore into Cloud SQL; designed to re-run safely
-- **CSV cleanup script** — strips trailing empty comma-fields from Google Sheets exports so the existing Spring Boot parser can process them without modification
+- **Multi-select filters (combined totals)** — Stats *By Tournament*, Stats *By Season*, the Cards filter bar, and the Player detail card each support selecting multiple options; stats aggregate across selections into one merged set with a count indicator
+- **Cloud Run cost re-estimate → apply** — re-estimate monthly cost at `min-instances=1` vs scale-to-0; set `min-instances=1` in deploy scripts/config if acceptable
+- **GCP setup doc extraction** — move Cloud Run setup out of `backend/README.md` into `docs/CLOUD-RUN-SETUP.md`, parallel to `RAILWAY-SETUP.md`
+- **Backfill missing `gcloud` commands** — auth login, `application-default login`, set-quota-project, config set project, Cloud SQL password rotation, `configure-docker` before deploy
+- **Verify `CREATE DATABASE` step** — confirm Cloud SQL DB creation mechanism (manual `gcloud sql databases create` vs Flyway) and correct the docs
+- **Record manual admin-password change** — recordkeeping phase capturing the Cloud Run manager-password rotation
 
 ## Requirements
 
@@ -96,7 +100,12 @@ A manager can run their entire team — roster to results — in one place, with
 
 ### Active
 
-(none — v2.7 milestone complete)
+- v2.8 — Multi-select filters (combined totals) on Stats By Tournament/By Season, Cards filter bar, and Player detail card
+- v2.8 — Re-estimate Cloud Run cost and set `min-instances=1` if acceptable
+- v2.8 — Extract GCP Cloud Run setup into `docs/CLOUD-RUN-SETUP.md`; backfill missing `gcloud` commands; verify `CREATE DATABASE` step
+- v2.8 — Record the manual Cloud Run admin-password change for recordkeeping
+
+(See `.planning/REQUIREMENTS.md` for scoped REQ-IDs)
 
 ### Out of Scope
 
@@ -263,4 +272,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-06-12 — Phase 43 complete (csv-cleanup) — v2.7 milestone complete*
+*Last updated: 2026-06-13 — v2.8 milestone started (Filters & Cloud Ops Cleanup)*

@@ -1,17 +1,16 @@
 ---
 gsd_state_version: 1.0
-milestone: v2.7
-milestone_name: Ops Tooling
-status: milestone_complete
-stopped_at: Milestone complete (Phase 43 was final phase)
-last_updated: 2026-06-12T22:33:26.794Z
-last_activity: 2026-06-12 -- Phase 43 execution started
+milestone: v2.8
+milestone_name: Filters & Cloud Ops Cleanup
+status: planning
+last_updated: "2026-06-13T19:41:50.995Z"
+last_activity: 2026-06-13
 progress:
-  total_phases: 2
-  completed_phases: 2
-  total_plans: 3
-  completed_plans: 3
-  percent: 100
+  total_phases: 0
+  completed_phases: 0
+  total_plans: 0
+  completed_plans: 0
+  percent: 0
 ---
 
 # Project State: Futbold
@@ -27,10 +26,10 @@ See: .planning/PROJECT.md (updated 2026-06-12)
 
 ## Current Position
 
-Phase: 43
-Plan: Not started
-Status: Milestone complete
-Last activity: 2026-06-12
+Phase: Not started (defining requirements)
+Plan: —
+Status: Defining requirements
+Last activity: 2026-06-13 — Milestone v2.8 started
 
 ## Open Blockers
 

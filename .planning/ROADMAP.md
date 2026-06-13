@@ -316,7 +316,7 @@ See `.planning/milestones/v2.6-ROADMAP.md` for full phase details.
 | 40 — Card Design Exploration | 1/1 | ✓ Complete | 2026-06-07 |
 | 41 — Card React Implementation | 1/1 | ✓ Complete | 2026-06-08 |
 | 42 — DB Data Migration | 2/2 | Complete    | 2026-06-12 |
-| 43 — CSV Cleanup | 1/1 | Complete   | 2026-06-12 |
+| 43 — CSV Cleanup | 1/1 | Complete    | 2026-06-12 |
 
 ---
 *Roadmap created: 2026-02-27*

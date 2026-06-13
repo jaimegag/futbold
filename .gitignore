@@ -30,5 +30,11 @@ Thumbs.db
 # Local-only files (data seeds, scripts not for repo)
 local/
 
+# Railway/Postgres data exports (contain live data — never commit)
+railway-export-*.sql
+
+# Generated test artifacts from csv-cleanup.sh
+scripts/__tests__/*_clean.csv
+
 # Planning UI review screenshots (binary assets)
 .planning/ui-reviews/

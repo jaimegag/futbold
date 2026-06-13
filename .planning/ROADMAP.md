@@ -238,8 +238,8 @@ See `.planning/milestones/v2.6-ROADMAP.md` for full phase details.
 
 ## v2.7 Ops Tooling
 
-- [ ] **Phase 42: DB Data Migration** - Shell scripts to export data from Railway Postgres and import into Cloud SQL via Cloud SQL Proxy
-- [ ] **Phase 43: CSV Cleanup** - Python script to strip trailing empty comma-separated fields from Google Sheets CSV exports
+- [x] **Phase 42: DB Data Migration** - Shell scripts to export data from Railway Postgres and import into Cloud SQL via Cloud SQL Proxy (completed 2026-06-12)
+- [x] **Phase 43: CSV Cleanup** - Bash script to strip trailing empty comma-separated fields from Google Sheets CSV exports (completed 2026-06-12)
 
 ## Phase Details
 
@@ -252,10 +252,12 @@ See `.planning/milestones/v2.6-ROADMAP.md` for full phase details.
   2. Developer runs the import script, sees a confirmation prompt listing what will be wiped, confirms, and the Cloud SQL instance contains the same data as Railway
   3. Running the import script a second time against the same `.sql` file produces the same end state (idempotent re-run)
   4. Neither script requires manual SQL editing or intervention beyond answering the confirmation prompt
-**Plans**: TBD
+**Plans**: 2 plans
+- [x] 42-01-PLAN.md — db-export.sh: data-only pg_dump from Railway to timestamped .sql (OPS-01)
+- [x] 42-02-PLAN.md — db-import.sh: Cloud SQL Proxy lifecycle, confirmation prompt, idempotent TRUNCATE + psql import (OPS-02)
 
 ### Phase 43: CSV Cleanup
-**Goal**: Developer can normalize one or more Google Sheets CSV exports so the existing Spring Boot CsvParser processes them without errors
+**Goal**: Developer can normalize a Google Sheets CSV export (single file per invocation, per D-07) so the existing Spring Boot CsvParser processes it without errors
 **Depends on**: Nothing (standalone script, no Phase 42 dependency)
 **Requirements**: OPS-03, OPS-04, OPS-05
 **Success Criteria** (what must be TRUE):
@@ -263,8 +265,9 @@ See `.planning/milestones/v2.6-ROADMAP.md` for full phase details.
   2. Trailing empty comma-separated fields are stripped from every row in the output (fixing header detection, blank-line loop termination, and sub playerOut regex)
   3. Output file is written as `<original>_clean.csv` alongside the source file; source file is not modified
   4. Developer passes `--in-place` flag and the source file is modified directly (no separate output file created)
-  5. Script accepts multiple input files in a single invocation and processes each one
-**Plans**: TBD
+  5. Single file per invocation (multi-file simplified to single-file per D-07; caller can loop if needed)
+**Plans**: 1 plan
+- [x] 43-01-PLAN.md — csv-cleanup.sh: bash BOM strip + trailing-empty-field strip, `<original>_clean.csv` default + `--in-place` mode (OPS-03, OPS-04, OPS-05)
 
 ## Progress
 
@@ -312,8 +315,8 @@ See `.planning/milestones/v2.6-ROADMAP.md` for full phase details.
 | 39 — Developer Documentation | 4/4 | ✓ Complete | 2026-06-07 |
 | 40 — Card Design Exploration | 1/1 | ✓ Complete | 2026-06-07 |
 | 41 — Card React Implementation | 1/1 | ✓ Complete | 2026-06-08 |
-| 42 — DB Data Migration | 0/TBD | Not started | - |
-| 43 — CSV Cleanup | 0/TBD | Not started | - |
+| 42 — DB Data Migration | 2/2 | Complete    | 2026-06-12 |
+| 43 — CSV Cleanup | 1/1 | Complete    | 2026-06-12 |
 
 ---
 *Roadmap created: 2026-02-27*

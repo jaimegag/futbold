@@ -1,41 +1,69 @@
-# Requirements: Futbold v2.7
+# Requirements: Futbold v2.8
 
-**Defined:** 2026-06-09
-**Milestone:** v2.7 Ops Tooling
+**Defined:** 2026-06-13
+**Milestone:** v2.8 Filters & Cloud Ops Cleanup
 **Core Value:** A manager can run their entire team — roster to results — in one place, with stats flowing in automatically from SubTime CSV exports and available to players without extra work.
 
-## v2.7 Requirements
+## v2.8 Requirements
 
-### DB Data Migration
+### Stats & Cards Filtering
 
-- [x] **OPS-01**: Developer can run an export script that dumps all table data from a Railway Postgres instance to a local `.sql` file
-- [x] **OPS-02**: Developer can run an import script that restores an exported `.sql` file into a Cloud SQL instance via Cloud SQL Proxy, with a confirmation prompt before wiping and re-loading data
+- [ ] **FILT-01**: Manager can select multiple tournaments in the Stats *By Tournament* filter; the stats table shows combined totals across all selected tournaments
+- [ ] **FILT-02**: Manager can select multiple seasons in the Stats *By Season* filter; the stats table shows combined totals across all selected seasons
+- [ ] **FILT-03**: Manager can select multiple tournaments/seasons in the Cards filter bar; every card reflects the combined-totals aggregate simultaneously
+- [ ] **FILT-04**: Manager can select multiple tournaments/seasons in an individual Player detail card; the card's stats reflect the combined-totals aggregate
+- [ ] **FILT-05**: When more than one option is selected, the UI shows a count indicator making it clear the numbers are an aggregate across N selections
+- [ ] **FILT-06**: Aggregated stats combine additively without double-counting (goals/assists/minutes sum; derived metrics like Min/Game and %Min recompute against combined totals rather than averaging)
 
-### CSV Normalization
+### Cloud Run Cost & Config
 
-- [x] **OPS-03**: Developer can run a cleanup script against one or more Google Sheets CSV exports and receive normalized files that the existing `CsvParser` can process without errors
-- [x] **OPS-04**: Cleanup script strips trailing empty comma-separated fields from every row (fixes canonical header detection, blank-line loop termination, and sub playerOut regex)
-- [x] **OPS-05**: Cleanup script produces output files alongside the originals (e.g. `foo_clean.csv`) without modifying the source file, unless `--in-place` is passed
+- [ ] **RUN-01**: A documented cost re-estimate compares monthly Cloud Run cost at `min-instances=0` vs `min-instances=1`, broken down by billing dimension (always-on CPU/memory vs request-based)
+- [ ] **RUN-02**: If the re-estimate is acceptable, `min-instances=1` is set for the backend service in `deploy-cloudrun.sh` and `ci-cloudrun.yml`, eliminating scale-to-0 cold starts
+- [ ] **RUN-03**: The cost estimate and the final min-instances decision are recorded in a doc for future reference
+
+### Deployment Docs
+
+- [ ] **DOCS-01**: GCP Cloud Run setup lives in a standalone `docs/CLOUD-RUN-SETUP.md` parallel to `docs/RAILWAY-SETUP.md`; `backend/README.md` links to it instead of embedding the runbook
+- [ ] **DOCS-02**: The setup doc includes the initial gcloud auth/config commands: `gcloud auth login`, `gcloud auth application-default login`, `gcloud auth application-default set-quota-project example-project-000000`, `gcloud config set project example-project-000000`
+- [ ] **DOCS-03**: The doc includes the Cloud SQL password rotation procedure (`openssl rand -hex 24` + `gcloud sql users set-password`)
+- [ ] **DOCS-04**: The doc includes the `gcloud auth configure-docker us-central1-docker.pkg.dev` step required before running `deploy-cloudrun.sh`
+- [ ] **DOCS-05**: The `CREATE DATABASE futbold` instruction is verified against actual Cloud SQL behavior and corrected — documenting the right mechanism (manual `gcloud sql databases create` vs Flyway-managed) so fresh setup matches reality
+
+### Ops Recordkeeping
+
+- [ ] **OPS-06**: The manual Cloud Run manager (admin) password rotation is captured as a documented runbook/phase step, with exact commands/console steps recorded so it's repeatable and not forgotten
 
 ## Future Requirements
 
-- Script supports schema export in addition to data (for full cold-start migration to a new DB instance with no Flyway history)
-- CSV cleanup detects and warns on timestamp format issues (e.g. `MM:SS:00` from Google Sheets time interpretation)
+- Multi-select filters extended to the public read-only player token view
+- Frontend service min-instances tuning (nginx cold start is light, deferred unless cost analysis warrants)
+- "Saved filter sets" — persist a manager's frequently-used multi-tournament selections
 
 ## Out of Scope
 
 | Feature | Reason |
 |---------|--------|
-| Automated DB sync / scheduled export | One-time migration for now; not worth infrastructure overhead |
-| In-app DB admin UI | Scripts suffice for ops tasks; no need to expose DB controls in the web app |
-| CSV repair for non-Google-Sheets formats | Parser already handles original SubTime format; only Sheets export quirks targeted |
+| Per-tournament side-by-side stat comparison view | Milestone scope is combined/aggregated totals, not comparison tables |
+| Automated cost monitoring / billing alerts | One-time re-estimate suffices; alerting is separate infrastructure work |
+| Migrating Railway setup docs | Railway docs are already standalone and adequate; only GCP docs are imbalanced |
+| Self-service admin password reset UI | Single-manager app; manual rotation via gcloud/console is sufficient |
 
 ## Traceability
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| OPS-01 | Phase 42 | Complete |
-| OPS-02 | Phase 42 | Complete |
-| OPS-03 | Phase 43 | Complete |
-| OPS-04 | Phase 43 | Complete |
-| OPS-05 | Phase 43 | Complete |
+| FILT-01 | TBD | Pending |
+| FILT-02 | TBD | Pending |
+| FILT-03 | TBD | Pending |
+| FILT-04 | TBD | Pending |
+| FILT-05 | TBD | Pending |
+| FILT-06 | TBD | Pending |
+| RUN-01 | TBD | Pending |
+| RUN-02 | TBD | Pending |
+| RUN-03 | TBD | Pending |
+| DOCS-01 | TBD | Pending |
+| DOCS-02 | TBD | Pending |
+| DOCS-03 | TBD | Pending |
+| DOCS-04 | TBD | Pending |
+| DOCS-05 | TBD | Pending |
+| OPS-06 | TBD | Pending |

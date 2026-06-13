@@ -1,10 +1,11 @@
 ---
 phase: 44
 slug: multi-select-filters
-status: draft
+status: approved
 shadcn_initialized: true
 preset: new-york / slate / cssVariables
 created: 2026-06-13
+reviewed_at: 2026-06-13
 ---
 
 # Phase 44 — UI Design Contract: Multi-Select Filters
@@ -201,8 +202,8 @@ Empty state placement: render inline where the data would appear (above `Aggrega
 
 | Surface | Copy |
 |---------|------|
-| Seasons load failure (CardsPage filter bar) | "Failed to load seasons." (`text-xs text-destructive`) — existing pattern |
-| Tournaments load failure (CardsPage filter bar) | "Failed to load tournaments." (`text-xs text-destructive`) — existing pattern |
+| Seasons load failure (CardsPage filter bar) | "Failed to load seasons. Refresh to retry." (`text-xs text-destructive`) |
+| Tournaments load failure (CardsPage filter bar) | "Failed to load tournaments. Refresh to retry." (`text-xs text-destructive`) |
 | Aggregate stats load failure (StatsPage) | "Failed to load stats. Check your connection and refresh." (`text-sm text-destructive`) |
 
 ### Destructive actions
@@ -374,11 +375,11 @@ No third-party registries. All new primitives (`popover`, `checkbox`) come from 
 
 ## Checker Sign-Off
 
-- [ ] Dimension 1 Copywriting: PASS
-- [ ] Dimension 2 Visuals: PASS
-- [ ] Dimension 3 Color: PASS
-- [ ] Dimension 4 Typography: PASS
-- [ ] Dimension 5 Spacing: PASS
-- [ ] Dimension 6 Registry Safety: PASS
+- [x] Dimension 1 Copywriting: FLAG (non-blocking) — error copy strengthened with refresh guidance; "Clear" retained per locked CONTEXT D-04
+- [x] Dimension 2 Visuals: FLAG (non-blocking) — control insertion into existing pages; page-level focal point unchanged
+- [x] Dimension 3 Color: PASS
+- [x] Dimension 4 Typography: PASS
+- [x] Dimension 5 Spacing: PASS
+- [x] Dimension 6 Registry Safety: PASS
 
-**Approval:** pending
+**Approval:** APPROVED 2026-06-13 (0 blocking issues; 2 non-blocking flags addressed/accepted)

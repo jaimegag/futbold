@@ -1,6 +1,6 @@
 # Roadmap: Futbold
 
-**Updated:** 2026-06-09
+**Updated:** 2026-06-13
 
 ---
 
@@ -21,7 +21,8 @@
 - ✅ **v2.4 Cards UI Polish** — Phases 33–34 (shipped 2026-05-04)
 - ✅ **v2.5 Cloud Run & Bug Fixes** — Phases 35–38 (shipped 2026-06-01)
 - ✅ **v2.6 Documentation & Card Redesign** — Phases 39–41 (shipped 2026-06-08)
-- [ ] **v2.7 Ops Tooling** — Phases 42–43 (in progress)
+- ✅ **v2.7 Ops Tooling** — Phases 42–43 (shipped 2026-06-12)
+- [ ] **v2.8 Filters & Cloud Ops Cleanup** — Phases 44–46 (in progress)
 
 ---
 
@@ -234,40 +235,65 @@ See `.planning/milestones/v2.6-ROADMAP.md` for full phase details.
 
 </details>
 
+<details>
+<summary>✅ v2.7 Ops Tooling (Phases 42–43) — SHIPPED 2026-06-12</summary>
+
+- [x] Phase 42: DB Data Migration — 2/2 plans — completed 2026-06-12
+- [x] Phase 43: CSV Cleanup — 1/1 plans — completed 2026-06-12
+
+**Goal:** Shell scripts for Railway → Cloud SQL data migration and Google Sheets CSV normalization so existing importer processes exports without errors.
+**Requirements shipped:** OPS-01, OPS-02, OPS-03, OPS-04, OPS-05
+
+See `.planning/milestones/v2.7-phases/` for full phase details.
+
+</details>
+
 ---
 
-## v2.7 Ops Tooling
+## v2.8 Filters & Cloud Ops Cleanup
 
-- [x] **Phase 42: DB Data Migration** - Shell scripts to export data from Railway Postgres and import into Cloud SQL via Cloud SQL Proxy (completed 2026-06-12)
-- [x] **Phase 43: CSV Cleanup** - Bash script to strip trailing empty comma-separated fields from Google Sheets CSV exports (completed 2026-06-12)
+- [ ] **Phase 44: Multi-Select Filters** - Multi-select filtering across Stats By Tournament, Stats By Season, Cards filter bar, and Player detail card with combined aggregated totals
+- [ ] **Phase 45: Cloud Run Cost & Config** - Re-estimate Cloud Run monthly cost at scale-to-0 vs min-instances=1 and apply decision to deploy scripts
+- [ ] **Phase 46: GCP Docs & Ops Recordkeeping** - Extract Cloud Run setup into standalone doc, backfill missing gcloud commands, verify CREATE DATABASE step, and record admin password rotation procedure
 
 ## Phase Details
 
-### Phase 42: DB Data Migration
-**Goal**: Developer can move all live data from Railway Postgres to Cloud SQL without manual SQL editing
-**Depends on**: Nothing (standalone scripts)
-**Requirements**: OPS-01, OPS-02
+### Phase 44: Multi-Select Filters
+**Goal**: Manager can select multiple tournaments or seasons simultaneously and see accurate combined stats across all selected options on Stats, Cards, and Player detail pages
+**Depends on**: Nothing (builds on existing filter infrastructure)
+**Requirements**: FILT-01, FILT-02, FILT-03, FILT-04, FILT-05, FILT-06
 **Success Criteria** (what must be TRUE):
-  1. Developer runs the export script and receives a local `.sql` data file containing all table rows from Railway Postgres
-  2. Developer runs the import script, sees a confirmation prompt listing what will be wiped, confirms, and the Cloud SQL instance contains the same data as Railway
-  3. Running the import script a second time against the same `.sql` file produces the same end state (idempotent re-run)
-  4. Neither script requires manual SQL editing or intervention beyond answering the confirmation prompt
-**Plans**: 2 plans
-- [x] 42-01-PLAN.md — db-export.sh: data-only pg_dump from Railway to timestamped .sql (OPS-01)
-- [x] 42-02-PLAN.md — db-import.sh: Cloud SQL Proxy lifecycle, confirmation prompt, idempotent TRUNCATE + psql import (OPS-02)
+  1. Manager selects two tournaments in Stats By Tournament and the table shows combined goals/assists/minutes across both — no row is double-counted
+  2. Manager selects two seasons in Stats By Season and the table shows combined totals; Min/Game and %Min are recomputed against the combined total minutes rather than averaged
+  3. Manager selects multiple options in the Cards filter bar and every card on the /cards page simultaneously reflects the combined aggregate
+  4. Manager opens a Player detail card and selects multiple tournaments/seasons; the card stats reflect the combined aggregate
+  5. Whenever more than one option is selected, a count indicator (e.g. "2 selected") is visible in the filter control
+**Plans**: TBD
+**UI hint**: yes
+**Technical note**: Backend stat queries currently accept a single optional tournamentId/season via JPQL `(:param IS NULL OR ...)`. Multi-select requires accepting a list of IDs and aggregating across all — goals/assists/minutes sum additively; derived metrics (Min/Game, %Min) must recompute against combined totals. Ensure the IN-clause approach does not produce double-counting if a player appears in multiple tournaments.
 
-### Phase 43: CSV Cleanup
-**Goal**: Developer can normalize a Google Sheets CSV export (single file per invocation, per D-07) so the existing Spring Boot CsvParser processes it without errors
-**Depends on**: Nothing (standalone script, no Phase 42 dependency)
-**Requirements**: OPS-03, OPS-04, OPS-05
+### Phase 45: Cloud Run Cost & Config
+**Goal**: Developer has a documented cost re-estimate comparing scale-to-0 vs min-instances=1, and the deploy configuration reflects the chosen setting
+**Depends on**: Nothing (standalone analysis + config change)
+**Requirements**: RUN-01, RUN-02, RUN-03
 **Success Criteria** (what must be TRUE):
-  1. Developer runs the cleanup script against a Google Sheets CSV export and the output file passes through the existing Spring Boot import pipeline without errors
-  2. Trailing empty comma-separated fields are stripped from every row in the output (fixing header detection, blank-line loop termination, and sub playerOut regex)
-  3. Output file is written as `<original>_clean.csv` alongside the source file; source file is not modified
-  4. Developer passes `--in-place` flag and the source file is modified directly (no separate output file created)
-  5. Single file per invocation (multi-file simplified to single-file per D-07; caller can loop if needed)
-**Plans**: 1 plan
-- [x] 43-01-PLAN.md — csv-cleanup.sh: bash BOM strip + trailing-empty-field strip, `<original>_clean.csv` default + `--in-place` mode (OPS-03, OPS-04, OPS-05)
+  1. A written cost breakdown exists comparing min-instances=0 and min-instances=1 for the backend Cloud Run service, covering CPU/memory always-on cost vs request-based billing
+  2. If the re-estimate is acceptable, deploy-cloudrun.sh and ci-cloudrun.yml both include min-instances=1 for the backend service
+  3. The final decision (chosen setting and rationale) is recorded in a reference doc for future ops work
+**Plans**: TBD
+
+### Phase 46: GCP Docs & Ops Recordkeeping
+**Goal**: A developer following docs/CLOUD-RUN-SETUP.md can complete a fresh GCP Cloud Run setup without referencing external sources or recalling undocumented steps; the admin password rotation procedure is captured for repeatability
+**Depends on**: Nothing (pure documentation work)
+**Requirements**: DOCS-01, DOCS-02, DOCS-03, DOCS-04, DOCS-05, OPS-06
+**Success Criteria** (what must be TRUE):
+  1. docs/CLOUD-RUN-SETUP.md exists as a standalone file parallel to docs/RAILWAY-SETUP.md; backend/README.md links to it rather than embedding the runbook
+  2. The setup doc includes all initial gcloud auth and config commands (auth login, application-default login, set-quota-project, config set project) in the correct order
+  3. The doc includes the Cloud SQL password rotation procedure with exact commands (openssl rand + gcloud sql users set-password)
+  4. The doc includes the gcloud auth configure-docker step required before running deploy-cloudrun.sh
+  5. The CREATE DATABASE instruction reflects the actual mechanism used (manual gcloud sql databases create or Flyway-managed) and is verified against live Cloud SQL behavior
+  6. The admin (manager) password rotation procedure for Cloud Run is recorded with exact steps so it can be repeated without guesswork
+**Plans**: TBD
 
 ## Progress
 
@@ -315,8 +341,11 @@ See `.planning/milestones/v2.6-ROADMAP.md` for full phase details.
 | 39 — Developer Documentation | 4/4 | ✓ Complete | 2026-06-07 |
 | 40 — Card Design Exploration | 1/1 | ✓ Complete | 2026-06-07 |
 | 41 — Card React Implementation | 1/1 | ✓ Complete | 2026-06-08 |
-| 42 — DB Data Migration | 2/2 | Complete    | 2026-06-12 |
-| 43 — CSV Cleanup | 1/1 | Complete    | 2026-06-12 |
+| 42 — DB Data Migration | 2/2 | ✓ Complete | 2026-06-12 |
+| 43 — CSV Cleanup | 1/1 | ✓ Complete | 2026-06-12 |
+| 44 — Multi-Select Filters | 0/TBD | Not started | - |
+| 45 — Cloud Run Cost & Config | 0/TBD | Not started | - |
+| 46 — GCP Docs & Ops Recordkeeping | 0/TBD | Not started | - |
 
 ---
 *Roadmap created: 2026-02-27*
@@ -335,4 +364,5 @@ See `.planning/milestones/v2.6-ROADMAP.md` for full phase details.
 *v2.4 archived: 2026-05-04*
 *v2.5 archived: 2026-06-01*
 *v2.6 archived: 2026-06-08*
-*v2.7 roadmap created: 2026-06-09*
+*v2.7 archived: 2026-06-12*
+*v2.8 roadmap created: 2026-06-13*

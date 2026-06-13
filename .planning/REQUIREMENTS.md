@@ -52,18 +52,18 @@
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| FILT-01 | TBD | Pending |
-| FILT-02 | TBD | Pending |
-| FILT-03 | TBD | Pending |
-| FILT-04 | TBD | Pending |
-| FILT-05 | TBD | Pending |
-| FILT-06 | TBD | Pending |
-| RUN-01 | TBD | Pending |
-| RUN-02 | TBD | Pending |
-| RUN-03 | TBD | Pending |
-| DOCS-01 | TBD | Pending |
-| DOCS-02 | TBD | Pending |
-| DOCS-03 | TBD | Pending |
-| DOCS-04 | TBD | Pending |
-| DOCS-05 | TBD | Pending |
-| OPS-06 | TBD | Pending |
+| FILT-01 | Phase 44 | Pending |
+| FILT-02 | Phase 44 | Pending |
+| FILT-03 | Phase 44 | Pending |
+| FILT-04 | Phase 44 | Pending |
+| FILT-05 | Phase 44 | Pending |
+| FILT-06 | Phase 44 | Pending |
+| RUN-01 | Phase 45 | Pending |
+| RUN-02 | Phase 45 | Pending |
+| RUN-03 | Phase 45 | Pending |
+| DOCS-01 | Phase 46 | Pending |
+| DOCS-02 | Phase 46 | Pending |
+| DOCS-03 | Phase 46 | Pending |
+| DOCS-04 | Phase 46 | Pending |
+| DOCS-05 | Phase 46 | Pending |
+| OPS-06 | Phase 46 | Pending |

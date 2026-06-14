@@ -17,6 +17,10 @@ public interface PlayerMatchStatRepository extends JpaRepository<PlayerMatchStat
 
     void deleteByMatchIdAndPlayerId(Long matchId, Long playerId);
 
+    /**
+     * Aggregate stats per player. Pass null for a param to apply no filter on that dimension.
+     * Empty list must NOT be passed — callers convert empty list to null in the service layer.
+     */
     @Query("""
             SELECT pms.player.id,
                    pms.player.name,
@@ -27,8 +31,8 @@ public interface PlayerMatchStatRepository extends JpaRepository<PlayerMatchStat
             FROM PlayerMatchStat pms
             JOIN pms.match m
             JOIN m.tournament t
-            WHERE (:tournamentIds IS EMPTY OR m.tournament.id IN :tournamentIds)
-              AND (:seasons IS EMPTY OR t.season IN :seasons)
+            WHERE (:tournamentIds IS NULL OR m.tournament.id IN :tournamentIds)
+              AND (:seasons IS NULL OR t.season IN :seasons)
             GROUP BY pms.player.id, pms.player.name
             ORDER BY COALESCE(SUM(pms.goals), 0) DESC, pms.player.name ASC
             """)
@@ -36,6 +40,12 @@ public interface PlayerMatchStatRepository extends JpaRepository<PlayerMatchStat
             @Param("tournamentIds") List<Long> tournamentIds,
             @Param("seasons") List<String> seasons);
 
+    /**
+     * Per-player per-tournament appearance counts and game durations.
+     * Returns [playerId, tournamentId, gameDuration, appsCount].
+     * Used by StatsService to build per-player weighted %Min denominators.
+     * Pass null for a param to apply no filter on that dimension.
+     */
     @Query("""
             SELECT pms.player.id,
                    m.tournament.id,
@@ -44,8 +54,8 @@ public interface PlayerMatchStatRepository extends JpaRepository<PlayerMatchStat
             FROM PlayerMatchStat pms
             JOIN pms.match m
             JOIN m.tournament t
-            WHERE (:tournamentIds IS EMPTY OR m.tournament.id IN :tournamentIds)
-              AND (:seasons IS EMPTY OR t.season IN :seasons)
+            WHERE (:tournamentIds IS NULL OR m.tournament.id IN :tournamentIds)
+              AND (:seasons IS NULL OR t.season IN :seasons)
             GROUP BY pms.player.id, m.tournament.id, m.tournament.gameDuration
             """)
     List<Object[]> findPlayerTournamentApps(
@@ -55,6 +65,10 @@ public interface PlayerMatchStatRepository extends JpaRepository<PlayerMatchStat
     @Query("SELECT DISTINCT t.season FROM PlayerMatchStat pms JOIN pms.match m JOIN m.tournament t WHERE t.season IS NOT NULL ORDER BY t.season DESC")
     List<String> findDistinctSeasons();
 
+    /**
+     * Position breakdown per player. Pass null for a param to apply no filter.
+     * Empty list must NOT be passed — callers convert empty list to null in the service layer.
+     */
     @Query("""
             SELECT pmpm.stat.player.id,
                    pmpm.stat.player.name,
@@ -64,8 +78,8 @@ public interface PlayerMatchStatRepository extends JpaRepository<PlayerMatchStat
             JOIN pmpm.stat pms
             JOIN pms.match m
             JOIN m.tournament t
-            WHERE (:tournamentIds IS EMPTY OR m.tournament.id IN :tournamentIds)
-              AND (:seasons IS EMPTY OR t.season IN :seasons)
+            WHERE (:tournamentIds IS NULL OR m.tournament.id IN :tournamentIds)
+              AND (:seasons IS NULL OR t.season IN :seasons)
             GROUP BY pmpm.stat.player.id, pmpm.stat.player.name, pmpm.position
             ORDER BY pmpm.stat.player.name ASC, SUM(pmpm.minutes) DESC
             """)

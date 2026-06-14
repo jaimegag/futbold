@@ -219,8 +219,10 @@ public class StatsService {
 
     @Transactional(readOnly = true)
     public List<StatsDto.AggregateStatResponse> getAggregateStats(List<Long> tournamentIds, List<String> seasons) {
-        List<Long> safeTournamentIds = tournamentIds != null ? tournamentIds : List.of();
-        List<String> safeSeasons = seasons != null ? seasons : List.of();
+        // Convert empty lists to null: JPQL handles null via "IS NULL OR ... IN :param"
+        // An empty (non-null) list in an IN-clause causes Hibernate to throw a SemanticException
+        List<Long> safeTournamentIds = (tournamentIds != null && !tournamentIds.isEmpty()) ? tournamentIds : null;
+        List<String> safeSeasons = (seasons != null && !seasons.isEmpty()) ? seasons : null;
 
         // Build a PER-PLAYER denominator map: playerId -> Σ(appsCount × gameDuration)
         // Each row from findPlayerTournamentApps: [playerId, tournamentId, gameDuration, appsCount]
@@ -258,8 +260,9 @@ public class StatsService {
 
     @Transactional(readOnly = true)
     public List<StatsDto.PlayerPositionMinutesResponse> getPositionBreakdown(List<Long> tournamentIds, List<String> seasons) {
-        List<Long> safeTournamentIds = tournamentIds != null ? tournamentIds : List.of();
-        List<String> safeSeasons = seasons != null ? seasons : List.of();
+        // Convert empty lists to null: JPQL handles null via "IS NULL OR ... IN :param"
+        List<Long> safeTournamentIds = (tournamentIds != null && !tournamentIds.isEmpty()) ? tournamentIds : null;
+        List<String> safeSeasons = (seasons != null && !seasons.isEmpty()) ? seasons : null;
         List<Object[]> rows = statRepository.findPositionBreakdown(safeTournamentIds, safeSeasons);
         Map<Long, List<StatsDto.PositionMinuteResponse>> byPlayer = new LinkedHashMap<>();
         Map<Long, String> playerNames = new LinkedHashMap<>();

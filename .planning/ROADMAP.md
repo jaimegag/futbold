@@ -270,7 +270,7 @@ See `.planning/milestones/v2.7-phases/` for full phase details.
   5. Whenever more than one option is selected, a count indicator (e.g. "2 selected") is visible in the filter control
 **Plans**: 4 plans
 - [x] 44-01-PLAN.md — Backend list-param IN-clause queries + weighted %Min + Testcontainers IT
-- [ ] 44-02-PLAN.md — shadcn popover/checkbox primitives + reusable MultiSelectDropdown + array API client/types
+- [x] 44-02-PLAN.md — shadcn popover/checkbox primitives + reusable MultiSelectDropdown + array API client/types
 - [ ] 44-03-PLAN.md — StatsPage + CardsPage multi-select wiring (combined totals, empty-state, count indicator)
 - [ ] 44-04-PLAN.md — PlayerTradingCard array controlled/self-managed multi-select + card-stats key
 **UI hint**: yes
@@ -347,7 +347,7 @@ See `.planning/milestones/v2.7-phases/` for full phase details.
 | 41 — Card React Implementation | 1/1 | ✓ Complete | 2026-06-08 |
 | 42 — DB Data Migration | 2/2 | ✓ Complete | 2026-06-12 |
 | 43 — CSV Cleanup | 1/1 | ✓ Complete | 2026-06-12 |
-| 44 — Multi-Select Filters | 1/4 | In Progress|  |
+| 44 — Multi-Select Filters | 2/4 | In Progress|  |
 | 45 — Cloud Run Cost & Config | 0/TBD | Not started | - |
 | 46 — GCP Docs & Ops Recordkeeping | 0/TBD | Not started | - |
 

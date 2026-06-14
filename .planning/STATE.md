@@ -3,14 +3,14 @@ gsd_state_version: 1.0
 milestone: v2.8
 milestone_name: Filters & Cloud Ops Cleanup
 status: executing
-stopped_at: Phase 44 UI-SPEC approved
-last_updated: "2026-06-14T17:02:03.391Z"
+stopped_at: Plan 44-01 complete — backend list-param endpoints + per-player weighted %Min + Testcontainers IT
+last_updated: "2026-06-14T17:24:35.903Z"
 last_activity: 2026-06-14
 progress:
   total_phases: 3
   completed_phases: 0
   total_plans: 4
-  completed_plans: 1
+  completed_plans: 2
   percent: 0
 ---
 
@@ -28,11 +28,11 @@ See: .planning/PROJECT.md (updated 2026-06-13)
 ## Current Position
 
 Phase: 44 (Multi-Select Filters) — EXECUTING
-Plan: 2 of 4
+Plan: 3 of 4
 Status: Ready to execute
 Last activity: 2026-06-14
 
-Progress: [███░░░░░░░] 25%
+Progress: [█████░░░░░] 50%
 
 ## Open Blockers
 
@@ -59,6 +59,6 @@ Progress: [███░░░░░░░] 25%
 
 ## Session Continuity
 
-Last session: 2026-06-14T17:01:59.091Z
+Last session: 2026-06-14T17:24:35.896Z
 Stopped at: Plan 44-01 complete — backend list-param endpoints + per-player weighted %Min + Testcontainers IT
 Resume with: /gsd:execute-phase 44 (Plan 02 — MultiSelectDropdown component + frontend wiring)

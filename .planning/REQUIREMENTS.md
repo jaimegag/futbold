@@ -8,12 +8,12 @@
 
 ### Stats & Cards Filtering
 
-- [ ] **FILT-01**: Manager can select multiple tournaments in the Stats *By Tournament* filter; the stats table shows combined totals across all selected tournaments
-- [ ] **FILT-02**: Manager can select multiple seasons in the Stats *By Season* filter; the stats table shows combined totals across all selected seasons
+- [x] **FILT-01**: Manager can select multiple tournaments in the Stats *By Tournament* filter; the stats table shows combined totals across all selected tournaments
+- [x] **FILT-02**: Manager can select multiple seasons in the Stats *By Season* filter; the stats table shows combined totals across all selected seasons
 - [ ] **FILT-03**: Manager can select multiple tournaments/seasons in the Cards filter bar; every card reflects the combined-totals aggregate simultaneously
 - [ ] **FILT-04**: Manager can select multiple tournaments/seasons in an individual Player detail card; the card's stats reflect the combined-totals aggregate
-- [ ] **FILT-05**: When more than one option is selected, the UI shows a count indicator making it clear the numbers are an aggregate across N selections
-- [ ] **FILT-06**: Aggregated stats combine additively without double-counting (goals/assists/minutes sum; derived metrics like Min/Game and %Min recompute against combined totals rather than averaging)
+- [x] **FILT-05**: When more than one option is selected, the UI shows a count indicator making it clear the numbers are an aggregate across N selections
+- [x] **FILT-06**: Aggregated stats combine additively without double-counting (goals/assists/minutes sum; derived metrics like Min/Game and %Min recompute against combined totals rather than averaging)
 
 ### Cloud Run Cost & Config
 
@@ -52,12 +52,12 @@
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| FILT-01 | Phase 44 | Pending |
-| FILT-02 | Phase 44 | Pending |
+| FILT-01 | Phase 44 | Complete |
+| FILT-02 | Phase 44 | Complete |
 | FILT-03 | Phase 44 | Pending |
 | FILT-04 | Phase 44 | Pending |
-| FILT-05 | Phase 44 | Pending |
-| FILT-06 | Phase 44 | Pending |
+| FILT-05 | Phase 44 | Complete |
+| FILT-06 | Phase 44 | Complete |
 | RUN-01 | Phase 45 | Pending |
 | RUN-02 | Phase 45 | Pending |
 | RUN-03 | Phase 45 | Pending |

@@ -1,4 +1,4 @@
-import type { PlayerMatchStat, SaveStatsRequest, AggregateStat, MatchBreakdownRow, PlayerPositionBreakdown } from '@/types/stats';
+import type { PlayerMatchStat, SaveStatsRequest, AggregateStat, MatchBreakdownRow, PlayerPositionBreakdown, AggregateStatsParams, PositionBreakdownParams } from '@/types/stats';
 import { API_BASE } from './config';
 import { handleResponse } from './client';
 
@@ -20,14 +20,11 @@ export const statsApi = {
     fetch(`${BASE}/matches/${matchId}/stats/${statId}/reset`, { method: 'POST', credentials: 'include' })
       .then(r => handleResponse<PlayerMatchStat>(r)),
 
-  getAggregateStats: (params?: { tournamentId?: number; season?: string }): Promise<AggregateStat[]> => {
-    const query = params
-      ? new URLSearchParams(
-          Object.entries(params)
-            .filter(([, v]) => v != null)
-            .map(([k, v]) => [k, String(v)])
-        ).toString()
-      : '';
+  getAggregateStats: (params?: AggregateStatsParams): Promise<AggregateStat[]> => {
+    const qs = new URLSearchParams();
+    params?.tournamentIds?.forEach(id => qs.append('tournamentIds', id));
+    params?.seasons?.forEach(s => qs.append('seasons', s));
+    const query = qs.toString();
     return fetch(`${BASE}/stats${query ? '?' + query : ''}`, { credentials: 'include' }).then(r =>
       handleResponse<AggregateStat[]>(r)
     );
@@ -39,14 +36,11 @@ export const statsApi = {
   getPlayerStatBreakdown: (playerId: number): Promise<MatchBreakdownRow[]> =>
     fetch(`${BASE}/players/${playerId}/stats`, { credentials: 'include' }).then(r => handleResponse<MatchBreakdownRow[]>(r)),
 
-  getPositionBreakdown: (params?: { tournamentId?: number; season?: string }): Promise<PlayerPositionBreakdown[]> => {
-    const query = params
-      ? new URLSearchParams(
-          Object.entries(params)
-            .filter(([, v]) => v != null)
-            .map(([k, v]) => [k, String(v)])
-        ).toString()
-      : '';
+  getPositionBreakdown: (params?: PositionBreakdownParams): Promise<PlayerPositionBreakdown[]> => {
+    const qs = new URLSearchParams();
+    params?.tournamentIds?.forEach(id => qs.append('tournamentIds', id));
+    params?.seasons?.forEach(s => qs.append('seasons', s));
+    const query = qs.toString();
     return fetch(`${BASE}/stats/position-breakdown${query ? '?' + query : ''}`, { credentials: 'include' }).then(r =>
       handleResponse<PlayerPositionBreakdown[]>(r)
     );

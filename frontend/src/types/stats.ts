@@ -1,3 +1,13 @@
+export interface AggregateStatsParams {
+  tournamentIds?: string[];
+  seasons?: string[];
+}
+
+export interface PositionBreakdownParams {
+  tournamentIds?: string[];
+  seasons?: string[];
+}
+
 export interface PositionMinute {
   position: string;
   minutes: number;

@@ -58,9 +58,13 @@ public class PlayerViewService {
     }
 
     @Transactional(readOnly = true)
-    public PlayerViewDto.StatsResponse getPlayerStats(Player player, Long tournamentId, String season) {
-        List<PlayerMatchStat> stats = (tournamentId != null || season != null)
-                ? statRepository.findByPlayerIdWithMatchFiltered(player.getId(), tournamentId, season)
+    public PlayerViewDto.StatsResponse getPlayerStats(Player player, List<Long> tournamentIds, List<String> seasons) {
+        // Convert empty lists to null: JPQL handles null via "IS NULL OR ... IN :param"
+        List<Long> safeTournamentIds = (tournamentIds != null && !tournamentIds.isEmpty()) ? tournamentIds : null;
+        List<String> safeSeasons = (seasons != null && !seasons.isEmpty()) ? seasons : null;
+
+        List<PlayerMatchStat> stats = (safeTournamentIds != null || safeSeasons != null)
+                ? statRepository.findByPlayerIdWithMatchFilteredMulti(player.getId(), safeTournamentIds, safeSeasons)
                 : statRepository.findByPlayerIdWithMatch(player.getId());
 
         long appearances = stats.size();

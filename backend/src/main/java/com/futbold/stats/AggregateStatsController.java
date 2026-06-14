@@ -32,7 +32,9 @@ public class AggregateStatsController {
 
     @GetMapping("/api/players/{playerId}/stats")
     public List<StatsDto.MatchBreakdownRowResponse> getPlayerStatBreakdown(
-            @PathVariable Long playerId) {
-        return statsService.getPlayerStatBreakdown(playerId);
+            @PathVariable Long playerId,
+            @RequestParam(required = false) List<Long> tournamentIds,
+            @RequestParam(required = false) List<String> seasons) {
+        return statsService.getPlayerStatBreakdown(playerId, tournamentIds, seasons);
     }
 }

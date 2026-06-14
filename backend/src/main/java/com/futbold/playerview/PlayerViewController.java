@@ -6,6 +6,8 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
+
 @RestController
 @RequiredArgsConstructor
 public class PlayerViewController {
@@ -17,10 +19,10 @@ public class PlayerViewController {
     @GetMapping("/api/players/{playerId}/view/stats")
     public PlayerViewDto.StatsResponse getManagerPlayerStats(
             @PathVariable Long playerId,
-            @RequestParam(required = false) Long tournamentId,
-            @RequestParam(required = false) String season) {
+            @RequestParam(required = false) List<Long> tournamentIds,
+            @RequestParam(required = false) List<String> seasons) {
         Player player = playerViewService.getPlayerById(playerId);
-        return playerViewService.getPlayerStats(player, tournamentId, season);
+        return playerViewService.getPlayerStats(player, tournamentIds, seasons);
     }
 
     @GetMapping("/api/players/{playerId}/view/matches")
@@ -59,11 +61,11 @@ public class PlayerViewController {
     @GetMapping("/api/player/{token}/stats")
     public PlayerViewDto.StatsResponse getStats(
             @PathVariable String token,
-            @RequestParam(required = false) Long tournamentId,
-            @RequestParam(required = false) String season,
+            @RequestParam(required = false) List<Long> tournamentIds,
+            @RequestParam(required = false) List<String> seasons,
             HttpServletRequest request) {
         Player player = (Player) request.getAttribute("resolvedPlayer");
-        return playerViewService.getPlayerStats(player, tournamentId, season);
+        return playerViewService.getPlayerStats(player, tournamentIds, seasons);
     }
 
     @GetMapping("/api/player/{token}/matches")

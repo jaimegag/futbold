@@ -287,8 +287,17 @@ public class StatsService {
     }
 
     @Transactional(readOnly = true)
-    public List<StatsDto.MatchBreakdownRowResponse> getPlayerStatBreakdown(Long playerId) {
-        return statRepository.findByPlayerIdWithMatch(playerId).stream()
+    public List<StatsDto.MatchBreakdownRowResponse> getPlayerStatBreakdown(
+            Long playerId, List<Long> tournamentIds, List<String> seasons) {
+        // Convert empty lists to null: JPQL handles null via "IS NULL OR ... IN :param"
+        List<Long> safeTournamentIds = (tournamentIds != null && !tournamentIds.isEmpty()) ? tournamentIds : null;
+        List<String> safeSeasons = (seasons != null && !seasons.isEmpty()) ? seasons : null;
+
+        List<PlayerMatchStat> stats = (safeTournamentIds != null || safeSeasons != null)
+                ? statRepository.findByPlayerIdWithMatchFilteredMulti(playerId, safeTournamentIds, safeSeasons)
+                : statRepository.findByPlayerIdWithMatch(playerId);
+
+        return stats.stream()
                 .map(stat -> new StatsDto.MatchBreakdownRowResponse(
                         stat.getId(),
                         stat.getMatch().getId(),

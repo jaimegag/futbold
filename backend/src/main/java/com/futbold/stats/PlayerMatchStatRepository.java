@@ -112,6 +112,26 @@ public interface PlayerMatchStatRepository extends JpaRepository<PlayerMatchStat
             @Param("tournamentId") Long tournamentId,
             @Param("season") String season);
 
+    /**
+     * Multi-value variant of findByPlayerIdWithMatchFiltered.
+     * Pass null (not empty list) for a param to skip that filter dimension.
+     * Empty list must NOT be passed — callers convert empty list to null in the service layer.
+     */
+    @Query("""
+            SELECT pms FROM PlayerMatchStat pms
+            JOIN FETCH pms.match m
+            JOIN FETCH m.tournament t
+            LEFT JOIN FETCH pms.positionMinutes
+            WHERE pms.player.id = :playerId
+              AND (:tournamentIds IS NULL OR m.tournament.id IN :tournamentIds)
+              AND (:seasons IS NULL OR t.season IN :seasons)
+            ORDER BY m.matchDate DESC
+            """)
+    List<PlayerMatchStat> findByPlayerIdWithMatchFilteredMulti(
+            @Param("playerId") Long playerId,
+            @Param("tournamentIds") List<Long> tournamentIds,
+            @Param("seasons") List<String> seasons);
+
     boolean existsByMatchIdAndSource(Long matchId, String source);
 
     List<PlayerMatchStat> findByMatchIdAndSource(Long matchId, String source);

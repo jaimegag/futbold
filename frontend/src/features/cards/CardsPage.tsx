@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { playersApi } from '@/api/players';
 import { statsApi } from '@/api/stats';
@@ -40,17 +40,27 @@ export function CardsPage() {
 
   const sortedSeasons = [...seasons].sort((a, b) => b.localeCompare(a));
 
-  const effectiveTournamentIds = selectedTournamentIds.length > 0
-    ? selectedTournamentIds
-    : tournaments.length > 0 ? [String(tournaments[0].id)] : [];
+  // Seed the default selection exactly once when options first load.
+  // After that, raw selection state is the source of truth — "Clear" empties it.
+  const seededTournaments = useRef(false);
+  useEffect(() => {
+    if (!seededTournaments.current && tournaments.length > 0) {
+      setSelectedTournamentIds([String(tournaments[0].id)]);
+      seededTournaments.current = true;
+    }
+  }, [tournaments]);
 
-  const effectiveSeasons = selectedSeasons.length > 0
-    ? selectedSeasons
-    : sortedSeasons.length > 0 ? [sortedSeasons[0]] : [];
+  const seededSeasons = useRef(false);
+  useEffect(() => {
+    if (!seededSeasons.current && sortedSeasons.length > 0) {
+      setSelectedSeasons([sortedSeasons[0]]);
+      seededSeasons.current = true;
+    }
+  }, [sortedSeasons]);
 
   const isEmptySelection =
-    (tab === 'by-tournament' && effectiveTournamentIds.length === 0) ||
-    (tab === 'by-season' && effectiveSeasons.length === 0);
+    (tab === 'by-tournament' && selectedTournamentIds.length === 0) ||
+    (tab === 'by-season' && selectedSeasons.length === 0);
 
   const players = [...allPlayers]
     .filter(p => p.active)
@@ -108,7 +118,7 @@ export function CardsPage() {
               ) : (
                 <MultiSelectDropdown
                   options={sortedSeasons.map(s => ({ value: s, label: s }))}
-                  selected={effectiveSeasons}
+                  selected={selectedSeasons}
                   onChange={setSelectedSeasons}
                   triggerClassName="w-full"
                   maxHeight={240}
@@ -124,7 +134,7 @@ export function CardsPage() {
               ) : (
                 <MultiSelectDropdown
                   options={tournaments.map(t => ({ value: String(t.id), label: t.name }))}
-                  selected={effectiveTournamentIds}
+                  selected={selectedTournamentIds}
                   onChange={setSelectedTournamentIds}
                   triggerClassName="w-full"
                   maxHeight={240}
@@ -158,8 +168,8 @@ export function CardsPage() {
                 playerId={player.id}
                 player={player}
                 controlledTab={tab}
-                controlledSeasons={tab === 'by-season' ? effectiveSeasons : []}
-                controlledTournamentIds={tab === 'by-tournament' ? effectiveTournamentIds : []}
+                controlledSeasons={tab === 'by-season' ? selectedSeasons : []}
+                controlledTournamentIds={tab === 'by-tournament' ? selectedTournamentIds : []}
               />
             </div>
           ))

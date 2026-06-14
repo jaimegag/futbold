@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { statsApi } from '@/api/stats';
 import { tournamentsApi } from '@/api/tournaments';
@@ -30,58 +30,68 @@ export function StatsPage() {
 
   const sortedSeasons = [...seasons].sort((a, b) => b.localeCompare(a));
 
-  const effectiveTournamentIds = selectedTournamentIds.length > 0
-    ? selectedTournamentIds
-    : tournaments.length > 0 ? [String(tournaments[0].id)] : [];
+  // Seed the default selection exactly once when options first load.
+  // After that, raw selection state is the source of truth — "Clear" empties it.
+  const seededTournaments = useRef(false);
+  useEffect(() => {
+    if (!seededTournaments.current && tournaments.length > 0) {
+      setSelectedTournamentIds([String(tournaments[0].id)]);
+      seededTournaments.current = true;
+    }
+  }, [tournaments]);
 
-  const effectiveSeasons = selectedSeasons.length > 0
-    ? selectedSeasons
-    : sortedSeasons.length > 0 ? [sortedSeasons[0]] : [];
+  const seededSeasons = useRef(false);
+  useEffect(() => {
+    if (!seededSeasons.current && sortedSeasons.length > 0) {
+      setSelectedSeasons([sortedSeasons[0]]);
+      seededSeasons.current = true;
+    }
+  }, [sortedSeasons]);
 
   const isEmptySelection =
-    (tab === 'by-tournament' && effectiveTournamentIds.length === 0) ||
-    (tab === 'by-season' && effectiveSeasons.length === 0);
+    (tab === 'by-tournament' && selectedTournamentIds.length === 0) ||
+    (tab === 'by-season' && selectedSeasons.length === 0);
 
   const { data: aggregateStats = [], isLoading, isError: aggregateError } = useQuery({
     queryKey: [
       'aggregate-stats',
       tab,
-      ...[...effectiveTournamentIds].sort(),
-      ...[...effectiveSeasons].sort(),
+      ...[...selectedTournamentIds].sort(),
+      ...[...selectedSeasons].sort(),
     ],
     queryFn: () =>
       statsApi.getAggregateStats(
         tab === 'by-tournament'
-          ? { tournamentIds: effectiveTournamentIds }
+          ? { tournamentIds: selectedTournamentIds }
           : tab === 'by-season'
-          ? { seasons: effectiveSeasons }
+          ? { seasons: selectedSeasons }
           : undefined
       ),
     enabled:
       tab === 'all-time' ||
-      (tab === 'by-tournament' && effectiveTournamentIds.length > 0) ||
-      (tab === 'by-season' && effectiveSeasons.length > 0),
+      (tab === 'by-tournament' && selectedTournamentIds.length > 0) ||
+      (tab === 'by-season' && selectedSeasons.length > 0),
   });
 
   const { data: positionBreakdown = [] } = useQuery({
     queryKey: [
       'position-breakdown',
       tab,
-      ...[...effectiveTournamentIds].sort(),
-      ...[...effectiveSeasons].sort(),
+      ...[...selectedTournamentIds].sort(),
+      ...[...selectedSeasons].sort(),
     ],
     queryFn: () =>
       statsApi.getPositionBreakdown(
         tab === 'by-tournament'
-          ? { tournamentIds: effectiveTournamentIds }
+          ? { tournamentIds: selectedTournamentIds }
           : tab === 'by-season'
-          ? { seasons: effectiveSeasons }
+          ? { seasons: selectedSeasons }
           : undefined
       ),
     enabled:
       tab === 'all-time' ||
-      (tab === 'by-tournament' && effectiveTournamentIds.length > 0) ||
-      (tab === 'by-season' && effectiveSeasons.length > 0),
+      (tab === 'by-tournament' && selectedTournamentIds.length > 0) ||
+      (tab === 'by-season' && selectedSeasons.length > 0),
   });
 
   const tabs: { id: Tab; label: string }[] = [
@@ -117,7 +127,7 @@ export function StatsPage() {
         <div className="mb-4 w-full md:w-48">
           <MultiSelectDropdown
             options={sortedSeasons.map(s => ({ value: s, label: s }))}
-            selected={effectiveSeasons}
+            selected={selectedSeasons}
             onChange={setSelectedSeasons}
             triggerClassName="w-full"
             maxHeight={240}
@@ -130,7 +140,7 @@ export function StatsPage() {
         <div className="mb-4 w-full md:w-64">
           <MultiSelectDropdown
             options={tournaments.map(t => ({ value: String(t.id), label: t.name }))}
-            selected={effectiveTournamentIds}
+            selected={selectedTournamentIds}
             onChange={setSelectedTournamentIds}
             triggerClassName="w-full"
             maxHeight={240}

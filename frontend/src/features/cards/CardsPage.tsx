@@ -4,13 +4,7 @@ import { playersApi } from '@/api/players';
 import { statsApi } from '@/api/stats';
 import { tournamentsApi } from '@/api/tournaments';
 import { PlayerTradingCard } from '@/features/player-detail/PlayerTradingCard';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select';
+import { MultiSelectDropdown } from '@/components/ui/multi-select-dropdown';
 
 type Tab = 'all-time' | 'by-season' | 'by-tournament';
 
@@ -22,8 +16,8 @@ const tabs: { id: Tab; label: string }[] = [
 
 export function CardsPage() {
   const [tab, setTab] = useState<Tab>('all-time');
-  const [selectedSeason, setSelectedSeason] = useState<string | null>(null);
-  const [selectedTournamentId, setSelectedTournamentId] = useState<number | null>(null);
+  const [selectedSeasons, setSelectedSeasons] = useState<string[]>([]);
+  const [selectedTournamentIds, setSelectedTournamentIds] = useState<string[]>([]);
 
   const { data: allPlayers = [], isLoading: playersLoading, error } = useQuery({
     queryKey: ['players'],
@@ -45,8 +39,18 @@ export function CardsPage() {
   const isLoading = playersLoading || seasonsLoading || tournamentsLoading;
 
   const sortedSeasons = [...seasons].sort((a, b) => b.localeCompare(a));
-  const effectiveSeason = selectedSeason ?? (sortedSeasons[0] ?? null);
-  const effectiveTournamentId = selectedTournamentId ?? (tournaments[0]?.id ?? null);
+
+  const effectiveTournamentIds = selectedTournamentIds.length > 0
+    ? selectedTournamentIds
+    : tournaments.length > 0 ? [String(tournaments[0].id)] : [];
+
+  const effectiveSeasons = selectedSeasons.length > 0
+    ? selectedSeasons
+    : sortedSeasons.length > 0 ? [sortedSeasons[0]] : [];
+
+  const isEmptySelection =
+    (tab === 'by-tournament' && effectiveTournamentIds.length === 0) ||
+    (tab === 'by-season' && effectiveSeasons.length === 0);
 
   const players = [...allPlayers]
     .filter(p => p.active)
@@ -100,21 +104,15 @@ export function CardsPage() {
           {tab === 'by-season' && (
             <div className="w-full md:w-48">
               {seasonsError ? (
-                <p className="text-xs text-destructive">Failed to load seasons.</p>
+                <p className="text-xs text-destructive">Failed to load seasons. Refresh to retry.</p>
               ) : (
-                <Select
-                  value={effectiveSeason ?? ''}
-                  onValueChange={v => setSelectedSeason(v || null)}
-                >
-                  <SelectTrigger className="w-full">
-                    <SelectValue placeholder="Select season" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {sortedSeasons.map(s => (
-                      <SelectItem key={s} value={s}>{s}</SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
+                <MultiSelectDropdown
+                  options={sortedSeasons.map(s => ({ value: s, label: s }))}
+                  selected={effectiveSeasons}
+                  onChange={setSelectedSeasons}
+                  triggerClassName="w-full"
+                  maxHeight={240}
+                />
               )}
             </div>
           )}
@@ -122,21 +120,15 @@ export function CardsPage() {
           {tab === 'by-tournament' && (
             <div className="w-full md:w-64">
               {tournamentsError ? (
-                <p className="text-xs text-destructive">Failed to load tournaments.</p>
+                <p className="text-xs text-destructive">Failed to load tournaments. Refresh to retry.</p>
               ) : (
-                <Select
-                  value={effectiveTournamentId != null ? String(effectiveTournamentId) : ''}
-                  onValueChange={v => setSelectedTournamentId(v ? Number(v) : null)}
-                >
-                  <SelectTrigger className="w-full">
-                    <SelectValue placeholder="Select tournament" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {tournaments.map(t => (
-                      <SelectItem key={t.id} value={String(t.id)}>{t.name}</SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
+                <MultiSelectDropdown
+                  options={tournaments.map(t => ({ value: String(t.id), label: t.name }))}
+                  selected={effectiveTournamentIds}
+                  onChange={setSelectedTournamentIds}
+                  triggerClassName="w-full"
+                  maxHeight={240}
+                />
               )}
             </div>
           )}
@@ -145,7 +137,14 @@ export function CardsPage() {
 
       {/* Card grid (D-02 columns, D-03 full-width cards) */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-        {players.length === 0 ? (
+        {isEmptySelection ? (
+          <div className="col-span-full py-16 text-center">
+            <p className="text-sm font-medium text-foreground">No filter selected</p>
+            <p className="text-sm text-muted-foreground mt-1">
+              Select one or more options in the filter bar to see cards.
+            </p>
+          </div>
+        ) : players.length === 0 ? (
           <div className="col-span-full py-16 text-center">
             <p className="text-sm font-medium text-foreground">No active players</p>
             <p className="text-sm text-muted-foreground mt-1">
@@ -159,8 +158,8 @@ export function CardsPage() {
                 playerId={player.id}
                 player={player}
                 controlledTab={tab}
-                controlledSeason={tab === 'by-season' ? effectiveSeason : null}
-                controlledTournamentId={tab === 'by-tournament' ? effectiveTournamentId : null}
+                controlledSeasons={tab === 'by-season' ? effectiveSeasons : []}
+                controlledTournamentIds={tab === 'by-tournament' ? effectiveTournamentIds : []}
               />
             </div>
           ))

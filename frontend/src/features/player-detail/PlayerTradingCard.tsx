@@ -12,6 +12,7 @@ import {
   SelectItem,
   SelectValue,
 } from '@/components/ui/select';
+import { MultiSelectDropdown } from '@/components/ui/multi-select-dropdown';
 
 type Tab = 'all-time' | 'by-season' | 'by-tournament';
 
@@ -22,10 +23,10 @@ interface PlayerTradingCardProps {
   token?: string;
   /** When provided, card uses this tab value and hides its own filter Select row */
   controlledTab?: Tab;
-  /** When provided alongside controlledTab='by-season', card uses this season; otherwise the card's own selectedSeason wins */
-  controlledSeason?: string | null;
-  /** When provided alongside controlledTab='by-tournament', card uses this tournament id; otherwise the card's own selectedTournamentId wins */
-  controlledTournamentId?: number | null;
+  /** When provided alongside controlledTab='by-season', card uses these seasons; otherwise the card's own selectedSeasons wins */
+  controlledSeasons?: string[];
+  /** When provided alongside controlledTab='by-tournament', card uses these tournament ids; otherwise the card's own selectedTournamentIds wins */
+  controlledTournamentIds?: string[];
 }
 
 
@@ -38,12 +39,12 @@ export function PlayerTradingCard({
   player,
   token,
   controlledTab,
-  controlledSeason,
-  controlledTournamentId,
+  controlledSeasons,
+  controlledTournamentIds,
 }: PlayerTradingCardProps) {
   const [tab, setTab] = useState<Tab>('all-time');
-  const [selectedSeason, setSelectedSeason] = useState<string | null>(null);
-  const [selectedTournamentId, setSelectedTournamentId] = useState<number | null>(null);
+  const [selectedSeasons, setSelectedSeasons] = useState<string[]>([]);
+  const [selectedTournamentIds, setSelectedTournamentIds] = useState<string[]>([]);
 
   const isControlled = controlledTab !== undefined;
   const activeTab = isControlled ? controlledTab : tab;
@@ -61,30 +62,41 @@ export function PlayerTradingCard({
   });
 
   const sortedSeasons = [...seasons].sort((a, b) => b.localeCompare(a));
-  // Controlled: pass exactly what the parent provided (may be null — honour "no filter" intent)
-  // Uncontrolled: apply local defaults (first season / first tournament)
-  const effectiveSeason = isControlled
-    ? controlledSeason ?? null
-    : (selectedSeason ?? (sortedSeasons[0] ?? null));
-  const effectiveTournamentId = isControlled
-    ? controlledTournamentId ?? null
-    : (selectedTournamentId ?? (tournaments[0]?.id ?? null));
 
+  // Controlled: use parent-provided arrays (may be empty — honours "no filter" / selection state)
+  // Uncontrolled: apply local defaults (first season / first tournament)
+  const effectiveTournamentIds = isControlled
+    ? (controlledTournamentIds ?? [])
+    : (selectedTournamentIds.length > 0 ? selectedTournamentIds : tournaments.length > 0 ? [String(tournaments[0].id)] : []);
+  const effectiveSeasons = isControlled
+    ? (controlledSeasons ?? [])
+    : (selectedSeasons.length > 0 ? selectedSeasons : sortedSeasons.length > 0 ? [sortedSeasons[0]] : []);
+
+  const isEmptySelection =
+    (activeTab === 'by-tournament' && effectiveTournamentIds.length === 0) ||
+    (activeTab === 'by-season' && effectiveSeasons.length === 0);
+
+  // For the single-value player view API (token-based), use the first selected value
   const filterParams = {
-    tournamentId: activeTab === 'by-tournament' ? effectiveTournamentId ?? undefined : undefined,
-    season: activeTab === 'by-season' ? effectiveSeason ?? undefined : undefined,
+    tournamentId: activeTab === 'by-tournament' && effectiveTournamentIds.length > 0
+      ? Number(effectiveTournamentIds[0])
+      : undefined,
+    season: activeTab === 'by-season' && effectiveSeasons.length > 0
+      ? effectiveSeasons[0]
+      : undefined,
   };
 
   const { data: cardStats, isLoading, isFetching } = useQuery({
     queryKey: [
       'player-detail', 'card-stats', playerId, token ?? 'manager', activeTab,
-      activeTab === 'by-tournament' ? effectiveTournamentId : null,
-      activeTab === 'by-season'     ? effectiveSeason        : null,
+      ...(activeTab === 'by-tournament' ? [...effectiveTournamentIds].sort() : []),
+      ...(activeTab === 'by-season'     ? [...effectiveSeasons].sort()       : []),
     ],
     queryFn: () =>
       token
         ? playerViewApi.getStats(token, filterParams)
         : playerViewApi.getManagerStats(playerId, filterParams),
+    enabled: !isEmptySelection,
   });
 
   const positionBreakdown = cardStats?.positionBreakdown ?? [];
@@ -122,23 +134,26 @@ export function PlayerTradingCard({
             </SelectContent>
           </Select>
           {tab === 'by-season' && sortedSeasons.length > 0 && (
-            <Select value={effectiveSeason ?? ''} onValueChange={setSelectedSeason}>
-              <SelectTrigger className="w-40"><SelectValue /></SelectTrigger>
-              <SelectContent>
-                {sortedSeasons.map(s => <SelectItem key={s} value={s}>{s}</SelectItem>)}
-              </SelectContent>
-            </Select>
+            <div className="flex-1 min-w-0">
+              <MultiSelectDropdown
+                options={sortedSeasons.map(s => ({ value: s, label: s }))}
+                selected={effectiveSeasons}
+                onChange={setSelectedSeasons}
+                triggerClassName="w-full"
+                maxHeight={200}
+              />
+            </div>
           )}
           {tab === 'by-tournament' && tournaments.length > 0 && (
-            <Select
-              value={effectiveTournamentId != null ? String(effectiveTournamentId) : ''}
-              onValueChange={(v) => setSelectedTournamentId(v ? Number(v) : null)}
-            >
-              <SelectTrigger className="w-40"><SelectValue /></SelectTrigger>
-              <SelectContent>
-                {tournaments.map(t => <SelectItem key={t.id} value={String(t.id)}>{t.name}</SelectItem>)}
-              </SelectContent>
-            </Select>
+            <div className="flex-1 min-w-0">
+              <MultiSelectDropdown
+                options={tournaments.map(t => ({ value: String(t.id), label: t.name }))}
+                selected={effectiveTournamentIds}
+                onChange={setSelectedTournamentIds}
+                triggerClassName="w-full"
+                maxHeight={200}
+              />
+            </div>
           )}
         </div>
       )}
@@ -331,7 +346,7 @@ export function PlayerTradingCard({
             {[
               {
                 label: 'GLS',
-                value: isLoading ? '—' : (cardStats?.goals ?? 0),
+                value: isLoading || isEmptySelection ? '—' : (cardStats?.goals ?? 0),
                 icon: (
                   <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="#b8b8c8"
                        strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -347,7 +362,7 @@ export function PlayerTradingCard({
               },
               {
                 label: 'AST',
-                value: isLoading ? '—' : (cardStats?.assists ?? 0),
+                value: isLoading || isEmptySelection ? '—' : (cardStats?.assists ?? 0),
                 icon: (
                   <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="#b8b8c8"
                        strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -357,7 +372,7 @@ export function PlayerTradingCard({
               },
               {
                 label: 'GP',
-                value: isLoading ? '—' : (cardStats?.appearances ?? 0),
+                value: isLoading || isEmptySelection ? '—' : (cardStats?.appearances ?? 0),
                 icon: (
                   <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="#b8b8c8"
                        strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">

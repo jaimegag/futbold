@@ -271,7 +271,7 @@ See `.planning/milestones/v2.7-phases/` for full phase details.
 **Plans**: 4 plans
 - [x] 44-01-PLAN.md — Backend list-param IN-clause queries + weighted %Min + Testcontainers IT
 - [x] 44-02-PLAN.md — shadcn popover/checkbox primitives + reusable MultiSelectDropdown + array API client/types
-- [ ] 44-03-PLAN.md — StatsPage + CardsPage multi-select wiring (combined totals, empty-state, count indicator)
+- [x] 44-03-PLAN.md — StatsPage + CardsPage multi-select wiring (combined totals, empty-state, count indicator)
 - [ ] 44-04-PLAN.md — PlayerTradingCard array controlled/self-managed multi-select + card-stats key
 **UI hint**: yes
 **Technical note**: Backend stat queries currently accept a single optional tournamentId/season via JPQL `(:param IS NULL OR ...)`. Multi-select requires accepting a list of IDs and aggregating across all — goals/assists/minutes sum additively; derived metrics (Min/Game, %Min) must recompute against combined totals. Ensure the IN-clause approach does not produce double-counting if a player appears in multiple tournaments.
@@ -347,7 +347,7 @@ See `.planning/milestones/v2.7-phases/` for full phase details.
 | 41 — Card React Implementation | 1/1 | ✓ Complete | 2026-06-08 |
 | 42 — DB Data Migration | 2/2 | ✓ Complete | 2026-06-12 |
 | 43 — CSV Cleanup | 1/1 | ✓ Complete | 2026-06-12 |
-| 44 — Multi-Select Filters | 2/4 | In Progress|  |
+| 44 — Multi-Select Filters | 3/4 | In Progress|  |
 | 45 — Cloud Run Cost & Config | 0/TBD | Not started | - |
 | 46 — GCP Docs & Ops Recordkeeping | 0/TBD | Not started | - |
 

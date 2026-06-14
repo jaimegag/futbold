@@ -4,13 +4,13 @@ milestone: v2.8
 milestone_name: Filters & Cloud Ops Cleanup
 status: executing
 stopped_at: Phase 44 UI-SPEC approved
-last_updated: "2026-06-14T01:58:41.584Z"
-last_activity: 2026-06-14 -- Phase 44 planning complete
+last_updated: "2026-06-14T17:02:03.391Z"
+last_activity: 2026-06-14
 progress:
   total_phases: 3
   completed_phases: 0
   total_plans: 4
-  completed_plans: 0
+  completed_plans: 1
   percent: 0
 ---
 
@@ -21,18 +21,18 @@ progress:
 See: .planning/PROJECT.md (updated 2026-06-13)
 
 **Core value:** A manager can run their entire team — roster to results — in one place, with stats flowing in automatically from SubTime CSV exports and available to players without extra work.
-**Current focus:** v2.8 — Roadmap created, ready to plan Phase 44
+**Current focus:** Phase 44 — Multi-Select Filters
 
 ---
 
 ## Current Position
 
-Phase: 44 (not started)
-Plan: —
+Phase: 44 (Multi-Select Filters) — EXECUTING
+Plan: 2 of 4
 Status: Ready to execute
-Last activity: 2026-06-14 -- Phase 44 planning complete
+Last activity: 2026-06-14
 
-Progress: [░░░░░░░░░░] 0% (0/3 phases complete)
+Progress: [███░░░░░░░] 25%
 
 ## Open Blockers
 
@@ -48,7 +48,10 @@ Progress: [░░░░░░░░░░] 0% (0/3 phases complete)
 - 11 Flyway migrations applied (V1–V11); next migration is V12
 - PlayerTradingCard: photo 176px, stats icons 20px, numbers text-2xl, badge 18/15px; token in queryKey; enabled guard; isFetching dim
 - CardsPage: 1/2/3-col grid, sticky filter bar top-16 z-10, max-w-[357px] card cap
-- Phase 44 technical note: backend stat queries currently use JPQL `(:param IS NULL OR ...)` for single optional filter param — multi-select requires IN-clause list approach; derived metrics (Min/Game, %Min) must recompute against combined totals, not be averaged
+- Phase 44 plan 01 complete: backend list-param endpoints (/api/stats, /api/stats/position-breakdown now accept repeated tournamentIds/seasons params); per-player weighted %Min (denominatorByPlayer map); Testcontainers IT (4 tests green)
+- JPQL list null-guard: ':param IS NULL OR ... IN :param' — service converts empty list to null before calling repository (IS EMPTY fails on @Param-bound List params)
+- AggregateStatResponse constructor order: (playerId, playerName, appearances, goals, assists, minutesPlayed, minPerGame, pctMinutes)
+- findPlayerTournamentApps returns [playerId, tournamentId, gameDuration, appsCount] for per-player weighted %Min denominator computation
 - Phase 43 complete: scripts/csv-cleanup.sh (Bash + awk/sed) strips trailing empty fields + emits blank separator rows
 - Phase 42 complete: scripts/db-export.sh + scripts/db-import.sh for Railway → Cloud SQL migration
 
@@ -56,6 +59,6 @@ Progress: [░░░░░░░░░░] 0% (0/3 phases complete)
 
 ## Session Continuity
 
-Last session: 2026-06-13T21:30:46.527Z
-Stopped at: Phase 44 UI-SPEC approved
-Resume with: /gsd:plan-phase 44
+Last session: 2026-06-14T17:01:59.091Z
+Stopped at: Plan 44-01 complete — backend list-param endpoints + per-player weighted %Min + Testcontainers IT
+Resume with: /gsd:execute-phase 44 (Plan 02 — MultiSelectDropdown component + frontend wiring)

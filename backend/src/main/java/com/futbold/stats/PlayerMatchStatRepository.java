@@ -27,14 +27,30 @@ public interface PlayerMatchStatRepository extends JpaRepository<PlayerMatchStat
             FROM PlayerMatchStat pms
             JOIN pms.match m
             JOIN m.tournament t
-            WHERE (:tournamentId IS NULL OR m.tournament.id = :tournamentId)
-              AND (:season IS NULL OR t.season = :season)
+            WHERE (:tournamentIds IS EMPTY OR m.tournament.id IN :tournamentIds)
+              AND (:seasons IS EMPTY OR t.season IN :seasons)
             GROUP BY pms.player.id, pms.player.name
             ORDER BY COALESCE(SUM(pms.goals), 0) DESC, pms.player.name ASC
             """)
     List<Object[]> findAggregateStats(
-            @Param("tournamentId") Long tournamentId,
-            @Param("season") String season);
+            @Param("tournamentIds") List<Long> tournamentIds,
+            @Param("seasons") List<String> seasons);
+
+    @Query("""
+            SELECT pms.player.id,
+                   m.tournament.id,
+                   m.tournament.gameDuration,
+                   COUNT(DISTINCT pms.id)
+            FROM PlayerMatchStat pms
+            JOIN pms.match m
+            JOIN m.tournament t
+            WHERE (:tournamentIds IS EMPTY OR m.tournament.id IN :tournamentIds)
+              AND (:seasons IS EMPTY OR t.season IN :seasons)
+            GROUP BY pms.player.id, m.tournament.id, m.tournament.gameDuration
+            """)
+    List<Object[]> findPlayerTournamentApps(
+            @Param("tournamentIds") List<Long> tournamentIds,
+            @Param("seasons") List<String> seasons);
 
     @Query("SELECT DISTINCT t.season FROM PlayerMatchStat pms JOIN pms.match m JOIN m.tournament t WHERE t.season IS NOT NULL ORDER BY t.season DESC")
     List<String> findDistinctSeasons();
@@ -48,14 +64,14 @@ public interface PlayerMatchStatRepository extends JpaRepository<PlayerMatchStat
             JOIN pmpm.stat pms
             JOIN pms.match m
             JOIN m.tournament t
-            WHERE (:tournamentId IS NULL OR m.tournament.id = :tournamentId)
-              AND (:season IS NULL OR t.season = :season)
+            WHERE (:tournamentIds IS EMPTY OR m.tournament.id IN :tournamentIds)
+              AND (:seasons IS EMPTY OR t.season IN :seasons)
             GROUP BY pmpm.stat.player.id, pmpm.stat.player.name, pmpm.position
             ORDER BY pmpm.stat.player.name ASC, SUM(pmpm.minutes) DESC
             """)
     List<Object[]> findPositionBreakdown(
-            @Param("tournamentId") Long tournamentId,
-            @Param("season") String season);
+            @Param("tournamentIds") List<Long> tournamentIds,
+            @Param("seasons") List<String> seasons);
 
     @Query("""
             SELECT pms FROM PlayerMatchStat pms

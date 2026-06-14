@@ -6,20 +6,14 @@ import { AggregateStatsTable } from './AggregateStatsTable';
 import { PlayerMatchBreakdownDialog } from './PlayerMatchBreakdownDialog';
 import { PositionBreakdownTable } from './PositionBreakdownTable';
 import { TopPerformersTable } from './TopPerformersTable';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select';
+import { MultiSelectDropdown } from '@/components/ui/multi-select-dropdown';
 
 type Tab = 'all-time' | 'by-season' | 'by-tournament';
 
 export function StatsPage() {
   const [tab, setTab] = useState<Tab>('by-tournament');
-  const [selectedSeason, setSelectedSeason] = useState<string | null>(null);
-  const [selectedTournamentId, setSelectedTournamentId] = useState<number | null>(null);
+  const [selectedSeasons, setSelectedSeasons] = useState<string[]>([]);
+  const [selectedTournamentIds, setSelectedTournamentIds] = useState<string[]>([]);
   const [breakdownPlayer, setBreakdownPlayer] = useState<{ id: number; name: string } | null>(
     null
   );
@@ -35,31 +29,59 @@ export function StatsPage() {
   });
 
   const sortedSeasons = [...seasons].sort((a, b) => b.localeCompare(a));
-  const effectiveSeason = selectedSeason ?? (sortedSeasons[0] ?? null);
-  const effectiveTournamentId = selectedTournamentId ?? (tournaments[0]?.id ?? null);
 
-  const { data: aggregateStats = [], isLoading } = useQuery({
-    queryKey: ['aggregate-stats', tab, effectiveSeason, effectiveTournamentId],
+  const effectiveTournamentIds = selectedTournamentIds.length > 0
+    ? selectedTournamentIds
+    : tournaments.length > 0 ? [String(tournaments[0].id)] : [];
+
+  const effectiveSeasons = selectedSeasons.length > 0
+    ? selectedSeasons
+    : sortedSeasons.length > 0 ? [sortedSeasons[0]] : [];
+
+  const isEmptySelection =
+    (tab === 'by-tournament' && effectiveTournamentIds.length === 0) ||
+    (tab === 'by-season' && effectiveSeasons.length === 0);
+
+  const { data: aggregateStats = [], isLoading, isError: aggregateError } = useQuery({
+    queryKey: [
+      'aggregate-stats',
+      tab,
+      ...[...effectiveTournamentIds].sort(),
+      ...[...effectiveSeasons].sort(),
+    ],
     queryFn: () =>
       statsApi.getAggregateStats(
         tab === 'by-tournament'
-          ? { tournamentId: effectiveTournamentId ?? undefined }
+          ? { tournamentIds: effectiveTournamentIds }
           : tab === 'by-season'
-          ? { season: effectiveSeason ?? undefined }
+          ? { seasons: effectiveSeasons }
           : undefined
       ),
+    enabled:
+      tab === 'all-time' ||
+      (tab === 'by-tournament' && effectiveTournamentIds.length > 0) ||
+      (tab === 'by-season' && effectiveSeasons.length > 0),
   });
 
   const { data: positionBreakdown = [] } = useQuery({
-    queryKey: ['position-breakdown', tab, effectiveSeason, effectiveTournamentId],
+    queryKey: [
+      'position-breakdown',
+      tab,
+      ...[...effectiveTournamentIds].sort(),
+      ...[...effectiveSeasons].sort(),
+    ],
     queryFn: () =>
       statsApi.getPositionBreakdown(
         tab === 'by-tournament'
-          ? { tournamentId: effectiveTournamentId ?? undefined }
+          ? { tournamentIds: effectiveTournamentIds }
           : tab === 'by-season'
-          ? { season: effectiveSeason ?? undefined }
+          ? { seasons: effectiveSeasons }
           : undefined
       ),
+    enabled:
+      tab === 'all-time' ||
+      (tab === 'by-tournament' && effectiveTournamentIds.length > 0) ||
+      (tab === 'by-season' && effectiveSeasons.length > 0),
   });
 
   const tabs: { id: Tab; label: string }[] = [
@@ -93,46 +115,39 @@ export function StatsPage() {
       {/* Season selector */}
       {tab === 'by-season' && (
         <div className="mb-4 w-full md:w-48">
-          <Select
-            value={effectiveSeason ?? ''}
-            onValueChange={v => setSelectedSeason(v || null)}
-          >
-            <SelectTrigger className="w-full">
-              <SelectValue placeholder="Select season" />
-            </SelectTrigger>
-            <SelectContent>
-              {sortedSeasons.map(s => (
-                <SelectItem key={s} value={s}>
-                  {s}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+          <MultiSelectDropdown
+            options={sortedSeasons.map(s => ({ value: s, label: s }))}
+            selected={effectiveSeasons}
+            onChange={setSelectedSeasons}
+            triggerClassName="w-full"
+            maxHeight={240}
+          />
         </div>
       )}
 
       {/* Tournament selector */}
       {tab === 'by-tournament' && (
         <div className="mb-4 w-full md:w-64">
-          <Select
-            value={effectiveTournamentId != null ? String(effectiveTournamentId) : ''}
-            onValueChange={v => setSelectedTournamentId(v ? Number(v) : null)}
-          >
-            <SelectTrigger className="w-full">
-              <SelectValue placeholder="Select tournament" />
-            </SelectTrigger>
-            <SelectContent>
-              {tournaments.map(t => (
-                <SelectItem key={t.id} value={String(t.id)}>
-                  {t.name}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+          <MultiSelectDropdown
+            options={tournaments.map(t => ({ value: String(t.id), label: t.name }))}
+            selected={effectiveTournamentIds}
+            onChange={setSelectedTournamentIds}
+            triggerClassName="w-full"
+            maxHeight={240}
+          />
         </div>
       )}
 
-      {isLoading ? (
+      {isEmptySelection ? (
+        <div className="py-8 text-center">
+          <p className="text-sm font-medium text-foreground">No filter selected</p>
+          <p className="text-sm text-muted-foreground mt-1">
+            Select one or more tournaments (or seasons) above to see stats.
+          </p>
+        </div>
+      ) : aggregateError ? (
+        <p className="text-sm text-destructive">Failed to load stats. Check your connection and refresh.</p>
+      ) : isLoading ? (
         <p className="text-sm text-muted-foreground">Loading stats...</p>
       ) : (
         <>

@@ -13,9 +13,9 @@ public class AggregateStatsController {
 
     @GetMapping("/api/stats")
     public List<StatsDto.AggregateStatResponse> getAggregateStats(
-            @RequestParam(required = false) Long tournamentId,
-            @RequestParam(required = false) String season) {
-        return statsService.getAggregateStats(tournamentId, season);
+            @RequestParam(required = false) List<Long> tournamentIds,
+            @RequestParam(required = false) List<String> seasons) {
+        return statsService.getAggregateStats(tournamentIds, seasons);
     }
 
     @GetMapping("/api/stats/seasons")
@@ -25,9 +25,9 @@ public class AggregateStatsController {
 
     @GetMapping("/api/stats/position-breakdown")
     public List<StatsDto.PlayerPositionMinutesResponse> getPositionBreakdown(
-            @RequestParam(required = false) Long tournamentId,
-            @RequestParam(required = false) String season) {
-        return statsService.getPositionBreakdown(tournamentId, season);
+            @RequestParam(required = false) List<Long> tournamentIds,
+            @RequestParam(required = false) List<String> seasons) {
+        return statsService.getPositionBreakdown(tournamentIds, seasons);
     }
 
     @GetMapping("/api/players/{playerId}/stats")

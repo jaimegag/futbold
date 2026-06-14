@@ -218,33 +218,49 @@ public class StatsService {
     // --- Aggregate stats ---
 
     @Transactional(readOnly = true)
-    public List<StatsDto.AggregateStatResponse> getAggregateStats(Long tournamentId, String season) {
-        Integer gameDuration = null;
-        if (tournamentId != null) {
-            gameDuration = tournamentRepository.findById(tournamentId)
-                    .map(t -> t.getGameDuration())
-                    .orElse(null);
+    public List<StatsDto.AggregateStatResponse> getAggregateStats(List<Long> tournamentIds, List<String> seasons) {
+        List<Long> safeTournamentIds = tournamentIds != null ? tournamentIds : List.of();
+        List<String> safeSeasons = seasons != null ? seasons : List.of();
+
+        // Build a PER-PLAYER denominator map: playerId -> Σ(appsCount × gameDuration)
+        // Each row from findPlayerTournamentApps: [playerId, tournamentId, gameDuration, appsCount]
+        Map<Long, Long> denominatorByPlayer = new HashMap<>();
+        for (Object[] row : statRepository.findPlayerTournamentApps(safeTournamentIds, safeSeasons)) {
+            Long playerId = (Long) row[0];
+            // row[2] is gameDuration (Integer from entity field), row[3] is appsCount (Long from COUNT)
+            Object gameDurationRaw = row[2];
+            Long appsCount = (Long) row[3];
+            if (gameDurationRaw != null) {
+                long gameDuration = ((Number) gameDurationRaw).longValue();
+                if (gameDuration > 0) {
+                    denominatorByPlayer.merge(playerId, appsCount * gameDuration, Long::sum);
+                }
+            }
         }
-        final Integer gd = gameDuration;
-        return statRepository.findAggregateStats(tournamentId, season).stream()
+
+        return statRepository.findAggregateStats(safeTournamentIds, safeSeasons).stream()
                 .map(row -> {
+                    Long playerId = (Long) row[0];
                     long apps = (Long) row[2];
                     long mins = (Long) row[5];
                     Double minPerGame = apps > 0 ? (double) mins / apps : null;
-                    Double pctMinutes = (gd != null && gd > 0 && apps > 0)
-                            ? (double) mins / ((double) apps * gd) * 100.0
+                    Long denom = denominatorByPlayer.get(playerId);
+                    Double pctMinutes = (denom != null && denom > 0)
+                            ? Math.round((double) mins / denom * 100.0 * 10.0) / 10.0
                             : null;
                     return new StatsDto.AggregateStatResponse(
-                            (Long) row[0], (String) row[1], apps, (Long) row[3], (Long) row[4], mins,
+                            playerId, (String) row[1], apps, (Long) row[3], (Long) row[4], mins,
                             minPerGame != null ? Math.round(minPerGame * 10.0) / 10.0 : null,
-                            pctMinutes != null ? Math.round(pctMinutes * 10.0) / 10.0 : null);
+                            pctMinutes);
                 })
                 .collect(Collectors.toList());
     }
 
     @Transactional(readOnly = true)
-    public List<StatsDto.PlayerPositionMinutesResponse> getPositionBreakdown(Long tournamentId, String season) {
-        List<Object[]> rows = statRepository.findPositionBreakdown(tournamentId, season);
+    public List<StatsDto.PlayerPositionMinutesResponse> getPositionBreakdown(List<Long> tournamentIds, List<String> seasons) {
+        List<Long> safeTournamentIds = tournamentIds != null ? tournamentIds : List.of();
+        List<String> safeSeasons = seasons != null ? seasons : List.of();
+        List<Object[]> rows = statRepository.findPositionBreakdown(safeTournamentIds, safeSeasons);
         Map<Long, List<StatsDto.PositionMinuteResponse>> byPlayer = new LinkedHashMap<>();
         Map<Long, String> playerNames = new LinkedHashMap<>();
         for (Object[] row : rows) {

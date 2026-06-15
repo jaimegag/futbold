@@ -2,16 +2,16 @@
 gsd_state_version: 1.0
 milestone: v2.8
 milestone_name: Filters & Cloud Ops Cleanup
-status: executing
-stopped_at: Plan 44-01 complete — backend list-param endpoints + per-player weighted %Min + Testcontainers IT
-last_updated: "2026-06-14T20:58:40.839Z"
-last_activity: 2026-06-14
+status: verifying
+stopped_at: Plan 44-04 complete — Phase 44 Multi-Select Filters done; all 4/4 plans committed
+last_updated: "2026-06-15T03:27:18.575Z"
+last_activity: 2026-06-15
 progress:
   total_phases: 3
-  completed_phases: 0
+  completed_phases: 1
   total_plans: 4
-  completed_plans: 3
-  percent: 0
+  completed_plans: 4
+  percent: 33
 ---
 
 # Project State: Futbold
@@ -21,18 +21,18 @@ progress:
 See: .planning/PROJECT.md (updated 2026-06-13)
 
 **Core value:** A manager can run their entire team — roster to results — in one place, with stats flowing in automatically from SubTime CSV exports and available to players without extra work.
-**Current focus:** Phase 44 — Multi-Select Filters
+**Current focus:** Phase 44 — Multi-Select Filters (complete); ready for Phase 45 or milestone wrap
 
 ---
 
 ## Current Position
 
-Phase: 44 (Multi-Select Filters) — EXECUTING
-Plan: 4 of 4
-Status: Ready to execute
+Phase: 44 (Multi-Select Filters) — COMPLETE (4/4 plans)
+Plan: 4 of 4 — DONE
+Status: Phase complete — UAT approved
 Last activity: 2026-06-14
 
-Progress: [████████░░] 75%
+Progress: [██████████] 100%
 
 ## Open Blockers
 
@@ -52,6 +52,10 @@ Progress: [████████░░] 75%
 - JPQL list null-guard: ':param IS NULL OR ... IN :param' — service converts empty list to null before calling repository (IS EMPTY fails on @Param-bound List params)
 - AggregateStatResponse constructor order: (playerId, playerName, appearances, goals, assists, minutesPlayed, minPerGame, pctMinutes)
 - findPlayerTournamentApps returns [playerId, tournamentId, gameDuration, appsCount] for per-player weighted %Min denominator computation
+- Phase 44 plan 04 complete: PlayerTradingCard full array consumption (effectiveTournamentIds/effectiveSeasons arrays passed to API); seed-once useRef default pattern; MultiSelectDropdown in self-managed row; sorted array spread in card-stats queryKey; token discriminant preserved
+- Phase 44 plan 04 expanded scope: player-view backend list params (PlayerViewController/PlayerViewService/PlayerMatchStatRepository findByPlayerIdWithMatchFilteredMulti); PlayerMatchBreakdownDialog selection-aware (tournamentIds/seasons props from StatsPage)
+- Seed-once pattern (useRef initialised flag + useEffect): prevents re-seed on re-render; Clear empties selection correctly — established in StatsPage/CardsPage (Plan 03), now also in PlayerTradingCard (Plan 04)
+- Phase 44 complete: all 6 success criteria met — StatsPage (by-tournament + by-season), CardsPage filter bar, PlayerTradingCard (self-managed + controlled), PlayerMatchBreakdownDialog all multi-select aware
 - Phase 43 complete: scripts/csv-cleanup.sh (Bash + awk/sed) strips trailing empty fields + emits blank separator rows
 - Phase 42 complete: scripts/db-export.sh + scripts/db-import.sh for Railway → Cloud SQL migration
 
@@ -59,6 +63,6 @@ Progress: [████████░░] 75%
 
 ## Session Continuity
 
-Last session: 2026-06-14T20:58:40.831Z
-Stopped at: Plan 44-01 complete — backend list-param endpoints + per-player weighted %Min + Testcontainers IT
-Resume with: /gsd:execute-phase 44 (Plan 02 — MultiSelectDropdown component + frontend wiring)
+Last session: 2026-06-14T22:30:00Z
+Stopped at: Plan 44-04 complete — Phase 44 Multi-Select Filters done; all 4/4 plans committed
+Resume with: /gsd:complete-milestone or /gsd:execute-phase 45 (Cloud Run Cost & Config)

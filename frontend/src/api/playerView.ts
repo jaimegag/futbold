@@ -4,14 +4,11 @@ import { handleResponse } from './client';
 const BASE = `${API_BASE}/api/player`;
 
 export const playerViewApi = {
-  getStats: (token: string, params?: { tournamentId?: number; season?: string }) => {
-    const query = params
-      ? new URLSearchParams(
-          Object.entries(params)
-            .filter(([, v]) => v != null)
-            .map(([k, v]) => [k, String(v)])
-        ).toString()
-      : '';
+  getStats: (token: string, params?: { tournamentIds?: string[]; seasons?: string[] }) => {
+    const qs = new URLSearchParams();
+    params?.tournamentIds?.forEach(id => qs.append('tournamentIds', id));
+    params?.seasons?.forEach(s => qs.append('seasons', s));
+    const query = qs.toString();
     return fetch(`${BASE}/${token}/stats${query ? '?' + query : ''}`, { credentials: 'include' }).then(r =>
       handleResponse<StatsResponse>(r)
     );
@@ -28,14 +25,11 @@ export const playerViewApi = {
     fetch(`${API_BASE}/api/player/${playerId}/token`, { credentials: 'include' }).then(r =>
       r.status === 404 ? null : handleResponse<TokenResponse>(r)
     ),
-  getManagerStats: (playerId: number, params?: { tournamentId?: number; season?: string }) => {
-    const query = params
-      ? new URLSearchParams(
-          Object.entries(params)
-            .filter(([, v]) => v != null)
-            .map(([k, v]) => [k, String(v)])
-        ).toString()
-      : '';
+  getManagerStats: (playerId: number, params?: { tournamentIds?: string[]; seasons?: string[] }) => {
+    const qs = new URLSearchParams();
+    params?.tournamentIds?.forEach(id => qs.append('tournamentIds', id));
+    params?.seasons?.forEach(s => qs.append('seasons', s));
+    const query = qs.toString();
     return fetch(`${API_BASE}/api/players/${playerId}/view/stats${query ? '?' + query : ''}`, { credentials: 'include' })
       .then(r => handleResponse<StatsResponse>(r));
   },

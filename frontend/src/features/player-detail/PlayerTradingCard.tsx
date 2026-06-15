@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { initials } from '@/features/roster/PlayerAvatar';
 import { playerViewApi } from '@/api/playerView';
@@ -63,26 +63,44 @@ export function PlayerTradingCard({
 
   const sortedSeasons = [...seasons].sort((a, b) => b.localeCompare(a));
 
+  // Seed the default selection exactly once when options first load (self-managed / uncontrolled mode).
+  // After seeding, raw selection state is the source of truth — "Clear" empties it.
+  const seededTournaments = useRef(false);
+  useEffect(() => {
+    if (!isControlled && !seededTournaments.current && tournaments.length > 0) {
+      setSelectedTournamentIds([String(tournaments[0].id)]);
+      seededTournaments.current = true;
+    }
+  }, [isControlled, tournaments]);
+
+  const seededSeasons = useRef(false);
+  useEffect(() => {
+    if (!isControlled && !seededSeasons.current && sortedSeasons.length > 0) {
+      setSelectedSeasons([sortedSeasons[0]]);
+      seededSeasons.current = true;
+    }
+  }, [isControlled, sortedSeasons]);
+
   // Controlled: use parent-provided arrays (may be empty — honours "no filter" / selection state)
-  // Uncontrolled: apply local defaults (first season / first tournament)
+  // Uncontrolled: use seeded raw selection state (starts at default, supports clear and multi-add)
   const effectiveTournamentIds = isControlled
     ? (controlledTournamentIds ?? [])
-    : (selectedTournamentIds.length > 0 ? selectedTournamentIds : tournaments.length > 0 ? [String(tournaments[0].id)] : []);
+    : selectedTournamentIds;
   const effectiveSeasons = isControlled
     ? (controlledSeasons ?? [])
-    : (selectedSeasons.length > 0 ? selectedSeasons : sortedSeasons.length > 0 ? [sortedSeasons[0]] : []);
+    : selectedSeasons;
 
   const isEmptySelection =
     (activeTab === 'by-tournament' && effectiveTournamentIds.length === 0) ||
     (activeTab === 'by-season' && effectiveSeasons.length === 0);
 
-  // For the single-value player view API (token-based), use the first selected value
+  // Build list params for the player-view stats API — pass ALL selected values
   const filterParams = {
-    tournamentId: activeTab === 'by-tournament' && effectiveTournamentIds.length > 0
-      ? Number(effectiveTournamentIds[0])
+    tournamentIds: activeTab === 'by-tournament' && effectiveTournamentIds.length > 0
+      ? effectiveTournamentIds
       : undefined,
-    season: activeTab === 'by-season' && effectiveSeasons.length > 0
-      ? effectiveSeasons[0]
+    seasons: activeTab === 'by-season' && effectiveSeasons.length > 0
+      ? effectiveSeasons
       : undefined,
   };
 

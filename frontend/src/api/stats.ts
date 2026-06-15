@@ -33,8 +33,13 @@ export const statsApi = {
   getSeasons: (): Promise<string[]> =>
     fetch(`${BASE}/stats/seasons`, { credentials: 'include' }).then(r => handleResponse<string[]>(r)),
 
-  getPlayerStatBreakdown: (playerId: number): Promise<MatchBreakdownRow[]> =>
-    fetch(`${BASE}/players/${playerId}/stats`, { credentials: 'include' }).then(r => handleResponse<MatchBreakdownRow[]>(r)),
+  getPlayerStatBreakdown: (playerId: number, params?: { tournamentIds?: string[]; seasons?: string[] }): Promise<MatchBreakdownRow[]> => {
+    const qs = new URLSearchParams();
+    params?.tournamentIds?.forEach(id => qs.append('tournamentIds', id));
+    params?.seasons?.forEach(s => qs.append('seasons', s));
+    const query = qs.toString();
+    return fetch(`${BASE}/players/${playerId}/stats${query ? '?' + query : ''}`, { credentials: 'include' }).then(r => handleResponse<MatchBreakdownRow[]>(r));
+  },
 
   getPositionBreakdown: (params?: PositionBreakdownParams): Promise<PlayerPositionBreakdown[]> => {
     const qs = new URLSearchParams();

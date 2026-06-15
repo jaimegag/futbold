@@ -179,6 +179,8 @@ export function StatsPage() {
         onOpenChange={open => {
           if (!open) setBreakdownPlayer(null);
         }}
+        tournamentIds={tab === 'by-tournament' ? selectedTournamentIds : undefined}
+        seasons={tab === 'by-season' ? selectedSeasons : undefined}
       />
     </div>
   );

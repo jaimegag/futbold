@@ -14,6 +14,8 @@ interface PlayerMatchBreakdownDialogProps {
   playerName: string;
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  tournamentIds?: string[];
+  seasons?: string[];
 }
 
 export function PlayerMatchBreakdownDialog({
@@ -21,10 +23,21 @@ export function PlayerMatchBreakdownDialog({
   playerName,
   open,
   onOpenChange,
+  tournamentIds,
+  seasons,
 }: PlayerMatchBreakdownDialogProps) {
+  const filterParams = (tournamentIds?.length || seasons?.length)
+    ? { tournamentIds, seasons }
+    : undefined;
+
   const { data = [], isLoading } = useQuery({
-    queryKey: ['player-stats', playerId],
-    queryFn: () => statsApi.getPlayerStatBreakdown(playerId!),
+    queryKey: [
+      'player-stats',
+      playerId,
+      ...(tournamentIds ? [...tournamentIds].sort() : []),
+      ...(seasons ? [...seasons].sort() : []),
+    ],
+    queryFn: () => statsApi.getPlayerStatBreakdown(playerId!, filterParams),
     enabled: open && playerId != null,
   });
 

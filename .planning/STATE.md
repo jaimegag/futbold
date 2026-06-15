@@ -2,9 +2,9 @@
 gsd_state_version: 1.0
 milestone: v2.8
 milestone_name: Filters & Cloud Ops Cleanup
-status: verifying
-stopped_at: Plan 44-04 complete — Phase 44 Multi-Select Filters done; all 4/4 plans committed
-last_updated: "2026-06-15T03:27:18.575Z"
+status: ready_to_plan
+stopped_at: Phase 44 complete (4/4) — ready to discuss Phase 45
+last_updated: 2026-06-15T23:10:02.348Z
 last_activity: 2026-06-15
 progress:
   total_phases: 3
@@ -21,16 +21,16 @@ progress:
 See: .planning/PROJECT.md (updated 2026-06-13)
 
 **Core value:** A manager can run their entire team — roster to results — in one place, with stats flowing in automatically from SubTime CSV exports and available to players without extra work.
-**Current focus:** Phase 44 — Multi-Select Filters (complete); ready for Phase 45 or milestone wrap
+**Current focus:** Phase 45 — cloud run cost & config
 
 ---
 
 ## Current Position
 
-Phase: 44 (Multi-Select Filters) — COMPLETE (4/4 plans)
-Plan: 4 of 4 — DONE
-Status: Phase complete — UAT approved
-Last activity: 2026-06-14
+Phase: 45
+Plan: Not started
+Status: Ready to plan
+Last activity: 2026-06-15
 
 Progress: [██████████] 100%
 

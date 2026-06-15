@@ -3,8 +3,10 @@ package com.futbold.playerview;
 import com.futbold.player.Player;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
 
@@ -65,6 +67,9 @@ public class PlayerViewController {
             @RequestParam(required = false) List<String> seasons,
             HttpServletRequest request) {
         Player player = (Player) request.getAttribute("resolvedPlayer");
+        if (player == null) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Player token not found");
+        }
         return playerViewService.getPlayerStats(player, tournamentIds, seasons);
     }
 
@@ -73,6 +78,9 @@ public class PlayerViewController {
             @PathVariable String token,
             HttpServletRequest request) {
         Player player = (Player) request.getAttribute("resolvedPlayer");
+        if (player == null) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Player token not found");
+        }
         return playerViewService.getMatchHistory(player);
     }
 }

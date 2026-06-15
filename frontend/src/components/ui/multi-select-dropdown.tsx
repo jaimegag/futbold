@@ -122,6 +122,7 @@ export function MultiSelectDropdown({
                 <label
                   htmlFor={option.value}
                   className="cursor-pointer text-sm"
+                  onClick={e => e.stopPropagation()}
                 >
                   {option.label}
                 </label>

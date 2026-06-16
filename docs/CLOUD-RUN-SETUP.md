@@ -1,0 +1,281 @@
+# GCP Cloud Run Setup Runbook
+
+This runbook documents every manual step required to provision Futbold on GCP Cloud Run from scratch and covers ongoing operations and rotation procedures. All commands are exact — do not paraphrase or abbreviate.
+
+**Fixed identifiers** used throughout:
+- Project: `example-project-000000`
+- Region: `us-central1`
+- Cloud SQL instance: `futbold-db`
+- Cloud SQL database/user: `futbold`
+- Artifact Registry repo: `futbold`
+- Docker host: `us-central1-docker.pkg.dev`
+- Runtime service account: `futbold-runtime`
+- Deployer service account: `futbold-deployer`
+
+---
+
+## Part A — One-Time Bootstrap
+
+### A-1. Authenticate and configure gcloud
+
+Run these four commands in order before doing anything else:
+
+```bash
+gcloud auth login
+gcloud auth application-default login
+gcloud auth application-default set-quota-project example-project-000000
+gcloud config set project example-project-000000
+```
+
+The `set-quota-project` step is required if you have multiple GCP projects — it routes quota billing for Application Default Credentials to `example-project-000000`.
+
+### A-2. Run the bootstrap script
+
+```bash
+bash scripts/bootstrap-gcp.sh
+```
+
+The script performs all infrastructure provisioning in a single run (idempotent re-runs are safe for most steps):
+
+| Step | What it does |
+|------|-------------|
+| APIs | Enables Cloud Run, Artifact Registry, Cloud SQL Admin, Secret Manager, IAM, IAM Credentials, Cloud Resource Manager |
+| Service accounts | Creates `futbold-runtime` (Cloud Run runtime) and `futbold-deployer` (GitHub Actions CI/CD) |
+| Runtime SA IAM | Grants `roles/cloudsql.client` and `roles/secretmanager.secretAccessor` at project level |
+| Deployer SA IAM | Grants `roles/artifactregistry.writer` and `roles/run.developer` at project level; `roles/iam.serviceAccountTokenCreator` (self-impersonation for WIF token exchange); `roles/iam.serviceAccountUser` on the runtime SA |
+| WIF | Creates WIF pool `github-pool` and OIDC provider `github-provider`, restricted to attribute `attribute.repository == 'jaimegag/futbold'`; binds deployer SA to the pool |
+| Artifact Registry | Creates Docker repository `futbold` in `us-central1` |
+| Cloud SQL | Creates instance `futbold-db` (Postgres 16, `db-f1-micro`, `--edition=ENTERPRISE`, region `us-central1`) |
+
+**Important:** GCP now requires `--edition=ENTERPRISE` for all new `db-f1-micro` Postgres 16 instances (enforced since late 2024). Without this flag the instance creation will fail.
+
+After the script finishes it prints a reminder to verify domain ownership in Google Search Console. **Start domain verification immediately** — DNS TXT propagation can take up to 48 hours.
+
+### A-3. Create the Cloud SQL database and user
+
+The bootstrap script does not write any credentials. Create the database and user via gcloud sql admin commands:
+
+```bash
+# Generate a strong random password (44 characters)
+openssl rand -base64 32
+
+# Create the database user (you will be prompted for the password — paste the openssl output)
+gcloud sql users create futbold \
+  --instance=futbold-db \
+  --project=example-project-000000
+
+# Create the database
+gcloud sql databases create futbold \
+  --instance=futbold-db \
+  --project=example-project-000000
+```
+
+**Record the generated password out-of-band** (password manager or secure notes) — you will need it in the next step to populate the `DATABASE_JDBC_URL` secret. No explicit `GRANT` step is required; the `gcloud sql users create` command provisions the user with the necessary permissions and the app works without additional SQL grants (confirmed via ground truth in Phase 36).
+
+**Do NOT** use `gcloud sql connect` + `CREATE DATABASE`/`CREATE USER`/`GRANT` SQL — the gcloud admin commands above are the real mechanism used to provision this instance.
+
+### A-4. Populate Secret Manager
+
+Create and populate each required secret. Repeat the template for every secret in the list:
+
+```bash
+# Create the secret (once per secret name)
+gcloud secrets create <NAME> \
+  --replication-policy=automatic \
+  --project=example-project-000000
+
+# Add the first version
+echo -n '<value>' | gcloud secrets versions add <NAME> --data-file=-
+```
+
+Required secrets:
+
+| Secret name | Value |
+|-------------|-------|
+| `DATABASE_JDBC_URL` | Full JDBC URL with Cloud SQL Auth Proxy unix-socket path, e.g. `jdbc:postgresql:///<database>?cloudSqlInstance=example-project-000000:us-central1:futbold-db&socketFactory=com.google.cloud.sql.postgres.SocketFactory&user=futbold&password=<generated-password>` |
+| `ALLOWED_ORIGIN` | Frontend custom domain (e.g. `https://riverbendfc.futbold.example-project-000000.co`) |
+| `MANAGER_USERNAME` | Manager login username |
+| `MANAGER_PASSWORD` | Manager login password (plaintext, stored as `{noop}`-prefixed via Spring Security) |
+| `R2_ACCOUNT_ID` | Cloudflare R2 account ID (optional; see `docs/CLOUDFLARE-R2-SETUP.md`) |
+| `R2_ACCESS_KEY_ID` | Cloudflare R2 access key (optional) |
+| `R2_SECRET_ACCESS_KEY` | Cloudflare R2 secret key (optional) |
+| `R2_BUCKET_NAME` | Cloudflare R2 bucket name (optional) |
+| `R2_PUBLIC_URL` | Cloudflare R2 public base URL (optional) |
+
+> **Version pin:** The deploy script reads `DATABASE_JDBC_URL` pinned to version `:1` (`DATABASE_JDBC_URL=DATABASE_JDBC_URL:1`). If you need to rotate the database password (see Part C-1), the new secret version number must be updated in `scripts/deploy-cloudrun.sh` and `.github/workflows/ci-cloudrun.yml`.
+
+### A-5. Configure Docker for Artifact Registry
+
+Run this once before the first image push. It configures Docker to authenticate against the Artifact Registry host:
+
+```bash
+gcloud auth configure-docker us-central1-docker.pkg.dev
+```
+
+Without this step, `docker push` to `us-central1-docker.pkg.dev` will fail with an authorization error.
+
+Also make sure Docker Desktop is running before any image build or push commands.
+
+### A-6. Map custom domains
+
+Map both Cloud Run services to custom domains (requires domain ownership verified in A-2):
+
+```bash
+# Backend
+gcloud beta run domain-mappings create \
+  --service=futbold-backend \
+  --domain=api.<your-domain> \
+  --region=us-central1 \
+  --project=example-project-000000
+
+# Frontend
+gcloud beta run domain-mappings create \
+  --service=futbold-frontend \
+  --domain=<your-domain> \
+  --region=us-central1 \
+  --project=example-project-000000
+```
+
+GCP will provide DNS records (CNAME or A) to add at your registrar. Add them and wait for propagation.
+
+> **gcloud beta component:** If `gcloud beta` is not installed, run `gcloud components install beta --quiet`.
+
+### A-7. First deploy
+
+Export team branding variables, then run the deploy script:
+
+```bash
+export VITE_TEAM_NAME="My Team Name"
+export VITE_TEAM_LOGO_URL="https://example.com/logo.png"
+bash scripts/deploy-cloudrun.sh
+```
+
+The script builds and pushes Docker images for both the backend and frontend, then deploys both Cloud Run services with the canonical flags (service account, Cloud SQL instance connection, `--set-secrets`, `--port=80` for the frontend, `--cpu-boost` for the backend).
+
+Both services are deployed at `--min-instances=0` (scale-to-zero). For the cost analysis and rationale behind this decision, see [docs/CLOUD-RUN-COST.md](./CLOUD-RUN-COST.md).
+
+After the first deploy, subsequent deploys can use the `ci-cloudrun.yml` GitHub Actions workflow (`workflow_dispatch`). The workflow authenticates via Workload Identity Federation (no long-lived service account keys stored in GitHub), builds and pushes images, and deploys both services.
+
+---
+
+## Part B — Ongoing Operations
+
+### B-1. Deploying a new version
+
+**Option 1 — GitHub Actions (preferred for routine deploys):**
+
+Go to GitHub → Actions → "Cloud Run CI/CD" → Run workflow. The `workflow_dispatch` trigger builds images using the `vars.VITE_TEAM_NAME` and `vars.VITE_TEAM_LOGO_URL` repository variables, then deploys both services.
+
+**Option 2 — Local script:**
+
+```bash
+export VITE_TEAM_NAME="My Team Name"
+export VITE_TEAM_LOGO_URL="https://example.com/logo.png"
+bash scripts/deploy-cloudrun.sh
+```
+
+### B-2. Viewing logs
+
+```bash
+# Backend service logs
+gcloud run services logs read futbold-backend \
+  --limit 100 \
+  --region us-central1 \
+  --project example-project-000000
+
+# Frontend service logs
+gcloud run services logs read futbold-frontend \
+  --limit 100 \
+  --region us-central1 \
+  --project example-project-000000
+```
+
+### B-3. Checking service status
+
+```bash
+gcloud run services list \
+  --region=us-central1 \
+  --project=example-project-000000
+```
+
+---
+
+## Part C — Rotation Procedures
+
+### C-1. Rotate Cloud SQL user password (futbold DB user)
+
+The Cloud SQL `futbold` user password is used inside the `DATABASE_JDBC_URL` secret. Rotation requires three steps: generate a new password, apply it at Cloud SQL, and push the new JDBC URL to Secret Manager.
+
+**Step 1: Generate a new password:**
+
+```bash
+openssl rand -base64 32
+```
+
+Record the new password in your password manager.
+
+**Step 2: Apply the new password to the Cloud SQL user:**
+
+```bash
+gcloud sql users set-password futbold \
+  --instance=futbold-db \
+  --password=<new-generated-password> \
+  --project=example-project-000000
+```
+
+**Step 3: Push an updated `DATABASE_JDBC_URL` secret version:**
+
+Construct the new JDBC URL with the updated password, then add it as a new Secret Manager version:
+
+```bash
+echo -n 'jdbc:postgresql:///<database>?cloudSqlInstance=example-project-000000:us-central1:futbold-db&socketFactory=com.google.cloud.sql.postgres.SocketFactory&user=futbold&password=<new-generated-password>' \
+  | gcloud secrets versions add DATABASE_JDBC_URL --data-file=-
+```
+
+**Step 4: Update the version pin:**
+
+The deploy script pins `DATABASE_JDBC_URL` to version `:1`. After adding a new version, update the pin in `scripts/deploy-cloudrun.sh` (and the corresponding `--set-secrets` line in `.github/workflows/ci-cloudrun.yml`) from `:1` to the new version number, then redeploy:
+
+```bash
+bash scripts/deploy-cloudrun.sh
+```
+
+### C-2. Rotate manager/admin password
+
+The manager password is a **human-chosen strong passphrase** — not an `openssl rand` hex string. It is typed by a human at the application login screen, so a random binary string is impractical. The operator chooses a strong passphrase and records it in their password manager. **The actual secret value is NEVER written into this repo or any documentation.**
+
+**Step 1: Push the new password to Secret Manager:**
+
+```bash
+echo -n '<your-new-passphrase>' | gcloud secrets versions add MANAGER_PASSWORD --data-file=-
+```
+
+The deploy script reads `MANAGER_PASSWORD:latest` — the new version will be picked up on the next deploy automatically.
+
+**Step 2: Redeploy to roll a fresh revision:**
+
+```bash
+# Option A — local script
+export VITE_TEAM_NAME="My Team Name"
+export VITE_TEAM_LOGO_URL="https://example.com/logo.png"
+bash scripts/deploy-cloudrun.sh
+
+# Option B — trigger GitHub Actions workflow
+# Go to GitHub → Actions → "Cloud Run CI/CD" → Run workflow
+```
+
+A fresh Cloud Run revision is created that reads `MANAGER_PASSWORD:latest`. Re-running the deploy script (or the GitHub Actions workflow) is the canonical rotation pickup path — no separate `run services update` command is needed.
+
+---
+
+## Troubleshooting
+
+| Symptom | Cause | Fix |
+|---------|-------|-----|
+| `command not found: gcloud` | gcloud SDK not on PATH | Add the SDK `bin/` to `$PATH`, e.g. `export PATH="$HOME/google-cloud-sdk/bin:$PATH"`, or reinstall via https://cloud.google.com/sdk/docs/install |
+| Cloud SQL instance creation fails — "edition not supported" or "tier requires ENTERPRISE" | `db-f1-micro` on Postgres 16 requires `--edition=ENTERPRISE` (GCP enforcement since late 2024) | `bootstrap-gcp.sh` already includes `--edition=ENTERPRISE`; if running the command manually, add that flag |
+| `gcloud beta` not installed | gcloud beta component not present | Run `gcloud components install beta --quiet` |
+| `docker push` fails with unauthorized | Docker not configured for Artifact Registry | Run `gcloud auth configure-docker us-central1-docker.pkg.dev` (step A-5) |
+| `docker push` fails with HTTP 500 or "daemon not running" | Docker Desktop not running | Start Docker Desktop and wait for it to be ready, then retry |
+| Cloud Run frontend returns 503 / health check fails | `--port=80` missing from frontend deploy | The deploy script already sets `--port=80` for the frontend. Verify it is present in any manual `gcloud run deploy` call — Cloud Run defaults to 8080 and nginx listens on 80 |
+| First request after idle takes 5–15 seconds | JVM cold start (scale-to-zero) | Expected — `--cpu-boost` accelerates startup but does not eliminate cold-start latency. See [docs/CLOUD-RUN-COST.md](./CLOUD-RUN-COST.md) for the cost analysis if you want to evaluate `min-instances=1` |

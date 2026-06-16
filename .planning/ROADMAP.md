@@ -284,7 +284,8 @@ See `.planning/milestones/v2.7-phases/` for full phase details.
   1. A written cost breakdown exists comparing min-instances=0 and min-instances=1 for the backend Cloud Run service, covering CPU/memory always-on cost vs request-based billing
   2. If the re-estimate is acceptable, deploy-cloudrun.sh and ci-cloudrun.yml both include min-instances=1 for the backend service
   3. The final decision (chosen setting and rationale) is recorded in a reference doc for future ops work
-**Plans**: TBD
+**Plans**: 1 plan
+- [ ] 45-01-PLAN.md — Write docs/CLOUD-RUN-COST.md cost re-estimate (min=0 vs min=1) + record scale-to-0 decision; verify deploy files unchanged
 
 ### Phase 46: GCP Docs & Ops Recordkeeping
 **Goal**: A developer following docs/CLOUD-RUN-SETUP.md can complete a fresh GCP Cloud Run setup without referencing external sources or recalling undocumented steps; the admin password rotation procedure is captured for repeatability
@@ -348,7 +349,7 @@ See `.planning/milestones/v2.7-phases/` for full phase details.
 | 42 — DB Data Migration | 2/2 | ✓ Complete | 2026-06-12 |
 | 43 — CSV Cleanup | 1/1 | ✓ Complete | 2026-06-12 |
 | 44 — Multi-Select Filters | 4/4 | Complete    | 2026-06-15 |
-| 45 — Cloud Run Cost & Config | 0/TBD | Not started | - |
+| 45 — Cloud Run Cost & Config | 0/1 | Not started | - |
 | 46 — GCP Docs & Ops Recordkeeping | 0/TBD | Not started | - |
 
 ---

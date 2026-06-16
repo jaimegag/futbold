@@ -253,7 +253,7 @@ See `.planning/milestones/v2.7-phases/` for full phase details.
 ## v2.8 Filters & Cloud Ops Cleanup
 
 - [x] **Phase 44: Multi-Select Filters** - Multi-select filtering across Stats By Tournament, Stats By Season, Cards filter bar, and Player detail card with combined aggregated totals (completed 2026-06-15)
-- [ ] **Phase 45: Cloud Run Cost & Config** - Re-estimate Cloud Run monthly cost at scale-to-0 vs min-instances=1 and apply decision to deploy scripts
+- [x] **Phase 45: Cloud Run Cost & Config** - Re-estimate Cloud Run monthly cost at scale-to-0 vs min-instances=1 and apply decision to deploy scripts (completed 2026-06-16)
 - [ ] **Phase 46: GCP Docs & Ops Recordkeeping** - Extract Cloud Run setup into standalone doc, backfill missing gcloud commands, verify CREATE DATABASE step, and record admin password rotation procedure
 
 ## Phase Details
@@ -285,7 +285,7 @@ See `.planning/milestones/v2.7-phases/` for full phase details.
   2. If the re-estimate is acceptable, deploy-cloudrun.sh and ci-cloudrun.yml both include min-instances=1 for the backend service
   3. The final decision (chosen setting and rationale) is recorded in a reference doc for future ops work
 **Plans**: 1 plan
-- [ ] 45-01-PLAN.md — Write docs/CLOUD-RUN-COST.md cost re-estimate (min=0 vs min=1) + record scale-to-0 decision; verify deploy files unchanged
+- [x] 45-01-PLAN.md — Write docs/CLOUD-RUN-COST.md cost re-estimate (min=0 vs min=1) + record scale-to-0 decision; verify deploy files unchanged
 
 ### Phase 46: GCP Docs & Ops Recordkeeping
 **Goal**: A developer following docs/CLOUD-RUN-SETUP.md can complete a fresh GCP Cloud Run setup without referencing external sources or recalling undocumented steps; the admin password rotation procedure is captured for repeatability
@@ -349,7 +349,7 @@ See `.planning/milestones/v2.7-phases/` for full phase details.
 | 42 — DB Data Migration | 2/2 | ✓ Complete | 2026-06-12 |
 | 43 — CSV Cleanup | 1/1 | ✓ Complete | 2026-06-12 |
 | 44 — Multi-Select Filters | 4/4 | Complete    | 2026-06-15 |
-| 45 — Cloud Run Cost & Config | 0/1 | Not started | - |
+| 45 — Cloud Run Cost & Config | 1/1 | Complete   | 2026-06-16 |
 | 46 — GCP Docs & Ops Recordkeeping | 0/TBD | Not started | - |
 
 ---

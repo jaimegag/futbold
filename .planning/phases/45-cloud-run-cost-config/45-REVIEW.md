@@ -10,7 +10,8 @@ findings:
   warning: 3
   info: 2
   total: 5
-status: issues_found
+status: resolved
+resolution: All 3 warnings + 2 info items fixed in docs/CLOUD-RUN-COST.md (WR-01 $45.43→$45.97, WR-02 concurrency/CPU reworded as implicit defaults, WR-03 Scenario A aligned to 30.4-day basis, IN-01 "accessed"→"consulted", IN-02 Scenario C vCPU parity).
 ---
 
 # Phase 45: Code Review Report

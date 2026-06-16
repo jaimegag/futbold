@@ -46,7 +46,7 @@ Free tier applies per billing account per month (resets monthly). It applies in 
 | GiB-seconds | 360,000 | 450,000 |
 | Requests | 2,000,000 | 2,000,000 |
 
-**Caveat:** The exact instance-based free-tier amounts (240,000 vCPU-sec / 450,000 GiB-sec) are sourced from training data and one search result. They have not been independently confirmed against the live pricing page at the time of writing. Even in the worst case — if the instance-based free tier is the same shared bucket as request-based (180,000 vCPU-sec / 360,000 GiB-sec) — the always-on cost rises to approximately $45.43/mo. The decision is unchanged either way.
+**Caveat:** The exact instance-based free-tier amounts (240,000 vCPU-sec / 450,000 GiB-sec) are sourced from training data and one search result. They have not been independently confirmed against the live pricing page at the time of writing. Even in the worst case — if the instance-based free tier is the same shared bucket as request-based (180,000 vCPU-sec / 360,000 GiB-sec) — the always-on cost rises to approximately $45.97/mo (gross $49.93 − shared credit $3.24 CPU − $0.72 memory). The decision is unchanged either way.
 
 **Shared pool:** Both the backend and frontend services draw from the same per-billing-account free-tier pool. Calculations below assume the backend has full access to its free-tier bucket (conservative toward always-warm cost).
 
@@ -56,13 +56,13 @@ Free tier applies per billing account per month (resets monthly). It applies in 
 
 With `--cpu-boost` and `--min-instances=0`: CPU and memory are billed only during request processing. The instance scales to zero when idle.
 
-**Traffic assumption:** ~50 requests/day, avg 500 ms request duration = 775 active CPU-seconds/month.
+**Traffic assumption:** ~50 requests/day, avg 500 ms request duration ≈ 760 active CPU-seconds/month (30.4-day month basis, matching Scenario B).
 
 | Dimension | Monthly Usage | Free Tier Bucket | Billable After Free | Rate | Cost |
 |-----------|--------------|------------------|--------------------|----|------|
-| vCPU-seconds | 775 vCPU-sec | 180,000 vCPU-sec | 0 | $0.000024 | $0.00 |
-| GiB-seconds | 388 GiB-sec (775 sec × 0.5 GiB) | 360,000 GiB-sec | 0 | $0.0000025 | $0.00 |
-| Requests | ~1,550/mo | 2,000,000 | 0 | $0.40/M | $0.00 |
+| vCPU-seconds | 760 vCPU-sec | 180,000 vCPU-sec | 0 | $0.000024 | $0.00 |
+| GiB-seconds | 380 GiB-sec (760 sec × 0.5 GiB) | 360,000 GiB-sec | 0 | $0.0000025 | $0.00 |
+| Requests | ~1,520/mo | 2,000,000 | 0 | $0.40/M | $0.00 |
 | **Total** | | | | | **~$0.00/mo** |
 
 **Always-on CPU/memory cost:** $0.00 — no CPU or memory is billed between requests under scale-to-zero. The entire monthly usage fits inside the free tier with substantial headroom.
@@ -98,7 +98,7 @@ Frontend config: 1 vCPU, 128 Mi RAM, static nginx server. This scenario is inclu
 
 | Dimension | Monthly Usage | Free Tier (instance-based) | Billable | Rate | Cost |
 |-----------|--------------|---------------------------|---------|------|------|
-| vCPU-seconds | 2,628,000 vCPU-sec | 240,000 | 2,388,000 | $0.000018 | $42.98 |
+| vCPU-seconds | 2,628,000 vCPU-sec (2,628,000 × 1 vCPU) | 240,000 | 2,388,000 | $0.000018 | $42.98 |
 | GiB-seconds | 328,500 GiB-sec (2,628,000 × 0.125 GiB) | 450,000 | 0 | $0.0000020 | $0.00 |
 | **Total** | | | | | **~$43.00/mo** |
 
@@ -130,12 +130,12 @@ with:
 --no-cpu-throttling \
 ```
 
-All other flags (`--memory=512Mi`, CPU=1, concurrency=80, `--max-instances=1`) remain unchanged. Both files must be changed in sync — a mismatch means CI silently reverts the change on the next `workflow_dispatch` run.
+All other settings remain unchanged: the explicit flags `--memory=512Mi` and `--max-instances=1` stay as-is, and the implicit Cloud Run defaults (CPU=1 and concurrency=80) continue to apply — neither is set as an explicit flag in the deploy files. Both files must be changed in sync — a mismatch means CI silently reverts the change on the next `workflow_dispatch` run.
 
 ---
 
 ## 8. Pricing Source
 
-- **Primary:** [cloud.google.com/run/pricing](https://cloud.google.com/run/pricing) — accessed 2026-06-16. Note: the official pricing page was inaccessible in full via automated fetch; rates were cross-verified across multiple secondary sources citing official GCP documentation.
+- **Primary:** [cloud.google.com/run/pricing](https://cloud.google.com/run/pricing) — consulted 2026-06-16 (the official pricing page was inaccessible in full via automated fetch; rates were cross-verified across multiple secondary sources citing official GCP documentation).
 - **Cross-verification:** [cloud.google.com/blog/products/serverless/cloud-run-gets-always-on-cpu-allocation](https://cloud.google.com/blog/products/serverless/cloud-run-gets-always-on-cpu-allocation) (official Google announcement blog) confirmed instance-based rates are 25% lower for vCPU-seconds and 20% lower for GiB-seconds vs request-based, and that the free tier still applies to instance-based billing.
 - **Billing model definitions:** [cloud.google.com/run/docs/configuring/billing-settings](https://cloud.google.com/run/docs/configuring/billing-settings) — confirmed `--no-cpu-throttling` flag, 512 MiB memory minimum for instance-based billing, and flag behavior.

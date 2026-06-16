@@ -298,7 +298,8 @@ See `.planning/milestones/v2.7-phases/` for full phase details.
   4. The doc includes the gcloud auth configure-docker step required before running deploy-cloudrun.sh
   5. The CREATE DATABASE instruction reflects the actual mechanism used (manual gcloud sql databases create or Flyway-managed) and is verified against live Cloud SQL behavior
   6. The admin (manager) password rotation procedure for Cloud Run is recorded with exact steps so it can be repeated without guesswork
-**Plans**: TBD
+**Plans**: 1 plan
+- [ ] 46-01-PLAN.md — Write docs/CLOUD-RUN-SETUP.md standalone runbook (corrected gcloud-sql DB creation, auth/config order, configure-docker, both password rotations, cost cross-link) + replace backend/README.md GCP section with one-line pointer
 
 ## Progress
 
@@ -350,7 +351,7 @@ See `.planning/milestones/v2.7-phases/` for full phase details.
 | 43 — CSV Cleanup | 1/1 | ✓ Complete | 2026-06-12 |
 | 44 — Multi-Select Filters | 4/4 | Complete    | 2026-06-15 |
 | 45 — Cloud Run Cost & Config | 1/1 | Complete    | 2026-06-16 |
-| 46 — GCP Docs & Ops Recordkeeping | 0/TBD | Not started | - |
+| 46 — GCP Docs & Ops Recordkeeping | 0/1 | Planned | - |
 
 ---
 *Roadmap created: 2026-02-27*

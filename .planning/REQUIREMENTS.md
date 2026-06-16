@@ -17,9 +17,9 @@
 
 ### Cloud Run Cost & Config
 
-- [ ] **RUN-01**: A documented cost re-estimate compares monthly Cloud Run cost at `min-instances=0` vs `min-instances=1`, broken down by billing dimension (always-on CPU/memory vs request-based)
-- [ ] **RUN-02**: If the re-estimate is acceptable, `min-instances=1` is set for the backend service in `deploy-cloudrun.sh` and `ci-cloudrun.yml`, eliminating scale-to-0 cold starts
-- [ ] **RUN-03**: The cost estimate and the final min-instances decision are recorded in a doc for future reference
+- [x] **RUN-01**: A documented cost re-estimate compares monthly Cloud Run cost at `min-instances=0` vs `min-instances=1`, broken down by billing dimension (always-on CPU/memory vs request-based)
+- [x] **RUN-02**: If the re-estimate is acceptable, `min-instances=1` is set for the backend service in `deploy-cloudrun.sh` and `ci-cloudrun.yml`, eliminating scale-to-0 cold starts
+- [x] **RUN-03**: The cost estimate and the final min-instances decision are recorded in a doc for future reference
 
 ### Deployment Docs
 
@@ -58,9 +58,9 @@
 | FILT-04 | Phase 44 | Complete |
 | FILT-05 | Phase 44 | Complete |
 | FILT-06 | Phase 44 | Complete |
-| RUN-01 | Phase 45 | Pending |
-| RUN-02 | Phase 45 | Pending |
-| RUN-03 | Phase 45 | Pending |
+| RUN-01 | Phase 45 | Complete |
+| RUN-02 | Phase 45 | Complete |
+| RUN-03 | Phase 45 | Complete |
 | DOCS-01 | Phase 46 | Pending |
 | DOCS-02 | Phase 46 | Pending |
 | DOCS-03 | Phase 46 | Pending |

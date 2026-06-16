@@ -349,7 +349,7 @@ See `.planning/milestones/v2.7-phases/` for full phase details.
 | 42 — DB Data Migration | 2/2 | ✓ Complete | 2026-06-12 |
 | 43 — CSV Cleanup | 1/1 | ✓ Complete | 2026-06-12 |
 | 44 — Multi-Select Filters | 4/4 | Complete    | 2026-06-15 |
-| 45 — Cloud Run Cost & Config | 1/1 | Complete   | 2026-06-16 |
+| 45 — Cloud Run Cost & Config | 1/1 | Complete    | 2026-06-16 |
 | 46 — GCP Docs & Ops Recordkeeping | 0/TBD | Not started | - |
 
 ---

@@ -254,7 +254,7 @@ See `.planning/milestones/v2.7-phases/` for full phase details.
 
 - [x] **Phase 44: Multi-Select Filters** - Multi-select filtering across Stats By Tournament, Stats By Season, Cards filter bar, and Player detail card with combined aggregated totals (completed 2026-06-15)
 - [x] **Phase 45: Cloud Run Cost & Config** - Re-estimate Cloud Run monthly cost at scale-to-0 vs min-instances=1 and apply decision to deploy scripts (completed 2026-06-16)
-- [ ] **Phase 46: GCP Docs & Ops Recordkeeping** - Extract Cloud Run setup into standalone doc, backfill missing gcloud commands, verify CREATE DATABASE step, and record admin password rotation procedure
+- [x] **Phase 46: GCP Docs & Ops Recordkeeping** - Extract Cloud Run setup into standalone doc, backfill missing gcloud commands, verify CREATE DATABASE step, and record admin password rotation procedure (completed 2026-06-16)
 
 ## Phase Details
 
@@ -299,7 +299,7 @@ See `.planning/milestones/v2.7-phases/` for full phase details.
   5. The CREATE DATABASE instruction reflects the actual mechanism used (manual gcloud sql databases create or Flyway-managed) and is verified against live Cloud SQL behavior
   6. The admin (manager) password rotation procedure for Cloud Run is recorded with exact steps so it can be repeated without guesswork
 **Plans**: 1 plan
-- [ ] 46-01-PLAN.md — Write docs/CLOUD-RUN-SETUP.md standalone runbook (corrected gcloud-sql DB creation, auth/config order, configure-docker, both password rotations, cost cross-link) + replace backend/README.md GCP section with one-line pointer
+- [x] 46-01-PLAN.md — Write docs/CLOUD-RUN-SETUP.md standalone runbook (corrected gcloud-sql DB creation, auth/config order, configure-docker, both password rotations, cost cross-link) + replace backend/README.md GCP section with one-line pointer
 
 ## Progress
 
@@ -351,7 +351,7 @@ See `.planning/milestones/v2.7-phases/` for full phase details.
 | 43 — CSV Cleanup | 1/1 | ✓ Complete | 2026-06-12 |
 | 44 — Multi-Select Filters | 4/4 | Complete    | 2026-06-15 |
 | 45 — Cloud Run Cost & Config | 1/1 | Complete    | 2026-06-16 |
-| 46 — GCP Docs & Ops Recordkeeping | 0/1 | Planned | - |
+| 46 — GCP Docs & Ops Recordkeeping | 1/1 | Complete   | 2026-06-16 |
 
 ---
 *Roadmap created: 2026-02-27*

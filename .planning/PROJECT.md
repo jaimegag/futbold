@@ -97,10 +97,10 @@ A manager can run their entire team — roster to results — in one place, with
 - ✓ PlayerTradingCard redesigned — dark maroon `#450a0a` + platinum silver `#b8b8c8` palette; `VITE_CARD_TEMPLATE_URL` full-bleed background with maroon radial fallback; SVG wave replaced by frosted-glass stats panel; text-shadow on name and jersey number; human-approved mockup gate (Phase 40) before React port (Phase 41) — v2.6 (CARD-11–15)
 - ✓ Manager can export Railway Postgres data (data-only pg_dump) and import into Cloud SQL via Cloud SQL Proxy with safe re-run behavior — v2.7 Phase 42 (OPS-01, OPS-02)
 - ✓ Manager can clean a Google Sheets CSV export (strips trailing empty fields, emits blank separator rows) so the existing SubTime importer processes it without parser changes — v2.7 Phase 43 (OPS-03)
+- ✓ Manager can select multiple tournaments/seasons in Stats (By Tournament/By Season), the Cards filter bar, and the Player detail card, and see combined totals (additive, no double-counting; per-player weighted %Min across mixed game durations) — v2.8 Phase 44 (FILT-01–06)
 
 ### Active
 
-- v2.8 — Multi-select filters (combined totals) on Stats By Tournament/By Season, Cards filter bar, and Player detail card
 - v2.8 — Re-estimate Cloud Run cost and set `min-instances=1` if acceptable
 - v2.8 — Extract GCP Cloud Run setup into `docs/CLOUD-RUN-SETUP.md`; backfill missing `gcloud` commands; verify `CREATE DATABASE` step
 - v2.8 — Record the manual Cloud Run admin-password change for recordkeeping
@@ -272,4 +272,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-06-13 — v2.8 milestone started (Filters & Cloud Ops Cleanup)*
+*Last updated: 2026-06-15 — v2.8 Phase 44 complete (multi-select filters)*

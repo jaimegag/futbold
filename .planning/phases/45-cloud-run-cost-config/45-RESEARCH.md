@@ -397,7 +397,7 @@ With `min-instances=0` (current), the warm connection is held only when the inst
 
 ---
 
-## Open Questions
+## Open Questions (RESOLVED)
 
 1. **Free tier exact amounts for instance-based billing**
    - What we know: Official GCP blog says "free tier still applies"; training data and one search result indicate 240K vCPU-sec / 450K GiB-sec for instance-based. Multiple other sources cite 180K/360K without distinguishing billing mode.

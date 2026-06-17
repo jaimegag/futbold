@@ -219,8 +219,10 @@ describe('PlayerTradingCard', () => {
       client.setQueryData(['tournaments'], []);
 
       // Pre-seed the card-stats cache so isLoading=false
-      // After BUG-03 fix the key includes token ?? 'manager' as 4th element
-      const cardStatsKey = ['player-detail', 'card-stats', 1, 'manager', 'all-time', null, null];
+      // Key shape: ['player-detail','card-stats', playerId, token ?? 'manager', activeTab, ...sortedIds]
+      // (BUG-03 added the 'manager' 4th element; Phase 44 made the tail a sorted array spread —
+      // empty for 'all-time', so there are no trailing slots.)
+      const cardStatsKey = ['player-detail', 'card-stats', 1, 'manager', 'all-time'];
       client.setQueryData(cardStatsKey, makeStats(7));
 
       // Make the re-fetch (triggered because data is stale) hang so isFetching stays true
@@ -242,8 +244,10 @@ describe('PlayerTradingCard', () => {
       const client = new QueryClient({ defaultOptions: { queries: { retry: false, staleTime: 0 } } });
       client.setQueryData(['stats-seasons'], []);
       client.setQueryData(['tournaments'], []);
-      // After BUG-03 fix the key includes token ?? 'manager' as 4th element
-      const cardStatsKey = ['player-detail', 'card-stats', 1, 'manager', 'all-time', null, null];
+      // Key shape: ['player-detail','card-stats', playerId, token ?? 'manager', activeTab, ...sortedIds]
+      // (BUG-03 added the 'manager' 4th element; Phase 44 made the tail a sorted array spread —
+      // empty for 'all-time', so there are no trailing slots.)
+      const cardStatsKey = ['player-detail', 'card-stats', 1, 'manager', 'all-time'];
       client.setQueryData(cardStatsKey, makeStats(7));
       mockPlayerViewApi.getManagerStats.mockReturnValue(new Promise(() => {}));
 

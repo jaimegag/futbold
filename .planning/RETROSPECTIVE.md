@@ -4,6 +4,39 @@ Living retrospective — one section per milestone, cross-milestone trends at bo
 
 ---
 
+## Milestone: v2.8 — Filters & Cloud Ops Cleanup
+
+**Shipped:** 2026-06-17
+**Phases:** 3 (44–46) | **Plans:** 6 | **Timeline:** 2026-06-13 → 2026-06-17
+
+### What Was Built
+- Multi-select filtering across all four stats/card surfaces with combined totals (backend JPQL IN-clause aggregation + per-player weighted %Min, no double-counting) and a reusable `MultiSelectDropdown` (Phase 44).
+- Cloud Run cost re-estimate doc — scale-to-zero (~$0/mo) vs always-warm (~$44.71/mo); decision: keep `min-instances=0` (Phase 45).
+- Standalone GCP setup runbook `docs/CLOUD-RUN-SETUP.md` + README pointer; corrected DB-creation mechanism, password-rotation runbooks (Phase 46).
+
+### What Worked
+- **Grounding docs in execution records.** Phase 46 corrected stale psql DB-creation steps by anchoring to `36-02-SUMMARY.md` (the actual gcloud-sql commands run during bootstrap) rather than memory — caught and fixed a real inaccuracy.
+- **Decision rule held under a surprising result.** Phase 45 research found the warm premium (~$44.71/mo) was ~4.5× the locked ~$10/mo bar; the pre-agreed D-03 rule cleanly produced "don't apply" without re-litigation.
+- **Code review + human UAT caught real defects late.** Code review flagged a BLOCKER in the Phase 46 runbook (false "you'll be prompted for the password" → empty-password user); UAT surfaced two more (hardcoded project id, missing GitHub Actions vars/secrets). All fixed before milestone close.
+
+### What Was Inefficient
+- The decision-coverage gate required a manual plan edit in Phase 45 (planner used parenthetical `(D-01)` prose; gate only matches bare `D-NN` ids in must_haves) — fixed by instructing the planner explicitly in Phase 46.
+- Spurious UI/AI gate keyword matches on docs phases ("reqUIrements", "embedding the runbook") needed manual override each time.
+
+### Patterns Established
+- For setup/ops docs: parameterize tenant identifiers and document every external prerequisite (GitHub repo vars/secrets) with CLI + browser steps — captured as a feedback memory.
+- Doc-only phases: skip research, skip pattern-mapper, treat regression/schema gates as N/A; rely on grep-based acceptance criteria + code-review-as-doc-review + human UAT.
+
+### Key Lessons
+- A documentation phase still benefits from code review and UAT — the highest-severity find of the milestone (empty-password runbook bug) was in a Markdown file.
+- "Document what was actually done" beats "document the plan" — the execution SUMMARY is the ground truth for ops runbooks.
+
+### Cost Observations
+- Model mix: planning on opus; researcher/executor/checker/verifier/reviewer subagents on sonnet.
+- Two of three phases were pure documentation; worktree isolation + verifier overhead is heavy for single-doc phases but kept the process uniform.
+
+---
+
 ## Milestone: v2.6 — Documentation & Card Redesign
 
 **Shipped:** 2026-06-08

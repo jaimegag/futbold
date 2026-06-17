@@ -351,7 +351,7 @@ See `.planning/milestones/v2.7-phases/` for full phase details.
 | 43 — CSV Cleanup | 1/1 | ✓ Complete | 2026-06-12 |
 | 44 — Multi-Select Filters | 4/4 | Complete    | 2026-06-15 |
 | 45 — Cloud Run Cost & Config | 1/1 | Complete    | 2026-06-16 |
-| 46 — GCP Docs & Ops Recordkeeping | 1/1 | Complete   | 2026-06-16 |
+| 46 — GCP Docs & Ops Recordkeeping | 1/1 | Complete    | 2026-06-17 |
 
 ---
 *Roadmap created: 2026-02-27*

@@ -23,15 +23,15 @@
 
 ### Deployment Docs
 
-- [ ] **DOCS-01**: GCP Cloud Run setup lives in a standalone `docs/CLOUD-RUN-SETUP.md` parallel to `docs/RAILWAY-SETUP.md`; `backend/README.md` links to it instead of embedding the runbook
-- [ ] **DOCS-02**: The setup doc includes the initial gcloud auth/config commands: `gcloud auth login`, `gcloud auth application-default login`, `gcloud auth application-default set-quota-project example-project-000000`, `gcloud config set project example-project-000000`
-- [ ] **DOCS-03**: The doc includes the Cloud SQL password rotation procedure (`openssl rand -hex 24` + `gcloud sql users set-password`)
-- [ ] **DOCS-04**: The doc includes the `gcloud auth configure-docker us-central1-docker.pkg.dev` step required before running `deploy-cloudrun.sh`
-- [ ] **DOCS-05**: The `CREATE DATABASE futbold` instruction is verified against actual Cloud SQL behavior and corrected — documenting the right mechanism (manual `gcloud sql databases create` vs Flyway-managed) so fresh setup matches reality
+- [x] **DOCS-01**: GCP Cloud Run setup lives in a standalone `docs/CLOUD-RUN-SETUP.md` parallel to `docs/RAILWAY-SETUP.md`; `backend/README.md` links to it instead of embedding the runbook
+- [x] **DOCS-02**: The setup doc includes the initial gcloud auth/config commands: `gcloud auth login`, `gcloud auth application-default login`, `gcloud auth application-default set-quota-project example-project-000000`, `gcloud config set project example-project-000000`
+- [x] **DOCS-03**: The doc includes the Cloud SQL password rotation procedure (`openssl rand -hex 24` + `gcloud sql users set-password`)
+- [x] **DOCS-04**: The doc includes the `gcloud auth configure-docker us-central1-docker.pkg.dev` step required before running `deploy-cloudrun.sh`
+- [x] **DOCS-05**: The `CREATE DATABASE futbold` instruction is verified against actual Cloud SQL behavior and corrected — documenting the right mechanism (manual `gcloud sql databases create` vs Flyway-managed) so fresh setup matches reality
 
 ### Ops Recordkeeping
 
-- [ ] **OPS-06**: The manual Cloud Run manager (admin) password rotation is captured as a documented runbook/phase step, with exact commands/console steps recorded so it's repeatable and not forgotten
+- [x] **OPS-06**: The manual Cloud Run manager (admin) password rotation is captured as a documented runbook/phase step, with exact commands/console steps recorded so it's repeatable and not forgotten
 
 ## Future Requirements
 
@@ -61,9 +61,9 @@
 | RUN-01 | Phase 45 | Complete |
 | RUN-02 | Phase 45 | Complete |
 | RUN-03 | Phase 45 | Complete |
-| DOCS-01 | Phase 46 | Pending |
-| DOCS-02 | Phase 46 | Pending |
-| DOCS-03 | Phase 46 | Pending |
-| DOCS-04 | Phase 46 | Pending |
-| DOCS-05 | Phase 46 | Pending |
-| OPS-06 | Phase 46 | Pending |
+| DOCS-01 | Phase 46 | Complete |
+| DOCS-02 | Phase 46 | Complete |
+| DOCS-03 | Phase 46 | Complete |
+| DOCS-04 | Phase 46 | Complete |
+| DOCS-05 | Phase 46 | Complete |
+| OPS-06 | Phase 46 | Complete |

@@ -56,12 +56,18 @@ After the script finishes it prints a reminder to verify domain ownership in Goo
 The bootstrap script does not write any credentials. Create the database and user via gcloud sql admin commands:
 
 ```bash
-# Generate a strong random password (44 characters)
-openssl rand -base64 32
+# Generate a strong random password and capture it into a shell variable
+# (keeps it out of your terminal scrollback; base64 of 32 bytes ≈ 44 chars).
+PW=$(openssl rand -base64 32)
+echo "$PW"   # copy this into your password manager now — you need it for DATABASE_JDBC_URL below
 
-# Create the database user (you will be prompted for the password — paste the openssl output)
+# Create the database user WITH the generated password.
+# NOTE: `gcloud sql users create` does NOT prompt for a password — you MUST pass
+# --password explicitly, or the user is created with an EMPTY password and every
+# backend connection will fail authentication.
 gcloud sql users create futbold \
   --instance=futbold-db \
+  --password="$PW" \
   --project=example-project-000000
 
 # Create the database
@@ -70,7 +76,9 @@ gcloud sql databases create futbold \
   --project=example-project-000000
 ```
 
-**Record the generated password out-of-band** (password manager or secure notes) — you will need it in the next step to populate the `DATABASE_JDBC_URL` secret. No explicit `GRANT` step is required; the `gcloud sql users create` command provisions the user with the necessary permissions and the app works without additional SQL grants (confirmed via ground truth in Phase 36).
+**Record the generated password out-of-band** (password manager or secure notes) — you will need it in the next step to populate the `DATABASE_JDBC_URL` secret. No explicit `GRANT` step is required; the `gcloud sql users create` command provisions the user with the necessary permissions and the app works without additional SQL grants (verified against the live instance during initial provisioning).
+
+> **URL-encode the password in `DATABASE_JDBC_URL`.** A `base64` password can contain `+`, `/`, and `=`, which are significant inside a JDBC URL query string (`+` decodes to a space). URL-encode the value before embedding it (e.g. `+`→`%2B`, `/`→`%2F`, `=`→`%3D`), or generate a URL-safe password instead: `openssl rand -base64 32 | tr '+/' '-_' | tr -d '='`.
 
 **Do NOT** use `gcloud sql connect` + `CREATE DATABASE`/`CREATE USER`/`GRANT` SQL — the gcloud admin commands above are the real mechanism used to provision this instance.
 
@@ -225,19 +233,20 @@ gcloud sql users set-password futbold \
 
 **Step 3: Push an updated `DATABASE_JDBC_URL` secret version:**
 
-Construct the new JDBC URL with the updated password, then add it as a new Secret Manager version:
+Construct the new JDBC URL with the updated password (URL-encode the password — see the note in A-3), then add it as a new Secret Manager version:
 
 ```bash
-echo -n 'jdbc:postgresql:///<database>?cloudSqlInstance=example-project-000000:us-central1:futbold-db&socketFactory=com.google.cloud.sql.postgres.SocketFactory&user=futbold&password=<new-generated-password>' \
+echo -n 'jdbc:postgresql:///<database>?cloudSqlInstance=example-project-000000:us-central1:futbold-db&socketFactory=com.google.cloud.sql.postgres.SocketFactory&user=futbold&password=<url-encoded-new-password>' \
   | gcloud secrets versions add DATABASE_JDBC_URL --data-file=-
 ```
 
-**Step 4: Update the version pin:**
+**Step 4: Update the version pin in BOTH deploy files, then redeploy:**
 
-The deploy script pins `DATABASE_JDBC_URL` to version `:1`. After adding a new version, update the pin in `scripts/deploy-cloudrun.sh` (and the corresponding `--set-secrets` line in `.github/workflows/ci-cloudrun.yml`) from `:1` to the new version number, then redeploy:
+`DATABASE_JDBC_URL` is pinned to version `:1` (`DATABASE_JDBC_URL=DATABASE_JDBC_URL:1`) in **both** `scripts/deploy-cloudrun.sh` AND `.github/workflows/ci-cloudrun.yml`. After adding a new version, bump the pin from `:1` to the new version number in **both** files (a stale pin in the file you don't update will silently re-break auth the next time that path deploys). Then redeploy via the path whose file you just updated:
 
 ```bash
 bash scripts/deploy-cloudrun.sh
+# — or — trigger the "Cloud Run CI/CD" GitHub Actions workflow
 ```
 
 ### C-2. Rotate manager/admin password
@@ -273,7 +282,7 @@ A fresh Cloud Run revision is created that reads `MANAGER_PASSWORD:latest`. Re-r
 | Symptom | Cause | Fix |
 |---------|-------|-----|
 | `command not found: gcloud` | gcloud SDK not on PATH | Add the SDK `bin/` to `$PATH`, e.g. `export PATH="$HOME/google-cloud-sdk/bin:$PATH"`, or reinstall via https://cloud.google.com/sdk/docs/install |
-| Cloud SQL instance creation fails — "edition not supported" or "tier requires ENTERPRISE" | `db-f1-micro` on Postgres 16 requires `--edition=ENTERPRISE` (GCP enforcement since late 2024) | `bootstrap-gcp.sh` already includes `--edition=ENTERPRISE`; if running the command manually, add that flag |
+| Cloud SQL instance creation fails — "edition not supported" or "tier requires ENTERPRISE" | `db-f1-micro` on Postgres 16 requires `--edition=ENTERPRISE` (GCP enforcement since late 2024) | `bootstrap-gcp.sh` already includes `--edition=ENTERPRISE` — re-run it. To create the instance manually instead: `gcloud sql instances create futbold-db --database-version=POSTGRES_16 --tier=db-f1-micro --edition=ENTERPRISE --region=us-central1 --project=example-project-000000` |
 | `gcloud beta` not installed | gcloud beta component not present | Run `gcloud components install beta --quiet` |
 | `docker push` fails with unauthorized | Docker not configured for Artifact Registry | Run `gcloud auth configure-docker us-central1-docker.pkg.dev` (step A-5) |
 | `docker push` fails with HTTP 500 or "daemon not running" | Docker Desktop not running | Start Docker Desktop and wait for it to be ready, then retry |

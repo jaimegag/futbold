@@ -11,7 +11,15 @@ findings:
   warning: 3
   info: 2
   total: 6
-status: issues_found
+status: resolved
+resolution: >
+  CR-01 fixed — A-3 now passes --password="$PW" explicitly (no false "you will be prompted"
+  claim), preventing an empty-password user. WR-01 — C-1 Step 4 now requires bumping the :1 pin
+  in BOTH deploy-cloudrun.sh and ci-cloudrun.yml and redeploying via the updated path. WR-02 —
+  troubleshooting row now gives the full manual `gcloud sql instances create ... --edition=ENTERPRISE`
+  command. WR-03 — added URL-encode note for the base64 password in DATABASE_JDBC_URL (A-3 + C-1 Step 3).
+  IN-02 — dropped the internal "Phase 36" reference. IN-01 left as-is (README's genericized example
+  domain is intentional for a public README).
 ---
 
 # Phase 46: Code Review Report

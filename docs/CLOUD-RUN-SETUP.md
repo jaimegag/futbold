@@ -2,15 +2,22 @@
 
 This runbook documents every manual step required to provision Futbold on GCP Cloud Run from scratch and covers ongoing operations and rotation procedures. All commands are exact — do not paraphrase or abbreviate.
 
-**Fixed identifiers** used throughout:
-- Project: `example-project-000000`
+**Identifiers** used throughout:
+- Project id: `${PROJECT_ID}` — **substitute your own** (set once in A-1 below; this deployment used `example-project-000000`)
 - Region: `us-central1`
 - Cloud SQL instance: `futbold-db`
 - Cloud SQL database/user: `futbold`
 - Artifact Registry repo: `futbold`
 - Docker host: `us-central1-docker.pkg.dev`
-- Runtime service account: `futbold-runtime`
-- Deployer service account: `futbold-deployer`
+- Runtime service account: `futbold-runtime@${PROJECT_ID}.iam.gserviceaccount.com`
+- Deployer service account: `futbold-deployer@${PROJECT_ID}.iam.gserviceaccount.com`
+
+> **⚠ Project portability:** This runbook parameterizes the project id as `${PROJECT_ID}`,
+> but the committed scripts and CI workflow currently **hardcode** the original project id
+> `example-project-000000` (and the project number `000000000000` in the Workload Identity Federation
+> provider path). If you deploy under a different project, you must also edit those literals in
+> `scripts/bootstrap-gcp.sh`, `scripts/deploy-cloudrun.sh`, and
+> `.github/workflows/ci-cloudrun.yml` before running them.
 
 ---
 
@@ -21,13 +28,16 @@ This runbook documents every manual step required to provision Futbold on GCP Cl
 Run these four commands in order before doing anything else:
 
 ```bash
+# Set your GCP project id once — every command below references it.
+export PROJECT_ID=<your-gcp-project-id>   # this deployment used: example-project-000000
+
 gcloud auth login
 gcloud auth application-default login
-gcloud auth application-default set-quota-project example-project-000000
-gcloud config set project example-project-000000
+gcloud auth application-default set-quota-project "${PROJECT_ID}"
+gcloud config set project "${PROJECT_ID}"
 ```
 
-The `set-quota-project` step is required if you have multiple GCP projects — it routes quota billing for Application Default Credentials to `example-project-000000`.
+The `set-quota-project` step is required if you have multiple GCP projects — it routes quota billing for Application Default Credentials to your project.
 
 ### A-2. Run the bootstrap script
 
@@ -68,12 +78,12 @@ echo "$PW"   # copy this into your password manager now — you need it for DATA
 gcloud sql users create futbold \
   --instance=futbold-db \
   --password="$PW" \
-  --project=example-project-000000
+  --project="${PROJECT_ID}"
 
 # Create the database
 gcloud sql databases create futbold \
   --instance=futbold-db \
-  --project=example-project-000000
+  --project="${PROJECT_ID}"
 ```
 
 **Record the generated password out-of-band** (password manager or secure notes) — you will need it in the next step to populate the `DATABASE_JDBC_URL` secret. No explicit `GRANT` step is required; the `gcloud sql users create` command provisions the user with the necessary permissions and the app works without additional SQL grants (verified against the live instance during initial provisioning).
@@ -90,7 +100,7 @@ Create and populate each required secret. Repeat the template for every secret i
 # Create the secret (once per secret name)
 gcloud secrets create <NAME> \
   --replication-policy=automatic \
-  --project=example-project-000000
+  --project="${PROJECT_ID}"
 
 # Add the first version
 echo -n '<value>' | gcloud secrets versions add <NAME> --data-file=-
@@ -100,8 +110,8 @@ Required secrets:
 
 | Secret name | Value |
 |-------------|-------|
-| `DATABASE_JDBC_URL` | Full JDBC URL with Cloud SQL Auth Proxy unix-socket path, e.g. `jdbc:postgresql:///<database>?cloudSqlInstance=example-project-000000:us-central1:futbold-db&socketFactory=com.google.cloud.sql.postgres.SocketFactory&user=futbold&password=<generated-password>` |
-| `ALLOWED_ORIGIN` | Frontend custom domain (e.g. `https://riverbendfc.futbold.example-project-000000.co`) |
+| `DATABASE_JDBC_URL` | Full JDBC URL with Cloud SQL Auth Proxy unix-socket path, e.g. `jdbc:postgresql:///<database>?cloudSqlInstance=<your-project-id>:us-central1:futbold-db&socketFactory=com.google.cloud.sql.postgres.SocketFactory&user=futbold&password=<generated-password>` |
+| `ALLOWED_ORIGIN` | Frontend custom domain (e.g. `https://<your-frontend-domain>`) |
 | `MANAGER_USERNAME` | Manager login username |
 | `MANAGER_PASSWORD` | Manager login password (plaintext, stored as `{noop}`-prefixed via Spring Security) |
 | `R2_ACCOUNT_ID` | Cloudflare R2 account ID (optional; see `docs/CLOUDFLARE-R2-SETUP.md`) |
@@ -134,14 +144,14 @@ gcloud beta run domain-mappings create \
   --service=futbold-backend \
   --domain=api.<your-domain> \
   --region=us-central1 \
-  --project=example-project-000000
+  --project="${PROJECT_ID}"
 
 # Frontend
 gcloud beta run domain-mappings create \
   --service=futbold-frontend \
   --domain=<your-domain> \
   --region=us-central1 \
-  --project=example-project-000000
+  --project="${PROJECT_ID}"
 ```
 
 GCP will provide DNS records (CNAME or A) to add at your registrar. Add them and wait for propagation.
@@ -162,7 +172,34 @@ The script builds and pushes Docker images for both the backend and frontend, th
 
 Both services are deployed at `--min-instances=0` (scale-to-zero). For the cost analysis and rationale behind this decision, see [docs/CLOUD-RUN-COST.md](./CLOUD-RUN-COST.md).
 
-After the first deploy, subsequent deploys can use the `ci-cloudrun.yml` GitHub Actions workflow (`workflow_dispatch`). The workflow authenticates via Workload Identity Federation (no long-lived service account keys stored in GitHub), builds and pushes images, and deploys both services.
+After the first deploy, subsequent deploys can use the `ci-cloudrun.yml` GitHub Actions workflow (`workflow_dispatch`). The workflow authenticates via Workload Identity Federation (no long-lived service account keys stored in GitHub), builds and pushes images, and deploys both services. Before that workflow can run, configure the repository Variables and Secret it reads (next step).
+
+### A-8. Configure GitHub Actions repository Variables & Secrets
+
+The `ci-cloudrun.yml` workflow reads frontend build args from repository **Variables** and the GCP project number from a repository **Secret**. Set these once (replace the example values), or the workflow run will build the frontend with empty branding and fail Workload Identity Federation.
+
+| Name | Kind | Used for |
+|------|------|----------|
+| `VITE_TEAM_NAME` | Variable | Frontend team name build arg |
+| `VITE_TEAM_LOGO_URL` | Variable | Frontend team logo URL build arg |
+| `VITE_CARD_TEMPLATE_URL` | Variable | Trading-card background image build arg (optional — leave unset for the maroon fallback) |
+| `GCP_PROJECT_NUMBER` | Secret | GCP project **number** used in the WIF provider path (e.g. `000000000000`) |
+
+**Via the `gh` CLI** (run from the repo root):
+
+```bash
+gh variable set VITE_TEAM_NAME --body "My Team Name"
+gh variable set VITE_TEAM_LOGO_URL --body "https://example.com/logo.png"
+gh variable set VITE_CARD_TEMPLATE_URL --body "https://example.com/card-bg.png"   # optional
+
+gh secret set GCP_PROJECT_NUMBER --body "<your-gcp-project-number>"
+```
+
+Find your project number with `gcloud projects describe "${PROJECT_ID}" --format='value(projectNumber)'`.
+
+**Via the browser:** GitHub → repo **Settings** → **Secrets and variables** → **Actions**. Add `VITE_*` under the **Variables** tab and `GCP_PROJECT_NUMBER` under the **Secrets** tab.
+
+> Verify with `gh variable list` and `gh secret list`.
 
 ---
 
@@ -189,13 +226,13 @@ bash scripts/deploy-cloudrun.sh
 gcloud run services logs read futbold-backend \
   --limit 100 \
   --region us-central1 \
-  --project example-project-000000
+  --project "${PROJECT_ID}"
 
 # Frontend service logs
 gcloud run services logs read futbold-frontend \
   --limit 100 \
   --region us-central1 \
-  --project example-project-000000
+  --project "${PROJECT_ID}"
 ```
 
 ### B-3. Checking service status
@@ -203,7 +240,7 @@ gcloud run services logs read futbold-frontend \
 ```bash
 gcloud run services list \
   --region=us-central1 \
-  --project=example-project-000000
+  --project="${PROJECT_ID}"
 ```
 
 ---
@@ -228,7 +265,7 @@ Record the new password in your password manager.
 gcloud sql users set-password futbold \
   --instance=futbold-db \
   --password=<new-generated-password> \
-  --project=example-project-000000
+  --project="${PROJECT_ID}"
 ```
 
 **Step 3: Push an updated `DATABASE_JDBC_URL` secret version:**
@@ -236,7 +273,7 @@ gcloud sql users set-password futbold \
 Construct the new JDBC URL with the updated password (URL-encode the password — see the note in A-3), then add it as a new Secret Manager version:
 
 ```bash
-echo -n 'jdbc:postgresql:///<database>?cloudSqlInstance=example-project-000000:us-central1:futbold-db&socketFactory=com.google.cloud.sql.postgres.SocketFactory&user=futbold&password=<url-encoded-new-password>' \
+echo -n 'jdbc:postgresql:///<database>?cloudSqlInstance=<your-project-id>:us-central1:futbold-db&socketFactory=com.google.cloud.sql.postgres.SocketFactory&user=futbold&password=<url-encoded-new-password>' \
   | gcloud secrets versions add DATABASE_JDBC_URL --data-file=-
 ```
 
@@ -282,7 +319,7 @@ A fresh Cloud Run revision is created that reads `MANAGER_PASSWORD:latest`. Re-r
 | Symptom | Cause | Fix |
 |---------|-------|-----|
 | `command not found: gcloud` | gcloud SDK not on PATH | Add the SDK `bin/` to `$PATH`, e.g. `export PATH="$HOME/google-cloud-sdk/bin:$PATH"`, or reinstall via https://cloud.google.com/sdk/docs/install |
-| Cloud SQL instance creation fails — "edition not supported" or "tier requires ENTERPRISE" | `db-f1-micro` on Postgres 16 requires `--edition=ENTERPRISE` (GCP enforcement since late 2024) | `bootstrap-gcp.sh` already includes `--edition=ENTERPRISE` — re-run it. To create the instance manually instead: `gcloud sql instances create futbold-db --database-version=POSTGRES_16 --tier=db-f1-micro --edition=ENTERPRISE --region=us-central1 --project=example-project-000000` |
+| Cloud SQL instance creation fails — "edition not supported" or "tier requires ENTERPRISE" | `db-f1-micro` on Postgres 16 requires `--edition=ENTERPRISE` (GCP enforcement since late 2024) | `bootstrap-gcp.sh` already includes `--edition=ENTERPRISE` — re-run it. To create the instance manually instead: `gcloud sql instances create futbold-db --database-version=POSTGRES_16 --tier=db-f1-micro --edition=ENTERPRISE --region=us-central1 --project="${PROJECT_ID}"` |
 | `gcloud beta` not installed | gcloud beta component not present | Run `gcloud components install beta --quiet` |
 | `docker push` fails with unauthorized | Docker not configured for Artifact Registry | Run `gcloud auth configure-docker us-central1-docker.pkg.dev` (step A-5) |
 | `docker push` fails with HTTP 500 or "daemon not running" | Docker Desktop not running | Start Docker Desktop and wait for it to be ready, then retry |

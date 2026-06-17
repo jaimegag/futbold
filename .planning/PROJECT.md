@@ -99,11 +99,11 @@ A manager can run their entire team — roster to results — in one place, with
 - ✓ Manager can clean a Google Sheets CSV export (strips trailing empty fields, emits blank separator rows) so the existing SubTime importer processes it without parser changes — v2.7 Phase 43 (OPS-03)
 - ✓ Manager can select multiple tournaments/seasons in Stats (By Tournament/By Season), the Cards filter bar, and the Player detail card, and see combined totals (additive, no double-counting; per-player weighted %Min across mixed game durations) — v2.8 Phase 44 (FILT-01–06)
 - ✓ Documented Cloud Run cost re-estimate (`docs/CLOUD-RUN-COST.md`) comparing backend scale-to-zero (~$0/mo) vs always-warm `min-instances=1` (~$44.71/mo); decision recorded to KEEP `min-instances=0` for both services since the warm premium far exceeds the ~$10/mo bar — deploy files left unchanged — v2.8 Phase 45 (RUN-01–03)
+- ✓ Standalone `docs/CLOUD-RUN-SETUP.md` GCP runbook (auth/config order, bootstrap, Cloud SQL DB/user via real `gcloud sql` commands, `configure-docker`, both Cloud SQL + manager password rotations, cost cross-link); `backend/README.md` now links to it instead of embedding the runbook — v2.8 Phase 46 (DOCS-01–05, OPS-06)
 
 ### Active
 
-- v2.8 — Extract GCP Cloud Run setup into `docs/CLOUD-RUN-SETUP.md`; backfill missing `gcloud` commands; verify `CREATE DATABASE` step
-- v2.8 — Record the manual Cloud Run admin-password change for recordkeeping
+- (none — v2.8 phases all complete; ready to close the milestone)
 
 (See `.planning/REQUIREMENTS.md` for scoped REQ-IDs)
 
@@ -241,8 +241,9 @@ A manager can run their entire team — roster to results — in one place, with
 
 ## Current State: v2.7 complete (2026-06-12)
 
-**45 phases complete across v0.1–v2.8.**
+**46 phases complete across v0.1–v2.8.**
 
+- Phase 46 complete: `docs/CLOUD-RUN-SETUP.md` (290-line standalone GCP runbook) — auth/config order, bootstrap, Cloud SQL DB/user via the real `gcloud sql databases create`/`users create` mechanism (corrected from the stale psql flow; user creation passes `--password` explicitly), `configure-docker`, Cloud SQL + manager password rotation runbooks, cost cross-link. `backend/README.md` GCP section reduced to a one-line pointer. Pure docs; no source/script changes.
 - Phase 45 complete: `docs/CLOUD-RUN-COST.md` records the backend cost re-estimate (scale-to-zero ~$0/mo vs always-warm `min-instances=1` ~$44.71/mo, split by always-on CPU/memory vs request-based billing). Decision: KEEP `min-instances=0` — the ~$44.71/mo warm premium is ~4.5× the ~$10/mo acceptability bar; deploy scripts unchanged (verified no drift). Documents the exact flag swap to apply if revisited.
 - Phase 43 complete: `scripts/csv-cleanup.sh` (Bash + awk/sed, 74 lines) strips trailing empty comma-fields and emits blank separator rows — fixes all three CsvParser failure points without modifying the parser. Dirty fixture at `scripts/__tests__/csv-cleanup-dirty.csv` proves all three patterns.
 - Phase 42 complete: `scripts/db-export.sh` + `scripts/db-import.sh` deliver one-command Railway → Cloud SQL data migration; `docs/DB-MIGRATION.md` runbook covers prerequisites, env vars, and troubleshooting
@@ -273,4 +274,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-06-16 — v2.8 Phase 45 complete (Cloud Run cost re-estimate; scale-to-zero retained)*
+*Last updated: 2026-06-17 — v2.8 Phase 46 complete (GCP setup runbook extracted); v2.8 milestone done, ready to close*

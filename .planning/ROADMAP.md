@@ -22,7 +22,7 @@
 - ✅ **v2.5 Cloud Run & Bug Fixes** — Phases 35–38 (shipped 2026-06-01)
 - ✅ **v2.6 Documentation & Card Redesign** — Phases 39–41 (shipped 2026-06-08)
 - ✅ **v2.7 Ops Tooling** — Phases 42–43 (shipped 2026-06-12)
-- [ ] **v2.8 Filters & Cloud Ops Cleanup** — Phases 44–46 (in progress)
+- ✅ **v2.8 Filters & Cloud Ops Cleanup** — Phases 44–46 (shipped 2026-06-17)
 
 ---
 
@@ -250,56 +250,19 @@ See `.planning/milestones/v2.7-phases/` for full phase details.
 
 ---
 
-## v2.8 Filters & Cloud Ops Cleanup
+<details>
+<summary>✅ v2.8 Filters & Cloud Ops Cleanup (Phases 44–46) — SHIPPED 2026-06-17</summary>
 
-- [x] **Phase 44: Multi-Select Filters** - Multi-select filtering across Stats By Tournament, Stats By Season, Cards filter bar, and Player detail card with combined aggregated totals (completed 2026-06-15)
-- [x] **Phase 45: Cloud Run Cost & Config** - Re-estimate Cloud Run monthly cost at scale-to-0 vs min-instances=1 and apply decision to deploy scripts (completed 2026-06-16)
-- [x] **Phase 46: GCP Docs & Ops Recordkeeping** - Extract Cloud Run setup into standalone doc, backfill missing gcloud commands, verify CREATE DATABASE step, and record admin password rotation procedure (completed 2026-06-16)
+- [x] Phase 44: Multi-Select Filters — 4/4 plans — completed 2026-06-15
+- [x] Phase 45: Cloud Run Cost & Config — 1/1 plans — completed 2026-06-16
+- [x] Phase 46: GCP Docs & Ops Recordkeeping — 1/1 plans — completed 2026-06-17
 
-## Phase Details
+**Goal:** Multi-select filtering with combined totals across stats/cards, a Cloud Run cost re-estimate (scale-to-zero retained), and a complete standalone GCP setup runbook.
+**Requirements shipped:** FILT-01–06, RUN-01–03, DOCS-01–05, OPS-06
 
-### Phase 44: Multi-Select Filters
-**Goal**: Manager can select multiple tournaments or seasons simultaneously and see accurate combined stats across all selected options on Stats, Cards, and Player detail pages
-**Depends on**: Nothing (builds on existing filter infrastructure)
-**Requirements**: FILT-01, FILT-02, FILT-03, FILT-04, FILT-05, FILT-06
-**Success Criteria** (what must be TRUE):
-  1. Manager selects two tournaments in Stats By Tournament and the table shows combined goals/assists/minutes across both — no row is double-counted
-  2. Manager selects two seasons in Stats By Season and the table shows combined totals; Min/Game and %Min are recomputed against the combined total minutes rather than averaged
-  3. Manager selects multiple options in the Cards filter bar and every card on the /cards page simultaneously reflects the combined aggregate
-  4. Manager opens a Player detail card and selects multiple tournaments/seasons; the card stats reflect the combined aggregate
-  5. Whenever more than one option is selected, a count indicator (e.g. "2 selected") is visible in the filter control
-**Plans**: 4 plans
-- [x] 44-01-PLAN.md — Backend list-param IN-clause queries + weighted %Min + Testcontainers IT
-- [x] 44-02-PLAN.md — shadcn popover/checkbox primitives + reusable MultiSelectDropdown + array API client/types
-- [x] 44-03-PLAN.md — StatsPage + CardsPage multi-select wiring (combined totals, empty-state, count indicator)
-- [x] 44-04-PLAN.md — PlayerTradingCard array controlled/self-managed multi-select + card-stats key
-**UI hint**: yes
-**Technical note**: Backend stat queries currently accept a single optional tournamentId/season via JPQL `(:param IS NULL OR ...)`. Multi-select requires accepting a list of IDs and aggregating across all — goals/assists/minutes sum additively; derived metrics (Min/Game, %Min) must recompute against combined totals. Ensure the IN-clause approach does not produce double-counting if a player appears in multiple tournaments.
+See `.planning/milestones/v2.8-phases/` for full phase details and `.planning/milestones/v2.8-ROADMAP.md` for the archived roadmap.
 
-### Phase 45: Cloud Run Cost & Config
-**Goal**: Developer has a documented cost re-estimate comparing scale-to-0 vs min-instances=1, and the deploy configuration reflects the chosen setting
-**Depends on**: Nothing (standalone analysis + config change)
-**Requirements**: RUN-01, RUN-02, RUN-03
-**Success Criteria** (what must be TRUE):
-  1. A written cost breakdown exists comparing min-instances=0 and min-instances=1 for the backend Cloud Run service, covering CPU/memory always-on cost vs request-based billing
-  2. If the re-estimate is acceptable, deploy-cloudrun.sh and ci-cloudrun.yml both include min-instances=1 for the backend service
-  3. The final decision (chosen setting and rationale) is recorded in a reference doc for future ops work
-**Plans**: 1 plan
-- [x] 45-01-PLAN.md — Write docs/CLOUD-RUN-COST.md cost re-estimate (min=0 vs min=1) + record scale-to-0 decision; verify deploy files unchanged
-
-### Phase 46: GCP Docs & Ops Recordkeeping
-**Goal**: A developer following docs/CLOUD-RUN-SETUP.md can complete a fresh GCP Cloud Run setup without referencing external sources or recalling undocumented steps; the admin password rotation procedure is captured for repeatability
-**Depends on**: Nothing (pure documentation work)
-**Requirements**: DOCS-01, DOCS-02, DOCS-03, DOCS-04, DOCS-05, OPS-06
-**Success Criteria** (what must be TRUE):
-  1. docs/CLOUD-RUN-SETUP.md exists as a standalone file parallel to docs/RAILWAY-SETUP.md; backend/README.md links to it rather than embedding the runbook
-  2. The setup doc includes all initial gcloud auth and config commands (auth login, application-default login, set-quota-project, config set project) in the correct order
-  3. The doc includes the Cloud SQL password rotation procedure with exact commands (openssl rand + gcloud sql users set-password)
-  4. The doc includes the gcloud auth configure-docker step required before running deploy-cloudrun.sh
-  5. The CREATE DATABASE instruction reflects the actual mechanism used (manual gcloud sql databases create or Flyway-managed) and is verified against live Cloud SQL behavior
-  6. The admin (manager) password rotation procedure for Cloud Run is recorded with exact steps so it can be repeated without guesswork
-**Plans**: 1 plan
-- [x] 46-01-PLAN.md — Write docs/CLOUD-RUN-SETUP.md standalone runbook (corrected gcloud-sql DB creation, auth/config order, configure-docker, both password rotations, cost cross-link) + replace backend/README.md GCP section with one-line pointer
+</details>
 
 ## Progress
 
@@ -349,9 +312,9 @@ See `.planning/milestones/v2.7-phases/` for full phase details.
 | 41 — Card React Implementation | 1/1 | ✓ Complete | 2026-06-08 |
 | 42 — DB Data Migration | 2/2 | ✓ Complete | 2026-06-12 |
 | 43 — CSV Cleanup | 1/1 | ✓ Complete | 2026-06-12 |
-| 44 — Multi-Select Filters | 4/4 | Complete    | 2026-06-15 |
-| 45 — Cloud Run Cost & Config | 1/1 | Complete    | 2026-06-16 |
-| 46 — GCP Docs & Ops Recordkeeping | 1/1 | Complete    | 2026-06-17 |
+| 44 — Multi-Select Filters | 4/4 | ✓ Complete | 2026-06-15 |
+| 45 — Cloud Run Cost & Config | 1/1 | ✓ Complete | 2026-06-16 |
+| 46 — GCP Docs & Ops Recordkeeping | 1/1 | ✓ Complete | 2026-06-17 |
 
 ---
 *Roadmap created: 2026-02-27*
@@ -371,4 +334,4 @@ See `.planning/milestones/v2.7-phases/` for full phase details.
 *v2.5 archived: 2026-06-01*
 *v2.6 archived: 2026-06-08*
 *v2.7 archived: 2026-06-12*
-*v2.8 roadmap created: 2026-06-13*
+*v2.8 archived: 2026-06-17*

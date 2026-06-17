@@ -4,23 +4,22 @@
 
 A web application for a soccer team manager/coach to organize their team — managing the roster, planning tournaments and matches, tracking results, player stats, and season standings — with stats flowing in automatically from SubTime CSV exports. Players can view their own stats and results via a private read-only link.
 
-**Current state (v2.7 in progress — v2.6 shipped 2026-06-08):** 41 phases complete across milestones v0.1–v2.6. App deployed to both Railway (primary) and Google Cloud Run (alternative) with custom domains and GCP-managed TLS; GitHub Actions CI/CD for both platforms; developer onboarding docs (root/frontend/backend READMEs covering local dev, env vars, GCP Cloud Run manual setup); PlayerTradingCard redesigned with dark maroon + platinum palette, VITE_CARD_TEMPLATE_URL background image, frosted-glass stats panel.
+**Current state (v2.8 shipped 2026-06-17):** 46 phases complete across milestones v0.1–v2.8. App deployed to both Railway (primary) and Google Cloud Run (alternative) with custom domains and GCP-managed TLS; GitHub Actions CI/CD for both platforms. Stats/cards support multi-select filtering with combined totals (per-player weighted %Min). Ops docs are complete and portable: `docs/CLOUD-RUN-SETUP.md` (standalone GCP runbook, parameterized project id, GitHub Actions vars/secrets, password-rotation runbooks) and `docs/CLOUD-RUN-COST.md` (cost re-estimate — scale-to-zero retained). PlayerTradingCard uses dark maroon + platinum palette with VITE_CARD_TEMPLATE_URL background.
 
 ## Core Value
 
 A manager can run their entire team — roster to results — in one place, with stats flowing in automatically from SubTime CSV exports and available to players without extra work.
 
-## Current Milestone: v2.8 Filters & Cloud Ops Cleanup
+## Last Milestone: v2.8 Filters & Cloud Ops Cleanup — ✅ SHIPPED 2026-06-17
 
-**Goal:** Add multi-select filtering to stats/cards, right-size Cloud Run cost/availability, and bring the GCP deployment docs up to a complete, well-structured standard.
+**Goal (delivered):** Added multi-select filtering to stats/cards, right-sized Cloud Run cost/availability, and brought the GCP deployment docs to a complete, portable standard.
 
-**Target features:**
-- **Multi-select filters (combined totals)** — Stats *By Tournament*, Stats *By Season*, the Cards filter bar, and the Player detail card each support selecting multiple options; stats aggregate across selections into one merged set with a count indicator
-- **Cloud Run cost re-estimate → apply** — re-estimate monthly cost at `min-instances=1` vs scale-to-0; set `min-instances=1` in deploy scripts/config if acceptable
-- **GCP setup doc extraction** — move Cloud Run setup out of `backend/README.md` into `docs/CLOUD-RUN-SETUP.md`, parallel to `RAILWAY-SETUP.md`
-- **Backfill missing `gcloud` commands** — auth login, `application-default login`, set-quota-project, config set project, Cloud SQL password rotation, `configure-docker` before deploy
-- **Verify `CREATE DATABASE` step** — confirm Cloud SQL DB creation mechanism (manual `gcloud sql databases create` vs Flyway) and correct the docs
-- **Record manual admin-password change** — recordkeeping phase capturing the Cloud Run manager-password rotation
+**Delivered:**
+- **Multi-select filters (combined totals)** — Stats *By Tournament*, Stats *By Season*, the Cards filter bar, and the Player detail card each support selecting multiple options; stats aggregate across selections into one merged set with a count indicator and per-player weighted %Min (no double-counting) — Phase 44 (FILT-01–06)
+- **Cloud Run cost re-estimate** — `docs/CLOUD-RUN-COST.md`; always-warm premium ~$44.71/mo (~4.5× the ~$10/mo bar) → decision: KEEP scale-to-zero (`min-instances=0`), deploy files unchanged — Phase 45 (RUN-01–03)
+- **GCP setup doc** — `docs/CLOUD-RUN-SETUP.md` standalone runbook (auth/config order, parameterized `PROJECT_ID`, GitHub Actions vars/secrets, `configure-docker`, corrected `gcloud sql` DB creation, Cloud SQL + manager password rotations); `backend/README.md` reduced to a pointer — Phase 46 (DOCS-01–05, OPS-06)
+
+**Next milestone:** TBD — run `/gsd-new-milestone`.
 
 ## Requirements
 

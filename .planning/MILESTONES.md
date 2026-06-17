@@ -1,5 +1,21 @@
 # Milestones
 
+## v2.8 Filters & Cloud Ops Cleanup (Shipped: 2026-06-17)
+
+**Phases completed:** 3 phases, 6 plans, 13 tasks
+
+**Key accomplishments:**
+
+- Multi-select filtering across all four stats/card surfaces (Stats By Tournament, Stats By Season, Cards filter bar, Player detail card) — combined totals via backend JPQL IN-clause aggregation with per-player weighted %Min (no double-counting) and a "N selected" count indicator — Phase 44 (FILT-01–06)
+- Reusable `MultiSelectDropdown` (Radix Popover + shadcn Checkbox) with array-param API clients and seed-once defaults so Clear empties selection, disables the backend query, and shows the empty-state prompt — Phase 44
+- Documented Cloud Run cost re-estimate (`docs/CLOUD-RUN-COST.md`): scale-to-zero ~$0/mo vs always-warm ~$44.71/mo; decision recorded to KEEP `min-instances=0` (premium ~4.5× the ~$10/mo bar), deploy files unchanged — Phase 45 (RUN-01–03)
+- Standalone GCP setup runbook (`docs/CLOUD-RUN-SETUP.md`): auth/config order, parameterized `PROJECT_ID`, GitHub Actions vars/secrets, `configure-docker`, corrected `gcloud sql` DB creation, and Cloud SQL + manager password-rotation runbooks; `backend/README.md` reduced to a pointer — Phase 46 (DOCS-01–05, OPS-06)
+- Human UAT passed for both Cloud-Ops phases (45: 5/5; 46: 6/6 with 2 doc gaps found-and-fixed — project-id placeholder + GitHub Actions vars/secrets step)
+
+**Milestone audit:** passed — 15/15 requirements satisfied, integration clean (see `milestones/v2.8-MILESTONE-AUDIT.md`).
+
+---
+
 ## v2.6 Documentation & Card Redesign (Shipped: 2026-06-08)
 
 **Phases completed:** 3 phases, 6 plans

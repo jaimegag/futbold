@@ -2,16 +2,16 @@
 gsd_state_version: 1.0
 milestone: v2.8
 milestone_name: Filters & Cloud Ops Cleanup
-status: milestone_complete
-stopped_at: Milestone complete (Phase 46 was final phase)
-last_updated: 2026-06-17T00:08:52.171Z
-last_activity: 2026-06-16 -- Phase 46 execution started
+status: Awaiting next milestone
+stopped_at: Phase 46 context gathered
+last_updated: "2026-06-17T15:17:43.147Z"
+last_activity: 2026-06-17 — Milestone v2.8 completed and archived
 progress:
   total_phases: 3
-  completed_phases: 2
+  completed_phases: 3
   total_plans: 6
   completed_plans: 6
-  percent: 67
+  percent: 100
 ---
 
 # Project State: Futbold
@@ -27,12 +27,10 @@ See: .planning/PROJECT.md (updated 2026-06-13)
 
 ## Current Position
 
-Phase: 46
-Plan: Not started
-Status: Milestone complete
-Last activity: 2026-06-17
-
-Progress: [██████████] 100%
+Phase: Milestone v2.8 complete
+Plan: —
+Status: Awaiting next milestone
+Last activity: 2026-06-17 — Milestone v2.8 completed and archived
 
 ## Open Blockers
 
@@ -66,3 +64,7 @@ Progress: [██████████] 100%
 Last session: 2026-06-16T23:22:48.832Z
 Stopped at: Phase 46 context gathered
 Resume with: /gsd:complete-milestone or /gsd:execute-phase 45 (Cloud Run Cost & Config)
+
+## Operator Next Steps
+
+- Start the next milestone with /gsd-new-milestone

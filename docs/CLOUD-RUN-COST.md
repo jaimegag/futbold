@@ -2,7 +2,7 @@
 
 This document provides a monthly cost re-estimate for the `futbold-backend` Cloud Run service, comparing scale-to-zero (`min-instances=0`, current config) against always-warm (`min-instances=1` with `--no-cpu-throttling`), broken down by billing dimension. It records the resulting decision and rationale so the scale-to-zero choice is not relitigated in future ops work.
 
-**Last updated:** 2026-06-16
+**Last updated:** 2026-06-18
 **Service:** futbold-backend (us-central1)
 
 ---
@@ -92,7 +92,34 @@ With `--no-cpu-throttling` and `--min-instances=1`: one instance runs 24/7. CPU 
 
 ---
 
-## 6. Scenario C — Frontend Always-Warm (Reference Only — NOT Applied)
+## 6. Scenario D — min-instances=1, Request-Based (Warm + Throttled)
+
+With `--min-instances=1` and the **default `--cpu-throttling`**: one instance stays alive 24/7 (no JVM/Spring cold start on inbound requests → good request latency), but CPU is throttled to approximately zero between requests. Billing remains request-based, so the expensive always-allocated CPU charge from Scenario B does not apply. This makes Scenario D materially cheaper than Scenario B (~$44.71/mo) and not free like Scenario A — a middle path.
+
+**JVM/GC caveat:** Throttled CPU between requests starves GC and JVM background threads. For this low-traffic, request-driven app with no critical `@Scheduled` work, this is acceptable — throughput matters only during request processing, and GC can catch up between cold intervals if needed.
+
+**Month duration:** 730 hours = 2,628,000 seconds.
+
+**Idle-rate uncertainty:** The billing rate for a warm (kept-alive) min-instance under request-based billing — i.e. what Google charges for the CPU of an idle min-instance that is not actively processing a request — could not be pinned against the live pricing page at the time of writing. The vCPU-second cost below is a best-effort estimate using the standard request-based rate ($0.000024/vCPU-s) as a ceiling; the actual idle-CPU rate may be lower. **The memory component is not affected by this uncertainty** — 512 MiB held continuously bills at the normal request-based GiB-second rate regardless of CPU status.
+
+| Dimension | Monthly Usage | Free Tier Bucket | Billable After Free | Rate | Est. Cost |
+|-----------|--------------|------------------|--------------------|----|-----------|
+| vCPU-seconds (idle, uncertain) | 2,628,000 vCPU-sec (730 h × 1 vCPU) | 180,000 vCPU-sec | 2,448,000 | $0.000024 (ceiling) | **~$58.75** (ceiling) |
+| GiB-seconds (memory, confident) | 1,314,000 GiB-sec (2,628,000 × 0.5 GiB) | 360,000 GiB-sec | 954,000 | $0.0000025 | **~$2.39** |
+| Requests | ~1,520/mo | 2,000,000 | 0 | $0.40/M | $0.00 |
+| **Total (ceiling)** | | | | | **~$61.14/mo** |
+
+**Memory floor — confident lower bound (~$2–3/mo):** The GiB-second row is the one cost that is certain regardless of the idle-CPU rate. 512 MiB held 24/7 for 730 hours = 1,314,000 GiB-seconds. After subtracting the 360,000 GiB-s request-based free tier (~$0.90 credit), the billable memory cost is approximately $2.39/mo gross. True monthly cost for Scenario D is **at least ~$2–3/mo** — the CPU portion on top of this is what the live experiment will measure.
+
+**Note on the ceiling estimate:** The $61.14/mo ceiling assumes the idle min-instance CPU bills at the full request-based rate for the entire month. In practice, GCP may bill idle min-instance CPU at a reduced rate or not at all beyond a small keep-alive charge. The live experiment in the appendix below is designed to capture the actual number.
+
+| Measured Result | Experiment Start | Experiment End |
+|-----------------|-----------------|----------------|
+| **Measured — TBD** | _(fill in after experiment)_ | _(fill in after experiment)_ |
+
+---
+
+## 7. Scenario C — Frontend Always-Warm (Reference Only — NOT Applied)
 
 Frontend config: 1 vCPU, 128 Mi RAM, static nginx server. This scenario is included for completeness (per D-07) and is **not applied** — nginx static cold starts are sub-second, so always-warm adds little value for the frontend.
 
@@ -106,7 +133,7 @@ The ~$43.00/mo frontend always-warm cost is not applied. Both deploy files keep 
 
 ---
 
-## 7. Decision
+## 8. Decision
 
 **Chosen setting: `min-instances=0` (scale-to-zero) for BOTH backend and frontend.**
 
@@ -114,7 +141,7 @@ The ~$43.00/mo frontend always-warm cost is not applied. Both deploy files keep 
 
 Both deploy files — `scripts/deploy-cloudrun.sh` and `.github/workflows/ci-cloudrun.yml` — retain `--min-instances=0` for the backend and frontend services unchanged. The `--cpu-boost` flag on the backend remains in place (cold-start acceleration for the existing scale-to-zero config). No `--no-cpu-throttling` or `--min-instances=1` flag is present in either file.
 
-**Revisit condition:** Reconsider `min-instances=1` only if sustained traffic growth makes cold-start latency a consistent user complaint. At that point, re-run this estimate with updated traffic numbers and the live pricing page rates.
+**Revisit condition:** Reconsider `min-instances=1` only if sustained traffic growth makes cold-start latency a consistent user complaint. At that point, **try Scenario D first** (`min-instances=1` with default `--cpu-throttling`) — it eliminates JVM cold starts at a much lower cost than Scenario B, and the live experiment appendix below gives a practical runbook for measuring the real cost before committing to the change. Only escalate to Scenario B (`--no-cpu-throttling`) if Scenario D proves insufficient (e.g. CPU throttling causes unacceptable GC pressure under real traffic).
 
 **Exact flag change that WOULD be applied if revisited (for future reference):** In the backend deploy block of BOTH `scripts/deploy-cloudrun.sh` and `.github/workflows/ci-cloudrun.yml`, replace:
 
@@ -134,8 +161,67 @@ All other settings remain unchanged: the explicit flags `--memory=512Mi` and `--
 
 ---
 
-## 8. Pricing Source
+## 9. Pricing Source
 
 - **Primary:** [cloud.google.com/run/pricing](https://cloud.google.com/run/pricing) — consulted 2026-06-16 (the official pricing page was inaccessible in full via automated fetch; rates were cross-verified across multiple secondary sources citing official GCP documentation).
 - **Cross-verification:** [cloud.google.com/blog/products/serverless/cloud-run-gets-always-on-cpu-allocation](https://cloud.google.com/blog/products/serverless/cloud-run-gets-always-on-cpu-allocation) (official Google announcement blog) confirmed instance-based rates are 25% lower for vCPU-seconds and 20% lower for GiB-seconds vs request-based, and that the free tier still applies to instance-based billing.
 - **Billing model definitions:** [cloud.google.com/run/docs/configuring/billing-settings](https://cloud.google.com/run/docs/configuring/billing-settings) — confirmed `--no-cpu-throttling` flag, 512 MiB memory minimum for instance-based billing, and flag behavior.
+
+---
+
+## Appendix: Temporary Always-Warm Experiment (Scenario D)
+
+This appendix is a practical runbook for running a short live experiment to measure the real Scenario D cost before making any permanent change to the deploy files. The goal is to capture an actual GCP bill delta for `futbold-backend` running with `min-instances=1` and the default `--cpu-throttling`, then fill in the "Measured — TBD" row in §6.
+
+### Enable warm (GCP Console)
+
+1. Go to **GCP Console → Cloud Run**.
+2. Select **futbold-backend**.
+3. Click **Edit & deploy new revision**.
+4. Under **Autoscaling**, set **Minimum number of instances = 1**.
+5. Under **CPU allocation and pricing**, **leave the setting at "CPU is only allocated during request processing"** (the default). Do NOT change it to "CPU is always allocated" — that would measure Scenario B billing, not Scenario D.
+6. Click **Deploy**. The new revision takes effect immediately; the instance will stay alive between requests.
+
+### Equivalent gcloud one-liner
+
+```bash
+gcloud run services update futbold-backend \
+  --region us-central1 \
+  --min-instances=1
+```
+
+This command sets minimum instances to 1 without passing `--no-cpu-throttling`, so the default `--cpu-throttling` remains in effect. This measures Scenario D (warm + throttled), not Scenario B.
+
+### Read the cost in GCP Billing
+
+1. Go to **GCP Console → Billing → Reports**.
+2. Filter by **Service = Cloud Run** and optionally by **SKU** (look for "CPU Allocation Time" and "Memory Allocation Time" under the `futbold-backend` service).
+3. Note the **~24-hour billing lag** — charges from today may not appear until tomorrow.
+4. Run the experiment for at least 2–3 days to get a stable daily rate, then compare the **per-day delta** against a baseline day (prior to enabling min-instances=1).
+5. **Compare within one calendar month.** The free tier resets monthly, so crossing a month boundary mid-experiment can make the numbers misleading. Plan the experiment start/end to fall within the same calendar month.
+
+### Redeploy-reverts caveat
+
+Any deployment from the deploy files will overwrite the manual revision and reset the backend back to `--min-instances=0 --cpu-boost`. Specifically:
+
+- Running the **`workflow_dispatch`** trigger on `.github/workflows/ci-cloudrun.yml` will revert to `--min-instances=0 --cpu-boost`.
+- Running **`scripts/deploy-cloudrun.sh`** locally will revert to `--min-instances=0 --cpu-boost`.
+
+**Do not redeploy during the experiment.** If you need to deploy a code change while the experiment is running, either accept that the experiment is over and revert, or defer the deploy until after the experiment window closes.
+
+### Revert
+
+To end the experiment and return to scale-to-zero, choose either:
+
+- **Re-run the deploy:** trigger `workflow_dispatch` on `.github/workflows/ci-cloudrun.yml`, or run `scripts/deploy-cloudrun.sh` locally. This restores `--min-instances=0 --cpu-boost` exactly as the deploy files specify.
+- **Console revert:** GCP Console → Cloud Run → futbold-backend → Edit & deploy new revision → Autoscaling → set minimum instances back to 0 → Deploy.
+- **gcloud revert:**
+  ```bash
+  gcloud run services update futbold-backend \
+    --region us-central1 \
+    --min-instances=0
+  ```
+
+### Scenario B variant (not the focus)
+
+To instead test always-allocated billing (Scenario B), also switch CPU allocation to **"CPU is always allocated"** (`--no-cpu-throttling`) in addition to setting `--min-instances=1`. This is not the goal of this experiment — try Scenario D first.

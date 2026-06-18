@@ -160,13 +160,15 @@ GCP will provide DNS records (CNAME or A) to add at your registrar. Add them and
 
 ### A-7. First deploy
 
-Export team branding variables, then run the deploy script:
+The very first deploy uses the local script (the GitHub Actions workflow isn't usable until its repository Variables/Secrets are set in A-8). Export team branding variables, then run the deploy script:
 
 ```bash
 export VITE_TEAM_NAME="My Team Name"
 export VITE_TEAM_LOGO_URL="https://example.com/logo.png"
 bash scripts/deploy-cloudrun.sh
 ```
+
+> These two `export`s are needed **only for the local script** — it bakes the `VITE_*` values at Docker build time and cannot read GitHub repository Variables. The CI workflow (A-8 / B-1) reads the same values from repository Variables, so when you deploy via CI you export nothing.
 
 The script builds and pushes Docker images for both the backend and frontend, then deploys both Cloud Run services with the canonical flags (service account, Cloud SQL instance connection, `--set-secrets`, `--port=80` for the frontend, `--cpu-boost` for the backend).
 
@@ -207,17 +209,21 @@ Find your project number with `gcloud projects describe "${PROJECT_ID}" --format
 
 ### B-1. Deploying a new version
 
-**Option 1 — GitHub Actions (preferred for routine deploys):**
+**Option 1 — GitHub Actions (the default for routine redeploys):**
 
-Go to GitHub → Actions → "Cloud Run CI/CD" → Run workflow. The `workflow_dispatch` trigger builds images using the `vars.VITE_TEAM_NAME` and `vars.VITE_TEAM_LOGO_URL` repository variables, then deploys both services.
+Go to GitHub → Actions → "Cloud Run CI/CD" → Run workflow. The `workflow_dispatch` run builds and pushes both images and deploys both services with the same flags as the local script — sourcing `VITE_TEAM_NAME` / `VITE_TEAM_LOGO_URL` / `VITE_CARD_TEMPLATE_URL` from the repository **Variables** set in A-8. **No local setup or exports needed.** This is the normal way to ship a new version.
 
-**Option 2 — Local script:**
+**Option 2 — Local script (deploy from your machine, without CI):**
+
+Use this only when you want to deploy without GitHub Actions (e.g. the first bootstrap deploy, or CI is unavailable). The `export`s are required because the script can't read repository Variables:
 
 ```bash
 export VITE_TEAM_NAME="My Team Name"
 export VITE_TEAM_LOGO_URL="https://example.com/logo.png"
 bash scripts/deploy-cloudrun.sh
 ```
+
+Both paths run the identical `gcloud run deploy` flags (including `--set-secrets=…:latest`), so either one picks up newly-added secret versions.
 
 ### B-2. Viewing logs
 
@@ -279,12 +285,9 @@ echo -n 'jdbc:postgresql:///<database>?cloudSqlInstance=<your-project-id>:us-cen
 
 **Step 4: Update the version pin in BOTH deploy files, then redeploy:**
 
-`DATABASE_JDBC_URL` is pinned to version `:1` (`DATABASE_JDBC_URL=DATABASE_JDBC_URL:1`) in **both** `scripts/deploy-cloudrun.sh` AND `.github/workflows/ci-cloudrun.yml`. After adding a new version, bump the pin from `:1` to the new version number in **both** files (a stale pin in the file you don't update will silently re-break auth the next time that path deploys). Then redeploy via the path whose file you just updated:
+`DATABASE_JDBC_URL` is pinned to version `:1` (`DATABASE_JDBC_URL=DATABASE_JDBC_URL:1`) in **both** `scripts/deploy-cloudrun.sh` AND `.github/workflows/ci-cloudrun.yml`. After adding a new version, bump the pin from `:1` to the new version number in **both** files — a stale pin in the file you don't update will silently re-break auth the next time that path deploys. (This pin is the one case where you must edit a file before redeploying; `MANAGER_PASSWORD` etc. use `:latest` and need no edit.)
 
-```bash
-bash scripts/deploy-cloudrun.sh
-# — or — trigger the "Cloud Run CI/CD" GitHub Actions workflow
-```
+Then redeploy. The default is the **GitHub Actions** workflow (Actions → "Cloud Run CI/CD" → Run workflow), which now carries the bumped pin from `ci-cloudrun.yml`. To deploy from your machine instead, run `bash scripts/deploy-cloudrun.sh` (with the `VITE_*` exports from B-1).
 
 ### C-2. Rotate manager/admin password
 
@@ -296,19 +299,18 @@ The manager password is a **human-chosen strong passphrase** — not an `openssl
 echo -n '<your-new-passphrase>' | gcloud secrets versions add MANAGER_PASSWORD --data-file=-
 ```
 
-The deploy script reads `MANAGER_PASSWORD:latest` — the new version will be picked up on the next deploy automatically.
+Both deploy paths read `MANAGER_PASSWORD:latest`, so the new version is picked up by the next deploy automatically — no file edits and no pin bump needed (unlike the Cloud SQL rotation in C-1).
 
-**Step 2: Redeploy to roll a fresh revision:**
+**Step 2: Redeploy to roll a fresh revision** (any normal redeploy works — it just needs to create a new revision so the running instance re-reads `:latest`):
 
-```bash
-# Option A — local script
-export VITE_TEAM_NAME="My Team Name"
-export VITE_TEAM_LOGO_URL="https://example.com/logo.png"
-bash scripts/deploy-cloudrun.sh
+- **Default — GitHub Actions:** GitHub → Actions → "Cloud Run CI/CD" → Run workflow. No local setup or exports needed (it uses the repository Variables from A-8). This is the simplest way to apply the rotation.
+- **Alternative — local script** (deploy from your machine, without CI):
 
-# Option B — trigger GitHub Actions workflow
-# Go to GitHub → Actions → "Cloud Run CI/CD" → Run workflow
-```
+  ```bash
+  export VITE_TEAM_NAME="My Team Name"
+  export VITE_TEAM_LOGO_URL="https://example.com/logo.png"
+  bash scripts/deploy-cloudrun.sh
+  ```
 
 A fresh Cloud Run revision is created that reads `MANAGER_PASSWORD:latest`. Re-running the deploy script (or the GitHub Actions workflow) is the canonical rotation pickup path — no separate `run services update` command is needed.
 

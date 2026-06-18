@@ -10,8 +10,8 @@
 
 ### Cloud Run Cost (RUN)
 
-- [ ] **RUN-04**: A reader can find a documented **Scenario D** (`min-instances=1` + `--cpu-throttling`) in `docs/CLOUD-RUN-COST.md` — explains the billing mechanism (warm instance, CPU throttled between requests → no JVM cold start, idle billed at reduced rate vs always-allocated), gives a cost estimate, contrasts it with Scenarios A (scale-to-zero) and B (always-allocated), and includes a clearly-marked placeholder to record the measured live cost from a real experiment.
-- [ ] **RUN-05**: A reader can follow a **"temporary always-warm experiment"** appendix in `docs/CLOUD-RUN-COST.md` — GCP Console steps to enable `min-instances=1` (and the CPU-allocation toggle) on the backend service, how to read the cost in Billing, the caveat that a redeploy reverts the change, and how to revert.
+- [x] **RUN-04**: A reader can find a documented **Scenario D** (`min-instances=1` + `--cpu-throttling`) in `docs/CLOUD-RUN-COST.md` — explains the billing mechanism (warm instance, CPU throttled between requests → no JVM cold start, idle billed at reduced rate vs always-allocated), gives a cost estimate, contrasts it with Scenarios A (scale-to-zero) and B (always-allocated), and includes a clearly-marked placeholder to record the measured live cost from a real experiment.
+- [x] **RUN-05**: A reader can follow a **"temporary always-warm experiment"** appendix in `docs/CLOUD-RUN-COST.md` — GCP Console steps to enable `min-instances=1` (and the CPU-allocation toggle) on the backend service, how to read the cost in Billing, the caveat that a redeploy reverts the change, and how to revert.
 
 ### DB Migration (OPS)
 
@@ -43,8 +43,8 @@
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| RUN-04 | Phase 47 | Pending |
-| RUN-05 | Phase 47 | Pending |
+| RUN-04 | Phase 47 | Complete |
+| RUN-05 | Phase 47 | Complete |
 | OPS-07 | Phase 48 | Pending |
 | OPS-08 | Phase 48 | Pending |
 | UX-05 | Phase 49 | Pending |

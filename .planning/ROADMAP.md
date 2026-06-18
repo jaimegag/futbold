@@ -286,7 +286,7 @@ See `.planning/milestones/v2.8-phases/` for full phase details and `.planning/mi
   3. A reader can follow a "Temporary always-warm experiment" appendix in docs/CLOUD-RUN-COST.md listing GCP Console steps to enable min-instances=1 and the CPU-allocation toggle on the backend service, where to read the cost in Billing, and how to revert
   4. The appendix clearly states that a redeploy from scripts/deploy-cloudrun.sh or ci-cloudrun.yml reverts the change (deploy files remain scale-to-zero)
 **Plans**: 1 plan
-- [ ] 47-01-PLAN.md — Add Scenario D (min-instances=1 + --cpu-throttling) and the temporary always-warm experiment appendix to docs/CLOUD-RUN-COST.md
+- [x] 47-01-PLAN.md — Add Scenario D (min-instances=1 + --cpu-throttling) and the temporary always-warm experiment appendix to docs/CLOUD-RUN-COST.md
 
 ### Phase 48: Railway â Local Postgres Migration
 **Goal**: A manager can import a Railway data export into a local Postgres database without the Cloud SQL proxy, and can find the procedure documented in docs/DB-MIGRATION.md
@@ -362,7 +362,7 @@ See `.planning/milestones/v2.8-phases/` for full phase details and `.planning/mi
 | 44 â Multi-Select Filters | 4/4 | â Complete | 2026-06-15 |
 | 45 â Cloud Run Cost & Config | 1/1 | â Complete | 2026-06-16 |
 | 46 â GCP Docs & Ops Recordkeeping | 1/1 | â Complete | 2026-06-17 |
-| 47 â Cloud Run Cost: Scenario D & Experiment Appendix | 0/1 | Not started | - |
+| 47 â Cloud Run Cost: Scenario D & Experiment Appendix | 1/1 | Complete   | 2026-06-18 |
 | 48 â Railway â Local Postgres Migration | 0/TBD | Not started | - |
 | 49 â Default Date-Descending Table Sort | 0/TBD | Not started | - |
 

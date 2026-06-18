@@ -268,7 +268,7 @@ See `.planning/milestones/v2.8-phases/` for full phase details and `.planning/mi
 **ð v2.9 Ops Docs & Local DB Migration (Phases 47â49) â ACTIVE**
 
 - [x] **Phase 47: Cloud Run Cost â Scenario D & Experiment Appendix** â Add Scenario D (min-instances=1 + --cpu-throttling) and the temporary always-warm experiment appendix to docs/CLOUD-RUN-COST.md
-- [ ] **Phase 48: Railway â Local Postgres Migration** â Add a local import script path and a Railway â local Postgres section in docs/DB-MIGRATION.md
+- [x] **Phase 48: Railway â Local Postgres Migration** â Add a local import script path and a Railway â local Postgres section in docs/DB-MIGRATION.md (completed 2026-06-18)
 - [ ] **Phase 49: Default Date-Descending Table Sort** â Set default descending sort by date on the /matches and /tournaments tables (MatchTable.tsx, TournamentTable.tsx)
 
 
@@ -296,7 +296,7 @@ See `.planning/milestones/v2.8-phases/` for full phase details and `.planning/mi
   3. The import is idempotent: running it twice on the same .sql file produces the same end state
   4. A reader can find a "Railway â local Postgres" section in docs/DB-MIGRATION.md covering prerequisites (pg_dump/psql in PATH, local Postgres running), the export step (shared with Cloud SQL path), the local import command, and troubleshooting
 **Plans**: 1 plan
-- [ ] 48-01-PLAN.md — Rename db-import.sh to db-import-cloudsql.sh, add db-import-local.sh, and rewrite docs/DB-MIGRATION.md for both Cloud SQL + local Postgres paths
+- [x] 48-01-PLAN.md — Rename db-import.sh to db-import-cloudsql.sh, add db-import-local.sh, and rewrite docs/DB-MIGRATION.md for both Cloud SQL + local Postgres paths
 
 ### Phase 49: Default Date-Descending Table Sort
 **Goal**: Users see the most recent matches and tournaments at the top of their respective tables on first load, without having to click to sort
@@ -362,7 +362,7 @@ See `.planning/milestones/v2.8-phases/` for full phase details and `.planning/mi
 | 45 â Cloud Run Cost & Config | 1/1 | â Complete | 2026-06-16 |
 | 46 â GCP Docs & Ops Recordkeeping | 1/1 | â Complete | 2026-06-17 |
 | 47 â Cloud Run Cost: Scenario D & Experiment Appendix | 1/1 | Complete    | 2026-06-18 |
-| 48 â Railway â Local Postgres Migration | 0/TBD | Not started | - |
+| 48 â Railway â Local Postgres Migration | 1/1 | Complete   | 2026-06-18 |
 | 49 â Default Date-Descending Table Sort | 0/TBD | Not started | - |
 
 ---

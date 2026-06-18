@@ -295,7 +295,8 @@ See `.planning/milestones/v2.8-phases/` for full phase details and `.planning/mi
   2. A manager can import that export into a local Postgres database using a new script or command that targets a local database URL, with the same TRUNCATE-and-reload behavior as scripts/db-import.sh
   3. The import is idempotent: running it twice on the same .sql file produces the same end state
   4. A reader can find a "Railway â local Postgres" section in docs/DB-MIGRATION.md covering prerequisites (pg_dump/psql in PATH, local Postgres running), the export step (shared with Cloud SQL path), the local import command, and troubleshooting
-**Plans**: TBD
+**Plans**: 1 plan
+- [ ] 48-01-PLAN.md — Rename db-import.sh to db-import-cloudsql.sh, add db-import-local.sh, and rewrite docs/DB-MIGRATION.md for both Cloud SQL + local Postgres paths
 
 ### Phase 49: Default Date-Descending Table Sort
 **Goal**: Users see the most recent matches and tournaments at the top of their respective tables on first load, without having to click to sort

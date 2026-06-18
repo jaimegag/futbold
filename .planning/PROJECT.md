@@ -19,7 +19,15 @@ A manager can run their entire team — roster to results — in one place, with
 - **Cloud Run cost re-estimate** — `docs/CLOUD-RUN-COST.md`; always-warm premium ~$44.71/mo (~4.5× the ~$10/mo bar) → decision: KEEP scale-to-zero (`min-instances=0`), deploy files unchanged — Phase 45 (RUN-01–03)
 - **GCP setup doc** — `docs/CLOUD-RUN-SETUP.md` standalone runbook (auth/config order, parameterized `PROJECT_ID`, GitHub Actions vars/secrets, `configure-docker`, corrected `gcloud sql` DB creation, Cloud SQL + manager password rotations); `backend/README.md` reduced to a pointer — Phase 46 (DOCS-01–05, OPS-06)
 
-**Next milestone:** TBD — run `/gsd-new-milestone`.
+**Next milestone:** v2.9 (see below).
+
+## Current Milestone: v2.9 Ops Docs & Local DB Migration
+
+**Goal:** Capture the warm-but-throttled Cloud Run cost option and add a Railway → local Postgres path to the DB migration runbook.
+
+**Target features:**
+- **Cost doc — Scenario D** (`min-instances=1` + `--cpu-throttling`): cost-mechanism analysis, estimate, and a placeholder for the measured cost from a few-day live GCP experiment, plus a "temporary always-warm experiment (UI steps + revert)" appendix. Docs-only; deploy files unchanged.
+- **DB migration — Railway → local Postgres**: reuse `scripts/db-export.sh` as-is; add a local import path (no Cloud SQL proxy, targets a local DB URL) and a new section in `docs/DB-MIGRATION.md`.
 
 ## Requirements
 
@@ -102,7 +110,8 @@ A manager can run their entire team — roster to results — in one place, with
 
 ### Active
 
-- (none — v2.8 phases all complete; ready to close the milestone)
+- Document Cloud Run Scenario D (`min-instances=1` + `--cpu-throttling`) cost option with experiment appendix — v2.9 (RUN-04)
+- Add Railway → local Postgres path to DB migration runbook, reusing `db-export.sh` — v2.9 (OPS-07)
 
 (See `.planning/REQUIREMENTS.md` for scoped REQ-IDs)
 
@@ -273,4 +282,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-06-17 — v2.8 Phase 46 complete (GCP setup runbook extracted); v2.8 milestone done, ready to close*
+*Last updated: 2026-06-17 — v2.9 Ops Docs & Local DB Migration milestone started*

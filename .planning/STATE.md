@@ -1,17 +1,16 @@
 ---
 gsd_state_version: 1.0
-milestone: v2.8
-milestone_name: Filters & Cloud Ops Cleanup
-status: Awaiting next milestone
-stopped_at: Milestone v2.8 complete and archived (tagged v2.8)
-last_updated: "2026-06-17T15:17:43.147Z"
-last_activity: 2026-06-17 — Milestone v2.8 completed and archived
+milestone: v2.9
+milestone_name: Ops Docs & Local DB Migration
+status: planning
+last_updated: "2026-06-18T02:51:03.803Z"
+last_activity: 2026-06-18
 progress:
-  total_phases: 3
-  completed_phases: 3
-  total_plans: 6
-  completed_plans: 6
-  percent: 100
+  total_phases: 0
+  completed_phases: 0
+  total_plans: 0
+  completed_plans: 0
+  percent: 0
 ---
 
 # Project State: Futbold
@@ -27,10 +26,10 @@ See: .planning/PROJECT.md (updated 2026-06-17)
 
 ## Current Position
 
-Phase: Milestone v2.8 complete
+Phase: Not started (defining requirements)
 Plan: —
-Status: Awaiting next milestone
-Last activity: 2026-06-17 — Milestone v2.8 completed and archived
+Status: Defining requirements
+Last activity: 2026-06-18 — Milestone v2.9 started
 
 ## Open Blockers
 

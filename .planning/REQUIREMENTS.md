@@ -15,8 +15,8 @@
 
 ### DB Migration (OPS)
 
-- [ ] **OPS-07**: A manager can import a Railway data export into a **local Postgres** database — reusing the existing `scripts/db-export.sh` output as-is, without the Cloud SQL proxy, targeting a local database URL, with the same safe TRUNCATE-and-reload behavior as the Cloud SQL path.
-- [ ] **OPS-08**: A manager can follow a **Railway → local Postgres** section in `docs/DB-MIGRATION.md` — prerequisites, the export step (shared with the Cloud SQL path), the local import command, and troubleshooting.
+- [x] **OPS-07**: A manager can import a Railway data export into a **local Postgres** database — reusing the existing `scripts/db-export.sh` output as-is, without the Cloud SQL proxy, targeting a local database URL, with the same safe TRUNCATE-and-reload behavior as the Cloud SQL path.
+- [x] **OPS-08**: A manager can follow a **Railway → local Postgres** section in `docs/DB-MIGRATION.md` — prerequisites, the export step (shared with the Cloud SQL path), the local import command, and troubleshooting.
 
 ### Table Sorting (UX)
 
@@ -45,7 +45,7 @@
 |-------------|-------|--------|
 | RUN-04 | Phase 47 | Complete |
 | RUN-05 | Phase 47 | Complete |
-| OPS-07 | Phase 48 | Pending |
-| OPS-08 | Phase 48 | Pending |
+| OPS-07 | Phase 48 | Complete |
+| OPS-08 | Phase 48 | Complete |
 | UX-05 | Phase 49 | Pending |
 | UX-06 | Phase 49 | Pending |

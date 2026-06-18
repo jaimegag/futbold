@@ -362,7 +362,7 @@ See `.planning/milestones/v2.8-phases/` for full phase details and `.planning/mi
 | 45 â Cloud Run Cost & Config | 1/1 | â Complete | 2026-06-16 |
 | 46 â GCP Docs & Ops Recordkeeping | 1/1 | â Complete | 2026-06-17 |
 | 47 â Cloud Run Cost: Scenario D & Experiment Appendix | 1/1 | Complete    | 2026-06-18 |
-| 48 â Railway â Local Postgres Migration | 1/1 | Complete   | 2026-06-18 |
+| 48 â Railway â Local Postgres Migration | 1/1 | Complete    | 2026-06-18 |
 | 49 â Default Date-Descending Table Sort | 0/TBD | Not started | - |
 
 ---

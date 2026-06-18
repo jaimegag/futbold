@@ -2,11 +2,11 @@
 gsd_state_version: 1.0
 milestone: v2.9
 milestone_name: Ops Docs & Local DB Migration
-status: planning
-last_updated: "2026-06-18T02:51:03.803Z"
-last_activity: 2026-06-18
+status: in_progress
+last_updated: "2026-06-17"
+last_activity: 2026-06-17
 progress:
-  total_phases: 0
+  total_phases: 3
   completed_phases: 0
   total_plans: 0
   completed_plans: 0
@@ -20,16 +20,18 @@ progress:
 See: .planning/PROJECT.md (updated 2026-06-17)
 
 **Core value:** A manager can run their entire team — roster to results — in one place, with stats flowing in automatically from SubTime CSV exports and available to players without extra work.
-**Current focus:** Milestone complete
+**Current focus:** v2.9 — Phase 47 (Cloud Run Cost: Scenario D & Experiment Appendix)
 
 ---
 
 ## Current Position
 
-Phase: Not started (defining requirements)
+Phase: 47 — Cloud Run Cost: Scenario D & Experiment Appendix
 Plan: —
-Status: Defining requirements
-Last activity: 2026-06-18 — Milestone v2.9 started
+Status: Not started
+Last activity: 2026-06-17 — Roadmap updated for v2.9 (Phase 49 added)
+
+Progress: ░░░░░░░░░░ 0% (0/3 phases)
 
 ## Open Blockers
 
@@ -46,6 +48,9 @@ Last activity: 2026-06-18 — Milestone v2.9 started
 - Multi-select stats (v2.8 Phase 44): /api/stats + /api/stats/position-breakdown + player-view endpoints accept repeated tournamentIds/seasons params; per-player weighted %Min via denominatorByPlayer map; JPQL list null-guard ':param IS NULL OR ... IN :param' (service converts empty list → null; IS EMPTY fails on @Param-bound List). Reusable MultiSelectDropdown + seed-once useRef pattern across StatsPage/CardsPage/PlayerTradingCard.
 - Ops docs (v2.8): docs/CLOUD-RUN-SETUP.md (standalone GCP runbook, parameterized PROJECT_ID, GitHub Actions vars/secrets, password rotations) and docs/CLOUD-RUN-COST.md (scale-to-zero retained). docs/CLOUD-RUN-COST.md ↔ CLOUD-RUN-SETUP.md cross-linked; backend/README.md GCP section = pointer.
 - Reminder for portability: scripts/bootstrap-gcp.sh, scripts/deploy-cloudrun.sh, ci-cloudrun.yml still hardcode `example-project-000000`/`000000000000` (documented in CLOUD-RUN-SETUP.md portability note).
+- docs/CLOUD-RUN-COST.md currently has Sections 1–8: Scenarios A (scale-to-zero, ~$0/mo), B (always-warm --no-cpu-throttling, ~$44.71/mo), C (frontend always-warm reference), Decision (keep min-instances=0), Pricing Source. Phase 47 adds Scenario D (min-instances=1 + --cpu-throttling) and an experiment appendix.
+- scripts/db-export.sh: RAILWAY_DATABASE_URL required; outputs railway-export-YYYYMMDD.sql (data-only pg_dump, excludes flyway_schema_history, atomic write via temp file). Phase 48 reuses this script as-is and adds a local import path (no Cloud SQL proxy) + docs/DB-MIGRATION.md section.
+- Phase 49: MatchTable.tsx and TournamentTable.tsx are TanStack Table v8 components; work is setting initialState.sorting (or state.sorting) to [{id: 'matchDate'/'startDate', desc: true}]. Frontend test gate applies: cd frontend && npm run lint && npm run test && npm run build must pass.
 - (Full per-phase decision log archived in milestones/v2.8-phases/ and MILESTONES.md.)
 
 ---
@@ -53,9 +58,11 @@ Last activity: 2026-06-18 — Milestone v2.9 started
 ## Session Continuity
 
 Last session: 2026-06-17
-Stopped at: Milestone v2.8 complete and archived (tagged v2.8)
-Resume with: /gsd-new-milestone to start the next milestone
+Stopped at: Roadmap updated for v2.9 (Phase 49 added — default date-descending table sort)
+Resume with: /gsd-plan-phase 47
 
 ## Operator Next Steps
 
-- Start the next milestone with /gsd-new-milestone
+- Plan and execute Phase 47: /gsd-plan-phase 47
+- Plan and execute Phase 48: /gsd-plan-phase 48
+- Plan and execute Phase 49: /gsd-plan-phase 49

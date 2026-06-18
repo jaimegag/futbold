@@ -18,6 +18,11 @@
 - [ ] **OPS-07**: A manager can import a Railway data export into a **local Postgres** database — reusing the existing `scripts/db-export.sh` output as-is, without the Cloud SQL proxy, targeting a local database URL, with the same safe TRUNCATE-and-reload behavior as the Cloud SQL path.
 - [ ] **OPS-08**: A manager can follow a **Railway → local Postgres** section in `docs/DB-MIGRATION.md` — prerequisites, the export step (shared with the Cloud SQL path), the local import command, and troubleshooting.
 
+### Table Sorting (UX)
+
+- [ ] **UX-05**: The `/matches` table (`MatchTable.tsx`) defaults to sorting rows by match date **descending** (most recent first) on initial load.
+- [ ] **UX-06**: The `/tournaments` table (`TournamentTable.tsx`) defaults to sorting rows by start date **descending** (most recent first) on initial load.
+
 ---
 
 ## Future Requirements (deferred)
@@ -38,7 +43,9 @@
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| RUN-04 | TBD | Pending |
-| RUN-05 | TBD | Pending |
-| OPS-07 | TBD | Pending |
-| OPS-08 | TBD | Pending |
+| RUN-04 | Phase 47 | Pending |
+| RUN-05 | Phase 47 | Pending |
+| OPS-07 | Phase 48 | Pending |
+| OPS-08 | Phase 48 | Pending |
+| UX-05 | Phase 49 | Pending |
+| UX-06 | Phase 49 | Pending |

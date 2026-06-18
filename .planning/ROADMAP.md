@@ -1,6 +1,6 @@
 # Roadmap: Futbold
 
-**Updated:** 2026-06-13
+**Updated:** 2026-06-17
 
 ---
 
@@ -23,6 +23,7 @@
 - ✅ **v2.6 Documentation & Card Redesign** — Phases 39–41 (shipped 2026-06-08)
 - ✅ **v2.7 Ops Tooling** — Phases 42–43 (shipped 2026-06-12)
 - ✅ **v2.8 Filters & Cloud Ops Cleanup** — Phases 44–46 (shipped 2026-06-17)
+- 🔄 **v2.9 Ops Docs & Local DB Migration** — Phases 47–49 (active)
 
 ---
 
@@ -264,6 +265,51 @@ See `.planning/milestones/v2.8-phases/` for full phase details and `.planning/mi
 
 </details>
 
+<details open>
+<summary>🔄 v2.9 Ops Docs & Local DB Migration (Phases 47–49) — ACTIVE</summary>
+
+- [ ] **Phase 47: Cloud Run Cost — Scenario D & Experiment Appendix** — Add Scenario D (min-instances=1 + --cpu-throttling) and the temporary always-warm experiment appendix to docs/CLOUD-RUN-COST.md
+- [ ] **Phase 48: Railway → Local Postgres Migration** — Add a local import script path and a Railway → local Postgres section in docs/DB-MIGRATION.md
+- [ ] **Phase 49: Default Date-Descending Table Sort** — Set default descending sort by date on the /matches and /tournaments tables (MatchTable.tsx, TournamentTable.tsx)
+
+</details>
+
+## Phase Details
+
+### Phase 47: Cloud Run Cost — Scenario D & Experiment Appendix
+**Goal**: A reader can understand the warm-but-throttled Cloud Run option (Scenario D) and follow steps to run a temporary always-warm experiment from the GCP Console
+**Depends on**: Nothing (extends existing docs/CLOUD-RUN-COST.md)
+**Requirements**: RUN-04, RUN-05
+**Success Criteria** (what must be TRUE):
+  1. A reader can find a Scenario D section in docs/CLOUD-RUN-COST.md that explains the min-instances=1 + --cpu-throttling billing mechanism (CPU throttled between requests, reduced idle rate, no JVM cold start), gives a cost estimate, and contrasts it with Scenarios A and B
+  2. A reader can see a clearly-marked placeholder in Scenario D for the measured live cost from a real experiment
+  3. A reader can follow a "Temporary always-warm experiment" appendix in docs/CLOUD-RUN-COST.md listing GCP Console steps to enable min-instances=1 and the CPU-allocation toggle on the backend service, where to read the cost in Billing, and how to revert
+  4. The appendix clearly states that a redeploy from scripts/deploy-cloudrun.sh or ci-cloudrun.yml reverts the change (deploy files remain scale-to-zero)
+**Plans**: TBD
+
+### Phase 48: Railway → Local Postgres Migration
+**Goal**: A manager can import a Railway data export into a local Postgres database without the Cloud SQL proxy, and can find the procedure documented in docs/DB-MIGRATION.md
+**Depends on**: Nothing (reuses scripts/db-export.sh as-is; parallel to Phase 47)
+**Requirements**: OPS-07, OPS-08
+**Success Criteria** (what must be TRUE):
+  1. Running scripts/db-export.sh (with RAILWAY_DATABASE_URL set) produces a railway-export-YYYYMMDD.sql file identical in format to the Cloud SQL path
+  2. A manager can import that export into a local Postgres database using a new script or command that targets a local database URL, with the same TRUNCATE-and-reload behavior as scripts/db-import.sh
+  3. The import is idempotent: running it twice on the same .sql file produces the same end state
+  4. A reader can find a "Railway → local Postgres" section in docs/DB-MIGRATION.md covering prerequisites (pg_dump/psql in PATH, local Postgres running), the export step (shared with Cloud SQL path), the local import command, and troubleshooting
+**Plans**: TBD
+
+### Phase 49: Default Date-Descending Table Sort
+**Goal**: Users see the most recent matches and tournaments at the top of their respective tables on first load, without having to click to sort
+**Depends on**: Nothing (frontend-only; no backend changes)
+**Requirements**: UX-05, UX-06
+**Success Criteria** (what must be TRUE):
+  1. On first load of /matches, the most recent match by date is the top row in MatchTable — no user interaction required
+  2. On first load of /tournaments, the most recent tournament by start date is the top row in TournamentTable — no user interaction required
+  3. The user can still click a column header to re-sort the table in any direction (sort remains fully user-toggleable)
+  4. Frontend lint, unit test suite, and build all pass (`cd frontend && npm run lint && npm run test && npm run build`)
+**Plans**: TBD
+**UI hint**: yes
+
 ## Progress
 
 | Phase | Plans Complete | Status | Completed |
@@ -315,6 +361,9 @@ See `.planning/milestones/v2.8-phases/` for full phase details and `.planning/mi
 | 44 — Multi-Select Filters | 4/4 | ✓ Complete | 2026-06-15 |
 | 45 — Cloud Run Cost & Config | 1/1 | ✓ Complete | 2026-06-16 |
 | 46 — GCP Docs & Ops Recordkeeping | 1/1 | ✓ Complete | 2026-06-17 |
+| 47 — Cloud Run Cost: Scenario D & Experiment Appendix | 0/TBD | Not started | - |
+| 48 — Railway → Local Postgres Migration | 0/TBD | Not started | - |
+| 49 — Default Date-Descending Table Sort | 0/TBD | Not started | - |
 
 ---
 *Roadmap created: 2026-02-27*

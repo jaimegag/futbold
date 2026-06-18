@@ -15,13 +15,17 @@ TABLES=$(psql "${LOCAL_DATABASE_URL}" -t -A -c \
   "SELECT string_agg(quote_ident(tablename), ', ') FROM pg_tables WHERE schemaname='public' AND tablename != 'flyway_schema_history';")
 
 if [[ -z "${TABLES}" ]]; then
-  echo "Error: no tables found in target database — has Flyway migration run?"
+  echo "Error: no tables found in target database — is LOCAL_DATABASE_URL pointing at the right DB, and has Flyway migration run?"
   exit 1
 fi
 
+# CR-01: show the ACTUAL target derived from LOCAL_DATABASE_URL (which is overridable),
+# not a hardcoded host. Strip the user:pass@ userinfo so the password never hits the terminal.
+DISPLAY_TARGET=$(printf '%s' "${LOCAL_DATABASE_URL}" | sed -E 's#^([a-zA-Z][a-zA-Z0-9+.-]*://)[^@/]*@#\1#')
+
 echo "Will TRUNCATE and reload:"
 echo "  ${TABLES}"
-echo "Target DB: futbold @ localhost:5432"
+echo "Target DB: ${DISPLAY_TARGET}"
 read -r -p "Continue? [y/N]: " CONFIRM
 
 if [[ "${CONFIRM}" != "y" && "${CONFIRM}" != "Y" ]]; then

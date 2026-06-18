@@ -265,14 +265,12 @@ See `.planning/milestones/v2.8-phases/` for full phase details and `.planning/mi
 
 </details>
 
-<details open>
-<summary>ð v2.9 Ops Docs & Local DB Migration (Phases 47â49) â ACTIVE</summary>
+**ð v2.9 Ops Docs & Local DB Migration (Phases 47â49) â ACTIVE**
 
-- [ ] **Phase 47: Cloud Run Cost â Scenario D & Experiment Appendix** â Add Scenario D (min-instances=1 + --cpu-throttling) and the temporary always-warm experiment appendix to docs/CLOUD-RUN-COST.md
+- [x] **Phase 47: Cloud Run Cost â Scenario D & Experiment Appendix** â Add Scenario D (min-instances=1 + --cpu-throttling) and the temporary always-warm experiment appendix to docs/CLOUD-RUN-COST.md
 - [ ] **Phase 48: Railway â Local Postgres Migration** â Add a local import script path and a Railway â local Postgres section in docs/DB-MIGRATION.md
 - [ ] **Phase 49: Default Date-Descending Table Sort** â Set default descending sort by date on the /matches and /tournaments tables (MatchTable.tsx, TournamentTable.tsx)
 
-</details>
 
 ## Phase Details
 

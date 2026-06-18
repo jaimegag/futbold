@@ -2,16 +2,16 @@
 gsd_state_version: 1.0
 milestone: v2.9
 milestone_name: Ops Docs & Local DB Migration
-status: milestone_complete
-stopped_at: Milestone complete (Phase 47 was final phase)
+status: in_progress
+stopped_at: Phase 47 complete & verified; next Phase 48
 last_updated: 2026-06-18T15:57:45.721Z
 last_activity: 2026-06-18
 progress:
-  total_phases: 1
+  total_phases: 3
   completed_phases: 1
   total_plans: 1
   completed_plans: 1
-  percent: 100
+  percent: 33
 ---
 
 # Project State: Futbold
@@ -21,18 +21,18 @@ progress:
 See: .planning/PROJECT.md (updated 2026-06-17)
 
 **Core value:** A manager can run their entire team — roster to results — in one place, with stats flowing in automatically from SubTime CSV exports and available to players without extra work.
-**Current focus:** Milestone complete
+**Current focus:** Phase 48 — Railway → Local Postgres Migration
 
 ---
 
 ## Current Position
 
-Phase: 47
+Phase: 48 (next) — Phase 47 complete
 Plan: Not started
-Status: Milestone complete
+Status: Phase 47 complete & verified — ready to plan Phase 48
 Last activity: 2026-06-18
 
-Progress: [██████████] 100%
+Progress: [███░░░░░░░] 33% (1/3 phases)
 
 ## Open Blockers
 
@@ -58,12 +58,12 @@ Progress: [██████████] 100%
 
 ## Session Continuity
 
-Last session: 2026-06-18T15:54:14.363Z
-Stopped at: Phase 47 context gathered
-Resume with: /gsd-plan-phase 47
+Last session: 2026-06-18
+Stopped at: Phase 47 complete & verified (docs/CLOUD-RUN-COST.md Scenario D + experiment appendix shipped)
+Resume with: /gsd-discuss-phase 48
 
 ## Operator Next Steps
 
-- Plan and execute Phase 47: /gsd-plan-phase 47
-- Plan and execute Phase 48: /gsd-plan-phase 48
-- Plan and execute Phase 49: /gsd-plan-phase 49
+- [x] Phase 47 complete (RUN-04, RUN-05) — 2026-06-18
+- Plan and execute Phase 48: /gsd-discuss-phase 48 (or /gsd-plan-phase 48)
+- Plan and execute Phase 49: /gsd-discuss-phase 49 (or /gsd-plan-phase 49)

@@ -107,11 +107,12 @@ A manager can run their entire team — roster to results — in one place, with
 - ✓ Manager can select multiple tournaments/seasons in Stats (By Tournament/By Season), the Cards filter bar, and the Player detail card, and see combined totals (additive, no double-counting; per-player weighted %Min across mixed game durations) — v2.8 Phase 44 (FILT-01–06)
 - ✓ Documented Cloud Run cost re-estimate (`docs/CLOUD-RUN-COST.md`) comparing backend scale-to-zero (~$0/mo) vs always-warm `min-instances=1` (~$44.71/mo); decision recorded to KEEP `min-instances=0` for both services since the warm premium far exceeds the ~$10/mo bar — deploy files left unchanged — v2.8 Phase 45 (RUN-01–03)
 - ✓ Standalone `docs/CLOUD-RUN-SETUP.md` GCP runbook (auth/config order, bootstrap, Cloud SQL DB/user via real `gcloud sql` commands, `configure-docker`, both Cloud SQL + manager password rotations, cost cross-link); `backend/README.md` now links to it instead of embedding the runbook — v2.8 Phase 46 (DOCS-01–05, OPS-06)
+- ✓ `docs/CLOUD-RUN-COST.md` documents Scenario D (`min-instances=1` + `--cpu-throttling`, warm-but-throttled middle option) with a best-effort estimate, idle-rate caveat, ~$2–3/mo memory floor, and a "Measured — TBD" placeholder; §Decision revisit condition now points at Scenario D before B; plus a runnable "Temporary always-warm experiment" appendix (Console + gcloud, billing read, redeploy-reverts caveat, revert) — v2.9 Phase 47 (RUN-04, RUN-05)
 
 ### Active
 
-- Document Cloud Run Scenario D (`min-instances=1` + `--cpu-throttling`) cost option with experiment appendix — v2.9 (RUN-04)
-- Add Railway → local Postgres path to DB migration runbook, reusing `db-export.sh` — v2.9 (OPS-07)
+- Add Railway → local Postgres path to DB migration runbook, reusing `db-export.sh` — v2.9 (OPS-07, OPS-08)
+- Default date-descending sort on /matches and /tournaments tables — v2.9 (UX-05, UX-06)
 
 (See `.planning/REQUIREMENTS.md` for scoped REQ-IDs)
 
@@ -282,4 +283,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-06-17 — v2.9 Ops Docs & Local DB Migration milestone started*
+*Last updated: 2026-06-18 — v2.9 Phase 47 complete (Cloud Run Scenario D + experiment appendix)*

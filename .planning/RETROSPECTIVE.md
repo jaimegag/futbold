@@ -4,6 +4,38 @@ Living retrospective — one section per milestone, cross-milestone trends at bo
 
 ---
 
+## Milestone: v2.9 — Ops Docs & Local DB Migration
+
+**Shipped:** 2026-06-19
+**Phases:** 3 (47–49) | **Plans:** 3
+
+### What Was Built
+- **Phase 47:** `docs/CLOUD-RUN-COST.md` Scenario D (warm-but-throttled `min-instances=1 --cpu-throttling`) + a runnable always-warm cost-experiment appendix.
+- **Phase 48:** local Postgres import path — `scripts/db-import-local.sh` (no proxy/ADC, `LOCAL_DATABASE_URL` w/ localhost default), `db-import.sh`→`db-import-cloudsql.sh` rename, dual-target `docs/DB-MIGRATION.md`.
+- **Phase 49:** default date-descending sort + clickable sort headers on `/matches` and `/tournaments`, with per-table unit tests.
+
+### What Worked
+- Tight discuss→plan→execute loops on small, well-scoped phases. CONTEXT.md pinned the exact analog to mirror (`db-import.sh` for 48, `AggregateStatsTable.tsx` for 49), so research was justifiably skipped on all three.
+- Per-phase code review caught a real regression: Phase 48 CR-01 (the destructive-TRUNCATE prompt hardcoded the target host while `LOCAL_DATABASE_URL` was overridable) was fixed before completion.
+- Phase 49's discuss step surfaced that MatchTable's default sort was *already* correct, narrowing the change to clickable headers + TournamentTable's default.
+
+### What Was Inefficient
+- The decision-coverage gate is a literal token matcher over specific plan sections; both phases needed a small adjustment (cite `D-NN` in `truths`; tag the no-op D-05 `[informational]`) before it passed. Worth knowing the gate only scans frontmatter `must_haves`/`truths`/`objective` + matching body headings.
+- SUMMARY.md `requirements_completed` frontmatter came through empty for 48-01 and 49-01 — required a manual MILESTONES.md accomplishment fix at close.
+
+### Patterns Established
+- Clickable sort headers are now a 3-table convention (AggregateStatsTable + MatchTable + TournamentTable) — `getCanSort()`/`getToggleSortingHandler()`/`getIsSorted()` with `↑`/`↓`.
+- Ops scripts split by target: `db-export.sh` (shared) + `db-import-cloudsql.sh` + `db-import-local.sh`; env-var-with-default for the fixed local DB creds.
+
+### Key Lessons
+- Mirroring an already-shipped in-app pattern is a strong reason to skip both research and UI-SPEC for a frontend phase.
+- Advisory code-review findings that propagate a pre-existing pattern (e.g. sort-header a11y) belong in a dedicated follow-up phase, not scope-crept into the current one.
+
+### Deferred (tracked in v2.9 audit)
+- RUN-04 measured-cost placeholder (awaits live experiment); sort-header a11y (WR-01); null-date sort ordering (WR-03).
+
+---
+
 ## Milestone: v2.8 — Filters & Cloud Ops Cleanup
 
 **Shipped:** 2026-06-17

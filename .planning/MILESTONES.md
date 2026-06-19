@@ -1,5 +1,19 @@
 # Milestones
 
+## v2.9 Ops Docs & Local DB Migration (Shipped: 2026-06-19)
+
+**Phases completed:** 3 phases, 3 plans
+
+**Key accomplishments:**
+
+- docs/CLOUD-RUN-COST.md extended with Scenario D (min-instances=1 + --cpu-throttling warm-but-throttled billing estimate) and a practical runbook appendix for running a live GCP cost experiment — Phase 47 (RUN-04, RUN-05)
+- Local Postgres import path for Railway exports: new `scripts/db-import-local.sh` (no Cloud SQL proxy/ADC, `LOCAL_DATABASE_URL` with localhost default, TRUNCATE-and-reload safety preserved), `db-import.sh` renamed to `db-import-cloudsql.sh`, and `docs/DB-MIGRATION.md` rewritten to cover both Cloud SQL and local targets — Phase 48 (OPS-07, OPS-08)
+- Default date-descending sort on the /matches and /tournaments tables plus clickable sort headers (mirroring AggregateStatsTable), with per-table unit tests — Phase 49 (UX-05, UX-06)
+
+**Known deferred (non-blocking, see v2.9 audit):** RUN-04 measured-cost placeholder awaits a live always-warm experiment; sort-header keyboard/aria a11y (WR-01); null-date sort ordering (WR-03).
+
+---
+
 ## v2.8 Filters & Cloud Ops Cleanup (Shipped: 2026-06-17)
 
 **Phases completed:** 3 phases, 6 plans, 13 tasks

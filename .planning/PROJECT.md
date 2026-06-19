@@ -108,11 +108,12 @@ A manager can run their entire team — roster to results — in one place, with
 - ✓ Documented Cloud Run cost re-estimate (`docs/CLOUD-RUN-COST.md`) comparing backend scale-to-zero (~$0/mo) vs always-warm `min-instances=1` (~$44.71/mo); decision recorded to KEEP `min-instances=0` for both services since the warm premium far exceeds the ~$10/mo bar — deploy files left unchanged — v2.8 Phase 45 (RUN-01–03)
 - ✓ Standalone `docs/CLOUD-RUN-SETUP.md` GCP runbook (auth/config order, bootstrap, Cloud SQL DB/user via real `gcloud sql` commands, `configure-docker`, both Cloud SQL + manager password rotations, cost cross-link); `backend/README.md` now links to it instead of embedding the runbook — v2.8 Phase 46 (DOCS-01–05, OPS-06)
 - ✓ `docs/CLOUD-RUN-COST.md` documents Scenario D (`min-instances=1` + `--cpu-throttling`, warm-but-throttled middle option) with a best-effort estimate, idle-rate caveat, ~$2–3/mo memory floor, and a "Measured — TBD" placeholder; §Decision revisit condition now points at Scenario D before B; plus a runnable "Temporary always-warm experiment" appendix (Console + gcloud, billing read, redeploy-reverts caveat, revert) — v2.9 Phase 47 (RUN-04, RUN-05)
+- ✓ Manager can import a Railway export into a **local** Postgres DB via `scripts/db-import-local.sh` (no Cloud SQL proxy/ADC; `LOCAL_DATABASE_URL` with localhost default; same TRUNCATE-and-reload safety); `db-import.sh` renamed to `db-import-cloudsql.sh`; `docs/DB-MIGRATION.md` rewritten to cover both Cloud SQL and local targets — v2.9 Phase 48 (OPS-07, OPS-08)
+- ✓ `/matches` and `/tournaments` tables default to date-descending sort on first load (most recent first) with clickable sort headers (mirroring AggregateStatsTable) — v2.9 Phase 49 (UX-05, UX-06)
 
 ### Active
 
-- Add Railway → local Postgres path to DB migration runbook, reusing `db-export.sh` — v2.9 (OPS-07, OPS-08)
-- Default date-descending sort on /matches and /tournaments tables — v2.9 (UX-05, UX-06)
+- (None — v2.9 shipped. Next milestone's requirements are defined via `/gsd:new-milestone`.)
 
 (See `.planning/REQUIREMENTS.md` for scoped REQ-IDs)
 
@@ -244,14 +245,18 @@ A manager can run their entire team — roster to results — in one place, with
 | `VITE_CARD_TEMPLATE_URL` as module-level const in PlayerTradingCard.tsx | Baked at Vite build time; not a prop (avoids 3 call-site changes); not context (overkill for single component) | ✓ Good — clean; optional by nature (undefined = fallback gradient); v2.6 Phase 41 |
 | Card dimensions fixed 357×476px inline (not aspect-ratio responsive) | Locks pixel-perfect grid layout in CardsPage; 357px column width already established | ✓ Good — no CardsPage changes needed; consistent with existing max-w-[357px] cap; v2.6 Phase 41 |
 | All badge positions rendered; only top-4 by % drive tier assignment (not hard-capped at 4) | Plan wording implied hard-cap; implementation shows all for completeness; tier is visual rank signal | ✓ Good — developer-approved; more informative; v2.6 Phase 41 |
-| `scripts/db-export.sh` + `scripts/db-import.sh` as standalone Bash scripts (no Python/Node) | Keeps all ops scripts in the same language; `pg_dump --data-only` avoids schema drift on import; `--inserts` for portability | ✓ Good — pg_dump data-only is idiomatic; v2.7 Phase 42 |
+| `scripts/db-export.sh` + `scripts/db-import.sh` as standalone Bash scripts (no Python/Node) | Keeps all ops scripts in the same language; `pg_dump --data-only` avoids schema drift on import; `--inserts` for portability | ✓ Good — pg_dump data-only is idiomatic; v2.7 Phase 42 (db-import.sh renamed to db-import-cloudsql.sh in v2.9 Phase 48) |
+| Standalone `db-import-local.sh` (not a `--local` flag on the Cloud SQL script) + rename `db-import.sh`→`db-import-cloudsql.sh` | Local import needs none of the proxy/ADC/instance-conn machinery; symmetric names make the two paths obvious; `LOCAL_DATABASE_URL` defaults to the fixed local creds for zero-config | ✓ Good — clean separation, no flag-branching; v2.9 Phase 48 |
 | `csv-cleanup.sh` uses bare `awk -F','` split (no CSV quoting layer) | Must match `CsvParser.java`'s own `line.split(",")` — a quoting layer would diverge and break parser compat | ✓ Good — consistent with parser assumptions; v2.7 Phase 43 |
 | All-comma rows emit blank line (not omitted) in csv-cleanup.sh | CsvParser's `isBlank()` terminator requires a blank line; silently dropping the row would break section detection | ✓ Good — correct semantic; v2.7 Phase 43 |
 
-## Current State: v2.7 complete (2026-06-12)
+## Current State: v2.9 complete (2026-06-19)
 
-**46 phases complete across v0.1–v2.8.**
+**49 phases complete across v0.1–v2.9.**
 
+- Phase 49 complete: `/matches` (MatchTable) and `/tournaments` (TournamentTable) default to date-descending sort on first load, with clickable sort headers (cursor + ↑/↓ indicators, mirroring AggregateStatsTable); per-table unit tests added. Frontend-only.
+- Phase 48 complete: local Postgres import path for Railway exports — new `scripts/db-import-local.sh` (no Cloud SQL proxy/ADC, `LOCAL_DATABASE_URL` defaulting to `postgresql://futbold:futbold@localhost:5432/futbold`, TRUNCATE-and-reload safety preserved verbatim); `scripts/db-import.sh` renamed to `scripts/db-import-cloudsql.sh`; `docs/DB-MIGRATION.md` rewritten to cover both Cloud SQL and local targets. There are now three ops scripts: `db-export.sh` (shared), `db-import-cloudsql.sh`, `db-import-local.sh`.
+- Phase 47 complete: `docs/CLOUD-RUN-COST.md` gains Scenario D (warm-but-throttled `min-instances=1 --cpu-throttling`) + a live always-warm experiment appendix.
 - Phase 46 complete: `docs/CLOUD-RUN-SETUP.md` (290-line standalone GCP runbook) — auth/config order, bootstrap, Cloud SQL DB/user via the real `gcloud sql databases create`/`users create` mechanism (corrected from the stale psql flow; user creation passes `--password` explicitly), `configure-docker`, Cloud SQL + manager password rotation runbooks, cost cross-link. `backend/README.md` GCP section reduced to a one-line pointer. Pure docs; no source/script changes.
 - Phase 45 complete: `docs/CLOUD-RUN-COST.md` records the backend cost re-estimate (scale-to-zero ~$0/mo vs always-warm `min-instances=1` ~$44.71/mo, split by always-on CPU/memory vs request-based billing). Decision: KEEP `min-instances=0` — the ~$44.71/mo warm premium is ~4.5× the ~$10/mo acceptability bar; deploy scripts unchanged (verified no drift). Documents the exact flag swap to apply if revisited.
 - Phase 43 complete: `scripts/csv-cleanup.sh` (Bash + awk/sed, 74 lines) strips trailing empty comma-fields and emits blank separator rows — fixes all three CsvParser failure points without modifying the parser. Dirty fixture at `scripts/__tests__/csv-cleanup-dirty.csv` proves all three patterns.
@@ -283,4 +288,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-06-18 — v2.9 Phase 47 complete (Cloud Run Scenario D + experiment appendix)*
+*Last updated: 2026-06-19 — v2.9 milestone complete (Ops Docs & Local DB Migration: Cloud Run Scenario D, Railway→local Postgres import, default date-descending table sort)*

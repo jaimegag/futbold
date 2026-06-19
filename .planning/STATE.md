@@ -2,16 +2,16 @@
 gsd_state_version: 1.0
 milestone: v2.9
 milestone_name: Ops Docs & Local DB Migration
-status: milestone_complete
-stopped_at: Milestone complete (Phase 49 was final phase)
-last_updated: 2026-06-19T03:03:38.006Z
-last_activity: 2026-06-19 -- Phase 49 execution started
+status: Awaiting next milestone
+stopped_at: Phase 49 context gathered
+last_updated: "2026-06-19T03:29:44.686Z"
+last_activity: 2026-06-19 — Milestone v2.9 completed and archived
 progress:
   total_phases: 3
-  completed_phases: 2
+  completed_phases: 3
   total_plans: 3
   completed_plans: 3
-  percent: 67
+  percent: 100
 ---
 
 # Project State: Futbold
@@ -27,12 +27,10 @@ See: .planning/PROJECT.md (updated 2026-06-17)
 
 ## Current Position
 
-Phase: 49
-Plan: Not started
-Status: Milestone complete
-Last activity: 2026-06-19
-
-Progress: [███░░░░░░░] 33% (1/3 phases)
+Phase: Milestone v2.9 complete
+Plan: —
+Status: Awaiting next milestone
+Last activity: 2026-06-19 — Milestone v2.9 completed and archived
 
 ## Open Blockers
 
@@ -64,6 +62,4 @@ Resume with: /gsd-discuss-phase 48
 
 ## Operator Next Steps
 
-- [x] Phase 47 complete (RUN-04, RUN-05) — 2026-06-18
-- Plan and execute Phase 48: /gsd-discuss-phase 48 (or /gsd-plan-phase 48)
-- Plan and execute Phase 49: /gsd-discuss-phase 49 (or /gsd-plan-phase 49)
+- Start the next milestone with /gsd-new-milestone

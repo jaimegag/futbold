@@ -23,7 +23,7 @@
 - â **v2.6 Documentation & Card Redesign** â Phases 39â41 (shipped 2026-06-08)
 - â **v2.7 Ops Tooling** â Phases 42â43 (shipped 2026-06-12)
 - â **v2.8 Filters & Cloud Ops Cleanup** â Phases 44â46 (shipped 2026-06-17)
-- ð **v2.9 Ops Docs & Local DB Migration** â Phases 47â49 (active)
+- â **v2.9 Ops Docs & Local DB Migration** â Phases 47â49 (shipped 2026-06-19)
 
 ---
 
@@ -265,51 +265,19 @@ See `.planning/milestones/v2.8-phases/` for full phase details and `.planning/mi
 
 </details>
 
-**ð v2.9 Ops Docs & Local DB Migration (Phases 47â49) â ACTIVE**
+<details>
+<summary>â v2.9 Ops Docs & Local DB Migration (Phases 47â49) â SHIPPED 2026-06-19</summary>
 
-- [x] **Phase 47: Cloud Run Cost â Scenario D & Experiment Appendix** â Add Scenario D (min-instances=1 + --cpu-throttling) and the temporary always-warm experiment appendix to docs/CLOUD-RUN-COST.md
-- [x] **Phase 48: Railway â Local Postgres Migration** â Add a local import script path and a Railway â local Postgres section in docs/DB-MIGRATION.md (completed 2026-06-18)
-- [x] **Phase 49: Default Date-Descending Table Sort** â Set default descending sort by date on the /matches and /tournaments tables (MatchTable.tsx, TournamentTable.tsx) (completed 2026-06-19)
+- [x] Phase 47: Cloud Run Cost â Scenario D & Experiment Appendix â 1/1 plans â completed 2026-06-18
+- [x] Phase 48: Railway â Local Postgres Migration â 1/1 plans â completed 2026-06-18
+- [x] Phase 49: Default Date-Descending Table Sort â 1/1 plans â completed 2026-06-19
 
+**Goal:** Cloud Run warm-but-throttled cost docs (Scenario D + live-experiment appendix), a Railway â local Postgres import path, and default date-descending sort on the /matches and /tournaments tables.
+**Requirements shipped:** RUN-04, RUN-05, OPS-07, OPS-08, UX-05, UX-06
 
-## Phase Details
+See `.planning/milestones/v2.9-phases/` for full phase details and `.planning/milestones/v2.9-ROADMAP.md` for the archived roadmap.
 
-### Phase 47: Cloud Run Cost â Scenario D & Experiment Appendix
-**Goal**: A reader can understand the warm-but-throttled Cloud Run option (Scenario D) and follow steps to run a temporary always-warm experiment from the GCP Console
-**Depends on**: Nothing (extends existing docs/CLOUD-RUN-COST.md)
-**Requirements**: RUN-04, RUN-05
-**Success Criteria** (what must be TRUE):
-  1. A reader can find a Scenario D section in docs/CLOUD-RUN-COST.md that explains the min-instances=1 + --cpu-throttling billing mechanism (CPU throttled between requests, reduced idle rate, no JVM cold start), gives a cost estimate, and contrasts it with Scenarios A and B
-  2. A reader can see a clearly-marked placeholder in Scenario D for the measured live cost from a real experiment
-  3. A reader can follow a "Temporary always-warm experiment" appendix in docs/CLOUD-RUN-COST.md listing GCP Console steps to enable min-instances=1 and the CPU-allocation toggle on the backend service, where to read the cost in Billing, and how to revert
-  4. The appendix clearly states that a redeploy from scripts/deploy-cloudrun.sh or ci-cloudrun.yml reverts the change (deploy files remain scale-to-zero)
-**Plans**: 1 plan
-- [x] 47-01-PLAN.md — Add Scenario D (min-instances=1 + --cpu-throttling) and the temporary always-warm experiment appendix to docs/CLOUD-RUN-COST.md
-
-### Phase 48: Railway â Local Postgres Migration
-**Goal**: A manager can import a Railway data export into a local Postgres database without the Cloud SQL proxy, and can find the procedure documented in docs/DB-MIGRATION.md
-**Depends on**: Nothing (reuses scripts/db-export.sh as-is; parallel to Phase 47)
-**Requirements**: OPS-07, OPS-08
-**Success Criteria** (what must be TRUE):
-  1. Running scripts/db-export.sh (with RAILWAY_DATABASE_URL set) produces a railway-export-YYYYMMDD.sql file identical in format to the Cloud SQL path
-  2. A manager can import that export into a local Postgres database using a new script or command that targets a local database URL, with the same TRUNCATE-and-reload behavior as scripts/db-import.sh
-  3. The import is idempotent: running it twice on the same .sql file produces the same end state
-  4. A reader can find a "Railway â local Postgres" section in docs/DB-MIGRATION.md covering prerequisites (pg_dump/psql in PATH, local Postgres running), the export step (shared with Cloud SQL path), the local import command, and troubleshooting
-**Plans**: 1 plan
-- [x] 48-01-PLAN.md — Rename db-import.sh to db-import-cloudsql.sh, add db-import-local.sh, and rewrite docs/DB-MIGRATION.md for both Cloud SQL + local Postgres paths
-
-### Phase 49: Default Date-Descending Table Sort
-**Goal**: Users see the most recent matches and tournaments at the top of their respective tables on first load, without having to click to sort
-**Depends on**: Nothing (frontend-only; no backend changes)
-**Requirements**: UX-05, UX-06
-**Success Criteria** (what must be TRUE):
-  1. On first load of /matches, the most recent match by date is the top row in MatchTable â no user interaction required
-  2. On first load of /tournaments, the most recent tournament by start date is the top row in TournamentTable â no user interaction required
-  3. The user can still click a column header to re-sort the table in any direction (sort remains fully user-toggleable)
-  4. Frontend lint, unit test suite, and build all pass (`cd frontend && npm run lint && npm run test && npm run build`)
-**Plans**: 1 plan
-- [x] 49-01-PLAN.md — clickable sort headers on both tables + startDate desc default + default-sort unit tests
-**UI hint**: yes
+</details>
 
 ## Progress
 
@@ -385,3 +353,4 @@ See `.planning/milestones/v2.8-phases/` for full phase details and `.planning/mi
 *v2.6 archived: 2026-06-08*
 *v2.7 archived: 2026-06-12*
 *v2.8 archived: 2026-06-17*
+*v2.9 archived: 2026-06-19*

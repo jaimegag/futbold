@@ -269,7 +269,7 @@ See `.planning/milestones/v2.8-phases/` for full phase details and `.planning/mi
 
 - [x] **Phase 47: Cloud Run Cost â Scenario D & Experiment Appendix** â Add Scenario D (min-instances=1 + --cpu-throttling) and the temporary always-warm experiment appendix to docs/CLOUD-RUN-COST.md
 - [x] **Phase 48: Railway â Local Postgres Migration** â Add a local import script path and a Railway â local Postgres section in docs/DB-MIGRATION.md (completed 2026-06-18)
-- [ ] **Phase 49: Default Date-Descending Table Sort** â Set default descending sort by date on the /matches and /tournaments tables (MatchTable.tsx, TournamentTable.tsx)
+- [x] **Phase 49: Default Date-Descending Table Sort** â Set default descending sort by date on the /matches and /tournaments tables (MatchTable.tsx, TournamentTable.tsx) (completed 2026-06-19)
 
 
 ## Phase Details
@@ -308,7 +308,7 @@ See `.planning/milestones/v2.8-phases/` for full phase details and `.planning/mi
   3. The user can still click a column header to re-sort the table in any direction (sort remains fully user-toggleable)
   4. Frontend lint, unit test suite, and build all pass (`cd frontend && npm run lint && npm run test && npm run build`)
 **Plans**: 1 plan
-- [ ] 49-01-PLAN.md — clickable sort headers on both tables + startDate desc default + default-sort unit tests
+- [x] 49-01-PLAN.md — clickable sort headers on both tables + startDate desc default + default-sort unit tests
 **UI hint**: yes
 
 ## Progress
@@ -364,7 +364,7 @@ See `.planning/milestones/v2.8-phases/` for full phase details and `.planning/mi
 | 46 â GCP Docs & Ops Recordkeeping | 1/1 | â Complete | 2026-06-17 |
 | 47 â Cloud Run Cost: Scenario D & Experiment Appendix | 1/1 | Complete    | 2026-06-18 |
 | 48 â Railway â Local Postgres Migration | 1/1 | Complete    | 2026-06-18 |
-| 49 â Default Date-Descending Table Sort | 0/TBD | Not started | - |
+| 49 â Default Date-Descending Table Sort | 1/1 | Complete   | 2026-06-19 |
 
 ---
 *Roadmap created: 2026-02-27*

@@ -20,8 +20,8 @@
 
 ### Table Sorting (UX)
 
-- [ ] **UX-05**: The `/matches` table (`MatchTable.tsx`) defaults to sorting rows by match date **descending** (most recent first) on initial load.
-- [ ] **UX-06**: The `/tournaments` table (`TournamentTable.tsx`) defaults to sorting rows by start date **descending** (most recent first) on initial load.
+- [x] **UX-05**: The `/matches` table (`MatchTable.tsx`) defaults to sorting rows by match date **descending** (most recent first) on initial load.
+- [x] **UX-06**: The `/tournaments` table (`TournamentTable.tsx`) defaults to sorting rows by start date **descending** (most recent first) on initial load.
 
 ---
 
@@ -47,5 +47,5 @@
 | RUN-05 | Phase 47 | Complete |
 | OPS-07 | Phase 48 | Complete |
 | OPS-08 | Phase 48 | Complete |
-| UX-05 | Phase 49 | Pending |
-| UX-06 | Phase 49 | Pending |
+| UX-05 | Phase 49 | Complete |
+| UX-06 | Phase 49 | Complete |

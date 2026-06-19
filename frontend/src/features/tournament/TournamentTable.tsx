@@ -25,7 +25,7 @@ interface TournamentTableProps {
 const columnHelper = createColumnHelper<Tournament>();
 
 export function TournamentTable({ tournaments, onEdit, onDelete }: TournamentTableProps) {
-  const [sorting, setSorting] = useState<SortingState>([]);
+  const [sorting, setSorting] = useState<SortingState>([{ id: 'startDate', desc: true }]);
   const navigate = useNavigate();
 
   const columns = [
@@ -100,8 +100,21 @@ export function TournamentTable({ tournaments, onEdit, onDelete }: TournamentTab
           {table.getHeaderGroups().map(headerGroup => (
             <TableRow key={headerGroup.id}>
               {headerGroup.headers.map(header => (
-                <TableHead key={header.id}>
-                  {header.isPlaceholder ? null : flexRender(header.column.columnDef.header, header.getContext())}
+                <TableHead
+                  key={header.id}
+                  className={header.column.getCanSort() ? 'cursor-pointer hover:text-foreground' : ''}
+                  onClick={header.column.getToggleSortingHandler()}
+                >
+                  {header.isPlaceholder ? null : (
+                    <>
+                      {flexRender(header.column.columnDef.header, header.getContext())}
+                      {header.column.getIsSorted() === 'asc'
+                        ? ' ↑'
+                        : header.column.getIsSorted() === 'desc'
+                        ? ' ↓'
+                        : ''}
+                    </>
+                  )}
                 </TableHead>
               ))}
             </TableRow>

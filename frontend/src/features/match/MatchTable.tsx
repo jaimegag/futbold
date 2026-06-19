@@ -136,8 +136,21 @@ export function MatchTable({ matches, onDelete }: MatchTableProps) {
           {table.getHeaderGroups().map(headerGroup => (
             <TableRow key={headerGroup.id}>
               {headerGroup.headers.map(header => (
-                <TableHead key={header.id}>
-                  {header.isPlaceholder ? null : flexRender(header.column.columnDef.header, header.getContext())}
+                <TableHead
+                  key={header.id}
+                  className={header.column.getCanSort() ? 'cursor-pointer hover:text-foreground' : ''}
+                  onClick={header.column.getToggleSortingHandler()}
+                >
+                  {header.isPlaceholder ? null : (
+                    <>
+                      {flexRender(header.column.columnDef.header, header.getContext())}
+                      {header.column.getIsSorted() === 'asc'
+                        ? ' ↑'
+                        : header.column.getIsSorted() === 'desc'
+                        ? ' ↓'
+                        : ''}
+                    </>
+                  )}
                 </TableHead>
               ))}
             </TableRow>

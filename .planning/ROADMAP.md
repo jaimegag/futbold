@@ -307,7 +307,8 @@ See `.planning/milestones/v2.8-phases/` for full phase details and `.planning/mi
   2. On first load of /tournaments, the most recent tournament by start date is the top row in TournamentTable â no user interaction required
   3. The user can still click a column header to re-sort the table in any direction (sort remains fully user-toggleable)
   4. Frontend lint, unit test suite, and build all pass (`cd frontend && npm run lint && npm run test && npm run build`)
-**Plans**: TBD
+**Plans**: 1 plan
+- [ ] 49-01-PLAN.md — clickable sort headers on both tables + startDate desc default + default-sort unit tests
 **UI hint**: yes
 
 ## Progress

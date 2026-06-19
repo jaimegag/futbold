@@ -22,7 +22,7 @@ Covers UX-05 (MatchTable → `matchDate` desc) and UX-06 (TournamentTable → `s
 ### Default sort state
 - **D-03:** **TournamentTable** — change the initial sorting from `useState<SortingState>([])` to `useState<SortingState>([{ id: 'startDate', desc: true }])` (TournamentTable.tsx line 28).
 - **D-04:** **MatchTable** — already initializes to `[{ id: 'matchDate', desc: true }]` (MatchTable.tsx line 43); keep that default unchanged. MatchTable is still edited this phase **only** to add the clickable-header rendering (D-01). (Per the "touch only if adding clickable headers" decision — since D-01 adds headers, both tables change; no purely-cosmetic normalization beyond what D-01 requires.)
-- **D-05:** Tie-breaking for equal dates is left to TanStack's default (stable original order) — not in scope to define a secondary sort key.
+- **D-05 [informational]:** Tie-breaking for equal dates is left to TanStack's default (stable original order) — not in scope to define a secondary sort key. (Tagged informational: this is a deliberate scope exclusion with nothing to implement, so it is not tracked by the decision-coverage gate.)
 
 ### Tests (success criterion 4)
 - **D-06:** Add a **focused default-sort unit test for each table** — `MatchTable.test.tsx` and `TournamentTable.test.tsx` — asserting the most-recent-date row renders first on initial mount. Mirror the harness in the existing `frontend/src/features/stats/TopPerformersTable.test.tsx` (vitest + Testing Library). Both tables call `useNavigate()`, so the tests MUST wrap the component in a router provider (e.g. `MemoryRouter`) — see how TopPerformersTable.test.tsx handles its render wrapper.

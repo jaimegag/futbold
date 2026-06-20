@@ -1,17 +1,16 @@
 ---
 gsd_state_version: 1.0
-milestone: v2.9
-milestone_name: Ops Docs & Local DB Migration
-status: Awaiting next milestone
-stopped_at: Phase 49 context gathered
-last_updated: "2026-06-19T03:29:44.686Z"
-last_activity: 2026-06-19 — Milestone v2.9 completed and archived
+milestone: v3.0
+milestone_name: Viewer Access & Cup Penalties
+status: planning
+last_updated: "2026-06-20T02:16:36.940Z"
+last_activity: 2026-06-20
 progress:
-  total_phases: 3
-  completed_phases: 3
-  total_plans: 3
-  completed_plans: 3
-  percent: 100
+  total_phases: 0
+  completed_phases: 0
+  total_plans: 0
+  completed_plans: 0
+  percent: 0
 ---
 
 # Project State: Futbold
@@ -27,10 +26,10 @@ See: .planning/PROJECT.md (updated 2026-06-17)
 
 ## Current Position
 
-Phase: Milestone v2.9 complete
+Phase: Not started (defining requirements)
 Plan: —
-Status: Awaiting next milestone
-Last activity: 2026-06-19 — Milestone v2.9 completed and archived
+Status: Defining requirements
+Last activity: 2026-06-20 — Milestone v3.0 started
 
 ## Open Blockers
 

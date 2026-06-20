@@ -10,24 +10,27 @@ A web application for a soccer team manager/coach to organize their team — man
 
 A manager can run their entire team — roster to results — in one place, with stats flowing in automatically from SubTime CSV exports and available to players without extra work.
 
-## Last Milestone: v2.8 Filters & Cloud Ops Cleanup — ✅ SHIPPED 2026-06-17
+## Last Milestone: v2.9 Ops Docs & Local DB Migration — ✅ SHIPPED 2026-06-19
 
-**Goal (delivered):** Added multi-select filtering to stats/cards, right-sized Cloud Run cost/availability, and brought the GCP deployment docs to a complete, portable standard.
+**Goal (delivered):** Captured the warm-but-throttled Cloud Run cost option and added a Railway → local Postgres path to the DB migration runbook.
 
 **Delivered:**
-- **Multi-select filters (combined totals)** — Stats *By Tournament*, Stats *By Season*, the Cards filter bar, and the Player detail card each support selecting multiple options; stats aggregate across selections into one merged set with a count indicator and per-player weighted %Min (no double-counting) — Phase 44 (FILT-01–06)
-- **Cloud Run cost re-estimate** — `docs/CLOUD-RUN-COST.md`; always-warm premium ~$44.71/mo (~4.5× the ~$10/mo bar) → decision: KEEP scale-to-zero (`min-instances=0`), deploy files unchanged — Phase 45 (RUN-01–03)
-- **GCP setup doc** — `docs/CLOUD-RUN-SETUP.md` standalone runbook (auth/config order, parameterized `PROJECT_ID`, GitHub Actions vars/secrets, `configure-docker`, corrected `gcloud sql` DB creation, Cloud SQL + manager password rotations); `backend/README.md` reduced to a pointer — Phase 46 (DOCS-01–05, OPS-06)
+- **Cost doc — Scenario D** — `docs/CLOUD-RUN-COST.md` extended with `min-instances=1` + `--cpu-throttling` (warm-but-throttled) billing analysis + estimate, plus a live cost-experiment runbook appendix (UI steps + revert); docs-only, deploy files unchanged — Phase 47 (RUN-04, RUN-05)
+- **DB migration — Railway → local Postgres** — new `scripts/db-import-local.sh` (no Cloud SQL proxy/ADC, `LOCAL_DATABASE_URL` localhost default, TRUNCATE-and-reload safety preserved); `db-import.sh` renamed to `db-import-cloudsql.sh`; `docs/DB-MIGRATION.md` rewritten to cover both Cloud SQL and local targets — Phase 48 (OPS-07, OPS-08)
+- **Date-descending table sort** — default date-desc sort + clickable sort headers on the /matches and /tournaments tables (mirroring AggregateStatsTable), with per-table unit tests — Phase 49 (UX-05, UX-06)
 
-**Next milestone:** v2.9 (see below).
+**Known deferred (non-blocking, from v2.9 audit):** RUN-04 measured-cost placeholder awaits a live always-warm experiment; sort-header keyboard/aria a11y (WR-01); null-date sort ordering (WR-03).
 
-## Current Milestone: v2.9 Ops Docs & Local DB Migration
+**Next milestone:** v3.0 (see below).
 
-**Goal:** Capture the warm-but-throttled Cloud Run cost option and add a Railway → local Postgres path to the DB migration runbook.
+## Current Milestone: v3.0 Viewer Access & Cup Penalties
+
+**Goal:** Open the app to a read-only viewer, let cup knockout ties be decided by penalty shootouts, and make /cards represent the full active roster with direct access to any player's card.
 
 **Target features:**
-- **Cost doc — Scenario D** (`min-instances=1` + `--cpu-throttling`): cost-mechanism analysis, estimate, and a placeholder for the measured cost from a few-day live GCP experiment, plus a "temporary always-warm experiment (UI steps + revert)" appendix. Docs-only; deploy files unchanged.
-- **DB migration — Railway → local Postgres**: reuse `scripts/db-export.sh` as-is; add a local import path (no Cloud SQL proxy, targets a local DB URL) and a new section in `docs/DB-MIGRATION.md`.
+- **Read-only viewer role** — a second env-var-configured account with `ROLE_VIEWER`; sees every manager screen (roster, tournaments, matches, stats, imports, cards) but all writes are blocked at **both** the UI (controls hidden) and the API (real 403s via Spring Security). Reuses the existing session-auth / `InMemoryUserDetailsManager` pattern.
+- **Cup penalty shootouts** — penalty-score entry on tied cup **knockout/bracket** matches only; the winner is derived from the shootout and displayed in the bracket and match views. League/group-stage matches unaffected.
+- **Full-roster /cards + direct card route** — `/cards` shows all **active** roster players (a player with no data for the current selection renders as a zero/empty-state card; deactivated players are hidden from the grid), plus a direct per-player card route reachable by id that works **even for deactivated players**.
 
 ## Requirements
 
@@ -113,7 +116,10 @@ A manager can run their entire team — roster to results — in one place, with
 
 ### Active
 
-- (None — v2.9 shipped. Next milestone's requirements are defined via `/gsd:new-milestone`.)
+**v3.0 Viewer Access & Cup Penalties:**
+- Read-only viewer role (second env-var account, `ROLE_VIEWER`; all manager screens visible, writes blocked at UI + API) — VIEW-*
+- Cup penalty shootouts on tied knockout matches (entry + winner derivation + bracket/match display) — CUP-*
+- Full-roster `/cards` (all active players, zero-state for no-data players) + direct per-player card route incl. deactivated — CARD-*
 
 (See `.planning/REQUIREMENTS.md` for scoped REQ-IDs)
 
@@ -288,4 +294,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-06-19 — v2.9 milestone complete (Ops Docs & Local DB Migration: Cloud Run Scenario D, Railway→local Postgres import, default date-descending table sort)*
+*Last updated: 2026-06-19 — v3.0 milestone started (Viewer Access & Cup Penalties: read-only viewer role, cup penalty shootouts, full-roster /cards + direct player card route)*

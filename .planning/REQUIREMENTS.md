@@ -10,7 +10,7 @@
 ### Read-Only Viewer (VIEW)
 
 - [ ] **VIEW-01**: A viewer can log in with separate read-only credentials configured via environment variables (distinct from the manager account).
-- [ ] **VIEW-02**: A logged-in viewer can browse all manager screens (roster, tournaments, matches, stats, CSV-import preview, cards) and sees the same data the manager sees.
+- [ ] **VIEW-02**: A logged-in viewer can browse all manager data screens (roster, tournaments, matches, stats, cards) and sees the same data the manager sees. (The Import workflow is excluded from viewer scope — see Phase 50 CONTEXT D-01.)
 - [ ] **VIEW-03**: A viewer sees no write controls — add/edit/delete/deactivate/reactivate/import buttons and forms are hidden in the UI.
 - [ ] **VIEW-04**: Any write API call made as a viewer is rejected with 403, independent of the UI (role-enforced in Spring Security).
 - [ ] **VIEW-05**: A viewer sees a clear indication they are in read-only mode.

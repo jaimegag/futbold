@@ -51,4 +51,17 @@
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| _(filled by roadmap)_ | | |
+| VIEW-01 | Phase 50 | Pending |
+| VIEW-02 | Phase 50 | Pending |
+| VIEW-03 | Phase 50 | Pending |
+| VIEW-04 | Phase 50 | Pending |
+| VIEW-05 | Phase 50 | Pending |
+| CUP-01 | Phase 51 | Pending |
+| CUP-02 | Phase 51 | Pending |
+| CUP-03 | Phase 51 | Pending |
+| CUP-04 | Phase 51 | Pending |
+| CARD-01 | Phase 52 | Pending |
+| CARD-02 | Phase 52 | Pending |
+| CARD-03 | Phase 52 | Pending |
+| CARD-04 | Phase 52 | Pending |
+| CARD-05 | Phase 52 | Pending |

@@ -318,9 +318,11 @@ export function MatchDetailPage() {
       <section className="mt-6">
         <h2 className="text-lg font-semibold mb-3">Player Stats</h2>
         <p className="text-sm text-muted-foreground mb-3">
-          Goals and assists are auto-computed from events. Edit minutes played and position minutes manually.
+          {canWrite
+            ? 'Goals and assists are auto-computed from events. Edit minutes played and position minutes manually.'
+            : 'Goals and assists are auto-computed from events.'}
         </p>
-        <PlayerStatsTable matchId={matchId} matchStatus={match.status} />
+        <PlayerStatsTable matchId={matchId} matchStatus={match.status} canWrite={canWrite} />
       </section>
 
       <MatchForm

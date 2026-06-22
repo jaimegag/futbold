@@ -24,9 +24,10 @@ type StatRowState = {
 interface PlayerStatsTableProps {
   matchId: number;
   matchStatus: 'SCHEDULED' | 'COMPLETED' | 'CANCELLED';
+  canWrite?: boolean;
 }
 
-export function PlayerStatsTable({ matchId, matchStatus }: PlayerStatsTableProps) {
+export function PlayerStatsTable({ matchId, matchStatus, canWrite = true }: PlayerStatsTableProps) {
   const [rows, setRows] = useState<StatRowState[]>([]);
   const [isDirty, setIsDirty] = useState(false);
   const [addingPositionFor, setAddingPositionFor] = useState<number | null>(null);
@@ -135,7 +136,16 @@ export function PlayerStatsTable({ matchId, matchStatus }: PlayerStatsTableProps
                   {/* Goals */}
                   <td className="py-2 pr-3">
                     <div className="flex items-center gap-1">
-                      {row.goalsEditing ? (
+                      {!canWrite ? (
+                        <>
+                          <span className="tabular-nums">{row.goals}</span>
+                          {row.goalsManual && (
+                            <span className="text-amber-500 text-xs" title="Manually overridden">
+                              *
+                            </span>
+                          )}
+                        </>
+                      ) : row.goalsEditing ? (
                         <input
                           type="number"
                           min={0}
@@ -186,7 +196,16 @@ export function PlayerStatsTable({ matchId, matchStatus }: PlayerStatsTableProps
                   {/* Assists */}
                   <td className="py-2 pr-3">
                     <div className="flex items-center gap-1">
-                      {row.assistsEditing ? (
+                      {!canWrite ? (
+                        <>
+                          <span className="tabular-nums">{row.assists}</span>
+                          {row.assistsManual && (
+                            <span className="text-amber-500 text-xs" title="Manually overridden">
+                              *
+                            </span>
+                          )}
+                        </>
+                      ) : row.assistsEditing ? (
                         <input
                           type="number"
                           min={0}
@@ -236,23 +255,37 @@ export function PlayerStatsTable({ matchId, matchStatus }: PlayerStatsTableProps
 
                   {/* Minutes Played */}
                   <td className="py-2 pr-3">
-                    <input
-                      type="number"
-                      min={0}
-                      max={200}
-                      value={row.minutesPlayed}
-                      onChange={e =>
-                        updateRow(row.playerId, { minutesPlayed: e.target.valueAsNumber || 0 })
-                      }
-                      onFocus={onFocusSelectAll}
-                      className={inputCls}
-                    />
+                    {!canWrite ? (
+                      <span className="tabular-nums">{row.minutesPlayed}</span>
+                    ) : (
+                      <input
+                        type="number"
+                        min={0}
+                        max={200}
+                        value={row.minutesPlayed}
+                        onChange={e =>
+                          updateRow(row.playerId, { minutesPlayed: e.target.valueAsNumber || 0 })
+                        }
+                        onFocus={onFocusSelectAll}
+                        className={inputCls}
+                      />
+                    )}
                   </td>
 
                   {/* Position Minutes */}
                   <td className="py-2">
                     <div className="flex flex-wrap items-center gap-1">
-                      {Object.entries(row.positionMinutes).map(([pos, mins]) => (
+                      {!canWrite
+                        ? Object.entries(row.positionMinutes).map(([pos, mins]) => (
+                            <span
+                              key={pos}
+                              className="inline-flex items-center gap-1 rounded-md border border-input bg-muted px-2 py-0.5 text-xs"
+                            >
+                              <span className="font-medium">{pos}</span>
+                              <span className="tabular-nums">{mins}</span>
+                            </span>
+                          ))
+                        : Object.entries(row.positionMinutes).map(([pos, mins]) => (
                         <span
                           key={pos}
                           className="inline-flex items-center gap-1 rounded-md border border-input bg-muted px-2 py-0.5 text-xs"
@@ -286,7 +319,7 @@ export function PlayerStatsTable({ matchId, matchStatus }: PlayerStatsTableProps
                         </span>
                       ))}
 
-                      {addingPositionFor === row.playerId ? (
+                      {canWrite && (addingPositionFor === row.playerId ? (
                         <select
                           autoFocus
                           defaultValue=""
@@ -307,7 +340,7 @@ export function PlayerStatsTable({ matchId, matchStatus }: PlayerStatsTableProps
                         >
                           + Add position
                         </button>
-                      )}
+                      ))}
                     </div>
                   </td>
                 </tr>
@@ -317,7 +350,7 @@ export function PlayerStatsTable({ matchId, matchStatus }: PlayerStatsTableProps
         </div>
       )}
 
-      {rows.length > 0 && (
+      {canWrite && rows.length > 0 && (
         <div className="flex items-center gap-3">
           <Button
             type="button"

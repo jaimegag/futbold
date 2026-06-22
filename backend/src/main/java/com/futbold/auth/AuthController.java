@@ -39,7 +39,10 @@ public class AuthController {
                 HttpSessionSecurityContextRepository.SPRING_SECURITY_CONTEXT_KEY,
                 SecurityContextHolder.getContext()
             );
-            return ResponseEntity.ok(Map.of("username", authentication.getName()));
+            return ResponseEntity.ok(Map.of(
+                "username", authentication.getName(),
+                "role",     extractRole(authentication)
+            ));
         } catch (AuthenticationException e) {
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Invalid username or password.");
         }
@@ -51,7 +54,10 @@ public class AuthController {
         if (auth == null || !auth.isAuthenticated() || "anonymousUser".equals(auth.getPrincipal())) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
         }
-        return ResponseEntity.ok(Map.of("username", auth.getName()));
+        return ResponseEntity.ok(Map.of(
+            "username", auth.getName(),
+            "role",     extractRole(auth)
+        ));
     }
 
     @PostMapping("/logout")
@@ -62,6 +68,22 @@ public class AuthController {
         }
         SecurityContextHolder.clearContext();
         return ResponseEntity.ok().build();
+    }
+
+    /**
+     * Extracts the role name from the authenticated principal's granted authorities.
+     * Spring Security stores roles as "ROLE_MANAGER" / "ROLE_VIEWER"; this helper
+     * strips the 5-char "ROLE_" prefix to produce the clean role token ("MANAGER",
+     * "VIEWER"). Falls back to "VIEWER" (least privilege) when no ROLE_ authority
+     * is present — per T-50-04 the frontend must never escalate on a missing role.
+     */
+    private String extractRole(Authentication auth) {
+        return auth.getAuthorities().stream()
+            .map(a -> a.getAuthority())
+            .filter(a -> a.startsWith("ROLE_"))
+            .map(a -> a.substring(5))
+            .findFirst()
+            .orElse("VIEWER");
     }
 
     public record LoginRequest(String username, String password) {}

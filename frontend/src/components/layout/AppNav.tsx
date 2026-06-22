@@ -16,6 +16,7 @@ import {
   SheetClose,
 } from '@/components/ui/sheet';
 import { useLogout } from '@/features/auth/useAuthMutations';
+import { useCanWrite } from '@/hooks/useCanWrite';
 
 const teamName = import.meta.env.VITE_TEAM_NAME ?? 'Futbold';
 const logoUrl = import.meta.env.VITE_TEAM_LOGO_URL as string | undefined;
@@ -31,7 +32,12 @@ const NAV_ITEMS = [
 
 export function AppNav() {
   const logout = useLogout();
+  const canWrite = useCanWrite();
   const [open, setOpen] = React.useState(false);
+
+  const visibleNavItems = NAV_ITEMS.filter(
+    item => item.to !== '/import' || canWrite
+  );
 
   return (
     <nav className="sticky top-0 z-20 border-b bg-background px-6 py-3 flex items-center gap-6">
@@ -51,7 +57,7 @@ export function AppNav() {
         <span className="font-bold text-lg">{teamName}</span>
       </Link>
       <div className="hidden md:flex gap-1">
-        {NAV_ITEMS.map(({ to, label }) => (
+        {visibleNavItems.map(({ to, label }) => (
           <NavLink
             key={to}
             to={to}
@@ -65,7 +71,12 @@ export function AppNav() {
           </NavLink>
         ))}
       </div>
-      <div className="ml-auto hidden md:block">
+      <div className="ml-auto hidden md:flex items-center">
+        {!canWrite && (
+          <span className="text-xs font-medium text-muted-foreground border rounded-full px-2 py-0.5 mr-2">
+            Read-only
+          </span>
+        )}
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <Button variant="ghost" size="icon" aria-label="User menu" className="h-10 w-10">
@@ -96,6 +107,11 @@ export function AppNav() {
               )}
               <span className="font-bold text-base">{teamName}</span>
             </Link>
+            {!canWrite && (
+              <span className="text-xs font-medium text-muted-foreground border rounded-full px-2 py-0.5">
+                Read-only
+              </span>
+            )}
             <SheetClose asChild>
               <Button
                 variant="ghost"
@@ -108,7 +124,7 @@ export function AppNav() {
             </SheetClose>
           </SheetHeader>
           <nav className="flex flex-col gap-1 px-3 py-2">
-            {NAV_ITEMS.map(({ to, label }) => (
+            {visibleNavItems.map(({ to, label }) => (
               <NavLink
                 key={to}
                 to={to}

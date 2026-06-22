@@ -1,6 +1,7 @@
 import { BrowserRouter, Routes, Route, Navigate, Outlet } from 'react-router-dom';
 import { AuthProvider } from './contexts/AuthContext';
 import { ProtectedRoute } from './components/auth/ProtectedRoute';
+import { useAuth } from './hooks/useAuth';
 import { LoginPage } from './features/auth/LoginPage';
 import { AppNav } from './components/layout/AppNav';
 import { RosterPage } from './features/roster/RosterPage';
@@ -12,6 +13,13 @@ import { StatsPage } from './features/stats/StatsPage';
 import { ImportPage } from './features/import/ImportPage';
 import { CardsPage } from './features/cards/CardsPage';
 import { PlayerDetailPage } from './features/player-detail/PlayerDetailPage';
+
+/** Redirects non-managers (viewers) away from MANAGER-only routes. */
+function ManagerRoute({ children }: { children: React.ReactNode }) {
+  const { user } = useAuth();
+  if (user?.role !== 'MANAGER') return <Navigate to="/roster" replace />;
+  return <>{children}</>;
+}
 
 function ManagerLayout() {
   return (
@@ -41,7 +49,7 @@ function App() {
             <Route path="/matches/:id" element={<MatchDetailPage />} />
             <Route path="/stats" element={<StatsPage />} />
             <Route path="/cards" element={<CardsPage />} />
-            <Route path="/import" element={<ImportPage />} />
+            <Route path="/import" element={<ManagerRoute><ImportPage /></ManagerRoute>} />
           </Route>
         </Routes>
       </AuthProvider>

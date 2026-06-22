@@ -8,6 +8,12 @@ vi.mock('@/features/auth/useAuthMutations', () => ({
   useLogout: () => ({ mutate: vi.fn(), isError: false }),
 }));
 
+// Module-level mock for useCanWrite — default to manager (canWrite = true)
+// so that the existing 'Cards nav ordering' test keeps passing as before.
+vi.mock('@/hooks/useCanWrite', () => ({
+  useCanWrite: () => true,
+}));
+
 function renderAppNav() {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   return render(
@@ -44,5 +50,47 @@ describe('AppNav', () => {
     expect(statsIdx).toBeGreaterThanOrEqual(0);
     expect(cardsIdx).toBeGreaterThan(statsIdx);
     expect(importIdx).toBeGreaterThan(cardsIdx);
+  });
+
+  it('manager: shows Import nav item and no Read-only badge', () => {
+    // Module-level mock returns true (manager) — no override needed
+    renderAppNav();
+
+    // Import link present (at least in desktop nav)
+    expect(screen.getAllByText('Import').length).toBeGreaterThanOrEqual(1);
+
+    // No Read-only badge
+    expect(screen.queryByText('Read-only')).toBeNull();
+  });
+});
+
+describe('AppNav (viewer)', () => {
+  beforeEach(() => {
+    vi.resetModules();
+  });
+
+  it('viewer: hides Import nav item and shows Read-only badge', async () => {
+    // Override useCanWrite for this test to return false (viewer)
+    vi.doMock('@/hooks/useCanWrite', () => ({
+      useCanWrite: () => false,
+    }));
+
+    const { AppNav: ViewerAppNav } = await import('./AppNav');
+
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    const { queryByText, getAllByText } = render(
+      <QueryClientProvider client={client}>
+        <MemoryRouter>
+          <ViewerAppNav />
+        </MemoryRouter>
+      </QueryClientProvider>,
+    );
+
+    // Import link must be absent
+    expect(queryByText('Import')).toBeNull();
+
+    // Read-only badge must be present (appears in desktop + mobile = 2 instances)
+    const badges = getAllByText('Read-only');
+    expect(badges.length).toBeGreaterThanOrEqual(1);
   });
 });

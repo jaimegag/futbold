@@ -3,8 +3,11 @@ import { handleResponse } from './client';
 
 const BASE = `${API_BASE}/api/auth`;
 
+export type UserRole = 'MANAGER' | 'VIEWER';
+
 export interface AuthUser {
   username: string;
+  role: UserRole;
 }
 
 export const authApi = {

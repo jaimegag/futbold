@@ -1,0 +1,192 @@
+package com.futbold.auth;
+
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
+import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.context.annotation.Import;
+import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.test.context.support.WithMockUser;
+import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.context.TestPropertySource;
+import org.springframework.test.web.servlet.MockMvc;
+
+import com.futbold.config.SecurityConfig;
+import com.futbold.playerview.PlayerAccessTokenRepository;
+
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
+import static org.hamcrest.Matchers.*;
+
+/**
+ * Verifies method/role authorization rules in the REAL SecurityConfig
+ * (not the permit-all TestSecurityConfig used by Testcontainers ITs).
+ *
+ * Uses @WebMvcTest slice so no Postgres / Testcontainers are needed.
+ * AuthController is the controller under test (for /me role assertions).
+ * For the write-blocking assertions we hit paths like /api/players and
+ * /api/import/parse — these routes have no controller wired in the slice,
+ * so they return 403 (if security blocks) or 404 (if security passes through).
+ * We assert "is 403" or "is not 403" rather than an exact 2xx status so that
+ * the authorization decision is isolated from controller wiring.
+ *
+ * Profile handling: @WebMvcTest does NOT activate the "it" profile, so
+ * TestSecurityConfig (@Profile("it")) is inactive and SecurityConfig
+ * (@Profile("!it")) is active. We import SecurityConfig explicitly to ensure
+ * it is loaded into the slice context.
+ */
+@WebMvcTest(AuthController.class)
+@Import(SecurityConfig.class)
+@ActiveProfiles("authz-test")
+@TestPropertySource(properties = {
+    "manager.username=admin",
+    "manager.password=admin",
+    "viewer.username=viewer",
+    "viewer.password=viewer",
+    "app.allowed-origin=http://localhost:5173"
+})
+class ViewerAuthorizationTest {
+
+    @Autowired
+    private MockMvc mockMvc;
+
+    /**
+     * AuthController depends on AuthenticationManager for /login.
+     * In the @WebMvcTest slice, the SecurityConfig-provided authenticationManager
+     * bean requires AuthenticationConfiguration which isn't fully wired in the
+     * slice. We mock it here so the AuthController bean can be created; the
+     * authorization tests don't invoke /login, they use @WithMockUser instead.
+     */
+    @MockBean
+    private AuthenticationManager authenticationManager;
+
+    /**
+     * WebConfig (a WebMvcConfigurer) autowires PlayerViewInterceptor, which
+     * requires PlayerAccessTokenRepository (a JPA repository not available in
+     * the web slice). Mock it so the interceptor and WebConfig can initialize.
+     */
+    @MockBean
+    private PlayerAccessTokenRepository playerAccessTokenRepository;
+
+    // ------------------------------------------------------------------ //
+    //  Write-blocking: VIEWER must get 403 on POST/PATCH/DELETE           //
+    // ------------------------------------------------------------------ //
+
+    @Test
+    @WithMockUser(roles = "VIEWER")
+    @DisplayName("VIEWER POST /api/players -> 403")
+    void viewerPostPlayers_returns403() throws Exception {
+        mockMvc.perform(post("/api/players")
+                .contentType("application/json")
+                .content("{}"))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    @WithMockUser(roles = "VIEWER")
+    @DisplayName("VIEWER PATCH /api/players/1/deactivate -> 403")
+    void viewerPatchDeactivate_returns403() throws Exception {
+        mockMvc.perform(patch("/api/players/1/deactivate"))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    @WithMockUser(roles = "VIEWER")
+    @DisplayName("VIEWER DELETE /api/players/1 -> 403")
+    void viewerDeletePlayer_returns403() throws Exception {
+        mockMvc.perform(delete("/api/players/1"))
+                .andExpect(status().isForbidden());
+    }
+
+    // ------------------------------------------------------------------ //
+    //  Import is MANAGER-only (D-02): VIEWER must get 403                //
+    // ------------------------------------------------------------------ //
+
+    @Test
+    @WithMockUser(roles = "VIEWER")
+    @DisplayName("VIEWER POST /api/import/parse -> 403")
+    void viewerPostImportParse_returns403() throws Exception {
+        mockMvc.perform(post("/api/import/parse")
+                .contentType("application/json")
+                .content("{}"))
+                .andExpect(status().isForbidden());
+    }
+
+    // ------------------------------------------------------------------ //
+    //  Read access: VIEWER must NOT get 403 on GET /api/**               //
+    // ------------------------------------------------------------------ //
+
+    @Test
+    @WithMockUser(roles = "VIEWER")
+    @DisplayName("VIEWER GET /api/players -> not 403 (read access permitted)")
+    void viewerGetPlayers_notForbidden() throws Exception {
+        // 200 or 404 is fine — either means security allowed the request through.
+        // 403 would mean authorization blocked it.
+        mockMvc.perform(get("/api/players"))
+                .andExpect(status().is(not(403)));
+    }
+
+    // ------------------------------------------------------------------ //
+    //  MANAGER passes through (not blocked at security layer)            //
+    // ------------------------------------------------------------------ //
+
+    @Test
+    @WithMockUser(roles = "MANAGER")
+    @DisplayName("MANAGER POST /api/players -> not 403")
+    void managerPostPlayers_notForbidden() throws Exception {
+        mockMvc.perform(post("/api/players")
+                .contentType("application/json")
+                .content("{}"))
+                .andExpect(status().is(not(403)));
+    }
+
+    @Test
+    @WithMockUser(roles = "MANAGER")
+    @DisplayName("MANAGER POST /api/import/parse -> not 403")
+    void managerPostImportParse_notForbidden() throws Exception {
+        mockMvc.perform(post("/api/import/parse")
+                .contentType("application/json")
+                .content("{}"))
+                .andExpect(status().is(not(403)));
+    }
+
+    // ------------------------------------------------------------------ //
+    //  /api/auth/me role field                                            //
+    // ------------------------------------------------------------------ //
+
+    @Test
+    @WithMockUser(username = "admin", roles = "MANAGER")
+    @DisplayName("GET /api/auth/me as MANAGER returns role MANAGER")
+    void meAsManager_returnsRoleManager() throws Exception {
+        mockMvc.perform(get("/api/auth/me"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.role").value("MANAGER"))
+                .andExpect(jsonPath("$.username").value("admin"));
+    }
+
+    @Test
+    @WithMockUser(username = "viewer", roles = "VIEWER")
+    @DisplayName("GET /api/auth/me as VIEWER returns role VIEWER")
+    void meAsViewer_returnsRoleViewer() throws Exception {
+        mockMvc.perform(get("/api/auth/me"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.role").value("VIEWER"))
+                .andExpect(jsonPath("$.username").value("viewer"));
+    }
+
+    // ------------------------------------------------------------------ //
+    //  Public endpoints remain accessible without authentication          //
+    // ------------------------------------------------------------------ //
+
+    @Test
+    @DisplayName("GET /api/auth/me unauthenticated -> 401 (public endpoint, no session)")
+    void meUnauthenticated_returns401() throws Exception {
+        // /api/auth/me is permitAll at the security layer but AuthController
+        // itself guards the anonymous case with a 401. This test verifies
+        // the endpoint is reachable (not blocked by security) and the
+        // controller's own guard fires.
+        mockMvc.perform(get("/api/auth/me"))
+                .andExpect(status().isUnauthorized());
+    }
+}

@@ -11,9 +11,9 @@
 
 - [x] **VIEW-01**: A viewer can log in with separate read-only credentials configured via environment variables (distinct from the manager account).
 - [x] **VIEW-02**: A logged-in viewer can browse all manager data screens (roster, tournaments, matches, stats, cards) and sees the same data the manager sees. (The Import workflow is excluded from viewer scope — see Phase 50 CONTEXT D-01.)
-- [ ] **VIEW-03**: A viewer sees no write controls — add/edit/delete/deactivate/reactivate/import buttons and forms are hidden in the UI.
+- [x] **VIEW-03**: A viewer sees no write controls — add/edit/delete/deactivate/reactivate/import buttons and forms are hidden in the UI.
 - [x] **VIEW-04**: Any write API call made as a viewer is rejected with 403, independent of the UI (role-enforced in Spring Security).
-- [ ] **VIEW-05**: A viewer sees a clear indication they are in read-only mode.
+- [x] **VIEW-05**: A viewer sees a clear indication they are in read-only mode.
 
 ### Cup Penalty Shootouts (CUP)
 
@@ -53,9 +53,9 @@
 |-------------|-------|--------|
 | VIEW-01 | Phase 50 | Complete |
 | VIEW-02 | Phase 50 | Complete |
-| VIEW-03 | Phase 50 | Pending |
+| VIEW-03 | Phase 50 | Complete |
 | VIEW-04 | Phase 50 | Complete |
-| VIEW-05 | Phase 50 | Pending |
+| VIEW-05 | Phase 50 | Complete |
 | CUP-01 | Phase 51 | Pending |
 | CUP-02 | Phase 51 | Pending |
 | CUP-03 | Phase 51 | Pending |

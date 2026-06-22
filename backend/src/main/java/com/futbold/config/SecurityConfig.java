@@ -1,16 +1,19 @@
 package com.futbold.config;
 
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Profile;
+import org.springframework.http.HttpMethod;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.core.userdetails.User;
+import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -29,6 +32,12 @@ public class SecurityConfig {
     @Value("${manager.password}")
     private String managerPassword;
 
+    @Value("${viewer.username:}")
+    private String viewerUsername;
+
+    @Value("${viewer.password:}")
+    private String viewerPassword;
+
     @Value("${app.allowed-origin}")
     private String allowedOriginRaw;
 
@@ -45,9 +54,21 @@ public class SecurityConfig {
             }))
             .csrf(csrf -> csrf.disable())
             .authorizeHttpRequests(auth -> auth
+                // Public endpoints — permitAll, evaluated before method/role matchers
                 .requestMatchers("/api/auth/login", "/api/auth/me", "/api/auth/logout").permitAll()
+                // /api/player/** is permitAll to keep the public POST /api/player/{id}/token
+                // (share-link generation) accessible without a session. This matcher MUST
+                // appear before the POST /api/** → MANAGER rule (D-03, T-50-03).
                 .requestMatchers("/api/player/**").permitAll()
                 .requestMatchers("/api/files/**").permitAll()
+                // Import is MANAGER-only for all methods (D-02)
+                .requestMatchers("/api/import/**").hasRole("MANAGER")
+                // Write methods require MANAGER (D-03 / T-50-01)
+                .requestMatchers(HttpMethod.POST,   "/api/**").hasRole("MANAGER")
+                .requestMatchers(HttpMethod.PUT,    "/api/**").hasRole("MANAGER")
+                .requestMatchers(HttpMethod.PATCH,  "/api/**").hasRole("MANAGER")
+                .requestMatchers(HttpMethod.DELETE, "/api/**").hasRole("MANAGER")
+                // GETs and all other reads: any authenticated user (MANAGER or VIEWER)
                 .requestMatchers("/api/**").authenticated()
                 .anyRequest().permitAll()
             )
@@ -68,7 +89,19 @@ public class SecurityConfig {
             .password(passwordEncoder.encode(managerPassword))
             .roles("MANAGER")
             .build();
-        return new InMemoryUserDetailsManager(manager);
+        List<UserDetails> users = new ArrayList<>();
+        users.add(manager);
+        // Register viewer only when both credentials are explicitly set (D-06 / T-50-05)
+        if (viewerUsername != null && !viewerUsername.isBlank()
+                && viewerPassword != null && !viewerPassword.isBlank()) {
+            var viewer = User.builder()
+                .username(viewerUsername)
+                .password(passwordEncoder.encode(viewerPassword))
+                .roles("VIEWER")
+                .build();
+            users.add(viewer);
+        }
+        return new InMemoryUserDetailsManager(users);
     }
 
     @Bean

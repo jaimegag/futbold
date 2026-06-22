@@ -49,3 +49,7 @@ app:
 manager:
   username: ${MANAGER_USERNAME:admin}
   password: ${MANAGER_PASSWORD:admin}
+
+viewer:
+  username: ${VIEWER_USERNAME:}
+  password: ${VIEWER_PASSWORD:}

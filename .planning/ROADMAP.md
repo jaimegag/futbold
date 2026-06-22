@@ -303,7 +303,7 @@ See `.planning/milestones/v2.9-phases/` for full phase details and `.planning/mi
   4. Any direct write API call (POST/PUT/PATCH/DELETE) attempted as a viewer returns HTTP 403
   5. The viewer sees a visible read-only indicator confirming their access level
 **Plans**: 2 plans
-- [ ] 50-01-PLAN.md — Backend: optional viewer account, method/role authz matchers (writes + /api/import MANAGER-only), role on /api/auth/me, MockMvc 403/200 authorization test (VIEW-01, VIEW-04, VIEW-02)
+- [x] 50-01-PLAN.md — Backend: optional viewer account, method/role authz matchers (writes + /api/import MANAGER-only), role on /api/auth/me, MockMvc 403/200 authorization test (VIEW-01, VIEW-04, VIEW-02)
 - [ ] 50-02-PLAN.md — Frontend: role on AuthUser/AuthContext, useCanWrite gate, hide all write controls + Import nav/route, Read-only nav badge (VIEW-03, VIEW-05, VIEW-02)
 **UI hint**: yes
 
@@ -387,7 +387,7 @@ See `.planning/milestones/v2.9-phases/` for full phase details and `.planning/mi
 | 47 — Cloud Run Cost: Scenario D & Experiment Appendix | 1/1 | ✅ Complete | 2026-06-18 |
 | 48 — Railway → Local Postgres Migration | 1/1 | ✅ Complete | 2026-06-18 |
 | 49 — Default Date-Descending Table Sort | 1/1 | ✅ Complete | 2026-06-19 |
-| 50 — Viewer Role | 0/2 | Not started | - |
+| 50 — Viewer Role | 1/2 | In Progress|  |
 | 51 — Cup Penalty Shootouts | 0/? | Not started | - |
 | 52 — Full-Roster Cards & Direct Player Route | 0/? | Not started | - |
 

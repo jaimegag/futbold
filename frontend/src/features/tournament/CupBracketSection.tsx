@@ -12,11 +12,12 @@ import { CUP_ROUNDS, CUP_ROUND_CAPACITY, CUP_ROUND_LABELS, type CupRound } from 
 
 interface CupBracketSectionProps {
   tournamentId: number;
+  canWrite: boolean;
 }
 
 const teamName = import.meta.env.VITE_TEAM_NAME ?? 'My Team';
 
-function MatchCard({ match, tournamentId, roundName, onDelete }: { match: BracketMatch; tournamentId: number; roundName: string; onDelete: () => void }) {
+function MatchCard({ match, tournamentId, roundName, onDelete, canWrite }: { match: BracketMatch; tournamentId: number; roundName: string; onDelete: () => void; canWrite: boolean }) {
   const home = match.isOurTeamHome && match.type === 'OUR_MATCH' ? teamName : match.homeTeam;
   const away = !match.isOurTeamHome && match.type === 'OUR_MATCH' ? teamName : match.awayTeam;
 
@@ -59,7 +60,7 @@ function MatchCard({ match, tournamentId, roundName, onDelete }: { match: Bracke
       <span className="tabular-nums">
         <span className={homeNameCls}>{home}</span>
         <span className="mx-1 text-muted-foreground"> </span>
-        {editing ? (
+        {canWrite && editing ? (
           <>
             <Input type="number" placeholder="H" value={editHomeScore} onChange={e => setEditHomeScore(e.target.value)} onFocus={onFocusSelectAll} className="inline-flex h-7 text-xs w-14" />
             <span className="mx-1 text-muted-foreground">:</span>
@@ -78,7 +79,7 @@ function MatchCard({ match, tournamentId, roundName, onDelete }: { match: Bracke
         <span className={awayNameCls}>{away}</span>
       </span>
       <div className="flex items-center gap-2">
-        {editing ? (
+        {canWrite && editing ? (
           <>
             <Button size="sm" className="h-7 text-xs" onClick={() => updateMutation.mutate()} disabled={updateMutation.isPending}>Save</Button>
             <Button size="sm" variant="ghost" className="h-7 text-xs" onClick={() => setEditing(false)}>Cancel</Button>
@@ -88,7 +89,7 @@ function MatchCard({ match, tournamentId, roundName, onDelete }: { match: Bracke
             {match.type === 'OUR_MATCH' && match.matchId && (
               <Link to={`/matches/${match.matchId}`} className="text-xs text-muted-foreground hover:underline">View</Link>
             )}
-            {match.type === 'EXTERNAL' && (
+            {canWrite && match.type === 'EXTERNAL' && (
               <>
                 <button type="button" onClick={startEditing} className="text-xs text-muted-foreground hover:text-foreground">
                   <Pencil className="h-3.5 w-3.5" />
@@ -103,7 +104,7 @@ function MatchCard({ match, tournamentId, roundName, onDelete }: { match: Bracke
   );
 }
 
-function AddExternalMatchForm({ tournamentId, roundName, onAdded }: { tournamentId: number; roundName: string; onAdded: () => void }) {
+function AddExternalMatchForm({ tournamentId, roundName, onAdded, canWrite }: { tournamentId: number; roundName: string; onAdded: () => void; canWrite: boolean }) {
   const [open, setOpen] = useState(false);
   const [homeTeam, setHomeTeam] = useState('');
   const [awayTeam, setAwayTeam] = useState('');
@@ -126,6 +127,7 @@ function AddExternalMatchForm({ tournamentId, roundName, onAdded }: { tournament
     },
   });
 
+  if (!canWrite) return null;
   if (!open) return <Button variant="outline" size="sm" className="h-6 text-xs" onClick={() => setOpen(true)}>+ Add additional match</Button>;
 
   return (
@@ -140,7 +142,7 @@ function AddExternalMatchForm({ tournamentId, roundName, onAdded }: { tournament
   );
 }
 
-export function CupBracketSection({ tournamentId }: CupBracketSectionProps) {
+export function CupBracketSection({ tournamentId, canWrite }: CupBracketSectionProps) {
   const queryClient = useQueryClient();
   const [newRound, setNewRound] = useState('');
   const [newHome, setNewHome] = useState('');
@@ -204,18 +206,19 @@ export function CupBracketSection({ tournamentId }: CupBracketSectionProps) {
                   match={match}
                   tournamentId={tournamentId}
                   roundName={round.roundName}
+                  canWrite={canWrite}
                   onDelete={() => { if (window.confirm('Remove this external match?')) deleteMutation.mutate(match.id); }}
                 />
               ))}
             </div>
             {!isAtCapacity && (
-              <AddExternalMatchForm tournamentId={tournamentId} roundName={round.roundName} onAdded={() => {}} />
+              <AddExternalMatchForm tournamentId={tournamentId} roundName={round.roundName} onAdded={() => {}} canWrite={canWrite} />
             )}
           </div>
         );
       })}
 
-      {showNewRound ? (
+      {canWrite && (showNewRound ? (
         <div className="border rounded-md p-3 space-y-2">
           <p className="text-sm font-medium">Add additional match to new round</p>
           <div className="flex flex-wrap gap-2">
@@ -245,7 +248,7 @@ export function CupBracketSection({ tournamentId }: CupBracketSectionProps) {
         </div>
       ) : (
         <Button variant="outline" size="sm" onClick={() => setShowNewRound(true)}>+ Add additional match</Button>
-      )}
+      ))}
     </div>
   );
 }

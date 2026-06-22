@@ -8,6 +8,7 @@ import { Badge } from '@/components/ui/badge';
 import { format, parseISO } from 'date-fns';
 import { cn } from '@/lib/utils';
 import { MATCHES_KEY } from '@/features/match/useMatchMutations';
+import { useCanWrite } from '@/hooks/useCanWrite';
 import type { Match } from '@/types/match';
 
 function resultClass(match: Match): string {
@@ -26,6 +27,7 @@ function resultBadgeClass(result: 'W' | 'D' | 'L' | null): string {
 }
 
 export function TournamentDetailPage() {
+  const canWrite = useCanWrite();
   const { id } = useParams<{ id: string }>();
   const tournamentId = Number(id);
   const navigate = useNavigate();
@@ -189,7 +191,7 @@ export function TournamentDetailPage() {
           <p className="text-sm text-muted-foreground">
             Matches with a round label appear here. Add external bracket results below.
           </p>
-          <CupBracketSection tournamentId={tournamentId} />
+          <CupBracketSection tournamentId={tournamentId} canWrite={canWrite} />
         </div>
       )}
     </div>

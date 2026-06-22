@@ -14,6 +14,7 @@ import type { Player } from '@/types/player';
 
 interface PlayerTableProps {
   players: Player[];
+  canWrite: boolean;
   onEdit: (player: Player) => void;
   onDeactivate: (player: Player) => void;
   onReactivate: (player: Player) => void;
@@ -21,12 +22,12 @@ interface PlayerTableProps {
   onGetLink: (player: Player) => void;
 }
 
-export function PlayerTable({ players, onEdit, onDeactivate, onReactivate, onDelete, onGetLink }: PlayerTableProps) {
+export function PlayerTable({ players, canWrite, onEdit, onDeactivate, onReactivate, onDelete, onGetLink }: PlayerTableProps) {
   const [sorting, setSorting] = useState<SortingState>([
     { id: 'jerseyNumber', desc: false }, // default sort: jersey number ascending
   ]);
 
-  const columns = buildColumns({ onEdit, onDeactivate, onReactivate, onDelete, onGetLink });
+  const columns = buildColumns({ onEdit, onDeactivate, onReactivate, onDelete, onGetLink }, canWrite);
 
   const table = useReactTable({
     data: players,

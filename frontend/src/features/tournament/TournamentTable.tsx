@@ -18,17 +18,18 @@ import type { Tournament } from '@/types/tournament';
 
 interface TournamentTableProps {
   tournaments: Tournament[];
+  canWrite: boolean;
   onEdit: (tournament: Tournament) => void;
   onDelete: (tournament: Tournament) => void;
 }
 
 const columnHelper = createColumnHelper<Tournament>();
 
-export function TournamentTable({ tournaments, onEdit, onDelete }: TournamentTableProps) {
+export function TournamentTable({ tournaments, canWrite, onEdit, onDelete }: TournamentTableProps) {
   const [sorting, setSorting] = useState<SortingState>([{ id: 'startDate', desc: true }]);
   const navigate = useNavigate();
 
-  const columns = [
+  const baseColumns = [
     columnHelper.accessor('name', {
       header: 'Name',
       cell: ({ row }) => (
@@ -60,29 +61,35 @@ export function TournamentTable({ tournaments, onEdit, onDelete }: TournamentTab
         return v ? format(parseISO(v), 'MMM d, yyyy') : '—';
       },
     }),
-    columnHelper.display({
-      id: 'actions',
-      header: 'Actions',
-      cell: ({ row }) => (
-        <div className="flex gap-2">
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => onEdit(row.original)}
-          >
-            Edit
-          </Button>
-          <Button
-            variant="destructive"
-            size="sm"
-            onClick={() => onDelete(row.original)}
-          >
-            Delete
-          </Button>
-        </div>
-      ),
-    }),
   ];
+
+  const columns = canWrite
+    ? [
+        ...baseColumns,
+        columnHelper.display({
+          id: 'actions',
+          header: 'Actions',
+          cell: ({ row }) => (
+            <div className="flex gap-2">
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => onEdit(row.original)}
+              >
+                Edit
+              </Button>
+              <Button
+                variant="destructive"
+                size="sm"
+                onClick={() => onDelete(row.original)}
+              >
+                Delete
+              </Button>
+            </div>
+          ),
+        }),
+      ]
+    : baseColumns;
 
   const table = useReactTable({
     data: tournaments,

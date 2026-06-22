@@ -33,6 +33,7 @@ interface MatchEventTableProps {
   matchId: number;
   squadPlayers: Array<{ playerId: number; playerName: string }>;
   allPlayers: Array<{ id: number; name: string }>;
+  canWrite: boolean;
 }
 
 function rowToRequest(r: EventRow): MatchEventRequest {
@@ -126,7 +127,7 @@ function GuestLabel({ name }: { name: string }) {
   return <span className="text-xs text-muted-foreground italic">{name} (guest)</span>;
 }
 
-export function MatchEventTable({ matchId, squadPlayers, allPlayers }: MatchEventTableProps) {
+export function MatchEventTable({ matchId, squadPlayers, allPlayers, canWrite }: MatchEventTableProps) {
   const [rows, setRows] = useState<EventRow[]>([]);
   const [isDirty, setIsDirty] = useState(false);
   const [validationErrors, setValidationErrors] = useState<Record<number, string>>({});
@@ -207,6 +208,50 @@ export function MatchEventTable({ matchId, squadPlayers, allPlayers }: MatchEven
       { onSuccess: () => setIsDirty(false) }
     );
   };
+
+  // Read-only display for viewers — static list of events without edit affordances
+  if (!canWrite) {
+    if (rows.length === 0) {
+      return <p className="text-sm text-muted-foreground">No events recorded yet.</p>;
+    }
+    return (
+      <div className="overflow-x-auto">
+        <table className="w-full text-sm border-collapse">
+          <thead>
+            <tr className="border-b text-muted-foreground text-xs">
+              <th className="py-2 pr-3 text-left font-medium w-36">Type</th>
+              <th className="py-2 pr-3 text-left font-medium">Player</th>
+              <th className="py-2 pr-3 text-left font-medium w-24">Minute</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y">
+            {rows.map((row, i) => {
+              const eventLabel =
+                row.eventType === 'GOAL' ? 'Goal'
+                : row.eventType === 'YELLOW_CARD' ? 'Yellow Card'
+                : row.eventType === 'RED_CARD' ? 'Red Card'
+                : 'Substitution';
+              const playerLabel =
+                row.isOwnGoal ? 'Own Goal'
+                : row.isOpponentGoal ? 'Opponent'
+                : row.guestPlayerName ?? (row.playerId != null
+                  ? (allPlayers.find(p => p.id === row.playerId)?.name
+                    ?? squadPlayers.find(s => s.playerId === row.playerId)?.playerName
+                    ?? `#${row.playerId}`)
+                  : '—');
+              return (
+                <tr key={i} className="align-top">
+                  <td className="py-2 pr-3 text-xs">{eventLabel}</td>
+                  <td className="py-2 pr-3 text-xs">{playerLabel}</td>
+                  <td className="py-2 pr-3 text-xs tabular-nums">{row.minute ?? '—'}</td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-3">

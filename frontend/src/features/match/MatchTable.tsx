@@ -19,6 +19,7 @@ import type { Match } from '@/types/match';
 
 interface MatchTableProps {
   matches: Match[];
+  canWrite: boolean;
   onDelete: (match: Match) => void;
 }
 
@@ -39,11 +40,11 @@ function resultBadgeClass(result: 'W' | 'D' | 'L' | null): string {
 
 const columnHelper = createColumnHelper<Match>();
 
-export function MatchTable({ matches, onDelete }: MatchTableProps) {
+export function MatchTable({ matches, canWrite, onDelete }: MatchTableProps) {
   const [sorting, setSorting] = useState<SortingState>([{ id: 'matchDate', desc: true }]);
   const navigate = useNavigate();
 
-  const columns = [
+  const baseColumns = [
     columnHelper.accessor('matchDate', {
       header: 'Date',
       cell: ({ getValue }) => {
@@ -103,22 +104,28 @@ export function MatchTable({ matches, onDelete }: MatchTableProps) {
         );
       },
     }),
-    columnHelper.display({
-      id: 'actions',
-      header: 'Actions',
-      cell: ({ row }) => (
-        <div className="flex gap-2" onClick={(e) => e.stopPropagation()}>
-          <Button
-            variant="destructive"
-            size="sm"
-            onClick={() => onDelete(row.original)}
-          >
-            Delete
-          </Button>
-        </div>
-      ),
-    }),
   ];
+
+  const columns = canWrite
+    ? [
+        ...baseColumns,
+        columnHelper.display({
+          id: 'actions',
+          header: 'Actions',
+          cell: ({ row }) => (
+            <div className="flex gap-2" onClick={(e) => e.stopPropagation()}>
+              <Button
+                variant="destructive"
+                size="sm"
+                onClick={() => onDelete(row.original)}
+              >
+                Delete
+              </Button>
+            </div>
+          ),
+        }),
+      ]
+    : baseColumns;
 
   const table = useReactTable({
     data: matches,

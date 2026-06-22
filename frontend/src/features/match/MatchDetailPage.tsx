@@ -9,6 +9,7 @@ import { Pencil } from 'lucide-react';
 import { matchesApi } from '@/api/matches';
 import { playersApi } from '@/api/players';
 import { useUpdateScore, useUpdateStatus, MATCHES_KEY } from './useMatchMutations';
+import { useCanWrite } from '@/hooks/useCanWrite';
 import { MatchForm } from './MatchForm';
 import { SquadPicker } from './SquadPicker';
 import { MatchEventTable } from './MatchEventTable';
@@ -51,6 +52,7 @@ function resultBadge(result: 'W' | 'D' | 'L' | null) {
 }
 
 export function MatchDetailPage() {
+  const canWrite = useCanWrite();
   const { id } = useParams<{ id: string }>();
   const matchId = Number(id);
   const queryClient = useQueryClient();
@@ -159,10 +161,12 @@ export function MatchDetailPage() {
             </p>
           </div>
           <div className="flex items-center gap-2 shrink-0 mt-1">
-            <Button variant="outline" size="sm" onClick={() => setFormOpen(true)}>
-              <Pencil className="h-4 w-4 mr-1.5" />
-              Edit match
-            </Button>
+            {canWrite && (
+              <Button variant="outline" size="sm" onClick={() => setFormOpen(true)}>
+                <Pencil className="h-4 w-4 mr-1.5" />
+                Edit match
+              </Button>
+            )}
             <Badge variant="secondary">
               {match.tournamentName}
             </Badge>
@@ -209,70 +213,72 @@ export function MatchDetailPage() {
           </div>
         )}
 
-        {/* Score + Status inline */}
-        <div className="flex flex-wrap items-end gap-6">
-          <form onSubmit={handleSubmit(onSaveScore)} className="flex items-end gap-4">
-            <div className="space-y-1">
-              <Label htmlFor="goalsFor">Goals For</Label>
-              <Input
-                id="goalsFor"
-                type="number"
-                min={0}
-                className="w-24"
-                {...register('goalsFor', { valueAsNumber: true })}
-                onFocus={onFocusSelectAll}
-              />
-              {errors.goalsFor && (
-                <p className="text-xs text-destructive">{errors.goalsFor.message}</p>
-              )}
-            </div>
-            <div className="space-y-1">
-              <Label htmlFor="goalsAgainst">Goals Against</Label>
-              <Input
-                id="goalsAgainst"
-                type="number"
-                min={0}
-                className="w-24"
-                {...register('goalsAgainst', { valueAsNumber: true })}
-                onFocus={onFocusSelectAll}
-              />
-              {errors.goalsAgainst && (
-                <p className="text-xs text-destructive">{errors.goalsAgainst.message}</p>
-              )}
-            </div>
-            <Button type="submit" disabled={updateScore.isPending} size="sm">
-              {updateScore.isPending ? 'Saving...' : 'Save score'}
-            </Button>
-          </form>
+        {/* Score + Status inline — write controls hidden for viewers */}
+        {canWrite && (
+          <div className="flex flex-wrap items-end gap-6">
+            <form onSubmit={handleSubmit(onSaveScore)} className="flex items-end gap-4">
+              <div className="space-y-1">
+                <Label htmlFor="goalsFor">Goals For</Label>
+                <Input
+                  id="goalsFor"
+                  type="number"
+                  min={0}
+                  className="w-24"
+                  {...register('goalsFor', { valueAsNumber: true })}
+                  onFocus={onFocusSelectAll}
+                />
+                {errors.goalsFor && (
+                  <p className="text-xs text-destructive">{errors.goalsFor.message}</p>
+                )}
+              </div>
+              <div className="space-y-1">
+                <Label htmlFor="goalsAgainst">Goals Against</Label>
+                <Input
+                  id="goalsAgainst"
+                  type="number"
+                  min={0}
+                  className="w-24"
+                  {...register('goalsAgainst', { valueAsNumber: true })}
+                  onFocus={onFocusSelectAll}
+                />
+                {errors.goalsAgainst && (
+                  <p className="text-xs text-destructive">{errors.goalsAgainst.message}</p>
+                )}
+              </div>
+              <Button type="submit" disabled={updateScore.isPending} size="sm">
+                {updateScore.isPending ? 'Saving...' : 'Save score'}
+              </Button>
+            </form>
 
-          <div className="flex items-center gap-3">
-            <Select
-              value={selectedStatus}
-              onValueChange={(v) =>
-                setSelectedStatus(v as 'SCHEDULED' | 'COMPLETED' | 'CANCELLED')
-              }
-            >
-              <SelectTrigger className="w-44">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="SCHEDULED">Scheduled</SelectItem>
-                <SelectItem value="COMPLETED">Completed</SelectItem>
-                <SelectItem value="CANCELLED">Cancelled</SelectItem>
-              </SelectContent>
-            </Select>
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={onUpdateStatus}
-              disabled={updateStatus.isPending}
-            >
-              {updateStatus.isPending ? 'Updating...' : 'Update status'}
-            </Button>
+            <div className="flex items-center gap-3">
+              <Select
+                value={selectedStatus}
+                onValueChange={(v) =>
+                  setSelectedStatus(v as 'SCHEDULED' | 'COMPLETED' | 'CANCELLED')
+                }
+              >
+                <SelectTrigger className="w-44">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="SCHEDULED">Scheduled</SelectItem>
+                  <SelectItem value="COMPLETED">Completed</SelectItem>
+                  <SelectItem value="CANCELLED">Cancelled</SelectItem>
+                </SelectContent>
+              </Select>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={onUpdateStatus}
+                disabled={updateStatus.isPending}
+              >
+                {updateStatus.isPending ? 'Updating...' : 'Update status'}
+              </Button>
+            </div>
           </div>
-        </div>
+        )}
 
-        {(updateStatus.isError || updateScore.isError) && (
+        {canWrite && (updateStatus.isError || updateScore.isError) && (
           <div className="space-y-1">
             {updateStatus.isError && (
               <p className="text-sm text-destructive">
@@ -291,7 +297,7 @@ export function MatchDetailPage() {
       {/* Squad */}
       <section className="space-y-3">
         <h2 className="text-base font-semibold">Squad</h2>
-        <SquadPicker matchId={matchId} matchStatus={match.status} />
+        <SquadPicker matchId={matchId} matchStatus={match.status} canWrite={canWrite} />
       </section>
 
       {/* Match Events */}
@@ -304,6 +310,7 @@ export function MatchDetailPage() {
           matchId={matchId}
           squadPlayers={squadPlayerOptions}
           allPlayers={allPlayerOptions}
+          canWrite={canWrite}
         />
       </section>
 

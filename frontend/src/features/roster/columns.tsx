@@ -13,8 +13,8 @@ interface ColumnActions {
   onGetLink: (player: Player) => void;
 }
 
-export function buildColumns(actions: ColumnActions): ColumnDef<Player>[] {
-  return [
+export function buildColumns(actions: ColumnActions, canWrite: boolean): ColumnDef<Player>[] {
+  const cols: ColumnDef<Player>[] = [
     {
       id: 'photo',
       header: '',
@@ -54,7 +54,10 @@ export function buildColumns(actions: ColumnActions): ColumnDef<Player>[] {
         </div>
       ),
     },
-    {
+  ];
+
+  if (canWrite) {
+    cols.push({
       id: 'actions',
       header: '',
       cell: ({ row }) => {
@@ -97,6 +100,8 @@ export function buildColumns(actions: ColumnActions): ColumnDef<Player>[] {
           </div>
         );
       },
-    },
-  ];
+    });
+  }
+
+  return cols;
 }

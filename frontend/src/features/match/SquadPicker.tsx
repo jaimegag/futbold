@@ -10,11 +10,12 @@ import type { SquadEntry } from '@/types/match';
 interface SquadPickerProps {
   matchId: number;
   matchStatus: 'SCHEDULED' | 'COMPLETED' | 'CANCELLED';
+  canWrite: boolean;
 }
 
 type LocalSquadEntry = { playerId: number; role: 'STARTER' | 'SUB' };
 
-export function SquadPicker({ matchId, matchStatus }: SquadPickerProps) {
+export function SquadPicker({ matchId, matchStatus, canWrite }: SquadPickerProps) {
   const [localSquad, setLocalSquad] = useState<LocalSquadEntry[]>([]);
   const [isDirty, setIsDirty] = useState(false);
 
@@ -90,7 +91,7 @@ export function SquadPicker({ matchId, matchStatus }: SquadPickerProps) {
 
   return (
     <div className="space-y-4">
-      {isLocked && (
+      {isLocked && canWrite && (
         <div className="flex items-center justify-between rounded-md border border-amber-300 bg-amber-50 px-4 py-3">
           <p className="text-sm text-amber-800 font-medium">
             Squad is locked for this completed match.
@@ -150,81 +151,83 @@ export function SquadPicker({ matchId, matchStatus }: SquadPickerProps) {
         </div>
       )}
 
-      {/* Player selector */}
-      <div className="space-y-2">
-        <div className="flex items-center justify-between">
-          <p className="text-sm font-medium text-muted-foreground">Select players</p>
-          {!isLocked && (players ?? []).length > 0 && (
-            <Button
-              variant="ghost"
-              size="sm"
-              className="text-xs h-7 px-2"
-              onClick={() => {
-                const allIds = new Set(localSquad.map(e => e.playerId));
-                const allPlayers = players ?? [];
-                const allSelected = allPlayers.every(p => allIds.has(p.id));
-                if (allSelected) {
-                  setLocalSquad([]);
-                } else {
-                  const existing = new Map(localSquad.map(e => [e.playerId, e]));
-                  setLocalSquad(allPlayers.map(p => existing.get(p.id) ?? { playerId: p.id, role: 'STARTER' }));
-                }
-                setIsDirty(true);
-              }}
-            >
-              {(players ?? []).every(p => localSquad.some(e => e.playerId === p.id))
-                ? 'Remove all'
-                : 'Add all'}
-            </Button>
-          )}
-        </div>
-        <div className="rounded-md border divide-y max-h-72 overflow-y-auto">
-          {(players ?? []).map(player => {
-            const entry = localSquad.find(e => e.playerId === player.id);
-            const isSelected = entry != null;
-            return (
-              <div
-                key={player.id}
-                className="flex items-center gap-3 px-3 py-2 hover:bg-muted/40"
+      {/* Player selector — only shown to managers */}
+      {canWrite && (
+        <div className="space-y-2">
+          <div className="flex items-center justify-between">
+            <p className="text-sm font-medium text-muted-foreground">Select players</p>
+            {!isLocked && (players ?? []).length > 0 && (
+              <Button
+                variant="ghost"
+                size="sm"
+                className="text-xs h-7 px-2"
+                onClick={() => {
+                  const allIds = new Set(localSquad.map(e => e.playerId));
+                  const allPlayers = players ?? [];
+                  const allSelected = allPlayers.every(p => allIds.has(p.id));
+                  if (allSelected) {
+                    setLocalSquad([]);
+                  } else {
+                    const existing = new Map(localSquad.map(e => [e.playerId, e]));
+                    setLocalSquad(allPlayers.map(p => existing.get(p.id) ?? { playerId: p.id, role: 'STARTER' }));
+                  }
+                  setIsDirty(true);
+                }}
               >
-                <input
-                  type="checkbox"
-                  id={`player-${player.id}`}
-                  checked={isSelected}
-                  disabled={isLocked}
-                  onChange={() => togglePlayer(player.id)}
-                  className="h-4 w-4 cursor-pointer disabled:cursor-not-allowed"
-                />
-                <label
-                  htmlFor={`player-${player.id}`}
-                  className="flex flex-1 items-center gap-2 cursor-pointer select-none"
+                {(players ?? []).every(p => localSquad.some(e => e.playerId === p.id))
+                  ? 'Remove all'
+                  : 'Add all'}
+              </Button>
+            )}
+          </div>
+          <div className="rounded-md border divide-y max-h-72 overflow-y-auto">
+            {(players ?? []).map(player => {
+              const entry = localSquad.find(e => e.playerId === player.id);
+              const isSelected = entry != null;
+              return (
+                <div
+                  key={player.id}
+                  className="flex items-center gap-3 px-3 py-2 hover:bg-muted/40"
                 >
-                  <span className="w-6 text-xs text-muted-foreground text-right tabular-nums">
-                    #{player.jerseyNumber}
-                  </span>
-                  <span className="text-sm font-medium">{player.name}</span>
-                  {!player.active && (
-                    <Badge variant="outline" className="text-xs py-0">Inactive</Badge>
-                  )}
-                </label>
-                {isSelected && (
-                  <Button
-                    variant={entry!.role === 'STARTER' ? 'default' : 'secondary'}
-                    size="sm"
+                  <input
+                    type="checkbox"
+                    id={`player-${player.id}`}
+                    checked={isSelected}
                     disabled={isLocked}
-                    onClick={() => toggleRole(player.id)}
-                    className="w-20 text-xs"
+                    onChange={() => togglePlayer(player.id)}
+                    className="h-4 w-4 cursor-pointer disabled:cursor-not-allowed"
+                  />
+                  <label
+                    htmlFor={`player-${player.id}`}
+                    className="flex flex-1 items-center gap-2 cursor-pointer select-none"
                   >
-                    {entry!.role === 'STARTER' ? 'Starter' : 'Sub'}
-                  </Button>
-                )}
-              </div>
-            );
-          })}
+                    <span className="w-6 text-xs text-muted-foreground text-right tabular-nums">
+                      #{player.jerseyNumber}
+                    </span>
+                    <span className="text-sm font-medium">{player.name}</span>
+                    {!player.active && (
+                      <Badge variant="outline" className="text-xs py-0">Inactive</Badge>
+                    )}
+                  </label>
+                  {isSelected && (
+                    <Button
+                      variant={entry!.role === 'STARTER' ? 'default' : 'secondary'}
+                      size="sm"
+                      disabled={isLocked}
+                      onClick={() => toggleRole(player.id)}
+                      className="w-20 text-xs"
+                    >
+                      {entry!.role === 'STARTER' ? 'Starter' : 'Sub'}
+                    </Button>
+                  )}
+                </div>
+              );
+            })}
+          </div>
         </div>
-      </div>
+      )}
 
-      {!isLocked && (
+      {canWrite && !isLocked && (
         <Button
           onClick={handleSave}
           disabled={!isDirty || updateSquadMutation.isPending}

@@ -5,9 +5,11 @@ import { TournamentTable } from './TournamentTable';
 import { TournamentForm } from './TournamentForm';
 import { useDeleteTournament, TOURNAMENTS_KEY } from './useTournamentMutations';
 import { tournamentsApi } from '@/api/tournaments';
+import { useCanWrite } from '@/hooks/useCanWrite';
 import type { Tournament } from '@/types/tournament';
 
 export function TournamentPage() {
+  const canWrite = useCanWrite();
   const [formOpen, setFormOpen] = useState(false);
   const [editingTournament, setEditingTournament] = useState<Tournament | null>(null);
 
@@ -54,9 +56,11 @@ export function TournamentPage() {
     <div className="p-6 max-w-5xl mx-auto space-y-4">
       <div className="flex items-center justify-between">
         <h1 className="text-2xl font-bold">Tournaments</h1>
-        <Button onClick={() => { setEditingTournament(null); setFormOpen(true); }}>
-          Add tournament
-        </Button>
+        {canWrite && (
+          <Button onClick={() => { setEditingTournament(null); setFormOpen(true); }}>
+            Add tournament
+          </Button>
+        )}
       </div>
 
       {tournaments.length === 0 && !isLoading && (
@@ -65,6 +69,7 @@ export function TournamentPage() {
 
       <TournamentTable
         tournaments={tournaments}
+        canWrite={canWrite}
         onEdit={handleEdit}
         onDelete={handleDelete}
       />

@@ -6,9 +6,11 @@ import { PlayerForm } from './PlayerForm';
 import { GetLinkDialog } from './GetLinkDialog';
 import { useDeactivatePlayer, useReactivatePlayer, useDeletePlayer } from './usePlayerMutations';
 import { playersApi } from '@/api/players';
+import { useCanWrite } from '@/hooks/useCanWrite';
 import type { Player } from '@/types/player';
 
 export function RosterPage() {
+  const canWrite = useCanWrite();
   const [formOpen, setFormOpen] = useState(false);
   const [editingPlayer, setEditingPlayer] = useState<Player | null>(null);
   const [getLinkPlayer, setGetLinkPlayer] = useState<Player | null>(null);
@@ -73,13 +75,16 @@ export function RosterPage() {
               ` · ${players.filter(p => !p.active).length} inactive`}
           </p>
         </div>
-        <Button onClick={() => { setEditingPlayer(null); setFormOpen(true); }}>
-          Add player
-        </Button>
+        {canWrite && (
+          <Button onClick={() => { setEditingPlayer(null); setFormOpen(true); }}>
+            Add player
+          </Button>
+        )}
       </div>
 
       <PlayerTable
         players={players}
+        canWrite={canWrite}
         onEdit={handleEdit}
         onDeactivate={handleDeactivate}
         onReactivate={handleReactivate}

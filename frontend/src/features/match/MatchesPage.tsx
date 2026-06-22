@@ -5,9 +5,11 @@ import { MatchTable } from './MatchTable';
 import { MatchForm } from './MatchForm';
 import { useDeleteMatch, MATCHES_KEY } from './useMatchMutations';
 import { matchesApi } from '@/api/matches';
+import { useCanWrite } from '@/hooks/useCanWrite';
 import type { Match } from '@/types/match';
 
 export function MatchesPage() {
+  const canWrite = useCanWrite();
   const [formOpen, setFormOpen] = useState(false);
 
   const { data: matches = [], isLoading, error } = useQuery({
@@ -50,13 +52,16 @@ export function MatchesPage() {
             {matches.length} match{matches.length !== 1 ? 'es' : ''}
           </p>
         </div>
-        <Button onClick={() => setFormOpen(true)}>
-          Add match
-        </Button>
+        {canWrite && (
+          <Button onClick={() => setFormOpen(true)}>
+            Add match
+          </Button>
+        )}
       </div>
 
       <MatchTable
         matches={matches}
+        canWrite={canWrite}
         onDelete={handleDelete}
       />
 

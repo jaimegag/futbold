@@ -4,6 +4,7 @@ import com.futbold.match.Match;
 import com.futbold.match.MatchEvent;
 import com.futbold.match.MatchEventRepository;
 import com.futbold.match.MatchRepository;
+import com.futbold.match.MatchStatus;
 import com.futbold.player.Player;
 import com.futbold.player.PlayerRepository;
 import com.futbold.stats.PlayerMatchPositionMinute;
@@ -140,6 +141,7 @@ public class PlayerViewService {
     }
 
     private String computeResult(Match match) {
+        if (match.getStatus() != MatchStatus.COMPLETED) return null;
         if (match.getGoalsFor() == null || match.getGoalsAgainst() == null) {
             return null;
         }

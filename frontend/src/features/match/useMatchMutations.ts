@@ -42,11 +42,14 @@ export function useUpdateMatch() {
 export function useUpdateScore() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: ({ id, dto }: { id: number; dto: UpdateScoreDto }) =>
+    mutationFn: ({ id, dto }: { id: number; dto: UpdateScoreDto; tournamentId?: number }) =>
       matchesApi.updateScore(id, dto),
-    onSuccess: (_, { id }) => {
+    onSuccess: (_, { id, tournamentId }) => {
       queryClient.invalidateQueries({ queryKey: MATCHES_KEY });
       queryClient.invalidateQueries({ queryKey: ['match', id] });
+      if (tournamentId) {
+        queryClient.invalidateQueries({ queryKey: ['bracket', tournamentId] });
+      }
     },
   });
 }

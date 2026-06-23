@@ -136,9 +136,10 @@ export function MatchDetailPage() {
         dto: {
           goalsFor: values.goalsFor,
           goalsAgainst: values.goalsAgainst,
-          penaltyFor: values.penaltyFor,
-          penaltyAgainst: values.penaltyAgainst,
+          penaltyFor: values.penaltyFor ?? null,
+          penaltyAgainst: values.penaltyAgainst ?? null,
         },
+        tournamentId: match?.tournamentId,
       },
       {
         onSuccess: () => {

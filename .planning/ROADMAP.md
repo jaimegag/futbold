@@ -285,7 +285,7 @@ See `.planning/milestones/v2.9-phases/` for full phase details and `.planning/mi
 ## v3.0 Viewer Access & Cup Penalties
 
 - [x] **Phase 50: Viewer Role** — Read-only viewer login, UI write-control hiding, API-level 403 enforcement (completed 2026-06-22)
-- [x] **Phase 51: Cup Penalty Shootouts** — Penalty score entry on tied knockout matches, winner derivation, bracket and match display (completed 2026-06-23)
+- [ ] **Phase 51: Cup Penalty Shootouts** — Penalty score entry on tied knockout matches, winner derivation, bracket and match display (executed 2026-06-23; awaiting human UAT)
 - [ ] **Phase 52: Full-Roster Cards & Direct Player Route** — All active players in /cards grid (with zero-state), deactivated exclusion, direct /players/:id for deactivated players via session and token
 
 ---
@@ -392,7 +392,7 @@ See `.planning/milestones/v2.9-phases/` for full phase details and `.planning/mi
 | 48 — Railway → Local Postgres Migration | 1/1 | ✅ Complete | 2026-06-18 |
 | 49 — Default Date-Descending Table Sort | 1/1 | ✅ Complete | 2026-06-19 |
 | 50 — Viewer Role | 2/2 | Complete    | 2026-06-23 |
-| 51 — Cup Penalty Shootouts | 4/4 | Complete   | 2026-06-23 |
+| 51 — Cup Penalty Shootouts | 4/4 | 🔬 Awaiting UAT | - |
 | 52 — Full-Roster Cards & Direct Player Route | 0/? | Not started | - |
 
 ---

@@ -71,6 +71,8 @@ export interface BracketMatch {
   awayTeam: string;
   homeScore: number | null;
   awayScore: number | null;
+  homePenalty: number | null;
+  awayPenalty: number | null;
   isOurTeamHome: boolean;
   matchId: number | null;
 }
@@ -90,6 +92,8 @@ export interface CreateExternalMatchRequest {
   awayTeam: string;
   homeScore?: number | null;
   awayScore?: number | null;
+  homePenalty?: number | null;
+  awayPenalty?: number | null;
 }
 
 export interface UpdateExternalMatchRequest {
@@ -98,4 +102,6 @@ export interface UpdateExternalMatchRequest {
   awayTeam: string;
   homeScore?: number | null;
   awayScore?: number | null;
+  homePenalty?: number | null;
+  awayPenalty?: number | null;
 }

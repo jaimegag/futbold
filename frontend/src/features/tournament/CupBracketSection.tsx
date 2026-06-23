@@ -47,8 +47,16 @@ function MatchCard({ match, tournamentId, roundName, onDelete, canWrite }: { mat
   };
 
   const scoresComplete = match.homeScore != null && match.awayScore != null;
-  const homeWins = scoresComplete && match.homeScore! > match.awayScore!;
-  const awayWins = scoresComplete && match.awayScore! > match.homeScore!;
+  const regTied        = scoresComplete && match.homeScore === match.awayScore;
+  const hasPenalties   = match.homePenalty != null && match.awayPenalty != null;
+  const homeWins = scoresComplete && (
+    match.homeScore! > match.awayScore! ||
+    (regTied && hasPenalties && match.homePenalty! > match.awayPenalty!)
+  );
+  const awayWins = scoresComplete && (
+    match.awayScore! > match.homeScore! ||
+    (regTied && hasPenalties && match.awayPenalty! > match.homePenalty!)
+  );
 
   const homeNameCls = homeWins ? 'font-bold text-foreground' : awayWins ? 'text-muted-foreground' : 'font-medium';
   const awayNameCls = awayWins ? 'font-bold text-foreground' : homeWins ? 'text-muted-foreground' : 'font-medium';
@@ -68,9 +76,9 @@ function MatchCard({ match, tournamentId, roundName, onDelete, canWrite }: { mat
           </>
         ) : scoresComplete ? (
           <>
-            <span className={homeScoreCls}>{match.homeScore}</span>
+            <span className={homeScoreCls}>{match.homeScore}{match.homePenalty != null ? ` (${match.homePenalty})` : ''}</span>
             <span className="mx-1 text-muted-foreground">:</span>
-            <span className={awayScoreCls}>{match.awayScore}</span>
+            <span className={awayScoreCls}>{match.awayScore}{match.awayPenalty != null ? ` (${match.awayPenalty})` : ''}</span>
           </>
         ) : (
           <span className="text-muted-foreground">? : ?</span>

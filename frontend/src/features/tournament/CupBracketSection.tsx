@@ -71,6 +71,7 @@ function MatchCard({ match, tournamentId, roundName, onDelete, canWrite }: { mat
 
   const editTied = editHomeScore !== '' && editAwayScore !== '' && Number(editHomeScore) === Number(editAwayScore);
   const penTied = editHomePenalty !== '' && editAwayPenalty !== '' && Number(editHomePenalty) === Number(editAwayPenalty);
+  const penHalfFilled = (editHomePenalty !== '') !== (editAwayPenalty !== '');
 
   return (
     <div className={`flex items-center justify-between rounded-md border px-3 py-2 text-sm ${match.type === 'OUR_MATCH' ? 'bg-muted/50' : ''}`}>
@@ -89,6 +90,7 @@ function MatchCard({ match, tournamentId, roundName, onDelete, canWrite }: { mat
               </>
             )}
             {penTied && <span className="text-xs text-destructive">Pen scores must differ</span>}
+            {penHalfFilled && <span className="text-xs text-destructive">Enter both penalty scores or neither.</span>}
           </>
         ) : scoresComplete ? (
           <>
@@ -105,7 +107,7 @@ function MatchCard({ match, tournamentId, roundName, onDelete, canWrite }: { mat
       <div className="flex items-center gap-2">
         {canWrite && editing ? (
           <>
-            <Button size="sm" className="h-7 text-xs" onClick={() => updateMutation.mutate()} disabled={updateMutation.isPending || penTied}>Save</Button>
+            <Button size="sm" className="h-7 text-xs" onClick={() => updateMutation.mutate()} disabled={updateMutation.isPending || penTied || penHalfFilled}>Save</Button>
             <Button size="sm" variant="ghost" className="h-7 text-xs" onClick={() => setEditing(false)}>Cancel</Button>
           </>
         ) : (
@@ -140,6 +142,7 @@ function AddExternalMatchForm({ tournamentId, roundName, onAdded, canWrite }: { 
 
   const addTied = homeScore !== '' && awayScore !== '' && Number(homeScore) === Number(awayScore);
   const addPenTied = homePenalty !== '' && awayPenalty !== '' && Number(homePenalty) === Number(awayPenalty);
+  const addPenHalfFilled = (homePenalty !== '') !== (awayPenalty !== '');
 
   const mutation = useMutation({
     mutationFn: () => tournamentsApi.createExternalMatch(tournamentId, {
@@ -175,7 +178,8 @@ function AddExternalMatchForm({ tournamentId, roundName, onAdded, canWrite }: { 
         </>
       )}
       {addPenTied && <span className="text-xs text-destructive">Pen scores must differ</span>}
-      <Button size="sm" className="h-7 text-xs" onClick={() => mutation.mutate()} disabled={!homeTeam || !awayTeam || mutation.isPending || addPenTied}>Add</Button>
+      {addPenHalfFilled && <span className="text-xs text-destructive">Enter both penalty scores or neither.</span>}
+      <Button size="sm" className="h-7 text-xs" onClick={() => mutation.mutate()} disabled={!homeTeam || !awayTeam || mutation.isPending || addPenTied || addPenHalfFilled}>Add</Button>
       <Button size="sm" variant="ghost" className="h-7 text-xs" onClick={() => setOpen(false)}>Cancel</Button>
     </div>
   );
@@ -194,6 +198,7 @@ export function CupBracketSection({ tournamentId, canWrite }: CupBracketSectionP
 
   const newRoundTied = newHomeScore !== '' && newAwayScore !== '' && Number(newHomeScore) === Number(newAwayScore);
   const newRoundPenTied = newHomePenalty !== '' && newAwayPenalty !== '' && Number(newHomePenalty) === Number(newAwayPenalty);
+  const newRoundPenHalfFilled = (newHomePenalty !== '') !== (newAwayPenalty !== '');
 
   const { data, isLoading } = useQuery({
     queryKey: ['bracket', tournamentId],
@@ -295,7 +300,8 @@ export function CupBracketSection({ tournamentId, canWrite }: CupBracketSectionP
               </>
             )}
             {newRoundPenTied && <span className="text-xs text-destructive">Pen scores must differ</span>}
-            <Button size="sm" className="h-7 text-xs" onClick={() => addNewRoundMutation.mutate()} disabled={!newRound || !newHome || !newAway || newRoundPenTied || addNewRoundMutation.isPending}>Add</Button>
+            {newRoundPenHalfFilled && <span className="text-xs text-destructive">Enter both penalty scores or neither.</span>}
+            <Button size="sm" className="h-7 text-xs" onClick={() => addNewRoundMutation.mutate()} disabled={!newRound || !newHome || !newAway || newRoundPenTied || newRoundPenHalfFilled || addNewRoundMutation.isPending}>Add</Button>
             <Button size="sm" variant="ghost" className="h-7 text-xs" onClick={() => setShowNewRound(false)}>Cancel</Button>
           </div>
         </div>

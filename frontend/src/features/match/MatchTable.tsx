@@ -66,12 +66,12 @@ export function MatchTable({ matches, canWrite, onDelete }: MatchTableProps) {
       cell: ({ row }) => {
         const m = row.original;
         if (m.goalsFor == null) return <span className="tabular-nums">–</span>;
-        const regScore = `${m.goalsFor} : ${m.goalsAgainst}`;
-        const penSuffix =
-          m.penaltyFor != null && m.penaltyAgainst != null
-            ? ` (${m.penaltyFor}) : (${m.penaltyAgainst})`
-            : '';
-        return <span className="tabular-nums">{regScore}{penSuffix}</span>;
+        // Intertwined per-team notation per UI-SPEC D-06: "1 (3) : 1 (2)"
+        const score =
+          `${m.goalsFor}${m.penaltyFor != null && m.penaltyAgainst != null ? ` (${m.penaltyFor})` : ''}` +
+          ` : ` +
+          `${m.goalsAgainst}${m.penaltyFor != null && m.penaltyAgainst != null ? ` (${m.penaltyAgainst})` : ''}`;
+        return <span className="tabular-nums">{score}</span>;
       },
     }),
     columnHelper.accessor('result', {

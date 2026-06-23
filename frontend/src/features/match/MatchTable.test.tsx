@@ -13,6 +13,8 @@ function makeMatch(overrides: Partial<Match> & { id: number; matchDate: string; 
     status: 'COMPLETED',
     goalsFor: 2,
     goalsAgainst: 1,
+    penaltyFor: null,
+    penaltyAgainst: null,
     round: null,
     result: 'W',
     ...overrides,
@@ -37,5 +39,34 @@ describe('MatchTable', () => {
     // rows[0] = header row, rows[1] = first body row
     const firstBodyRow = rows[1];
     expect(firstBodyRow.textContent).toContain('Recent FC');
+  });
+
+  it('renders intertwined penalty notation "1 (3) : 1 (2)" for a shootout-decided match', () => {
+    const matches: Match[] = [
+      makeMatch({
+        id: 3,
+        matchDate: '2024-06-01',
+        opponent: 'Penalty FC',
+        goalsFor: 1,
+        goalsAgainst: 1,
+        penaltyFor: 3,
+        penaltyAgainst: 2,
+        round: 'FINAL',
+        result: 'W',
+      }),
+    ];
+
+    render(
+      <MemoryRouter>
+        <MatchTable matches={matches} onDelete={vi.fn()} />
+      </MemoryRouter>
+    );
+
+    const rows = screen.getAllByRole('row');
+    const bodyRow = rows[1];
+    // Intertwined format: "1 (3) : 1 (2)"
+    expect(bodyRow.textContent).toContain('1 (3) : 1 (2)');
+    // Must NOT use the old broken suffix format "(3) : (2)"
+    expect(bodyRow.textContent).not.toContain('(3) : (2)');
   });
 });

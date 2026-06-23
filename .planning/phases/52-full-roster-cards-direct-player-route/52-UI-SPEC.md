@@ -1,11 +1,18 @@
 ---
 phase: 52
 slug: full-roster-cards-direct-player-route
-status: draft
+status: approved
+reviewed_at: 2026-06-23
 shadcn_initialized: true
 preset: new-york / slate / cssVariables / lucide
 created: 2026-06-23
 ---
+
+> **Checker verdict (2026-06-23): APPROVED** — 5/6 PASS, 1 non-blocking FLAG.
+> Dimension 5 (Spacing) FLAG: the "Deactivated" badge `padding: 2px 8px` has a non-4px vertical
+> value. Resolution: implement the badge via the existing AppNav "Read-only" Tailwind pattern
+> (`py-0.5`, shadcn Badge default) instead of an inline `2px` style — that makes it an inherited
+> value, no grid deviation. Negligible at badge scale either way.
 
 # Phase 52 — UI Design Contract
 

@@ -11,6 +11,7 @@ import { MatchHistoryTab } from '@/features/player-view/MatchHistoryTab';
 import { AppNav } from '@/components/layout/AppNav';
 import { PlayerForm } from '@/features/roster/PlayerForm';
 import { GetLinkDialog } from '@/features/roster/GetLinkDialog';
+import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
 import { CreditCard } from 'lucide-react';
@@ -136,6 +137,9 @@ export function PlayerDetailPage() {
             <div className="flex-1">
               <h1 className="text-lg font-semibold">{player.name}</h1>
               <p className="text-sm text-muted-foreground">#{player.jerseyNumber}</p>
+              {playerQuery.data && !playerQuery.data.active && (
+                <Badge variant="outline" className="mt-1">Deactivated</Badge>
+              )}
             </div>
             <div className="flex gap-2">
               {canWrite && (
@@ -172,6 +176,7 @@ export function PlayerDetailPage() {
             <PlayerTradingCard
               playerId={playerId}
               player={statsQuery.data.player}
+              showDeactivated={isManager && playerQuery.data != null && !playerQuery.data.active}
             />
           ) : (
             tabContent

@@ -28,6 +28,8 @@ export interface Match {
   status: 'SCHEDULED' | 'COMPLETED' | 'CANCELLED';
   goalsFor: number | null;
   goalsAgainst: number | null;
+  penaltyFor: number | null;
+  penaltyAgainst: number | null;
   round: CupRound | null;
   result: 'W' | 'D' | 'L' | null;  // derived at read time, never stored
 }
@@ -76,6 +78,8 @@ export interface UpdateMatchDto {
 export interface UpdateScoreDto {
   goalsFor: number;
   goalsAgainst: number;
+  penaltyFor?: number | null;
+  penaltyAgainst?: number | null;
 }
 
 export interface UpdateStatusDto {

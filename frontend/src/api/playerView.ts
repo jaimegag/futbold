@@ -71,6 +71,8 @@ export interface MatchEntry {
   result: string | null;
   goalsFor: number | null;
   goalsAgainst: number | null;
+  penaltyFor: number | null;
+  penaltyAgainst: number | null;
   playerGoals: number;
   playerAssists: number;
   playerMinutes: number;

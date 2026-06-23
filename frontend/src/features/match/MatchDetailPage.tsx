@@ -35,6 +35,9 @@ const scoreSchema = z.object({
   penaltyFor: z.number().int().min(0).optional(),
   penaltyAgainst: z.number().int().min(0).optional(),
 }).refine(
+  (data) => (data.penaltyFor == null) === (data.penaltyAgainst == null),
+  { message: 'Enter both penalty scores or neither.', path: ['penaltyAgainst'] }
+).refine(
   (data) => {
     if (data.penaltyFor != null && data.penaltyAgainst != null) {
       return data.penaltyFor !== data.penaltyAgainst;
@@ -311,6 +314,9 @@ export function MatchDetailPage() {
 
             {showPenalty && errors.penaltyFor && (
               <p className="text-xs text-destructive w-full">{errors.penaltyFor.message}</p>
+            )}
+            {showPenalty && errors.penaltyAgainst && (
+              <p className="text-xs text-destructive w-full">{errors.penaltyAgainst.message}</p>
             )}
             {showPenalty && (
               <p className="text-xs text-muted-foreground w-full">Penalty shootout — scores must differ.</p>

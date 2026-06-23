@@ -1,0 +1,44 @@
+---
+status: partial
+phase: 51-cup-penalty-shootouts
+source: [51-VERIFICATION.md]
+started: 2026-06-23
+updated: 2026-06-23
+---
+
+## Current Test
+
+[awaiting human testing]
+
+## Tests
+
+### 1. Penalty input live reveal (MatchDetailPage score form)
+expected: Pen For / Pen Against inputs reveal as soon as both goal inputs show the same integer (and the match is a cup knockout — `round != null`); inputs are absent for league matches or non-tied scores
+result: [pending]
+
+### 2. Client-side Zod validation (score form)
+expected: (a) filling only one penalty field shows "Enter both penalty scores or neither." on penaltyAgainst; (b) equal penalties show "Penalty scores must differ — a shootout always has a winner." on penaltyFor; neither case submits to the API
+result: [pending]
+
+### 3. Penalty notation across three surfaces
+expected: match detail renders "2 (4) – 2 (3)" with a Win badge; MatchTable row shows "2 (4) : 2 (3)"; player match history shows "W 2 (4)–2 (3)"
+result: [pending]
+
+### 4. Bracket inline edit — winner highlight + notation
+expected: penalty inputs reveal live on a tied score; Save is disabled with a "Pen scores must differ" warning when penalties are equal; valid unequal penalties save and the bracket bolds the penalty winner (home bold when homePenalty > awayPenalty) and shows "1 (5) : 1 (4)"
+result: [pending]
+
+### 5. Bracket "add to new round" form penalty inputs
+expected: same live-on-tie reveal and equal-penalty guard as the per-round Add form; Add button disabled when penalties are equal; valid unequal penalties pass
+result: [pending]
+
+## Summary
+
+total: 5
+passed: 0
+issues: 0
+pending: 5
+skipped: 0
+blocked: 0
+
+## Gaps

@@ -69,8 +69,8 @@ function MatchCard({ match, tournamentId, roundName, onDelete, canWrite }: { mat
   const homeScoreCls = homeWins ? 'font-bold text-foreground' : awayWins ? 'text-muted-foreground' : '';
   const awayScoreCls = awayWins ? 'font-bold text-foreground' : homeWins ? 'text-muted-foreground' : '';
 
-  const editTied = editHomeScore !== '' && editAwayScore !== '' && editHomeScore === editAwayScore;
-  const penTied = editHomePenalty !== '' && editAwayPenalty !== '' && editHomePenalty === editAwayPenalty;
+  const editTied = editHomeScore !== '' && editAwayScore !== '' && Number(editHomeScore) === Number(editAwayScore);
+  const penTied = editHomePenalty !== '' && editAwayPenalty !== '' && Number(editHomePenalty) === Number(editAwayPenalty);
 
   return (
     <div className={`flex items-center justify-between rounded-md border px-3 py-2 text-sm ${match.type === 'OUR_MATCH' ? 'bg-muted/50' : ''}`}>
@@ -138,8 +138,8 @@ function AddExternalMatchForm({ tournamentId, roundName, onAdded, canWrite }: { 
   const [awayPenalty, setAwayPenalty] = useState('');
   const queryClient = useQueryClient();
 
-  const addTied = homeScore !== '' && awayScore !== '' && homeScore === awayScore;
-  const addPenTied = homePenalty !== '' && awayPenalty !== '' && homePenalty === awayPenalty;
+  const addTied = homeScore !== '' && awayScore !== '' && Number(homeScore) === Number(awayScore);
+  const addPenTied = homePenalty !== '' && awayPenalty !== '' && Number(homePenalty) === Number(awayPenalty);
 
   const mutation = useMutation({
     mutationFn: () => tournamentsApi.createExternalMatch(tournamentId, {
@@ -188,7 +188,12 @@ export function CupBracketSection({ tournamentId, canWrite }: CupBracketSectionP
   const [newAway, setNewAway] = useState('');
   const [newHomeScore, setNewHomeScore] = useState('');
   const [newAwayScore, setNewAwayScore] = useState('');
+  const [newHomePenalty, setNewHomePenalty] = useState('');
+  const [newAwayPenalty, setNewAwayPenalty] = useState('');
   const [showNewRound, setShowNewRound] = useState(false);
+
+  const newRoundTied = newHomeScore !== '' && newAwayScore !== '' && Number(newHomeScore) === Number(newAwayScore);
+  const newRoundPenTied = newHomePenalty !== '' && newAwayPenalty !== '' && Number(newHomePenalty) === Number(newAwayPenalty);
 
   const { data, isLoading } = useQuery({
     queryKey: ['bracket', tournamentId],
@@ -207,8 +212,10 @@ export function CupBracketSection({ tournamentId, canWrite }: CupBracketSectionP
       awayTeam: newAway,
       homeScore: newHomeScore !== '' ? Number(newHomeScore) : null,
       awayScore: newAwayScore !== '' ? Number(newAwayScore) : null,
+      homePenalty: newHomePenalty !== '' ? Number(newHomePenalty) : null,
+      awayPenalty: newAwayPenalty !== '' ? Number(newAwayPenalty) : null,
     }),
-    onSuccess: () => { queryClient.invalidateQueries({ queryKey: ['bracket', tournamentId] }); setShowNewRound(false); setNewRound(''); setNewHome(''); setNewAway(''); setNewHomeScore(''); setNewAwayScore(''); },
+    onSuccess: () => { queryClient.invalidateQueries({ queryKey: ['bracket', tournamentId] }); setShowNewRound(false); setNewRound(''); setNewHome(''); setNewAway(''); setNewHomeScore(''); setNewAwayScore(''); setNewHomePenalty(''); setNewAwayPenalty(''); },
   });
 
   if (isLoading) return <p className="text-sm text-muted-foreground">Loading bracket...</p>;
@@ -281,7 +288,14 @@ export function CupBracketSection({ tournamentId, canWrite }: CupBracketSectionP
             <Input placeholder="Away team" value={newAway} onChange={e => setNewAway(e.target.value)} className="h-7 text-xs w-28" />
             <Input type="number" placeholder="H" value={newHomeScore} onChange={e => setNewHomeScore(e.target.value)} onFocus={onFocusSelectAll} className="h-7 text-xs w-14" />
             <Input type="number" placeholder="A" value={newAwayScore} onChange={e => setNewAwayScore(e.target.value)} onFocus={onFocusSelectAll} className="h-7 text-xs w-14" />
-            <Button size="sm" className="h-7 text-xs" onClick={() => addNewRoundMutation.mutate()} disabled={!newRound || !newHome || !newAway || addNewRoundMutation.isPending}>Add</Button>
+            {newRoundTied && (
+              <>
+                <Input type="number" placeholder="HP" value={newHomePenalty} onChange={e => setNewHomePenalty(e.target.value)} onFocus={onFocusSelectAll} className="h-7 text-xs w-14" />
+                <Input type="number" placeholder="AP" value={newAwayPenalty} onChange={e => setNewAwayPenalty(e.target.value)} onFocus={onFocusSelectAll} className="h-7 text-xs w-14" />
+              </>
+            )}
+            {newRoundPenTied && <span className="text-xs text-destructive">Pen scores must differ</span>}
+            <Button size="sm" className="h-7 text-xs" onClick={() => addNewRoundMutation.mutate()} disabled={!newRound || !newHome || !newAway || newRoundPenTied || addNewRoundMutation.isPending}>Add</Button>
             <Button size="sm" variant="ghost" className="h-7 text-xs" onClick={() => setShowNewRound(false)}>Cancel</Button>
           </div>
         </div>

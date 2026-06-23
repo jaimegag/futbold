@@ -317,7 +317,7 @@ See `.planning/milestones/v2.9-phases/` for full phase details and `.planning/mi
   3. The cup bracket shows the penalty shootout result and visually advances or marks the penalty winner
   4. Match list and match detail views display the penalty score alongside the regulation score for shootout-decided matches
 **Plans**: 4 plans
-- [ ] 51-01-PLAN.md — Backend: V12 penalty columns (matches + external_matches), entity/DTO fields, penalty-aware deriveResult + computeResult, updateScore equal-penalty validation, IT (CUP-01, CUP-02, CUP-04)
+- [x] 51-01-PLAN.md — Backend: V12 penalty columns (matches + external_matches), entity/DTO fields, penalty-aware deriveResult + computeResult, updateScore equal-penalty validation, IT (CUP-01, CUP-02, CUP-04)
 - [ ] 51-02-PLAN.md — Backend bracket: penalty fields on bracket/external DTOs, our-match for/against → home/away mapping, external-match persistence, viewer-403 authz test (CUP-03)
 - [ ] 51-03-PLAN.md — Frontend: penalty types, live-on-tie penalty entry on score form, 2 (4) – 2 (3) notation on detail/table/player-history (CUP-01, CUP-04)
 - [ ] 51-04-PLAN.md — Frontend bracket: penalty-aware winner highlight, bracket notation, external add/edit penalty inputs (CUP-03, CUP-04)
@@ -392,7 +392,7 @@ See `.planning/milestones/v2.9-phases/` for full phase details and `.planning/mi
 | 48 — Railway → Local Postgres Migration | 1/1 | ✅ Complete | 2026-06-18 |
 | 49 — Default Date-Descending Table Sort | 1/1 | ✅ Complete | 2026-06-19 |
 | 50 — Viewer Role | 2/2 | Complete    | 2026-06-23 |
-| 51 — Cup Penalty Shootouts | 0/4 | Not started | - |
+| 51 — Cup Penalty Shootouts | 1/4 | In Progress|  |
 | 52 — Full-Roster Cards & Direct Player Route | 0/? | Not started | - |
 
 ---

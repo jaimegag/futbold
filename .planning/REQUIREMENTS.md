@@ -17,10 +17,10 @@
 
 ### Cup Penalty Shootouts (CUP)
 
-- [ ] **CUP-01**: Manager can record a penalty-shootout score (home/away) on a tied cup **knockout** match; entry is not offered for league/group-stage matches.
-- [ ] **CUP-02**: When regulation is tied, the match winner is derived from the penalty score.
+- [x] **CUP-01**: Manager can record a penalty-shootout score (home/away) on a tied cup **knockout** match; entry is not offered for league/group-stage matches.
+- [x] **CUP-02**: When regulation is tied, the match winner is derived from the penalty score.
 - [ ] **CUP-03**: The cup bracket shows the shootout result and advances/marks the penalty winner.
-- [ ] **CUP-04**: Match views and lists display the penalty score alongside the regulation score for shootout-decided matches.
+- [x] **CUP-04**: Match views and lists display the penalty score alongside the regulation score for shootout-decided matches.
 
 ### Cards & Player Card Access (CARD)
 
@@ -56,10 +56,10 @@
 | VIEW-03 | Phase 50 | Complete |
 | VIEW-04 | Phase 50 | Complete |
 | VIEW-05 | Phase 50 | Complete |
-| CUP-01 | Phase 51 | Pending |
-| CUP-02 | Phase 51 | Pending |
+| CUP-01 | Phase 51 | Complete |
+| CUP-02 | Phase 51 | Complete |
 | CUP-03 | Phase 51 | Pending |
-| CUP-04 | Phase 51 | Pending |
+| CUP-04 | Phase 51 | Complete |
 | CARD-01 | Phase 52 | Pending |
 | CARD-02 | Phase 52 | Pending |
 | CARD-03 | Phase 52 | Pending |

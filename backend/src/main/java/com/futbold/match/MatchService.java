@@ -85,14 +85,30 @@ public class MatchService {
         Match match = findMatchOrThrow(id);
         match.setGoalsFor(req.goalsFor());
         match.setGoalsAgainst(req.goalsAgainst());
-        // Penalty validation: equal penalty values are invalid (a shootout always has a winner)
-        if (req.penaltyFor() != null && req.penaltyAgainst() != null
-                && req.penaltyFor().equals(req.penaltyAgainst())) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
-                    "Penalty scores must differ — a shootout always has a winner.");
+        // Penalty validation
+        boolean hasPenalties = req.penaltyFor() != null || req.penaltyAgainst() != null;
+        if (hasPenalties) {
+            if (req.penaltyFor() == null || req.penaltyAgainst() == null) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                        "Both penalty scores are required for a shootout.");
+            }
+            if (!req.goalsFor().equals(req.goalsAgainst())) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                        "Penalty scores are only valid when regulation is tied.");
+            }
+            if (req.penaltyFor().equals(req.penaltyAgainst())) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                        "Penalty scores must differ — a shootout always has a winner.");
+            }
         }
-        match.setPenaltyFor(req.penaltyFor());
-        match.setPenaltyAgainst(req.penaltyAgainst());
+        // If regulation is not tied, clear any stale penalty columns regardless of request payload
+        if (!req.goalsFor().equals(req.goalsAgainst())) {
+            match.setPenaltyFor(null);
+            match.setPenaltyAgainst(null);
+        } else {
+            match.setPenaltyFor(req.penaltyFor());
+            match.setPenaltyAgainst(req.penaltyAgainst());
+        }
         return toMatchResponse(matchRepository.save(match));
     }
 

@@ -487,6 +487,83 @@ class MatchControllerIT {
     }
 
     @Test
+    @SuppressWarnings("unchecked")
+    void updateScore_penaltiesOnNonTiedRegulation_returns400() {
+        Long cupId = createCupTournament();
+        var createReq = Map.of(
+            "tournamentId", cupId,
+            "matchDate", "2025-05-10",
+            "opponent", "FC Test",
+            "round", "SEMI_FINAL"
+        );
+        Long matchId = ((Number) restTemplate.postForEntity(matchUrl(), createReq, Map.class)
+            .getBody().get("id")).longValue();
+
+        // PATCH score: non-tied 3-1 regulation with penalty scores — must be rejected
+        var scoreReq = new MatchDto.UpdateScoreRequest(3, 1, 5, 4);
+        var scoreResp = restTemplate.exchange(matchUrl() + "/" + matchId + "/score",
+            HttpMethod.PATCH, new HttpEntity<>(scoreReq), Map.class);
+
+        assertThat(scoreResp.getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
+    }
+
+    @Test
+    @SuppressWarnings("unchecked")
+    void updateScore_halfFilledPenalties_returns400() {
+        Long cupId = createCupTournament();
+        var createReq = Map.of(
+            "tournamentId", cupId,
+            "matchDate", "2025-05-10",
+            "opponent", "FC Test",
+            "round", "FINAL"
+        );
+        Long matchId = ((Number) restTemplate.postForEntity(matchUrl(), createReq, Map.class)
+            .getBody().get("id")).longValue();
+
+        // PATCH score: tied 2-2 regulation with only penaltyFor set — must be rejected
+        var scoreReq = new MatchDto.UpdateScoreRequest(2, 2, 5, null);
+        var scoreResp = restTemplate.exchange(matchUrl() + "/" + matchId + "/score",
+            HttpMethod.PATCH, new HttpEntity<>(scoreReq), Map.class);
+
+        assertThat(scoreResp.getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
+    }
+
+    @Test
+    @SuppressWarnings("unchecked")
+    void updateScore_stalePenaltiesCleared_whenRegulationBecomesNonTied() {
+        Long cupId = createCupTournament();
+        var createReq = Map.of(
+            "tournamentId", cupId,
+            "matchDate", "2025-05-10",
+            "opponent", "FC Test",
+            "round", "FINAL"
+        );
+        Long matchId = ((Number) restTemplate.postForEntity(matchUrl(), createReq, Map.class)
+            .getBody().get("id")).longValue();
+
+        // Set status to COMPLETED
+        restTemplate.exchange(matchUrl() + "/" + matchId + "/status",
+            HttpMethod.PATCH, new HttpEntity<>(new MatchDto.UpdateStatusRequest("COMPLETED")),
+            MatchDto.MatchResponse.class);
+
+        // First: save tied score with valid penalties
+        var tiedReq = new MatchDto.UpdateScoreRequest(2, 2, 5, 4);
+        var tiedResp = restTemplate.exchange(matchUrl() + "/" + matchId + "/score",
+            HttpMethod.PATCH, new HttpEntity<>(tiedReq), MatchDto.MatchResponse.class);
+        assertThat(tiedResp.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(tiedResp.getBody().penaltyFor()).isEqualTo(5);
+
+        // Now correct to a non-tied score (no penalty in request) — stale penalties must be cleared
+        var nonTiedReq = new MatchDto.UpdateScoreRequest(3, 2, null, null);
+        var nonTiedResp = restTemplate.exchange(matchUrl() + "/" + matchId + "/score",
+            HttpMethod.PATCH, new HttpEntity<>(nonTiedReq), MatchDto.MatchResponse.class);
+        assertThat(nonTiedResp.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(nonTiedResp.getBody().penaltyFor()).isNull();
+        assertThat(nonTiedResp.getBody().penaltyAgainst()).isNull();
+        assertThat(nonTiedResp.getBody().result()).isEqualTo("W");
+    }
+
+    @Test
     void updateSquad_squadReplacedCompletely() {
         Long tournamentId = createTournament();
         Long player1Id = createPlayer("Player One", 1);

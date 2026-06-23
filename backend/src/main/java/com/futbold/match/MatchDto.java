@@ -20,6 +20,8 @@ public class MatchDto {
             String status,
             Integer goalsFor,
             Integer goalsAgainst,
+            Integer penaltyFor,
+            Integer penaltyAgainst,
             String round,
             String result) {} // "W", "D", "L", or null
 
@@ -40,7 +42,9 @@ public class MatchDto {
 
     public record UpdateScoreRequest(
             @NotNull Integer goalsFor,
-            @NotNull Integer goalsAgainst) {}
+            @NotNull Integer goalsAgainst,
+            Integer penaltyFor,
+            Integer penaltyAgainst) {}
 
     public record UpdateStatusRequest(@NotBlank String status) {}
 

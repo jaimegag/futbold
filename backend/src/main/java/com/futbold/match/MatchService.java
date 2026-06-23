@@ -85,6 +85,14 @@ public class MatchService {
         Match match = findMatchOrThrow(id);
         match.setGoalsFor(req.goalsFor());
         match.setGoalsAgainst(req.goalsAgainst());
+        // Penalty validation: equal penalty values are invalid (a shootout always has a winner)
+        if (req.penaltyFor() != null && req.penaltyAgainst() != null
+                && req.penaltyFor().equals(req.penaltyAgainst())) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "Penalty scores must differ — a shootout always has a winner.");
+        }
+        match.setPenaltyFor(req.penaltyFor());
+        match.setPenaltyAgainst(req.penaltyAgainst());
         return toMatchResponse(matchRepository.save(match));
     }
 
@@ -244,7 +252,13 @@ public class MatchService {
         if (m.getStatus() != MatchStatus.COMPLETED) return null;
         if (m.getGoalsFor() == null || m.getGoalsAgainst() == null) return null;
         int gf = m.getGoalsFor(), ga = m.getGoalsAgainst();
-        return gf > ga ? "W" : gf < ga ? "L" : "D";
+        if (gf != ga) return gf > ga ? "W" : "L";
+        // Regulation tied — check penalty shootout
+        if (m.getPenaltyFor() != null && m.getPenaltyAgainst() != null
+                && !m.getPenaltyFor().equals(m.getPenaltyAgainst())) {
+            return m.getPenaltyFor() > m.getPenaltyAgainst() ? "W" : "L";
+        }
+        return "D";
     }
 
     private MatchDto.MatchResponse toMatchResponse(Match m) {
@@ -259,6 +273,8 @@ public class MatchService {
             m.getStatus().name(),
             m.getGoalsFor(),
             m.getGoalsAgainst(),
+            m.getPenaltyFor(),
+            m.getPenaltyAgainst(),
             m.getRound() != null ? m.getRound().name() : null,
             deriveResult(m));
     }

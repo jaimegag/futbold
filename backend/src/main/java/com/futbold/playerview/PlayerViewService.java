@@ -123,6 +123,8 @@ public class PlayerViewService {
                     result,
                     match.getGoalsFor(),
                     match.getGoalsAgainst(),
+                    match.getPenaltyFor(),
+                    match.getPenaltyAgainst(),
                     stat.getGoals(),
                     stat.getAssists(),
                     stat.getMinutesPlayed(),
@@ -143,8 +145,12 @@ public class PlayerViewService {
         }
         int gf = match.getGoalsFor();
         int ga = match.getGoalsAgainst();
-        if (gf > ga) return "W";
-        if (gf < ga) return "L";
+        if (gf != ga) return gf > ga ? "W" : "L";
+        // Regulation tied — check penalty shootout
+        if (match.getPenaltyFor() != null && match.getPenaltyAgainst() != null
+                && !match.getPenaltyFor().equals(match.getPenaltyAgainst())) {
+            return match.getPenaltyFor() > match.getPenaltyAgainst() ? "W" : "L";
+        }
         return "D";
     }
 

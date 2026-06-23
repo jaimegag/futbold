@@ -25,6 +25,8 @@ public class PlayerViewDto {
             String result,
             Integer goalsFor,
             Integer goalsAgainst,
+            Integer penaltyFor,
+            Integer penaltyAgainst,
             int playerGoals,
             int playerAssists,
             int playerMinutes,

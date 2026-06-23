@@ -146,10 +146,10 @@ This phase touches only existing components — no new components are created at
    - When `showDeactivated` is false or undefined: no badge, no layout shift
 
 **`PlayerDetailPage.tsx` — manager branch only (D-02 / D-03):**
-- Read `player.active` from `statsQuery.data.player` (already present in the DTO)
-- In the manager layout section (branch `if (isManager)`): render `<Badge variant="outline">Deactivated</Badge>` inline with the player name, adjacent to the existing `<h1>` element, only when `!player.active`
+- Read `active` from `playerQuery.data` (the `Player` from `playersApi.getById`, already fetched in `PlayerDetailPage` and `enabled: isManager`). **Do NOT** read `statsQuery.data.player.active` — the `PlayerViewDto.PlayerInfo` record does not carry an `active` field. (Corrected per `52-PATTERNS.md` Critical Note #1.)
+- In the manager layout section (branch `if (isManager)`): render `<Badge variant="outline">Deactivated</Badge>` inline with the player name, adjacent to the existing `<h1>` element, only when `playerQuery.data?.active === false`
 - In the token/external layout (branch 6): NO badge — render identically to an active player (D-04)
-- Pass `showDeactivated={isManager && !player.active}` to `<PlayerTradingCard>` in the manager `cardView` branch
+- Pass `showDeactivated={isManager && playerQuery.data?.active === false}` to `<PlayerTradingCard>` in the manager `cardView` branch
 
 **`CardsPage.tsx` — verify only (CARD-01 / CARD-03):**
 - No visual changes. Scout confirmed the `playersApi.getAll` + `.filter(p => p.active)` pattern is already correct

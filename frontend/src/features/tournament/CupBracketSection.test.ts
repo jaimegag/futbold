@@ -6,6 +6,46 @@ import { describe, it, expect } from 'vitest';
  * These tests verify the logic in isolation.
  */
 
+// Penalty guard logic — mirrors the derived flags added to all three bracket forms.
+// home/away are the penalty input string values (empty string = not filled).
+function penaltyGuard(home: string, away: string) {
+  const halfFilled = (home !== '') !== (away !== '');
+  const tied = home !== '' && away !== '' && Number(home) === Number(away);
+  return { halfFilled, tied };
+}
+
+describe('CupBracketSection penalty guard', () => {
+  it("home filled, away empty → halfFilled true (one-sided entry blocks save)", () => {
+    const result = penaltyGuard('3', '');
+    expect(result.halfFilled).toBe(true);
+    expect(result.tied).toBe(false);
+  });
+
+  it("both empty → neither flag set (no penalties allowed)", () => {
+    const result = penaltyGuard('', '');
+    expect(result.halfFilled).toBe(false);
+    expect(result.tied).toBe(false);
+  });
+
+  it("both filled and equal → tied true, halfFilled false", () => {
+    const result = penaltyGuard('3', '3');
+    expect(result.tied).toBe(true);
+    expect(result.halfFilled).toBe(false);
+  });
+
+  it("both filled and unequal → neither flag set (valid penalty pair)", () => {
+    const result = penaltyGuard('3', '2');
+    expect(result.halfFilled).toBe(false);
+    expect(result.tied).toBe(false);
+  });
+
+  it("away filled, home empty → halfFilled true", () => {
+    const result = penaltyGuard('', '4');
+    expect(result.halfFilled).toBe(true);
+    expect(result.tied).toBe(false);
+  });
+});
+
 // Mirror the logic that will be added to MatchCard
 function getMatchStyling(homeScore: number | null, awayScore: number | null) {
   const scoresComplete = homeScore != null && awayScore != null;

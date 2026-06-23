@@ -2,9 +2,9 @@
 gsd_state_version: 1.0
 milestone: v3.0
 milestone_name: Viewer Access & Cup Penalties
-status: verifying
-stopped_at: Phase 51 UI-SPEC approved
-last_updated: "2026-06-23T17:42:03.233Z"
+status: ready_to_plan
+stopped_at: Phase 51 complete (6/6) — ready to discuss Phase 52
+last_updated: 2026-06-23T19:26:33.453Z
 last_activity: 2026-06-23
 progress:
   total_phases: 3
@@ -21,15 +21,15 @@ progress:
 See: .planning/PROJECT.md (updated 2026-06-19)
 
 **Core value:** A manager can run their entire team — roster to results — in one place, with stats flowing in automatically from SubTime CSV exports and available to players without extra work.
-**Current focus:** Phase 51 — cup-penalty-shootouts
+**Current focus:** Phase 52 — full roster cards & direct player route
 
 ---
 
 ## Current Position
 
-Phase: 51 (cup-penalty-shootouts) — EXECUTING
-Plan: 4 of 4
-Status: Phase complete — ready for verification
+Phase: 52
+Plan: Not started
+Status: Ready to plan
 Last activity: 2026-06-23
 
 Progress: [██████████] 100%

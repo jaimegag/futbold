@@ -1,9 +1,10 @@
 ---
-status: partial
+status: resolved
 phase: 51-cup-penalty-shootouts
 source: [51-VERIFICATION.md]
 started: 2026-06-23
 updated: 2026-06-23
+note: Superseded by 51-UAT.md — all 5 items re-tested and passed (5/5) on 2026-06-23 after gap-closure fixes.
 ---
 
 ## Current Test

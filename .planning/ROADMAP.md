@@ -392,7 +392,7 @@ See `.planning/milestones/v2.9-phases/` for full phase details and `.planning/mi
 | 48 — Railway → Local Postgres Migration | 1/1 | ✅ Complete | 2026-06-18 |
 | 49 — Default Date-Descending Table Sort | 1/1 | ✅ Complete | 2026-06-19 |
 | 50 — Viewer Role | 2/2 | Complete    | 2026-06-23 |
-| 51 — Cup Penalty Shootouts | 6/6 | Complete   | 2026-06-23 |
+| 51 — Cup Penalty Shootouts | 6/6 | Complete    | 2026-06-23 |
 | 52 — Full-Roster Cards & Direct Player Route | 0/? | Not started | - |
 
 ---

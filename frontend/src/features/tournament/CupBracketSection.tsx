@@ -85,9 +85,12 @@ function MatchCard({ match, tournamentId, roundName, onDelete, canWrite }: { mat
             <Input type="number" placeholder="A" value={editAwayScore} onChange={e => setEditAwayScore(e.target.value)} onFocus={onFocusSelectAll} className="inline-flex h-7 text-xs w-14" />
             {editTied && (
               <>
-                <Input type="number" placeholder="HP" value={editHomePenalty} onChange={e => setEditHomePenalty(e.target.value)} onFocus={onFocusSelectAll} className="inline-flex h-7 text-xs w-14" />
-                <Input type="number" placeholder="AP" value={editAwayPenalty} onChange={e => setEditAwayPenalty(e.target.value)} onFocus={onFocusSelectAll} className="inline-flex h-7 text-xs w-14" />
+                <Input type="number" placeholder="HP" value={editHomePenalty} onChange={e => setEditHomePenalty(e.target.value)} onFocus={onFocusSelectAll} className="inline-flex h-7 text-xs w-16" />
+                <Input type="number" placeholder="AP" value={editAwayPenalty} onChange={e => setEditAwayPenalty(e.target.value)} onFocus={onFocusSelectAll} className="inline-flex h-7 text-xs w-16" />
               </>
+            )}
+            {editTied && editHomePenalty === '' && editAwayPenalty === '' && (
+              <span className="text-xs text-muted-foreground">Tied — add penalties to advance a winner, or save as a draw.</span>
             )}
             {penTied && <span className="text-xs text-destructive">Pen scores must differ</span>}
             {penHalfFilled && <span className="text-xs text-destructive">Enter both penalty scores or neither.</span>}
@@ -173,9 +176,12 @@ function AddExternalMatchForm({ tournamentId, roundName, onAdded, canWrite }: { 
       <Input type="number" placeholder="A" value={awayScore} onChange={e => setAwayScore(e.target.value)} onFocus={onFocusSelectAll} className="h-7 text-xs w-14" />
       {addTied && (
         <>
-          <Input type="number" placeholder="HP" value={homePenalty} onChange={e => setHomePenalty(e.target.value)} onFocus={onFocusSelectAll} className="h-7 text-xs w-14" />
-          <Input type="number" placeholder="AP" value={awayPenalty} onChange={e => setAwayPenalty(e.target.value)} onFocus={onFocusSelectAll} className="h-7 text-xs w-14" />
+          <Input type="number" placeholder="HP" value={homePenalty} onChange={e => setHomePenalty(e.target.value)} onFocus={onFocusSelectAll} className="h-7 text-xs w-16" />
+          <Input type="number" placeholder="AP" value={awayPenalty} onChange={e => setAwayPenalty(e.target.value)} onFocus={onFocusSelectAll} className="h-7 text-xs w-16" />
         </>
+      )}
+      {addTied && homePenalty === '' && awayPenalty === '' && (
+        <span className="text-xs text-muted-foreground">Tied — add penalties to advance a winner, or save as a draw.</span>
       )}
       {addPenTied && <span className="text-xs text-destructive">Pen scores must differ</span>}
       {addPenHalfFilled && <span className="text-xs text-destructive">Enter both penalty scores or neither.</span>}
@@ -295,9 +301,12 @@ export function CupBracketSection({ tournamentId, canWrite }: CupBracketSectionP
             <Input type="number" placeholder="A" value={newAwayScore} onChange={e => setNewAwayScore(e.target.value)} onFocus={onFocusSelectAll} className="h-7 text-xs w-14" />
             {newRoundTied && (
               <>
-                <Input type="number" placeholder="HP" value={newHomePenalty} onChange={e => setNewHomePenalty(e.target.value)} onFocus={onFocusSelectAll} className="h-7 text-xs w-14" />
-                <Input type="number" placeholder="AP" value={newAwayPenalty} onChange={e => setNewAwayPenalty(e.target.value)} onFocus={onFocusSelectAll} className="h-7 text-xs w-14" />
+                <Input type="number" placeholder="HP" value={newHomePenalty} onChange={e => setNewHomePenalty(e.target.value)} onFocus={onFocusSelectAll} className="h-7 text-xs w-16" />
+                <Input type="number" placeholder="AP" value={newAwayPenalty} onChange={e => setNewAwayPenalty(e.target.value)} onFocus={onFocusSelectAll} className="h-7 text-xs w-16" />
               </>
+            )}
+            {newRoundTied && newHomePenalty === '' && newAwayPenalty === '' && (
+              <span className="text-xs text-muted-foreground">Tied — add penalties to advance a winner, or save as a draw.</span>
             )}
             {newRoundPenTied && <span className="text-xs text-destructive">Pen scores must differ</span>}
             {newRoundPenHalfFilled && <span className="text-xs text-destructive">Enter both penalty scores or neither.</span>}

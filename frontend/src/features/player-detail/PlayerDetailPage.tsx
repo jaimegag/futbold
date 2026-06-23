@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useParams, useSearchParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { useAuth } from '@/hooks/useAuth';
+import { useCanWrite } from '@/hooks/useCanWrite';
 import { playerViewApi } from '@/api/playerView';
 import { playersApi } from '@/api/players';
 import { PlayerViewHeader } from '@/features/player-view/PlayerViewHeader';
@@ -22,6 +23,7 @@ export function PlayerDetailPage() {
   const { user, isLoading: authLoading } = useAuth();
   const token = searchParams.get('token');
   const isManager = !!user;
+  const canWrite = useCanWrite();
   const playerId = Number(id);
 
   const [editOpen, setEditOpen] = useState(false);
@@ -136,22 +138,26 @@ export function PlayerDetailPage() {
               <p className="text-sm text-muted-foreground">#{player.jerseyNumber}</p>
             </div>
             <div className="flex gap-2">
-              <Button
-                size="sm"
-                variant="default"
-                onClick={() => setEditOpen(true)}
-                disabled={!playerQuery.data}
-              >
-                Edit
-              </Button>
-              <Button
-                size="sm"
-                variant="outline"
-                onClick={() => setGetLinkOpen(true)}
-                disabled={!playerQuery.data}
-              >
-                Get Link
-              </Button>
+              {canWrite && (
+                <>
+                  <Button
+                    size="sm"
+                    variant="default"
+                    onClick={() => setEditOpen(true)}
+                    disabled={!playerQuery.data}
+                  >
+                    Edit
+                  </Button>
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    onClick={() => setGetLinkOpen(true)}
+                    disabled={!playerQuery.data}
+                  >
+                    Get Link
+                  </Button>
+                </>
+              )}
               <Button
                 size="sm"
                 variant={cardView ? "default" : "outline"}
@@ -171,7 +177,7 @@ export function PlayerDetailPage() {
             tabContent
           )}
         </main>
-        {playerQuery.data && (
+        {canWrite && playerQuery.data && (
           <>
             <PlayerForm
               editingPlayer={playerQuery.data}

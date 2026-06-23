@@ -28,7 +28,7 @@
 - [x] **CARD-02**: A player with no stats for the current selection still appears, rendered as a zero/empty-state card.
 - [ ] **CARD-03**: Deactivated players are excluded from the `/cards` grid.
 - [x] **CARD-04**: A logged-in manager can open the standalone player view `/players/:id` for any player, including deactivated ones.
-- [ ] **CARD-05**: The `/players/:id?token=...` external player link resolves for deactivated players — a previously shared link keeps working after deactivation.
+- [x] **CARD-05**: The `/players/:id?token=...` external player link resolves for deactivated players — a previously shared link keeps working after deactivation.
 
 ---
 
@@ -64,4 +64,4 @@
 | CARD-02 | Phase 52 | Complete |
 | CARD-03 | Phase 52 | Pending |
 | CARD-04 | Phase 52 | Complete |
-| CARD-05 | Phase 52 | Pending |
+| CARD-05 | Phase 52 | Complete |

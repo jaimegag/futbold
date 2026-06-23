@@ -333,7 +333,7 @@ See `.planning/milestones/v2.9-phases/` for full phase details and `.planning/mi
   3. A manager can open /players/:id for a deactivated player and see their card (no 404 or redirect)
   4. The external token link /players/:id?token=... for a deactivated player still resolves — previously shared links keep working after deactivation
 **Plans**: 3 plans
-- [ ] 52-01-PLAN.md — Frontend card: empty-state cue (hasNoStats dim + "No stats for this selection") + showDeactivated prop & card-surface badge (CARD-02, CARD-04)
+- [x] 52-01-PLAN.md — Frontend card: empty-state cue (hasNoStats dim + "No stats for this selection") + showDeactivated prop & card-surface badge (CARD-02, CARD-04)
 - [ ] 52-02-PLAN.md — PlayerDetailPage manager-only Deactivated badge (gated on playerQuery.data.active) + CardsPage full-active-roster verify (CARD-01, CARD-03, CARD-04)
 - [ ] 52-03-PLAN.md — Backend verify (no active filter on by-id/token paths) + regression IT: deactivated player resolves via manager by-id and token (CARD-04, CARD-05)
 **UI hint**: yes
@@ -396,7 +396,7 @@ See `.planning/milestones/v2.9-phases/` for full phase details and `.planning/mi
 | 49 — Default Date-Descending Table Sort | 1/1 | ✅ Complete | 2026-06-19 |
 | 50 — Viewer Role | 2/2 | Complete    | 2026-06-23 |
 | 51 — Cup Penalty Shootouts | 6/6 | Complete    | 2026-06-23 |
-| 52 — Full-Roster Cards & Direct Player Route | 0/3 | Not started | - |
+| 52 — Full-Roster Cards & Direct Player Route | 1/3 | In Progress|  |
 
 ---
 *Roadmap created: 2026-02-27*

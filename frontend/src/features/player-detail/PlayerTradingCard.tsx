@@ -117,6 +117,17 @@ export function PlayerTradingCard({
     enabled: !isEmptySelection,
   });
 
+  // True when the player has no stats for the current real filter selection.
+  // Distinct from isEmptySelection (no filter chosen — shows '—') and from a
+  // player who played but scored 0 (appearances > 0 → real zeros, no muted line).
+  const hasNoStats =
+    !isLoading &&
+    !isEmptySelection &&
+    cardStats !== undefined &&
+    cardStats.appearances === 0 &&
+    cardStats.goals === 0 &&
+    cardStats.assists === 0;
+
   const positionBreakdown = cardStats?.positionBreakdown ?? [];
   const totalMinutes = positionBreakdown.reduce((s, pm) => s + pm.minutes, 0);
   const badges = positionBreakdown
@@ -355,12 +366,17 @@ export function PlayerTradingCard({
               backdropFilter: 'blur(10px)',
               WebkitBackdropFilter: 'blur(10px)',
               display: 'flex',
-              justifyContent: 'space-around',
+              flexDirection: 'column',
               alignItems: 'center',
               background: 'rgba(0,0,0,0.25)',
               borderTop: '1px solid rgba(184,184,200,0.12)',
             }}
           >
+            {/* Stat cells wrapper — dimmed when hasNoStats (D-01) */}
+            <div
+              className={hasNoStats ? 'opacity-30' : ''}
+              style={{ display: 'flex', justifyContent: 'space-around', width: '100%' }}
+            >
             {[
               {
                 label: 'GLS',
@@ -434,6 +450,24 @@ export function PlayerTradingCard({
                 </div>
               );
             })}
+            </div>
+            {/* Empty-state line — only when hasNoStats (D-01) */}
+            {hasNoStats && (
+              <p
+                aria-label="No statistics for this filter selection"
+                style={{
+                  fontSize: '11px',
+                  fontWeight: 500,
+                  color: 'rgba(255,255,255,0.38)',
+                  letterSpacing: '0.04em',
+                  textAlign: 'center',
+                  marginTop: '8px',
+                  width: '100%',
+                }}
+              >
+                No stats for this selection
+              </p>
+            )}
           </div>
         </div>
       </div>

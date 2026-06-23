@@ -275,6 +275,16 @@ public class TournamentService {
                     "Bracket is only available for CUP tournaments");
         }
 
+        validateExternalMatchPenalties(req.homeScore(), req.awayScore(), req.homePenalty(), req.awayPenalty());
+
+        // Determine effective penalty values (clear if regulation is not tied)
+        Integer homePenalty = null;
+        Integer awayPenalty = null;
+        if (req.homeScore() != null && req.awayScore() != null && req.homeScore().equals(req.awayScore())) {
+            homePenalty = req.homePenalty();
+            awayPenalty = req.awayPenalty();
+        }
+
         ExternalMatch em = ExternalMatch.builder()
                 .tournament(tournament)
                 .round(req.round())
@@ -282,8 +292,8 @@ public class TournamentService {
                 .awayTeam(req.awayTeam())
                 .homeScore(req.homeScore())
                 .awayScore(req.awayScore())
-                .homePenalty(req.homePenalty())
-                .awayPenalty(req.awayPenalty())
+                .homePenalty(homePenalty)
+                .awayPenalty(awayPenalty)
                 .build();
 
         ExternalMatch saved = externalMatchRepository.save(em);
@@ -303,13 +313,21 @@ public class TournamentService {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "External match not found in this tournament");
         }
 
+        validateExternalMatchPenalties(req.homeScore(), req.awayScore(), req.homePenalty(), req.awayPenalty());
+
         em.setRound(req.round());
         em.setHomeTeam(req.homeTeam());
         em.setAwayTeam(req.awayTeam());
         em.setHomeScore(req.homeScore());
         em.setAwayScore(req.awayScore());
-        em.setHomePenalty(req.homePenalty());
-        em.setAwayPenalty(req.awayPenalty());
+        // Clear stale penalty columns if regulation is not tied
+        if (req.homeScore() != null && req.awayScore() != null && req.homeScore().equals(req.awayScore())) {
+            em.setHomePenalty(req.homePenalty());
+            em.setAwayPenalty(req.awayPenalty());
+        } else {
+            em.setHomePenalty(null);
+            em.setAwayPenalty(null);
+        }
 
         ExternalMatch saved = externalMatchRepository.save(em);
         return new TournamentDto.BracketMatchResponse(
@@ -330,6 +348,25 @@ public class TournamentService {
     }
 
     // --- Helpers ---
+
+    private void validateExternalMatchPenalties(Integer homeScore, Integer awayScore,
+                                                 Integer homePenalty, Integer awayPenalty) {
+        boolean hasPenalties = homePenalty != null || awayPenalty != null;
+        if (hasPenalties) {
+            if (homePenalty == null || awayPenalty == null) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                        "Both penalty scores are required for a shootout.");
+            }
+            if (homeScore == null || awayScore == null || !homeScore.equals(awayScore)) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                        "Penalty scores are only valid when regulation is tied.");
+            }
+            if (homePenalty.equals(awayPenalty)) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                        "Penalty scores must differ — a shootout always has a winner.");
+            }
+        }
+    }
 
     private Tournament findOrThrow(Long id) {
         return tournamentRepository.findById(id)

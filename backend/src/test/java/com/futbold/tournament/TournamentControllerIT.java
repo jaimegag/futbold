@@ -131,4 +131,105 @@ class TournamentControllerIT {
         assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
         assertThat(response.getBody()).isEmpty();
     }
+
+    // --- External match penalty validation tests ---
+
+    private Long createCupTournament() {
+        var req = new TournamentDto.CreateTournamentRequest(
+            "Copa Test", "CUP", "2025-26", null, null, 90);
+        return restTemplate.postForEntity(baseUrl(), req, TournamentDto.TournamentResponse.class)
+            .getBody().id();
+    }
+
+    @Test
+    @SuppressWarnings("unchecked")
+    void createExternalMatch_penaltiesOnNonTiedRegulation_returns400() {
+        Long tournamentId = createCupTournament();
+
+        // home 3 - away 1 with penalty scores — must be rejected
+        var req = new TournamentDto.CreateExternalMatchRequest(
+            "SEMI_FINAL", "TeamA", "TeamB", 3, 1, 5, 4);
+        var response = restTemplate.postForEntity(
+            baseUrl() + "/" + tournamentId + "/bracket/external", req, Map.class);
+
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
+    }
+
+    @Test
+    @SuppressWarnings("unchecked")
+    void createExternalMatch_equalPenalties_returns400() {
+        Long tournamentId = createCupTournament();
+
+        // tied 2-2 regulation with equal penalties 3-3 — must be rejected
+        var req = new TournamentDto.CreateExternalMatchRequest(
+            "FINAL", "TeamA", "TeamB", 2, 2, 3, 3);
+        var response = restTemplate.postForEntity(
+            baseUrl() + "/" + tournamentId + "/bracket/external", req, Map.class);
+
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
+    }
+
+    @Test
+    @SuppressWarnings("unchecked")
+    void createExternalMatch_validPenalties_returns201() {
+        Long tournamentId = createCupTournament();
+
+        // tied 2-2 regulation with valid penalties 5-4 — must be accepted
+        var req = new TournamentDto.CreateExternalMatchRequest(
+            "FINAL", "TeamA", "TeamB", 2, 2, 5, 4);
+        var response = restTemplate.postForEntity(
+            baseUrl() + "/" + tournamentId + "/bracket/external", req, Map.class);
+
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.CREATED);
+        assertThat(response.getBody().get("homePenalty")).isEqualTo(5);
+        assertThat(response.getBody().get("awayPenalty")).isEqualTo(4);
+    }
+
+    @Test
+    @SuppressWarnings("unchecked")
+    void updateExternalMatch_penaltiesOnNonTiedRegulation_returns400() {
+        Long tournamentId = createCupTournament();
+
+        // Create a valid external match first
+        var createReq = new TournamentDto.CreateExternalMatchRequest(
+            "SEMI_FINAL", "TeamA", "TeamB", 1, 0, null, null);
+        var createResp = restTemplate.postForEntity(
+            baseUrl() + "/" + tournamentId + "/bracket/external", createReq, Map.class);
+        assertThat(createResp.getStatusCode()).isEqualTo(HttpStatus.CREATED);
+        Long matchId = ((Number) createResp.getBody().get("id")).longValue();
+
+        // Now try to update with penalties on a non-tied score — must be rejected
+        var updateReq = new TournamentDto.UpdateExternalMatchRequest(
+            "SEMI_FINAL", "TeamA", "TeamB", 3, 1, 5, 4);
+        var updateResp = restTemplate.exchange(
+            baseUrl() + "/" + tournamentId + "/bracket/external/" + matchId,
+            HttpMethod.PUT, new HttpEntity<>(updateReq), Map.class);
+
+        assertThat(updateResp.getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
+    }
+
+    @Test
+    @SuppressWarnings("unchecked")
+    void updateExternalMatch_stalePenaltiesCleared_whenRegulationBecomesNonTied() {
+        Long tournamentId = createCupTournament();
+
+        // Create a tied match with valid penalties
+        var createReq = new TournamentDto.CreateExternalMatchRequest(
+            "FINAL", "TeamA", "TeamB", 2, 2, 5, 4);
+        var createResp = restTemplate.postForEntity(
+            baseUrl() + "/" + tournamentId + "/bracket/external", createReq, Map.class);
+        assertThat(createResp.getStatusCode()).isEqualTo(HttpStatus.CREATED);
+        Long matchId = ((Number) createResp.getBody().get("id")).longValue();
+
+        // Update to a non-tied score (no penalty in request) — stale penalties must be cleared
+        var updateReq = new TournamentDto.UpdateExternalMatchRequest(
+            "FINAL", "TeamA", "TeamB", 3, 1, null, null);
+        var updateResp = restTemplate.exchange(
+            baseUrl() + "/" + tournamentId + "/bracket/external/" + matchId,
+            HttpMethod.PUT, new HttpEntity<>(updateReq), Map.class);
+
+        assertThat(updateResp.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(updateResp.getBody().get("homePenalty")).isNull();
+        assertThat(updateResp.getBody().get("awayPenalty")).isNull();
+    }
 }

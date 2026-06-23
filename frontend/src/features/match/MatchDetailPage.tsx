@@ -32,7 +32,17 @@ import { onFocusSelectAll } from '@/lib/utils';
 const scoreSchema = z.object({
   goalsFor: z.number({ error: 'Required' }).int().min(0, 'Min 0'),
   goalsAgainst: z.number({ error: 'Required' }).int().min(0, 'Min 0'),
-});
+  penaltyFor: z.number().int().min(0).optional(),
+  penaltyAgainst: z.number().int().min(0).optional(),
+}).refine(
+  (data) => {
+    if (data.penaltyFor != null && data.penaltyAgainst != null) {
+      return data.penaltyFor !== data.penaltyAgainst;
+    }
+    return true;
+  },
+  { message: 'Penalty scores must differ — a shootout always has a winner.', path: ['penaltyFor'] }
+);
 
 type ScoreFormValues = z.infer<typeof scoreSchema>;
 
@@ -88,11 +98,20 @@ export function MatchDetailPage() {
     register,
     handleSubmit,
     reset,
+    watch,
     formState: { errors },
   } = useForm<ScoreFormValues>({
     resolver: zodResolver(scoreSchema),
-    defaultValues: { goalsFor: 0, goalsAgainst: 0 },
+    defaultValues: { goalsFor: 0, goalsAgainst: 0, penaltyFor: undefined, penaltyAgainst: undefined },
   });
+
+  const watchedGoalsFor = watch('goalsFor');
+  const watchedGoalsAgainst = watch('goalsAgainst');
+  const isCupKnockout = match?.round != null;
+  const showPenalty = isCupKnockout
+    && Number.isInteger(watchedGoalsFor)
+    && Number.isInteger(watchedGoalsAgainst)
+    && watchedGoalsFor === watchedGoalsAgainst;
 
   // Populate form and status when match data loads
   useEffect(() => {
@@ -100,6 +119,8 @@ export function MatchDetailPage() {
       reset({
         goalsFor: match.goalsFor ?? 0,
         goalsAgainst: match.goalsAgainst ?? 0,
+        penaltyFor: match.penaltyFor ?? undefined,
+        penaltyAgainst: match.penaltyAgainst ?? undefined,
       });
       setSelectedStatus(match.status);
     }
@@ -107,7 +128,15 @@ export function MatchDetailPage() {
 
   const onSaveScore = (values: ScoreFormValues) => {
     updateScore.mutate(
-      { id: matchId, dto: { goalsFor: values.goalsFor, goalsAgainst: values.goalsAgainst } },
+      {
+        id: matchId,
+        dto: {
+          goalsFor: values.goalsFor,
+          goalsAgainst: values.goalsAgainst,
+          penaltyFor: values.penaltyFor,
+          penaltyAgainst: values.penaltyAgainst,
+        },
+      },
       {
         onSuccess: () => {
           queryClient.invalidateQueries({ queryKey: ['match', matchId] });
@@ -207,7 +236,11 @@ export function MatchDetailPage() {
         {match.status === 'COMPLETED' && hasScore && (
           <div className="flex items-center gap-4">
             <span className="text-4xl font-bold tabular-nums">
-              {match.goalsFor} &ndash; {match.goalsAgainst}
+              {match.goalsFor}
+              {match.penaltyFor != null ? ` (${match.penaltyFor})` : ''}
+              {' – '}
+              {match.goalsAgainst}
+              {match.penaltyAgainst != null ? ` (${match.penaltyAgainst})` : ''}
             </span>
             {resultBadge(match.result)}
           </div>
@@ -245,10 +278,43 @@ export function MatchDetailPage() {
                   <p className="text-xs text-destructive">{errors.goalsAgainst.message}</p>
                 )}
               </div>
+              {showPenalty && (
+                <>
+                  <div className="space-y-1">
+                    <Label htmlFor="penaltyFor">Pen For</Label>
+                    <Input
+                      id="penaltyFor"
+                      type="number"
+                      min={0}
+                      className="w-24"
+                      {...register('penaltyFor', { valueAsNumber: true })}
+                      onFocus={onFocusSelectAll}
+                    />
+                  </div>
+                  <div className="space-y-1">
+                    <Label htmlFor="penaltyAgainst">Pen Against</Label>
+                    <Input
+                      id="penaltyAgainst"
+                      type="number"
+                      min={0}
+                      className="w-24"
+                      {...register('penaltyAgainst', { valueAsNumber: true })}
+                      onFocus={onFocusSelectAll}
+                    />
+                  </div>
+                </>
+              )}
               <Button type="submit" disabled={updateScore.isPending} size="sm">
                 {updateScore.isPending ? 'Saving...' : 'Save score'}
               </Button>
             </form>
+
+            {showPenalty && errors.penaltyFor && (
+              <p className="text-xs text-destructive w-full">{errors.penaltyFor.message}</p>
+            )}
+            {showPenalty && (
+              <p className="text-xs text-muted-foreground w-full">Penalty shootout — scores must differ.</p>
+            )}
 
             <div className="flex items-center gap-3">
               <Select

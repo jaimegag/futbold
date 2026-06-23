@@ -1,9 +1,10 @@
 ---
 phase: 50-viewer-role
 verified: 2026-06-22T19:55:00Z
-status: human_needed
+status: passed
 score: 17/17 must-haves verified
 overrides_applied: 0
+human_uat: "All 4 items passed via /gsd-verify-work (50-HUMAN-UAT.md). One gap found and fixed during UAT: /players/:id Edit + Get Link were visible to viewers (commit 66c22b8). Pre-existing public /api/player/:id/token GET/POST auth gap noted for Phase 52 (CARD-05), out of scope here."
 human_verification:
   - test: "Log in as viewer (set VIEWER_USERNAME/VIEWER_PASSWORD, restart backend). Navigate every page: Roster, Tournaments, Tournament Detail, Matches, Match Detail, Stats, Cards."
     expected: "All add/edit/delete/deactivate/reactivate/action-menu controls are absent. Score and squad summary are visible. A 'Read-only' badge is present in both desktop nav and mobile nav drawer. Import nav item is absent."

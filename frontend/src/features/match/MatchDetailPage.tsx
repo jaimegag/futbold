@@ -29,11 +29,27 @@ import { useQueryClient } from '@tanstack/react-query';
 import { onFocusSelectAll } from '@/lib/utils';
 
 // Score form schema — z.number() + valueAsNumber per project conventions
+// Penalty fields: valueAsNumber on an empty <input type="number"> produces NaN
+// (typeof number), which bypasses .optional() and causes z.number() to reject
+// with "expected number, received NaN". Accept NaN via z.union + transform it
+// to undefined so .optional() + both-or-neither refine handle empties correctly.
+// Keep z.number()+valueAsNumber per CLAUDE.md — do NOT switch to z.coerce.
+//
+// TypeScript note: z.transform() changes the output type relative to the input
+// type. We use z.input<> for the form's TFieldValues (what RHF owns: may be NaN)
+// and z.output<> as the submit handler type (post-transform: always number|undefined).
+const penaltyField = z
+  .union([z.number().int().min(0), z.nan()])
+  .optional()
+  .transform((v): number | undefined =>
+    v === undefined || (typeof v === 'number' && Number.isNaN(v)) ? undefined : v
+  );
+
 const scoreSchema = z.object({
   goalsFor: z.number({ error: 'Required' }).int().min(0, 'Min 0'),
   goalsAgainst: z.number({ error: 'Required' }).int().min(0, 'Min 0'),
-  penaltyFor: z.number().int().min(0).optional(),
-  penaltyAgainst: z.number().int().min(0).optional(),
+  penaltyFor: penaltyField,
+  penaltyAgainst: penaltyField,
 }).refine(
   (data) => (data.penaltyFor == null) === (data.penaltyAgainst == null),
   { message: 'Enter both penalty scores or neither.', path: ['penaltyAgainst'] }
@@ -47,7 +63,10 @@ const scoreSchema = z.object({
   { message: 'Penalty scores must differ — a shootout always has a winner.', path: ['penaltyFor'] }
 );
 
-type ScoreFormValues = z.infer<typeof scoreSchema>;
+// Input type for useForm (RHF manages raw field values including NaN from valueAsNumber)
+type ScoreFormInput = z.input<typeof scoreSchema>;
+// Output type for onSaveScore callback (post-transform, penalty fields are number|undefined)
+type ScoreFormValues = z.output<typeof scoreSchema>;
 
 const RESULT_CLASS: Record<'W' | 'D' | 'L', string> = {
   W: 'bg-green-100 text-green-800 border-green-300',
@@ -103,7 +122,7 @@ export function MatchDetailPage() {
     reset,
     watch,
     formState: { errors },
-  } = useForm<ScoreFormValues>({
+  } = useForm<ScoreFormInput, unknown, ScoreFormValues>({
     resolver: zodResolver(scoreSchema),
     defaultValues: { goalsFor: 0, goalsAgainst: 0, penaltyFor: undefined, penaltyAgainst: undefined },
   });

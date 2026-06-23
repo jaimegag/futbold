@@ -110,7 +110,7 @@ function MatchCard({ match, tournamentId, roundName, onDelete, canWrite }: { mat
       <div className="flex items-center gap-2">
         {canWrite && editing ? (
           <>
-            <Button size="sm" className="h-7 text-xs" onClick={() => updateMutation.mutate()} disabled={updateMutation.isPending || penTied || penHalfFilled}>Save</Button>
+            <Button size="sm" className="h-7 text-xs" onClick={() => updateMutation.mutate()} disabled={updateMutation.isPending || penTied || penHalfFilled}>{updateMutation.isPending ? 'Saving...' : 'Save'}</Button>
             <Button size="sm" variant="ghost" className="h-7 text-xs" onClick={() => setEditing(false)}>Cancel</Button>
           </>
         ) : (
@@ -120,7 +120,7 @@ function MatchCard({ match, tournamentId, roundName, onDelete, canWrite }: { mat
             )}
             {canWrite && match.type === 'EXTERNAL' && (
               <>
-                <button type="button" onClick={startEditing} className="text-xs text-muted-foreground hover:text-foreground">
+                <button type="button" aria-label="Edit match" onClick={startEditing} className="text-xs text-muted-foreground hover:text-foreground">
                   <Pencil className="h-3.5 w-3.5" />
                 </button>
                 <button type="button" onClick={onDelete} className="text-xs text-destructive hover:underline">Delete</button>

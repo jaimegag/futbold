@@ -313,6 +313,9 @@ export function MatchDetailPage() {
                       {...register('penaltyFor', { valueAsNumber: true })}
                       onFocus={onFocusSelectAll}
                     />
+                    {errors.penaltyFor && (
+                      <p className="text-xs text-destructive">{errors.penaltyFor.message}</p>
+                    )}
                   </div>
                   <div className="space-y-1">
                     <Label htmlFor="penaltyAgainst">Pen Against</Label>
@@ -324,6 +327,9 @@ export function MatchDetailPage() {
                       {...register('penaltyAgainst', { valueAsNumber: true })}
                       onFocus={onFocusSelectAll}
                     />
+                    {errors.penaltyAgainst && (
+                      <p className="text-xs text-destructive">{errors.penaltyAgainst.message}</p>
+                    )}
                   </div>
                 </>
               )}
@@ -332,12 +338,6 @@ export function MatchDetailPage() {
               </Button>
             </form>
 
-            {showPenalty && errors.penaltyFor && (
-              <p className="text-xs text-destructive w-full">{errors.penaltyFor.message}</p>
-            )}
-            {showPenalty && errors.penaltyAgainst && (
-              <p className="text-xs text-destructive w-full">{errors.penaltyAgainst.message}</p>
-            )}
             {showPenalty && (
               <p className="text-xs text-muted-foreground w-full">Penalty shootout — scores must differ.</p>
             )}

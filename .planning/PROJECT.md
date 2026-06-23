@@ -113,11 +113,11 @@ A manager can run their entire team — roster to results — in one place, with
 - ✓ `docs/CLOUD-RUN-COST.md` documents Scenario D (`min-instances=1` + `--cpu-throttling`, warm-but-throttled middle option) with a best-effort estimate, idle-rate caveat, ~$2–3/mo memory floor, and a "Measured — TBD" placeholder; §Decision revisit condition now points at Scenario D before B; plus a runnable "Temporary always-warm experiment" appendix (Console + gcloud, billing read, redeploy-reverts caveat, revert) — v2.9 Phase 47 (RUN-04, RUN-05)
 - ✓ Manager can import a Railway export into a **local** Postgres DB via `scripts/db-import-local.sh` (no Cloud SQL proxy/ADC; `LOCAL_DATABASE_URL` with localhost default; same TRUNCATE-and-reload safety); `db-import.sh` renamed to `db-import-cloudsql.sh`; `docs/DB-MIGRATION.md` rewritten to cover both Cloud SQL and local targets — v2.9 Phase 48 (OPS-07, OPS-08)
 - ✓ `/matches` and `/tournaments` tables default to date-descending sort on first load (most recent first) with clickable sort headers (mirroring AggregateStatsTable) — v2.9 Phase 49 (UX-05, UX-06)
+- ✓ Read-only viewer role: optional second env-var account (`VIEWER_USERNAME`/`VIEWER_PASSWORD`, `ROLE_VIEWER`) that browses all manager data screens but cannot modify anything — writes blocked at the API (Spring Security method/role matchers → 403) and hidden in the UI (single `useCanWrite()` gate); Import hidden + `/import` route-guarded; "Read-only" nav badge; role exposed on `/api/auth/me` — v3.0 Phase 50 (VIEW-01–05)
 
 ### Active
 
 **v3.0 Viewer Access & Cup Penalties:**
-- Read-only viewer role (second env-var account, `ROLE_VIEWER`; all manager screens visible, writes blocked at UI + API) — VIEW-*
 - Cup penalty shootouts on tied knockout matches (entry + winner derivation + bracket/match display) — CUP-*
 - Full-roster `/cards` (all active players, zero-state for no-data players) + direct per-player card route incl. deactivated — CARD-*
 
@@ -294,4 +294,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-06-19 — v3.0 milestone started (Viewer Access & Cup Penalties: read-only viewer role, cup penalty shootouts, full-roster /cards + direct player card route)*
+*Last updated: 2026-06-22 — v3.0 Phase 50 complete (read-only viewer role: ROLE_VIEWER, API 403 enforcement + UI control hiding, read-only nav badge). Next: Phase 51 cup penalty shootouts.*

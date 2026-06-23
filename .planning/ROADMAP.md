@@ -285,7 +285,7 @@ See `.planning/milestones/v2.9-phases/` for full phase details and `.planning/mi
 ## v3.0 Viewer Access & Cup Penalties
 
 - [x] **Phase 50: Viewer Role** — Read-only viewer login, UI write-control hiding, API-level 403 enforcement (completed 2026-06-22)
-- [ ] **Phase 51: Cup Penalty Shootouts** — Penalty score entry on tied knockout matches, winner derivation, bracket and match display
+- [x] **Phase 51: Cup Penalty Shootouts** — Penalty score entry on tied knockout matches, winner derivation, bracket and match display (completed 2026-06-23)
 - [ ] **Phase 52: Full-Roster Cards & Direct Player Route** — All active players in /cards grid (with zero-state), deactivated exclusion, direct /players/:id for deactivated players via session and token
 
 ---
@@ -320,7 +320,7 @@ See `.planning/milestones/v2.9-phases/` for full phase details and `.planning/mi
 - [x] 51-01-PLAN.md — Backend: V12 penalty columns (matches + external_matches), entity/DTO fields, penalty-aware deriveResult + computeResult, updateScore equal-penalty validation, IT (CUP-01, CUP-02, CUP-04)
 - [x] 51-02-PLAN.md — Backend bracket: penalty fields on bracket/external DTOs, our-match for/against → home/away mapping, external-match persistence, viewer-403 authz test (CUP-03)
 - [x] 51-03-PLAN.md — Frontend: penalty types, live-on-tie penalty entry on score form, 2 (4) – 2 (3) notation on detail/table/player-history (CUP-01, CUP-04)
-- [ ] 51-04-PLAN.md — Frontend bracket: penalty-aware winner highlight, bracket notation, external add/edit penalty inputs (CUP-03, CUP-04)
+- [x] 51-04-PLAN.md — Frontend bracket: penalty-aware winner highlight, bracket notation, external add/edit penalty inputs (CUP-03, CUP-04)
 **UI hint**: yes
 
 ### Phase 52: Full-Roster Cards & Direct Player Route
@@ -392,7 +392,7 @@ See `.planning/milestones/v2.9-phases/` for full phase details and `.planning/mi
 | 48 — Railway → Local Postgres Migration | 1/1 | ✅ Complete | 2026-06-18 |
 | 49 — Default Date-Descending Table Sort | 1/1 | ✅ Complete | 2026-06-19 |
 | 50 — Viewer Role | 2/2 | Complete    | 2026-06-23 |
-| 51 — Cup Penalty Shootouts | 3/4 | In Progress|  |
+| 51 — Cup Penalty Shootouts | 4/4 | Complete   | 2026-06-23 |
 | 52 — Full-Roster Cards & Direct Player Route | 0/? | Not started | - |
 
 ---

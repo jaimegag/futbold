@@ -50,14 +50,16 @@ Exceptions: none.
 
 ## Typography
 
-Inherit from existing match components. No new type sizes introduced.
+Inherit from existing match components. No new type sizes introduced by this phase.
+
+The declared weights below are the ones the new penalty UI elements actually use.
+Form labels (weight 500) and section headings (weight 600) are inherited from existing
+match components and are not modified by this phase.
 
 | Role | Size | Weight | Line Height | Usage in this phase |
 |------|------|--------|-------------|---------------------|
-| Body | 14px | 400 | 1.5 | Labels, helper text, bracket team names |
-| Label | 14px | 500 | 1.4 | Form labels (Goals For, Goals Against, Penalties For, Penalties Against) |
+| Body | 14px | 400 | 1.5 | Labels, helper text, bracket team names, penalty input text |
 | Score display | 36px | 700 | 1 | Completed match score in MatchDetailPage (`text-4xl font-bold`) |
-| Section heading | 16px | 600 | 1.2 | "Result" section heading (`text-base font-semibold`) |
 
 Penalty parenthetical in score display: same size and weight as the surrounding score
 characters. The `(N)` suffix is not visually de-emphasized — it is part of the score
@@ -325,6 +327,9 @@ No modal or toast — inline text only, matching existing error display pattern.
 
 ## Copywriting Contract
 
+Note: "Save" (bracket inline edit) and "Add" (bracket add form) are single-word labels
+that are pre-existing convention in this project, unchanged by this phase.
+
 | Element | Copy | Source |
 |---------|------|--------|
 | Penalty For label | "Pen For" | Default (matches compact input width) |
@@ -335,8 +340,8 @@ No modal or toast — inline text only, matching existing error display pattern.
 | Bracket penalty placeholder A | "AP" | Default |
 | Bracket inline validation | "Pen scores must differ" | Default |
 | Save CTA (MatchDetailPage) | "Save score" (existing, unchanged) | Existing |
-| Bracket save CTA | "Save" (existing, unchanged) | Existing |
-| Bracket add CTA | "Add" (existing, unchanged) | Existing |
+| Bracket save CTA | "Save" (pre-existing convention, unchanged by this phase) | Existing |
+| Bracket add CTA | "Add" (pre-existing convention, unchanged by this phase) | Existing |
 | Score error | "Failed to save score: {error.message}" (existing pattern, unchanged) | Existing |
 
 No empty state changes needed — penalty data is optional on existing matches; the page

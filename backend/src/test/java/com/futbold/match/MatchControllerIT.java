@@ -154,7 +154,7 @@ class MatchControllerIT {
             MatchDto.MatchResponse.class).getBody().id();
 
         // Update score — status stays SCHEDULED, result should be null
-        var scoreReq = new MatchDto.UpdateScoreRequest(2, 1);
+        var scoreReq = new MatchDto.UpdateScoreRequest(2, 1, null, null);
         var scoreResp = restTemplate.exchange(matchUrl() + "/" + matchId + "/score",
             HttpMethod.PATCH, new HttpEntity<>(scoreReq), MatchDto.MatchResponse.class);
 
@@ -408,6 +408,82 @@ class MatchControllerIT {
 
         assertThat(response.getStatusCode()).isEqualTo(HttpStatus.CREATED);
         assertThat(response.getBody().get("round")).isNull();
+    }
+
+    @Test
+    @SuppressWarnings("unchecked")
+    void updateScore_penaltyShootout_tiedRegulation_derivesWin() {
+        Long cupId = createCupTournament();
+        // Create a CUP knockout match with a round set
+        var createReq = Map.of(
+            "tournamentId", cupId,
+            "matchDate", "2025-05-10",
+            "opponent", "FC Penalties",
+            "round", "SEMI_FINAL"
+        );
+        var createResp = restTemplate.postForEntity(matchUrl(), createReq, Map.class);
+        assertThat(createResp.getStatusCode()).isEqualTo(HttpStatus.CREATED);
+        Long matchId = ((Number) createResp.getBody().get("id")).longValue();
+
+        // Set status to COMPLETED
+        restTemplate.exchange(matchUrl() + "/" + matchId + "/status",
+            HttpMethod.PATCH, new HttpEntity<>(new MatchDto.UpdateStatusRequest("COMPLETED")),
+            MatchDto.MatchResponse.class);
+
+        // PATCH score: tied 2-2 regulation, penalties 4-3 → result "W", penaltyFor == 4
+        var scoreReq = new MatchDto.UpdateScoreRequest(2, 2, 4, 3);
+        var scoreResp = restTemplate.exchange(matchUrl() + "/" + matchId + "/score",
+            HttpMethod.PATCH, new HttpEntity<>(scoreReq), MatchDto.MatchResponse.class);
+
+        assertThat(scoreResp.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(scoreResp.getBody().result()).isEqualTo("W");
+        assertThat(scoreResp.getBody().penaltyFor()).isEqualTo(4);
+        assertThat(scoreResp.getBody().penaltyAgainst()).isEqualTo(3);
+    }
+
+    @Test
+    @SuppressWarnings("unchecked")
+    void updateScore_equalPenalties_returns400() {
+        Long cupId = createCupTournament();
+        var createReq = Map.of(
+            "tournamentId", cupId,
+            "matchDate", "2025-05-10",
+            "opponent", "FC Draw",
+            "round", "FINAL"
+        );
+        var createResp = restTemplate.postForEntity(matchUrl(), createReq, Map.class);
+        assertThat(createResp.getStatusCode()).isEqualTo(HttpStatus.CREATED);
+        Long matchId = ((Number) createResp.getBody().get("id")).longValue();
+
+        // PATCH score: tied 2-2 regulation, equal penalties 3-3 → 400 Bad Request
+        var scoreReq = new MatchDto.UpdateScoreRequest(2, 2, 3, 3);
+        var scoreResp = restTemplate.exchange(matchUrl() + "/" + matchId + "/score",
+            HttpMethod.PATCH, new HttpEntity<>(scoreReq), Map.class);
+
+        assertThat(scoreResp.getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
+    }
+
+    @Test
+    void updateScore_nonTiedRegulation_nopenalties_derivesWin() {
+        Long tournamentId = createTournament();
+        Long matchId = restTemplate.postForEntity(matchUrl(),
+            new MatchDto.CreateMatchRequest(tournamentId, LocalDate.of(2025, 10, 15), "FC Rival", null, null, null),
+            MatchDto.MatchResponse.class).getBody().id();
+
+        // Set to COMPLETED
+        restTemplate.exchange(matchUrl() + "/" + matchId + "/status",
+            HttpMethod.PATCH, new HttpEntity<>(new MatchDto.UpdateStatusRequest("COMPLETED")),
+            MatchDto.MatchResponse.class);
+
+        // PATCH score: non-tied 2-1, no penalties → result "W", penaltyFor null
+        var scoreReq = new MatchDto.UpdateScoreRequest(2, 1, null, null);
+        var scoreResp = restTemplate.exchange(matchUrl() + "/" + matchId + "/score",
+            HttpMethod.PATCH, new HttpEntity<>(scoreReq), MatchDto.MatchResponse.class);
+
+        assertThat(scoreResp.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(scoreResp.getBody().result()).isEqualTo("W");
+        assertThat(scoreResp.getBody().penaltyFor()).isNull();
+        assertThat(scoreResp.getBody().penaltyAgainst()).isNull();
     }
 
     @Test

@@ -286,7 +286,7 @@ See `.planning/milestones/v2.9-phases/` for full phase details and `.planning/mi
 
 - [x] **Phase 50: Viewer Role** — Read-only viewer login, UI write-control hiding, API-level 403 enforcement (completed 2026-06-22)
 - [x] **Phase 51: Cup Penalty Shootouts** — Penalty score entry on tied knockout matches, winner derivation, bracket and match display (completed 2026-06-23)
-- [ ] **Phase 52: Full-Roster Cards & Direct Player Route** — All active players in /cards grid (with zero-state), deactivated exclusion, direct /players/:id for deactivated players via session and token
+- [x] **Phase 52: Full-Roster Cards & Direct Player Route** — All active players in /cards grid (with zero-state), deactivated exclusion, direct /players/:id for deactivated players via session and token (completed 2026-06-23)
 
 ---
 
@@ -334,7 +334,7 @@ See `.planning/milestones/v2.9-phases/` for full phase details and `.planning/mi
   4. The external token link /players/:id?token=... for a deactivated player still resolves — previously shared links keep working after deactivation
 **Plans**: 3 plans
 - [x] 52-01-PLAN.md — Frontend card: empty-state cue (hasNoStats dim + "No stats for this selection") + showDeactivated prop & card-surface badge (CARD-02, CARD-04)
-- [ ] 52-02-PLAN.md — PlayerDetailPage manager-only Deactivated badge (gated on playerQuery.data.active) + CardsPage full-active-roster verify (CARD-01, CARD-03, CARD-04)
+- [x] 52-02-PLAN.md — PlayerDetailPage manager-only Deactivated badge (gated on playerQuery.data.active) + CardsPage full-active-roster verify (CARD-01, CARD-03, CARD-04)
 - [x] 52-03-PLAN.md — Backend verify (no active filter on by-id/token paths) + regression IT: deactivated player resolves via manager by-id and token (CARD-04, CARD-05)
 **UI hint**: yes
 
@@ -396,7 +396,7 @@ See `.planning/milestones/v2.9-phases/` for full phase details and `.planning/mi
 | 49 — Default Date-Descending Table Sort | 1/1 | ✅ Complete | 2026-06-19 |
 | 50 — Viewer Role | 2/2 | Complete    | 2026-06-23 |
 | 51 — Cup Penalty Shootouts | 6/6 | Complete    | 2026-06-23 |
-| 52 — Full-Roster Cards & Direct Player Route | 2/3 | In Progress|  |
+| 52 — Full-Roster Cards & Direct Player Route | 3/3 | Complete   | 2026-06-23 |
 
 ---
 *Roadmap created: 2026-02-27*

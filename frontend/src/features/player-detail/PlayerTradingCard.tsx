@@ -27,6 +27,8 @@ interface PlayerTradingCardProps {
   controlledSeasons?: string[];
   /** When provided alongside controlledTab='by-tournament', card uses these tournament ids; otherwise the card's own selectedTournamentIds wins */
   controlledTournamentIds?: string[];
+  /** When true, renders a "Deactivated" badge in the name block (manager-only, never shown to token viewers) */
+  showDeactivated?: boolean;
 }
 
 
@@ -41,6 +43,7 @@ export function PlayerTradingCard({
   controlledTab,
   controlledSeasons,
   controlledTournamentIds,
+  showDeactivated,
 }: PlayerTradingCardProps) {
   const [tab, setTab] = useState<Tab>('all-time');
   const [selectedSeasons, setSelectedSeasons] = useState<string[]>([]);
@@ -306,6 +309,30 @@ export function PlayerTradingCard({
             >
               {player.name}
             </h2>
+
+            {/* Deactivated badge — rendered only when showDeactivated is true (D-02) */}
+            {showDeactivated && (
+              <div className="flex justify-center">
+                <span
+                  style={{
+                    display: 'inline-block',
+                    color: 'rgba(255,255,255,0.7)',
+                    border: '1px solid rgba(255,255,255,0.35)',
+                    background: 'rgba(255,255,255,0.08)',
+                    borderRadius: '9999px',
+                    padding: '2px 8px',
+                    fontSize: '10px',
+                    fontWeight: 600,
+                    letterSpacing: '0.08em',
+                    textTransform: 'uppercase',
+                    marginBottom: '7px',
+                  }}
+                  aria-label="Player status: deactivated"
+                >
+                  Deactivated
+                </span>
+              </div>
+            )}
 
             {/* Position badge row — all positions shown; top-4 by pct get primary/secondary tiers */}
             <div className="flex gap-1 justify-center flex-wrap">

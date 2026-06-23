@@ -100,6 +100,30 @@ class ViewerAuthorizationTest {
     }
 
     // ------------------------------------------------------------------ //
+    //  Tournament bracket external-match writes: VIEWER must get 403     //
+    // ------------------------------------------------------------------ //
+
+    @Test
+    @WithMockUser(roles = "VIEWER")
+    @DisplayName("VIEWER POST /api/tournaments/1/bracket/external -> 403")
+    void viewerPostExternalMatch_returns403() throws Exception {
+        mockMvc.perform(post("/api/tournaments/1/bracket/external")
+                .contentType("application/json")
+                .content("{}"))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    @WithMockUser(roles = "VIEWER")
+    @DisplayName("VIEWER PUT /api/tournaments/1/bracket/external/1 -> 403")
+    void viewerPutExternalMatch_returns403() throws Exception {
+        mockMvc.perform(put("/api/tournaments/1/bracket/external/1")
+                .contentType("application/json")
+                .content("{}"))
+                .andExpect(status().isForbidden());
+    }
+
+    // ------------------------------------------------------------------ //
     //  Import is MANAGER-only (D-02): VIEWER must get 403                //
     // ------------------------------------------------------------------ //
 

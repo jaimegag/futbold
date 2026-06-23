@@ -60,6 +60,7 @@ public class TournamentDto {
     public record BracketMatchResponse(
             Long id, String type, String homeTeam, String awayTeam,
             Integer homeScore, Integer awayScore,
+            Integer homePenalty, Integer awayPenalty,
             boolean isOurTeamHome, Long matchId) {}
 
     public record BracketRoundResponse(String roundName, List<BracketMatchResponse> matches) {}
@@ -70,11 +71,13 @@ public class TournamentDto {
             @NotBlank String round,
             @NotBlank String homeTeam,
             @NotBlank String awayTeam,
-            Integer homeScore, Integer awayScore) {}
+            Integer homeScore, Integer awayScore,
+            Integer homePenalty, Integer awayPenalty) {}
 
     public record UpdateExternalMatchRequest(
             @NotBlank String round,
             @NotBlank String homeTeam,
             @NotBlank String awayTeam,
-            Integer homeScore, Integer awayScore) {}
+            Integer homeScore, Integer awayScore,
+            Integer homePenalty, Integer awayPenalty) {}
 }

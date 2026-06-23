@@ -235,9 +235,11 @@ public class TournamentService {
             }
             Integer homeScore = isHome ? m.getGoalsFor() : m.getGoalsAgainst();
             Integer awayScore = isHome ? m.getGoalsAgainst() : m.getGoalsFor();
+            Integer homePenalty = isHome ? m.getPenaltyFor() : m.getPenaltyAgainst();
+            Integer awayPenalty = isHome ? m.getPenaltyAgainst() : m.getPenaltyFor();
             TournamentDto.BracketMatchResponse resp = new TournamentDto.BracketMatchResponse(
                     m.getId(), "OUR_MATCH", homeTeam, awayTeam,
-                    homeScore, awayScore, isHome, m.getId());
+                    homeScore, awayScore, homePenalty, awayPenalty, isHome, m.getId());
             matchesByRound.computeIfAbsent(round, k -> new ArrayList<>()).add(resp);
         }
 
@@ -245,7 +247,8 @@ public class TournamentService {
             String round = em.getRound();
             TournamentDto.BracketMatchResponse resp = new TournamentDto.BracketMatchResponse(
                     em.getId(), "EXTERNAL", em.getHomeTeam(), em.getAwayTeam(),
-                    em.getHomeScore(), em.getAwayScore(), false, null);
+                    em.getHomeScore(), em.getAwayScore(), em.getHomePenalty(), em.getAwayPenalty(),
+                    false, null);
             matchesByRound.computeIfAbsent(round, k -> new ArrayList<>()).add(resp);
         }
 
@@ -279,12 +282,15 @@ public class TournamentService {
                 .awayTeam(req.awayTeam())
                 .homeScore(req.homeScore())
                 .awayScore(req.awayScore())
+                .homePenalty(req.homePenalty())
+                .awayPenalty(req.awayPenalty())
                 .build();
 
         ExternalMatch saved = externalMatchRepository.save(em);
         return new TournamentDto.BracketMatchResponse(
                 saved.getId(), "EXTERNAL", saved.getHomeTeam(), saved.getAwayTeam(),
-                saved.getHomeScore(), saved.getAwayScore(), false, null);
+                saved.getHomeScore(), saved.getAwayScore(),
+                saved.getHomePenalty(), saved.getAwayPenalty(), false, null);
     }
 
     @Transactional
@@ -302,11 +308,14 @@ public class TournamentService {
         em.setAwayTeam(req.awayTeam());
         em.setHomeScore(req.homeScore());
         em.setAwayScore(req.awayScore());
+        em.setHomePenalty(req.homePenalty());
+        em.setAwayPenalty(req.awayPenalty());
 
         ExternalMatch saved = externalMatchRepository.save(em);
         return new TournamentDto.BracketMatchResponse(
                 saved.getId(), "EXTERNAL", saved.getHomeTeam(), saved.getAwayTeam(),
-                saved.getHomeScore(), saved.getAwayScore(), false, null);
+                saved.getHomeScore(), saved.getAwayScore(),
+                saved.getHomePenalty(), saved.getAwayPenalty(), false, null);
     }
 
     @Transactional

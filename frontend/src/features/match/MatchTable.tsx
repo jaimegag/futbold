@@ -65,9 +65,13 @@ export function MatchTable({ matches, canWrite, onDelete }: MatchTableProps) {
       header: 'Score',
       cell: ({ row }) => {
         const m = row.original;
-        const gf = m.goalsFor != null ? m.goalsFor : '–';
-        const ga = m.goalsAgainst != null ? m.goalsAgainst : '–';
-        return <span className="tabular-nums">{gf} : {ga}</span>;
+        if (m.goalsFor == null) return <span className="tabular-nums">–</span>;
+        const regScore = `${m.goalsFor} : ${m.goalsAgainst}`;
+        const penSuffix =
+          m.penaltyFor != null && m.penaltyAgainst != null
+            ? ` (${m.penaltyFor}) : (${m.penaltyAgainst})`
+            : '';
+        return <span className="tabular-nums">{regScore}{penSuffix}</span>;
       },
     }),
     columnHelper.accessor('result', {

@@ -20,7 +20,9 @@ export function MatchHistoryTab({ data }: { data: MatchHistoryResponse }) {
             <span className={`text-sm font-semibold ${resultClass(match.result)}`}>
               {match.result ?? '—'}{' '}
               {match.goalsFor != null && match.goalsAgainst != null
-                ? `${match.goalsFor}–${match.goalsAgainst}`
+                ? match.penaltyFor != null && match.penaltyAgainst != null
+                  ? `${match.goalsFor} (${match.penaltyFor})–${match.goalsAgainst} (${match.penaltyAgainst})`
+                  : `${match.goalsFor}–${match.goalsAgainst}`
                 : ''}
             </span>
           </div>

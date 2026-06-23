@@ -33,6 +33,12 @@ public class ExternalMatch {
     @Column(name = "away_score")
     private Integer awayScore;
 
+    @Column(name = "home_penalty")
+    private Integer homePenalty;
+
+    @Column(name = "away_penalty")
+    private Integer awayPenalty;
+
     @Column(name = "created_at", nullable = false, updatable = false)
     @Builder.Default
     private LocalDateTime createdAt = LocalDateTime.now();

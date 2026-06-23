@@ -43,6 +43,12 @@ public class Match {
     @Column(name = "goals_against")
     private Integer goalsAgainst;
 
+    @Column(name = "penalty_for")
+    private Integer penaltyFor;
+
+    @Column(name = "penalty_against")
+    private Integer penaltyAgainst;
+
     @Column(name = "round")
     @Enumerated(EnumType.STRING)
     private CupRound round;

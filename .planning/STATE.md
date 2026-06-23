@@ -2,9 +2,9 @@
 gsd_state_version: 1.0
 milestone: v3.0
 milestone_name: Viewer Access & Cup Penalties
-status: verifying
-stopped_at: Phase 50 context gathered
-last_updated: "2026-06-22T23:38:53.028Z"
+status: ready_to_plan
+stopped_at: Phase 50 complete (2/2) — ready to discuss Phase 51
+last_updated: 2026-06-23T03:13:53.808Z
 last_activity: 2026-06-22
 progress:
   total_phases: 3
@@ -21,16 +21,16 @@ progress:
 See: .planning/PROJECT.md (updated 2026-06-19)
 
 **Core value:** A manager can run their entire team — roster to results — in one place, with stats flowing in automatically from SubTime CSV exports and available to players without extra work.
-**Current focus:** Phase 50 — Viewer Role
+**Current focus:** Phase 51 — cup penalty shootouts
 
 ---
 
 ## Current Position
 
-Phase: 50 (Viewer Role) — EXECUTING
-Plan: 2 of 2
-Status: Phase complete — ready for verification
-Last activity: 2026-06-22
+Phase: 51
+Plan: Not started
+Status: Ready to plan
+Last activity: 2026-06-23
 
 Progress: [██████████] 100%
 

@@ -3,7 +3,7 @@ gsd_state_version: 1.0
 milestone: v3.0
 milestone_name: Viewer Access & Cup Penalties
 status: Awaiting next milestone
-stopped_at: Phase 52 UI-SPEC approved
+stopped_at: Milestone v3.0 archived — awaiting next milestone
 last_updated: "2026-06-24T02:02:21.073Z"
 last_activity: 2026-06-24 — Milestone v3.0 completed and archived
 progress:
@@ -18,10 +18,10 @@ progress:
 
 ## Project Reference
 
-See: .planning/PROJECT.md (updated 2026-06-19)
+See: .planning/PROJECT.md (updated 2026-06-23)
 
 **Core value:** A manager can run their entire team — roster to results — in one place, with stats flowing in automatically from SubTime CSV exports and available to players without extra work.
-**Current focus:** Phase 52 — full-roster-cards-direct-player-route
+**Current focus:** Planning next milestone (run /gsd:new-milestone)
 
 ---
 

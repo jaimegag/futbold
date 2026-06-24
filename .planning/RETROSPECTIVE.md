@@ -4,6 +4,41 @@ Living retrospective — one section per milestone, cross-milestone trends at bo
 
 ---
 
+## Milestone: v3.0 — Viewer Access & Cup Penalties
+
+**Shipped:** 2026-06-23
+**Phases:** 3 (50–52) | **Plans:** 11
+
+### What Was Built
+- Read-only **viewer role** (Phase 50): optional env-var account with `ROLE_VIEWER`, writes blocked at the API (Spring Security → 403) and hidden in the UI via a single `useCanWrite()` gate, Import route-guarded, "Read-only" nav badge.
+- **Cup penalty shootouts** (Phase 51): V12 penalty columns, penalty-aware result derivation, live-on-tie entry with Zod validation, "2 (4) – 2 (3)" notation across detail/table/history/bracket with winner highlight.
+- **Full-roster /cards + direct player route** (Phase 52): all active players in the grid with a distinct empty-state cue, deactivated excluded, manager-only "Deactivated" badge, deactivated-resolvable `/players/:id` via session and token, locked by a regression IT.
+
+### What Worked
+- **Scout-then-scope on Phase 52.** The CONTEXT phase flagged that most of the work was already implemented ("verify + two small gaps, not a rebuild") and explicitly called out a stale STATE.md note. That framing kept the plans lean (3 plans, mostly verify tasks) and avoided a needless rebuild.
+- **Pattern-mapper caught a real wiring bug before it shipped.** It found that `PlayerViewDto.PlayerInfo` carries no `active` field, so the badge had to gate on `playerQuery.data.active`, not the stats DTO — and this corrected a stale line in the UI-SPEC. A pre-execution agent prevented a runtime bug.
+- **Per-phase gate sequence held.** Every phase ran plan-check → execute → goal-backward verify → UAT → secure-phase. Phase 52's verifier returned `human_needed` for one visual item; UAT confirmed it; secure-phase closed 9/9 threats. No gate was skipped.
+
+### What Was Inefficient
+- **Executor pre-flips ROADMAP to Complete** before verification (known issue `feedback_executor_premature_phase_complete`) — required a manual revert to "Needs Review" until UAT + security passed.
+- **gsd-security-auditor wrote `SECURITY.md` without the phase prefix**, which doesn't match the `*-SECURITY.md` detection glob — needed a `git mv` to `52-SECURITY.md` (now captured as a recurring fix-up memory).
+- **summary-extract one-liners were unusable** at milestone close (returned `"One-liner:"` headers), so the MILESTONES.md accomplishments had to be rewritten by hand.
+
+### Patterns Established
+- Single `useCanWrite()` hook as the one source of truth for write-control visibility (role-gating threaded from one place).
+- Penalty-aware result derivation in the service layer (a decided knockout is never a "Draw"); equal-penalty rejected server-side.
+- Empty-state vs real-zero distinction keyed on `appearances === 0` (a player who appeared but scored 0 still shows real zeros).
+
+### Key Lessons
+- A cheap scouting pass in CONTEXT that says "this is mostly already built" is worth more than a thorough plan — it changes the whole shape of the phase.
+- Pre-execution agents (pattern-mapper) earn their cost when they catch a data-contract mismatch the plan would otherwise encode as a bug.
+
+### Cost Observations
+- Model mix: planning/orchestration on opus; executors, researchers, checker, verifier, auditor on sonnet.
+- Phases small and independent (50/51/52 had no cross-dependencies) — verify-heavy Phase 52 was the cheapest.
+
+---
+
 ## Milestone: v2.9 — Ops Docs & Local DB Migration
 
 **Shipped:** 2026-06-19

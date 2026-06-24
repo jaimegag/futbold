@@ -1,13 +1,15 @@
 ---
 phase: 52-full-roster-cards-direct-player-route
 verified: 2026-06-23T19:20:00Z
-status: human_needed
-score: 4/5 must-haves verified (SC-1–4 all pass; SC-5 needs human)
+status: passed
+resolved_by: "52-UAT.md (2026-06-23) — all 5 UAT tests passed; the human-verification item below was confirmed in-browser (UAT Tests 1 & 2)"
+score: 5/5 must-haves verified (SC-1–4 by code/IT; SC-5 visual confirmed via UAT)
 overrides_applied: 0
 human_verification:
   - test: "Open /cards with the 'By Tournament' tab active for a tournament filter that returns no data for one player. Verify that player's card shows dimmed stat cells (opacity-30 inner wrapper) AND the 'No stats for this selection' muted line. Then check a player who played but scored 0 — stats panel shows numeric zeros with NO muted line."
     expected: "Dimmed cells + muted line appear ONLY for appearances === 0 players; real-zero players (appearances > 0) show numeric zeros with no muted line."
     why_human: "The hasNoStats derivation and conditional render are confirmed in code, but the browser-paint behavior (opacity-30 visible, p text visible, distinct from real-zero) cannot be verified by grep alone. UI-SPEC mandates this distinction is visually perceptible."
+    outcome: "PASSED — confirmed in browser during 52-UAT.md (Test 1 empty-state cue, Test 2 real-zero distinction), 2026-06-23."
 ---
 
 # Phase 52: Full-Roster Cards & Direct Player Route — Verification Report

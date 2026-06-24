@@ -4,33 +4,26 @@
 
 A web application for a soccer team manager/coach to organize their team — managing the roster, planning tournaments and matches, tracking results, player stats, and season standings — with stats flowing in automatically from SubTime CSV exports. Players can view their own stats and results via a private read-only link.
 
-**Current state (v2.8 shipped 2026-06-17):** 46 phases complete across milestones v0.1–v2.8. App deployed to both Railway (primary) and Google Cloud Run (alternative) with custom domains and GCP-managed TLS; GitHub Actions CI/CD for both platforms. Stats/cards support multi-select filtering with combined totals (per-player weighted %Min). Ops docs are complete and portable: `docs/CLOUD-RUN-SETUP.md` (standalone GCP runbook, parameterized project id, GitHub Actions vars/secrets, password-rotation runbooks) and `docs/CLOUD-RUN-COST.md` (cost re-estimate — scale-to-zero retained). PlayerTradingCard uses dark maroon + platinum palette with VITE_CARD_TEMPLATE_URL background.
+**Current state (v3.0 shipped 2026-06-23):** 52 phases complete across milestones v0.1–v3.0. App deployed to both Railway (primary) and Google Cloud Run (alternative) with custom domains and GCP-managed TLS; GitHub Actions CI/CD for both platforms. Access now includes an optional read-only **viewer** role (writes blocked at UI + API). Cup knockout ties can be decided by **penalty shootouts** (entry, winner derivation, notation across match/table/history/bracket). `/cards` shows the full active roster (zero-data players render as a distinct empty-state card) and any player's card is reachable by id even after deactivation, via both manager session and external token link. Stats/cards support multi-select filtering with combined totals (per-player weighted %Min). Ops docs are complete and portable. PlayerTradingCard uses dark maroon + platinum palette with VITE_CARD_TEMPLATE_URL background.
 
 ## Core Value
 
 A manager can run their entire team — roster to results — in one place, with stats flowing in automatically from SubTime CSV exports and available to players without extra work.
 
-## Last Milestone: v2.9 Ops Docs & Local DB Migration — ✅ SHIPPED 2026-06-19
+## Last Milestone: v3.0 Viewer Access & Cup Penalties — ✅ SHIPPED 2026-06-23
 
-**Goal (delivered):** Captured the warm-but-throttled Cloud Run cost option and added a Railway → local Postgres path to the DB migration runbook.
+**Goal (delivered):** Opened the app to a read-only viewer, let cup knockout ties be decided by penalty shootouts, and made /cards represent the full active roster with direct access to any player's card.
 
 **Delivered:**
-- **Cost doc — Scenario D** — `docs/CLOUD-RUN-COST.md` extended with `min-instances=1` + `--cpu-throttling` (warm-but-throttled) billing analysis + estimate, plus a live cost-experiment runbook appendix (UI steps + revert); docs-only, deploy files unchanged — Phase 47 (RUN-04, RUN-05)
-- **DB migration — Railway → local Postgres** — new `scripts/db-import-local.sh` (no Cloud SQL proxy/ADC, `LOCAL_DATABASE_URL` localhost default, TRUNCATE-and-reload safety preserved); `db-import.sh` renamed to `db-import-cloudsql.sh`; `docs/DB-MIGRATION.md` rewritten to cover both Cloud SQL and local targets — Phase 48 (OPS-07, OPS-08)
-- **Date-descending table sort** — default date-desc sort + clickable sort headers on the /matches and /tournaments tables (mirroring AggregateStatsTable), with per-table unit tests — Phase 49 (UX-05, UX-06)
+- **Read-only viewer role** — optional env-var account (`VIEWER_USERNAME`/`VIEWER_PASSWORD`, `ROLE_VIEWER`); sees every manager screen but all writes are blocked at **both** the UI (single `useCanWrite()` gate hides every control; Import nav + `/import` route guarded) and the API (Spring Security method/role matchers → 403); "Read-only" nav badge; role on `/api/auth/me` — Phase 50 (VIEW-01–05)
+- **Cup penalty shootouts** — V12 penalty columns (matches + external_matches); penalty-aware result derivation (a decided knockout no longer shows "Draw"); live-on-tie penalty entry with Zod both-or-neither/must-differ validation; "2 (4) – 2 (3)" notation across match detail, table, player history, and the cup bracket with winner highlighting — Phase 51 (CUP-01–04)
+- **Full-roster /cards + direct card route** — `/cards` shows all **active** players (no-data players render as a distinct dimmed "No stats for this selection" empty-state card, separate from a real 0); deactivated players excluded from the grid; a manager-only "Deactivated" badge; direct `/players/:id` access for deactivated players via both manager session and external token link, locked by a backend regression IT — Phase 52 (CARD-01–05)
 
-**Known deferred (non-blocking, from v2.9 audit):** RUN-04 measured-cost placeholder awaits a live always-warm experiment; sort-header keyboard/aria a11y (WR-01); null-date sort ordering (WR-03).
+**Quality gates:** all 3 phases goal-backward verified, UAT-passed, and security-audited (`threats_open: 0`).
 
-**Next milestone:** v3.0 (see below).
+## Next Milestone: TBD
 
-## Current Milestone: v3.0 Viewer Access & Cup Penalties
-
-**Goal:** Open the app to a read-only viewer, let cup knockout ties be decided by penalty shootouts, and make /cards represent the full active roster with direct access to any player's card.
-
-**Target features:**
-- **Read-only viewer role** — a second env-var-configured account with `ROLE_VIEWER`; sees every manager screen (roster, tournaments, matches, stats, imports, cards) but all writes are blocked at **both** the UI (controls hidden) and the API (real 403s via Spring Security). Reuses the existing session-auth / `InMemoryUserDetailsManager` pattern.
-- **Cup penalty shootouts** — penalty-score entry on tied cup **knockout/bracket** matches only; the winner is derived from the shootout and displayed in the bracket and match views. League/group-stage matches unaffected.
-- **Full-roster /cards + direct card route** — `/cards` shows all **active** roster players (a player with no data for the current selection renders as a zero/empty-state card; deactivated players are hidden from the grid), plus a direct per-player card route reachable by id that works **even for deactivated players**.
+Not yet defined. Run `/gsd:new-milestone` to scope the next version (questioning → research → requirements → roadmap). Carryover candidates: v2.9 deferred items (RUN-04 measured-cost experiment; sort-header keyboard/aria a11y WR-01; null-date sort ordering WR-03).
 
 ## Requirements
 
@@ -114,14 +107,12 @@ A manager can run their entire team — roster to results — in one place, with
 - ✓ Manager can import a Railway export into a **local** Postgres DB via `scripts/db-import-local.sh` (no Cloud SQL proxy/ADC; `LOCAL_DATABASE_URL` with localhost default; same TRUNCATE-and-reload safety); `db-import.sh` renamed to `db-import-cloudsql.sh`; `docs/DB-MIGRATION.md` rewritten to cover both Cloud SQL and local targets — v2.9 Phase 48 (OPS-07, OPS-08)
 - ✓ `/matches` and `/tournaments` tables default to date-descending sort on first load (most recent first) with clickable sort headers (mirroring AggregateStatsTable) — v2.9 Phase 49 (UX-05, UX-06)
 - ✓ Read-only viewer role: optional second env-var account (`VIEWER_USERNAME`/`VIEWER_PASSWORD`, `ROLE_VIEWER`) that browses all manager data screens but cannot modify anything — writes blocked at the API (Spring Security method/role matchers → 403) and hidden in the UI (single `useCanWrite()` gate); Import hidden + `/import` route-guarded; "Read-only" nav badge; role exposed on `/api/auth/me` — v3.0 Phase 50 (VIEW-01–05)
+- ✓ Cup penalty shootouts: penalty-score entry on tied cup knockout matches (live-on-tie reveal, Zod both-or-neither/must-differ validation), penalty-aware winner derivation (no "Draw" on a decided knockout), and "2 (4) – 2 (3)" notation across match detail, match table, player history, and the cup bracket with winner highlighting; V12 penalty columns on matches + external_matches — v3.0 Phase 51 (CUP-01–04)
+- ✓ Full-roster `/cards` + direct card route: grid shows every active player (no-data players render as a distinct dimmed "No stats for this selection" empty-state card, distinguished from a real 0), deactivated players excluded from the grid, manager-only "Deactivated" badge, and direct `/players/:id` access for deactivated players via both manager session and external token link (backend by-id/token paths carry no active filter; locked by a regression IT) — v3.0 Phase 52 (CARD-01–05)
 
 ### Active
 
-**v3.0 Viewer Access & Cup Penalties:**
-- Cup penalty shootouts on tied knockout matches (entry + winner derivation + bracket/match display) — CUP-*
-- Full-roster `/cards` (all active players, zero-state for no-data players) + direct per-player card route incl. deactivated — CARD-*
-
-(See `.planning/REQUIREMENTS.md` for scoped REQ-IDs)
+(None — v3.0 shipped. Define the next milestone via `/gsd:new-milestone`.)
 
 ### Out of Scope
 
@@ -255,8 +246,24 @@ A manager can run their entire team — roster to results — in one place, with
 | Standalone `db-import-local.sh` (not a `--local` flag on the Cloud SQL script) + rename `db-import.sh`→`db-import-cloudsql.sh` | Local import needs none of the proxy/ADC/instance-conn machinery; symmetric names make the two paths obvious; `LOCAL_DATABASE_URL` defaults to the fixed local creds for zero-config | ✓ Good — clean separation, no flag-branching; v2.9 Phase 48 |
 | `csv-cleanup.sh` uses bare `awk -F','` split (no CSV quoting layer) | Must match `CsvParser.java`'s own `line.split(",")` — a quoting layer would diverge and break parser compat | ✓ Good — consistent with parser assumptions; v2.7 Phase 43 |
 | All-comma rows emit blank line (not omitted) in csv-cleanup.sh | CsvParser's `isBlank()` terminator requires a blank line; silently dropping the row would break section detection | ✓ Good — correct semantic; v2.7 Phase 43 |
+| Single `useCanWrite()` gate threads viewer read-only state through the frontend | One source of truth for write-control visibility; avoids scattering role checks per component | ✓ Good — every add/edit/delete/import control + Import route gated from one hook; v3.0 Phase 50 |
+| Viewer writes blocked at the API (Spring Security method/role matchers → 403), not just the UI | UI hiding is cosmetic; real enforcement must be server-side and independent of the client | ✓ Good — MockMvc 403/200 authz test proves it; v3.0 Phase 50 |
+| Penalty-aware result derivation in `deriveResult`/`computeResult` (penalties break a tie) | A decided knockout must never display "Draw"; winner is a function of regulation + shootout | ✓ Good — V12 columns; equal-penalty rejected at the service; v3.0 Phase 51 |
+| Penalty entry reveals live on a tied score, gated to cup knockouts (`round != null`) | Penalties are meaningless for league/group or non-tied matches; reveal-on-tie keeps the form clean | ✓ Good — Zod both-or-neither + must-differ; v3.0 Phase 51 |
+| Deactivated badge gated on `playerQuery.data.active`, NOT `statsQuery.data.player.active` | The `PlayerViewDto.PlayerInfo` record carries no `active` field — the stats DTO can't drive the badge | ✓ Good — caught by pattern-mapper; the manager `Player` DTO is the correct source; v3.0 Phase 52 |
+| Token resolving for a deactivated player is accepted (by-design), not a vuln | Least-surprise for the link holder; deactivation is not a token-revocation mechanism this milestone; status never leaks to the public view (D-04) | — Accepted risk — documented in 52-SECURITY.md; v3.0 Phase 52 |
 
-## Current State: v2.9 complete (2026-06-19)
+## Current State: v3.0 complete (2026-06-23)
+
+**52 phases complete across v0.1–v3.0.**
+
+- Phase 52 complete: `/cards` renders the full active roster including zero-data players (distinct dimmed "No stats for this selection" empty-state cue keyed on `appearances === 0`, separate from a real 0); deactivated players excluded from the grid; manager-only "Deactivated" badge on the player detail/card (gated on `playerQuery.data.active`); direct `/players/:id` access for deactivated players via manager session and external token link, locked by `PlayerViewDeactivatedResolutionIT`. Backend by-id/token paths carry no active filter (D-05).
+- Phase 51 complete: cup penalty shootouts — V12 penalty columns on matches + external_matches; penalty-aware result derivation; live-on-tie penalty entry with Zod validation; "2 (4) – 2 (3)" notation across match detail, table, player history, and the bracket with winner highlighting. **12 Flyway migrations applied (V1–V12); next migration is V13.**
+- Phase 50 complete: read-only viewer role — optional env-var account with `ROLE_VIEWER`; writes blocked at the API (Spring Security → 403) and hidden in the UI via a single `useCanWrite()` gate; Import nav + `/import` route guarded; "Read-only" nav badge; role on `/api/auth/me`.
+- All 3 v3.0 phases goal-backward verified, UAT-passed, and security-audited (`threats_open: 0`).
+
+<details>
+<summary>v2.9 complete (2026-06-19) — 49 phases across v0.1–v2.9</summary>
 
 **49 phases complete across v0.1–v2.9.**
 
@@ -276,6 +283,8 @@ A manager can run their entire team — roster to results — in one place, with
 - Player photos persist via Cloudflare R2; local dev falls back to filesystem
 - 11 Flyway migrations applied (V1–V11); next migration is V12
 
+</details>
+
 ## Evolution
 
 This document evolves at phase transitions and milestone boundaries.
@@ -294,4 +303,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-06-22 — v3.0 Phase 50 complete (read-only viewer role: ROLE_VIEWER, API 403 enforcement + UI control hiding, read-only nav badge). Next: Phase 51 cup penalty shootouts.*
+*Last updated: 2026-06-23 after v3.0 milestone (Viewer Access & Cup Penalties — Phases 50–52). Next: define v3.1/v4.0 via /gsd:new-milestone.*

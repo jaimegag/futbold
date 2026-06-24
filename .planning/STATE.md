@@ -2,10 +2,10 @@
 gsd_state_version: 1.0
 milestone: v3.0
 milestone_name: Viewer Access & Cup Penalties
-status: verifying
+status: Awaiting next milestone
 stopped_at: Phase 52 UI-SPEC approved
-last_updated: "2026-06-23T23:17:56.639Z"
-last_activity: 2026-06-23
+last_updated: "2026-06-24T02:02:21.073Z"
+last_activity: 2026-06-24 — Milestone v3.0 completed and archived
 progress:
   total_phases: 3
   completed_phases: 3
@@ -27,12 +27,10 @@ See: .planning/PROJECT.md (updated 2026-06-19)
 
 ## Current Position
 
-Phase: 52 (full-roster-cards-direct-player-route) — EXECUTING
-Plan: 3 of 3
-Status: Phase complete — ready for verification
-Last activity: 2026-06-23
-
-Progress: [██████████] 100%
+Phase: Milestone v3.0 complete
+Plan: —
+Status: Awaiting next milestone
+Last activity: 2026-06-24 — Milestone v3.0 completed and archived
 
 ## Open Blockers
 
@@ -70,3 +68,7 @@ Progress: [██████████] 100%
 Last session: 2026-06-23T23:17:56.631Z
 Stopped at: Phase 52 UI-SPEC approved
 Resume with: /gsd-plan-phase 50
+
+## Operator Next Steps
+
+- Start the next milestone with /gsd-new-milestone

@@ -1,6 +1,6 @@
 # Roadmap: Futbold
 
-**Updated:** 2026-06-19
+**Updated:** 2026-06-23
 
 ---
 
@@ -24,7 +24,7 @@
 - ✅ **v2.7 Ops Tooling** — Phases 42–43 (shipped 2026-06-12)
 - ✅ **v2.8 Filters & Cloud Ops Cleanup** — Phases 44–46 (shipped 2026-06-17)
 - ✅ **v2.9 Ops Docs & Local DB Migration** — Phases 47–49 (shipped 2026-06-19)
-- 🔲 **v3.0 Viewer Access & Cup Penalties** — Phases 50–52 (active)
+- ✅ **v3.0 Viewer Access & Cup Penalties** — Phases 50–52 (shipped 2026-06-23)
 
 ---
 
@@ -282,61 +282,19 @@ See `.planning/milestones/v2.9-phases/` for full phase details and `.planning/mi
 
 ---
 
-## v3.0 Viewer Access & Cup Penalties
+<details>
+<summary>✅ v3.0 Viewer Access & Cup Penalties (Phases 50–52) — SHIPPED 2026-06-23</summary>
 
-- [x] **Phase 50: Viewer Role** — Read-only viewer login, UI write-control hiding, API-level 403 enforcement (completed 2026-06-22)
-- [x] **Phase 51: Cup Penalty Shootouts** — Penalty score entry on tied knockout matches, winner derivation, bracket and match display (completed 2026-06-23)
-- [x] **Phase 52: Full-Roster Cards & Direct Player Route** — All active players in /cards grid (with zero-state), deactivated exclusion, direct /players/:id for deactivated players via session and token (completed 2026-06-23)
+- [x] Phase 50: Viewer Role — 2/2 plans — completed 2026-06-22
+- [x] Phase 51: Cup Penalty Shootouts — 6/6 plans — completed 2026-06-23
+- [x] Phase 52: Full-Roster Cards & Direct Player Route — 3/3 plans — completed 2026-06-23
 
----
+**Goal:** Open the app to a read-only viewer, decide cup knockout ties by penalty shootout, and make /cards represent the full active roster with direct access to any player's card.
+**Requirements shipped:** VIEW-01, VIEW-02, VIEW-03, VIEW-04, VIEW-05, CUP-01, CUP-02, CUP-03, CUP-04, CARD-01, CARD-02, CARD-03, CARD-04, CARD-05
 
-## Phase Details
+See `.planning/milestones/v3.0-phases/` for full phase details and `.planning/milestones/v3.0-ROADMAP.md` for the archived roadmap.
 
-### Phase 50: Viewer Role
-**Goal**: Anyone with viewer credentials can browse all manager screens and data but cannot modify anything — writes are blocked at both the UI and the API.
-**Depends on**: Nothing (extends existing Spring Security InMemoryUserDetailsManager pattern)
-**Requirements**: VIEW-01, VIEW-02, VIEW-03, VIEW-04, VIEW-05
-**Success Criteria** (what must be TRUE):
-  1. A viewer can log in with separate env-var credentials and land on the manager UI
-  2. A logged-in viewer sees the same roster, tournament, match, stats, import, and cards data as the manager
-  3. A viewer sees no add, edit, delete, deactivate, reactivate, or import buttons anywhere in the app
-  4. Any direct write API call (POST/PUT/PATCH/DELETE) attempted as a viewer returns HTTP 403
-  5. The viewer sees a visible read-only indicator confirming their access level
-**Plans**: 2 plans
-- [x] 50-01-PLAN.md — Backend: optional viewer account, method/role authz matchers (writes + /api/import MANAGER-only), role on /api/auth/me, MockMvc 403/200 authorization test (VIEW-01, VIEW-04, VIEW-02)
-- [x] 50-02-PLAN.md — Frontend: role on AuthUser/AuthContext, useCanWrite gate, hide all write controls + Import nav/route, Read-only nav badge (VIEW-03, VIEW-05, VIEW-02)
-**UI hint**: yes
-
-### Phase 51: Cup Penalty Shootouts
-**Goal**: Managers can record penalty shootout scores on tied cup knockout matches, and the winner is derived from the shootout result and shown throughout the app.
-**Depends on**: Nothing (independent of Phase 50 and Phase 52)
-**Requirements**: CUP-01, CUP-02, CUP-03, CUP-04
-**Success Criteria** (what must be TRUE):
-  1. On a tied cup knockout match, the manager sees a penalty score entry field (home/away); this field does not appear on league matches or non-tied matches
-  2. When a penalty score is saved on a tied match, the match no longer shows "Draw" — a winner is displayed
-  3. The cup bracket shows the penalty shootout result and visually advances or marks the penalty winner
-  4. Match list and match detail views display the penalty score alongside the regulation score for shootout-decided matches
-**Plans**: 4 plans
-- [x] 51-01-PLAN.md — Backend: V12 penalty columns (matches + external_matches), entity/DTO fields, penalty-aware deriveResult + computeResult, updateScore equal-penalty validation, IT (CUP-01, CUP-02, CUP-04)
-- [x] 51-02-PLAN.md — Backend bracket: penalty fields on bracket/external DTOs, our-match for/against → home/away mapping, external-match persistence, viewer-403 authz test (CUP-03)
-- [x] 51-03-PLAN.md — Frontend: penalty types, live-on-tie penalty entry on score form, 2 (4) – 2 (3) notation on detail/table/player-history (CUP-01, CUP-04)
-- [x] 51-04-PLAN.md — Frontend bracket: penalty-aware winner highlight, bracket notation, external add/edit penalty inputs (CUP-03, CUP-04)
-**UI hint**: yes
-
-### Phase 52: Full-Roster Cards & Direct Player Route
-**Goal**: The /cards grid represents the full active roster (including zero-data players) and any player's card is directly accessible by id — even after deactivation.
-**Depends on**: Nothing (independent of Phase 50 and Phase 51)
-**Requirements**: CARD-01, CARD-02, CARD-03, CARD-04, CARD-05
-**Success Criteria** (what must be TRUE):
-  1. The /cards grid shows a card for every active roster player, even players with no stats for the selected filter (they render as a zero/empty-state card)
-  2. Deactivated players do not appear in the /cards grid
-  3. A manager can open /players/:id for a deactivated player and see their card (no 404 or redirect)
-  4. The external token link /players/:id?token=... for a deactivated player still resolves — previously shared links keep working after deactivation
-**Plans**: 3 plans
-- [x] 52-01-PLAN.md — Frontend card: empty-state cue (hasNoStats dim + "No stats for this selection") + showDeactivated prop & card-surface badge (CARD-02, CARD-04)
-- [x] 52-02-PLAN.md — PlayerDetailPage manager-only Deactivated badge (gated on playerQuery.data.active) + CardsPage full-active-roster verify (CARD-01, CARD-03, CARD-04)
-- [x] 52-03-PLAN.md — Backend verify (no active filter on by-id/token paths) + regression IT: deactivated player resolves via manager by-id and token (CARD-04, CARD-05)
-**UI hint**: yes
+</details>
 
 ---
 
@@ -394,8 +352,8 @@ See `.planning/milestones/v2.9-phases/` for full phase details and `.planning/mi
 | 47 — Cloud Run Cost: Scenario D & Experiment Appendix | 1/1 | ✅ Complete | 2026-06-18 |
 | 48 — Railway → Local Postgres Migration | 1/1 | ✅ Complete | 2026-06-18 |
 | 49 — Default Date-Descending Table Sort | 1/1 | ✅ Complete | 2026-06-19 |
-| 50 — Viewer Role | 2/2 | Complete    | 2026-06-23 |
-| 51 — Cup Penalty Shootouts | 6/6 | Complete    | 2026-06-23 |
+| 50 — Viewer Role | 2/2 | ✅ Complete | 2026-06-23 |
+| 51 — Cup Penalty Shootouts | 6/6 | ✅ Complete | 2026-06-23 |
 | 52 — Full-Roster Cards & Direct Player Route | 3/3 | ✅ Complete | 2026-06-23 |
 
 ---
@@ -418,3 +376,4 @@ See `.planning/milestones/v2.9-phases/` for full phase details and `.planning/mi
 *v2.7 archived: 2026-06-12*
 *v2.8 archived: 2026-06-17*
 *v2.9 archived: 2026-06-19*
+*v3.0 archived: 2026-06-23*

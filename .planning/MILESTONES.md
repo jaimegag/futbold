@@ -1,5 +1,19 @@
 # Milestones
 
+## v3.0 Viewer Access & Cup Penalties (Shipped: 2026-06-23)
+
+**Phases completed:** 3 phases, 11 plans, 14 tasks
+
+**Key accomplishments:**
+
+- Read-only **viewer role**: optional env-configured viewer account with a Spring Security role, write endpoints (POST/PUT/PATCH/DELETE) + `/api/import` restricted to MANAGER (HTTP 403 for viewers), `useCanWrite` gate threading through the frontend to hide every add/edit/delete/deactivate/reactivate/import control, and a "Read-only" nav badge — Phase 50 (VIEW-01–05)
+- **Cup penalty shootouts**: V12 penalty columns on matches + external_matches, penalty-aware result derivation (no more "Draw" on a decided knockout), live-on-tie penalty entry with Zod both-or-neither/must-differ validation, and "2 (4) – 2 (3)" notation across match detail, match table, player history, and the cup bracket with winner highlighting — Phase 51 (CUP-01–04)
+- **Full-roster cards & direct player route**: `/cards` renders every active player including zero-data players (distinct dimmed "No stats for this selection" empty-state cue, distinguished from a real 0), deactivated players excluded from the grid, a manager-only "Deactivated" badge on the detail/card, and direct `/players/:id` access for deactivated players via both manager session and external token link — locked by a backend regression IT — Phase 52 (CARD-01–05)
+
+**Quality gates:** all 3 phases verified (goal-backward), UAT-passed, and security-audited (`threats_open: 0`). Frontend lint+test+build and backend `mvn -B test` green throughout.
+
+---
+
 ## v2.9 Ops Docs & Local DB Migration (Shipped: 2026-06-19)
 
 **Phases completed:** 3 phases, 3 plans

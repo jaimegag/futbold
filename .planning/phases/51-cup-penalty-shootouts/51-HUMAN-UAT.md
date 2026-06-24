@@ -1,5 +1,5 @@
 ---
-status: resolved
+status: complete
 phase: 51-cup-penalty-shootouts
 source: [51-VERIFICATION.md]
 started: 2026-06-23
@@ -36,9 +36,9 @@ result: superseded — re-tested and passed in 51-UAT.md (5/5, 2026-06-23)
 ## Summary
 
 total: 5
-passed: 0
+passed: 5
 issues: 0
-pending: 5
+pending: 0
 skipped: 0
 blocked: 0
 

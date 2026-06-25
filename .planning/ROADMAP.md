@@ -303,7 +303,7 @@ See `.planning/milestones/v3.0-phases/` for full phase details and `.planning/mi
 <summary>v3.1 Deployment Doc Fixes (Phases 53–54) — IN PROGRESS</summary>
 
 - [x] **Phase 53: Viewer Account Documentation & Pipeline Wiring** — Document opt-in viewer env vars across all deployment surfaces and wire them into the Cloud Run deploy pipeline (completed 2026-06-25)
-- [ ] **Phase 54: Cloud Run Cost Doc Corrections** — Fix scenario ordering and GCP Console step accuracy in docs/CLOUD-RUN-COST.md
+- [x] **Phase 54: Cloud Run Cost Doc Corrections** — Fix scenario ordering and GCP Console step accuracy in docs/CLOUD-RUN-COST.md (completed 2026-06-25)
 
 ## Phase Details
 
@@ -328,7 +328,7 @@ See `.planning/milestones/v3.0-phases/` for full phase details and `.planning/mi
   1. Reading `docs/CLOUD-RUN-COST.md` top-to-bottom, the scenarios appear in order A, B, C, D with no out-of-order sections; all section numbers and cross-references are internally consistent
   2. The "Enable warm (GCP Console)" steps no longer mention "CPU allocation and pricing"; the steps reference the "Startup CPU boost" checkbox as the actual UI control for that section
 **Plans**: 1 plan
-  - [ ] 54-01-PLAN.md — Reorder scenarios to A->B->C->D, fix GCP Console step 5 + Scenario B variant note, correct §8 flag block to Scenario D
+  - [x] 54-01-PLAN.md — Reorder scenarios to A->B->C->D, fix GCP Console step 5 + Scenario B variant note, correct §8 flag block to Scenario D
 
 </details>
 
@@ -392,7 +392,7 @@ See `.planning/milestones/v3.0-phases/` for full phase details and `.planning/mi
 | 51 — Cup Penalty Shootouts | 6/6 | ✅ Complete | 2026-06-23 |
 | 52 — Full-Roster Cards & Direct Player Route | 3/3 | ✅ Complete | 2026-06-23 |
 | 53 — Viewer Account Documentation & Pipeline Wiring | 1/1 | Complete    | 2026-06-25 |
-| 54 — Cloud Run Cost Doc Corrections | 0/1 | Not started | - |
+| 54 — Cloud Run Cost Doc Corrections | 1/1 | Complete   | 2026-06-25 |
 
 ---
 *Roadmap created: 2026-02-27*

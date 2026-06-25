@@ -20,8 +20,8 @@ Requirements for milestone v3.1. Each maps to a roadmap phase.
 
 ### Cloud Run Cost Doc
 
-- [ ] **COST-01**: `docs/CLOUD-RUN-COST.md` presents the scenarios in order A → B → C → D (Scenario C currently appears after Scenario D); section numbers, headings, and any cross-references are updated to stay consistent
-- [ ] **COST-02**: The "Enable warm (GCP Console)" steps in `docs/CLOUD-RUN-COST.md` no longer reference a nonexistent "CPU allocation and pricing" entry; they reflect the actual UI where the only relevant control in that area is the "Startup CPU boost" checkbox, while preserving the intent (measure Scenario D warm+throttled, not Scenario B always-allocated)
+- [x] **COST-01**: `docs/CLOUD-RUN-COST.md` presents the scenarios in order A → B → C → D (Scenario C currently appears after Scenario D); section numbers, headings, and any cross-references are updated to stay consistent
+- [x] **COST-02**: The "Enable warm (GCP Console)" steps in `docs/CLOUD-RUN-COST.md` no longer reference a nonexistent "CPU allocation and pricing" entry; they reflect the actual UI where the only relevant control in that area is the "Startup CPU boost" checkbox, while preserving the intent (measure Scenario D warm+throttled, not Scenario B always-allocated)
 
 ## v2 Requirements
 
@@ -46,8 +46,8 @@ Which phases cover which requirements. Populated during roadmap creation.
 | VDOC-03 | Phase 53 | Complete |
 | VDOC-04 | Phase 53 | Complete |
 | PIPE-01 | Phase 53 | Complete |
-| COST-01 | Phase 54 | Pending |
-| COST-02 | Phase 54 | Pending |
+| COST-01 | Phase 54 | Complete |
+| COST-02 | Phase 54 | Complete |
 
 **Coverage:**
 - v1 requirements: 7 total

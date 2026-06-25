@@ -114,11 +114,34 @@ Required secrets:
 | `ALLOWED_ORIGIN` | Frontend custom domain (e.g. `https://<your-frontend-domain>`) |
 | `MANAGER_USERNAME` | Manager login username |
 | `MANAGER_PASSWORD` | Manager login password (plaintext, stored as `{noop}`-prefixed via Spring Security) |
+| `VIEWER_USERNAME` | Optional read-only viewer login username (omit to disable viewer access entirely — no viewer account is created) |
+| `VIEWER_PASSWORD` | Optional read-only viewer login password (plaintext, `{noop}`-prefixed; omit to disable viewer access entirely — no viewer account is created) |
 | `R2_ACCOUNT_ID` | Cloudflare R2 account ID (optional; see `docs/CLOUDFLARE-R2-SETUP.md`) |
 | `R2_ACCESS_KEY_ID` | Cloudflare R2 access key (optional) |
 | `R2_SECRET_ACCESS_KEY` | Cloudflare R2 secret key (optional) |
 | `R2_BUCKET_NAME` | Cloudflare R2 bucket name (optional) |
 | `R2_PUBLIC_URL` | Cloudflare R2 public base URL (optional) |
+
+#### Enable viewer access (required before deploy — both secrets must exist)
+
+The deploy script references `VIEWER_USERNAME:latest` and `VIEWER_PASSWORD:latest` in `--set-secrets`. A `:latest` reference to a secret that does not yet exist in Secret Manager **fails the deploy** — both secrets must be created before the first deploy after this change, even if you do not intend to create a viewer account.
+
+If you want to enable the optional read-only viewer account, create the secrets with your chosen credentials:
+
+```bash
+gcloud secrets create VIEWER_USERNAME \
+  --replication-policy=automatic \
+  --project="${PROJECT_ID}"
+
+gcloud secrets create VIEWER_PASSWORD \
+  --replication-policy=automatic \
+  --project="${PROJECT_ID}"
+
+echo -n '<viewer-username>' | gcloud secrets versions add VIEWER_USERNAME --data-file=-
+echo -n '<viewer-password>' | gcloud secrets versions add VIEWER_PASSWORD --data-file=-
+```
+
+If you do not want a viewer account (opt-out), you must still create the secrets — supply placeholder values (e.g. a random string). The viewer account is activated only when both `VIEWER_USERNAME` and `VIEWER_PASSWORD` are non-blank; a placeholder value that you never share keeps the viewer account inactive while satisfying the `:latest` reference.
 
 > **Version pin:** The deploy script reads `DATABASE_JDBC_URL` pinned to version `:1` (`DATABASE_JDBC_URL=DATABASE_JDBC_URL:1`). If you need to rotate the database password (see Part C-1), the new secret version number must be updated in `scripts/deploy-cloudrun.sh` and `.github/workflows/ci-cloudrun.yml`.
 

@@ -2,10 +2,10 @@
 gsd_state_version: 1.0
 milestone: v3.1
 milestone_name: Deployment Doc Fixes
-status: milestone_complete
-stopped_at: Milestone complete (Phase 54 was final phase)
-last_updated: 2026-06-25T13:40:19.902Z
-last_activity: 2026-06-25
+status: Awaiting next milestone
+stopped_at: Phase 54 context gathered
+last_updated: "2026-06-25T15:12:55.433Z"
+last_activity: 2026-06-25 — Milestone v3.1 completed and archived
 progress:
   total_phases: 2
   completed_phases: 2
@@ -27,12 +27,10 @@ See: .planning/PROJECT.md (updated 2026-06-24)
 
 ## Current Position
 
-Phase: 54
-Plan: Not started
-Status: Milestone complete
-Last activity: 2026-06-25
-
-Progress: [██████████] 100%
+Phase: Milestone v3.1 complete
+Plan: —
+Status: Awaiting next milestone
+Last activity: 2026-06-25 — Milestone v3.1 completed and archived
 
 ## Open Blockers
 
@@ -75,4 +73,4 @@ Resume with: /gsd-plan-phase 53
 
 ## Operator Next Steps
 
-- Plan Phase 53: /gsd-plan-phase 53
+- Start the next milestone with /gsd-new-milestone

@@ -1,6 +1,6 @@
 # Roadmap: Futbold
 
-**Updated:** 2026-06-24
+**Updated:** 2026-06-25
 
 ---
 
@@ -25,7 +25,7 @@
 - ✅ **v2.8 Filters & Cloud Ops Cleanup** — Phases 44–46 (shipped 2026-06-17)
 - ✅ **v2.9 Ops Docs & Local DB Migration** — Phases 47–49 (shipped 2026-06-19)
 - ✅ **v3.0 Viewer Access & Cup Penalties** — Phases 50–52 (shipped 2026-06-23)
-- **v3.1 Deployment Doc Fixes** — Phases 53–54 (in progress)
+- ✅ **v3.1 Deployment Doc Fixes** — Phases 53–54 (shipped 2026-06-25)
 
 ---
 
@@ -300,35 +300,12 @@ See `.planning/milestones/v3.0-phases/` for full phase details and `.planning/mi
 ---
 
 <details>
-<summary>v3.1 Deployment Doc Fixes (Phases 53–54) — IN PROGRESS</summary>
+<summary>✅ v3.1 Deployment Doc Fixes (Phases 53–54) — SHIPPED 2026-06-25</summary>
 
 - [x] **Phase 53: Viewer Account Documentation & Pipeline Wiring** — Document opt-in viewer env vars across all deployment surfaces and wire them into the Cloud Run deploy pipeline (completed 2026-06-25)
 - [x] **Phase 54: Cloud Run Cost Doc Corrections** — Fix scenario ordering and GCP Console step accuracy in docs/CLOUD-RUN-COST.md (completed 2026-06-25)
 
-## Phase Details
-
-### Phase 53: Viewer Account Documentation & Pipeline Wiring
-**Goal**: Every deployment surface documents the opt-in viewer account, and Cloud Run deploys wire it correctly so an operator can enable read-only viewer access without guesswork
-**Depends on**: Nothing (Phase 52 is complete; all surfaces are existing docs + two deploy files)
-**Requirements**: VDOC-01, VDOC-02, VDOC-03, VDOC-04, PIPE-01
-**Success Criteria** (what must be TRUE):
-  1. A developer reading `backend/README.md` finds `VIEWER_USERNAME` and `VIEWER_PASSWORD` listed as optional env vars with a note that the account activates only when both are set non-blank
-  2. A developer reading `docs/RAILWAY-SETUP.md` finds the viewer vars listed as optional alongside `MANAGER_USERNAME`/`MANAGER_PASSWORD` with the same opt-in note
-  3. A developer reading `docs/CLOUD-RUN-SETUP.md` finds the viewer secrets in the secrets table, explicit "create the GCP secret first" steps, and the caveat that a `:latest` reference to an absent secret fails the deploy
-  4. A developer reading `README.md` or `docker-compose.yml` discovers the optional viewer credentials for local/dev use
-  5. Running `scripts/deploy-cloudrun.sh` or triggering `ci-cloudrun.yml` includes `VIEWER_USERNAME` and `VIEWER_PASSWORD` in `--set-secrets` for the backend service
-**Plans**: 1 plan
-  - [x] 53-01-PLAN.md — Document opt-in viewer vars across Railway/local surfaces and wire VIEWER_* into the Cloud Run deploy pipeline + runbook prerequisite
-
-### Phase 54: Cloud Run Cost Doc Corrections
-**Goal**: `docs/CLOUD-RUN-COST.md` is accurate — scenarios appear in the logical A → B → C → D order and the GCP Console enable-warm steps match the actual UI
-**Depends on**: Nothing (independent of Phase 53; pure doc edit)
-**Requirements**: COST-01, COST-02
-**Success Criteria** (what must be TRUE):
-  1. Reading `docs/CLOUD-RUN-COST.md` top-to-bottom, the scenarios appear in order A, B, C, D with no out-of-order sections; all section numbers and cross-references are internally consistent
-  2. The "Enable warm (GCP Console)" steps no longer mention "CPU allocation and pricing"; the steps reference the "Startup CPU boost" checkbox as the actual UI control for that section
-**Plans**: 1 plan
-  - [x] 54-01-PLAN.md — Reorder scenarios to A->B->C->D, fix GCP Console step 5 + Scenario B variant note, correct §8 flag block to Scenario D
+See `.planning/milestones/v3.1-phases/` for full phase details and `.planning/milestones/v3.1-ROADMAP.md` for the archived roadmap.
 
 </details>
 
@@ -391,8 +368,8 @@ See `.planning/milestones/v3.0-phases/` for full phase details and `.planning/mi
 | 50 — Viewer Role | 2/2 | ✅ Complete | 2026-06-23 |
 | 51 — Cup Penalty Shootouts | 6/6 | ✅ Complete | 2026-06-23 |
 | 52 — Full-Roster Cards & Direct Player Route | 3/3 | ✅ Complete | 2026-06-23 |
-| 53 — Viewer Account Documentation & Pipeline Wiring | 1/1 | Complete    | 2026-06-25 |
-| 54 — Cloud Run Cost Doc Corrections | 1/1 | Complete    | 2026-06-25 |
+| 53 — Viewer Account Documentation & Pipeline Wiring | 1/1 | ✅ Complete | 2026-06-25 |
+| 54 — Cloud Run Cost Doc Corrections | 1/1 | ✅ Complete | 2026-06-25 |
 
 ---
 *Roadmap created: 2026-02-27*
@@ -415,4 +392,5 @@ See `.planning/milestones/v3.0-phases/` for full phase details and `.planning/mi
 *v2.8 archived: 2026-06-17*
 *v2.9 archived: 2026-06-19*
 *v3.0 archived: 2026-06-23*
+*v3.1 archived: 2026-06-25*
 *v3.1 started: 2026-06-24*

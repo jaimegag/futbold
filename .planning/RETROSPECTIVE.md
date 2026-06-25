@@ -4,6 +4,37 @@ Living retrospective — one section per milestone, cross-milestone trends at bo
 
 ---
 
+## Milestone: v3.1 — Deployment Doc Fixes
+
+**Shipped:** 2026-06-25
+**Phases:** 2 (53–54) | **Plans:** 2
+
+### What Was Built
+- Phase 53: opt-in `VIEWER_USERNAME`/`VIEWER_PASSWORD` documented across 7 surfaces and wired into the Cloud Run deploy pipeline (`--set-secrets`) with a "create the secret first" prerequisite.
+- Phase 54: `docs/CLOUD-RUN-COST.md` corrected — scenarios reordered A→B→C→D, GCP Console steps point at the real "Startup CPU boost" checkbox, and the §8 flag block reflects Scenario D semantics.
+
+### What Worked
+- Tight, well-fenced CONTEXT.md (exact line anchors + locked decisions D-01..D-04) made Phase 54 a clean single-plan, single-wave execution — no replanning, plan-checker passed first iteration, verifier passed 8/8 first try.
+- Running the code-review gate even on a doc-only phase caught a real contradiction (CR-01: intro line still pinned always-warm to `--no-cpu-throttling`), which was fixed before verification rather than shipping stale.
+- The milestone audit's cross-phase check earned its keep: it confirmed Phase 54's factual claims about the deploy files still held after Phase 53's `--set-secrets` edits.
+
+### What Was Inefficient
+- The UI-SPEC gate false-positived on Phase 54 ("UI" matched the GCP *Console* UI in the doc, not app frontend) — required orchestrator judgment to skip.
+- `milestone.complete` extracted empty accomplishments ("One-liner:") — the SUMMARY one-liner field wasn't parsed; MILESTONES.md entry was filled in manually.
+- SUMMARY `requirements_completed` frontmatter was empty `[]` for both phases, forcing the audit to rely on VERIFICATION.md + traceability table instead of the 3-source cross-reference as designed.
+
+### Patterns Established
+- For doc-only phases: UAT = read the file and confirm observable facts; "threats_open: 0" via the plan-time threat-model short-circuit (no auditor spawn needed).
+
+### Key Lessons
+- Even documentation milestones benefit from the full gate chain (review → verify → secure → audit) — the gates are cheap on a doc phase and the review gate caught a genuine accuracy bug.
+
+### Cost Observations
+- Model mix: planner opus, executor/checker/verifier/auditor sonnet.
+- Small milestone: 2 doc-only phases, ~12 commits total.
+
+---
+
 ## Milestone: v3.0 — Viewer Access & Cup Penalties
 
 **Shipped:** 2026-06-23

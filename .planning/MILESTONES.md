@@ -1,5 +1,20 @@
 # Milestones
 
+## v3.1 Deployment Doc Fixes (Shipped: 2026-06-25)
+
+**Phases completed:** 2 phases (53–54), 2 plans
+
+**Delivered:** Corrected and completed the deployment documentation — made the opt-in read-only viewer account discoverable and enable-able across every deployment surface (and wired into the Cloud Run pipeline), and fixed the Cloud Run cost doc's scenario ordering and GCP Console accuracy.
+
+**Key accomplishments:**
+
+- Documented opt-in `VIEWER_USERNAME`/`VIEWER_PASSWORD` across 7 surfaces (4 docs/local + 3 Cloud Run) and wired both secrets into the Cloud Run deploy pipeline (`scripts/deploy-cloudrun.sh` + `ci-cloudrun.yml` `--set-secrets`) with a required "create the secret first" prerequisite. (Phase 53 — VDOC-01–04, PIPE-01)
+- Corrected `docs/CLOUD-RUN-COST.md` so scenarios read A→B→C→D, the GCP Console steps reference the real "Startup CPU boost" checkbox (not the nonexistent "CPU allocation and pricing" group), and the §8 flag block shows Scenario D flags (`--min-instances=1` + `--cpu-boost` retained, no `--no-cpu-throttling`). (Phase 54 — COST-01, COST-02)
+
+**Audit:** v3.1-MILESTONE-AUDIT.md — passed (7/7 requirements satisfied, cross-phase integration clean).
+
+---
+
 ## v3.0 Viewer Access & Cup Penalties (Shipped: 2026-06-23)
 
 **Phases completed:** 3 phases, 11 plans, 14 tasks

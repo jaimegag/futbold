@@ -10,27 +10,19 @@ A web application for a soccer team manager/coach to organize their team — man
 
 A manager can run their entire team — roster to results — in one place, with stats flowing in automatically from SubTime CSV exports and available to players without extra work.
 
-## Last Milestone: v3.0 Viewer Access & Cup Penalties — ✅ SHIPPED 2026-06-23
+## Last Milestone: v3.1 Deployment Doc Fixes — ✅ SHIPPED 2026-06-25
 
-**Goal (delivered):** Opened the app to a read-only viewer, let cup knockout ties be decided by penalty shootouts, and made /cards represent the full active roster with direct access to any player's card.
+**Goal (delivered):** Corrected and completed the deployment documentation — made the opt-in read-only viewer account discoverable and enable-able on both Railway and Cloud Run (and wired into the Cloud Run pipeline), and fixed the Cloud Run cost doc's scenario ordering and GCP Console accuracy.
 
 **Delivered:**
-- **Read-only viewer role** — optional env-var account (`VIEWER_USERNAME`/`VIEWER_PASSWORD`, `ROLE_VIEWER`); sees every manager screen but all writes are blocked at **both** the UI (single `useCanWrite()` gate hides every control; Import nav + `/import` route guarded) and the API (Spring Security method/role matchers → 403); "Read-only" nav badge; role on `/api/auth/me` — Phase 50 (VIEW-01–05)
-- **Cup penalty shootouts** — V12 penalty columns (matches + external_matches); penalty-aware result derivation (a decided knockout no longer shows "Draw"); live-on-tie penalty entry with Zod both-or-neither/must-differ validation; "2 (4) – 2 (3)" notation across match detail, table, player history, and the cup bracket with winner highlighting — Phase 51 (CUP-01–04)
-- **Full-roster /cards + direct card route** — `/cards` shows all **active** players (no-data players render as a distinct dimmed "No stats for this selection" empty-state card, separate from a real 0); deactivated players excluded from the grid; a manager-only "Deactivated" badge; direct `/players/:id` access for deactivated players via both manager session and external token link, locked by a backend regression IT — Phase 52 (CARD-01–05)
+- **Viewer account documentation + pipeline wiring** — opt-in `VIEWER_USERNAME`/`VIEWER_PASSWORD` documented across 7 surfaces (`backend/README.md`, `docs/RAILWAY-SETUP.md`, `docs/CLOUD-RUN-SETUP.md`, `README.md`, `docker-compose.yml`) and wired into the Cloud Run deploy pipeline (`scripts/deploy-cloudrun.sh` + `ci-cloudrun.yml` `--set-secrets`) with a documented "create the secret first" prerequisite — Phase 53 (VDOC-01–04, PIPE-01)
+- **Cloud Run cost doc corrections** — `docs/CLOUD-RUN-COST.md` scenarios reordered A → B → C → D; GCP Console steps corrected to the real "Startup CPU boost" checkbox (nonexistent "CPU allocation and pricing" group removed); §8 flag block + Scenario B variant note aligned to Scenario D semantics — Phase 54 (COST-01, COST-02)
 
-**Quality gates:** all 3 phases goal-backward verified, UAT-passed, and security-audited (`threats_open: 0`).
+**Quality gates:** both phases goal-backward verified, UAT-passed, and security-audited (`threats_open: 0`); milestone audit passed (7/7 requirements, cross-phase integration clean).
 
-## Current Milestone: v3.1 Deployment Doc Fixes
+## Current Milestone: (planning next — run `/gsd-new-milestone`)
 
-**Goal:** Correct and complete the deployment documentation — make the opt-in read-only viewer account discoverable and enable-able on both Railway and Cloud Run, and fix two inaccuracies in the Cloud Run cost doc.
-
-**Target features:**
-- Document the opt-in `VIEWER_USERNAME` / `VIEWER_PASSWORD` env vars (Phase 50 viewer role) across every deployment surface — `backend/README.md`, `docs/RAILWAY-SETUP.md`, `docs/CLOUD-RUN-SETUP.md`, `README.md`, `docker-compose.yml`
-- Wire the viewer secrets into the Cloud Run deploy pipeline (`scripts/deploy-cloudrun.sh` + `.github/workflows/ci-cloudrun.yml` `--set-secrets`), documenting the prerequisite that the GCP secrets must be created first (a `:latest` reference to an absent secret fails the deploy)
-- Fix `docs/CLOUD-RUN-COST.md`: reorder scenarios to A → B → C → D (Scenario C currently sits after Scenario D), and correct the "Enable warm (GCP Console)" steps — there is no "CPU allocation and pricing" entry in the current UI; the only control in that area is the "Startup CPU boost" checkbox
-
-**Key context:** The viewer account is **opt-in** — `SecurityConfig` registers it only when both env vars are non-blank, so production is not broken today; the gap is purely documentation/wiring. Carryover candidates not in this milestone: v2.9 deferred items (RUN-04 measured-cost experiment; sort-header keyboard/aria a11y WR-01; null-date sort ordering WR-03).
+**Carryover candidates / deferred items:** RUN-04 measured-cost live experiment (fill the `Measured — TBD` row in CLOUD-RUN-COST.md §7); sort-header keyboard/aria a11y (WR-01); null-date sort ordering (WR-03); optional README → backend/README → CLOUD-RUN-SETUP two-hop runbook indirection cleanup (v3.1 audit WARNING, pre-existing).
 
 ## Requirements
 
@@ -116,12 +108,13 @@ A manager can run their entire team — roster to results — in one place, with
 - ✓ Read-only viewer role: optional second env-var account (`VIEWER_USERNAME`/`VIEWER_PASSWORD`, `ROLE_VIEWER`) that browses all manager data screens but cannot modify anything — writes blocked at the API (Spring Security method/role matchers → 403) and hidden in the UI (single `useCanWrite()` gate); Import hidden + `/import` route-guarded; "Read-only" nav badge; role exposed on `/api/auth/me` — v3.0 Phase 50 (VIEW-01–05)
 - ✓ Cup penalty shootouts: penalty-score entry on tied cup knockout matches (live-on-tie reveal, Zod both-or-neither/must-differ validation), penalty-aware winner derivation (no "Draw" on a decided knockout), and "2 (4) – 2 (3)" notation across match detail, match table, player history, and the cup bracket with winner highlighting; V12 penalty columns on matches + external_matches — v3.0 Phase 51 (CUP-01–04)
 - ✓ Full-roster `/cards` + direct card route: grid shows every active player (no-data players render as a distinct dimmed "No stats for this selection" empty-state card, distinguished from a real 0), deactivated players excluded from the grid, manager-only "Deactivated" badge, and direct `/players/:id` access for deactivated players via both manager session and external token link (backend by-id/token paths carry no active filter; locked by a regression IT) — v3.0 Phase 52 (CARD-01–05)
+- ✓ Read-only viewer env vars (`VIEWER_USERNAME`/`VIEWER_PASSWORD`) documented as opt-in across all deployment surfaces (backend README, Railway + Cloud Run runbooks, root README, docker-compose) — v3.1 Phase 53 (VDOC-01–04)
+- ✓ Viewer secrets wired into the Cloud Run deploy pipeline (`scripts/deploy-cloudrun.sh` + `ci-cloudrun.yml` `--set-secrets`) with documented "create the secret first" prerequisite (a `:latest` reference to an absent secret fails the deploy) — v3.1 Phase 53 (PIPE-01)
 - ✓ `docs/CLOUD-RUN-COST.md` scenarios reordered to A → B → C → D (block swap, scenario letters unchanged), the GCP Console "Enable warm" steps corrected (no nonexistent "CPU allocation and pricing" group; "Startup CPU boost" noted as a cold-start accelerator, not a billing switch), and the §8 flag block + Scenario B variant note aligned to Scenario D semantics (`min-instances=1` with default `--cpu-throttling`) — v3.1 Phase 54 (COST-01, COST-02)
 
 ### Active
 
-- Read-only viewer env vars (`VIEWER_USERNAME`/`VIEWER_PASSWORD`) documented as opt-in across all deployment surfaces (backend README, Railway + Cloud Run runbooks, root README, docker-compose) — v3.1
-- Viewer secrets wired into the Cloud Run deploy pipeline (`--set-secrets`) with documented "create the secret first" prerequisite — v3.1
+- (none — v3.1 complete; next milestone goals TBD via `/gsd-new-milestone`)
 
 ### Out of Scope
 
@@ -262,7 +255,7 @@ A manager can run their entire team — roster to results — in one place, with
 | Deactivated badge gated on `playerQuery.data.active`, NOT `statsQuery.data.player.active` | The `PlayerViewDto.PlayerInfo` record carries no `active` field — the stats DTO can't drive the badge | ✓ Good — caught by pattern-mapper; the manager `Player` DTO is the correct source; v3.0 Phase 52 |
 | Token resolving for a deactivated player is accepted (by-design), not a vuln | Least-surprise for the link holder; deactivation is not a token-revocation mechanism this milestone; status never leaks to the public view (D-04) | — Accepted risk — documented in 52-SECURITY.md; v3.0 Phase 52 |
 
-## Current State: v3.1 in progress (Phase 54 complete 2026-06-25)
+## Current State: v3.1 complete (shipped 2026-06-25)
 
 **54 phases complete across v0.1–v3.1.**
 
@@ -313,4 +306,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-06-25 — Phase 54 complete (Cloud Run cost doc corrections) in v3.1 milestone.*
+*Last updated: 2026-06-25 — after v3.1 (Deployment Doc Fixes) milestone.*

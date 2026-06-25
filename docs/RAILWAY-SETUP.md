@@ -50,6 +50,8 @@ Status reference:
    - `ALLOWED_ORIGIN` — the custom frontend domain (e.g. `https://futbold.example.com`)
    - `MANAGER_USERNAME` — your chosen manager login username
    - `MANAGER_PASSWORD` — your chosen manager login password (plaintext; Spring Security will encode via `{noop}` wrapper per CLAUDE.md auth rules)
+   - `VIEWER_USERNAME` — optional read-only viewer login username (optional — leave both `VIEWER_USERNAME` and `VIEWER_PASSWORD` unset to disable read-only access entirely, no viewer account is created)
+   - `VIEWER_PASSWORD` — optional read-only viewer login password (plaintext, `{noop}`-encoded by Spring Security)
    - `SPRING_PROFILES_ACTIVE` — set to exactly `prod`
 4. Settings → Networking → Public Networking → add custom domain `api.<yourdomain>`, port `8080`. Railway will display a **CNAME record** and a **TXT record** — add both to your registrar's DNS config. The TXT record is used by Railway to verify domain ownership; the CNAME points the subdomain to Railway's edge. SSL is provisioned automatically once DNS propagates.
 5. Settings → Source → find the connected branch (e.g. `main`) → click **Disconnect** next to it. The service must no longer show a connected branch so Railway does NOT auto-deploy on push. GHA's `deploy` job will be the only trigger.

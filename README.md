@@ -116,7 +116,7 @@ The stack starts in order: Postgres → backend (port 8080) → frontend (port 8
 
 ### First Login
 
-The default manager credentials are `admin` / `admin`. To change them, set `MANAGER_USERNAME` and `MANAGER_PASSWORD` environment variables before starting (or edit `docker-compose.yml` for local use).
+The default manager credentials are `admin` / `admin`. To change them, set `MANAGER_USERNAME` and `MANAGER_PASSWORD` environment variables before starting (or edit `docker-compose.yml` for local use). An optional read-only viewer account can also be enabled by setting `VIEWER_USERNAME` and `VIEWER_PASSWORD` — if both are left unset, no viewer account is created.
 
 ## Deploy to Railway
 

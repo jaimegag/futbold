@@ -41,19 +41,19 @@ Which phases cover which requirements. Populated during roadmap creation.
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| VDOC-01 | TBD | Pending |
-| VDOC-02 | TBD | Pending |
-| VDOC-03 | TBD | Pending |
-| VDOC-04 | TBD | Pending |
-| PIPE-01 | TBD | Pending |
-| COST-01 | TBD | Pending |
-| COST-02 | TBD | Pending |
+| VDOC-01 | Phase 53 | Pending |
+| VDOC-02 | Phase 53 | Pending |
+| VDOC-03 | Phase 53 | Pending |
+| VDOC-04 | Phase 53 | Pending |
+| PIPE-01 | Phase 53 | Pending |
+| COST-01 | Phase 54 | Pending |
+| COST-02 | Phase 54 | Pending |
 
 **Coverage:**
 - v1 requirements: 7 total
-- Mapped to phases: 0 (roadmap pending)
-- Unmapped: 7 ⚠️
+- Mapped to phases: 7 (Phase 53: 5, Phase 54: 2)
+- Unmapped: 0 ✓
 
 ---
 *Requirements defined: 2026-06-24*
-*Last updated: 2026-06-24 after initial definition*
+*Last updated: 2026-06-24 — traceability filled after roadmap creation*

@@ -2,11 +2,11 @@
 gsd_state_version: 1.0
 milestone: v3.1
 milestone_name: Deployment Doc Fixes
-status: planning
-last_updated: "2026-06-25T02:40:46.467Z"
-last_activity: 2026-06-25
+status: active
+last_updated: "2026-06-24T00:00:00.000Z"
+last_activity: 2026-06-24
 progress:
-  total_phases: 0
+  total_phases: 2
   completed_phases: 0
   total_plans: 0
   completed_plans: 0
@@ -17,19 +17,21 @@ progress:
 
 ## Project Reference
 
-See: .planning/PROJECT.md (updated 2026-06-23)
+See: .planning/PROJECT.md (updated 2026-06-24)
 
 **Core value:** A manager can run their entire team — roster to results — in one place, with stats flowing in automatically from SubTime CSV exports and available to players without extra work.
-**Current focus:** Planning next milestone (run /gsd:new-milestone)
+**Current focus:** v3.1 Deployment Doc Fixes — Phase 53 (Viewer Account Documentation & Pipeline Wiring)
 
 ---
 
 ## Current Position
 
-Phase: Not started (defining requirements)
+Phase: 53 — Viewer Account Documentation & Pipeline Wiring
 Plan: —
-Status: Defining requirements
-Last activity: 2026-06-25 — Milestone v3.1 started
+Status: Not started (roadmap just created)
+Last activity: 2026-06-24 — v3.1 roadmap created (2 phases, 7 requirements)
+
+Progress: `[ ] Phase 53  [ ] Phase 54`
 
 ## Open Blockers
 
@@ -39,35 +41,37 @@ Last activity: 2026-06-25 — Milestone v3.1 started
 
 ## Accumulated Context
 
-### v3.0 Milestone Notes
+### v3.1 Milestone Notes
 
-- **Phase 50 (Viewer Role):** Extends existing `InMemoryUserDetailsManager` in `SecurityConfig` with a second account carrying `ROLE_VIEWER`. `GET /api/auth/me` must expose the role so the React `AuthContext` can gate write controls. All POST/PUT/PATCH/DELETE endpoints need a `hasRole('MANAGER')` guard in Spring Security (or equivalent `@PreAuthorize`). Frontend: `AuthContext` exposes role; all add/edit/delete/deactivate/reactivate/import action components check role before rendering. Both env vars (`VIEWER_USERNAME`, `VIEWER_PASSWORD`) follow the existing `MANAGER_USERNAME`/`MANAGER_PASSWORD` pattern.
-- **Phase 51 (Cup Penalty Shootouts):** The match model is single-team-centric (`goalsFor`/`goalsAgainst`, not home/away scores). Requires Flyway V12 migration — add `penalty_for` and `penalty_against` nullable integer columns to `matches`, AND penalty columns to `external_matches` (per the "both ours + external" bracket decision in 51-CONTEXT.md). Gate: tournament `format == CUP` AND `round != null` (all `CupRound` values are knockout; league/group matches have `round == null`). Winner derivation (on read, extends `MatchService.deriveResult`): if `goalsFor == goalsAgainst` (tied regulation) and both penalty values are set and unequal, winner is whichever scored more penalties; the result letter flips from "D" to "W"/"L". Penalty values must differ (a shootout always has a winner). Notation `{goalsFor}({penaltyFor}) — {goalsAgainst}({penaltyAgainst})` (e.g. `2 (4) – 2 (3)`) across match lists, detail, player views, and bracket; bracket winner-highlight must become penalty-aware. Penalty inputs live on the MatchDetailPage score form, revealed live when regulation is tied on a cup knockout. Penalty win counts as a W in aggregate stats. See `.planning/phases/51-cup-penalty-shootouts/51-CONTEXT.md` for full decisions.
-- **Phase 52 (Full-Roster Cards & Direct Player Route):** ⚠ CORRECTED 2026-06-23 (scout finding during discuss-phase) — most of CARD-01..05 is ALREADY implemented; this phase is verify + small UX gaps, not a rebuild. (1) `CardsPage` ALREADY fetches all players (`playersApi.getAll`) and renders a `PlayerTradingCard` per player after `.filter(p => p.active)` (CARD-01/03 satisfied — the earlier "fetches only players with stats" claim was wrong). `PlayerTradingCard` already degrades to `0`/`—` for no-data (no crash); the CARD-02 gap is purely a distinct empty-state cue ("No stats for this selection" + dimmed block). (2) `/players/:id` (manager) and `/players/:id?token=` (public) ALREADY resolve deactivated players — `PlayerService.findById`/`findOrThrow` has no active filter, and `PlayerViewInterceptor` checks token+expiry but not active. CARD-04 adds a manager-only "Deactivated" badge (gated by viewer context — hidden on the public token view per CARD-05). Keep `findById`/interceptor free of active filtering; grid exclusion stays client-side. VERIFY `PlayerViewService` NOT_FOUND throws are id-not-found, not active-filtering. See `.planning/phases/52-full-roster-cards-direct-player-route/52-CONTEXT.md` for full decisions.
-- **Flyway migration count:** V1–V11 applied; next is V12 (penalty columns, Phase 51).
-- **Testing gates:** All phases touch `frontend/` — must run `cd frontend && npm run lint && npm run test && npm run build`. Phase 50 and 51 touch backend — must run `cd backend && mvn -B test`.
-- **Player view route:** `/players/:id?token=` (NOT the stale `/p/:token` referenced in some older CLAUDE.md notes).
+- **Phase 53 (Viewer Docs & Pipeline):** Pure documentation + two deploy files. Touch these files: `backend/README.md`, `docs/RAILWAY-SETUP.md`, `docs/CLOUD-RUN-SETUP.md`, `README.md`, `docker-compose.yml`, `scripts/deploy-cloudrun.sh`, `.github/workflows/ci-cloudrun.yml`. Viewer account is opt-in — docs must frame it as optional (activates only when BOTH `VIEWER_USERNAME` and `VIEWER_PASSWORD` are set non-blank). PIPE-01 consequence: adding `VIEWER_USERNAME`/`VIEWER_PASSWORD` to `--set-secrets` will fail the Cloud Run deploy if the GCP secrets do not exist — the "create the secret first" prerequisite must be documented in `docs/CLOUD-RUN-SETUP.md`. No frontend or backend application code changes; no tests to run.
+- **Phase 54 (Cost Doc Corrections):** Edit `docs/CLOUD-RUN-COST.md` only. Two fixes: (1) reorder scenarios so they appear A → B → C → D (Scenario C is currently after Scenario D); update any section numbers and cross-references to stay consistent. (2) Replace the "CPU allocation and pricing" UI reference in the "Enable warm (GCP Console)" steps with the actual control: the "Startup CPU boost" checkbox. No other content changes — do not revise cost numbers or add new content.
+- **No application code changes in this milestone.** No Flyway migrations. No frontend build/test gate needed (no frontend/ touched). No backend mvn test needed (no backend/ touched).
+
+### v3.0 Milestone Notes (carried forward for reference)
+
+- Phase 50 shipped: read-only viewer role — optional env-var account (`VIEWER_USERNAME`/`VIEWER_PASSWORD`, `ROLE_VIEWER`) registered in `SecurityConfig` only when both vars are non-blank. Viewer sees all manager data screens but writes are blocked at the API (Spring Security → 403) and hidden in the UI via `useCanWrite()`. "Read-only" nav badge. Role exposed on `/api/auth/me`.
+- Phase 51 shipped: cup penalty shootouts — V12 penalty columns on matches + external_matches; penalty-aware result derivation; live-on-tie penalty entry; "2 (4) – 2 (3)" notation; bracket winner highlighting. **12 Flyway migrations applied (V1–V12); next migration is V13.**
+- Phase 52 shipped: `/cards` renders full active roster including zero-data players (distinct dimmed empty-state); deactivated players excluded from grid; manager-only "Deactivated" badge; direct `/players/:id` access for deactivated players via both session and token.
 
 ### Carried Forward from v2.9
 
 - App deployed to Railway (primary) and GCP Cloud Run (alternative) with custom domains on both
 - Cloud Run: backend at api.riverbendfc.futbold.example-project-000000.co, frontend at riverbendfc.futbold.example-project-000000.co
 - ci-cloudrun.yml: workflow_dispatch only (not push-triggered — independent of Railway ci.yml)
-- 11 Flyway migrations applied (V1–V11); next migration is V12
-- Multi-select stats (v2.8 Phase 44): /api/stats + /api/stats/position-breakdown + player-view endpoints accept repeated tournamentIds/seasons params; per-player weighted %Min via denominatorByPlayer map; JPQL list null-guard ':param IS NULL OR ... IN :param' pattern.
-- Ops docs (v2.8): docs/CLOUD-RUN-SETUP.md (standalone GCP runbook) and docs/CLOUD-RUN-COST.md (scale-to-zero retained; Scenario D added in v2.9).
-- scripts/db-export.sh + scripts/db-import-cloudsql.sh + scripts/db-import-local.sh (three ops scripts as of Phase 48).
-- Player photos persist via Cloudflare R2; local dev falls back to filesystem.
-- (Full per-phase decision log archived in milestones/v2.9-phases/ and MILESTONES.md.)
+- 12 Flyway migrations applied (V1–V12); next migration is V13
+- Multi-select stats (v2.8 Phase 44): /api/stats + /api/stats/position-breakdown + player-view endpoints accept repeated tournamentIds/seasons params
+- Ops docs: docs/CLOUD-RUN-SETUP.md (standalone GCP runbook) and docs/CLOUD-RUN-COST.md (scale-to-zero retained; Scenario D added in v2.9)
+- scripts/db-export.sh + scripts/db-import-cloudsql.sh + scripts/db-import-local.sh (three ops scripts)
+- Player photos persist via Cloudflare R2; local dev falls back to filesystem
 
 ---
 
 ## Session Continuity
 
-Last session: 2026-06-23T23:17:56.631Z
-Stopped at: Phase 52 UI-SPEC approved
-Resume with: /gsd-plan-phase 50
+Last session: 2026-06-24 — v3.1 roadmap created
+Stopped at: Roadmap creation complete; no phases planned yet
+Resume with: /gsd-plan-phase 53
 
 ## Operator Next Steps
 
-- Start the next milestone with /gsd-new-milestone
+- Plan Phase 53: /gsd-plan-phase 53

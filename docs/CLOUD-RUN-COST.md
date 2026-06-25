@@ -92,7 +92,21 @@ With `--no-cpu-throttling` and `--min-instances=1`: one instance runs 24/7. CPU 
 
 ---
 
-## 6. Scenario D — min-instances=1, Request-Based (Warm + Throttled)
+## 6. Scenario C — Frontend Always-Warm (Reference Only — NOT Applied)
+
+Frontend config: 1 vCPU, 128 Mi RAM, static nginx server. This scenario is included for completeness (per D-07) and is **not applied** — nginx static cold starts are sub-second, so always-warm adds little value for the frontend.
+
+| Dimension | Monthly Usage | Free Tier (instance-based) | Billable | Rate | Cost |
+|-----------|--------------|---------------------------|---------|------|------|
+| vCPU-seconds | 2,628,000 vCPU-sec (2,628,000 × 1 vCPU) | 240,000 | 2,388,000 | $0.000018 | $42.98 |
+| GiB-seconds | 328,500 GiB-sec (2,628,000 × 0.125 GiB) | 450,000 | 0 | $0.0000020 | $0.00 |
+| **Total** | | | | | **~$43.00/mo** |
+
+The ~$43.00/mo frontend always-warm cost is not applied. Both deploy files keep the frontend at `--min-instances=0`.
+
+---
+
+## 7. Scenario D — min-instances=1, Request-Based (Warm + Throttled)
 
 With `--min-instances=1` and the **default `--cpu-throttling`**: one instance stays alive 24/7 (no JVM/Spring cold start on inbound requests → good request latency), but CPU is throttled to approximately zero between requests. Billing remains request-based, so the expensive always-allocated CPU charge from Scenario B does not apply. This makes Scenario D materially cheaper than Scenario B (~$44.71/mo) and not free like Scenario A — a middle path.
 
@@ -116,20 +130,6 @@ With `--min-instances=1` and the **default `--cpu-throttling`**: one instance st
 | Measured Result | Experiment Start | Experiment End |
 |-----------------|-----------------|----------------|
 | **Measured — TBD** | _(fill in after experiment)_ | _(fill in after experiment)_ |
-
----
-
-## 7. Scenario C — Frontend Always-Warm (Reference Only — NOT Applied)
-
-Frontend config: 1 vCPU, 128 Mi RAM, static nginx server. This scenario is included for completeness (per D-07) and is **not applied** — nginx static cold starts are sub-second, so always-warm adds little value for the frontend.
-
-| Dimension | Monthly Usage | Free Tier (instance-based) | Billable | Rate | Cost |
-|-----------|--------------|---------------------------|---------|------|------|
-| vCPU-seconds | 2,628,000 vCPU-sec (2,628,000 × 1 vCPU) | 240,000 | 2,388,000 | $0.000018 | $42.98 |
-| GiB-seconds | 328,500 GiB-sec (2,628,000 × 0.125 GiB) | 450,000 | 0 | $0.0000020 | $0.00 |
-| **Total** | | | | | **~$43.00/mo** |
-
-The ~$43.00/mo frontend always-warm cost is not applied. Both deploy files keep the frontend at `--min-instances=0`.
 
 ---
 
@@ -171,7 +171,7 @@ All other settings remain unchanged: the explicit flags `--memory=512Mi` and `--
 
 ## Appendix: Temporary Always-Warm Experiment (Scenario D)
 
-This appendix is a practical runbook for running a short live experiment to measure the real Scenario D cost before making any permanent change to the deploy files. The goal is to capture an actual GCP bill delta for `futbold-backend` running with `min-instances=1` and the default `--cpu-throttling`, then fill in the "Measured — TBD" row in §6.
+This appendix is a practical runbook for running a short live experiment to measure the real Scenario D cost before making any permanent change to the deploy files. The goal is to capture an actual GCP bill delta for `futbold-backend` running with `min-instances=1` and the default `--cpu-throttling`, then fill in the "Measured — TBD" row in §7.
 
 ### Enable warm (GCP Console)
 

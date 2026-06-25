@@ -21,9 +21,16 @@ A manager can run their entire team — roster to results — in one place, with
 
 **Quality gates:** all 3 phases goal-backward verified, UAT-passed, and security-audited (`threats_open: 0`).
 
-## Next Milestone: TBD
+## Current Milestone: v3.1 Deployment Doc Fixes
 
-Not yet defined. Run `/gsd:new-milestone` to scope the next version (questioning → research → requirements → roadmap). Carryover candidates: v2.9 deferred items (RUN-04 measured-cost experiment; sort-header keyboard/aria a11y WR-01; null-date sort ordering WR-03).
+**Goal:** Correct and complete the deployment documentation — make the opt-in read-only viewer account discoverable and enable-able on both Railway and Cloud Run, and fix two inaccuracies in the Cloud Run cost doc.
+
+**Target features:**
+- Document the opt-in `VIEWER_USERNAME` / `VIEWER_PASSWORD` env vars (Phase 50 viewer role) across every deployment surface — `backend/README.md`, `docs/RAILWAY-SETUP.md`, `docs/CLOUD-RUN-SETUP.md`, `README.md`, `docker-compose.yml`
+- Wire the viewer secrets into the Cloud Run deploy pipeline (`scripts/deploy-cloudrun.sh` + `.github/workflows/ci-cloudrun.yml` `--set-secrets`), documenting the prerequisite that the GCP secrets must be created first (a `:latest` reference to an absent secret fails the deploy)
+- Fix `docs/CLOUD-RUN-COST.md`: reorder scenarios to A → B → C → D (Scenario C currently sits after Scenario D), and correct the "Enable warm (GCP Console)" steps — there is no "CPU allocation and pricing" entry in the current UI; the only control in that area is the "Startup CPU boost" checkbox
+
+**Key context:** The viewer account is **opt-in** — `SecurityConfig` registers it only when both env vars are non-blank, so production is not broken today; the gap is purely documentation/wiring. Carryover candidates not in this milestone: v2.9 deferred items (RUN-04 measured-cost experiment; sort-header keyboard/aria a11y WR-01; null-date sort ordering WR-03).
 
 ## Requirements
 
@@ -112,7 +119,9 @@ Not yet defined. Run `/gsd:new-milestone` to scope the next version (questioning
 
 ### Active
 
-(None — v3.0 shipped. Define the next milestone via `/gsd:new-milestone`.)
+- Read-only viewer env vars (`VIEWER_USERNAME`/`VIEWER_PASSWORD`) documented as opt-in across all deployment surfaces (backend README, Railway + Cloud Run runbooks, root README, docker-compose) — v3.1
+- Viewer secrets wired into the Cloud Run deploy pipeline (`--set-secrets`) with documented "create the secret first" prerequisite — v3.1
+- `docs/CLOUD-RUN-COST.md` scenarios ordered A → B → C → D and the always-warm-experiment Console steps corrected to match the actual GCP UI — v3.1
 
 ### Out of Scope
 
@@ -303,4 +312,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-06-23 after v3.0 milestone (Viewer Access & Cup Penalties — Phases 50–52). Next: define v3.1/v4.0 via /gsd:new-milestone.*
+*Last updated: 2026-06-24 — started v3.1 milestone (Deployment Doc Fixes).*

@@ -1,6 +1,6 @@
 # Cloud Run Cost Analysis
 
-This document provides a monthly cost re-estimate for the `futbold-backend` Cloud Run service, comparing scale-to-zero (`min-instances=0`, current config) against always-warm (`min-instances=1` with `--no-cpu-throttling`), broken down by billing dimension. It records the resulting decision and rationale so the scale-to-zero choice is not relitigated in future ops work.
+This document provides a monthly cost re-estimate for the `futbold-backend` Cloud Run service, comparing scale-to-zero (`min-instances=0`, current config) against always-warm (`min-instances=1`, under both the default request-based `--cpu-throttling` and the instance-based `--no-cpu-throttling` billing modes), broken down by billing dimension. It records the resulting decision and rationale so the scale-to-zero choice is not relitigated in future ops work.
 
 **Last updated:** 2026-06-18
 **Service:** futbold-backend (us-central1)

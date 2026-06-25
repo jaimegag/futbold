@@ -181,7 +181,7 @@ This appendix is a practical runbook for running a short live experiment to meas
 2. Select **futbold-backend**.
 3. Click **Edit & deploy new revision**.
 4. Under **Autoscaling**, set **Minimum number of instances = 1**.
-5. Under **CPU allocation and pricing**, **leave the setting at "CPU is only allocated during request processing"** (the default). Do NOT change it to "CPU is always allocated" — that would measure Scenario B billing, not Scenario D.
+5. The only nearby CPU-related control is the **Startup CPU boost** checkbox — leave it at its current/default setting. It is a cold-start accelerator only and does NOT affect the billing mode (request-based vs instance-based). Request-based (throttled) billing is the default in this flow; there is no toggle to set. This Console path measures Scenario D (warm + throttled).
 6. Click **Deploy**. The new revision takes effect immediately; the instance will stay alive between requests.
 
 ### Equivalent gcloud one-liner
@@ -226,4 +226,4 @@ To end the experiment and return to scale-to-zero, choose either:
 
 ### Scenario B variant (not the focus)
 
-To instead test always-allocated billing (Scenario B), also switch CPU allocation to **"CPU is always allocated"** (`--no-cpu-throttling`) in addition to setting `--min-instances=1`. This is not the goal of this experiment — try Scenario D first.
+To instead test always-allocated billing (Scenario B), add `--no-cpu-throttling` to the gcloud one-liner (alongside `--min-instances=1`). That flag switches to instance-based billing — see the §2 note. This is not the goal of this experiment — try Scenario D first.

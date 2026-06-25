@@ -116,12 +116,12 @@ A manager can run their entire team — roster to results — in one place, with
 - ✓ Read-only viewer role: optional second env-var account (`VIEWER_USERNAME`/`VIEWER_PASSWORD`, `ROLE_VIEWER`) that browses all manager data screens but cannot modify anything — writes blocked at the API (Spring Security method/role matchers → 403) and hidden in the UI (single `useCanWrite()` gate); Import hidden + `/import` route-guarded; "Read-only" nav badge; role exposed on `/api/auth/me` — v3.0 Phase 50 (VIEW-01–05)
 - ✓ Cup penalty shootouts: penalty-score entry on tied cup knockout matches (live-on-tie reveal, Zod both-or-neither/must-differ validation), penalty-aware winner derivation (no "Draw" on a decided knockout), and "2 (4) – 2 (3)" notation across match detail, match table, player history, and the cup bracket with winner highlighting; V12 penalty columns on matches + external_matches — v3.0 Phase 51 (CUP-01–04)
 - ✓ Full-roster `/cards` + direct card route: grid shows every active player (no-data players render as a distinct dimmed "No stats for this selection" empty-state card, distinguished from a real 0), deactivated players excluded from the grid, manager-only "Deactivated" badge, and direct `/players/:id` access for deactivated players via both manager session and external token link (backend by-id/token paths carry no active filter; locked by a regression IT) — v3.0 Phase 52 (CARD-01–05)
+- ✓ `docs/CLOUD-RUN-COST.md` scenarios reordered to A → B → C → D (block swap, scenario letters unchanged), the GCP Console "Enable warm" steps corrected (no nonexistent "CPU allocation and pricing" group; "Startup CPU boost" noted as a cold-start accelerator, not a billing switch), and the §8 flag block + Scenario B variant note aligned to Scenario D semantics (`min-instances=1` with default `--cpu-throttling`) — v3.1 Phase 54 (COST-01, COST-02)
 
 ### Active
 
 - Read-only viewer env vars (`VIEWER_USERNAME`/`VIEWER_PASSWORD`) documented as opt-in across all deployment surfaces (backend README, Railway + Cloud Run runbooks, root README, docker-compose) — v3.1
 - Viewer secrets wired into the Cloud Run deploy pipeline (`--set-secrets`) with documented "create the secret first" prerequisite — v3.1
-- `docs/CLOUD-RUN-COST.md` scenarios ordered A → B → C → D and the always-warm-experiment Console steps corrected to match the actual GCP UI — v3.1
 
 ### Out of Scope
 
@@ -262,10 +262,11 @@ A manager can run their entire team — roster to results — in one place, with
 | Deactivated badge gated on `playerQuery.data.active`, NOT `statsQuery.data.player.active` | The `PlayerViewDto.PlayerInfo` record carries no `active` field — the stats DTO can't drive the badge | ✓ Good — caught by pattern-mapper; the manager `Player` DTO is the correct source; v3.0 Phase 52 |
 | Token resolving for a deactivated player is accepted (by-design), not a vuln | Least-surprise for the link holder; deactivation is not a token-revocation mechanism this milestone; status never leaks to the public view (D-04) | — Accepted risk — documented in 52-SECURITY.md; v3.0 Phase 52 |
 
-## Current State: v3.0 complete (2026-06-23)
+## Current State: v3.1 in progress (Phase 54 complete 2026-06-25)
 
-**52 phases complete across v0.1–v3.0.**
+**54 phases complete across v0.1–v3.1.**
 
+- Phase 54 complete (v3.1): `docs/CLOUD-RUN-COST.md` reads in logical scenario order A → B → C → D (Scenario C/D section bodies swapped, scenario letters unchanged); the GCP Console "Enable warm" steps no longer reference a nonexistent "CPU allocation and pricing" group and instead note the "Startup CPU boost" checkbox as a cold-start accelerator (not a billing switch); the §8 flag block and Scenario B variant note are aligned to Scenario D semantics (`min-instances=1` with default `--cpu-throttling`, `--cpu-boost` retained). Documentation-only; deploy files unchanged. (COST-01, COST-02)
 - Phase 52 complete: `/cards` renders the full active roster including zero-data players (distinct dimmed "No stats for this selection" empty-state cue keyed on `appearances === 0`, separate from a real 0); deactivated players excluded from the grid; manager-only "Deactivated" badge on the player detail/card (gated on `playerQuery.data.active`); direct `/players/:id` access for deactivated players via manager session and external token link, locked by `PlayerViewDeactivatedResolutionIT`. Backend by-id/token paths carry no active filter (D-05).
 - Phase 51 complete: cup penalty shootouts — V12 penalty columns on matches + external_matches; penalty-aware result derivation; live-on-tie penalty entry with Zod validation; "2 (4) – 2 (3)" notation across match detail, table, player history, and the bracket with winner highlighting. **12 Flyway migrations applied (V1–V12); next migration is V13.**
 - Phase 50 complete: read-only viewer role — optional env-var account with `ROLE_VIEWER`; writes blocked at the API (Spring Security → 403) and hidden in the UI via a single `useCanWrite()` gate; Import nav + `/import` route guarded; "Read-only" nav badge; role on `/api/auth/me`.
@@ -312,4 +313,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-06-24 — started v3.1 milestone (Deployment Doc Fixes).*
+*Last updated: 2026-06-25 — Phase 54 complete (Cloud Run cost doc corrections) in v3.1 milestone.*

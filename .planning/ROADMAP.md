@@ -302,7 +302,7 @@ See `.planning/milestones/v3.0-phases/` for full phase details and `.planning/mi
 <details>
 <summary>v3.1 Deployment Doc Fixes (Phases 53–54) — IN PROGRESS</summary>
 
-- [ ] **Phase 53: Viewer Account Documentation & Pipeline Wiring** — Document opt-in viewer env vars across all deployment surfaces and wire them into the Cloud Run deploy pipeline
+- [x] **Phase 53: Viewer Account Documentation & Pipeline Wiring** — Document opt-in viewer env vars across all deployment surfaces and wire them into the Cloud Run deploy pipeline (completed 2026-06-25)
 - [ ] **Phase 54: Cloud Run Cost Doc Corrections** — Fix scenario ordering and GCP Console step accuracy in docs/CLOUD-RUN-COST.md
 
 ## Phase Details
@@ -318,7 +318,7 @@ See `.planning/milestones/v3.0-phases/` for full phase details and `.planning/mi
   4. A developer reading `README.md` or `docker-compose.yml` discovers the optional viewer credentials for local/dev use
   5. Running `scripts/deploy-cloudrun.sh` or triggering `ci-cloudrun.yml` includes `VIEWER_USERNAME` and `VIEWER_PASSWORD` in `--set-secrets` for the backend service
 **Plans**: 1 plan
-  - [ ] 53-01-PLAN.md — Document opt-in viewer vars across Railway/local surfaces and wire VIEWER_* into the Cloud Run deploy pipeline + runbook prerequisite
+  - [x] 53-01-PLAN.md — Document opt-in viewer vars across Railway/local surfaces and wire VIEWER_* into the Cloud Run deploy pipeline + runbook prerequisite
 
 ### Phase 54: Cloud Run Cost Doc Corrections
 **Goal**: `docs/CLOUD-RUN-COST.md` is accurate — scenarios appear in the logical A → B → C → D order and the GCP Console enable-warm steps match the actual UI
@@ -390,7 +390,7 @@ See `.planning/milestones/v3.0-phases/` for full phase details and `.planning/mi
 | 50 — Viewer Role | 2/2 | ✅ Complete | 2026-06-23 |
 | 51 — Cup Penalty Shootouts | 6/6 | ✅ Complete | 2026-06-23 |
 | 52 — Full-Roster Cards & Direct Player Route | 3/3 | ✅ Complete | 2026-06-23 |
-| 53 — Viewer Account Documentation & Pipeline Wiring | 0/1 | Not started | - |
+| 53 — Viewer Account Documentation & Pipeline Wiring | 1/1 | Complete   | 2026-06-25 |
 | 54 — Cloud Run Cost Doc Corrections | 0/? | Not started | - |
 
 ---

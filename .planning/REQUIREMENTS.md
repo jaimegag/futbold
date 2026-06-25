@@ -9,14 +9,14 @@ Requirements for milestone v3.1. Each maps to a roadmap phase.
 
 ### Viewer Env Var Documentation
 
-- [ ] **VDOC-01**: `backend/README.md` env-var table lists `VIEWER_USERNAME` and `VIEWER_PASSWORD` as **optional** rows, stating the read-only viewer account activates only when both vars are set non-blank (opt-in; `SecurityConfig`), on both Railway and Cloud Run
-- [ ] **VDOC-02**: `docs/RAILWAY-SETUP.md` lists the viewer vars as optional backend Variables alongside the manager credentials, with the same opt-in note
-- [ ] **VDOC-03**: `docs/CLOUD-RUN-SETUP.md` lists the viewer secrets in its secrets table and gives explicit "enable viewer access" steps (create the Secret Manager secret, then reference it in `--set-secrets`), including the caveat that a `:latest` reference to an absent secret fails the deploy
-- [ ] **VDOC-04**: `README.md` and `docker-compose.yml` mention the viewer credentials so a local/dev reader discovers the optional read-only account
+- [x] **VDOC-01**: `backend/README.md` env-var table lists `VIEWER_USERNAME` and `VIEWER_PASSWORD` as **optional** rows, stating the read-only viewer account activates only when both vars are set non-blank (opt-in; `SecurityConfig`), on both Railway and Cloud Run
+- [x] **VDOC-02**: `docs/RAILWAY-SETUP.md` lists the viewer vars as optional backend Variables alongside the manager credentials, with the same opt-in note
+- [x] **VDOC-03**: `docs/CLOUD-RUN-SETUP.md` lists the viewer secrets in its secrets table and gives explicit "enable viewer access" steps (create the Secret Manager secret, then reference it in `--set-secrets`), including the caveat that a `:latest` reference to an absent secret fails the deploy
+- [x] **VDOC-04**: `README.md` and `docker-compose.yml` mention the viewer credentials so a local/dev reader discovers the optional read-only account
 
 ### Cloud Run Deploy Pipeline
 
-- [ ] **PIPE-01**: `scripts/deploy-cloudrun.sh` and `.github/workflows/ci-cloudrun.yml` include `VIEWER_USERNAME` and `VIEWER_PASSWORD` in the backend `--set-secrets` argument, with the documented prerequisite that both GCP secrets must be created first (otherwise the deploy fails on the absent-secret reference)
+- [x] **PIPE-01**: `scripts/deploy-cloudrun.sh` and `.github/workflows/ci-cloudrun.yml` include `VIEWER_USERNAME` and `VIEWER_PASSWORD` in the backend `--set-secrets` argument, with the documented prerequisite that both GCP secrets must be created first (otherwise the deploy fails on the absent-secret reference)
 
 ### Cloud Run Cost Doc
 
@@ -41,11 +41,11 @@ Which phases cover which requirements. Populated during roadmap creation.
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| VDOC-01 | Phase 53 | Pending |
-| VDOC-02 | Phase 53 | Pending |
-| VDOC-03 | Phase 53 | Pending |
-| VDOC-04 | Phase 53 | Pending |
-| PIPE-01 | Phase 53 | Pending |
+| VDOC-01 | Phase 53 | Complete |
+| VDOC-02 | Phase 53 | Complete |
+| VDOC-03 | Phase 53 | Complete |
+| VDOC-04 | Phase 53 | Complete |
+| PIPE-01 | Phase 53 | Complete |
 | COST-01 | Phase 54 | Pending |
 | COST-02 | Phase 54 | Pending |
 

@@ -2,9 +2,9 @@
 gsd_state_version: 1.0
 milestone: v3.1
 milestone_name: Deployment Doc Fixes
-status: verifying
-stopped_at: Phase 53 context gathered
-last_updated: "2026-06-25T04:29:53.302Z"
+status: ready_to_plan
+stopped_at: Phase 53 complete (1/1) — ready to discuss Phase 54
+last_updated: 2026-06-25T04:33:36.138Z
 last_activity: 2026-06-25
 progress:
   total_phases: 2
@@ -21,15 +21,15 @@ progress:
 See: .planning/PROJECT.md (updated 2026-06-24)
 
 **Core value:** A manager can run their entire team — roster to results — in one place, with stats flowing in automatically from SubTime CSV exports and available to players without extra work.
-**Current focus:** Phase 53 — Viewer Account Documentation & Pipeline Wiring
+**Current focus:** Phase 54 — cloud run cost doc corrections
 
 ---
 
 ## Current Position
 
-Phase: 53 (Viewer Account Documentation & Pipeline Wiring) — EXECUTING
-Plan: 1 of 1
-Status: Phase complete — ready for verification
+Phase: 54
+Plan: Not started
+Status: Ready to plan
 Last activity: 2026-06-25
 
 Progress: [██████████] 100%

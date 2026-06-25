@@ -390,7 +390,7 @@ See `.planning/milestones/v3.0-phases/` for full phase details and `.planning/mi
 | 50 — Viewer Role | 2/2 | ✅ Complete | 2026-06-23 |
 | 51 — Cup Penalty Shootouts | 6/6 | ✅ Complete | 2026-06-23 |
 | 52 — Full-Roster Cards & Direct Player Route | 3/3 | ✅ Complete | 2026-06-23 |
-| 53 — Viewer Account Documentation & Pipeline Wiring | 1/1 | Complete   | 2026-06-25 |
+| 53 — Viewer Account Documentation & Pipeline Wiring | 1/1 | Complete    | 2026-06-25 |
 | 54 — Cloud Run Cost Doc Corrections | 0/? | Not started | - |
 
 ---

@@ -143,7 +143,7 @@ Both deploy files — `scripts/deploy-cloudrun.sh` and `.github/workflows/ci-clo
 
 **Revisit condition:** Reconsider `min-instances=1` only if sustained traffic growth makes cold-start latency a consistent user complaint. At that point, **try Scenario D first** (`min-instances=1` with default `--cpu-throttling`) — it eliminates JVM cold starts at a much lower cost than Scenario B, and the live experiment appendix below gives a practical runbook for measuring the real cost before committing to the change. Only escalate to Scenario B (`--no-cpu-throttling`) if Scenario D proves insufficient (e.g. CPU throttling causes unacceptable GC pressure under real traffic).
 
-**Exact flag change that WOULD be applied if revisited (for future reference):** In the backend deploy block of BOTH `scripts/deploy-cloudrun.sh` and `.github/workflows/ci-cloudrun.yml`, replace:
+**Exact flag change that WOULD be applied if revisited (for future reference — Scenario D):** In the backend deploy block of BOTH `scripts/deploy-cloudrun.sh` and `.github/workflows/ci-cloudrun.yml`, replace:
 
 ```
 --min-instances=0 \
@@ -154,8 +154,10 @@ with:
 
 ```
 --min-instances=1 \
---no-cpu-throttling \
+--cpu-boost \
 ```
+
+This keeps `--cpu-boost` in place (cold-start accelerator, does not affect billing mode) and does NOT add `--no-cpu-throttling`, so the default `--cpu-throttling` remains in effect — measuring Scenario D (warm + throttled, request-based billing). To escalate to Scenario B instead, additionally replace `--cpu-boost \` with `--no-cpu-throttling \` (which switches to instance-based billing).
 
 All other settings remain unchanged: the explicit flags `--memory=512Mi` and `--max-instances=1` stay as-is, and the implicit Cloud Run defaults (CPU=1 and concurrency=80) continue to apply — neither is set as an explicit flag in the deploy files. Both files must be changed in sync — a mismatch means CI silently reverts the change on the next `workflow_dispatch` run.
 

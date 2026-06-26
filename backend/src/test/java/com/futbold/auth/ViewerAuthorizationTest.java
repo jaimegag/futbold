@@ -200,6 +200,33 @@ class ViewerAuthorizationTest {
     }
 
     // ------------------------------------------------------------------ //
+    //  D-09: Unauthenticated requests to protected routes must return 401 //
+    // ------------------------------------------------------------------ //
+
+    @Test
+    @DisplayName("Unauthenticated GET /api/players -> 401")
+    void unauthenticatedGet_returns401() throws Exception {
+        // Without D-09 (authenticationEntryPoint = HttpStatusEntryPoint(UNAUTHORIZED))
+        // this would return 403 (Spring's Http403ForbiddenEntryPoint default).
+        // After the fix, unauthenticated requests to .authenticated() routes return 401.
+        mockMvc.perform(get("/api/players"))
+                .andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    @WithMockUser(roles = "VIEWER")
+    @DisplayName("VIEWER POST /api/players -> still 403 after entry-point change")
+    void viewerWrite_stillForbidden() throws Exception {
+        // Regression guard: the authenticationEntryPoint change must NOT affect the
+        // AccessDeniedHandler path. An authenticated VIEWER hitting a MANAGER-only route
+        // must still receive 403 (authenticated-but-forbidden), never 401.
+        mockMvc.perform(post("/api/players")
+                .contentType("application/json")
+                .content("{}"))
+                .andExpect(status().isForbidden());
+    }
+
+    // ------------------------------------------------------------------ //
     //  Public endpoints remain accessible without authentication          //
     // ------------------------------------------------------------------ //
 

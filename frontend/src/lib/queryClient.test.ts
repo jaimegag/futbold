@@ -1,0 +1,64 @@
+import { vi } from 'vitest';
+import { ApiError } from '@/api/client';
+import { shouldRedirectOn401 } from './queryClient';
+
+// Helper to construct a minimal ApiError for testing
+function makeApiError(status: number, url: string): ApiError {
+  return new ApiError(status, 'Error', url);
+}
+
+describe('shouldRedirectOn401', () => {
+  beforeEach(() => {
+    // Reset window.location.pathname to a non-login path for each test
+    Object.defineProperty(window, 'location', {
+      value: { pathname: '/players', replace: vi.fn() },
+      writable: true,
+    });
+  });
+
+  it('returns false for a non-ApiError', () => {
+    expect(shouldRedirectOn401(new Error('generic error'))).toBe(false);
+  });
+
+  it('returns false for a non-401 ApiError', () => {
+    expect(shouldRedirectOn401(makeApiError(403, 'http://localhost:8080/api/players'))).toBe(false);
+  });
+
+  it('returns true for a protected-route 401 (e.g. /api/players)', () => {
+    expect(shouldRedirectOn401(makeApiError(401, 'http://localhost:8080/api/players'))).toBe(true);
+  });
+
+  it('returns false for an exempt public token VIEW verb /api/player/{token}/stats', () => {
+    // D-14: public player-view token calls must NOT trigger a redirect
+    expect(shouldRedirectOn401(makeApiError(401, 'http://localhost:8080/api/player/abc123/stats'))).toBe(false);
+  });
+
+  it('returns false for an exempt public token VIEW verb /api/player/{token}/matches', () => {
+    // D-14: public player-view token calls must NOT trigger a redirect
+    expect(shouldRedirectOn401(makeApiError(401, 'http://localhost:8080/api/player/abc123/matches'))).toBe(false);
+  });
+
+  it('returns true for the manager share-link path /api/player/{id}/token (NOT exempt — W2)', () => {
+    // D-14: the share-link generate/lookup is a manager action, NOT a public view
+    // The exemption must NOT match paths ending in /token
+    expect(shouldRedirectOn401(makeApiError(401, 'http://localhost:8080/api/player/42/token'))).toBe(true);
+  });
+
+  it('returns true for the plural manager view path /api/players/{id}/view/stats', () => {
+    // D-14: the plural path /api/players/ (not /api/player/) must still redirect
+    expect(shouldRedirectOn401(makeApiError(401, 'http://localhost:8080/api/players/42/view/stats'))).toBe(true);
+  });
+
+  it('returns false when already on /login (D-13 reload-loop guard)', () => {
+    Object.defineProperty(window, 'location', {
+      value: { pathname: '/login', replace: vi.fn() },
+      writable: true,
+    });
+    expect(shouldRedirectOn401(makeApiError(401, 'http://localhost:8080/api/players'))).toBe(false);
+  });
+
+  it('returns false for /api/auth/login 401 (D-11 wrong-credentials stays inline)', () => {
+    // D-11: a wrong-credentials 401 from POST /api/auth/login must NOT redirect
+    expect(shouldRedirectOn401(makeApiError(401, 'http://localhost:8080/api/auth/login'))).toBe(false);
+  });
+});

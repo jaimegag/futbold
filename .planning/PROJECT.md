@@ -20,9 +20,15 @@ A manager can run their entire team — roster to results — in one place, with
 
 **Quality gates:** both phases goal-backward verified, UAT-passed, and security-audited (`threats_open: 0`); milestone audit passed (7/7 requirements, cross-phase integration clean).
 
-## Current Milestone: (planning next — run `/gsd-new-milestone`)
+## Current Milestone: v3.2 Frontend Fixes — Auth Redirect & Penalty Display
 
-**Carryover candidates / deferred items:** RUN-04 measured-cost live experiment (fill the `Measured — TBD` row in CLOUD-RUN-COST.md §7); sort-header keyboard/aria a11y (WR-01); null-date sort ordering (WR-03); optional README → backend/README → CLOUD-RUN-SETUP two-hop runbook indirection cleanup (v3.1 audit WARNING, pre-existing).
+**Goal:** Fix two frontend defects — auto-redirect to login on an expired/absent session, and show penalty scores in the tournament matches table.
+
+**Target features:**
+- Global 401 → login redirect: any API call returning 401 clears the auth session and redirects to `/login` without a manual browser refresh (covers session expiry on every screen, not just the three list pages); public token routes (`/players/:id?token=`) stay exempt.
+- Penalty scores in the tournament matches table: `TournamentDetailPage` renders penalties using the existing `2 (4) – 2 (3)` notation from `MatchTable`.
+
+**Carryover candidates / deferred items (not in v3.2):** RUN-04 measured-cost live experiment (fill the `Measured — TBD` row in CLOUD-RUN-COST.md §7); sort-header keyboard/aria a11y (WR-01); null-date sort ordering (WR-03); optional README → backend/README → CLOUD-RUN-SETUP two-hop runbook indirection cleanup (v3.1 audit WARNING, pre-existing).
 
 ## Requirements
 
@@ -114,7 +120,8 @@ A manager can run their entire team — roster to results — in one place, with
 
 ### Active
 
-- (none — v3.1 complete; next milestone goals TBD via `/gsd-new-milestone`)
+- [ ] Any API call returning 401 auto-clears the session and redirects to `/login` without a manual browser refresh; public token routes stay exempt — v3.2 (AUTH-05)
+- [ ] Tournament matches table shows penalty scores in `2 (4) – 2 (3)` notation, consistent with `MatchTable` — v3.2 (CUP-06)
 
 ### Out of Scope
 
@@ -306,4 +313,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-06-25 — after v3.1 (Deployment Doc Fixes) milestone.*
+*Last updated: 2026-06-25 — v3.2 (Frontend Fixes — Auth Redirect & Penalty Display) milestone started.*

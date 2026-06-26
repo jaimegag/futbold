@@ -1,6 +1,7 @@
 import { vi } from 'vitest';
 import { ApiError } from '@/api/client';
-import { shouldRedirectOn401 } from './queryClient';
+import { Query, Mutation, MutationFunctionContext } from '@tanstack/react-query';
+import { shouldRedirectOn401, queryClient } from './queryClient';
 
 // Helper to construct a minimal ApiError for testing
 function makeApiError(status: number, url: string): ApiError {
@@ -60,5 +61,39 @@ describe('shouldRedirectOn401', () => {
   it('returns false for /api/auth/login 401 (D-11 wrong-credentials stays inline)', () => {
     // D-11: a wrong-credentials 401 from POST /api/auth/login must NOT redirect
     expect(shouldRedirectOn401(makeApiError(401, 'http://localhost:8080/api/auth/login'))).toBe(false);
+  });
+});
+
+describe('cache wiring integration — QueryCache.onError and MutationCache.onError', () => {
+  beforeEach(() => {
+    // Reset window.location to a non-login path with a fresh replace mock for each test
+    Object.defineProperty(window, 'location', {
+      value: { pathname: '/players', replace: vi.fn() },
+      writable: true,
+    });
+  });
+
+  it('QueryCache.onError calls window.location.replace for a protected 401', () => {
+    const handler = queryClient.getQueryCache().config.onError!;
+    handler(makeApiError(401, 'http://localhost:8080/api/players'), {} as Query<unknown, unknown, unknown>);
+    expect(window.location.replace).toHaveBeenCalledWith('/login');
+  });
+
+  it('MutationCache.onError calls window.location.replace for a protected 401 (D-16)', () => {
+    const handler = queryClient.getMutationCache().config.onError!;
+    handler(
+      makeApiError(401, 'http://localhost:8080/api/players'),
+      undefined,
+      undefined,
+      {} as Mutation<unknown, unknown, unknown>,
+      {} as MutationFunctionContext,
+    );
+    expect(window.location.replace).toHaveBeenCalledWith('/login');
+  });
+
+  it('QueryCache.onError does NOT call window.location.replace for an exempt public-token 401', () => {
+    const handler = queryClient.getQueryCache().config.onError!;
+    handler(makeApiError(401, 'http://localhost:8080/api/player/abc123/stats'), {} as Query<unknown, unknown, unknown>);
+    expect(window.location.replace).not.toHaveBeenCalled();
   });
 });

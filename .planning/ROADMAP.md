@@ -329,8 +329,8 @@ See `.planning/milestones/v3.1-phases/` for full phase details and `.planning/mi
 **UI hint**: yes
 
 Plans:
-- [ ] 55-01-PLAN.md — AUTH-05: backend 401 entry-point + frontend exemption-aware 401 redirect
-- [ ] 55-02-PLAN.md — CUP-06: shared formatMatchScore + penalty notation in tournament matches table
+- [x] 55-01-PLAN.md — AUTH-05: backend 401 entry-point + frontend exemption-aware 401 redirect
+- [x] 55-02-PLAN.md — CUP-06: shared formatMatchScore + penalty notation in tournament matches table
 
 ---
 
@@ -393,7 +393,7 @@ Plans:
 | 52 — Full-Roster Cards & Direct Player Route | 3/3 | ✅ Complete | 2026-06-23 |
 | 53 — Viewer Account Documentation & Pipeline Wiring | 1/1 | ✅ Complete | 2026-06-25 |
 | 54 — Cloud Run Cost Doc Corrections | 1/1 | ✅ Complete | 2026-06-25 |
-| 55 — Frontend Defect Fixes (Auth Redirect & Penalty Display) | 0/2 | Not started | - |
+| 55 — Frontend Defect Fixes (Auth Redirect & Penalty Display) | 2/2 | Complete   | 2026-06-26 |
 
 ---
 *Roadmap created: 2026-02-27*

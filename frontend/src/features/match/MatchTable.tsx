@@ -16,6 +16,7 @@ import { useNavigate } from 'react-router-dom';
 import { format, parseISO } from 'date-fns';
 import { cn } from '@/lib/utils';
 import type { Match } from '@/types/match';
+import { formatMatchScore } from '@/types/match';
 
 interface MatchTableProps {
   matches: Match[];
@@ -63,16 +64,9 @@ export function MatchTable({ matches, canWrite, onDelete }: MatchTableProps) {
     columnHelper.display({
       id: 'score',
       header: 'Score',
-      cell: ({ row }) => {
-        const m = row.original;
-        if (m.goalsFor == null) return <span className="tabular-nums">–</span>;
-        // Intertwined per-team notation per UI-SPEC D-06: "1 (3) : 1 (2)"
-        const score =
-          `${m.goalsFor}${m.penaltyFor != null && m.penaltyAgainst != null ? ` (${m.penaltyFor})` : ''}` +
-          ` : ` +
-          `${m.goalsAgainst}${m.penaltyFor != null && m.penaltyAgainst != null ? ` (${m.penaltyAgainst})` : ''}`;
-        return <span className="tabular-nums">{score}</span>;
-      },
+      cell: ({ row }) => (
+        <span className="tabular-nums">{formatMatchScore(row.original)}</span>
+      ),
     }),
     columnHelper.accessor('result', {
       header: 'Result',

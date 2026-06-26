@@ -34,6 +34,19 @@ export interface Match {
   result: 'W' | 'D' | 'L' | null;  // derived at read time, never stored
 }
 
+/**
+ * Score with intertwined penalty notation: "2 (4) : 2 (3)".
+ * Penalties shown only when BOTH penaltyFor and penaltyAgainst are non-null.
+ * Returns "–" when either goal field is null (not yet played / no score).
+ */
+export function formatMatchScore(m: Pick<Match, 'goalsFor' | 'goalsAgainst' | 'penaltyFor' | 'penaltyAgainst'>): string {
+  if (m.goalsFor == null || m.goalsAgainst == null) return '–';
+  const pens = m.penaltyFor != null && m.penaltyAgainst != null;
+  const home = `${m.goalsFor}${pens ? ` (${m.penaltyFor})` : ''}`;
+  const away = `${m.goalsAgainst}${pens ? ` (${m.penaltyAgainst})` : ''}`;
+  return `${home} : ${away}`;
+}
+
 export interface MatchEvent {
   id: number;
   matchId: number;

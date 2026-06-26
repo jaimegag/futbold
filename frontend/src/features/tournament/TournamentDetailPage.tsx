@@ -10,6 +10,7 @@ import { cn } from '@/lib/utils';
 import { MATCHES_KEY } from '@/features/match/useMatchMutations';
 import { useCanWrite } from '@/hooks/useCanWrite';
 import type { Match } from '@/types/match';
+import { formatMatchScore } from '@/types/match';
 
 function resultClass(match: Match): string {
   if (match.status !== 'COMPLETED') return '';
@@ -141,9 +142,7 @@ export function TournamentDetailPage() {
                     </td>
                     <td className="px-4 py-2 font-medium">{match.opponent}</td>
                     <td className="px-4 py-2 tabular-nums">
-                      {match.goalsFor != null && match.goalsAgainst != null
-                        ? `${match.goalsFor} : ${match.goalsAgainst}`
-                        : '– : –'}
+                      {formatMatchScore(match)}
                     </td>
                     <td className="px-4 py-2">
                       {match.result ? (

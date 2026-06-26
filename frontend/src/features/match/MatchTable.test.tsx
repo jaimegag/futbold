@@ -2,6 +2,7 @@ import { render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { vi } from 'vitest';
 import { MatchTable } from './MatchTable';
+import { formatMatchScore } from '@/types/match';
 import type { Match } from '@/types/match';
 
 function makeMatch(overrides: Partial<Match> & { id: number; matchDate: string; opponent: string }): Match {
@@ -68,5 +69,35 @@ describe('MatchTable', () => {
     expect(bodyRow.textContent).toContain('1 (3) : 1 (2)');
     // Must NOT use the old broken suffix format "(3) : (2)"
     expect(bodyRow.textContent).not.toContain('(3) : (2)');
+  });
+});
+
+describe('formatMatchScore', () => {
+  it('returns "–" when goalsFor is null (unplayed match)', () => {
+    expect(formatMatchScore({ goalsFor: null, goalsAgainst: 1, penaltyFor: null, penaltyAgainst: null })).toBe('–');
+  });
+
+  it('returns "–" when goalsAgainst is null (unplayed match)', () => {
+    expect(formatMatchScore({ goalsFor: 2, goalsAgainst: null, penaltyFor: null, penaltyAgainst: null })).toBe('–');
+  });
+
+  it('returns "–" when both goals are null', () => {
+    expect(formatMatchScore({ goalsFor: null, goalsAgainst: null, penaltyFor: null, penaltyAgainst: null })).toBe('–');
+  });
+
+  it('returns "2 : 3" for a completed match without penalties', () => {
+    expect(formatMatchScore({ goalsFor: 2, goalsAgainst: 3, penaltyFor: null, penaltyAgainst: null })).toBe('2 : 3');
+  });
+
+  it('returns "2 (4) : 2 (3)" for a shootout match with both penalties', () => {
+    expect(formatMatchScore({ goalsFor: 2, goalsAgainst: 2, penaltyFor: 4, penaltyAgainst: 3 })).toBe('2 (4) : 2 (3)');
+  });
+
+  it('returns score without parens when only penaltyFor is set (one-sided)', () => {
+    expect(formatMatchScore({ goalsFor: 1, goalsAgainst: 1, penaltyFor: 3, penaltyAgainst: null })).toBe('1 : 1');
+  });
+
+  it('returns score without parens when only penaltyAgainst is set (one-sided)', () => {
+    expect(formatMatchScore({ goalsFor: 1, goalsAgainst: 1, penaltyFor: null, penaltyAgainst: 2 })).toBe('1 : 1');
   });
 });

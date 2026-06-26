@@ -325,11 +325,12 @@ See `.planning/milestones/v3.1-phases/` for full phase details and `.planning/mi
   2. Public token routes (`/players/:id?token=`) are exempt: a 401 there does NOT bounce the external viewer to `/login` (its existing INVALID_TOKEN / EXPIRED handling is preserved).
   3. The tournament detail matches table renders penalty scores in the `2 (4) – 2 (3)` notation, identical to how `MatchTable` renders them on the `/matches` page; non-penalty matches are unchanged.
   4. The frontend test gate is green: `cd frontend && npm run lint && npm run test && npm run build` all pass before the phase is marked complete (per CLAUDE.md Testing & Verification rule — CI's test-frontend job gates the Railway auto-deploy on this exact suite).
-**Plans**: TBD
+**Plans**: 2 plans
 **UI hint**: yes
 
 Plans:
-- [ ] 55-01: TBD
+- [ ] 55-01-PLAN.md — AUTH-05: backend 401 entry-point + frontend exemption-aware 401 redirect
+- [ ] 55-02-PLAN.md — CUP-06: shared formatMatchScore + penalty notation in tournament matches table
 
 ---
 
@@ -392,7 +393,7 @@ Plans:
 | 52 — Full-Roster Cards & Direct Player Route | 3/3 | ✅ Complete | 2026-06-23 |
 | 53 — Viewer Account Documentation & Pipeline Wiring | 1/1 | ✅ Complete | 2026-06-25 |
 | 54 — Cloud Run Cost Doc Corrections | 1/1 | ✅ Complete | 2026-06-25 |
-| 55 — Frontend Defect Fixes (Auth Redirect & Penalty Display) | 0/1 | Not started | - |
+| 55 — Frontend Defect Fixes (Auth Redirect & Penalty Display) | 0/2 | Not started | - |
 
 ---
 *Roadmap created: 2026-02-27*

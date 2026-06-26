@@ -3,10 +3,10 @@ gsd_state_version: 1.0
 milestone: v3.2
 milestone_name: Frontend Fixes — Auth Redirect & Penalty Display
 status: planning
-last_updated: "2026-06-26T02:52:14.488Z"
+last_updated: "2026-06-26T03:10:00.000Z"
 last_activity: 2026-06-26
 progress:
-  total_phases: 0
+  total_phases: 1
   completed_phases: 0
   total_plans: 0
   completed_plans: 0
@@ -17,19 +17,21 @@ progress:
 
 ## Project Reference
 
-See: .planning/PROJECT.md (updated 2026-06-24)
+See: .planning/PROJECT.md (updated 2026-06-25)
 
 **Core value:** A manager can run their entire team — roster to results — in one place, with stats flowing in automatically from SubTime CSV exports and available to players without extra work.
-**Current focus:** Milestone complete
+**Current focus:** Phase 55 — Frontend Defect Fixes (Auth Redirect & Penalty Display)
 
 ---
 
 ## Current Position
 
-Phase: Not started (defining requirements)
-Plan: —
-Status: Defining requirements
-Last activity: 2026-06-26 — Milestone v3.2 started
+Phase: 55 of 55 (Frontend Defect Fixes — Auth Redirect & Penalty Display)
+Plan: — (roadmap created, phase not yet planned)
+Status: Ready to plan
+Last activity: 2026-06-26 — Roadmap created; AUTH-05 + CUP-06 mapped to Phase 55
+
+Progress: [░░░░░░░░░░] 0%
 
 ## Open Blockers
 
@@ -39,37 +41,27 @@ Last activity: 2026-06-26 — Milestone v3.2 started
 
 ## Accumulated Context
 
-### v3.1 Milestone Notes
+### v3.2 Milestone Notes
 
-- **Phase 53 (Viewer Docs & Pipeline):** Pure documentation + two deploy files. Touch these files: `backend/README.md`, `docs/RAILWAY-SETUP.md`, `docs/CLOUD-RUN-SETUP.md`, `README.md`, `docker-compose.yml`, `scripts/deploy-cloudrun.sh`, `.github/workflows/ci-cloudrun.yml`. Viewer account is opt-in — docs must frame it as optional (activates only when BOTH `VIEWER_USERNAME` and `VIEWER_PASSWORD` are set non-blank). PIPE-01 consequence: adding `VIEWER_USERNAME`/`VIEWER_PASSWORD` to `--set-secrets` will fail the Cloud Run deploy if the GCP secrets do not exist — the "create the secret first" prerequisite must be documented in `docs/CLOUD-RUN-SETUP.md`. No frontend or backend application code changes; no tests to run.
-- **Phase 54 (Cost Doc Corrections):** Edit `docs/CLOUD-RUN-COST.md` only. Two fixes: (1) reorder scenarios so they appear A → B → C → D (Scenario C is currently after Scenario D); update any section numbers and cross-references to stay consistent. (2) Replace the "CPU allocation and pricing" UI reference in the "Enable warm (GCP Console)" steps with the actual control: the "Startup CPU boost" checkbox. No other content changes — do not revise cost numbers or add new content.
-- **No application code changes in this milestone.** No Flyway migrations. No frontend build/test gate needed (no frontend/ touched). No backend mvn test needed (no backend/ touched).
+- **Single phase (Phase 55), frontend-only.** Two independent, well-understood defects mapped to one phase given the trivial scope + coarse granularity. No backend changes, no Flyway migration (next migration would still be V13, untouched).
+- **AUTH-05 — global 401 → login redirect:** Today only the three list pages handle session expiry; the fix must be global. The 401 is an *existing* response — this is purely client-side handling. Likely a TanStack Query global `onError`/`QueryCache` handler or an Axios/fetch interceptor that clears the AuthContext session and `navigate('/login')` without a manual refresh. **Public token routes (`/players/:id?token=`) must stay exempt** — the player-view client already discriminates INVALID_TOKEN / EXPIRED; do NOT bounce external token viewers to `/login`. Redirect targets `/login` only (no "return to intended page" — out of scope).
+- **CUP-06 — penalty notation in tournament matches table:** `MatchTable` (on `/matches`) already renders penalties as `2 (4) – 2 (3)` (shipped v3.0 Phase 51). The tournament detail matches table (`TournamentDetailPage`) does not. Reuse the existing notation logic from `MatchTable` rather than reinventing it.
+- **Mandatory frontend test gate (CLAUDE.md):** any plan touching `frontend/` MUST run `cd frontend && npm run lint && npm run test && npm run build` and stay green before marking complete. CI's `test-frontend` job gates the Railway auto-deploy on this exact suite; the GSD post-merge gate does NOT run on this monorepo.
+- **Out of scope:** backend session-timeout/token-refresh changes, penalty entry/validation changes, redirect-to-intended-page, toast/notification UX for expiry.
 
-### v3.0 Milestone Notes (carried forward for reference)
-
-- Phase 50 shipped: read-only viewer role — optional env-var account (`VIEWER_USERNAME`/`VIEWER_PASSWORD`, `ROLE_VIEWER`) registered in `SecurityConfig` only when both vars are non-blank. Viewer sees all manager data screens but writes are blocked at the API (Spring Security → 403) and hidden in the UI via `useCanWrite()`. "Read-only" nav badge. Role exposed on `/api/auth/me`.
-- Phase 51 shipped: cup penalty shootouts — V12 penalty columns on matches + external_matches; penalty-aware result derivation; live-on-tie penalty entry; "2 (4) – 2 (3)" notation; bracket winner highlighting. **12 Flyway migrations applied (V1–V12); next migration is V13.**
-- Phase 52 shipped: `/cards` renders full active roster including zero-data players (distinct dimmed empty-state); deactivated players excluded from grid; manager-only "Deactivated" badge; direct `/players/:id` access for deactivated players via both session and token.
-
-### Carried Forward from v2.9
+### Carried Forward from v3.0/v3.1
 
 - App deployed to Railway (primary) and GCP Cloud Run (alternative) with custom domains on both
-- Cloud Run: backend at api.riverbendfc.futbold.example-project-000000.co, frontend at riverbendfc.futbold.example-project-000000.co
-- ci-cloudrun.yml: workflow_dispatch only (not push-triggered — independent of Railway ci.yml)
-- 12 Flyway migrations applied (V1–V12); next migration is V13
-- Multi-select stats (v2.8 Phase 44): /api/stats + /api/stats/position-breakdown + player-view endpoints accept repeated tournamentIds/seasons params
-- Ops docs: docs/CLOUD-RUN-SETUP.md (standalone GCP runbook) and docs/CLOUD-RUN-COST.md (scale-to-zero retained; Scenario D added in v2.9)
-- scripts/db-export.sh + scripts/db-import-cloudsql.sh + scripts/db-import-local.sh (three ops scripts)
+- 12 Flyway migrations applied (V1–V12); next migration is V13 (not touched this milestone)
+- Auth: session-based (JSESSIONID) via Spring Security; AuthProvider fetches `GET /api/auth/me` on mount, exposes `user`/`isLoading`/`setUser`; AuthProvider is inside BrowserRouter so mutations can `useNavigate()`
+- ProtectedRoute returns `null` during session check, `<Navigate to="/login">` when unauthenticated
+- Penalty notation `2 (4) – 2 (3)` shipped in v3.0 Phase 51 across match detail, MatchTable, player history, and cup bracket
 - Player photos persist via Cloudflare R2; local dev falls back to filesystem
 
 ---
 
 ## Session Continuity
 
-Last session: 2026-06-25T13:02:37.264Z
-Stopped at: Phase 54 context gathered
-Resume with: /gsd-plan-phase 53
-
-## Operator Next Steps
-
-- Start the next milestone with /gsd-new-milestone
+Last session: 2026-06-26T03:10:00.000Z
+Stopped at: Roadmap created for v3.2 (Phase 55 covers AUTH-05 + CUP-06)
+Resume with: /gsd-plan-phase 55

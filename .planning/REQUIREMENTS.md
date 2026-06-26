@@ -49,14 +49,14 @@ Which phases cover which requirements. Updated during roadmap creation.
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| AUTH-05 | TBD | Pending |
-| CUP-06 | TBD | Pending |
+| AUTH-05 | Phase 55 | Pending |
+| CUP-06 | Phase 55 | Pending |
 
 **Coverage:**
 - v3.2 requirements: 2 total
-- Mapped to phases: 0 (roadmap pending)
-- Unmapped: 2 ⚠️
+- Mapped to phases: 2 (both → Phase 55) ✓
+- Unmapped: 0
 
 ---
 *Requirements defined: 2026-06-25*
-*Last updated: 2026-06-25 after initial definition*
+*Last updated: 2026-06-26 after roadmap creation (Phase 55 mapped)*

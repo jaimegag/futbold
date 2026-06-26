@@ -3,7 +3,7 @@
 **Defined:** 2026-06-25
 **Core Value:** A manager can run their entire team — roster to results — in one place, with stats flowing in automatically from SubTime CSV exports and available to players without extra work.
 
-Milestone v3.2 fixes two frontend defects: an expired/absent session should auto-redirect to login (no manual refresh), and the tournament matches table should display penalty scores. Frontend-only — no backend changes, no Flyway migration.
+Milestone v3.2 fixes two defects: an expired/absent session should auto-redirect to login (no manual refresh), and the tournament matches table should display penalty scores. Primarily frontend; the auth fix also requires a minimal backend change — a Spring Security `authenticationEntryPoint` so unauthenticated requests return **401** instead of the current default **403** (see Phase 55 CONTEXT D-08/D-09). No Flyway migration. This is a status-code-only entry point, distinct from the out-of-scope "Backend session-timeout / token-refresh changes" below.
 
 ## v3.2 Requirements
 

@@ -8,6 +8,7 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Profile;
 import org.springframework.http.HttpMethod;
+import org.springframework.http.HttpStatus;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
@@ -19,6 +20,7 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.provisioning.InMemoryUserDetailsManager;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.authentication.HttpStatusEntryPoint;
 import org.springframework.web.cors.CorsConfiguration;
 
 @Configuration
@@ -71,6 +73,14 @@ public class SecurityConfig {
                 // GETs and all other reads: any authenticated user (MANAGER or VIEWER)
                 .requestMatchers("/api/**").authenticated()
                 .anyRequest().permitAll()
+            )
+            .exceptionHandling(e -> e
+                // D-09: return 401 (not 403) for unauthenticated requests so the frontend
+                // 401 → /login redirect fires correctly. The AccessDeniedHandler path
+                // (403 for authenticated-but-forbidden) is untouched — Phase 50 viewer-write
+                // block stays at 403. authenticationEntryPoint fires ONLY when there is no
+                // authenticated principal; it does NOT affect authenticated VIEWER reads.
+                .authenticationEntryPoint(new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED))
             )
             .sessionManagement(session -> session
                 .maximumSessions(1)

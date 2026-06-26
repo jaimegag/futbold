@@ -32,7 +32,7 @@ describe('MatchTable', () => {
 
     render(
       <MemoryRouter>
-        <MatchTable matches={matches} onDelete={vi.fn()} />
+        <MatchTable matches={matches} canWrite={false} onDelete={vi.fn()} />
       </MemoryRouter>
     );
 
@@ -59,7 +59,7 @@ describe('MatchTable', () => {
 
     render(
       <MemoryRouter>
-        <MatchTable matches={matches} onDelete={vi.fn()} />
+        <MatchTable matches={matches} canWrite={false} onDelete={vi.fn()} />
       </MemoryRouter>
     );
 
@@ -69,6 +69,23 @@ describe('MatchTable', () => {
     expect(bodyRow.textContent).toContain('1 (3) : 1 (2)');
     // Must NOT use the old broken suffix format "(3) : (2)"
     expect(bodyRow.textContent).not.toContain('(3) : (2)');
+  });
+
+  it('renders the Delete button when canWrite={true}', () => {
+    const matches: Match[] = [
+      makeMatch({ id: 4, matchDate: '2024-03-15', opponent: 'Write Target' }),
+    ];
+
+    render(
+      <MemoryRouter>
+        <MatchTable matches={matches} canWrite={true} onDelete={vi.fn()} />
+      </MemoryRouter>
+    );
+
+    // Actions column header should be present
+    expect(screen.getByRole('columnheader', { name: /actions/i })).toBeDefined();
+    // Delete button should appear in the row
+    expect(screen.getByRole('button', { name: /delete/i })).toBeDefined();
   });
 });
 

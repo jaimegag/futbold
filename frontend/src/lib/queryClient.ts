@@ -22,7 +22,7 @@ export function shouldRedirectOn401(error: unknown): boolean {
   // Anchor: singular /api/player/{token}/(stats|matches) — this does NOT match:
   //   - /api/player/{id}/token (share-link: no stats/matches segment — W2 guard)
   //   - /api/players/{id}/view/* (plural "players" — manager view, must redirect)
-  if (/\/api\/player\/[^/]+\/(stats|matches)\b/.test(error.url)) return false;
+  if (/\/api\/player\/[^/]+\/(stats|matches)(?=[/?#]|$)/.test(error.url)) return false;
   // D-11: wrong-credentials 401 from POST /api/auth/login stays inline
   if (error.url.includes('/api/auth/login')) return false;
   // D-13: never redirect when already on /login (reload-loop guard)

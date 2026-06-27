@@ -9,11 +9,11 @@ Milestone v3.2 fixes two defects: an expired/absent session should auto-redirect
 
 ### Authentication
 
-- [ ] **AUTH-05**: When any API call returns 401 (session expired or absent), the app auto-clears the auth session and redirects to `/login` without a manual browser refresh — applied globally across all protected screens, with public token routes (`/players/:id?token=`) exempt
+- [x] **AUTH-05**: When any API call returns 401 (session expired or absent), the app auto-clears the auth session and redirects to `/login` without a manual browser refresh — applied globally across all protected screens, with public token routes (`/players/:id?token=`) exempt
 
 ### Cup / Penalty Display
 
-- [ ] **CUP-06**: The tournament detail matches table displays penalty scores in `2 (4) – 2 (3)` notation, consistent with the existing `MatchTable` rendering on the `/matches` page
+- [x] **CUP-06**: The tournament detail matches table displays penalty scores in `2 (4) – 2 (3)` notation, consistent with the existing `MatchTable` rendering on the `/matches` page
 
 ## Future Requirements
 
@@ -49,8 +49,8 @@ Which phases cover which requirements. Updated during roadmap creation.
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| AUTH-05 | Phase 55 | Pending |
-| CUP-06 | Phase 55 | Pending |
+| AUTH-05 | Phase 55 | Complete |
+| CUP-06 | Phase 55 | Complete |
 
 **Coverage:**
 - v3.2 requirements: 2 total

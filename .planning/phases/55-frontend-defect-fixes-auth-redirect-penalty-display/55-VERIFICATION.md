@@ -1,7 +1,8 @@
 ---
 phase: 55-frontend-defect-fixes-auth-redirect-penalty-display
 verified: 2026-06-26T00:00:00Z
-status: human_needed
+status: passed
+human_verified: 2026-06-27T00:00:00Z
 score: 4/4 must-haves verified
 overrides_applied: 0
 human_verification:
@@ -16,8 +17,8 @@ human_verification:
 # Phase 55: Frontend Defect Fixes — Auth Redirect & Penalty Display Verification Report
 
 **Phase Goal:** An expired or absent session bounces the user to login from any protected screen without a manual refresh, and the tournament detail matches table shows penalty scores in the same notation as the /matches table.
-**Verified:** 2026-06-26
-**Status:** human_needed
+**Verified:** 2026-06-26 (automated) · 2026-06-27 (human UAT — both items passed, see 55-HUMAN-UAT.md)
+**Status:** passed
 **Re-verification:** No — initial verification
 
 ## Goal Achievement

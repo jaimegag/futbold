@@ -316,7 +316,7 @@ See `.planning/milestones/v3.1-phases/` for full phase details and `.planning/mi
 
 **Milestone Goal:** Fix two independent frontend defects — auto-redirect to login when a session expires or is absent, and show penalty scores in the tournament detail matches table.
 
-#### Phase 55: Frontend Defect Fixes — Auth Redirect & Penalty Display
+#### Phase 55: Frontend Defect Fixes — Auth Redirect & Penalty Display ✅ COMPLETE (2026-06-27)
 **Goal**: An expired or absent session bounces the user to login from any protected screen without a manual refresh, and the tournament detail matches table shows penalty scores in the same notation as the /matches table.
 **Depends on**: Phase 54 (v3.1 complete)
 **Requirements**: AUTH-05, CUP-06
@@ -393,7 +393,7 @@ Plans:
 | 52 — Full-Roster Cards & Direct Player Route | 3/3 | ✅ Complete | 2026-06-23 |
 | 53 — Viewer Account Documentation & Pipeline Wiring | 1/1 | ✅ Complete | 2026-06-25 |
 | 54 — Cloud Run Cost Doc Corrections | 1/1 | ✅ Complete | 2026-06-25 |
-| 55 — Frontend Defect Fixes (Auth Redirect & Penalty Display) | 2/2 | Complete   | 2026-06-26 |
+| 55 — Frontend Defect Fixes (Auth Redirect & Penalty Display) | 2/2 | ✅ Complete | 2026-06-27 |
 
 ---
 *Roadmap created: 2026-02-27*

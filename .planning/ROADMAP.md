@@ -26,7 +26,7 @@
 - ✅ **v2.9 Ops Docs & Local DB Migration** — Phases 47–49 (shipped 2026-06-19)
 - ✅ **v3.0 Viewer Access & Cup Penalties** — Phases 50–52 (shipped 2026-06-23)
 - ✅ **v3.1 Deployment Doc Fixes** — Phases 53–54 (shipped 2026-06-25)
-- 🚧 **v3.2 Frontend Fixes — Auth Redirect & Penalty Display** — Phase 55 (in progress)
+- ✅ **v3.2 Frontend Fixes — Auth Redirect & Penalty Display** — Phase 55 (shipped 2026-06-27)
 
 ---
 
@@ -312,25 +312,17 @@ See `.planning/milestones/v3.1-phases/` for full phase details and `.planning/mi
 
 ---
 
-### 🚧 v3.2 Frontend Fixes — Auth Redirect & Penalty Display (In Progress)
+<details>
+<summary>✅ v3.2 Frontend Fixes — Auth Redirect & Penalty Display (Phase 55) — SHIPPED 2026-06-27</summary>
 
-**Milestone Goal:** Fix two independent frontend defects — auto-redirect to login when a session expires or is absent, and show penalty scores in the tournament detail matches table.
+- [x] Phase 55: Frontend Defect Fixes — Auth Redirect & Penalty Display — 2/2 plans — completed 2026-06-27
 
-#### Phase 55: Frontend Defect Fixes — Auth Redirect & Penalty Display ✅ COMPLETE (2026-06-27)
-**Goal**: An expired or absent session bounces the user to login from any protected screen without a manual refresh, and the tournament detail matches table shows penalty scores in the same notation as the /matches table.
-**Depends on**: Phase 54 (v3.1 complete)
-**Requirements**: AUTH-05, CUP-06
-**Success Criteria** (what must be TRUE):
-  1. When any API call returns 401 (session expired or absent), the app clears the auth session and navigates to `/login` automatically — no manual browser refresh required — observed from any protected screen (not just the three list pages).
-  2. Public token routes (`/players/:id?token=`) are exempt: a 401 there does NOT bounce the external viewer to `/login` (its existing INVALID_TOKEN / EXPIRED handling is preserved).
-  3. The tournament detail matches table renders penalty scores in the `2 (4) – 2 (3)` notation, identical to how `MatchTable` renders them on the `/matches` page; non-penalty matches are unchanged.
-  4. The frontend test gate is green: `cd frontend && npm run lint && npm run test && npm run build` all pass before the phase is marked complete (per CLAUDE.md Testing & Verification rule — CI's test-frontend job gates the Railway auto-deploy on this exact suite).
-**Plans**: 2 plans
-**UI hint**: yes
+**Goal:** An expired or absent session bounces the user to login from any protected screen without a manual refresh, and the tournament detail matches table shows penalty scores in the same notation as the /matches table.
+**Requirements shipped:** AUTH-05, CUP-06
 
-Plans:
-- [x] 55-01-PLAN.md — AUTH-05: backend 401 entry-point + frontend exemption-aware 401 redirect
-- [x] 55-02-PLAN.md — CUP-06: shared formatMatchScore + penalty notation in tournament matches table
+See `.planning/milestones/v3.2-phases/` for full phase details and `.planning/milestones/v3.2-ROADMAP.md` for the archived roadmap.
+
+</details>
 
 ---
 
@@ -417,5 +409,6 @@ Plans:
 *v2.9 archived: 2026-06-19*
 *v3.0 archived: 2026-06-23*
 *v3.1 archived: 2026-06-25*
-*v3.1 started: 2026-06-24*
+*v3.1 archived: 2026-06-25*
+*v3.2 archived: 2026-06-27*
 *v3.2 started: 2026-06-26*

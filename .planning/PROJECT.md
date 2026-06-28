@@ -4,31 +4,32 @@
 
 A web application for a soccer team manager/coach to organize their team — managing the roster, planning tournaments and matches, tracking results, player stats, and season standings — with stats flowing in automatically from SubTime CSV exports. Players can view their own stats and results via a private read-only link.
 
-**Current state (v3.0 shipped 2026-06-23):** 52 phases complete across milestones v0.1–v3.0. App deployed to both Railway (primary) and Google Cloud Run (alternative) with custom domains and GCP-managed TLS; GitHub Actions CI/CD for both platforms. Access now includes an optional read-only **viewer** role (writes blocked at UI + API). Cup knockout ties can be decided by **penalty shootouts** (entry, winner derivation, notation across match/table/history/bracket). `/cards` shows the full active roster (zero-data players render as a distinct empty-state card) and any player's card is reachable by id even after deactivation, via both manager session and external token link. Stats/cards support multi-select filtering with combined totals (per-player weighted %Min). Ops docs are complete and portable. PlayerTradingCard uses dark maroon + platinum palette with VITE_CARD_TEMPLATE_URL background.
+**Current state (v3.2 shipped 2026-06-27):** 55 phases complete across milestones v0.1–v3.2. App deployed to both Railway (primary) and Google Cloud Run (alternative) with custom domains and GCP-managed TLS; GitHub Actions CI/CD for both platforms. Access now includes an optional read-only **viewer** role (writes blocked at UI + API). Cup knockout ties can be decided by **penalty shootouts** (entry, winner derivation, notation across match/table/history/bracket). `/cards` shows the full active roster (zero-data players render as a distinct empty-state card) and any player's card is reachable by id even after deactivation, via both manager session and external token link. Stats/cards support multi-select filtering with combined totals (per-player weighted %Min). Ops docs are complete and portable. PlayerTradingCard uses dark maroon + platinum palette with VITE_CARD_TEMPLATE_URL background.
 
 ## Core Value
 
 A manager can run their entire team — roster to results — in one place, with stats flowing in automatically from SubTime CSV exports and available to players without extra work.
 
-## Last Milestone: v3.1 Deployment Doc Fixes — ✅ SHIPPED 2026-06-25
+## Last Milestone: v3.2 Frontend Fixes — Auth Redirect & Penalty Display — ✅ SHIPPED 2026-06-27
 
-**Goal (delivered):** Corrected and completed the deployment documentation — made the opt-in read-only viewer account discoverable and enable-able on both Railway and Cloud Run (and wired into the Cloud Run pipeline), and fixed the Cloud Run cost doc's scenario ordering and GCP Console accuracy.
+**Goal (delivered):** Fixed two independent frontend defects — auto-redirect to login on an expired/absent session, and consistent penalty-score display in the tournament matches table.
 
 **Delivered:**
-- **Viewer account documentation + pipeline wiring** — opt-in `VIEWER_USERNAME`/`VIEWER_PASSWORD` documented across 7 surfaces (`backend/README.md`, `docs/RAILWAY-SETUP.md`, `docs/CLOUD-RUN-SETUP.md`, `README.md`, `docker-compose.yml`) and wired into the Cloud Run deploy pipeline (`scripts/deploy-cloudrun.sh` + `ci-cloudrun.yml` `--set-secrets`) with a documented "create the secret first" prerequisite — Phase 53 (VDOC-01–04, PIPE-01)
-- **Cloud Run cost doc corrections** — `docs/CLOUD-RUN-COST.md` scenarios reordered A → B → C → D; GCP Console steps corrected to the real "Startup CPU boost" checkbox (nonexistent "CPU allocation and pricing" group removed); §8 flag block + Scenario B variant note aligned to Scenario D semantics — Phase 54 (COST-01, COST-02)
+- **Global 401 → login redirect (AUTH-05)** — backend now returns 401 (not 403) for unauthenticated requests via `HttpStatusEntryPoint`; the frontend threads the request URL into `ApiError` and an exemption-aware `shouldRedirectOn401` predicate is wired into both `QueryCache.onError` and `MutationCache.onError`, so any 401 from any protected screen hard-redirects to `/login` without a manual refresh. Public token VIEW verbs (`/api/player/{token}/stats|matches`), the login path, and already-on-`/login` are exempt; manager paths still redirect — Phase 55
+- **Consistent penalty notation (CUP-06)** — extracted a shared `formatMatchScore` helper (single source of truth) used by both `MatchTable` and `TournamentDetailPage`, rendering `2 (4) : 2 (3)` identically — Phase 55
 
-**Quality gates:** both phases goal-backward verified, UAT-passed, and security-audited (`threats_open: 0`); milestone audit passed (7/7 requirements, cross-phase integration clean).
+**Quality gates:** phase goal-backward verified (4/4), human UAT passed (2/2 — live expired-session redirect + public-token exemption), security-audited (7/7 threats closed, `threats_open: 0`), code review clean (4/4 findings fixed); milestone audit passed (2/2 requirements, 3/3 E2E flows, cross-phase integration clean).
 
-## Current Milestone: v3.2 Frontend Fixes — Auth Redirect & Penalty Display
+<details>
+<summary>v3.1 Deployment Doc Fixes — ✅ SHIPPED 2026-06-25</summary>
 
-**Goal:** Fix two frontend defects — auto-redirect to login on an expired/absent session, and show penalty scores in the tournament matches table.
+**Delivered:** Opt-in `VIEWER_USERNAME`/`VIEWER_PASSWORD` documented across 7 surfaces and wired into the Cloud Run deploy pipeline (Phase 53, VDOC-01–04 + PIPE-01); `docs/CLOUD-RUN-COST.md` scenarios reordered A → B → C → D with GCP Console steps corrected to the real "Startup CPU boost" checkbox (Phase 54, COST-01/COST-02). Both phases verified, UAT-passed, security-audited (`threats_open: 0`); milestone audit passed.
 
-**Target features:**
-- Global 401 → login redirect: any API call returning 401 clears the auth session and redirects to `/login` without a manual browser refresh (covers session expiry on every screen, not just the three list pages); public token routes (`/players/:id?token=`) stay exempt.
-- Penalty scores in the tournament matches table: `TournamentDetailPage` renders penalties using the existing `2 (4) – 2 (3)` notation from `MatchTable`.
+</details>
 
-**Carryover candidates / deferred items (not in v3.2):** RUN-04 measured-cost live experiment (fill the `Measured — TBD` row in CLOUD-RUN-COST.md §7); sort-header keyboard/aria a11y (WR-01); null-date sort ordering (WR-03); optional README → backend/README → CLOUD-RUN-SETUP two-hop runbook indirection cleanup (v3.1 audit WARNING, pre-existing).
+**Next milestone:** none active — start with `/gsd-new-milestone`.
+
+**Carryover candidates / deferred items:** RUN-04 measured-cost live experiment (fill the `Measured — TBD` row in CLOUD-RUN-COST.md §7); sort-header keyboard/aria a11y (WR-01); null-date sort ordering (WR-03); optional README → backend/README → CLOUD-RUN-SETUP two-hop runbook indirection cleanup. Cosmetic from v3.2 UAT/audit: `MatchHistoryTab` penalty dash-vs-colon inconsistency (different `MatchEntry` type); "Player not found." copy for an invalid (non-expired) token.
 
 ## Requirements
 
@@ -262,10 +263,11 @@ A manager can run their entire team — roster to results — in one place, with
 | Deactivated badge gated on `playerQuery.data.active`, NOT `statsQuery.data.player.active` | The `PlayerViewDto.PlayerInfo` record carries no `active` field — the stats DTO can't drive the badge | ✓ Good — caught by pattern-mapper; the manager `Player` DTO is the correct source; v3.0 Phase 52 |
 | Token resolving for a deactivated player is accepted (by-design), not a vuln | Least-surprise for the link holder; deactivation is not a token-revocation mechanism this milestone; status never leaks to the public view (D-04) | — Accepted risk — documented in 52-SECURITY.md; v3.0 Phase 52 |
 
-## Current State: v3.1 complete (shipped 2026-06-25)
+## Current State: v3.2 complete (shipped 2026-06-27)
 
-**54 phases complete across v0.1–v3.1.**
+**55 phases complete across v0.1–v3.2.**
 
+- Phase 55 complete (v3.2): global 401 → `/login` auto-redirect — backend returns 401 (not 403) for unauthenticated requests via `HttpStatusEntryPoint`; `ApiError` carries the request URL; an exemption-aware `shouldRedirectOn401` is wired into both `QueryCache.onError` and `MutationCache.onError` (public token VIEW verbs, login path, and already-on-`/login` exempt; manager paths still redirect). Shared `formatMatchScore` helper gives `MatchTable` and `TournamentDetailPage` a single source of truth for `2 (4) : 2 (3)` penalty notation. Verified 4/4, human UAT 2/2, security 7/7. (AUTH-05, CUP-06)
 - Phase 54 complete (v3.1): `docs/CLOUD-RUN-COST.md` reads in logical scenario order A → B → C → D (Scenario C/D section bodies swapped, scenario letters unchanged); the GCP Console "Enable warm" steps no longer reference a nonexistent "CPU allocation and pricing" group and instead note the "Startup CPU boost" checkbox as a cold-start accelerator (not a billing switch); the §8 flag block and Scenario B variant note are aligned to Scenario D semantics (`min-instances=1` with default `--cpu-throttling`, `--cpu-boost` retained). Documentation-only; deploy files unchanged. (COST-01, COST-02)
 - Phase 52 complete: `/cards` renders the full active roster including zero-data players (distinct dimmed "No stats for this selection" empty-state cue keyed on `appearances === 0`, separate from a real 0); deactivated players excluded from the grid; manager-only "Deactivated" badge on the player detail/card (gated on `playerQuery.data.active`); direct `/players/:id` access for deactivated players via manager session and external token link, locked by `PlayerViewDeactivatedResolutionIT`. Backend by-id/token paths carry no active filter (D-05).
 - Phase 51 complete: cup penalty shootouts — V12 penalty columns on matches + external_matches; penalty-aware result derivation; live-on-tie penalty entry with Zod validation; "2 (4) – 2 (3)" notation across match detail, table, player history, and the bracket with winner highlighting. **12 Flyway migrations applied (V1–V12); next migration is V13.**

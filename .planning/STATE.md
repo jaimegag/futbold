@@ -2,10 +2,10 @@
 gsd_state_version: 1.0
 milestone: v3.2
 milestone_name: Frontend Fixes — Auth Redirect & Penalty Display
-status: phase_complete
-stopped_at: Phase 55 complete — verified + human UAT passed
+status: milestone_complete
+stopped_at: v3.2 shipped — milestone archived + tagged
 last_updated: "2026-06-27T00:00:00.000Z"
-last_activity: 2026-06-27 -- Phase 55 verified, human UAT passed (2/2)
+last_activity: 2026-06-27 -- v3.2 milestone audited (passed) + archived + tagged
 progress:
   total_phases: 1
   completed_phases: 1
@@ -21,7 +21,7 @@ progress:
 See: .planning/PROJECT.md (updated 2026-06-25)
 
 **Core value:** A manager can run their entire team — roster to results — in one place, with stats flowing in automatically from SubTime CSV exports and available to players without extra work.
-**Current focus:** Phase 55 complete — v3.2 ready to ship (run /gsd-ship or /gsd-complete-milestone)
+**Current focus:** v3.2 shipped (2026-06-27) — no active milestone. Start the next with /gsd-new-milestone.
 
 ---
 

@@ -27,9 +27,19 @@ A manager can run their entire team — roster to results — in one place, with
 
 </details>
 
-**Next milestone:** none active — start with `/gsd-new-milestone`.
+## Current Milestone: v3.3 Player View Fixes & Polish
 
-**Carryover candidates / deferred items:** RUN-04 measured-cost live experiment (fill the `Measured — TBD` row in CLOUD-RUN-COST.md §7); sort-header keyboard/aria a11y (WR-01); null-date sort ordering (WR-03); optional README → backend/README → CLOUD-RUN-SETUP two-hop runbook indirection cleanup. Cosmetic from v3.2 UAT/audit: `MatchHistoryTab` penalty dash-vs-colon inconsistency (different `MatchEntry` type); "Player not found." copy for an invalid (non-expired) token.
+**Goal:** Fix the token-viewer card-view login bounce, make the player view's Stats⇄Card switch an explicit Card-first toggle with Match History on its own control, and clear the tracked a11y/sort/cosmetic backlog.
+
+**Target features:**
+- **Token card-view 401 fix (AUTH-06)** — the trading card's season/tournament filters work for token (non-authenticated) viewers without bouncing to `/login`. Approach: token-scoped filter-option endpoints (`/api/player/{token}/seasons`, `/api/player/{token}/tournaments`) routed through the existing `PlayerViewInterceptor` and reusing the same underlying service logic as the manager endpoints (thin token-auth entry points, no duplicated business logic). Surfaced as a regression from v3.2's global 401 redirect.
+- **Card-view toggle redesign (UX-07)** — replace the icon-only button with an explicit, labeled Stats ⇄ Card toggle that defaults to Card view; Match History moves to its own separate button/section. Applies to both the manager and token player-view layouts (they share the control).
+- **Invalid-token copy (AUTH-07)** — an invalid (non-expired) player link shows a clear "invalid link" message, distinct from a genuinely missing player.
+- **Penalty notation consistency (CUP-07)** — `MatchHistoryTab` renders penalty scores via the shared `formatMatchScore` (`2 (4) : 2 (3)`), matching /matches and tournament detail.
+- **Sortable-header a11y (A11Y-01)** — sortable table headers are keyboard-operable (focusable, Enter/Space) and expose `aria-sort` (tracked backlog WR-01).
+- **Null-date sort (SORT-01)** — matches and tournaments tables order rows with missing dates deterministically (nulls last, both directions) (tracked backlog WR-03).
+
+**Excluded:** RUN-04 (always-warm cost experiment) — deferred.
 
 ## Requirements
 
@@ -119,10 +129,17 @@ A manager can run their entire team — roster to results — in one place, with
 - ✓ Viewer secrets wired into the Cloud Run deploy pipeline (`scripts/deploy-cloudrun.sh` + `ci-cloudrun.yml` `--set-secrets`) with documented "create the secret first" prerequisite (a `:latest` reference to an absent secret fails the deploy) — v3.1 Phase 53 (PIPE-01)
 - ✓ `docs/CLOUD-RUN-COST.md` scenarios reordered to A → B → C → D (block swap, scenario letters unchanged), the GCP Console "Enable warm" steps corrected (no nonexistent "CPU allocation and pricing" group; "Startup CPU boost" noted as a cold-start accelerator, not a billing switch), and the §8 flag block + Scenario B variant note aligned to Scenario D semantics (`min-instances=1` with default `--cpu-throttling`) — v3.1 Phase 54 (COST-01, COST-02)
 
+- ✓ Any API call returning 401 auto-clears the session and redirects to `/login` without a manual browser refresh; public token routes stay exempt — v3.2 Phase 55 (AUTH-05)
+- ✓ Tournament matches table shows penalty scores in `2 (4) : 2 (3)` notation, consistent with `MatchTable`, via a shared `formatMatchScore` helper — v3.2 Phase 55 (CUP-06)
+
 ### Active
 
-- [ ] Any API call returning 401 auto-clears the session and redirects to `/login` without a manual browser refresh; public token routes stay exempt — v3.2 (AUTH-05)
-- [ ] Tournament matches table shows penalty scores in `2 (4) – 2 (3)` notation, consistent with `MatchTable` — v3.2 (CUP-06)
+- [ ] Token (non-authenticated) viewers can use the trading card's season/tournament filters without being redirected to `/login` (token-scoped filter-option endpoints reusing manager logic) — v3.3 (AUTH-06)
+- [ ] Player view has an explicit labeled Stats ⇄ Card toggle that defaults to Card view, with Match History on its own separate control (manager + token layouts) — v3.3 (UX-07)
+- [ ] An invalid (non-expired) player link shows a clear "invalid link" message distinct from a missing player — v3.3 (AUTH-07)
+- [ ] `MatchHistoryTab` renders penalty scores in the shared `formatMatchScore` notation (`2 (4) : 2 (3)`) — v3.3 (CUP-07)
+- [ ] Sortable table headers are keyboard-operable (focusable, Enter/Space toggles sort) and expose `aria-sort` — v3.3 (A11Y-01)
+- [ ] Matches and tournaments tables order rows with missing dates deterministically (nulls last in both sort directions) — v3.3 (SORT-01)
 
 ### Out of Scope
 

@@ -1,17 +1,16 @@
 ---
 gsd_state_version: 1.0
-milestone: v3.2
-milestone_name: Frontend Fixes — Auth Redirect & Penalty Display
-status: milestone_complete
-stopped_at: v3.2 shipped — milestone archived + tagged
-last_updated: "2026-06-27T00:00:00.000Z"
-last_activity: 2026-06-27 -- v3.2 milestone audited (passed) + archived + tagged
+milestone: v3.3
+milestone_name: Player View Fixes & Polish
+status: planning
+last_updated: "2026-06-28T20:46:21.857Z"
+last_activity: 2026-06-28
 progress:
-  total_phases: 1
-  completed_phases: 1
-  total_plans: 2
-  completed_plans: 2
-  percent: 100
+  total_phases: 0
+  completed_phases: 0
+  total_plans: 0
+  completed_plans: 0
+  percent: 0
 ---
 
 # Project State: Futbold
@@ -21,18 +20,16 @@ progress:
 See: .planning/PROJECT.md (updated 2026-06-25)
 
 **Core value:** A manager can run their entire team — roster to results — in one place, with stats flowing in automatically from SubTime CSV exports and available to players without extra work.
-**Current focus:** v3.2 shipped (2026-06-27) — no active milestone. Start the next with /gsd-new-milestone.
+**Current focus:** v3.3 Player View Fixes & Polish — defining requirements (token card-view 401 fix, Card-first toggle, a11y/sort/cosmetic backlog).
 
 ---
 
 ## Current Position
 
-Phase: 55 (frontend-defect-fixes-auth-redirect-penalty-display) — COMPLETE
-Plan: 2 of 2
-Status: Phase 55 complete — automated verification passed (4/4), human UAT passed (2/2)
-Last activity: 2026-06-27 -- Phase 55 verified + UAT passed
-
-Progress: [██████████] 100%
+Phase: Not started (defining requirements)
+Plan: —
+Status: Defining requirements
+Last activity: 2026-06-28 — Milestone v3.3 started
 
 ## Open Blockers
 

@@ -14,8 +14,8 @@ import { PlayerForm } from '@/features/roster/PlayerForm';
 import { GetLinkDialog } from '@/features/roster/GetLinkDialog';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
-import { CreditCard } from 'lucide-react';
+import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { ChevronDown, ChevronUp } from 'lucide-react';
 import { PlayerTradingCard } from './PlayerTradingCard';
 import type { Player } from '@/types/player';
 
@@ -30,7 +30,8 @@ export function PlayerDetailPage() {
 
   const [editOpen, setEditOpen] = useState(false);
   const [getLinkOpen, setGetLinkOpen] = useState(false);
-  const [cardView, setCardView] = useState(false);
+  const [activeView, setActiveView] = useState<'stats' | 'card'>('card');
+  const [isHistoryOpen, setIsHistoryOpen] = useState(false);
 
   const statsQuery = useQuery({
     queryKey: isManager ? ['player-detail', 'stats', playerId] : ['player-view', 'stats', token],
@@ -108,22 +109,37 @@ export function PlayerDetailPage() {
     );
   }
 
-  const tabContent = (
-    <Tabs defaultValue="stats">
-      <TabsList>
-        <TabsTrigger value="stats">Stats</TabsTrigger>
-        <TabsTrigger value="matches">Match History</TabsTrigger>
-      </TabsList>
-      <TabsContent value="stats">
-        <StatsTab data={statsQuery.data} />
-      </TabsContent>
-      <TabsContent value="matches">
-        {matchQuery.isLoading && (
-          <p className="text-sm text-muted-foreground">Loading...</p>
-        )}
-        {matchQuery.data && <MatchHistoryTab data={matchQuery.data} />}
-      </TabsContent>
-    </Tabs>
+  // Shared view-controls cluster: labeled Stats/Card toggle (left) + separate
+  // Match History disclosure button (right). Rendered identically in both the
+  // manager and token layouts (D-06).
+  const viewControls = (
+    <div className="flex items-center justify-between mb-4">
+      <Tabs value={activeView} onValueChange={(v) => setActiveView(v as 'stats' | 'card')}>
+        <TabsList>
+          <TabsTrigger value="stats">Stats</TabsTrigger>
+          <TabsTrigger value="card">Card</TabsTrigger>
+        </TabsList>
+      </Tabs>
+      <Button
+        size="sm"
+        variant="outline"
+        onClick={() => setIsHistoryOpen(v => !v)}
+      >
+        Match History{' '}
+        {isHistoryOpen ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
+      </Button>
+    </div>
+  );
+
+  // Inline collapsible Match History — rendered below the Card/Stats content
+  // without hiding it, collapsed by default (D-03/D-04).
+  const historySection = isHistoryOpen && (
+    <div className="mt-4 border-t pt-4">
+      {matchQuery.isLoading && (
+        <p className="text-sm text-muted-foreground">Loading...</p>
+      )}
+      {matchQuery.data && <MatchHistoryTab data={matchQuery.data} />}
+    </div>
   );
 
   // 5. Manager layout
@@ -169,25 +185,19 @@ export function PlayerDetailPage() {
                   </Button>
                 </>
               )}
-              <Button
-                size="sm"
-                variant={cardView ? "default" : "outline"}
-                onClick={() => setCardView(v => !v)}
-                aria-label="Toggle card view"
-              >
-                <CreditCard className="h-4 w-4" />
-              </Button>
             </div>
           </div>
-          {cardView ? (
+          {viewControls}
+          {activeView === 'card' ? (
             <PlayerTradingCard
               playerId={playerId}
               player={statsQuery.data.player}
               showDeactivated={isManager && playerQuery.data != null && !playerQuery.data.active}
             />
           ) : (
-            tabContent
+            <StatsTab data={statsQuery.data} />
           )}
+          {historySection}
         </main>
         {canWrite && playerQuery.data && (
           <>
@@ -217,25 +227,17 @@ export function PlayerDetailPage() {
         photoUrl={player.photoUrl}
       />
       <main className="max-w-2xl mx-auto px-4 py-6">
-        <div className="flex justify-end mb-4">
-          <Button
-            size="sm"
-            variant={cardView ? "default" : "outline"}
-            onClick={() => setCardView(v => !v)}
-            aria-label="Toggle card view"
-          >
-            <CreditCard className="h-4 w-4" />
-          </Button>
-        </div>
-        {cardView ? (
+        {viewControls}
+        {activeView === 'card' ? (
           <PlayerTradingCard
             playerId={playerId}
             player={statsQuery.data.player}
             token={token ?? undefined}
           />
         ) : (
-          tabContent
+          <StatsTab data={statsQuery.data} />
         )}
+        {historySection}
       </main>
     </div>
   );

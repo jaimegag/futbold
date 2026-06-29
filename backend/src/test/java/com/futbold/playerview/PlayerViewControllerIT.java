@@ -68,6 +68,14 @@ class PlayerViewControllerIT {
         return "http://localhost:" + port + "/api/player/" + token + "/matches";
     }
 
+    private String playerSeasonsUrl(String token) {
+        return "http://localhost:" + port + "/api/player/" + token + "/seasons";
+    }
+
+    private String playerTournamentsUrl(String token) {
+        return "http://localhost:" + port + "/api/player/" + token + "/tournaments";
+    }
+
     @BeforeEach
     void setUp() {
         tokenRepository.deleteAll();
@@ -186,5 +194,51 @@ class PlayerViewControllerIT {
         assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
         // The query already orders by matchDate DESC — if data exists it would be ordered
         assertThat(response.getBody().matches()).isNotNull();
+    }
+
+    @Test
+    void getSeasons_validToken_returns200() {
+        var tokenResponse = restTemplate.postForEntity(
+                playerTokenUrl(playerId), null, PlayerViewDto.TokenResponse.class);
+        String token = tokenResponse.getBody().token();
+
+        var response = restTemplate.getForEntity(playerSeasonsUrl(token), java.util.List.class);
+
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
+        // Seasons list may be empty (no match data seeded) — just assert it's not null
+        assertThat(response.getBody()).isNotNull();
+    }
+
+    @Test
+    void getTournaments_validToken_returns200() {
+        var tokenResponse = restTemplate.postForEntity(
+                playerTokenUrl(playerId), null, PlayerViewDto.TokenResponse.class);
+        String token = tokenResponse.getBody().token();
+
+        var response = restTemplate.getForEntity(playerTournamentsUrl(token), java.util.List.class);
+
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
+        // Tournaments list may be empty — just assert it's not null
+        assertThat(response.getBody()).isNotNull();
+    }
+
+    @Test
+    void getSeasons_invalidToken_returns401() {
+        String randomToken = UUID.randomUUID().toString();
+
+        var response = restTemplate.getForEntity(playerSeasonsUrl(randomToken), Map.class);
+
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.UNAUTHORIZED);
+        assertThat(response.getBody()).containsEntry("error", "INVALID_TOKEN");
+    }
+
+    @Test
+    void getTournaments_invalidToken_returns401() {
+        String randomToken = UUID.randomUUID().toString();
+
+        var response = restTemplate.getForEntity(playerTournamentsUrl(randomToken), Map.class);
+
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.UNAUTHORIZED);
+        assertThat(response.getBody()).containsEntry("error", "INVALID_TOKEN");
     }
 }

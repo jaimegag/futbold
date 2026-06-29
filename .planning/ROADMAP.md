@@ -361,7 +361,9 @@ See `.planning/milestones/v3.2-phases/` for full phase details and `.planning/mi
   3. Match History is accessible via its own separate control and is not part of the Stats/Card tab strip
   4. `MatchHistoryTab` displays penalty scores in `2 (4) : 2 (3)` notation — consistent with the `/matches` table and tournament detail; non-penalty matches display unchanged
   5. Frontend lint, tests, and build are green (`cd frontend && npm run lint && npm run test && npm run build`)
-**Plans**: TBD
+**Plans**: 1 plan
+Plans:
+- [ ] 57-01-PLAN.md — Card-first Stats/Card toggle + separate Match History collapsible (UX-07) and formatMatchScore penalty notation (CUP-07)
 **UI hint**: yes
 
 ### Phase 58: Table A11Y & Null-Date Sort

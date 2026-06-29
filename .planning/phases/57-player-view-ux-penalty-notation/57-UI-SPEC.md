@@ -60,12 +60,18 @@ Cluster spacing specifics:
 
 Reuse existing Tailwind/shadcn type classes. No new font sizes or weights.
 
+Body text uses the unstyled Tailwind default (regular weight) — this is not a
+declared weight tier. Two intentional weight tiers are applied in this phase:
+
+- `font-medium` (500) — tab trigger text, match opponent name
+- `font-semibold` (600) — score badges, result labels, headings
+
 | Role | Tailwind class | Size | Weight | Line Height | Usage |
 |------|---------------|------|--------|-------------|-------|
-| Body | `text-sm` | 14px | 400 | 1.5 | Match row opponent label, date, stats line |
+| Body | `text-sm` | 14px | default | 1.5 | Match row opponent label, date, stats line |
 | Label | `text-sm font-medium` | 14px | 500 | 1.5 | Tab trigger text, match opponent name |
 | Label-bold | `text-sm font-semibold` | 14px | 600 | 1.5 | Score + result badge in match row |
-| Detail | `text-xs` | 12px | 400 | 1.5 | Match date, position-minute badges |
+| Detail | `text-xs` | 12px | default | 1.5 | Match date, position-minute badges |
 | Heading | `text-lg font-semibold` | 18px | 600 | 1.2 | Player name in manager header (unchanged) |
 
 Source: existing usage in `PlayerDetailPage.tsx` and `MatchHistoryTab.tsx`.

@@ -1,4 +1,5 @@
 import type { MatchHistoryResponse } from '@/api/playerView';
+import { formatMatchScore } from '@/types/match';
 
 function resultClass(result: string | null): string {
   if (result === 'W') return 'text-green-600';
@@ -18,12 +19,7 @@ export function MatchHistoryTab({ data }: { data: MatchHistoryResponse }) {
           <div className="flex items-center justify-between">
             <span className="text-sm font-medium">vs {match.opponent}</span>
             <span className={`text-sm font-semibold ${resultClass(match.result)}`}>
-              {match.result ?? '—'}{' '}
-              {match.goalsFor != null && match.goalsAgainst != null
-                ? match.penaltyFor != null && match.penaltyAgainst != null
-                  ? `${match.goalsFor} (${match.penaltyFor})–${match.goalsAgainst} (${match.penaltyAgainst})`
-                  : `${match.goalsFor}–${match.goalsAgainst}`
-                : ''}
+              {match.result ?? '—'}{' '}{formatMatchScore(match)}
             </span>
           </div>
           <p className="text-xs text-muted-foreground">

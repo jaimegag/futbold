@@ -12,6 +12,8 @@ vi.mock('@/api/playerView', () => ({
     generateToken: vi.fn(),
     getExistingToken: vi.fn(),
     getManagerMatchHistory: vi.fn(),
+    getSeasons: vi.fn(() => Promise.resolve([])),
+    getTournaments: vi.fn(() => Promise.resolve([])),
   },
 }));
 vi.mock('@/api/stats', () => ({

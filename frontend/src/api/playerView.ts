@@ -1,5 +1,6 @@
 import { API_BASE } from './config';
 import { handleResponse } from './client';
+import type { Tournament } from '@/types/tournament';
 
 const BASE = `${API_BASE}/api/player`;
 
@@ -16,6 +17,16 @@ export const playerViewApi = {
   getMatchHistory: (token: string) =>
     fetch(`${BASE}/${token}/matches`, { credentials: 'include' }).then(r =>
       handleResponse<MatchHistoryResponse>(r)
+    ),
+  // Token-scoped filter options (AUTH-06, D-03) — global lists served by the
+  // public token endpoints so the trading card's filters work for token viewers.
+  getSeasons: (token: string): Promise<string[]> =>
+    fetch(`${BASE}/${token}/seasons`, { credentials: 'include' }).then(r =>
+      handleResponse<string[]>(r)
+    ),
+  getTournaments: (token: string): Promise<Tournament[]> =>
+    fetch(`${BASE}/${token}/tournaments`, { credentials: 'include' }).then(r =>
+      handleResponse<Tournament[]>(r)
     ),
   generateToken: (playerId: number) =>
     fetch(`${API_BASE}/api/player/${playerId}/token`, { method: 'POST', credentials: 'include' }).then(r =>

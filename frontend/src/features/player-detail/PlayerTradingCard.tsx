@@ -52,15 +52,17 @@ export function PlayerTradingCard({
   const isControlled = controlledTab !== undefined;
   const activeTab = isControlled ? controlledTab : tab;
 
+  // D-03: token viewers fetch filter options from the public token endpoints;
+  // managers use the session-protected endpoints (unchanged).
   const { data: seasons = [] } = useQuery({
-    queryKey: ['stats-seasons'],
-    queryFn: statsApi.getSeasons,
+    queryKey: token ? ['player-view', 'seasons', token] : ['stats-seasons'],
+    queryFn: () => (token ? playerViewApi.getSeasons(token) : statsApi.getSeasons()),
     enabled: !isControlled,
   });
 
   const { data: tournaments = [] } = useQuery({
-    queryKey: ['tournaments'],
-    queryFn: tournamentsApi.getAll,
+    queryKey: token ? ['player-view', 'tournaments', token] : ['tournaments'],
+    queryFn: () => (token ? playerViewApi.getTournaments(token) : tournamentsApi.getAll()),
     enabled: !isControlled,
   });
 

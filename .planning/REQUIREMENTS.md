@@ -53,13 +53,13 @@ Which phases cover which requirements. Filled during roadmap creation.
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| AUTH-06 | TBD | Pending |
-| AUTH-07 | TBD | Pending |
-| UX-07 | TBD | Pending |
-| CUP-07 | TBD | Pending |
-| A11Y-01 | TBD | Pending |
-| SORT-01 | TBD | Pending |
+| AUTH-06 | Phase 56 | Pending |
+| AUTH-07 | Phase 56 | Pending |
+| UX-07 | Phase 57 | Pending |
+| CUP-07 | Phase 57 | Pending |
+| A11Y-01 | Phase 58 | Pending |
+| SORT-01 | Phase 58 | Pending |
 
 **Coverage:**
 - v3.3 requirements: 6 total
-- Mapped to phases: TBD (filled by roadmap)
+- Mapped to phases: 6/6 (100%) ✓

@@ -1,6 +1,6 @@
 # Roadmap: Futbold
 
-**Updated:** 2026-06-26
+**Updated:** 2026-06-28
 
 ---
 
@@ -27,6 +27,7 @@
 - ✅ **v3.0 Viewer Access & Cup Penalties** — Phases 50–52 (shipped 2026-06-23)
 - ✅ **v3.1 Deployment Doc Fixes** — Phases 53–54 (shipped 2026-06-25)
 - ✅ **v3.2 Frontend Fixes — Auth Redirect & Penalty Display** — Phase 55 (shipped 2026-06-27)
+- 🔄 **v3.3 Player View Fixes & Polish** — Phases 56–58 (active)
 
 ---
 
@@ -326,6 +327,55 @@ See `.planning/milestones/v3.2-phases/` for full phase details and `.planning/mi
 
 ---
 
+## v3.3 Player View Fixes & Polish (Phases 56–58)
+
+- [ ] **Phase 56: Token Card-View Auth Fix** — Token viewers can use the trading card's filter dropdowns without a login bounce
+- [ ] **Phase 57: Player View UX & Penalty Notation** — Explicit labeled Stats/Card toggle defaults to Card; Match History on its own control; MatchHistoryTab shows penalty scores
+- [ ] **Phase 58: Table A11Y & Null-Date Sort** — Sortable headers are keyboard-operable with aria-sort; null-date rows sort deterministically last
+
+## Phase Details
+
+### Phase 56: Token Card-View Auth Fix
+**Goal**: Token (non-authenticated) viewers can switch to the trading card and use its season/tournament filter dropdowns without being bounced to `/login`
+**Depends on**: Phase 55 (global 401 redirect)
+**Requirements**: AUTH-06, AUTH-07
+**Success Criteria** (what must be TRUE):
+  1. A user visiting `/players/:id?token=<valid-token>` can open the trading card view and change the season or tournament filter without being redirected to `/login`
+  2. The season and tournament dropdowns on the trading card populate correctly for a token viewer (data returned by `/api/player/{token}/seasons` and `/api/player/{token}/tournaments`)
+  3. A user visiting a player link with an invalid (malformed or unknown) token sees a message that clearly indicates the link is invalid — distinct from the "expired link" message and from a missing player
+  4. The manager-facing card view continues to work unchanged (no regression in session-authenticated flow)
+  5. Frontend lint, tests, and build are green (`cd frontend && npm run lint && npm run test && npm run build`)
+**Plans**: TBD
+**UI hint**: yes
+
+### Phase 57: Player View UX & Penalty Notation
+**Goal**: The player detail page presents a clear, labeled Stats/Card toggle (Card-first) with Match History as its own separate control, and penalty scores render consistently in match history
+**Depends on**: Phase 56
+**Requirements**: UX-07, CUP-07
+**Success Criteria** (what must be TRUE):
+  1. Opening a player detail page (manager or token) lands the user on the Card view by default — not Stats
+  2. The Stats/Card switch is a visible, labeled toggle (not an icon-only button), making it clear which view is active
+  3. Match History is accessible via its own separate control and is not part of the Stats/Card tab strip
+  4. `MatchHistoryTab` displays penalty scores in `2 (4) : 2 (3)` notation — consistent with the `/matches` table and tournament detail; non-penalty matches display unchanged
+  5. Frontend lint, tests, and build are green (`cd frontend && npm run lint && npm run test && npm run build`)
+**Plans**: TBD
+**UI hint**: yes
+
+### Phase 58: Table A11Y & Null-Date Sort
+**Goal**: Sortable table headers across the app are keyboard-accessible with proper aria attributes, and missing-date rows sort predictably
+**Depends on**: Phase 57
+**Requirements**: A11Y-01, SORT-01
+**Success Criteria** (what must be TRUE):
+  1. A keyboard-only user can Tab to any sortable column header and toggle its sort direction with Enter or Space
+  2. Each sortable header exposes an `aria-sort` attribute that reflects the current sort state (`ascending`, `descending`, or `none`)
+  3. On the `/matches` table, rows with a null date always appear last regardless of whether sort direction is ascending or descending
+  4. On the `/tournaments` table, rows with a null date always appear last regardless of sort direction
+  5. Frontend lint, tests, and build are green (`cd frontend && npm run lint && npm run test && npm run build`)
+**Plans**: TBD
+**UI hint**: yes
+
+---
+
 ## Progress
 
 | Phase | Plans Complete | Status | Completed |
@@ -386,6 +436,9 @@ See `.planning/milestones/v3.2-phases/` for full phase details and `.planning/mi
 | 53 — Viewer Account Documentation & Pipeline Wiring | 1/1 | ✅ Complete | 2026-06-25 |
 | 54 — Cloud Run Cost Doc Corrections | 1/1 | ✅ Complete | 2026-06-25 |
 | 55 — Frontend Defect Fixes (Auth Redirect & Penalty Display) | 2/2 | ✅ Complete | 2026-06-27 |
+| 56 — Token Card-View Auth Fix | 0/? | Not started | — |
+| 57 — Player View UX & Penalty Notation | 0/? | Not started | — |
+| 58 — Table A11Y & Null-Date Sort | 0/? | Not started | — |
 
 ---
 *Roadmap created: 2026-02-27*
@@ -409,6 +462,5 @@ See `.planning/milestones/v3.2-phases/` for full phase details and `.planning/mi
 *v2.9 archived: 2026-06-19*
 *v3.0 archived: 2026-06-23*
 *v3.1 archived: 2026-06-25*
-*v3.1 archived: 2026-06-25*
 *v3.2 archived: 2026-06-27*
-*v3.2 started: 2026-06-26*
+*v3.3 started: 2026-06-28*

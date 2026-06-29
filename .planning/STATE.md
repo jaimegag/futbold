@@ -2,11 +2,11 @@
 gsd_state_version: 1.0
 milestone: v3.3
 milestone_name: Player View Fixes & Polish
-status: planning
-last_updated: "2026-06-28T20:46:21.857Z"
+status: in_progress
+last_updated: "2026-06-28T00:00:00.000Z"
 last_activity: 2026-06-28
 progress:
-  total_phases: 0
+  total_phases: 3
   completed_phases: 0
   total_plans: 0
   completed_plans: 0
@@ -17,19 +17,21 @@ progress:
 
 ## Project Reference
 
-See: .planning/PROJECT.md (updated 2026-06-25)
+See: .planning/PROJECT.md (updated 2026-06-28)
 
 **Core value:** A manager can run their entire team — roster to results — in one place, with stats flowing in automatically from SubTime CSV exports and available to players without extra work.
-**Current focus:** v3.3 Player View Fixes & Polish — defining requirements (token card-view 401 fix, Card-first toggle, a11y/sort/cosmetic backlog).
+**Current focus:** v3.3 Player View Fixes & Polish — Phase 56 (Token Card-View Auth Fix) is next.
 
 ---
 
 ## Current Position
 
-Phase: Not started (defining requirements)
+Phase: 56 — Token Card-View Auth Fix
 Plan: —
-Status: Defining requirements
-Last activity: 2026-06-28 — Milestone v3.3 started
+Status: Not started
+Last activity: 2026-06-28 — Roadmap created for v3.3
+
+Progress: 0/3 phases complete [░░░░░░░░░░] 0%
 
 ## Open Blockers
 
@@ -39,27 +41,30 @@ Last activity: 2026-06-28 — Milestone v3.3 started
 
 ## Accumulated Context
 
-### v3.2 Milestone Notes
+### v3.3 Milestone Notes
 
-- **Single phase (Phase 55), frontend-only.** Two independent, well-understood defects mapped to one phase given the trivial scope + coarse granularity. No backend changes, no Flyway migration (next migration would still be V13, untouched).
-- **AUTH-05 — global 401 → login redirect:** Today only the three list pages handle session expiry; the fix must be global. The 401 is an *existing* response — this is purely client-side handling. Likely a TanStack Query global `onError`/`QueryCache` handler or an Axios/fetch interceptor that clears the AuthContext session and `navigate('/login')` without a manual refresh. **Public token routes (`/players/:id?token=`) must stay exempt** — the player-view client already discriminates INVALID_TOKEN / EXPIRED; do NOT bounce external token viewers to `/login`. Redirect targets `/login` only (no "return to intended page" — out of scope).
-- **CUP-06 — penalty notation in tournament matches table:** `MatchTable` (on `/matches`) already renders penalties as `2 (4) – 2 (3)` (shipped v3.0 Phase 51). The tournament detail matches table (`TournamentDetailPage`) does not. Reuse the existing notation logic from `MatchTable` rather than reinventing it.
-- **Mandatory frontend test gate (CLAUDE.md):** any plan touching `frontend/` MUST run `cd frontend && npm run lint && npm run test && npm run build` and stay green before marking complete. CI's `test-frontend` job gates the Railway auto-deploy on this exact suite; the GSD post-merge gate does NOT run on this monorepo.
-- **Out of scope:** backend session-timeout/token-refresh changes, penalty entry/validation changes, redirect-to-intended-page, toast/notification UX for expiry.
+- **3 phases, 6 requirements:** Phase 56 (AUTH-06 + AUTH-07), Phase 57 (UX-07 + CUP-07), Phase 58 (A11Y-01 + SORT-01)
+- **Phase 56 has a backend component:** two new token-scoped endpoints (`/api/player/{token}/seasons`, `/api/player/{token}/tournaments`) routed through the existing `PlayerViewInterceptor`, reusing the manager seasons/tournaments service logic — no new tables, no Flyway migration needed (next migration is still V13)
+- **Phase 56 is a regression from v3.2:** the global 401 redirect (AUTH-05, Phase 55) caused the card-view filter dropdowns to bounce token viewers to `/login` because the existing manager-only endpoints return 401 for unauthenticated requests
+- **AUTH-07 pairs with AUTH-06:** both are token/auth-flow concerns; the invalid-token copy change is frontend-only and small
+- **Phase 57 is pure frontend:** UX-07 changes `PlayerDetailPage.tsx` (shared by manager + token layouts), CUP-07 touches `MatchHistoryTab` to use the existing `formatMatchScore` helper (already available from Phase 55 / CUP-06)
+- **Phase 58 is pure frontend:** A11Y-01 adds keyboard focus + Enter/Space handling + `aria-sort` to sortable headers across stats/matches/tournaments tables; SORT-01 adds null-last comparator logic in the same table sort functions
+- **Mandatory frontend test gate (CLAUDE.md):** every plan touching `frontend/` MUST run `cd frontend && npm run lint && npm run test && npm run build` and stay green before marking complete. The GSD post-merge gate does NOT run on this monorepo — explicit gate required.
+- **Backend tests when backend changes:** Phase 56 touches backend; `cd backend && mvn -B test` must be run.
 
-### Carried Forward from v3.0/v3.1
+### Carried Forward from v3.2
 
 - App deployed to Railway (primary) and GCP Cloud Run (alternative) with custom domains on both
 - 12 Flyway migrations applied (V1–V12); next migration is V13 (not touched this milestone)
-- Auth: session-based (JSESSIONID) via Spring Security; AuthProvider fetches `GET /api/auth/me` on mount, exposes `user`/`isLoading`/`setUser`; AuthProvider is inside BrowserRouter so mutations can `useNavigate()`
-- ProtectedRoute returns `null` during session check, `<Navigate to="/login">` when unauthenticated
-- Penalty notation `2 (4) – 2 (3)` shipped in v3.0 Phase 51 across match detail, MatchTable, player history, and cup bracket
+- Auth: session-based (JSESSIONID) via Spring Security; `PlayerViewInterceptor` handles token auth for player-view routes
+- `shouldRedirectOn401` exemption predicate already exempts `/api/player/{token}/stats` and `/api/player/{token}/matches` VIEW verbs — new token-scoped endpoints must be added to the exemption list
+- `formatMatchScore` shared helper shipped in Phase 55 (CUP-06) and used by `MatchTable` + `TournamentDetailPage` — ready to reuse in `MatchHistoryTab`
 - Player photos persist via Cloudflare R2; local dev falls back to filesystem
 
 ---
 
 ## Session Continuity
 
-Last session: 2026-06-26T13:23:55.967Z
-Stopped at: Phase 55 context gathered
-Resume with: /gsd-plan-phase 55
+Last session: 2026-06-28
+Stopped at: Roadmap created — v3.3 phases 56–58 defined
+Resume with: /gsd-plan-phase 56

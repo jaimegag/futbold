@@ -5,6 +5,7 @@ import { useAuth } from '@/hooks/useAuth';
 import { useCanWrite } from '@/hooks/useCanWrite';
 import { playerViewApi } from '@/api/playerView';
 import { playersApi } from '@/api/players';
+import { ApiError } from '@/api/client';
 import { PlayerViewHeader } from '@/features/player-view/PlayerViewHeader';
 import { StatsTab } from '@/features/player-view/StatsTab';
 import { MatchHistoryTab } from '@/features/player-view/MatchHistoryTab';
@@ -80,9 +81,11 @@ export function PlayerDetailPage() {
 
   // 3. Stats error
   if (statsQuery.error) {
-    const errMsg = (statsQuery.error as Error).message;
-    const isExpired = errMsg === 'EXPIRED';
-    const isInvalidToken = errMsg === 'INVALID_TOKEN';
+    // IN-01: only an ApiError carries the backend error code (in .message); a network
+    // failure (plain Error) leaves errCode '' and falls through to "Player not found.".
+    const errCode = statsQuery.error instanceof ApiError ? statsQuery.error.message : '';
+    const isExpired = errCode === 'EXPIRED';
+    const isInvalidToken = errCode === 'INVALID_TOKEN';
     return (
       <div className="min-h-screen flex items-center justify-center px-4">
         <p className="text-center text-muted-foreground max-w-sm">

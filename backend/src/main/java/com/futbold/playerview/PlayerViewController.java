@@ -1,6 +1,9 @@
 package com.futbold.playerview;
 
 import com.futbold.player.Player;
+import com.futbold.stats.StatsService;
+import com.futbold.tournament.TournamentDto;
+import com.futbold.tournament.TournamentService;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -15,6 +18,8 @@ import java.util.List;
 public class PlayerViewController {
 
     private final PlayerViewService playerViewService;
+    private final StatsService statsService;
+    private final TournamentService tournamentService;
 
     // --- Manager-facing player view endpoints (session-authenticated, /api/players/** path) ---
 
@@ -82,5 +87,19 @@ public class PlayerViewController {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Player token not found");
         }
         return playerViewService.getMatchHistory(player);
+    }
+
+    @GetMapping("/api/player/{token}/seasons")
+    public List<String> getSeasons(@PathVariable String token) {
+        // PlayerViewInterceptor has already validated the token.
+        // Return global season list — no player filtering (D-02).
+        return statsService.getDistinctSeasons();
+    }
+
+    @GetMapping("/api/player/{token}/tournaments")
+    public List<TournamentDto.TournamentResponse> getTournaments(@PathVariable String token) {
+        // PlayerViewInterceptor has already validated the token.
+        // Return global tournament list — no player filtering (D-02).
+        return tournamentService.findAll();
     }
 }

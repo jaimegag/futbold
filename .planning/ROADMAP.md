@@ -329,7 +329,7 @@ See `.planning/milestones/v3.2-phases/` for full phase details and `.planning/mi
 
 ## v3.3 Player View Fixes & Polish (Phases 56–58)
 
-- [ ] **Phase 56: Token Card-View Auth Fix** — Token viewers can use the trading card's filter dropdowns without a login bounce
+- [x] **Phase 56: Token Card-View Auth Fix** — Token viewers can use the trading card's filter dropdowns without a login bounce (completed 2026-06-29)
 - [ ] **Phase 57: Player View UX & Penalty Notation** — Explicit labeled Stats/Card toggle defaults to Card; Match History on its own control; MatchHistoryTab shows penalty scores
 - [ ] **Phase 58: Table A11Y & Null-Date Sort** — Sortable headers are keyboard-operable with aria-sort; null-date rows sort deterministically last
 
@@ -347,7 +347,7 @@ See `.planning/milestones/v3.2-phases/` for full phase details and `.planning/mi
   5. Frontend lint, tests, and build are green (`cd frontend && npm run lint && npm run test && npm run build`)
 **Plans**: 3 plans
   - [x] 56-01-PLAN.md — Backend token-scoped /seasons + /tournaments endpoints (reuse existing services) + IT coverage [AUTH-06]
-  - [ ] 56-02-PLAN.md — Frontend: token-aware card filter queries + generalized 401-redirect exemption [AUTH-06]
+  - [x] 56-02-PLAN.md — Frontend: token-aware card filter queries + generalized 401-redirect exemption [AUTH-06]
   - [x] 56-03-PLAN.md — Distinct invalid-token message + ApiError.message branch fix [AUTH-07]
 **UI hint**: yes
 
@@ -439,7 +439,7 @@ See `.planning/milestones/v3.2-phases/` for full phase details and `.planning/mi
 | 53 — Viewer Account Documentation & Pipeline Wiring | 1/1 | ✅ Complete | 2026-06-25 |
 | 54 — Cloud Run Cost Doc Corrections | 1/1 | ✅ Complete | 2026-06-25 |
 | 55 — Frontend Defect Fixes (Auth Redirect & Penalty Display) | 2/2 | ✅ Complete | 2026-06-27 |
-| 56 — Token Card-View Auth Fix | 2/3 | In Progress|  |
+| 56 — Token Card-View Auth Fix | 3/3 | Complete   | 2026-06-29 |
 | 57 — Player View UX & Penalty Notation | 0/? | Not started | — |
 | 58 — Table A11Y & Null-Date Sort | 0/? | Not started | — |
 

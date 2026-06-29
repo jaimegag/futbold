@@ -80,12 +80,16 @@ export function PlayerDetailPage() {
 
   // 3. Stats error
   if (statsQuery.error) {
-    const isExpired = (statsQuery.error as Error & { code?: string }).code === 'EXPIRED';
+    const errMsg = (statsQuery.error as Error).message;
+    const isExpired = errMsg === 'EXPIRED';
+    const isInvalidToken = errMsg === 'INVALID_TOKEN';
     return (
       <div className="min-h-screen flex items-center justify-center px-4">
         <p className="text-center text-muted-foreground max-w-sm">
           {isExpired
             ? 'This link has expired. Ask your manager for a new one.'
+            : isInvalidToken
+            ? 'This player link is invalid. Ask your manager for a new one.'
             : 'Player not found.'}
         </p>
       </div>

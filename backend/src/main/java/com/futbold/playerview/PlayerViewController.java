@@ -90,15 +90,22 @@ public class PlayerViewController {
     }
 
     @GetMapping("/api/player/{token}/seasons")
-    public List<String> getSeasons(@PathVariable String token) {
-        // PlayerViewInterceptor has already validated the token.
+    public List<String> getSeasons(@PathVariable String token, HttpServletRequest request) {
+        // Defense-in-depth: PlayerViewInterceptor has already validated the token and set
+        // resolvedPlayer; mirror the other token handlers so a future interceptor mapping
+        // change can never serve this global list unauthenticated (WR-02).
+        if (request.getAttribute("resolvedPlayer") == null) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Player token not found");
+        }
         // Return global season list — no player filtering (D-02).
         return statsService.getDistinctSeasons();
     }
 
     @GetMapping("/api/player/{token}/tournaments")
-    public List<TournamentDto.TournamentResponse> getTournaments(@PathVariable String token) {
-        // PlayerViewInterceptor has already validated the token.
+    public List<TournamentDto.TournamentResponse> getTournaments(@PathVariable String token, HttpServletRequest request) {
+        if (request.getAttribute("resolvedPlayer") == null) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Player token not found");
+        }
         // Return global tournament list — no player filtering (D-02).
         return tournamentService.findAll();
     }

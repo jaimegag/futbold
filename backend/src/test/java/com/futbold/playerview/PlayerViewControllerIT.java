@@ -2,6 +2,9 @@ package com.futbold.playerview;
 
 import com.futbold.player.PlayerDto;
 import com.futbold.player.PlayerRepository;
+import com.futbold.tournament.Tournament;
+import com.futbold.tournament.TournamentFormat;
+import com.futbold.tournament.TournamentRepository;
 import org.junit.jupiter.api.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -50,6 +53,9 @@ class PlayerViewControllerIT {
 
     @Autowired
     PlayerAccessTokenRepository tokenRepository;
+
+    @Autowired
+    TournamentRepository tournamentRepository;
 
     @LocalServerPort
     int port;
@@ -210,7 +216,15 @@ class PlayerViewControllerIT {
     }
 
     @Test
-    void getTournaments_validToken_returns200() {
+    void getTournaments_validToken_returnsGlobalList() {
+        // IN-02: seed a tournament so the assertion proves the endpoint returns the real
+        // global list (deterministic regardless of cross-test data), not just non-null.
+        tournamentRepository.save(Tournament.builder()
+                .name("Token View Test Cup")
+                .format(TournamentFormat.LEAGUE)
+                .season("2026")
+                .build());
+
         var tokenResponse = restTemplate.postForEntity(
                 playerTokenUrl(playerId), null, PlayerViewDto.TokenResponse.class);
         String token = tokenResponse.getBody().token();
@@ -218,8 +232,9 @@ class PlayerViewControllerIT {
         var response = restTemplate.getForEntity(playerTournamentsUrl(token), java.util.List.class);
 
         assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
-        // Tournaments list may be empty — just assert it's not null
         assertThat(response.getBody()).isNotNull();
+        // The global list includes the seeded tournament.
+        assertThat(response.getBody()).isNotEmpty();
     }
 
     @Test

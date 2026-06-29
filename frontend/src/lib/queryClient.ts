@@ -5,24 +5,27 @@ import { ApiError } from '@/api/client'
  * Determines whether a 401 ApiError should trigger a full-page redirect to /login.
  *
  * Exemptions:
- *  - D-14: public player-view token calls (/api/player/{token}/stats|matches) keep
- *    their own expired-token UI — the exemption is anchored on the VIEW VERBS only
- *    so the manager share-link /api/player/{id}/token (no stats/matches segment) is
- *    NOT exempt and still redirects (W2).
+ *  - D-04/D-14: the entire public player-view token boundary /api/player/{token}/*
+ *    keeps its own error UI — any GET under a NON-numeric token segment is exempt
+ *    (stats, matches, seasons, tournaments, …). The numeric manager share-link
+ *    /api/player/{id}/token is NOT exempt and still redirects (W2).
  *  - D-11: /api/auth/login wrong-credentials 401 stays inline on the login page.
  *  - D-13: already on /login — suppress redirect to prevent reload loops.
  *
  * The plural manager view path /api/players/{id}/view/* (note 's') is NOT exempt
- * and still redirects — the regex is anchored on singular /api/player/ to avoid
+ * and still redirects — the match is anchored on singular /api/player/ to avoid
  * accidentally matching the manager path.
  */
 export function shouldRedirectOn401(error: unknown): boolean {
   if (!(error instanceof ApiError) || error.status !== 401) return false;
-  // D-14: exempt public player-view token VIEW verbs only.
-  // Anchor: singular /api/player/{token}/(stats|matches) — this does NOT match:
-  //   - /api/player/{id}/token (share-link: no stats/matches segment — W2 guard)
+  // D-04: exempt the entire public token boundary — any GET under /api/player/{token}/*
+  // where the token segment is NON-numeric (UUID tokens). This does NOT match:
+  //   - /api/player/{id}/token (numeric share-link — manager action, must redirect — W2)
   //   - /api/players/{id}/view/* (plural "players" — manager view, must redirect)
-  if (/\/api\/player\/[^/]+\/(stats|matches)(?=[/?#]|$)/.test(error.url)) return false;
+  // Numeric-only segment ⇒ manager id (the backend interceptor uses the same \d+ rule);
+  // a UUID token is never all-digits, so this correctly exempts the public view paths.
+  const tokenSeg = error.url.match(/\/api\/player\/([^/]+)\//);
+  if (tokenSeg && !/^\d+$/.test(tokenSeg[1])) return false;
   // D-11: wrong-credentials 401 from POST /api/auth/login stays inline
   if (error.url.includes('/api/auth/login')) return false;
   // D-13: never redirect when already on /login (reload-loop guard)

@@ -39,6 +39,22 @@ describe('shouldRedirectOn401', () => {
     expect(shouldRedirectOn401(makeApiError(401, 'http://localhost:8080/api/player/abc123/matches'))).toBe(false);
   });
 
+  it('returns false for the new exempt token endpoint /api/player/{token}/seasons', () => {
+    // D-04: the whole public token boundary is exempt, including the new filter endpoints
+    expect(shouldRedirectOn401(makeApiError(401, 'http://localhost:8080/api/player/abc123/seasons'))).toBe(false);
+  });
+
+  it('returns false for the new exempt token endpoint /api/player/{token}/tournaments', () => {
+    // D-04: the whole public token boundary is exempt, including the new filter endpoints
+    expect(shouldRedirectOn401(makeApiError(401, 'http://localhost:8080/api/player/abc123/tournaments'))).toBe(false);
+  });
+
+  it('returns false for a UUID token segment that starts with a digit', () => {
+    // A real UUID can start with a digit (e.g. 123e4567-...) — it is never all-digits,
+    // so it must still be treated as a public token path, not a numeric manager id.
+    expect(shouldRedirectOn401(makeApiError(401, 'http://localhost:8080/api/player/123e4567-e89b-12d3-a456-426614174000/seasons'))).toBe(false);
+  });
+
   it('returns true for the manager share-link path /api/player/{id}/token (NOT exempt — W2)', () => {
     // D-14: the share-link generate/lookup is a manager action, NOT a public view
     // The exemption must NOT match paths ending in /token

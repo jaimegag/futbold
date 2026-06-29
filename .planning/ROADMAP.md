@@ -335,7 +335,7 @@ See `.planning/milestones/v3.2-phases/` for full phase details and `.planning/mi
 
 ## Phase Details
 
-### Phase 56: Token Card-View Auth Fix
+### Phase 56: Token Card-View Auth Fix ✅ COMPLETE (2026-06-29)
 **Goal**: Token (non-authenticated) viewers can switch to the trading card and use its season/tournament filter dropdowns without being bounced to `/login`
 **Depends on**: Phase 55 (global 401 redirect)
 **Requirements**: AUTH-06, AUTH-07
@@ -439,7 +439,7 @@ See `.planning/milestones/v3.2-phases/` for full phase details and `.planning/mi
 | 53 — Viewer Account Documentation & Pipeline Wiring | 1/1 | ✅ Complete | 2026-06-25 |
 | 54 — Cloud Run Cost Doc Corrections | 1/1 | ✅ Complete | 2026-06-25 |
 | 55 — Frontend Defect Fixes (Auth Redirect & Penalty Display) | 2/2 | ✅ Complete | 2026-06-27 |
-| 56 — Token Card-View Auth Fix | 3/3 | Complete   | 2026-06-29 |
+| 56 — Token Card-View Auth Fix | 3/3 | ✅ Complete | 2026-06-29 |
 | 57 — Player View UX & Penalty Notation | 0/? | Not started | — |
 | 58 — Table A11Y & Null-Date Sort | 0/? | Not started | — |
 

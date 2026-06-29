@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { PlayerTradingCard } from './PlayerTradingCard';
 import type { StatsResponse } from '@/api/playerView';
@@ -53,6 +53,8 @@ import { tournamentsApi } from '@/api/tournaments';
 const mockPlayerViewApi = playerViewApi as {
   getManagerStats: ReturnType<typeof vi.fn>;
   getStats: ReturnType<typeof vi.fn>;
+  getSeasons: ReturnType<typeof vi.fn>;
+  getTournaments: ReturnType<typeof vi.fn>;
 };
 const mockStatsApi = statsApi as { getSeasons: ReturnType<typeof vi.fn> };
 const mockTournamentsApi = tournamentsApi as { getAll: ReturnType<typeof vi.fn> };
@@ -102,6 +104,45 @@ describe('PlayerTradingCard', () => {
     mockPlayerViewApi.getStats.mockReturnValue(new Promise(() => {}));
     mockStatsApi.getSeasons.mockReturnValue(new Promise(() => {}));
     mockTournamentsApi.getAll.mockReturnValue(new Promise(() => {}));
+  });
+
+  // ---------------------------------------------------------------------------
+  // WR-03 / AUTH-06: filter-option queries route by token presence
+  // ---------------------------------------------------------------------------
+  describe('AUTH-06: filter-option query routing', () => {
+    it('calls playerViewApi.getSeasons/getTournaments (not the manager endpoints) when a token is present', async () => {
+      mockPlayerViewApi.getSeasons.mockResolvedValue([]);
+      mockPlayerViewApi.getTournaments.mockResolvedValue([]);
+      const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+      render(
+        <QueryClientProvider client={client}>
+          <PlayerTradingCard playerId={1} player={PLAYER} token="abc123" />
+        </QueryClientProvider>,
+      );
+      await waitFor(() => {
+        expect(mockPlayerViewApi.getSeasons).toHaveBeenCalledWith('abc123');
+        expect(mockPlayerViewApi.getTournaments).toHaveBeenCalledWith('abc123');
+      });
+      expect(mockStatsApi.getSeasons).not.toHaveBeenCalled();
+      expect(mockTournamentsApi.getAll).not.toHaveBeenCalled();
+    });
+
+    it('calls statsApi.getSeasons/tournamentsApi.getAll (not the token endpoints) in manager mode (no token)', async () => {
+      mockStatsApi.getSeasons.mockResolvedValue([]);
+      mockTournamentsApi.getAll.mockResolvedValue([]);
+      const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+      render(
+        <QueryClientProvider client={client}>
+          <PlayerTradingCard playerId={1} player={PLAYER} />
+        </QueryClientProvider>,
+      );
+      await waitFor(() => {
+        expect(mockStatsApi.getSeasons).toHaveBeenCalled();
+        expect(mockTournamentsApi.getAll).toHaveBeenCalled();
+      });
+      expect(mockPlayerViewApi.getSeasons).not.toHaveBeenCalled();
+      expect(mockPlayerViewApi.getTournaments).not.toHaveBeenCalled();
+    });
   });
 
   // ---------------------------------------------------------------------------

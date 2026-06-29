@@ -86,6 +86,15 @@ export function PlayerTradingCard({
     }
   }, [isControlled, sortedSeasons]);
 
+  // WR-01: when the player/token context changes (card re-used without a full page
+  // reload — e.g. the manager cardView toggle between two players), clear the one-time
+  // seed guards so the filter defaults re-seed for the new player. Without this the
+  // refs stay true and the dropdowns silently fail to populate for the second player.
+  useEffect(() => {
+    seededTournaments.current = false;
+    seededSeasons.current = false;
+  }, [token, playerId]);
+
   // Controlled: use parent-provided arrays (may be empty — honours "no filter" / selection state)
   // Uncontrolled: use seeded raw selection state (starts at default, supports clear and multi-add)
   const effectiveTournamentIds = isControlled

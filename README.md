@@ -141,3 +141,5 @@ See **[backend/README.md](backend/README.md)** for the full runbook and **[front
 ## Built with GSD
 
 This project was designed and built end-to-end using the [GSD](https://github.com/jameshounshell/get-shit-done) AI-assisted workflow. The `.planning/` folder (included in the repo) contains the full project definition, milestone roadmap, phase plans, and architectural decision log for anyone curious about how the app was conceived and built.
+
+> **Working on this repo with Claude Code?** Set up a local `.claude/settings.json` permissions allowlist first so GSD's background executor agents can run without stalling on approval prompts. See **CLAUDE.md → "Claude Code / GSD Setup"** for the exact config (it stays local/gitignored — never committed).

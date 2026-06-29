@@ -345,7 +345,10 @@ See `.planning/milestones/v3.2-phases/` for full phase details and `.planning/mi
   3. A user visiting a player link with an invalid (malformed or unknown) token sees a message that clearly indicates the link is invalid — distinct from the "expired link" message and from a missing player
   4. The manager-facing card view continues to work unchanged (no regression in session-authenticated flow)
   5. Frontend lint, tests, and build are green (`cd frontend && npm run lint && npm run test && npm run build`)
-**Plans**: TBD
+**Plans**: 3 plans
+  - [ ] 56-01-PLAN.md — Backend token-scoped /seasons + /tournaments endpoints (reuse existing services) + IT coverage [AUTH-06]
+  - [ ] 56-02-PLAN.md — Frontend: token-aware card filter queries + generalized 401-redirect exemption [AUTH-06]
+  - [ ] 56-03-PLAN.md — Distinct invalid-token message + ApiError.message branch fix [AUTH-07]
 **UI hint**: yes
 
 ### Phase 57: Player View UX & Penalty Notation
@@ -436,7 +439,7 @@ See `.planning/milestones/v3.2-phases/` for full phase details and `.planning/mi
 | 53 — Viewer Account Documentation & Pipeline Wiring | 1/1 | ✅ Complete | 2026-06-25 |
 | 54 — Cloud Run Cost Doc Corrections | 1/1 | ✅ Complete | 2026-06-25 |
 | 55 — Frontend Defect Fixes (Auth Redirect & Penalty Display) | 2/2 | ✅ Complete | 2026-06-27 |
-| 56 — Token Card-View Auth Fix | 0/? | Not started | — |
+| 56 — Token Card-View Auth Fix | 0/3 | Not started | — |
 | 57 — Player View UX & Penalty Notation | 0/? | Not started | — |
 | 58 — Table A11Y & Null-Date Sort | 0/? | Not started | — |
 

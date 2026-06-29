@@ -1,7 +1,8 @@
 ---
 phase: 56-token-card-view-auth-fix
 verified: 2026-06-29T00:00:00Z
-status: human_needed
+status: passed
+human_verified: 2026-06-29T00:00:00Z
 score: 5/5 must-haves verified
 overrides_applied: 0
 human_verification:
@@ -17,7 +18,7 @@ human_verification:
 
 **Phase Goal:** Token (non-authenticated) viewers can use the trading card's season/tournament filter dropdowns without being bounced to `/login`; the invalid-token message is clarified.
 **Verified:** 2026-06-29
-**Status:** human_needed
+**Status:** passed (automated 5/5 + human UAT 2/2 — see 56-HUMAN-UAT.md)
 **Re-verification:** No — initial verification
 
 ## Goal Achievement

@@ -7,7 +7,7 @@ import {
   type SortingState,
 } from '@tanstack/react-table';
 import {
-  Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
+  Table, TableBody, TableCell, TableHeader, TableRow,
 } from '@/components/ui/table';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -15,6 +15,7 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { format, parseISO } from 'date-fns';
 import type { Tournament } from '@/types/tournament';
+import { SortableHeader } from '@/components/SortableHeader';
 
 interface TournamentTableProps {
   tournaments: Tournament[];
@@ -54,13 +55,19 @@ export function TournamentTable({ tournaments, canWrite, onEdit, onDelete }: Tou
       header: 'Season',
       cell: ({ getValue }) => getValue() ?? '—',
     }),
-    columnHelper.accessor('startDate', {
-      header: 'Start Date',
-      cell: ({ getValue }) => {
-        const v = getValue();
-        return v ? format(parseISO(v), 'MMM d, yyyy') : '—';
-      },
-    }),
+    columnHelper.accessor(
+      (row) => row.startDate ?? undefined,
+      {
+        id: 'startDate',
+        header: 'Start Date',
+        sortDescFirst: true,
+        sortUndefined: 'last',
+        cell: ({ getValue }) => {
+          const v = getValue();
+          return v ? format(parseISO(v), 'MMM d, yyyy') : '—';
+        },
+      }
+    ),
   ];
 
   const columns = canWrite
@@ -107,22 +114,7 @@ export function TournamentTable({ tournaments, canWrite, onEdit, onDelete }: Tou
           {table.getHeaderGroups().map(headerGroup => (
             <TableRow key={headerGroup.id}>
               {headerGroup.headers.map(header => (
-                <TableHead
-                  key={header.id}
-                  className={header.column.getCanSort() ? 'cursor-pointer hover:text-foreground' : ''}
-                  onClick={header.column.getToggleSortingHandler()}
-                >
-                  {header.isPlaceholder ? null : (
-                    <>
-                      {flexRender(header.column.columnDef.header, header.getContext())}
-                      {header.column.getIsSorted() === 'asc'
-                        ? ' ↑'
-                        : header.column.getIsSorted() === 'desc'
-                        ? ' ↓'
-                        : ''}
-                    </>
-                  )}
-                </TableHead>
+                <SortableHeader key={header.id} header={header} />
               ))}
             </TableRow>
           ))}

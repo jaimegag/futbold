@@ -331,7 +331,7 @@ See `.planning/milestones/v3.2-phases/` for full phase details and `.planning/mi
 
 - [x] **Phase 56: Token Card-View Auth Fix** — Token viewers can use the trading card's filter dropdowns without a login bounce (completed 2026-06-29)
 - [x] **Phase 57: Player View UX & Penalty Notation** — Explicit labeled Stats/Card toggle defaults to Card; Match History on its own control; MatchHistoryTab shows penalty scores (completed 2026-06-30)
-- [ ] **Phase 58: Table A11Y & Null-Date Sort** — Sortable headers are keyboard-operable with aria-sort; null-date rows sort deterministically last
+- [x] **Phase 58: Table A11Y & Null-Date Sort** — Sortable headers are keyboard-operable with aria-sort; null-date rows sort deterministically last (completed 2026-06-30)
 
 ## Phase Details
 
@@ -380,7 +380,7 @@ Plans:
 Plans:
 - [x] 58-01-PLAN.md — Shared SortableHeader component (button-in-th + aria-sort) + unit test [A11Y-01]
 - [x] 58-02-PLAN.md — Wire MatchTable + TournamentTable to SortableHeader + null-last date columns + tests [A11Y-01, SORT-01]
-- [ ] 58-03-PLAN.md — Wire PlayerTable to SortableHeader (first-time interactive headers) + new test [A11Y-01]
+- [x] 58-03-PLAN.md — Wire PlayerTable to SortableHeader (first-time interactive headers) + new test [A11Y-01]
 **UI hint**: yes
 
 ---
@@ -447,7 +447,7 @@ Plans:
 | 55 — Frontend Defect Fixes (Auth Redirect & Penalty Display) | 2/2 | ✅ Complete | 2026-06-27 |
 | 56 — Token Card-View Auth Fix | 3/3 | ✅ Complete | 2026-06-29 |
 | 57 — Player View UX & Penalty Notation | 1/1 | Complete    | 2026-06-30 |
-| 58 — Table A11Y & Null-Date Sort | 2/3 | In Progress|  |
+| 58 — Table A11Y & Null-Date Sort | 3/3 | Complete   | 2026-06-30 |
 
 ---
 *Roadmap created: 2026-02-27*

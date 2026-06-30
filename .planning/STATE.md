@@ -2,16 +2,16 @@
 gsd_state_version: 1.0
 milestone: v3.3
 milestone_name: Player View Fixes & Polish
-status: executing
-stopped_at: Phase 58 plan 02 complete — plan 03 (PlayerTable) ready
-last_updated: "2026-06-30T14:10:00.000Z"
+status: verifying
+stopped_at: Phase 58 plan 03 complete — all 3 plans done, ready for verification
+last_updated: "2026-06-30T17:40:31.443Z"
 last_activity: 2026-06-30
 progress:
   total_phases: 3
-  completed_phases: 2
+  completed_phases: 3
   total_plans: 7
-  completed_plans: 6
-  percent: 86
+  completed_plans: 7
+  percent: 100
 ---
 
 # Project State: Futbold
@@ -27,12 +27,12 @@ See: .planning/PROJECT.md (updated 2026-06-28)
 
 ## Current Position
 
-Phase: 58 (table-a11y-null-date-sort) — EXECUTING
+Phase: 58 (table-a11y-null-date-sort) — COMPLETE (pending verification)
 Plan: 3 of 3
-Status: Ready to execute
+Status: Phase complete — ready for verification
 Last activity: 2026-06-30
 
-Progress: [████████░░] 86%
+Progress: [██████████] 100%
 
 ## Open Blockers
 
@@ -68,11 +68,12 @@ Progress: [████████░░] 86%
 ## Decisions
 
 - **sortDescFirst:true for accessorFn date columns** (Phase 58 plan 02): When changing from `accessorKey` to `accessorFn` with an explicit id, TanStack Table v8 does not auto-infer sort direction. `sortDescFirst: true` must be set explicitly to get the expected desc→asc cycling.
+- **D-05: PlayerTable interactive sort headers are intentionally first-time** (Phase 58 plan 03): Phase 49 did not touch PlayerTable's header rendering. The `positions` column gains a pre-existing-quality array sort (left as-is — Phase 58 is an a11y fix, not a sort-UX improvement).
 
 ---
 
 ## Session Continuity
 
-Last session: 2026-06-30T14:10:00.000Z
+Last session: 2026-06-30T17:40:31.435Z
 Stopped at: Phase 58 plan 02 complete — plan 03 (PlayerTable) ready
-Resume with: execute 58-03-PLAN.md
+Resume with: run /gsd-verify-work for Phase 58

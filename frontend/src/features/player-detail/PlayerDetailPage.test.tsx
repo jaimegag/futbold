@@ -110,6 +110,8 @@ function renderPage() {
 describe('PlayerDetailPage view navigation (UX-07)', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    // jsdom does not implement scrollIntoView — stub it so the open effect can call it.
+    Element.prototype.scrollIntoView = vi.fn();
     mockSearch = new URLSearchParams('token=abc123');
     mockUser = null;
     mockApi.getStats.mockResolvedValue(makeStats());
@@ -161,6 +163,10 @@ describe('PlayerDetailPage view navigation (UX-07)', () => {
     expect(await screen.findByText(/vs Rivals FC/)).toBeDefined();
     // The Card/Stats toggle is still present (view not replaced)
     expect(screen.getByRole('tab', { name: 'Card' })).toBeDefined();
+    // A 'Match History' heading labels the expanded section for post-scroll context
+    expect(screen.getByRole('heading', { name: 'Match History' })).toBeDefined();
+    // The section scrolls into view on open so mobile users see it appear
+    expect(Element.prototype.scrollIntoView).toHaveBeenCalled();
 
     // Collapse again
     fireEvent.click(historyBtn);

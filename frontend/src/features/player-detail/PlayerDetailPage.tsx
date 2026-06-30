@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import { useParams, useSearchParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { useAuth } from '@/hooks/useAuth';
@@ -32,6 +32,15 @@ export function PlayerDetailPage() {
   const [getLinkOpen, setGetLinkOpen] = useState(false);
   const [activeView, setActiveView] = useState<'stats' | 'card'>('card');
   const [isHistoryOpen, setIsHistoryOpen] = useState(false);
+  const historyRef = useRef<HTMLDivElement>(null);
+
+  // On mobile the Match History section expands below the tall card, off-screen.
+  // Scroll it into view when opened so the user sees their matches appear.
+  useEffect(() => {
+    if (isHistoryOpen) {
+      historyRef.current?.scrollIntoView?.({ behavior: 'smooth', block: 'start' });
+    }
+  }, [isHistoryOpen]);
 
   const statsQuery = useQuery({
     queryKey: isManager ? ['player-detail', 'stats', playerId] : ['player-view', 'stats', token],
@@ -134,7 +143,8 @@ export function PlayerDetailPage() {
   // Inline collapsible Match History — rendered below the Card/Stats content
   // without hiding it, collapsed by default (D-03/D-04).
   const historySection = isHistoryOpen && (
-    <div className="mt-4 border-t pt-4">
+    <div ref={historyRef} className="mt-4 border-t pt-4 scroll-mt-4">
+      <h2 className="text-sm font-semibold mb-3">Match History</h2>
       {matchQuery.isLoading && (
         <p className="text-sm text-muted-foreground">Loading...</p>
       )}

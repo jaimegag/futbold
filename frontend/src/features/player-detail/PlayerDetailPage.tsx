@@ -138,6 +138,9 @@ export function PlayerDetailPage() {
       {matchQuery.isLoading && (
         <p className="text-sm text-muted-foreground">Loading...</p>
       )}
+      {matchQuery.error && (
+        <p className="text-sm text-muted-foreground">Could not load match history.</p>
+      )}
       {matchQuery.data && <MatchHistoryTab data={matchQuery.data} />}
     </div>
   );

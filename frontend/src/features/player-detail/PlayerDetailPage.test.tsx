@@ -168,4 +168,12 @@ describe('PlayerDetailPage view navigation (UX-07)', () => {
       expect(screen.queryByText(/vs Rivals FC/)).toBeNull();
     });
   });
+
+  it('shows an error message in the Match History section when the history query fails', async () => {
+    mockApi.getMatchHistory.mockRejectedValue(new Error('boom'));
+    renderPage();
+    const historyBtn = await screen.findByRole('button', { name: /Match History/i });
+    fireEvent.click(historyBtn);
+    expect(await screen.findByText(/Could not load match history/i)).toBeDefined();
+  });
 });

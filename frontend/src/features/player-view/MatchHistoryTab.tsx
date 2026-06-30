@@ -23,7 +23,9 @@ export function MatchHistoryTab({ data }: { data: MatchHistoryResponse }) {
             </span>
           </div>
           <p className="text-xs text-muted-foreground">
-            {new Date(match.matchDate).toLocaleDateString()}
+            {/* matchDate is a date-only ISO string parsed as UTC midnight; render in
+                UTC so timezones west of UTC don't show the previous calendar day. */}
+            {new Date(match.matchDate).toLocaleDateString(undefined, { timeZone: 'UTC' })}
           </p>
           <p className="text-xs">
             {match.playerGoals} Goals · {match.playerAssists} Assists · {match.playerMinutes} Minutes

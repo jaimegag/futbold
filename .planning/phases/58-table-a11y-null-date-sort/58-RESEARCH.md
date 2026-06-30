@@ -459,17 +459,17 @@ Phase 49 established the header pattern now in use: `className={getCanSort() ? '
 
 ---
 
-## Open Questions
+## Open Questions (RESOLVED)
 
 1. **`matchDate: string` nullability**
    - What we know: TypeScript types `matchDate` as `string` (non-null) in `Match`; existing cell renderer has try/catch suggesting null arrives at runtime
    - What's unclear: Does the backend ever actually send null for `matchDate`, or is the try/catch purely defensive?
-   - Recommendation: Apply the null-last recipe to `matchDate` defensively regardless — zero cost, prevents future breakage if the field ever becomes nullable
+   - RESOLVED: Apply the null-last recipe to `matchDate` defensively regardless — zero cost, prevents future breakage if the field ever becomes nullable. (Implemented in 58-02 Task 1.)
 
 2. **`positions` column sorting in PlayerTable**
    - What we know: `positions` column uses `accessorKey: 'positions'` which returns `string[]`; TanStack's 'auto' sortingFn will use alphanumeric on array stringification — gives weird but non-crashing results
    - What's unclear: Should positions sorting be disabled (`enableSorting: false`)?
-   - Recommendation: Leave as-is (pre-existing behavior) — Phase 58 scope is a11y fix, not UX improvement. A future phase can address this.
+   - RESOLVED: Leave as-is (pre-existing behavior) — Phase 58 scope is a11y fix, not UX improvement. A future phase can address this. (Noted in 58-03 objective.)
 
 ---
 

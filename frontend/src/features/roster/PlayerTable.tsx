@@ -6,11 +6,12 @@ import {
   type SortingState,
 } from '@tanstack/react-table';
 import {
-  Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
+  Table, TableBody, TableCell, TableHeader, TableRow,
 } from '@/components/ui/table';
 import { useState } from 'react';
 import { buildColumns } from './columns';
 import type { Player } from '@/types/player';
+import { SortableHeader } from '@/components/SortableHeader';
 
 interface PlayerTableProps {
   players: Player[];
@@ -46,9 +47,7 @@ export function PlayerTable({ players, canWrite, onEdit, onDeactivate, onReactiv
             {table.getHeaderGroups().map(headerGroup => (
               <TableRow key={headerGroup.id}>
                 {headerGroup.headers.map(header => (
-                  <TableHead key={header.id}>
-                    {header.isPlaceholder ? null : flexRender(header.column.columnDef.header, header.getContext())}
-                  </TableHead>
+                  <SortableHeader key={header.id} header={header} />
                 ))}
               </TableRow>
             ))}

@@ -379,7 +379,7 @@ Plans:
 **Plans**: 3 plans
 Plans:
 - [x] 58-01-PLAN.md — Shared SortableHeader component (button-in-th + aria-sort) + unit test [A11Y-01]
-- [ ] 58-02-PLAN.md — Wire MatchTable + TournamentTable to SortableHeader + null-last date columns + tests [A11Y-01, SORT-01]
+- [x] 58-02-PLAN.md — Wire MatchTable + TournamentTable to SortableHeader + null-last date columns + tests [A11Y-01, SORT-01]
 - [ ] 58-03-PLAN.md — Wire PlayerTable to SortableHeader (first-time interactive headers) + new test [A11Y-01]
 **UI hint**: yes
 
@@ -447,7 +447,7 @@ Plans:
 | 55 — Frontend Defect Fixes (Auth Redirect & Penalty Display) | 2/2 | ✅ Complete | 2026-06-27 |
 | 56 — Token Card-View Auth Fix | 3/3 | ✅ Complete | 2026-06-29 |
 | 57 — Player View UX & Penalty Notation | 1/1 | Complete    | 2026-06-30 |
-| 58 — Table A11Y & Null-Date Sort | 1/3 | In Progress|  |
+| 58 — Table A11Y & Null-Date Sort | 2/3 | In Progress|  |
 
 ---
 *Roadmap created: 2026-02-27*

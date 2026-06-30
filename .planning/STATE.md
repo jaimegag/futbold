@@ -3,15 +3,15 @@ gsd_state_version: 1.0
 milestone: v3.3
 milestone_name: Player View Fixes & Polish
 status: executing
-stopped_at: Phase 58 planned (3 plans, 2 waves, verified)
-last_updated: "2026-06-30T13:56:51.630Z"
+stopped_at: Phase 58 plan 02 complete — plan 03 (PlayerTable) ready
+last_updated: "2026-06-30T14:10:00.000Z"
 last_activity: 2026-06-30
 progress:
   total_phases: 3
   completed_phases: 2
   total_plans: 7
-  completed_plans: 5
-  percent: 67
+  completed_plans: 6
+  percent: 86
 ---
 
 # Project State: Futbold
@@ -28,11 +28,11 @@ See: .planning/PROJECT.md (updated 2026-06-28)
 ## Current Position
 
 Phase: 58 (table-a11y-null-date-sort) — EXECUTING
-Plan: 2 of 3
+Plan: 3 of 3
 Status: Ready to execute
 Last activity: 2026-06-30
 
-Progress: [███████░░░] 71%
+Progress: [████████░░] 86%
 
 ## Open Blockers
 
@@ -52,6 +52,7 @@ Progress: [███████░░░] 71%
 - **Phase 58 is pure frontend:** A11Y-01 adds keyboard focus + Enter/Space handling + `aria-sort` to sortable headers across stats/matches/tournaments tables; SORT-01 adds null-last comparator logic in the same table sort functions
 - **Mandatory frontend test gate (CLAUDE.md):** every plan touching `frontend/` MUST run `cd frontend && npm run lint && npm run test && npm run build` and stay green before marking complete. The GSD post-merge gate does NOT run on this monorepo — explicit gate required.
 - **Backend tests when backend changes:** Phase 56 touches backend; `cd backend && mvn -B test` must be run.
+- **sortDescFirst:true required for accessorFn date columns:** TanStack Table does not auto-infer sort direction for accessorFn columns (only for accessorKey). Without `sortDescFirst: true`, desc→asc requires 2 clicks (via none). Both MatchTable and TournamentTable date columns need this set explicitly.
 
 ### Carried Forward from v3.2
 
@@ -64,8 +65,14 @@ Progress: [███████░░░] 71%
 
 ---
 
+## Decisions
+
+- **sortDescFirst:true for accessorFn date columns** (Phase 58 plan 02): When changing from `accessorKey` to `accessorFn` with an explicit id, TanStack Table v8 does not auto-infer sort direction. `sortDescFirst: true` must be set explicitly to get the expected desc→asc cycling.
+
+---
+
 ## Session Continuity
 
-Last session: 2026-06-30T13:56:51.622Z
-Stopped at: Phase 58 planned (3 plans, 2 waves, verified)
-Resume with: /gsd-plan-phase 56
+Last session: 2026-06-30T14:10:00.000Z
+Stopped at: Phase 58 plan 02 complete — plan 03 (PlayerTable) ready
+Resume with: execute 58-03-PLAN.md

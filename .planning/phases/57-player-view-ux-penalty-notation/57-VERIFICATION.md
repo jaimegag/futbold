@@ -1,8 +1,8 @@
 ---
 phase: 57-player-view-ux-penalty-notation
-verified: 2026-06-29T20:09:00Z
-status: human_needed
-score: 5/5 must-haves verified
+verified: 2026-06-30T00:00:00Z
+status: passed
+score: 5/5 must-haves verified (human UAT 3/3 passed — see 57-HUMAN-UAT.md)
 overrides_applied: 0
 human_verification:
   - test: "Load a player detail page in a browser (token layout: /players/1?token=<valid>) and confirm the initial view shows the trading card — NOT the stats panel"

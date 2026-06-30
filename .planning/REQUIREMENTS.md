@@ -20,7 +20,7 @@
 
 ### Accessibility & Sorting
 
-- [ ] **A11Y-01**: Sortable table headers (stats, matches, tournaments) are keyboard-operable — focusable via Tab, toggle sort on Enter/Space — and expose `aria-sort` reflecting the current sort state. (Tracked backlog: WR-01.)
+- [x] **A11Y-01**: Sortable table headers (stats, matches, tournaments) are keyboard-operable — focusable via Tab, toggle sort on Enter/Space — and expose `aria-sort` reflecting the current sort state. (Tracked backlog: WR-01.)
 - [ ] **SORT-01**: The `/matches` and `/tournaments` tables order rows with a missing/null date deterministically — null-date rows always sort last regardless of ascending/descending direction. (Tracked backlog: WR-03.)
 
 ## Future Requirements
@@ -57,7 +57,7 @@ Which phases cover which requirements. Filled during roadmap creation.
 | AUTH-07 | Phase 56 | Pending |
 | UX-07 | Phase 57 | Complete |
 | CUP-07 | Phase 57 | Complete |
-| A11Y-01 | Phase 58 | Pending |
+| A11Y-01 | Phase 58 | Complete |
 | SORT-01 | Phase 58 | Pending |
 
 **Coverage:**

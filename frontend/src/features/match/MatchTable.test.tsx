@@ -1,11 +1,11 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, fireEvent } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { vi } from 'vitest';
 import { MatchTable } from './MatchTable';
 import { formatMatchScore } from '@/types/match';
 import type { Match } from '@/types/match';
 
-function makeMatch(overrides: Partial<Match> & { id: number; matchDate: string; opponent: string }): Match {
+function makeMatch(overrides: Partial<Match> & { id: number; matchDate: string | null; opponent: string }): Match {
   return {
     tournamentId: 1,
     tournamentName: 'Test Tournament',
@@ -19,7 +19,7 @@ function makeMatch(overrides: Partial<Match> & { id: number; matchDate: string; 
     round: null,
     result: 'W',
     ...overrides,
-  };
+  } as unknown as Match;
 }
 
 describe('MatchTable', () => {
@@ -86,6 +86,61 @@ describe('MatchTable', () => {
     expect(screen.getByRole('columnheader', { name: /actions/i })).toBeDefined();
     // Delete button should appear in the row
     expect(screen.getByRole('button', { name: /delete/i })).toBeDefined();
+  });
+
+  it('sorts null matchDate rows last in ascending AND descending order', () => {
+    const matches: Match[] = [
+      makeMatch({ id: 5, matchDate: '2024-06-01', opponent: 'Dated FC' }),
+      makeMatch({ id: 6, matchDate: null, opponent: 'No Date FC' }),
+    ];
+
+    render(
+      <MemoryRouter>
+        <MatchTable matches={matches} canWrite={false} onDelete={vi.fn()} />
+      </MemoryRouter>
+    );
+
+    // Default: descending — "No Date FC" must still be last
+    let rows = screen.getAllByRole('row');
+    expect(rows[rows.length - 1].textContent).toContain('No Date FC');
+
+    // Click Date header button to switch to ascending
+    const dateHeader = screen.getAllByRole('columnheader').find(h => /Date/.test(h.textContent ?? ''));
+    fireEvent.click(dateHeader!.querySelector('button')!);
+
+    rows = screen.getAllByRole('row');
+    expect(rows[rows.length - 1].textContent).toContain('No Date FC'); // still last
+  });
+
+  it('date header has aria-sort and button; Actions header has no aria-sort', () => {
+    const matches: Match[] = [
+      makeMatch({ id: 7, matchDate: '2024-06-01', opponent: 'Test FC' }),
+    ];
+
+    render(
+      <MemoryRouter>
+        <MatchTable matches={matches} canWrite={true} onDelete={vi.fn()} />
+      </MemoryRouter>
+    );
+
+    // Date header defaults to descending
+    const headers = screen.getAllByRole('columnheader');
+    const dateHeader = headers.find(h => /Date/.test(h.textContent ?? ''));
+    expect(dateHeader?.getAttribute('aria-sort')).toBe('descending');
+
+    // Contains a button (guarantees Tab-focusable + Enter/Space)
+    const sortButton = dateHeader?.querySelector('button');
+    expect(sortButton).toBeTruthy();
+
+    // Click to ascending
+    fireEvent.click(sortButton!);
+    const headersAfter = screen.getAllByRole('columnheader');
+    const dateHeaderAfter = headersAfter.find(h => /Date/.test(h.textContent ?? ''));
+    expect(dateHeaderAfter?.getAttribute('aria-sort')).toBe('ascending');
+
+    // Actions column has no aria-sort (non-sortable columns must omit the attribute)
+    const actionsHeader = screen.getByRole('columnheader', { name: /actions/i });
+    expect(actionsHeader.getAttribute('aria-sort')).toBeNull();
   });
 });
 

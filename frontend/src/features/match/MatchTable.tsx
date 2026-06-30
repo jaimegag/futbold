@@ -7,7 +7,7 @@ import {
   type SortingState,
 } from '@tanstack/react-table';
 import {
-  Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
+  Table, TableBody, TableCell, TableHeader, TableRow,
 } from '@/components/ui/table';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -17,6 +17,7 @@ import { format, parseISO } from 'date-fns';
 import { cn } from '@/lib/utils';
 import type { Match } from '@/types/match';
 import { formatMatchScore } from '@/types/match';
+import { SortableHeader } from '@/components/SortableHeader';
 
 interface MatchTableProps {
   matches: Match[];
@@ -46,17 +47,24 @@ export function MatchTable({ matches, canWrite, onDelete }: MatchTableProps) {
   const navigate = useNavigate();
 
   const baseColumns = [
-    columnHelper.accessor('matchDate', {
-      header: 'Date',
-      cell: ({ getValue }) => {
-        const v = getValue();
-        try {
-          return format(parseISO(v), 'EEE, MMM d, yyyy');
-        } catch {
-          return v;
-        }
-      },
-    }),
+    columnHelper.accessor(
+      (row) => row.matchDate != null ? row.matchDate : undefined,
+      {
+        id: 'matchDate',
+        header: 'Date',
+        sortDescFirst: true,
+        sortUndefined: 'last',
+        cell: ({ getValue }) => {
+          const v = getValue();
+          if (!v) return '—';
+          try {
+            return format(parseISO(v), 'EEE, MMM d, yyyy');
+          } catch {
+            return v;
+          }
+        },
+      }
+    ),
     columnHelper.accessor('opponent', {
       header: 'Opponent',
       cell: ({ getValue }) => <span className="font-medium">{getValue()}</span>,
@@ -141,22 +149,7 @@ export function MatchTable({ matches, canWrite, onDelete }: MatchTableProps) {
           {table.getHeaderGroups().map(headerGroup => (
             <TableRow key={headerGroup.id}>
               {headerGroup.headers.map(header => (
-                <TableHead
-                  key={header.id}
-                  className={header.column.getCanSort() ? 'cursor-pointer hover:text-foreground' : ''}
-                  onClick={header.column.getToggleSortingHandler()}
-                >
-                  {header.isPlaceholder ? null : (
-                    <>
-                      {flexRender(header.column.columnDef.header, header.getContext())}
-                      {header.column.getIsSorted() === 'asc'
-                        ? ' ↑'
-                        : header.column.getIsSorted() === 'desc'
-                        ? ' ↓'
-                        : ''}
-                    </>
-                  )}
-                </TableHead>
+                <SortableHeader key={header.id} header={header} />
               ))}
             </TableRow>
           ))}

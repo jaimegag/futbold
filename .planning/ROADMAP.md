@@ -330,7 +330,7 @@ See `.planning/milestones/v3.2-phases/` for full phase details and `.planning/mi
 ## v3.3 Player View Fixes & Polish (Phases 56–58)
 
 - [x] **Phase 56: Token Card-View Auth Fix** — Token viewers can use the trading card's filter dropdowns without a login bounce (completed 2026-06-29)
-- [ ] **Phase 57: Player View UX & Penalty Notation** — Explicit labeled Stats/Card toggle defaults to Card; Match History on its own control; MatchHistoryTab shows penalty scores
+- [x] **Phase 57: Player View UX & Penalty Notation** — Explicit labeled Stats/Card toggle defaults to Card; Match History on its own control; MatchHistoryTab shows penalty scores (completed 2026-06-30)
 - [ ] **Phase 58: Table A11Y & Null-Date Sort** — Sortable headers are keyboard-operable with aria-sort; null-date rows sort deterministically last
 
 ## Phase Details
@@ -442,7 +442,7 @@ Plans:
 | 54 — Cloud Run Cost Doc Corrections | 1/1 | ✅ Complete | 2026-06-25 |
 | 55 — Frontend Defect Fixes (Auth Redirect & Penalty Display) | 2/2 | ✅ Complete | 2026-06-27 |
 | 56 — Token Card-View Auth Fix | 3/3 | ✅ Complete | 2026-06-29 |
-| 57 — Player View UX & Penalty Notation | 1/1 | Verifying  | —          |
+| 57 — Player View UX & Penalty Notation | 1/1 | Complete    | 2026-06-30 |
 | 58 — Table A11Y & Null-Date Sort | 0/? | Not started | — |
 
 ---

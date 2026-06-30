@@ -12,11 +12,11 @@
 
 ### Player View — Toggle UX
 
-- [ ] **UX-07**: The player detail/view page presents an explicit, labeled toggle to switch between Stats and Card views (not an icon-only button), and the view defaults to Card. Match History is reachable from its own separate control rather than sharing the Stats/Card tab strip. Applies to both the manager and token (public) layouts.
+- [x] **UX-07**: The player detail/view page presents an explicit, labeled toggle to switch between Stats and Card views (not an icon-only button), and the view defaults to Card. Match History is reachable from its own separate control rather than sharing the Stats/Card tab strip. Applies to both the manager and token (public) layouts.
 
 ### Penalty Display Consistency
 
-- [ ] **CUP-07**: `MatchHistoryTab` renders penalty scores using the shared `formatMatchScore` notation (`2 (4) : 2 (3)`), consistent with `MatchTable` and the tournament detail matches table; non-penalty matches are unchanged.
+- [x] **CUP-07**: `MatchHistoryTab` renders penalty scores using the shared `formatMatchScore` notation (`2 (4) : 2 (3)`), consistent with `MatchTable` and the tournament detail matches table; non-penalty matches are unchanged.
 
 ### Accessibility & Sorting
 
@@ -55,8 +55,8 @@ Which phases cover which requirements. Filled during roadmap creation.
 |-------------|-------|--------|
 | AUTH-06 | Phase 56 | Pending |
 | AUTH-07 | Phase 56 | Pending |
-| UX-07 | Phase 57 | Pending |
-| CUP-07 | Phase 57 | Pending |
+| UX-07 | Phase 57 | Complete |
+| CUP-07 | Phase 57 | Complete |
 | A11Y-01 | Phase 58 | Pending |
 | SORT-01 | Phase 58 | Pending |
 

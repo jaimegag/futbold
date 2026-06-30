@@ -2,9 +2,9 @@
 gsd_state_version: 1.0
 milestone: v3.3
 milestone_name: Player View Fixes & Polish
-status: executing
-stopped_at: Phase 57 plan 57-01 executed (gate green) — pending verification
-last_updated: "2026-06-29T23:57:33.613Z"
+status: ready_to_plan
+stopped_at: Phase 57 complete (1/1) — ready to discuss Phase 58
+last_updated: 2026-06-30T12:07:23.623Z
 last_activity: 2026-06-29 -- Phase 57 execution started
 progress:
   total_phases: 3
@@ -21,16 +21,16 @@ progress:
 See: .planning/PROJECT.md (updated 2026-06-28)
 
 **Core value:** A manager can run their entire team — roster to results — in one place, with stats flowing in automatically from SubTime CSV exports and available to players without extra work.
-**Current focus:** Phase 57 — player-view-ux-penalty-notation
+**Current focus:** Phase 58 — table a11y & null date sort
 
 ---
 
 ## Current Position
 
-Phase: 57 (player-view-ux-penalty-notation) — EXECUTING
-Plan: 1 of 1
-Status: Executing Phase 57
-Last activity: 2026-06-29 -- Phase 57 execution started
+Phase: 58
+Plan: Not started
+Status: Ready to plan
+Last activity: 2026-06-30
 
 Progress: 1/3 phases complete [███░░░░░░░] 33%
 

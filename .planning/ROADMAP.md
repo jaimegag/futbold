@@ -447,7 +447,7 @@ Plans:
 | 55 — Frontend Defect Fixes (Auth Redirect & Penalty Display) | 2/2 | ✅ Complete | 2026-06-27 |
 | 56 — Token Card-View Auth Fix | 3/3 | ✅ Complete | 2026-06-29 |
 | 57 — Player View UX & Penalty Notation | 1/1 | Complete    | 2026-06-30 |
-| 58 — Table A11Y & Null-Date Sort | 3/3 | Complete   | 2026-06-30 |
+| 58 — Table A11Y & Null-Date Sort | 3/3 | Complete    | 2026-06-30 |
 
 ---
 *Roadmap created: 2026-02-27*

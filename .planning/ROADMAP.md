@@ -407,6 +407,37 @@ See `.planning/milestones/v3.3-ROADMAP.md` for full phase details and `.planning
 | 57 — Player View UX & Penalty Notation | 1/1 | ✅ Complete | 2026-06-30 |
 | 58 — Table A11Y & Null-Date Sort | 3/3 | ✅ Complete | 2026-06-30 |
 
+## Backlog
+
+Unsequenced ideas captured for future planning. Promote with `/gsd-review-backlog`. Source: pre-milestone Opus code review of v3.3 (2026-07-01, scoped to 4 hotspots — CSV import, stats %Min weighting, penalty derivation, query keys; stats weighting + penalty derivation came back clean).
+
+### Phase 999.1: CSV import 500-hardening — score & sub parses (BACKLOG)
+
+**Goal:** [Captured for future planning] Close the remaining raw-500 paths in CSV import. v3.3 hardened only the date parse (`CsvParser.java:66-74` → `IllegalArgumentException` → 400); the adjacent **score** parse (`CsvParser.java:79-81`, `scoreSection.split(":")[1]`) and **sub** parse (`CsvParser.java:206`, `inOut[1]`) can still throw `ArrayIndexOutOfBoundsException` on a malformed/edited CSV (missing `Score:` field, or a `Sub:` line without ` IN `). AIOOBE is not an `IllegalArgumentException`, so it escapes the catch at `CsvImportService.java:50` and `GlobalExceptionHandler` (which only handles `ResponseStatusException` + validation) → raw 500 — the same failure mode the v3.3 UAT hit with a date-stripped CSV. **Fix:** guard those parses to throw `IllegalArgumentException` with a descriptive message, OR broaden `CsvImportService` to map any parse-time `RuntimeException` to a 400. Priority: P1 (correctness / latent 500).
+**Requirements:** TBD
+**Plans:** 0 plans
+
+Plans:
+- [ ] TBD (promote with /gsd-review-backlog when ready)
+
+### Phase 999.2: Centralize frontend query keys (single-source factory) (BACKLOG)
+
+**Goal:** [Captured for future planning] Eliminate the query-key drift bug class. `TOURNAMENTS_KEY = ['tournaments']` (`useTournamentMutations.ts:5`) and `MATCHES_KEY = ['matches']` (`useMatchMutations.ts:11`) are defined as constants, but the same logical keys are also written as raw literals in `PlayerTradingCard.tsx:64`, `CardsPage.tsx:33`, `ImportDialog.tsx:41` and `:47`, and `StatsPage.tsx:27`. They match today so it works, but any change to a constant silently diverges the raw-literal consumers and makes mutation invalidations no-op → stale UI. This is the exact class of bug CLAUDE.md records breaking CI once (stale Phase 44 queryKey seed). **Fix:** a central `queryKeys` factory as the single source of truth; import everywhere; ban raw literals. Priority: P2 (maintainability / recurring bug class).
+**Requirements:** TBD
+**Plans:** 0 plans
+
+Plans:
+- [ ] TBD (promote with /gsd-review-backlog when ready)
+
+### Phase 999.3: Friendly CSV numeric parse error message (BACKLOG)
+
+**Goal:** [Captured for future planning] A non-numeric CSV cell throws `NumberFormatException`, which IS an `IllegalArgumentException` so it's already caught as a 400 — but the response body is the raw Java `"For input string: \"x\""` message. Wrap it for a friendlier, user-facing message. Cheap; ride along with 999.1 since it's the same file (`CsvParser`). Priority: P3 (UX polish / low).
+**Requirements:** TBD
+**Plans:** 0 plans
+
+Plans:
+- [ ] TBD (promote with /gsd-review-backlog when ready)
+
 ---
 *Roadmap created: 2026-02-27*
 *v0.1 archived: 2026-03-02*

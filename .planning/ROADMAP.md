@@ -28,6 +28,7 @@
 - ✅ **v3.1 Deployment Doc Fixes** — Phases 53–54 (shipped 2026-06-25)
 - ✅ **v3.2 Frontend Fixes — Auth Redirect & Penalty Display** — Phase 55 (shipped 2026-06-27)
 - ✅ **v3.3 Player View Fixes & Polish** — Phases 56–58 (shipped 2026-07-01)
+- 🔄 **v3.4 Tech Debt & Sharing Explorations** — Phases 59–62 (active)
 
 ---
 
@@ -343,6 +344,62 @@ See `.planning/milestones/v3.3-ROADMAP.md` for full phase details and `.planning
 
 ---
 
+## v3.4 Tech Debt & Sharing Explorations (Phases 59–62)
+
+- [ ] **Phase 59: CSV Import Hardening** — Malformed/edited CSV returns a descriptive 400 (never a raw 500), with friendly numeric-cell messages
+- [ ] **Phase 60: Centralize Frontend Query Keys** — Single `queryKeys` factory; no raw-literal cache-key duplicates
+- [ ] **Phase 61: Card Image Export** — Download a player's trading card as an image (card only), mobile share where supported
+- [ ] **Phase 62: Shareable QR Code** — QR code of the existing player share link on the Get-Link surface
+
+## Phase Details
+
+### Phase 59: CSV Import Hardening
+**Goal**: Every malformed or hand-edited CSV upload fails gracefully with a descriptive 400, closing the raw-500 paths v3.3 left after hardening only the date parse
+**Depends on**: —
+**Requirements**: IMPT-11, IMPT-12
+**Success Criteria** (what must be TRUE):
+  1. Uploading a CSV whose metadata line is missing or has a garbled `Score:` field returns HTTP 400 with a clear message (not a 500)
+  2. Uploading a CSV with a `Subs` line that lacks the ` IN ` separator returns HTTP 400 with a clear message (not a 500)
+  3. A non-numeric value in a numeric cell (minutes, score digit) returns a friendly message identifying the problem, not the raw Java `For input string: "x"` text
+  4. Well-formed CSVs continue to import unchanged (no regression to the parse/confirm flow)
+  5. Backend suite green (`cd backend && mvn -B test`), with new CsvParser unit tests covering the score/sub/numeric failure cases
+
+### Phase 60: Centralize Frontend Query Keys
+**Goal**: All TanStack Query cache keys derive from one shared factory, so a key change can never silently desync a mutation's invalidation
+**Depends on**: —
+**Requirements**: DX-01
+**Success Criteria** (what must be TRUE):
+  1. A single `queryKeys` factory module is the source of truth for every query key currently in use (players, matches, tournaments, standings, bracket, stats, player-detail/-view, seasons, import-log, squad, etc.)
+  2. No `useQuery`/`useMutation`/`invalidateQueries` call in `frontend/src` addresses a keyed cache entry via a raw string-array literal (e.g. `['tournaments']`, `['matches']`) — all go through the factory
+  3. Manager create/edit/delete flows still invalidate and refresh their lists correctly (no stale-UI regression)
+  4. Frontend gate green (`cd frontend && npm run lint && npm run test && npm run build`)
+
+### Phase 61: Card Image Export
+**Goal**: A user can download a player's trading card as a clean image (card only, no page chrome), rendered client-side
+**Depends on**: —
+**Requirements**: SHARE-01
+**Success Criteria** (what must be TRUE):
+  1. From a player's card view (manager and token viewer), a "Download"/"Save card" control produces an image file of just the 357×476 card — no nav bar or filter chrome
+  2. The image includes all the card's data (photo, name, jersey, position badges, and the current stat selection); the frosted stats panel exporting as a flat tinted strip is accepted
+  3. Cross-origin R2 images (player photo + card background) do not taint the canvas — a Cloudflare R2 bucket CORS policy is configured and the export succeeds against a real prod R2 URL
+  4. On supported mobile browsers the native share sheet is offered (Web Share API, feature-detected); download is the desktop fallback; `pixelRatio` is set for a crisp, bounded file
+  5. Frontend gate green (`cd frontend && npm run lint && npm run test && npm run build`)
+**Research flag**: begin with a ~10-min `html-to-image` spike against the real component to confirm the only fidelity gap is the known blur and to set `pixelRatio`.
+**UI hint**: yes
+
+### Phase 62: Shareable QR Code
+**Goal**: The player-link surface offers a QR code of the existing share URL so it can be shared or printed without copying the long link — no shortener, no token leaves the app
+**Depends on**: Phase 61 (shared "share/export" surface work; may reuse Web Share plumbing)
+**Requirements**: SHARE-02
+**Success Criteria** (what must be TRUE):
+  1. The "Get Link" surface displays a QR code encoding the exact existing `/players/:id?token=` URL
+  2. Scanning the QR opens the working token player view (valid token round-trips)
+  3. The QR is rendered fully client-side; the token is never sent to any third-party service
+  4. Frontend gate green (`cd frontend && npm run lint && npm run test && npm run build`)
+**UI hint**: yes
+
+---
+
 ## Progress
 
 | Phase | Plans Complete | Status | Completed |
@@ -406,37 +463,14 @@ See `.planning/milestones/v3.3-ROADMAP.md` for full phase details and `.planning
 | 56 — Token Card-View Auth Fix | 3/3 | ✅ Complete | 2026-06-29 |
 | 57 — Player View UX & Penalty Notation | 1/1 | ✅ Complete | 2026-06-30 |
 | 58 — Table A11Y & Null-Date Sort | 3/3 | ✅ Complete | 2026-06-30 |
+| 59 — CSV Import Hardening | 0/0 | Not started | — |
+| 60 — Centralize Frontend Query Keys | 0/0 | Not started | — |
+| 61 — Card Image Export | 0/0 | Not started | — |
+| 62 — Shareable QR Code | 0/0 | Not started | — |
 
 ## Backlog
 
-Unsequenced ideas captured for future planning. Promote with `/gsd-review-backlog`. Source: pre-milestone Opus code review of v3.3 (2026-07-01, scoped to 4 hotspots — CSV import, stats %Min weighting, penalty derivation, query keys; stats weighting + penalty derivation came back clean).
-
-### Phase 999.1: CSV import 500-hardening — score & sub parses (BACKLOG)
-
-**Goal:** [Captured for future planning] Close the remaining raw-500 paths in CSV import. v3.3 hardened only the date parse (`CsvParser.java:66-74` → `IllegalArgumentException` → 400); the adjacent **score** parse (`CsvParser.java:79-81`, `scoreSection.split(":")[1]`) and **sub** parse (`CsvParser.java:206`, `inOut[1]`) can still throw `ArrayIndexOutOfBoundsException` on a malformed/edited CSV (missing `Score:` field, or a `Sub:` line without ` IN `). AIOOBE is not an `IllegalArgumentException`, so it escapes the catch at `CsvImportService.java:50` and `GlobalExceptionHandler` (which only handles `ResponseStatusException` + validation) → raw 500 — the same failure mode the v3.3 UAT hit with a date-stripped CSV. **Fix:** guard those parses to throw `IllegalArgumentException` with a descriptive message, OR broaden `CsvImportService` to map any parse-time `RuntimeException` to a 400. Priority: P1 (correctness / latent 500).
-**Requirements:** TBD
-**Plans:** 0 plans
-
-Plans:
-- [ ] TBD (promote with /gsd-review-backlog when ready)
-
-### Phase 999.2: Centralize frontend query keys (single-source factory) (BACKLOG)
-
-**Goal:** [Captured for future planning] Eliminate the query-key drift bug class. `TOURNAMENTS_KEY = ['tournaments']` (`useTournamentMutations.ts:5`) and `MATCHES_KEY = ['matches']` (`useMatchMutations.ts:11`) are defined as constants, but the same logical keys are also written as raw literals in `PlayerTradingCard.tsx:64`, `CardsPage.tsx:33`, `ImportDialog.tsx:41` and `:47`, and `StatsPage.tsx:27`. They match today so it works, but any change to a constant silently diverges the raw-literal consumers and makes mutation invalidations no-op → stale UI. This is the exact class of bug CLAUDE.md records breaking CI once (stale Phase 44 queryKey seed). **Fix:** a central `queryKeys` factory as the single source of truth; import everywhere; ban raw literals. Priority: P2 (maintainability / recurring bug class).
-**Requirements:** TBD
-**Plans:** 0 plans
-
-Plans:
-- [ ] TBD (promote with /gsd-review-backlog when ready)
-
-### Phase 999.3: Friendly CSV numeric parse error message (BACKLOG)
-
-**Goal:** [Captured for future planning] A non-numeric CSV cell throws `NumberFormatException`, which IS an `IllegalArgumentException` so it's already caught as a 400 — but the response body is the raw Java `"For input string: \"x\""` message. Wrap it for a friendlier, user-facing message. Cheap; ride along with 999.1 since it's the same file (`CsvParser`). Priority: P3 (UX polish / low).
-**Requirements:** TBD
-**Plans:** 0 plans
-
-Plans:
-- [ ] TBD (promote with /gsd-review-backlog when ready)
+_(empty — the three v3.3-review items 999.1/999.2/999.3 were promoted into v3.4 Phases 59–60 on 2026-07-01.)_
 
 ---
 *Roadmap created: 2026-02-27*
@@ -462,3 +496,4 @@ Plans:
 *v3.1 archived: 2026-06-25*
 *v3.2 archived: 2026-06-27*
 *v3.3 archived: 2026-07-01*
+*v3.4 started: 2026-07-01*

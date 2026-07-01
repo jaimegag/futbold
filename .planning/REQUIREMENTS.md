@@ -51,12 +51,12 @@ Which phases cover which requirements. Filled during roadmap creation.
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| IMPT-11 | TBD | Pending |
-| IMPT-12 | TBD | Pending |
-| DX-01 | TBD | Pending |
-| SHARE-01 | TBD | Pending |
-| SHARE-02 | TBD | Pending |
+| IMPT-11 | Phase 59 | Pending |
+| IMPT-12 | Phase 59 | Pending |
+| DX-01 | Phase 60 | Pending |
+| SHARE-01 | Phase 61 | Pending |
+| SHARE-02 | Phase 62 | Pending |
 
 **Coverage:**
 - v3.4 requirements: 5 total
-- Mapped to phases: 0/5 (filled by roadmapper)
+- Mapped to phases: 5/5 (100%) ✓

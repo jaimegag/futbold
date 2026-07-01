@@ -35,6 +35,21 @@ A manager can run their entire team — roster to results — in one place, with
 
 </details>
 
+## Current Milestone: v3.4 Tech Debt & Sharing Explorations
+
+**Goal:** Pay down the tech debt surfaced by the v3.3 pre-milestone Opus review, and evaluate two sharing/export ideas with research to decide build-vs-defer before committing to implementation.
+
+**Target work:**
+- **Tech debt (committed to build):**
+  - CSV import 500-hardening — guard the score & sub parses so a malformed/edited CSV returns a 400, not a raw 500 (backlog 999.1)
+  - Centralize frontend query keys into a single-source factory to kill the constant-vs-literal drift bug class (backlog 999.2)
+  - Friendlier CSV numeric parse error message (backlog 999.3)
+- **Exploratory (research → go/no-go, build only if worth it):**
+  - Downloadable card images — export a player card with all data as an image; evaluate in-app rendering vs. relying on native desktop/mobile screenshot
+  - Short player share URLs — a shorter form of `/players/:id?token=`; evaluate an in-app short-code/redirect vs. an external URL-shortener service
+
+**Key context:** The two exploratory items are "should we build this at all" questions — the milestone commits to producing a researched recommendation on each, and building only if the payoff justifies the complexity.
+
 ## Requirements
 
 ### Validated
@@ -135,9 +150,14 @@ A manager can run their entire team — roster to results — in one place, with
 
 ### Active
 
-_(none — ship to validate. Next milestone requirements defined via `/gsd-new-milestone`.)_
+**v3.4 — Tech Debt & Sharing Explorations** (REQ-IDs finalized in REQUIREMENTS.md):
+- [ ] CSV import returns a 400 (not a raw 500) for a malformed/edited CSV that breaks the score or sub parse — v3.4 (backlog 999.1)
+- [ ] Frontend query keys have a single source of truth (central factory); no raw-literal duplicates of a keyed cache entry — v3.4 (backlog 999.2)
+- [ ] A non-numeric CSV cell yields a friendly, user-facing error message rather than the raw Java parse string — v3.4 (backlog 999.3)
+- [ ] **Evaluate & decide (build/defer):** downloadable card-as-image export vs. relying on native screenshot — v3.4 (research)
+- [ ] **Evaluate & decide (build/defer):** short player share URLs in-app vs. external URL-shortener — v3.4 (research)
 
-Tracked for a later milestone (from REQUIREMENTS.md Future):
+Tracked for a later milestone:
 - [ ] Fill the `Measured — TBD` always-warm cost experiment row in `docs/CLOUD-RUN-COST.md` §7 — RUN-04
 - [ ] Collapse the README → backend/README → CLOUD-RUN-SETUP two-hop runbook indirection — DOC-09
 
@@ -356,4 +376,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-07-01 — v3.3 (Player View Fixes & Polish) milestone shipped and archived.*
+*Last updated: 2026-07-01 — v3.4 (Tech Debt & Sharing Explorations) milestone started.*

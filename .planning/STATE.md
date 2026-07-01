@@ -1,17 +1,16 @@
 ---
 gsd_state_version: 1.0
-milestone: v3.3
-milestone_name: Player View Fixes & Polish
-status: Awaiting next milestone
-stopped_at: Milestone v3.3 complete and archived
-last_updated: "2026-07-01T14:51:50.972Z"
-last_activity: 2026-07-01 — Milestone v3.3 completed and archived
+milestone: v3.4
+milestone_name: Tech Debt & Sharing Explorations
+status: planning
+last_updated: "2026-07-01T16:01:13.870Z"
+last_activity: 2026-07-01
 progress:
-  total_phases: 3
-  completed_phases: 3
-  total_plans: 7
-  completed_plans: 7
-  percent: 100
+  total_phases: 0
+  completed_phases: 0
+  total_plans: 0
+  completed_plans: 0
+  percent: 0
 ---
 
 # Project State: Futbold
@@ -27,10 +26,10 @@ See: .planning/PROJECT.md (updated 2026-07-01 after v3.3)
 
 ## Current Position
 
-Phase: Milestone v3.3 complete
+Phase: Not started (defining requirements)
 Plan: —
-Status: Awaiting next milestone
-Last activity: 2026-07-01 — Milestone v3.3 completed and archived
+Status: Defining requirements
+Last activity: 2026-07-01 — Milestone v3.4 started
 
 ## Open Blockers
 

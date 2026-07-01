@@ -17,7 +17,9 @@ findings:
   warning: 1
   info: 3
   total: 4
-status: issues_found
+  resolved: 4
+status: clean
+resolved: 2026-07-01T13:03:33Z
 ---
 
 # Phase 58: Code Review Report
@@ -25,7 +27,20 @@ status: issues_found
 **Reviewed:** 2026-06-30
 **Depth:** standard
 **Files Reviewed:** 8
-**Status:** issues_found
+**Status:** clean — all 4 findings resolved 2026-07-01
+
+## Resolution (2026-07-01)
+
+All findings from this review have been addressed:
+
+| Finding | Resolution | Commit |
+|---------|-----------|--------|
+| WR-01 | `Match.matchDate` retyped `string \| null`; null guards added at `MatchDetailPage`, `TournamentDetailPage` (render `'—'`, null-last sort), `MatchForm` (`?? ''`); `as unknown as Match` cast dropped from the test. | `d2372f5` |
+| IN-01 | `ariaSort`/`isSorted` moved below the non-sortable early return (computed only on the sortable path). | `920a454` |
+| IN-02 | Stable `data-testid="header-{columnId}"` added to every `SortableHeader` `<th>`; PlayerTable test selects the photo header by testid instead of `headers[0]`. | `920a454` |
+| IN-03 | Full three-click sort-cycle test (ascending → descending → none, with ↑/↓ indicators) added to `SortableHeader.test.tsx`. | `920a454` |
+
+Frontend gate green after fixes (lint, 90 tests, build). The original findings below are retained for history.
 
 ## Summary
 

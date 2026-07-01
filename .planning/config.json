@@ -3,6 +3,9 @@
   "parallelization": true,
   "commit_docs": true,
   "model_profile": "balanced",
+  "model_overrides": {
+    "gsd-debugger": "inherit"
+  },
   "workflow": {
     "research": false,
     "plan_check": true,

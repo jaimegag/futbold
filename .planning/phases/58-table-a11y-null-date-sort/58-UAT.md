@@ -50,4 +50,22 @@ blocked: 2
 
 ## Gaps
 
-[none yet]
+- truth: "CSV import handles a match with no date without crashing"
+  status: resolved
+  reason: "User attempted to import a SubTime CSV with the date/time removed (empty 'Time:' field) and hit a 500 — java.time.format.DateTimeParseException: Text ',Duration:' could not be parsed. CsvParser fed the first whitespace token after 'Time: ' straight into LocalDate.parse."
+  severity: major
+  test: 3
+  resolution: "Fixed in e106692. Product decision (via UAT): matches keep requiring a date (matches.match_date stays NOT NULL). CsvParser now parses the 'Time:' field robustly and throws a descriptive IllegalArgumentException on a missing/blank/invalid date; CsvImportService translates parser IllegalArgumentExceptions into a 400 (also fixes pre-existing 500s on 'too short' / 'no stats header'). Added 2 CsvParser unit tests; full backend suite green (41)."
+  artifacts:
+    - backend/src/main/java/com/futbold/csvimport/CsvParser.java
+    - backend/src/main/java/com/futbold/csvimport/CsvImportService.java
+    - backend/src/test/java/com/futbold/csvimport/CsvParserTest.java
+
+## Notes
+
+Tests 3 & 5 remain BLOCKED by design: per the UAT decision, matches always have a
+date (NOT NULL), so a dateless match cannot exist and those UI scenarios are
+unreachable. The importer now rejects a dateless CSV with a clear 400 rather than
+crashing. The frontend's null-matchDate handling (Phase 58 + WR-01) stays as
+harmless forward-defense. Tournament null-start-dates (Test 4) are the real,
+supported null-date scenario and passed.

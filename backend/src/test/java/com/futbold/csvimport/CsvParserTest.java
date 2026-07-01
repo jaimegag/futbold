@@ -139,4 +139,30 @@ class CsvParserTest {
         assertNull(oppGoal.scorer());
         assertTrue(oppGoal.isOwnGoal());
     }
+
+    @Test
+    void missingDateThrowsIllegalArgument() {
+        // A CSV exported with the date/time removed leaves an empty "Time:" field,
+        // e.g. "HEX,Time: ,Duration:  49 min,Score: 2:2,PKS 3:2". The date parse must
+        // fail as bad input (→ 400), not as a raw DateTimeParseException (→ 500).
+        List<String> lines = List.of(
+                "Some Header",
+                "HEX,Time: ,Duration:  49 min,Score: 2:2,PKS 3:2");
+        IllegalArgumentException ex = assertThrows(
+                IllegalArgumentException.class, () -> CsvParser.parse(lines));
+        assertTrue(ex.getMessage().toLowerCase().contains("date"),
+                "message should mention the missing date, was: " + ex.getMessage());
+    }
+
+    @Test
+    void invalidDateFormatThrowsIllegalArgument() {
+        // A non-ISO date token must also surface as bad input, not a 500.
+        List<String> lines = List.of(
+                "Some Header",
+                "HEX,Time: 24-01-2026 09:39 ,Duration:  49 min,Score: 2:2");
+        IllegalArgumentException ex = assertThrows(
+                IllegalArgumentException.class, () -> CsvParser.parse(lines));
+        assertTrue(ex.getMessage().toLowerCase().contains("date"),
+                "message should mention the invalid date, was: " + ex.getMessage());
+    }
 }

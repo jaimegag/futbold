@@ -41,8 +41,15 @@ public class CsvImportService {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Failed to read CSV file");
         }
 
-        // 2. Parse CSV structure
-        CsvParser.CsvParseResult parsed = CsvParser.parse(lines);
+        // 2. Parse CSV structure. CsvParser is a pure class that reports malformed input
+        // (too short, missing stats header, missing/invalid date) via IllegalArgumentException;
+        // translate those into a 400 so bad uploads don't surface as 500s.
+        CsvParser.CsvParseResult parsed;
+        try {
+            parsed = CsvParser.parse(lines);
+        } catch (IllegalArgumentException e) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, e.getMessage());
+        }
 
         // 3. Name matching
         List<Player> roster = playerRepository.findByActiveTrueOrderByJerseyNumberAsc();

@@ -1,6 +1,7 @@
 package com.futbold.csvimport;
 
 import java.time.LocalDate;
+import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
@@ -49,10 +50,28 @@ public class CsvParser {
         String metaLine = lines.get(1);
         String csvOpponent = metaLine.split(",")[0].trim();
 
-        // Extract date: after "Time: ", take first space-separated token (YYYY-MM-DD)
-        String timeSection = metaLine.substring(metaLine.indexOf("Time: ") + 6);
-        String csvMatchDateStr = timeSection.split("\\s+")[0].trim();
-        LocalDate csvMatchDate = LocalDate.parse(csvMatchDateStr);
+        // Extract date: after "Time: ", within its comma-delimited field, take the first
+        // space-separated token (YYYY-MM-DD). A missing, blank, or malformed date is a
+        // bad-input condition (e.g. a CSV exported with the date/time stripped), not a server
+        // fault — throw IllegalArgumentException so the service maps it to a 400 rather than
+        // letting a raw DateTimeParseException surface as a 500.
+        int timeMarker = metaLine.indexOf("Time: ");
+        if (timeMarker < 0) {
+            throw new IllegalArgumentException("Match date missing: CSV metadata line has no 'Time:' field");
+        }
+        String timeField = metaLine.substring(timeMarker + 6).split(",", 2)[0].trim();
+        if (timeField.isEmpty()) {
+            throw new IllegalArgumentException("Match date missing: the 'Time:' field in the CSV is empty");
+        }
+        String csvMatchDateStr = timeField.split("\\s+")[0].trim();
+        LocalDate csvMatchDate;
+        try {
+            csvMatchDate = LocalDate.parse(csvMatchDateStr);
+        } catch (DateTimeParseException e) {
+            throw new IllegalArgumentException(
+                    "Match date invalid: could not parse '" + csvMatchDateStr
+                            + "' from the CSV 'Time:' field (expected YYYY-MM-DD)");
+        }
 
         // Extract score: after "Score: "
         String scoreSection = metaLine.substring(metaLine.indexOf("Score: ") + 7).trim();

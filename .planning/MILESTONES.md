@@ -1,5 +1,23 @@
 # Milestones
 
+## v3.3 Player View Fixes & Polish (Shipped: 2026-07-01)
+
+**Phases completed:** 3 phases (56–58), 7 plans
+
+**Delivered:** The token-viewer player experience — token-scoped card filters without a login bounce, a Card-first labeled view toggle with penalty notation in match history, and keyboard-accessible / null-date-safe sortable tables app-wide.
+
+**Key accomplishments:**
+
+- **Token card-view auth fix**: token (non-authenticated) viewers can open the trading card and use its season/tournament filters without being bounced to `/login` — new token-scoped `/api/player/{token}/seasons` + `/tournaments` endpoints route through the existing `PlayerViewInterceptor` and reuse the manager service logic (no duplicated business logic); the frontend 401-redirect exemption was generalized to `/api/player/{token}/*`. Invalid tokens now show a distinct message via a three-way EXPIRED / INVALID_TOKEN / fallback error branch. (Phase 56 — AUTH-06, AUTH-07)
+- **Player view UX & penalty notation**: the player detail page defaults to the Card view with an explicit labeled Stats/Card toggle and Match History moved to its own separate collapsible control; `MatchHistoryTab` renders penalty scores via the shared `formatMatchScore` helper (`2 (4) : 2 (3)`), consistent with the matches table and tournament detail. (Phase 57 — UX-07, CUP-07)
+- **Table a11y & null-date sort**: a shared `SortableHeader` (button-in-`th` + `aria-sort`) makes sortable headers Tab-focusable and Enter/Space-operable across the Match, Tournament, Player, and Aggregate-stats tables; null/missing-date rows sort deterministically last on /matches and /tournaments regardless of direction. (Phase 58 — A11Y-01, SORT-01)
+
+**Quality gates:** all 3 phases verified (goal-backward) and UAT'd; milestone audit passed (6/6 requirements) after closing the A11Y-01 stats-table gap (commit e05ebd8). Frontend lint+test+build (93 tests) and backend `mvn -B test` green throughout.
+
+**Known deferred items at close:** 2 (see STATE.md Deferred Items) — two Phase 58 UAT tests are `blocked` only because a dateless match can't be created through the manual UI; both are covered by automated tests and the associated CSV-import crash was resolved in commit e106692.
+
+---
+
 ## v3.1 Deployment Doc Fixes (Shipped: 2026-06-25)
 
 **Phases completed:** 2 phases (53–54), 2 plans

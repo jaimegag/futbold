@@ -4,21 +4,29 @@
 
 A web application for a soccer team manager/coach to organize their team — managing the roster, planning tournaments and matches, tracking results, player stats, and season standings — with stats flowing in automatically from SubTime CSV exports. Players can view their own stats and results via a private read-only link.
 
-**Current state (v3.2 shipped 2026-06-27):** 55 phases complete across milestones v0.1–v3.2. App deployed to both Railway (primary) and Google Cloud Run (alternative) with custom domains and GCP-managed TLS; GitHub Actions CI/CD for both platforms. Access now includes an optional read-only **viewer** role (writes blocked at UI + API). Cup knockout ties can be decided by **penalty shootouts** (entry, winner derivation, notation across match/table/history/bracket). `/cards` shows the full active roster (zero-data players render as a distinct empty-state card) and any player's card is reachable by id even after deactivation, via both manager session and external token link. Stats/cards support multi-select filtering with combined totals (per-player weighted %Min). Ops docs are complete and portable. PlayerTradingCard uses dark maroon + platinum palette with VITE_CARD_TEMPLATE_URL background.
+**Current state (v3.3 shipped 2026-07-01):** 58 phases complete across milestones v0.1–v3.3. App deployed to both Railway (primary) and Google Cloud Run (alternative) with custom domains and GCP-managed TLS; GitHub Actions CI/CD for both platforms. Access now includes an optional read-only **viewer** role (writes blocked at UI + API). Cup knockout ties can be decided by **penalty shootouts** (entry, winner derivation, notation across match/table/history/bracket). `/cards` shows the full active roster (zero-data players render as a distinct empty-state card) and any player's card is reachable by id even after deactivation, via both manager session and external token link. Stats/cards support multi-select filtering with combined totals (per-player weighted %Min). The player view now defaults to a Card-first labeled Stats/Card toggle with Match History on its own control; token viewers can use the card's season/tournament filters without a login bounce (token-scoped filter endpoints); sortable table headers are keyboard-operable with `aria-sort` and null-date rows sort deterministically last. Ops docs are complete and portable. PlayerTradingCard uses dark maroon + platinum palette with VITE_CARD_TEMPLATE_URL background.
 
 ## Core Value
 
 A manager can run their entire team — roster to results — in one place, with stats flowing in automatically from SubTime CSV exports and available to players without extra work.
 
-## Last Milestone: v3.2 Frontend Fixes — Auth Redirect & Penalty Display — ✅ SHIPPED 2026-06-27
+## Last Milestone: v3.3 Player View Fixes & Polish — ✅ SHIPPED 2026-07-01
 
-**Goal (delivered):** Fixed two independent frontend defects — auto-redirect to login on an expired/absent session, and consistent penalty-score display in the tournament matches table.
+**Goal (delivered):** Fixed the token-viewer card-view login bounce, made the player view's Stats⇄Card switch an explicit Card-first toggle with Match History on its own control, and cleared the tracked a11y/sort/penalty-notation backlog.
 
 **Delivered:**
-- **Global 401 → login redirect (AUTH-05)** — backend now returns 401 (not 403) for unauthenticated requests via `HttpStatusEntryPoint`; the frontend threads the request URL into `ApiError` and an exemption-aware `shouldRedirectOn401` predicate is wired into both `QueryCache.onError` and `MutationCache.onError`, so any 401 from any protected screen hard-redirects to `/login` without a manual refresh. Public token VIEW verbs (`/api/player/{token}/stats|matches`), the login path, and already-on-`/login` are exempt; manager paths still redirect — Phase 55
-- **Consistent penalty notation (CUP-06)** — extracted a shared `formatMatchScore` helper (single source of truth) used by both `MatchTable` and `TournamentDetailPage`, rendering `2 (4) : 2 (3)` identically — Phase 55
+- **Token card-view auth fix (AUTH-06, AUTH-07)** — token (non-authenticated) viewers can open the trading card and use its season/tournament filters without bouncing to `/login`: new token-scoped `/api/player/{token}/seasons` + `/tournaments` endpoints route through the existing `PlayerViewInterceptor` and delegate to the manager `StatsService`/`TournamentService` (no duplicated business logic); the frontend 401-redirect exemption was generalized to `/api/player/{token}/*`. Invalid tokens show a distinct message via a three-way EXPIRED / INVALID_TOKEN / fallback error branch — Phase 56
+- **Player view UX & penalty notation (UX-07, CUP-07)** — the player detail page defaults to the Card view with an explicit labeled Stats/Card toggle and Match History on its own separate collapsible control; `MatchHistoryTab` renders penalty scores via the shared `formatMatchScore` helper (`2 (4) : 2 (3)`) — Phase 57
+- **Table a11y & null-date sort (A11Y-01, SORT-01)** — a shared `SortableHeader` (button-in-`th` + `aria-sort`) makes sortable headers Tab-focusable and Enter/Space-operable across the Match, Tournament, Player, and Aggregate-stats tables; null/missing-date rows sort deterministically last on /matches and /tournaments regardless of direction — Phase 58
 
-**Quality gates:** phase goal-backward verified (4/4), human UAT passed (2/2 — live expired-session redirect + public-token exemption), security-audited (7/7 threats closed, `threats_open: 0`), code review clean (4/4 findings fixed); milestone audit passed (2/2 requirements, 3/3 E2E flows, cross-phase integration clean).
+**Quality gates:** all 3 phases goal-backward verified and UAT'd; milestone audit passed (6/6 requirements) after closing the A11Y-01 stats-table gap (commit e05ebd8). Frontend lint+test+build (93 tests) and backend `mvn -B test` green throughout. Two Phase 58 UAT scenarios deferred (blocked — a dateless match isn't creatable via the manual UI; covered by automated tests).
+
+<details>
+<summary>v3.2 Frontend Fixes — Auth Redirect & Penalty Display — ✅ SHIPPED 2026-06-27</summary>
+
+**Delivered:** Global 401 → `/login` auto-redirect — backend returns 401 (not 403) for unauthenticated requests via `HttpStatusEntryPoint`; `ApiError` carries the request URL; an exemption-aware `shouldRedirectOn401` is wired into both `QueryCache.onError` and `MutationCache.onError` (public token VIEW verbs, login path, and already-on-`/login` exempt; manager paths still redirect) — Phase 55 (AUTH-05). Shared `formatMatchScore` helper gives `MatchTable` and `TournamentDetailPage` a single source of truth for `2 (4) : 2 (3)` penalty notation — Phase 55 (CUP-06). Verified 4/4, human UAT 2/2, security 7/7; milestone audit passed.
+
+</details>
 
 <details>
 <summary>v3.1 Deployment Doc Fixes — ✅ SHIPPED 2026-06-25</summary>
@@ -26,20 +34,6 @@ A manager can run their entire team — roster to results — in one place, with
 **Delivered:** Opt-in `VIEWER_USERNAME`/`VIEWER_PASSWORD` documented across 7 surfaces and wired into the Cloud Run deploy pipeline (Phase 53, VDOC-01–04 + PIPE-01); `docs/CLOUD-RUN-COST.md` scenarios reordered A → B → C → D with GCP Console steps corrected to the real "Startup CPU boost" checkbox (Phase 54, COST-01/COST-02). Both phases verified, UAT-passed, security-audited (`threats_open: 0`); milestone audit passed.
 
 </details>
-
-## Current Milestone: v3.3 Player View Fixes & Polish
-
-**Goal:** Fix the token-viewer card-view login bounce, make the player view's Stats⇄Card switch an explicit Card-first toggle with Match History on its own control, and clear the tracked a11y/sort/cosmetic backlog.
-
-**Target features:**
-- **Token card-view 401 fix (AUTH-06)** — the trading card's season/tournament filters work for token (non-authenticated) viewers without bouncing to `/login`. Approach: token-scoped filter-option endpoints (`/api/player/{token}/seasons`, `/api/player/{token}/tournaments`) routed through the existing `PlayerViewInterceptor` and reusing the same underlying service logic as the manager endpoints (thin token-auth entry points, no duplicated business logic). Surfaced as a regression from v3.2's global 401 redirect.
-- **Card-view toggle redesign (UX-07)** — replace the icon-only button with an explicit, labeled Stats ⇄ Card toggle that defaults to Card view; Match History moves to its own separate button/section. Applies to both the manager and token player-view layouts (they share the control).
-- **Invalid-token copy (AUTH-07)** — an invalid (non-expired) player link shows a clear "invalid link" message, distinct from a genuinely missing player.
-- **Penalty notation consistency (CUP-07)** — `MatchHistoryTab` renders penalty scores via the shared `formatMatchScore` (`2 (4) : 2 (3)`), matching /matches and tournament detail.
-- **Sortable-header a11y (A11Y-01)** — sortable table headers are keyboard-operable (focusable, Enter/Space) and expose `aria-sort` (tracked backlog WR-01).
-- **Null-date sort (SORT-01)** — matches and tournaments tables order rows with missing dates deterministically (nulls last, both directions) (tracked backlog WR-03).
-
-**Excluded:** RUN-04 (always-warm cost experiment) — deferred.
 
 ## Requirements
 
@@ -132,14 +126,20 @@ A manager can run their entire team — roster to results — in one place, with
 - ✓ Any API call returning 401 auto-clears the session and redirects to `/login` without a manual browser refresh; public token routes stay exempt — v3.2 Phase 55 (AUTH-05)
 - ✓ Tournament matches table shows penalty scores in `2 (4) : 2 (3)` notation, consistent with `MatchTable`, via a shared `formatMatchScore` helper — v3.2 Phase 55 (CUP-06)
 
+- ✓ Token (non-authenticated) viewers can use the trading card's season/tournament filters without being redirected to `/login` — token-scoped `/api/player/{token}/seasons` + `/tournaments` endpoints route through `PlayerViewInterceptor` and delegate to the manager services (no duplicated logic); 401-redirect exemption generalized to `/api/player/{token}/*` — v3.3 Phase 56 (AUTH-06)
+- ✓ An invalid (non-expired) player link shows a clear "invalid link" message distinct from an expired link and a missing player (three-way EXPIRED / INVALID_TOKEN / fallback error branch) — v3.3 Phase 56 (AUTH-07)
+- ✓ Player view has an explicit labeled Stats ⇄ Card toggle that defaults to Card view, with Match History on its own separate collapsible control (manager + token layouts) — v3.3 Phase 57 (UX-07)
+- ✓ `MatchHistoryTab` renders penalty scores in the shared `formatMatchScore` notation (`2 (4) : 2 (3)`); non-penalty matches unchanged — v3.3 Phase 57 (CUP-07)
+- ✓ Sortable table headers are keyboard-operable (Tab-focusable, Enter/Space toggles sort) and expose `aria-sort`, via a shared `SortableHeader` (button-in-th) across Match/Tournament/Player/Aggregate-stats tables — v3.3 Phase 58 (A11Y-01)
+- ✓ `/matches` and `/tournaments` tables order rows with missing dates deterministically (nulls last in both sort directions) — v3.3 Phase 58 (SORT-01)
+
 ### Active
 
-- [ ] Token (non-authenticated) viewers can use the trading card's season/tournament filters without being redirected to `/login` (token-scoped filter-option endpoints reusing manager logic) — v3.3 (AUTH-06)
-- [ ] Player view has an explicit labeled Stats ⇄ Card toggle that defaults to Card view, with Match History on its own separate control (manager + token layouts) — v3.3 (UX-07)
-- [ ] An invalid (non-expired) player link shows a clear "invalid link" message distinct from a missing player — v3.3 (AUTH-07)
-- [ ] `MatchHistoryTab` renders penalty scores in the shared `formatMatchScore` notation (`2 (4) : 2 (3)`) — v3.3 (CUP-07)
-- [ ] Sortable table headers are keyboard-operable (focusable, Enter/Space toggles sort) and expose `aria-sort` — v3.3 (A11Y-01)
-- [ ] Matches and tournaments tables order rows with missing dates deterministically (nulls last in both sort directions) — v3.3 (SORT-01)
+_(none — ship to validate. Next milestone requirements defined via `/gsd-new-milestone`.)_
+
+Tracked for a later milestone (from REQUIREMENTS.md Future):
+- [ ] Fill the `Measured — TBD` always-warm cost experiment row in `docs/CLOUD-RUN-COST.md` §7 — RUN-04
+- [ ] Collapse the README → backend/README → CLOUD-RUN-SETUP two-hop runbook indirection — DOC-09
 
 ### Out of Scope
 
@@ -171,6 +171,12 @@ A manager can run their entire team — roster to results — in one place, with
 - GCP: Cloud SQL `example-project-000000:us-central1:futbold-db` (db-f1-micro, Postgres 16); 9 secrets in Secret Manager; Artifact Registry `us-central1-docker.pkg.dev/example-project-000000/futbold`
 - 37 Testcontainers integration tests pass; docker-java API version pinned to 1.40
 - TestSecurityConfig @Profile("it") permits all requests in IT context; production SecurityConfig excluded via @Profile("!it")
+
+**Since v2.5 (through v3.3):**
+- Auth: session-based (JSESSIONID) via Spring Security; optional read-only `ROLE_VIEWER` account; `PlayerViewInterceptor` handles UUID-token auth for `/api/player/{token}/**` routes (stats, matches, seasons, tournaments), all exempt from the global 401 redirect
+- Sortable tables share a `SortableHeader` (button-in-th + `aria-sort`); no sortable table remains mouse-only. `formatMatchScore` is the single source of truth for penalty notation across MatchTable, TournamentDetailPage, and MatchHistoryTab
+- Player detail view is Card-first with a labeled Stats/Card toggle and a separate Match History control
+- 12 Flyway migrations applied (V1–V12); next migration is V13
 
 **Primary stats source:** SubTime (third-party app) — each CSV export is one match, contains full event log + player stats including minutes per position.
 
@@ -279,8 +285,24 @@ A manager can run their entire team — roster to results — in one place, with
 | Penalty entry reveals live on a tied score, gated to cup knockouts (`round != null`) | Penalties are meaningless for league/group or non-tied matches; reveal-on-tie keeps the form clean | ✓ Good — Zod both-or-neither + must-differ; v3.0 Phase 51 |
 | Deactivated badge gated on `playerQuery.data.active`, NOT `statsQuery.data.player.active` | The `PlayerViewDto.PlayerInfo` record carries no `active` field — the stats DTO can't drive the badge | ✓ Good — caught by pattern-mapper; the manager `Player` DTO is the correct source; v3.0 Phase 52 |
 | Token resolving for a deactivated player is accepted (by-design), not a vuln | Least-surprise for the link holder; deactivation is not a token-revocation mechanism this milestone; status never leaks to the public view (D-04) | — Accepted risk — documented in 52-SECURITY.md; v3.0 Phase 52 |
+| Token-scoped `/seasons` + `/tournaments` return GLOBAL lists by delegating to `statsService.getDistinctSeasons()` / `tournamentService.findAll()` | Card filter options must match the manager filter options exactly; no player filtering or `resolvedPlayer` access needed, and reuse avoids a duplicated codepath (the out-of-scope anti-pattern) | ✓ Good — thin token-auth entry points under the existing `/api/player/{token}/**` Ant pattern, no interceptor change; v3.3 Phase 56 |
+| Read `ApiError.message` (not `.code`) for the three-way stats error branch | `handleResponse` stores the backend JSON `error` field in the `Error` message arg; `ApiError` has no `.code` property | ✓ Good — EXPIRED / INVALID_TOKEN / fallback branch; v3.3 Phase 56 |
+| Non-penalty separator in `MatchHistoryTab` changed from en-dash to colon-space (`2 : 3`) | Reusing the shared `formatMatchScore` helper is worth the cosmetic separator change for a single source of truth across all match-score displays | ✓ Good — accepted (D-08/D-09), not a regression; v3.3 Phase 57 |
+| `sortDescFirst: true` set explicitly on accessorFn date columns | TanStack Table v8 auto-infers sort direction only for `accessorKey`, not `accessorFn` with an explicit id — without it, desc→asc needs 2 clicks (via none) | ✓ Good — MatchTable + TournamentTable date columns; v3.3 Phase 58 |
+| `SortableHeader` renders button-in-th + `aria-sort`; AggregateStatsTable mirrors it inline | Shared component wraps shadcn's `TableHead`; AggregateStatsTable uses a raw `<table>`/`<th>`, so the same contract is applied inline rather than forcing a table-structure refactor | ✓ Good — no sortable table remains on the mouse-only pattern; v3.3 Phase 58 |
+| PlayerTable interactive sort headers are intentionally first-time (D-05) | Phase 49 never touched PlayerTable's headers; Phase 58 is an a11y fix, so the `positions` column gets a pre-existing-quality array sort left as-is (not a sort-UX improvement) | ✓ Good — scoped a11y fix; v3.3 Phase 58 |
 
-## Current State: v3.2 complete (shipped 2026-06-27)
+## Current State: v3.3 complete (shipped 2026-07-01)
+
+**58 phases complete across v0.1–v3.3.**
+
+- Phase 58 complete (v3.3): shared `SortableHeader` (button-in-th + `aria-sort`) wired into MatchTable, TournamentTable, PlayerTable, and (gap-closure) AggregateStatsTable — sortable headers are Tab-focusable and Enter/Space-operable with screen-reader-announced sort state; null/missing-date rows sort deterministically last on /matches and /tournaments via `sortUndefined` + `sortDescFirst: true`. Frontend-only; 93 tests green. (A11Y-01, SORT-01)
+- Phase 57 complete (v3.3): player detail page defaults to Card view with an explicit labeled Stats/Card toggle; Match History moved to its own separate collapsible control (mobile auto-scroll + heading); `MatchHistoryTab` penalty scores now render via the shared `formatMatchScore` helper. Frontend-only. (UX-07, CUP-07)
+- Phase 56 complete (v3.3): token-scoped `/api/player/{token}/seasons` + `/tournaments` endpoints (delegating to the manager `StatsService`/`TournamentService`, no duplicated logic) let token viewers use the card filters without a `/login` bounce; the frontend 401-redirect exemption was generalized to `/api/player/{token}/*`; invalid tokens show a distinct message. Backend + frontend; no new tables, no Flyway migration (still V12; next is V13). (AUTH-06, AUTH-07)
+- All 3 v3.3 phases goal-backward verified and UAT'd; milestone audit passed (6/6).
+
+<details>
+<summary>v3.2 complete (2026-06-27) — 55 phases across v0.1–v3.2</summary>
 
 **55 phases complete across v0.1–v3.2.**
 
@@ -314,6 +336,8 @@ A manager can run their entire team — roster to results — in one place, with
 
 </details>
 
+</details>
+
 ## Evolution
 
 This document evolves at phase transitions and milestone boundaries.
@@ -332,4 +356,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-06-25 — v3.2 (Frontend Fixes — Auth Redirect & Penalty Display) milestone started.*
+*Last updated: 2026-07-01 — v3.3 (Player View Fixes & Polish) milestone shipped and archived.*

@@ -4,6 +4,40 @@ Living retrospective — one section per milestone, cross-milestone trends at bo
 
 ---
 
+## Milestone: v3.3 — Player View Fixes & Polish
+
+**Shipped:** 2026-07-01
+**Phases:** 3 (56–58) | **Plans:** 7
+
+### What Was Built
+- Phase 56: token-scoped `/api/player/{token}/seasons` + `/tournaments` endpoints (delegating to the manager `StatsService`/`TournamentService`) so token viewers can use the card filters without a `/login` bounce; frontend 401-redirect exemption generalized to `/api/player/{token}/*`; distinct invalid-token message via a three-way error branch. (AUTH-06, AUTH-07)
+- Phase 57: Card-first player detail with a labeled Stats/Card toggle and Match History on its own collapsible control; `MatchHistoryTab` penalty scores via the shared `formatMatchScore`. (UX-07, CUP-07)
+- Phase 58: shared `SortableHeader` (button-in-th + `aria-sort`) making sort headers keyboard-operable across Match/Tournament/Player/Aggregate-stats tables; null-date rows sort deterministically last. (A11Y-01, SORT-01)
+
+### What Worked
+- The regression framing paid off: Phase 56 was scoped precisely as a v3.2 fallout (the global 401 redirect bounced token card filters), and reusing the manager services via thin token-auth entry points avoided a duplicated codepath — the explicit "no parallel token codepath" Out-of-Scope line held.
+- The milestone audit caught the one real gap the phase gates couldn't: A11Y-01 named "stats" tables but Phase 58 deliberately scoped only Match/Tournament/Player (CONTEXT.md D-05), so every phase passed its own verification while the milestone requirement was only partially met. The gap was closed inline (e05ebd8, AggregateStatsTable) before archive.
+
+### What Was Inefficient
+- The sandbox blocked the Phase 56-01 executor's persistence steps; the orchestrator had to part-recover the plan inline (a recurring GSD-executor-permissions friction on this box, per CLAUDE.md).
+- `milestone.complete` again extracted poor/empty accomplishments ("MatchTable.tsx:") from SUMMARY one-liners — the MILESTONES.md entry was filled in manually (same failure noted in the v3.1 retrospective; the one-liner parse is still unreliable).
+- Two Phase 58 UAT scenarios were untestable via the manual UI (a dateless match isn't creatable — Date is a mandatory form field; nulls arrive only via CSV/external import), leaving them `blocked` and relying on automated coverage. The related CSV null-date crash surfaced during UAT and was fixed (e106692: descriptive 400 instead of a 500).
+
+### Patterns Established
+- `SortableHeader` (button-in-th + `aria-sort`) is now the app-wide sortable-header contract; raw-`<table>` tables (AggregateStatsTable) mirror it inline rather than refactoring structure.
+- `sortDescFirst: true` is required on `accessorFn` date columns (TanStack v8 only auto-infers direction for `accessorKey`) — carried forward as a codebase gotcha.
+- Requirement text that enumerates surfaces ("stats, matches, tournaments") must be reconciled against the phase's own scoping decisions at audit time — a phase can pass while a milestone requirement is partial.
+
+### Key Lessons
+- Milestone-level audits are worth running even when every phase is green: cross-phase requirement wording (A11Y-01 "stats") is exactly the kind of gap invisible to per-phase verification.
+- Stale REQUIREMENTS.md bookkeeping recurs (AUTH-06/07 left "Pending" after passing UAT) — reconcile checkboxes/traceability against VERIFICATION.md before archiving.
+
+### Cost Observations
+- Model mix: planner opus, executor/checker/verifier/auditor sonnet.
+- 3 phases, 7 plans, ~75 commits since v3.2; one backend phase (56), two pure-frontend (57, 58).
+
+---
+
 ## Milestone: v3.1 — Deployment Doc Fixes
 
 **Shipped:** 2026-06-25

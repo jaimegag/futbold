@@ -27,7 +27,7 @@
 - ✅ **v3.0 Viewer Access & Cup Penalties** — Phases 50–52 (shipped 2026-06-23)
 - ✅ **v3.1 Deployment Doc Fixes** — Phases 53–54 (shipped 2026-06-25)
 - ✅ **v3.2 Frontend Fixes — Auth Redirect & Penalty Display** — Phase 55 (shipped 2026-06-27)
-- 🔄 **v3.3 Player View Fixes & Polish** — Phases 56–58 (active)
+- ✅ **v3.3 Player View Fixes & Polish** — Phases 56–58 (shipped 2026-07-01)
 
 ---
 
@@ -327,61 +327,19 @@ See `.planning/milestones/v3.2-phases/` for full phase details and `.planning/mi
 
 ---
 
-## v3.3 Player View Fixes & Polish (Phases 56–58)
+<details>
+<summary>✅ v3.3 Player View Fixes & Polish (Phases 56–58) — SHIPPED 2026-07-01</summary>
 
-- [x] **Phase 56: Token Card-View Auth Fix** — Token viewers can use the trading card's filter dropdowns without a login bounce (completed 2026-06-29)
-- [x] **Phase 57: Player View UX & Penalty Notation** — Explicit labeled Stats/Card toggle defaults to Card; Match History on its own control; MatchHistoryTab shows penalty scores (completed 2026-06-30)
-- [x] **Phase 58: Table A11Y & Null-Date Sort** — Sortable headers are keyboard-operable with aria-sort; null-date rows sort deterministically last (completed 2026-06-30)
+- [x] **Phase 56: Token Card-View Auth Fix** — Token viewers can use the trading card's filter dropdowns without a login bounce — 3/3 plans — completed 2026-06-29
+- [x] **Phase 57: Player View UX & Penalty Notation** — Explicit labeled Stats/Card toggle defaults to Card; Match History on its own control; MatchHistoryTab shows penalty scores — 1/1 plans — completed 2026-06-30
+- [x] **Phase 58: Table A11Y & Null-Date Sort** — Sortable headers are keyboard-operable with aria-sort; null-date rows sort deterministically last — 3/3 plans — completed 2026-06-30
 
-## Phase Details
+**Goal:** The token-viewer player experience — token-scoped card filters without a login bounce, a Card-first labeled view toggle with consistent penalty notation, and keyboard-accessible / null-date-safe sortable tables app-wide.
+**Requirements shipped:** AUTH-06, AUTH-07, UX-07, CUP-07, A11Y-01, SORT-01
 
-### Phase 56: Token Card-View Auth Fix ✅ COMPLETE (2026-06-29)
-**Goal**: Token (non-authenticated) viewers can switch to the trading card and use its season/tournament filter dropdowns without being bounced to `/login`
-**Depends on**: Phase 55 (global 401 redirect)
-**Requirements**: AUTH-06, AUTH-07
-**Success Criteria** (what must be TRUE):
-  1. A user visiting `/players/:id?token=<valid-token>` can open the trading card view and change the season or tournament filter without being redirected to `/login`
-  2. The season and tournament dropdowns on the trading card populate correctly for a token viewer (data returned by `/api/player/{token}/seasons` and `/api/player/{token}/tournaments`)
-  3. A user visiting a player link with an invalid (malformed or unknown) token sees a message that clearly indicates the link is invalid — distinct from the "expired link" message and from a missing player
-  4. The manager-facing card view continues to work unchanged (no regression in session-authenticated flow)
-  5. Frontend lint, tests, and build are green (`cd frontend && npm run lint && npm run test && npm run build`)
-**Plans**: 3 plans
-  - [x] 56-01-PLAN.md — Backend token-scoped /seasons + /tournaments endpoints (reuse existing services) + IT coverage [AUTH-06]
-  - [x] 56-02-PLAN.md — Frontend: token-aware card filter queries + generalized 401-redirect exemption [AUTH-06]
-  - [x] 56-03-PLAN.md — Distinct invalid-token message + ApiError.message branch fix [AUTH-07]
-**UI hint**: yes
+See `.planning/milestones/v3.3-ROADMAP.md` for full phase details and `.planning/milestones/v3.3-MILESTONE-AUDIT.md` for the audit (passed, 6/6).
 
-### Phase 57: Player View UX & Penalty Notation
-**Goal**: The player detail page presents a clear, labeled Stats/Card toggle (Card-first) with Match History as its own separate control, and penalty scores render consistently in match history
-**Depends on**: Phase 56
-**Requirements**: UX-07, CUP-07
-**Success Criteria** (what must be TRUE):
-  1. Opening a player detail page (manager or token) lands the user on the Card view by default — not Stats
-  2. The Stats/Card switch is a visible, labeled toggle (not an icon-only button), making it clear which view is active
-  3. Match History is accessible via its own separate control and is not part of the Stats/Card tab strip
-  4. `MatchHistoryTab` displays penalty scores in `2 (4) : 2 (3)` notation — consistent with the `/matches` table and tournament detail; non-penalty matches display unchanged
-  5. Frontend lint, tests, and build are green (`cd frontend && npm run lint && npm run test && npm run build`)
-**Plans**: 1 plan
-Plans:
-- [x] 57-01-PLAN.md — Card-first Stats/Card toggle + separate Match History collapsible (UX-07) and formatMatchScore penalty notation (CUP-07)
-**UI hint**: yes
-
-### Phase 58: Table A11Y & Null-Date Sort
-**Goal**: Sortable table headers across the app are keyboard-accessible with proper aria attributes, and missing-date rows sort predictably
-**Depends on**: Phase 57
-**Requirements**: A11Y-01, SORT-01
-**Success Criteria** (what must be TRUE):
-  1. A keyboard-only user can Tab to any sortable column header and toggle its sort direction with Enter or Space
-  2. Each sortable header exposes an `aria-sort` attribute that reflects the current sort state (`ascending`, `descending`, or `none`)
-  3. On the `/matches` table, rows with a null date always appear last regardless of whether sort direction is ascending or descending
-  4. On the `/tournaments` table, rows with a null date always appear last regardless of sort direction
-  5. Frontend lint, tests, and build are green (`cd frontend && npm run lint && npm run test && npm run build`)
-**Plans**: 3 plans
-Plans:
-- [x] 58-01-PLAN.md — Shared SortableHeader component (button-in-th + aria-sort) + unit test [A11Y-01]
-- [x] 58-02-PLAN.md — Wire MatchTable + TournamentTable to SortableHeader + null-last date columns + tests [A11Y-01, SORT-01]
-- [x] 58-03-PLAN.md — Wire PlayerTable to SortableHeader (first-time interactive headers) + new test [A11Y-01]
-**UI hint**: yes
+</details>
 
 ---
 
@@ -446,8 +404,8 @@ Plans:
 | 54 — Cloud Run Cost Doc Corrections | 1/1 | ✅ Complete | 2026-06-25 |
 | 55 — Frontend Defect Fixes (Auth Redirect & Penalty Display) | 2/2 | ✅ Complete | 2026-06-27 |
 | 56 — Token Card-View Auth Fix | 3/3 | ✅ Complete | 2026-06-29 |
-| 57 — Player View UX & Penalty Notation | 1/1 | Complete    | 2026-06-30 |
-| 58 — Table A11Y & Null-Date Sort | 3/3 | Complete    | 2026-06-30 |
+| 57 — Player View UX & Penalty Notation | 1/1 | ✅ Complete | 2026-06-30 |
+| 58 — Table A11Y & Null-Date Sort | 3/3 | ✅ Complete | 2026-06-30 |
 
 ---
 *Roadmap created: 2026-02-27*
@@ -472,4 +430,4 @@ Plans:
 *v3.0 archived: 2026-06-23*
 *v3.1 archived: 2026-06-25*
 *v3.2 archived: 2026-06-27*
-*v3.3 started: 2026-06-28*
+*v3.3 archived: 2026-07-01*

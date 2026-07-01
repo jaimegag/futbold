@@ -1,337 +1,200 @@
-# Pitfalls Research — v2.5 Cloud Run Deployment
+# Pitfalls Research
 
-**Project:** Futbold v2.5
-**Based on:** Direct analysis of actual project config files + GCP Cloud Run deployment patterns
-**Researched:** 2026-05-16
-**Confidence:** MEDIUM-HIGH (verified against actual `application-prod.yml`, `nginx.conf`, Dockerfiles, `ci.yml`)
+**Domain:** Two exploratory sharing/export features on an existing Spring Boot 3 + React 19 app (Futbold v3.4 "Tech Debt & Sharing Explorations") — build-vs-defer feasibility.
+**Researched:** 2026-07-01
+**Confidence:** HIGH on the two dealbreaker-class pitfalls (backdrop-filter non-rendering, external-shortener token leak — both cross-confirmed by the Stack + Architecture passes and the project's own decision log); MEDIUM on the platform-specific rendering quirks (iOS download, DPR).
+**Note:** Written inline by the orchestrator after the background Pitfalls researcher was interrupted by a session limit before it could write this file. Findings consolidate STACK.md, ARCHITECTURE.md, FEATURES.md, and the existing PROJECT.md decision log.
 
----
+## Critical Pitfalls
 
-## Cloud SQL Connectivity
+### Pitfall 1: Frosted-glass panel silently exports as a flat box (card image)
 
-### Pitfall 1: Wrong JDBC URL Format for Cloud SQL Connector
+**What goes wrong:**
+The card's signature `backdrop-filter: blur(10px)` frosted-glass stats panel — the deliberately design-approved effect from the Phase 40 mockup gate — renders in the exported PNG as a flat `rgba(0,0,0,0.25)` rectangle with no blur. Photo, gradients, badges, and text-shadow export fine; only the blur is lost.
 
-The existing `DATABASE_JDBC_URL` on Railway is `jdbc:postgresql://HOST:5432/DB` — standard TCP. That format does NOT work with the Cloud SQL Connector. Using it causes "No such file" errors at startup.
+**Why it happens:**
+Every DOM-to-image library in the `dom-to-image`/`html-to-image`/`snapdom` family rasterizes the node inside an isolated SVG `<foreignObject>` with nothing composited "behind" it, so `backdrop-filter` (which samples the pixels behind the element) has nothing to sample. Structural to the technique, not a version bug (confirmed: html-to-image#239).
 
-**Correct Cloud SQL Connector format:**
-```
-jdbc:postgresql:///DATABASE_NAME?cloudSqlInstance=PROJECT:REGION:INSTANCE&socketFactory=com.google.cloud.sql.postgres.SocketFactory&user=USER&password=PASS
-```
-- Triple-slash `///` — no host; connector supplies the socket path
-- `cloudSqlInstance` = connection name from Cloud Console (`project:region:instance`)
-- `spring.datasource.url: ${DATABASE_JDBC_URL}` in `application-prod.yml` requires **no change** — only the value changes
+**How to avoid:**
+Decide the trade explicitly, don't discover it in UAT. Options: (a) accept the degraded flat panel for export; (b) render an *export-specific* card variant that swaps the frosted panel for a pre-baked solid/opaque panel so the image still looks intentional; (c) reserve pixel-perfect fidelity for a headless-Chromium path only if it ever becomes a hard requirement (disproportionate now).
 
-**Prevention:** Update `DATABASE_JDBC_URL` in Secret Manager to Connector format. Verify library README at `https://github.com/GoogleCloudPlatform/cloud-sql-jdbc-socket-factory` before implementing.
+**Warning signs:**
+Exported image looks "cheap" vs the on-screen card; stakeholders comparing screenshot-vs-export side by side.
 
-**Phase:** GCR-02
-
----
-
-### Pitfall 2: `--set-cloudsql-instances` Missing from Deploy Command
-
-Even with the correct JDBC URL, the Cloud SQL Connector requires the Cloud Run service to declare the Cloud SQL instance. Without `--set-cloudsql-instances PROJECT:REGION:INSTANCE` in `gcloud run deploy`, the `/cloudsql/` socket directory is never created → connector throws "No such file or directory."
-
-**Prevention:** Always include `--set-cloudsql-instances` in the deploy command. Verify in Cloud Run console: the service's "Cloud SQL connections" section should list the instance.
-
-**Phase:** GCR-02
+**Phase to address:**
+The card-image phase — bake the decision into its success criteria and a manual visual-acceptability spike **before** committing the full phase.
 
 ---
 
-### Pitfall 3: Runtime Service Account Lacks `cloudsql.client` Role
+### Pitfall 2: R2 cross-origin images taint the canvas → the entire export fails (card image)
 
-The Cloud SQL Connector authenticates via the Cloud Run service account. If it lacks `roles/cloudsql.client`, the connector throws "UNAUTHENTICATED" at first connection — not at deploy time.
+**What goes wrong:**
+Not a partial failure — the whole export throws `SecurityError` and produces nothing. Both the R2 player photo (`<img>`) and the R2 card-template background (CSS `background-image`) are cross-origin to the app domain.
 
-**Prevention:** Create a dedicated runtime SA; grant `roles/cloudsql.client` at the project level. Assign it to the Cloud Run service via `--service-account SA_EMAIL`. Keep deployer SA (GitHub Actions) separate.
+**Why it happens:**
+Any canvas rasterization of a cross-origin image without a valid CORS grant taints the canvas, and browsers block `toDataURL`/`toBlob` on a tainted canvas. This project has **no R2 bucket CORS policy today** because normal `<img>` display never needed one.
 
-**Phase:** GCR-01 (bootstrap)
+**How to avoid:**
+Add an R2 bucket CORS policy as an infra prerequisite (AllowedOrigins = the app's real origins on both Railway and Cloud Run; **AllowedHeaders must be `"content-type"`, not `"*"`** — the S3-idiomatic wildcard silently fails on R2), and set `crossorigin="anonymous"` on the image(s). Treat "R2 CORS configured" as an explicit, checkable phase task, not an afterthought.
 
----
+**Warning signs:**
+Export works locally (same-origin/cached images) but fails in prod; console `SecurityError: Tainted canvases may not be exported`.
 
-### Pitfall 4: Database Not Created Before First Deploy
-
-Cloud SQL instance creation does NOT create the application database. Flyway fails on first deploy with "FATAL: database 'futbold' does not exist" — looks like a connection error, not a Flyway error.
-
-**Prevention:** Before first Cloud Run backend deploy, run:
-```sql
-CREATE DATABASE futbold;
-CREATE USER futbold WITH PASSWORD '...';
-GRANT ALL PRIVILEGES ON DATABASE futbold TO futbold;
-```
-Via: `gcloud sql connect INSTANCE_NAME --user=postgres`
-
-This must be a prerequisite step in the GCR-02 phase plan.
-
-**Phase:** GCR-02 (prerequisite)
+**Phase to address:**
+The card-image phase — R2 CORS setup is a first-class task with its own verification (export succeeds against a real prod R2 URL).
 
 ---
 
-## Connection Pooling
+### Pitfall 3: Routing a live bearer token through an external shortener (short URLs)
 
-### Pitfall 5: Pool × Instance Count Exceeds Cloud SQL `max_connections`
+**What goes wrong:**
+Shortening `/players/:id?token=<UUID>` via Bitly/TinyURL/T.LY hands a **live, non-revocable bearer credential** to a third party that stores it permanently, logs every click, and (via link-unfurling) may pre-fetch it. Per the Phase 52 decision, these tokens are not revoked on deactivation and have no rotation story — so the off-platform copy outlives any control this app has.
 
-Current config: `maximum-pool-size: 5`. Safe for one instance. Cloud Run can scale horizontally. With 5 connections × N instances, total can exceed Cloud SQL `max_connections` (25 on db-f1-micro, 100 on db-g1-small).
+**Why it happens:**
+"Just shorten the URL" looks like a zero-code win; the token-in-querystring is easy to forget is a secret.
 
-**Prevention:**
-- Set `--max-instances 3` on backend Cloud Run service (single-manager app; no horizontal scale needed)
-- Formula: `max_connections / max_instances ≥ pool_size + buffer`
-- Keep `minimum-idle: 0` (existing — correct for Cloud Run)
-- Keep `keepalive-time: 60000` — Cloud Run NAT can drop idle TCP connections
+**How to avoid:**
+Do **not** use an external shortener for token-bearing URLs. If shortening is built at all, keep it in-house (short-code → token lookup, redirect stays on our infra). Better: question whether shortening is needed at all (see Features — a QR code serves the real "printed/shared link" need without shortening).
 
-**Phase:** GCR-02
+**Warning signs:**
+Any design that submits the full player URL to a third-party API.
 
----
-
-### Pitfall 6: `connection-timeout` Too Low for Cold Cloud SQL Connections
-
-First Cloud SQL Connector connection takes 3–5 seconds. Current `connection-timeout: 20000` (20s) is fine. Do not reduce it.
-
-**Phase:** GCR-02
+**Phase to address:**
+The short-URL decision point — record external shorteners as **rejected on security grounds** in requirements.
 
 ---
 
-## Cold Starts
+### Pitfall 4: A short code is itself a bearer credential with less entropy than the UUID (short URLs)
 
-### Pitfall 7: Spring Boot Cold Start = 15–20s at `min-instances=0`
+**What goes wrong:**
+If built in-app, `/s/{code}` grants the same access as the full token — so the short code *is* a credential. A 7–8 char Base62 code (~42–48 bits) is materially more enumerable than the current 122-bit UUID, and a reversible encoding (hashids) would leak the sequential `player_access_tokens.id`, making guessing *easier* than today.
 
-Cloud Run default is `min-instances=0`. Spring Boot with JPA + Flyway + HikariCP takes 15–20s cold. For a single-manager daily-use app, the backend will almost always be cold when opened.
+**Why it happens:**
+Treating the short code as a cosmetic alias rather than a secret; reaching for hashids because it avoids a DB lookup.
 
-**Prevention:** Set `--min-instances 1` on backend. Cost: ~$7–12/month. Frontend (Nginx, <1s startup) can stay at `min-instances=0`.
+**How to avoid:**
+Generate the code with `SecureRandom` over a Base62 alphabet, persist it with a unique constraint + retry-on-collision, and **never** use reversible ID encoding. Keep the code length sane (≥7), keep the existing `expires_at`, and consider light rate-limiting on `/s/{code}` to blunt enumeration. Accept that shortening trades some entropy for convenience — make that trade consciously.
 
-Optional JVM tuning if min-instances is rejected: add `-XX:+TieredCompilation -XX:TieredStopAtLevel=1` to backend Dockerfile ENTRYPOINT (reduces startup ~30% at the cost of slightly lower throughput).
+**Warning signs:**
+Sequential-looking codes; hashids/short-uuid in the dependency list; no unique constraint on the code column.
 
-**Phase:** GCR-02
-
----
-
-### Pitfall 8: OOM Kill at `--memory 256Mi`
-
-Spring Boot with JPA + connection pool will OOM-kill during startup at 256MB.
-
-**Prevention:** Set `--memory 512Mi` minimum for backend. Frontend (Nginx) can use `--memory 128Mi`.
-
-**Phase:** GCR-02
+**Phase to address:**
+The short-URL phase (only if it proceeds) — entropy/generation is a success criterion, not an implementation detail.
 
 ---
 
-### Pitfall 9: CPU Throttling Slows Flyway Migrations at Startup
+### Pitfall 5: Cross-origin 302 from backend to frontend needs config that Design A avoids (short URLs)
 
-Cloud Run throttles CPU when no requests are being processed. Flyway runs during startup (before first request) — CPU is throttled. On first deploy (running all 11 migrations) this can cause a very long startup time.
+**What goes wrong:**
+A backend `GET /api/s/{code}` that issues a `302` to `/players/:id?token=...` must know the **frontend's** origin — which differs from the backend's on both Railway and Cloud Run (separate domains). A naive relative redirect lands on the backend domain (no SPA there) and 404s.
 
-**Prevention:** Add `--cpu-boost` flag to `gcloud run deploy` — allocates full CPU during container startup.
+**Why it happens:**
+The textbook short-URL tutorial assumes one origin; this app is split frontend/backend.
 
-**Phase:** GCR-02
+**How to avoid:**
+Prefer the Architecture pass's Design A: a **frontend** `/s/:code` route that calls a JSON resolve endpoint and client-navigates to the player view — no `FRONTEND_BASE_URL` env var to wire across two deploy platforms. If a backend 302 is used instead, the frontend base URL becomes a new required env var on both platforms (easy to miss → prod-only breakage).
 
----
+**Warning signs:**
+Short link works locally (same origin) but 404s in prod; a new base-URL env var quietly added to only one platform.
 
-## Secrets
-
-### Pitfall 10: `VITE_*` Vars Cannot Come From Secret Manager
-
-`VITE_API_URL`, `VITE_TEAM_NAME`, `VITE_TEAM_LOGO_URL` are baked into the JS bundle at `npm run build` time. Secret Manager secrets are only injected at container startup — too late for Vite.
-
-**Prevention:** Pass as `--build-arg` in the GitHub Actions `docker build` step (stored as GitHub Actions secrets, not Secret Manager). Matches existing Railway workflow pattern.
-
-**Phase:** GCR-03 and GCR-06
+**Phase to address:**
+The short-URL phase — lock the redirect topology (frontend-route + JSON resolve) in the plan.
 
 ---
 
-### Pitfall 11: Pin `DATABASE_JDBC_URL` to a Specific Secret Version
+### Pitfall 6: iOS Safari download / devicePixelRatio quirks make the export unusable on the primary device (card image)
 
-Using `DATABASE_JDBC_URL:latest` means new instances get the new value during secret rotation while old instances still use the old value — intermittent auth failures.
+**What goes wrong:**
+Sideline users are on phones. iOS Safari handles programmatic `<a download>` inconsistently (may open the image in a new tab rather than saving) and has canvas-area limits; default `pixelRatio` can produce a blurry or oversized file.
 
-**Prevention:** Pin to a specific version: `DATABASE_JDBC_URL:1`. Update the pin during planned rotations. `latest` is acceptable for R2 credentials (rarely rotated).
+**Why it happens:**
+Desktop-first testing; leaving `pixelRatio` at its default.
 
-**Phase:** GCR-04
+**How to avoid:**
+Set `pixelRatio` explicitly (e.g. 2) for a crisp but bounded file; on iOS prefer the Web Share API (`navigator.share({ files })`, feature-detected) over a raw download; test on a real iPhone. Web Share is solid on iOS 15+/Android Chrome but largely absent on desktop — treat it as a progressive enhancement with download as the fallback.
 
----
+**Warning signs:**
+"It downloads on my laptop" but opens-in-tab / saves nothing on an iPhone; huge multi-MB PNGs.
 
-### Pitfall 12: Grant `secretAccessor` at Project Level, Not Per-Secret
+**Phase to address:**
+The card-image phase — mobile behavior is in the UAT script, not assumed from desktop.
 
-Per-secret IAM means adding a new secret later requires a new IAM grant — easy to miss for R2 secrets added after initial setup.
+## Technical Debt Patterns
 
-**Prevention:** Grant `roles/secretmanager.secretAccessor` at the **project level** for the Cloud Run runtime SA.
+| Shortcut | Immediate Benefit | Long-term Cost | When Acceptable |
+|----------|-------------------|----------------|-----------------|
+| Ship card export with the flat (blur-less) panel and no export-specific variant | Fastest path; ~1hr integration | Exported image diverges from the design-approved card; future card redesigns widen the gap | Acceptable for an explicitly-labeled v1 "download" if the visual delta is signed off |
+| Hand-rolled Canvas 2D re-render to preserve the blur | Pixel-perfect client-side export | A second rendering engine that must be kept in sync with every future card CSS change | Never for an exploratory feature; only if export becomes a hard, high-value requirement |
+| Backend 302 short-link with a new FRONTEND_BASE_URL env var | Familiar short-URL shape | New cross-platform env var to keep in sync; prod-only failure if missed | Only if a frontend-route resolve is infeasible (it isn't here) |
 
-**Phase:** GCR-01 (bootstrap)
+## Integration Gotchas
 
----
+| Integration | Common Mistake | Correct Approach |
+|-------------|----------------|------------------|
+| Cloudflare R2 (card export) | No bucket CORS policy, or `AllowedHeaders: "*"` | Explicit CORS policy, `AllowedHeaders: "content-type"`, AllowedOrigins = real app origins |
+| External URL shortener (short URLs) | Submitting the token-bearing URL to Bitly/TinyURL | Don't — keep shortening in-house or use a QR of the existing URL |
+| Web Share API (both features) | Assuming it exists everywhere | Feature-detect `navigator.canShare`; fall back to download / copy-link on desktop |
+| Headless Chromium on Cloud Run (card export) | Adding Playwright to the lean JRE image | Avoid; it re-opens the rejected `min-instances=0` cost decision (~$44.71/mo) for an occasional export |
 
-## Workload Identity Federation
+## Performance Traps
 
-### Pitfall 13: Wrong Attribute Condition — Use `attribute.repository`, Not `google.subject`
+| Trap | Symptoms | Prevention | When It Breaks |
+|------|----------|------------|----------------|
+| Server-side card render on scale-to-zero Cloud Run | Multi-second cold starts per export, or a paid always-warm instance | Keep export client-side | Any real usage; cost/latency both bad immediately |
+| Oversized export PNGs (high DPR) | Slow share/upload on mobile data | Explicit bounded `pixelRatio` | Immediately on retina phones |
+| `/s/{code}` enumeration | Spike of 404/redirect hits scanning codes | Sufficient entropy + light rate-limit | Only if codes are short/sequential |
 
-The `sub` claim for GitHub Actions includes the branch name. Matching `google.subject` directly requires knowing the exact branch. `attribute.repository` is simpler and correct.
+## Security Mistakes
 
-**Correct:**
-```
-attribute.repository == "OWNER/REPO"
-```
+| Mistake | Risk | Prevention |
+|---------|------|------------|
+| Token-bearing URL handed to an external shortener | Live, non-revocable credential stored/logged off-platform (HIGH — confirmed against Phase 52 non-revocable-token decision) | In-house short code or QR only |
+| Reversible short-code encoding (hashids) | Leaks sequential token ID → easier enumeration than the current UUID | `SecureRandom` Base62 + unique constraint, no reversibility |
+| Under-length short code | Short code is a bearer credential with far less entropy than a UUID | ≥7 Base62 chars, keep `expires_at`, rate-limit the resolve endpoint |
 
-**Phase:** GCR-01 and GCR-06
+## UX Pitfalls
 
----
+| Pitfall | User Impact | Better Approach |
+|---------|-------------|-----------------|
+| "Download" button that opens the image in a new tab on iOS | User can't save; feature feels broken on the primary device | Web Share on iOS, download fallback on desktop; test on real iPhone |
+| Exporting the card with surrounding nav/filter chrome | Cluttered image users must crop themselves (this is the *one* thing export adds over a native screenshot — so getting it right is the whole point) | Capture only the fixed 357×476 card node |
+| Building a URL shortener nobody needs | Effort spent on a non-problem (links are tapped, not typed) | Offer a QR code of the existing URL for the printed-team-sheet case |
 
-### Pitfall 14: WIF Provider Path Requires Numeric Project Number
+## "Looks Done But Isn't" Checklist
 
-`workload_identity_provider` in `google-github-actions/auth@v2` must use numeric project number, not project ID string.
+- [ ] **Card export:** Often missing R2 CORS — verify export succeeds against a real **prod** R2 photo/template URL, not a cached/local image.
+- [ ] **Card export:** Often missing the blur decision — verify the exported panel looks intentional (flat-by-design or export variant), not accidentally broken.
+- [ ] **Card export:** Often missing mobile — verify save/share works on a real iPhone (Safari), not just desktop.
+- [ ] **Short URL (if built):** Often missing entropy/rate-limit — verify codes aren't guessable/sequential and the resolve endpoint isn't trivially enumerable.
+- [ ] **Short URL (if built):** Often missing cross-origin topology — verify the short link resolves to the SPA in **prod**, not just same-origin local.
 
-```
-projects/PROJECT_NUMBER/locations/global/workloadIdentityPools/POOL_ID/providers/PROVIDER_ID
-```
+## Recovery Strategies
 
-Get it: `gcloud projects describe PROJECT_ID --format='value(projectNumber)'`
+| Pitfall | Recovery Cost | Recovery Steps |
+|---------|---------------|----------------|
+| Shipped export taints canvas in prod (no R2 CORS) | LOW | Add the R2 bucket CORS policy; no code change needed |
+| Exported blur looks broken | LOW–MEDIUM | Add an export-specific solid-panel card variant |
+| Token leaked via external shortener | HIGH | No true recovery — tokens are non-revocable; would require the (currently absent) token-rotation capability. Avoid entirely. |
 
-**Phase:** GCR-01 and GCR-06
+## Pitfall-to-Phase Mapping
 
----
+| Pitfall | Prevention Phase | Verification |
+|---------|------------------|--------------|
+| Blur degradation | Card-image phase | Visual acceptability spike + UAT sign-off on exported image |
+| R2 canvas taint | Card-image phase | Export succeeds against a real prod R2 URL |
+| iOS download/DPR | Card-image phase | UAT on a real iPhone; bounded file size |
+| External-shortener token leak | Short-URL decision | Requirements record external shorteners as rejected |
+| Short-code entropy | Short-URL phase (if built) | Codes non-sequential, unique-constrained, rate-limited |
+| Cross-origin redirect | Short-URL phase (if built) | Short link resolves to SPA in prod |
 
-### Pitfall 15: Missing `id-token: write` Permission on Deploy Job
+## Sources
 
-Without `id-token: write` at the job level, `google-github-actions/auth@v2` fails to issue the OIDC token.
-
-```yaml
-permissions:
-  contents: read
-  id-token: write
-```
-
-**Phase:** GCR-06
-
----
-
-## CORS and Session Cookies
-
-### Pitfall 16: `SameSite=None; Secure` Already Correct — Do NOT Change It
-
-The existing `application-prod.yml` settings are correct for Cloud Run cross-origin deployments. Cloud Run backend and frontend are on different origins — same reason as Railway.
-
-**If removed:** every API call returns 401. Do not touch `same-site: none`, `secure: true`, or `forward-headers-strategy: native`.
-
-**Phase:** GCR-02 (verify only)
-
----
-
-### Pitfall 17: `ALLOWED_ORIGIN` Must Point to the Cloud Run Frontend URL
-
-Railway and Cloud Run are fully isolated environments — each backend only serves its own frontend. The Cloud Run backend's `ALLOWED_ORIGIN` secret is set independently of Railway's.
-
-Before custom domains (testing): set the Cloud Run backend's `ALLOWED_ORIGIN` to the frontend Cloud Run URL (`https://frontend-xxxx-uc.a.run.app`). After custom domains: update to the Cloud Run frontend custom domain. `*.run.app` wildcard is NOT supported in CORS — exact origin URL required.
-
-**Phase:** GCR-02, GCR-03, GCR-05
-
----
-
-## Nginx on Cloud Run
-
-### Pitfall 18: Nginx Hardcoded to Port 80 — Cloud Run Routes to `$PORT` (8080 default)
-
-The current `nginx.conf` hardcodes `listen 80;`. Cloud Run's default PORT is 8080. Port mismatch → health check failure → "Container failed to start."
-
-**Prevention (recommended — no Dockerfile change):** Pass `--port 80` to `gcloud run deploy` for the frontend service. Cloud Run routes to port 80, matching the existing nginx.conf. Zero change to any file.
-
-**Phase:** GCR-03
+- `.planning/research/STACK.md` (this cycle) — html-to-image#239 (backdrop-filter structural limit), R2 CORS `content-type` quirk, library versions
+- `.planning/research/ARCHITECTURE.md` (this cycle) — Design A frontend-route resolve vs backend 302, server-side cost re-opening `min-instances=0`
+- `.planning/research/FEATURES.md` (this cycle) — Web Share API support matrix, QR-code alternative, native-screenshot delta
+- `.planning/PROJECT.md` — Phase 52 decision (player tokens non-revocable on deactivation); `docs/CLOUD-RUN-COST.md` `min-instances=0` decision
+- `frontend/src/features/player-detail/PlayerTradingCard.tsx` — the exact CSS under export (backdrop-filter, R2 background/photo, text-shadow; no web fonts)
 
 ---
-
-### Pitfall 19: Do NOT Add Nginx `/api/*` Proxy Pass
-
-Routing API calls through the frontend Nginx couples frontend and backend scaling, complicates routing, and is not how this app works on Railway.
-
-**Prevention:** Keep existing architecture — browser makes cross-origin API calls directly to backend service.
-
----
-
-### Pitfall 20: Do NOT Add `USER nonroot` to Frontend Dockerfile
-
-Nginx master must run as root to write its PID file. A `USER nonroot` directive will cause startup failure.
-
-**Phase:** GCR-03
-
----
-
-## Flyway Migrations
-
-### Pitfall 21: Do NOT Set `baseline-on-migrate: true`
-
-On a fresh Cloud SQL database, `baseline-on-migrate: true` would skip all 11 migrations. The app starts but fails with "relation does not exist."
-
-**Current config is correct:** `baseline-on-migrate: false`. Fresh Cloud SQL DB has no schema history table — Flyway correctly runs V1 through V11.
-
-**Phase:** GCR-02
-
----
-
-### Pitfall 22: V12 Reserved for Next Application Feature
-
-Cloud Run deployment requires no schema changes. Do not create a V12 migration for deployment work. Reserve V12 for the next application-level feature (BUG fixes do not require schema changes).
-
----
-
-## Custom Domains
-
-### Pitfall 23: Domain Ownership Verification Blocks Domain Mapping
-
-`gcloud run domain-mappings create` fails if the domain isn't verified in the GCP project via Google Search Console. DNS TXT verification can take up to 48 hours.
-
-**Prevention:** Do domain ownership verification in GCR-01 (bootstrap), not GCR-05. Don't discover this blocker during the domain mapping phase.
-
-**Phase:** GCR-01 (early verification)
-
----
-
-### Pitfall 24: Cloud Run Domain Mapping Only Available in Specific Regions
-
-Not all Cloud Run regions support `gcloud run domain-mappings`. Unavailable regions require a full Global LB + serverless NEG setup (significantly more complex).
-
-**Prevention:** Deploy to `us-central1` — most mature Cloud Run region. Verify domain mapping support: `gcloud run domain-mappings list --region=us-central1`.
-
-**Phase:** GCR-01
-
----
-
-### Pitfall 25: DNS Cutover Creates Mixed-Origin Session Failures
-
-During cutover from Railway to Cloud Run custom domains, some resolvers still point to Railway. Railway sessions are invalid on Cloud Run — intermittent 401s.
-
-**Prevention:** Test Cloud Run fully on `*.run.app` URLs first. Log out before DNS cutover. Set low DNS TTL (300s) before switching. Coordinate since this is a single-user app.
-
-**Phase:** GCR-05
-
----
-
-## GitHub Actions Workflow
-
-### Pitfall 26: Wrong Docker Build Context
-
-The backend Dockerfile uses relative paths (`COPY pom.xml .`) that expect `backend/` as build context. Using `-f backend/Dockerfile .` with repo root as context causes "COPY failed: file not found."
-
-**Correct:**
-```yaml
-docker build -t $IMAGE backend/
-# NOT: docker build -f backend/Dockerfile -t $IMAGE .
-```
-Same for frontend: `docker build -t $IMAGE frontend/`
-
-**Phase:** GCR-06
-
----
-
-### Pitfall 27: Do NOT Add Cloud Run Steps to Existing `ci.yml`
-
-The existing `ci.yml` triggers on every push to main. Adding Cloud Run deploy steps there would trigger unintended deploys before infrastructure is ready.
-
-**Prevention:** Create a separate `deploy-cloudrun.yml` with `on: workflow_dispatch` only. Keep `ci.yml` unchanged.
-
-**Phase:** GCR-06
-
----
-
-## Phase-Specific Warning Summary
-
-| Phase | Critical Pitfalls |
-|-------|-------------------|
-| GCR-01 (Bootstrap) | Use `us-central1`; verify domain mapping support; do domain ownership verification early; WIF numeric project number |
-| GCR-02 (Backend) | Cloud SQL Connector JDBC URL format; `--set-cloudsql-instances`; create DB before deploy; `min-instances 1`; `--memory 512Mi`; `--cpu-boost`; `--max-instances 3` |
-| GCR-03 (Frontend) | `--port 80` on deploy; `VITE_*` as build args not Secret Manager |
-| GCR-04 (Secrets) | Pin `DATABASE_JDBC_URL` to version; project-level `secretAccessor` grant |
-| GCR-05 (Domains) | Update `ALLOWED_ORIGIN`; test on `*.run.app` before DNS cutover |
-| GCR-06 (CI/CD) | `id-token: write` permission; correct docker build context; separate workflow file |
+*Pitfalls research for: Futbold v3.4 — Tech Debt & Sharing Explorations (exploratory features)*
+*Researched: 2026-07-01*

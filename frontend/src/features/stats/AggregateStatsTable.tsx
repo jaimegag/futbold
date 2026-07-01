@@ -85,22 +85,37 @@ export function AggregateStatsTable({ data, onRowClick, showMinPerGame, showPctM
         <thead>
           {table.getHeaderGroups().map(headerGroup => (
             <tr key={headerGroup.id} className="border-b text-muted-foreground text-xs">
-              {headerGroup.headers.map(header => (
-                <th
-                  key={header.id}
-                  className={`py-2 pr-3 text-left font-medium select-none ${
-                    header.column.getCanSort() ? 'cursor-pointer hover:text-foreground' : ''
-                  }`}
-                  onClick={header.column.getToggleSortingHandler()}
-                >
-                  {flexRender(header.column.columnDef.header, header.getContext())}
-                  {header.column.getIsSorted() === 'asc'
-                    ? ' ↑'
-                    : header.column.getIsSorted() === 'desc'
-                    ? ' ↓'
-                    : ''}
-                </th>
-              ))}
+              {headerGroup.headers.map(header => {
+                const canSort = header.column.getCanSort();
+                const sorted = header.column.getIsSorted();
+                const ariaSort = sorted === 'asc'
+                  ? 'ascending'
+                  : sorted === 'desc'
+                  ? 'descending'
+                  : 'none';
+                const label = flexRender(header.column.columnDef.header, header.getContext());
+                const indicator = sorted === 'asc' ? ' ↑' : sorted === 'desc' ? ' ↓' : '';
+                return (
+                  <th
+                    key={header.id}
+                    className="py-2 pr-3 text-left font-medium select-none"
+                    aria-sort={canSort ? ariaSort : undefined}
+                  >
+                    {canSort ? (
+                      <button
+                        type="button"
+                        onClick={header.column.getToggleSortingHandler()}
+                        className="inline-flex items-center cursor-pointer hover:text-foreground outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:border-ring rounded-sm"
+                      >
+                        {label}
+                        {indicator}
+                      </button>
+                    ) : (
+                      label
+                    )}
+                  </th>
+                );
+              })}
             </tr>
           ))}
         </thead>

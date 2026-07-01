@@ -363,6 +363,11 @@ See `.planning/milestones/v3.3-ROADMAP.md` for full phase details and `.planning
   3. A non-numeric value in a numeric cell (minutes, score digit) returns a friendly message identifying the problem, not the raw Java `For input string: "x"` text
   4. Well-formed CSVs continue to import unchanged (no regression to the parse/confirm flow)
   5. Backend suite green (`cd backend && mvn -B test`), with new CsvParser unit tests covering the score/sub/numeric failure cases
+**Plans**: 1 plan
+
+Plans:
+- [ ] 59-01-PLAN.md — Harden all CsvParser parseInt/split sites (score, sub ` IN `, numeric cells) to throw friendly IllegalArgumentException → 400; add score/sub/numeric failure-case unit tests
+
 
 ### Phase 60: Centralize Frontend Query Keys
 **Goal**: All TanStack Query cache keys derive from one shared factory, so a key change can never silently desync a mutation's invalidation

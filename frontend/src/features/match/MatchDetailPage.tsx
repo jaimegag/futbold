@@ -209,7 +209,7 @@ export function MatchDetailPage() {
           <div>
             <h1 className="text-2xl font-bold">vs {match.opponent}</h1>
             <p className="text-muted-foreground text-sm mt-1">
-              {format(parseISO(match.matchDate), 'EEEE, MMMM d, yyyy')}
+              {match.matchDate ? format(parseISO(match.matchDate), 'EEEE, MMMM d, yyyy') : '—'}
             </p>
           </div>
           <div className="flex items-center gap-2 shrink-0 mt-1">

@@ -19,7 +19,7 @@ function makeMatch(overrides: Partial<Match> & { id: number; matchDate: string |
     round: null,
     result: 'W',
     ...overrides,
-  } as unknown as Match;
+  };
 }
 
 describe('MatchTable', () => {

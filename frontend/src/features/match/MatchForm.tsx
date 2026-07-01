@@ -90,7 +90,7 @@ export function MatchForm({ open, onClose, editingMatch }: MatchFormProps) {
     if (editingMatch) {
       form.reset({
         tournamentId: editingMatch.tournamentId,
-        matchDate: editingMatch.matchDate,
+        matchDate: editingMatch.matchDate ?? '',
         opponent: editingMatch.opponent,
         venue: editingMatch.venue ?? '',
         homeAway: (editingMatch.homeAway as 'HOME' | 'AWAY' | null) ?? 'none',

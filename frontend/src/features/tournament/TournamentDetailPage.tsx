@@ -46,7 +46,13 @@ export function TournamentDetailPage() {
 
   const tournamentMatches = (allMatches ?? [])
     .filter(m => m.tournamentId === tournamentId)
-    .sort((a, b) => (a.matchDate < b.matchDate ? 1 : -1)); // most recent first
+    .sort((a, b) => {
+      // most recent first; null dates sort last
+      if (a.matchDate === b.matchDate) return 0;
+      if (a.matchDate == null) return 1;
+      if (b.matchDate == null) return -1;
+      return a.matchDate < b.matchDate ? 1 : -1;
+    });
 
   const isLoading = tournamentLoading || matchesLoading;
 
@@ -133,6 +139,7 @@ export function TournamentDetailPage() {
                   >
                     <td className="px-4 py-2">
                       {(() => {
+                        if (!match.matchDate) return '—';
                         try {
                           return format(parseISO(match.matchDate), 'EEE, MMM d, yyyy');
                         } catch {

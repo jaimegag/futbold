@@ -21,7 +21,7 @@ export interface Match {
   id: number;
   tournamentId: number;
   tournamentName: string;
-  matchDate: string;          // ISO date "YYYY-MM-DD"
+  matchDate: string | null;   // ISO date "YYYY-MM-DD"; null for unscheduled matches
   opponent: string;
   venue: string | null;
   homeAway: 'HOME' | 'AWAY' | null;

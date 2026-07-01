@@ -78,6 +78,24 @@ describe('SortableHeader', () => {
     expect(nameHeaderAfter?.getAttribute('aria-sort')).toBe('ascending');
   });
 
+  it('cycles aria-sort and indicator through ascending → descending → none on repeated clicks', () => {
+    const { getAllByRole } = render(<TestHarness />);
+    const nameHeader = () => getAllByRole('columnheader').find(h => h.textContent?.includes('Name'));
+
+    fireEvent.click(nameHeader()!.querySelector('button')!);
+    expect(nameHeader()?.getAttribute('aria-sort')).toBe('ascending');
+    expect(nameHeader()?.textContent).toContain('↑');
+
+    fireEvent.click(nameHeader()!.querySelector('button')!);
+    expect(nameHeader()?.getAttribute('aria-sort')).toBe('descending');
+    expect(nameHeader()?.textContent).toContain('↓');
+
+    fireEvent.click(nameHeader()!.querySelector('button')!);
+    expect(nameHeader()?.getAttribute('aria-sort')).toBe('none');
+    expect(nameHeader()?.textContent).not.toContain('↑');
+    expect(nameHeader()?.textContent).not.toContain('↓');
+  });
+
   it('non-sortable column has no button and no aria-sort', () => {
     const { getAllByRole } = render(<TestHarness />);
     const headers = getAllByRole('columnheader');

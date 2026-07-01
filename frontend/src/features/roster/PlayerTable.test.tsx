@@ -102,9 +102,9 @@ describe('PlayerTable', () => {
       </MemoryRouter>
     );
 
-    // photo is the first column (id: 'photo', header: '') — display column, not sortable
-    const headers = screen.getAllByRole('columnheader');
-    const photoHeader = headers[0];
+    // photo (id: 'photo', header: '') is a display column, not sortable — select by
+    // stable data-testid rather than positional index (both photo and actions have empty headers)
+    const photoHeader = screen.getByTestId('header-photo');
     expect(photoHeader.querySelector('button')).toBeNull();
     expect(photoHeader.getAttribute('aria-sort')).toBeNull();
   });

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { statsApi } from '@/api/stats';
 import { tournamentsApi } from '@/api/tournaments';
+import { queryKeys } from '@/lib/queryKeys';
 import { AggregateStatsTable } from './AggregateStatsTable';
 import { PlayerMatchBreakdownDialog } from './PlayerMatchBreakdownDialog';
 import { PositionBreakdownTable } from './PositionBreakdownTable';
@@ -19,12 +20,12 @@ export function StatsPage() {
   );
 
   const { data: seasons = [] } = useQuery({
-    queryKey: ['stats-seasons'],
+    queryKey: queryKeys.stats.seasons(),
     queryFn: statsApi.getSeasons,
   });
 
   const { data: tournaments = [] } = useQuery({
-    queryKey: ['tournaments'],
+    queryKey: queryKeys.tournaments.all,
     queryFn: tournamentsApi.getAll,
   });
 
@@ -53,12 +54,7 @@ export function StatsPage() {
     (tab === 'by-season' && selectedSeasons.length === 0);
 
   const { data: aggregateStats = [], isLoading, isError: aggregateError } = useQuery({
-    queryKey: [
-      'aggregate-stats',
-      tab,
-      ...[...selectedTournamentIds].sort(),
-      ...[...selectedSeasons].sort(),
-    ],
+    queryKey: queryKeys.stats.aggregate(tab, selectedTournamentIds, selectedSeasons),
     queryFn: () =>
       statsApi.getAggregateStats(
         tab === 'by-tournament'
@@ -74,12 +70,7 @@ export function StatsPage() {
   });
 
   const { data: positionBreakdown = [] } = useQuery({
-    queryKey: [
-      'position-breakdown',
-      tab,
-      ...[...selectedTournamentIds].sort(),
-      ...[...selectedSeasons].sort(),
-    ],
+    queryKey: queryKeys.stats.positionBreakdown(tab, selectedTournamentIds, selectedSeasons),
     queryFn: () =>
       statsApi.getPositionBreakdown(
         tab === 'by-tournament'

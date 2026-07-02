@@ -5,6 +5,7 @@ import { useAuth } from '@/hooks/useAuth';
 import { useCanWrite } from '@/hooks/useCanWrite';
 import { playerViewApi } from '@/api/playerView';
 import { playersApi } from '@/api/players';
+import { queryKeys } from '@/lib/queryKeys';
 import { ApiError } from '@/api/client';
 import { PlayerViewHeader } from '@/features/player-view/PlayerViewHeader';
 import { StatsTab } from '@/features/player-view/StatsTab';
@@ -43,7 +44,9 @@ export function PlayerDetailPage() {
   }, [isHistoryOpen]);
 
   const statsQuery = useQuery({
-    queryKey: isManager ? ['player-detail', 'stats', playerId] : ['player-view', 'stats', token],
+    queryKey: isManager
+      ? queryKeys.players.detailStats(playerId)
+      : queryKeys.players.viewStats(token!),
     queryFn: () =>
       isManager
         ? playerViewApi.getManagerStats(playerId)
@@ -53,7 +56,9 @@ export function PlayerDetailPage() {
   });
 
   const matchQuery = useQuery({
-    queryKey: isManager ? ['player-detail', 'matches', playerId] : ['player-view', 'matches', token],
+    queryKey: isManager
+      ? queryKeys.players.detailMatches(playerId)
+      : queryKeys.players.viewMatches(token!),
     queryFn: () =>
       isManager
         ? playerViewApi.getManagerMatchHistory(playerId)
@@ -64,7 +69,7 @@ export function PlayerDetailPage() {
 
   // Full Player object for Edit and GetLink dialogs (manager only)
   const playerQuery = useQuery<Player>({
-    queryKey: ['player', playerId],
+    queryKey: queryKeys.players.detail(playerId),
     queryFn: () => playersApi.getById(playerId),
     enabled: isManager,
   });

@@ -4,6 +4,7 @@ import { initials } from '@/features/roster/PlayerAvatar';
 import { playerViewApi } from '@/api/playerView';
 import { statsApi } from '@/api/stats';
 import { tournamentsApi } from '@/api/tournaments';
+import { queryKeys } from '@/lib/queryKeys';
 import { POSITIONS } from '@/types/player';
 import {
   Select,
@@ -55,13 +56,13 @@ export function PlayerTradingCard({
   // D-03: token viewers fetch filter options from the public token endpoints;
   // managers use the session-protected endpoints (unchanged).
   const { data: seasons = [] } = useQuery({
-    queryKey: token ? ['player-view', 'seasons', token] : ['stats-seasons'],
+    queryKey: token ? queryKeys.players.viewSeasons(token) : queryKeys.stats.seasons(),
     queryFn: () => (token ? playerViewApi.getSeasons(token) : statsApi.getSeasons()),
     enabled: !isControlled,
   });
 
   const { data: tournaments = [] } = useQuery({
-    queryKey: token ? ['player-view', 'tournaments', token] : ['tournaments'],
+    queryKey: token ? queryKeys.players.viewTournaments(token) : queryKeys.tournaments.all,
     queryFn: () => (token ? playerViewApi.getTournaments(token) : tournamentsApi.getAll()),
     enabled: !isControlled,
   });
@@ -119,11 +120,13 @@ export function PlayerTradingCard({
   };
 
   const { data: cardStats, isLoading, isFetching } = useQuery({
-    queryKey: [
-      'player-detail', 'card-stats', playerId, token ?? 'manager', activeTab,
-      ...(activeTab === 'by-tournament' ? [...effectiveTournamentIds].sort() : []),
-      ...(activeTab === 'by-season'     ? [...effectiveSeasons].sort()       : []),
-    ],
+    queryKey: queryKeys.players.cardStats(
+      playerId,
+      token,
+      activeTab,
+      effectiveTournamentIds,
+      effectiveSeasons
+    ),
     queryFn: () =>
       token
         ? playerViewApi.getStats(token, filterParams)

@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { statsApi } from '@/api/stats';
+import { queryKeys } from '@/lib/queryKeys';
 import type { MatchBreakdownRow } from '@/types/stats';
 import {
   Dialog,
@@ -31,12 +32,7 @@ export function PlayerMatchBreakdownDialog({
     : undefined;
 
   const { data = [], isLoading } = useQuery({
-    queryKey: [
-      'player-stats',
-      playerId,
-      ...(tournamentIds ? [...tournamentIds].sort() : []),
-      ...(seasons ? [...seasons].sort() : []),
-    ],
+    queryKey: queryKeys.stats.playerBreakdown(playerId, tournamentIds, seasons),
     queryFn: () => statsApi.getPlayerStatBreakdown(playerId!, filterParams),
     enabled: open && playerId != null,
   });

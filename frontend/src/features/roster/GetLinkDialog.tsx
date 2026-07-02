@@ -10,6 +10,7 @@ import {
 } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { playerViewApi } from '@/api/playerView';
+import { queryKeys } from '@/lib/queryKeys';
 import type { Player } from '@/types/player';
 
 interface GetLinkDialogProps {
@@ -24,7 +25,7 @@ export function GetLinkDialog({ player, open, onOpenChange }: GetLinkDialogProps
   const [confirmRegenerate, setConfirmRegenerate] = React.useState(false);
 
   const existingTokenQuery = useQuery({
-    queryKey: ['player-token', player?.id],
+    queryKey: queryKeys.players.token(player?.id as number),
     queryFn: () => playerViewApi.getExistingToken(player!.id),
     enabled: open && player?.id != null,
     // null return (404) is a valid result — no token exists yet
@@ -48,7 +49,7 @@ export function GetLinkDialog({ player, open, onOpenChange }: GetLinkDialogProps
     onSuccess: (data) => {
       setGeneratedToken(data.token);
       setConfirmRegenerate(false);
-      queryClient.invalidateQueries({ queryKey: ['player-token', player?.id] });
+      queryClient.invalidateQueries({ queryKey: queryKeys.players.token(player?.id as number) });
     },
   });
 

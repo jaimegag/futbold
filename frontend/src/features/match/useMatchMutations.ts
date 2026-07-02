@@ -7,8 +7,7 @@ import type {
   UpdateStatusDto,
   MatchEventRequest,
 } from '@/types/match';
-
-export const MATCHES_KEY = ['matches'] as const;
+import { queryKeys } from '@/lib/queryKeys';
 
 export function useCreateMatch() {
   const queryClient = useQueryClient();
@@ -16,9 +15,9 @@ export function useCreateMatch() {
     mutationFn: ({ dto }: { dto: CreateMatchDto; tournamentId?: number }) =>
       matchesApi.create(dto),
     onSuccess: (_, { tournamentId }) => {
-      queryClient.invalidateQueries({ queryKey: MATCHES_KEY });
+      queryClient.invalidateQueries({ queryKey: queryKeys.matches.all });
       if (tournamentId) {
-        queryClient.invalidateQueries({ queryKey: ['bracket', tournamentId] });
+        queryClient.invalidateQueries({ queryKey: queryKeys.tournaments.bracket(tournamentId) });
       }
     },
   });
@@ -30,10 +29,10 @@ export function useUpdateMatch() {
     mutationFn: ({ id, dto }: { id: number; dto: UpdateMatchDto; tournamentId?: number }) =>
       matchesApi.update(id, dto),
     onSuccess: (_, { id, tournamentId }) => {
-      queryClient.invalidateQueries({ queryKey: MATCHES_KEY });
-      queryClient.invalidateQueries({ queryKey: ['match', id] });
+      queryClient.invalidateQueries({ queryKey: queryKeys.matches.all });
+      queryClient.invalidateQueries({ queryKey: queryKeys.matches.detail(id) });
       if (tournamentId) {
-        queryClient.invalidateQueries({ queryKey: ['bracket', tournamentId] });
+        queryClient.invalidateQueries({ queryKey: queryKeys.tournaments.bracket(tournamentId) });
       }
     },
   });
@@ -45,10 +44,10 @@ export function useUpdateScore() {
     mutationFn: ({ id, dto }: { id: number; dto: UpdateScoreDto; tournamentId?: number }) =>
       matchesApi.updateScore(id, dto),
     onSuccess: (_, { id, tournamentId }) => {
-      queryClient.invalidateQueries({ queryKey: MATCHES_KEY });
-      queryClient.invalidateQueries({ queryKey: ['match', id] });
+      queryClient.invalidateQueries({ queryKey: queryKeys.matches.all });
+      queryClient.invalidateQueries({ queryKey: queryKeys.matches.detail(id) });
       if (tournamentId) {
-        queryClient.invalidateQueries({ queryKey: ['bracket', tournamentId] });
+        queryClient.invalidateQueries({ queryKey: queryKeys.tournaments.bracket(tournamentId) });
       }
     },
   });
@@ -60,8 +59,8 @@ export function useUpdateStatus() {
     mutationFn: ({ id, dto }: { id: number; dto: UpdateStatusDto }) =>
       matchesApi.updateStatus(id, dto),
     onSuccess: (_, { id }) => {
-      queryClient.invalidateQueries({ queryKey: MATCHES_KEY });
-      queryClient.invalidateQueries({ queryKey: ['match', id] });
+      queryClient.invalidateQueries({ queryKey: queryKeys.matches.all });
+      queryClient.invalidateQueries({ queryKey: queryKeys.matches.detail(id) });
     },
   });
 }
@@ -70,7 +69,7 @@ export function useDeleteMatch() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (id: number) => matchesApi.delete(id),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: MATCHES_KEY }),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: queryKeys.matches.all }),
   });
 }
 
@@ -87,7 +86,7 @@ export function useUpdateSquad() {
       unlock?: boolean;
     }) => matchesApi.updateSquad(matchId, squad, unlock),
     onSuccess: (_, { matchId }) => {
-      queryClient.invalidateQueries({ queryKey: ['squad', matchId] });
+      queryClient.invalidateQueries({ queryKey: queryKeys.matches.squad(matchId) });
     },
   });
 }
@@ -103,7 +102,7 @@ export function useBulkReplaceEvents() {
       events: Array<MatchEventRequest>;
     }) => matchesApi.bulkReplaceEvents(matchId, events),
     onSuccess: (_, { matchId }) => {
-      queryClient.invalidateQueries({ queryKey: ['events', matchId] });
+      queryClient.invalidateQueries({ queryKey: queryKeys.matches.events(matchId) });
     },
   });
 }

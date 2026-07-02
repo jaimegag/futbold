@@ -65,8 +65,9 @@ export const queryKeys = {
     /**
      * D-04: this is the key the dead `['stats', matchId]` invalidation in
      * `useImportMutations.ts` must be re-pointed to — `PlayerStatsTable.tsx` queries
-     * this exact key via the old `MATCH_STATS_KEY(matchId)` constant, so the dead
-     * invalidation never refreshed match stats after an import.
+     * this exact key (previously via a now-removed parameterized stats-key constant
+     * of the same shape), so the dead invalidation never refreshed match stats
+     * after an import. Fixed in Plan 60-06.
      */
     match: (matchId: number) => ['match-stats', matchId] as const,
     seasons: () => ['stats-seasons'] as const,

@@ -108,7 +108,7 @@ describe('queryKeys', () => {
   });
 
   describe('stats', () => {
-    it('match(matchId) matches ["match-stats", matchId] (identical to old MATCH_STATS_KEY(12))', () => {
+    it('match(matchId) matches ["match-stats", matchId] (identical to old per-match stats key constant)', () => {
       expect(queryKeys.stats.match(12)).toEqual(['match-stats', 12]);
     });
 

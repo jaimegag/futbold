@@ -9,6 +9,7 @@ import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import type { BracketMatch } from '@/types/tournament';
 import { CUP_ROUNDS, CUP_ROUND_CAPACITY, CUP_ROUND_LABELS, type CupRound } from '@/types/match';
+import { queryKeys } from '@/lib/queryKeys';
 
 interface CupBracketSectionProps {
   tournamentId: number;
@@ -39,7 +40,7 @@ function MatchCard({ match, tournamentId, roundName, onDelete, canWrite }: { mat
       awayPenalty: editAwayPenalty !== '' ? Number(editAwayPenalty) : null,
     }),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['bracket', tournamentId] });
+      queryClient.invalidateQueries({ queryKey: queryKeys.tournaments.bracket(tournamentId) });
       setEditing(false);
     },
   });
@@ -158,7 +159,7 @@ function AddExternalMatchForm({ tournamentId, roundName, onAdded, canWrite }: { 
       awayPenalty: awayPenalty !== '' ? Number(awayPenalty) : null,
     }),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['bracket', tournamentId] });
+      queryClient.invalidateQueries({ queryKey: queryKeys.tournaments.bracket(tournamentId) });
       setOpen(false); setHomeTeam(''); setAwayTeam(''); setHomeScore(''); setAwayScore('');
       setHomePenalty(''); setAwayPenalty('');
       onAdded();
@@ -207,13 +208,13 @@ export function CupBracketSection({ tournamentId, canWrite }: CupBracketSectionP
   const newRoundPenHalfFilled = (newHomePenalty !== '') !== (newAwayPenalty !== '');
 
   const { data, isLoading } = useQuery({
-    queryKey: ['bracket', tournamentId],
+    queryKey: queryKeys.tournaments.bracket(tournamentId),
     queryFn: () => tournamentsApi.getBracket(tournamentId),
   });
 
   const deleteMutation = useMutation({
     mutationFn: (externalMatchId: number) => tournamentsApi.deleteExternalMatch(tournamentId, externalMatchId),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['bracket', tournamentId] }),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: queryKeys.tournaments.bracket(tournamentId) }),
   });
 
   const addNewRoundMutation = useMutation({
@@ -226,7 +227,7 @@ export function CupBracketSection({ tournamentId, canWrite }: CupBracketSectionP
       homePenalty: newHomePenalty !== '' ? Number(newHomePenalty) : null,
       awayPenalty: newAwayPenalty !== '' ? Number(newAwayPenalty) : null,
     }),
-    onSuccess: () => { queryClient.invalidateQueries({ queryKey: ['bracket', tournamentId] }); setShowNewRound(false); setNewRound(''); setNewHome(''); setNewAway(''); setNewHomeScore(''); setNewAwayScore(''); setNewHomePenalty(''); setNewAwayPenalty(''); },
+    onSuccess: () => { queryClient.invalidateQueries({ queryKey: queryKeys.tournaments.bracket(tournamentId) }); setShowNewRound(false); setNewRound(''); setNewHome(''); setNewAway(''); setNewHomeScore(''); setNewAwayScore(''); setNewHomePenalty(''); setNewAwayPenalty(''); },
   });
 
   if (isLoading) return <p className="text-sm text-muted-foreground">Loading bracket...</p>;

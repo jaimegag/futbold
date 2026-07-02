@@ -7,8 +7,8 @@ import { matchesApi } from '@/api/matches';
 import { Badge } from '@/components/ui/badge';
 import { format, parseISO } from 'date-fns';
 import { cn } from '@/lib/utils';
-import { MATCHES_KEY } from '@/features/match/useMatchMutations';
 import { useCanWrite } from '@/hooks/useCanWrite';
+import { queryKeys } from '@/lib/queryKeys';
 import type { Match } from '@/types/match';
 import { formatMatchScore } from '@/types/match';
 
@@ -34,13 +34,13 @@ export function TournamentDetailPage() {
   const navigate = useNavigate();
 
   const { data: tournament, isLoading: tournamentLoading, error: tournamentError } = useQuery({
-    queryKey: ['tournament', tournamentId],
+    queryKey: queryKeys.tournaments.detail(tournamentId),
     queryFn: () => tournamentsApi.getById(tournamentId),
     enabled: !isNaN(tournamentId),
   });
 
   const { data: allMatches, isLoading: matchesLoading } = useQuery({
-    queryKey: MATCHES_KEY,
+    queryKey: queryKeys.matches.all,
     queryFn: matchesApi.getAll,
   });
 

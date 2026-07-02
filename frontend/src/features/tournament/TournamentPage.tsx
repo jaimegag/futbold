@@ -3,9 +3,10 @@ import { useQuery } from '@tanstack/react-query';
 import { Button } from '@/components/ui/button';
 import { TournamentTable } from './TournamentTable';
 import { TournamentForm } from './TournamentForm';
-import { useDeleteTournament, TOURNAMENTS_KEY } from './useTournamentMutations';
+import { useDeleteTournament } from './useTournamentMutations';
 import { tournamentsApi } from '@/api/tournaments';
 import { useCanWrite } from '@/hooks/useCanWrite';
+import { queryKeys } from '@/lib/queryKeys';
 import type { Tournament } from '@/types/tournament';
 
 export function TournamentPage() {
@@ -14,7 +15,7 @@ export function TournamentPage() {
   const [editingTournament, setEditingTournament] = useState<Tournament | null>(null);
 
   const { data: tournaments = [], isLoading, error } = useQuery({
-    queryKey: TOURNAMENTS_KEY,
+    queryKey: queryKeys.tournaments.all,
     queryFn: tournamentsApi.getAll,
   });
 

@@ -7,6 +7,7 @@ import { GetLinkDialog } from './GetLinkDialog';
 import { useDeactivatePlayer, useReactivatePlayer, useDeletePlayer } from './usePlayerMutations';
 import { playersApi } from '@/api/players';
 import { useCanWrite } from '@/hooks/useCanWrite';
+import { queryKeys } from '@/lib/queryKeys';
 import type { Player } from '@/types/player';
 
 export function RosterPage() {
@@ -16,7 +17,7 @@ export function RosterPage() {
   const [getLinkPlayer, setGetLinkPlayer] = useState<Player | null>(null);
 
   const { data: players = [], isLoading, error } = useQuery({
-    queryKey: ['players'],
+    queryKey: queryKeys.players.all,
     queryFn: playersApi.getAll,
   });
 

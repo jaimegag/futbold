@@ -389,7 +389,7 @@ Plans:
 Plans:
 **Wave 1**
 
-- [ ] 60-01-PLAN.md — Create the hierarchical `queryKeys` factory module (+ parity unit tests)
+- [x] 60-01-PLAN.md — Create the hierarchical `queryKeys` factory module (+ parity unit tests)
 
 **Wave 2** *(blocked on Wave 1 completion)*
 
@@ -506,7 +506,7 @@ Plans:
 | 57 — Player View UX & Penalty Notation | 1/1 | ✅ Complete | 2026-06-30 |
 | 58 — Table A11Y & Null-Date Sort | 3/3 | ✅ Complete | 2026-06-30 |
 | 59 — CSV Import Hardening | 1/1 | Complete    | 2026-07-02 |
-| 60 — Centralize Frontend Query Keys | 0/7 | Planned | — |
+| 60 — Centralize Frontend Query Keys | 1/7 | In Progress|  |
 | 61 — Card Image Export | 0/0 | Not started | — |
 | 62 — Shareable QR Code | 0/0 | Not started | — |
 

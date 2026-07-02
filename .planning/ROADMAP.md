@@ -506,7 +506,7 @@ Plans:
 | 57 — Player View UX & Penalty Notation | 1/1 | ✅ Complete | 2026-06-30 |
 | 58 — Table A11Y & Null-Date Sort | 3/3 | ✅ Complete | 2026-06-30 |
 | 59 — CSV Import Hardening | 1/1 | Complete    | 2026-07-02 |
-| 60 — Centralize Frontend Query Keys | 7/7 | Complete   | 2026-07-02 |
+| 60 — Centralize Frontend Query Keys | 7/7 | Complete    | 2026-07-02 |
 | 61 — Card Image Export | 0/0 | Not started | — |
 | 62 — Shareable QR Code | 0/0 | Not started | — |
 

@@ -2,16 +2,16 @@
 gsd_state_version: 1.0
 milestone: v3.4
 milestone_name: Tech Debt & Sharing Explorations
-status: executing
-stopped_at: Phase 60 context gathered
-last_updated: "2026-07-02T05:14:42.773Z"
+status: ready_to_plan
+stopped_at: Phase 60 complete (7/7) — ready to discuss Phase 61
+last_updated: 2026-07-02T12:38:47.677Z
 last_activity: 2026-07-02 -- Phase 60 execution started
 progress:
   total_phases: 4
   completed_phases: 1
   total_plans: 8
-  completed_plans: 1
-  percent: 13
+  completed_plans: 8
+  percent: 25
 ---
 
 # Project State: Futbold
@@ -21,16 +21,16 @@ progress:
 See: .planning/PROJECT.md (updated 2026-07-01 after v3.3)
 
 **Core value:** A manager can run their entire team — roster to results — in one place, with stats flowing in automatically from SubTime CSV exports and available to players without extra work.
-**Current focus:** Phase 60 — centralize-frontend-query-keys
+**Current focus:** Phase 61 — card image export
 
 ---
 
 ## Current Position
 
-Phase: 60 (centralize-frontend-query-keys) — EXECUTING
-Plan: 1 of 7
-Status: Executing Phase 60
-Last activity: 2026-07-02 -- Phase 60 execution started
+Phase: 61
+Plan: Not started
+Status: Ready to plan
+Last activity: 2026-07-02
 
 ## Open Blockers
 

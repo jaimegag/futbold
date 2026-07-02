@@ -12,7 +12,7 @@
 
 ### Frontend Maintainability
 
-- [ ] **DX-01**: All TanStack Query cache keys derive from a single shared source of truth (a `queryKeys` factory). No query or invalidation addresses a keyed cache entry via a raw string-array literal, so changing a key can't silently desync invalidations (the class of drift that broke CI once). (Backlog 999.2.)
+- [x] **DX-01**: All TanStack Query cache keys derive from a single shared source of truth (a `queryKeys` factory). No query or invalidation addresses a keyed cache entry via a raw string-array literal, so changing a key can't silently desync invalidations (the class of drift that broke CI once). (Backlog 999.2.)
 
 ### Sharing & Export
 
@@ -53,7 +53,7 @@ Which phases cover which requirements. Filled during roadmap creation.
 |-------------|-------|--------|
 | IMPT-11 | Phase 59 | Complete |
 | IMPT-12 | Phase 59 | Complete |
-| DX-01 | Phase 60 | Pending |
+| DX-01 | Phase 60 | Complete |
 | SHARE-01 | Phase 61 | Pending |
 | SHARE-02 | Phase 62 | Pending |
 

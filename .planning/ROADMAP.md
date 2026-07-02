@@ -426,6 +426,22 @@ Plans:
 **Research flag**: begin with a ~10-min `html-to-image` spike against the real component to confirm the only fidelity gap is the known blur and to set `pixelRatio`.
 **UI hint**: yes
 
+**Plans**: 4 plans in 3 waves
+
+Plans:
+**Wave 1** *(parallel — no file overlap)*
+
+- [ ] 61-01-PLAN.md — html-to-image spike: install + lock pixelRatio / warm-up / fidelity decision (autonomous: false)
+- [ ] 61-02-PLAN.md — R2 CORS policy: verify against real prod r2.dev URL, configure, document (autonomous: false)
+
+**Wave 2** *(blocked on 61-01)*
+
+- [ ] 61-03-PLAN.md — Implement export control in PlayerTradingCard + slugify + full export test suite
+
+**Wave 3** *(blocked on 61-02 + 61-03)*
+
+- [ ] 61-04-PLAN.md — End-to-end real-device verification (manager + token, desktop download + mobile share, prod R2 no-taint) (autonomous: false)
+
 ### Phase 62: Shareable QR Code
 
 **Goal**: The player-link surface offers a QR code of the existing share URL so it can be shared or printed without copying the long link — no shortener, no token leaves the app
@@ -507,7 +523,7 @@ Plans:
 | 58 — Table A11Y & Null-Date Sort | 3/3 | ✅ Complete | 2026-06-30 |
 | 59 — CSV Import Hardening | 1/1 | Complete    | 2026-07-02 |
 | 60 — Centralize Frontend Query Keys | 7/7 | Complete    | 2026-07-02 |
-| 61 — Card Image Export | 0/0 | Not started | — |
+| 61 — Card Image Export | 0/4 | Planned     | — |
 | 62 — Shareable QR Code | 0/0 | Not started | — |
 
 ## Backlog

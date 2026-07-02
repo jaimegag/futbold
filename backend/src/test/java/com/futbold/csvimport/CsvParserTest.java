@@ -237,7 +237,7 @@ class CsvParserTest {
         IllegalArgumentException ex = assertThrows(
                 IllegalArgumentException.class, () -> CsvParser.parse(lines));
         String message = ex.getMessage().toLowerCase();
-        assertTrue(message.contains("in") || message.contains("sub"),
+        assertTrue(message.contains("missing ' in '"),
                 "message should mention the missing ' IN ' separator, was: " + ex.getMessage());
     }
 
@@ -258,5 +258,80 @@ class CsvParserTest {
                 "message should mention the minutes value, was: " + ex.getMessage());
         assertFalse(ex.getMessage().contains("For input string"),
                 "message must not leak the raw Java parse text, was: " + ex.getMessage());
+    }
+
+    @Test
+    void nonNumericPositionMinutesThrowsIllegalArgument() {
+        // A canonical player row with valid total minutes but a non-numeric position-minute cell.
+        // NumberFormatException IS an IllegalArgumentException, so the message assertion is the real gate.
+        List<String> lines = List.of(
+                "Some Header",
+                "HEX,Time: 2026-01-24 09:39 ,Score: 1:0",
+                "Name,  Play Time (mins), GK, Bench",
+                "John,90,abc,39");
+        IllegalArgumentException ex = assertThrows(
+                IllegalArgumentException.class, () -> CsvParser.parse(lines));
+        assertTrue(ex.getMessage().toLowerCase().contains("position"),
+                "message should mention the position minutes value, was: " + ex.getMessage());
+        assertFalse(ex.getMessage().contains("For input string"),
+                "message must not leak the raw Java parse text, was: " + ex.getMessage());
+    }
+
+    @Test
+    void nonNumericSubMinuteThrowsIllegalArgument() {
+        // A Subs row whose MM:SS minute is non-numeric. The minute parse happens before the
+        // ' IN ' split, so this exercises the substitution-minute parseIntOrThrow site.
+        List<String> lines = List.of(
+                "Some Header",
+                "HEX,Time: 2026-01-24 09:39 ,Score: 1:0",
+                "Name,  Play Time (mins), GK, Bench",
+                "",
+                "Subs",
+                "xx:42,  Sub: Bob IN Alice OUT");
+        IllegalArgumentException ex = assertThrows(
+                IllegalArgumentException.class, () -> CsvParser.parse(lines));
+        assertTrue(ex.getMessage().toLowerCase().contains("substitution")
+                        || ex.getMessage().toLowerCase().contains("minute"),
+                "message should mention the substitution minute, was: " + ex.getMessage());
+        assertFalse(ex.getMessage().contains("For input string"),
+                "message must not leak the raw Java parse text, was: " + ex.getMessage());
+    }
+
+    @Test
+    void nonNumericEventMinuteThrowsIllegalArgument() {
+        // An Events row that starts with a digit (so it is not skipped as a lineup row) but
+        // whose minute token is non-numeric — exercises the event-minute parseIntOrThrow site.
+        List<String> lines = List.of(
+                "Some Header",
+                "HEX,Time: 2026-01-24 09:39 ,Score: 1:0",
+                "Name,  Play Time (mins), GK, Bench",
+                "",
+                "Events",
+                "1x:30,  Goal");
+        IllegalArgumentException ex = assertThrows(
+                IllegalArgumentException.class, () -> CsvParser.parse(lines));
+        assertTrue(ex.getMessage().toLowerCase().contains("event")
+                        || ex.getMessage().toLowerCase().contains("minute"),
+                "message should mention the event minute, was: " + ex.getMessage());
+        assertFalse(ex.getMessage().contains("For input string"),
+                "message must not leak the raw Java parse text, was: " + ex.getMessage());
+    }
+
+    @Test
+    void missingCommaSubLineThrowsIllegalArgument() {
+        // Regression for CR-01: a hand-edited Subs row containing "Sub:" but no comma used to
+        // throw a raw ArrayIndexOutOfBoundsException (parts[1]) that escaped parse() as a 500.
+        List<String> lines = List.of(
+                "Some Header",
+                "HEX,Time: 2026-01-24 09:39 ,Score: 1:0",
+                "Name,  Play Time (mins), GK, Bench",
+                "",
+                "Subs",
+                "8:42  Sub: Bob IN Alice OUT");
+        IllegalArgumentException ex = assertThrows(
+                IllegalArgumentException.class, () -> CsvParser.parse(lines));
+        String message = ex.getMessage().toLowerCase();
+        assertTrue(message.contains("substitution") && message.contains("separator"),
+                "message should flag the missing comma separator, was: " + ex.getMessage());
     }
 }

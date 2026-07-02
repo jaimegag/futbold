@@ -219,6 +219,10 @@ public class CsvParser {
                 // Parse: "MM:SS,  Sub: PlayerIn IN PlayerOut OUT"
                 if (line.contains("Sub:")) {
                     String[] parts = line.split(",", 2);
+                    if (parts.length < 2) {
+                        throw new IllegalArgumentException(
+                                "Substitution line missing ',' separator: '" + line.trim() + "'");
+                    }
                     String timePart = parts[0].trim();
                     int minute = parseIntOrThrow(timePart.split(":")[0],
                             "Substitution minute is not a number: '" + timePart + "'");

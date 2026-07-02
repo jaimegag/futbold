@@ -35,6 +35,27 @@ export default defineConfig([
       // TanStack Table and React Hook Form are known React Compiler-incompatible libraries.
       // The compiler already skips memoizing these components automatically — nothing to fix.
       'react-hooks/incompatible-library': 'off',
+      // D-03: query keys must come from the queryKeys factory (src/lib/queryKeys.ts) —
+      // no raw array-literal query keys, direct or ternary-wrapped. This is the durable
+      // regression guardrail that blocks the exact drift class that once broke CI
+      // (a mutation's invalidateQueries key silently diverging from the query key).
+      'no-restricted-syntax': ['error',
+        {
+          selector: "Property[key.name='queryKey'] > ArrayExpression",
+          message: 'Query keys must come from the queryKeys factory in @/lib/queryKeys — do not use array literals (D-03)',
+        },
+        {
+          selector: "Property[key.name='queryKey'] > ConditionalExpression > ArrayExpression",
+          message: 'Query keys must come from the queryKeys factory in @/lib/queryKeys — do not use array literals (D-03)',
+        },
+      ],
+    },
+  },
+  {
+    files: ['src/lib/queryKeys.ts'],
+    rules: {
+      // The factory module itself legitimately holds the raw literals — exempt it.
+      'no-restricted-syntax': 'off',
     },
   },
 ])

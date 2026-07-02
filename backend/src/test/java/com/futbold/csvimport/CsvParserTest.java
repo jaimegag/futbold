@@ -165,4 +165,98 @@ class CsvParserTest {
         assertTrue(ex.getMessage().toLowerCase().contains("date"),
                 "message should mention the invalid date, was: " + ex.getMessage());
     }
+
+    @Test
+    void garbledScoreMissingColonThrowsIllegalArgument() {
+        // "Score: 3" has no colon separator at all — scoreParts[1] is unreachable.
+        // Today this throws a raw ArrayIndexOutOfBoundsException (not an
+        // IllegalArgumentException), so this test is genuinely RED pre-fix on the type
+        // assertion itself.
+        List<String> lines = List.of(
+                "Some Header",
+                "HEX,Time: 2026-01-24 09:39 ,Score: 3");
+        IllegalArgumentException ex = assertThrows(
+                IllegalArgumentException.class, () -> CsvParser.parse(lines));
+        assertTrue(ex.getMessage().toLowerCase().contains("score"),
+                "message should mention the score field, was: " + ex.getMessage());
+    }
+
+    @Test
+    void garbledScoreTrailingColonThrowsIllegalArgument() {
+        // "Score: 3:" has a colon but nothing after it — same ArrayIndexOutOfBoundsException
+        // trap as the missing-colon case (D-01 anchor example).
+        List<String> lines = List.of(
+                "Some Header",
+                "HEX,Time: 2026-01-24 09:39 ,Score: 3:");
+        IllegalArgumentException ex = assertThrows(
+                IllegalArgumentException.class, () -> CsvParser.parse(lines));
+        assertTrue(ex.getMessage().toLowerCase().contains("score"),
+                "message should mention the score field, was: " + ex.getMessage());
+    }
+
+    @Test
+    void missingScoreFieldThrowsIllegalArgument() {
+        // No "Score: " marker anywhere on the metadata line at all.
+        List<String> lines = List.of(
+                "Some Header",
+                "HEX,Time: 2026-01-24 09:39 ,Foo bar baz");
+        IllegalArgumentException ex = assertThrows(
+                IllegalArgumentException.class, () -> CsvParser.parse(lines));
+        assertTrue(ex.getMessage().toLowerCase().contains("score"),
+                "message should mention the score field, was: " + ex.getMessage());
+    }
+
+    @Test
+    void nonNumericScoreDigitThrowsIllegalArgument() {
+        // "Score: x:2" has a well-formed colon separator but a non-numeric goals-for digit.
+        // CRITICAL: NumberFormatException IS an IllegalArgumentException, so the type
+        // assertion alone passes pre-fix — the message assertion below is the real gate.
+        List<String> lines = List.of(
+                "Some Header",
+                "HEX,Time: 2026-01-24 09:39 ,Score: x:2");
+        IllegalArgumentException ex = assertThrows(
+                IllegalArgumentException.class, () -> CsvParser.parse(lines));
+        assertTrue(ex.getMessage().toLowerCase().contains("score"),
+                "message should mention the score field, was: " + ex.getMessage());
+        assertFalse(ex.getMessage().contains("For input string"),
+                "message must not leak the raw Java parse text, was: " + ex.getMessage());
+    }
+
+    @Test
+    void missingInSeparatorThrowsIllegalArgument() {
+        // A hand-edited Subs line lacking the " IN " separator — today this throws a raw
+        // ArrayIndexOutOfBoundsException (not an IllegalArgumentException), so this test is
+        // genuinely RED pre-fix on the type assertion itself.
+        List<String> lines = List.of(
+                "Some Header",
+                "HEX,Time: 2026-01-24 09:39 ,Score: 1:0",
+                "Name,  Play Time (mins), GK, Bench",
+                "",
+                "Subs",
+                "8:42,  Sub: Bob OUT");
+        IllegalArgumentException ex = assertThrows(
+                IllegalArgumentException.class, () -> CsvParser.parse(lines));
+        String message = ex.getMessage().toLowerCase();
+        assertTrue(message.contains("in") || message.contains("sub"),
+                "message should mention the missing ' IN ' separator, was: " + ex.getMessage());
+    }
+
+    @Test
+    void nonNumericMinutesThrowsIllegalArgument() {
+        // A canonical player row whose minutes cell is non-numeric.
+        // CRITICAL: NumberFormatException IS an IllegalArgumentException, so the type
+        // assertion alone passes pre-fix — the message assertion below is the real gate.
+        List<String> lines = List.of(
+                "Some Header",
+                "HEX,Time: 2026-01-24 09:39 ,Score: 1:0",
+                "Name,  Play Time (mins), GK, Bench",
+                "John,abc,0,39");
+        IllegalArgumentException ex = assertThrows(
+                IllegalArgumentException.class, () -> CsvParser.parse(lines));
+        String message = ex.getMessage().toLowerCase();
+        assertTrue(message.contains("minute") || message.contains("number"),
+                "message should mention the minutes value, was: " + ex.getMessage());
+        assertFalse(ex.getMessage().contains("For input string"),
+                "message must not leak the raw Java parse text, was: " + ex.getMessage());
+    }
 }

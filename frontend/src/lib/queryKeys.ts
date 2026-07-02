@@ -1,0 +1,94 @@
+/**
+ * Single source-of-truth hierarchical (TkDodo-style) query key factory (D-01).
+ *
+ * Every `useQuery` / `useMutation` invalidation across `frontend/src` must resolve
+ * its cache key through this module — no raw string-array literals. This eliminates
+ * the drift class where a mutation's `invalidateQueries` key silently diverges from
+ * the query key it means to refresh (DX-01).
+ *
+ * D-02: every entry below reproduces today's raw key array EXACTLY (same elements,
+ * same order). This phase is purely mechanical centralization — it does NOT introduce
+ * prefix-based/partial invalidation or otherwise change runtime invalidation semantics.
+ */
+
+/** Real `Tab` union from PlayerTradingCard.tsx / StatsPage.tsx — there is NO 'overall' value. */
+type Tab = 'all-time' | 'by-season' | 'by-tournament';
+
+export const queryKeys = {
+  players: {
+    all: ['players'] as const,
+    detail: (id: number) => ['player', id] as const,
+    detailStats: (playerId: number) => ['player-detail', 'stats', playerId] as const,
+    detailMatches: (playerId: number) => ['player-detail', 'matches', playerId] as const,
+    viewStats: (token: string) => ['player-view', 'stats', token] as const,
+    viewMatches: (token: string) => ['player-view', 'matches', token] as const,
+    viewSeasons: (token: string) => ['player-view', 'seasons', token] as const,
+    viewTournaments: (token: string) => ['player-view', 'tournaments', token] as const,
+    token: (id: number) => ['player-token', id] as const,
+    /**
+     * Pinned by `PlayerTradingCard.test.tsx` — do not reorder or the test goes red.
+     * D-02 asymmetry (preserve exactly): the tournament/season spread is gated by
+     * `activeTab` (only the active tab's list is appended, sorted); this is unlike
+     * the unconditional double-spread in stats.aggregate / positionBreakdown /
+     * playerBreakdown below — do not "fix" this to match those.
+     */
+    cardStats: (
+      playerId: number,
+      token: string | undefined,
+      activeTab: Tab,
+      tournamentIds: readonly string[],
+      seasons: readonly string[]
+    ) =>
+      [
+        'player-detail',
+        'card-stats',
+        playerId,
+        token ?? 'manager',
+        activeTab,
+        ...(activeTab === 'by-tournament' ? [...tournamentIds].sort() : []),
+        ...(activeTab === 'by-season' ? [...seasons].sort() : []),
+      ] as const,
+  },
+  matches: {
+    all: ['matches'] as const,
+    detail: (id: number) => ['match', id] as const,
+    squad: (matchId: number) => ['squad', matchId] as const,
+    events: (matchId: number) => ['events', matchId] as const,
+  },
+  tournaments: {
+    all: ['tournaments'] as const,
+    detail: (id: number) => ['tournament', id] as const,
+    bracket: (tournamentId: number) => ['bracket', tournamentId] as const,
+    standings: (tournamentId: number) => ['standings', tournamentId] as const,
+  },
+  stats: {
+    /**
+     * D-04: this is the key the dead `['stats', matchId]` invalidation in
+     * `useImportMutations.ts` must be re-pointed to — `PlayerStatsTable.tsx` queries
+     * this exact key via the old `MATCH_STATS_KEY(matchId)` constant, so the dead
+     * invalidation never refreshed match stats after an import.
+     */
+    match: (matchId: number) => ['match-stats', matchId] as const,
+    seasons: () => ['stats-seasons'] as const,
+    /** D-02: BOTH lists spread + sorted unconditionally — no tab-gating (unlike players.cardStats). */
+    aggregate: (tab: Tab, tournamentIds: readonly string[], seasons: readonly string[]) =>
+      ['aggregate-stats', tab, ...[...tournamentIds].sort(), ...[...seasons].sort()] as const,
+    /** D-02: BOTH lists spread + sorted unconditionally — no tab-gating (unlike players.cardStats). */
+    positionBreakdown: (tab: Tab, tournamentIds: readonly string[], seasons: readonly string[]) =>
+      ['position-breakdown', tab, ...[...tournamentIds].sort(), ...[...seasons].sort()] as const,
+    playerBreakdown: (
+      playerId: number | null,
+      tournamentIds: readonly string[] | undefined,
+      seasons: readonly string[] | undefined
+    ) =>
+      [
+        'player-stats',
+        playerId,
+        ...(tournamentIds ? [...tournamentIds].sort() : []),
+        ...(seasons ? [...seasons].sort() : []),
+      ] as const,
+  },
+  imports: {
+    log: () => ['import-log'] as const,
+  },
+} as const;

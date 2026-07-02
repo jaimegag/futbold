@@ -3,6 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import { matchesApi } from '@/api/matches';
 import { playersApi } from '@/api/players';
 import { useUpdateSquad } from './useMatchMutations';
+import { queryKeys } from '@/lib/queryKeys';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import type { SquadEntry } from '@/types/match';
@@ -22,12 +23,12 @@ export function SquadPicker({ matchId, matchStatus, canWrite }: SquadPickerProps
   const isLocked = matchStatus === 'COMPLETED';
 
   const { data: squadData, isLoading: squadLoading } = useQuery({
-    queryKey: ['squad', matchId],
+    queryKey: queryKeys.matches.squad(matchId),
     queryFn: () => matchesApi.getSquad(matchId),
   });
 
   const { data: players, isLoading: playersLoading } = useQuery({
-    queryKey: ['players'],
+    queryKey: queryKeys.players.all,
     queryFn: () => playersApi.getAll(),
   });
 

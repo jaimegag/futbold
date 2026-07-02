@@ -3,9 +3,10 @@ import { useQuery } from '@tanstack/react-query';
 import { Button } from '@/components/ui/button';
 import { MatchTable } from './MatchTable';
 import { MatchForm } from './MatchForm';
-import { useDeleteMatch, MATCHES_KEY } from './useMatchMutations';
+import { useDeleteMatch } from './useMatchMutations';
 import { matchesApi } from '@/api/matches';
 import { useCanWrite } from '@/hooks/useCanWrite';
+import { queryKeys } from '@/lib/queryKeys';
 import type { Match } from '@/types/match';
 
 export function MatchesPage() {
@@ -13,7 +14,7 @@ export function MatchesPage() {
   const [formOpen, setFormOpen] = useState(false);
 
   const { data: matches = [], isLoading, error } = useQuery({
-    queryKey: MATCHES_KEY,
+    queryKey: queryKeys.matches.all,
     queryFn: matchesApi.getAll,
   });
 

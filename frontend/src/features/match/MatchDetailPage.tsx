@@ -8,8 +8,9 @@ import { format, parseISO } from 'date-fns';
 import { Pencil } from 'lucide-react';
 import { matchesApi } from '@/api/matches';
 import { playersApi } from '@/api/players';
-import { useUpdateScore, useUpdateStatus, MATCHES_KEY } from './useMatchMutations';
+import { useUpdateScore, useUpdateStatus } from './useMatchMutations';
 import { useCanWrite } from '@/hooks/useCanWrite';
+import { queryKeys } from '@/lib/queryKeys';
 import { MatchForm } from './MatchForm';
 import { SquadPicker } from './SquadPicker';
 import { MatchEventTable } from './MatchEventTable';
@@ -94,19 +95,19 @@ export function MatchDetailPage() {
     useState<'SCHEDULED' | 'COMPLETED' | 'CANCELLED'>('SCHEDULED');
 
   const { data: match, isLoading, error } = useQuery({
-    queryKey: ['match', matchId],
+    queryKey: queryKeys.matches.detail(matchId),
     queryFn: () => matchesApi.getById(matchId),
     enabled: !isNaN(matchId),
   });
 
   const { data: squad = [] } = useQuery({
-    queryKey: ['squad', matchId],
+    queryKey: queryKeys.matches.squad(matchId),
     queryFn: () => matchesApi.getSquad(matchId),
     enabled: !isNaN(matchId),
   });
 
   const { data: allPlayers = [] } = useQuery({
-    queryKey: ['players'],
+    queryKey: queryKeys.players.all,
     queryFn: playersApi.getAll,
   });
 
@@ -162,8 +163,8 @@ export function MatchDetailPage() {
       },
       {
         onSuccess: () => {
-          queryClient.invalidateQueries({ queryKey: ['match', matchId] });
-          queryClient.invalidateQueries({ queryKey: MATCHES_KEY });
+          queryClient.invalidateQueries({ queryKey: queryKeys.matches.detail(matchId) });
+          queryClient.invalidateQueries({ queryKey: queryKeys.matches.all });
         },
       }
     );
@@ -174,8 +175,8 @@ export function MatchDetailPage() {
       { id: matchId, dto: { status: selectedStatus } },
       {
         onSuccess: () => {
-          queryClient.invalidateQueries({ queryKey: ['match', matchId] });
-          queryClient.invalidateQueries({ queryKey: MATCHES_KEY });
+          queryClient.invalidateQueries({ queryKey: queryKeys.matches.detail(matchId) });
+          queryClient.invalidateQueries({ queryKey: queryKeys.matches.all });
         },
       }
     );

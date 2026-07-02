@@ -4,11 +4,12 @@ import { Button } from '@/components/ui/button';
 import { ImportDialog } from './ImportDialog';
 import { ImportHistoryTable } from './ImportHistoryTable';
 import { importsApi } from '@/api/imports';
+import { queryKeys } from '@/lib/queryKeys';
 
 export function ImportPage() {
   const [open, setOpen] = useState(false);
   const { data: importLog = [] } = useQuery({
-    queryKey: ['import-log'],
+    queryKey: queryKeys.imports.log(),
     queryFn: importsApi.listLog,
   });
 

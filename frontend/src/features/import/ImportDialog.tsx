@@ -8,6 +8,7 @@ import { Input } from '@/components/ui/input';
 import { useQuery } from '@tanstack/react-query';
 import { tournamentsApi } from '@/api/tournaments';
 import { matchesApi } from '@/api/matches';
+import { queryKeys } from '@/lib/queryKeys';
 import type { ParseResponse, PlayerMapping, ConfirmRequest, MappedPlayerDto, ParsedGoalDto, ParsedSubDto, ConfirmResponse } from '@/types/import';
 import { useParseCsv, useConfirmImport } from './useImportMutations';
 import { ImportPreviewTable } from './ImportPreviewTable';
@@ -38,13 +39,13 @@ export function ImportDialog({ open, onOpenChange }: Props) {
   const confirmMutation = useConfirmImport();
 
   const { data: tournaments = [] } = useQuery({
-    queryKey: ['tournaments'],
+    queryKey: queryKeys.tournaments.all,
     queryFn: tournamentsApi.getAll,
     enabled: open,
   });
 
   const { data: matches = [] } = useQuery({
-    queryKey: ['matches'],
+    queryKey: queryKeys.matches.all,
     queryFn: matchesApi.getAll,
     enabled: open && mode === 'attach',
   });

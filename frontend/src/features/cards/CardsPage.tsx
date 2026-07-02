@@ -5,6 +5,7 @@ import { statsApi } from '@/api/stats';
 import { tournamentsApi } from '@/api/tournaments';
 import { PlayerTradingCard } from '@/features/player-detail/PlayerTradingCard';
 import { MultiSelectDropdown } from '@/components/ui/multi-select-dropdown';
+import { queryKeys } from '@/lib/queryKeys';
 
 type Tab = 'all-time' | 'by-season' | 'by-tournament';
 
@@ -20,17 +21,17 @@ export function CardsPage() {
   const [selectedTournamentIds, setSelectedTournamentIds] = useState<string[]>([]);
 
   const { data: allPlayers = [], isLoading: playersLoading, error } = useQuery({
-    queryKey: ['players'],
+    queryKey: queryKeys.players.all,
     queryFn: playersApi.getAll,
   });
 
   const { data: seasons = [], isLoading: seasonsLoading, isError: seasonsError } = useQuery({
-    queryKey: ['stats-seasons'],
+    queryKey: queryKeys.stats.seasons(),
     queryFn: statsApi.getSeasons,
   });
 
   const { data: tournaments = [], isLoading: tournamentsLoading, isError: tournamentsError } = useQuery({
-    queryKey: ['tournaments'],
+    queryKey: queryKeys.tournaments.all,
     queryFn: tournamentsApi.getAll,
   });
 

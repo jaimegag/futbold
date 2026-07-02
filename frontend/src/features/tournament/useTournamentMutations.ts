@@ -1,14 +1,13 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { tournamentsApi } from '@/api/tournaments';
 import type { CreateTournamentDto, UpdateTournamentDto } from '@/types/tournament';
-
-export const TOURNAMENTS_KEY = ['tournaments'] as const;
+import { queryKeys } from '@/lib/queryKeys';
 
 export function useCreateTournament() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (dto: CreateTournamentDto) => tournamentsApi.create(dto),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: TOURNAMENTS_KEY }),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: queryKeys.tournaments.all }),
   });
 }
 
@@ -17,7 +16,7 @@ export function useUpdateTournament() {
   return useMutation({
     mutationFn: ({ id, dto }: { id: number; dto: UpdateTournamentDto }) =>
       tournamentsApi.update(id, dto),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: TOURNAMENTS_KEY }),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: queryKeys.tournaments.all }),
   });
 }
 
@@ -25,6 +24,6 @@ export function useDeleteTournament() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (id: number) => tournamentsApi.delete(id),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: TOURNAMENTS_KEY }),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: queryKeys.tournaments.all }),
   });
 }

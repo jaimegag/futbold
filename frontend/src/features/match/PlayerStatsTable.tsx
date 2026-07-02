@@ -2,8 +2,9 @@ import { useState, useEffect } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { onFocusSelectAll } from '@/lib/utils';
 import { statsApi } from '@/api/stats';
-import { useSaveMatchStats, useResetStatToEvents, MATCH_STATS_KEY } from './useStatsMutations';
+import { useSaveMatchStats, useResetStatToEvents } from './useStatsMutations';
 import { POSITIONS } from '@/types/player';
+import { queryKeys } from '@/lib/queryKeys';
 import { Button } from '@/components/ui/button';
 import type { SaveStatRow } from '@/types/stats';
 
@@ -33,7 +34,7 @@ export function PlayerStatsTable({ matchId, matchStatus, canWrite = true }: Play
   const [addingPositionFor, setAddingPositionFor] = useState<number | null>(null);
 
   const { data } = useQuery({
-    queryKey: MATCH_STATS_KEY(matchId),
+    queryKey: queryKeys.stats.match(matchId),
     queryFn: () => statsApi.getMatchStats(matchId),
     enabled: matchStatus === 'COMPLETED',
   });

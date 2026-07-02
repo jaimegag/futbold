@@ -3,6 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import { onFocusSelectAll } from '@/lib/utils';
 import { matchesApi } from '@/api/matches';
 import { useBulkReplaceEvents } from './useMatchMutations';
+import { queryKeys } from '@/lib/queryKeys';
 import { Button } from '@/components/ui/button';
 import {
   Select,
@@ -133,7 +134,7 @@ export function MatchEventTable({ matchId, squadPlayers, allPlayers, canWrite }:
   const [validationErrors, setValidationErrors] = useState<Record<number, string>>({});
 
   const { data: existingEvents } = useQuery({
-    queryKey: ['events', matchId],
+    queryKey: queryKeys.matches.events(matchId),
     queryFn: () => matchesApi.getEvents(matchId),
   });
 

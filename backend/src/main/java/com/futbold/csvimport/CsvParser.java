@@ -73,16 +73,36 @@ public class CsvParser {
                             + "' from the CSV 'Time:' field (expected YYYY-MM-DD)");
         }
 
-        // Extract score: after "Score: "
-        String scoreSection = metaLine.substring(metaLine.indexOf("Score: ") + 7).trim();
-        // Remove trailing comma or whitespace
-        String[] scoreParts = scoreSection.split(":")[0].trim().equals("")
-                ? new String[]{"0", "0"}
-                : new String[]{scoreSection.split(":")[0].trim(), scoreSection.split(":")[1].trim()};
-        int csvGoalsFor = Integer.parseInt(scoreParts[0]);
-        // Handle potential trailing text after the second number
-        String rawGoalsAgainst = scoreParts[1].replaceAll("[^0-9].*", "").trim();
-        int csvGoalsAgainst = Integer.parseInt(rawGoalsAgainst);
+        // Extract score: after "Score: ". A missing marker, a missing/garbled colon
+        // separator, or a non-numeric digit are all bad-input conditions (a hand-edited
+        // or truncated CSV) — throw IllegalArgumentException so the service maps it to a
+        // 400 rather than letting a raw ArrayIndexOutOfBoundsException / StringIndexOutOfBoundsException
+        // / NumberFormatException surface as a 500.
+        int scoreMarker = metaLine.indexOf("Score: ");
+        if (scoreMarker < 0) {
+            throw new IllegalArgumentException(
+                    "Score field missing on metadata line: '" + metaLine + "'");
+        }
+        String scoreSection = metaLine.substring(scoreMarker + 7).trim();
+        String[] scoreParts = scoreSection.split(":");
+        int csvGoalsFor;
+        int csvGoalsAgainst;
+        if (scoreParts[0].trim().isEmpty()) {
+            // Blank score field (e.g. "Score: ,PKS 3:2") — treated as 0:0, not an error.
+            csvGoalsFor = 0;
+            csvGoalsAgainst = 0;
+        } else {
+            if (scoreParts.length < 2) {
+                throw new IllegalArgumentException(
+                        "Score field on metadata line is garbled: 'Score: " + scoreSection + "'");
+            }
+            csvGoalsFor = parseIntOrThrow(scoreParts[0].trim(),
+                    "Score field on metadata line is garbled: 'Score: " + scoreSection + "'");
+            // Handle potential trailing text after the second number
+            String rawGoalsAgainst = scoreParts[1].replaceAll("[^0-9].*", "").trim();
+            csvGoalsAgainst = parseIntOrThrow(rawGoalsAgainst,
+                    "Score field on metadata line is garbled: 'Score: " + scoreSection + "'");
+        }
 
         // Step 2: Find canonical header row
         // Criteria: line does NOT start with whitespace, first col == "Name", last col == "Bench"
@@ -151,13 +171,18 @@ public class CsvParser {
                 continue;
             }
             String csvName = cols[0].trim();
-            int minutesPlayed = Integer.parseInt(cols[1].trim());
+            int minutesPlayed = parseIntOrThrow(cols[1].trim(),
+                    "Minutes value '" + cols[1].trim() + "' for player '" + csvName + "' is not a number");
 
             // positionMinutes: cols[2..cols.length-2], matching positions list
             List<PositionMinuteRaw> posMins = new ArrayList<>();
             for (int p = 0; p < positions.size(); p++) {
                 int colIdx = 2 + p;
-                int mins = colIdx < cols.length ? Integer.parseInt(cols[colIdx].trim()) : 0;
+                int mins = colIdx < cols.length
+                        ? parseIntOrThrow(cols[colIdx].trim(),
+                                "Position minutes value '" + cols[colIdx].trim() + "' for player '"
+                                        + csvName + "' (" + positions.get(p) + ") is not a number")
+                        : 0;
                 posMins.add(new PositionMinuteRaw(positions.get(p), mins));
             }
 
@@ -195,12 +220,17 @@ public class CsvParser {
                 if (line.contains("Sub:")) {
                     String[] parts = line.split(",", 2);
                     String timePart = parts[0].trim();
-                    int minute = Integer.parseInt(timePart.split(":")[0]);
+                    int minute = parseIntOrThrow(timePart.split(":")[0],
+                            "Substitution minute is not a number: '" + timePart + "'");
                     String subPart = parts[1].trim();
                     // Remove "Sub: " prefix
                     String names = subPart.substring(subPart.indexOf("Sub:") + 4).trim();
                     // Split on " IN "
                     String[] inOut = names.split(" IN ");
+                    if (inOut.length < 2) {
+                        throw new IllegalArgumentException(
+                                "Substitution at " + timePart + " missing ' IN ': '" + names + "'");
+                    }
                     String playerIn = inOut[0].trim();
                     // Remove " OUT" suffix from playerOut
                     String playerOut = inOut[1].trim().replaceAll("\\s+OUT$", "").trim();
@@ -241,7 +271,8 @@ public class CsvParser {
                 }
                 // token[0] = "MM:SS "  token[1] = "  Goal" or "  Opp Goal"
                 String timePart = tokens[0].trim();
-                int minute = Integer.parseInt(timePart.split(":")[0]);
+                int minute = parseIntOrThrow(timePart.split(":")[0],
+                        "Event minute is not a number: '" + timePart + "'");
                 String eventType = tokens[1].trim();
 
                 if (eventType.equals("Goal")) {
@@ -275,5 +306,20 @@ public class CsvParser {
                 subEvents,
                 goalEvents
         );
+    }
+
+    // ── Helpers ─────────────────────────────────────────────────────────────
+
+    /**
+     * Parses an integer, converting a {@link NumberFormatException} into a friendly
+     * {@link IllegalArgumentException} so malformed/hand-edited CSV cells fail as a 400
+     * instead of leaking the raw Java "For input string" text as a 500.
+     */
+    private static int parseIntOrThrow(String raw, String message) {
+        try {
+            return Integer.parseInt(raw.trim());
+        } catch (NumberFormatException e) {
+            throw new IllegalArgumentException(message);
+        }
     }
 }

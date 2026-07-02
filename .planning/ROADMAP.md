@@ -378,6 +378,16 @@ Plans:
   2. No `useQuery`/`useMutation`/`invalidateQueries` call in `frontend/src` addresses a keyed cache entry via a raw string-array literal (e.g. `['tournaments']`, `['matches']`) — all go through the factory
   3. Manager create/edit/delete flows still invalidate and refresh their lists correctly (no stale-UI regression)
   4. Frontend gate green (`cd frontend && npm run lint && npm run test && npm run build`)
+**Plans**: 7 plans
+
+Plans:
+- [ ] 60-01-PLAN.md — Create the hierarchical `queryKeys` factory module (+ parity unit tests)
+- [ ] 60-02-PLAN.md — Migrate match-feature consumers (pages, tables, pickers) to the factory
+- [ ] 60-03-PLAN.md — Migrate tournament + roster consumers (bracket x5, standings, get-link)
+- [ ] 60-04-PLAN.md — Migrate dual manager/token keys + compound/test-pinned stats/card keys
+- [ ] 60-05-PLAN.md — Migrate import + cards consumers (drop cross-feature constant imports)
+- [ ] 60-06-PLAN.md — Migrate mutation hooks, delete legacy key constants, fix D-04 stats desync
+- [ ] 60-07-PLAN.md — Add ESLint no-restricted-syntax guardrail + run full frontend gate
 
 ### Phase 61: Card Image Export
 **Goal**: A user can download a player's trading card as a clean image (card only, no page chrome), rendered client-side
@@ -469,7 +479,7 @@ Plans:
 | 57 — Player View UX & Penalty Notation | 1/1 | ✅ Complete | 2026-06-30 |
 | 58 — Table A11Y & Null-Date Sort | 3/3 | ✅ Complete | 2026-06-30 |
 | 59 — CSV Import Hardening | 1/1 | Complete    | 2026-07-02 |
-| 60 — Centralize Frontend Query Keys | 0/0 | Not started | — |
+| 60 — Centralize Frontend Query Keys | 0/7 | Planned | — |
 | 61 — Card Image Export | 0/0 | Not started | — |
 | 62 — Shareable QR Code | 0/0 | Not started | — |
 

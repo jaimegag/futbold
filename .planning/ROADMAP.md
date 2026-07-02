@@ -354,63 +354,90 @@ See `.planning/milestones/v3.3-ROADMAP.md` for full phase details and `.planning
 ## Phase Details
 
 ### Phase 59: CSV Import Hardening
+
 **Goal**: Every malformed or hand-edited CSV upload fails gracefully with a descriptive 400, closing the raw-500 paths v3.3 left after hardening only the date parse
 **Depends on**: —
 **Requirements**: IMPT-11, IMPT-12
 **Success Criteria** (what must be TRUE):
+
   1. Uploading a CSV whose metadata line is missing or has a garbled `Score:` field returns HTTP 400 with a clear message (not a 500)
   2. Uploading a CSV with a `Subs` line that lacks the ` IN ` separator returns HTTP 400 with a clear message (not a 500)
   3. A non-numeric value in a numeric cell (minutes, score digit) returns a friendly message identifying the problem, not the raw Java `For input string: "x"` text
   4. Well-formed CSVs continue to import unchanged (no regression to the parse/confirm flow)
   5. Backend suite green (`cd backend && mvn -B test`), with new CsvParser unit tests covering the score/sub/numeric failure cases
+
 **Plans**: 1 plan
 
 Plans:
+
 - [x] 59-01-PLAN.md — Harden all CsvParser parseInt/split sites (score, sub ` IN `, numeric cells) to throw friendly IllegalArgumentException → 400; add score/sub/numeric failure-case unit tests
 
-
 ### Phase 60: Centralize Frontend Query Keys
+
 **Goal**: All TanStack Query cache keys derive from one shared factory, so a key change can never silently desync a mutation's invalidation
 **Depends on**: —
 **Requirements**: DX-01
 **Success Criteria** (what must be TRUE):
+
   1. A single `queryKeys` factory module is the source of truth for every query key currently in use (players, matches, tournaments, standings, bracket, stats, player-detail/-view, seasons, import-log, squad, etc.)
   2. No `useQuery`/`useMutation`/`invalidateQueries` call in `frontend/src` addresses a keyed cache entry via a raw string-array literal (e.g. `['tournaments']`, `['matches']`) — all go through the factory
   3. Manager create/edit/delete flows still invalidate and refresh their lists correctly (no stale-UI regression)
   4. Frontend gate green (`cd frontend && npm run lint && npm run test && npm run build`)
+
 **Plans**: 7 plans
 
 Plans:
+**Wave 1**
+
 - [ ] 60-01-PLAN.md — Create the hierarchical `queryKeys` factory module (+ parity unit tests)
+
+**Wave 2** *(blocked on Wave 1 completion)*
+
 - [ ] 60-02-PLAN.md — Migrate match-feature consumers (pages, tables, pickers) to the factory
 - [ ] 60-03-PLAN.md — Migrate tournament + roster consumers (bracket x5, standings, get-link)
 - [ ] 60-04-PLAN.md — Migrate dual manager/token keys + compound/test-pinned stats/card keys
 - [ ] 60-05-PLAN.md — Migrate import + cards consumers (drop cross-feature constant imports)
+
+**Wave 3** *(blocked on Wave 2 completion)*
+
 - [ ] 60-06-PLAN.md — Migrate mutation hooks, delete legacy key constants, fix D-04 stats desync
+
+**Wave 4** *(blocked on Wave 3 completion)*
+
 - [ ] 60-07-PLAN.md — Add ESLint no-restricted-syntax guardrail + run full frontend gate
 
+**Cross-cutting constraints:**
+
+- No raw string-array literal query key remains in these six files
+
 ### Phase 61: Card Image Export
+
 **Goal**: A user can download a player's trading card as a clean image (card only, no page chrome), rendered client-side
 **Depends on**: —
 **Requirements**: SHARE-01
 **Success Criteria** (what must be TRUE):
+
   1. From a player's card view (manager and token viewer), a "Download"/"Save card" control produces an image file of just the 357×476 card — no nav bar or filter chrome
   2. The image includes all the card's data (photo, name, jersey, position badges, and the current stat selection); the frosted stats panel exporting as a flat tinted strip is accepted
   3. Cross-origin R2 images (player photo + card background) do not taint the canvas — a Cloudflare R2 bucket CORS policy is configured and the export succeeds against a real prod R2 URL
   4. On supported mobile browsers the native share sheet is offered (Web Share API, feature-detected); download is the desktop fallback; `pixelRatio` is set for a crisp, bounded file
   5. Frontend gate green (`cd frontend && npm run lint && npm run test && npm run build`)
+
 **Research flag**: begin with a ~10-min `html-to-image` spike against the real component to confirm the only fidelity gap is the known blur and to set `pixelRatio`.
 **UI hint**: yes
 
 ### Phase 62: Shareable QR Code
+
 **Goal**: The player-link surface offers a QR code of the existing share URL so it can be shared or printed without copying the long link — no shortener, no token leaves the app
 **Depends on**: Phase 61 (shared "share/export" surface work; may reuse Web Share plumbing)
 **Requirements**: SHARE-02
 **Success Criteria** (what must be TRUE):
+
   1. The "Get Link" surface displays a QR code encoding the exact existing `/players/:id?token=` URL
   2. Scanning the QR opens the working token player view (valid token round-trips)
   3. The QR is rendered fully client-side; the token is never sent to any third-party service
   4. Frontend gate green (`cd frontend && npm run lint && npm run test && npm run build`)
+
 **UI hint**: yes
 
 ---

@@ -393,10 +393,10 @@ Plans:
 
 **Wave 2** *(blocked on Wave 1 completion)*
 
-- [ ] 60-02-PLAN.md — Migrate match-feature consumers (pages, tables, pickers) to the factory
-- [ ] 60-03-PLAN.md — Migrate tournament + roster consumers (bracket x5, standings, get-link)
-- [ ] 60-04-PLAN.md — Migrate dual manager/token keys + compound/test-pinned stats/card keys
-- [ ] 60-05-PLAN.md — Migrate import + cards consumers (drop cross-feature constant imports)
+- [x] 60-02-PLAN.md — Migrate match-feature consumers (pages, tables, pickers) to the factory
+- [x] 60-03-PLAN.md — Migrate tournament + roster consumers (bracket x5, standings, get-link)
+- [x] 60-04-PLAN.md — Migrate dual manager/token keys + compound/test-pinned stats/card keys
+- [x] 60-05-PLAN.md — Migrate import + cards consumers (drop cross-feature constant imports)
 
 **Wave 3** *(blocked on Wave 2 completion)*
 
@@ -506,7 +506,7 @@ Plans:
 | 57 — Player View UX & Penalty Notation | 1/1 | ✅ Complete | 2026-06-30 |
 | 58 — Table A11Y & Null-Date Sort | 3/3 | ✅ Complete | 2026-06-30 |
 | 59 — CSV Import Hardening | 1/1 | Complete    | 2026-07-02 |
-| 60 — Centralize Frontend Query Keys | 1/7 | In Progress|  |
+| 60 — Centralize Frontend Query Keys | 5/7 | In Progress|  |
 | 61 — Card Image Export | 0/0 | Not started | — |
 | 62 — Shareable QR Code | 0/0 | Not started | — |
 

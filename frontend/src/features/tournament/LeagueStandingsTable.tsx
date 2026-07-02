@@ -4,6 +4,7 @@ import { onFocusSelectAll } from '@/lib/utils';
 import { tournamentsApi } from '@/api/tournaments';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { queryKeys } from '@/lib/queryKeys';
 
 interface LeagueStandingsTableProps {
   tournamentId: number;
@@ -25,10 +26,9 @@ const teamName = import.meta.env.VITE_TEAM_NAME ?? 'My Team';
 
 export function LeagueStandingsTable({ tournamentId }: LeagueStandingsTableProps) {
   const queryClient = useQueryClient();
-  const STANDINGS_KEY = ['standings', tournamentId];
 
   const { data, isLoading } = useQuery({
-    queryKey: STANDINGS_KEY,
+    queryKey: queryKeys.tournaments.standings(tournamentId),
     queryFn: () => tournamentsApi.getStandings(tournamentId),
   });
 
@@ -39,17 +39,17 @@ export function LeagueStandingsTable({ tournamentId }: LeagueStandingsTableProps
 
   const addMutation = useMutation({
     mutationFn: (req: AddForm) => tournamentsApi.addStanding(tournamentId, req),
-    onSuccess: () => { queryClient.invalidateQueries({ queryKey: STANDINGS_KEY }); setShowAddForm(false); setAddForm(EMPTY_FORM); },
+    onSuccess: () => { queryClient.invalidateQueries({ queryKey: queryKeys.tournaments.standings(tournamentId) }); setShowAddForm(false); setAddForm(EMPTY_FORM); },
   });
 
   const updateMutation = useMutation({
     mutationFn: ({ id, req }: { id: number; req: AddForm }) => tournamentsApi.updateStanding(tournamentId, id, req),
-    onSuccess: () => { queryClient.invalidateQueries({ queryKey: STANDINGS_KEY }); setEditingId(null); },
+    onSuccess: () => { queryClient.invalidateQueries({ queryKey: queryKeys.tournaments.standings(tournamentId) }); setEditingId(null); },
   });
 
   const deleteMutation = useMutation({
     mutationFn: (standingId: number) => tournamentsApi.deleteStanding(tournamentId, standingId),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: STANDINGS_KEY }),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: queryKeys.tournaments.standings(tournamentId) }),
   });
 
   if (isLoading) return <p className="text-sm text-muted-foreground">Loading standings...</p>;

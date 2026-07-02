@@ -15,8 +15,8 @@ import {
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { tournamentsApi } from '@/api/tournaments';
-import { TOURNAMENTS_KEY } from '@/features/tournament/useTournamentMutations';
 import { useCreateMatch, useUpdateMatch } from './useMatchMutations';
+import { queryKeys } from '@/lib/queryKeys';
 import { CUP_ROUNDS, CUP_ROUND_LABELS, CUP_ROUND_CAPACITY, type CupRound } from '@/types/match';
 import type { Match } from '@/types/match';
 
@@ -43,7 +43,7 @@ export function MatchForm({ open, onClose, editingMatch }: MatchFormProps) {
   const updateMutation = useUpdateMatch();
 
   const { data: tournaments = [] } = useQuery({
-    queryKey: TOURNAMENTS_KEY,
+    queryKey: queryKeys.tournaments.all,
     queryFn: tournamentsApi.getAll,
   });
 
@@ -64,7 +64,7 @@ export function MatchForm({ open, onClose, editingMatch }: MatchFormProps) {
   const isCup = selectedTournament?.format === 'CUP';
 
   const { data: bracketData } = useQuery({
-    queryKey: ['bracket', selectedTournamentId],
+    queryKey: queryKeys.tournaments.bracket(selectedTournamentId as number),
     queryFn: () => tournamentsApi.getBracket(selectedTournamentId!),
     enabled: isCup && selectedTournamentId != null,
   });

@@ -7,8 +7,8 @@
 
 ### Backend Robustness — CSV Import
 
-- [ ] **IMPT-11**: A malformed or hand-edited CSV that breaks the score parse (missing/garbled `Score:` field) or the substitution parse (a `Sub:` line without the expected ` IN ` separator) returns a descriptive HTTP **400** with a clear message — never a raw 500. Closes the remaining uncaught-`ArrayIndexOutOfBoundsException` paths left after v3.3 hardened only the date parse. (Backlog 999.1.)
-- [ ] **IMPT-12**: A non-numeric value in a numeric CSV cell (minutes, score digit) yields a friendly, user-facing error message identifying the problem, rather than the raw Java `For input string: "x"` text. (Backlog 999.3 — rides with IMPT-11, same file.)
+- [x] **IMPT-11**: A malformed or hand-edited CSV that breaks the score parse (missing/garbled `Score:` field) or the substitution parse (a `Sub:` line without the expected ` IN ` separator) returns a descriptive HTTP **400** with a clear message — never a raw 500. Closes the remaining uncaught-`ArrayIndexOutOfBoundsException` paths left after v3.3 hardened only the date parse. (Backlog 999.1.)
+- [x] **IMPT-12**: A non-numeric value in a numeric CSV cell (minutes, score digit) yields a friendly, user-facing error message identifying the problem, rather than the raw Java `For input string: "x"` text. (Backlog 999.3 — rides with IMPT-11, same file.)
 
 ### Frontend Maintainability
 
@@ -51,8 +51,8 @@ Which phases cover which requirements. Filled during roadmap creation.
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| IMPT-11 | Phase 59 | Pending |
-| IMPT-12 | Phase 59 | Pending |
+| IMPT-11 | Phase 59 | Complete |
+| IMPT-12 | Phase 59 | Complete |
 | DX-01 | Phase 60 | Pending |
 | SHARE-01 | Phase 61 | Pending |
 | SHARE-02 | Phase 62 | Pending |

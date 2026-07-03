@@ -345,22 +345,25 @@ URL.revokeObjectURL(url);
 | A3 | The card's fonts (system/Tailwind default stack, no custom `@font-face`) mean the warm-up-call workaround for Pitfall 1 is unnecessary in non-Safari browsers | Common Pitfalls #1 | If wrong, first-export-of-session could ship a visibly broken image to real users; low severity (retry works) but worth the spike explicitly checking this rather than assuming |
 | A4 | `dom-to-image-more` offers no meaningful advantage over `html-to-image` for this use case | Alternatives Considered | Low risk — CONTEXT.md/SHARE-01 already locks `html-to-image` by name, so this is confirmatory rather than decision-driving |
 
-## Open Questions
+## Open Questions (RESOLVED)
 
 1. **Does R2's CORS policy apply to the `pub-<hash>.r2.dev` Public Development URL, or only to a connected custom domain?**
    - What we know: Cloudflare's official CORS docs (`developers.cloudflare.com/r2/buckets/cors/`) describe CORS response headers being returned for "custom domains connected to an R2 bucket with a CORS policy." This project's prod `R2_PUBLIC_URL` (per `docs/CLOUDFLARE-R2-SETUP.md` step 4) is the free `pub-<hash>.r2.dev` URL, not a custom domain — the runbook even calls a custom domain "optional."
    - What's unclear: Whether the bucket-level CORS policy configured via the dashboard/API also applies to requests served through `pub-<hash>.r2.dev`, independent of custom domains. WebFetch of the official docs page could not confirm or deny this explicitly.
    - Recommendation: The planner should sequence the R2 CORS policy task *before* the export-flow implementation tasks, and make the first verification step an actual `curl -I -H "Origin: https://<app-domain>" https://pub-<hash>.r2.dev/<some-existing-photo-key>` (or browser devtools Network tab check) to confirm `Access-Control-Allow-Origin` appears on the response, BEFORE writing/testing the `toBlob()` capture code against it. If it doesn't appear, escalate to configuring a custom domain for the bucket (a `checkpoint:human-verify` task, since it needs Cloudflare dashboard DNS access) rather than assuming the JSON policy alone suffices.
+   - **RESOLVED by 61-02:** the R2 CORS task is sequenced in wave 1 (before the 61-01 spike and the 61-03 export code). Its checkpoint runs the `curl -I -H "Origin: ..."` verification against the real `pub-<hash>.r2.dev` prod URL and, if r2.dev does not honor bucket-level CORS, escalates to connecting a custom domain and repointing `R2_PUBLIC_URL` — closing this question against real infra.
 
 2. **Exact `pixelRatio` value for a "crisp but bounded" file (Claude's Discretion).**
    - What we know: Card is a fixed 357×476px CSS box. A `pixelRatio` of 2 yields a 714×952 output (comparable to a modern phone's DPR); 3 yields 1071×1428.
    - What's unclear: Exact resulting PNG file size for this specific card's content (photo + gradient + text), which the ROADMAP explicitly flags for a hands-on spike rather than research-time estimation.
    - Recommendation: Planner's first task should be the ROADMAP-flagged ~10-minute spike: render the real `PlayerTradingCard` in a running dev instance, call `toBlob` at `pixelRatio: 2` and `pixelRatio: 3`, compare visual crispness (especially the small platinum text / 2px borders per D-03's PNG rationale) against resulting file size, and lock the value as a plan decision — this research doc intentionally does not prescribe a specific number.
+   - **RESOLVED by the 61-01 spike:** the ~10-minute spike renders the real `PlayerTradingCard`, exports at `pixelRatio` 2 and 3, compares crispness vs file size, and locks the chosen value in `61-01-SUMMARY.md` for 61-03 to consume.
 
 3. **Is the warm-up double-call workaround (Pitfall 1) actually needed for this specific component, or Safari-only?**
    - What we know: Multiple `bubkoo/html-to-image` GitHub issues describe first-call blank/partial renders, most reproducibly on Safari, sometimes tied to custom web fonts (which this card doesn't use).
    - What's unclear: Whether this project's specific combination (system fonts, R2-hosted images with `cacheBust`) triggers the bug at all.
    - Recommendation: Same spike as Open Question #2 — test the *first* export click of a fresh page load (not a warmed-up dev session) in at least Chrome and Safari/iOS before deciding whether to add the discarded-warm-up-call mitigation unconditionally or skip it.
+   - **RESOLVED by the 61-01 spike:** the same spike tests the first export click of a fresh page load (Chrome + Safari/iOS) and records the warm-up-double-call needed yes/no decision in `61-01-SUMMARY.md`.
 
 ## Environment Availability
 

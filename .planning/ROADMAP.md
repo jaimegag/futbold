@@ -426,7 +426,7 @@ Plans:
 **Research flag**: begin with a ~10-min `html-to-image` spike against the real component to confirm the only fidelity gap is the known blur and to set `pixelRatio`.
 **UI hint**: yes
 
-**Plans**: 4 plans in 3 waves
+**Plans**: 4 plans in 4 waves
 
 Plans:
 **Wave 1** *(parallel — no file overlap)*

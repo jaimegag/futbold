@@ -131,3 +131,112 @@ In the startup logs you should see the Spring context load without errors. The a
 | Photo URL is still `/api/files/photos/...` in prod | `R2_PUBLIC_URL` not set or missing — backend fell through to `LocalStorageService` | Confirm all 5 vars are set; redeploy after setting them |
 | `R2_PUBLIC_URL` has the wrong hash | Copied from the wrong place | Go to bucket Settings → Public access — copy the `pub-<hash>.r2.dev` URL shown there |
 | Photos uploaded before R2 was enabled don't load | Pre-R2 photos were stored on the container filesystem (now gone) | Re-upload manually via the manager UI |
+
+## 11. CORS Policy for Client-Side Card Export (Phase 61)
+
+### Why this is needed
+
+The player trading card export feature (SHARE-01) uses `html-to-image` to rasterize the
+card's DOM — including the cross-origin `VITE_CARD_TEMPLATE_URL` background image and each
+player's `photoUrl` — into a `<canvas>`, then reads that canvas back out as a PNG `Blob` via
+`toBlob()`.
+
+Per the HTML Canvas spec, painting a cross-origin image onto a canvas **without** proof of
+CORS (an `Access-Control-Allow-Origin` header on the image's GET response) taints the canvas.
+A tainted canvas throws on `toBlob()`/`toDataURL()`/`getImageData()`. Both the card background
+and the player photo are served from this R2 bucket's public URL, which is a different origin
+than the app itself (Railway/Cloud Run domain) — so the bucket must return
+`Access-Control-Allow-Origin` on those GET responses or every export attempt fails.
+
+### The CORS policy JSON
+
+Configure a bucket-level CORS policy scoped to the app's real deployed origins — **never a
+wildcard** (`"*"`), per the Information Disclosure hardening note in the Phase 61 threat model.
+Substitute your real values for the placeholders below:
+
+```json
+[
+  {
+    "AllowedOrigins": [
+      "https://<railway-app-domain>",
+      "https://<cloud-run-app-domain>",
+      "http://localhost:5173"
+    ],
+    "AllowedMethods": ["GET", "HEAD"],
+    "AllowedHeaders": [],
+    "MaxAgeSeconds": 3600
+  }
+]
+```
+
+- **`AllowedOrigins`** — the app's actual deployed origins (your Railway custom domain, your
+  Cloud Run custom domain) plus `http://localhost:5173` for local dev. Do not use `"*"` — this
+  bucket already serves public-read photo URLs directly (Phase 27), so CORS only gates
+  *browser-JS canvas readback*, not the underlying object's public accessibility, but scoping
+  is still correct practice.
+- **`AllowedMethods`** — `GET` and `HEAD` only. This is a read-only image-fetch use case; the
+  existing Phase 27 photo *upload* path (`PUT`) is unaffected by this policy and unrelated to
+  card export.
+- **`AllowedHeaders`** — leave **empty** (`[]`). A simple `<img src>` or CSS `background-image`
+  GET sends no custom request headers, so no preflight is triggered and none are needed. Do
+  **not** use `["*"]` — community reports indicate a bare wildcard is unreliable on R2 the way
+  it is on AWS S3.
+- **`MaxAgeSeconds`** — `3600` (1 hour). How long the browser may cache the preflight result;
+  irrelevant for this simple-GET case but harmless to set.
+
+### Dashboard path
+
+1. Cloudflare dashboard → **R2 Object Storage** → your bucket (e.g. `futbold-photos`) →
+   **Settings** tab
+2. Scroll to **CORS Policy**
+3. Click **Add CORS policy** (or **Edit** if one already exists)
+4. Paste the JSON above (with your real origins substituted) and save
+
+### Verification
+
+Run a `curl -I` with an `Origin` header against a real, existing photo object in the bucket:
+
+```bash
+curl -I -H "Origin: https://<app-origin>" "https://pub-<hash>.r2.dev/<existing-photo-key>"
+```
+
+**PASS** looks like a response that includes an `access-control-allow-origin` header echoing
+the origin you sent, e.g.:
+
+```
+access-control-allow-origin: https://<app-origin>
+```
+
+If that header is absent, the export feature's canvas capture will fail with a tainted-canvas
+error for any cross-origin image (card background or player photo).
+
+### r2.dev vs. custom domain — escalation note
+
+Cloudflare's official CORS documentation describes CORS response headers being returned for
+"custom domains connected to an R2 bucket," but does **not** explicitly confirm the same
+behavior for the free **Public Development URL** (`pub-<hash>.r2.dev`, see §4 above) that this
+project's `R2_PUBLIC_URL` currently uses.
+
+If the verification curl above does **not** return `access-control-allow-origin` on the
+`pub-<hash>.r2.dev` URL even after the CORS policy is saved:
+
+1. Connect a **Custom Domain** to the bucket (§4's "Custom domain (optional)" note — bucket
+   Settings → Custom Domains → Add Domain; requires the domain to be managed by Cloudflare DNS).
+2. Re-point `R2_PUBLIC_URL` to the custom domain URL.
+3. Redeploy the backend so the new `R2_PUBLIC_URL` takes effect.
+4. Re-run the verification curl against the custom-domain URL instead of the `pub-<hash>.r2.dev`
+   URL to confirm `access-control-allow-origin` is now present.
+5. Re-confirm the existing photo pipeline (uploads and display) still works against the new
+   `R2_PUBLIC_URL`, since this changes the URL every stored `photoUrl` value is built from.
+
+### Cache-purge caveat
+
+CORS policy changes do **not** retroactively apply to already-cached responses — a browser or
+Cloudflare edge cache may keep serving a pre-change response with no CORS headers, making the
+fix look like it didn't work. After changing the policy:
+
+- Test with a cache-bypass request (add a cache-busting query param, use
+  `-H "Cache-Control: no-cache"` on curl, or test in an incognito/private window)
+- Prefer testing with a URL you haven't already requested in the current browser session
+- If using Cloudflare's edge cache in front of the bucket, use **Cache Purge** for the affected
+  object(s) before re-verifying

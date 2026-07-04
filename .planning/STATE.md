@@ -3,14 +3,14 @@ gsd_state_version: 1.0
 milestone: v3.4
 milestone_name: Tech Debt & Sharing Explorations
 status: executing
-stopped_at: Phase 61 context gathered
-last_updated: "2026-07-04T20:09:28.319Z"
-last_activity: 2026-07-04 -- Completed 61-02-PLAN.md (R2 CORS policy verified against prod)
+stopped_at: Completed 61-01-PLAN.md
+last_updated: "2026-07-04T21:02:24.894Z"
+last_activity: 2026-07-04
 progress:
   total_phases: 4
   completed_phases: 2
   total_plans: 12
-  completed_plans: 9
+  completed_plans: 10
   percent: 50
 ---
 
@@ -28,9 +28,9 @@ See: .planning/PROJECT.md (updated 2026-07-01 after v3.3)
 ## Current Position
 
 Phase: 61 (card-image-export) — EXECUTING
-Plan: 2 of 4
+Plan: 3 of 4
 Status: Executing Phase 61
-Last activity: 2026-07-04 -- Completed 61-02-PLAN.md (R2 CORS policy verified against prod)
+Last activity: 2026-07-04 -- Completed 61-01-PLAN.md (html-to-image spike: locked pixelRatio=3, warm-up not needed, cacheBust:true fix identified; corrected background/logo asset map to Cloudinary)
 
 ## Open Blockers
 
@@ -69,10 +69,10 @@ Both blocked UAT scenarios have 0 pending work — a dateless match arrives only
 
 ## Session Continuity
 
-Last session: 2026-07-04T20:09:28.312Z
-Stopped at: Phase 61 context gathered
-Resume with: /gsd-new-milestone
+Last session: 2026-07-04T21:02:24.882Z
+Stopped at: Completed 61-01-PLAN.md
+Resume with: /gsd-execute-phase 61
 
 ## Operator Next Steps
 
-- Start the next milestone with /gsd-new-milestone
+- Continue Phase 61 with 61-03-PLAN.md (export implementation in PlayerTradingCard + slugify + test suite), now unblocked by 61-01's locked decisions

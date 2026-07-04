@@ -386,5 +386,82 @@ describe('PlayerTradingCard', () => {
       const anchor = clickSpy.mock.instances[0] as HTMLAnchorElement;
       expect(anchor.download).toBe('test-player-card.png'); // D-04: slugify('Test Player') === 'test-player'
     });
+
+    it('disables the export button while card stats are still loading (D-05)', () => {
+      // Default beforeEach: getManagerStats stays pending → isLoading=true, all-time tab (isEmptySelection=false)
+      renderCard();
+      const button = screen.getByRole('button', { name: /save card|share card/i }) as HTMLButtonElement;
+      expect(button.disabled).toBe(true);
+    });
+
+    it('disables the export button when the filter selection is empty (D-05)', () => {
+      const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+      client.setQueryData(['stats-seasons'], []);
+      client.setQueryData(['tournaments'], []);
+      renderCard({ client, controlledTab: 'by-season', controlledSeasons: [] });
+      const button = screen.getByRole('button', { name: /save card|share card/i }) as HTMLButtonElement;
+      expect(button.disabled).toBe(true);
+    });
+
+    it('does NOT disable the export button on a resolved zero-stats (hasNoStats) card — a zero-stats card is valid and exportable (D-05)', async () => {
+      const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+      client.setQueryData(['stats-seasons'], []);
+      client.setQueryData(['tournaments'], []);
+      const cardStatsKey = ['player-detail', 'card-stats', 1, 'manager', 'all-time'];
+      client.setQueryData(cardStatsKey, {
+        player: { id: 1, name: 'Test Player', jerseyNumber: 7, photoUrl: null },
+        appearances: 0,
+        goals: 0,
+        assists: 0,
+        minutesPlayed: 0,
+        positionBreakdown: [],
+      } satisfies StatsResponse);
+      mockPlayerViewApi.getManagerStats.mockReturnValue(new Promise(() => {}));
+
+      renderCard({ client });
+
+      const button = (await screen.findByRole('button', { name: /save card|share card/i })) as HTMLButtonElement;
+      expect(button.disabled).toBe(false);
+    });
+
+    it('swallows a user-cancelled share (AbortError) silently — no inline error shown (D-07)', async () => {
+      const shareMock = vi.fn().mockRejectedValue(new DOMException('cancel', 'AbortError'));
+      vi.stubGlobal('navigator', {
+        ...navigator,
+        canShare: vi.fn(() => true),
+        share: shareMock,
+      });
+      mockToBlob.mockResolvedValue(new Blob(['x'], { type: 'image/png' }));
+
+      renderWithResolvedStats();
+
+      const button = await screen.findByRole('button', { name: /share card/i });
+      fireEvent.click(button);
+
+      await waitFor(() => expect(shareMock).toHaveBeenCalled());
+      // Spinner clears and no inline error appears for a user cancellation
+      await screen.findByRole('button', { name: /share card/i });
+      expect(screen.queryByText(/couldn't export/i)).toBeNull();
+    });
+
+    it('shows an inline text-destructive error and clears the spinner on a non-abort export failure (D-07)', async () => {
+      vi.stubGlobal('navigator', {
+        ...navigator,
+        canShare: vi.fn(() => true),
+      });
+      mockToBlob.mockRejectedValue(new Error('tainted canvas'));
+
+      renderWithResolvedStats();
+
+      const button = await screen.findByRole('button', { name: /share card/i });
+      fireEvent.click(button);
+
+      const errorMsg = await screen.findByText(/couldn't export/i);
+      expect(errorMsg.className).toContain('text-destructive');
+
+      // Spinner clears — button returns to its idle label and is re-enabled
+      const idleButton = (await screen.findByRole('button', { name: /share card/i })) as HTMLButtonElement;
+      expect(idleButton.disabled).toBe(false);
+    });
   });
 });

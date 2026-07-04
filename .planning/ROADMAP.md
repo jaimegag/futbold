@@ -432,7 +432,7 @@ Plans:
 **Wave 1** *(parallel — no file overlap)*
 
 - [ ] 61-01-PLAN.md — html-to-image spike: install + lock pixelRatio / warm-up / fidelity decision (autonomous: false)
-- [ ] 61-02-PLAN.md — R2 CORS policy: verify against real prod r2.dev URL, configure, document (autonomous: false)
+- [x] 61-02-PLAN.md — R2 CORS policy: verify against real prod r2.dev URL, configure, document (autonomous: false)
 
 **Wave 2** *(blocked on 61-01)*
 
@@ -523,7 +523,7 @@ Plans:
 | 58 — Table A11Y & Null-Date Sort | 3/3 | ✅ Complete | 2026-06-30 |
 | 59 — CSV Import Hardening | 1/1 | Complete    | 2026-07-02 |
 | 60 — Centralize Frontend Query Keys | 7/7 | Complete    | 2026-07-02 |
-| 61 — Card Image Export | 0/4 | Planned     | — |
+| 61 — Card Image Export | 1/4 | In Progress|  |
 | 62 — Shareable QR Code | 0/0 | Not started | — |
 
 ## Backlog

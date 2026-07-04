@@ -4,13 +4,13 @@ milestone: v3.4
 milestone_name: Tech Debt & Sharing Explorations
 status: executing
 stopped_at: Phase 61 context gathered
-last_updated: "2026-07-03T20:02:19.543Z"
-last_activity: 2026-07-03 -- Phase 61 planning complete
+last_updated: "2026-07-04T20:09:28.319Z"
+last_activity: 2026-07-04 -- Completed 61-02-PLAN.md (R2 CORS policy verified against prod)
 progress:
   total_phases: 4
   completed_phases: 2
   total_plans: 12
-  completed_plans: 8
+  completed_plans: 9
   percent: 50
 ---
 
@@ -21,16 +21,16 @@ progress:
 See: .planning/PROJECT.md (updated 2026-07-01 after v3.3)
 
 **Core value:** A manager can run their entire team — roster to results — in one place, with stats flowing in automatically from SubTime CSV exports and available to players without extra work.
-**Current focus:** Phase 61 — card image export
+**Current focus:** Phase 61 — card-image-export
 
 ---
 
 ## Current Position
 
-Phase: 61
-Plan: Not started
-Status: Ready to execute
-Last activity: 2026-07-03 -- Phase 61 planning complete
+Phase: 61 (card-image-export) — EXECUTING
+Plan: 2 of 4
+Status: Executing Phase 61
+Last activity: 2026-07-04 -- Completed 61-02-PLAN.md (R2 CORS policy verified against prod)
 
 ## Open Blockers
 
@@ -69,7 +69,7 @@ Both blocked UAT scenarios have 0 pending work — a dateless match arrives only
 
 ## Session Continuity
 
-Last session: 2026-07-02T13:15:21.654Z
+Last session: 2026-07-04T20:09:28.312Z
 Stopped at: Phase 61 context gathered
 Resume with: /gsd-new-milestone
 

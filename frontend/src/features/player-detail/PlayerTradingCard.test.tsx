@@ -1,7 +1,15 @@
-import { render, screen, waitFor } from '@testing-library/react';
+import { render, screen, waitFor, fireEvent } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { PlayerTradingCard } from './PlayerTradingCard';
 import type { StatsResponse } from '@/api/playerView';
+
+// SHARE-01: jsdom cannot rasterize a real <canvas>, so html-to-image must be
+// mocked at the module level (RESEARCH.md Wave 0 Gaps — required, not optional).
+vi.mock('html-to-image', () => ({
+  toBlob: vi.fn(),
+}));
+import { toBlob } from 'html-to-image';
+const mockToBlob = toBlob as ReturnType<typeof vi.fn>;
 
 // Mock all three api modules so no real network calls happen
 vi.mock('@/api/playerView', () => ({
@@ -104,6 +112,10 @@ describe('PlayerTradingCard', () => {
     mockPlayerViewApi.getStats.mockReturnValue(new Promise(() => {}));
     mockStatsApi.getSeasons.mockReturnValue(new Promise(() => {}));
     mockTournamentsApi.getAll.mockReturnValue(new Promise(() => {}));
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
   });
 
   // ---------------------------------------------------------------------------
@@ -307,6 +319,72 @@ describe('PlayerTradingCard', () => {
       // Photo container (the card outer div) must NOT have opacity-50
       const cardRoot = container.firstChild as HTMLElement;
       expect(cardRoot.className).not.toContain('opacity-50');
+    });
+  });
+
+  // ---------------------------------------------------------------------------
+  // SHARE-01: card image export (D-01..D-07)
+  // ---------------------------------------------------------------------------
+  describe('SHARE-01: card image export', () => {
+    /** Renders the card with a resolved (non-empty, non-loading) stats result so the export button is enabled. */
+    function renderWithResolvedStats() {
+      const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+      client.setQueryData(['stats-seasons'], []);
+      client.setQueryData(['tournaments'], []);
+      const cardStatsKey = ['player-detail', 'card-stats', 1, 'manager', 'all-time'];
+      client.setQueryData(cardStatsKey, makeStats(7));
+      mockPlayerViewApi.getManagerStats.mockReturnValue(new Promise(() => {}));
+      return renderCard({ client });
+    }
+
+    it('shows "Share card" and calls navigator.share with files only (no title/text/url) when canShare is available', async () => {
+      const shareMock = vi.fn().mockResolvedValue(undefined);
+      vi.stubGlobal('navigator', {
+        ...navigator,
+        canShare: vi.fn(() => true),
+        share: shareMock,
+      });
+      mockToBlob.mockResolvedValue(new Blob(['x'], { type: 'image/png' }));
+
+      renderWithResolvedStats();
+
+      const button = await screen.findByRole('button', { name: /share card/i });
+      fireEvent.click(button);
+
+      await waitFor(() => expect(shareMock).toHaveBeenCalled());
+      const shareArg = shareMock.mock.calls[0][0];
+      expect(shareArg.files).toHaveLength(1);
+      expect(shareArg.files[0]).toBeInstanceOf(File);
+      expect(shareArg).not.toHaveProperty('title');
+      expect(shareArg).not.toHaveProperty('text');
+      expect(shareArg).not.toHaveProperty('url');
+
+      // D-03: spike-locked pixelRatio + required cacheBust for the CORS-taint fix
+      expect(mockToBlob).toHaveBeenCalledWith(
+        expect.anything(),
+        expect.objectContaining({ pixelRatio: 3, cacheBust: true }),
+      );
+    });
+
+    it('shows "Save card" and triggers the anchor-download path with the slugified filename when canShare is unavailable', async () => {
+      vi.stubGlobal('navigator', {
+        ...navigator,
+        canShare: undefined,
+      });
+      mockToBlob.mockResolvedValue(new Blob(['x'], { type: 'image/png' }));
+
+      vi.spyOn(URL, 'createObjectURL').mockReturnValue('blob:mock-url');
+      vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => {});
+      const clickSpy = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
+
+      renderWithResolvedStats();
+
+      const button = await screen.findByRole('button', { name: /save card/i });
+      fireEvent.click(button);
+
+      await waitFor(() => expect(clickSpy).toHaveBeenCalled());
+      const anchor = clickSpy.mock.instances[0] as HTMLAnchorElement;
+      expect(anchor.download).toBe('test-player-card.png'); // D-04: slugify('Test Player') === 'test-player'
     });
   });
 });

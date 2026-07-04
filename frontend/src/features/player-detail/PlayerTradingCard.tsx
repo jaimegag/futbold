@@ -1,11 +1,15 @@
 import { useState, useRef, useEffect } from 'react';
 import { useQuery } from '@tanstack/react-query';
+import { toBlob } from 'html-to-image';
+import { Share2, Download } from 'lucide-react';
 import { initials } from '@/features/roster/PlayerAvatar';
 import { playerViewApi } from '@/api/playerView';
 import { statsApi } from '@/api/stats';
 import { tournamentsApi } from '@/api/tournaments';
 import { queryKeys } from '@/lib/queryKeys';
+import { slugify } from '@/lib/slugify';
 import { POSITIONS } from '@/types/player';
+import { Button } from '@/components/ui/button';
 import {
   Select,
   SelectTrigger,
@@ -49,6 +53,69 @@ export function PlayerTradingCard({
   const [tab, setTab] = useState<Tab>('all-time');
   const [selectedSeasons, setSelectedSeasons] = useState<string[]>([]);
   const [selectedTournamentIds, setSelectedTournamentIds] = useState<string[]>([]);
+
+  // SHARE-01: card image export (D-01..D-07). cardRef is attached ONLY to the
+  // 357x476 shell div below — the filter row and the export button itself are
+  // structurally outside it, so the exported PNG is the card alone (Pattern 2).
+  const cardRef = useRef<HTMLDivElement>(null);
+  const [exporting, setExporting] = useState(false);
+  const [exportError, setExportError] = useState<string | null>(null);
+
+  // D-02: feature-detect Web Share file support with a placeholder probe File
+  // (the real File isn't known until export time) to decide the button's
+  // label/icon before the user ever clicks.
+  const canShareFiles =
+    typeof navigator !== 'undefined' &&
+    typeof navigator.canShare === 'function' &&
+    navigator.canShare({ files: [new File([], 'probe.png', { type: 'image/png' })] });
+
+  async function handleExport() {
+    if (!cardRef.current) return;
+    setExporting(true);
+    setExportError(null);
+    try {
+      // D-03/61-01 spike-locked: pixelRatio 3, no warm-up call needed for this
+      // card's asset/font profile. cacheBust:true is REQUIRED — without it the
+      // browser's opaque no-cors-cached copies of the Cloudinary background/logo
+      // and R2 photo taint the canvas (61-01-SUMMARY.md).
+      const blob = await toBlob(cardRef.current, {
+        pixelRatio: 3,
+        cacheBust: true,
+        backgroundColor: '#000000',
+      });
+      if (!blob) throw new Error('Export produced no image data');
+
+      const filename = `${slugify(player.name)}-card.png`;
+      const file = new File([blob], filename, { type: 'image/png' });
+
+      if (navigator.canShare?.({ files: [file] })) {
+        try {
+          // D-06: files ONLY — no title/text/url, so a token viewer can never
+          // re-share their own /players/:id?token= access link.
+          await navigator.share({ files: [file] });
+        } catch (err) {
+          if (err instanceof DOMException && err.name === 'AbortError') {
+            // User cancelled the share sheet — not an error (D-07).
+            return;
+          }
+          throw err;
+        }
+      } else {
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a); // Firefox requires the anchor be in the DOM for click() to work reliably
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      }
+    } catch {
+      setExportError("Couldn't export — try again");
+    } finally {
+      setExporting(false);
+    }
+  }
 
   const isControlled = controlledTab !== undefined;
   const activeTab = isControlled ? controlledTab : tab;
@@ -206,6 +273,7 @@ export function PlayerTradingCard({
 
       {/* Card shell — fixed 357x476px, 3-layer absolute-position stack (D-04) */}
       <div
+        ref={cardRef}
         className="relative overflow-hidden flex-shrink-0"
         style={{
           width: '357px',
@@ -512,6 +580,29 @@ export function PlayerTradingCard({
           </div>
         </div>
       </div>
+
+      {/* Export control — DOM sibling AFTER the card shell's closing </div>,
+          structurally excluded from the html-to-image capture (D-01, Pattern 2). */}
+      <Button
+        type="button"
+        variant="outline"
+        size="sm"
+        className="mt-4"
+        disabled={isEmptySelection || isLoading || exporting}
+        onClick={handleExport}
+      >
+        {exporting ? (
+          <span className="h-4 w-4 rounded-full border-2 border-primary border-t-transparent animate-spin" />
+        ) : canShareFiles ? (
+          <Share2 className="h-4 w-4" />
+        ) : (
+          <Download className="h-4 w-4" />
+        )}
+        {exporting ? 'Exporting...' : canShareFiles ? 'Share card' : 'Save card'}
+      </Button>
+      {exportError && (
+        <p className="text-sm text-destructive mt-2">{exportError}</p>
+      )}
     </div>
   );
 }

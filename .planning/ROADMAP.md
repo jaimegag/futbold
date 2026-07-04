@@ -436,7 +436,7 @@ Plans:
 
 **Wave 2** *(blocked on 61-01)*
 
-- [ ] 61-03-PLAN.md — Implement export control in PlayerTradingCard + slugify + full export test suite
+- [x] 61-03-PLAN.md — Implement export control in PlayerTradingCard + slugify + full export test suite
 
 **Wave 3** *(blocked on 61-02 + 61-03)*
 
@@ -523,7 +523,7 @@ Plans:
 | 58 — Table A11Y & Null-Date Sort | 3/3 | ✅ Complete | 2026-06-30 |
 | 59 — CSV Import Hardening | 1/1 | Complete    | 2026-07-02 |
 | 60 — Centralize Frontend Query Keys | 7/7 | Complete    | 2026-07-02 |
-| 61 — Card Image Export | 2/4 | In Progress|  |
+| 61 — Card Image Export | 3/4 | In Progress|  |
 | 62 — Shareable QR Code | 0/0 | Not started | — |
 
 ## Backlog

@@ -14,5 +14,7 @@
     "nyquist_validation": true
   },
   "granularity": "coarse",
-  "branching_strategy": "none"
+  "git": {
+    "branching_strategy": "none"
+  }
 }

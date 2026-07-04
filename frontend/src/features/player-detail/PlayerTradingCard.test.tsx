@@ -337,6 +337,26 @@ describe('PlayerTradingCard', () => {
       return renderCard({ client });
     }
 
+    // Desktop browsers implement canShare({ files }) too, so the component gates the
+    // share sheet behind a touch-primary device — (pointer: coarse). Stub that here
+    // to exercise the mobile share branch (jsdom provides no matchMedia by default,
+    // so without this the component correctly falls through to the download path).
+    function stubTouchDevice() {
+      vi.stubGlobal(
+        'matchMedia',
+        vi.fn((query: string) => ({
+          matches: query.includes('coarse'),
+          media: query,
+          onchange: null,
+          addListener: vi.fn(),
+          removeListener: vi.fn(),
+          addEventListener: vi.fn(),
+          removeEventListener: vi.fn(),
+          dispatchEvent: vi.fn(),
+        })),
+      );
+    }
+
     it('shows "Share card" and calls navigator.share with files only (no title/text/url) when canShare is available', async () => {
       const shareMock = vi.fn().mockResolvedValue(undefined);
       vi.stubGlobal('navigator', {
@@ -344,6 +364,7 @@ describe('PlayerTradingCard', () => {
         canShare: vi.fn(() => true),
         share: shareMock,
       });
+      stubTouchDevice();
       mockToBlob.mockResolvedValue(new Blob(['x'], { type: 'image/png' }));
 
       renderWithResolvedStats();
@@ -431,6 +452,7 @@ describe('PlayerTradingCard', () => {
         canShare: vi.fn(() => true),
         share: shareMock,
       });
+      stubTouchDevice();
       mockToBlob.mockResolvedValue(new Blob(['x'], { type: 'image/png' }));
 
       renderWithResolvedStats();
@@ -449,6 +471,7 @@ describe('PlayerTradingCard', () => {
         ...navigator,
         canShare: vi.fn(() => true),
       });
+      stubTouchDevice();
       mockToBlob.mockRejectedValue(new Error('tainted canvas'));
 
       renderWithResolvedStats();

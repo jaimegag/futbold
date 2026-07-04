@@ -61,12 +61,19 @@ export function PlayerTradingCard({
   const [exporting, setExporting] = useState(false);
   const [exportError, setExportError] = useState<string | null>(null);
 
-  // D-02: feature-detect Web Share file support with a placeholder probe File
-  // (the real File isn't known until export time) to decide the button's
-  // label/icon before the user ever clicks.
+  // D-02: offer the native share sheet ONLY on touch-primary devices (phones/
+  // tablets), where it's the natural affordance. Desktop browsers also implement
+  // navigator.canShare({ files }), but their share sheet has no "save image"
+  // path (verified on macOS in 61-04), so on desktop we fall through to a direct
+  // download. `(pointer: coarse)` is the primary-input signal for a touch device.
+  // The probe File lets us pick the label before the user ever clicks (the real
+  // File isn't known until export time).
   const canShareFiles =
     typeof navigator !== 'undefined' &&
     typeof navigator.canShare === 'function' &&
+    typeof window !== 'undefined' &&
+    typeof window.matchMedia === 'function' &&
+    window.matchMedia('(pointer: coarse)').matches &&
     navigator.canShare({ files: [new File([], 'probe.png', { type: 'image/png' })] });
 
   async function handleExport() {
@@ -88,7 +95,7 @@ export function PlayerTradingCard({
       const filename = `${slugify(player.name)}-card.png`;
       const file = new File([blob], filename, { type: 'image/png' });
 
-      if (navigator.canShare?.({ files: [file] })) {
+      if (canShareFiles && navigator.canShare?.({ files: [file] })) {
         try {
           // D-06: files ONLY — no title/text/url, so a token viewer can never
           // re-share their own /players/:id?token= access link.
@@ -587,7 +594,7 @@ export function PlayerTradingCard({
         type="button"
         variant="outline"
         size="sm"
-        className="mt-4"
+        className="mt-8"
         disabled={isEmptySelection || isLoading || exporting}
         onClick={handleExport}
       >

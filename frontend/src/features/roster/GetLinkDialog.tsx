@@ -1,6 +1,7 @@
 import * as React from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { Copy } from 'lucide-react';
+import { Copy, Download } from 'lucide-react';
+import { QRCodeSVG } from 'qrcode.react';
 import {
   Dialog,
   DialogContent,
@@ -11,6 +12,7 @@ import {
 import { Button } from '@/components/ui/button';
 import { playerViewApi } from '@/api/playerView';
 import { queryKeys } from '@/lib/queryKeys';
+import { slugify } from '@/lib/slugify';
 import type { Player } from '@/types/player';
 
 interface GetLinkDialogProps {
@@ -23,6 +25,12 @@ export function GetLinkDialog({ player, open, onOpenChange }: GetLinkDialogProps
   const queryClient = useQueryClient();
   const [generatedToken, setGeneratedToken] = React.useState<string | null>(null);
   const [confirmRegenerate, setConfirmRegenerate] = React.useState(false);
+  // SHARE-02: client-side QR of the share link (D-01..D-07). qrRef attaches to the
+  // rendered <svg> (QRCodeSVG forwards ref to SVGSVGElement) so the download handler
+  // can serialize it to a PNG. Local state for inline feedback — no server call, no toast.
+  const qrRef = React.useRef<SVGSVGElement>(null);
+  const [qrDownloading, setQrDownloading] = React.useState(false);
+  const [qrError, setQrError] = React.useState<string | null>(null);
 
   const existingTokenQuery = useQuery({
     queryKey: queryKeys.players.token(player?.id as number),
@@ -38,6 +46,8 @@ export function GetLinkDialog({ player, open, onOpenChange }: GetLinkDialogProps
       // Dialog closed — reset everything
       setGeneratedToken(null);
       setConfirmRegenerate(false);
+      setQrError(null);
+      setQrDownloading(false);
     } else if (existingTokenQuery.data?.token) {
       // Dialog opened and server confirms a token exists — pre-populate
       setGeneratedToken(existingTokenQuery.data.token);
@@ -59,6 +69,64 @@ export function GetLinkDialog({ player, open, onOpenChange }: GetLinkDialogProps
 
   const handleCopy = () => {
     if (shareUrl) navigator.clipboard.writeText(shareUrl);
+  };
+
+  // D-02/D-03/D-06: serialize the rendered QR <svg> to a PNG and trigger a browser
+  // download named `{slug}-qr.png`. Fully client-side (XMLSerializer + off-screen
+  // canvas) — success criterion #3: the token never leaves the app, no third-party
+  // QR/image service. Download only, no Web Share (D-02). Local-state inline feedback,
+  // no toast (D-07). The download-trigger tail mirrors Phase 61's handleExport.
+  const handleDownloadQr = async () => {
+    if (!qrRef.current || !player) return;
+    setQrDownloading(true);
+    setQrError(null);
+    let svgUrl: string | null = null;
+    try {
+      const svgData = new XMLSerializer().serializeToString(qrRef.current);
+      const svgBlob = new Blob([svgData], { type: 'image/svg+xml;charset=utf-8' });
+      svgUrl = URL.createObjectURL(svgBlob);
+
+      const img = new Image();
+      await new Promise<void>((resolve, reject) => {
+        img.onload = () => resolve();
+        img.onerror = () => reject(new Error('Failed to rasterize QR SVG'));
+        img.src = svgUrl as string;
+      });
+
+      // Scale beyond the 180px on-screen size for a crisp print asset (D-06 discretion).
+      const scale = 4;
+      const canvas = document.createElement('canvas');
+      canvas.width = 180 * scale;
+      canvas.height = 180 * scale;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) throw new Error('Canvas context unavailable');
+      ctx.fillStyle = '#ffffff'; // D-04: solid white — no transparency artifacts on print
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+
+      const blob: Blob | null = await new Promise((resolve) =>
+        canvas.toBlob(resolve, 'image/png'),
+      );
+      if (!blob) throw new Error('QR download produced no image data');
+
+      const filename = `${slugify(player.name)}-qr.png`;
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a); // Firefox requires the anchor be in the DOM for click() to work reliably
+      a.click();
+      document.body.removeChild(a);
+      // Defer the revoke so the browser can begin the download before the blob URL
+      // is invalidated — a synchronous revoke can truncate the file in some browsers.
+      setTimeout(() => URL.revokeObjectURL(url), 0);
+    } catch (err) {
+      console.error('QR download failed:', err);
+      setQrError("Couldn't download — try again");
+    } finally {
+      if (svgUrl) URL.revokeObjectURL(svgUrl);
+      setQrDownloading(false);
+    }
   };
 
   return (
@@ -129,6 +197,41 @@ export function GetLinkDialog({ player, open, onOpenChange }: GetLinkDialogProps
                   <span className="sr-only">Copy</span>
                 </Button>
               </div>
+
+              {/* SHARE-02: client-side QR of the share link (D-01) — always visible in
+                  the token-exists block only, below the URL+Copy row. Plain black-on-white
+                  (D-04), 180px, ECC-M (D-05). */}
+              <div className="flex flex-col items-start gap-2">
+                <QRCodeSVG
+                  ref={qrRef}
+                  value={shareUrl ?? ''}
+                  size={180}
+                  level="M"
+                  bgColor="#ffffff"
+                  fgColor="#000000"
+                  aria-label={`QR code for ${player?.name ?? 'player'}'s share link`}
+                />
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  disabled={qrDownloading}
+                  onClick={handleDownloadQr}
+                >
+                  {qrDownloading ? (
+                    <span className="h-4 w-4 rounded-full border-2 border-primary border-t-transparent animate-spin" />
+                  ) : (
+                    <Download className="h-4 w-4" />
+                  )}
+                  {qrDownloading ? 'Preparing...' : 'Download QR'}
+                </Button>
+                {qrError && (
+                  <p role="alert" className="text-sm text-destructive">
+                    {qrError}
+                  </p>
+                )}
+              </div>
+
               <Button
                 variant="outline"
                 size="sm"

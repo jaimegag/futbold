@@ -406,6 +406,9 @@ describe('PlayerTradingCard', () => {
       await waitFor(() => expect(clickSpy).toHaveBeenCalled());
       const anchor = clickSpy.mock.instances[0] as HTMLAnchorElement;
       expect(anchor.download).toBe('test-player-card.png'); // D-04: slugify('Test Player') === 'test-player'
+      // Regression: no opaque backgroundColor — an opaque fill paints the transparent
+      // triangles outside the card's rounded corners (they came out black).
+      expect(mockToBlob.mock.calls[0][1]).not.toHaveProperty('backgroundColor');
     });
 
     it('disables the export button while card stats are still loading (D-05)', () => {

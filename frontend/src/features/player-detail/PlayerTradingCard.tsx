@@ -89,10 +89,14 @@ export function PlayerTradingCard({
       // card's asset/font profile. cacheBust:true is REQUIRED — without it the
       // browser's opaque no-cors-cached copies of the Cloudinary background/logo
       // and R2 photo taint the canvas (61-01-SUMMARY.md).
+      // No backgroundColor: the card has 16px rounded corners, so html-to-image
+      // fills the whole canvas rect BEFORE compositing the node — an opaque color
+      // here paints the transparent triangles outside the rounded corners (they
+      // came out black). Leaving it unset keeps those corners transparent so the
+      // rounded, silver-bordered card exports cleanly onto any surface.
       const blob = await toBlob(cardRef.current, {
         pixelRatio: 3,
         cacheBust: true,
-        backgroundColor: '#000000',
       });
       if (!blob) throw new Error('Export produced no image data');
 

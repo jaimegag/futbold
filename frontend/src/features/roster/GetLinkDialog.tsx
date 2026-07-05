@@ -222,13 +222,16 @@ export function GetLinkDialog({ player, open, onOpenChange }: GetLinkDialogProps
 
               {/* SHARE-02: client-side QR of the share link (D-01) — always visible in
                   the token-exists block only, below the URL+Copy row. Plain black-on-white
-                  (D-04), QR_SIZE px, ECC-M (D-05). */}
-              <div className="flex flex-col items-start gap-2">
+                  (D-04), QR_SIZE px, ECC-M (D-05), centered. */}
+              <div className="flex flex-col items-center gap-2">
                 <QRCodeSVG
                   ref={qrRef}
                   value={shareUrl ?? ''}
                   size={QR_SIZE}
                   level="M"
+                  // 4-module quiet zone per the QR spec — without it a printed QR
+                  // (modules touching the edge) can fail to scan on paper.
+                  marginSize={4}
                   bgColor="#ffffff"
                   fgColor="#000000"
                   aria-label={`QR code for ${player?.name ?? 'player'}'s share link`}
@@ -238,6 +241,8 @@ export function GetLinkDialog({ player, open, onOpenChange }: GetLinkDialogProps
                   variant="outline"
                   size="sm"
                   disabled={qrDownloading}
+                  aria-busy={qrDownloading}
+                  aria-live="polite"
                   onClick={handleDownloadQr}
                 >
                   {qrDownloading ? (

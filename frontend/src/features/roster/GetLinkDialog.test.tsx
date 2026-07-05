@@ -10,13 +10,22 @@ import { GetLinkDialog } from './GetLinkDialog';
 vi.mock('qrcode.react', () => ({
   QRCodeSVG: React.forwardRef<
     SVGSVGElement,
-    { value: string; 'aria-label'?: string }
-  >(function MockQRCodeSVG({ value, ...props }, ref) {
+    {
+      value: string;
+      size?: number;
+      level?: string;
+      marginSize?: number;
+      'aria-label'?: string;
+    }
+  >(function MockQRCodeSVG({ value, size, level, marginSize, ...props }, ref) {
     return (
       <svg
         ref={ref}
         data-testid="share-qr"
         data-value={value}
+        data-size={String(size)}
+        data-level={level}
+        data-margin={String(marginSize)}
         aria-label={props['aria-label']}
       />
     );
@@ -103,6 +112,18 @@ describe('SHARE-02: shareable QR code', () => {
     expect(
       await screen.findByRole('button', { name: /download qr/i }),
     ).toBeTruthy();
+  });
+
+  it('renders the QR at 180px, ECC-M, with a 4-module quiet zone (D-05 + scan robustness)', async () => {
+    mockPlayerViewApi.getExistingToken.mockResolvedValue({ token: 'abc123' });
+
+    renderDialog();
+
+    const qr = await screen.findByTestId('share-qr');
+    expect(qr.getAttribute('data-size')).toBe('180');
+    expect(qr.getAttribute('data-level')).toBe('M');
+    // Quiet zone: without a margin a printed QR (modules at the edge) can fail to scan.
+    expect(qr.getAttribute('data-margin')).toBe('4');
   });
 
   it('does NOT render the QR in the no-token (generate) state', async () => {

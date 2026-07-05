@@ -3,7 +3,7 @@ phase: 62-shareable-qr-code
 plan: 01
 completed: 2026-07-05
 status: complete
-requirements: [SHARE-02]
+requirements-completed: [SHARE-02]
 ---
 
 # Plan 62-01 Summary — Install qrcode.react

@@ -15,6 +15,12 @@ import { queryKeys } from '@/lib/queryKeys';
 import { slugify } from '@/lib/slugify';
 import type { Player } from '@/types/player';
 
+// D-05: on-screen QR edge size (px). The download rasterization scales up from this,
+// so the render size and the canvas source dimensions stay in sync from one constant.
+const QR_SIZE = 180;
+// Guard so a QR <svg> that never fires load/error can't leave the button spinning forever.
+const QR_RASTERIZE_TIMEOUT_MS = 10_000;
+
 interface GetLinkDialogProps {
   player: Player | null;
   open: boolean;
@@ -59,6 +65,10 @@ export function GetLinkDialog({ player, open, onOpenChange }: GetLinkDialogProps
     onSuccess: (data) => {
       setGeneratedToken(data.token);
       setConfirmRegenerate(false);
+      // A stale QR-download error/spinner from the previous token must not survive
+      // into the freshly regenerated link's view.
+      setQrError(null);
+      setQrDownloading(false);
       queryClient.invalidateQueries({ queryKey: queryKeys.players.token(player?.id as number) });
     },
   });
@@ -88,16 +98,28 @@ export function GetLinkDialog({ player, open, onOpenChange }: GetLinkDialogProps
 
       const img = new Image();
       await new Promise<void>((resolve, reject) => {
-        img.onload = () => resolve();
-        img.onerror = () => reject(new Error('Failed to rasterize QR SVG'));
+        // Timeout guard: if the <img> never fires load or error, reject so the
+        // finally-block still clears the spinner (WR-02).
+        const timer = setTimeout(
+          () => reject(new Error('QR rasterize timed out')),
+          QR_RASTERIZE_TIMEOUT_MS,
+        );
+        img.onload = () => {
+          clearTimeout(timer);
+          resolve();
+        };
+        img.onerror = () => {
+          clearTimeout(timer);
+          reject(new Error('Failed to rasterize QR SVG'));
+        };
         img.src = svgUrl as string;
       });
 
-      // Scale beyond the 180px on-screen size for a crisp print asset (D-06 discretion).
+      // Scale beyond the on-screen size for a crisp print asset (D-06 discretion).
       const scale = 4;
       const canvas = document.createElement('canvas');
-      canvas.width = 180 * scale;
-      canvas.height = 180 * scale;
+      canvas.width = QR_SIZE * scale;
+      canvas.height = QR_SIZE * scale;
       const ctx = canvas.getContext('2d');
       if (!ctx) throw new Error('Canvas context unavailable');
       ctx.fillStyle = '#ffffff'; // D-04: solid white — no transparency artifacts on print
@@ -200,12 +222,12 @@ export function GetLinkDialog({ player, open, onOpenChange }: GetLinkDialogProps
 
               {/* SHARE-02: client-side QR of the share link (D-01) — always visible in
                   the token-exists block only, below the URL+Copy row. Plain black-on-white
-                  (D-04), 180px, ECC-M (D-05). */}
+                  (D-04), QR_SIZE px, ECC-M (D-05). */}
               <div className="flex flex-col items-start gap-2">
                 <QRCodeSVG
                   ref={qrRef}
                   value={shareUrl ?? ''}
-                  size={180}
+                  size={QR_SIZE}
                   level="M"
                   bgColor="#ffffff"
                   fgColor="#000000"
@@ -235,6 +257,7 @@ export function GetLinkDialog({ player, open, onOpenChange }: GetLinkDialogProps
               <Button
                 variant="outline"
                 size="sm"
+                disabled={qrDownloading}
                 onClick={() => setConfirmRegenerate(true)}
               >
                 Regenerate

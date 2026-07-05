@@ -48,13 +48,18 @@ function renderDialog(player: typeof PLAYER | null = PLAYER) {
   );
 }
 
-// A fake Image whose `src` setter fires onload on the next tick — jsdom does not
-// decode real images, so the handler's `await img.onload` would otherwise hang.
+// A fake Image whose `src` setter fires onload (or onerror when imageBehavior is
+// 'error') on the next tick — jsdom does not decode real images, so the handler's
+// `await img.onload` would otherwise hang.
+let imageBehavior: 'load' | 'error' = 'load';
 class FakeImage {
   onload: (() => void) | null = null;
   onerror: (() => void) | null = null;
   set src(_value: string) {
-    setTimeout(() => this.onload?.(), 0);
+    setTimeout(() => {
+      if (imageBehavior === 'error') this.onerror?.();
+      else this.onload?.();
+    }, 0);
   }
 }
 
@@ -66,6 +71,7 @@ const fakeCtx = {
 
 beforeEach(() => {
   vi.clearAllMocks();
+  imageBehavior = 'load';
   vi.stubGlobal('Image', FakeImage);
   vi.spyOn(URL, 'createObjectURL').mockReturnValue('blob:mock-url');
   vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => {});
@@ -163,5 +169,49 @@ describe('SHARE-02: shareable QR code', () => {
       name: /download qr/i,
     })) as HTMLButtonElement;
     expect(idleButton.disabled).toBe(false);
+  });
+
+  it('surfaces an inline error when the QR <svg> fails to rasterize (img.onerror)', async () => {
+    mockPlayerViewApi.getExistingToken.mockResolvedValue({ token: 'abc123' });
+    imageBehavior = 'error'; // FakeImage fires onerror instead of onload
+
+    renderDialog();
+
+    const button = await screen.findByRole('button', { name: /download qr/i });
+    fireEvent.click(button);
+
+    const errorMsg = await screen.findByText(/couldn't download/i);
+    expect(errorMsg.className).toContain('text-destructive');
+    expect(
+      (
+        (await screen.findByRole('button', {
+          name: /download qr/i,
+        })) as HTMLButtonElement
+      ).disabled,
+    ).toBe(false);
+  });
+
+  it('clears a stale download error after a successful Regenerate (WR-01)', async () => {
+    mockPlayerViewApi.getExistingToken.mockResolvedValue({ token: 'abc123' });
+    mockPlayerViewApi.generateToken.mockResolvedValue({ token: 'xyz789' });
+    vi.spyOn(HTMLCanvasElement.prototype, 'toBlob').mockImplementation(function (
+      cb: BlobCallback,
+    ) {
+      cb(null); // force a download failure to surface the inline error
+    });
+
+    renderDialog();
+
+    // Trigger and confirm the download error.
+    fireEvent.click(await screen.findByRole('button', { name: /download qr/i }));
+    await screen.findByText(/couldn't download/i);
+
+    // Regenerate the link — the stale error must not survive.
+    fireEvent.click(screen.getByRole('button', { name: /^regenerate$/i }));
+    fireEvent.click(await screen.findByRole('button', { name: /yes, regenerate/i }));
+
+    await waitFor(() =>
+      expect(screen.queryByText(/couldn't download/i)).toBeNull(),
+    );
   });
 });

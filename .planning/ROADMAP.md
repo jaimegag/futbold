@@ -461,7 +461,7 @@ Plans:
 Plans:
 **Wave 1** *(package legitimacy gate — not autonomous)*
 
-- [ ] 62-01-PLAN.md — Verify qrcode.react legitimacy (blocking-human checkpoint) + install the pinned dependency
+- [x] 62-01-PLAN.md — Verify qrcode.react legitimacy (blocking-human checkpoint) + install the pinned dependency
 
 **Wave 2** *(blocked on 62-01)*
 
@@ -535,7 +535,7 @@ Plans:
 | 59 — CSV Import Hardening | 1/1 | Complete    | 2026-07-02 |
 | 60 — Centralize Frontend Query Keys | 7/7 | Complete    | 2026-07-02 |
 | 61 — Card Image Export | 4/4 | Complete    | 2026-07-05 |
-| 62 — Shareable QR Code | 0/2 | Not started | — |
+| 62 — Shareable QR Code | 1/2 | In Progress|  |
 
 ## Backlog
 

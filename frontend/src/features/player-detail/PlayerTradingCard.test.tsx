@@ -406,9 +406,13 @@ describe('PlayerTradingCard', () => {
       await waitFor(() => expect(clickSpy).toHaveBeenCalled());
       const anchor = clickSpy.mock.instances[0] as HTMLAnchorElement;
       expect(anchor.download).toBe('test-player-card.png'); // D-04: slugify('Test Player') === 'test-player'
-      // Regression: no opaque backgroundColor — an opaque fill paints the transparent
-      // triangles outside the card's rounded corners (they came out black).
-      expect(mockToBlob.mock.calls[0][1]).not.toHaveProperty('backgroundColor');
+      // Regression: the rounded corners must export transparent. An opaque
+      // backgroundColor painted them black; the drop shadow (not stripped) then
+      // showed through as grey. So the export must have no backgroundColor AND
+      // strip the box-shadow on the cloned node.
+      const exportOpts = mockToBlob.mock.calls[0][1];
+      expect(exportOpts).not.toHaveProperty('backgroundColor');
+      expect(exportOpts.style).toMatchObject({ boxShadow: 'none' });
     });
 
     it('disables the export button while card stats are still loading (D-05)', () => {

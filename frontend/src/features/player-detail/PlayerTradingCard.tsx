@@ -115,9 +115,14 @@ export function PlayerTradingCard({
         document.body.appendChild(a); // Firefox requires the anchor be in the DOM for click() to work reliably
         a.click();
         document.body.removeChild(a);
-        URL.revokeObjectURL(url);
+        // Defer the revoke so the browser can begin the download before the blob
+        // URL is invalidated — a synchronous revoke can truncate the file in some browsers.
+        setTimeout(() => URL.revokeObjectURL(url), 0);
       }
-    } catch {
+    } catch (err) {
+      // Distinct failures (tainted canvas, null blob, non-abort share rejection) all
+      // surface the same user message; log the real error so prod has a debugging signal.
+      console.error('Card export failed:', err);
       setExportError("Couldn't export — try again");
     } finally {
       setExporting(false);

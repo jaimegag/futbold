@@ -1,8 +1,8 @@
 ---
 phase: 62-shareable-qr-code
 verified: 2026-07-05T20:10:00Z
-status: human_needed
-score: 9/9 must-haves verified (automated); 1 success criterion requires physical-device human verification
+status: passed
+score: 9/9 automated must-haves verified; the physical-device QR-scan round-trip (success criterion #2) was confirmed by human UAT (62-UAT.md, test 2 pass, 2026-07-05)
 overrides_applied: 0
 human_verification:
   - test: "Open the Get Link dialog for a player with an existing token, scan the rendered QR with a phone camera / QR scanner app, and confirm it opens the player's token view at /players/:id?token=... in a mobile browser."

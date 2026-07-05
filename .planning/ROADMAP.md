@@ -349,7 +349,7 @@ See `.planning/milestones/v3.3-ROADMAP.md` for full phase details and `.planning
 - [x] **Phase 59: CSV Import Hardening** — Malformed/edited CSV returns a descriptive 400 (never a raw 500), with friendly numeric-cell messages (completed 2026-07-02)
 - [x] **Phase 60: Centralize Frontend Query Keys** — Single `queryKeys` factory; no raw-literal cache-key duplicates (completed 2026-07-02)
 - [x] **Phase 61: Card Image Export** — Download a player's trading card as an image (card only), mobile share where supported (desktop + mobile Web Share verified on prod 2026-07-05) (completed 2026-07-05)
-- [ ] **Phase 62: Shareable QR Code** — QR code of the existing player share link on the Get-Link surface
+- [x] **Phase 62: Shareable QR Code** — QR code of the existing player share link on the Get-Link surface (completed 2026-07-05)
 
 ## Phase Details
 
@@ -465,7 +465,7 @@ Plans:
 
 **Wave 2** *(blocked on 62-01)*
 
-- [ ] 62-02-PLAN.md — Add client-side QR render + Download-QR (`{slug}-qr.png`) to GetLinkDialog + test suite + frontend gate
+- [x] 62-02-PLAN.md — Add client-side QR render + Download-QR (`{slug}-qr.png`) to GetLinkDialog + test suite + frontend gate
 
 ---
 
@@ -535,7 +535,7 @@ Plans:
 | 59 — CSV Import Hardening | 1/1 | Complete    | 2026-07-02 |
 | 60 — Centralize Frontend Query Keys | 7/7 | Complete    | 2026-07-02 |
 | 61 — Card Image Export | 4/4 | Complete    | 2026-07-05 |
-| 62 — Shareable QR Code | 1/2 | In Progress|  |
+| 62 — Shareable QR Code | 2/2 | Complete   | 2026-07-05 |
 
 ## Backlog
 

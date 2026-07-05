@@ -25,4 +25,12 @@ describe('slugify', () => {
   it('falls back to "player" for an all-symbol name', () => {
     expect(slugify('!!!###')).toBe('player');
   });
+
+  it('falls back to "player" for whitespace-only input', () => {
+    expect(slugify('   ')).toBe('player');
+  });
+
+  it('falls back to "player" for a name with no ASCII-representable characters', () => {
+    expect(slugify('日本語')).toBe('player');
+  });
 });

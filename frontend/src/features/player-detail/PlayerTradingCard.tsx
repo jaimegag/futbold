@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect } from 'react';
+import { useState, useRef, useEffect, useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { toBlob } from 'html-to-image';
 import { Share2, Download } from 'lucide-react';
@@ -67,14 +67,18 @@ export function PlayerTradingCard({
   // path (verified on macOS in 61-04), so on desktop we fall through to a direct
   // download. `(pointer: coarse)` is the primary-input signal for a touch device.
   // The probe File lets us pick the label before the user ever clicks (the real
-  // File isn't known until export time).
-  const canShareFiles =
-    typeof navigator !== 'undefined' &&
-    typeof navigator.canShare === 'function' &&
-    typeof window !== 'undefined' &&
-    typeof window.matchMedia === 'function' &&
-    window.matchMedia('(pointer: coarse)').matches &&
-    navigator.canShare({ files: [new File([], 'probe.png', { type: 'image/png' })] });
+  // File isn't known until export time). Memoized — device share capability and
+  // primary-pointer type don't change within a session, so it need only run once.
+  const canShareFiles = useMemo(
+    () =>
+      typeof navigator !== 'undefined' &&
+      typeof navigator.canShare === 'function' &&
+      typeof window !== 'undefined' &&
+      typeof window.matchMedia === 'function' &&
+      window.matchMedia('(pointer: coarse)').matches &&
+      navigator.canShare({ files: [new File([], 'probe.png', { type: 'image/png' })] }),
+    [],
+  );
 
   async function handleExport() {
     if (!cardRef.current) return;
@@ -600,6 +604,7 @@ export function PlayerTradingCard({
         variant="outline"
         size="sm"
         className="mt-8"
+        aria-live="polite"
         disabled={isEmptySelection || isLoading || exporting}
         onClick={handleExport}
       >
@@ -613,7 +618,7 @@ export function PlayerTradingCard({
         {exporting ? 'Exporting...' : canShareFiles ? 'Share card' : 'Save card'}
       </Button>
       {exportError && (
-        <p className="text-sm text-destructive mt-2">{exportError}</p>
+        <p role="alert" className="text-sm text-destructive mt-2">{exportError}</p>
       )}
     </div>
   );

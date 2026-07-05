@@ -456,6 +456,17 @@ Plans:
 
 **UI hint**: yes
 
+**Plans**: 2 plans in 2 waves
+
+Plans:
+**Wave 1** *(package legitimacy gate — not autonomous)*
+
+- [ ] 62-01-PLAN.md — Verify qrcode.react legitimacy (blocking-human checkpoint) + install the pinned dependency
+
+**Wave 2** *(blocked on 62-01)*
+
+- [ ] 62-02-PLAN.md — Add client-side QR render + Download-QR (`{slug}-qr.png`) to GetLinkDialog + test suite + frontend gate
+
 ---
 
 ## Progress
@@ -524,7 +535,7 @@ Plans:
 | 59 — CSV Import Hardening | 1/1 | Complete    | 2026-07-02 |
 | 60 — Centralize Frontend Query Keys | 7/7 | Complete    | 2026-07-02 |
 | 61 — Card Image Export | 4/4 | Complete    | 2026-07-05 |
-| 62 — Shareable QR Code | 0/0 | Not started | — |
+| 62 — Shareable QR Code | 0/2 | Not started | — |
 
 ## Backlog
 

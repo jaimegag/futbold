@@ -27,10 +27,10 @@ See: .planning/PROJECT.md (updated 2026-07-01 after v3.3)
 
 ## Current Position
 
-Phase: 61 (card-image-export) — EXECUTING
+Phase: 61 (card-image-export) — VERIFICATION COMPLETE (desktop); mobile share deferred to post-deploy
 Plan: 4 of 4
-Status: Executing Phase 61
-Last activity: 2026-07-04 -- Completed 61-03-PLAN.md (card export implementation: slugify helper, cardRef-scoped html-to-image capture at pixelRatio 3 + cacheBust:true, adaptive Share/Save button in PlayerTradingCard, 9 new unit tests, full frontend gate green)
+Status: Phase 61 desktop surfaces verified; mobile Web Share sheet check deferred (see Deferred Items)
+Last activity: 2026-07-04 -- Completed 61-04-PLAN.md (end-to-end real-device verification: desktop manager+token export PASS against real R2/Cloudinary assets, D-05 edge states PASS, desktop Web Share false-positive found and fixed live in e9b8a95; mobile share sheet check deferred to post-deploy)
 
 ## Open Blockers
 
@@ -46,6 +46,7 @@ Items acknowledged and deferred at milestone close on 2026-07-01:
 |----------|------|--------|
 | uat_gap | Phase 58 UAT Test 3 — /matches null-date rows sort last | blocked (not manually testable: dateless match not creatable via manual UI; covered by MatchTable.test.tsx synthetic null-date row) |
 | uat_gap | Phase 58 UAT Test 5 — detail pages tolerate a missing date | blocked (same prerequisite; WR-01 null guards covered by type-check + build) |
+| uat_gap | Phase 61 mobile Web Share sheet verification (files-only, real device) | deferred — pending prod deploy; HTTPS + prod-origin R2 CORS required; files-only logic unit-tested |
 
 Both blocked UAT scenarios have 0 pending work — a dateless match arrives only via the CSV/external-match import path, not the manual create form. Automated tests cover the null-last ordering and null-date rendering. The associated CSV-import 500 was resolved in commit e106692.
 

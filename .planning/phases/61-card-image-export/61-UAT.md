@@ -1,5 +1,5 @@
 ---
-status: partial
+status: complete
 phase: 61-card-image-export
 source:
   - 61-01-SUMMARY.md
@@ -30,18 +30,17 @@ result: pass
 
 ### 4. Mobile Web Share sheet (files-only)
 expected: On a supported mobile browser (iOS Safari / Android Chrome) against the deployed prod app, the control reads "Share card" with a share icon; tapping it opens the native share sheet with the card image attached and NO URL or text in the payload (D-06). Requires a prod HTTPS deploy + prod-origin R2 CORS.
-result: blocked
-blocked_by: release-build
-reason: "User: blocked — requires a prod HTTPS deploy + prod-origin R2 CORS; cannot be tested locally. Deferred to post-deploy (also tracked in STATE.md Deferred Items)."
+result: pass
+reason: "Verified on prod after deploy: mobile share sheet works as intended (files-only image payload, no URL/text)."
 
 ## Summary
 
 total: 4
-passed: 3
+passed: 4
 issues: 0
 pending: 0
 skipped: 0
-blocked: 1
+blocked: 0
 
 ## Gaps
 

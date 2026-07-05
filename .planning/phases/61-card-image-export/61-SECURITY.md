@@ -38,7 +38,7 @@ created: 2026-07-04
 | T-61-03b | Tampering / Input Validation | filename from `player.name` | mitigate | `slugify()` restricts to `[a-z0-9-]` + `'player'` fallback, used for both download attr and File name | closed |
 | T-61-03c | DoS (client) | tainted canvas / render failure | mitigate | `handleExport` try/catch -> inline error; `finally` clears spinner | closed |
 | T-61-03d | Information Disclosure | unbounded pixelRatio | mitigate | Fixed `pixelRatio: 3`, no reference to `window.devicePixelRatio` anywhere in the file | closed |
-| T-61-04a | Information Disclosure | real Web Share payload | mitigate | Desktop files-only download path real-device verified; **mobile share-sheet half deferred to post-deploy** (tracked, not lost) | closed (desktop) / deferred (mobile) |
+| T-61-04a | Information Disclosure | real Web Share payload | mitigate | Desktop files-only download path real-device verified; **mobile share-sheet half now verified on prod (2026-07-05): native sheet receives a files-only image payload, no URL/text** | closed (desktop + mobile) |
 | T-61-04b | Information Disclosure | real canvas taint vs R2 | mitigate | Desktop export against real R2 + Cloudinary assets verified zero taint (61-04) | closed |
 
 *Status: open · closed*

@@ -1,9 +1,10 @@
 ---
 phase: 61-card-image-export
-verified: 2026-07-04T22:45:00Z
-status: human_needed
-score: 5/5 must-haves code-verified (4 fully closed, 1 desktop-closed/mobile-deferred)
+verified: 2026-07-05T03:20:00Z
+status: verified
+score: 5/5 must-haves verified (all closed; mobile Web Share confirmed on prod 2026-07-05)
 overrides_applied: 0
+human_verification_resolved: "2026-07-05 — mobile Web Share sheet verified on the deployed prod app: native share sheet appears with the card image as a files-only payload (no URL/text, D-06). Closes UAT test 4 and the mobile half of T-61-04a."
 human_verification:
   - test: "Open the deployed app on a real mobile browser (iOS Safari and/or Android Chrome) on a player's Card view (both manager and token-viewer contexts), tap the export control, and confirm the native OS share sheet appears with the rasterized card image attached."
     expected: "Control reads 'Share card' with a share icon (touch-primary device); native OS share sheet opens; the only attached payload is the image file (no title, no text, no URL — verifies D-06 in the real browser, not just jsdom); dismissing/cancelling the sheet produces no visible error (AbortError swallowed)."

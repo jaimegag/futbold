@@ -2,9 +2,9 @@
 gsd_state_version: 1.0
 milestone: v3.4
 milestone_name: Tech Debt & Sharing Explorations
-status: verifying
-stopped_at: Completed 61-04-PLAN.md
-last_updated: "2026-07-05T02:31:41.121Z"
+status: ready_to_plan
+stopped_at: Phase 61 complete (4/4) — ready to discuss Phase 62
+last_updated: 2026-07-05T03:23:28.752Z
 last_activity: "2026-07-04 -- Completed 61-04-PLAN.md (end-to-end real-device verification: desktop manager+token export PASS against real R2/Cloudinary assets, D-05 edge states PASS, desktop Web Share false-positive found and fixed live in e9b8a95; mobile share sheet check deferred to post-deploy)"
 progress:
   total_phases: 4
@@ -21,16 +21,16 @@ progress:
 See: .planning/PROJECT.md (updated 2026-07-01 after v3.3)
 
 **Core value:** A manager can run their entire team — roster to results — in one place, with stats flowing in automatically from SubTime CSV exports and available to players without extra work.
-**Current focus:** Phase 61 — card-image-export
+**Current focus:** Phase 62 — shareable qr code
 
 ---
 
 ## Current Position
 
-Phase: 61 (card-image-export) — ALL PLANS COMPLETE; desktop verified, mobile share deferred to post-deploy
-Plan: 4 of 4
-Status: Ready for UAT/verification — mobile Web Share sheet check remains open (see Deferred Items)
-Last activity: 2026-07-04 -- Completed 61-04-PLAN.md (end-to-end real-device verification: desktop manager+token export PASS against real R2/Cloudinary assets, D-05 edge states PASS, desktop Web Share false-positive found and fixed live in e9b8a95; mobile share sheet check deferred to post-deploy)
+Phase: 62
+Plan: Not started
+Status: Ready to plan
+Last activity: 2026-07-05
 
 ## Open Blockers
 
@@ -46,7 +46,7 @@ Items acknowledged and deferred at milestone close on 2026-07-01:
 |----------|------|--------|
 | uat_gap | Phase 58 UAT Test 3 — /matches null-date rows sort last | blocked (not manually testable: dateless match not creatable via manual UI; covered by MatchTable.test.tsx synthetic null-date row) |
 | uat_gap | Phase 58 UAT Test 5 — detail pages tolerate a missing date | blocked (same prerequisite; WR-01 null guards covered by type-check + build) |
-| uat_gap | Phase 61 mobile Web Share sheet verification (files-only, real device) | deferred — pending prod deploy; HTTPS + prod-origin R2 CORS required; files-only logic unit-tested |
+| uat_gap | Phase 61 mobile Web Share sheet verification (files-only, real device) | ✅ resolved 2026-07-05 — verified on prod after deploy: native share sheet receives a files-only image payload (no URL/text, D-06). UAT test 4 pass. |
 
 Both blocked UAT scenarios have 0 pending work — a dateless match arrives only via the CSV/external-match import path, not the manual create form. Automated tests cover the null-last ordering and null-date rendering. The associated CSV-import 500 was resolved in commit e106692.
 

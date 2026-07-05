@@ -17,7 +17,7 @@
 ### Sharing & Export
 
 - [x] **SHARE-01**: A user (manager or token viewer) can download a player's trading card as an image file containing all the card's data, capturing only the card itself (no surrounding nav/filter chrome). On supported mobile browsers the native share sheet is offered; download is the fallback. Client-side render (`html-to-image`); the frosted stats panel exports as a flat tinted strip (accepted); requires a Cloudflare R2 bucket CORS policy so cross-origin card images don't taint the canvas.
-- [ ] **SHARE-02**: The player-link ("Get Link") surface displays a QR code encoding the existing `/players/:id?token=` URL, so the link can be shared or printed (e.g. on a team sheet) without manually copying the long URL. Client-side QR of the existing URL — no shortener, no backend, token never leaves the app.
+- [x] **SHARE-02**: The player-link ("Get Link") surface displays a QR code encoding the existing `/players/:id?token=` URL, so the link can be shared or printed (e.g. on a team sheet) without manually copying the long URL. Client-side QR of the existing URL — no shortener, no backend, token never leaves the app.
 
 ## Future Requirements
 
@@ -55,7 +55,7 @@ Which phases cover which requirements. Filled during roadmap creation.
 | IMPT-12 | Phase 59 | Complete |
 | DX-01 | Phase 60 | Complete |
 | SHARE-01 | Phase 61 | Complete |
-| SHARE-02 | Phase 62 | Pending |
+| SHARE-02 | Phase 62 | Complete |
 
 **Coverage:**
 - v3.4 requirements: 5 total

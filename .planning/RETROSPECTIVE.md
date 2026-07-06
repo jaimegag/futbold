@@ -4,6 +4,43 @@ Living retrospective — one section per milestone, cross-milestone trends at bo
 
 ---
 
+## Milestone: v3.4 — Tech Debt & Sharing Explorations
+
+**Shipped:** 2026-07-05
+**Phases:** 4 (59–62) | **Plans:** 14
+
+### What Was Built
+- Phase 59: `CsvParser` guard-then-parse + `parseIntOrThrow` closes every raw-500 path (score/sub/numeric-cell) → descriptive 400. (IMPT-11, IMPT-12)
+- Phase 60: hierarchical `queryKeys` factory as the single source for all 22 cache-key paths, 28 parity tests, ESLint guardrail banning raw array-literal keys. (DX-01)
+- Phase 61: client-side `html-to-image` card export (card-only, `pixelRatio: 3`, `cacheBust: true`), shared `slugify`, adaptive mobile-share/desktop-download; scoped prod R2 CORS. (SHARE-01)
+- Phase 62: fully client-side share-link QR (`qrcode.react`, 180px, ECC-M, 4-module quiet zone) + Download-QR PNG; token never leaves the browser. (SHARE-02)
+
+### What Worked
+- The milestone-audit integration checker traced each requirement end-to-end in code (CSV 400 chain parser→service→handler→frontend; queryKeys factory adoption by the later Phase 62; shared `slugify` across both share features) rather than existence-checking — high-confidence "5/5 wired, 3/3 flows" verdict.
+- Running `/gsd-ui-review` on the tiny QR surface caught a genuine **functional** bug (zero quiet zone → printed QR can fail to scan), not just aesthetics — worth running even for small UI.
+- The exploratory short-URL item resolved cleanly to **declined** (research showed shortening solves a non-problem; QR covers the real need) — the "research → go/no-go" milestone framing worked.
+
+### What Was Inefficient
+- `gsd-sdk query commit --files` failed with a `pathspec did not match` error on **every** commit that included a new/untracked file (CONTEXT/PLAN/SUMMARY/SECURITY/audit docs) — fell back to plain `git add && git commit` throughout. New recurring friction (memory: `gsd_commit_helper_untracked_files`).
+- The premature phase-complete anti-pattern recurred: `roadmap.update-plan-progress ... complete` rolled the ROADMAP phase checkbox to `[x]` before verification ran; had to revert and re-mark only after UAT + secure-phase passed.
+- `milestone.complete` again extracted noisy accomplishments (mid-summary fragments like "Task 1 —", "1. [Rule 3 - Blocking issue]") — MILESTONES.md entry rewritten by hand (same failure in v3.1/v3.3 retros; still unreliable).
+- The 62 summaries used a non-canonical `requirements:` frontmatter field instead of `requirements-completed:`, which would have false-flagged SHARE-02 "partial" in the audit — fixed during the audit.
+
+### Patterns Established
+- **Rounded-card image export** needs BOTH a transparent background AND `style: { boxShadow: 'none' }` on the html-to-image clone — an opaque bg paints the corner triangles black, and the drop shadow then bleeds through transparent corners (light-top/dark-bottom grey). Discovered post-UAT from a user report.
+- **Client-side QR** = `qrcode.react` SVG mode + `XMLSerializer` → off-screen canvas → PNG; always set a `marginSize` (quiet zone) for print scannability.
+- The plan decision-coverage gate only scans plan front-matter (`truths`/`must_haves`), so `D-NN` ids must be cited there (recurring, per memory).
+
+### Key Lessons
+- Export-fidelity edge cases (rounded corners + drop shadow) aren't caught by jsdom unit tests — they surfaced only from a user viewing the real PNG. Real-artifact eyeballing remains necessary for canvas/image features.
+- UI review earns its keep on functional-adjacent visual defects (quiet zone), not just brand polish.
+
+### Cost Observations
+- Model mix: planner opus, executor/checker/verifier/auditor/reviewer sonnet.
+- 4 phases, 14 plans; two pure-frontend (60, 62), one full-stack-ish frontend+infra (61), one backend (59). Single long session for Phases 61 (prior) + 62 + milestone close.
+
+---
+
 ## Milestone: v3.3 — Player View Fixes & Polish
 
 **Shipped:** 2026-07-01

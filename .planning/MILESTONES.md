@@ -1,5 +1,26 @@
 # Milestones
 
+## v3.4 Tech Debt & Sharing Explorations (Shipped: 2026-07-05)
+
+**Phases completed:** 4 phases (59–62), 14 plans, 20 tasks
+
+**Delivered:** Closed the remaining CSV raw-500 paths, eliminated a whole class of query-cache drift by centralizing every TanStack Query key, and shipped two client-side sharing features on the player surfaces — a downloadable trading-card image and a scannable QR of the player share link.
+
+**Key accomplishments:**
+
+- **CSV import hardening** (Phase 59 — IMPT-11, IMPT-12): every malformed/hand-edited CSV path that previously threw a raw 500 (missing/garbled `Score:`, a `Sub:` line without ` IN `, and every numeric-cell `parseInt`) now returns a descriptive HTTP 400 via a guard-then-parse + `parseIntOrThrow` pattern mirroring the v3.3 date-parse hardening; 6 new `CsvParserTest` cases.
+- **Centralized query keys** (Phase 60 — DX-01): a hierarchical `queryKeys` factory is the single source of truth for all 22 cache-key access paths (players/matches/tournaments/stats/imports), with 28 parity tests proving byte-identical fidelity to the old raw arrays, and an ESLint `no-restricted-syntax` guardrail that permanently bans raw array-literal query keys outside the factory — closing the drift class that once broke CI.
+- **Card image export** (Phase 61 — SHARE-01): a `cardRef`-scoped `html-to-image` capture (locked `pixelRatio: 3` + `cacheBust: true`) with a shared `slugify` helper and an adaptive Share/Save control on `PlayerTradingCard`; verified on real prod Cloudinary/R2 assets with zero canvas taint (mobile Web Share confirmed post-deploy). A scoped R2 CORS policy on the prod `futbold-photos` bucket was verified live.
+- **Shareable QR code** (Phase 62 — SHARE-02): the Get Link dialog renders a fully client-side QR (`qrcode.react`, 180px, ECC-M, 4-module quiet zone) of the exact `/players/:id?token=` URL with a Download-QR PNG, generated in-browser with zero network egress of the token; passed conversational UAT (incl. a physical device scan), a security review (threats_open: 0), and a UI audit (21/24, findings applied).
+
+**Quality gates:** all 4 phases verified goal-backward; Phase 62 additionally UAT'd (4/4), threat-secured (0 open), and UI-audited. Milestone audit **passed** — 5/5 requirements satisfied, 5/5 cross-phase integration seams wired, 3/3 E2E flows intact. Frontend `lint + 144 tests + build` and backend `mvn -B test` green.
+
+**Post-completion fix:** the card-export PNG showed black/grey corners outside the rounded silver border (opaque export background + captured drop shadow); resolved by exporting with a transparent background and a shadow-stripped clone (commits `20e9459`, `86fd3c2`), with regression tests.
+
+**Audit:** milestones/v3.4-MILESTONE-AUDIT.md — passed.
+
+---
+
 ## v3.3 Player View Fixes & Polish (Shipped: 2026-07-01)
 
 **Phases completed:** 3 phases (56–58), 7 plans

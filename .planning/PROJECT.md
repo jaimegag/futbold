@@ -10,7 +10,20 @@ A web application for a soccer team manager/coach to organize their team — man
 
 A manager can run their entire team — roster to results — in one place, with stats flowing in automatically from SubTime CSV exports and available to players without extra work.
 
-## Last Milestone: v3.3 Player View Fixes & Polish — ✅ SHIPPED 2026-07-01
+## Last Milestone: v3.4 Tech Debt & Sharing Explorations — ✅ SHIPPED 2026-07-05
+
+**Goal (delivered):** Paid down the CSV/query-key tech debt from the v3.3 review and shipped two client-side player-sharing features — a downloadable trading-card image and a scannable QR of the player share link. (The exploratory short-URL idea was researched and **declined** — shortening solves a non-problem; the QR serves the real share/print need with zero backend.)
+
+**Delivered:**
+- **CSV import hardening (IMPT-11, IMPT-12)** — every malformed/edited CSV path that once threw a raw 500 (missing/garbled `Score:`, a `Sub:` line without ` IN `, non-numeric numeric cells) now returns a descriptive HTTP 400 via guard-then-parse + `parseIntOrThrow` — Phase 59
+- **Centralized query keys (DX-01)** — a hierarchical `queryKeys` factory is the single source for all 22 cache-key paths, with 28 parity tests and an ESLint guardrail banning raw array-literal keys — killing the drift class that once broke CI — Phase 60
+- **Card image export (SHARE-01)** — client-side `html-to-image` capture of the card only (`pixelRatio: 3`, `cacheBust: true`), shared `slugify`, adaptive mobile-share/desktop-download; scoped prod R2 CORS verified. Post-ship fix: transparent corners (drop opaque bg + strip shadow on export) — Phase 61
+- **Shareable QR code (SHARE-02)** — the Get Link dialog renders a fully client-side QR (`qrcode.react`, 180px, ECC-M, 4-module quiet zone) of the exact `/players/:id?token=` URL + a Download-QR PNG; token never leaves the browser — Phase 62
+
+**Quality gates:** all 4 phases goal-backward verified; Phase 62 also UAT'd (4/4, incl. physical scan), threat-secured (`threats_open: 0`), and UI-audited (21/24). Milestone audit **passed** — 5/5 requirements, 5/5 integration seams, 3/3 E2E flows. Frontend `lint + 144 tests + build` and backend `mvn -B test` green.
+
+<details>
+<summary>v3.3 Player View Fixes & Polish — ✅ SHIPPED 2026-07-01</summary>
 
 **Goal (delivered):** Fixed the token-viewer card-view login bounce, made the player view's Stats⇄Card switch an explicit Card-first toggle with Match History on its own control, and cleared the tracked a11y/sort/penalty-notation backlog.
 
@@ -20,6 +33,8 @@ A manager can run their entire team — roster to results — in one place, with
 - **Table a11y & null-date sort (A11Y-01, SORT-01)** — a shared `SortableHeader` (button-in-`th` + `aria-sort`) makes sortable headers Tab-focusable and Enter/Space-operable across the Match, Tournament, Player, and Aggregate-stats tables; null/missing-date rows sort deterministically last on /matches and /tournaments regardless of direction — Phase 58
 
 **Quality gates:** all 3 phases goal-backward verified and UAT'd; milestone audit passed (6/6 requirements) after closing the A11Y-01 stats-table gap (commit e05ebd8). Frontend lint+test+build (93 tests) and backend `mvn -B test` green throughout. Two Phase 58 UAT scenarios deferred (blocked — a dateless match isn't creatable via the manual UI; covered by automated tests).
+
+</details>
 
 <details>
 <summary>v3.2 Frontend Fixes — Auth Redirect & Penalty Display — ✅ SHIPPED 2026-06-27</summary>
@@ -35,20 +50,9 @@ A manager can run their entire team — roster to results — in one place, with
 
 </details>
 
-## Current Milestone: v3.4 Tech Debt & Sharing Explorations
+## Next Milestone
 
-**Goal:** Pay down the tech debt surfaced by the v3.3 pre-milestone Opus review, and evaluate two sharing/export ideas with research to decide build-vs-defer before committing to implementation.
-
-**Target work:**
-- **Tech debt (committed to build):**
-  - CSV import 500-hardening — guard the score & sub parses so a malformed/edited CSV returns a 400, not a raw 500 (backlog 999.1)
-  - Centralize frontend query keys into a single-source factory to kill the constant-vs-literal drift bug class (backlog 999.2)
-  - Friendlier CSV numeric parse error message (backlog 999.3)
-- **Exploratory (research → go/no-go, build only if worth it):**
-  - Downloadable card images — export a player card with all data as an image; evaluate in-app rendering vs. relying on native desktop/mobile screenshot
-  - Short player share URLs — a shorter form of `/players/:id?token=`; evaluate an in-app short-code/redirect vs. an external URL-shortener service
-
-**Key context:** The two exploratory items are "should we build this at all" questions — the milestone commits to producing a researched recommendation on each, and building only if the payoff justifies the complexity.
+_Not yet defined. Run `/gsd-new-milestone` to scope v3.5+ (questioning → research → requirements → roadmap)._
 
 ## Requirements
 
@@ -147,15 +151,15 @@ A manager can run their entire team — roster to results — in one place, with
 - ✓ `MatchHistoryTab` renders penalty scores in the shared `formatMatchScore` notation (`2 (4) : 2 (3)`); non-penalty matches unchanged — v3.3 Phase 57 (CUP-07)
 - ✓ Sortable table headers are keyboard-operable (Tab-focusable, Enter/Space toggles sort) and expose `aria-sort`, via a shared `SortableHeader` (button-in-th) across Match/Tournament/Player/Aggregate-stats tables — v3.3 Phase 58 (A11Y-01)
 - ✓ `/matches` and `/tournaments` tables order rows with missing dates deterministically (nulls last in both sort directions) — v3.3 Phase 58 (SORT-01)
+- ✓ A malformed/edited CSV that breaks the score parse or the sub ` IN ` parse returns a descriptive HTTP 400, never a raw 500 — v3.4 Phase 59 (IMPT-11)
+- ✓ A non-numeric value in a numeric CSV cell yields a friendly, user-facing error message, not the raw Java parse string — v3.4 Phase 59 (IMPT-12)
+- ✓ All TanStack Query cache keys derive from a single `queryKeys` factory; an ESLint guardrail bans raw array-literal keys, so a key change can't silently desync invalidations — v3.4 Phase 60 (DX-01)
+- ✓ A user can download a player's trading card as a card-only image (client-side `html-to-image`); mobile native share where supported, desktop download fallback — v3.4 Phase 61 (SHARE-01)
+- ✓ The Get Link surface shows a fully client-side QR of the existing `/players/:id?token=` URL with a Download-QR PNG; token never leaves the app — v3.4 Phase 62 (SHARE-02)
 
 ### Active
 
-**v3.4 — Tech Debt & Sharing Explorations** (REQ-IDs finalized in REQUIREMENTS.md):
-- [ ] CSV import returns a 400 (not a raw 500) for a malformed/edited CSV that breaks the score or sub parse — v3.4 (backlog 999.1)
-- [ ] Frontend query keys have a single source of truth (central factory); no raw-literal duplicates of a keyed cache entry — v3.4 (backlog 999.2)
-- [ ] A non-numeric CSV cell yields a friendly, user-facing error message rather than the raw Java parse string — v3.4 (backlog 999.3)
-- [ ] **Evaluate & decide (build/defer):** downloadable card-as-image export vs. relying on native screenshot — v3.4 (research)
-- [ ] **Evaluate & decide (build/defer):** short player share URLs in-app vs. external URL-shortener — v3.4 (research)
+_No active milestone — run `/gsd-new-milestone` to scope the next one._
 
 Tracked for a later milestone:
 - [ ] Fill the `Measured — TBD` always-warm cost experiment row in `docs/CLOUD-RUN-COST.md` §7 — RUN-04
@@ -163,6 +167,7 @@ Tracked for a later milestone:
 
 ### Out of Scope
 
+- Short player share URLs (in-app shortener or external service) — researched and declined in v3.4: shortening solves a non-problem (links are tapped, not typed) and adds a stateful redirect subsystem; the QR code (SHARE-02) serves the real share/print need with zero backend
 - Player availability / RSVP — adds write-access complexity; not needed for v1
 - In-app communication — view-only sharing is sufficient
 - Deep analytics (passing accuracy, heatmaps) — SubTime doesn't export this; basic stats cover the need
@@ -312,10 +317,15 @@ Tracked for a later milestone:
 | `SortableHeader` renders button-in-th + `aria-sort`; AggregateStatsTable mirrors it inline | Shared component wraps shadcn's `TableHead`; AggregateStatsTable uses a raw `<table>`/`<th>`, so the same contract is applied inline rather than forcing a table-structure refactor | ✓ Good — no sortable table remains on the mouse-only pattern; v3.3 Phase 58 |
 | PlayerTable interactive sort headers are intentionally first-time (D-05) | Phase 49 never touched PlayerTable's headers; Phase 58 is an a11y fix, so the `positions` column gets a pre-existing-quality array sort left as-is (not a sort-UX improvement) | ✓ Good — scoped a11y fix; v3.3 Phase 58 |
 
-## Current State: v3.3 complete (shipped 2026-07-01)
+## Current State: v3.4 complete (shipped 2026-07-05)
 
-**58 phases complete across v0.1–v3.3.**
+**62 phases complete across v0.1–v3.4.**
 
+- Phase 62 complete (v3.4): the Get Link dialog renders a fully client-side QR (`qrcode.react`, 180px, ECC-M, 4-module quiet zone) of the exact `/players/:id?token=` URL with a Download-QR PNG (`{slug}-qr.png`, SVG→canvas→PNG); token never leaves the browser. Frontend-only; new dep `qrcode.react`. UAT 4/4 (incl. physical scan), threats_open 0, UI audit 21/24. (SHARE-02)
+- Phase 61 complete (v3.4): client-side `html-to-image` card export (card-only, `pixelRatio: 3`, `cacheBust: true`), shared `slugify`, adaptive mobile-share/desktop-download; scoped prod R2 CORS verified. Post-ship fix: exported PNG corners made transparent (drop opaque bg + strip drop shadow on the export clone). (SHARE-01)
+- Phase 60 complete (v3.4): hierarchical `queryKeys` factory is the single source for all 22 cache-key paths, 28 parity tests, ESLint `no-restricted-syntax` guardrail banning raw array-literal keys. Frontend-only. (DX-01)
+- Phase 59 complete (v3.4): `CsvParser` guard-then-parse + `parseIntOrThrow` closes every raw-500 path (score/sub/numeric-cell) → descriptive 400. Backend; no new tables (still V12). (IMPT-11, IMPT-12)
+- All 4 v3.4 phases goal-backward verified; milestone audit passed (5/5 requirements, 5/5 integration, 3/3 E2E flows).
 - Phase 58 complete (v3.3): shared `SortableHeader` (button-in-th + `aria-sort`) wired into MatchTable, TournamentTable, PlayerTable, and (gap-closure) AggregateStatsTable — sortable headers are Tab-focusable and Enter/Space-operable with screen-reader-announced sort state; null/missing-date rows sort deterministically last on /matches and /tournaments via `sortUndefined` + `sortDescFirst: true`. Frontend-only; 93 tests green. (A11Y-01, SORT-01)
 - Phase 57 complete (v3.3): player detail page defaults to Card view with an explicit labeled Stats/Card toggle; Match History moved to its own separate collapsible control (mobile auto-scroll + heading); `MatchHistoryTab` penalty scores now render via the shared `formatMatchScore` helper. Frontend-only. (UX-07, CUP-07)
 - Phase 56 complete (v3.3): token-scoped `/api/player/{token}/seasons` + `/tournaments` endpoints (delegating to the manager `StatsService`/`TournamentService`, no duplicated logic) let token viewers use the card filters without a `/login` bounce; the frontend 401-redirect exemption was generalized to `/api/player/{token}/*`; invalid tokens show a distinct message. Backend + frontend; no new tables, no Flyway migration (still V12; next is V13). (AUTH-06, AUTH-07)
@@ -376,4 +386,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-07-01 — v3.4 (Tech Debt & Sharing Explorations) milestone started.*
+*Last updated: 2026-07-05 — after v3.4 (Tech Debt & Sharing Explorations) milestone shipped.*

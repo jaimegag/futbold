@@ -47,9 +47,9 @@ Which phases cover which requirements. Filled during roadmap creation.
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| RUN-04 | TBD | Pending |
-| DOC-09 | TBD | Pending |
-| UX-08 | TBD | Pending |
+| UX-08 | Phase 63 | Pending |
+| DOC-09 | Phase 64 | Pending |
+| RUN-04 | Phase 65 | Pending |
 
 **Coverage:**
 - v3.5 requirements: 3 total

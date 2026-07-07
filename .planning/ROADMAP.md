@@ -1,6 +1,6 @@
 # Roadmap: Futbold
 
-**Updated:** 2026-06-28
+**Updated:** 2026-07-07
 
 ---
 
@@ -29,6 +29,7 @@
 - ✅ **v3.2 Frontend Fixes — Auth Redirect & Penalty Display** — Phase 55 (shipped 2026-06-27)
 - ✅ **v3.3 Player View Fixes & Polish** — Phases 56–58 (shipped 2026-07-01)
 - ✅ **v3.4 Tech Debt & Sharing Explorations** — Phases 59–62 (shipped 2026-07-05)
+- 🚧 **v3.5 Cloud Cost Finalize & Tournament Polish** — Phases 63–65 (in progress)
 
 ---
 
@@ -359,6 +360,47 @@ See `.planning/milestones/v3.4-ROADMAP.md` for full phase details.
 
 ---
 
+## 🚧 v3.5 Cloud Cost Finalize & Tournament Polish (Phases 63–65) — IN PROGRESS
+
+**Milestone Goal:** Close out the two parked cloud/docs items — collapse the runbook indirection and finish the always-warm cost measurement — and reorder league tournament pages to lead with standings.
+
+- [ ] **Phase 63: League Standings-First Reorder** — League tournament detail page shows Standings above Matches (cup order unchanged)
+- [ ] **Phase 64: Runbook Indirection Collapse** — Collapse the README → backend/README → CLOUD-RUN-SETUP two-hop into a single canonical pointer
+- [ ] **Phase 65: Always-Warm Cost Measurement** — Fill the `Measured — TBD` always-warm cost row from a real `min-instances=1` billing read (date-gated)
+
+### Phase 63: League Standings-First Reorder
+**Goal**: On a LEAGUE tournament detail page, the League Standings table reads above the Matches section for at-a-glance standings; the cup layout is untouched.
+**Depends on**: Nothing (independent, frontend-only — single file `frontend/src/features/tournament/TournamentDetailPage.tsx`)
+**Requirements**: UX-08
+**Success Criteria** (what must be TRUE):
+  1. On a LEAGUE-format tournament detail page, the League Standings table renders above the Matches section
+  2. On a CUP-format tournament detail page, the section order is unchanged (Matches, then Cup Bracket)
+  3. The frontend suite is green — `cd frontend && npm run lint && npm run test && npm run build`
+**Plans**: TBD
+**UI hint**: yes
+
+### Phase 64: Runbook Indirection Collapse
+**Goal**: A reader reaches the Cloud Run operational runbook via a single canonical pointer instead of a two-hop pointer-to-a-pointer chase.
+**Depends on**: Nothing (independent, docs-only)
+**Requirements**: DOC-09
+**Success Criteria** (what must be TRUE):
+  1. The root README links directly to the canonical Cloud Run runbook (`docs/CLOUD-RUN-SETUP.md`) — no required detour through `backend/README`
+  2. The redundant middle hop is collapsed so there is exactly one canonical pointer, not a pointer-to-a-pointer
+  3. No dead or dangling runbook links remain across README, `backend/README`, and `docs/CLOUD-RUN-SETUP.md`
+**Plans**: TBD
+
+### Phase 65: Always-Warm Cost Measurement
+**Goal**: The `Measured — TBD` always-warm cost row in `docs/CLOUD-RUN-COST.md` §7 is filled with a real monthly figure derived from a live `min-instances=1` measurement.
+**Depends on**: Nothing code-wise, but date-gated on GCP billing data (~2026-07-10–11; billing lags ~1 day at daily granularity). Sequenced LAST so the Phase 63/64 docs+UI work proceeds while the measurement window (set 2026-07-07 22:30 ET, ~3–4 days) elapses. Operational caveat: no Cloud Run deploy may run during the window or it resets `min-instances` back to 0 and re-botches the reading (the CI min-instances-reset fix was deliberately skipped this milestone).
+**Requirements**: RUN-04
+**Success Criteria** (what must be TRUE):
+  1. The `Measured — TBD` row in §7 is replaced with a real monthly figure extrapolated from a ~3–4 day `min-instances=1` GCP billing read
+  2. The prior "botched" measurements are explained (every CI deploy silently reset `min-instances` to 0)
+  3. The §Decision revisit note is reconciled against the measured number
+**Plans**: TBD
+
+---
+
 ## Progress
 
 | Phase | Plans Complete | Status | Completed |
@@ -426,6 +468,9 @@ See `.planning/milestones/v3.4-ROADMAP.md` for full phase details.
 | 60 — Centralize Frontend Query Keys | 7/7 | Complete    | 2026-07-02 |
 | 61 — Card Image Export | 4/4 | Complete    | 2026-07-05 |
 | 62 — Shareable QR Code | 2/2 | Complete    | 2026-07-05 |
+| 63 — League Standings-First Reorder | 0/0 | Not started | - |
+| 64 — Runbook Indirection Collapse | 0/0 | Not started | - |
+| 65 — Always-Warm Cost Measurement | 0/0 | Not started | - |
 
 ## Backlog
 
@@ -457,3 +502,4 @@ _(empty — the three v3.3-review items 999.1/999.2/999.3 were promoted into v3.
 *v3.3 archived: 2026-07-01*
 *v3.4 started: 2026-07-01*
 *v3.4 archived: 2026-07-05*
+*v3.5 started: 2026-07-07*

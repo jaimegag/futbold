@@ -50,9 +50,19 @@ A manager can run their entire team — roster to results — in one place, with
 
 </details>
 
-## Next Milestone
+## Current Milestone: v3.5 Cloud Cost Finalize & Tournament Polish
 
-_Not yet defined. Run `/gsd-new-milestone` to scope v3.5+ (questioning → research → requirements → roadmap)._
+**Goal:** Close out the two parked cloud/docs items — collapse the runbook indirection and finish the always-warm cost measurement — and reorder league tournament pages to lead with standings.
+
+**Target features:**
+- Collapse the README → `backend/README` → `CLOUD-RUN-SETUP` two-hop runbook indirection into a single clear path (DOC-09)
+- Fill the `Measured — TBD` always-warm cost row in `docs/CLOUD-RUN-COST.md` from a real ~3–4 day `min-instances=1` measurement (RUN-04)
+- League tournament detail page shows Standings above Matches; cup order unchanged (UX-08)
+
+**Key context:**
+- Global Matches view (`/matches` list) stays as-is — removal considered and declined this milestone; `/matches/:id` detail page untouched.
+- CI min-instances-reset fix skipped — the measurement window is therefore fragile: no Cloud Run deploy may run between 2026-07-07 and ~2026-07-11 or it resets `min-instances` back to 0 and re-botches the reading. Deploys are manual/gated, so this is an operational "don't deploy during the window" caveat, not a code change.
+- RUN-04's fill step is date-gated on GCP billing data (~1-day lag, daily granularity); backend + frontend were set to `min-instances=1` at 2026-07-07 22:30 ET, so billing is readable ~2026-07-10–11.
 
 ## Requirements
 
@@ -159,11 +169,10 @@ _Not yet defined. Run `/gsd-new-milestone` to scope v3.5+ (questioning → resea
 
 ### Active
 
-_No active milestone — run `/gsd-new-milestone` to scope the next one._
-
-Tracked for a later milestone:
-- [ ] Fill the `Measured — TBD` always-warm cost experiment row in `docs/CLOUD-RUN-COST.md` §7 — RUN-04
+Milestone v3.5 Cloud Cost Finalize & Tournament Polish:
+- [ ] Fill the `Measured — TBD` always-warm cost experiment row in `docs/CLOUD-RUN-COST.md` §7 from a real ~3–4 day `min-instances=1` measurement — RUN-04
 - [ ] Collapse the README → backend/README → CLOUD-RUN-SETUP two-hop runbook indirection — DOC-09
+- [ ] League tournament detail page shows Standings above Matches (cup order unchanged) — UX-08
 
 ### Out of Scope
 
@@ -386,4 +395,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-07-05 — after v3.4 (Tech Debt & Sharing Explorations) milestone shipped.*
+*Last updated: 2026-07-07 — v3.5 (Cloud Cost Finalize & Tournament Polish) milestone started.*

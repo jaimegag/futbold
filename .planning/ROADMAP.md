@@ -399,7 +399,8 @@ See `.planning/milestones/v3.4-ROADMAP.md` for full phase details.
   1. The `Measured — TBD` row in §7 is replaced with a real monthly figure extrapolated from a ~3–4 day `min-instances=1` GCP billing read
   2. The prior "botched" measurements are explained (every CI deploy silently reset `min-instances` to 0)
   3. The §Decision revisit note is reconciled against the measured number
-**Plans**: TBD
+**Plans**: 1 plan
+- [ ] 65-01-PLAN.md — Collect four user-supplied billing figures via human-input gate, then fill §7 measured Scenario D row, add §6 measured frontend figure, reconcile §8 revisit note, and add the D-07 CI-reset explanation
 
 ---
 

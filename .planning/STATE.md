@@ -2,9 +2,9 @@
 gsd_state_version: 1.0
 milestone: v3.5
 milestone_name: Cloud Cost Finalize & Tournament Polish
-status: verifying
-stopped_at: Completed 63-01-PLAN.md
-last_updated: "2026-07-08T16:34:45.453Z"
+status: ready_to_plan
+stopped_at: Phase 63 complete (1/1) — ready to discuss Phase 64
+last_updated: 2026-07-08T20:20:33.848Z
 last_activity: 2026-07-08
 progress:
   total_phases: 3
@@ -21,15 +21,15 @@ progress:
 See: .planning/PROJECT.md (updated 2026-07-07 after v3.4)
 
 **Core value:** A manager can run their entire team — roster to results — in one place, with stats flowing in automatically from SubTime CSV exports and available to players without extra work.
-**Current focus:** Phase 63 — league-standings-first-reorder
+**Current focus:** Phase 64 — runbook indirection collapse
 
 ---
 
 ## Current Position
 
-Phase: 63 (league-standings-first-reorder) — EXECUTING
-Plan: 1 of 1
-Status: Phase complete — ready for verification
+Phase: 64
+Plan: Not started
+Status: Ready to plan
 Last activity: 2026-07-08
 
 ## Roadmap (v3.5)

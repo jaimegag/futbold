@@ -469,7 +469,7 @@ See `.planning/milestones/v3.4-ROADMAP.md` for full phase details.
 | 60 — Centralize Frontend Query Keys | 7/7 | Complete    | 2026-07-02 |
 | 61 — Card Image Export | 4/4 | Complete    | 2026-07-05 |
 | 62 — Shareable QR Code | 2/2 | Complete    | 2026-07-05 |
-| 63 — League Standings-First Reorder | 1/1 | Complete   | 2026-07-08 |
+| 63 — League Standings-First Reorder | 1/1 | Complete    | 2026-07-08 |
 | 64 — Runbook Indirection Collapse | 0/0 | Not started | - |
 | 65 — Always-Warm Cost Measurement | 0/0 | Not started | - |
 

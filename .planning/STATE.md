@@ -2,16 +2,16 @@
 gsd_state_version: 1.0
 milestone: v3.5
 milestone_name: Cloud Cost Finalize & Tournament Polish
-status: executing
-stopped_at: Phase 63 context gathered
-last_updated: "2026-07-08T16:19:54.807Z"
-last_activity: 2026-07-08 -- Phase 63 planning complete
+status: verifying
+stopped_at: Completed 63-01-PLAN.md
+last_updated: "2026-07-08T16:34:45.453Z"
+last_activity: 2026-07-08
 progress:
   total_phases: 3
-  completed_phases: 0
+  completed_phases: 1
   total_plans: 1
-  completed_plans: 0
-  percent: 0
+  completed_plans: 1
+  percent: 33
 ---
 
 # Project State: Futbold
@@ -21,16 +21,16 @@ progress:
 See: .planning/PROJECT.md (updated 2026-07-07 after v3.4)
 
 **Core value:** A manager can run their entire team — roster to results — in one place, with stats flowing in automatically from SubTime CSV exports and available to players without extra work.
-**Current focus:** v3.5 — collapse the runbook indirection (DOC-09), reorder league tournament pages standings-first (UX-08), and finish the always-warm Cloud Run cost measurement (RUN-04, date-gated).
+**Current focus:** Phase 63 — league-standings-first-reorder
 
 ---
 
 ## Current Position
 
-Phase: Not started — roadmap drafted (Phases 63–65)
-Plan: —
-Status: Ready to execute
-Last activity: 2026-07-08 -- Phase 63 planning complete
+Phase: 63 (league-standings-first-reorder) — EXECUTING
+Plan: 1 of 1
+Status: Phase complete — ready for verification
+Last activity: 2026-07-08
 
 ## Roadmap (v3.5)
 
@@ -79,8 +79,8 @@ Future requirements tracked but out of this milestone: global `/matches` view re
 
 ## Session Continuity
 
-Last session: 2026-07-08T15:31:31.020Z
-Stopped at: Phase 63 context gathered
+Last session: 2026-07-08T16:34:45.445Z
+Stopped at: Completed 63-01-PLAN.md
 Resume with: /gsd-plan-phase 63
 
 ## Operator Next Steps

@@ -16,7 +16,7 @@
 
 ### Tournament UI
 
-- [ ] **UX-08**: On the tournament detail page for a **LEAGUE**-format tournament, the League Standings table renders **above** the Matches section (standings-first at-a-glance). CUP-format tournaments keep their current order (Matches, then Cup Bracket) — unchanged.
+- [x] **UX-08**: On the tournament detail page for a **LEAGUE**-format tournament, the League Standings table renders **above** the Matches section (standings-first at-a-glance). CUP-format tournaments keep their current order (Matches, then Cup Bracket) — unchanged.
 
 ## Future Requirements
 
@@ -47,7 +47,7 @@ Which phases cover which requirements. Filled during roadmap creation.
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| UX-08 | Phase 63 | Pending |
+| UX-08 | Phase 63 | Complete |
 | DOC-09 | Phase 64 | Pending |
 | RUN-04 | Phase 65 | Pending |
 

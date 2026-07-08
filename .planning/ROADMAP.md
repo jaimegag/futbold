@@ -364,7 +364,7 @@ See `.planning/milestones/v3.4-ROADMAP.md` for full phase details.
 
 **Milestone Goal:** Close out the two parked cloud/docs items — collapse the runbook indirection and finish the always-warm cost measurement — and reorder league tournament pages to lead with standings.
 
-- [ ] **Phase 63: League Standings-First Reorder** — League tournament detail page shows Standings above Matches (cup order unchanged)
+- [x] **Phase 63: League Standings-First Reorder** — League tournament detail page shows Standings above Matches (cup order unchanged) (completed 2026-07-08)
 - [ ] **Phase 64: Runbook Indirection Collapse** — Collapse the README → backend/README → CLOUD-RUN-SETUP two-hop into a single canonical pointer
 - [ ] **Phase 65: Always-Warm Cost Measurement** — Fill the `Measured — TBD` always-warm cost row from a real `min-instances=1` billing read (date-gated)
 
@@ -377,7 +377,7 @@ See `.planning/milestones/v3.4-ROADMAP.md` for full phase details.
   2. On a CUP-format tournament detail page, the section order is unchanged (Matches, then Cup Bracket)
   3. The frontend suite is green — `cd frontend && npm run lint && npm run test && npm run build`
 **Plans**: 1 plan
-- [ ] 63-01-PLAN.md — Reorder LEAGUE standings above Matches (cup unchanged), simplify empty-state copy, add RTL section-order test
+- [x] 63-01-PLAN.md — Reorder LEAGUE standings above Matches (cup unchanged), simplify empty-state copy, add RTL section-order test
 **UI hint**: yes
 
 ### Phase 64: Runbook Indirection Collapse
@@ -469,7 +469,7 @@ See `.planning/milestones/v3.4-ROADMAP.md` for full phase details.
 | 60 — Centralize Frontend Query Keys | 7/7 | Complete    | 2026-07-02 |
 | 61 — Card Image Export | 4/4 | Complete    | 2026-07-05 |
 | 62 — Shareable QR Code | 2/2 | Complete    | 2026-07-05 |
-| 63 — League Standings-First Reorder | 0/0 | Not started | - |
+| 63 — League Standings-First Reorder | 1/1 | Complete   | 2026-07-08 |
 | 64 — Runbook Indirection Collapse | 0/0 | Not started | - |
 | 65 — Always-Warm Cost Measurement | 0/0 | Not started | - |
 

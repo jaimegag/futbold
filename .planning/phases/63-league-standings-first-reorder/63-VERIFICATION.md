@@ -1,13 +1,15 @@
 ---
 phase: 63-league-standings-first-reorder
 verified: 2026-07-08T12:38:00Z
-status: human_needed
+status: passed
 score: 5/5 must-haves verified
 overrides_applied: 0
+human_verification_resolved: 2026-07-08
 human_verification:
   - test: "On a LEAGUE tournament detail page, visually confirm the standings-first layout reads well — the reordered League Standings → Matches sequence looks good enough (spacing/emphasis not awkward)."
     expected: "League Standings table sits above the Matches section and the layout reads cleanly at a glance."
     why_human: "D-04 UAT note — user explicitly wants to eyeball the reordered layout; visual quality (spacing/emphasis) is subjective and not automatable. Structural order is already RTL-test-backed."
+    result: pass  # confirmed via /gsd-verify-work 63 on 2026-07-08
 ---
 
 # Phase 63: League Standings-First Reorder Verification Report

@@ -167,12 +167,13 @@ A manager can run their entire team — roster to results — in one place, with
 - ✓ A user can download a player's trading card as a card-only image (client-side `html-to-image`); mobile native share where supported, desktop download fallback — v3.4 Phase 61 (SHARE-01)
 - ✓ The Get Link surface shows a fully client-side QR of the existing `/players/:id?token=` URL with a Download-QR PNG; token never leaves the app — v3.4 Phase 62 (SHARE-02)
 - ✓ On a LEAGUE-format tournament detail page, the League Standings table renders above the Matches section (standings-first at a glance); CUP order unchanged (Matches → Cup Bracket); Matches empty-state copy simplified to `No matches in this tournament yet.`; RTL test locks section order for both formats — v3.5 Phase 63 (UX-08)
+- ✓ The Cloud Run runbook is reachable from the root README in a single hop — README §"Deploy to GCP Cloud Run" links directly to `docs/CLOUD-RUN-SETUP.md` (no required detour through `backend/README`, which is now cited only for backend env vars); mirrors the Railway section — v3.5 Phase 64 (DOC-09)
 
 ### Active
 
 Milestone v3.5 Cloud Cost Finalize & Tournament Polish:
 - [ ] Fill the `Measured — TBD` always-warm cost experiment row in `docs/CLOUD-RUN-COST.md` §7 from a real ~3–4 day `min-instances=1` measurement — RUN-04
-- [ ] Collapse the README → backend/README → CLOUD-RUN-SETUP two-hop runbook indirection — DOC-09
+- [x] Collapse the README → backend/README → CLOUD-RUN-SETUP two-hop runbook indirection — DOC-09 ✓ v3.5 Phase 64
 - [x] League tournament detail page shows Standings above Matches (cup order unchanged) — UX-08 ✓ v3.5 Phase 63
 
 ### Out of Scope
@@ -396,4 +397,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-07-08 — after Phase 63 (UX-08, League Standings-First Reorder) shipped in v3.5.*
+*Last updated: 2026-07-08 — after Phase 64 (DOC-09, Runbook Indirection Collapse) shipped in v3.5.*

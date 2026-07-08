@@ -132,7 +132,7 @@ See **[docs/RAILWAY-SETUP.md](docs/RAILWAY-SETUP.md)** for the full step-by-step
 
 Futbold also runs as an alternative production deployment on Google Cloud Run, backed by Cloud SQL (Postgres 16). The frontend serves from Cloud Run, the backend connects to Cloud SQL via the Cloud SQL Auth Proxy, and CI/CD is via a manual GitHub Actions workflow (`.github/workflows/ci-cloudrun.yml`).
 
-See **[backend/README.md](backend/README.md)** for the full runbook and **[frontend/README.md](frontend/README.md)** for frontend env vars. The runbook covers:
+See **[docs/CLOUD-RUN-SETUP.md](docs/CLOUD-RUN-SETUP.md)** for the full runbook, **[backend/README.md](backend/README.md)** for backend env vars, and **[frontend/README.md](frontend/README.md)** for frontend env vars. The runbook covers:
 - Running `bash scripts/bootstrap-gcp.sh` to provision APIs, service accounts, Workload Identity Federation, Artifact Registry, and a Cloud SQL instance
 - Creating Secret Manager secrets and populating them with production values
 - Verifying domain ownership and mapping custom domains (`api.*` for the backend, root for the frontend)

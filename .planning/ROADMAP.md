@@ -388,7 +388,8 @@ See `.planning/milestones/v3.4-ROADMAP.md` for full phase details.
   1. The root README links directly to the canonical Cloud Run runbook (`docs/CLOUD-RUN-SETUP.md`) — no required detour through `backend/README`
   2. The redundant middle hop is collapsed so there is exactly one canonical pointer, not a pointer-to-a-pointer
   3. No dead or dangling runbook links remain across README, `backend/README`, and `docs/CLOUD-RUN-SETUP.md`
-**Plans**: TBD
+**Plans**: 1 plan
+- [ ] 64-01-PLAN.md — Rewrite root README Cloud Run pointer to link directly to docs/CLOUD-RUN-SETUP.md
 
 ### Phase 65: Always-Warm Cost Measurement
 **Goal**: The `Measured — TBD` always-warm cost row in `docs/CLOUD-RUN-COST.md` §7 is filled with a real monthly figure derived from a live `min-instances=1` measurement.

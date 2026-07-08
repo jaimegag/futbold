@@ -108,13 +108,21 @@ export function TournamentDetailPage() {
         </dl>
       </div>
 
+      {/* League Standings — only for LEAGUE format */}
+      {tournament.format === 'LEAGUE' && (
+        <div className="space-y-3">
+          <h2 className="text-lg font-semibold">League Standings</h2>
+          <LeagueStandingsTable tournamentId={tournamentId} />
+        </div>
+      )}
+
       {/* Matches section */}
       <div className="space-y-3">
         <h2 className="text-lg font-semibold">Matches</h2>
 
         {tournamentMatches.length === 0 ? (
           <p className="text-sm text-muted-foreground">
-            No matches in this tournament yet. Create matches from the Matches tab.
+            No matches in this tournament yet.
           </p>
         ) : (
           <div className="overflow-x-auto">
@@ -182,13 +190,6 @@ export function TournamentDetailPage() {
           </div>
         )}
       </div>
-      {/* League Standings — only for LEAGUE format */}
-      {tournament.format === 'LEAGUE' && (
-        <div className="space-y-3">
-          <h2 className="text-lg font-semibold">League Standings</h2>
-          <LeagueStandingsTable tournamentId={tournamentId} />
-        </div>
-      )}
 
       {/* Cup Bracket — only for CUP format */}
       {tournament.format === 'CUP' && (

@@ -2,16 +2,16 @@
 gsd_state_version: 1.0
 milestone: v3.5
 milestone_name: Cloud Cost Finalize & Tournament Polish
-status: executing
+status: verifying
 stopped_at: Phase 64 context gathered
-last_updated: "2026-07-08T23:05:19.936Z"
-last_activity: 2026-07-08 -- Phase 64 planning complete
+last_updated: "2026-07-08T23:25:01.500Z"
+last_activity: 2026-07-08
 progress:
   total_phases: 3
-  completed_phases: 1
+  completed_phases: 2
   total_plans: 2
-  completed_plans: 1
-  percent: 33
+  completed_plans: 2
+  percent: 67
 ---
 
 # Project State: Futbold
@@ -21,16 +21,16 @@ progress:
 See: .planning/PROJECT.md (updated 2026-07-07 after v3.4)
 
 **Core value:** A manager can run their entire team — roster to results — in one place, with stats flowing in automatically from SubTime CSV exports and available to players without extra work.
-**Current focus:** Phase 64 — runbook indirection collapse
+**Current focus:** Phase 64 — runbook-indirection-collapse
 
 ---
 
 ## Current Position
 
-Phase: 64
-Plan: Not started
-Status: Ready to execute
-Last activity: 2026-07-08 -- Phase 64 planning complete
+Phase: 64 (runbook-indirection-collapse) — EXECUTING
+Plan: 1 of 1
+Status: Phase complete — ready for verification
+Last activity: 2026-07-08
 
 ## Roadmap (v3.5)
 

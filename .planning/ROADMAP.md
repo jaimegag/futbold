@@ -365,7 +365,7 @@ See `.planning/milestones/v3.4-ROADMAP.md` for full phase details.
 **Milestone Goal:** Close out the two parked cloud/docs items — collapse the runbook indirection and finish the always-warm cost measurement — and reorder league tournament pages to lead with standings.
 
 - [x] **Phase 63: League Standings-First Reorder** — League tournament detail page shows Standings above Matches (cup order unchanged) (completed 2026-07-08)
-- [ ] **Phase 64: Runbook Indirection Collapse** — Collapse the README → backend/README → CLOUD-RUN-SETUP two-hop into a single canonical pointer
+- [x] **Phase 64: Runbook Indirection Collapse** — Collapse the README → backend/README → CLOUD-RUN-SETUP two-hop into a single canonical pointer (completed 2026-07-08)
 - [ ] **Phase 65: Always-Warm Cost Measurement** — Fill the `Measured — TBD` always-warm cost row from a real `min-instances=1` billing read (date-gated)
 
 ### Phase 63: League Standings-First Reorder
@@ -389,7 +389,7 @@ See `.planning/milestones/v3.4-ROADMAP.md` for full phase details.
   2. The redundant middle hop is collapsed so there is exactly one canonical pointer, not a pointer-to-a-pointer
   3. No dead or dangling runbook links remain across README, `backend/README`, and `docs/CLOUD-RUN-SETUP.md`
 **Plans**: 1 plan
-- [ ] 64-01-PLAN.md — Rewrite root README Cloud Run pointer to link directly to docs/CLOUD-RUN-SETUP.md
+- [x] 64-01-PLAN.md — Rewrite root README Cloud Run pointer to link directly to docs/CLOUD-RUN-SETUP.md
 
 ### Phase 65: Always-Warm Cost Measurement
 **Goal**: The `Measured — TBD` always-warm cost row in `docs/CLOUD-RUN-COST.md` §7 is filled with a real monthly figure derived from a live `min-instances=1` measurement.
@@ -471,7 +471,7 @@ See `.planning/milestones/v3.4-ROADMAP.md` for full phase details.
 | 61 — Card Image Export | 4/4 | Complete    | 2026-07-05 |
 | 62 — Shareable QR Code | 2/2 | Complete    | 2026-07-05 |
 | 63 — League Standings-First Reorder | 1/1 | Complete    | 2026-07-08 |
-| 64 — Runbook Indirection Collapse | 0/0 | Not started | - |
+| 64 — Runbook Indirection Collapse | 1/1 | Complete   | 2026-07-08 |
 | 65 — Always-Warm Cost Measurement | 0/0 | Not started | - |
 
 ## Backlog

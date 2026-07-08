@@ -12,7 +12,7 @@
 
 ### Docs
 
-- [ ] **DOC-09**: The Cloud Run runbook no longer requires a two-hop chase (root README → `backend/README` → `docs/CLOUD-RUN-SETUP.md`). A reader can reach the operational runbook via a single clear path — the redundant middle hop is collapsed so there is one canonical pointer, not a pointer-to-a-pointer.
+- [x] **DOC-09**: The Cloud Run runbook no longer requires a two-hop chase (root README → `backend/README` → `docs/CLOUD-RUN-SETUP.md`). A reader can reach the operational runbook via a single clear path — the redundant middle hop is collapsed so there is one canonical pointer, not a pointer-to-a-pointer.
 
 ### Tournament UI
 
@@ -48,7 +48,7 @@ Which phases cover which requirements. Filled during roadmap creation.
 | Requirement | Phase | Status |
 |-------------|-------|--------|
 | UX-08 | Phase 63 | Complete |
-| DOC-09 | Phase 64 | Pending |
+| DOC-09 | Phase 64 | Complete |
 | RUN-04 | Phase 65 | Pending |
 
 **Coverage:**

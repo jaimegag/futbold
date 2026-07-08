@@ -376,7 +376,8 @@ See `.planning/milestones/v3.4-ROADMAP.md` for full phase details.
   1. On a LEAGUE-format tournament detail page, the League Standings table renders above the Matches section
   2. On a CUP-format tournament detail page, the section order is unchanged (Matches, then Cup Bracket)
   3. The frontend suite is green — `cd frontend && npm run lint && npm run test && npm run build`
-**Plans**: TBD
+**Plans**: 1 plan
+- [ ] 63-01-PLAN.md — Reorder LEAGUE standings above Matches (cup unchanged), simplify empty-state copy, add RTL section-order test
 **UI hint**: yes
 
 ### Phase 64: Runbook Indirection Collapse

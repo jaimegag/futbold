@@ -38,8 +38,15 @@ Fill the "Measured — TBD" always-warm cost placeholders in `docs/CLOUD-RUN-COS
 ### Explain the botched prior measurements (RUN-04 requirement)
 - **D-07:** Add a short explanation (near §7 / the appendix) that earlier measurement attempts were invalidated because **every Cloud Run CI deploy silently reset `min-instances` back to 0** (the CI-reset enforcement fix was deliberately skipped in v3.5 — tracked as a future requirement), truncating the window before billing could stabilize. Note that this run kept the window deploy-free to get a clean read.
 
+### Both-services experiment framing (added 2026-07-09 — user review)
+- **D-09:** The live experiment temporarily set **BOTH `futbold-backend` AND `futbold-frontend`** to `min-instances=1` (2026-07-07 22:30 ET) — the current Appendix and §6 prose describe a **backend-only** experiment and must be corrected to reflect this:
+  - **Appendix "Temporary Always-Warm Experiment":** update the goal + steps to note the same `min-instances=1` was applied to `futbold-frontend` too (Enable-warm / gcloud one-liner / Read-cost billing filter cover both services), and the Revert covers both. It documents the actual both-services run, not a hypothetical backend-only runbook.
+  - **§6 Scenario C:** KEEP the permanent-config statement accurate — the deploy files still keep the frontend at `--min-instances=0` (D-02, never changed), so "not applied *permanently*" stays true. ADD a note that the frontend was **temporarily** warmed for this measurement window (2026-07-07 22:30 ET → billing-read date) and then reverted to `min-instances=0`. The measured frontend figure (D-01) lands here.
+  - Does NOT change the record-only / keep-`min-instances=0` outcome (D-02) — the experiment was a temporary manual override on both services; both revert.
+  - **Split by data dependency:** the both-services *framing/setup* facts (dates, which services, revert) are known NOW and need no billing data; only the measured **$ figures** (D-01) require the ~2026-07-10–11 billing read.
+
 ### Verification
-- **D-08:** Docs-only content check (no test framework): §7's "Measured — TBD" is replaced with a real figure + real start/end dates; §6 carries a measured frontend figure alongside its estimate; §8's revisit note cites the measured Scenario D number; the botched-measurement explanation (D-07) is present; no `TBD`/placeholder remains for the measured rows; deploy files unchanged (`git status` shows only `docs/CLOUD-RUN-COST.md`).
+- **D-08:** Docs-only content check (no test framework): §7's "Measured — TBD" is replaced with a real figure + real start/end dates; §6 carries a measured frontend figure alongside its estimate AND a temporary-warm note; §8's revisit note cites the measured Scenario D number; the botched-measurement explanation (D-07) is present; the Appendix references `futbold-frontend` (both-services framing, D-09); no `TBD`/placeholder remains for the measured rows; deploy files unchanged (`git status` shows only `docs/CLOUD-RUN-COST.md`).
 
 ### Claude's Discretion
 - Exact table/wording layout; whether the frontend measured value is a new §6 row or an inline note; precise phrasing of the §8 reconciliation and the D-07 explanation.

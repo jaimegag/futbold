@@ -1,17 +1,16 @@
 ---
 gsd_state_version: 1.0
-milestone: v3.5
-milestone_name: Cloud Cost Finalize & Tournament Polish
-status: Awaiting next milestone
-stopped_at: Phase 65 context gathered
-last_updated: "2026-07-12T06:06:22.646Z"
-last_activity: 2026-07-12 — Milestone v3.5 completed and archived
+milestone: v3.6
+milestone_name: Cloud-Primary Transition & Architecture Docs
+status: planning
+last_updated: "2026-07-12T15:23:28.088Z"
+last_activity: 2026-07-12
 progress:
-  total_phases: 3
-  completed_phases: 3
-  total_plans: 3
-  completed_plans: 3
-  percent: 100
+  total_phases: 0
+  completed_phases: 0
+  total_plans: 0
+  completed_plans: 0
+  percent: 0
 ---
 
 # Project State: Futbold
@@ -27,10 +26,10 @@ See: .planning/PROJECT.md (updated 2026-07-07 after v3.4)
 
 ## Current Position
 
-Phase: Milestone v3.5 complete
+Phase: Not started (defining requirements)
 Plan: —
-Status: Awaiting next milestone
-Last activity: 2026-07-12 — Milestone v3.5 completed and archived
+Status: Defining requirements
+Last activity: 2026-07-12 — Milestone v3.6 started
 
 ## Roadmap (v3.5)
 

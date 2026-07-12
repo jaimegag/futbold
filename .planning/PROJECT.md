@@ -64,13 +64,19 @@ A manager can run their entire team — roster to results — in one place, with
 
 </details>
 
-## Current Milestone: none — v3.5 shipped, planning next
+## Current Milestone: v3.6 Cloud-Primary Transition & Architecture Docs
 
-v3.5 is complete and archived (see Last Milestone above). No active milestone — run `/gsd-new-milestone` to define the next one.
+**Goal:** Reposition the project so Google Cloud Run reads as the primary deploy target (Railway maintained as secondary), redesign the architecture documentation into a diagram set, and clear the last carried-forward UAT debt.
 
-**Carried-forward context for next milestone:**
-- **Backend now runs always-warm** (`min-instances=1`, Scenario D) as of v3.5 — reverses the Phase 45 scale-to-zero decision for the backend only; frontend stays scale-to-zero. Measured cost negligible (~$0/mo over the window; ~$2–3/mo steady-state).
-- Still deferred: a general *enforced/parameterized* CI min-instances mechanism (values are currently hardcoded per service in the deploy files). Global Matches view (`/matches`) rework also still deferred (removal considered and declined in v3.5).
+**Target features:**
+- **UAT debt closure** — formally resolve the two deferred Phase 58 null-date UAT items as test-covered (already exercised by `MatchTable.test.tsx` synthetic null-date rows); documentation-only, no new product surface.
+- **Railway no longer primary** — rename `ci.yml` → `ci-railway.yml` and workflow `name: CI/CD` → `Railway CI/CD` (aligns with `ci-cloudrun.yml`); drop the `on.push` trigger so Railway deploys are manual (`workflow_dispatch` only, matching Cloud Run); add a reverse Cloud SQL → Railway DB copy path (export from Cloud SQL, import into Railway) mirroring the existing TRUNCATE-and-reload safety, documented in `DB-MIGRATION.md`; reposition the README (badge + deploy section) so Cloud Run reads as primary and Railway secondary.
+- **Architecture diagram redesign** — full redesign into three Excalidraw diagrams rendered to PNG and embedded in the README: (a) platform-agnostic logical architecture, (b) Google Cloud deployment view (Cloud Run ×2, Cloud SQL, R2, Artifact Registry, Secret Manager, WIF), (c) Railway deployment view (Railway services, Postgres, R2).
+
+**Carried-forward context:**
+- **Backend runs always-warm** (`min-instances=1`, Scenario D) as of v3.5 — frontend stays scale-to-zero. Diagrams should reflect this.
+- After this milestone, neither platform deploys on push — both are manual `workflow_dispatch`.
+- Still deferred (not in v3.6): a general *enforced/parameterized* CI min-instances mechanism; the global `/matches` view rework (removal considered and declined in v3.5).
 
 ## Requirements
 
@@ -180,8 +186,8 @@ v3.5 is complete and archived (see Last Milestone above). No active milestone �
 
 ### Active
 
-Milestone v3.5 Cloud Cost Finalize & Tournament Polish:
-_(None — all v3.5 requirements validated. Next milestone's requirements are defined via `/gsd-new-milestone`.)_
+Milestone v3.6 Cloud-Primary Transition & Architecture Docs:
+_(Defined in `.planning/REQUIREMENTS.md` — see roadmap for phase mapping.)_
 
 ### Out of Scope
 
@@ -409,4 +415,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-07-12 — after v3.5 milestone completion (Phases 63–65; backend switched to always-warm).*
+*Last updated: 2026-07-12 — v3.6 Cloud-Primary Transition & Architecture Docs milestone started.*

@@ -1,5 +1,26 @@
 # Milestones
 
+## v3.5 Cloud Cost Finalize & Tournament Polish (Shipped: 2026-07-12)
+
+**Phases completed:** 3 phases (63–65), 3 plans
+**Timeline:** 2026-07-07 → 2026-07-12
+
+**Delivered:** Closed the two parked cloud/docs items (runbook indirection + always-warm cost measurement) and reordered league tournament pages to lead with standings. The cost measurement turned into a live ops decision: the measured always-warm premium was negligible, so the backend was switched to always-warm.
+
+**Key accomplishments:**
+
+- **League standings-first** (Phase 63 — UX-08): pure section reorder in `TournamentDetailPage.tsx` so LEAGUE tournaments render the League Standings table above Matches (CUP order unchanged), plus an empty-state copy cleanup and a new RTL regression test locking section order for both formats.
+- **Runbook indirection collapse** (Phase 64 — DOC-09): collapsed the `README → backend/README → docs/CLOUD-RUN-SETUP.md` two-hop Cloud Run runbook chase to a single hop from the root README — one reworded pointer line, mirroring the Railway section's structure.
+- **Always-warm cost measured + applied** (Phase 65 — RUN-04): ran a deploy-free `min-instances=1` window on both services (2026-07-07 → 07-11), measured ~$0/mo (free-tier-absorbed; ~$2–3/mo steady-state floor), explained why prior attempts were botched (every CI deploy silently reset `min-instances` to 0), and reconciled the cost doc. **Scope deviation:** because the cost was negligible, the user chose to keep the **backend** warm (`min-instances=1`, Scenario D) rather than revert — reversing the Phase 45 scale-to-zero decision for the backend only and pinning `--min-instances=1` in both deploy files. Frontend stays scale-to-zero.
+
+**Scope deviation (accepted):** Phase 65 shipped two items v3.5 had listed Out of Scope (changing the production `min-instances` default; adding `--min-instances` to the deploy pipeline). Consciously approved at the billing-read checkpoint; documented in `65-01-SUMMARY.md`, `65-SECURITY.md` (T-65-03), and reconciled in the archived REQUIREMENTS.
+
+**Quality gates:** Phases 63 & 64 verified goal-backward (VERIFICATION.md passed). Phase 65 UAT'd (3/3 pass), threat-secured (threats_open: 0), and live-confirmed via `gcloud run services describe`. Milestone audit **tech_debt** (ship-ready) — 3/3 requirements satisfied, no cross-phase/flow gaps; headline finding was the accepted scope deviation.
+
+**Audit:** milestones/v3.5-MILESTONE-AUDIT.md — tech_debt (no blockers).
+
+---
+
 ## v3.4 Tech Debt & Sharing Explorations (Shipped: 2026-07-05)
 
 **Phases completed:** 4 phases (59–62), 14 plans, 20 tasks

@@ -4,13 +4,25 @@
 
 A web application for a soccer team manager/coach to organize their team — managing the roster, planning tournaments and matches, tracking results, player stats, and season standings — with stats flowing in automatically from SubTime CSV exports. Players can view their own stats and results via a private read-only link.
 
-**Current state (v3.3 shipped 2026-07-01):** 58 phases complete across milestones v0.1–v3.3. App deployed to both Railway (primary) and Google Cloud Run (alternative) with custom domains and GCP-managed TLS; GitHub Actions CI/CD for both platforms. Access now includes an optional read-only **viewer** role (writes blocked at UI + API). Cup knockout ties can be decided by **penalty shootouts** (entry, winner derivation, notation across match/table/history/bracket). `/cards` shows the full active roster (zero-data players render as a distinct empty-state card) and any player's card is reachable by id even after deactivation, via both manager session and external token link. Stats/cards support multi-select filtering with combined totals (per-player weighted %Min). The player view now defaults to a Card-first labeled Stats/Card toggle with Match History on its own control; token viewers can use the card's season/tournament filters without a login bounce (token-scoped filter endpoints); sortable table headers are keyboard-operable with `aria-sort` and null-date rows sort deterministically last. Ops docs are complete and portable. PlayerTradingCard uses dark maroon + platinum palette with VITE_CARD_TEMPLATE_URL background.
+**Current state (v3.5 shipped 2026-07-12):** 65 phases complete across milestones v0.1–v3.5. App deployed to both Railway (primary) and Google Cloud Run (alternative) with custom domains and GCP-managed TLS; GitHub Actions CI/CD for both platforms. Access now includes an optional read-only **viewer** role (writes blocked at UI + API). Cup knockout ties can be decided by **penalty shootouts** (entry, winner derivation, notation across match/table/history/bracket). `/cards` shows the full active roster (zero-data players render as a distinct empty-state card) and any player's card is reachable by id even after deactivation, via both manager session and external token link. Stats/cards support multi-select filtering with combined totals (per-player weighted %Min). The player view now defaults to a Card-first labeled Stats/Card toggle with Match History on its own control; token viewers can use the card's season/tournament filters without a login bounce (token-scoped filter endpoints); sortable table headers are keyboard-operable with `aria-sort` and null-date rows sort deterministically last. Ops docs are complete and portable. PlayerTradingCard uses dark maroon + platinum palette with VITE_CARD_TEMPLATE_URL background. Players can download a trading-card image and a scannable QR of their share link (v3.4, client-side). LEAGUE tournament pages lead with the standings table (v3.5). The backend now runs always-warm on Cloud Run (`min-instances=1`, Scenario D — measured cost negligible); the frontend stays scale-to-zero (v3.5).
 
 ## Core Value
 
 A manager can run their entire team — roster to results — in one place, with stats flowing in automatically from SubTime CSV exports and available to players without extra work.
 
-## Last Milestone: v3.4 Tech Debt & Sharing Explorations — ✅ SHIPPED 2026-07-05
+## Last Milestone: v3.5 Cloud Cost Finalize & Tournament Polish — ✅ SHIPPED 2026-07-12
+
+**Goal (delivered):** Closed the two parked cloud/docs items (runbook indirection + always-warm cost measurement) and reordered league tournament pages to lead with standings. The cost measurement turned into a live ops decision.
+
+**Delivered:**
+- **League standings-first (UX-08)** — LEAGUE tournament detail pages render the League Standings table above Matches (CUP order unchanged) + empty-state copy cleanup + RTL section-order regression test — Phase 63
+- **Runbook indirection collapse (DOC-09)** — the root README links directly to `docs/CLOUD-RUN-SETUP.md` in a single hop (backend/README now cited only for env vars) — Phase 64
+- **Always-warm cost measured + applied (RUN-04)** — a deploy-free `min-instances=1` window (both services, 2026-07-07→07-11) measured **~$0/mo (free-tier-absorbed; ~$2–3/mo steady-state floor)**; the cost doc records the figure and explains the prior botched attempts (every CI deploy silently reset `min-instances` to 0). **Scope deviation:** because the cost was negligible, the **backend was kept warm** (`min-instances=1`, Scenario D) instead of reverting — reversing the Phase 45 scale-to-zero decision for the backend only, with `--min-instances=1` pinned in both deploy files; frontend stays scale-to-zero — Phase 65
+
+**Quality gates:** Phases 63 & 64 goal-backward verified; Phase 65 UAT'd (3/3), threat-secured (`threats_open: 0`), live-confirmed via `gcloud`. Milestone audit **tech_debt** (ship-ready) — 3/3 requirements; the accepted scope deviation was the headline finding.
+
+<details>
+<summary>v3.4 Tech Debt & Sharing Explorations — ✅ SHIPPED 2026-07-05</summary>
 
 **Goal (delivered):** Paid down the CSV/query-key tech debt from the v3.3 review and shipped two client-side player-sharing features — a downloadable trading-card image and a scannable QR of the player share link. (The exploratory short-URL idea was researched and **declined** — shortening solves a non-problem; the QR serves the real share/print need with zero backend.)
 
@@ -21,6 +33,8 @@ A manager can run their entire team — roster to results — in one place, with
 - **Shareable QR code (SHARE-02)** — the Get Link dialog renders a fully client-side QR (`qrcode.react`, 180px, ECC-M, 4-module quiet zone) of the exact `/players/:id?token=` URL + a Download-QR PNG; token never leaves the browser — Phase 62
 
 **Quality gates:** all 4 phases goal-backward verified; Phase 62 also UAT'd (4/4, incl. physical scan), threat-secured (`threats_open: 0`), and UI-audited (21/24). Milestone audit **passed** — 5/5 requirements, 5/5 integration seams, 3/3 E2E flows. Frontend `lint + 144 tests + build` and backend `mvn -B test` green.
+
+</details>
 
 <details>
 <summary>v3.3 Player View Fixes & Polish — ✅ SHIPPED 2026-07-01</summary>
@@ -50,19 +64,13 @@ A manager can run their entire team — roster to results — in one place, with
 
 </details>
 
-## Current Milestone: v3.5 Cloud Cost Finalize & Tournament Polish
+## Current Milestone: none — v3.5 shipped, planning next
 
-**Goal:** Close out the two parked cloud/docs items — collapse the runbook indirection and finish the always-warm cost measurement — and reorder league tournament pages to lead with standings.
+v3.5 is complete and archived (see Last Milestone above). No active milestone — run `/gsd-new-milestone` to define the next one.
 
-**Target features:**
-- Collapse the README → `backend/README` → `CLOUD-RUN-SETUP` two-hop runbook indirection into a single clear path (DOC-09)
-- Fill the `Measured — TBD` always-warm cost row in `docs/CLOUD-RUN-COST.md` from a real ~3–4 day `min-instances=1` measurement (RUN-04)
-- League tournament detail page shows Standings above Matches; cup order unchanged (UX-08)
-
-**Key context:**
-- Global Matches view (`/matches` list) stays as-is — removal considered and declined this milestone; `/matches/:id` detail page untouched.
-- CI min-instances-reset fix skipped — the measurement window is therefore fragile: no Cloud Run deploy may run between 2026-07-07 and ~2026-07-11 or it resets `min-instances` back to 0 and re-botches the reading. Deploys are manual/gated, so this is an operational "don't deploy during the window" caveat, not a code change.
-- RUN-04's fill step is date-gated on GCP billing data (~1-day lag, daily granularity); backend + frontend were set to `min-instances=1` at 2026-07-07 22:30 ET, so billing is readable ~2026-07-10–11.
+**Carried-forward context for next milestone:**
+- **Backend now runs always-warm** (`min-instances=1`, Scenario D) as of v3.5 — reverses the Phase 45 scale-to-zero decision for the backend only; frontend stays scale-to-zero. Measured cost negligible (~$0/mo over the window; ~$2–3/mo steady-state).
+- Still deferred: a general *enforced/parameterized* CI min-instances mechanism (values are currently hardcoded per service in the deploy files). Global Matches view (`/matches`) rework also still deferred (removal considered and declined in v3.5).
 
 ## Requirements
 
@@ -168,13 +176,12 @@ A manager can run their entire team — roster to results — in one place, with
 - ✓ The Get Link surface shows a fully client-side QR of the existing `/players/:id?token=` URL with a Download-QR PNG; token never leaves the app — v3.4 Phase 62 (SHARE-02)
 - ✓ On a LEAGUE-format tournament detail page, the League Standings table renders above the Matches section (standings-first at a glance); CUP order unchanged (Matches → Cup Bracket); Matches empty-state copy simplified to `No matches in this tournament yet.`; RTL test locks section order for both formats — v3.5 Phase 63 (UX-08)
 - ✓ The Cloud Run runbook is reachable from the root README in a single hop — README §"Deploy to GCP Cloud Run" links directly to `docs/CLOUD-RUN-SETUP.md` (no required detour through `backend/README`, which is now cited only for backend env vars); mirrors the Railway section — v3.5 Phase 64 (DOC-09)
+- ✓ The `Measured — TBD` always-warm row in `docs/CLOUD-RUN-COST.md` §7 is filled from a real deploy-free `min-instances=1` measurement (~$0/mo free-tier-absorbed; ~$2–3/mo steady-state floor), prior botched attempts explained (CI deploys silently reset `min-instances` to 0), §Decision reconciled. **Shipped with an approved scope deviation:** backend kept warm (`min-instances=1`, Scenario D) instead of reverting — reverses the Phase 45 scale-to-zero decision for the backend only; `--min-instances=1` pinned in both deploy files; frontend stays scale-to-zero — v3.5 Phase 65 (RUN-04)
 
 ### Active
 
 Milestone v3.5 Cloud Cost Finalize & Tournament Polish:
-- [ ] Fill the `Measured — TBD` always-warm cost experiment row in `docs/CLOUD-RUN-COST.md` §7 from a real ~3–4 day `min-instances=1` measurement — RUN-04
-- [x] Collapse the README → backend/README → CLOUD-RUN-SETUP two-hop runbook indirection — DOC-09 ✓ v3.5 Phase 64
-- [x] League tournament detail page shows Standings above Matches (cup order unchanged) — UX-08 ✓ v3.5 Phase 63
+_(None — all v3.5 requirements validated. Next milestone's requirements are defined via `/gsd-new-milestone`.)_
 
 ### Out of Scope
 
@@ -305,6 +312,7 @@ Milestone v3.5 Cloud Cost Finalize & Tournament Polish:
 | `gcloud beta run domain-mappings` (not `gcloud run`) | Non-beta `gcloud run domain-mappings` fails with "unrecognized arguments: --region"; beta track required for domain mapping commands (D-06) | ✓ Good — domain mappings working; Phase 38-01 |
 | `--service-account` flag on frontend Cloud Run deploy | Deployer SA only has `actAs` on `futbold-runtime`, not on the default Compute Engine SA; omitting flag causes deploy to fail | ✓ Good — added to deploy-cloudrun.sh and ci-cloudrun.yml; Phase 38-02 |
 | `workflow_dispatch` only for ci-cloudrun.yml (no `push` trigger) | Cloud Run is the alternative deployment target, not the primary; push-trigger would race with Railway ci.yml | ✓ Good — independent of Railway workflow; Phase 38-02 |
+| Backend kept always-warm (`min-instances=1`, Scenario D) — **reverses** the Phase 45 scale-to-zero decision (backend only) | v3.5 measured Scenario D warm cost as negligible (~$0/mo over the window; ~$2–3/mo steady-state floor, well under the ~$10/mo bar), so keeping the backend warm to kill the 5–15s JVM cold start is worth it. `--min-instances=1` pinned in both deploy files so CI doesn't revert it; frontend stays scale-to-zero (sub-second nginx cold start). Shipped as an approved scope deviation | ✓ Good — v3.5 Phase 65 (RUN-04); see `65-SECURITY.md` T-65-03 |
 | `frontend/.env.example` replaces root `.env.example` as canonical onboarding template | Single onboarding template in the directory it belongs to; root `.env.example` deleted | ✓ Good — cp command simpler (`cp frontend/.env.example frontend/.env.local`); v2.6 Phase 39 |
 | `docker-compose.yml` uses `--env-file frontend/.env.local` CLI flag (not top-level `env_file` key) | Docker Compose v5.1.1 rejected top-level `env_file` with "additional properties not allowed"; user-approved CLI flag workaround | ✓ Good — documented in README; functionally equivalent; v2.6 Phase 39 |
 | Mockup-first gate for card redesign (Phase 40 before Phase 41) | Visual components benefit from human design approval before code; throwaway HTML cheaper to iterate than React | ✓ Good — approved design locked all CSS values; Phase 41 porting was mechanical; v2.6 Phase 40 |
@@ -328,10 +336,14 @@ Milestone v3.5 Cloud Cost Finalize & Tournament Polish:
 | `SortableHeader` renders button-in-th + `aria-sort`; AggregateStatsTable mirrors it inline | Shared component wraps shadcn's `TableHead`; AggregateStatsTable uses a raw `<table>`/`<th>`, so the same contract is applied inline rather than forcing a table-structure refactor | ✓ Good — no sortable table remains on the mouse-only pattern; v3.3 Phase 58 |
 | PlayerTable interactive sort headers are intentionally first-time (D-05) | Phase 49 never touched PlayerTable's headers; Phase 58 is an a11y fix, so the `positions` column gets a pre-existing-quality array sort left as-is (not a sort-UX improvement) | ✓ Good — scoped a11y fix; v3.3 Phase 58 |
 
-## Current State: v3.4 complete (shipped 2026-07-05)
+## Current State: v3.5 complete (shipped 2026-07-12)
 
-**62 phases complete across v0.1–v3.4.**
+**65 phases complete across v0.1–v3.5.**
 
+- Phase 65 complete (v3.5): measured the live always-warm (`min-instances=1`, Scenario D) cost over a deploy-free 2026-07-07→07-11 window — **~$0/mo (free-tier-absorbed; ~$2–3/mo steady-state floor)**; cost doc records the figure + explains prior botched attempts (CI deploys silently reset `min-instances` to 0). **Scope deviation:** user chose to keep the backend warm (reverses Phase 45 scale-to-zero, backend only) — `--min-instances=1` pinned in both deploy files; frontend stays scale-to-zero. Docs + deploy-config; UAT 3/3, threats_open 0, live-confirmed. (RUN-04)
+- Phase 64 complete (v3.5): root README §"Deploy to GCP Cloud Run" links directly to `docs/CLOUD-RUN-SETUP.md` in a single hop (backend/README cited only for env vars). Docs-only. (DOC-09)
+- Phase 63 complete (v3.5): LEAGUE tournament detail pages render the League Standings table above Matches (CUP order unchanged); empty-state copy simplified; RTL section-order regression test added. Frontend-only. (UX-08)
+- All v3.5: Phases 63/64 goal-backward verified; Phase 65 UAT'd (3/3) + secured (0 open) + live-confirmed. Milestone audit tech_debt (ship-ready; accepted scope deviation).
 - Phase 62 complete (v3.4): the Get Link dialog renders a fully client-side QR (`qrcode.react`, 180px, ECC-M, 4-module quiet zone) of the exact `/players/:id?token=` URL with a Download-QR PNG (`{slug}-qr.png`, SVG→canvas→PNG); token never leaves the browser. Frontend-only; new dep `qrcode.react`. UAT 4/4 (incl. physical scan), threats_open 0, UI audit 21/24. (SHARE-02)
 - Phase 61 complete (v3.4): client-side `html-to-image` card export (card-only, `pixelRatio: 3`, `cacheBust: true`), shared `slugify`, adaptive mobile-share/desktop-download; scoped prod R2 CORS verified. Post-ship fix: exported PNG corners made transparent (drop opaque bg + strip drop shadow on the export clone). (SHARE-01)
 - Phase 60 complete (v3.4): hierarchical `queryKeys` factory is the single source for all 22 cache-key paths, 28 parity tests, ESLint `no-restricted-syntax` guardrail banning raw array-literal keys. Frontend-only. (DX-01)
@@ -397,4 +409,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-07-08 — after Phase 64 (DOC-09, Runbook Indirection Collapse) shipped in v3.5.*
+*Last updated: 2026-07-12 — after v3.5 milestone completion (Phases 63–65; backend switched to always-warm).*

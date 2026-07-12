@@ -4,6 +4,37 @@ Living retrospective — one section per milestone, cross-milestone trends at bo
 
 ---
 
+## Milestone: v3.5 — Cloud Cost Finalize & Tournament Polish
+
+**Shipped:** 2026-07-12
+**Phases:** 3 (63–65) | **Plans:** 3
+
+### What Was Built
+- Phase 63: LEAGUE tournament detail pages lead with the League Standings table above Matches (CUP order unchanged); empty-state copy cleanup; RTL section-order regression test. (UX-08)
+- Phase 64: collapsed the README → backend/README → CLOUD-RUN-SETUP two-hop runbook chase to a single hop from the root README. (DOC-09)
+- Phase 65: measured always-warm cost (deploy-free `min-instances=1` window) at ~$0/mo (free-tier-absorbed; ~$2–3/mo steady-state) and — on the user's decision — kept the backend warm instead of reverting, pinning `--min-instances=1` in both deploy files. (RUN-04)
+
+### What Worked
+- **Date-gating the measurement phase** paid off: sequencing Phase 65 last let the 63/64 docs/UI work proceed while the billing window elapsed, and keeping the window deploy-free finally produced a clean read after prior botched attempts.
+- **Surfacing the keep-warm fork at the checkpoint** (a parked memory flagged it) turned a rote record-only phase into the right ops decision — the measured cost made the original Scenario-B-framed "keep scale-to-zero" reasoning obsolete.
+- **Human-input gate** for the billing figures worked exactly as intended — the headless path couldn't fabricate numbers, and the actual data (a $0 read) reshaped the outcome.
+
+### What Was Inefficient
+- The original plan's threat model + verify gate assumed docs-only ("only CLOUD-RUN-COST.md changes"), which the keep-warm deviation invalidated mid-execution — requiring retroactive reconciliation (SECURITY T-65-03, REQUIREMENTS scope-deviation note, this audit). A phase whose decision is genuinely open at a checkpoint should scope its threat model / verify gate for both branches up front.
+
+### Patterns Established
+- **Persist a Cloud Run autoscaling setting by editing BOTH deploy files in sync** (`scripts/deploy-cloudrun.sh` + `ci-cloudrun.yml`) — otherwise the next `workflow_dispatch` silently reverts it.
+- **Short measurement windows read low because monthly free tiers absorb them** — record the steady-state floor alongside the measured delta so the number isn't misread.
+
+### Key Lessons
+- When a phase is scoped "record-only" but the record could flip a decision, treat the decision as a first-class checkpoint output — pre-authorize the scope expansion (deploy-file edits, decision reversal) so the deviation is clean rather than retrofitted.
+- A milestone audit earns its keep even on a 3-phase docs milestone: here it caught that two Out-of-Scope items had shipped, forcing an honest reconciliation of the scope docs.
+
+### Cost Observations
+- Small milestone; executed largely inline (orchestrator-driven) rather than via parallel subagents, since Phase 65 hinged on a human-input gate and a live decision. Low subagent spend.
+
+---
+
 ## Milestone: v3.4 — Tech Debt & Sharing Explorations
 
 **Shipped:** 2026-07-05

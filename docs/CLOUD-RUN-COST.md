@@ -1,8 +1,10 @@
 # Cloud Run Cost Analysis
 
-This document provides a monthly cost re-estimate for the `futbold-backend` Cloud Run service, comparing scale-to-zero (`min-instances=0`, current config) against always-warm (`min-instances=1`, under both the default request-based `--cpu-throttling` and the instance-based `--no-cpu-throttling` billing modes), broken down by billing dimension. It records the resulting decision and rationale so the scale-to-zero choice is not relitigated in future ops work.
+This document provides a monthly cost re-estimate for the `futbold-backend` Cloud Run service, comparing scale-to-zero (`min-instances=0`) against always-warm (`min-instances=1`, under both the default request-based `--cpu-throttling` and the instance-based `--no-cpu-throttling` billing modes), broken down by billing dimension. It records the resulting decision and rationale so the configuration choice is not relitigated in future ops work.
 
-**Last updated:** 2026-06-18
+> **Decision (2026-07-11):** After a live measurement (see §7 and the Appendix), the backend now runs **always-warm at `min-instances=1` with default `--cpu-throttling` (Scenario D)** — the measured cost was negligible (free-tier-absorbed over the window; steady-state ~$2–3/mo, well under the ~$10/mo bar) and it eliminates the JVM cold start. The frontend stays at `min-instances=0` (scale-to-zero). See §8.
+
+**Last updated:** 2026-07-11
 **Service:** futbold-backend (us-central1)
 
 ---
@@ -16,7 +18,7 @@ This document provides a monthly cost re-estimate for the `futbold-backend` Clou
 | max-instances | 1 |
 | Region | us-central1 |
 | Current CPU flag | `--cpu-boost` (cold-start accelerator, request-based billing) |
-| Current min-instances | 0 (scale-to-zero) |
+| Current min-instances | 1 (always-warm, Scenario D — set 2026-07-11) |
 
 ---
 
@@ -102,7 +104,9 @@ Frontend config: 1 vCPU, 128 Mi RAM, static nginx server. This scenario is inclu
 | GiB-seconds | 328,500 GiB-sec (2,628,000 × 0.125 GiB) | 450,000 | 0 | $0.0000020 | $0.00 |
 | **Total** | | | | | **~$43.00/mo** |
 
-The ~$43.00/mo frontend always-warm cost is not applied. Both deploy files keep the frontend at `--min-instances=0`.
+The ~$43.00/mo frontend always-warm cost is not applied permanently. Both deploy files keep the frontend at `--min-instances=0`.
+
+**Temporarily warmed for the measurement (2026-07-07 22:30 ET → 2026-07-11):** for the live experiment (Appendix), `futbold-frontend` was set to `min-instances=1` alongside the backend, then reverted to `min-instances=0` on 2026-07-11. **Measured:** the combined always-warm Cloud Run delta over the window was **~$0 (free-tier-absorbed)** — see §7 for the shared measured figure and its caveats. This confirms the frontend's short-window warm cost is negligible, but the ~$43/mo estimate above is the full-month steady-state ceiling once the free tier is exhausted, and — because static nginx cold starts are sub-second — the frontend gains little from staying warm. It remains at `--min-instances=0`.
 
 ---
 
@@ -129,21 +133,29 @@ With `--min-instances=1` and the **default `--cpu-throttling`**: one instance st
 
 | Measured Result | Experiment Start | Experiment End |
 |-----------------|-----------------|----------------|
-| **Measured — TBD** | _(fill in after experiment)_ | _(fill in after experiment)_ |
+| **Scenario D measured at ~$0/mo (free-tier-absorbed over the window)** | 2026-07-07 22:30 ET | 2026-07-11 |
+
+**What was measured (Scenario D — `min-instances=1` + default `--cpu-throttling`, request-based):** both `futbold-backend` and `futbold-frontend` were set to `min-instances=1` at 2026-07-07 22:30 ET (see Appendix). Reading GCP Billing → Reports (grouped by day, Service = Cloud Run) on 2026-07-11, the per-day Cloud Run cost was **$0 on every day except 2026-07-08 and 2026-07-10, which each showed ~$0.0086 (sub-cent)** — indistinguishable from normal request-driven noise against a $0 pre-experiment baseline. A naive per-day-delta × ~30 extrapolation (D-06) therefore yields **≈ $0/mo**. GCP's daily view does not split the figure by service, so this is the **combined** backend+frontend delta and cannot be broken out.
+
+**Why the measured number is ~$0 but steady-state is not:** the ~3–4-day window was too short to exhaust the **monthly** free-tier buckets, so the free tier absorbed nearly all warm usage. Over a *full* month at `min-instances=1`, backend memory alone (512 MiB × 730 h = 1,314,000 GiB-sec, minus the 360,000 GiB-sec request-based free tier) bills ~$2.39/mo — so the **~$2–3/mo memory floor above remains the realistic steady-state estimate**, sitting well below the ~$61/mo ceiling. The measured window confirms the CPU-idle component adds no surprise premium: nothing in Scenario D's request-based billing reproduced the large always-allocated CPU charge that made Scenario B ~$44.71/mo. Both services were then handled per §8 — backend kept warm, frontend reverted to `--min-instances=0` on 2026-07-11.
+
+> **Note on prior botched attempts (RUN-04):** earlier measurement runs were invalidated because **every Cloud Run CI deploy silently reset `min-instances` back to 0** — the CI-reset enforcement fix was deliberately skipped in v3.5 (tracked as a future requirement), so any `workflow_dispatch` or `scripts/deploy-cloudrun.sh` run during the window truncated it before billing could stabilize. This 2026-07 run deliberately kept the window **deploy-free** to get a clean read.
 
 ---
 
 ## 8. Decision
 
-**Chosen setting: `min-instances=0` (scale-to-zero) for BOTH backend and frontend.**
+**Chosen setting: backend `min-instances=1` (always-warm, Scenario D — default `--cpu-throttling`); frontend `min-instances=0` (scale-to-zero).** *(Updated 2026-07-11 — supersedes the prior scale-to-zero-for-both decision after the live measurement below.)*
 
-**Rationale:** The backend always-warm premium is ~$44.71/mo, which exceeds the ~$10/mo acceptability bar (D-01) by approximately 4.5×. Per D-03, this premium is not acceptable for a low-traffic hobby app, so the change is NOT applied.
+**Rationale:** the original decision kept the backend at scale-to-zero because the *Scenario B* always-warm premium is ~$44.71/mo (~4.5× the ~$10/mo bar). But Scenario B (`--no-cpu-throttling`, instance-based billing) was never the right comparison for a keep-warm goal. **Scenario D measured at ~$0/mo over the window (free-tier-absorbed), 2026-07** (§7) — `min-instances=1` with default `--cpu-throttling` — with a realistic **steady-state of ~$2–3/mo** (memory floor) once the monthly free tier is exhausted. That is well under the ~$10/mo bar, and it eliminates the 5–15s JVM/Spring cold start on the first request after idle. So the backend is now kept warm at Scenario D.
 
-Both deploy files — `scripts/deploy-cloudrun.sh` and `.github/workflows/ci-cloudrun.yml` — retain `--min-instances=0` for the backend and frontend services unchanged. The `--cpu-boost` flag on the backend remains in place (cold-start acceleration for the existing scale-to-zero config). No `--no-cpu-throttling` or `--min-instances=1` flag is present in either file.
+The **frontend stays at `min-instances=0`**: static nginx cold starts are sub-second, so warming it adds little value, and its measured cost — while also ~$0 short-term — has a higher steady-state ceiling (~$43/mo, §6) with no latency benefit.
 
-**Revisit condition:** Reconsider `min-instances=1` only if sustained traffic growth makes cold-start latency a consistent user complaint. At that point, **try Scenario D first** (`min-instances=1` with default `--cpu-throttling`) — it eliminates JVM cold starts at a much lower cost than Scenario B, and the live experiment appendix below gives a practical runbook for measuring the real cost before committing to the change. Only escalate to Scenario B (`--no-cpu-throttling`) if Scenario D proves insufficient (e.g. CPU throttling causes unacceptable GC pressure under real traffic).
+Both deploy files — `scripts/deploy-cloudrun.sh` and `.github/workflows/ci-cloudrun.yml` — now set `--min-instances=1` for the **backend** (keeping `--cpu-boost`; NO `--no-cpu-throttling`, so default `--cpu-throttling` / Scenario D billing remains) and keep `--min-instances=0` for the **frontend**. Both files were changed in sync so a `workflow_dispatch` CI run does not silently revert the backend to scale-to-zero.
 
-**Exact flag change that WOULD be applied if revisited (for future reference — Scenario D):** In the backend deploy block of BOTH `scripts/deploy-cloudrun.sh` and `.github/workflows/ci-cloudrun.yml`, replace:
+**Revisit condition:** reconsider if steady-state backend cost climbs materially above the ~$2–3/mo floor (e.g. traffic growth pushes CPU usage past the free tier) or the ~$10/mo bar is approached — at which point re-measure. Only escalate to Scenario B (`--no-cpu-throttling`, instance-based) if Scenario D's throttled CPU causes unacceptable GC pressure under real traffic; that switch costs ~$44.71/mo and is not currently justified. To return the backend to scale-to-zero, reverse the flag change below in both deploy files.
+
+**Exact flag change that WAS applied (2026-07-11 — Scenario D):** in the backend deploy block of BOTH `scripts/deploy-cloudrun.sh` and `.github/workflows/ci-cloudrun.yml`, replaced:
 
 ```
 --min-instances=0 \
@@ -157,7 +169,7 @@ with:
 --cpu-boost \
 ```
 
-This keeps `--cpu-boost` in place (cold-start accelerator, does not affect billing mode) and does NOT add `--no-cpu-throttling`, so the default `--cpu-throttling` remains in effect — measuring Scenario D (warm + throttled, request-based billing). To escalate to Scenario B instead, additionally replace `--cpu-boost \` with `--no-cpu-throttling \` (which switches to instance-based billing).
+This keeps `--cpu-boost` in place (cold-start accelerator, does not affect billing mode) and does NOT add `--no-cpu-throttling`, so the default `--cpu-throttling` remains in effect — Scenario D (warm + throttled, request-based billing). The frontend deploy block was left at `--min-instances=0`. To reverse (return the backend to scale-to-zero), swap `--min-instances=1` back to `--min-instances=0` in both files. To instead escalate to Scenario B, additionally replace `--cpu-boost \` with `--no-cpu-throttling \` (which switches to instance-based billing, ~$44.71/mo).
 
 All other settings remain unchanged: the explicit flags `--memory=512Mi` and `--max-instances=1` stay as-is, and the implicit Cloud Run defaults (CPU=1 and concurrency=80) continue to apply — neither is set as an explicit flag in the deploy files. Both files must be changed in sync — a mismatch means CI silently reverts the change on the next `workflow_dispatch` run.
 
@@ -173,12 +185,14 @@ All other settings remain unchanged: the explicit flags `--memory=512Mi` and `--
 
 ## Appendix: Temporary Always-Warm Experiment (Scenario D)
 
-This appendix is a practical runbook for running a short live experiment to measure the real Scenario D cost before making any permanent change to the deploy files. The goal is to capture an actual GCP bill delta for `futbold-backend` running with `min-instances=1` and the default `--cpu-throttling`, then fill in the "Measured — TBD" row in §7.
+This appendix is the practical runbook used to measure the real Scenario D cost (2026-07-07 → 2026-07-11) before deciding on a permanent change. The experiment set **BOTH `futbold-backend` AND `futbold-frontend`** to `min-instances=1` with the default `--cpu-throttling`, captured the GCP bill delta, and filled the measured row in §7. Outcome (see §8): the backend was **kept warm permanently** (deploy files updated to `--min-instances=1`); the frontend was **reverted** to `--min-instances=0`.
 
 ### Enable warm (GCP Console)
 
+Repeat these steps for **both** `futbold-backend` and `futbold-frontend` (both were warmed for this experiment):
+
 1. Go to **GCP Console → Cloud Run**.
-2. Select **futbold-backend**.
+2. Select the service (**futbold-backend**, then repeat for **futbold-frontend**).
 3. Click **Edit & deploy new revision**.
 4. Under **Autoscaling**, set **Minimum number of instances = 1**.
 5. The only nearby CPU-related control is the **Startup CPU boost** checkbox — leave it at its current/default setting. It is a cold-start accelerator only and does NOT affect the billing mode (request-based vs instance-based). Request-based (throttled) billing is the default in this flow; there is no toggle to set. This Console path measures Scenario D (warm + throttled).
@@ -186,40 +200,51 @@ This appendix is a practical runbook for running a short live experiment to meas
 
 ### Equivalent gcloud one-liner
 
+Run once per service (both were warmed for the experiment):
+
 ```bash
 gcloud run services update futbold-backend \
   --region us-central1 \
   --min-instances=1
+
+gcloud run services update futbold-frontend \
+  --region us-central1 \
+  --min-instances=1
 ```
 
-This command sets minimum instances to 1 without passing `--no-cpu-throttling`, so the default `--cpu-throttling` remains in effect. This measures Scenario D (warm + throttled), not Scenario B.
+Each command sets minimum instances to 1 without passing `--no-cpu-throttling`, so the default `--cpu-throttling` remains in effect. This measures Scenario D (warm + throttled), not Scenario B.
 
 ### Read the cost in GCP Billing
 
 1. Go to **GCP Console → Billing → Reports**.
-2. Filter by **Service = Cloud Run** and optionally by **SKU** (look for "CPU Allocation Time" and "Memory Allocation Time" under the `futbold-backend` service).
+2. Filter by **Service = Cloud Run** and **group by Day**. This captures both `futbold-backend` and `futbold-frontend` combined — GCP's daily view does not reliably split the two, and the SKU rows ("CPU Allocation Time" / "Memory Allocation Time") may not appear at all when usage stays inside the free tier. The per-day total is sufficient for the delta method.
 3. Note the **~24-hour billing lag** — charges from today may not appear until tomorrow.
 4. Run the experiment for at least 2–3 days to get a stable daily rate, then compare the **per-day delta** against a baseline day (prior to enabling min-instances=1).
-5. **Compare within one calendar month.** The free tier resets monthly, so crossing a month boundary mid-experiment can make the numbers misleading. Plan the experiment start/end to fall within the same calendar month.
+5. **Compare within one calendar month.** The free tier resets monthly, so crossing a month boundary mid-experiment can make the numbers misleading. Plan the experiment start/end to fall within the same calendar month. **Caveat observed in this run:** a short (3–4 day) window can stay entirely inside the monthly free-tier buckets, reading ~$0 even at `min-instances=1` — see §7 for why the ~$2–3/mo memory floor is the better steady-state estimate.
 
-### Redeploy-reverts caveat
+### Redeploy-reverts caveat (applied during the experiment window)
 
-Any deployment from the deploy files will overwrite the manual revision and reset the backend back to `--min-instances=0 --cpu-boost`. Specifically:
+**During** the experiment the deploy files still specified `--min-instances=0`, so any deployment would have overwritten the manual `min-instances=1` revision and reset the backend to scale-to-zero — which is why the window was kept **deploy-free** (D-07). This is now resolved for the backend: the deploy files carry `--min-instances=1` for `futbold-backend`, so future deploys **preserve** the warm setting. The frontend deploy block still specifies `--min-instances=0`, so a redeploy returns the frontend to scale-to-zero (as intended).
 
-- Running the **`workflow_dispatch`** trigger on `.github/workflows/ci-cloudrun.yml` will revert to `--min-instances=0 --cpu-boost`.
-- Running **`scripts/deploy-cloudrun.sh`** locally will revert to `--min-instances=0 --cpu-boost`.
-
-**Do not redeploy during the experiment.** If you need to deploy a code change while the experiment is running, either accept that the experiment is over and revert, or defer the deploy until after the experiment window closes.
+**During any future re-measurement, still keep the window deploy-free** unless the deploy files already encode the exact setting being measured.
 
 ### Revert
 
-To end the experiment and return to scale-to-zero, choose either:
+**What happened in this run (2026-07-11):** the **backend was kept warm** — instead of reverting, the deploy files were updated to `--min-instances=1` (§8), so it stays at Scenario D permanently. Only the **frontend was reverted** to `--min-instances=0`:
 
-- **Re-run the deploy:** trigger `workflow_dispatch` on `.github/workflows/ci-cloudrun.yml`, or run `scripts/deploy-cloudrun.sh` locally. This restores `--min-instances=0 --cpu-boost` exactly as the deploy files specify.
-- **Console revert:** GCP Console → Cloud Run → futbold-backend → Edit & deploy new revision → Autoscaling → set minimum instances back to 0 → Deploy.
+```bash
+gcloud run services update futbold-frontend \
+  --region us-central1 \
+  --min-instances=0
+```
+
+To return a service to scale-to-zero generally, choose either:
+
+- **Re-run the deploy:** trigger `workflow_dispatch` on `.github/workflows/ci-cloudrun.yml`, or run `scripts/deploy-cloudrun.sh` locally. This applies whatever `--min-instances` the deploy files specify (now 1 for the backend, 0 for the frontend).
+- **Console revert:** GCP Console → Cloud Run → select the service → Edit & deploy new revision → Autoscaling → set minimum instances back to 0 → Deploy.
 - **gcloud revert:**
   ```bash
-  gcloud run services update futbold-backend \
+  gcloud run services update <service> \
     --region us-central1 \
     --min-instances=0
   ```

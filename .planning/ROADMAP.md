@@ -59,7 +59,8 @@
   1. The Railway workflow file is `.github/workflows/ci-railway.yml` with `name: Railway CI/CD` (parallel to `Cloud Run CI/CD`), and no doc/README/deploy reference still points at the old `ci.yml` path or `CI/CD` name.
   2. Merging to `main` no longer triggers a Railway deploy — the workflow runs on `workflow_dispatch` alone, matching the Cloud Run workflow.
   3. The README's top deploy badge and the Deploy section present Cloud Run first (primary) and Railway second (secondary), with no factual deploy detail lost for either platform.
-**Plans**: TBD
+**Plans**: 1 plan
+- [ ] 66-01-PLAN.md — Rename ci.yml → ci-railway.yml (manual-only), reposition README Cloud-Run-first, destale all cross-refs
 **Skill area**: ci / docs (GitHub Actions workflow + README; no `frontend/` app code)
 
 ### Phase 67: Reverse Data Migration (Cloud SQL → Railway)

@@ -52,4 +52,15 @@ Explicitly excluded for this milestone.
 
 ## Traceability
 
-_(Filled by roadmap — maps each REQ-ID to its phase.)_
+| Requirement | Phase | Status |
+|-------------|-------|--------|
+| CD-01 | Phase 66 — Deploy Repositioning | Pending |
+| CD-02 | Phase 66 — Deploy Repositioning | Pending |
+| CD-03 | Phase 66 — Deploy Repositioning | Pending |
+| OPS-09 | Phase 67 — Reverse Data Migration (Cloud SQL → Railway) | Pending |
+| DIAG-01 | Phase 68 — Architecture Diagram Set | Pending |
+| DIAG-02 | Phase 68 — Architecture Diagram Set | Pending |
+| DIAG-03 | Phase 68 — Architecture Diagram Set | Pending |
+| DEBT-01 | Phase 69 — UAT Debt Closure | Pending |
+
+**Coverage:** 8/8 v3.6 requirements mapped to exactly one phase — no orphans, no duplicates.

@@ -2,11 +2,11 @@
 gsd_state_version: 1.0
 milestone: v3.6
 milestone_name: Cloud-Primary Transition & Architecture Docs
-status: planning
-last_updated: "2026-07-12T15:23:28.088Z"
+status: roadmapped
+last_updated: "2026-07-12T16:00:00.000Z"
 last_activity: 2026-07-12
 progress:
-  total_phases: 0
+  total_phases: 4
   completed_phases: 0
   total_plans: 0
   completed_plans: 0
@@ -17,47 +17,53 @@ progress:
 
 ## Project Reference
 
-See: .planning/PROJECT.md (updated 2026-07-07 after v3.4)
+See: .planning/PROJECT.md (updated 2026-07-12 after v3.5)
 
 **Core value:** A manager can run their entire team — roster to results — in one place, with stats flowing in automatically from SubTime CSV exports and available to players without extra work.
-**Current focus:** Phase 65 — always-warm-cost-measurement
+**Current focus:** Phase 66 — Deploy Repositioning (Cloud Run primary, Railway secondary + manual)
 
 ---
 
 ## Current Position
 
-Phase: Not started (defining requirements)
+Phase: Not started (roadmap approved)
 Plan: —
-Status: Defining requirements
-Last activity: 2026-07-12 — Milestone v3.6 started
+Status: Roadmapped — ready to plan Phase 66
+Last activity: 2026-07-12 — v3.6 roadmap created (Phases 66–69)
 
-## Roadmap (v3.5)
+## Roadmap (v3.6)
 
-Execution order 63 → 64 → 65. Phases 63 and 64 are independent and can run in either order; 65 is sequenced LAST because it is date-gated on GCP billing.
+Execution order 66 → 67 → 68 → 69. Phases are largely independent; the one soft
+dependency is 68 → 66 (both touch the README — repositioning wording lands first so
+the diagram embeds don't fight the README rewrite). 67 (ops script) and 69 (doc-only
+verification close) can slot anywhere.
 
-| Phase | Goal | Requirement | Skill area |
-|-------|------|-------------|------------|
-| 63 — League Standings-First Reorder | League tournament detail shows Standings above Matches (cup unchanged) | UX-08 | frontend |
-| 64 — Runbook Indirection Collapse | One canonical Cloud Run runbook pointer, not a two-hop chase | DOC-09 | docs |
-| 65 — Always-Warm Cost Measurement | Fill the `Measured — TBD` §7 row from a real `min-instances=1` billing read | RUN-04 | ops (date-gated) |
+| Phase | Goal | Requirements | Skill area |
+|-------|------|--------------|------------|
+| 66 — Deploy Repositioning | Cloud Run reads as primary, Railway secondary + manual-only deploys | CD-01, CD-02, CD-03 | ci / docs |
+| 67 — Reverse Data Migration (Cloud SQL → Railway) | A manager can copy data Cloud SQL → Railway with the same TRUNCATE-and-reload safety | OPS-09 | ops / shell |
+| 68 — Architecture Diagram Set | README carries three redesigned diagrams (logical + GCP + Railway) | DIAG-01, DIAG-02, DIAG-03 | docs / diagram |
+| 69 — UAT Debt Closure | The two Phase 58 null-date UAT items are formally closed as test-covered | DEBT-01 | tech-debt / verification |
 
-## Open Blockers
+**Coverage:** 8/8 v3.6 requirements mapped, no orphans.
 
-- **Phase 65 (RUN-04) is date-gated.** `min-instances=1` set on both services 2026-07-07 22:30 ET; GCP billing (~1-day lag, daily granularity) is not readable until ~2026-07-10–11. The row cannot be filled/verified before then. Do Phases 63 and 64 first.
-- **Measurement window is fragile.** No Cloud Run deploy may run between 2026-07-07 and ~2026-07-11 — any deploy resets `min-instances` back to 0 and re-botches the reading (the CI min-instances-reset fix was deliberately skipped this milestone).
+**Frontend test gate:** None of these phases modify `frontend/` app code, so the
+mandatory `lint + test + build` gate is not triggered. Phase 69 *references* existing
+frontend tests (`MatchTable.test.tsx`) as closure evidence but changes no frontend code.
 
 ---
 
 ## Deferred Items
 
-Carried from v3.4 close (both non-blocking, covered by automated tests):
+Carried from v3.4/v3.5 close — **both are the target of Phase 69 (DEBT-01)** this milestone:
 
 | Category | Item | Status |
 |----------|------|--------|
-| uat_gap | Phase 58 UAT Test 3 — /matches null-date rows sort last | blocked (dateless match not creatable via manual UI; covered by MatchTable.test.tsx synthetic null-date row) |
-| uat_gap | Phase 58 UAT Test 5 — detail pages tolerate a missing date | blocked (same prerequisite; WR-01 null guards covered by type-check + build) |
+| uat_gap | Phase 58 UAT Test 3 — /matches null-date rows sort last | to be formally closed as test-covered (Phase 69) |
+| uat_gap | Phase 58 UAT Test 5 — detail pages tolerate a missing date | to be formally closed as test-covered (Phase 69) |
 
-Future requirements tracked but out of this milestone: global `/matches` view rework (declined — would strand the only "Add match" entry point), and CI `--min-instances` enforcement (skipped — this is a measurement window, not a config change).
+Future requirements tracked but out of this milestone: parameterized/enforced CI
+`--min-instances` mechanism; global `/matches` view rework (declined in v3.5).
 
 ---
 
@@ -67,21 +73,33 @@ Future requirements tracked but out of this milestone: global `/matches` view re
 
 ### Carried Forward
 
-- App deployed to Railway (primary) and GCP Cloud Run (alternative) with custom domains on both
-- 12 Flyway migrations applied (V1–V12); next migration is V13 — v3.5 needs no schema change
-- `docs/CLOUD-RUN-COST.md` §7 carries a `Measured — TBD` always-warm placeholder plus a runnable experiment appendix (Phase 47); §Decision revisit note currently points at Scenario D
-- Cloud Run runbook lives in `docs/CLOUD-RUN-SETUP.md`; `backend/README.md` links to it; root README currently chains through backend/README (the two-hop DOC-09 targets)
-- Tournament detail lives in `frontend/src/features/tournament/TournamentDetailPage.tsx`; league renders LeagueStandingsTable + Matches, cup renders Matches + CupBracketSection
-- Frontend test gate is mandatory on any `frontend/` change: `cd frontend && npm run lint && npm run test && npm run build` (CI gates the Railway auto-deploy on this exact suite)
+- App deployed to Railway and GCP Cloud Run with custom domains on both. This milestone
+  **repositions** Cloud Run as primary and Railway as secondary (docs + trigger only —
+  no runtime/scaling changes to either platform).
+- **Backend runs always-warm** on Cloud Run (`min-instances=1`, Scenario D, v3.5);
+  frontend stays scale-to-zero. DIAG-02 must reflect this.
+- After this milestone **neither platform deploys on push** — both are `workflow_dispatch`
+  only (Cloud Run already is; CD-02 makes Railway manual too).
+- Existing migration scripts: `scripts/db-export.sh` (Railway → file, data-only, excludes
+  `flyway_schema_history`, atomic temp-then-rename, overwrite guard), `db-import-cloudsql.sh`
+  (proxy + TRUNCATE-and-reload + `ON_ERROR_STOP` + confirm), `db-import-local.sh`. OPS-09
+  adds the reverse Cloud SQL → Railway path mirroring these guards.
+- Railway workflow is `.github/workflows/ci.yml` (`name: CI/CD`, `on.push: [main]` +
+  `workflow_dispatch`); Cloud Run is `ci-cloudrun.yml` (`name: Cloud Run CI/CD`,
+  `workflow_dispatch` only). CD-01/CD-02 align the Railway file to that shape.
+- README today: `![Railway](...Deployed_on-Railway...)` badge (line ~9), "Deploy to
+  Railway" section before "Deploy to GCP Cloud Run", and a single `docs/images/futbold-arch.png`
+  architecture image. CD-03 flips the ordering/badge; DIAG-* replace the single image.
+- 12 Flyway migrations applied (V1–V12); next is V13 — v3.6 needs **no** schema change.
 
 ---
 
 ## Session Continuity
 
-Last session: 2026-07-08T23:47:43.725Z
-Stopped at: Phase 65 context gathered
-Resume with: /gsd-plan-phase 63
+Last session: 2026-07-12T16:00:00.000Z
+Stopped at: v3.6 roadmap created (Phases 66–69)
+Resume with: /gsd-plan-phase 66
 
 ## Operator Next Steps
 
-- Start the next milestone with /gsd-new-milestone
+- Plan the first phase with /gsd-plan-phase 66

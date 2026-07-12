@@ -60,7 +60,7 @@
   2. Merging to `main` no longer triggers a Railway deploy — the workflow runs on `workflow_dispatch` alone, matching the Cloud Run workflow.
   3. The README's top deploy badge and the Deploy section present Cloud Run first (primary) and Railway second (secondary), with no factual deploy detail lost for either platform.
 **Plans**: 1 plan
-- [ ] 66-01-PLAN.md — Rename ci.yml → ci-railway.yml (manual-only), reposition README Cloud-Run-first, destale all cross-refs
+- [x] 66-01-PLAN.md — Rename ci.yml → ci-railway.yml (manual-only), reposition README Cloud-Run-first, destale all cross-refs
 **Skill area**: ci / docs (GitHub Actions workflow + README; no `frontend/` app code)
 
 ### Phase 67: Reverse Data Migration (Cloud SQL → Railway)
@@ -513,7 +513,7 @@ See `.planning/milestones/v3.5-ROADMAP.md` for full phase details.
 | 63 — League Standings-First Reorder | 1/1 | Complete    | 2026-07-08 |
 | 64 — Runbook Indirection Collapse | 1/1 | Complete    | 2026-07-08 |
 | 65 — Always-Warm Cost Measurement | 1/1 | Complete   | 2026-07-12 |
-| 66 — Deploy Repositioning | 0/? | Not started | - |
+| 66 — Deploy Repositioning | 1/1 | Complete   | 2026-07-12 |
 | 67 — Reverse Data Migration (Cloud SQL → Railway) | 0/? | Not started | - |
 | 68 — Architecture Diagram Set | 0/? | Not started | - |
 | 69 — UAT Debt Closure | 0/? | Not started | - |

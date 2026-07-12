@@ -8,9 +8,9 @@
 
 ### Deploy Repositioning
 
-- [ ] **CD-01**: The Railway deploy workflow is renamed to align with the Cloud Run one — the file `.github/workflows/ci.yml` becomes `.github/workflows/ci-railway.yml` and its `name:` becomes `Railway CI/CD` (parallel to `ci-cloudrun.yml` / `Cloud Run CI/CD`). Any references to the old filename/name (docs, README, deploy instructions) are updated so nothing points at the stale path.
-- [ ] **CD-02**: The Railway workflow deploys **manually only** — the `on.push` (branches: main) trigger is removed so it runs on `workflow_dispatch` alone, matching the Cloud Run workflow. A merge to `main` no longer auto-deploys to Railway.
-- [ ] **CD-03**: The README repositions Google Cloud Run as the **primary** deploy target and Railway as a maintained **secondary** — the top "Deployed on Railway" badge and the Deploy section ordering/wording reflect Cloud Run first, Railway second. No factual deploy detail is lost; both remain documented.
+- [x] **CD-01**: The Railway deploy workflow is renamed to align with the Cloud Run one — the file `.github/workflows/ci.yml` becomes `.github/workflows/ci-railway.yml` and its `name:` becomes `Railway CI/CD` (parallel to `ci-cloudrun.yml` / `Cloud Run CI/CD`). Any references to the old filename/name (docs, README, deploy instructions) are updated so nothing points at the stale path.
+- [x] **CD-02**: The Railway workflow deploys **manually only** — the `on.push` (branches: main) trigger is removed so it runs on `workflow_dispatch` alone, matching the Cloud Run workflow. A merge to `main` no longer auto-deploys to Railway.
+- [x] **CD-03**: The README repositions Google Cloud Run as the **primary** deploy target and Railway as a maintained **secondary** — the top "Deployed on Railway" badge and the Deploy section ordering/wording reflect Cloud Run first, Railway second. No factual deploy detail is lost; both remain documented.
 
 ### Data Migration (reverse direction)
 
@@ -54,9 +54,9 @@ Explicitly excluded for this milestone.
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| CD-01 | Phase 66 — Deploy Repositioning | Pending |
-| CD-02 | Phase 66 — Deploy Repositioning | Pending |
-| CD-03 | Phase 66 — Deploy Repositioning | Pending |
+| CD-01 | Phase 66 — Deploy Repositioning | Complete |
+| CD-02 | Phase 66 — Deploy Repositioning | Complete |
+| CD-03 | Phase 66 — Deploy Repositioning | Complete |
 | OPS-09 | Phase 67 — Reverse Data Migration (Cloud SQL → Railway) | Pending |
 | DIAG-01 | Phase 68 — Architecture Diagram Set | Pending |
 | DIAG-02 | Phase 68 — Architecture Diagram Set | Pending |

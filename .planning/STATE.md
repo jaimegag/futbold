@@ -3,15 +3,15 @@ gsd_state_version: 1.0
 milestone: v3.6
 milestone_name: Cloud-Primary Transition & Architecture Docs
 status: executing
-stopped_at: Phase 66 context gathered
-last_updated: "2026-07-12T19:23:47.960Z"
-last_activity: 2026-07-12 -- Phase 66 planning complete
+stopped_at: Phase 66 plan 01 executed — ready for verification
+last_updated: "2026-07-12T19:47:02.609Z"
+last_activity: 2026-07-12 -- Phase 66 plan 01 (deploy repositioning) executed
 progress:
   total_phases: 4
   completed_phases: 0
   total_plans: 1
-  completed_plans: 0
-  percent: 0
+  completed_plans: 1
+  percent: 25
 ---
 
 # Project State: Futbold
@@ -27,10 +27,10 @@ See: .planning/PROJECT.md (updated 2026-07-12 after v3.5)
 
 ## Current Position
 
-Phase: Not started (roadmap approved)
-Plan: —
-Status: Ready to execute
-Last activity: 2026-07-12 -- Phase 66 planning complete
+Phase: 66 — Deploy Repositioning
+Plan: 1 of 1 (66-01, executed)
+Status: Plan executed — awaiting phase verification (UAT / security)
+Last activity: 2026-07-12 -- Phase 66 plan 01 (deploy repositioning) executed
 
 ## Roadmap (v3.6)
 
@@ -74,28 +74,25 @@ Future requirements tracked but out of this milestone: parameterized/enforced CI
 
 ### Carried Forward
 
-- App deployed to Railway and GCP Cloud Run with custom domains on both. This milestone
-  **repositions** Cloud Run as primary and Railway as secondary (docs + trigger only —
-  no runtime/scaling changes to either platform).
+- **Phase 66 (deploy repositioning) plan 01 executed 2026-07-12 — CD-01/CD-02/CD-03 complete,
+  statically verified, not yet UAT'd or security-audited.** `.github/workflows/ci.yml` renamed
+  via `git mv` to `.github/workflows/ci-railway.yml` (`name: Railway CI/CD`, `on: workflow_dispatch`
+  alone — no `push` trigger; jobs/needs/environment/RAILWAY_TOKEN unchanged). README now leads
+  with the Cloud Run badge + "Deploy to GCP Cloud Run" section (primary), followed by Railway
+  (maintained secondary); `docs/RAILWAY-SETUP.md`, `backend/README.md`, `CLAUDE.md`, and
+  `docs/CLOUDFLARE-R2-SETUP.md` destaled of `ci.yml` paths and "auto-deploy on push" claims.
+  See `.planning/phases/66-deploy-repositioning/66-01-SUMMARY.md`.
 
 - **Backend runs always-warm** on Cloud Run (`min-instances=1`, Scenario D, v3.5);
   frontend stays scale-to-zero. DIAG-02 must reflect this.
 
-- After this milestone **neither platform deploys on push** — both are `workflow_dispatch`
-  only (Cloud Run already is; CD-02 makes Railway manual too).
+- After Phase 66, **neither platform deploys on push** — both are `workflow_dispatch`
+  only (Cloud Run already was; CD-02 made Railway manual too, confirmed above).
 
 - Existing migration scripts: `scripts/db-export.sh` (Railway → file, data-only, excludes
   `flyway_schema_history`, atomic temp-then-rename, overwrite guard), `db-import-cloudsql.sh`
   (proxy + TRUNCATE-and-reload + `ON_ERROR_STOP` + confirm), `db-import-local.sh`. OPS-09
   adds the reverse Cloud SQL → Railway path mirroring these guards.
-
-- Railway workflow is `.github/workflows/ci.yml` (`name: CI/CD`, `on.push: [main]` +
-  `workflow_dispatch`); Cloud Run is `ci-cloudrun.yml` (`name: Cloud Run CI/CD`,
-  `workflow_dispatch` only). CD-01/CD-02 align the Railway file to that shape.
-
-- README today: `![Railway](...Deployed_on-Railway...)` badge (line ~9), "Deploy to
-  Railway" section before "Deploy to GCP Cloud Run", and a single `docs/images/futbold-arch.png`
-  architecture image. CD-03 flips the ordering/badge; DIAG-* replace the single image.
 
 - 12 Flyway migrations applied (V1–V12); next is V13 — v3.6 needs **no** schema change.
 
@@ -103,10 +100,11 @@ Future requirements tracked but out of this milestone: parameterized/enforced CI
 
 ## Session Continuity
 
-Last session: 2026-07-12T18:26:36.781Z
-Stopped at: Phase 66 context gathered
-Resume with: /gsd-plan-phase 66
+Last session: 2026-07-12T19:47:02.609Z
+Stopped at: Phase 66 plan 01 executed — ready for verification
+Resume with: /gsd-verify-work 66 (UAT + security audit before phase can be marked complete)
 
 ## Operator Next Steps
 
-- Plan the first phase with /gsd-plan-phase 66
+- Run phase verification for Phase 66 (`/gsd-verify-work` or equivalent UAT + `/gsd-secure-phase`)
+  before advancing to Phase 67.

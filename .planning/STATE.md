@@ -4,8 +4,8 @@ milestone: v3.5
 milestone_name: Cloud Cost Finalize & Tournament Polish
 status: executing
 stopped_at: Phase 65 context gathered
-last_updated: "2026-07-09T00:02:54.987Z"
-last_activity: 2026-07-09 -- Phase 65 planning complete
+last_updated: "2026-07-11T05:04:53.333Z"
+last_activity: 2026-07-11 -- Phase 65 execution started
 progress:
   total_phases: 3
   completed_phases: 2
@@ -21,16 +21,16 @@ progress:
 See: .planning/PROJECT.md (updated 2026-07-07 after v3.4)
 
 **Core value:** A manager can run their entire team — roster to results — in one place, with stats flowing in automatically from SubTime CSV exports and available to players without extra work.
-**Current focus:** Phase 65 — always warm cost measurement
+**Current focus:** Phase 65 — always-warm-cost-measurement
 
 ---
 
 ## Current Position
 
-Phase: 65
-Plan: Not started
-Status: Ready to execute
-Last activity: 2026-07-09 -- Phase 65 planning complete
+Phase: 65 (always-warm-cost-measurement) — EXECUTING
+Plan: 1 of 1
+Status: Executing Phase 65
+Last activity: 2026-07-11 -- Phase 65 execution started
 
 ## Roadmap (v3.5)
 

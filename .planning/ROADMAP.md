@@ -366,7 +366,7 @@ See `.planning/milestones/v3.4-ROADMAP.md` for full phase details.
 
 - [x] **Phase 63: League Standings-First Reorder** — League tournament detail page shows Standings above Matches (cup order unchanged) (completed 2026-07-08)
 - [x] **Phase 64: Runbook Indirection Collapse** — Collapse the README → backend/README → CLOUD-RUN-SETUP two-hop into a single canonical pointer (completed 2026-07-08)
-- [ ] **Phase 65: Always-Warm Cost Measurement** — Fill the `Measured — TBD` always-warm cost row from a real `min-instances=1` billing read (date-gated)
+- [x] **Phase 65: Always-Warm Cost Measurement** — Fill the `Measured — TBD` always-warm cost row from a real `min-instances=1` billing read (date-gated) (completed 2026-07-12)
 
 ### Phase 63: League Standings-First Reorder
 **Goal**: On a LEAGUE tournament detail page, the League Standings table reads above the Matches section for at-a-glance standings; the cup layout is untouched.
@@ -400,7 +400,7 @@ See `.planning/milestones/v3.4-ROADMAP.md` for full phase details.
   2. The prior "botched" measurements are explained (every CI deploy silently reset `min-instances` to 0)
   3. The §Decision revisit note is reconciled against the measured number
 **Plans**: 1 plan
-- [ ] 65-01-PLAN.md — Collect four user-supplied billing figures via human-input gate, then fill §7 measured Scenario D row, add §6 measured frontend figure, reconcile §8 revisit note, and add the D-07 CI-reset explanation
+- [x] 65-01-PLAN.md — Collect four user-supplied billing figures via human-input gate, then fill §7 measured Scenario D row, add §6 measured frontend figure, reconcile §8 revisit note, and add the D-07 CI-reset explanation
 
 ---
 
@@ -473,7 +473,7 @@ See `.planning/milestones/v3.4-ROADMAP.md` for full phase details.
 | 62 — Shareable QR Code | 2/2 | Complete    | 2026-07-05 |
 | 63 — League Standings-First Reorder | 1/1 | Complete    | 2026-07-08 |
 | 64 — Runbook Indirection Collapse | 1/1 | Complete    | 2026-07-08 |
-| 65 — Always-Warm Cost Measurement | 0/0 | Not started | - |
+| 65 — Always-Warm Cost Measurement | 1/1 | Complete   | 2026-07-12 |
 
 ## Backlog
 

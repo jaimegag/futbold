@@ -2,16 +2,16 @@
 gsd_state_version: 1.0
 milestone: v3.6
 milestone_name: Cloud-Primary Transition & Architecture Docs
-status: executing
-stopped_at: Phase 66 plan 01 executed — ready for verification
-last_updated: "2026-07-12T19:47:02.609Z"
+status: ready_to_plan
+stopped_at: Phase 66 complete (1/1) — ready to discuss Phase 67
+last_updated: 2026-07-12T23:22:48.920Z
 last_activity: 2026-07-12 -- Phase 66 plan 01 (deploy repositioning) executed
 progress:
   total_phases: 4
   completed_phases: 0
   total_plans: 1
   completed_plans: 1
-  percent: 25
+  percent: 0
 ---
 
 # Project State: Futbold
@@ -21,16 +21,16 @@ progress:
 See: .planning/PROJECT.md (updated 2026-07-12 after v3.5)
 
 **Core value:** A manager can run their entire team — roster to results — in one place, with stats flowing in automatically from SubTime CSV exports and available to players without extra work.
-**Current focus:** Phase 66 — Deploy Repositioning (Cloud Run primary, Railway secondary + manual)
+**Current focus:** Phase 67 — reverse data migration (cloud sql → railway)
 
 ---
 
 ## Current Position
 
-Phase: 66 — Deploy Repositioning
-Plan: 1 of 1 (66-01, executed)
-Status: Plan executed — awaiting phase verification (UAT / security)
-Last activity: 2026-07-12 -- Phase 66 plan 01 (deploy repositioning) executed
+Phase: 67
+Plan: Not started
+Status: Ready to plan
+Last activity: 2026-07-12
 
 ## Roadmap (v3.6)
 

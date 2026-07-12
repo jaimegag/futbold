@@ -101,7 +101,7 @@ Or export them in your shell session, then start the backend normally.
 
 **Railway (prod):**
 After adding the 5 variables in Railway (Settings → Variables), trigger a redeploy:
-push a commit to `main` (GHA CI/CD deploys automatically) or click **Redeploy** on the `backend` service.
+run **Actions → Railway CI/CD → Run workflow** (manual `workflow_dispatch`) or click **Redeploy** on the `backend` service.
 
 In the startup logs you should see the Spring context load without errors. The absence of any
 `IllegalStateException` confirms R2 was wired correctly.

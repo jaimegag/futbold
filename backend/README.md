@@ -37,7 +37,7 @@ All backend env vars apply to both Railway and GCP Cloud Run unless otherwise no
 
 ## Railway Setup
 
-See **[docs/RAILWAY-SETUP.md](../docs/RAILWAY-SETUP.md)** for the full step-by-step runbook. It covers creating the Railway project and Postgres plugin, configuring all backend env vars listed above, setting up custom domains, and connecting GitHub Actions for CI/CD (automated deploy on push to `main`).
+See **[docs/RAILWAY-SETUP.md](../docs/RAILWAY-SETUP.md)** for the full step-by-step runbook. It covers creating the Railway project and Postgres plugin, configuring all backend env vars listed above, setting up custom domains, and connecting GitHub Actions for CI/CD (manual `Railway CI/CD` workflow, `workflow_dispatch`).
 
 ## GCP Cloud Run Setup
 

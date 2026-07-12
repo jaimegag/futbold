@@ -1,11 +1,13 @@
 # Railway Setup Runbook
 
-This runbook documents every manual step required to make the Phase 23 CI/CD pipeline
-(`.github/workflows/ci.yml`) deploy successfully. Follow in order. All steps are manual —
-Claude cannot automate them because they require Railway dashboard and GitHub UI access.
+This runbook documents every manual step required to make the Railway CI/CD pipeline
+(`.github/workflows/ci-railway.yml`, `name: Railway CI/CD`) deploy successfully. Follow in
+order. All steps are manual — Claude cannot automate them because they require Railway
+dashboard and GitHub UI access. The pipeline itself is also manual: it runs only on
+`workflow_dispatch` (Actions → Railway CI/CD → Run workflow), never on push to `main`.
 
 Status reference:
-- `.github/workflows/ci.yml` — the automated pipeline that consumes the `RAILWAY_TOKEN` secret created here
+- `.github/workflows/ci-railway.yml` — the manual (`workflow_dispatch`) pipeline that consumes the `RAILWAY_TOKEN` secret created here
 
 ## 1. Create GitHub Repository
 
@@ -54,7 +56,7 @@ Status reference:
    - `VIEWER_PASSWORD` — optional read-only viewer login password (plaintext, `{noop}`-encoded by Spring Security)
    - `SPRING_PROFILES_ACTIVE` — set to exactly `prod`
 4. Settings → Networking → Public Networking → add custom domain `api.<yourdomain>`, port `8080`. Railway will display a **CNAME record** and a **TXT record** — add both to your registrar's DNS config. The TXT record is used by Railway to verify domain ownership; the CNAME points the subdomain to Railway's edge. SSL is provisioned automatically once DNS propagates.
-5. Settings → Source → find the connected branch (e.g. `main`) → click **Disconnect** next to it. The service must no longer show a connected branch so Railway does NOT auto-deploy on push. GHA's `deploy` job will be the only trigger.
+5. Settings → Source → find the connected branch (e.g. `main`) → click **Disconnect** next to it. The service must no longer show a connected branch so Railway does NOT auto-deploy on push. GHA's `deploy` job (triggered manually via `workflow_dispatch`) will be the only trigger.
 
 ## 5. Configure the Frontend Service
 
@@ -69,7 +71,7 @@ Status reference:
    - `VITE_TEAM_LOGO_URL` — the URL of your team logo
    - `VITE_CARD_TEMPLATE_URL` — (optional) full URL of a background image for player trading cards; leave unset to use the maroon radial gradient fallback
 4. Settings → Networking → Public Networking → add your custom frontend domain (e.g. `futbold.example.com`), port `80` (nginx serves on port 80 per `frontend/Dockerfile`). Railway will display a **CNAME record** and a **TXT record** — add both to your registrar's DNS config. SSL is provisioned automatically once DNS propagates.
-5. Settings → Source → find the connected branch → click **Disconnect** (same as backend — GHA's `deploy` job will be the only deploy trigger).
+5. Settings → Source → find the connected branch → click **Disconnect** (same as backend — GHA's `deploy` job, triggered manually via `workflow_dispatch`, will be the only deploy trigger).
 
 ## 6. Create Railway Project Token (RAILWAY_TOKEN)
 
@@ -83,14 +85,14 @@ Status reference:
 
 1. Go to your GitHub repo → Settings → Secrets and variables → Actions
 2. Click **New repository secret**
-3. Name: `RAILWAY_TOKEN` (must match exactly — `.github/workflows/ci.yml` reads `${{ secrets.RAILWAY_TOKEN }}`)
+3. Name: `RAILWAY_TOKEN` (must match exactly — `.github/workflows/ci-railway.yml` reads `${{ secrets.RAILWAY_TOKEN }}`)
 4. Value: paste the token from step 6.5
 5. Click **Add secret**
 
 ## 8. Trigger First Deploy
 
-1. Commit and push any change to `main` (or use **Actions → CI/CD → Run workflow** for `workflow_dispatch`)
-2. Watch GitHub → Actions tab → the CI/CD workflow runs
+1. Go to **Actions → Railway CI/CD → Run workflow** (this is the only trigger — the workflow no longer runs on push)
+2. Watch GitHub → Actions tab → the Railway CI/CD workflow runs
 3. Verify all three jobs complete in order:
    - `test-backend` ✓
    - `test-frontend` ✓ (parallel with backend)
@@ -102,8 +104,8 @@ Status reference:
 ## 9. Verify Test-Gating Works (negative check)
 
 1. On a scratch branch, intentionally break a test (e.g., change an assertion in `PlayerControllerIT`)
-2. Push the branch and open a PR into `main`
-3. Merge the PR (or push the break directly to main)
+2. Push the branch and open a PR into `main`; merge it (merging alone does not trigger anything — the workflow is manual)
+3. Go to **Actions → Railway CI/CD → Run workflow** to dispatch a run against `main` with the break in place
 4. Verify the `test-backend` job fails and the `deploy` job is **skipped** (not just failed — GitHub shows "skipped" when `needs` dependency fails)
 5. Revert the broken commit
 

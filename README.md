@@ -6,6 +6,7 @@ A web application for a soccer team manager to run their entire team — roster,
 ![Java](https://img.shields.io/badge/Java-21-ED8B00?logo=openjdk&logoColor=white)
 ![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16-4169E1?logo=postgresql&logoColor=white)
+![Google Cloud Run](https://img.shields.io/badge/Deployed_on-Google_Cloud_Run-4285F4?logo=googlecloud&logoColor=white)
 ![Railway](https://img.shields.io/badge/Deployed_on-Railway-0B0D0E?logo=railway&logoColor=white)
 
 ## Features
@@ -22,7 +23,7 @@ A web application for a soccer team manager to run their entire team — roster,
 
 ![Architecture diagram](docs/images/futbold-arch.png)
 
-The backend is a Spring Boot 3 REST API backed by PostgreSQL 16. The frontend is a React 19 SPA served by Nginx. Both run as Docker containers — locally via `docker-compose`, in production on Railway behind custom domains.
+The backend is a Spring Boot 3 REST API backed by PostgreSQL 16. The frontend is a React 19 SPA served by Nginx. Both run as Docker containers — locally via `docker-compose`, in production on Google Cloud Run (primary) and Railway (maintained secondary), both behind custom domains.
 
 ## Screenshots
 
@@ -118,25 +119,29 @@ The stack starts in order: Postgres → backend (port 8080) → frontend (port 8
 
 The default manager credentials are `admin` / `admin`. To change them, set `MANAGER_USERNAME` and `MANAGER_PASSWORD` environment variables before starting (or edit `docker-compose.yml` for local use). An optional read-only viewer account can also be enabled by setting `VIEWER_USERNAME` and `VIEWER_PASSWORD` — if both are left unset, no viewer account is created.
 
-## Deploy to Railway
+## Deploy
 
-Futbold's primary production deployment runs on Railway. CI/CD is handled by a GitHub Actions workflow that tests and deploys on every push to `main`.
-
-See **[docs/RAILWAY-SETUP.md](docs/RAILWAY-SETUP.md)** for the full step-by-step runbook and **[frontend/README.md](frontend/README.md)** for frontend env vars. The runbook covers:
-- Creating the Railway project and Postgres plugin
-- Configuring backend and frontend services with environment variables
-- Setting up custom domains (frontend + `api.*`)
-- Connecting GitHub Actions for CI/CD (automated test → deploy on push to `main`)
+Futbold runs on two platforms. **Google Cloud Run is the primary production deployment** — the backend runs always-warm (`min-instances=1`) for consistent latency, backed by Cloud SQL. **Railway is a fully maintained secondary** — same app, same CI-tested images, kept available as an alternative/fallback. Both platforms deploy via a manual GitHub Actions workflow (`workflow_dispatch`) only; neither auto-deploys on push to `main`.
 
 ## Deploy to GCP Cloud Run
 
-Futbold also runs as an alternative production deployment on Google Cloud Run, backed by Cloud SQL (Postgres 16). The frontend serves from Cloud Run, the backend connects to Cloud SQL via the Cloud SQL Auth Proxy, and CI/CD is via a manual GitHub Actions workflow (`.github/workflows/ci-cloudrun.yml`).
+Futbold's primary production deployment runs on Google Cloud Run, backed by Cloud SQL (Postgres 16). The frontend serves from Cloud Run, the backend connects to Cloud SQL via the Cloud SQL Auth Proxy, and CI/CD is via a manual GitHub Actions workflow (`.github/workflows/ci-cloudrun.yml`).
 
 See **[docs/CLOUD-RUN-SETUP.md](docs/CLOUD-RUN-SETUP.md)** for the full runbook, **[backend/README.md](backend/README.md)** for backend env vars, and **[frontend/README.md](frontend/README.md)** for frontend env vars. The runbook covers:
 - Running `bash scripts/bootstrap-gcp.sh` to provision APIs, service accounts, Workload Identity Federation, Artifact Registry, and a Cloud SQL instance
 - Creating Secret Manager secrets and populating them with production values
 - Verifying domain ownership and mapping custom domains (`api.*` for the backend, root for the frontend)
 - First deploy via `scripts/deploy-cloudrun.sh` and subsequent deploys via the `Cloud Run CI/CD` workflow
+
+## Deploy to Railway
+
+Futbold also runs as a maintained secondary production deployment on Railway. CI/CD is handled by a manual GitHub Actions workflow (`.github/workflows/ci-railway.yml`, `Railway CI/CD`) — triggered via **Actions → Railway CI/CD → Run workflow**, not on push.
+
+See **[docs/RAILWAY-SETUP.md](docs/RAILWAY-SETUP.md)** for the full step-by-step runbook and **[frontend/README.md](frontend/README.md)** for frontend env vars. The runbook covers:
+- Creating the Railway project and Postgres plugin
+- Configuring backend and frontend services with environment variables
+- Setting up custom domains (frontend + `api.*`)
+- Connecting GitHub Actions for CI/CD (manual `workflow_dispatch` test → deploy)
 
 ## Built with GSD
 

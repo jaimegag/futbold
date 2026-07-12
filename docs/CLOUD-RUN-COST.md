@@ -54,7 +54,9 @@ Free tier applies per billing account per month (resets monthly). It applies in 
 
 ---
 
-## 4. Scenario A — min-instances=0, Request-Based (Current Config)
+## 4. Scenario A — min-instances=0, Request-Based (Baseline — no longer the active backend config)
+
+> **Note:** As of 2026-07-11 the backend runs **Scenario D** (`min-instances=1`, §7) — see §8. Scenario A below is the prior scale-to-zero baseline, retained for cost comparison. The **frontend** still runs Scenario A (scale-to-zero).
 
 With `--cpu-boost` and `--min-instances=0`: CPU and memory are billed only during request processing. The instance scales to zero when idle.
 
@@ -110,7 +112,7 @@ The ~$43.00/mo frontend always-warm cost is not applied permanently. Both deploy
 
 ---
 
-## 7. Scenario D — min-instances=1, Request-Based (Warm + Throttled)
+## 7. Scenario D — min-instances=1, Request-Based (Warm + Throttled) — Current Backend Config
 
 With `--min-instances=1` and the **default `--cpu-throttling`**: one instance stays alive 24/7 (no JVM/Spring cold start on inbound requests → good request latency), but CPU is throttled to approximately zero between requests. Billing remains request-based, so the expensive always-allocated CPU charge from Scenario B does not apply. This makes Scenario D materially cheaper than Scenario B (~$44.71/mo) and not free like Scenario A — a middle path.
 
@@ -217,7 +219,7 @@ Each command sets minimum instances to 1 without passing `--no-cpu-throttling`, 
 ### Read the cost in GCP Billing
 
 1. Go to **GCP Console → Billing → Reports**.
-2. Filter by **Service = Cloud Run** and **group by Day**. This captures both `futbold-backend` and `futbold-frontend` combined — GCP's daily view does not reliably split the two, and the SKU rows ("CPU Allocation Time" / "Memory Allocation Time") may not appear at all when usage stays inside the free tier. The per-day total is sufficient for the delta method.
+2. Filter by **Service = Cloud Run** and **group by Day**. This captures both `futbold-backend` and `futbold-frontend` combined — GCP's daily view does not reliably split the two. The per-day service total is all you need for the delta method; no per-SKU breakdown is required.
 3. Note the **~24-hour billing lag** — charges from today may not appear until tomorrow.
 4. Run the experiment for at least 2–3 days to get a stable daily rate, then compare the **per-day delta** against a baseline day (prior to enabling min-instances=1).
 5. **Compare within one calendar month.** The free tier resets monthly, so crossing a month boundary mid-experiment can make the numbers misleading. Plan the experiment start/end to fall within the same calendar month. **Caveat observed in this run:** a short (3–4 day) window can stay entirely inside the monthly free-tier buckets, reading ~$0 even at `min-instances=1` — see §7 for why the ~$2–3/mo memory floor is the better steady-state estimate.

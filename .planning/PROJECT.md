@@ -183,11 +183,15 @@ A manager can run their entire team — roster to results — in one place, with
 - ✓ On a LEAGUE-format tournament detail page, the League Standings table renders above the Matches section (standings-first at a glance); CUP order unchanged (Matches → Cup Bracket); Matches empty-state copy simplified to `No matches in this tournament yet.`; RTL test locks section order for both formats — v3.5 Phase 63 (UX-08)
 - ✓ The Cloud Run runbook is reachable from the root README in a single hop — README §"Deploy to GCP Cloud Run" links directly to `docs/CLOUD-RUN-SETUP.md` (no required detour through `backend/README`, which is now cited only for backend env vars); mirrors the Railway section — v3.5 Phase 64 (DOC-09)
 - ✓ The `Measured — TBD` always-warm row in `docs/CLOUD-RUN-COST.md` §7 is filled from a real deploy-free `min-instances=1` measurement (~$0/mo free-tier-absorbed; ~$2–3/mo steady-state floor), prior botched attempts explained (CI deploys silently reset `min-instances` to 0), §Decision reconciled. **Shipped with an approved scope deviation:** backend kept warm (`min-instances=1`, Scenario D) instead of reverting — reverses the Phase 45 scale-to-zero decision for the backend only; `--min-instances=1` pinned in both deploy files; frontend stays scale-to-zero — v3.5 Phase 65 (RUN-04)
+- ✓ The Railway deploy workflow is renamed `.github/workflows/ci-railway.yml` with `name: Railway CI/CD` (parallel to `Cloud Run CI/CD`); no doc/README reference points at the old `ci.yml` path or bare `CI/CD` name — v3.6 Phase 66 (CD-01)
+- ✓ The Railway workflow deploys manually only (`workflow_dispatch`; `on.push` removed) — a merge to `main` no longer auto-deploys Railway; both platforms are now manual-trigger — v3.6 Phase 66 (CD-02)
+- ✓ The README repositions Google Cloud Run as the primary deploy target and Railway as a maintained secondary — Cloud Run badge before the retained Railway badge, and the "Deploy to GCP Cloud Run" section above "Deploy to Railway" with a "which platform / why" note; no factual deploy detail lost — v3.6 Phase 66 (CD-03)
 
 ### Active
 
 Milestone v3.6 Cloud-Primary Transition & Architecture Docs:
-_(Defined in `.planning/REQUIREMENTS.md` — see roadmap for phase mapping.)_
+- Phase 66 (CD-01/02/03) validated 2026-07-12 — Cloud Run repositioned primary, Railway manual-only secondary.
+- Remaining: OPS-09 (Phase 67 — reverse Cloud SQL → Railway copy), DIAG-01/02/03 (Phase 68 — architecture diagram set), DEBT-01 (Phase 69 — UAT debt closure).
 
 ### Out of Scope
 
@@ -415,4 +419,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-07-12 — v3.6 Cloud-Primary Transition & Architecture Docs milestone started.*
+*Last updated: 2026-07-12 — v3.6 Phase 66 (Deploy Repositioning) complete; Cloud Run repositioned primary, Railway manual-only secondary.*

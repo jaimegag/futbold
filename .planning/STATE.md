@@ -2,9 +2,10 @@
 gsd_state_version: 1.0
 milestone: v3.6
 milestone_name: Cloud-Primary Transition & Architecture Docs
-status: roadmapped
-last_updated: "2026-07-12T16:00:00.000Z"
-last_activity: 2026-07-12
+status: planning
+stopped_at: Phase 66 context gathered
+last_updated: "2026-07-12T18:26:36.790Z"
+last_activity: 2026-07-12 — v3.6 roadmap created (Phases 66–69)
 progress:
   total_phases: 4
   completed_phases: 0
@@ -76,28 +77,34 @@ Future requirements tracked but out of this milestone: parameterized/enforced CI
 - App deployed to Railway and GCP Cloud Run with custom domains on both. This milestone
   **repositions** Cloud Run as primary and Railway as secondary (docs + trigger only —
   no runtime/scaling changes to either platform).
+
 - **Backend runs always-warm** on Cloud Run (`min-instances=1`, Scenario D, v3.5);
   frontend stays scale-to-zero. DIAG-02 must reflect this.
+
 - After this milestone **neither platform deploys on push** — both are `workflow_dispatch`
   only (Cloud Run already is; CD-02 makes Railway manual too).
+
 - Existing migration scripts: `scripts/db-export.sh` (Railway → file, data-only, excludes
   `flyway_schema_history`, atomic temp-then-rename, overwrite guard), `db-import-cloudsql.sh`
   (proxy + TRUNCATE-and-reload + `ON_ERROR_STOP` + confirm), `db-import-local.sh`. OPS-09
   adds the reverse Cloud SQL → Railway path mirroring these guards.
+
 - Railway workflow is `.github/workflows/ci.yml` (`name: CI/CD`, `on.push: [main]` +
   `workflow_dispatch`); Cloud Run is `ci-cloudrun.yml` (`name: Cloud Run CI/CD`,
   `workflow_dispatch` only). CD-01/CD-02 align the Railway file to that shape.
+
 - README today: `![Railway](...Deployed_on-Railway...)` badge (line ~9), "Deploy to
   Railway" section before "Deploy to GCP Cloud Run", and a single `docs/images/futbold-arch.png`
   architecture image. CD-03 flips the ordering/badge; DIAG-* replace the single image.
+
 - 12 Flyway migrations applied (V1–V12); next is V13 — v3.6 needs **no** schema change.
 
 ---
 
 ## Session Continuity
 
-Last session: 2026-07-12T16:00:00.000Z
-Stopped at: v3.6 roadmap created (Phases 66–69)
+Last session: 2026-07-12T18:26:36.781Z
+Stopped at: Phase 66 context gathered
 Resume with: /gsd-plan-phase 66
 
 ## Operator Next Steps

@@ -186,12 +186,14 @@ A manager can run their entire team — roster to results — in one place, with
 - ✓ The Railway deploy workflow is renamed `.github/workflows/ci-railway.yml` with `name: Railway CI/CD` (parallel to `Cloud Run CI/CD`); no doc/README reference points at the old `ci.yml` path or bare `CI/CD` name — v3.6 Phase 66 (CD-01)
 - ✓ The Railway workflow deploys manually only (`workflow_dispatch`; `on.push` removed) — a merge to `main` no longer auto-deploys Railway; both platforms are now manual-trigger — v3.6 Phase 66 (CD-02)
 - ✓ The README repositions Google Cloud Run as the primary deploy target and Railway as a maintained secondary — Cloud Run badge before the retained Railway badge, and the "Deploy to GCP Cloud Run" section above "Deploy to Railway" with a "which platform / why" note; no factual deploy detail lost — v3.6 Phase 66 (CD-03)
+- ✓ A manager can copy data Cloud SQL → Railway (reverse of the existing Railway → Cloud SQL path): `db-export-cloudsql.sh` (proxy + `pg_dump --data-only`) + `db-import-railway.sh` (direct psql) with the same TRUNCATE-and-reload safety; both prod imports gated by a `TARGET_DB` type-to-confirm guard; `db-export.sh` renamed `db-export-railway.sh`; `DB-MIGRATION.md` bidirectionally restructured — v3.6 Phase 67 (OPS-09)
 
 ### Active
 
 Milestone v3.6 Cloud-Primary Transition & Architecture Docs:
 - Phase 66 (CD-01/02/03) validated 2026-07-12 — Cloud Run repositioned primary, Railway manual-only secondary.
-- Remaining: OPS-09 (Phase 67 — reverse Cloud SQL → Railway copy), DIAG-01/02/03 (Phase 68 — architecture diagram set), DEBT-01 (Phase 69 — UAT debt closure).
+- Phase 67 (OPS-09) validated 2026-07-12 — reverse Cloud SQL → Railway data-copy path + symmetric prod-import guards.
+- Remaining: DIAG-01/02/03 (Phase 68 — architecture diagram set), DEBT-01 (Phase 69 — UAT debt closure).
 
 ### Out of Scope
 
@@ -419,4 +421,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-07-12 — v3.6 Phase 66 (Deploy Repositioning) complete; Cloud Run repositioned primary, Railway manual-only secondary.*
+*Last updated: 2026-07-12 — v3.6 Phase 67 (Reverse Data Migration) complete; Cloud SQL → Railway copy path added, both prod imports guarded.*

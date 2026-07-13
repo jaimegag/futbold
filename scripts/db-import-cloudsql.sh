@@ -38,6 +38,9 @@ if [[ -z "${TABLES}" ]]; then
   exit 1
 fi
 
+echo "!!! DESTRUCTIVE WARNING !!!"
+echo "This will TRUNCATE and reload a LIVE PROD Cloud SQL database. This cannot be undone."
+echo ""
 echo "Will TRUNCATE and reload:"
 echo "  ${TABLES}"
 echo "Target DB: ${SQL_DATABASE} @ 127.0.0.1"
@@ -45,6 +48,20 @@ read -r -p "Continue? [y/N]: " CONFIRM
 
 if [[ "${CONFIRM}" != "y" && "${CONFIRM}" != "Y" ]]; then
   echo "Aborted."
+  exit 1
+fi
+
+# Type-to-confirm guard (D-03): derive the target DB name from the connection URL
+# (path segment after the last '/', stripping any '?query' suffix) — never hardcode it,
+# and never echo the raw URL with userinfo.
+TARGET_DB=$(printf '%s' "${CLOUDSQL_DATABASE_URL}" | sed -E 's#.*/([^/?]+)(\?.*)?$#\1#')
+
+echo ""
+echo "To confirm, type the target database name (${TARGET_DB}) exactly:"
+read -r -p "Database name: " TYPED_DB
+
+if [[ "${TYPED_DB}" != "${TARGET_DB}" ]]; then
+  echo "Aborted: typed database name did not match target (${TARGET_DB})."
   exit 1
 fi
 

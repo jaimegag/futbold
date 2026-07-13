@@ -2,16 +2,16 @@
 gsd_state_version: 1.0
 milestone: v3.6
 milestone_name: Cloud-Primary Transition & Architecture Docs
-status: executing
-stopped_at: Phase 67 context gathered
-last_updated: "2026-07-13T02:21:38.455Z"
-last_activity: 2026-07-13 -- Phase 67 planning complete
+status: verifying
+stopped_at: Completed 67-01-PLAN.md
+last_updated: "2026-07-13T02:30:42.551Z"
+last_activity: 2026-07-13
 progress:
   total_phases: 4
-  completed_phases: 1
+  completed_phases: 2
   total_plans: 2
-  completed_plans: 1
-  percent: 25
+  completed_plans: 2
+  percent: 50
 ---
 
 # Project State: Futbold
@@ -28,9 +28,9 @@ See: .planning/PROJECT.md (updated 2026-07-12 after v3.5)
 ## Current Position
 
 Phase: 67
-Plan: Not started
-Status: Ready to execute
-Last activity: 2026-07-13 -- Phase 67 planning complete
+Plan: 1 of 1
+Status: Phase complete — ready for verification
+Last activity: 2026-07-13
 
 ## Roadmap (v3.6)
 
@@ -89,10 +89,23 @@ Future requirements tracked but out of this milestone: parameterized/enforced CI
 - After Phase 66, **neither platform deploys on push** — both are `workflow_dispatch`
   only (Cloud Run already was; CD-02 made Railway manual too, confirmed above).
 
-- Existing migration scripts: `scripts/db-export.sh` (Railway → file, data-only, excludes
-  `flyway_schema_history`, atomic temp-then-rename, overwrite guard), `db-import-cloudsql.sh`
-  (proxy + TRUNCATE-and-reload + `ON_ERROR_STOP` + confirm), `db-import-local.sh`. OPS-09
-  adds the reverse Cloud SQL → Railway path mirroring these guards.
+- **Phase 67 (reverse data migration) plan 01 executed 2026-07-13 — OPS-09 complete,
+  statically verified (bash -n + grep + git checks only — no live DB run), not yet
+  UAT'd or security-audited.** `scripts/db-export.sh` renamed via `git mv` to
+  `scripts/db-export-railway.sh` (history preserved, contents unchanged); new
+  `scripts/db-export-cloudsql.sh` (Cloud SQL Proxy + local `pg_dump`, same overwrite +
+  atomic-write guards); new `scripts/db-import-railway.sh` (direct `psql`, no proxy) and
+  retrofitted `scripts/db-import-cloudsql.sh` both now require a type-to-confirm guard
+  (operator types `TARGET_DB`, derived live from the connection URL) beyond the existing
+  y/N before a destructive `TRUNCATE`; `scripts/db-import-local.sh` untouched (plain y/N).
+  `docs/DB-MIGRATION.md` bidirectionally restructured with a direction chooser; zero bare
+  `db-export.sh` references remain. See
+  `.planning/phases/67-reverse-data-migration-cloud-sql-railway/67-01-SUMMARY.md`.
+
+- Existing migration scripts (post-Phase-67): `scripts/db-export-railway.sh` /
+  `scripts/db-export-cloudsql.sh` (exporters); `scripts/db-import-cloudsql.sh` /
+  `scripts/db-import-railway.sh` / `scripts/db-import-local.sh` (importers). Both prod
+  importers share the same type-to-confirm guard; local importer is unchanged plain y/N.
 
 - 12 Flyway migrations applied (V1–V12); next is V13 — v3.6 needs **no** schema change.
 
@@ -100,11 +113,11 @@ Future requirements tracked but out of this milestone: parameterized/enforced CI
 
 ## Session Continuity
 
-Last session: 2026-07-13T00:25:40.917Z
-Stopped at: Phase 67 context gathered
-Resume with: /gsd-verify-work 66 (UAT + security audit before phase can be marked complete)
+Last session: 2026-07-13T02:30:42.453Z
+Stopped at: Completed 67-01-PLAN.md
+Resume with: /gsd-verify-work 66 and /gsd-verify-work 67 (UAT + security audit before either phase can be marked complete)
 
 ## Operator Next Steps
 
-- Run phase verification for Phase 66 (`/gsd-verify-work` or equivalent UAT + `/gsd-secure-phase`)
-  before advancing to Phase 67.
+- Run phase verification for Phase 66 and Phase 67 (`/gsd-verify-work` or equivalent UAT +
+  `/gsd-secure-phase` for each) before either is checked off complete in ROADMAP.md.

@@ -14,7 +14,7 @@
 
 ### Data Migration (reverse direction)
 
-- [ ] **OPS-09**: A manager can copy data in the **Cloud SQL → Railway** direction (the reverse of the existing Railway → Cloud SQL path) — export data-only from Cloud SQL (via the Cloud SQL proxy, excluding `flyway_schema_history`) and import it into the Railway Postgres DB with the same TRUNCATE-and-reload safety (confirmation prompt, `ON_ERROR_STOP`, overwrite/atomic-write guards) as the existing scripts. `docs/DB-MIGRATION.md` documents the new direction alongside the existing ones.
+- [x] **OPS-09**: A manager can copy data in the **Cloud SQL → Railway** direction (the reverse of the existing Railway → Cloud SQL path) — export data-only from Cloud SQL (via the Cloud SQL proxy, excluding `flyway_schema_history`) and import it into the Railway Postgres DB with the same TRUNCATE-and-reload safety (confirmation prompt, `ON_ERROR_STOP`, overwrite/atomic-write guards) as the existing scripts. `docs/DB-MIGRATION.md` documents the new direction alongside the existing ones.
 
 ### Architecture Docs
 
@@ -57,7 +57,7 @@ Explicitly excluded for this milestone.
 | CD-01 | Phase 66 — Deploy Repositioning | Complete |
 | CD-02 | Phase 66 — Deploy Repositioning | Complete |
 | CD-03 | Phase 66 — Deploy Repositioning | Complete |
-| OPS-09 | Phase 67 — Reverse Data Migration (Cloud SQL → Railway) | Pending |
+| OPS-09 | Phase 67 — Reverse Data Migration (Cloud SQL → Railway) | Complete |
 | DIAG-01 | Phase 68 — Architecture Diagram Set | Pending |
 | DIAG-02 | Phase 68 — Architecture Diagram Set | Pending |
 | DIAG-03 | Phase 68 — Architecture Diagram Set | Pending |

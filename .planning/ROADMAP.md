@@ -72,7 +72,7 @@
   2. A manager can load that export into the Railway Postgres DB with a confirmation prompt, `TRUNCATE … RESTART IDENTITY CASCADE`, and `ON_ERROR_STOP=1` safety — matching the existing import scripts.
   3. `docs/DB-MIGRATION.md` documents the Cloud SQL → Railway direction alongside the existing Railway → Cloud SQL and Railway → local paths.
 **Plans**: 1 plan
-- [ ] 67-01-PLAN.md — Add Cloud SQL exporter + Railway importer (type-to-confirm guard on both prod imports), rename db-export.sh, bidirectional DB-MIGRATION.md
+- [x] 67-01-PLAN.md — Add Cloud SQL exporter + Railway importer (type-to-confirm guard on both prod imports), rename db-export.sh, bidirectional DB-MIGRATION.md
 **Skill area**: ops / shell (bash scripts + docs; no `frontend/` app code)
 
 ### Phase 68: Architecture Diagram Set
@@ -515,7 +515,7 @@ See `.planning/milestones/v3.5-ROADMAP.md` for full phase details.
 | 64 — Runbook Indirection Collapse | 1/1 | Complete    | 2026-07-08 |
 | 65 — Always-Warm Cost Measurement | 1/1 | Complete   | 2026-07-12 |
 | 66 — Deploy Repositioning | 1/1 | Complete    | 2026-07-12 |
-| 67 — Reverse Data Migration (Cloud SQL → Railway) | 0/1 | Not started | - |
+| 67 — Reverse Data Migration (Cloud SQL → Railway) | 1/1 | Complete   | 2026-07-13 |
 | 68 — Architecture Diagram Set | 0/? | Not started | - |
 | 69 — UAT Debt Closure | 0/? | Not started | - |
 

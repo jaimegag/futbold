@@ -84,7 +84,8 @@
   2. The README embeds a Google Cloud deployment diagram showing Cloud Run frontend (scale-to-zero) + backend (always-warm `min-instances=1`), Cloud SQL, Cloudflare R2, Artifact Registry, Secret Manager, and the GitHub Actions → WIF deploy path.
   3. The README embeds a Railway deployment diagram showing Railway frontend + backend services, Railway Postgres, Cloudflare R2, and the now-manual GitHub Actions → Railway deploy path.
   4. Each diagram ships with committed Excalidraw source plus a rendered PNG, and the prior single `docs/images/futbold-arch.png` reference is superseded.
-**Plans**: TBD
+**Plans**: 1 plan
+- [ ] 68-01-PLAN.md — Author 3 Excalidraw sources (logical/GCP/Railway), render PNGs (browser + manual fallback), wire README embeds + remove old asset
 **Skill area**: docs / diagram (Excalidraw + PNG + README; no `frontend/` app code)
 
 ### Phase 69: UAT Debt Closure

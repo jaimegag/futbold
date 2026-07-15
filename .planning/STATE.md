@@ -56,12 +56,12 @@ frontend tests (`MatchTable.test.tsx`) as closure evidence but changes no fronte
 
 ## Deferred Items
 
-Carried from v3.4/v3.5 close — **both are the target of Phase 69 (DEBT-01)** this milestone:
+Closed in Phase 69 (DEBT-01) — no open UAT debt remains. See `.planning/phases/69-uat-debt-closure/69-DEBT-CLOSURE.md`.
 
 | Category | Item | Status |
 |----------|------|--------|
-| uat_gap | Phase 58 UAT Test 3 — /matches null-date rows sort last | to be formally closed as test-covered (Phase 69) |
-| uat_gap | Phase 58 UAT Test 5 — detail pages tolerate a missing date | to be formally closed as test-covered (Phase 69) |
+| uat_gap | Phase 58 UAT Test 3 — /matches null-date rows sort last | ✅ closed test-covered (Phase 69, DEBT-01) |
+| uat_gap | Phase 58 UAT Test 5 — detail pages tolerate a missing date | ✅ closed test-covered (Phase 69, DEBT-01) |
 
 Future requirements tracked but out of this milestone: parameterized/enforced CI
 `--min-instances` mechanism; global `/matches` view rework (declined in v3.5).

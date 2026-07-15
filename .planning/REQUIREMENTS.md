@@ -24,7 +24,7 @@
 
 ### Tech Debt
 
-- [ ] **DEBT-01**: The two deferred Phase 58 null-date UAT items (Test 3 — `/matches` null-date rows sort last; Test 5 — detail pages tolerate a missing date) are **formally resolved as test-covered** — documented as closed with reference to the covering automated tests (`MatchTable.test.tsx` synthetic null-date rows; type-check + build for the WR-01 null guards). Documentation/verification only; no new UI or API surface is added, and a dateless match remains non-creatable via the manual UI.
+- [x] **DEBT-01**: The two deferred Phase 58 null-date UAT items (Test 3 — `/matches` null-date rows sort last; Test 5 — detail pages tolerate a missing date) are **formally resolved as test-covered** — documented as closed with reference to the covering automated tests (`MatchTable.test.tsx` synthetic null-date rows; type-check + build for the WR-01 null guards). Documentation/verification only; no new UI or API surface is added, and a dateless match remains non-creatable via the manual UI. — Closed in Phase 69 (2026-07-15); see `.planning/phases/69-uat-debt-closure/69-DEBT-CLOSURE.md`.
 
 ## Future Requirements
 
@@ -61,6 +61,6 @@ Explicitly excluded for this milestone.
 | DIAG-01 | Phase 68 — Architecture Diagram Set | Complete |
 | DIAG-02 | Phase 68 — Architecture Diagram Set | Complete |
 | DIAG-03 | Phase 68 — Architecture Diagram Set | Complete |
-| DEBT-01 | Phase 69 — UAT Debt Closure | Pending |
+| DEBT-01 | Phase 69 — UAT Debt Closure | Complete |
 
 **Coverage:** 8/8 v3.6 requirements mapped to exactly one phase — no orphans, no duplicates.

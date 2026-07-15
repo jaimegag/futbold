@@ -2,15 +2,15 @@
 gsd_state_version: 1.0
 milestone: v3.6
 milestone_name: Cloud-Primary Transition & Architecture Docs
-status: executing
-stopped_at: Phase 68 context gathered
-last_updated: "2026-07-14T01:18:02.183Z"
+status: ready_to_plan
+stopped_at: Phase 68 complete (1/1) — ready to discuss Phase 69
+last_updated: 2026-07-15T18:23:35.299Z
 last_activity: 2026-07-14 -- Phase 68 execution started
 progress:
   total_phases: 4
   completed_phases: 2
   total_plans: 3
-  completed_plans: 2
+  completed_plans: 3
   percent: 50
 ---
 
@@ -21,16 +21,16 @@ progress:
 See: .planning/PROJECT.md (updated 2026-07-12 after v3.5)
 
 **Core value:** A manager can run their entire team — roster to results — in one place, with stats flowing in automatically from SubTime CSV exports and available to players without extra work.
-**Current focus:** Phase 68 — architecture-diagram-set
+**Current focus:** Phase 69 — uat debt closure
 
 ---
 
 ## Current Position
 
-Phase: 68 (architecture-diagram-set) — EXECUTING
-Plan: 1 of 1
-Status: Executing Phase 68
-Last activity: 2026-07-14 -- Phase 68 execution started
+Phase: 69
+Plan: Not started
+Status: Ready to plan
+Last activity: 2026-07-15
 
 ## Roadmap (v3.6)
 

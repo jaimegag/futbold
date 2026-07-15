@@ -517,7 +517,7 @@ See `.planning/milestones/v3.5-ROADMAP.md` for full phase details.
 | 65 — Always-Warm Cost Measurement | 1/1 | Complete   | 2026-07-12 |
 | 66 — Deploy Repositioning | 1/1 | Complete    | 2026-07-12 |
 | 67 — Reverse Data Migration (Cloud SQL → Railway) | 1/1 | Complete    | 2026-07-13 |
-| 68 — Architecture Diagram Set | 1/1 | Complete   | 2026-07-15 |
+| 68 — Architecture Diagram Set | 1/1 | Complete    | 2026-07-15 |
 | 69 — UAT Debt Closure | 0/? | Not started | - |
 
 ## Backlog

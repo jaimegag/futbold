@@ -18,9 +18,9 @@
 
 ### Architecture Docs
 
-- [ ] **DIAG-01**: The README embeds a redesigned **platform-agnostic** logical architecture diagram (Excalidraw source + rendered PNG) — the app's components and data flow (React/Nginx frontend → Spring Boot backend → Postgres, SubTime CSV import, R2 photo storage, session/token auth, player view) without deploy-platform specifics.
-- [ ] **DIAG-02**: The README embeds a **Google Cloud** deployment diagram — Cloud Run frontend + backend (backend always-warm `min-instances=1`, frontend scale-to-zero), Cloud SQL (Postgres), Cloudflare R2, Artifact Registry, Secret Manager, and GitHub Actions → WIF deploy path.
-- [ ] **DIAG-03**: The README embeds a **Railway** deployment diagram — Railway frontend + backend services, Railway Postgres, Cloudflare R2, and the (now manual) GitHub Actions → Railway deploy path.
+- [x] **DIAG-01**: The README embeds a redesigned **platform-agnostic** logical architecture diagram (Excalidraw source + rendered PNG) — the app's components and data flow (React/Nginx frontend → Spring Boot backend → Postgres, SubTime CSV import, R2 photo storage, session/token auth, player view) without deploy-platform specifics.
+- [x] **DIAG-02**: The README embeds a **Google Cloud** deployment diagram — Cloud Run frontend + backend (backend always-warm `min-instances=1`, frontend scale-to-zero), Cloud SQL (Postgres), Cloudflare R2, Artifact Registry, Secret Manager, and GitHub Actions → WIF deploy path.
+- [x] **DIAG-03**: The README embeds a **Railway** deployment diagram — Railway frontend + backend services, Railway Postgres, Cloudflare R2, and the (now manual) GitHub Actions → Railway deploy path.
 
 ### Tech Debt
 
@@ -58,9 +58,9 @@ Explicitly excluded for this milestone.
 | CD-02 | Phase 66 — Deploy Repositioning | Complete |
 | CD-03 | Phase 66 — Deploy Repositioning | Complete |
 | OPS-09 | Phase 67 — Reverse Data Migration (Cloud SQL → Railway) | Complete |
-| DIAG-01 | Phase 68 — Architecture Diagram Set | Pending |
-| DIAG-02 | Phase 68 — Architecture Diagram Set | Pending |
-| DIAG-03 | Phase 68 — Architecture Diagram Set | Pending |
+| DIAG-01 | Phase 68 — Architecture Diagram Set | Complete |
+| DIAG-02 | Phase 68 — Architecture Diagram Set | Complete |
+| DIAG-03 | Phase 68 — Architecture Diagram Set | Complete |
 | DEBT-01 | Phase 69 — UAT Debt Closure | Pending |
 
 **Coverage:** 8/8 v3.6 requirements mapped to exactly one phase — no orphans, no duplicates.

@@ -21,7 +21,7 @@ A web application for a soccer team manager to run their entire team — roster,
 
 ## Architecture
 
-![Architecture diagram](docs/images/futbold-arch.png)
+![Futbold logical architecture](docs/images/arch-logical.png)
 
 The backend is a Spring Boot 3 REST API backed by PostgreSQL 16. The frontend is a React 19 SPA served by Nginx. Both run as Docker containers — locally via `docker-compose`, in production on Google Cloud Run (primary) and Railway (maintained secondary), both behind custom domains.
 
@@ -125,6 +125,8 @@ Futbold runs on two platforms. **Google Cloud Run is the primary production depl
 
 ## Deploy to GCP Cloud Run
 
+![Futbold on Google Cloud Run](docs/images/arch-gcp.png)
+
 Futbold's primary production deployment runs on Google Cloud Run, backed by Cloud SQL (Postgres 16). The frontend serves from Cloud Run, the backend connects to Cloud SQL via the Cloud SQL Auth Proxy, and CI/CD is via a manual GitHub Actions workflow (`.github/workflows/ci-cloudrun.yml`).
 
 See **[docs/CLOUD-RUN-SETUP.md](docs/CLOUD-RUN-SETUP.md)** for the full runbook, **[backend/README.md](backend/README.md)** for backend env vars, and **[frontend/README.md](frontend/README.md)** for frontend env vars. The runbook covers:
@@ -134,6 +136,8 @@ See **[docs/CLOUD-RUN-SETUP.md](docs/CLOUD-RUN-SETUP.md)** for the full runbook,
 - First deploy via `scripts/deploy-cloudrun.sh` and subsequent deploys via the `Cloud Run CI/CD` workflow
 
 ## Deploy to Railway
+
+![Futbold on Railway](docs/images/arch-railway.png)
 
 Futbold also runs as a maintained secondary production deployment on Railway. CI/CD is handled by a manual GitHub Actions workflow (`.github/workflows/ci-railway.yml`, `Railway CI/CD`) — triggered via **Actions → Railway CI/CD → Run workflow**, not on push.
 

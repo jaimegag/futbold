@@ -187,13 +187,17 @@ A manager can run their entire team — roster to results — in one place, with
 - ✓ The Railway workflow deploys manually only (`workflow_dispatch`; `on.push` removed) — a merge to `main` no longer auto-deploys Railway; both platforms are now manual-trigger — v3.6 Phase 66 (CD-02)
 - ✓ The README repositions Google Cloud Run as the primary deploy target and Railway as a maintained secondary — Cloud Run badge before the retained Railway badge, and the "Deploy to GCP Cloud Run" section above "Deploy to Railway" with a "which platform / why" note; no factual deploy detail lost — v3.6 Phase 66 (CD-03)
 - ✓ A manager can copy data Cloud SQL → Railway (reverse of the existing Railway → Cloud SQL path): `db-export-cloudsql.sh` (proxy + `pg_dump --data-only`) + `db-import-railway.sh` (direct psql) with the same TRUNCATE-and-reload safety; both prod imports gated by a `TARGET_DB` type-to-confirm guard; `db-export.sh` renamed `db-export-railway.sh`; `DB-MIGRATION.md` bidirectionally restructured — v3.6 Phase 67 (OPS-09)
+- ✓ The README embeds a redesigned platform-agnostic logical architecture diagram (`docs/diagrams/arch-logical.excalidraw` + `docs/images/arch-logical.png`) under `## Architecture` — frontend → backend → Postgres, SubTime CSV, Cloudflare R2 photo storage, session/token auth; stale auto-deploy labels dropped, no platform specifics — v3.6 Phase 68 (DIAG-01)
+- ✓ The README embeds a Google Cloud deployment diagram in the Cloud Run section — Cloud Run frontend (scale-to-zero) + backend (always-warm `min-instances=1`), Cloud SQL, Cloudflare R2, Artifact Registry, Secret Manager, WIF, manual `workflow_dispatch` deploy — v3.6 Phase 68 (DIAG-02)
+- ✓ The README embeds a Railway deployment diagram in the Railway section — Railway frontend + backend services, Railway Postgres, Cloudflare R2, manual `Railway CI/CD` deploy; the superseded single `futbold-arch` diagram removed with no dangling reference — v3.6 Phase 68 (DIAG-03)
 
 ### Active
 
 Milestone v3.6 Cloud-Primary Transition & Architecture Docs:
 - Phase 66 (CD-01/02/03) validated 2026-07-12 — Cloud Run repositioned primary, Railway manual-only secondary.
 - Phase 67 (OPS-09) validated 2026-07-12 — reverse Cloud SQL → Railway data-copy path + symmetric prod-import guards.
-- Remaining: DIAG-01/02/03 (Phase 68 — architecture diagram set), DEBT-01 (Phase 69 — UAT debt closure).
+- Phase 68 (DIAG-01/02/03) validated 2026-07-15 — three-diagram architecture set (logical + GCP + Railway) embedded in the README; old single diagram removed.
+- Remaining: DEBT-01 (Phase 69 — UAT debt closure).
 
 ### Out of Scope
 
@@ -421,4 +425,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-07-12 — v3.6 Phase 67 (Reverse Data Migration) complete; Cloud SQL → Railway copy path added, both prod imports guarded.*
+*Last updated: 2026-07-15 — v3.6 Phase 68 (Architecture Diagram Set) complete; three redesigned diagrams (logical + GCP + Railway) embedded in the README, old single diagram removed.*

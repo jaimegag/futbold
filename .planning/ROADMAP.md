@@ -43,7 +43,7 @@
 - [x] **Phase 66: Deploy Repositioning** — Rename the Railway workflow (`ci.yml` → `ci-railway.yml`, `name: Railway CI/CD`), make it `workflow_dispatch`-only, and reposition the README so Cloud Run is primary and Railway secondary
 - [x] **Phase 67: Reverse Data Migration (Cloud SQL → Railway)** — Export data-only from Cloud SQL and reload into Railway Postgres with the same TRUNCATE-and-reload safety, documented in `DB-MIGRATION.md`
 - [x] **Phase 68: Architecture Diagram Set** — Embed three redesigned diagrams in the README: platform-agnostic logical, Google Cloud deployment, and Railway deployment (Excalidraw source + rendered PNG each)
-- [ ] **Phase 69: UAT Debt Closure** — Formally close the two deferred Phase 58 null-date UAT items as test-covered (documentation/verification only)
+- [x] **Phase 69: UAT Debt Closure** — Formally close the two deferred Phase 58 null-date UAT items as test-covered (documentation/verification only)
 
 **Requirements:** CD-01, CD-02, CD-03, OPS-09, DIAG-01, DIAG-02, DIAG-03, DEBT-01 (8/8 mapped)
 
@@ -518,7 +518,7 @@ See `.planning/milestones/v3.5-ROADMAP.md` for full phase details.
 | 66 — Deploy Repositioning | 1/1 | Complete    | 2026-07-12 |
 | 67 — Reverse Data Migration (Cloud SQL → Railway) | 1/1 | Complete    | 2026-07-13 |
 | 68 — Architecture Diagram Set | 1/1 | Complete    | 2026-07-15 |
-| 69 — UAT Debt Closure | 1/1 | Complete   | 2026-07-15 |
+| 69 — UAT Debt Closure | 1/1 | Complete    | 2026-07-15 |
 
 ## Backlog
 

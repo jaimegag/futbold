@@ -2,16 +2,16 @@
 gsd_state_version: 1.0
 milestone: v3.6
 milestone_name: Cloud-Primary Transition & Architecture Docs
-status: executing
-stopped_at: Phase 69 context gathered
-last_updated: "2026-07-15T23:24:53.391Z"
-last_activity: 2026-07-15 -- Phase 69 planning complete
+status: milestone_complete
+stopped_at: Milestone complete (Phase 69 was final phase)
+last_updated: 2026-07-15T23:32:59.672Z
+last_activity: 2026-07-15 -- Phase 69 execution complete (milestone v3.6 done)
 progress:
   total_phases: 4
-  completed_phases: 3
+  completed_phases: 4
   total_plans: 4
-  completed_plans: 3
-  percent: 75
+  completed_plans: 4
+  percent: 100
 ---
 
 # Project State: Futbold
@@ -21,7 +21,7 @@ progress:
 See: .planning/PROJECT.md (updated 2026-07-12 after v3.5)
 
 **Core value:** A manager can run their entire team — roster to results — in one place, with stats flowing in automatically from SubTime CSV exports and available to players without extra work.
-**Current focus:** Phase 69 — uat debt closure
+**Current focus:** Milestone complete
 
 ---
 
@@ -29,8 +29,8 @@ See: .planning/PROJECT.md (updated 2026-07-12 after v3.5)
 
 Phase: 69
 Plan: Not started
-Status: Ready to execute
-Last activity: 2026-07-15 -- Phase 69 planning complete
+Status: Milestone complete
+Last activity: 2026-07-15
 
 ## Roadmap (v3.6)
 

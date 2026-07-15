@@ -4,8 +4,8 @@ milestone: v3.6
 milestone_name: Cloud-Primary Transition & Architecture Docs
 status: executing
 stopped_at: Phase 68 context gathered
-last_updated: "2026-07-14T00:15:07.626Z"
-last_activity: 2026-07-14 -- Phase 68 planning complete
+last_updated: "2026-07-14T01:18:02.183Z"
+last_activity: 2026-07-14 -- Phase 68 execution started
 progress:
   total_phases: 4
   completed_phases: 2
@@ -21,16 +21,16 @@ progress:
 See: .planning/PROJECT.md (updated 2026-07-12 after v3.5)
 
 **Core value:** A manager can run their entire team — roster to results — in one place, with stats flowing in automatically from SubTime CSV exports and available to players without extra work.
-**Current focus:** Phase 68 — architecture diagram set
+**Current focus:** Phase 68 — architecture-diagram-set
 
 ---
 
 ## Current Position
 
-Phase: 68
-Plan: Not started
-Status: Ready to execute
-Last activity: 2026-07-14 -- Phase 68 planning complete
+Phase: 68 (architecture-diagram-set) — EXECUTING
+Plan: 1 of 1
+Status: Executing Phase 68
+Last activity: 2026-07-14 -- Phase 68 execution started
 
 ## Roadmap (v3.6)
 

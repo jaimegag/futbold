@@ -85,7 +85,7 @@
   3. The README embeds a Railway deployment diagram showing Railway frontend + backend services, Railway Postgres, Cloudflare R2, and the now-manual GitHub Actions → Railway deploy path.
   4. Each diagram ships with committed Excalidraw source plus a rendered PNG, and the prior single `docs/images/futbold-arch.png` reference is superseded.
 **Plans**: 1 plan
-- [ ] 68-01-PLAN.md — Author 3 Excalidraw sources (logical/GCP/Railway), render PNGs (browser + manual fallback), wire README embeds + remove old asset
+- [x] 68-01-PLAN.md — Author 3 Excalidraw sources (logical/GCP/Railway), render PNGs (browser + manual fallback), wire README embeds + remove old asset
 **Skill area**: docs / diagram (Excalidraw + PNG + README; no `frontend/` app code)
 
 ### Phase 69: UAT Debt Closure
@@ -517,7 +517,7 @@ See `.planning/milestones/v3.5-ROADMAP.md` for full phase details.
 | 65 — Always-Warm Cost Measurement | 1/1 | Complete   | 2026-07-12 |
 | 66 — Deploy Repositioning | 1/1 | Complete    | 2026-07-12 |
 | 67 — Reverse Data Migration (Cloud SQL → Railway) | 1/1 | Complete    | 2026-07-13 |
-| 68 — Architecture Diagram Set | 0/? | Not started | - |
+| 68 — Architecture Diagram Set | 1/1 | Complete   | 2026-07-15 |
 | 69 — UAT Debt Closure | 0/? | Not started | - |
 
 ## Backlog

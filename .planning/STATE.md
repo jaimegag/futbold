@@ -74,8 +74,9 @@ Future requirements tracked but out of this milestone: parameterized/enforced CI
 
 ### Carried Forward
 
-- **Phase 66 (deploy repositioning) plan 01 executed 2026-07-12 — CD-01/CD-02/CD-03 complete,
-  statically verified, not yet UAT'd or security-audited.** `.github/workflows/ci.yml` renamed
+- **Phase 66 (deploy repositioning) plan 01 executed 2026-07-12 — CD-01/CD-02/CD-03 complete;
+  statically verified, secured (66-SECURITY.md, threats_open:0), and UAT'd 2026-07-15
+  (66-UAT.md, 3/3 pass, verified against files since not yet pushed) — fully verified.** `.github/workflows/ci.yml` renamed
   via `git mv` to `.github/workflows/ci-railway.yml` (`name: Railway CI/CD`, `on: workflow_dispatch`
   alone — no `push` trigger; jobs/needs/environment/RAILWAY_TOKEN unchanged). README now leads
   with the Cloud Run badge + "Deploy to GCP Cloud Run" section (primary), followed by Railway
@@ -89,9 +90,9 @@ Future requirements tracked but out of this milestone: parameterized/enforced CI
 - After Phase 66, **neither platform deploys on push** — both are `workflow_dispatch`
   only (Cloud Run already was; CD-02 made Railway manual too, confirmed above).
 
-- **Phase 67 (reverse data migration) plan 01 executed 2026-07-13 — OPS-09 complete,
-  statically verified (bash -n + grep + git checks only — no live DB run), not yet
-  UAT'd or security-audited.** `scripts/db-export.sh` renamed via `git mv` to
+- **Phase 67 (reverse data migration) plan 01 executed 2026-07-13 — OPS-09 complete;
+  statically verified (bash -n + grep + git checks only — no live DB run), secured
+  (67-SECURITY.md, threats_open:0); UAT still pending (`/gsd-verify-work 67`).** `scripts/db-export.sh` renamed via `git mv` to
   `scripts/db-export-railway.sh` (history preserved, contents unchanged); new
   `scripts/db-export-cloudsql.sh` (Cloud SQL Proxy + local `pg_dump`, same overwrite +
   atomic-write guards); new `scripts/db-import-railway.sh` (direct `psql`, no proxy) and
@@ -114,10 +115,11 @@ Future requirements tracked but out of this milestone: parameterized/enforced CI
 ## Session Continuity
 
 Last session: 2026-07-15T23:20:01.793Z
-Stopped at: Phase 69 context gathered
-Resume with: /gsd-verify-work 66 and /gsd-verify-work 67 (UAT + security audit before either phase can be marked complete)
+Stopped at: Milestone v3.6 complete; Phase 66 UAT done (3/3 pass)
+Resume with: /gsd-verify-work 67 (last outstanding UAT), then /gsd-complete-milestone
 
 ## Operator Next Steps
 
-- Run phase verification for Phase 66 and Phase 67 (`/gsd-verify-work` or equivalent UAT +
-  `/gsd-secure-phase` for each) before either is checked off complete in ROADMAP.md.
+- Phase 66 fully verified (secured, threats_open:0 + UAT 3/3). Phase 67 is secured
+  (threats_open:0) but not yet UAT'd — run `/gsd-verify-work 67`, then
+  `/gsd-complete-milestone` to archive v3.6.

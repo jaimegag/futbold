@@ -190,6 +190,7 @@ A manager can run their entire team — roster to results — in one place, with
 - ✓ The README embeds a redesigned platform-agnostic logical architecture diagram (`docs/diagrams/arch-logical.excalidraw` + `docs/images/arch-logical.png`) under `## Architecture` — frontend → backend → Postgres, SubTime CSV, Cloudflare R2 photo storage, session/token auth; stale auto-deploy labels dropped, no platform specifics — v3.6 Phase 68 (DIAG-01)
 - ✓ The README embeds a Google Cloud deployment diagram in the Cloud Run section — Cloud Run frontend (scale-to-zero) + backend (always-warm `min-instances=1`), Cloud SQL, Cloudflare R2, Artifact Registry, Secret Manager, WIF, manual `workflow_dispatch` deploy — v3.6 Phase 68 (DIAG-02)
 - ✓ The README embeds a Railway deployment diagram in the Railway section — Railway frontend + backend services, Railway Postgres, Cloudflare R2, manual `Railway CI/CD` deploy; the superseded single `futbold-arch` diagram removed with no dangling reference — v3.6 Phase 68 (DIAG-03)
+- ✓ The two carried-forward Phase 58 null-date UAT items (Test 3 — `/matches` null rows sort last; Test 5 — detail pages tolerate a missing date) are formally closed as test-covered — authoritative `69-DEBT-CLOSURE.md` cites `MatchTable.test.tsx:91` (Test 3 runtime unit test) + the WR-01 guards `MatchDetailPage.tsx:213`/`TournamentDetailPage.tsx:150` (Test 5, compile-time + build), backed by a fresh green suite run; 58-UAT.md/STATE/REQUIREMENTS updated; no product-code change — v3.6 Phase 69 (DEBT-01)
 
 ### Active
 
@@ -197,7 +198,8 @@ Milestone v3.6 Cloud-Primary Transition & Architecture Docs:
 - Phase 66 (CD-01/02/03) validated 2026-07-12 — Cloud Run repositioned primary, Railway manual-only secondary.
 - Phase 67 (OPS-09) validated 2026-07-12 — reverse Cloud SQL → Railway data-copy path + symmetric prod-import guards.
 - Phase 68 (DIAG-01/02/03) validated 2026-07-15 — three-diagram architecture set (logical + GCP + Railway) embedded in the README; old single diagram removed.
-- Remaining: DEBT-01 (Phase 69 — UAT debt closure).
+- Phase 69 (DEBT-01) validated 2026-07-15 — Phase 58 null-date UAT items formally closed as test-covered; no product-code change.
+- **Milestone v3.6 complete — all 8 requirements validated (CD-01/02/03, OPS-09, DIAG-01/02/03, DEBT-01). Ready for `/gsd-complete-milestone`.**
 
 ### Out of Scope
 
@@ -425,4 +427,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-07-15 — v3.6 Phase 68 (Architecture Diagram Set) complete; three redesigned diagrams (logical + GCP + Railway) embedded in the README, old single diagram removed.*
+*Last updated: 2026-07-15 — v3.6 Phase 69 (UAT Debt Closure) complete; DEBT-01 closed as test-covered. Milestone v3.6 complete — all 8 requirements validated, ready for /gsd-complete-milestone.*

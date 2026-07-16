@@ -92,7 +92,9 @@ Future requirements tracked but out of this milestone: parameterized/enforced CI
 
 - **Phase 67 (reverse data migration) plan 01 executed 2026-07-13 — OPS-09 complete;
   statically verified (bash -n + grep + git checks only — no live DB run), secured
-  (67-SECURITY.md, threats_open:0); UAT still pending (`/gsd-verify-work 67`).** `scripts/db-export.sh` renamed via `git mv` to
+  (67-SECURITY.md, threats_open:0), and UAT'd 2026-07-15 (67-UAT.md, 3/3 pass) — fully
+  verified. A doc-completeness fix landed during UAT (d40df9b): DB-MIGRATION.md now
+  documents Cloud SQL → Local too (db-import-local.sh is source-agnostic).** `scripts/db-export.sh` renamed via `git mv` to
   `scripts/db-export-railway.sh` (history preserved, contents unchanged); new
   `scripts/db-export-cloudsql.sh` (Cloud SQL Proxy + local `pg_dump`, same overwrite +
   atomic-write guards); new `scripts/db-import-railway.sh` (direct `psql`, no proxy) and
@@ -115,11 +117,10 @@ Future requirements tracked but out of this milestone: parameterized/enforced CI
 ## Session Continuity
 
 Last session: 2026-07-15T23:20:01.793Z
-Stopped at: Milestone v3.6 complete; Phase 66 UAT done (3/3 pass)
-Resume with: /gsd-verify-work 67 (last outstanding UAT), then /gsd-complete-milestone
+Stopped at: Milestone v3.6 complete; Phases 66 & 67 UAT'd (3/3 each) — fully verified
+Resume with: /gsd-complete-milestone (archive v3.6)
 
 ## Operator Next Steps
 
-- Phase 66 fully verified (secured, threats_open:0 + UAT 3/3). Phase 67 is secured
-  (threats_open:0) but not yet UAT'd — run `/gsd-verify-work 67`, then
-  `/gsd-complete-milestone` to archive v3.6.
+- Phases 66 & 67 fully verified (both secured, threats_open:0, + UAT 3/3 each). All 4
+  v3.6 phases complete and verified — run `/gsd-complete-milestone` to archive v3.6.

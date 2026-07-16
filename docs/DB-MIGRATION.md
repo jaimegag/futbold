@@ -9,7 +9,7 @@ Both directions between Railway and Cloud SQL are supported; local is always an 
 | Direction | Export script | Import script(s) |
 |-----------|---------------|-------------------|
 | **Railway → Cloud SQL / Local** | `scripts/db-export-railway.sh` | `scripts/db-import-cloudsql.sh` and/or `scripts/db-import-local.sh` |
-| **Cloud SQL → Railway** | `scripts/db-export-cloudsql.sh` | `scripts/db-import-railway.sh` |
+| **Cloud SQL → Railway / Local** | `scripts/db-export-cloudsql.sh` | `scripts/db-import-railway.sh` and/or `scripts/db-import-local.sh` |
 
 All exports are **data-only** (`flyway_schema_history` excluded — the target instance manages
 its own Flyway history) and all imports use the same **TRUNCATE-and-reload** safety pattern:
@@ -17,13 +17,19 @@ confirm the table list, wipe public tables, replay the dump. Every prod-target i
 (Cloud SQL, Railway) additionally requires **typing the target database name** before
 proceeding — see [Prod-Import Safety Guard](#prod-import-safety-guard-type-to-confirm) below.
 
+Importers are **target-specific, not source-specific**: because every export is the same
+data-only dump of the app tables, any export file works with any importer regardless of
+where it came from. The rows above list the common paths, but e.g. a Cloud SQL export
+imports into local via `scripts/db-import-local.sh` exactly as a Railway export does — the
+local DB is a valid target from either source.
+
 - `scripts/db-export-railway.sh` — exports from Railway; produces `railway-export-YYYYMMDD.sql`.
 - `scripts/db-export-cloudsql.sh` — exports from Cloud SQL via the Cloud SQL Proxy; produces `cloudsql-export-YYYYMMDD.sql`.
 - `scripts/db-import-cloudsql.sh` — imports into Cloud SQL via the Cloud SQL Proxy (**prod target — type-to-confirm required**).
 - `scripts/db-import-railway.sh` — imports into Railway directly (no proxy — Railway is a public connection URL) (**prod target — type-to-confirm required**).
 - `scripts/db-import-local.sh` — imports into a local Postgres DB directly (no proxy, no GCP credentials, plain y/N confirm).
 
-Jump to: [Railway → Cloud SQL / Local](#railway--cloud-sql--local-postgres) · [Cloud SQL → Railway](#cloud-sql--railway)
+Jump to: [Railway → Cloud SQL / Local](#railway--cloud-sql--local-postgres) · [Cloud SQL → Railway / Local](#cloud-sql--railway--local)
 
 ## Prerequisites
 
@@ -181,7 +187,7 @@ The import is **idempotent**: running it twice against the same `.sql` file prod
 
 ---
 
-## Cloud SQL → Railway
+## Cloud SQL → Railway / Local
 
 ### Step 1 — Export from Cloud SQL
 
@@ -211,7 +217,7 @@ Output: `cloudsql-export-YYYYMMDD.sql` in the current directory. Restart local P
 brew services start postgresql@16
 ```
 
-### Step 2 — Import into Railway
+### Step 2a — Import into Railway
 
 Set the connection string from the Railway dashboard (project → Postgres service → Connect → **Postgres Connection URL**):
 
@@ -232,6 +238,18 @@ The script will:
 4. On a correct match: TRUNCATE all public tables (preserving `flyway_schema_history`), then replay the dump
 
 The import is **idempotent**: running it twice against the same `.sql` file produces the same end state.
+
+### Step 2b — Import into local Postgres
+
+The same `cloudsql-export-YYYYMMDD.sql` can be loaded into a local Postgres DB instead — the importer is source-agnostic (it derives the table list from the *target* DB and replays the dump). This path uses a plain `[y/N]` confirm — no type-to-confirm guard (local carries no prod-data-loss risk). By default it targets the standard local futbold DB; override `LOCAL_DATABASE_URL` if yours differs. Run from the repo root:
+
+```bash
+# Optional — only if your local DB differs from the default
+export LOCAL_DATABASE_URL="postgresql://futbold:futbold@localhost:5432/futbold"
+./scripts/db-import-local.sh cloudsql-export-YYYYMMDD.sql
+```
+
+The script queries the live local table list, shows a confirmation prompt, then on `y` TRUNCATEs public tables (preserving `flyway_schema_history`) and replays the dump. Idempotent — same end state on repeat runs.
 
 ---
 

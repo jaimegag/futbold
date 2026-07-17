@@ -1,6 +1,6 @@
 # Roadmap: Futbold
 
-**Updated:** 2026-07-12
+**Updated:** 2026-07-16
 
 ---
 
@@ -30,74 +30,26 @@
 - ✅ **v3.3 Player View Fixes & Polish** — Phases 56–58 (shipped 2026-07-01)
 - ✅ **v3.4 Tech Debt & Sharing Explorations** — Phases 59–62 (shipped 2026-07-05)
 - ✅ **v3.5 Cloud Cost Finalize & Tournament Polish** — Phases 63–65 (shipped 2026-07-12)
-- 🚧 **v3.6 Cloud-Primary Transition & Architecture Docs** — Phases 66–69 (in progress)
+- ✅ **v3.6 Cloud-Primary Transition & Architecture Docs** — Phases 66–69 (shipped 2026-07-16)
 
 ---
 
 ## Phases
 
-### 🚧 v3.6 Cloud-Primary Transition & Architecture Docs (Phases 66–69) — IN PROGRESS
+<details>
+<summary>✅ v3.6 Cloud-Primary Transition & Architecture Docs (Phases 66–69) — SHIPPED 2026-07-16</summary>
 
-**Milestone Goal:** Reposition the project so Google Cloud Run reads as the primary deploy target (Railway maintained as secondary + manual-only), redesign the architecture documentation into a three-diagram set, add a reverse Cloud SQL → Railway data-copy path, and formally close the last carried-forward UAT debt.
+- [x] **Phase 66: Deploy Repositioning** — 1/1 plans — completed 2026-07-12
+- [x] **Phase 67: Reverse Data Migration (Cloud SQL → Railway)** — 1/1 plans — completed 2026-07-13
+- [x] **Phase 68: Architecture Diagram Set** — 1/1 plans — completed 2026-07-15
+- [x] **Phase 69: UAT Debt Closure** — 1/1 plans — completed 2026-07-15
 
-- [x] **Phase 66: Deploy Repositioning** — Rename the Railway workflow (`ci.yml` → `ci-railway.yml`, `name: Railway CI/CD`), make it `workflow_dispatch`-only, and reposition the README so Cloud Run is primary and Railway secondary
-- [x] **Phase 67: Reverse Data Migration (Cloud SQL → Railway)** — Export data-only from Cloud SQL and reload into Railway Postgres with the same TRUNCATE-and-reload safety, documented in `DB-MIGRATION.md`
-- [x] **Phase 68: Architecture Diagram Set** — Embed three redesigned diagrams in the README: platform-agnostic logical, Google Cloud deployment, and Railway deployment (Excalidraw source + rendered PNG each)
-- [x] **Phase 69: UAT Debt Closure** — Formally close the two deferred Phase 58 null-date UAT items as test-covered (documentation/verification only)
+**Goal:** Reposition Google Cloud Run as the primary deploy target (Railway maintained as a manual-only secondary), redesign the architecture docs into a three-diagram set, add a reverse Cloud SQL → Railway data-copy path, and formally close the last carried-forward UAT debt.
+**Requirements shipped:** CD-01, CD-02, CD-03, OPS-09, DIAG-01, DIAG-02, DIAG-03, DEBT-01 (8/8)
 
-**Requirements:** CD-01, CD-02, CD-03, OPS-09, DIAG-01, DIAG-02, DIAG-03, DEBT-01 (8/8 mapped)
+See `.planning/milestones/v3.6-ROADMAP.md` for full phase details and `.planning/milestones/v3.6-MILESTONE-AUDIT.md` for the audit (passed, 8/8).
 
----
-
-## Phase Details
-
-### Phase 66: Deploy Repositioning
-**Goal**: Google Cloud Run reads as the primary deploy target and Railway as a maintained secondary that deploys manually only.
-**Depends on**: Nothing (first v3.6 phase)
-**Requirements**: CD-01, CD-02, CD-03
-**Success Criteria** (what must be TRUE):
-  1. The Railway workflow file is `.github/workflows/ci-railway.yml` with `name: Railway CI/CD` (parallel to `Cloud Run CI/CD`), and no doc/README/deploy reference still points at the old `ci.yml` path or `CI/CD` name.
-  2. Merging to `main` no longer triggers a Railway deploy — the workflow runs on `workflow_dispatch` alone, matching the Cloud Run workflow.
-  3. The README's top deploy badge and the Deploy section present Cloud Run first (primary) and Railway second (secondary), with no factual deploy detail lost for either platform.
-**Plans**: 1 plan
-- [x] 66-01-PLAN.md — Rename ci.yml → ci-railway.yml (manual-only), reposition README Cloud-Run-first, destale all cross-refs
-**Skill area**: ci / docs (GitHub Actions workflow + README; no `frontend/` app code)
-
-### Phase 67: Reverse Data Migration (Cloud SQL → Railway)
-**Goal**: A manager can copy data in the Cloud SQL → Railway direction, mirroring the existing Railway → Cloud SQL safety guards.
-**Depends on**: Nothing (independent ops slice)
-**Requirements**: OPS-09
-**Success Criteria** (what must be TRUE):
-  1. A manager can export data-only from Cloud SQL (via the Cloud SQL proxy, excluding `flyway_schema_history`) to a timestamped file, with the same overwrite-guard and atomic temp-then-rename behavior as the existing `db-export.sh`.
-  2. A manager can load that export into the Railway Postgres DB with a confirmation prompt, `TRUNCATE … RESTART IDENTITY CASCADE`, and `ON_ERROR_STOP=1` safety — matching the existing import scripts.
-  3. `docs/DB-MIGRATION.md` documents the Cloud SQL → Railway direction alongside the existing Railway → Cloud SQL and Railway → local paths.
-**Plans**: 1 plan
-- [x] 67-01-PLAN.md — Add Cloud SQL exporter + Railway importer (type-to-confirm guard on both prod imports), rename db-export.sh, bidirectional DB-MIGRATION.md
-**Skill area**: ops / shell (bash scripts + docs; no `frontend/` app code)
-
-### Phase 68: Architecture Diagram Set
-**Goal**: The README presents three redesigned architecture diagrams covering the logical model and both deployment targets.
-**Depends on**: Phase 66 (README repositioning lands first so diagram embeds don't fight the README rewrite)
-**Requirements**: DIAG-01, DIAG-02, DIAG-03
-**Success Criteria** (what must be TRUE):
-  1. The README embeds a platform-agnostic logical architecture diagram (committed Excalidraw source + rendered PNG) showing React/Nginx frontend → Spring Boot backend → Postgres, SubTime CSV import, R2 photo storage, and session/token auth — with no deploy-platform specifics.
-  2. The README embeds a Google Cloud deployment diagram showing Cloud Run frontend (scale-to-zero) + backend (always-warm `min-instances=1`), Cloud SQL, Cloudflare R2, Artifact Registry, Secret Manager, and the GitHub Actions → WIF deploy path.
-  3. The README embeds a Railway deployment diagram showing Railway frontend + backend services, Railway Postgres, Cloudflare R2, and the now-manual GitHub Actions → Railway deploy path.
-  4. Each diagram ships with committed Excalidraw source plus a rendered PNG, and the prior single `docs/images/futbold-arch.png` reference is superseded.
-**Plans**: 1 plan
-- [x] 68-01-PLAN.md — Author 3 Excalidraw sources (logical/GCP/Railway), render PNGs (browser + manual fallback), wire README embeds + remove old asset
-**Skill area**: docs / diagram (Excalidraw + PNG + README; no `frontend/` app code)
-
-### Phase 69: UAT Debt Closure
-**Goal**: The two carried-forward Phase 58 null-date UAT items are formally closed as test-covered, with no new product surface added.
-**Depends on**: Nothing (doc-only verification close; can slot anywhere)
-**Requirements**: DEBT-01
-**Success Criteria** (what must be TRUE):
-  1. Both deferred items (Test 3 — `/matches` null-date rows sort last; Test 5 — detail pages tolerate a missing date) are documented as resolved/closed with a reference to the covering automated tests.
-  2. The closure cites `MatchTable.test.tsx` synthetic null-date rows and the type-check + build coverage of the WR-01 null guards as the evidence.
-  3. No new UI or API surface is added, and a dateless match remains non-creatable via the manual UI.
-**Plans**: TBD
-**Skill area**: tech-debt / verification (documentation only; references existing frontend tests but changes no `frontend/` code)
+</details>
 
 ---
 
@@ -553,3 +505,4 @@ _(empty — the three v3.3-review items 999.1/999.2/999.3 were promoted into v3.
 *v3.5 started: 2026-07-07*
 *v3.5 archived: 2026-07-12*
 *v3.6 started: 2026-07-12*
+*v3.6 archived: 2026-07-16*

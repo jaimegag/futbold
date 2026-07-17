@@ -1,5 +1,26 @@
 # Milestones
 
+## v3.6 Cloud-Primary Transition & Architecture Docs (Shipped: 2026-07-16)
+
+**Phases completed:** 4 phases (66–69), 4 plans, 12 tasks
+**Timeline:** 2026-07-12 → 2026-07-16
+**Git range:** feat(66-01) → v3.6 (49 files changed, +6,201 / −733)
+
+**Delivered:** Repositioned the project so Google Cloud Run reads as the primary deploy target and Railway as a maintained, manual-only secondary; added a reverse Cloud SQL → Railway data-copy path with a type-to-confirm prod-import guard; replaced the single stale architecture diagram with an accurate three-diagram set (logical + GCP + Railway); and formally closed the last two carried-forward Phase 58 null-date UAT items as test-covered. Docs / ops / CI only — zero backend or frontend application code changed.
+
+**Quality gates:** all 4 phases goal-backward verified (`status: passed`); Phases 66 & 67 additionally UAT'd (3/3 each) and threat-secured (`threats_open: 0`). Milestone audit **passed** — 8/8 requirements satisfied (3-source cross-reference), 4/4 cross-artifact integration links WIRED, 0 orphans. Nyquist N/A (no application code). See `milestones/v3.6-MILESTONE-AUDIT.md`.
+
+**Known deferred item at close:** 1 — an idea to integration-test the DB-migration scripts against an ephemeral Postgres (all v3.6 script verification was static-only by design, since live runs perform a destructive `TRUNCATE` against prod). Tracked in `.planning/todos/2026-07-16-integration-test-db-migration-scripts-ephemeral-postgres.md`; recorded in STATE.md Deferred Items.
+
+**Key accomplishments:**
+
+- Renamed and manual-ized the Railway GitHub Actions workflow (ci.yml → ci-railway.yml, workflow_dispatch only) and repositioned the README so Google Cloud Run reads as the primary deploy target with Railway as a maintained secondary, destaling every doc reference to the old filename and the old auto-deploy-on-push behavior.
+- Added the reverse Cloud SQL → Railway data-copy direction (git-mv'd exporter rename, new proxy-based Cloud SQL exporter, new direct-psql Railway importer) and hardened both prod-target imports with a type-to-confirm guard requiring the operator to type the live target DB name before a destructive TRUNCATE.
+- Replaced the single stale `futbold-arch` diagram with an accurate three-diagram set — a platform-agnostic logical view plus Google Cloud and Railway deployment views — authored as editable Excalidraw sources, rendered to PNG, and embedded in the correct README sections.
+- Formally closed the two carried-forward Phase 58 null-date UAT items (Test 3 — `/matches` null-date rows sort last; Test 5 — detail pages tolerate a missing date) as test-covered — documentation/verification only, backed by a fresh green frontend suite run, with the closure recorded across all three tracking surfaces and no product-code change.
+
+---
+
 ## v3.5 Cloud Cost Finalize & Tournament Polish (Shipped: 2026-07-12)
 
 **Phases completed:** 3 phases (63–65), 3 plans

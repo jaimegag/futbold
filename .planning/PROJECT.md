@@ -4,13 +4,26 @@
 
 A web application for a soccer team manager/coach to organize their team — managing the roster, planning tournaments and matches, tracking results, player stats, and season standings — with stats flowing in automatically from SubTime CSV exports. Players can view their own stats and results via a private read-only link.
 
-**Current state (v3.5 shipped 2026-07-12):** 65 phases complete across milestones v0.1–v3.5. App deployed to both Railway (primary) and Google Cloud Run (alternative) with custom domains and GCP-managed TLS; GitHub Actions CI/CD for both platforms. Access now includes an optional read-only **viewer** role (writes blocked at UI + API). Cup knockout ties can be decided by **penalty shootouts** (entry, winner derivation, notation across match/table/history/bracket). `/cards` shows the full active roster (zero-data players render as a distinct empty-state card) and any player's card is reachable by id even after deactivation, via both manager session and external token link. Stats/cards support multi-select filtering with combined totals (per-player weighted %Min). The player view now defaults to a Card-first labeled Stats/Card toggle with Match History on its own control; token viewers can use the card's season/tournament filters without a login bounce (token-scoped filter endpoints); sortable table headers are keyboard-operable with `aria-sort` and null-date rows sort deterministically last. Ops docs are complete and portable. PlayerTradingCard uses dark maroon + platinum palette with VITE_CARD_TEMPLATE_URL background. Players can download a trading-card image and a scannable QR of their share link (v3.4, client-side). LEAGUE tournament pages lead with the standings table (v3.5). The backend now runs always-warm on Cloud Run (`min-instances=1`, Scenario D — measured cost negligible); the frontend stays scale-to-zero (v3.5).
+**Current state (v3.6 shipped 2026-07-16):** 69 phases complete across milestones v0.1–v3.6. App deployed to both Google Cloud Run (now the **primary** target) and Railway (maintained **secondary**) with custom domains and GCP-managed TLS; both platforms deploy **manually only** (`workflow_dispatch`) via GitHub Actions. The README leads with Cloud Run and carries a three-diagram architecture set (platform-agnostic logical + Google Cloud + Railway, Excalidraw sources + rendered PNGs). Data can be copied in both directions between Cloud SQL and Railway (and into local Postgres), with a type-to-confirm guard on both prod-target imports. Access now includes an optional read-only **viewer** role (writes blocked at UI + API). Cup knockout ties can be decided by **penalty shootouts** (entry, winner derivation, notation across match/table/history/bracket). `/cards` shows the full active roster (zero-data players render as a distinct empty-state card) and any player's card is reachable by id even after deactivation, via both manager session and external token link. Stats/cards support multi-select filtering with combined totals (per-player weighted %Min). The player view now defaults to a Card-first labeled Stats/Card toggle with Match History on its own control; token viewers can use the card's season/tournament filters without a login bounce (token-scoped filter endpoints); sortable table headers are keyboard-operable with `aria-sort` and null-date rows sort deterministically last. Ops docs are complete and portable. PlayerTradingCard uses dark maroon + platinum palette with VITE_CARD_TEMPLATE_URL background. Players can download a trading-card image and a scannable QR of their share link (v3.4, client-side). LEAGUE tournament pages lead with the standings table (v3.5). The backend now runs always-warm on Cloud Run (`min-instances=1`, Scenario D — measured cost negligible); the frontend stays scale-to-zero (v3.5).
 
 ## Core Value
 
 A manager can run their entire team — roster to results — in one place, with stats flowing in automatically from SubTime CSV exports and available to players without extra work.
 
-## Last Milestone: v3.5 Cloud Cost Finalize & Tournament Polish — ✅ SHIPPED 2026-07-12
+## Last Milestone: v3.6 Cloud-Primary Transition & Architecture Docs — ✅ SHIPPED 2026-07-16
+
+**Goal (delivered):** Repositioned the project so Google Cloud Run reads as the primary deploy target and Railway a maintained, manual-only secondary; added a reverse Cloud SQL → Railway data-copy path; redesigned the architecture documentation into a three-diagram set; and cleared the last carried-forward UAT debt. Docs / ops / CI only — zero backend or frontend application code changed.
+
+**Delivered:**
+- **Deploy repositioning (CD-01/02/03)** — renamed the Railway workflow (`ci.yml` → `ci-railway.yml`, `name: Railway CI/CD`) and dropped its `on.push` trigger so it deploys `workflow_dispatch`-only (both platforms now manual); repositioned the README badge row + Deploy sections Cloud-Run-first, destaling every stale `ci.yml`/auto-deploy reference — Phase 66
+- **Reverse data migration (OPS-09)** — added the Cloud SQL → Railway direction (`db-export-cloudsql.sh` via proxy + `db-import-railway.sh` via direct psql), `git-mv`'d `db-export.sh` → `db-export-railway.sh`, and hardened both prod-target imports with a type-to-confirm guard (operator types the live target DB name, derived from the connection URL, before a destructive `TRUNCATE`); `DB-MIGRATION.md` bidirectionally restructured — Phase 67
+- **Architecture diagram set (DIAG-01/02/03)** — replaced the single stale `futbold-arch` diagram with three editable Excalidraw sources + rendered PNGs (platform-agnostic logical, Google Cloud, Railway) embedded in the correct README sections — Phase 68
+- **UAT debt closure (DEBT-01)** — formally closed the two carried-forward Phase 58 null-date UAT items (Test 3 — `/matches` null rows sort last; Test 5 — detail pages tolerate a missing date) as test-covered, backed by a fresh green frontend suite run; documentation/verification only, no product surface added — Phase 69
+
+**Quality gates:** all 4 phases goal-backward verified (`status: passed`); Phases 66 & 67 additionally UAT'd (3/3 each) and threat-secured (`threats_open: 0`). Milestone audit **passed** — 8/8 requirements satisfied (3-source cross-reference), 4/4 cross-artifact integration links WIRED, 0 orphans; Nyquist N/A (no application code). One deferred idea at close: integration-test the DB-migration scripts against an ephemeral Postgres (v3.6 verification was static-only by design).
+
+<details>
+<summary>v3.5 Cloud Cost Finalize & Tournament Polish — ✅ SHIPPED 2026-07-12</summary>
 
 **Goal (delivered):** Closed the two parked cloud/docs items (runbook indirection + always-warm cost measurement) and reordered league tournament pages to lead with standings. The cost measurement turned into a live ops decision.
 
@@ -20,6 +33,8 @@ A manager can run their entire team — roster to results — in one place, with
 - **Always-warm cost measured + applied (RUN-04)** — a deploy-free `min-instances=1` window (both services, 2026-07-07→07-11) measured **~$0/mo (free-tier-absorbed; ~$2–3/mo steady-state floor)**; the cost doc records the figure and explains the prior botched attempts (every CI deploy silently reset `min-instances` to 0). **Scope deviation:** because the cost was negligible, the **backend was kept warm** (`min-instances=1`, Scenario D) instead of reverting — reversing the Phase 45 scale-to-zero decision for the backend only, with `--min-instances=1` pinned in both deploy files; frontend stays scale-to-zero — Phase 65
 
 **Quality gates:** Phases 63 & 64 goal-backward verified; Phase 65 UAT'd (3/3), threat-secured (`threats_open: 0`), live-confirmed via `gcloud`. Milestone audit **tech_debt** (ship-ready) — 3/3 requirements; the accepted scope deviation was the headline finding.
+
+</details>
 
 <details>
 <summary>v3.4 Tech Debt & Sharing Explorations — ✅ SHIPPED 2026-07-05</summary>
@@ -64,19 +79,14 @@ A manager can run their entire team — roster to results — in one place, with
 
 </details>
 
-## Current Milestone: v3.6 Cloud-Primary Transition & Architecture Docs
+## Next Milestone: TBD
 
-**Goal:** Reposition the project so Google Cloud Run reads as the primary deploy target (Railway maintained as secondary), redesign the architecture documentation into a diagram set, and clear the last carried-forward UAT debt.
+No active milestone. Run `/gsd-new-milestone` to define the next one (questioning → research → requirements → roadmap).
 
-**Target features:**
-- **UAT debt closure** — formally resolve the two deferred Phase 58 null-date UAT items as test-covered (already exercised by `MatchTable.test.tsx` synthetic null-date rows); documentation-only, no new product surface.
-- **Railway no longer primary** — rename `ci.yml` → `ci-railway.yml` and workflow `name: CI/CD` → `Railway CI/CD` (aligns with `ci-cloudrun.yml`); drop the `on.push` trigger so Railway deploys are manual (`workflow_dispatch` only, matching Cloud Run); add a reverse Cloud SQL → Railway DB copy path (export from Cloud SQL, import into Railway) mirroring the existing TRUNCATE-and-reload safety, documented in `DB-MIGRATION.md`; reposition the README (badge + deploy section) so Cloud Run reads as primary and Railway secondary.
-- **Architecture diagram redesign** — full redesign into three Excalidraw diagrams rendered to PNG and embedded in the README: (a) platform-agnostic logical architecture, (b) Google Cloud deployment view (Cloud Run ×2, Cloud SQL, R2, Artifact Registry, Secret Manager, WIF), (c) Railway deployment view (Railway services, Postgres, R2).
-
-**Carried-forward context:**
-- **Backend runs always-warm** (`min-instances=1`, Scenario D) as of v3.5 — frontend stays scale-to-zero. Diagrams should reflect this.
-- After this milestone, neither platform deploys on push — both are manual `workflow_dispatch`.
-- Still deferred (not in v3.6): a general *enforced/parameterized* CI min-instances mechanism; the global `/matches` view rework (removal considered and declined in v3.5).
+**Carried-forward context for planning:**
+- **Deploy posture (as of v3.6):** Google Cloud Run is the primary target (backend always-warm `min-instances=1`, frontend scale-to-zero); Railway is a maintained secondary. Both platforms deploy manually only (`workflow_dispatch`).
+- **Deferred idea:** integration-test the DB-migration scripts against an ephemeral Postgres — v3.6 verified them static-only (live runs perform a destructive `TRUNCATE` against prod). Tracked in `.planning/todos/2026-07-16-integration-test-db-migration-scripts-ephemeral-postgres.md`.
+- **Still deferred (not yet scheduled):** a general *enforced/parameterized* CI min-instances mechanism (backend is hardcoded `min-instances=1`); the global `/matches` view rework (removal considered and declined in v3.5).
 
 ## Requirements
 
@@ -194,12 +204,12 @@ A manager can run their entire team — roster to results — in one place, with
 
 ### Active
 
-Milestone v3.6 Cloud-Primary Transition & Architecture Docs:
-- Phase 66 (CD-01/02/03) validated 2026-07-12 — Cloud Run repositioned primary, Railway manual-only secondary.
-- Phase 67 (OPS-09) validated 2026-07-12 — reverse Cloud SQL → Railway data-copy path + symmetric prod-import guards.
-- Phase 68 (DIAG-01/02/03) validated 2026-07-15 — three-diagram architecture set (logical + GCP + Railway) embedded in the README; old single diagram removed.
-- Phase 69 (DEBT-01) validated 2026-07-15 — Phase 58 null-date UAT items formally closed as test-covered; no product-code change.
-- **Milestone v3.6 complete — all 8 requirements validated (CD-01/02/03, OPS-09, DIAG-01/02/03, DEBT-01). Ready for `/gsd-complete-milestone`.**
+_No active milestone — v3.6 shipped 2026-07-16. Run `/gsd-new-milestone` to define the next set of requirements._
+
+**Deferred / candidate for a future milestone:**
+- Integration-test the DB-migration scripts against an ephemeral Postgres (v3.6 verified them static-only).
+- A general *enforced/parameterized* CI min-instances mechanism (backend is hardcoded `min-instances=1`).
+- Global `/matches` view rework (removal considered and declined in v3.5).
 
 ### Out of Scope
 
@@ -353,8 +363,25 @@ Milestone v3.6 Cloud-Primary Transition & Architecture Docs:
 | `sortDescFirst: true` set explicitly on accessorFn date columns | TanStack Table v8 auto-infers sort direction only for `accessorKey`, not `accessorFn` with an explicit id — without it, desc→asc needs 2 clicks (via none) | ✓ Good — MatchTable + TournamentTable date columns; v3.3 Phase 58 |
 | `SortableHeader` renders button-in-th + `aria-sort`; AggregateStatsTable mirrors it inline | Shared component wraps shadcn's `TableHead`; AggregateStatsTable uses a raw `<table>`/`<th>`, so the same contract is applied inline rather than forcing a table-structure refactor | ✓ Good — no sortable table remains on the mouse-only pattern; v3.3 Phase 58 |
 | PlayerTable interactive sort headers are intentionally first-time (D-05) | Phase 49 never touched PlayerTable's headers; Phase 58 is an a11y fix, so the `positions` column gets a pre-existing-quality array sort left as-is (not a sort-UX improvement) | ✓ Good — scoped a11y fix; v3.3 Phase 58 |
+| Railway workflow made `workflow_dispatch`-only — both platforms now manual-deploy | Removing the `on.push` trigger de-risks accidental prod deploys and matches Cloud Run's posture; the README + docs reposition Cloud Run as primary. Kept the workflow (renamed, not deleted) so Railway stays a fully maintained secondary | ✓ Good — v3.6 Phase 66 (CD-01/02/03) |
+| Type-to-confirm guard on both prod-target DB imports; `TARGET_DB` derived from the connection URL (not hardcoded) | A destructive `TRUNCATE … CASCADE` against a prod DB warrants more than a y/N — forcing the operator to type the live DB name (parsed from `${URL}` at runtime) catches wrong-target mistakes; local importer stays plain y/N (no prod-data-loss risk) | ✓ Good — v3.6 Phase 67 (OPS-09) |
+| Verify v3.6 migration scripts static-only (`bash -n` + grep + git), not by live run | A live run performs a real destructive `TRUNCATE` against prod Cloud SQL / Railway — out of scope for phase verification. Deliberate scope boundary; the ephemeral-Postgres integration test is captured as a deferred todo | — Accepted — static-only by design; v3.6 Phase 67 |
+| Three-diagram architecture set (logical + GCP + Railway) replaces the single `futbold-arch` diagram | One diagram couldn't honestly cover a platform-agnostic model plus two distinct deploy topologies; splitting keeps each accurate and lets the deploy diagrams sit in their README sections | ✓ Good — v3.6 Phase 68 (DIAG-01/02/03) |
+| Excalidraw sources authored via a deterministic Node generator; PNGs exported manually from excalidraw.com | Browser automation of the app proved unreliable for rendering; a Node generator produces valid hand-drawn-style Excalidraw v2 JSON, and manual export is the documented fallback | ✓ Good — editable sources + non-trivial PNGs committed; v3.6 Phase 68 |
+| DEBT-01 closed by accepting existing test coverage — no dateless-match creation surface added | The two Phase 58 null-date items are already exercised by `MatchTable.test.tsx` synthetic rows + WR-01 null guards; building a UI/API path to create a dateless match just to "reproduce" them was explicitly declined | ✓ Good — documentation/verification only; v3.6 Phase 69 (DEBT-01) |
 
-## Current State: v3.5 complete (shipped 2026-07-12)
+## Current State: v3.6 complete (shipped 2026-07-16)
+
+**69 phases complete across v0.1–v3.6.**
+
+- Phase 69 complete (v3.6): formally closed the two carried-forward Phase 58 null-date UAT items (Test 3 — `/matches` null rows sort last; Test 5 — detail pages tolerate a missing date) as test-covered — authoritative `69-DEBT-CLOSURE.md` cites `MatchTable.test.tsx:91` + the WR-01 guards in `MatchDetailPage.tsx`/`TournamentDetailPage.tsx`, backed by a fresh green suite run (19 files / 146 tests); 58-UAT.md/STATE/REQUIREMENTS updated; no product-code change. (DEBT-01)
+- Phase 68 complete (v3.6): replaced the single stale `docs/images/futbold-arch.png` with a three-diagram set — `arch-logical` (platform-agnostic), `arch-gcp` (Cloud Run ×2, Cloud SQL, R2, Artifact Registry, Secret Manager, WIF), `arch-railway` (Railway services, Postgres, R2) — each an editable `.excalidraw` source + rendered PNG, embedded under the correct README headings; old asset `git rm`'d with no dangling references. Docs-only. (DIAG-01/02/03)
+- Phase 67 complete (v3.6): added the reverse Cloud SQL → Railway data-copy direction — `db-export-cloudsql.sh` (proxy + `pg_dump --data-only`) + `db-import-railway.sh` (direct psql); `git-mv`'d `db-export.sh` → `db-export-railway.sh` (history preserved); both prod imports gated by a type-to-confirm guard (`TARGET_DB` derived from the connection URL) beyond y/N; `db-import-local.sh` unchanged; `DB-MIGRATION.md` bidirectionally restructured. Ops/shell; verified static-only. (OPS-09)
+- Phase 66 complete (v3.6): renamed `.github/workflows/ci.yml` → `ci-railway.yml` (`name: Railway CI/CD`) via `git mv` and dropped its `on.push` trigger so it deploys `workflow_dispatch`-only — both platforms are now manual; README badge row + Deploy sections repositioned Cloud-Run-first with a "which platform / why" note; every stale `ci.yml`/auto-deploy reference destaled across README, docs, and CLAUDE.md. CI/docs-only. (CD-01/02/03)
+- All 4 v3.6 phases goal-backward verified (`status: passed`); Phases 66 & 67 also UAT'd (3/3 each) + threat-secured (`threats_open: 0`). Milestone audit **passed** — 8/8 requirements, 4/4 cross-artifact integration links, 0 orphans; Nyquist N/A (no application code changed).
+
+<details>
+<summary>v3.5 complete (2026-07-12) — 65 phases across v0.1–v3.5</summary>
 
 **65 phases complete across v0.1–v3.5.**
 
@@ -409,6 +436,8 @@ Milestone v3.6 Cloud-Primary Transition & Architecture Docs:
 
 </details>
 
+</details>
+
 ## Evolution
 
 This document evolves at phase transitions and milestone boundaries.
@@ -427,4 +456,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-07-15 — v3.6 Phase 69 (UAT Debt Closure) complete; DEBT-01 closed as test-covered. Milestone v3.6 complete — all 8 requirements validated, ready for /gsd-complete-milestone.*
+*Last updated: 2026-07-16 after v3.6 milestone — Cloud-Primary Transition & Architecture Docs (Phases 66–69) shipped and archived; audit passed 8/8. No active milestone; run /gsd-new-milestone for the next.*

@@ -4,6 +4,40 @@ Living retrospective — one section per milestone, cross-milestone trends at bo
 
 ---
 
+## Milestone: v3.6 — Cloud-Primary Transition & Architecture Docs
+
+**Shipped:** 2026-07-16
+**Phases:** 4 (66–69) | **Plans:** 4
+
+### What Was Built
+- Phase 66: renamed the Railway workflow (`ci.yml` → `ci-railway.yml`, `name: Railway CI/CD`) and dropped its `on.push` trigger so both platforms deploy `workflow_dispatch`-only; repositioned the README so Cloud Run reads as the primary target and Railway a maintained secondary. (CD-01/02/03)
+- Phase 67: added the reverse Cloud SQL → Railway data-copy direction (proxy exporter + direct-psql importer), `git-mv`'d `db-export.sh` → `db-export-railway.sh`, and hardened both prod-target imports with a type-to-confirm guard (`TARGET_DB` derived from the connection URL); `DB-MIGRATION.md` bidirectionally restructured. (OPS-09)
+- Phase 68: replaced the single stale `futbold-arch` diagram with a three-diagram set (platform-agnostic logical + Google Cloud + Railway), each an editable Excalidraw source + rendered PNG embedded in the correct README section. (DIAG-01/02/03)
+- Phase 69: formally closed the two carried-forward Phase 58 null-date UAT items as test-covered — documentation/verification only, backed by a fresh green frontend suite run. (DEBT-01)
+
+### What Worked
+- **Sequencing the one soft dependency (68 → 66) explicitly** — landing the README repositioning before the diagram embeds meant the diagrams dropped into stable sections instead of fighting a concurrent rewrite; the integration checker confirmed the embeds sit under exactly the headings Phase 66 established.
+- **`git mv` for both renames** (`ci.yml`, `db-export.sh`) preserved unbroken history back to the original creation commits, verified via `git log --follow` — no delete+recreate churn.
+- **A clean 3-source requirements cross-reference** (VERIFICATION status + SUMMARY frontmatter + traceability table) made the milestone audit fast and unambiguous: 8/8 satisfied, 0 orphans, with the SUMMARY `requirements-completed` frontmatter present on every phase.
+
+### What Was Inefficient
+- **All script verification was static-only** (`bash -n` + grep + git) by deliberate scope decision — live runs perform a destructive `TRUNCATE` against prod. Correct call, but it leaves a real coverage gap that only an ephemeral-Postgres integration test can close; that test was captured as a deferred todo rather than built this milestone.
+- **PNG rendering fell back to manual excalidraw.com export** because browser automation of the app proved unreliable — a documented fallback, but it means the diagram-render step isn't reproducible in CI.
+
+### Patterns Established
+- **Type-to-confirm guard for destructive prod-DB ops** — derive the target DB name from the live connection URL (`sed` on `${URL}`) and require the operator to type it, beyond a y/N; reserve plain y/N for non-prod (local) targets.
+- **A docs/ops/CI milestone still earns a full audit** — even with zero application code, the integration checker's value is cross-artifact coherence (no stale `ci.yml` refs, no dangling diagram assets, diagram claims matching deploy reality), not code wiring.
+- **Nyquist is legitimately N/A when a milestone changes no runtime surface** — record it explicitly rather than flagging missing VALIDATION.md as a gap.
+
+### Key Lessons
+- When a phase's verification is intentionally static-only because a live run is destructive, log the resulting coverage gap as a first-class deferred item at close — don't let "verified passed (static)" quietly stand in for "tested."
+- Front-loading the SUMMARY `requirements-completed` frontmatter per phase pays off at milestone close: the audit's status-determination matrix resolves cleanly instead of requiring manual back-fill.
+
+### Cost Observations
+- Small, low-risk milestone (docs/ops/CI). Executed largely inline; the only subagent spend was one `gsd-integration-checker` (sonnet) at close. No application-code review/regression cycles were needed.
+
+---
+
 ## Milestone: v3.5 — Cloud Cost Finalize & Tournament Polish
 
 **Shipped:** 2026-07-12

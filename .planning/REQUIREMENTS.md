@@ -72,29 +72,30 @@ Which phases cover which requirements. Filled during roadmap creation.
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| POS-01 | TBD | Pending |
-| POS-02 | TBD | Pending |
-| POS-03 | TBD | Pending |
-| POS-04 | TBD | Pending |
-| POS-05 | TBD | Pending |
-| POS-06 | TBD | Pending |
-| ROST-07 | TBD | Pending |
-| ROST-08 | TBD | Pending |
-| ROST-09 | TBD | Pending |
-| MATCH-04 | TBD | Pending |
-| MATCH-05 | TBD | Pending |
-| MATCH-06 | TBD | Pending |
-| DOC-10 | TBD | Pending |
-| DOC-11 | TBD | Pending |
-| DOC-12 | TBD | Pending |
-| TEST-02 | TBD | Pending |
-| TEST-03 | TBD | Pending |
+| POS-01 | Phase 70 | Pending |
+| POS-02 | Phase 70 | Pending |
+| POS-03 | Phase 70 | Pending |
+| POS-04 | Phase 70 | Pending |
+| POS-05 | Phase 70 | Pending |
+| POS-06 | Phase 70 | Pending |
+| ROST-07 | Phase 71 | Pending |
+| ROST-08 | Phase 71 | Pending |
+| ROST-09 | Phase 71 | Pending |
+| MATCH-04 | Phase 72 | Pending |
+| MATCH-05 | Phase 72 | Pending |
+| MATCH-06 | Phase 72 | Pending |
+| DOC-10 | Phase 73 | Pending |
+| DOC-11 | Phase 73 | Pending |
+| DOC-12 | Phase 73 | Pending |
+| TEST-02 | Phase 74 | Pending |
+| TEST-03 | Phase 74 | Pending |
 
 **Coverage:**
 - v1 requirements: 17 total
-- Mapped to phases: 0 (roadmap not yet created)
-- Unmapped: 17 ⚠️
+- Mapped to phases: 17/17 ✓
+- Unmapped: 0
 
 ---
 *Requirements defined: 2026-07-18*
-*Last updated: 2026-07-18 — v4.0 requirements defined after domain research*
+*Last updated: 2026-07-18 — roadmap created, all 17 requirements mapped to Phases 70–74*
+</content>

@@ -1,6 +1,6 @@
 # Roadmap: Futbold
 
-**Updated:** 2026-07-16
+**Updated:** 2026-07-18
 
 ---
 
@@ -31,10 +31,88 @@
 - ✅ **v3.4 Tech Debt & Sharing Explorations** — Phases 59–62 (shipped 2026-07-05)
 - ✅ **v3.5 Cloud Cost Finalize & Tournament Polish** — Phases 63–65 (shipped 2026-07-12)
 - ✅ **v3.6 Cloud-Primary Transition & Architecture Docs** — Phases 66–69 (shipped 2026-07-16)
+- 🚧 **v4.0 Product Redesign — Roster, Positions & Match View** — Phases 70–74 (in progress)
 
 ---
 
 ## Phases
+
+### 🚧 v4.0 Product Redesign — Roster, Positions & Match View (Phases 70–74) — IN PROGRESS
+
+**Milestone Goal:** Return to product/UI work after three ops milestones — redesign the roster and match-view experiences, rework position labels to reflect real on-pitch data, and support the team's 7v7 → 9v9 transition. Phase numbering continues from 69 (does not reset).
+
+- [ ] **Phase 70: Position Model** — Centralize the position vocabulary, add LWB/RWB + `tournaments.squad_size` (V13), and derive/display preferred-vs-actual position on the roster and player detail page
+- [ ] **Phase 71: Roster Redesign** — Sketch-first visual + structural redesign of `/players`, preserving table behaviors and surfacing Phase 70's position info without merging into `/cards`
+- [ ] **Phase 72: Match-View Redesign** — Extract a centered-score `MatchScoreboard` component, relocate (not remove) match status, keep Squad/Events/Stats untouched and the header mobile-responsive
+- [ ] **Phase 73: README Screenshot Refresh** — Recapture all README screenshots against fully synthetic data (fixing a real PII leak), including an anonymous card in the newest design
+- [ ] **Phase 74: DB-Migration Ephemeral-Postgres Test** — Bash integration tests against an ephemeral `postgres:16` on a distinct port, wired into CI (independent track — carried forward from v3.6)
+
+**Requirements:** POS-01, POS-02, POS-03, POS-04, POS-05, POS-06, ROST-07, ROST-08, ROST-09, MATCH-04, MATCH-05, MATCH-06, DOC-10, DOC-11, DOC-12, TEST-02, TEST-03 (17/17 mapped)
+
+---
+
+## Phase Details
+
+### Phase 70: Position Model
+**Goal**: Position labels reflect real on-pitch data, the vocabulary supports 9v9 without duplication drift, and tournaments carry a squad-size format.
+**Depends on**: Nothing (first v4.0 phase)
+**Requirements**: POS-01, POS-02, POS-03, POS-04, POS-05, POS-06
+**Success Criteria** (what must be TRUE):
+  1. Every tournament records a `squad_size` (7/9/11); a V13 Flyway migration backfills every existing tournament to 7 (all history to date is 7v7).
+  2. The position vocabulary includes LWB and RWB (12 codes total) defined in a single authoritative location, with a guard (test or generation step) that fails if `Position.java`, `types/player.ts`, `PlayerForm.tsx`, and `PositionBadge.tsx` ever drift out of sync.
+  3. A player's actual on-pitch role is derived from `player_match_position_minutes` at read time (reusing the existing division-by-zero guard, no summing of pre-rounded percentages) and exposed for display.
+  4. The roster table and the player detail page/card each show a player's preferred (manual) positions alongside their derived actual role — the roster as a compact indicator, the detail page/card as a fuller preferred-vs-actual bar breakdown (no pitch heatmap).
+  5. Frontend lint + vitest + build all pass green.
+**Plans**: TBD
+**UI hint**: yes
+
+### Phase 71: Roster Redesign
+**Goal**: The roster (`/players`) is visually and structurally redesigned through an approved sketch, without regressing existing table behaviors or the position conventions Phase 70 established.
+**Depends on**: Phase 70 (consumes the centralized position vocabulary and preferred-vs-actual derivation)
+**Requirements**: ROST-07, ROST-08, ROST-09
+**Success Criteria** (what must be TRUE):
+  1. A throwaway sketch/mockup of the redesigned roster is human-approved (via the `sketch-findings-futbold` skill) before any React implementation begins.
+  2. The redesigned `/players` stays table-first and distinct from `/cards` (no merge into a hybrid view).
+  3. Sorting, active/inactive dimming, and jersey-number display all still work after the redesign; any card-style context uses `player.id % PALETTE.length` for avatar color, never `row.index`.
+  4. The redesigned roster surfaces Phase 70's preferred-vs-actual position info without regressing the position-badge red-scale gradient or `selected` ring conventions.
+  5. Frontend lint + vitest + build all pass green.
+**Plans**: TBD
+**UI hint**: yes
+
+### Phase 72: Match-View Redesign
+**Goal**: The match view has a redesigned, centered scoreboard header with status relocated (not removed), and every other section keeps working.
+**Depends on**: Phase 71 (sequenced after roster so the two visual-redesign passes don't collide on shared primitives)
+**Requirements**: MATCH-04, MATCH-05, MATCH-06
+**Success Criteria** (what must be TRUE):
+  1. The match detail page renders a new `MatchScoreboard` component with the score centered and the two team names side-by-side, replacing the current in-body "Result" presentation.
+  2. The match status is relocated to a secondary metadata area — still visible and functional, not removed — and every other place that reads `match.status` (squad-lock banner, penalty-reveal gating) keeps working correctly.
+  3. The Squad, Events, and per-player Stats sections remain intact and fully functional below the new header.
+  4. The new header is legible and usable at mobile viewport widths.
+  5. Frontend lint + vitest + build all pass green.
+**Plans**: TBD
+**UI hint**: yes
+
+### Phase 73: README Screenshot Refresh
+**Goal**: The README's screenshots reflect the shipped v4.0 redesigns and contain zero real player/team data.
+**Depends on**: Phase 71, Phase 72 (hard dependency — screenshots must postdate both redesigns or the README re-stales immediately)
+**Requirements**: DOC-10, DOC-11, DOC-12
+**Success Criteria** (what must be TRUE):
+  1. All README screenshots (roster, match view, and any others currently committed) are recaptured against the shipped v4.0 UI, replacing the stale images.
+  2. Every screenshot uses fully synthetic data (invented team name, player names, fabricated stats) — no real player/team PII remains anywhere in the repo, closing the existing leak in `roster.png` and `match-view.png`.
+  3. The README includes an anonymous player trading card in the newest card design, using the same fully-synthetic identity/data.
+**Plans**: TBD
+
+### Phase 74: DB-Migration Ephemeral-Postgres Test
+**Goal**: The DB-migration bash scripts are integration-tested end-to-end against a safe, ephemeral database, closing the carried-forward v3.6 debt item.
+**Depends on**: Nothing (independent track — touches ops scripts, not product code; schedulable anywhere in the milestone)
+**Requirements**: TEST-02, TEST-03
+**Success Criteria** (what must be TRUE):
+  1. Bash tests in `scripts/__tests__/` exercise the real, unmodified `db-export-*.sh` / `db-import-*.sh` scripts end-to-end against an ephemeral `postgres:16` container on a distinct, non-default port, so the destructive `TRUNCATE`/import can never touch a real dev/prod database.
+  2. The test drives every confirmation prompt non-interactively via stdin (no hang in non-TTY CI) and asserts on actual restored row/field data, not merely exit codes.
+  3. The test is wired into the CI backend job, with an explicit check that `psql`/`pg_dump` are present on the runner PATH.
+**Plans**: TBD
+
+---
 
 <details>
 <summary>✅ v3.6 Cloud-Primary Transition & Architecture Docs (Phases 66–69) — SHIPPED 2026-07-16</summary>
@@ -471,10 +549,15 @@ See `.planning/milestones/v3.5-ROADMAP.md` for full phase details.
 | 67 — Reverse Data Migration (Cloud SQL → Railway) | 1/1 | Complete    | 2026-07-13 |
 | 68 — Architecture Diagram Set | 1/1 | Complete    | 2026-07-15 |
 | 69 — UAT Debt Closure | 1/1 | Complete    | 2026-07-15 |
+| 70 — Position Model | 0/TBD | Not started | - |
+| 71 — Roster Redesign | 0/TBD | Not started | - |
+| 72 — Match-View Redesign | 0/TBD | Not started | - |
+| 73 — README Screenshot Refresh | 0/TBD | Not started | - |
+| 74 — DB-Migration Ephemeral-Postgres Test | 0/TBD | Not started | - |
 
 ## Backlog
 
-_(empty — the three v3.3-review items 999.1/999.2/999.3 were promoted into v3.4 Phases 59–60 on 2026-07-01.)_
+_(empty)_
 
 ---
 *Roadmap created: 2026-02-27*
@@ -506,3 +589,5 @@ _(empty — the three v3.3-review items 999.1/999.2/999.3 were promoted into v3.
 *v3.5 archived: 2026-07-12*
 *v3.6 started: 2026-07-12*
 *v3.6 archived: 2026-07-16*
+*v4.0 started: 2026-07-18*
+</content>

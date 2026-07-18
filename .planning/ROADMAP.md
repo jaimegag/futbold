@@ -41,7 +41,7 @@
 
 **Milestone Goal:** Return to product/UI work after three ops milestones — redesign the roster and match-view experiences, rework position labels to reflect real on-pitch data, and support the team's 7v7 → 9v9 transition. Phase numbering continues from 69 (does not reset).
 
-- [ ] **Phase 70: Position Model** — Centralize the position vocabulary, add LWB/RWB + `tournaments.squad_size` (V13), and derive/display preferred-vs-actual position on the roster and player detail page
+- [ ] **Phase 70: Position Model** — Centralize the position vocabulary, add LWB/RWB + `tournaments.squad_size` (V13), and derive/display preferred-vs-actual position on the roster and player detail page — 5 plans
 - [ ] **Phase 71: Roster Redesign** — Sketch-first visual + structural redesign of `/players`, preserving table behaviors and surfacing Phase 70's position info without merging into `/cards`
 - [ ] **Phase 72: Match-View Redesign** — Extract a centered-score `MatchScoreboard` component, relocate (not remove) match status, keep Squad/Events/Stats untouched and the header mobile-responsive
 - [ ] **Phase 73: README Screenshot Refresh** — Recapture all README screenshots against fully synthetic data (fixing a real PII leak), including an anonymous card in the newest design
@@ -63,7 +63,12 @@
   3. A player's actual on-pitch role is derived from `player_match_position_minutes` at read time (reusing the existing division-by-zero guard, no summing of pre-rounded percentages) and exposed for display.
   4. The roster table and the player detail page/card each show a player's preferred (manual) positions alongside their derived actual role — the roster as a compact indicator, the detail page/card as a fuller preferred-vs-actual bar breakdown (no pitch heatmap).
   5. Frontend lint + vitest + build all pass green.
-**Plans**: TBD
+**Plans**: 5 plans
+  - [ ] 70-01-PLAN.md — Backend vocabulary (LWB/RWB) + V13 squad_size migration & CRUD wiring
+  - [ ] 70-02-PLAN.md — Frontend vocabulary centralization + drift-guard test
+  - [ ] 70-03-PLAN.md — Tournament form Squad Size selector
+  - [ ] 70-04-PLAN.md — Roster actual-role derivation + Actual Role column
+  - [ ] 70-05-PLAN.md — Detail-page Preferred Positions element (+ PlayerInfo.positions)
 **UI hint**: yes
 
 ### Phase 71: Roster Redesign
@@ -549,7 +554,7 @@ See `.planning/milestones/v3.5-ROADMAP.md` for full phase details.
 | 67 — Reverse Data Migration (Cloud SQL → Railway) | 1/1 | Complete    | 2026-07-13 |
 | 68 — Architecture Diagram Set | 1/1 | Complete    | 2026-07-15 |
 | 69 — UAT Debt Closure | 1/1 | Complete    | 2026-07-15 |
-| 70 — Position Model | 0/TBD | Not started | - |
+| 70 — Position Model | 0/5 | Not started | - |
 | 71 — Roster Redesign | 0/TBD | Not started | - |
 | 72 — Match-View Redesign | 0/TBD | Not started | - |
 | 73 — README Screenshot Refresh | 0/TBD | Not started | - |

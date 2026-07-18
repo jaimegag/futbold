@@ -10,6 +10,21 @@ A web application for a soccer team manager/coach to organize their team — man
 
 A manager can run their entire team — roster to results — in one place, with stats flowing in automatically from SubTime CSV exports and available to players without extra work.
 
+## Current Milestone: v4.0 Product Redesign — Roster, Positions & Match View
+
+**Goal:** Return to product/UI work after three ops milestones — redesign the roster and match-view experiences, rework position labels to reflect real on-pitch data, and support the team's 7v7 → 9v9 transition.
+
+**Target features:**
+- **Position system rework** — surface both a player's manual "preferred" positions and their actual on-pitch role derived from `player_match_position_minutes`; expand the position set to support 9v9 while keeping 7v7 working (formation/position model becomes flexible for both).
+- **Roster redesign** — open-ended visual + structural redesign, treated as a sketch-first design-exploration phase; the reworked position labels land here.
+- **Match-view redesign** — rework the top of the match page (score centered, team names side-by-side, stronger visualization); relocate the rarely-used status out of the top area (keep the data/feature); preserve the single-page "all info included" quality.
+- **README screenshot refresh** — new screenshots reflecting the redesigns, including an anonymous player card in the newest design; sequenced after the redesigns land so shots are current.
+- **DB-migration integration test** (carried forward from v3.6) — integration-test the migration scripts against an ephemeral Postgres, since live runs perform a destructive `TRUNCATE` and were verified static-only.
+
+**Key context:**
+- 9v9 position support is in scope now (not deferred). Status is relocated, not removed — data column stays.
+- Phase numbering continues from 69 (v4.0 does not reset it).
+
 ## Last Milestone: v3.6 Cloud-Primary Transition & Architecture Docs — ✅ SHIPPED 2026-07-16
 
 **Goal (delivered):** Repositioned the project so Google Cloud Run reads as the primary deploy target and Railway a maintained, manual-only secondary; added a reverse Cloud SQL → Railway data-copy path; redesigned the architecture documentation into a three-diagram set; and cleared the last carried-forward UAT debt. Docs / ops / CI only — zero backend or frontend application code changed.
@@ -456,4 +471,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-07-16 after v3.6 milestone — Cloud-Primary Transition & Architecture Docs (Phases 66–69) shipped and archived; audit passed 8/8. No active milestone; run /gsd-new-milestone for the next.*
+*Last updated: 2026-07-18 — started milestone v4.0 Product Redesign — Roster, Positions & Match View (roster + match-view redesigns, preferred/actual position labels, 7v7→9v9 support, README screenshot refresh, carried-forward DB-migration integration test). Phase numbering continues from 69. Previous: v3.6 Cloud-Primary Transition & Architecture Docs (Phases 66–69) shipped and archived 2026-07-16, audit passed 8/8.*

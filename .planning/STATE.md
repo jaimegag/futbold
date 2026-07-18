@@ -1,17 +1,16 @@
 ---
 gsd_state_version: 1.0
-milestone: v3.6
-milestone_name: Cloud-Primary Transition & Architecture Docs
-status: Awaiting next milestone
-stopped_at: Milestone v3.6 complete and archived
-last_updated: "2026-07-16T00:00:00.000Z"
-last_activity: 2026-07-16 — Milestone v3.6 completed, audited (passed), and archived
+milestone: v4.0
+milestone_name: Product Redesign — Roster, Positions & Match View
+status: planning
+last_updated: "2026-07-18T14:26:10.555Z"
+last_activity: 2026-07-18
 progress:
-  total_phases: 4
-  completed_phases: 4
-  total_plans: 4
-  completed_plans: 4
-  percent: 100
+  total_phases: 0
+  completed_phases: 0
+  total_plans: 0
+  completed_plans: 0
+  percent: 0
 ---
 
 # Project State: Futbold
@@ -27,19 +26,10 @@ See: .planning/PROJECT.md (updated 2026-07-16 after v3.6)
 
 ## Current Position
 
-Phase: Milestone v3.6 complete
+Phase: Not started (defining requirements)
 Plan: —
-Status: Awaiting next milestone
-Last activity: 2026-07-16 — Milestone v3.6 completed and archived (tag `v3.6`)
-
-Milestone v3.6 (Phases 66–69) shipped: Cloud Run repositioned as the primary deploy
-target with Railway a manual-only secondary; reverse Cloud SQL → Railway data-copy
-path with a type-to-confirm prod-import guard; a three-diagram architecture set in the
-README (logical + GCP + Railway); and the last two Phase 58 null-date UAT items closed
-as test-covered. Audit passed (8/8 requirements, 4/4 integration links). Full record in
-`.planning/MILESTONES.md` and `.planning/milestones/v3.6-ROADMAP.md`.
-
----
+Status: Defining requirements
+Last activity: 2026-07-18 — Milestone v4.0 started
 
 ## Deferred Items
 
@@ -51,6 +41,7 @@ Items acknowledged and deferred at milestone close on 2026-07-16:
 
 Future requirements tracked but out of scope so far (carried in PROJECT.md → Requirements
 → Active/Out of Scope, and REQUIREMENTS is recreated fresh next milestone):
+
 - Parameterized / enforced CI `--min-instances` mechanism (backend is hardcoded `min-instances=1`).
 - Global `/matches` view rework (removal considered and declined in v3.5).
 
@@ -65,10 +56,12 @@ Future requirements tracked but out of scope so far (carried in PROJECT.md → R
 - **Backend runs always-warm** on Cloud Run (`min-instances=1`, Scenario D, v3.5);
   frontend stays scale-to-zero. Both platforms now deploy **manually only**
   (`workflow_dispatch`) — Cloud Run always was, and v3.6 Phase 66 made Railway manual too.
+
 - Migration scripts (post-Phase-67): `scripts/db-export-railway.sh` /
   `scripts/db-export-cloudsql.sh` (exporters); `scripts/db-import-cloudsql.sh` /
   `scripts/db-import-railway.sh` / `scripts/db-import-local.sh` (importers). Both prod
   importers share a type-to-confirm guard; the local importer is plain y/N.
+
 - 12 Flyway migrations applied (V1–V12); next is V13 — no schema change is pending.
 
 ---

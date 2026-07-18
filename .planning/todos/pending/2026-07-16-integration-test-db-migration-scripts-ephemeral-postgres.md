@@ -2,6 +2,7 @@
 created: 2026-07-16T00:00:00.000Z
 title: Integration test for DB migration scripts (export→import against ephemeral Postgres)
 area: testing
+resolves_phase: 74
 files:
   - scripts/db-export-railway.sh
   - scripts/db-export-cloudsql.sh

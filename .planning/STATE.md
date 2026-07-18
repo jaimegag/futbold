@@ -3,8 +3,8 @@ gsd_state_version: 1.0
 milestone: v4.0
 milestone_name: Product Redesign — Roster, Positions & Match View
 status: Roadmap created, awaiting `/gsd-plan-phase 70`
-stopped_at: Phase 70 context gathered
-last_updated: "2026-07-18T20:03:42.435Z"
+stopped_at: Phase 70 UI-SPEC approved
+last_updated: "2026-07-18T20:13:22.520Z"
 last_activity: 2026-07-18 — ROADMAP.md, REQUIREMENTS.md traceability, and STATE.md written for v4.0
 progress:
   total_phases: 5
@@ -73,8 +73,8 @@ Future requirements tracked but out of scope so far (carried in PROJECT.md → R
 
 ## Session Continuity
 
-Last session: 2026-07-18T20:03:42.374Z
-Stopped at: Phase 70 context gathered
+Last session: 2026-07-18T20:13:22.431Z
+Stopped at: Phase 70 UI-SPEC approved
 Resume with: `/gsd-plan-phase 70`
 
 ## Operator Next Steps

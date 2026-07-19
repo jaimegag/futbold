@@ -68,7 +68,7 @@
   - [x] 70-02-PLAN.md — Frontend vocabulary centralization + drift-guard test
   - [x] 70-03-PLAN.md — Tournament form Squad Size selector
   - [x] 70-04-PLAN.md — Roster actual-role derivation + Actual Role column
-  - [ ] 70-05-PLAN.md — Detail-page Preferred Positions element (+ PlayerInfo.positions)
+  - [x] 70-05-PLAN.md — Detail-page Preferred Positions element (+ PlayerInfo.positions)
 **UI hint**: yes
 
 ### Phase 71: Roster Redesign
@@ -554,7 +554,7 @@ See `.planning/milestones/v3.5-ROADMAP.md` for full phase details.
 | 67 — Reverse Data Migration (Cloud SQL → Railway) | 1/1 | Complete    | 2026-07-13 |
 | 68 — Architecture Diagram Set | 1/1 | Complete    | 2026-07-15 |
 | 69 — UAT Debt Closure | 1/1 | Complete    | 2026-07-15 |
-| 70 — Position Model | 4/5 | In Progress|  |
+| 70 — Position Model | 5/5 | Complete   | 2026-07-19 |
 | 71 — Roster Redesign | 0/TBD | Not started | - |
 | 72 — Match-View Redesign | 0/TBD | Not started | - |
 | 73 — README Screenshot Refresh | 0/TBD | Not started | - |

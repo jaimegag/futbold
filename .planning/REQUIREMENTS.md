@@ -14,7 +14,7 @@ Requirements for milestone v4.0. Each maps to exactly one roadmap phase.
 - [x] **POS-06**: The position vocabulary is centralized so adding or removing a label in the future is a low-friction change in a single (or minimal) authoritative location, rather than editing the four independent copies that exist today (`Position.java`, `types/player.ts`, the `PlayerForm.tsx` literal array, and `PositionBadge.tsx`'s group map). A guard (test or generation step) prevents the copies from silently drifting.
 - [x] **POS-03**: A player's **actual** on-pitch role is derived from `player_match_position_minutes` (read-time aggregation, reusing the existing division-by-zero guard; no summing of pre-rounded percentages) and exposed for display.
 - [x] **POS-04**: The roster shows each player's **preferred** positions (manual badges) alongside a compact indicator of their **actual** role, so the gap between declared and played position is visible at a glance.
-- [ ] **POS-05**: The player detail page / card shows a fuller **preferred-vs-actual** breakdown using the existing %-by-position bar visualization (no pitch heatmap — the data has no x/y coordinates).
+- [x] **POS-05**: The player detail page / card shows a fuller **preferred-vs-actual** breakdown using the existing %-by-position bar visualization (no pitch heatmap — the data has no x/y coordinates).
 
 ### Roster Redesign (ROST)
 
@@ -76,7 +76,7 @@ Which phases cover which requirements. Filled during roadmap creation.
 | POS-02 | Phase 70 | Complete |
 | POS-03 | Phase 70 | Complete |
 | POS-04 | Phase 70 | Complete |
-| POS-05 | Phase 70 | Pending |
+| POS-05 | Phase 70 | Complete |
 | POS-06 | Phase 70 | Complete |
 | ROST-07 | Phase 71 | Pending |
 | ROST-08 | Phase 71 | Pending |

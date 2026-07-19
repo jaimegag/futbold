@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { PlayerAvatar } from './PlayerAvatar';
 import { PositionBadge } from './PositionBadge';
+import { ActualRoleBadge } from './ActualRoleBadge';
 import type { Player } from '@/types/player';
 
 interface ColumnActions {
@@ -13,7 +14,11 @@ interface ColumnActions {
   onGetLink: (player: Player) => void;
 }
 
-export function buildColumns(actions: ColumnActions, canWrite: boolean): ColumnDef<Player>[] {
+export function buildColumns(
+  actions: ColumnActions,
+  canWrite: boolean,
+  actualRoleByPlayerId: Map<number, string[]> = new Map()
+): ColumnDef<Player>[] {
   const cols: ColumnDef<Player>[] = [
     {
       id: 'photo',
@@ -53,6 +58,21 @@ export function buildColumns(actions: ColumnActions, canWrite: boolean): ColumnD
           ))}
         </div>
       ),
+    },
+    {
+      id: 'actualRole',
+      header: 'Actual Role',
+      cell: ({ row }) => {
+        const roles = actualRoleByPlayerId.get(row.original.id);
+        if (!roles || roles.length === 0) return null; // silent empty state (D-09)
+        return (
+          <div className="flex gap-1 flex-wrap">
+            {roles.map(pos => (
+              <ActualRoleBadge key={pos} position={pos} />
+            ))}
+          </div>
+        );
+      },
     },
   ];
 

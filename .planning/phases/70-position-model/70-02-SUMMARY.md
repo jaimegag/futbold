@@ -104,3 +104,7 @@ None - no external service configuration required.
 ---
 *Phase: 70-position-model*
 *Completed: 2026-07-18*
+
+## Self-Check: PASSED
+
+All 4 claimed files verified present on disk (`frontend/src/types/position.test.ts`, `frontend/src/types/player.ts`, `frontend/src/features/roster/PositionBadge.tsx`, `frontend/src/features/roster/PlayerForm.tsx`); both task commit hashes (187fd90, 70fcc79) verified present in git log.

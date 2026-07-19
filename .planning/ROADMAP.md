@@ -554,7 +554,7 @@ See `.planning/milestones/v3.5-ROADMAP.md` for full phase details.
 | 67 — Reverse Data Migration (Cloud SQL → Railway) | 1/1 | Complete    | 2026-07-13 |
 | 68 — Architecture Diagram Set | 1/1 | Complete    | 2026-07-15 |
 | 69 — UAT Debt Closure | 1/1 | Complete    | 2026-07-15 |
-| 70 — Position Model | 5/5 | Complete   | 2026-07-19 |
+| 70 — Position Model | 5/5 | Complete    | 2026-07-19 |
 | 71 — Roster Redesign | 0/TBD | Not started | - |
 | 72 — Match-View Redesign | 0/TBD | Not started | - |
 | 73 — README Screenshot Refresh | 0/TBD | Not started | - |

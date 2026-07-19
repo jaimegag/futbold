@@ -2,9 +2,9 @@
 gsd_state_version: 1.0
 milestone: v4.0
 milestone_name: Product Redesign — Roster, Positions & Match View
-status: verifying
-stopped_at: Completed 70-05-PLAN.md
-last_updated: "2026-07-19T03:05:18.673Z"
+status: ready_to_plan
+stopped_at: Phase 70 complete (5/5) — ready to discuss Phase 71
+last_updated: 2026-07-19T16:36:39.268Z
 last_activity: 2026-07-19
 progress:
   total_phases: 5
@@ -21,15 +21,15 @@ progress:
 See: .planning/PROJECT.md (updated 2026-07-16 after v3.6)
 
 **Core value:** A manager can run their entire team — roster to results — in one place, with stats flowing in automatically from SubTime CSV exports and available to players without extra work.
-**Current focus:** Phase 70 — position-model
+**Current focus:** Phase 71 — roster redesign
 
 ---
 
 ## Current Position
 
-Phase: 70 (position-model) — EXECUTING
-Plan: 5 of 5
-Status: Phase complete — ready for verification
+Phase: 71
+Plan: Not started
+Status: Ready to plan
 Last activity: 2026-07-19
 
 ## Deferred Items

@@ -3,15 +3,15 @@ gsd_state_version: 1.0
 milestone: v4.0
 milestone_name: Product Redesign — Roster, Positions & Match View
 status: executing
-stopped_at: Completed 70-04-PLAN.md
-last_updated: "2026-07-19T02:51:26.281Z"
-last_activity: 2026-07-19
+stopped_at: Completed 70-03-PLAN.md
+last_updated: "2026-07-19T02:57:13.989Z"
+last_activity: 2026-07-19 -- Phase 70 Plan 03 complete (tournament form Squad Size selector, POS-01 frontend half)
 progress:
   total_phases: 5
   completed_phases: 0
   total_plans: 5
-  completed_plans: 3
-  percent: 0
+  completed_plans: 5
+  percent: 100
 ---
 
 # Project State: Futbold
@@ -28,9 +28,9 @@ See: .planning/PROJECT.md (updated 2026-07-16 after v3.6)
 ## Current Position
 
 Phase: 70 (position-model) — EXECUTING
-Plan: 4 of 5
-Status: Plan 70-04 complete (wave 1, no deps); Plan 70-03 (wave 2, depends on 70-01) still pending
-Last activity: 2026-07-19 -- Phase 70 Plan 04 complete (actual on-pitch role derivation + roster "Actual Role" column)
+Plan: 5 of 5
+Status: Plan 70-03 complete; Plan 70-05 remaining
+Last activity: 2026-07-19 -- Phase 70 Plan 03 complete (tournament form Squad Size selector, POS-01 frontend half)
 
 ## Deferred Items
 
@@ -73,8 +73,8 @@ Future requirements tracked but out of scope so far (carried in PROJECT.md → R
 
 ## Session Continuity
 
-Last session: 2026-07-19T02:50:51.664Z
-Stopped at: Completed 70-04-PLAN.md
+Last session: 2026-07-19T02:56:10.566Z
+Stopped at: Completed 70-03-PLAN.md
 Resume with: `/gsd-execute-phase 70`
 
 ## Operator Next Steps
@@ -82,6 +82,7 @@ Resume with: `/gsd-execute-phase 70`
 - Plan 70-01 (backend Position vocabulary + tournament squad_size) is complete and verified (`mvn -B test` green, 61/61 tests including Testcontainers ITs).
 - Plan 70-02 (frontend position vocabulary centralization + drift guard) is complete and verified (`npm run lint && npm run test && npm run build` green, 149/149 tests). POS-06 is now fully closed across all four vocabulary sources (backend `Position.java` + frontend `types/player.ts`/`PlayerForm`/`PositionBadge.POSITION_GROUP`).
 - Plan 70-04 (actual on-pitch role derivation + roster "Actual Role" column, POS-03/POS-04) is complete and verified (`npm run lint && npm run test && npm run build` green, 156/156 tests). Reused the existing `statsApi.getPositionBreakdown()` endpoint — no new backend route.
-- Plan 70-03 (tournament form Squad Size selector, POS-01, wave 2, depends on 70-01) is still pending — continue executing Phase 70 with Plan 70-03, then Plan 70-05.
+- Plan 70-03 (tournament form Squad Size selector, POS-01, wave 2, depends on 70-01) is complete and verified (`npm run lint && npm run test && npm run build` green, 156/156 tests). POS-01 is now fully closed end-to-end (backend validation from 70-01 + frontend Select from 70-03).
+- Only Plan 70-05 remains to close out Phase 70.
 
 </content>

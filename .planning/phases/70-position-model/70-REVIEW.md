@@ -34,7 +34,7 @@ findings:
   warning: 2
   info: 4
   total: 6
-status: issues_found
+status: resolved
 ---
 
 # Phase 70: Code Review Report
@@ -61,6 +61,8 @@ Two real Warnings surfaced from tracing beyond the immediate diff: a non-determi
 
 ### WR-01: "Preferred Positions" badge order is non-deterministic (HashSet iteration order)
 
+**✅ RESOLVED (2026-07-19, commit `fix(70): resolve code-review warnings`):** Added `.sorted()` at both `PlayerViewService` construction sites — `Position` is `Comparable` by ordinal, so positions now render in canonical vocabulary order. Backend `mvn -B test` green.
+
 **File:** `backend/src/main/java/com/futbold/playerview/PlayerViewService.java:88-90` and `:138-140`; surfaced at `frontend/src/features/player-view/StatsTab.tsx:21-28`
 
 **Issue:** `Player.positions` is a `Set<Position>` backed by a plain `HashSet` (`backend/src/main/java/com/futbold/player/Player.java:28`). `PlayerViewService` converts it directly via `player.getPositions().stream().map(Enum::name).collect(Collectors.toList())` with no explicit ordering. `HashSet` iteration order depends on the internal hash-bucket layout of the `Position` enum's identity hash codes, not on declaration order (`GK, CB, LCB, ...`) or insertion order. The new `StatsTab.tsx` "Preferred Positions" section (added in 70-05) renders `data.player.positions` directly in whatever order the API returns, so a player with `{GK, CB, ST}` selected could render as "ST, GK, CB" — an order with no relationship to the canonical vocabulary, and not guaranteed stable across backend restarts/redeploys (a rehash or JVM restart can silently reshuffle it). This is a pre-existing entity-design quirk (the roster's "Main Positions" column has the same underlying issue via `PlayerDto`'s `Set<String>`), but Phase 70 is the first time it's exposed on a second UI surface, and it's directly in scope of the "PlayerInfo positional record change" focus area.
@@ -75,6 +77,8 @@ player.getPositions().stream()
 Apply this at both construction sites (`getPlayerStats` line ~90, `getMatchHistory` line ~140). Alternatively, sort client-side in `StatsTab.tsx` against the `POSITIONS` index, but fixing it once at the DTO source is preferable since multiple consumers (roster table, detail page) share the same underlying data shape.
 
 ### WR-02: RosterPage's position-breakdown query failure is indistinguishable from the legitimate "no qualifying minutes" empty state
+
+**✅ RESOLVED (2026-07-19, commit `fix(70): resolve code-review warnings`):** Added `error: positionBreakdownError` destructure + a `useEffect` `console.error` on failure — a persistent backend error is now diagnosable while the intentionally-silent empty-cell UX (D-09) is preserved. Frontend lint + 156 tests + build green.
 
 **File:** `frontend/src/features/roster/RosterPage.tsx:30-33`
 

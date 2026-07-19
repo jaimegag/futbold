@@ -39,6 +39,7 @@ const tournamentSchema = z.object({
     .int('Must be a whole number')
     .min(1, 'Min 1 minute')
     .max(120, 'Max 120 minutes'),
+  squadSize: z.union([z.literal(7), z.literal(9), z.literal(11)], { error: 'Squad size is required' }),
 });
 
 type TournamentFormValues = z.infer<typeof tournamentSchema>;
@@ -56,7 +57,7 @@ export function TournamentForm({ open, onClose, editingTournament }: TournamentF
 
   const form = useForm<TournamentFormValues>({
     resolver: zodResolver(tournamentSchema),
-    defaultValues: { name: '', format: 'LEAGUE', season: '', startDate: '', endDate: '', gameDuration: 60 },
+    defaultValues: { name: '', format: 'LEAGUE', season: '', startDate: '', endDate: '', gameDuration: 60, squadSize: 9 },
   });
 
   // Populate form when editing — open in deps ensures reset fires on re-open (CLAUDE.md)
@@ -69,9 +70,10 @@ export function TournamentForm({ open, onClose, editingTournament }: TournamentF
         startDate: editingTournament.startDate ?? '',
         endDate: editingTournament.endDate ?? '',
         gameDuration: editingTournament.gameDuration ?? 90,
+        squadSize: (editingTournament.squadSize ?? 7) as 7 | 9 | 11,
       });
     } else {
-      form.reset({ name: '', format: 'LEAGUE', season: '', startDate: '', endDate: '', gameDuration: 90 });
+      form.reset({ name: '', format: 'LEAGUE', season: '', startDate: '', endDate: '', gameDuration: 90, squadSize: 9 });
     }
   }, [open, editingTournament, form]);
 
@@ -84,6 +86,7 @@ export function TournamentForm({ open, onClose, editingTournament }: TournamentF
       startDate: values.startDate === '' ? null : (values.startDate ?? null),
       endDate: values.endDate === '' ? null : (values.endDate ?? null),
       gameDuration: values.gameDuration,
+      squadSize: values.squadSize,
     };
 
     try {
@@ -210,6 +213,29 @@ export function TournamentForm({ open, onClose, editingTournament }: TournamentF
                       onFocus={onFocusSelectAll}
                     />
                   </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+
+            <FormField
+              control={form.control}
+              name="squadSize"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Squad Size</FormLabel>
+                  <Select onValueChange={(v) => field.onChange(Number(v))} value={String(field.value)}>
+                    <FormControl>
+                      <SelectTrigger>
+                        <SelectValue placeholder="Select squad size" />
+                      </SelectTrigger>
+                    </FormControl>
+                    <SelectContent>
+                      <SelectItem value="7">7 (7v7)</SelectItem>
+                      <SelectItem value="9">9 (9v9)</SelectItem>
+                      <SelectItem value="11">11 (11v11)</SelectItem>
+                    </SelectContent>
+                  </Select>
                   <FormMessage />
                 </FormItem>
               )}

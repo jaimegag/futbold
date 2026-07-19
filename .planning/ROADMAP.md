@@ -67,7 +67,7 @@
   - [x] 70-01-PLAN.md — Backend vocabulary (LWB/RWB) + V13 squad_size migration & CRUD wiring
   - [x] 70-02-PLAN.md — Frontend vocabulary centralization + drift-guard test
   - [ ] 70-03-PLAN.md — Tournament form Squad Size selector
-  - [ ] 70-04-PLAN.md — Roster actual-role derivation + Actual Role column
+  - [x] 70-04-PLAN.md — Roster actual-role derivation + Actual Role column
   - [ ] 70-05-PLAN.md — Detail-page Preferred Positions element (+ PlayerInfo.positions)
 **UI hint**: yes
 
@@ -554,7 +554,7 @@ See `.planning/milestones/v3.5-ROADMAP.md` for full phase details.
 | 67 — Reverse Data Migration (Cloud SQL → Railway) | 1/1 | Complete    | 2026-07-13 |
 | 68 — Architecture Diagram Set | 1/1 | Complete    | 2026-07-15 |
 | 69 — UAT Debt Closure | 1/1 | Complete    | 2026-07-15 |
-| 70 — Position Model | 2/5 | In Progress|  |
+| 70 — Position Model | 3/5 | In Progress|  |
 | 71 — Roster Redesign | 0/TBD | Not started | - |
 | 72 — Match-View Redesign | 0/TBD | Not started | - |
 | 73 — README Screenshot Refresh | 0/TBD | Not started | - |

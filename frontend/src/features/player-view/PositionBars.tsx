@@ -13,7 +13,7 @@ export function PositionBars({ positionBreakdown }: PositionBarsProps) {
 
   return (
     <div>
-      <h3 className="text-sm font-medium mb-3">Position Breakdown</h3>
+      <h3 className="text-sm font-medium mb-3">Actual Positions</h3>
       <div className="space-y-2">
         {sorted.map(({ position, minutes }) => {
           const pct = totalMinutes > 0 ? Math.round((minutes / totalMinutes) * 100) : 0;

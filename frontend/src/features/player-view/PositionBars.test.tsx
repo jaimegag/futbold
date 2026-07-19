@@ -44,8 +44,8 @@ describe('PositionBars', () => {
     expect(screen.getByText('(300 min)')).toBeDefined();
   });
 
-  it('renders Position Breakdown heading', () => {
+  it('renders Actual Positions heading', () => {
     render(<PositionBars positionBreakdown={[{ position: 'GK', minutes: 100 }]} />);
-    expect(screen.getByText('Position Breakdown')).toBeDefined();
+    expect(screen.getByText('Actual Positions')).toBeDefined();
   });
 });

@@ -50,7 +50,7 @@ export function buildColumns(
     },
     {
       accessorKey: 'positions',
-      header: 'Main Positions',
+      header: 'Preferred Positions',
       cell: ({ row }) => (
         <div className="flex gap-1 flex-wrap">
           {row.original.positions.map(pos => (
@@ -61,7 +61,7 @@ export function buildColumns(
     },
     {
       id: 'actualRole',
-      header: 'Actual Role',
+      header: 'Actual Positions',
       cell: ({ row }) => {
         const roles = actualRoleByPlayerId.get(row.original.id);
         if (!roles || roles.length === 0) return null; // silent empty state (D-09)

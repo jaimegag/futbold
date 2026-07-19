@@ -21,7 +21,7 @@ export function PositionBreakdownTable({ data }: PositionBreakdownTableProps) {
   return (
     <div className="mt-8">
       <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide mb-3">
-        Position Breakdown
+        Actual Positions
       </h2>
       <div className="overflow-x-auto">
         <table className="w-full text-sm border-collapse">

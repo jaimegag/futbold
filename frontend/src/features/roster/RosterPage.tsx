@@ -26,7 +26,7 @@ export function RosterPage() {
   // Reuses the existing all-time, all-players position-breakdown read path
   // (no new backend endpoint, D-06) to derive each player's actual on-pitch
   // role. Not gated on the roster's own loading/error state — the roster
-  // should render with silent empty Actual Role cells while this is pending.
+  // should render with silent empty Actual Positions cells while this is pending.
   const { data: positionBreakdown = [] } = useQuery({
     queryKey: queryKeys.stats.positionBreakdown('all-time', [], []),
     queryFn: () => statsApi.getPositionBreakdown(),

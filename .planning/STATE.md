@@ -3,14 +3,14 @@ gsd_state_version: 1.0
 milestone: v4.0
 milestone_name: Product Redesign — Roster, Positions & Match View
 status: executing
-stopped_at: Phase 70 UI-SPEC approved
-last_updated: "2026-07-19T02:05:38.376Z"
-last_activity: 2026-07-19 -- Phase 70 planning complete
+stopped_at: Phase 70 Plan 01 complete — backend Position enum + squad_size
+last_updated: "2026-07-19T02:39:22.652Z"
+last_activity: 2026-07-19
 progress:
   total_phases: 5
   completed_phases: 0
   total_plans: 5
-  completed_plans: 0
+  completed_plans: 1
   percent: 0
 ---
 
@@ -21,16 +21,16 @@ progress:
 See: .planning/PROJECT.md (updated 2026-07-16 after v3.6)
 
 **Core value:** A manager can run their entire team — roster to results — in one place, with stats flowing in automatically from SubTime CSV exports and available to players without extra work.
-**Current focus:** v4.0 roadmap created (Phases 70–74) — ready to plan Phase 70
+**Current focus:** Phase 70 — position-model
 
 ---
 
 ## Current Position
 
-Phase: 70 of 74 (Position Model) — not yet planned
-Plan: —
-Status: Ready to execute
-Last activity: 2026-07-19 -- Phase 70 planning complete
+Phase: 70 (position-model) — EXECUTING
+Plan: 2 of 5
+Status: Plan 70-01 complete; ready to execute Plan 70-02
+Last activity: 2026-07-19 -- Phase 70 Plan 01 complete (backend Position enum + squad_size)
 
 ## Deferred Items
 
@@ -67,19 +67,19 @@ Future requirements tracked but out of scope so far (carried in PROJECT.md → R
   `scripts/db-import-railway.sh` / `scripts/db-import-local.sh` (importers). Both prod
   importers share a type-to-confirm guard; the local importer is plain y/N.
 
-- 12 Flyway migrations applied (V1–V12); **next is V13** — Phase 70 (POS-01) will consume it.
+- 13 Flyway migrations applied (V1–V13) — V13 (`tournaments.squad_size`, backfilled to 7) landed in Phase 70 Plan 01; **next is V14**.
 
 ---
 
 ## Session Continuity
 
-Last session: 2026-07-18T20:13:22.431Z
-Stopped at: Phase 70 UI-SPEC approved
-Resume with: `/gsd-plan-phase 70`
+Last session: 2026-07-19T02:39:22.645Z
+Stopped at: Phase 70 Plan 01 complete — backend Position enum + squad_size
+Resume with: `/gsd-execute-phase 70`
 
 ## Operator Next Steps
 
-- Review `.planning/ROADMAP.md` (v4.0 section) and `.planning/REQUIREMENTS.md` for the phase breakdown.
-- Run `/gsd-plan-phase 70` to begin planning the Position Model phase.
+- Plan 70-01 (backend Position vocabulary + tournament squad_size) is complete and verified (`mvn -B test` green, 61/61 tests including Testcontainers ITs).
+- Continue executing Phase 70 with Plan 70-02.
 
 </content>

@@ -10,7 +10,7 @@ Requirements for milestone v4.0. Each maps to exactly one roadmap phase.
 ### Position System (POS)
 
 - [ ] **POS-01**: Each tournament records its squad size (7 / 9 / 11) via a new `tournaments.squad_size` field; a V13 Flyway migration backfills all existing tournaments to 7 (all history to date is 7v7).
-- [ ] **POS-02**: The position vocabulary supports 9v9 — wing-back codes **LWB** and **RWB** are added (12 codes total: GK, CB, LB, RB, LWB, RWB, CDM, CM, CAM, LM, RM, ST), consistent everywhere so badges and forms never desync.
+- [ ] **POS-02**: The position vocabulary supports 9v9/11v11 — wing-back codes **LWB**/**RWB** and centre-back codes **LCB**/**RCB** are added (14 codes total: GK, CB, LCB, RCB, LB, RB, LWB, RWB, CDM, CM, CAM, LM, RM, ST), consistent everywhere so badges and forms never desync.
 - [ ] **POS-06**: The position vocabulary is centralized so adding or removing a label in the future is a low-friction change in a single (or minimal) authoritative location, rather than editing the four independent copies that exist today (`Position.java`, `types/player.ts`, the `PlayerForm.tsx` literal array, and `PositionBadge.tsx`'s group map). A guard (test or generation step) prevents the copies from silently drifting.
 - [ ] **POS-03**: A player's **actual** on-pitch role is derived from `player_match_position_minutes` (read-time aggregation, reusing the existing division-by-zero guard; no summing of pre-rounded percentages) and exposed for display.
 - [ ] **POS-04**: The roster shows each player's **preferred** positions (manual badges) alongside a compact indicator of their **actual** role, so the gap between declared and played position is visible at a glance.

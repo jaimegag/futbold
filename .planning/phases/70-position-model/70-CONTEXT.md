@@ -21,8 +21,8 @@ Position labels reflect real on-pitch data, the position vocabulary supports 9v9
 ## Implementation Decisions
 
 ### Position vocabulary (POS-02, POS-06)
-- **D-01:** Add **LWB** and **RWB** → 12 codes total: `GK, CB, LB, RB, LWB, RWB, CDM, CM, CAM, LM, RM, ST`.
-- **D-02:** LWB/RWB join the **`def`** badge-color group in `PositionBadge.tsx`'s `POSITION_GROUP` map (blue), alongside CB/LB/RB.
+- **D-01:** Add **LWB**, **RWB**, **LCB**, **RCB** → 14 codes total: `GK, CB, LCB, RCB, LB, RB, LWB, RWB, CDM, CM, CAM, LM, RM, ST`. (LCB/RCB are the correct denomination for a back four — 11v11 — and harmless redundancy with LB/RB at 9v9; centre-back variants CB/LCB/RCB sit together.)
+- **D-02:** LWB/RWB and LCB/RCB join the **`def`** badge-color group in `PositionBadge.tsx`'s `POSITION_GROUP` map (blue), alongside CB/LB/RB.
 - **D-03:** Centralize the vocabulary in a **single authoritative source** so future add/remove is a one-place change, with a **drift guard** (test or generation step) that fails if `Position.java`, `frontend/src/types/player.ts`, the `PlayerForm` position array, and `PositionBadge.tsx`'s `POSITION_GROUP` ever diverge. The current silent `?? 'mid'` fallback in `PositionBadge.tsx` should become unnecessary/safe once the guard exists.
 
 ### Squad size / tournament format (POS-01)
@@ -39,7 +39,7 @@ Position labels reflect real on-pitch data, the position vocabulary supports 9v9
 - **D-10:** Add the player's **preferred positions to the player detail *page*** (the manual badges). **Do not put preferred positions inside the trading card**, and do not alter the card or the existing actual-% components. The "preferred vs actual" contrast lives on the page by placing the new preferred-positions element near the existing actual-% breakdown — additive composition, not a redesign.
 
 ### Claude's Discretion
-- Exact ordering of LWB/RWB within the position list/selector (natural spot: after RB, before CDM).
+- Exact ordering within the position list/selector — decided: LCB/RCB after CB (centre-back family grouped), LWB/RWB after RB, before CDM.
 - Where precisely on the detail page the preferred-positions element sits relative to the existing position-% section (near it, clearly labeled).
 - Whether/where to surface `squad_size` read-only on tournament header/list views (fine to show alongside format/game-duration; not a hard requirement).
 - The precise chip styling for the actual-role indicator (as long as it's distinct from preferred badges).

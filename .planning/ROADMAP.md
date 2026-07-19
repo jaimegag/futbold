@@ -59,7 +59,7 @@
 **Requirements**: POS-01, POS-02, POS-03, POS-04, POS-05, POS-06
 **Success Criteria** (what must be TRUE):
   1. Every tournament records a `squad_size` (7/9/11); a V13 Flyway migration backfills every existing tournament to 7 (all history to date is 7v7).
-  2. The position vocabulary includes LWB and RWB (12 codes total) defined in a single authoritative location, with a guard (test or generation step) that fails if `Position.java`, `types/player.ts`, `PlayerForm.tsx`, and `PositionBadge.tsx` ever drift out of sync.
+  2. The position vocabulary includes LWB, RWB, LCB and RCB (14 codes total) defined in a single authoritative location, with a guard (test or generation step) that fails if `Position.java`, `types/player.ts`, `PlayerForm.tsx`, and `PositionBadge.tsx` ever drift out of sync.
   3. A player's actual on-pitch role is derived from `player_match_position_minutes` at read time (reusing the existing division-by-zero guard, no summing of pre-rounded percentages) and exposed for display.
   4. The roster table and the player detail page/card each show a player's preferred (manual) positions alongside their derived actual role — the roster as a compact indicator, the detail page/card as a fuller preferred-vs-actual bar breakdown (no pitch heatmap).
   5. Frontend lint + vitest + build all pass green.

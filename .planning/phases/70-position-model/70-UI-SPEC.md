@@ -195,12 +195,13 @@ No third-party registries declared. No vetting gate needed.
 
 ### 4. Vocabulary ordering (cross-cutting, affects `PlayerForm` selector + `Position.java` + `types/player.ts`)
 
-- LWB and RWB are inserted **after RB, before CDM** in every ordered list (D-01, discretion
-  item resolved): `GK, CB, LB, RB, LWB, RWB, CDM, CM, CAM, LM, RM, ST` — this keeps the
-  defensive block (GK → all four/six back-line codes) contiguous and visually grouped in the
-  `PlayerForm` position-badge grid, matching how a manager scans a formation back-to-front.
-- LWB/RWB render with the same blue `def` `GROUP_CLASSES` styling as CB/LB/RB (D-02) — no new
-  color, no new `POSITION_GROUP` category.
+- LCB/RCB are inserted **after CB** and LWB/RWB **after RB, before CDM** in every ordered list
+  (D-01, discretion item resolved): `GK, CB, LCB, RCB, LB, RB, LWB, RWB, CDM, CM, CAM, LM, RM, ST` —
+  this keeps the defensive block (GK → all back-line codes, centre-back variants grouped)
+  contiguous and visually grouped in the `PlayerForm` position-badge grid, matching how a manager
+  scans a formation back-to-front.
+- LWB/RWB and LCB/RCB render with the same blue `def` `GROUP_CLASSES` styling as CB/LB/RB (D-02) —
+  no new color, no new `POSITION_GROUP` category.
 
 ---
 

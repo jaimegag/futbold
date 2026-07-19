@@ -46,7 +46,7 @@ public enum Position {
 **Target (D-01, ordering per UI-SPEC §4 — LWB/RWB after RB, before CDM):**
 ```java
 public enum Position {
-    GK, CB, LB, RB, LWB, RWB, CDM, CM, CAM, LM, RM, ST
+    GK, CB, LCB, RCB, LB, RB, LWB, RWB, CDM, CM, CAM, LM, RM, ST
 }
 ```
 
@@ -230,7 +230,7 @@ const POSITION_GROUP: Record<string, 'gk' | 'def' | 'mid' | 'fwd'> = {
 ```typescript
 const group = POSITION_GROUP[position] ?? 'mid';
 ```
-Once the drift guard exists and `POSITION_GROUP` covers all 12 codes, this fallback becomes dead code for known-good input; CONTEXT.md explicitly flags it as "should become unnecessary/safe" — leaving it in place is fine (defensive), but the planner should NOT rely on it to paper over a missed LWB/RWB addition here; the drift guard is the real safety net, not this `?? 'mid'`.
+Once the drift guard exists and `POSITION_GROUP` covers all 14 codes, this fallback becomes dead code for known-good input; CONTEXT.md explicitly flags it as "should become unnecessary/safe" — leaving it in place is fine (defensive), but the planner should NOT rely on it to paper over a missed LWB/RWB addition here; the drift guard is the real safety net, not this `?? 'mid'`.
 
 **GROUP_CLASSES (lines 11-16)** needs no change — LWB/RWB reuse the existing `def` blue classes, no new group/color per D-02 and UI-SPEC's Color Contrast Rule (accent color reserved for preferred badges only).
 

@@ -1,11 +1,13 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Button } from '@/components/ui/button';
 import { PlayerTable } from './PlayerTable';
 import { PlayerForm } from './PlayerForm';
 import { GetLinkDialog } from './GetLinkDialog';
+import { deriveActualRoles } from './actualRole';
 import { useDeactivatePlayer, useReactivatePlayer, useDeletePlayer } from './usePlayerMutations';
 import { playersApi } from '@/api/players';
+import { statsApi } from '@/api/stats';
 import { useCanWrite } from '@/hooks/useCanWrite';
 import { queryKeys } from '@/lib/queryKeys';
 import type { Player } from '@/types/player';
@@ -20,6 +22,23 @@ export function RosterPage() {
     queryKey: queryKeys.players.all,
     queryFn: playersApi.getAll,
   });
+
+  // Reuses the existing all-time, all-players position-breakdown read path
+  // (no new backend endpoint, D-06) to derive each player's actual on-pitch
+  // role. Not gated on the roster's own loading/error state — the roster
+  // should render with silent empty Actual Role cells while this is pending.
+  const { data: positionBreakdown = [] } = useQuery({
+    queryKey: queryKeys.stats.positionBreakdown('all-time', [], []),
+    queryFn: () => statsApi.getPositionBreakdown(),
+  });
+
+  const actualRoleByPlayerId = useMemo(() => {
+    const map = new Map<number, string[]>();
+    for (const pb of positionBreakdown) {
+      map.set(pb.playerId, deriveActualRoles(pb.positionMinutes));
+    }
+    return map;
+  }, [positionBreakdown]);
 
   const deactivate = useDeactivatePlayer();
   const reactivate = useReactivatePlayer();
@@ -86,6 +105,7 @@ export function RosterPage() {
       <PlayerTable
         players={players}
         canWrite={canWrite}
+        actualRoleByPlayerId={actualRoleByPlayerId}
         onEdit={handleEdit}
         onDeactivate={handleDeactivate}
         onReactivate={handleReactivate}

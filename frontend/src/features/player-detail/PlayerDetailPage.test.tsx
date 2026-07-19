@@ -60,7 +60,7 @@ const mockApi = playerViewApi as unknown as {
   getManagerMatchHistory: ReturnType<typeof vi.fn>;
 };
 
-const PLAYER = { id: 1, name: 'Test Player', jerseyNumber: 7, photoUrl: null };
+const PLAYER = { id: 1, name: 'Test Player', jerseyNumber: 7, photoUrl: null, positions: ['ST'] };
 
 function makeStats(): StatsResponse {
   return {

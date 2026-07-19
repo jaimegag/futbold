@@ -1,4 +1,5 @@
 import type { StatsResponse } from '@/api/playerView';
+import { PositionBadge } from '@/features/roster/PositionBadge';
 import { PositionBars } from './PositionBars';
 
 export function StatsTab({ data }: { data: StatsResponse }) {
@@ -16,6 +17,14 @@ export function StatsTab({ data }: { data: StatsResponse }) {
             <p className="text-xs text-muted-foreground">{label}</p>
           </div>
         ))}
+      </div>
+      <div>
+        <h3 className="text-sm font-medium mb-3">Preferred Positions</h3>
+        <div className="flex gap-1 flex-wrap">
+          {data.player.positions.map(pos => (
+            <PositionBadge key={pos} position={pos} />
+          ))}
+        </div>
       </div>
       <PositionBars positionBreakdown={data.positionBreakdown} />
     </div>

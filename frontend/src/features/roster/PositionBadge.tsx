@@ -1,8 +1,9 @@
 import { Badge } from '@/components/ui/badge';
 
-const POSITION_GROUP: Record<string, 'gk' | 'def' | 'mid' | 'fwd'> = {
+// eslint-disable-next-line react-refresh/only-export-components
+export const POSITION_GROUP: Record<string, 'gk' | 'def' | 'mid' | 'fwd'> = {
   GK: 'gk',
-  CB: 'def', LB: 'def', RB: 'def',
+  CB: 'def', LCB: 'def', RCB: 'def', LB: 'def', RB: 'def', LWB: 'def', RWB: 'def',
   CDM: 'mid', CM: 'mid', CAM: 'mid',
   LM: 'mid', RM: 'mid', ST: 'fwd',
 };

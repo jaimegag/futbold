@@ -54,7 +54,7 @@ class TournamentControllerIT {
     @Test
     void createTournament_returnsCreated() {
         var req = new TournamentDto.CreateTournamentRequest(
-            "Liga Local", "LEAGUE", "2025-26", null, null, 90);
+            "Liga Local", "LEAGUE", "2025-26", null, null, 90, 9);
         var response = restTemplate.postForEntity(baseUrl(), req, TournamentDto.TournamentResponse.class);
 
         assertThat(response.getStatusCode()).isEqualTo(HttpStatus.CREATED);
@@ -63,6 +63,23 @@ class TournamentControllerIT {
         assertThat(response.getBody().name()).isEqualTo("Liga Local");
         assertThat(response.getBody().format()).isEqualTo("LEAGUE");
         assertThat(response.getBody().season()).isEqualTo("2025-26");
+        assertThat(response.getBody().squadSize()).isEqualTo(9);
+    }
+
+    @Test
+    void createTournament_missingSquadSize_returns400() {
+        var req = new TournamentDto.CreateTournamentRequest(
+            "Liga Local", "LEAGUE", "2025-26", null, null, 90, null);
+        var response = restTemplate.postForEntity(baseUrl(), req, Map.class);
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
+    }
+
+    @Test
+    void createTournament_invalidSquadSize_returns400() {
+        var req = new TournamentDto.CreateTournamentRequest(
+            "Liga Local", "LEAGUE", "2025-26", null, null, 90, 8);
+        var response = restTemplate.postForEntity(baseUrl(), req, Map.class);
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
     }
 
     @Test
@@ -75,12 +92,12 @@ class TournamentControllerIT {
     @Test
     void updateTournament_updatesFields() {
         var created = restTemplate.postForEntity(baseUrl(),
-            new TournamentDto.CreateTournamentRequest("Copa Regional", "CUP", "2025", null, null, 90),
+            new TournamentDto.CreateTournamentRequest("Copa Regional", "CUP", "2025", null, null, 90, 9),
             TournamentDto.TournamentResponse.class).getBody();
 
         var updateReq = new TournamentDto.UpdateTournamentRequest(
             "Copa Nacional", "CUP", "2025-26",
-            LocalDate.of(2025, 1, 10), LocalDate.of(2025, 6, 30), 90);
+            LocalDate.of(2025, 1, 10), LocalDate.of(2025, 6, 30), 90, 11);
         var updated = restTemplate.exchange(baseUrl() + "/" + created.id(),
             HttpMethod.PUT,
             new HttpEntity<>(updateReq),
@@ -90,12 +107,30 @@ class TournamentControllerIT {
         assertThat(updated.season()).isEqualTo("2025-26");
         assertThat(updated.startDate()).isEqualTo(LocalDate.of(2025, 1, 10));
         assertThat(updated.endDate()).isEqualTo(LocalDate.of(2025, 6, 30));
+        assertThat(updated.squadSize()).isEqualTo(11);
+    }
+
+    @Test
+    void updateTournament_missingSquadSize_returns400() {
+        var created = restTemplate.postForEntity(baseUrl(),
+            new TournamentDto.CreateTournamentRequest("Copa Regional", "CUP", "2025", null, null, 90, 9),
+            TournamentDto.TournamentResponse.class).getBody();
+
+        var updateReq = new TournamentDto.UpdateTournamentRequest(
+            "Copa Nacional", "CUP", "2025-26",
+            LocalDate.of(2025, 1, 10), LocalDate.of(2025, 6, 30), 90, null);
+        var updated = restTemplate.exchange(baseUrl() + "/" + created.id(),
+            HttpMethod.PUT,
+            new HttpEntity<>(updateReq),
+            Map.class);
+
+        assertThat(updated.getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
     }
 
     @Test
     void deleteTournament_returns204() {
         var created = restTemplate.postForEntity(baseUrl(),
-            new TournamentDto.CreateTournamentRequest("Torneo Amistoso", "CUP", null, null, null, 90),
+            new TournamentDto.CreateTournamentRequest("Torneo Amistoso", "CUP", null, null, null, 90, 7),
             TournamentDto.TournamentResponse.class).getBody();
 
         var deleteResponse = restTemplate.exchange(
@@ -111,7 +146,7 @@ class TournamentControllerIT {
     @Test
     void createTournament_missingName_returns400() {
         var req = new TournamentDto.CreateTournamentRequest(
-            "", "LEAGUE", "2025-26", null, null, 90);
+            "", "LEAGUE", "2025-26", null, null, 90, 9);
         var response = restTemplate.postForEntity(baseUrl(), req, Map.class);
         assertThat(response.getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
     }
@@ -119,7 +154,7 @@ class TournamentControllerIT {
     @Test
     void createTournament_invalidFormat_returns400() {
         var req = new TournamentDto.CreateTournamentRequest(
-            "Liga Local", "INVALID", "2025-26", null, null, 90);
+            "Liga Local", "INVALID", "2025-26", null, null, 90, 9);
         var response = restTemplate.postForEntity(baseUrl(), req, Map.class);
         assertThat(response.getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
     }
@@ -136,7 +171,7 @@ class TournamentControllerIT {
 
     private Long createCupTournament() {
         var req = new TournamentDto.CreateTournamentRequest(
-            "Copa Test", "CUP", "2025-26", null, null, 90);
+            "Copa Test", "CUP", "2025-26", null, null, 90, 9);
         return restTemplate.postForEntity(baseUrl(), req, TournamentDto.TournamentResponse.class)
             .getBody().id();
     }

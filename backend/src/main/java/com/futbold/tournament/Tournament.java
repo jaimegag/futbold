@@ -34,6 +34,9 @@ public class Tournament {
     @Column(name = "game_duration")
     private Integer gameDuration;
 
+    @Column(name = "squad_size")
+    private Integer squadSize;
+
     @Column(name = "created_at", updatable = false)
     private LocalDateTime createdAt;
 

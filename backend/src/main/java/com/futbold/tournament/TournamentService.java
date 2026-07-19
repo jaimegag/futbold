@@ -47,6 +47,7 @@ public class TournamentService {
             .startDate(req.startDate())
             .endDate(req.endDate())
             .gameDuration(req.gameDuration())
+            .squadSize(validateSquadSize(req.squadSize()))
             .build();
         return toResponse(tournamentRepository.save(tournament));
     }
@@ -61,6 +62,7 @@ public class TournamentService {
         tournament.setStartDate(req.startDate());
         tournament.setEndDate(req.endDate());
         tournament.setGameDuration(req.gameDuration());
+        tournament.setSquadSize(validateSquadSize(req.squadSize()));
         return toResponse(tournamentRepository.save(tournament));
     }
 
@@ -381,6 +383,16 @@ public class TournamentService {
         }
     }
 
+    private Integer validateSquadSize(Integer squadSize) {
+        if (squadSize == null) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Squad size is required");
+        }
+        if (squadSize != 7 && squadSize != 9 && squadSize != 11) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Must be 7, 9, or 11");
+        }
+        return squadSize;
+    }
+
     private TournamentDto.TournamentResponse toResponse(Tournament t) {
         return new TournamentDto.TournamentResponse(
             t.getId(),
@@ -389,7 +401,8 @@ public class TournamentService {
             t.getSeason(),
             t.getStartDate(),
             t.getEndDate(),
-            t.getGameDuration()
+            t.getGameDuration(),
+            t.getSquadSize()
         );
     }
 

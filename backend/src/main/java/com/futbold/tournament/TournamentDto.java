@@ -18,7 +18,8 @@ public class TournamentDto {
         String season,
         LocalDate startDate,
         LocalDate endDate,
-        Integer gameDuration
+        Integer gameDuration,
+        Integer squadSize
     ) {}
 
     public record CreateTournamentRequest(
@@ -27,7 +28,8 @@ public class TournamentDto {
         String season,
         LocalDate startDate,
         LocalDate endDate,
-        @NotNull(message = "Game duration is required") @Min(1) @Max(120) Integer gameDuration
+        @NotNull(message = "Game duration is required") @Min(1) @Max(120) Integer gameDuration,
+        Integer squadSize
     ) {}
 
     public record UpdateTournamentRequest(
@@ -36,7 +38,8 @@ public class TournamentDto {
         String season,
         LocalDate startDate,
         LocalDate endDate,
-        @NotNull(message = "Game duration is required") @Min(1) @Max(120) Integer gameDuration
+        @NotNull(message = "Game duration is required") @Min(1) @Max(120) Integer gameDuration,
+        Integer squadSize
     ) {}
 
     // Standings

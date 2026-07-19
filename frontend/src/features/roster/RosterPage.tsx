@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Button } from '@/components/ui/button';
 import { PlayerTable } from './PlayerTable';
@@ -27,10 +27,22 @@ export function RosterPage() {
   // (no new backend endpoint, D-06) to derive each player's actual on-pitch
   // role. Not gated on the roster's own loading/error state — the roster
   // should render with silent empty Actual Positions cells while this is pending.
-  const { data: positionBreakdown = [] } = useQuery({
+  const { data: positionBreakdown = [], error: positionBreakdownError } = useQuery({
     queryKey: queryKeys.stats.positionBreakdown('all-time', [], []),
     queryFn: () => statsApi.getPositionBreakdown(),
   });
+
+  // A failed breakdown fetch degrades to the same empty Actual Positions cells as a
+  // legitimate no-minutes player (D-09). Log it so a persistent backend failure is
+  // diagnosable rather than silently indistinguishable from the expected empty state.
+  useEffect(() => {
+    if (positionBreakdownError) {
+      console.error(
+        'Failed to load position breakdown; roster Actual Positions cells will be empty.',
+        positionBreakdownError,
+      );
+    }
+  }, [positionBreakdownError]);
 
   const actualRoleByPlayerId = useMemo(() => {
     const map = new Map<number, string[]>();

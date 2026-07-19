@@ -4,7 +4,7 @@ import java.util.List;
 
 public class PlayerViewDto {
 
-    public record PlayerInfo(Long id, String name, Integer jerseyNumber, String photoUrl) {}
+    public record PlayerInfo(Long id, String name, Integer jerseyNumber, String photoUrl, List<String> positions) {}
 
     public record PositionMinute(String position, int minutes) {}
 

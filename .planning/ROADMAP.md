@@ -81,7 +81,10 @@
   3. Sorting, active/inactive dimming, and jersey-number display all still work after the redesign; any card-style context uses `player.id % PALETTE.length` for avatar color, never `row.index`.
   4. The redesigned roster surfaces Phase 70's preferred-vs-actual position info without regressing the position-badge red-scale gradient or `selected` ring conventions.
   5. Frontend lint + vitest + build all pass green.
-**Plans**: TBD
+**Plans**: 3 plans
+  - [ ] 71-01-PLAN.md — Throwaway sketch of the redesigned roster + human-approval gate (SC-1)
+  - [ ] 71-02-PLAN.md — Page shell + table container restyle (maroon header accent, roomier rows, active-row tint, mobile treatment)
+  - [ ] 71-03-PLAN.md — Avatar + columns + badges restyle (id-seeded ringed avatars, row actions, two position columns)
 **UI hint**: yes
 
 ### Phase 72: Match-View Redesign
@@ -555,7 +558,7 @@ See `.planning/milestones/v3.5-ROADMAP.md` for full phase details.
 | 68 — Architecture Diagram Set | 1/1 | Complete    | 2026-07-15 |
 | 69 — UAT Debt Closure | 1/1 | Complete    | 2026-07-15 |
 | 70 — Position Model | 5/5 | Complete    | 2026-07-19 |
-| 71 — Roster Redesign | 0/TBD | Not started | - |
+| 71 — Roster Redesign | 0/3 | Planned | - |
 | 72 — Match-View Redesign | 0/TBD | Not started | - |
 | 73 — README Screenshot Refresh | 0/TBD | Not started | - |
 | 74 — DB-Migration Ephemeral-Postgres Test | 0/TBD | Not started | - |

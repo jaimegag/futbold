@@ -84,58 +84,67 @@ export function RosterPage() {
 
   if (isLoading) {
     return (
-      <div className="p-6 text-muted-foreground">Loading roster...</div>
+      <div className="min-h-screen bg-[#f8fafc] px-4 py-6 md:p-6">
+        <div className="max-w-5xl mx-auto text-muted-foreground">Loading roster...</div>
+      </div>
     );
   }
 
   if (error) {
     return (
-      <div className="p-6 text-destructive">
-        Failed to load roster. Is the backend running?
+      <div className="min-h-screen bg-[#f8fafc] px-4 py-6 md:p-6">
+        <div className="max-w-5xl mx-auto text-destructive">
+          Failed to load roster. Is the backend running?
+        </div>
       </div>
     );
   }
 
   return (
-    <div className="px-4 py-6 md:p-6 max-w-5xl mx-auto space-y-4">
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-2xl font-bold">Roster</h1>
-          <p className="text-sm text-muted-foreground">
-            {players.filter(p => p.active).length} active players
-            {players.some(p => !p.active) &&
-              ` · ${players.filter(p => !p.active).length} inactive`}
-          </p>
+    <div className="min-h-screen bg-[#f8fafc] px-4 py-6 md:p-6">
+      <div className="max-w-5xl mx-auto space-y-4">
+        <div className="flex items-center justify-between">
+          <div>
+            {/* Maroon title underline per APPROVED-SKETCH.md (refines 71-CONTEXT.md D-01) */}
+            <h1 className="text-2xl font-bold inline-block border-b-[3px] border-[#8b1c1c] pb-1">
+              Roster
+            </h1>
+            <p className="text-sm text-muted-foreground mt-1">
+              {players.filter(p => p.active).length} active players
+              {players.some(p => !p.active) &&
+                ` · ${players.filter(p => !p.active).length} inactive`}
+            </p>
+          </div>
+          {canWrite && (
+            <Button onClick={() => { setEditingPlayer(null); setFormOpen(true); }}>
+              Add player
+            </Button>
+          )}
         </div>
-        {canWrite && (
-          <Button onClick={() => { setEditingPlayer(null); setFormOpen(true); }}>
-            Add player
-          </Button>
-        )}
+
+        <PlayerTable
+          players={players}
+          canWrite={canWrite}
+          actualRoleByPlayerId={actualRoleByPlayerId}
+          onEdit={handleEdit}
+          onDeactivate={handleDeactivate}
+          onReactivate={handleReactivate}
+          onDelete={handleDelete}
+          onGetLink={(player) => setGetLinkPlayer(player)}
+        />
+
+        <PlayerForm
+          open={formOpen}
+          onClose={handleCloseForm}
+          editingPlayer={editingPlayer}
+        />
+
+        <GetLinkDialog
+          player={getLinkPlayer}
+          open={getLinkPlayer !== null}
+          onOpenChange={(open) => { if (!open) setGetLinkPlayer(null); }}
+        />
       </div>
-
-      <PlayerTable
-        players={players}
-        canWrite={canWrite}
-        actualRoleByPlayerId={actualRoleByPlayerId}
-        onEdit={handleEdit}
-        onDeactivate={handleDeactivate}
-        onReactivate={handleReactivate}
-        onDelete={handleDelete}
-        onGetLink={(player) => setGetLinkPlayer(player)}
-      />
-
-      <PlayerForm
-        open={formOpen}
-        onClose={handleCloseForm}
-        editingPlayer={editingPlayer}
-      />
-
-      <GetLinkDialog
-        player={getLinkPlayer}
-        open={getLinkPlayer !== null}
-        onOpenChange={(open) => { if (!open) setGetLinkPlayer(null); }}
-      />
     </div>
   );
 }

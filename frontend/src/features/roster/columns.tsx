@@ -24,7 +24,7 @@ export function buildColumns(
       id: 'photo',
       header: '',
       cell: ({ row }) => (
-        <PlayerAvatar name={row.original.name} photoUrl={row.original.photoUrl} index={row.index} />
+        <PlayerAvatar name={row.original.name} photoUrl={row.original.photoUrl} id={row.original.id} />
       ),
     },
     {

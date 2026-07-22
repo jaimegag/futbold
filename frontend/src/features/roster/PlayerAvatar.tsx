@@ -18,11 +18,14 @@ export function initials(name: string): string {
     .slice(0, 2);
 }
 
-export function PlayerAvatar({ name, photoUrl, index }: { name: string; photoUrl: string | null; index: number }) {
+export function PlayerAvatar({ name, photoUrl, id }: { name: string; photoUrl: string | null; id: number }) {
+  // Card-style color seed: keyed off the player id (never row.index / sort order)
+  // per ROST-08 / D-02 / CLAUDE.md — `>>> 0` is the unsigned-modulo form.
+  const colorClass = PALETTE[(id >>> 0) % PALETTE.length];
   return (
-    <Avatar className="size-8 rounded-full">
+    <Avatar className="size-10 rounded-full ring-2 ring-[#b8b8c8]">
       {photoUrl && <AvatarImage src={photoUrl} alt={name} />}
-      <AvatarFallback className={`text-white text-xs font-medium ${PALETTE[index % PALETTE.length]}`}>
+      <AvatarFallback className={`text-white text-xs font-medium ${colorClass}`}>
         {initials(name)}
       </AvatarFallback>
     </Avatar>

@@ -56,7 +56,7 @@ export function PlayerTable({ players, canWrite, actualRoleByPlayerId, onEdit, o
         is NO maroon active-row tint (rejected during sketch review).
       */}
       <div className="hidden md:block overflow-x-auto">
-        <div className="rounded-md border">
+        <div className="rounded-md border overflow-hidden">
           <Table>
             <TableHeader>
               {table.getHeaderGroups().map(headerGroup => (

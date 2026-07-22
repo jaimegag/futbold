@@ -79,7 +79,8 @@ export function buildColumns(
   if (canWrite) {
     cols.push({
       id: 'actions',
-      header: '',
+      header: 'Actions',
+      enableSorting: false,
       cell: ({ row }) => (
         <PlayerRowActions
           player={row.original}

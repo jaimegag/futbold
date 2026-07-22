@@ -38,6 +38,7 @@ export function PlayerRowActions({
         size={cfg.button}
         aria-label={`Edit ${player.name}`}
         title="Edit"
+        className="text-muted-foreground hover:text-foreground"
         onClick={() => onEdit(player)}
       >
         <Pencil />
@@ -70,6 +71,7 @@ export function PlayerRowActions({
         size={cfg.button}
         aria-label={`Get Link for ${player.name}`}
         title="Get Link"
+        className="text-muted-foreground hover:text-foreground"
         onClick={() => onGetLink(player)}
       >
         <Link2 />

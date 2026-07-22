@@ -13,7 +13,8 @@ findings:
   warning: 3
   info: 3
   total: 6
-status: issues_found
+status: resolved
+findings_resolved: 6
 ---
 
 # Phase 71: Code Review Report
@@ -21,7 +22,7 @@ status: issues_found
 **Reviewed:** 2026-07-21T00:00:00Z
 **Depth:** standard
 **Files Reviewed:** 4
-**Status:** issues_found
+**Status:** resolved (all 6 findings addressed — see per-finding Status lines; gate green at vitest 165/165)
 
 ## Summary
 
@@ -46,6 +47,8 @@ Three quality-level gaps stood out against the review's specific focus areas: th
 
 ### WR-02: Row-action markup fully duplicated between desktop column and mobile card-stack
 
+**Status:** ✅ RESOLVED in `15fbadc` — extracted a shared `PlayerRowActions` component (`frontend/src/features/roster/PlayerRowActions.tsx`) used by both `columns.tsx` (`size="sm"`) and `PlayerTable.tsx` (`size="xs"`); only button size, divider spacing, and container layout are parameterized. Single source for icons/aria-labels/handlers.
+
 **File:** `frontend/src/features/roster/columns.tsx:80-144` vs `frontend/src/features/roster/PlayerTable.tsx:144-199`
 **Issue:** The four action buttons (Edit / Deactivate-or-Reactivate / Get Link / Delete) — including icon choice, `aria-label` text, `title`, destructive styling, and the divider — are re-implemented from scratch in `PlayerTable.tsx`'s mobile block instead of being extracted into a shared component. The two copies have already started to diverge within this same PR (`icon-sm` vs `icon-xs`, divider `h-4 mx-1` vs `h-3.5 mx-0.5`), which is fine as intentional compactness today, but there's no structural guard against a future edit (e.g., adding a fifth action, or tweaking an `aria-label` string per WR-03/D-07) landing in only one of the two copies.
 **Fix:** Extract a shared `<PlayerRowActions player={player} size="sm" | "xs" onEdit={...} onDeactivate={...} onReactivate={...} onDelete={...} onGetLink={...} />` component and use it from both `columns.tsx`'s cell renderer and `PlayerTable.tsx`'s mobile block, parameterizing only the `Button` `size` and divider spacing.
@@ -67,11 +70,15 @@ plus a `canWrite={false}` case asserting `screen.queryByLabelText(/Delete/)` is 
 
 ### IN-01: Inconsistent aria-label casing for "Get Link"
 
+**Status:** ✅ RESOLVED in `15fbadc` — the shared `PlayerRowActions` uses a single `aria-label={`Get Link for ${player.name}`}` (title case), matching its siblings across both layouts.
+
 **File:** `frontend/src/features/roster/columns.tsx:123`, `frontend/src/features/roster/PlayerTable.tsx:181`
 **Issue:** All other action `aria-label`s use the verb in title case matching the on-screen `title` attribute ("Edit", "Deactivate", "Reactivate", "Delete"), but this one reads `` `Get link for ${player.name}` `` (lowercase "link") while its own `title="Get Link"` is title case. Purely cosmetic for sighted users but creates an inconsistent phrasing pattern for screen-reader output.
 **Fix:** `` aria-label={`Get Link for ${player.name}`} `` to match the sibling labels' casing.
 
 ### IN-02: Mobile Pref/Actual wrapper renders an empty gap when a player has neither preferred nor actual positions
+
+**Status:** ✅ RESOLVED in `15fbadc` — the `mt-1.5` positions wrapper now renders only when `player.positions.length > 0 || (roles && roles.length > 0)`, so the residual gap is gone for players with no position data.
 
 **File:** `frontend/src/features/roster/PlayerTable.tsx:201-226`
 **Issue:** The `<div className="mt-1.5 space-y-1">` wrapper around the Pref/Actual rows always renders, even when `player.positions.length === 0` and `roles` is empty/undefined — leaving a small residual top margin under the name/actions row for players with no position data on either axis. The desktop table doesn't have this artifact since its cells occupy fixed grid columns.
@@ -85,6 +92,8 @@ plus a `canWrite={false}` case asserting `screen.queryByLabelText(/Delete/)` is 
 ```
 
 ### IN-03: `initials()` silently returns an empty string for a blank/whitespace-only name
+
+**Status:** ✅ RESOLVED in `15fbadc` — `initials()` now returns `'?'` for blank/whitespace-only names; covered by the new `PlayerAvatar.test.ts`.
 
 **File:** `frontend/src/features/roster/PlayerAvatar.tsx:11-19`
 **Issue:** For `name = ''` or `name = '   '`, `.trim().split(/\s+/)` yields `['']`, and `w[0] ?? ''` on that empty token produces `''`, so the `AvatarFallback` renders with no visible initials (just the colored circle). This is a pre-existing helper (unchanged by this phase) that's exported and reused, so it's worth a defensive fallback given the redesign gives the avatar more visual prominence (40px vs the old 32px).

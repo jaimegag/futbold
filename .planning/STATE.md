@@ -4,13 +4,13 @@ milestone: v4.0
 milestone_name: Product Redesign — Roster, Positions & Match View
 status: executing
 stopped_at: Completed 71-01-PLAN.md — sketch approved, design contract recorded
-last_updated: "2026-07-21T03:33:43.922Z"
+last_updated: "2026-07-21T03:42:38.888Z"
 last_activity: 2026-07-21
 progress:
   total_phases: 5
   completed_phases: 1
   total_plans: 8
-  completed_plans: 6
+  completed_plans: 7
   percent: 20
 ---
 
@@ -28,7 +28,7 @@ See: .planning/PROJECT.md (updated 2026-07-16 after v3.6)
 ## Current Position
 
 Phase: 71 (roster-redesign) — EXECUTING
-Plan: 2 of 3
+Plan: 3 of 3
 Status: Ready to execute
 Last activity: 2026-07-21
 

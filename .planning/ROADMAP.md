@@ -97,7 +97,9 @@
   3. The Squad, Events, and per-player Stats sections remain intact and fully functional below the new header.
   4. The new header is legible and usable at mobile viewport widths.
   5. Frontend lint + vitest + build all pass green.
-**Plans**: TBD
+**Plans**: 2 plans
+- [ ] 72-01-PLAN.md — Scoreboard sketch-first gate: throwaway HTML mockup (both orientations, W/L/D badge, no-score placeholder, muted status pill) + human approval + APPROVED-SKETCH.md contract
+- [ ] 72-02-PLAN.md — React build: new MatchScoreboard component + MatchDetailPage integration (read-only status pill, 2-option status Select w/ legacy CANCELLED, restyled inline controls, no-regress) + frontend gate
 **UI hint**: yes
 
 ### Phase 73: README Screenshot Refresh
@@ -559,7 +561,7 @@ See `.planning/milestones/v3.5-ROADMAP.md` for full phase details.
 | 69 — UAT Debt Closure | 1/1 | Complete    | 2026-07-15 |
 | 70 — Position Model | 5/5 | Complete    | 2026-07-19 |
 | 71 — Roster Redesign | 3/3 | Complete   | 2026-07-22 |
-| 72 — Match-View Redesign | 0/TBD | Not started | - |
+| 72 — Match-View Redesign | 0/2 | Not started | - |
 | 73 — README Screenshot Refresh | 0/TBD | Not started | - |
 | 74 — DB-Migration Ephemeral-Postgres Test | 0/TBD | Not started | - |
 

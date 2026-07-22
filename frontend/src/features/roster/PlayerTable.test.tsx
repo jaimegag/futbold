@@ -1,6 +1,7 @@
-import { render, screen, fireEvent } from '@testing-library/react';
+import { render, screen, fireEvent, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { vi } from 'vitest';
+import type { ComponentProps } from 'react';
 import { PlayerTable } from './PlayerTable';
 import type { Player } from '@/types/player';
 
@@ -11,6 +12,24 @@ function makePlayer(overrides: Partial<Player> & { id: number; name: string; jer
     active: true,
     ...overrides,
   };
+}
+
+function renderTable(props: Partial<ComponentProps<typeof PlayerTable>> & { players: Player[] }) {
+  const handlers = {
+    canWrite: false,
+    onEdit: vi.fn(),
+    onDeactivate: vi.fn(),
+    onReactivate: vi.fn(),
+    onDelete: vi.fn(),
+    onGetLink: vi.fn(),
+    ...props,
+  };
+  render(
+    <MemoryRouter>
+      <PlayerTable {...handlers} />
+    </MemoryRouter>
+  );
+  return handlers;
 }
 
 describe('PlayerTable', () => {
@@ -107,5 +126,65 @@ describe('PlayerTable', () => {
     const photoHeader = screen.getByTestId('header-photo');
     expect(photoHeader.querySelector('button')).toBeNull();
     expect(photoHeader.getAttribute('aria-sort')).toBeNull();
+  });
+
+  describe('mobile card-stack (D-10, Compact A)', () => {
+    it('renders a card per player with the name and jersey number', () => {
+      renderTable({
+        players: [
+          makePlayer({ id: 1, name: 'Alice', jerseyNumber: 7 }),
+          makePlayer({ id: 2, name: 'Bob', jerseyNumber: 9 }),
+        ],
+      });
+
+      const cards = screen.getByTestId('roster-cards');
+      // getByText throws if absent; toBeTruthy matches this project's matcher style (no jest-dom).
+      expect(within(cards).getByText('Alice')).toBeTruthy();
+      expect(within(cards).getByText('#7')).toBeTruthy();
+      expect(within(cards).getByText('Bob')).toBeTruthy();
+      expect(within(cards).getByText('#9')).toBeTruthy();
+    });
+
+    it('icon-only row actions expose accessible aria-labels naming the player and action (WR-03)', () => {
+      const handlers = renderTable({
+        canWrite: true,
+        players: [makePlayer({ id: 1, name: 'Alice', jerseyNumber: 7 })],
+      });
+
+      const cards = screen.getByTestId('roster-cards');
+      // Each action is icon-only, so its aria-label is the only accessible name.
+      fireEvent.click(within(cards).getByRole('button', { name: 'Edit Alice' }));
+      expect(handlers.onEdit).toHaveBeenCalledTimes(1);
+      fireEvent.click(within(cards).getByRole('button', { name: 'Deactivate Alice' }));
+      expect(handlers.onDeactivate).toHaveBeenCalledTimes(1);
+      fireEvent.click(within(cards).getByRole('button', { name: 'Get link for Alice' }));
+      expect(handlers.onGetLink).toHaveBeenCalledTimes(1);
+      fireEvent.click(within(cards).getByRole('button', { name: 'Delete Alice' }));
+      expect(handlers.onDelete).toHaveBeenCalledTimes(1);
+    });
+
+    it('shows Reactivate (not Deactivate) for an inactive player and dims the card', () => {
+      const handlers = renderTable({
+        canWrite: true,
+        players: [makePlayer({ id: 3, name: 'Cara', jerseyNumber: 3, active: false })],
+      });
+
+      const cards = screen.getByTestId('roster-cards');
+      expect(within(cards).queryByRole('button', { name: 'Deactivate Cara' })).toBeNull();
+      fireEvent.click(within(cards).getByRole('button', { name: 'Reactivate Cara' }));
+      expect(handlers.onReactivate).toHaveBeenCalledTimes(1);
+      // inactive dimming convention preserved on the card (ROST-08/SC-3)
+      expect(cards.querySelector('.opacity-60.bg-muted\\/30')).toBeTruthy();
+    });
+
+    it('hides the actions cluster when canWrite is false', () => {
+      renderTable({
+        canWrite: false,
+        players: [makePlayer({ id: 1, name: 'Alice', jerseyNumber: 7 })],
+      });
+
+      const cards = screen.getByTestId('roster-cards');
+      expect(within(cards).queryByRole('button', { name: 'Edit Alice' })).toBeNull();
+    });
   });
 });

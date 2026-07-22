@@ -18,12 +18,26 @@ export function initials(name: string): string {
     .slice(0, 2);
 }
 
-export function PlayerAvatar({ name, photoUrl, id }: { name: string; photoUrl: string | null; id: number }) {
+// Approved-sketch avatar sizing (APPROVED-SKETCH.md §Visual Direction):
+// 40px on the desktop table, 36px on the mobile card-stack.
+const SIZE_CLASS = { md: 'size-10', sm: 'size-9' } as const;
+
+export function PlayerAvatar({
+  name,
+  photoUrl,
+  id,
+  size = 'md',
+}: {
+  name: string;
+  photoUrl: string | null;
+  id: number;
+  size?: 'sm' | 'md';
+}) {
   // Card-style color seed: keyed off the player id (never row.index / sort order)
   // per ROST-08 / D-02 / CLAUDE.md — `>>> 0` is the unsigned-modulo form.
   const colorClass = PALETTE[(id >>> 0) % PALETTE.length];
   return (
-    <Avatar className="size-10 rounded-full ring-2 ring-[#b8b8c8]">
+    <Avatar className={`${SIZE_CLASS[size]} rounded-full ring-2 ring-[#b8b8c8]`}>
       {photoUrl && <AvatarImage src={photoUrl} alt={name} />}
       <AvatarFallback className={`text-white text-xs font-medium ${colorClass}`}>
         {initials(name)}

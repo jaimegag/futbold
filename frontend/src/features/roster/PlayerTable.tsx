@@ -108,7 +108,7 @@ export function PlayerTable({ players, canWrite, actualRoleByPlayerId, onEdit, o
         Inactive dimming mirrors the desktop table exactly (opacity-60 bg-muted/30
         row wrapper + opacity-50 line-through pointer-events-none name link).
       */}
-      <div className="md:hidden space-y-2">
+      <div className="md:hidden space-y-2" data-testid="roster-cards">
         {isEmpty ? (
           <div className="h-24 flex items-center justify-center text-center text-muted-foreground rounded-md border">
             No players yet. Add your first player.
@@ -127,7 +127,7 @@ export function PlayerTable({ players, canWrite, actualRoleByPlayerId, onEdit, o
                 }
               >
                 <div className="flex items-center gap-2.5">
-                  <PlayerAvatar name={player.name} photoUrl={player.photoUrl} id={player.id} />
+                  <PlayerAvatar name={player.name} photoUrl={player.photoUrl} id={player.id} size="sm" />
                   <div className="flex-1 min-w-0">
                     <Link
                       to={`/players/${player.id}`}

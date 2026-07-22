@@ -1,9 +1,9 @@
 ---
-status: diagnosed
+status: complete
 phase: 71-roster-redesign
 source: [71-01-SUMMARY.md, 71-02-SUMMARY.md, 71-03-SUMMARY.md]
 started: 2026-07-22T03:26:43Z
-updated: 2026-07-22T03:33:00Z
+updated: 2026-07-22T03:43:00Z
 ---
 
 ## Current Test
@@ -33,6 +33,7 @@ expected: Each row's actions are icon buttons (pencil=edit, power=activate/deact
 result: issue
 reported: "the hover over the icons only triggers a change of color or border for the deactivate and delete buttons, edit and link provide no feedback. also, shouldn't we add a column name 'Actions'? (not sortable)"
 severity: minor
+resolution: "Fixed — Edit & Get-Link buttons now carry `text-muted-foreground hover:text-foreground` (uniform hover feedback with Deactivate/Delete); actions column header set to 'Actions' (already non-sortable, added explicit enableSorting:false). Committed."
 
 ### 6. Two Separate Position Columns with Badges
 expected: "Preferred Positions" and "Actual Positions" are two distinct columns. Preferred shows PositionBadge chips (grouped colors); Actual shows distinct secondary chips. A player with no derived actual roles shows an empty Actual cell (no placeholder), not an error.
@@ -47,12 +48,13 @@ expected: The roster table container keeps its rounded corners (as it did before
 result: issue
 reported: "I noticed something that changed that wasn't expected. The table corners have lost the rounded corners"
 severity: cosmetic
+resolution: "Fixed — added `overflow-hidden` to the `rounded-md border` wrapper in PlayerTable.tsx so the maroon header is clipped to the radius. Committed."
 
 ## Summary
 
 total: 8
 passed: 6
-issues: 2
+issues: 2 (both resolved)
 pending: 0
 skipped: 0
 blocked: 0

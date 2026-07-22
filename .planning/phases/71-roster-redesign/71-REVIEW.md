@@ -33,6 +33,8 @@ Three quality-level gaps stood out against the review's specific focus areas: th
 
 ### WR-01: Avatar doesn't honor the approved 40px-desktop/36px-mobile sizing (and ring width) split
 
+**Status:** ✅ RESOLVED in `dafd520` — `PlayerAvatar` gained a `size` prop (`md`=`size-10`/40px default, `sm`=`size-9`/36px); the mobile card-stack passes `size="sm"`. (Ring kept at `ring-2`/2px — the closest Tailwind token to the contract's 2.5px, as noted in APPROVED-SKETCH.md.)
+
 **File:** `frontend/src/features/roster/PlayerAvatar.tsx:21-33`, used unconditionally by `frontend/src/features/roster/PlayerTable.tsx:130` (mobile) and `frontend/src/features/roster/columns.tsx:28` (desktop)
 **Issue:** `APPROVED-SKETCH.md` (§Visual Direction) is explicit: *"Avatars: 40px diameter on desktop, 36px on mobile, with a `2.5px` solid platinum (`#b8b8c8`) ring."* `PlayerAvatar` hardcodes `size-10` (40px) and `ring-2` (2px) with no way to vary either dimension by context, so the mobile card-stack renders the same 40px/2px avatar as the desktop table instead of the specified 36px/2.5px. Since both layouts are always mounted (one hidden via CSS per breakpoint), the component *could* trivially differentiate using responsive Tailwind classes scoped to each container, but currently doesn't.
 **Fix:**
@@ -49,6 +51,8 @@ Three quality-level gaps stood out against the review's specific focus areas: th
 **Fix:** Extract a shared `<PlayerRowActions player={player} size="sm" | "xs" onEdit={...} onDeactivate={...} onReactivate={...} onDelete={...} onGetLink={...} />` component and use it from both `columns.tsx`'s cell renderer and `PlayerTable.tsx`'s mobile block, parameterizing only the `Button` `size` and divider spacing.
 
 ### WR-03: No regression coverage for the mobile card-stack or the explicit a11y aria-label requirement
+
+**Status:** ✅ RESOLVED in `dafd520` — added 4 mobile card-stack tests (scoped via a new `data-testid="roster-cards"`): card renders name/jersey, icon-only actions expose `aria-label`s and fire their handlers, inactive shows Reactivate + keeps the dimming convention, and actions hide when `canWrite={false}`. Suite now 160/160.
 
 **File:** `frontend/src/features/roster/PlayerTable.test.tsx` (unchanged by this phase)
 **Issue:** `APPROVED-SKETCH.md` calls out `aria-label` on icon-only buttons as an explicit "Build requirement (a11y, Rule 2)", and D-10 makes the mobile card-stack a first-class deliverable of this phase. `PlayerTable.test.tsx` still only tests `SortableHeader` sort-toggle behavior (pre-existing tests, untouched) — nothing asserts that `aria-label`s are present on the action buttons (desktop or mobile), that the mobile `md:hidden` block renders the avatar/positions/actions, or that `canWrite={false}` hides both layouts' action rows. A future refactor (e.g., WR-02's extraction) could silently drop an `aria-label` or break the mobile layout with a fully green test suite.

@@ -157,7 +157,7 @@ describe('PlayerTable', () => {
       expect(handlers.onEdit).toHaveBeenCalledTimes(1);
       fireEvent.click(within(cards).getByRole('button', { name: 'Deactivate Alice' }));
       expect(handlers.onDeactivate).toHaveBeenCalledTimes(1);
-      fireEvent.click(within(cards).getByRole('button', { name: 'Get link for Alice' }));
+      fireEvent.click(within(cards).getByRole('button', { name: 'Get Link for Alice' }));
       expect(handlers.onGetLink).toHaveBeenCalledTimes(1);
       fireEvent.click(within(cards).getByRole('button', { name: 'Delete Alice' }));
       expect(handlers.onDelete).toHaveBeenCalledTimes(1);

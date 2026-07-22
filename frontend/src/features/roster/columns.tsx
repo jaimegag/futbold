@@ -1,10 +1,9 @@
 import { type ColumnDef } from '@tanstack/react-table';
 import { Link } from 'react-router-dom';
-import { Pencil, Power, Link2, Trash2 } from 'lucide-react';
-import { Button } from '@/components/ui/button';
 import { PlayerAvatar } from './PlayerAvatar';
 import { PositionBadge } from './PositionBadge';
 import { ActualRoleBadge } from './ActualRoleBadge';
+import { PlayerRowActions } from './PlayerRowActions';
 import type { Player } from '@/types/player';
 
 interface ColumnActions {
@@ -81,65 +80,17 @@ export function buildColumns(
     cols.push({
       id: 'actions',
       header: '',
-      cell: ({ row }) => {
-        const player = row.original;
-        return (
-          <div className="flex items-center gap-1 justify-end">
-            <Button
-              variant="ghost"
-              size="icon-sm"
-              aria-label={`Edit ${player.name}`}
-              title="Edit"
-              onClick={() => actions.onEdit(player)}
-            >
-              <Pencil />
-            </Button>
-            {player.active ? (
-              <Button
-                variant="ghost"
-                size="icon-sm"
-                aria-label={`Deactivate ${player.name}`}
-                title="Deactivate"
-                className="text-muted-foreground hover:text-destructive"
-                onClick={() => actions.onDeactivate(player)}
-              >
-                <Power />
-              </Button>
-            ) : (
-              <Button
-                variant="ghost"
-                size="icon-sm"
-                aria-label={`Reactivate ${player.name}`}
-                title="Reactivate"
-                className="text-muted-foreground hover:text-green-600"
-                onClick={() => actions.onReactivate(player)}
-              >
-                <Power />
-              </Button>
-            )}
-            <Button
-              variant="ghost"
-              size="icon-sm"
-              aria-label={`Get link for ${player.name}`}
-              title="Get Link"
-              onClick={() => actions.onGetLink(player)}
-            >
-              <Link2 />
-            </Button>
-            <span className="w-px h-4 bg-border mx-1" aria-hidden="true" />
-            <Button
-              variant="ghost"
-              size="icon-sm"
-              aria-label={`Delete ${player.name}`}
-              title="Delete"
-              className="text-destructive hover:text-destructive hover:bg-destructive/10"
-              onClick={() => actions.onDelete(player)}
-            >
-              <Trash2 />
-            </Button>
-          </div>
-        );
-      },
+      cell: ({ row }) => (
+        <PlayerRowActions
+          player={row.original}
+          size="sm"
+          onEdit={actions.onEdit}
+          onDeactivate={actions.onDeactivate}
+          onReactivate={actions.onReactivate}
+          onDelete={actions.onDelete}
+          onGetLink={actions.onGetLink}
+        />
+      ),
     });
   }
 

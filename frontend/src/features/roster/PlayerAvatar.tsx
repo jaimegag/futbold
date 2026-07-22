@@ -9,13 +9,16 @@ export const PALETTE = [
 
 // eslint-disable-next-line react-refresh/only-export-components
 export function initials(name: string): string {
-  return name
+  const result = name
     .trim()
     .split(/\s+/)
     .map(w => w[0] ?? '')
     .join('')
     .toUpperCase()
     .slice(0, 2);
+  // IN-03: blank/whitespace-only names would render an empty fallback — more
+  // noticeable now the avatar is larger. Fall back to a visible placeholder.
+  return result || '?';
 }
 
 // Approved-sketch avatar sizing (APPROVED-SKETCH.md §Visual Direction):

@@ -6,16 +6,15 @@ import {
   type SortingState,
 } from '@tanstack/react-table';
 import { Link } from 'react-router-dom';
-import { Pencil, Power, Link2, Trash2 } from 'lucide-react';
 import {
   Table, TableBody, TableCell, TableHeader, TableRow,
 } from '@/components/ui/table';
-import { Button } from '@/components/ui/button';
 import { useState } from 'react';
 import { buildColumns } from './columns';
 import { PlayerAvatar } from './PlayerAvatar';
 import { PositionBadge } from './PositionBadge';
 import { ActualRoleBadge } from './ActualRoleBadge';
+import { PlayerRowActions } from './PlayerRowActions';
 import type { Player } from '@/types/player';
 import { SortableHeader } from '@/components/SortableHeader';
 
@@ -142,88 +141,47 @@ export function PlayerTable({ players, canWrite, actualRoleByPlayerId, onEdit, o
                     <div className="text-xs text-muted-foreground">#{player.jerseyNumber}</div>
                   </div>
                   {canWrite && (
-                    <div className="flex items-center gap-0.5 shrink-0">
-                      <Button
-                        variant="ghost"
-                        size="icon-xs"
-                        aria-label={`Edit ${player.name}`}
-                        title="Edit"
-                        onClick={() => onEdit(player)}
-                      >
-                        <Pencil />
-                      </Button>
-                      {player.active ? (
-                        <Button
-                          variant="ghost"
-                          size="icon-xs"
-                          aria-label={`Deactivate ${player.name}`}
-                          title="Deactivate"
-                          className="text-muted-foreground hover:text-destructive"
-                          onClick={() => onDeactivate(player)}
-                        >
-                          <Power />
-                        </Button>
-                      ) : (
-                        <Button
-                          variant="ghost"
-                          size="icon-xs"
-                          aria-label={`Reactivate ${player.name}`}
-                          title="Reactivate"
-                          className="text-muted-foreground hover:text-green-600"
-                          onClick={() => onReactivate(player)}
-                        >
-                          <Power />
-                        </Button>
-                      )}
-                      <Button
-                        variant="ghost"
-                        size="icon-xs"
-                        aria-label={`Get link for ${player.name}`}
-                        title="Get Link"
-                        onClick={() => onGetLink(player)}
-                      >
-                        <Link2 />
-                      </Button>
-                      <span className="w-px h-3.5 bg-border mx-0.5" aria-hidden="true" />
-                      <Button
-                        variant="ghost"
-                        size="icon-xs"
-                        aria-label={`Delete ${player.name}`}
-                        title="Delete"
-                        className="text-destructive hover:text-destructive hover:bg-destructive/10"
-                        onClick={() => onDelete(player)}
-                      >
-                        <Trash2 />
-                      </Button>
-                    </div>
+                    <PlayerRowActions
+                      player={player}
+                      size="xs"
+                      onEdit={onEdit}
+                      onDeactivate={onDeactivate}
+                      onReactivate={onReactivate}
+                      onDelete={onDelete}
+                      onGetLink={onGetLink}
+                    />
                   )}
                 </div>
-                <div className="mt-1.5 space-y-1">
-                  {player.positions.length > 0 && (
-                    <div className="flex items-center gap-1.5">
-                      <span className="text-[9px] uppercase tracking-wide text-muted-foreground font-bold w-9 shrink-0">
-                        Pref
-                      </span>
-                      <div className="flex gap-1 flex-wrap">
-                        {player.positions.map(pos => (
-                          <PositionBadge key={pos} position={pos} />
-                        ))}
+                {/* IN-02: only render the positions block when there's something to show,
+                    so players with no Pref/Actual data don't leave a residual gap. */}
+                {(player.positions.length > 0 || (roles && roles.length > 0)) && (
+                  <div className="mt-1.5 space-y-1">
+                    {player.positions.length > 0 && (
+                      <div className="flex items-center gap-1.5">
+                        <span className="text-[9px] uppercase tracking-wide text-muted-foreground font-bold w-9 shrink-0">
+                          Pref
+                        </span>
+                        <div className="flex gap-1 flex-wrap">
+                          {player.positions.map(pos => (
+                            <PositionBadge key={pos} position={pos} />
+                          ))}
+                        </div>
                       </div>
-                    </div>
-                  )}
-                  {roles && roles.length > 0 && ( // silent empty state (D-09) — same as desktop
-                    <div className="flex items-center gap-1.5">
-                      <span className="text-[9px] uppercase tracking-wide text-muted-foreground font-bold w-9 shrink-0">
-                        Actual
-                      </span>
-                      <div className="flex gap-1 flex-wrap">
-                        {roles.map(pos => (
-                          <ActualRoleBadge key={pos} position={pos} />
-                        ))}
+                    )}
+                    {roles && roles.length > 0 && ( // silent empty state (D-09) — same as desktop
+                      <div className="flex items-center gap-1.5">
+                        <span className="text-[9px] uppercase tracking-wide text-muted-foreground font-bold w-9 shrink-0">
+                          Actual
+                        </span>
+                        <div className="flex gap-1 flex-wrap">
+                          {roles.map(pos => (
+                            <ActualRoleBadge key={pos} position={pos} />
+                          ))}
+                        </div>
                       </div>
-                    </div>
-                  )}
-                </div>
+                    )}
+                  </div>
+                )}
               </div>
             );
           })

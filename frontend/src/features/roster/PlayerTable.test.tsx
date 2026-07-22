@@ -187,4 +187,43 @@ describe('PlayerTable', () => {
       expect(within(cards).queryByRole('button', { name: 'Edit Alice' })).toBeNull();
     });
   });
+
+  describe('position columns (ROST-09 / POS-04)', () => {
+    it('renders Preferred (PositionBadge) and Actual (ActualRoleBadge) chips in the desktop table', () => {
+      renderTable({
+        players: [makePlayer({ id: 1, name: 'Alice', jerseyNumber: 7, positions: ['CB', 'RB'] })],
+        actualRoleByPlayerId: new Map([[1, ['ST']]]),
+      });
+
+      // hidden md:block / md:hidden both stay in the DOM under jsdom, so scope to the <table>.
+      const table = screen.getByRole('table');
+      expect(within(table).getByText('CB')).toBeTruthy(); // preferred
+      expect(within(table).getByText('RB')).toBeTruthy(); // preferred
+      expect(within(table).getByText('ST')).toBeTruthy(); // actual
+    });
+
+    it('keeps Preferred and Actual as two separate columns with their exact headers', () => {
+      renderTable({
+        players: [makePlayer({ id: 1, name: 'Alice', jerseyNumber: 7, positions: ['GK'] })],
+      });
+
+      const headers = screen.getAllByRole('columnheader').map(h => h.textContent);
+      expect(headers).toContain('Preferred Positions');
+      expect(headers).toContain('Actual Positions');
+    });
+
+    it('renders no Actual chip for a player with no derived roles (silent empty state, D-09)', () => {
+      renderTable({
+        players: [makePlayer({ id: 1, name: 'Alice', jerseyNumber: 7, positions: ['CM'] })],
+        actualRoleByPlayerId: new Map(), // no derived roles for anyone
+      });
+
+      const table = screen.getByRole('table');
+      expect(within(table).getByText('CM')).toBeTruthy(); // preferred still shows
+      // The Actual cell renders null — no stray placeholder/em-dash text.
+      const actualHeader = within(table).getByText('Actual Positions');
+      expect(actualHeader).toBeTruthy();
+      expect(within(table).queryByText('—')).toBeNull();
+    });
+  });
 });

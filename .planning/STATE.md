@@ -3,8 +3,8 @@ gsd_state_version: 1.0
 milestone: v4.0
 milestone_name: Product Redesign — Roster, Positions & Match View
 status: verifying
-stopped_at: Phase 72 context gathered
-last_updated: "2026-07-22T17:03:29.189Z"
+stopped_at: Phase 72 UI-SPEC approved
+last_updated: "2026-07-22T17:25:32.885Z"
 last_activity: 2026-07-22
 progress:
   total_phases: 5
@@ -73,8 +73,8 @@ Future requirements tracked but out of scope so far (carried in PROJECT.md → R
 
 ## Session Continuity
 
-Last session: 2026-07-22T17:03:29.104Z
-Stopped at: Phase 72 context gathered
+Last session: 2026-07-22T17:25:32.833Z
+Stopped at: Phase 72 UI-SPEC approved
 Resume with: `/gsd-verify-work 71`
 
 ## Operator Next Steps

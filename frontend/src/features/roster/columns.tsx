@@ -53,7 +53,7 @@ export function buildColumns(
       accessorKey: 'positions',
       header: 'Preferred Positions',
       cell: ({ row }) => (
-        <div className="flex gap-1 flex-wrap">
+        <div className="flex gap-1.5 flex-wrap">
           {row.original.positions.map(pos => (
             <PositionBadge key={pos} position={pos} />
           ))}
@@ -67,7 +67,7 @@ export function buildColumns(
         const roles = actualRoleByPlayerId.get(row.original.id);
         if (!roles || roles.length === 0) return null; // silent empty state (D-09)
         return (
-          <div className="flex gap-1 flex-wrap">
+          <div className="flex gap-1.5 flex-wrap">
             {roles.map(pos => (
               <ActualRoleBadge key={pos} position={pos} />
             ))}

@@ -1,0 +1,290 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Match Scoreboard — Throwaway Sketch (Phase 72)</title>
+<style>
+  :root {
+    /* Palette anchors — from sketch-findings-futbold/sources/themes/default.css */
+    --maroon-base: #450a0a;
+    --maroon-light: #8b1c1c;
+    --platinum: #b8b8c8;
+
+    /* Light shadcn/slate base */
+    --bg: #f8fafc;       /* slate-50 */
+    --surface: #ffffff;
+    --text: #0f172a;     /* slate-900 */
+    --muted: #64748b;    /* slate-500 */
+    --border: #e2e8f0;   /* slate-200 */
+    --border-strong: #cbd5e1; /* slate-300 */
+
+    /* Semantic result colors (pre-existing W/L/D badge convention — NOT the brand accent) */
+    --win-bg: #dcfce7; --win-fg: #15803d; --win-bd: #86efac;
+    --loss-bg: #fee2e2; --loss-fg: #b91c1c; --loss-bd: #fca5a5;
+    --draw-bg: #f1f5f9; --draw-fg: #475569; --draw-bd: #cbd5e1;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    margin: 0;
+    padding: 32px 24px 80px;
+  }
+
+  .throwaway-banner {
+    max-width: 780px;
+    margin: 0 auto 24px;
+    background: #fffbeb;
+    border: 1px solid #fcd34d;
+    color: #78350f;
+    padding: 10px 16px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 700;
+    text-align: center;
+    letter-spacing: 0.02em;
+  }
+
+  .wrap { max-width: 780px; margin: 0 auto; }
+
+  .section-label {
+    font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em;
+    color: var(--muted); margin: 28px 0 10px;
+  }
+  .section-label:first-of-type { margin-top: 0; }
+
+  /* ---------- Match-detail header shell (mock) ---------- */
+  .match-page {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;               /* clip the maroon stripe to the rounded corners */
+    margin-bottom: 8px;
+  }
+
+  /* The ONE brand accent (restraint budget): a maroon top stripe on the scoreboard card. */
+  .scoreboard { border-top: 3px solid var(--maroon-light); }
+
+  /* Metadata line: back-link + date + tournament + the low-prominence status pill */
+  .meta {
+    display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+    padding: 14px 20px 0;
+    font-size: 13px; color: var(--muted);
+  }
+  .meta .date { font-weight: 500; color: var(--text); }
+  .meta .dot { color: var(--border-strong); }
+  .meta .spacer { flex: 1; }
+  .tournament {
+    font-size: 12px; font-weight: 600; color: var(--text);
+    background: #f1f5f9; border: 1px solid var(--border);
+    padding: 2px 9px; border-radius: 999px;
+  }
+
+  /* D-06: low-prominence, neutral/muted read-only status pill. No brand/semantic color. */
+  .status-pill {
+    font-size: 12px; font-weight: 600; letter-spacing: 0.01em;
+    color: var(--muted);
+    background: #f8fafc; border: 1px solid var(--border);
+    padding: 2px 9px; border-radius: 999px;
+  }
+
+  /* ---------- The scoreboard itself ---------- */
+  .board {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: 16px;
+    padding: 20px 24px 22px;
+  }
+  .team { min-width: 0; }
+  .team .name {
+    font-size: 20px; font-weight: 700; line-height: 1.2;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .team.left  { text-align: right; }
+  .team.right { text-align: left; }
+  .team .us { color: var(--maroon-base); }  /* subtle: "our" side name in deep maroon ink (text color, not the accent element) */
+
+  .score-col { text-align: center; }
+  .score {
+    font-size: 36px; font-weight: 800; line-height: 1;
+    font-variant-numeric: tabular-nums; letter-spacing: 0.01em;
+    white-space: nowrap;
+  }
+  .score .sep { color: var(--muted); font-weight: 600; margin: 0 6px; }
+  .score.placeholder { color: var(--muted); font-weight: 700; }
+  .pens { display: block; font-size: 12px; color: var(--muted); font-weight: 600; margin-top: 2px; }
+
+  /* W/L/D badge — semantic color, lives in the scoreboard under the score (D-04) */
+  .result-badge {
+    display: inline-block; margin-top: 8px;
+    font-size: 12px; font-weight: 700; letter-spacing: 0.02em;
+    padding: 2px 10px; border-radius: 999px; border: 1px solid;
+  }
+  .result-badge.win  { background: var(--win-bg);  color: var(--win-fg);  border-color: var(--win-bd); }
+  .result-badge.loss { background: var(--loss-bg); color: var(--loss-fg); border-color: var(--loss-bd); }
+  .result-badge.draw { background: var(--draw-bg); color: var(--draw-fg); border-color: var(--draw-bd); }
+
+  .caption { font-size: 12px; color: var(--muted); margin: 4px 0 0 2px; }
+
+  /* ---------- Alternative accent comparison (labelled) ---------- */
+  .alt .scoreboard { border-top: none; }
+  .alt .score .sep { color: var(--platinum); font-weight: 800; }  /* platinum separator instead of the maroon stripe */
+
+  /* ---------- Narrow-viewport (mobile ~375px) demo ---------- */
+  .phone {
+    width: 375px; max-width: 100%;
+    border: 1px dashed var(--border-strong); border-radius: 14px; padding: 10px;
+    background: #eef2f7;
+  }
+  .phone .match-page { margin-bottom: 0; }
+  .phone .meta { padding: 12px 14px 0; font-size: 12px; }
+  .phone .board { padding: 14px 14px 16px; gap: 10px; }
+  .phone .team .name { font-size: 15px; }
+  .phone .score { font-size: 28px; }   /* shrink type, do NOT restack the 3-column shape (D-10) */
+  .phone .score .sep { margin: 0 4px; }
+</style>
+</head>
+<body>
+  <div class="throwaway-banner">THROWAWAY SKETCH — not shipped; design contract only. Phase 72 MatchScoreboard.</div>
+
+  <div class="wrap">
+
+    <!-- ============ COMPLETED · HOME (us left) ============ -->
+    <div class="section-label">Completed · Home match — our team on the LEFT (D-02), Win badge (D-04), Completed status pill (D-06)</div>
+    <div class="match-page scoreboard">
+      <div class="meta">
+        <span>&larr; Matches</span>
+        <span class="dot">&middot;</span>
+        <span class="date">Saturday, May 10, 2026</span>
+        <span class="status-pill">Completed</span>
+        <span class="spacer"></span>
+        <span class="tournament">Spring League</span>
+      </div>
+      <div class="board">
+        <div class="team left"><div class="name us">Riverbend FC</div></div>
+        <div class="score-col">
+          <div class="score">2<span class="sep">&ndash;</span>0</div>
+          <span class="result-badge win">Win</span>
+        </div>
+        <div class="team right"><div class="name">Northgate Rovers</div></div>
+      </div>
+    </div>
+    <p class="caption">Home → our team (Riverbend FC) sits on the left; score is ours&ndash;theirs. Names only, no logos (D-03). One accent: maroon top stripe.</p>
+
+    <!-- ============ COMPLETED · AWAY (us right) ============ -->
+    <div class="section-label">Completed · Away match — orientation flips: opponent LEFT, our team RIGHT (D-02)</div>
+    <div class="match-page scoreboard">
+      <div class="meta">
+        <span>&larr; Matches</span>
+        <span class="dot">&middot;</span>
+        <span class="date">Sunday, May 18, 2026</span>
+        <span class="status-pill">Completed</span>
+        <span class="spacer"></span>
+        <span class="tournament">Spring League</span>
+      </div>
+      <div class="board">
+        <div class="team left"><div class="name">Valle Verde CF</div></div>
+        <div class="score-col">
+          <div class="score">1<span class="sep">&ndash;</span>3</div>
+          <span class="result-badge win">Win</span>
+        </div>
+        <div class="team right"><div class="name us">Riverbend FC</div></div>
+      </div>
+    </div>
+    <p class="caption">Away → opponent on the left, our team on the right; the left&ndash;right score follows the visual order (opponent 1 &ndash; us 3). Same match data would read "3&ndash;1 Win" at home.</p>
+
+    <!-- ============ COMPLETED · AWAY with penalties + Loss (variety) ============ -->
+    <div class="section-label">Completed · Loss + penalty shootout (badge colour + penalty sub-line)</div>
+    <div class="match-page scoreboard">
+      <div class="meta">
+        <span>&larr; Matches</span>
+        <span class="dot">&middot;</span>
+        <span class="date">Wednesday, May 21, 2026</span>
+        <span class="status-pill">Completed</span>
+        <span class="spacer"></span>
+        <span class="tournament">Cup — Semifinal</span>
+      </div>
+      <div class="board">
+        <div class="team left"><div class="name us">Riverbend FC</div></div>
+        <div class="score-col">
+          <div class="score">2<span class="sep">&ndash;</span>2<span class="pens">pens 3&ndash;4</span></div>
+          <span class="result-badge loss">Loss</span>
+        </div>
+        <div class="team right"><div class="name">Athletic Solano</div></div>
+      </div>
+    </div>
+    <p class="caption">Penalty result shown as a small muted sub-line under the score; W/L/D badge reflects the final result.</p>
+
+    <!-- ============ SCHEDULED · no score ============ -->
+    <div class="section-label">Scheduled · no score yet — neutral &ndash; placeholder, NO badge, Scheduled status pill (D-05/D-06)</div>
+    <div class="match-page scoreboard">
+      <div class="meta">
+        <span>&larr; Matches</span>
+        <span class="dot">&middot;</span>
+        <span class="date">Saturday, June 7, 2026</span>
+        <span class="status-pill">Scheduled</span>
+        <span class="spacer"></span>
+        <span class="tournament">Spring League</span>
+      </div>
+      <div class="board">
+        <div class="team left"><div class="name us">Riverbend FC</div></div>
+        <div class="score-col">
+          <div class="score placeholder">&ndash;</div>
+        </div>
+        <div class="team right"><div class="name">Deportivo Halcón</div></div>
+      </div>
+    </div>
+    <p class="caption">No-score state shows a single neutral en-dash placeholder — never a fake "0 &ndash; 0". No W/L/D badge. Status pill reads "Scheduled".</p>
+
+    <!-- ============ ALTERNATIVE ACCENT (for the approval choice) ============ -->
+    <div class="section-label">Accent option to choose — Alternative: platinum score separator instead of the maroon top stripe (pick ONE)</div>
+    <div class="match-page scoreboard alt">
+      <div class="meta">
+        <span>&larr; Matches</span>
+        <span class="dot">&middot;</span>
+        <span class="date">Saturday, May 10, 2026</span>
+        <span class="status-pill">Completed</span>
+        <span class="spacer"></span>
+        <span class="tournament">Spring League</span>
+      </div>
+      <div class="board">
+        <div class="team left"><div class="name us">Riverbend FC</div></div>
+        <div class="score-col">
+          <div class="score">2<span class="sep">&ndash;</span>0</div>
+          <span class="result-badge win">Win</span>
+        </div>
+        <div class="team right"><div class="name">Northgate Rovers</div></div>
+      </div>
+    </div>
+    <p class="caption">Same board with the platinum-tinted score separator as the single accent (no maroon stripe). This is the either/or — the build keeps just one.</p>
+
+    <!-- ============ NARROW VIEWPORT (mobile ~375px) ============ -->
+    <div class="section-label">Mobile ~375px — same 3-column shape, shrunk type (36→28px), NOT restacked (D-10)</div>
+    <div class="phone">
+      <div class="match-page scoreboard">
+        <div class="meta">
+          <span class="date">May 10, 2026</span>
+          <span class="status-pill">Completed</span>
+          <span class="spacer"></span>
+          <span class="tournament">Spring League</span>
+        </div>
+        <div class="board">
+          <div class="team left"><div class="name us">Riverbend FC</div></div>
+          <div class="score-col">
+            <div class="score">2<span class="sep">&ndash;</span>0</div>
+            <span class="result-badge win">Win</span>
+          </div>
+          <div class="team right"><div class="name">Wanderers Internacional</div></div>
+        </div>
+      </div>
+    </div>
+    <p class="caption">Long opponent name ("Wanderers Internacional") truncates with an ellipsis rather than wrapping/restacking; the score stays centered between the two names.</p>
+
+  </div>
+</body>
+</html>

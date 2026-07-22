@@ -1,9 +1,9 @@
 ---
-status: complete
+status: diagnosed
 phase: 71-roster-redesign
 source: [71-01-SUMMARY.md, 71-02-SUMMARY.md, 71-03-SUMMARY.md]
 started: 2026-07-22T03:26:43Z
-updated: 2026-07-22T03:31:00Z
+updated: 2026-07-22T03:33:00Z
 ---
 
 ## Current Test
@@ -64,15 +64,24 @@ blocked: 0
   reason: "User reported: I noticed something that changed that wasn't expected. The table corners have lost the rounded corners"
   severity: cosmetic
   test: 8
-  root_cause: ""     # Filled by diagnosis
-  artifacts: []      # Filled by diagnosis
-  missing: []        # Filled by diagnosis
+  root_cause: "PlayerTable.tsx wraps the desktop table in `<div className=\"rounded-md border\">` with no `overflow-hidden`. The 71-02 maroon header (bg-[#8b1c1c] on the <thead> TableRow) is opaque and paints all the way to the physical top corners, which fall outside the border-radius because nothing clips them — so the top corners render square. Before the redesign the header had no background, so the missing clip was never visible."
+  artifacts:
+    - path: "frontend/src/features/roster/PlayerTable.tsx"
+      issue: "line 59: `rounded-md border` wrapper lacks `overflow-hidden`, so the opaque maroon header bleeds past the rounded corners"
+  missing:
+    - "Add `overflow-hidden` to the `rounded-md border` wrapper div (line 59) so the maroon header is clipped to the radius"
 
 - truth: "All four row-action icon buttons give consistent hover feedback, and the actions column has a (non-sortable) 'Actions' header"
   status: failed
   reason: "User reported: the hover over the icons only triggers a change of color or border for the deactivate and delete buttons, edit and link provide no feedback. also, shouldn't we add a column name 'Actions'? (not sortable)"
   severity: minor
   test: 5
-  root_cause: ""     # Filled by diagnosis
-  artifacts: []      # Filled by diagnosis
-  missing: []        # Filled by diagnosis
+  root_cause: "All four action buttons use variant=\"ghost\", whose only default hover is `hover:bg-accent hover:text-accent-foreground` — a near-invisible light-slate background on the white data rows. Deactivate (`hover:text-destructive`) and Delete (`hover:text-destructive hover:bg-destructive/10`) additionally change color on hover, which reads as obvious feedback; Edit and Get-Link carry no extra hover class, so they rely solely on the subtle ghost bg change and appear to give no feedback. Separately, the actions column (columns.tsx:82) sets `header: ''`; it is already non-sortable (id-only column, getCanSort()=false), so adding a label renders as plain text."
+  artifacts:
+    - path: "frontend/src/features/roster/PlayerRowActions.tsx"
+      issue: "Edit (lines 36-44) and Get-Link (lines 68-76) buttons have no explicit hover color, unlike Deactivate/Delete"
+    - path: "frontend/src/features/roster/columns.tsx"
+      issue: "line 82: actions column header is '' — no 'Actions' label"
+  missing:
+    - "Give Edit and Get-Link a visible, uniform hover treatment (e.g. `text-muted-foreground hover:text-foreground`) matching the other icons"
+    - "Set the actions column `header` to 'Actions' (already non-sortable; optionally add `enableSorting: false` for explicitness)"

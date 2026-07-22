@@ -19,8 +19,8 @@ Requirements for milestone v4.0. Each maps to exactly one roadmap phase.
 ### Roster Redesign (ROST)
 
 - [x] **ROST-07**: The roster (`/players`) is visually and structurally redesigned, arrived at through a sketch-first exploration (throwaway mockup approved before build); `/players` stays table-first and the separate `/cards` grid is not merged into it.
-- [ ] **ROST-08**: The redesigned roster preserves existing table behaviors — sorting, active/inactive dimming, jersey numbers, and correct avatar colors (any card-style context uses `player.id % PALETTE.length`, never `row.index`).
-- [ ] **ROST-09**: The redesigned roster surfaces the reworked position information (POS-04) without regressing the position-badge red-scale gradient or `selected` ring conventions.
+- [x] **ROST-08**: The redesigned roster preserves existing table behaviors — sorting, active/inactive dimming, jersey numbers, and correct avatar colors (any card-style context uses `player.id % PALETTE.length`, never `row.index`).
+- [x] **ROST-09**: The redesigned roster surfaces the reworked position information (POS-04) without regressing the position-badge red-scale gradient or `selected` ring conventions.
 
 ### Match-View Redesign (MATCH)
 
@@ -79,8 +79,8 @@ Which phases cover which requirements. Filled during roadmap creation.
 | POS-05 | Phase 70 | Complete |
 | POS-06 | Phase 70 | Complete |
 | ROST-07 | Phase 71 | Complete |
-| ROST-08 | Phase 71 | Pending |
-| ROST-09 | Phase 71 | Pending |
+| ROST-08 | Phase 71 | Complete |
+| ROST-09 | Phase 71 | Complete |
 | MATCH-04 | Phase 72 | Pending |
 | MATCH-05 | Phase 72 | Pending |
 | MATCH-06 | Phase 72 | Pending |

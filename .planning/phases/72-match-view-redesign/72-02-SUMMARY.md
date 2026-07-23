@@ -91,3 +91,10 @@ None.
 ---
 *Phase: 72-match-view-redesign*
 *Completed: 2026-07-22*
+
+## Self-Check: PASSED
+- FOUND: `frontend/src/features/match/MatchScoreboard.tsx`
+- FOUND: `frontend/src/features/match/MatchScoreboard.test.tsx`
+- FOUND: `.planning/phases/72-match-view-redesign/72-02-SUMMARY.md`
+- FOUND commit: `078eecf` (Task 1)
+- FOUND commit: `6a2fdfd` (Task 2)

@@ -4,8 +4,8 @@ milestone: v4.0
 milestone_name: Product Redesign — Roster, Positions & Match View
 status: executing
 stopped_at: Phase 72 UI-SPEC approved
-last_updated: "2026-07-22T17:38:43.482Z"
-last_activity: 2026-07-22 -- Phase 72 planning complete
+last_updated: "2026-07-23T03:40:08.031Z"
+last_activity: 2026-07-22 -- Phase 72 execution started
 progress:
   total_phases: 5
   completed_phases: 2
@@ -21,16 +21,16 @@ progress:
 See: .planning/PROJECT.md (updated 2026-07-16 after v3.6)
 
 **Core value:** A manager can run their entire team — roster to results — in one place, with stats flowing in automatically from SubTime CSV exports and available to players without extra work.
-**Current focus:** Phase 71 — roster-redesign
+**Current focus:** Phase 72 — match-view-redesign
 
 ---
 
 ## Current Position
 
-Phase: 71 (roster-redesign) — ALL PLANS EXECUTED
-Plan: 3 of 3 (complete)
-Status: Ready to execute
-Last activity: 2026-07-22 -- Phase 72 planning complete
+Phase: 72 (match-view-redesign) — EXECUTING
+Plan: 1 of 2
+Status: Executing Phase 72
+Last activity: 2026-07-22 -- Phase 72 execution started
 
 ## Deferred Items
 

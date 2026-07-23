@@ -100,9 +100,9 @@
   .board {
     display: grid;
     grid-template-columns: 1fr auto 1fr;
-    align-items: center;
+    align-items: center;               /* score (in-flow) aligns with the team names */
     gap: 16px;
-    padding: 20px 24px 22px;
+    padding: 30px 24px 32px;           /* reserve room for the absolute pens (above) + badge (below) */
   }
   .team { min-width: 0; }
   .team .name {
@@ -113,7 +113,10 @@
   .team.right { text-align: left; }
   .team .us { color: var(--maroon-base); }  /* subtle: "our" side name in deep maroon ink (text color, not the accent element) */
 
-  .score-col { text-align: center; }
+  /* The score is the ONLY in-flow element in the column, so its height defines the
+     column and it centers against the team names. Pens + badge are absolutely
+     positioned above/below and never displace the score. */
+  .score-col { position: relative; text-align: center; }
   .score {
     font-size: 36px; font-weight: 800; line-height: 1;
     font-variant-numeric: tabular-nums; letter-spacing: 0.01em;
@@ -121,11 +124,18 @@
   }
   .score .sep { color: var(--muted); font-weight: 600; margin: 0 6px; }
   .score.placeholder { color: var(--muted); font-weight: 700; }
-  .pens { display: block; font-size: 12px; color: var(--muted); font-weight: 600; margin-top: 2px; }
 
-  /* W/L/D badge — semantic color, lives in the scoreboard under the score (D-04) */
+  /* Penalty sub-line — floats ABOVE the score, does not push it down (D-05 variety) */
+  .pens {
+    position: absolute; left: 50%; bottom: 100%; transform: translateX(-50%);
+    margin-bottom: 4px; font-size: 12px; color: var(--muted); font-weight: 600; white-space: nowrap;
+  }
+
+  /* W/L/D badge — semantic color, floats BELOW the score, does not push it up (D-04) */
   .result-badge {
-    display: inline-block; margin-top: 8px;
+    position: absolute; left: 50%; top: 100%; transform: translateX(-50%);
+    margin-top: 8px;
+    display: inline-block; white-space: nowrap;
     font-size: 12px; font-weight: 700; letter-spacing: 0.02em;
     padding: 2px 10px; border-radius: 999px; border: 1px solid;
   }
@@ -147,7 +157,7 @@
   }
   .phone .match-page { margin-bottom: 0; }
   .phone .meta { padding: 12px 14px 0; font-size: 12px; }
-  .phone .board { padding: 14px 14px 16px; gap: 10px; }
+  .phone .board { padding: 26px 14px 28px; gap: 10px; }
   .phone .team .name { font-size: 15px; }
   .phone .score { font-size: 28px; }   /* shrink type, do NOT restack the 3-column shape (D-10) */
   .phone .score .sep { margin: 0 4px; }
@@ -216,7 +226,8 @@
       <div class="board">
         <div class="team left"><div class="name us">Riverbend FC</div></div>
         <div class="score-col">
-          <div class="score">2<span class="sep">&ndash;</span>2<span class="pens">pens 3&ndash;4</span></div>
+          <span class="pens">pens 3&ndash;4</span>
+          <div class="score">2<span class="sep">&ndash;</span>2</div>
           <span class="result-badge loss">Loss</span>
         </div>
         <div class="team right"><div class="name">Athletic Solano</div></div>

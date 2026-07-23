@@ -15,6 +15,7 @@ import { MatchForm } from './MatchForm';
 import { SquadPicker } from './SquadPicker';
 import { MatchEventTable } from './MatchEventTable';
 import { PlayerStatsTable } from './PlayerStatsTable';
+import { MatchScoreboard } from './MatchScoreboard';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
@@ -69,20 +70,13 @@ type ScoreFormInput = z.input<typeof scoreSchema>;
 // Output type for onSaveScore callback (post-transform, penalty fields are number|undefined)
 type ScoreFormValues = z.output<typeof scoreSchema>;
 
-const RESULT_CLASS: Record<'W' | 'D' | 'L', string> = {
-  W: 'bg-green-100 text-green-800 border-green-300',
-  D: 'bg-amber-100 text-amber-800 border-amber-300',
-  L: 'bg-red-100 text-red-800 border-red-300',
+// Read-only status pill copy (D-06/D-08) — title case, same three words as the
+// manager Select so pill and control never disagree in wording.
+const STATUS_PILL_LABEL: Record<'SCHEDULED' | 'COMPLETED' | 'CANCELLED', string> = {
+  SCHEDULED: 'Scheduled',
+  COMPLETED: 'Completed',
+  CANCELLED: 'Cancelled',
 };
-
-function resultBadge(result: 'W' | 'D' | 'L' | null) {
-  if (!result) return null;
-  return (
-    <Badge variant="outline" className={`text-lg px-3 py-1 ${RESULT_CLASS[result]}`}>
-      {result === 'W' ? 'Win' : result === 'D' ? 'Draw' : 'Loss'}
-    </Badge>
-  );
-}
 
 export function MatchDetailPage() {
   const canWrite = useCanWrite();
@@ -197,8 +191,6 @@ export function MatchDetailPage() {
     );
   }
 
-  const hasScore = match.goalsFor != null && match.goalsAgainst != null;
-
   return (
     <div className="px-4 py-6 md:p-6 max-w-3xl mx-auto space-y-8">
       {/* Header */}
@@ -209,8 +201,12 @@ export function MatchDetailPage() {
         <div className="mt-3 flex items-start justify-between gap-4">
           <div>
             <h1 className="text-2xl font-bold">vs {match.opponent}</h1>
-            <p className="text-muted-foreground text-sm mt-1">
+            <p className="text-muted-foreground text-sm mt-1 flex items-center gap-2 flex-wrap">
               {match.matchDate ? format(parseISO(match.matchDate), 'EEEE, MMMM d, yyyy') : '—'}
+              {/* Read-only status pill (D-06) — low-prominence, shown to all viewers */}
+              <Badge variant="secondary" className="text-xs font-semibold text-muted-foreground">
+                {STATUS_PILL_LABEL[match.status]}
+              </Badge>
             </p>
           </div>
           <div className="flex items-center gap-2 shrink-0 mt-1">
@@ -226,6 +222,18 @@ export function MatchDetailPage() {
           </div>
         </div>
       </div>
+
+      {/* Scoreboard */}
+      <MatchScoreboard
+        homeAway={match.homeAway}
+        opponent={match.opponent}
+        goalsFor={match.goalsFor}
+        goalsAgainst={match.goalsAgainst}
+        penaltyFor={match.penaltyFor}
+        penaltyAgainst={match.penaltyAgainst}
+        result={match.result}
+        status={match.status}
+      />
 
       {/* Match info */}
       <section className="space-y-2">
@@ -252,26 +260,11 @@ export function MatchDetailPage() {
         </dl>
       </section>
 
-      {/* Result */}
-      <section className="space-y-4">
-        <h2 className="text-base font-semibold">Result</h2>
+      {/* Manager score + status controls — restyled under the scoreboard (D-09), write-only */}
+      {canWrite && (
+        <section className="space-y-3 border-t pt-4">
+          <h2 className="text-sm font-semibold text-muted-foreground">Update result</h2>
 
-        {/* Score display for completed matches */}
-        {match.status === 'COMPLETED' && hasScore && (
-          <div className="flex items-center gap-4">
-            <span className="text-4xl font-bold tabular-nums">
-              {match.goalsFor}
-              {match.penaltyFor != null ? ` (${match.penaltyFor})` : ''}
-              {' – '}
-              {match.goalsAgainst}
-              {match.penaltyAgainst != null ? ` (${match.penaltyAgainst})` : ''}
-            </span>
-            {resultBadge(match.result)}
-          </div>
-        )}
-
-        {/* Score + Status inline — write controls hidden for viewers */}
-        {canWrite && (
           <div className="flex flex-wrap items-end gap-6">
             <form onSubmit={handleSubmit(onSaveScore)} className="flex items-end gap-4">
               <div className="space-y-1">
@@ -356,7 +349,12 @@ export function MatchDetailPage() {
                 <SelectContent>
                   <SelectItem value="SCHEDULED">Scheduled</SelectItem>
                   <SelectItem value="COMPLETED">Completed</SelectItem>
-                  <SelectItem value="CANCELLED">Cancelled</SelectItem>
+                  {/* CANCELLED is dropped from the addable option list (D-07) — only
+                      offered when the match already legacy-holds it (D-08), so the
+                      trigger can still display the true current value. */}
+                  {selectedStatus === 'CANCELLED' && (
+                    <SelectItem value="CANCELLED">Cancelled</SelectItem>
+                  )}
                 </SelectContent>
               </Select>
               <Button
@@ -369,23 +367,23 @@ export function MatchDetailPage() {
               </Button>
             </div>
           </div>
-        )}
 
-        {canWrite && (updateStatus.isError || updateScore.isError) && (
-          <div className="space-y-1">
-            {updateStatus.isError && (
-              <p className="text-sm text-destructive">
-                Failed to update status: {updateStatus.error?.message}
-              </p>
-            )}
-            {updateScore.isError && (
-              <p className="text-sm text-destructive">
-                Failed to save score: {updateScore.error?.message}
-              </p>
-            )}
-          </div>
-        )}
-      </section>
+          {(updateStatus.isError || updateScore.isError) && (
+            <div className="space-y-1">
+              {updateStatus.isError && (
+                <p className="text-sm text-destructive">
+                  Failed to update status: {updateStatus.error?.message}
+                </p>
+              )}
+              {updateScore.isError && (
+                <p className="text-sm text-destructive">
+                  Failed to save score: {updateScore.error?.message}
+                </p>
+              )}
+            </div>
+          )}
+        </section>
+      )}
 
       {/* Squad */}
       <section className="space-y-3">

@@ -67,7 +67,11 @@
   }
 
   /* The ONE brand accent (restraint budget): a maroon top stripe on the scoreboard card. */
-  .scoreboard { border-top: 3px solid var(--maroon-light); }
+  .scoreboard { border-top: 4px solid var(--maroon-light); }
+
+  /* Accent option B: maroon score separator instead of the stripe. */
+  .sep-maroon { border-top: none; }
+  .sep-maroon .score .sep { color: var(--maroon-light); font-weight: 800; }
 
   /* Metadata line: back-link + date + tournament + the low-prominence status pill */
   .meta {
@@ -131,9 +135,9 @@
 
   .caption { font-size: 12px; color: var(--muted); margin: 4px 0 0 2px; }
 
-  /* ---------- Alternative accent comparison (labelled) ---------- */
-  .alt .scoreboard { border-top: none; }
-  .alt .score .sep { color: var(--platinum); font-weight: 800; }  /* platinum separator instead of the maroon stripe */
+  /* ---------- Dropped platinum option (shown only to demonstrate it reads grey on light) ---------- */
+  .platinum-demo .scoreboard { border-top: none; }
+  .platinum-demo .score .sep { color: var(--platinum); font-weight: 800; }
 
   /* ---------- Narrow-viewport (mobile ~375px) demo ---------- */
   .phone {
@@ -241,9 +245,13 @@
     </div>
     <p class="caption">No-score state shows a single neutral en-dash placeholder — never a fake "0 &ndash; 0". No W/L/D badge. Status pill reads "Scheduled".</p>
 
-    <!-- ============ ALTERNATIVE ACCENT (for the approval choice) ============ -->
-    <div class="section-label">Accent option to choose — Alternative: platinum score separator instead of the maroon top stripe (pick ONE)</div>
-    <div class="match-page scoreboard alt">
+    <!-- ============ ACCENT CHOICE — pick ONE maroon treatment ============ -->
+    <div class="section-label" style="color:var(--maroon-light)">▸ Accent choice — pick ONE (both are clearly maroon; platinum is dropped on this light card)</div>
+
+    <p class="caption" style="margin-top:0">Option A — <strong>maroon top stripe</strong> (this is what blocks 1&ndash;4 above already use; 4px <code>#8b1c1c</code> along the card top, separator stays neutral grey).</p>
+
+    <p class="caption">Option B — <strong>maroon score separator</strong> (no stripe; the &ndash; between the scores is inked maroon <code>#8b1c1c</code>):</p>
+    <div class="match-page scoreboard sep-maroon">
       <div class="meta">
         <span>&larr; Matches</span>
         <span class="dot">&middot;</span>
@@ -261,7 +269,26 @@
         <div class="team right"><div class="name">Northgate Rovers</div></div>
       </div>
     </div>
-    <p class="caption">Same board with the platinum-tinted score separator as the single accent (no maroon stripe). This is the either/or — the build keeps just one.</p>
+
+    <p class="caption" style="margin-top:16px;color:var(--muted)">✗ Dropped — platinum <code>#b8b8c8</code> separator: on this light surface it desaturates into plain grey and reads no different from the neutral dash. It only worked on the dark trading-card background. Shown here just so the difference is visible:</p>
+    <div class="match-page scoreboard platinum-demo">
+      <div class="meta">
+        <span>&larr; Matches</span>
+        <span class="dot">&middot;</span>
+        <span class="date">Saturday, May 10, 2026</span>
+        <span class="status-pill">Completed</span>
+        <span class="spacer"></span>
+        <span class="tournament">Spring League</span>
+      </div>
+      <div class="board">
+        <div class="team left"><div class="name us">Riverbend FC</div></div>
+        <div class="score-col">
+          <div class="score">2<span class="sep">&ndash;</span>0</div>
+          <span class="result-badge win">Win</span>
+        </div>
+        <div class="team right"><div class="name">Northgate Rovers</div></div>
+      </div>
+    </div>
 
     <!-- ============ NARROW VIEWPORT (mobile ~375px) ============ -->
     <div class="section-label">Mobile ~375px — same 3-column shape, shrunk type (36→28px), NOT restacked (D-10)</div>

@@ -67,3 +67,6 @@ It does NOT override the locked decisions D-01..D-10 in `72-CONTEXT.md` — thos
 - Score/badge/pens alignment refinement (score anchors to the team-name center; badge below and pens above float without displacing the score) — requested at the gate and approved.
 - No-score glyph: **en-dash `–`** (default kept).
 - No changes to the locked D-01..D-10 decisions.
+
+## Post-Build Reconciliation (2026-07-24)
+- **Penalty display:** during 72-02 the build reused the shared `formatMatchScore()` helper, which renders penalties **inline** (`2 (3) : 2 (4)`) with a colon separator, rather than the separate floating `pens 3–4` line + en-dash this contract originally described. **The user reviewed both and chose to KEEP the inline notation** for app-wide consistency with the match list / standings. This supersedes the "floating pens above" / en-dash wording above. The score-anchor intent still holds: the W/L/D badge sits in its own row below the score and does not displace the score/name alignment.

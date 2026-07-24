@@ -24,9 +24,9 @@ Requirements for milestone v4.0. Each maps to exactly one roadmap phase.
 
 ### Match-View Redesign (MATCH)
 
-- [ ] **MATCH-04**: The match view has a redesigned scoreboard header (new `MatchScoreboard` component) with the score centered and the two team names side-by-side, replacing the current in-body "Result" presentation.
-- [ ] **MATCH-05**: The rarely-used match status is relocated out of the scoreboard header to a secondary metadata area (kept, not removed; the status data/feature is untouched).
-- [ ] **MATCH-06**: The redesign preserves the single-page "all info included" layout — Squad, Events, and per-player Stats sections remain intact and functional below the new header, and the header is responsive on mobile.
+- [x] **MATCH-04**: The match view has a redesigned scoreboard header (new `MatchScoreboard` component) with the score centered and the two team names side-by-side, replacing the current in-body "Result" presentation.
+- [x] **MATCH-05**: The rarely-used match status is relocated out of the scoreboard header to a secondary metadata area (kept, not removed; the status data/feature is untouched).
+- [x] **MATCH-06**: The redesign preserves the single-page "all info included" layout — Squad, Events, and per-player Stats sections remain intact and functional below the new header, and the header is responsive on mobile.
 
 ### README Screenshot Refresh (DOC)
 
@@ -81,9 +81,9 @@ Which phases cover which requirements. Filled during roadmap creation.
 | ROST-07 | Phase 71 | Complete |
 | ROST-08 | Phase 71 | Complete |
 | ROST-09 | Phase 71 | Complete |
-| MATCH-04 | Phase 72 | Pending |
-| MATCH-05 | Phase 72 | Pending |
-| MATCH-06 | Phase 72 | Pending |
+| MATCH-04 | Phase 72 | Complete |
+| MATCH-05 | Phase 72 | Complete |
+| MATCH-06 | Phase 72 | Complete |
 | DOC-10 | Phase 73 | Pending |
 | DOC-11 | Phase 73 | Pending |
 | DOC-12 | Phase 73 | Pending |

@@ -2,16 +2,16 @@
 gsd_state_version: 1.0
 milestone: v4.0
 milestone_name: Product Redesign — Roster, Positions & Match View
-status: executing
-stopped_at: Phase 72 UI-SPEC approved
-last_updated: "2026-07-23T03:40:08.031Z"
-last_activity: 2026-07-22 -- Phase 72 execution started
+status: verifying
+stopped_at: Phase 72 Plan 02 complete — MatchScoreboard integrated, gate green
+last_updated: "2026-07-24T22:50:29.881Z"
+last_activity: 2026-07-24
 progress:
   total_phases: 5
-  completed_phases: 2
+  completed_phases: 3
   total_plans: 10
-  completed_plans: 8
-  percent: 40
+  completed_plans: 10
+  percent: 60
 ---
 
 # Project State: Futbold
@@ -28,9 +28,9 @@ See: .planning/PROJECT.md (updated 2026-07-16 after v3.6)
 ## Current Position
 
 Phase: 72 (match-view-redesign) — EXECUTING
-Plan: 1 of 2
-Status: Executing Phase 72
-Last activity: 2026-07-22 -- Phase 72 execution started
+Plan: 2 of 2
+Status: Phase complete — ready for verification
+Last activity: 2026-07-24
 
 ## Deferred Items
 
@@ -73,8 +73,8 @@ Future requirements tracked but out of scope so far (carried in PROJECT.md → R
 
 ## Session Continuity
 
-Last session: 2026-07-22T17:25:32.833Z
-Stopped at: Phase 72 UI-SPEC approved
+Last session: 2026-07-24T22:49:51.849Z
+Stopped at: Phase 72 Plan 02 complete — MatchScoreboard integrated, gate green
 Resume with: `/gsd-verify-work 71`
 
 ## Operator Next Steps
@@ -88,5 +88,7 @@ Resume with: `/gsd-verify-work 71`
 - Plan 71-01 (sketch gate) is complete — `APPROVED-SKETCH.md` recorded as the binding design contract for 71-02/71-03.
 - Plan 71-02 (RosterPage header shell + PlayerTable container restyle) is complete and verified (`npm run lint && npm run test && npm run build` green, 156/156 tests). Maroon inverted onto the table header only (not an active-row tint, per APPROVED-SKETCH.md's refinement of D-01); mobile `md:hidden` scaffolding added as a placeholder for 71-03.
 - Plan 71-03 (roster cell-level redesign: id-seeded platinum-ringed avatars, icon-button row actions with destructive Delete, restyled position columns, completed mobile Compact A card-stack) is complete and verified (`npm run lint && npm run test && npm run build` green, 156/156 tests). ROST-07/08/09 now fully closed. Phase 71 (roster-redesign) is fully implemented across all 3 plans — ready for `/gsd-verify-work` before the phase checkbox in ROADMAP.md is flipped to complete.
+- Plan 72-01 (scoreboard sketch-first gate) is complete — `APPROVED-SKETCH.md` recorded as the binding design contract for 72-02.
+- Plan 72-02 (MatchScoreboard component + MatchDetailPage integration) is complete and verified (`npm run lint && npm run test && npm run build` green, 178/178 tests). MATCH-04/05/06 now fully closed: centered scoreboard with orientation flip replaces the old Result section, a read-only status pill is visible to all viewers, the manager status Select is reduced to Scheduled/Completed with graceful legacy-CANCELLED rendering, and SquadPicker/PlayerStatsTable/Squad/Events/Stats no-regress reads confirmed. Phase 72 (match-view-redesign) is fully implemented across both plans — ready for `/gsd-verify-work` before the phase checkbox in ROADMAP.md is flipped to complete.
 
 </content>

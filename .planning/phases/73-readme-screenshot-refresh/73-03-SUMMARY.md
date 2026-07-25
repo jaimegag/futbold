@@ -85,7 +85,10 @@ and rebuild any time with `bash scripts/seed-demo.sh`.
 
 ```bash
 # 1. create + migrate the demo DB (Flyway V1–V13 on first boot)
-createdb futbold_demo
+#    -O futbold is REQUIRED: a bare `createdb` makes your shell user the owner, and
+#    Postgres 15+ revokes CREATE on schema public from everyone else, so Flyway then
+#    fails with "permission denied for schema public". (Found by UAT test 1.)
+createdb -O futbold futbold_demo
 SPRING_PROFILES_ACTIVE=local \
   SPRING_DATASOURCE_URL=jdbc:postgresql://localhost:5432/futbold_demo \
   mvn -f backend/pom.xml spring-boot:run

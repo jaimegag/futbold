@@ -20,6 +20,8 @@ SEED_FILE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/seed-demo.sql"
 #      and which address it actually is. Layer (b) is what actually protects the data —
 #      it cannot be fooled by any URL trickery, because it inspects the live connection.
 DEMO_DB_NAME="futbold_demo"
+# App role that must own the demo DB (matches docker-compose.yml / application-local.yml).
+DEMO_DB_OWNER="futbold"
 
 guard_url() {
   # $1 = label, $2 = url
@@ -78,10 +80,24 @@ if [[ -z "${DB_EXISTS}" ]]; then
   if ! psql "${DEMO_ADMIN_URL}" -v ON_ERROR_STOP=1 -c "CREATE DATABASE ${DEMO_DB_NAME};" 2>"${ADMIN_ERR}"; then
     echo "Error: could not create ${DEMO_DB_NAME} automatically. psql said:"
     sed 's/^/  /' "${ADMIN_ERR}"
-    echo "Create it manually with:"
-    echo "  createdb ${DEMO_DB_NAME}"
+    echo "Create it manually with (the -O matters — see below):"
+    echo "  createdb -O ${DEMO_DB_OWNER} ${DEMO_DB_NAME}"
     exit 1
   fi
+fi
+
+# ── 3b. Ownership / schema-writability precondition ─────────────────────────────
+# A bare `createdb futbold_demo` makes the *shell* user the owner. Postgres 15+ revokes
+# CREATE on schema public from PUBLIC, so the app role then cannot create tables and Flyway
+# fails later with a bare "permission denied for schema public". Catch it here with a fix.
+CAN_CREATE=$(psql "${DEMO_DATABASE_URL}" -t -A -c "SELECT has_schema_privilege('${DEMO_DB_OWNER}','public','CREATE');" 2>/dev/null || echo "")
+if [[ "${CAN_CREATE}" == "f" ]]; then
+  DB_OWNER=$(psql "${DEMO_DATABASE_URL}" -t -A -c "SELECT pg_get_userbyid(datdba) FROM pg_database WHERE datname='${DEMO_DB_NAME}';" 2>/dev/null || echo "unknown")
+  echo "Error: role '${DEMO_DB_OWNER}' cannot create objects in ${DEMO_DB_NAME}'s public schema (database owner is '${DB_OWNER}')." >&2
+  echo "Flyway would fail with 'permission denied for schema public'. Fix with either:" >&2
+  echo "  dropdb ${DEMO_DB_NAME} && createdb -O ${DEMO_DB_OWNER} ${DEMO_DB_NAME}" >&2
+  echo "  psql -c 'ALTER DATABASE ${DEMO_DB_NAME} OWNER TO ${DEMO_DB_OWNER}; GRANT ALL ON SCHEMA public TO ${DEMO_DB_OWNER};'" >&2
+  exit 1
 fi
 
 # ── 4. Schema precondition ──────────────────────────────────────────────────────

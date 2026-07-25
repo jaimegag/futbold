@@ -1,0 +1,196 @@
+-- Dev-only demo fixture for README screenshot capture — not a Flyway migration, never run against a real database.
+-- Loads a fully fabricated dataset (invented club "Riverbend FC", invented opponents, invented
+-- players) so the app can be screenshotted for the README without exposing any real player PII.
+-- Applied via scripts/seed-demo.sh against a local `futbold_demo` database only.
+--
+-- Safe to re-run: the TRUNCATE below wipes the demo tables before reloading, and RESTART IDENTITY
+-- resets the serial sequences so the explicit ids below always insert cleanly.
+
+TRUNCATE match_events, player_match_position_minutes, player_match_stats, match_squads, matches, team_standings, player_access_tokens, player_positions, tournaments, players RESTART IDENTITY CASCADE;
+
+-- ── players (13 rows: 12 active, 1 inactive; photo_url NULL on every row — D-10) ──────────────
+INSERT INTO players (id, name, jersey_number, photo_url, active, created_at) VALUES
+(1,  'Owen Marsh',      1,  NULL, true,  now()),
+(2,  'Theo Blackwood',  2,  NULL, true,  now()),
+(3,  'Adrian Vale',     3,  NULL, true,  now()),
+(4,  'Milo Hartley',    4,  NULL, true,  now()),
+(5,  'Caspian Reeve',   5,  NULL, true,  now()),
+(6,  'Silas Orwin',     6,  NULL, true,  now()),
+(7,  'Rowan Pike',      7,  NULL, true,  now()),
+(8,  'Elias Thorn',     8,  NULL, true,  now()),
+(9,  'Nico Brandt',     9,  NULL, true,  now()),
+(10, 'Jasper Quinn',    10, NULL, true,  now()),
+(11, 'Felix Amory',     11, NULL, true,  now()),
+(12, 'Otto Lindqvist',  12, NULL, true,  now()),
+(13, 'Dorian Wells',    13, NULL, false, now());
+
+-- ── player_positions (preferred positions — 14-code vocabulary, spread across all 4 groups) ───
+INSERT INTO player_positions (player_id, position) VALUES
+(1,  'GK'),
+(2,  'RB'),  (2,  'RWB'),
+(3,  'LB'),  (3,  'LWB'),
+(4,  'CB'),  (4,  'RCB'),
+(5,  'CB'),  (5,  'LCB'),
+(6,  'CDM'), (6,  'CM'),
+(7,  'RM'),  (7,  'RWB'),
+(8,  'CM'),  (8,  'CAM'),
+(9,  'ST'),
+(10, 'CAM'), (10, 'CM'),
+(11, 'LM'),  (11, 'LWB'),
+(12, 'ST'),  (12, 'RM'),
+(13, 'GK');
+
+-- ── tournaments (2 rows; tournament 2 has the newer created_at → default Stats/Cards selection) ─
+INSERT INTO tournaments (id, name, format, season, start_date, end_date, created_at, game_duration, squad_size) VALUES
+(1, 'Riverbend Autumn Cup',    'CUP',    '2026', '2026-03-07', '2026-04-18', '2026-03-01 09:00:00', 60, 9),
+(2, 'Northgate Spring League', 'LEAGUE', '2026', '2026-04-25', '2026-06-13', '2026-04-20 09:00:00', 60, 9);
+
+-- ── matches (5 rows, all COMPLETED; match 2 is the featured penalty-decided semi-final) ───────
+INSERT INTO matches (id, tournament_id, match_date, opponent, venue, home_away, status, goals_for, goals_against, round, penalty_for, penalty_against, created_at) VALUES
+(1, 1, '2026-03-07', 'Ashcombe Athletic',   'Riverbend Community Park', 'HOME', 'COMPLETED', 3, 1, 'QUARTER_FINAL', NULL, NULL, '2026-03-07 12:00:00'),
+(2, 1, '2026-04-18', 'Northgate Rovers',    'Riverbend Community Park', 'HOME', 'COMPLETED', 1, 1, 'SEMI_FINAL',    3,    2,    '2026-04-18 12:00:00'),
+(3, 2, '2026-04-25', 'Kestrel Park United', 'Kestrel Park',             'AWAY', 'COMPLETED', 2, 0, NULL,            NULL, NULL, '2026-04-25 12:00:00'),
+(4, 2, '2026-05-09', 'Milbrook Wanderers',  'Riverbend Community Park', 'HOME', 'COMPLETED', 2, 2, NULL,            NULL, NULL, '2026-05-09 12:00:00'),
+(5, 2, '2026-05-23', 'Harborview SC',       'Harborview Fields',        'AWAY', 'COMPLETED', 1, 3, NULL,            NULL, NULL, '2026-05-23 12:00:00');
+
+-- ── match_squads (all 12 active players in every match: 9 STARTER + 3 SUB; match 2 pinned) ────
+INSERT INTO match_squads (match_id, player_id, role) VALUES
+-- match 1 — STARTER {1,2,3,4,6,8,9,10,11}, SUB {5,7,12}
+(1, 1, 'STARTER'), (1, 2, 'STARTER'), (1, 3, 'STARTER'), (1, 4, 'STARTER'), (1, 6, 'STARTER'),
+(1, 8, 'STARTER'), (1, 9, 'STARTER'), (1, 10, 'STARTER'), (1, 11, 'STARTER'),
+(1, 5, 'SUB'), (1, 7, 'SUB'), (1, 12, 'SUB'),
+-- match 2 — pinned STARTER {1,2,3,4,6,8,9,10,11}, SUB {5,7,12} (drives match-view.png events)
+(2, 1, 'STARTER'), (2, 2, 'STARTER'), (2, 3, 'STARTER'), (2, 4, 'STARTER'), (2, 6, 'STARTER'),
+(2, 8, 'STARTER'), (2, 9, 'STARTER'), (2, 10, 'STARTER'), (2, 11, 'STARTER'),
+(2, 5, 'SUB'), (2, 7, 'SUB'), (2, 12, 'SUB'),
+-- match 3 — STARTER {1,2,3,5,6,7,9,10,12}, SUB {4,8,11}
+(3, 1, 'STARTER'), (3, 2, 'STARTER'), (3, 3, 'STARTER'), (3, 5, 'STARTER'), (3, 6, 'STARTER'),
+(3, 7, 'STARTER'), (3, 9, 'STARTER'), (3, 10, 'STARTER'), (3, 12, 'STARTER'),
+(3, 4, 'SUB'), (3, 8, 'SUB'), (3, 11, 'SUB'),
+-- match 4 — STARTER {1,3,4,5,7,8,10,11,12}, SUB {2,6,9}
+(4, 1, 'STARTER'), (4, 3, 'STARTER'), (4, 4, 'STARTER'), (4, 5, 'STARTER'), (4, 7, 'STARTER'),
+(4, 8, 'STARTER'), (4, 10, 'STARTER'), (4, 11, 'STARTER'), (4, 12, 'STARTER'),
+(4, 2, 'SUB'), (4, 6, 'SUB'), (4, 9, 'SUB'),
+-- match 5 — STARTER {1,2,4,5,6,8,9,10,11}, SUB {3,7,12}
+(5, 1, 'STARTER'), (5, 2, 'STARTER'), (5, 4, 'STARTER'), (5, 5, 'STARTER'), (5, 6, 'STARTER'),
+(5, 8, 'STARTER'), (5, 9, 'STARTER'), (5, 10, 'STARTER'), (5, 11, 'STARTER'),
+(5, 3, 'SUB'), (5, 7, 'SUB'), (5, 12, 'SUB');
+
+-- ── player_match_stats (60 rows: one per match×player; source='MANUAL') ───────────────────────
+-- Match 1 (ids 1-12): goals_for=3 -> Nico 2 + Otto(sub) 1; assists Jasper 2 + Felix 1
+INSERT INTO player_match_stats (id, match_id, player_id, goals, assists, minutes_played, source) VALUES
+(1,  1, 1,  0, 0, 60, 'MANUAL'),
+(2,  1, 2,  0, 0, 55, 'MANUAL'),
+(3,  1, 3,  0, 0, 55, 'MANUAL'),
+(4,  1, 4,  0, 0, 55, 'MANUAL'),
+(5,  1, 6,  0, 0, 55, 'MANUAL'),
+(6,  1, 8,  0, 0, 50, 'MANUAL'),
+(7,  1, 9,  2, 0, 58, 'MANUAL'),
+(8,  1, 10, 0, 2, 55, 'MANUAL'),
+(9,  1, 11, 0, 1, 50, 'MANUAL'),
+(10, 1, 5,  0, 0, 15, 'MANUAL'),
+(11, 1, 7,  0, 0, 20, 'MANUAL'),
+(12, 1, 12, 1, 0, 18, 'MANUAL'),
+-- Match 2 (ids 13-24): featured penalty match — Nico scores (min 27), Jasper assists;
+-- outgoing starters 11/9/4 subbed at 38/44/48, incoming subs 7/12/5 on for the remainder
+(13, 2, 1,  0, 0, 60, 'MANUAL'),
+(14, 2, 2,  0, 0, 60, 'MANUAL'),
+(15, 2, 3,  0, 0, 60, 'MANUAL'),
+(16, 2, 4,  0, 0, 48, 'MANUAL'),
+(17, 2, 6,  0, 0, 60, 'MANUAL'),
+(18, 2, 8,  0, 0, 60, 'MANUAL'),
+(19, 2, 9,  1, 0, 44, 'MANUAL'),
+(20, 2, 10, 0, 1, 60, 'MANUAL'),
+(21, 2, 11, 0, 0, 38, 'MANUAL'),
+(22, 2, 5,  0, 0, 12, 'MANUAL'),
+(23, 2, 7,  0, 0, 22, 'MANUAL'),
+(24, 2, 12, 0, 0, 16, 'MANUAL'),
+-- Match 3 (ids 25-36): goals_for=2 -> Nico 1 + Otto 1; assist Jasper 1
+(25, 3, 1,  0, 0, 60, 'MANUAL'),
+(26, 3, 2,  0, 0, 55, 'MANUAL'),
+(27, 3, 3,  0, 0, 55, 'MANUAL'),
+(28, 3, 5,  0, 0, 55, 'MANUAL'),
+(29, 3, 6,  0, 0, 58, 'MANUAL'),
+(30, 3, 7,  0, 0, 50, 'MANUAL'),
+(31, 3, 9,  1, 0, 60, 'MANUAL'),
+(32, 3, 10, 0, 1, 50, 'MANUAL'),
+(33, 3, 12, 1, 0, 58, 'MANUAL'),
+(34, 3, 4,  0, 0, 20, 'MANUAL'),
+(35, 3, 8,  0, 0, 18, 'MANUAL'),
+(36, 3, 11, 0, 0, 15, 'MANUAL'),
+-- Match 4 (ids 37-48): goals_for=2 -> Otto 1 + Nico(sub) 1; assist Jasper 1
+(37, 4, 1,  0, 0, 60, 'MANUAL'),
+(38, 4, 3,  0, 0, 55, 'MANUAL'),
+(39, 4, 4,  0, 0, 55, 'MANUAL'),
+(40, 4, 5,  0, 0, 55, 'MANUAL'),
+(41, 4, 7,  0, 0, 55, 'MANUAL'),
+(42, 4, 8,  0, 0, 50, 'MANUAL'),
+(43, 4, 10, 0, 1, 55, 'MANUAL'),
+(44, 4, 11, 0, 0, 50, 'MANUAL'),
+(45, 4, 12, 1, 0, 58, 'MANUAL'),
+(46, 4, 2,  0, 0, 20, 'MANUAL'),
+(47, 4, 6,  0, 0, 18, 'MANUAL'),
+(48, 4, 9,  1, 0, 15, 'MANUAL'),
+-- Match 5 (ids 49-60): goals_for=1 -> Nico 1; assist Jasper 1
+(49, 5, 1,  0, 0, 60, 'MANUAL'),
+(50, 5, 2,  0, 0, 55, 'MANUAL'),
+(51, 5, 4,  0, 0, 55, 'MANUAL'),
+(52, 5, 5,  0, 0, 55, 'MANUAL'),
+(53, 5, 6,  0, 0, 55, 'MANUAL'),
+(54, 5, 8,  0, 0, 50, 'MANUAL'),
+(55, 5, 9,  1, 0, 58, 'MANUAL'),
+(56, 5, 10, 0, 1, 50, 'MANUAL'),
+(57, 5, 11, 0, 0, 50, 'MANUAL'),
+(58, 5, 3,  0, 0, 20, 'MANUAL'),
+(59, 5, 7,  0, 0, 18, 'MANUAL'),
+(60, 5, 12, 0, 0, 15, 'MANUAL');
+
+-- ── player_match_position_minutes (one row per stat, minutes = that row's minutes_played) ─────
+-- Jasper Quinn (stat_id 8/20/32/43/56) accumulates CAM (majority) > CM (secondary) > RM (tertiary)
+-- across the season. Silas Orwin (top actual CM, not first-preferred CDM) and Otto Lindqvist
+-- (top actual RM, not first-preferred ST) exercise the preferred-vs-actual distinction.
+INSERT INTO player_match_position_minutes (stat_id, position, minutes) VALUES
+-- match 1
+(1,  'GK',  60), (2,  'RB',  55), (3,  'LB',  55), (4,  'CB',  55), (5,  'CM',  55),
+(6,  'CM',  50), (7,  'ST',  58), (8,  'CAM', 55), (9,  'LM',  50),
+(10, 'CB',  15), (11, 'RM',  20), (12, 'RM',  18),
+-- match 2
+(13, 'GK',  60), (14, 'RB',  60), (15, 'LB',  60), (16, 'CB',  48), (17, 'CM',  60),
+(18, 'CM',  60), (19, 'ST',  44), (20, 'CAM', 60), (21, 'LM',  38),
+(22, 'CB',  12), (23, 'RM',  22), (24, 'RM',  16),
+-- match 3
+(25, 'GK',  60), (26, 'RB',  55), (27, 'LB',  55), (28, 'CB',  55), (29, 'CM',  58),
+(30, 'RM',  50), (31, 'ST',  60), (32, 'CAM', 50), (33, 'RM',  58),
+(34, 'CB',  20), (35, 'CM',  18), (36, 'LM',  15),
+-- match 4
+(37, 'GK',  60), (38, 'LB',  55), (39, 'CB',  55), (40, 'CB',  55), (41, 'RM',  55),
+(42, 'CM',  50), (43, 'CM',  55), (44, 'LM',  50), (45, 'RM',  58),
+(46, 'RB',  20), (47, 'CM',  18), (48, 'ST',  15),
+-- match 5
+(49, 'GK',  60), (50, 'RB',  55), (51, 'CB',  55), (52, 'CB',  55), (53, 'CM',  55),
+(54, 'CM',  50), (55, 'ST',  58), (56, 'RM',  50), (57, 'LM',  50),
+(58, 'LB',  20), (59, 'RM',  18), (60, 'RM',  15);
+
+-- ── match_events (only match 2, the featured match — post-V2 event types only) ────────────────
+INSERT INTO match_events (id, match_id, player_id, event_type, minute, assist_player_id, player_out_id, is_own_goal, created_at) VALUES
+(1, 2, 9,  'GOAL',         27, 10,   NULL, false, now()),
+(2, 2, 6,  'YELLOW_CARD',  52, NULL, NULL, false, now()),
+(3, 2, 7,  'SUBSTITUTION', 38, NULL, 11,   false, now()),
+(4, 2, 12, 'SUBSTITUTION', 44, NULL, 9,    false, now()),
+(5, 2, 5,  'SUBSTITUTION', 48, NULL, 4,    false, now());
+
+-- ── team_standings (tournament 2 only — LEAGUE format) ─────────────────────────────────────────
+INSERT INTO team_standings (id, tournament_id, team_name, played, won, drawn, lost, goals_for, goals_against, created_at) VALUES
+(1, 2, 'Riverbend FC',         3, 1, 1, 1, 5, 5, now()),
+(2, 2, 'Kestrel Park United',  1, 0, 0, 1, 0, 2, now()),
+(3, 2, 'Milbrook Wanderers',   1, 0, 1, 0, 2, 2, now()),
+(4, 2, 'Harborview SC',        1, 1, 0, 0, 3, 1, now());
+
+-- ── player_access_tokens: intentionally empty — no shareable player link may exist in the demo DB ─
+
+-- ── Reset serial sequences so the app can create new rows after seeding ───────────────────────
+SELECT setval(pg_get_serial_sequence('players', 'id'), (SELECT MAX(id) FROM players));
+SELECT setval(pg_get_serial_sequence('tournaments', 'id'), (SELECT MAX(id) FROM tournaments));
+SELECT setval(pg_get_serial_sequence('matches', 'id'), (SELECT MAX(id) FROM matches));
+SELECT setval(pg_get_serial_sequence('player_match_stats', 'id'), (SELECT MAX(id) FROM player_match_stats));
+SELECT setval(pg_get_serial_sequence('match_events', 'id'), (SELECT MAX(id) FROM match_events));

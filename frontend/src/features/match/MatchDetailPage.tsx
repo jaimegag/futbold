@@ -200,8 +200,9 @@ export function MatchDetailPage() {
         </Link>
         <div className="mt-3 flex items-start justify-between gap-4">
           <div>
-            <h1 className="text-2xl font-bold">vs {match.opponent}</h1>
-            <p className="text-muted-foreground text-sm mt-1 flex items-center gap-2 flex-wrap">
+            {/* The "vs {opponent}" heading was removed — the scoreboard below now
+                shows both team names, so it was redundant (UAT gap #12). */}
+            <p className="text-muted-foreground text-sm flex items-center gap-2 flex-wrap">
               {match.matchDate ? format(parseISO(match.matchDate), 'EEEE, MMMM d, yyyy') : '—'}
               {/* Read-only status pill (D-06) — low-prominence, shown to all viewers */}
               <Badge variant="secondary" className="text-xs font-semibold text-muted-foreground">

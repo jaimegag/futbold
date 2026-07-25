@@ -69,11 +69,13 @@ export function MatchScoreboard({
 
   return (
     <div className="rounded-lg border border-t-4 border-t-[#8b1c1c] bg-card px-4 py-6 sm:px-6">
-      <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-3 sm:gap-6">
+      {/* gap-x only (no row gap) so the badge row sits tight under the score; names
+          align INWARD toward the centered score and wrap in full (no truncation). */}
+      <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-x-3 sm:gap-x-6">
         <span
           data-testid="scoreboard-left-name"
           title={leftName}
-          className={`truncate text-sm font-bold sm:text-xl ${usLeft ? 'text-[#450a0a]' : 'text-foreground'}`}
+          className={`text-right text-sm font-bold break-words sm:text-xl ${usLeft ? 'text-[#450a0a]' : 'text-foreground'}`}
         >
           {leftName}
         </span>
@@ -85,13 +87,13 @@ export function MatchScoreboard({
         <span
           data-testid="scoreboard-right-name"
           title={rightName}
-          className={`truncate text-right text-sm font-bold sm:text-xl ${!usLeft ? 'text-[#450a0a]' : 'text-foreground'}`}
+          className={`text-left text-sm font-bold break-words sm:text-xl ${!usLeft ? 'text-[#450a0a]' : 'text-foreground'}`}
         >
           {rightName}
         </span>
 
         {showResultBadge && (
-          <div className="col-start-2 mt-2 flex justify-center">
+          <div className="col-start-2 mt-1.5 flex justify-center">
             {resultBadge(result)}
           </div>
         )}

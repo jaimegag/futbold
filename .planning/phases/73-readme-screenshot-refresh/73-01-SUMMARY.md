@@ -120,3 +120,12 @@ No blockers. `git status --porcelain backend/ frontend/ .github/` confirmed empt
 ---
 *Phase: 73-readme-screenshot-refresh*
 *Completed: 2026-07-25*
+
+## Self-Check: PASSED
+
+- FOUND: scripts/seed-demo.sql
+- FOUND: scripts/seed-demo.sh
+- FOUND: .planning/phases/73-readme-screenshot-refresh/73-01-SUMMARY.md
+- FOUND: a39df63 (Task 1 commit)
+- FOUND: 910f76d (Task 2 commit)
+- FOUND: 6898cab (SUMMARY commit)

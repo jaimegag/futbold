@@ -2,10 +2,10 @@
 gsd_state_version: 1.0
 milestone: v4.0
 milestone_name: Product Redesign — Roster, Positions & Match View
-status: ready_to_plan
-stopped_at: Phase 72 complete (2/2) — ready to discuss Phase 73
-last_updated: 2026-07-25T02:10:54.798Z
-last_activity: 2026-07-24
+status: planning
+stopped_at: Phase 73 context gathered
+last_updated: "2026-07-25T02:51:49.022Z"
+last_activity: 2026-07-25
 progress:
   total_phases: 5
   completed_phases: 3
@@ -73,9 +73,9 @@ Future requirements tracked but out of scope so far (carried in PROJECT.md → R
 
 ## Session Continuity
 
-Last session: 2026-07-25T02:10:54Z
-Stopped at: Phase 72 complete — verified + secured (threats_open:0) + nyquist-compliant + UAT passed; checkbox flipped. Ready to plan Phase 73.
-Resume file: None
+Last session: 2026-07-25T02:51:48.959Z
+Stopped at: Phase 73 context gathered
+Resume file: .planning/phases/73-readme-screenshot-refresh/73-CONTEXT.md
 
 ## Operator Next Steps
 

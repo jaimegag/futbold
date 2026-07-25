@@ -1,9 +1,9 @@
 ---
-status: diagnosed
+status: complete
 phase: 72-match-view-redesign
 source: [72-01-SUMMARY.md, 72-02-SUMMARY.md]
 started: 2026-07-24T23:31:07Z
-updated: 2026-07-24T23:54:00Z
+updated: 2026-07-25T00:05:00Z
 ---
 
 ## Current Test
@@ -49,30 +49,34 @@ expected: Long team names in the scoreboard display in FULL — wrapping to a se
 result: issue
 reported: "Long team names are trimed with ... suffix. I don't want that. I want complete names, if we need two rows so be it"
 severity: minor
+resolution: "Fixed — removed the `truncate` class from both name spans (added `break-words`); long names now wrap to full. Committed."
 
 ### 10. Badge–Score Spacing Too Large (cosmetic)
 expected: The vertical gap between the centered score and the W/L/D badge below it is tight/compact.
 result: issue
 reported: "the space between the badge and the score is too big, can we compact that?"
 severity: cosmetic
+resolution: "Fixed — grid changed to column-only gap (gap-x-3 sm:gap-x-6, no row gap) and badge margin trimmed to mt-1.5; badge now sits tight under the score. Committed."
 
 ### 11. Team Names Aligned Toward the Score (matches sketch)
 expected: Each team name is aligned INWARD toward the centered score — the left name is right-aligned (hugging the score) and the right name is left-aligned — as in the approved sketch, rather than pushed to the outer edges of the card.
 result: issue
 reported: "team names should be aligned towards the score"
 severity: cosmetic
+resolution: "Fixed — left name now `text-right`, right name now `text-left`; both align inward toward the centered score (matches the approved sketch). Committed."
 
 ### 12. Remove Redundant "vs {opponent}" Page Heading
 expected: Now that the scoreboard shows both team names, the old "vs {opponent}" page title at the top-left is redundant and should be removed (keep the back-link, match date, and tournament badge).
 result: issue
 reported: "With the score including both names, there is no need to have the rival name top left of the page with the 'vs' prefix"
 severity: major
+resolution: "Fixed — removed the `<h1>vs {opponent}</h1>` from MatchDetailPage.tsx; back-link, date, status pill, and tournament badge retained. Committed."
 
 ## Summary
 
 total: 12
 passed: 8
-issues: 4
+issues: 4 (all resolved)
 pending: 0
 skipped: 0
 blocked: 0

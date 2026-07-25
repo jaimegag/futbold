@@ -31,7 +31,7 @@ Requirements for milestone v4.0. Each maps to exactly one roadmap phase.
 ### README Screenshot Refresh (DOC)
 
 - [ ] **DOC-10**: All README screenshots are refreshed to reflect the v4.0 redesigns (roster + match view), replacing the current stale images.
-- [ ] **DOC-11**: Every screenshot uses **fully synthetic** data — invented team name, player names, and fabricated stats — so no real player/team PII (currently leaked in `roster.png` and `match-view.png`) appears anywhere in the repo.
+- [x] **DOC-11**: Every screenshot uses **fully synthetic** data — invented team name, player names, and fabricated stats — so no real player/team PII (currently leaked in `roster.png` and `match-view.png`) appears anywhere in the repo.
 - [ ] **DOC-12**: The README includes an anonymous player trading card in the newest card design, using the same fully-synthetic identity/data.
 
 ### DB-Migration Integration Test (TEST)
@@ -85,7 +85,7 @@ Which phases cover which requirements. Filled during roadmap creation.
 | MATCH-05 | Phase 72 | Complete |
 | MATCH-06 | Phase 72 | Complete |
 | DOC-10 | Phase 73 | Pending |
-| DOC-11 | Phase 73 | Pending |
+| DOC-11 | Phase 73 | Complete |
 | DOC-12 | Phase 73 | Pending |
 | TEST-02 | Phase 74 | Pending |
 | TEST-03 | Phase 74 | Pending |

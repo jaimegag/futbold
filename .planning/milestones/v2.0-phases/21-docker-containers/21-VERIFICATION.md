@@ -100,7 +100,7 @@ No TODO/FIXME/placeholder comments found in phase artifacts. No stub patterns fo
 The end-to-end browser verification was already completed as part of plan 02's blocking checkpoint task. The SUMMARY confirms:
 - User ran `docker compose up --build -d`
 - Login at http://localhost worked
-- Team name ("Riverbend FC") was confirmed in the JS bundle via `docker exec futbold-frontend-1 grep -r "Riverbend FC" /usr/share/nginx/html/assets/`
+- Team name ("My Team Name") was confirmed in the JS bundle via `docker exec futbold-frontend-1 grep -r "My Team Name" /usr/share/nginx/html/assets/`
 
 No additional human verification required — the checkpoint already served this purpose.
 

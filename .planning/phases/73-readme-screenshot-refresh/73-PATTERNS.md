@@ -356,7 +356,7 @@ VITE_CARD_TEMPLATE_URL=
 Current `.env.local` (must be swapped to fabricated values per D-06 before
 capture — do NOT commit real values, do NOT capture with them active):
 ```
-VITE_TEAM_NAME=Riverbend FC
+VITE_TEAM_NAME=My Team Name
 VITE_TEAM_LOGO_URL="https://res.cloudinary.com/.../hulogo_ozi2ak"
 VITE_CARD_TEMPLATE_URL="https://res.cloudinary.com/.../background-02_btl6kc.jpg"
 ```

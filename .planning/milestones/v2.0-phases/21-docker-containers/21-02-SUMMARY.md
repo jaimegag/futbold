@@ -111,7 +111,7 @@ completed: 2026-04-04
 - **Issue:** frontend/Dockerfile only accepted VITE_API_URL as a build arg. Team name and logo are Vite build-time vars baked into the JS bundle — without ARG/ENV declarations in the Dockerfile, the vars are ignored even if passed in docker-compose build args.
 - **Fix:** Added `ARG VITE_TEAM_NAME=""`, `ARG VITE_TEAM_LOGO_URL=""`, and their `ENV` counterparts to frontend/Dockerfile. Updated docker-compose.yml to pass `${VITE_TEAM_NAME:-}` and `${VITE_TEAM_LOGO_URL:-}` from root .env. Created root .env with actual values and .env.example documenting the vars.
 - **Files modified:** frontend/Dockerfile, docker-compose.yml, .env.example (created)
-- **Verification:** `docker exec futbold-frontend-1 grep -r "Riverbend FC" /usr/share/nginx/html/assets/` confirmed the team name is in the JS bundle after rebuild.
+- **Verification:** `docker exec futbold-frontend-1 grep -r "My Team Name" /usr/share/nginx/html/assets/` confirmed the team name is in the JS bundle after rebuild.
 - **Committed in:** `ac41036`
 
 ---

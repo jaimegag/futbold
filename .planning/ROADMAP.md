@@ -112,7 +112,7 @@
   3. The README includes an anonymous player trading card in the newest card design, using the same fully-synthetic identity/data.
 **Plans**: 3 plans
   - [x] 73-01-PLAN.md — Committed synthetic demo seed (`scripts/seed-demo.sql` + guarded `seed-demo.sh`) applied to a local `futbold_demo` database
-  - [ ] 73-02-PLAN.md — Recapture all four README screenshots from the demo stack at exact retina dimensions (includes the DOC-12 anonymous card)
+  - [x] 73-02-PLAN.md — Recapture all four README screenshots from the demo stack at exact retina dimensions (includes the DOC-12 anonymous card)
   - [ ] 73-03-PLAN.md — User pre-approval gate, PII/boundary sweep, replace-forward commit and demo-stack teardown
 
 ### Phase 74: DB-Migration Ephemeral-Postgres Test
@@ -565,7 +565,7 @@ See `.planning/milestones/v3.5-ROADMAP.md` for full phase details.
 | 70 — Position Model | 5/5 | Complete    | 2026-07-19 |
 | 71 — Roster Redesign | 3/3 | Complete   | 2026-07-22 |
 | 72 — Match-View Redesign | 2/2 | Complete    | 2026-07-25 |
-| 73 — README Screenshot Refresh | 1/3 | In Progress|  |
+| 73 — README Screenshot Refresh | 2/3 | In Progress|  |
 | 74 — DB-Migration Ephemeral-Postgres Test | 0/TBD | Not started | - |
 
 ## Backlog

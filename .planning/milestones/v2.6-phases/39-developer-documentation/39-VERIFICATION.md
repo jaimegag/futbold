@@ -56,7 +56,7 @@ gaps:
 | `README.md` | Root onboarding doc with Configuration, fixed Run Locally, Deploy to GCP section | VERIFIED | All sections present and correct |
 | `frontend/README.md` | Frontend env var reference (Railway + GCR tables + Development) | VERIFIED | Fully replaced, all required content present |
 | `backend/README.md` | Backend env var reference + GCP Cloud Run runbook | VERIFIED | New file, all required content present |
-| `.env` (root) | Should NOT exist | FAILED | File exists with VITE_TEAM_NAME=Riverbend FC and VITE_TEAM_LOGO_URL=/logo.jpeg |
+| `.env` (root) | Should NOT exist | FAILED | File exists with VITE_TEAM_NAME=My Team Name and VITE_TEAM_LOGO_URL=/logo.jpeg |
 
 ### Key Link Verification
 
@@ -100,7 +100,7 @@ None — all deliverables are documentation files verifiable by content inspecti
 
 **1 gap blocking full goal achievement:**
 
-**Root `.env` file exists.** Plan 01 Task 3 was to delete the root `.env` file. The SUMMARY stated: "Root `.env` was already absent (gitignored, never tracked)." This claim is false — the file exists on disk with `VITE_TEAM_NAME=Riverbend FC` and `VITE_TEAM_LOGO_URL=/logo.jpeg`. It is gitignored, so it is not tracked in git and will not affect other developers' clones. However:
+**Root `.env` file exists.** Plan 01 Task 3 was to delete the root `.env` file. The SUMMARY stated: "Root `.env` was already absent (gitignored, never tracked)." This claim is false — the file exists on disk with `VITE_TEAM_NAME=My Team Name` and `VITE_TEAM_LOGO_URL=/logo.jpeg`. It is gitignored, so it is not tracked in git and will not affect other developers' clones. However:
 
 - The Plan 01 must_have truth explicitly states "Root .env file no longer exists in the repository"
 - The acceptance criteria states "`test -f .env` returns 1"

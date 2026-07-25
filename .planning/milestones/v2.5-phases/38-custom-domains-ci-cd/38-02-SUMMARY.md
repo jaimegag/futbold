@@ -25,13 +25,13 @@ Key properties:
 Added `--service-account="${RUNTIME_SA}"` to the frontend deploy for consistency with the workflow.
 
 ## Deviations from Plan
-1. **`--build-arg` quoting**: Values needed double-quotes (`"${{ vars.VITE_TEAM_NAME }}"`) to handle spaces in "Riverbend FC" — without quotes the shell split the value and dropped `frontend/` as the build context.
+1. **`--build-arg` quoting**: Values needed double-quotes (`"${{ vars.VITE_TEAM_NAME }}"`) to handle spaces in "My Team Name" — without quotes the shell split the value and dropped `frontend/` as the build context.
 2. **`futbold-deployer` missing `serviceAccountUser` on `futbold-runtime`**: The bootstrap script never granted this binding. Added via `gcloud iam service-accounts add-iam-policy-binding`.
 3. **Frontend needed `--service-account`**: The deployer SA only has `actAs` on `futbold-runtime`, not on the default Compute Engine SA that Cloud Run would use when `--service-account` is omitted. Added to both workflow and `deploy-cloudrun.sh`.
 
 ## One-Time Setup Applied
 - `GCP_PROJECT_NUMBER` repository secret: `000000000000`
-- `VITE_TEAM_NAME` repository variable: `Riverbend FC`
+- `VITE_TEAM_NAME` repository variable: `My Team Name`
 - `VITE_TEAM_LOGO_URL` repository variable: `/logo.jpeg`
 - IAM binding: `futbold-deployer` → `roles/iam.serviceAccountUser` on `futbold-runtime`
 

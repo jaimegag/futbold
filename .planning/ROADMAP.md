@@ -110,7 +110,10 @@
   1. All README screenshots (roster, match view, and any others currently committed) are recaptured against the shipped v4.0 UI, replacing the stale images.
   2. Every screenshot uses fully synthetic data (invented team name, player names, fabricated stats) — no real player/team PII remains anywhere in the repo, closing the existing leak in `roster.png` and `match-view.png`.
   3. The README includes an anonymous player trading card in the newest card design, using the same fully-synthetic identity/data.
-**Plans**: TBD
+**Plans**: 3 plans
+  - [ ] 73-01-PLAN.md — Committed synthetic demo seed (`scripts/seed-demo.sql` + guarded `seed-demo.sh`) applied to a local `futbold_demo` database
+  - [ ] 73-02-PLAN.md — Recapture all four README screenshots from the demo stack at exact retina dimensions (includes the DOC-12 anonymous card)
+  - [ ] 73-03-PLAN.md — User pre-approval gate, PII/boundary sweep, replace-forward commit and demo-stack teardown
 
 ### Phase 74: DB-Migration Ephemeral-Postgres Test
 **Goal**: The DB-migration bash scripts are integration-tested end-to-end against a safe, ephemeral database, closing the carried-forward v3.6 debt item.

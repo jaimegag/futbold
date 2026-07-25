@@ -42,7 +42,7 @@
 **Milestone Goal:** Return to product/UI work after three ops milestones — redesign the roster and match-view experiences, rework position labels to reflect real on-pitch data, and support the team's 7v7 → 9v9 transition. Phase numbering continues from 69 (does not reset).
 
 - [x] **Phase 70: Position Model** — Centralize the position vocabulary, add LWB/RWB + `tournaments.squad_size` (V13), and derive/display preferred-vs-actual position on the roster and player detail page — 5 plans ✓ 2026-07-19
-- [ ] **Phase 71: Roster Redesign** — Sketch-first visual + structural redesign of `/players`, preserving table behaviors and surfacing Phase 70's position info without merging into `/cards`
+- [x] **Phase 71: Roster Redesign** — Sketch-first visual + structural redesign of `/players`, preserving table behaviors and surfacing Phase 70's position info without merging into `/cards` — 3 plans ✓ 2026-07-22
 - [x] **Phase 72: Match-View Redesign** — Extract a centered-score `MatchScoreboard` component, relocate (not remove) match status, keep Squad/Events/Stats untouched and the header mobile-responsive — 2 plans ✓ 2026-07-25
 - [ ] **Phase 73: README Screenshot Refresh** — Recapture all README screenshots against fully synthetic data (fixing a real PII leak), including an anonymous card in the newest design
 - [ ] **Phase 74: DB-Migration Ephemeral-Postgres Test** — Bash integration tests against an ephemeral `postgres:16` on a distinct port, wired into CI (independent track — carried forward from v3.6)

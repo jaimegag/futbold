@@ -43,7 +43,7 @@
 
 - [x] **Phase 70: Position Model** — Centralize the position vocabulary, add LWB/RWB + `tournaments.squad_size` (V13), and derive/display preferred-vs-actual position on the roster and player detail page — 5 plans ✓ 2026-07-19
 - [ ] **Phase 71: Roster Redesign** — Sketch-first visual + structural redesign of `/players`, preserving table behaviors and surfacing Phase 70's position info without merging into `/cards`
-- [ ] **Phase 72: Match-View Redesign** — Extract a centered-score `MatchScoreboard` component, relocate (not remove) match status, keep Squad/Events/Stats untouched and the header mobile-responsive
+- [x] **Phase 72: Match-View Redesign** — Extract a centered-score `MatchScoreboard` component, relocate (not remove) match status, keep Squad/Events/Stats untouched and the header mobile-responsive — 2 plans ✓ 2026-07-25
 - [ ] **Phase 73: README Screenshot Refresh** — Recapture all README screenshots against fully synthetic data (fixing a real PII leak), including an anonymous card in the newest design
 - [ ] **Phase 74: DB-Migration Ephemeral-Postgres Test** — Bash integration tests against an ephemeral `postgres:16` on a distinct port, wired into CI (independent track — carried forward from v3.6)
 
@@ -561,7 +561,7 @@ See `.planning/milestones/v3.5-ROADMAP.md` for full phase details.
 | 69 — UAT Debt Closure | 1/1 | Complete    | 2026-07-15 |
 | 70 — Position Model | 5/5 | Complete    | 2026-07-19 |
 | 71 — Roster Redesign | 3/3 | Complete   | 2026-07-22 |
-| 72 — Match-View Redesign | 2/2 | Complete   | 2026-07-24 |
+| 72 — Match-View Redesign | 2/2 | Complete    | 2026-07-25 |
 | 73 — README Screenshot Refresh | 0/TBD | Not started | - |
 | 74 — DB-Migration Ephemeral-Postgres Test | 0/TBD | Not started | - |
 

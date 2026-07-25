@@ -1,9 +1,9 @@
 ---
-status: complete
+status: diagnosed
 phase: 72-match-view-redesign
 source: [72-01-SUMMARY.md, 72-02-SUMMARY.md]
 started: 2026-07-24T23:31:07Z
-updated: 2026-07-24T23:52:00Z
+updated: 2026-07-24T23:54:00Z
 ---
 
 ## Current Test
@@ -84,33 +84,45 @@ blocked: 0
   reason: "User reported: Long team names are trimed with ... suffix. I don't want that. I want complete names, if we need two rows so be it"
   severity: minor
   test: 9
-  root_cause: ""     # Filled by diagnosis
-  artifacts: []      # Filled by diagnosis
-  missing: []        # Filled by diagnosis
+  root_cause: "The team-name <span>s in MatchScoreboard.tsx carry the Tailwind `truncate` utility (overflow:hidden + text-overflow:ellipsis + white-space:nowrap), which clips long names to one line with an ellipsis."
+  artifacts:
+    - path: "frontend/src/features/match/MatchScoreboard.tsx"
+      issue: "left-name span (~L73-79) and right-name span (~L85-91) both use `truncate`"
+  missing:
+    - "Remove `truncate` from both name spans so names wrap to multiple lines (keep the `title` attr for hover); score stays centered via the grid."
 
 - truth: "The vertical gap between the centered score and the W/L/D badge is tight/compact"
   status: failed
   reason: "User reported: the space between the badge and the score is too big, can we compact that?"
   severity: cosmetic
   test: 10
-  root_cause: ""     # Filled by diagnosis
-  artifacts: []      # Filled by diagnosis
-  missing: []        # Filled by diagnosis
+  root_cause: "The scoreboard grid uses a uniform `gap-3 sm:gap-6`, which also applies as the ROW gap between the score row and the implicit badge row (col-start-2). Combined with the badge's own `mt-2`, the badge sits ~24px + 8px below the score."
+  artifacts:
+    - path: "frontend/src/features/match/MatchScoreboard.tsx"
+      issue: "grid at ~L72 uses uniform gap; badge wrapper at ~L94 adds mt-2"
+  missing:
+    - "Split the grid gaps to column-only (e.g. `gap-x-3 sm:gap-x-6` with a small/zero `gap-y`) and/or reduce the badge wrapper's top margin so the badge sits tight under the score."
 
 - truth: "Each scoreboard team name is aligned inward toward the centered score (left name right-aligned, right name left-aligned), matching the approved sketch"
   status: failed
   reason: "User reported: team names should be aligned towards the score"
   severity: cosmetic
   test: 11
-  root_cause: ""     # Filled by diagnosis
-  artifacts: []      # Filled by diagnosis
-  missing: []        # Filled by diagnosis
+  root_cause: "The left-name span has no horizontal alignment (defaults to left-align → hugs the card's left edge) and the right-name span uses `text-right` (hugs the right edge). This pushes names to the OUTER edges — the inverse of the approved sketch (.team.left{text-align:right}/.team.right{text-align:left})."
+  artifacts:
+    - path: "frontend/src/features/match/MatchScoreboard.tsx"
+      issue: "left-name span lacks text-right; right-name span uses text-right"
+  missing:
+    - "Set the left-name span to `text-right` and the right-name span to `text-left` so both names align inward toward the centered score."
 
 - truth: "The redundant 'vs {opponent}' page heading is removed now that the scoreboard shows both team names (back-link, date, tournament badge kept)"
   status: failed
   reason: "User reported: With the score including both names, there is no need to have the rival name top left of the page with the 'vs' prefix"
   severity: major
   test: 12
-  root_cause: ""     # Filled by diagnosis
-  artifacts: []      # Filled by diagnosis
-  missing: []        # Filled by diagnosis
+  root_cause: "MatchDetailPage.tsx:203 still renders the pre-redesign `<h1>vs {match.opponent}</h1>`. The new MatchScoreboard already shows both team names, so this heading is now redundant."
+  artifacts:
+    - path: "frontend/src/features/match/MatchDetailPage.tsx"
+      issue: "line 203: `<h1 className=\"text-2xl font-bold\">vs {match.opponent}</h1>`"
+  missing:
+    - "Remove the `vs {opponent}` <h1> (keep the back-link, the match date, the status pill, and the tournament badge). Verify the surrounding flex layout still looks right without the heading."

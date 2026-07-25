@@ -30,6 +30,10 @@ Thumbs.db
 # Local-only files (data seeds, scripts not for repo)
 local/
 
+# Stray agent scratch dirs — agents should use local/ or their session temp dir,
+# but ignore this so an abandoned buffer can never be committed by accident.
+scratchpad/
+
 # Railway/Postgres data exports (contain live data — never commit)
 railway-export-*.sql
 

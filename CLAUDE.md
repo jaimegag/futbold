@@ -27,6 +27,26 @@ Frontend features live in `frontend/src/features/<feature>/`.
 - Settings only load if `.claude/` was watched at session start, so after first creating the file, **restart Claude Code or open `/permissions`** to activate it.
 - If write denials persist *after* a restart, it's the OS Bash sandbox (not approvals) — add `"sandbox": { "enabled": false }` to the same file.
 
+### Temp / scratch files — never in the repo root
+
+**Agents and subagents MUST NOT create scratch files or scratch directories inside the repo.**
+This includes intermediate buffers for editing `.planning/ROADMAP.md`, generated patches, probe
+scripts, logs, and captured images.
+
+Write scratch to one of these instead:
+1. **The session scratchpad** (preferred) — the absolute path given in your system prompt under
+   "Scratchpad Directory" (`/private/tmp/claude-501/<project>/<session>/scratchpad`). It is
+   session-scoped and outside the repo, so it can never be committed or collide with another run.
+2. **`local/`** — already gitignored ("Local-only files") for scratch that must live beside the repo.
+
+Do NOT create `scratchpad/` at the repo root. It is gitignored as a safety net, but a gitignored
+stray directory still accumulates silently and gets mistaken for deletable junk. This has recurred
+four times (Jul 2 / 8 / 13 / 22) — each time a subagent wrote a `roadmap-*.txt` buffer there and
+never cleaned up.
+
+**Clean up after yourself:** delete scratch files you created when the task finishes. Only ever
+`rm` a path you created in this session — never a pre-existing directory you did not write.
+
 ## Canonical CRUD Pattern
 
 Every CRUD feature follows this pattern — do not deviate:

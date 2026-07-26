@@ -4,14 +4,14 @@ milestone: v4.0
 milestone_name: Product Redesign — Roster, Positions & Match View
 status: executing
 stopped_at: Phase 74 context gathered
-last_updated: "2026-07-26T05:15:51.213Z"
-last_activity: 2026-07-26 -- Phase 74 Plan 01 complete (shared assert-helper library + DB-migration fixture)
+last_updated: "2026-07-26T05:20:41.754Z"
+last_activity: 2026-07-26 -- Phase 74 Plan 02 complete (Test Coverage docs in DB-MIGRATION.md + CLAUDE.md)
 progress:
   total_phases: 5
   completed_phases: 4
   total_plans: 18
-  completed_plans: 14
-  percent: 78
+  completed_plans: 15
+  percent: 80
 ---
 
 # Project State: Futbold
@@ -28,9 +28,9 @@ See: .planning/PROJECT.md (updated 2026-07-25 after Phase 72)
 ## Current Position
 
 Phase: 74 (DB-Migration Ephemeral-Postgres Test) — EXECUTING
-Plan: 2 of 5
-Status: Executing Phase 74
-Last activity: 2026-07-26 -- Phase 74 Plan 01 complete (shared assert-helper library + DB-migration fixture)
+Plan: 3 of 5
+Status: Ready to execute
+Last activity: 2026-07-26 -- Phase 74 Plan 02 complete (Test Coverage docs in DB-MIGRATION.md + CLAUDE.md)
 
 ## Deferred Items
 
@@ -73,7 +73,7 @@ Future requirements tracked but out of scope so far (carried in PROJECT.md → R
 
 ## Session Continuity
 
-Last session: 2026-07-26T05:15:00.623Z
+Last session: 2026-07-26T05:19:58.110Z
 Stopped at: Phase 74 context gathered
 Resume file: None
 
@@ -92,5 +92,6 @@ Resume file: None
 - Plan 72-01 (scoreboard sketch-first gate) is complete — `APPROVED-SKETCH.md` recorded as the binding design contract for 72-02.
 - Plan 72-02 (MatchScoreboard component + MatchDetailPage integration) is complete and verified (`npm run lint && npm run test && npm run build` green, 178/178 tests). MATCH-04/05/06 now fully closed: centered scoreboard with orientation flip replaces the old Result section, a read-only status pill is visible to all viewers, the manager status Select is reduced to Scheduled/Completed with graceful legacy-CANCELLED rendering, and SquadPicker/PlayerStatsTable/Squad/Events/Stats no-regress reads confirmed. Phase 72 (match-view-redesign) is fully implemented across both plans.
 - **Phase 72 CLOSED 2026-07-25** — verified 10/10 must-haves; UAT complete (8/8 core passed + 4 change-requests fixed & re-verified: full team names/no-truncate, compact badge spacing, inward name alignment, removed redundant `vs {opponent}` heading); secured (8 threats, `threats_open:0`); nyquist-compliant (added `MatchDetailPage.test.tsx` — status-pill relocation, reduced Select/legacy CANCELLED, `matchStatus` passthrough; MATCH-06 mobile-responsive is manual-only). ROADMAP checkbox flipped, STATE advanced to Phase 73.
+- Plan 74-02 (Test Coverage documentation, wave 1, independent of 74-01/03/04) is complete: `docs/DB-MIGRATION.md` gained a `## Test Coverage` section (D-02's honest gap — Railway export/import + local import directly machine-verified; Cloud SQL pair covered only indirectly via the identical TRUNCATE/type-to-confirm/psql-f body; `cloud-sql-proxy` lifecycle manually verified only), and `CLAUDE.md`'s Testing & Verification section gained the `bash scripts/__tests__/db-migration.integration.test.sh` command with its Docker/psql/pg_dump prerequisites, SKIPPED-locally/hard-fail-in-CI semantics, and `test-scripts` CI job name. TEST-02 closed. Docs-only — zero script files touched.
 
 </content>

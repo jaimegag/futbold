@@ -245,6 +245,135 @@ assert_ephemeral_target "${TARGET_URL}"
 echo "  PASS: assert_ephemeral_target reached target (masked: $(mask_url "${TARGET_URL}"))"
 PASS_COUNT=$((PASS_COUNT + 1))
 
+# ── Plan 74-04 local helpers ──────────────────────────────────────────────────────
+# Not added to _helpers.sh — this plan's declared files_modified is limited to
+# this integration test file (see 74-04-PLAN.md frontmatter).
+
+# assert_not_grep label pattern file — the inverse of assert_grep, needed to prove
+# the exporter's --exclude-table=flyway_schema_history flag actually did something.
+assert_not_grep() {
+  local label="$1" pattern="$2" file="$3"
+  if grep -qF "${pattern}" "${file}"; then
+    echo "  FAIL: ${label}"
+    echo "        pattern unexpectedly found: ${pattern}"
+    FAIL_COUNT=$((FAIL_COUNT + 1))
+  else
+    echo "  PASS: ${label}"
+    PASS_COUNT=$((PASS_COUNT + 1))
+  fi
+}
+
+# assert_nonzero_exit label rc — for guard-abort cases where the value under test
+# is an already-captured exit code, not a command to invoke (assert_exit_code from
+# _helpers.sh runs the command itself, which would re-trigger a destructive op).
+assert_nonzero_exit() {
+  local label="$1" rc="$2"
+  if [[ "${rc}" -ne 0 ]]; then
+    echo "  PASS: ${label}"
+    PASS_COUNT=$((PASS_COUNT + 1))
+  else
+    echo "  FAIL: ${label} — expected non-zero exit, got 0"
+    FAIL_COUNT=$((FAIL_COUNT + 1))
+  fi
+}
+
+# derive_target_db url — mirrors db-import-railway.sh's own TARGET_DB derivation
+# (path segment after the last '/', minus any '?query' suffix) exactly, so the
+# test types whatever the importer itself would compute rather than a hardcoded
+# literal — if the importer's derivation ever changes, this test breaks instead
+# of silently diverging (74-04-PLAN.md Task 1 action).
+derive_target_db() {
+  printf '%s' "$1" | sed -E 's#.*/([^/?]+)(\?.*)?$#\1#'
+}
+
+# ══════════════════════════════════════════════════════════════════════════════
+# Plan 74-04 Task 1 — export from source, import into the differently-named
+# target, assert data fidelity (D-01, D-03.1, D-03.4)
+# ══════════════════════════════════════════════════════════════════════════════
+
+echo ""
+echo "[SC-1] Exporting from source via the real, unmodified db-export-railway.sh..."
+assert_ephemeral_target "${SOURCE_URL}"
+
+EXPORT_RC=0
+( cd "${WORKDIR}" && env RAILWAY_DATABASE_URL="${SOURCE_URL}" bash "${SUBJECT_EXPORT}" >/dev/null 2>&1 ) || EXPORT_RC=$?
+assert_eq "[SC-1] db-export-railway.sh exits 0 from source" "0" "${EXPORT_RC}"
+
+shopt -s nullglob
+DUMP_MATCHES=("${WORKDIR}"/railway-export-*.sql)
+shopt -u nullglob
+assert_eq "[SC-1] exactly one railway-export-*.sql produced in workdir" "1" "${#DUMP_MATCHES[@]}"
+DUMP_FILE="${DUMP_MATCHES[0]:-${WORKDIR}/railway-export-MISSING.sql}"
+
+assert_file_exists "[SC-1] dump file exists" "${DUMP_FILE}"
+if [[ -s "${DUMP_FILE}" ]]; then
+  echo "  PASS: [SC-1] dump file is non-empty"
+  PASS_COUNT=$((PASS_COUNT + 1))
+else
+  echo "  FAIL: [SC-1] dump file is empty: ${DUMP_FILE}"
+  FAIL_COUNT=$((FAIL_COUNT + 1))
+fi
+assert_grep "[SC-1] dump contains a players data section" "Data for Name: players" "${DUMP_FILE}"
+assert_not_grep "[SC-1] dump contains no flyway_schema_history data section (--exclude-table proved)" \
+  "Data for Name: flyway_schema_history" "${DUMP_FILE}"
+
+echo ""
+echo "[SC-1] Overwrite guard: re-running db-export-railway.sh in the same workdir..."
+EXPORT_RC2=0
+( cd "${WORKDIR}" && env RAILWAY_DATABASE_URL="${SOURCE_URL}" bash "${SUBJECT_EXPORT}" >/dev/null 2>&1 ) || EXPORT_RC2=$?
+assert_nonzero_exit "[SC-1] second export in same workdir exits non-zero (overwrite guard)" "${EXPORT_RC2}"
+
+shopt -s nullglob
+DUMP_MATCHES_AFTER=("${WORKDIR}"/railway-export-*.sql)
+shopt -u nullglob
+assert_eq "[SC-1] exactly one railway-export-*.sql remains after overwrite-guard run" "1" "${#DUMP_MATCHES_AFTER[@]}"
+
+echo ""
+echo "[D-03.4] Importing the source dump into the differently-named target via the real, unmodified db-import-railway.sh..."
+assert_ephemeral_target "${TARGET_URL}"
+TYPED_TARGET_DB="$(derive_target_db "${TARGET_URL}")"
+
+IMPORT_RC=0
+printf 'y\n%s\n' "${TYPED_TARGET_DB}" \
+  | env RAILWAY_DATABASE_URL="${TARGET_URL}" bash "${SUBJECT_IMPORT_RAILWAY}" "${DUMP_FILE}" >/dev/null 2>&1 \
+  || IMPORT_RC=$?
+assert_eq "[D-03.4] db-import-railway.sh exits 0 importing dump into differently-named target" "0" "${IMPORT_RC}"
+
+echo ""
+echo "[D-03.1] Data-fidelity assertions on the target after import..."
+assert_row_count "[D-03.1] target players = 3" "players" "3" "${TARGET_URL}"
+assert_row_count "[D-03.1] target tournaments = 1" "tournaments" "1" "${TARGET_URL}"
+assert_row_count "[D-03.1] target matches = 2" "matches" "2" "${TARGET_URL}"
+assert_row_count "[D-03.1] target match_squads = 4" "match_squads" "4" "${TARGET_URL}"
+assert_row_count "[D-03.1] target player_positions = 4" "player_positions" "4" "${TARGET_URL}"
+assert_row_count "[D-03.1] target player_match_stats = 3" "player_match_stats" "3" "${TARGET_URL}"
+assert_row_count "[D-03.1] target player_match_position_minutes = 3" "player_match_position_minutes" "3" "${TARGET_URL}"
+
+assert_field_equals "[D-03.1] target players.name id=1 is Ada Fixture" \
+  "SELECT name FROM players WHERE id = 1;" "Ada Fixture" "${TARGET_URL}"
+assert_field_equals "[D-03.1] target players.jersey_number id=1 is 7" \
+  "SELECT jersey_number FROM players WHERE id = 1;" "7" "${TARGET_URL}"
+assert_field_equals "[D-03.1] target players.active id=3 is f" \
+  "SELECT active FROM players WHERE id = 3;" "f" "${TARGET_URL}"
+assert_field_equals "[D-03.1] target matches.goals_for id=1 is 3" \
+  "SELECT goals_for FROM matches WHERE id = 1;" "3" "${TARGET_URL}"
+assert_field_equals "[D-03.1] target matches.goals_against id=1 is 1" \
+  "SELECT goals_against FROM matches WHERE id = 1;" "1" "${TARGET_URL}"
+assert_field_equals "[D-03.1] target matches.opponent id=2 is Fixture United" \
+  "SELECT opponent FROM matches WHERE id = 2;" "Fixture United" "${TARGET_URL}"
+assert_field_equals "[D-03.1] target player_match_stats.goals id=1 is 2" \
+  "SELECT goals FROM player_match_stats WHERE id = 1;" "2" "${TARGET_URL}"
+assert_field_equals "[D-03.1] target player_match_stats.assists id=1 is 1" \
+  "SELECT assists FROM player_match_stats WHERE id = 1;" "1" "${TARGET_URL}"
+assert_field_equals "[D-03.1] target player_match_stats.source id=3 is CSV_IMPORT" \
+  "SELECT source FROM player_match_stats WHERE id = 3;" "CSV_IMPORT" "${TARGET_URL}"
+assert_field_equals "[D-03.1] target tournaments.squad_size id=1 is 9" \
+  "SELECT squad_size FROM tournaments WHERE id = 1;" "9" "${TARGET_URL}"
+
+SOURCE_PLAYERS_SEQ="$(psql "${SOURCE_URL}" -t -A -c "SELECT last_value FROM players_id_seq;" 2>/dev/null || echo "<psql-error>")"
+assert_field_equals "[D-03.1] target players_id_seq.last_value equals source (${SOURCE_PLAYERS_SEQ})" \
+  "SELECT last_value FROM players_id_seq;" "${SOURCE_PLAYERS_SEQ}" "${TARGET_URL}"
+
 print_results
 if [[ "${FAIL_COUNT}" -gt 0 ]]; then
   exit 1

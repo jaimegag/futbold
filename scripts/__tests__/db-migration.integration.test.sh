@@ -179,7 +179,13 @@ done
 # Queries the LIVE connection (never parses the URL string). Requires ALL of:
 #  - the marker comment stamped above is present on current_database()
 #  - current_database() is one of our two known databases
-#  - inet_server_addr() is NULL (unix socket) or within 127.0.0.0/8 or ::1
+#  - inet_server_addr() is NULL (unix socket), within 127.0.0.0/8 or ::1, or within
+#    ${NETWORK_SUBNET} — this run's OWN randomly-assigned private-network subnet.
+#    The subnet clause is required, not a loosening: Docker NATs the forwarded port,
+#    so the containerized server observes the connecting socket on its bridge subnet
+#    and never on loopback. The marker is what makes forgery impossible — it is set
+#    by this run and is NOT carried by `pg_dump --data-only`, so it cannot appear on
+#    a real dev/prod database.
 # On any failure: print what was actually reached (masked, never raw) and exit 1 —
 # a hard abort of the whole test, not a counted FAIL.
 assert_ephemeral_target() {

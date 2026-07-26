@@ -11,7 +11,8 @@
     "plan_check": true,
     "verifier": true,
     "_auto_chain_active": false,
-    "nyquist_validation": true
+    "nyquist_validation": true,
+    "use_worktrees": false
   },
   "granularity": "coarse",
   "git": {

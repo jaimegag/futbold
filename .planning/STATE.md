@@ -3,14 +3,14 @@ gsd_state_version: 1.0
 milestone: v4.0
 milestone_name: Product Redesign — Roster, Positions & Match View
 status: executing
-stopped_at: Phase 74 context gathered
-last_updated: "2026-07-26T05:20:41.754Z"
-last_activity: 2026-07-26 -- Phase 74 Plan 02 complete (Test Coverage docs in DB-MIGRATION.md + CLAUDE.md)
+stopped_at: Completed 74-03-PLAN.md (ephemeral-postgres harness)
+last_updated: "2026-07-26T05:31:26.205Z"
+last_activity: 2026-07-26
 progress:
   total_phases: 5
   completed_phases: 4
   total_plans: 18
-  completed_plans: 15
+  completed_plans: 16
   percent: 80
 ---
 
@@ -28,9 +28,9 @@ See: .planning/PROJECT.md (updated 2026-07-25 after Phase 72)
 ## Current Position
 
 Phase: 74 (DB-Migration Ephemeral-Postgres Test) — EXECUTING
-Plan: 3 of 5
+Plan: 4 of 5
 Status: Ready to execute
-Last activity: 2026-07-26 -- Phase 74 Plan 02 complete (Test Coverage docs in DB-MIGRATION.md + CLAUDE.md)
+Last activity: 2026-07-26
 
 ## Deferred Items
 
@@ -73,8 +73,8 @@ Future requirements tracked but out of scope so far (carried in PROJECT.md → R
 
 ## Session Continuity
 
-Last session: 2026-07-26T05:19:58.110Z
-Stopped at: Phase 74 context gathered
+Last session: 2026-07-26T05:31:26.197Z
+Stopped at: Completed 74-03-PLAN.md (ephemeral-postgres harness)
 Resume file: None
 
 ## Operator Next Steps
@@ -92,6 +92,7 @@ Resume file: None
 - Plan 72-01 (scoreboard sketch-first gate) is complete — `APPROVED-SKETCH.md` recorded as the binding design contract for 72-02.
 - Plan 72-02 (MatchScoreboard component + MatchDetailPage integration) is complete and verified (`npm run lint && npm run test && npm run build` green, 178/178 tests). MATCH-04/05/06 now fully closed: centered scoreboard with orientation flip replaces the old Result section, a read-only status pill is visible to all viewers, the manager status Select is reduced to Scheduled/Completed with graceful legacy-CANCELLED rendering, and SquadPicker/PlayerStatsTable/Squad/Events/Stats no-regress reads confirmed. Phase 72 (match-view-redesign) is fully implemented across both plans.
 - **Phase 72 CLOSED 2026-07-25** — verified 10/10 must-haves; UAT complete (8/8 core passed + 4 change-requests fixed & re-verified: full team names/no-truncate, compact badge spacing, inward name alignment, removed redundant `vs {opponent}` heading); secured (8 threats, `threats_open:0`); nyquist-compliant (added `MatchDetailPage.test.tsx` — status-pill relocation, reduced Select/legacy CANCELLED, `matchStatus` passthrough; MATCH-06 mobile-responsive is manual-only). ROADMAP checkbox flipped, STATE advanced to Phase 73.
-- Plan 74-02 (Test Coverage documentation, wave 1, independent of 74-01/03/04) is complete: `docs/DB-MIGRATION.md` gained a `## Test Coverage` section (D-02's honest gap — Railway export/import + local import directly machine-verified; Cloud SQL pair covered only indirectly via the identical TRUNCATE/type-to-confirm/psql-f body; `cloud-sql-proxy` lifecycle manually verified only), and `CLAUDE.md`'s Testing & Verification section gained the `bash scripts/__tests__/db-migration.integration.test.sh` command with its Docker/psql/pg_dump prerequisites, SKIPPED-locally/hard-fail-in-CI semantics, and `test-scripts` CI job name. TEST-02 closed. Docs-only — zero script files touched.
+- Plan 74-02 (Test Coverage documentation, wave 1, independent of 74-01/03/04) is complete: `docs/DB-MIGRATION.md` gained a `## Test Coverage` section (D-02's honest gap — Railway export/import + local import directly machine-verified; Cloud SQL pair covered only indirectly via the identical TRUNCATE/type-to-confirm/psql-f body; `cloud-sql-proxy` lifecycle manually verified only), and `CLAUDE.md`'s Testing & Verification section gained the `bash scripts/__tests__/db-migration.integration.test.sh` command with its Docker/psql/pg_dump prerequisites, SKIPPED-locally/hard-fail-in-CI semantics, and `test-scripts` CI job name. Docs-only — zero script files touched. (Note: TEST-02 itself is intentionally left Pending in REQUIREMENTS.md until the full integration test exists and exercises the scripts end-to-end in 74-04 — see the `fix(74): revert premature TEST-02 completion` commit.)
+- Plan 74-03 (ephemeral-postgres harness, wave 2, depends on 74-01) is complete and verified end-to-end: `scripts/__tests__/db-migration.integration.test.sh` stands up a throwaway `postgres:16` container on fixed port 55432 with a private docker network and EXIT/INT/TERM trap, Flyway-migrates two independently-named databases (`futbold_migr_source`/`futbold_migr_target`) via the `flyway/flyway` image over container-name DNS, stamps both with an ephemeral marker, loads the Plan 74-01 fixture, and reports `Results: 13 passed, 0 failed`. Fixed a bug in the `assert_ephemeral_target` guard's network-address check (Docker NATs port-forwarded connections, so the containerized Postgres server sees the connecting socket on its own bridge-network subnet, never 127.0.0.1) by additionally accepting that per-run-random subnet — verified via a disposable scratch copy that the guard still hard-aborts against the unmarked `postgres` maintenance database. Both pre-existing bash tests remain green; all `scripts/db-*.sh` files and `backend/pom.xml` remain byte-for-byte unmodified. TEST-02 remains Pending — plan 74-04 wires the real destructive export/import scenario onto this harness and closes it.
 
 </content>

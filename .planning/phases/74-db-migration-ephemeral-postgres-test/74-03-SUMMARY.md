@@ -111,3 +111,11 @@ None - no external service configuration required.
 ---
 *Phase: 74-db-migration-ephemeral-postgres-test*
 *Completed: 2026-07-26*
+
+## Self-Check: PASSED
+
+- FOUND: scripts/__tests__/db-migration.integration.test.sh
+- FOUND: .planning/phases/74-db-migration-ephemeral-postgres-test/74-03-SUMMARY.md
+- FOUND commit: be456d8
+- FOUND commit: 8407557
+- FOUND commit: b2c29b3

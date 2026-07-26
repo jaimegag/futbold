@@ -155,7 +155,7 @@ Plans:
 
 **Wave 2** *(blocked on Wave 1 completion)*
 
-- [ ] 74-03-PLAN.md — Ephemeral-Postgres harness: preflight, container lifecycle on port 55432, two Flyway-migrated DBs, marker-based target guard (D-04, D-06, D-07, D-09, D-10)
+- [x] 74-03-PLAN.md — Ephemeral-Postgres harness: preflight, container lifecycle on port 55432, two Flyway-migrated DBs, marker-based target guard (D-04, D-06, D-07, D-09, D-10)
 
 **Wave 3** *(blocked on Wave 2 completion)*
 
@@ -606,7 +606,7 @@ See `.planning/milestones/v3.5-ROADMAP.md` for full phase details.
 | 71 — Roster Redesign | 3/3 | Complete   | 2026-07-22 |
 | 72 — Match-View Redesign | 2/2 | Complete    | 2026-07-25 |
 | 73 — README Screenshot Refresh | 3/3 | Complete    | 2026-07-26 |
-| 74 — DB-Migration Ephemeral-Postgres Test | 2/5 | In Progress|  |
+| 74 — DB-Migration Ephemeral-Postgres Test | 3/5 | In Progress|  |
 
 ## Backlog
 

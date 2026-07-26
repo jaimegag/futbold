@@ -96,6 +96,12 @@ trap cleanup EXIT INT TERM
 # behaves identically on macOS Docker Desktop and Linux CI runners — localhost and
 # host.docker.internal do not.
 docker network create "${NETWORK_NAME}" >/dev/null
+# Docker port-forwarding NATs the connection, so a Postgres server inside the
+# container sees the connecting socket's local address on the container's own
+# bridge-network subnet, not 127.0.0.1 — this subnet is randomly assigned by
+# Docker per network at creation time, so it is itself a strong ephemeral-target
+# signal (see assert_ephemeral_target below).
+NETWORK_SUBNET="$(docker network inspect "${NETWORK_NAME}" --format '{{ (index .IPAM.Config 0).Subnet }}')"
 
 docker run --rm -d \
   --name "${CONTAINER_NAME}" \
@@ -123,6 +129,115 @@ if [[ "${READY}" -ne 1 ]]; then
 fi
 
 echo "[SC-1] Container ${CONTAINER_NAME} ready on 127.0.0.1:${HOST_PORT} (network ${NETWORK_NAME})"
+
+# ── Connection URLs ───────────────────────────────────────────────────────────────
+# db-import-railway.sh derives the name an operator must type from the URL path
+# segment, so TARGET_URL pointing at futbold_migr_target is what makes plan
+# 74-04's type-to-confirm scenario work without hardcoding anything.
+readonly SOURCE_URL="postgresql://${DB_USER}:${DB_PASS}@127.0.0.1:55432/${SOURCE_DB}"
+readonly TARGET_URL="postgresql://${DB_USER}:${DB_PASS}@127.0.0.1:55432/${TARGET_DB}"
+
+# mask_url <url> — password-safe display: strip userinfo the same way the prod
+# importers do before ever echoing a connection target. SOURCE_URL/TARGET_URL are
+# never echoed raw.
+mask_url() {
+  printf '%s' "$1" | sed -E 's#^([a-zA-Z][a-zA-Z0-9+.-]*://)[^@/]*@#\1#'
+}
+
+# ── Second database (D-06) ────────────────────────────────────────────────────────
+# One container hosts two independently Flyway-migrated databases; the differing
+# name is exactly what the type-to-confirm guard (plan 74-04) keys off.
+psql "${SOURCE_URL}" -v ON_ERROR_STOP=1 -c "CREATE DATABASE ${TARGET_DB} OWNER ${DB_USER};" >/dev/null
+
+# ── Flyway migration of both databases (D-04) ─────────────────────────────────────
+# The flyway/flyway image mounts the real migrations directory and runs `migrate`,
+# giving genuine version ordering, checksums, and a real flyway_schema_history
+# table — so the exporters' --exclude-table=flyway_schema_history flag is actually
+# exercised later. backend/pom.xml is never touched. Reaches Postgres by
+# container-name DNS on the private network — never localhost/host.docker.internal,
+# which behave differently on macOS Docker Desktop vs Linux CI runners.
+for db in "${SOURCE_DB}" "${TARGET_DB}"; do
+  docker run --rm \
+    --network "${NETWORK_NAME}" \
+    -v "${MIGRATIONS_DIR}:/flyway/sql" \
+    "${FLYWAY_IMAGE}" \
+    "-url=jdbc:postgresql://futbold-dbmigr-test-pg:5432/${db}" \
+    "-user=${DB_USER}" \
+    "-password=${DB_PASS}" \
+    "-locations=filesystem:/flyway/sql" \
+    "-connectRetries=20" \
+    migrate >/dev/null
+
+  # Ephemeral marker — the authoritative proof of throwaway-ness. Set only by this
+  # test; survives TRUNCATE (which removes rows, not comments); not carried by
+  # `pg_dump --data-only`, so it cannot be forged by a dump file.
+  psql "postgresql://${DB_USER}:${DB_PASS}@127.0.0.1:55432/${db}" -v ON_ERROR_STOP=1 \
+    -c "COMMENT ON DATABASE ${db} IS '${EPHEMERAL_MARKER}';" >/dev/null
+done
+
+# ── assert_ephemeral_target <url> — the single most important safety control ─────
+# Queries the LIVE connection (never parses the URL string). Requires ALL of:
+#  - the marker comment stamped above is present on current_database()
+#  - current_database() is one of our two known databases
+#  - inet_server_addr() is NULL (unix socket) or within 127.0.0.0/8 or ::1
+# On any failure: print what was actually reached (masked, never raw) and exit 1 —
+# a hard abort of the whole test, not a counted FAIL.
+assert_ephemeral_target() {
+  local url="$1" ok
+  ok=$(psql "${url}" -t -A -c \
+    "SELECT shobj_description(oid, 'pg_database') = '${EPHEMERAL_MARKER}'
+        AND current_database() IN ('${SOURCE_DB}', '${TARGET_DB}')
+        AND (inet_server_addr() IS NULL
+             OR inet_server_addr() <<= inet '127.0.0.0/8'
+             OR inet_server_addr() = inet '::1'
+             OR inet_server_addr() <<= inet '${NETWORK_SUBNET}')
+     FROM pg_database WHERE datname = current_database();" 2>/dev/null || echo "")
+
+  if [[ "${ok}" != "t" ]]; then
+    local actual
+    actual=$(psql "${url}" -t -A -c \
+      "SELECT current_database() || ' @ ' || COALESCE(host(inet_server_addr()), 'unix-socket');" 2>/dev/null || echo "unknown")
+    echo "Error: refusing to proceed — the live connection is not a marked ephemeral test database." >&2
+    echo "Actually connected to: ${actual}" >&2
+    echo "Target URL (masked): $(mask_url "${url}")" >&2
+    exit 1
+  fi
+}
+
+# ── Fixture load ───────────────────────────────────────────────────────────────────
+psql "${SOURCE_URL}" -v ON_ERROR_STOP=1 -f "${SCRIPT_DIR}/db-migration-fixture.sql" >/dev/null
+
+# ── Harness self-check assertions [SC-1] ──────────────────────────────────────────
+assert_field_equals "[SC-1] source has 12 application tables" \
+  "SELECT count(*) FROM pg_tables WHERE schemaname='public' AND tablename != 'flyway_schema_history';" \
+  "12" "${SOURCE_URL}"
+assert_field_equals "[SC-1] target has 12 application tables" \
+  "SELECT count(*) FROM pg_tables WHERE schemaname='public' AND tablename != 'flyway_schema_history';" \
+  "12" "${TARGET_URL}"
+assert_field_equals "[SC-1] source has flyway_schema_history" \
+  "SELECT (to_regclass('public.flyway_schema_history') IS NOT NULL);" "t" "${SOURCE_URL}"
+assert_field_equals "[SC-1] target has flyway_schema_history" \
+  "SELECT (to_regclass('public.flyway_schema_history') IS NOT NULL);" "t" "${TARGET_URL}"
+
+assert_row_count "[SC-1] source players = 3" "players" "3" "${SOURCE_URL}"
+assert_row_count "[SC-1] source matches = 2" "matches" "2" "${SOURCE_URL}"
+assert_row_count "[SC-1] source player_match_stats = 3" "player_match_stats" "3" "${SOURCE_URL}"
+assert_row_count "[SC-1] source tournaments = 1" "tournaments" "1" "${SOURCE_URL}"
+
+assert_field_equals "[SC-1] players.name id=1 is Ada Fixture" \
+  "SELECT name FROM players WHERE id = 1;" "Ada Fixture" "${SOURCE_URL}"
+assert_field_equals "[SC-1] matches.goals_for id=1 is 3" \
+  "SELECT goals_for FROM matches WHERE id = 1;" "3" "${SOURCE_URL}"
+
+assert_row_count "[SC-1] target players = 0 (starts empty)" "players" "0" "${TARGET_URL}"
+
+echo "[SC-1] Verifying assert_ephemeral_target reaches source and target without aborting..."
+assert_ephemeral_target "${SOURCE_URL}"
+echo "  PASS: assert_ephemeral_target reached source (masked: $(mask_url "${SOURCE_URL}"))"
+PASS_COUNT=$((PASS_COUNT + 1))
+assert_ephemeral_target "${TARGET_URL}"
+echo "  PASS: assert_ephemeral_target reached target (masked: $(mask_url "${TARGET_URL}"))"
+PASS_COUNT=$((PASS_COUNT + 1))
 
 print_results
 if [[ "${FAIL_COUNT}" -gt 0 ]]; then

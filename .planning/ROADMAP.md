@@ -123,7 +123,14 @@
   1. Bash tests in `scripts/__tests__/` exercise the real, unmodified `db-export-*.sh` / `db-import-*.sh` scripts end-to-end against an ephemeral `postgres:16` container on a distinct, non-default port, so the destructive `TRUNCATE`/import can never touch a real dev/prod database.
   2. The test drives every confirmation prompt non-interactively via stdin (no hang in non-TTY CI) and asserts on actual restored row/field data, not merely exit codes.
   3. The test is wired into the CI backend job, with an explicit check that `psql`/`pg_dump` are present on the runner PATH.
-**Plans**: TBD
+**Plans**: 5 plans
+
+Plans:
+- [ ] 74-01-PLAN.md — Shared bash assert-helper library + purpose-built DB fixture (D-05, D-11, D-12)
+- [ ] 74-02-PLAN.md — Cloud SQL coverage-gap note in docs/DB-MIGRATION.md + test command in CLAUDE.md (D-02)
+- [ ] 74-03-PLAN.md — Ephemeral-Postgres harness: preflight, container lifecycle on port 55432, two Flyway-migrated DBs, marker-based target guard (D-04, D-06, D-07, D-09, D-10)
+- [ ] 74-04-PLAN.md — Export→import scenario with all four assertion classes: data fidelity, idempotency, guard-abort evidence, cross-DB portability (D-01, D-03)
+- [ ] 74-05-PLAN.md — `test-scripts` CI job in both workflows + Cloud Run deploy gate, closing gate and unmodified-scripts proof (D-08, D-13)
 
 ---
 

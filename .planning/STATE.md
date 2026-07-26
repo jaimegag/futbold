@@ -3,14 +3,14 @@ gsd_state_version: 1.0
 milestone: v4.0
 milestone_name: Product Redesign — Roster, Positions & Match View
 status: executing
-stopped_at: Completed 74-03-PLAN.md (ephemeral-postgres harness)
-last_updated: "2026-07-26T05:31:26.205Z"
+stopped_at: Completed 74-04-PLAN.md (export/import scenario, TEST-02 closed)
+last_updated: "2026-07-26T05:47:08.621Z"
 last_activity: 2026-07-26
 progress:
   total_phases: 5
   completed_phases: 4
   total_plans: 18
-  completed_plans: 16
+  completed_plans: 17
   percent: 80
 ---
 
@@ -28,8 +28,8 @@ See: .planning/PROJECT.md (updated 2026-07-25 after Phase 72)
 ## Current Position
 
 Phase: 74 (DB-Migration Ephemeral-Postgres Test) — EXECUTING
-Plan: 4 of 5
-Status: Ready to execute
+Plan: 5 of 5
+Status: Ready to execute (74-05: CI wiring + Cloud SQL doc note)
 Last activity: 2026-07-26
 
 ## Deferred Items
@@ -73,7 +73,7 @@ Future requirements tracked but out of scope so far (carried in PROJECT.md → R
 
 ## Session Continuity
 
-Last session: 2026-07-26T05:31:26.197Z
+Last session: 2026-07-26T05:42:20.596Z
 Stopped at: Completed 74-03-PLAN.md (ephemeral-postgres harness)
 Resume file: None
 
@@ -94,5 +94,6 @@ Resume file: None
 - **Phase 72 CLOSED 2026-07-25** — verified 10/10 must-haves; UAT complete (8/8 core passed + 4 change-requests fixed & re-verified: full team names/no-truncate, compact badge spacing, inward name alignment, removed redundant `vs {opponent}` heading); secured (8 threats, `threats_open:0`); nyquist-compliant (added `MatchDetailPage.test.tsx` — status-pill relocation, reduced Select/legacy CANCELLED, `matchStatus` passthrough; MATCH-06 mobile-responsive is manual-only). ROADMAP checkbox flipped, STATE advanced to Phase 73.
 - Plan 74-02 (Test Coverage documentation, wave 1, independent of 74-01/03/04) is complete: `docs/DB-MIGRATION.md` gained a `## Test Coverage` section (D-02's honest gap — Railway export/import + local import directly machine-verified; Cloud SQL pair covered only indirectly via the identical TRUNCATE/type-to-confirm/psql-f body; `cloud-sql-proxy` lifecycle manually verified only), and `CLAUDE.md`'s Testing & Verification section gained the `bash scripts/__tests__/db-migration.integration.test.sh` command with its Docker/psql/pg_dump prerequisites, SKIPPED-locally/hard-fail-in-CI semantics, and `test-scripts` CI job name. Docs-only — zero script files touched. (Note: TEST-02 itself is intentionally left Pending in REQUIREMENTS.md until the full integration test exists and exercises the scripts end-to-end in 74-04 — see the `fix(74): revert premature TEST-02 completion` commit.)
 - Plan 74-03 (ephemeral-postgres harness, wave 2, depends on 74-01) is complete and verified end-to-end: `scripts/__tests__/db-migration.integration.test.sh` stands up a throwaway `postgres:16` container on fixed port 55432 with a private docker network and EXIT/INT/TERM trap, Flyway-migrates two independently-named databases (`futbold_migr_source`/`futbold_migr_target`) via the `flyway/flyway` image over container-name DNS, stamps both with an ephemeral marker, loads the Plan 74-01 fixture, and reports `Results: 13 passed, 0 failed`. Fixed a bug in the `assert_ephemeral_target` guard's network-address check (Docker NATs port-forwarded connections, so the containerized Postgres server sees the connecting socket on its own bridge-network subnet, never 127.0.0.1) by additionally accepting that per-run-random subnet — verified via a disposable scratch copy that the guard still hard-aborts against the unmarked `postgres` maintenance database. Both pre-existing bash tests remain green; all `scripts/db-*.sh` files and `backend/pom.xml` remain byte-for-byte unmodified. TEST-02 remains Pending — plan 74-04 wires the real destructive export/import scenario onto this harness and closes it.
+- **Plan 74-04 (the actual Phase 74 deliverable) is complete and verified end-to-end:** `scripts/__tests__/db-migration.integration.test.sh` now drives the real, unmodified `db-export-railway.sh`, `db-import-railway.sh`, and `db-import-local.sh` through the full export→import scenario, proving all four D-03 assertion classes — data fidelity (7 row counts + 10 exact field values + sequence carry-over), idempotency (identical `state_signature` after re-running the same import twice), guard-abort-before-TRUNCATE (wrong typed name and declined `[y/N]` both exit non-zero **and** leave surviving row data unchanged — `players.name` id=1 still `Ada Fixture`, `players` still 3 rows), and cross-database portability (dump loads cleanly into the differently-named target). Every confirmation prompt is fed via piped stdin, including a `/dev/null`-stdin proof that the suite can never hang on a non-TTY runner (SC-2). Final result: `Results: 53 passed, 0 failed`, exit 0. Both pre-existing bash tests remain green; `git diff --stat` is empty for all five `scripts/db-*.sh` files; no container/network/dump-file residue. **TEST-02 is now closed** in REQUIREMENTS.md (marked complete). TEST-03 remains Pending — the non-interactive-driving half is proven here, but CI wiring into `ci-railway.yml`/`ci-cloudrun.yml` is plan 74-05's scope.
 
 </content>

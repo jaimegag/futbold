@@ -159,7 +159,7 @@ Plans:
 
 **Wave 3** *(blocked on Wave 2 completion)*
 
-- [ ] 74-04-PLAN.md — Export→import scenario with all four assertion classes: data fidelity, idempotency, guard-abort evidence, cross-DB portability (D-01, D-03)
+- [x] 74-04-PLAN.md — Export→import scenario with all four assertion classes: data fidelity, idempotency, guard-abort evidence, cross-DB portability (D-01, D-03)
 
 **Wave 4** *(blocked on Wave 3 completion)*
 
@@ -606,7 +606,7 @@ See `.planning/milestones/v3.5-ROADMAP.md` for full phase details.
 | 71 — Roster Redesign | 3/3 | Complete   | 2026-07-22 |
 | 72 — Match-View Redesign | 2/2 | Complete    | 2026-07-25 |
 | 73 — README Screenshot Refresh | 3/3 | Complete    | 2026-07-26 |
-| 74 — DB-Migration Ephemeral-Postgres Test | 3/5 | In Progress|  |
+| 74 — DB-Migration Ephemeral-Postgres Test | 4/5 | In Progress|  |
 
 ## Backlog
 

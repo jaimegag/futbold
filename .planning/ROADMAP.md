@@ -565,7 +565,7 @@ See `.planning/milestones/v3.5-ROADMAP.md` for full phase details.
 | 70 — Position Model | 5/5 | Complete    | 2026-07-19 |
 | 71 — Roster Redesign | 3/3 | Complete   | 2026-07-22 |
 | 72 — Match-View Redesign | 2/2 | Complete    | 2026-07-25 |
-| 73 — README Screenshot Refresh | 3/3 | In Progress|  |
+| 73 — README Screenshot Refresh | 3/3 | Complete    | 2026-07-26 |
 | 74 — DB-Migration Ephemeral-Postgres Test | 0/TBD | Not started | - |
 
 ## Backlog

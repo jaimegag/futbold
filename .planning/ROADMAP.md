@@ -44,7 +44,7 @@
 - [x] **Phase 70: Position Model** — Centralize the position vocabulary, add LWB/RWB + `tournaments.squad_size` (V13), and derive/display preferred-vs-actual position on the roster and player detail page — 5 plans ✓ 2026-07-19
 - [x] **Phase 71: Roster Redesign** — Sketch-first visual + structural redesign of `/players`, preserving table behaviors and surfacing Phase 70's position info without merging into `/cards` — 3 plans ✓ 2026-07-22
 - [x] **Phase 72: Match-View Redesign** — Extract a centered-score `MatchScoreboard` component, relocate (not remove) match status, keep Squad/Events/Stats untouched and the header mobile-responsive — 2 plans ✓ 2026-07-25
-- [ ] **Phase 73: README Screenshot Refresh** — Recapture all README screenshots against fully synthetic data (fixing a real PII leak), including an anonymous card in the newest design
+- [x] **Phase 73: README Screenshot Refresh** — Recapture all README screenshots against fully synthetic data (fixing a real PII leak), including an anonymous card in the newest design
 - [ ] **Phase 74: DB-Migration Ephemeral-Postgres Test** — Bash integration tests against an ephemeral `postgres:16` on a distinct port, wired into CI (independent track — carried forward from v3.6)
 
 **Requirements:** POS-01, POS-02, POS-03, POS-04, POS-05, POS-06, ROST-07, ROST-08, ROST-09, MATCH-04, MATCH-05, MATCH-06, DOC-10, DOC-11, DOC-12, TEST-02, TEST-03 (17/17 mapped)

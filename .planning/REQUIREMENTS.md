@@ -37,7 +37,7 @@ Requirements for milestone v4.0. Each maps to exactly one roadmap phase.
 ### DB-Migration Integration Test (TEST)
 
 - [x] **TEST-02**: The DB-migration bash scripts (`db-export-*.sh` / `db-import-*.sh`) are integration-tested end-to-end against an ephemeral `postgres:16` container (tests live in `scripts/__tests__/`), pointed at a distinct port so the destructive `TRUNCATE`/import can never touch a real dev/prod database.
-- [ ] **TEST-03**: The test drives the scripts non-interactively (confirm prompts fed via stdin so they don't hang in non-TTY CI) and asserts on **actual restored row data**, not merely exit codes; it is wired into the CI backend job (with a check that `psql`/`pg_dump` are on the runner PATH).
+- [x] **TEST-03**: The test drives the scripts non-interactively (confirm prompts fed via stdin so they don't hang in non-TTY CI) and asserts on **actual restored row data**, not merely exit codes; it is wired into the CI backend job (with a check that `psql`/`pg_dump` are on the runner PATH).
 
 ## v2 Requirements
 
@@ -88,7 +88,7 @@ Which phases cover which requirements. Filled during roadmap creation.
 | DOC-11 | Phase 73 | Complete |
 | DOC-12 | Phase 73 | Complete |
 | TEST-02 | Phase 74 | Complete |
-| TEST-03 | Phase 74 | Pending |
+| TEST-03 | Phase 74 | Complete |
 
 **Coverage:**
 - v1 requirements: 17 total

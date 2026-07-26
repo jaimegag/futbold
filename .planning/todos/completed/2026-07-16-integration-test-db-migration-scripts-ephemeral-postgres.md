@@ -48,3 +48,28 @@ Notes:
   (syntax, arg/file guards) that complements (does not duplicate) this integration test.
 
 Deferred from Phase 67 (OPS-09), which was scoped as scripts + docs with static verification only.
+
+## Closed — 2026-07-26 (Phase 74)
+
+Phase 74 delivered this in full, as `TEST-02` and `TEST-03` in the v4.0 milestone:
+
+- `scripts/__tests__/db-migration.integration.test.sh` drives the real, unmodified
+  `db-export-railway.sh`, `db-import-railway.sh`, and `db-import-local.sh` end-to-end against a
+  throwaway `postgres:16` container on a fixed, non-default port (55432), Flyway-migrated via the
+  `flyway/flyway` image.
+- All items raised in this todo's Solution sketch are delivered: idempotency (a second identical
+  import produces an identical `state_signature`), the guard-abort check (a wrong typed DB name
+  and a declined `[y/N]` prompt both exit non-zero **and** leave surviving row data unchanged —
+  proving the abort happens before `TRUNCATE`, not just that the exit code is non-zero), and the
+  cross-database portability claim (`docs/DB-MIGRATION.md`'s source-agnostic claim, proven by
+  loading the same dump into a second, differently-named database).
+- The existing DB-free `db-import-local.test.sh` was kept, per this todo's own note, as a
+  complementary fast plumbing layer.
+- Wired into CI (74-05): a dedicated `test-scripts` job (not folded into `test-backend`) now gates
+  the deploy job in **both** `.github/workflows/ci-railway.yml` and `.github/workflows/ci-cloudrun.yml`
+  — the latter previously shipped straight to production with zero test jobs.
+- This todo's `scripts/lib/confirm-target.sh` extraction suggestion (line 46) was **deliberately
+  NOT folded in** — see Phase 74's D-13. Testing the guard as it actually ships, unmodified, was
+  the point of this phase; refactoring the destructive guard in the same phase that first tests it
+  would mean the test never validates the version that shipped. The extraction remains a valid,
+  separately-scoped idea for a future phase now that this test exists as its regression net.

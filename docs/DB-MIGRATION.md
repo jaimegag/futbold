@@ -24,8 +24,8 @@ imports into local via `scripts/db-import-local.sh` exactly as a Railway export 
 local DB is a valid target from either source.
 
 - `scripts/db-export-railway.sh` — exports from Railway; produces `railway-export-YYYYMMDD.sql`.
-- `scripts/db-export-cloudsql.sh` — exports from Cloud SQL via the Cloud SQL Proxy; produces `cloudsql-export-YYYYMMDD.sql`.
-- `scripts/db-import-cloudsql.sh` — imports into Cloud SQL via the Cloud SQL Proxy (**prod target — type-to-confirm required**).
+- `scripts/db-export-cloudsql.sh` — exports from Cloud SQL via the Cloud SQL Proxy; produces `cloudsql-export-YYYYMMDD.sql` (proxy leg manually verified — see Test Coverage).
+- `scripts/db-import-cloudsql.sh` — imports into Cloud SQL via the Cloud SQL Proxy (**prod target — type-to-confirm required**) (proxy leg manually verified — see Test Coverage).
 - `scripts/db-import-railway.sh` — imports into Railway directly (no proxy — Railway is a public connection URL) (**prod target — type-to-confirm required**).
 - `scripts/db-import-local.sh` — imports into a local Postgres DB directly (no proxy, no GCP credentials, plain y/N confirm).
 
@@ -110,6 +110,34 @@ plain `[y/N]`, since a local DB carries no prod-data-loss risk.
 The raw connection URL (which contains the password) is never echoed by any script — only the
 password-masked `DISPLAY_TARGET` (userinfo stripped) or the derived `TARGET_DB` name are
 printed.
+
+---
+
+## Test Coverage
+
+1. `scripts/db-export-railway.sh`, `scripts/db-import-railway.sh`, and `scripts/db-import-local.sh`
+   are directly exercised end-to-end by `scripts/__tests__/db-migration.integration.test.sh`, which
+   runs these real, unmodified scripts against a throwaway `postgres:16` container on port 55432 —
+   never a real dev or prod database.
+2. That test asserts: restored per-table row counts and exact field values (not just non-empty
+   tables), importer idempotency (running the same dump twice yields the same end state), that the
+   type-to-confirm guard aborts **before** the destructive `TRUNCATE` — proven by the pre-existing
+   rows still being present afterward, not by exit code alone — and that a single dump loads
+   cleanly into a second, differently-named database.
+3. The gap, stated plainly: `scripts/db-export-cloudsql.sh` and `scripts/db-import-cloudsql.sh` are
+   **not** directly exercised by this test. Their `TRUNCATE … RESTART IDENTITY CASCADE`, type-to-confirm
+   guard, and `psql -f` import body are the same pattern as the Railway importer and are therefore
+   covered **indirectly** through it. What is **not** covered by any automated test is the
+   `cloud-sql-proxy` lifecycle — starting the proxy, binding `127.0.0.1:5432`, ADC authentication,
+   and tearing it down. That leg is verified **manually only**.
+4. This is a deliberate choice, not an oversight: the proxy requires real GCP credentials and a
+   live Cloud SQL instance, and stubbing it out would produce a test that passes without testing
+   anything. An honest documented gap beats a fake test.
+5. Run the test locally with:
+
+   ```bash
+   bash scripts/__tests__/db-migration.integration.test.sh
+   ```
 
 ---
 

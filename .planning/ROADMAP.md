@@ -45,7 +45,7 @@
 - [x] **Phase 71: Roster Redesign** — Sketch-first visual + structural redesign of `/players`, preserving table behaviors and surfacing Phase 70's position info without merging into `/cards` — 3 plans ✓ 2026-07-22
 - [x] **Phase 72: Match-View Redesign** — Extract a centered-score `MatchScoreboard` component, relocate (not remove) match status, keep Squad/Events/Stats untouched and the header mobile-responsive — 2 plans ✓ 2026-07-25
 - [x] **Phase 73: README Screenshot Refresh** — Recapture all README screenshots against fully synthetic data (fixing a real PII leak), including an anonymous card in the newest design
-- [ ] **Phase 74: DB-Migration Ephemeral-Postgres Test** — Bash integration tests against an ephemeral `postgres:16` on a distinct port, wired into CI (independent track — carried forward from v3.6)
+- [x] **Phase 74: DB-Migration Ephemeral-Postgres Test** — Bash integration tests against an ephemeral `postgres:16` on a distinct port, wired into CI (independent track — carried forward from v3.6) — 5 plans ✓ 2026-07-26
 
 **Requirements:** POS-01, POS-02, POS-03, POS-04, POS-05, POS-06, ROST-07, ROST-08, ROST-09, MATCH-04, MATCH-05, MATCH-06, DOC-10, DOC-11, DOC-12, TEST-02, TEST-03 (17/17 mapped)
 
@@ -606,7 +606,7 @@ See `.planning/milestones/v3.5-ROADMAP.md` for full phase details.
 | 71 — Roster Redesign | 3/3 | Complete   | 2026-07-22 |
 | 72 — Match-View Redesign | 2/2 | Complete    | 2026-07-25 |
 | 73 — README Screenshot Refresh | 3/3 | Complete    | 2026-07-26 |
-| 74 — DB-Migration Ephemeral-Postgres Test | 5/5 | Complete   | 2026-07-26 |
+| 74 — DB-Migration Ephemeral-Postgres Test | 5/5 | Complete    | 2026-07-26 |
 
 ## Backlog
 

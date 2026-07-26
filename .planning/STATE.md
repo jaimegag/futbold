@@ -2,9 +2,9 @@
 gsd_state_version: 1.0
 milestone: v4.0
 milestone_name: Product Redesign — Roster, Positions & Match View
-status: verifying
-stopped_at: Phase 74 executed and goal-verified (5/5 plans, 3/3 SC) — UAT + secure-phase pending
-last_updated: "2026-07-26T06:10:38.108Z"
+status: milestone_complete
+stopped_at: Milestone complete (Phase 74 was final phase)
+last_updated: 2026-07-26T20:10:26.544Z
 last_activity: 2026-07-26
 progress:
   total_phases: 5
@@ -18,23 +18,28 @@ progress:
 
 ## Project Reference
 
-See: .planning/PROJECT.md (updated 2026-07-25 after Phase 72)
+See: .planning/PROJECT.md (updated 2026-07-26 after Phase 74)
 
 **Core value:** A manager can run their entire team — roster to results — in one place, with stats flowing in automatically from SubTime CSV exports and available to players without extra work.
-**Current focus:** Phase 74 — DB-Migration Ephemeral-Postgres Test
+**Current focus:** v4.0 feature-complete — run `/gsd-complete-milestone` to archive
 
 ---
 
 ## Current Position
 
-Phase: 74 (DB-Migration Ephemeral-Postgres Test) — EXECUTING
-Plan: 5 of 5
-Status: Phase complete — ready for verification
+Phase: 74
+Plan: Not started
+Status: Milestone complete
 Last activity: 2026-07-26
 
 ## Deferred Items
 
-_(none currently deferred — the one carried-forward item from v3.6 close, the DB-migration ephemeral-Postgres integration test, is now scheduled as Phase 74 / TEST-02, TEST-03 in this milestone's roadmap.)_
+The v3.6 carried-forward item (DB-migration ephemeral-Postgres integration test) is **CLOSED** — delivered as Phase 74 / TEST-02 + TEST-03, and its originating todo moved to `.planning/todos/completed/`.
+
+**New, filed during Phase 74 UAT (needs a future milestone):**
+
+- **Gate the Cloud Run deploy on backend + frontend tests.** `ci-cloudrun.yml` (primary target) gates `deploy` only on `test-scripts`; the manual-only `ci-railway.yml` carries the full `test-backend`/`test-frontend` suite. Drift from Phase 38, never backfilled when Cloud Run became primary in v2.5. Both workflows are `workflow_dispatch`-only, which bounds the blast radius but does not close the gap. Tracked in `.planning/todos/pending/2026-07-26-gate-cloudrun-deploy-on-backend-and-frontend-tests.md`.
+- **Extract `scripts/lib/confirm-target.sh`.** The type-to-confirm guard is duplicated across `db-import-railway.sh` and `db-import-cloudsql.sh`. Deliberately declined in Phase 74 (D-13) — testing the guard *as it ships* was that phase's whole point. Now safe, with the Phase 74 suite as its regression net.
 
 Future requirements tracked but out of scope so far (carried in PROJECT.md → Requirements
 → Active/Out of Scope, and REQUIREMENTS is recreated fresh next milestone):
@@ -73,9 +78,9 @@ Future requirements tracked but out of scope so far (carried in PROJECT.md → R
 
 ## Session Continuity
 
-Last session: 2026-07-26T06:10:37.994Z
-Stopped at: Phase 74 executed and goal-verified (5/5 plans, 3/3 SC) — UAT + secure-phase pending
-Resume file: .planning/phases/74-db-migration-ephemeral-postgres-test/74-VERIFICATION.md
+Last session: 2026-07-26T20:15:00Z
+Stopped at: Phase 74 CLOSED — all gates green. Milestone v4.0 is 100% complete (5/5 phases, 18/18 plans); ready for `/gsd-complete-milestone`.
+Resume file: None
 
 ## Operator Next Steps
 
@@ -95,5 +100,9 @@ Resume file: .planning/phases/74-db-migration-ephemeral-postgres-test/74-VERIFIC
 - Plan 74-02 (Test Coverage documentation, wave 1, independent of 74-01/03/04) is complete: `docs/DB-MIGRATION.md` gained a `## Test Coverage` section (D-02's honest gap — Railway export/import + local import directly machine-verified; Cloud SQL pair covered only indirectly via the identical TRUNCATE/type-to-confirm/psql-f body; `cloud-sql-proxy` lifecycle manually verified only), and `CLAUDE.md`'s Testing & Verification section gained the `bash scripts/__tests__/db-migration.integration.test.sh` command with its Docker/psql/pg_dump prerequisites, SKIPPED-locally/hard-fail-in-CI semantics, and `test-scripts` CI job name. Docs-only — zero script files touched. (Note: TEST-02 itself is intentionally left Pending in REQUIREMENTS.md until the full integration test exists and exercises the scripts end-to-end in 74-04 — see the `fix(74): revert premature TEST-02 completion` commit.)
 - Plan 74-03 (ephemeral-postgres harness, wave 2, depends on 74-01) is complete and verified end-to-end: `scripts/__tests__/db-migration.integration.test.sh` stands up a throwaway `postgres:16` container on fixed port 55432 with a private docker network and EXIT/INT/TERM trap, Flyway-migrates two independently-named databases (`futbold_migr_source`/`futbold_migr_target`) via the `flyway/flyway` image over container-name DNS, stamps both with an ephemeral marker, loads the Plan 74-01 fixture, and reports `Results: 13 passed, 0 failed`. Fixed a bug in the `assert_ephemeral_target` guard's network-address check (Docker NATs port-forwarded connections, so the containerized Postgres server sees the connecting socket on its own bridge-network subnet, never 127.0.0.1) by additionally accepting that per-run-random subnet — verified via a disposable scratch copy that the guard still hard-aborts against the unmarked `postgres` maintenance database. Both pre-existing bash tests remain green; all `scripts/db-*.sh` files and `backend/pom.xml` remain byte-for-byte unmodified. TEST-02 remains Pending — plan 74-04 wires the real destructive export/import scenario onto this harness and closes it.
 - **Plan 74-04 (the actual Phase 74 deliverable) is complete and verified end-to-end:** `scripts/__tests__/db-migration.integration.test.sh` now drives the real, unmodified `db-export-railway.sh`, `db-import-railway.sh`, and `db-import-local.sh` through the full export→import scenario, proving all four D-03 assertion classes — data fidelity (7 row counts + 10 exact field values + sequence carry-over), idempotency (identical `state_signature` after re-running the same import twice), guard-abort-before-TRUNCATE (wrong typed name and declined `[y/N]` both exit non-zero **and** leave surviving row data unchanged — `players.name` id=1 still `Ada Fixture`, `players` still 3 rows), and cross-database portability (dump loads cleanly into the differently-named target). Every confirmation prompt is fed via piped stdin, including a `/dev/null`-stdin proof that the suite can never hang on a non-TTY runner (SC-2). Final result: `Results: 53 passed, 0 failed`, exit 0. Both pre-existing bash tests remain green; `git diff --stat` is empty for all five `scripts/db-*.sh` files; no container/network/dump-file residue. **TEST-02 is now closed** in REQUIREMENTS.md (marked complete). TEST-03 remains Pending — the non-interactive-driving half is proven here, but CI wiring into `ci-railway.yml`/`ci-cloudrun.yml` is plan 74-05's scope.
+- Plan 74-05 (CI wiring + closing gate) is complete: a dedicated `test-scripts` job added to **both** workflows — `ci-railway.yml` (`deploy.needs` extended to `[test-backend, test-frontend, test-scripts]`) and `ci-cloudrun.yml` (`needs: [test-scripts]` — that file's **first-ever** test gate). Job bodies kept byte-identical and credential-free (`permissions: contents: read`, no `environment:`, no `secrets.*`). D-13/SC-1 proven by an empty `git log v3.6..HEAD` over all five `scripts/db-*.sh`. **TEST-03 closed.**
+- **Phase 74 CLOSED 2026-07-26** — every gate green: executed 5/5 plans; goal-verified 3/3 must-haves; **UAT 9/9** (`74-UAT.md`); **secured** (`74-SECURITY.md`, 11 threats — 9 mitigations verified against the implementation, 2 accepted risks documented, `threats_open: 0`); **nyquist-compliant** (`74-VALIDATION.md`, 10 clauses — 8 already covered, 2 gaps found and closed, suite 53 → **67 assertions**). ROADMAP checkbox flipped, PROJECT.md Validated updated.
+- **Validation gaps closed in `6db21e8`** (worth remembering): (1) `assert_ephemeral_target()`'s **ABORT branch** had no permanent test — all 9 call sites hit legitimate ephemeral DBs, so only the PASS branch ran, meaning a future refactor could silently disarm the phase's load-bearing safety control with all 53 assertions still green. Now covered by a negative test against the unmarked `postgres` maintenance DB *inside the same throwaway container*, plus an assertion it rejects for the right reason (marker mismatch, not a connection failure). (2) CI wiring was eyeball-verified only — now 12 `[D-08]` grep assertions across both workflows. The guard itself was **not** modified.
+- **Backfill note:** this transition also added the missing PROJECT.md Validated entries for **Phases 70 and 73**, which their own transitions had skipped (71 and 72 were present). All 17 v4.0 requirements are now represented in PROJECT.md.
 
 </content>

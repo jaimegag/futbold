@@ -150,7 +150,7 @@
 Plans:
 **Wave 1**
 
-- [ ] 74-01-PLAN.md — Shared bash assert-helper library + purpose-built DB fixture (D-05, D-11, D-12)
+- [x] 74-01-PLAN.md — Shared bash assert-helper library + purpose-built DB fixture (D-05, D-11, D-12)
 - [ ] 74-02-PLAN.md — Cloud SQL coverage-gap note in docs/DB-MIGRATION.md + test command in CLAUDE.md (D-02)
 
 **Wave 2** *(blocked on Wave 1 completion)*
@@ -606,7 +606,7 @@ See `.planning/milestones/v3.5-ROADMAP.md` for full phase details.
 | 71 — Roster Redesign | 3/3 | Complete   | 2026-07-22 |
 | 72 — Match-View Redesign | 2/2 | Complete    | 2026-07-25 |
 | 73 — README Screenshot Refresh | 3/3 | Complete    | 2026-07-26 |
-| 74 — DB-Migration Ephemeral-Postgres Test | 0/TBD | Not started | - |
+| 74 — DB-Migration Ephemeral-Postgres Test | 1/5 | In Progress | - |
 
 ## Backlog
 

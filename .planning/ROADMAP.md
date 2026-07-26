@@ -163,7 +163,7 @@ Plans:
 
 **Wave 4** *(blocked on Wave 3 completion)*
 
-- [ ] 74-05-PLAN.md — `test-scripts` CI job in both workflows + Cloud Run deploy gate, closing gate and unmodified-scripts proof (D-08, D-13)
+- [x] 74-05-PLAN.md — `test-scripts` CI job in both workflows + Cloud Run deploy gate, closing gate and unmodified-scripts proof (D-08, D-13)
 
 ---
 
@@ -606,7 +606,7 @@ See `.planning/milestones/v3.5-ROADMAP.md` for full phase details.
 | 71 — Roster Redesign | 3/3 | Complete   | 2026-07-22 |
 | 72 — Match-View Redesign | 2/2 | Complete    | 2026-07-25 |
 | 73 — README Screenshot Refresh | 3/3 | Complete    | 2026-07-26 |
-| 74 — DB-Migration Ephemeral-Postgres Test | 4/5 | In Progress|  |
+| 74 — DB-Migration Ephemeral-Postgres Test | 5/5 | Complete   | 2026-07-26 |
 
 ## Backlog
 

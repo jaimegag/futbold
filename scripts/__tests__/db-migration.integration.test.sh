@@ -374,6 +374,116 @@ SOURCE_PLAYERS_SEQ="$(psql "${SOURCE_URL}" -t -A -c "SELECT last_value FROM play
 assert_field_equals "[D-03.1] target players_id_seq.last_value equals source (${SOURCE_PLAYERS_SEQ})" \
   "SELECT last_value FROM players_id_seq;" "${SOURCE_PLAYERS_SEQ}" "${TARGET_URL}"
 
+# ══════════════════════════════════════════════════════════════════════════════
+# Plan 74-04 Task 2 — idempotency, guard-abort evidence, local importer round
+# trip, and the non-interactive-stdin proof (D-03.2, D-03.3, D-01, SC-2)
+# ══════════════════════════════════════════════════════════════════════════════
+
+# state_signature url — single-line comparison unit for idempotency (D-03.2) and
+# guard-abort survival evidence (D-03.3): row counts, max(id), sequence
+# last_value, and a specific field, joined with '|'. A duplicate-append bug
+# moves max(id)/last_value even when row counts coincidentally match; a partial
+# truncate moves the row counts even when ids happen to line up.
+state_signature() {
+  local url="$1"
+  psql "${url}" -t -A -c "
+    SELECT
+      (SELECT count(*) FROM players)::text || '|' ||
+      (SELECT count(*) FROM matches)::text || '|' ||
+      (SELECT count(*) FROM player_match_stats)::text || '|' ||
+      (SELECT max(id) FROM players)::text || '|' ||
+      (SELECT max(id) FROM matches)::text || '|' ||
+      (SELECT last_value FROM players_id_seq)::text || '|' ||
+      (SELECT last_value FROM matches_id_seq)::text || '|' ||
+      (SELECT name FROM players WHERE id = 1);
+  " 2>/dev/null || echo "<psql-error>"
+}
+
+echo ""
+echo "[D-03.2] Idempotency: re-running db-import-railway.sh identically against the target..."
+assert_ephemeral_target "${TARGET_URL}"
+SIG_BEFORE_2ND_IMPORT="$(state_signature "${TARGET_URL}")"
+
+IMPORT_RC2=0
+printf 'y\n%s\n' "${TYPED_TARGET_DB}" \
+  | env RAILWAY_DATABASE_URL="${TARGET_URL}" bash "${SUBJECT_IMPORT_RAILWAY}" "${DUMP_FILE}" >/dev/null 2>&1 \
+  || IMPORT_RC2=$?
+assert_eq "[D-03.2] second identical import exits 0" "0" "${IMPORT_RC2}"
+
+SIG_AFTER_2ND_IMPORT="$(state_signature "${TARGET_URL}")"
+assert_eq "[D-03.2] state signature identical after re-running the same import" \
+  "${SIG_BEFORE_2ND_IMPORT}" "${SIG_AFTER_2ND_IMPORT}"
+
+echo ""
+echo "[D-03.3] Guard abort — wrong typed database name must abort BEFORE TRUNCATE..."
+assert_ephemeral_target "${TARGET_URL}"
+SIG_PRE_WRONG_NAME="$(state_signature "${TARGET_URL}")"
+
+WRONG_NAME_RC=0
+printf 'y\nDEFINITELY_WRONG_DB_NAME\n' \
+  | env RAILWAY_DATABASE_URL="${TARGET_URL}" bash "${SUBJECT_IMPORT_RAILWAY}" "${DUMP_FILE}" >/dev/null 2>&1 \
+  || WRONG_NAME_RC=$?
+assert_nonzero_exit "[D-03.3] wrong typed database name exits non-zero" "${WRONG_NAME_RC}"
+
+SIG_POST_WRONG_NAME="$(state_signature "${TARGET_URL}")"
+assert_eq "[D-03.3] state signature unchanged after aborted wrong-name import (surviving-row evidence)" \
+  "${SIG_PRE_WRONG_NAME}" "${SIG_POST_WRONG_NAME}"
+assert_field_equals "[D-03.3] players.name id=1 still Ada Fixture after aborted import" \
+  "SELECT name FROM players WHERE id = 1;" "Ada Fixture" "${TARGET_URL}"
+assert_row_count "[D-03.3] players still has 3 rows after aborted import" "players" "3" "${TARGET_URL}"
+
+echo ""
+echo "[D-03.3] Guard abort — declined [y/N] prompt must also abort BEFORE TRUNCATE..."
+assert_ephemeral_target "${TARGET_URL}"
+SIG_PRE_DECLINE="$(state_signature "${TARGET_URL}")"
+
+DECLINE_RC=0
+printf 'n\n' \
+  | env RAILWAY_DATABASE_URL="${TARGET_URL}" bash "${SUBJECT_IMPORT_RAILWAY}" "${DUMP_FILE}" >/dev/null 2>&1 \
+  || DECLINE_RC=$?
+assert_nonzero_exit "[D-03.3] declined [y/N] prompt exits non-zero" "${DECLINE_RC}"
+
+SIG_POST_DECLINE="$(state_signature "${TARGET_URL}")"
+assert_eq "[D-03.3] state signature unchanged after declined [y/N] prompt" \
+  "${SIG_PRE_DECLINE}" "${SIG_POST_DECLINE}"
+
+echo ""
+echo "[D-01] Local importer round trip: db-import-local.sh against the source, reloading its own dump..."
+assert_ephemeral_target "${SOURCE_URL}"
+SIG_SOURCE_BEFORE="$(state_signature "${SOURCE_URL}")"
+
+LOCAL_RC=0
+printf 'y\n' \
+  | env LOCAL_DATABASE_URL="${SOURCE_URL}" bash "${SUBJECT_IMPORT_LOCAL}" "${DUMP_FILE}" >/dev/null 2>&1 \
+  || LOCAL_RC=$?
+assert_eq "[D-01] db-import-local.sh exits 0 against source with explicit LOCAL_DATABASE_URL override" "0" "${LOCAL_RC}"
+
+SIG_SOURCE_AFTER="$(state_signature "${SOURCE_URL}")"
+assert_eq "[D-01] source state signature unchanged after reload from its own dump" \
+  "${SIG_SOURCE_BEFORE}" "${SIG_SOURCE_AFTER}"
+
+echo ""
+echo "[D-01] Local importer declined round trip..."
+assert_ephemeral_target "${SOURCE_URL}"
+SIG_SOURCE_BEFORE_DECLINE="$(state_signature "${SOURCE_URL}")"
+
+LOCAL_DECLINE_RC=0
+printf 'n\n' \
+  | env LOCAL_DATABASE_URL="${SOURCE_URL}" bash "${SUBJECT_IMPORT_LOCAL}" "${DUMP_FILE}" >/dev/null 2>&1 \
+  || LOCAL_DECLINE_RC=$?
+assert_nonzero_exit "[D-01] declined local import exits non-zero" "${LOCAL_DECLINE_RC}"
+
+SIG_SOURCE_AFTER_DECLINE="$(state_signature "${SOURCE_URL}")"
+assert_eq "[D-01] source state signature unchanged after declined local import" \
+  "${SIG_SOURCE_BEFORE_DECLINE}" "${SIG_SOURCE_AFTER_DECLINE}"
+
+echo ""
+echo "[SC-2] Non-interactive proof: db-import-local.sh with stdin from /dev/null must exit, never block..."
+DEVNULL_RC=0
+env LOCAL_DATABASE_URL="${SOURCE_URL}" bash "${SUBJECT_IMPORT_LOCAL}" "${DUMP_FILE}" </dev/null >/dev/null 2>&1 \
+  || DEVNULL_RC=$?
+assert_nonzero_exit "[SC-2] db-import-local.sh with stdin from /dev/null exits non-zero (never hangs)" "${DEVNULL_RC}"
+
 print_results
 if [[ "${FAIL_COUNT}" -gt 0 ]]; then
   exit 1

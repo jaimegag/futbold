@@ -54,82 +54,115 @@
 ## Phase Details
 
 ### Phase 70: Position Model
+
 **Goal**: Position labels reflect real on-pitch data, the vocabulary supports 9v9 without duplication drift, and tournaments carry a squad-size format.
 **Depends on**: Nothing (first v4.0 phase)
 **Requirements**: POS-01, POS-02, POS-03, POS-04, POS-05, POS-06
 **Success Criteria** (what must be TRUE):
+
   1. Every tournament records a `squad_size` (7/9/11); a V13 Flyway migration backfills every existing tournament to 7 (all history to date is 7v7).
   2. The position vocabulary includes LWB, RWB, LCB and RCB (14 codes total) defined in a single authoritative location, with a guard (test or generation step) that fails if `Position.java`, `types/player.ts`, `PlayerForm.tsx`, and `PositionBadge.tsx` ever drift out of sync.
   3. A player's actual on-pitch role is derived from `player_match_position_minutes` at read time (reusing the existing division-by-zero guard, no summing of pre-rounded percentages) and exposed for display.
   4. The roster table and the player detail page/card each show a player's preferred (manual) positions alongside their derived actual role — the roster as a compact indicator, the detail page/card as a fuller preferred-vs-actual bar breakdown (no pitch heatmap).
   5. Frontend lint + vitest + build all pass green.
+
 **Plans**: 5 plans
+
   - [x] 70-01-PLAN.md — Backend vocabulary (LWB/RWB) + V13 squad_size migration & CRUD wiring
   - [x] 70-02-PLAN.md — Frontend vocabulary centralization + drift-guard test
   - [x] 70-03-PLAN.md — Tournament form Squad Size selector
   - [x] 70-04-PLAN.md — Roster actual-role derivation + Actual Role column
   - [x] 70-05-PLAN.md — Detail-page Preferred Positions element (+ PlayerInfo.positions)
+
 **UI hint**: yes
 
 ### Phase 71: Roster Redesign
+
 **Goal**: The roster (`/players`) is visually and structurally redesigned through an approved sketch, without regressing existing table behaviors or the position conventions Phase 70 established.
 **Depends on**: Phase 70 (consumes the centralized position vocabulary and preferred-vs-actual derivation)
 **Requirements**: ROST-07, ROST-08, ROST-09
 **Success Criteria** (what must be TRUE):
+
   1. A throwaway sketch/mockup of the redesigned roster is human-approved (via the `sketch-findings-futbold` skill) before any React implementation begins.
   2. The redesigned `/players` stays table-first and distinct from `/cards` (no merge into a hybrid view).
   3. Sorting, active/inactive dimming, and jersey-number display all still work after the redesign; any card-style context uses `player.id % PALETTE.length` for avatar color, never `row.index`.
   4. The redesigned roster surfaces Phase 70's preferred-vs-actual position info without regressing the position-badge red-scale gradient or `selected` ring conventions.
   5. Frontend lint + vitest + build all pass green.
+
 **Plans**: 3 plans
+
   - [x] 71-01-PLAN.md — Throwaway sketch of the redesigned roster + human-approval gate (SC-1)
   - [x] 71-02-PLAN.md — Page shell + table container restyle (maroon header accent, roomier rows, active-row tint, mobile treatment)
   - [x] 71-03-PLAN.md — Avatar + columns + badges restyle (id-seeded ringed avatars, row actions, two position columns)
+
 **UI hint**: yes
 
 ### Phase 72: Match-View Redesign
+
 **Goal**: The match view has a redesigned, centered scoreboard header with status relocated (not removed), and every other section keeps working.
 **Depends on**: Phase 71 (sequenced after roster so the two visual-redesign passes don't collide on shared primitives)
 **Requirements**: MATCH-04, MATCH-05, MATCH-06
 **Success Criteria** (what must be TRUE):
+
   1. The match detail page renders a new `MatchScoreboard` component with the score centered and the two team names side-by-side, replacing the current in-body "Result" presentation.
   2. The match status is relocated to a secondary metadata area — still visible and functional, not removed — and every other place that reads `match.status` (squad-lock banner, penalty-reveal gating) keeps working correctly.
   3. The Squad, Events, and per-player Stats sections remain intact and fully functional below the new header.
   4. The new header is legible and usable at mobile viewport widths.
   5. Frontend lint + vitest + build all pass green.
+
 **Plans**: 2 plans
+
 - [x] 72-01-PLAN.md — Scoreboard sketch-first gate: throwaway HTML mockup (both orientations, W/L/D badge, no-score placeholder, muted status pill) + human approval + APPROVED-SKETCH.md contract
 - [x] 72-02-PLAN.md — React build: new MatchScoreboard component + MatchDetailPage integration (read-only status pill, 2-option status Select w/ legacy CANCELLED, restyled inline controls, no-regress) + frontend gate
+
 **UI hint**: yes
 
 ### Phase 73: README Screenshot Refresh
+
 **Goal**: The README's screenshots reflect the shipped v4.0 redesigns and contain zero real player/team data.
 **Depends on**: Phase 71, Phase 72 (hard dependency — screenshots must postdate both redesigns or the README re-stales immediately)
 **Requirements**: DOC-10, DOC-11, DOC-12
 **Success Criteria** (what must be TRUE):
+
   1. All README screenshots (roster, match view, and any others currently committed) are recaptured against the shipped v4.0 UI, replacing the stale images.
   2. Every screenshot uses fully synthetic data (invented team name, player names, fabricated stats) — no real player/team PII remains anywhere in the repo, closing the existing leak in `roster.png` and `match-view.png`.
   3. The README includes an anonymous player trading card in the newest card design, using the same fully-synthetic identity/data.
+
 **Plans**: 3 plans
+
   - [x] 73-01-PLAN.md — Committed synthetic demo seed (`scripts/seed-demo.sql` + guarded `seed-demo.sh`) applied to a local `futbold_demo` database
   - [x] 73-02-PLAN.md — Recapture all four README screenshots from the demo stack at exact retina dimensions (includes the DOC-12 anonymous card)
   - [x] 73-03-PLAN.md — User pre-approval gate, PII/boundary sweep, replace-forward commit and demo-stack teardown
 
 ### Phase 74: DB-Migration Ephemeral-Postgres Test
+
 **Goal**: The DB-migration bash scripts are integration-tested end-to-end against a safe, ephemeral database, closing the carried-forward v3.6 debt item.
 **Depends on**: Nothing (independent track — touches ops scripts, not product code; schedulable anywhere in the milestone)
 **Requirements**: TEST-02, TEST-03
 **Success Criteria** (what must be TRUE):
+
   1. Bash tests in `scripts/__tests__/` exercise the real, unmodified `db-export-*.sh` / `db-import-*.sh` scripts end-to-end against an ephemeral `postgres:16` container on a distinct, non-default port, so the destructive `TRUNCATE`/import can never touch a real dev/prod database.
   2. The test drives every confirmation prompt non-interactively via stdin (no hang in non-TTY CI) and asserts on actual restored row/field data, not merely exit codes.
   3. The test is wired into the CI backend job, with an explicit check that `psql`/`pg_dump` are present on the runner PATH.
+
 **Plans**: 5 plans
 
 Plans:
+**Wave 1**
+
 - [ ] 74-01-PLAN.md — Shared bash assert-helper library + purpose-built DB fixture (D-05, D-11, D-12)
 - [ ] 74-02-PLAN.md — Cloud SQL coverage-gap note in docs/DB-MIGRATION.md + test command in CLAUDE.md (D-02)
+
+**Wave 2** *(blocked on Wave 1 completion)*
+
 - [ ] 74-03-PLAN.md — Ephemeral-Postgres harness: preflight, container lifecycle on port 55432, two Flyway-migrated DBs, marker-based target guard (D-04, D-06, D-07, D-09, D-10)
+
+**Wave 3** *(blocked on Wave 2 completion)*
+
 - [ ] 74-04-PLAN.md — Export→import scenario with all four assertion classes: data fidelity, idempotency, guard-abort evidence, cross-DB portability (D-01, D-03)
+
+**Wave 4** *(blocked on Wave 3 completion)*
+
 - [ ] 74-05-PLAN.md — `test-scripts` CI job in both workflows + Cloud Run deploy gate, closing gate and unmodified-scripts proof (D-08, D-13)
 
 ---

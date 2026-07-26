@@ -80,6 +80,52 @@ if (exec 3<>"/dev/tcp/127.0.0.1/55432") 2>/dev/null; then
   exit 1
 fi
 
+# ── CI wiring assertions (D-08, TEST-03) ─────────────────────────────────────────
+# Needs no database or container — pure static checks against the two workflow
+# files, proving the "wired into the CI backend job (with a psql/pg_dump PATH
+# check)" clause of TEST-03 is an automated, re-checked property rather than
+# something only ever confirmed by human inspection at plan time.
+readonly CI_RAILWAY="${REPO_ROOT}/.github/workflows/ci-railway.yml"
+readonly CI_CLOUDRUN="${REPO_ROOT}/.github/workflows/ci-cloudrun.yml"
+
+# assert_grep_regex label pattern file — like assert_grep but for an
+# extended-regex pattern. Needed to prove a `needs:` array *includes*
+# `test-scripts` regardless of exact array formatting/whitespace/ordering of
+# the other entries — a literal fixed-string match (assert_grep) would be
+# brittle against reasonable reformatting of the same array.
+assert_grep_regex() {
+  local label="$1" pattern="$2" file="$3"
+  if grep -Eq "${pattern}" "${file}"; then
+    echo "  PASS: ${label}"
+    PASS_COUNT=$((PASS_COUNT + 1))
+  else
+    echo "  FAIL: ${label}"
+    echo "        regex not found: ${pattern}"
+    FAIL_COUNT=$((FAIL_COUNT + 1))
+  fi
+}
+
+echo ""
+echo "[D-08] CI wiring: asserting test-scripts is a real, re-checked gate in both workflows..."
+assert_file_exists "[D-08] .github/workflows/ci-railway.yml exists" "${CI_RAILWAY}"
+assert_file_exists "[D-08] .github/workflows/ci-cloudrun.yml exists" "${CI_CLOUDRUN}"
+
+assert_grep "[D-08] ci-railway.yml declares a test-scripts job" "test-scripts:" "${CI_RAILWAY}"
+assert_grep "[D-08] ci-railway.yml test-scripts job checks psql --version" "psql --version" "${CI_RAILWAY}"
+assert_grep "[D-08] ci-railway.yml test-scripts job checks pg_dump --version" "pg_dump --version" "${CI_RAILWAY}"
+assert_grep "[D-08] ci-railway.yml test-scripts job invokes the integration test" \
+  "bash scripts/__tests__/db-migration.integration.test.sh" "${CI_RAILWAY}"
+assert_grep_regex "[D-08] ci-railway.yml deploy job's needs includes test-scripts" \
+  'needs:[^]]*test-scripts' "${CI_RAILWAY}"
+
+assert_grep "[D-08] ci-cloudrun.yml declares a test-scripts job" "test-scripts:" "${CI_CLOUDRUN}"
+assert_grep "[D-08] ci-cloudrun.yml test-scripts job checks psql --version" "psql --version" "${CI_CLOUDRUN}"
+assert_grep "[D-08] ci-cloudrun.yml test-scripts job checks pg_dump --version" "pg_dump --version" "${CI_CLOUDRUN}"
+assert_grep "[D-08] ci-cloudrun.yml test-scripts job invokes the integration test" \
+  "bash scripts/__tests__/db-migration.integration.test.sh" "${CI_CLOUDRUN}"
+assert_grep_regex "[D-08] ci-cloudrun.yml deploy job's needs includes test-scripts" \
+  'needs:[^]]*test-scripts' "${CI_CLOUDRUN}"
+
 # ── Workdir + cleanup trap (D-07) — installed BEFORE any container/network exists ──
 WORKDIR="$(mktemp -d)"
 
@@ -285,6 +331,34 @@ assert_nonzero_exit() {
 derive_target_db() {
   printf '%s' "$1" | sed -E 's#.*/([^/?]+)(\?.*)?$#\1#'
 }
+
+# ══════════════════════════════════════════════════════════════════════════════
+# GAP 1 (T-02.d) — assert_ephemeral_target's ABORT branch, permanently covered.
+#
+# All call sites above exercise only the PASS branch (legitimate SOURCE_URL /
+# TARGET_URL). The guard's actual safety property — that it REJECTS a
+# non-ephemeral target — has never been asserted in the committed suite. This
+# proves it, safely: the negative target is the unmarked `postgres` maintenance
+# database inside the SAME throwaway container (never a real/external/default-
+# port database). It lacks the COMMENT ON DATABASE marker stamped only on
+# SOURCE_DB/TARGET_DB and is not in the known-db-name list, so the guard must
+# reject it — for that reason specifically, not because the connection failed.
+#
+# assert_ephemeral_target calls `exit 1` on failure, which would kill this
+# whole suite if invoked directly. Run it in a subshell so only the subshell
+# exits, and capture its exit code without terminating the parent script.
+# ══════════════════════════════════════════════════════════════════════════════
+
+echo ""
+echo "[SC-1] Verifying assert_ephemeral_target REJECTS the unmarked 'postgres' maintenance database in the same throwaway container..."
+readonly UNMARKED_MAINTENANCE_URL="postgresql://${DB_USER}:${DB_PASS}@127.0.0.1:${HOST_PORT}/postgres"
+GUARD_REJECT_LOG="${WORKDIR}/guard-reject.stderr"
+GUARD_REJECT_RC=0
+( assert_ephemeral_target "${UNMARKED_MAINTENANCE_URL}" ) >/dev/null 2>"${GUARD_REJECT_LOG}" || GUARD_REJECT_RC=$?
+assert_nonzero_exit "[SC-1] assert_ephemeral_target hard-aborts against the unmarked 'postgres' db (guard genuinely rejects, not just permissive)" \
+  "${GUARD_REJECT_RC}"
+assert_grep "[SC-1] guard's abort message shows it actually reached 'postgres' (rejected for lack of marker/known-name, not a connection failure)" \
+  "postgres @" "${GUARD_REJECT_LOG}"
 
 # ══════════════════════════════════════════════════════════════════════════════
 # Plan 74-04 Task 1 — export from source, import into the differently-named

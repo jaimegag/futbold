@@ -2,9 +2,9 @@
 gsd_state_version: 1.0
 milestone: v4.0
 milestone_name: Product Redesign — Roster, Positions & Match View
-status: milestone_complete
-stopped_at: Milestone complete (Phase 74 was final phase)
-last_updated: 2026-07-26T20:10:26.544Z
+status: completed
+stopped_at: Phase 74 CLOSED — all gates green. Milestone v4.0 is 100% complete (5/5 phases, 18/18 plans); ready for `/gsd-complete-milestone`.
+last_updated: "2026-07-26T20:15:20.698Z"
 last_activity: 2026-07-26
 progress:
   total_phases: 5

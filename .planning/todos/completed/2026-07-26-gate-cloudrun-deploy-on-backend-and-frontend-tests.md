@@ -71,3 +71,30 @@ Notes:
   `workflow_call`, or a composite action) rather than maintaining a third and fourth copied job.
   Weigh against Phase 74's deliberate choice of straightforward duplication + a diff check; the
   duplication is only worth abstracting if it keeps growing.
+
+## Closed — 2026-07-26 (same day, during v4.0 debt cleanup)
+
+Delivered exactly as sketched in the Solution section:
+
+- `test-backend` and `test-frontend` copied **verbatim** from `ci-railway.yml` into
+  `ci-cloudrun.yml`; `deploy.needs` extended from `[test-scripts]` to
+  `[test-backend, test-frontend, test-scripts]`. Both workflows now have identical job
+  graphs (same four jobs, at the same line offsets).
+- The `test-scripts` job body remains **byte-identical** across both files (verified by
+  `diff`), per the convention Phase 74 established.
+- Everything the todo flagged as not-to-disturb is intact: `workflow_dispatch`-only
+  trigger, `environment: production`, the `id-token: write` OIDC permission, and
+  `--port=80` on the frontend deploy.
+- Verified by the `[D-08]` assertions added during `/gsd-validate-phase 74` — all 12 pass
+  against the edited file — plus a full green run of the Phase 74 suite (67/0, exit 0).
+
+**Not done (deliberately):** the todo's last two notes remain open.
+
+1. **CLAUDE.md still says** CI's `test-frontend` job "gates the Railway deploy (manual
+   `Railway CI/CD` workflow)". That is now understated — it gates both, including the
+   primary Cloud Run path. Left for a docs pass rather than edited mid-CI-change.
+2. **The duplication question** (reusable workflow via `workflow_call`, or a composite
+   action) was not taken up. There are now four duplicated jobs across the two files
+   rather than one, which strengthens the case — but Phase 74's deliberate choice of
+   straightforward duplication plus a `diff` check still holds for now. Worth revisiting
+   if a fifth job appears.

@@ -1,5 +1,30 @@
 # Milestones
 
+## v4.0 Product Redesign — Roster, Positions & Match View (Shipped: 2026-07-26)
+
+**Phases completed:** 5 phases, 18 plans, 40 tasks
+
+**Key accomplishments:**
+
+- Extended the backend Position enum to 14 codes (added LWB/RWB/LCB/RCB), added a JUnit5 drift guard proving the vocabulary can't silently change, and wired `tournaments.squad_size` end-to-end (V13 migration → entity → DTO → service) with server-side `{7,9,11}` validation.
+- Centralized the frontend position vocabulary on `types/player.ts`'s `POSITIONS` array (now 14 codes including LWB/RWB/LCB/RCB), deleted the duplicated `PlayerForm` literal in favor of an import, mapped the new codes into `PositionBadge`'s blue `def` group, and added a vitest drift guard sharing its canonical 14-code list byte-for-byte with 70-01's backend `PositionTest`.
+- Squad Size Select (7/9/11) added to the tournament create/edit form, threading `squadSize` through the frontend TS types and submit payload to match the backend contract from plan 70-01.
+- Roster gains a derived "Actual Role" column (top-3 positions at >=10% of raw minutes, neutral gray chips) computed client-side from the existing all-time position-breakdown endpoint — no new backend route.
+- Player-view stats response now exposes `player.positions` (sourced from `Player.getPositions()`), and the detail page's Stats tab renders a "Preferred Positions" heading + colored `PositionBadge` row directly above the existing Position Breakdown — additive to the shared `StatsTab` wrapper, with the trading card and PositionBars/PositionBreakdownTable left untouched (D-10).
+- Human-approved throwaway HTML sketch of the redesigned roster — icon-button row actions and card-stack mobile (Compact A) chosen, with the header-maroon/neutral-rows visual direction recorded as the binding design contract for the React implementation plans.
+- Maroon-inverted table header (#8b1c1c bg, light text) + maroon title underline + roomier neutral data rows + md: breakpoint mobile-card scaffolding, with sorting/dimming/empty-state behavior fully preserved.
+- Bigger platinum-ringed avatars seeded by player.id, icon-button row actions with a separated destructive Delete, restyled two-column position badges, and the completed mobile Compact A card-stack layout — closing out the full approved roster redesign (ROST-07/08/09).
+- Human-approved throwaway HTML sketch of the redesigned MatchScoreboard — maroon-stripe accent (platinum dropped on the light card) and a score-anchored layout (badge floats below, pens above) recorded as the binding design contract for the React build.
+- New presentational `MatchScoreboard` component (centered score, side-by-side names, home/away orientation flip, single maroon top-stripe accent, in-scoreboard W/L/D badge) replaces the old in-body Result section, plus a low-prominence read-only status pill and a Scheduled/Completed-only manager status Select with graceful legacy-CANCELLED handling.
+- Committed `scripts/seed-demo.sql` + guarded `scripts/seed-demo.sh` loading a fully fabricated 13-player "Riverbend FC" dataset (2 tournaments, 5 completed matches incl. one penalty shootout) into a local `futbold_demo` Postgres database, verified against every post-V13 schema invariant with zero name overlap against the real local `futbold` database.
+- Extracted a sourced psql-aware assert-helper library and authored a purpose-built FK-linked SQL fixture, both validated against a real Flyway-migrated `postgres:16` schema via the `flyway/flyway` Docker image.
+- Documented the D-02 honest test-coverage gap in docs/DB-MIGRATION.md's new "Test Coverage" section, and added the DB-migration integration test's run command, prerequisites, and CI gate to CLAUDE.md's Testing & Verification section.
+- Built and proved a working ephemeral-`postgres:16` test harness — fixed-port container lifecycle, two independently Flyway-migrated databases, an ephemeral-marker safety guard, and 13 passing self-check assertions, torn down cleanly every run — ready for plan 74-04 to bolt the real export/import scenario onto.
+- Completed the Phase 74 deliverable — drove the real, unmodified db-export-railway.sh, db-import-railway.sh, and db-import-local.sh end-to-end against the plan-74-03 ephemeral-Postgres harness, proving all four D-03 assertion classes (data fidelity, idempotency, guard-abort-before-TRUNCATE via surviving row data, and cross-database portability) with every confirmation prompt driven non-interactively from stdin: 53 passed, 0 failed.
+- Wired the Phase 74 integration test into CI as a dedicated `test-scripts` job in both `ci-railway.yml` and `ci-cloudrun.yml` — the latter's first-ever test gate on the primary Cloud Run deploy path — then closed the phase with two consecutive green 53/0 runs, confirmed D-09 skip-vs-hard-fail semantics, produced empty-log proof that none of the five scripts under test were touched all phase (D-13/SC-1), and closed the originating todo.
+
+---
+
 ## v3.6 Cloud-Primary Transition & Architecture Docs (Shipped: 2026-07-16)
 
 **Phases completed:** 4 phases (66–69), 4 plans, 12 tasks

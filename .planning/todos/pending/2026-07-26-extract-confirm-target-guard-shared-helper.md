@@ -2,6 +2,7 @@
 created: 2026-07-26T00:00:00.000Z
 title: Extract the duplicated type-to-confirm guard into scripts/lib/confirm-target.sh
 area: scripts
+resolves_phase: 77
 files:
   - scripts/db-import-railway.sh
   - scripts/db-import-cloudsql.sh

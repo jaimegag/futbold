@@ -36,10 +36,14 @@ Last activity: 2026-07-26
 
 The v3.6 carried-forward item (DB-migration ephemeral-Postgres integration test) is **CLOSED** — delivered as Phase 74 / TEST-02 + TEST-03, and its originating todo moved to `.planning/todos/completed/`.
 
-**New, filed during Phase 74 UAT (needs a future milestone):**
+**Filed during Phase 74 UAT — CLOSED 2026-07-26 during the v4.0 debt cleanup:**
 
-- **Gate the Cloud Run deploy on backend + frontend tests.** `ci-cloudrun.yml` (primary target) gates `deploy` only on `test-scripts`; the manual-only `ci-railway.yml` carries the full `test-backend`/`test-frontend` suite. Drift from Phase 38, never backfilled when Cloud Run became primary in v2.5. Both workflows are `workflow_dispatch`-only, which bounds the blast radius but does not close the gap. Tracked in `.planning/todos/pending/2026-07-26-gate-cloudrun-deploy-on-backend-and-frontend-tests.md`.
-- **Extract `scripts/lib/confirm-target.sh`.** The type-to-confirm guard is duplicated across `db-import-railway.sh` and `db-import-cloudsql.sh`. Deliberately declined in Phase 74 (D-13) — testing the guard *as it ships* was that phase's whole point. Now safe, with the Phase 74 suite as its regression net.
+- ~~**Gate the Cloud Run deploy on backend + frontend tests.**~~ **DONE** (`bec1898`). `test-backend` and `test-frontend` copied verbatim from `ci-railway.yml` into `ci-cloudrun.yml`; `deploy.needs` is now `[test-backend, test-frontend, test-scripts]` in both. The two workflows have identical job graphs; the `test-scripts` body stays byte-identical (diff-verified). `workflow_dispatch`-only trigger, `environment: production`, `id-token: write`, and `--port=80` all untouched. Verified by the 12 `[D-08]` assertions plus a green 67/0 suite run. Todo moved to `completed/`.
+
+**Still open (needs a future milestone):**
+
+- **Extract `scripts/lib/confirm-target.sh`.** The type-to-confirm guard is duplicated across `db-import-railway.sh` and `db-import-cloudsql.sh`. Deliberately declined in Phase 74 (D-13) — testing the guard *as it ships* was that phase's whole point.
+  **Not a routine refactor:** the Phase 74 suite covers `db-import-railway.sh` but **not** `db-import-cloudsql.sh` (D-02 — the proxy leg can't run in CI), so an extraction edits one tested script and one untested one, and the untested one talks to production Cloud SQL. Close that asymmetry first (a DB-free pre-proxy guard test, mirroring `seed-demo.test.sh`) or explicitly accept it. Fully specified in `.planning/todos/pending/2026-07-26-extract-confirm-target-guard-shared-helper.md`.
 
 Future requirements tracked but out of scope so far (carried in PROJECT.md → Requirements
 → Active/Out of Scope, and REQUIREMENTS is recreated fresh next milestone):

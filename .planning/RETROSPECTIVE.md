@@ -4,6 +4,50 @@ Living retrospective — one section per milestone, cross-milestone trends at bo
 
 ---
 
+## Milestone: v4.0 — Product Redesign: Roster, Positions & Match View
+
+**Shipped:** 2026-07-26
+**Phases:** 5 (70–74) | **Plans:** 18
+
+### What Was Built
+
+Position vocabulary expanded to 14 codes and centralized to one source per side with independent drift guards; `tournaments.squad_size` (V13) for the 7v7 → 9v9 transition; actual on-pitch role derived at read time from `player_match_position_minutes`. Sketch-first redesigns of `/players` (maroon-headed table, id-seeded platinum avatars, icon row actions, mobile card-stack) and the match view (centered-score `MatchScoreboard`, status relocated to a header pill). All README screenshots recaptured against a committed synthetic seed, fixing a real PII leak of minors. The carried-forward v3.6 debt item closed: DB-migration scripts integration-tested end-to-end against ephemeral `postgres:16`, CI-gated in both workflows.
+
+### What Worked
+
+- **The sketch-first gate.** Two open-ended visual phases (71, 72) each ran a throwaway HTML mockup to human approval *before* any React, with the approved sketch recorded as the binding contract the implementation plan was checked against. Zero rework on either. This is the pattern to reach for whenever a phase's output is "make it look better."
+- **Drift guards that hardcode the canonical list independently on each side.** POS-06's centralization claim was the thing most likely to silently regress, and the guards are non-vacuous by construction — each side asserts against its own copy, so either diverging breaks its own test. Verified at milestone audit rather than assumed.
+- **Deferring the guard refactor (D-13).** Phase 74 tested the destructive scripts *byte-for-byte unmodified* and proved it with an empty `git log`. Refactoring in the same phase that first tests something means the test never validates the shipped version. The discipline cost nothing and the extraction is now safely deferred with a real regression net.
+- **Asserting on surviving row data, not exit codes.** For the abort-before-`TRUNCATE` case, a non-zero exit cannot distinguish "aborted safely" from "truncated, then failed." Requiring the rows to still be there is what makes it a safety test.
+
+### What Was Inefficient
+
+- **Nyquist audits ran at milestone close instead of phase close.** Two of five phases (70, 73) reached the milestone audit un-audited. Both contained real gaps — Phase 70's POS-05 was entirely untested and its V13 backfill unasserted; Phase 73 had shipped a destructive `TRUNCATE` script with ~12 rejection branches and zero tests, hidden behind a "docs phase" label. Catching these at close meant six test artifacts landing after the milestone was already audited `passed` once.
+- **Two orchestrator predictions were wrong, and both would have cost coverage.** The V13 backfill test was called "likely infeasible" (Flyway's Java `target()` API handles it cleanly), and Phase 73 was predicted to resolve "mostly manual-only" (it contained the milestone's least-audited safety-critical code). Both were overruled by the user, correctly.
+- **Bookkeeping drift across phase closures.** `phase.complete` reported success while updating only the ROADMAP progress table, leaving the checkbox unflipped. PROJECT.md was missing Validated entries for Phases 70 and 73 — their own transitions skipped them. Both were found and fixed at Phase 74 closure; had they not been, the milestone audit would have reported orphans.
+
+### Patterns Established
+
+- **`assert_ephemeral_target(url)`** — a pre-destructive guard that queries the **live connection** and never parses the URL string, requiring a `COMMENT ON DATABASE` marker that `pg_dump --data-only` cannot carry. Copy verbatim for any future destructive-script harness.
+- **`state_signature(url)`** — row counts + `max(id)` + sequence `last_value` + a named field, joined. Catches duplicate-append (moves `max(id)`) and partial-truncate (moves counts) that a bare row count misses.
+- **Testing a guard that calls `exit 1`** — invoke in a subshell, capture the code, then grep the guard's own stderr to prove it rejected for the *right* reason.
+- **`mktemp -d` subshell isolation** for scripts that write to CWD.
+- **Positive assertions for PII guards** — a denylist test would have to commit the very names it guards against. Assert the synthetic roster is present instead.
+
+### Key Lessons
+
+1. **A guard called only on its happy path is untested, no matter how many times it runs.** `assert_ephemeral_target` was invoked at 9 sites and passed every time — all against legitimate targets, so the abort branch never executed. A refactor could have disarmed it with every assertion still green.
+2. **Security review and coverage review ask different questions.** The security audit examined that same guard closely, scrutinized its mid-execution amendment, and passed it — then the Nyquist audit found it had no rejection test. "Is this correct?" and "is this protected from regression?" need separate gates.
+3. **A success criterion can be written against a repo state that no longer exists.** SC-3's "the CI backend job" assumed a topology two milestones stale; satisfying it literally would have left the primary deploy path ungated.
+4. **A "docs phase" label can hide safety-critical code.** Phase 73's real risk was a destructive seeding script, not the screenshots.
+
+### Cost Observations
+
+- Model mix: opus (orchestration, planning), sonnet (executors, auditors, checkers)
+- Notable: the milestone audit was re-run after closing the Nyquist gaps, but the integration check was **carried forward rather than re-derived** — `git diff` proved zero implementation files had changed between runs, so re-spawning the checker would have re-derived an identical 8/8 at full cost. Worth doing whenever a re-audit follows test-only changes.
+
+---
+
 ## Milestone: v3.6 — Cloud-Primary Transition & Architecture Docs
 
 **Shipped:** 2026-07-16
@@ -917,11 +961,14 @@ Living retrospective — one section per milestone, cross-milestone trends at bo
 
 ## Cross-Milestone Trends
 
-| Metric | v0.1 | v1.0 | v1.1 | v1.2 | v1.3 | v1.4 | v1.5 | v1.6 | v2.0 | v2.1 | v2.5 |
-|--------|------|------|------|------|------|------|------|------|------|------|------|
-| UAT pass rate (first run) | 8/12 (67%) | n/a | 1 bug caught (LazyInit) | 1 bug caught (LazyInit on new controller) | 2/4 tests had bugs (inverted isHome, missing column header rename) | 3/4 passed; 1 gap (free-text Input bypassing capacity) | Audit caught integration gap (inline type drift) missed by phase verifier | Login fix needed (bcrypt double-encode); trading card 5 post-UAT fix commits | No UAT — infra milestone; production verification via GHA logs | 2/3 passed; layout preference (score/status order) caught + fixed inline | Infra milestone; verification via browser session at custom domains + GHA workflow run |
-| Gap closure plans needed | 3 | 0 | 0 | 0 | 1 (plan 10-02) | 2 (13-03 DB constraint, 13-04 Select dropdown) | 1 (phase 17 — MatchEventTable guest save fix) | 0 | 0 | 0 | 0 |
-| Avg plan duration | ~5 min | ~8 min | ~7 min | ~8 min | ~3 min | ~4 min | ~5 min | ~13 min | ~20 min | ~10 min | ~25 min |
-| Phases | 1 | 3 | 1 | 3 | 3 | 2 | 4 | 3 | 3 | 3 | 4 |
-| Plans | 6 | 20 | 5 | 7 | 4 | 6 | 6 | 6 | 6 | 5 | 8 |
-| Files changed | 78 | 113 | 40 | 73 | 9 | ~15 | 30 | 59 | 66 | 37 | 86 |
+> **Note:** this table lapsed after v2.5 — v2.6 through v3.6 were not recorded. v4.0 is appended
+> below; the gap is left visible rather than back-filled from memory.
+
+| Metric | v0.1 | v1.0 | v1.1 | v1.2 | v1.3 | v1.4 | v1.5 | v1.6 | v2.0 | v2.1 | v2.5 | … | v4.0 |
+|--------|------|------|------|------|------|------|------|------|------|------|------|---|------|
+| UAT pass rate (first run) | 8/12 (67%) | n/a | 1 bug caught (LazyInit) | 1 bug caught (LazyInit on new controller) | 2/4 tests had bugs (inverted isHome, missing column header rename) | 3/4 passed; 1 gap (free-text Input bypassing capacity) | Audit caught integration gap (inline type drift) missed by phase verifier | Login fix needed (bcrypt double-encode); trading card 5 post-UAT fix commits | No UAT — infra milestone; production verification via GHA logs | 2/3 passed; layout preference (score/status order) caught + fixed inline | Infra milestone; verification via browser session at custom domains + GHA workflow run | … | 5 phases all UAT-passed; issues fixed inline (P70 1, P71 2, P72 4 change-requests) — no gap-closure phase |
+| Gap closure plans needed | 3 | 0 | 0 | 0 | 1 (plan 10-02) | 2 (13-03 DB constraint, 13-04 Select dropdown) | 1 (phase 17 — MatchEventTable guest save fix) | 0 | 0 | 0 | 0 | … | 0 |
+| Avg plan duration | ~5 min | ~8 min | ~7 min | ~8 min | ~3 min | ~4 min | ~5 min | ~13 min | ~20 min | ~10 min | ~25 min | … | ~20 min |
+| Phases | 1 | 3 | 1 | 3 | 3 | 2 | 4 | 3 | 3 | 3 | 4 | … | 5 |
+| Plans | 6 | 20 | 5 | 7 | 4 | 6 | 6 | 6 | 6 | 5 | 8 | … | 18 |
+| Files changed | 78 | 113 | 40 | 73 | 9 | ~15 | 30 | 59 | 66 | 37 | 86 | … | 159 |

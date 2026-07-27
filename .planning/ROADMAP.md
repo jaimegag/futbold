@@ -1,6 +1,6 @@
 # Roadmap: Futbold
 
-**Updated:** 2026-07-26
+**Updated:** 2026-07-27
 
 ---
 
@@ -32,15 +32,56 @@
 - ✅ **v3.5 Cloud Cost Finalize & Tournament Polish** — Phases 63–65 (shipped 2026-07-12)
 - ✅ **v3.6 Cloud-Primary Transition & Architecture Docs** — Phases 66–69 (shipped 2026-07-16)
 - ✅ **v4.0 Product Redesign — Roster, Positions & Match View** — Phases 70–74 (shipped 2026-07-26)
+- 🚧 **v4.1 Design Consistency, Match Events UX & Guard Extraction** — Phases 75–77 (in progress)
 
 ---
 
 ## Phases
 
-_No active milestone. v4.0 shipped 2026-07-26 — full phase details archived to_
-_`.planning/milestones/v4.0-ROADMAP.md`. Run `/gsd-new-milestone` to define the next set._
+_Prior milestones (v0.1–v4.0) archived — see `.planning/milestones/`._
 
----
+- [ ] **Phase 75: Table Design Rollout** - Roll the approved roster table treatment out to matches, tournaments, and tournament-detail tables, sketch-gated
+- [ ] **Phase 76: Match Events Timeline** - Replace the raw edit grid with a read-first chronological timeline for all viewers, sketch-gated, with an editor toggle
+- [ ] **Phase 77: DB Import Guard Extraction** - Close the `db-import-cloudsql.sh` coverage gap, then extract the duplicated type-to-confirm guard with unmodified-suite proof
+
+## Phase Details
+
+### Phase 75: Table Design Rollout
+**Goal**: The v4.0 roster table treatment (maroon header, radius-clipped shell, roomier neutral rows, maroon-underlined page title) is applied consistently to `/matches`, `/tournaments`, and the tournament detail tables, resolving the open row-tinting question along the way.
+**Depends on**: Nothing (parallel with Phase 76 and Phase 77)
+**Requirements**: TBL-01, TBL-02, TBL-03, TBL-04, TBL-05
+**Success Criteria** (what must be TRUE):
+  1. A human-approved throwaway HTML mockup exists for the matches and tournaments tables before any React is written, and it explicitly resolves whether `MatchTable`'s W/L/D row tinting survives the restyle or gives way to the roster's neutral rows
+  2. Manager viewing `/matches` sees the approved table treatment applied to the page shell and table, with row-click navigation, date-desc default sort, nulls-last ordering, and the W/L/D badge column all preserved
+  3. Manager viewing `/tournaments` sees the same treatment applied to the page shell and table, with name-link navigation, start-date-desc default sort, and the LEAGUE/CUP format badge preserved
+  4. Manager viewing a tournament detail page sees `LeagueStandingsTable` and the in-tournament matches list in the same treatment, with LEAGUE's standings-first order and CUP's matches-then-bracket order unchanged
+  5. On a phone (below `md`), `/matches` and `/tournaments` each render a card-stack instead of a horizontally-scrolling table, mirroring the roster's card-stack pattern, with every desktop row action reachable from the card
+**Plans**: TBD
+**UI hint**: yes
+
+### Phase 76: Match Events Timeline
+**Goal**: Anyone viewing a match — manager or token viewer — reads its events as a complete, readable chronological timeline instead of an always-on edit grid or a facts-dropping read-only table; managers can still reach the existing edit grid when they need it.
+**Depends on**: Nothing (parallel with Phase 75 and Phase 77)
+**Requirements**: MATCH-07, MATCH-08, MATCH-09, MATCH-10, MATCH-11
+**Success Criteria** (what must be TRUE):
+  1. A human-approved throwaway HTML mockup of the events timeline exists before any React is written
+  2. Anyone viewing a match sees its events as a chronological timeline ordered by minute, with a per-event-type icon, player name, and minute, styled coherently under the redesigned `MatchScoreboard`
+  3. The timeline shows the full event detail today's read-only viewer table drops — goal assists, the player substituted off, own goals, and opponent goals — so a token viewer sees the same facts a manager does
+  4. A manager can switch the events section between the timeline and the existing edit grid via an "Edit events" control and back; the grid's save/validation behavior is unchanged, and a viewer never sees the control
+  5. On a phone, the events section — timeline and, when a manager is editing, the edit grid — has no horizontal scroll and no fixed-width controls overflowing the viewport
+**Plans**: TBD
+**UI hint**: yes
+
+### Phase 77: DB Import Guard Extraction
+**Goal**: The type-to-confirm guard that protects both prod-target import scripts exists in exactly one place, extracted only after the coverage asymmetry between the two importers is closed — so the refactor never edits an untested script blind, and the extraction is proven behavior-identical.
+**Depends on**: Nothing (parallel with Phase 75 and Phase 76)
+**Requirements**: TEST-04, OPS-10, OPS-11, OPS-12
+**Success Criteria** (what must be TRUE):
+  1. `scripts/db-import-cloudsql.sh` has DB-free automated coverage of everything it does before `cloud-sql-proxy` starts — argument validation, connection-URL parsing, and the typed-name comparison — mirroring `scripts/__tests__/seed-demo.test.sh`
+  2. The type-to-confirm guard body exists in exactly one place, `scripts/lib/confirm-target.sh`, sourced by both `db-import-railway.sh` and `db-import-cloudsql.sh`, with no copy of the guard left in either importer
+  3. `bash scripts/__tests__/db-migration.integration.test.sh` passes unmodified (67 assertions, 0 failures) against the refactored scripts
+  4. `docs/DB-MIGRATION.md` reflects the extracted structure and its §Test Coverage section states plainly what is directly exercised, what is covered indirectly, and what remains manually verified only — including one recorded manual `db-import-cloudsql.sh` run against a non-production target
+**Plans**: TBD
 
 ## Progress
 
@@ -121,6 +162,9 @@ _`.planning/milestones/v4.0-ROADMAP.md`. Run `/gsd-new-milestone` to define the 
 | 72 — Match-View Redesign | 2/2 | Complete    | 2026-07-25 |
 | 73 — README Screenshot Refresh | 3/3 | Complete    | 2026-07-26 |
 | 74 — DB-Migration Ephemeral-Postgres Test | 5/5 | Complete    | 2026-07-26 |
+| 75 — Table Design Rollout | 0/TBD | Not started | - |
+| 76 — Match Events Timeline | 0/TBD | Not started | - |
+| 77 — DB Import Guard Extraction | 0/TBD | Not started | - |
 
 ## Backlog
 
@@ -158,3 +202,4 @@ _(empty)_
 *v3.6 archived: 2026-07-16*
 *v4.0 started: 2026-07-18*
 *v4.0 archived: 2026-07-26*
+*v4.1 started: 2026-07-27*

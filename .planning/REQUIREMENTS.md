@@ -118,26 +118,26 @@ Which phases cover which requirements. Populated during roadmap creation.
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| TBL-01 | TBD | Pending |
-| TBL-02 | TBD | Pending |
-| TBL-03 | TBD | Pending |
-| TBL-04 | TBD | Pending |
-| TBL-05 | TBD | Pending |
-| MATCH-07 | TBD | Pending |
-| MATCH-08 | TBD | Pending |
-| MATCH-09 | TBD | Pending |
-| MATCH-10 | TBD | Pending |
-| MATCH-11 | TBD | Pending |
-| TEST-04 | TBD | Pending |
-| OPS-10 | TBD | Pending |
-| OPS-11 | TBD | Pending |
-| OPS-12 | TBD | Pending |
+| TBL-01 | Phase 75 | Pending |
+| TBL-02 | Phase 75 | Pending |
+| TBL-03 | Phase 75 | Pending |
+| TBL-04 | Phase 75 | Pending |
+| TBL-05 | Phase 75 | Pending |
+| MATCH-07 | Phase 76 | Pending |
+| MATCH-08 | Phase 76 | Pending |
+| MATCH-09 | Phase 76 | Pending |
+| MATCH-10 | Phase 76 | Pending |
+| MATCH-11 | Phase 76 | Pending |
+| TEST-04 | Phase 77 | Pending |
+| OPS-10 | Phase 77 | Pending |
+| OPS-11 | Phase 77 | Pending |
+| OPS-12 | Phase 77 | Pending |
 
 **Coverage:**
 - v4.1 requirements: 14 total
-- Mapped to phases: 0
-- Unmapped: 14 ⚠️ (roadmap not yet created)
+- Mapped to phases: 14
+- Unmapped: 0 ✓
 
 ---
 *Requirements defined: 2026-07-27*
-*Last updated: 2026-07-27 after v4.1 milestone definition*
+*Last updated: 2026-07-27 after v4.1 roadmap creation*

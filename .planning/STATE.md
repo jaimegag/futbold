@@ -2,11 +2,11 @@
 gsd_state_version: 1.0
 milestone: v4.1
 milestone_name: Design Consistency, Match Events UX & Guard Extraction
-status: planning
-last_updated: "2026-07-27T22:57:04.482Z"
+status: roadmap_created
+last_updated: "2026-07-27T23:10:00.000Z"
 last_activity: 2026-07-27
 progress:
-  total_phases: 0
+  total_phases: 3
   completed_phases: 0
   total_plans: 0
   completed_plans: 0
@@ -17,43 +17,39 @@ progress:
 
 ## Project Reference
 
-See: .planning/PROJECT.md (updated 2026-07-26 after Phase 74)
+See: .planning/PROJECT.md (updated 2026-07-27 after v4.1 roadmap creation)
 
 **Core value:** A manager can run their entire team — roster to results — in one place, with stats flowing in automatically from SubTime CSV exports and available to players without extra work.
-**Current focus:** v4.0 feature-complete — run `/gsd-complete-milestone` to archive
+**Current focus:** v4.1 roadmap approved — ready to plan Phase 75 (or 76/77 in parallel; all three tracks are independent)
 
 ---
 
 ## Current Position
 
-Phase: Not started (defining requirements)
-Plan: —
-Status: Defining requirements
-Last activity: 2026-07-27 — Milestone v4.1 started
+Phase: 75 of 77 (Table Design Rollout) — next to plan
+Plan: — (not yet planned)
+Status: Ready to plan
+Last activity: 2026-07-27 — ROADMAP.md, STATE.md, REQUIREMENTS.md traceability written for v4.1 (14/14 requirements mapped, 3 phases)
+
+Progress: [░░░░░░░░░░] 0%
 
 ## Deferred Items
 
-The v3.6 carried-forward item (DB-migration ephemeral-Postgres integration test) is **CLOSED** — delivered as Phase 74 / TEST-02 + TEST-03, and its originating todo moved to `.planning/todos/completed/`.
+**Resolved this milestone (in progress, not deferred):** the confirm-target guard extraction
+(`.planning/todos/pending/2026-07-26-extract-confirm-target-guard-shared-helper.md`) is now
+**Phase 77** — TEST-04 closes the `db-import-cloudsql.sh` coverage gap first, then OPS-10
+extracts `scripts/lib/confirm-target.sh`, proven behavior-identical by OPS-11 (67/0 unmodified),
+documented by OPS-12. Move the todo to `.planning/todos/completed/` once Phase 77 ships.
 
-**Filed during Phase 74 UAT — CLOSED 2026-07-26 during the v4.0 debt cleanup:**
+**Still out of scope for v4.1 (tracked in PROJECT.md → Requirements → Future/Out of Scope):**
 
-- ~~**Gate the Cloud Run deploy on backend + frontend tests.**~~ **DONE** (`bec1898`). `test-backend` and `test-frontend` copied verbatim from `ci-railway.yml` into `ci-cloudrun.yml`; `deploy.needs` is now `[test-backend, test-frontend, test-scripts]` in both. The two workflows have identical job graphs; the `test-scripts` body stays byte-identical (diff-verified). `workflow_dispatch`-only trigger, `environment: production`, `id-token: write`, and `--port=80` all untouched. Verified by the 12 `[D-08]` assertions plus a green 67/0 suite run. Todo moved to `completed/`.
-
-**Acknowledged and deferred at v4.0 milestone close (2026-07-26):**
-
-| Category | Item | Status |
-|----------|------|--------|
-| todo | 2026-07-26-extract-confirm-target-guard-shared-helper | pending — intentional next-milestone work |
-
-**Still open (needs a future milestone):**
-
-- **Extract `scripts/lib/confirm-target.sh`.** The type-to-confirm guard is duplicated across `db-import-railway.sh` and `db-import-cloudsql.sh`. Deliberately declined in Phase 74 (D-13) — testing the guard *as it ships* was that phase's whole point.
-  **Not a routine refactor:** the Phase 74 suite covers `db-import-railway.sh` but **not** `db-import-cloudsql.sh` (D-02 — the proxy leg can't run in CI), so an extraction edits one tested script and one untested one, and the untested one talks to production Cloud SQL. Close that asymmetry first (a DB-free pre-proxy guard test, mirroring `seed-demo.test.sh`) or explicitly accept it. Fully specified in `.planning/todos/pending/2026-07-26-extract-confirm-target-guard-shared-helper.md`.
-
-Future requirements tracked but out of scope so far (carried in PROJECT.md → Requirements
-→ Active/Out of Scope, and REQUIREMENTS is recreated fresh next milestone):
-
-- Parameterized / enforced CI `--min-instances` mechanism (backend is hardcoded `min-instances=1`).
+- Stats/import table restyling (`AggregateStatsTable`, `TopPerformersTable`,
+  `PositionBreakdownTable`, `ImportHistoryTable`, `ImportPreviewTable`) — TBL-F1/TBL-F2.
+- Match events entry-flow redesign (per-event dialog) — explicitly ruled out; the bulk-replace
+  edit grid keeps working as-is.
+- `seed-demo.sh`'s `guard_url()` query-string rejection in the importer guard — a behavior
+  *change*, deliberately excluded from the byte-identical Phase 77 refactor (OPS-F1).
+- Parameterized/enforced CI `--min-instances` mechanism (backend hardcoded `min-instances=1`).
 - Global `/matches` view rework (removal considered and declined in v3.5).
 
 ---
@@ -62,35 +58,56 @@ Future requirements tracked but out of scope so far (carried in PROJECT.md → R
 
 (Full decision log and requirement history in PROJECT.md and MILESTONES.md. Cleared at milestone close.)
 
-### Roadmap Shape (v4.0)
+### Roadmap Shape (v4.1)
 
-- **Phase 70 — Position Model** (POS-01–06): V13 migration adds `tournaments.squad_size` (backfill 7); LWB/RWB added to vocabulary; vocabulary centralized with a drift guard; preferred-vs-actual position derivation + display on roster + player detail.
-- **Phase 71 — Roster Redesign** (ROST-07–09): sketch-first `/players` redesign; stays table-first, distinct from `/cards`; preserves sort/dimming/avatar-color conventions; surfaces Phase 70's position info.
-- **Phase 72 — Match-View Redesign** (MATCH-04–06): new `MatchScoreboard` component (centered score, side-by-side names); status relocated not removed; Squad/Events/Stats untouched; mobile-responsive.
-- **Phase 73 — README Screenshot Refresh** (DOC-10–12): all screenshots recaptured post-redesign with fully synthetic data (fixes a real PII leak); anonymous card in newest design. Hard-depends on Phases 71 & 72.
-- **Phase 74 — DB-Migration Ephemeral-Postgres Test** (TEST-02, TEST-03): independent track, no dependency on 70–73; bash tests against ephemeral `postgres:16` on a distinct port, wired into CI.
+- **Phase 75 — Table Design Rollout** (TBL-01–05): sketch-gated (mirrors the v4.0 Phase 71/72
+  pattern — sketch as gated plan 75-01 inside the phase, not a separate phase). Applies the
+  roster's maroon-header table treatment to `/matches`, `/tournaments`, and the tournament detail
+  tables (`LeagueStandingsTable` + in-tournament matches list), plus mobile card-stacks. The
+  sketch must resolve whether `MatchTable`'s W/L/D row tinting survives or gives way to neutral
+  rows — the approved roster sketch rejected tinting, but `/matches` has a scanning need the
+  roster never had. Independent of Phase 76/77.
+- **Phase 76 — Match Events Timeline** (MATCH-07–11): sketch-gated (same pattern — plan 76-01).
+  Read-first chronological timeline (minute rail, per-type icons, inline assist) with an
+  "Edit events" toggle that swaps in the existing edit grid, unchanged. Closes a real data gap —
+  today's read-only viewer table drops assists/subs-off/own-goal detail. Independent of
+  Phase 75/77.
+- **Phase 77 — DB Import Guard Extraction** (TEST-04, OPS-10–12): ordered per the source todo —
+  TEST-04 (DB-free pre-proxy guard test for `db-import-cloudsql.sh`, mirroring
+  `seed-demo.test.sh`) lands before OPS-10 (extraction to `scripts/lib/confirm-target.sh`).
+  OPS-11 requires the existing 67-assertion `db-migration.integration.test.sh` to pass
+  **unmodified**. OPS-12 updates `docs/DB-MIGRATION.md`. Independent of Phase 75/76 — no shared
+  files with either UI track.
+
+All three phases can be planned/executed in parallel (`config.json` `parallelization: true`,
+`branching_strategy: none` — sequential-on-main like v4.0, no worktrees).
 
 ### Carried Forward
 
 - **Backend runs always-warm** on Cloud Run (`min-instances=1`, Scenario D, v3.5);
-  frontend stays scale-to-zero. Both platforms now deploy **manually only**
-  (`workflow_dispatch`) — Cloud Run always was, and v3.6 Phase 66 made Railway manual too.
+  frontend stays scale-to-zero. Both platforms deploy **manually only**
+  (`workflow_dispatch`), and both now gate `deploy` on `test-backend` / `test-frontend` /
+  `test-scripts` (identical job graphs, closed in v4.0 post-audit cleanup).
 
-- Migration scripts (post-Phase-67): `scripts/db-export-railway.sh` /
-  `scripts/db-export-cloudsql.sh` (exporters); `scripts/db-import-cloudsql.sh` /
-  `scripts/db-import-railway.sh` / `scripts/db-import-local.sh` (importers). Both prod
-  importers share a type-to-confirm guard; the local importer is plain y/N.
+- Migration scripts: `scripts/db-export-railway.sh` / `scripts/db-export-cloudsql.sh`
+  (exporters); `scripts/db-import-cloudsql.sh` / `scripts/db-import-railway.sh` /
+  `scripts/db-import-local.sh` (importers). Both prod importers currently duplicate a
+  type-to-confirm guard — Phase 77 collapses it to `scripts/lib/confirm-target.sh`.
 
-- 13 Flyway migrations applied (V1–V13) — V13 (`tournaments.squad_size`, backfilled to 7) landed in Phase 70 Plan 01; **next is V14**.
+- 13 Flyway migrations applied (V1–V13); next is V14. **No schema work in v4.1.**
+
+- Frontend test gate (CLAUDE.md, mandatory): any plan touching `frontend/` must run
+  `cd frontend && npm run lint && npm run test && npm run build` as part of verification —
+  applies to Phase 75 and Phase 76.
 
 ---
 
 ## Session Continuity
 
-Last session: 2026-07-26T20:15:00Z
-Stopped at: Phase 74 CLOSED — all gates green. Milestone v4.0 is 100% complete (5/5 phases, 18/18 plans); ready for `/gsd-complete-milestone`.
+Last session: 2026-07-27T23:10:00Z
+Stopped at: v4.1 roadmap created (Phases 75–77, 14/14 requirements mapped). Ready for `/gsd-plan-phase 75` (or 76/77).
 Resume file: None
 
 ## Operator Next Steps
 
-- Start the next milestone with /gsd-new-milestone
+- Review and approve the roadmap draft, then run `/gsd-plan-phase 75` to start (or 76/77 first — all independent).

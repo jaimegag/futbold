@@ -1,17 +1,16 @@
 ---
 gsd_state_version: 1.0
-milestone: v4.0
-milestone_name: Product Redesign — Roster, Positions & Match View
-status: Awaiting next milestone
-stopped_at: Phase 74 CLOSED — all gates green. Milestone v4.0 is 100% complete (5/5 phases, 18/18 plans); ready for `/gsd-complete-milestone`.
-last_updated: "2026-07-27T03:46:53.562Z"
-last_activity: 2026-07-27 — Milestone v4.0 completed and archived
+milestone: v4.1
+milestone_name: Design Consistency, Match Events UX & Guard Extraction
+status: planning
+last_updated: "2026-07-27T22:57:04.482Z"
+last_activity: 2026-07-27
 progress:
-  total_phases: 5
-  completed_phases: 5
-  total_plans: 18
-  completed_plans: 18
-  percent: 100
+  total_phases: 0
+  completed_phases: 0
+  total_plans: 0
+  completed_plans: 0
+  percent: 0
 ---
 
 # Project State: Futbold
@@ -27,10 +26,10 @@ See: .planning/PROJECT.md (updated 2026-07-26 after Phase 74)
 
 ## Current Position
 
-Phase: Milestone v4.0 complete
+Phase: Not started (defining requirements)
 Plan: —
-Status: Awaiting next milestone
-Last activity: 2026-07-27 — Milestone v4.0 completed and archived
+Status: Defining requirements
+Last activity: 2026-07-27 — Milestone v4.1 started
 
 ## Deferred Items
 

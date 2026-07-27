@@ -105,9 +105,21 @@ A manager can run their entire team — roster to results — in one place, with
 
 </details>
 
-## Next Milestone: TBD
+## Current Milestone: v4.1 Design Consistency, Match Events UX & Guard Extraction
 
-No active milestone. Run `/gsd-new-milestone` to define the next one (questioning → research → requirements → roadmap).
+**Goal:** Roll the approved v4.0 roster table design out across the remaining table views, make match events readable instead of a raw edit grid, and safely de-duplicate the destructive DB-import guard.
+
+**Target features:**
+
+- **Table design rollout** *(sketch-gated)* — apply the roster treatment (maroon `#8b1c1c` header row, radius-clipped shell, roomier rows, `#f8fafc` page background, maroon-underlined page title) to `/tournaments` (`TournamentTable`) and `/matches` (`MatchTable`) plus their page shells, and to the tournament detail tables (`LeagueStandingsTable` + the in-tournament matches list). **Left open for the sketch to resolve:** whether `MatchTable`'s W/L/D row tinting (green/red/amber) survives or gives way to the roster's fully neutral rows — the approved roster sketch explicitly rejected row tinting, but `/matches` has a scanning need the roster never had. Stats and import tables are **out of scope** this milestone.
+- **Match events UX pass** *(sketch-gated)* — the manager view becomes **read-first**: a chronological timeline (minute rail, per-type icons, inline assist) with an "Edit events" toggle that swaps in the existing edit grid. The same read display serves token/viewer users, closing a real data gap — today's read-only viewer table renders only Type/Player/Minute, silently dropping assists, subs-off, and own-goal detail. Must be usable on a phone (today: fixed-width `w-36`/`w-40` Selects behind horizontal scroll) and must sit coherently under the redesigned `MatchScoreboard`. **The entry flow itself is explicitly not the problem** — the bulk-replace edit grid keeps working as-is.
+- **Confirm-target guard extraction** — the carried-forward todo, done in the order the todo prefers: **close the coverage asymmetry first** with a DB-free pre-proxy guard test for `db-import-cloudsql.sh` (arg validation, URL parsing, typed-name comparison), mirroring `seed-demo.test.sh`; then extract `scripts/lib/confirm-target.sh` and have both importers source it. Behavior stays byte-identical — the 67-assertion Phase 74 suite must pass **unmodified**, and a relaxed assertion is evidence the refactor changed behavior. One manual Cloud SQL import against a non-production target, recorded. Adopting `seed-demo.sh`'s `?host=`/`?dbname=` query-string rejection is **not** in scope (behavior change, not a refactor).
+
+**Planning notes:**
+- Phase numbering continues from 74 → **Phase 75+**.
+- No schema work implied — V13 stands; next migration would be V14.
+- Sketch-first gate on both UI tracks (match events display, tournaments+matches tables) — the pattern that shipped Phases 71–72 with no rework.
+- The guard-extraction track is independent of the two UI tracks and can run in parallel.
 
 **Carried-forward context for planning:**
 - **Deploy posture (as of v4.0):** Google Cloud Run is the primary target (backend always-warm `min-instances=1`, frontend scale-to-zero); Railway is a maintained secondary. Both platforms deploy manually only (`workflow_dispatch`), and **both now gate `deploy` on the full `test-backend` / `test-frontend` / `test-scripts` set** — identical job graphs.
@@ -243,10 +255,15 @@ No active milestone. Run `/gsd-new-milestone` to define the next one (questionin
 
 ### Active
 
-_No active milestone — v4.0 shipped and archived 2026-07-26. Run `/gsd-new-milestone` to define the next set of requirements._
+Scoped for **v4.1** — see `.planning/REQUIREMENTS.md` for the REQ-ID breakdown:
+
+- Roster table design rolled out to `/tournaments`, `/matches`, and the tournament detail tables (sketch-gated; W/L/D row-tint question resolved in the sketch).
+- Match events read-first: chronological timeline + "Edit events" toggle, viewer-complete (assists, subs-off, own goals), mobile-usable, v4.0 styling.
+- `scripts/lib/confirm-target.sh` extracted — but only after a DB-free pre-proxy guard test closes the `db-import-cloudsql.sh` coverage gap. Was deliberately **not** done in Phase 74 (D-13): testing the guard as it actually ships was that phase's point, and refactoring it there would have meant the test never validated the shipped version. Specified in `.planning/todos/pending/2026-07-26-extract-confirm-target-guard-shared-helper.md`.
 
 **Deferred / candidate for a future milestone:**
-- Extract the duplicated type-to-confirm guard into `scripts/lib/confirm-target.sh`. Deliberately **not** done in Phase 74 (D-13) — testing the guard as it actually ships was the point of that phase; refactoring it in the same phase that first tested it would mean the test never validated the shipped version. **Complication to resolve first:** the Phase 74 suite covers `db-import-railway.sh` but **not** `db-import-cloudsql.sh` (D-02 — the `cloud-sql-proxy` leg can't run in CI), so the extraction edits one tested and one untested script, and the untested one targets production Cloud SQL. Specified in `.planning/todos/pending/2026-07-26-extract-confirm-target-guard-shared-helper.md`.
+- Roster table treatment for the **stats** tables (`AggregateStatsTable` — a raw `<table>`, not shadcn, so more work — plus `TopPerformersTable`, `PositionBreakdownTable`) and the **import** tables (`ImportHistoryTable`, `ImportPreviewTable`). Explicitly scoped out of v4.1.
+- Adopt `seed-demo.sh`'s `guard_url()` query-string rejection (the `?host=`/`?dbname=` libpq-override defense) in the importers' type-to-confirm guard. A behavior *change*, deliberately kept out of the v4.1 refactor.
 - A general *enforced/parameterized* CI min-instances mechanism (backend is hardcoded `min-instances=1`).
 - Global `/matches` view rework (removal considered and declined in v3.5).
 
@@ -543,3 +560,4 @@ This document evolves at phase transitions and milestone boundaries.
 ---
 *Last updated: 2026-07-26 after v4.0 milestone. Shipped and archived v4.0 Product Redesign — Roster, Positions & Match View (Phases 70–74, 18 plans, 17/17 requirements; milestone audit passed 17/17 requirements, 8/8 integration seams, 4/4 E2E flows, Nyquist-compliant 5/5). Phase numbering continues from 74. Next: run /gsd-new-milestone.*
 *2026-07-27: reworked the ## Evolution checklist — corrected a reference to a non-existent `/gsd-transition` command, and added the four maintenance checks v4.0 showed get silently skipped.*
+*2026-07-27: started milestone v4.1 Design Consistency, Match Events UX & Guard Extraction. Three tracks — table design rollout (tournaments/matches/tournament-detail, sketch-gated), match events read-first timeline (sketch-gated), and the confirm-target guard extraction behind a coverage-gap-closing test. Phase numbering continues from 74.*

@@ -504,18 +504,42 @@ _No active milestone — v4.0 shipped and archived 2026-07-26. Run `/gsd-new-mil
 
 This document evolves at phase transitions and milestone boundaries.
 
-**After each phase transition** (via `/gsd:transition`):
+**After each phase closes** — the transition workflow runs automatically after
+`/gsd-verify-work` passes; there is no `/gsd-transition` command to invoke:
+
 1. Requirements invalidated? → Move to Out of Scope with reason
-2. Requirements validated? → Move to Validated with phase reference
+2. Requirements validated? → Move to Validated **with phase reference**
 3. New requirements emerged? → Add to Active
 4. Decisions to log? → Add to Key Decisions
 5. "What This Is" still accurate? → Update if drifted
 
-**After each milestone** (via `/gsd:complete-milestone`):
+**Verify, don't assume — these four went wrong during v4.0 and were only caught at milestone close:**
+
+- **Step 2 actually happened.** Phases 70 and 73 shipped without their Validated entries; only
+  71 and 72 landed correctly. Left unfixed, the milestone audit's requirement cross-reference
+  reports orphans. Grep for the phase number in `## Requirements → Validated` before moving on.
+- **The ROADMAP checkbox is `[x]`, not just the Progress table row.** `gsd-sdk query phase.complete`
+  returns `roadmap_updated: true` while updating only the table, leaving the phase checkbox
+  unticked. Check both.
+- **A `*-VALIDATION.md` exists for the phase.** v4.0 reached its milestone audit with 2 of 5 phases
+  never Nyquist-audited, and **both** turned out to contain real gaps — including an untested
+  destructive `TRUNCATE` script hidden behind a "docs phase" label. Run `/gsd-validate-phase {N}`
+  as part of closure, not as something the milestone audit discovers late. A passing
+  `/gsd-secure-phase` does **not** imply regression protection; the two gates ask different questions.
+- **`requirements-completed:` is present in each SUMMARY's frontmatter.** Some plans write only
+  `requirements:`, which the audit's cross-reference (source 5c) does not read.
+
+**After each milestone** (via `/gsd-complete-milestone`):
+
 1. Full review of all sections
 2. Core Value check — still the right priority?
 3. Audit Out of Scope — reasons still valid?
-4. Update Context with current state
+4. Update Context and `## Current State` with the shipped state; collapse the prior milestone into `<details>`
+5. Add the milestone's decisions to Key Decisions **with outcomes** (✓ Good / ⚠️ Revisit / — Pending)
+6. Append a `RETROSPECTIVE.md` section and extend the cross-milestone trends table
+7. Confirm the archive is clean before it becomes immutable — dates match the local convention,
+   no stray tags carried in, `## Backlog` preserved through the ROADMAP rewrite
 
 ---
 *Last updated: 2026-07-26 after v4.0 milestone. Shipped and archived v4.0 Product Redesign — Roster, Positions & Match View (Phases 70–74, 18 plans, 17/17 requirements; milestone audit passed 17/17 requirements, 8/8 integration seams, 4/4 E2E flows, Nyquist-compliant 5/5). Phase numbering continues from 74. Next: run /gsd-new-milestone.*
+*2026-07-27: reworked the ## Evolution checklist — corrected a reference to a non-existent `/gsd-transition` command, and added the four maintenance checks v4.0 showed get silently skipped.*

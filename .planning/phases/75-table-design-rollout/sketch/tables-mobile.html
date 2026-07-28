@@ -1,0 +1,456 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Table Design Rollout Sketch — Mobile (Match Cards, Tournament Cards, Standings)</title>
+<style>
+  :root {
+    --maroon-base: #450a0a;
+    --maroon-light: #8b1c1c;
+    --platinum: #b8b8c8;
+
+    --bg: #f8fafc;
+    --surface: #ffffff;
+    --text: #0f172a;
+    --muted: #64748b;
+    --border: #e2e8f0;
+    --border-strong: #cbd5e1;
+  }
+  * { box-sizing: border-box; }
+  body {
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    margin: 0;
+    padding: 24px 12px 100px;
+  }
+  .throwaway-banner {
+    max-width: 980px;
+    margin: 0 auto 24px;
+    background: #fffbeb;
+    border: 1px solid #fcd34d;
+    color: #78350f;
+    padding: 10px 16px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 700;
+    text-align: center;
+  }
+  .wrap { max-width: 980px; margin: 0 auto; }
+
+  section.compare { margin-bottom: 52px; }
+  section.compare h2 {
+    font-size: 19px; font-weight: 800; margin: 0 0 4px; padding-bottom: 6px;
+    border-bottom: 3px solid var(--maroon-light); display: inline-block;
+  }
+  section.compare > p.desc { font-size: 13px; color: var(--muted); margin: 10px 0 18px; max-width: 820px; }
+
+  .layout { display: flex; gap: 32px; flex-wrap: wrap; justify-content: center; }
+  .frame-col { width: 375px; }
+  .option-label {
+    display: inline-block; font-size: 11px; font-weight: 700; letter-spacing: 0.04em;
+    text-transform: uppercase; color: var(--maroon-light); background: rgba(139,28,28,0.08);
+    border: 1px solid rgba(139,28,28,0.2); border-radius: 999px; padding: 3px 10px; margin-bottom: 8px;
+  }
+  .frame-col h3 { font-size: 14px; margin: 0 0 10px; }
+
+  /* Phone frame chrome */
+  .phone {
+    width: 375px; border: 10px solid #1e293b; border-radius: 32px; background: var(--bg);
+    box-shadow: 0 20px 40px rgba(0,0,0,0.18); overflow: hidden;
+  }
+  .phone .notch { height: 22px; background: #1e293b; display: flex; align-items: center; justify-content: center; }
+  .phone .notch span { width: 80px; height: 6px; background: #334155; border-radius: 4px; }
+  .phone-inner { padding: 14px 12px 20px; min-height: 300px; }
+
+  .page-title-mini { font-size: 17px; font-weight: 800; padding-bottom: 4px; border-bottom: 3px solid var(--maroon-light); display: inline-block; margin: 0 0 12px; }
+
+  .badge {
+    display: inline-flex; align-items: center; border-radius: 999px; border: 1px solid;
+    padding: 1px 8px; font-size: 11px; font-weight: 700; line-height: 16px;
+  }
+  .badge-w { background: #dcfce7; color: #166534; border-color: #86efac; }
+  .badge-l { background: #fee2e2; color: #991b1b; border-color: #fca5a5; }
+  .badge-d { background: #fef3c7; color: #92400e; border-color: #fcd34d; }
+
+  .icon-btn {
+    display: inline-flex; align-items: center; justify-content: center;
+    border: 1px solid var(--border); background: var(--surface); border-radius: 7px; color: var(--muted); padding: 0;
+  }
+  .icon-btn.xs { width: 28px; height: 28px; }
+  .icon-btn svg { width: 13px; height: 13px; }
+  .icon-btn.destructive { color: #dc2626; border-color: #fecaca; }
+  .icon-divider { width: 1px; height: 16px; background: var(--border-strong); margin: 0 3px; align-self: center; }
+
+  /* ===== Match cards ===== */
+  .match-card { background: var(--surface); border: 1px solid var(--border); border-radius: 6px; padding: 10px 12px; margin-bottom: 8px; min-height: 96px; }
+  .match-card .card-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+  .match-opponent-score { display: flex; align-items: baseline; gap: 8px; min-width: 0; }
+  .match-opponent { font-weight: 700; font-size: 14px; }
+  .match-score { font-variant-numeric: tabular-nums; font-weight: 600; font-size: 13px; color: var(--muted); }
+  .match-meta { margin-top: 6px; font-size: 12px; color: var(--muted); }
+  .match-tournament { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .match-actions-row { display: flex; justify-content: flex-end; margin-top: 8px; }
+
+  /* ===== Tournament cards ===== */
+  .tourn-card { background: var(--surface); border: 1px solid var(--border); border-radius: 6px; padding: 10px 12px; margin-bottom: 8px; min-height: 96px; }
+  .format-badge {
+    display: inline-flex; align-items: center; border-radius: 999px; border: 1px solid; padding: 1px 8px; font-size: 11px; font-weight: 700;
+  }
+  .format-league { background: #0f172a; color: #fff; border-color: #0f172a; }
+  .format-cup { background: #f1f5f9; color: #334155; border-color: #e2e8f0; }
+
+  /* Candidate A: name + actions top row, metadata line underneath */
+  .tourn-card.candA .card-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .tourn-card.candA .tourn-name { font-weight: 700; font-size: 14px; }
+  .tourn-card.candA .top-actions { display: flex; align-items: center; gap: 3px; }
+  .tourn-card.candA .meta-line { margin-top: 8px; font-size: 12px; color: var(--muted); display: flex; align-items: center; gap: 8px; }
+
+  /* Candidate B: name + format badge top row, actions below */
+  .tourn-card.candB .card-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .tourn-card.candB .tourn-name { font-weight: 700; font-size: 14px; }
+  .tourn-card.candB .meta-line { margin-top: 6px; font-size: 12px; color: var(--muted); }
+  .tourn-card.candB .actions-below { display: flex; align-items: center; gap: 3px; margin-top: 10px; }
+
+  /* ===== Standings horizontal-scroll ===== */
+  .standings-scroll { overflow-x: auto; border: 1px solid var(--border); border-radius: 6px; }
+  .standings-scroll table { width: 100%; min-width: 620px; border-collapse: collapse; }
+  .standings-scroll thead th {
+    text-align: right; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.03em;
+    color: #fdecec; padding: 10px 10px; background: var(--maroon-light); white-space: nowrap;
+  }
+  .standings-scroll thead th:first-child, .standings-scroll thead th:nth-child(2) { text-align: left; }
+  .standings-scroll tbody td { padding: 9px 10px; border-bottom: 1px solid var(--border); font-size: 12px; text-align: right; white-space: nowrap; }
+  .standings-scroll tbody td:first-child, .standings-scroll tbody td:nth-child(2) { text-align: left; }
+  .standings-scroll tbody tr:last-child td { border-bottom: none; }
+  .our-marker { border-left: 3px solid var(--maroon-light); }
+  .our-marker td:first-child { padding-left: 7px; }
+
+  .lock-note {
+    font-size: 12px; color: var(--muted); background: #fff; border: 1px dashed var(--border-strong);
+    border-radius: 8px; padding: 10px 14px; margin-top: 12px; max-width: 640px;
+  }
+
+  .notes {
+    max-width: 980px; margin: 40px auto 0; background: var(--surface);
+    border: 1px dashed var(--border-strong); border-radius: 10px; padding: 16px 20px;
+    font-size: 13px; color: var(--muted); line-height: 1.6;
+  }
+  .notes strong { color: var(--text); }
+</style>
+</head>
+<body>
+  <div class="throwaway-banner">THROWAWAY SKETCH — not shipped; design contract only.</div>
+
+  <div class="wrap">
+
+    <!-- ============================================================ -->
+    <!-- 1. MATCH CARD-STACK                                          -->
+    <!-- ============================================================ -->
+    <section class="compare">
+      <h2>Match card-stack</h2>
+      <p class="desc">Top row leads with opponent + score + W/L/D badge; date and Home/Away tuck underneath as muted metadata. The old scheduling-state field is dropped entirely on either variant (D-14). Tournament renders only in the <code>/matches</code> variant, matching the table's <code>hideTournamentColumn</code> prop. Trailing trash icon on the <code>/matches</code> variant only (~28px tap target); the tournament-detail variant has no actions at all.</p>
+
+      <div class="layout">
+        <div class="frame-col">
+          <span class="option-label">/matches variant</span>
+          <h3>Includes Tournament line + Delete</h3>
+          <div class="phone">
+            <div class="notch"><span></span></div>
+            <div class="phone-inner">
+              <div class="page-title-mini">Matches</div>
+
+              <div class="match-card">
+                <div class="card-top">
+                  <div class="match-opponent-score"><span class="match-opponent">Northside United</span><span class="match-score">3 : 1</span></div>
+                  <span class="badge badge-w">W</span>
+                </div>
+                <div class="match-meta">Sat, Mar 15, 2025 &middot; Home</div>
+                <div class="match-tournament">Riverbend Spring Cup</div>
+                <div class="match-actions-row"><button class="icon-btn xs destructive" title="Delete"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg></button></div>
+              </div>
+
+              <div class="match-card">
+                <div class="card-top">
+                  <div class="match-opponent-score"><span class="match-opponent">Eastport FC</span><span class="match-score">1 : 2</span></div>
+                  <span class="badge badge-l">L</span>
+                </div>
+                <div class="match-meta">Sat, Mar 22, 2025 &middot; Away</div>
+                <div class="match-tournament">Riverbend Spring Cup</div>
+                <div class="match-actions-row"><button class="icon-btn xs destructive" title="Delete"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg></button></div>
+              </div>
+
+              <div class="match-card">
+                <div class="card-top">
+                  <div class="match-opponent-score"><span class="match-opponent">Westfield Rovers</span><span class="match-score">2 : 2</span></div>
+                  <span class="badge badge-d">D</span>
+                </div>
+                <div class="match-meta">Sat, Mar 29, 2025 &middot; Home</div>
+                <div class="match-tournament">Riverbend Spring Cup</div>
+                <div class="match-actions-row"><button class="icon-btn xs destructive" title="Delete"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg></button></div>
+              </div>
+
+              <div class="match-card">
+                <div class="card-top">
+                  <div class="match-opponent-score"><span class="match-opponent">Southgate Athletic</span><span class="match-score">0 : 3</span></div>
+                  <span class="badge badge-l">L</span>
+                </div>
+                <div class="match-meta">Sat, Apr 5, 2025 &middot; Away</div>
+                <div class="match-tournament">Riverbend Spring Cup</div>
+                <div class="match-actions-row"><button class="icon-btn xs destructive" title="Delete"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg></button></div>
+              </div>
+
+              <div class="match-card">
+                <div class="card-top">
+                  <div class="match-opponent-score"><span class="match-opponent">Harbor City SC</span><span class="match-score">2 (4) : 2 (3)</span></div>
+                  <span class="badge badge-w">W</span>
+                </div>
+                <div class="match-meta">Sat, Apr 19, 2025 &middot; Away</div>
+                <div class="match-tournament">Riverbend Spring Cup</div>
+                <div class="match-actions-row"><button class="icon-btn xs destructive" title="Delete"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg></button></div>
+              </div>
+
+              <div class="match-card">
+                <div class="card-top">
+                  <div class="match-opponent-score"><span class="match-opponent">Eastport FC</span><span class="match-score">&ndash;</span></div>
+                </div>
+                <div class="match-meta">Sat, Apr 26, 2025 &middot; Home</div>
+                <div class="match-tournament">Riverbend Spring Cup</div>
+                <div class="match-actions-row"><button class="icon-btn xs destructive" title="Delete"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg></button></div>
+              </div>
+
+            </div>
+          </div>
+        </div>
+
+        <div class="frame-col">
+          <span class="option-label">tournament-detail variant</span>
+          <h3>No Tournament line, no actions</h3>
+          <div class="phone">
+            <div class="notch"><span></span></div>
+            <div class="phone-inner">
+              <div class="page-title-mini">Riverbend Spring Cup</div>
+
+              <div class="match-card">
+                <div class="card-top">
+                  <div class="match-opponent-score"><span class="match-opponent">Northside United</span><span class="match-score">3 : 1</span></div>
+                  <span class="badge badge-w">W</span>
+                </div>
+                <div class="match-meta">Sat, Mar 15, 2025 &middot; Home</div>
+              </div>
+
+              <div class="match-card">
+                <div class="card-top">
+                  <div class="match-opponent-score"><span class="match-opponent">Eastport FC</span><span class="match-score">1 : 2</span></div>
+                  <span class="badge badge-l">L</span>
+                </div>
+                <div class="match-meta">Sat, Mar 22, 2025 &middot; Away</div>
+              </div>
+
+              <div class="match-card">
+                <div class="card-top">
+                  <div class="match-opponent-score"><span class="match-opponent">Westfield Rovers</span><span class="match-score">2 : 2</span></div>
+                  <span class="badge badge-d">D</span>
+                </div>
+                <div class="match-meta">Sat, Mar 29, 2025 &middot; Home</div>
+              </div>
+
+              <div class="match-card">
+                <div class="card-top">
+                  <div class="match-opponent-score"><span class="match-opponent">Southgate Athletic</span><span class="match-score">0 : 3</span></div>
+                  <span class="badge badge-l">L</span>
+                </div>
+                <div class="match-meta">Sat, Apr 5, 2025 &middot; Away</div>
+              </div>
+
+              <div class="match-card">
+                <div class="card-top">
+                  <div class="match-opponent-score"><span class="match-opponent">Harbor City SC</span><span class="match-score">2 (4) : 2 (3)</span></div>
+                  <span class="badge badge-w">W</span>
+                </div>
+                <div class="match-meta">Sat, Apr 19, 2025 &middot; Away</div>
+              </div>
+
+              <div class="match-card">
+                <div class="card-top">
+                  <div class="match-opponent-score"><span class="match-opponent">Eastport FC</span><span class="match-score">&ndash;</span></div>
+                </div>
+                <div class="match-meta">Sat, Apr 26, 2025 &middot; Home</div>
+              </div>
+
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- 2. TOURNAMENT CARD — CANDIDATE A vs CANDIDATE B              -->
+    <!-- ============================================================ -->
+    <section class="compare">
+      <h2>Tournament card — Candidate A vs Candidate B</h2>
+      <p class="desc">The same 4 fabricated tournaments rendered twice. <strong>Candidate A</strong> mirrors the roster's Compact A: name + the pencil/trash action icons in the top row, with format badge / season / start date tucked underneath as a muted metadata line. <strong>Candidate B</strong>: name + format badge on the top row, with the action icons on the row below.</p>
+
+      <div class="layout">
+        <div class="frame-col">
+          <span class="option-label">Candidate A</span>
+          <h3>Actions in the top row (roster Compact A mirror)</h3>
+          <div class="phone">
+            <div class="notch"><span></span></div>
+            <div class="phone-inner">
+              <div class="page-title-mini">Tournaments</div>
+
+              <div class="tourn-card candA">
+                <div class="card-top">
+                  <span class="tourn-name">Riverbend Spring Cup</span>
+                  <span class="top-actions">
+                    <button class="icon-btn xs" title="Edit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg></button>
+                    <span class="icon-divider"></span>
+                    <button class="icon-btn xs destructive" title="Delete"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg></button>
+                  </span>
+                </div>
+                <div class="meta-line"><span class="format-badge format-league">LEAGUE</span><span>2025 Spring &middot; Mar 1, 2025</span></div>
+              </div>
+
+              <div class="tourn-card candA">
+                <div class="card-top">
+                  <span class="tourn-name">Riverbend Fall Classic</span>
+                  <span class="top-actions">
+                    <button class="icon-btn xs" title="Edit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg></button>
+                    <span class="icon-divider"></span>
+                    <button class="icon-btn xs destructive" title="Delete"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg></button>
+                  </span>
+                </div>
+                <div class="meta-line"><span class="format-badge format-cup">CUP</span><span>2025 Fall &middot; Sep 6, 2025</span></div>
+              </div>
+
+              <div class="tourn-card candA">
+                <div class="card-top">
+                  <span class="tourn-name">Coastal Youth League</span>
+                  <span class="top-actions">
+                    <button class="icon-btn xs" title="Edit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg></button>
+                    <span class="icon-divider"></span>
+                    <button class="icon-btn xs destructive" title="Delete"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg></button>
+                  </span>
+                </div>
+                <div class="meta-line"><span class="format-badge format-league">LEAGUE</span><span>2025 Fall &middot; Sep 13, 2025</span></div>
+              </div>
+
+              <div class="tourn-card candA">
+                <div class="card-top">
+                  <span class="tourn-name">Harbor Invitational</span>
+                  <span class="top-actions">
+                    <button class="icon-btn xs" title="Edit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg></button>
+                    <span class="icon-divider"></span>
+                    <button class="icon-btn xs destructive" title="Delete"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg></button>
+                  </span>
+                </div>
+                <div class="meta-line"><span class="format-badge format-cup">CUP</span><span>2026 Winter &middot; Jan 10, 2026</span></div>
+              </div>
+
+            </div>
+          </div>
+        </div>
+
+        <div class="frame-col">
+          <span class="option-label">Candidate B</span>
+          <h3>Format badge on top, actions below</h3>
+          <div class="phone">
+            <div class="notch"><span></span></div>
+            <div class="phone-inner">
+              <div class="page-title-mini">Tournaments</div>
+
+              <div class="tourn-card candB">
+                <div class="card-top">
+                  <span class="tourn-name">Riverbend Spring Cup</span>
+                  <span class="format-badge format-league">LEAGUE</span>
+                </div>
+                <div class="meta-line">2025 Spring &middot; Mar 1, 2025</div>
+                <div class="actions-below">
+                  <button class="icon-btn xs" title="Edit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg></button>
+                  <span class="icon-divider"></span>
+                  <button class="icon-btn xs destructive" title="Delete"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg></button>
+                </div>
+              </div>
+
+              <div class="tourn-card candB">
+                <div class="card-top">
+                  <span class="tourn-name">Riverbend Fall Classic</span>
+                  <span class="format-badge format-cup">CUP</span>
+                </div>
+                <div class="meta-line">2025 Fall &middot; Sep 6, 2025</div>
+                <div class="actions-below">
+                  <button class="icon-btn xs" title="Edit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg></button>
+                  <span class="icon-divider"></span>
+                  <button class="icon-btn xs destructive" title="Delete"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg></button>
+                </div>
+              </div>
+
+              <div class="tourn-card candB">
+                <div class="card-top">
+                  <span class="tourn-name">Coastal Youth League</span>
+                  <span class="format-badge format-league">LEAGUE</span>
+                </div>
+                <div class="meta-line">2025 Fall &middot; Sep 13, 2025</div>
+                <div class="actions-below">
+                  <button class="icon-btn xs" title="Edit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg></button>
+                  <span class="icon-divider"></span>
+                  <button class="icon-btn xs destructive" title="Delete"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg></button>
+                </div>
+              </div>
+
+              <div class="tourn-card candB">
+                <div class="card-top">
+                  <span class="tourn-name">Harbor Invitational</span>
+                  <span class="format-badge format-cup">CUP</span>
+                </div>
+                <div class="meta-line">2026 Winter &middot; Jan 10, 2026</div>
+                <div class="actions-below">
+                  <button class="icon-btn xs" title="Edit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg></button>
+                  <span class="icon-divider"></span>
+                  <button class="icon-btn xs destructive" title="Delete"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg></button>
+                </div>
+              </div>
+
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- 3. STANDINGS ON MOBILE                                       -->
+    <!-- ============================================================ -->
+    <section class="compare">
+      <h2>Standings on mobile</h2>
+      <p class="desc">Eleven columns inside a horizontally scrolling container &mdash; explicitly NOT a card-stack (D-16).</p>
+
+      <div class="standings-scroll">
+        <table>
+          <thead>
+            <tr><th>#</th><th>Team</th><th>P</th><th>W</th><th>D</th><th>L</th><th>GF</th><th>GA</th><th>GD</th><th>Pts</th><th>&nbsp;</th></tr>
+          </thead>
+          <tbody>
+            <tr class="our-marker"><td>1</td><td>Our Team FC</td><td>10</td><td>7</td><td>2</td><td>1</td><td>24</td><td>10</td><td>+14</td><td>23</td><td></td></tr>
+            <tr><td>2</td><td>Northside United</td><td>10</td><td>6</td><td>2</td><td>2</td><td>20</td><td>12</td><td>+8</td><td>20</td><td></td></tr>
+            <tr><td>3</td><td>Eastport FC</td><td>10</td><td>5</td><td>3</td><td>2</td><td>18</td><td>14</td><td>+4</td><td>18</td><td></td></tr>
+            <tr><td>4</td><td>Westfield Rovers</td><td>10</td><td>4</td><td>3</td><td>3</td><td>15</td><td>15</td><td>0</td><td>15</td><td></td></tr>
+            <tr><td>5</td><td>Southgate Athletic</td><td>10</td><td>3</td><td>2</td><td>5</td><td>13</td><td>20</td><td>-7</td><td>11</td><td></td></tr>
+            <tr><td>6</td><td>Harbor City SC</td><td>10</td><td>1</td><td>2</td><td>7</td><td>9</td><td>24</td><td>-15</td><td>5</td><td></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="lock-note">Locked by D-16 &mdash; shown here for completeness, not for a decision. A wide 11-column table genuinely does better here than a card-stack would.</p>
+    </section>
+
+  </div>
+
+  <div class="notes">
+    <strong>What this sketch resolves:</strong> D-15 (tournament mobile card shape). D-13/D-14 (match card field order and dropping the old scheduling-state field) and D-16 (standings stays a table) are already locked and are rendered here for completeness, not re-opened.
+    <br /><br />
+    See <code>tables-desktop.html</code> for the D-12 matches/standings tint comparison and the combined-page pairing.
+  </div>
+
+</body>
+</html>

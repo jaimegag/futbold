@@ -1,0 +1,506 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Table Design Rollout Sketch — Desktop (Matches + Standings)</title>
+<style>
+  :root {
+    /* Palette anchors — from sketch-findings-futbold/sources/themes/default.css,
+       identical to the approved roster contract (71-roster-redesign). */
+    --maroon-base: #450a0a;
+    --maroon-light: #8b1c1c;
+    --platinum: #b8b8c8;
+
+    --bg: #f8fafc;
+    --surface: #ffffff;
+    --text: #0f172a;
+    --muted: #64748b;
+    --border: #e2e8f0;
+    --border-strong: #cbd5e1;
+
+    /* Today's shipped tints (bg-green-50 / bg-red-50 / bg-amber-50) */
+    --tint-w: #f0fdf4;
+    --tint-l: #fef2f2;
+    --tint-d: #fffbeb;
+
+    /* Retuned pass A — lower opacity, same hues */
+    --tint-w-a: rgba(34,197,94,0.05);
+    --tint-l-a: rgba(239,68,68,0.05);
+    --tint-d-a: rgba(245,158,11,0.05);
+
+    /* Retuned pass B — hue-shifted warmer, closer to the maroon #8b1c1c header */
+    --tint-w-b: rgba(101,163,13,0.07);
+    --tint-l-b: rgba(180,45,45,0.06);
+    --tint-d-b: rgba(217,119,6,0.06);
+
+    /* Standings our-team cues */
+    --our-team-tint: rgba(241,245,249,0.5); /* today's bg-muted/50 */
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    margin: 0;
+    padding: 32px 24px 100px;
+  }
+
+  .throwaway-banner {
+    max-width: 1200px;
+    margin: 0 auto 28px;
+    background: #fffbeb;
+    border: 1px solid #fcd34d;
+    color: #78350f;
+    padding: 10px 16px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 700;
+    text-align: center;
+    letter-spacing: 0.02em;
+  }
+
+  .wrap { max-width: 1200px; margin: 0 auto; }
+
+  section.compare { margin-bottom: 56px; }
+  section.compare h2 {
+    font-size: 20px;
+    font-weight: 800;
+    margin: 0 0 4px;
+    padding-bottom: 6px;
+    border-bottom: 3px solid var(--maroon-light);
+    display: inline-block;
+  }
+  section.compare > p.desc { font-size: 13px; color: var(--muted); margin: 10px 0 16px; max-width: 900px; }
+
+  h3.variant-label {
+    font-size: 13px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--maroon-light);
+    margin: 0 0 8px;
+  }
+  .cssval { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; color: var(--muted); background: #f1f5f9; padding: 1px 6px; border-radius: 4px; }
+
+  .variant-block { margin-bottom: 28px; }
+
+  /* ---- Table shell (identical to the approved roster contract) ---- */
+  .table-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    overflow: hidden;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+  }
+  table { width: 100%; border-collapse: collapse; }
+
+  thead th {
+    text-align: left;
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: #fdecec;
+    padding: 13px 16px;
+    background: var(--maroon-light);
+  }
+  thead th.num { text-align: right; }
+  thead th.actions-col { text-align: right; }
+
+  tbody td {
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: middle;
+    font-size: 14px;
+  }
+  tbody tr:last-child td { border-bottom: none; }
+  tbody td.num { text-align: right; font-variant-numeric: tabular-nums; }
+
+  .opponent { font-weight: 600; }
+  .score { font-variant-numeric: tabular-nums; }
+
+  .badge {
+    display: inline-flex; align-items: center; border-radius: 999px; border: 1px solid;
+    padding: 2px 9px; font-size: 12px; font-weight: 600; line-height: 18px;
+  }
+  .badge-w { background: #dcfce7; color: #166534; border-color: #86efac; }
+  .badge-l { background: #fee2e2; color: #991b1b; border-color: #fca5a5; }
+  .badge-d { background: #fef3c7; color: #92400e; border-color: #fcd34d; }
+  .badge-status-scheduled { background: #f1f5f9; color: #334155; border-color: #e2e8f0; }
+  .badge-status-completed { background: #0f172a; color: #fff; border-color: #0f172a; }
+
+  .actions-icon { display: flex; align-items: center; justify-content: flex-end; }
+  .icon-btn {
+    width: 30px; height: 30px; display: inline-flex; align-items: center; justify-content: center;
+    border: 1px solid var(--border); background: var(--surface); border-radius: 7px; color: var(--muted); cursor: default;
+  }
+  .icon-btn svg { width: 15px; height: 15px; }
+  .icon-btn.destructive { color: #dc2626; border-color: #fecaca; }
+
+  /* Row tint variants */
+  tr.tint-w { background: var(--tint-w); }
+  tr.tint-l { background: var(--tint-l); }
+  tr.tint-d { background: var(--tint-d); }
+  tr.tint-w-a { background: var(--tint-w-a); }
+  tr.tint-l-a { background: var(--tint-l-a); }
+  tr.tint-d-a { background: var(--tint-d-a); }
+  tr.tint-w-b { background: var(--tint-w-b); }
+  tr.tint-l-b { background: var(--tint-l-b); }
+  tr.tint-d-b { background: var(--tint-d-b); }
+
+  /* Standings our-team row variants */
+  tr.our-tinted { background: var(--our-team-tint); }
+  tr.our-bold td { font-weight: 700; }
+  tr.our-marker { border-left: 3px solid var(--maroon-light); }
+  tr.our-marker td:first-child { padding-left: 13px; }
+  .our-badge {
+    display: inline-flex; align-items: center; margin-left: 8px; padding: 1px 8px; border-radius: 999px;
+    background: #fdecec; color: var(--maroon-light); border: 1px solid rgba(139,28,28,0.3); font-size: 10px; font-weight: 700;
+    text-transform: uppercase; letter-spacing: 0.03em;
+  }
+
+  .legend { font-size: 12px; color: var(--muted); margin: 10px 0 14px; }
+
+  .notes {
+    max-width: 1200px; margin: 40px auto 0; background: var(--surface);
+    border: 1px dashed var(--border-strong); border-radius: 10px; padding: 16px 20px;
+    font-size: 13px; color: var(--muted); line-height: 1.6;
+  }
+  .notes strong { color: var(--text); }
+
+  /* Combined page look */
+  .combined-page {
+    background: var(--bg);
+    border: 1px dashed var(--border-strong);
+    border-radius: 12px;
+    padding: 28px 24px;
+  }
+  .combined-page .page-title {
+    font-size: 24px; font-weight: 800; padding-bottom: 6px;
+    border-bottom: 3px solid var(--maroon-light); display: inline-block; margin: 0 0 8px;
+  }
+  .combined-page .page-sub { font-size: 13px; color: var(--muted); margin: 0 0 24px; }
+  .combined-page h4 { font-size: 15px; font-weight: 700; margin: 0 0 10px; }
+  .combined-page .section-gap { margin-top: 28px; }
+</style>
+</head>
+<body>
+  <div class="throwaway-banner">THROWAWAY SKETCH — not shipped; design contract only.</div>
+
+  <div class="wrap">
+
+    <!-- ============================================================ -->
+    <!-- 1. MATCHES — TINTED                                          -->
+    <!-- ============================================================ -->
+    <section class="compare">
+      <h2>Matches — TINTED</h2>
+      <p class="desc">Today's shipped <span class="cssval">bg-green-50 / bg-red-50 / bg-amber-50</span> row tints under the maroon <span class="cssval">#8b1c1c</span> header. The W/L/D badge column stays coloured — this variant asks whether the row wash on top of it fights the header or still earns its scanning value.</p>
+
+      <div class="table-card">
+        <table>
+          <thead>
+            <tr>
+              <th>Date</th><th>Opponent</th><th>Score</th><th>Result</th><th>Tournament</th><th>H/A</th><th>Status</th><th class="actions-col">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="tint-w">
+              <td>Sat, Mar 15, 2025</td><td class="opponent">Northside United</td><td class="score">3 : 1</td>
+              <td><span class="badge badge-w">W</span></td><td>Riverbend Spring Cup</td><td>Home</td>
+              <td><span class="badge badge-status-completed">COMPLETED</span></td>
+              <td><div class="actions-icon"><button class="icon-btn destructive" title="Delete"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg></button></div></td>
+            </tr>
+            <tr class="tint-l">
+              <td>Sat, Mar 22, 2025</td><td class="opponent">Eastport FC</td><td class="score">1 : 2</td>
+              <td><span class="badge badge-l">L</span></td><td>Riverbend Spring Cup</td><td>Away</td>
+              <td><span class="badge badge-status-completed">COMPLETED</span></td>
+              <td><div class="actions-icon"><button class="icon-btn destructive" title="Delete"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg></button></div></td>
+            </tr>
+            <tr class="tint-d">
+              <td>Sat, Mar 29, 2025</td><td class="opponent">Westfield Rovers</td><td class="score">2 : 2</td>
+              <td><span class="badge badge-d">D</span></td><td>Riverbend Spring Cup</td><td>Home</td>
+              <td><span class="badge badge-status-completed">COMPLETED</span></td>
+              <td><div class="actions-icon"><button class="icon-btn destructive" title="Delete"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg></button></div></td>
+            </tr>
+            <tr class="tint-l">
+              <td>Sat, Apr 5, 2025</td><td class="opponent">Southgate Athletic</td><td class="score">0 : 3</td>
+              <td><span class="badge badge-l">L</span></td><td>Riverbend Spring Cup</td><td>Away</td>
+              <td><span class="badge badge-status-completed">COMPLETED</span></td>
+              <td><div class="actions-icon"><button class="icon-btn destructive" title="Delete"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg></button></div></td>
+            </tr>
+            <tr class="tint-w">
+              <td>Sat, Apr 12, 2025</td><td class="opponent">Northside United</td><td class="score">4 : 0</td>
+              <td><span class="badge badge-w">W</span></td><td>Riverbend Spring Cup</td><td>Home</td>
+              <td><span class="badge badge-status-completed">COMPLETED</span></td>
+              <td><div class="actions-icon"><button class="icon-btn destructive" title="Delete"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg></button></div></td>
+            </tr>
+            <tr class="tint-w">
+              <td>Sat, Apr 19, 2025</td><td class="opponent">Harbor City SC</td><td class="score">2 (4) : 2 (3)</td>
+              <td><span class="badge badge-w">W</span></td><td>Riverbend Spring Cup</td><td>Away</td>
+              <td><span class="badge badge-status-completed">COMPLETED</span></td>
+              <td><div class="actions-icon"><button class="icon-btn destructive" title="Delete"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg></button></div></td>
+            </tr>
+            <tr>
+              <td>Sat, Apr 26, 2025</td><td class="opponent">Eastport FC</td><td class="score">&ndash;</td>
+              <td></td><td>Riverbend Spring Cup</td><td>Home</td>
+              <td><span class="badge badge-status-scheduled">SCHEDULED</span></td>
+              <td><div class="actions-icon"><button class="icon-btn destructive" title="Delete"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg></button></div></td>
+            </tr>
+            <tr>
+              <td>Sat, May 3, 2025</td><td class="opponent">Westfield Rovers</td><td class="score">&ndash;</td>
+              <td></td><td>Riverbend Spring Cup</td><td>Away</td>
+              <td><span class="badge badge-status-scheduled">SCHEDULED</span></td>
+              <td><div class="actions-icon"><button class="icon-btn destructive" title="Delete"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg></button></div></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- 2. MATCHES — NEUTRAL                                         -->
+    <!-- ============================================================ -->
+    <section class="compare">
+      <h2>Matches — NEUTRAL</h2>
+      <p class="desc">Identical 8 rows, identical data, but every data row is neutral white <span class="cssval">#ffffff</span> — the roster's "no active-row tint" rule applied as-is to <code>/matches</code>. The W/L/D badge column is unchanged from the tinted variant above, so only the row wash differs.</p>
+
+      <div class="table-card">
+        <table>
+          <thead>
+            <tr>
+              <th>Date</th><th>Opponent</th><th>Score</th><th>Result</th><th>Tournament</th><th>H/A</th><th>Status</th><th class="actions-col">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Sat, Mar 15, 2025</td><td class="opponent">Northside United</td><td class="score">3 : 1</td>
+              <td><span class="badge badge-w">W</span></td><td>Riverbend Spring Cup</td><td>Home</td>
+              <td><span class="badge badge-status-completed">COMPLETED</span></td>
+              <td><div class="actions-icon"><button class="icon-btn destructive" title="Delete"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg></button></div></td>
+            </tr>
+            <tr>
+              <td>Sat, Mar 22, 2025</td><td class="opponent">Eastport FC</td><td class="score">1 : 2</td>
+              <td><span class="badge badge-l">L</span></td><td>Riverbend Spring Cup</td><td>Away</td>
+              <td><span class="badge badge-status-completed">COMPLETED</span></td>
+              <td><div class="actions-icon"><button class="icon-btn destructive" title="Delete"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg></button></div></td>
+            </tr>
+            <tr>
+              <td>Sat, Mar 29, 2025</td><td class="opponent">Westfield Rovers</td><td class="score">2 : 2</td>
+              <td><span class="badge badge-d">D</span></td><td>Riverbend Spring Cup</td><td>Home</td>
+              <td><span class="badge badge-status-completed">COMPLETED</span></td>
+              <td><div class="actions-icon"><button class="icon-btn destructive" title="Delete"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg></button></div></td>
+            </tr>
+            <tr>
+              <td>Sat, Apr 5, 2025</td><td class="opponent">Southgate Athletic</td><td class="score">0 : 3</td>
+              <td><span class="badge badge-l">L</span></td><td>Riverbend Spring Cup</td><td>Away</td>
+              <td><span class="badge badge-status-completed">COMPLETED</span></td>
+              <td><div class="actions-icon"><button class="icon-btn destructive" title="Delete"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg></button></div></td>
+            </tr>
+            <tr>
+              <td>Sat, Apr 12, 2025</td><td class="opponent">Northside United</td><td class="score">4 : 0</td>
+              <td><span class="badge badge-w">W</span></td><td>Riverbend Spring Cup</td><td>Home</td>
+              <td><span class="badge badge-status-completed">COMPLETED</span></td>
+              <td><div class="actions-icon"><button class="icon-btn destructive" title="Delete"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg></button></div></td>
+            </tr>
+            <tr>
+              <td>Sat, Apr 19, 2025</td><td class="opponent">Harbor City SC</td><td class="score">2 (4) : 2 (3)</td>
+              <td><span class="badge badge-w">W</span></td><td>Riverbend Spring Cup</td><td>Away</td>
+              <td><span class="badge badge-status-completed">COMPLETED</span></td>
+              <td><div class="actions-icon"><button class="icon-btn destructive" title="Delete"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg></button></div></td>
+            </tr>
+            <tr>
+              <td>Sat, Apr 26, 2025</td><td class="opponent">Eastport FC</td><td class="score">&ndash;</td>
+              <td></td><td>Riverbend Spring Cup</td><td>Home</td>
+              <td><span class="badge badge-status-scheduled">SCHEDULED</span></td>
+              <td><div class="actions-icon"><button class="icon-btn destructive" title="Delete"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg></button></div></td>
+            </tr>
+            <tr>
+              <td>Sat, May 3, 2025</td><td class="opponent">Westfield Rovers</td><td class="score">&ndash;</td>
+              <td></td><td>Riverbend Spring Cup</td><td>Away</td>
+              <td><span class="badge badge-status-scheduled">SCHEDULED</span></td>
+              <td><div class="actions-icon"><button class="icon-btn destructive" title="Delete"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg></button></div></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- 3. MATCHES — RETUNED TINTS                                   -->
+    <!-- ============================================================ -->
+    <section class="compare">
+      <h2>Matches — RETUNED TINTS</h2>
+      <p class="desc">In case today's <span class="cssval">bg-*-50</span> values are merely too strong rather than wrong, two alternative tunings of the identical 8 rows, each labelled with its exact CSS value so a pick can be named directly.</p>
+
+      <div class="variant-block">
+        <h3 class="variant-label">Retuned Pass A — lower opacity, same hues</h3>
+        <p class="legend">W row: <span class="cssval">rgba(34,197,94,0.05)</span> &middot; L row: <span class="cssval">rgba(239,68,68,0.05)</span> &middot; D row: <span class="cssval">rgba(245,158,11,0.05)</span></p>
+        <div class="table-card">
+          <table>
+            <thead>
+              <tr><th>Date</th><th>Opponent</th><th>Score</th><th>Result</th><th>Tournament</th><th>H/A</th><th>Status</th><th class="actions-col">Actions</th></tr>
+            </thead>
+            <tbody>
+              <tr class="tint-w-a"><td>Sat, Mar 15, 2025</td><td class="opponent">Northside United</td><td class="score">3 : 1</td><td><span class="badge badge-w">W</span></td><td>Riverbend Spring Cup</td><td>Home</td><td><span class="badge badge-status-completed">COMPLETED</span></td><td><div class="actions-icon"><button class="icon-btn destructive" title="Delete"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg></button></div></td></tr>
+              <tr class="tint-l-a"><td>Sat, Mar 22, 2025</td><td class="opponent">Eastport FC</td><td class="score">1 : 2</td><td><span class="badge badge-l">L</span></td><td>Riverbend Spring Cup</td><td>Away</td><td><span class="badge badge-status-completed">COMPLETED</span></td><td><div class="actions-icon"><button class="icon-btn destructive" title="Delete"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg></button></div></td></tr>
+              <tr class="tint-d-a"><td>Sat, Mar 29, 2025</td><td class="opponent">Westfield Rovers</td><td class="score">2 : 2</td><td><span class="badge badge-d">D</span></td><td>Riverbend Spring Cup</td><td>Home</td><td><span class="badge badge-status-completed">COMPLETED</span></td><td><div class="actions-icon"><button class="icon-btn destructive" title="Delete"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg></button></div></td></tr>
+              <tr class="tint-l-a"><td>Sat, Apr 5, 2025</td><td class="opponent">Southgate Athletic</td><td class="score">0 : 3</td><td><span class="badge badge-l">L</span></td><td>Riverbend Spring Cup</td><td>Away</td><td><span class="badge badge-status-completed">COMPLETED</span></td><td><div class="actions-icon"><button class="icon-btn destructive" title="Delete"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg></button></div></td></tr>
+              <tr class="tint-w-a"><td>Sat, Apr 12, 2025</td><td class="opponent">Northside United</td><td class="score">4 : 0</td><td><span class="badge badge-w">W</span></td><td>Riverbend Spring Cup</td><td>Home</td><td><span class="badge badge-status-completed">COMPLETED</span></td><td><div class="actions-icon"><button class="icon-btn destructive" title="Delete"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg></button></div></td></tr>
+              <tr class="tint-w-a"><td>Sat, Apr 19, 2025</td><td class="opponent">Harbor City SC</td><td class="score">2 (4) : 2 (3)</td><td><span class="badge badge-w">W</span></td><td>Riverbend Spring Cup</td><td>Away</td><td><span class="badge badge-status-completed">COMPLETED</span></td><td><div class="actions-icon"><button class="icon-btn destructive" title="Delete"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg></button></div></td></tr>
+              <tr><td>Sat, Apr 26, 2025</td><td class="opponent">Eastport FC</td><td class="score">&ndash;</td><td></td><td>Riverbend Spring Cup</td><td>Home</td><td><span class="badge badge-status-scheduled">SCHEDULED</span></td><td><div class="actions-icon"><button class="icon-btn destructive" title="Delete"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg></button></div></td></tr>
+              <tr><td>Sat, May 3, 2025</td><td class="opponent">Westfield Rovers</td><td class="score">&ndash;</td><td></td><td>Riverbend Spring Cup</td><td>Away</td><td><span class="badge badge-status-scheduled">SCHEDULED</span></td><td><div class="actions-icon"><button class="icon-btn destructive" title="Delete"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg></button></div></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="variant-block">
+        <h3 class="variant-label">Retuned Pass B — hue-shifted warmer, closer to the maroon header</h3>
+        <p class="legend">W row: <span class="cssval">rgba(101,163,13,0.07)</span> (olive-green) &middot; L row: <span class="cssval">rgba(180,45,45,0.06)</span> (brick red, close to <span class="cssval">#8b1c1c</span>) &middot; D row: <span class="cssval">rgba(217,119,6,0.06)</span> (warm amber)</p>
+        <div class="table-card">
+          <table>
+            <thead>
+              <tr><th>Date</th><th>Opponent</th><th>Score</th><th>Result</th><th>Tournament</th><th>H/A</th><th>Status</th><th class="actions-col">Actions</th></tr>
+            </thead>
+            <tbody>
+              <tr class="tint-w-b"><td>Sat, Mar 15, 2025</td><td class="opponent">Northside United</td><td class="score">3 : 1</td><td><span class="badge badge-w">W</span></td><td>Riverbend Spring Cup</td><td>Home</td><td><span class="badge badge-status-completed">COMPLETED</span></td><td><div class="actions-icon"><button class="icon-btn destructive" title="Delete"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg></button></div></td></tr>
+              <tr class="tint-l-b"><td>Sat, Mar 22, 2025</td><td class="opponent">Eastport FC</td><td class="score">1 : 2</td><td><span class="badge badge-l">L</span></td><td>Riverbend Spring Cup</td><td>Away</td><td><span class="badge badge-status-completed">COMPLETED</span></td><td><div class="actions-icon"><button class="icon-btn destructive" title="Delete"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg></button></div></td></tr>
+              <tr class="tint-d-b"><td>Sat, Mar 29, 2025</td><td class="opponent">Westfield Rovers</td><td class="score">2 : 2</td><td><span class="badge badge-d">D</span></td><td>Riverbend Spring Cup</td><td>Home</td><td><span class="badge badge-status-completed">COMPLETED</span></td><td><div class="actions-icon"><button class="icon-btn destructive" title="Delete"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg></button></div></td></tr>
+              <tr class="tint-l-b"><td>Sat, Apr 5, 2025</td><td class="opponent">Southgate Athletic</td><td class="score">0 : 3</td><td><span class="badge badge-l">L</span></td><td>Riverbend Spring Cup</td><td>Away</td><td><span class="badge badge-status-completed">COMPLETED</span></td><td><div class="actions-icon"><button class="icon-btn destructive" title="Delete"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg></button></div></td></tr>
+              <tr class="tint-w-b"><td>Sat, Apr 12, 2025</td><td class="opponent">Northside United</td><td class="score">4 : 0</td><td><span class="badge badge-w">W</span></td><td>Riverbend Spring Cup</td><td>Home</td><td><span class="badge badge-status-completed">COMPLETED</span></td><td><div class="actions-icon"><button class="icon-btn destructive" title="Delete"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg></button></div></td></tr>
+              <tr class="tint-w-b"><td>Sat, Apr 19, 2025</td><td class="opponent">Harbor City SC</td><td class="score">2 (4) : 2 (3)</td><td><span class="badge badge-w">W</span></td><td>Riverbend Spring Cup</td><td>Away</td><td><span class="badge badge-status-completed">COMPLETED</span></td><td><div class="actions-icon"><button class="icon-btn destructive" title="Delete"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg></button></div></td></tr>
+              <tr><td>Sat, Apr 26, 2025</td><td class="opponent">Eastport FC</td><td class="score">&ndash;</td><td></td><td>Riverbend Spring Cup</td><td>Home</td><td><span class="badge badge-status-scheduled">SCHEDULED</span></td><td><div class="actions-icon"><button class="icon-btn destructive" title="Delete"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg></button></div></td></tr>
+              <tr><td>Sat, May 3, 2025</td><td class="opponent">Westfield Rovers</td><td class="score">&ndash;</td><td></td><td>Riverbend Spring Cup</td><td>Away</td><td><span class="badge badge-status-scheduled">SCHEDULED</span></td><td><div class="actions-icon"><button class="icon-btn destructive" title="Delete"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg></button></div></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- 4. STANDINGS — OUR-TEAM ROW                                  -->
+    <!-- ============================================================ -->
+    <section class="compare">
+      <h2>Standings — our-team row</h2>
+      <p class="desc">The 11-column league standings table under the same maroon header, with three variants for the <span class="cssval">isOurTeam</span> row: today's tint, a bold-but-neutral treatment, and a neutral row with a non-tint cue (left marker + badge chip). Judge "neutral" as neutral-with-another-cue, not as losing the signal. Team name is a fabricated placeholder ("Our Team FC"), never the real <span class="cssval">VITE_TEAM_NAME</span> value.</p>
+
+      <div class="variant-block">
+        <h3 class="variant-label">(a) Tinted — today's <span class="cssval">bg-muted/50</span></h3>
+        <div class="table-card">
+          <table>
+            <thead>
+              <tr><th class="num">#</th><th>Team</th><th class="num">P</th><th class="num">W</th><th class="num">D</th><th class="num">L</th><th class="num">GF</th><th class="num">GA</th><th class="num">GD</th><th class="num">Pts</th><th class="actions-col">&nbsp;</th></tr>
+            </thead>
+            <tbody>
+              <tr class="our-tinted"><td class="num">1</td><td>Our Team FC</td><td class="num">10</td><td class="num">7</td><td class="num">2</td><td class="num">1</td><td class="num">24</td><td class="num">10</td><td class="num">+14</td><td class="num">23</td><td></td></tr>
+              <tr><td class="num">2</td><td>Northside United</td><td class="num">10</td><td class="num">6</td><td class="num">2</td><td class="num">2</td><td class="num">20</td><td class="num">12</td><td class="num">+8</td><td class="num">20</td><td></td></tr>
+              <tr><td class="num">3</td><td>Eastport FC</td><td class="num">10</td><td class="num">5</td><td class="num">3</td><td class="num">2</td><td class="num">18</td><td class="num">14</td><td class="num">+4</td><td class="num">18</td><td></td></tr>
+              <tr><td class="num">4</td><td>Westfield Rovers</td><td class="num">10</td><td class="num">4</td><td class="num">3</td><td class="num">3</td><td class="num">15</td><td class="num">15</td><td class="num">0</td><td class="num">15</td><td></td></tr>
+              <tr><td class="num">5</td><td>Southgate Athletic</td><td class="num">10</td><td class="num">3</td><td class="num">2</td><td class="num">5</td><td class="num">13</td><td class="num">20</td><td class="num">-7</td><td class="num">11</td><td></td></tr>
+              <tr><td class="num">6</td><td>Harbor City SC</td><td class="num">10</td><td class="num">1</td><td class="num">2</td><td class="num">7</td><td class="num">9</td><td class="num">24</td><td class="num">-15</td><td class="num">5</td><td></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="variant-block">
+        <h3 class="variant-label">(b) Neutral, bold row</h3>
+        <div class="table-card">
+          <table>
+            <thead>
+              <tr><th class="num">#</th><th>Team</th><th class="num">P</th><th class="num">W</th><th class="num">D</th><th class="num">L</th><th class="num">GF</th><th class="num">GA</th><th class="num">GD</th><th class="num">Pts</th><th class="actions-col">&nbsp;</th></tr>
+            </thead>
+            <tbody>
+              <tr class="our-bold"><td class="num">1</td><td>Our Team FC</td><td class="num">10</td><td class="num">7</td><td class="num">2</td><td class="num">1</td><td class="num">24</td><td class="num">10</td><td class="num">+14</td><td class="num">23</td><td></td></tr>
+              <tr><td class="num">2</td><td>Northside United</td><td class="num">10</td><td class="num">6</td><td class="num">2</td><td class="num">2</td><td class="num">20</td><td class="num">12</td><td class="num">+8</td><td class="num">20</td><td></td></tr>
+              <tr><td class="num">3</td><td>Eastport FC</td><td class="num">10</td><td class="num">5</td><td class="num">3</td><td class="num">2</td><td class="num">18</td><td class="num">14</td><td class="num">+4</td><td class="num">18</td><td></td></tr>
+              <tr><td class="num">4</td><td>Westfield Rovers</td><td class="num">10</td><td class="num">4</td><td class="num">3</td><td class="num">3</td><td class="num">15</td><td class="num">15</td><td class="num">0</td><td class="num">15</td><td></td></tr>
+              <tr><td class="num">5</td><td>Southgate Athletic</td><td class="num">10</td><td class="num">3</td><td class="num">2</td><td class="num">5</td><td class="num">13</td><td class="num">20</td><td class="num">-7</td><td class="num">11</td><td></td></tr>
+              <tr><td class="num">6</td><td>Harbor City SC</td><td class="num">10</td><td class="num">1</td><td class="num">2</td><td class="num">7</td><td class="num">9</td><td class="num">24</td><td class="num">-15</td><td class="num">5</td><td></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="variant-block">
+        <h3 class="variant-label">(c) Neutral, left-marker + badge chip</h3>
+        <p class="legend">3px <span class="cssval">#8b1c1c</span> left border marker AND a small maroon "OUR TEAM" badge chip beside the team name — no background tint at all.</p>
+        <div class="table-card">
+          <table>
+            <thead>
+              <tr><th class="num">#</th><th>Team</th><th class="num">P</th><th class="num">W</th><th class="num">D</th><th class="num">L</th><th class="num">GF</th><th class="num">GA</th><th class="num">GD</th><th class="num">Pts</th><th class="actions-col">&nbsp;</th></tr>
+            </thead>
+            <tbody>
+              <tr class="our-marker"><td class="num">1</td><td>Our Team FC<span class="our-badge">Our Team</span></td><td class="num">10</td><td class="num">7</td><td class="num">2</td><td class="num">1</td><td class="num">24</td><td class="num">10</td><td class="num">+14</td><td class="num">23</td><td></td></tr>
+              <tr><td class="num">2</td><td>Northside United</td><td class="num">10</td><td class="num">6</td><td class="num">2</td><td class="num">2</td><td class="num">20</td><td class="num">12</td><td class="num">+8</td><td class="num">20</td><td></td></tr>
+              <tr><td class="num">3</td><td>Eastport FC</td><td class="num">10</td><td class="num">5</td><td class="num">3</td><td class="num">2</td><td class="num">18</td><td class="num">14</td><td class="num">+4</td><td class="num">18</td><td></td></tr>
+              <tr><td class="num">4</td><td>Westfield Rovers</td><td class="num">10</td><td class="num">4</td><td class="num">3</td><td class="num">3</td><td class="num">15</td><td class="num">15</td><td class="num">0</td><td class="num">15</td><td></td></tr>
+              <tr><td class="num">5</td><td>Southgate Athletic</td><td class="num">10</td><td class="num">3</td><td class="num">2</td><td class="num">5</td><td class="num">13</td><td class="num">20</td><td class="num">-7</td><td class="num">11</td><td></td></tr>
+              <tr><td class="num">6</td><td>Harbor City SC</td><td class="num">10</td><td class="num">1</td><td class="num">2</td><td class="num">7</td><td class="num">9</td><td class="num">24</td><td class="num">-15</td><td class="num">5</td><td></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- 5. COMBINED PAGE — BOTH TABLES TOGETHER                      -->
+    <!-- ============================================================ -->
+    <section class="compare">
+      <h2>Combined page — both tables together</h2>
+      <p class="desc">A single continuous <span class="cssval">#f8fafc</span> page — maroon-underlined title, then standings, then matches — so the two tinting systems are judged as a coherent pair. They would never appear side by side in the real app, but inconsistency between them would be obvious here.</p>
+      <p class="legend"><strong>Pairing shown:</strong> standings uses the (c) left-marker + badge cue, matches uses Retuned Pass A (lower-opacity tints) — the executor's recommended pairing, since both are &ldquo;present but quiet&rdquo; treatments that read as one family next to the maroon header.</p>
+
+      <div class="combined-page">
+        <div class="page-title">Riverbend Spring Cup</div>
+        <p class="page-sub">LEAGUE &middot; 2025 Spring &middot; started Mar 1, 2025</p>
+
+        <h4>League Standings</h4>
+        <div class="table-card">
+          <table>
+            <thead>
+              <tr><th class="num">#</th><th>Team</th><th class="num">P</th><th class="num">W</th><th class="num">D</th><th class="num">L</th><th class="num">GF</th><th class="num">GA</th><th class="num">GD</th><th class="num">Pts</th><th class="actions-col">&nbsp;</th></tr>
+            </thead>
+            <tbody>
+              <tr class="our-marker"><td class="num">1</td><td>Our Team FC<span class="our-badge">Our Team</span></td><td class="num">10</td><td class="num">7</td><td class="num">2</td><td class="num">1</td><td class="num">24</td><td class="num">10</td><td class="num">+14</td><td class="num">23</td><td></td></tr>
+              <tr><td class="num">2</td><td>Northside United</td><td class="num">10</td><td class="num">6</td><td class="num">2</td><td class="num">2</td><td class="num">20</td><td class="num">12</td><td class="num">+8</td><td class="num">20</td><td></td></tr>
+              <tr><td class="num">3</td><td>Eastport FC</td><td class="num">10</td><td class="num">5</td><td class="num">3</td><td class="num">2</td><td class="num">18</td><td class="num">14</td><td class="num">+4</td><td class="num">18</td><td></td></tr>
+              <tr><td class="num">4</td><td>Westfield Rovers</td><td class="num">10</td><td class="num">4</td><td class="num">3</td><td class="num">3</td><td class="num">15</td><td class="num">15</td><td class="num">0</td><td class="num">15</td><td></td></tr>
+              <tr><td class="num">5</td><td>Southgate Athletic</td><td class="num">10</td><td class="num">3</td><td class="num">2</td><td class="num">5</td><td class="num">13</td><td class="num">20</td><td class="num">-7</td><td class="num">11</td><td></td></tr>
+              <tr><td class="num">6</td><td>Harbor City SC</td><td class="num">10</td><td class="num">1</td><td class="num">2</td><td class="num">7</td><td class="num">9</td><td class="num">24</td><td class="num">-15</td><td class="num">5</td><td></td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="section-gap">
+          <h4>Matches</h4>
+          <div class="table-card">
+            <table>
+              <thead>
+                <tr><th>Date</th><th>Opponent</th><th>Score</th><th>Result</th><th>H/A</th><th>Status</th><th class="actions-col">Actions</th></tr>
+              </thead>
+              <tbody>
+                <tr class="tint-w-a"><td>Sat, Mar 15, 2025</td><td class="opponent">Northside United</td><td class="score">3 : 1</td><td><span class="badge badge-w">W</span></td><td>Home</td><td><span class="badge badge-status-completed">COMPLETED</span></td><td><div class="actions-icon"><button class="icon-btn destructive" title="Delete"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg></button></div></td></tr>
+                <tr class="tint-l-a"><td>Sat, Mar 22, 2025</td><td class="opponent">Eastport FC</td><td class="score">1 : 2</td><td><span class="badge badge-l">L</span></td><td>Away</td><td><span class="badge badge-status-completed">COMPLETED</span></td><td><div class="actions-icon"><button class="icon-btn destructive" title="Delete"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg></button></div></td></tr>
+                <tr class="tint-d-a"><td>Sat, Mar 29, 2025</td><td class="opponent">Westfield Rovers</td><td class="score">2 : 2</td><td><span class="badge badge-d">D</span></td><td>Home</td><td><span class="badge badge-status-completed">COMPLETED</span></td><td><div class="actions-icon"><button class="icon-btn destructive" title="Delete"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg></button></div></td></tr>
+                <tr><td>Sat, Apr 26, 2025</td><td class="opponent">Eastport FC</td><td class="score">&ndash;</td><td></td><td>Home</td><td><span class="badge badge-status-scheduled">SCHEDULED</span></td><td><div class="actions-icon"><button class="icon-btn destructive" title="Delete"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg></button></div></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <div class="notes">
+    <strong>What this sketch resolves (D-12):</strong> whether <code>MatchTable</code>'s W/L/D row tint survives, goes neutral, or is retuned, and whether <code>LeagueStandingsTable</code>'s our-team row keeps its tint or switches to a non-tint cue. All values are drawn straight from the shipped implementation (<code>MatchTable.tsx</code> lines 28&ndash;41, <code>LeagueStandingsTable.tsx</code> line 90) plus the approved roster contract's header treatment (<code>#8b1c1c</code> header, <code>#fdecec</code> label text, <code>#f8fafc</code> page background, 3px maroon title underline, <code>rounded-md</code> radius-clipped shell, 12px cell padding).
+    <br /><br />
+    See <code>tables-mobile.html</code> for the match card-stack, the D-15 tournament card candidates, and the standings horizontal-scroll.
+  </div>
+
+</body>
+</html>

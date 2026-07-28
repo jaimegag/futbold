@@ -56,7 +56,15 @@ _Prior milestones (v0.1–v4.0) archived — see `.planning/milestones/`._
   3. Manager viewing `/tournaments` sees the same treatment applied to the page shell and table, with name-link navigation, start-date-desc default sort, and the LEAGUE/CUP format badge preserved
   4. Manager viewing a tournament detail page sees `LeagueStandingsTable` and the in-tournament matches list in the same treatment, with LEAGUE's standings-first order and CUP's matches-then-bracket order unchanged
   5. On a phone (below `md`), `/matches` and `/tournaments` each render a card-stack instead of a horizontally-scrolling table, mirroring the roster's card-stack pattern, with every desktop row action reachable from the card
-**Plans**: TBD
+**Plans**: 5 plans (4 waves)
+
+Plans:
+- [ ] 75-01-PLAN.md — Sketch gate: throwaway HTML mockup resolving the row-tint question (D-12) and the tournament card shape (D-15), human-approved before any React (wave 1, blocking checkpoint)
+- [ ] 75-02-PLAN.md — Extract shared `BrandTable` + `PageShell`, refactor the roster onto them, apply the shell to `/stats`, `/cards`, `/import` (wave 2)
+- [ ] 75-03-PLAN.md — `/matches`: restyle onto `BrandTable`, add `hideTournamentColumn`/`hideActions` props, icon-button actions, mobile card-stack, page shell (wave 3)
+- [ ] 75-04-PLAN.md — `/tournaments`: restyle onto `BrandTable`, icon-button actions, mobile card-stack in the approved D-15 shape, page shell (wave 3)
+- [ ] 75-05-PLAN.md — Tournament detail: delete the hand-rolled matches table for `<MatchTable>`, restyle `LeagueStandingsTable` in place, page shell (wave 4)
+
 **UI hint**: yes
 
 ### Phase 76: Match Events Timeline

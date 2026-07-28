@@ -2,9 +2,10 @@
 gsd_state_version: 1.0
 milestone: v4.1
 milestone_name: Design Consistency, Match Events UX & Guard Extraction
-status: roadmap_created
-last_updated: "2026-07-27T23:10:00.000Z"
-last_activity: 2026-07-27
+status: planning
+stopped_at: Phase 75 context gathered
+last_updated: "2026-07-28T16:01:06.094Z"
+last_activity: 2026-07-27 — ROADMAP.md, STATE.md, REQUIREMENTS.md traceability written for v4.1 (14/14 requirements mapped, 3 phases)
 progress:
   total_phases: 3
   completed_phases: 0
@@ -45,10 +46,13 @@ documented by OPS-12. Move the todo to `.planning/todos/completed/` once Phase 7
 
 - Stats/import table restyling (`AggregateStatsTable`, `TopPerformersTable`,
   `PositionBreakdownTable`, `ImportHistoryTable`, `ImportPreviewTable`) — TBL-F1/TBL-F2.
+
 - Match events entry-flow redesign (per-event dialog) — explicitly ruled out; the bulk-replace
   edit grid keeps working as-is.
+
 - `seed-demo.sh`'s `guard_url()` query-string rejection in the importer guard — a behavior
   *change*, deliberately excluded from the byte-identical Phase 77 refactor (OPS-F1).
+
 - Parameterized/enforced CI `--min-instances` mechanism (backend hardcoded `min-instances=1`).
 - Global `/matches` view rework (removal considered and declined in v3.5).
 
@@ -67,11 +71,13 @@ documented by OPS-12. Move the todo to `.planning/todos/completed/` once Phase 7
   sketch must resolve whether `MatchTable`'s W/L/D row tinting survives or gives way to neutral
   rows — the approved roster sketch rejected tinting, but `/matches` has a scanning need the
   roster never had. Independent of Phase 76/77.
+
 - **Phase 76 — Match Events Timeline** (MATCH-07–11): sketch-gated (same pattern — plan 76-01).
   Read-first chronological timeline (minute rail, per-type icons, inline assist) with an
   "Edit events" toggle that swaps in the existing edit grid, unchanged. Closes a real data gap —
   today's read-only viewer table drops assists/subs-off/own-goal detail. Independent of
   Phase 75/77.
+
 - **Phase 77 — DB Import Guard Extraction** (TEST-04, OPS-10–12): ordered per the source todo —
   TEST-04 (DB-free pre-proxy guard test for `db-import-cloudsql.sh`, mirroring
   `seed-demo.test.sh`) lands before OPS-10 (extraction to `scripts/lib/confirm-target.sh`).
@@ -104,9 +110,9 @@ All three phases can be planned/executed in parallel (`config.json` `paralleliza
 
 ## Session Continuity
 
-Last session: 2026-07-27T23:10:00Z
-Stopped at: v4.1 roadmap created (Phases 75–77, 14/14 requirements mapped). Ready for `/gsd-plan-phase 75` (or 76/77).
-Resume file: None
+Last session: 2026-07-28T16:01:06.085Z
+Stopped at: Phase 75 context gathered
+Resume file: .planning/phases/75-table-design-rollout/75-CONTEXT.md
 
 ## Operator Next Steps
 

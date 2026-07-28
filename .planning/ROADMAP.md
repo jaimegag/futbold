@@ -170,7 +170,7 @@ Plans:
 | 72 — Match-View Redesign | 2/2 | Complete    | 2026-07-25 |
 | 73 — README Screenshot Refresh | 3/3 | Complete    | 2026-07-26 |
 | 74 — DB-Migration Ephemeral-Postgres Test | 5/5 | Complete    | 2026-07-26 |
-| 75 — Table Design Rollout | 0/TBD | Not started | - |
+| 75 — Table Design Rollout | 0/5 | Planned    |  |
 | 76 — Match Events Timeline | 0/TBD | Not started | - |
 | 77 — DB Import Guard Extraction | 0/TBD | Not started | - |
 

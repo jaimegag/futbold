@@ -45,7 +45,7 @@ design question is row tinting (TBL-01), which the sketch must resolve.
 
 ### Style reuse & page shell
 
-- **D-01: Extract shared table components.** The roster's treatment currently lives as inline
+- **D-01:** **Extract shared table components.** The roster's treatment currently lives as inline
   Tailwind magic strings in `PlayerTable.tsx` (e.g.
   `bg-[#8b1c1c] hover:bg-[#8b1c1c] border-b-0 [&_th]:!text-[#fdecec] [&_th]:font-bold`). Rolling
   out to four more tables by copying would create five copies of the palette. Instead, extract
@@ -53,58 +53,58 @@ design question is row tinting (TBL-01), which the sketch must resolve.
   carrying the maroon header + radius-clipped shell. **Rejected:** exporting bare class constants
   (each table still wires its own structure) and per-table copy-paste (the exact drift class
   Phase 70 centralized the position vocabulary to eliminate).
-- **D-02: Refactor the roster onto the shared components.** `/players` is shipped and UAT'd, but
+- **D-02:** **Refactor the roster onto the shared components.** `/players` is shipped and UAT'd, but
   leaving it on its inline copy means two definitions exist from day one — defeating D-01.
   Rendered output should be byte-identical since the classes only move; `PlayerTable.test.tsx`
   plus the frontend gate are the safety net.
-- **D-03: App-wide shared page shell.** Extract a page-shell component (the `min-h-screen
+- **D-03:** **App-wide shared page shell.** Extract a page-shell component (the `min-h-screen
   bg-[#f8fafc] px-4 py-6 md:p-6` background + maroon-underlined title) and apply it to **every**
   manager page, not just this phase's — so `/stats`, `/cards`, and `/import` stop reading as a
   different app. This is a deliberate, user-approved extension beyond the three pages named in
   TBL-02/03/04.
-- **D-04: The shell spreads; the deferred tables do not.** On `/stats`, `/cards`, and `/import`
+- **D-04:** **The shell spreads; the deferred tables do not.** On `/stats`, `/cards`, and `/import`
   apply the page background and underlined title **only**. Their tables keep their current
   styling entirely. `AggregateStatsTable` in particular is a raw `<table>` needing a structural
   conversion, which is precisely why TBL-F1 deferred it. Do not touch it.
-- **D-05: Per-page max-widths are preserved.** The shell takes max-width as a prop. `/matches`
+- **D-05:** **Per-page max-widths are preserved.** The shell takes max-width as a prop. `/matches`
   stays `max-w-6xl` (7 columns), the others stay `max-w-5xl`. Nothing gets narrower than today.
 
 ### In-tournament matches table
 
-- **D-06: Delete the hand-rolled copy; reuse `<MatchTable>`.** `TournamentDetailPage.tsx`
+- **D-06:** **Delete the hand-rolled copy; reuse `<MatchTable>`.** `TournamentDetailPage.tsx`
   (~lines 126–186) hand-rolls a `<table>` duplicating `MatchTable`'s exact six columns
   (Date/Opponent/Score/Result/H-A/Status) **and** re-declaring its own `resultClass` /
   `resultBadgeClass` helpers with the same color values. Replace it with `<MatchTable>` so there
   is one table definition and one set of result colors, and so the restyle + mobile card-stack
   come for free. **Rejected:** restyling the duplicate in place (drift survives) and extracting
   only the color helpers (two table implementations survive).
-- **D-07: `MatchTable` gains explicit column-visibility props** — e.g. `hideTournamentColumn` /
+- **D-07:** **`MatchTable` gains explicit column-visibility props** — e.g. `hideTournamentColumn` /
   `hideActions` — which tournament detail passes. Follows the precedent of the existing
   `canWrite` prop. **Rejected:** auto-detecting a single shared `tournamentName` from the data
   (implicit behavior that surprises later readers).
-- **D-08: No Delete action on the tournament detail page.** Today match deletion happens only
+- **D-08:** **No Delete action on the tournament detail page.** Today match deletion happens only
   from `/matches`; reuse must not smuggle a destructive action onto a surface that never had one.
   Pass the hide-actions prop.
-- **D-09: Sortable headers on the tournament matches list are an accepted upgrade.** The list is
+- **D-09:** **Sortable headers on the tournament matches list are an accepted upgrade.** The list is
   currently unsorted with static headers; via `<MatchTable>` it gains date-desc default plus
   keyboard-operable sortable headers, consistent with `/matches`. The v3.5 section order is
   unaffected.
 
 ### Standings table
 
-- **D-10: Restyle `LeagueStandingsTable` in place — do NOT convert it to shadcn Table.** It is a
+- **D-10:** **Restyle `LeagueStandingsTable` in place — do NOT convert it to shadcn Table.** It is a
   raw `<table>` (11 columns) with inline row editing that swaps `<Input>` fields into cells, plus
   an add-team form, and it has **no dedicated test file**. Apply the maroon header + shell classes
   directly to the existing markup. TBL-04 asks for visual consistency, not a structural rewrite;
   the visible difference between the two approaches is near zero while the risk is not.
-- **D-11: The standings table does not adopt the shared table components** — it keeps its own
+- **D-11:** **The standings table does not adopt the shared table components** — it keeps its own
   markup by construction of D-10. Accepted asymmetry: the shared components are for the shadcn
   tables. Note this explicitly wherever the components are documented so a later reader does not
   mistake it for an oversight.
 
 ### Row tinting (TBL-01 — the open question)
 
-- **D-12: Genuinely open — the sketch decides, with no prior lean.** Two tints are in play:
+- **D-12:** **Genuinely open — the sketch decides, with no prior lean.** Two tints are in play:
   `MatchTable`'s W/L/D row tinting (`bg-green-50` / `bg-red-50` / `bg-amber-50`) and
   `LeagueStandingsTable`'s `bg-muted/50` on the `isOurTeam` row. The approved roster contract says
   data rows stay neutral, but that was decided where tinting carried no meaning; here both tints
@@ -122,23 +122,23 @@ design question is row tinting (TBL-01), which the sketch must resolve.
 
 ### Mobile card-stacks
 
-- **D-13: Match card leads opponent + score + W/L/D badge** in the top row; date and H/A tuck
+- **D-13:** **Match card leads opponent + score + W/L/D badge** in the top row; date and H/A tuck
   underneath as muted metadata. Mirrors how the Phase 72 `MatchScoreboard` already frames a match —
   result first. **Rejected:** date-led.
-- **D-14: Status is dropped from the match card; Tournament is conditional.** Status is
+- **D-14:** **Status is dropped from the match card; Tournament is conditional.** Status is
   low-value — the same judgment Phase 72 made when it demoted status to a low-prominence pill.
   Tournament appears on the card **only when the table is showing its Tournament column** (i.e.
   on `/matches`, not on tournament detail) — the card's field set follows the same
   `hideTournamentColumn` prop from D-07, so table and card stay consistent by construction.
-- **D-15: The tournament card's shape is decided in the sketch.** Two candidates to mock: (a)
+- **D-15:** **The tournament card's shape is decided in the sketch.** Two candidates to mock: (a)
   name + the two action icons in the top row with format badge / season / start date underneath —
   directly mirroring roster's Compact A; (b) name + format badge on top with actions on the row
   below. Not pre-locked.
-- **D-16: Standings stays a horizontally-scrolling table on mobile.** Eleven numeric columns are
+- **D-16:** **Standings stays a horizontally-scrolling table on mobile.** Eleven numeric columns are
   one of the few things a wide scrolling table genuinely does better than cards. No card-stack.
-- **D-17: The tournament-detail matches list inherits the card-stack** automatically as a
+- **D-17:** **The tournament-detail matches list inherits the card-stack** automatically as a
   consequence of D-06 — no extra prop, no suppression.
-- **D-18: Card actions use the same icon buttons as desktop** — pencil = Edit, trash = Delete,
+- **D-18:** **Card actions use the same icon buttons as desktop** — pencil = Edit, trash = Delete,
   destructive-red and positioned last, each with an `aria-label`. Identical to roster's cards; tap
   targets keep roster's proven sizing. Satisfies TBL-05's "every desktop row action reachable from
   the card."

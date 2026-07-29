@@ -22,7 +22,7 @@ text, radius-clipped shell (`rounded-md border overflow-hidden`), roomier neutra
       tables before any React is written, and it resolves whether `MatchTable`'s W/L/D row tinting
       (`bg-green-50` / `bg-red-50` / `bg-amber-50`) survives the restyle or gives way to the
       roster's neutral rows
-- [ ] **TBL-02**: Manager sees `/matches` rendered in the approved table treatment — including the
+- [x] **TBL-02**: Manager sees `/matches` rendered in the approved table treatment — including the
       page shell (background + underlined title) — with row-click navigation, date-desc default
       sort, nulls-last ordering, and the W/L/D badge column all preserved
 - [ ] **TBL-03**: Manager sees `/tournaments` rendered in the approved table treatment — including
@@ -31,7 +31,7 @@ text, radius-clipped shell (`rounded-md border overflow-hidden`), roomier neutra
 - [ ] **TBL-04**: Manager sees the tournament detail page's `LeagueStandingsTable` and its
       in-tournament matches list in the same treatment, with the v3.5 standings-first section
       order for LEAGUE (standings above matches) and CUP order (matches → bracket) unchanged
-- [ ] **TBL-05**: On a phone (below the `md` breakpoint), `/matches` and `/tournaments` each render
+- [x] **TBL-05**: On a phone (below the `md` breakpoint), `/matches` and `/tournaments` each render
       a card-stack instead of a horizontally-scrolling table, mirroring the roster's card-stack
       pattern; every action available on the desktop row is reachable from the card
 
@@ -119,10 +119,10 @@ Which phases cover which requirements. Populated during roadmap creation.
 | Requirement | Phase | Status |
 |-------------|-------|--------|
 | TBL-01 | Phase 75 | Complete |
-| TBL-02 | Phase 75 | Pending |
+| TBL-02 | Phase 75 | Complete |
 | TBL-03 | Phase 75 | Pending |
 | TBL-04 | Phase 75 | Pending |
-| TBL-05 | Phase 75 | Pending |
+| TBL-05 | Phase 75 | Complete |
 | MATCH-07 | Phase 76 | Pending |
 | MATCH-08 | Phase 76 | Pending |
 | MATCH-09 | Phase 76 | Pending |

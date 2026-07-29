@@ -3,14 +3,14 @@ gsd_state_version: 1.0
 milestone: v4.1
 milestone_name: Design Consistency, Match Events UX & Guard Extraction
 status: executing
-stopped_at: Phase 75 Plan 02 complete (75-02-SUMMARY.md); ready for /gsd-execute-phase 75 to continue with plan 03
-last_updated: "2026-07-29T02:12:15.034Z"
+stopped_at: Phase 75 Plan 03 complete (75-03-SUMMARY.md); ready for /gsd-execute-phase 75 to continue with plan 04
+last_updated: "2026-07-29T02:20:24.483Z"
 last_activity: 2026-07-29
 progress:
   total_phases: 3
   completed_phases: 0
   total_plans: 5
-  completed_plans: 2
+  completed_plans: 3
   percent: 0
 ---
 
@@ -28,11 +28,11 @@ See: .planning/PROJECT.md (updated 2026-07-27 after v4.1 roadmap creation)
 ## Current Position
 
 Phase: 75 (Table Design Rollout) — EXECUTING
-Plan: 3 of 5
+Plan: 4 of 5
 Status: Ready to execute
 Last activity: 2026-07-29
 
-Progress: [████░░░░░░] 40%
+Progress: [██████░░░░] 60%
 
 ## Deferred Items
 
@@ -95,11 +95,38 @@ All three phases can be planned/executed in parallel (`config.json` `paralleliza
   (D-01/D-03), exporting `PAGE_TITLE_CLASS` / `BRAND_TABLE_HEADER_CLASS` for later plans
   (`LeagueStandingsTable` in 75-04, `TournamentDetailPage`'s own heading in 75-05) to reuse the
   exact values without adopting the components (D-11).
+
 - `/players` (RosterPage + PlayerTable) is refactored onto both with byte-identical rendered
   output — `PlayerTable.test.tsx` passed unmodified (D-02).
+
 - `/stats`, `/cards`, `/import` render on the shared shell (background + maroon title) only; all
   five deferred tables and `CardsPage.test.tsx` are untouched (D-04, verified via `git diff`).
+
 - Frontend gate green: lint (0 errors), test (26 files / 191 tests), build (tsc + vite clean).
+
+### Phase 75 Plan 03 (complete)
+
+- `/matches` (`MatchTable.tsx`) restyled onto `BrandTable` with the approved D-12 Retuned Pass A
+  row tints (`rgba(34,197,94,0.05)` / `rgba(239,68,68,0.05)` / `rgba(245,158,11,0.05)` for W/L/D);
+  the W/L/D badge column keeps its existing solid colors unchanged.
+
+- `MatchTable` gained `hideTournamentColumn`/`hideActions` column-visibility props (D-07),
+  following the `canWrite` conditional-array-spread precedent — no auto-detection of a shared
+  `tournamentName`. `hideActions` is applied as `canWrite && !hideActions` everywhere (table
+  column, desktop actions cell, card action cluster) so it can only ever remove capability.
+
+- `resultClass`/`resultBadgeClass` are now `export`ed from `MatchTable.tsx` as the single
+  definition — 75-05 deletes the byte-identical duplicate still present in
+  `TournamentDetailPage.tsx` and points at this one.
+
+- `MatchTable` mobile card-stack added (D-13/D-14/D-18): opponent + score + W/L/D badge lead,
+  date/H-A/conditional-Tournament tuck underneath, Status never renders, Delete reachable via
+  the new `MatchRowActions` (`size="xs"`).
+
+- `MatchesPage` renders through `PageShell` at `max-w-6xl` on all three branches (D-03/D-05).
+
+- Frontend gate green: lint (0 errors), test (26 files / 196 tests, 17 in `MatchTable.test.tsx`),
+  build (tsc + vite clean).
 
 ### Carried Forward
 
@@ -123,9 +150,9 @@ All three phases can be planned/executed in parallel (`config.json` `paralleliza
 
 ## Session Continuity
 
-Last session: 2026-07-29T02:12:15.026Z
-Stopped at: Phase 75 Plan 02 complete (75-02-SUMMARY.md); ready for /gsd-execute-phase 75 to continue with plan 03
-Resume file: .planning/phases/75-table-design-rollout/75-03-PLAN.md
+Last session: 2026-07-29T02:20:24.475Z
+Stopped at: Phase 75 Plan 03 complete (75-03-SUMMARY.md); ready for /gsd-execute-phase 75 to continue with plan 04
+Resume file: .planning/phases/75-table-design-rollout/75-04-PLAN.md
 
 ## Operator Next Steps
 

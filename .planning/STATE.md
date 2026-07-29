@@ -3,14 +3,14 @@ gsd_state_version: 1.0
 milestone: v4.1
 milestone_name: Design Consistency, Match Events UX & Guard Extraction
 status: executing
-stopped_at: Phase 75 Plan 03 complete (75-03-SUMMARY.md); ready for /gsd-execute-phase 75 to continue with plan 04
-last_updated: "2026-07-29T02:20:24.483Z"
+stopped_at: Phase 75 Plan 04 complete (75-04-SUMMARY.md); ready for /gsd-execute-phase 75 to continue with plan 05
+last_updated: "2026-07-29T02:27:57.163Z"
 last_activity: 2026-07-29
 progress:
   total_phases: 3
   completed_phases: 0
   total_plans: 5
-  completed_plans: 3
+  completed_plans: 4
   percent: 0
 ---
 
@@ -28,11 +28,11 @@ See: .planning/PROJECT.md (updated 2026-07-27 after v4.1 roadmap creation)
 ## Current Position
 
 Phase: 75 (Table Design Rollout) — EXECUTING
-Plan: 4 of 5
+Plan: 5 of 5
 Status: Ready to execute
 Last activity: 2026-07-29
 
-Progress: [██████░░░░] 60%
+Progress: [████████░░] 80%
 
 ## Deferred Items
 
@@ -128,6 +128,29 @@ All three phases can be planned/executed in parallel (`config.json` `paralleliza
 - Frontend gate green: lint (0 errors), test (26 files / 196 tests, 17 in `MatchTable.test.tsx`),
   build (tsc + vite clean).
 
+### Phase 75 Plan 04 (complete)
+
+- `/tournaments` (`TournamentTable.tsx`) restyled onto `BrandTable`, no semantic row tint (D-12
+  applies only to `MatchTable`/`LeagueStandingsTable`, not tournaments).
+
+- `TournamentRowActions.tsx` created — Edit/Delete icon buttons (`sm`/`xs` size variants),
+  mirroring `PlayerRowActions`' divider + destructive-red-last pattern (D-18), replacing the old
+  text Edit/Delete buttons.
+
+- `TournamentTable` mobile card-stack added in the sketch-approved **D-15 Candidate A** shape:
+  name + Edit/Delete icons on the top row, format badge/season/start date underneath as muted
+  metadata. The card name is the identical navigating `<button>` used by the desktop Name column.
+
+- `TournamentPage` renders through `PageShell` at `max-w-5xl` on all three branches (D-03/D-05);
+  the duplicate page-level empty-state paragraph was removed since `TournamentTable` already
+  renders it in both its table and card-stack empty states.
+
+- Frontend gate green: lint (0 errors), test (26 files / 200 tests, 7 in
+  `TournamentTable.test.tsx`), build (tsc + vite clean).
+
+- Scope fence confirmed: `TournamentDetailPage.tsx` and `LeagueStandingsTable.tsx` untouched
+  (`git diff --quiet`), ready for 75-05.
+
 ### Carried Forward
 
 - **Backend runs always-warm** on Cloud Run (`min-instances=1`, Scenario D, v3.5);
@@ -150,9 +173,9 @@ All three phases can be planned/executed in parallel (`config.json` `paralleliza
 
 ## Session Continuity
 
-Last session: 2026-07-29T02:20:24.475Z
-Stopped at: Phase 75 Plan 03 complete (75-03-SUMMARY.md); ready for /gsd-execute-phase 75 to continue with plan 04
-Resume file: .planning/phases/75-table-design-rollout/75-04-PLAN.md
+Last session: 2026-07-29T02:27:57.156Z
+Stopped at: Phase 75 Plan 04 complete (75-04-SUMMARY.md); ready for /gsd-execute-phase 75 to continue with plan 05
+Resume file: .planning/phases/75-table-design-rollout/75-05-PLAN.md
 
 ## Operator Next Steps
 

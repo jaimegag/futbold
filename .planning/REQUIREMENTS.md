@@ -25,7 +25,7 @@ text, radius-clipped shell (`rounded-md border overflow-hidden`), roomier neutra
 - [x] **TBL-02**: Manager sees `/matches` rendered in the approved table treatment — including the
       page shell (background + underlined title) — with row-click navigation, date-desc default
       sort, nulls-last ordering, and the W/L/D badge column all preserved
-- [ ] **TBL-03**: Manager sees `/tournaments` rendered in the approved table treatment — including
+- [x] **TBL-03**: Manager sees `/tournaments` rendered in the approved table treatment — including
       the page shell — with name-link navigation, start-date-desc default sort, and the
       LEAGUE/CUP format badge all preserved
 - [ ] **TBL-04**: Manager sees the tournament detail page's `LeagueStandingsTable` and its
@@ -120,7 +120,7 @@ Which phases cover which requirements. Populated during roadmap creation.
 |-------------|-------|--------|
 | TBL-01 | Phase 75 | Complete |
 | TBL-02 | Phase 75 | Complete |
-| TBL-03 | Phase 75 | Pending |
+| TBL-03 | Phase 75 | Complete |
 | TBL-04 | Phase 75 | Pending |
 | TBL-05 | Phase 75 | Complete |
 | MATCH-07 | Phase 76 | Pending |

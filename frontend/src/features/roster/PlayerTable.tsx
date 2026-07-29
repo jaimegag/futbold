@@ -2,13 +2,10 @@ import {
   useReactTable,
   getCoreRowModel,
   getSortedRowModel,
-  flexRender,
   type SortingState,
 } from '@tanstack/react-table';
 import { Link } from 'react-router-dom';
-import {
-  Table, TableBody, TableCell, TableHeader, TableRow,
-} from '@/components/ui/table';
+import { BrandTable } from '@/components/ui/brand-table';
 import { useState } from 'react';
 import { buildColumns } from './columns';
 import { PlayerAvatar } from './PlayerAvatar';
@@ -16,7 +13,6 @@ import { PositionBadge } from './PositionBadge';
 import { ActualRoleBadge } from './ActualRoleBadge';
 import { PlayerRowActions } from './PlayerRowActions';
 import type { Player } from '@/types/player';
-import { SortableHeader } from '@/components/SortableHeader';
 
 interface PlayerTableProps {
   players: Player[];
@@ -55,50 +51,16 @@ export function PlayerTable({ players, canWrite, actualRoleByPlayerId, onEdit, o
         This refines 71-CONTEXT.md D-01: data rows stay neutral white, there
         is NO maroon active-row tint (rejected during sketch review).
       */}
-      <div className="hidden md:block overflow-x-auto">
-        <div className="rounded-md border overflow-hidden">
-          <Table>
-            <TableHeader>
-              {table.getHeaderGroups().map(headerGroup => (
-                <TableRow
-                  key={headerGroup.id}
-                  className="bg-[#8b1c1c] hover:bg-[#8b1c1c] border-b-0 [&_th]:!text-[#fdecec] [&_th]:font-bold"
-                >
-                  {headerGroup.headers.map(header => (
-                    <SortableHeader key={header.id} header={header} />
-                  ))}
-                </TableRow>
-              ))}
-            </TableHeader>
-            <TableBody>
-              {isEmpty ? (
-                <TableRow>
-                  <TableCell colSpan={columns.length} className="h-24 text-center text-muted-foreground">
-                    No players yet. Add your first player.
-                  </TableCell>
-                </TableRow>
-              ) : (
-                table.getRowModel().rows.map(row => (
-                  <TableRow
-                    key={row.id}
-                    className={
-                      !row.original.active
-                        ? 'opacity-60 bg-muted/30 [&_td]:py-3'
-                        : 'bg-white [&_td]:py-3'
-                    }
-                  >
-                    {row.getVisibleCells().map(cell => (
-                      <TableCell key={cell.id}>
-                        {flexRender(cell.column.columnDef.cell, cell.getContext())}
-                      </TableCell>
-                    ))}
-                  </TableRow>
-                ))
-              )}
-            </TableBody>
-          </Table>
-        </div>
-      </div>
+      <BrandTable
+        table={table}
+        columnCount={columns.length}
+        emptyMessage="No players yet. Add your first player."
+        rowClassName={(row) =>
+          !row.original.active
+            ? 'opacity-60 bg-muted/30 [&_td]:py-3'
+            : 'bg-white [&_td]:py-3'
+        }
+      />
 
       {/*
         Mobile card-stack (below md, D-10 — "Compact A" per APPROVED-SKETCH.md):

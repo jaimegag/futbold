@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Button } from '@/components/ui/button';
+import { PageShell } from '@/components/layout/PageShell';
 import { TournamentTable } from './TournamentTable';
 import { TournamentForm } from './TournamentForm';
 import { useDeleteTournament } from './useTournamentMutations';
@@ -41,33 +42,34 @@ export function TournamentPage() {
 
   if (isLoading) {
     return (
-      <div className="p-6 text-muted-foreground">Loading tournaments...</div>
+      <PageShell maxWidth="max-w-5xl">
+        <div className="text-muted-foreground">Loading tournaments...</div>
+      </PageShell>
     );
   }
 
   if (error) {
     return (
-      <div className="p-6 text-destructive">
-        Failed to load tournaments. Is the backend running?
-      </div>
+      <PageShell maxWidth="max-w-5xl">
+        <div className="text-destructive">
+          Failed to load tournaments. Is the backend running?
+        </div>
+      </PageShell>
     );
   }
 
   return (
-    <div className="p-6 max-w-5xl mx-auto space-y-4">
-      <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-bold">Tournaments</h1>
-        {canWrite && (
+    <PageShell
+      title="Tournaments"
+      maxWidth="max-w-5xl"
+      actions={
+        canWrite && (
           <Button onClick={() => { setEditingTournament(null); setFormOpen(true); }}>
             Add tournament
           </Button>
-        )}
-      </div>
-
-      {tournaments.length === 0 && !isLoading && (
-        <p className="text-muted-foreground">No tournaments yet. Create one to get started.</p>
-      )}
-
+        )
+      }
+    >
       <TournamentTable
         tournaments={tournaments}
         canWrite={canWrite}
@@ -80,6 +82,6 @@ export function TournamentPage() {
         onClose={handleCloseForm}
         editingTournament={editingTournament}
       />
-    </div>
+    </PageShell>
   );
 }

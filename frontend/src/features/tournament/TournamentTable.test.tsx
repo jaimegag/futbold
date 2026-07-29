@@ -1,4 +1,4 @@
-import { render, screen, fireEvent } from '@testing-library/react';
+import { render, screen, fireEvent, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { vi } from 'vitest';
 import { TournamentTable } from './TournamentTable';
@@ -102,5 +102,96 @@ describe('TournamentTable', () => {
     // Actions column has no aria-sort (non-sortable columns must omit the attribute)
     const actionsHeader = screen.getByRole('columnheader', { name: /actions/i });
     expect(actionsHeader.getAttribute('aria-sort')).toBeNull();
+  });
+
+  it('renders one mobile card per tournament with name, format badge, season and start date', () => {
+    const tournaments: Tournament[] = [
+      makeTournament({ id: 1, name: 'Winter Cup', format: 'CUP', season: '2025 Spring', startDate: '2025-03-01' }),
+    ];
+
+    render(
+      <MemoryRouter>
+        <TournamentTable
+          tournaments={tournaments}
+          canWrite={false}
+          onEdit={vi.fn()}
+          onDelete={vi.fn()}
+        />
+      </MemoryRouter>
+    );
+
+    const cards = screen.getByTestId('tournament-cards');
+    expect(within(cards).getByText('Winter Cup')).toBeTruthy();
+    expect(cards.textContent).toContain('CUP');
+    expect(cards.textContent).toContain('2025 Spring');
+    expect(cards.textContent).toContain('Mar 1, 2025');
+  });
+
+  it("card's Edit and Delete icon buttons invoke onEdit / onDelete", () => {
+    const onEdit = vi.fn();
+    const onDelete = vi.fn();
+    const tournaments: Tournament[] = [
+      makeTournament({ id: 1, name: 'Winter Cup', startDate: '2024-11-15' }),
+    ];
+
+    render(
+      <MemoryRouter>
+        <TournamentTable
+          tournaments={tournaments}
+          canWrite={true}
+          onEdit={onEdit}
+          onDelete={onDelete}
+        />
+      </MemoryRouter>
+    );
+
+    const cards = screen.getByTestId('tournament-cards');
+    fireEvent.click(within(cards).getByRole('button', { name: 'Edit Winter Cup' }));
+    expect(onEdit).toHaveBeenCalledWith(tournaments[0]);
+
+    fireEvent.click(within(cards).getByRole('button', { name: 'Delete Winter Cup' }));
+    expect(onDelete).toHaveBeenCalledWith(tournaments[0]);
+  });
+
+  it('renders no Edit/Delete buttons on the mobile card when canWrite is false', () => {
+    const tournaments: Tournament[] = [
+      makeTournament({ id: 1, name: 'Winter Cup', startDate: '2024-11-15' }),
+    ];
+
+    render(
+      <MemoryRouter>
+        <TournamentTable
+          tournaments={tournaments}
+          canWrite={false}
+          onEdit={vi.fn()}
+          onDelete={vi.fn()}
+        />
+      </MemoryRouter>
+    );
+
+    const cards = screen.getByTestId('tournament-cards');
+    expect(within(cards).queryByRole('button', { name: /edit/i })).toBeNull();
+    expect(within(cards).queryByRole('button', { name: /delete/i })).toBeNull();
+  });
+
+  it('desktop table icon actions are reachable by accessible name after the text-to-icon swap', () => {
+    const tournaments: Tournament[] = [
+      makeTournament({ id: 1, name: 'Winter Cup', startDate: '2024-11-15' }),
+    ];
+
+    render(
+      <MemoryRouter>
+        <TournamentTable
+          tournaments={tournaments}
+          canWrite={true}
+          onEdit={vi.fn()}
+          onDelete={vi.fn()}
+        />
+      </MemoryRouter>
+    );
+
+    const table = screen.getByRole('table');
+    expect(within(table).getByRole('button', { name: 'Edit Winter Cup' })).toBeTruthy();
+    expect(within(table).getByRole('button', { name: 'Delete Winter Cup' })).toBeTruthy();
   });
 });

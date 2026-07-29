@@ -88,6 +88,8 @@ export function TournamentTable({ tournaments, canWrite, onEdit, onDelete }: Tou
     getSortedRowModel: getSortedRowModel(),
   });
 
+  const isEmpty = table.getRowModel().rows.length === 0;
+
   return (
     <div>
       {/*
@@ -101,6 +103,58 @@ export function TournamentTable({ tournaments, canWrite, onEdit, onDelete }: Tou
         columnCount={columns.length}
         emptyMessage="No tournaments yet. Create one to get started."
       />
+
+      {/*
+        Mobile card-stack (below md, D-15 CANDIDATE A per APPROVED-SKETCH.md): name +
+        the two action icons ride the top row, right-aligned; format badge, season and
+        start date tuck underneath as a single muted metadata line. Iterates the same
+        table.getRowModel().rows as the desktop table, so card order matches the
+        start-date-desc default sort.
+      */}
+      <div className="md:hidden space-y-2" data-testid="tournament-cards">
+        {isEmpty ? (
+          <div className="h-24 flex items-center justify-center text-center text-muted-foreground rounded-md border">
+            No tournaments yet. Create one to get started.
+          </div>
+        ) : (
+          table.getRowModel().rows.map(row => {
+            const tournament = row.original;
+            return (
+              <div key={row.id} className="bg-white rounded-md border p-3">
+                <div className="flex items-center gap-2.5">
+                  <div className="flex-1 min-w-0">
+                    <button
+                      type="button"
+                      className="text-left font-medium text-sm hover:underline cursor-pointer truncate block"
+                      onClick={() => navigate(`/tournaments/${tournament.id}`)}
+                    >
+                      {tournament.name}
+                    </button>
+                  </div>
+                  {canWrite && (
+                    <TournamentRowActions
+                      tournament={tournament}
+                      size="xs"
+                      onEdit={onEdit}
+                      onDelete={onDelete}
+                    />
+                  )}
+                </div>
+                <div className="mt-1.5 flex items-center gap-1.5 text-xs text-muted-foreground">
+                  <Badge variant={tournament.format === 'LEAGUE' ? 'default' : 'secondary'}>
+                    {tournament.format}
+                  </Badge>
+                  <span>
+                    {tournament.season ?? '—'}
+                    {' · '}
+                    {tournament.startDate ? format(parseISO(tournament.startDate), 'MMM d, yyyy') : '—'}
+                  </span>
+                </div>
+              </div>
+            );
+          })
+        )}
+      </div>
     </div>
   );
 }

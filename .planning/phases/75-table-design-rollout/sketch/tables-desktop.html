@@ -156,6 +156,10 @@
   tr.our-bold td { font-weight: 700; }
   tr.our-marker { border-left: 3px solid var(--maroon-light); }
   tr.our-marker td:first-child { padding-left: 13px; }
+  /* (d) APPROVED — tinted (a) + bold (b) combined, a human-directed pairing
+     not offered as a single option in the original four-set sketch. */
+  tr.our-tinted-bold { background: var(--our-team-tint); }
+  tr.our-tinted-bold td { font-weight: 700; }
   .our-badge {
     display: inline-flex; align-items: center; margin-left: 8px; padding: 1px 8px; border-radius: 999px;
     background: #fdecec; color: var(--maroon-light); border: 1px solid rgba(139,28,28,0.3); font-size: 10px; font-weight: 700;
@@ -444,6 +448,26 @@
           </table>
         </div>
       </div>
+
+      <div class="variant-block">
+        <h3 class="variant-label">(d) APPROVED — Tinted + Bold (human-directed combination of (a) + (b))</h3>
+        <p class="legend">Not one of the original three single-answer options — the human asked for (a)'s tint AND (b)'s bold together, dropping the (c) left-marker/badge idea entirely. Row keeps <span class="cssval">rgba(241,245,249,0.5)</span> (today's <span class="cssval">bg-muted/50</span>) plus <span class="cssval">font-weight: 700</span> on every cell.</p>
+        <div class="table-card">
+          <table>
+            <thead>
+              <tr><th class="num">#</th><th>Team</th><th class="num">P</th><th class="num">W</th><th class="num">D</th><th class="num">L</th><th class="num">GF</th><th class="num">GA</th><th class="num">GD</th><th class="num">Pts</th><th class="actions-col">&nbsp;</th></tr>
+            </thead>
+            <tbody>
+              <tr class="our-tinted-bold"><td class="num">1</td><td>Our Team FC</td><td class="num">10</td><td class="num">7</td><td class="num">2</td><td class="num">1</td><td class="num">24</td><td class="num">10</td><td class="num">+14</td><td class="num">23</td><td></td></tr>
+              <tr><td class="num">2</td><td>Northside United</td><td class="num">10</td><td class="num">6</td><td class="num">2</td><td class="num">2</td><td class="num">20</td><td class="num">12</td><td class="num">+8</td><td class="num">20</td><td></td></tr>
+              <tr><td class="num">3</td><td>Eastport FC</td><td class="num">10</td><td class="num">5</td><td class="num">3</td><td class="num">2</td><td class="num">18</td><td class="num">14</td><td class="num">+4</td><td class="num">18</td><td></td></tr>
+              <tr><td class="num">4</td><td>Westfield Rovers</td><td class="num">10</td><td class="num">4</td><td class="num">3</td><td class="num">3</td><td class="num">15</td><td class="num">15</td><td class="num">0</td><td class="num">15</td><td></td></tr>
+              <tr><td class="num">5</td><td>Southgate Athletic</td><td class="num">10</td><td class="num">3</td><td class="num">2</td><td class="num">5</td><td class="num">13</td><td class="num">20</td><td class="num">-7</td><td class="num">11</td><td></td></tr>
+              <tr><td class="num">6</td><td>Harbor City SC</td><td class="num">10</td><td class="num">1</td><td class="num">2</td><td class="num">7</td><td class="num">9</td><td class="num">24</td><td class="num">-15</td><td class="num">5</td><td></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
     </section>
 
     <!-- ============================================================ -->
@@ -452,7 +476,7 @@
     <section class="compare">
       <h2>Combined page — both tables together</h2>
       <p class="desc">A single continuous <span class="cssval">#f8fafc</span> page — maroon-underlined title, then standings, then matches — so the two tinting systems are judged as a coherent pair. They would never appear side by side in the real app, but inconsistency between them would be obvious here.</p>
-      <p class="legend"><strong>Pairing shown:</strong> standings uses the (c) left-marker + badge cue, matches uses Retuned Pass A (lower-opacity tints) — the executor's recommended pairing, since both are &ldquo;present but quiet&rdquo; treatments that read as one family next to the maroon header.</p>
+      <p class="legend"><strong>Pairing shown (APPROVED):</strong> standings uses the (d) tinted + bold combination, matches uses Retuned Pass A (lower-opacity tints) — the human's final picks, both "present but quiet" treatments that read as one family next to the maroon header.</p>
 
       <div class="combined-page">
         <div class="page-title">Riverbend Spring Cup</div>
@@ -465,7 +489,7 @@
               <tr><th class="num">#</th><th>Team</th><th class="num">P</th><th class="num">W</th><th class="num">D</th><th class="num">L</th><th class="num">GF</th><th class="num">GA</th><th class="num">GD</th><th class="num">Pts</th><th class="actions-col">&nbsp;</th></tr>
             </thead>
             <tbody>
-              <tr class="our-marker"><td class="num">1</td><td>Our Team FC<span class="our-badge">Our Team</span></td><td class="num">10</td><td class="num">7</td><td class="num">2</td><td class="num">1</td><td class="num">24</td><td class="num">10</td><td class="num">+14</td><td class="num">23</td><td></td></tr>
+              <tr class="our-tinted-bold"><td class="num">1</td><td>Our Team FC</td><td class="num">10</td><td class="num">7</td><td class="num">2</td><td class="num">1</td><td class="num">24</td><td class="num">10</td><td class="num">+14</td><td class="num">23</td><td></td></tr>
               <tr><td class="num">2</td><td>Northside United</td><td class="num">10</td><td class="num">6</td><td class="num">2</td><td class="num">2</td><td class="num">20</td><td class="num">12</td><td class="num">+8</td><td class="num">20</td><td></td></tr>
               <tr><td class="num">3</td><td>Eastport FC</td><td class="num">10</td><td class="num">5</td><td class="num">3</td><td class="num">2</td><td class="num">18</td><td class="num">14</td><td class="num">+4</td><td class="num">18</td><td></td></tr>
               <tr><td class="num">4</td><td>Westfield Rovers</td><td class="num">10</td><td class="num">4</td><td class="num">3</td><td class="num">3</td><td class="num">15</td><td class="num">15</td><td class="num">0</td><td class="num">15</td><td></td></tr>

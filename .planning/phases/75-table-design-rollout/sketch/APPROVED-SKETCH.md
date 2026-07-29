@@ -30,7 +30,7 @@ This contract **extends** the Phase 71 roster contract (`.planning/milestones/v4
 
 - The **W/L/D badge column** (the `Badge` in the Result column, `resultBadgeClass`) is **unchanged** — it keeps its existing solid colors (`bg-green-100`/`text-green-800`/`border-green-300` for W, `bg-red-100`/`text-red-800`/`border-red-300` for L, `bg-amber-100`/`text-amber-800`/`border-amber-300` for D) regardless of the row tint. Only the row background is retuned.
 - **SCHEDULED / non-COMPLETED rows** render with **no tint** — plain neutral white, exactly as today's `resultClass()` already returns `''` for any non-`COMPLETED` match.
-- Build translation: `resultClass()` in `MatchTable.tsx` swaps its Tailwind utility classes (`bg-green-50`/`bg-red-50`/`bg-amber-50`) for the three `rgba(...)` values above — either as inline `style` or as new arbitrary-value Tailwind classes (e.g. `bg-[rgba(34,197,94,0.05)]`). Hover states may darken proportionally; exact hover value is Claude's discretion in 75-05 as long as it stays visibly lighter than today's `hover:bg-green-100` etc.
+- Build translation: `resultClass()` in `MatchTable.tsx` swaps its Tailwind utility classes (`bg-green-50`/`bg-red-50`/`bg-amber-50`) for the three `rgba(...)` values above — either as inline `style` or as new arbitrary-value Tailwind classes (e.g. `bg-[rgba(34,197,94,0.05)]`). Hover states may darken proportionally; exact hover value is Claude's discretion in **75-03** (the plan that owns `MatchTable.tsx`) as long as it stays visibly lighter than today's `hover:bg-green-100` etc. Note that 75-05 inherits this treatment automatically by rendering `<MatchTable>` — it does not re-implement it.
 
 ## D-12 standings-row pick — TINTED + BOLD (a human-directed combination, not a single rendered option)
 

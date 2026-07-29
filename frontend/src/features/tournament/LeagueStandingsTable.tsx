@@ -5,7 +5,18 @@ import { tournamentsApi } from '@/api/tournaments';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { queryKeys } from '@/lib/queryKeys';
+import { BRAND_TABLE_HEADER_CLASS } from '@/components/ui/brand-table';
 
+/**
+ * D-10: restyled in place. This raw <table> has inline row editing (edit/save/cancel/delete
+ * per row) and no dedicated test file, so the restyle is intentionally limited to classes plus
+ * one wrapper div — the state machine and mutation wiring below are untouched.
+ *
+ * D-11: this table deliberately does NOT adopt the shared table-shell component from
+ * `brand-table.tsx` (it keeps its own raw markup by construction of D-10); it imports
+ * `BRAND_TABLE_HEADER_CLASS` only, so the maroon header value still has exactly one definition.
+ * This is the one intended exception, not an oversight.
+ */
 interface LeagueStandingsTableProps {
   tournamentId: number;
 }
@@ -64,10 +75,11 @@ export function LeagueStandingsTable({ tournamentId }: LeagueStandingsTableProps
         <p className="text-sm text-muted-foreground">No standings data yet.</p>
       ) : (
         <div className="overflow-x-auto">
+          <div className="rounded-md border overflow-hidden bg-white">
           <table className="w-full text-sm border-collapse">
             <thead>
-              <tr className="border-b text-muted-foreground text-xs">
-                <th className="py-2 pr-2 text-left font-medium w-8">#</th>
+              <tr className={`${BRAND_TABLE_HEADER_CLASS} text-xs`}>
+                <th className="py-2 pl-3 pr-2 text-left font-medium w-8">#</th>
                 <th className="py-2 pr-3 text-left font-medium">Team</th>
                 <th className="py-2 pr-2 text-right font-medium w-10">P</th>
                 <th className="py-2 pr-2 text-right font-medium w-10">W</th>
@@ -77,7 +89,7 @@ export function LeagueStandingsTable({ tournamentId }: LeagueStandingsTableProps
                 <th className="py-2 pr-2 text-right font-medium w-10">GA</th>
                 <th className="py-2 pr-2 text-right font-medium w-10">GD</th>
                 <th className="py-2 pr-3 text-right font-medium w-10">Pts</th>
-                <th className="py-2 text-left font-medium w-28"></th>
+                <th className="py-2 pr-3 text-left font-medium w-28"></th>
               </tr>
             </thead>
             <tbody className="divide-y">
@@ -87,8 +99,15 @@ export function LeagueStandingsTable({ tournamentId }: LeagueStandingsTableProps
                 const pts = isEditing ? editForm.won * 3 + editForm.drawn : row.points;
 
                 return (
-                  <tr key={row.isOurTeam ? 'our-team' : row.standingId} className={row.isOurTeam ? 'bg-muted/50' : ''}>
-                    <td className="py-2 pr-2 text-muted-foreground tabular-nums">{index + 1}</td>
+                  // D-12 standings pick (Tinted + Bold, per sketch/APPROVED-SKETCH.md): keep the
+                  // existing bg-muted/50 tint AND add font-bold — a human-directed combination
+                  // that was not one of the sketch's single-answer options. The 3px left-marker
+                  // and "Our Team" badge variants were reviewed and explicitly rejected.
+                  <tr key={row.isOurTeam ? 'our-team' : row.standingId} className={row.isOurTeam ? 'bg-muted/50 font-bold' : ''}>
+                    {/* py-2 (not the parent contract's py-3/12px): the inline-edit <Input>
+                        fields are h-7 and sized to this row height; eleven numeric columns are
+                        intentionally dense. Deliberate, accepted deviation for this one table. */}
+                    <td className="py-2 pl-3 pr-2 text-muted-foreground tabular-nums">{index + 1}</td>
 
                     <td className="py-2 pr-3 font-medium">
                       {isEditing ? (
@@ -111,7 +130,7 @@ export function LeagueStandingsTable({ tournamentId }: LeagueStandingsTableProps
                     <td className="py-2 pr-2 text-right tabular-nums">{gd > 0 ? `+${gd}` : gd}</td>
                     <td className="py-2 pr-3 text-right font-semibold tabular-nums">{pts}</td>
 
-                    <td className="py-2">
+                    <td className="py-2 pr-3">
                       {!row.isOurTeam && (
                         <div className="flex items-center gap-1">
                           {isEditing ? (
@@ -133,6 +152,7 @@ export function LeagueStandingsTable({ tournamentId }: LeagueStandingsTableProps
               })}
             </tbody>
           </table>
+          </div>
         </div>
       )}
 

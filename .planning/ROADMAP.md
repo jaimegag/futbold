@@ -59,7 +59,7 @@ _Prior milestones (v0.1–v4.0) archived — see `.planning/milestones/`._
 **Plans**: 5 plans (4 waves)
 
 Plans:
-- [ ] 75-01-PLAN.md — Sketch gate: throwaway HTML mockup resolving the row-tint question (D-12) and the tournament card shape (D-15), human-approved before any React (wave 1, blocking checkpoint)
+- [x] 75-01-PLAN.md — Sketch gate: throwaway HTML mockup resolving the row-tint question (D-12) and the tournament card shape (D-15), human-approved before any React (wave 1, blocking checkpoint)
 - [ ] 75-02-PLAN.md — Extract shared `BrandTable` + `PageShell`, refactor the roster onto them, apply the shell to `/stats`, `/cards`, `/import` (wave 2)
 - [ ] 75-03-PLAN.md — `/matches`: restyle onto `BrandTable`, add `hideTournamentColumn`/`hideActions` props, icon-button actions, mobile card-stack, page shell (wave 3)
 - [ ] 75-04-PLAN.md — `/tournaments`: restyle onto `BrandTable`, icon-button actions, mobile card-stack in the approved D-15 shape, page shell (wave 3)
@@ -170,7 +170,7 @@ Plans:
 | 72 — Match-View Redesign | 2/2 | Complete    | 2026-07-25 |
 | 73 — README Screenshot Refresh | 3/3 | Complete    | 2026-07-26 |
 | 74 — DB-Migration Ephemeral-Postgres Test | 5/5 | Complete    | 2026-07-26 |
-| 75 — Table Design Rollout | 0/5 | Planned    |  |
+| 75 — Table Design Rollout | 1/5 | In Progress|  |
 | 76 — Match Events Timeline | 0/TBD | Not started | - |
 | 77 — DB Import Guard Extraction | 0/TBD | Not started | - |
 

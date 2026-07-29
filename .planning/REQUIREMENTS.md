@@ -18,7 +18,7 @@ Reference implementation: `frontend/src/features/roster/PlayerTable.tsx` +
 text, radius-clipped shell (`rounded-md border overflow-hidden`), roomier neutral data rows
 (`[&_td]:py-3`), `#f8fafc` min-h-screen page background, and a maroon-underlined page title.
 
-- [ ] **TBL-01**: A human-approved throwaway HTML mockup exists for the matches and tournaments
+- [x] **TBL-01**: A human-approved throwaway HTML mockup exists for the matches and tournaments
       tables before any React is written, and it resolves whether `MatchTable`'s W/L/D row tinting
       (`bg-green-50` / `bg-red-50` / `bg-amber-50`) survives the restyle or gives way to the
       roster's neutral rows
@@ -118,7 +118,7 @@ Which phases cover which requirements. Populated during roadmap creation.
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| TBL-01 | Phase 75 | Pending |
+| TBL-01 | Phase 75 | Complete |
 | TBL-02 | Phase 75 | Pending |
 | TBL-03 | Phase 75 | Pending |
 | TBL-04 | Phase 75 | Pending |

@@ -29,6 +29,7 @@ export interface MatchTableProps {
  * only; the W/L/D badge column (resultBadgeClass) keeps its existing solid colors unchanged.
  * SCHEDULED / non-COMPLETED rows stay untinted (empty string).
  */
+// eslint-disable-next-line react-refresh/only-export-components
 export function resultClass(match: Match): string {
   if (match.status !== 'COMPLETED') return '';
   if (match.result === 'W') return 'bg-[rgba(34,197,94,0.05)] hover:bg-[rgba(34,197,94,0.1)]';
@@ -37,11 +38,22 @@ export function resultClass(match: Match): string {
   return '';
 }
 
+// eslint-disable-next-line react-refresh/only-export-components
 export function resultBadgeClass(result: 'W' | 'D' | 'L' | null): string {
   if (result === 'W') return 'bg-green-100 text-green-800 border-green-300';
   if (result === 'L') return 'bg-red-100 text-red-800 border-red-300';
   if (result === 'D') return 'bg-amber-100 text-amber-800 border-amber-300';
   return '';
+}
+
+/** Single source for the Date column's cell text and the mobile card's date metadata. */
+function formatMatchDate(matchDate: string | null): string {
+  if (!matchDate) return '—';
+  try {
+    return format(parseISO(matchDate), 'EEE, MMM d, yyyy');
+  } catch {
+    return matchDate;
+  }
 }
 
 const columnHelper = createColumnHelper<Match>();
@@ -58,15 +70,7 @@ export function MatchTable({ matches, canWrite, onDelete, hideTournamentColumn, 
         header: 'Date',
         sortDescFirst: true,
         sortUndefined: 'last',
-        cell: ({ getValue }) => {
-          const v = getValue();
-          if (!v) return '—';
-          try {
-            return format(parseISO(v), 'EEE, MMM d, yyyy');
-          } catch {
-            return v;
-          }
-        },
+        cell: ({ getValue }) => formatMatchDate(getValue() ?? null),
       }
     ),
     columnHelper.accessor('opponent', {
@@ -144,13 +148,71 @@ export function MatchTable({ matches, canWrite, onDelete, hideTournamentColumn, 
     getSortedRowModel: getSortedRowModel(),
   });
 
+  const isEmpty = table.getRowModel().rows.length === 0;
+
   return (
-    <BrandTable
-      table={table}
-      columnCount={columns.length}
-      emptyMessage="No matches yet. Create one to get started."
-      rowClassName={(row) => `${resultClass(row.original) || 'bg-white'} [&_td]:py-3`}
-      onRowClick={(row) => navigate(`/matches/${row.original.id}`)}
-    />
+    <div>
+      <BrandTable
+        table={table}
+        columnCount={columns.length}
+        emptyMessage="No matches yet. Create one to get started."
+        rowClassName={(row) => `${resultClass(row.original) || 'bg-white'} [&_td]:py-3`}
+        onRowClick={(row) => navigate(`/matches/${row.original.id}`)}
+      />
+
+      {/*
+        Mobile card-stack (below md, D-13/D-14/D-18 per APPROVED-SKETCH.md): opponent + score
+        + W/L/D badge lead the top row (result-first, mirroring the Phase 72 MatchScoreboard),
+        date + H/A tuck underneath as muted metadata. Status never renders on the card.
+        Tournament is conditional on the same hideTournamentColumn prop as the desktop table,
+        so table and card stay consistent by construction.
+      */}
+      <div className="md:hidden space-y-2" data-testid="match-cards">
+        {isEmpty ? (
+          <div className="h-24 flex items-center justify-center text-center text-muted-foreground rounded-md border">
+            No matches yet. Create one to get started.
+          </div>
+        ) : (
+          table.getRowModel().rows.map(row => {
+            const match = row.original;
+            return (
+              <div
+                key={row.id}
+                className="bg-white rounded-md border p-3 cursor-pointer"
+                onClick={() => navigate(`/matches/${match.id}`)}
+              >
+                <div className="flex items-center gap-2.5">
+                  <div className="flex-1 min-w-0">
+                    <span className="font-medium text-sm truncate block">{match.opponent}</span>
+                  </div>
+                  <span className="tabular-nums text-sm">{formatMatchScore(match)}</span>
+                  {match.result && (
+                    <Badge variant="outline" className={resultBadgeClass(match.result)}>
+                      {match.result}
+                    </Badge>
+                  )}
+                  {canWrite && !hideActions && (
+                    <span onClick={(e) => e.stopPropagation()}>
+                      <MatchRowActions match={match} size="xs" onDelete={onDelete} />
+                    </span>
+                  )}
+                </div>
+                <div className="mt-1.5 text-xs text-muted-foreground">
+                  {formatMatchDate(match.matchDate)}
+                  {' · '}
+                  {match.homeAway ? (match.homeAway === 'HOME' ? 'Home' : 'Away') : '—'}
+                  {!hideTournamentColumn && (
+                    <>
+                      {' · '}
+                      <span>{match.tournamentName}</span>
+                    </>
+                  )}
+                </div>
+              </div>
+            );
+          })
+        )}
+      </div>
+    </div>
   );
 }

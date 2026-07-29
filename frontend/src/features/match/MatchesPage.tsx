@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Button } from '@/components/ui/button';
+import { PageShell } from '@/components/layout/PageShell';
 import { MatchTable } from './MatchTable';
 import { MatchForm } from './MatchForm';
 import { useDeleteMatch } from './useMatchMutations';
@@ -32,34 +33,35 @@ export function MatchesPage() {
 
   if (isLoading) {
     return (
-      <div className="p-6 text-muted-foreground">Loading matches...</div>
+      <PageShell maxWidth="max-w-6xl">
+        <div className="text-muted-foreground">Loading matches...</div>
+      </PageShell>
     );
   }
 
   if (error) {
     return (
-      <div className="p-6 text-destructive">
-        Failed to load matches. Is the backend running?
-      </div>
+      <PageShell maxWidth="max-w-6xl">
+        <div className="text-destructive">
+          Failed to load matches. Is the backend running?
+        </div>
+      </PageShell>
     );
   }
 
   return (
-    <div className="p-6 max-w-6xl mx-auto space-y-4">
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-2xl font-bold">Matches</h1>
-          <p className="text-sm text-muted-foreground">
-            {matches.length} match{matches.length !== 1 ? 'es' : ''}
-          </p>
-        </div>
-        {canWrite && (
+    <PageShell
+      title="Matches"
+      subtitle={`${matches.length} match${matches.length !== 1 ? 'es' : ''}`}
+      maxWidth="max-w-6xl"
+      actions={
+        canWrite && (
           <Button onClick={() => setFormOpen(true)}>
             Add match
           </Button>
-        )}
-      </div>
-
+        )
+      }
+    >
       <MatchTable
         matches={matches}
         canWrite={canWrite}
@@ -70,6 +72,6 @@ export function MatchesPage() {
         open={formOpen}
         onClose={handleCloseForm}
       />
-    </div>
+    </PageShell>
   );
 }

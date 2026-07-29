@@ -40,7 +40,7 @@
 
 _Prior milestones (v0.1–v4.0) archived — see `.planning/milestones/`._
 
-- [ ] **Phase 75: Table Design Rollout** - Roll the approved roster table treatment out to matches, tournaments, and tournament-detail tables, sketch-gated
+- [ ] **Phase 75: Table Design Rollout** - Roll the approved roster table treatment out to matches, tournaments, and tournament-detail tables, sketch-gated (all 5 plans executed 2026-07-29; pending UAT + security verification before marking complete)
 - [ ] **Phase 76: Match Events Timeline** - Replace the raw edit grid with a read-first chronological timeline for all viewers, sketch-gated, with an editor toggle
 - [ ] **Phase 77: DB Import Guard Extraction** - Close the `db-import-cloudsql.sh` coverage gap, then extract the duplicated type-to-confirm guard with unmodified-suite proof
 
@@ -63,7 +63,7 @@ Plans:
 - [x] 75-02-PLAN.md — Extract shared `BrandTable` + `PageShell`, refactor the roster onto them, apply the shell to `/stats`, `/cards`, `/import` (wave 2)
 - [x] 75-03-PLAN.md — `/matches`: restyle onto `BrandTable`, add `hideTournamentColumn`/`hideActions` props, icon-button actions, mobile card-stack, page shell (wave 3)
 - [x] 75-04-PLAN.md — `/tournaments`: restyle onto `BrandTable`, icon-button actions, mobile card-stack in the approved D-15 shape, page shell (wave 3)
-- [ ] 75-05-PLAN.md — Tournament detail: delete the hand-rolled matches table for `<MatchTable>`, restyle `LeagueStandingsTable` in place, page shell (wave 4)
+- [x] 75-05-PLAN.md — Tournament detail: delete the hand-rolled matches table for `<MatchTable>`, restyle `LeagueStandingsTable` in place, page shell (wave 4)
 
 **UI hint**: yes
 
@@ -170,7 +170,7 @@ Plans:
 | 72 — Match-View Redesign | 2/2 | Complete    | 2026-07-25 |
 | 73 — README Screenshot Refresh | 3/3 | Complete    | 2026-07-26 |
 | 74 — DB-Migration Ephemeral-Postgres Test | 5/5 | Complete    | 2026-07-26 |
-| 75 — Table Design Rollout | 4/5 | In Progress|  |
+| 75 — Table Design Rollout | 5/5 | Complete   | 2026-07-29 |
 | 76 — Match Events Timeline | 0/TBD | Not started | - |
 | 77 — DB Import Guard Extraction | 0/TBD | Not started | - |
 

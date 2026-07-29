@@ -2,16 +2,16 @@
 gsd_state_version: 1.0
 milestone: v4.1
 milestone_name: Design Consistency, Match Events UX & Guard Extraction
-status: executing
-stopped_at: Phase 75 Plan 04 complete (75-04-SUMMARY.md); ready for /gsd-execute-phase 75 to continue with plan 05
-last_updated: "2026-07-29T02:27:57.163Z"
+status: verifying
+stopped_at: Phase 75 Plan 05 complete (75-05-SUMMARY.md); all 5 plans executed, TBL-04 closed — phase 75 pending UAT + security verification before being marked complete
+last_updated: "2026-07-29T02:47:16.997Z"
 last_activity: 2026-07-29
 progress:
   total_phases: 3
-  completed_phases: 0
+  completed_phases: 1
   total_plans: 5
-  completed_plans: 4
-  percent: 0
+  completed_plans: 5
+  percent: 33
 ---
 
 # Project State: Futbold
@@ -27,12 +27,12 @@ See: .planning/PROJECT.md (updated 2026-07-27 after v4.1 roadmap creation)
 
 ## Current Position
 
-Phase: 75 (Table Design Rollout) — EXECUTING
+Phase: 75 (Table Design Rollout) — ALL PLANS EXECUTED
 Plan: 5 of 5
-Status: Ready to execute
+Status: Pending UAT + security verification before phase is marked complete
 Last activity: 2026-07-29
 
-Progress: [████████░░] 80%
+Progress: [██████████] 100%
 
 ## Deferred Items
 
@@ -151,6 +151,34 @@ All three phases can be planned/executed in parallel (`config.json` `paralleliza
 - Scope fence confirmed: `TournamentDetailPage.tsx` and `LeagueStandingsTable.tsx` untouched
   (`git diff --quiet`), ready for 75-05.
 
+### Phase 75 Plan 05 (complete)
+
+- `TournamentDetailPage.tsx`'s hand-rolled matches `<table>` and its duplicate `resultClass`/
+  `resultBadgeClass` are deleted; the page now mounts `<MatchTable hideTournamentColumn
+  hideActions>` (D-06/D-07/D-08) — exactly one matches-table definition and one set of result
+  colors exist in the app now.
+
+- `LeagueStandingsTable.tsx` restyled in place (D-10/D-11): maroon `BRAND_TABLE_HEADER_CLASS`
+  header + radius-clipped shell applied directly to the existing raw `<table>`; stays
+  horizontally-scrolling on mobile (D-16, no card-stack). The `isOurTeam` row is
+  `bg-muted/50 font-bold` — the sketch's approved **Tinted + Bold** combination (D-12); no
+  left-marker, no badge chip. Inline-edit state machine and mutations untouched.
+
+- `TournamentDetailPage` renders on `PageShell` at `max-w-5xl` across all three branches
+  (D-03/D-05); the success branch keeps its own `<h1>` (title sits beside the format badge) but
+  reuses the exported `PAGE_TITLE_CLASS`.
+
+- The v3.5 UX-08 section-order regression net (`TournamentDetailPage.test.tsx`) passed with
+  **zero deleted lines** across all three tasks (verified via `git diff -U0`); 6 new tests added.
+
+- Frontend gate green: lint (0 errors), test (26 files / 206 tests, up from 200), build (tsc +
+  vite clean). TBL-04 closed — this was Phase 75's last requirement.
+
+- **All 5 plans of Phase 75 are now executed.** The ROADMAP.md phase checkbox is deliberately
+  left `[ ]` (not `[x]`) pending UAT + security verification, per the established project
+  convention (see `feedback_executor_premature_phase_complete.md` in memory) — do not flip it to
+  complete until `/gsd-verify-work` and a secure-phase pass (`threats_open:0`) both succeed.
+
 ### Carried Forward
 
 - **Backend runs always-warm** on Cloud Run (`min-instances=1`, Scenario D, v3.5);
@@ -173,10 +201,12 @@ All three phases can be planned/executed in parallel (`config.json` `paralleliza
 
 ## Session Continuity
 
-Last session: 2026-07-29T02:27:57.156Z
-Stopped at: Phase 75 Plan 04 complete (75-04-SUMMARY.md); ready for /gsd-execute-phase 75 to continue with plan 05
-Resume file: .planning/phases/75-table-design-rollout/75-05-PLAN.md
+Last session: 2026-07-29T02:47:16.944Z
+Stopped at: Phase 75 Plan 05 complete (75-05-SUMMARY.md); all 5 plans executed, TBL-04 closed — phase 75 pending UAT + security verification before being marked complete
+Resume file: None
 
 ## Operator Next Steps
 
-- Review and approve the roadmap draft, then run `/gsd-plan-phase 75` to start (or 76/77 first — all independent).
+- All 5 plans of Phase 75 are executed. Run `/gsd-verify-work` for Phase 75 (UAT) and a
+  secure-phase pass before marking the phase complete in ROADMAP.md.
+- Phase 76 and Phase 77 remain independent and can be planned/executed at any time.

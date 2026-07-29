@@ -28,7 +28,7 @@ text, radius-clipped shell (`rounded-md border overflow-hidden`), roomier neutra
 - [x] **TBL-03**: Manager sees `/tournaments` rendered in the approved table treatment — including
       the page shell — with name-link navigation, start-date-desc default sort, and the
       LEAGUE/CUP format badge all preserved
-- [ ] **TBL-04**: Manager sees the tournament detail page's `LeagueStandingsTable` and its
+- [x] **TBL-04**: Manager sees the tournament detail page's `LeagueStandingsTable` and its
       in-tournament matches list in the same treatment, with the v3.5 standings-first section
       order for LEAGUE (standings above matches) and CUP order (matches → bracket) unchanged
 - [x] **TBL-05**: On a phone (below the `md` breakpoint), `/matches` and `/tournaments` each render
@@ -121,7 +121,7 @@ Which phases cover which requirements. Populated during roadmap creation.
 | TBL-01 | Phase 75 | Complete |
 | TBL-02 | Phase 75 | Complete |
 | TBL-03 | Phase 75 | Complete |
-| TBL-04 | Phase 75 | Pending |
+| TBL-04 | Phase 75 | Complete |
 | TBL-05 | Phase 75 | Complete |
 | MATCH-07 | Phase 76 | Pending |
 | MATCH-08 | Phase 76 | Pending |

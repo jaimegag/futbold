@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Button } from '@/components/ui/button';
+import { PageShell } from '@/components/layout/PageShell';
 import { ImportDialog } from './ImportDialog';
 import { ImportHistoryTable } from './ImportHistoryTable';
 import { importsApi } from '@/api/imports';
@@ -14,11 +15,11 @@ export function ImportPage() {
   });
 
   return (
-    <div className="container mx-auto px-6 py-8">
-      <div className="flex items-center justify-between mb-6">
-        <h1 className="text-2xl font-semibold">CSV Import</h1>
-        <Button onClick={() => setOpen(true)}>New Import</Button>
-      </div>
+    <PageShell
+      title="CSV Import"
+      maxWidth="max-w-6xl"
+      actions={<Button onClick={() => setOpen(true)}>New Import</Button>}
+    >
       <p className="text-muted-foreground text-sm mb-8">
         Upload a SubTime CSV export to import player stats and match events.
       </p>
@@ -29,6 +30,6 @@ export function ImportPage() {
       </section>
 
       <ImportDialog open={open} onOpenChange={setOpen} />
-    </div>
+    </PageShell>
   );
 }

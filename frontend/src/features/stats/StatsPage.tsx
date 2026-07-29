@@ -3,6 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import { statsApi } from '@/api/stats';
 import { tournamentsApi } from '@/api/tournaments';
 import { queryKeys } from '@/lib/queryKeys';
+import { PageShell } from '@/components/layout/PageShell';
 import { AggregateStatsTable } from './AggregateStatsTable';
 import { PlayerMatchBreakdownDialog } from './PlayerMatchBreakdownDialog';
 import { PositionBreakdownTable } from './PositionBreakdownTable';
@@ -92,9 +93,7 @@ export function StatsPage() {
   ];
 
   return (
-    <div className="px-4 py-6 md:p-6 max-w-4xl mx-auto">
-      <h1 className="text-2xl font-bold mb-6">Stats</h1>
-
+    <PageShell title="Stats" maxWidth="max-w-4xl">
       {/* Tab filter */}
       <div className="flex gap-1 border-b mb-4">
         {tabs.map(t => (
@@ -173,6 +172,6 @@ export function StatsPage() {
         tournamentIds={tab === 'by-tournament' ? selectedTournamentIds : undefined}
         seasons={tab === 'by-season' ? selectedSeasons : undefined}
       />
-    </div>
+    </PageShell>
   );
 }

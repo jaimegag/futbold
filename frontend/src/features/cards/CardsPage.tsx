@@ -5,6 +5,7 @@ import { statsApi } from '@/api/stats';
 import { tournamentsApi } from '@/api/tournaments';
 import { PlayerTradingCard } from '@/features/player-detail/PlayerTradingCard';
 import { MultiSelectDropdown } from '@/components/ui/multi-select-dropdown';
+import { PageShell } from '@/components/layout/PageShell';
 import { queryKeys } from '@/lib/queryKeys';
 
 type Tab = 'all-time' | 'by-season' | 'by-tournament';
@@ -69,28 +70,24 @@ export function CardsPage() {
 
   if (isLoading) {
     return (
-      <div className="px-4 py-6 md:p-6 max-w-6xl mx-auto">
-        <h1 className="text-2xl font-bold mb-4">Squad Cards</h1>
+      <PageShell title="Squad Cards" maxWidth="max-w-6xl">
         <p className="text-sm text-muted-foreground py-8 text-center">Loading cards...</p>
-      </div>
+      </PageShell>
     );
   }
 
   if (error) {
     return (
-      <div className="px-4 py-6 md:p-6 max-w-6xl mx-auto">
-        <h1 className="text-2xl font-bold mb-4">Squad Cards</h1>
+      <PageShell title="Squad Cards" maxWidth="max-w-6xl">
         <div className="p-6 text-destructive text-sm">
           Failed to load players. Check your connection and refresh.
         </div>
-      </div>
+      </PageShell>
     );
   }
 
   return (
-    <div className="px-4 py-6 md:p-6 max-w-6xl mx-auto">
-      <h1 className="text-2xl font-bold mb-4">Squad Cards</h1>
-
+    <PageShell title="Squad Cards" maxWidth="max-w-6xl">
       {/* Sticky filter bar — shared filter for every card in the grid (D-02, D-05) */}
       <div className="sticky top-16 z-10 bg-background border-b py-4 -mx-4 px-4 md:-mx-6 md:px-6 mb-6">
         <div className="flex flex-wrap items-center gap-2">
@@ -176,6 +173,6 @@ export function CardsPage() {
           ))
         )}
       </div>
-    </div>
+    </PageShell>
   );
 }

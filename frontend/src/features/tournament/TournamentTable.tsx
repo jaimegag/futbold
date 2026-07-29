@@ -2,20 +2,16 @@ import {
   useReactTable,
   getCoreRowModel,
   getSortedRowModel,
-  flexRender,
   createColumnHelper,
   type SortingState,
 } from '@tanstack/react-table';
-import {
-  Table, TableBody, TableCell, TableHeader, TableRow,
-} from '@/components/ui/table';
-import { Button } from '@/components/ui/button';
+import { BrandTable } from '@/components/ui/brand-table';
 import { Badge } from '@/components/ui/badge';
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { format, parseISO } from 'date-fns';
 import type { Tournament } from '@/types/tournament';
-import { SortableHeader } from '@/components/SortableHeader';
+import { TournamentRowActions } from './TournamentRowActions';
 
 interface TournamentTableProps {
   tournaments: Tournament[];
@@ -77,22 +73,7 @@ export function TournamentTable({ tournaments, canWrite, onEdit, onDelete }: Tou
           id: 'actions',
           header: 'Actions',
           cell: ({ row }) => (
-            <div className="flex gap-2">
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => onEdit(row.original)}
-              >
-                Edit
-              </Button>
-              <Button
-                variant="destructive"
-                size="sm"
-                onClick={() => onDelete(row.original)}
-              >
-                Delete
-              </Button>
-            </div>
+            <TournamentRowActions tournament={row.original} size="sm" onEdit={onEdit} onDelete={onDelete} />
           ),
         }),
       ]
@@ -108,37 +89,18 @@ export function TournamentTable({ tournaments, canWrite, onEdit, onDelete }: Tou
   });
 
   return (
-    <div className="rounded-md border">
-      <Table>
-        <TableHeader>
-          {table.getHeaderGroups().map(headerGroup => (
-            <TableRow key={headerGroup.id}>
-              {headerGroup.headers.map(header => (
-                <SortableHeader key={header.id} header={header} />
-              ))}
-            </TableRow>
-          ))}
-        </TableHeader>
-        <TableBody>
-          {table.getRowModel().rows.length ? (
-            table.getRowModel().rows.map(row => (
-              <TableRow key={row.id}>
-                {row.getVisibleCells().map(cell => (
-                  <TableCell key={cell.id}>
-                    {flexRender(cell.column.columnDef.cell, cell.getContext())}
-                  </TableCell>
-                ))}
-              </TableRow>
-            ))
-          ) : (
-            <TableRow>
-              <TableCell colSpan={columns.length} className="h-24 text-center text-muted-foreground">
-                No tournaments yet. Create one to get started.
-              </TableCell>
-            </TableRow>
-          )}
-        </TableBody>
-      </Table>
+    <div>
+      {/*
+        Desktop table (md and up): maroon is inverted onto the header row per
+        APPROVED-SKETCH.md — #8b1c1c background, light text. Tournament data
+        rows carry no semantic tint (D-12 applies only to MatchTable/standings);
+        BrandTable's default neutral white row is correct here.
+      */}
+      <BrandTable
+        table={table}
+        columnCount={columns.length}
+        emptyMessage="No tournaments yet. Create one to get started."
+      />
     </div>
   );
 }

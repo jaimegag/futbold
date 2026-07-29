@@ -118,3 +118,8 @@ None - no external service configuration required.
 ---
 *Phase: 75-table-design-rollout*
 *Completed: 2026-07-29*
+
+## Self-Check: PASSED
+
+All 5 claimed files verified present on disk; all 4 commit hashes
+(`ce4c1f6`, `3f84a49`, `63902c9`, `7545e51`) verified present in git log.

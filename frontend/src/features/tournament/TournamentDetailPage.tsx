@@ -1,37 +1,19 @@
-import { useParams, Link, useNavigate } from 'react-router-dom';
+import { useParams, Link } from 'react-router-dom';
 import { LeagueStandingsTable } from './LeagueStandingsTable';
 import { CupBracketSection } from './CupBracketSection';
+import { MatchTable } from '@/features/match/MatchTable';
 import { useQuery } from '@tanstack/react-query';
 import { tournamentsApi } from '@/api/tournaments';
 import { matchesApi } from '@/api/matches';
 import { Badge } from '@/components/ui/badge';
 import { format, parseISO } from 'date-fns';
-import { cn } from '@/lib/utils';
 import { useCanWrite } from '@/hooks/useCanWrite';
 import { queryKeys } from '@/lib/queryKeys';
-import type { Match } from '@/types/match';
-import { formatMatchScore } from '@/types/match';
-
-function resultClass(match: Match): string {
-  if (match.status !== 'COMPLETED') return '';
-  if (match.result === 'W') return 'bg-green-50 hover:bg-green-100';
-  if (match.result === 'L') return 'bg-red-50 hover:bg-red-100';
-  if (match.result === 'D') return 'bg-amber-50 hover:bg-amber-100';
-  return '';
-}
-
-function resultBadgeClass(result: 'W' | 'D' | 'L' | null): string {
-  if (result === 'W') return 'bg-green-100 text-green-800 border-green-300';
-  if (result === 'L') return 'bg-red-100 text-red-800 border-red-300';
-  if (result === 'D') return 'bg-amber-100 text-amber-800 border-amber-300';
-  return '';
-}
 
 export function TournamentDetailPage() {
   const canWrite = useCanWrite();
   const { id } = useParams<{ id: string }>();
   const tournamentId = Number(id);
-  const navigate = useNavigate();
 
   const { data: tournament, isLoading: tournamentLoading, error: tournamentError } = useQuery({
     queryKey: queryKeys.tournaments.detail(tournamentId),
@@ -44,15 +26,8 @@ export function TournamentDetailPage() {
     queryFn: matchesApi.getAll,
   });
 
-  const tournamentMatches = (allMatches ?? [])
-    .filter(m => m.tournamentId === tournamentId)
-    .sort((a, b) => {
-      // most recent first; null dates sort last
-      if (a.matchDate === b.matchDate) return 0;
-      if (a.matchDate == null) return 1;
-      if (b.matchDate == null) return -1;
-      return a.matchDate < b.matchDate ? 1 : -1;
-    });
+  // MatchTable owns sorting internally (date-desc default, nulls-last, D-09) — no manual sort here.
+  const tournamentMatches = (allMatches ?? []).filter(m => m.tournamentId === tournamentId);
 
   const isLoading = tournamentLoading || matchesLoading;
 
@@ -125,69 +100,13 @@ export function TournamentDetailPage() {
             No matches in this tournament yet.
           </p>
         ) : (
-          <div className="overflow-x-auto">
-            <div className="rounded-md border overflow-hidden">
-            <table className="w-full text-sm">
-              <thead>
-                <tr className="border-b bg-muted/40">
-                  <th className="px-4 py-2 text-left font-medium text-muted-foreground">Date</th>
-                  <th className="px-4 py-2 text-left font-medium text-muted-foreground">Opponent</th>
-                  <th className="px-4 py-2 text-left font-medium text-muted-foreground">Score</th>
-                  <th className="px-4 py-2 text-left font-medium text-muted-foreground">Result</th>
-                  <th className="px-4 py-2 text-left font-medium text-muted-foreground">H/A</th>
-                  <th className="px-4 py-2 text-left font-medium text-muted-foreground">Status</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y">
-                {tournamentMatches.map(match => (
-                  <tr
-                    key={match.id}
-                    className={cn(resultClass(match), 'cursor-pointer')}
-                    onClick={() => navigate(`/matches/${match.id}`)}
-                  >
-                    <td className="px-4 py-2">
-                      {(() => {
-                        if (!match.matchDate) return '—';
-                        try {
-                          return format(parseISO(match.matchDate), 'EEE, MMM d, yyyy');
-                        } catch {
-                          return match.matchDate;
-                        }
-                      })()}
-                    </td>
-                    <td className="px-4 py-2 font-medium">{match.opponent}</td>
-                    <td className="px-4 py-2 tabular-nums">
-                      {formatMatchScore(match)}
-                    </td>
-                    <td className="px-4 py-2">
-                      {match.result ? (
-                        <Badge variant="outline" className={resultBadgeClass(match.result)}>
-                          {match.result}
-                        </Badge>
-                      ) : null}
-                    </td>
-                    <td className="px-4 py-2">
-                      {match.homeAway ? (match.homeAway === 'HOME' ? 'Home' : 'Away') : '—'}
-                    </td>
-                    <td className="px-4 py-2">
-                      <Badge
-                        variant={
-                          match.status === 'SCHEDULED'
-                            ? 'secondary'
-                            : match.status === 'COMPLETED'
-                            ? 'default'
-                            : 'outline'
-                        }
-                      >
-                        {match.status}
-                      </Badge>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-            </div>
-          </div>
+          <MatchTable
+            matches={tournamentMatches}
+            canWrite={canWrite}
+            onDelete={() => {}}
+            hideTournamentColumn
+            hideActions
+          />
         )}
       </div>
 

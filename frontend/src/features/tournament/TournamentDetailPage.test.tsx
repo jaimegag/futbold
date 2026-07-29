@@ -3,6 +3,9 @@ import { render, screen } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { TournamentDetailPage } from './TournamentDetailPage';
 import type { Tournament } from '@/types/tournament';
+import { within } from '@testing-library/react';
+import type { Match } from '@/types/match';
+import * as useCanWriteModule from '@/hooks/useCanWrite';
 
 // --- Router mock: fixed tournament id in the path ---------------------------
 vi.mock('react-router-dom', () => ({
@@ -91,5 +94,85 @@ describe('TournamentDetailPage section order (UX-08)', () => {
     ).toBeTruthy();
     // No League Standings section for cups.
     expect(screen.queryByText('League Standings')).toBeNull();
+  });
+});
+
+// --- D-06/D-07/D-08/D-09/D-17: the reused <MatchTable> on tournament detail -------------
+function makeMatch(overrides: Partial<Match> & { id: number; matchDate: string | null; opponent: string }): Match {
+  return {
+    tournamentId: 1,
+    tournamentName: 'Test Tournament',
+    venue: null,
+    homeAway: 'HOME',
+    status: 'COMPLETED',
+    goalsFor: 2,
+    goalsAgainst: 1,
+    penaltyFor: null,
+    penaltyAgainst: null,
+    round: null,
+    result: 'W',
+    ...overrides,
+  };
+}
+
+describe('TournamentDetailPage matches list on <MatchTable> (D-06/D-07/D-08/D-09/D-17)', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    mockGetById.mockResolvedValue(makeTournament('LEAGUE'));
+    mockGetAll.mockResolvedValue([
+      makeMatch({ id: 201, matchDate: '2025-03-01', opponent: 'Northside United' }),
+      makeMatch({ id: 202, matchDate: '2025-04-15', opponent: 'Riverbend FC', result: 'L', goalsFor: 0, goalsAgainst: 2 }),
+    ]);
+  });
+
+  it('renders the matches table with an Opponent column', async () => {
+    renderPage();
+
+    const table = await screen.findByRole('table');
+    expect(within(table).getByRole('columnheader', { name: /opponent/i })).toBeTruthy();
+  });
+
+  it('D-07: does not render a Tournament column — every row shares this tournament', async () => {
+    renderPage();
+
+    const table = await screen.findByRole('table');
+    expect(within(table).queryByRole('columnheader', { name: /tournament/i })).toBeNull();
+  });
+
+  it('D-08: renders no Actions column and no Delete button, even though useCanWrite is mocked false here', async () => {
+    renderPage();
+
+    const table = await screen.findByRole('table');
+    expect(within(table).queryByRole('columnheader', { name: /actions/i })).toBeNull();
+    expect(screen.queryByRole('button', { name: /Delete match vs/i })).toBeNull();
+  });
+
+  it('D-08: hideActions suppresses the Delete button even when useCanWrite is mocked true (T-75-05-01)', async () => {
+    const spy = vi.spyOn(useCanWriteModule, 'useCanWrite').mockReturnValue(true);
+    try {
+      renderPage();
+
+      const table = await screen.findByRole('table');
+      expect(within(table).queryByRole('columnheader', { name: /actions/i })).toBeNull();
+      expect(screen.queryByRole('button', { name: /Delete match vs/i })).toBeNull();
+    } finally {
+      spy.mockRestore();
+    }
+  });
+
+  it('D-17: renders the mobile card-stack (match-cards) inherited automatically from MatchTable', async () => {
+    renderPage();
+
+    expect(await screen.findByTestId('match-cards')).toBeTruthy();
+  });
+
+  it('D-09: the Date column header defaults to descending sort and carries a focusable button', async () => {
+    renderPage();
+
+    const table = await screen.findByRole('table');
+    const headers = within(table).getAllByRole('columnheader');
+    const dateHeader = headers.find(h => /date/i.test(h.textContent ?? ''));
+    expect(dateHeader?.getAttribute('aria-sort')).toBe('descending');
+    expect(dateHeader?.querySelector('button')).toBeTruthy();
   });
 });

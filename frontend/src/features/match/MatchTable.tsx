@@ -2,38 +2,42 @@ import {
   useReactTable,
   getCoreRowModel,
   getSortedRowModel,
-  flexRender,
   createColumnHelper,
   type SortingState,
 } from '@tanstack/react-table';
-import {
-  Table, TableBody, TableCell, TableHeader, TableRow,
-} from '@/components/ui/table';
-import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
+import { BrandTable } from '@/components/ui/brand-table';
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { format, parseISO } from 'date-fns';
-import { cn } from '@/lib/utils';
 import type { Match } from '@/types/match';
 import { formatMatchScore } from '@/types/match';
-import { SortableHeader } from '@/components/SortableHeader';
+import { MatchRowActions } from './MatchRowActions';
 
-interface MatchTableProps {
+export interface MatchTableProps {
   matches: Match[];
   canWrite: boolean;
   onDelete: (match: Match) => void;
+  /** D-07 — tournament detail passes true; all its rows share one tournament. */
+  hideTournamentColumn?: boolean;
+  /** D-07/D-08 — tournament detail passes true; no Delete on a surface that never had one. */
+  hideActions?: boolean;
 }
 
-function resultClass(match: Match): string {
+/**
+ * D-12 matches-row pick — RETUNED (Pass A), per sketch/APPROVED-SKETCH.md. Row background
+ * only; the W/L/D badge column (resultBadgeClass) keeps its existing solid colors unchanged.
+ * SCHEDULED / non-COMPLETED rows stay untinted (empty string).
+ */
+export function resultClass(match: Match): string {
   if (match.status !== 'COMPLETED') return '';
-  if (match.result === 'W') return 'bg-green-50 hover:bg-green-100';
-  if (match.result === 'L') return 'bg-red-50 hover:bg-red-100';
-  if (match.result === 'D') return 'bg-amber-50 hover:bg-amber-100';
+  if (match.result === 'W') return 'bg-[rgba(34,197,94,0.05)] hover:bg-[rgba(34,197,94,0.1)]';
+  if (match.result === 'L') return 'bg-[rgba(239,68,68,0.05)] hover:bg-[rgba(239,68,68,0.1)]';
+  if (match.result === 'D') return 'bg-[rgba(245,158,11,0.05)] hover:bg-[rgba(245,158,11,0.1)]';
   return '';
 }
 
-function resultBadgeClass(result: 'W' | 'D' | 'L' | null): string {
+export function resultBadgeClass(result: 'W' | 'D' | 'L' | null): string {
   if (result === 'W') return 'bg-green-100 text-green-800 border-green-300';
   if (result === 'L') return 'bg-red-100 text-red-800 border-red-300';
   if (result === 'D') return 'bg-amber-100 text-amber-800 border-amber-300';
@@ -42,7 +46,7 @@ function resultBadgeClass(result: 'W' | 'D' | 'L' | null): string {
 
 const columnHelper = createColumnHelper<Match>();
 
-export function MatchTable({ matches, canWrite, onDelete }: MatchTableProps) {
+export function MatchTable({ matches, canWrite, onDelete, hideTournamentColumn, hideActions }: MatchTableProps) {
   const [sorting, setSorting] = useState<SortingState>([{ id: 'matchDate', desc: true }]);
   const navigate = useNavigate();
 
@@ -88,9 +92,13 @@ export function MatchTable({ matches, canWrite, onDelete }: MatchTableProps) {
         );
       },
     }),
-    columnHelper.accessor('tournamentName', {
-      header: 'Tournament',
-    }),
+    ...(hideTournamentColumn
+      ? []
+      : [
+          columnHelper.accessor('tournamentName', {
+            header: 'Tournament',
+          }),
+        ]),
     columnHelper.accessor('homeAway', {
       header: 'H/A',
       cell: ({ getValue }) => {
@@ -112,21 +120,15 @@ export function MatchTable({ matches, canWrite, onDelete }: MatchTableProps) {
     }),
   ];
 
-  const columns = canWrite
+  const columns = canWrite && !hideActions
     ? [
         ...baseColumns,
         columnHelper.display({
           id: 'actions',
           header: 'Actions',
           cell: ({ row }) => (
-            <div className="flex gap-2" onClick={(e) => e.stopPropagation()}>
-              <Button
-                variant="destructive"
-                size="sm"
-                onClick={() => onDelete(row.original)}
-              >
-                Delete
-              </Button>
+            <div onClick={(e) => e.stopPropagation()}>
+              <MatchRowActions match={row.original} size="sm" onDelete={onDelete} />
             </div>
           ),
         }),
@@ -143,41 +145,12 @@ export function MatchTable({ matches, canWrite, onDelete }: MatchTableProps) {
   });
 
   return (
-    <div className="rounded-md border">
-      <Table>
-        <TableHeader>
-          {table.getHeaderGroups().map(headerGroup => (
-            <TableRow key={headerGroup.id}>
-              {headerGroup.headers.map(header => (
-                <SortableHeader key={header.id} header={header} />
-              ))}
-            </TableRow>
-          ))}
-        </TableHeader>
-        <TableBody>
-          {table.getRowModel().rows.length ? (
-            table.getRowModel().rows.map(row => (
-              <TableRow
-                key={row.id}
-                className={cn(resultClass(row.original), 'cursor-pointer')}
-                onClick={() => navigate(`/matches/${row.original.id}`)}
-              >
-                {row.getVisibleCells().map(cell => (
-                  <TableCell key={cell.id}>
-                    {flexRender(cell.column.columnDef.cell, cell.getContext())}
-                  </TableCell>
-                ))}
-              </TableRow>
-            ))
-          ) : (
-            <TableRow>
-              <TableCell colSpan={columns.length} className="h-24 text-center text-muted-foreground">
-                No matches yet. Create one to get started.
-              </TableCell>
-            </TableRow>
-          )}
-        </TableBody>
-      </Table>
-    </div>
+    <BrandTable
+      table={table}
+      columnCount={columns.length}
+      emptyMessage="No matches yet. Create one to get started."
+      rowClassName={(row) => `${resultClass(row.original) || 'bg-white'} [&_td]:py-3`}
+      onRowClick={(row) => navigate(`/matches/${row.original.id}`)}
+    />
   );
 }

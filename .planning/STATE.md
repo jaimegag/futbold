@@ -3,14 +3,14 @@ gsd_state_version: 1.0
 milestone: v4.1
 milestone_name: Design Consistency, Match Events UX & Guard Extraction
 status: executing
-stopped_at: Phase 75 Plan 01 complete (75-01-SUMMARY.md); ready for /gsd-execute-phase 75 to continue with plan 02
-last_updated: "2026-07-29T02:03:33.570Z"
+stopped_at: Phase 75 Plan 02 complete (75-02-SUMMARY.md); ready for /gsd-execute-phase 75 to continue with plan 03
+last_updated: "2026-07-29T02:12:15.034Z"
 last_activity: 2026-07-29
 progress:
   total_phases: 3
   completed_phases: 0
   total_plans: 5
-  completed_plans: 1
+  completed_plans: 2
   percent: 0
 ---
 
@@ -28,11 +28,11 @@ See: .planning/PROJECT.md (updated 2026-07-27 after v4.1 roadmap creation)
 ## Current Position
 
 Phase: 75 (Table Design Rollout) — EXECUTING
-Plan: 2 of 5
+Plan: 3 of 5
 Status: Ready to execute
 Last activity: 2026-07-29
 
-Progress: [██░░░░░░░░] 20%
+Progress: [████░░░░░░] 40%
 
 ## Deferred Items
 
@@ -88,6 +88,19 @@ documented by OPS-12. Move the todo to `.planning/todos/completed/` once Phase 7
 All three phases can be planned/executed in parallel (`config.json` `parallelization: true`,
 `branching_strategy: none` — sequential-on-main like v4.0, no worktrees).
 
+### Phase 75 Plan 02 (complete)
+
+- `frontend/src/components/layout/PageShell.tsx` and `frontend/src/components/ui/brand-table.tsx`
+  are the single shared definitions of the manager-page shell and maroon-header table treatment
+  (D-01/D-03), exporting `PAGE_TITLE_CLASS` / `BRAND_TABLE_HEADER_CLASS` for later plans
+  (`LeagueStandingsTable` in 75-04, `TournamentDetailPage`'s own heading in 75-05) to reuse the
+  exact values without adopting the components (D-11).
+- `/players` (RosterPage + PlayerTable) is refactored onto both with byte-identical rendered
+  output — `PlayerTable.test.tsx` passed unmodified (D-02).
+- `/stats`, `/cards`, `/import` render on the shared shell (background + maroon title) only; all
+  five deferred tables and `CardsPage.test.tsx` are untouched (D-04, verified via `git diff`).
+- Frontend gate green: lint (0 errors), test (26 files / 191 tests), build (tsc + vite clean).
+
 ### Carried Forward
 
 - **Backend runs always-warm** on Cloud Run (`min-instances=1`, Scenario D, v3.5);
@@ -110,9 +123,9 @@ All three phases can be planned/executed in parallel (`config.json` `paralleliza
 
 ## Session Continuity
 
-Last session: 2026-07-29T02:03:33.514Z
-Stopped at: Phase 75 Plan 01 complete (75-01-SUMMARY.md); ready for /gsd-execute-phase 75 to continue with plan 02
-Resume file: .planning/phases/75-table-design-rollout/75-02-PLAN.md
+Last session: 2026-07-29T02:12:15.026Z
+Stopped at: Phase 75 Plan 02 complete (75-02-SUMMARY.md); ready for /gsd-execute-phase 75 to continue with plan 03
+Resume file: .planning/phases/75-table-design-rollout/75-03-PLAN.md
 
 ## Operator Next Steps
 

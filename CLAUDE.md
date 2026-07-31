@@ -28,6 +28,43 @@ Frontend features live in `frontend/src/features/<feature>/`.
 - Settings only load if `.claude/` was watched at session start, so after first creating the file, **restart Claude Code or open `/permissions`** to activate it.
 - If write denials persist *after* a restart, it's the OS Bash sandbox (not approvals) — add `"sandbox": { "enabled": false }` to the same file.
 
+### Phase completion is NOT automatic — verify the checkbox
+
+`/gsd-verify-work` prints **"Phase N marked complete"** whether or not the transition actually
+ran. Do not trust that message. After finishing a phase, check:
+
+```bash
+grep -n "Phase N" .planning/ROADMAP.md      # want [x], not [ ]
+```
+
+If it is still `[ ]`, run the deterministic path directly — it updates ROADMAP.md, STATE.md and
+REQUIREMENTS.md in one call:
+
+```bash
+gsd-sdk query phase.complete N
+```
+
+**Why it silently fails.** Three things compound:
+
+1. `verify-work.md:481` delegates the transition as *prose* — "Read and follow `transition.md`" —
+   not as a `gsd-sdk` call. Every other state mutation in these workflows is a deterministic CLI
+   call; this one asks the model to go read a separate ~700-line workflow at the tail end of an
+   already-long run.
+2. `.planning/config.json` has `mode: interactive`, and `transition.md:116-120` **blocks** on
+   "Ready to mark done and move to Phase [X+1]? → Wait for confirmation." The actual write
+   (`gsd-sdk query phase.complete`, `transition.md:166`) sits behind that gate.
+3. `verify-work.md:486` prints the "marked complete" line regardless, with nothing verifying a
+   write occurred.
+
+**Ordering does not matter.** Running `/gsd-secure-phase` before `/gsd-verify-work` does *not*
+fix it — that only satisfies the `threats_open: 0` precondition, after which you hit the same
+prose-instruction + interactive-confirm wall. Confirmed empirically on Phase 75 (2026-07-31).
+
+Note `phase.complete` leaves two things stale that need a manual pass: the ROADMAP line's
+original descriptive text (e.g. a "pending UAT + security verification" caveat) and STATE.md's
+`last_activity`. It also does not touch PROJECT.md — moving shipped requirements from Active to
+Validated is still manual.
+
 ### Temp / scratch files — never in the repo root
 
 **Agents and subagents MUST NOT create scratch files or scratch directories inside the repo.**

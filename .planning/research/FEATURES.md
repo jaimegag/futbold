@@ -121,7 +121,7 @@ Based on the app's own existing data model plus how comparable tools (TeamSnap r
 **TeamSnap** (the closest analog product) keeps roster fields deliberately minimal by default — name, jersey number, position(s), photo — with everything else (contact info, custom fields) available but not front-and-center. [Source](https://www.teamsnap.com/teams/features/rosters).
 
 ### Table vs card-grid vs hybrid — recommendation
-- **Table stays the right primary layout for a management/admin roster view** (this app's existing `/players` list): it's the fastest for scanning many rows, sorting by number/position/status, and it's what the canonical CRUD pattern (`DataTable + Dialog`) in this codebase already delivers well for other entities.
+- **Table stays the right primary layout for a management/admin roster view** (this app's existing `/roster` list): it's the fastest for scanning many rows, sorting by number/position/status, and it's what the canonical CRUD pattern (`DataTable + Dialog`) in this codebase already delivers well for other entities.
 - **Card-grid is the right layout when photo recognition matters more than tabular scanning** — this app already has exactly that pattern for `/cards` (trading cards). The redesign should **not merge these into one hybrid view**; it should keep the table as the roster's structural/admin view and let the existing `/cards` grid remain the visual/recognition view. A single hybrid view trying to do both compromises the table's density and the grid's visual identity.
 - If a hybrid is wanted specifically *within* the roster redesign, the safest hybrid pattern (seen across many admin UIs) is a table with a **small circular avatar as the leftmost cell** (not a full card) — recognition without sacrificing row density. That's a lower-risk "hybrid" than a literal table/card toggle.
 
@@ -143,7 +143,7 @@ Based on the app's own existing data model plus how comparable tools (TeamSnap r
 
 | Feature | Why Requested | Why Problematic | Alternative |
 |---------|---------------|------------------|-------------|
-| Full merge of `/players` (admin table) and `/cards` (visual grid) into one toggle-able view | "Why maintain two views of the same players" | The two views serve different jobs (admin CRUD/scan vs. visual/shareable identity) and forcing one component to do both compromises density on one side or visual polish on the other; this app's own history shows `/cards` was deliberately split out as its own page (v2.3) for exactly this reason | Keep both; cross-link them (roster row → "View card") rather than merging |
+| Full merge of `/roster` (admin table) and `/cards` (visual grid) into one toggle-able view | "Why maintain two views of the same players" | The two views serve different jobs (admin CRUD/scan vs. visual/shareable identity) and forcing one component to do both compromises density on one side or visual polish on the other; this app's own history shows `/cards` was deliberately split out as its own page (v2.3) for exactly this reason | Keep both; cross-link them (roster row → "View card") rather than merging |
 
 ---
 
@@ -296,7 +296,7 @@ No single authoritative "anonymization for README screenshots" spec exists in th
 
 | Feature | TeamSnap (roster mgmt) | FotMob/ESPN (match center) | Football Manager (position fit) | Our Approach |
 |---------|--------------------------|-----------------------------|-------------------------------------|--------------|
-| Roster layout | Table-first, minimal columns (name/number/position/photo) | N/A | N/A | Keep table for `/players`, keep grid for `/cards` — don't merge |
+| Roster layout | Table-first, minimal columns (name/number/position/photo) | N/A | N/A | Keep table for `/roster`, keep grid for `/cards` — don't merge |
 | Position fit display | Not typically shown (no on-pitch tracking) | N/A | Star rating (1–5) from computed role-fit model | %-minutes bars (no synthetic fit score — we have real minutes data, no need to fake a rating) |
 | Match header | N/A | Centered score, side-by-side crests/names, status/date secondary | N/A | Adopt directly — same convention, adapted to single-opponent-name context |
 | Position vocabulary for small-sided games | Free-text/custom fields, no standard enum | N/A | Full 11v11 role taxonomy (CB, DM, CM, AM, ST, WB, etc.) | Existing 10-code enum already generalizes across 7v7/9v9 — no change needed |

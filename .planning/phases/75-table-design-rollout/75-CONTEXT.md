@@ -53,7 +53,7 @@ design question is row tinting (TBL-01), which the sketch must resolve.
   carrying the maroon header + radius-clipped shell. **Rejected:** exporting bare class constants
   (each table still wires its own structure) and per-table copy-paste (the exact drift class
   Phase 70 centralized the position vocabulary to eliminate).
-- **D-02:** **Refactor the roster onto the shared components.** `/players` is shipped and UAT'd, but
+- **D-02:** **Refactor the roster onto the shared components.** `/roster` is shipped and UAT'd, but
   leaving it on its inline copy means two definitions exist from day one — defeating D-01.
   Rendered output should be byte-identical since the classes only move; `PlayerTable.test.tsx`
   plus the frontend gate are the safety net.

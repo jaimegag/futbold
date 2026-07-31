@@ -11,7 +11,7 @@ requires:
 provides:
   - "BrandTable — the single shared definition of the maroon-header + radius-clipped table shell (frontend/src/components/ui/brand-table.tsx)"
   - "PageShell — the single shared definition of the manager-page background + maroon-underlined title (frontend/src/components/layout/PageShell.tsx)"
-  - "Roster (/players) refactored onto both shared components with byte-identical rendered output"
+  - "Roster (/roster) refactored onto both shared components with byte-identical rendered output"
   - "Stats, Cards and Import pages on the shared shell (background + title only, tables untouched)"
 affects: [75-03-plan, 75-04-plan, 75-05-plan]
 
@@ -52,7 +52,7 @@ completed: 2026-07-28
 
 # Phase 75 Plan 02: Table Design Rollout — Shared Components Summary
 
-**Extracted BrandTable and PageShell from the shipped roster, refactored /players onto both with byte-identical output, and applied the shell (background + maroon title, no table changes) to /stats, /cards and /import.**
+**Extracted BrandTable and PageShell from the shipped roster, refactored /roster onto both with byte-identical output, and applied the shell (background + maroon title, no table changes) to /stats, /cards and /import.**
 
 ## Performance
 

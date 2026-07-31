@@ -10,7 +10,7 @@ Requirements for this milestone. Each maps to exactly one roadmap phase.
 
 ### Table Design Rollout
 
-The v4.0 roster redesign (Phase 71) established an approved table treatment that only `/players`
+The v4.0 roster redesign (Phase 71) established an approved table treatment that only `/roster`
 uses. These requirements roll it out to the remaining primary table views.
 
 Reference implementation: `frontend/src/features/roster/PlayerTable.tsx` +

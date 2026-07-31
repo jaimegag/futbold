@@ -11,7 +11,7 @@ Living retrospective — one section per milestone, cross-milestone trends at bo
 
 ### What Was Built
 
-Position vocabulary expanded to 14 codes and centralized to one source per side with independent drift guards; `tournaments.squad_size` (V13) for the 7v7 → 9v9 transition; actual on-pitch role derived at read time from `player_match_position_minutes`. Sketch-first redesigns of `/players` (maroon-headed table, id-seeded platinum avatars, icon row actions, mobile card-stack) and the match view (centered-score `MatchScoreboard`, status relocated to a header pill). All README screenshots recaptured against a committed synthetic seed, fixing a real PII leak of minors. The carried-forward v3.6 debt item closed: DB-migration scripts integration-tested end-to-end against ephemeral `postgres:16`, CI-gated in both workflows.
+Position vocabulary expanded to 14 codes and centralized to one source per side with independent drift guards; `tournaments.squad_size` (V13) for the 7v7 → 9v9 transition; actual on-pitch role derived at read time from `player_match_position_minutes`. Sketch-first redesigns of `/roster` (maroon-headed table, id-seeded platinum avatars, icon row actions, mobile card-stack) and the match view (centered-score `MatchScoreboard`, status relocated to a header pill). All README screenshots recaptured against a committed synthetic seed, fixing a real PII leak of minors. The carried-forward v3.6 debt item closed: DB-migration scripts integration-tested end-to-end against ephemeral `postgres:16`, CI-gated in both workflows.
 
 ### What Worked
 

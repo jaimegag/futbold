@@ -96,7 +96,7 @@ All three phases can be planned/executed in parallel (`config.json` `paralleliza
   (`LeagueStandingsTable` in 75-04, `TournamentDetailPage`'s own heading in 75-05) to reuse the
   exact values without adopting the components (D-11).
 
-- `/players` (RosterPage + PlayerTable) is refactored onto both with byte-identical rendered
+- `/roster` (RosterPage + PlayerTable) is refactored onto both with byte-identical rendered
   output — `PlayerTable.test.tsx` passed unmodified (D-02).
 
 - `/stats`, `/cards`, `/import` render on the shared shell (background + maroon title) only; all

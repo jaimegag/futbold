@@ -75,7 +75,12 @@ export function LeagueStandingsTable({ tournamentId }: LeagueStandingsTableProps
         <p className="text-sm text-muted-foreground">No standings data yet.</p>
       ) : (
         <div className="overflow-x-auto">
-          <div className="rounded-md border overflow-hidden bg-white">
+          {/* min-w matches APPROVED-SKETCH.md's `.standings-scroll table { min-width: 620px }`.
+              It sits on the shell div, not the <table>: the shell carries `overflow-hidden` for
+              radius clipping, so a min-width on the table alone would be clipped rather than
+              scrolled. Sizing the shell instead makes it overflow the `overflow-x-auto` parent,
+              which is what actually produces the horizontal scroll on mobile (D-16). */}
+          <div className="min-w-[620px] rounded-md border overflow-hidden bg-white">
           <table className="w-full text-sm border-collapse">
             <thead>
               <tr className={`${BRAND_TABLE_HEADER_CLASS} text-xs`}>

@@ -2,8 +2,19 @@ import { render, screen, fireEvent, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { vi } from 'vitest';
 import { MatchTable } from './MatchTable';
+import { BRAND_TABLE_HEADER_CLASS } from '@/components/ui/brand-table';
 import { formatMatchScore } from '@/types/match';
 import type { Match } from '@/types/match';
+
+// react-router-dom's useNavigate cannot be vi.spyOn'd directly (non-configurable export in this
+// module resolution), so it is overridden via a partial vi.mock instead — every other export
+// (MemoryRouter, etc.) stays the real implementation. Only the one stopPropagation-guard test
+// below asserts on mockNavigate; no other test in this file triggers a real row/card click.
+const mockNavigate = vi.fn();
+vi.mock('react-router-dom', async () => {
+  const actual = await vi.importActual<typeof import('react-router-dom')>('react-router-dom');
+  return { ...actual, useNavigate: () => mockNavigate };
+});
 
 function makeMatch(overrides: Partial<Match> & { id: number; matchDate: string | null; opponent: string }): Match {
   return {
@@ -249,6 +260,125 @@ describe('MatchTable', () => {
       fireEvent.click(within(cards).getByRole('button', { name: 'Delete match vs Deletable FC' }));
       expect(onDelete).toHaveBeenCalledTimes(1);
       expect(onDelete).toHaveBeenCalledWith(matches[0]);
+    });
+
+    it('renders the Delete control in its own action row (flex justify-end mt-2), not inside the opponent/score/badge row (regression guard for commit 498c62c)', () => {
+      const matches: Match[] = [
+        makeMatch({ id: 20, matchDate: '2024-06-01', opponent: 'Rowcheck FC', result: 'W' }),
+      ];
+
+      render(
+        <MemoryRouter>
+          <MatchTable matches={matches} canWrite={true} onDelete={vi.fn()} />
+        </MemoryRouter>
+      );
+
+      const cards = screen.getByTestId('match-cards');
+      const deleteButton = within(cards).getByRole('button', { name: 'Delete match vs Rowcheck FC' });
+
+      // The Delete button's own row carries this exact class combination.
+      const actionRow = deleteButton.closest('.flex.justify-end.mt-2');
+      expect(actionRow).toBeTruthy();
+
+      // The opponent/score/badge top row (flex items-center gap-2.5) must NOT contain Delete.
+      const topRow = within(cards).getByText('Rowcheck FC').closest('.flex.items-center.gap-2\\.5');
+      expect(topRow).toBeTruthy();
+      expect(topRow!.contains(deleteButton)).toBeFalsy();
+    });
+
+    it('the Delete control stopPropagation guard prevents card navigation, while clicking elsewhere on the card still navigates', () => {
+      mockNavigate.mockClear();
+      const matches: Match[] = [
+        makeMatch({ id: 21, matchDate: '2024-06-01', opponent: 'Guarded FC' }),
+      ];
+
+      render(
+        <MemoryRouter>
+          <MatchTable matches={matches} canWrite={true} onDelete={vi.fn()} />
+        </MemoryRouter>
+      );
+
+      const cards = screen.getByTestId('match-cards');
+      const deleteButton = within(cards).getByRole('button', { name: 'Delete match vs Guarded FC' });
+      fireEvent.click(deleteButton);
+      expect(mockNavigate).not.toHaveBeenCalled();
+
+      // Clicking elsewhere on the same card (the opponent name) still triggers navigation —
+      // proving the guard is scoped to Delete, not a broken/no-op card onClick.
+      fireEvent.click(within(cards).getByText('Guarded FC'));
+      expect(mockNavigate).toHaveBeenCalledWith('/matches/21');
+    });
+  });
+
+  describe('D-12 row tint treatment (TBL-02)', () => {
+    it('applies the maroon header and the exact retuned rgba tint per W/L/D result; SCHEDULED rows stay untinted', () => {
+      const matches: Match[] = [
+        makeMatch({ id: 30, matchDate: '2024-01-10', opponent: 'Win FC', result: 'W' }),
+        makeMatch({ id: 31, matchDate: '2024-01-09', opponent: 'Loss FC', result: 'L' }),
+        makeMatch({ id: 32, matchDate: '2024-01-08', opponent: 'Draw FC', result: 'D' }),
+        makeMatch({
+          id: 33, matchDate: '2024-01-07', opponent: 'Sched FC', status: 'SCHEDULED',
+          result: null, goalsFor: null, goalsAgainst: null,
+        }),
+      ];
+
+      render(
+        <MemoryRouter>
+          <MatchTable matches={matches} canWrite={false} onDelete={vi.fn()} />
+        </MemoryRouter>
+      );
+
+      const table = screen.getByRole('table');
+      const headerRow = within(table).getAllByRole('row')[0];
+      for (const cls of BRAND_TABLE_HEADER_CLASS.split(' ')) {
+        expect(headerRow.classList.contains(cls)).toBeTruthy();
+      }
+
+      const rowFor = (text: string) =>
+        within(table).getAllByRole('row').find(r => r.textContent?.includes(text))!;
+
+      expect(rowFor('Win FC').classList.contains('bg-[rgba(34,197,94,0.05)]')).toBeTruthy();
+      expect(rowFor('Loss FC').classList.contains('bg-[rgba(239,68,68,0.05)]')).toBeTruthy();
+      expect(rowFor('Draw FC').classList.contains('bg-[rgba(245,158,11,0.05)]')).toBeTruthy();
+
+      const schedRow = rowFor('Sched FC');
+      expect(schedRow.classList.contains('bg-[rgba(34,197,94,0.05)]')).toBeFalsy();
+      expect(schedRow.classList.contains('bg-[rgba(239,68,68,0.05)]')).toBeFalsy();
+      expect(schedRow.classList.contains('bg-[rgba(245,158,11,0.05)]')).toBeFalsy();
+      expect(schedRow.classList.contains('bg-white')).toBeTruthy();
+    });
+
+    it('keeps the W/L/D Result badge on its existing solid colors independent of the row tint', () => {
+      const matches: Match[] = [
+        makeMatch({ id: 34, matchDate: '2024-02-01', opponent: 'Badge W FC', result: 'W' }),
+        makeMatch({ id: 35, matchDate: '2024-02-02', opponent: 'Badge L FC', result: 'L' }),
+        makeMatch({ id: 36, matchDate: '2024-02-03', opponent: 'Badge D FC', result: 'D' }),
+      ];
+
+      render(
+        <MemoryRouter>
+          <MatchTable matches={matches} canWrite={false} onDelete={vi.fn()} />
+        </MemoryRouter>
+      );
+
+      const table = screen.getByRole('table');
+      const rowFor = (text: string) =>
+        within(table).getAllByRole('row').find(r => r.textContent?.includes(text))!;
+
+      const wBadge = within(rowFor('Badge W FC')).getByText('W');
+      expect(wBadge.classList.contains('bg-green-100')).toBeTruthy();
+      expect(wBadge.classList.contains('text-green-800')).toBeTruthy();
+      expect(wBadge.classList.contains('border-green-300')).toBeTruthy();
+
+      const lBadge = within(rowFor('Badge L FC')).getByText('L');
+      expect(lBadge.classList.contains('bg-red-100')).toBeTruthy();
+      expect(lBadge.classList.contains('text-red-800')).toBeTruthy();
+      expect(lBadge.classList.contains('border-red-300')).toBeTruthy();
+
+      const dBadge = within(rowFor('Badge D FC')).getByText('D');
+      expect(dBadge.classList.contains('bg-amber-100')).toBeTruthy();
+      expect(dBadge.classList.contains('text-amber-800')).toBeTruthy();
+      expect(dBadge.classList.contains('border-amber-300')).toBeTruthy();
     });
   });
 });

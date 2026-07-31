@@ -2,6 +2,7 @@ import { render, screen, fireEvent, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { vi } from 'vitest';
 import { TournamentTable } from './TournamentTable';
+import { BRAND_TABLE_HEADER_CLASS, BRAND_TABLE_ROW_CLASS } from '@/components/ui/brand-table';
 import type { Tournament } from '@/types/tournament';
 
 function makeTournament(overrides: Partial<Tournament> & { id: number; name: string; startDate: string | null }): Tournament {
@@ -193,5 +194,37 @@ describe('TournamentTable', () => {
     const table = screen.getByRole('table');
     expect(within(table).getByRole('button', { name: 'Edit Winter Cup' })).toBeTruthy();
     expect(within(table).getByRole('button', { name: 'Delete Winter Cup' })).toBeTruthy();
+  });
+
+  it('the header row carries the maroon BRAND_TABLE_HEADER_CLASS and tournament rows carry no semantic row tint (D-12 does not apply to tournaments)', () => {
+    const tournaments: Tournament[] = [
+      makeTournament({ id: 1, name: 'Neutral Cup', startDate: '2024-05-01' }),
+    ];
+
+    render(
+      <MemoryRouter>
+        <TournamentTable
+          tournaments={tournaments}
+          canWrite={false}
+          onEdit={vi.fn()}
+          onDelete={vi.fn()}
+        />
+      </MemoryRouter>
+    );
+
+    const table = screen.getByRole('table');
+    const headerRow = within(table).getAllByRole('row')[0];
+    for (const cls of BRAND_TABLE_HEADER_CLASS.split(' ')) {
+      expect(headerRow.classList.contains(cls)).toBeTruthy();
+    }
+
+    // BrandTable's plain default row (no rowClassName override supplied by TournamentTable).
+    const bodyRow = within(table).getAllByRole('row')[1];
+    for (const cls of BRAND_TABLE_ROW_CLASS.split(' ')) {
+      expect(bodyRow.classList.contains(cls)).toBeTruthy();
+    }
+    // No W/L/D-style rgba tint and no our-team-style bg-muted tint on a tournament row.
+    expect(bodyRow.className).not.toMatch(/rgba\(/);
+    expect(bodyRow.classList.contains('bg-muted/50')).toBeFalsy();
   });
 });

@@ -191,11 +191,6 @@ export function MatchTable({ matches, canWrite, onDelete, hideTournamentColumn, 
                       {match.result}
                     </Badge>
                   )}
-                  {canWrite && !hideActions && (
-                    <span onClick={(e) => e.stopPropagation()}>
-                      <MatchRowActions match={match} size="xs" onDelete={onDelete} />
-                    </span>
-                  )}
                 </div>
                 <div className="mt-1.5 text-xs text-muted-foreground">
                   {formatMatchDate(match.matchDate)}
@@ -208,6 +203,13 @@ export function MatchTable({ matches, canWrite, onDelete, hideTournamentColumn, 
                     </>
                   )}
                 </div>
+                {canWrite && !hideActions && (
+                  <div className="flex justify-end mt-2">
+                    <span onClick={(e) => e.stopPropagation()}>
+                      <MatchRowActions match={match} size="xs" onDelete={onDelete} />
+                    </span>
+                  </div>
+                )}
               </div>
             );
           })

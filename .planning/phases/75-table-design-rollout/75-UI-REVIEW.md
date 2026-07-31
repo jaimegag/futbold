@@ -23,11 +23,33 @@
 
 ## Top 3 Priority Fixes
 
+> **Resolution status (2026-07-31):** #1 FIXED (`e239f5a`), #3 FIXED (`498c62c`), #2 DEFERRED to
+> its existing todo. Both fixes are now covered by regression tests added in `778ad61`; the #1
+> guard was mutation-tested (reverting the fix turns it red). See the Resolution section below.
+
 1. **`LeagueStandingsTable` mobile view doesn't actually scroll — it breaks.** — A manager or viewer on a phone sees the Team column wrap across 5 lines per row and the Delete link pushed past the visible edge with no way to reach it (confirmed via a real 375×812 screenshot of `/tournaments/4`). — Add a `min-width` to the `<table>` inside the `overflow-x-auto` wrapper (the sketch specifies `min-width: 620px` — see `tables-mobile.html` `.standings-scroll table`), e.g. `<table className="w-full min-w-[620px] text-sm border-collapse">` in `LeagueStandingsTable.tsx` line 79. This is a one-line fix that restores the explicitly-approved D-16 behavior.
 
 2. **A read-only viewer can still see (and click) Edit / Delete / Add team on the standings table.** — Confirmed via a live screenshot logged in as `viewer`/`viewer`: the nav shows a "Read-only" badge, yet the standings table still renders `Edit`, `Del`, and `+ Add team`. This directly contradicts `APPROVED-SKETCH.md`'s own No-Regress Convention ("a viewer must not gain any write control... through the restyle") and is already filed as a known todo (`2026-07-30 docs(todo): file LeagueStandingsTable missing useCanWrite gate` per project history) but remains unfixed in the shipped code touched by this exact phase (75-05 restyled this file's header/row classes without adding the gate). — Thread `canWrite` from `TournamentDetailPage` into `LeagueStandingsTable` and wrap the per-row Edit/Del buttons, the Save/Cancel pair, and the "+ Add team" button/form in `{canWrite && (...)}`, mirroring the pattern already used everywhere else in this phase (`PlayerRowActions`, `MatchRowActions`, `TournamentRowActions`).
 
 3. **`/matches` mobile card crowds Delete into the same line as opponent, score, and the W/L/D badge**, deviating from the approved sketch. — `tables-mobile.html`'s match card puts a dedicated `.match-actions-row` (right-aligned, `margin-top: 8px`) below `card-top` for the Delete icon; the shipped `MatchTable.tsx` (lines 184–199) instead packs `<MatchRowActions>` into the same flex row as the opponent name, score, and badge. On real data this visibly truncates longer opponent names harder than necessary and tightens the Delete tap target against the badge. — Move the `canWrite && !hideActions && <MatchRowActions>` block out of the `card-top` flex row into its own `mt-1.5 flex justify-end` row underneath the metadata line, matching the sketch's two-row card structure.
+
+---
+
+## Resolution (2026-07-31)
+
+| # | Status | Commit | Notes |
+|---|--------|--------|-------|
+| 1 | ✓ FIXED | `e239f5a` | **Not applied as suggested.** The review proposed `min-w-[620px]` on the `<table>`; that would have been clipped, not scrolled. The implementation has an intermediate `rounded-md border overflow-hidden` shell div (added by 75-05 for radius clipping) that the sketch has no equivalent of — a min-width on the table inside an `overflow-hidden` parent gets cut off. The class went on the shell div instead, so the shell overflows the `overflow-x-auto` parent and produces real scroll. |
+| 2 | ○ DEFERRED | — | Pre-existing since Phase 3 (`2301998`), not introduced by this phase; D-10 scoped 75-05 to classes-only. Tracked in `.planning/todos/pending/2026-07-29-standings-inline-edit-missing-canwrite-gate.md` and recorded as `AR-75-03` in `75-SECURITY.md`. **Severity note:** the todo records that these writes are blocked server-side by Spring Security, so a viewer sees affordances that fail rather than gaining write access — cosmetic, not privilege escalation. |
+| 3 | ✓ FIXED | `498c62c` | Delete moved into its own `flex justify-end mt-2` row per the sketch's `.match-actions-row`. The `stopPropagation` guard moved with it, so a Delete tap still doesn't navigate. The metadata line was left as one middot-separated row (the sketch splits `.match-meta` / `.match-tournament`) — out of scope for this finding, and a test queries the tournament name in its own span. |
+
+**Test coverage added** (`778ad61`, via `/gsd-validate-phase`): `LeagueStandingsTable.test.tsx`
+(new — first tests for this component, covering the 620px scroll shell, the D-12 tinted+bold
+our-team row, the inline-edit state machine and the `confirm()` guard) plus a card-layout
+placement test in `MatchTable.test.tsx`. Suite went 206 → 230 tests.
+
+Both pillar scores that drove findings #1 and #3 (Spacing 2/4, Visuals 3/4) reflect the
+pre-fix state and were deliberately not rescored — this file is the audit record as taken.
 
 ---
 

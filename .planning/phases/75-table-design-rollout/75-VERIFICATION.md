@@ -1,19 +1,12 @@
 ---
 phase: 75-table-design-rollout
 verified: 2026-07-29T03:15:00Z
-status: human_needed
+status: verified
 score: 5/5 must-haves verified
 overrides_applied: 0
-human_verification:
-  - test: "Open /matches with a realistic mix of W/L/D/scheduled matches and visually confirm the retuned Pass A row tints (rgba green/red/amber @ 0.05 opacity) read correctly under the maroon header, and that the W/L/D badge column still shows the solid pre-existing colors"
-    expected: "Row backgrounds carry a faint W/L/D tint that doesn't fight the maroon header; scheduled rows are plain white; the Result badge keeps its solid green/red/amber colors regardless of row tint"
-    why_human: "Visual color harmony under real lighting/monitor conditions can't be judged from source code — this is exactly what the sketch checkpoint gate exists for, and the code-level values match the approved sketch verbatim, but final on-screen confirmation on the live app is still a visual judgment call"
-  - test: "Resize the browser below the md breakpoint (~768px) on /matches and /tournaments and confirm the table is fully replaced by the card-stack with no horizontal scrollbar, and that every desktop row action (Delete on matches, Edit/Delete on tournaments) is reachable and tappable from the card"
-    expected: "No horizontally-scrolling table appears below md; cards show opponent/score/W-L-D (matches) or name/format/season/date (tournaments); icon actions are tappable with adequate touch targets"
-    why_human: "Responsive breakpoint behavior and touch-target usability are only meaningfully judged in an actual viewport, not from grep on Tailwind classes"
-  - test: "Open a LEAGUE tournament's detail page and visually confirm the our-team standings row is both tinted (bg-muted/50) and bold, with no left-border marker and no 'Our Team' badge chip present anywhere in the row"
-    expected: "Our-team row reads visually distinct (subtle background + bold text) but carries no additional marker/badge — matching the explicitly-approved combination, not the explicitly-rejected marker/badge variant"
-    why_human: "Confirms the rejected variants (marker, badge) were not accidentally left partially implemented in a way that greps for 'marker'/'badge' class names wouldn't catch (e.g. a stray border utility)"
+human_verification_resolved: 2026-07-31
+human_verification_resolved_via: "75-UAT.md (8/8 passed, 0 issues) — see Human Verification Required section below"
+human_verification: []
 ---
 
 # Phase 75: Table Design Rollout Verification Report
@@ -129,12 +122,17 @@ No orphaned requirements — REQUIREMENTS.md's traceability table (lines 121-125
 | — | — | No `TBD`/`FIXME`/`XXX`/`TODO`/`HACK` markers found in any of the 18 files touched by this phase | — | None |
 | `LeagueStandingsTable.tsx` | (pre-existing, all phases) | Inline `edit`/`delete`/`add team` mutations have no `useCanWrite()` gate — a viewer role could theoretically trigger standings writes | ℹ️ Info (out of scope) | Pre-existing since Phase 3 (`2301998`), untouched by Phase 75's restyle-in-place (D-10 explicitly scoped this file to classes-only). Not a regression introduced by this phase. Flagged for awareness only — a future phase should decide whether to close it. |
 
-### Human Verification Required
+### Human Verification Required — RESOLVED 2026-07-31
 
-See YAML frontmatter `human_verification` section — 3 items:
-1. Live visual confirmation of the retuned row tints on `/matches` against real data
-2. Live confirmation of the below-`md` card-stack behavior (no horizontal scroll, tappable actions) on `/matches` and `/tournaments`
-3. Live confirmation the standings our-team row shows tint+bold with no stray marker/badge remnant
+All three items were confirmed on the live app during UAT (`75-UAT.md`, 8/8 passed, 0 issues):
+
+| # | Item | Confirmed by | Result |
+|---|------|--------------|--------|
+| 1 | Retuned row tints on `/matches` against real data | UAT test 2 | ✓ pass |
+| 2 | Below-`md` card-stacks, no horizontal scroll, tappable actions on `/matches` and `/tournaments` | UAT tests 3 and 5 | ✓ pass |
+| 3 | Standings our-team row tint+bold with no stray marker/badge remnant | UAT test 6 | ✓ pass |
+
+**Caveat worth recording.** Item 2 covered `/matches` and `/tournaments` only — it did **not** cover the standings table's own mobile behavior, which D-16 keeps as a horizontally-scrolling table rather than a card-stack. That gap was real: `/gsd-ui-review` later found the table had no `min-width`, so it shrink-wrapped instead of scrolling and pushed the Delete control off-screen. Fixed in `e239f5a`, now guarded by a mutation-tested regression test in `LeagueStandingsTable.test.tsx`. See `75-UI-REVIEW.md`.
 
 These are standard "visual appearance can't be judged from source" items for any UI-restyle phase; every underlying code value was independently verified to match the approved design contract exactly, and the automated gate (lint/build/206 tests) passed on an independent re-run by this verifier. Nothing in the code inspection suggests these checks will fail — they are included per the mandatory human-verification-for-visual-appearance rule, not because a specific defect was found.
 

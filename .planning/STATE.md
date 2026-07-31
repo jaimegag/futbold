@@ -2,10 +2,10 @@
 gsd_state_version: 1.0
 milestone: v4.1
 milestone_name: Design Consistency, Match Events UX & Guard Extraction
-status: verifying
-stopped_at: Phase 75 Plan 05 complete (75-05-SUMMARY.md); all 5 plans executed, TBL-04 closed — phase 75 pending UAT + security verification before being marked complete
-last_updated: "2026-07-29T02:47:16.997Z"
-last_activity: 2026-07-29
+status: ready_to_plan
+stopped_at: Phase 75 complete (5/5) — ready to discuss Phase 76
+last_updated: 2026-07-31T03:12:27.360Z
+last_activity: 2026-07-31
 progress:
   total_phases: 3
   completed_phases: 1
@@ -21,16 +21,16 @@ progress:
 See: .planning/PROJECT.md (updated 2026-07-27 after v4.1 roadmap creation)
 
 **Core value:** A manager can run their entire team — roster to results — in one place, with stats flowing in automatically from SubTime CSV exports and available to players without extra work.
-**Current focus:** Phase 75 — Table Design Rollout
+**Current focus:** Phase 76 — match events timeline
 
 ---
 
 ## Current Position
 
-Phase: 75 (Table Design Rollout) — ALL PLANS EXECUTED
-Plan: 5 of 5
-Status: Pending UAT + security verification before phase is marked complete
-Last activity: 2026-07-29
+Phase: 76
+Plan: Not started
+Status: Ready to plan
+Last activity: 2026-07-31
 
 Progress: [██████████] 100%
 

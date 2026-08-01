@@ -35,6 +35,12 @@ interface MatchEventTableProps {
   squadPlayers: Array<{ playerId: number; playerName: string }>;
   allPlayers: Array<{ id: number; name: string }>;
   canWrite: boolean;
+  /**
+   * Reports the grid's local dirty state to a parent (D-07's discard-or-stay guard in
+   * `MatchEventsSection`). Optional so this component still works when mounted without a
+   * wrapper. Fires whenever `isDirty` changes — see the effect below `handleSave`.
+   */
+  onDirtyChange?: (dirty: boolean) => void;
 }
 
 function rowToRequest(r: EventRow): MatchEventRequest {
@@ -128,7 +134,7 @@ function GuestLabel({ name }: { name: string }) {
   return <span className="text-xs text-muted-foreground italic">{name} (guest)</span>;
 }
 
-export function MatchEventTable({ matchId, squadPlayers, allPlayers, canWrite }: MatchEventTableProps) {
+export function MatchEventTable({ matchId, squadPlayers, allPlayers, canWrite, onDirtyChange }: MatchEventTableProps) {
   const [rows, setRows] = useState<EventRow[]>([]);
   const [isDirty, setIsDirty] = useState(false);
   const [validationErrors, setValidationErrors] = useState<Record<number, string>>({});
@@ -210,48 +216,19 @@ export function MatchEventTable({ matchId, squadPlayers, allPlayers, canWrite }:
     );
   };
 
-  // Read-only display for viewers — static list of events without edit affordances
+  // Report dirty state to an optional parent (D-07's discard-or-stay guard in
+  // MatchEventsSection). Does not restructure any existing dirty bookkeeping above —
+  // removeRow/updateRow/handleSave's success callback keep setting isDirty exactly as before.
+  useEffect(() => {
+    onDirtyChange?.(isDirty);
+  }, [isDirty, onDirtyChange]);
+
+  // Manager-edit-only (D-14): MatchEventTimeline is now the ONLY read rendering of match
+  // events in the app. This guard is defence in depth, not the primary gate — in practice
+  // MatchEventsSection never mounts this component for a viewer. Keeping canWrite means a
+  // visibility prop may only ever REMOVE capability here, never grant it.
   if (!canWrite) {
-    if (rows.length === 0) {
-      return <p className="text-sm text-muted-foreground">No events recorded yet.</p>;
-    }
-    return (
-      <div className="overflow-x-auto">
-        <table className="w-full text-sm border-collapse">
-          <thead>
-            <tr className="border-b text-muted-foreground text-xs">
-              <th className="py-2 pr-3 text-left font-medium w-36">Type</th>
-              <th className="py-2 pr-3 text-left font-medium">Player</th>
-              <th className="py-2 pr-3 text-left font-medium w-24">Minute</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y">
-            {rows.map((row, i) => {
-              const eventLabel =
-                row.eventType === 'GOAL' ? 'Goal'
-                : row.eventType === 'YELLOW_CARD' ? 'Yellow Card'
-                : row.eventType === 'RED_CARD' ? 'Red Card'
-                : 'Substitution';
-              const playerLabel =
-                row.isOwnGoal ? 'Own Goal'
-                : row.isOpponentGoal ? 'Opponent'
-                : row.guestPlayerName ?? (row.playerId != null
-                  ? (allPlayers.find(p => p.id === row.playerId)?.name
-                    ?? squadPlayers.find(s => s.playerId === row.playerId)?.playerName
-                    ?? `#${row.playerId}`)
-                  : '—');
-              return (
-                <tr key={i} className="align-top">
-                  <td className="py-2 pr-3 text-xs">{eventLabel}</td>
-                  <td className="py-2 pr-3 text-xs">{playerLabel}</td>
-                  <td className="py-2 pr-3 text-xs tabular-nums">{row.minute ?? '—'}</td>
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
-      </div>
-    );
+    return null;
   }
 
   return (

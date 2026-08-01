@@ -77,7 +77,13 @@ Plans:
   3. The timeline shows the full event detail today's read-only viewer table drops — goal assists, the player substituted off, own goals, and opponent goals — so a token viewer sees the same facts a manager does
   4. A manager can switch the events section between the timeline and the existing edit grid via an "Edit events" control and back; the grid's save/validation behavior is unchanged, and a viewer never sees the control
   5. On a phone, the events section — timeline and, when a manager is editing, the edit grid — has no horizontal scroll and no fixed-width controls overflowing the viewport
-**Plans**: TBD
+**Plans**: 4 plans (4 waves)
+
+Plans:
+- [ ] 76-01-PLAN.md — Sketch gate: throwaway HTML mockup of the timeline (desktop + mobile), resolving the D-03 glyph/tint set and the D-11 offset/dim treatment, human-approved before any React (wave 1, blocking checkpoint)
+- [ ] 76-02-PLAN.md — Build `MatchEventTimeline`: single-column earliest-first timeline with assist sub-lines, one-line substitutions, offset own/opponent goals and a null-minute group, plus its tests (wave 2)
+- [ ] 76-03-PLAN.md — Wire it up: new `MatchEventsSection` with the canWrite-gated "Edit events" toggle and dirty-discard guard, delete `MatchEventTable`'s read-only branch, mount on `MatchDetailPage` (wave 3)
+- [ ] 76-04-PLAN.md — Mobile edit grid: below-md card stack from single-definition controls plus a sticky bottom Add/Save bar, and `MatchEventTable`'s first test file (wave 4)
 **UI hint**: yes
 
 ### Phase 77: DB Import Guard Extraction

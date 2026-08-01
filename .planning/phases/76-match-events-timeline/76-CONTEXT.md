@@ -127,8 +127,9 @@ are untouched.
   (`sticky top-16 z-10 bg-background border-b ...`).
 
 ### Implementation surfaces
-- `frontend/src/features/match/MatchEventTable.tsx` — 457 lines. Read-only branch at **214-260**
-  (delete per D-14); manager grid from ~262 (retain, restyle per D-13); `isOpponentGoal` derivation
+- `frontend/src/features/match/MatchEventTable.tsx` — 457 lines. Read-only branch at **214-255**
+  (delete per D-14 — **not** 214-260; the block closes at 255 and the retained grid's `return (`
+  starts at 257); manager grid from 257 (retain, restyle per D-13); `isOpponentGoal` derivation
   at **154**; own-goal/opponent-goal nulling at **43, 49**.
 - `frontend/src/features/match/MatchDetailPage.tsx:395-407` — the "Match Events" section that hosts
   the toggle (D-08). **Correction:** an earlier draft said the `canWrite` ternary at 413-415 belongs

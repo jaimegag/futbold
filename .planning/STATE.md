@@ -3,14 +3,14 @@ gsd_state_version: 1.0
 milestone: v4.1
 milestone_name: Design Consistency, Match Events UX & Guard Extraction
 status: executing
-stopped_at: Completed 76-01-PLAN.md
-last_updated: "2026-08-01T20:10:35.048Z"
+stopped_at: Completed 76-02-PLAN.md
+last_updated: "2026-08-01T20:33:09.937Z"
 last_activity: 2026-08-01
 progress:
   total_phases: 3
   completed_phases: 1
   total_plans: 9
-  completed_plans: 6
+  completed_plans: 7
   percent: 33
 ---
 
@@ -28,11 +28,11 @@ See: .planning/PROJECT.md (updated 2026-07-27 after v4.1 roadmap creation)
 ## Current Position
 
 Phase: 76 (match-events-timeline) — EXECUTING
-Plan: 2 of 4
+Plan: 3 of 4
 Status: Ready to execute
 Last activity: 2026-08-01
 
-Progress: [███████░░░] 67%
+Progress: [████████░░] 78%
 
 ## Deferred Items
 
@@ -179,6 +179,29 @@ All three phases can be planned/executed in parallel (`config.json` `paralleliza
   convention (see `feedback_executor_premature_phase_complete.md` in memory) — do not flip it to
   complete until `/gsd-verify-work` and a secure-phase pass (`threats_open:0`) both succeed.
 
+### Phase 76 Plan 02 (complete)
+
+- `MatchEventTimeline.tsx` created — the single read rendering of a match's events for
+  every viewer (manager + token viewer alike), exporting `MatchEventTimeline`,
+  `sortEventsForTimeline`, `isOpponentGoal`. Implements D-01 (single column, no split),
+  D-02 (earliest-first), D-03 (custom football SVG for GOAL + lucide for cards/
+  substitution), D-04 (rounded-md shell, no maroon header), D-05 (one code path incl.
+  zero events), D-09 (one-entry substitution, wrap not truncate), D-10 (assist as a
+  muted sub-line), D-11 (24px/0.55 offset+dim for playerless own/opponent goals),
+  D-12 (null-minute group under a divider).
+
+- Reads via the exact `queryKeys.matches.events(matchId)` / `matchesApi.getEvents` pair
+  `MatchEventTable` already uses — no new API function, query key, or endpoint.
+
+- Not mounted anywhere yet — `MatchEventTable.tsx` and `MatchDetailPage.tsx` are
+  byte-identical to before this plan; 76-03 does the `MatchDetailPage` wiring and the
+  D-14 `MatchEventTable` read-only-branch deletion.
+
+- Frontend gate green: lint (0 errors), test (30 files / 250 tests, up from 29/230),
+  build (tsc + vite clean). 20 new tests in `MatchEventTimeline.test.tsx` cover D-02
+  ordering, D-12 grouping, D-09/D-10 event detail, D-11 playerless labels, and D-05
+  empty state.
+
 ### Carried Forward
 
 - **Backend runs always-warm** on Cloud Run (`min-instances=1`, Scenario D, v3.5);
@@ -201,8 +224,8 @@ All three phases can be planned/executed in parallel (`config.json` `paralleliza
 
 ## Session Continuity
 
-Last session: 2026-08-01T20:10:35.039Z
-Stopped at: Completed 76-01-PLAN.md
+Last session: 2026-08-01T20:33:06.088Z
+Stopped at: Completed 76-02-PLAN.md
 Resume file: None
 
 ## Operator Next Steps
@@ -210,4 +233,8 @@ Resume file: None
 - All 5 plans of Phase 75 are executed. Run `/gsd-verify-work` for Phase 75 (UAT) and a
   secure-phase pass before marking the phase complete in ROADMAP.md.
 
-- Phase 76 and Phase 77 remain independent and can be planned/executed at any time.
+- Phase 76 Plan 03 is next: mount `MatchEventTimeline` into `MatchDetailPage.tsx` with the
+  "Edit events" toggle (D-06/D-07/D-08) and delete `MatchEventTable.tsx`'s read-only branch
+  (D-14, lines 214-255).
+
+- Phase 77 remains independent and can be planned/executed at any time.

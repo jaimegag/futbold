@@ -69,6 +69,7 @@ function PlayerSelect({
   showOpponentOption,
   isOpponent,
   onOpponentSelect,
+  fullWidth,
 }: {
   value: number | null;
   onChange: (id: number | null) => void;
@@ -79,6 +80,8 @@ function PlayerSelect({
   showOpponentOption?: boolean;
   isOpponent?: boolean;
   onOpponentSelect?: () => void;
+  /** D-13: cards need full-width controls — a fixed w-40 would overflow a 375px card. */
+  fullWidth?: boolean;
 }) {
   const selectValue = isOpponent ? OPPONENT_SENTINEL : (value != null ? String(value) : '');
 
@@ -95,7 +98,7 @@ function PlayerSelect({
 
   return (
     <Select value={selectValue} onValueChange={handleValueChange} disabled={disabled}>
-      <SelectTrigger className="w-40 text-xs">
+      <SelectTrigger className={fullWidth ? 'w-full text-xs' : 'w-40 text-xs'}>
         <SelectValue placeholder={placeholder ?? 'Select player'} />
       </SelectTrigger>
       <SelectContent>
@@ -132,6 +135,235 @@ function PlayerSelect({
 
 function GuestLabel({ name }: { name: string }) {
   return <span className="text-xs text-muted-foreground italic">{name} (guest)</span>;
+}
+
+/**
+ * Single definition of the Type control, rendered by both the desktop table and the D-13
+ * mobile card stack (D-14/T-76-04-02: one definition per field, never two renderings).
+ */
+function EventTypeSelect({
+  eventType,
+  onChange,
+  fullWidth,
+}: {
+  eventType: EventType;
+  onChange: (eventType: EventType) => void;
+  fullWidth?: boolean;
+}) {
+  return (
+    <Select value={eventType} onValueChange={v => onChange(v as EventType)}>
+      <SelectTrigger className={fullWidth ? 'w-full text-xs' : 'w-36 text-xs'}>
+        <SelectValue />
+      </SelectTrigger>
+      <SelectContent>
+        <SelectItem value="GOAL">Goal</SelectItem>
+        <SelectItem value="YELLOW_CARD">Yellow Card</SelectItem>
+        <SelectItem value="RED_CARD">Red Card</SelectItem>
+        <SelectItem value="SUBSTITUTION">Substitution</SelectItem>
+      </SelectContent>
+    </Select>
+  );
+}
+
+/**
+ * Single definition of the Player control (including the substitution "On:" prefix and the
+ * GuestLabel fallback), rendered by both the desktop table and the mobile card stack.
+ */
+function EventPlayerField({
+  row,
+  squadPlayers,
+  allPlayers,
+  onChange,
+  fullWidth,
+}: {
+  row: EventRow;
+  squadPlayers: Array<{ playerId: number; playerName: string }>;
+  allPlayers: Array<{ id: number; name: string }>;
+  onChange: (patch: Partial<EventRow>) => void;
+  fullWidth?: boolean;
+}) {
+  if (row.eventType === 'GOAL' && row.isOwnGoal) {
+    return <span className="text-xs text-muted-foreground italic">Own Goal</span>;
+  }
+
+  if (row.eventType === 'SUBSTITUTION') {
+    return (
+      <div className="flex items-center gap-1">
+        <span className="text-xs text-muted-foreground">On:</span>
+        {row.guestPlayerName ? (
+          <GuestLabel name={row.guestPlayerName} />
+        ) : (
+          <PlayerSelect
+            value={row.playerId}
+            onChange={v => onChange({ playerId: v })}
+            squadPlayers={squadPlayers}
+            allPlayers={allPlayers}
+            fullWidth={fullWidth}
+          />
+        )}
+      </div>
+    );
+  }
+
+  if (row.eventType === 'GOAL' && row.guestPlayerName) {
+    return <GuestLabel name={row.guestPlayerName} />;
+  }
+
+  if (row.eventType === 'GOAL') {
+    return (
+      <PlayerSelect
+        value={row.playerId}
+        onChange={v => onChange({ playerId: v, isOpponentGoal: false })}
+        squadPlayers={squadPlayers}
+        allPlayers={allPlayers}
+        showOpponentOption
+        isOpponent={row.isOpponentGoal}
+        onOpponentSelect={() => onChange({ isOpponentGoal: true, playerId: null })}
+        fullWidth={fullWidth}
+      />
+    );
+  }
+
+  return (
+    <PlayerSelect
+      value={row.playerId}
+      onChange={v => onChange({ playerId: v })}
+      squadPlayers={squadPlayers}
+      allPlayers={allPlayers}
+      fullWidth={fullWidth}
+    />
+  );
+}
+
+/**
+ * Single definition of the Minute control, rendered by both layouts.
+ */
+function EventMinuteInput({
+  minute,
+  onChange,
+  fullWidth,
+}: {
+  minute: number | null;
+  onChange: (minute: number | null) => void;
+  fullWidth?: boolean;
+}) {
+  return (
+    <input
+      type="number"
+      min={0}
+      max={200}
+      value={minute ?? ''}
+      onChange={e => onChange(e.target.valueAsNumber || null)}
+      onFocus={onFocusSelectAll}
+      className={`${fullWidth ? 'w-full' : 'w-20'} rounded-md border border-input bg-background px-2 py-1.5 text-xs focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring`}
+      placeholder="Min"
+    />
+  );
+}
+
+/**
+ * Single definition of the conditional field: own-goal checkbox + assist select for GOAL,
+ * "Off:" select for SUBSTITUTION, nothing for cards (YELLOW_CARD/RED_CARD render null).
+ */
+function EventConditionalField({
+  row,
+  squadPlayers,
+  allPlayers,
+  onChange,
+  fullWidth,
+}: {
+  row: EventRow;
+  squadPlayers: Array<{ playerId: number; playerName: string }>;
+  allPlayers: Array<{ id: number; name: string }>;
+  onChange: (patch: Partial<EventRow>) => void;
+  fullWidth?: boolean;
+}) {
+  if (row.eventType === 'GOAL') {
+    return (
+      <div className="flex flex-col gap-1.5">
+        <label className="flex items-center gap-1.5 text-xs cursor-pointer">
+          <input
+            type="checkbox"
+            checked={row.isOwnGoal ?? false}
+            onChange={e =>
+              onChange({
+                isOwnGoal: e.target.checked,
+                isOpponentGoal: false,
+                playerId: e.target.checked ? null : row.playerId,
+              })
+            }
+            className="h-3.5 w-3.5"
+          />
+          Own goal
+        </label>
+        {!row.isOwnGoal && !row.isOpponentGoal && (
+          <div className="flex items-center gap-1">
+            <span className="text-xs text-muted-foreground">Assist:</span>
+            {row.assistGuestName ? (
+              <GuestLabel name={row.assistGuestName} />
+            ) : (
+              <PlayerSelect
+                value={row.assistPlayerId ?? null}
+                onChange={v => onChange({ assistPlayerId: v })}
+                squadPlayers={squadPlayers}
+                allPlayers={allPlayers}
+                placeholder="None"
+                fullWidth={fullWidth}
+              />
+            )}
+          </div>
+        )}
+      </div>
+    );
+  }
+
+  if (row.eventType === 'SUBSTITUTION') {
+    return (
+      <div className="flex items-center gap-1">
+        <span className="text-xs text-muted-foreground">Off:</span>
+        {row.playerOutGuestName ? (
+          <GuestLabel name={row.playerOutGuestName} />
+        ) : (
+          <PlayerSelect
+            value={row.playerOutId ?? null}
+            onChange={v => onChange({ playerOutId: v })}
+            squadPlayers={squadPlayers}
+            allPlayers={allPlayers}
+            fullWidth={fullWidth}
+          />
+        )}
+      </div>
+    );
+  }
+
+  return null;
+}
+
+/**
+ * Single definition of the remove control — carries the "Remove event" aria-label (exactly
+ * one such attribute in this file) whether rendered compact (table) or full-width (card).
+ */
+function RemoveEventButton({
+  onRemove,
+  fullWidth,
+}: {
+  onRemove: () => void;
+  fullWidth?: boolean;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onRemove}
+      aria-label="Remove event"
+      className={
+        fullWidth
+          ? 'w-full text-center text-xs font-medium text-destructive border border-destructive/30 rounded-md py-1.5 hover:bg-destructive/10'
+          : 'text-muted-foreground hover:text-destructive text-sm leading-none p-1'
+      }
+    >
+      {fullWidth ? 'Remove' : <>&times;</>}
+    </button>
+  );
 }
 
 export function MatchEventTable({ matchId, squadPlayers, allPlayers, canWrite, onDirtyChange }: MatchEventTableProps) {
@@ -233,10 +465,13 @@ export function MatchEventTable({ matchId, squadPlayers, allPlayers, canWrite, o
 
   return (
     <div className="space-y-3">
-      {rows.length === 0 ? (
-        <p className="text-sm text-muted-foreground">No events recorded yet.</p>
-      ) : (
-        <div className="overflow-x-auto">
+      {/* Desktop table (>= md). D-13: below md the card stack replaces this entirely — no
+          min-width is added here, so this overflow-x-auto stays a wide-content safety valve
+          that can never actually apply below md now. */}
+      <div className="hidden md:block overflow-x-auto">
+        {rows.length === 0 ? (
+          <p className="text-sm text-muted-foreground">No events recorded yet.</p>
+        ) : (
           <table className="w-full text-sm border-collapse">
             <thead>
               <tr className="border-b text-muted-foreground text-xs">
@@ -251,147 +486,34 @@ export function MatchEventTable({ matchId, squadPlayers, allPlayers, canWrite, o
               {rows.map((row, i) => (
                 <Fragment key={i}>
                   <tr className="align-top">
-                    {/* Type column */}
                     <td className="py-2 pr-3">
-                      <Select
-                        value={row.eventType}
-                        onValueChange={v => handleTypeChange(i, v as EventType)}
-                      >
-                        <SelectTrigger className="w-36 text-xs">
-                          <SelectValue />
-                        </SelectTrigger>
-                        <SelectContent>
-                          <SelectItem value="GOAL">Goal</SelectItem>
-                          <SelectItem value="YELLOW_CARD">Yellow Card</SelectItem>
-                          <SelectItem value="RED_CARD">Red Card</SelectItem>
-                          <SelectItem value="SUBSTITUTION">Substitution</SelectItem>
-                        </SelectContent>
-                      </Select>
+                      <EventTypeSelect eventType={row.eventType} onChange={et => handleTypeChange(i, et)} />
                     </td>
 
-                    {/* Player column */}
                     <td className="py-2 pr-3">
-                      {row.eventType === 'GOAL' && row.isOwnGoal ? (
-                        <span className="text-xs text-muted-foreground italic">Own Goal</span>
-                      ) : row.eventType === 'SUBSTITUTION' ? (
-                        row.guestPlayerName ? (
-                          <div className="flex items-center gap-1">
-                            <span className="text-xs text-muted-foreground">On:</span>
-                            <GuestLabel name={row.guestPlayerName} />
-                          </div>
-                        ) : (
-                          <div className="flex items-center gap-1">
-                            <span className="text-xs text-muted-foreground">On:</span>
-                            <PlayerSelect
-                              value={row.playerId}
-                              onChange={v => updateRow(i, { playerId: v })}
-                              squadPlayers={squadPlayers}
-                              allPlayers={allPlayers}
-                            />
-                          </div>
-                        )
-                      ) : row.eventType === 'GOAL' && row.guestPlayerName ? (
-                        <GuestLabel name={row.guestPlayerName} />
-                      ) : row.eventType === 'GOAL' ? (
-                        <PlayerSelect
-                          value={row.playerId}
-                          onChange={v => updateRow(i, { playerId: v, isOpponentGoal: false })}
-                          squadPlayers={squadPlayers}
-                          allPlayers={allPlayers}
-                          showOpponentOption
-                          isOpponent={row.isOpponentGoal}
-                          onOpponentSelect={() => updateRow(i, { isOpponentGoal: true, playerId: null })}
-                        />
-                      ) : (
-                        <PlayerSelect
-                          value={row.playerId}
-                          onChange={v => updateRow(i, { playerId: v })}
-                          squadPlayers={squadPlayers}
-                          allPlayers={allPlayers}
-                        />
-                      )}
-                    </td>
-
-                    {/* Minute column */}
-                    <td className="py-2 pr-3">
-                      <input
-                        type="number"
-                        min={0}
-                        max={200}
-                        value={row.minute ?? ''}
-                        onChange={e =>
-                          updateRow(i, { minute: e.target.valueAsNumber || null })
-                        }
-                        onFocus={onFocusSelectAll}
-                        className="w-20 rounded-md border border-input bg-background px-2 py-1.5 text-xs focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
-                        placeholder="Min"
+                      <EventPlayerField
+                        row={row}
+                        squadPlayers={squadPlayers}
+                        allPlayers={allPlayers}
+                        onChange={patch => updateRow(i, patch)}
                       />
                     </td>
 
-                    {/* Conditional column */}
                     <td className="py-2 pr-3">
-                      {row.eventType === 'GOAL' && (
-                        <div className="flex flex-col gap-1.5">
-                          <label className="flex items-center gap-1.5 text-xs cursor-pointer">
-                            <input
-                              type="checkbox"
-                              checked={row.isOwnGoal ?? false}
-                              onChange={e =>
-                                updateRow(i, {
-                                  isOwnGoal: e.target.checked,
-                                  isOpponentGoal: false,
-                                  playerId: e.target.checked ? null : row.playerId,
-                                })
-                              }
-                              className="h-3.5 w-3.5"
-                            />
-                            Own goal
-                          </label>
-                          {!row.isOwnGoal && !row.isOpponentGoal && (
-                            <div className="flex items-center gap-1">
-                              <span className="text-xs text-muted-foreground">Assist:</span>
-                              {row.assistGuestName ? (
-                                <GuestLabel name={row.assistGuestName} />
-                              ) : (
-                                <PlayerSelect
-                                  value={row.assistPlayerId ?? null}
-                                  onChange={v => updateRow(i, { assistPlayerId: v })}
-                                  squadPlayers={squadPlayers}
-                                  allPlayers={allPlayers}
-                                  placeholder="None"
-                                />
-                              )}
-                            </div>
-                          )}
-                        </div>
-                      )}
-                      {row.eventType === 'SUBSTITUTION' && (
-                        <div className="flex items-center gap-1">
-                          <span className="text-xs text-muted-foreground">Off:</span>
-                          {row.playerOutGuestName ? (
-                            <GuestLabel name={row.playerOutGuestName} />
-                          ) : (
-                            <PlayerSelect
-                              value={row.playerOutId ?? null}
-                              onChange={v => updateRow(i, { playerOutId: v })}
-                              squadPlayers={squadPlayers}
-                              allPlayers={allPlayers}
-                            />
-                          )}
-                        </div>
-                      )}
+                      <EventMinuteInput minute={row.minute} onChange={minute => updateRow(i, { minute })} />
                     </td>
 
-                    {/* Remove column */}
+                    <td className="py-2 pr-3">
+                      <EventConditionalField
+                        row={row}
+                        squadPlayers={squadPlayers}
+                        allPlayers={allPlayers}
+                        onChange={patch => updateRow(i, patch)}
+                      />
+                    </td>
+
                     <td className="py-2">
-                      <button
-                        type="button"
-                        onClick={() => removeRow(i)}
-                        className="text-muted-foreground hover:text-destructive text-sm leading-none p-1"
-                        aria-label="Remove event"
-                      >
-                        &times;
-                      </button>
+                      <RemoveEventButton onRemove={() => removeRow(i)} />
                     </td>
                   </tr>
                   {validationErrors[i] && (
@@ -405,8 +527,8 @@ export function MatchEventTable({ matchId, squadPlayers, allPlayers, canWrite, o
               ))}
             </tbody>
           </table>
-        </div>
-      )}
+        )}
+      </div>
 
       <Button type="button" variant="outline" size="sm" onClick={addRow}>
         Add event

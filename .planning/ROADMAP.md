@@ -80,7 +80,7 @@ Plans:
 **Plans**: 4 plans (4 waves)
 
 Plans:
-- [ ] 76-01-PLAN.md — Sketch gate: throwaway HTML mockup of the timeline (desktop + mobile), resolving the D-03 glyph/tint set and the D-11 offset/dim treatment, human-approved before any React (wave 1, blocking checkpoint)
+- [x] 76-01-PLAN.md — Sketch gate: throwaway HTML mockup of the timeline (desktop + mobile), resolving the D-03 glyph/tint set and the D-11 offset/dim treatment, human-approved before any React (wave 1, blocking checkpoint)
 - [ ] 76-02-PLAN.md — Build `MatchEventTimeline`: single-column earliest-first timeline with assist sub-lines, one-line substitutions, offset own/opponent goals and a null-minute group, plus its tests (wave 2)
 - [ ] 76-03-PLAN.md — Wire it up: new `MatchEventsSection` with the canWrite-gated "Edit events" toggle and dirty-discard guard, delete `MatchEventTable`'s read-only branch, mount on `MatchDetailPage` (wave 3)
 - [ ] 76-04-PLAN.md — Mobile edit grid: below-md card stack from single-definition controls plus a sticky bottom Add/Save bar, and `MatchEventTable`'s first test file (wave 4)
@@ -177,7 +177,7 @@ Plans:
 | 73 — README Screenshot Refresh | 3/3 | Complete    | 2026-07-26 |
 | 74 — DB-Migration Ephemeral-Postgres Test | 5/5 | Complete    | 2026-07-26 |
 | 75 — Table Design Rollout | 5/5 | Complete    | 2026-07-31 |
-| 76 — Match Events Timeline | 0/TBD | Not started | - |
+| 76 — Match Events Timeline | 1/4 | In Progress|  |
 | 77 — DB Import Guard Extraction | 0/TBD | Not started | - |
 
 ## Backlog

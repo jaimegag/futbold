@@ -53,7 +53,7 @@ bulk-replace edit grid keeps working as it does today.
 - [ ] **MATCH-10**: The events section is usable on a phone — no horizontal scroll and no
       fixed-width controls overflowing the viewport — in both the timeline and, where a manager
       is editing, the edit grid
-- [ ] **MATCH-11**: A human-approved throwaway HTML mockup of the events timeline exists before any
+- [x] **MATCH-11**: A human-approved throwaway HTML mockup of the events timeline exists before any
       React is written
 
 ### DB Import Guard
@@ -127,7 +127,7 @@ Which phases cover which requirements. Populated during roadmap creation.
 | MATCH-08 | Phase 76 | Pending |
 | MATCH-09 | Phase 76 | Pending |
 | MATCH-10 | Phase 76 | Pending |
-| MATCH-11 | Phase 76 | Pending |
+| MATCH-11 | Phase 76 | Complete |
 | TEST-04 | Phase 77 | Pending |
 | OPS-10 | Phase 77 | Pending |
 | OPS-11 | Phase 77 | Pending |

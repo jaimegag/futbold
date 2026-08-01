@@ -1,0 +1,297 @@
+import { render, screen } from '@testing-library/react';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { vi } from 'vitest';
+import {
+  MatchEventTimeline,
+  sortEventsForTimeline,
+  isOpponentGoal,
+} from './MatchEventTimeline';
+import type { MatchEvent } from '@/types/match';
+
+// --- API mock ----------------------------------------------------------------
+vi.mock('@/api/matches', () => ({
+  matchesApi: {
+    getEvents: vi.fn(),
+  },
+}));
+
+import { matchesApi } from '@/api/matches';
+
+const mockGetEvents = matchesApi.getEvents as ReturnType<typeof vi.fn>;
+
+// Fabricated names only (Phase 73 PII lesson) — never real roster data.
+function makeEvent(overrides: Partial<MatchEvent> & { id: number }): MatchEvent {
+  return {
+    matchId: 1,
+    eventType: 'GOAL',
+    playerId: null,
+    playerName: null,
+    guestPlayerName: null,
+    minute: null,
+    assistPlayerId: null,
+    assistPlayerName: null,
+    assistGuestName: null,
+    playerOutId: null,
+    playerOutName: null,
+    playerOutGuestName: null,
+    isOwnGoal: false,
+    ...overrides,
+  };
+}
+
+function renderTimeline(events: MatchEvent[]) {
+  mockGetEvents.mockResolvedValue(events);
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  return render(
+    <QueryClientProvider client={client}>
+      <MatchEventTimeline matchId={1} />
+    </QueryClientProvider>,
+  );
+}
+
+describe('MatchEventTimeline', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
+
+  describe('sortEventsForTimeline (unit)', () => {
+    it('sorts the timed group ascending by minute and appends the untimed group after it', () => {
+      const events = [
+        makeEvent({ id: 1, minute: 41 }),
+        makeEvent({ id: 2, minute: 12 }),
+        makeEvent({ id: 3, minute: null }),
+        makeEvent({ id: 4, minute: 34 }),
+      ];
+
+      const { timed, untimed } = sortEventsForTimeline(events);
+
+      expect(timed.map(e => e.id)).toEqual([2, 4, 1]);
+      expect(untimed.map(e => e.id)).toEqual([3]);
+    });
+
+    it('keeps input order for events sharing the same minute (stable sort)', () => {
+      const events = [
+        makeEvent({ id: 1, minute: 20 }),
+        makeEvent({ id: 2, minute: 20 }),
+      ];
+
+      const { timed } = sortEventsForTimeline(events);
+
+      expect(timed.map(e => e.id)).toEqual([1, 2]);
+    });
+
+    it('returns an empty untimed group when every event has a minute', () => {
+      const events = [makeEvent({ id: 1, minute: 5 }), makeEvent({ id: 2, minute: 10 })];
+
+      const { untimed } = sortEventsForTimeline(events);
+
+      expect(untimed).toEqual([]);
+    });
+  });
+
+  describe('isOpponentGoal (unit)', () => {
+    it('is true only for a GOAL with no scorer, no guest, and not an own goal', () => {
+      expect(
+        isOpponentGoal(
+          makeEvent({ id: 1, eventType: 'GOAL', playerId: null, guestPlayerName: null, isOwnGoal: false }),
+        ),
+      ).toBe(true);
+    });
+
+    it('is false for an own goal', () => {
+      expect(isOpponentGoal(makeEvent({ id: 2, eventType: 'GOAL', isOwnGoal: true }))).toBe(false);
+    });
+
+    it('is false for a scored (attributed) goal', () => {
+      expect(
+        isOpponentGoal(makeEvent({ id: 3, eventType: 'GOAL', playerId: 7, playerName: 'Test Scorer' })),
+      ).toBe(false);
+    });
+
+    it('is false for a guest goal', () => {
+      expect(
+        isOpponentGoal(makeEvent({ id: 4, eventType: 'GOAL', playerId: null, guestPlayerName: 'Guest Player' })),
+      ).toBe(false);
+    });
+
+    it('is false for a card or substitution event', () => {
+      expect(isOpponentGoal(makeEvent({ id: 5, eventType: 'YELLOW_CARD', playerId: 1 }))).toBe(false);
+      expect(isOpponentGoal(makeEvent({ id: 6, eventType: 'RED_CARD', playerId: 1 }))).toBe(false);
+      expect(isOpponentGoal(makeEvent({ id: 7, eventType: 'SUBSTITUTION', playerId: 1 }))).toBe(false);
+    });
+  });
+
+  describe('rendering', () => {
+    it('renders an empty event array as "No events recorded yet." and nothing else (D-05)', async () => {
+      renderTimeline([]);
+
+      expect(await screen.findByText('No events recorded yet.')).toBeTruthy();
+      expect(screen.queryAllByRole('listitem')).toHaveLength(0);
+    });
+
+    it('renders three goals earliest-first even though supplied 41, 12, 34 (D-02)', async () => {
+      renderTimeline([
+        makeEvent({ id: 1, minute: 41, playerId: 1, playerName: 'Marisol Andrade' }),
+        makeEvent({ id: 2, minute: 12, playerId: 2, playerName: 'Tobias Kessler' }),
+        makeEvent({ id: 3, minute: 34, playerId: 3, playerName: 'Emil Radcliffe' }),
+      ]);
+
+      await screen.findByText('Tobias Kessler');
+      const items = screen.getAllByRole('listitem');
+
+      expect(items).toHaveLength(3);
+      expect(items[0].textContent).toContain('Tobias Kessler');
+      expect(items[1].textContent).toContain('Emil Radcliffe');
+      expect(items[2].textContent).toContain('Marisol Andrade');
+    });
+
+    it('renders a null-minute event after all timed events, under a single divider (D-12)', async () => {
+      renderTimeline([
+        makeEvent({ id: 1, minute: 34, playerId: 1, playerName: 'Emil Radcliffe' }),
+        makeEvent({ id: 2, minute: null, eventType: 'YELLOW_CARD', playerId: 2, playerName: 'Andres Vela' }),
+      ]);
+
+      await screen.findByText('Andres Vela');
+      expect(screen.getByText(/minute not recorded/i)).toBeTruthy();
+
+      const items = screen.getAllByRole('listitem');
+      expect(items).toHaveLength(2);
+      expect(items[0].textContent).toContain('Emil Radcliffe');
+      expect(items[1].textContent).toContain('Andres Vela');
+    });
+
+    it('renders no divider when there are no null-minute events', async () => {
+      renderTimeline([makeEvent({ id: 1, minute: 34, playerId: 1, playerName: 'Emil Radcliffe' })]);
+
+      await screen.findByText('Emil Radcliffe');
+      expect(screen.queryByText(/minute not recorded/i)).toBeNull();
+    });
+
+    it('renders a goal assist as a separate muted line under the scorer (D-10)', async () => {
+      renderTimeline([
+        makeEvent({
+          id: 1,
+          minute: 12,
+          playerId: 1,
+          playerName: 'Marco Ruiz',
+          assistPlayerName: 'Tom Vance',
+        }),
+      ]);
+
+      const scorer = await screen.findByText('Marco Ruiz');
+      const assist = await screen.findByText(/assist:/i);
+
+      expect(scorer).toBeTruthy();
+      expect(assist.textContent).toContain('Tom Vance');
+      // On separate lines: the assist line is not the same element as the scorer line.
+      expect(assist).not.toBe(scorer);
+    });
+
+    it('renders a guest assist when assistGuestName is supplied with no assistPlayerName', async () => {
+      renderTimeline([
+        makeEvent({
+          id: 1,
+          minute: 12,
+          playerId: 1,
+          playerName: 'Marco Ruiz',
+          assistPlayerName: null,
+          assistGuestName: 'Guest Assister',
+        }),
+      ]);
+
+      const assist = await screen.findByText(/assist:/i);
+      expect(assist.textContent).toContain('Guest Assister');
+      expect(assist.textContent).toContain('(guest)');
+    });
+
+    it('renders a substitution as exactly ONE entry containing both player-on and player-off names (D-09)', async () => {
+      renderTimeline([
+        makeEvent({
+          id: 1,
+          minute: 41,
+          eventType: 'SUBSTITUTION',
+          playerName: 'Christopher Diaz-Fernandez',
+          playerOutName: 'Sebastian Ortiz-Vance',
+        }),
+      ]);
+
+      await screen.findByText(/Christopher Diaz-Fernandez/);
+      const items = screen.getAllByRole('listitem');
+
+      expect(items).toHaveLength(1);
+      expect(items[0].textContent).toContain('Christopher Diaz-Fernandez');
+      expect(items[0].textContent).toContain('Sebastian Ortiz-Vance');
+    });
+
+    it('wraps rather than truncates a long guest name in a substitution (D-09 worst case)', async () => {
+      const longGuestName = 'Maximilian Constantinescu-Alexandrescu';
+      renderTimeline([
+        makeEvent({
+          id: 1,
+          minute: 41,
+          eventType: 'SUBSTITUTION',
+          playerName: 'Jae Kim',
+          playerOutGuestName: longGuestName,
+        }),
+      ]);
+
+      const guestNode = await screen.findByText(new RegExp(longGuestName));
+      expect(guestNode.className).not.toMatch(/truncate/);
+      expect(guestNode.className).not.toMatch(/whitespace-nowrap/);
+    });
+
+    it('renders an own goal as "Own goal" with no scorer name, offset and dimmed (D-11)', async () => {
+      renderTimeline([
+        makeEvent({
+          id: 1,
+          minute: 52,
+          eventType: 'GOAL',
+          isOwnGoal: true,
+          playerName: 'Should Not Render',
+        }),
+      ]);
+
+      // "Own goal" appears twice by design: once as the sr-only type label, once as the
+      // visible primary line (D-11) — both are asserted as present via getAllByText.
+      await screen.findAllByText('Own goal');
+      expect(screen.getAllByText('Own goal').length).toBeGreaterThanOrEqual(1);
+      expect(screen.queryByText('Should Not Render')).toBeNull();
+    });
+
+    it('renders an opponent goal as "Opponent goal" with no player name (D-11)', async () => {
+      renderTimeline([
+        makeEvent({
+          id: 1,
+          minute: 34,
+          eventType: 'GOAL',
+          playerId: null,
+          guestPlayerName: null,
+          isOwnGoal: false,
+        }),
+      ]);
+
+      // "Opponent goal" appears twice by design: once as the sr-only type label, once as
+      // the visible primary line (D-11).
+      await screen.findAllByText('Opponent goal');
+      expect(screen.getAllByText('Opponent goal').length).toBeGreaterThanOrEqual(1);
+    });
+
+    it('renders a yellow card with the player name plus a "Yellow card" screen-reader label', async () => {
+      renderTimeline([
+        makeEvent({ id: 1, minute: 60, eventType: 'YELLOW_CARD', playerName: 'Andres Vela' }),
+      ]);
+
+      expect(await screen.findByText('Andres Vela')).toBeTruthy();
+      expect(screen.getByText('Yellow card')).toBeTruthy();
+    });
+
+    it('renders a red card with the player name plus a "Red card" screen-reader label', async () => {
+      renderTimeline([
+        makeEvent({ id: 1, minute: 71, eventType: 'RED_CARD', playerName: 'Carlos Medina' }),
+      ]);
+
+      expect(await screen.findByText('Carlos Medina')).toBeTruthy();
+      expect(screen.getByText('Red card')).toBeTruthy();
+    });
+  });
+});

@@ -13,7 +13,7 @@ import { useCanWrite } from '@/hooks/useCanWrite';
 import { queryKeys } from '@/lib/queryKeys';
 import { MatchForm } from './MatchForm';
 import { SquadPicker } from './SquadPicker';
-import { MatchEventTable } from './MatchEventTable';
+import { MatchEventsSection } from './MatchEventsSection';
 import { PlayerStatsTable } from './PlayerStatsTable';
 import { MatchScoreboard } from './MatchScoreboard';
 import { Badge } from '@/components/ui/badge';
@@ -394,11 +394,7 @@ export function MatchDetailPage() {
 
       {/* Match Events */}
       <section className="mt-6">
-        <h2 className="text-lg font-semibold mb-3">Match Events</h2>
-        <p className="text-sm text-muted-foreground mb-3">
-          Log goals, cards, and substitutions. Click "Save events" to commit all changes.
-        </p>
-        <MatchEventTable
+        <MatchEventsSection
           matchId={matchId}
           squadPlayers={squadPlayerOptions}
           allPlayers={allPlayerOptions}

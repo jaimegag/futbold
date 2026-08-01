@@ -24,8 +24,8 @@ vi.mock('@/hooks/useCanWrite', () => ({
 vi.mock('./MatchForm', () => ({
   MatchForm: () => <div data-testid="match-form-stub" />,
 }));
-vi.mock('./MatchEventTable', () => ({
-  MatchEventTable: () => <div data-testid="match-event-table-stub" />,
+vi.mock('./MatchEventsSection', () => ({
+  MatchEventsSection: () => <div data-testid="match-events-section-stub" />,
 }));
 vi.mock('./SquadPicker', () => ({
   SquadPicker: ({ matchStatus }: { matchStatus: string }) => (
@@ -202,5 +202,21 @@ describe('MatchDetailPage no-regress matchStatus passthrough (MATCH-06)', () => 
 
     expect(squadPickerStub.getAttribute('data-match-status')).toBe('SCHEDULED');
     expect(playerStatsTableStub.getAttribute('data-match-status')).toBe('SCHEDULED');
+  });
+});
+
+describe('MatchDetailPage Match Events section (MATCH-08)', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    mockGetSquad.mockResolvedValue([]);
+    mockGetAllPlayers.mockResolvedValue([]);
+  });
+
+  it('renders the Match Events section for a read-only token viewer, proving the section is not manager-only', async () => {
+    mockCanWrite = false;
+    mockGetById.mockResolvedValue(makeMatch({ status: 'SCHEDULED' }));
+    renderPage();
+
+    expect(await screen.findByTestId('match-events-section-stub')).toBeTruthy();
   });
 });

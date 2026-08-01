@@ -530,27 +530,81 @@ export function MatchEventTable({ matchId, squadPlayers, allPlayers, canWrite, o
         )}
       </div>
 
-      <Button type="button" variant="outline" size="sm" onClick={addRow}>
-        Add event
-      </Button>
+      {/* Mobile card stack (< md, D-13). Same control definitions as the desktop table above,
+          rendered full width, one card per event, so the two layouts can never drift (D-14). */}
+      <div className="md:hidden space-y-2" data-testid="event-cards">
+        {rows.length === 0 ? (
+          <p className="text-sm text-muted-foreground">No events recorded yet.</p>
+        ) : (
+          rows.map((row, i) => (
+            <div key={i} className="bg-white rounded-md border p-3 space-y-2">
+              <div>
+                <span className="text-xs font-medium text-muted-foreground uppercase block mb-1">Type</span>
+                <EventTypeSelect eventType={row.eventType} onChange={et => handleTypeChange(i, et)} fullWidth />
+              </div>
 
-      {rows.length > 0 && (
-        <div className="flex items-center gap-3">
-          <Button
-            type="button"
-            size="sm"
-            onClick={handleSave}
-            disabled={!isDirty || bulkReplaceEvents.isPending}
-          >
-            {bulkReplaceEvents.isPending ? 'Saving...' : 'Save events'}
-          </Button>
-          {bulkReplaceEvents.isError && (
-            <p className="text-sm text-destructive">
-              Failed to save events: {bulkReplaceEvents.error?.message}
-            </p>
-          )}
-        </div>
-      )}
+              <div>
+                <span className="text-xs font-medium text-muted-foreground uppercase block mb-1">Player</span>
+                <EventPlayerField
+                  row={row}
+                  squadPlayers={squadPlayers}
+                  allPlayers={allPlayers}
+                  onChange={patch => updateRow(i, patch)}
+                  fullWidth
+                />
+              </div>
+
+              <div>
+                <span className="text-xs font-medium text-muted-foreground uppercase block mb-1">Minute</span>
+                <EventMinuteInput minute={row.minute} onChange={minute => updateRow(i, { minute })} fullWidth />
+              </div>
+
+              <EventConditionalField
+                row={row}
+                squadPlayers={squadPlayers}
+                allPlayers={allPlayers}
+                onChange={patch => updateRow(i, patch)}
+                fullWidth
+              />
+
+              {validationErrors[i] && (
+                <p className="text-xs text-destructive">{validationErrors[i]}</p>
+              )}
+
+              <div className="flex justify-end">
+                <RemoveEventButton onRemove={() => removeRow(i)} fullWidth />
+              </div>
+            </div>
+          ))
+        )}
+      </div>
+
+      {/* Action row — D-15: sticky bottom bar below md (z-10, the page control-bar tier —
+          below the Radix dialog/overlay tier), reset to today's static inline row at md and
+          above. Single definition, no duplicated buttons. */}
+      <div className="sticky bottom-0 z-10 -mx-4 border-t bg-background px-4 py-3 flex flex-col gap-3 md:static md:z-auto md:mx-0 md:border-t-0 md:bg-transparent md:px-0 md:py-0 md:flex-row md:items-center">
+        <Button type="button" variant="outline" size="sm" onClick={addRow}>
+          Add event
+        </Button>
+
+        {rows.length > 0 && (
+          <div className="flex items-center gap-3">
+            <Button
+              type="button"
+              size="sm"
+              onClick={handleSave}
+              disabled={!isDirty || bulkReplaceEvents.isPending}
+            >
+              {bulkReplaceEvents.isPending ? 'Saving...' : 'Save events'}
+            </Button>
+            {bulkReplaceEvents.isError && (
+              <p className="text-sm text-destructive">
+                Failed to save events: {bulkReplaceEvents.error?.message}
+              </p>
+            )}
+          </div>
+        )}
+      </div>
     </div>
   );
 }

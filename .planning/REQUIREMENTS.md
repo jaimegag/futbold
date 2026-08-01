@@ -50,7 +50,7 @@ bulk-replace edit grid keeps working as it does today.
 - [x] **MATCH-09**: A manager can switch the events section from the timeline to the existing edit
       grid via an "Edit events" control and back again; the grid's save/validation behavior is
       unchanged, and a viewer never sees the control
-- [ ] **MATCH-10**: The events section is usable on a phone — no horizontal scroll and no
+- [x] **MATCH-10**: The events section is usable on a phone — no horizontal scroll and no
       fixed-width controls overflowing the viewport — in both the timeline and, where a manager
       is editing, the edit grid
 - [x] **MATCH-11**: A human-approved throwaway HTML mockup of the events timeline exists before any
@@ -126,7 +126,7 @@ Which phases cover which requirements. Populated during roadmap creation.
 | MATCH-07 | Phase 76 | Pending |
 | MATCH-08 | Phase 76 | Complete |
 | MATCH-09 | Phase 76 | Complete |
-| MATCH-10 | Phase 76 | Pending |
+| MATCH-10 | Phase 76 | Complete |
 | MATCH-11 | Phase 76 | Complete |
 | TEST-04 | Phase 77 | Pending |
 | OPS-10 | Phase 77 | Pending |

@@ -41,7 +41,7 @@
 _Prior milestones (v0.1–v4.0) archived — see `.planning/milestones/`._
 
 - [x] **Phase 75: Table Design Rollout** - Roll the approved roster table treatment out to matches, tournaments, and tournament-detail tables, sketch-gated — 5 plans ✓ 2026-07-31 (UAT 8/8, threats_open: 0, UI audit 18/24, nyquist_compliant)
-- [ ] **Phase 76: Match Events Timeline** - Replace the raw edit grid with a read-first chronological timeline for all viewers, sketch-gated, with an editor toggle
+- [ ] **Phase 76: Match Events Timeline** - Replace the raw edit grid with a read-first chronological timeline for all viewers, sketch-gated, with an editor toggle — all 4 plans executed 2026-08-01, pending UAT + secure-phase verification
 - [ ] **Phase 77: DB Import Guard Extraction** - Close the `db-import-cloudsql.sh` coverage gap, then extract the duplicated type-to-confirm guard with unmodified-suite proof
 
 ## Phase Details
@@ -83,7 +83,7 @@ Plans:
 - [x] 76-01-PLAN.md — Sketch gate: throwaway HTML mockup of the timeline (desktop + mobile), resolving the D-03 glyph/tint set and the D-11 offset/dim treatment, human-approved before any React (wave 1, blocking checkpoint)
 - [x] 76-02-PLAN.md — Build `MatchEventTimeline`: single-column earliest-first timeline with assist sub-lines, one-line substitutions, offset own/opponent goals and a null-minute group, plus its tests (wave 2)
 - [x] 76-03-PLAN.md — Wire it up: new `MatchEventsSection` with the canWrite-gated "Edit events" toggle and dirty-discard guard, delete `MatchEventTable`'s read-only branch, mount on `MatchDetailPage` (wave 3)
-- [ ] 76-04-PLAN.md — Mobile edit grid: below-md card stack from single-definition controls plus a sticky bottom Add/Save bar, and `MatchEventTable`'s first test file (wave 4)
+- [x] 76-04-PLAN.md — Mobile edit grid: below-md card stack from single-definition controls plus a sticky bottom Add/Save bar, and `MatchEventTable`'s first test file (wave 4)
 **UI hint**: yes
 
 ### Phase 77: DB Import Guard Extraction
@@ -177,7 +177,7 @@ Plans:
 | 73 — README Screenshot Refresh | 3/3 | Complete    | 2026-07-26 |
 | 74 — DB-Migration Ephemeral-Postgres Test | 5/5 | Complete    | 2026-07-26 |
 | 75 — Table Design Rollout | 5/5 | Complete    | 2026-07-31 |
-| 76 — Match Events Timeline | 3/4 | In Progress|  |
+| 76 — Match Events Timeline | 4/4 | Executed, pending UAT | 2026-08-01 |
 | 77 — DB Import Guard Extraction | 0/TBD | Not started | - |
 
 ## Backlog

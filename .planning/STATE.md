@@ -2,16 +2,16 @@
 gsd_state_version: 1.0
 milestone: v4.1
 milestone_name: Design Consistency, Match Events UX & Guard Extraction
-status: executing
-stopped_at: Completed 76-03-PLAN.md
-last_updated: "2026-08-01T20:54:46.317Z"
+status: verifying
+stopped_at: Completed 76-04-PLAN.md
+last_updated: "2026-08-01T21:38:37.423Z"
 last_activity: 2026-08-01
 progress:
   total_phases: 3
-  completed_phases: 1
+  completed_phases: 2
   total_plans: 9
-  completed_plans: 8
-  percent: 33
+  completed_plans: 9
+  percent: 67
 ---
 
 # Project State: Futbold
@@ -27,12 +27,12 @@ See: .planning/PROJECT.md (updated 2026-07-27 after v4.1 roadmap creation)
 
 ## Current Position
 
-Phase: 76 (match-events-timeline) — EXECUTING
+Phase: 76 (match-events-timeline) — ALL PLANS EXECUTED
 Plan: 4 of 4
-Status: Ready to execute
+Status: Executed — pending UAT + secure-phase verification (ROADMAP.md checkbox deliberately left `[ ]`)
 Last activity: 2026-08-01
 
-Progress: [█████████░] 89%
+Progress: [██████████] 100%
 
 ## Deferred Items
 
@@ -225,6 +225,45 @@ All three phases can be planned/executed in parallel (`config.json` `paralleliza
 - Frontend gate green: lint (0 errors), test (31 files / 259 tests, up from 30/250),
   build (tsc + vite clean). MATCH-08 and MATCH-09 requirements closed.
 
+### Phase 76 Plan 04 (complete)
+
+- `MatchEventTable.tsx`'s editable fields (Type, Player, Minute, conditional field, Remove)
+  extracted to five single-definition components (`EventTypeSelect`, `EventPlayerField`,
+  `EventMinuteInput`, `EventConditionalField`, `RemoveEventButton`, plus a `fullWidth` prop
+  on `PlayerSelect`) rendered by both the desktop table and a new below-`md` card stack — the
+  two layouts share one control implementation apiece, so they cannot drift apart (D-14).
+
+- Desktop `<table>` wrapped `hidden md:block overflow-x-auto`; no `min-width` added anywhere.
+  The pre-existing squeeze defect (`overflow-x-auto` with no `min-width`) is resolved by the
+  new below-`md` card stack (`data-testid="event-cards"`) entirely replacing the table below
+  `md`, per D-13/MATCH-10.
+
+- Below-`md` card stack: one `bg-white rounded-md border p-3` card per event with labeled
+  full-width Type/Player/Minute/conditional/Remove controls and the per-row validation
+  message. Same "No events recorded yet." empty-state copy as the desktop branch.
+
+- Action row (Add event / Save events / mutation error) made `sticky bottom-0 z-10` below
+  `md` with a solid background and top border, resetting to today's static row via `md:`
+  variants — no duplicated buttons (D-15). First bottom-anchored sticky bar in the codebase;
+  Phase 33's z-index ladder (nav 20, control bars 10, Radix overlays 50) read first per the
+  plan's mandatory pre-read.
+
+- `MatchEventTable.test.tsx` created (component had no test file before this plan) — 11 tests
+  covering the `canWrite=false` guard, card-stack structure and count, per-type conditional
+  field branching (GOAL/SUBSTITUTION/YELLOW_CARD), desktop/card event-count agreement, the
+  action row's disabled-before-edit state, the unchanged substitution validation message, and
+  `onDirtyChange` firing `true` after an edit.
+
+- Frontend gate green: lint (0 errors), test (32 files / 270 tests, up from 31/259), build
+  (tsc + vite clean). MATCH-10 closed — Phase 76's last requirement.
+
+- **All 4 plans of Phase 76 are now executed.** The ROADMAP.md phase checkbox is deliberately
+  left `[ ]` (not `[x]`) pending UAT + security verification, per the established project
+  convention (see `feedback_executor_premature_phase_complete.md` in memory) — the
+  `roadmap.update-plan-progress` SDK call flipped it to `[x]` automatically and this was
+  manually reverted. Do not flip it to complete until `/gsd-verify-work` and a secure-phase
+  pass (`threats_open:0`) both succeed.
+
 ### Carried Forward
 
 - **Backend runs always-warm** on Cloud Run (`min-instances=1`, Scenario D, v3.5);
@@ -247,16 +286,26 @@ All three phases can be planned/executed in parallel (`config.json` `paralleliza
 
 ## Session Continuity
 
-Last session: 2026-08-01T20:54:46.228Z
-Stopped at: Completed 76-03-PLAN.md
+Last session: 2026-08-01T21:38:36.526Z
+Stopped at: Completed 76-04-PLAN.md
 Resume file: None
 
 ## Operator Next Steps
 
-- All 5 plans of Phase 75 are executed. Run `/gsd-verify-work` for Phase 75 (UAT) and a
-  secure-phase pass before marking the phase complete in ROADMAP.md.
+- Phase 75 is already verified (UAT 8/8, `threats_open: 0`, UI audit 18/24) and marked
+  complete in ROADMAP.md.
 
-- Phase 76 Plan 04 is next: the mobile edit-grid card stack (D-13) and the sticky bottom
-  action bar (D-15) — 76-03 deliberately left both out of scope.
+- **All 4 plans of Phase 76 are now executed.** Run `/gsd-verify-work` for Phase 76 (UAT,
+  including the manual 375px phone check called out in 76-04-PLAN.md's `<verification>`
+  section) and a secure-phase pass (`threats_open: 0`) before marking the phase complete in
+  ROADMAP.md.
+
+- **Pre-existing REQUIREMENTS.md bookkeeping gap, not introduced by this plan:** MATCH-07 is
+  still `[ ]`/"Pending" in REQUIREMENTS.md even though 76-02-SUMMARY.md's frontmatter claims
+  `requirements-completed: [MATCH-07, MATCH-08, MATCH-10]` — it looks like 76-02 never ran
+  `requirements mark-complete` for it (and its MATCH-10 claim there was premature — MATCH-10
+  actually needed this plan's mobile edit-grid work too, only now marked complete). 76-04's own
+  plan frontmatter only lists `requirements: [MATCH-10]`, so fixing MATCH-07's checkbox was out
+  of this plan's scope; flag it for `/gsd-verify-work` to confirm and correct.
 
 - Phase 77 remains independent and can be planned/executed at any time.

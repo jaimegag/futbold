@@ -82,9 +82,13 @@ are untouched.
   **no `min-width`** — the exact defect just fixed in `LeagueStandingsTable` — so it *squeezes*
   rather than scrolls. MATCH-10 forbids horizontal scroll in this section, so the card path resolves
   it; do NOT "fix" it by adding a min-width and calling it done.
-- **D-14:** **Delete `MatchEventTable`'s read-only branch** (`MatchEventTable.tsx:214-260`, the
-  3-column Type/Player/Minute viewer table). A new **`MatchEventTimeline.tsx` is the ONLY read
-  rendering**, shown to manager and viewer alike; `MatchEventTable` becomes manager-edit-only.
+- **D-14:** **Delete `MatchEventTable`'s read-only branch** — the 3-column Type/Player/Minute viewer
+  table. **Correct range is `MatchEventTable.tsx:214-255`**, verified by reading the file: the
+  `if (!canWrite) { ... }` block closes at **255**, and the manager grid's `return (` starts at
+  **257**. An earlier draft of this file said `214-260`; deleting through 260 would remove the
+  retained grid's opening `return (`, its wrapper `<div>`, and its empty-state paragraph.
+  A new **`MatchEventTimeline.tsx` is the ONLY read rendering**, shown to manager and viewer alike;
+  `MatchEventTable` becomes manager-edit-only.
   Avoids two read renderings that can drift — the duplicate-table problem Phase 75 plan 05 spent
   effort eliminating.
 - **D-15:** While editing on mobile, **"+ Add event" and "Save events" live in a sticky bottom
@@ -126,8 +130,11 @@ are untouched.
 - `frontend/src/features/match/MatchEventTable.tsx` — 457 lines. Read-only branch at **214-260**
   (delete per D-14); manager grid from ~262 (retain, restyle per D-13); `isOpponentGoal` derivation
   at **154**; own-goal/opponent-goal nulling at **43, 49**.
-- `frontend/src/features/match/MatchDetailPage.tsx:395-417` — the "Match Events" section that hosts
-  the toggle (D-08); note the description text at 413-415 already branches on `canWrite`.
+- `frontend/src/features/match/MatchDetailPage.tsx:395-407` — the "Match Events" section that hosts
+  the toggle (D-08). **Correction:** an earlier draft said the `canWrite` ternary at 413-415 belongs
+  to this section — it does not. That ternary is the **Player Stats** section's description text
+  (`PlayerStatsTable` renders at 417). The Match Events section has **no existing `canWrite` branch**
+  to imitate in place; the toggle's gating is new code.
 - `frontend/src/types/match.ts:50-65` — the `MatchEvent` shape (all fields the timeline can show).
 - `backend/src/main/java/com/futbold/match/MatchService.java:205-207` — the own-goal
   `null player_id` invariant behind D-11. **Do not design around attributing own goals.**

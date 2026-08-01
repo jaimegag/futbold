@@ -48,6 +48,19 @@
     letter-spacing: 0.02em;
   }
 
+  .approved-banner {
+    max-width: 1100px;
+    margin: 0 auto 24px;
+    background: #f0fdf4;
+    border: 1px solid #86efac;
+    color: #166534;
+    padding: 10px 16px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    text-align: center;
+  }
+
   .wrap { max-width: 1100px; margin: 0 auto; }
 
   section.compare { margin-bottom: 56px; }
@@ -70,8 +83,17 @@
     margin: 24px 0 8px;
   }
   h3.variant-label:first-of-type { margin-top: 0; }
+  h3.variant-label.rejected { color: #94a3b8; text-decoration: line-through; text-decoration-thickness: 1px; }
+  h3.variant-label.approved-label { color: #166534; }
   .cssval { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; color: var(--muted); background: #f1f5f9; padding: 1px 6px; border-radius: 4px; }
   .legend { font-size: 12px; color: var(--muted); margin: 0 0 12px; }
+  .status-tag {
+    display: inline-block; font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em;
+    padding: 2px 7px; border-radius: 999px; margin-left: 8px; vertical-align: middle;
+  }
+  .status-tag.approved { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
+  .status-tag.rejected { background: #f1f5f9; color: #64748b; border: 1px solid #e2e8f0; }
+  .rejected-block { opacity: 0.45; filter: grayscale(35%); }
 
   /* ---- Section shell (D-04): rounded-md radius-clipped white shell, NO maroon header bar ---- */
   .mock-page-section { margin-bottom: 20px; }
@@ -162,14 +184,28 @@
     font-size: 13px; color: var(--muted); line-height: 1.6;
   }
   .notes strong { color: var(--text); }
+  .notes.amendment { border-color: #86efac; background: #f0fdf4; color: #14532d; }
+  .notes.amendment strong { color: #166534; }
 </style>
 </head>
 <body>
   <div class="throwaway-banner">THROWAWAY SKETCH - not shipped; design contract only.</div>
+  <div class="approved-banner">APPROVED 2026-08-01 — this file has been updated post-review to render the
+    actual approved combination (custom football goal glyph + Variant A cards/substitution + Offset A). Rejected
+    variants below are dimmed and labelled REJECTED; they are kept for provenance only.</div>
 
-  <!-- Inline SVG symbol defs — no CDN, no icon font, no remote asset. Only lucide-react@0.575
-       confirmed glyph names used: Goal, CircleDot, Square, RectangleVertical, ArrowLeftRight, RefreshCw. -->
+  <!-- Inline SVG symbol defs — no CDN, no icon font, no remote asset. lucide-react@0.575 confirmed glyph names
+       used for cards/substitution: RectangleVertical, ArrowLeftRight, Square, RefreshCw, CircleDot, Goal (the
+       last two are shown only in the rejected D-03 comparison below). The GOAL glyph itself is a hand-drawn
+       custom SVG (D-03 amendment) — neither lucide `Goal` (reads as a pennant/flag) nor `CircleDot` (generic
+       circle) reads as a football, so the human was shown three replacements (lucide `Volleyball`, lucide
+       `Dribbble`, and this custom football outline) and chose the custom football. -->
   <svg style="position:absolute;width:0;height:0" aria-hidden="true">
+    <symbol id="i-football" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="12" cy="12" r="10"/>
+      <path d="M12 7.2 15.8 10l-1.45 4.5h-4.7L8.2 10z"/>
+      <path d="M12 7.2V2.6M15.8 10l4.3-1.5M14.35 14.5l2.8 3.6M9.65 14.5l-2.8 3.6M8.2 10 3.9 8.5"/>
+    </symbol>
     <symbol id="i-goal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
       <path d="M4 3v18"/><path d="M20 3v18"/><path d="M4 3h16"/><path d="M4 9h16"/><path d="M4 15h16"/><path d="M4 3 20 9"/><path d="M20 3 4 9"/>
     </symbol>
@@ -193,32 +229,32 @@
   <div class="wrap">
 
     <!-- ============================================================ -->
-    <!-- 1. TIMELINE - BASELINE                                       -->
+    <!-- 1. TIMELINE - BASELINE (APPROVED COMBINATION)                 -->
     <!-- ============================================================ -->
     <section class="compare">
-      <h2>Timeline - baseline</h2>
+      <h2>Timeline - baseline <span class="status-tag approved">Approved</span></h2>
       <p class="desc">The full fabricated event set (10 entries: goal-with-assist, goal-no-assist, guest-player
         goal, opponent goal, own goal, yellow card, red card, substitution, and 2 null-minute events) inside the
         D-04 shell — <span class="cssval">rounded-md</span> radius-clipped, 1px <span class="cssval">#e2e8f0</span>
         border, <span class="cssval">overflow: hidden</span>, white background, NO maroon header bar — under the
         plain "Match Events" h2 exactly as the page renders it today. Earliest-first (D-02). Rendered here in the
-        executor's recommended D-03 icon/tint pick (Variant A) and D-11 offset pick (Offset A) — see the two
-        sections below to make your own picks instead.</p>
+        <strong>human-approved combination</strong>: custom football goal glyph (amended D-03), Variant A
+        card/substitution glyphs + tints, and Offset A (24px / 0.55 opacity) for the playerless offset entries.</p>
 
       <div class="mock-page-section">
         <h2 class="mock-h2">Match Events</h2>
         <div class="timeline-shell">
-          <div class="event-row"><div class="minute-rail">12'</div><svg class="event-icon" style="color:#8b1c1c"><use href="#i-goal"></use></svg><div class="event-body"><div class="event-primary">Marco Ruiz</div><div class="event-sub">assist: Tom Vance</div></div></div>
-          <div class="event-row"><div class="minute-rail">27'</div><svg class="event-icon" style="color:#8b1c1c"><use href="#i-goal"></use></svg><div class="event-body"><div class="event-primary">Diego Fernandez</div></div></div>
-          <div class="event-row" style="opacity:0.55"><div class="minute-rail">34'</div><div class="event-offset-wrap" style="margin-left:24px"><svg class="event-icon" style="color:#8b1c1c"><use href="#i-goal"></use></svg><div class="event-body"><div class="event-primary">Opponent goal</div></div></div></div>
-          <div class="event-row"><div class="minute-rail">38'</div><svg class="event-icon" style="color:#8b1c1c"><use href="#i-goal"></use></svg><div class="event-body"><div class="event-primary">Alexander Castellanos-Rivera <span class="guest-tag">(guest)</span></div></div></div>
+          <div class="event-row"><div class="minute-rail">12'</div><svg class="event-icon" style="color:#8b1c1c"><use href="#i-football"></use></svg><div class="event-body"><div class="event-primary">Marco Ruiz</div><div class="event-sub">assist: Tom Vance</div></div></div>
+          <div class="event-row"><div class="minute-rail">27'</div><svg class="event-icon" style="color:#8b1c1c"><use href="#i-football"></use></svg><div class="event-body"><div class="event-primary">Diego Fernandez</div></div></div>
+          <div class="event-row" style="opacity:0.55"><div class="minute-rail">34'</div><div class="event-offset-wrap" style="margin-left:24px"><svg class="event-icon" style="color:#8b1c1c"><use href="#i-football"></use></svg><div class="event-body"><div class="event-primary">Opponent goal</div></div></div></div>
+          <div class="event-row"><div class="minute-rail">38'</div><svg class="event-icon" style="color:#8b1c1c"><use href="#i-football"></use></svg><div class="event-body"><div class="event-primary">Alexander Castellanos-Rivera <span class="guest-tag">(guest)</span></div></div></div>
           <div class="event-row"><div class="minute-rail">41'</div><svg class="event-icon" style="color:#0f172a"><use href="#i-arrowlr"></use></svg><div class="event-body"><div class="event-primary">Christopher Diaz &larr; Sebastian Ortiz</div></div></div>
-          <div class="event-row" style="opacity:0.55"><div class="minute-rail">52'</div><div class="event-offset-wrap" style="margin-left:24px"><svg class="event-icon" style="color:#8b1c1c"><use href="#i-goal"></use></svg><div class="event-body"><div class="event-primary">Own goal</div></div></div></div>
+          <div class="event-row" style="opacity:0.55"><div class="minute-rail">52'</div><div class="event-offset-wrap" style="margin-left:24px"><svg class="event-icon" style="color:#8b1c1c"><use href="#i-football"></use></svg><div class="event-body"><div class="event-primary">Own goal</div></div></div></div>
           <div class="event-row"><div class="minute-rail">60'</div><svg class="event-icon" style="color:#f59e0b"><use href="#i-rectvert"></use></svg><div class="event-body"><div class="event-primary">Andres Vela</div></div></div>
           <div class="event-row"><div class="minute-rail">71'</div><svg class="event-icon" style="color:#dc2626"><use href="#i-rectvert"></use></svg><div class="event-body"><div class="event-primary">Carlos Medina</div></div></div>
           <div class="divider-row">minute not recorded</div>
           <div class="event-row"><div class="minute-rail nomin">&ndash;'</div><svg class="event-icon" style="color:#f59e0b"><use href="#i-rectvert"></use></svg><div class="event-body"><div class="event-primary">Luca Moretti</div></div></div>
-          <div class="event-row"><div class="minute-rail nomin">&ndash;'</div><svg class="event-icon" style="color:#8b1c1c"><use href="#i-goal"></use></svg><div class="event-body"><div class="event-primary">Nico Alvarez</div></div></div>
+          <div class="event-row"><div class="minute-rail nomin">&ndash;'</div><svg class="event-icon" style="color:#8b1c1c"><use href="#i-football"></use></svg><div class="event-body"><div class="event-primary">Nico Alvarez</div></div></div>
         </div>
       </div>
 
@@ -233,20 +269,22 @@
     </section>
 
     <!-- ============================================================ -->
-    <!-- 2. D-03 - ICON AND TINT CANDIDATES                            -->
+    <!-- 2. D-03 - ICON AND TINT CANDIDATES (HISTORICAL COMPARISON)    -->
     <!-- ============================================================ -->
     <section class="compare">
       <h2>D-03 - icon and tint candidates</h2>
       <p class="desc">The identical 10-entry event set rendered twice with two different lucide glyph + colour-tint
         sets. Yellow cards use the amber family, red cards the red family, goals and substitutions stay
-        neutral/maroon-leaning in both. Name your pick by its printed label.</p>
+        neutral/maroon-leaning in both. <strong>This comparison is historical</strong> — see the amendment below
+        for what actually shipped in the approved baseline above.</p>
 
-      <h3 class="variant-label">Variant A — Filled / Saturated</h3>
+      <h3 class="variant-label">Variant A — Filled / Saturated <span class="status-tag approved">Cards + sub approved</span></h3>
       <p class="legend">
-        GOAL: <span class="cssval">Goal</span> &middot; <span class="cssval">#8b1c1c</span> &middot;
-        YELLOW_CARD: <span class="cssval">RectangleVertical</span> &middot; <span class="cssval">#f59e0b</span> &middot;
-        RED_CARD: <span class="cssval">RectangleVertical</span> &middot; <span class="cssval">#dc2626</span> &middot;
-        SUBSTITUTION: <span class="cssval">ArrowLeftRight</span> &middot; <span class="cssval">#0f172a</span>
+        GOAL: <span class="cssval">Goal</span> &middot; <span class="cssval">#8b1c1c</span>
+        <em>(superseded — see amendment below, this lucide icon was NOT chosen)</em> &middot;
+        YELLOW_CARD: <span class="cssval">RectangleVertical</span> &middot; <span class="cssval">#f59e0b</span> — <strong>APPROVED</strong> &middot;
+        RED_CARD: <span class="cssval">RectangleVertical</span> &middot; <span class="cssval">#dc2626</span> — <strong>APPROVED</strong> &middot;
+        SUBSTITUTION: <span class="cssval">ArrowLeftRight</span> &middot; <span class="cssval">#0f172a</span> — <strong>APPROVED</strong>
       </p>
       <div class="timeline-shell">
         <div class="event-row"><div class="minute-rail">12'</div><svg class="event-icon" style="color:#8b1c1c"><use href="#i-goal"></use></svg><div class="event-body"><div class="event-primary">Marco Ruiz</div><div class="event-sub">assist: Tom Vance</div></div></div>
@@ -262,14 +300,15 @@
         <div class="event-row"><div class="minute-rail nomin">&ndash;'</div><svg class="event-icon" style="color:#8b1c1c"><use href="#i-goal"></use></svg><div class="event-body"><div class="event-primary">Nico Alvarez</div></div></div>
       </div>
 
-      <h3 class="variant-label">Variant B — Line / Muted</h3>
+      <h3 class="variant-label rejected">Variant B — Line / Muted <span class="status-tag rejected">Rejected</span></h3>
       <p class="legend">
         GOAL: <span class="cssval">CircleDot</span> &middot; <span class="cssval">rgba(139,28,28,0.55)</span> &middot;
         YELLOW_CARD: <span class="cssval">Square</span> &middot; <span class="cssval">#fbbf24</span> &middot;
         RED_CARD: <span class="cssval">Square</span> &middot; <span class="cssval">#ef4444</span> &middot;
-        SUBSTITUTION: <span class="cssval">RefreshCw</span> &middot; <span class="cssval">#64748b</span>
+        SUBSTITUTION: <span class="cssval">RefreshCw</span> &middot; <span class="cssval">#64748b</span> —
+        <strong>not implemented</strong>
       </p>
-      <div class="timeline-shell">
+      <div class="timeline-shell rejected-block">
         <div class="event-row"><div class="minute-rail">12'</div><svg class="event-icon" style="color:rgba(139,28,28,0.55)"><use href="#i-circledot"></use></svg><div class="event-body"><div class="event-primary">Marco Ruiz</div><div class="event-sub">assist: Tom Vance</div></div></div>
         <div class="event-row"><div class="minute-rail">27'</div><svg class="event-icon" style="color:rgba(139,28,28,0.55)"><use href="#i-circledot"></use></svg><div class="event-body"><div class="event-primary">Diego Fernandez</div></div></div>
         <div class="event-row" style="opacity:0.55"><div class="minute-rail">34'</div><div class="event-offset-wrap" style="margin-left:24px"><svg class="event-icon" style="color:rgba(139,28,28,0.55)"><use href="#i-circledot"></use></svg><div class="event-body"><div class="event-primary">Opponent goal</div></div></div></div>
@@ -282,6 +321,23 @@
         <div class="event-row"><div class="minute-rail nomin">&ndash;'</div><svg class="event-icon" style="color:#fbbf24"><use href="#i-square"></use></svg><div class="event-body"><div class="event-primary">Luca Moretti</div></div></div>
         <div class="event-row"><div class="minute-rail nomin">&ndash;'</div><svg class="event-icon" style="color:rgba(139,28,28,0.55)"><use href="#i-circledot"></use></svg><div class="event-body"><div class="event-primary">Nico Alvarez</div></div></div>
       </div>
+
+      <h3 class="variant-label approved-label">D-03 AMENDMENT — approved custom football goal glyph <span class="status-tag approved">Approved</span></h3>
+      <p class="legend">Neither <span class="cssval">Goal</span> nor <span class="cssval">CircleDot</span> reads as
+        a football when actually rendered at 18px — lucide <span class="cssval">Goal</span> depicts a pennant flag
+        on a pole (reads as a checkpoint marker, not a ball) and <span class="cssval">CircleDot</span> is a
+        generic circle with no football association. The human was shown three replacement candidates — lucide
+        <span class="cssval">Volleyball</span>, lucide <span class="cssval">Dribbble</span>, and a custom
+        hand-drawn football outline — and chose the <strong>custom football SVG</strong> below. This is a
+        deliberate, scoped amendment to D-03 as written in <code>76-CONTEXT.md</code> ("lucide-react glyphs,
+        colour-coded by event type"): the goal glyph is now the single exception, one hand-drawn inline SVG living
+        beside the lucide imports for the other three event types. Stroke <span class="cssval">#8b1c1c</span>,
+        <span class="cssval">stroke-width: 2</span>, round caps/joins, <span class="cssval">fill: none</span>,
+        24&times;24 viewBox.</p>
+      <div class="timeline-shell" style="max-width:420px">
+        <div class="event-row"><div class="minute-rail">12'</div><svg class="event-icon" style="color:#8b1c1c"><use href="#i-football"></use></svg><div class="event-body"><div class="event-primary">Marco Ruiz</div><div class="event-sub">assist: Tom Vance</div></div></div>
+        <div class="event-row"><div class="minute-rail">38'</div><svg class="event-icon" style="color:#8b1c1c"><use href="#i-football"></use></svg><div class="event-body"><div class="event-primary">Alexander Castellanos-Rivera <span class="guest-tag">(guest)</span></div></div></div>
+      </div>
     </section>
 
     <!-- ============================================================ -->
@@ -292,9 +348,12 @@
       <p class="desc">The identical 10-entry event set rendered twice with two different indent depths and dim
         levels for the "Opponent goal" / "Own goal" entries — both permanently playerless
         (<span class="cssval">MatchService.java:205-207</span> rejects an own goal carrying a
-        <span class="cssval">player_id</span>), so no player name may ever appear on these rows in any variant.</p>
+        <span class="cssval">player_id</span>), so no player name may ever appear on these rows in any variant.
+        Both variants below use the pre-amendment lucide <span class="cssval">Goal</span> icon as originally
+        compared — the approved baseline section at the top of this file uses the amended football glyph
+        together with the approved Offset A depth.</p>
 
-      <h3 class="variant-label">Offset A — 24px indent / 0.55 opacity</h3>
+      <h3 class="variant-label approved-label">Offset A — 24px indent / 0.55 opacity <span class="status-tag approved">Approved</span></h3>
       <div class="timeline-shell">
         <div class="event-row"><div class="minute-rail">12'</div><svg class="event-icon" style="color:#8b1c1c"><use href="#i-goal"></use></svg><div class="event-body"><div class="event-primary">Marco Ruiz</div><div class="event-sub">assist: Tom Vance</div></div></div>
         <div class="event-row"><div class="minute-rail">27'</div><svg class="event-icon" style="color:#8b1c1c"><use href="#i-goal"></use></svg><div class="event-body"><div class="event-primary">Diego Fernandez</div></div></div>
@@ -309,8 +368,8 @@
         <div class="event-row"><div class="minute-rail nomin">&ndash;'</div><svg class="event-icon" style="color:#8b1c1c"><use href="#i-goal"></use></svg><div class="event-body"><div class="event-primary">Nico Alvarez</div></div></div>
       </div>
 
-      <h3 class="variant-label">Offset B — 40px indent / 0.35 opacity</h3>
-      <div class="timeline-shell">
+      <h3 class="variant-label rejected">Offset B — 40px indent / 0.35 opacity <span class="status-tag rejected">Rejected</span></h3>
+      <div class="timeline-shell rejected-block">
         <div class="event-row"><div class="minute-rail">12'</div><svg class="event-icon" style="color:#8b1c1c"><use href="#i-goal"></use></svg><div class="event-body"><div class="event-primary">Marco Ruiz</div><div class="event-sub">assist: Tom Vance</div></div></div>
         <div class="event-row"><div class="minute-rail">27'</div><svg class="event-icon" style="color:#8b1c1c"><use href="#i-goal"></use></svg><div class="event-body"><div class="event-primary">Diego Fernandez</div></div></div>
         <div class="event-row" style="opacity:0.35"><div class="minute-rail">34'</div><div class="event-offset-wrap" style="margin-left:40px"><svg class="event-icon" style="color:#8b1c1c"><use href="#i-goal"></use></svg><div class="event-body"><div class="event-primary">Opponent goal</div></div></div></div>
@@ -332,7 +391,8 @@
       <h2>D-06 / D-08 - the mode switch</h2>
       <p class="desc">The same section shown twice: first in timeline mode with a text button right-aligned on the
         "Match Events" h2 row, then in grid mode where "Edit events" has swapped to "Back to timeline" and the
-        timeline has been fully REPLACED by the existing 5-column edit grid — never side-by-side, never a dialog.</p>
+        timeline has been fully REPLACED by the existing 5-column edit grid — never side-by-side, never a dialog.
+        Uses the approved football goal glyph.</p>
 
       <h3 class="variant-label">Timeline mode</h3>
       <div class="mock-page-section">
@@ -341,9 +401,9 @@
           <button type="button" class="mode-btn">Edit events</button>
         </h2>
         <div class="timeline-shell">
-          <div class="event-row"><div class="minute-rail">12'</div><svg class="event-icon" style="color:#8b1c1c"><use href="#i-goal"></use></svg><div class="event-body"><div class="event-primary">Marco Ruiz</div><div class="event-sub">assist: Tom Vance</div></div></div>
-          <div class="event-row"><div class="minute-rail">27'</div><svg class="event-icon" style="color:#8b1c1c"><use href="#i-goal"></use></svg><div class="event-body"><div class="event-primary">Diego Fernandez</div></div></div>
-          <div class="event-row" style="opacity:0.55"><div class="minute-rail">34'</div><div class="event-offset-wrap" style="margin-left:24px"><svg class="event-icon" style="color:#8b1c1c"><use href="#i-goal"></use></svg><div class="event-body"><div class="event-primary">Opponent goal</div></div></div></div>
+          <div class="event-row"><div class="minute-rail">12'</div><svg class="event-icon" style="color:#8b1c1c"><use href="#i-football"></use></svg><div class="event-body"><div class="event-primary">Marco Ruiz</div><div class="event-sub">assist: Tom Vance</div></div></div>
+          <div class="event-row"><div class="minute-rail">27'</div><svg class="event-icon" style="color:#8b1c1c"><use href="#i-football"></use></svg><div class="event-body"><div class="event-primary">Diego Fernandez</div></div></div>
+          <div class="event-row" style="opacity:0.55"><div class="minute-rail">34'</div><div class="event-offset-wrap" style="margin-left:24px"><svg class="event-icon" style="color:#8b1c1c"><use href="#i-football"></use></svg><div class="event-body"><div class="event-primary">Opponent goal</div></div></div></div>
         </div>
       </div>
 
@@ -395,12 +455,25 @@
 
   </div>
 
+  <div class="notes amendment">
+    <strong>Amendment record (post-approval, 2026-08-01):</strong> D-03 is amended — the GOAL glyph is a
+    hand-drawn custom SVG (stroke <code>#8b1c1c</code>), not a lucide icon, because neither <code>Goal</code>
+    (reads as a pennant flag) nor <code>CircleDot</code> (generic circle) reads as a football at 18px. Lucide
+    <code>Volleyball</code> and <code>Dribbble</code> were also shown and rejected. Cards and substitution keep
+    lucide glyphs unchanged from Variant A (<code>RectangleVertical</code> amber/red, <code>ArrowLeftRight</code>
+    slate). D-11 is decided as Offset A (24px / 0.55 opacity) — Offset B rejected. The "Timeline - baseline"
+    section at the top of this file renders the actual approved combination; the D-03 and D-11 comparison
+    sections below it are kept for provenance and are clearly labelled Approved/Rejected so neither is mistaken
+    for the shipped contract.
+  </div>
+
   <div class="notes">
-    <strong>What this sketch resolves:</strong> D-03 (event glyph + tint set) and D-11 (opponent/own-goal offset
-    indent + dim level) — the two genuinely open questions this MATCH-11 gate exists to close. Everything else
-    rendered here (D-01 single column, D-02 earliest-first, D-04 shell, D-05 default-mode-always, D-06/D-08 mode
-    switch, D-09 inline substitution pair, D-10 assist sub-line, D-12 null-minute divider) is already locked by
-    <code>76-CONTEXT.md</code> and shown here only so the human can see it before it ships — not reopened.
+    <strong>What this sketch resolves:</strong> D-03 (event glyph + tint set, amended for the goal glyph) and
+    D-11 (opponent/own-goal offset indent + dim level) — the two genuinely open questions this MATCH-11 gate
+    exists to close. Everything else rendered here (D-01 single column, D-02 earliest-first, D-04 shell, D-05
+    default-mode-always, D-06/D-08 mode switch, D-09 inline substitution pair, D-10 assist sub-line, D-12
+    null-minute divider) is already locked by <code>76-CONTEXT.md</code> and shown here only so the human can see
+    it before it ships — not reopened.
     <br /><br />
     Every player, opponent and tournament name in this file is fabricated. See <code>timeline-mobile.html</code>
     for the 375px stress test (D-09 worst-case names, guest-name wrap), the D-13 edit-grid card-stack, and the

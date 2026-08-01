@@ -38,6 +38,18 @@
     font-weight: 700;
     text-align: center;
   }
+  .approved-banner {
+    max-width: 980px;
+    margin: 0 auto 24px;
+    background: #f0fdf4;
+    border: 1px solid #86efac;
+    color: #166534;
+    padding: 10px 16px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    text-align: center;
+  }
   .wrap { max-width: 980px; margin: 0 auto; }
 
   section.compare { margin-bottom: 52px; }
@@ -129,8 +141,16 @@
 </head>
 <body>
   <div class="throwaway-banner">THROWAWAY SKETCH - not shipped; design contract only.</div>
+  <div class="approved-banner">APPROVED 2026-08-01 — updated post-review to use the approved custom football
+    goal glyph (D-03 amendment) in place of the originally-sketched lucide <code>Goal</code> icon; Offset A and
+    the Variant A card/tint choices were already the sketched defaults here and are unchanged.</div>
 
   <svg style="position:absolute;width:0;height:0" aria-hidden="true">
+    <symbol id="i-football" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="12" cy="12" r="10"/>
+      <path d="M12 7.2 15.8 10l-1.45 4.5h-4.7L8.2 10z"/>
+      <path d="M12 7.2V2.6M15.8 10l4.3-1.5M14.35 14.5l2.8 3.6M9.65 14.5l-2.8 3.6M8.2 10 3.9 8.5"/>
+    </symbol>
     <symbol id="i-goal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
       <path d="M4 3v18"/><path d="M20 3v18"/><path d="M4 3h16"/><path d="M4 9h16"/><path d="M4 15h16"/><path d="M4 3 20 9"/><path d="M20 3 4 9"/>
     </symbol>
@@ -149,12 +169,12 @@
     <!-- ============================================================ -->
     <section class="compare">
       <h2>Timeline at 375px</h2>
-      <p class="desc">The same 10-entry fabricated event set at a 375px frame width, in the executor's recommended
-        D-03/D-11 variant (Variant A icons, Offset A 24px/0.55). The substitution entry uses two 15-16 character
-        fabricated names ("Christopher Diaz" = 16 chars, "Sebastian Ortiz" = 15 chars) inline on one line — it must
-        not wrap awkwardly or truncate. The guest-goal entry uses a deliberately over-long 29-character fabricated
-        name ("Alexander Castellanos-Rivera") that WRAPS onto a second line rather than truncating with an
-        ellipsis. Nothing in this section scrolls horizontally.</p>
+      <p class="desc">The same 10-entry fabricated event set at a 375px frame width, in the <strong>approved</strong>
+        combination (custom football goal glyph, Variant A card/substitution icons, Offset A 24px/0.55). The
+        substitution entry uses two 15-16 character fabricated names ("Christopher Diaz" = 16 chars, "Sebastian
+        Ortiz" = 15 chars) inline on one line — it must not wrap awkwardly or truncate. The guest-goal entry uses
+        a deliberately over-long 29-character fabricated name ("Alexander Castellanos-Rivera") that WRAPS onto a
+        second line rather than truncating with an ellipsis. Nothing in this section scrolls horizontally.</p>
 
       <div class="layout">
         <div class="frame-col">
@@ -164,17 +184,17 @@
             <div class="phone-inner">
               <div class="page-title-mini">Match Events</div>
               <div class="timeline-shell">
-                <div class="event-row"><div class="minute-rail">12'</div><svg class="event-icon" style="color:#8b1c1c"><use href="#i-goal"></use></svg><div class="event-body"><div class="event-primary">Marco Ruiz</div><div class="event-sub">assist: Tom Vance</div></div></div>
-                <div class="event-row"><div class="minute-rail">27'</div><svg class="event-icon" style="color:#8b1c1c"><use href="#i-goal"></use></svg><div class="event-body"><div class="event-primary">Diego Fernandez</div></div></div>
-                <div class="event-row" style="opacity:0.55"><div class="minute-rail">34'</div><div class="event-offset-wrap" style="margin-left:24px"><svg class="event-icon" style="color:#8b1c1c"><use href="#i-goal"></use></svg><div class="event-body"><div class="event-primary">Opponent goal</div></div></div></div>
-                <div class="event-row"><div class="minute-rail">38'</div><svg class="event-icon" style="color:#8b1c1c"><use href="#i-goal"></use></svg><div class="event-body"><div class="event-primary">Alexander Castellanos-Rivera <span class="guest-tag">(guest)</span></div></div></div>
+                <div class="event-row"><div class="minute-rail">12'</div><svg class="event-icon" style="color:#8b1c1c"><use href="#i-football"></use></svg><div class="event-body"><div class="event-primary">Marco Ruiz</div><div class="event-sub">assist: Tom Vance</div></div></div>
+                <div class="event-row"><div class="minute-rail">27'</div><svg class="event-icon" style="color:#8b1c1c"><use href="#i-football"></use></svg><div class="event-body"><div class="event-primary">Diego Fernandez</div></div></div>
+                <div class="event-row" style="opacity:0.55"><div class="minute-rail">34'</div><div class="event-offset-wrap" style="margin-left:24px"><svg class="event-icon" style="color:#8b1c1c"><use href="#i-football"></use></svg><div class="event-body"><div class="event-primary">Opponent goal</div></div></div></div>
+                <div class="event-row"><div class="minute-rail">38'</div><svg class="event-icon" style="color:#8b1c1c"><use href="#i-football"></use></svg><div class="event-body"><div class="event-primary">Alexander Castellanos-Rivera <span class="guest-tag">(guest)</span></div></div></div>
                 <div class="event-row"><div class="minute-rail">41'</div><svg class="event-icon" style="color:#0f172a"><use href="#i-arrowlr"></use></svg><div class="event-body"><div class="event-primary">Christopher Diaz &larr; Sebastian Ortiz</div></div></div>
-                <div class="event-row" style="opacity:0.55"><div class="minute-rail">52'</div><div class="event-offset-wrap" style="margin-left:24px"><svg class="event-icon" style="color:#8b1c1c"><use href="#i-goal"></use></svg><div class="event-body"><div class="event-primary">Own goal</div></div></div></div>
+                <div class="event-row" style="opacity:0.55"><div class="minute-rail">52'</div><div class="event-offset-wrap" style="margin-left:24px"><svg class="event-icon" style="color:#8b1c1c"><use href="#i-football"></use></svg><div class="event-body"><div class="event-primary">Own goal</div></div></div></div>
                 <div class="event-row"><div class="minute-rail">60'</div><svg class="event-icon" style="color:#f59e0b"><use href="#i-rectvert"></use></svg><div class="event-body"><div class="event-primary">Andres Vela</div></div></div>
                 <div class="event-row"><div class="minute-rail">71'</div><svg class="event-icon" style="color:#dc2626"><use href="#i-rectvert"></use></svg><div class="event-body"><div class="event-primary">Carlos Medina</div></div></div>
                 <div class="divider-row">minute not recorded</div>
                 <div class="event-row"><div class="minute-rail nomin">&ndash;'</div><svg class="event-icon" style="color:#f59e0b"><use href="#i-rectvert"></use></svg><div class="event-body"><div class="event-primary">Luca Moretti</div></div></div>
-                <div class="event-row"><div class="minute-rail nomin">&ndash;'</div><svg class="event-icon" style="color:#8b1c1c"><use href="#i-goal"></use></svg><div class="event-body"><div class="event-primary">Nico Alvarez</div></div></div>
+                <div class="event-row"><div class="minute-rail nomin">&ndash;'</div><svg class="event-icon" style="color:#8b1c1c"><use href="#i-football"></use></svg><div class="event-body"><div class="event-primary">Nico Alvarez</div></div></div>
               </div>
               <p class="no-hscroll-note">No <span class="cssval">overflow-x</span> anywhere in this shell — the
                 substitution line holds on one line; the guest name wraps to a second line, never an ellipsis.</p>

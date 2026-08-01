@@ -1,0 +1,411 @@
+<!doctype html>
+<!-- THROWAWAY SKETCH - not shipped; design contract only. -->
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Match Events Timeline Sketch — Desktop</title>
+<style>
+  :root {
+    --maroon-base: #450a0a;
+    --maroon-light: #8b1c1c;
+    --platinum: #b8b8c8;
+
+    --bg: #f8fafc;
+    --surface: #ffffff;
+    --text: #0f172a;
+    --muted: #64748b;
+    --border: #e2e8f0;
+    --border-strong: #cbd5e1;
+
+    --amber: #f59e0b;
+    --amber-soft: #fbbf24;
+    --red: #dc2626;
+    --red-soft: #ef4444;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    margin: 0;
+    padding: 32px 24px 100px;
+  }
+
+  .throwaway-banner {
+    max-width: 1100px;
+    margin: 0 auto 28px;
+    background: #fffbeb;
+    border: 1px solid #fcd34d;
+    color: #78350f;
+    padding: 10px 16px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 700;
+    text-align: center;
+    letter-spacing: 0.02em;
+  }
+
+  .wrap { max-width: 1100px; margin: 0 auto; }
+
+  section.compare { margin-bottom: 56px; }
+  section.compare h2 {
+    font-size: 20px;
+    font-weight: 800;
+    margin: 0 0 4px;
+    padding-bottom: 6px;
+    border-bottom: 3px solid var(--maroon-light);
+    display: inline-block;
+  }
+  section.compare > p.desc { font-size: 13px; color: var(--muted); margin: 10px 0 16px; max-width: 860px; }
+
+  h3.variant-label {
+    font-size: 13px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--maroon-light);
+    margin: 24px 0 8px;
+  }
+  h3.variant-label:first-of-type { margin-top: 0; }
+  .cssval { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; color: var(--muted); background: #f1f5f9; padding: 1px 6px; border-radius: 4px; }
+  .legend { font-size: 12px; color: var(--muted); margin: 0 0 12px; }
+
+  /* ---- Section shell (D-04): rounded-md radius-clipped white shell, NO maroon header bar ---- */
+  .mock-page-section { margin-bottom: 20px; }
+  .mock-h2 { font-size: 18px; font-weight: 700; margin: 0 0 12px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .timeline-shell {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    overflow: hidden;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+  }
+  .timeline-shell.empty-shell { padding: 20px 16px; }
+  .empty-copy { font-size: 14px; color: var(--muted); margin: 0; }
+
+  .event-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 11px 16px;
+    border-bottom: 1px solid var(--border);
+  }
+  .event-row:last-child { border-bottom: none; }
+
+  .minute-rail {
+    width: 32px;
+    flex-shrink: 0;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+    font-weight: 700;
+    font-size: 13px;
+    color: var(--text);
+    padding-top: 2px;
+  }
+  .minute-rail.nomin { color: #94a3b8; font-weight: 600; }
+
+  .event-icon { width: 18px; height: 18px; flex-shrink: 0; margin-top: 2px; }
+
+  .event-offset-wrap { display: flex; gap: 12px; align-items: flex-start; }
+
+  .event-body { flex: 1; min-width: 0; }
+  .event-primary { font-size: 14px; font-weight: 600; color: var(--text); }
+  .event-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .guest-tag { font-style: italic; color: var(--muted); font-weight: 400; }
+
+  .divider-row {
+    padding: 7px 16px;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: #94a3b8;
+    text-align: center;
+    background: #f8fafc;
+    border-bottom: 1px solid var(--border);
+    border-top: 1px solid var(--border);
+  }
+
+  /* ---- Mode switch mock ---- */
+  .mode-btn {
+    border: 1px solid var(--border-strong);
+    background: var(--surface);
+    border-radius: 6px;
+    padding: 5px 12px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text);
+    cursor: default;
+  }
+
+  .grid-mock table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .grid-mock thead th { text-align: left; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.03em; color: var(--muted); padding: 8px 12px; border-bottom: 1px solid var(--border); }
+  .grid-mock tbody td { padding: 8px 12px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  .grid-mock tbody tr:last-child td { border-bottom: none; }
+  .mock-select, .mock-input {
+    border: 1px solid var(--border-strong);
+    border-radius: 5px;
+    padding: 4px 8px;
+    font-size: 12px;
+    background: var(--surface);
+    color: var(--text);
+    width: 100%;
+  }
+  .mock-remove { color: var(--muted); border: none; background: none; font-size: 15px; cursor: default; padding: 2px 6px; }
+  .mock-checkbox-row { display: flex; align-items: center; gap: 6px; font-size: 12px; margin-bottom: 4px; }
+
+  .notes {
+    max-width: 1100px; margin: 40px auto 0; background: var(--surface);
+    border: 1px dashed var(--border-strong); border-radius: 10px; padding: 16px 20px;
+    font-size: 13px; color: var(--muted); line-height: 1.6;
+  }
+  .notes strong { color: var(--text); }
+</style>
+</head>
+<body>
+  <div class="throwaway-banner">THROWAWAY SKETCH - not shipped; design contract only.</div>
+
+  <!-- Inline SVG symbol defs — no CDN, no icon font, no remote asset. Only lucide-react@0.575
+       confirmed glyph names used: Goal, CircleDot, Square, RectangleVertical, ArrowLeftRight, RefreshCw. -->
+  <svg style="position:absolute;width:0;height:0" aria-hidden="true">
+    <symbol id="i-goal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M4 3v18"/><path d="M20 3v18"/><path d="M4 3h16"/><path d="M4 9h16"/><path d="M4 15h16"/><path d="M4 3 20 9"/><path d="M20 3 4 9"/>
+    </symbol>
+    <symbol id="i-circledot" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="1.3" fill="currentColor" stroke="none"/>
+    </symbol>
+    <symbol id="i-square" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="3.5" y="3.5" width="17" height="17" rx="2"/>
+    </symbol>
+    <symbol id="i-rectvert" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="6" y="2" width="12" height="20" rx="2"/>
+    </symbol>
+    <symbol id="i-arrowlr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="m16 3 4 4-4 4"/><path d="M20 7H4"/><path d="m8 21-4-4 4-4"/><path d="M4 17h16"/>
+    </symbol>
+    <symbol id="i-refreshcw" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M3 12a9 9 0 0 1 15.5-6.36L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15.5 6.36L3 16"/><path d="M8 16H3v5"/>
+    </symbol>
+  </svg>
+
+  <div class="wrap">
+
+    <!-- ============================================================ -->
+    <!-- 1. TIMELINE - BASELINE                                       -->
+    <!-- ============================================================ -->
+    <section class="compare">
+      <h2>Timeline - baseline</h2>
+      <p class="desc">The full fabricated event set (10 entries: goal-with-assist, goal-no-assist, guest-player
+        goal, opponent goal, own goal, yellow card, red card, substitution, and 2 null-minute events) inside the
+        D-04 shell — <span class="cssval">rounded-md</span> radius-clipped, 1px <span class="cssval">#e2e8f0</span>
+        border, <span class="cssval">overflow: hidden</span>, white background, NO maroon header bar — under the
+        plain "Match Events" h2 exactly as the page renders it today. Earliest-first (D-02). Rendered here in the
+        executor's recommended D-03 icon/tint pick (Variant A) and D-11 offset pick (Offset A) — see the two
+        sections below to make your own picks instead.</p>
+
+      <div class="mock-page-section">
+        <h2 class="mock-h2">Match Events</h2>
+        <div class="timeline-shell">
+          <div class="event-row"><div class="minute-rail">12'</div><svg class="event-icon" style="color:#8b1c1c"><use href="#i-goal"></use></svg><div class="event-body"><div class="event-primary">Marco Ruiz</div><div class="event-sub">assist: Tom Vance</div></div></div>
+          <div class="event-row"><div class="minute-rail">27'</div><svg class="event-icon" style="color:#8b1c1c"><use href="#i-goal"></use></svg><div class="event-body"><div class="event-primary">Diego Fernandez</div></div></div>
+          <div class="event-row" style="opacity:0.55"><div class="minute-rail">34'</div><div class="event-offset-wrap" style="margin-left:24px"><svg class="event-icon" style="color:#8b1c1c"><use href="#i-goal"></use></svg><div class="event-body"><div class="event-primary">Opponent goal</div></div></div></div>
+          <div class="event-row"><div class="minute-rail">38'</div><svg class="event-icon" style="color:#8b1c1c"><use href="#i-goal"></use></svg><div class="event-body"><div class="event-primary">Alexander Castellanos-Rivera <span class="guest-tag">(guest)</span></div></div></div>
+          <div class="event-row"><div class="minute-rail">41'</div><svg class="event-icon" style="color:#0f172a"><use href="#i-arrowlr"></use></svg><div class="event-body"><div class="event-primary">Christopher Diaz &larr; Sebastian Ortiz</div></div></div>
+          <div class="event-row" style="opacity:0.55"><div class="minute-rail">52'</div><div class="event-offset-wrap" style="margin-left:24px"><svg class="event-icon" style="color:#8b1c1c"><use href="#i-goal"></use></svg><div class="event-body"><div class="event-primary">Own goal</div></div></div></div>
+          <div class="event-row"><div class="minute-rail">60'</div><svg class="event-icon" style="color:#f59e0b"><use href="#i-rectvert"></use></svg><div class="event-body"><div class="event-primary">Andres Vela</div></div></div>
+          <div class="event-row"><div class="minute-rail">71'</div><svg class="event-icon" style="color:#dc2626"><use href="#i-rectvert"></use></svg><div class="event-body"><div class="event-primary">Carlos Medina</div></div></div>
+          <div class="divider-row">minute not recorded</div>
+          <div class="event-row"><div class="minute-rail nomin">&ndash;'</div><svg class="event-icon" style="color:#f59e0b"><use href="#i-rectvert"></use></svg><div class="event-body"><div class="event-primary">Luca Moretti</div></div></div>
+          <div class="event-row"><div class="minute-rail nomin">&ndash;'</div><svg class="event-icon" style="color:#8b1c1c"><use href="#i-goal"></use></svg><div class="event-body"><div class="event-primary">Nico Alvarez</div></div></div>
+        </div>
+      </div>
+
+      <h3 class="variant-label">Timeline - zero events</h3>
+      <p class="legend">D-05 requires the timeline to render for a manager with no events at all — same shell, same h2, no separate empty/non-empty code path beyond an early return.</p>
+      <div class="mock-page-section" style="max-width:520px">
+        <h2 class="mock-h2">Match Events</h2>
+        <div class="timeline-shell empty-shell">
+          <p class="empty-copy">No events recorded yet.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- 2. D-03 - ICON AND TINT CANDIDATES                            -->
+    <!-- ============================================================ -->
+    <section class="compare">
+      <h2>D-03 - icon and tint candidates</h2>
+      <p class="desc">The identical 10-entry event set rendered twice with two different lucide glyph + colour-tint
+        sets. Yellow cards use the amber family, red cards the red family, goals and substitutions stay
+        neutral/maroon-leaning in both. Name your pick by its printed label.</p>
+
+      <h3 class="variant-label">Variant A — Filled / Saturated</h3>
+      <p class="legend">
+        GOAL: <span class="cssval">Goal</span> &middot; <span class="cssval">#8b1c1c</span> &middot;
+        YELLOW_CARD: <span class="cssval">RectangleVertical</span> &middot; <span class="cssval">#f59e0b</span> &middot;
+        RED_CARD: <span class="cssval">RectangleVertical</span> &middot; <span class="cssval">#dc2626</span> &middot;
+        SUBSTITUTION: <span class="cssval">ArrowLeftRight</span> &middot; <span class="cssval">#0f172a</span>
+      </p>
+      <div class="timeline-shell">
+        <div class="event-row"><div class="minute-rail">12'</div><svg class="event-icon" style="color:#8b1c1c"><use href="#i-goal"></use></svg><div class="event-body"><div class="event-primary">Marco Ruiz</div><div class="event-sub">assist: Tom Vance</div></div></div>
+        <div class="event-row"><div class="minute-rail">27'</div><svg class="event-icon" style="color:#8b1c1c"><use href="#i-goal"></use></svg><div class="event-body"><div class="event-primary">Diego Fernandez</div></div></div>
+        <div class="event-row" style="opacity:0.55"><div class="minute-rail">34'</div><div class="event-offset-wrap" style="margin-left:24px"><svg class="event-icon" style="color:#8b1c1c"><use href="#i-goal"></use></svg><div class="event-body"><div class="event-primary">Opponent goal</div></div></div></div>
+        <div class="event-row"><div class="minute-rail">38'</div><svg class="event-icon" style="color:#8b1c1c"><use href="#i-goal"></use></svg><div class="event-body"><div class="event-primary">Alexander Castellanos-Rivera <span class="guest-tag">(guest)</span></div></div></div>
+        <div class="event-row"><div class="minute-rail">41'</div><svg class="event-icon" style="color:#0f172a"><use href="#i-arrowlr"></use></svg><div class="event-body"><div class="event-primary">Christopher Diaz &larr; Sebastian Ortiz</div></div></div>
+        <div class="event-row" style="opacity:0.55"><div class="minute-rail">52'</div><div class="event-offset-wrap" style="margin-left:24px"><svg class="event-icon" style="color:#8b1c1c"><use href="#i-goal"></use></svg><div class="event-body"><div class="event-primary">Own goal</div></div></div></div>
+        <div class="event-row"><div class="minute-rail">60'</div><svg class="event-icon" style="color:#f59e0b"><use href="#i-rectvert"></use></svg><div class="event-body"><div class="event-primary">Andres Vela</div></div></div>
+        <div class="event-row"><div class="minute-rail">71'</div><svg class="event-icon" style="color:#dc2626"><use href="#i-rectvert"></use></svg><div class="event-body"><div class="event-primary">Carlos Medina</div></div></div>
+        <div class="divider-row">minute not recorded</div>
+        <div class="event-row"><div class="minute-rail nomin">&ndash;'</div><svg class="event-icon" style="color:#f59e0b"><use href="#i-rectvert"></use></svg><div class="event-body"><div class="event-primary">Luca Moretti</div></div></div>
+        <div class="event-row"><div class="minute-rail nomin">&ndash;'</div><svg class="event-icon" style="color:#8b1c1c"><use href="#i-goal"></use></svg><div class="event-body"><div class="event-primary">Nico Alvarez</div></div></div>
+      </div>
+
+      <h3 class="variant-label">Variant B — Line / Muted</h3>
+      <p class="legend">
+        GOAL: <span class="cssval">CircleDot</span> &middot; <span class="cssval">rgba(139,28,28,0.55)</span> &middot;
+        YELLOW_CARD: <span class="cssval">Square</span> &middot; <span class="cssval">#fbbf24</span> &middot;
+        RED_CARD: <span class="cssval">Square</span> &middot; <span class="cssval">#ef4444</span> &middot;
+        SUBSTITUTION: <span class="cssval">RefreshCw</span> &middot; <span class="cssval">#64748b</span>
+      </p>
+      <div class="timeline-shell">
+        <div class="event-row"><div class="minute-rail">12'</div><svg class="event-icon" style="color:rgba(139,28,28,0.55)"><use href="#i-circledot"></use></svg><div class="event-body"><div class="event-primary">Marco Ruiz</div><div class="event-sub">assist: Tom Vance</div></div></div>
+        <div class="event-row"><div class="minute-rail">27'</div><svg class="event-icon" style="color:rgba(139,28,28,0.55)"><use href="#i-circledot"></use></svg><div class="event-body"><div class="event-primary">Diego Fernandez</div></div></div>
+        <div class="event-row" style="opacity:0.55"><div class="minute-rail">34'</div><div class="event-offset-wrap" style="margin-left:24px"><svg class="event-icon" style="color:rgba(139,28,28,0.55)"><use href="#i-circledot"></use></svg><div class="event-body"><div class="event-primary">Opponent goal</div></div></div></div>
+        <div class="event-row"><div class="minute-rail">38'</div><svg class="event-icon" style="color:rgba(139,28,28,0.55)"><use href="#i-circledot"></use></svg><div class="event-body"><div class="event-primary">Alexander Castellanos-Rivera <span class="guest-tag">(guest)</span></div></div></div>
+        <div class="event-row"><div class="minute-rail">41'</div><svg class="event-icon" style="color:#64748b"><use href="#i-refreshcw"></use></svg><div class="event-body"><div class="event-primary">Christopher Diaz &larr; Sebastian Ortiz</div></div></div>
+        <div class="event-row" style="opacity:0.55"><div class="minute-rail">52'</div><div class="event-offset-wrap" style="margin-left:24px"><svg class="event-icon" style="color:rgba(139,28,28,0.55)"><use href="#i-circledot"></use></svg><div class="event-body"><div class="event-primary">Own goal</div></div></div></div>
+        <div class="event-row"><div class="minute-rail">60'</div><svg class="event-icon" style="color:#fbbf24"><use href="#i-square"></use></svg><div class="event-body"><div class="event-primary">Andres Vela</div></div></div>
+        <div class="event-row"><div class="minute-rail">71'</div><svg class="event-icon" style="color:#ef4444"><use href="#i-square"></use></svg><div class="event-body"><div class="event-primary">Carlos Medina</div></div></div>
+        <div class="divider-row">minute not recorded</div>
+        <div class="event-row"><div class="minute-rail nomin">&ndash;'</div><svg class="event-icon" style="color:#fbbf24"><use href="#i-square"></use></svg><div class="event-body"><div class="event-primary">Luca Moretti</div></div></div>
+        <div class="event-row"><div class="minute-rail nomin">&ndash;'</div><svg class="event-icon" style="color:rgba(139,28,28,0.55)"><use href="#i-circledot"></use></svg><div class="event-body"><div class="event-primary">Nico Alvarez</div></div></div>
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- 3. D-11 - OPPONENT / OWN GOAL OFFSET CANDIDATES               -->
+    <!-- ============================================================ -->
+    <section class="compare">
+      <h2>D-11 - opponent / own goal offset candidates</h2>
+      <p class="desc">The identical 10-entry event set rendered twice with two different indent depths and dim
+        levels for the "Opponent goal" / "Own goal" entries — both permanently playerless
+        (<span class="cssval">MatchService.java:205-207</span> rejects an own goal carrying a
+        <span class="cssval">player_id</span>), so no player name may ever appear on these rows in any variant.</p>
+
+      <h3 class="variant-label">Offset A — 24px indent / 0.55 opacity</h3>
+      <div class="timeline-shell">
+        <div class="event-row"><div class="minute-rail">12'</div><svg class="event-icon" style="color:#8b1c1c"><use href="#i-goal"></use></svg><div class="event-body"><div class="event-primary">Marco Ruiz</div><div class="event-sub">assist: Tom Vance</div></div></div>
+        <div class="event-row"><div class="minute-rail">27'</div><svg class="event-icon" style="color:#8b1c1c"><use href="#i-goal"></use></svg><div class="event-body"><div class="event-primary">Diego Fernandez</div></div></div>
+        <div class="event-row" style="opacity:0.55"><div class="minute-rail">34'</div><div class="event-offset-wrap" style="margin-left:24px"><svg class="event-icon" style="color:#8b1c1c"><use href="#i-goal"></use></svg><div class="event-body"><div class="event-primary">Opponent goal</div></div></div></div>
+        <div class="event-row"><div class="minute-rail">38'</div><svg class="event-icon" style="color:#8b1c1c"><use href="#i-goal"></use></svg><div class="event-body"><div class="event-primary">Alexander Castellanos-Rivera <span class="guest-tag">(guest)</span></div></div></div>
+        <div class="event-row"><div class="minute-rail">41'</div><svg class="event-icon" style="color:#0f172a"><use href="#i-arrowlr"></use></svg><div class="event-body"><div class="event-primary">Christopher Diaz &larr; Sebastian Ortiz</div></div></div>
+        <div class="event-row" style="opacity:0.55"><div class="minute-rail">52'</div><div class="event-offset-wrap" style="margin-left:24px"><svg class="event-icon" style="color:#8b1c1c"><use href="#i-goal"></use></svg><div class="event-body"><div class="event-primary">Own goal</div></div></div></div>
+        <div class="event-row"><div class="minute-rail">60'</div><svg class="event-icon" style="color:#f59e0b"><use href="#i-rectvert"></use></svg><div class="event-body"><div class="event-primary">Andres Vela</div></div></div>
+        <div class="event-row"><div class="minute-rail">71'</div><svg class="event-icon" style="color:#dc2626"><use href="#i-rectvert"></use></svg><div class="event-body"><div class="event-primary">Carlos Medina</div></div></div>
+        <div class="divider-row">minute not recorded</div>
+        <div class="event-row"><div class="minute-rail nomin">&ndash;'</div><svg class="event-icon" style="color:#f59e0b"><use href="#i-rectvert"></use></svg><div class="event-body"><div class="event-primary">Luca Moretti</div></div></div>
+        <div class="event-row"><div class="minute-rail nomin">&ndash;'</div><svg class="event-icon" style="color:#8b1c1c"><use href="#i-goal"></use></svg><div class="event-body"><div class="event-primary">Nico Alvarez</div></div></div>
+      </div>
+
+      <h3 class="variant-label">Offset B — 40px indent / 0.35 opacity</h3>
+      <div class="timeline-shell">
+        <div class="event-row"><div class="minute-rail">12'</div><svg class="event-icon" style="color:#8b1c1c"><use href="#i-goal"></use></svg><div class="event-body"><div class="event-primary">Marco Ruiz</div><div class="event-sub">assist: Tom Vance</div></div></div>
+        <div class="event-row"><div class="minute-rail">27'</div><svg class="event-icon" style="color:#8b1c1c"><use href="#i-goal"></use></svg><div class="event-body"><div class="event-primary">Diego Fernandez</div></div></div>
+        <div class="event-row" style="opacity:0.35"><div class="minute-rail">34'</div><div class="event-offset-wrap" style="margin-left:40px"><svg class="event-icon" style="color:#8b1c1c"><use href="#i-goal"></use></svg><div class="event-body"><div class="event-primary">Opponent goal</div></div></div></div>
+        <div class="event-row"><div class="minute-rail">38'</div><svg class="event-icon" style="color:#8b1c1c"><use href="#i-goal"></use></svg><div class="event-body"><div class="event-primary">Alexander Castellanos-Rivera <span class="guest-tag">(guest)</span></div></div></div>
+        <div class="event-row"><div class="minute-rail">41'</div><svg class="event-icon" style="color:#0f172a"><use href="#i-arrowlr"></use></svg><div class="event-body"><div class="event-primary">Christopher Diaz &larr; Sebastian Ortiz</div></div></div>
+        <div class="event-row" style="opacity:0.35"><div class="minute-rail">52'</div><div class="event-offset-wrap" style="margin-left:40px"><svg class="event-icon" style="color:#8b1c1c"><use href="#i-goal"></use></svg><div class="event-body"><div class="event-primary">Own goal</div></div></div></div>
+        <div class="event-row"><div class="minute-rail">60'</div><svg class="event-icon" style="color:#f59e0b"><use href="#i-rectvert"></use></svg><div class="event-body"><div class="event-primary">Andres Vela</div></div></div>
+        <div class="event-row"><div class="minute-rail">71'</div><svg class="event-icon" style="color:#dc2626"><use href="#i-rectvert"></use></svg><div class="event-body"><div class="event-primary">Carlos Medina</div></div></div>
+        <div class="divider-row">minute not recorded</div>
+        <div class="event-row"><div class="minute-rail nomin">&ndash;'</div><svg class="event-icon" style="color:#f59e0b"><use href="#i-rectvert"></use></svg><div class="event-body"><div class="event-primary">Luca Moretti</div></div></div>
+        <div class="event-row"><div class="minute-rail nomin">&ndash;'</div><svg class="event-icon" style="color:#8b1c1c"><use href="#i-goal"></use></svg><div class="event-body"><div class="event-primary">Nico Alvarez</div></div></div>
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- 4. D-06 / D-08 - THE MODE SWITCH                              -->
+    <!-- ============================================================ -->
+    <section class="compare">
+      <h2>D-06 / D-08 - the mode switch</h2>
+      <p class="desc">The same section shown twice: first in timeline mode with a text button right-aligned on the
+        "Match Events" h2 row, then in grid mode where "Edit events" has swapped to "Back to timeline" and the
+        timeline has been fully REPLACED by the existing 5-column edit grid — never side-by-side, never a dialog.</p>
+
+      <h3 class="variant-label">Timeline mode</h3>
+      <div class="mock-page-section">
+        <h2 class="mock-h2">
+          <span>Match Events</span>
+          <button type="button" class="mode-btn">Edit events</button>
+        </h2>
+        <div class="timeline-shell">
+          <div class="event-row"><div class="minute-rail">12'</div><svg class="event-icon" style="color:#8b1c1c"><use href="#i-goal"></use></svg><div class="event-body"><div class="event-primary">Marco Ruiz</div><div class="event-sub">assist: Tom Vance</div></div></div>
+          <div class="event-row"><div class="minute-rail">27'</div><svg class="event-icon" style="color:#8b1c1c"><use href="#i-goal"></use></svg><div class="event-body"><div class="event-primary">Diego Fernandez</div></div></div>
+          <div class="event-row" style="opacity:0.55"><div class="minute-rail">34'</div><div class="event-offset-wrap" style="margin-left:24px"><svg class="event-icon" style="color:#8b1c1c"><use href="#i-goal"></use></svg><div class="event-body"><div class="event-primary">Opponent goal</div></div></div></div>
+        </div>
+      </div>
+
+      <h3 class="variant-label">Grid mode (timeline fully replaced — no timeline entries here, D-06)</h3>
+      <div class="mock-page-section">
+        <h2 class="mock-h2">
+          <span>Match Events</span>
+          <button type="button" class="mode-btn">Back to timeline</button>
+        </h2>
+        <div class="timeline-shell grid-mock">
+          <table>
+            <thead><tr><th>Type</th><th>Player</th><th>Minute</th><th>Conditional</th><th></th></tr></thead>
+            <tbody>
+              <tr>
+                <td><select class="mock-select"><option>Goal</option></select></td>
+                <td><select class="mock-select"><option>Marco Ruiz</option></select></td>
+                <td><input class="mock-input" value="12" /></td>
+                <td>
+                  <div class="mock-checkbox-row"><input type="checkbox" disabled /> Own goal</div>
+                  <div style="font-size:11px;color:#64748b">Assist: Tom Vance</div>
+                </td>
+                <td><button type="button" class="mock-remove" aria-label="Remove event">&times;</button></td>
+              </tr>
+              <tr>
+                <td><select class="mock-select"><option>Substitution</option></select></td>
+                <td><select class="mock-select"><option>On: Christopher Diaz</option></select></td>
+                <td><input class="mock-input" value="41" /></td>
+                <td><div style="font-size:11px;color:#64748b">Off: Sebastian Ortiz</div></td>
+                <td><button type="button" class="mock-remove" aria-label="Remove event">&times;</button></td>
+              </tr>
+              <tr>
+                <td><select class="mock-select"><option>Yellow Card</option></select></td>
+                <td><select class="mock-select"><option>Andres Vela</option></select></td>
+                <td><input class="mock-input" value="60" /></td>
+                <td></td>
+                <td><button type="button" class="mock-remove" aria-label="Remove event">&times;</button></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <p class="legend" style="margin-top:12px">A viewer never sees the "Edit events" button at all (MATCH-09) —
+        it is gated by <span class="cssval">useCanWrite()</span> exactly like every other write affordance in this
+        codebase. Leaving a dirty grid raises a blocking <span class="cssval">window.confirm()</span> offering
+        discard-or-stay (D-07) — mirrors the project's existing <span class="cssval">confirm()</span> convention,
+        not a custom two-button dialog.</p>
+    </section>
+
+  </div>
+
+  <div class="notes">
+    <strong>What this sketch resolves:</strong> D-03 (event glyph + tint set) and D-11 (opponent/own-goal offset
+    indent + dim level) — the two genuinely open questions this MATCH-11 gate exists to close. Everything else
+    rendered here (D-01 single column, D-02 earliest-first, D-04 shell, D-05 default-mode-always, D-06/D-08 mode
+    switch, D-09 inline substitution pair, D-10 assist sub-line, D-12 null-minute divider) is already locked by
+    <code>76-CONTEXT.md</code> and shown here only so the human can see it before it ships — not reopened.
+    <br /><br />
+    Every player, opponent and tournament name in this file is fabricated. See <code>timeline-mobile.html</code>
+    for the 375px stress test (D-09 worst-case names, guest-name wrap), the D-13 edit-grid card-stack, and the
+    D-15 sticky bottom action bar.
+  </div>
+
+</body>
+</html>

@@ -3,14 +3,14 @@ gsd_state_version: 1.0
 milestone: v4.1
 milestone_name: Design Consistency, Match Events UX & Guard Extraction
 status: executing
-stopped_at: Completed 76-02-PLAN.md
-last_updated: "2026-08-01T20:33:09.937Z"
+stopped_at: Completed 76-03-PLAN.md
+last_updated: "2026-08-01T20:54:46.317Z"
 last_activity: 2026-08-01
 progress:
   total_phases: 3
   completed_phases: 1
   total_plans: 9
-  completed_plans: 7
+  completed_plans: 8
   percent: 33
 ---
 
@@ -28,11 +28,11 @@ See: .planning/PROJECT.md (updated 2026-07-27 after v4.1 roadmap creation)
 ## Current Position
 
 Phase: 76 (match-events-timeline) — EXECUTING
-Plan: 3 of 4
+Plan: 4 of 4
 Status: Ready to execute
 Last activity: 2026-08-01
 
-Progress: [████████░░] 78%
+Progress: [█████████░] 89%
 
 ## Deferred Items
 
@@ -202,6 +202,29 @@ All three phases can be planned/executed in parallel (`config.json` `paralleliza
   ordering, D-12 grouping, D-09/D-10 event detail, D-11 playerless labels, and D-05
   empty state.
 
+### Phase 76 Plan 03 (complete)
+
+- `MatchEventsSection.tsx` created — owns the timeline/grid mode toggle: D-05 timeline
+  default (incl. zero events), D-06 mutually exclusive rendering (single ternary, never
+  both), D-07 dirty-grid discard-or-stay `window.confirm` guard, D-08 canWrite-gated text
+  button swapping "Edit events" / "Back to timeline". `canWrite` taken as a prop, not
+  `useCanWrite()` internally.
+
+- `MatchEventTable.tsx`'s read-only viewer branch deleted at the verified range
+  (lines 214-255, confirmed before cutting) per D-14 — `MatchEventTimeline` is now the
+  ONLY read rendering of match events in the app. `MatchEventTable` retains `canWrite` as
+  defence in depth (returns `null` when false) and gained an optional `onDirtyChange`
+  prop reporting `isDirty` to the new wrapper. Save/validate/bulk-replace/PlayerSelect
+  paths byte-identical.
+
+- `MatchDetailPage.tsx` mounts `MatchEventsSection` in place of `MatchEventTable`; its
+  test harness stub repointed to `./MatchEventsSection`, with one new test proving the
+  section renders for a read-only token viewer (MATCH-08 groundwork). Player Stats
+  section untouched.
+
+- Frontend gate green: lint (0 errors), test (31 files / 259 tests, up from 30/250),
+  build (tsc + vite clean). MATCH-08 and MATCH-09 requirements closed.
+
 ### Carried Forward
 
 - **Backend runs always-warm** on Cloud Run (`min-instances=1`, Scenario D, v3.5);
@@ -224,8 +247,8 @@ All three phases can be planned/executed in parallel (`config.json` `paralleliza
 
 ## Session Continuity
 
-Last session: 2026-08-01T20:33:06.088Z
-Stopped at: Completed 76-02-PLAN.md
+Last session: 2026-08-01T20:54:46.228Z
+Stopped at: Completed 76-03-PLAN.md
 Resume file: None
 
 ## Operator Next Steps
@@ -233,8 +256,7 @@ Resume file: None
 - All 5 plans of Phase 75 are executed. Run `/gsd-verify-work` for Phase 75 (UAT) and a
   secure-phase pass before marking the phase complete in ROADMAP.md.
 
-- Phase 76 Plan 03 is next: mount `MatchEventTimeline` into `MatchDetailPage.tsx` with the
-  "Edit events" toggle (D-06/D-07/D-08) and delete `MatchEventTable.tsx`'s read-only branch
-  (D-14, lines 214-255).
+- Phase 76 Plan 04 is next: the mobile edit-grid card stack (D-13) and the sticky bottom
+  action bar (D-15) — 76-03 deliberately left both out of scope.
 
 - Phase 77 remains independent and can be planned/executed at any time.

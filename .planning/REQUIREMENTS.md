@@ -44,10 +44,10 @@ bulk-replace edit grid keeps working as it does today.
 - [ ] **MATCH-07**: Anyone viewing a match sees its events as a chronological timeline ordered by
       minute — per-event-type icon, player name, and minute — styled in the v4.0 visual language
       so it reads coherently under the redesigned `MatchScoreboard`
-- [ ] **MATCH-08**: The timeline shows the full detail that today's read-only viewer table silently
+- [x] **MATCH-08**: The timeline shows the full detail that today's read-only viewer table silently
       drops — goal assists, the player substituted off, own goals, and opponent goals — so a token
       viewer sees the same event facts a manager does
-- [ ] **MATCH-09**: A manager can switch the events section from the timeline to the existing edit
+- [x] **MATCH-09**: A manager can switch the events section from the timeline to the existing edit
       grid via an "Edit events" control and back again; the grid's save/validation behavior is
       unchanged, and a viewer never sees the control
 - [ ] **MATCH-10**: The events section is usable on a phone — no horizontal scroll and no
@@ -124,8 +124,8 @@ Which phases cover which requirements. Populated during roadmap creation.
 | TBL-04 | Phase 75 | Complete |
 | TBL-05 | Phase 75 | Complete |
 | MATCH-07 | Phase 76 | Pending |
-| MATCH-08 | Phase 76 | Pending |
-| MATCH-09 | Phase 76 | Pending |
+| MATCH-08 | Phase 76 | Complete |
+| MATCH-09 | Phase 76 | Complete |
 | MATCH-10 | Phase 76 | Pending |
 | MATCH-11 | Phase 76 | Complete |
 | TEST-04 | Phase 77 | Pending |

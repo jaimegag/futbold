@@ -93,3 +93,38 @@ Suggested shape — validate during `/gsd-discuss-phase` rather than treating as
   `?host=` / `?dbname=` libpq-override attack, and it is worth checking whether the importers'
   type-to-confirm guard should adopt the same query-string rejection while it is being touched.
   That would be a behavior *change*, so it belongs in the discussion, not smuggled into the refactor.
+
+## Resolved by Phase 77
+
+Each Definition-of-done bullet checked against what actually shipped, in order:
+
+1. **`scripts/lib/confirm-target.sh` exists and both importers source it; no copy of the guard
+   remains.** Created in 77-02 (`sanitize_db_url`, `derive_target_db`, `confirm_target_db`); both
+   `db-import-railway.sh` and `db-import-cloudsql.sh` source it via a `BASH_SOURCE`-relative path
+   and call `confirm_target_db` as a bare statement. 77-03 added a `[D-09]` structural
+   anti-re-inlining block to `scripts/__tests__/confirm-target.test.sh` that asserts, per importer,
+   no inline copy of either derivation sed, the read prompt, or the abort message survives — proven
+   to have teeth by a temporary re-inline that dropped the suite from 77/0 to 76/1 on exactly the
+   expected assertion, then reverted.
+2. **`bash scripts/__tests__/db-migration.integration.test.sh` passes unmodified (67/0).** True at
+   every plan boundary in this phase (77-01 through 77-04) — `git diff --quiet` on that file exits 0
+   throughout, and the suite reported 67 passed / 0 failed against a real Docker run at each check,
+   most recently during 77-04 execution.
+3. **`db-import-cloudsql.sh` has pre-proxy guard coverage.** Option A from the todo's Solution
+   section was taken: `scripts/__tests__/confirm-target.test.sh` (created 77-01, re-pointed at the
+   real library in 77-03) covers `db-import-cloudsql.sh`'s four pre-proxy rejection branches
+   (missing/empty `CLOUDSQL_DATABASE_URL`, missing positional arg, nonexistent SQL file) DB-free,
+   with no stubbed `cloud-sql-proxy` or `psql` — 77 assertions, 0 failures, wired into the
+   `test-scripts` job of both CI workflows in 77-03.
+4. **`docs/DB-MIGRATION.md` reflects the new structure.** Rewritten in 77-04 — §Prod-Import Safety
+   Guard now names the single sourced library and its calling convention; §Test Coverage separates
+   directly-exercised / covered-indirectly / manually-verified-only explicitly and upgrades the
+   "coincidentally identical" claim to "structurally identical" (D-16).
+5. **One manual Cloud SQL import against a non-production target, recorded.** This is 77-04's
+   `checkpoint:human-action` task (D-13/D-14) — an operator-executed three-pass run against a
+   throwaway `futbold_import_test` database on the same `example-project-000000:us-central1:futbold-db` instance
+   that hosts the live `futbold` database, which Claude cannot execute itself (no `gcloud sql`,
+   `cloud-sql-proxy`, or `psql` calls against that instance from an agent). At the time this todo
+   was moved to `completed/`, that checkpoint was pending; the dated D-15 transcript is recorded in
+   `docs/DB-MIGRATION.md` §Test Coverage once the operator reports the three pass outcomes back —
+   see that section for the actual run record.

@@ -54,6 +54,8 @@ jobs:
         run: |
           psql --version
           pg_dump --version
+      - name: Run confirm-target guard tests
+        run: bash scripts/__tests__/confirm-target.test.sh
       - name: Run DB-migration integration test
         run: bash scripts/__tests__/db-migration.integration.test.sh
 

@@ -3,6 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import { onFocusSelectAll } from '@/lib/utils';
 import { matchesApi } from '@/api/matches';
 import { useBulkReplaceEvents } from './useMatchMutations';
+import { isOpponentGoal } from './MatchEventTimeline';
 import { queryKeys } from '@/lib/queryKeys';
 import { Button } from '@/components/ui/button';
 import {
@@ -389,7 +390,9 @@ export function MatchEventTable({ matchId, squadPlayers, allPlayers, canWrite, o
           assistPlayerId: e.assistPlayerId,
           playerOutId: e.playerOutId,
           isOwnGoal: e.isOwnGoal ?? false,
-          isOpponentGoal: e.eventType === 'GOAL' && !e.isOwnGoal && e.playerId == null && !e.guestPlayerName,
+          // Shared with the timeline's derivation so the read and edit surfaces can never
+          // disagree on what counts as an opponent goal (the drift D-14 exists to prevent).
+          isOpponentGoal: isOpponentGoal(e),
           guestPlayerName: e.guestPlayerName,
           assistGuestName: e.assistGuestName,
           playerOutGuestName: e.playerOutGuestName,

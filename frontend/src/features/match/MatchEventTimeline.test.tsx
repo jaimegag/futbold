@@ -278,10 +278,11 @@ describe('MatchEventTimeline', () => {
         }),
       ]);
 
-      // "Own goal" appears twice by design: once as the sr-only type label, once as the
-      // visible primary line (D-11) — both are asserted as present via getAllByText.
+      // Exactly once: the visible primary line (D-11). The sr-only type label is
+      // deliberately suppressed here — it would only repeat the visible text, making a
+      // screen reader announce "Own goal" twice.
       await screen.findAllByText('Own goal');
-      expect(screen.getAllByText('Own goal').length).toBeGreaterThanOrEqual(1);
+      expect(screen.getAllByText('Own goal')).toHaveLength(1);
       expect(screen.queryByText('Should Not Render')).toBeNull();
     });
 
@@ -297,10 +298,10 @@ describe('MatchEventTimeline', () => {
         }),
       ]);
 
-      // "Opponent goal" appears twice by design: once as the sr-only type label, once as
-      // the visible primary line (D-11).
+      // Exactly once: the visible primary line (D-11). The sr-only type label is
+      // deliberately suppressed here — see the own-goal case above.
       await screen.findAllByText('Opponent goal');
-      expect(screen.getAllByText('Opponent goal').length).toBeGreaterThanOrEqual(1);
+      expect(screen.getAllByText('Opponent goal')).toHaveLength(1);
     });
 
     it('renders a yellow card with the player name plus a "Yellow card" screen-reader label', async () => {

@@ -68,8 +68,11 @@ function EventIcon({ eventType }: { eventType: EventTypeKey }) {
 
 /**
  * The ONLY representable opponent event (D-01): a goal with no attributable scorer and
- * no guest name, and not flagged as our own own-goal. Mirrors `MatchEventTable.tsx:154`
- * exactly so the two components never disagree on what counts as an opponent goal.
+ * no guest name, and not flagged as our own own-goal.
+ *
+ * This is the single definition for the whole feature — `MatchEventTable` imports it to
+ * seed its edit rows rather than re-deriving the expression, so the read and edit surfaces
+ * cannot disagree on what counts as an opponent goal (the drift D-14 exists to prevent).
  */
 // eslint-disable-next-line react-refresh/only-export-components
 export function isOpponentGoal(e: MatchEvent): boolean {
@@ -96,11 +99,17 @@ export function sortEventsForTimeline(
   return { timed: sortedTimed, untimed };
 }
 
-/** sr-only label naming the event type — never conveyed by color/glyph alone (D-03). */
-function srLabel(event: MatchEvent, opponent: boolean): string {
+/**
+ * sr-only label naming the event type — never conveyed by color/glyph alone (D-03).
+ *
+ * Returns null for own and opponent goals: their visible primary line is already the
+ * literal event name ("Own goal" / "Opponent goal"), so emitting the label too would make
+ * a screen reader announce the type twice. Every other type's primary line is a player
+ * name, where the label is the only thing carrying the type.
+ */
+function srLabel(event: MatchEvent, opponent: boolean): string | null {
   if (event.eventType === 'GOAL') {
-    if (event.isOwnGoal) return 'Own goal';
-    if (opponent) return 'Opponent goal';
+    if (event.isOwnGoal || opponent) return null;
     return 'Goal';
   }
   if (event.eventType === 'YELLOW_CARD') return 'Yellow card';
@@ -184,6 +193,7 @@ function EventPrimary({ event, opponent }: { event: MatchEvent; opponent: boolea
 
 function EventRow({ event }: { event: MatchEvent }) {
   const opponent = isOpponentGoal(event);
+  const typeLabel = srLabel(event, opponent);
   // D-11: own goals AND opponent goals both render offset + dimmed, permanently playerless
   // (server-side invariant, MatchService.java:205-207) — never a styling-only choice.
   const offset = event.eventType === 'GOAL' && (event.isOwnGoal || opponent);
@@ -206,7 +216,7 @@ function EventRow({ event }: { event: MatchEvent }) {
       >
         <EventIcon eventType={event.eventType} />
         <div className="flex-1 min-w-0">
-          <span className="sr-only">{srLabel(event, opponent)}</span>
+          {typeLabel && <span className="sr-only">{typeLabel}</span>}
           <EventPrimary event={event} opponent={opponent} />
         </div>
       </div>

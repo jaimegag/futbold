@@ -72,7 +72,7 @@ the coverage asymmetry is closed **before** the shared helper is introduced.
 - [x] **OPS-11**: `bash scripts/__tests__/db-migration.integration.test.sh` passes **unmodified**
       (67 assertions, 0 failures) against the refactored scripts; needing to relax an assertion is
       treated as evidence the refactor changed behavior, not as a test to fix
-- [ ] **OPS-12**: `docs/DB-MIGRATION.md` reflects the extracted structure, and its §Test Coverage
+- [x] **OPS-12**: `docs/DB-MIGRATION.md` reflects the extracted structure, and its §Test Coverage
       section states plainly what is directly exercised, what is covered indirectly, and what
       remains manually verified only — including one recorded manual `db-import-cloudsql.sh` run
       against a non-production target
@@ -131,7 +131,7 @@ Which phases cover which requirements. Populated during roadmap creation.
 | TEST-04 | Phase 77 | Complete |
 | OPS-10 | Phase 77 | Complete |
 | OPS-11 | Phase 77 | Complete |
-| OPS-12 | Phase 77 | Pending |
+| OPS-12 | Phase 77 | Complete |
 
 **Coverage:**
 - v4.1 requirements: 14 total

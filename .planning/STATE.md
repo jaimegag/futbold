@@ -2,16 +2,16 @@
 gsd_state_version: 1.0
 milestone: v4.1
 milestone_name: Design Consistency, Match Events UX & Guard Extraction
-status: executing
-stopped_at: Phase 77 Plan 03 executed
-last_updated: "2026-08-02T15:21:55.635Z"
+status: verifying
+stopped_at: Completed 77-04-PLAN.md
+last_updated: "2026-08-02T22:20:43.815Z"
 last_activity: 2026-08-02
 progress:
   total_phases: 3
-  completed_phases: 2
+  completed_phases: 3
   total_plans: 13
-  completed_plans: 12
-  percent: 67
+  completed_plans: 13
+  percent: 100
 ---
 
 # Project State: Futbold
@@ -27,12 +27,12 @@ See: .planning/PROJECT.md (updated 2026-07-27 after v4.1 roadmap creation)
 
 ## Current Position
 
-Phase: 77 (DB Import Guard Extraction) — EXECUTING
+Phase: 77 (DB Import Guard Extraction) — READY FOR VERIFICATION
 Plan: 4 of 4
-Status: Ready to execute
+Status: Phase complete — ready for verification
 Last activity: 2026-08-02
 
-Progress: [█████████░] 92%
+Progress: [██████████] 100%
 
 ## Deferred Items
 
@@ -365,6 +365,41 @@ All three phases can be planned/executed in parallel (`config.json` `paralleliza
 - 3 of 4 plans of Phase 77 are now executed. Plan 04 (docs/manual Cloud SQL verification, per
   the roadmap shape) remains before the phase can be closed out and verified.
 
+### Phase 77 Plan 04 (complete)
+
+- **D-13/D-14 closed:** the operator ran the real `db-import-cloudsql.sh` three times against a
+  throwaway `futbold_import_test` database on the live `example-project-000000:us-central1:futbold-db` instance,
+  through a real `cloud-sql-proxy` with ADC. Pass 1 (decline) → `Aborted.`, never reached the
+  type-to-confirm prompt. Pass 2 (wrong name) → `Aborted: typed database name did not match
+  target (futbold_import_test).`. Pass 3 (correct name) → `TRUNCATE` + reload completed, 2,157
+  rows loaded across 12 tables. The throwaway database was dropped afterward.
+
+- **Guard branch found nothing else exercises:** the very first (unscored) attempt hit
+  `Error: no tables found in target database` because the freshly created throwaway had no
+  schema — no automated suite reaches this branch since both always seed a schema first.
+
+- **Real defect found by the manual run, fixed same session (Rule 1):** pass 3's completion line
+  named the production database (`futbold`) instead of the actual target
+  (`futbold_import_test`) — `db-import-cloudsql.sh:73` read the hardcoded `SQL_DATABASE`
+  instead of the derived `TARGET_DB` already in scope. Fixed in `3bd686f`; `SQL_DATABASE`
+  removed entirely. Re-verified: `confirm-target.test.sh` 77/0, `db-migration.integration.test.sh`
+  67/0, both unmodified against a real Docker run.
+
+- **D-15/D-16 closed:** `docs/DB-MIGRATION.md`'s §Test Coverage now carries the dated manual
+  verification transcript (with the pre-fix output preserved verbatim, and the `3bd686f` fix
+  documented directly beneath it) plus the D-16 "structurally identical" upgrade — reworded to
+  avoid the literal word "coincidentally", which the plan's own acceptance grep forbids.
+
+- **OPS-12 closed** — all four Phase 77 requirements (TEST-04, OPS-10, OPS-11, OPS-12) are now
+  `[x]` in REQUIREMENTS.md. Source todo moved to `.planning/todos/completed/`; three follow-up
+  todos filed (degenerate URL-derivation shapes, hardcoded Cloud SQL instance/database, orphaned
+  bash test files not wired into CI).
+
+- **All 4 plans of Phase 77 are now executed.** Per CLAUDE.md, the ROADMAP.md phase checkbox is
+  deliberately left `[ ]` pending `/gsd-verify-work` (UAT) and a secure-phase pass
+  (`threats_open: 0`) — `roadmap.update-plan-progress` flipped it to `[x]` automatically during
+  this session's state update and was manually reverted, same as the Phase 76 precedent.
+
 ### Carried Forward
 
 - **Backend runs always-warm** on Cloud Run (`min-instances=1`, Scenario D, v3.5);
@@ -387,8 +422,8 @@ All three phases can be planned/executed in parallel (`config.json` `paralleliza
 
 ## Session Continuity
 
-Last session: 2026-08-02T15:21:55.627Z
-Stopped at: Phase 77 Plan 03 executed
+Last session: 2026-08-02T22:20:43.748Z
+Stopped at: Completed 77-04-PLAN.md
 Resume file: None
 
 ## Operator Next Steps
@@ -396,21 +431,25 @@ Resume file: None
 - Phase 75 is already verified (UAT 8/8, `threats_open: 0`, UI audit 18/24) and marked
   complete in ROADMAP.md.
 
-- **All 4 plans of Phase 76 are now executed.** Run `/gsd-verify-work` for Phase 76 (UAT,
-  including the manual 375px phone check called out in 76-04-PLAN.md's `<verification>`
-  section) and a secure-phase pass (`threats_open: 0`) before marking the phase complete in
-  ROADMAP.md.
+- Phase 76 is already verified (UAT 12/12, `threats_open: 0`, UI audit 21/24 with all 3
+  findings fixed) and marked complete in ROADMAP.md. (Superseded a stale note here that still
+  said Phase 76 needed `/gsd-verify-work` — that ran and passed since this note was last
+  written.)
 
-- **Pre-existing REQUIREMENTS.md bookkeeping gap, not introduced by this plan:** MATCH-07 is
-  still `[ ]`/"Pending" in REQUIREMENTS.md even though 76-02-SUMMARY.md's frontmatter claims
+- **Pre-existing REQUIREMENTS.md bookkeeping gap, not introduced by any Phase 77 plan:** MATCH-07
+  is still `[ ]`/"Pending" in REQUIREMENTS.md even though 76-02-SUMMARY.md's frontmatter claims
   `requirements-completed: [MATCH-07, MATCH-08, MATCH-10]` — it looks like 76-02 never ran
-  `requirements mark-complete` for it (and its MATCH-10 claim there was premature — MATCH-10
-  actually needed this plan's mobile edit-grid work too, only now marked complete). 76-04's own
-  plan frontmatter only lists `requirements: [MATCH-10]`, so fixing MATCH-07's checkbox was out
-  of this plan's scope; flag it for `/gsd-verify-work` to confirm and correct.
+  `requirements mark-complete` for it. Flag it for `/gsd-verify-work` (or a manual
+  `requirements mark-complete MATCH-07` once someone confirms it's genuinely done) to correct.
 
-- **Phase 77 Plan 03 complete** — D-08/D-09 closed. `confirm-target.test.sh` now sources
-  `scripts/lib/confirm-target.sh` directly (77/0, expected values byte-identical to the
-  pre-extraction baseline), carries a `[D-09]` structural anti-re-inlining block proven to have
-  teeth, and is wired into the `test-scripts` job of both `ci-cloudrun.yml` and `ci-railway.yml`
-  ahead of the still-unmodified 67/0 `db-migration.integration.test.sh`. Ready for plan 04.
+- **All 4 plans of Phase 77 are now executed** (TEST-04, OPS-10, OPS-11, OPS-12 all `[x]` in
+  REQUIREMENTS.md). Plan 04 closed OPS-12: `docs/DB-MIGRATION.md`'s D-15 transcript now records
+  the real three-pass Cloud SQL run against `futbold_import_test` (2,157 rows across 12 tables
+  loaded on pass 3), and a genuine defect the run surfaced — `db-import-cloudsql.sh`'s
+  `Import complete:` line naming the production database instead of the actual target — was
+  found and fixed in `3bd686f`. Per CLAUDE.md, the ROADMAP.md Phase 77 checkbox is deliberately
+  left `[ ]` pending `/gsd-verify-work` (UAT) and a secure-phase pass (`threats_open: 0`); the
+  `roadmap.update-plan-progress` SDK call flipped it to `[x]` automatically during this session's
+  state update and was manually reverted, matching the same pattern already documented for
+  Phase 76. Run `/gsd-verify-work` for Phase 77 next, then a secure-phase pass, before marking it
+  complete in ROADMAP.md.

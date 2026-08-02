@@ -42,7 +42,7 @@ _Prior milestones (v0.1–v4.0) archived — see `.planning/milestones/`._
 
 - [x] **Phase 75: Table Design Rollout** - Roll the approved roster table treatment out to matches, tournaments, and tournament-detail tables, sketch-gated — 5 plans ✓ 2026-07-31 (UAT 8/8, threats_open: 0, UI audit 18/24, nyquist_compliant)
 - [x] **Phase 76: Match Events Timeline** - Replace the raw edit grid with a read-first chronological timeline for all viewers, sketch-gated, with an editor toggle — 4 plans ✓ 2026-08-02 (UAT 12/12, threats_open: 0, UI audit 21/24 with all 3 findings fixed)
-- [ ] **Phase 77: DB Import Guard Extraction** - Close the `db-import-cloudsql.sh` coverage gap, then extract the duplicated type-to-confirm guard with unmodified-suite proof
+- [ ] **Phase 77: DB Import Guard Extraction** - Close the `db-import-cloudsql.sh` coverage gap, then extract the duplicated type-to-confirm guard with unmodified-suite proof — 4 plans executed 2026-08-02, pending UAT + security verification
 
 ## Phase Details
 
@@ -124,7 +124,7 @@ Plans:
 
 **Wave 4** *(blocked on Wave 3 completion)*
 
-- [ ] 77-04-PLAN.md — Manual three-pass Cloud SQL run against a throwaway database, then rewrite docs/DB-MIGRATION.md and close the source todo (wave 4, blocking human checkpoint)
+- [x] 77-04-PLAN.md — Manual three-pass Cloud SQL run against a throwaway database, then rewrite docs/DB-MIGRATION.md and close the source todo (wave 4, blocking human checkpoint)
 
 ## Progress
 
@@ -207,7 +207,7 @@ Plans:
 | 74 — DB-Migration Ephemeral-Postgres Test | 5/5 | Complete    | 2026-07-26 |
 | 75 — Table Design Rollout | 5/5 | Complete    | 2026-07-31 |
 | 76 — Match Events Timeline | 4/4 | Complete    | 2026-08-02 |
-| 77 — DB Import Guard Extraction | 3/4 | In Progress|  |
+| 77 — DB Import Guard Extraction | 4/4 | Complete   | 2026-08-02 |
 
 ## Backlog
 

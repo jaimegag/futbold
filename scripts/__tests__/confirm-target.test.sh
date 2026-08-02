@@ -351,6 +351,23 @@ assert_not_grep() {
   fi
 }
 
+# assert_not_grep_re — same contract as assert_not_grep, but the pattern is an extended regex
+# (grep -qE) rather than a fixed string. Needed where a fixed-string check is trivially evaded by
+# equivalent shell syntax: `$( confirm_target_db` (space after the paren) and the backtick form
+# both mean exactly the same thing to bash but do not contain the literal `$(confirm_target_db`.
+# CR-01 (77-REVIEW.md) found the fail-open assertion below was defeated by both.
+assert_not_grep_re() {
+  local label="$1" pattern="$2" file="$3"
+  if grep -qE "${pattern}" "${file}"; then
+    echo "  FAIL: ${label}"
+    echo "        unexpectedly matched: $(printf '%q' "${pattern}")"
+    FAIL_COUNT=$((FAIL_COUNT + 1))
+  else
+    echo "  PASS: ${label}"
+    PASS_COUNT=$((PASS_COUNT + 1))
+  fi
+}
+
 SANITIZE_SED_LITERAL='s#^([a-zA-Z][a-zA-Z0-9+.-]*://)[^@/]*@#\1#'
 DERIVE_SED_LITERAL='s#.*/([^/?]+)(\?.*)?$#\1#'
 
@@ -384,8 +401,11 @@ for SUBJECT_IMPORTER in "${SUBJECT_RAILWAY}" "${SUBJECT_CLOUDSQL}"; do
   # name. Even in a plain assignment, the substitution swallows the prompt line, so the operator
   # is never told which name to type. This is the single most consequential regression this
   # suite guards against — see scripts/lib/confirm-target.sh's CALLER CONTRACT block.
-  assert_not_grep "${IMPORTER_NAME}: does not invoke confirm_target_db inside a command substitution" \
-    '$(confirm_target_db' "${SUBJECT_IMPORTER}"
+  # Regex, not fixed-string: `$( confirm_target_db` and `` `confirm_target_db `` are the same
+  # fail-open bug written differently, and a grep -qF for '$(confirm_target_db' catches neither
+  # (CR-01). Matches $( or ` followed by optional whitespace then the call.
+  assert_not_grep_re "${IMPORTER_NAME}: does not invoke confirm_target_db inside a command substitution" \
+    '(\$\(|`)[[:space:]]*confirm_target_db' "${SUBJECT_IMPORTER}"
 done
 
 echo ""

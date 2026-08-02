@@ -127,8 +127,10 @@ no indication of what to type; worse, nesting a substitution inside another comm
 guard's `exit 1` on mismatch behind the enclosing command's own exit code, so the guard **fails
 open** and a destructive `TRUNCATE … RESTART IDENTITY CASCADE` proceeds even though the operator
 typed the wrong name. `scripts/__tests__/confirm-target.test.sh` asserts this structurally in
-CI — it greps both importers for the fail-open `$(confirm_target_db` call shape and fails the
-build if either ever adds it.
+CI — it scans both importers for the fail-open call shape and fails the build if either ever adds
+it. The check is a regex covering `$(confirm_target_db`, `$( confirm_target_db` and the backtick
+form, since all three are the same bug written differently; a fixed-string check caught only the
+first (CR-01).
 
 The raw connection URL is never echoed by well-formed input. Three known degenerate-URL shapes
 are pre-existing behaviors — frozen unchanged by the extraction (not introduced by it) and tracked

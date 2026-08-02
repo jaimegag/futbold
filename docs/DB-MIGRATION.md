@@ -204,11 +204,41 @@ verified **manually only**. This is a deliberate choice, not an oversight: the p
 GCP credentials and a live Cloud SQL instance, and stubbing it out would produce a test that
 passes without testing anything. An honest documented gap beats a fake test. The accepted
 trade-off, stated plainly: the typed-name comparison is proven at **library level**, via
-`confirm-target.test.sh`, not through `db-import-cloudsql.sh` end-to-end — the guard was
-deliberately *not* reordered ahead of the proxy start to widen script-level test coverage, because
-that would change a destructive script's prompt ordering (the operator would be asked to type the
-database name before ever seeing the table list, which needs the proxy) and diverge cloudsql's
-prompt order from Railway's.
+`confirm-target.test.sh`, not through `db-import-cloudsql.sh` end-to-end.
+
+Widening that to script level would have meant moving the guard ahead of the proxy start. That was
+considered and rejected (decision D-05), for two reasons:
+
+- It changes a destructive script's prompt ordering. The table list comes from a query that needs
+  the proxy, so an operator would be asked to type the database name *before* ever seeing which
+  tables are about to be truncated.
+- Railway cannot follow. Its prompt order is asserted by the 67-assertion integration suite, which
+  must pass unmodified, so cloudsql would end up permanently out of step with it.
+
+**Known limits — what passing tests do NOT prove**
+
+Green suites do not mean the guard is airtight. Three limits are known, accepted, and tracked; if
+you are about to run a destructive import, these are the ones to have in mind.
+
+1. **Degenerate connection URLs can print your password.** `derive_target_db` returns the whole
+   URL — userinfo included — when the URL ends in a slash (`…/futbold/`) or has no path segment
+   (`…host:5432`). The guard then prints that string in its prompt. A `?host=` query containing a
+   slash is worse: the derived name diverges from the database libpq actually connects to, so the
+   name you are asked to type is not the name being truncated. All three are pre-existing, frozen
+   byte-identical by the extraction, pinned as `KNOWN LIMITATION` cases in `confirm-target.test.sh`
+   so they cannot drift silently. Tracked in
+   `.planning/todos/pending/2026-08-02-importer-url-derivation-degenerate-shapes.md`.
+   **Practical guard: use a well-formed URL with an explicit database name and no trailing slash.**
+2. **`sanitize_db_url` does not strip a userinfo containing a raw `/`.** Such a password is invalid
+   unencoded in a URL and must be percent-encoded, which the sanitizer handles correctly — but the
+   raw form would reach the terminal.
+3. **The anti-fail-open CI check is not exhaustive.** It catches every shape a refactor produces by
+   accident, but not a non-whitespace token interposed between `$(` and the call. Accepted risk
+   **AR-01**, recorded in `.planning/phases/77-db-import-guard-extraction/77-SECURITY.md` with the
+   full caught/not-caught table and the alternatives that were priced out. Not reachable by
+   accident — an actual fail-open also needs `errexit` suppressed after the closing paren. The
+   durable protections are the CALLER CONTRACT block in `scripts/lib/confirm-target.sh` and the
+   fact that `confirm_target_db` returns nothing on stdout, so there is no value to capture.
 
 Run the automated suites locally with:
 

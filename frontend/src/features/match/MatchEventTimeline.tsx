@@ -225,6 +225,7 @@ function EventRow({ event }: { event: MatchEvent }) {
 export function MatchEventTimeline({ matchId }: MatchEventTimelineProps) {
   const {
     data: events,
+    isPending,
     isError,
     error,
   } = useQuery({
@@ -245,6 +246,13 @@ export function MatchEventTimeline({ matchId }: MatchEventTimelineProps) {
         Failed to load match events. Please try again later.
       </p>
     );
+  }
+
+  // Must precede the empty check: while the fetch is in flight `events` is undefined,
+  // which would otherwise render the "no events" copy and read as a match with nothing
+  // recorded. Same treatment as SquadPicker's in-section loading line.
+  if (isPending) {
+    return <p className="text-sm text-muted-foreground">Loading match events...</p>;
   }
 
   if (!events || events.length === 0) {

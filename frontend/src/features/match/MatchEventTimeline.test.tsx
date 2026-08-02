@@ -122,6 +122,33 @@ describe('MatchEventTimeline', () => {
   });
 
   describe('rendering', () => {
+    it('shows a loading line, never the empty-state copy, while the events fetch is in flight', async () => {
+      // Deferred so the query stays pending for the duration of the assertions —
+      // without a loading branch, `events` is undefined here and the component
+      // would render "No events recorded yet." on a match that has events.
+      let resolveEvents!: (events: MatchEvent[]) => void;
+      mockGetEvents.mockReturnValue(
+        new Promise<MatchEvent[]>(resolve => {
+          resolveEvents = resolve;
+        }),
+      );
+      const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+      render(
+        <QueryClientProvider client={client}>
+          <MatchEventTimeline matchId={1} />
+        </QueryClientProvider>,
+      );
+
+      expect(screen.getByText('Loading match events...')).toBeTruthy();
+      expect(screen.queryByText('No events recorded yet.')).toBeNull();
+
+      resolveEvents([makeEvent({ id: 1, minute: 12, playerId: 1, playerName: 'Marisol Andrade' })]);
+
+      expect(await screen.findByText('Marisol Andrade')).toBeTruthy();
+      expect(screen.queryByText('Loading match events...')).toBeNull();
+      expect(screen.queryByText('No events recorded yet.')).toBeNull();
+    });
+
     it('renders an empty event array as "No events recorded yet." and nothing else (D-05)', async () => {
       renderTimeline([]);
 

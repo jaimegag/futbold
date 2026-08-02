@@ -22,7 +22,7 @@ No new dependencies for any of the five v4.0 workstreams. The pitch/formation-vi
 **Core technologies (all pre-existing, zero version changes):**
 - Tailwind v4 + shadcn/ui (new-york, slate) — roster card-grid layout, match-view scoreboard layout
 - Hand-rolled inline SVG + Tailwind — position/pitch visualization (no formation library)
-- TanStack Table v8 — retained for `/players` if any tabular mode survives the redesign
+- TanStack Table v8 — retained for `/roster` if any tabular mode survives the redesign
 - Testcontainers `PostgreSQLContainer<>("postgres:16")` (already pinned via `testcontainers-bom:1.21.0`) — DB-migration integration test, same pattern as 37+ existing backend ITs
 
 ### Expected Features
@@ -47,7 +47,7 @@ No new dependencies for any of the five v4.0 workstreams. The pitch/formation-vi
 **Anti-features (rejected across all four research passes):**
 - Pitch heatmap / dot-density visualization — no (x,y) tracking data exists; would fabricate false spatial precision.
 - FM-style numeric position-fit star rating — no attribute model to compute suitability from; would just be a re-skin of the %-minutes bar with invented precision.
-- Merging `/players` (admin table) and `/cards` (visual grid) into one hybrid toggle view — the two serve different jobs; keep both, cross-link instead.
+- Merging `/roster` (admin table) and `/cards` (visual grid) into one hybrid toggle view — the two serve different jobs; keep both, cross-link instead.
 - Tabbed match-view — the single-page "all info included" quality is a deliberate, already-validated UX decision.
 
 ### Architecture Approach
@@ -87,7 +87,7 @@ Based on combined research, the recommended structure is **one independent track
 **Rationale:** Depends on Phase 1's final position vocabulary and derivation logic; sequenced before match-view so the two visual-redesign passes don't collide on shared primitives (`PositionBadge`, `Badge` variants).
 **Delivers:** Sketch-approved (via `sketch-findings-futbold` skill) roster layout, ported into new components (e.g. `RosterGrid.tsx`/`RosterCard.tsx`) wired to the existing, unchanged `usePlayerMutations.ts`/`/api/players` contract.
 **Uses:** Tailwind v4, shadcn/ui, existing `PlayerAvatar`/`PositionBadge` conventions.
-**Implements:** Roster component (Architecture §2) — table (`/players`) and card-grid (`/cards`) stay separate; no hybrid merge.
+**Implements:** Roster component (Architecture §2) — table (`/roster`) and card-grid (`/cards`) stay separate; no hybrid merge.
 **Avoids:** Pitfall 4 (avatar-index/sort-parity regression), Pitfall 5 (frontend test gate skipped during structural redesign).
 
 ### Phase 3: Match-View Redesign

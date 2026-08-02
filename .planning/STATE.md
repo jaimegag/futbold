@@ -34,6 +34,18 @@ Last activity: 2026-08-02
 
 Progress: [██████████] 100%
 
+## Research Provenance
+
+**v4.1 ran without its own research pass.** `.planning/research/` still holds v4.0's research
+verbatim (`SUMMARY.md` header reads "Futbold v4.0 — Product Redesign", researched 2026-07-18);
+the v4.1 roadmap was written directly on 2026-07-27. There is therefore **no
+`v4.1-RESEARCH-SUMMARY.md`**, and its absence is deliberate — creating one would have filed a
+v4.0 document under a v4.1 label. `v4.0-RESEARCH-SUMMARY.md` was refreshed 2026-08-02 to pick up
+the `/players` → `/roster` correction (`99c24ba`) that had landed in the live copy after the
+original archive was taken.
+
+Next milestone: run research before writing the roadmap, or record here that it was skipped.
+
 ## Deferred Items
 
 **Resolved this milestone (in progress, not deferred):** the confirm-target guard extraction

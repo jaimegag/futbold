@@ -47,18 +47,22 @@ _Prior milestones (v0.1–v4.0) archived — see `.planning/milestones/`._
 ## Phase Details
 
 ### Phase 75: Table Design Rollout
+
 **Goal**: The v4.0 roster table treatment (maroon header, radius-clipped shell, roomier neutral rows, maroon-underlined page title) is applied consistently to `/matches`, `/tournaments`, and the tournament detail tables, resolving the open row-tinting question along the way.
 **Depends on**: Nothing (parallel with Phase 76 and Phase 77)
 **Requirements**: TBL-01, TBL-02, TBL-03, TBL-04, TBL-05
 **Success Criteria** (what must be TRUE):
+
   1. A human-approved throwaway HTML mockup exists for the matches and tournaments tables before any React is written, and it explicitly resolves whether `MatchTable`'s W/L/D row tinting survives the restyle or gives way to the roster's neutral rows
   2. Manager viewing `/matches` sees the approved table treatment applied to the page shell and table, with row-click navigation, date-desc default sort, nulls-last ordering, and the W/L/D badge column all preserved
   3. Manager viewing `/tournaments` sees the same treatment applied to the page shell and table, with name-link navigation, start-date-desc default sort, and the LEAGUE/CUP format badge preserved
   4. Manager viewing a tournament detail page sees `LeagueStandingsTable` and the in-tournament matches list in the same treatment, with LEAGUE's standings-first order and CUP's matches-then-bracket order unchanged
   5. On a phone (below `md`), `/matches` and `/tournaments` each render a card-stack instead of a horizontally-scrolling table, mirroring the roster's card-stack pattern, with every desktop row action reachable from the card
+
 **Plans**: 5 plans (4 waves)
 
 Plans:
+
 - [x] 75-01-PLAN.md — Sketch gate: throwaway HTML mockup resolving the row-tint question (D-12) and the tournament card shape (D-15), human-approved before any React (wave 1, blocking checkpoint)
 - [x] 75-02-PLAN.md — Extract shared `BrandTable` + `PageShell`, refactor the roster onto them, apply the shell to `/stats`, `/cards`, `/import` (wave 2)
 - [x] 75-03-PLAN.md — `/matches`: restyle onto `BrandTable`, add `hideTournamentColumn`/`hideActions` props, icon-button actions, mobile card-stack, page shell (wave 3)
@@ -68,39 +72,58 @@ Plans:
 **UI hint**: yes
 
 ### Phase 76: Match Events Timeline
+
 **Goal**: Anyone viewing a match — manager or token viewer — reads its events as a complete, readable chronological timeline instead of an always-on edit grid or a facts-dropping read-only table; managers can still reach the existing edit grid when they need it.
 **Depends on**: Nothing (parallel with Phase 75 and Phase 77)
 **Requirements**: MATCH-07, MATCH-08, MATCH-09, MATCH-10, MATCH-11
 **Success Criteria** (what must be TRUE):
+
   1. A human-approved throwaway HTML mockup of the events timeline exists before any React is written
   2. Anyone viewing a match sees its events as a chronological timeline ordered by minute, with a per-event-type icon, player name, and minute, styled coherently under the redesigned `MatchScoreboard`
   3. The timeline shows the full event detail today's read-only viewer table drops — goal assists, the player substituted off, own goals, and opponent goals — so a token viewer sees the same facts a manager does
   4. A manager can switch the events section between the timeline and the existing edit grid via an "Edit events" control and back; the grid's save/validation behavior is unchanged, and a viewer never sees the control
   5. On a phone, the events section — timeline and, when a manager is editing, the edit grid — has no horizontal scroll and no fixed-width controls overflowing the viewport
+
 **Plans**: 4 plans (4 waves)
 
 Plans:
+
 - [x] 76-01-PLAN.md — Sketch gate: throwaway HTML mockup of the timeline (desktop + mobile), resolving the D-03 glyph/tint set and the D-11 offset/dim treatment, human-approved before any React (wave 1, blocking checkpoint)
 - [x] 76-02-PLAN.md — Build `MatchEventTimeline`: single-column earliest-first timeline with assist sub-lines, one-line substitutions, offset own/opponent goals and a null-minute group, plus its tests (wave 2)
 - [x] 76-03-PLAN.md — Wire it up: new `MatchEventsSection` with the canWrite-gated "Edit events" toggle and dirty-discard guard, delete `MatchEventTable`'s read-only branch, mount on `MatchDetailPage` (wave 3)
 - [x] 76-04-PLAN.md — Mobile edit grid: below-md card stack from single-definition controls plus a sticky bottom Add/Save bar, and `MatchEventTable`'s first test file (wave 4)
+
 **UI hint**: yes
 
 ### Phase 77: DB Import Guard Extraction
+
 **Goal**: The type-to-confirm guard that protects both prod-target import scripts exists in exactly one place, extracted only after the coverage asymmetry between the two importers is closed — so the refactor never edits an untested script blind, and the extraction is proven behavior-identical.
 **Depends on**: Nothing (parallel with Phase 75 and Phase 76)
 **Requirements**: TEST-04, OPS-10, OPS-11, OPS-12
 **Success Criteria** (what must be TRUE):
+
   1. `scripts/db-import-cloudsql.sh` has DB-free automated coverage of everything it does before `cloud-sql-proxy` starts — argument validation, connection-URL parsing, and the typed-name comparison — mirroring `scripts/__tests__/seed-demo.test.sh`
   2. The type-to-confirm guard body exists in exactly one place, `scripts/lib/confirm-target.sh`, sourced by both `db-import-railway.sh` and `db-import-cloudsql.sh`, with no copy of the guard left in either importer
   3. `bash scripts/__tests__/db-migration.integration.test.sh` passes unmodified (67 assertions, 0 failures) against the refactored scripts
   4. `docs/DB-MIGRATION.md` reflects the extracted structure and its §Test Coverage section states plainly what is directly exercised, what is covered indirectly, and what remains manually verified only — including one recorded manual `db-import-cloudsql.sh` run against a non-production target
+
 **Plans**: 4 plans (4 waves)
 
 Plans:
+**Wave 1**
+
 - [ ] 77-01-PLAN.md — DB-free golden matrix: freeze both URL derivations, the typed-name comparison, and db-import-cloudsql.sh's pre-proxy validation, against the unmodified importers (wave 1)
+
+**Wave 2** *(blocked on Wave 1 completion)*
+
 - [ ] 77-02-PLAN.md — Extract `scripts/lib/confirm-target.sh` and point both importers at it; railway byte-identical, cloudsql gains the D-02 derived display line (wave 2)
+
+**Wave 3** *(blocked on Wave 2 completion)*
+
 - [ ] 77-03-PLAN.md — Re-point the matrix at the library with expected values unchanged, add the D-09 anti-re-inlining assertions, wire the suite into both CI workflows (wave 3)
+
+**Wave 4** *(blocked on Wave 3 completion)*
+
 - [ ] 77-04-PLAN.md — Manual three-pass Cloud SQL run against a throwaway database, then rewrite docs/DB-MIGRATION.md and close the source todo (wave 4, blocking human checkpoint)
 
 ## Progress

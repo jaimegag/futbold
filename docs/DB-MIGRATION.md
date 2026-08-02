@@ -276,8 +276,9 @@ against a real Docker run.
 line.** This is deliberate — the observed wrong output is the justification for `3bd686f`, not
 an error in this record.
 
-**Cleanup:** the operator was instructed to drop `futbold_import_test` and confirm `futbold`
-remains, per Task 1's step 7.
+**Cleanup (verified 2026-08-02):** `futbold_import_test` was dropped per Task 1's step 7.
+Confirmed by `gcloud sql databases list --instance=futbold-db --project=example-project-000000`, which returns
+only `postgres` and `futbold` — the throwaway is gone and the production database is intact.
 
 ---
 

@@ -1,6 +1,11 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+# D-12: resolve the shared guard library relative to this script's own location, and fail
+# loudly — under set -euo pipefail a missing library aborts here, before any psql runs.
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+source "${SCRIPT_DIR}/lib/confirm-target.sh"
+
 # ── 1. Validate Inputs ─────────────────────────────────────────────────────────
 : "${RAILWAY_DATABASE_URL:?Error: RAILWAY_DATABASE_URL is not set. Export it before running.}"
 
@@ -18,9 +23,8 @@ if [[ -z "${TABLES}" ]]; then
   exit 1
 fi
 
-# CR-01: show the ACTUAL target derived from RAILWAY_DATABASE_URL.
-# Strip the user:pass@ userinfo so the password never hits the terminal.
-DISPLAY_TARGET=$(printf '%s' "${RAILWAY_DATABASE_URL}" | sed -E 's#^([a-zA-Z][a-zA-Z0-9+.-]*://)[^@/]*@#\1#')
+# CR-01: sourced from lib/confirm-target.sh.
+DISPLAY_TARGET="$(sanitize_db_url "${RAILWAY_DATABASE_URL}")"
 
 echo "!!! DESTRUCTIVE WARNING !!!"
 echo "This will TRUNCATE and reload a LIVE PROD Railway database. This cannot be undone."
@@ -35,19 +39,9 @@ if [[ "${CONFIRM}" != "y" && "${CONFIRM}" != "Y" ]]; then
   exit 1
 fi
 
-# Type-to-confirm guard (D-03): derive the target DB name from the connection URL
-# (path segment after the last '/', stripping any '?query' suffix) — never hardcode it,
-# and never echo the raw URL with userinfo.
-TARGET_DB=$(printf '%s' "${RAILWAY_DATABASE_URL}" | sed -E 's#.*/([^/?]+)(\?.*)?$#\1#')
-
-echo ""
-echo "To confirm, type the target database name (${TARGET_DB}) exactly:"
-read -r -p "Database name: " TYPED_DB
-
-if [[ "${TYPED_DB}" != "${TARGET_DB}" ]]; then
-  echo "Aborted: typed database name did not match target (${TARGET_DB})."
-  exit 1
-fi
+# Type-to-confirm guard (D-03): sourced from lib/confirm-target.sh.
+TARGET_DB="$(derive_target_db "${RAILWAY_DATABASE_URL}")"
+confirm_target_db "${RAILWAY_DATABASE_URL}"
 
 # ── 3. Truncate + Import ───────────────────────────────────────────────────────
 psql "${RAILWAY_DATABASE_URL}" -v ON_ERROR_STOP=1 -c "TRUNCATE ${TABLES} RESTART IDENTITY CASCADE;"

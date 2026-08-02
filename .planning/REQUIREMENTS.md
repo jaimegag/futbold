@@ -41,7 +41,7 @@ Today `MatchEventTable` is a spreadsheet-style edit grid that managers see uncon
 viewers get a stripped read-only table. The entry flow itself is **not** in scope — the
 bulk-replace edit grid keeps working as it does today.
 
-- [ ] **MATCH-07**: Anyone viewing a match sees its events as a chronological timeline ordered by
+- [x] **MATCH-07**: Anyone viewing a match sees its events as a chronological timeline ordered by
       minute — per-event-type icon, player name, and minute — styled in the v4.0 visual language
       so it reads coherently under the redesigned `MatchScoreboard`
 - [x] **MATCH-08**: The timeline shows the full detail that today's read-only viewer table silently
@@ -123,7 +123,7 @@ Which phases cover which requirements. Populated during roadmap creation.
 | TBL-03 | Phase 75 | Complete |
 | TBL-04 | Phase 75 | Complete |
 | TBL-05 | Phase 75 | Complete |
-| MATCH-07 | Phase 76 | Pending |
+| MATCH-07 | Phase 76 | Complete |
 | MATCH-08 | Phase 76 | Complete |
 | MATCH-09 | Phase 76 | Complete |
 | MATCH-10 | Phase 76 | Complete |

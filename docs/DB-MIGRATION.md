@@ -24,8 +24,8 @@ imports into local via `scripts/db-import-local.sh` exactly as a Railway export 
 local DB is a valid target from either source.
 
 - `scripts/db-export-railway.sh` — exports from Railway; produces `railway-export-YYYYMMDD.sql`.
-- `scripts/db-export-cloudsql.sh` — exports from Cloud SQL via the Cloud SQL Proxy; produces `cloudsql-export-YYYYMMDD.sql` (proxy leg manually verified — see Test Coverage).
-- `scripts/db-import-cloudsql.sh` — imports into Cloud SQL via the Cloud SQL Proxy (**prod target — type-to-confirm required**) (proxy leg manually verified — see Test Coverage).
+- `scripts/db-export-cloudsql.sh` — exports from Cloud SQL via the Cloud SQL Proxy; produces `cloudsql-export-YYYYMMDD.sql` (proxy leg manually verified only — see [Test Coverage](#test-coverage)).
+- `scripts/db-import-cloudsql.sh` — imports into Cloud SQL via the Cloud SQL Proxy (**prod target — type-to-confirm required**) (proxy leg manually verified only; the guard itself is directly tested DB-free — see [Test Coverage](#test-coverage) and the dated manual-run transcript there).
 - `scripts/db-import-railway.sh` — imports into Railway directly (no proxy — Railway is a public connection URL) (**prod target — type-to-confirm required**).
 - `scripts/db-import-local.sh` — imports into a local Postgres DB directly (no proxy, no GCP credentials, plain y/N confirm).
 
@@ -111,33 +111,106 @@ The raw connection URL (which contains the password) is never echoed by any scri
 password-masked `DISPLAY_TARGET` (userinfo stripped) or the derived `TARGET_DB` name are
 printed.
 
+**The guard now lives in exactly one place:** `scripts/lib/confirm-target.sh`, sourced by both
+`db-import-cloudsql.sh` and `db-import-railway.sh` via a `BASH_SOURCE`-relative path
+(`SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"; source "${SCRIPT_DIR}/lib/confirm-target.sh"`).
+Under `set -euo pipefail` (which both importers declare before sourcing) a missing library aborts
+the importer immediately, citing `confirm-target.sh`, before any `psql` call runs. The library
+exposes two pure functions — `sanitize_db_url` and `derive_target_db`, neither of which performs
+any I/O — plus the interactive `confirm_target_db`, which derives the target, prompts, compares,
+and `exit 1`s from *inside the library* on a mismatch. There is deliberately no environment
+variable that bypasses it — a destructive-action guard should not ship with a bypass lever.
+
+**Calling convention.** `confirm_target_db` must be invoked as a bare statement, never inside a
+command substitution (`$( )`). A substitution swallows the prompt line, so the operator would see
+no indication of what to type; worse, nesting a substitution inside another command masks the
+guard's `exit 1` on mismatch behind the enclosing command's own exit code, so the guard **fails
+open** and a destructive `TRUNCATE … RESTART IDENTITY CASCADE` proceeds even though the operator
+typed the wrong name. `scripts/__tests__/confirm-target.test.sh` asserts this structurally in
+CI — it greps both importers for the fail-open `$(confirm_target_db` call shape and fails the
+build if either ever adds it.
+
+The raw connection URL is never echoed by well-formed input. Three known degenerate-URL shapes
+are pre-existing behaviors — frozen unchanged by the extraction (not introduced by it) and tracked
+by a pending todo rather than fixed here:
+
+- A URL with a **trailing slash** after the database name, or **no path segment** at all, makes
+  `derive_target_db` return a value that still carries the connection userinfo — so the guard's
+  prompt can print it to the terminal.
+- A `/` embedded inside a `?query` value can make the derived database name **diverge from the
+  database libpq will actually connect to** — the operator is asked to type a name that isn't the
+  real target.
+
+`sanitize_db_url` has a related, separate gap: a userinfo segment containing a raw, unencoded `/`
+is not fully stripped from the sanitized display line. All four shapes are pinned as `KNOWN
+LIMITATION` / `KNOWN BEHAVIOR` cases in `scripts/__tests__/confirm-target.test.sh`, so a future fix
+shows up as a deliberate expected-value change in that suite, not a silent drift.
+
+`db-import-cloudsql.sh`'s `Target DB:` line is now **derived**, not hardcoded: it prints
+`sanitize_db_url "${CLOUDSQL_DATABASE_URL}"` instead of the previous hardcoded
+`${SQL_DATABASE} @ 127.0.0.1`, which could disagree with the database actually being truncated.
+This is the one sanctioned behavior change the guard extraction made.
+
 ---
 
 ## Test Coverage
 
+**Directly exercised**
+
 1. `scripts/db-export-railway.sh`, `scripts/db-import-railway.sh`, and `scripts/db-import-local.sh`
    are directly exercised end-to-end by `scripts/__tests__/db-migration.integration.test.sh`, which
    runs these real, unmodified scripts against a throwaway `postgres:16` container on port 55432 —
-   never a real dev or prod database.
-2. That test asserts: restored per-table row counts and exact field values (not just non-empty
-   tables), importer idempotency (running the same dump twice yields the same end state), that the
-   type-to-confirm guard aborts **before** the destructive `TRUNCATE` — proven by the pre-existing
-   rows still being present afterward, not by exit code alone — and that a single dump loads
-   cleanly into a second, differently-named database.
-3. The gap, stated plainly: `scripts/db-export-cloudsql.sh` and `scripts/db-import-cloudsql.sh` are
-   **not** directly exercised by this test. Their `TRUNCATE … RESTART IDENTITY CASCADE`, type-to-confirm
-   guard, and `psql -f` import body are the same pattern as the Railway importer and are therefore
-   covered **indirectly** through it. What is **not** covered by any automated test is the
-   `cloud-sql-proxy` lifecycle — starting the proxy, binding `127.0.0.1:5432`, ADC authentication,
-   and tearing it down. That leg is verified **manually only**.
-4. This is a deliberate choice, not an oversight: the proxy requires real GCP credentials and a
-   live Cloud SQL instance, and stubbing it out would produce a test that passes without testing
-   anything. An honest documented gap beats a fake test.
-5. Run the test locally with:
+   never a real dev or prod database. That test asserts: restored per-table row counts and exact
+   field values (not just non-empty tables), importer idempotency (running the same dump twice
+   yields the same end state), that the type-to-confirm guard aborts **before** the destructive
+   `TRUNCATE` — proven by the pre-existing rows still being present afterward, not by exit code
+   alone — and that a single dump loads cleanly into a second, differently-named database.
+2. `scripts/lib/confirm-target.sh`'s two pure derivations (`sanitize_db_url`, `derive_target_db`)
+   and its typed-name comparison (`confirm_target_db`), plus `db-import-cloudsql.sh`'s four
+   pre-proxy rejection branches (missing/empty `CLOUDSQL_DATABASE_URL`, missing positional arg,
+   nonexistent SQL file), are directly exercised by `scripts/__tests__/confirm-target.test.sh` —
+   77 assertions, DB-free, with no stubbed `cloud-sql-proxy` or `psql` on `PATH`. It runs in the
+   `test-scripts` job of both `.github/workflows/ci-cloudrun.yml` and `.github/workflows/ci-railway.yml`.
 
-   ```bash
-   bash scripts/__tests__/db-migration.integration.test.sh
-   ```
+**Covered indirectly**
+
+The two importers' guard bodies are no longer *coincidentally* identical — they are now
+**structurally identical**: one sourced library, `scripts/lib/confirm-target.sh`, with a CI
+assertion (in `confirm-target.test.sh`'s `[D-09]` block) that no copy may be re-inlined into
+either importer. So `db-import-cloudsql.sh`'s guard is covered by every typed-name and
+derivation assertion the Railway importer's guard gets in the integration suite — by
+construction, not by resemblance.
+
+**Manually verified only**
+
+The `cloud-sql-proxy` lifecycle — proxy startup, `127.0.0.1` binding, ADC authentication, and
+teardown — plus `db-import-cloudsql.sh`'s `TRUNCATE` and `psql -f` import body end-to-end, remain
+verified **manually only**. This is a deliberate choice, not an oversight: the proxy requires real
+GCP credentials and a live Cloud SQL instance, and stubbing it out would produce a test that
+passes without testing anything. An honest documented gap beats a fake test. The accepted
+trade-off, stated plainly: the typed-name comparison is proven at **library level**, via
+`confirm-target.test.sh`, not through `db-import-cloudsql.sh` end-to-end — the guard was
+deliberately *not* reordered ahead of the proxy start to widen script-level test coverage, because
+that would change a destructive script's prompt ordering (the operator would be asked to type the
+database name before ever seeing the table list, which needs the proxy) and diverge cloudsql's
+prompt order from Railway's.
+
+Run the automated suites locally with:
+
+```bash
+bash scripts/__tests__/db-migration.integration.test.sh
+bash scripts/__tests__/confirm-target.test.sh
+```
+
+### Manual verification transcript (D-15)
+
+*Pending.* The three-pass manual run against a throwaway `futbold_import_test` database on
+`example-project-000000:us-central1:futbold-db` — the only verification the Cloud SQL rejection branches get
+through the actual script — has not yet been executed and recorded. This subsection will be
+filled in with the run date, the target database, the exact sanitized `Target DB:` line the guard
+printed, all three pass outcomes (decline, wrong name, correct name), and the row counts loaded,
+once the operator completes that run. No connection URL, password, or credential will be recorded
+here — only the sanitized display line.
 
 ---
 

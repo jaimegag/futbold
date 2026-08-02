@@ -115,6 +115,147 @@ assert_eq "9: KNOWN LIMITATION - raw slash in password defeats userinfo strippin
   "$(mirror_sanitize_db_url "${RAW_SLASH_PW_URL}")"
 
 echo ""
+echo "=== derive_target_db golden matrix (Task 2 Part A) ==="
+
+assert_eq "1: standard shape" \
+  "futbold" \
+  "$(mirror_derive_target_db "postgresql://${SYN_USER}:${SYN_PW}@db.example.com:5432/futbold")"
+
+assert_eq "2: ?query suffix stripped" \
+  "futbold" \
+  "$(mirror_derive_target_db "postgresql://${SYN_USER}:${SYN_PW}@db.example.com:5432/futbold?sslmode=require")"
+
+assert_eq "3: multi-param query" \
+  "futbold" \
+  "$(mirror_derive_target_db "postgres://${SYN_USER}:${SYN_PW}@db.example.com:5432/futbold?a=1&b=2")"
+
+assert_eq "4: D-13 throwaway target" \
+  "futbold_import_test" \
+  "$(mirror_derive_target_db "postgresql://${SYN_USER}:${SYN_PW}@127.0.0.1:5432/futbold_import_test")"
+
+assert_eq "5: no userinfo" \
+  "futbold" \
+  "$(mirror_derive_target_db "postgresql://db.example.com:5432/futbold")"
+
+assert_eq "6: no explicit port" \
+  "futbold" \
+  "$(mirror_derive_target_db "postgresql://${SYN_USER}:${SYN_PW}@db.example.com/futbold")"
+
+assert_eq "7: multi-host" \
+  "futbold" \
+  "$(mirror_derive_target_db "postgresql://${SYN_USER}:${SYN_PW}@h1.example.com:5432,h2.example.com:5432/futbold")"
+
+# 8: KNOWN LIMITATION, trailing slash — the sed's greedy .*/ finds nothing after the final '/',
+# so the whole URL including the userinfo is returned unchanged. What an operator would
+# actually see: the type-to-confirm prompt would print the connection userinfo (here synthetic,
+# so safe) to the terminal. Today's unmodified behavior, frozen not fixed; plan 77-04 files a
+# follow-up todo.
+TRAILING_SLASH_URL="postgresql://${SYN_USER}:${SYN_PW}@db.example.com:5432/futbold/"
+assert_eq "8: KNOWN LIMITATION - trailing slash returns the whole URL incl. userinfo" \
+  "${TRAILING_SLASH_URL}" \
+  "$(mirror_derive_target_db "${TRAILING_SLASH_URL}")"
+
+# 9: KNOWN LIMITATION, no path segment — returns the authority including the userinfo. Same
+# operator-facing consequence as case 8: the prompt would print the userinfo. Frozen, not fixed.
+NO_PATH_URL="postgresql://${SYN_USER}:${SYN_PW}@db.example.com:5432"
+assert_eq "9: KNOWN LIMITATION - no path segment returns authority incl. userinfo" \
+  "${SYN_USER}:${SYN_PW}@db.example.com:5432" \
+  "$(mirror_derive_target_db "${NO_PATH_URL}")"
+
+# 10: KNOWN LIMITATION, a slash inside a ?query value hijacks the derivation. What an operator
+# would actually see: the name they are asked to type ("x") diverges from the database libpq
+# will really connect to ("futbold") — the query string is never sent to the server as a path
+# component. Frozen, not fixed; this is the sharpest of the three limitations recorded here.
+QUERY_SLASH_URL="postgresql://${SYN_USER}:${SYN_PW}@db.example.com:5432/futbold?host=evil.example.com/x"
+assert_eq "10: KNOWN LIMITATION - slash inside ?query value hijacks the derived name" \
+  "x" \
+  "$(mirror_derive_target_db "${QUERY_SLASH_URL}")"
+
+# ── Typed-name comparison (Task 2 Part B) ────────────────────────────────────────
+# Mirrors db-import-railway.sh:38-50 exactly (prompt, read, compare, abort). Plan 77-03 deletes
+# this mirror and re-points these same assertions at the lib's real confirm_target_db with
+# expected values unchanged.
+mirror_confirm_target_db() {
+  local url="$1"
+  local target_db
+  target_db="$(mirror_derive_target_db "${url}")"
+  echo ""
+  echo "To confirm, type the target database name (${target_db}) exactly:"
+  read -r -p "Database name: " typed_db
+  if [[ "${typed_db}" != "${target_db}" ]]; then
+    echo "Aborted: typed database name did not match target (${target_db})."
+    exit 1
+  fi
+}
+
+CONFIRM_URL="postgresql://${SYN_USER}:${SYN_PW}@db.example.com:5432/futbold"
+
+# run_confirm types the given input at the mirror's prompt and captures combined output + exit
+# code. A subshell is required because the mirror (and later the real lib function) calls
+# `exit 1` on mismatch — the identical hazard documented at
+# db-migration.integration.test.sh:347-350; without the subshell that would kill this whole
+# suite.
+run_confirm() {
+  local typed="$1"
+  RUN_OUT="$(printf '%s\n' "${typed}" | ( mirror_confirm_target_db "${CONFIRM_URL}" ) 2>&1)" && RUN_RC=0 || RUN_RC=$?
+}
+
+echo ""
+echo "=== typed-name comparison, mirroring db-import-railway.sh:38-50 (Task 2 Part B) ==="
+
+run_confirm "futbold"
+assert_eq "exact match: exit 0" "0" "${RUN_RC}"
+assert_contains "exact match: prompt line shown (prompt-visibility contract — a future caller in a command substitution must not swallow this, see T-77-04)" \
+  "To confirm, type the target database name (futbold) exactly:" "${RUN_OUT}"
+
+run_confirm "DEFINITELY_WRONG_DB_NAME"
+assert_eq "wrong name: exit 1" "1" "${RUN_RC}"
+assert_contains "wrong name: abort message" \
+  "Aborted: typed database name did not match target (futbold)." "${RUN_OUT}"
+
+run_confirm ""
+assert_eq "empty line: exit 1" "1" "${RUN_RC}"
+assert_contains "empty line: abort message" \
+  "Aborted: typed database name did not match target (futbold)." "${RUN_OUT}"
+
+run_confirm "FUTBOLD"
+assert_eq "wrong case (comparison is case-sensitive): exit 1" "1" "${RUN_RC}"
+assert_contains "wrong case: abort message" \
+  "Aborted: typed database name did not match target (futbold)." "${RUN_OUT}"
+
+run_confirm "fut bold"
+assert_eq "embedded space: exit 1" "1" "${RUN_RC}"
+assert_contains "embedded space: abort message" \
+  "Aborted: typed database name did not match target (futbold)." "${RUN_OUT}"
+
+# KNOWN BEHAVIOR — bash `read` strips leading/trailing IFS whitespace before assignment, so
+# "  futbold  " compares equal to "futbold" and the guard passes. Documented behavior, not a
+# bug: a future lib rewrite adding explicit trimming or `IFS= read -r` would change this.
+run_confirm "  futbold  "
+assert_eq "surrounding whitespace: exit 0 (read strips IFS whitespace)" "0" "${RUN_RC}"
+
+# stdin at EOF (</dev/null instead of a piped line). KNOWN BEHAVIOR, and a genuine deviation
+# from a naive expectation that the failing `read` aborts the mirror early under
+# `set -euo pipefail`: it does NOT. When a command substitution's result is itself the operand
+# of a following && / || — exactly the shape of run_confirm's own
+# `RUN_OUT=$(...) && RUN_RC=0 || RUN_RC=$?` — bash does not honor errexit for commands executed
+# inside that substitution (this is documented POSIX/bash behavior: "the -e setting is ignored
+# ... for any command that is part of a command list immediately followed by && or ||", and it
+# applies to the nested subshell too, not just the top-level assignment). So the failing `read`
+# leaves typed_db empty instead of aborting, the ordinary comparison runs, and the ordinary
+# abort message prints — identical output to the empty-line case above. Verified empirically
+# against this exact harness shape before writing this assertion.
+run_confirm_eof() {
+  RUN_OUT="$(( mirror_confirm_target_db "${CONFIRM_URL}" ) </dev/null 2>&1)" && RUN_RC=0 || RUN_RC=$?
+}
+run_confirm_eof
+assert_eq "stdin EOF: non-zero exit" "1" "${RUN_RC}"
+assert_contains "stdin EOF: prompt line still shown before the failed read" \
+  "To confirm, type the target database name (futbold) exactly:" "${RUN_OUT}"
+assert_contains "stdin EOF: falls through to the ordinary abort message (read failure absorbed by the &&/|| context, not aborted by errexit)" \
+  "Aborted: typed database name did not match target (futbold)." "${RUN_OUT}"
+
+echo ""
 echo "==================================================="
 print_results
 echo ""

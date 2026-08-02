@@ -9,12 +9,14 @@ set -euo pipefail
 # destructive TRUNCATE targets a live Cloud SQL instance behind a cloud-sql-proxy that cannot
 # run in CI, so its guard can only ever be exercised DB-free and proxy-free.
 #
-# Per D-08 (the phase's wave-1/wave-2 boundary), this suite is written FIRST against local
+# Per D-08 (the phase's wave-1/wave-2 boundary), this suite was originally written against local
 # mirrors of the exact inline seds shipped in scripts/db-import-railway.sh and
-# scripts/db-import-cloudsql.sh TODAY — scripts/lib/confirm-target.sh does not exist yet and
-# must not exist when this plan finishes. Plan 77-03 re-points these same assertions at the
-# extracted library with every expected value UNCHANGED; if a value has to move, that is
-# evidence the extraction changed behavior, not a passing refactor.
+# scripts/db-import-cloudsql.sh, before scripts/lib/confirm-target.sh existed. As of plan 77-03
+# this suite sources scripts/lib/confirm-target.sh directly instead of mirroring it — every
+# expected value below was written and passing against the importers' inline seds before the
+# library existed, so their survival across this re-point IS the extraction's behavior-identity
+# proof (D-08). If a value had to move to keep the suite green, that would be evidence the
+# extraction changed behavior, not a passing refactor.
 #
 # Every subject file below (both importers, and later the lib) is read-only from this suite —
 # it invokes them, it never edits them.
@@ -32,36 +34,13 @@ source "${SCRIPT_DIR}/_helpers.sh"
 # invocation — every case below sets its own env explicitly.
 unset RAILWAY_DATABASE_URL CLOUDSQL_DATABASE_URL PGHOST PGPORT PGDATABASE PGUSER PGPASSWORD PGSERVICE 2>/dev/null || true
 
-# ── Mirror functions ─────────────────────────────────────────────────────────────
-# Byte-for-byte copies of the two seds shipped in both importers today. Plan 77-03 deletes
-# these in favour of sourcing the extracted scripts/lib/confirm-target.sh.
-
-# Mirrors db-import-railway.sh:23 (CR-01 display-target sanitize).
-mirror_sanitize_db_url() {
-  printf '%s' "$1" | sed -E 's#^([a-zA-Z][a-zA-Z0-9+.-]*://)[^@/]*@#\1#'
-}
-
-# Mirrors db-import-railway.sh:41 ≡ db-import-cloudsql.sh:57 (target-db-name derivation).
-mirror_derive_target_db() {
-  printf '%s' "$1" | sed -E 's#.*/([^/?]+)(\?.*)?$#\1#'
-}
-
-# ── [PROV] Provenance: mirrors reflect shipped code, not a drifted copy ─────────
-# Before or after the extraction, both sed literals must appear verbatim somewhere in the
-# concatenated guard sources — the importers pre-extraction, the lib post-extraction — so this
-# block never leaves the suite red across the wave-1/wave-2 boundary. Plan 77-03 tightens this
-# to D-09's precise structural pair (source the lib, contain no inline copy).
-GUARD_SOURCES="$(cat "${SUBJECT_RAILWAY}" "${SUBJECT_CLOUDSQL}")"
-if [[ -f "${SUBJECT_LIB}" ]]; then
-  GUARD_SOURCES="${GUARD_SOURCES}$(cat "${SUBJECT_LIB}")"
-fi
-
-echo ""
-echo "=== [PROV] mirror sed literals are present in the shipped guard sources ==="
-assert_contains "sanitize sed literal appears verbatim in the shipped guard sources" \
-  's#^([a-zA-Z][a-zA-Z0-9+.-]*://)[^@/]*@#\1#' "${GUARD_SOURCES}"
-assert_contains "derive sed literal appears verbatim in the shipped guard sources" \
-  's#.*/([^/?]+)(\?.*)?$#\1#' "${GUARD_SOURCES}"
+# ── Subject library ───────────────────────────────────────────────────────────────
+# Source the real, shipped scripts/lib/confirm-target.sh directly — sanitize_db_url,
+# derive_target_db and confirm_target_db below are the actual functions both importers call, not
+# a local mirror. A missing library is reported as a named test failure rather than a bare bash
+# sourcing error.
+assert_file_exists "scripts/lib/confirm-target.sh exists (D-12: both importers source it)" "${SUBJECT_LIB}"
+source "${SUBJECT_LIB}"
 
 # ── Synthetic constants ──────────────────────────────────────────────────────────
 # No real credential or host may ever appear in this file. Hosts used throughout:
@@ -74,35 +53,35 @@ echo "=== sanitize_db_url golden matrix (Task 1) ==="
 
 assert_eq "1: userinfo present, explicit port" \
   "postgresql://db.example.com:5432/futbold" \
-  "$(mirror_sanitize_db_url "postgresql://${SYN_USER}:${SYN_PW}@db.example.com:5432/futbold")"
+  "$(sanitize_db_url "postgresql://${SYN_USER}:${SYN_PW}@db.example.com:5432/futbold")"
 
 assert_eq "2: no userinfo (idempotent)" \
   "postgresql://db.example.com:5432/futbold" \
-  "$(mirror_sanitize_db_url "postgresql://db.example.com:5432/futbold")"
+  "$(sanitize_db_url "postgresql://db.example.com:5432/futbold")"
 
 assert_eq "3: ?query suffix preserved" \
   "postgresql://db.example.com:5432/futbold?sslmode=require" \
-  "$(mirror_sanitize_db_url "postgresql://${SYN_USER}:${SYN_PW}@db.example.com:5432/futbold?sslmode=require")"
+  "$(sanitize_db_url "postgresql://${SYN_USER}:${SYN_PW}@db.example.com:5432/futbold?sslmode=require")"
 
 assert_eq "4: user without password" \
   "postgresql://db.example.com:5432/futbold" \
-  "$(mirror_sanitize_db_url "postgresql://${SYN_USER}@db.example.com:5432/futbold")"
+  "$(sanitize_db_url "postgresql://${SYN_USER}@db.example.com:5432/futbold")"
 
 assert_eq "5: no explicit port" \
   "postgresql://db.example.com/futbold" \
-  "$(mirror_sanitize_db_url "postgresql://${SYN_USER}:${SYN_PW}@db.example.com/futbold")"
+  "$(sanitize_db_url "postgresql://${SYN_USER}:${SYN_PW}@db.example.com/futbold")"
 
 assert_eq "6: multi-host list" \
   "postgresql://h1.example.com:5432,h2.example.com:5432/futbold" \
-  "$(mirror_sanitize_db_url "postgresql://${SYN_USER}:${SYN_PW}@h1.example.com:5432,h2.example.com:5432/futbold")"
+  "$(sanitize_db_url "postgresql://${SYN_USER}:${SYN_PW}@h1.example.com:5432,h2.example.com:5432/futbold")"
 
 assert_eq "7: percent-encoded slash in password" \
   "postgresql://db.example.com:5432/futbold" \
-  "$(mirror_sanitize_db_url "postgresql://${SYN_USER}:SYN%2FTHETIC_PW@db.example.com:5432/futbold")"
+  "$(sanitize_db_url "postgresql://${SYN_USER}:SYN%2FTHETIC_PW@db.example.com:5432/futbold")"
 
 assert_eq "8: D-13 throwaway-target shape" \
   "postgresql://127.0.0.1:5432/futbold_import_test" \
-  "$(mirror_sanitize_db_url "postgresql://${SYN_USER}:${SYN_PW}@127.0.0.1:5432/futbold_import_test")"
+  "$(sanitize_db_url "postgresql://${SYN_USER}:${SYN_PW}@127.0.0.1:5432/futbold_import_test")"
 
 # 9: KNOWN LIMITATION — a raw (unencoded) slash in the password defeats the [^@/]*@ character
 # class, so the userinfo is NOT stripped and the output is identical to the input. This
@@ -112,38 +91,38 @@ assert_eq "8: D-13 throwaway-target shape" \
 RAW_SLASH_PW_URL="postgresql://${SYN_USER}:SYN/THETIC_PW@db.example.com:5432/futbold"
 assert_eq "9: KNOWN LIMITATION - raw slash in password defeats userinfo stripping (unchanged)" \
   "${RAW_SLASH_PW_URL}" \
-  "$(mirror_sanitize_db_url "${RAW_SLASH_PW_URL}")"
+  "$(sanitize_db_url "${RAW_SLASH_PW_URL}")"
 
 echo ""
 echo "=== derive_target_db golden matrix (Task 2 Part A) ==="
 
 assert_eq "1: standard shape" \
   "futbold" \
-  "$(mirror_derive_target_db "postgresql://${SYN_USER}:${SYN_PW}@db.example.com:5432/futbold")"
+  "$(derive_target_db "postgresql://${SYN_USER}:${SYN_PW}@db.example.com:5432/futbold")"
 
 assert_eq "2: ?query suffix stripped" \
   "futbold" \
-  "$(mirror_derive_target_db "postgresql://${SYN_USER}:${SYN_PW}@db.example.com:5432/futbold?sslmode=require")"
+  "$(derive_target_db "postgresql://${SYN_USER}:${SYN_PW}@db.example.com:5432/futbold?sslmode=require")"
 
 assert_eq "3: multi-param query" \
   "futbold" \
-  "$(mirror_derive_target_db "postgres://${SYN_USER}:${SYN_PW}@db.example.com:5432/futbold?a=1&b=2")"
+  "$(derive_target_db "postgres://${SYN_USER}:${SYN_PW}@db.example.com:5432/futbold?a=1&b=2")"
 
 assert_eq "4: D-13 throwaway target" \
   "futbold_import_test" \
-  "$(mirror_derive_target_db "postgresql://${SYN_USER}:${SYN_PW}@127.0.0.1:5432/futbold_import_test")"
+  "$(derive_target_db "postgresql://${SYN_USER}:${SYN_PW}@127.0.0.1:5432/futbold_import_test")"
 
 assert_eq "5: no userinfo" \
   "futbold" \
-  "$(mirror_derive_target_db "postgresql://db.example.com:5432/futbold")"
+  "$(derive_target_db "postgresql://db.example.com:5432/futbold")"
 
 assert_eq "6: no explicit port" \
   "futbold" \
-  "$(mirror_derive_target_db "postgresql://${SYN_USER}:${SYN_PW}@db.example.com/futbold")"
+  "$(derive_target_db "postgresql://${SYN_USER}:${SYN_PW}@db.example.com/futbold")"
 
 assert_eq "7: multi-host" \
   "futbold" \
-  "$(mirror_derive_target_db "postgresql://${SYN_USER}:${SYN_PW}@h1.example.com:5432,h2.example.com:5432/futbold")"
+  "$(derive_target_db "postgresql://${SYN_USER}:${SYN_PW}@h1.example.com:5432,h2.example.com:5432/futbold")"
 
 # 8: KNOWN LIMITATION, trailing slash — the sed's greedy .*/ finds nothing after the final '/',
 # so the whole URL including the userinfo is returned unchanged. What an operator would
@@ -153,14 +132,14 @@ assert_eq "7: multi-host" \
 TRAILING_SLASH_URL="postgresql://${SYN_USER}:${SYN_PW}@db.example.com:5432/futbold/"
 assert_eq "8: KNOWN LIMITATION - trailing slash returns the whole URL incl. userinfo" \
   "${TRAILING_SLASH_URL}" \
-  "$(mirror_derive_target_db "${TRAILING_SLASH_URL}")"
+  "$(derive_target_db "${TRAILING_SLASH_URL}")"
 
 # 9: KNOWN LIMITATION, no path segment — returns the authority including the userinfo. Same
 # operator-facing consequence as case 8: the prompt would print the userinfo. Frozen, not fixed.
 NO_PATH_URL="postgresql://${SYN_USER}:${SYN_PW}@db.example.com:5432"
 assert_eq "9: KNOWN LIMITATION - no path segment returns authority incl. userinfo" \
   "${SYN_USER}:${SYN_PW}@db.example.com:5432" \
-  "$(mirror_derive_target_db "${NO_PATH_URL}")"
+  "$(derive_target_db "${NO_PATH_URL}")"
 
 # 10: KNOWN LIMITATION, a slash inside a ?query value hijacks the derivation. What an operator
 # would actually see: the name they are asked to type ("x") diverges from the database libpq
@@ -169,35 +148,24 @@ assert_eq "9: KNOWN LIMITATION - no path segment returns authority incl. userinf
 QUERY_SLASH_URL="postgresql://${SYN_USER}:${SYN_PW}@db.example.com:5432/futbold?host=evil.example.com/x"
 assert_eq "10: KNOWN LIMITATION - slash inside ?query value hijacks the derived name" \
   "x" \
-  "$(mirror_derive_target_db "${QUERY_SLASH_URL}")"
+  "$(derive_target_db "${QUERY_SLASH_URL}")"
 
 # ── Typed-name comparison (Task 2 Part B) ────────────────────────────────────────
-# Mirrors db-import-railway.sh:38-50 exactly (prompt, read, compare, abort). Plan 77-03 deletes
-# this mirror and re-points these same assertions at the lib's real confirm_target_db with
-# expected values unchanged.
-mirror_confirm_target_db() {
-  local url="$1"
-  local target_db
-  target_db="$(mirror_derive_target_db "${url}")"
-  echo ""
-  echo "To confirm, type the target database name (${target_db}) exactly:"
-  read -r -p "Database name: " typed_db
-  if [[ "${typed_db}" != "${target_db}" ]]; then
-    echo "Aborted: typed database name did not match target (${target_db})."
-    exit 1
-  fi
-}
-
+# Exercises the real, sourced confirm_target_db from scripts/lib/confirm-target.sh directly —
+# prompt, read, compare, abort. Assertions and expected values below are unchanged from the
+# pre-extraction mirror-based version (D-08).
 CONFIRM_URL="postgresql://${SYN_USER}:${SYN_PW}@db.example.com:5432/futbold"
 
-# run_confirm types the given input at the mirror's prompt and captures combined output + exit
-# code. A subshell is required because the mirror (and later the real lib function) calls
-# `exit 1` on mismatch — the identical hazard documented at
-# db-migration.integration.test.sh:347-350; without the subshell that would kill this whole
-# suite.
+# run_confirm types the given input at the guard's prompt and captures combined output + exit
+# code. A subshell is required because confirm_target_db calls `exit 1` on mismatch per D-11 —
+# the identical hazard documented at db-migration.integration.test.sh:347-350; without the
+# subshell that would kill this whole suite. This is also the CALLER CONTRACT documented at the
+# top of scripts/lib/confirm-target.sh: confirm_target_db must be invoked as a bare statement
+# inside the subshell, never as the operand of a command substitution — see the [D-09] structural
+# block below for the assertions that guard against a caller violating that contract.
 run_confirm() {
   local typed="$1"
-  RUN_OUT="$(printf '%s\n' "${typed}" | ( mirror_confirm_target_db "${CONFIRM_URL}" ) 2>&1)" && RUN_RC=0 || RUN_RC=$?
+  RUN_OUT="$(printf '%s\n' "${typed}" | ( confirm_target_db "${CONFIRM_URL}" ) 2>&1)" && RUN_RC=0 || RUN_RC=$?
 }
 
 echo ""
@@ -246,7 +214,7 @@ assert_eq "surrounding whitespace: exit 0 (read strips IFS whitespace)" "0" "${R
 # abort message prints — identical output to the empty-line case above. Verified empirically
 # against this exact harness shape before writing this assertion.
 run_confirm_eof() {
-  RUN_OUT="$(( mirror_confirm_target_db "${CONFIRM_URL}" ) </dev/null 2>&1)" && RUN_RC=0 || RUN_RC=$?
+  RUN_OUT="$(( confirm_target_db "${CONFIRM_URL}" ) </dev/null 2>&1)" && RUN_RC=0 || RUN_RC=$?
 }
 run_confirm_eof
 assert_eq "stdin EOF: non-zero exit" "1" "${RUN_RC}"

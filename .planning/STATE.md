@@ -4,13 +4,13 @@ milestone: v4.1
 milestone_name: Design Consistency, Match Events UX & Guard Extraction
 status: executing
 stopped_at: Phase 77 context gathered
-last_updated: "2026-08-02T14:27:55.249Z"
-last_activity: 2026-08-02 -- Phase 77 planning complete
+last_updated: "2026-08-02T15:00:55.808Z"
+last_activity: 2026-08-02
 progress:
   total_phases: 3
   completed_phases: 2
   total_plans: 13
-  completed_plans: 9
+  completed_plans: 10
   percent: 67
 ---
 
@@ -21,18 +21,18 @@ progress:
 See: .planning/PROJECT.md (updated 2026-07-27 after v4.1 roadmap creation)
 
 **Core value:** A manager can run their entire team — roster to results — in one place, with stats flowing in automatically from SubTime CSV exports and available to players without extra work.
-**Current focus:** Phase 77 — db import guard extraction
+**Current focus:** Phase 77 — DB Import Guard Extraction
 
 ---
 
 ## Current Position
 
-Phase: 77
-Plan: Not started
-Status: Ready to execute
-Last activity: 2026-08-02 -- Phase 77 planning complete
+Phase: 77 (DB Import Guard Extraction) — EXECUTING
+Plan: 2 of 4
+Status: Plan 01 complete (TEST-04 closed); ready to execute plan 02
+Last activity: 2026-08-02 -- Phase 77 Plan 01 executed (confirm-target.test.sh, 51/0)
 
-Progress: [██████████] 100%
+Progress: [████████░░] 77%
 
 ## Deferred Items
 
@@ -264,6 +264,35 @@ All three phases can be planned/executed in parallel (`config.json` `paralleliza
   manually reverted. Do not flip it to complete until `/gsd-verify-work` and a secure-phase
   pass (`threats_open:0`) both succeed.
 
+### Phase 77 Plan 01 (complete)
+
+- `scripts/__tests__/confirm-target.test.sh` created (374 lines, 51 assertions, 0 failures) —
+  closes TEST-04, the `db-import-cloudsql.sh` DB-free coverage gap. Golden matrix for both
+  seds (`sanitize_db_url` 9 cases, `derive_target_db` 10 cases, incl. 3 KNOWN LIMITATION
+  degenerate-URL shapes that leak userinfo or hijack the derived name — frozen verbatim, not
+  fixed) plus a 7-case typed-name comparison, all asserted against local mirrors of today's
+  inline seds while `scripts/lib/confirm-target.sh` still does not exist (D-08 wave boundary).
+  `db-import-cloudsql.sh`'s four pre-proxy rejection branches (unset/empty
+  `CLOUDSQL_DATABASE_URL`, missing positional arg, nonexistent SQL file) covered DB-free
+  against the real, unmodified script with no stubbed `cloud-sql-proxy`/`psql` on `PATH`.
+
+- **Deviation (Rule 1):** the plan's EOF-stdin typed-name case assumed `set -euo pipefail`
+  would abort the mirror function early on a failed `read`. Verified empirically that bash does
+  NOT honor `errexit` for commands inside a command substitution whose result is checked by a
+  following `&&`/`||` (the exact shape `RUN_OUT="$(...)" && RUN_RC=0 || RUN_RC=$?` uses) — the
+  failing `read` is silently absorbed, `typed_db` stays empty, and the ordinary mismatch/abort
+  path fires, identical output to the empty-line case. The assertion was written to match this
+  genuine, verified behavior rather than the plan's incorrect assumption.
+
+- The 67-assertion `db-migration.integration.test.sh` baseline was genuinely re-run (Docker was
+  available on this machine, contrary to the phase brief's stated assumption) — 67 passed, 0
+  failed, no SKIPPED banner. Confirms the regression net is green before Phase 77's later
+  plans touch either importer.
+
+- `scripts/lib/` confirmed absent (`[[ ! -e scripts/lib/confirm-target.sh ]]`); all three
+  read-only subjects (both importers + `db-migration.integration.test.sh`) confirmed
+  byte-identical to pre-plan state via `git diff --quiet`.
+
 ### Carried Forward
 
 - **Backend runs always-warm** on Cloud Run (`min-instances=1`, Scenario D, v3.5);
@@ -286,9 +315,9 @@ All three phases can be planned/executed in parallel (`config.json` `paralleliza
 
 ## Session Continuity
 
-Last session: 2026-08-02T13:58:20.636Z
+Last session: 2026-08-02T15:00:00.025Z
 Stopped at: Phase 77 context gathered
-Resume file: .planning/phases/77-db-import-guard-extraction/77-CONTEXT.md
+Resume file: None
 
 ## Operator Next Steps
 
@@ -308,4 +337,6 @@ Resume file: .planning/phases/77-db-import-guard-extraction/77-CONTEXT.md
   plan frontmatter only lists `requirements: [MATCH-10]`, so fixing MATCH-07's checkbox was out
   of this plan's scope; flag it for `/gsd-verify-work` to confirm and correct.
 
-- Phase 77 remains independent and can be planned/executed at any time.
+- **Phase 77 Plan 01 complete** — TEST-04 closed, `scripts/__tests__/confirm-target.test.sh`
+  passes 51/0, `scripts/lib/` still absent (D-08 wave boundary holds). Ready for plan 02
+  (extraction to `scripts/lib/confirm-target.sh`).

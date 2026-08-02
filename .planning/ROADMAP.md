@@ -112,7 +112,7 @@ Plans:
 Plans:
 **Wave 1**
 
-- [ ] 77-01-PLAN.md — DB-free golden matrix: freeze both URL derivations, the typed-name comparison, and db-import-cloudsql.sh's pre-proxy validation, against the unmodified importers (wave 1)
+- [x] 77-01-PLAN.md — DB-free golden matrix: freeze both URL derivations, the typed-name comparison, and db-import-cloudsql.sh's pre-proxy validation, against the unmodified importers (wave 1)
 
 **Wave 2** *(blocked on Wave 1 completion)*
 
@@ -207,7 +207,7 @@ Plans:
 | 74 — DB-Migration Ephemeral-Postgres Test | 5/5 | Complete    | 2026-07-26 |
 | 75 — Table Design Rollout | 5/5 | Complete    | 2026-07-31 |
 | 76 — Match Events Timeline | 4/4 | Complete    | 2026-08-02 |
-| 77 — DB Import Guard Extraction | 0/TBD | Not started | - |
+| 77 — DB Import Guard Extraction | 1/4 | In Progress|  |
 
 ## Backlog
 

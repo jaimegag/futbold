@@ -62,7 +62,7 @@ The carried-forward v4.0 todo
 (`.planning/todos/pending/2026-07-26-extract-confirm-target-guard-shared-helper.md`). Ordered so
 the coverage asymmetry is closed **before** the shared helper is introduced.
 
-- [ ] **TEST-04**: `scripts/db-import-cloudsql.sh` has DB-free automated coverage of everything it
+- [x] **TEST-04**: `scripts/db-import-cloudsql.sh` has DB-free automated coverage of everything it
       does before `cloud-sql-proxy` starts — argument validation, connection-URL parsing, and the
       typed-name comparison — mirroring how `scripts/__tests__/seed-demo.test.sh` tests a
       destructive script's rejection branches with no database at all
@@ -128,7 +128,7 @@ Which phases cover which requirements. Populated during roadmap creation.
 | MATCH-09 | Phase 76 | Complete |
 | MATCH-10 | Phase 76 | Complete |
 | MATCH-11 | Phase 76 | Complete |
-| TEST-04 | Phase 77 | Pending |
+| TEST-04 | Phase 77 | Complete |
 | OPS-10 | Phase 77 | Pending |
 | OPS-11 | Phase 77 | Pending |
 | OPS-12 | Phase 77 | Pending |

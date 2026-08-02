@@ -128,9 +128,12 @@ guard's `exit 1` on mismatch behind the enclosing command's own exit code, so th
 open** and a destructive `TRUNCATE … RESTART IDENTITY CASCADE` proceeds even though the operator
 typed the wrong name. `scripts/__tests__/confirm-target.test.sh` asserts this structurally in
 CI — it scans both importers for the fail-open call shape and fails the build if either ever adds
-it. The check is a regex covering `$(confirm_target_db`, `$( confirm_target_db` and the backtick
-form, since all three are the same bug written differently; a fixed-string check caught only the
-first (CR-01).
+it. The check matches `$(` or a backtick followed by any whitespace — including a newline — then
+the call, because `$(confirm_target_db`, `$( confirm_target_db`, the backtick form and a
+line-wrapped `$(` are all the same bug written differently. Two narrower versions shipped first
+and were each demonstrated evadable: a fixed-string check caught only the first (CR-01), and a
+line-based regex caught the first three but not the line-wrapped form (T-77-04). Each tightening
+was proven by injecting the bypass into `db-import-railway.sh` and confirming the suite went red.
 
 The raw connection URL is never echoed by well-formed input. Three known degenerate-URL shapes
 are pre-existing behaviors — frozen unchanged by the extraction (not introduced by it) and tracked

@@ -174,7 +174,7 @@ This is the one sanctioned behavior change the guard extraction made.
 
 **Covered indirectly**
 
-The two importers' guard bodies are no longer *coincidentally* identical — they are now
+The two importers' guard bodies used to merely happen to match — now they are
 **structurally identical**: one sourced library, `scripts/lib/confirm-target.sh`, with a CI
 assertion (in `confirm-target.test.sh`'s `[D-09]` block) that no copy may be re-inlined into
 either importer. So `db-import-cloudsql.sh`'s guard is covered by every typed-name and
@@ -204,13 +204,78 @@ bash scripts/__tests__/confirm-target.test.sh
 
 ### Manual verification transcript (D-15)
 
-*Pending.* The three-pass manual run against a throwaway `futbold_import_test` database on
-`example-project-000000:us-central1:futbold-db` — the only verification the Cloud SQL rejection branches get
-through the actual script — has not yet been executed and recorded. This subsection will be
-filled in with the run date, the target database, the exact sanitized `Target DB:` line the guard
-printed, all three pass outcomes (decline, wrong name, correct name), and the row counts loaded,
-once the operator completes that run. No connection URL, password, or credential will be recorded
-here — only the sanitized display line.
+**Date:** 2026-08-02, 18:07–18:08 local.
+**Instance:** `example-project-000000:us-central1:futbold-db`. **Target:** throwaway `futbold_import_test`
+database. **Source dump:** `local/railway-export-20260619.sql`. **Proxy:** a real
+`cloud-sql-proxy`, authenticated via ADC as `jaimegag@gmail.com`.
+
+**Preliminary finding — a guard branch nothing else exercises.** The first attempt aborted
+before the DESTRUCTIVE WARNING banner with:
+
+```
+Error: no tables found in target database — has Flyway migration run?
+```
+
+The freshly created throwaway database had no schema. Resolved by loading the schema with a
+`pg_dump --schema-only` from the live `futbold` database into the throwaway before retrying.
+
+**Sanitized `Target DB:` line, identical on all three passes below (no credential present —
+`sanitize_db_url` stripped the userinfo correctly):**
+
+```
+Target DB: postgresql://127.0.0.1:5432/futbold_import_test
+```
+
+**Pass 1 — decline.** Answered `n` at `Continue? [y/N]:`. Printed `Aborted.`, exited non-zero.
+The type-to-confirm prompt never appeared. Nothing was truncated.
+
+**Pass 2 — wrong typed name.** Answered `y`, then typed `kakulito` at
+`To confirm, type the target database name (futbold_import_test) exactly:`. Printed exactly:
+
+```
+Aborted: typed database name did not match target (futbold_import_test).
+```
+
+Exited non-zero, aborted before the `TRUNCATE`.
+
+**Pass 3 — correct name.** Answered `y`, then typed `futbold_import_test` exactly. The
+`TRUNCATE TABLE` succeeded, the reload ran, and sequences were reset via `setval`. Row counts
+loaded, from the `COPY` counts in dump order:
+
+| table | rows | table | rows |
+|---|---|---|---|
+| tournaments | 5 | match_squads | 304 |
+| external_matches | 0 | player_access_tokens | 2 |
+| matches | 29 | player_match_stats | 304 |
+| import_log | 31 | player_match_position_minutes | 633 |
+| players | 12 | player_positions | 56 |
+| match_events | 781 | team_standings | 0 |
+
+Total: 2,157 rows across 12 tables.
+
+**Defect found by pass 3, fixed after the run.** Pass 3's final line read:
+
+```
+Import complete: loaded local/railway-export-20260619.sql into futbold.
+```
+
+It named `futbold` — the **production** database — while the real target was
+`futbold_import_test`. Cause: `db-import-cloudsql.sh:73` read the hardcoded
+`SQL_DATABASE="futbold"` instead of the derived `TARGET_DB` already in scope from line 64. This
+is the same defect class as D-02 (which fixed the *pre*-confirmation `Target DB:` line and left
+this *post*-completion one); `db-import-railway.sh:52` never had it.
+
+Fixed in commit `3bd686f`: line 73 now reads `${TARGET_DB}`, and the vestigial `SQL_DATABASE`
+variable was removed (it had no other reader). Re-verified afterward:
+`confirm-target.test.sh` 77/0 and `db-migration.integration.test.sh` 67/0, both unmodified,
+against a real Docker run.
+
+**The transcript above records the pre-fix output; the shipped script now prints the corrected
+line.** This is deliberate — the observed wrong output is the justification for `3bd686f`, not
+an error in this record.
+
+**Cleanup:** the operator was instructed to drop `futbold_import_test` and confirm `futbold`
+remains, per Task 1's step 7.
 
 ---
 

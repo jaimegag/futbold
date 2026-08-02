@@ -132,3 +132,14 @@ None — Task 1's manual Cloud SQL verification was already performed by the ope
 ---
 *Phase: 77-db-import-guard-extraction*
 *Completed: 2026-08-02*
+
+## Self-Check: PASSED
+
+- FOUND: docs/DB-MIGRATION.md
+- FOUND: .planning/phases/77-db-import-guard-extraction/77-04-SUMMARY.md
+- FOUND: scripts/db-import-cloudsql.sh
+- FOUND commit: e402d9d
+- FOUND commit: 0c70604
+- FOUND commit: 3bd686f
+- FOUND commit: d4f2aee
+- FOUND commit: 189af3d

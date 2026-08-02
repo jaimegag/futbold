@@ -1,6 +1,11 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+# D-12: resolve the shared guard library relative to this script's own location, and fail
+# loudly — under set -euo pipefail a missing library aborts here, before cloud-sql-proxy starts.
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+source "${SCRIPT_DIR}/lib/confirm-target.sh"
+
 # ── Variables ──────────────────────────────────────────────────────────────────
 SQL_INSTANCE_CONN="example-project-000000:us-central1:futbold-db"
 SQL_DATABASE="futbold"
@@ -38,12 +43,16 @@ if [[ -z "${TABLES}" ]]; then
   exit 1
 fi
 
+# CR-01, D-02: derived, userinfo-stripped display value — replaces the previous hardcoded
+# display line, which could disagree with the database actually being truncated.
+DISPLAY_TARGET="$(sanitize_db_url "${CLOUDSQL_DATABASE_URL}")"
+
 echo "!!! DESTRUCTIVE WARNING !!!"
 echo "This will TRUNCATE and reload a LIVE PROD Cloud SQL database. This cannot be undone."
 echo ""
 echo "Will TRUNCATE and reload:"
 echo "  ${TABLES}"
-echo "Target DB: ${SQL_DATABASE} @ 127.0.0.1"
+echo "Target DB: ${DISPLAY_TARGET}"
 read -r -p "Continue? [y/N]: " CONFIRM
 
 if [[ "${CONFIRM}" != "y" && "${CONFIRM}" != "Y" ]]; then
@@ -51,19 +60,9 @@ if [[ "${CONFIRM}" != "y" && "${CONFIRM}" != "Y" ]]; then
   exit 1
 fi
 
-# Type-to-confirm guard (D-03): derive the target DB name from the connection URL
-# (path segment after the last '/', stripping any '?query' suffix) — never hardcode it,
-# and never echo the raw URL with userinfo.
-TARGET_DB=$(printf '%s' "${CLOUDSQL_DATABASE_URL}" | sed -E 's#.*/([^/?]+)(\?.*)?$#\1#')
-
-echo ""
-echo "To confirm, type the target database name (${TARGET_DB}) exactly:"
-read -r -p "Database name: " TYPED_DB
-
-if [[ "${TYPED_DB}" != "${TARGET_DB}" ]]; then
-  echo "Aborted: typed database name did not match target (${TARGET_DB})."
-  exit 1
-fi
+# Type-to-confirm guard (D-03): sourced from lib/confirm-target.sh.
+TARGET_DB="$(derive_target_db "${CLOUDSQL_DATABASE_URL}")"
+confirm_target_db "${CLOUDSQL_DATABASE_URL}"
 
 # ── 4. Truncate + Import ───────────────────────────────────────────────────────
 psql "${CLOUDSQL_DATABASE_URL}" -v ON_ERROR_STOP=1 -c "TRUNCATE ${TABLES} RESTART IDENTITY CASCADE;"

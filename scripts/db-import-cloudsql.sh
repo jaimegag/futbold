@@ -8,8 +8,10 @@ source "${SCRIPT_DIR}/lib/confirm-target.sh"
 
 # ── Variables ──────────────────────────────────────────────────────────────────
 SQL_INSTANCE_CONN="example-project-000000:us-central1:futbold-db"
-SQL_DATABASE="futbold"
 # SQL_USER removed — user is encoded in CLOUDSQL_DATABASE_URL
+# SQL_DATABASE removed — the target database name is derived from CLOUDSQL_DATABASE_URL
+# (D-02). A hardcoded copy printed "futbold" during the OPS-12 manual run while the real
+# target was futbold_import_test; mirrors db-import-railway.sh:52's use of TARGET_DB.
 
 # ── 1. Validate Inputs ─────────────────────────────────────────────────────────
 : "${CLOUDSQL_DATABASE_URL:?Error: CLOUDSQL_DATABASE_URL is not set. Export it before running.}"
@@ -70,4 +72,4 @@ psql "${CLOUDSQL_DATABASE_URL}" -v ON_ERROR_STOP=1 -c "TRUNCATE ${TABLES} RESTAR
 psql "${CLOUDSQL_DATABASE_URL}" -v ON_ERROR_STOP=1 -f "${SQL_FILE}"
 
 echo ""
-echo "Import complete: loaded ${SQL_FILE} into ${SQL_DATABASE}."
+echo "Import complete: loaded ${SQL_FILE} into ${TARGET_DB}."

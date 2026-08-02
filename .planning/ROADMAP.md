@@ -120,7 +120,7 @@ Plans:
 
 **Wave 3** *(blocked on Wave 2 completion)*
 
-- [ ] 77-03-PLAN.md — Re-point the matrix at the library with expected values unchanged, add the D-09 anti-re-inlining assertions, wire the suite into both CI workflows (wave 3)
+- [x] 77-03-PLAN.md — Re-point the matrix at the library with expected values unchanged, add the D-09 anti-re-inlining assertions, wire the suite into both CI workflows (wave 3)
 
 **Wave 4** *(blocked on Wave 3 completion)*
 
@@ -207,7 +207,7 @@ Plans:
 | 74 — DB-Migration Ephemeral-Postgres Test | 5/5 | Complete    | 2026-07-26 |
 | 75 — Table Design Rollout | 5/5 | Complete    | 2026-07-31 |
 | 76 — Match Events Timeline | 4/4 | Complete    | 2026-08-02 |
-| 77 — DB Import Guard Extraction | 2/4 | In Progress|  |
+| 77 — DB Import Guard Extraction | 3/4 | In Progress|  |
 
 ## Backlog
 

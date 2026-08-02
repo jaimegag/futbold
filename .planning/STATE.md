@@ -3,14 +3,14 @@ gsd_state_version: 1.0
 milestone: v4.1
 milestone_name: Design Consistency, Match Events UX & Guard Extraction
 status: executing
-stopped_at: Phase 77 Plan 02 executed
-last_updated: "2026-08-02T15:09:46.383Z"
+stopped_at: Phase 77 Plan 03 executed
+last_updated: "2026-08-02T15:21:55.635Z"
 last_activity: 2026-08-02
 progress:
   total_phases: 3
   completed_phases: 2
   total_plans: 13
-  completed_plans: 11
+  completed_plans: 12
   percent: 67
 ---
 
@@ -28,11 +28,11 @@ See: .planning/PROJECT.md (updated 2026-07-27 after v4.1 roadmap creation)
 ## Current Position
 
 Phase: 77 (DB Import Guard Extraction) — EXECUTING
-Plan: 3 of 4
+Plan: 4 of 4
 Status: Ready to execute
 Last activity: 2026-08-02
 
-Progress: [█████████░] 85%
+Progress: [█████████░] 92%
 
 ## Deferred Items
 
@@ -328,6 +328,43 @@ All three phases can be planned/executed in parallel (`config.json` `paralleliza
   match — rather than either skipping the required documentation or failing the plan's own
   gate.
 
+### Phase 77 Plan 03 (complete)
+
+- `scripts/__tests__/confirm-target.test.sh` re-pointed at the real `scripts/lib/confirm-target.sh`
+  — the three `mirror_*` function definitions are deleted; the suite now sources the library
+  directly (behind an `assert_file_exists` check). D-08 closed: the sorted list of all 30
+  `assert_eq` expected literals is byte-identical between `git show HEAD:` (pre-re-point) and the
+  working copy, extracted via a quote-pair parser (not a line-oriented grep, which would miss the
+  single-line `RUN_RC` assertions in the typed-name section).
+
+- The wave-1 `[PROV]` tolerant provenance block replaced with a `[D-09]` structural
+  anti-re-inlining block: per importer, 2 positive assertions (sources the lib, calls
+  `confirm_target_db "` as a bare statement) and 5 negative assertions (no inline copy of either
+  sed literal, the read prompt, or the abort message; and no `$(confirm_target_db` fail-open call
+  shape — T-77-04). Library-side: both sed literals and both guard messages present exactly once,
+  plus a D-11 no-bypass-lever check (`NO_EXIT`/`SKIP_CONFIRM`/`_BYPASS` all absent). A new D-12
+  fail-loudly block runs a lone copy of each importer from an empty `mktemp -d` — both exit 1,
+  citing `confirm-target.sh`, neither reaching the `DESTRUCTIVE WARNING` banner.
+
+- **Teeth verified empirically:** temporarily re-inlined the derive sed into
+  `scripts/db-import-railway.sh` — suite dropped from 77/0 to 76 passed/1 failed on exactly the
+  expected assertion; reverted immediately, `git diff --quiet scripts/db-import-railway.sh`
+  confirmed clean.
+
+- D-09's "fails the build" claim made real: both `.github/workflows/ci-cloudrun.yml` and
+  `ci-railway.yml` now run `confirm-target.test.sh` in the `test-scripts` job, immediately before
+  the existing `db-migration.integration.test.sh` step. The two `test-scripts` job blocks remain
+  byte-identical (`diff` on extracted job YAML shows no output); both `deploy` jobs already
+  `needs: [test-backend, test-frontend, test-scripts]`, so both deploys are now gated on the new
+  suite automatically. `git diff -U0` on both workflow files shows exactly 2 added lines each, 0
+  deletions.
+
+- `scripts/__tests__/db-migration.integration.test.sh` confirmed unmodified (`git diff --quiet`)
+  and still reports **67 assertions, 0 failures** against a real Docker run (no SKIPPED banner).
+
+- 3 of 4 plans of Phase 77 are now executed. Plan 04 (docs/manual Cloud SQL verification, per
+  the roadmap shape) remains before the phase can be closed out and verified.
+
 ### Carried Forward
 
 - **Backend runs always-warm** on Cloud Run (`min-instances=1`, Scenario D, v3.5);
@@ -350,8 +387,8 @@ All three phases can be planned/executed in parallel (`config.json` `paralleliza
 
 ## Session Continuity
 
-Last session: 2026-08-02T15:09:46.373Z
-Stopped at: Phase 77 Plan 02 executed
+Last session: 2026-08-02T15:21:55.627Z
+Stopped at: Phase 77 Plan 03 executed
 Resume file: None
 
 ## Operator Next Steps
@@ -372,7 +409,8 @@ Resume file: None
   plan frontmatter only lists `requirements: [MATCH-10]`, so fixing MATCH-07's checkbox was out
   of this plan's scope; flag it for `/gsd-verify-work` to confirm and correct.
 
-- **Phase 77 Plan 02 complete** — OPS-10/OPS-11 closed. `scripts/lib/confirm-target.sh`
-  extracted; both importers source it; `db-migration.integration.test.sh` passes 67/0
-  (real Docker run) unmodified; `confirm-target.test.sh` still passes 51/0 unmodified
-  (re-pointing it at the library is 77-03's job). Ready for plan 03.
+- **Phase 77 Plan 03 complete** — D-08/D-09 closed. `confirm-target.test.sh` now sources
+  `scripts/lib/confirm-target.sh` directly (77/0, expected values byte-identical to the
+  pre-extraction baseline), carries a `[D-09]` structural anti-re-inlining block proven to have
+  teeth, and is wired into the `test-scripts` job of both `ci-cloudrun.yml` and `ci-railway.yml`
+  ahead of the still-unmodified 67/0 `db-migration.integration.test.sh`. Ready for plan 04.

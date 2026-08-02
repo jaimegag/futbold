@@ -118,3 +118,14 @@ None — no external service configuration required. Both CI workflows are `work
 ---
 *Phase: 77-db-import-guard-extraction*
 *Completed: 2026-08-02*
+
+## Self-Check: PASSED
+
+- FOUND: scripts/__tests__/confirm-target.test.sh
+- FOUND: .github/workflows/ci-cloudrun.yml
+- FOUND: .github/workflows/ci-railway.yml
+- FOUND: .planning/phases/77-db-import-guard-extraction/77-03-SUMMARY.md
+- FOUND commit: 26d5633
+- FOUND commit: 596a72c
+- FOUND commit: 65266c6
+- FOUND commit: b396f66

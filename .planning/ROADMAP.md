@@ -95,7 +95,13 @@ Plans:
   2. The type-to-confirm guard body exists in exactly one place, `scripts/lib/confirm-target.sh`, sourced by both `db-import-railway.sh` and `db-import-cloudsql.sh`, with no copy of the guard left in either importer
   3. `bash scripts/__tests__/db-migration.integration.test.sh` passes unmodified (67 assertions, 0 failures) against the refactored scripts
   4. `docs/DB-MIGRATION.md` reflects the extracted structure and its §Test Coverage section states plainly what is directly exercised, what is covered indirectly, and what remains manually verified only — including one recorded manual `db-import-cloudsql.sh` run against a non-production target
-**Plans**: TBD
+**Plans**: 4 plans (4 waves)
+
+Plans:
+- [ ] 77-01-PLAN.md — DB-free golden matrix: freeze both URL derivations, the typed-name comparison, and db-import-cloudsql.sh's pre-proxy validation, against the unmodified importers (wave 1)
+- [ ] 77-02-PLAN.md — Extract `scripts/lib/confirm-target.sh` and point both importers at it; railway byte-identical, cloudsql gains the D-02 derived display line (wave 2)
+- [ ] 77-03-PLAN.md — Re-point the matrix at the library with expected values unchanged, add the D-09 anti-re-inlining assertions, wire the suite into both CI workflows (wave 3)
+- [ ] 77-04-PLAN.md — Manual three-pass Cloud SQL run against a throwaway database, then rewrite docs/DB-MIGRATION.md and close the source todo (wave 4, blocking human checkpoint)
 
 ## Progress
 

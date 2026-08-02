@@ -127,13 +127,23 @@ no indication of what to type; worse, nesting a substitution inside another comm
 guard's `exit 1` on mismatch behind the enclosing command's own exit code, so the guard **fails
 open** and a destructive `TRUNCATE … RESTART IDENTITY CASCADE` proceeds even though the operator
 typed the wrong name. `scripts/__tests__/confirm-target.test.sh` asserts this structurally in
-CI — it scans both importers for the fail-open call shape and fails the build if either ever adds
-it. The check matches `$(` or a backtick followed by any whitespace — including a newline — then
-the call, because `$(confirm_target_db`, `$( confirm_target_db`, the backtick form and a
-line-wrapped `$(` are all the same bug written differently. Two narrower versions shipped first
-and were each demonstrated evadable: a fixed-string check caught only the first (CR-01), and a
-line-based regex caught the first three but not the line-wrapped form (T-77-04). Each tightening
-was proven by injecting the bypass into `db-import-railway.sh` and confirming the suite went red.
+CI — it scans both importers for the fail-open call shape and fails the build if either adds one
+of the forms it covers. **Read that scope literally.** The check matches `$(` or a backtick
+followed by any whitespace — including a newline — then the call. It therefore catches
+`$(confirm_target_db`, `$( confirm_target_db`, the backtick form, and a line-wrapped `$(`, which
+between them are every shape a refactor produces by accident. It does **not** catch a
+non-whitespace token interposed between the paren and the call (e.g. a comment line inside the
+substitution).
+
+That gap is a documented accepted risk — see `77-SECURITY.md` → AR-01. It is not reachable
+accidentally: turning it into an actual fail-open also requires suppressing `errexit` after the
+closing paren (`&& true`), without which the guard still aborts correctly. Three successively
+narrower versions of this check shipped and were each demonstrated evadable — a fixed-string
+match (CR-01), then a line-based regex (F-1), then the current flattened regex (F-2) — each
+proven by injecting the bypass into `db-import-railway.sh` and confirming the suite went red.
+Static text matching over free-form shell has no complete form; the durable protections are the
+CALLER CONTRACT block in `scripts/lib/confirm-target.sh` and the fact that `confirm_target_db`
+returns nothing on stdout, so there is no value to capture in the first place.
 
 The raw connection URL is never echoed by well-formed input. Three known degenerate-URL shapes
 are pre-existing behaviors — frozen unchanged by the extraction (not introduced by it) and tracked

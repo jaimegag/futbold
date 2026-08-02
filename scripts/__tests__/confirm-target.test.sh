@@ -330,6 +330,112 @@ assert_not_contains "4: nonexistent SQL file: never reaches proxy start" \
 assert_not_contains "4: nonexistent SQL file: never reaches DESTRUCTIVE WARNING" \
   "DESTRUCTIVE WARNING" "${CASE4_OUT}"
 
+# ── [D-09] structural: anti-re-inlining assertions ───────────────────────────────
+# Replaces the wave-1 [PROV] provenance block (which only checked that the sed literals
+# appeared SOMEWHERE across the importers + lib, tolerant of either pre- or post-extraction
+# state). This block is the phase's actual closing proof for OPS-10 ("no copy left in either
+# importer"): each importer must source the library and call confirm_target_db as a bare
+# statement, and must NOT carry an inline copy of either sed, the prompt, or the abort message.
+
+# assert_not_grep is a NEW helper local to this file (not a redefinition of anything in
+# _helpers.sh) — fails when the fixed pattern IS found in the file.
+assert_not_grep() {
+  local label="$1" pattern="$2" file="$3"
+  if grep -qF "${pattern}" "${file}"; then
+    echo "  FAIL: ${label}"
+    echo "        unexpectedly found: $(printf '%q' "${pattern}")"
+    FAIL_COUNT=$((FAIL_COUNT + 1))
+  else
+    echo "  PASS: ${label}"
+    PASS_COUNT=$((PASS_COUNT + 1))
+  fi
+}
+
+SANITIZE_SED_LITERAL='s#^([a-zA-Z][a-zA-Z0-9+.-]*://)[^@/]*@#\1#'
+DERIVE_SED_LITERAL='s#.*/([^/?]+)(\?.*)?$#\1#'
+
+echo ""
+echo "=== [D-09] structural: neither importer re-inlines the guard or bypasses its call shape ==="
+
+for SUBJECT_IMPORTER in "${SUBJECT_RAILWAY}" "${SUBJECT_CLOUDSQL}"; do
+  IMPORTER_NAME="$(basename "${SUBJECT_IMPORTER}")"
+
+  # Positive: sources the library and calls confirm_target_db as a bare statement.
+  assert_grep "${IMPORTER_NAME}: sources scripts/lib/confirm-target.sh" \
+    'source "${SCRIPT_DIR}/lib/confirm-target.sh"' "${SUBJECT_IMPORTER}"
+  assert_grep "${IMPORTER_NAME}: calls confirm_target_db as a bare statement" \
+    'confirm_target_db "' "${SUBJECT_IMPORTER}"
+
+  # Negative: no inline copy of either derivation sed, the read prompt, or the abort message —
+  # the anti-re-inlining teeth (T-77-10).
+  assert_not_grep "${IMPORTER_NAME}: no inline copy of the sanitize sed" \
+    "${SANITIZE_SED_LITERAL}" "${SUBJECT_IMPORTER}"
+  assert_not_grep "${IMPORTER_NAME}: no inline copy of the derive sed" \
+    "${DERIVE_SED_LITERAL}" "${SUBJECT_IMPORTER}"
+  assert_not_grep "${IMPORTER_NAME}: no inline copy of the typed-name read prompt" \
+    'read -r -p "Database name: "' "${SUBJECT_IMPORTER}"
+  assert_not_grep "${IMPORTER_NAME}: no inline copy of the abort message" \
+    'Aborted: typed database name did not match target' "${SUBJECT_IMPORTER}"
+
+  # Negative: the fail-open call shape (T-77-04). Inside a command substitution nested in
+  # another command, confirm_target_db's `exit 1` on mismatch is confined to the subshell and
+  # masked by the outer command's own exit 0 — so a destructive
+  # `TRUNCATE ... RESTART IDENTITY CASCADE` proceeds even though the operator typed the wrong
+  # name. Even in a plain assignment, the substitution swallows the prompt line, so the operator
+  # is never told which name to type. This is the single most consequential regression this
+  # suite guards against — see scripts/lib/confirm-target.sh's CALLER CONTRACT block.
+  assert_not_grep "${IMPORTER_NAME}: does not invoke confirm_target_db inside a command substitution" \
+    '$(confirm_target_db' "${SUBJECT_IMPORTER}"
+done
+
+echo ""
+echo "=== [D-09] structural: the library owns the seds/messages once each, with no bypass lever ==="
+
+assert_eq "lib: sanitize sed literal appears exactly once" "1" \
+  "$(grep -cF "${SANITIZE_SED_LITERAL}" "${SUBJECT_LIB}")"
+assert_eq "lib: derive sed literal appears exactly once" "1" \
+  "$(grep -cF "${DERIVE_SED_LITERAL}" "${SUBJECT_LIB}")"
+assert_grep "lib: contains the type-to-confirm prompt text" \
+  "To confirm, type the target database name" "${SUBJECT_LIB}"
+assert_grep "lib: contains the abort message" \
+  "Aborted: typed database name did not match target" "${SUBJECT_LIB}"
+
+# D-11: a destructive-action guard ships with no bypass lever — none of these tokens may appear
+# anywhere in the library.
+assert_not_grep "lib: carries no NO_EXIT bypass" "NO_EXIT" "${SUBJECT_LIB}"
+assert_not_grep "lib: carries no SKIP_CONFIRM bypass" "SKIP_CONFIRM" "${SUBJECT_LIB}"
+assert_not_grep "lib: carries no _BYPASS lever" "_BYPASS" "${SUBJECT_LIB}"
+
+echo ""
+echo "=== [D-12] fail-loudly: a lone importer (no lib/ sibling) aborts before any psql or proxy-start call ==="
+
+# Real temporary directories, outside the repository working tree (CLAUDE.md scratch-file
+# rule). Cleaned up together with CT_TMPDIR above by a single, updated EXIT trap.
+D12_TMPDIR_RAILWAY="$(mktemp -d)"
+D12_TMPDIR_CLOUDSQL="$(mktemp -d)"
+trap 'rm -rf "${CT_TMPDIR}" "${D12_TMPDIR_RAILWAY}" "${D12_TMPDIR_CLOUDSQL}"' EXIT
+
+cp "${SUBJECT_RAILWAY}" "${D12_TMPDIR_RAILWAY}/db-import-railway.sh"
+cp "${SUBJECT_CLOUDSQL}" "${D12_TMPDIR_CLOUDSQL}/db-import-cloudsql.sh"
+
+D12_RAILWAY_SQL="$(mktemp)"
+D12_CLOUDSQL_SQL="$(mktemp)"
+
+D12_OUT_RAILWAY="$(env RAILWAY_DATABASE_URL="${SYN_CLOUDSQL_URL}" bash "${D12_TMPDIR_RAILWAY}/db-import-railway.sh" "${D12_RAILWAY_SQL}" 2>&1)" && D12_RC_RAILWAY=0 || D12_RC_RAILWAY=$?
+D12_OUT_CLOUDSQL="$(env CLOUDSQL_DATABASE_URL="${SYN_CLOUDSQL_URL}" bash "${D12_TMPDIR_CLOUDSQL}/db-import-cloudsql.sh" "${D12_CLOUDSQL_SQL}" 2>&1)" && D12_RC_CLOUDSQL=0 || D12_RC_CLOUDSQL=$?
+
+rm -f "${D12_RAILWAY_SQL}" "${D12_CLOUDSQL_SQL}"
+
+assert_eq "railway: lone copy (no lib/ sibling) exits non-zero" "1" "${D12_RC_RAILWAY}"
+assert_contains "railway: abort output cites confirm-target.sh" "confirm-target.sh" "${D12_OUT_RAILWAY}"
+assert_not_contains "railway: aborts before reaching the DESTRUCTIVE WARNING banner" \
+  "DESTRUCTIVE WARNING" "${D12_OUT_RAILWAY}"
+
+assert_eq "cloudsql: lone copy (no lib/ sibling) exits non-zero" "1" "${D12_RC_CLOUDSQL}"
+assert_contains "cloudsql: abort output cites confirm-target.sh" "confirm-target.sh" "${D12_OUT_CLOUDSQL}"
+assert_not_contains "cloudsql: aborts before reaching the DESTRUCTIVE WARNING banner" \
+  "DESTRUCTIVE WARNING" "${D12_OUT_CLOUDSQL}"
+
 echo ""
 echo "==================================================="
 print_results

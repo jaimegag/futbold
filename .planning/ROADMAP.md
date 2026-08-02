@@ -116,7 +116,7 @@ Plans:
 
 **Wave 2** *(blocked on Wave 1 completion)*
 
-- [ ] 77-02-PLAN.md — Extract `scripts/lib/confirm-target.sh` and point both importers at it; railway byte-identical, cloudsql gains the D-02 derived display line (wave 2)
+- [x] 77-02-PLAN.md — Extract `scripts/lib/confirm-target.sh` and point both importers at it; railway byte-identical, cloudsql gains the D-02 derived display line (wave 2)
 
 **Wave 3** *(blocked on Wave 2 completion)*
 
@@ -207,7 +207,7 @@ Plans:
 | 74 — DB-Migration Ephemeral-Postgres Test | 5/5 | Complete    | 2026-07-26 |
 | 75 — Table Design Rollout | 5/5 | Complete    | 2026-07-31 |
 | 76 — Match Events Timeline | 4/4 | Complete    | 2026-08-02 |
-| 77 — DB Import Guard Extraction | 1/4 | In Progress|  |
+| 77 — DB Import Guard Extraction | 2/4 | In Progress|  |
 
 ## Backlog
 

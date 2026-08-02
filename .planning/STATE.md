@@ -3,14 +3,14 @@ gsd_state_version: 1.0
 milestone: v4.1
 milestone_name: Design Consistency, Match Events UX & Guard Extraction
 status: executing
-stopped_at: Phase 77 context gathered
-last_updated: "2026-08-02T15:00:55.808Z"
+stopped_at: Phase 77 Plan 02 executed
+last_updated: "2026-08-02T15:09:46.383Z"
 last_activity: 2026-08-02
 progress:
   total_phases: 3
   completed_phases: 2
   total_plans: 13
-  completed_plans: 10
+  completed_plans: 11
   percent: 67
 ---
 
@@ -28,11 +28,11 @@ See: .planning/PROJECT.md (updated 2026-07-27 after v4.1 roadmap creation)
 ## Current Position
 
 Phase: 77 (DB Import Guard Extraction) — EXECUTING
-Plan: 2 of 4
-Status: Plan 01 complete (TEST-04 closed); ready to execute plan 02
-Last activity: 2026-08-02 -- Phase 77 Plan 01 executed (confirm-target.test.sh, 51/0)
+Plan: 3 of 4
+Status: Ready to execute
+Last activity: 2026-08-02
 
-Progress: [████████░░] 77%
+Progress: [█████████░] 85%
 
 ## Deferred Items
 
@@ -293,6 +293,41 @@ All three phases can be planned/executed in parallel (`config.json` `paralleliza
   read-only subjects (both importers + `db-migration.integration.test.sh`) confirmed
   byte-identical to pre-plan state via `git diff --quiet`.
 
+### Phase 77 Plan 02 (complete)
+
+- `scripts/lib/confirm-target.sh` created (64 lines) — closes OPS-10, the single definition
+  of the prod-import type-to-confirm guard. Exports `sanitize_db_url`, `derive_target_db`
+  (pure, no I/O) and `confirm_target_db` (interactive: derives, prompts, compares, `exit 1`
+  from inside the lib on mismatch, no bypass env var). Not executable; no
+  `set -euo pipefail` of its own (sourced, not executed — mirrors `_helpers.sh`'s convention).
+
+- `scripts/db-import-railway.sh` and `scripts/db-import-cloudsql.sh` both source the library
+  via `BASH_SOURCE`-relative resolution (D-12) and now call `sanitize_db_url` /
+  `derive_target_db` / `confirm_target_db` in place of their former inline copies; neither
+  retains a copy of either derivation sed or the typed-name comparison block.
+  `confirm_target_db` is called as a bare statement in both (never inside `$( )`), closing
+  the T-77-04 fail-open hazard the phase's threat model flagged as highest-severity.
+
+- OPS-11 proven: `db-import-railway.sh`'s observable behavior is byte-identical — every
+  printed string, prompt, and exit code unchanged — verified by
+  `bash scripts/__tests__/db-migration.integration.test.sh` reporting **67 assertions, 0
+  failures** (a real Docker run, no SKIPPED banner). `scripts/__tests__/confirm-target.test.sh`
+  still passes 51/0, unmodified — re-pointing its mirror-based assertions at the new library
+  is 77-03's job, per the D-08 wave boundary.
+
+- `db-import-cloudsql.sh` lands the single sanctioned D-02 change: `Target DB:` now prints a
+  derived, userinfo-stripped value (`sanitize_db_url "${CLOUDSQL_DATABASE_URL}"`) instead of
+  the previous hardcoded `${SQL_DATABASE} @ 127.0.0.1`. The `cloud-sql-proxy` lifecycle
+  (`PROXY_PID`/`trap`/`sleep 3`/`kill -0`) is untouched and still precedes the confirmation
+  section (D-05 — verified via `git diff -U0` showing no hunk on those lines).
+
+- **Deviation (Rule 1):** the plan's own task text asked for doc-comments quoting the
+  importer-only strings verbatim (e.g. `!!! DESTRUCTIVE WARNING !!!`, the old hardcoded
+  `Target DB:` line) while its acceptance criteria assert those same literals appear zero
+  times via `grep`. Resolved by paraphrasing the doc-comments — same meaning, no literal
+  match — rather than either skipping the required documentation or failing the plan's own
+  gate.
+
 ### Carried Forward
 
 - **Backend runs always-warm** on Cloud Run (`min-instances=1`, Scenario D, v3.5);
@@ -302,8 +337,8 @@ All three phases can be planned/executed in parallel (`config.json` `paralleliza
 
 - Migration scripts: `scripts/db-export-railway.sh` / `scripts/db-export-cloudsql.sh`
   (exporters); `scripts/db-import-cloudsql.sh` / `scripts/db-import-railway.sh` /
-  `scripts/db-import-local.sh` (importers). Both prod importers currently duplicate a
-  type-to-confirm guard — Phase 77 collapses it to `scripts/lib/confirm-target.sh`.
+  `scripts/db-import-local.sh` (importers). Both prod importers now source the single shared
+  guard `scripts/lib/confirm-target.sh` (Phase 77 Plan 02) instead of duplicating it.
 
 - 13 Flyway migrations applied (V1–V13); next is V14. **No schema work in v4.1.**
 
@@ -315,8 +350,8 @@ All three phases can be planned/executed in parallel (`config.json` `paralleliza
 
 ## Session Continuity
 
-Last session: 2026-08-02T15:00:00.025Z
-Stopped at: Phase 77 context gathered
+Last session: 2026-08-02T15:09:46.373Z
+Stopped at: Phase 77 Plan 02 executed
 Resume file: None
 
 ## Operator Next Steps
@@ -337,6 +372,7 @@ Resume file: None
   plan frontmatter only lists `requirements: [MATCH-10]`, so fixing MATCH-07's checkbox was out
   of this plan's scope; flag it for `/gsd-verify-work` to confirm and correct.
 
-- **Phase 77 Plan 01 complete** — TEST-04 closed, `scripts/__tests__/confirm-target.test.sh`
-  passes 51/0, `scripts/lib/` still absent (D-08 wave boundary holds). Ready for plan 02
-  (extraction to `scripts/lib/confirm-target.sh`).
+- **Phase 77 Plan 02 complete** — OPS-10/OPS-11 closed. `scripts/lib/confirm-target.sh`
+  extracted; both importers source it; `db-migration.integration.test.sh` passes 67/0
+  (real Docker run) unmodified; `confirm-target.test.sh` still passes 51/0 unmodified
+  (re-pointing it at the library is 77-03's job). Ready for plan 03.

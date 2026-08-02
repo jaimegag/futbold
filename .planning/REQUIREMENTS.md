@@ -66,10 +66,10 @@ the coverage asymmetry is closed **before** the shared helper is introduced.
       does before `cloud-sql-proxy` starts — argument validation, connection-URL parsing, and the
       typed-name comparison — mirroring how `scripts/__tests__/seed-demo.test.sh` tests a
       destructive script's rejection branches with no database at all
-- [ ] **OPS-10**: The type-to-confirm guard exists in exactly one place —
+- [x] **OPS-10**: The type-to-confirm guard exists in exactly one place —
       `scripts/lib/confirm-target.sh`, sourced by both `db-import-railway.sh` and
       `db-import-cloudsql.sh` — with no copy of the guard body left in either importer
-- [ ] **OPS-11**: `bash scripts/__tests__/db-migration.integration.test.sh` passes **unmodified**
+- [x] **OPS-11**: `bash scripts/__tests__/db-migration.integration.test.sh` passes **unmodified**
       (67 assertions, 0 failures) against the refactored scripts; needing to relax an assertion is
       treated as evidence the refactor changed behavior, not as a test to fix
 - [ ] **OPS-12**: `docs/DB-MIGRATION.md` reflects the extracted structure, and its §Test Coverage
@@ -129,8 +129,8 @@ Which phases cover which requirements. Populated during roadmap creation.
 | MATCH-10 | Phase 76 | Complete |
 | MATCH-11 | Phase 76 | Complete |
 | TEST-04 | Phase 77 | Complete |
-| OPS-10 | Phase 77 | Pending |
-| OPS-11 | Phase 77 | Pending |
+| OPS-10 | Phase 77 | Complete |
+| OPS-11 | Phase 77 | Complete |
 | OPS-12 | Phase 77 | Pending |
 
 **Coverage:**

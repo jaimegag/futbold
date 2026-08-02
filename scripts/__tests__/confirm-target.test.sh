@@ -255,6 +255,113 @@ assert_contains "stdin EOF: prompt line still shown before the failed read" \
 assert_contains "stdin EOF: falls through to the ordinary abort message (read failure absorbed by the &&/|| context, not aborted by errexit)" \
   "Aborted: typed database name did not match target (futbold)." "${RUN_OUT}"
 
+# ── db-import-cloudsql.sh pre-proxy validation (Task 3 / D-07 part 2) ───────────
+# D-06: this block places no fake cloud-sql-proxy and no fake psql on PATH. Every case below
+# rejects at db-import-cloudsql.sh lines 10-13 — strictly before the proxy start at line 17 — so
+# the script never reaches a network call. D-05: the guard is deliberately NOT reordered ahead
+# of the proxy to widen this coverage; the typed-name comparison is proven at library level (the
+# matrix above), not through this script end-to-end.
+
+# assert_not_contains is a NEW helper local to this file, not a redefinition of an existing
+# _helpers.sh one — _helpers.sh has no inverse of assert_contains, and
+# db-migration.integration.test.sh's file-based assert_not_grep must not be imported from there.
+assert_not_contains() {
+  local label="$1" needle="$2" haystack="$3"
+  if echo "${haystack}" | grep -qF "${needle}"; then
+    echo "  FAIL: ${label}"
+    echo "        unexpectedly found: $(printf '%q' "${needle}")"
+    FAIL_COUNT=$((FAIL_COUNT + 1))
+  else
+    echo "  PASS: ${label}"
+    PASS_COUNT=$((PASS_COUNT + 1))
+  fi
+}
+
+# run_cloudsql invokes the real, unmodified db-import-cloudsql.sh with an explicitly controlled
+# environment and captures combined output + exit code.
+#   url_arg — the CLOUDSQL_DATABASE_URL value to export, or the sentinel "__UNSET__" to omit the
+#             var entirely (proves the ${VAR:?} guard fires on a genuinely unset var, not just a
+#             passed-through empty string).
+#   sql_arg — the positional .sql file path, or the sentinel "__OMIT__" to omit it.
+run_cloudsql() {
+  local url_arg="$1" sql_arg="$2"
+  if [[ "${url_arg}" == "__UNSET__" ]]; then
+    if [[ "${sql_arg}" == "__OMIT__" ]]; then
+      RUN_OUT="$(bash "${SUBJECT_CLOUDSQL}" 2>&1)" && RUN_RC=0 || RUN_RC=$?
+    else
+      RUN_OUT="$(bash "${SUBJECT_CLOUDSQL}" "${sql_arg}" 2>&1)" && RUN_RC=0 || RUN_RC=$?
+    fi
+  else
+    if [[ "${sql_arg}" == "__OMIT__" ]]; then
+      RUN_OUT="$(env CLOUDSQL_DATABASE_URL="${url_arg}" bash "${SUBJECT_CLOUDSQL}" 2>&1)" && RUN_RC=0 || RUN_RC=$?
+    else
+      RUN_OUT="$(env CLOUDSQL_DATABASE_URL="${url_arg}" bash "${SUBJECT_CLOUDSQL}" "${sql_arg}" 2>&1)" && RUN_RC=0 || RUN_RC=$?
+    fi
+  fi
+}
+
+# Real temporary files, outside the repository working tree (CLAUDE.md scratch-file rule),
+# cleaned up on exit.
+CT_TMPDIR="$(mktemp -d)"
+trap 'rm -rf "${CT_TMPDIR}"' EXIT
+VALID_SQL_FILE="${CT_TMPDIR}/valid.sql"
+touch "${VALID_SQL_FILE}"
+NONEXISTENT_SQL_FILE="${CT_TMPDIR}/does-not-exist.sql"
+
+SYN_CLOUDSQL_URL="postgresql://${SYN_USER}:${SYN_PW}@db.example.com:5432/futbold"
+
+echo ""
+echo "=== db-import-cloudsql.sh pre-proxy validation, DB-free, no stubs (Task 3) ==="
+
+# 1. CLOUDSQL_DATABASE_URL unset entirely (not empty-string), valid SQL file passed.
+run_cloudsql "__UNSET__" "${VALID_SQL_FILE}"
+assert_eq "1: unset CLOUDSQL_DATABASE_URL: non-zero exit" "1" "${RUN_RC}"
+assert_contains "1: unset CLOUDSQL_DATABASE_URL: error message" \
+  "CLOUDSQL_DATABASE_URL is not set" "${RUN_OUT}"
+CASE1_OUT="${RUN_OUT}"
+
+# 2. CLOUDSQL_DATABASE_URL set to the empty string — proves the guard uses ${VAR:?} (fires on
+# empty too), not the more permissive ${VAR?} (fires only when unset).
+run_cloudsql "" "${VALID_SQL_FILE}"
+assert_eq "2: empty-string CLOUDSQL_DATABASE_URL: non-zero exit" "1" "${RUN_RC}"
+assert_contains "2: empty-string CLOUDSQL_DATABASE_URL: same error message (proves :? not ?)" \
+  "CLOUDSQL_DATABASE_URL is not set" "${RUN_OUT}"
+CASE2_OUT="${RUN_OUT}"
+
+# 3. CLOUDSQL_DATABASE_URL set, no positional argument.
+run_cloudsql "${SYN_CLOUDSQL_URL}" "__OMIT__"
+assert_eq "3: missing positional SQL file argument: non-zero exit" "1" "${RUN_RC}"
+assert_contains "3: missing positional SQL file argument: error message" \
+  "pass the path to the exported .sql file as the first argument" "${RUN_OUT}"
+CASE3_OUT="${RUN_OUT}"
+
+# 4. CLOUDSQL_DATABASE_URL set, positional argument naming a file that does not exist.
+run_cloudsql "${SYN_CLOUDSQL_URL}" "${NONEXISTENT_SQL_FILE}"
+assert_eq "4: nonexistent SQL file: non-zero exit" "1" "${RUN_RC}"
+assert_contains "4: nonexistent SQL file: error message" \
+  "Error: file not found:" "${RUN_OUT}"
+CASE4_OUT="${RUN_OUT}"
+
+# 5. Negative control: prove all four cases above genuinely stopped before the proxy — none of
+# them ever reach the cloud-sql-proxy start (line 17) or the DESTRUCTIVE WARNING banner
+# (line 41), which would mean a live network call or a truncation prompt was one step away.
+assert_not_contains "1: unset CLOUDSQL_DATABASE_URL: never reaches proxy start" \
+  "cloud-sql-proxy failed to start" "${CASE1_OUT}"
+assert_not_contains "1: unset CLOUDSQL_DATABASE_URL: never reaches DESTRUCTIVE WARNING" \
+  "DESTRUCTIVE WARNING" "${CASE1_OUT}"
+assert_not_contains "2: empty-string CLOUDSQL_DATABASE_URL: never reaches proxy start" \
+  "cloud-sql-proxy failed to start" "${CASE2_OUT}"
+assert_not_contains "2: empty-string CLOUDSQL_DATABASE_URL: never reaches DESTRUCTIVE WARNING" \
+  "DESTRUCTIVE WARNING" "${CASE2_OUT}"
+assert_not_contains "3: missing positional argument: never reaches proxy start" \
+  "cloud-sql-proxy failed to start" "${CASE3_OUT}"
+assert_not_contains "3: missing positional argument: never reaches DESTRUCTIVE WARNING" \
+  "DESTRUCTIVE WARNING" "${CASE3_OUT}"
+assert_not_contains "4: nonexistent SQL file: never reaches proxy start" \
+  "cloud-sql-proxy failed to start" "${CASE4_OUT}"
+assert_not_contains "4: nonexistent SQL file: never reaches DESTRUCTIVE WARNING" \
+  "DESTRUCTIVE WARNING" "${CASE4_OUT}"
+
 echo ""
 echo "==================================================="
 print_results

@@ -23,7 +23,8 @@ Frontend features live in `frontend/src/features/<feature>/`.
 - **Local executor permissions (not committed).** GSD background subagents (`gsd-executor`, `gsd-code-fixer`) run headless and can't answer interactive permission prompts — without a pre-approved allowlist their `Bash`/`Edit`/`Write` calls are auto-denied mid-plan (this stalled Phase 56; the orchestrator had to finish each plan inline). Create a **local** `.claude/settings.json` (the whole `.claude/` dir is gitignored — this is per-developer, never shared) with `permissions.defaultMode: "acceptEdits"` and an `allow` list covering:
   - `Edit`, `Write`
   - `Bash(git add:*)`, `Bash(git commit:*)`, `Bash(git status:*)`, `Bash(git diff:*)`, `Bash(git log:*)`, `Bash(git show:*)`, `Bash(git rev-parse:*)`, `Bash(git symbolic-ref:*)`, `Bash(git merge-base:*)`, `Bash(git reset:*)`, `Bash(git checkout:*)`, `Bash(git switch:*)`, `Bash(git branch:*)`, `Bash(git merge:*)`, `Bash(git worktree:*)`, `Bash(git stash:*)`
-  - `Bash(mvn:*)`, `Bash(npm run lint)`, `Bash(npm run test)`, `Bash(npm run test:*)`, `Bash(npm run build)`, `Bash(npm test:*)`, `Bash(gsd-sdk:*)`, `Bash(node:*)`
+  - `Bash(mvn:*)`, `Bash(npm run lint)`, `Bash(npm run test)`, `Bash(npm run test:*)`, `Bash(npm run build)`, `Bash(npm test:*)`, `Bash(node:*)`
+  - **GSD CLI:** `Bash(gsd_run:*)` and `Bash(gsd-tools:*)`. The old `Bash(gsd-sdk:*)` entry is obsolete since the 2026-08-03 migration to GSD Core — keep it only if you still have the archived toolchain installed. Note the workflows invoke the CLI as `node .../gsd-core/bin/gsd-tools.cjs`, which the `Bash(node:*)` entry already covers.
 - Deliberately **exclude `git push`** so pushes stay manual (matches the "only push main + tags" policy).
 - Settings only load if `.claude/` was watched at session start, so after first creating the file, **restart Claude Code or open `/permissions`** to activate it.
 - If write denials persist *after* a restart, it's the OS Bash sandbox (not approvals) — add `"sandbox": { "enabled": false }` to the same file.
@@ -41,20 +42,28 @@ If it is still `[ ]`, run the deterministic path directly — it updates ROADMAP
 REQUIREMENTS.md in one call:
 
 ```bash
-gsd-sdk query phase.complete N
+~/.claude/gsd-core/bin/gsd_run query phase.complete N
 ```
 
-**Why it silently fails.** Three things compound:
+`gsd_run` is GSD Core's standalone launcher; it just `exec`s `node .../gsd-core/bin/gsd-tools.cjs`.
+It is **not on PATH** with an npx-based install, so use the full path above (or call
+`node ~/.claude/gsd-core/bin/gsd-tools.cjs query phase.complete N` — identical effect).
 
-1. `verify-work.md:481` delegates the transition as *prose* — "Read and follow `transition.md`" —
-   not as a `gsd-sdk` call. Every other state mutation in these workflows is a deterministic CLI
-   call; this one asks the model to go read a separate ~700-line workflow at the tail end of an
+**Why it silently fails.** Three things compound — **all three re-verified against GSD Core 1.9.1
+on 2026-08-03; the bug survived the migration verbatim**, only the line numbers moved:
+
+1. `verify-work.md:667` delegates the transition as *prose* — "Read and follow `transition.md`" —
+   not as a CLI call. Every other state mutation in these workflows is a deterministic CLI call;
+   this one asks the model to go read a separate ~700-line workflow at the tail end of an
    already-long run.
-2. `.planning/config.json` has `mode: interactive`, and `transition.md:116-120` **blocks** on
+2. `.planning/config.json` has `mode: interactive`, and `transition.md:120-122` **blocks** on
    "Ready to mark done and move to Phase [X+1]? → Wait for confirmation." The actual write
-   (`gsd-sdk query phase.complete`, `transition.md:166`) sits behind that gate.
-3. `verify-work.md:486` prints the "marked complete" line regardless, with nothing verifying a
+   (`gsd_run query phase.complete`, `transition.md:169`) sits behind that gate.
+3. `verify-work.md:672` prints the "marked complete" line regardless, with nothing verifying a
    write occurred.
+
+Line numbers are for `$HOME/.claude/gsd-core/workflows/` (was `$HOME/.claude/get-shit-done/workflows/`
+before the migration).
 
 **Ordering does not matter.** Running `/gsd-secure-phase` before `/gsd-verify-work` does *not*
 fix it — that only satisfies the `threats_open: 0` precondition, after which you hit the same

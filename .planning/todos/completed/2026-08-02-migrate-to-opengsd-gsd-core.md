@@ -144,3 +144,63 @@ the *new* install and leave the old one. Inspect each path before any `rm -rf`.
   `docs/how-to/migrate-from-gsd-2.md`
 - Stale-indicator cleanup: `docs/cleanup-get-shit-done-cc.md`
 - `.planning/` schema references: `docs/reference/planning-artifacts.md`, `docs/reference/state-md.md`
+
+---
+
+# OUTCOME — completed 2026-08-03
+
+Migrated to `@opengsd/gsd-core@1.9.1` via
+`npx -y --package=@opengsd/gsd-core@latest -- gsd-core --claude --global --profile=full`.
+
+**Pre-flight (all assumptions in this todo verified true):** `gsd-sdk` was v1.42.3 from the
+archived `@gsd-build` scope; `~/.claude/get-shit-done/` present, `~/.claude/gsd-core/` absent
+(confirming the inverted `rm -rf` hazard); `get-shit-done-cc` deprecated on npm; update cache
+poisoned with `latest: 1.42.3`. A full manifest check showed **394/394 tracked files pristine** —
+no live local customization, so nothing to preserve.
+
+**Step 2 gate PASSED.** `.planning/` carried over untouched, as this todo predicted. `list-todos`
+reads all 7 todos with correct titles; `phases.list` correctly returns 0 (all archived at the v4.1
+close). No `--from-gsd2` path was needed.
+
+**Step 3 resolved — the `query <verb>` surface SURVIVED.** This was the todo's main open question.
+`gsd_run query phase.complete N`, `query roadmap.analyze`, `query commit`, `query config-get x.y`
+all work with the same dotted-verb shape `gsd-sdk` used. The change is invocation, not interface:
+`gsd_run` is a launcher that `exec`s `node ~/.claude/gsd-core/bin/gsd-tools.cjs`. It is **not on
+PATH** with an npx install, so callers need the full path.
+
+Updated: `CLAUDE.md` (allowlist + phase.complete invocation + workflow line numbers),
+`.claude/settings.json` (`Bash(gsd-sdk:*)` → `Bash(gsd_run:*)` + `Bash(gsd-tools:*)`), and 4 memory
+files. New memory: `gsd-core-migration-2026-08-03`.
+
+**Step 4 — workaround re-validation:**
+
+| Workaround | Result |
+|---|---|
+| Phase completion not firing from `/gsd-verify-work` | **Still broken, verbatim.** verify-work.md:667 prose delegation, :672 unconditional success line, transition.md:120-122 interactive gate blocking the write at :169. CLAUDE.md updated with new line numbers. |
+| `gsd-sdk query commit` failing on untracked files | **FIXED.** Verified in a throwaway repo: `committed: true`. The memory advising a plain-git fallback was deleted as now-wrong guidance. |
+| `gsd-security-auditor` writing bare `SECURITY.md` | Did not reproduce on Phases 76 or 77 (both wrote correctly-prefixed files). Not re-tested under 1.9.1 — leave the memory in place until a real secure-phase run confirms. |
+| Plan decision-coverage gate scanning only front-matter | Not re-tested; needs a real plan-phase run. |
+
+**Step 5 — cleanup done differently, and deliberately so.** `npx get-shit-done-cc --uninstall` was
+**not** run. gsd-core reuses the *same* `~/.claude/hooks/gsd-*.{js,sh}` paths that `settings.json`
+references, and its 1.9.1 manifest now owns 28 files there — so the old uninstaller would have
+deleted live hooks and broken every session start. This is the same inverted-ownership hazard this
+todo already flagged for the cleanup doc's `rm -rf`, arriving via the uninstaller instead.
+
+Removed manually, each behind a guard that re-verified the precondition immediately before deleting:
+`~/.claude/get-shit-done/` (17 dirs, **0 files** — the installer had already emptied it as part of
+the `#604` rename), `~/.claude/gsd-local-patches/` (confirmed `from_version: 1.36.0` stale backup),
+and `npm uninstall -g @gsd-build/sdk` (the `gsd-sdk` symlink pointed at a *global* npm package, not
+the npx cache as this todo assumed).
+
+Post-cleanup integrity: **618/618 manifest files pristine, 0 modified, 0 missing**; all 13
+settings.json hook references resolve; poisoned update cache cleared by the installer.
+
+**Rollback:** `~/gsd-migration-backup-20260802-223350.tar.gz` (1.2M).
+
+**Ignore the installer's "Local patches detected (from v1.36.0)" prompt** if it reappears — it
+offers `/gsd-update --reapply`, which would inject 1.36.0-era hook edits into 1.9.1. The source
+directory has now been removed.
+
+**Two defects carried into the new toolchain — see the follow-up todo**
+`2026-08-03-gsd-core-audit-open-count-cap-and-milestone-name.md`.

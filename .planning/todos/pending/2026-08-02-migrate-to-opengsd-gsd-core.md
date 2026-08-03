@@ -3,7 +3,7 @@ created: 2026-08-02T00:00:00.000Z
 title: Migrate the GSD toolchain from the archived get-shit-done-cc to @opengsd/gsd-core
 area: tooling
 resolves_phase: null
-do_at: v4.1 milestone close (after Phase 77 ships, before starting v4.2)
+do_at: v4.1 milestone close (after Phase 77 ships, before starting v4.2) — **this seam has arrived: v4.1 shipped and was tagged 2026-08-03**
 files:
   - CLAUDE.md
   - .claude/settings.json (local, gitignored — per-developer)
@@ -91,6 +91,43 @@ trusting it — see step 2.
    ```bash
    npx get-shit-done-cc --uninstall
    ```
+
+## Known defect in the current toolchain — check whether it survives the migration
+
+Found 2026-08-03 while filing post-v4.1 todos. **Do not fix this on `gsd-sdk`** — it may not exist
+in `gsd-tools`, and the whole verb surface is being re-derived in step 3 anyway. Verify it there.
+
+**`audit-open` under-reports when a category has more than five items.** With seven files in
+`.planning/todos/pending/`, the query returns:
+
+```json
+"counts": { "todos": 5, "total": 5 },
+"items": { "todos": [ …5 entries…, { "_remainder_count": 2 } ] }
+```
+
+The list is capped at 5 and the overflow is expressed as a `_remainder_count` sentinel *inside the
+items array* — but `counts.todos` reflects the **capped list**, not the true total. So the count and
+the directory disagree, silently, past five.
+
+**Why it matters:** `complete-milestone.md`'s `pre_close_artifact_audit` step reads exactly these
+counts to decide whether open items exist and what to write into STATE.md under `## Deferred Items`.
+Past five items in any category it would present an incomplete set for acknowledgement, and the
+`Known deferred items at close: {count}` line in MILESTONES.md would be wrong.
+
+**It did not affect the v4.1 close** — there were exactly 5 pending todos at that moment, all
+displayed, all acknowledged. The two filed afterwards (`player-builder-default-annotations`,
+`migrate-mockbean-to-mockitobean`) are what pushed it over the cap.
+
+**How to verify after migrating:**
+
+```bash
+ls .planning/todos/pending/*.md | wc -l     # ground truth
+gsd-tools query audit-open --json           # or whatever the equivalent verb turns out to be
+# compare counts.todos against the file count; check for a _remainder_count sentinel
+```
+
+If `gsd-core` still caps, decide whether to report upstream or work around it at milestone close by
+counting the directory directly rather than trusting `counts`.
 
 ## Safety note — do not run the cleanup doc's manual fallback verbatim
 

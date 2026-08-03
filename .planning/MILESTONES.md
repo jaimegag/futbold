@@ -1,5 +1,37 @@
 # Milestones
 
+## v4.1 Design Consistency, Match Events UX & Guard Extraction (Shipped: 2026-08-03)
+
+**Phases completed:** 3 phases (75–77), 13 plans, 38 tasks
+
+**Delivered:** The v4.0 roster table treatment became the app-wide table language behind two shared components; match events became read-first for every viewer instead of an always-on edit grid; and the destructive DB-import guard was de-duplicated into one file with a characterization test written first.
+
+**Stats:** git range `v4.0`..`v4.1` (120 commits) · 2026-07-26 → 2026-08-03 · 189 files changed (+18,147 / −780); code only, excluding `.planning/`: 36 files (+3,682 / −710) · frontend 32 files / 271 tests · script suites 77/0 and 67/0.
+
+**Quality gates:** all 3 phases goal-verified (`passed`), UAT'd (8/8, 12/12, 6/6), threat-secured (`threats_open: 0`). Milestone audit **passed** — 14/14 requirements (3-source cross-reference), 6/6 integration seams WIRED, 5/5 E2E flows, 0 orphans.
+
+**Known deferred items at close:** 5 (see STATE.md → Deferred Items). None blocking; the `migrate-to-opengsd-gsd-core` todo explicitly targets this milestone seam.
+
+**Known gaps at close:** Nyquist 1 of 3 — Phases 76 and 77 have no `*-VALIDATION.md`. Phase 76 also shipped without a `VERIFICATION.md`; the milestone audit caught it and the verifier then returned 5/5 with no defect found.
+
+**Key accomplishments:**
+
+- Human-approved design contract for the table design rollout: matches rows get a retuned low-opacity W/L/D tint, standings' our-team row keeps its tint but also goes bold, and the tournament mobile card follows the roster's Compact-A pattern.
+- Extracted BrandTable and PageShell from the shipped roster, refactored /roster onto both with byte-identical output, and applied the shell (background + maroon title, no table changes) to /stats, /cards and /import.
+- Restyled /matches onto BrandTable/PageShell with the approved Retuned Pass A W/L/D row tints, added a mobile card-stack with icon-button Delete, and established the hideTournamentColumn/hideActions contract 75-05 consumes for tournament detail.
+- Restyled /tournaments onto BrandTable/PageShell with icon-button Edit/Delete actions and a mobile card-stack in the approved D-15 Candidate A shape (name + actions on top, format badge/season/date underneath).
+- Deleted the last duplicate matches table in the app by mounting `<MatchTable>` on tournament detail, restyled `LeagueStandingsTable` in place with the maroon header and the approved Tinted+Bold our-team row, and put the whole page on `PageShell` — closing TBL-04, the phase's last requirement.
+- Human-approved throwaway HTML mockup of the match-events timeline (D-04 shell, single-column offset opponent/own-goal entries, one-line substitution pairs, muted assist sub-lines, null-minute divider) with a custom football SVG glyph replacing the rejected lucide `Goal`/`CircleDot` candidates, and a recorded design contract binding 76-02 through 76-04.
+- Built `MatchEventTimeline` — a single-column, earliest-first chronological rendering of a match's events (minute rail, per-type glyph, player line, assist sub-line, offset playerless own/opponent goals, null-minute divider) exactly per the human-approved sketch contract, standalone and mounted nowhere yet.
+- Wired `MatchEventTimeline` into `MatchDetailPage` behind a canWrite-gated "Edit events" toggle, deleted `MatchEventTable`'s read-only branch, and made the edit grid manager-only with a dirty-discard confirm guard protecting unsaved local edits.
+- MatchEventTable's edit grid now renders a below-md stacked card per event (full-width Type/Player/Minute/conditional/Remove controls sharing one definition with the desktop table) plus a sticky bottom Add/Save action bar, closing MATCH-10 and Phase 76's last requirement.
+- 51-assertion DB-free golden matrix freezing today's inline sanitize/derive/typed-name guard behavior in both importers, plus db-import-cloudsql.sh's four pre-proxy rejection branches — written before `scripts/lib/confirm-target.sh` exists, per the phase's D-08 wave boundary.
+- Extracted the duplicated type-to-confirm guard into `scripts/lib/confirm-target.sh` (three functions: two pure derivations + one interactive prompt/compare/abort), pointed both importers at it via BASH_SOURCE-relative sourcing, and proved the extraction behavior-identical — Railway byte-for-byte via the unmodified 67-assertion integration suite, Cloud SQL with exactly one sanctioned display-line fix (D-02).
+- Re-pointed the 51-assertion DB-free golden matrix at the real `scripts/lib/confirm-target.sh` with every expected value byte-identical (D-08 closed), added a 20-assertion `[D-09]` structural anti-re-inlining block proven to have teeth by a temporary re-inline, and wired the resulting 77-assertion suite into the `test-scripts` job of both CI workflows ahead of the unmodified 67-assertion integration test.
+- Ran the real `db-import-cloudsql.sh` three times against a live Cloud SQL throwaway database, found and fixed a defect where the post-import completion line named production instead of the actual target, and rewrote `docs/DB-MIGRATION.md` to record that transcript alongside an honest directly-exercised / covered-indirectly / manually-verified-only breakdown.
+
+---
+
 ## v4.0 Product Redesign — Roster, Positions & Match View (Shipped: 2026-07-26)
 
 **Phases completed:** 5 phases, 18 plans, 40 tasks

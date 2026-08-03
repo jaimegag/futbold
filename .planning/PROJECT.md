@@ -4,7 +4,14 @@
 
 A web application for a soccer team manager/coach to organize their team — managing the roster, planning tournaments and matches, tracking results, player stats, and season standings — with stats flowing in automatically from SubTime CSV exports. Players can view their own stats and results via a private read-only link.
 
-**Current state (v4.0 shipped 2026-07-26):** 74 phases complete across milestones v0.1–v4.0. The **roster (`/roster`) and match view are redesigned** (sketch-first, human-approved mockups gating each React build): the roster is a maroon-headed table with platinum-ringed id-seeded avatars, icon-button row actions, separate "Preferred Positions" / "Actual Positions" columns, and a mobile card-stack; the match page leads with a centered-score `MatchScoreboard` (side-by-side names, home/away flip, W/L/D badge) with match status relocated to a low-prominence header pill. The **position vocabulary is now 14 codes** (GK, CB, LCB, RCB, LB, RB, LWB, RWB, CDM, CM, CAM, LM, RM, ST) centralized to one source per side with byte-identical drift guards on both, and a player's **actual** on-pitch role is derived at read time from `player_match_position_minutes` alongside their manually declared **preferred** positions. Tournaments record a **squad size** (7/9/11, V13, existing rows backfilled to 7) for the 7v7 → 9v9 transition. All README screenshots were **recaptured against fully synthetic data**, fixing a real PII leak involving minors. The **DB-migration scripts are integration-tested** end-to-end against an ephemeral `postgres:16` container (67 assertions), and **both deploy workflows now gate on the full test suite** — closing a drift where the primary Cloud Run path shipped to production with no app-level tests.
+**Current state (v4.1 shipped 2026-08-03):** 77 phases complete across milestones v0.1–v4.1. The v4.0 roster table treatment is now **the app-wide table language**, owned by two shared components (`BrandTable`, `PageShell`) consumed by all seven manager pages — `/matches`, `/tournaments`, and tournament detail carry it, with card-stacks below `md` and the last duplicate matches table deleted in favor of cross-feature reuse. **Match events are read-first**: a chronological `MatchEventTimeline` (minute rail, per-type glyph, custom hand-drawn football SVG for goals) replaces the always-on edit grid for every viewer, showing the assists, subs-off, and own/opponent goals the old read-only table silently dropped; managers reach the grid through an "Edit events" toggle guarded by a dirty-discard confirm, and the grid itself is now phone-usable as a card-stack with a sticky action bar. The destructive **DB-import type-to-confirm guard lives in exactly one place** (`scripts/lib/confirm-target.sh`), extracted only after a new DB-free suite closed the `db-import-cloudsql.sh` coverage gap, and proven behavior-identical by the Phase 74 integration suite passing unmodified.
+
+<details>
+<summary>Prior state (v4.0 shipped 2026-07-26)</summary>
+
+74 phases complete across milestones v0.1–v4.0. The **roster (`/roster`) and match view are redesigned** (sketch-first, human-approved mockups gating each React build): the roster is a maroon-headed table with platinum-ringed id-seeded avatars, icon-button row actions, separate "Preferred Positions" / "Actual Positions" columns, and a mobile card-stack; the match page leads with a centered-score `MatchScoreboard` (side-by-side names, home/away flip, W/L/D badge) with match status relocated to a low-prominence header pill. The **position vocabulary is now 14 codes** (GK, CB, LCB, RCB, LB, RB, LWB, RWB, CDM, CM, CAM, LM, RM, ST) centralized to one source per side with byte-identical drift guards on both, and a player's **actual** on-pitch role is derived at read time from `player_match_position_minutes` alongside their manually declared **preferred** positions. Tournaments record a **squad size** (7/9/11, V13, existing rows backfilled to 7) for the 7v7 → 9v9 transition. All README screenshots were **recaptured against fully synthetic data**, fixing a real PII leak involving minors. The **DB-migration scripts are integration-tested** end-to-end against an ephemeral `postgres:16` container (67 assertions), and **both deploy workflows now gate on the full test suite** — closing a drift where the primary Cloud Run path shipped to production with no app-level tests.
+
+</details>
 
 <details>
 <summary>Prior state (v3.6 shipped 2026-07-16)</summary>
@@ -17,7 +24,23 @@ A web application for a soccer team manager/coach to organize their team — man
 
 A manager can run their entire team — roster to results — in one place, with stats flowing in automatically from SubTime CSV exports and available to players without extra work.
 
-## Last Milestone: v4.0 Product Redesign — Roster, Positions & Match View — ✅ SHIPPED 2026-07-26
+## Last Milestone: v4.1 Design Consistency, Match Events UX & Guard Extraction — ✅ SHIPPED 2026-08-03
+
+**Goal (delivered):** Rolled the approved v4.0 roster table design out across the remaining table views, made match events readable instead of a raw edit grid, and safely de-duplicated the destructive DB-import guard. Three fully independent tracks, run in parallel.
+
+**Delivered:**
+- **Table design rollout (TBL-01–05)** — sketch-gated, with the open row-tint question resolved to **Retuned Pass A** (`rgba(34,197,94,0.05)` / `rgba(239,68,68,0.05)` / `rgba(245,158,11,0.05)` on W/L/D rows, badges untouched) and the standings our-team row to **tinted + bold** — a human-directed combination of two separately-rendered sketch variants. Two shared components now own the treatment's single definition: `BrandTable` (`components/ui/brand-table.tsx`) and `PageShell` (`components/layout/PageShell.tsx`), consumed by all seven manager pages. `/roster` was refactored onto both with byte-identical output. Below `md`, `/matches` and `/tournaments` render card-stacks with every desktop action reachable via `aria-label`led icon buttons; `LeagueStandingsTable` deliberately stays a horizontally-scrolling table (D-16). The app's last duplicate matches table was deleted — tournament detail now mounts `<MatchTable hideTournamentColumn hideActions>`, the first cross-feature table reuse in the codebase — Phase 75
+- **Match events read-first (MATCH-07–11)** — sketch-gated. `MatchEventTimeline` renders a single-column, earliest-first chronological timeline for **every** viewer, showing the full detail the old read-only viewer table dropped: goal assists (muted sub-line, never inline), the player substituted off (one entry with an inline arrow pair, wrapping rather than truncating long guest names), and own/opponent goals (24px-indented, 0.55 opacity, deliberately playerless). No new endpoint, field, join, or query key — the data was already on the wire and merely dropped client-side. The GOAL glyph is a **custom hand-drawn football SVG**, a human-directed amendment after both lucide candidates were rejected as unreadable at 18px. Managers toggle to the existing grid via "Edit events" behind a dirty-discard `window.confirm`; `MatchEventTable`'s read-only branch is deleted (D-14), leaving exactly one read rendering and one edit surface. Below `md` the grid becomes a card-stack of full-width controls sharing one definition with the desktop table, plus the codebase's first bottom-anchored sticky action bar — Phase 76
+- **Confirm-target guard extraction (TEST-04, OPS-10–12)** — done in the order the source todo prefers: **coverage asymmetry closed first**. A new DB-free `confirm-target.test.sh` (77 assertions: 9 sanitize, 10 derive, 7 typed-name golden cases, `db-import-cloudsql.sh`'s four pre-proxy rejection branches, and a 20-assertion `[D-09]` structural anti-re-inlining block) was written *before* the library existed. Only then was `scripts/lib/confirm-target.sh` extracted and both importers pointed at it via `BASH_SOURCE`-relative sourcing. Proven behavior-identical: the Phase 74 integration suite passed **unmodified** at 67/0. Both suites wired into `test-scripts` in both CI workflows, gating deploy — Phase 77
+
+**Quality gates:** all 3 phases goal-verified (`passed`), UAT'd (8/8, 12/12, 6/6), and threat-secured (`threats_open: 0`). Milestone audit **passed** — 14/14 requirements (3-source cross-reference), 6/6 integration seams WIRED, 5/5 E2E flows, 0 orphans. Frontend gate green at 32 files / 271 tests.
+
+**Two defects the process caught that a green suite would not have.** The manual OPS-12 Cloud SQL run found the post-import completion line naming *production* instead of the actual target — the same defect class the phase was extracting (`3bd686f`). And the phase's own code review found the anti-re-inlining assertion trivially bypassable by whitespace/backtick variants (CR-01, fixed in `d299c0d`); a follow-up security re-audit then found a *further* bypass in the fix, closed as documented accepted risk **AR-01** after runtime subshell detection was rejected on cost (this box runs bash 3.2.57, where `BASHPID` is unset).
+
+**Post-close note:** Phase 76 shipped without a goal-backward verification pass — UAT, security, and UI review all ran, but `76-VERIFICATION.md` was never written. The milestone audit caught it, and the verifier returned 5/5 with no defect. Those four artifacts are independent; a phase can pass three and miss the fourth silently.
+
+<details>
+<summary>v4.0 Product Redesign — Roster, Positions & Match View — ✅ SHIPPED 2026-07-26</summary>
 
 **Goal (delivered):** Returned to product/UI work after three ops milestones — redesigned the roster and match-view experiences, reworked position labels to reflect real on-pitch data, and supported the team's 7v7 → 9v9 transition. Also cleared the last carried-forward v3.6 debt item.
 
@@ -31,6 +54,8 @@ A manager can run their entire team — roster to results — in one place, with
 **Quality gates:** all 5 phases goal-verified (`status: passed`), UAT'd, threat-secured (`threats_open: 0` on every phase), and Nyquist-compliant. Milestone audit **passed** on re-run — 17/17 requirements (3-source cross-reference), 8/8 cross-phase integration seams WIRED, 4/4 E2E flows COMPLETE, 0 orphans.
 
 **Post-audit debt cleanup (same day):** the two retroactive Nyquist audits (Phases 70, 73) each found real gaps rather than rubber-stamping — Phase 70's POS-05 was entirely untested and its V13 backfill unasserted; Phase 73 turned out to have shipped a **destructive `TRUNCATE` script with ~12 rejection branches and zero tests**, hidden behind a docs-phase label. Six new test artifacts landed (+57 assertions). Separately, `ci-cloudrun.yml` gained the `test-backend`/`test-frontend` jobs it had lacked since Phase 38, so the primary deploy path is no longer ungated.
+
+</details>
 
 <details>
 <summary>v3.6 Cloud-Primary Transition & Architecture Docs — ✅ SHIPPED 2026-07-16</summary>
@@ -105,28 +130,16 @@ A manager can run their entire team — roster to results — in one place, with
 
 </details>
 
-## Current Milestone: v4.1 Design Consistency, Match Events UX & Guard Extraction
+## Current Milestone: none — v4.1 shipped 2026-08-03
 
-**Goal:** Roll the approved v4.0 roster table design out across the remaining table views, make match events readable instead of a raw edit grid, and safely de-duplicate the destructive DB-import guard.
-
-**Target features:**
-
-- **Table design rollout** *(sketch-gated)* — apply the roster treatment (maroon `#8b1c1c` header row, radius-clipped shell, roomier rows, `#f8fafc` page background, maroon-underlined page title) to `/tournaments` (`TournamentTable`) and `/matches` (`MatchTable`) plus their page shells, and to the tournament detail tables (`LeagueStandingsTable` + the in-tournament matches list). **Left open for the sketch to resolve:** whether `MatchTable`'s W/L/D row tinting (green/red/amber) survives or gives way to the roster's fully neutral rows — the approved roster sketch explicitly rejected row tinting, but `/matches` has a scanning need the roster never had. Stats and import tables are **out of scope** this milestone.
-- **Match events UX pass** *(sketch-gated)* — the manager view becomes **read-first**: a chronological timeline (minute rail, per-type icons, inline assist) with an "Edit events" toggle that swaps in the existing edit grid. The same read display serves token/viewer users, closing a real data gap — today's read-only viewer table renders only Type/Player/Minute, silently dropping assists, subs-off, and own-goal detail. Must be usable on a phone (today: fixed-width `w-36`/`w-40` Selects behind horizontal scroll) and must sit coherently under the redesigned `MatchScoreboard`. **The entry flow itself is explicitly not the problem** — the bulk-replace edit grid keeps working as-is.
-- **Confirm-target guard extraction** — the carried-forward todo, done in the order the todo prefers: **close the coverage asymmetry first** with a DB-free pre-proxy guard test for `db-import-cloudsql.sh` (arg validation, URL parsing, typed-name comparison), mirroring `seed-demo.test.sh`; then extract `scripts/lib/confirm-target.sh` and have both importers source it. Behavior stays byte-identical — the 67-assertion Phase 74 suite must pass **unmodified**, and a relaxed assertion is evidence the refactor changed behavior. One manual Cloud SQL import against a non-production target, recorded. Adopting `seed-demo.sh`'s `?host=`/`?dbname=` query-string rejection is **not** in scope (behavior change, not a refactor).
-
-**Planning notes:**
-- Phase numbering continues from 74 → **Phase 75+**.
-- No schema work implied — V13 stands; next migration would be V14.
-- Sketch-first gate on both UI tracks (match events display, tournaments+matches tables) — the pattern that shipped Phases 71–72 with no rework.
-- The guard-extraction track is independent of the two UI tracks and can run in parallel.
+Run `/gsd-new-milestone` to scope v4.2. Phase numbering continues from 77 → **Phase 78+**.
 
 **Carried-forward context for planning:**
-- **Deploy posture (as of v4.0):** Google Cloud Run is the primary target (backend always-warm `min-instances=1`, frontend scale-to-zero); Railway is a maintained secondary. Both platforms deploy manually only (`workflow_dispatch`), and **both now gate `deploy` on the full `test-backend` / `test-frontend` / `test-scripts` set** — identical job graphs.
-- **Test posture (as of v4.0):** frontend 26 files / 191 tests; backend 53 unit + Testcontainers ITs (which need explicit `-Dtest=ClassName` — this pom has no Failsafe plugin, so bare `mvn -B test` overstates coverage); four bash suites (`db-migration.integration` 67, `seed-demo` 48, `csv-cleanup` 13, `db-import-local` 4). All five v4.0 phases are Nyquist-compliant.
-- **13 Flyway migrations applied (V1–V13); next is V14.** Position vocabulary is 14 codes, centralized with drift guards — adding or removing a code is a single-source edit per side.
-- **Open debt:** extract the duplicated type-to-confirm guard into `scripts/lib/confirm-target.sh`. Not routine — the Phase 74 suite covers `db-import-railway.sh` but not `db-import-cloudsql.sh` (proxy can't run in CI), so it edits one tested and one untested script, the untested one targeting production Cloud SQL. Specified in `.planning/todos/pending/2026-07-26-extract-confirm-target-guard-shared-helper.md`.
-- **Still deferred (not yet scheduled):** a general *enforced/parameterized* CI min-instances mechanism (backend is hardcoded `min-instances=1`); the global `/matches` view rework (removal considered and declined in v3.5).
+- **Deploy posture:** Google Cloud Run primary (backend always-warm `min-instances=1`, frontend scale-to-zero); Railway maintained secondary. Both `workflow_dispatch`-only, both gating `deploy` on an identical `test-backend` / `test-frontend` / `test-scripts` set.
+- **Test posture (as of v4.1):** frontend 32 files / 271 tests; backend 53 unit + Testcontainers ITs (which need explicit `-Dtest=ClassName` — this pom has no Failsafe plugin, so bare `mvn -B test` overstates coverage); five bash suites (`db-migration.integration` 67, `confirm-target` 77, `seed-demo` 48, `csv-cleanup` 13, `db-import-local` 4).
+- **13 Flyway migrations applied (V1–V13); next is V14.** No schema work in v4.1.
+- **Table language:** `BrandTable` + `PageShell` own the treatment; stats and import tables are the remaining unconverted surfaces (TBL-F1/TBL-F2).
+- **Nyquist gap:** Phases 76 and 77 have no `*-VALIDATION.md`. Not blocking (271 frontend tests, 77+67 script assertions) but the only two phases since v4.0 without one.
 
 ## Requirements
 
@@ -259,18 +272,23 @@ A manager can run their entire team — roster to results — in one place, with
 - ✓ The timeline shows the full event detail the old read-only viewer table dropped — goal assists (muted sub-line, never inline), the player substituted off (one entry with an inline arrow pair, wrapping rather than truncating long guest names), and own/opponent goals (24px-indented, 0.55-opacity, deliberately playerless) — so a read-only viewer sees the same facts a manager does. No new endpoint, field, join, or query key was added; the data was already on the wire and merely dropped client-side — v4.1 Phase 76 (MATCH-08)
 - ✓ A manager toggles the events section between timeline and edit grid via `MatchEventsSection`'s "Edit events" control, with a dirty-discard `window.confirm` guard protecting unsaved rows. `MatchEventTable`'s read-only branch is deleted (D-14), leaving exactly one read rendering and one edit surface. Viewer gating is defence-in-depth — the effective mode collapses via `canWrite && mode === 'edit'` and the grid additionally returns `null` when `canWrite` is false — over a server-side `POST /api/**` → `hasRole("MANAGER")` gate — v4.1 Phase 76 (MATCH-09)
 - ✓ The events section is phone-usable in both modes: below `md` the edit grid renders a card-stack of full-width controls (sharing one definition with the desktop table, so the two renderings cannot drift) plus the codebase's first bottom-anchored sticky action bar keeping "Save events" reachable on a long list; no `min-width` was added anywhere, resolving a pre-existing `overflow-x-auto`-with-no-`min-width` squeeze defect — v4.1 Phase 76 (MATCH-10)
+- ✓ `scripts/db-import-cloudsql.sh` has DB-free automated coverage of everything it does before `cloud-sql-proxy` starts — argument validation, connection-URL parsing, and the typed-name comparison — closing the coverage asymmetry that made the guard unsafe to refactor. Written **before** the shared library existed (D-08 wave boundary), so it froze the shipped behavior rather than the refactored behavior — v4.1 Phase 77 (TEST-04)
+- ✓ The type-to-confirm guard protecting both prod-target importers exists in exactly one place — `scripts/lib/confirm-target.sh` (two pure derivations + one interactive prompt/compare/abort), sourced by both `db-import-railway.sh` and `db-import-cloudsql.sh` via `BASH_SOURCE`-relative sourcing, with no copy of the guard body left in either. A 20-assertion `[D-09]` structural block in CI blocks re-inlining, proven to have teeth by a temporary re-inline — v4.1 Phase 77 (OPS-10)
+- ✓ The extraction is proven behavior-identical: `scripts/__tests__/db-migration.integration.test.sh` passes **unmodified** (67 assertions, 0 failures, verified byte-identical to its pre-phase state) against the refactored scripts. Railway is byte-for-byte unchanged; Cloud SQL gained exactly one sanctioned display-line fix (D-02) — v4.1 Phase 77 (OPS-11)
+- ✓ `docs/DB-MIGRATION.md` reflects the extracted structure and states plainly what is directly exercised, what is covered indirectly, and what remains manually verified only — including a dated transcript of a real three-pass `db-import-cloudsql.sh` run against a throwaway Cloud SQL database, which itself surfaced a defect (the completion line named production, not the actual target) — v4.1 Phase 77 (OPS-12)
 
 ### Active
 
-Scoped for **v4.1** — see `.planning/REQUIREMENTS.md` for the REQ-ID breakdown:
-
-- `scripts/lib/confirm-target.sh` extracted — but only after a DB-free pre-proxy guard test closes the `db-import-cloudsql.sh` coverage gap. Was deliberately **not** done in Phase 74 (D-13): testing the guard as it actually ships was that phase's point, and refactoring it there would have meant the test never validated the shipped version. Specified in `.planning/todos/pending/2026-07-26-extract-confirm-target-guard-shared-helper.md`.
+**None — v4.1 shipped 2026-08-03.** Run `/gsd-new-milestone` to scope v4.2; a fresh `.planning/REQUIREMENTS.md` is created as part of that flow.
 
 **Deferred / candidate for a future milestone:**
 - Roster table treatment for the **stats** tables (`AggregateStatsTable` — a raw `<table>`, not shadcn, so more work — plus `TopPerformersTable`, `PositionBreakdownTable`) and the **import** tables (`ImportHistoryTable`, `ImportPreviewTable`). Explicitly scoped out of v4.1.
-- Adopt `seed-demo.sh`'s `guard_url()` query-string rejection (the `?host=`/`?dbname=` libpq-override defense) in the importers' type-to-confirm guard. A behavior *change*, deliberately kept out of the v4.1 refactor.
-- A general *enforced/parameterized* CI min-instances mechanism (backend is hardcoded `min-instances=1`).
-- Global `/matches` view rework (removal considered and declined in v3.5).
+- Adopt `seed-demo.sh`'s `guard_url()` query-string rejection (the `?host=`/`?dbname=` libpq-override defense) in the importers' type-to-confirm guard. A behavior *change*, deliberately kept out of the v4.1 refactor. (OPS-F1)
+- A general *enforced/parameterized* CI min-instances mechanism (backend is hardcoded `min-instances=1`). (RUN-F1)
+- Global `/matches` view rework (removal considered and declined in v3.5). (UX-F1)
+- **Move the guard off regex-only enforcement** — AR-01's residual risk. Runtime subshell detection via `BASHPID` closes the whole class but needs bash 4+ (this box runs 3.2.57, where `BASHPID` is unset); `shfmt`/AST parsing would add a binary dep to `test-scripts` in both workflows. Revisit if either becomes free for another reason.
+- **Add a D-04 regression guard** — `MatchEventTimeline.test.tsx` has no assertion against maroon/`8b1c1c`/`BRAND_TABLE_*`, so the deliberate no-maroon-header abstention could be reverted undetected. Flagged independently by the milestone audit's integration check and by the Phase 76 verifier. Small enough to fold into the next frontend phase.
+- **`LeagueStandingsTable` inline mutations have no `useCanWrite()` gate** — a `ROLE_VIEWER` session renders and can click Edit / Del / + Add team. Pre-existing since Phase 3, confirmed by live screenshot during the Phase 75 UI review, deliberately deferred there. Tracked in `.planning/todos/pending/2026-07-29-standings-inline-edit-missing-canwrite-gate.md`.
 
 ### Out of Scope
 
@@ -308,7 +326,7 @@ Scoped for **v4.1** — see `.planning/REQUIREMENTS.md` for the REQ-ID breakdown
 - Auth: session-based (JSESSIONID) via Spring Security; optional read-only `ROLE_VIEWER` account; `PlayerViewInterceptor` handles UUID-token auth for `/api/player/{token}/**` routes (stats, matches, seasons, tournaments), all exempt from the global 401 redirect
 - Sortable tables share a `SortableHeader` (button-in-th + `aria-sort`); no sortable table remains mouse-only. `formatMatchScore` is the single source of truth for penalty notation across MatchTable, TournamentDetailPage, and MatchHistoryTab
 - Player detail view is Card-first with a labeled Stats/Card toggle and a separate Match History control
-- 12 Flyway migrations applied (V1–V12); next migration is V13
+- 12 Flyway migrations applied (V1–V12); next migration is V13 *(superseded — V13 shipped in v4.0; **13 applied, next is V14** as of v4.1)*
 
 **Primary stats source:** SubTime (third-party app) — each CSV export is one match, contains full event log + player stats including minutes per position.
 
@@ -438,9 +456,25 @@ Scoped for **v4.1** — see `.planning/REQUIREMENTS.md` for the REQ-ID breakdown
 | Test the DB-migration scripts **unmodified** — no `confirm-target.sh` extraction in the same phase | Refactoring destructive guard code in the phase that first tests it means the test never validates the version that shipped. Proven by an empty `git log` over all five scripts across the phase | ✓ Good — extraction now safely deferred with a regression net; v4.0 Phase 74 (D-13) |
 | Document the Cloud SQL coverage gap honestly instead of stubbing `cloud-sql-proxy` | A stubbed proxy produces a test that passes without testing anything. The runbook now distinguishes directly-exercised / covered-indirectly / manually-verified-only | ✓ Good — v4.0 Phase 74 (D-02) |
 | A destructive-script guard must query the **live connection**, never parse the URL string | libpq honours `?host=`/`?dbname=` as real connection parameters, so a URL string is not authoritative about what it will connect to. `assert_ephemeral_target` checks a `COMMENT ON DATABASE` marker that `pg_dump --data-only` cannot carry and no real database would hold | ✓ Good — pattern reused by `seed-demo.sh`'s `guard_url`; v4.0 Phase 74 |
-| Nyquist-audit every phase at closure, not at milestone close | Two of five phases reached the milestone audit un-audited, and **both** contained real gaps — including an untested destructive `TRUNCATE` script hidden behind a docs-phase label. A passing security review does not imply regression protection | ⚠️ Revisit — make `validate-phase` part of standard phase closure; v4.0 retrospective |
+| Nyquist-audit every phase at closure, not at milestone close | Two of five phases reached the milestone audit un-audited, and **both** contained real gaps — including an untested destructive `TRUNCATE` script hidden behind a docs-phase label. A passing security review does not imply regression protection | ⚠️ **Revisit — did not stick.** v4.1 shipped with 2 of 3 phases (76, 77) still lacking `*-VALIDATION.md`. Stating the intent in PROJECT.md was not enough to change behavior; v4.0 retrospective, unmet in v4.1 |
+| Extract shared UI components *from* shipped code, not ahead of it | `BrandTable`/`PageShell` were lifted out of the roster after it shipped and was human-approved, then the roster was refactored onto them with byte-identical output — so the abstraction was validated against a real second and third consumer instead of guessed at | ✓ Good — 7 pages on one definition, `PlayerTable.test.tsx` passed unmodified; v4.1 Phase 75 (D-01/D-02) |
+| Let a shared component be adopted *partially* where full adoption would be wrong | `LeagueStandingsTable` imports `BRAND_TABLE_HEADER_CLASS` but not `BrandTable` itself — it is a raw `<table>` with a structure the component doesn't fit. Forcing full adoption would have meant a structural rewrite for a restyle | ✓ Good — documented asymmetry (D-11) beat a false-consistency rewrite; v4.1 Phase 75 |
+| Write the characterization test **before** the refactor, against the unmodified scripts | Same reasoning as v4.0 D-13, now applied: the 77-assertion suite froze the shipped guard's behavior first, so the extraction had a real net. The Phase 74 suite then passing *unmodified* was the falsifiable proof — a relaxed assertion would have been evidence of behavior change, not a test to fix | ✓ Good — 67/0 unmodified; v4.1 Phase 77 (D-08) |
+| Accept a documented residual risk rather than iterate a regex a fourth time | Three successive tightenings of the anti-re-inlining assertion each passed a review that believed it complete, and each was then bypassed. The structural alternatives (runtime `BASHPID`, `shfmt`) were rejected on real cost — bash 3.2.57 on this box, or a new CI binary dep | ✓ Good — AR-01 records what is and isn't caught, with a concrete revisit trigger; v4.1 Phase 77 |
+| Delete the read-only rendering rather than keep two read paths | `MatchEventTable`'s read-only branch and the new timeline would have been two renderings of the same events, free to drift on which events count as "the opponent's". The grid now imports `isOpponentGoal` from the timeline | ✓ Good — one read rendering, one edit surface; v4.1 Phase 76 (D-14) |
+| Four phase-closure artifacts are independent — passing three proves nothing about the fourth | Phase 76 had UAT, security, and UI review all green and still shipped with no `VERIFICATION.md`. Nothing in the workflow surfaced the absence; the milestone audit found it | ⚠️ Revisit — check `ls .planning/phases/*/[0-9]*-VERIFICATION.md` at phase close, not milestone close; v4.1 |
 
-## Current State: v4.0 complete (shipped 2026-07-26)
+## Current State: v4.1 complete (shipped 2026-08-03)
+
+**77 phases complete across v0.1–v4.1.**
+
+- Phase 77 complete (v4.1): the type-to-confirm guard extracted to `scripts/lib/confirm-target.sh` and sourced by both importers — but only after a 77-assertion DB-free suite closed the `db-import-cloudsql.sh` coverage gap, written before the library existed. Behavior-identical proof: the Phase 74 integration suite passed **unmodified** at 67/0. A manual three-pass Cloud SQL run against a throwaway DB found a real defect (completion line named production, not the target). `[D-09]` structural assertions block re-inlining in CI; AR-01 records the accepted residual detection gap. TEST-04, OPS-10, OPS-11, OPS-12
+- Phase 76 complete (v4.1): `MatchEventTimeline` makes match events read-first for every viewer — chronological, with the assists, subs-off, and own/opponent goals the old read-only table dropped, and a custom hand-drawn football SVG for goals after both lucide candidates were rejected at 18px. Managers toggle to the grid behind a dirty-discard confirm; the read-only branch is deleted (D-14). Mobile card-stack + the codebase's first sticky bottom action bar. No new endpoint or query key. MATCH-07–MATCH-11
+- Phase 75 complete (v4.1): the roster table treatment rolled out to `/matches`, `/tournaments`, and tournament detail, sketch-gated — row tint resolved to Retuned Pass A, standings our-team row to tinted+bold. `BrandTable` + `PageShell` extracted from the shipped roster and consumed by all 7 manager pages; the last duplicate matches table deleted via cross-feature `<MatchTable>` reuse. Card-stacks below `md`. TBL-01–TBL-05
+- All 3 v4.1 phases goal-verified (`passed`), UAT'd, threat-secured (`threats_open: 0`). Milestone audit **passed** — 14/14 requirements, 6/6 integration seams WIRED, 5/5 E2E flows, 0 orphans. **Nyquist: 1 of 3** — Phases 76 and 77 have no `*-VALIDATION.md`.
+
+<details>
+<summary>v4.0 complete (2026-07-26) — 74 phases across v0.1–v4.0</summary>
 
 **74 phases complete across v0.1–v4.0.**
 
@@ -450,6 +484,8 @@ Scoped for **v4.1** — see `.planning/REQUIREMENTS.md` for the REQ-ID breakdown
 - Phase 71 complete (v4.0): `/roster` redesigned sketch-first behind a human-approved mockup gate — maroon-inverted header, platinum-ringed `player.id`-seeded avatars, icon-button row actions with separated destructive Delete, two distinct position columns, mobile card-stack below `md`; stays table-first and distinct from `/cards`. ROST-07, ROST-08, ROST-09
 - Phase 70 complete (v4.0): position vocabulary expanded to **14 codes** and centralized to one source per side with independent drift guards on both; `tournaments.squad_size` added (V13, existing rows backfilled to 7); actual on-pitch role derived at read time from `player_match_position_minutes` by reusing `getPositionBreakdown` — no new endpoint. POS-01–POS-06
 - All 5 v4.0 phases goal-verified (`status: passed`), UAT'd, threat-secured (`threats_open: 0`), and Nyquist-compliant. Milestone audit **passed** — 17/17 requirements (3-source), 8/8 integration seams WIRED, 4/4 E2E flows COMPLETE, 0 orphans.
+
+</details>
 
 <details>
 <summary>v3.6 complete (2026-07-16) — 69 phases across v0.1–v3.6</summary>
@@ -551,6 +587,18 @@ This document evolves at phase transitions and milestone boundaries.
 - **`requirements-completed:` is present in each SUMMARY's frontmatter.** Some plans write only
   `requirements:`, which the audit's cross-reference (source 5c) does not read.
 
+**Two more from v4.1 — including one item above that did not stick:**
+
+- **A `*-VERIFICATION.md` exists for the phase.** Phase 76 had UAT 12/12, `threats_open: 0`, and a
+  21/24 UI review — three green artifacts — and still shipped with no verification pass. Nothing
+  in the workflow surfaced the absence; the milestone audit found it, and the verifier then
+  returned 5/5 with no defect. The four closure artifacts are independent: passing three proves
+  nothing about the fourth. Run `ls .planning/phases/*/[0-9]*-VERIFICATION.md` at phase close.
+- **The VALIDATION.md item above did not stick.** It was written after v4.0 shipped 2-of-5
+  un-audited; v4.1 then shipped 2-of-3 un-audited (Phases 76, 77). Writing the intent into this
+  checklist demonstrably did not change behavior twice running — if it matters, it needs to be a
+  gate somewhere executable, not a reminder here.
+
 **After each milestone** (via `/gsd-complete-milestone`):
 
 1. Full review of all sections
@@ -563,7 +611,9 @@ This document evolves at phase transitions and milestone boundaries.
    no stray tags carried in, `## Backlog` preserved through the ROADMAP rewrite
 
 ---
-*Last updated: 2026-07-31 after Phase 75 (v4.1). Table design rollout complete — 5 plans, TBL-01..TBL-05, UAT 8/8, threats_open: 0, UI audit 18/24 (both actionable findings fixed), nyquist_compliant (206 → 230 tests). Next: Phase 76 — Match Events Timeline.*
+*Last updated: 2026-08-03 after v4.1 milestone. Shipped and archived v4.1 Design Consistency, Match Events UX & Guard Extraction (Phases 75–77, 13 plans, 38 tasks, 14/14 requirements; milestone audit passed 14/14 requirements, 6/6 integration seams, 5/5 E2E flows, 0 orphans). Nyquist 1/3 — Phases 76 and 77 have no VALIDATION.md, the second milestone running where the "audit every phase at closure" decision did not stick. Phase 76 also shipped without a VERIFICATION.md; the audit caught it and the verifier returned 5/5 with no defect.*
+
+*Previously: 2026-07-31 after Phase 75 (v4.1). Table design rollout complete — 5 plans, TBL-01..TBL-05, UAT 8/8, threats_open: 0, UI audit 18/24 (both actionable findings fixed), nyquist_compliant (206 → 230 tests).*
 
 *Previously: 2026-07-26 after v4.0 milestone. Shipped and archived v4.0 Product Redesign — Roster, Positions & Match View (Phases 70–74, 18 plans, 17/17 requirements; milestone audit passed 17/17 requirements, 8/8 integration seams, 4/4 E2E flows, Nyquist-compliant 5/5).*
 *2026-07-27: reworked the ## Evolution checklist — corrected a reference to a non-existent `/gsd-transition` command, and added the four maintenance checks v4.0 showed get silently skipped.*

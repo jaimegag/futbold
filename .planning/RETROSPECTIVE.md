@@ -4,6 +4,55 @@ Living retrospective — one section per milestone, cross-milestone trends at bo
 
 ---
 
+## Milestone: v4.1 — Design Consistency, Match Events UX & Guard Extraction
+
+**Shipped:** 2026-08-03
+**Phases:** 3 (75–77) | **Plans:** 13
+
+### What Was Built
+
+- **Phase 75 — Table design rollout.** `BrandTable` + `PageShell` extracted *from* the shipped roster and consumed by all seven manager pages; `/matches`, `/tournaments`, and tournament detail restyled onto them with card-stacks below `md`. The open row-tint question resolved to Retuned Pass A; the standings our-team row to tinted+bold. The app's last duplicate matches table deleted via cross-feature `<MatchTable>` reuse.
+- **Phase 76 — Match events timeline.** `MatchEventTimeline` makes events read-first for every viewer, surfacing the assists, subs-off, and own/opponent goals the old read-only table dropped. Managers toggle to the grid behind a dirty-discard confirm; the read-only branch deleted. Mobile card-stack plus the codebase's first sticky bottom action bar.
+- **Phase 77 — DB import guard extraction.** `scripts/lib/confirm-target.sh` is now the single definition, extracted only after a 77-assertion DB-free suite closed the `db-import-cloudsql.sh` coverage gap. The Phase 74 integration suite passed **unmodified** at 67/0 as the behavior-identical proof.
+
+### What Worked
+
+1. **Extracting shared components *from* shipped, human-approved code rather than ahead of it.** `BrandTable`/`PageShell` were lifted out of the roster after it shipped, then the roster was refactored back onto them with byte-identical output — `PlayerTable.test.tsx` passed unmodified. The abstraction was validated against a real second and third consumer instead of guessed at.
+2. **Writing the characterization test before the refactor — v4.0's D-13 lesson, actually applied.** The 77-assertion suite froze the shipped guard's behavior *first*. This gave the extraction a falsifiable proof: the Phase 74 suite passing unmodified. A relaxed assertion would have been evidence of behavior change, not a test to fix.
+3. **The manual verification requirement earned its keep.** OPS-12's mandated real Cloud SQL run found a defect no automated suite would have — the completion line named production instead of the actual target. It also hit a guard branch (`no tables found in target database`) that neither bash suite reaches, because both seed a schema first.
+4. **Three parallel, genuinely independent tracks.** No shared files between the two UI tracks and the bash track. The integration check later confirmed zero collisions — parallelism here cost nothing in coordination.
+5. **Allowing partial adoption of a shared component.** `LeagueStandingsTable` imports `BRAND_TABLE_HEADER_CLASS` but not `BrandTable` — forcing full adoption would have meant a structural rewrite for what was a restyle. Documented as D-11 rather than left as an inconsistency.
+
+### What Was Inefficient
+
+1. **Phase 76 shipped with no `VERIFICATION.md` and nobody noticed until milestone close.** UAT, security, and UI review were all green, which read as "verified." The milestone audit caught it; the verifier then returned 5/5 with no defect — so the cost was a late detour, not rework. But the audit had to score five requirements as orphaned and return `gaps_found` on a milestone that was substantively complete.
+2. **Three successive regex tightenings of the anti-re-inlining assertion, each believed complete.** CR-01 fixed whitespace/backtick bypasses; a follow-up found `$(` + newline; the re-audit then found `$(` + interposed token. Each round passed a review. The fourth round was declined in favor of documenting AR-01 — arguably the right call two rounds earlier.
+3. **The Nyquist decision from v4.0's retrospective did not stick, for the second milestone running.** v4.0 shipped 2-of-5 phases un-audited and the lesson was written into PROJECT.md. v4.1 then shipped 2-of-3 un-audited.
+4. **Only `SUMMARY.md` was being archived from `.planning/research/`.** Four other files (~131 KB) existed in exactly one place, one research pass away from silent overwrite. Caught by a direct question at close, not by any process step.
+
+### Patterns Established
+
+- **Extract-from-shipped**: build it once concretely, get it approved, *then* factor out the shared piece and prove byte-identical output on the original consumer.
+- **Characterization-test-first for destructive refactors**: freeze current behavior in assertions before touching the code, and treat a needed assertion change as evidence of a behavior change.
+- **Delete the second rendering rather than keep two read paths** (D-14): the edit grid imports `isOpponentGoal` from the timeline instead of re-deriving it, so the two cannot disagree about which events are the opponent's.
+- **Document an accepted risk with a concrete revisit trigger** rather than iterating a partial control indefinitely (AR-01: revisit if bash 4+ or `shfmt` becomes available for another reason).
+
+### Key Lessons
+
+1. **The four phase-closure artifacts are independent — passing three proves nothing about the fourth.** UAT asks "does it work for a human," security asks "can it be abused," UI review asks "does it match the contract," verification asks "does the codebase deliver what the phase promised." Phase 76 had three of four and read as complete.
+2. **Writing a lesson into PROJECT.md is not a control.** The Nyquist item failed twice in a row despite being documented after the first failure. If it matters, it needs to be a gate somewhere executable — not a reminder in a file that gets read at milestone boundaries.
+3. **Static matching over free-form shell is open-ended.** Three tightenings each closed the shape that had just been found and left the next one. The auditor's own conclusion — stop patching, either change enforcement class or document what isn't covered.
+4. **A manual verification step is worth its cost precisely where automation can't reach.** Both defects found by hand this milestone (the completion line, the empty-schema branch) were in territory no suite covered.
+5. **Archival conventions silently under-cover.** The memory note said "archive SUMMARY.md" and that is exactly what happened for several milestones — while four sibling files accumulated with no archive at all.
+
+### Cost Observations
+
+- Model mix: opus (orchestration, planning, milestone close), sonnet (executors, verifier, integration checker, auditors)
+- Notable: the milestone audit's integration checker ran the real gates (`npm run build`, `vitest`, both bash suites) rather than reasoning statically, and its numbers matched the phase SUMMARYs exactly — cheap corroboration that made the later Phase 76 verification's `passed` outcome predictable before it ran.
+- Notable: closing the Phase 76 gap took one verifier pass producing one file. Inserting a closure phase — the workflow's default suggestion for `gaps_found` — would have been disproportionate for a missing artifact with no code defect behind it.
+
+---
+
 ## Milestone: v4.0 — Product Redesign: Roster, Positions & Match View
 
 **Shipped:** 2026-07-26
@@ -964,11 +1013,19 @@ Position vocabulary expanded to 14 codes and centralized to one source per side 
 > **Note:** this table lapsed after v2.5 — v2.6 through v3.6 were not recorded. v4.0 is appended
 > below; the gap is left visible rather than back-filled from memory.
 
-| Metric | v0.1 | v1.0 | v1.1 | v1.2 | v1.3 | v1.4 | v1.5 | v1.6 | v2.0 | v2.1 | v2.5 | … | v4.0 |
-|--------|------|------|------|------|------|------|------|------|------|------|------|---|------|
-| UAT pass rate (first run) | 8/12 (67%) | n/a | 1 bug caught (LazyInit) | 1 bug caught (LazyInit on new controller) | 2/4 tests had bugs (inverted isHome, missing column header rename) | 3/4 passed; 1 gap (free-text Input bypassing capacity) | Audit caught integration gap (inline type drift) missed by phase verifier | Login fix needed (bcrypt double-encode); trading card 5 post-UAT fix commits | No UAT — infra milestone; production verification via GHA logs | 2/3 passed; layout preference (score/status order) caught + fixed inline | Infra milestone; verification via browser session at custom domains + GHA workflow run | … | 5 phases all UAT-passed; issues fixed inline (P70 1, P71 2, P72 4 change-requests) — no gap-closure phase |
-| Gap closure plans needed | 3 | 0 | 0 | 0 | 1 (plan 10-02) | 2 (13-03 DB constraint, 13-04 Select dropdown) | 1 (phase 17 — MatchEventTable guest save fix) | 0 | 0 | 0 | 0 | … | 0 |
-| Avg plan duration | ~5 min | ~8 min | ~7 min | ~8 min | ~3 min | ~4 min | ~5 min | ~13 min | ~20 min | ~10 min | ~25 min | … | ~20 min |
-| Phases | 1 | 3 | 1 | 3 | 3 | 2 | 4 | 3 | 3 | 3 | 4 | … | 5 |
-| Plans | 6 | 20 | 5 | 7 | 4 | 6 | 6 | 6 | 6 | 5 | 8 | … | 18 |
-| Files changed | 78 | 113 | 40 | 73 | 9 | ~15 | 30 | 59 | 66 | 37 | 86 | … | 159 |
+| Metric | v0.1 | v1.0 | v1.1 | v1.2 | v1.3 | v1.4 | v1.5 | v1.6 | v2.0 | v2.1 | v2.5 | … | v4.0 | v4.1 |
+|--------|------|------|------|------|------|------|------|------|------|------|------|---|------|------|
+| UAT pass rate (first run) | 8/12 (67%) | n/a | 1 bug caught (LazyInit) | 1 bug caught (LazyInit on new controller) | 2/4 tests had bugs (inverted isHome, missing column header rename) | 3/4 passed; 1 gap (free-text Input bypassing capacity) | Audit caught integration gap (inline type drift) missed by phase verifier | Login fix needed (bcrypt double-encode); trading card 5 post-UAT fix commits | No UAT — infra milestone; production verification via GHA logs | 2/3 passed; layout preference (score/status order) caught + fixed inline | Infra milestone; verification via browser session at custom domains + GHA workflow run | … | 5 phases all UAT-passed; issues fixed inline (P70 1, P71 2, P72 4 change-requests) — no gap-closure phase | 3 phases all UAT-passed first run (8/8, 12/12, 6/6), 0 issues — but Phase 76 shipped with no VERIFICATION.md, caught at milestone audit |
+| Gap closure plans needed | 3 | 0 | 0 | 0 | 1 (plan 10-02) | 2 (13-03 DB constraint, 13-04 Select dropdown) | 1 (phase 17 — MatchEventTable guest save fix) | 0 | 0 | 0 | 0 | … | 0 | 0 (one verifier pass, no closure phase) |
+| Avg plan duration | ~5 min | ~8 min | ~7 min | ~8 min | ~3 min | ~4 min | ~5 min | ~13 min | ~20 min | ~10 min | ~25 min | … | ~20 min | ~20 min |
+| Phases | 1 | 3 | 1 | 3 | 3 | 2 | 4 | 3 | 3 | 3 | 4 | … | 5 | 3 |
+| Plans | 6 | 20 | 5 | 7 | 4 | 6 | 6 | 6 | 6 | 5 | 8 | … | 18 | 13 |
+| Files changed | 78 | 113 | 40 | 73 | 9 | ~15 | 30 | 59 | 66 | 37 | 86 | … | 159 | 189 (36 excl. .planning/) |
+
+| Nyquist coverage | — | — | — | — | — | — | — | — | — | — | — | … | 5/5 (2 filled retroactively) | 1/3 (P76, P77 have no VALIDATION.md) |
+| Milestone audit | — | — | — | — | — | — | — | — | — | — | — | … | passed 17/17 | passed 14/14 (after closing one artifact gap) |
+
+**Trend worth naming:** Nyquist coverage has now degraded two milestones running (v4.0: 3/5 at
+audit time, filled retroactively; v4.1: 1/3, not filled). The v4.0 retrospective's remedy was to
+document the rule in PROJECT.md — which demonstrably did not change behavior. See v4.1 Key
+Lesson 2.

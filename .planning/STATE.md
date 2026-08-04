@@ -92,13 +92,9 @@ Phase 77; its todo is in `.planning/todos/completed/`.
 
 Not blockers, but the only known holes at close:
 
-- **Nyquist: Phases 76 and 77 have no `*-VALIDATION.md`.** Close retroactively with
-  `/gsd-validate-phase 76` / `77`, or accept. Low risk — 271 frontend tests and 77+67 script
-  assertions back them.
-- **No D-04 regression guard.** `MatchEventTimeline.test.tsx` has no assertion against
-  maroon / `8b1c1c` / `BRAND_TABLE_*`, so the deliberate no-maroon-header abstention could be
-  reverted undetected. Flagged independently by both the milestone audit's integration check and
-  the Phase 76 verifier.
+- **Nyquist: Phase 77 has no `*-VALIDATION.md`.** Close retroactively with
+  `/gsd-validate-phase 77`, or accept. Low risk — 77+67 script assertions back it.
+  (**Phase 76 closed 2026-08-03** — `76-VALIDATION.md`, `nyquist_compliant: true`.)
 - **AR-01 residual risk** (accepted, operator-signed 2026-08-02): the anti-re-inlining assertion
   cannot catch a command substitution with a non-whitespace token wedged between `$(` and the
   call. No live exposure — both importers call the guard as a bare statement. Revisit if the
@@ -129,7 +125,7 @@ MILESTONES.md; retrospective in RETROSPECTIVE.md._
   pages consume them. `LeagueStandingsTable` intentionally imports only
   `BRAND_TABLE_HEADER_CLASS`, not the component (D-11).
 
-- **Test posture:** frontend 32 files / 271 tests (run `--no-file-parallelism` — the suite is
+- **Test posture:** frontend 32 files / 276 tests (run `--no-file-parallelism` — the suite is
   flaky under default parallelism on this box); backend 53 unit + Testcontainers ITs (need
   explicit `-Dtest=ClassName`; this pom has no Failsafe plugin); five bash suites
   (`db-migration.integration` 67, `confirm-target` 77, `seed-demo` 48, `csv-cleanup` 13,

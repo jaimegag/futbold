@@ -1,12 +1,13 @@
 ---
 created: 2026-08-03T00:00:00.000Z
-title: Two gsd-core 1.9.1 defects — audit-open under-counts past 5, and progress reports the wrong milestone_name
+title: Three gsd-core 1.9.1 defects — audit-open under-counts past 5, progress reports the wrong milestone_name, and init.phase-op cannot resolve archived phases
 area: tooling
 resolves_phase: null
-do_at: Before the next /gsd-complete-milestone (the audit-open one affects that gate directly)
+do_at: Before the next /gsd-complete-milestone (the audit-open one affects that gate directly; the archived-phase one affects every retroactive audit run after a milestone close)
 files:
   - ~/.claude/gsd-core/bin/gsd-tools.cjs (global install, outside repo)
   - ~/.claude/gsd-core/workflows/complete-milestone.md (global install, outside repo)
+  - ~/.claude/gsd-core/workflows/validate-phase.md (global install, outside repo)
 ---
 
 ## Problem
@@ -71,15 +72,85 @@ will not fail loudly.
 milestone, this is cosmetic and scoped to the between-milestones window. If it is still wrong, it
 affects real workflow decisions and should go upstream.
 
+## 3. `init.phase-op` cannot resolve a phase once its directory is archived
+
+Found 2026-08-03 while running `/gsd-validate-phase 76` after the v4.1 close.
+
+```
+$ gsd_run query init.phase-op 76
+  "phase_found": true,                                                    # says found
+  "phase_dir": null,                                                      # but no directory
+  "expected_phase_dir": ".../.planning/phases/76-match-events-timeline",  # path does not exist
+  "has_plans": false, "plan_count": 0, "has_verification": false          # all wrong
+```
+
+The phase exists in full — 4 plans, 4 summaries, CONTEXT, UAT, SECURITY, UI-REVIEW, VERIFICATION —
+at `.planning/milestones/v4.1-phases/76-match-events-timeline/`, where `/gsd-complete-milestone`
+itself put it. The resolver only ever looks in `.planning/phases/`, so every phase-scoped field
+comes back empty the moment a milestone is archived. It still reports `phase_found: true`, so
+callers get a confident-looking object full of nulls rather than a "not found" they could branch on.
+
+**Why it matters — it inverts the answer, it does not just blank it.** `validate-phase.md` Step 1
+derives its input state from `PHASE_DIR`:
+
+```bash
+VALIDATION_FILE=$(ls "${PHASE_DIR}"/*-VALIDATION.md 2>/dev/null | head -1)
+SUMMARY_FILES=$(ls "${PHASE_DIR}"/*-SUMMARY.md 2>/dev/null)
+```
+
+With `phase_dir: null`, `PHASE_DIR` is empty, both globs expand against `/`, both come back empty,
+and the workflow lands in **State C — "Phase 76 not executed. Run /gsd-execute-phase 76 first."**
+Verified directly:
+
+```
+$ PHASE_DIR=""; ls "${PHASE_DIR}"/*-SUMMARY.md 2>/dev/null   # → no matches
+=> State C
+```
+
+So a completed, UAT'd, verified, archived phase is reported as *never executed*, and the suggested
+remedy is to re-run execution against it. That is the worst possible failure shape for this class of
+command: silent, confident, and pointing at a destructive action.
+
+**Scope.** 22 workflows consume `init.phase-op`
+(`grep -l "init.phase-op" ~/.claude/gsd-core/workflows/*.md`). Most operate on *active* phases and
+are unaffected. The exposed class is the retroactive auditors — the ones whose whole purpose is to
+run against an already-complete phase, which is exactly when it may be archived:
+`validate-phase`, `secure-phase`, `verify-phase`, `ui-review`, `code-review`, `eval-review`,
+`add-tests`, `extract-learnings`.
+
+**This is the mechanism behind the pre-existing "archive breaks retroactive audits" friction** — it
+is not new in gsd-core, but it becomes reachable the moment a milestone is archived, which now
+describes every phase in v0.1–v4.1.
+
+**Workaround until fixed:** pass the archive path explicitly, or resolve it first —
+
+```bash
+PHASE_DIR=$(ls -d .planning/phases/76-* .planning/milestones/*/76-* 2>/dev/null | head -1)
+```
+
+Used exactly this to complete `/gsd-validate-phase 76` on 2026-08-03; the run succeeded end to end
+against the archive path and produced `76-VALIDATION.md` with `nyquist_compliant: true`.
+
+**Suggested upstream fix:** have the resolver fall back to `.planning/milestones/*/<padded>-*/`
+when `.planning/phases/<padded>-*/` misses, and return `phase_found: false` rather than
+`phase_found: true` with a null `phase_dir` when neither resolves.
+
 ## Next step
 
-Both are upstream bugs in an actively maintained project (`open-gsd/gsd-core`), not local
+All three are upstream bugs in an actively maintained project (`open-gsd/gsd-core`), not local
 misconfiguration. Reproduce each against a clean scratch `.planning/` to rule out anything specific
 to this repo's file shapes, then file upstream. #1 has a clear, small repro (six todo files); #2
-needs the between-milestones state.
+needs the between-milestones state; #3 needs any archived phase directory and is the easiest of the
+three to demonstrate — one `query init.phase-op N` call against a phase that has been moved under
+`.planning/milestones/`.
+
+Of the three, **#3 is the one to file first**: #1 and #2 report wrong *numbers*, while #3 sends the
+operator toward re-executing finished work.
 
 ## Related
 
 - `.planning/todos/completed/2026-08-02-migrate-to-opengsd-gsd-core.md` — the migration that
-  surfaced both
+  surfaced #1 and #2
+- `.planning/milestones/v4.1-phases/76-match-events-timeline/76-VALIDATION.md` — written on the
+  archive path per #3's workaround; its header records the same finding
 - Memory: `gsd-core-migration-2026-08-03`

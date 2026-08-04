@@ -122,14 +122,31 @@ run against an already-complete phase, which is exactly when it may be archived:
 is not new in gsd-core, but it becomes reachable the moment a milestone is archived, which now
 describes every phase in v0.1–v4.1.
 
-**Workaround until fixed:** pass the archive path explicitly, or resolve it first —
+**Workaround until fixed:** pass the archive path explicitly, or resolve it first. Use `find`, not a
+multi-pattern `ls` glob:
 
 ```bash
-PHASE_DIR=$(ls -d .planning/phases/76-* .planning/milestones/*/76-* 2>/dev/null | head -1)
+PHASE_DIR=$(find .planning/phases .planning/milestones -maxdepth 2 -type d -name '77-*' 2>/dev/null | head -1)
 ```
 
-Used exactly this to complete `/gsd-validate-phase 76` on 2026-08-03; the run succeeded end to end
-against the archive path and produced `76-VALIDATION.md` with `nyquist_compliant: true`.
+**Do NOT use the `ls`-glob form** — it looks correct and fails on this box:
+
+```bash
+# BROKEN under zsh (the default shell here)
+PHASE_DIR=$(ls -d .planning/phases/77-* .planning/milestones/*/77-* 2>/dev/null | head -1)
+#   → zsh: no matches found: .planning/phases/77-*
+#   → PHASE_DIR is EMPTY, and 2>/dev/null does not help
+```
+
+zsh's `nomatch` (on by default) aborts the whole command when *any* pattern matches nothing, before
+`ls` ever runs — so the archived-phase branch never gets a chance to match. bash's default
+`nullglob`-off behavior passes the literal pattern through to `ls` instead, which is why this form
+looks fine when tested under bash. Hit this on 2026-08-03 running `/gsd-validate-phase 77`, having
+written the broken form into this file earlier the same day from the Phase 76 run.
+
+Used the `find` form to complete `/gsd-validate-phase` for both **76** and **77** on 2026-08-03;
+both runs succeeded end to end against the archive path and produced `76-VALIDATION.md` and
+`77-VALIDATION.md`, each with `nyquist_compliant: true`.
 
 **Suggested upstream fix:** have the resolver fall back to `.planning/milestones/*/<padded>-*/`
 when `.planning/phases/<padded>-*/` misses, and return `phase_found: false` rather than

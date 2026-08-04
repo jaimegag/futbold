@@ -92,9 +92,10 @@ Phase 77; its todo is in `.planning/todos/completed/`.
 
 Not blockers, but the only known holes at close:
 
-- **Nyquist: Phase 77 has no `*-VALIDATION.md`.** Close retroactively with
-  `/gsd-validate-phase 77`, or accept. Low risk — 77+67 script assertions back it.
-  (**Phase 76 closed 2026-08-03** — `76-VALIDATION.md`, `nyquist_compliant: true`.)
+- ~~**Nyquist: Phases 76 and 77 have no `*-VALIDATION.md`.**~~ **CLOSED 2026-08-03** — both written,
+  both `nyquist_compliant: true`. Phase 76 gained three regression guards (D-04 no-maroon-header,
+  D-15 sticky action bar, D-13 no-`min-width`); Phase 77 gained two CI-wiring assertions (CI invokes
+  `confirm-target.test.sh`; the two workflows stay in `*.test.sh` parity).
 - **AR-01 residual risk** (accepted, operator-signed 2026-08-02): the anti-re-inlining assertion
   cannot catch a command substitution with a non-whitespace token wedged between `$(` and the
   call. No live exposure — both importers call the guard as a bare statement. Revisit if the
@@ -128,8 +129,9 @@ MILESTONES.md; retrospective in RETROSPECTIVE.md._
 - **Test posture:** frontend 32 files / 276 tests (run `--no-file-parallelism` — the suite is
   flaky under default parallelism on this box); backend 53 unit + Testcontainers ITs (need
   explicit `-Dtest=ClassName`; this pom has no Failsafe plugin); five bash suites
-  (`db-migration.integration` 67, `confirm-target` 77, `seed-demo` 48, `csv-cleanup` 13,
-  `db-import-local` 4).
+  (`db-migration.integration` 70, `confirm-target` 77, `seed-demo` 48, `csv-cleanup` 13,
+  `db-import-local` 4). Only the first two run in CI — the other three are unwired in both
+  workflows (see `.planning/todos/pending/2026-08-02-orphaned-bash-test-files-not-in-ci.md`).
 
 - Frontend test gate (CLAUDE.md, mandatory): any plan touching `frontend/` must run
   `cd frontend && npm run lint && npm run test && npm run build` as part of verification.

@@ -3,9 +3,9 @@ gsd_state_version: 1.0
 milestone: v4.1
 milestone_name: Design Consistency, Match Events UX & Guard Extraction
 status: Awaiting next milestone
-stopped_at: Milestone v4.1 archived and tagged
-last_updated: "2026-08-03T01:37:12.107Z"
-last_activity: 2026-08-03 — Milestone v4.1 completed and archived
+stopped_at: Post-close cleanup complete — Nyquist gaps closed, deferred-items table corrected
+last_updated: "2026-08-04T18:24:10.000Z"
+last_activity: 2026-08-04 — Nyquist validation closed for Phases 76 and 77; deferred-items table corrected
 progress:
   total_phases: 3
   completed_phases: 3
@@ -30,7 +30,9 @@ See: .planning/PROJECT.md (updated 2026-08-03 after v4.1 milestone close)
 Phase: Milestone v4.1 complete (Phases 75–77)
 Plan: —
 Status: Awaiting next milestone
-Last activity: 2026-08-03 — Milestone v4.1 completed and archived
+Last activity: 2026-08-04 — Nyquist validation closed for Phases 76 and 77 (`76-VALIDATION.md`,
+`77-VALIDATION.md`, both `nyquist_compliant: true`); STATE deferred-items table corrected to the
+true 7 pending todos
 
 ## Research Provenance
 
@@ -51,7 +53,7 @@ Next milestone: run research before writing the roadmap, or record here that it 
 ## Deferred Items
 
 Items acknowledged and deferred at milestone close on **2026-08-03**. **All seven will be tackled
-in v4.2** (operator decision, 2026-08-03); none blocked the v4.1 close.
+in v4.2** (operator decision, 2026-08-04); none blocked the v4.1 close.
 
 | Category | Item | Area | Status |
 |----------|------|------|--------|
@@ -75,11 +77,11 @@ in v4.2** (operator decision, 2026-08-03); none blocked the v4.1 close.
 - **`migrate-mockbean-to-mockitobean`** — hard blocker for a Spring Boot 4 upgrade, and safe to
   apply now on 3.4.3 since the replacement annotation already exists.
 
-**`standings-inline-edit-missing-canwrite-gate` is low severity — corrected 2026-08-03.** An earlier
+**`standings-inline-edit-missing-canwrite-gate` is low severity — corrected 2026-08-04.** An earlier
 revision of this file called it "a live authorization gap, not cosmetic." That was wrong, and it
 contradicted the todo's own `## Severity: low — cosmetic, not a security hole` section. Writes are
 genuinely blocked server-side: `SecurityConfig.java:69-72` gates POST/PUT/PATCH/DELETE `/api/**`
-behind `hasRole("MANAGER")` (verified by direct read 2026-08-03), so a `ROLE_VIEWER` clicking Del
+behind `hasRole("MANAGER")` (verified by direct read 2026-08-04), so a `ROLE_VIEWER` clicking Del
 gets a 403, not a deletion. The real defect is a **UX inconsistency** — `LeagueStandingsTable`
 renders Edit / Del / + Add team affordances a viewer cannot use. Traced to Phase 3 (`2301998`),
 which predates the viewer role; missed when Phase 50 swept `useCanWrite()` across every other write
@@ -106,7 +108,8 @@ as pending and omitted the three todos filed on 2026-08-03; both errors are corr
 
 Not blockers, but the only known holes at close:
 
-- ~~**Nyquist: Phases 76 and 77 have no `*-VALIDATION.md`.**~~ **CLOSED 2026-08-03** — both written,
+- ~~**Nyquist: Phases 76 and 77 have no `*-VALIDATION.md`.**~~ **CLOSED — Phase 76 on 2026-08-03,
+  Phase 77 on 2026-08-04** — both written,
   both `nyquist_compliant: true`. Phase 76 gained three regression guards (D-04 no-maroon-header,
   D-15 sticky action bar, D-13 no-`min-width`); Phase 77 gained two CI-wiring assertions (CI invokes
   `confirm-target.test.sh`; the two workflows stay in `*.test.sh` parity).
@@ -154,11 +157,20 @@ MILESTONES.md; retrospective in RETROSPECTIVE.md._
 
 ## Session Continuity
 
-Last session: 2026-08-03T01:37:12.107Z
-Stopped at: Milestone v4.1 archived and tagged
+Last session: 2026-08-04T18:24:10.000Z
+Stopped at: Post-close cleanup complete — Nyquist gaps closed, deferred-items table corrected
 Resume file: None
 
 ## Operator Next Steps
 
-- Consider the GSD toolchain migration first — `.planning/todos/pending/2026-08-02-migrate-to-opengsd-gsd-core.md` targets exactly this seam
-- Start the next milestone with `/gsd-new-milestone`
+- Start the next milestone with `/gsd-new-milestone` — nothing blocks it. The only remaining entry
+  under *Open Gaps Carried Into v4.2* is AR-01, which is accepted and operator-signed.
+- Run a research pass before writing the v4.2 roadmap, or record here that it was skipped —
+  see *Research Provenance* above: v4.1 shipped without one and `.planning/research/` still holds
+  v4.0's content verbatim.
+- All seven pending todos are slated for v4.2 (operator decision, 2026-08-04) — use
+  `/gsd-review-backlog` to promote them into scope. See *Deferred Items* for the three worth
+  scoping first.
+
+_(The GSD toolchain migration that previously headed this list completed at the v4.1 close;
+`2026-08-02-migrate-to-opengsd-gsd-core.md` is in `todos/completed/`.)_

@@ -4,14 +4,14 @@ slug: db-import-guard-extraction
 status: validated
 nyquist_compliant: true
 wave_0_complete: true
-created: 2026-08-03
+created: 2026-08-04
 ---
 
 # Phase 77 — Validation Strategy
 
 > Per-phase validation contract, written retroactively (**State B**: no VALIDATION.md existed).
 > This phase was executed (77-01..77-04), UAT'd 6/6, code-reviewed (77-REVIEW.md), and carries a
-> `77-VERIFICATION.md` with `status: passed` (4/4 must-haves). A Nyquist gap audit on 2026-08-03
+> `77-VERIFICATION.md` with `status: passed` (4/4 must-haves). A Nyquist gap audit on 2026-08-04
 > found two CI-wiring gaps. Both are now filled with executed, passing assertions.
 >
 > **Note on paths:** archived to `.planning/milestones/v4.1-phases/` at the v4.1 close.
@@ -142,11 +142,11 @@ Truth 3 established is unaffected — the additions are new assertions in the DB
 the 67 pre-existing assertions still pass unchanged. Any future re-verification of Phase 77 should
 compare against **70/0**, not 67/0.
 
-**Approval:** approved 2026-08-03 (Nyquist gap-fill pass)
+**Approval:** approved 2026-08-04 (Nyquist gap-fill pass)
 
 ---
 
-## Validation Audit 2026-08-03
+## Validation Audit 2026-08-04
 
 | Metric | Count |
 |--------|-------|

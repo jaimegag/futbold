@@ -141,12 +141,12 @@ PHASE_DIR=$(ls -d .planning/phases/77-* .planning/milestones/*/77-* 2>/dev/null 
 zsh's `nomatch` (on by default) aborts the whole command when *any* pattern matches nothing, before
 `ls` ever runs — so the archived-phase branch never gets a chance to match. bash's default
 `nullglob`-off behavior passes the literal pattern through to `ls` instead, which is why this form
-looks fine when tested under bash. Hit this on 2026-08-03 running `/gsd-validate-phase 77`, having
-written the broken form into this file earlier the same day from the Phase 76 run.
+looks fine when tested under bash. Hit this on 2026-08-04 running `/gsd-validate-phase 77`, having
+written the broken form into this file the previous day from the Phase 76 run.
 
-Used the `find` form to complete `/gsd-validate-phase` for both **76** and **77** on 2026-08-03;
-both runs succeeded end to end against the archive path and produced `76-VALIDATION.md` and
-`77-VALIDATION.md`, each with `nyquist_compliant: true`.
+Used the `find` form to complete `/gsd-validate-phase` for **76** (2026-08-03) and **77**
+(2026-08-04); both runs succeeded end to end against the archive path and produced
+`76-VALIDATION.md` and `77-VALIDATION.md`, each with `nyquist_compliant: true`.
 
 **Suggested upstream fix:** have the resolver fall back to `.planning/milestones/*/<padded>-*/`
 when `.planning/phases/<padded>-*/` misses, and return `phase_found: false` rather than

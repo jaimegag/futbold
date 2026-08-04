@@ -266,4 +266,56 @@ describe('MatchEventTable', () => {
       });
     });
   });
+
+  describe('sticky bottom action bar (D-15)', () => {
+    it('carries the sticky-below-md classes AND the md:static desktop reset on the action row', async () => {
+      renderTable([makeEvent({ id: 1, eventType: 'GOAL', minute: 12 })]);
+
+      const addButton = await screen.findByRole('button', { name: 'Add event' });
+      // Action row is the direct parent of the "Add event" button (MatchEventTable.tsx:588-591).
+      const actionRow = addButton.parentElement;
+      expect(actionRow).toBeTruthy();
+
+      const classList = actionRow!.className;
+
+      // Sticky-below-md treatment.
+      expect(classList).toMatch(/(^|\s)sticky(\s|$)/);
+      expect(classList).toMatch(/(^|\s)bottom-0(\s|$)/);
+      expect(classList).toMatch(/(^|\s)z-10(\s|$)/);
+      expect(classList).toMatch(/(^|\s)bg-background(\s|$)/);
+
+      // md: desktop reset back to the static inline row.
+      expect(classList).toMatch(/(^|\s)md:static(\s|$)/);
+      expect(classList).toMatch(/(^|\s)md:z-auto(\s|$)/);
+      expect(classList).toMatch(/(^|\s)md:bg-transparent(\s|$)/);
+    });
+
+    it('contains both "Add event" and "Save events" so the commit action is reachable from the same sticky bar', async () => {
+      renderTable([makeEvent({ id: 1, eventType: 'GOAL', minute: 12 })]);
+
+      const addButton = await screen.findByRole('button', { name: 'Add event' });
+      const saveButton = await screen.findByRole('button', { name: /save events/i });
+      const actionRow = addButton.parentElement;
+
+      expect(actionRow?.contains(saveButton)).toBe(true);
+    });
+  });
+
+  describe('no min-width invariant (D-13)', () => {
+    it('renders no element with a min-w-[ arbitrary-value class anywhere in the component', async () => {
+      const { container } = renderTable([
+        makeEvent({ id: 1, eventType: 'GOAL', minute: 12 }),
+        makeEvent({ id: 2, eventType: 'YELLOW_CARD', minute: 30 }),
+      ]);
+
+      await screen.findByTestId('event-cards');
+      await screen.findByRole('table');
+
+      const allElements = container.querySelectorAll('*');
+      allElements.forEach(el => {
+        const classAttr = el.getAttribute('class') ?? '';
+        expect(classAttr).not.toMatch(/min-w-\[/);
+      });
+    });
+  });
 });

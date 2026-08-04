@@ -6,6 +6,7 @@ import {
   sortEventsForTimeline,
   isOpponentGoal,
 } from './MatchEventTimeline';
+import { BRAND_TABLE_HEADER_CLASS } from '@/components/ui/brand-table';
 import type { MatchEvent } from '@/types/match';
 
 // --- API mock ----------------------------------------------------------------
@@ -320,6 +321,56 @@ describe('MatchEventTimeline', () => {
 
       expect(await screen.findByText('Carlos Medina')).toBeTruthy();
       expect(screen.getByText('Red card')).toBeTruthy();
+    });
+  });
+
+  describe('shell treatment (D-04 — no maroon header)', () => {
+    it('does not apply the shared brand-table maroon header class to any rendered element', async () => {
+      const { container } = renderTimeline([
+        makeEvent({ id: 1, minute: 12, eventType: 'GOAL', playerId: 1, playerName: 'Marco Ruiz' }),
+      ]);
+
+      await screen.findByText('Marco Ruiz');
+
+      // BRAND_TABLE_HEADER_CLASS is a multi-class string (e.g. "bg-[#8b1c1c] hover:bg-[#8b1c1c] ...");
+      // splitting it lets this test track the real source of truth even if the exact
+      // string composition changes, rather than hardcoding a copy of the class list here.
+      const headerClasses = BRAND_TABLE_HEADER_CLASS.split(' ').filter(Boolean);
+      const allElements = container.querySelectorAll('*');
+      allElements.forEach(el => {
+        headerClasses.forEach(cls => {
+          expect(el.classList.contains(cls)).toBe(false);
+        });
+      });
+    });
+
+    it('does not render any element with a maroon background treatment (D-04)', async () => {
+      const { container } = renderTimeline([
+        makeEvent({ id: 1, minute: 12, eventType: 'GOAL', playerId: 1, playerName: 'Marco Ruiz' }),
+      ]);
+
+      await screen.findByText('Marco Ruiz');
+
+      // Guard against the literal maroon tokens on class attributes and inline background
+      // styles specifically — NOT against every occurrence of the color string, because
+      // the GOAL glyph legitimately strokes rgb(139, 28, 28) (same maroon, different
+      // syntax, on an SVG `stroke` attribute rather than a background treatment).
+      const allElements = container.querySelectorAll('*');
+      allElements.forEach(el => {
+        const classAttr = el.getAttribute('class') ?? '';
+        expect(classAttr).not.toMatch(/8b1c1c/i);
+        expect(classAttr.toLowerCase()).not.toMatch(/maroon/);
+
+        const bgColor = (el as HTMLElement).style?.backgroundColor ?? '';
+        expect(bgColor).not.toMatch(/139,\s*28,\s*28/);
+        expect(bgColor.toLowerCase()).not.toMatch(/8b1c1c/);
+      });
+
+      // The outer shell itself must be the plain white rounded-md bordered container,
+      // not a maroon-headed one.
+      const shell = container.querySelector('.rounded-md.border.overflow-hidden');
+      expect(shell).toBeTruthy();
+      expect(shell?.className).toContain('bg-white');
     });
   });
 });

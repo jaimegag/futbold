@@ -50,31 +50,45 @@ Next milestone: run research before writing the roadmap, or record here that it 
 
 ## Deferred Items
 
-Items acknowledged and deferred at milestone close on **2026-08-03**. All five are pending todos
-in `.planning/todos/pending/`; none blocks the v4.1 close.
+Items acknowledged and deferred at milestone close on **2026-08-03**. **All seven will be tackled
+in v4.2** (operator decision, 2026-08-03); none blocked the v4.1 close.
 
 | Category | Item | Area | Status |
 |----------|------|------|--------|
 | todo | `2026-07-29-standings-inline-edit-missing-canwrite-gate` | frontend | pending |
 | todo | `2026-08-02-importer-url-derivation-degenerate-shapes` | scripts | pending |
-| todo | `2026-08-02-migrate-to-opengsd-gsd-core` | tooling | pending |
 | todo | `2026-08-02-orphaned-bash-test-files-not-in-ci` | ci | pending |
 | todo | `2026-08-02-parameterize-cloudsql-instance-and-database` | scripts | pending |
+| todo | `2026-08-03-gsd-core-audit-open-count-cap-and-milestone-name` | tooling | pending |
+| todo | `2026-08-03-migrate-mockbean-to-mockitobean` | backend | pending |
+| todo | `2026-08-03-player-builder-default-annotations` | backend | pending |
 
-**Two worth surfacing before v4.2 planning:**
+**Three worth surfacing for v4.2 scoping:**
 
-- **`migrate-to-opengsd-gsd-core`** is marked `do_at: v4.1 milestone close (after Phase 77 ships,
-  before starting v4.2)` — that seam is **now**. The GSD upstream was archived read-only
-  2026-06-26 and continues as `open-gsd/gsd-core`; `/gsd-update` is not broken, it is querying a
-  dead package whose version counter reset on rebrand, so it will report "already on the latest
-  version" indefinitely. The todo also records an inverted `rm -rf` hazard in the upstream
-  cleanup doc that would delete the *new* install on this box.
-- **`standings-inline-edit-missing-canwrite-gate`** is a live authorization gap, not cosmetic: a
-  `ROLE_VIEWER` session renders and can click Edit / Del / + Add team on `LeagueStandingsTable`.
-  Confirmed by live screenshot during the Phase 75 UI review and deliberately deferred there.
+- **`orphaned-bash-test-files-not-in-ci`** — `seed-demo` (48), `csv-cleanup` (13) and
+  `db-import-local` (4) never run in CI, despite covering destructive prod-import and demo-seed
+  paths. Phase 77's new workflow-parity assertion passes *because* both workflows omit them
+  equally; closing this todo would allow strengthening it to "every suite on disk is invoked by CI".
+- **`importer-url-derivation-degenerate-shapes`** — userinfo leak / derived-DB-name hijack in
+  `scripts/lib/confirm-target.sh`, the guard protecting both prod importers that Phase 77 extracted.
+  Security-adjacent, and it sits on a destructive operation.
+- **`migrate-mockbean-to-mockitobean`** — hard blocker for a Spring Boot 4 upgrade, and safe to
+  apply now on 3.4.3 since the replacement annotation already exists.
 
-**Resolved this milestone (no longer deferred):** the confirm-target guard extraction shipped as
-Phase 77; its todo is in `.planning/todos/completed/`.
+**`standings-inline-edit-missing-canwrite-gate` is low severity — corrected 2026-08-03.** An earlier
+revision of this file called it "a live authorization gap, not cosmetic." That was wrong, and it
+contradicted the todo's own `## Severity: low — cosmetic, not a security hole` section. Writes are
+genuinely blocked server-side: `SecurityConfig.java:69-72` gates POST/PUT/PATCH/DELETE `/api/**`
+behind `hasRole("MANAGER")` (verified by direct read 2026-08-03), so a `ROLE_VIEWER` clicking Del
+gets a 403, not a deletion. The real defect is a **UX inconsistency** — `LeagueStandingsTable`
+renders Edit / Del / + Add team affordances a viewer cannot use. Traced to Phase 3 (`2301998`),
+which predates the viewer role; missed when Phase 50 swept `useCanWrite()` across every other write
+surface. Fix it for consistency, not for security.
+
+**Resolved (no longer deferred):** the confirm-target guard extraction shipped as Phase 77, and
+`2026-08-02-migrate-to-opengsd-gsd-core` completed at the v4.1 close — both are in
+`.planning/todos/completed/`. An earlier revision of this table still listed the gsd-core migration
+as pending and omitted the three todos filed on 2026-08-03; both errors are corrected above.
 
 **Still out of scope (tracked in PROJECT.md → Requirements → Deferred):**
 

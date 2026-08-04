@@ -126,6 +126,34 @@ assert_grep "[D-08] ci-cloudrun.yml test-scripts job invokes the integration tes
 assert_grep_regex "[D-08] ci-cloudrun.yml deploy job's needs includes test-scripts" \
   'needs:[^]]*test-scripts' "${CI_CLOUDRUN}"
 
+# ── CI wiring assertions (GAP-1) ──────────────────────────────────────────────────
+# [D-08]'s block above proves the db-migration integration test is wired into CI,
+# but has no equivalent assertion for confirm-target.test.sh — the suite whose
+# [D-09] anti-re-inlining structural assertions are the entire enforcement
+# mechanism behind OPS-10's "guard exists in exactly one place" guarantee. This
+# assertion deliberately lives HERE (not inside confirm-target.test.sh itself):
+# a suite asserting its own CI presence is circular — if the CI step invoking it
+# is deleted, its self-assertion never runs either. Living in this sibling suite
+# means deleting the confirm-target CI step causes THIS suite to fail loudly.
+assert_grep "[D-08] ci-railway.yml test-scripts job invokes the confirm-target guard test" \
+  "bash scripts/__tests__/confirm-target.test.sh" "${CI_RAILWAY}"
+assert_grep "[D-08] ci-cloudrun.yml test-scripts job invokes the confirm-target guard test" \
+  "bash scripts/__tests__/confirm-target.test.sh" "${CI_CLOUDRUN}"
+
+# ── CI wiring assertions (GAP-2) ──────────────────────────────────────────────────
+# Guards that the two workflows' test-scripts blocks stay in parity for the set of
+# `bash scripts/__tests__/*.test.sh` invocations they run. A full byte-diff of the
+# extracted `test-scripts:` job blocks was considered but rejected as brittle: the
+# two jobs differ in unrelated ways (job name prefixes, deploy-specific steps
+# interleaved before/after in each file, comment wording) that have nothing to do
+# with OPS-10's actual property. What OPS-10 actually needs is set equality of the
+# *.test.sh invocation lines — if one workflow runs a guard suite the other omits,
+# that's the real drift this assertion exists to catch.
+railway_test_invocations="$(grep -oE 'bash scripts/__tests__/[A-Za-z0-9._-]+\.test\.sh' "${CI_RAILWAY}" | sort -u)"
+cloudrun_test_invocations="$(grep -oE 'bash scripts/__tests__/[A-Za-z0-9._-]+\.test\.sh' "${CI_CLOUDRUN}" | sort -u)"
+assert_eq "[D-08] ci-railway.yml and ci-cloudrun.yml invoke the same set of scripts/__tests__/*.test.sh suites" \
+  "${cloudrun_test_invocations}" "${railway_test_invocations}"
+
 # ── Workdir + cleanup trap (D-07) — installed BEFORE any container/network exists ──
 WORKDIR="$(mktemp -d)"
 

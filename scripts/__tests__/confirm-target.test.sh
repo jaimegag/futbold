@@ -223,6 +223,38 @@ assert_contains "stdin EOF: prompt line still shown before the failed read" \
 assert_contains "stdin EOF: falls through to the ordinary abort message (read failure absorbed by the &&/|| context, not aborted by errexit)" \
   "Aborted: typed database name did not match target (futbold)." "${RUN_OUT}"
 
+# ── AR-01/D-06: end-to-end sentinel propagation proof (Task 1) ──────────────────
+# run_confirm_bare invokes confirm_target_db as a BARE STATEMENT in the suite's own shell --
+# never wrapped in $(), backticks, or an explicit ( ) subshell -- with stdin fed via input
+# redirection from a process substitution, never a pipeline: on this box's bash 3.2 every
+# pipeline segment runs in its own subshell, which would defeat the very propagation this proof
+# exists to demonstrate. This deliberately runs the guard in the suite's own shell, and it is
+# only safe here because the typed name below matches the target: a mismatch would `exit 1` and
+# take the whole suite down with it (see confirm_target_db's CALLER CONTRACT at the top of
+# scripts/lib/confirm-target.sh).
+run_confirm_bare() {
+  local typed="$1"
+  confirm_target_db "${CONFIRM_URL}" < <(printf '%s\n' "${typed}") >/dev/null 2>&1
+}
+
+echo ""
+echo "=== AR-01/D-06: sentinel propagation end-to-end (Task 1) ==="
+
+# (a) Bare-statement call with a matching typed name: the sentinel propagates into this shell,
+# proving the mechanism doesn't break the success path (RESEARCH Pitfall 1's converse).
+CONFIRM_TARGET_DB_OK=""
+run_confirm_bare "futbold"
+assert_eq "sentinel set after bare-statement call with matching typed name" \
+  "1" "${CONFIRM_TARGET_DB_OK}"
+
+# (b) The load-bearing test of this phase: the exact subshell-wrapped form from RESEARCH § Code
+# Examples, with a MATCHING typed name -- proves the runtime property the importers'
+# danger-site check depends on, which no static text match can establish.
+CONFIRM_TARGET_DB_OK=""
+( : ; confirm_target_db "${CONFIRM_URL}" ) >/dev/null 2>&1 < <(printf '%s\n' "futbold") || true
+assert_eq "sentinel unset after subshell-wrapped call, even on a MATCHING typed name" \
+  "" "${CONFIRM_TARGET_DB_OK}"
+
 # ── db-import-cloudsql.sh pre-proxy validation (Task 3 / D-07 part 2) ───────────
 # D-06: this block places no fake cloud-sql-proxy and no fake psql on PATH. Every case below
 # rejects at db-import-cloudsql.sh lines 10-13 — strictly before the proxy start at line 17 — so

@@ -43,6 +43,14 @@ fi
 TARGET_DB="$(derive_target_db "${RAILWAY_DATABASE_URL}")"
 confirm_target_db "${RAILWAY_DATABASE_URL}"
 
+# [D-06/D-09] AR-01: confirm_target_db sets CONFIRM_TARGET_DB_OK in THIS shell on success.
+# A subshell-wrapped or re-inlined call leaves it unset -- fail closed here, at the danger
+# site, regardless of how the call above was made.
+if [[ "${CONFIRM_TARGET_DB_OK:-}" != "1" ]]; then
+  echo "Aborted: the confirmation guard did not complete successfully in this shell." >&2
+  exit 1
+fi
+
 # ── 3. Truncate + Import ───────────────────────────────────────────────────────
 psql "${RAILWAY_DATABASE_URL}" -v ON_ERROR_STOP=1 -c "TRUNCATE ${TABLES} RESTART IDENTITY CASCADE;"
 

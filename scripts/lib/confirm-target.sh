@@ -18,6 +18,16 @@
 # D-11 no-bypass rule — there is deliberately no environment variable that skips this guard.
 # A destructive-action guard must not ship with a bypass lever.
 
+# AR-01/D-06: runtime sentinel proving confirm_target_db actually completed successfully in
+# THIS shell. Set to the empty string at file scope so sourcing always defines it under `set -u`
+# and clears any ambient exported value the operator's shell happened to carry in. Reset to empty
+# on entry to confirm_target_db and assigned the literal string "1" on the single success path,
+# below. Every assignment to this variable in this file is a PLAIN GLOBAL assignment — `local`
+# must never be applied to it (see the CALLER CONTRACT block and confirm_target_db below): a
+# subshell-wrapped or re-inlined call to confirm_target_db leaves it unset, and each importer
+# checks it as the last gate before TRUNCATE (D-09).
+CONFIRM_TARGET_DB_OK=""
+
 # CR-01: show the ACTUAL target derived from the connection URL.
 # Strip the user:pass@ userinfo so the password never hits the terminal.
 sanitize_db_url() {
@@ -53,6 +63,8 @@ confirm_target_db() {
   local target_db
   target_db="$(derive_target_db "${url}")"
 
+  CONFIRM_TARGET_DB_OK=""   # defensive reset -- not `local`, see AR-01/D-06 above
+
   echo ""
   echo "To confirm, type the target database name (${target_db}) exactly:"
   read -r -p "Database name: " typed_db
@@ -61,4 +73,6 @@ confirm_target_db() {
     echo "Aborted: typed database name did not match target (${target_db})."
     exit 1
   fi
+
+  CONFIRM_TARGET_DB_OK=1    # NOT `local` -- must reach the caller's shell (AR-01/D-06)
 }

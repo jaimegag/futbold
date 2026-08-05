@@ -157,31 +157,29 @@ Deferred, tracked, not in this roadmap.
 
 ## Traceability
 
-Populated during roadmap creation.
-
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| OPS-13 | TBD | Pending |
-| OPS-14 | TBD | Pending |
-| OPS-15 | TBD | Pending |
-| OPS-16 | TBD | Pending |
-| TEST-05 | TBD | Pending |
-| TEST-06 | TBD | Pending |
-| DOC-13 | TBD | Pending |
-| BACK-02 | TBD | Pending |
-| BACK-03 | TBD | Pending |
-| VIEW-06 | TBD | Pending |
-| UX-09 | TBD | Pending |
-| UX-10 | TBD | Pending |
-| TOOL-02 | TBD | Pending |
-| TOOL-01 | TBD | Pending |
+| OPS-13 | Phase 78 | Pending |
+| OPS-14 | Phase 78 | Pending |
+| OPS-15 | Phase 79 | Pending |
+| OPS-16 | Phase 79 | Pending |
+| TEST-05 | Phase 80 | Pending |
+| TEST-06 | Phase 80 | Pending |
+| DOC-13 | Phase 80 | Pending |
+| BACK-02 | Phase 81 | Pending |
+| BACK-03 | Phase 81 | Pending |
+| VIEW-06 | Phase 82 | Pending |
+| UX-09 | Phase 82 | Pending |
+| UX-10 | Phase 82 | Pending |
+| TOOL-02 | Phase 83 | Pending |
+| TOOL-01 | Phase 83 | Pending |
 
 **Coverage:**
 - v4.2 requirements: 14 total
-- Mapped to phases: 0 (roadmap pending)
-- Unmapped: 14 ⚠️
+- Mapped to phases: 14 (roadmap created 2026-08-04 — 6 phases, 78–83)
+- Unmapped: 0 ✓
 
 ---
 *Requirements defined: 2026-08-04*
-*Last updated: 2026-08-04 at milestone start*
+*Last updated: 2026-08-04 — roadmap created, traceability populated*
 </content>

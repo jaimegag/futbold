@@ -3,10 +3,10 @@ gsd_state_version: 1.0
 milestone: v4.2
 milestone_name: Debt Paydown, Ops Hardening & UX Fixes
 status: planning
-last_updated: "2026-08-05T02:57:02.615Z"
+last_updated: "2026-08-04T00:00:00.000Z"
 last_activity: 2026-08-04
 progress:
-  total_phases: 0
+  total_phases: 6
   completed_phases: 0
   total_plans: 0
   completed_plans: 0
@@ -20,163 +20,134 @@ progress:
 See: .planning/PROJECT.md (updated 2026-08-03 after v4.1 milestone close)
 
 **Core value:** A manager can run their entire team — roster to results — in one place, with stats flowing in automatically from SubTime CSV exports and available to players without extra work.
-**Current focus:** Planning next milestone (v4.2)
+**Current focus:** v4.2 roadmap created — ready to plan Phase 78
 
 ---
 
 ## Current Position
 
-Phase: Not started (defining requirements)
-Plan: —
-Status: Defining requirements
-Last activity: 2026-08-04 — Milestone v4.2 started
+Phase: 78 of 83 (Import Guard Hardening) — ready to plan
+Plan: — (not yet planned)
+Status: Roadmap created — 6 phases, 14/14 requirements mapped, 0 orphans
+Last activity: 2026-08-04 — v4.2 ROADMAP.md written; run `/gsd-plan-phase 78` next
+
+Progress: [░░░░░░░░░░] 0%
 
 ## Research Provenance
 
-**v4.1 ran without its own research pass.** `.planning/research/` still holds v4.0's research
-verbatim (`SUMMARY.md` header reads "Futbold v4.0 — Product Redesign", researched 2026-07-18);
-the v4.1 roadmap was written directly on 2026-07-27. There is therefore **no
-`v4.1-RESEARCH-SUMMARY.md`**, and its absence is deliberate — creating one would have filed a
-v4.0 document under a v4.1 label.
+**v4.2 also runs without its own research pass** (explicit instruction at milestone scoping,
+2026-08-04) — `.planning/research/SUMMARY.md` still holds v4.0's research verbatim and was
+deliberately **not** read or used as input to the v4.2 roadmap. v4.1 shipped the same way. Neither
+v4.1 nor v4.2 has a `*-RESEARCH-SUMMARY.md`, by design — this is a debt/hardening milestone whose
+scope came directly from `.planning/todos/pending/` + operator scoping, not fresh research.
 
-**All five research files are now archived** (2026-08-03), not just `SUMMARY.md`:
-`v4.0-RESEARCH-{SUMMARY,ARCHITECTURE,FEATURES,PITFALLS,STACK}.md` in `.planning/milestones/`.
-Previously only `SUMMARY.md` was archived, leaving ~131 KB of research existing in exactly one
-place — at risk of silent overwrite by the next `/gsd-new-milestone` research pass. The live
-`.planning/research/` copies are untouched.
+## v4.2 Roadmap Structure
 
-Next milestone: run research before writing the roadmap, or record here that it was skipped.
+6 phases (78–83), continuing numbering from v4.1's Phase 77. `config.json` sets
+`granularity: "coarse"`, but the grouping below was scoped explicitly at phase level by the
+orchestrator (operator direction, 2026-08-04) rather than derived by generic compression:
 
-## Deferred Items
+| Phase | Requirements | Note |
+|-------|--------------|------|
+| 78 — Import Guard Hardening | OPS-13, OPS-14 | Enforcement route for AR-01 (BASHPID vs shfmt/AST vs alternative) is an **open decision** — resolve with evidence during plan-phase, not pre-decided |
+| 79 — Cloud Identity De-hardcoding | OPS-15, OPS-16 | **Depends on Phase 78** — both touch `scripts/db-import-cloudsql.sh`; coordinate to avoid a merge collision |
+| 80 — CI Test Coverage & Documentation | TEST-05, TEST-06, DOC-13 | TEST-06's strengthened parity assertion only becomes meaningful after TEST-05 lands — sequence within the phase |
+| 81 — Backend Hygiene | BACK-02, BACK-03 | Independent, small |
+| 82 — Frontend UX Fixes | VIEW-06, UX-09, UX-10 | UI hint: yes — mandatory frontend gate (`lint && test && build`, `--no-file-parallelism`) applies |
+| 83 — GSD Core Tooling Defects | TOOL-02, TOOL-01 | Own phase (operator decision) — targets `~/.claude/gsd-core/`, outside this repo; no CI here can gate it, verification is manual reproduction |
 
-Items acknowledged and deferred at milestone close on **2026-08-03**. **All seven will be tackled
-in v4.2** (operator decision, 2026-08-04); none blocked the v4.1 close.
+Full detail (goals, success criteria): `.planning/ROADMAP.md` → Phase Details.
 
-| Category | Item | Area | Status |
-|----------|------|------|--------|
-| todo | `2026-07-29-standings-inline-edit-missing-canwrite-gate` | frontend | pending |
-| todo | `2026-08-02-importer-url-derivation-degenerate-shapes` | scripts | pending |
-| todo | `2026-08-02-orphaned-bash-test-files-not-in-ci` | ci | pending |
-| todo | `2026-08-02-parameterize-cloudsql-instance-and-database` | scripts | pending |
-| todo | `2026-08-03-gsd-core-audit-open-count-cap-and-milestone-name` | tooling | pending |
-| todo | `2026-08-03-migrate-mockbean-to-mockitobean` | backend | pending |
-| todo | `2026-08-03-player-builder-default-annotations` | backend | pending |
+## Deferred Items — Promoted Into v4.2
 
-**Three worth surfacing for v4.2 scoping:**
+All seven todos below are now mapped to a v4.2 phase (table above); they remain physically in
+`.planning/todos/pending/` until their phase closes, at which point each is normally moved to
+`todos/completed/`.
 
-- **`orphaned-bash-test-files-not-in-ci`** — `seed-demo` (48), `csv-cleanup` (13) and
-  `db-import-local` (4) never run in CI, despite covering destructive prod-import and demo-seed
-  paths. Phase 77's new workflow-parity assertion passes *because* both workflows omit them
-  equally; closing this todo would allow strengthening it to "every suite on disk is invoked by CI".
+| Todo file | Phase | Requirement(s) |
+|-----------|-------|-----------------|
+| `2026-08-02-importer-url-derivation-degenerate-shapes.md` | 78 | OPS-13 |
+| `2026-08-02-parameterize-cloudsql-instance-and-database.md` | 79 | OPS-15 (widened to OPS-16 by operator direction) |
+| `2026-08-02-orphaned-bash-test-files-not-in-ci.md` | 80 | TEST-05, TEST-06, DOC-13 |
+| `2026-08-03-migrate-mockbean-to-mockitobean.md` | 81 | BACK-02 |
+| `2026-08-03-player-builder-default-annotations.md` | 81 | BACK-03 |
+| `2026-07-29-standings-inline-edit-missing-canwrite-gate.md` | 82 | VIEW-06 |
+| `2026-08-03-gsd-core-audit-open-count-cap-and-milestone-name.md` | 83 | TOOL-02, TOOL-01 |
 
-- **`importer-url-derivation-degenerate-shapes`** — userinfo leak / derived-DB-name hijack in
-  `scripts/lib/confirm-target.sh`, the guard protecting both prod importers that Phase 77 extracted.
-  Security-adjacent, and it sits on a destructive operation.
-
-- **`migrate-mockbean-to-mockitobean`** — hard blocker for a Spring Boot 4 upgrade, and safe to
-  apply now on 3.4.3 since the replacement annotation already exists.
-
-**`standings-inline-edit-missing-canwrite-gate` is low severity — corrected 2026-08-04.** An earlier
-revision of this file called it "a live authorization gap, not cosmetic." That was wrong, and it
-contradicted the todo's own `## Severity: low — cosmetic, not a security hole` section. Writes are
-genuinely blocked server-side: `SecurityConfig.java:69-72` gates POST/PUT/PATCH/DELETE `/api/**`
-behind `hasRole("MANAGER")` (verified by direct read 2026-08-04), so a `ROLE_VIEWER` clicking Del
-gets a 403, not a deletion. The real defect is a **UX inconsistency** — `LeagueStandingsTable`
-renders Edit / Del / + Add team affordances a viewer cannot use. Traced to Phase 3 (`2301998`),
-which predates the viewer role; missed when Phase 50 swept `useCanWrite()` across every other write
-surface. Fix it for consistency, not for security.
-
-**Resolved (no longer deferred):** the confirm-target guard extraction shipped as Phase 77, and
-`2026-08-02-migrate-to-opengsd-gsd-core` completed at the v4.1 close — both are in
-`.planning/todos/completed/`. An earlier revision of this table still listed the gsd-core migration
-as pending and omitted the three todos filed on 2026-08-03; both errors are corrected above.
-
-**Still out of scope (tracked in PROJECT.md → Requirements → Deferred):**
+**Still out of scope (tracked in PROJECT.md → Requirements → Future Requirements):**
 
 - Stats/import table restyling (`AggregateStatsTable`, `TopPerformersTable`,
   `PositionBreakdownTable`, `ImportHistoryTable`, `ImportPreviewTable`) — TBL-F1/TBL-F2.
-
 - Match events entry-flow redesign (per-event dialog) — explicitly ruled out; the bulk-replace
   edit grid keeps working as-is.
-
-- `seed-demo.sh`'s `guard_url()` query-string rejection in the importer guard — a behavior
-  *change*, deliberately excluded from the byte-identical Phase 77 refactor (OPS-F1).
-
+- `seed-demo.sh`'s `guard_url()` query-string rejection in the importer guard as a *behavior
+  change* — Phase 78 fixes the same shape as a *bug fix* (OPS-13 absorbs former OPS-F1), so this
+  entry is effectively closed by Phase 78, not deferred further.
 - Parameterized/enforced CI `--min-instances` mechanism (backend hardcoded `min-instances=1`) —
   RUN-F1.
-
 - Global `/matches` view rework (removal considered and declined in v3.5) — UX-F1.
 
 ## Open Gaps Carried Into v4.2
 
-Not blockers, but the only known holes at close:
+- **AR-01 residual risk** — being actively closed by Phase 78 (OPS-14), not merely carried.
+  Prior acceptance (2026-08-02): the anti-re-inlining assertion couldn't catch a command
+  substitution with a non-whitespace token wedged between `$(` and the call. No live exposure —
+  both importers call the guard as a bare statement.
 
-- ~~**Nyquist: Phases 76 and 77 have no `*-VALIDATION.md`.**~~ **CLOSED — Phase 76 on 2026-08-03,
-  Phase 77 on 2026-08-04** — both written,
-  both `nyquist_compliant: true`. Phase 76 gained three regression guards (D-04 no-maroon-header,
-  D-15 sticky action bar, D-13 no-`min-width`); Phase 77 gained two CI-wiring assertions (CI invokes
-  `confirm-target.test.sh`; the two workflows stay in `*.test.sh` parity).
-
-- **AR-01 residual risk** (accepted, operator-signed 2026-08-02): the anti-re-inlining assertion
-  cannot catch a command substitution with a non-whitespace token wedged between `$(` and the
-  call. No live exposure — both importers call the guard as a bare statement. Revisit if the
-  project baselines bash 4+ (`BASHPID` detection becomes free) or `shfmt` enters the toolchain.
+- Nyquist: no open gaps — Phases 76 and 77 were both closed 2026-08-03/04 (see PROJECT.md).
 
 ---
 
 ## Accumulated Context
 
-_Cleared at v4.1 close. Full decision log in PROJECT.md → Key Decisions; per-phase detail in
-`.planning/milestones/v4.1-phases/` (if archived) or `.planning/phases/`; milestone summary in
-MILESTONES.md; retrospective in RETROSPECTIVE.md._
-
 ### Carried Forward
 
 - **Backend runs always-warm** on Cloud Run (`min-instances=1`, Scenario D, v3.5); frontend stays
   scale-to-zero. Both platforms deploy **manually only** (`workflow_dispatch`), and both gate
-  `deploy` on an identical `test-backend` / `test-frontend` / `test-scripts` job set.
+  `deploy` on an identical `test-backend` / `test-frontend` / `test-scripts` job set — Phase 80
+  widens that gate to the three currently-orphaned suites.
 
 - Migration scripts: `db-export-railway.sh` / `db-export-cloudsql.sh` (exporters);
   `db-import-cloudsql.sh` / `db-import-railway.sh` / `db-import-local.sh` (importers). Both prod
-  importers source the single shared guard `scripts/lib/confirm-target.sh` (Phase 77).
+  importers source the single shared guard `scripts/lib/confirm-target.sh` (Phase 77) —
+  Phase 78 hardens it, Phase 79 parameterizes `db-import-cloudsql.sh`'s identity constants.
 
-- **13 Flyway migrations applied (V1–V13); next is V14.** No schema work in v4.1.
+- **13 Flyway migrations applied (V1–V13); next is V14.** No schema work in v4.2 (confirmed
+  out of scope in REQUIREMENTS.md).
 
 - **Shared frontend components:** `BrandTable` (`components/ui/brand-table.tsx`) and `PageShell`
   (`components/layout/PageShell.tsx`) own the table treatment and page shell; all seven manager
   pages consume them. `LeagueStandingsTable` intentionally imports only
-  `BRAND_TABLE_HEADER_CLASS`, not the component (D-11).
+  `BRAND_TABLE_HEADER_CLASS`, not the component (D-11) — relevant to Phase 82's VIEW-06 fix.
 
-- **Test posture:** frontend 32 files / 276 tests (run `--no-file-parallelism` — the suite is
-  flaky under default parallelism on this box); backend 53 unit + Testcontainers ITs (need
-  explicit `-Dtest=ClassName`; this pom has no Failsafe plugin); five bash suites
-  (`db-migration.integration` 70, `confirm-target` 77, `seed-demo` 48, `csv-cleanup` 13,
-  `db-import-local` 4). Only the first two run in CI — the other three are unwired in both
-  workflows (see `.planning/todos/pending/2026-08-02-orphaned-bash-test-files-not-in-ci.md`).
+- **Test posture (pre-v4.2):** frontend 32 files / 276 tests (run `--no-file-parallelism`);
+  backend 53 unit + Testcontainers ITs (need explicit `-Dtest=ClassName`; no Failsafe plugin);
+  five bash suites (`db-migration.integration` 70, `confirm-target` 77, `seed-demo` 48,
+  `csv-cleanup` 13, `db-import-local` 4). Only the first two run in CI today — Phase 80 wires in
+  the other three.
 
 - Frontend test gate (CLAUDE.md, mandatory): any plan touching `frontend/` must run
-  `cd frontend && npm run lint && npm run test && npm run build` as part of verification.
+  `cd frontend && npm run lint && npm run test && npm run build` as part of verification —
+  applies to Phase 82.
 
 ---
 
 ## Session Continuity
 
-Last session: 2026-08-04T18:24:10.000Z
-Stopped at: Post-close cleanup complete — Nyquist gaps closed, deferred-items table corrected
+Last session: 2026-08-04
+Stopped at: v4.2 ROADMAP.md and STATE.md written; REQUIREMENTS.md traceability updated;
+6 phases (78–83), 14/14 requirements mapped, 0 orphans.
 Resume file: None
 
 ## Operator Next Steps
 
-- Start the next milestone with `/gsd-new-milestone` — nothing blocks it. The only remaining entry
-  under *Open Gaps Carried Into v4.2* is AR-01, which is accepted and operator-signed.
-
-- Run a research pass before writing the v4.2 roadmap, or record here that it was skipped —
-  see *Research Provenance* above: v4.1 shipped without one and `.planning/research/` still holds
-  v4.0's content verbatim.
-
-- All seven pending todos are slated for v4.2 (operator decision, 2026-08-04) — use
-  `/gsd-review-backlog` to promote them into scope. See *Deferred Items* for the three worth
-  scoping first.
-
-_(The GSD toolchain migration that previously headed this list completed at the v4.1 close;
-`2026-08-02-migrate-to-opengsd-gsd-core.md` is in `todos/completed/`.)_
+- Review the roadmap draft (`.planning/ROADMAP.md` → v4.2 section) and approve or request changes.
+- Once approved, run `/gsd-plan-phase 78` to plan Import Guard Hardening — note Phase 78's AR-01
+  enforcement route is a deliberate open decision to resolve during discuss/plan with evidence.
+- Phase 79 depends on Phase 78 (shared-file collision on `scripts/db-import-cloudsql.sh`) —
+  plan/execute 78 before 79, or coordinate explicitly if run in parallel.
+- Phase 82 touches `frontend/` — the mandatory `lint && test && build` gate applies
+  (`--no-file-parallelism` on the unit suite).
+- Phase 83 targets `~/.claude/gsd-core/`, outside this repo — no CI gate; verify by manual
+  reproduction before and after.
+</content>

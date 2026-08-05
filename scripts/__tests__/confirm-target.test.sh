@@ -407,6 +407,24 @@ assert_not_grep_re_flat() {
   fi
 }
 
+# assert_not_grep_re_code — the code-level counterpart to assert_not_grep_re_flat above: the
+# pattern is an extended regex, matched LINE-by-line (not flattened) against the file with every
+# full-line comment (`^[[:space:]]*#...`) stripped first. Comment-stripping is load-bearing here:
+# this suite's own explanatory comments, and the library's, name the exact tokens these
+# assertions match (CONFIRM_TARGET_DB_OK, `local`) by design, so an unfiltered grep could be
+# satisfied by prose describing the property instead of code enforcing it.
+assert_not_grep_re_code() {
+  local label="$1" pattern="$2" file="$3"
+  if grep -v '^[[:space:]]*#' "${file}" | grep -qE "${pattern}"; then
+    echo "  FAIL: ${label}"
+    echo "        unexpectedly matched: $(printf '%q' "${pattern}")"
+    FAIL_COUNT=$((FAIL_COUNT + 1))
+  else
+    echo "  PASS: ${label}"
+    PASS_COUNT=$((PASS_COUNT + 1))
+  fi
+}
+
 SANITIZE_SED_LITERAL='s#^([a-zA-Z][a-zA-Z0-9+.-]*://)[^@/]*@#\1#'
 DERIVE_SED_LITERAL='s#.*/([^/?]+)(\?.*)?$#\1#'
 
@@ -446,6 +464,14 @@ for SUBJECT_IMPORTER in "${SUBJECT_RAILWAY}" "${SUBJECT_CLOUDSQL}"; do
   # but not the third (T-77-04). Matches $( or ` followed by any whitespace, then the call.
   assert_not_grep_re_flat "${IMPORTER_NAME}: does not invoke confirm_target_db inside a command substitution" \
     '(\$\(|`)[[:space:]]*confirm_target_db' "${SUBJECT_IMPORTER}"
+
+  # T-78-06 residual (narrowest reachable form): neither importer may itself assign the AR-01
+  # sentinel -- an editor pre-setting CONFIRM_TARGET_DB_OK in the importer would satisfy the
+  # danger-site check they are bypassing. This closes only that reachable form; it does not close
+  # an edit to the library itself (recorded honestly in 78-01-PLAN.md's threat model, not claimed
+  # as total).
+  assert_not_grep_re_code "${IMPORTER_NAME}: never assigns the sentinel itself" \
+    '^[[:space:]]*(export[[:space:]]+)?CONFIRM_TARGET_DB_OK=' "${SUBJECT_IMPORTER}"
 done
 
 echo ""
@@ -459,6 +485,14 @@ assert_grep "lib: contains the type-to-confirm prompt text" \
   "To confirm, type the target database name" "${SUBJECT_LIB}"
 assert_grep "lib: contains the abort message" \
   "Aborted: typed database name did not match target" "${SUBJECT_LIB}"
+
+# RESEARCH Pitfall 1 (AR-01/D-06, Task 2): `local`-scoping the sentinel silently breaks the
+# *success* path -- every legitimate confirmed import would then abort at the new danger-site
+# check even though the guard was called correctly, while every existing security assertion
+# still passes. Invisible to a reviewer checking only for the F-2 subshell-wrap threat; this
+# assertion is the permanent, static half (Task 1's dynamic bare-statement case is the other).
+assert_not_grep_re_code "lib: sentinel assignment is never local-scoped (RESEARCH Pitfall 1 / not scoped)" \
+  '\blocal\b[^=]*CONFIRM_TARGET_DB_OK' "${SUBJECT_LIB}"
 
 # D-11: a destructive-action guard ships with no bypass lever — none of these tokens may appear
 # anywhere in the library.

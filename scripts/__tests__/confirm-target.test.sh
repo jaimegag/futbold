@@ -48,6 +48,49 @@ source "${SUBJECT_LIB}"
 SYN_USER="SYNTHETIC_USER"
 SYN_PW="SYNTHETIC_PW"
 
+# run_derivation captures a derivation function's combined stdout+stderr and exit code without
+# letting a non-zero return abort this suite under `set -euo pipefail`. Unlike run_confirm below
+# (which must wrap confirm_target_db in a subshell because it calls `exit` on mismatch),
+# sanitize_db_url and derive_target_db only ever `return` -- a bare, unchained command
+# substitution is sufficient and safe here.
+run_derivation() {
+  local fn="$1" url="$2"
+  RUN_OUT="$("${fn}" "${url}" 2>&1)" && RUN_RC=0 || RUN_RC=$?
+}
+
+# assert_not_contains is a helper local to this file (not a redefinition of anything in
+# _helpers.sh, which has no inverse of assert_contains). Defined here, ahead of its first use in
+# the golden matrices below, because Task 1's credential-non-leak and abort-message assertions
+# need it before its other use further down in the [D-09] structural block.
+assert_not_contains() {
+  local label="$1" needle="$2" haystack="$3"
+  if echo "${haystack}" | grep -qF "${needle}"; then
+    echo "  FAIL: ${label}"
+    echo "        unexpectedly found: $(printf '%q' "${needle}")"
+    FAIL_COUNT=$((FAIL_COUNT + 1))
+  else
+    echo "  PASS: ${label}"
+    PASS_COUNT=$((PASS_COUNT + 1))
+  fi
+}
+
+# ── [D-12] Sanctioned expected-value changes ────────────────────────────────────────────────
+# Phase 77's D-08 rule still holds: a moved expected value is evidence of a behavior change, and
+# an unannounced move is exactly the drift class that rule exists to catch. The four cases below
+# moved ON PURPOSE, per OPS-13 and the cited decision ids in CONTEXT.md -- recorded here, in one
+# place, before the flips themselves, so a reviewer sees the sanction before the diff:
+#
+#   - sanitize_db_url case 9   (OPS-13/D-04) — raw slash in password: pass-through → fails closed
+#   - derive_target_db case 8  (OPS-13/D-03) — trailing slash: whole URL incl. userinfo → 'futbold'
+#   - derive_target_db case 9  (OPS-13/D-02) — no path segment: authority incl. userinfo → fails closed
+#   - derive_target_db case 10 (OPS-13/D-03) — ?query-slash hijack: 'x' → 'futbold'
+#
+# Same case numbers, same input variables (RAW_SLASH_PW_URL, TRAILING_SLASH_URL, NO_PATH_URL,
+# QUERY_SLASH_URL) as the pre-hardening version of this file — only the expected values and the
+# limitation-framed labels moved to the HARDENED framing. This commit lands with the suite RED at exactly
+# these four assertions plus the new coverage below (Task 1); scripts/lib/confirm-target.sh's
+# _parse_db_url (D-10, Task 2) is what turns them green.
+
 echo ""
 echo "=== sanitize_db_url golden matrix (Task 1) ==="
 
@@ -83,15 +126,24 @@ assert_eq "8: D-13 throwaway-target shape" \
   "postgresql://127.0.0.1:5432/futbold_import_test" \
   "$(sanitize_db_url "postgresql://${SYN_USER}:${SYN_PW}@127.0.0.1:5432/futbold_import_test")"
 
-# 9: KNOWN LIMITATION — a raw (unencoded) slash in the password defeats the [^@/]*@ character
-# class, so the userinfo is NOT stripped and the output is identical to the input. This
-# documents today's behavior; it is not an endorsement. Hardening it (e.g. requiring percent-
-# encoding, or a greedier match) is a behavior change deliberately out of scope for this
-# refactor (the same reasoning that defers OPS-F1) — a follow-up todo is filed in plan 77-04.
-RAW_SLASH_PW_URL="postgresql://${SYN_USER}:SYN/THETIC_PW@db.example.com:5432/futbold"
-assert_eq "9: KNOWN LIMITATION - raw slash in password defeats userinfo stripping (unchanged)" \
-  "${RAW_SLASH_PW_URL}" \
-  "$(sanitize_db_url "${RAW_SLASH_PW_URL}")"
+# 9: HARDENED (OPS-13/D-04) - was: a raw (unencoded) slash in the password defeated the
+# [^@/]*@ character class, so the userinfo was NOT stripped and the output was identical to the
+# input -- a real credential would have printed straight to the terminal. Now: the userinfo
+# boundary cannot be trusted once a raw '/' appears where the password is expected, so the
+# shared decomposition (_parse_db_url, D-10) refuses to guess and fails closed instead --
+# sanitize_db_url inherits this refusal from the same parser derive_target_db uses, rather than
+# needing its own fix. See the D-12 sanction block above.
+RAW_SLASH_PW="SYN/THETIC_PW"
+RAW_SLASH_PW_URL="postgresql://${SYN_USER}:${RAW_SLASH_PW}@db.example.com:5432/futbold"
+run_derivation sanitize_db_url "${RAW_SLASH_PW_URL}"
+assert_eq "9: HARDENED (OPS-13/D-04) - raw slash in password now fails closed" \
+  "1" "${RUN_RC}"
+assert_contains "9: HARDENED (OPS-13/D-04) - abort message names the percent-encoding fix" \
+  "percent-encode it (%2F)" "${RUN_OUT}"
+assert_not_contains "9: HARDENED (OPS-13/D-04) - abort message does not echo the input URL" \
+  "${RAW_SLASH_PW_URL}" "${RUN_OUT}"
+assert_not_contains "9: HARDENED (OPS-13/D-04) - the synthetic password never leaks into the combined output" \
+  "${RAW_SLASH_PW}" "${RUN_OUT}"
 
 echo ""
 echo "=== derive_target_db golden matrix (Task 2 Part A) ==="
@@ -124,31 +176,104 @@ assert_eq "7: multi-host" \
   "futbold" \
   "$(derive_target_db "postgresql://${SYN_USER}:${SYN_PW}@h1.example.com:5432,h2.example.com:5432/futbold")"
 
-# 8: KNOWN LIMITATION, trailing slash — the sed's greedy .*/ finds nothing after the final '/',
-# so the whole URL including the userinfo is returned unchanged. What an operator would
-# actually see: the type-to-confirm prompt would print the connection userinfo (here synthetic,
-# so safe) to the terminal. Today's unmodified behavior, frozen not fixed; plan 77-04 files a
-# follow-up todo.
+# 8: HARDENED (OPS-13/D-03) - was: the sed's greedy .*/ found nothing after the final '/', so
+# the whole URL including the userinfo was returned unchanged -- an operator would have seen the
+# connection userinfo printed straight into the type-to-confirm prompt. Now: a single trailing
+# slash is tolerated by the shared decomposition (_parse_db_url, D-10) before the path is read,
+# so this derives the correct target 'futbold' like any other well-formed URL. See the D-12
+# sanction block above.
 TRAILING_SLASH_URL="postgresql://${SYN_USER}:${SYN_PW}@db.example.com:5432/futbold/"
-assert_eq "8: KNOWN LIMITATION - trailing slash returns the whole URL incl. userinfo" \
-  "${TRAILING_SLASH_URL}" \
+assert_eq "8: HARDENED (OPS-13/D-03) - trailing slash derives 'futbold'" \
+  "futbold" \
   "$(derive_target_db "${TRAILING_SLASH_URL}")"
 
-# 9: KNOWN LIMITATION, no path segment — returns the authority including the userinfo. Same
-# operator-facing consequence as case 8: the prompt would print the userinfo. Frozen, not fixed.
+# 9: HARDENED (OPS-13/D-02) - was: no path segment at all returned the bare authority,
+# including the userinfo -- same operator-facing leak as case 8. Now: D-02 requires an explicit
+# database name; a URL with no path segment (and nothing left after stripping one trailing
+# slash) fails closed rather than falling back to libpq's own dbname-equals-username default.
 NO_PATH_URL="postgresql://${SYN_USER}:${SYN_PW}@db.example.com:5432"
-assert_eq "9: KNOWN LIMITATION - no path segment returns authority incl. userinfo" \
-  "${SYN_USER}:${SYN_PW}@db.example.com:5432" \
-  "$(derive_target_db "${NO_PATH_URL}")"
+run_derivation derive_target_db "${NO_PATH_URL}"
+assert_eq "9: HARDENED (OPS-13/D-02) - no path segment now fails closed" \
+  "1" "${RUN_RC}"
+assert_contains "9: HARDENED (OPS-13/D-02) - abort message names the missing database name and the fix" \
+  "connection URL has no database name; add /<dbname>" "${RUN_OUT}"
+assert_not_contains "9: HARDENED (OPS-13/D-02) - abort message does not echo the input URL" \
+  "${NO_PATH_URL}" "${RUN_OUT}"
 
-# 10: KNOWN LIMITATION, a slash inside a ?query value hijacks the derivation. What an operator
-# would actually see: the name they are asked to type ("x") diverges from the database libpq
-# will really connect to ("futbold") — the query string is never sent to the server as a path
-# component. Frozen, not fixed; this is the sharpest of the three limitations recorded here.
+# 10: HARDENED (OPS-13/D-03) - was: a slash inside a ?query value hijacked the derivation,
+# because the greedy .*/ matched the LAST slash in the whole string -- including one inside the
+# query string, not the path -- so the name an operator was asked to type ('x') diverged from
+# the database libpq would actually connect to ('futbold'). This was the sharpest of the four
+# defects: a confirmed "yes" against the wrong derived name. Now: the query string is stripped
+# before the path is read (same rule as case 3's ?query-suffix handling), so this no longer
+# hijacks and derives the correct target.
 QUERY_SLASH_URL="postgresql://${SYN_USER}:${SYN_PW}@db.example.com:5432/futbold?host=evil.example.com/x"
-assert_eq "10: KNOWN LIMITATION - slash inside ?query value hijacks the derived name" \
-  "x" \
+assert_eq "10: HARDENED (OPS-13/D-03) - query-slash no longer hijacks, derives 'futbold'" \
+  "futbold" \
   "$(derive_target_db "${QUERY_SLASH_URL}")"
+
+echo ""
+echo "=== additional boundary coverage (Task 1: new OPS-13 edge cases) ==="
+
+# The synthetic password never leaks into either derivation's combined output for the raw-slash
+# input (case 9 above proves this for sanitize_db_url; this proves the same for
+# derive_target_db, since both wrappers delegate to the same shared decomposition and must fail
+# identically on the same malformed input).
+run_derivation derive_target_db "${RAW_SLASH_PW_URL}"
+assert_eq "raw slash in password: derive_target_db also fails closed" "1" "${RUN_RC}"
+assert_not_contains "raw slash in password: synthetic password never leaks via derive_target_db either" \
+  "${RAW_SLASH_PW}" "${RUN_OUT}"
+
+# Empty-string URL: no scheme at all -- fails closed rather than returning a guessed name.
+EMPTY_URL=""
+run_derivation derive_target_db "${EMPTY_URL}"
+assert_eq "empty-string URL: fails closed" "1" "${RUN_RC}"
+assert_contains "empty-string URL: abort message names the missing scheme" \
+  "connection URL is missing a scheme" "${RUN_OUT}"
+
+# Scheme-only URL, no authority at all -- fails closed (no path segment can exist).
+SCHEME_ONLY_URL="postgresql://"
+run_derivation derive_target_db "${SCHEME_ONLY_URL}"
+assert_eq "scheme-only URL (no authority): fails closed" "1" "${RUN_RC}"
+assert_contains "scheme-only URL (no authority): abort message names the missing database name" \
+  "connection URL has no database name" "${RUN_OUT}"
+
+# Path is a lone slash: authority + '/' and nothing after it -- the same D-02 condition as
+# NO_PATH_URL above, reached via a different shape (trailing-slash stripping leaves nothing).
+EMPTY_PATH_URL="postgresql://db.example.com:5432/"
+run_derivation derive_target_db "${EMPTY_PATH_URL}"
+assert_eq "path is a lone slash: fails closed" "1" "${RUN_RC}"
+assert_contains "path is a lone slash: abort message names the missing database name" \
+  "connection URL has no database name" "${RUN_OUT}"
+
+# An unencoded '@' inside the password -- the last-'@'-before-?/# rule (Pattern 1 point 1) still
+# finds the correct userinfo/host boundary, so both derivations behave exactly as they would on
+# a password with no embedded '@'.
+AT_IN_PW_URL="postgresql://${SYN_USER}:SYN@THETIC_PW@db.example.com:5432/futbold"
+assert_eq "unencoded '@' in password: derive_target_db still finds 'futbold' (last-@ rule)" \
+  "futbold" \
+  "$(derive_target_db "${AT_IN_PW_URL}")"
+assert_eq "unencoded '@' in password: sanitize_db_url still strips the userinfo" \
+  "postgresql://db.example.com:5432/futbold" \
+  "$(sanitize_db_url "${AT_IN_PW_URL}")"
+
+# A path segment that is byte-equal to the username -- proves the two are never merged or
+# confused; the derived name is the path segment, which happens to equal the username here.
+USER_EQ_DB_URL="postgresql://${SYN_USER}:${SYN_PW}@db.example.com:5432/${SYN_USER}"
+assert_eq "path segment equals username: derives the path segment, not a fallback to the username" \
+  "${SYN_USER}" \
+  "$(derive_target_db "${USER_EQ_DB_URL}")"
+
+# %2F (percent-encoded slash) inside the password is an opaque byte sequence, never a path
+# separator -- derivation is unaffected and sanitize still strips the userinfo (mirrors the
+# existing sanitize case 7, exercised here against derive_target_db too).
+PCT_SLASH_DERIVE_URL="postgresql://${SYN_USER}:SYN%2FTHETIC_PW@db.example.com:5432/futbold"
+assert_eq "%2F in password: derive_target_db is unaffected, still derives 'futbold'" \
+  "futbold" \
+  "$(derive_target_db "${PCT_SLASH_DERIVE_URL}")"
+assert_eq "%2F in password: sanitize_db_url still strips the userinfo" \
+  "postgresql://db.example.com:5432/futbold" \
+  "$(sanitize_db_url "${PCT_SLASH_DERIVE_URL}")"
 
 # ── Typed-name comparison (Task 2 Part B) ────────────────────────────────────────
 # Exercises the real, sourced confirm_target_db from scripts/lib/confirm-target.sh directly —
@@ -262,20 +387,10 @@ assert_eq "sentinel unset after subshell-wrapped call, even on a MATCHING typed 
 # of the proxy to widen this coverage; the typed-name comparison is proven at library level (the
 # matrix above), not through this script end-to-end.
 
-# assert_not_contains is a NEW helper local to this file, not a redefinition of an existing
-# _helpers.sh one — _helpers.sh has no inverse of assert_contains, and
+# assert_not_contains is defined near the top of this file (ahead of its first use in the
+# golden matrices) — not redefined here. It is not a redefinition of anything in _helpers.sh
+# either, which has no inverse of assert_contains, and
 # db-migration.integration.test.sh's file-based assert_not_grep must not be imported from there.
-assert_not_contains() {
-  local label="$1" needle="$2" haystack="$3"
-  if echo "${haystack}" | grep -qF "${needle}"; then
-    echo "  FAIL: ${label}"
-    echo "        unexpectedly found: $(printf '%q' "${needle}")"
-    FAIL_COUNT=$((FAIL_COUNT + 1))
-  else
-    echo "  PASS: ${label}"
-    PASS_COUNT=$((PASS_COUNT + 1))
-  fi
-}
 
 # run_cloudsql invokes the real, unmodified db-import-cloudsql.sh with an explicitly controlled
 # environment and captures combined output + exit code.
@@ -444,8 +559,11 @@ assert_grep_flat() {
   fi
 }
 
-SANITIZE_SED_LITERAL='s#^([a-zA-Z][a-zA-Z0-9+.-]*://)[^@/]*@#\1#'
-DERIVE_SED_LITERAL='s#.*/([^/?]+)(\?.*)?$#\1#'
+# PARSE_FN_LITERAL (RESEARCH Pitfall 3) — replaces the two wave-1 sed-literal marker variables,
+# naming the two sed expressions D-10's shared decomposition removes entirely. The canonical
+# implementation artifact both derivations must delegate to, and neither importer may inline, is
+# now the _parse_db_url function name rather than either sed pattern.
+PARSE_FN_LITERAL="_parse_db_url"
 
 echo ""
 echo "=== [D-09] structural: neither importer re-inlines the guard or bypasses its call shape ==="
@@ -459,12 +577,11 @@ for SUBJECT_IMPORTER in "${SUBJECT_RAILWAY}" "${SUBJECT_CLOUDSQL}"; do
   assert_grep "${IMPORTER_NAME}: calls confirm_target_db as a bare statement" \
     'confirm_target_db "' "${SUBJECT_IMPORTER}"
 
-  # Negative: no inline copy of either derivation sed, the read prompt, or the abort message —
-  # the anti-re-inlining teeth (T-77-10).
-  assert_not_grep "${IMPORTER_NAME}: no inline copy of the sanitize sed" \
-    "${SANITIZE_SED_LITERAL}" "${SUBJECT_IMPORTER}"
-  assert_not_grep "${IMPORTER_NAME}: no inline copy of the derive sed" \
-    "${DERIVE_SED_LITERAL}" "${SUBJECT_IMPORTER}"
+  # Negative: no inline copy of the shared decomposition, the read prompt, or the abort message —
+  # the anti-re-inlining teeth (T-77-10). Comment-stripped and compared against 0 exactly (not a
+  # lower bound) so this suite's own prose naming the function elsewhere cannot mask a real copy.
+  assert_eq "${IMPORTER_NAME}: no inline copy of ${PARSE_FN_LITERAL} (comment-stripped)" "0" \
+    "$(grep -v '^[[:space:]]*#' "${SUBJECT_IMPORTER}" | grep -cF "${PARSE_FN_LITERAL}")"
   assert_not_grep "${IMPORTER_NAME}: no inline copy of the typed-name read prompt" \
     'read -r -p "Database name: "' "${SUBJECT_IMPORTER}"
   assert_not_grep "${IMPORTER_NAME}: no inline copy of the abort message" \
@@ -503,12 +620,16 @@ for SUBJECT_IMPORTER in "${SUBJECT_RAILWAY}" "${SUBJECT_CLOUDSQL}"; do
 done
 
 echo ""
-echo "=== [D-09] structural: the library owns the seds/messages once each, with no bypass lever ==="
+echo "=== [D-09] structural: the library owns the parser/messages once each, with no bypass lever ==="
 
-assert_eq "lib: sanitize sed literal appears exactly once" "1" \
-  "$(grep -cF "${SANITIZE_SED_LITERAL}" "${SUBJECT_LIB}")"
-assert_eq "lib: derive sed literal appears exactly once" "1" \
-  "$(grep -cF "${DERIVE_SED_LITERAL}" "${SUBJECT_LIB}")"
+# lib: _parse_db_url is defined exactly once (RESEARCH Pitfall 3) — replaces the two wave-1
+# sed-literal-appears-once counts, which stop being meaningful once D-10's shared decomposition
+# removes both sed expressions from the library entirely. Matched against the function
+# definition's own signature shape (name immediately followed by '() {'), not just any occurrence
+# of the bare name, and comment-stripped so explanatory prose naming the function cannot inflate
+# the count — compared against 1 exactly, never a lower bound.
+assert_eq "lib: ${PARSE_FN_LITERAL} defined exactly once" "1" \
+  "$(grep -v '^[[:space:]]*#' "${SUBJECT_LIB}" | grep -cF "${PARSE_FN_LITERAL}() {")"
 assert_grep "lib: contains the type-to-confirm prompt text" \
   "To confirm, type the target database name" "${SUBJECT_LIB}"
 assert_grep "lib: contains the abort message" \

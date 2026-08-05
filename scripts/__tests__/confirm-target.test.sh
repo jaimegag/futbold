@@ -425,6 +425,25 @@ assert_not_grep_re_code() {
   fi
 }
 
+# assert_grep_flat (D-07, Task 3) — the positive counterpart to the negative flattened-file
+# helper above: full-line comments are stripped, the remainder is flattened (newlines -> spaces),
+# then matched against an extended regex, and the assertion PASSes only when the pattern IS
+# found. Comment-stripping is what gives this assertion meaning: both importers explain the
+# sentinel in a comment directly above the danger-site check, so an unfiltered match would still
+# succeed even after the check itself had been deleted — the prose describing the control would
+# satisfy a check meant to prove the control still exists.
+assert_grep_flat() {
+  local label="$1" pattern="$2" file="$3"
+  if grep -v '^[[:space:]]*#' "${file}" | tr '\n' ' ' | grep -qE "${pattern}"; then
+    echo "  PASS: ${label}"
+    PASS_COUNT=$((PASS_COUNT + 1))
+  else
+    echo "  FAIL: ${label}"
+    echo "        expected to match: $(printf '%q' "${pattern}")"
+    FAIL_COUNT=$((FAIL_COUNT + 1))
+  fi
+}
+
 SANITIZE_SED_LITERAL='s#^([a-zA-Z][a-zA-Z0-9+.-]*://)[^@/]*@#\1#'
 DERIVE_SED_LITERAL='s#.*/([^/?]+)(\?.*)?$#\1#'
 
@@ -472,6 +491,15 @@ for SUBJECT_IMPORTER in "${SUBJECT_RAILWAY}" "${SUBJECT_CLOUDSQL}"; do
   # as total).
   assert_not_grep_re_code "${IMPORTER_NAME}: never assigns the sentinel itself" \
     '^[[:space:]]*(export[[:space:]]+)?CONFIRM_TARGET_DB_OK=' "${SUBJECT_IMPORTER}"
+
+  # D-07 positive half (Task 3): layered ALONGSIDE the existing negative assertions above, which
+  # stay exactly as they are (D-08) — not trading one single point of failure for another. These
+  # catch the two regression classes a presence-only check misses: the check was deleted, and
+  # the check was moved after the danger.
+  assert_grep_flat "${IMPORTER_NAME}: sentinel token present on a non-comment line" \
+    'CONFIRM_TARGET_DB_OK' "${SUBJECT_IMPORTER}"
+  assert_grep_flat "${IMPORTER_NAME}: sentinel check precedes the destructive TRUNCATE" \
+    'CONFIRM_TARGET_DB_OK.*TRUNCATE' "${SUBJECT_IMPORTER}"
 done
 
 echo ""
@@ -499,6 +527,100 @@ assert_not_grep_re_code "lib: sentinel assignment is never local-scoped (RESEARC
 assert_not_grep "lib: carries no NO_EXIT bypass" "NO_EXIT" "${SUBJECT_LIB}"
 assert_not_grep "lib: carries no SKIP_CONFIRM bypass" "SKIP_CONFIRM" "${SUBJECT_LIB}"
 assert_not_grep "lib: carries no _BYPASS lever" "_BYPASS" "${SUBJECT_LIB}"
+
+# ── D-07 teeth proof (Task 3): the ordering assertion above must actually distinguish a correct
+# body from a dropped or reordered one — RESEARCH Pattern 3's four synthetic-body outcomes,
+# reproduced here as permanent CI assertions rather than trusted by inspection.
+
+# assert_sentinel_precedes_truncate label file expect(pass|fail)
+# Applies the identical comment-strip + flatten + match logic used by the ordering assertion
+# above to an arbitrary file, then reports a suite-level PASS/FAIL based on whether that outcome
+# matches the given expectation. This is the permanent, in-CI teeth proof: three previous
+# anti-re-inlining checks in this phase's history each shipped believing they were complete
+# because nobody made them demonstrate a failure (CR-01 -> F-1 -> F-2) — this one does.
+assert_sentinel_precedes_truncate() {
+  local label="$1" file="$2" expect="$3"
+  local outcome="fail"
+  if grep -v '^[[:space:]]*#' "${file}" | tr '\n' ' ' | grep -qE 'CONFIRM_TARGET_DB_OK.*TRUNCATE'; then
+    outcome="pass"
+  fi
+  if [[ "${outcome}" == "${expect}" ]]; then
+    echo "  PASS: ${label} (correctly ${outcome})"
+    PASS_COUNT=$((PASS_COUNT + 1))
+  else
+    echo "  FAIL: ${label} (expected ${expect}, got ${outcome})"
+    FAIL_COUNT=$((FAIL_COUNT + 1))
+  fi
+}
+
+# Four synthetic importer bodies, using only synthetic placeholders (SYN_USER/SYN_PW,
+# db.example.com) in any URL-shaped text — none of these are ever executed, only grepped.
+SYNTH_GOOD_BODY='TARGET_DB="$(derive_target_db "${URL}")"
+confirm_target_db "${URL}"
+
+# [D-06/D-09] AR-01: fail closed here, at the danger site.
+if [[ "${CONFIRM_TARGET_DB_OK:-}" != "1" ]]; then
+  echo "Aborted: the confirmation guard did not complete successfully in this shell." >&2
+  exit 1
+fi
+
+psql "${URL}" -v ON_ERROR_STOP=1 -c "TRUNCATE ${TABLES} RESTART IDENTITY CASCADE;"
+'
+
+SYNTH_DROPPED_BODY='TARGET_DB="$(derive_target_db "${URL}")"
+confirm_target_db "${URL}"
+
+psql "${URL}" -v ON_ERROR_STOP=1 -c "TRUNCATE ${TABLES} RESTART IDENTITY CASCADE;"
+'
+
+SYNTH_REORDERED_BODY='TARGET_DB="$(derive_target_db "${URL}")"
+confirm_target_db "${URL}"
+
+psql "${URL}" -v ON_ERROR_STOP=1 -c "TRUNCATE ${TABLES} RESTART IDENTITY CASCADE;"
+
+# Regression: sentinel check moved AFTER the destructive step -- too late to help.
+if [[ "${CONFIRM_TARGET_DB_OK:-}" != "1" ]]; then
+  echo "Aborted: the confirmation guard did not complete successfully in this shell." >&2
+  exit 1
+fi
+'
+
+SYNTH_REFORMATTED_BODY='TARGET_DB="$(derive_target_db "${URL}")"
+confirm_target_db "${URL}"
+
+
+if [[ "${CONFIRM_TARGET_DB_OK:-}" != "1" ]]
+then
+
+  echo "Aborted: the confirmation guard did not complete successfully in this shell." >&2
+  exit 1
+
+fi
+
+psql "${URL}" -v ON_ERROR_STOP=1 -c "TRUNCATE ${TABLES} RESTART IDENTITY CASCADE;"
+'
+
+SYNTH_GOOD_FILE="${CT_TMPDIR}/synth-good.sh"
+SYNTH_DROPPED_FILE="${CT_TMPDIR}/synth-dropped.sh"
+SYNTH_REORDERED_FILE="${CT_TMPDIR}/synth-reordered.sh"
+SYNTH_REFORMATTED_FILE="${CT_TMPDIR}/synth-reformatted.sh"
+
+printf '%s' "${SYNTH_GOOD_BODY}" > "${SYNTH_GOOD_FILE}"
+printf '%s' "${SYNTH_DROPPED_BODY}" > "${SYNTH_DROPPED_FILE}"
+printf '%s' "${SYNTH_REORDERED_BODY}" > "${SYNTH_REORDERED_FILE}"
+printf '%s' "${SYNTH_REFORMATTED_BODY}" > "${SYNTH_REFORMATTED_FILE}"
+
+echo ""
+echo "=== D-07 teeth proof: assert_sentinel_precedes_truncate against four synthetic bodies (Task 3) ==="
+
+assert_sentinel_precedes_truncate \
+  "synthetic GOOD body: ordering check passes" "${SYNTH_GOOD_FILE}" "pass"
+assert_sentinel_precedes_truncate \
+  "synthetic DROPPED body: ordering check fails (sentinel check missing entirely)" "${SYNTH_DROPPED_FILE}" "fail"
+assert_sentinel_precedes_truncate \
+  "synthetic REORDERED body: ordering check fails (sentinel check present but after TRUNCATE)" "${SYNTH_REORDERED_FILE}" "fail"
+assert_sentinel_precedes_truncate \
+  "synthetic REFORMATTED body: ordering check still passes (extra whitespace, different if/then layout)" "${SYNTH_REFORMATTED_FILE}" "pass"
 
 echo ""
 echo "=== [D-12] fail-loudly: a lone importer (no lib/ sibling) aborts before any psql or proxy-start call ==="

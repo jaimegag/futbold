@@ -24,7 +24,8 @@ deliberately widen beyond their source todo — see the notes on OPS-14 and OPS-
       are updated to the new expected values as a deliberate, reviewable change, not silently deleted.
       *(Absorbs the previously-deferred **OPS-F1** — adopting `seed-demo.sh`'s `guard_url()`
       query-string rejection is the fix for shape 3, so it is no longer a separate deferred item.)*
-- [ ] **OPS-14**: **AR-01 is closed.** The protection against re-inlining or subshell-wrapping the
+
+- [x] **OPS-14**: **AR-01 is closed.** The protection against re-inlining or subshell-wrapping the
       `confirm_target_db` guard no longer depends on regex shape-matching alone, so a command
       substitution with a token interposed between `$(` and the call can no longer reach the
       post-guard `TRUNCATE` undetected. *(Widens beyond its source todo by explicit direction. The
@@ -40,6 +41,7 @@ deliberately widen beyond their source todo — see the notes on OPS-14 and OPS-
       `${VAR:?...}`-required pattern the script already uses for `CLOUDSQL_DATABASE_URL`; the
       vestigial `SQL_DATABASE` read in the closing `Import complete:` line no longer reports a value
       different from the one the guard derived.
+
 - [ ] **OPS-16**: No real GCP project id (`example-project-000000`), project number (`000000000000`), service
       account address, Cloud SQL instance name, Artifact Registry path, or production hostname
       remains hardcoded in any committed script, workflow, or doc — all are supplied via environment
@@ -55,11 +57,13 @@ deliberately widen beyond their source todo — see the notes on OPS-14 and OPS-
       `db-import-local.test.sh` (4) run in the `test-scripts` job of **both** `ci-cloudrun.yml` and
       `ci-railway.yml`, gating `deploy` — so the destructive prod-import and demo-seed paths they
       cover can no longer regress unnoticed.
+
 - [ ] **TEST-06**: `csv-cleanup.test.sh` and `db-import-local.test.sh` source the shared
       `scripts/__tests__/_helpers.sh` instead of carrying copy-pasted assert helpers, and Phase 77's
       workflow-parity assertion is strengthened from "both workflows omit the same suites" to
       "every `*.test.sh` on disk is invoked by both workflows" — an assertion that only becomes
       meaningful once TEST-05 lands.
+
 - [ ] **DOC-13**: `scripts/__tests__/` carries documentation stating, for each of the five suites,
       what it covers, how to run it locally, its prerequisites (Docker, `psql`/`pg_dump` on PATH),
       and its local-skip vs `CI=true` hard-fail behavior — so a contributor can tell which suites
@@ -70,6 +74,7 @@ deliberately widen beyond their source todo — see the notes on OPS-14 and OPS-
 - [ ] **BACK-02**: `ViewerAuthorizationTest` uses `@MockitoBean`; no deprecated `@MockBean` or
       `@SpyBean` remains anywhere in the backend, so a Spring Boot 4 bump cannot break compilation
       of `test-backend` — which gates `deploy` in both workflows.
+
 - [ ] **BACK-03**: `Player.builder()...build()` produces `active = true` and a non-null empty
       `positions` set, matching what the field initializers read as, guarded by a test that fails if
       the `@Builder.Default` annotations are removed; `PlayerMatchStat.positionMinutes` is audited
@@ -81,9 +86,11 @@ deliberately widen beyond their source todo — see the notes on OPS-14 and OPS-
       `LeagueStandingsTable` — consistent with every other write surface, all of which have been
       gated by `useCanWrite()` since Phase 50. (UX consistency, not a security fix: writes are
       already blocked server-side by `SecurityConfig.java:69-72`.)
+
 - [ ] **UX-09**: Long player, team, and opponent names no longer distort row heights in the mobile
       card-stacks on `/matches` and `/tournaments` — a long name is handled deliberately (truncation,
       clamping, or reserved height) rather than pushing one card far taller than its neighbours.
+
 - [ ] **UX-10**: Navigating tournament detail → match detail → back returns to the originating
       tournament page rather than the global `/matches` list; entry from `/matches` still returns to
       `/matches`. Applies to every entry path into `MatchDetailPage` (tournament matches table, cup
@@ -100,8 +107,10 @@ deliberately widen beyond their source todo — see the notes on OPS-14 and OPS-
       with a fix in flight buys nothing and costs the work twice.
 
       Scoping triage already done 2026-08-04 — to be confirmed, not repeated, in the phase:
+
       - **`audit-open` count cap** — no upstream issue found (zero hits for `_remainder_count`).
         Treat as unreported; file it.
+
       - **`milestone_name` → `"milestone"`** — the *write*-path variant was fixed in **#1370**
         (closed 2026-06-17) and does hold: STATE.md survived the v4.2 `milestone-switch` with its
         real name intact. What reproduces on 1.9.1 is the **read** path — `init.new-milestone`
@@ -109,6 +118,7 @@ deliberately widen beyond their source todo — see the notes on OPS-14 and OPS-
         **#3017** (filed 2026-08-03) names `getMilestoneInfo` mis-binding as the unfixed root cause
         and notes the #948/#2135 preserve-guards don't cover it. Confirm whether our read-path
         symptom is that issue or a separate one.
+
       - **`init.phase-op` archived-phase resolution** — no issue for this verb, but **#2766** with
         open PR **#2832** fixes archived-phase scanning for `audit-uat`, and **#2855/#3008** (closed)
         fixed the workstream phase-locator. Check whether #2832 covers the shared locator before
@@ -133,6 +143,7 @@ Deferred, tracked, not in this roadmap.
 
 - **TBL-F1**: Roster table treatment applied to the stats tables (`AggregateStatsTable` — a raw
   `<table>`, not shadcn, so more work — plus `TopPerformersTable`, `PositionBreakdownTable`)
+
 - **TBL-F2**: Roster table treatment applied to the import tables (`ImportHistoryTable`,
   `ImportPreviewTable`)
 
@@ -160,7 +171,7 @@ Deferred, tracked, not in this roadmap.
 | Requirement | Phase | Status |
 |-------------|-------|--------|
 | OPS-13 | Phase 78 | Pending |
-| OPS-14 | Phase 78 | Pending |
+| OPS-14 | Phase 78 | Complete |
 | OPS-15 | Phase 79 | Pending |
 | OPS-16 | Phase 79 | Pending |
 | TEST-05 | Phase 80 | Pending |
@@ -175,6 +186,7 @@ Deferred, tracked, not in this roadmap.
 | TOOL-01 | Phase 83 | Pending |
 
 **Coverage:**
+
 - v4.2 requirements: 14 total
 - Mapped to phases: 14 (roadmap created 2026-08-04 — 6 phases, 78–83)
 - Unmapped: 0 ✓

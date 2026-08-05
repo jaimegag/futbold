@@ -3,17 +3,17 @@ gsd_state_version: 1.0
 milestone: v4.2
 milestone_name: Debt Paydown, Ops Hardening & UX Fixes
 current_phase: 78
-current_phase_name: Import Guard Hardening
-status: planning
-stopped_at: Phase 78 planned (3 plans, verification passed)
-last_updated: "2026-08-05T13:21:12.359Z"
-last_activity: 2026-08-04
-last_activity_desc: v4.2 ROADMAP.md written; run `/gsd-plan-phase 78` next
+current_phase_name: import-guard-hardening
+status: executing
+stopped_at: Completed 78-01-PLAN.md (runtime sentinel closing AR-01)
+last_updated: "2026-08-05T13:35:46.728Z"
+last_activity: 2026-08-05
+last_activity_desc: Phase 78 execution started
 progress:
   total_phases: 6
   completed_phases: 0
   total_plans: 3
-  completed_plans: 0
+  completed_plans: 1
   percent: 0
 ---
 
@@ -24,18 +24,18 @@ progress:
 See: .planning/PROJECT.md (updated 2026-08-03 after v4.1 milestone close)
 
 **Core value:** A manager can run their entire team — roster to results — in one place, with stats flowing in automatically from SubTime CSV exports and available to players without extra work.
-**Current focus:** v4.2 roadmap created — ready to plan Phase 78
+**Current focus:** Phase 78 — import-guard-hardening
 
 ---
 
 ## Current Position
 
-Phase: 78 of 83 (Import Guard Hardening) — ready to plan
-Plan: — (not yet planned)
-Status: Roadmap created — 6 phases, 14/14 requirements mapped, 0 orphans
-Last activity: 2026-08-04 — v4.2 ROADMAP.md written; run `/gsd-plan-phase 78` next
+Phase: 78 (import-guard-hardening) — EXECUTING
+Plan: 2 of 3
+Status: Ready to execute
+Last activity: 2026-08-05 — Phase 78 execution started
 
-Progress: [░░░░░░░░░░] 0%
+Progress: [███░░░░░░░] 33%
 
 ## Research Provenance
 
@@ -142,10 +142,10 @@ All seven todos below are now mapped to a v4.2 phase (table above); they remain 
 
 ## Session Continuity
 
-Last session: 2026-08-05T13:21:12.350Z
-Stopped at: Phase 78 planned (3 plans, verification passed)
+Last session: 2026-08-05T13:35:46.686Z
+Stopped at: Completed 78-01-PLAN.md (runtime sentinel closing AR-01)
 6 phases (78–83), 14/14 requirements mapped, 0 orphans.
-Resume file: .planning/phases/78-import-guard-hardening/78-01-PLAN.md
+Resume file: None
 
 ## Operator Next Steps
 
@@ -162,3 +162,13 @@ Resume file: .planning/phases/78-import-guard-hardening/78-01-PLAN.md
 - Phase 83 targets `~/.claude/gsd-core/`, outside this repo — no CI gate; verify by manual
   reproduction before and after.
 </content>
+
+## Performance Metrics
+
+| Plan | Duration | Tasks | Files |
+|------|----------|-------|-------|
+| Phase 78 P01 | 25min | 3 tasks | 4 files |
+
+## Decisions
+
+- [Phase ?]: Sentinel assignments in confirm-target.sh are plain global (never local) per RESEARCH Pitfall 1; danger-site check duplicated in both importers, not centralized (D-09); T-78-06 caller-pre-sets-sentinel residual recorded as accepted, not closed

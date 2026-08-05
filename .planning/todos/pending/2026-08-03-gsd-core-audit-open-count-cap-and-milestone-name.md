@@ -2,7 +2,7 @@
 created: 2026-08-03T00:00:00.000Z
 title: Three gsd-core 1.9.1 defects — audit-open under-counts past 5, progress reports the wrong milestone_name, and init.phase-op cannot resolve archived phases
 area: tooling
-resolves_phase: null
+resolves_phase: 83
 do_at: Before the next /gsd-complete-milestone (the audit-open one affects that gate directly; the archived-phase one affects every retroactive audit run after a milestone close)
 files:
   - ~/.claude/gsd-core/bin/gsd-tools.cjs (global install, outside repo)

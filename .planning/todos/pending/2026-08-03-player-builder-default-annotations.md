@@ -2,7 +2,7 @@
 created: 2026-08-03T00:00:00.000Z
 title: Add @Builder.Default to Player.positions and Player.active (and audit PlayerMatchStat.positionMinutes)
 area: backend
-resolves_phase: null
+resolves_phase: 81
 do_at: Any time — small, self-contained. Good candidate for /gsd-quick or to fold into the next backend phase.
 files:
   - backend/src/main/java/com/futbold/player/Player.java

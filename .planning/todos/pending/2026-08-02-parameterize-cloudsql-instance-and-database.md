@@ -2,6 +2,7 @@
 created: 2026-08-02T00:00:00.000Z
 title: Parameterize the hardcoded GCP instance connection name and database name in db-import-cloudsql.sh
 area: scripts
+resolves_phase: 79
 files:
   - scripts/db-import-cloudsql.sh
 ---

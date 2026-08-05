@@ -2,6 +2,7 @@
 created: 2026-08-02T00:00:00.000Z
 title: Fix degenerate-URL shapes that leak userinfo or hijack the derived database name in confirm-target.sh
 area: scripts
+resolves_phase: 78
 files:
   - scripts/lib/confirm-target.sh
   - scripts/__tests__/confirm-target.test.sh

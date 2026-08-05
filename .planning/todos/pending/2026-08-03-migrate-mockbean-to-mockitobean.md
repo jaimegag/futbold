@@ -2,7 +2,7 @@
 created: 2026-08-03T00:00:00.000Z
 title: Migrate @MockBean to @MockitoBean — hard blocker for the Spring Boot 4 upgrade
 area: backend
-resolves_phase: null
+resolves_phase: 81
 do_at: Before or as the first step of a Spring Boot 4 upgrade. Safe to do now on 3.4.3 — the replacement already exists.
 files:
   - backend/src/test/java/com/futbold/auth/ViewerAuthorizationTest.java

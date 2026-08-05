@@ -2,6 +2,7 @@
 created: 2026-07-29T00:00:00.000Z
 title: LeagueStandingsTable inline edit/delete/add-team controls are not gated by useCanWrite()
 area: frontend
+resolves_phase: 82
 files:
   - frontend/src/features/tournament/LeagueStandingsTable.tsx
   - frontend/src/hooks/useCanWrite.ts

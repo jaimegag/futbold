@@ -138,7 +138,23 @@ derive_target_db() {
   printf '%s' "${_P_DBNAME}"
 }
 
-# CALLER CONTRACT — read before calling confirm_target_db.
+# CALLER CONTRACT — read before calling any function in this file.
+#
+# sanitize_db_url and derive_target_db (D-10, backed by the shared _parse_db_url decomposition)
+# may now write a single line to stderr and return non-zero on a fail-closed condition (D-01): a
+# missing scheme, a raw unencoded '/' in the password (D-04), or no database name in the path
+# (D-02) all abort rather than guessing. The four previously-documented degenerate shapes — the
+# trailing-slash and no-path userinfo leaks, the raw-slash password, and the ?query-slash
+# hijacked derivation — now either derive the correct database name or abort with an actionable
+# message; none of them is a known limitation any longer (OPS-13).
+#
+# Both derivations MUST be called as a bare, unchained `VAR="$(fn)"` assignment — never followed
+# by `&&` or `||`, and a call site must never redirect either function's stderr away (e.g.
+# `2>/dev/null`). Chaining suppresses `errexit` on the substitution's own failure (the exact
+# mechanism Finding F-2 exploited, 77-SECURITY.md); redirecting stderr silently discards the
+# D-05 actionable message, turning a fail-closed guard into one that fails quietly. Both
+# importers rely on their own strict mode (`-e`, `-u`, `-o pipefail`) firing on the bare
+# assignment's non-zero return — neither derivation needs an explicit `exit`.
 #
 # confirm_target_db MUST be invoked as a bare statement, never inside a command substitution
 # `$( )`. Two verified failure modes if this rule is broken:
@@ -147,13 +163,19 @@ derive_target_db() {
 #   2. Nesting a substitution inside another command (e.g. `echo "... $(confirm_target_db ...)"`)
 #      is worse: the subshell's `exit 1` on mismatch is masked by the enclosing command's exit 0,
 #      the guard FAILS OPEN, and a destructive `TRUNCATE ... RESTART IDENTITY CASCADE` proceeds.
+# confirm_target_db additionally sets CONFIRM_TARGET_DB_OK in the CALLER's shell on its single
+# success path (AR-01/D-06); each importer checks that sentinel immediately before its own
+# destructive step, at the danger site (D-09). A subshell-wrapped or re-inlined call leaves the
+# sentinel unset regardless of how the call itself was written — which is exactly why the guard
+# must still be invoked as a bare statement: the sentinel is the runtime property the danger-site
+# check depends on, not merely a convention it documents.
 #
 # Callers needing the derived database name (e.g. for a closing "Import complete" message) must
 # call `derive_target_db` separately — confirm_target_db produces NO return value on stdout
 # beyond its own prompt lines.
 #
 # D-03: derive the target DB name, prompt, compare, and on mismatch abort — printing today's
-# exact message and exit code, both asserted on by the unmodified 67-assertion integration suite.
+# exact message and exit code, both asserted on by the unmodified 70-assertion integration suite.
 confirm_target_db() {
   local url="$1"
   local target_db

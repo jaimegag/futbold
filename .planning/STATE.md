@@ -1,17 +1,16 @@
 ---
 gsd_state_version: 1.0
-milestone: v4.1
-milestone_name: Design Consistency, Match Events UX & Guard Extraction
-status: Awaiting next milestone
-stopped_at: Post-close cleanup complete — Nyquist gaps closed, deferred-items table corrected
-last_updated: "2026-08-04T18:24:10.000Z"
-last_activity: 2026-08-04 — Nyquist validation closed for Phases 76 and 77; deferred-items table corrected
+milestone: v4.2
+milestone_name: Debt Paydown, Ops Hardening & UX Fixes
+status: planning
+last_updated: "2026-08-05T02:57:02.615Z"
+last_activity: 2026-08-04
 progress:
-  total_phases: 3
-  completed_phases: 3
-  total_plans: 13
-  completed_plans: 13
-  percent: 100
+  total_phases: 0
+  completed_phases: 0
+  total_plans: 0
+  completed_plans: 0
+  percent: 0
 ---
 
 # Project State: Futbold
@@ -27,12 +26,10 @@ See: .planning/PROJECT.md (updated 2026-08-03 after v4.1 milestone close)
 
 ## Current Position
 
-Phase: Milestone v4.1 complete (Phases 75–77)
+Phase: Not started (defining requirements)
 Plan: —
-Status: Awaiting next milestone
-Last activity: 2026-08-04 — Nyquist validation closed for Phases 76 and 77 (`76-VALIDATION.md`,
-`77-VALIDATION.md`, both `nyquist_compliant: true`); STATE deferred-items table corrected to the
-true 7 pending todos
+Status: Defining requirements
+Last activity: 2026-08-04 — Milestone v4.2 started
 
 ## Research Provenance
 
@@ -71,9 +68,11 @@ in v4.2** (operator decision, 2026-08-04); none blocked the v4.1 close.
   `db-import-local` (4) never run in CI, despite covering destructive prod-import and demo-seed
   paths. Phase 77's new workflow-parity assertion passes *because* both workflows omit them
   equally; closing this todo would allow strengthening it to "every suite on disk is invoked by CI".
+
 - **`importer-url-derivation-degenerate-shapes`** — userinfo leak / derived-DB-name hijack in
   `scripts/lib/confirm-target.sh`, the guard protecting both prod importers that Phase 77 extracted.
   Security-adjacent, and it sits on a destructive operation.
+
 - **`migrate-mockbean-to-mockitobean`** — hard blocker for a Spring Boot 4 upgrade, and safe to
   apply now on 3.4.3 since the replacement annotation already exists.
 
@@ -96,12 +95,16 @@ as pending and omitted the three todos filed on 2026-08-03; both errors are corr
 
 - Stats/import table restyling (`AggregateStatsTable`, `TopPerformersTable`,
   `PositionBreakdownTable`, `ImportHistoryTable`, `ImportPreviewTable`) — TBL-F1/TBL-F2.
+
 - Match events entry-flow redesign (per-event dialog) — explicitly ruled out; the bulk-replace
   edit grid keeps working as-is.
+
 - `seed-demo.sh`'s `guard_url()` query-string rejection in the importer guard — a behavior
   *change*, deliberately excluded from the byte-identical Phase 77 refactor (OPS-F1).
+
 - Parameterized/enforced CI `--min-instances` mechanism (backend hardcoded `min-instances=1`) —
   RUN-F1.
+
 - Global `/matches` view rework (removal considered and declined in v3.5) — UX-F1.
 
 ## Open Gaps Carried Into v4.2
@@ -113,6 +116,7 @@ Not blockers, but the only known holes at close:
   both `nyquist_compliant: true`. Phase 76 gained three regression guards (D-04 no-maroon-header,
   D-15 sticky action bar, D-13 no-`min-width`); Phase 77 gained two CI-wiring assertions (CI invokes
   `confirm-target.test.sh`; the two workflows stay in `*.test.sh` parity).
+
 - **AR-01 residual risk** (accepted, operator-signed 2026-08-02): the anti-re-inlining assertion
   cannot catch a command substitution with a non-whitespace token wedged between `$(` and the
   call. No live exposure — both importers call the guard as a bare statement. Revisit if the
@@ -165,9 +169,11 @@ Resume file: None
 
 - Start the next milestone with `/gsd-new-milestone` — nothing blocks it. The only remaining entry
   under *Open Gaps Carried Into v4.2* is AR-01, which is accepted and operator-signed.
+
 - Run a research pass before writing the v4.2 roadmap, or record here that it was skipped —
   see *Research Provenance* above: v4.1 shipped without one and `.planning/research/` still holds
   v4.0's content verbatim.
+
 - All seven pending todos are slated for v4.2 (operator decision, 2026-08-04) — use
   `/gsd-review-backlog` to promote them into scope. See *Deferred Items* for the three worth
   scoping first.

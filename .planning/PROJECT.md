@@ -130,9 +130,23 @@ A manager can run their entire team — roster to results — in one place, with
 
 </details>
 
-## Current Milestone: none — v4.1 shipped 2026-08-03
+## Current Milestone: v4.2 Debt Paydown, Ops Hardening & UX Fixes — STARTED 2026-08-04
 
-Run `/gsd-new-milestone` to scope v4.2. Phase numbering continues from 77 → **Phase 78+**.
+**Goal:** Clear the entire pending-todo backlog, harden the destructive-import guard and the repo's cloud identity, and fix three carried UX defects — no new product surface.
+
+**Target features:**
+- **Import-guard hardening** — fix all four degenerate-URL shapes in `scripts/lib/confirm-target.sh` (two userinfo leaks, the `?query`-slash derived-name hijack, the unencoded-`/` password), and **close AR-01 in the same pass** by replacing regex-only anti-re-inlining enforcement with a structural check. The bash-4+ (`BASHPID`) vs `shfmt`-dependency route is a deliberate open decision for the phase, not pre-committed.
+- **Cloud identity de-hardcoding** — parameterize `SQL_INSTANCE_CONN`/`SQL_DATABASE`, then scrub `example-project-000000`, project number `000000000000`, and the live `riverbendfc.futbold.example-project-000000.co` domains repo-wide: 4 scripts (`deploy-cloudrun.sh`, `bootstrap-gcp.sh`, `db-import-cloudsql.sh`, `db-export-cloudsql.sh`), both CI workflows, and 2 docs. These become required env vars / GitHub repo variables — deploys must stay green, so this is not a deletion.
+- **CI test-coverage completion** — wire `seed-demo` (48), `csv-cleanup` (13), and `db-import-local` (4) into `test-scripts` in both workflows, retrofit the latter two onto `_helpers.sh`, and document `scripts/__tests__/` (9 files, 5 suites, ~209 assertions, no README today). Closing this unlocks strengthening Phase 77's workflow-parity assertion to "every suite on disk is invoked by CI".
+- **Backend hygiene** — `@MockBean` → `@MockitoBean` (Spring Boot 4 hard blocker), and `@Builder.Default` on `Player.positions`/`active` where Lombok silently yields `null` and `active=false`.
+- **Frontend UX fixes** — `useCanWrite()` gate on `LeagueStandingsTable`; long names skewing mobile card-stack row heights; context-aware back-navigation so tournament → match detail → back returns to the tournament.
+- **gsd-core defect patches** — three 1.9.1 defects (`audit-open` count cap past 5, wrong `milestone_name` in progress, `init.phase-op` cannot resolve archived phases). Scoped to its **own phase**, verified by manual reproduction — the target lives in `~/.claude/gsd-core/`, outside this repo, so no CI can gate it.
+
+**Key context:**
+- Phase numbering continues from 77 → **Phase 78+**.
+- **All seven pending todos are in scope** (operator decision 2026-08-04). Two items deliberately expand beyond their source todo: AR-01 folded into the `confirm-target.sh` work, and the identifier scrub widened past `db-import-cloudsql.sh` to the whole repo.
+- No schema work expected — 13 Flyway migrations applied, V14 unused.
+- Debt/hardening milestone: no new user-facing capability, so requirements are phrased as defect closure and operability rather than new manager workflows.
 
 **Carried-forward context for planning:**
 - **Deploy posture:** Google Cloud Run primary (backend always-warm `min-instances=1`, frontend scale-to-zero); Railway maintained secondary. Both `workflow_dispatch`-only, both gating `deploy` on an identical `test-backend` / `test-frontend` / `test-scripts` set.
@@ -279,16 +293,18 @@ Run `/gsd-new-milestone` to scope v4.2. Phase numbering continues from 77 → **
 
 ### Active
 
-**None — v4.1 shipped 2026-08-03.** Run `/gsd-new-milestone` to scope v4.2; a fresh `.planning/REQUIREMENTS.md` is created as part of that flow.
+**v4.2 Debt Paydown, Ops Hardening & UX Fixes — in progress (started 2026-08-04).** Scoped requirements with REQ-IDs live in `.planning/REQUIREMENTS.md`; phase mapping in `.planning/ROADMAP.md`.
+
+Two items below moved *out* of Deferred and into v4.2 scope: the AR-01 regex-only enforcement question (folded into the `confirm-target.sh` hardening) and the `LeagueStandingsTable` `useCanWrite()` gate.
 
 **Deferred / candidate for a future milestone:**
 - Roster table treatment for the **stats** tables (`AggregateStatsTable` — a raw `<table>`, not shadcn, so more work — plus `TopPerformersTable`, `PositionBreakdownTable`) and the **import** tables (`ImportHistoryTable`, `ImportPreviewTable`). Explicitly scoped out of v4.1.
 - Adopt `seed-demo.sh`'s `guard_url()` query-string rejection (the `?host=`/`?dbname=` libpq-override defense) in the importers' type-to-confirm guard. A behavior *change*, deliberately kept out of the v4.1 refactor. (OPS-F1)
 - A general *enforced/parameterized* CI min-instances mechanism (backend is hardcoded `min-instances=1`). (RUN-F1)
 - Global `/matches` view rework (removal considered and declined in v3.5). (UX-F1)
-- **Move the guard off regex-only enforcement** — AR-01's residual risk. Runtime subshell detection via `BASHPID` closes the whole class but needs bash 4+ (this box runs 3.2.57, where `BASHPID` is unset); `shfmt`/AST parsing would add a binary dep to `test-scripts` in both workflows. Revisit if either becomes free for another reason.
-- **Add a D-04 regression guard** — `MatchEventTimeline.test.tsx` has no assertion against maroon/`8b1c1c`/`BRAND_TABLE_*`, so the deliberate no-maroon-header abstention could be reverted undetected. Flagged independently by the milestone audit's integration check and by the Phase 76 verifier. Small enough to fold into the next frontend phase.
-- **`LeagueStandingsTable` inline mutations have no `useCanWrite()` gate** — a `ROLE_VIEWER` session renders and can click Edit / Del / + Add team. Pre-existing since Phase 3, confirmed by live screenshot during the Phase 75 UI review, deliberately deferred there. Tracked in `.planning/todos/pending/2026-07-29-standings-inline-edit-missing-canwrite-gate.md`.
+- ~~**Move the guard off regex-only enforcement** (AR-01)~~ — **promoted into v4.2 scope** 2026-08-04, folded into the `confirm-target.sh` degenerate-URL hardening.
+- ~~**Add a D-04 regression guard**~~ — **CLOSED 2026-08-03** by Phase 76's retroactive Nyquist validation, which added the no-maroon-header assertion along with the D-15 sticky-action-bar and D-13 no-`min-width` guards.
+- ~~**`LeagueStandingsTable` inline mutations have no `useCanWrite()` gate**~~ — **promoted into v4.2 scope** 2026-08-04. Pre-existing since Phase 3; confirmed low severity (writes blocked server-side by `SecurityConfig.java:69-72`), so this is a UX-consistency fix, not a security fix.
 
 ### Out of Scope
 
@@ -611,7 +627,9 @@ This document evolves at phase transitions and milestone boundaries.
    no stray tags carried in, `## Backlog` preserved through the ROADMAP rewrite
 
 ---
-*Last updated: 2026-08-03 after v4.1 milestone. Shipped and archived v4.1 Design Consistency, Match Events UX & Guard Extraction (Phases 75–77, 13 plans, 38 tasks, 14/14 requirements; milestone audit passed 14/14 requirements, 6/6 integration seams, 5/5 E2E flows, 0 orphans). Nyquist 1/3 — Phases 76 and 77 have no VALIDATION.md, the second milestone running where the "audit every phase at closure" decision did not stick. Phase 76 also shipped without a VERIFICATION.md; the audit caught it and the verifier returned 5/5 with no defect.*
+*Last updated: 2026-08-04. Started milestone v4.2 Debt Paydown, Ops Hardening & UX Fixes. Four tracks — import-guard hardening (all four degenerate-URL shapes plus AR-01 closure), cloud-identity de-hardcoding repo-wide, CI test-coverage completion plus `scripts/__tests__/` documentation, and a mixed backend-hygiene / frontend-UX / gsd-core-defect set. All seven pending todos in scope; two of them deliberately widened beyond their source todo. Phase numbering continues from 77.*
+
+*Previously: 2026-08-03 after v4.1 milestone. Shipped and archived v4.1 Design Consistency, Match Events UX & Guard Extraction (Phases 75–77, 13 plans, 38 tasks, 14/14 requirements; milestone audit passed 14/14 requirements, 6/6 integration seams, 5/5 E2E flows, 0 orphans). Nyquist 1/3 — Phases 76 and 77 have no VALIDATION.md, the second milestone running where the "audit every phase at closure" decision did not stick. Phase 76 also shipped without a VERIFICATION.md; the audit caught it and the verifier returned 5/5 with no defect.*
 
 *Previously: 2026-07-31 after Phase 75 (v4.1). Table design rollout complete — 5 plans, TBL-01..TBL-05, UAT 8/8, threats_open: 0, UI audit 18/24 (both actionable findings fixed), nyquist_compliant (206 → 230 tests).*
 

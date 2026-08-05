@@ -3,8 +3,8 @@
 # scripts/db-import-railway.sh and scripts/db-import-cloudsql.sh.
 #
 # This file is meant to be `source`d, never executed directly. Per the sourced-not-executed
-# convention established by scripts/__tests__/_helpers.sh, it does NOT declare
-# `set -euo pipefail` itself — both importers already declare strict mode at their own top before
+# convention established by scripts/__tests__/_helpers.sh, it does NOT declare its own strict
+# mode (`-e`, `-u`, `-o pipefail`) — both importers already declare that at their own top before
 # sourcing this file, and that declaration governs everything sourced into that shell.
 #
 # D-01 scope boundary — this file owns exactly three things:
@@ -28,18 +28,114 @@
 # checks it as the last gate before TRUNCATE (D-09).
 CONFIRM_TARGET_DB_OK=""
 
-# CR-01: show the ACTUAL target derived from the connection URL.
-# Strip the user:pass@ userinfo so the password never hits the terminal.
-sanitize_db_url() {
+# D-10: the single shared decomposition consumed by both sanitize_db_url and derive_target_db
+# below. All four OPS-13 defects were divergence between two independent regular-expression
+# derivations that each took a different guess at the userinfo/host/path boundaries; this
+# function computes those boundaries once, so the two wrappers structurally cannot disagree
+# about where they fall.
+#
+# Aborts rather than guessing, per D-01: on any of the four malformed conditions below (D-02 no
+# path segment, D-04 raw unencoded '/' in the password), this writes exactly one line to stderr
+# and returns non-zero -- nothing usable reaches stdout, and the message never echoes the input
+# URL (D-05). Both callers rely on a bare, unchained `VAR="$(fn)"` assignment, so the importer's
+# own strict mode (`-e`, `-u`, `-o pipefail`) fires `errexit` on that non-zero return without
+# either function needing an explicit `exit` (see the CALLER CONTRACT block below and
+# RESEARCH's Pattern 2 `errexit` transcript).
+#
+# Invokes no external text-substitution tool -- pure bash parameter expansion and `case` glob
+# matching, which behaves identically no matter what's on PATH, since nothing external runs.
+_parse_db_url() {
   local url="$1"
-  printf '%s' "${url}" | sed -E 's#^([a-zA-Z][a-zA-Z0-9+.-]*://)[^@/]*@#\1#'
+  local rest before_frag before_query userinfo hostlist_and_path hostlist path trimmed dbname
+
+  _P_OK=0; _P_USERINFO=""; _P_HOSTLIST=""; _P_DBNAME=""; _P_HAS_USERINFO=0
+
+  case "${url}" in
+    [a-zA-Z]*://*) ;;
+    *)
+      echo "Aborted: connection URL is missing a scheme (expected e.g. postgresql://...)." >&2
+      return 1
+      ;;
+  esac
+
+  rest="${url#*://}"
+  before_frag="${rest%%#*}"
+  before_query="${before_frag%%\?*}"
+
+  case "${before_frag}" in
+    *@*)
+      _P_HAS_USERINFO=1
+      userinfo="${before_frag%@*}"          # last '@' before ?/# -- see Pattern 1, point 1
+      case "${userinfo}" in
+        */*)
+          # D-04: a raw, unencoded '/' inside what we believe is the userinfo means the
+          # boundary cannot be trusted -- refuse rather than guess.
+          echo "Aborted: connection URL's password contains a raw, unencoded '/' — percent-encode it (%2F) and retry." >&2
+          return 1
+          ;;
+      esac
+      hostlist_and_path="${before_query##*@}"
+      ;;
+    *)
+      userinfo=""
+      hostlist_and_path="${before_query}"
+      ;;
+  esac
+
+  case "${hostlist_and_path}" in
+    */*)
+      hostlist="${hostlist_and_path%%/*}"
+      path="${hostlist_and_path#*/}"
+      ;;
+    *)
+      hostlist="${hostlist_and_path}"
+      path=""
+      ;;
+  esac
+
+  trimmed="${path%/}"                        # D-03: tolerate ONE trailing slash
+  if [[ -z "${trimmed}" ]]; then
+    # D-02: no path segment at all (or nothing left after stripping a trailing slash)
+    echo "Aborted: connection URL has no database name; add /<dbname> before the '?' (if any)." >&2
+    return 1
+  fi
+  dbname="${trimmed##*/}"                     # last path segment, after query already stripped (D-03)
+
+  _P_USERINFO="${userinfo}"; _P_HOSTLIST="${hostlist}"; _P_DBNAME="${dbname}"
+  return 0
 }
 
-# D-03: derive the target DB name from the connection URL (path segment after the last '/',
-# stripping any '?query' suffix) — never hardcode it, and never echo the raw URL with userinfo.
+# CR-01: show the ACTUAL target derived from the connection URL.
+# Thin wrapper over _parse_db_url (D-10): propagates a non-zero return immediately, then strips
+# a single leading `${_P_USERINFO}@` prefix (found by the shared decomposition) right after the
+# scheme separator, so the password never hits the terminal. Every other byte -- port, path,
+# query string, multi-host list and its order -- is left untouched: reconstructing the URL from
+# the pieces _parse_db_url already found instead would drop the query string that matrix case 3
+# pins, so this removes the prefix rather than rebuilding. The userinfo value is double-quoted inside the parameter
+# expansion pattern so a credential containing glob-special characters (`*`, `?`, `[`) is matched
+# literally, not as a glob.
+sanitize_db_url() {
+  local url="$1"
+  local scheme_prefix after_scheme
+
+  _parse_db_url "${url}" || return 1
+
+  scheme_prefix="${url%%://*}://"
+  after_scheme="${url#*://}"
+  if [[ "${_P_HAS_USERINFO}" -eq 1 ]]; then
+    after_scheme="${after_scheme#"${_P_USERINFO}@"}"
+  fi
+  printf '%s' "${scheme_prefix}${after_scheme}"
+}
+
+# D-03: derive the target DB name from the connection URL — never hardcode it, and never echo
+# the raw URL with userinfo. Thin wrapper over _parse_db_url (D-10): propagates a non-zero
+# return immediately, then prints the shared decomposition's already-validated database name.
 derive_target_db() {
   local url="$1"
-  printf '%s' "${url}" | sed -E 's#.*/([^/?]+)(\?.*)?$#\1#'
+
+  _parse_db_url "${url}" || return 1
+  printf '%s' "${_P_DBNAME}"
 }
 
 # CALLER CONTRACT — read before calling confirm_target_db.

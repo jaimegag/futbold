@@ -79,12 +79,12 @@ Full detail: `.planning/milestones/v4.1-ROADMAP.md` · Audit: `.planning/milesto
   3. AR-01 is closed — a command substitution with a token interposed between `$(` and the guard call is caught, not just a bare re-inline.
   4. The enforcement route (bash 4+ `BASHPID` detection, `shfmt`/AST parsing, or an alternative) is chosen during the phase with recorded evidence, not pre-decided by this roadmap.
 
-**Plans**: 1/3 plans executed
+**Plans**: 2/3 plans executed
 
 Plans:
 
 - [x] 78-01-PLAN.md — Runtime sentinel closes AR-01: set in `confirm_target_db`, checked at the danger site in both importers, with dynamic + positive structural proofs (OPS-14)
-- [ ] 78-02-PLAN.md — One shared fail-closed URL decomposition fixes all four degenerate shapes; four pinned cases flipped as a cited before/after (OPS-13)
+- [x] 78-02-PLAN.md — One shared fail-closed URL decomposition fixes all four degenerate shapes; four pinned cases flipped as a cited before/after (OPS-13)
 - [ ] 78-03-PLAN.md — Operator-facing contract rewritten in `docs/DB-MIGRATION.md` plus the D-14 byte-identical integration gate (OPS-13, OPS-14)
 
 ### Phase 79: Cloud Identity De-hardcoding
@@ -160,7 +160,7 @@ Plans:
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 78 — Import Guard Hardening | 1/3 | In Progress|  |
+| 78 — Import Guard Hardening | 2/3 | In Progress|  |
 | 79 — Cloud Identity De-hardcoding | 0/TBD | Not started | - |
 | 80 — CI Test Coverage & Documentation | 0/TBD | Not started | - |
 | 81 — Backend Hygiene | 0/TBD | Not started | - |

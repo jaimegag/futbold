@@ -5,15 +5,15 @@ milestone_name: Debt Paydown, Ops Hardening & UX Fixes
 current_phase: 78
 current_phase_name: import-guard-hardening
 status: executing
-stopped_at: Completed 78-01-PLAN.md (runtime sentinel closing AR-01)
-last_updated: "2026-08-05T13:35:46.728Z"
+stopped_at: Completed 78-02-PLAN.md (shared fail-closed _parse_db_url decomposition, OPS-13)
+last_updated: "2026-08-05T13:54:54.183Z"
 last_activity: 2026-08-05
 last_activity_desc: Phase 78 execution started
 progress:
   total_phases: 6
   completed_phases: 0
   total_plans: 3
-  completed_plans: 1
+  completed_plans: 2
   percent: 0
 ---
 
@@ -31,11 +31,11 @@ See: .planning/PROJECT.md (updated 2026-08-03 after v4.1 milestone close)
 ## Current Position
 
 Phase: 78 (import-guard-hardening) — EXECUTING
-Plan: 2 of 3
+Plan: 3 of 3
 Status: Ready to execute
 Last activity: 2026-08-05 — Phase 78 execution started
 
-Progress: [███░░░░░░░] 33%
+Progress: [███████░░░] 67%
 
 ## Research Provenance
 
@@ -142,8 +142,8 @@ All seven todos below are now mapped to a v4.2 phase (table above); they remain 
 
 ## Session Continuity
 
-Last session: 2026-08-05T13:35:46.686Z
-Stopped at: Completed 78-01-PLAN.md (runtime sentinel closing AR-01)
+Last session: 2026-08-05T13:54:54.129Z
+Stopped at: Completed 78-02-PLAN.md (shared fail-closed _parse_db_url decomposition, OPS-13)
 6 phases (78–83), 14/14 requirements mapped, 0 orphans.
 Resume file: None
 
@@ -168,7 +168,9 @@ Resume file: None
 | Plan | Duration | Tasks | Files |
 |------|----------|-------|-------|
 | Phase 78 P01 | 25min | 3 tasks | 4 files |
+| Phase 78 P02 | 30min | 3 tasks | 2 files |
 
 ## Decisions
 
 - [Phase ?]: Sentinel assignments in confirm-target.sh are plain global (never local) per RESEARCH Pitfall 1; danger-site check duplicated in both importers, not centralized (D-09); T-78-06 caller-pre-sets-sentinel residual recorded as accepted, not closed
+- [Phase ?]: 78-02: _parse_db_url implemented as pure bash parameter expansion (zero sed invocations), copied verbatim from RESEARCH's empirically-verified body — eliminates BSD/GNU sed parity risk entirely

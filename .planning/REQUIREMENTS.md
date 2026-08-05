@@ -16,7 +16,7 @@ deliberately widen beyond their source todo — see the notes on OPS-14 and OPS-
 
 ### Import Guard Hardening
 
-- [ ] **OPS-13**: All four degenerate-URL shapes in `scripts/lib/confirm-target.sh` are fixed — the
+- [x] **OPS-13**: All four degenerate-URL shapes in `scripts/lib/confirm-target.sh` are fixed — the
       trailing-slash and no-path-segment userinfo leaks, the `?query`-slash derived-name hijack, and
       the unencoded-`/` password that defeats `sanitize_db_url` — so the operator is never shown a
       credential and is never asked to confirm a database name that differs from the one libpq will
@@ -170,7 +170,7 @@ Deferred, tracked, not in this roadmap.
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| OPS-13 | Phase 78 | Pending |
+| OPS-13 | Phase 78 | Complete |
 | OPS-14 | Phase 78 | Complete |
 | OPS-15 | Phase 79 | Pending |
 | OPS-16 | Phase 79 | Pending |

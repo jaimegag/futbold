@@ -694,10 +694,16 @@ sentinel unset — which is precisely the property the importer-side check depen
 scoped outside what OPS-13/OPS-14 require this phase to fix, but are flagged so a future phase
 doesn't rely on them without re-checking.
 
-## Open Questions
+## Open Questions (RESOLVED)
 
-1. **Should the shared decomposition's internal shape be bash parameter expansion (this
-   research's tested recommendation) or a `sed`-based rewrite?**
+> **All three resolved at planning, 2026-08-05** — decided by the Phase 78 plans, not left open.
+> Recorded inline below so a future retroactive audit does not have to re-derive that these closed.
+
+1. **[RESOLVED — parameter expansion]** **Should the shared decomposition's internal shape be bash
+   parameter expansion (this research's tested recommendation) or a `sed`-based rewrite?**
+   **Resolution:** parameter expansion, implemented in `78-02-PLAN.md` Task 2. The BSD/GNU parity
+   risk is therefore not taken at all, and Assumption A1 (untestable GNU sed constructs) becomes
+   moot rather than accepted.
    - What we know: parameter expansion was implemented and empirically verified against all 17
      currently-passing cases plus all 4 sanctioned flips plus 4 additional edge cases, with zero
      `sed` invocations and therefore zero BSD/GNU parity risk.
@@ -707,8 +713,12 @@ doesn't rely on them without re-checking.
      is chosen instead for review-familiarity reasons, budget time to verify the exact regex
      against GNU sed in CI (not just locally on BSD sed) before merging.
 
-2. **A `?host=` query-parameter override of the connection host is a theoretical residual beyond
-   this phase's four sanctioned shapes.**
+2. **[RESOLVED — out of scope, carried as documented residual]** **A `?host=` query-parameter
+   override of the connection host is a theoretical residual beyond this phase's four sanctioned
+   shapes.**
+   **Resolution:** confirmed out of scope. D-01–D-04 are the closed list. Carried forward as an
+   explicit residual in `78-02-PLAN.md`'s threat model and in the `docs/DB-MIGRATION.md` rewrite
+   (`78-03-PLAN.md`), so it is recorded rather than silently dropped.
    - What we know: PostgreSQL's own docs confirm query parameters can override hierarchical-part
      values, which would mean `sanitize_db_url`'s displayed host could, in a maximally-adversarial
      URL, differ from the host libpq actually connects to — even after this phase's fixes, since
@@ -721,8 +731,11 @@ doesn't rely on them without re-checking.
      closed list of shapes to fix); record as a candidate future todo if this project ever needs
      the guard to display the resolved *host* as well as the resolved dbname.
 
-3. **Should `confirm-target.test.sh`'s `[D-09]` "sed literal appears exactly once" assertions
-   (lines 422-425) be replaced or repointed?**
+3. **[RESOLVED — repointed to `PARSE_FN_LITERAL`]** **Should `confirm-target.test.sh`'s `[D-09]`
+   "sed literal appears exactly once" assertions (lines 422-425) be replaced or repointed?**
+   **Resolution:** repointed, not deleted — `SANITIZE_SED_LITERAL` / `DERIVE_SED_LITERAL` become
+   `PARSE_FN_LITERAL` in `78-02-PLAN.md` Task 1, preserving the "appears exactly once in the lib,
+   never inlined in either importer" property against the new canonical artifact.
    - What we know: these assertions are only meaningful if the implementation keeps using the
      current two `sed -E` literals; a parameter-expansion rewrite makes them fail for a reason
      unrelated to any regression (see Common Pitfalls, Pitfall 3).

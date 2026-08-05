@@ -2,9 +2,13 @@
 gsd_state_version: 1.0
 milestone: v4.2
 milestone_name: Debt Paydown, Ops Hardening & UX Fixes
+current_phase: 78
+current_phase_name: Import Guard Hardening
 status: planning
-last_updated: "2026-08-04T00:00:00.000Z"
+stopped_at: Phase 78 context gathered
+last_updated: "2026-08-05T04:31:49.104Z"
 last_activity: 2026-08-04
+last_activity_desc: v4.2 ROADMAP.md written; run `/gsd-plan-phase 78` next
 progress:
   total_phases: 6
   completed_phases: 0
@@ -78,13 +82,17 @@ All seven todos below are now mapped to a v4.2 phase (table above); they remain 
 
 - Stats/import table restyling (`AggregateStatsTable`, `TopPerformersTable`,
   `PositionBreakdownTable`, `ImportHistoryTable`, `ImportPreviewTable`) — TBL-F1/TBL-F2.
+
 - Match events entry-flow redesign (per-event dialog) — explicitly ruled out; the bulk-replace
   edit grid keeps working as-is.
+
 - `seed-demo.sh`'s `guard_url()` query-string rejection in the importer guard as a *behavior
   change* — Phase 78 fixes the same shape as a *bug fix* (OPS-13 absorbs former OPS-F1), so this
   entry is effectively closed by Phase 78, not deferred further.
+
 - Parameterized/enforced CI `--min-instances` mechanism (backend hardcoded `min-instances=1`) —
   RUN-F1.
+
 - Global `/matches` view rework (removal considered and declined in v3.5) — UX-F1.
 
 ## Open Gaps Carried Into v4.2
@@ -134,20 +142,23 @@ All seven todos below are now mapped to a v4.2 phase (table above); they remain 
 
 ## Session Continuity
 
-Last session: 2026-08-04
-Stopped at: v4.2 ROADMAP.md and STATE.md written; REQUIREMENTS.md traceability updated;
+Last session: 2026-08-05T04:31:49.041Z
+Stopped at: Phase 78 context gathered
 6 phases (78–83), 14/14 requirements mapped, 0 orphans.
-Resume file: None
+Resume file: .planning/phases/78-import-guard-hardening/78-CONTEXT.md
 
 ## Operator Next Steps
 
 - Review the roadmap draft (`.planning/ROADMAP.md` → v4.2 section) and approve or request changes.
 - Once approved, run `/gsd-plan-phase 78` to plan Import Guard Hardening — note Phase 78's AR-01
   enforcement route is a deliberate open decision to resolve during discuss/plan with evidence.
+
 - Phase 79 depends on Phase 78 (shared-file collision on `scripts/db-import-cloudsql.sh`) —
   plan/execute 78 before 79, or coordinate explicitly if run in parallel.
+
 - Phase 82 touches `frontend/` — the mandatory `lint && test && build` gate applies
   (`--no-file-parallelism` on the unit suite).
+
 - Phase 83 targets `~/.claude/gsd-core/`, outside this repo — no CI gate; verify by manual
   reproduction before and after.
 </content>

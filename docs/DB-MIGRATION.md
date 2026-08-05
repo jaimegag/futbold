@@ -121,50 +121,88 @@ any I/O — plus the interactive `confirm_target_db`, which derives the target, 
 and `exit 1`s from *inside the library* on a mismatch. There is deliberately no environment
 variable that bypasses it — a destructive-action guard should not ship with a bypass lever.
 
-**Calling convention.** `confirm_target_db` must be invoked as a bare statement, never inside a
-command substitution (`$( )`). A substitution swallows the prompt line, so the operator would see
-no indication of what to type; worse, nesting a substitution inside another command masks the
-guard's `exit 1` on mismatch behind the enclosing command's own exit code, so the guard **fails
-open** and a destructive `TRUNCATE … RESTART IDENTITY CASCADE` proceeds even though the operator
-typed the wrong name. `scripts/__tests__/confirm-target.test.sh` asserts this structurally in
-CI — it scans both importers for the fail-open call shape and fails the build if either adds one
-of the forms it covers. **Read that scope literally.** The check matches `$(` or a backtick
-followed by any whitespace — including a newline — then the call. It therefore catches
-`$(confirm_target_db`, `$( confirm_target_db`, the backtick form, and a line-wrapped `$(`, which
-between them are every shape a refactor produces by accident. It does **not** catch a
-non-whitespace token interposed between the paren and the call (e.g. a comment line inside the
-substitution).
+**Calling convention.** `confirm_target_db` must still be invoked as a bare statement, never inside
+a command substitution (`$( )`) — but as of v4.2 the guard no longer depends on catching every
+syntactic form of that mistake by pattern-matching the source text. On success, `confirm_target_db`
+sets a plain global sentinel, `CONFIRM_TARGET_DB_OK`, **in the caller's shell**, and each importer
+checks that sentinel immediately before its own destructive step — the last gate before
+`TRUNCATE … RESTART IDENTITY CASCADE`. A subshell's variable assignments never reach its parent
+shell, so wrapping the call in a command substitution, backticks, an explicit `( … )` subshell, a
+pipeline segment (either side), process substitution, or backgrounding it with `&` all leave the
+sentinel unset regardless of which of those forms was used — the importer then aborts at runtime
+with:
 
-That gap is a documented accepted risk — see `77-SECURITY.md` → AR-01. It is not reachable
-accidentally: turning it into an actual fail-open also requires suppressing `errexit` after the
-closing paren (`&& true`), without which the guard still aborts correctly. Three successively
-narrower versions of this check shipped and were each demonstrated evadable — a fixed-string
-match (CR-01), then a line-based regex (F-1), then the current flattened regex (F-2) — each
-proven by injecting the bypass into `db-import-railway.sh` and confirming the suite went red.
-Static text matching over free-form shell has no complete form; the durable protections are the
-CALLER CONTRACT block in `scripts/lib/confirm-target.sh` and the fact that `confirm_target_db`
-returns nothing on stdout, so there is no value to capture in the first place.
+```
+Aborted: the confirmation guard did not complete successfully in this shell.
+```
 
-The raw connection URL is never echoed by well-formed input. Three known degenerate-URL shapes
-are pre-existing behaviors — frozen unchanged by the extraction (not introduced by it) and tracked
-by a pending todo rather than fixed here:
+This replaces enumerating shell syntax with one runtime property that is true in every conforming
+call shape and false in every non-conforming one — no scanning of the call site's source text
+required. The prior static negative regex (matching a `$(`/backtick immediately before the call) is
+**retained alongside** this check, not replaced by it: it still catches the accidental
+literal-copy-paste case cheaply, and CI now also asserts the sentinel-check line is *present* in
+each importer and correctly *ordered* before the destructive step — so deleting the check or moving
+it after `TRUNCATE` fails the build too.
 
-- A URL with a **trailing slash** after the database name, or **no path segment** at all, makes
-  `derive_target_db` return a value that still carries the connection userinfo — so the guard's
-  prompt can print it to the terminal.
-- A `/` embedded inside a `?query` value can make the derived database name **diverge from the
-  database libpq will actually connect to** — the operator is asked to type a name that isn't the
-  real target.
+**The residual, stated plainly — not softened.** The sentinel does not stop a caller who
+deliberately assigns `CONFIRM_TARGET_DB_OK=1` in their own shell before calling either importer, and
+it does not defend against an edit to `scripts/lib/confirm-target.sh` itself, at which point the
+check can simply be deleted. Two narrowings apply, but neither closes this residual: the library
+clears any ambient exported value of the sentinel at source time, and CI asserts that neither
+importer ever assigns the sentinel itself. This is stated here, in the operator-facing doc, and not
+only in `77-SECURITY.md`, because three previous versions of this guard's enforcement (a
+fixed-string match, then a line-based regex, then a flattened regex) were each shipped as complete
+and each then demonstrated evadable (CR-01, F-1, F-2) — this document does not repeat that pattern
+by presenting the sentinel as airtight either.
 
-`sanitize_db_url` has a related, separate gap: a userinfo segment containing a raw, unencoded `/`
-is not fully stripped from the sanitized display line. All four shapes are pinned as `KNOWN
-LIMITATION` / `KNOWN BEHAVIOR` cases in `scripts/__tests__/confirm-target.test.sh`, so a future fix
-shows up as a deliberate expected-value change in that suite, not a silent drift.
+**Why a runtime sentinel over the two structural alternatives.** Bash 4+'s `BASHPID != $$` runtime
+subshell detection would close the same class at its source, but this box runs `bash 3.2.57` with
+no Homebrew bash installed — adopting it means a new runtime requirement plus shebang changes on
+every manual ops script that sources this guard. `shfmt`/AST parsing would let CI assert
+structurally over real shell syntax instead of text-matching the source, but `shfmt` is not
+installed, and adding it puts a binary dependency into the `test-scripts` job of both
+deploy-gating workflows — the same cost that got `shellcheck` rejected in Phase 77 (D-09). The
+runtime sentinel needs neither: it runs on the bash already installed here and adds nothing to
+CI's dependency surface.
 
 `db-import-cloudsql.sh`'s `Target DB:` line is now **derived**, not hardcoded: it prints
 `sanitize_db_url "${CLOUDSQL_DATABASE_URL}"` instead of the previous hardcoded
 `${SQL_DATABASE} @ 127.0.0.1`, which could disagree with the database actually being truncated.
 This is the one sanctioned behavior change the guard extraction made.
+
+**Degenerate connection URLs — what the guard does now for each shape.** Four shapes below were
+previously documented in this file as known limitations. **Closed in v4.2 (OPS-13).** The
+before/after for each is pinned as a deliberate, reviewable expected-value change in
+`scripts/__tests__/confirm-target.test.sh`'s `[D-12]` sanction block — same case numbers, same
+input variables, only the expected value and label moved — so this is not a bugfix with no history:
+
+- **Trailing slash after the database name** (`…/futbold/`) — derives the correct database name,
+  `futbold`, exactly as a URL with no trailing slash would. No credential reaches the terminal.
+- **No path segment at all** (`…host:5432`, no `/dbname`) — the guard now refuses to guess and
+  aborts with:
+  ```
+  Aborted: connection URL has no database name; add /<dbname> before the '?' (if any).
+  ```
+- **A `/` embedded inside a `?query` value** (e.g. `?host=evil.example.com/x`) — the query string
+  is stripped before the path is read, so the derived name no longer diverges from the database
+  libpq actually connects to; it derives `futbold` correctly, the same as any other well-formed URL.
+  This was the sharpest of the four: a confirmed "yes" against a name that was not the real target.
+- **A raw, unencoded `/` in the password** — the userinfo boundary can no longer be trusted once
+  this appears, so the guard refuses to guess and aborts with:
+  ```
+  Aborted: connection URL's password contains a raw, unencoded '/' — percent-encode it (%2F) and retry.
+  ```
+  A percent-encoded slash (`%2F`) in the password is unaffected and continues to derive correctly.
+
+The same shared decomposition (`_parse_db_url`) also closes one shape that was never itself part of
+the four limitations above — a connection URL missing its scheme entirely — which was not
+previously reachable behavior and is new coverage, not a fifth closed limitation. It aborts with:
+
+```
+Aborted: connection URL is missing a scheme (expected e.g. postgresql://...).
+```
+
+No abort message above ever echoes the raw input URL or the credential it may contain (D-05).
 
 ---
 
@@ -180,12 +218,21 @@ This is the one sanctioned behavior change the guard extraction made.
    yields the same end state), that the type-to-confirm guard aborts **before** the destructive
    `TRUNCATE` — proven by the pre-existing rows still being present afterward, not by exit code
    alone — and that a single dump loads cleanly into a second, differently-named database.
-2. `scripts/lib/confirm-target.sh`'s two pure derivations (`sanitize_db_url`, `derive_target_db`)
-   and its typed-name comparison (`confirm_target_db`), plus `db-import-cloudsql.sh`'s four
-   pre-proxy rejection branches (missing/empty `CLOUDSQL_DATABASE_URL`, missing positional arg,
-   nonexistent SQL file), are directly exercised by `scripts/__tests__/confirm-target.test.sh` —
-   77 assertions, DB-free, with no stubbed `cloud-sql-proxy` or `psql` on `PATH`. It runs in the
-   `test-scripts` job of both `.github/workflows/ci-cloudrun.yml` and `.github/workflows/ci-railway.yml`.
+2. `scripts/lib/confirm-target.sh`'s shared URL decomposition (`_parse_db_url`, consumed by both
+   `sanitize_db_url` and `derive_target_db`) and its typed-name comparison (`confirm_target_db`),
+   plus `db-import-cloudsql.sh`'s four pre-proxy rejection branches (missing/empty
+   `CLOUDSQL_DATABASE_URL`, missing positional arg, nonexistent SQL file), are directly exercised
+   by `scripts/__tests__/confirm-target.test.sh` — **105 assertions**, DB-free, with no stubbed
+   `cloud-sql-proxy` or `psql` on `PATH`. Two proof classes were added in v4.2 on top of the
+   77-assertion v4.1 baseline: a **dynamic end-to-end proof** that a subshell-wrapped call to
+   `confirm_target_db` — including the exact shape Finding F-2 exploited — leaves
+   `CONFIRM_TARGET_DB_OK` unset and each importer aborts before `TRUNCATE`, run against a
+   *matching* typed name so the failure is attributable to the subshell boundary alone; and a
+   **static positive presence-and-ordering assertion** (layered beside the pre-existing negative
+   anti-re-inlining regex, not replacing it) that the sentinel check is present in each importer
+   and appears before the destructive step, itself proven with a synthetic-body teeth proof
+   against four bodies (correct, dropped, reordered, reformatted). It runs in the `test-scripts`
+   job of both `.github/workflows/ci-cloudrun.yml` and `.github/workflows/ci-railway.yml`.
 
 **Covered indirectly**
 
@@ -212,33 +259,29 @@ considered and rejected (decision D-05), for two reasons:
 - It changes a destructive script's prompt ordering. The table list comes from a query that needs
   the proxy, so an operator would be asked to type the database name *before* ever seeing which
   tables are about to be truncated.
-- Railway cannot follow. Its prompt order is asserted by the 67-assertion integration suite, which
+- Railway cannot follow. Its prompt order is asserted by the 70-assertion integration suite, which
   must pass unmodified, so cloudsql would end up permanently out of step with it.
 
 **Known limits — what passing tests do NOT prove**
 
-Green suites do not mean the guard is airtight. Three limits are known, accepted, and tracked; if
-you are about to run a destructive import, these are the ones to have in mind.
+Green suites do not mean the guard is airtight. One limit is known, accepted, and tracked; if you
+are about to run a destructive import, this is the one to have in mind. Two others that were
+listed here through v4.1 — degenerate connection URLs printing a password, and `sanitize_db_url`
+not stripping a userinfo containing a raw `/` — were closed in v4.2 (OPS-13); see Degenerate
+connection URLs above for what the guard does now for each.
 
-1. **Degenerate connection URLs can print your password.** `derive_target_db` returns the whole
-   URL — userinfo included — when the URL ends in a slash (`…/futbold/`) or has no path segment
-   (`…host:5432`). The guard then prints that string in its prompt. A `?host=` query containing a
-   slash is worse: the derived name diverges from the database libpq actually connects to, so the
-   name you are asked to type is not the name being truncated. All three are pre-existing, frozen
-   byte-identical by the extraction, pinned as `KNOWN LIMITATION` cases in `confirm-target.test.sh`
-   so they cannot drift silently. Tracked in
-   `.planning/todos/pending/2026-08-02-importer-url-derivation-degenerate-shapes.md`.
-   **Practical guard: use a well-formed URL with an explicit database name and no trailing slash.**
-2. **`sanitize_db_url` does not strip a userinfo containing a raw `/`.** Such a password is invalid
-   unencoded in a URL and must be percent-encoded, which the sanitizer handles correctly — but the
-   raw form would reach the terminal.
-3. **The anti-fail-open CI check is not exhaustive.** It catches every shape a refactor produces by
-   accident, but not a non-whitespace token interposed between `$(` and the call. Accepted risk
-   **AR-01**, recorded in `.planning/phases/77-db-import-guard-extraction/77-SECURITY.md` with the
-   full caught/not-caught table and the alternatives that were priced out. Not reachable by
-   accident — an actual fail-open also needs `errexit` suppressed after the closing paren. The
-   durable protections are the CALLER CONTRACT block in `scripts/lib/confirm-target.sh` and the
-   fact that `confirm_target_db` returns nothing on stdout, so there is no value to capture.
+1. **A caller can deliberately defeat the runtime sentinel, or the library can be edited.**
+   `CONFIRM_TARGET_DB_OK` stops every accidental subshell-wrapping shape — including the exact
+   shape Finding F-2 exploited — but not a caller who assigns `CONFIRM_TARGET_DB_OK=1` in their own
+   shell before calling an importer, and not an edit to `scripts/lib/confirm-target.sh` itself, at
+   which point the check can simply be deleted. Two narrowings apply but do not close this: the
+   library clears any ambient exported value of the sentinel at source time, and CI asserts neither
+   importer ever assigns the sentinel itself. This supersedes the earlier, narrower framing of
+   accepted risk **AR-01** as a static-regex detection gap — recorded in full, with the
+   caught/not-caught table and the alternatives priced out, in
+   `.planning/milestones/v4.1-phases/77-db-import-guard-extraction/77-SECURITY.md`. The durable
+   protections remain the CALLER CONTRACT block in `scripts/lib/confirm-target.sh` and the fact
+   that `confirm_target_db` returns nothing on stdout, so there is no value to capture.
 
 Run the automated suites locally with:
 

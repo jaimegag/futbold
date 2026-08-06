@@ -203,15 +203,31 @@ Aborted: connection URL is missing a scheme (expected e.g. postgresql://...).
 ```
 
 **A fifth shape, found only during code review of this same change (never one of the four shipped
-limitations above), was also closed:** an unencoded `@` occurring in the query string or in the
-database-name path segment (e.g. `?application_name=foo@bar`, or `/db@name`) was, for a short
-window within v4.2 itself, mistaken for the userinfo/host boundary — because the boundary was
-briefly computed against the wrong intermediate string — tripping a false-positive "raw slash in
-password" abort even though the real password had no slash problem. The userinfo/host split is now
-correctly bounded to the last `@` before the first `?` or `#`, matching the rule this section has
-always claimed, so an `@` anywhere after that point no longer hijacks the split; `derive_target_db`
-now returns the correct database name for it, and `confirm-target.test.sh`'s golden matrix has a
-dedicated case proving it (see [Test Coverage](#test-coverage)).
+limitations above), was also closed:** an unencoded `@` occurring in the **query string** (e.g.
+`?application_name=foo@bar`) was, for a short window within v4.2 itself, mistaken for the
+userinfo/host boundary — because the boundary was briefly computed against the wrong intermediate
+string — tripping a false-positive "raw slash in password" abort even though the real password had
+no slash problem. The userinfo/host split is now correctly bounded to the last `@` before the first
+`?` or `#`, matching the rule this section has always claimed, so an `@` anywhere after the query
+delimiter no longer hijacks the split; `derive_target_db` now returns the correct database name for
+it, and `confirm-target.test.sh`'s golden matrix has a dedicated case proving it (see
+[Test Coverage](#test-coverage)).
+
+**KNOWN LIMITATION (open as of v4.2):** that fix does **not** cover an unencoded `@` inside the
+**database-name path segment** with no query string after it — e.g.
+`postgresql://host.example.com:5432/db@name`. The "last `@` before the first `?` or `#`" rule is
+satisfied by that `@` itself, so the split still lands in the wrong place and the same misleading
+abort fires:
+
+```
+Aborted: connection URL's password contains a raw, unencoded '/' — percent-encode it (%2F) and retry.
+```
+
+This **fails closed** — no credential is echoed, no database name is guessed, and no `TRUNCATE`
+can reach the wrong target — so the safety posture is intact; the cost is a confusing diagnostic
+for a legal-but-unusual database name. Closing it properly means deciding whether to reject `@` in
+a database name outright or to split on the last `@` before the path's first `/`, which is a
+behavior decision rather than a patch. Percent-encode the `@` as `%40` to work around it today.
 
 No abort message above ever echoes the raw input URL or the credential it may contain (D-05).
 
@@ -233,7 +249,7 @@ No abort message above ever echoes the raw input URL or the credential it may co
    `sanitize_db_url` and `derive_target_db`) and its typed-name comparison (`confirm_target_db`),
    plus `db-import-cloudsql.sh`'s four pre-proxy rejection branches (missing/empty
    `CLOUDSQL_DATABASE_URL`, missing positional arg, nonexistent SQL file), are directly exercised
-   by `scripts/__tests__/confirm-target.test.sh` — **105 assertions**, DB-free, with no stubbed
+   by `scripts/__tests__/confirm-target.test.sh` — **107 assertions**, DB-free, with no stubbed
    `cloud-sql-proxy` or `psql` on `PATH`. Two proof classes were added in v4.2 on top of the
    77-assertion v4.1 baseline: a **dynamic end-to-end proof** that a subshell-wrapped call to
    `confirm_target_db` — including the exact shape Finding F-2 exploited — leaves

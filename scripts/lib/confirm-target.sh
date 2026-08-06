@@ -51,7 +51,7 @@ _parse_db_url() {
   _P_USERINFO=""; _P_DBNAME=""; _P_HAS_USERINFO=0
 
   case "${url}" in
-    [a-zA-Z]*://*) ;;
+    [a-zA-Z][a-zA-Z0-9+.-]*://*) ;;
     *)
       echo "Aborted: connection URL is missing a scheme (expected e.g. postgresql://...)." >&2
       return 1

@@ -62,10 +62,10 @@ _parse_db_url() {
   before_frag="${rest%%#*}"
   before_query="${before_frag%%\?*}"
 
-  case "${before_frag}" in
+  case "${before_query}" in
     *@*)
       _P_HAS_USERINFO=1
-      userinfo="${before_frag%@*}"          # last '@' before ?/# -- see Pattern 1, point 1
+      userinfo="${before_query%@*}"          # last '@' before ?/# -- see Pattern 1, point 1
       case "${userinfo}" in
         */*)
           # D-04: a raw, unencoded '/' inside what we believe is the userinfo means the

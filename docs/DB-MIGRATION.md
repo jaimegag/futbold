@@ -202,6 +202,17 @@ previously reachable behavior and is new coverage, not a fifth closed limitation
 Aborted: connection URL is missing a scheme (expected e.g. postgresql://...).
 ```
 
+**A fifth shape, found only during code review of this same change (never one of the four shipped
+limitations above), was also closed:** an unencoded `@` occurring in the query string or in the
+database-name path segment (e.g. `?application_name=foo@bar`, or `/db@name`) was, for a short
+window within v4.2 itself, mistaken for the userinfo/host boundary — because the boundary was
+briefly computed against the wrong intermediate string — tripping a false-positive "raw slash in
+password" abort even though the real password had no slash problem. The userinfo/host split is now
+correctly bounded to the last `@` before the first `?` or `#`, matching the rule this section has
+always claimed, so an `@` anywhere after that point no longer hijacks the split; `derive_target_db`
+now returns the correct database name for it, and `confirm-target.test.sh`'s golden matrix has a
+dedicated case proving it (see [Test Coverage](#test-coverage)).
+
 No abort message above ever echoes the raw input URL or the credential it may contain (D-05).
 
 ---

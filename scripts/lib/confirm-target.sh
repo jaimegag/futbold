@@ -46,9 +46,9 @@ CONFIRM_TARGET_DB_OK=""
 # matching, which behaves identically no matter what's on PATH, since nothing external runs.
 _parse_db_url() {
   local url="$1"
-  local rest before_frag before_query userinfo hostlist_and_path hostlist path trimmed dbname
+  local rest before_frag before_query userinfo hostlist_and_path path trimmed dbname
 
-  _P_OK=0; _P_USERINFO=""; _P_HOSTLIST=""; _P_DBNAME=""; _P_HAS_USERINFO=0
+  _P_USERINFO=""; _P_DBNAME=""; _P_HAS_USERINFO=0
 
   case "${url}" in
     [a-zA-Z]*://*) ;;
@@ -84,11 +84,9 @@ _parse_db_url() {
 
   case "${hostlist_and_path}" in
     */*)
-      hostlist="${hostlist_and_path%%/*}"
       path="${hostlist_and_path#*/}"
       ;;
     *)
-      hostlist="${hostlist_and_path}"
       path=""
       ;;
   esac
@@ -101,7 +99,7 @@ _parse_db_url() {
   fi
   dbname="${trimmed##*/}"                     # last path segment, after query already stripped (D-03)
 
-  _P_USERINFO="${userinfo}"; _P_HOSTLIST="${hostlist}"; _P_DBNAME="${dbname}"
+  _P_USERINFO="${userinfo}"; _P_DBNAME="${dbname}"
   return 0
 }
 

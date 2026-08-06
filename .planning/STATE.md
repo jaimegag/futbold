@@ -4,17 +4,17 @@ milestone: v4.2
 milestone_name: Debt Paydown, Ops Hardening & UX Fixes
 current_phase: 78
 current_phase_name: import-guard-hardening
-status: executing
-stopped_at: Completed 78-02-PLAN.md (shared fail-closed _parse_db_url decomposition, OPS-13)
-last_updated: "2026-08-05T13:54:54.183Z"
+status: verifying
+stopped_at: Completed 78-03-PLAN.md (operator-facing doc rewrite + D-14 gate); Phase 78 all 3 plans complete, ready for phase-level verification
+last_updated: "2026-08-06T02:38:24.573Z"
 last_activity: 2026-08-05
 last_activity_desc: Phase 78 execution started
 progress:
   total_phases: 6
-  completed_phases: 0
+  completed_phases: 1
   total_plans: 3
-  completed_plans: 2
-  percent: 0
+  completed_plans: 3
+  percent: 17
 ---
 
 # Project State: Futbold
@@ -32,10 +32,10 @@ See: .planning/PROJECT.md (updated 2026-08-03 after v4.1 milestone close)
 
 Phase: 78 (import-guard-hardening) — EXECUTING
 Plan: 3 of 3
-Status: Ready to execute
+Status: Phase complete — ready for verification
 Last activity: 2026-08-05 — Phase 78 execution started
 
-Progress: [███████░░░] 67%
+Progress: [██████████] 100%
 
 ## Research Provenance
 
@@ -142,8 +142,8 @@ All seven todos below are now mapped to a v4.2 phase (table above); they remain 
 
 ## Session Continuity
 
-Last session: 2026-08-05T13:54:54.129Z
-Stopped at: Completed 78-02-PLAN.md (shared fail-closed _parse_db_url decomposition, OPS-13)
+Last session: 2026-08-06T02:38:24.563Z
+Stopped at: Completed 78-03-PLAN.md (operator-facing doc rewrite + D-14 gate); Phase 78 all 3 plans complete, ready for phase-level verification
 6 phases (78–83), 14/14 requirements mapped, 0 orphans.
 Resume file: None
 
@@ -169,8 +169,11 @@ Resume file: None
 |------|----------|-------|-------|
 | Phase 78 P01 | 25min | 3 tasks | 4 files |
 | Phase 78 P02 | 30min | 3 tasks | 2 files |
+| Phase 78 P03 | ~20min | 3 tasks | 1 files |
 
 ## Decisions
 
 - [Phase ?]: Sentinel assignments in confirm-target.sh are plain global (never local) per RESEARCH Pitfall 1; danger-site check duplicated in both importers, not centralized (D-09); T-78-06 caller-pre-sets-sentinel residual recorded as accepted, not closed
 - [Phase ?]: 78-02: _parse_db_url implemented as pure bash parameter expansion (zero sed invocations), copied verbatim from RESEARCH's empirically-verified body — eliminates BSD/GNU sed parity risk entirely
+- [Phase ?]: 78-03: Residual sentinel/library-edit limitation stated plainly in docs/DB-MIGRATION.md itself (not only 77-SECURITY.md); AR-01 enforcement-route decision (runtime sentinel over BASHPID/shfmt) recorded operator-facing per ROADMAP criterion 4
+- [Phase ?]: 78-03: Two stale cross-references (67-assertion count, pre-archival 77-SECURITY.md path) fixed as in-scope accuracy corrections while rewriting the same Test Coverage section for D-13

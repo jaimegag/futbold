@@ -653,8 +653,19 @@ assert_grep "lib: contains the abort message" \
 # check even though the guard was called correctly, while every existing security assertion
 # still passes. Invisible to a reviewer checking only for the F-2 subshell-wrap threat; this
 # assertion is the permanent, static half (Task 1's dynamic bare-statement case is the other).
+#
+# IN-04: anchored to the START of the line (after only leading whitespace) so this can only match
+# a genuine `local ... CONFIRM_TARGET_DB_OK` declaration statement, never inline comment prose
+# that happens to mention both words -- this file's own annotations on the two real assignments
+# below (`CONFIRM_TARGET_DB_OK="" # defensive reset -- not \`local\`, ...` and
+# `CONFIRM_TARGET_DB_OK=1 # NOT \`local\` -- ...`) currently pass only because "local" happens to
+# follow CONFIRM_TARGET_DB_OK in each trailing comment; an unanchored regex would flip to a false
+# FAIL the moment either comment were harmlessly reworded to put "local" first, since a trailing
+# (non-full-line) comment isn't stripped by the `grep -v '^[[:space:]]*#'` pass above. Anchoring to
+# `^[[:space:]]*local\b` means neither line matches regardless of comment wording, because both
+# start with `CONFIRM_TARGET_DB_OK=`, not `local`.
 assert_not_grep_re_code "lib: sentinel assignment is never local-scoped (RESEARCH Pitfall 1 / not scoped)" \
-  '\blocal\b[^=]*CONFIRM_TARGET_DB_OK' "${SUBJECT_LIB}"
+  '^[[:space:]]*local\b[^=]*\bCONFIRM_TARGET_DB_OK\b' "${SUBJECT_LIB}"
 
 # D-11: a destructive-action guard ships with no bypass lever — none of these tokens may appear
 # anywhere in the library.

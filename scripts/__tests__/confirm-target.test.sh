@@ -257,6 +257,19 @@ assert_eq "unencoded '@' in password: sanitize_db_url still strips the userinfo"
   "postgresql://db.example.com:5432/futbold" \
   "$(sanitize_db_url "${AT_IN_PW_URL}")"
 
+# WR-01/IN-03: an unencoded '@' occurring in the query string -- AFTER the true userinfo/host
+# boundary -- must NOT be mistaken for that boundary. The rule (78-02-PLAN.md line 30) is "the
+# userinfo/host split takes the last '@' before the first '?' or '#'"; this case puts an '@'
+# after the '?', proving the split is bounded to before_query (which strips the query too) and
+# not merely before_frag (which only strips the fragment) -- WR-01's regression.
+QUERY_AT_URL="postgresql://${SYN_USER}:${SYN_PW}@db.example.com:5432/futbold?application_name=foo@bar"
+assert_eq "'@' in query string: derive_target_db does not hijack the userinfo/host split" \
+  "futbold" \
+  "$(derive_target_db "${QUERY_AT_URL}")"
+assert_eq "'@' in query string: sanitize_db_url still strips just the real userinfo" \
+  "postgresql://db.example.com:5432/futbold?application_name=foo@bar" \
+  "$(sanitize_db_url "${QUERY_AT_URL}")"
+
 # A path segment that is byte-equal to the username -- proves the two are never merged or
 # confused; the derived name is the path segment, which happens to equal the username here.
 USER_EQ_DB_URL="postgresql://${SYN_USER}:${SYN_PW}@db.example.com:5432/${SYN_USER}"

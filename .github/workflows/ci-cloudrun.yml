@@ -68,14 +68,14 @@ jobs:
       id-token: write
 
     env:
-      PROJECT_ID: example-project-000000
-      REGION: us-central1
-      REPO: us-central1-docker.pkg.dev/example-project-000000/futbold
-      BACKEND_SERVICE: futbold-backend
-      FRONTEND_SERVICE: futbold-frontend
-      RUNTIME_SA: futbold-runtime@example-project-000000.iam.gserviceaccount.com
-      SQL_INSTANCE_CONN: example-project-000000:us-central1:futbold-db
-      VITE_API_URL: https://api.riverbendfc.futbold.example-project-000000.co
+      PROJECT_ID: ${{ secrets.GCP_PROJECT_ID }}
+      REGION: ${{ vars.GCP_REGION }}
+      REPO: ${{ vars.GCP_REGION }}-docker.pkg.dev/${{ secrets.GCP_PROJECT_ID }}/${{ vars.GCP_AR_REPO_NAME }}
+      BACKEND_SERVICE: ${{ vars.GCP_BACKEND_SERVICE }}
+      FRONTEND_SERVICE: ${{ vars.GCP_FRONTEND_SERVICE }}
+      RUNTIME_SA: ${{ secrets.GCP_RUNTIME_SA }}
+      SQL_INSTANCE_CONN: ${{ secrets.GCP_SQL_INSTANCE_CONN }}
+      VITE_API_URL: ${{ vars.VITE_API_URL }}
 
     steps:
       - uses: actions/checkout@v5
@@ -84,13 +84,13 @@ jobs:
         uses: google-github-actions/auth@v3
         with:
           workload_identity_provider: 'projects/${{ secrets.GCP_PROJECT_NUMBER }}/locations/global/workloadIdentityPools/github-pool/providers/github-provider'
-          service_account: 'futbold-deployer@example-project-000000.iam.gserviceaccount.com'
+          service_account: ${{ secrets.GCP_DEPLOYER_SA }}
 
       - name: Set up Cloud SDK
         uses: google-github-actions/setup-gcloud@v3
 
       - name: Configure Docker for Artifact Registry
-        run: gcloud auth configure-docker us-central1-docker.pkg.dev --quiet
+        run: gcloud auth configure-docker ${{ env.REGION }}-docker.pkg.dev --quiet
 
       - name: Build backend image
         run: |
@@ -121,7 +121,7 @@ jobs:
             --region=${{ env.REGION }} \
             --platform=managed \
             --service-account=${{ env.RUNTIME_SA }} \
-            --set-cloudsql-instances=example-project-000000:us-central1:futbold-db \
+            --set-cloudsql-instances=${{ env.SQL_INSTANCE_CONN }} \
             --set-secrets="DATABASE_JDBC_URL=DATABASE_JDBC_URL:1,ALLOWED_ORIGIN=ALLOWED_ORIGIN:latest,MANAGER_USERNAME=MANAGER_USERNAME:latest,MANAGER_PASSWORD=MANAGER_PASSWORD:latest,VIEWER_USERNAME=VIEWER_USERNAME:latest,VIEWER_PASSWORD=VIEWER_PASSWORD:latest,R2_ACCOUNT_ID=R2_ACCOUNT_ID:latest,R2_ACCESS_KEY_ID=R2_ACCESS_KEY_ID:latest,R2_SECRET_ACCESS_KEY=R2_SECRET_ACCESS_KEY:latest,R2_BUCKET_NAME=R2_BUCKET_NAME:latest,R2_PUBLIC_URL=R2_PUBLIC_URL:latest" \
             --set-env-vars=SPRING_PROFILES_ACTIVE=prod \
             --min-instances=1 \

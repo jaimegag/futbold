@@ -77,15 +77,59 @@ Plus 12 further occurrences of hostnames (`riverbendfc…`) and the two service 
   service names, and the SQL instance — before it takes any mutating action. This is the
   mitigation that makes D-03 acceptable; it is not optional.
 
-- **D-05:** CI extends the split the workflow **already uses**: `secrets.*` for identity —
-  project id, project number (already `secrets.GCP_PROJECT_NUMBER`), and both service account
-  addresses; `vars.*` for shape — region, service names, hostnames, Artifact Registry path.
-  Rationale: `vars.VITE_TEAM_NAME` / `VITE_TEAM_LOGO_URL` / `VITE_CARD_TEMPLATE_URL` already
-  establish `vars.*` for public values, and `GCP_PROJECT_NUMBER` is already a secret. This also
-  resolves an existing self-contradiction: the project number is a masked secret in CI while
-  sitting in plaintext in `docs/CLOUD-RUN-SETUP.md`.
+- **D-05:** CI extends the split the workflow **already uses**: `secrets.*` for identity,
+  `vars.*` for shape. Rationale: `vars.VITE_TEAM_NAME` / `VITE_TEAM_LOGO_URL` /
+  `VITE_CARD_TEMPLATE_URL` already establish `vars.*` for public values, and
+  `GCP_PROJECT_NUMBER` is already a secret. This also resolves an existing self-contradiction:
+  the project number is a masked secret in CI while sitting in plaintext in
+  `docs/CLOUD-RUN-SETUP.md`.
+
+  **Governing principle (added by the amendment below):** no value stored in `vars.*` may embed
+  a value stored in `secrets.*`. Where a composite value would embed an identity value, store the
+  bare component as a variable and **derive** the composite at use time — which is also what D-06
+  asks for. This is what decides the two cases the original wording got wrong.
+
+  **The binding name list.** Plan 79-04's `<naming_contract>` block is the authority; 79-05
+  documents and creates exactly these:
+
+  | `secrets.*` — identity | Holds |
+  |---|---|
+  | `GCP_PROJECT_ID` | GCP project id |
+  | `GCP_PROJECT_NUMBER` | *already exists*, consumed at `ci-cloudrun.yml:86`, unchanged |
+  | `GCP_RUNTIME_SA` | full runtime service account address |
+  | `GCP_DEPLOYER_SA` | full deployer service account address |
+  | `GCP_SQL_INSTANCE_CONN` | `project:region:instance` |
+
+  | `vars.*` — shape | Holds |
+  |---|---|
+  | `GCP_REGION` | deploy region |
+  | `GCP_BACKEND_SERVICE` | backend Cloud Run service name |
+  | `GCP_FRONTEND_SERVICE` | frontend Cloud Run service name |
+  | `GCP_AR_REPO_NAME` | Artifact Registry repository **name only** — path derived |
+  | `VITE_API_URL` | backend origin baked into the frontend bundle |
+  | `VITE_TEAM_NAME`, `VITE_TEAM_LOGO_URL`, `VITE_CARD_TEMPLATE_URL` | *already exist*, unchanged |
+
   — **Reversibility:** costly — undoing means re-creating repo variables/secrets in GitHub
   settings, which is manual and outside the repo.
+
+  > **AMENDED 2026-08-07, by operator direction, after plan-checker review.**
+  >
+  > The original wording assigned "hostnames, Artifact Registry path" to `vars.*` and listed only
+  > the project id, project number and service accounts as secrets. That was **self-contradictory**:
+  > the Artifact Registry path embeds the project id, so a literal reading would have republished
+  > as a public variable the very identity value the same decision moved into a secret. The Cloud
+  > SQL instance connection name has the same problem and was not enumerated at all, even though
+  > D-02 names it as required identity.
+  >
+  > The planner surfaced this rather than implementing it silently; the plan-checker flagged the
+  > resolution as a reinterpretation of locked text and escalated. Amended here so the locked
+  > decision and plan 79-04 agree outright, instead of diverging with a footnote.
+  >
+  > **Two changes:** `GCP_AR_REPO_NAME` holds the bare repository name (path derived at use time)
+  > rather than the full path; `GCP_SQL_INSTANCE_CONN` is a secret, not a variable. Hostnames stay
+  > in `vars.*` as originally written — see AR-79-01, which records that the project id is
+  > recoverable from the public hostname regardless, making this split configuration hygiene
+  > rather than confidentiality.
 
 ### Documentation
 

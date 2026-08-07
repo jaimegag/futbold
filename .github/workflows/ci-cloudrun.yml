@@ -80,6 +80,41 @@ jobs:
     steps:
       - uses: actions/checkout@v5
 
+      - name: Verify required repository configuration
+        env:
+          CHECK_GCP_PROJECT_ID: ${{ secrets.GCP_PROJECT_ID }}
+          CHECK_GCP_PROJECT_NUMBER: ${{ secrets.GCP_PROJECT_NUMBER }}
+          CHECK_GCP_RUNTIME_SA: ${{ secrets.GCP_RUNTIME_SA }}
+          CHECK_GCP_DEPLOYER_SA: ${{ secrets.GCP_DEPLOYER_SA }}
+          CHECK_GCP_SQL_INSTANCE_CONN: ${{ secrets.GCP_SQL_INSTANCE_CONN }}
+          CHECK_GCP_REGION: ${{ vars.GCP_REGION }}
+          CHECK_GCP_BACKEND_SERVICE: ${{ vars.GCP_BACKEND_SERVICE }}
+          CHECK_GCP_FRONTEND_SERVICE: ${{ vars.GCP_FRONTEND_SERVICE }}
+          CHECK_GCP_AR_REPO_NAME: ${{ vars.GCP_AR_REPO_NAME }}
+          CHECK_VITE_API_URL: ${{ vars.VITE_API_URL }}
+          CHECK_VITE_TEAM_NAME: ${{ vars.VITE_TEAM_NAME }}
+          CHECK_VITE_TEAM_LOGO_URL: ${{ vars.VITE_TEAM_LOGO_URL }}
+        run: |
+          missing=()
+          [ -z "${CHECK_GCP_PROJECT_ID}" ] && missing+=("GCP_PROJECT_ID (secret)")
+          [ -z "${CHECK_GCP_PROJECT_NUMBER}" ] && missing+=("GCP_PROJECT_NUMBER (secret)")
+          [ -z "${CHECK_GCP_RUNTIME_SA}" ] && missing+=("GCP_RUNTIME_SA (secret)")
+          [ -z "${CHECK_GCP_DEPLOYER_SA}" ] && missing+=("GCP_DEPLOYER_SA (secret)")
+          [ -z "${CHECK_GCP_SQL_INSTANCE_CONN}" ] && missing+=("GCP_SQL_INSTANCE_CONN (secret)")
+          [ -z "${CHECK_GCP_REGION}" ] && missing+=("GCP_REGION (variable)")
+          [ -z "${CHECK_GCP_BACKEND_SERVICE}" ] && missing+=("GCP_BACKEND_SERVICE (variable)")
+          [ -z "${CHECK_GCP_FRONTEND_SERVICE}" ] && missing+=("GCP_FRONTEND_SERVICE (variable)")
+          [ -z "${CHECK_GCP_AR_REPO_NAME}" ] && missing+=("GCP_AR_REPO_NAME (variable)")
+          [ -z "${CHECK_VITE_API_URL}" ] && missing+=("VITE_API_URL (variable)")
+          [ -z "${CHECK_VITE_TEAM_NAME}" ] && missing+=("VITE_TEAM_NAME (variable)")
+          [ -z "${CHECK_VITE_TEAM_LOGO_URL}" ] && missing+=("VITE_TEAM_LOGO_URL (variable)")
+          if [ "${#missing[@]}" -gt 0 ]; then
+            echo "Missing required repository configuration (secrets/variables):"
+            printf '  - %s\n' "${missing[@]}"
+            exit 1
+          fi
+          echo "All required repository configuration present."
+
       - name: Authenticate to GCP
         uses: google-github-actions/auth@v3
         with:

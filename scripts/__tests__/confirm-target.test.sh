@@ -288,6 +288,74 @@ assert_eq "%2F in password: sanitize_db_url still strips the userinfo" \
   "postgresql://db.example.com:5432/futbold" \
   "$(sanitize_db_url "${PCT_SLASH_DERIVE_URL}")"
 
+# ── AR-78-05 / D-09: unencoded '@' in the database-name path segment ────────────
+# Previously, a URL whose database-name path segment contained an unencoded '@' (with no query
+# string after it) fell through the D-04 raw-slash-in-password branch above and produced a
+# misleading message describing a password problem that did not exist -- there was no password at
+# all in the bare-shape case. These are ADDED cases (not moved expected values): the [D-12]
+# sanction-block convention above does not apply to them. This commit lands with the suite RED at
+# exactly these assertions plus the discriminator pin below; scripts/lib/confirm-target.sh's
+# _parse_db_url (Task 1's edit) is what turns them green. The documented userinfo/host boundary
+# rule ("last '@' before the first '?' or '#'") is untouched -- this only changes which message an
+# already-aborting branch emits.
+
+# Bare shape from D-09: no userinfo, unencoded '@' in the database name, no query string.
+AT_IN_DBNAME_URL="postgresql://db.example.com:5432/db@name"
+run_derivation derive_target_db "${AT_IN_DBNAME_URL}"
+assert_eq "D-09: unencoded '@' in database name (bare shape) fails closed" "1" "${RUN_RC}"
+assert_contains "D-09: unencoded '@' in database name (bare shape) - abort message names the %40 fix" \
+  "percent-encode it (%40)" "${RUN_OUT}"
+assert_not_contains "D-09: unencoded '@' in database name (bare shape) - abort message does not echo the input URL" \
+  "${AT_IN_DBNAME_URL}" "${RUN_OUT}"
+
+# Same shape with a query string appended -- the boundary rule still lands on the same '@',
+# because before_query already strips the query before the userinfo split runs.
+AT_IN_DBNAME_QUERY_URL="postgresql://db.example.com:5432/db@name?sslmode=require"
+run_derivation derive_target_db "${AT_IN_DBNAME_QUERY_URL}"
+assert_eq "D-09: unencoded '@' in database name (with query string) fails closed" "1" "${RUN_RC}"
+assert_contains "D-09: unencoded '@' in database name (with query string) - abort message names the %40 fix" \
+  "percent-encode it (%40)" "${RUN_OUT}"
+assert_not_contains "D-09: unencoded '@' in database name (with query string) - abort message does not echo the input URL" \
+  "${AT_IN_DBNAME_QUERY_URL}" "${RUN_OUT}"
+
+# A real userinfo present, plus an unencoded '@' in the database name -- name derivation
+# (derive_target_db).
+AT_IN_DBNAME_WITH_USERINFO_URL="postgresql://${SYN_USER}:${SYN_PW}@db.example.com:5432/db@name"
+run_derivation derive_target_db "${AT_IN_DBNAME_WITH_USERINFO_URL}"
+assert_eq "D-09: unencoded '@' in database name (with real userinfo) fails closed via derive_target_db" \
+  "1" "${RUN_RC}"
+assert_contains "D-09: unencoded '@' in database name (with real userinfo) - abort message names the %40 fix (derive_target_db)" \
+  "percent-encode it (%40)" "${RUN_OUT}"
+assert_not_contains "D-09: unencoded '@' in database name (with real userinfo) - abort message does not echo the input URL (derive_target_db)" \
+  "${AT_IN_DBNAME_WITH_USERINFO_URL}" "${RUN_OUT}"
+assert_not_contains "D-09: unencoded '@' in database name (with real userinfo) - synthetic password never leaks (derive_target_db)" \
+  "${SYN_PW}" "${RUN_OUT}"
+
+# Same input, through the display derivation (sanitize_db_url) as well as the name derivation
+# above -- both wrappers delegate to the same shared decomposition and must fail identically.
+run_derivation sanitize_db_url "${AT_IN_DBNAME_WITH_USERINFO_URL}"
+assert_eq "D-09: unencoded '@' in database name (with real userinfo) fails closed via sanitize_db_url" \
+  "1" "${RUN_RC}"
+assert_contains "D-09: unencoded '@' in database name (with real userinfo) - abort message names the %40 fix (sanitize_db_url)" \
+  "percent-encode it (%40)" "${RUN_OUT}"
+assert_not_contains "D-09: unencoded '@' in database name (with real userinfo) - abort message does not echo the input URL (sanitize_db_url)" \
+  "${AT_IN_DBNAME_WITH_USERINFO_URL}" "${RUN_OUT}"
+assert_not_contains "D-09: unencoded '@' in database name (with real userinfo) - synthetic password never leaks (sanitize_db_url)" \
+  "${SYN_PW}" "${RUN_OUT}"
+
+# Discriminator pin, from the other side: RAW_SLASH_PW_URL (defined above, sanitize_db_url case 9)
+# has a genuine raw unencoded '/' in the password, and a real path segment ('futbold') still
+# follows the last '@'. This must keep emitting the ORIGINAL raw-slash (%2F) message, never the
+# new D-09 (%40) message -- without this pin, a future refactor could collapse both branches into
+# the new message and every other assertion in this file would still pass.
+run_derivation derive_target_db "${RAW_SLASH_PW_URL}"
+assert_eq "D-09 discriminator: raw slash in password (path still follows '@') still fails closed" \
+  "1" "${RUN_RC}"
+assert_contains "D-09 discriminator: raw slash in password (path still follows '@') still emits the %2F message, not %40" \
+  "percent-encode it (%2F)" "${RUN_OUT}"
+assert_not_contains "D-09 discriminator: raw slash in password does NOT emit the %40 message" \
+  "percent-encode it (%40)" "${RUN_OUT}"
+
 # ── Typed-name comparison (Task 2 Part B) ────────────────────────────────────────
 # Exercises the real, sourced confirm_target_db from scripts/lib/confirm-target.sh directly —
 # prompt, read, compare, abort. Assertions and expected values below are unchanged from the

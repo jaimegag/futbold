@@ -5,15 +5,15 @@ milestone_name: Debt Paydown, Ops Hardening & UX Fixes
 current_phase: 79
 current_phase_name: cloud-identity-de-hardcoding
 status: executing
-stopped_at: Completed 79-02-PLAN.md
-last_updated: "2026-08-07T21:44:31.943Z"
+stopped_at: Completed 79-03-PLAN.md
+last_updated: "2026-08-07T21:50:44.599Z"
 last_activity: 2026-08-07
 last_activity_desc: Phase 79 execution started
 progress:
   total_phases: 6
   completed_phases: 1
   total_plans: 8
-  completed_plans: 5
+  completed_plans: 6
   percent: 17
 ---
 
@@ -31,11 +31,11 @@ See: .planning/PROJECT.md (updated 2026-08-03 after v4.1 milestone close)
 ## Current Position
 
 Phase: 79 (cloud-identity-de-hardcoding) — EXECUTING
-Plan: 3 of 5
+Plan: 4 of 5
 Status: Ready to execute
 Last activity: 2026-08-07 — Phase 79 execution started
 
-Progress: [██████░░░░] 63%
+Progress: [████████░░] 75%
 
 ## Research Provenance
 
@@ -142,8 +142,8 @@ All seven todos below are now mapped to a v4.2 phase (table above); they remain 
 
 ## Session Continuity
 
-Last session: 2026-08-07T21:44:31.931Z
-Stopped at: Completed 79-02-PLAN.md
+Last session: 2026-08-07T21:50:44.588Z
+Stopped at: Completed 79-03-PLAN.md
 6 phases (78–83), 14/14 requirements mapped, 0 orphans.
 Resume file: None
 
@@ -172,6 +172,7 @@ Resume file: None
 | Phase 78 P03 | ~20min | 3 tasks | 1 files |
 | Phase 79 P01 | 35min | 2 tasks | 2 files |
 | Phase 79 P02 | ~15min | 2 tasks | 3 files |
+| Phase 79 P03 | 15min | 2 tasks | 3 files |
 
 ## Decisions
 
@@ -181,3 +182,6 @@ Resume file: None
 - [Phase ?]: 78-03: Two stale cross-references (67-assertion count, pre-archival 77-SECURITY.md path) fixed as in-scope accuracy corrections while rewriting the same Test Coverage section for D-13
 - [Phase ?]: Phase 79 Plan 01: MANAGED_VARS save/restore around optional source gives shell-exported values precedence over local/deploy.env (D-03); REPO derived from REGION+PROJECT_ID+AR_REPO_NAME at use time instead of stored (D-06); byte-identical stub-capture harness proves deploy-cloudrun.sh rewrite is behavior-preserving (D-08)
 - [Phase ?]: Phase 79 Plan 02: AR-78-05 closed via a two-way message discriminator inside _parse_db_url's existing userinfo-slash branch (whether a '/' remains after the last '@' in before_query) — D-04 raw-slash message unchanged when a path still follows, new D-09 %40 message when it does not; userinfo/host boundary rule and all 107 pre-existing assertions unchanged, suite now 124/124
+- [Phase ?]: bootstrap-gcp.sh's RUNTIME_SA/DEPLOYER_SA renamed to RUNTIME_SA_NAME/DEPLOYER_SA_NAME (T-79-15) to remove a cross-script naming collision with deploy-cloudrun.sh's full-address RUNTIME_SA variable
+- [Phase ?]: Importer's SQL_INSTANCE_CONN preflight ordered after the pinned CLOUDSQL_DATABASE_URL/SQL_FILE checks per plan's ordering_constraint, preserving confirm-target.test.sh's four pinned pre-proxy assertions
+- [Phase ?]: GITHUB_REPO and a new APEX_DOMAIN variable required (not defaulted) in bootstrap-gcp.sh, per the plan's scope_note: both gate GCP trust boundaries or are committed identity hits

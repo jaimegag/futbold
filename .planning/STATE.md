@@ -5,15 +5,15 @@ milestone_name: Debt Paydown, Ops Hardening & UX Fixes
 current_phase: 79
 current_phase_name: cloud-identity-de-hardcoding
 status: executing
-stopped_at: Completed 79-03-PLAN.md
-last_updated: "2026-08-07T21:50:44.599Z"
+stopped_at: Completed 79-04-PLAN.md
+last_updated: "2026-08-07T21:57:38.464Z"
 last_activity: 2026-08-07
 last_activity_desc: Phase 79 execution started
 progress:
   total_phases: 6
   completed_phases: 1
   total_plans: 8
-  completed_plans: 6
+  completed_plans: 7
   percent: 17
 ---
 
@@ -31,11 +31,11 @@ See: .planning/PROJECT.md (updated 2026-08-03 after v4.1 milestone close)
 ## Current Position
 
 Phase: 79 (cloud-identity-de-hardcoding) — EXECUTING
-Plan: 4 of 5
+Plan: 5 of 5
 Status: Ready to execute
 Last activity: 2026-08-07 — Phase 79 execution started
 
-Progress: [████████░░] 75%
+Progress: [█████████░] 88%
 
 ## Research Provenance
 
@@ -142,8 +142,8 @@ All seven todos below are now mapped to a v4.2 phase (table above); they remain 
 
 ## Session Continuity
 
-Last session: 2026-08-07T21:50:44.588Z
-Stopped at: Completed 79-03-PLAN.md
+Last session: 2026-08-07T21:57:31.882Z
+Stopped at: Completed 79-04-PLAN.md
 6 phases (78–83), 14/14 requirements mapped, 0 orphans.
 Resume file: None
 
@@ -173,6 +173,7 @@ Resume file: None
 | Phase 79 P01 | 35min | 2 tasks | 2 files |
 | Phase 79 P02 | ~15min | 2 tasks | 3 files |
 | Phase 79 P03 | 15min | 2 tasks | 3 files |
+| Phase 79 P04 | 10min | 2 tasks | 1 files |
 
 ## Decisions
 
@@ -185,3 +186,4 @@ Resume file: None
 - [Phase ?]: bootstrap-gcp.sh's RUNTIME_SA/DEPLOYER_SA renamed to RUNTIME_SA_NAME/DEPLOYER_SA_NAME (T-79-15) to remove a cross-script naming collision with deploy-cloudrun.sh's full-address RUNTIME_SA variable
 - [Phase ?]: Importer's SQL_INSTANCE_CONN preflight ordered after the pinned CLOUDSQL_DATABASE_URL/SQL_FILE checks per plan's ordering_constraint, preserving confirm-target.test.sh's four pinned pre-proxy assertions
 - [Phase ?]: GITHUB_REPO and a new APEX_DOMAIN variable required (not defaulted) in bootstrap-gcp.sh, per the plan's scope_note: both gate GCP trust boundaries or are committed identity hits
+- [Phase ?]: 79-04: Cloud Run deploy workflow now resolves identity from secrets.*/vars.* per D-05, closes the double Cloud SQL instance hardcode to one source, and fails fast via a preflight step before any build when repository config is incomplete

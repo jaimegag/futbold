@@ -99,7 +99,15 @@ Plans:
   3. `scripts/deploy-cloudrun.sh` and `.github/workflows/ci-cloudrun.yml` each complete a successful deploy, sourcing the identity values from env vars / GitHub repo variables instead of literals.
   4. Setup steps for every new required env var / repo variable are documented.
 
-**Plans**: TBD
+**Plans**: 5 plans
+
+Plans:
+
+- [ ] 79-01-PLAN.md — Tracer: `deploy-cloudrun.sh` resolves identity from config end-to-end, proven byte-identical to HEAD without building or pushing (OPS-16)
+- [ ] 79-02-PLAN.md — AR-78-05 closed: accurate abort for an unencoded `@` in the database name, boundary rule and golden matrix untouched (OPS-15)
+- [ ] 79-03-PLAN.md — Cloud SQL helpers take the instance connection name from required config; provisioning script requires project, repo and domain (OPS-15, OPS-16)
+- [ ] 79-04-PLAN.md — Cloud Run workflow sources identity from repo secrets/vars, closes the double hardcode, fails fast on incomplete config (OPS-16)
+- [ ] 79-05-PLAN.md — Runbooks document the config contract (CLI + browser), repo-wide zero-hit proof plus regression gate, live CI deploy (OPS-15, OPS-16)
 
 ### Phase 80: CI Test Coverage & Documentation
 

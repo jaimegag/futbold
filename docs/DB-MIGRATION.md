@@ -213,21 +213,23 @@ delimiter no longer hijacks the split; `derive_target_db` now returns the correc
 it, and `confirm-target.test.sh`'s golden matrix has a dedicated case proving it (see
 [Test Coverage](#test-coverage)).
 
-**KNOWN LIMITATION (open as of v4.2):** that fix does **not** cover an unencoded `@` inside the
+**Closed in v4.2 (AR-78-05):** that fix did not initially cover an unencoded `@` inside the
 **database-name path segment** with no query string after it — e.g.
 `postgresql://host.example.com:5432/db@name`. The "last `@` before the first `?` or `#`" rule is
-satisfied by that `@` itself, so the split still lands in the wrong place and the same misleading
-abort fires:
+satisfied by that `@` itself, so the split landed in the wrong place and the guard produced the
+same misleading raw-slash-in-password message, even though there was no password problem. This is
+now closed: the guard rejects the shape outright with an accurate message naming the fix:
 
 ```
-Aborted: connection URL's password contains a raw, unencoded '/' — percent-encode it (%2F) and retry.
+Aborted: database name contains an unencoded '@'; percent-encode it (%40) and retry.
 ```
 
-This **fails closed** — no credential is echoed, no database name is guessed, and no `TRUNCATE`
-can reach the wrong target — so the safety posture is intact; the cost is a confusing diagnostic
-for a legal-but-unusual database name. Closing it properly means deciding whether to reject `@` in
-a database name outright or to split on the last `@` before the path's first `/`, which is a
-behavior decision rather than a patch. Percent-encode the `@` as `%40` to work around it today.
+The userinfo/host boundary rule stated above is **unchanged** — this closes the shape by adding an
+explicit rejection inside the branch that already fires on it, not by re-splitting the boundary.
+Percent-encoding the `@` as `%40` remains the way to actually use such a database name, since the
+guard rejects the name outright rather than parsing it. The alternative considered and rejected —
+splitting on the last `@` before the path's first `/`, the more correct parse — remains the upgrade
+path if a legitimate need for `@` in a database name ever appears.
 
 No abort message above ever echoes the raw input URL or the credential it may contain (D-05).
 

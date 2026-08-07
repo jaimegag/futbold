@@ -68,10 +68,29 @@ _parse_db_url() {
       userinfo="${before_query%@*}"          # last '@' before ?/# -- see Pattern 1, point 1
       case "${userinfo}" in
         */*)
-          # D-04: a raw, unencoded '/' inside what we believe is the userinfo means the
-          # boundary cannot be trusted -- refuse rather than guess.
-          echo "Aborted: connection URL's password contains a raw, unencoded '/' — percent-encode it (%2F) and retry." >&2
-          return 1
+          # The presumed userinfo contains a raw '/'. Two distinct shapes reach here, and they
+          # need two distinct messages (AR-78-05/D-09):
+          #   - D-04: a genuine raw, unencoded '/' in the password -- the real path still
+          #     follows the last '@' (e.g. ".../futbold"), so the boundary guess is wrong but
+          #     the diagnosis (bad password) is right.
+          #   - D-09: an unencoded '@' inside the database name itself -- the real path's '/'
+          #     is now trapped inside what we presumed was the userinfo, so nothing but the
+          #     tail of the database name follows the last '@'. Rejecting this outright (rather
+          #     than re-splitting the boundary) is the smallest fix to a guard defeated three
+          #     times; the documented "last '@' before '?'/'#'" rule stays exactly as-is.
+          # Discriminate on whether a '/' remains after the last '@' in the pre-query
+          # remainder -- present means a path segment still follows (D-04); absent means the
+          # '@' was inside the database name (D-09).
+          case "${before_query##*@}" in
+            */*)
+              echo "Aborted: connection URL's password contains a raw, unencoded '/' — percent-encode it (%2F) and retry." >&2
+              return 1
+              ;;
+            *)
+              echo "Aborted: database name contains an unencoded '@'; percent-encode it (%40) and retry." >&2
+              return 1
+              ;;
+          esac
           ;;
       esac
       hostlist_and_path="${before_query##*@}"
@@ -140,8 +159,9 @@ derive_target_db() {
 #
 # sanitize_db_url and derive_target_db (D-10, backed by the shared _parse_db_url decomposition)
 # may now write a single line to stderr and return non-zero on a fail-closed condition (D-01): a
-# missing scheme, a raw unencoded '/' in the password (D-04), or no database name in the path
-# (D-02) all abort rather than guessing. The four previously-documented degenerate shapes — the
+# missing scheme, a raw unencoded '/' in the password (D-04), an unencoded '@' in the database
+# name (D-09, AR-78-05), or no database name in the path (D-02) all abort rather than guessing.
+# The four previously-documented degenerate shapes — the
 # trailing-slash and no-path userinfo leaks, the raw-slash password, and the ?query-slash
 # hijacked derivation — now either derive the correct database name or abort with an actionable
 # message; none of them is a known limitation any longer (OPS-13).

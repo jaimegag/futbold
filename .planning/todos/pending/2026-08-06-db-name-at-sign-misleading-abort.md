@@ -2,7 +2,7 @@
 created: 2026-08-06T00:00:00.000Z
 title: Unencoded @ in the database-name path segment aborts with a misleading "raw slash in password" message
 area: scripts
-resolves_phase: TBD
+resolves_phase: 79
 do_at: Any time — fails closed, so not urgent. Needs a behavior decision first, not a patch. Natural candidate to fold into a phase that already opens scripts/lib/confirm-target.sh.
 files:
   - scripts/lib/confirm-target.sh
@@ -54,28 +54,44 @@ The security auditor assessed this as a diagnostic-accuracy defect, not a securi
 T-78-01 (credential disclosure) nor T-78-05 (wrong confirmation target) is realized. It is a
 confusing message for a legal-but-unusual database name.
 
-## Not covered by Phase 79
+## Status: folded into Phase 79 (2026-08-07)
 
-Phase 79 (Cloud Identity De-hardcoding, OPS-15/OPS-16) touches `scripts/db-import-cloudsql.sh`,
-but its scope is *where identity values come from* — moving the Cloud SQL instance and database
-name into `${VAR:?...}` configuration and scrubbing hardcoded project ids. It does not open
-`scripts/lib/confirm-target.sh`, and none of its four success criteria concern URL decomposition.
-The ROADMAP's "Depends on: Phase 78" note is about a **merge collision on a shared file**, not
-scope overlap. This will not be fixed as a side effect of Phase 79.
+**Superseding the original assessment below.** During `/gsd-discuss-phase 79` the operator chose
+to fold this into Phase 79 as a deliberate scope widening. The decision and its approach are
+locked in `.planning/phases/79-cloud-identity-de-hardcoding/79-CONTEXT.md` **D-09**.
 
-## Decision required before any fix
+*Original assessment, kept for the record:* Phase 79's own scope is *where identity values come
+from* — moving the Cloud SQL instance and database name into `${VAR:?...}` configuration and
+scrubbing hardcoded project ids. It does not otherwise open `scripts/lib/confirm-target.sh`, and
+none of its four success criteria concern URL decomposition; the ROADMAP's "Depends on: Phase 78"
+note is about a merge collision on a shared file, not scope overlap. So this would **not** have
+been fixed as a side effect — it is in Phase 79 because it was deliberately added, and the planner
+must treat it as first-class scope with its own task and verification, not a drive-by edit.
 
-This is a behavior decision, which is why Phase 78 deliberately did not patch it:
+## Decision made — D-09 (Phase 79 CONTEXT)
 
-1. **Reject `@` in a database name outright** — simplest, fails closed with an accurate message,
-   but refuses a name Postgres itself permits.
-2. **Split on the last `@` before the path's first `/`** — handles the shape correctly, but is a
-   real change to the boundary rule that `docs/DB-MIGRATION.md` currently states and that the
-   golden matrix pins. Needs its own sanctioned before/after per the D-11/D-12 convention.
+Both options were weighed; **option 1 was chosen**.
 
-Option 2 is the more correct parse; option 1 is the smaller blast radius on a guard that has been
-defeated three times (CR-01 → F-1 → F-2). Whichever is chosen, the fix must not weaken the
-fail-closed posture or introduce a bypass lever.
+1. ✅ **Reject `@` in a database name outright, with an accurate message.** The documented
+   boundary rule stays exactly as-is ("last `@` before the first `?` or `#`"), the golden matrix
+   is **not** re-pinned, and one new abort case is added:
+
+   ```
+   $ derive_target_db "postgresql://host:5432/db@name"
+   Aborted: database name contains an unencoded '@'; percent-encode it (%40) and retry.
+   ```
+
+   Chosen as the smallest change to a guard defeated three times (CR-01 → F-1 → F-2). Still fails
+   closed; removes the misleading "raw slash in password" text. Refusing a name Postgres
+   technically permits is acceptable since `%40` remains a working workaround.
+
+2. ❌ **Split on the last `@` before the path's first `/`** — the more correct parse, but it
+   changes the boundary rule `docs/DB-MIGRATION.md` states and the matrix pins, requiring its own
+   sanctioned before/after under the D-11/D-12 convention. Rejected for this phase: it reopens
+   boundary logic inside a phase otherwise moving configuration around. It remains the upgrade
+   path if a legitimate need for `@` in a database name ever appears — option 1 does not block it.
+
+Either way, the fix must not weaken the fail-closed posture or introduce a bypass lever.
 
 ## Constraints inherited from Phase 77/78
 

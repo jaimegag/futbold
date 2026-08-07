@@ -99,13 +99,18 @@ the test script itself (`db-migration.integration.test.sh:60-67`): when `docker 
 `CI=true`, it exits 1 rather than printing the SKIPPED banner. That branch is unmodified and
 protected by the D-14 SHA-256 pin. The register is left as authored; this note is the correction.
 
-### Audit Note 2 — what the audit could not verify directly
+### Audit Note 2 — resolved 2026-08-06: live run confirmed
 
-Docker was down on this box for the audit, so the auditor could not re-execute the live 70/70
-container run. It relied on the independently-verified SHA-256 pin plus git-history proof that no
-commit touched the file. **78-03-SUMMARY.md's claimed live 70/70 run is not independently
-confirmed by this audit**; the SKIPPED runs observed during this session were explicitly not
-treated as evidence. CI's `test-scripts` job is the authoritative run.
+*Original finding:* Docker was down on this box for the audit, so the auditor could not
+re-execute the live 70/70 container run. It relied on the independently-verified SHA-256 pin plus
+git-history proof that no commit touched the file. The SKIPPED runs observed during the session
+were explicitly not treated as evidence.
+
+*Resolution:* the Docker daemon was wedged — engine running but not accepting connections — and
+was restarted by the operator. `bash scripts/__tests__/db-migration.integration.test.sh` was then
+re-run against the completed phase tree: **70 passed, 0 failed**, no SKIPPED banner. Combined with
+the unchanged SHA-256 pin, this independently confirms 78-03-SUMMARY.md's claim and closes the
+D-14 evidence chain locally. CI's `test-scripts` job remains the authoritative gate.
 
 ### Audit Note 3 — code-review findings mapped to the register
 

@@ -7,7 +7,8 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "${SCRIPT_DIR}/lib/confirm-target.sh"
 
 # ── Variables ──────────────────────────────────────────────────────────────────
-SQL_INSTANCE_CONN="example-project-000000:us-central1:futbold-db"
+# SQL_INSTANCE_CONN resolved from required configuration below (OPS-15/D-02) — an
+# instance connection name identifies a live GCP account and must hard-fail, never default.
 # SQL_USER removed — user is encoded in CLOUDSQL_DATABASE_URL
 # SQL_DATABASE removed — the target database name is derived from CLOUDSQL_DATABASE_URL
 # (D-02). A hardcoded copy printed "futbold" during the OPS-12 manual run while the real
@@ -18,6 +19,13 @@ SQL_INSTANCE_CONN="example-project-000000:us-central1:futbold-db"
 SQL_FILE="${1:?Error: pass the path to the exported .sql file as the first argument.}"
 
 [[ -f "${SQL_FILE}" ]] || { echo "Error: file not found: ${SQL_FILE}"; exit 1; }
+
+# D-10/T-79-14: this preflight must stay LAST in the input-validation section, after the
+# CLOUDSQL_DATABASE_URL and SQL_FILE checks above. scripts/__tests__/confirm-target.test.sh
+# pins the exact abort messages of those two checks by invoking this script without
+# SQL_INSTANCE_CONN set — moving this preflight earlier would make it fire first and
+# repoint those pinned assertions. Keep this the last check before the proxy starts.
+: "${SQL_INSTANCE_CONN:?Error: SQL_INSTANCE_CONN is not set. Export it before running.}"
 
 # ── 2. Start Cloud SQL Proxy ───────────────────────────────────────────────────
 # Authenticates via Application Default Credentials (gcloud auth login) — no key file needed.

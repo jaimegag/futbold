@@ -5,11 +5,12 @@ set -euo pipefail
 # Stop your local Postgres instance before running this script:
 #   brew services stop postgresql@16
 
-# ── Variables ──────────────────────────────────────────────────────────────────
-SQL_INSTANCE_CONN="example-project-000000:us-central1:futbold-db"
-
 # ── 1. Validate Inputs ─────────────────────────────────────────────────────────
+# SQL_INSTANCE_CONN resolved from required configuration (OPS-15/D-02) — an instance
+# connection name identifies a live GCP account and must hard-fail, never default. No
+# ordering constraint here (unlike the importer): this file has no other pinned assertions.
 : "${CLOUDSQL_DATABASE_URL:?Error: CLOUDSQL_DATABASE_URL is not set. Export it before running.}"
+: "${SQL_INSTANCE_CONN:?Error: SQL_INSTANCE_CONN is not set. Export it before running.}"
 
 # ── 2. Compute Output Filename ─────────────────────────────────────────────────
 OUTPUT_FILE="cloudsql-export-$(date +%Y%m%d).sql"

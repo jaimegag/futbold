@@ -3,7 +3,7 @@
 This runbook documents every manual step required to provision Futbold on GCP Cloud Run from scratch and covers ongoing operations and rotation procedures. All commands are exact — do not paraphrase or abbreviate.
 
 **Identifiers** used throughout:
-- Project id: `${PROJECT_ID}` — **substitute your own** (set once in A-1 below; this deployment used `example-project-000000`)
+- Project id: `${PROJECT_ID}` — **substitute your own** (set once in A-1 below)
 - Region: `us-central1`
 - Cloud SQL instance: `futbold-db`
 - Cloud SQL database/user: `futbold`
@@ -12,12 +12,11 @@ This runbook documents every manual step required to provision Futbold on GCP Cl
 - Runtime service account: `futbold-runtime@${PROJECT_ID}.iam.gserviceaccount.com`
 - Deployer service account: `futbold-deployer@${PROJECT_ID}.iam.gserviceaccount.com`
 
-> **⚠ Project portability:** This runbook parameterizes the project id as `${PROJECT_ID}`,
-> but the committed scripts and CI workflow currently **hardcode** the original project id
-> `example-project-000000` (and the project number `000000000000` in the Workload Identity Federation
-> provider path). If you deploy under a different project, you must also edit those literals in
-> `scripts/bootstrap-gcp.sh`, `scripts/deploy-cloudrun.sh`, and
-> `.github/workflows/ci-cloudrun.yml` before running them.
+Every script and workflow this deployment uses (`scripts/bootstrap-gcp.sh`,
+`scripts/deploy-cloudrun.sh`, `.github/workflows/ci-cloudrun.yml`) resolves its identity from
+configuration — local environment/`local/deploy.env` for the scripts, GitHub repository
+Secrets/Variables for the workflow (A-8). Nothing below needs a repository edit to run under a
+different project.
 
 ---
 
@@ -25,11 +24,22 @@ This runbook documents every manual step required to provision Futbold on GCP Cl
 
 ### A-1. Authenticate and configure gcloud
 
-Run these four commands in order before doing anything else:
+Fill in these values once — every later command in this runbook, and both deploy paths, resolve
+their identity from these same names, so this is the only place you edit:
 
 ```bash
-# Set your GCP project id once — every command below references it.
-export PROJECT_ID=<your-gcp-project-id>   # this deployment used: example-project-000000
+# Set once for this session — substitute your own values.
+export PROJECT_ID=<your-gcp-project-id>
+export REGION=us-central1
+
+# Derived from the two lines above — one place to edit, not restated elsewhere in this document.
+export SQL_INSTANCE_CONN="${PROJECT_ID}:${REGION}:futbold-db"
+export RUNTIME_SA="futbold-runtime@${PROJECT_ID}.iam.gserviceaccount.com"
+export DEPLOYER_SA="futbold-deployer@${PROJECT_ID}.iam.gserviceaccount.com"
+
+# Both custom-domain hostnames this deployment serves (mapped in A-6).
+export BACKEND_URL=https://api.<your-domain>
+export FRONTEND_URL=https://<your-domain>
 
 gcloud auth login
 gcloud auth application-default login
@@ -39,9 +49,20 @@ gcloud config set project "${PROJECT_ID}"
 
 The `set-quota-project` step is required if you have multiple GCP projects — it routes quota billing for Application Default Credentials to your project.
 
+These exports persist for the rest of this shell session, which is what makes A-7's first deploy
+work with no further setup. For a deploy in a **new** session — including every rotation in Part
+C — either re-run this block or use the gitignored `local/deploy.env` file documented in B-1,
+which `scripts/deploy-cloudrun.sh` loads automatically.
+
 ### A-2. Run the bootstrap script
 
+`scripts/bootstrap-gcp.sh` also requires your GitHub repository path and apex domain — export
+them alongside `PROJECT_ID` from A-1:
+
 ```bash
+export GITHUB_REPO=<your-github-org>/<your-github-repo>   # gates the WIF trust boundary below
+export APEX_DOMAIN=<your-domain>                          # used in the script's closing DNS reminder
+
 bash scripts/bootstrap-gcp.sh
 ```
 
@@ -53,7 +74,7 @@ The script performs all infrastructure provisioning in a single run (idempotent 
 | Service accounts | Creates `futbold-runtime` (Cloud Run runtime) and `futbold-deployer` (GitHub Actions CI/CD) |
 | Runtime SA IAM | Grants `roles/cloudsql.client` and `roles/secretmanager.secretAccessor` at project level |
 | Deployer SA IAM | Grants `roles/artifactregistry.writer` and `roles/run.developer` at project level; `roles/iam.serviceAccountTokenCreator` (self-impersonation for WIF token exchange); `roles/iam.serviceAccountUser` on the runtime SA |
-| WIF | Creates WIF pool `github-pool` and OIDC provider `github-provider`, restricted to attribute `attribute.repository == 'jaimegag/futbold'`; binds deployer SA to the pool |
+| WIF | Creates WIF pool `github-pool` and OIDC provider `github-provider`, restricted to attribute `attribute.repository == '${GITHUB_REPO}'`; binds deployer SA to the pool |
 | Artifact Registry | Creates Docker repository `futbold` in `us-central1` |
 | Cloud SQL | Creates instance `futbold-db` (Postgres 16, `db-f1-micro`, `--edition=ENTERPRISE`, region `us-central1`) |
 
@@ -193,6 +214,11 @@ bash scripts/deploy-cloudrun.sh
 
 > These two `export`s are needed **only for the local script** — it bakes the `VITE_*` values at Docker build time and cannot read GitHub repository Variables. The CI workflow (A-8 / B-1) reads the same values from repository Variables, so when you deploy via CI you export nothing.
 
+The script also requires `PROJECT_ID`, `RUNTIME_SA`, `SQL_INSTANCE_CONN`, `BACKEND_URL`, and
+`FRONTEND_URL` — already exported from A-1 if you're continuing that same shell session. In a
+fresh session, either re-run A-1's export block or use `local/deploy.env` (documented in B-1),
+which the script loads automatically.
+
 The script builds and pushes Docker images for both the backend and frontend, then deploys both Cloud Run services with the canonical flags (service account, Cloud SQL instance connection, `--set-secrets`, `--port=80` for the frontend, `--cpu-boost` for the backend).
 
 Both services are deployed at `--min-instances=0` (scale-to-zero). For the cost analysis and rationale behind this decision, see [docs/CLOUD-RUN-COST.md](./CLOUD-RUN-COST.md).
@@ -201,30 +227,78 @@ After the first deploy, subsequent deploys can use the `ci-cloudrun.yml` GitHub 
 
 ### A-8. Configure GitHub Actions repository Variables & Secrets
 
-The `ci-cloudrun.yml` workflow reads frontend build args from repository **Variables** and the GCP project number from a repository **Secret**. Set these once (replace the example values), or the workflow run will build the frontend with empty branding and fail Workload Identity Federation.
+`ci-cloudrun.yml`'s `deploy` job resolves its **entire GCP identity** from repository Secrets and
+Variables — the same split the workflow already used for frontend branding, extended to cover
+everything the workflow deploys with. Set all of these once (replace the example values below).
+The job's first step is a preflight that **fails before building or pushing anything** and lists
+every empty name in one run if any of the following is unset — that failure is intentional and
+means one of these was missed or misnamed, not a bug in the workflow.
 
-| Name | Kind | Used for |
-|------|------|----------|
-| `VITE_TEAM_NAME` | Variable | Frontend team name build arg |
-| `VITE_TEAM_LOGO_URL` | Variable | Frontend team logo URL build arg |
-| `VITE_CARD_TEMPLATE_URL` | Variable | Trading-card background image build arg (optional — leave unset for the maroon fallback) |
-| `GCP_PROJECT_NUMBER` | Secret | GCP project **number** used in the WIF provider path (e.g. `000000000000`) |
+**Secrets** — hold identity values:
 
-**Via the `gh` CLI** (run from the repo root):
+| Secret | Holds |
+|--------|-------|
+| `GCP_PROJECT_ID` | GCP project id |
+| `GCP_PROJECT_NUMBER` | GCP project **number**, used in the Workload Identity Federation provider path |
+| `GCP_RUNTIME_SA` | Full runtime service account address (`futbold-runtime@<project-id>.iam.gserviceaccount.com`) |
+| `GCP_DEPLOYER_SA` | Full deployer service account address (`futbold-deployer@<project-id>.iam.gserviceaccount.com`) |
+| `GCP_SQL_INSTANCE_CONN` | Cloud SQL instance connection name, `<project-id>:<region>:<instance>` |
+
+**Variables** — hold shape values:
+
+| Variable | Holds |
+|----------|-------|
+| `GCP_REGION` | Deploy region |
+| `GCP_BACKEND_SERVICE` | Backend Cloud Run service name |
+| `GCP_FRONTEND_SERVICE` | Frontend Cloud Run service name |
+| `GCP_AR_REPO_NAME` | Artifact Registry repository **name only** — e.g. `futbold`, **not** the full registry path. The full path embeds the project id, which is a secret; the workflow derives the path from this name plus `GCP_REGION` and `GCP_PROJECT_ID` at use time. This is the single most likely value to get wrong — do not paste a full `<region>-docker.pkg.dev/<project>/<repo>` path here |
+| `VITE_API_URL` | Backend origin baked into the frontend bundle at build time |
+| `VITE_TEAM_NAME` | Frontend team name build arg |
+| `VITE_TEAM_LOGO_URL` | Frontend team logo URL build arg |
+| `VITE_CARD_TEMPLATE_URL` | Trading-card background image build arg (optional — leave unset for the maroon fallback) |
+
+**Via the `gh` CLI** (run from the repo root — this is the one runbook step where you type real
+values into your own shell rather than this document):
 
 ```bash
+gh secret set GCP_PROJECT_ID --body "<your-gcp-project-id>"
+gh secret set GCP_PROJECT_NUMBER --body "<your-gcp-project-number>"
+gh secret set GCP_RUNTIME_SA --body "futbold-runtime@<your-gcp-project-id>.iam.gserviceaccount.com"
+gh secret set GCP_DEPLOYER_SA --body "futbold-deployer@<your-gcp-project-id>.iam.gserviceaccount.com"
+gh secret set GCP_SQL_INSTANCE_CONN --body "<your-gcp-project-id>:us-central1:futbold-db"
+
+gh variable set GCP_REGION --body "us-central1"
+gh variable set GCP_BACKEND_SERVICE --body "futbold-backend"
+gh variable set GCP_FRONTEND_SERVICE --body "futbold-frontend"
+gh variable set GCP_AR_REPO_NAME --body "futbold"
+gh variable set VITE_API_URL --body "https://api.<your-domain>"
 gh variable set VITE_TEAM_NAME --body "My Team Name"
 gh variable set VITE_TEAM_LOGO_URL --body "https://example.com/logo.png"
 gh variable set VITE_CARD_TEMPLATE_URL --body "https://example.com/card-bg.png"   # optional
-
-gh secret set GCP_PROJECT_NUMBER --body "<your-gcp-project-number>"
 ```
 
-Find your project number with `gcloud projects describe "${PROJECT_ID}" --format='value(projectNumber)'`.
+**Discover a value instead of transcribing it, wherever one is queryable** — an operator who
+derives a value from `gcloud` will not transcribe it wrongly:
 
-**Via the browser:** GitHub → repo **Settings** → **Secrets and variables** → **Actions**. Add `VITE_*` under the **Variables** tab and `GCP_PROJECT_NUMBER` under the **Secrets** tab.
+```bash
+# Project number
+gcloud projects describe "${PROJECT_ID}" --format='value(projectNumber)'
 
-> Verify with `gh variable list` and `gh secret list`.
+# Cloud SQL instance connection name
+gcloud sql instances describe futbold-db --project="${PROJECT_ID}" --format='value(connectionName)'
+
+# Runtime and deployer service account addresses
+gcloud iam service-accounts list --project="${PROJECT_ID}" --format='value(email)'
+```
+
+**Via the browser:** GitHub → repo **Settings** → **Secrets and variables** → **Actions**. Add the
+five identity names (`GCP_PROJECT_ID`, `GCP_PROJECT_NUMBER`, `GCP_RUNTIME_SA`, `GCP_DEPLOYER_SA`,
+`GCP_SQL_INSTANCE_CONN`) under the **Secrets** tab; add the eight shape/branding names
+(`GCP_REGION`, `GCP_BACKEND_SERVICE`, `GCP_FRONTEND_SERVICE`, `GCP_AR_REPO_NAME`, `VITE_API_URL`,
+`VITE_TEAM_NAME`, `VITE_TEAM_LOGO_URL`, `VITE_CARD_TEMPLATE_URL`) under the **Variables** tab.
+
+> Verify with `gh variable list` and `gh secret list` — both list names only. Secret values are
+> never readable back once set, by design.
 
 ---
 
@@ -245,6 +319,39 @@ export VITE_TEAM_NAME="My Team Name"
 export VITE_TEAM_LOGO_URL="https://example.com/logo.png"
 bash scripts/deploy-cloudrun.sh
 ```
+
+`scripts/deploy-cloudrun.sh` also requires `PROJECT_ID`, `RUNTIME_SA`, `SQL_INSTANCE_CONN`,
+`BACKEND_URL`, and `FRONTEND_URL` — already exported if you're continuing your A-1 session.
+
+**`local/deploy.env` — persist those values across sessions (optional, recommended for repeat
+local deploys):**
+
+Re-exporting five identity values every time you open a new shell gets old fast. Instead, create
+`local/deploy.env` once:
+
+```bash
+# local/deploy.env — never committed; the local/ directory is already gitignored.
+PROJECT_ID=<your-gcp-project-id>
+REGION=us-central1
+SQL_INSTANCE_CONN="${PROJECT_ID}:${REGION}:futbold-db"
+RUNTIME_SA="futbold-runtime@${PROJECT_ID}.iam.gserviceaccount.com"
+BACKEND_URL=https://api.<your-domain>
+FRONTEND_URL=https://<your-domain>
+VITE_TEAM_NAME="My Team Name"
+VITE_TEAM_LOGO_URL="https://example.com/logo.png"
+```
+
+`scripts/deploy-cloudrun.sh` sources this file automatically when it exists — no flag, no export
+needed for a plain run. **Anything already exported in your shell takes precedence over the
+file** — a stale `local/deploy.env` can never silently override a value you deliberately set for
+the current session. The script also **echoes the fully resolved deploy target** (project id,
+region, both service names, Cloud SQL instance) before it builds or pushes anything, so a stale
+file shows up in the output instead of silently deploying somewhere unintended — this echo is
+what makes trusting a config file safe (D-04). See CLAUDE.md's "Shell env BEATS `.env.local`"
+warning for the related frontend-tooling footgun — an exported shell variable can silently
+outlive the session that set it — so if a deploy ever resolves to an unexpected target, check
+`env | grep -E 'PROJECT_ID|RUNTIME_SA|SQL_INSTANCE_CONN'` in your current shell before suspecting
+the file.
 
 Both paths run the identical `gcloud run deploy` flags (including `--set-secrets=…:latest`), so either one picks up newly-added secret versions.
 
@@ -310,7 +417,7 @@ echo -n 'jdbc:postgresql:///<database>?cloudSqlInstance=<your-project-id>:us-cen
 
 `DATABASE_JDBC_URL` is pinned to version `:1` (`DATABASE_JDBC_URL=DATABASE_JDBC_URL:1`) in **both** `scripts/deploy-cloudrun.sh` AND `.github/workflows/ci-cloudrun.yml`. After adding a new version, bump the pin from `:1` to the new version number in **both** files — a stale pin in the file you don't update will silently re-break auth the next time that path deploys. (This pin is the one case where you must edit a file before redeploying; `MANAGER_PASSWORD` etc. use `:latest` and need no edit.)
 
-Then redeploy. The default is the **GitHub Actions** workflow (Actions → "Cloud Run CI/CD" → Run workflow), which now carries the bumped pin from `ci-cloudrun.yml`. To deploy from your machine instead, run `bash scripts/deploy-cloudrun.sh` (with the `VITE_*` exports from B-1).
+Then redeploy. The default is the **GitHub Actions** workflow (Actions → "Cloud Run CI/CD" → Run workflow), which now carries the bumped pin from `ci-cloudrun.yml`. To deploy from your machine instead, run `bash scripts/deploy-cloudrun.sh` (with the `VITE_*` exports and identity values from B-1, e.g. `local/deploy.env`).
 
 ### C-2. Rotate manager/admin password
 
@@ -334,6 +441,8 @@ Both deploy paths read `MANAGER_PASSWORD:latest`, so the new version is picked u
   export VITE_TEAM_LOGO_URL="https://example.com/logo.png"
   bash scripts/deploy-cloudrun.sh
   ```
+
+  Also requires `PROJECT_ID`, `RUNTIME_SA`, `SQL_INSTANCE_CONN`, `BACKEND_URL`, `FRONTEND_URL` — see B-1's `local/deploy.env`.
 
 A fresh Cloud Run revision is created that reads `MANAGER_PASSWORD:latest`. Re-running the deploy script (or the GitHub Actions workflow) is the canonical rotation pickup path — no separate `run services update` command is needed.
 

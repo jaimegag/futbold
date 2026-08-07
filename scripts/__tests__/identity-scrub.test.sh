@@ -3,10 +3,10 @@ set -euo pipefail
 
 # identity-scrub.test.sh — committed regression gate against re-hardcoding GCP identity (OPS-16).
 #
-# This is NOT a literal grep for the retired values (example-project-000000, 000000000000, riverbendfc.*, the two
-# service-account addresses). A gate whose needles are the retired literals would itself be a
-# committed hit of exactly what it forbids the moment someone had to update it with a real value
-# to test it. Instead every pattern below matches a structural SHAPE — a service-account address,
+# This is NOT a literal grep for the retired real project id, project number, hostnames, or
+# service-account addresses this phase removed. A gate whose needles were those literals would
+# itself be a committed hit of exactly what it forbids the moment someone had to update it with a
+# real value to test it. Instead every pattern below matches a structural SHAPE — a service-account address,
 # a Cloud SQL instance connection name, an Artifact Registry path, or a numeric project id inside a
 # `projects/` path — whose identity-bearing component is a bare literal rather than a shell
 # variable reference (`${...}`), a GitHub Actions expression (`${{ ... }}`), or an angle-bracket
@@ -38,7 +38,7 @@ set -euo pipefail
 # scoping the gate to the deployment-facing files it can actually regress-test keeps the two
 # concerns separate.
 #
-# What this gate does NOT cover: production hostnames (the "riverbendfc.*" custom domains). A
+# What this gate does NOT cover: production hostnames (this deployment's custom domains). A
 # hostname's team-specific subdomain label is an arbitrary string with no structural signature —
 # it cannot be pattern-matched without either an allowlist of every legal host (which defeats the
 # point — this repo is meant to be forkable under a different domain) or a copy of the real value
@@ -132,7 +132,7 @@ done
 echo ""
 echo "=== [5/5] Teeth proof — every pattern fires on a synthetic offending string ==="
 assert_pattern_fires "SA_PATTERN fires on a synthetic literal-project service account" \
-  "${SA_PATTERN}" "futbold-runtime@synth-project.iam.gserviceaccount.com"
+  "${SA_PATTERN}" "example-runtime@synth-project.iam.gserviceaccount.com"
 assert_pattern_fires "SQL_PATTERN fires on a synthetic literal-project instance connection name" \
   "${SQL_PATTERN}" "synth-project:us-central1:synth-db"
 assert_pattern_fires "AR_PATTERN fires on a synthetic literal-project Artifact Registry path" \

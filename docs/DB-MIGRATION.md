@@ -11,6 +11,16 @@ Both directions between Railway and Cloud SQL are supported; local is always an 
 | **Railway → Cloud SQL / Local** | `scripts/db-export-railway.sh` | `scripts/db-import-cloudsql.sh` and/or `scripts/db-import-local.sh` |
 | **Cloud SQL → Railway / Local** | `scripts/db-export-cloudsql.sh` | `scripts/db-import-railway.sh` and/or `scripts/db-import-local.sh` |
 
+Set these once if you're taking a Cloud SQL path — every instance-connection-name reference in
+this document below resolves from them, and they're the same names `scripts/db-export-cloudsql.sh`
+and `scripts/db-import-cloudsql.sh` now require, so setting up for one sets up for the other:
+
+```bash
+export PROJECT_ID=<your-gcp-project-id>
+export REGION=us-central1
+export SQL_INSTANCE_CONN="${PROJECT_ID}:${REGION}:futbold-db"
+```
+
 All exports are **data-only** (`flyway_schema_history` excluded — the target instance manages
 its own Flyway history) and all imports use the same **TRUNCATE-and-reload** safety pattern:
 confirm the table list, wipe public tables, replay the dump. Every prod-target import
@@ -322,7 +332,7 @@ bash scripts/__tests__/confirm-target.test.sh
 ### Manual verification transcript (D-15)
 
 **Date:** 2026-08-02, 18:07–18:08 local.
-**Instance:** `example-project-000000:us-central1:futbold-db`. **Target:** throwaway `futbold_import_test`
+**Instance:** `${SQL_INSTANCE_CONN}`. **Target:** throwaway `futbold_import_test`
 database. **Source dump:** `local/railway-export-20260619.sql`. **Proxy:** a real
 `cloud-sql-proxy`, authenticated via ADC as `jaimegag@gmail.com`.
 
@@ -392,7 +402,7 @@ line.** This is deliberate — the observed wrong output is the justification fo
 an error in this record.
 
 **Cleanup (verified 2026-08-02):** `futbold_import_test` was dropped per Task 1's step 7.
-Confirmed by `gcloud sql databases list --instance=futbold-db --project=example-project-000000`, which returns
+Confirmed by `gcloud sql databases list --instance=futbold-db --project="${PROJECT_ID}"`, which returns
 only `postgres` and `futbold` — the throwaway is gone and the production database is intact.
 
 ---
@@ -542,7 +552,7 @@ The script queries the live local table list, shows a confirmation prompt, then 
 ### Cloud SQL path (export or import)
 
 **`cloud-sql-proxy failed to start`**
-ADC is not configured or the instance connection name is wrong. Run `gcloud auth application-default login` and verify `example-project-000000:us-central1:futbold-db` is the correct instance.
+ADC is not configured or the instance connection name is wrong. Run `gcloud auth application-default login` and verify `${SQL_INSTANCE_CONN}` is the correct instance.
 
 **`connection refused` from psql (Cloud SQL)**
 Local Postgres is likely running on port 5432, blocking the proxy from binding. Stop it with `brew services stop postgresql@16`.

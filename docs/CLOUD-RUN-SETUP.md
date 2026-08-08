@@ -257,14 +257,35 @@ means one of these was missed or misnamed, not a bug in the workflow.
 | `VITE_TEAM_LOGO_URL` | Frontend team logo URL build arg |
 | `VITE_CARD_TEMPLATE_URL` | Trading-card background image build arg (optional — leave unset for the maroon fallback) |
 
+**Prerequisite — the GitHub CLI, authenticated.** `gcloud auth login` in A-1 does not cover this;
+`gh` is a separate tool with its own credentials. Writing repository secrets and variables also
+requires **admin** on the repository — read access is not enough, and a token without it fails on
+the first `gh secret set` with a 403 rather than at login.
+
+```bash
+# Install (macOS). Other platforms: https://github.com/cli/cli#installation
+brew install gh
+
+# Authenticate — choose HTTPS and accept the default scopes when prompted.
+gh auth login
+
+# Verify before continuing: expect "Logged in to github.com" and a token
+# whose scopes include 'repo'.
+gh auth status
+```
+
+If you cannot install or authenticate `gh`, skip this block entirely and use the **browser** route
+documented below — it sets exactly the same names and needs no local tooling.
+
 **Via the `gh` CLI** (run from the repo root, in the same shell where you set the A-1 preamble —
 these commands read the values you exported there, so there is nothing to retype and no way for a
 restated literal to drift out of sync with it):
 
 ```bash
-# Requires the A-1 preamble to be exported in this shell. Verify first:
+# Requires the A-1 preamble to be exported in this shell, and an authenticated gh. Verify both:
 : "${PROJECT_ID:?run the A-1 preamble in this shell first}" \
   "${REGION:?}" "${SQL_INSTANCE_CONN:?}" "${RUNTIME_SA:?}" "${DEPLOYER_SA:?}" "${BACKEND_URL:?}"
+gh auth status >/dev/null || { echo "gh is not authenticated — run 'gh auth login' first"; return 1 2>/dev/null || exit 1; }
 
 gh secret set GCP_PROJECT_ID --body "${PROJECT_ID}"
 gh secret set GCP_PROJECT_NUMBER --body "$(gcloud projects describe "${PROJECT_ID}" --format='value(projectNumber)')"

@@ -171,7 +171,7 @@ If you do not want a viewer account (opt-out), you must still create the secrets
 Run this once before the first image push. It configures Docker to authenticate against the Artifact Registry host:
 
 ```bash
-gcloud auth configure-docker us-central1-docker.pkg.dev
+gcloud auth configure-docker "${REGION}-docker.pkg.dev"
 ```
 
 Without this step, `docker push` to `us-central1-docker.pkg.dev` will fail with an authorization error.
@@ -187,14 +187,14 @@ Map both Cloud Run services to custom domains (requires domain ownership verifie
 gcloud beta run domain-mappings create \
   --service=futbold-backend \
   --domain=api.<your-domain> \
-  --region=us-central1 \
+  --region="${REGION}" \
   --project="${PROJECT_ID}"
 
 # Frontend
 gcloud beta run domain-mappings create \
   --service=futbold-frontend \
   --domain=<your-domain> \
-  --region=us-central1 \
+  --region="${REGION}" \
   --project="${PROJECT_ID}"
 ```
 
@@ -416,13 +416,13 @@ Both paths run the identical `gcloud run deploy` flags (including `--set-secrets
 # Backend service logs
 gcloud run services logs read futbold-backend \
   --limit 100 \
-  --region us-central1 \
+  --region "${REGION}" \
   --project "${PROJECT_ID}"
 
 # Frontend service logs
 gcloud run services logs read futbold-frontend \
   --limit 100 \
-  --region us-central1 \
+  --region "${REGION}" \
   --project "${PROJECT_ID}"
 ```
 
@@ -430,7 +430,7 @@ gcloud run services logs read futbold-frontend \
 
 ```bash
 gcloud run services list \
-  --region=us-central1 \
+  --region="${REGION}" \
   --project="${PROJECT_ID}"
 ```
 

@@ -5,7 +5,7 @@ milestone_name: Debt Paydown, Ops Hardening & UX Fixes
 current_phase: 80
 current_phase_name: CI Test Coverage & Documentation
 status: planning
-stopped_at: Completed 79-05-PLAN.md — Phase 79 (OPS-15, OPS-16) requirements complete, ready for verification
+stopped_at: Phase 79 closed (verified 4/4, UAT 21/21, threats_open 0) — Phase 80 not yet discussed
 last_updated: "2026-08-08T18:47:28.389Z"
 last_activity: 2026-08-08
 last_activity_desc: Phase 79 complete, transitioned to Phase 80

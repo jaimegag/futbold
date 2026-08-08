@@ -221,7 +221,13 @@ which the script loads automatically.
 
 The script builds and pushes Docker images for both the backend and frontend, then deploys both Cloud Run services with the canonical flags (service account, Cloud SQL instance connection, `--set-secrets`, `--port=80` for the frontend, `--cpu-boost` for the backend).
 
-Both services are deployed at `--min-instances=0` (scale-to-zero). For the cost analysis and rationale behind this decision, see [docs/CLOUD-RUN-COST.md](./CLOUD-RUN-COST.md).
+The two services are deployed with **different scaling settings**: the backend runs always-warm at
+`--min-instances=1`, the frontend stays at `--min-instances=0` (scale-to-zero). The backend was
+moved to always-warm on 2026-07-11 after a live cost measurement — it eliminates the 5–15s JVM cold
+start for a measured ~$0/mo over the window (~$2–3/mo steady-state). The frontend gains little from
+warming, since static nginx cold starts are sub-second. Both deploy files carry these settings in
+sync, so a `workflow_dispatch` run cannot silently revert the backend to scale-to-zero. For the full
+cost analysis and rationale, see [docs/CLOUD-RUN-COST.md](./CLOUD-RUN-COST.md).
 
 After the first deploy, subsequent deploys can use the `ci-cloudrun.yml` GitHub Actions workflow (`workflow_dispatch`). The workflow authenticates via Workload Identity Federation (no long-lived service account keys stored in GitHub), builds and pushes images, and deploys both services. Before that workflow can run, configure the repository Variables and Secret it reads (next step).
 
@@ -507,4 +513,5 @@ A fresh Cloud Run revision is created that reads `MANAGER_PASSWORD:latest`. Re-r
 | `docker push` fails with unauthorized | Docker not configured for Artifact Registry | Run `gcloud auth configure-docker us-central1-docker.pkg.dev` (step A-5) |
 | `docker push` fails with HTTP 500 or "daemon not running" | Docker Desktop not running | Start Docker Desktop and wait for it to be ready, then retry |
 | Cloud Run frontend returns 503 / health check fails | `--port=80` missing from frontend deploy | The deploy script already sets `--port=80` for the frontend. Verify it is present in any manual `gcloud run deploy` call — Cloud Run defaults to 8080 and nginx listens on 80 |
-| First request after idle takes 5–15 seconds | JVM cold start (scale-to-zero) | Expected — `--cpu-boost` accelerates startup but does not eliminate cold-start latency. See [docs/CLOUD-RUN-COST.md](./CLOUD-RUN-COST.md) for the cost analysis if you want to evaluate `min-instances=1` |
+| **Backend** first request after idle takes 5–15 seconds | JVM cold start — **not expected**: the backend has run always-warm at `--min-instances=1` since 2026-07-11, so a cold start means the live revision is at `min-instances=0`. Historically a deploy could silently reset it | Check the live setting: `gcloud run services describe futbold-backend --region="${REGION}" --project="${PROJECT_ID}" --format='value(spec.template.metadata.annotations["autoscaling.knative.dev/minScale"])'` — expect `1`. If it reads `0`, redeploy (both deploy files carry `--min-instances=1`, so a normal deploy restores it). See [docs/CLOUD-RUN-COST.md](./CLOUD-RUN-COST.md) §8 |
+| **Frontend** first request after idle is briefly slow | Expected — the frontend stays at `--min-instances=0` (scale-to-zero) | No action. Static nginx cold starts are sub-second; warming it costs ~$43/mo steady-state for no latency benefit ([docs/CLOUD-RUN-COST.md](./CLOUD-RUN-COST.md) §6) |

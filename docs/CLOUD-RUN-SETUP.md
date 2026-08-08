@@ -277,6 +277,22 @@ gh variable set GCP_BACKEND_SERVICE --body "futbold-backend"
 gh variable set GCP_FRONTEND_SERVICE --body "futbold-frontend"
 gh variable set GCP_AR_REPO_NAME --body "futbold"
 gh variable set VITE_API_URL --body "${BACKEND_URL}"   # same origin as A-1's BACKEND_URL — see note below
+```
+
+> **⚠ Existing deployment: stop here.** Everything above this line is new configuration introduced
+> in v4.2 and is safe to run. The branding variables below **already exist** on any repository that
+> has deployed before — `VITE_TEAM_NAME`, `VITE_TEAM_LOGO_URL` and `VITE_CARD_TEMPLATE_URL` predate
+> this phase and hold your real values. Running the block below on an existing deployment
+> **overwrites them with the placeholders shown**, and the next deploy ships a frontend branded
+> with them. There is no error and no warning — the deploy succeeds and the wrong name appears in
+> the browser.
+>
+> Check what is already set before running anything below: `gh variable list`.
+
+**Fresh setup only** — run this block only when `gh variable list` shows these are absent. Substitute
+your own values; the strings below are placeholders, not defaults:
+
+```bash
 gh variable set VITE_TEAM_NAME --body "My Team Name"
 gh variable set VITE_TEAM_LOGO_URL --body "https://example.com/logo.png"
 gh variable set VITE_CARD_TEMPLATE_URL --body "https://example.com/card-bg.png"   # optional

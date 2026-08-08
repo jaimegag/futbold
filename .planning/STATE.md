@@ -163,6 +163,12 @@ Resume file: None
   reproduction before and after.
 </content>
 
+### Quick Tasks Completed
+
+| # | Description | Date | Commit | Directory |
+|---|-------------|------|--------|-----------|
+| 260809-0rz | Cloud Run runbook region literals — replace 8 hardcoded `us-central1` command-block literals with `${REGION}`/`${SQL_INSTANCE_CONN}`, fix C-1 single-quoting defect | 2026-08-08 | `ab86716` | [260809-0rz-runbook-region-literals](./quick/260809-0rz-SUMMARY.md) |
+
 ## Performance Metrics
 
 | Plan | Duration | Tasks | Files |

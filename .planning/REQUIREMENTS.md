@@ -36,13 +36,13 @@ deliberately widen beyond their source todo — see the notes on OPS-14 and OPS-
 
 ### Cloud Identity
 
-- [ ] **OPS-15**: `scripts/db-import-cloudsql.sh` takes its Cloud SQL instance connection name and
+- [x] **OPS-15**: `scripts/db-import-cloudsql.sh` takes its Cloud SQL instance connection name and
       database name from configuration rather than hardcoded constants, following the
       `${VAR:?...}`-required pattern the script already uses for `CLOUDSQL_DATABASE_URL`; the
       vestigial `SQL_DATABASE` read in the closing `Import complete:` line no longer reports a value
       different from the one the guard derived.
 
-- [ ] **OPS-16**: No real GCP project id (`example-project-000000`), project number (`000000000000`), service
+- [x] **OPS-16**: No real GCP project id (`example-project-000000`), project number (`000000000000`), service
       account address, Cloud SQL instance name, Artifact Registry path, or production hostname
       remains hardcoded in any committed script, workflow, or doc — all are supplied via environment
       variables or GitHub repo variables, with documented setup steps. Both deploy paths still work:
@@ -172,8 +172,8 @@ Deferred, tracked, not in this roadmap.
 |-------------|-------|--------|
 | OPS-13 | Phase 78 | Complete |
 | OPS-14 | Phase 78 | Complete |
-| OPS-15 | Phase 79 | Pending |
-| OPS-16 | Phase 79 | Pending |
+| OPS-15 | Phase 79 | Complete |
+| OPS-16 | Phase 79 | Complete |
 | TEST-05 | Phase 80 | Pending |
 | TEST-06 | Phase 80 | Pending |
 | DOC-13 | Phase 80 | Pending |

@@ -4,17 +4,17 @@ milestone: v4.2
 milestone_name: Debt Paydown, Ops Hardening & UX Fixes
 current_phase: 79
 current_phase_name: cloud-identity-de-hardcoding
-status: executing
-stopped_at: Completed 79-04-PLAN.md
-last_updated: "2026-08-07T21:57:38.464Z"
+status: verifying
+stopped_at: Completed 79-05-PLAN.md — Phase 79 (OPS-15, OPS-16) requirements complete, ready for verification
+last_updated: "2026-08-08T16:25:31.472Z"
 last_activity: 2026-08-07
 last_activity_desc: Phase 79 execution started
 progress:
   total_phases: 6
-  completed_phases: 1
+  completed_phases: 2
   total_plans: 8
-  completed_plans: 7
-  percent: 17
+  completed_plans: 8
+  percent: 33
 ---
 
 # Project State: Futbold
@@ -32,10 +32,10 @@ See: .planning/PROJECT.md (updated 2026-08-03 after v4.1 milestone close)
 
 Phase: 79 (cloud-identity-de-hardcoding) — EXECUTING
 Plan: 5 of 5
-Status: Ready to execute
+Status: Phase complete — ready for verification
 Last activity: 2026-08-07 — Phase 79 execution started
 
-Progress: [█████████░] 88%
+Progress: [██████████] 100%
 
 ## Research Provenance
 
@@ -142,8 +142,8 @@ All seven todos below are now mapped to a v4.2 phase (table above); they remain 
 
 ## Session Continuity
 
-Last session: 2026-08-07T21:57:31.882Z
-Stopped at: Completed 79-04-PLAN.md
+Last session: 2026-08-08T16:25:31.462Z
+Stopped at: Completed 79-05-PLAN.md — Phase 79 (OPS-15, OPS-16) requirements complete, ready for verification
 6 phases (78–83), 14/14 requirements mapped, 0 orphans.
 Resume file: None
 
@@ -174,6 +174,7 @@ Resume file: None
 | Phase 79 P02 | ~15min | 2 tasks | 3 files |
 | Phase 79 P03 | 15min | 2 tasks | 3 files |
 | Phase 79 P04 | 10min | 2 tasks | 1 files |
+| Phase 79 P05 | ~7min (+ operator checkpoint window) | 5 tasks | 5 files |
 
 ## Decisions
 
@@ -187,3 +188,4 @@ Resume file: None
 - [Phase ?]: Importer's SQL_INSTANCE_CONN preflight ordered after the pinned CLOUDSQL_DATABASE_URL/SQL_FILE checks per plan's ordering_constraint, preserving confirm-target.test.sh's four pinned pre-proxy assertions
 - [Phase ?]: GITHUB_REPO and a new APEX_DOMAIN variable required (not defaulted) in bootstrap-gcp.sh, per the plan's scope_note: both gate GCP trust boundaries or are committed identity hits
 - [Phase ?]: 79-04: Cloud Run deploy workflow now resolves identity from secrets.*/vars.* per D-05, closes the double Cloud SQL instance hardcode to one source, and fails fast via a preflight step before any build when repository config is incomplete
+- [Phase ?]: Phase 79 Plan 05: scrub gate scoped to nine deployment-facing files, excluding the phase's own two regression suites which legitimately embed synthetic literal-shaped test fixtures; A-8 setup gate found and fixed three genuine runbook defects (restated preamble values, silent branding-var overwrite risk, undocumented gh CLI prerequisite) before the operator's live deploy proved the workflow end-to-end

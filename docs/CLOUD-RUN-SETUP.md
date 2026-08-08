@@ -257,25 +257,37 @@ means one of these was missed or misnamed, not a bug in the workflow.
 | `VITE_TEAM_LOGO_URL` | Frontend team logo URL build arg |
 | `VITE_CARD_TEMPLATE_URL` | Trading-card background image build arg (optional — leave unset for the maroon fallback) |
 
-**Via the `gh` CLI** (run from the repo root — this is the one runbook step where you type real
-values into your own shell rather than this document):
+**Via the `gh` CLI** (run from the repo root, in the same shell where you set the A-1 preamble —
+these commands read the values you exported there, so there is nothing to retype and no way for a
+restated literal to drift out of sync with it):
 
 ```bash
-gh secret set GCP_PROJECT_ID --body "<your-gcp-project-id>"
-gh secret set GCP_PROJECT_NUMBER --body "<your-gcp-project-number>"
-gh secret set GCP_RUNTIME_SA --body "futbold-runtime@<your-gcp-project-id>.iam.gserviceaccount.com"
-gh secret set GCP_DEPLOYER_SA --body "futbold-deployer@<your-gcp-project-id>.iam.gserviceaccount.com"
-gh secret set GCP_SQL_INSTANCE_CONN --body "<your-gcp-project-id>:us-central1:futbold-db"
+# Requires the A-1 preamble to be exported in this shell. Verify first:
+: "${PROJECT_ID:?run the A-1 preamble in this shell first}" \
+  "${REGION:?}" "${SQL_INSTANCE_CONN:?}" "${RUNTIME_SA:?}" "${DEPLOYER_SA:?}" "${BACKEND_URL:?}"
 
-gh variable set GCP_REGION --body "us-central1"
+gh secret set GCP_PROJECT_ID --body "${PROJECT_ID}"
+gh secret set GCP_PROJECT_NUMBER --body "$(gcloud projects describe "${PROJECT_ID}" --format='value(projectNumber)')"
+gh secret set GCP_RUNTIME_SA --body "${RUNTIME_SA}"
+gh secret set GCP_DEPLOYER_SA --body "${DEPLOYER_SA}"
+gh secret set GCP_SQL_INSTANCE_CONN --body "${SQL_INSTANCE_CONN}"
+
+gh variable set GCP_REGION --body "${REGION}"
 gh variable set GCP_BACKEND_SERVICE --body "futbold-backend"
 gh variable set GCP_FRONTEND_SERVICE --body "futbold-frontend"
 gh variable set GCP_AR_REPO_NAME --body "futbold"
-gh variable set VITE_API_URL --body "https://api.<your-domain>"
+gh variable set VITE_API_URL --body "${BACKEND_URL}"   # same origin as A-1's BACKEND_URL — see note below
 gh variable set VITE_TEAM_NAME --body "My Team Name"
 gh variable set VITE_TEAM_LOGO_URL --body "https://example.com/logo.png"
 gh variable set VITE_CARD_TEMPLATE_URL --body "https://example.com/card-bg.png"   # optional
 ```
+
+> **`VITE_API_URL` and `BACKEND_URL` are the same origin under two names.** The local deploy script
+> derives `VITE_API_URL` from `BACKEND_URL` automatically; CI has no `BACKEND_URL`, so it requires
+> `VITE_API_URL` directly. Setting it from `${BACKEND_URL}` above keeps them in step. If you later
+> change the backend hostname, you must update **both** — `BACKEND_URL` in `local/deploy.env` and
+> the `VITE_API_URL` repository variable. A stale `VITE_API_URL` does not fail the deploy: it
+> builds a frontend pointing at the old API, and the breakage appears in the browser instead.
 
 **Discover a value instead of transcribing it, wherever one is queryable** — an operator who
 derives a value from `gcloud` will not transcribe it wrongly:

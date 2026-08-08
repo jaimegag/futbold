@@ -131,7 +131,7 @@ Required secrets:
 
 | Secret name | Value |
 |-------------|-------|
-| `DATABASE_JDBC_URL` | Full JDBC URL with Cloud SQL Auth Proxy unix-socket path, e.g. `jdbc:postgresql:///<database>?cloudSqlInstance=<your-project-id>:us-central1:futbold-db&socketFactory=com.google.cloud.sql.postgres.SocketFactory&user=futbold&password=<generated-password>` |
+| `DATABASE_JDBC_URL` | Full JDBC URL with Cloud SQL Auth Proxy unix-socket path, e.g. `jdbc:postgresql:///<database>?cloudSqlInstance=${SQL_INSTANCE_CONN}&socketFactory=com.google.cloud.sql.postgres.SocketFactory&user=futbold&password=<generated-password>` |
 | `ALLOWED_ORIGIN` | Frontend custom domain (e.g. `https://<your-frontend-domain>`) |
 | `MANAGER_USERNAME` | Manager login username |
 | `MANAGER_PASSWORD` | Manager login password (plaintext, stored as `{noop}`-prefixed via Spring Security) |
@@ -142,6 +142,14 @@ Required secrets:
 | `R2_SECRET_ACCESS_KEY` | Cloudflare R2 secret key (optional) |
 | `R2_BUCKET_NAME` | Cloudflare R2 bucket name (optional) |
 | `R2_PUBLIC_URL` | Cloudflare R2 public base URL (optional) |
+
+> **Note on the template above:** the `echo -n` template single-quotes its `<value>`
+> placeholder deliberately, so that arbitrary secret values — including `MANAGER_PASSWORD`, a
+> human-chosen passphrase that may contain `$` or `!` — are never shell-expanded. Single quotes
+> therefore do NOT expand `SQL_INSTANCE_CONN` either. If you paste the `DATABASE_JDBC_URL` value
+> above (which references `${SQL_INSTANCE_CONN}`) into that template, you have two ways out:
+> switch that one command to double quotes (as C-1 Step 3 does), or substitute the resolved value
+> by hand before pasting.
 
 #### Enable viewer access (required before deploy — both secrets must exist)
 
@@ -464,7 +472,7 @@ gcloud sql users set-password futbold \
 Construct the new JDBC URL with the updated password (URL-encode the password — see the note in A-3), then add it as a new Secret Manager version:
 
 ```bash
-echo -n 'jdbc:postgresql:///<database>?cloudSqlInstance=<your-project-id>:us-central1:futbold-db&socketFactory=com.google.cloud.sql.postgres.SocketFactory&user=futbold&password=<url-encoded-new-password>' \
+echo -n "jdbc:postgresql:///<database>?cloudSqlInstance=${SQL_INSTANCE_CONN}&socketFactory=com.google.cloud.sql.postgres.SocketFactory&user=futbold&password=<url-encoded-new-password>" \
   | gcloud secrets versions add DATABASE_JDBC_URL --data-file=-
 ```
 

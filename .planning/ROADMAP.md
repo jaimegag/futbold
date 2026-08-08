@@ -59,7 +59,7 @@ Full detail: `.planning/milestones/v4.1-ROADMAP.md` · Audit: `.planning/milesto
 **Note on structure:** `config.json` sets `granularity: "coarse"`, but this milestone's roadmap was scoped explicitly at the phase-grouping level (operator direction, 2026-08-04) — each phase below groups requirements that share a file, a track, or an explicit "own phase" call (TOOL-01/02), not a generic compression pass.
 
 - [x] **Phase 78: Import Guard Hardening** - Fix all four degenerate-URL shapes in `confirm-target.sh` and close AR-01 with a structural anti-re-inlining check (completed 2026-08-06)
-- [ ] **Phase 79: Cloud Identity De-hardcoding** - Parameterize the Cloud SQL instance/database and scrub every hardcoded GCP project/instance/hostname repo-wide
+- [x] **Phase 79: Cloud Identity De-hardcoding** - Parameterize the Cloud SQL instance/database and scrub every hardcoded GCP project/instance/hostname repo-wide (completed 2026-08-08)
 - [ ] **Phase 80: CI Test Coverage & Documentation** - Wire the three orphaned bash suites into both CI workflows, retrofit shared helpers, and document `scripts/__tests__/`
 - [ ] **Phase 81: Backend Hygiene** - Replace `@MockBean` with `@MockitoBean` and close the Lombok `@Builder.Default` gaps
 - [ ] **Phase 82: Frontend UX Fixes** - Gate `LeagueStandingsTable` on `useCanWrite()`, fix mobile card-stack row-height distortion, and fix match-detail back-navigation
@@ -169,7 +169,7 @@ Plans:
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 78 — Import Guard Hardening | 3/3 | Complete    | 2026-08-06 |
-| 79 — Cloud Identity De-hardcoding | 5/5 | In Progress|  |
+| 79 — Cloud Identity De-hardcoding | 5/5 | Complete    | 2026-08-08 |
 | 80 — CI Test Coverage & Documentation | 0/TBD | Not started | - |
 | 81 — Backend Hygiene | 0/TBD | Not started | - |
 | 82 — Frontend UX Fixes | 0/TBD | Not started | - |

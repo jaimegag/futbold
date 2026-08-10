@@ -122,9 +122,16 @@ Plans:
   4. `scripts/__tests__/` contains a doc stating, per suite, what it covers, how to run it locally, its prerequisites (Docker, `psql`/`pg_dump` on PATH), and its local-skip vs `CI=true` hard-fail behavior.
 
 **Plans**: 3 plans
+**Wave 1**
 
 - [ ] 80-01-PLAN.md — Every `*.test.sh` on disk runs in both workflows, proven end-to-end by a new DB-free `ci-wiring.test.sh` (TEST-05, TEST-06)
+
+**Wave 2** *(blocked on Wave 1 completion)*
+
 - [ ] 80-02-PLAN.md — Helper retrofit proven byte-identical, canonical `scripts/__tests__/README.md` guarded by assertion, requirement/roadmap text amended to the true inventory (TEST-06, DOC-13)
+
+**Wave 3** *(blocked on Wave 2 completion)*
+
 - [ ] 80-03-PLAN.md — Cloud Run deploy aborts before any build when `VITE_API_URL` disagrees with the backend service's resolved origin (D-13, operator-folded)
 
 ### Phase 81: Backend Hygiene

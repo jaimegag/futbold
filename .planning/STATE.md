@@ -4,15 +4,15 @@ milestone: v4.2
 milestone_name: Debt Paydown, Ops Hardening & UX Fixes
 current_phase: 80
 current_phase_name: CI Test Coverage & Documentation
-status: planning
+status: executing
 stopped_at: Phase 80 context gathered
-last_updated: "2026-08-09T21:49:11.795Z"
+last_updated: "2026-08-10T02:12:59.349Z"
 last_activity: 2026-08-08
 last_activity_desc: Phase 79 complete, transitioned to Phase 80
 progress:
   total_phases: 6
   completed_phases: 2
-  total_plans: 8
+  total_plans: 11
   completed_plans: 8
   percent: 33
 ---
@@ -32,7 +32,7 @@ See: .planning/PROJECT.md (updated 2026-08-03 after v4.1 milestone close)
 
 Phase: 80 — CI Test Coverage & Documentation
 Plan: Not started
-Status: Ready to plan
+Status: Ready to execute
 Last activity: 2026-08-08 — Phase 79 complete, transitioned to Phase 80
 
 Progress: [██████████] 100%

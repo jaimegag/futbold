@@ -23,6 +23,24 @@ same suite, and (D-11) that every suite's filename is documented in this README.
 Does **not** prove a wired suite's own assertions are correct — only that it is
 invoked. **26 assertions.** Run: `bash scripts/__tests__/ci-wiring.test.sh`
 
+### `ci-verify-backend-origin.test.sh`
+
+DB-free stubbed-`gcloud` suite for `scripts/ci-verify-backend-origin.sh`, the
+fail-closed gate that aborts the Cloud Run deploy when `vars.VITE_API_URL`
+does not match any origin `gcloud` resolves for the backend service (D-13).
+Covers: a resolved custom domain mapping matching `VITE_API_URL`, the
+`run.app` URL fallback matching when no domain mapping exists, a mismatch
+against both candidates, a non-zero exit from either the domain-mappings or
+services-describe lookup, an empty candidate set (both lookups succeed but
+resolve nothing), a sibling (frontend) service's domain never satisfying the
+backend check, trailing-slash normalization, and each required input missing
+in turn. `gcloud` is replaced with a capture-only, mode-driven stub on
+`PATH`, so nothing is actually executed. Deliberately does **not** verify the
+real `gcloud` command forms or `--format` field names — only a live dispatch
+of **Cloud Run CI/CD** can prove those; this suite proves the
+resolution/comparison logic fails closed. **24 assertions.**
+Run: `bash scripts/__tests__/ci-verify-backend-origin.test.sh`
+
 ### `confirm-target.test.sh`
 
 DB-free golden matrix for the type-to-confirm destructive-import guard shared by
@@ -145,12 +163,15 @@ For the rest, briefly, why each needs nothing:
 - `confirm-target.test.sh` is DB-free with deliberately no stubbed `psql` or
   `cloud-sql-proxy` on `PATH`.
 - `ci-wiring.test.sh` reads two YAML files and this directory's listing.
+- `ci-verify-backend-origin.test.sh` replaces `gcloud` with a capture-only,
+  mode-driven stub on `PATH`.
 
 ## Running them
 
 Each suite runs standalone with no arguments:
 
 ```bash
+bash scripts/__tests__/ci-verify-backend-origin.test.sh
 bash scripts/__tests__/ci-wiring.test.sh
 bash scripts/__tests__/confirm-target.test.sh
 bash scripts/__tests__/csv-cleanup.test.sh

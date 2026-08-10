@@ -337,8 +337,13 @@ gh variable set VITE_CARD_TEMPLATE_URL --body "https://example.com/card-bg.png" 
 > derives `VITE_API_URL` from `BACKEND_URL` automatically; CI has no `BACKEND_URL`, so it requires
 > `VITE_API_URL` directly. Setting it from `${BACKEND_URL}` above keeps them in step. If you later
 > change the backend hostname, you must update **both** — `BACKEND_URL` in `local/deploy.env` and
-> the `VITE_API_URL` repository variable. A stale `VITE_API_URL` does not fail the deploy: it
-> builds a frontend pointing at the old API, and the breakage appears in the browser instead.
+> the `VITE_API_URL` repository variable. CI now verifies `VITE_API_URL` against the backend
+> service's resolved origin — after authenticating to GCP and before any image build — and
+> **aborts the deploy** on a mismatch or when the origin cannot be resolved at all
+> (`scripts/ci-verify-backend-origin.sh`). A stale `VITE_API_URL` therefore fails the deploy
+> instead of shipping a frontend pointed at the wrong API origin. Because the gate resolves the
+> origin from the backend's custom domain mapping (falling back to the service's `run.app` URL),
+> creating that mapping (A-6) is now effectively a prerequisite for a CI deploy to pass.
 
 **Discover a value instead of transcribing it, wherever one is queryable** — an operator who
 derives a value from `gcloud` will not transcribe it wrongly:

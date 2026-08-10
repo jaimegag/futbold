@@ -68,6 +68,8 @@ jobs:
         run: bash scripts/__tests__/deploy-cloudrun-resolution.test.sh
       - name: Run identity-scrub tests
         run: bash scripts/__tests__/identity-scrub.test.sh
+      - name: Run backend-origin gate tests
+        run: bash scripts/__tests__/ci-verify-backend-origin.test.sh
       - name: Run DB-migration integration test
         run: bash scripts/__tests__/db-migration.integration.test.sh
 

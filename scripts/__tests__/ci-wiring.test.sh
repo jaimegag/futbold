@@ -23,6 +23,13 @@ set -euo pipefail
 # D-07 (the four enumeration properties: invocation-set parity, executability, _helpers.sh
 # mode/non-invocation, step-name parity).
 #
+# 80-03 widening (D-13): this suite now ALSO pins static properties of the Cloud Run
+# `deploy` job's fail-closed gates, not only the `test-scripts` job's suite invocations —
+# specifically that the extracted scripts/ci-verify-backend-origin.sh gate cannot silently
+# drift away from the workflow step that calls it (exact invocation path, subject-file
+# existence, every env key the script requires, step ordering ahead of any docker build).
+# Treat the [D-13] block below as in-scope for this suite, not a misplaced addition.
+#
 # No env-hygiene `unset ...` block here (contrast db-migration.integration.test.sh and
 # seed-demo.test.sh): this suite invokes no subject script and touches no database, so
 # there is nothing an operator's exported env vars could redirect.
@@ -186,12 +193,18 @@ assert_eq "[D-07] ci-cloudrun.yml never invokes _helpers.sh as a CI step" "0" "$
 # script), but that breaks log-diffing honesty between the two deploy paths.
 # step_name_for <workflow-file> <suite-filename> — finds the `run:` invocation line for
 # that suite with `grep -B1 -F`, takes the preceding `- name:` line, and strips the
-# leading indentation and `- name:` prefix.
+# leading indentation and `- name:` prefix. Trailing `|| true` (80-03 fix): a suite that
+# exists on disk but is not yet wired into this workflow makes every stage of the pipe
+# match nothing, and under this file's `set -euo pipefail` an unguarded pipeline failure
+# here aborts the ENTIRE suite via `set -e` — silently skipping every assertion below this
+# one, including the D-11 README-coverage check. Graceful-empty is also the intended
+# result: D-07(4) below is explicitly unpinned for "both empty" (see its comment), so a
+# missing suite correctly reports no mismatch here rather than crashing the run.
 step_name_for() {
   local workflow_file="$1" suite_filename="$2"
   grep -B1 -F "bash scripts/__tests__/${suite_filename}" "${workflow_file}" \
     | grep -- '- name:' \
-    | sed -E 's/^[[:space:]]*-[[:space:]]*name:[[:space:]]*//'
+    | sed -E 's/^[[:space:]]*-[[:space:]]*name:[[:space:]]*//' || true
 }
 
 echo ""
@@ -234,6 +247,81 @@ while IFS= read -r suite; do
 done <<< "${SUITES_ON_DISK}"
 assert_eq "[D-11] every discovered *.test.sh filename appears in scripts/__tests__/README.md" \
   "0" "${UNDOCUMENTED_SUITES}"
+
+# ── CI wiring assertions (D-13) — extracted-gate/caller contract ─────────────────
+# Anti-drift pins between scripts/ci-verify-backend-origin.sh (the extracted D-13
+# fail-closed origin-consistency gate) and the ci-cloudrun.yml deploy job step that
+# invokes it — the step could be renamed to invoke a different path, the script could
+# be deleted or moved, or an env: key the script reads could be pruned from the deploy
+# job, all without any of the assertions above noticing (they cover the test-scripts
+# job, not the deploy job). The gate itself is Cloud-Run-only; these assertions are
+# all against ${CI_CLOUDRUN} unless noted.
+echo ""
+echo "[D-13] Extracted-gate contract: the deploy job cannot silently drift from its script..."
+
+assert_grep "[D-13] ci-cloudrun.yml deploy job invokes the gate by its exact path" \
+  "bash scripts/ci-verify-backend-origin.sh" "${CI_CLOUDRUN}"
+
+GATE_SUBJECT="${REPO_ROOT}/scripts/ci-verify-backend-origin.sh"
+assert_file_exists "[D-13] scripts/ci-verify-backend-origin.sh exists on disk (a step invoking a deleted script would otherwise only fail at deploy time)" \
+  "${GATE_SUBJECT}"
+
+# Anchored to the deploy job's env: block indentation (6 spaces, `^      KEY:`) —
+# a plain substring match on e.g. "VITE_API_URL:" would also match the pre-authentication
+# gate's "CHECK_VITE_API_URL: ..." line (10-space indented, different key name but the
+# same trailing substring), making the assertion pass vacuously even with the real
+# deploy-job env: key removed. The anchor is what makes this assertion actually test
+# the deploy job's env: block rather than "does this substring appear anywhere".
+assert_grep_regex "[D-13] deploy job's env: block supplies PROJECT_ID" '^      PROJECT_ID:' "${CI_CLOUDRUN}"
+assert_grep_regex "[D-13] deploy job's env: block supplies REGION" '^      REGION:' "${CI_CLOUDRUN}"
+assert_grep_regex "[D-13] deploy job's env: block supplies BACKEND_SERVICE" '^      BACKEND_SERVICE:' "${CI_CLOUDRUN}"
+assert_grep_regex "[D-13] deploy job's env: block supplies VITE_API_URL" '^      VITE_API_URL:' "${CI_CLOUDRUN}"
+
+GATE_STEP_COUNT="$(grep -c 'name: Verify VITE_API_URL matches the backend service origin' "${CI_CLOUDRUN}" || true)"
+assert_eq "[D-13] the gate step name is present exactly once" "1" "${GATE_STEP_COUNT}"
+
+assert_grep "[D-13] the pre-authentication config gate step is still present (not replaced)" \
+  "Verify required repository configuration" "${CI_CLOUDRUN}"
+
+PORT80_COUNT="$(grep -c -- '--port=80' "${CI_CLOUDRUN}" || true)"
+assert_eq "[D-13] --port=80 survives on the frontend deploy" "1" "${PORT80_COUNT}"
+
+MININSTANCES1_COUNT="$(grep -c -- '--min-instances=1' "${CI_CLOUDRUN}" || true)"
+assert_eq "[D-13] --min-instances=1 survives on the backend deploy" "1" "${MININSTANCES1_COUNT}"
+
+CONTINUE_ON_ERROR_RAILWAY="$(grep -v '^\s*#' "${CI_RAILWAY}" | grep -c 'continue-on-error' || true)"
+assert_eq "[D-13] ci-railway.yml carries no step-level continue-on-error" "0" "${CONTINUE_ON_ERROR_RAILWAY}"
+
+CONTINUE_ON_ERROR_CLOUDRUN="$(grep -v '^\s*#' "${CI_CLOUDRUN}" | grep -c 'continue-on-error' || true)"
+assert_eq "[D-13] ci-cloudrun.yml carries no step-level continue-on-error" "0" "${CONTINUE_ON_ERROR_CLOUDRUN}"
+
+# line_of <pattern> <file> — first matching line number, or empty if no match.
+line_of() {
+  local pattern="$1" file="$2"
+  grep -n -- "${pattern}" "${file}" | head -1 | cut -d: -f1
+}
+
+SDK_LINE="$(line_of 'name: Set up Cloud SDK' "${CI_CLOUDRUN}")"
+GATE_LINE="$(line_of 'name: Verify VITE_API_URL matches the backend service origin' "${CI_CLOUDRUN}")"
+BUILD_LINE="$(line_of 'docker build' "${CI_CLOUDRUN}")"
+
+if [[ -z "${SDK_LINE}" ]]; then
+  echo "  FAIL: [D-13] step ordering: could not locate 'Set up Cloud SDK' in ci-cloudrun.yml"
+  FAIL_COUNT=$((FAIL_COUNT + 1))
+elif [[ -z "${GATE_LINE}" ]]; then
+  echo "  FAIL: [D-13] step ordering: could not locate the gate step name in ci-cloudrun.yml"
+  FAIL_COUNT=$((FAIL_COUNT + 1))
+elif [[ -z "${BUILD_LINE}" ]]; then
+  echo "  FAIL: [D-13] step ordering: could not locate the first 'docker build' in ci-cloudrun.yml"
+  FAIL_COUNT=$((FAIL_COUNT + 1))
+else
+  if [[ "${SDK_LINE}" -lt "${GATE_LINE}" && "${GATE_LINE}" -lt "${BUILD_LINE}" ]]; then
+    ORDERING_RESULT="ok"
+  else
+    ORDERING_RESULT="SDK_LINE=${SDK_LINE} GATE_LINE=${GATE_LINE} BUILD_LINE=${BUILD_LINE}"
+  fi
+  assert_eq "[D-13] step ordering: Set up Cloud SDK < gate step < first docker build" "ok" "${ORDERING_RESULT}"
+fi
 
 echo ""
 echo "==================================================="

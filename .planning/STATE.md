@@ -5,15 +5,15 @@ milestone_name: Debt Paydown, Ops Hardening & UX Fixes
 current_phase: 80
 current_phase_name: CI Test Coverage & Documentation
 status: executing
-stopped_at: Completed 80-01-PLAN.md
-last_updated: "2026-08-10T14:13:51.416Z"
+stopped_at: Completed 80-02-PLAN.md
+last_updated: "2026-08-10T14:26:39.487Z"
 last_activity: 2026-08-10
 last_activity_desc: Phase 80 execution started
 progress:
   total_phases: 6
   completed_phases: 2
   total_plans: 11
-  completed_plans: 9
+  completed_plans: 10
   percent: 33
 ---
 
@@ -31,11 +31,11 @@ See: .planning/PROJECT.md (updated 2026-08-03 after v4.1 milestone close)
 ## Current Position
 
 Phase: 80 (CI Test Coverage & Documentation) — EXECUTING
-Plan: 2 of 3
+Plan: 3 of 3
 Status: Ready to execute
 Last activity: 2026-08-10 — Phase 80 execution started
 
-Progress: [████████░░] 82%
+Progress: [█████████░] 91%
 
 ## Research Provenance
 
@@ -142,8 +142,8 @@ All seven todos below are now mapped to a v4.2 phase (table above); they remain 
 
 ## Session Continuity
 
-Last session: 2026-08-10T14:13:51.405Z
-Stopped at: Completed 80-01-PLAN.md
+Last session: 2026-08-10T14:26:39.476Z
+Stopped at: Completed 80-02-PLAN.md
 6 phases (78–83), 14/14 requirements mapped, 0 orphans.
 Resume file: None
 
@@ -182,6 +182,7 @@ Resume file: None
 | Phase 79 P04 | 10min | 2 tasks | 1 files |
 | Phase 79 P05 | ~7min (+ operator checkpoint window) | 5 tasks | 5 files |
 | Phase 80 P01 | 9min | 2 tasks | 6 files |
+| Phase 80 P02 | 28min | 3 tasks | 8 files |
 
 ## Decisions
 
@@ -198,3 +199,6 @@ Resume file: None
 - [Phase ?]: Phase 79 Plan 05: scrub gate scoped to nine deployment-facing files, excluding the phase's own two regression suites which legitimately embed synthetic literal-shaped test fixtures; A-8 setup gate found and fixed three genuine runbook defects (restated preamble values, silent branding-var overwrite risk, undocumented gh CLI prerequisite) before the operator's live deploy proved the workflow end-to-end
 - [Phase ?]: 80-01: D-05/D-06 relocate static CI-wiring assertions into new DB-free ci-wiring.test.sh (out from behind db-migration.integration.test.sh's Docker preflight); anti-circularity backstop in db-migration.integration.test.sh asserts ci-wiring.test.sh is itself invoked by both workflows
 - [Phase ?]: 80-01: D-08 sha256 byte-pin on db-migration.integration.test.sh (from Phase 78/79) deliberately expires and is not re-pinned; new hash b4405a46... is expected, not a violation
+- [Phase ?]: 80-02: mktemp-generated tmpdir paths in csv-cleanup.sh's own stdout are inherent nondeterminism (confirmed via self-diff of unmodified script), normalized before the D-09 byte-identical golden-capture comparison — not a retrofit regression
+- [Phase ?]: 80-02: ci-wiring.test.sh's new [D-11] README-coverage block reuses the existing SUITES_ON_DISK enumeration (D-07(1)) rather than re-walking the directory, inheriting its non-vacuity guard
+- [Phase ?]: 80-02: REQUIREMENTS.md/ROADMAP.md amended count-free per D-02 except TEST-05's five suites, named as a closed historical set with observed assertion counts (26/124/13/4/57/39/45/48 across all 8 on-disk suites)

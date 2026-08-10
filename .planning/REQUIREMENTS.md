@@ -183,8 +183,8 @@ Deferred, tracked, not in this roadmap.
 | OPS-15 | Phase 79 | Complete |
 | OPS-16 | Phase 79 | Complete |
 | TEST-05 | Phase 80 | Complete |
-| TEST-06 | Phase 80 | Partial (parity assertion landed in 80-01; `_helpers.sh` retrofit is 80-02) |
-| DOC-13 | Phase 80 | Pending |
+| TEST-06 | Phase 80 | Complete |
+| DOC-13 | Phase 80 | Complete |
 | BACK-02 | Phase 81 | Pending |
 | BACK-03 | Phase 81 | Pending |
 | VIEW-06 | Phase 82 | Pending |

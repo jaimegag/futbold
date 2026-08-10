@@ -121,14 +121,14 @@ Plans:
   3. Phase 77's workflow-parity assertion is strengthened from "both workflows omit the same suites" to "every `*.test.sh` on disk, enumerated at run time rather than from a hand-kept list, is invoked by both workflows" — now living in `scripts/__tests__/ci-wiring.test.sh`, and passes (only meaningful once criterion 1 lands, so sequence TEST-05 before TEST-06 within this phase).
   4. `scripts/__tests__/README.md` states, per suite, for every `*.test.sh` in the directory, what it covers, how to run it locally, its prerequisites (Docker, `psql`/`pg_dump` on PATH), and its local-skip vs `CI=true` hard-fail behavior, guarded against staleness by assertion.
 
-**Plans**: 1/3 plans executed
+**Plans**: 2/3 plans executed
 **Wave 1**
 
 - [x] 80-01-PLAN.md — Every `*.test.sh` on disk runs in both workflows, proven end-to-end by a new DB-free `ci-wiring.test.sh` (TEST-05, TEST-06)
 
 **Wave 2** *(blocked on Wave 1 completion)*
 
-- [ ] 80-02-PLAN.md — Helper retrofit proven byte-identical, canonical `scripts/__tests__/README.md` guarded by assertion, requirement/roadmap text amended to the true inventory (TEST-06, DOC-13)
+- [x] 80-02-PLAN.md — Helper retrofit proven byte-identical, canonical `scripts/__tests__/README.md` guarded by assertion, requirement/roadmap text amended to the true inventory (TEST-06, DOC-13)
 
 **Wave 3** *(blocked on Wave 2 completion)*
 
@@ -181,7 +181,7 @@ Plans:
 |-------|----------------|--------|-----------|
 | 78 — Import Guard Hardening | 3/3 | Complete    | 2026-08-06 |
 | 79 — Cloud Identity De-hardcoding | 5/5 | Complete    | 2026-08-08 |
-| 80 — CI Test Coverage & Documentation | 1/3 | In Progress|  |
+| 80 — CI Test Coverage & Documentation | 2/3 | In Progress|  |
 | 81 — Backend Hygiene | 0/TBD | Not started | - |
 | 82 — Frontend UX Fixes | 0/TBD | Not started | - |
 | 83 — GSD Core Tooling Defects | 0/TBD | Not started | - |

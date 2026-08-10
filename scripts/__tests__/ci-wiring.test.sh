@@ -1,0 +1,153 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# ci-wiring.test.sh — DB-free static enforcement that every scripts/__tests__/*.test.sh
+# suite on disk is actually invoked, in both CI workflows, and stays wired over time.
+#
+# Why this suite exists: the static wiring assertions asserted here used to live inside
+# db-migration.integration.test.sh, behind that suite's Docker preflight (see
+# db-migration.integration.test.sh's "Preflight 2 — Docker" block). That preflight exits 0
+# locally without Docker, which means the wiring assertions never ran on a developer's
+# machine unless Docker happened to be running — and that is exactly how the "five
+# orphaned suites" drift (D-01) survived four days unnoticed: the roadmap said "five
+# suites on disk" the same week there were seven, and nothing local would have caught it.
+# In this new home the full assertion set runs on every local invocation, Docker or not.
+#
+# What this suite deliberately does NOT cover: it proves every suite is *invoked* by a
+# named CI step in both workflows — not that the suite *passes*, and not that the two
+# workflow files are otherwise byte-identical outside the test-scripts job. Whether a
+# wired suite's own assertions are correct is that suite's own concern.
+#
+# Decision ids implemented here: D-05 (this suite exists and is DB-free), D-06 (the
+# anti-circularity backstop lives in a sibling suite — see db-migration.integration.test.sh),
+# D-07 (the four enumeration properties: invocation-set parity, executability, _helpers.sh
+# mode/non-invocation, step-name parity).
+#
+# No env-hygiene `unset ...` block here (contrast db-migration.integration.test.sh and
+# seed-demo.test.sh): this suite invokes no subject script and touches no database, so
+# there is nothing an operator's exported env vars could redirect.
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+REPO_ROOT="$(cd "${SCRIPT_DIR}/../.." && pwd)"
+
+source "${SCRIPT_DIR}/_helpers.sh"
+
+readonly CI_RAILWAY="${REPO_ROOT}/.github/workflows/ci-railway.yml"
+readonly CI_CLOUDRUN="${REPO_ROOT}/.github/workflows/ci-cloudrun.yml"
+
+# assert_grep_regex label pattern file — like assert_grep but for an
+# extended-regex pattern. Needed to prove a `needs:` array *includes*
+# `test-scripts` regardless of exact array formatting/whitespace/ordering of
+# the other entries — a literal fixed-string match (assert_grep) would be
+# brittle against reasonable reformatting of the same array.
+assert_grep_regex() {
+  local label="$1" pattern="$2" file="$3"
+  if grep -Eq "${pattern}" "${file}"; then
+    echo "  PASS: ${label}"
+    PASS_COUNT=$((PASS_COUNT + 1))
+  else
+    echo "  FAIL: ${label}"
+    echo "        regex not found: ${pattern}"
+    FAIL_COUNT=$((FAIL_COUNT + 1))
+  fi
+}
+
+echo ""
+echo "[D-08] CI wiring: asserting test-scripts is a real, re-checked gate in both workflows..."
+assert_file_exists "[D-08] .github/workflows/ci-railway.yml exists" "${CI_RAILWAY}"
+assert_file_exists "[D-08] .github/workflows/ci-cloudrun.yml exists" "${CI_CLOUDRUN}"
+
+assert_grep "[D-08] ci-railway.yml declares a test-scripts job" "test-scripts:" "${CI_RAILWAY}"
+assert_grep "[D-08] ci-railway.yml test-scripts job checks psql --version" "psql --version" "${CI_RAILWAY}"
+assert_grep "[D-08] ci-railway.yml test-scripts job checks pg_dump --version" "pg_dump --version" "${CI_RAILWAY}"
+assert_grep "[D-08] ci-railway.yml test-scripts job invokes the integration test" \
+  "bash scripts/__tests__/db-migration.integration.test.sh" "${CI_RAILWAY}"
+assert_grep_regex "[D-08] ci-railway.yml deploy job's needs includes test-scripts" \
+  'needs:[^]]*test-scripts' "${CI_RAILWAY}"
+
+assert_grep "[D-08] ci-cloudrun.yml declares a test-scripts job" "test-scripts:" "${CI_CLOUDRUN}"
+assert_grep "[D-08] ci-cloudrun.yml test-scripts job checks psql --version" "psql --version" "${CI_CLOUDRUN}"
+assert_grep "[D-08] ci-cloudrun.yml test-scripts job checks pg_dump --version" "pg_dump --version" "${CI_CLOUDRUN}"
+assert_grep "[D-08] ci-cloudrun.yml test-scripts job invokes the integration test" \
+  "bash scripts/__tests__/db-migration.integration.test.sh" "${CI_CLOUDRUN}"
+assert_grep_regex "[D-08] ci-cloudrun.yml deploy job's needs includes test-scripts" \
+  'needs:[^]]*test-scripts' "${CI_CLOUDRUN}"
+
+# ── CI wiring assertions (GAP-1) ──────────────────────────────────────────────────
+# [D-08]'s block above proves the db-migration integration test is wired into CI,
+# but has no equivalent assertion for confirm-target.test.sh — the suite whose
+# [D-09] anti-re-inlining structural assertions are the entire enforcement
+# mechanism behind OPS-10's "guard exists in exactly one place" guarantee. This
+# assertion deliberately lives HERE (not inside confirm-target.test.sh itself):
+# a suite asserting its own CI presence is circular — if the CI step invoking it
+# is deleted, its self-assertion never runs either. Living in this sibling suite
+# means deleting the confirm-target CI step causes THIS suite to fail loudly.
+assert_grep "[D-08] ci-railway.yml test-scripts job invokes the confirm-target guard test" \
+  "bash scripts/__tests__/confirm-target.test.sh" "${CI_RAILWAY}"
+assert_grep "[D-08] ci-cloudrun.yml test-scripts job invokes the confirm-target guard test" \
+  "bash scripts/__tests__/confirm-target.test.sh" "${CI_CLOUDRUN}"
+
+# ── CI wiring assertions (GAP-2) ──────────────────────────────────────────────────
+# Guards that the two workflows' test-scripts blocks stay in parity for the set of
+# `bash scripts/__tests__/*.test.sh` invocations they run. A full byte-diff of the
+# extracted `test-scripts:` job blocks was considered but rejected as brittle: the
+# two jobs differ in unrelated ways (job name prefixes, deploy-specific steps
+# interleaved before/after in each file, comment wording) that have nothing to do
+# with OPS-10's actual property. What OPS-10 actually needs is set equality of the
+# *.test.sh invocation lines — if one workflow runs a guard suite the other omits,
+# that's the real drift this assertion exists to catch.
+railway_test_invocations="$(grep -oE 'bash scripts/__tests__/[A-Za-z0-9._-]+\.test\.sh' "${CI_RAILWAY}" | sort -u)"
+cloudrun_test_invocations="$(grep -oE 'bash scripts/__tests__/[A-Za-z0-9._-]+\.test\.sh' "${CI_CLOUDRUN}" | sort -u)"
+assert_eq "[D-08] ci-railway.yml and ci-cloudrun.yml invoke the same set of scripts/__tests__/*.test.sh suites" \
+  "${cloudrun_test_invocations}" "${railway_test_invocations}"
+
+# ── CI wiring assertions (D-07(1)) — on-disk enumeration ──────────────────────────
+# The property the "five orphaned suites" drift actually needed: every *.test.sh file
+# that EXISTS on disk is invoked by BOTH workflows — not just that the two workflows
+# agree with each other (GAP-2 above), which they could do while both omitting the
+# same orphan. `find -maxdepth 1 -type f -name '*.test.sh'` (not a bare glob) is used
+# so an unmatched pattern cannot expand to its own literal under `set -u`, and so
+# directories, _helpers.sh, *.test.sh.bak, the .csv/.sql fixtures, and the generated
+# csv-cleanup-dirty_clean.csv are all excluded from the discovered set.
+echo ""
+echo "[D-07] On-disk suite enumeration: every *.test.sh present is invoked by both workflows..."
+SUITES_ON_DISK="$(find "${SCRIPT_DIR}" -maxdepth 1 -type f -name '*.test.sh' | sed 's#.*/##' | sort -u)"
+SUITE_COUNT="$(printf '%s\n' "${SUITES_ON_DISK}" | grep -c . || true)"
+
+# Non-vacuity guard 1: the walk must find at least one suite. An empty or mis-globbed
+# directory listing would otherwise make every downstream set-equality assertion pass
+# vacuously (empty set equals empty set) — a silent, false PASS, not a FAIL.
+if [[ "${SUITE_COUNT}" -ge 1 ]]; then
+  echo "  PASS: [D-07] at least one *.test.sh suite discovered on disk (found ${SUITE_COUNT})"
+  PASS_COUNT=$((PASS_COUNT + 1))
+else
+  echo "  FAIL: [D-07] at least one *.test.sh suite discovered on disk — found 0"
+  FAIL_COUNT=$((FAIL_COUNT + 1))
+fi
+
+# Non-vacuity guard 2: self-referential — the discovered set must contain this suite's
+# own filename. If the walk found nothing (or the wrong directory), this cannot
+# silently pass; it fails alongside guard 1.
+assert_contains "[D-07] discovered suite set contains ci-wiring.test.sh (self-reference, non-vacuity)" \
+  "ci-wiring.test.sh" "${SUITES_ON_DISK}"
+
+# Both sides below are sort -u'd, so this is SET equality, not sequence equality:
+# step order within a workflow does not matter, and a suite invoked twice in one
+# workflow does not change the result.
+EXPECTED_INVOCATIONS="$(printf '%s\n' "${SUITES_ON_DISK}" | sed 's#^#bash scripts/__tests__/#' | sort -u)"
+
+assert_eq "[D-07] on-disk *.test.sh set matches ci-railway.yml's invoked suite set" \
+  "${EXPECTED_INVOCATIONS}" "${railway_test_invocations}"
+assert_eq "[D-07] on-disk *.test.sh set matches ci-cloudrun.yml's invoked suite set" \
+  "${EXPECTED_INVOCATIONS}" "${cloudrun_test_invocations}"
+
+echo ""
+echo "==================================================="
+print_results
+echo ""
+
+if [[ "${FAIL_COUNT}" -gt 0 ]]; then
+  exit 1
+else
+  exit 0
+fi

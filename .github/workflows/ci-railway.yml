@@ -54,8 +54,20 @@ jobs:
         run: |
           psql --version
           pg_dump --version
+      - name: Run CI-wiring tests
+        run: bash scripts/__tests__/ci-wiring.test.sh
       - name: Run confirm-target guard tests
         run: bash scripts/__tests__/confirm-target.test.sh
+      - name: Run seed-demo guard tests
+        run: bash scripts/__tests__/seed-demo.test.sh
+      - name: Run csv-cleanup tests
+        run: bash scripts/__tests__/csv-cleanup.test.sh
+      - name: Run db-import-local guard tests
+        run: bash scripts/__tests__/db-import-local.test.sh
+      - name: Run deploy-cloudrun-resolution tests
+        run: bash scripts/__tests__/deploy-cloudrun-resolution.test.sh
+      - name: Run identity-scrub tests
+        run: bash scripts/__tests__/identity-scrub.test.sh
       - name: Run DB-migration integration test
         run: bash scripts/__tests__/db-migration.integration.test.sh
 

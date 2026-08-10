@@ -1,0 +1,183 @@
+# scripts/__tests__/
+
+## What lives here
+
+This directory holds the repo's bash guard suites plus one shared assert library.
+Every `*.test.sh` file here runs in the `test-scripts` job of both
+`.github/workflows/ci-cloudrun.yml` and `.github/workflows/ci-railway.yml`, and that
+job gates `deploy` in both — a guard suite going red blocks a deploy in either
+direction. `_helpers.sh` is the shared assert library every suite sources; it is
+never executed on its own and stays mode `644` by design (sourced, not run).
+
+## Suites
+
+### `ci-wiring.test.sh`
+
+DB-free static enforcement that every suite in this directory is actually invoked,
+by name, in both CI workflows, and stays wired over time. Covers: invocation-set
+parity between the on-disk `*.test.sh` listing and each workflow's invoked set
+(non-vacuous — it fails loudly rather than passing on an empty directory walk),
+every suite's executable bit, `_helpers.sh` staying non-executable and never
+invoked as its own CI step, step-name parity between the two workflows for the
+same suite, and (D-11) that every suite's filename is documented in this README.
+Does **not** prove a wired suite's own assertions are correct — only that it is
+invoked. **24 assertions.** Run: `bash scripts/__tests__/ci-wiring.test.sh`
+
+### `confirm-target.test.sh`
+
+DB-free golden matrix for the type-to-confirm destructive-import guard shared by
+`db-import-railway.sh` and `db-import-cloudsql.sh` via `scripts/lib/confirm-target.sh`
+— URL decomposition, sanitization, target-name derivation, typed-name comparison,
+the four degenerate-URL rejection shapes, and the structural anti-re-inlining check
+that the guard exists in exactly one place. Deliberately has no stubbed `psql` or
+`cloud-sql-proxy` on `PATH` — it never needs one. **124 assertions.**
+Run: `bash scripts/__tests__/confirm-target.test.sh`
+
+### `csv-cleanup.test.sh`
+
+DB-free suite for `scripts/csv-cleanup.sh`, the Google Sheets CSV export cleaner:
+parser bug fixes (trailing field trim, all-comma row handling, sub-line trailing
+commas), BOM removal, default vs `--in-place` mode behavior, and error paths
+(missing arg, nonexistent file, unknown flag). Uses a committed fixture pair
+(`csv-cleanup-dirty.csv` / its cleaned counterpart), never a live CSV. **13
+assertions.** Run: `bash scripts/__tests__/csv-cleanup.test.sh`
+
+### `db-import-local.test.sh`
+
+DB-free suite for `scripts/db-import-local.sh`. Every case exits on a guard
+(missing `.sql` argument, nonexistent file) before any database connection is
+attempted — a dummy `LOCAL_DATABASE_URL` is set so the file guard trips rather
+than a connection error, and a static assertion pins the default connection
+string literal in the script. **4 assertions.**
+Run: `bash scripts/__tests__/db-import-local.test.sh`
+
+### `db-migration.integration.test.sh`
+
+Drives the real, unmodified `db-export-railway.sh`, `db-import-railway.sh`, and
+`db-import-local.sh` end-to-end against a throwaway `postgres:16` container on a
+fixed, non-default host port (55432), Flyway-migrated via the `flyway/flyway`
+image. Asserts actual restored row and field data (not just exit codes): data
+fidelity, importer idempotency, that the type-to-confirm guard aborts *before*
+the destructive `TRUNCATE` (proven by surviving rows, not exit code alone), and
+cross-database portability. Also carries the D-06 anti-circularity backstop
+asserting `ci-wiring.test.sh` is itself invoked by both workflows. Deliberately
+does **not** exercise `db-export-cloudsql.sh` / `db-import-cloudsql.sh` — both
+shell out to `cloud-sql-proxy`, which cannot run in CI; that pair's guard body is
+covered indirectly (it is structurally identical to the Railway pair, enforced
+by `confirm-target.test.sh`'s anti-re-inlining check), and the proxy lifecycle
+itself is verified manually only — see `docs/DB-MIGRATION.md` § Test Coverage.
+**57 assertions.** Run: `bash scripts/__tests__/db-migration.integration.test.sh`
+
+### `deploy-cloudrun-resolution.test.sh`
+
+DB-free golden capture of `scripts/deploy-cloudrun.sh`'s identity-resolution
+contract — every emitted `gcloud`/`docker` command line, including `--port=80`
+and `--min-instances=1`, is pinned so a future edit cannot silently drop a flag,
+reorder an argument, or change the Artifact Registry derivation. `gcloud` and
+`docker` are replaced with capture-only stubs on `PATH`, so nothing is actually
+executed. Every identity value used is synthetic. **39 assertions.**
+Run: `bash scripts/__tests__/deploy-cloudrun-resolution.test.sh`
+
+### `identity-scrub.test.sh`
+
+Committed regression gate against re-hardcoding GCP identity into the
+deployment-facing scripts, the CI workflow, or the docs. Matches structural
+*shapes* (a service-account address, a Cloud SQL instance connection name, an
+Artifact Registry path, a numeric project id) whose identity-bearing component
+is a bare literal rather than a variable reference or placeholder — not a literal
+grep for retired real values, which would itself be a committed hit of what it
+forbids. Deliberately does **not** cover production hostnames (no structural
+signature to match without an allowlist or a copy of the real value); that gap
+is closed instead by a one-time repo-wide search plus both hostnames now
+resolving from configuration rather than being hardcoded. **45 assertions.**
+Run: `bash scripts/__tests__/identity-scrub.test.sh`
+
+### `seed-demo.test.sh`
+
+DB-free validation for `scripts/seed-demo.sh` and `scripts/seed-demo.sql`, the
+synthetic-data seeder used to capture README screenshots. Covers the
+`guard_url()` rejection matrix (query-string override, multi-host, wrong
+dbname, non-localhost host — applied to both `DEMO_DATABASE_URL` and
+`DEMO_ADMIN_URL`), a positive assertion that the seed's synthetic roster and
+opponents never name a real person, and asset/wiring checks — that every
+`docs/images/*.png` file `README.md` references actually exists on disk, with
+a broken-image-link guard. Every case rejects, or asserts static content,
+before any database connection is attempted, so no Postgres/Docker is
+required — but a missing image asset it checks for is a counted FAIL, not a
+skip. Never modifies `scripts/seed-demo.sh`, `scripts/seed-demo.sql`,
+`README.md`, or `docs/images/` — all are read-only subjects. **48 assertions.**
+Run: `bash scripts/__tests__/seed-demo.test.sh`
+
+## Prerequisites and skip behaviour
+
+This is a one-row story: `db-migration.integration.test.sh` is the only suite in
+this directory with any prerequisite or skip path at all. Every other suite
+always runs, with no prerequisites.
+
+For `db-migration.integration.test.sh`, three preflights, three different
+behaviours:
+
+- **`psql` and `pg_dump` on `PATH`** — hard `exit 1` always, never a skip. The
+  scripts under test invoke the host binaries directly.
+- **Docker daemon unavailable** — prints `SKIPPED` to stderr and exits `0`
+  locally, but hard-fails (`exit 1`) when `CI=true`, so the CI leg can never
+  silently no-op. Note: a **hung** Docker daemon and an **absent** one both fail
+  `docker info` identically, so both print the same `SKIPPED` line and exit 0
+  locally — a green local run does not prove the CI leg actually ran.
+- **Host port 55432 busy** — hard `exit 1` always, never a skip. The suite
+  refuses to proceed because a later `TRUNCATE` targets `127.0.0.1:55432`, and
+  it cannot identify what else is listening there.
+
+For the rest, briefly, why each needs nothing:
+
+- `deploy-cloudrun-resolution.test.sh` replaces `gcloud` and `docker` with
+  capture-only stubs on `PATH`.
+- `db-import-local.test.sh` sets a dummy local URL so a file guard trips before
+  any connection is attempted.
+- `db-migration.integration.test.sh`'s own subject scripts aside, the other
+  DB-free suites never touch a database at all.
+- `seed-demo.test.sh` rejects by string inspection before any `psql` call,
+  though it does read the repo `README.md` and assert the `docs/images/*.png`
+  files it references exist — a missing asset there is a counted FAIL, not a
+  skip.
+- `csv-cleanup.test.sh` uses a committed fixture.
+- `identity-scrub.test.sh` is pure regex over committed files.
+- `confirm-target.test.sh` is DB-free with deliberately no stubbed `psql` or
+  `cloud-sql-proxy` on `PATH`.
+- `ci-wiring.test.sh` reads two YAML files and this directory's listing.
+
+## Running them
+
+Each suite runs standalone with no arguments:
+
+```bash
+bash scripts/__tests__/ci-wiring.test.sh
+bash scripts/__tests__/confirm-target.test.sh
+bash scripts/__tests__/csv-cleanup.test.sh
+bash scripts/__tests__/db-import-local.test.sh
+bash scripts/__tests__/db-migration.integration.test.sh
+bash scripts/__tests__/deploy-cloudrun-resolution.test.sh
+bash scripts/__tests__/identity-scrub.test.sh
+```
+
+Docker is required only for `db-migration.integration.test.sh`; every other
+suite runs with nothing beyond bash and the coreutils already on a developer
+machine or a fresh `actions/checkout@v5` runner.
+
+## Adding a new suite
+
+For a new `<name>.test.sh` to pass `ci-wiring.test.sh`, it must:
+
+1. Exist as `*.test.sh` directly in this directory (not a subdirectory).
+2. Be executable — both `chmod +x scripts/__tests__/<name>.test.sh` **and**
+   `git update-index --chmod=+x scripts/__tests__/<name>.test.sh`, because the
+   executable bit is tracked in the git index and a plain `chmod` alone will
+   not survive a fresh checkout.
+3. Be invoked by an identically-named step in both `.github/workflows/ci-cloudrun.yml`
+   and `.github/workflows/ci-railway.yml`.
+4. Have its filename appear literally in this README (the section you're
+   reading now).
+
+`ci-wiring.test.sh` proves no suite is *missing* from this README — it does not
+prove the prose describing any suite is *accurate*. Keep this file honest by
+hand.

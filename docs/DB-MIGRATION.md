@@ -247,6 +247,12 @@ No abort message above ever echoes the raw input URL or the credential it may co
 
 ## Test Coverage
 
+For the full per-suite view — every suite in `scripts/__tests__/`, what each covers,
+how to run it, its prerequisites, and its local-skip vs `CI=true` hard-fail behaviour
+— see `scripts/__tests__/README.md`. This section keeps only the migration-specific
+narrative: what evidence class each migration-relevant suite provides and why the
+`cloud-sql-proxy` lifecycle is verified manually rather than in CI.
+
 **Directly exercised**
 
 1. `scripts/db-export-railway.sh`, `scripts/db-import-railway.sh`, and `scripts/db-import-local.sh`
@@ -261,7 +267,7 @@ No abort message above ever echoes the raw input URL or the credential it may co
    `sanitize_db_url` and `derive_target_db`) and its typed-name comparison (`confirm_target_db`),
    plus `db-import-cloudsql.sh`'s four pre-proxy rejection branches (missing/empty
    `CLOUDSQL_DATABASE_URL`, missing positional arg, nonexistent SQL file), are directly exercised
-   by `scripts/__tests__/confirm-target.test.sh` — **107 assertions**, DB-free, with no stubbed
+   by `scripts/__tests__/confirm-target.test.sh` — **124 assertions**, DB-free, with no stubbed
    `cloud-sql-proxy` or `psql` on `PATH`. Two proof classes were added in v4.2 on top of the
    77-assertion v4.1 baseline: a **dynamic end-to-end proof** that a subshell-wrapped call to
    `confirm_target_db` — including the exact shape Finding F-2 exploited — leaves
@@ -298,7 +304,7 @@ considered and rejected (decision D-05), for two reasons:
 - It changes a destructive script's prompt ordering. The table list comes from a query that needs
   the proxy, so an operator would be asked to type the database name *before* ever seeing which
   tables are about to be truncated.
-- Railway cannot follow. Its prompt order is asserted by the 70-assertion integration suite, which
+- Railway cannot follow. Its prompt order is asserted by the 57-assertion integration suite, which
   must pass unmodified, so cloudsql would end up permanently out of step with it.
 
 **Known limits — what passing tests do NOT prove**

@@ -209,6 +209,32 @@ done <<< "${SUITES_ON_DISK}"
 assert_eq "[D-07] step names for the same suite are character-identical between ci-railway.yml and ci-cloudrun.yml" \
   "0" "${STEP_NAME_MISMATCHES}"
 
+# ── CI wiring assertions (D-11) — README coverage ───────────────────────────────
+# Reuses the SUITES_ON_DISK listing already computed above for D-07(1) — reusing it
+# (rather than re-walking the directory) is what makes this check inherit the same
+# non-vacuity guard, so it can never pass over an empty discovered set. Per-filename
+# containment: a suite's bare filename must appear literally somewhere in the README,
+# via a simple `grep -qF`. This is a coverage floor, not a content audit — it proves
+# no suite is MISSING from the README, not that the prose describing any suite is
+# accurate. It is also insensitive to row order: reordering the per-suite sections in
+# README.md does not change this assertion's pass/fail result, because containment is
+# per-filename, not positional or sequence matching.
+echo ""
+echo "[D-11] README coverage: every discovered *.test.sh filename is documented..."
+TESTS_README="${SCRIPT_DIR}/README.md"
+assert_file_exists "[D-11] scripts/__tests__/README.md exists" "${TESTS_README}"
+
+UNDOCUMENTED_SUITES=0
+while IFS= read -r suite; do
+  [[ -z "${suite}" ]] && continue
+  if ! grep -qF "${suite}" "${TESTS_README}"; then
+    echo "  Undocumented suite (filename not found in README.md): ${suite}"
+    UNDOCUMENTED_SUITES=$((UNDOCUMENTED_SUITES + 1))
+  fi
+done <<< "${SUITES_ON_DISK}"
+assert_eq "[D-11] every discovered *.test.sh filename appears in scripts/__tests__/README.md" \
+  "0" "${UNDOCUMENTED_SUITES}"
+
 echo ""
 echo "==================================================="
 print_results

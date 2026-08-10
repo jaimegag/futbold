@@ -21,7 +21,7 @@ every suite's executable bit, `_helpers.sh` staying non-executable and never
 invoked as its own CI step, step-name parity between the two workflows for the
 same suite, and (D-11) that every suite's filename is documented in this README.
 Does **not** prove a wired suite's own assertions are correct — only that it is
-invoked. **24 assertions.** Run: `bash scripts/__tests__/ci-wiring.test.sh`
+invoked. **26 assertions.** Run: `bash scripts/__tests__/ci-wiring.test.sh`
 
 ### `confirm-target.test.sh`
 
@@ -158,6 +158,7 @@ bash scripts/__tests__/db-import-local.test.sh
 bash scripts/__tests__/db-migration.integration.test.sh
 bash scripts/__tests__/deploy-cloudrun-resolution.test.sh
 bash scripts/__tests__/identity-scrub.test.sh
+bash scripts/__tests__/seed-demo.test.sh
 ```
 
 Docker is required only for `db-migration.integration.test.sh`; every other

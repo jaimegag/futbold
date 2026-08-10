@@ -135,6 +135,11 @@ jobs:
 
       - name: Set up Cloud SDK
         uses: google-github-actions/setup-gcloud@v3
+        with:
+          install_components: 'beta'
+
+      - name: Verify VITE_API_URL matches the backend service origin
+        run: bash scripts/ci-verify-backend-origin.sh
 
       - name: Configure Docker for Artifact Registry
         run: gcloud auth configure-docker ${{ env.REGION }}-docker.pkg.dev --quiet

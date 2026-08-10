@@ -14,6 +14,13 @@ set -euo pipefail
 # identical to the Railway pair, so it is covered indirectly; the cloud-sql-proxy
 # invocation itself is verified manually only (D-02, mirrored in the
 # "## Test Coverage" section of docs/DB-MIGRATION.md).
+#
+# This suite does NOT own CI-wiring assertions. The static [D-08]/GAP-1/GAP-2
+# checks against the two workflow files moved to scripts/__tests__/ci-wiring.test.sh
+# (D-05, Phase 80) — that suite is DB-free and runs its full assertion set on every
+# local invocation, unlike this suite, which exits 0 without Docker before reaching
+# anything below. This file keeps only the D-06 anti-circularity backstop: an
+# assertion that ci-wiring.test.sh is itself invoked by both workflows.
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "${SCRIPT_DIR}/../.." && pwd)"
@@ -80,79 +87,22 @@ if (exec 3<>"/dev/tcp/127.0.0.1/55432") 2>/dev/null; then
   exit 1
 fi
 
-# ── CI wiring assertions (D-08, TEST-03) ─────────────────────────────────────────
-# Needs no database or container — pure static checks against the two workflow
-# files, proving the "wired into the CI backend job (with a psql/pg_dump PATH
-# check)" clause of TEST-03 is an automated, re-checked property rather than
-# something only ever confirmed by human inspection at plan time.
-readonly CI_RAILWAY="${REPO_ROOT}/.github/workflows/ci-railway.yml"
-readonly CI_CLOUDRUN="${REPO_ROOT}/.github/workflows/ci-cloudrun.yml"
-
-# assert_grep_regex label pattern file — like assert_grep but for an
-# extended-regex pattern. Needed to prove a `needs:` array *includes*
-# `test-scripts` regardless of exact array formatting/whitespace/ordering of
-# the other entries — a literal fixed-string match (assert_grep) would be
-# brittle against reasonable reformatting of the same array.
-assert_grep_regex() {
-  local label="$1" pattern="$2" file="$3"
-  if grep -Eq "${pattern}" "${file}"; then
-    echo "  PASS: ${label}"
-    PASS_COUNT=$((PASS_COUNT + 1))
-  else
-    echo "  FAIL: ${label}"
-    echo "        regex not found: ${pattern}"
-    FAIL_COUNT=$((FAIL_COUNT + 1))
-  fi
-}
-
-echo ""
-echo "[D-08] CI wiring: asserting test-scripts is a real, re-checked gate in both workflows..."
-assert_file_exists "[D-08] .github/workflows/ci-railway.yml exists" "${CI_RAILWAY}"
-assert_file_exists "[D-08] .github/workflows/ci-cloudrun.yml exists" "${CI_CLOUDRUN}"
-
-assert_grep "[D-08] ci-railway.yml declares a test-scripts job" "test-scripts:" "${CI_RAILWAY}"
-assert_grep "[D-08] ci-railway.yml test-scripts job checks psql --version" "psql --version" "${CI_RAILWAY}"
-assert_grep "[D-08] ci-railway.yml test-scripts job checks pg_dump --version" "pg_dump --version" "${CI_RAILWAY}"
-assert_grep "[D-08] ci-railway.yml test-scripts job invokes the integration test" \
-  "bash scripts/__tests__/db-migration.integration.test.sh" "${CI_RAILWAY}"
-assert_grep_regex "[D-08] ci-railway.yml deploy job's needs includes test-scripts" \
-  'needs:[^]]*test-scripts' "${CI_RAILWAY}"
-
-assert_grep "[D-08] ci-cloudrun.yml declares a test-scripts job" "test-scripts:" "${CI_CLOUDRUN}"
-assert_grep "[D-08] ci-cloudrun.yml test-scripts job checks psql --version" "psql --version" "${CI_CLOUDRUN}"
-assert_grep "[D-08] ci-cloudrun.yml test-scripts job checks pg_dump --version" "pg_dump --version" "${CI_CLOUDRUN}"
-assert_grep "[D-08] ci-cloudrun.yml test-scripts job invokes the integration test" \
-  "bash scripts/__tests__/db-migration.integration.test.sh" "${CI_CLOUDRUN}"
-assert_grep_regex "[D-08] ci-cloudrun.yml deploy job's needs includes test-scripts" \
-  'needs:[^]]*test-scripts' "${CI_CLOUDRUN}"
-
-# ── CI wiring assertions (GAP-1) ──────────────────────────────────────────────────
-# [D-08]'s block above proves the db-migration integration test is wired into CI,
-# but has no equivalent assertion for confirm-target.test.sh — the suite whose
-# [D-09] anti-re-inlining structural assertions are the entire enforcement
-# mechanism behind OPS-10's "guard exists in exactly one place" guarantee. This
-# assertion deliberately lives HERE (not inside confirm-target.test.sh itself):
-# a suite asserting its own CI presence is circular — if the CI step invoking it
-# is deleted, its self-assertion never runs either. Living in this sibling suite
-# means deleting the confirm-target CI step causes THIS suite to fail loudly.
-assert_grep "[D-08] ci-railway.yml test-scripts job invokes the confirm-target guard test" \
-  "bash scripts/__tests__/confirm-target.test.sh" "${CI_RAILWAY}"
-assert_grep "[D-08] ci-cloudrun.yml test-scripts job invokes the confirm-target guard test" \
-  "bash scripts/__tests__/confirm-target.test.sh" "${CI_CLOUDRUN}"
-
-# ── CI wiring assertions (GAP-2) ──────────────────────────────────────────────────
-# Guards that the two workflows' test-scripts blocks stay in parity for the set of
-# `bash scripts/__tests__/*.test.sh` invocations they run. A full byte-diff of the
-# extracted `test-scripts:` job blocks was considered but rejected as brittle: the
-# two jobs differ in unrelated ways (job name prefixes, deploy-specific steps
-# interleaved before/after in each file, comment wording) that have nothing to do
-# with OPS-10's actual property. What OPS-10 actually needs is set equality of the
-# *.test.sh invocation lines — if one workflow runs a guard suite the other omits,
-# that's the real drift this assertion exists to catch.
-railway_test_invocations="$(grep -oE 'bash scripts/__tests__/[A-Za-z0-9._-]+\.test\.sh' "${CI_RAILWAY}" | sort -u)"
-cloudrun_test_invocations="$(grep -oE 'bash scripts/__tests__/[A-Za-z0-9._-]+\.test\.sh' "${CI_CLOUDRUN}" | sort -u)"
-assert_eq "[D-08] ci-railway.yml and ci-cloudrun.yml invoke the same set of scripts/__tests__/*.test.sh suites" \
-  "${cloudrun_test_invocations}" "${railway_test_invocations}"
+# ── CI wiring assertions (D-06) — anti-circularity backstop ──────────────────────
+# ci-wiring.test.sh cannot assert its own CI presence — deleting its CI step would
+# silence the self-assertion too. Asserting it from this sibling suite means deleting
+# the ci-wiring CI step makes THIS suite fail loudly instead (mirrors Phase 77's
+# GAP-1 reasoning verbatim).
+#
+# These two asserts land AFTER the Docker preflights above, which exit 0 locally
+# without Docker — so this backstop is CI-effective but locally skippable. That is
+# acceptable: it is the anti-circularity backstop, not the primary gate (the primary
+# gate is ci-wiring.test.sh's own D-07(1) enumeration, which is DB-free and always
+# runs). Moving these two asserts above the preflight would re-create the very
+# structure D-05 dismantled — static wiring checks gated behind Docker.
+assert_grep "[D-06] ci-railway.yml test-scripts job invokes the CI-wiring test" \
+  "bash scripts/__tests__/ci-wiring.test.sh" "${REPO_ROOT}/.github/workflows/ci-railway.yml"
+assert_grep "[D-06] ci-cloudrun.yml test-scripts job invokes the CI-wiring test" \
+  "bash scripts/__tests__/ci-wiring.test.sh" "${REPO_ROOT}/.github/workflows/ci-cloudrun.yml"
 
 # ── Workdir + cleanup trap (D-07) — installed BEFORE any container/network exists ──
 WORKDIR="$(mktemp -d)"

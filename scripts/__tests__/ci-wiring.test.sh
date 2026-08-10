@@ -141,6 +141,74 @@ assert_eq "[D-07] on-disk *.test.sh set matches ci-railway.yml's invoked suite s
 assert_eq "[D-07] on-disk *.test.sh set matches ci-cloudrun.yml's invoked suite set" \
   "${EXPECTED_INVOCATIONS}" "${cloudrun_test_invocations}"
 
+# ── CI wiring assertions (D-07(2)) — executability ─────────────────────────────────
+# Every *.test.sh on disk must be executable, or CI's `bash scripts/__tests__/<x>.test.sh`
+# step still runs (bash reads the file regardless of its own +x bit), but a developer
+# invoking the same suite directly (`./scripts/__tests__/<x>.test.sh`) would silently hit
+# "Permission denied" — exactly the D-12 exec-bit-missing defect this closes structurally.
+# Uses the bash test operator, not `stat`: `stat` takes `-f '%Lp'` on macOS and `-c '%a'`
+# on Linux and these suites must run on both. In CI a fresh `actions/checkout@v5` sets the
+# filesystem mode from the git index, so this check is exactly an index-mode check there.
+echo ""
+echo "[D-07] Executability: every discovered *.test.sh must be executable..."
+NOT_EXECUTABLE=0
+while IFS= read -r suite; do
+  [[ -z "${suite}" ]] && continue
+  if [[ ! -x "${SCRIPT_DIR}/${suite}" ]]; then
+    echo "  Not executable: ${suite}"
+    NOT_EXECUTABLE=$((NOT_EXECUTABLE + 1))
+  fi
+done <<< "${SUITES_ON_DISK}"
+assert_eq "[D-07] every discovered *.test.sh suite is executable" "0" "${NOT_EXECUTABLE}"
+
+# ── CI wiring assertions (D-07(3)) — _helpers.sh mode and non-invocation ───────────
+# The inverse mistake: _helpers.sh is mode 644 BY DESIGN — it is sourced, never run —
+# and must not be swept up by a well-meaning bulk `chmod +x scripts/__tests__/*`, nor
+# ever invoked as its own CI step (it defines no assertions of its own; invoking it as
+# a step would be a no-op that manufactures false CI-log reassurance).
+echo ""
+echo "[D-07] _helpers.sh stays mode 644 (sourced, never run) and is never invoked as a CI step..."
+if [[ ! -x "${SCRIPT_DIR}/_helpers.sh" ]]; then
+  echo "  PASS: [D-07] _helpers.sh is not executable"
+  PASS_COUNT=$((PASS_COUNT + 1))
+else
+  echo "  FAIL: [D-07] _helpers.sh is executable — should be mode 644 (sourced, never run)"
+  FAIL_COUNT=$((FAIL_COUNT + 1))
+fi
+HELPERS_INVOKED_RAILWAY="$(grep -c 'bash scripts/__tests__/_helpers.sh' "${CI_RAILWAY}" || true)"
+HELPERS_INVOKED_CLOUDRUN="$(grep -c 'bash scripts/__tests__/_helpers.sh' "${CI_CLOUDRUN}" || true)"
+assert_eq "[D-07] ci-railway.yml never invokes _helpers.sh as a CI step" "0" "${HELPERS_INVOKED_RAILWAY}"
+assert_eq "[D-07] ci-cloudrun.yml never invokes _helpers.sh as a CI step" "0" "${HELPERS_INVOKED_CLOUDRUN}"
+
+# ── CI wiring assertions (D-07(4)) — step-name parity ───────────────────────────────
+# Catches one deploy path silently renaming a step while the other keeps the old name —
+# a drift that GAP-2/D-07(1)'s set-equality checks cannot see (both still invoke the same
+# script), but that breaks log-diffing honesty between the two deploy paths.
+# step_name_for <workflow-file> <suite-filename> — finds the `run:` invocation line for
+# that suite with `grep -B1 -F`, takes the preceding `- name:` line, and strips the
+# leading indentation and `- name:` prefix.
+step_name_for() {
+  local workflow_file="$1" suite_filename="$2"
+  grep -B1 -F "bash scripts/__tests__/${suite_filename}" "${workflow_file}" \
+    | grep -- '- name:' \
+    | sed -E 's/^[[:space:]]*-[[:space:]]*name:[[:space:]]*//'
+}
+
+echo ""
+echo "[D-07] Step-name parity: both workflows use the same CI step name for the same suite..."
+STEP_NAME_MISMATCHES=0
+while IFS= read -r suite; do
+  [[ -z "${suite}" ]] && continue
+  railway_name="$(step_name_for "${CI_RAILWAY}" "${suite}")"
+  cloudrun_name="$(step_name_for "${CI_CLOUDRUN}" "${suite}")"
+  if [[ "${railway_name}" != "${cloudrun_name}" ]]; then
+    echo "  Step name mismatch for ${suite}: railway=\"${railway_name}\" cloudrun=\"${cloudrun_name}\""
+    STEP_NAME_MISMATCHES=$((STEP_NAME_MISMATCHES + 1))
+  fi
+done <<< "${SUITES_ON_DISK}"
+assert_eq "[D-07] step names for the same suite are character-identical between ci-railway.yml and ci-cloudrun.yml" \
+  "0" "${STEP_NAME_MISMATCHES}"
+
 echo ""
 echo "==================================================="
 print_results

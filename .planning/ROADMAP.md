@@ -121,10 +121,10 @@ Plans:
   3. Phase 77's workflow-parity assertion is strengthened from "both workflows omit the same suites" to "every `*.test.sh` on disk is invoked by both workflows" — and passes (only meaningful once criterion 1 lands, so sequence TEST-05 before TEST-06 within this phase).
   4. `scripts/__tests__/` contains a doc stating, per suite, what it covers, how to run it locally, its prerequisites (Docker, `psql`/`pg_dump` on PATH), and its local-skip vs `CI=true` hard-fail behavior.
 
-**Plans**: 3 plans
+**Plans**: 1/3 plans executed
 **Wave 1**
 
-- [ ] 80-01-PLAN.md — Every `*.test.sh` on disk runs in both workflows, proven end-to-end by a new DB-free `ci-wiring.test.sh` (TEST-05, TEST-06)
+- [x] 80-01-PLAN.md — Every `*.test.sh` on disk runs in both workflows, proven end-to-end by a new DB-free `ci-wiring.test.sh` (TEST-05, TEST-06)
 
 **Wave 2** *(blocked on Wave 1 completion)*
 
@@ -181,7 +181,7 @@ Plans:
 |-------|----------------|--------|-----------|
 | 78 — Import Guard Hardening | 3/3 | Complete    | 2026-08-06 |
 | 79 — Cloud Identity De-hardcoding | 5/5 | Complete    | 2026-08-08 |
-| 80 — CI Test Coverage & Documentation | 0/TBD | Not started | - |
+| 80 — CI Test Coverage & Documentation | 1/3 | In Progress|  |
 | 81 — Backend Hygiene | 0/TBD | Not started | - |
 | 82 — Frontend UX Fixes | 0/TBD | Not started | - |
 | 83 — GSD Core Tooling Defects | 0/TBD | Not started | - |

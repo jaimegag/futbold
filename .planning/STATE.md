@@ -5,15 +5,15 @@ milestone_name: Debt Paydown, Ops Hardening & UX Fixes
 current_phase: 80
 current_phase_name: CI Test Coverage & Documentation
 status: executing
-stopped_at: Phase 80 context gathered
-last_updated: "2026-08-10T02:12:59.349Z"
-last_activity: 2026-08-08
-last_activity_desc: Phase 79 complete, transitioned to Phase 80
+stopped_at: Completed 80-01-PLAN.md
+last_updated: "2026-08-10T14:13:51.416Z"
+last_activity: 2026-08-10
+last_activity_desc: Phase 80 execution started
 progress:
   total_phases: 6
   completed_phases: 2
   total_plans: 11
-  completed_plans: 8
+  completed_plans: 9
   percent: 33
 ---
 
@@ -24,18 +24,18 @@ progress:
 See: .planning/PROJECT.md (updated 2026-08-03 after v4.1 milestone close)
 
 **Core value:** A manager can run their entire team — roster to results — in one place, with stats flowing in automatically from SubTime CSV exports and available to players without extra work.
-**Current focus:** Phase 79 — cloud-identity-de-hardcoding
+**Current focus:** Phase 80 — CI Test Coverage & Documentation
 
 ---
 
 ## Current Position
 
-Phase: 80 — CI Test Coverage & Documentation
-Plan: Not started
+Phase: 80 (CI Test Coverage & Documentation) — EXECUTING
+Plan: 2 of 3
 Status: Ready to execute
-Last activity: 2026-08-08 — Phase 79 complete, transitioned to Phase 80
+Last activity: 2026-08-10 — Phase 80 execution started
 
-Progress: [██████████] 100%
+Progress: [████████░░] 82%
 
 ## Research Provenance
 
@@ -142,10 +142,10 @@ All seven todos below are now mapped to a v4.2 phase (table above); they remain 
 
 ## Session Continuity
 
-Last session: 2026-08-09T21:49:11.781Z
-Stopped at: Phase 80 context gathered
+Last session: 2026-08-10T14:13:51.405Z
+Stopped at: Completed 80-01-PLAN.md
 6 phases (78–83), 14/14 requirements mapped, 0 orphans.
-Resume file: .planning/phases/80-ci-test-coverage-documentation/80-CONTEXT.md
+Resume file: None
 
 ## Operator Next Steps
 
@@ -181,6 +181,7 @@ Resume file: .planning/phases/80-ci-test-coverage-documentation/80-CONTEXT.md
 | Phase 79 P03 | 15min | 2 tasks | 3 files |
 | Phase 79 P04 | 10min | 2 tasks | 1 files |
 | Phase 79 P05 | ~7min (+ operator checkpoint window) | 5 tasks | 5 files |
+| Phase 80 P01 | 9min | 2 tasks | 6 files |
 
 ## Decisions
 
@@ -195,3 +196,5 @@ Resume file: .planning/phases/80-ci-test-coverage-documentation/80-CONTEXT.md
 - [Phase ?]: GITHUB_REPO and a new APEX_DOMAIN variable required (not defaulted) in bootstrap-gcp.sh, per the plan's scope_note: both gate GCP trust boundaries or are committed identity hits
 - [Phase ?]: 79-04: Cloud Run deploy workflow now resolves identity from secrets.*/vars.* per D-05, closes the double Cloud SQL instance hardcode to one source, and fails fast via a preflight step before any build when repository config is incomplete
 - [Phase ?]: Phase 79 Plan 05: scrub gate scoped to nine deployment-facing files, excluding the phase's own two regression suites which legitimately embed synthetic literal-shaped test fixtures; A-8 setup gate found and fixed three genuine runbook defects (restated preamble values, silent branding-var overwrite risk, undocumented gh CLI prerequisite) before the operator's live deploy proved the workflow end-to-end
+- [Phase ?]: 80-01: D-05/D-06 relocate static CI-wiring assertions into new DB-free ci-wiring.test.sh (out from behind db-migration.integration.test.sh's Docker preflight); anti-circularity backstop in db-migration.integration.test.sh asserts ci-wiring.test.sh is itself invoked by both workflows
+- [Phase ?]: 80-01: D-08 sha256 byte-pin on db-migration.integration.test.sh (from Phase 78/79) deliberately expires and is not re-pinned; new hash b4405a46... is expected, not a violation

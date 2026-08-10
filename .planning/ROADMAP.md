@@ -60,7 +60,7 @@ Full detail: `.planning/milestones/v4.1-ROADMAP.md` · Audit: `.planning/milesto
 
 - [x] **Phase 78: Import Guard Hardening** - Fix all four degenerate-URL shapes in `confirm-target.sh` and close AR-01 with a structural anti-re-inlining check (completed 2026-08-06)
 - [x] **Phase 79: Cloud Identity De-hardcoding** - Parameterize the Cloud SQL instance/database and scrub every hardcoded GCP project/instance/hostname repo-wide (completed 2026-08-08)
-- [ ] **Phase 80: CI Test Coverage & Documentation** - Wire the three orphaned bash suites into both CI workflows, retrofit shared helpers, and document `scripts/__tests__/`
+- [ ] **Phase 80: CI Test Coverage & Documentation** - Wire every `*.test.sh` suite on disk into both CI workflows (five previously orphaned, plus a new enforcement suite), retrofit shared helpers, and document `scripts/__tests__/`
 - [ ] **Phase 81: Backend Hygiene** - Replace `@MockBean` with `@MockitoBean` and close the Lombok `@Builder.Default` gaps
 - [ ] **Phase 82: Frontend UX Fixes** - Gate `LeagueStandingsTable` on `useCanWrite()`, fix mobile card-stack row-height distortion, and fix match-detail back-navigation
 - [ ] **Phase 83: GSD Core Tooling Defects** - Triage three gsd-core 1.9.1 defects against upstream before patching only what triage leaves unfixed and blocking
@@ -116,10 +116,10 @@ Plans:
 **Requirements**: TEST-05, TEST-06, DOC-13
 **Success Criteria** (what must be TRUE):
 
-  1. `seed-demo.test.sh` (48 assertions), `csv-cleanup.test.sh` (13), and `db-import-local.test.sh` (4) run in the `test-scripts` job of both `ci-cloudrun.yml` and `ci-railway.yml`, gating `deploy`.
+  1. All five previously orphaned suites — `seed-demo.test.sh` (48 assertions), `csv-cleanup.test.sh` (13), `db-import-local.test.sh` (4), `deploy-cloudrun-resolution.test.sh` (39), and `identity-scrub.test.sh` (45) — run in the `test-scripts` job of both `ci-cloudrun.yml` and `ci-railway.yml`, gating `deploy`.
   2. `csv-cleanup.test.sh` and `db-import-local.test.sh` source the shared `_helpers.sh` instead of carrying their own copy-pasted assert helpers.
-  3. Phase 77's workflow-parity assertion is strengthened from "both workflows omit the same suites" to "every `*.test.sh` on disk is invoked by both workflows" — and passes (only meaningful once criterion 1 lands, so sequence TEST-05 before TEST-06 within this phase).
-  4. `scripts/__tests__/` contains a doc stating, per suite, what it covers, how to run it locally, its prerequisites (Docker, `psql`/`pg_dump` on PATH), and its local-skip vs `CI=true` hard-fail behavior.
+  3. Phase 77's workflow-parity assertion is strengthened from "both workflows omit the same suites" to "every `*.test.sh` on disk, enumerated at run time rather than from a hand-kept list, is invoked by both workflows" — now living in `scripts/__tests__/ci-wiring.test.sh`, and passes (only meaningful once criterion 1 lands, so sequence TEST-05 before TEST-06 within this phase).
+  4. `scripts/__tests__/README.md` states, per suite, for every `*.test.sh` in the directory, what it covers, how to run it locally, its prerequisites (Docker, `psql`/`pg_dump` on PATH), and its local-skip vs `CI=true` hard-fail behavior, guarded against staleness by assertion.
 
 **Plans**: 1/3 plans executed
 **Wave 1**

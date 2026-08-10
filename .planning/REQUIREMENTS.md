@@ -53,21 +53,29 @@ deliberately widen beyond their source todo — see the notes on OPS-14 and OPS-
 
 ### Test Coverage & Documentation
 
-- [x] **TEST-05**: `seed-demo.test.sh` (48 assertions), `csv-cleanup.test.sh` (13), and
-      `db-import-local.test.sh` (4) run in the `test-scripts` job of **both** `ci-cloudrun.yml` and
-      `ci-railway.yml`, gating `deploy` — so the destructive prod-import and demo-seed paths they
-      cover can no longer regress unnoticed.
+- [x] **TEST-05**: All five previously orphaned suites — `seed-demo.test.sh` (48 assertions),
+      `csv-cleanup.test.sh` (13), `db-import-local.test.sh` (4), `deploy-cloudrun-resolution.test.sh`
+      (39), and `identity-scrub.test.sh` (45) — run in the `test-scripts` job of **both**
+      `ci-cloudrun.yml` and `ci-railway.yml`, gating `deploy`, with no exclusion allowlist — so the
+      destructive prod-import, demo-seed, deploy-resolution, and identity-scrub paths they cover can
+      no longer regress unnoticed. *(Scope widened from three suites to five: Phase 79 added the last
+      two, `deploy-cloudrun-resolution.test.sh` and `identity-scrub.test.sh`, after this requirement
+      was originally written.)*
 
-- [ ] **TEST-06**: `csv-cleanup.test.sh` and `db-import-local.test.sh` source the shared
-      `scripts/__tests__/_helpers.sh` instead of carrying copy-pasted assert helpers, and Phase 77's
-      workflow-parity assertion is strengthened from "both workflows omit the same suites" to
-      "every `*.test.sh` on disk is invoked by both workflows" — an assertion that only becomes
-      meaningful once TEST-05 lands.
+- [x] **TEST-06**: `csv-cleanup.test.sh` and `db-import-local.test.sh` source the shared
+      `scripts/__tests__/_helpers.sh` instead of carrying copy-pasted assert helpers, with each
+      suite's output proven byte-identical to a pre-retrofit capture. Phase 77's workflow-parity
+      assertion is strengthened from "both workflows omit the same suites" to "every `*.test.sh` on
+      disk, enumerated at run time rather than from a hand-kept list, is invoked by both workflows" —
+      now living in `scripts/__tests__/ci-wiring.test.sh`, where it runs on every local invocation
+      rather than behind a Docker preflight.
 
-- [ ] **DOC-13**: `scripts/__tests__/` carries documentation stating, for each of the five suites,
-      what it covers, how to run it locally, its prerequisites (Docker, `psql`/`pg_dump` on PATH),
-      and its local-skip vs `CI=true` hard-fail behavior — so a contributor can tell which suites
-      are safe to run and which touch containers.
+- [x] **DOC-13**: `scripts/__tests__/README.md` carries documentation stating, for each suite in
+      `scripts/__tests__/`, what it covers, how to run it locally, its prerequisites (Docker,
+      `psql`/`pg_dump` on PATH), and its local-skip vs `CI=true` hard-fail behavior — so a
+      contributor can tell which suites are safe to run and which touch containers. Coverage is
+      enforced by assertion (`ci-wiring.test.sh`'s `[D-11]` check) rather than by review, so a suite
+      added later with no README entry fails CI.
 
 ### Backend Hygiene
 

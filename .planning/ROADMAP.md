@@ -132,7 +132,7 @@ Plans:
 
 **Wave 3** *(blocked on Wave 2 completion)*
 
-- [ ] 80-03-PLAN.md — Cloud Run deploy aborts before any build when `VITE_API_URL` disagrees with the backend service's resolved origin (D-13, operator-folded)
+- [ ] 80-03-PLAN.md — Cloud Run deploy aborts before any build when `VITE_API_URL` disagrees with the backend service's resolved origin; gate extracted to a script and its fail-closed path proven locally against a stubbed `gcloud` (D-13, operator-folded)
 
 ### Phase 81: Backend Hygiene
 

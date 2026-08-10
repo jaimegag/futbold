@@ -58,7 +58,7 @@ deliberately widen beyond their source todo — see the notes on OPS-14 and OPS-
       `ci-railway.yml`, gating `deploy` — so the destructive prod-import and demo-seed paths they
       cover can no longer regress unnoticed.
 
-- [x] **TEST-06**: `csv-cleanup.test.sh` and `db-import-local.test.sh` source the shared
+- [ ] **TEST-06**: `csv-cleanup.test.sh` and `db-import-local.test.sh` source the shared
       `scripts/__tests__/_helpers.sh` instead of carrying copy-pasted assert helpers, and Phase 77's
       workflow-parity assertion is strengthened from "both workflows omit the same suites" to
       "every `*.test.sh` on disk is invoked by both workflows" — an assertion that only becomes
@@ -175,7 +175,7 @@ Deferred, tracked, not in this roadmap.
 | OPS-15 | Phase 79 | Complete |
 | OPS-16 | Phase 79 | Complete |
 | TEST-05 | Phase 80 | Complete |
-| TEST-06 | Phase 80 | Complete |
+| TEST-06 | Phase 80 | Partial (parity assertion landed in 80-01; `_helpers.sh` retrofit is 80-02) |
 | DOC-13 | Phase 80 | Pending |
 | BACK-02 | Phase 81 | Pending |
 | BACK-03 | Phase 81 | Pending |

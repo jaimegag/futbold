@@ -6,39 +6,7 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "${SCRIPT_DIR}/../.." && pwd)"
 SUBJECT="${REPO_ROOT}/scripts/db-import-local.sh"
 
-# ── Assertion helpers ──────────────────────────────────────────────────────────
-
-PASS_COUNT=0
-FAIL_COUNT=0
-
-assert_exit_code() {
-  local label="$1" expected="$2"
-  shift 2
-  local actual
-  actual=0
-  "$@" >/dev/null 2>&1 || actual=$?
-  if [[ "${actual}" -eq "${expected}" ]]; then
-    echo "  PASS: ${label}"
-    PASS_COUNT=$((PASS_COUNT + 1))
-  else
-    echo "  FAIL: ${label}"
-    echo "        expected exit code: ${expected}"
-    echo "        actual exit code:   ${actual}"
-    FAIL_COUNT=$((FAIL_COUNT + 1))
-  fi
-}
-
-assert_grep() {
-  local label="$1" pattern="$2" file="$3"
-  if grep -qF "${pattern}" "${file}"; then
-    echo "  PASS: ${label}"
-    PASS_COUNT=$((PASS_COUNT + 1))
-  else
-    echo "  FAIL: ${label}"
-    echo "        pattern not found: ${pattern}"
-    FAIL_COUNT=$((FAIL_COUNT + 1))
-  fi
-}
+source "${SCRIPT_DIR}/_helpers.sh"
 
 # ── Tests ──────────────────────────────────────────────────────────────────────
 

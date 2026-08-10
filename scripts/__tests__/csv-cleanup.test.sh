@@ -7,75 +7,7 @@ REPO_ROOT="$(cd "${SCRIPT_DIR}/../.." && pwd)"
 SUBJECT="${REPO_ROOT}/scripts/csv-cleanup.sh"
 DIRTY_FIXTURE="${SCRIPT_DIR}/csv-cleanup-dirty.csv"
 
-# ── Assertion helpers ──────────────────────────────────────────────────────────
-
-PASS_COUNT=0
-FAIL_COUNT=0
-
-assert_eq() {
-  local label="$1" expected="$2" actual="$3"
-  if [[ "${expected}" == "${actual}" ]]; then
-    echo "  PASS: ${label}"
-    PASS_COUNT=$((PASS_COUNT + 1))
-  else
-    echo "  FAIL: ${label}"
-    echo "        expected: $(printf '%q' "${expected}")"
-    echo "        actual:   $(printf '%q' "${actual}")"
-    FAIL_COUNT=$((FAIL_COUNT + 1))
-  fi
-}
-
-assert_contains() {
-  local label="$1" needle="$2" haystack="$3"
-  if echo "${haystack}" | grep -qF "${needle}"; then
-    echo "  PASS: ${label}"
-    PASS_COUNT=$((PASS_COUNT + 1))
-  else
-    echo "  FAIL: ${label}"
-    echo "        expected to contain: $(printf '%q' "${needle}")"
-    echo "        actual output:       $(printf '%q' "${haystack}")"
-    FAIL_COUNT=$((FAIL_COUNT + 1))
-  fi
-}
-
-assert_file_exists() {
-  local label="$1" path="$2"
-  if [[ -f "${path}" ]]; then
-    echo "  PASS: ${label}"
-    PASS_COUNT=$((PASS_COUNT + 1))
-  else
-    echo "  FAIL: ${label} — file not found: ${path}"
-    FAIL_COUNT=$((FAIL_COUNT + 1))
-  fi
-}
-
-assert_file_absent() {
-  local label="$1" path="$2"
-  if [[ ! -e "${path}" ]]; then
-    echo "  PASS: ${label}"
-    PASS_COUNT=$((PASS_COUNT + 1))
-  else
-    echo "  FAIL: ${label} — file unexpectedly exists: ${path}"
-    FAIL_COUNT=$((FAIL_COUNT + 1))
-  fi
-}
-
-assert_exit_code() {
-  local label="$1" expected="$2"
-  shift 2
-  local actual
-  actual=0
-  "$@" >/dev/null 2>&1 || actual=$?
-  if [[ "${actual}" -eq "${expected}" ]]; then
-    echo "  PASS: ${label}"
-    PASS_COUNT=$((PASS_COUNT + 1))
-  else
-    echo "  FAIL: ${label}"
-    echo "        expected exit code: ${expected}"
-    echo "        actual exit code:   ${actual}"
-    FAIL_COUNT=$((FAIL_COUNT + 1))
-  fi
-}
+source "${SCRIPT_DIR}/_helpers.sh"
 
 # ── Tests ──────────────────────────────────────────────────────────────────────
 

@@ -6,10 +6,18 @@
 # bash test suite (D-11). The sourcing test owns its own `set -euo pipefail`
 # strict-mode declaration — this file does not set it.
 #
-# Existing tests (db-import-local.test.sh, csv-cleanup.test.sh) are NOT
-# retrofitted onto this library in this phase (D-11 discretion) — they keep
-# their own copy-pasted helpers so D-12's "still passes" evidence stays
-# trivially strong and this plan's blast radius stays to two new files.
+# Every suite in scripts/__tests__/ now sources this library — the last two
+# holdouts, db-import-local.test.sh and csv-cleanup.test.sh, were retrofitted
+# onto it in Phase 80 (TEST-06, D-09) as a pure deletion: their seven local
+# assert_* bodies were verified character-for-character identical to the
+# copies here before being deleted, and each suite's full stdout+stderr was
+# proven byte-identical to a pre-change capture.
+#
+# This file is mode 644 BY DESIGN — it is sourced, never run, and must never
+# be swept up by a bulk `chmod +x scripts/__tests__/*` or invoked as its own
+# CI step. scripts/__tests__/ci-wiring.test.sh's [D-07] block asserts both:
+# this file stays non-executable and is never invoked as a `bash .../_helpers.sh`
+# CI step.
 
 PASS_COUNT=0
 FAIL_COUNT=0

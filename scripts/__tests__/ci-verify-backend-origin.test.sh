@@ -37,6 +37,22 @@ SUBJECT="${REPO_ROOT}/scripts/ci-verify-backend-origin.sh"
 
 source "${SCRIPT_DIR}/_helpers.sh"
 
+# assert_not_contains label needle haystack — local by convention, exactly as in
+# deploy-cloudrun-resolution.test.sh and confirm-target.test.sh. _helpers.sh
+# deliberately carries no inverse of assert_contains; each suite needing one
+# defines it, so the shared library does not grow a helper for a minority of callers.
+assert_not_contains() {
+  local label="$1" needle="$2" haystack="$3"
+  if echo "${haystack}" | grep -qF "${needle}"; then
+    echo "  FAIL: ${label}"
+    echo "        unexpectedly found: $(printf '%q' "${needle}")"
+    FAIL_COUNT=$((FAIL_COUNT + 1))
+  else
+    echo "  PASS: ${label}"
+    PASS_COUNT=$((PASS_COUNT + 1))
+  fi
+}
+
 # assert_nonzero_exit label rc — mirrors db-migration.integration.test.sh's local
 # helper of the same name: the value under test is an already-captured exit
 # code, not a command to invoke.
@@ -90,6 +106,15 @@ case "\${GCLOUD_STUB_MODE:-}" in
   fail_run_describe)
     if [[ "\${args}" == *"services"* && "\${args}" == *"describe"* ]]; then
       echo "stub: simulated services describe failure" >&2
+      exit 1
+    fi
+    ;;
+  deny_domain_lookup)
+    # Reproduces the real PERMISSION_DENIED text observed on Cloud Run CI/CD run
+    # 31648752519 (2026-08-12), where the deployer SA held roles/run.developer —
+    # which does not carry run.domainmappings.list.
+    if [[ "\${args}" == *"domain-mappings"* ]]; then
+      echo "ERROR: (gcloud.beta.run.domain-mappings.list) [stub-sa] does not have permission to access namespaces instance [stub-project] (or it may not exist): Permission 'run.domainmappings.list' denied on resource 'namespaces/stub-project/domainmappings' (or resource may not exist)." >&2
       exit 1
     fi
     ;;
@@ -185,11 +210,26 @@ echo ""
 echo "=== [D-13] case 4: domain-mappings lookup exits non-zero ==="
 run_gate "${SYN_PROJECT_ID}" "${SYN_REGION}" "${SYN_BACKEND_SERVICE}" "https://${SYN_BACKEND_DOMAIN}" "fail_domain_lookup"
 assert_nonzero_exit "[D-13] case 4: domain-mappings lookup failure -> non-zero exit, never a pass-through" "${GATE_CODE}"
+# Discrimination proof: a GENERIC lookup failure must not print the IAM remedy, or
+# case 10's classification would be an always-on banner rather than a diagnosis.
+assert_not_contains "[D-13] case 4: a generic lookup failure does NOT print the IAM remedy" \
+  "roles/run.viewer" "${GATE_OUT}"
 
 echo ""
 echo "=== [D-13] case 5: services describe lookup exits non-zero ==="
 run_gate "${SYN_PROJECT_ID}" "${SYN_REGION}" "${SYN_BACKEND_SERVICE}" "https://${SYN_BACKEND_DOMAIN}" "fail_run_describe"
 assert_nonzero_exit "[D-13] case 5: services describe failure -> non-zero exit" "${GATE_CODE}"
+
+echo ""
+echo "=== [D-13] case 10: domain-mappings lookup denied by IAM (run 31648752519) ==="
+run_gate "${SYN_PROJECT_ID}" "${SYN_REGION}" "${SYN_BACKEND_SERVICE}" "https://${SYN_BACKEND_DOMAIN}" "deny_domain_lookup"
+assert_nonzero_exit "[D-13] case 10: permission denial -> non-zero exit (fail-closed, same as any other failure)" "${GATE_CODE}"
+assert_contains "[D-13] case 10: output reproduces gcloud's raw permission error verbatim" \
+  "run.domainmappings.list" "${GATE_OUT}"
+assert_contains "[D-13] case 10: output classifies the failure as IAM, not an origin mismatch" \
+  "IAM problem, not an origin mismatch" "${GATE_OUT}"
+assert_contains "[D-13] case 10: output names the specific role that fixes it" \
+  "roles/run.viewer" "${GATE_OUT}"
 
 echo ""
 echo "=== [D-13] case 6: both lookups succeed but return empty output ==="

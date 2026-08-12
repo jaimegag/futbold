@@ -63,6 +63,16 @@ gcloud projects add-iam-policy-binding "${PROJECT_ID}" \
   --member="serviceAccount:${DEPLOYER_SA_NAME}@${PROJECT_ID}.iam.gserviceaccount.com" \
   --role="roles/run.developer"
 
+# Read-only role carrying run.domainmappings.list, which roles/run.developer does NOT
+# grant. Required by the deploy job's backend-origin gate
+# (scripts/ci-verify-backend-origin.sh): it resolves the backend's custom domain via
+# `gcloud beta run domain-mappings list` before any image build. Without this the gate
+# fails closed on every deploy with PERMISSION_DENIED — observed live on run
+# 31648752519 (2026-08-12), where roles/run.developer alone was insufficient.
+gcloud projects add-iam-policy-binding "${PROJECT_ID}" \
+  --member="serviceAccount:${DEPLOYER_SA_NAME}@${PROJECT_ID}.iam.gserviceaccount.com" \
+  --role="roles/run.viewer"
+
 # Deployer SA self-impersonation (required for WIF token exchange)
 gcloud iam service-accounts add-iam-policy-binding \
   "${DEPLOYER_SA_NAME}@${PROJECT_ID}.iam.gserviceaccount.com" \

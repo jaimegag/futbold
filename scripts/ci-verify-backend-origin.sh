@@ -36,12 +36,51 @@ strip_trailing_slash() {
 EXPECTED_ORIGIN="$(strip_trailing_slash "${VITE_API_URL}")"
 
 # ── Resolve candidate origins (two read-only lookups, no error suppression) ────
-# Plain command substitution: a non-zero gcloud exit propagates under `set -e`.
-# No `|| true`, no `|| echo` fallback and no `2>/dev/null` on either assignment —
-# a suppressed failure would become an empty result, and an empty result compared
-# against anything is a gate that certifies while measuring nothing.
-MAPPED_ROWS="$(gcloud beta run domain-mappings list --region="${REGION}" --project="${PROJECT_ID}" --format='value(metadata.name,spec.routeName)')"
-RUN_URL="$(gcloud run services describe "${BACKEND_SERVICE}" --region="${REGION}" --project="${PROJECT_ID}" --platform=managed --format='value(status.url)')"
+# Every lookup below is EXPLICITLY checked and every failure branch exits non-zero.
+# There is no `|| true`, no `|| echo` fallback and no `2>/dev/null` anywhere in the
+# resolution path — a suppressed failure would become an empty result, and an empty
+# result compared against anything is a gate that certifies while measuring nothing.
+#
+# stderr is captured to a file rather than discarded so a failure can be both
+# reported verbatim AND classified. Classification changes only the message the
+# operator reads; it never changes whether we abort.
+LOOKUP_ERR="$(mktemp "${TMPDIR:-/tmp}/ci-verify-backend-origin-XXXXXX")"
+trap 'rm -f "${LOOKUP_ERR}"' EXIT
+
+# abort_lookup <human-label>
+# Prints the captured gcloud error, adds an IAM-specific remedy when the failure is
+# a permission denial rather than a genuine absence, and exits non-zero. Called only
+# from a failed-lookup branch — there is no path through this function that returns.
+abort_lookup() {
+  local label="$1"
+  echo "${label} failed — aborting before any image is built (fail-closed)."
+  echo "gcloud reported:"
+  sed 's/^/  /' "${LOOKUP_ERR}"
+  if grep -qE "PERMISSION_DENIED|does not have permission|Permission '[a-z.]+' denied" "${LOOKUP_ERR}"; then
+    echo ""
+    echo "This is an IAM problem, not an origin mismatch: the deploying service account"
+    echo "cannot perform this lookup, so the gate cannot tell a correct VITE_API_URL from"
+    echo "a wrong one and refuses to guess."
+    echo ""
+    echo "Grant a read-only role carrying run.domainmappings.list — roles/run.developer"
+    echo "does NOT include it, roles/run.viewer does:"
+    echo ""
+    echo "  gcloud projects add-iam-policy-binding <PROJECT_ID> \\"
+    echo "    --member=serviceAccount:<DEPLOYER_SA> \\"
+    echo "    --role=roles/run.viewer"
+    echo ""
+    echo "scripts/bootstrap-gcp.sh grants this when provisioning a new environment."
+  fi
+  exit 1
+}
+
+if ! MAPPED_ROWS="$(gcloud beta run domain-mappings list --region="${REGION}" --project="${PROJECT_ID}" --format='value(metadata.name,spec.routeName)' 2>"${LOOKUP_ERR}")"; then
+  abort_lookup "Domain-mappings lookup"
+fi
+
+if ! RUN_URL="$(gcloud run services describe "${BACKEND_SERVICE}" --region="${REGION}" --project="${PROJECT_ID}" --platform=managed --format='value(status.url)' 2>"${LOOKUP_ERR}")"; then
+  abort_lookup "Backend service describe"
+fi
 
 echo "Domain mappings lookup (metadata.name, spec.routeName):"
 echo "${MAPPED_ROWS}"

@@ -33,12 +33,16 @@ Covers: a resolved custom domain mapping matching `VITE_API_URL`, the
 against both candidates, a non-zero exit from either the domain-mappings or
 services-describe lookup, an empty candidate set (both lookups succeed but
 resolve nothing), a sibling (frontend) service's domain never satisfying the
-backend check, trailing-slash normalization, and each required input missing
-in turn. `gcloud` is replaced with a capture-only, mode-driven stub on
-`PATH`, so nothing is actually executed. Deliberately does **not** verify the
-real `gcloud` command forms or `--format` field names — only a live dispatch
-of **Cloud Run CI/CD** can prove those; this suite proves the
-resolution/comparison logic fails closed. **24 assertions.**
+backend check, trailing-slash normalization, each required input missing
+in turn, and an IAM permission denial on the domain-mappings lookup — which
+must fail closed like any other failure while additionally naming the missing
+permission, and which a *generic* lookup failure must NOT report (so the
+diagnosis is a classification, not an always-on banner). `gcloud` is replaced
+with a capture-only, mode-driven stub on `PATH`, so nothing is actually
+executed. Deliberately does **not** verify the real `gcloud` command forms or
+`--format` field names — only a live dispatch of **Cloud Run CI/CD** can prove
+those; this suite proves the resolution/comparison logic fails closed.
+**29 assertions.**
 Run: `bash scripts/__tests__/ci-verify-backend-origin.test.sh`
 
 ### `confirm-target.test.sh`

@@ -21,7 +21,7 @@ every suite's executable bit, `_helpers.sh` staying non-executable and never
 invoked as its own CI step, step-name parity between the two workflows for the
 same suite, and (D-11) that every suite's filename is documented in this README.
 Does **not** prove a wired suite's own assertions are correct — only that it is
-invoked. **26 assertions.** Run: `bash scripts/__tests__/ci-wiring.test.sh`
+invoked. **48 assertions.** Run: `bash scripts/__tests__/ci-wiring.test.sh`
 
 ### `ci-verify-backend-origin.test.sh`
 

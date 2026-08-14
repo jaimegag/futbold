@@ -2,13 +2,13 @@
 gsd_state_version: 1.0
 milestone: v4.2
 milestone_name: Debt Paydown, Ops Hardening & UX Fixes
-current_phase: 80
-current_phase_name: CI Test Coverage & Documentation
-status: verifying
+current_phase: 81
+current_phase_name: Backend Hygiene
+status: planning
 stopped_at: Completed 80-03-PLAN.md (Phase 80 fully executed — all 3 plans complete)
-last_updated: "2026-08-14T19:15:43.449Z"
-last_activity: 2026-08-10
-last_activity_desc: Phase 80 execution started
+last_updated: "2026-08-14T22:52:24.707Z"
+last_activity: 2026-08-15
+last_activity_desc: Phase 80 complete, transitioned to Phase 81
 progress:
   total_phases: 6
   completed_phases: 3
@@ -24,16 +24,16 @@ progress:
 See: .planning/PROJECT.md (updated 2026-08-03 after v4.1 milestone close)
 
 **Core value:** A manager can run their entire team — roster to results — in one place, with stats flowing in automatically from SubTime CSV exports and available to players without extra work.
-**Current focus:** Phase 80 — CI Test Coverage & Documentation
+**Current focus:** Phase 81 — Backend Hygiene
 
 ---
 
 ## Current Position
 
-Phase: 80 (CI Test Coverage & Documentation) — EXECUTING
-Plan: 3 of 3
-Status: Phase complete — ready for verification
-Last activity: 2026-08-10 — Phase 80 execution started
+Phase: 81 — Backend Hygiene
+Plan: Not started
+Status: Ready to plan
+Last activity: 2026-08-15 — Phase 80 complete, transitioned to Phase 81
 
 Progress: [██████████] 100%
 

@@ -60,7 +60,7 @@ Full detail: `.planning/milestones/v4.1-ROADMAP.md` · Audit: `.planning/milesto
 
 - [x] **Phase 78: Import Guard Hardening** - Fix all four degenerate-URL shapes in `confirm-target.sh` and close AR-01 with a structural anti-re-inlining check (completed 2026-08-06)
 - [x] **Phase 79: Cloud Identity De-hardcoding** - Parameterize the Cloud SQL instance/database and scrub every hardcoded GCP project/instance/hostname repo-wide (completed 2026-08-08)
-- [ ] **Phase 80: CI Test Coverage & Documentation** - Wire every `*.test.sh` suite on disk into both CI workflows (five previously orphaned, plus a new enforcement suite), retrofit shared helpers, and document `scripts/__tests__/`
+- [x] **Phase 80: CI Test Coverage & Documentation** - Wire every `*.test.sh` suite on disk into both CI workflows (five previously orphaned, plus a new enforcement suite), retrofit shared helpers, and document `scripts/__tests__/` (completed 2026-08-15)
 - [ ] **Phase 81: Backend Hygiene** - Replace `@MockBean` with `@MockitoBean` and close the Lombok `@Builder.Default` gaps
 - [ ] **Phase 82: Frontend UX Fixes** - Gate `LeagueStandingsTable` on `useCanWrite()`, fix mobile card-stack row-height distortion, and fix match-detail back-navigation
 - [ ] **Phase 83: GSD Core Tooling Defects** - Triage three gsd-core 1.9.1 defects against upstream before patching only what triage leaves unfixed and blocking
@@ -181,7 +181,7 @@ Plans:
 |-------|----------------|--------|-----------|
 | 78 — Import Guard Hardening | 3/3 | Complete    | 2026-08-06 |
 | 79 — Cloud Identity De-hardcoding | 5/5 | Complete    | 2026-08-08 |
-| 80 — CI Test Coverage & Documentation | 3/3 | In Progress|  |
+| 80 — CI Test Coverage & Documentation | 3/3 | Complete    | 2026-08-15 |
 | 81 — Backend Hygiene | 0/TBD | Not started | - |
 | 82 — Frontend UX Fixes | 0/TBD | Not started | - |
 | 83 — GSD Core Tooling Defects | 0/TBD | Not started | - |

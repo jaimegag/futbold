@@ -4,17 +4,17 @@ milestone: v4.2
 milestone_name: Debt Paydown, Ops Hardening & UX Fixes
 current_phase: 80
 current_phase_name: CI Test Coverage & Documentation
-status: executing
-stopped_at: Completed 80-02-PLAN.md
-last_updated: "2026-08-10T14:26:39.487Z"
+status: verifying
+stopped_at: Completed 80-03-PLAN.md (Phase 80 fully executed — all 3 plans complete)
+last_updated: "2026-08-14T19:15:43.449Z"
 last_activity: 2026-08-10
 last_activity_desc: Phase 80 execution started
 progress:
   total_phases: 6
-  completed_phases: 2
+  completed_phases: 3
   total_plans: 11
-  completed_plans: 10
-  percent: 33
+  completed_plans: 11
+  percent: 50
 ---
 
 # Project State: Futbold
@@ -32,10 +32,10 @@ See: .planning/PROJECT.md (updated 2026-08-03 after v4.1 milestone close)
 
 Phase: 80 (CI Test Coverage & Documentation) — EXECUTING
 Plan: 3 of 3
-Status: Ready to execute
+Status: Phase complete — ready for verification
 Last activity: 2026-08-10 — Phase 80 execution started
 
-Progress: [█████████░] 91%
+Progress: [██████████] 100%
 
 ## Research Provenance
 
@@ -142,8 +142,8 @@ All seven todos below are now mapped to a v4.2 phase (table above); they remain 
 
 ## Session Continuity
 
-Last session: 2026-08-10T14:26:39.476Z
-Stopped at: Completed 80-02-PLAN.md
+Last session: 2026-08-14T19:15:43.438Z
+Stopped at: Completed 80-03-PLAN.md (Phase 80 fully executed — all 3 plans complete)
 6 phases (78–83), 14/14 requirements mapped, 0 orphans.
 Resume file: None
 
@@ -183,6 +183,7 @@ Resume file: None
 | Phase 79 P05 | ~7min (+ operator checkpoint window) | 5 tasks | 5 files |
 | Phase 80 P01 | 9min | 2 tasks | 6 files |
 | Phase 80 P02 | 28min | 3 tasks | 8 files |
+| Phase 80 P03 | ~14min active (+ operator checkpoint window) | 4 tasks | 8 files |
 
 ## Decisions
 
@@ -202,3 +203,6 @@ Resume file: None
 - [Phase ?]: 80-02: mktemp-generated tmpdir paths in csv-cleanup.sh's own stdout are inherent nondeterminism (confirmed via self-diff of unmodified script), normalized before the D-09 byte-identical golden-capture comparison — not a retrofit regression
 - [Phase ?]: 80-02: ci-wiring.test.sh's new [D-11] README-coverage block reuses the existing SUITES_ON_DISK enumeration (D-07(1)) rather than re-walking the directory, inheriting its non-vacuity guard
 - [Phase ?]: 80-02: REQUIREMENTS.md/ROADMAP.md amended count-free per D-02 except TEST-05's five suites, named as a closed historical set with observed assertion counts (26/124/13/4/57/39/45/48 across all 8 on-disk suites)
+- [Phase ?]: 80-03: D-13 gate extracted to scripts/ci-verify-backend-origin.sh (not inline YAML) so its fail-closed path is provable locally against a stubbed gcloud; both BACKEND_URL and VITE_API_URL stay, no rename
+- [Phase ?]: 80-03: first live dispatch (run 31648752519) failed on PERMISSION_DENIED for run.domainmappings.list — roles/run.developer lacks it, roles/run.viewer has it; bootstrap-gcp.sh now grants roles/run.viewer, gate classifies IAM denials distinctly without changing abort behavior; second dispatch (run 31678208007) succeeded, all four jobs green
+- [Phase ?]: 80-03: two Rule-1 bugs found and fixed in ci-wiring.test.sh before commit — step_name_for crashed under set -e/pipefail on an unwired suite (masking the D-11 assertion), and the four new [D-13] env-key assertions were vacuous due to a CHECK_*-prefix substring collision, fixed with anchored regex

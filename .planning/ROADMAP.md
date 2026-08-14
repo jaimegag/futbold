@@ -121,7 +121,7 @@ Plans:
   3. Phase 77's workflow-parity assertion is strengthened from "both workflows omit the same suites" to "every `*.test.sh` on disk, enumerated at run time rather than from a hand-kept list, is invoked by both workflows" — now living in `scripts/__tests__/ci-wiring.test.sh`, and passes (only meaningful once criterion 1 lands, so sequence TEST-05 before TEST-06 within this phase).
   4. `scripts/__tests__/README.md` states, per suite, for every `*.test.sh` in the directory, what it covers, how to run it locally, its prerequisites (Docker, `psql`/`pg_dump` on PATH), and its local-skip vs `CI=true` hard-fail behavior, guarded against staleness by assertion.
 
-**Plans**: 2/3 plans executed
+**Plans**: 3/3 plans executed
 **Wave 1**
 
 - [x] 80-01-PLAN.md — Every `*.test.sh` on disk runs in both workflows, proven end-to-end by a new DB-free `ci-wiring.test.sh` (TEST-05, TEST-06)
@@ -132,7 +132,7 @@ Plans:
 
 **Wave 3** *(blocked on Wave 2 completion)*
 
-- [ ] 80-03-PLAN.md — Cloud Run deploy aborts before any build when `VITE_API_URL` disagrees with the backend service's resolved origin; gate extracted to a script and its fail-closed path proven locally against a stubbed `gcloud` (D-13, operator-folded)
+- [x] 80-03-PLAN.md — Cloud Run deploy aborts before any build when `VITE_API_URL` disagrees with the backend service's resolved origin; gate extracted to a script and its fail-closed path proven locally against a stubbed `gcloud` (D-13, operator-folded)
 
 ### Phase 81: Backend Hygiene
 
@@ -181,7 +181,7 @@ Plans:
 |-------|----------------|--------|-----------|
 | 78 — Import Guard Hardening | 3/3 | Complete    | 2026-08-06 |
 | 79 — Cloud Identity De-hardcoding | 5/5 | Complete    | 2026-08-08 |
-| 80 — CI Test Coverage & Documentation | 2/3 | In Progress|  |
+| 80 — CI Test Coverage & Documentation | 3/3 | In Progress|  |
 | 81 — Backend Hygiene | 0/TBD | Not started | - |
 | 82 — Frontend UX Fixes | 0/TBD | Not started | - |
 | 83 — GSD Core Tooling Defects | 0/TBD | Not started | - |

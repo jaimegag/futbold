@@ -4,17 +4,17 @@ milestone: v4.2
 milestone_name: Debt Paydown, Ops Hardening & UX Fixes
 current_phase: 81
 current_phase_name: Backend Hygiene
-status: executing
-stopped_at: Completed 81-01-PLAN.md
-last_updated: "2026-08-15T15:11:14.228Z"
+status: verifying
+stopped_at: Completed 81-02-PLAN.md
+last_updated: "2026-08-15T15:21:03.373Z"
 last_activity: 2026-08-15
 last_activity_desc: Phase 81 execution started
 progress:
   total_phases: 6
-  completed_phases: 3
+  completed_phases: 4
   total_plans: 13
-  completed_plans: 12
-  percent: 50
+  completed_plans: 13
+  percent: 67
 ---
 
 # Project State: Futbold
@@ -32,10 +32,10 @@ See: .planning/PROJECT.md (updated 2026-08-03 after v4.1 milestone close)
 
 Phase: 81 (Backend Hygiene) — EXECUTING
 Plan: 2 of 2
-Status: Ready to execute
+Status: Phase complete — ready for verification
 Last activity: 2026-08-15 — Phase 81 execution started
 
-Progress: [█████████░] 92%
+Progress: [██████████] 100%
 
 ## Research Provenance
 
@@ -142,8 +142,8 @@ All seven todos below are now mapped to a v4.2 phase (table above); they remain 
 
 ## Session Continuity
 
-Last session: 2026-08-15T15:11:06.013Z
-Stopped at: Completed 81-01-PLAN.md
+Last session: 2026-08-15T15:20:53.442Z
+Stopped at: Completed 81-02-PLAN.md
 6 phases (78–83), 14/14 requirements mapped, 0 orphans.
 Resume file: None
 
@@ -185,6 +185,7 @@ Resume file: None
 | Phase 80 P02 | 28min | 3 tasks | 8 files |
 | Phase 80 P03 | ~14min active (+ operator checkpoint window) | 4 tasks | 8 files |
 | Phase 81 P01 | 13min | 2 tasks | 2 files |
+| Phase 81 P02 | 5min | 2 tasks | 2 files |
 
 ## Decisions
 
@@ -208,3 +209,5 @@ Resume file: None
 - [Phase ?]: 80-03: first live dispatch (run 31648752519) failed on PERMISSION_DENIED for run.domainmappings.list — roles/run.developer lacks it, roles/run.viewer has it; bootstrap-gcp.sh now grants roles/run.viewer, gate classifies IAM denials distinctly without changing abort behavior; second dispatch (run 31678208007) succeeded, all four jobs green
 - [Phase ?]: 80-03: two Rule-1 bugs found and fixed in ci-wiring.test.sh before commit — step_name_for crashed under set -e/pipefail on an unwired suite (masking the D-11 assertion), and the four new [D-13] env-key assertions were vacuous due to a CHECK_*-prefix substring collision, fixed with anchored regex
 - [Phase ?]: 81-01: D-01 rung 1 (straight @MockitoBean swap) sufficient — no @TestConfiguration fallback needed; teeth-proven scanner (NoDeprecatedMockAnnotationsTest) uses fully-qualified inline annotation reference for the apply-then-revert reintroduction, avoiding import churn
+- [Phase ?]: 81-02: Added @Builder.Default to Player.positions and Player.active; teeth-proven by observed apply-then-revert FAILs (D-05).
+- [Phase ?]: 81-02: PlayerMatchStat.positionMinutes audited — already correct since bf91bf7, zero entity diff, closure evidenced by regression assertion (D-04).

@@ -83,7 +83,7 @@ deliberately widen beyond their source todo — see the notes on OPS-14 and OPS-
       `@SpyBean` remains anywhere in the backend, so a Spring Boot 4 bump cannot break compilation
       of `test-backend` — which gates `deploy` in both workflows.
 
-- [ ] **BACK-03**: `Player.builder()...build()` produces `active = true` and a non-null empty
+- [x] **BACK-03**: `Player.builder()...build()` produces `active = true` and a non-null empty
       `positions` set, matching what the field initializers read as, guarded by a test that fails if
       the `@Builder.Default` annotations are removed; `PlayerMatchStat.positionMinutes` is audited
       for the same silently-discarded-initializer defect and fixed if present.
@@ -186,7 +186,7 @@ Deferred, tracked, not in this roadmap.
 | TEST-06 | Phase 80 | Complete |
 | DOC-13 | Phase 80 | Complete |
 | BACK-02 | Phase 81 | Complete |
-| BACK-03 | Phase 81 | Pending |
+| BACK-03 | Phase 81 | Complete |
 | VIEW-06 | Phase 82 | Pending |
 | UX-09 | Phase 82 | Pending |
 | UX-10 | Phase 82 | Pending |

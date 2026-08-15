@@ -145,7 +145,12 @@ Plans:
   2. `Player.builder()...build()` produces `active = true` and a non-null empty `positions` set, locked by a test that fails if the `@Builder.Default` annotations are removed.
   3. `PlayerMatchStat.positionMinutes` has been audited for the same silently-discarded-initializer defect and fixed if it was present.
 
-**Plans**: TBD
+**Plans**: 2 plans
+
+Plans:
+
+- [ ] 81-01-PLAN.md — Migrate `ViewerAuthorizationTest` to the spring-test bean-override annotation via D-01's bounded fallback ladder, then lock the zero-hit state with an exclusion-free, teeth-proven source-tree scanner (BACK-02)
+- [ ] 81-02-PLAN.md — Add `@Builder.Default` to `Player.positions` and `Player.active`, lock the three non-vacuous D-03 builder properties, and close the `PlayerMatchStat` audit as already-correct with zero entity diff (BACK-03)
 
 ### Phase 82: Frontend UX Fixes
 

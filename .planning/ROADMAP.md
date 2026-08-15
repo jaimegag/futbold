@@ -148,8 +148,12 @@ Plans:
 **Plans**: 2 plans
 
 Plans:
+**Wave 1**
 
 - [ ] 81-01-PLAN.md — Migrate `ViewerAuthorizationTest` to the spring-test bean-override annotation via D-01's bounded fallback ladder, then lock the zero-hit state with an exclusion-free, teeth-proven source-tree scanner (BACK-02)
+
+**Wave 2** *(blocked on Wave 1 completion)*
+
 - [ ] 81-02-PLAN.md — Add `@Builder.Default` to `Player.positions` and `Player.active`, lock the three non-vacuous D-03 builder properties, and close the `PlayerMatchStat` audit as already-correct with zero entity diff (BACK-03)
 
 ### Phase 82: Frontend UX Fixes

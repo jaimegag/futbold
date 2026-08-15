@@ -4,15 +4,15 @@ milestone: v4.2
 milestone_name: Debt Paydown, Ops Hardening & UX Fixes
 current_phase: 81
 current_phase_name: Backend Hygiene
-status: planning
+status: executing
 stopped_at: Phase 81 context gathered
-last_updated: "2026-08-15T14:28:48.986Z"
+last_updated: "2026-08-15T14:56:44.090Z"
 last_activity: 2026-08-15
 last_activity_desc: Phase 80 complete, transitioned to Phase 81
 progress:
   total_phases: 6
   completed_phases: 3
-  total_plans: 11
+  total_plans: 13
   completed_plans: 11
   percent: 50
 ---
@@ -32,7 +32,7 @@ See: .planning/PROJECT.md (updated 2026-08-03 after v4.1 milestone close)
 
 Phase: 81 — Backend Hygiene
 Plan: Not started
-Status: Ready to plan
+Status: Ready to execute
 Last activity: 2026-08-15 — Phase 80 complete, transitioned to Phase 81
 
 Progress: [██████████] 100%

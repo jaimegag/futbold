@@ -145,12 +145,12 @@ Plans:
   2. `Player.builder()...build()` produces `active = true` and a non-null empty `positions` set, locked by a test that fails if the `@Builder.Default` annotations are removed.
   3. `PlayerMatchStat.positionMinutes` has been audited for the same silently-discarded-initializer defect and fixed if it was present.
 
-**Plans**: 2 plans
+**Plans**: 1/2 plans executed
 
 Plans:
 **Wave 1**
 
-- [ ] 81-01-PLAN.md — Migrate `ViewerAuthorizationTest` to the spring-test bean-override annotation via D-01's bounded fallback ladder, then lock the zero-hit state with an exclusion-free, teeth-proven source-tree scanner (BACK-02)
+- [x] 81-01-PLAN.md — Migrate `ViewerAuthorizationTest` to the spring-test bean-override annotation via D-01's bounded fallback ladder, then lock the zero-hit state with an exclusion-free, teeth-proven source-tree scanner (BACK-02)
 
 **Wave 2** *(blocked on Wave 1 completion)*
 
@@ -191,7 +191,7 @@ Plans:
 | 78 — Import Guard Hardening | 3/3 | Complete    | 2026-08-06 |
 | 79 — Cloud Identity De-hardcoding | 5/5 | Complete    | 2026-08-08 |
 | 80 — CI Test Coverage & Documentation | 3/3 | Complete    | 2026-08-15 |
-| 81 — Backend Hygiene | 0/TBD | Not started | - |
+| 81 — Backend Hygiene | 1/2 | In Progress|  |
 | 82 — Frontend UX Fixes | 0/TBD | Not started | - |
 | 83 — GSD Core Tooling Defects | 0/TBD | Not started | - |
 

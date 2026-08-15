@@ -79,7 +79,7 @@ deliberately widen beyond their source todo — see the notes on OPS-14 and OPS-
 
 ### Backend Hygiene
 
-- [ ] **BACK-02**: `ViewerAuthorizationTest` uses `@MockitoBean`; no deprecated `@MockBean` or
+- [x] **BACK-02**: `ViewerAuthorizationTest` uses `@MockitoBean`; no deprecated `@MockBean` or
       `@SpyBean` remains anywhere in the backend, so a Spring Boot 4 bump cannot break compilation
       of `test-backend` — which gates `deploy` in both workflows.
 
@@ -185,7 +185,7 @@ Deferred, tracked, not in this roadmap.
 | TEST-05 | Phase 80 | Complete |
 | TEST-06 | Phase 80 | Complete |
 | DOC-13 | Phase 80 | Complete |
-| BACK-02 | Phase 81 | Pending |
+| BACK-02 | Phase 81 | Complete |
 | BACK-03 | Phase 81 | Pending |
 | VIEW-06 | Phase 82 | Pending |
 | UX-09 | Phase 82 | Pending |

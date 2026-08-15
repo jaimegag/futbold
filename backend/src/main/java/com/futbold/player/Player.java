@@ -25,12 +25,14 @@ public class Player {
     @CollectionTable(name = "player_positions", joinColumns = @JoinColumn(name = "player_id"))
     @Column(name = "position")
     @Enumerated(EnumType.STRING)
+    @Builder.Default
     private Set<Position> positions = new HashSet<>();
 
     @Column(name = "photo_url")
     private String photoUrl;
 
     @Column(nullable = false)
+    @Builder.Default
     private boolean active = true;
 
     @Column(name = "created_at", updatable = false)

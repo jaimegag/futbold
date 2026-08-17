@@ -211,6 +211,78 @@ describe('LeagueStandingsTable', () => {
       const namesFalseStripped = namesFalse.map(t => t?.replace(/Edit|Del|Save|Cancel/g, ''));
       expect(namesTrue).toEqual(namesFalseStripped);
     });
+
+    it('canWrite=false: no + Add team button renders and "Add opponent team" is absent', async () => {
+      mockGetStandings.mockResolvedValue({ rows: [opponentRow()] });
+      renderTable(1, false);
+
+      await screen.findByRole('table');
+      expect(screen.queryByRole('button', { name: '+ Add team' })).toBeNull();
+      expect(screen.queryByText('Add opponent team')).toBeNull();
+    });
+
+    it('canWrite=true: the + Add team button renders and clicking it reveals the form', async () => {
+      mockGetStandings.mockResolvedValue({ rows: [opponentRow()] });
+      renderTable(1, true);
+
+      await screen.findByRole('table');
+      const addButton = screen.getByRole('button', { name: '+ Add team' });
+      expect(addButton).toBeTruthy();
+
+      fireEvent.click(addButton);
+
+      expect(screen.getByText('Team Name')).toBeTruthy();
+      expect(screen.getByRole('button', { name: 'Add team' })).toBeTruthy();
+    });
+
+    it('canWrite=true mid-edit: clicking Edit renders Save/Cancel and hides Edit/Del', async () => {
+      mockGetStandings.mockResolvedValue({ rows: [opponentRow({ teamName: 'Riverside FC' })] });
+      renderTable(1, true);
+
+      const table = await screen.findByRole('table');
+      fireEvent.click(within(table).getByRole('button', { name: 'Edit' }));
+
+      expect(within(table).getByRole('button', { name: 'Save' })).toBeTruthy();
+      expect(within(table).getByRole('button', { name: 'Cancel' })).toBeTruthy();
+      expect(within(table).queryByRole('button', { name: 'Edit' })).toBeNull();
+      expect(within(table).queryByRole('button', { name: 'Del' })).toBeNull();
+    });
+
+    it('canWrite=false mid-edit: no Edit button exists, so edit mode cannot be entered and Save/Cancel never render', async () => {
+      mockGetStandings.mockResolvedValue({ rows: [opponentRow({ teamName: 'Riverside FC' })] });
+      renderTable(1, false);
+
+      const table = await screen.findByRole('table');
+      expect(within(table).queryByRole('button', { name: 'Edit' })).toBeNull();
+      expect(within(table).queryByRole('button', { name: 'Save' })).toBeNull();
+      expect(within(table).queryByRole('button', { name: 'Cancel' })).toBeNull();
+    });
+
+    it('empty standings: a viewer sees "No standings data yet." and no + Add team; a manager sees the message plus + Add team', async () => {
+      mockGetStandings.mockResolvedValue({ rows: [] });
+      const { unmount } = renderTable(1, false);
+
+      expect(await screen.findByText('No standings data yet.')).toBeTruthy();
+      expect(screen.queryByRole('button', { name: '+ Add team' })).toBeNull();
+      unmount();
+
+      vi.clearAllMocks();
+      mockGetStandings.mockResolvedValue({ rows: [] });
+      renderTable(1, true);
+
+      expect(await screen.findByText('No standings data yet.')).toBeTruthy();
+      expect(screen.getByRole('button', { name: '+ Add team' })).toBeTruthy();
+    });
+
+    it('fail-safe role: canWrite=false (what useCanWrite() returns for an absent/unrecognised role) produces zero write controls, identical to an explicit viewer', async () => {
+      mockGetStandings.mockResolvedValue({ rows: [ourTeamRow(), opponentRow()] });
+      renderTable(1, false);
+
+      const table = await screen.findByRole('table');
+      expect(within(table).queryAllByRole('button', { name: 'Edit' })).toHaveLength(0);
+      expect(within(table).queryAllByRole('button', { name: 'Del' })).toHaveLength(0);
+      expect(screen.queryByRole('button', { name: '+ Add team' })).toBeNull();
+    });
   });
 
   describe('remove-team confirm() guard', () => {

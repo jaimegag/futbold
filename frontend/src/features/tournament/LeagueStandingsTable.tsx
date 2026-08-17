@@ -19,6 +19,7 @@ import { BRAND_TABLE_HEADER_CLASS } from '@/components/ui/brand-table';
  */
 interface LeagueStandingsTableProps {
   tournamentId: number;
+  canWrite: boolean;
 }
 
 type AddForm = {
@@ -35,7 +36,7 @@ const EMPTY_FORM: AddForm = { teamName: '', played: 0, won: 0, drawn: 0, lost: 0
 
 const teamName = import.meta.env.VITE_TEAM_NAME ?? 'My Team';
 
-export function LeagueStandingsTable({ tournamentId }: LeagueStandingsTableProps) {
+export function LeagueStandingsTable({ tournamentId, canWrite }: LeagueStandingsTableProps) {
   const queryClient = useQueryClient();
 
   const { data, isLoading } = useQuery({
@@ -136,7 +137,7 @@ export function LeagueStandingsTable({ tournamentId }: LeagueStandingsTableProps
                     <td className="py-2 pr-3 text-right font-semibold tabular-nums">{pts}</td>
 
                     <td className="py-2 pr-3">
-                      {!row.isOurTeam && (
+                      {canWrite && !row.isOurTeam && (
                         <div className="flex items-center gap-1">
                           {isEditing ? (
                             <>

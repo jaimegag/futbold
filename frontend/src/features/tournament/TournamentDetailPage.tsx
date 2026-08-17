@@ -93,7 +93,7 @@ export function TournamentDetailPage() {
         {tournament.format === 'LEAGUE' && (
           <div className="space-y-3">
             <h2 className="text-lg font-semibold">League Standings</h2>
-            <LeagueStandingsTable tournamentId={tournamentId} />
+            <LeagueStandingsTable tournamentId={tournamentId} canWrite={canWrite} />
           </div>
         )}
 

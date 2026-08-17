@@ -43,11 +43,11 @@ function opponentRow(overrides: Partial<StandingsRow> = {}): StandingsRow {
   };
 }
 
-function renderTable(tournamentId = 1) {
+function renderTable(tournamentId = 1, canWrite = true) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   return render(
     <QueryClientProvider client={client}>
-      <LeagueStandingsTable tournamentId={tournamentId} />
+      <LeagueStandingsTable tournamentId={tournamentId} canWrite={canWrite} />
     </QueryClientProvider>,
   );
 }
@@ -161,6 +161,55 @@ describe('LeagueStandingsTable', () => {
         42,
         expect.objectContaining({ teamName: 'Riverside United' }),
       );
+    });
+  });
+
+  describe('VIEW-06 authz gating', () => {
+    it('canWrite=false: no Edit or Del button renders anywhere in the table', async () => {
+      mockGetStandings.mockResolvedValue({ rows: [ourTeamRow(), opponentRow()] });
+      renderTable(1, false);
+
+      const table = await screen.findByRole('table');
+      expect(within(table).queryAllByRole('button', { name: 'Edit' })).toHaveLength(0);
+      expect(within(table).queryAllByRole('button', { name: 'Del' })).toHaveLength(0);
+    });
+
+    it('canWrite=true: the opponent row renders Edit and Del, the isOurTeam row renders neither', async () => {
+      mockGetStandings.mockResolvedValue({ rows: [ourTeamRow(), opponentRow()] });
+      renderTable(1, true);
+
+      const table = await screen.findByRole('table');
+      expect(within(table).getAllByRole('button', { name: 'Edit' })).toHaveLength(1);
+      expect(within(table).getAllByRole('button', { name: 'Del' })).toHaveLength(1);
+    });
+
+    it('canWrite=false: read access is untouched — table, header, both rows, and figures remain visible', async () => {
+      mockGetStandings.mockResolvedValue({ rows: [ourTeamRow(), opponentRow({ teamName: 'Riverside FC' })] });
+      renderTable(1, false);
+
+      const table = await screen.findByRole('table');
+      expect(table).toBeTruthy();
+      const rows = within(table).getAllByRole('row');
+      expect(rows.length).toBe(3); // header + 2 body rows
+      expect(within(table).getByText('Riverside FC')).toBeTruthy();
+      expect(within(table).getAllByText('14').length).toBeGreaterThan(0); // opponentRow goalsFor/points
+    });
+
+    it('row order and rank numbering are identical between canWrite=false and canWrite=true', async () => {
+      mockGetStandings.mockResolvedValue({ rows: [ourTeamRow(), opponentRow({ teamName: 'Riverside FC' })] });
+      const { unmount } = renderTable(1, false);
+      const tableFalse = await screen.findByRole('table');
+      const namesFalse = within(tableFalse).getAllByRole('row').slice(1).map(r => r.textContent);
+      unmount();
+
+      vi.clearAllMocks();
+      mockGetStandings.mockResolvedValue({ rows: [ourTeamRow(), opponentRow({ teamName: 'Riverside FC' })] });
+      renderTable(1, true);
+      const tableTrue = await screen.findByRole('table');
+      const namesTrue = within(tableTrue).getAllByRole('row').slice(1).map(r => r.textContent?.replace(/Edit|Del|Save|Cancel/g, ''));
+
+      const namesFalseStripped = namesFalse.map(t => t?.replace(/Edit|Del|Save|Cancel/g, ''));
+      expect(namesTrue).toEqual(namesFalseStripped);
     });
   });
 

@@ -4,17 +4,17 @@ milestone: v4.2
 milestone_name: Debt Paydown, Ops Hardening & UX Fixes
 current_phase: 82
 current_phase_name: Frontend UX Fixes
-status: executing
-stopped_at: Completed 82-01-PLAN.md
-last_updated: "2026-08-17T21:24:13.745Z"
+status: verifying
+stopped_at: Completed 82-02-PLAN.md — Phase 82 ready for verification (both plans executed)
+last_updated: "2026-08-17T21:36:05.170Z"
 last_activity: 2026-08-17
 last_activity_desc: Phase 82 execution started
 progress:
   total_phases: 6
-  completed_phases: 4
+  completed_phases: 5
   total_plans: 15
-  completed_plans: 14
-  percent: 67
+  completed_plans: 15
+  percent: 83
 ---
 
 # Project State: Futbold
@@ -32,10 +32,10 @@ See: .planning/PROJECT.md (updated 2026-08-03 after v4.1 milestone close)
 
 Phase: 82 (Frontend UX Fixes) — EXECUTING
 Plan: 2 of 2
-Status: Ready to execute
+Status: Phase complete — ready for verification
 Last activity: 2026-08-17 — Phase 82 execution started
 
-Progress: [█████████░] 93%
+Progress: [██████████] 100%
 
 ## Research Provenance
 
@@ -142,8 +142,8 @@ All seven todos below are now mapped to a v4.2 phase (table above); they remain 
 
 ## Session Continuity
 
-Last session: 2026-08-17T21:24:13.733Z
-Stopped at: Completed 82-01-PLAN.md
+Last session: 2026-08-17T21:36:05.158Z
+Stopped at: Completed 82-02-PLAN.md — Phase 82 ready for verification (both plans executed)
 6 phases (78–83), 14/14 requirements mapped, 0 orphans.
 Resume file: None
 
@@ -187,6 +187,7 @@ Resume file: None
 | Phase 81 P01 | 13min | 2 tasks | 2 files |
 | Phase 81 P02 | 5min | 2 tasks | 2 files |
 | Phase 82 P01 | 18min | 2 tasks | 3 files |
+| Phase 82 P02 | ~15min | 3 tasks | 9 files |
 
 ## Decisions
 
@@ -213,3 +214,6 @@ Resume file: None
 - [Phase ?]: 81-02: Added @Builder.Default to Player.positions and Player.active; teeth-proven by observed apply-then-revert FAILs (D-05).
 - [Phase ?]: 81-02: PlayerMatchStat.positionMinutes audited — already correct since bf91bf7, zero entity diff, closure evidenced by regression assertion (D-04).
 - [Phase ?]: 82-01: canWrite-as-prop gating closes VIEW-06 — LeagueStandingsTable now honours useCanWrite() on both control groups (actions cell, add-team block); tracer checkpoint deferred to UAT per plan's own non-blocking verification framing
+- [Phase ?]: 82-02: resolveBackTarget derives back-link label from resolved destination (D-04 adjacency), accepts only in-app absolute paths, rejects protocol-relative/absolute-URL origins
+- [Phase ?]: 82-02: ImportDialog origin applies generic D-03 rule with no hardcoded literal — accepted consequence is back-from-imported-match returns to /import, not the tournament
+- [Phase ?]: 82-02: D-01 tournament-card long-name proof test passed unmodified against current TournamentTable.tsx — no D-02 treatment needed there, confirming D-09's prediction

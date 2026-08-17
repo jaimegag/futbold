@@ -168,7 +168,7 @@ Plans:
   3. Navigating tournament detail → match detail → back returns to the originating tournament page from every entry path (tournament matches table, cup bracket "View" link, import dialog); entry from `/matches` still returns to `/matches`.
   4. `cd frontend && npm run lint && npm run test && npm run build` passes (unit suite run with `--no-file-parallelism` per CLAUDE.md — flaky under default parallelism on this box).
 
-**Plans**: 1/2 plans executed
+**Plans**: 2/2 plans executed
 
 Plans:
 **Wave 1**
@@ -177,7 +177,7 @@ Plans:
 
 **Wave 2** *(blocked on Wave 1 completion — the mandatory frontend gate runs a repo-global `tsc -b`, so concurrent plans would type-check each other's half-applied edits)*
 
-- [ ] 82-02-PLAN.md — Carry navigation origin through `location.state` from all four entry paths into an exported `resolveBackTarget` consumed by both `MatchDetailPage` back links, and bound the mobile match-card metadata line with the house truncate idiom while proving the tournament card already bounded (UX-09, UX-10)
+- [x] 82-02-PLAN.md — Carry navigation origin through `location.state` from all four entry paths into an exported `resolveBackTarget` consumed by both `MatchDetailPage` back links, and bound the mobile match-card metadata line with the house truncate idiom while proving the tournament card already bounded (UX-09, UX-10)
 
 **UI hint**: yes
 
@@ -202,7 +202,7 @@ Plans:
 | 79 — Cloud Identity De-hardcoding | 5/5 | Complete    | 2026-08-08 |
 | 80 — CI Test Coverage & Documentation | 3/3 | Complete    | 2026-08-15 |
 | 81 — Backend Hygiene | 2/2 | Complete    | 2026-08-17 |
-| 82 — Frontend UX Fixes | 1/2 | In Progress|  |
+| 82 — Frontend UX Fixes | 2/2 | In Progress|  |
 | 83 — GSD Core Tooling Defects | 0/TBD | Not started | - |
 
 Phases 1–77 (v0.1–v4.1): all complete — see `.planning/milestones/` for per-milestone detail.

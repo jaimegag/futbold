@@ -95,11 +95,11 @@ deliberately widen beyond their source todo — see the notes on OPS-14 and OPS-
       gated by `useCanWrite()` since Phase 50. (UX consistency, not a security fix: writes are
       already blocked server-side by `SecurityConfig.java:69-72`.)
 
-- [ ] **UX-09**: Long player, team, and opponent names no longer distort row heights in the mobile
+- [x] **UX-09**: Long player, team, and opponent names no longer distort row heights in the mobile
       card-stacks on `/matches` and `/tournaments` — a long name is handled deliberately (truncation,
       clamping, or reserved height) rather than pushing one card far taller than its neighbours.
 
-- [ ] **UX-10**: Navigating tournament detail → match detail → back returns to the originating
+- [x] **UX-10**: Navigating tournament detail → match detail → back returns to the originating
       tournament page rather than the global `/matches` list; entry from `/matches` still returns to
       `/matches`. Applies to every entry path into `MatchDetailPage` (tournament matches table, cup
       bracket "View" link, import dialog), all of which currently dead-end at the hardcoded
@@ -188,8 +188,8 @@ Deferred, tracked, not in this roadmap.
 | BACK-02 | Phase 81 | Complete |
 | BACK-03 | Phase 81 | Complete |
 | VIEW-06 | Phase 82 | Complete |
-| UX-09 | Phase 82 | Pending |
-| UX-10 | Phase 82 | Pending |
+| UX-09 | Phase 82 | Complete |
+| UX-10 | Phase 82 | Complete |
 | TOOL-02 | Phase 83 | Pending |
 | TOOL-01 | Phase 83 | Pending |
 

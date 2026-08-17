@@ -227,4 +227,55 @@ describe('TournamentTable', () => {
     expect(bodyRow.className).not.toMatch(/rgba\(/);
     expect(bodyRow.classList.contains('bg-muted/50')).toBeFalsy();
   });
+
+  describe('UX-09 tournament card long-name proof (D-01)', () => {
+    it('a 75+ character tournament name control carries truncate and its immediate wrapper carries flex-1 and min-w-0', () => {
+      const longName = 'E'.repeat(80) + ' Extremely Long Tournament Name For The D-01 Proof Test';
+      const tournaments: Tournament[] = [
+        makeTournament({ id: 1, name: longName, startDate: '2024-06-01' }),
+      ];
+
+      render(
+        <MemoryRouter>
+          <TournamentTable
+            tournaments={tournaments}
+            canWrite={false}
+            onEdit={vi.fn()}
+            onDelete={vi.fn()}
+          />
+        </MemoryRouter>
+      );
+
+      const cards = screen.getByTestId('tournament-cards');
+      const nameControl = within(cards).getByText(longName);
+      expect(nameControl.classList.contains('truncate')).toBeTruthy();
+
+      const wrapper = nameControl.parentElement;
+      expect(wrapper).toBeTruthy();
+      expect(wrapper!.classList.contains('flex-1')).toBeTruthy();
+      expect(wrapper!.classList.contains('min-w-0')).toBeTruthy();
+    });
+
+    it('the full long tournament name is present in the name control textContent', () => {
+      const longName = 'F'.repeat(90);
+      const tournaments: Tournament[] = [
+        makeTournament({ id: 2, name: longName, startDate: '2024-06-01' }),
+      ];
+
+      render(
+        <MemoryRouter>
+          <TournamentTable
+            tournaments={tournaments}
+            canWrite={false}
+            onEdit={vi.fn()}
+            onDelete={vi.fn()}
+          />
+        </MemoryRouter>
+      );
+
+      const cards = screen.getByTestId('tournament-cards');
+      const nameControl = within(cards).getByText(longName);
+      expect(nameControl.textContent).toBe(longName);
+    });
+  });
 });

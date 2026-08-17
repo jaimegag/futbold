@@ -193,7 +193,7 @@ export function MatchTable({ matches, canWrite, onDelete, hideTournamentColumn, 
                     </Badge>
                   )}
                 </div>
-                <div className="mt-1.5 text-xs text-muted-foreground">
+                <div className="mt-1.5 text-xs text-muted-foreground truncate min-w-0">
                   {formatMatchDate(match.matchDate)}
                   {' · '}
                   {match.homeAway ? (match.homeAway === 'HOME' ? 'Home' : 'Away') : '—'}

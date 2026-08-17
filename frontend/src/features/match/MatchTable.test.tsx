@@ -482,6 +482,102 @@ describe('UX-10 origin state', () => {
   });
 });
 
+describe('UX-09 mobile card metadata overflow (D-01/D-02)', () => {
+  it('the metadata div carries both truncate and min-w-0 with a 75+ character tournament name', () => {
+    const longName = 'A'.repeat(80) + ' Very Long Tournament Name For Overflow Testing Purposes';
+    const matches: Match[] = [
+      makeMatch({ id: 50, matchDate: '2024-06-01', opponent: 'Long Name FC', tournamentName: longName }),
+    ];
+
+    render(
+      <MemoryRouter>
+        <MatchTable matches={matches} canWrite={false} onDelete={vi.fn()} />
+      </MemoryRouter>
+    );
+
+    const cards = screen.getByTestId('match-cards');
+    const nameSpan = within(cards).getByText(longName);
+    const metadataDiv = nameSpan.closest('div.mt-1\\.5');
+    expect(metadataDiv).toBeTruthy();
+    expect(metadataDiv!.classList.contains('truncate')).toBeTruthy();
+    expect(metadataDiv!.classList.contains('min-w-0')).toBeTruthy();
+  });
+
+  it('the full long tournament name is still present in textContent — truncation is presentational only', () => {
+    const longName = 'B'.repeat(90);
+    const matches: Match[] = [
+      makeMatch({ id: 51, matchDate: '2024-06-01', opponent: 'Preserved FC', tournamentName: longName }),
+    ];
+
+    render(
+      <MemoryRouter>
+        <MatchTable matches={matches} canWrite={false} onDelete={vi.fn()} />
+      </MemoryRouter>
+    );
+
+    const cards = screen.getByTestId('match-cards');
+    expect(cards.textContent).toContain(longName);
+  });
+
+  it('a tournament name with emoji and combining marks renders in full, byte-for-byte, in textContent', () => {
+    const fancyName = 'Coupe dé Football ⚽🏆 Championnat';
+    const matches: Match[] = [
+      makeMatch({ id: 52, matchDate: '2024-06-01', opponent: 'Emoji FC', tournamentName: fancyName }),
+    ];
+
+    render(
+      <MemoryRouter>
+        <MatchTable matches={matches} canWrite={false} onDelete={vi.fn()} />
+      </MemoryRouter>
+    );
+
+    const cards = screen.getByTestId('match-cards');
+    expect(cards.textContent).toContain(fancyName);
+  });
+
+  it('with matchDate null, homeAway null and a long tournament name, the — placeholders and both classes still render', () => {
+    const longName = 'C'.repeat(75);
+    const matches: Match[] = [
+      makeMatch({
+        id: 53, matchDate: null, opponent: 'Null FC', tournamentName: longName,
+        homeAway: null, status: 'SCHEDULED', result: null, goalsFor: null, goalsAgainst: null,
+      }),
+    ];
+
+    render(
+      <MemoryRouter>
+        <MatchTable matches={matches} canWrite={false} onDelete={vi.fn()} />
+      </MemoryRouter>
+    );
+
+    const cards = screen.getByTestId('match-cards');
+    const nameSpan = within(cards).getByText(longName);
+    const metadataDiv = nameSpan.closest('div.mt-1\\.5');
+    expect(metadataDiv).toBeTruthy();
+    expect(metadataDiv!.classList.contains('truncate')).toBeTruthy();
+    expect(metadataDiv!.classList.contains('min-w-0')).toBeTruthy();
+    // formatMatchDate(null) -> '—'; homeAway null -> '—'
+    const dashCount = (metadataDiv!.textContent!.match(/—/g) ?? []).length;
+    expect(dashCount).toBe(2);
+  });
+
+  it('with hideTournamentColumn set, the tournament name does not appear on the card at all', () => {
+    const longName = 'D'.repeat(75);
+    const matches: Match[] = [
+      makeMatch({ id: 54, matchDate: '2024-06-01', opponent: 'Hidden FC', tournamentName: longName }),
+    ];
+
+    render(
+      <MemoryRouter>
+        <MatchTable matches={matches} canWrite={false} onDelete={vi.fn()} hideTournamentColumn />
+      </MemoryRouter>
+    );
+
+    const cards = screen.getByTestId('match-cards');
+    expect(within(cards).queryByText(longName)).toBeNull();
+  });
+});
+
 describe('formatMatchScore', () => {
   it('returns "–" when goalsFor is null (unplayed match)', () => {
     expect(formatMatchScore({ goalsFor: null, goalsAgainst: 1, penaltyFor: null, penaltyAgainst: null })).toBe('–');

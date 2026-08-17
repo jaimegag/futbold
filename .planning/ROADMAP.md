@@ -168,7 +168,17 @@ Plans:
   3. Navigating tournament detail → match detail → back returns to the originating tournament page from every entry path (tournament matches table, cup bracket "View" link, import dialog); entry from `/matches` still returns to `/matches`.
   4. `cd frontend && npm run lint && npm run test && npm run build` passes (unit suite run with `--no-file-parallelism` per CLAUDE.md — flaky under default parallelism on this box).
 
-**Plans**: TBD
+**Plans**: 2 plans
+
+Plans:
+**Wave 1**
+
+- [ ] 82-01-PLAN.md — Plumb `canWrite` from `TournamentDetailPage` into `LeagueStandingsTable`, gate both write-control groups (per-row Edit/Del/Save/Cancel and the add-team form/button), and extend the existing 195-line test file with a three-control-group authz matrix (VIEW-06)
+
+**Wave 2** *(blocked on Wave 1 completion — the mandatory frontend gate runs a repo-global `tsc -b`, so concurrent plans would type-check each other's half-applied edits)*
+
+- [ ] 82-02-PLAN.md — Carry navigation origin through `location.state` from all four entry paths into an exported `resolveBackTarget` consumed by both `MatchDetailPage` back links, and bound the mobile match-card metadata line with the house truncate idiom while proving the tournament card already bounded (UX-09, UX-10)
+
 **UI hint**: yes
 
 ### Phase 83: GSD Core Tooling Defects

@@ -79,8 +79,10 @@ const STATUS_PILL_LABEL: Record<'SCHEDULED' | 'COMPLETED' | 'CANCELLED', string>
 };
 
 // D-03/D-10: origin-aware back navigation. Accepts only an in-app absolute path (first
-// character a forward slash, second character not — this rejects protocol-relative values
-// like "//evil.example/x") and rejects absolute URLs. Anything else falls back to /matches,
+// character a forward slash, second character neither a forward slash nor a backslash — this
+// rejects protocol-relative values like "//evil.example/x" and their backslash variant
+// "/\evil.example/x", which browsers normalize identically for http(s) per the WHATWG URL
+// Standard) and rejects absolute URLs. Anything else falls back to /matches,
 // matching today's hardcoded behavior. The label is derived from the RESOLVED DESTINATION
 // (not from the mere presence of state) so the /matches adjacency case still reads "Matches"
 // per this plan's D-04 resolution.
@@ -94,7 +96,12 @@ export function resolveBackTarget(state: unknown): { to: string; label: string }
       ? (state as { from: string }).from
       : null;
 
-  const isInAppPath = from !== null && from.length >= 1 && from[0] === '/' && from[1] !== '/';
+  const isInAppPath =
+    from !== null &&
+    from.length >= 1 &&
+    from[0] === '/' &&
+    from[1] !== '/' &&
+    from[1] !== '\\';
 
   if (!isInAppPath) {
     return { to: '/matches', label: 'Matches' };

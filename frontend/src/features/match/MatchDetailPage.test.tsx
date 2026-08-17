@@ -259,6 +259,11 @@ describe('UX-10 origin-aware back navigation', () => {
       expect(resolveBackTarget({ from: '//evil.example/x' })).toEqual({ to: '/matches', label: 'Matches' });
     });
 
+    it('returns the /matches fallback for the backslash protocol-relative variant', () => {
+      expect(resolveBackTarget({ from: '/\\evil.example/x' })).toEqual({ to: '/matches', label: 'Matches' });
+      expect(resolveBackTarget({ from: '\\\\evil.example/x' })).toEqual({ to: '/matches', label: 'Matches' });
+    });
+
     it('returns the /matches fallback for an absolute-URL from value', () => {
       expect(resolveBackTarget({ from: 'https://evil.example' })).toEqual({ to: '/matches', label: 'Matches' });
     });

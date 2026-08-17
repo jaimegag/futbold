@@ -8,7 +8,7 @@ import {
 import { Badge } from '@/components/ui/badge';
 import { BrandTable } from '@/components/ui/brand-table';
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router-dom';
 import { format, parseISO } from 'date-fns';
 import type { Match } from '@/types/match';
 import { formatMatchScore } from '@/types/match';
@@ -61,6 +61,7 @@ const columnHelper = createColumnHelper<Match>();
 export function MatchTable({ matches, canWrite, onDelete, hideTournamentColumn, hideActions }: MatchTableProps) {
   const [sorting, setSorting] = useState<SortingState>([{ id: 'matchDate', desc: true }]);
   const navigate = useNavigate();
+  const location = useLocation();
 
   const baseColumns = [
     columnHelper.accessor(
@@ -157,7 +158,7 @@ export function MatchTable({ matches, canWrite, onDelete, hideTournamentColumn, 
         columnCount={columns.length}
         emptyMessage="No matches yet. Create one to get started."
         rowClassName={(row) => `${resultClass(row.original) || 'bg-white'} [&_td]:py-3`}
-        onRowClick={(row) => navigate(`/matches/${row.original.id}`)}
+        onRowClick={(row) => navigate(`/matches/${row.original.id}`, { state: { from: location.pathname } })}
       />
 
       {/*

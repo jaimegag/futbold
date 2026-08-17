@@ -1,14 +1,18 @@
 import type { ReactNode } from 'react';
 import { render, screen, waitFor, fireEvent, within } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { MatchDetailPage } from './MatchDetailPage';
+import { MatchDetailPage, resolveBackTarget } from './MatchDetailPage';
 import type { Match } from '@/types/match';
 
 // --- Router mock: fixed match id in the path --------------------------------
+// mockLocation is mutable module-scope state (UX-10) so each test can drive
+// location.state without re-mocking react-router-dom per test; reset in beforeEach.
+let mockLocation: { state: unknown } = { state: null };
 vi.mock('react-router-dom', () => ({
   useParams: () => ({ id: '1' }),
   useNavigate: () => vi.fn(),
-  Link: ({ children }: { children?: ReactNode }) => <a>{children}</a>,
+  useLocation: () => mockLocation,
+  Link: ({ to, children }: { to: string; children?: ReactNode }) => <a href={to}>{children}</a>,
 }));
 
 // --- Auth mock: configurable per-test canWrite -------------------------------
@@ -86,6 +90,7 @@ describe('MatchDetailPage status pill (MATCH-05)', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     mockCanWrite = false;
+    mockLocation = { state: null };
     mockGetSquad.mockResolvedValue([]);
     mockGetAllPlayers.mockResolvedValue([]);
   });
@@ -126,6 +131,7 @@ describe('MatchDetailPage manager status Select (MATCH-05, D-07/D-08)', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     mockCanWrite = true;
+    mockLocation = { state: null };
     mockGetSquad.mockResolvedValue([]);
     mockGetAllPlayers.mockResolvedValue([]);
     // jsdom does not implement these — Radix Select's pointer-based open/scroll
@@ -178,6 +184,7 @@ describe('MatchDetailPage no-regress matchStatus passthrough (MATCH-06)', () => 
   beforeEach(() => {
     vi.clearAllMocks();
     mockCanWrite = true;
+    mockLocation = { state: null };
     mockGetSquad.mockResolvedValue([]);
     mockGetAllPlayers.mockResolvedValue([]);
   });
@@ -208,6 +215,7 @@ describe('MatchDetailPage no-regress matchStatus passthrough (MATCH-06)', () => 
 describe('MatchDetailPage Match Events section (MATCH-08)', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    mockLocation = { state: null };
     mockGetSquad.mockResolvedValue([]);
     mockGetAllPlayers.mockResolvedValue([]);
   });
@@ -218,5 +226,98 @@ describe('MatchDetailPage Match Events section (MATCH-08)', () => {
     renderPage();
 
     expect(await screen.findByTestId('match-events-section-stub')).toBeTruthy();
+  });
+});
+
+describe('UX-10 origin-aware back navigation', () => {
+  describe('resolveBackTarget (pure resolver)', () => {
+    it('returns the /matches fallback for null state', () => {
+      expect(resolveBackTarget(null)).toEqual({ to: '/matches', label: 'Matches' });
+    });
+
+    it('returns the /matches fallback for undefined state', () => {
+      expect(resolveBackTarget(undefined)).toEqual({ to: '/matches', label: 'Matches' });
+    });
+
+    it('returns the /matches fallback for an object with no from key', () => {
+      expect(resolveBackTarget({})).toEqual({ to: '/matches', label: 'Matches' });
+    });
+
+    it('returns the /matches fallback for an empty-string from', () => {
+      expect(resolveBackTarget({ from: '' })).toEqual({ to: '/matches', label: 'Matches' });
+    });
+
+    it('returns the /matches fallback for a non-string from', () => {
+      expect(resolveBackTarget({ from: 42 })).toEqual({ to: '/matches', label: 'Matches' });
+    });
+
+    it('returns the /matches fallback for a from value with no leading slash', () => {
+      expect(resolveBackTarget({ from: 'tournaments/5' })).toEqual({ to: '/matches', label: 'Matches' });
+    });
+
+    it('returns the /matches fallback for a protocol-relative from value', () => {
+      expect(resolveBackTarget({ from: '//evil.example/x' })).toEqual({ to: '/matches', label: 'Matches' });
+    });
+
+    it('returns the /matches fallback for an absolute-URL from value', () => {
+      expect(resolveBackTarget({ from: 'https://evil.example' })).toEqual({ to: '/matches', label: 'Matches' });
+    });
+
+    it('returns /matches with label "Matches" for the adjacency case where from is exactly /matches', () => {
+      expect(resolveBackTarget({ from: '/matches' })).toEqual({ to: '/matches', label: 'Matches' });
+    });
+
+    it('returns the tournament destination with label "Back" for a tournament from value', () => {
+      expect(resolveBackTarget({ from: '/tournaments/5' })).toEqual({ to: '/tournaments/5', label: 'Back' });
+    });
+  });
+
+  describe('rendered page', () => {
+    beforeEach(() => {
+      vi.clearAllMocks();
+      mockCanWrite = false;
+      mockGetSquad.mockResolvedValue([]);
+      mockGetAllPlayers.mockResolvedValue([]);
+    });
+
+    it('with state { from: "/tournaments/5" } and a loaded match, the header back link points at /tournaments/5 and reads "← Back"', async () => {
+      mockLocation = { state: { from: '/tournaments/5' } };
+      mockGetById.mockResolvedValue(makeMatch());
+      renderPage();
+
+      const link = await screen.findByRole('link');
+      expect(link.getAttribute('href')).toBe('/tournaments/5');
+      expect(link.textContent).toBe('← Back');
+    });
+
+    it('with state { from: "/tournaments/5" } and a rejected getById, the error-branch back link points at /tournaments/5 and reads "← Back"', async () => {
+      mockLocation = { state: { from: '/tournaments/5' } };
+      mockGetById.mockRejectedValue(new Error('boom'));
+      renderPage();
+
+      const link = await screen.findByRole('link');
+      expect(link.getAttribute('href')).toBe('/tournaments/5');
+      expect(link.textContent).toBe('← Back');
+    });
+
+    it('with state null, both the header and error-branch links render href /matches and text "← Matches"', async () => {
+      mockLocation = { state: null };
+      mockGetById.mockResolvedValue(makeMatch());
+      renderPage();
+
+      const link = await screen.findByRole('link');
+      expect(link.getAttribute('href')).toBe('/matches');
+      expect(link.textContent).toBe('← Matches');
+    });
+
+    it('with state null and a rejected getById, the error-branch link renders href /matches and text "← Matches"', async () => {
+      mockLocation = { state: null };
+      mockGetById.mockRejectedValue(new Error('boom'));
+      renderPage();
+
+      const link = await screen.findByRole('link');
+      expect(link.getAttribute('href')).toBe('/matches');
+      expect(link.textContent).toBe('← Matches');
+    });
   });
 });

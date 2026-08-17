@@ -383,6 +383,71 @@ describe('MatchTable', () => {
   });
 });
 
+describe('UX-10 origin state', () => {
+  it('desktop row click from a tournament detail page (/tournaments/5) calls navigate with that origin', () => {
+    mockNavigate.mockClear();
+    const matches: Match[] = [
+      makeMatch({ id: 40, matchDate: '2024-06-01', opponent: 'Origin FC' }),
+    ];
+
+    render(
+      <MemoryRouter initialEntries={['/tournaments/5']}>
+        <MatchTable matches={matches} canWrite={false} onDelete={vi.fn()} />
+      </MemoryRouter>
+    );
+
+    const table = screen.getByRole('table');
+    const row = within(table).getAllByRole('row')[1];
+    fireEvent.click(row);
+    expect(mockNavigate).toHaveBeenCalledWith('/matches/40', { state: { from: '/tournaments/5' } });
+  });
+
+  it('desktop row click from /matches calls navigate with the /matches origin', () => {
+    mockNavigate.mockClear();
+    const matches: Match[] = [
+      makeMatch({ id: 41, matchDate: '2024-06-01', opponent: 'Origin FC 2' }),
+    ];
+
+    render(
+      <MemoryRouter initialEntries={['/matches']}>
+        <MatchTable matches={matches} canWrite={false} onDelete={vi.fn()} />
+      </MemoryRouter>
+    );
+
+    const table = screen.getByRole('table');
+    const row = within(table).getAllByRole('row')[1];
+    fireEvent.click(row);
+    expect(mockNavigate).toHaveBeenCalledWith('/matches/41', { state: { from: '/matches' } });
+  });
+
+  it('ordering/last-wins: the same match id clicked from two different origins produces two navigate calls whose from values match their respective MemoryRouter entries', () => {
+    mockNavigate.mockClear();
+    const matches: Match[] = [
+      makeMatch({ id: 42, matchDate: '2024-06-01', opponent: 'Ordering FC' }),
+    ];
+
+    const { unmount } = render(
+      <MemoryRouter initialEntries={['/tournaments/9']}>
+        <MatchTable matches={matches} canWrite={false} onDelete={vi.fn()} />
+      </MemoryRouter>
+    );
+    const firstTable = screen.getByRole('table');
+    fireEvent.click(within(firstTable).getAllByRole('row')[1]);
+    unmount();
+
+    render(
+      <MemoryRouter initialEntries={['/matches']}>
+        <MatchTable matches={matches} canWrite={false} onDelete={vi.fn()} />
+      </MemoryRouter>
+    );
+    const secondTable = screen.getByRole('table');
+    fireEvent.click(within(secondTable).getAllByRole('row')[1]);
+
+    expect(mockNavigate).toHaveBeenNthCalledWith(1, '/matches/42', { state: { from: '/tournaments/9' } });
+    expect(mockNavigate).toHaveBeenNthCalledWith(2, '/matches/42', { state: { from: '/matches' } });
+  });
+});
+
 describe('formatMatchScore', () => {
   it('returns "–" when goalsFor is null (unplayed match)', () => {
     expect(formatMatchScore({ goalsFor: null, goalsAgainst: 1, penaltyFor: null, penaltyAgainst: null })).toBe('–');

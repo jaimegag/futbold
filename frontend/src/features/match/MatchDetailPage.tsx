@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { useParams, Link } from 'react-router-dom';
+import { useParams, Link, useLocation } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -78,11 +78,38 @@ const STATUS_PILL_LABEL: Record<'SCHEDULED' | 'COMPLETED' | 'CANCELLED', string>
   CANCELLED: 'Cancelled',
 };
 
+// D-03/D-10: origin-aware back navigation. Accepts only an in-app absolute path (first
+// character a forward slash, second character not — this rejects protocol-relative values
+// like "//evil.example/x") and rejects absolute URLs. Anything else falls back to /matches,
+// matching today's hardcoded behavior. The label is derived from the RESOLVED DESTINATION
+// (not from the mere presence of state) so the /matches adjacency case still reads "Matches"
+// per this plan's D-04 resolution.
+// eslint-disable-next-line react-refresh/only-export-components
+export function resolveBackTarget(state: unknown): { to: string; label: string } {
+  const from =
+    typeof state === 'object' &&
+    state !== null &&
+    'from' in state &&
+    typeof (state as { from: unknown }).from === 'string'
+      ? (state as { from: string }).from
+      : null;
+
+  const isInAppPath = from !== null && from.length >= 1 && from[0] === '/' && from[1] !== '/';
+
+  if (!isInAppPath) {
+    return { to: '/matches', label: 'Matches' };
+  }
+
+  return { to: from, label: from === '/matches' ? 'Matches' : 'Back' };
+}
+
 export function MatchDetailPage() {
   const canWrite = useCanWrite();
   const { id } = useParams<{ id: string }>();
   const matchId = Number(id);
   const queryClient = useQueryClient();
+  const location = useLocation();
+  const back = resolveBackTarget(location.state);
 
   const [formOpen, setFormOpen] = useState(false);
   const [selectedStatus, setSelectedStatus] =
@@ -183,8 +210,8 @@ export function MatchDetailPage() {
   if (error || !match) {
     return (
       <div className="p-6">
-        <Link to="/matches" className="text-sm text-muted-foreground hover:underline">
-          &larr; Matches
+        <Link to={back.to} className="text-sm text-muted-foreground hover:underline">
+          &larr; {back.label}
         </Link>
         <p className="mt-4 text-destructive">Match not found or failed to load.</p>
       </div>
@@ -195,8 +222,8 @@ export function MatchDetailPage() {
     <div className="px-4 py-6 md:p-6 max-w-3xl mx-auto space-y-8">
       {/* Header */}
       <div>
-        <Link to="/matches" className="text-sm text-muted-foreground hover:underline">
-          &larr; Matches
+        <Link to={back.to} className="text-sm text-muted-foreground hover:underline">
+          &larr; {back.label}
         </Link>
         <div className="mt-3 flex items-start justify-between gap-4">
           <div>

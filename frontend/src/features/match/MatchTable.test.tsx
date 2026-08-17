@@ -293,7 +293,7 @@ describe('MatchTable', () => {
       ];
 
       render(
-        <MemoryRouter>
+        <MemoryRouter initialEntries={['/matches']}>
           <MatchTable matches={matches} canWrite={true} onDelete={vi.fn()} />
         </MemoryRouter>
       );
@@ -306,7 +306,7 @@ describe('MatchTable', () => {
       // Clicking elsewhere on the same card (the opponent name) still triggers navigation —
       // proving the guard is scoped to Delete, not a broken/no-op card onClick.
       fireEvent.click(within(cards).getByText('Guarded FC'));
-      expect(mockNavigate).toHaveBeenCalledWith('/matches/21');
+      expect(mockNavigate).toHaveBeenCalledWith('/matches/21', { state: { from: '/matches' } });
     });
   });
 
@@ -445,6 +445,40 @@ describe('UX-10 origin state', () => {
 
     expect(mockNavigate).toHaveBeenNthCalledWith(1, '/matches/42', { state: { from: '/tournaments/9' } });
     expect(mockNavigate).toHaveBeenNthCalledWith(2, '/matches/42', { state: { from: '/matches' } });
+  });
+
+  it('mobile card click at /matches calls navigate with the /matches origin', () => {
+    mockNavigate.mockClear();
+    const matches: Match[] = [
+      makeMatch({ id: 43, matchDate: '2024-06-01', opponent: 'Card Origin FC' }),
+    ];
+
+    render(
+      <MemoryRouter initialEntries={['/matches']}>
+        <MatchTable matches={matches} canWrite={false} onDelete={vi.fn()} />
+      </MemoryRouter>
+    );
+
+    const cards = screen.getByTestId('match-cards');
+    fireEvent.click(within(cards).getByText('Card Origin FC'));
+    expect(mockNavigate).toHaveBeenCalledWith('/matches/43', { state: { from: '/matches' } });
+  });
+
+  it('mobile card click at /tournaments/5 calls navigate with that origin', () => {
+    mockNavigate.mockClear();
+    const matches: Match[] = [
+      makeMatch({ id: 44, matchDate: '2024-06-01', opponent: 'Card Origin FC 2' }),
+    ];
+
+    render(
+      <MemoryRouter initialEntries={['/tournaments/5']}>
+        <MatchTable matches={matches} canWrite={false} onDelete={vi.fn()} />
+      </MemoryRouter>
+    );
+
+    const cards = screen.getByTestId('match-cards');
+    fireEvent.click(within(cards).getByText('Card Origin FC 2'));
+    expect(mockNavigate).toHaveBeenCalledWith('/matches/44', { state: { from: '/tournaments/5' } });
   });
 });
 

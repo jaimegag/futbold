@@ -180,7 +180,7 @@ export function MatchTable({ matches, canWrite, onDelete, hideTournamentColumn, 
               <div
                 key={row.id}
                 className="bg-white rounded-md border p-3 cursor-pointer"
-                onClick={() => navigate(`/matches/${match.id}`)}
+                onClick={() => navigate(`/matches/${match.id}`, { state: { from: location.pathname } })}
               >
                 <div className="flex items-center gap-2.5">
                   <div className="flex-1 min-w-0">

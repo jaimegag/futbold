@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { onFocusSelectAll } from '@/lib/utils';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { Pencil } from 'lucide-react';
 import { tournamentsApi } from '@/api/tournaments';
 import { Button } from '@/components/ui/button';
@@ -28,6 +28,7 @@ function MatchCard({ match, tournamentId, roundName, onDelete, canWrite }: { mat
   const [editHomePenalty, setEditHomePenalty] = useState('');
   const [editAwayPenalty, setEditAwayPenalty] = useState('');
   const queryClient = useQueryClient();
+  const location = useLocation();
 
   const updateMutation = useMutation({
     mutationFn: () => tournamentsApi.updateExternalMatch(tournamentId, match.id, {
@@ -117,7 +118,7 @@ function MatchCard({ match, tournamentId, roundName, onDelete, canWrite }: { mat
         ) : (
           <>
             {match.type === 'OUR_MATCH' && match.matchId && (
-              <Link to={`/matches/${match.matchId}`} className="text-xs text-muted-foreground hover:underline">View</Link>
+              <Link to={`/matches/${match.matchId}`} state={{ from: location.pathname }} className="text-xs text-muted-foreground hover:underline">View</Link>
             )}
             {canWrite && match.type === 'EXTERNAL' && (
               <>

@@ -8,9 +8,12 @@ import type { Match } from '@/types/match';
 import * as useCanWriteModule from '@/hooks/useCanWrite';
 
 // --- Router mock: fixed tournament id in the path ---------------------------
+// useLocation is required because this page renders the real MatchTable (UX-10),
+// which now calls useLocation() to record its navigation origin.
 vi.mock('react-router-dom', () => ({
   useParams: () => ({ id: '1' }),
   useNavigate: () => vi.fn(),
+  useLocation: () => ({ pathname: '/tournaments/1', state: null }),
   Link: ({ children }: { children?: ReactNode }) => <a>{children}</a>,
 }));
 

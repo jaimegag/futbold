@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router-dom';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -22,6 +22,7 @@ interface Props {
 
 export function ImportDialog({ open, onOpenChange }: Props) {
   const navigate = useNavigate();
+  const location = useLocation();
   const [step, setStep] = useState<Step>('upload');
   const [file, setFile] = useState<File | null>(null);
   const [mode, setMode] = useState<'create' | 'attach'>('create');
@@ -443,7 +444,7 @@ export function ImportDialog({ open, onOpenChange }: Props) {
             </div>
             <DialogFooter>
               <Button variant="outline" onClick={() => onOpenChange(false)}>Close</Button>
-              <Button onClick={() => { onOpenChange(false); navigate(`/matches/${confirmResult.matchId}`); }}>
+              <Button onClick={() => { onOpenChange(false); navigate(`/matches/${confirmResult.matchId}`, { state: { from: location.pathname } }); }}>
                 View Match
               </Button>
             </DialogFooter>

@@ -4,15 +4,15 @@ milestone: v4.2
 milestone_name: Debt Paydown, Ops Hardening & UX Fixes
 current_phase: 82
 current_phase_name: Frontend UX Fixes
-status: planning
+status: executing
 stopped_at: Phase 82 context gathered
-last_updated: "2026-08-17T18:53:24.022Z"
+last_updated: "2026-08-17T20:39:50.762Z"
 last_activity: 2026-08-17
 last_activity_desc: Phase 81 complete, transitioned to Phase 82
 progress:
   total_phases: 6
   completed_phases: 4
-  total_plans: 13
+  total_plans: 15
   completed_plans: 13
   percent: 67
 ---
@@ -32,7 +32,7 @@ See: .planning/PROJECT.md (updated 2026-08-03 after v4.1 milestone close)
 
 Phase: 82 — Frontend UX Fixes
 Plan: Not started
-Status: Ready to plan
+Status: Ready to execute
 Last activity: 2026-08-17 — Phase 81 complete, transitioned to Phase 82
 
 Progress: [██████████] 100%

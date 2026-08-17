@@ -163,7 +163,7 @@ export function LeagueStandingsTable({ tournamentId, canWrite }: LeagueStandings
       )}
 
       {/* Add team form */}
-      {showAddForm ? (
+      {canWrite && (showAddForm ? (
         <div className="border rounded-md p-3 space-y-3">
           <p className="text-sm font-medium">Add opponent team</p>
           <div className="flex flex-wrap gap-2 items-end">
@@ -185,7 +185,7 @@ export function LeagueStandingsTable({ tournamentId, canWrite }: LeagueStandings
         </div>
       ) : (
         <Button variant="outline" size="sm" onClick={() => setShowAddForm(true)}>+ Add team</Button>
-      )}
+      ))}
     </div>
   );
 }

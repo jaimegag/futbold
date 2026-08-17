@@ -90,7 +90,7 @@ deliberately widen beyond their source todo — see the notes on OPS-14 and OPS-
 
 ### Frontend UX
 
-- [ ] **VIEW-06**: A `ROLE_VIEWER` session sees no Edit, Del, or + Add team controls on
+- [x] **VIEW-06**: A `ROLE_VIEWER` session sees no Edit, Del, or + Add team controls on
       `LeagueStandingsTable` — consistent with every other write surface, all of which have been
       gated by `useCanWrite()` since Phase 50. (UX consistency, not a security fix: writes are
       already blocked server-side by `SecurityConfig.java:69-72`.)
@@ -187,7 +187,7 @@ Deferred, tracked, not in this roadmap.
 | DOC-13 | Phase 80 | Complete |
 | BACK-02 | Phase 81 | Complete |
 | BACK-03 | Phase 81 | Complete |
-| VIEW-06 | Phase 82 | Pending |
+| VIEW-06 | Phase 82 | Complete |
 | UX-09 | Phase 82 | Pending |
 | UX-10 | Phase 82 | Pending |
 | TOOL-02 | Phase 83 | Pending |

@@ -168,12 +168,12 @@ Plans:
   3. Navigating tournament detail → match detail → back returns to the originating tournament page from every entry path (tournament matches table, cup bracket "View" link, import dialog); entry from `/matches` still returns to `/matches`.
   4. `cd frontend && npm run lint && npm run test && npm run build` passes (unit suite run with `--no-file-parallelism` per CLAUDE.md — flaky under default parallelism on this box).
 
-**Plans**: 2 plans
+**Plans**: 1/2 plans executed
 
 Plans:
 **Wave 1**
 
-- [ ] 82-01-PLAN.md — Plumb `canWrite` from `TournamentDetailPage` into `LeagueStandingsTable`, gate both write-control groups (per-row Edit/Del/Save/Cancel and the add-team form/button), and extend the existing 195-line test file with a three-control-group authz matrix (VIEW-06)
+- [x] 82-01-PLAN.md — Plumb `canWrite` from `TournamentDetailPage` into `LeagueStandingsTable`, gate both write-control groups (per-row Edit/Del/Save/Cancel and the add-team form/button), and extend the existing 195-line test file with a three-control-group authz matrix (VIEW-06)
 
 **Wave 2** *(blocked on Wave 1 completion — the mandatory frontend gate runs a repo-global `tsc -b`, so concurrent plans would type-check each other's half-applied edits)*
 
@@ -202,7 +202,7 @@ Plans:
 | 79 — Cloud Identity De-hardcoding | 5/5 | Complete    | 2026-08-08 |
 | 80 — CI Test Coverage & Documentation | 3/3 | Complete    | 2026-08-15 |
 | 81 — Backend Hygiene | 2/2 | Complete    | 2026-08-17 |
-| 82 — Frontend UX Fixes | 0/TBD | Not started | - |
+| 82 — Frontend UX Fixes | 1/2 | In Progress|  |
 | 83 — GSD Core Tooling Defects | 0/TBD | Not started | - |
 
 Phases 1–77 (v0.1–v4.1): all complete — see `.planning/milestones/` for per-milestone detail.

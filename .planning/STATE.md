@@ -5,15 +5,15 @@ milestone_name: Debt Paydown, Ops Hardening & UX Fixes
 current_phase: 82
 current_phase_name: Frontend UX Fixes
 status: executing
-stopped_at: Phase 82 context gathered
-last_updated: "2026-08-17T20:39:50.762Z"
+stopped_at: Completed 82-01-PLAN.md
+last_updated: "2026-08-17T21:24:13.745Z"
 last_activity: 2026-08-17
-last_activity_desc: Phase 81 complete, transitioned to Phase 82
+last_activity_desc: Phase 82 execution started
 progress:
   total_phases: 6
   completed_phases: 4
   total_plans: 15
-  completed_plans: 13
+  completed_plans: 14
   percent: 67
 ---
 
@@ -30,12 +30,12 @@ See: .planning/PROJECT.md (updated 2026-08-03 after v4.1 milestone close)
 
 ## Current Position
 
-Phase: 82 — Frontend UX Fixes
-Plan: Not started
+Phase: 82 (Frontend UX Fixes) — EXECUTING
+Plan: 2 of 2
 Status: Ready to execute
-Last activity: 2026-08-17 — Phase 81 complete, transitioned to Phase 82
+Last activity: 2026-08-17 — Phase 82 execution started
 
-Progress: [██████████] 100%
+Progress: [█████████░] 93%
 
 ## Research Provenance
 
@@ -142,10 +142,10 @@ All seven todos below are now mapped to a v4.2 phase (table above); they remain 
 
 ## Session Continuity
 
-Last session: 2026-08-17T18:53:23.848Z
-Stopped at: Phase 82 context gathered
+Last session: 2026-08-17T21:24:13.733Z
+Stopped at: Completed 82-01-PLAN.md
 6 phases (78–83), 14/14 requirements mapped, 0 orphans.
-Resume file: .planning/phases/82-frontend-ux-fixes/82-CONTEXT.md
+Resume file: None
 
 ## Operator Next Steps
 
@@ -186,6 +186,7 @@ Resume file: .planning/phases/82-frontend-ux-fixes/82-CONTEXT.md
 | Phase 80 P03 | ~14min active (+ operator checkpoint window) | 4 tasks | 8 files |
 | Phase 81 P01 | 13min | 2 tasks | 2 files |
 | Phase 81 P02 | 5min | 2 tasks | 2 files |
+| Phase 82 P01 | 18min | 2 tasks | 3 files |
 
 ## Decisions
 
@@ -211,3 +212,4 @@ Resume file: .planning/phases/82-frontend-ux-fixes/82-CONTEXT.md
 - [Phase ?]: 81-01: D-01 rung 1 (straight @MockitoBean swap) sufficient — no @TestConfiguration fallback needed; teeth-proven scanner (NoDeprecatedMockAnnotationsTest) uses fully-qualified inline annotation reference for the apply-then-revert reintroduction, avoiding import churn
 - [Phase ?]: 81-02: Added @Builder.Default to Player.positions and Player.active; teeth-proven by observed apply-then-revert FAILs (D-05).
 - [Phase ?]: 81-02: PlayerMatchStat.positionMinutes audited — already correct since bf91bf7, zero entity diff, closure evidenced by regression assertion (D-04).
+- [Phase ?]: 82-01: canWrite-as-prop gating closes VIEW-06 — LeagueStandingsTable now honours useCanWrite() on both control groups (actions cell, add-team block); tracer checkpoint deferred to UAT per plan's own non-blocking verification framing

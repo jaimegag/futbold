@@ -1,0 +1,112 @@
+---
+created: 2026-08-17T00:00:00.000Z
+title: No Failsafe binding — all seven Testcontainers ITs have never run in CI, and mvn verify does not run them
+area: backend
+resolves_phase: null
+do_at: Its own phase. Do NOT fold into a feature phase — turning seven never-executed ITs green is unbounded work, and the fix touches the file that gates both deploys.
+files:
+  - backend/pom.xml
+  - .github/workflows/ci-cloudrun.yml
+  - .github/workflows/ci-railway.yml
+---
+
+## Problem
+
+`mvn --batch-mode verify` runs **zero** `*IT.java` classes on this pom. The CI step in both
+workflows is *named* "Run backend unit + Testcontainers ITs", which is exactly why this went
+unnoticed for so long.
+
+Discovered 2026-08-15 during Phase 81 planning; the planner flagged it and the orchestrator proved
+it by running the command rather than reasoning about it.
+
+### Observed, not inferred
+
+```
+$ cd backend && mvn --batch-mode verify
+...
+[INFO] Running com.futbold.playerview.PlayerViewInterceptorTest
+[INFO] Running com.futbold.auth.ViewerAuthorizationTest
+[INFO] Running com.futbold.storage.R2StorageServiceTest
+[INFO] Running com.futbold.storage.LocalStorageServiceTest
+[INFO] Running com.futbold.storage.StorageConfigTest
+[INFO] Running com.futbold.storage.StorageServiceContractTest
+[INFO] Running com.futbold.csvimport.CsvParserTest
+[INFO] Running com.futbold.player.PositionTest
+[INFO] Tests run: 53, Failures: 0, Errors: 0, Skipped: 0
+$ grep -ci failsafe <build output>   # 0
+```
+
+Eight classes, all `*Test.java`. Zero `*IT.java`. Failsafe never invoked.
+
+### Root cause
+
+Two independent facts combine:
+
+1. **No Failsafe binding.** `backend/pom.xml` has zero `failsafe` mentions. The *effective* POM has
+   two, but neither activates it: one is a `<maven-failsafe-plugin.version>` property, the other is a
+   `<pluginManagement>` entry inherited from `spring-boot-starter-parent`. `pluginManagement` pins a
+   version; it does not bind the plugin to the lifecycle. Verify with:
+   ```bash
+   cd backend && mvn -B help:effective-pom -Doutput=/tmp/ep.xml && grep -n failsafe /tmp/ep.xml
+   ```
+2. **Surefire has no `<includes>`**, so its defaults apply: `**/Test*.java`, `**/*Test.java`,
+   `**/*Tests.java`, `**/*TestCase.java`. `AggregateStatsControllerIT.java` matches none of them —
+   `*IT.java` is Failsafe's default set, not Surefire's.
+
+So `test` skips the ITs (expected) and `verify` skips them too (not expected).
+
+## Blast radius
+
+Seven Testcontainers ITs have **never** gated a deploy:
+
+- `MatchControllerIT`
+- `PlayerControllerIT`
+- `PlayerViewControllerIT`
+- `PlayerViewDeactivatedResolutionIT`
+- `AggregateStatsControllerIT`
+- `TournamentControllerIT`
+- `V13BackfillMigrationIT`
+
+`test-backend` gates `deploy` in **both** `ci-cloudrun.yml` and `ci-railway.yml`, so this is the
+integration-test layer of the deploy gate, silently absent.
+
+## Why this is its own phase, not a one-line fix
+
+Binding Failsafe is mechanical. The risk is what happens next: **seven ITs that have never run in CI
+will all execute for the first time, simultaneously, on the file that gates both production deploys.**
+
+Unknowns to establish before committing the binding:
+
+- Do all seven currently pass? They pass individually when invoked by hand, but have never been run
+  as a set in one reactor, on a cold CI runner, with Testcontainers pulling images.
+- CI runtime cost. Locally `AggregateStatsControllerIT` alone takes ~6s plus container startup;
+  `db-migration.integration.test.sh` already adds minutes to `test-scripts`. Seven Testcontainers
+  classes could materially slow both deploy paths.
+- Docker availability on the runners for the `test-backend` job specifically (the `test-scripts` job
+  has Docker; confirm `test-backend` does too, and that Testcontainers can reach the daemon).
+- Whether any IT has an ordering or shared-state dependency that only surfaces when they run together.
+- Whether `V13BackfillMigrationIT` is safe to run repeatedly in CI (it exercises a Flyway migration).
+
+## Sketch of a fix (verify each step, do not assume)
+
+1. Add the Failsafe plugin to `backend/pom.xml` `<build><plugins>` with `integration-test` + `verify`
+   goals bound. Version is already pinned by the parent, so no explicit `<version>` needed.
+2. Run `mvn --batch-mode verify` locally with Docker up. Record the observed `Running ...` list — it
+   must now include all seven ITs — and the wall-clock delta.
+3. Fix whatever goes red. Budget real time for this; it is the actual work.
+4. Add a regression guard so this cannot silently regress: an assertion that `verify` actually
+   executed at least one `*IT.java`. A green `verify` that ran zero ITs must fail loudly — that is the
+   precise failure mode this todo exists to close, and the same non-vacuity discipline as
+   `ci-wiring.test.sh:122-139` (`SUITE_COUNT >= 1`) and Phase 81's `NoDeprecatedMockAnnotationsTest`.
+5. Only then update the CI step description, if it still needs changing.
+
+## Related
+
+- `CLAUDE.md` § Testing & Verification — corrected 2026-08-17; previously asserted "CI uses
+  `mvn --batch-mode verify`, which does run them". The wrong claim is why nobody checked.
+- `.planning/phases/81-backend-hygiene/81-SECURITY.md` § Residual Observations, `V-81-R2` — records
+  that Phase 81's T-81-04 mitigation holds only because `AggregateStatsControllerIT` was invoked
+  explicitly by name; CI would not catch a future regression at those call sites.
+- `.planning/phases/81-backend-hygiene/81-UAT.md` — same limitation noted against UAT item 5.
+- Phase 80 (`TEST-05`/`TEST-06`) did this for the bash suites: enumerated every `*.test.sh` on disk
+  and proved each is invoked by both workflows. This todo is the Java-side equivalent of that gap.

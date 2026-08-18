@@ -135,3 +135,13 @@ None - no external service configuration required.
 ---
 *Phase: 83-gsd-core-tooling-defects*
 *Completed: 2026-08-18*
+
+## Self-Check: PASSED
+
+- FOUND: `.planning/phases/83-gsd-core-tooling-defects/83-TRIAGE.md`
+- FOUND: `.planning/phases/83-gsd-core-tooling-defects/83-01-SUMMARY.md`
+- FOUND commit `f33a5ce` (Task 1)
+- FOUND commit `fefd330` (Task 2)
+- FOUND commit `1319e17` (Task 3)
+- FOUND commit `d12543a` (SUMMARY)
+- `detect-custom-files --config-dir ~/.claude` reports `custom_count: 0` — installed gsd-core tree unmodified throughout

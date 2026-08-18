@@ -21,7 +21,7 @@ awaiting: user response
 ### 1. Long tournament name does not distort mobile match-card height (UX-09)
 expected: On a narrow viewport at /matches, find a match whose tournament name is 75+ characters and confirm its metadata line renders clipped on ONE line with an ellipsis, and that the card is the same height as its neighbours. Card height matches neighbouring cards; no wrapped second line.
 result: pass
-note: "User confirmed the /matches card stack behaves correctly. While testing, two ADJACENT long-name defects were found on surfaces this phase did not touch — recorded as G-82-A and G-82-B below. Neither is a Phase 82 regression (verified: `git diff e52aed3..HEAD` shows no change to the MatchDetailPage badge markup, and the tournament mobile card stack was already correct and is covered by the passing D-01 evidence test)."
+note: "User confirmed the /matches card stack behaves correctly. While testing, two ADJACENT long-name defects were found — G-82-A (match detail badge, out of UX-09 scope, still open) and G-82-B (/tournaments card stack, IN UX-09 scope, FIXED in-phase, commit e7347a9). Neither is a Phase 82 regression: `git diff e52aed3..HEAD` shows this phase never touched either surface. G-82-B was a LATENT pre-existing defect that D-09 and D-01 both mis-cleared."
 
 ### 2. Post-import back navigation returns to /import (UX-10, flagged assumption)
 expected: Run a CSV import to completion, click "View Match", then click the back link on the resulting match-detail page. Back link returns to the import page (/import) — the plan's stated and accepted consequence of applying the generic D-03 rule with no special case for this entry path.
@@ -56,11 +56,8 @@ blocked: 0
   regression: false
   diagnosis: "The name renders in a shadcn <Badge> (MatchDetailPage.tsx:254-256). badgeVariants carries `whitespace-nowrap shrink-0 overflow-hidden` and `w-fit` with NO `text-ellipsis`, so once the badge exceeds the space its parent (`flex items-center gap-2 shrink-0`) allows, the text is clipped hard with no ellipsis. Pre-existing: Phase 82 never touched this markup."
   scope_note: "OUTSIDE UX-09 as written — the requirement names the mobile CARD-STACKS on /matches and /tournaments, not the match detail page."
-  artifacts:
-    - frontend/src/features/tournament/TournamentTable.tsx
-    - frontend/src/features/tournament/TournamentTable.test.tsx
+  artifacts: []
   missing: []
-  status_note: "RESOLVED in-phase 2026-08-18 (operator elected in-phase gap closure). Fix: truncate moved to an inner <span>, button given `block w-full min-w-0`. Verified in a REAL BROWSER against the compiled Tailwind CSS at 400px — before: 376px name box vs 307px available, 59.4px overrun, scrollWidth === clientWidth (no ellipsis); after: 10px clearance, ellipsized 376->307, icons visible. Regression test `the truncating name element is not the <button> itself, and the button can shrink` teeth-proven by apply-then-revert (FAILs with `expected \'BUTTON\' not to be \'BUTTON\'`). NOTE: the pre-existing D-01 proof test STILL PASSED against the buggy shape during that revert — empirical proof that asserting the presence of a truncate class could never catch this. That test was corrected to walk up via closest(.flex-1) instead of pinning parentElement."
 
 - gap_id: G-82-B
   truth: "A long tournament name at /tournaments never collides with the Edit/Delete row actions."
@@ -74,5 +71,8 @@ blocked: 0
   diagnosis: "CONFIRMED (first hypothesis — desktop-table shrink-0 — was FALSIFIED by the user's <486px measurement, which is well below the md/768px breakpoint; the affected surface is the MOBILE CARD STACK). Root cause: `TournamentTable.tsx:128` is the only card-stack name element rendered as a `<button>`. Browsers lay out a button's children in an anonymous inner box, so `overflow:hidden` / `text-overflow:ellipsis` applied TO the button does not clip that inner box, and the button retains an intrinsic content-derived minimum width that `min-w-0` on its parent div cannot override. It therefore shrinks normally until the name's intrinsic width exceeds the available space, then stops and slides under the `shrink-0` TournamentRowActions — matching the observed ~486px threshold exactly. Discriminator: the two card stacks that behave correctly use non-button elements — `MatchTable.tsx:187` `<span … truncate block>` and `PlayerTable.tsx:95` `<Link … block truncate>`."
   fix_shape: "Mirror the working pattern — move `truncate` onto an inner `<span>` inside the button (and/or add `min-w-0` to the button itself). One file, one element: frontend/src/features/tournament/TournamentTable.tsx:126-133."
   scope_note: "IN SCOPE for UX-09 as written — the requirement names long names distorting 'the mobile card-stacks on /matches and /tournaments', and this is the /tournaments mobile card stack. D-09 declared it already handled by checking that a `truncate` class was PRESENT, without establishing that truncate actually functions on a `<button>`. D-01's evidence test asserted the tournament card's height stays bounded and PASSED — it could not have caught this, because jsdom has no layout engine. This is precisely the blind spot the verifier flagged as a `backstop` truth requiring human eyes, and human eyes found it."
-  artifacts: []
+  artifacts:
+    - frontend/src/features/tournament/TournamentTable.tsx
+    - frontend/src/features/tournament/TournamentTable.test.tsx
   missing: []
+  status_note: "RESOLVED in-phase 2026-08-18 (operator elected in-phase gap closure). Fix: truncate moved to an inner <span>, button given `block w-full min-w-0`. Verified in a REAL BROWSER against the compiled Tailwind CSS at 400px — before: 376px name box vs 307px available, 59.4px overrun, scrollWidth === clientWidth (no ellipsis); after: 10px clearance, ellipsized 376->307, icons visible. Regression test `the truncating name element is not the <button> itself, and the button can shrink` teeth-proven by apply-then-revert (FAILs with `expected \'BUTTON\' not to be \'BUTTON\'`). NOTE: the pre-existing D-01 proof test STILL PASSED against the buggy shape during that revert — empirical proof that asserting the presence of a truncate class could never catch this. That test was corrected to walk up via closest(.flex-1) instead of pinning parentElement."

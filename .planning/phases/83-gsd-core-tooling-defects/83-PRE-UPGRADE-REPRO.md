@@ -115,3 +115,50 @@ inventory is **one reproducing defect** (`audit-open`), one **cosmetic and curre
 unreproducible** (`milestone_name`), and one **apparently already fixed** (archived-phase
 resolution). Plan against this inventory — re-run these three checks after the 1.10.0 upgrade and
 diff against this file.
+
+---
+
+# Post-Upgrade Re-Check (gsd-core 1.10.0, 2026-08-18)
+
+Upgraded `1.9.1 → 1.10.0` via `npx -y --package=@opengsd/gsd-core@latest -- gsd-core --claude --global`
+(GLOBAL scope, claude runtime, `detect-custom-files` reported `custom_count: 0` beforehand — no
+user files inside GSD-managed dirs were at risk). A copy of the 1.9.1 tree was taken first so the
+upgrade is reversible and diffable.
+
+**Changelog triage (satisfies Phase 83 criterion 1 for the upgrade route):** 1.10.0 ships 48 items
+across Added/Changed/Fixed. Searched for all three defects — **zero hits** for `audit-open`,
+`_remainder_count`, `milestone_name`, and `init.phase-op`. The upgrade was therefore not expected
+to fix any of them, and did not.
+
+| # | Defect | 1.9.1 | 1.10.0 |
+|---|--------|-------|--------|
+| 1 | `audit-open` under-counts past 5 | REPRODUCES (9 on disk → `counts.todos: 5`, `total: 7`) | **REPRODUCES, identical** (9 on disk → `counts.todos: 5`, `total: 7`, sentinel present) |
+| 2 | `progress` wrong `milestone_name` | Does not reproduce (active milestone) | Does not reproduce (active milestone) |
+| 3 | `init.phase-op` vs archived phases | Does not reproduce (76/70/63/04 all resolve) | **Does not reproduce** (76/70/04 all resolve with correct plan counts) |
+
+Sanity check post-upgrade: `init.plan-phase 83` returns `found=True`, `reqs='TOOL-02, TOOL-01'`,
+`granularity='coarse'` — core verbs intact.
+
+## What this means for Phase 83's plan
+
+- **Defect 1 is the only live work.** Upgrade did not fix it and the changelog shows no upstream
+  work on it. Per criterion 3, the honest routes are (a) file upstream, or (b) local patch — and
+  because it gates `complete-milestone`'s `pre_close_artifact_audit`, and v4.2's close is the very
+  next milestone event, (b) is likely required regardless of (a). The before-state repro above is
+  the criterion-2 evidence; the after-fix repro is still to be captured.
+- **Defect 2 cannot be reproduced in this state** and should not be patched blind. Either file it
+  with the 2026-08-03 evidence or re-test during the v4.2-close window.
+- **Defect 3 should be closed as not-reproducible** on both 1.9.1 and 1.10.0, with the caveat that
+  the 2026-08-03 observation is unexplained. Do not write a patch for it.
+
+## Side effects of the upgrade worth knowing
+
+- **New `PreToolUse` hook `gsd-write-guard.js`** (plus `gsd-agent-isolation-guard.js`) is now
+  installed in `~/.claude/hooks/`. It hard-blocks a whole-file `Write` that would collapse
+  `ROADMAP.md`, `.planning/milestones/*-ROADMAP.md`, or `STATE.md` below 40% of its current line
+  count. Legitimate milestone resets bypass it via the single-use sentinel
+  `.planning/.gsd-allow-shrink`. Relevant to `/gsd-complete-milestone` for v4.2.
+- **The installer removed `~/.claude/package.json`** as a superseded marker (#2544).
+- **CLAUDE.md line citations drifted and were corrected** — `verify-work.md` 667→613,
+  `transition.md` 169→165. The phase-completion prose-delegation bug documented in CLAUDE.md
+  **survived 1.10.0 verbatim**, now across two consecutive upgrades.

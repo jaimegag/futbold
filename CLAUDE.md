@@ -52,21 +52,23 @@ REQUIREMENTS.md in one call:
 It is **not on PATH** with an npx-based install, so use the full path above (or call
 `node ~/.claude/gsd-core/bin/gsd-tools.cjs query phase.complete N` — identical effect).
 
-**Why it silently fails.** Three things compound — **all three re-verified against GSD Core 1.9.1
-on 2026-08-03; the bug survived the migration verbatim**, only the line numbers moved:
+**Why it silently fails.** Three things compound — **all three re-verified against GSD Core 1.10.0
+on 2026-08-18. The bug has now survived two upgrades verbatim** (archived toolchain → 1.9.1 →
+1.10.0); only the line numbers move, so re-check them rather than trusting the citations below:
 
-1. `verify-work.md:667` delegates the transition as *prose* — "Read and follow `transition.md`" —
+1. `verify-work.md:613` delegates the transition as *prose* — "Read and follow `transition.md`" —
    not as a CLI call. Every other state mutation in these workflows is a deterministic CLI call;
    this one asks the model to go read a separate ~700-line workflow at the tail end of an
    already-long run.
 2. `.planning/config.json` has `mode: interactive`, and `transition.md:120-122` **blocks** on
    "Ready to mark done and move to Phase [X+1]? → Wait for confirmation." The actual write
-   (`gsd_run query phase.complete`, `transition.md:169`) sits behind that gate.
-3. `verify-work.md:672` prints the "marked complete" line regardless, with nothing verifying a
-   write occurred.
+   (`gsd_run query phase.complete`, `transition.md:165`) sits behind that gate.
+3. `verify-work.md:618` prints "All tests passed. Phase {phase} marked complete." regardless, with
+   nothing verifying a write occurred.
 
 Line numbers are for `$HOME/.claude/gsd-core/workflows/` (was `$HOME/.claude/get-shit-done/workflows/`
-before the migration).
+before the migration). Drift history: `verify-work.md` 667→613 and `transition.md` 169→165 across
+the 1.9.1→1.10.0 upgrade; the `transition.md:120-122` confirm gate has not moved.
 
 **Ordering does not matter.** Running `/gsd-secure-phase` before `/gsd-verify-work` does *not*
 fix it — that only satisfies the `threats_open: 0` precondition, after which you hit the same

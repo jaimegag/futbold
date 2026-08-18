@@ -250,10 +250,57 @@ describe('TournamentTable', () => {
       const nameControl = within(cards).getByText(longName);
       expect(nameControl.classList.contains('truncate')).toBeTruthy();
 
-      const wrapper = nameControl.parentElement;
+      // Walk UP to the shrinkable wrapper rather than assuming it is the immediate
+      // parent. The original form asserted `nameControl.parentElement` directly; that
+      // coupled the test to one exact nesting depth and is what made it pass while the
+      // G-82-B overlap was live. `closest` keeps the real invariant (the truncating
+      // element sits inside a flex-1 min-w-0 wrapper) without pinning the depth.
+      const wrapper = nameControl.closest('.flex-1');
       expect(wrapper).toBeTruthy();
-      expect(wrapper!.classList.contains('flex-1')).toBeTruthy();
       expect(wrapper!.classList.contains('min-w-0')).toBeTruthy();
+    });
+
+    // G-82-B regression (found in Phase 82 UAT, 2026-08-18). This is a STRUCTURAL
+    // backstop, not proof of rendered layout: jsdom has no layout engine, so no test in
+    // this suite can observe the actual overlap. The defect was that `truncate` sat on
+    // the <button> itself, where it is inert — a button lays its children out in an
+    // anonymous inner box that overflow/text-overflow on the button never clips, and the
+    // button keeps an intrinsic content-width floor, so below ~486px it slid under the
+    // shrink-0 row actions. Verified in a real browser at 400px: 376px button vs 307px of
+    // space, 59.4px overrun, scrollWidth === clientWidth, while computed style already
+    // read text-overflow:ellipsis; overflow:hidden; display:block; min-width:0px.
+    // Asserting "a truncate class exists somewhere" is therefore NOT enough — that is
+    // exactly what the D-01 proof above checked while the bug was live. This test pins
+    // the thing that actually differs: WHICH element carries it.
+    it('the truncating name element is not the <button> itself, and the button can shrink', () => {
+      const longName = 'Test T with a really long name to test phase 82 a bit more';
+      const tournaments: Tournament[] = [
+        makeTournament({ id: 3, name: longName, startDate: '2024-06-01' }),
+      ];
+
+      render(
+        <MemoryRouter>
+          <TournamentTable
+            tournaments={tournaments}
+            canWrite={true}
+            onEdit={vi.fn()}
+            onDelete={vi.fn()}
+          />
+        </MemoryRouter>
+      );
+
+      const cards = screen.getByTestId('tournament-cards');
+      const truncatingEl = within(cards).getByText(longName);
+
+      expect(truncatingEl.classList.contains('truncate')).toBeTruthy();
+      // The actual regression guard: truncate must never live on the button.
+      expect(truncatingEl.tagName).not.toBe('BUTTON');
+
+      // And the enclosing button must be allowed to shrink below its content width.
+      const button = truncatingEl.closest('button');
+      expect(button).toBeTruthy();
+      expect(button!.classList.contains('truncate')).toBeFalsy();
+      expect(button!.classList.contains('min-w-0')).toBeTruthy();
     });
 
     it('the full long tournament name is present in the name control textContent', () => {

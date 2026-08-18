@@ -125,10 +125,25 @@ export function TournamentTable({ tournaments, canWrite, onEdit, onDelete }: Tou
                   <div className="flex-1 min-w-0">
                     <button
                       type="button"
-                      className="text-left font-medium text-sm hover:underline cursor-pointer truncate block"
+                      className="text-left font-medium text-sm hover:underline cursor-pointer block w-full min-w-0"
                       onClick={() => navigate(`/tournaments/${tournament.id}`)}
                     >
-                      {tournament.name}
+                      {/*
+                        UX-09 / G-82-B: `truncate` MUST live on this inner span, never on the
+                        <button>. A button lays its children out in an anonymous inner box, so
+                        overflow/text-overflow set on the button itself never clips that box and
+                        the button keeps an intrinsic content-width floor — below ~486px it stops
+                        shrinking and slides under the shrink-0 TournamentRowActions. Measured in a
+                        real browser: the button rendered 376px wide against 307px of space and
+                        overran the icons by 59.4px, with scrollWidth === clientWidth (no ellipsis)
+                        even though computed style already read text-overflow:ellipsis;
+                        overflow:hidden; display:block; min-width:0px.
+                        jsdom has no layout engine and CANNOT catch a regression here — the
+                        structural test in TournamentTable.test.tsx is the backstop instead.
+                        The sibling card stacks avoid this by not using a button for the name:
+                        MatchTable uses <span>, PlayerTable uses <Link>.
+                      */}
+                      <span className="truncate block">{tournament.name}</span>
                     </button>
                   </div>
                   {canWrite && (

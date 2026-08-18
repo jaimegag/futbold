@@ -271,4 +271,56 @@ for the historical record, and no local patch.
 
 ## Authorization Verdict
 
-_(To be completed in Task 3, once all three defect routes above are final.)_
+Defect 1 — LOCAL PATCH AUTHORIZED
+Reproduces on the installed 1.10.0 build (9 on-disk todos vs. `counts.todos: 5`), is unreported
+upstream (zero hits for `_remainder_count`/`remainder_count`/`audit-open counts`), and blocks
+`complete-milestone.md`'s `pre_close_artifact_audit` — the next milestone event after this phase.
+
+Defect 2 — LOCAL PATCH NOT AUTHORIZED
+Does not reproduce on the installed build (no between-milestones window exists while v4.2 is
+active), so there is no capturable before-state and no way to satisfy TOOL-01's before-fix/
+after-fix reproduction requirement — patching would be patching blind.
+
+Defect 3 — LOCAL PATCH NOT AUTHORIZED
+Does not reproduce on the installed build (confirmed on both 1.9.1 pre-upgrade and 1.10.0
+post-upgrade, across four archived phases each time), for the same reason as defect 2: no
+capturable before-state, so TOOL-01's reproduction requirement cannot be satisfied.
+
+### Scope guard
+
+Plan 83-02 is authorized to modify exactly one file:
+**`~/.claude/gsd-core/bin/lib/audit.cjs`**. The authorization covers the `todos`-category
+count-derivation defect only (the `_remainder_count` sentinel and the `counts.todos`/
+`counts.total` under-count it causes) — it does NOT extend to any other behavior in that file,
+including the unrelated archived-phase scanning gap defect 1's own triage identified in #3458
+(`scanUatGaps`, `scanVerificationGaps`, `scanContextQuestions`, `scanDeferredItems`), which is a
+separate, still-open upstream issue outside this authorization's scope.
+
+### Pending upstream actions (awaiting operator decision — not decided in this plan)
+
+Filing a public issue from the operator's GitHub account is not this plan's call; both items below
+are recorded as inputs for plan 83-03, pending an explicit operator decision:
+
+1. **Defect 1 — needs filing.** Unreported upstream (zero search hits). File a new issue against
+   `open-gsd/gsd-core` describing the `_remainder_count` sentinel under-counting `counts.todos`
+   and `counts.total` once a category exceeds 5 items, with the reproduction evidence above.
+2. **Defect 2 — needs a filing decision or a v4.2-close re-test.** Either re-test the
+   `getMilestoneInfo` ROADMAP-scrape-with-`'milestone'`-fallback behavior live during the v4.2
+   between-milestones window (the only state that can reproduce it), or file a new issue now
+   describing the read-path root cause identified above (distinct from #3017's write-path
+   mis-binding), if the operator prefers not to wait for that window.
+
+### Durability of a local patch to `~/.claude/gsd-core/`
+
+TOOL-02's own rationale states a local patch "is wiped by the next `/gsd-update` clean install."
+On the installed 1.10.0 build that is only half true. The installed tree ships
+`~/.claude/gsd-core/workflows/reapply-patches.md` and
+`~/.claude/gsd-core/bin/verify-reapply-patches.cjs` — an installer hash-comparison plus
+three-way-merge path that backs up modified GSD-managed files to `~/.claude/gsd-local-patches/`
+and can restore them after an update. Neither `~/.claude/gsd-local-patches/` nor
+`~/.claude/gsd-pristine/` currently exists, consistent with `detect-custom-files` reporting
+`custom_count: 0` throughout this triage (no patch has been written yet). A local patch to
+`audit.cjs` therefore survives an update **only if `/gsd-reapply-patches` is actually run after
+the next `/gsd-update`** — this is a **conditional survival**, not "the patch survives" and not
+"the patch is wiped." Plan 83-03 owns making that survival actually happen (e.g. by running or
+documenting the `/gsd-reapply-patches` step), not this plan.

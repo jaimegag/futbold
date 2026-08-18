@@ -195,8 +195,16 @@ Plans:
 **Plans**: 3 plans
 
 Plans:
+**Wave 1**
+
 - [ ] 83-01-PLAN.md — Triage all three defects against the upstream tracker and record the route per defect (TOOL-02)
+
+**Wave 2** *(blocked on Wave 1 completion)*
+
 - [ ] 83-02-PLAN.md — Patch the `audit-open` count derivation in `~/.claude/gsd-core/bin/lib/audit.cjs` and verify by direct reproduction (TOOL-01)
+
+**Wave 3** *(blocked on Wave 2 completion)*
+
 - [ ] 83-03-PLAN.md — File upstream behind an operator checkpoint, record the route taken in the todo, and document patch durability (TOOL-01, TOOL-02)
 
 **Scope note (2026-08-18):** the "three defects needing patches" framing above is stale. After the

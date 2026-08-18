@@ -5,15 +5,15 @@ milestone_name: Debt Paydown, Ops Hardening & UX Fixes
 current_phase: 83
 current_phase_name: gsd-core-tooling-defects
 status: executing
-stopped_at: Completed 83-01-PLAN.md — triage complete, defect 1 authorized for local patch (83-02)
-last_updated: "2026-08-18T12:17:41.635Z"
+stopped_at: Completed 83-02-PLAN.md — audit-open count-cap fix applied, verified, and durability-registered (TOOL-01 defect 1 closed)
+last_updated: "2026-08-18T12:29:04.501Z"
 last_activity: 2026-08-18
 last_activity_desc: Phase 82 complete, transitioned to Phase 83
 progress:
   total_phases: 6
   completed_phases: 5
   total_plans: 18
-  completed_plans: 16
+  completed_plans: 17
   percent: 83
 ---
 
@@ -31,11 +31,11 @@ See: .planning/PROJECT.md (updated 2026-08-03 after v4.1 milestone close)
 ## Current Position
 
 Phase: 83 (gsd-core-tooling-defects) — EXECUTING
-Plan: 2 of 3
+Plan: 3 of 3
 Status: Ready to execute
 Last activity: 2026-08-18 — Phase 83 execution started
 
-Progress: [█████████░] 89%
+Progress: [█████████░] 94%
 
 ## Research Provenance
 
@@ -142,8 +142,8 @@ All seven todos below are now mapped to a v4.2 phase (table above); they remain 
 
 ## Session Continuity
 
-Last session: 2026-08-18T12:17:41.623Z
-Stopped at: Completed 83-01-PLAN.md — triage complete, defect 1 authorized for local patch (83-02)
+Last session: 2026-08-18T12:29:04.489Z
+Stopped at: Completed 83-02-PLAN.md — audit-open count-cap fix applied, verified, and durability-registered (TOOL-01 defect 1 closed)
 6 phases (78–83), 14/14 requirements mapped, 0 orphans.
 Resume file: None
 
@@ -189,6 +189,7 @@ Resume file: None
 | Phase 82 P01 | 18min | 2 tasks | 3 files |
 | Phase 82 P02 | ~15min | 3 tasks | 9 files |
 | Phase 83 P01 | ~35min | 3 tasks | 1 files |
+| Phase 83 P02 | ~10min | 3 tasks | 5 files |
 
 ## Decisions
 
@@ -219,3 +220,5 @@ Resume file: None
 - [Phase ?]: 82-02: ImportDialog origin applies generic D-03 rule with no hardcoded literal — accepted consequence is back-from-imported-match returns to /import, not the tournament
 - [Phase ?]: 82-02: D-01 tournament-card long-name proof test passed unmodified against current TournamentTable.tsx — no D-02 treatment needed there, confirming D-09's prediction
 - [Phase ?]: 83-01: Defect 1 (audit-open count cap) routed to file upstream + local patch (unreported, blocking complete-milestone); defects 2/3 have no capturable before-state on installed 1.10.0, so no local patch authorized for either — resolved via direct source inspection, not date adjacency
+- [Phase ?]: 83-02: countReal fix confined to the reduce accumulator (typeof _remainder_count === 'number' guard, not truthiness); display cap/sentinel push/renderer left provably untouched
+- [Phase ?]: 83-02: detect-custom-files cannot detect this patch (path-membership check, not content-hash) — durability proven instead via direct inspection of the real installer's saveLocalPatches, which does hash-compare and will back up the file on the next /gsd-update

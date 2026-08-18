@@ -153,3 +153,16 @@ None - no external service configuration required.
 ---
 *Phase: 83-gsd-core-tooling-defects*
 *Completed: 2026-08-18*
+
+## Self-Check: PASSED
+
+- FOUND: `.planning/phases/83-gsd-core-tooling-defects/83-audit-count-sweep.sh`
+- FOUND: `.planning/phases/83-gsd-core-tooling-defects/83-audit-cjs-count-fix.patch`
+- FOUND: `.planning/phases/83-gsd-core-tooling-defects/83-POST-FIX-REPRO.md`
+- FOUND: `.planning/phases/83-gsd-core-tooling-defects/83-02-SUMMARY.md`
+- FOUND: `~/.claude/gsd-pristine/gsd-core/bin/lib/audit.cjs`
+- FOUND commit `a72b2b7` (Task 2)
+- FOUND commit `f4203ba` (Task 3)
+- FOUND commit `116b6e6` (SUMMARY)
+- `node --check ~/.claude/gsd-core/bin/lib/audit.cjs` parses cleanly (verified during Task 1)
+- `bash .planning/phases/83-gsd-core-tooling-defects/83-audit-count-sweep.sh` exits 0, 10/10 assertions passing (re-verified after the SUMMARY commit)

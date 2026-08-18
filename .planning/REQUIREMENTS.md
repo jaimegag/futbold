@@ -132,7 +132,7 @@ deliberately widen beyond their source todo — see the notes on OPS-14 and OPS-
         fixed the workstream phase-locator. Check whether #2832 covers the shared locator before
         writing anything.
 
-- [ ] **TOOL-01**: Every gsd-core defect that triage (TOOL-02) leaves unfixed and blocking is
+- [x] **TOOL-01**: Every gsd-core defect that triage (TOOL-02) leaves unfixed and blocking is
       resolved in the local install and verified by direct reproduction before and after —
       `audit-open` reporting true counts past 5 rather than the capped 5, milestone reporting
       showing the real `milestone_name`, and `init.phase-op` resolving phases archived to
@@ -191,7 +191,7 @@ Deferred, tracked, not in this roadmap.
 | UX-09 | Phase 82 | Complete |
 | UX-10 | Phase 82 | Complete |
 | TOOL-02 | Phase 83 | Complete |
-| TOOL-01 | Phase 83 | Pending |
+| TOOL-01 | Phase 83 | Complete |
 
 **Coverage:**
 

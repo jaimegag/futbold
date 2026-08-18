@@ -1,9 +1,9 @@
 ---
 phase: 82-frontend-ux-fixes
 verified: 2026-08-17T21:52:35Z
-status: human_needed
-score: 20/20 must-haves verified
-behavior_unverified: 2 # backstop truths — rendered card height (jsdom has no layout engine) and import-origin behavior (no test drives the full parse/confirm flow)
+status: passed
+score: 20/20 must-haves verified; 4/4 human verification items confirmed 2026-08-18
+behavior_unverified: 0 # both backstop truths resolved by UAT 2026-08-18; formerly 2 # backstop truths — rendered card height (jsdom has no layout engine) and import-origin behavior (no test drives the full parse/confirm flow)
 overrides_applied: 0
 human_verification:
   - test: "On a narrow viewport at /matches, find a match whose tournament name is 75+ characters and confirm its metadata line renders clipped on ONE line with an ellipsis, and that the card is the same height as its neighbours."
@@ -21,6 +21,34 @@ human_verification:
 ---
 
 # Phase 82: Frontend UX Fixes Verification Report
+
+## Human Verification Outcome (2026-08-18) — resolves `human_needed`
+
+All four items in `human_verification` were run by the operator and recorded in `82-UAT.md`
+(4/4 pass). Both `backstop` truths the verifier abstained on are now settled by observation:
+rendered mobile card behavior (item 1) and the post-import origin consequence (item 2).
+
+**UAT was not a rubber stamp — it found a real defect the automated suite could not.** While
+exercising item 1 the operator found `G-82-B`: on the `/tournaments` mobile card stack below
+~486px, a long tournament name overran the Edit/Delete row actions. Root cause: `truncate` sat on
+a `<button>`, where it is inert. Fixed in-phase (`e7347a9`) and browser-verified (376px name box
+vs 307px available, 59.4px overrun → 10px clearance, correctly ellipsized).
+
+This directly qualifies two claims made earlier in this report and in the phase's own planning:
+
+- **D-09's clearance of `/tournaments` was wrong.** It concluded the surface was already handled
+  because a `truncate` class was present. Computed style read
+  `text-overflow:ellipsis; overflow:hidden; display:block; min-width:0px` and the element still
+  did not truncate.
+- **D-01's evidence test could never have caught it.** Proven during apply-then-revert: with the
+  bug reinstated, that test still PASSED while only the new regression test failed. It has since
+  been corrected to walk up via `closest('.flex-1')` instead of pinning `parentElement`.
+
+Two further findings were deferred by operator decision, both pre-existing and outside this
+phase's requirements: `G-82-A` (match-detail badge clips mid-word) and `G-82-C` (no scroll reset
+on route navigation, app-wide). Filed to `.planning/todos/pending/` on 2026-08-18.
+
+Post-UAT gate re-run: lint clean, 33 files / 316 tests, build exit 0.
 
 **Phase Goal:** Three carried UX defects are closed with no new product surface — viewer-role write affordances, mobile card-stack row-height distortion, and match-detail back-navigation.
 **Verified:** 2026-08-17T21:52:35Z

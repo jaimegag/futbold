@@ -42,8 +42,36 @@ silently presents an incomplete set.
 **It did not affect the v4.1 close** — there were exactly 5 pending todos at that moment, all shown,
 all acknowledged.
 
-**Workaround until fixed:** at milestone close, cross-check with `list-todos` (or plain
-`ls .planning/todos/pending/*.md | wc -l`) rather than trusting `audit-open`'s `counts`.
+**Workaround until fixed:** superseded on this machine while the local patch (below) is in place —
+do not cross-check with `list-todos` as a substitute; `audit-open`'s `counts` are correct here now.
+The workaround becomes live again only if `/gsd-update` runs without a following
+`/gsd-reapply-patches` afterward, which would revert `~/.claude/gsd-core/bin/lib/audit.cjs` to the
+unpatched aggregation and silently reintroduce this exact under-count.
+
+**Route taken:**
+
+1. **Upgrade attempted and insufficient.** The 1.9.1 → 1.10.0 upgrade (2026-08-18) was tried first,
+   on the chance it already fixed this. The 1.10.0 changelog triage across all 48 Added/Changed/
+   Fixed items found zero hits for `audit-open`, `_remainder_count`, or `counts.todos` (evidence:
+   `83-PRE-UPGRADE-REPRO.md`), and the live before/after check confirmed the defect reproduces
+   identically post-upgrade — 9 on-disk todos vs. `counts.todos: 5`, `counts.total: 7`, unchanged
+   from 1.9.1.
+2. **Upstream unreported.** `83-TRIAGE.md`'s defect 1 detail section records zero `gh search
+   issues` hits for `_remainder_count`, `remainder_count`, and `audit-open counts` against
+   `open-gsd/gsd-core`; the one substantive `audit-open` hit (#3458, CLOSED) is a different defect
+   (archived-phase scanning gaps in four sibling scanners), confirmed by direct inspection to be
+   both unrelated to and absent from the installed `audit.cjs`.
+3. **Local patch applied.** Per `83-TRIAGE.md`'s Authorization Verdict (defect 1 — LOCAL PATCH
+   AUTHORIZED, scoped to exactly one file), the `countReal` accumulator in
+   `~/.claude/gsd-core/bin/lib/audit.cjs` was rewritten from a filter that discarded the
+   `_remainder_count` sentinel's value to a `reduce` that adds it back.
+4. **Recovery diff committed.** The out-of-repo edit is captured as a reviewable unified diff at
+   `.planning/phases/83-gsd-core-tooling-defects/83-audit-cjs-count-fix.patch`, verified to
+   reproduce the patched file byte-for-byte against the pristine 1.10.0 baseline.
+
+Before/after counts (`83-POST-FIX-REPRO.md`): pre-fix `counts.todos: 5`, `counts.total: 7` against
+9 on-disk files; post-fix `counts.todos: 9`, `counts.total: 11`, matching the on-disk count
+exactly.
 
 ## 2. `progress` reports `milestone_name` scraped from ROADMAP.md, not STATE.md
 

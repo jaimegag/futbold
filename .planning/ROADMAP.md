@@ -192,12 +192,12 @@ Plans:
   2. Every defect that triage leaves unfixed and blocking is patched locally and verified by direct reproduction (before-fix repro, then after-fix repro) — `audit-open` reports true counts past 5, milestone reporting shows the real `milestone_name`, and `init.phase-op` resolves phases archived to `.planning/milestones/<version>-phases/`.
   3. Any defect triage shows is fixed or fixable upstream is closed by upgrading or filing — never by a redundant local patch — and the todo records which route was taken.
 
-**Plans**: 3 plans
+**Plans**: 1/3 plans executed
 
 Plans:
 **Wave 1**
 
-- [ ] 83-01-PLAN.md — Triage all three defects against the upstream tracker and record the route per defect (TOOL-02)
+- [x] 83-01-PLAN.md — Triage all three defects against the upstream tracker and record the route per defect (TOOL-02)
 
 **Wave 2** *(blocked on Wave 1 completion)*
 
@@ -223,7 +223,7 @@ Evidence: `phases/83-gsd-core-tooling-defects/83-PRE-UPGRADE-REPRO.md`.
 | 80 — CI Test Coverage & Documentation | 3/3 | Complete    | 2026-08-15 |
 | 81 — Backend Hygiene | 2/2 | Complete    | 2026-08-17 |
 | 82 — Frontend UX Fixes | 2/2 | Complete    | 2026-08-18 |
-| 83 — GSD Core Tooling Defects | 0/3 | Not started | - |
+| 83 — GSD Core Tooling Defects | 1/3 | In Progress|  |
 
 Phases 1–77 (v0.1–v4.1): all complete — see `.planning/milestones/` for per-milestone detail.
 

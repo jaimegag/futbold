@@ -3,17 +3,17 @@ gsd_state_version: 1.0
 milestone: v4.2
 milestone_name: Debt Paydown, Ops Hardening & UX Fixes
 current_phase: 83
-current_phase_name: GSD Core Tooling Defects
+current_phase_name: gsd-core-tooling-defects
 status: executing
-stopped_at: Phase 82 complete — UAT 4/4, verification passed, threats_open 0
-last_updated: "2026-08-18T11:10:32.076Z"
+stopped_at: Completed 83-01-PLAN.md — triage complete, defect 1 authorized for local patch (83-02)
+last_updated: "2026-08-18T12:17:41.635Z"
 last_activity: 2026-08-18
 last_activity_desc: Phase 82 complete, transitioned to Phase 83
 progress:
   total_phases: 6
   completed_phases: 5
   total_plans: 18
-  completed_plans: 15
+  completed_plans: 16
   percent: 83
 ---
 
@@ -24,18 +24,18 @@ progress:
 See: .planning/PROJECT.md (updated 2026-08-03 after v4.1 milestone close)
 
 **Core value:** A manager can run their entire team — roster to results — in one place, with stats flowing in automatically from SubTime CSV exports and available to players without extra work.
-**Current focus:** Phase 82 — Frontend UX Fixes
+**Current focus:** Phase 83 — gsd-core-tooling-defects
 
 ---
 
 ## Current Position
 
-Phase: 83 — GSD Core Tooling Defects
-Plan: Not started
+Phase: 83 (gsd-core-tooling-defects) — EXECUTING
+Plan: 2 of 3
 Status: Ready to execute
-Last activity: 2026-08-18 — Phase 82 complete, transitioned to Phase 83
+Last activity: 2026-08-18 — Phase 83 execution started
 
-Progress: [██████████] 100%
+Progress: [█████████░] 89%
 
 ## Research Provenance
 
@@ -142,8 +142,8 @@ All seven todos below are now mapped to a v4.2 phase (table above); they remain 
 
 ## Session Continuity
 
-Last session: 2026-08-17T21:36:05.158Z
-Stopped at: Completed 82-02-PLAN.md — Phase 82 ready for verification (both plans executed)
+Last session: 2026-08-18T12:17:41.623Z
+Stopped at: Completed 83-01-PLAN.md — triage complete, defect 1 authorized for local patch (83-02)
 6 phases (78–83), 14/14 requirements mapped, 0 orphans.
 Resume file: None
 
@@ -188,6 +188,7 @@ Resume file: None
 | Phase 81 P02 | 5min | 2 tasks | 2 files |
 | Phase 82 P01 | 18min | 2 tasks | 3 files |
 | Phase 82 P02 | ~15min | 3 tasks | 9 files |
+| Phase 83 P01 | ~35min | 3 tasks | 1 files |
 
 ## Decisions
 
@@ -217,3 +218,4 @@ Resume file: None
 - [Phase ?]: 82-02: resolveBackTarget derives back-link label from resolved destination (D-04 adjacency), accepts only in-app absolute paths, rejects protocol-relative/absolute-URL origins
 - [Phase ?]: 82-02: ImportDialog origin applies generic D-03 rule with no hardcoded literal — accepted consequence is back-from-imported-match returns to /import, not the tournament
 - [Phase ?]: 82-02: D-01 tournament-card long-name proof test passed unmodified against current TournamentTable.tsx — no D-02 treatment needed there, confirming D-09's prediction
+- [Phase ?]: 83-01: Defect 1 (audit-open count cap) routed to file upstream + local patch (unreported, blocking complete-milestone); defects 2/3 have no capturable before-state on installed 1.10.0, so no local patch authorized for either — resolved via direct source inspection, not date adjacency

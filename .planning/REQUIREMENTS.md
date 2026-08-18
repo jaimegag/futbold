@@ -107,7 +107,7 @@ deliberately widen beyond their source todo — see the notes on OPS-14 and OPS-
 
 ### Tooling
 
-- [ ] **TOOL-02**: Each of the three gsd-core 1.9.1 defects is triaged against the upstream tracker
+- [x] **TOOL-02**: Each of the three gsd-core 1.9.1 defects is triaged against the upstream tracker
       *before* any local patch is written, and the outcome recorded per defect: already fixed
       upstream (→ upgrade, don't patch), reported and unfixed (→ subscribe, patch locally only if
       blocking), or unreported (→ file it upstream). Rationale: a local patch to
@@ -190,7 +190,7 @@ Deferred, tracked, not in this roadmap.
 | VIEW-06 | Phase 82 | Complete |
 | UX-09 | Phase 82 | Complete |
 | UX-10 | Phase 82 | Complete |
-| TOOL-02 | Phase 83 | Pending |
+| TOOL-02 | Phase 83 | Complete |
 | TOOL-01 | Phase 83 | Pending |
 
 **Coverage:**

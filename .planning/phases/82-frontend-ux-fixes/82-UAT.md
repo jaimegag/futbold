@@ -1,20 +1,16 @@
 ---
-status: testing
+status: complete
 phase: 82-frontend-ux-fixes
 source: [82-VERIFICATION.md]
 started: 2026-08-17T22:05:00Z
-updated: 2026-08-18T00:05:00Z
+updated: 2026-08-18T12:10:00Z
 ---
 
 ## Current Test
 
-number: 2
-name: Post-import back navigation returns to /import (UX-10, flagged assumption)
-expected: |
-  Run a CSV import to completion, click "View Match", then click the back link on the resulting
-  match-detail page. Back link returns to the import page (/import) — the plan's stated and
-  accepted consequence of applying the generic D-03 rule with no special case for this entry path.
-awaiting: user response
+number: null
+name: All tests complete
+awaiting: none
 
 ## Tests
 
@@ -25,22 +21,25 @@ note: "User confirmed the /matches card stack behaves correctly. While testing, 
 
 ### 2. Post-import back navigation returns to /import (UX-10, flagged assumption)
 expected: Run a CSV import to completion, click "View Match", then click the back link on the resulting match-detail page. Back link returns to the import page (/import) — the plan's stated and accepted consequence of applying the generic D-03 rule with no special case for this entry path.
-result: [pending]
+result: pass
+note: "Closes the CONTEXT.md flagged assumption the operator deliberately declined to decide at discuss time. The generic D-03 rule was applied with no hardcoded /import literal, and its accepted consequence is now confirmed by observation rather than by source assertion alone. This was one of the two `backstop` truths the verifier abstained on (reason: no test drives the full parse/confirm/navigate flow)."
 
 ### 3. Viewer sees no write controls on LeagueStandingsTable; manager sees all three (VIEW-06)
 expected: Log in as a ROLE_VIEWER, open a LEAGUE tournament detail page, and confirm the standings table renders fully with no Edit, Del, or + Add team control; then log in as a ROLE_MANAGER and confirm all three appear and still work. Viewer sees full data, zero write controls; manager sees full data plus all three control groups, fully functional.
-result: [pending]
+result: pass
+note: "VIEW-06 confirmed live in both roles — closes the last leg of D-06 coverage, which 82-01-PLAN.md deferred to phase UAT as an explicitly non-blocking human check. Framing per CONTEXT.md holds: this is UX consistency, NOT a security fix. Server-side enforcement at SecurityConfig.java:69-72 is the real authorization boundary and was untouched by this phase."
 
 ### 4. All four match-detail entry paths return to their origin (UX-10)
 expected: Walk all four match-detail entry paths and click back each time — tournament matches table (desktop row and mobile card) and cup bracket "View" link both return to the tournament page; /matches returns to /matches and still reads "← Matches". Then refresh the browser while on match detail and confirm the back link falls back to "← Matches" rather than breaking.
-result: [pending]
+result: pass
+note: "All four D-10 entry paths confirmed live, including the /matches adjacency case reading '← Matches' (the D-04 planner resolution) and the refresh fallback. A separate scroll-position issue was observed on the way — recorded as G-82-C. It is NOT a back-navigation defect and does not qualify this pass."
 
 ## Summary
 
 total: 4
-passed: 1
+passed: 4
 issues: 0
-pending: 3
+pending: 0
 skipped: 0
 blocked: 0
 
@@ -48,7 +47,9 @@ blocked: 0
 
 - gap_id: G-82-A
   truth: "A long tournament name on the match detail page (/matches/{id}) is handled deliberately — truncated with an ellipsis or wrapped — rather than hard-clipped mid-word."
-  status: failed
+  status: deferred
+  deferred_to: .planning/todos/pending/2026-08-18-match-detail-tournament-badge-clips-mid-word.md
+  deferred_reason: "Operator decision 2026-08-18: out of UX-09 scope (not a card stack), pre-existing, filed rather than folded into Phase 82."
   reason: "User reported while testing test 1: at /matches/{id} the tournament name label gets cropped."
   severity: cosmetic
   test: 1
@@ -76,3 +77,19 @@ blocked: 0
     - frontend/src/features/tournament/TournamentTable.test.tsx
   missing: []
   status_note: "RESOLVED in-phase 2026-08-18 (operator elected in-phase gap closure). Fix: truncate moved to an inner <span>, button given `block w-full min-w-0`. Verified in a REAL BROWSER against the compiled Tailwind CSS at 400px — before: 376px name box vs 307px available, 59.4px overrun, scrollWidth === clientWidth (no ellipsis); after: 10px clearance, ellipsized 376->307, icons visible. Regression test `the truncating name element is not the <button> itself, and the button can shrink` teeth-proven by apply-then-revert (FAILs with `expected \'BUTTON\' not to be \'BUTTON\'`). NOTE: the pre-existing D-01 proof test STILL PASSED against the buggy shape during that revert — empirical proof that asserting the presence of a truncate class could never catch this. That test was corrected to walk up via closest(.flex-1) instead of pinning parentElement."
+
+- gap_id: G-82-C
+  truth: "Navigating forward into a new page lands the user at the top of that page, not at the previous page's scroll offset."
+  status: deferred
+  deferred_to: .planning/todos/pending/2026-08-18-no-scroll-reset-on-route-navigation.md
+  deferred_reason: "Operator decision 2026-08-18: app-wide navigation behavior, out of UX-10 scope, and a naive fix would regress back navigation — needs its own UAT pass."
+  reason: "User reported while testing test 4: entering match detail from the cup bracket 'View' link while scrolled down keeps the scroll offset, so the top of the match view is off-screen."
+  severity: minor
+  test: 4
+  surfaced_during: test 4 (adjacent behavior, not the tested one)
+  regression: false
+  diagnosis: "APP-WIDE, not cup-bracket-specific, and pre-existing. The app has NO scroll handling on navigation: `grep -rn 'ScrollRestoration|ScrollToTop|window.scroll'` over frontend/src returns only PlayerDetailPage.tsx:42's unrelated in-page scrollIntoView. React Router does not reset scroll on navigation by default, so EVERY route change inherits the previous page's offset. The cup bracket simply happens to be long enough to make it visible. App.tsx:35 uses <BrowserRouter> + <Routes> (not the data-router API), so <ScrollRestoration> is unavailable — the correct fix is a small ScrollToTop effect component mounted inside the router."
+  design_caution: "A blanket scroll-to-top on every navigation would REGRESS back navigation, where returning to a list at the user's previous position is the expected behavior. Any fix must distinguish PUSH from POP (e.g. useNavigationType), which is why this is not a safe drive-by change."
+  scope_note: "OUT OF SCOPE for Phase 82. UX-10 governs where the back link LANDS, not scroll offset; the phase's fence is 'no new product surface'. Fixing this changes navigation behavior on every route in the app."
+  artifacts: []
+  missing: []

@@ -4,17 +4,17 @@ milestone: v4.2
 milestone_name: Debt Paydown, Ops Hardening & UX Fixes
 current_phase: 83
 current_phase_name: gsd-core-tooling-defects
-status: executing
-stopped_at: Completed 83-02-PLAN.md — audit-open count-cap fix applied, verified, and durability-registered (TOOL-01 defect 1 closed)
-last_updated: "2026-08-18T12:29:04.501Z"
+status: verifying
+stopped_at: Completed 83-03-PLAN.md
+last_updated: "2026-08-19T22:30:05.411Z"
 last_activity: 2026-08-18
 last_activity_desc: Phase 82 complete, transitioned to Phase 83
 progress:
   total_phases: 6
-  completed_phases: 5
+  completed_phases: 6
   total_plans: 18
-  completed_plans: 17
-  percent: 83
+  completed_plans: 18
+  percent: 100
 ---
 
 # Project State: Futbold
@@ -32,10 +32,10 @@ See: .planning/PROJECT.md (updated 2026-08-03 after v4.1 milestone close)
 
 Phase: 83 (gsd-core-tooling-defects) — EXECUTING
 Plan: 3 of 3
-Status: Ready to execute
+Status: Phase complete — ready for verification
 Last activity: 2026-08-18 — Phase 83 execution started
 
-Progress: [█████████░] 94%
+Progress: [██████████] 100%
 
 ## Research Provenance
 
@@ -142,8 +142,8 @@ All seven todos below are now mapped to a v4.2 phase (table above); they remain 
 
 ## Session Continuity
 
-Last session: 2026-08-18T12:29:04.489Z
-Stopped at: Completed 83-02-PLAN.md — audit-open count-cap fix applied, verified, and durability-registered (TOOL-01 defect 1 closed)
+Last session: 2026-08-19T22:30:05.399Z
+Stopped at: Completed 83-03-PLAN.md
 6 phases (78–83), 14/14 requirements mapped, 0 orphans.
 Resume file: None
 
@@ -190,6 +190,7 @@ Resume file: None
 | Phase 82 P02 | ~15min | 3 tasks | 9 files |
 | Phase 83 P01 | ~35min | 3 tasks | 1 files |
 | Phase 83 P02 | ~10min | 3 tasks | 5 files |
+| Phase 83 P03 | 15min | 3 tasks | 3 files |
 
 ## Decisions
 
@@ -222,3 +223,5 @@ Resume file: None
 - [Phase ?]: 83-01: Defect 1 (audit-open count cap) routed to file upstream + local patch (unreported, blocking complete-milestone); defects 2/3 have no capturable before-state on installed 1.10.0, so no local patch authorized for either — resolved via direct source inspection, not date adjacency
 - [Phase ?]: 83-02: countReal fix confined to the reduce accumulator (typeof _remainder_count === 'number' guard, not truthiness); display cap/sentinel push/renderer left provably untouched
 - [Phase ?]: 83-02: detect-custom-files cannot detect this patch (path-membership check, not content-hash) — durability proven instead via direct inspection of the real installer's saveLocalPatches, which does hash-compare and will back up the file on the next /gsd-update
+- [Phase ?]: 83-03: operator selected file-none (2026-08-20) — deferred both remaining upstream defects, drafts preserved in 83-TRIAGE.md for later filing
+- [Phase ?]: 83-03: todo kept in pending/ — defect 2's re-test obligation only becomes actionable at the v4.2-close between-milestones window

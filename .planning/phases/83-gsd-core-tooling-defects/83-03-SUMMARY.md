@@ -147,3 +147,8 @@ Phase 83 is fully closed out: TOOL-01 (local patch, verified) and TOOL-02 (per-d
 ---
 *Phase: 83-gsd-core-tooling-defects*
 *Completed: 2026-08-20*
+
+## Self-Check: PASSED
+
+All claimed files exist on disk (`83-03-SUMMARY.md`, `83-TRIAGE.md`, the todo, `CLAUDE.md`) and all
+claimed commits (`34ae044`, `cada233`, `f2c482f`) are present in `git log --oneline --all`.

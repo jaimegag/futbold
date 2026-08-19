@@ -19,7 +19,9 @@
 set -uo pipefail
 
 GSD_TOOLS="${HOME}/.claude/gsd-core/bin/gsd-tools.cjs"
-BASE="${1:-$(mktemp -d)}"
+# OWNS_BASE gates removal of $BASE itself in cleanup(): only a base this script
+# created is ours to delete. A caller-supplied base is left untouched.
+if [ -n "${1:-}" ]; then BASE="$1"; OWNS_BASE=0; else BASE="$(mktemp -d)"; OWNS_BASE=1; fi
 mkdir -p "$BASE"
 
 declare -a CREATED_DIRS=()
@@ -30,8 +32,14 @@ EXPECTED_ASSERTIONS=10
 
 cleanup() {
   for d in "${CREATED_DIRS[@]:-}"; do
-    [ -n "$d" ] && [ -d "$d" ] && rm -rf "$d"
+    # -e, not -d: CREATED_DIRS also holds the two idempotency JSON temp files,
+    # which a directory test would silently skip (Phase 83 code review, W-01).
+    [ -n "$d" ] && [ -e "$d" ] && rm -rf "$d"
   done
+  # rmdir, not rm -rf: removes the scratch base only when this script created it
+  # AND nothing unexpected is left inside, so a surprise never gets deleted silently.
+  [ "${OWNS_BASE:-0}" = "1" ] && [ -d "${BASE:-}" ] && rmdir "$BASE" 2>/dev/null
+  return 0
 }
 trap cleanup EXIT
 

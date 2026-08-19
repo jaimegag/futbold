@@ -296,19 +296,122 @@ including the unrelated archived-phase scanning gap defect 1's own triage identi
 (`scanUatGaps`, `scanVerificationGaps`, `scanContextQuestions`, `scanDeferredItems`), which is a
 separate, still-open upstream issue outside this authorization's scope.
 
-### Pending upstream actions (awaiting operator decision — not decided in this plan)
+### Pending upstream actions — resolved 2026-08-20
 
-Filing a public issue from the operator's GitHub account is not this plan's call; both items below
-are recorded as inputs for plan 83-03, pending an explicit operator decision:
+**Operator selection: `file-none`.** Recorded verbatim from the blocking `checkpoint:decision` in
+plan 83-03, task 2, decided by the operator (jaimegag) in an interactive session on 2026-08-20:
 
-1. **Defect 1 — needs filing.** Unreported upstream (zero search hits). File a new issue against
-   `open-gsd/gsd-core` describing the `_remainder_count` sentinel under-counting `counts.todos`
-   and `counts.total` once a category exceeds 5 items, with the reproduction evidence above.
-2. **Defect 2 — needs a filing decision or a v4.2-close re-test.** Either re-test the
-   `getMilestoneInfo` ROADMAP-scrape-with-`'milestone'`-fallback behavior live during the v4.2
-   between-milestones window (the only state that can reproduce it), or file a new issue now
-   describing the read-path root cause identified above (distinct from #3017's write-path
-   mis-binding), if the operator prefers not to wait for that window.
+> File nothing upstream now; record both defect 1 and defect 2 as deferred in the todo.
+>
+> Rationale as presented and accepted: no public artifact is published; the choice is fully
+> reversible; the local patch already resolves the operational impact of defect 1. The accepted
+> cost is that a reproducible, unreported upstream defect stays unreported for now — the outcome
+> TOOL-02's rationale argues against — so the deferral must be recorded explicitly rather than left
+> implicit.
+
+No `gh issue create` was run for either defect. Both drafts below were composed and reviewed during
+the checkpoint and are preserved here — the plan names no other home for them — so a later filing
+is a copy-paste, not a re-derivation.
+
+1. **Defect 1 — deferred, unreported upstream.** Unreported upstream (zero search hits for
+   `_remainder_count`/`remainder_count`/`audit-open counts`). The local patch to
+   `~/.claude/gsd-core/bin/lib/audit.cjs` already resolves the operational impact on this machine
+   (see `83-POST-FIX-REPRO.md`); the upstream report itself remains outstanding. File when
+   convenient — there is no time pressure since the local patch covers the operational gap, but the
+   defect stays unreported until someone does.
+
+2. **Defect 2 — deferred, re-test at v4.2 close.** Not currently reproducible (no between-milestones
+   window exists while v4.2 is active). Re-test `getMilestoneInfo`'s ROADMAP-scrape-with-
+   `'milestone'`-fallback behavior live during the v4.2-close between-milestones window; file
+   upstream then if it still reproduces, since the exact symptom has no dedicated open issue naming
+   it (distinct from the closed #3017, which targets a write-path mis-binding, not this read-path
+   ROADMAP-scrape). The todo (`.planning/todos/pending/2026-08-03-gsd-core-audit-open-count-cap-and-milestone-name.md`)
+   carries this obligation forward with `do_at` pointed at the v4.2 close.
+
+#### Draft 1 — defect 1 (not filed, preserved for later copy-paste)
+
+> **Title:** bug(audit-open): counts.todos and counts.total are capped at 5 once a category
+> exceeds 5 items, undercounting the real total
+>
+> **Summary**
+> `query audit-open --json`'s `counts.todos` (and the corresponding `counts.total` sum) reports the
+> display-capped count of pending todo items rather than the true total once a category holds more
+> than 5 items. The overflow is recorded separately as a `_remainder_count` sentinel inside
+> `items.todos`, but that sentinel's value is never added back into `counts.todos`, so the reported
+> count silently under-represents the real number of open items.
+>
+> **Reproduction**
+> 1. Create a scratch `.planning/todos/pending/` directory containing 6 placeholder `.md` files
+>    (e.g. `todo-1.md` through `todo-6.md`), each with minimal frontmatter (`title:`, `created:`).
+> 2. Run `query audit-open --json` against that directory.
+>
+> **Observed**
+> ```json
+> "counts": { "todos": 5, "total": 5 }
+> "items": { "todos": [ ...5 entries..., { "_remainder_count": 1 } ] }
+> ```
+> Expected `counts.todos: 6`.
+>
+> **Isolated to aggregation, not discovery**
+> `query list-todos` against the same directory correctly returns all 6 entries with full titles —
+> the bug is confined to `audit-open`'s count aggregation, not todo discovery.
+>
+> **Code references (gsd-core 1.10.0, `bin/lib/audit.cjs`)**
+> - `scanTodos`: the display cap `mdFiles.slice(0, 5)` (~line 259)
+> - `scanTodos`: the sentinel push `results.push({ _remainder_count: mdFiles.length - 5, ... })`
+>   (~line 285)
+> - `auditOpenArtifacts`: the `countReal` accumulator that discarded the sentinel's value instead
+>   of adding it back (~line 690)
+>
+> **Impact**
+> `complete-milestone.md`'s `pre_close_artifact_audit` step reads these counts directly to decide
+> whether open items exist and to build the list the operator acknowledges before a milestone
+> close — past 5 items in any scanned category, it silently presents an incomplete set.
+
+#### Draft 2 — defect 2 (not filed, preserved for later copy-paste)
+
+> **Title:** bug(state): getMilestoneInfo derives milestone_name by scraping ROADMAP.md instead of
+> reading STATE.md's milestone_name field, falling back to the literal string 'milestone' between
+> milestones
+>
+> **Summary**
+> `query progress`'s `milestone_name` field is derived by scraping `.planning/ROADMAP.md` for a `🚧`
+> marker line or a `##` heading matching the active milestone version, rather than reading
+> `.planning/STATE.md`'s own `milestone_name` frontmatter field (which exists and is correct). In
+> the window between milestones — after one closes and before the next starts — ROADMAP.md carries
+> no version-matching marker or heading, so the scrape falls through to the literal fallback string
+> `'milestone'`.
+>
+> **Reproduction**
+> 1. Close a milestone such that `ROADMAP.md` no longer carries an active `🚧` marker or a `##`
+>    heading matching the current `STATE.md` `milestone:` version (e.g. it reads `**No active
+>    milestone.**`).
+> 2. Run `query progress`.
+>
+> **Observed**
+> ```
+> milestone_version: 'v4.1'      # correct — read from STATE.md
+> milestone_name: 'milestone'    # wrong — STATE.md's milestone_name field is ignored
+> ```
+>
+> **Root cause (gsd-core 1.10.0, `bin/lib/roadmap-parser.cjs`, `getMilestoneInfo`, ~line 417)**
+> The function reads the milestone version correctly from `STATE.md` frontmatter, but derives the
+> name by scraping `ROADMAP.md` (~lines 456-472) instead of reading `STATE.md`'s `milestone_name`
+> field, falling back to the bare string `'milestone'` when neither a `🚧` marker nor a matching
+> `##` heading is found.
+>
+> **Note on #3017**
+> #3017 (closed 2026-08-06, "any state.* write silently flips STATE.md milestone + rewrites
+> progress with pass-all counts when getMilestoneInfo mis-binds") targets a write-path mis-binding,
+> not this read-path ROADMAP-scrape-with-fallback-string behavior. Direct inspection of the
+> installed 1.10.0 `getMilestoneInfo` shows this symptom is still present; whether #3017's fix
+> happens to also touch this exact code path is unconfirmed without a between-milestones
+> reproduction window.
+>
+> **Impact**
+> Any workflow branching on `milestone_name` during the window between milestones receives the
+> garbage string `'milestone'` rather than an empty/null value, so it fails silently rather than
+> loudly.
 
 ### Durability of a local patch to `~/.claude/gsd-core/`
 

@@ -79,6 +79,32 @@ original descriptive text (e.g. a "pending UAT + security verification" caveat) 
 `last_activity`. It also does not touch PROJECT.md — moving shipped requirements from Active to
 Validated is still manual.
 
+### The gsd-core toolchain carries a local patch — it does not survive an update on its own
+
+Phase 83 patched `~/.claude/gsd-core/bin/lib/audit.cjs`'s `countReal` accumulator: `audit-open`
+was silently capping `counts.todos`/`counts.total` at 5 once a category held more items, hiding the
+overflow in a `_remainder_count` sentinel that `complete-milestone.md`'s `pre_close_artifact_audit`
+gate reads directly (unreported upstream — zero `gh search issues` hits; see `83-TRIAGE.md`).
+
+`/gsd-update` performs a **clean install** — the patch is only preserved if `/gsd-reapply-patches`
+is run immediately afterward. Do not assume it survives silently.
+
+- **Check whether the patch is still detected:**
+  `node ~/.claude/gsd-core/bin/gsd-tools.cjs detect-custom-files --config-dir ~/.claude`. Note this
+  answers "did the user add new files?", not "was a manifest-known file's content modified?" —
+  `audit.cjs` is a manifest-known path, so this command reports `custom_count: 0` regardless of the
+  patch's presence. The actual backup trigger is the installer's own `saveLocalPatches` hash
+  comparison (manifest hash `488cc69e…` vs. patched on-disk hash `18b792aa…` — they differ, which
+  is exactly its trigger condition), not this diagnostic. `83-POST-FIX-REPRO.md` has the full
+  derivation.
+- **Recovery diff if the patch is lost:** `.planning/phases/83-gsd-core-tooling-defects/83-audit-cjs-count-fix.patch`
+  applies cleanly against a pristine `audit.cjs` (`patch -p1 < 83-audit-cjs-count-fix.patch`),
+  verified to reproduce the patched file byte-for-byte.
+- **Re-prove the behavior in one command after any update:**
+  `bash .planning/phases/83-gsd-core-tooling-defects/83-audit-count-sweep.sh` — a re-runnable
+  fixture sweep across the count-cap boundary (missing, empty, 1, 4, 5, 6, 7, 9 todos) plus
+  idempotency and ordering checks; exits 0 only if `countReal` still adds the sentinel back in.
+
 ### Temp / scratch files — never in the repo root
 
 **Agents and subagents MUST NOT create scratch files or scratch directories inside the repo.**

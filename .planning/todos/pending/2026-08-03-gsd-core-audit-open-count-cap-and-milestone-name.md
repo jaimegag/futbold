@@ -1,13 +1,14 @@
 ---
 created: 2026-08-03T00:00:00.000Z
-title: Three gsd-core 1.9.1 defects — audit-open under-counts past 5, progress reports the wrong milestone_name, and init.phase-op cannot resolve archived phases
+title: gsd-core progress reports the wrong milestone_name between milestones — re-test at v4.2 close
 area: tooling
 resolves_phase: 83
-do_at: Before the next /gsd-complete-milestone (the audit-open one affects that gate directly; the archived-phase one affects every retroactive audit run after a milestone close)
+status: Defects 1 and 3 closed 2026-08-20 (see each section's Route taken below). This todo now
+  tracks only the defect 2 re-test — the remaining obligation from resolves_phase 83.
+do_at: At the v4.2 close, in the between-milestones window — the only state that reproduces the
+  getMilestoneInfo ROADMAP-scrape-with-'milestone'-fallback defect
 files:
-  - ~/.claude/gsd-core/bin/gsd-tools.cjs (global install, outside repo)
-  - ~/.claude/gsd-core/workflows/complete-milestone.md (global install, outside repo)
-  - ~/.claude/gsd-core/workflows/validate-phase.md (global install, outside repo)
+  - ~/.claude/gsd-core/bin/lib/roadmap-parser.cjs (global install, outside repo — getMilestoneInfo)
 ---
 
 ## Problem
@@ -100,6 +101,18 @@ will not fail loudly.
 milestone, this is cosmetic and scoped to the between-milestones window. If it is still wrong, it
 affects real workflow decisions and should go upstream.
 
+**Route taken:**
+
+Not reproducible on an active milestone — `83-TRIAGE.md`'s defect 2 detail section confirmed by
+direct inspection that `getMilestoneInfo` (`~/.claude/gsd-core/bin/lib/roadmap-parser.cjs:417`)
+still derives the name by scraping `ROADMAP.md` rather than reading `STATE.md`'s `milestone_name`
+field, but no before-state is capturable while v4.2 is active, so TOOL-01's before-fix/after-fix
+reproduction requirement cannot be satisfied and no local patch was authorized (Authorization
+Verdict, `83-TRIAGE.md`). Route recorded: deferred per the operator's 2026-08-20 `file-none`
+selection (`83-TRIAGE.md`'s resolved pending-upstream-actions section) rather than filed — the
+draft issue body is preserved there, unfiled, for later copy-paste. Re-test owed at v4.2 close,
+which is the sole remaining obligation this todo now tracks (see frontmatter `do_at`).
+
 ## 3. `init.phase-op` cannot resolve a phase once its directory is archived
 
 Found 2026-08-03 while running `/gsd-validate-phase 76` after the v4.1 close.
@@ -180,17 +193,32 @@ Used the `find` form to complete `/gsd-validate-phase` for **76** (2026-08-03) a
 when `.planning/phases/<padded>-*/` misses, and return `phase_found: false` rather than
 `phase_found: true` with a null `phase_dir` when neither resolves.
 
+**Route taken:**
+
+Closed as not-reproducible on the installed build — confirmed twice, on 1.9.1 pre-upgrade and again
+on 1.10.0 post-upgrade, across four archived phases each time (`83-PRE-UPGRADE-REPRO.md`,
+`83-TRIAGE.md` defect 3 detail). `83-TRIAGE.md` traces the actual fix to a different, later change
+(#2855's `listArchiveVersionDirs` seam consumed by `findPhaseInternal`'s archive fallback), not to
+#2766/#2832 (closed without merging). TOOL-01 requires a before-fix reproduction to patch against;
+none survives scrutiny here, so no local patch was made and none is owed. The 2026-08-03 `phase_dir:
+null` observation from this section above is preserved as-is, not retracted — it conflicts,
+unexplained, with the 2026-08-18 same-version (`VERSION: 1.9.1`) recheck that resolved correctly,
+and `83-TRIAGE.md`'s "Unexplained discrepancy" subsection records that conflict for the historical
+record rather than adjudicating it.
+
 ## Next step
 
-All three are upstream bugs in an actively maintained project (`open-gsd/gsd-core`), not local
-misconfiguration. Reproduce each against a clean scratch `.planning/` to rule out anything specific
-to this repo's file shapes, then file upstream. #1 has a clear, small repro (six todo files); #2
-needs the between-milestones state; #3 needs any archived phase directory and is the easiest of the
-three to demonstrate — one `query init.phase-op N` call against a phase that has been moved under
-`.planning/milestones/`.
+Defects 1 and 3 are closed — see each section's `**Route taken:**` above. Defect 2 is the sole
+remaining obligation this todo tracks: re-test `getMilestoneInfo`'s ROADMAP-scrape-with-
+`'milestone'`-fallback behavior live during the v4.2-close between-milestones window (the only
+state that reproduces it), then route from there per `83-TRIAGE.md`'s resolved pending-upstream-
+actions section — file upstream if it still reproduces, since the exact symptom has no dedicated
+open issue naming it (distinct from the closed #3017).
 
-Of the three, **#3 is the one to file first**: #1 and #2 report wrong *numbers*, while #3 sends the
-operator toward re-executing finished work.
+Defect 1's draft issue is preserved, unfiled, in `83-TRIAGE.md` — file it whenever convenient. The
+local patch to `~/.claude/gsd-core/bin/lib/audit.cjs` already covers its operational impact on this
+machine, so there is no time pressure, but the defect remains an unreported upstream obligation
+until someone files it (operator decision, 2026-08-20, `file-none`).
 
 ## Related
 
@@ -198,4 +226,9 @@ operator toward re-executing finished work.
   surfaced #1 and #2
 - `.planning/milestones/v4.1-phases/76-match-events-timeline/76-VALIDATION.md` — written on the
   archive path per #3's workaround; its header records the same finding
+- `.planning/phases/83-gsd-core-tooling-defects/83-TRIAGE.md` — defect routes, authorization
+  verdict, and the resolved 2026-08-20 operator decision (`file-none`) with both draft issue bodies
+  preserved for later filing
+- `.planning/phases/83-gsd-core-tooling-defects/83-POST-FIX-REPRO.md` — before/after reproduction
+  evidence for defect 1's local patch
 - Memory: `gsd-core-migration-2026-08-03`

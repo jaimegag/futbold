@@ -60,15 +60,18 @@ on 2026-08-18. The bug has now survived two upgrades verbatim** (archived toolch
    not as a CLI call. Every other state mutation in these workflows is a deterministic CLI call;
    this one asks the model to go read a separate ~700-line workflow at the tail end of an
    already-long run.
-2. `.planning/config.json` has `mode: interactive`, and `transition.md:120-122` **blocks** on
+2. `.planning/config.json` has `mode: interactive`, and `transition.md:153-157` **blocks** on
    "Ready to mark done and move to Phase [X+1]? → Wait for confirmation." The actual write
-   (`gsd_run query phase.complete`, `transition.md:165`) sits behind that gate.
-3. `verify-work.md:618` prints "All tests passed. Phase {phase} marked complete." regardless, with
+   (`gsd_run query phase.complete`, `transition.md:203`) sits behind that gate.
+3. `verify-work.md:620` prints "All tests passed. Phase {phase} marked complete." regardless, with
    nothing verifying a write occurred.
 
 Line numbers are for `$HOME/.claude/gsd-core/workflows/` (was `$HOME/.claude/get-shit-done/workflows/`
-before the migration). Drift history: `verify-work.md` 667→613 and `transition.md` 169→165 across
-the 1.9.1→1.10.0 upgrade; the `transition.md:120-122` confirm gate has not moved.
+before the migration). **Re-verified against 1.11.0 on 2026-08-20 — the bug has now survived three
+consecutive upgrades verbatim** (archived toolchain → 1.9.1 → 1.10.0 → 1.11.0); only line numbers
+move, so re-check them rather than trusting the citations above. Drift history: `verify-work.md`
+667→613→615 (prose delegation) and 618→620 (the false claim); `transition.md` 169→165→203 (the
+write) and 120-122→153-157 (the confirm gate, which moved for the first time in 1.11.0).
 
 **Ordering does not matter.** Running `/gsd-secure-phase` before `/gsd-verify-work` does *not*
 fix it — that only satisfies the `threats_open: 0` precondition, after which you hit the same
@@ -86,17 +89,36 @@ was silently capping `counts.todos`/`counts.total` at 5 once a category held mor
 overflow in a `_remainder_count` sentinel that `complete-milestone.md`'s `pre_close_artifact_audit`
 gate reads directly (unreported upstream — zero `gh search issues` hits; see `83-TRIAGE.md`).
 
-`/gsd-update` performs a **clean install** — the patch is only preserved if `/gsd-reapply-patches`
-is run immediately afterward. Do not assume it survives silently.
+`/gsd-update` performs a **clean install** — the patch is only preserved if it is reapplied
+immediately afterward. Do not assume it survives silently.
+
+**Proven end-to-end on the 1.10.0 → 1.11.0 upgrade (2026-08-20), not theorised.** The installer
+printed `Found 1 locally modified GSD file(s) — backed up to gsd-local-patches/` naming
+`gsd-core/bin/lib/audit.cjs`, preserved `gsd-pristine/`, and shipped an unpatched `audit.cjs` —
+`counts.todos` regressed to the capped `5` against 9 on disk until the patch was reapplied. Two
+things that upgrade taught, both non-obvious:
+
+- **Apply the diff; never copy the backup file back.** `gsd-local-patches/` holds the *old
+  version's* patched file. Copying it over the new one restores the fix while silently reverting
+  every other change the upgrade made to that file. `patch -p1 < 83-audit-cjs-count-fix.patch` is
+  the correct move.
+- **The diff survives version drift.** `countReal`'s line moved 687 → 1055 and 1.11.0 restructured
+  the scanners (`countReal(debugSessions.items)`), but the targeted line is byte-identical across
+  versions, so `patch` absorbed it as an offset and applied at exit 0. The defect itself is
+  unfixed upstream in 1.11.0.
 
 - **Check whether the patch is still detected:**
   `node ~/.claude/gsd-core/bin/gsd-tools.cjs detect-custom-files --config-dir ~/.claude`. Note this
   answers "did the user add new files?", not "was a manifest-known file's content modified?" —
   `audit.cjs` is a manifest-known path, so this command reports `custom_count: 0` regardless of the
-  patch's presence. The actual backup trigger is the installer's own `saveLocalPatches` hash
-  comparison (manifest hash `488cc69e…` vs. patched on-disk hash `18b792aa…` — they differ, which
-  is exactly its trigger condition), not this diagnostic. `83-POST-FIX-REPRO.md` has the full
-  derivation.
+  patch's presence. The actual backup trigger is the installer's own `saveLocalPatches`
+  (`install.js:10235`, called unconditionally on every install with no version comparison) doing a
+  `currentHash !== originalHash` check against `~/.claude/gsd-file-manifest.json`, not this
+  diagnostic. `83-POST-FIX-REPRO.md` has the full derivation. **Hashes are per-version — recompute,
+  don't cite:** they were `488cc69e…`/`18b792aa…` on 1.10.0 and are `e2918894…`/`c62952a3…` on
+  1.11.0. To check the live state, compare on-disk against the manifest entry for
+  `gsd-core/bin/lib/audit.cjs`; drift of exactly 1 file means the patch is present and the next
+  upgrade will back it up.
 - **Recovery diff if the patch is lost:** `.planning/phases/83-gsd-core-tooling-defects/83-audit-cjs-count-fix.patch`
   applies cleanly against a pristine `audit.cjs` (`patch -p1 < 83-audit-cjs-count-fix.patch`),
   verified to reproduce the patched file byte-for-byte.

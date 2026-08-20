@@ -29,7 +29,7 @@ expected: |
   4. `node ~/.claude/gsd-core/bin/gsd-tools.cjs query audit-open --json` reports
      `counts.todos` equal to `ls .planning/todos/pending/*.md | wc -l` — never
      silently reverted to the capped 5.
-awaiting: user response
+awaiting: nothing — test executed and passed 2026-08-20
 
 ## Tests
 
@@ -77,15 +77,14 @@ blocked: 0
 
 ## Gaps
 
-None. This is a `verification: backstop` truth from `83-03-PLAN.md`'s `must_haves`, not a
-defect: it describes behavior conditional on a future `/gsd-update` that has not run since
-the patch was applied (2026-08-18), so no evidence exists yet to confirm or refute it.
+None. The `verification: backstop` truth from `83-03-PLAN.md`'s `must_haves` is now discharged
+with direct evidence rather than left as a documented residual: the 1.10.0 → 1.11.0 upgrade on
+2026-08-20 exercised the full detect → back up → regress → recover → re-prove cycle.
 
-All four static mitigations were verified present and correct during automated verification:
-the committed recovery diff, the seeded pristine baseline at
-`~/.claude/gsd-pristine/gsd-core/bin/lib/audit.cjs`, the re-runnable sweep script, and the
-durability note in `CLAUDE.md` (lines 82–107). What cannot be verified yet is the end-to-end
-survival behavior itself.
+All four mitigations were confirmed working end-to-end, not merely present: the committed recovery
+diff (applied at exit 0), the seeded pristine baseline, the re-runnable sweep (10/10 after
+recovery), and the CLAUDE.md durability note (since updated with what the upgrade taught).
 
-**Run this test at the next `/gsd-update`, not before** — the event it depends on has not
-happened.
+**Residual that remains, unchanged:** recovery is still a manual step. Nothing forces it after an
+upgrade, so an unattended `/gsd-update` still leaves `audit-open` under-reporting until someone
+reapplies the diff. That is T-83-16 / R-83-02, accepted and logged in `83-SECURITY.md`.

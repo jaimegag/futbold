@@ -1,5 +1,5 @@
 ---
-status: passed
+status: complete
 phase: 83-gsd-core-tooling-defects
 source: [83-VERIFICATION.md]
 started: 2026-08-20
@@ -8,33 +8,12 @@ updated: 2026-08-20
 
 ## Current Test
 
-number: 1
-name: Local patch to `audit.cjs` survives (or is recoverable across) the next `/gsd-update`
-status: EXECUTED 2026-08-20 — passed (see Result below)
-expected: |
-  After the next `/gsd-update` runs, the `countReal` fix in
-  `~/.claude/gsd-core/bin/lib/audit.cjs` is either preserved or restored, and the
-  count-cap behavior is provably still fixed:
-
-  1. The installer's `saveLocalPatches` hash comparison backs the modified file up
-     (manifest hash `488cc69e…` vs patched on-disk hash `18b792aa…` differ, which is
-     its trigger condition — NOT `detect-custom-files`, which only flags files absent
-     from the manifest and reports `custom_count: 0` regardless).
-  2. Either `/gsd-reapply-patches` restores it, or
-     `.planning/phases/83-gsd-core-tooling-defects/83-audit-cjs-count-fix.patch` is
-     applied by hand against the fresh pristine baseline
-     (`patch -p1 < 83-audit-cjs-count-fix.patch`).
-  3. `bash .planning/phases/83-gsd-core-tooling-defects/83-audit-count-sweep.sh`
-     exits 0 with 10/10 PASS afterward.
-  4. `node ~/.claude/gsd-core/bin/gsd-tools.cjs query audit-open --json` reports
-     `counts.todos` equal to `ls .planning/todos/pending/*.md | wc -l` — never
-     silently reverted to the capped 5.
-awaiting: nothing — test executed and passed 2026-08-20
+[testing complete]
 
 ## Tests
 
 ### 1. Local patch survives or is recoverable across the next `/gsd-update`
-expected: The patch is backed up by `saveLocalPatches`, restored via `/gsd-reapply-patches` or the committed diff, and the sweep exits 0 with 10/10 PASS. `counts.todos` still matches the on-disk count.
+expected: The patch is backed up by `saveLocalPatches`, restored via `/gsd-update --reapply` or the committed diff, and the sweep exits 0 with 10/10 PASS. `counts.todos` still matches the on-disk count.
 result: PASSED — exercised against a real 1.10.0 → 1.11.0 upgrade on 2026-08-20.
 
 Evidence, in order observed:
@@ -85,6 +64,14 @@ All four mitigations were confirmed working end-to-end, not merely present: the 
 diff (applied at exit 0), the seeded pristine baseline, the re-runnable sweep (10/10 after
 recovery), and the CLAUDE.md durability note (since updated with what the upgrade taught).
 
-**Residual that remains, unchanged:** recovery is still a manual step. Nothing forces it after an
-upgrade, so an unattended `/gsd-update` still leaves `audit-open` under-reporting until someone
-reapplies the diff. That is T-83-16 / R-83-02, accepted and logged in `83-SECURITY.md`.
+**Residual that remains, unchanged:** recovery is still a manual step. There is no auto-update in
+GSD, so this only arises on an update someone ran deliberately and then didn't finish — but it
+**fails silently**: nothing errors, `audit-open` just resumes under-reporting until someone runs
+`/gsd-update --reapply` (or applies the diff). That is T-83-16 / R-83-02, accepted and logged in
+`83-SECURITY.md`.
+
+**Follow-up exercised 2026-08-22:** `/gsd-update --reapply` was run against the leftover 1.10.0
+backup to prove the convenient route, not just the manual one. It hash-matched the pristine
+baseline, isolated the single user hunk from 1,138 lines of upstream change, correctly concluded
+no write was needed (`Incorporated`), and passed both the deterministic gate (`failures: 0,
+drifted: 0`) and the hunk table. Consumed backup then cleared.

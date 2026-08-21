@@ -90,7 +90,22 @@ overflow in a `_remainder_count` sentinel that `complete-milestone.md`'s `pre_cl
 gate reads directly (unreported upstream — zero `gh search issues` hits; see `83-TRIAGE.md`).
 
 `/gsd-update` performs a **clean install** — the patch is only preserved if it is reapplied
-immediately afterward. Do not assume it survives silently.
+immediately afterward. **Skipping that step fails silently:** nothing errors, `audit-open` just
+returns to under-reporting. There is no auto-update in GSD (the version check only notifies), so
+this can only bite on an update someone ran on purpose and then didn't finish.
+
+**How to reapply — two routes, in order of preference:**
+
+1. **`/gsd-update --reapply`** — the built-in path (`gsd-update/SKILL.md:34`), which runs the
+   reapply-patches workflow's three-way merge (pristine baseline vs your backup vs the new
+   version). The installer prints this exact command right after it lists the backed-up files.
+   Note: there is **no** `/gsd-reapply-patches` command — that name appeared in this file until
+   2026-08-22 and never existed.
+2. **`patch -p1 ~/.claude/gsd-core/bin/lib/audit.cjs < .planning/phases/83-gsd-core-tooling-defects/83-audit-cjs-count-fix.patch`**
+   — the manual fallback, and the route actually exercised on the 1.10.0 → 1.11.0 upgrade. Use it
+   if the merge conflicts or you want a deterministic one-liner.
+
+Either way, finish by running the sweep (below). It is the only thing that proves the fix is live.
 
 **Proven end-to-end on the 1.10.0 → 1.11.0 upgrade (2026-08-20), not theorised.** The installer
 printed `Found 1 locally modified GSD file(s) — backed up to gsd-local-patches/` naming

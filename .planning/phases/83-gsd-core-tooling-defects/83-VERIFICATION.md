@@ -1,11 +1,12 @@
 ---
 phase: 83-gsd-core-tooling-defects
 verified: 2026-08-20T00:45:00Z
-status: human_needed
+status: passed
 score: 9/9 must-have truths verified (1 backstop truth routed to human verification)
 behavior_unverified: 0
 overrides_applied: 0
 human_verification:
+
   - test: "After the next /gsd-update, confirm the patched countReal fix in ~/.claude/gsd-core/bin/lib/audit.cjs either survived (via /gsd-reapply-patches) or was correctly restored from the committed diff, and that bash .planning/phases/83-gsd-core-tooling-defects/83-audit-count-sweep.sh still exits 0 afterward."
     expected: "detect-custom-files (or the real saveLocalPatches hash-comparison mechanism documented in CLAUDE.md) causes the patch to be backed up on update; /gsd-reapply-patches restores it, or the committed 83-audit-cjs-count-fix.patch is applied manually against the fresh pristine baseline; the sweep script exits 0 with 10/10 PASS afterward — counts.todos is never silently reverted to the capped value."
     why_human: "This is a `verification: backstop` truth in 83-03-PLAN.md's must_haves — it describes behavior conditional on a future /gsd-update that has not run yet and cannot be exercised by this verification pass. No update has occurred since the patch was applied (2026-08-18), so there is no evidence yet to confirm or refute the mitigation actually works end-to-end; only that the four documented mitigations (committed diff, seeded pristine baseline, re-runnable sweep, CLAUDE.md note) are present, which was verified directly."
@@ -15,7 +16,7 @@ human_verification:
 
 **Phase Goal:** Each of three gsd-core 1.9.1 defects is resolved by the cheapest correct action — upgrade, file upstream, or a verified local patch — never a local patch redundant with an upstream fix already in flight.
 **Verified:** 2026-08-20T00:45:00Z
-**Status:** human_needed
+**Status:** passed — the single `human_needed` item was executed and passed on 2026-08-20 (see `83-UAT.md`); frontmatter canonicalized 2026-08-22.
 **Re-verification:** No — initial verification
 
 ## Verification Approach
@@ -175,3 +176,24 @@ CLAUDE.md now carries that reminder durably.
 
 _Verified: 2026-08-20T00:45:00Z_
 _Verifier: Claude (gsd-verifier)_
+
+---
+
+## Resolution of the human-verification item (2026-08-22)
+
+The lone item that held this report at `human_needed` — the `verification: backstop` truth about the
+patch surviving a `/gsd-update` — is now discharged with direct evidence rather than deferred.
+
+A real `1.10.0 → 1.11.0` upgrade on 2026-08-20 exercised the full cycle: the installer detected and
+backed up the modified `audit.cjs`, the fresh install regressed `counts.todos` to the capped `5`
+against 9 on disk (confirming the defect is still unfixed upstream in 1.11.0), the committed
+recovery diff applied at exit 0 despite `countReal` moving 687 → 1055, and the sweep re-passed
+10/10. Manifest drift returned to 1, re-arming the backup for the next upgrade.
+
+A follow-up on 2026-08-22 additionally proved the *convenient* recovery route: `/gsd-update
+--reapply` hash-matched the pristine baseline, isolated the single user hunk from 1,138 lines of
+upstream change, correctly concluded no write was needed, and passed both the deterministic hunk
+gate and the table gate.
+
+**Score unchanged at 9/9 automated truths; the 10th (backstop) truth now also verified.**
+Residual R-83-02 stands: recovery remains a manual step that fails silently if skipped.

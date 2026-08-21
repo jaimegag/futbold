@@ -63,7 +63,7 @@ Full detail: `.planning/milestones/v4.1-ROADMAP.md` · Audit: `.planning/milesto
 - [x] **Phase 80: CI Test Coverage & Documentation** - Wire every `*.test.sh` suite on disk into both CI workflows (five previously orphaned, plus a new enforcement suite), retrofit shared helpers, and document `scripts/__tests__/` (completed 2026-08-15)
 - [x] **Phase 81: Backend Hygiene** - Replace `@MockBean` with `@MockitoBean` and close the Lombok `@Builder.Default` gaps (completed 2026-08-17)
 - [x] **Phase 82: Frontend UX Fixes** - Gate `LeagueStandingsTable` on `useCanWrite()`, fix mobile card-stack row-height distortion, and fix match-detail back-navigation (completed 2026-08-18)
-- [ ] **Phase 83: GSD Core Tooling Defects** - Triage three gsd-core 1.9.1 defects against upstream before patching only what triage leaves unfixed and blocking
+- [x] **Phase 83: GSD Core Tooling Defects** - Triage three gsd-core 1.9.1 defects against upstream before patching only what triage leaves unfixed and blocking (completed 2026-08-22)
 
 ## Phase Details
 
@@ -223,7 +223,7 @@ Evidence: `phases/83-gsd-core-tooling-defects/83-PRE-UPGRADE-REPRO.md`.
 | 80 — CI Test Coverage & Documentation | 3/3 | Complete    | 2026-08-15 |
 | 81 — Backend Hygiene | 2/2 | Complete    | 2026-08-17 |
 | 82 — Frontend UX Fixes | 2/2 | Complete    | 2026-08-18 |
-| 83 — GSD Core Tooling Defects | 3/3 | In Progress|  |
+| 83 — GSD Core Tooling Defects | 3/3 | Complete    | 2026-08-22 |
 
 Phases 1–77 (v0.1–v4.1): all complete — see `.planning/milestones/` for per-milestone detail.
 

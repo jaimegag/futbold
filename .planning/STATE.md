@@ -2,19 +2,19 @@
 gsd_state_version: 1.0
 milestone: v4.2
 milestone_name: Debt Paydown, Ops Hardening & UX Fixes
-current_phase: 83
-status: completed
+status: Awaiting next milestone
 stopped_at: Phase 83 complete — all phases complete
-last_updated: "2026-08-21T22:46:05.753Z"
+last_updated: "2026-08-22T14:52:56.901Z"
 last_activity: 2026-08-22
-last_activity_desc: Phase 83 complete
-state_head: 72e6a556a94c5281e197abdc6e12ba850fec6372
+last_activity_desc: Milestone v4.2 completed and archived
+state_head: 8ba9f63763cf277f0073aa2681ae365c53a06e5a
 progress:
   total_phases: 6
   completed_phases: 6
   total_plans: 18
   completed_plans: 18
   percent: 100
+current_phase: 83
 ---
 
 # Project State: Futbold
@@ -30,12 +30,10 @@ See: .planning/PROJECT.md (updated 2026-08-03 after v4.1 milestone close)
 
 ## Current Position
 
-Phase: 83
-Plan: Not started
-Status: All phases complete
-Last activity: 2026-08-22 — Phase 83 complete
-
-Progress: [██████████] 100%
+Phase: Milestone v4.2 complete
+Plan: —
+Status: Awaiting next milestone
+Last activity: 2026-08-22 — Milestone v4.2 completed and archived
 
 ## Research Provenance
 
@@ -149,19 +147,7 @@ Resume file: None
 
 ## Operator Next Steps
 
-- Review the roadmap draft (`.planning/ROADMAP.md` → v4.2 section) and approve or request changes.
-- Once approved, run `/gsd-plan-phase 78` to plan Import Guard Hardening — note Phase 78's AR-01
-  enforcement route is a deliberate open decision to resolve during discuss/plan with evidence.
-
-- Phase 79 depends on Phase 78 (shared-file collision on `scripts/db-import-cloudsql.sh`) —
-  plan/execute 78 before 79, or coordinate explicitly if run in parallel.
-
-- Phase 82 touches `frontend/` — the mandatory `lint && test && build` gate applies
-  (`--no-file-parallelism` on the unit suite).
-
-- Phase 83 targets `~/.claude/gsd-core/`, outside this repo — no CI gate; verify by manual
-  reproduction before and after.
-</content>
+- Start the next milestone with /gsd-new-milestone
 
 ### Quick Tasks Completed
 
@@ -225,3 +211,28 @@ Resume file: None
 - [Phase ?]: 83-02: detect-custom-files cannot detect this patch (path-membership check, not content-hash) — durability proven instead via direct inspection of the real installer's saveLocalPatches, which does hash-compare and will back up the file on the next /gsd-update
 - [Phase ?]: 83-03: operator selected file-none (2026-08-20) — deferred both remaining upstream defects, drafts preserved in 83-TRIAGE.md for later filing
 - [Phase ?]: 83-03: todo kept in pending/ — defect 2's re-test obligation only becomes actionable at the v4.2-close between-milestones window
+
+## Deferred Items — Acknowledged at Milestone Close
+
+Items acknowledged and deferred at milestone close, most recent first. Distinct from
+"Deferred Items — Promoted Into v4.2" above, which records items pulled *into* a milestone.
+
+Acknowledgement suppresses an item from `audit-open` only while its observed state is unchanged;
+edit the artifact and it resurfaces at the next scan and must be acknowledged again.
+
+| Category | Item | Status | Deferred At | Milestone |
+|----------|------|--------|-------------|-----------|
+| seeds | SEED-001-gcp-identity-history-scrub | dormant | 2026-08-22 | v4.2 |
+| todos | 2026-08-02-orphaned-bash-test-files-not-in-ci.md | (presence-only) | 2026-08-22 | v4.2 |
+| todos | 2026-08-03-gsd-core-audit-open-count-cap-and-milestone-name.md | (presence-only) | 2026-08-22 | v4.2 |
+| todos | 2026-08-03-migrate-mockbean-to-mockitobean.md | (presence-only) | 2026-08-22 | v4.2 |
+| todos | 2026-08-03-player-builder-default-annotations.md | (presence-only) | 2026-08-22 | v4.2 |
+| todos | 2026-08-07-backend-origin-named-twice-across-deploy-paths.md | (presence-only) | 2026-08-22 | v4.2 |
+| todos | 2026-08-08-new-test-suites-missing-exec-bit.md | (presence-only) | 2026-08-22 | v4.2 |
+| todos | 2026-08-17-no-failsafe-binding-its-never-run-in-ci.md | (presence-only) | 2026-08-22 | v4.2 |
+| todos | 2026-08-18-match-detail-tournament-badge-clips-mid-word.md | (presence-only) | 2026-08-22 | v4.2 |
+| todos | 2026-08-18-no-scroll-reset-on-route-navigation.md | (presence-only) | 2026-08-22 | v4.2 |
+
+**Note on the gsd-core todo:** kept deliberately open rather than resolved — defect 2
+(`milestone_name` read path) can only be reproduced in the between-milestones window this close
+creates. Re-test it before starting v4.3.

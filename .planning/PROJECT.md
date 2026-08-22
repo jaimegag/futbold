@@ -24,7 +24,16 @@ A web application for a soccer team manager/coach to organize their team — man
 
 A manager can run their entire team — roster to results — in one place, with stats flowing in automatically from SubTime CSV exports and available to players without extra work.
 
-## Last Milestone: v4.1 Design Consistency, Match Events UX & Guard Extraction — ✅ SHIPPED 2026-08-03
+## Last Milestone: v4.2 Debt Paydown, Ops Hardening & UX Fixes — ✅ SHIPPED 2026-08-22
+
+**Goal (delivered):** Cleared the pending-todo backlog that had accumulated since v3.x, hardened the destructive-import guard and the repo's cloud identity, and fixed three carried UX defects. No new product surface, by design.
+
+**Delivered:** 6 phases, 18 plans, 49 tasks, 14/14 requirements. Import guard moved from regex-only enforcement to a runtime `CONFIRM_TARGET_DB_OK` sentinel checked before `TRUNCATE`; all four degenerate-URL shapes fixed via one shared `_parse_db_url` decomposition; GCP identity parameterized out of the deployment path and pinned by a regression gate; every `*.test.sh` suite wired into both CI workflows with a new backend-origin verification gate; `@MockBean` → `@MockitoBean` (unblocks Spring Boot 4); `LeagueStandingsTable` gated on `useCanWrite()` — the last ungated write surface; match-detail back-navigation now returns where you came from. Milestone audit **passed** — 14/14 requirements, 14/14 integration seams wired, 4/4 E2E flows, 0 blockers.
+
+**Closeout note:** 10 items acknowledged rather than resolved (9 backlog todos + 1 dormant seed) — see STATE.md. Separately, 13 *inherited* open artifacts from v0.1–v2.7 were resolved during this close rather than deferred, including live browser verification of four items dating to v1.0.
+
+<details>
+<summary>Previous: v4.1 Design Consistency, Match Events UX & Guard Extraction — ✅ SHIPPED 2026-08-03</summary>
 
 **Goal (delivered):** Rolled the approved v4.0 roster table design out across the remaining table views, made match events readable instead of a raw edit grid, and safely de-duplicated the destructive DB-import guard. Three fully independent tracks, run in parallel.
 
@@ -130,30 +139,22 @@ A manager can run their entire team — roster to results — in one place, with
 
 </details>
 
-## Current Milestone: v4.2 Debt Paydown, Ops Hardening & UX Fixes — STARTED 2026-08-04
+</details>
 
-**Goal:** Clear the entire pending-todo backlog, harden the destructive-import guard and the repo's cloud identity, and fix three carried UX defects — no new product surface.
+## Current Milestone: none — v4.2 shipped 2026-08-22
 
-**Target features:**
-- **Import-guard hardening** — fix all four degenerate-URL shapes in `scripts/lib/confirm-target.sh` (two userinfo leaks, the `?query`-slash derived-name hijack, the unencoded-`/` password), and **close AR-01 in the same pass** by replacing regex-only anti-re-inlining enforcement with a structural check. The bash-4+ (`BASHPID`) vs `shfmt`-dependency route is a deliberate open decision for the phase, not pre-committed.
-- **Cloud identity de-hardcoding** — parameterize `SQL_INSTANCE_CONN`/`SQL_DATABASE`, then scrub `example-project-000000`, project number `000000000000`, and the live `riverbendfc.futbold.example-project-000000.co` domains repo-wide: 4 scripts (`deploy-cloudrun.sh`, `bootstrap-gcp.sh`, `db-import-cloudsql.sh`, `db-export-cloudsql.sh`), both CI workflows, and 2 docs. These become required env vars / GitHub repo variables — deploys must stay green, so this is not a deletion.
-- **CI test-coverage completion** — wire `seed-demo` (48), `csv-cleanup` (13), and `db-import-local` (4) into `test-scripts` in both workflows, retrofit the latter two onto `_helpers.sh`, and document `scripts/__tests__/` (9 files, 5 suites, ~209 assertions, no README today). Closing this unlocks strengthening Phase 77's workflow-parity assertion to "every suite on disk is invoked by CI".
-- **Backend hygiene** — `@MockBean` → `@MockitoBean` (Spring Boot 4 hard blocker), and `@Builder.Default` on `Player.positions`/`active` where Lombok silently yields `null` and `active=false`.
-- **Frontend UX fixes** — `useCanWrite()` gate on `LeagueStandingsTable`; long names skewing mobile card-stack row heights; context-aware back-navigation so tournament → match detail → back returns to the tournament.
-- **gsd-core defect patches** — three 1.9.1 defects (`audit-open` count cap past 5, wrong `milestone_name` in progress, `init.phase-op` cannot resolve archived phases). Scoped to its **own phase**, verified by manual reproduction — the target lives in `~/.claude/gsd-core/`, outside this repo, so no CI can gate it.
+No milestone is currently active. v4.2 closed 2026-08-22 with all 6 phases verified and 14/14
+requirements satisfied.
 
-**Key context:**
-- Phase numbering continues from 77 → **Phase 78+**.
-- **All seven pending todos are in scope** (operator decision 2026-08-04). Two items deliberately expand beyond their source todo: AR-01 folded into the `confirm-target.sh` work, and the identifier scrub widened past `db-import-cloudsql.sh` to the whole repo.
-- No schema work expected — 13 Flyway migrations applied, V14 unused.
-- Debt/hardening milestone: no new user-facing capability, so requirements are phrased as defect closure and operability rather than new manager workflows.
+**Next:** run `/gsd-new-milestone` to scope v4.3. Phase numbering continues from 83.
 
-**Carried-forward context for planning:**
-- **Deploy posture:** Google Cloud Run primary (backend always-warm `min-instances=1`, frontend scale-to-zero); Railway maintained secondary. Both `workflow_dispatch`-only, both gating `deploy` on an identical `test-backend` / `test-frontend` / `test-scripts` set.
-- **Test posture (as of v4.1):** frontend 32 files / 271 tests; backend 53 unit + Testcontainers ITs (which need explicit `-Dtest=ClassName` — this pom has no Failsafe plugin, so bare `mvn -B test` overstates coverage); five bash suites (`db-migration.integration` 67, `confirm-target` 77, `seed-demo` 48, `csv-cleanup` 13, `db-import-local` 4).
-- **13 Flyway migrations applied (V1–V13); next is V14.** No schema work in v4.1.
-- **Table language:** `BrandTable` + `PageShell` own the treatment; stats and import tables are the remaining unconverted surfaces (TBL-F1/TBL-F2).
-- **Nyquist gap:** Phases 76 and 77 have no `*-VALIDATION.md`. Not blocking (271 frontend tests, 77+67 script assertions) but the only two phases since v4.0 without one.
+**Carried into the next milestone:**
+- 9 pending todos in `.planning/todos/pending/`, acknowledged at close (see STATE.md). One of them
+  — the gsd-core tooling todo — should be re-tested *now*, during this between-milestones window:
+  defect 2 (`milestone_name` read path) is only reproducible while no milestone is active.
+- `SEED-001` (dormant) — GCP identity history scrub, triggered only if the repo leaves private.
+- Nyquist traceability: phases 79, 81 and 82 have real automated coverage but no `VALIDATION.md`.
+  Phase 80 is a deliberate partial (V-80-R1, accepted manual-only).
 
 ## Requirements
 
@@ -290,12 +291,28 @@ A manager can run their entire team — roster to results — in one place, with
 - ✓ The type-to-confirm guard protecting both prod-target importers exists in exactly one place — `scripts/lib/confirm-target.sh` (two pure derivations + one interactive prompt/compare/abort), sourced by both `db-import-railway.sh` and `db-import-cloudsql.sh` via `BASH_SOURCE`-relative sourcing, with no copy of the guard body left in either. A 20-assertion `[D-09]` structural block in CI blocks re-inlining, proven to have teeth by a temporary re-inline — v4.1 Phase 77 (OPS-10)
 - ✓ The extraction is proven behavior-identical: `scripts/__tests__/db-migration.integration.test.sh` passes **unmodified** (67 assertions, 0 failures, verified byte-identical to its pre-phase state) against the refactored scripts. Railway is byte-for-byte unchanged; Cloud SQL gained exactly one sanctioned display-line fix (D-02) — v4.1 Phase 77 (OPS-11)
 - ✓ `docs/DB-MIGRATION.md` reflects the extracted structure and states plainly what is directly exercised, what is covered indirectly, and what remains manually verified only — including a dated transcript of a real three-pass `db-import-cloudsql.sh` run against a throwaway Cloud SQL database, which itself surfaced a defect (the completion line named production, not the actual target) — v4.1 Phase 77 (OPS-12)
+- ✓ All four degenerate-URL shapes in the import guard fixed via one shared fail-closed decomposition — v4.2 (OPS-13)
+- ✓ AR-01 closed — anti-re-inlining enforcement is a runtime sentinel, not regex shape-matching — v4.2 (OPS-14)
+- ✓ Cloud SQL instance and database name resolved from configuration, not hardcoded — v4.2 (OPS-15)
+- ✓ No real GCP identity values in the deployment-facing scripts, workflows, or runbooks — v4.2 (OPS-16, scoped to 9 files; see SEED-001 for the historical-docs residue)
+- ✓ Every `*.test.sh` suite on disk wired into both CI workflows — v4.2 (TEST-05)
+- ✓ Script test suites share `_helpers.sh` instead of copy-pasted assert helpers — v4.2 (TEST-06)
+- ✓ `scripts/__tests__/README.md` documents every suite, its coverage and prerequisites — v4.2 (DOC-13)
+- ✓ No deprecated `@MockBean`/`@SpyBean` in the backend — Spring Boot 4 unblocked — v4.2 (BACK-02)
+- ✓ `Player.builder()` produces correct defaults, guarded by tests — v4.2 (BACK-03)
+- ✓ `ROLE_VIEWER` sees no write controls on `LeagueStandingsTable` — last ungated write surface closed — v4.2 (VIEW-06)
+- ✓ Long names no longer distort mobile card-stack row heights on `/matches` and `/tournaments` — v4.2 (UX-09)
+- ✓ Match-detail back-navigation returns to the originating page, not the global list — v4.2 (UX-10)
+- ✓ Every gsd-core defect triaged upstream before any local patch, outcome recorded per defect — v4.2 (TOOL-02)
+- ✓ The one blocking gsd-core defect patched locally and verified by direct reproduction — v4.2 (TOOL-01)
 
 ### Active
 
-**v4.2 Debt Paydown, Ops Hardening & UX Fixes — in progress (started 2026-08-04).** Scoped requirements with REQ-IDs live in `.planning/REQUIREMENTS.md`; phase mapping in `.planning/ROADMAP.md`.
+**No active milestone.** v4.2 shipped 2026-08-22; its 14 requirements moved to Validated above.
+`.planning/REQUIREMENTS.md` is removed at close and recreated by `/gsd-new-milestone` for v4.3.
 
-Two items below moved *out* of Deferred and into v4.2 scope: the AR-01 regex-only enforcement question (folded into the `confirm-target.sh` hardening) and the `LeagueStandingsTable` `useCanWrite()` gate.
+The two items promoted into v4.2 scope on 2026-08-04 — the AR-01 regex-only enforcement question
+and the `LeagueStandingsTable` `useCanWrite()` gate — both shipped (OPS-14, VIEW-06).
 
 **Deferred / candidate for a future milestone:**
 - Roster table treatment for the **stats** tables (`AggregateStatsTable` — a raw `<table>`, not shadcn, so more work — plus `TopPerformersTable`, `PositionBreakdownTable`) and the **import** tables (`ImportHistoryTable`, `ImportPreviewTable`). Explicitly scoped out of v4.1.
@@ -480,9 +497,11 @@ Two items below moved *out* of Deferred and into v4.2 scope: the AR-01 regex-onl
 | Delete the read-only rendering rather than keep two read paths | `MatchEventTable`'s read-only branch and the new timeline would have been two renderings of the same events, free to drift on which events count as "the opponent's". The grid now imports `isOpponentGoal` from the timeline | ✓ Good — one read rendering, one edit surface; v4.1 Phase 76 (D-14) |
 | Four phase-closure artifacts are independent — passing three proves nothing about the fourth | Phase 76 had UAT, security, and UI review all green and still shipped with no `VERIFICATION.md`. Nothing in the workflow surfaced the absence; the milestone audit found it | ⚠️ Revisit — check `ls .planning/phases/*/[0-9]*-VERIFICATION.md` at phase close, not milestone close; v4.1 |
 
-## Current State: v4.1 complete (shipped 2026-08-03)
+## Current State: v4.2 complete (shipped 2026-08-22)
 
-**77 phases complete across v0.1–v4.1.**
+**83 phases complete across v0.1–v4.2.**
+
+- v4.2 (Phases 78–83): the destructive-import guard now enforces at runtime rather than by regex, GCP identity is parameterized out of the deployment path, every script suite is CI-gated with a new backend-origin verification step, the backend is unblocked for Spring Boot 4, and the last ungated write surface is closed. Milestone audit **passed** — 14/14 requirements, 14/14 integration seams, 4/4 E2E flows, 0 blockers. **Nyquist: 1 compliant, 1 deliberate partial, 4 without a VALIDATION.md.** OPS-13–16, TEST-05/06, DOC-13, BACK-02/03, VIEW-06, UX-09/10, TOOL-01/02
 
 - Phase 77 complete (v4.1): the type-to-confirm guard extracted to `scripts/lib/confirm-target.sh` and sourced by both importers — but only after a 77-assertion DB-free suite closed the `db-import-cloudsql.sh` coverage gap, written before the library existed. Behavior-identical proof: the Phase 74 integration suite passed **unmodified** at 67/0. A manual three-pass Cloud SQL run against a throwaway DB found a real defect (completion line named production, not the target). `[D-09]` structural assertions block re-inlining in CI; AR-01 records the accepted residual detection gap. TEST-04, OPS-10, OPS-11, OPS-12
 - Phase 76 complete (v4.1): `MatchEventTimeline` makes match events read-first for every viewer — chronological, with the assists, subs-off, and own/opponent goals the old read-only table dropped, and a custom hand-drawn football SVG for goals after both lucide candidates were rejected at 18px. Managers toggle to the grid behind a dirty-discard confirm; the read-only branch is deleted (D-14). Mobile card-stack + the codebase's first sticky bottom action bar. No new endpoint or query key. MATCH-07–MATCH-11
@@ -636,3 +655,4 @@ This document evolves at phase transitions and milestone boundaries.
 *Previously: 2026-07-26 after v4.0 milestone. Shipped and archived v4.0 Product Redesign — Roster, Positions & Match View (Phases 70–74, 18 plans, 17/17 requirements; milestone audit passed 17/17 requirements, 8/8 integration seams, 4/4 E2E flows, Nyquist-compliant 5/5).*
 *2026-07-27: reworked the ## Evolution checklist — corrected a reference to a non-existent `/gsd-transition` command, and added the four maintenance checks v4.0 showed get silently skipped.*
 *2026-07-27: started milestone v4.1 Design Consistency, Match Events UX & Guard Extraction. Three tracks — table design rollout (tournaments/matches/tournament-detail, sketch-gated), match events read-first timeline (sketch-gated), and the confirm-target guard extraction behind a coverage-gap-closing test. Phase numbering continues from 74.*
+*2026-08-22 after v4.2 milestone. Shipped and archived v4.2 Debt Paydown, Ops Hardening & UX Fixes (Phases 78–83, 18 plans, 49 tasks, 14/14 requirements; milestone audit passed — 14/14 requirements, 14/14 integration seams, 4/4 E2E flows, 0 blockers). Closeout was override_closeout: 10 items acknowledged (9 backlog todos + SEED-001 dormant), 0 carried forward. Notably the close also resolved 13 inherited open artifacts from v0.1–v2.7 that gsd-core 1.11.0's widened audit-open surfaced for the first time — 7 UAT and 6 verification records, four of them re-tested live in the browser rather than deferred.*

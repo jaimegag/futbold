@@ -1,5 +1,46 @@
 # Milestones
 
+## v4.2 Debt Paydown, Ops Hardening & UX Fixes (Shipped: 2026-08-22)
+
+**Phases completed:** 6 phases, 18 plans, 49 tasks
+
+**Timeline:** 2026-08-05 → 2026-08-22 (17 days, 166 commits, 145 files changed, +22,461 / −583)
+
+**Closeout:** override_closeout. Audit `passed` — 14/14 requirements satisfied, cross-phase
+integration 14/14 wired, 4/4 E2E flows complete, zero blockers.
+
+**Known verification overrides:** 10 newly acknowledged, 0 carried forward from a prior close
+(see STATE.md "Deferred Items — Acknowledged at Milestone Close"). All 10 are backlog rather than
+milestone gaps: 9 pending todos plus one dormant seed (SEED-001, GCP identity history scrub).
+
+**Nyquist coverage:** 1 compliant (78, reconciled at close), 1 partial (80, a deliberately
+accepted manual-only residual), 4 without a VALIDATION.md (79, 81, 82 have real automated
+coverage but no traceability doc; 83's was correctly skipped — research disabled).
+
+**Pre-close artifact sweep:** 13 inherited open artifacts from milestones v0.1–v2.7 were
+*resolved* rather than deferred — 7 UAT and 6 verification records, including live browser
+verification of four items (CSV import, stats Min/Game columns, cup round dropdown, position
+breakdown bars). They surfaced for the first time because gsd-core 1.11.0 widened `audit-open` to
+scan archived phases.
+
+**Key accomplishments:**
+
+- A plain-global `CONFIRM_TARGET_DB_OK` sentinel set only on `confirm_target_db`'s success path, checked at the danger site in both importers before TRUNCATE, replacing regex-only anti-re-inlining enforcement with a runtime property no subshell-wrap shape can defeat — verified end-to-end (79→90 assertions) with teeth proofs against both synthetic and real-file regressions.
+- One shared `_parse_db_url` bash-parameter-expansion decomposition (zero `sed` invocations) replaces two independent regexes in `sanitize_db_url`/`derive_target_db`, fixing all four degenerate-URL shapes — trailing-slash and no-path userinfo leaks, a `?query`-slash derived-name hijack, and an unencoded-`/` password — landed test-first so the suite's red-to-green transition proves the parser is what changed the four sanctioned outcomes.
+- `docs/DB-MIGRATION.md`'s guard-behavior, calling-convention, and test-coverage sections rewritten to describe the v4.2 runtime sentinel and shared URL decomposition as current behavior — replacing four stale `KNOWN LIMITATION`/`KNOWN BEHAVIOR` entries and the static-regex-as-state-of-the-art framing — with the AR-01 enforcement-route decision and its residual recorded plainly, and the D-14 gate proving `db-migration.integration.test.sh` stayed byte-identical and green at 70/0 throughout the phase.
+- Closed AR-78-05 by adding a two-way message discriminator inside `_parse_db_url`'s existing userinfo-slash branch, so an unencoded `@` in a database name now aborts with an accurate `%40` message instead of a misleading raw-slash-in-password message, without touching the pinned userinfo/host boundary rule or any of the 107 pre-existing guard assertions.
+- Parameterized `SQL_INSTANCE_CONN` in both Cloud SQL helper scripts (with the importer's preflight deliberately ordered after four pinned guard assertions) and rewrote `bootstrap-gcp.sh`'s Variables block into a required-identity/defaulted-shape split, renaming its two service-account variables to remove a cross-script naming collision.
+- Both runbooks now fully describe the configuration contract every script and workflow resolves from (zero real GCP identity anywhere), a pattern-based regression gate pins the contract against re-hardcoding, and a real `workflow_dispatch` deploy — with three genuine runbook defects the operator found and fixed along the way — proves the Cloud Run path still ships. OPS-15 and OPS-16 are closed.
+- csv-cleanup.test.sh and db-import-local.test.sh now source `_helpers.sh` (zero local duplication), all 8 on-disk suites are documented in a new teeth-proven `scripts/__tests__/README.md`, and REQUIREMENTS.md/ROADMAP.md no longer quote the stale "three orphaned suites out of five" text.
+- Extracted `scripts/ci-verify-backend-origin.sh` closes the silent-success case where a stale `VITE_API_URL` deployed green and broke only in the browser — proven locally against a stubbed `gcloud` (29 assertions) and live on Cloud Run CI/CD run 31678208007, which also surfaced and fixed a real IAM permission gap (`roles/run.viewer`) the stub couldn't have caught.
+- `LeagueStandingsTable` now honours `useCanWrite()`: a viewer sees zero write controls (per-row Edit/Del, mid-edit Save/Cancel, `+ Add team`), a manager is unchanged — closing the last ungated write surface in the app.
+- All four match-detail entry paths now carry their origin through `location.state`, so back navigation returns to the tournament (or import page) you came from instead of always dead-ending at `/matches`; the `/matches` mobile card's tournament-name line is bounded to one clipped line, and the `/tournaments` card is proven already bounded by an executed test.
+- All three gsd-core defects triaged against `open-gsd/gsd-core` with evidence-backed routes; only defect 1 (audit-open's `_remainder_count` count cap) is authorized for a local patch — defects 2 and 3 have no capturable before-state on the installed 1.10.0 build.
+- Patched the installed `~/.claude/gsd-core/bin/lib/audit.cjs` so `query audit-open --json` reports the true todos count past the 5-item display cap, proved on an 8-case fixture sweep plus live before/after evidence against this repo, with the out-of-repo edit committed as a reviewable diff and its real durability mechanism (not the one the plan assumed) verified by direct source inspection.
+- Operator selected `file-none` at the blocking checkpoint (2026-08-20): both remaining upstream defects were deferred rather than filed, recorded verbatim in `83-TRIAGE.md` with draft issue bodies preserved, and CLAUDE.md gained a durability note explaining how the Phase 83-02 `audit.cjs` patch survives (or is recovered from) a future `/gsd-update`.
+
+---
+
 ## v4.1 Design Consistency, Match Events UX & Guard Extraction (Shipped: 2026-08-03)
 
 **Phases completed:** 3 phases (75–77), 13 plans, 38 tasks

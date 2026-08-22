@@ -5,6 +5,10 @@ title: Scrub real GCP identity values from git history if futbold ever leaves pr
 status: dormant
 created: 2026-08-22
 origin: v4.2 milestone audit — OPS-16 warning
+audit_acknowledged:
+  milestone: v4.2
+  at: 2026-08-22
+  status: dormant
 ---
 
 # SEED-001 — GCP identity scrub, history-level
@@ -59,6 +63,7 @@ justified by the trigger and not before.
 - Whether to rotate the service accounts rather than hide their addresses — cheaper than a history
   rewrite and arguably more effective, since an address is only useful against an account that
   still exists.
+
 - Whether the project itself should be recreated under a fresh id, which moots the history entirely.
 
 ## Related

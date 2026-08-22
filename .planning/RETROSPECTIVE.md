@@ -4,6 +4,92 @@ Living retrospective — one section per milestone, cross-milestone trends at bo
 
 ---
 
+## Milestone: v4.2 — Debt Paydown, Ops Hardening & UX Fixes
+
+**Shipped:** 2026-08-22
+**Phases:** 6 (78–83) | **Plans:** 18 | **Tasks:** 49
+**Timeline:** 2026-08-05 → 2026-08-22 (17 days, 166 commits, 145 files, +22,461 / −583)
+
+### What Was Built
+
+Six independent debt tracks, no new product surface by design. The import guard moved off
+regex-only enforcement to a runtime `CONFIRM_TARGET_DB_OK` sentinel checked at the danger site
+before `TRUNCATE`; all four degenerate-URL shapes fell to one shared `_parse_db_url` decomposition
+landed test-first. GCP identity was parameterized out of the deployment path and pinned by a
+regression gate, proven by a real `workflow_dispatch` deploy. Every `*.test.sh` suite is now wired
+into both CI workflows, plus a new backend-origin gate that closes the silent-success case where a
+stale `VITE_API_URL` deployed green and only broke in the browser. `@MockBean` → `@MockitoBean`
+unblocked Spring Boot 4. `LeagueStandingsTable` gained its `useCanWrite()` gate — the last ungated
+write surface. Match-detail back-navigation now returns where you came from. And gsd-core's own
+`audit-open` count cap was patched in the live toolchain.
+
+### What Worked
+
+- **Test-first on the URL parser.** Phase 78-02 landed the four expected-value changes as a red
+  suite before touching the parser, so the red→green transition is itself the proof that the
+  parser caused the change. Much stronger than asserting the end state.
+- **Teeth proofs.** Several phases didn't just add an assertion — they reverted the fix and watched
+  the assertion fail, then restored. Phase 80 caught a README count drift this way; Phase 78 proved
+  its ordering assertion could distinguish a correct file from a broken one.
+- **Live deploys as verification.** Phase 79-05 and 80-03 both ran real Cloud Run deploys rather
+  than trusting stubs. Each surfaced defects a stub could not have: three runbook errors and a
+  missing `roles/run.viewer` IAM permission.
+- **Honest partial flags.** Phase 80 recorded `nyquist_compliant: false` with a documented,
+  empirically-tested reason rather than rounding up to true. That single decision is why the
+  milestone audit could be trusted.
+
+### What Was Inefficient
+
+- **The `audit-open` count cap hid work for months.** Nine pending todos reported as five, so the
+  backlog looked smaller than it was at every prior close. Fixing the tool (Phase 83) was the
+  precondition for seeing the real state — the milestone that cleared the backlog first had to fix
+  the instrument measuring it.
+- **A validation strategy written at plan time and never reconciled.** Phase 78's `VALIDATION.md`
+  had a full strategy but sat at `status: draft` with `TBD` task ids and an inverted wave↔requirement
+  mapping. Reconciling it at close took minutes; leaving it would have been a permanent
+  NOT-VALIDATED. Reconcile at phase end, not at milestone close.
+- **Requirement text broader than delivered scope.** OPS-16 reads "no real GCP project id in the
+  repo" but the delivered guarantee covers 9 deployment-facing files. The narrowing was recorded,
+  but the requirement text was never amended to match — so the audit had to carry a warning.
+
+### Patterns Established
+
+- **Runtime sentinel over source pattern-matching** for guard enforcement. A regex can only assert
+  what the source looks like; a sentinel asserts what actually ran.
+- **`ci-wiring.test.sh` as a meta-suite** — it enumerates every `*.test.sh` on disk and asserts each
+  is wired into both workflows plus the README. Adding a suite without wiring it now turns the gate
+  red rather than silently orphaning it.
+- **Ownership relocation over deletion.** Phase 80 moved static wiring checks out of the
+  integration suite into the meta-suite and left an anti-circularity backstop, rather than
+  deleting them. The assertion count dropped; coverage did not.
+- **Acknowledge vs resolve is a real distinction at close.** 13 inherited artifacts were resolved
+  with evidence; 10 backlog items were acknowledged. Conflating the two would have hidden which was
+  which.
+
+### Key Lessons
+
+- **Fix the instrument before trusting the measurement.** The backlog "shrank" only after the
+  counter stopped lying.
+- **A private repo changes the remediation, not the finding.** The OPS-16 residue is in 97 commits;
+  scrubbing 40 working-tree files would have looked like a fix while changing nothing. It became a
+  dormant seed with a trigger instead of a todo that would have been done wrong.
+- **Superseded ≠ violated.** Phase 78's D-14 required a file to stay byte-identical; Phase 80
+  deliberately changed it. Recording *which* is the difference between a clean history and a
+  phantom regression for the next reader.
+- **A test asserting a class exists is not a test that the behavior works.** Carried from Phase 82
+  into CLAUDE.md: jsdom has no layout engine, so `truncate`-on-button had to be verified in a real
+  browser.
+
+### Cost Observations
+
+- Model mix: opus for planning and orchestration, sonnet for executors, reviewers, verifiers and
+  auditors — the standard profile, unchanged.
+- The close itself was disproportionately expensive: resolving 13 inherited artifacts and running
+  four live browser verifications cost more than several of the phases. Most of that was one-time
+  debt from milestones that closed without the visibility 1.11.0's wider scan now provides.
+
+---
+
 ## Milestone: v4.1 — Design Consistency, Match Events UX & Guard Extraction
 
 **Shipped:** 2026-08-03
@@ -1013,19 +1099,30 @@ Position vocabulary expanded to 14 codes and centralized to one source per side 
 > **Note:** this table lapsed after v2.5 — v2.6 through v3.6 were not recorded. v4.0 is appended
 > below; the gap is left visible rather than back-filled from memory.
 
-| Metric | v0.1 | v1.0 | v1.1 | v1.2 | v1.3 | v1.4 | v1.5 | v1.6 | v2.0 | v2.1 | v2.5 | … | v4.0 | v4.1 |
-|--------|------|------|------|------|------|------|------|------|------|------|------|---|------|------|
-| UAT pass rate (first run) | 8/12 (67%) | n/a | 1 bug caught (LazyInit) | 1 bug caught (LazyInit on new controller) | 2/4 tests had bugs (inverted isHome, missing column header rename) | 3/4 passed; 1 gap (free-text Input bypassing capacity) | Audit caught integration gap (inline type drift) missed by phase verifier | Login fix needed (bcrypt double-encode); trading card 5 post-UAT fix commits | No UAT — infra milestone; production verification via GHA logs | 2/3 passed; layout preference (score/status order) caught + fixed inline | Infra milestone; verification via browser session at custom domains + GHA workflow run | … | 5 phases all UAT-passed; issues fixed inline (P70 1, P71 2, P72 4 change-requests) — no gap-closure phase | 3 phases all UAT-passed first run (8/8, 12/12, 6/6), 0 issues — but Phase 76 shipped with no VERIFICATION.md, caught at milestone audit |
-| Gap closure plans needed | 3 | 0 | 0 | 0 | 1 (plan 10-02) | 2 (13-03 DB constraint, 13-04 Select dropdown) | 1 (phase 17 — MatchEventTable guest save fix) | 0 | 0 | 0 | 0 | … | 0 | 0 (one verifier pass, no closure phase) |
-| Avg plan duration | ~5 min | ~8 min | ~7 min | ~8 min | ~3 min | ~4 min | ~5 min | ~13 min | ~20 min | ~10 min | ~25 min | … | ~20 min | ~20 min |
-| Phases | 1 | 3 | 1 | 3 | 3 | 2 | 4 | 3 | 3 | 3 | 4 | … | 5 | 3 |
-| Plans | 6 | 20 | 5 | 7 | 4 | 6 | 6 | 6 | 6 | 5 | 8 | … | 18 | 13 |
-| Files changed | 78 | 113 | 40 | 73 | 9 | ~15 | 30 | 59 | 66 | 37 | 86 | … | 159 | 189 (36 excl. .planning/) |
+| Metric | v0.1 | v1.0 | v1.1 | v1.2 | v1.3 | v1.4 | v1.5 | v1.6 | v2.0 | v2.1 | v2.5 | … | v4.0 | v4.1 | v4.2 |
+|--------|------|------|------|------|------|------|------|------|------|------|------|---|------|------|------|
+| UAT pass rate (first run) | 8/12 (67%) | n/a | 1 bug caught (LazyInit) | 1 bug caught (LazyInit on new controller) | 2/4 tests had bugs (inverted isHome, missing column header rename) | 3/4 passed; 1 gap (free-text Input bypassing capacity) | Audit caught integration gap (inline type drift) missed by phase verifier | Login fix needed (bcrypt double-encode); trading card 5 post-UAT fix commits | No UAT — infra milestone; production verification via GHA logs | 2/3 passed; layout preference (score/status order) caught + fixed inline | Infra milestone; verification via browser session at custom domains + GHA workflow run | … | 5 phases all UAT-passed; issues fixed inline (P70 1, P71 2, P72 4 change-requests) — no gap-closure phase | 3 phases all UAT-passed first run (8/8, 12/12, 6/6), 0 issues — but Phase 76 shipped with no VERIFICATION.md, caught at milestone audit | 6 phases UAT-passed (16/16, 21/21, 4/4, 1/1); 0 issues. Close also resolved 13 *inherited* artifacts from v0.1–v2.7, newly visible after gsd-core 1.11.0 widened audit-open |
+| Gap closure plans needed | 3 | 0 | 0 | 0 | 1 (plan 10-02) | 2 (13-03 DB constraint, 13-04 Select dropdown) | 1 (phase 17 — MatchEventTable guest save fix) | 0 | 0 | 0 | 0 | … | 0 | 0 (one verifier pass, no closure phase) | 0 |
+| Avg plan duration | ~5 min | ~8 min | ~7 min | ~8 min | ~3 min | ~4 min | ~5 min | ~13 min | ~20 min | ~10 min | ~25 min | … | ~20 min | ~20 min | ~15 min |
+| Phases | 1 | 3 | 1 | 3 | 3 | 2 | 4 | 3 | 3 | 3 | 4 | … | 5 | 3 | 6 |
+| Plans | 6 | 20 | 5 | 7 | 4 | 6 | 6 | 6 | 6 | 5 | 8 | … | 18 | 13 | 18 |
+| Files changed | 78 | 113 | 40 | 73 | 9 | ~15 | 30 | 59 | 66 | 37 | 86 | … | 159 | 189 (36 excl. .planning/) | 145 (~30 excl. .planning/) |
 
-| Nyquist coverage | — | — | — | — | — | — | — | — | — | — | — | … | 5/5 (2 filled retroactively) | 1/3 (P76, P77 have no VALIDATION.md) |
-| Milestone audit | — | — | — | — | — | — | — | — | — | — | — | … | passed 17/17 | passed 14/14 (after closing one artifact gap) |
+| Nyquist coverage | — | — | — | — | — | — | — | — | — | — | — | … | 5/5 (2 filled retroactively) | 1/3 (P76, P77 have no VALIDATION.md) | 1/6 compliant, 1 deliberate partial, 4 no VALIDATION.md |
+| Milestone audit | — | — | — | — | — | — | — | — | — | — | — | … | passed 17/17 | passed 14/14 (after closing one artifact gap) | passed 14/14, integration 14/14, flows 4/4 |
 
-**Trend worth naming:** Nyquist coverage has now degraded two milestones running (v4.0: 3/5 at
-audit time, filled retroactively; v4.1: 1/3, not filled). The v4.0 retrospective's remedy was to
-document the rule in PROJECT.md — which demonstrably did not change behavior. See v4.1 Key
-Lesson 2.
+**Trend worth naming:** Nyquist coverage has now degraded three milestones running (v4.0: 3/5 at
+audit time, filled retroactively; v4.1: 1/3, not filled; v4.2: 1/6 compliant). Documenting the
+rule in PROJECT.md after v4.0 demonstrably did not change behavior, and neither did restating it
+after v4.1. v4.2 reconciled exactly one phase (78) and only because the milestone audit surfaced
+it at close.
+
+The pattern is now clear enough to name precisely: **`VALIDATION.md` gets seeded at plan time and
+abandoned, because nothing forces reconciliation at phase end.** `audit-open` has no validation
+category, so a missing or draft file is invisible between milestone closes. Any real fix has to
+put the check somewhere that runs per-phase — a documented rule has failed three times.
+
+**Second trend, new in v4.2:** the close cost more than several phases, because gsd-core 1.11.0
+widened `audit-open` to scan archived phases and surfaced 13 inherited artifacts from v0.1–v2.7
+that no prior close could see. That is one-time debt, not a recurring cost — but it is a reminder
+that "clean at close" was previously a statement about the scanner's reach, not about the repo.

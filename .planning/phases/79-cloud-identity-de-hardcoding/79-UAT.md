@@ -1,5 +1,5 @@
 ---
-status: passed
+status: complete
 phase: 79-cloud-identity-de-hardcoding
 source: [79-01-SUMMARY.md, 79-02-SUMMARY.md, 79-03-SUMMARY.md, 79-04-SUMMARY.md, 79-05-SUMMARY.md]
 started: 2026-08-08T00:00:00Z

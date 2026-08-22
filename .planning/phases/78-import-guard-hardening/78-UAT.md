@@ -1,5 +1,5 @@
 ---
-status: passed
+status: complete
 phase: 78-import-guard-hardening
 source: [78-01-SUMMARY.md, 78-02-SUMMARY.md, 78-03-SUMMARY.md]
 started: 2026-08-06T00:00:00Z

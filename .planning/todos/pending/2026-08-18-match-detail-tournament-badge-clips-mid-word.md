@@ -5,8 +5,13 @@ area: frontend
 resolves_phase: null
 do_at: Any frontend phase touching MatchDetailPage. Small and self-contained; safe to fold into unrelated work on that page.
 files:
+
   - frontend/src/features/match/MatchDetailPage.tsx
   - frontend/src/components/ui/badge.tsx
+
+audit_acknowledged:
+  milestone: v4.2
+  at: 2026-08-22
 ---
 
 ## Problem

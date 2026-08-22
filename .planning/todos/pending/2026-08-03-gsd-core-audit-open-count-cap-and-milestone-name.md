@@ -8,7 +8,12 @@ status: Defects 1 and 3 closed 2026-08-20 (see each section's Route taken below)
 do_at: At the v4.2 close, in the between-milestones window — the only state that reproduces the
   getMilestoneInfo ROADMAP-scrape-with-'milestone'-fallback defect
 files:
+
   - ~/.claude/gsd-core/bin/lib/roadmap-parser.cjs (global install, outside repo — getMilestoneInfo)
+
+audit_acknowledged:
+  milestone: v4.2
+  at: 2026-08-22
 ---
 
 ## Problem
@@ -57,15 +62,18 @@ unpatched aggregation and silently reintroduce this exact under-count.
    `83-PRE-UPGRADE-REPRO.md`), and the live before/after check confirmed the defect reproduces
    identically post-upgrade — 9 on-disk todos vs. `counts.todos: 5`, `counts.total: 7`, unchanged
    from 1.9.1.
+
 2. **Upstream unreported.** `83-TRIAGE.md`'s defect 1 detail section records zero `gh search
    issues` hits for `_remainder_count`, `remainder_count`, and `audit-open counts` against
    `open-gsd/gsd-core`; the one substantive `audit-open` hit (#3458, CLOSED) is a different defect
    (archived-phase scanning gaps in four sibling scanners), confirmed by direct inspection to be
    both unrelated to and absent from the installed `audit.cjs`.
+
 3. **Local patch applied.** Per `83-TRIAGE.md`'s Authorization Verdict (defect 1 — LOCAL PATCH
    AUTHORIZED, scoped to exactly one file), the `countReal` accumulator in
    `~/.claude/gsd-core/bin/lib/audit.cjs` was rewritten from a filter that discarded the
    `_remainder_count` sentinel's value to a `reduce` that adds it back.
+
 4. **Recovery diff committed.** The out-of-repo edit is captured as a reviewable unified diff at
    `.planning/phases/83-gsd-core-tooling-defects/83-audit-cjs-count-fix.patch`, verified to
    reproduce the patched file byte-for-byte against the pristine 1.10.0 baseline.
@@ -173,10 +181,15 @@ PHASE_DIR=$(find .planning/phases .planning/milestones -maxdepth 2 -type d -name
 **Do NOT use the `ls`-glob form** — it looks correct and fails on this box:
 
 ```bash
+
 # BROKEN under zsh (the default shell here)
+
 PHASE_DIR=$(ls -d .planning/phases/77-* .planning/milestones/*/77-* 2>/dev/null | head -1)
+
 #   → zsh: no matches found: .planning/phases/77-*
+
 #   → PHASE_DIR is EMPTY, and 2>/dev/null does not help
+
 ```
 
 zsh's `nomatch` (on by default) aborts the whole command when *any* pattern matches nothing, before
@@ -224,11 +237,15 @@ until someone files it (operator decision, 2026-08-20, `file-none`).
 
 - `.planning/todos/completed/2026-08-02-migrate-to-opengsd-gsd-core.md` — the migration that
   surfaced #1 and #2
+
 - `.planning/milestones/v4.1-phases/76-match-events-timeline/76-VALIDATION.md` — written on the
   archive path per #3's workaround; its header records the same finding
+
 - `.planning/phases/83-gsd-core-tooling-defects/83-TRIAGE.md` — defect routes, authorization
   verdict, and the resolved 2026-08-20 operator decision (`file-none`) with both draft issue bodies
   preserved for later filing
+
 - `.planning/phases/83-gsd-core-tooling-defects/83-POST-FIX-REPRO.md` — before/after reproduction
   evidence for defect 1's local patch
+
 - Memory: `gsd-core-migration-2026-08-03`

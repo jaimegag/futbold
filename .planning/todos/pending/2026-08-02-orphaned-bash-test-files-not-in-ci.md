@@ -4,11 +4,16 @@ title: Wire seed-demo.test.sh, db-import-local.test.sh, and csv-cleanup.test.sh 
 area: ci
 resolves_phase: 80
 files:
+
   - scripts/__tests__/seed-demo.test.sh
   - scripts/__tests__/db-import-local.test.sh
   - scripts/__tests__/csv-cleanup.test.sh
   - .github/workflows/ci-cloudrun.yml
   - .github/workflows/ci-railway.yml
+
+audit_acknowledged:
+  milestone: v4.2
+  at: 2026-08-22
 ---
 
 ## Problem
@@ -43,10 +48,12 @@ Not scoped here. Worth considering when picked up:
   following the exact pattern Phase 77 plan 03 used for `confirm-target.test.sh` — keep the two
   workflows' `test-scripts` job blocks byte-identical (verified via `diff` on the extracted job
   YAML, the convention Phase 74 established).
+
 - Confirm none of the three suites have hidden assumptions that fail in a fresh CI runner
   (`seed-demo.test.sh` in particular touches a local Postgres seed flow — check whether it needs
   Docker/Postgres available the same way `db-migration.integration.test.sh` does, or whether it is
   genuinely DB-free like `confirm-target.test.sh`).
+
 - Consider folding in the `_helpers.sh` retrofit for `db-import-local.test.sh` and
   `csv-cleanup.test.sh` while touching these files, since both changes touch the same suites.
 
@@ -55,5 +62,6 @@ Not scoped here. Worth considering when picked up:
 - Named as a "related cleanup" CONTEXT.md defers, in
   `.planning/phases/77-db-import-guard-extraction/77-CONTEXT.md` → Deferred Ideas; filed here as a
   todo per 77-04's Task 3.
+
 - `confirm-target.test.sh` is explicitly NOT one of the three orphaned suites — it was wired into
   both CI workflows in Phase 77 plan 03.

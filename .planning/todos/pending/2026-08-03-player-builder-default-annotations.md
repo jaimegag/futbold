@@ -5,9 +5,14 @@ area: backend
 resolves_phase: 81
 do_at: Any time — small, self-contained. Good candidate for /gsd-quick or to fold into the next backend phase.
 files:
+
   - backend/src/main/java/com/futbold/player/Player.java
   - backend/src/main/java/com/futbold/stats/PlayerMatchStat.java
   - backend/src/test/java/com/futbold/player/PlayerServiceTest.java (or wherever a guard test lands)
+
+audit_acknowledged:
+  milestone: v4.2
+  at: 2026-08-22
 ---
 
 ## Problem
@@ -45,6 +50,7 @@ Verified 2026-08-03. `Player.builder()` has exactly two call sites:
 
 - `backend/src/main/java/com/futbold/player/PlayerService.java:40` (the only production one) sets
   **both** explicitly — `.positions(parsePositions(req.positions()))` and `.active(true)`
+
 - `backend/src/test/java/com/futbold/stats/AggregateStatsControllerIT.java`
 
 So the discarded defaults are never relied on. This is a latent trap, not a defect — which is

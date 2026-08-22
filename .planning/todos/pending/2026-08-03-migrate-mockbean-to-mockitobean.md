@@ -5,8 +5,13 @@ area: backend
 resolves_phase: 81
 do_at: Before or as the first step of a Spring Boot 4 upgrade. Safe to do now on 3.4.3 — the replacement already exists.
 files:
+
   - backend/src/test/java/com/futbold/auth/ViewerAuthorizationTest.java
   - backend/pom.xml (only if bundled with the Boot version bump)
+
+audit_acknowledged:
+  milestone: v4.2
+  at: 2026-08-22
 ---
 
 ## Problem
@@ -85,6 +90,7 @@ each needs its own verification, none is asserted here:
 - Java baseline (Boot 4 raises the minimum; this project builds on JDK 21 per both CI workflows)
 - Flyway, Testcontainers, and Hibernate versions come from the Boot parent's dependency management
   and will move with it — 13 migrations (V1–V13) currently applied
+
 - `SecurityConfig` / `TestSecurityConfig` — the `@Profile("it")` split and the
   `PasswordEncoderFactories.createDelegatingPasswordEncoder()` + `{noop}` arrangement documented in
   CLAUDE.md are exactly the kind of thing a Spring Security major touches

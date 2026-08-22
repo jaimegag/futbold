@@ -5,7 +5,12 @@ area: frontend
 resolves_phase: null
 do_at: Its own small phase, or a frontend phase that can afford an app-wide navigation UAT pass. NOT a drive-by — see Caution; a naive fix regresses back navigation on every list page.
 files:
+
   - frontend/src/App.tsx
+
+audit_acknowledged:
+  milestone: v4.2
+  at: 2026-08-22
 ---
 
 ## Problem

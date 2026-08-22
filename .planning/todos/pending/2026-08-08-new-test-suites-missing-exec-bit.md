@@ -5,8 +5,13 @@ area: ci
 resolves_phase: 80
 do_at: Fold into Phase 80 — it wires both suites into CI and strengthens the parity assertion, so it opens exactly these files anyway.
 files:
+
   - scripts/__tests__/deploy-cloudrun-resolution.test.sh
   - scripts/__tests__/identity-scrub.test.sh
+
+audit_acknowledged:
+  milestone: v4.2
+  at: 2026-08-22
 ---
 
 ## Problem
@@ -72,6 +77,7 @@ that check is already walking the directory listing.
   `504216b0a665c2b0503a01d490d09cf78d4704eec3db12ec3cc03c8d27b531d1` (Phase 78 D-14, carried
   forward by Phase 79 D-10). It is already `755`, so it needs no change — but verify the hash still
   matches after any bulk `chmod` across the directory.
+
 - Both suites must stay green: `deploy-cloudrun-resolution.test.sh` 39 assertions,
   `identity-scrub.test.sh` 45 assertions.
 

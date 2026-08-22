@@ -5,9 +5,14 @@ area: ops
 resolves_phase: TBD
 do_at: Any time — no runtime risk today. Cheapest to fold into a phase already opening scripts/deploy-cloudrun.sh or .github/workflows/ci-cloudrun.yml.
 files:
+
   - scripts/deploy-cloudrun.sh
   - .github/workflows/ci-cloudrun.yml
   - docs/CLOUD-RUN-SETUP.md
+
+audit_acknowledged:
+  milestone: v4.2
+  at: 2026-08-22
 ---
 
 ## Problem
@@ -35,6 +40,7 @@ the two paths do — not an oversight:
 - The local script maps custom domains and prints a closing URL summary, so it genuinely needs
   `BACKEND_URL` and `FRONTEND_URL` as first-class values. Deriving `VITE_API_URL` from
   `BACKEND_URL` there is exactly D-06's derivation-over-duplication.
+
 - CI does neither of those things. The backend origin reaches CI in exactly one place — the
   frontend image's `--build-arg VITE_API_URL`. Requiring the single value it actually consumes is
   correct; adding a `BACKEND_URL` variable purely to derive `VITE_API_URL` from would mean
@@ -55,6 +61,7 @@ is the nastier one:
   Nothing in the pipeline catches it — the value is baked into the image at build time and all six
   `VITE_TEAM_NAME` consumers read it as a module-level const, so it is fixed for the life of the
   bundle.
+
 - **`BACKEND_URL` stale locally:** the domain mapping and the closing summary disagree with
   reality; more visible, less damaging.
 
@@ -63,10 +70,12 @@ is the nastier one:
 1. **Rename for symmetry.** Use one name in both paths (`BACKEND_URL`, deriving `VITE_API_URL` in
    CI too). Cleanest conceptually; costs a repo-variable rename, a doc rewrite of § A-8, and
    coordination so no deploy runs against half-renamed config.
+
 2. **Add a cross-path consistency assertion.** Leave both names, and have the CI preflight (added
    in Phase 79 plan 79-04) fail when `vars.VITE_API_URL` does not match the backend service's
    resolved custom domain. Catches the real failure mode without touching either contract; costs
    an extra lookup in the preflight.
+
 3. **Document and accept.** Note the coupling in `docs/CLOUD-RUN-SETUP.md` § A-8 and in the
    rotation procedures so a hostname change has a checklist covering both. Cheapest; relies on the
    reader.
@@ -78,8 +87,10 @@ Option 2 is the one that actually closes the silent-success case; option 3 is th
 - Do not weaken the CI preflight into a warning that continues — Phase 79 established it as
   fail-closed before any build or `gcloud` call, and that property is what makes the
   config-incomplete window safe.
+
 - Any repo-variable rename must land with its § A-8 documentation in the same change, or the
   setup instructions and the workflow disagree.
+
 - `--port=80` on the frontend deploy and `--min-instances=1` on the backend must survive any
   workflow edit (CLAUDE.md; both are asserted by existing checks).
 
@@ -87,8 +98,10 @@ Option 2 is the one that actually closes the silent-success case; option 3 is th
 
 - `.planning/phases/79-cloud-identity-de-hardcoding/79-CONTEXT.md` — D-05 (amended 2026-08-07,
   secrets/vars split), D-06 (derivation over duplication), D-02 (required vs defaulted)
+
 - `.planning/phases/79-cloud-identity-de-hardcoding/79-04-PLAN.md` — `<naming_contract>`, the
   binding list of the ten repository secrets/variables
+
 - `scripts/deploy-cloudrun.sh:65` — the local derivation this todo proposes mirroring or asserting
 - `CLAUDE.md` § "Team branding env vars" — why a wrong `VITE_*` value is invisible to file
   inspection and fixed for the life of a bundle

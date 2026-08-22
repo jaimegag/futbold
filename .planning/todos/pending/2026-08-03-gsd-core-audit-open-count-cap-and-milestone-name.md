@@ -1,15 +1,18 @@
 ---
 created: 2026-08-03T00:00:00.000Z
-title: gsd-core progress reports the wrong milestone_name between milestones — re-tested and confirmed 2026-08-22, unfiled upstream
+title: gsd-core defects 1 + 2 — confirmed present, deliberately not filed upstream; re-check
+  periodically whether upstream files or fixes them
 area: tooling
 resolves_phase: 83
-status: Defects 1 and 3 closed 2026-08-20 (see each section's Route taken below). Defect 2's
-  re-test was performed 2026-08-22 in the v4.2 between-milestones window and it reproduced —
-  see "Defect 2 — before-state captured 2026-08-22" below. No obligation from resolves_phase 83
-  remains open. This todo now tracks only the unfiled upstream reports for defects 1 and 2, both
-  deferred by the operator's 2026-08-20 `file-none` selection and filable at any time.
-do_at: Any time — no longer window-bound. The between-milestones re-test that required the
-  v4.2-close window was captured 2026-08-22; filing upstream has no timing constraint.
+status: Defect 3 closed 2026-08-20. Defects 1 and 2 are both confirmed present on gsd-core
+  1.11.0 and will NOT be filed upstream — operator decision 2026-08-22, superseding the earlier
+  `file-none` deferral. This todo is now a standing monitor, not an obligation: re-check whether
+  upstream files or fixes either defect. It stays in pending/ for that reason, and closes only
+  when both are fixed upstream (or the project stops caring). Defect 1 remains covered locally by
+  the audit.cjs patch, whose reapply-after-/gsd-update obligation is unaffected.
+do_at: Recurring — at each milestone close and after any /gsd-update. Check commands are in
+  83-TRIAGE.md's "Monitor-only decision" section; verify against the installed tree, not just
+  the tracker, since both defects have produced a false "looks fixed" signal once already.
 files:
 
   - ~/.claude/gsd-core/bin/lib/roadmap-parser.cjs (global install, outside repo — getMilestoneInfo)

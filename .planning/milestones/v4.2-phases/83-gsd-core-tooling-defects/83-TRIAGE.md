@@ -354,19 +354,60 @@ is a copy-paste, not a re-derivation.
 1. **Defect 1 — deferred, unreported upstream.** Unreported upstream (zero search hits for
    `_remainder_count`/`remainder_count`/`audit-open counts`). The local patch to
    `~/.claude/gsd-core/bin/lib/audit.cjs` already resolves the operational impact on this machine
-   (see `83-POST-FIX-REPRO.md`); the upstream report itself remains outstanding. File when
-   convenient — there is no time pressure since the local patch covers the operational gap, but the
-   defect stays unreported until someone does.
+   (see `83-POST-FIX-REPRO.md`); the upstream report itself remains outstanding. **Operator
+   decision 2026-08-22: do not file — monitor instead.** See "Monitor-only decision" below.
 
 2. **Defect 2 — re-test discharged 2026-08-22; still deferred, still unreported upstream.** The
    re-test this item scheduled was performed in the v4.2-close between-milestones window on
    gsd-core 1.11.0, and the defect **reproduced** — see "Re-test outcome (2026-08-22)" under the
    defect 2 Route rationale above. The symptom is now `null` rather than the literal `'milestone'`,
    which lowers the impact but does not fix the wrong-source derivation; #3017's fix is confirmed
-   not to touch this read path. Filing remains open per the operator's `file-none` selection, and
-   is no longer window-bound. **Draft 2 below was amended 2026-08-22 to match observed 1.11.0
+   not to touch this read path. **Operator decision 2026-08-22: do not file — monitor instead.**
+   See "Monitor-only decision" below. **Draft 2 below was amended 2026-08-22 to match observed 1.11.0
    behavior** — the pre-amendment version described the `'milestone'` literal and is recoverable
    from git history if the original wording is ever needed.
+
+#### Monitor-only decision (operator, 2026-08-22)
+
+**Neither defect will be filed upstream from this project.** This supersedes the "file when
+convenient" framing above, which the 2026-08-20 `file-none` selection had left as a deferral
+rather than a decision. The position is now settled, not pending: stay out of the upstream
+tracker and instead re-check periodically whether someone else files or fixes these.
+
+Rationale as given: filing pulls this project into an upstream issue thread it does not want to
+own. The operational impact is already covered — defect 1 by the local `audit.cjs` patch, defect
+2 by knowing not to trust `milestone_name` between milestones. Neither blocks work here.
+
+**The drafts below are retained** — no longer as filing material, but as the precise statement of
+what to look for when checking whether an upstream report has appeared.
+
+**What "monitor" means concretely.** At each milestone close, and after any `/gsd-update`, run:
+
+```bash
+# defect 1 — audit-open count cap
+gh search issues --repo open-gsd/gsd-core "_remainder_count" --state all
+gh search issues --repo open-gsd/gsd-core "audit-open counts" --state all
+
+# defect 2 — milestone_name read path
+gh search issues --repo open-gsd/gsd-core "milestone_name" --state all
+gh search issues --repo open-gsd/gsd-core getMilestoneInfo --state all
+```
+
+Then confirm against the installed tree rather than trusting a changelog entry or a CLOSED
+issue — both defects have already produced a false "looks addressed" signal once (#3458 for
+defect 1, #3017 for defect 2, each a different code path than the symptom):
+
+```bash
+# defect 1 fixed upstream? countReal must add the sentinel back
+grep -A 8 'const countReal' ~/.claude/gsd-core/bin/lib/audit.cjs
+
+# defect 2 fixed upstream? getMilestoneInfo must read STATE.md's milestone_name
+grep -n 'milestone_name' ~/.claude/gsd-core/bin/lib/roadmap-parser.cjs
+```
+
+If defect 1 is ever fixed upstream, drop the local patch and the CLAUDE.md reapply-after-update
+note with it. Until then the patch and its reapply obligation stand — that is unchanged by this
+decision.
 
 #### Draft 1 — defect 1 (not filed, preserved for later copy-paste)
 

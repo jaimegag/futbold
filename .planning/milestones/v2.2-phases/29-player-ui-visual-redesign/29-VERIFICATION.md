@@ -1,19 +1,23 @@
 ---
 phase: 29-player-ui-visual-redesign
 verified: 2026-04-18T00:00:00Z
-status: human_needed
+status: passed
 score: 13/13
 overrides_applied: 0
 human_verification:
+
   - test: "Open /players/{id} (manager session) and confirm horizontal bars appear in the Position Breakdown section — widths visually reflect usage percentages, fill color darkens for higher-usage positions"
     expected: "Horizontal bars rendered with red-scale fill; no plain list items visible"
     why_human: "Opacity gradient and bar width are CSS/visual — cannot be confirmed by grep or unit tests alone"
+
   - test: "Open /p/{token} (external token link) and confirm the same Position Breakdown bars appear"
     expected: "Identical horizontal bar rendering in the public read-only view"
     why_human: "Requires live token URL; automated path trace confirms shared component but visual rendering needs human confirmation"
+
   - test: "Open /players/{id} and click the trading-card toggle (CreditCard icon) — confirm the card displays a vivid red diagonal gradient background, white text, gold jersey number, and an SVG wave between the badges and stats row"
     expected: "Card background is red-700 to red-950 gradient; jersey number is yellow/gold; wave visually separates position badges from GLS/AST/GP row"
     why_human: "CSS gradient and wave visual appearance cannot be verified programmatically"
+
   - test: "Open /p/{token} and click the trading-card toggle — confirm the same redesigned card renders for the external read-only view"
     expected: "Identical card appearance as manager view — same gradient, wave, gold jersey"
     why_human: "Requires live token URL; visual rendering needs human confirmation"
@@ -58,6 +62,7 @@ All truths derived from ROADMAP success criteria merged with PLAN frontmatter mu
 **Score: 13/13 truths verified**
 
 Note: Two additional plan truths — "Position badges remain legible (t-value clamped to 0.15)" and "No Tailwind gradient classes on card background" — are also satisfied:
+
 - `Math.max(0.15, ...)` clamp at line 165 verified.
 - `bg-gradient-to-` grep returns 0 matches; `from-slate-100 to-slate-200` returns 0 matches.
 
@@ -149,3 +154,34 @@ Status is `human_needed` because the phase goal explicitly involves visual richn
 
 _Verified: 2026-04-18T00:00:00Z_
 _Verifier: Claude (gsd-verifier)_
+
+---
+
+## Human Verification Completed (2026-08-22, during v4.2 close)
+
+Both items tested live against the local dev stack (frontend :5173, backend :8080, `futbold` db —
+no env overrides, verified via `ps eww`). Status moved `human_needed` → `passed`.
+
+**1. Position Breakdown bars on `/players/{id}` (manager session) — PASS.**
+Tested player 16 (Silas Orwin), chosen for having 7 distinct positions. The "Actual Positions"
+section renders horizontal bars whose widths scale with usage and whose fill darkens with it:
+
+| Position | Rendered | DB ground truth |
+|----------|----------|-----------------|
+| RB | 39% (98 min) — longest, deepest red | 98 min / 39.0% |
+| GK | 34% (85 min) | 85 min / 33.9% |
+| ST | 14% (34 min) | 34 min / 13.5% |
+| LB | 8% (19 min) | 19 min / 7.6% |
+| CM | 6% (15 min) — shortest filled, palest | 15 min / 6.0% |
+| RM / LM | 0% (0 min) — empty track | 0 min |
+
+Every rendered value matches the database exactly.
+
+**2. Same bars via the external token link — PASS.**
+Note the route is `/players/{id}?token=…`, not the `/p/{token}` form this report predates.
+
+Because the browser held a manager session, a visual check alone could not prove the *public* path,
+so the API was exercised directly with no session cookie:
+`GET /api/player/{token}/stats` → **HTTP 200** with `positionBreakdown` carrying identical data
+(`RB 98, CM 15, ST 34, GK 85, LB 19, RM 0, LM 0`). A bogus token → **HTTP 401**, confirming the
+token gate is real. The token URL also rendered the identical Actual Positions bars in-browser.

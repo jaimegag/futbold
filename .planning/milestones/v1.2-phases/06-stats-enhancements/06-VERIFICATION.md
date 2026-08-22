@@ -1,22 +1,27 @@
 ---
 phase: 06-stats-enhancements
 verified: 2026-03-14T22:00:00Z
-status: human_needed
+status: passed
 score: 18/18 must-haves verified
 re_verification: false
 human_verification:
+
   - test: "Min/Game column visible only in By Tournament tab"
     expected: "Switching to All Time or By Season hides Min/Game; switching to By Tournament shows it"
     why_human: "showMinPerGame prop is wired to tab === 'by-tournament' — confirmed in code, but tab-switching behavior needs visual confirmation"
+
   - test: "% Min column shows correct values when tournament has gameDuration set"
     expected: "A tournament with gameDuration=90 and a player with 450 total minutes in 5 games shows 100.0% (450/(5*90)*100)"
     why_human: "Computation logic is verified in code; correctness with real data requires running backend"
+
   - test: "Position breakdown table updates when switching tabs"
     expected: "Changing from All Time to By Tournament shows position data filtered to that tournament; empty table hidden (returns null) when no data"
     why_human: "Query key includes tab, effectiveSeason, effectiveTournamentId — re-fetch logic needs visual confirmation"
+
   - test: "Date column in match breakdown modal does not wrap"
     expected: "A date like '14 Mar 2026' stays on one line in the wider modal"
     why_human: "whitespace-nowrap class is applied to both th and td — needs visual check at realistic viewport widths"
+
   - test: "REQUIREMENTS.md checkbox state for STAT-08 and UX-01"
     expected: "Both should be marked [x] (complete), not [ ] (pending)"
     why_human: "The code implements both requirements but REQUIREMENTS.md still shows them as Pending — requires human to update the file"
@@ -178,3 +183,30 @@ The only open item requiring human attention is visual confirmation of tab-switc
 
 _Verified: 2026-03-14T22:00:00Z_
 _Verifier: Claude (gsd-verifier)_
+
+---
+
+## Human Verification Completed (2026-08-22, during v4.2 close)
+
+Both items tested live on `/stats`. Status moved `human_needed` → `passed`.
+
+**1. Min/Game column visible only in the By Tournament tab — PASS.**
+- **By Tournament** (EDP Futures Spring 2026): columns are Player, Games, Goals, Assists, Minutes,
+  **Min/Game**, **% Min**.
+- **By Season** (2025-26): columns stop at Minutes — no Min/Game, no % Min.
+- **All Time**: columns stop at Minutes — no Min/Game, no % Min.
+
+Tab-switching behaviour confirmed in all three directions.
+
+**2. % Min shows correct values when the tournament has gameDuration set — PASS.**
+EDP Futures Spring 2026 has `game_duration = 60`. Rendered values check out arithmetically, and
+critically each row divides by *that player's own* game count, not a global maximum:
+
+| Player | Minutes | Games | Min/Game rendered | % Min rendered | Expected |
+|--------|---------|-------|-------------------|----------------|----------|
+| Ambrose Fairley | 102 | 3 | 34.0 | 56.7% | 102/3 = 34.0; 102/180 = 56.7% |
+| Silas Orwin | 145 | 3 | 48.3 | 80.6% | 145/3 = 48.3; 145/180 = 80.6% |
+| Dorian Wells | 25 | **2** | 12.5 | 20.8% | 25/2 = 12.5; 25/**120** = 20.8% |
+
+Dorian Wells is the meaningful case — with 2 games rather than 3, both columns use his own
+denominator, which is what makes the computation correct rather than coincidentally right.

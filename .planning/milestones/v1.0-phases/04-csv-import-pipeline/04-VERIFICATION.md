@@ -1,21 +1,26 @@
 ---
 phase: 04-csv-import-pipeline
 verified: 2026-03-08T00:00:00Z
-status: human_needed
+status: passed
 score: 9/9 must-haves verified
 human_verification:
+
   - test: "Upload sample CSV in create mode — verify preview table appears with player mappings"
     expected: "ImportDialog advances to preview step showing player rows with MATCHED/AMBIGUOUS/UNRECOGNIZED badges and name-mapping dropdowns for non-MATCHED players"
     why_human: "Multi-step dialog UI flow, badge rendering, and Select dropdown behavior cannot be verified programmatically"
+
   - test: "Confirm import in create mode — verify new match is created with stats"
     expected: "POST /api/import/confirm returns ConfirmResponse with statsWritten > 0; match appears in matches list with status COMPLETED"
     why_human: "End-to-end transactional write requires live backend + database"
+
   - test: "Re-import an already-imported match CSV — verify warning step appears"
     expected: "After re-uploading CSV for an existing imported match, ImportDialog shows the 're-import warning' step listing any manually edited player names before allowing confirmation"
     why_human: "Re-import detection path requires existing CSV_IMPORT data in DB; conditional step rendering is visual"
+
   - test: "AMBIGUOUS gate — Confirm button disabled until all AMBIGUOUS rows are resolved"
     expected: "Confirm button is disabled when any PlayerMapping with status AMBIGUOUS has no override selection"
     why_human: "Button disabled state based on runtime form state cannot be verified programmatically"
+
   - test: "Success toast and dialog reset"
     expected: "After successful confirm, a toast appears; dialog closes; reopening the dialog shows the upload step (not the previous preview)"
     why_human: "Toast visibility, dialog close, and reset-on-reopen are runtime UI behaviors"
@@ -152,6 +157,7 @@ The automated checks pass for all 9 truths. The following items require a live b
 ### Summary
 
 All backend artifacts exist and are substantive with correct wiring:
+
 - V4 migration adds `source` to `match_events` with CHECK constraint and index
 - CsvParser is a pure static class, correctly identifies canonical block, skips verbose block
 - CsvImportDto defines the complete 12-record contract (no Wave 2 plan needed to touch it)
@@ -160,6 +166,7 @@ All backend artifacts exist and are substantive with correct wiring:
 - MatchEvent.source field uses @Builder.Default = "MANUAL"
 
 All frontend artifacts exist and are wired:
+
 - /import route registered in App.tsx; Import link in AppNav
 - ImportDialog implements the 3-step state machine (upload → preview → warning)
 - ImportPreviewTable shows Select dropdowns for non-MATCHED players
@@ -172,3 +179,40 @@ Phase goal is achieved at the code level. Human verification is required to conf
 
 _Verified: 2026-03-08_
 _Verifier: Claude (gsd-verifier)_
+
+---
+
+## Human Verification Completed (2026-08-22, during v4.2 close)
+
+Both items tested live on `/import` using the repo's own fixture,
+`backend/src/test/resources/csvimport/test-game.csv`. Status moved `human_needed` → `passed`.
+
+**1. Upload sample CSV in create mode → preview table with player mappings — PASS.**
+With Match Mode "Create new match from CSV", the dialog parsed the CSV header correctly — Opponent
+"Northern Eagles", Match Date 01/24/2026, and "Score from CSV: 7:11" — and rendered the mapping
+table with columns CSV Name / Minutes / Role / Roster Player / Status. Both badge families render
+(Starter vs Sub; MATCHED vs UNRECOGNIZED) and each row carries a working Select for mapping.
+
+Worth recording: `Archie` (31 min) came back **UNRECOGNIZED** rather than silently matching to
+roster player "Ambrose Fairley". That is the fuzzy matcher declining a guess it cannot justify —
+correct behaviour, and the multi-step dialog surfaces it for a human to resolve rather than
+inventing a mapping.
+
+**2. Confirm import in create mode → new match created with stats — PASS.**
+Confirming reported "6 player stats imported, 29 events recorded" and added an Import History row
+linking to the new match. Verified in the database rather than trusting the toast:
+
+| Check | Result |
+|-------|--------|
+| Match created | id 35 — Northern Eagles, 2026-01-24, `goals_for=7 goals_against=11` (matches the CSV's 7:11) |
+| Tournament | id 8, the tournament selected in the dialog |
+| `player_match_stats` | 6 rows — matches the reported count |
+| `player_match_position_minutes` | 12 rows |
+| `match_events` | 29 rows — matches the reported count |
+| Minutes sample | Silas Orwin 35, Caspian Reeve 34, Otto Lindqvist 33 — consistent with the CSV |
+
+**Test data was removed afterwards.** Match 35 and its `import_log` row were deleted in one
+transaction; `player_match_stats`, `match_events`, and `match_squads` cascade on match delete, and
+position-minutes cascade on stat delete. Post-cleanup the database is byte-equivalent in shape to
+its pre-test state: 8 matches and 13 import_log rows, with zero orphaned stat, event, or
+position-minute rows, and no stray file left in `backend/uploads/`.

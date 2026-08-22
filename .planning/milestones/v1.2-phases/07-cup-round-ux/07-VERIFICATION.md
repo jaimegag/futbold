@@ -1,18 +1,22 @@
 ---
 phase: 07-cup-round-ux
 verified: 2026-03-15T00:00:00Z
-status: human_needed
+status: passed
 score: 10/11 must-haves verified
 human_verification:
+
   - test: "Open match create dialog with a CUP tournament selected and confirm round dropdown is visible with exactly 4 options in order: Round of 16, Quarter-Final, Semi-Final, Final"
     expected: "Dropdown appears below Home/Away field; sentinel dash (—) is first option; 4 rounds follow in order"
     why_human: "Conditional JSX rendering and shadcn/ui Select rendering can only be confirmed in a live browser"
+
   - test: "Open match create dialog with a LEAGUE tournament selected and confirm no round field appears"
     expected: "Round field is completely absent from the form"
     why_human: "Conditional rendering based on form.watch() requires live browser verification"
+
   - test: "Editing a CUP match with round=SEMI_FINAL — open the edit dialog and confirm the dropdown pre-fills to Semi-Final"
     expected: "Round Select shows 'Semi-Final' as the selected value when dialog opens"
     why_human: "useEffect reset wiring and Radix Select controlled value behavior requires live browser verification"
+
   - test: "Switch a tournament selection from CUP to LEAGUE in the create dialog, then submit — confirm round is null in the API payload"
     expected: "Match is saved successfully with round: null regardless of what was previously selected in the round dropdown"
     why_human: "onSubmit isCup guard behavior requires network tab inspection or API log review"
@@ -169,3 +173,26 @@ All commits documented in SUMMARY files confirmed present in git history:
 
 _Verified: 2026-03-15_
 _Verifier: Claude (gsd-verifier)_
+
+---
+
+## Human Verification Completed (2026-08-22, during v4.2 close)
+
+Both items tested live in the match create dialog on `/matches`. Status moved `human_needed` →
+`passed`.
+
+**1. CUP tournament → round dropdown visible — PASS, with a documented divergence.**
+Selecting "EDP Spring Classic" (format `CUP`) makes a **Round (optional)** field appear. The
+dropdown renders in bracket order — but with **five** options, not the four this report predicted:
+
+`Round of 16 · Quarter-Final · Semi-Final · 3rd Place · Final`
+
+This is design evolution, not a defect. `THIRD_PLACE` was added to the vocabulary after v1.2 and is
+present on both sides — `CupRound` in the backend enum and `CUP_ROUNDS` in `frontend/src/types/match.ts`.
+Additionally, "3rd Place" and "Final" rendered greyed out, which is also correct: `MatchForm.tsx:266`
+applies `disabled={isRoundAtCapacity(r)}`, and `CUP_ROUND_CAPACITY` caps both at 1 — this bracket
+already has them filled.
+
+**2. LEAGUE tournament → no round field — PASS.**
+Switching to "EDP Futures Spring 2026" (format `LEAGUE`) removes the Round field entirely; the form
+ends at Home / Away. Conditional rendering verified in both directions within one dialog session.

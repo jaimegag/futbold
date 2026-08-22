@@ -121,7 +121,7 @@ export function TournamentDetailPage() {
           <div className="space-y-3">
             <h2 className="text-lg font-semibold">Cup Bracket</h2>
             <p className="text-sm text-muted-foreground">
-              Matches with a round label appear here. Add external bracket results below.
+              Your matches with a round label appear here. Add other teams' bracket results below.
             </p>
             <CupBracketSection tournamentId={tournamentId} canWrite={canWrite} />
           </div>

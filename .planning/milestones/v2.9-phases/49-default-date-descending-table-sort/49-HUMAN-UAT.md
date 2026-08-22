@@ -1,5 +1,5 @@
 ---
-status: passed
+status: complete
 phase: 49-default-date-descending-table-sort
 source: [49-VERIFICATION.md]
 started: 2026-06-19

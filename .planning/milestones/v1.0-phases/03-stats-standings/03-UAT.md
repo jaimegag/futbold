@@ -1,5 +1,5 @@
 ---
-status: diagnosed
+status: complete
 phase: 03-stats-standings
 source: 03-04-SUMMARY.md, 03-05-SUMMARY.md, 03-06-SUMMARY.md
 started: 2026-03-06T05:00:00Z
@@ -156,3 +156,28 @@ skipped: 0
   missing:
     - "Rename 'External match' label to 'Additional match' (or similar) in CupBracketSection.tsx"
   debug_session: ""
+
+---
+
+## Gap Resolution (verified 2026-08-22, during v4.2 close)
+
+All four diagnosed gaps are **resolved**; the first three were fixed by later work, the fourth was
+fixed during this verification pass:
+
+1. **"Opponent team rows can be added to League Standings without backend error"** (blocker) —
+   `@Builder.Default` is present on `TeamStanding.createdAt`, so the Lombok builder no longer
+   bypasses the field initializer.
+2. **"Cup bracket shows our team's matches grouped by round"** (major) — the `round` field is no
+   longer orphaned: it is wired through `backend/src/main/java/com/futbold/match/MatchDto.java`
+   (lines 25, 34, 41) and `frontend/src/types/match.ts` (lines 33, 80, 88).
+3. **"External/additional matches can be added to cup bracket rounds without error"** (blocker) —
+   `@Builder.Default` is present on `ExternalMatch.createdAt`.
+4. **"Additional/external match label is intuitive"** (cosmetic) — fixed 2026-08-22. The two
+   remaining user-facing strings using internal terminology were reworded:
+   `CupBracketSection.tsx` "Remove this external match?" → "Remove this result from the bracket?"
+   (matching the existing `LeagueStandingsTable` confirm phrasing), and `TournamentDetailPage.tsx`
+   "Add external bracket results below." → "Add other teams' bracket results below." Internal
+   identifiers (`createExternalMatch`, `ExternalMatch`) are unchanged — the gap was about user-facing
+   copy only. Frontend gate re-run after the change: lint clean, build OK, 316 tests passing.
+
+Status moved `diagnosed` → `complete`. No gaps remain open for this phase.

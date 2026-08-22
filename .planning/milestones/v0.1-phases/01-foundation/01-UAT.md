@@ -1,5 +1,5 @@
 ---
-status: diagnosed
+status: complete
 phase: 01-foundation
 source: [01-01-SUMMARY.md, 01-02-SUMMARY.md, 01-03-SUMMARY.md, 01-04-SUMMARY.md, 01-05-SUMMARY.md]
 started: 2026-02-28T05:30:00Z
@@ -56,3 +56,17 @@ skipped: 0
     - "Remove dead colorForName function"
     - "Thread index from columns.tsx (row index available via TanStack Table) down to PlayerAvatar"
   debug_session: ""
+
+---
+
+## Gap Resolution (verified 2026-08-22, during v4.2 close)
+
+The single diagnosed gap is **resolved in current code**:
+
+- **"Different players get visually distinct avatar colors"** (minor) — root cause was name-hashing
+  and the birthday paradox. Now fixed: avatar colors are assigned positionally, not by hash. Current
+  implementation uses `PALETTE[(id >>> 0) % PALETTE.length]`, and
+  `frontend/src/features/roster/PlayerAvatar.test.ts` asserts the behavior with the birthday-paradox
+  reasoning recorded inline. The rule is also codified in CLAUDE.md ("Avatar colors").
+
+Status moved `diagnosed` → `complete`. No gaps remain open for this phase.

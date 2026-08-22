@@ -266,7 +266,7 @@ export function CupBracketSection({ tournamentId, canWrite }: CupBracketSectionP
                   tournamentId={tournamentId}
                   roundName={round.roundName}
                   canWrite={canWrite}
-                  onDelete={() => { if (window.confirm('Remove this external match?')) deleteMutation.mutate(match.id); }}
+                  onDelete={() => { if (window.confirm('Remove this result from the bracket?')) deleteMutation.mutate(match.id); }}
                 />
               ))}
             </div>

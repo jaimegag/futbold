@@ -1,5 +1,5 @@
 ---
-status: passed
+status: complete
 phase: 56-token-card-view-auth-fix
 source: [56-VERIFICATION.md]
 started: 2026-06-29T00:00:00Z

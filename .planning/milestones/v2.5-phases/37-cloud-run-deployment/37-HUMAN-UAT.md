@@ -1,5 +1,5 @@
 ---
-status: passed
+status: complete
 phase: 37-cloud-run-deployment
 source: [37-VERIFICATION.md]
 started: 2026-05-27T00:00:00Z

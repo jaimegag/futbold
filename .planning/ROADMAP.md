@@ -39,34 +39,11 @@
 
 ## Phases
 
-_Prior milestones (v0.1–v4.2) archived — see `.planning/milestones/`._
+_All phases 1–83 (v0.1–v4.2) are complete and archived — per-milestone detail lives in
+`.planning/milestones/`, e.g. `v4.2-ROADMAP.md` for the phases 78–83 breakdown._
 
-<details>
-<summary>✅ v4.2 Debt Paydown, Ops Hardening & UX Fixes (Phases 78–83) — SHIPPED 2026-08-22</summary>
-
-**Milestone Goal:** Clear the entire pending-todo backlog, harden the destructive-import guard and the repo's cloud identity, and fix three carried UX defects — no new product surface.
-
-- [x] **Phase 78: Import Guard Hardening** — Fix all four degenerate-URL shapes in `confirm-target.sh` and close AR-01 with a runtime sentinel — 3 plans ✓ 2026-08-06 (verified, UAT 16/16, threats_open 0, nyquist_compliant — reconciled at close)
-- [x] **Phase 79: Cloud Identity De-hardcoding** — Parameterize the Cloud SQL instance/database and scrub hardcoded GCP identity from the deployment path — 5 plans ✓ 2026-08-08 (verified, UAT 21/21, threats_open 0)
-- [x] **Phase 80: CI Test Coverage & Documentation** — Wire every `*.test.sh` suite into both CI workflows, retrofit shared helpers, document `scripts/__tests__/` — 3 plans ✓ 2026-08-15 (verified, threats_open 0, nyquist partial — V-80-R1 accepted manual-only)
-- [x] **Phase 81: Backend Hygiene** — Replace `@MockBean` with `@MockitoBean` and close the Lombok `@Builder.Default` gaps — 2 plans ✓ 2026-08-17 (verified, threats_open 0)
-- [x] **Phase 82: Frontend UX Fixes** — Gate `LeagueStandingsTable` on `useCanWrite()`, fix mobile card-stack row heights, fix match-detail back-navigation — 2 plans ✓ 2026-08-18 (verified, UAT 4/4, threats_open 0)
-- [x] **Phase 83: GSD Core Tooling Defects** — Triage three gsd-core defects upstream, patch only what triage left unfixed and blocking — 3 plans ✓ 2026-08-22 (verified, UAT 1/1, threats_open 0)
-
-Full detail: `.planning/milestones/v4.2-ROADMAP.md` · Audit: `.planning/milestones/v4.2-MILESTONE-AUDIT.md` (passed, 14/14)
-
-</details>
-
-<details>
-<summary>✅ v4.1 Design Consistency, Match Events UX & Guard Extraction (Phases 75–77) — SHIPPED 2026-08-03</summary>
-
-- [x] **Phase 75: Table Design Rollout** — Roll the approved roster table treatment out to matches, tournaments, and tournament-detail tables, sketch-gated — 5 plans ✓ 2026-07-31 (verified 5/5, UAT 8/8, threats_open 0, UI audit 18/24, nyquist_compliant)
-- [x] **Phase 76: Match Events Timeline** — Replace the raw edit grid with a read-first chronological timeline for all viewers, sketch-gated, with an editor toggle — 4 plans ✓ 2026-08-02 (verified 5/5, UAT 12/12, threats_open 0, UI audit 21/24 with all 3 findings fixed)
-- [x] **Phase 77: DB Import Guard Extraction** — Close the `db-import-cloudsql.sh` coverage gap, then extract the duplicated type-to-confirm guard with unmodified-suite proof — 4 plans ✓ 2026-08-02 (verified 4/4, UAT 6/6, threats_open 0 with AR-01 accepted)
-
-Full detail: `.planning/milestones/v4.1-ROADMAP.md` · Audit: `.planning/milestones/v4.1-MILESTONE-AUDIT.md` (passed, 14/14)
-
-</details>
+No phases are currently scoped. `/gsd-new-milestone` populates this section for v4.3, continuing
+from phase 83.
 
 ---
 

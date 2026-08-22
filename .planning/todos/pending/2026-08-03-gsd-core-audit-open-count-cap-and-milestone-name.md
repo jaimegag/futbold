@@ -249,3 +249,47 @@ until someone files it (operator decision, 2026-08-20, `file-none`).
   evidence for defect 1's local patch
 
 - Memory: `gsd-core-migration-2026-08-03`
+
+---
+
+## Defect 2 — before-state captured 2026-08-22 (between-milestones window)
+
+**It reproduces.** Captured in the window created by the v4.2 close, immediately after
+`/gsd-complete-milestone` and before `/gsd-new-milestone` — the state Phase 83 could not reach.
+
+```
+$ grep -E "^milestone(_name)?:" .planning/STATE.md
+milestone: v4.2
+milestone_name: Debt Paydown, Ops Hardening & UX Fixes    # correct, and authoritative
+
+$ node ~/.claude/gsd-core/bin/gsd-tools.cjs query progress
+"milestone_version": "v4.2",
+"milestone_name": null                                     # WRONG — STATE.md has the real name
+```
+
+ROADMAP.md carries no `🚧` marker and no version-matching `##` heading at this point, so the
+scrape finds nothing.
+
+**Root cause unchanged on 1.11.0.** `getMilestoneInfo` (`bin/lib/roadmap-parser.cjs`) resolves
+`ROADMAP.md`, takes only `stateVersion` from STATE.md, and derives the *name* from a ROADMAP
+scrape. It never reads STATE.md's `milestone_name`, even though that field is populated and
+correct. This is the read-path mis-binding upstream #3017 named; #3017 is CLOSED (2026-08-06) but
+addressed the **write** path.
+
+**Symptom changed, and it is milder than recorded.** The 2026-08-03 observation was the literal
+string `'milestone'`. On 1.11.0 the fallback is `null`. That is an improvement — a null is an
+honest failure a caller can branch on, where `'milestone'` was plausible-looking garbage that
+would flow into output undetected. Worth saying explicitly in any upstream report: the dangerous
+form of this bug appears to be gone; the wrong-source derivation is not.
+
+**Impact reassessment:** lower than originally feared. Any workflow branching on `milestone_name`
+during this window gets `null` rather than a wrong string, so it fails visibly. Still worth
+filing — the fix is one line (read `milestone_name` from STATE.md before falling back to the
+scrape) — but this is not urgent.
+
+**Route:** the draft issue body in `.planning/milestones/v4.2-phases/83-gsd-core-tooling-defects/83-TRIAGE.md`
+should be amended with this evidence before filing; it currently describes the `'milestone'`
+literal, which no longer matches observed behavior on 1.11.0.
+
+**Note:** appending this re-opens the todo in `audit-open` — acknowledgement self-invalidates when
+an artifact's observed state changes. That is correct: the todo now says something new.

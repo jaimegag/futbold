@@ -1,12 +1,15 @@
 ---
 created: 2026-08-03T00:00:00.000Z
-title: gsd-core progress reports the wrong milestone_name between milestones — re-test at v4.2 close
+title: gsd-core progress reports the wrong milestone_name between milestones — re-tested and confirmed 2026-08-22, unfiled upstream
 area: tooling
 resolves_phase: 83
-status: Defects 1 and 3 closed 2026-08-20 (see each section's Route taken below). This todo now
-  tracks only the defect 2 re-test — the remaining obligation from resolves_phase 83.
-do_at: At the v4.2 close, in the between-milestones window — the only state that reproduces the
-  getMilestoneInfo ROADMAP-scrape-with-'milestone'-fallback defect
+status: Defects 1 and 3 closed 2026-08-20 (see each section's Route taken below). Defect 2's
+  re-test was performed 2026-08-22 in the v4.2 between-milestones window and it reproduced —
+  see "Defect 2 — before-state captured 2026-08-22" below. No obligation from resolves_phase 83
+  remains open. This todo now tracks only the unfiled upstream reports for defects 1 and 2, both
+  deferred by the operator's 2026-08-20 `file-none` selection and filable at any time.
+do_at: Any time — no longer window-bound. The between-milestones re-test that required the
+  v4.2-close window was captured 2026-08-22; filing upstream has no timing constraint.
 files:
 
   - ~/.claude/gsd-core/bin/lib/roadmap-parser.cjs (global install, outside repo — getMilestoneInfo)
@@ -118,8 +121,13 @@ field, but no before-state is capturable while v4.2 is active, so TOOL-01's befo
 reproduction requirement cannot be satisfied and no local patch was authorized (Authorization
 Verdict, `83-TRIAGE.md`). Route recorded: deferred per the operator's 2026-08-20 `file-none`
 selection (`83-TRIAGE.md`'s resolved pending-upstream-actions section) rather than filed — the
-draft issue body is preserved there, unfiled, for later copy-paste. Re-test owed at v4.2 close,
-which is the sole remaining obligation this todo now tracks (see frontmatter `do_at`).
+draft issue body is preserved there, unfiled, for later copy-paste.
+
+**The re-test owed at the v4.2 close was performed 2026-08-22 and it reproduced** — see
+"Defect 2 — before-state captured 2026-08-22" at the end of this file for the captured
+before-state, and note that the observed symptom on 1.11.0 is `null`, not the literal string
+`'milestone'` described in this section. `83-TRIAGE.md`'s Draft 2 was amended with that evidence
+on 2026-08-22. Nothing about this defect is window-bound any more.
 
 ## 3. `init.phase-op` cannot resolve a phase once its directory is archived
 
@@ -291,5 +299,21 @@ scrape) — but this is not urgent.
 should be amended with this evidence before filing; it currently describes the `'milestone'`
 literal, which no longer matches observed behavior on 1.11.0.
 
-**Note:** appending this re-opens the todo in `audit-open` — acknowledgement self-invalidates when
-an artifact's observed state changes. That is correct: the todo now says something new.
+**Note — corrected 2026-08-22.** This section originally claimed that appending to the todo
+re-opens it in `audit-open`, on the theory that acknowledgement self-invalidates when an
+artifact's observed state changes. **That is false for todos.** In `audit.cjs`, `scanTodos` calls
+the shared predicate as
+`isAuditItemAcknowledged(fm, { snapshotKey: 'status', currentValue: '', presenceOnly: true })`,
+and `presenceOnly` is documented as "used only for `todos`, which has no natural status field to
+snapshot — skips the snapshot comparison entirely: marker PRESENCE alone suppresses." The
+scanner's own comment says it outright: "no snapshot to go stale, no self-invalidation on edit."
+
+Self-invalidation is real for the *other* categories (`uat_gaps` and `context_questions` snapshot
+more than status for exactly that reason) — it just does not apply here.
+
+Verified empirically the same day: this file was edited twice on 2026-08-22 (the append, then the
+paper-trail reconciliation) and `query audit-open --json` still reports `counts.todos: 0`, because
+all 9 pending todos carry `audit_acknowledged` markers from the v4.2 close. **Practical
+consequence:** editing a todo will not resurface it at the next milestone close — an acknowledged
+todo stays suppressed until its `audit_acknowledged` marker is removed or the file leaves
+`pending/`.

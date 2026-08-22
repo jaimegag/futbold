@@ -235,4 +235,8 @@ edit the artifact and it resurfaces at the next scan and must be acknowledged ag
 
 **Note on the gsd-core todo:** kept deliberately open rather than resolved — defect 2
 (`milestone_name` read path) can only be reproduced in the between-milestones window this close
-creates. Re-test it before starting v4.3.
+creates. **Done 2026-08-22: re-tested in that window and it reproduced** (`milestone_name: null`
+against a correct `STATE.md`; root cause unchanged on 1.11.0, symptom milder than the `'milestone'`
+literal seen on 1.9.1/1.10.0). Evidence in the todo; `83-TRIAGE.md`'s Draft 2 amended to match.
+The todo stays open for the unfiled upstream report only — no longer window-bound, so it does not
+gate starting v4.3.

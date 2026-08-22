@@ -149,9 +149,12 @@ requirements satisfied.
 **Next:** run `/gsd-new-milestone` to scope v4.3. Phase numbering continues from 83.
 
 **Carried into the next milestone:**
-- 9 pending todos in `.planning/todos/pending/`, acknowledged at close (see STATE.md). One of them
-  — the gsd-core tooling todo — should be re-tested *now*, during this between-milestones window:
-  defect 2 (`milestone_name` read path) is only reproducible while no milestone is active.
+- 9 pending todos in `.planning/todos/pending/`, acknowledged at close (see STATE.md). The
+  window-bound one — the gsd-core tooling todo — **was re-tested 2026-08-22 in this
+  between-milestones window and defect 2 (`milestone_name` read path) reproduced**: `query
+  progress` returns `null` where `STATE.md` holds the correct name. Nothing about it is
+  window-bound any more; what remains is an unfiled upstream report, deferred by the operator's
+  2026-08-20 `file-none` selection and filable at any time.
 - `SEED-001` (dormant) — GCP identity history scrub, triggered only if the repo leaves private.
 - Nyquist traceability: phases 79, 81 and 82 have real automated coverage but no `VALIDATION.md`.
   Phase 80 is a deliberate partial (V-80-R1, accepted manual-only).

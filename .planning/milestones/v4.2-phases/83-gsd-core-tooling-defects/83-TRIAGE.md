@@ -2,6 +2,10 @@
 phase: 83-gsd-core-tooling-defects
 triaged: 2026-08-18
 gsd_core_version: 1.10.0
+amended: 2026-08-22 — defect 2's deferred re-test was performed in the v4.2-close
+  between-milestones window (on gsd-core 1.11.0) and reproduced. The 2026-08-18 triage below is
+  left as written; the amendment touches only the defect 2 route row, its Route rationale, the
+  pending-upstream-actions item, and Draft 2's issue body, each marked inline.
 purpose: Per-defect upstream triage against open-gsd/gsd-core, satisfying TOOL-02's ordering
   requirement — this file is written and committed before any edit is made to the installed
   gsd-core tree. It is the precondition plan 83-02 asserts before touching that tree.
@@ -18,7 +22,7 @@ upstream-tracker evidence TOOL-02 requires before any local patch is authorized.
 | # | defect | reproduces | upstream evidence | route |
 |---|--------|------------|--------------------|-------|
 | 1 | `audit-open` under-counts todos past 5 (`_remainder_count` sentinel hides the overflow) | yes | Zero hits for `_remainder_count`, `remainder_count`, `audit-open counts`; the one substantive `audit-open` hit (#3458, CLOSED) is a different defect (archived-phase scanning) whose fix is confirmed absent from the installed tree by direct grep | file upstream (unreported) + local patch (blocking — gates `complete-milestone`'s `pre_close_artifact_audit`, and v4.2's close is the next milestone event) |
-| 2 | `progress` reports the wrong `milestone_name` between milestones | no | #3017 (CLOSED 2026-08-06, state-write mis-bind) inspected directly; direct inspection of the installed `getMilestoneInfo` shows the symptom's actual root cause is a different code path than #3017 describes | already-fixed-vs-open status ambiguous for the exact symptom (see detail); re-test at v4.2 close, code untouched here |
+| 2 | `progress` reports the wrong `milestone_name` between milestones | no (2026-08-18, active milestone) → **yes** (2026-08-22 re-test, 1.11.0) | #3017 (CLOSED 2026-08-06, state-write mis-bind) inspected directly; direct inspection of the installed `getMilestoneInfo` shows the symptom's actual root cause is a different code path than #3017 describes | already-fixed-vs-open status ambiguous for the exact symptom (see detail); re-test at v4.2 close — **performed 2026-08-22, reproduced, ambiguity resolved: still present, symptom now `null` not `'milestone'`**; code untouched here |
 | 3 | `init.phase-op` cannot resolve archived phases | no | #2766 (CLOSED 2026-08-05) inspected; its PR #2832 is CLOSED with `mergedAt: null` (never merged); direct inspection of the installed `phase-locator.cjs` shows the actual fix landed via a different, later change (#2855) | close as not-reproducible, with unexplained discrepancy recorded, code untouched here |
 
 ## Detail — Defect 1: `audit-open` under-counts todos past 5
@@ -175,6 +179,40 @@ diff once it is inspectable, or re-test live during the v4.2-close between-miles
 route from there (file upstream if it still reproduces, since the exact `getMilestoneInfo`
 ROADMAP-scrape-with-`'milestone'`-fallback behavior has no dedicated open issue naming it as such).
 
+#### Re-test outcome (2026-08-22, between-milestones window, gsd-core 1.11.0)
+
+**Discharged — and it reproduced.** The window this rationale was waiting for opened at the v4.2
+close. Captured there:
+
+```
+$ grep -E "^milestone(_name)?:" .planning/STATE.md
+milestone: v4.2
+milestone_name: Debt Paydown, Ops Hardening & UX Fixes    # correct, and authoritative
+
+$ node ~/.claude/gsd-core/bin/gsd-tools.cjs query progress
+"milestone_version": "v4.2",
+"milestone_name": null                                     # WRONG — STATE.md has the real name
+```
+
+Three things this settles that the 2026-08-18 triage could only mark ambiguous:
+
+1. **Still present on 1.11.0.** `getMilestoneInfo` resolves `ROADMAP.md`, takes only the version
+   from `STATE.md`, and derives the name from a ROADMAP scrape — it never reads `STATE.md`'s
+   `milestone_name`. So #3017's fix did **not** touch this read path, answering the question this
+   section left open.
+2. **The symptom changed and is milder.** The fallback is now `null`, not the literal
+   `'milestone'`. That inverts the impact assessment recorded above and in Draft 2: a `null` is an
+   honest failure a caller can branch on, where `'milestone'` was plausible-looking garbage that
+   flowed into output undetected. The dangerous form of this bug appears to be gone; the
+   wrong-source derivation is not.
+3. **Not urgent.** With `null` rather than a wrong string, a workflow branching on
+   `milestone_name` in this window fails visibly. Still worth filing — the fix is one line — but
+   there is no forcing function.
+
+Full write-up:
+`.planning/todos/pending/2026-08-03-gsd-core-audit-open-count-cap-and-milestone-name.md`,
+section "Defect 2 — before-state captured 2026-08-22".
+
 ## Detail — Defect 3: `init.phase-op` cannot resolve archived phases
 
 ### Upstream issues (run 2026-08-18)
@@ -320,13 +358,15 @@ is a copy-paste, not a re-derivation.
    convenient — there is no time pressure since the local patch covers the operational gap, but the
    defect stays unreported until someone does.
 
-2. **Defect 2 — deferred, re-test at v4.2 close.** Not currently reproducible (no between-milestones
-   window exists while v4.2 is active). Re-test `getMilestoneInfo`'s ROADMAP-scrape-with-
-   `'milestone'`-fallback behavior live during the v4.2-close between-milestones window; file
-   upstream then if it still reproduces, since the exact symptom has no dedicated open issue naming
-   it (distinct from the closed #3017, which targets a write-path mis-binding, not this read-path
-   ROADMAP-scrape). The todo (`.planning/todos/pending/2026-08-03-gsd-core-audit-open-count-cap-and-milestone-name.md`)
-   carries this obligation forward with `do_at` pointed at the v4.2 close.
+2. **Defect 2 — re-test discharged 2026-08-22; still deferred, still unreported upstream.** The
+   re-test this item scheduled was performed in the v4.2-close between-milestones window on
+   gsd-core 1.11.0, and the defect **reproduced** — see "Re-test outcome (2026-08-22)" under the
+   defect 2 Route rationale above. The symptom is now `null` rather than the literal `'milestone'`,
+   which lowers the impact but does not fix the wrong-source derivation; #3017's fix is confirmed
+   not to touch this read path. Filing remains open per the operator's `file-none` selection, and
+   is no longer window-bound. **Draft 2 below was amended 2026-08-22 to match observed 1.11.0
+   behavior** — the pre-amendment version described the `'milestone'` literal and is recoverable
+   from git history if the original wording is ever needed.
 
 #### Draft 1 — defect 1 (not filed, preserved for later copy-paste)
 
@@ -370,48 +410,67 @@ is a copy-paste, not a re-derivation.
 
 #### Draft 2 — defect 2 (not filed, preserved for later copy-paste)
 
+**Amended 2026-08-22** to match observed behavior on gsd-core 1.11.0, after the between-milestones
+re-test. The pre-amendment draft described the literal fallback string `'milestone'` observed on
+1.9.1/1.10.0; on 1.11.0 the fallback is `null`. Original wording is in git history.
+
 > **Title:** bug(state): getMilestoneInfo derives milestone_name by scraping ROADMAP.md instead of
-> reading STATE.md's milestone_name field, falling back to the literal string 'milestone' between
-> milestones
+> reading STATE.md's milestone_name field, yielding null between milestones
 >
 > **Summary**
 > `query progress`'s `milestone_name` field is derived by scraping `.planning/ROADMAP.md` for a `🚧`
 > marker line or a `##` heading matching the active milestone version, rather than reading
 > `.planning/STATE.md`'s own `milestone_name` frontmatter field (which exists and is correct). In
 > the window between milestones — after one closes and before the next starts — ROADMAP.md carries
-> no version-matching marker or heading, so the scrape falls through to the literal fallback string
-> `'milestone'`.
+> no version-matching marker or heading, so the scrape finds nothing and the name comes back empty
+> even though STATE.md holds it.
 >
 > **Reproduction**
 > 1. Close a milestone such that `ROADMAP.md` no longer carries an active `🚧` marker or a `##`
->    heading matching the current `STATE.md` `milestone:` version (e.g. it reads `**No active
->    milestone.**`).
-> 2. Run `query progress`.
+>    heading matching the current `STATE.md` `milestone:` version (e.g. its Phases section reads
+>    "No phases are currently scoped").
+> 2. Confirm `STATE.md` frontmatter still carries a correct `milestone_name:`.
+> 3. Run `query progress`.
 >
-> **Observed**
+> **Observed** (gsd-core 1.11.0, 2026-08-22)
 > ```
-> milestone_version: 'v4.1'      # correct — read from STATE.md
-> milestone_name: 'milestone'    # wrong — STATE.md's milestone_name field is ignored
+> $ grep -E "^milestone(_name)?:" .planning/STATE.md
+> milestone: v4.2
+> milestone_name: Debt Paydown, Ops Hardening & UX Fixes    # correct, and authoritative
+>
+> $ gsd-tools.cjs query progress
+> "milestone_version": "v4.2",     # correct — read from STATE.md
+> "milestone_name": null           # wrong — STATE.md's milestone_name field is ignored
 > ```
 >
-> **Root cause (gsd-core 1.10.0, `bin/lib/roadmap-parser.cjs`, `getMilestoneInfo`, ~line 417)**
+> **Expected**
+> `milestone_name` reflects `STATE.md`'s `milestone_name` field, which is populated and correct in
+> exactly this state.
+>
+> **Root cause (`bin/lib/roadmap-parser.cjs`, `getMilestoneInfo`)**
 > The function reads the milestone version correctly from `STATE.md` frontmatter, but derives the
-> name by scraping `ROADMAP.md` (~lines 456-472) instead of reading `STATE.md`'s `milestone_name`
-> field, falling back to the bare string `'milestone'` when neither a `🚧` marker nor a matching
-> `##` heading is found.
+> name by scraping `ROADMAP.md` instead of reading `STATE.md`'s `milestone_name` field. With no
+> version-matching `🚧` marker or `##` heading present, the scrape yields nothing. Confirmed by
+> direct source inspection on 1.10.0 and again on 1.11.0.
+>
+> **Version history of the symptom**
+> On 1.9.1 and 1.10.0 the fallback was the bare literal string `'milestone'`; on 1.11.0 it is
+> `null`. The `null` form is the better failure — a caller can branch on it, where `'milestone'`
+> was plausible-looking garbage that flowed into output undetected. The wrong-source derivation
+> itself is unchanged across all three versions.
 >
 > **Note on #3017**
 > #3017 (closed 2026-08-06, "any state.* write silently flips STATE.md milestone + rewrites
 > progress with pass-all counts when getMilestoneInfo mis-binds") targets a write-path mis-binding,
-> not this read-path ROADMAP-scrape-with-fallback-string behavior. Direct inspection of the
-> installed 1.10.0 `getMilestoneInfo` shows this symptom is still present; whether #3017's fix
-> happens to also touch this exact code path is unconfirmed without a between-milestones
-> reproduction window.
+> not this read-path ROADMAP-scrape. The 2026-08-22 between-milestones reproduction confirms
+> #3017's fix does **not** cover this path — the symptom is still present on 1.11.0. (This resolves
+> an ambiguity noted in an earlier draft, which could not be settled without a between-milestones
+> reproduction window.)
 >
 > **Impact**
-> Any workflow branching on `milestone_name` during the window between milestones receives the
-> garbage string `'milestone'` rather than an empty/null value, so it fails silently rather than
-> loudly.
+> Low. Any workflow branching on `milestone_name` during the window between milestones receives
+> `null` rather than the real name, so it fails visibly rather than silently. The fix is a one-line
+> read-order change: prefer `STATE.md`'s `milestone_name`, fall back to the ROADMAP scrape.
 
 ### Durability of a local patch to `~/.claude/gsd-core/`
 

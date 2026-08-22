@@ -21,10 +21,10 @@ current_phase: 83
 
 ## Project Reference
 
-See: .planning/PROJECT.md (updated 2026-08-03 after v4.1 milestone close)
+See: .planning/PROJECT.md (updated 2026-08-22 after v4.2 milestone close)
 
 **Core value:** A manager can run their entire team — roster to results — in one place, with stats flowing in automatically from SubTime CSV exports and available to players without extra work.
-**Current focus:** Phase 83 — gsd-core-tooling-defects
+**Current focus:** None — v4.2 shipped 2026-08-22. Run `/gsd-new-milestone` to scope v4.3 (phase numbering continues from 83).
 
 ---
 

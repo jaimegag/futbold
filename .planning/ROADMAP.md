@@ -60,38 +60,40 @@ Phases 1–83 (v0.1–v4.2): all complete — see `.planning/milestones/` for pe
 _(empty)_
 
 ---
-*Roadmap created: 2026-02-27*
-*v0.1 archived: 2026-03-02*
-*v1.0 archived: 2026-03-08*
-*v1.1 archived: 2026-03-13*
-*v1.2 archived: 2026-03-19*
-*v1.3 archived: 2026-03-22*
-*v1.4 archived: 2026-03-25*
-*v1.5 archived: 2026-03-27 (includes Phase 999.1 backlog)*
-*v1.6 archived: 2026-04-02*
-*v2.0 archived: 2026-04-11*
-*v2.1 archived: 2026-04-15*
-*v2.2 archived: 2026-04-21*
-*v2.3 archived: 2026-04-27*
-*v2.4 archived: 2026-05-04*
-*v2.5 archived: 2026-06-01*
-*v2.6 archived: 2026-06-08*
-*v2.7 archived: 2026-06-12*
-*v2.8 archived: 2026-06-17*
-*v2.9 archived: 2026-06-19*
-*v3.0 archived: 2026-06-23*
-*v3.1 archived: 2026-06-25*
-*v3.2 archived: 2026-06-27*
-*v3.3 archived: 2026-07-01*
-*v3.4 started: 2026-07-01*
-*v3.4 archived: 2026-07-05*
-*v3.5 started: 2026-07-07*
-*v3.5 archived: 2026-07-12*
-*v3.6 started: 2026-07-12*
-*v3.6 archived: 2026-07-16*
-*v4.0 started: 2026-07-18*
-*v4.0 archived: 2026-07-26*
-*v4.1 started: 2026-07-27*
-*v4.1 archived: 2026-08-03*
-*v4.2 started: 2026-08-04*
-*v4.2 archived: 2026-08-22*
+## Milestone Log
+
+- Roadmap created: 2026-02-27
+- v0.1 archived: 2026-03-02
+- v1.0 archived: 2026-03-08
+- v1.1 archived: 2026-03-13
+- v1.2 archived: 2026-03-19
+- v1.3 archived: 2026-03-22
+- v1.4 archived: 2026-03-25
+- v1.5 archived: 2026-03-27 (includes Phase 999.1 backlog)
+- v1.6 archived: 2026-04-02
+- v2.0 archived: 2026-04-11
+- v2.1 archived: 2026-04-15
+- v2.2 archived: 2026-04-21
+- v2.3 archived: 2026-04-27
+- v2.4 archived: 2026-05-04
+- v2.5 archived: 2026-06-01
+- v2.6 archived: 2026-06-08
+- v2.7 archived: 2026-06-12
+- v2.8 archived: 2026-06-17
+- v2.9 archived: 2026-06-19
+- v3.0 archived: 2026-06-23
+- v3.1 archived: 2026-06-25
+- v3.2 archived: 2026-06-27
+- v3.3 archived: 2026-07-01
+- v3.4 started: 2026-07-01
+- v3.4 archived: 2026-07-05
+- v3.5 started: 2026-07-07
+- v3.5 archived: 2026-07-12
+- v3.6 started: 2026-07-12
+- v3.6 archived: 2026-07-16
+- v4.0 started: 2026-07-18
+- v4.0 archived: 2026-07-26
+- v4.1 started: 2026-07-27
+- v4.1 archived: 2026-08-03
+- v4.2 started: 2026-08-04
+- v4.2 archived: 2026-08-22

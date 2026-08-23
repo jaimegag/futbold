@@ -35,9 +35,27 @@ assert_eq() {
   fi
 }
 
+# assert_contains uses a HERE-STRING, never `echo "$haystack" | grep`. That pipe form is
+# racy under `set -o pipefail`, which every suite in this directory sets:
+#
+#   `grep -q` exits the instant it finds a match. If the haystack is large enough that `echo`
+#   has not finished writing, `echo` takes SIGPIPE and the pipeline's status becomes 141.
+#   pipefail propagates that, the `if` sees non-zero, and the assertion reports FAIL even
+#   though the needle IS present.
+#
+# Non-deterministic by construction: it depends on whether grep wins the race, so it fails a
+# few percent of runs and passes on retry — the worst shape for a suite that gates a deploy.
+# Observed 2026-08-23 in seed-demo.test.sh (~10KB haystack from seed-demo.sql), first as a
+# 48-vs-47 assertion-count mismatch inside ci-wiring's D-14 parity check on a CI runner, then
+# reproduced locally at 1-in-12 in an ubuntu:24.04 container. The FAIL output printed the
+# needle "'Rowan Pike'" as missing directly above a haystack visibly containing it, which is
+# the tell.
+#
+# The here-string writes via a temp file/fd with no reader to disappear, so there is no
+# SIGPIPE and no race. `--` guards a needle that begins with a dash.
 assert_contains() {
   local label="$1" needle="$2" haystack="$3"
-  if echo "${haystack}" | grep -qF "${needle}"; then
+  if grep -qF -- "${needle}" <<< "${haystack}"; then
     echo "  PASS: ${label}"
     PASS_COUNT=$((PASS_COUNT + 1))
   else

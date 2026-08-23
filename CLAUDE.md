@@ -101,7 +101,7 @@ this can only bite on an update someone ran on purpose and then didn't finish.
    version). The installer prints this exact command right after it lists the backed-up files.
    Note: there is **no** `/gsd-reapply-patches` command — that name appeared in this file until
    2026-08-22 and never existed.
-2. **`patch -p1 ~/.claude/gsd-core/bin/lib/audit.cjs < .planning/phases/83-gsd-core-tooling-defects/83-audit-cjs-count-fix.patch`**
+2. **`patch -p1 ~/.claude/gsd-core/bin/lib/audit.cjs < .planning/milestones/v4.2-phases/83-gsd-core-tooling-defects/83-audit-cjs-count-fix.patch`**
    — the manual fallback, and the route actually exercised on the 1.10.0 → 1.11.0 upgrade. Use it
    if the merge conflicts or you want a deterministic one-liner.
 
@@ -134,11 +134,11 @@ things that upgrade taught, both non-obvious:
   1.11.0. To check the live state, compare on-disk against the manifest entry for
   `gsd-core/bin/lib/audit.cjs`; drift of exactly 1 file means the patch is present and the next
   upgrade will back it up.
-- **Recovery diff if the patch is lost:** `.planning/phases/83-gsd-core-tooling-defects/83-audit-cjs-count-fix.patch`
+- **Recovery diff if the patch is lost:** `.planning/milestones/v4.2-phases/83-gsd-core-tooling-defects/83-audit-cjs-count-fix.patch`
   applies cleanly against a pristine `audit.cjs` (`patch -p1 < 83-audit-cjs-count-fix.patch`),
   verified to reproduce the patched file byte-for-byte.
 - **Re-prove the behavior in one command after any update:**
-  `bash .planning/phases/83-gsd-core-tooling-defects/83-audit-count-sweep.sh` — a re-runnable
+  `bash .planning/milestones/v4.2-phases/83-gsd-core-tooling-defects/83-audit-count-sweep.sh` — a re-runnable
   fixture sweep across the count-cap boundary (missing, empty, 1, 4, 5, 6, 7, 9 todos) plus
   idempotency and ordering checks; exits 0 only if `countReal` still adds the sentinel back in.
 

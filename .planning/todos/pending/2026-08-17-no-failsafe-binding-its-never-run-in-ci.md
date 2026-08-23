@@ -117,10 +117,10 @@ Unknowns to establish before committing the binding:
 - `CLAUDE.md` § Testing & Verification — corrected 2026-08-17; previously asserted "CI uses
   `mvn --batch-mode verify`, which does run them". The wrong claim is why nobody checked.
 
-- `.planning/phases/81-backend-hygiene/81-SECURITY.md` § Residual Observations, `V-81-R2` — records
+- `.planning/milestones/v4.2-phases/81-backend-hygiene/81-SECURITY.md` § Residual Observations, `V-81-R2` — records
   that Phase 81's T-81-04 mitigation holds only because `AggregateStatsControllerIT` was invoked
   explicitly by name; CI would not catch a future regression at those call sites.
 
-- `.planning/phases/81-backend-hygiene/81-UAT.md` — same limitation noted against UAT item 5.
+- `.planning/milestones/v4.2-phases/81-backend-hygiene/81-UAT.md` — same limitation noted against UAT item 5.
 - Phase 80 (`TEST-05`/`TEST-06`) did this for the bash suites: enumerated every `*.test.sh` on disk
   and proved each is invoked by both workflows. This todo is the Java-side equivalent of that gap.

@@ -84,6 +84,6 @@ that check is already walking the directory listing.
 ## Related
 
 - `.planning/ROADMAP.md` § Phase 80 — criteria 1 and 3
-- `.planning/phases/79-cloud-identity-de-hardcoding/79-01-SUMMARY.md`,
+- `.planning/milestones/v4.2-phases/79-cloud-identity-de-hardcoding/79-01-SUMMARY.md`,
   `79-05-SUMMARY.md` — where the two suites were introduced, both deliberately left unwired from CI
   because Phase 80 owns workflow edits

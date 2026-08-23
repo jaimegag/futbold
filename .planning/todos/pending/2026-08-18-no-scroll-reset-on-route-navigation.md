@@ -21,7 +21,7 @@ it is **app-wide**: every route change is affected. The cup bracket is simply lo
 it obvious.
 
 Found during Phase 82 UAT (2026-08-18) as `G-82-C` in
-`.planning/phases/82-frontend-ux-fixes/82-UAT.md`. Pre-existing and unrelated to what Phase 82
+`.planning/milestones/v4.2-phases/82-frontend-ux-fixes/82-UAT.md`. Pre-existing and unrelated to what Phase 82
 changed — UX-10 governs where the back link *lands*, not scroll offset.
 
 ## Cause

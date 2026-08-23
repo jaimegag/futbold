@@ -60,7 +60,7 @@ Not scoped here. Worth considering when picked up:
 ## Notes
 
 - Named as a "related cleanup" CONTEXT.md defers, in
-  `.planning/phases/77-db-import-guard-extraction/77-CONTEXT.md` → Deferred Ideas; filed here as a
+  `.planning/milestones/v4.1-phases/77-db-import-guard-extraction/77-CONTEXT.md` → Deferred Ideas; filed here as a
   todo per 77-04's Task 3.
 
 - `confirm-target.test.sh` is explicitly NOT one of the three orphaned suites — it was wired into

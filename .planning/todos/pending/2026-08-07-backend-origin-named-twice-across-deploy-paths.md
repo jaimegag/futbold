@@ -96,10 +96,10 @@ Option 2 is the one that actually closes the silent-success case; option 3 is th
 
 ## Related
 
-- `.planning/phases/79-cloud-identity-de-hardcoding/79-CONTEXT.md` — D-05 (amended 2026-08-07,
+- `.planning/milestones/v4.2-phases/79-cloud-identity-de-hardcoding/79-CONTEXT.md` — D-05 (amended 2026-08-07,
   secrets/vars split), D-06 (derivation over duplication), D-02 (required vs defaulted)
 
-- `.planning/phases/79-cloud-identity-de-hardcoding/79-04-PLAN.md` — `<naming_contract>`, the
+- `.planning/milestones/v4.2-phases/79-cloud-identity-de-hardcoding/79-04-PLAN.md` — `<naming_contract>`, the
   binding list of the ten repository secrets/variables
 
 - `scripts/deploy-cloudrun.sh:65` — the local derivation this todo proposes mirroring or asserting

@@ -81,7 +81,7 @@ unpatched aggregation and silently reintroduce this exact under-count.
    `_remainder_count` sentinel's value to a `reduce` that adds it back.
 
 4. **Recovery diff committed.** The out-of-repo edit is captured as a reviewable unified diff at
-   `.planning/phases/83-gsd-core-tooling-defects/83-audit-cjs-count-fix.patch`, verified to
+   `.planning/milestones/v4.2-phases/83-gsd-core-tooling-defects/83-audit-cjs-count-fix.patch`, verified to
    reproduce the patched file byte-for-byte against the pristine 1.10.0 baseline.
 
 Before/after counts (`83-POST-FIX-REPRO.md`): pre-fix `counts.todos: 5`, `counts.total: 7` against
@@ -252,11 +252,11 @@ until someone files it (operator decision, 2026-08-20, `file-none`).
 - `.planning/milestones/v4.1-phases/76-match-events-timeline/76-VALIDATION.md` — written on the
   archive path per #3's workaround; its header records the same finding
 
-- `.planning/phases/83-gsd-core-tooling-defects/83-TRIAGE.md` — defect routes, authorization
+- `.planning/milestones/v4.2-phases/83-gsd-core-tooling-defects/83-TRIAGE.md` — defect routes, authorization
   verdict, and the resolved 2026-08-20 operator decision (`file-none`) with both draft issue bodies
   preserved for later filing
 
-- `.planning/phases/83-gsd-core-tooling-defects/83-POST-FIX-REPRO.md` — before/after reproduction
+- `.planning/milestones/v4.2-phases/83-gsd-core-tooling-defects/83-POST-FIX-REPRO.md` — before/after reproduction
   evidence for defect 1's local patch
 
 - Memory: `gsd-core-migration-2026-08-03`

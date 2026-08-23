@@ -19,6 +19,18 @@ Frontend features live in `frontend/src/features/<feature>/`.
 - **⚠ No `*IT.java` class runs in CI — `mvn verify` does NOT run them either.** Corrected 2026-08-17 (this previously claimed "CI uses `mvn --batch-mode verify`, which does run them" — that was wrong). Proven by running it: `mvn --batch-mode verify` executed 8 classes / 53 tests, **all `*Test.java`, zero `*IT.java`**, with Failsafe never invoked. Cause: `backend/pom.xml` declares no Failsafe plugin; the effective POM inherits Failsafe from `spring-boot-starter-parent` only inside `<pluginManagement>` (a version pin, never bound to the lifecycle), and Surefire has no `<includes>`, so its defaults (`**/Test*.java`, `**/*Test.java`, `**/*Tests.java`, `**/*TestCase.java`) match no `*IT.java`.
   - **Consequence:** seven Testcontainers ITs have never gated a deploy — `MatchControllerIT`, `PlayerControllerIT`, `PlayerViewControllerIT`, `PlayerViewDeactivatedResolutionIT`, `AggregateStatsControllerIT`, `TournamentControllerIT`, `V13BackfillMigrationIT`. The CI step is *named* "Run backend unit + Testcontainers ITs", which is what made this hard to spot.
   - **Until fixed:** run an IT explicitly with `mvn -B test -Dtest=ClassName` (Docker required) and say so in the SUMMARY. Never cite a green `mvn verify` as evidence about IT-backed behavior. Tracked in `.planning/todos/pending/2026-08-17-no-failsafe-binding-its-never-run-in-ci.md`.
+- **Doc-link gate — run it at every milestone close, before archiving.** `bash scripts/__tests__/doc-links.test.sh`
+  proves every repo-relative path cited by an *actionable* doc still resolves. It is wired into the
+  `test-scripts` job in both workflows, so CI catches it too — but run it **during**
+  `/gsd-complete-milestone`, not after, because archiving is what breaks these links: moving
+  `.planning/phases/NN-*` into `.planning/milestones/vX.Y-phases/NN-*` invalidates every live
+  citation in the same commit. The v4.2 close broke 11 references across 8 files, including two
+  runnable commands in this file (the `audit.cjs` recovery patch and the count sweep, both directly
+  above) — commands whose entire purpose is recovery right after a `/gsd-update`, and which would
+  have failed with "No such file" at exactly that moment. Historical records (`PROJECT.md`,
+  `MILESTONES.md`, `RETROSPECTIVE.md`, `.planning/milestones/**`) are excluded by design — they
+  narrate renames, so an absent path is correct there. Fix by repointing the citation to the
+  archive path; never by deleting the reference.
 - **DB-migration scripts test:** `bash scripts/__tests__/db-migration.integration.test.sh` — runs the real, unmodified `scripts/db-*.sh` export/import scripts end-to-end against an ephemeral `postgres:16` container on host port 55432 (never a real dev/prod database). Requires Docker running plus `psql`/`pg_dump` on PATH; prints a `SKIPPED` banner and exits 0 locally when Docker is unavailable, but hard-fails when `CI=true` — a green local run does not imply the CI leg ran. Covered by the `test-scripts` job in both `.github/workflows/ci-railway.yml` and `.github/workflows/ci-cloudrun.yml`; run locally whenever any `scripts/db-*.sh` file changes.
 
 ## Claude Code / GSD Setup

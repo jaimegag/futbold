@@ -1,0 +1,157 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# doc-links.test.sh — DB-free static enforcement that every repo-relative path cited by an
+# ACTIONABLE doc actually exists on disk.
+#
+# Why this suite exists: archiving a milestone moves every phase directory out of
+# .planning/phases/ into .planning/milestones/vX.Y-phases/, which silently breaks every live
+# doc that cited one. The v4.2 close (2026-08-22) broke 11 references across 8 files before
+# anyone noticed — including three RUNNABLE commands in CLAUDE.md (the audit.cjs recovery
+# `patch -p1 ... < 83-audit-cjs-count-fix.patch` and the `bash ... 83-audit-count-sweep.sh`
+# verification sweep). Those two would have failed with "No such file" at precisely the moment
+# you reach for them: right after a /gsd-update wipes the local patch. Nothing in the repo
+# would have caught it; it surfaced only because someone hand-checked two citations.
+#
+# ── Scan set: ACTIONABLE docs only ────────────────────────────────────────────────────────
+# A doc is actionable if a reader is expected to FOLLOW its paths today: CLAUDE.md, README.md,
+# docs/*.md, .planning/ROADMAP.md, .planning/STATE.md, .planning/todos/pending/*.md,
+# .planning/seeds/*.md.
+#
+# HISTORICAL records are excluded BY DESIGN, not by oversight — see EXCLUDED_HISTORICAL below.
+# .planning/PROJECT.md, MILESTONES.md and RETROSPECTIVE.md narrate renames and deletions
+# ("renamed `ci.yml` → `ci-railway.yml`", "replaced the stale `docs/images/futbold-arch.png`",
+# "`scripts/db-export.sh` + `scripts/db-import.sh` deliver..."). Citing a now-absent path is
+# CORRECT there — the old name is the point. Scanning them yielded 16 flagged paths, 14 of
+# which were accurate history. Same reasoning excludes .planning/milestones/** (968 files).
+#
+# ── What is skipped, and why ──────────────────────────────────────────────────────────────
+#   * globs / placeholders — anything containing * ? < > { } $ (`scripts/db-*.sh`,
+#     `.planning/phases/<padded>-*/`, `frontend/src/features/<feature>/`). Not resolvable, and
+#     deliberately generic.
+#   * trailing :LINE refs — `PlayerService.java:40` is checked as `PlayerService.java`.
+#   * elided, multi-item and annotated spans — anything containing whitespace, `..`, `::` or a
+#     unicode ellipsis. These are prose, not paths: `backend/.../PlayerService.java`,
+#     `backend/Dockerfile + frontend/Dockerfile`, `docs/CLOUD-RUN-COST.md §8 Decision`,
+#     `scripts/lib/confirm-target.sh::guard_url`, `V1..V13`, `SecurityConfig.java:35-39, 86-104`.
+#     Derived from a one-off sweep of all 968 archived docs (2026-08-23): of 371 apparent dead
+#     paths there, every single one was either this class of artifact or a correct historical
+#     citation — zero real rot. Skipping is deliberate: a false FAIL here blocks a deploy, so
+#     this suite errs toward missing an exotic citation rather than crying wolf.
+#
+# ── What this suite deliberately does NOT cover ───────────────────────────────────────────
+# External URLs (no network in a static check), anchors (#section), paths inside historical
+# records, and whether a path that EXISTS is the RIGHT one to cite. Existence only.
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+REPO_ROOT="$(cd "${SCRIPT_DIR}/../.." && pwd)"
+
+source "${SCRIPT_DIR}/_helpers.sh"
+
+cd "${REPO_ROOT}"
+
+# Prefixes that make a backtick/link span a repo-relative path rather than prose or a package
+# name. Anchored at string start, so `com.futbold.player/` and bare `player/` never qualify.
+readonly PATH_PREFIX_RE='^(\.planning|scripts|backend|frontend|docs|\.github)/'
+
+# Historical records — excluded from scanning, but asserted to EXIST so a rename of one of
+# them surfaces here instead of silently shrinking the exclusion list to nothing.
+readonly EXCLUDED_HISTORICAL=(
+  ".planning/PROJECT.md"
+  ".planning/MILESTONES.md"
+  ".planning/RETROSPECTIVE.md"
+)
+
+# Non-vacuity floor. The scan currently finds 71 concrete paths; a floor of 40 catches an
+# extractor that silently stops matching (bad regex, changed quoting, moved scan set) while
+# leaving room for docs to shrink. A green run that checked ZERO paths is the exact failure
+# mode this suite exists to prevent — same discipline as ci-wiring.test.sh's SUITE_COUNT>=1.
+readonly MIN_EXPECTED_PATHS=40
+
+echo "=== doc-links.test.sh ==="
+echo
+
+# ── Build the actionable scan set ─────────────────────────────────────────────────────────
+SCAN_FILES=()
+for f in CLAUDE.md README.md .planning/ROADMAP.md .planning/STATE.md; do
+  [[ -f "$f" ]] && SCAN_FILES+=("$f")
+done
+for f in docs/*.md .planning/todos/pending/*.md .planning/seeds/*.md; do
+  [[ -f "$f" ]] && SCAN_FILES+=("$f")
+done
+
+echo "[scan set]"
+if [[ ${#SCAN_FILES[@]} -gt 0 ]]; then
+  echo "  PASS: scan set is non-empty (${#SCAN_FILES[@]} files)"
+  PASS_COUNT=$((PASS_COUNT + 1))
+else
+  echo "  FAIL: scan set is empty — extraction would pass vacuously"
+  FAIL_COUNT=$((FAIL_COUNT + 1))
+fi
+
+for f in "${EXCLUDED_HISTORICAL[@]}"; do
+  assert_file_exists "excluded historical record still present: ${f}" "$f"
+done
+echo
+
+# ── Extract candidate paths: inline `backticks` and markdown ](link) targets ──────────────
+CANDIDATES="$(
+  {
+    grep -ho '`[^`]*`' "${SCAN_FILES[@]}" 2>/dev/null | tr -d '`' || true
+    grep -ho '](\([^)]*\))' "${SCAN_FILES[@]}" 2>/dev/null | sed 's/](\(.*\))/\1/' || true
+  } \
+    | grep -E "${PATH_PREFIX_RE}" \
+    | sed 's/[.,;:)]*$//' \
+    | sed 's/:[0-9,-]*$//' \
+    | grep -v '[*?<>{}$]' \
+    | grep -v '[[:space:]]' \
+    | grep -vF '..' \
+    | grep -vF '::' \
+    | grep -v '…' \
+    | sort -u || true
+)"
+
+PATH_COUNT=0
+[[ -n "${CANDIDATES}" ]] && PATH_COUNT="$(printf '%s\n' "${CANDIDATES}" | wc -l | tr -d ' ')"
+
+echo "[non-vacuity]"
+if [[ "${PATH_COUNT}" -ge "${MIN_EXPECTED_PATHS}" ]]; then
+  echo "  PASS: extracted ${PATH_COUNT} concrete paths (floor ${MIN_EXPECTED_PATHS})"
+  PASS_COUNT=$((PASS_COUNT + 1))
+else
+  echo "  FAIL: extracted only ${PATH_COUNT} concrete paths, below floor ${MIN_EXPECTED_PATHS}"
+  echo "        The extractor is probably broken — a green run proving nothing is the"
+  echo "        precise failure mode this suite exists to prevent."
+  FAIL_COUNT=$((FAIL_COUNT + 1))
+fi
+echo
+
+# ── The actual check ──────────────────────────────────────────────────────────────────────
+echo "[path existence]"
+DEAD=0
+while IFS= read -r p; do
+  [[ -z "$p" ]] && continue
+  if [[ ! -e "$p" ]]; then
+    CITED_IN="$(grep -lF "$p" "${SCAN_FILES[@]}" 2>/dev/null | tr '\n' ' ' || true)"
+    echo "  FAIL: dead path: ${p}"
+    echo "        cited in: ${CITED_IN:-<unknown>}"
+    FAIL_COUNT=$((FAIL_COUNT + 1))
+    DEAD=$((DEAD + 1))
+  fi
+done <<< "${CANDIDATES}"
+
+if [[ "${DEAD}" -eq 0 ]]; then
+  echo "  PASS: all ${PATH_COUNT} cited paths resolve"
+  PASS_COUNT=$((PASS_COUNT + 1))
+fi
+echo
+
+print_results
+if [[ "${FAIL_COUNT}" -gt 0 ]]; then
+  echo
+  echo "A dead path in an actionable doc means a reader following it hits 'No such file'."
+  echo "Most common cause: a milestone close moved .planning/phases/NN-* into"
+  echo ".planning/milestones/vX.Y-phases/NN-*. Repoint the citation to the new location."
+  exit 1
+fi
+echo "=== DOC-LINKS PASSED ==="

@@ -100,6 +100,26 @@ reorder an argument, or change the Artifact Registry derivation. `gcloud` and
 executed. Every identity value used is synthetic. **39 assertions.**
 Run: `bash scripts/__tests__/deploy-cloudrun-resolution.test.sh`
 
+### `doc-links.test.sh`
+
+Static enforcement that every repo-relative path cited by an **actionable** doc
+resolves on disk. Actionable means a reader is expected to follow the path
+today: `CLAUDE.md`, `README.md`, `docs/*.md`, `.planning/ROADMAP.md`,
+`.planning/STATE.md`, `.planning/todos/pending/*.md`, `.planning/seeds/*.md`.
+Extracts inline-backtick spans and markdown link targets, skips globs and
+`<placeholder>` forms, and strips trailing `:LINE` refs before checking.
+
+Exists because archiving a milestone moves phase directories out of
+`.planning/phases/` and silently breaks every live doc citing one — the v4.2
+close broke 11 references across 8 files, including two *runnable* commands in
+`CLAUDE.md` whose whole purpose is post-`/gsd-update` recovery. Historical
+records (`.planning/PROJECT.md`, `MILESTONES.md`, `RETROSPECTIVE.md`, and all
+of `.planning/milestones/`) are excluded by design: they narrate renames, so
+citing a now-absent path is correct there. Carries a non-vacuity floor — fewer
+than 40 extracted paths fails, so a broken extractor cannot pass green.
+**6 assertions.**
+Run: `bash scripts/__tests__/doc-links.test.sh`
+
 ### `identity-scrub.test.sh`
 
 Committed regression gate against re-hardcoding GCP identity into the
@@ -167,6 +187,7 @@ For the rest, briefly, why each needs nothing:
 - `confirm-target.test.sh` is DB-free with deliberately no stubbed `psql` or
   `cloud-sql-proxy` on `PATH`.
 - `ci-wiring.test.sh` reads two YAML files and this directory's listing.
+- `doc-links.test.sh` reads committed markdown and stats the paths it finds.
 - `ci-verify-backend-origin.test.sh` replaces `gcloud` with a capture-only,
   mode-driven stub on `PATH`.
 

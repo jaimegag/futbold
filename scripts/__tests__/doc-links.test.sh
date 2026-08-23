@@ -16,7 +16,15 @@ set -euo pipefail
 # ── Scan set: ACTIONABLE docs only ────────────────────────────────────────────────────────
 # A doc is actionable if a reader is expected to FOLLOW its paths today: CLAUDE.md, README.md,
 # docs/*.md, .planning/ROADMAP.md, .planning/STATE.md, .planning/todos/pending/*.md,
-# .planning/seeds/*.md.
+# .planning/seeds/*.md, .planning/quick/*-SUMMARY.md.
+#
+# Quick SUMMARYs are in; quick PLANs are OUT. A quick task's SUMMARY is the durable record —
+# it is what STATE.md's Quick Tasks table links to and what a reader follows later, so its
+# citations must keep resolving. The PLAN is a frozen input: its `source_todo:` and `@`-refs
+# name where a file sat at plan time, and one of them legitimately reads
+# `.planning/todos/pending/2026-08-08-cloud-run-runbook-region-literals.md` for a todo the plan
+# itself then instructs you to move into completed/. Scanning PLANs would flag that as rot when
+# it is an accurate record of the starting state.
 #
 # HISTORICAL records are excluded BY DESIGN, not by oversight — see EXCLUDED_HISTORICAL below.
 # .planning/PROJECT.md, MILESTONES.md and RETROSPECTIVE.md narrate renames and deletions
@@ -100,7 +108,8 @@ SCAN_FILES=()
 for f in CLAUDE.md README.md .planning/ROADMAP.md .planning/STATE.md; do
   [[ -f "$f" ]] && SCAN_FILES+=("$f")
 done
-for f in docs/*.md .planning/todos/pending/*.md .planning/seeds/*.md; do
+for f in docs/*.md .planning/todos/pending/*.md .planning/seeds/*.md \
+         .planning/quick/*-SUMMARY.md; do
   [[ -f "$f" ]] && SCAN_FILES+=("$f")
 done
 

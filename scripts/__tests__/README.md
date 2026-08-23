@@ -105,7 +105,9 @@ Run: `bash scripts/__tests__/deploy-cloudrun-resolution.test.sh`
 Static enforcement that every repo-relative path cited by an **actionable** doc
 resolves on disk. Actionable means a reader is expected to follow the path
 today: `CLAUDE.md`, `README.md`, `docs/*.md`, `.planning/ROADMAP.md`,
-`.planning/STATE.md`, `.planning/todos/pending/*.md`, `.planning/seeds/*.md`.
+`.planning/STATE.md`, `.planning/todos/pending/*.md`, `.planning/seeds/*.md`,
+`.planning/quick/*-SUMMARY.md`. Quick PLANs are excluded — a PLAN's `source_todo:`
+names where a file sat at plan time, which the plan itself then moves.
 Extracts inline-backtick spans and markdown link targets, skips globs and
 `<placeholder>` forms, and strips trailing `:LINE` refs before checking.
 

@@ -26,6 +26,9 @@ provides:
   - "ci-wiring [D-07(5)] — regression guard against reintroducing the racy pipe form"
 affects: [every future milestone close, all 10 bash suites via _helpers.sh, both deploy workflows]
 
+# No 260823-d7k-PLAN.md exists, deliberately — see "Why there is no PLAN" below.
+plan: none (not produced by /gsd-quick)
+
 actuals:
   tokens: n/a (interactive session, not a planned execution)
   tasks: 8
@@ -96,6 +99,30 @@ amendment itself. Itemised under [Task Commits](#task-commits) and
 >
 > Lesson for the next out-of-phase task: if you want commit-level greppability, mint the quick id
 > BEFORE the first commit. Capturing after the fact costs you the reverse link permanently.
+
+## Why there is no PLAN
+
+`260809-0rz` has both a PLAN and a SUMMARY; this task has only a SUMMARY. **The PLAN is not
+missing — it never existed.**
+
+`260809-0rz` was run through `/gsd-quick`, whose workflow has a planner agent write
+`${quick_id}-PLAN.md` (`quick.md:335`) before `gsd-executor` executes it and produces the SUMMARY
+(`quick.md:24`). Its frontmatter shows that machinery: `type: execute`, `autonomous: true`, and a
+`must_haves.truths` contract to verify against.
+
+This task never entered that workflow. It was interactive and ad-hoc, growing one request at a
+time from "repoint the two 81-* citations in the Failsafe todo" into eight commits, with each fix
+exposing the next defect (see Deviations). Nothing planned it, so there is nothing to record.
+
+A PLAN was **not** written retroactively, on the same grounds this was not retrofitted as a
+phase: a PLAN is a forward-looking contract, and fabricating one afterwards would assert the work
+was planned and verified against criteria it was never checked against. The verification that did
+happen is real and recorded under Verification — it just came from CI runs and negative tests, not
+from a plan's `must_haves`.
+
+**Practical consequence:** this record is weaker than `260809-0rz` in one specific way — there is
+no independent statement of intent to check the outcome against, only an after-the-fact account.
+Route work through `/gsd-quick` when you want that check.
 
 ## Performance
 

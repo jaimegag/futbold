@@ -187,6 +187,25 @@ HELPERS_INVOKED_CLOUDRUN="$(grep -c 'bash scripts/__tests__/_helpers.sh' "${CI_C
 assert_eq "[D-07] ci-railway.yml never invokes _helpers.sh as a CI step" "0" "${HELPERS_INVOKED_RAILWAY}"
 assert_eq "[D-07] ci-cloudrun.yml never invokes _helpers.sh as a CI step" "0" "${HELPERS_INVOKED_CLOUDRUN}"
 
+# ── D-07(5): _helpers.sh must never pipe into `grep -q` ────────────────────────────
+# Regression guard for the 2026-08-23 flake. `producer | grep -q needle` is racy under
+# `set -o pipefail`, which every suite here sets: `grep -q` exits on first match, the
+# producer takes SIGPIPE, the pipeline status becomes 141, pipefail propagates it, and
+# the assertion reports FAIL with the needle plainly present. It fails a few percent of
+# runs and passes on retry — the worst shape for a helper five suites depend on to gate
+# both deploys. Measured in isolation (23KB haystack, needle near the start, 500 runs):
+# pipe form 90 spurious failures, here-string 0.
+#
+# Use a here-string (`grep -qF -- "$needle" <<< "$haystack"`) or a case glob. Both read
+# the whole input with no reader that can disappear, so there is no SIGPIPE.
+#
+# Scoped to _helpers.sh deliberately: it is the shared library, so a race here is
+# multiplied across every suite. A suite piping into `grep -q` on its own small,
+# locally-produced output is far less exposed and is not this guard's business.
+HELPERS_RACY_PIPES="$(grep -cE '\|[[:space:]]*grep[[:space:]]+-[A-Za-z]*q' "${SCRIPT_DIR}/_helpers.sh" || true)"
+assert_eq "[D-07] _helpers.sh never pipes into grep -q (racy under pipefail — SIGPIPE false FAILs)" \
+  "0" "${HELPERS_RACY_PIPES}"
+
 # ── CI wiring assertions (D-07(4)) — step-name parity ───────────────────────────────
 # Catches one deploy path silently renaming a step while the other keeps the old name —
 # a drift that GAP-2/D-07(1)'s set-equality checks cannot see (both still invoke the same
@@ -345,7 +364,7 @@ done <<< "${DBFREE_SUITES}"
 # to this file's assertion count. Neither is checked against reality.
 CIWIRING_README_COUNT="$(readme_assertion_count_for "ci-wiring.test.sh" || true)"
 assert_eq "[D-14] ci-wiring.test.sh's own README-quoted count matches the literal pinned here (self-run excluded to avoid recursion)" \
-  "48" "${CIWIRING_README_COUNT:-<no README count found>}"
+  "50" "${CIWIRING_README_COUNT:-<no README count found>}"
 
 # ── CI wiring assertions (D-13) — extracted-gate/caller contract ─────────────────
 # Anti-drift pins between scripts/ci-verify-backend-origin.sh (the extracted D-13

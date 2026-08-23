@@ -55,6 +55,7 @@ key-decisions:
   - "A one-off sweep of all 968 archived docs found 371 apparent dead paths and ZERO real rot — every one was an extractor artifact or correct history. That result is what turned the artifact classes (whitespace, `..`, `::`, unicode ellipsis) into skip rules, and is why archived docs need no cleanup."
   - "The suite errs toward missing an exotic citation rather than crying wolf, because a false FAIL blocks a deploy."
   - "Five illustrative `.planning/phases/76-*`/`77-*` citations in the gsd-core todo were deliberately LEFT broken — they demonstrate defect 3, so the dead path is the point."
+  - "Commit linkage is one-directional: the summary lists all 8 commits, but only 3 carry the quick id in their subject, so `git log --grep` is NOT authoritative for this task (see the Commits section). Unavoidable once work is captured retroactively; mint the id first next time."
   - "Captured as a quick task, not a phase: v4.2 is closed/archived/tagged (adding phase 84 would falsify a shipped milestone) and v4.3 is not yet scoped (pre-loading it would distort its roadmap)."
 
 patterns-established:
@@ -79,6 +80,22 @@ repointing 11 dead references and adding a CI-gating link check so it cannot rec
 check on CI then surfaced two further defects in the test infrastructure itself: a nondeterministic
 SIGPIPE false-FAIL in the shared `assert_contains` helper, and an assertion-count drift that
 `ci-wiring.test.sh` warns about but structurally cannot self-detect.**
+
+## Commits
+
+**`30854ae`..`eb15dd4`** — 8 commits (5 execution + 3 post-capture), plus `0d10c55` recording the
+amendment itself. Itemised under [Task Commits](#task-commits) and
+[Post-Capture Refinements](#post-capture-refinements-amended-2026-08-23) below.
+
+> **`git log --grep 260823-d7k` does NOT find them all — it returns 3 of 8.** This task breaks the
+> convention set by `260809-0rz`, whose every commit carried the id in its subject
+> (`docs(quick-260809-0rz): ...`), making the grep authoritative. Here the work was done first and
+> captured afterwards, so the id did not exist when the five execution commits were written and
+> cannot be added now without rewriting pushed history. **Use the range above, not the grep** — a
+> grep result of 3 is incomplete, not the answer.
+>
+> Lesson for the next out-of-phase task: if you want commit-level greppability, mint the quick id
+> BEFORE the first commit. Capturing after the fact costs you the reverse link permanently.
 
 ## Performance
 

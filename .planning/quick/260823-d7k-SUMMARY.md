@@ -20,7 +20,7 @@ requires:
     provides: defect 3 — init.phase-op cannot resolve archived phases. This task is that
       defect's *documentation-side* consequence, found in the wild rather than in tooling.
 provides:
-  - "scripts/__tests__/doc-links.test.sh — CI-gating proof that every repo-relative path cited by an actionable doc resolves; wired into test-scripts in both workflows"
+  - "scripts/__tests__/doc-links.test.sh — CI-gating proof that every repo-relative path cited by a LIVE doc resolves; wired into test-scripts in both workflows. Live set = CLAUDE.md, README.md, docs/*.md, .planning/{ROADMAP,STATE}.md, todos/pending/*.md, seeds/*.md, quick/*.md — defined solely by the suite's SCAN_FILES array"
   - "A milestone-close doc gate in CLAUDE.md, to be run BEFORE archiving (archiving is what breaks the links)"
   - "assert_contains de-raced — removes a nondeterministic false-FAIL affecting all five suites that use it"
   - "ci-wiring [D-07(5)] — regression guard against reintroducing the racy pipe form"
@@ -28,8 +28,8 @@ affects: [every future milestone close, all 10 bash suites via _helpers.sh, both
 
 actuals:
   tokens: n/a (interactive session, not a planned execution)
-  tasks: 5
-  commits: 5
+  tasks: 8
+  commits: 8
   files: 14
 
 tech-stack:
@@ -62,8 +62,12 @@ patterns-established:
 
 requirements-completed: []
 
-duration: ~50min
+duration: ~50min execution + ~25min post-capture refinement
 completed: 2026-08-23
+amended: 2026-08-23 — three post-capture commits folded in (see "Post-Capture Refinements").
+  Kept in THIS record rather than opened as a second quick task: same artifact, same thread,
+  and the refinements changed what this task `provides`, so splitting them would leave this
+  summary's own claims stale.
 status: complete
 ---
 
@@ -80,7 +84,7 @@ SIGPIPE false-FAIL in the shared `assert_contains` helper, and an assertion-coun
 
 - **Duration:** ~50 min
 - **Completed:** 2026-08-23
-- **Commits:** 5 (all CI-verified green on both workflows)
+- **Commits:** 8 (5 execution + 3 post-capture; all CI-verified green on both workflows)
 - **Files:** 14 changed, +293 / −17
 
 ## Accomplishments
@@ -109,6 +113,35 @@ SIGPIPE false-FAIL in the shared `assert_contains` helper, and an assertion-coun
 3. **Skip paths a clean checkout cannot have** — `bd96faf` (fix)
 4. **De-race assert_contains** — `a1e1495` (fix)
 5. **D-07(5) guard + count reconciliation** — `1414ac9` (test)
+
+## Post-Capture Refinements (amended 2026-08-23)
+
+Three commits landed after this summary was first written, all from operator review of the
+summary itself. They are folded in here rather than filed as a second quick task.
+
+6. **Capture this quick task** — `d06f8a5` (docs). The summary you are reading.
+7. **Scan quick SUMMARYs as live docs** — `446c92b` (test). Operator asked for quick summaries
+   to be gated like other live docs.
+8. **Scan all of `.planning/quick/*.md`; rename "actionable" -> "live"; add phase anchors** —
+   `eb15dd4` (test/docs).
+
+What changed, and why each mattered:
+
+- **Terminology.** "actionable scan set" was invented jargon that read as if it might mean
+  gitignore or push scope. It means only "the files this suite reads to extract citations
+  from", and that set is the `SCAN_FILES` array in the suite — nothing else configures it.
+  Renamed to "live docs" across the suite, `scripts/__tests__/README.md` and CLAUDE.md.
+- **Quick PLANs are in scope after all.** The first pass covered only `*-SUMMARY.md`, excluding
+  PLANs because `260809-0rz-PLAN.md`'s `source_todo:` cites a todo in `pending/` that the same
+  plan then moves to `completed/`. Rather than allowlist that path, a `pending/` citation now
+  also resolves against `completed/` — todos move between exactly those two directories by
+  design and their identity is the filename. The run prints a NOTE naming any citation that
+  resolved that way, so a live doc treating a completed todo as pending stays visible without
+  blocking a deploy. Scan set 19 -> 22 files, 68 -> 72 checkable paths.
+- **Quick tasks now carry a phase anchor.** They have no phase number, so nothing placed them
+  on the timeline. Both summaries gained `after_phase` + `milestone_context`, and STATE.md's
+  Quick Tasks table gained an "After" column. `260809-0rz` was anchored from git rather than
+  guessed — it ran the same day phase 79 closed (`56ed186`).
 
 ## Deviations
 

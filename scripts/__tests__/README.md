@@ -102,12 +102,14 @@ Run: `bash scripts/__tests__/deploy-cloudrun-resolution.test.sh`
 
 ### `doc-links.test.sh`
 
-Static enforcement that every repo-relative path cited by an **actionable** doc
+Static enforcement that every repo-relative path cited by a **live** doc
 resolves on disk. Actionable means a reader is expected to follow the path
 today: `CLAUDE.md`, `README.md`, `docs/*.md`, `.planning/ROADMAP.md`,
 `.planning/STATE.md`, `.planning/todos/pending/*.md`, `.planning/seeds/*.md`,
-`.planning/quick/*-SUMMARY.md`. Quick PLANs are excluded — a PLAN's `source_todo:`
-names where a file sat at plan time, which the plan itself then moves.
+`.planning/quick/*.md`. The set is the `SCAN_FILES` array in the suite — nothing
+else configures it. A `pending/` todo citation also resolves against `completed/`,
+since todos move between those two directories by design; the run prints a NOTE
+naming any that did.
 Extracts inline-backtick spans and markdown link targets, skips globs and
 `<placeholder>` forms, and strips trailing `:LINE` refs before checking.
 

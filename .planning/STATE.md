@@ -151,10 +151,10 @@ Resume file: None
 
 ### Quick Tasks Completed
 
-| # | Description | Date | Commit | Directory |
-|---|-------------|------|--------|-----------|
-| 260823-d7k | Archived-phase link rot — repoint 11 dead refs after the v4.2 archive, add CI-gating `doc-links.test.sh` + milestone-close rule; de-race `assert_contains` (SIGPIPE/pipefail false FAILs) and guard it | 2026-08-23 | `1414ac9` | [260823-d7k-archived-phase-link-rot](./quick/260823-d7k-SUMMARY.md) |
-| 260809-0rz | Cloud Run runbook region literals — replace 8 hardcoded `us-central1` command-block literals with `${REGION}`/`${SQL_INSTANCE_CONN}`, fix C-1 single-quoting defect | 2026-08-08 | `ab86716` | [260809-0rz-runbook-region-literals](./quick/260809-0rz-SUMMARY.md) |
+| # | Description | After | Date | Commit | Directory |
+|---|-------------|-------|------|--------|-----------|
+| 260823-d7k | Archived-phase link rot — repoint 11 dead refs after the v4.2 archive, add CI-gating `doc-links.test.sh` + milestone-close rule; de-race `assert_contains` (SIGPIPE/pipefail false FAILs) and guard it | Phase 83 (post-v4.2-close) | 2026-08-23 | `1414ac9` | [260823-d7k-archived-phase-link-rot](./quick/260823-d7k-SUMMARY.md) |
+| 260809-0rz | Cloud Run runbook region literals — replace 8 hardcoded `us-central1` command-block literals with `${REGION}`/`${SQL_INSTANCE_CONN}`, fix C-1 single-quoting defect | Phase 79 | 2026-08-08 | `ab86716` | [260809-0rz-runbook-region-literals](./quick/260809-0rz-SUMMARY.md) |
 
 ## Performance Metrics
 

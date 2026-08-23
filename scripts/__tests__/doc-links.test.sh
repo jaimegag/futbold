@@ -13,18 +13,15 @@ set -euo pipefail
 # you reach for them: right after a /gsd-update wipes the local patch. Nothing in the repo
 # would have caught it; it surfaced only because someone hand-checked two citations.
 #
-# ── Scan set: ACTIONABLE docs only ────────────────────────────────────────────────────────
-# A doc is actionable if a reader is expected to FOLLOW its paths today: CLAUDE.md, README.md,
-# docs/*.md, .planning/ROADMAP.md, .planning/STATE.md, .planning/todos/pending/*.md,
-# .planning/seeds/*.md, .planning/quick/*-SUMMARY.md.
+# ── Scan set: LIVE docs only ──────────────────────────────────────────────────────────────
+# "Scan set" = the list of files this suite READS in order to extract path citations from them.
+# It is defined by the SCAN_FILES array below and nowhere else — it has nothing to do with
+# .gitignore, with what gets pushed, or with any GSD config. Editing that array is how you
+# change what gets checked.
 #
-# Quick SUMMARYs are in; quick PLANs are OUT. A quick task's SUMMARY is the durable record —
-# it is what STATE.md's Quick Tasks table links to and what a reader follows later, so its
-# citations must keep resolving. The PLAN is a frozen input: its `source_todo:` and `@`-refs
-# name where a file sat at plan time, and one of them legitimately reads
-# `.planning/todos/pending/2026-08-08-cloud-run-runbook-region-literals.md` for a todo the plan
-# itself then instructs you to move into completed/. Scanning PLANs would flag that as rot when
-# it is an accurate record of the starting state.
+# A doc is LIVE if a reader is expected to FOLLOW its paths today:
+#   CLAUDE.md, README.md, docs/*.md, .planning/ROADMAP.md, .planning/STATE.md,
+#   .planning/todos/pending/*.md, .planning/seeds/*.md, .planning/quick/*.md
 #
 # HISTORICAL records are excluded BY DESIGN, not by oversight — see EXCLUDED_HISTORICAL below.
 # .planning/PROJECT.md, MILESTONES.md and RETROSPECTIVE.md narrate renames and deletions
@@ -103,13 +100,13 @@ readonly ALLOW_ABSENT=(
 echo "=== doc-links.test.sh ==="
 echo
 
-# ── Build the actionable scan set ─────────────────────────────────────────────────────────
+# ── Build the live-doc scan set ─────────────────────────────────────────────────────────
 SCAN_FILES=()
 for f in CLAUDE.md README.md .planning/ROADMAP.md .planning/STATE.md; do
   [[ -f "$f" ]] && SCAN_FILES+=("$f")
 done
 for f in docs/*.md .planning/todos/pending/*.md .planning/seeds/*.md \
-         .planning/quick/*-SUMMARY.md; do
+         .planning/quick/*.md; do
   [[ -f "$f" ]] && SCAN_FILES+=("$f")
 done
 
@@ -164,6 +161,7 @@ echo "[path existence]"
 DEAD=0
 SKIPPED_IGNORED=0
 SKIPPED_ALLOWED=0
+MOVED_TODOS=()
 while IFS= read -r p; do
   [[ -z "$p" ]] && continue
 
@@ -171,6 +169,20 @@ while IFS= read -r p; do
   if git check-ignore -q "$p" 2>/dev/null; then
     SKIPPED_IGNORED=$((SKIPPED_IGNORED + 1))
     continue
+  fi
+
+  # A todo's home is pending/ OR completed/ — it moves between them by design, and its
+  # identity is its filename. A quick PLAN's `source_todo:` names where the todo sat at plan
+  # time, and the same plan then instructs you to move it into completed/, so the pending/
+  # form is an accurate record, not rot. Resolve via the sibling directory rather than fail —
+  # but SAY SO below, so a live doc pointing at a completed todo as if it were pending stays
+  # visible instead of silently passing.
+  if [[ "$p" == .planning/todos/pending/* && ! -e "$p" ]]; then
+    sibling=".planning/todos/completed/${p##*/}"
+    if [[ -e "$sibling" ]]; then
+      MOVED_TODOS+=("${p##*/}")
+      continue
+    fi
   fi
 
   # Explicitly allowed to be absent (see ALLOW_ABSENT above).
@@ -193,6 +205,11 @@ while IFS= read -r p; do
 done <<< "${CANDIDATES}"
 
 CHECKED=$((PATH_COUNT - SKIPPED_IGNORED - SKIPPED_ALLOWED))
+if [[ ${#MOVED_TODOS[@]} -gt 0 ]]; then
+  echo "  NOTE: ${#MOVED_TODOS[@]} todo citation(s) resolved via completed/ instead of pending/:"
+  for t in "${MOVED_TODOS[@]}"; do echo "        ${t}"; done
+  echo "        Not a failure — todos move between those two directories by design."
+fi
 if [[ "${DEAD}" -eq 0 ]]; then
   echo "  PASS: all ${CHECKED} checkable cited paths resolve"
   echo "        (skipped ${SKIPPED_IGNORED} gitignored, ${SKIPPED_ALLOWED} allow-listed)"
@@ -203,7 +220,7 @@ echo
 print_results
 if [[ "${FAIL_COUNT}" -gt 0 ]]; then
   echo
-  echo "A dead path in an actionable doc means a reader following it hits 'No such file'."
+  echo "A dead path in a live doc means a reader following it hits 'No such file'."
   echo "Most common cause: a milestone close moved .planning/phases/NN-* into"
   echo ".planning/milestones/vX.Y-phases/NN-*. Repoint the citation to the new location."
   exit 1

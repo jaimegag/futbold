@@ -2,6 +2,12 @@
 quick_id: 260823-d7k
 slug: archived-phase-link-rot
 subsystem: tooling
+# Where this sits in phase order. Quick tasks carry no phase number, so this is the only
+# thing that places them on the timeline relative to phases.
+after_phase: 83
+milestone_context: between milestones — after the v4.2 close (2026-08-22) and before v4.3 was
+  scoped. That window is also WHY this work existed: archiving v4.2's phases is what broke the
+  citations.
 tags: [ci, docs, test-infra, milestone-close, flake]
 
 # Dependency graph

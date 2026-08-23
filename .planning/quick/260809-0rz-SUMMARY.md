@@ -2,6 +2,10 @@
 quick_id: 260809-0rz
 slug: runbook-region-literals
 subsystem: docs
+# Where this sits in phase order. Quick tasks carry no phase number, so this is the only
+# thing that places them on the timeline relative to phases.
+after_phase: 79
+milestone_context: v4.2 in flight (phases 78-83); ran the day phase 79 closed
 tags: [gcp, cloud-run, runbook, region, jdbc]
 
 # Dependency graph

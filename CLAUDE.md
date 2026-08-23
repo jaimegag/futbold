@@ -20,7 +20,7 @@ Frontend features live in `frontend/src/features/<feature>/`.
   - **Consequence:** seven Testcontainers ITs have never gated a deploy — `MatchControllerIT`, `PlayerControllerIT`, `PlayerViewControllerIT`, `PlayerViewDeactivatedResolutionIT`, `AggregateStatsControllerIT`, `TournamentControllerIT`, `V13BackfillMigrationIT`. The CI step is *named* "Run backend unit + Testcontainers ITs", which is what made this hard to spot.
   - **Until fixed:** run an IT explicitly with `mvn -B test -Dtest=ClassName` (Docker required) and say so in the SUMMARY. Never cite a green `mvn verify` as evidence about IT-backed behavior. Tracked in `.planning/todos/pending/2026-08-17-no-failsafe-binding-its-never-run-in-ci.md`.
 - **Doc-link gate — run it at every milestone close, before archiving.** `bash scripts/__tests__/doc-links.test.sh`
-  proves every repo-relative path cited by an *actionable* doc still resolves. It is wired into the
+  proves every repo-relative path cited by a *live* doc still resolves (the scan set is the `SCAN_FILES` array in that suite). It is wired into the
   `test-scripts` job in both workflows, so CI catches it too — but run it **during**
   `/gsd-complete-milestone`, not after, because archiving is what breaks these links: moving
   `.planning/phases/NN-*` into `.planning/milestones/vX.Y-phases/NN-*` invalidates every live

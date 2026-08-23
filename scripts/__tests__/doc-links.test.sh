@@ -39,6 +39,18 @@ set -euo pipefail
 #     citation — zero real rot. Skipping is deliberate: a false FAIL here blocks a deploy, so
 #     this suite errs toward missing an exotic citation rather than crying wolf.
 #
+#   * gitignored paths — a doc that says "create `frontend/.env.local`" or ships a branded
+#     `frontend/public/logo.jpeg` cites something that CANNOT exist in a clean checkout by
+#     design (both carry explicit .gitignore rules). Detected with `git check-ignore`, so the
+#     rule maintains itself as .gitignore evolves rather than drifting against a hand-list.
+#   * ALLOW_ABSENT — paths git cannot represent. See that array below; it holds exactly one
+#     entry and every addition needs a written reason.
+#
+# All three of these were found the honest way: the first CI run of this suite failed on a
+# clean runner with 3 dead paths that all resolve locally (2026-08-23, run 32641988572). A
+# working tree is NOT a checkout — verify this suite against `git clone` output, never against
+# your own tree.
+#
 # ── What this suite deliberately does NOT cover ───────────────────────────────────────────
 # External URLs (no network in a static check), anchors (#section), paths inside historical
 # records, and whether a path that EXISTS is the RIGHT one to cite. Existence only.
@@ -67,6 +79,18 @@ readonly EXCLUDED_HISTORICAL=(
 # leaving room for docs to shrink. A green run that checked ZERO paths is the exact failure
 # mode this suite exists to prevent — same discipline as ci-wiring.test.sh's SUITE_COUNT>=1.
 readonly MIN_EXPECTED_PATHS=40
+
+# Paths that legitimately cite something git cannot supply in a clean checkout, and that
+# `git check-ignore` does not catch. Keep this list tiny and justify every entry.
+#
+#   .planning/phases/  — GSD's active-phase working directory. Git cannot track an empty
+#     directory, and it IS empty between milestones (every phase archived into
+#     .planning/milestones/). The citation is correct — this is where phases live — it just
+#     has no committed content right now. Removing the citation would be wrong; the directory
+#     repopulates at the next /gsd-new-milestone.
+readonly ALLOW_ABSENT=(
+  ".planning/phases/"
+)
 
 echo "=== doc-links.test.sh ==="
 echo
@@ -129,8 +153,27 @@ echo
 # ── The actual check ──────────────────────────────────────────────────────────────────────
 echo "[path existence]"
 DEAD=0
+SKIPPED_IGNORED=0
+SKIPPED_ALLOWED=0
 while IFS= read -r p; do
   [[ -z "$p" ]] && continue
+
+  # Local-only by design: gitignored, so a clean checkout cannot have it.
+  if git check-ignore -q "$p" 2>/dev/null; then
+    SKIPPED_IGNORED=$((SKIPPED_IGNORED + 1))
+    continue
+  fi
+
+  # Explicitly allowed to be absent (see ALLOW_ABSENT above).
+  allowed=0
+  for a in "${ALLOW_ABSENT[@]}"; do
+    [[ "$p" == "$a" ]] && allowed=1 && break
+  done
+  if [[ "$allowed" -eq 1 ]]; then
+    SKIPPED_ALLOWED=$((SKIPPED_ALLOWED + 1))
+    continue
+  fi
+
   if [[ ! -e "$p" ]]; then
     CITED_IN="$(grep -lF "$p" "${SCAN_FILES[@]}" 2>/dev/null | tr '\n' ' ' || true)"
     echo "  FAIL: dead path: ${p}"
@@ -140,8 +183,10 @@ while IFS= read -r p; do
   fi
 done <<< "${CANDIDATES}"
 
+CHECKED=$((PATH_COUNT - SKIPPED_IGNORED - SKIPPED_ALLOWED))
 if [[ "${DEAD}" -eq 0 ]]; then
-  echo "  PASS: all ${PATH_COUNT} cited paths resolve"
+  echo "  PASS: all ${CHECKED} checkable cited paths resolve"
+  echo "        (skipped ${SKIPPED_IGNORED} gitignored, ${SKIPPED_ALLOWED} allow-listed)"
   PASS_COUNT=$((PASS_COUNT + 1))
 fi
 echo

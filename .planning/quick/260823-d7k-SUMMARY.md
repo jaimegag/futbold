@@ -1,0 +1,164 @@
+---
+quick_id: 260823-d7k
+slug: archived-phase-link-rot
+subsystem: tooling
+tags: [ci, docs, test-infra, milestone-close, flake]
+
+# Dependency graph
+requires:
+  - phase: 80 (ci-test-coverage-documentation)
+    provides: D-05/D-07 (ci-wiring.test.sh exists, DB-free, enumerates and pins suite wiring),
+      TEST-05/TEST-06 (every *.test.sh proven invoked by both workflows), the non-vacuity
+      discipline this task's MIN_EXPECTED_PATHS floor copies
+  - phase: 83 (gsd-core-tooling-defects)
+    provides: defect 3 — init.phase-op cannot resolve archived phases. This task is that
+      defect's *documentation-side* consequence, found in the wild rather than in tooling.
+provides:
+  - "scripts/__tests__/doc-links.test.sh — CI-gating proof that every repo-relative path cited by an actionable doc resolves; wired into test-scripts in both workflows"
+  - "A milestone-close doc gate in CLAUDE.md, to be run BEFORE archiving (archiving is what breaks the links)"
+  - "assert_contains de-raced — removes a nondeterministic false-FAIL affecting all five suites that use it"
+  - "ci-wiring [D-07(5)] — regression guard against reintroducing the racy pipe form"
+affects: [every future milestone close, all 10 bash suites via _helpers.sh, both deploy workflows]
+
+actuals:
+  tokens: n/a (interactive session, not a planned execution)
+  tasks: 5
+  commits: 5
+  files: 14
+
+tech-stack:
+  added: []
+  patterns:
+    - "git check-ignore as a self-maintaining skip rule — a doc citing a gitignored path is correct, and the rule tracks .gitignore instead of a hand-list that drifts"
+    - "here-string over pipe for grep -q against a large in-memory haystack, under set -o pipefail"
+
+key-files:
+  created:
+    - scripts/__tests__/doc-links.test.sh
+  modified:
+    - CLAUDE.md
+    - scripts/__tests__/_helpers.sh
+    - scripts/__tests__/ci-wiring.test.sh
+    - scripts/__tests__/README.md
+    - .github/workflows/ci-cloudrun.yml
+    - .github/workflows/ci-railway.yml
+    - .planning/todos/pending/ (7 files — repointed citations)
+
+key-decisions:
+  - "Historical records (PROJECT.md, MILESTONES.md, RETROSPECTIVE.md, .planning/milestones/**) are excluded from the link check BY DESIGN — they narrate renames, so citing a now-absent path is correct there. Scanning them flagged 16 paths, 14 of which were accurate history."
+  - "A one-off sweep of all 968 archived docs found 371 apparent dead paths and ZERO real rot — every one was an extractor artifact or correct history. That result is what turned the artifact classes (whitespace, `..`, `::`, unicode ellipsis) into skip rules, and is why archived docs need no cleanup."
+  - "The suite errs toward missing an exotic citation rather than crying wolf, because a false FAIL blocks a deploy."
+  - "Five illustrative `.planning/phases/76-*`/`77-*` citations in the gsd-core todo were deliberately LEFT broken — they demonstrate defect 3, so the dead path is the point."
+  - "Captured as a quick task, not a phase: v4.2 is closed/archived/tagged (adding phase 84 would falsify a shipped milestone) and v4.3 is not yet scoped (pre-loading it would distort its roadmap)."
+
+patterns-established:
+  - "Verify a repo-scanning suite against `git clone` output, never against your own working tree — a working tree is not a checkout."
+
+requirements-completed: []
+
+duration: ~50min
+completed: 2026-08-23
+status: complete
+---
+
+# Quick Task 260823-d7k: Archived-Phase Link Rot Summary
+
+**Closed the documentation-side consequence of Phase 83's defect 3 — archiving a milestone moves
+phase directories out of `.planning/phases/` and silently breaks every live doc citing one — by
+repointing 11 dead references and adding a CI-gating link check so it cannot recur. Confirming that
+check on CI then surfaced two further defects in the test infrastructure itself: a nondeterministic
+SIGPIPE false-FAIL in the shared `assert_contains` helper, and an assertion-count drift that
+`ci-wiring.test.sh` warns about but structurally cannot self-detect.**
+
+## Performance
+
+- **Duration:** ~50 min
+- **Completed:** 2026-08-23
+- **Commits:** 5 (all CI-verified green on both workflows)
+- **Files:** 14 changed, +293 / −17
+
+## Accomplishments
+
+- **Repointed 11 dead references across 8 files.** `.planning/phases/` is empty after the v4.2
+  close, so every concrete path into it broke. Three of the eleven were *runnable commands* in
+  CLAUDE.md — the `audit.cjs` recovery patch (×2) and the count-sweep verification — whose entire
+  purpose is recovery right after a `/gsd-update` wipes the local patch. They would have failed with
+  "No such file" at exactly that moment. Proven fixed by running the sweep from its new path
+  (10/10 assertions, exit 0).
+- **Added `scripts/__tests__/doc-links.test.sh`** (6 assertions, 68 checkable paths) and wired it
+  into `test-scripts` in both workflows with an identical step name, satisfying `ci-wiring`'s
+  parity assertions.
+- **Added a milestone-close doc gate to CLAUDE.md**, to run *before* archiving — because archiving
+  is what breaks the links, in the same commit.
+- **De-raced `assert_contains`.** It used `echo "$haystack" | grep -qF "$needle"`; every suite sets
+  `pipefail`; `grep -q` exits on first match, `echo` takes SIGPIPE, the pipeline returns 141, and
+  the assertion reports FAIL with the needle plainly present. Five suites use it.
+- **Added `[D-07(5)]`** to `ci-wiring.test.sh` guarding against reintroduction, and reconciled the
+  assertion-count drift the file documents but cannot detect.
+
+## Task Commits
+
+1. **Repoint archived-phase references** — `30854ae` (docs)
+2. **doc-links suite + both workflows + CLAUDE.md close rule** — `072bdea` (test)
+3. **Skip paths a clean checkout cannot have** — `bd96faf` (fix)
+4. **De-race assert_contains** — `a1e1495` (fix)
+5. **D-07(5) guard + count reconciliation** — `1414ac9` (test)
+
+## Deviations
+
+Not a planned execution — this began as a two-line request to repoint two citations in the Failsafe
+todo and expanded as each fix exposed the next defect. Recorded here because the expansion was
+evidence-driven, not scope creep:
+
+1. Checking those two paths revealed `.planning/phases/` was entirely empty → 11 dead refs, not 2.
+2. The new suite's first CI run failed on a clean runner with 3 dead paths that all resolve locally
+   (`.planning/phases/` — git cannot track an empty dir; `frontend/.env.local` and
+   `frontend/public/logo.jpeg` — both gitignored by explicit rule). The suite was wrong, not the
+   docs. Fixed with `git check-ignore` detection plus a one-entry `ALLOW_ABSENT` list.
+3. That same run showed `seed-demo` at 47 where README pins 48 — which turned out to be unrelated
+   to this work and pre-existing.
+
+## The seed-demo flake — how it was actually proven
+
+Worth recording because the first attempt at proof **failed**, and the honest path mattered:
+
+- `seed-demo` reads only `seed-demo.sh`, `seed-demo.sql` and `README.md` — none of which this task
+  touched — and had passed 48 on the *same runner* 26 minutes earlier. That pointed at a flake.
+- Reproduced at **1-in-12** in an `ubuntu:24.04` container against a clean checkout. The FAIL
+  printed needle `'Rowan Pike'` as missing directly above a haystack visibly containing it — the
+  tell for a SIGPIPE race rather than a content problem.
+- A 40-run control on the *old* racy form came back **0/40**, which did **not** support the
+  hypothesis. Rather than assert the cause anyway, the mechanism was isolated: 23KB haystack, needle
+  near the start, 500 iterations each — **pipe form 90 spurious failures, here-string 0**. The
+  control was simply underpowered at seed-demo's ~8% rate.
+- Post-fix: 40/40 clean in the container; guard teeth verified by reintroducing the pipe form
+  (49/1 FAIL) and restoring it (50/0 PASS).
+
+## The count drift this exposed
+
+`ci-wiring.test.sh` pins its own assertion count as a literal and compares it to the README's quoted
+figure — **never to reality**, a limitation its own comment documents in detail. Adding
+`doc-links.test.sh` moved the real count 48 → 49 (D-14 runs once per DB-free suite) while both
+static values stayed 48, and the parity check kept passing. Commit `072bdea` walked straight into
+the trap the comment warns about. Both are now 50, matching the real count.
+
+The underlying exposure is unchanged and still tracked as V-80-R1: closing it properly needs an
+env-sentinel self-run, deliberately declined 2026-08-15 on CI-time grounds. This is the third
+recorded drift (80-02: 24 vs 26; 80-03: 26 vs 39; here: 48 vs 49) — the comment says "revisit if
+this drifts a third time." **It now has.**
+
+## Verification
+
+- All 10 bash suites pass locally.
+- CI green on both workflows at `a1e1495` and at `1414ac9` (`ci-wiring` 50/0, `seed-demo` 48/0,
+  `doc-links` 6/0), including `deploy` on both.
+- Negative tests: injecting a dead path exits 1 on a clean clone; reintroducing the racy pipe form
+  fails `[D-07(5)]`.
+
+## Note for v4.3 scoping
+
+Today reinforced why the **Failsafe/IT todo**
+(`.planning/todos/pending/2026-08-17-no-failsafe-binding-its-never-run-in-ci.md`) is the strongest
+v4.3 candidate: this task hardened the *bash* test layer that gates both deploys, while the seven
+Testcontainers ITs beneath it still gate nothing. Every green run cited here is evidence about unit
+tests and the scripts suite only.

@@ -2,7 +2,7 @@
 created: 2026-08-07T00:00:00.000Z
 title: The backend origin is named BACKEND_URL locally but VITE_API_URL in CI — same fact, two names, two places to change
 area: ops
-resolves_phase: TBD
+resolves_phase: 86
 do_at: Any time — no runtime risk today. Cheapest to fold into a phase already opening scripts/deploy-cloudrun.sh or .github/workflows/ci-cloudrun.yml.
 files:
 

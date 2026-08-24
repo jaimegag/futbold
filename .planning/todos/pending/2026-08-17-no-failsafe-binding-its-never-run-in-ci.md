@@ -2,7 +2,7 @@
 created: 2026-08-17T00:00:00.000Z
 title: No Failsafe binding — all seven Testcontainers ITs have never run in CI, and mvn verify does not run them
 area: backend
-resolves_phase: null
+resolves_phase: 84
 do_at: Its own phase. Do NOT fold into a feature phase — turning seven never-executed ITs green is unbounded work, and the fix touches the file that gates both deploys.
 files:
 

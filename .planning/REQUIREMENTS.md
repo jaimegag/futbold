@@ -47,13 +47,6 @@ REQ-IDs continue existing category numbering (TEST from 06, OPS from 16, RUN fro
       `1` in the backend deploy path, so the always-warm decision is configuration rather than a
       literal repeated across files (RUN-F1).
 
-### Backend Hygiene
-
-- [ ] **TEST-13**: No production or test source uses the deprecated `@MockBean`; `@MockitoBean` is
-      used throughout, enforced by the existing scanner.
-- [ ] **TEST-14**: `Player`'s builder defaults are declared with `@Builder.Default` so a builder-
-      constructed `Player` matches a constructor-constructed one, guarded by a test.
-
 ### Frontend Fixes
 
 - [ ] **UX-11**: A long tournament name on `/matches/{id}` is bounded deliberately — truncated or
@@ -65,6 +58,28 @@ REQ-IDs continue existing category numbering (TEST from 06, OPS from 16, RUN fro
       the cup bracket while scrolled down.
 - [ ] **UX-13**: The import tables (`ImportHistoryTable`, `ImportPreviewTable`) carry the roster
       table treatment, consistent with the tables converted in v4.0/v4.1.
+
+---
+
+## Satisfied Before Milestone Start
+
+Verified against the live repo during roadmapping (2026-08-23), before any v4.3 work began. These
+are **not** unmapped requirements — they were already true, with enforcement already in place. Their
+todo files had simply never been moved out of `pending/`, which is what made the backlog look larger
+than it was.
+
+- [x] **TEST-13**: No `@MockBean`/`@SpyBean` in `backend/src` (0 hits). Enforced by
+      `NoDeprecatedMockAnnotationsTest`. Shipped in v4.2 as BACK-02.
+- [x] **TEST-14**: `Player.java` carries both `@Builder.Default` annotations. Enforced by
+      `PlayerBuilderDefaultsTest`. Shipped in v4.2 as BACK-03.
+
+A proposed Phase 87 "Backend Hygiene Regression Lock" was dropped at roadmap approval rather than
+run as ceremony over already-guarded code; the two stale todos were closed as a quick task.
+
+**Also already satisfied, but still mapped to a phase:** TEST-10 (all 10 suites wired into both
+workflows) and TEST-11 (all 10 carry the exec bit) are enforced today by `ci-wiring.test.sh`'s
+`[D-07]` block. They stay attached to Phase 85 as standing criteria; that phase's genuine new work
+is TEST-12.
 
 ---
 
@@ -107,25 +122,26 @@ Populated during roadmap creation.
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| TEST-07 | TBD | Pending |
-| TEST-08 | TBD | Pending |
-| TEST-09 | TBD | Pending |
-| TEST-10 | TBD | Pending |
-| TEST-11 | TBD | Pending |
-| TEST-12 | TBD | Pending |
-| OPS-17 | TBD | Pending |
-| OPS-18 | TBD | Pending |
-| RUN-06 | TBD | Pending |
-| TEST-13 | TBD | Pending |
-| TEST-14 | TBD | Pending |
-| UX-11 | TBD | Pending |
-| UX-12 | TBD | Pending |
-| UX-13 | TBD | Pending |
+| TEST-07 | Phase 84 | Pending |
+| TEST-08 | Phase 84 | Pending |
+| TEST-09 | Phase 84 | Pending |
+| TEST-10 | Phase 85 | Already satisfied (standing criterion) |
+| TEST-11 | Phase 85 | Already satisfied (standing criterion) |
+| TEST-12 | Phase 85 | Pending |
+| OPS-17 | Phase 86 | Pending |
+| OPS-18 | Phase 86 | Pending |
+| RUN-06 | Phase 86 | Pending |
+| UX-11 | Phase 87 | Pending |
+| UX-12 | Phase 87 | Pending |
+| UX-13 | Phase 87 | Pending |
+| TEST-13 | — | Satisfied before milestone start (v4.2 BACK-02) |
+| TEST-14 | — | Satisfied before milestone start (v4.2 BACK-03) |
 
 **Coverage:**
 - v4.3 requirements: 14 total
-- Mapped to phases: 0 (roadmap pending)
-- Unmapped: 14 ⚠️
+- Mapped to phases: 12 (across Phases 84–87)
+- Satisfied before milestone start: 2 (TEST-13, TEST-14 — deliberately unmapped, see above)
+- Unmapped and unaccounted for: 0 ✓
 
 ---
 *Requirements defined: 2026-08-23*

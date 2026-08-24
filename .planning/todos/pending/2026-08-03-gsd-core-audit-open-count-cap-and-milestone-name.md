@@ -3,7 +3,7 @@ created: 2026-08-03T00:00:00.000Z
 title: gsd-core defects 1 + 2 — confirmed present, deliberately not filed upstream; re-check
   periodically whether upstream files or fixes them
 area: tooling
-resolves_phase: 83
+resolves_phase: null  # deliberately unmapped — monitor-only, out of v4.3 scope
 status: Defect 3 closed 2026-08-20. Defects 1 and 2 are both confirmed present on gsd-core
   1.11.0 and will NOT be filed upstream — operator decision 2026-08-22, superseding the earlier
   `file-none` deferral. This todo is now a standing monitor, not an obligation: re-check whether

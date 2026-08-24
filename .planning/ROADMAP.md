@@ -1,6 +1,6 @@
 # Roadmap: Futbold
 
-**Updated:** 2026-08-22
+**Updated:** 2026-08-23
 
 ---
 
@@ -34,6 +34,7 @@
 - ✅ **v4.0 Product Redesign — Roster, Positions & Match View** — Phases 70–74 (shipped 2026-07-26)
 - ✅ **v4.1 Design Consistency, Match Events UX & Guard Extraction** — Phases 75–77 (shipped 2026-08-03)
 - ✅ **v4.2 Debt Paydown, Ops Hardening & UX Fixes** — Phases 78–83 (shipped 2026-08-22)
+- 🚧 **v4.3 Test Gate Integrity & Debt Paydown** — Phases 84–87 (in progress)
 
 ---
 
@@ -42,16 +43,108 @@
 _All phases 1–83 (v0.1–v4.2) are complete and archived — per-milestone detail lives in
 `.planning/milestones/`, e.g. `v4.2-ROADMAP.md` for the phases 78–83 breakdown._
 
-No phases are currently scoped. `/gsd-new-milestone` populates this section for v4.3, continuing
-from phase 83.
+### 🚧 v4.3 Test Gate Integrity & Debt Paydown (Phases 84–87, in progress)
 
----
+**Milestone Goal:** Make the deploy gates actually gate what they claim, and clear the
+accumulated todo backlog.
+
+**Note on structure:** `config.json` sets `granularity: "coarse"`, but this milestone's roadmap
+was scoped explicitly per the operator's hard constraints (2026-08-23), not a generic compression
+pass:
+
+- TEST-07/08/09 (Failsafe) is its own phase, alone — the source todo is explicit that turning
+  seven never-executed ITs green is unbounded work, and the fix touches the file that gates both
+  deploys, so it must not be folded into a feature phase.
+- TEST-09's quarantine policy (green in CI *or* `@Disabled` with a todo naming why) is settled;
+  the phase is not scoped as "all seven green."
+- TEST-10/11/12 are CI-wiring-adjacent, touching the same files (`ci-wiring.test.sh`, both
+  workflows) — grouped to avoid repeated churn in a self-referential suite.
+- OPS-17/18 and RUN-06 are deploy/script-path work, grouped together.
+- UX-11/12/13 are frontend and share one mandatory test-gate run.
+
+**Phase dropped at approval (2026-08-23).** A proposed "Backend Hygiene Regression Lock" phase for
+TEST-13/14 was removed before any work began. Roadmapping verified against the live repo that both
+fixes had already shipped in v4.2 (as BACK-02/BACK-03) **and** are already enforced —
+`NoDeprecatedMockAnnotationsTest` and `PlayerBuilderDefaultsTest` both exist and pass, `backend/src`
+has zero `@MockBean`/`@SpyBean` hits, and `Player.java` carries both `@Builder.Default`
+annotations. The phase's only real content was moving two stale todo files to `completed/`, which
+was done as a quick task instead. The same audit found TEST-10/11 already satisfied and enforced by
+`ci-wiring.test.sh`'s `[D-07]` block; those stay mapped to Phase 85, whose genuine work is TEST-12.
+
+- [ ] **Phase 84: Failsafe Binding & IT Quarantine** - Bind Failsafe so the seven Testcontainers ITs actually run in CI and gate a deploy, add a non-vacuity guard, and settle every IT into a known state
+- [ ] **Phase 85: CI Wiring Integrity** - Give `ci-wiring.test.sh` a real-runtime self-check instead of a static-vs-static comparison, and keep every bash suite wired and executable by enforcement
+- [ ] **Phase 86: Deploy Path Consistency** - Collapse the duplicated backend-origin naming, close the importer guard's query-string blind spot, and parameterize Cloud Run min-instances
+- [ ] **Phase 87: Frontend Fixes** - Fix the mid-word-clipped tournament badge, the scroll-position bleed across route navigation, and bring the import tables onto the roster table treatment
+
+## Phase Details
+
+### Phase 84: Failsafe Binding & IT Quarantine
+
+**Goal**: The seven Testcontainers ITs actually gate a deploy — bound, executed, and each in a known state — with a guard that can never again silently report a green `verify` while running zero of them.
+**Depends on**: Nothing — recommended to run first. It carries the milestone's only unbounded-duration risk (the source todo lists five unknowns that can only be resolved by running the ITs together in CI for the first time); surfacing that risk early protects the rest of the milestone's sequencing.
+**Requirements**: TEST-07, TEST-08, TEST-09
+**Success Criteria** (what must be TRUE):
+
+  1. `backend/pom.xml` binds the Failsafe plugin to the `integration-test`/`verify` goals, and `mvn --batch-mode verify` — the exact command both CI workflows already run — visibly executes all seven `*IT.java` classes (`MatchControllerIT`, `PlayerControllerIT`, `PlayerViewControllerIT`, `PlayerViewDeactivatedResolutionIT`, `AggregateStatsControllerIT`, `TournamentControllerIT`, `V13BackfillMigrationIT`) in its "Running ..." log.
+  2. A `verify` run engineered to execute zero ITs fails the build loudly rather than reporting success — proven by an observed before/after check (red without the guard, red for the right reason with it), the same non-vacuity discipline as `ci-wiring.test.sh`'s `SUITE_COUNT >= 1`.
+  3. Every one of the seven ITs ends the phase either green in CI or explicitly `@Disabled` with a todo naming why it's quarantined — none left in an unknown state. A fully green set is not required for the phase to be done.
+  4. Both `test-backend` jobs (`ci-cloudrun.yml`, `ci-railway.yml`) still pass end-to-end with Failsafe bound and Docker available to the job, so the newly-active IT layer widens the deploy gate without breaking it.
+
+**Plans**: TBD
+
+### Phase 85: CI Wiring Integrity
+
+**Goal**: The CI wiring guard can detect its own drift instead of only cross-checking two static numbers against each other, and every bash suite on disk stays wired into both workflows and executable by an enforced check, not a point-in-time fix.
+**Depends on**: Nothing (parallel with Phase 84 — touches `scripts/__tests__/` and both workflow files, not `backend/pom.xml`)
+**Requirements**: TEST-10, TEST-11, TEST-12
+**Success Criteria** (what must be TRUE):
+
+  1. Every `*.test.sh` file under `scripts/__tests__/` is invoked by the `test-scripts` job in both `ci-cloudrun.yml` and `ci-railway.yml` — enumerated at run time, not off a hand-kept list — and a newly added, unwired suite fails the check instead of passing silently.
+  2. Every suite meant to be directly executable (`*.test.sh`, excluding sourced-only `_helpers.sh`) carries the executable bit, enforced by an assertion that fails CI if one doesn't — not a one-time `chmod`.
+  3. `ci-wiring.test.sh`'s quoted assertion-count figure is checked against a real runtime count obtained by actually running the suite (an env-sentinel self-run), not only against the README's hand-maintained number — closing V-80-R1, the residual its own comment names as the trigger, after drifting three times (24 vs 26, 26 vs 39, 48 vs 49).
+  4. `ci-wiring.test.sh` itself stays green in both workflows after all of the above lands.
+
+**Plans**: TBD
+
+### Phase 86: Deploy Path Consistency
+
+**Goal**: Three deploy-path facts that are each duplicated today — the backend origin, the importer guard's query-string blind spot, and the Cloud Run min-instances literal — are each derived from, or checked against, a single source, so a value change in one path can't silently drift out of sync with the other.
+**Depends on**: Nothing (parallel — touches `scripts/deploy-cloudrun.sh`, `scripts/lib/confirm-target.sh`, both prod importers, both workflow files, `docs/CLOUD-RUN-SETUP.md`; no file overlap with Phases 84/85)
+**Requirements**: OPS-17, OPS-18, RUN-06
+**Success Criteria** (what must be TRUE):
+
+  1. The backend origin reaches both the local `deploy-cloudrun.sh` path and the CI `ci-cloudrun.yml` path from a single named source, or a fail-closed cross-path consistency check (extending the existing Phase 80 preflight) catches a mismatch before any build/`gcloud` call — a hostname change applied to only one path can no longer deploy successfully while silently breaking the other in the browser.
+  2. A crafted DB URL carrying a `?host=` or `?dbname=` query string is rejected by the importers' guard (`scripts/lib/confirm-target.sh`) exactly as `seed-demo.sh`'s `guard_url()` already rejects it, proven by a new golden-case test — not just code inspection.
+  3. Cloud Run backend `--min-instances` is read from one parameterized source consumed by both `scripts/deploy-cloudrun.sh` and `.github/workflows/ci-cloudrun.yml`, rather than the literal `1` appearing independently in each file.
+  4. `confirm-target.test.sh` and `db-migration.integration.test.sh` both stay green after the guard change, and a real or stubbed Cloud Run deploy still succeeds with the parameterized min-instances value applied.
+
+**Plans**: TBD
+
+### Phase 87: Frontend Fixes
+
+**Goal**: Three carried frontend defects are closed with no new product surface — a mid-word-clipped tournament badge, scroll offset bleeding across route navigation, and the import tables' visual inconsistency with the rest of the app.
+**Depends on**: Nothing (parallel — frontend only, no overlap with Phases 84–86)
+**Requirements**: UX-11, UX-12, UX-13
+**Success Criteria** (what must be TRUE):
+
+  1. A long tournament name on `/matches/{id}` is bounded deliberately (ellipsis or wrap) rather than hard-clipped mid-word; the truncating element is not a `<button>` (per CLAUDE.md, `truncate`/`text-ellipsis` on a button is inert), and a test asserts *which element* carries the truncation class — jsdom cannot observe overflow, so a class-presence-only assertion doesn't prove the fix.
+  2. Navigating forward (`PUSH`/`REPLACE`) to a new route lands the user at the top of that page; navigating back (`POP`) still preserves the previous scroll position on a long list page (`/roster`, the cup bracket) in both directions — a blanket scroll-to-top is explicitly wrong here per the source todo's caution.
+  3. `ImportHistoryTable` and `ImportPreviewTable` carry the same `BrandTable`/`PageShell` roster-table treatment as the tables converted in v4.0/v4.1, with no behavior regression to the existing preview/history flows.
+  4. `cd frontend && npm run lint && npm run test && npm run build` passes (unit suite run with `--no-file-parallelism` per CLAUDE.md — flaky under default parallelism on this box).
+
+**Plans**: TBD
+**UI hint**: yes
 
 ## Progress
 
-Phases 1–83 (v0.1–v4.2): all complete — see `.planning/milestones/` for per-milestone detail.
+| Phase | Plans Complete | Status | Completed |
+|-------|----------------|--------|-----------|
+| 84 — Failsafe Binding & IT Quarantine | 0/TBD | Not started | - |
+| 85 — CI Wiring Integrity | 0/TBD | Not started | - |
+| 86 — Deploy Path Consistency | 0/TBD | Not started | - |
+| 87 — Frontend Fixes | 0/TBD | Not started | - |
 
-**Next milestone:** not yet defined. Run `/gsd-new-milestone` to scope v4.3.
+Phases 1–83 (v0.1–v4.2): all complete — see `.planning/milestones/` for per-milestone detail.
 
 ---
 
@@ -97,3 +190,4 @@ _(empty)_
 - v4.1 archived: 2026-08-03
 - v4.2 started: 2026-08-04
 - v4.2 archived: 2026-08-22
+- v4.3 started: 2026-08-23

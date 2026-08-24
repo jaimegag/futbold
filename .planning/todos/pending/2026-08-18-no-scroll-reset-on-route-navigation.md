@@ -2,7 +2,7 @@
 created: 2026-08-18T00:00:00.000Z
 title: No scroll reset on route navigation — every forward navigation inherits the previous page's scroll offset
 area: frontend
-resolves_phase: null
+resolves_phase: 87
 do_at: Its own small phase, or a frontend phase that can afford an app-wide navigation UAT pass. NOT a drive-by — see Caution; a naive fix regresses back navigation on every list page.
 files:
 

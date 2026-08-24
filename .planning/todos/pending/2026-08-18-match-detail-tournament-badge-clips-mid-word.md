@@ -2,7 +2,7 @@
 created: 2026-08-18T00:00:00.000Z
 title: Match-detail tournament badge clips the name mid-word instead of ellipsising
 area: frontend
-resolves_phase: null
+resolves_phase: 87
 do_at: Any frontend phase touching MatchDetailPage. Small and self-contained; safe to fold into unrelated work on that page.
 files:
 

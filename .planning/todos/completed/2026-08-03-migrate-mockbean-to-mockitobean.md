@@ -99,3 +99,13 @@ each needs its own verification, none is asserted here:
 
 - [[2026-08-03-player-builder-default-annotations]] — the other warning from the same CI run; both
   are small backend-hygiene items that could share a phase.
+
+---
+
+## Closed 2026-08-23 (v4.3 scoping)
+
+The underlying fix shipped in **v4.2** and is enforced by a guard test; this file was simply never
+moved out of `pending/`, which made the v4.3 backlog look larger than it was. Verified against the
+live repo at scoping, not assumed. A proposed Phase 87 "Backend Hygiene Regression Lock" was
+dropped rather than run as ceremony over already-guarded code — see `.planning/ROADMAP.md`'s
+v4.3 structure note.

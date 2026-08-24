@@ -2,7 +2,7 @@
 created: 2026-08-02T00:00:00.000Z
 title: Wire seed-demo.test.sh, db-import-local.test.sh, and csv-cleanup.test.sh into CI
 area: ci
-resolves_phase: 80
+resolves_phase: 85
 files:
 
   - scripts/__tests__/seed-demo.test.sh

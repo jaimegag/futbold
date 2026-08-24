@@ -2,7 +2,7 @@
 created: 2026-08-08T00:00:00.000Z
 title: The two suites added in Phase 79 carry a shebang but no executable bit, unlike the other five
 area: ci
-resolves_phase: 80
+resolves_phase: 85
 do_at: Fold into Phase 80 — it wires both suites into CI and strengthens the parity assertion, so it opens exactly these files anyway.
 files:
 

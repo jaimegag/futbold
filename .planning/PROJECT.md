@@ -141,23 +141,37 @@ A manager can run their entire team — roster to results — in one place, with
 
 </details>
 
-## Current Milestone: none — v4.2 shipped 2026-08-22
+## Current Milestone: v4.3 Test Gate Integrity & Debt Paydown
 
-No milestone is currently active. v4.2 closed 2026-08-22 with all 6 phases verified and 14/14
-requirements satisfied.
+**Goal:** Make the deploy gates actually gate what they claim, and clear the accumulated todo
+backlog.
 
-**Next:** run `/gsd-new-milestone` to scope v4.3. Phase numbering continues from 83.
+Over half of v4.3's scope is a single defect shape: **gates that do not gate.** Seven
+Testcontainers ITs that have never run in CI, bash suites present on disk but not wired into a
+workflow, suites missing the exec bit, a count check that cannot detect its own drift, and a
+backend origin named twice across deploy paths. v4.2 kept finding this shape one instance at a
+time; v4.3 names it and closes the known set.
 
-**Carried into the next milestone:**
-- 9 pending todos in `.planning/todos/pending/`, acknowledged at close (see STATE.md). The
-  window-bound one — the gsd-core tooling todo — **was re-tested 2026-08-22 in this
-  between-milestones window and defect 2 (`milestone_name` read path) reproduced**: `query
-  progress` returns `null` where `STATE.md` holds the correct name. Nothing about it is
-  window-bound any more; what remains is an unfiled upstream report, deferred by the operator's
-  2026-08-20 `file-none` selection and filable at any time.
-- `SEED-001` (dormant) — GCP identity history scrub, triggered only if the repo leaves private.
+**Target features:**
+- **Test-gate integrity** — bind Failsafe so the 7 Testcontainers ITs finally gate a deploy;
+  wire the orphaned bash suites into CI; fix missing exec bits; give `ci-wiring.test.sh` an
+  env-sentinel self-run so its assertion count can be checked against reality (V-80-R1); collapse
+  the duplicated backend-origin naming across deploy paths
+- **Backend hygiene** — `@MockBean` → `@MockitoBean`; `@Builder.Default` on `Player`
+- **Frontend fixes** — tournament badge clipping mid-word on match detail; no scroll reset on
+  route navigation
+- **Ops + UI** — roster-table treatment for the import tables; `guard_url()` query-string
+  rejection in the importers (OPS-F1); parameterized CI min-instances (RUN-F1)
+
+**Phase numbering continues from 83.**
+
+**Carried in, not scoped:**
+- The gsd-core tooling todo stays open as a standing monitor — not filed upstream, by the
+  2026-08-22 operator decision. No v4.3 work.
+- `SEED-001` (dormant) — GCP identity history scrub, triggers only if the repo leaves private.
+- `SEED-002` (dormant) — global `/matches` rework, triggers when the flat cross-tournament list
+  becomes unusable as seasons accumulate. Converted from UX-F1 at v4.3 scoping.
 - Nyquist traceability: phases 79, 81 and 82 have real automated coverage but no `VALIDATION.md`.
-  Phase 80 is a deliberate partial (V-80-R1, accepted manual-only).
 
 ## Requirements
 
@@ -311,17 +325,20 @@ requirements satisfied.
 
 ### Active
 
-**No active milestone.** v4.2 shipped 2026-08-22; its 14 requirements moved to Validated above.
-`.planning/REQUIREMENTS.md` is removed at close and recreated by `/gsd-new-milestone` for v4.3.
+**v4.3 Test Gate Integrity & Debt Paydown** — 12 items, tracked with REQ-IDs in
+`.planning/REQUIREMENTS.md`. Eight are pending todos promoted into scope (all of
+`.planning/todos/pending/` except the gsd-core tooling monitor); three are deferred candidates
+promoted from the list below; one (V-80-R1) is a residual promoted from Phase 80.
 
 The two items promoted into v4.2 scope on 2026-08-04 — the AR-01 regex-only enforcement question
 and the `LeagueStandingsTable` `useCanWrite()` gate — both shipped (OPS-14, VIEW-06).
 
 **Deferred / candidate for a future milestone:**
-- Roster table treatment for the **stats** tables (`AggregateStatsTable` — a raw `<table>`, not shadcn, so more work — plus `TopPerformersTable`, `PositionBreakdownTable`) and the **import** tables (`ImportHistoryTable`, `ImportPreviewTable`). Explicitly scoped out of v4.1.
-- Adopt `seed-demo.sh`'s `guard_url()` query-string rejection (the `?host=`/`?dbname=` libpq-override defense) in the importers' type-to-confirm guard. A behavior *change*, deliberately kept out of the v4.1 refactor. (OPS-F1)
-- A general *enforced/parameterized* CI min-instances mechanism (backend is hardcoded `min-instances=1`). (RUN-F1)
-- Global `/matches` view rework (removal considered and declined in v3.5). (UX-F1)
+- ~~Roster table treatment for the **import** tables (`ImportHistoryTable`, `ImportPreviewTable`)~~ — **promoted into v4.3 scope** 2026-08-23.
+- Roster table treatment for the **stats** tables (`AggregateStatsTable` — a raw `<table>`, not shadcn, so more work — plus `TopPerformersTable`, `PositionBreakdownTable`) — **deliberately held back from v4.3 at wider scope**: the operator wants this done as *product* work alongside improving the visualization of the highlighted boxes, not as a table-treatment rollout. Target a later product-focused milestone, not a paydown one.
+- ~~Adopt `seed-demo.sh`'s `guard_url()` query-string rejection … (OPS-F1)~~ — **promoted into v4.3 scope** 2026-08-23.
+- ~~A general *enforced/parameterized* CI min-instances mechanism (backend is hardcoded `min-instances=1`). (RUN-F1)~~ — **promoted into v4.3 scope** 2026-08-23.
+- ~~Global `/matches` view rework (removal considered and declined in v3.5). (UX-F1)~~ — **converted to `SEED-002`** 2026-08-23. Punted at v4.3 scoping with an explicit trigger rather than left as a standing candidate: neither adding filters nor removing the route is wanted *yet*. It resurfaces when the flat list actually becomes unusable — a seed gets scanned at every `/gsd-new-milestone`, a deferred bullet does not.
 - ~~**Move the guard off regex-only enforcement** (AR-01)~~ — **promoted into v4.2 scope** 2026-08-04, folded into the `confirm-target.sh` degenerate-URL hardening.
 - ~~**Add a D-04 regression guard**~~ — **CLOSED 2026-08-03** by Phase 76's retroactive Nyquist validation, which added the no-maroon-header assertion along with the D-15 sticky-action-bar and D-13 no-`min-width` guards.
 - ~~**`LeagueStandingsTable` inline mutations have no `useCanWrite()` gate**~~ — **promoted into v4.2 scope** 2026-08-04. Pre-existing since Phase 3; confirmed low severity (writes blocked server-side by `SecurityConfig.java:69-72`), so this is a UX-consistency fix, not a security fix.
@@ -659,3 +676,4 @@ This document evolves at phase transitions and milestone boundaries.
 *2026-07-27: reworked the ## Evolution checklist — corrected a reference to a non-existent `/gsd-transition` command, and added the four maintenance checks v4.0 showed get silently skipped.*
 *2026-07-27: started milestone v4.1 Design Consistency, Match Events UX & Guard Extraction. Three tracks — table design rollout (tournaments/matches/tournament-detail, sketch-gated), match events read-first timeline (sketch-gated), and the confirm-target guard extraction behind a coverage-gap-closing test. Phase numbering continues from 74.*
 *2026-08-22 after v4.2 milestone. Shipped and archived v4.2 Debt Paydown, Ops Hardening & UX Fixes (Phases 78–83, 18 plans, 49 tasks, 14/14 requirements; milestone audit passed — 14/14 requirements, 14/14 integration seams, 4/4 E2E flows, 0 blockers). Closeout was override_closeout: 10 items acknowledged (9 backlog todos + SEED-001 dormant), 0 carried forward. Notably the close also resolved 13 inherited open artifacts from v0.1–v2.7 that gsd-core 1.11.0's widened audit-open surfaced for the first time — 7 UAT and 6 verification records, four of them re-tested live in the browser rather than deferred.*
+*2026-08-23: started milestone v4.3 Test Gate Integrity & Debt Paydown. Paydown-focused by explicit operator choice after weighing a return to product work. 12 items: 8 of the 9 pending todos (all but the gsd-core monitor), 3 promoted deferred candidates, and V-80-R1. UX-F1 converted to SEED-002 rather than scoped; stats-table work deliberately held for a later product milestone at wider scope. Phase numbering continues from 83.*

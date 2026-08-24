@@ -1,20 +1,16 @@
 ---
 gsd_state_version: 1.0
-milestone: v4.2
-milestone_name: Debt Paydown, Ops Hardening & UX Fixes
-status: Awaiting next milestone
-stopped_at: Phase 83 complete — all phases complete
-last_updated: "2026-08-22T14:52:56.901Z"
-last_activity: 2026-08-22
-last_activity_desc: Milestone v4.2 completed and archived
-state_head: 8ba9f63763cf277f0073aa2681ae365c53a06e5a
+milestone: v4.3
+milestone_name: Test Gate Integrity & Debt Paydown
+status: planning
+last_updated: "2026-08-24T02:09:44.351Z"
+last_activity: 2026-08-23
 progress:
-  total_phases: 6
-  completed_phases: 6
-  total_plans: 18
-  completed_plans: 18
-  percent: 100
-current_phase: 83
+  total_phases: 0
+  completed_phases: 0
+  total_plans: 0
+  completed_plans: 0
+  percent: 0
 ---
 
 # Project State: Futbold
@@ -30,10 +26,10 @@ See: .planning/PROJECT.md (updated 2026-08-22 after v4.2 milestone close)
 
 ## Current Position
 
-Phase: Milestone v4.2 complete
+Phase: Not started (defining requirements)
 Plan: —
-Status: Awaiting next milestone
-Last activity: 2026-08-22 — Milestone v4.2 completed and archived
+Status: Defining requirements
+Last activity: 2026-08-23 — Milestone v4.3 started
 
 ## Research Provenance
 

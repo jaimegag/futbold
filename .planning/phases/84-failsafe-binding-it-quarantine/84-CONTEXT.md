@@ -1,0 +1,194 @@
+# Phase 84: Failsafe Binding & IT Quarantine - Context
+
+**Gathered:** 2026-08-24
+**Status:** Ready for planning
+
+<domain>
+## Phase Boundary
+
+Bind the Maven Failsafe plugin in `backend/pom.xml` so the seven existing `*IT.java` Testcontainers
+classes actually execute during `mvn verify` and gate both deploy workflows, add a non-vacuity
+guard so a `verify` that runs zero ITs fails loudly, and settle every one of the seven into a known
+state (green in CI, or explicitly quarantined with a reason).
+
+**Not in this phase:** writing new ITs, changing what the existing ITs assert, or any application
+code change. The ITs already exist and — see the measurements below — their test logic already
+works.
+
+</domain>
+
+<decisions>
+## Decisions Captured
+
+### Container Strategy
+
+- **D-01:** Do **not** refactor the seven ITs to a shared/singleton Postgres container in this
+  phase. Bind Failsafe, measure the real cost on CI, and only refactor if it proves painful
+  against an agreed threshold. — Rationale: this phase's duration is the milestone's main risk;
+  a 7-file refactor on an unmeasured guess is exactly the unbounded work the source todo warns
+  about. Reversible.
+- **D-02:** The measurement that counts is **CI wall-clock on a cold runner**, not local. Local
+  runs here had a warm `postgres:16` image; GitHub runners pull cold. Do not set the threshold
+  from a local number.
+
+### Quarantine Policy
+
+- **D-03:** A quarantined IT requires all three: `@Disabled` carrying a **specific written
+  reason**, a **filed todo**, and **visibility in the CI log** — plus a by-name list in the phase
+  SUMMARY. — Rationale: the defect this entire phase exists to fix is a green build that silently
+  ran zero ITs. A silent skip would reproduce it in a new shape. Reversible.
+- **D-04:** Quarantine is for **test defects**. It is explicitly NOT the remedy for the container
+  flakiness measured below — disabling an IT because its container failed to start would hide an
+  infrastructure problem behind a test-shaped excuse.
+
+### Claude's Discretion
+
+- Exact Failsafe plugin configuration (goal bindings, `<includes>`, whether to pin a version given
+  the parent already manages one).
+- The mechanism for the TEST-08 non-vacuity guard — the constraint is that it must fail a
+  zero-IT `verify` loudly; the implementation is open.
+
+### Folded Todos
+
+- **`2026-08-17-no-failsafe-binding-its-never-run-in-ci.md`** (`resolves_phase: 84`) — the source
+  todo for this phase. Its five listed unknowns are partially resolved by the measurements below;
+  its `do_at` ("its own phase, do NOT fold into a feature phase") is honored by the v4.3 roadmap.
+
+</decisions>
+
+<measurements>
+## Measured, Not Assumed (2026-08-24)
+
+Three local runs of `SPRING_PROFILES_ACTIVE=it mvn -B test -Dtest='*IT' -DfailIfNoTests=false`
+(the CLAUDE.md-sanctioned way to run ITs without Failsafe bound). **The runs disagreed**, which is
+itself the finding.
+
+| Run | Result | Wall clock | Cause |
+|-----|--------|-----------|-------|
+| 1 | **BUILD SUCCESS — 62 tests, 0 failures** | 21.5s | clean full pass of all 7 classes |
+| 2 | BUILD FAILURE — all 7 classes, 1 error each | 50.4s | `ryuk:0.11.0` container create → Docker **Status 500** |
+| 3 | BUILD FAILURE — 6 classes green (40 tests), `MatchControllerIT` errored | 5:00 min | `postgres:16` startup retry-exhausted after 115.5s |
+
+**Reconciliation:** `MatchControllerIT` holds 23 `@Test`s. Run 3's 41 executions plus those 23
+≈ run 1's 62 — so run 1 really was a clean pass of all seven classes, and run 3 lost exactly the
+one class whose container never started.
+
+### What this establishes
+
+1. **The seven ITs' test logic is sound.** One fully clean run of the whole set in a single
+   reactor (62/62) answers the source todo's first and largest unknown: they can all pass together.
+   On this evidence the quarantine policy (D-03) may never need to fire.
+2. **The container infrastructure is flaky under the 7-container load.** Two of three runs failed
+   for reasons unrelated to any assertion — once at `ryuk`, once at `postgres`. Both presented as
+   test errors.
+3. **Container-per-class is confirmed structural.** Run 3's log shows `Creating container for
+   image: postgres:16` exactly **7 times**. Each IT declares its own
+   `@Container static PostgreSQLContainer<?>` plus `@DynamicPropertySource`, so each class also
+   gets its own datasource URL and therefore its own uncacheable Spring context. There is no
+   shared base class and no `withReuse`.
+4. **Runtime varies enormously** — 21.5s clean vs 5:00 degraded. Any threshold set against a
+   single local run would be meaningless (see D-02).
+
+### The risk this creates — decide it in-phase
+
+Binding Failsafe puts Testcontainers on the critical path of **both** deploy gates. A wedged Docker
+daemon reads exactly like seven broken ITs: in run 2 every class died identically at
+`RyukResourceReaper.init`, six of them in under 1.6s, before any Postgres container was attempted.
+On CI that is a red deploy gate and an engineer chasing a phantom defect.
+
+This is the same failure shape as the `assert_contains` SIGPIPE flake found 2026-08-23
+(`260823-d7k`): intermittent, environmental, and superficially indistinguishable from a real bug.
+
+**The planner must make an explicit call on:**
+- `TESTCONTAINERS_RYUK_DISABLED=true` for CI — GitHub runners are ephemeral and do not need
+  reaping, and ryuk is a proven failure point here. Weigh against local runs, where reaping does
+  matter.
+- Whether the IT step gets a bounded retry, and whether a container-startup failure can be
+  distinguished in CI output from an assertion failure.
+
+</measurements>
+
+<canonical_refs>
+## Canonical References
+
+**Downstream agents MUST read these before planning or implementing.**
+
+### The defect and its history
+- `.planning/todos/pending/2026-08-17-no-failsafe-binding-its-never-run-in-ci.md` — the source
+  todo: root cause (no Failsafe binding + Surefire defaults never matching `*IT.java`), the
+  seven-class blast radius, the five unknowns, and a five-step fix sketch.
+- `CLAUDE.md` § Testing & Verification — the corrected claim that `mvn verify` does NOT run ITs,
+  and the sanctioned workaround `mvn -B test -Dtest=ClassName`.
+
+### Non-vacuity precedent (TEST-08)
+- `scripts/__tests__/ci-wiring.test.sh` — `[D-07]` `SUITE_COUNT >= 1`, the established
+  "a check that verified nothing must fail loudly" pattern in this repo.
+- `scripts/__tests__/doc-links.test.sh` — `MIN_EXPECTED_PATHS` floor, the same discipline applied
+  to a second suite.
+
+### What CI actually runs
+- `.github/workflows/ci-cloudrun.yml` § `test-backend` — `mvn --batch-mode verify` with
+  `SPRING_PROFILES_ACTIVE: it` on `ubuntu-latest`.
+- `.github/workflows/ci-railway.yml` § `test-backend` — identical job.
+
+### The subjects
+- `backend/pom.xml` — no Failsafe declaration today (0 hits); Testcontainers BOM present.
+- `backend/src/test/java/com/futbold/**/*IT.java` — the seven classes.
+
+</canonical_refs>
+
+<code_context>
+## Existing Code Insights
+
+### Reusable Assets
+- **The non-vacuity pattern already exists twice** (`ci-wiring.test.sh`, `doc-links.test.sh`).
+  TEST-08 should follow the same shape rather than inventing a third idiom.
+- **Testcontainers BOM is already managed** in `backend/pom.xml` (lines ~131-132), and
+  `spring-boot-starter-parent` already pins a Failsafe version in `<pluginManagement>` — so
+  binding needs no explicit `<version>`.
+
+### Established Patterns
+- Every IT: `@SpringBootTest` + `@Testcontainers` + `@Container static PostgreSQLContainer<?>` +
+  `@DynamicPropertySource`. Uniform across all seven — a refactor, if it ever happens, would be
+  mechanical.
+- **Nothing sets `disabledWithoutDocker`.** ITs fail hard without Docker rather than skipping.
+  That is correct for CI (Docker present) but means a developer without Docker gets seven errors,
+  not seven skips.
+
+### Integration Points
+- `backend/pom.xml` is the single file gating both deploy workflows — the reason this phase is
+  isolated. No workflow file needs editing: `verify` is already the command CI runs, so binding
+  Failsafe activates the ITs in CI automatically.
+
+</code_context>
+
+<specifics>
+## Specific Ideas
+
+The operator's framing for D-01 was measure-then-decide, with the threshold example "+5 min on CI"
+offered as illustrative rather than fixed. Set the real threshold from the first cold CI run.
+
+</specifics>
+
+<deferred>
+## Deferred Ideas
+
+- **Shared/singleton container refactor** — deliberately not this phase (D-01). If the cold-CI
+  measurement justifies it, it earns its own phase rather than expanding this one.
+- **`disabledWithoutDocker` for local developer experience** — would turn seven hard errors into
+  seven skips for a developer without Docker. Not in scope; note that it would directly conflict
+  with TEST-08's non-vacuity intent if applied to CI.
+
+### Reviewed Todos (not folded)
+
+All six other pending todos were surfaced by `todo.match-phase 84` on keyword score, and all were
+left alone — their phases were assigned and approved at v4.3 roadmap time:
+- `2026-08-02-orphaned-bash-test-files-not-in-ci` → Phase 85
+- `2026-08-08-new-test-suites-missing-exec-bit` → Phase 85
+- `2026-08-07-backend-origin-named-twice-across-deploy-paths` → Phase 86
+- `2026-08-18-match-detail-tournament-badge-clips-mid-word` → Phase 87
+- `2026-08-18-no-scroll-reset-on-route-navigation` → Phase 87
+- `2026-08-03-gsd-core-audit-open-count-cap-and-milestone-name` → deliberately unmapped
+  (monitor-only, out of v4.3 scope)
+
+</deferred>

@@ -90,7 +90,13 @@ was done as a quick task instead. The same audit found TEST-10/11 already satisf
   3. Every one of the seven ITs ends the phase either green in CI or explicitly `@Disabled` with a todo naming why it's quarantined — none left in an unknown state. A fully green set is not required for the phase to be done.
   4. Both `test-backend` jobs (`ci-cloudrun.yml`, `ci-railway.yml`) still pass end-to-end with Failsafe bound and Docker available to the job, so the newly-active IT layer widens the deploy gate without breaking it.
 
-**Plans**: TBD
+**Plans**: 4 plans
+
+Plans:
+- [ ] 84-01-PLAN.md — Bind Failsafe (tracer: prove `mvn verify` runs all seven ITs *and* goes red when one fails), then settle each of the seven into a known state per D-03/D-04
+- [ ] 84-02-PLAN.md — Non-vacuity guard with teeth: a new `failsafe-binding` bash suite wired into both deploy gates, plus the observed zero-IT before/after that TEST-08 requires
+- [ ] 84-03-PLAN.md — CI diagnosis: disable ryuk in both `test-backend` jobs only (D-05) and add a tested infrastructure-vs-assertion failure classifier instead of a retry (D-06)
+- [ ] 84-04-PLAN.md — Operator dispatch on a cold runner (D-02 measurement, D-01 threshold), then reset CLAUDE.md, close the source todo, and repoint every live citation
 
 ### Phase 85: CI Wiring Integrity
 

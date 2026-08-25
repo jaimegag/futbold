@@ -41,6 +41,23 @@ works.
   flakiness measured below — disabling an IT because its container failed to start would hide an
   infrastructure problem behind a test-shaped excuse.
 
+### Container Infrastructure Reliability
+
+- **D-05:** Set `TESTCONTAINERS_RYUK_DISABLED=true` in the `test-backend` job of **both**
+  workflows, and **only** there — local runs keep ryuk. — Rationale: GitHub runners are ephemeral,
+  so the VM is discarded after the job and there is nothing for ryuk to reap; it is pure risk on
+  CI, and it is a *measured* failure point (run 2 below). Locally it still matters — interrupted
+  runs leave containers behind. Accepted cost: local and CI test environments now differ in one
+  documented way. Reversible (one env line per workflow).
+- **D-06:** **No retry** on a failed IT step. Instead, a container-startup failure must be
+  distinguishable from an assertion failure in the CI output, so whoever opens a red build can
+  tell which kind it is within seconds. — Rationale: a retry can mask a genuine regression, and
+  the real problem in run 2 was not the redness but that seven infrastructure errors were
+  indistinguishable from seven broken tests. Fix the diagnosis, not the symptom. Reversible.
+- **D-07:** These two were decided by the operator on 2026-08-24, *after* the container flakiness
+  was measured — they are not planner discretion. The planner implements them; it does not
+  re-litigate whether ryuk should be disabled or whether to add a retry.
+
 ### Claude's Discretion
 
 - Exact Failsafe plugin configuration (goal bindings, `<includes>`, whether to pin a version given
@@ -99,12 +116,9 @@ On CI that is a red deploy gate and an engineer chasing a phantom defect.
 This is the same failure shape as the `assert_contains` SIGPIPE flake found 2026-08-23
 (`260823-d7k`): intermittent, environmental, and superficially indistinguishable from a real bug.
 
-**The planner must make an explicit call on:**
-- `TESTCONTAINERS_RYUK_DISABLED=true` for CI — GitHub runners are ephemeral and do not need
-  reaping, and ryuk is a proven failure point here. Weigh against local runs, where reaping does
-  matter.
-- Whether the IT step gets a bounded retry, and whether a container-startup failure can be
-  distinguished in CI output from an assertion failure.
+**Both questions this raised are now decided — see D-05 and D-06.** Ryuk is disabled on CI only;
+there is no retry, and the phase instead owes a CI output where an infrastructure failure cannot be
+mistaken for a test failure. The planner implements those decisions rather than reopening them.
 
 </measurements>
 

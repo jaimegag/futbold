@@ -15,15 +15,19 @@ Frontend features live in `frontend/src/features/<feature>/`.
 
 - **Frontend test gate — run it, don't assume it ran.** Any plan/phase that touches `frontend/` MUST run `cd frontend && npm run lint && npm run test` (and `npm run build` for the type-check) as part of its verification, and MUST NOT mark the plan/phase complete while that suite is red. The unit suite is `vitest run` (one-shot, non-watch).
 - **Why this is a manual rule:** CI's `test-frontend` job gates **both** deploys — the primary `Cloud Run CI/CD` workflow and the secondary manual `Railway CI/CD` workflow — on this exact suite (type-check → lint → unit tests). Both workflows carry an identical `test-backend` / `test-frontend` / `test-scripts` job set, and both gate `deploy` on all three. GSD's automatic post-merge test gate does **not** run on this monorepo — the repo root has no `package.json`/`Makefile` to sniff, and the gate's `timeout`-wrapped command also fails on this macOS box (no `timeout` binary). So a green local milestone can still push a red test to CI (this happened once: a stale Phase 44 queryKey seed broke `PlayerTradingCard.test.tsx` and was only caught in CI). The executor/verifier must run the frontend suite explicitly.
-- **Backend tests:** `cd backend && mvn -B test` runs `*Test.java` only. Covered by CI's `test-backend` job in both workflows; run locally when backend code changes.
-- **`*IT.java` classes now run in CI — Failsafe is bound.** Corrected 2026-08-26 (this previously
+- **Backend tests:** `cd backend && mvn -B test` runs `*Test.java` only — the fast, unit-only
+  subset, no Docker needed. CI's `test-backend` job in both workflows runs the superset
+  `mvn --batch-mode verify` (see below), which additionally executes the seven `*IT.java`
+  Testcontainers integration tests. Run `mvn -B test` locally when backend code changes; on its own
+  it proves nothing about IT-backed behavior.
+- **`*IT.java` classes now run in CI — Failsafe is bound, and the guard's coverage is stated below
+  as what has been observed, not as a blanket guarantee.** Corrected 2026-08-26 (this previously
   warned the opposite: that no `*IT.java` class ran in CI and that `mvn verify` did not run them
   either — true from 2026-08-17 until Phase 84 closed it). `backend/pom.xml` now binds the Failsafe
   plugin to both the `integration-test` and `verify` goals with `failIfNoTests=true`, so a `verify`
-  matching zero ITs fails the build instead of reporting a silent green (TEST-08's non-vacuity guard,
-  `scripts/__tests__/failsafe-binding.test.sh`). `mvn --batch-mode verify` — the exact command both
-  `test-backend` jobs run — now executes all seven ITs and fails the deploy gate when one fails.
-  **Proven on a real cold GitHub runner, not only locally:** Railway CI/CD run
+  matching zero ITs fails the build instead of reporting a silent green. `mvn --batch-mode verify` —
+  the exact command both `test-backend` jobs run — now executes all seven ITs and fails the deploy
+  gate when one fails. **Proven on a real cold GitHub runner, not only locally:** Railway CI/CD run
   [32923081416](https://github.com/jaimegag/futbold/actions/runs/32923081416) (2026-08-26) —
   `test-backend` passed in 108s (maven step alone 97s), all seven `Running com.futbold...IT` lines
   present in the log, final summary `Tests run: 62, Failures: 0, Errors: 0, Skipped: 0`,
@@ -32,7 +36,49 @@ Frontend features live in `frontend/src/features/<feature>/`.
     `PlayerControllerIT`, `PlayerViewControllerIT`, `PlayerViewDeactivatedResolutionIT`,
     `AggregateStatsControllerIT`, `TournamentControllerIT`, `V13BackfillMigrationIT`. The D-03
     quarantine policy (three-part: `@Disabled` with a specific written reason, a filed todo, CI-log
-    visibility) stays in force for any future regression but has never had to fire.
+    visibility) stays in force for any future regression — its enforcement path is exercised against
+    a synthetic fixture, not merely asserted: zero ITs are actually `@Disabled` on the live tree, so
+    the live check alone would pass vacuously, and `ledger_offenders()` in
+    `scripts/__tests__/failsafe-binding.test.sh` is additionally proven against four fixture cases
+    (bare `@Disabled`, reasoned-but-unfiled, reasoned-and-filed/accepted, near-miss) plus two
+    discrimination-direction stubs (`Results: 49 passed, 0 failed` — see
+    `.planning/phases/84-failsafe-binding-it-quarantine/84-06-SUMMARY.md`).
+  - **This guard was itself found bypassable on 2026-08-26 (TEST-08's guarantee was falsified in
+    re-verification), which is why what follows is an enumerated list of observed catches rather
+    than an unqualified "can never again" claim.** Each shape below is closed with an observed
+    RED-on-mutation / GREEN-on-revert proof recorded in `84-05-SUMMARY.md` or `84-06-SUMMARY.md` —
+    a claim with no such proof is not listed here:
+    - The Failsafe `<plugin>` element relocated out of `<build><plugins>` into
+      `<build><pluginManagement><plugins>` (a bare version pin that binds nothing — the exact shape
+      of the original 2026-08-17 defect) — `84-05-SUMMARY.md` Task 1, `Results: 30 passed, 5 failed`
+      mutated / `35 passed, 0 failed` reverted.
+    - A test-skipping flag (e.g. `-DskipITs`) appended to either workflow's `mvn --batch-mode verify`
+      line — `84-05-SUMMARY.md` Task 2 Mutation A, `Results: 39 passed, 2 failed` mutated /
+      `41 passed, 0 failed` reverted.
+    - An execution-level `<configuration>` added to the Failsafe plugin's local `<execution>`, which
+      breaks Surefire's config-checksum dedup and would run the seven-container suite twice —
+      `84-05-SUMMARY.md` Task 3, `Results: 41 passed, 1 failed` mutated / `42 passed, 0 failed`
+      reverted.
+    - `shell: bash` removed from the maven step alone (the classifier step's own `shell: bash`
+      could otherwise mask the removal) — `84-05-SUMMARY.md` Task 2 Mutation C,
+      `Results: 40 passed, 1 failed` mutated / `41 passed, 0 failed` reverted.
+    - An `@Disabled` IT with a bare/empty reason, or with a reason but no matching filed todo —
+      proven against the synthetic fixture described above, `84-06-SUMMARY.md`,
+      `Results: 49 passed, 0 failed` with all four fixture cases observed PASS.
+  - **Two things this guard structurally cannot cover — stated explicitly, not left as an unstated
+    residual:**
+    1. A developer running `mvn verify` locally with a test-skipping flag still gets `BUILD SUCCESS`
+       with zero ITs executed: the flag short-circuits Failsafe before it scans, so `failIfNoTests`
+       never fires (`84-REVIEW.md` § CR-02 has the captured maven output). Nothing in this repository
+       inspects a local invocation — the static guard only pins the *CI* workflow files' text.
+    2. The seven ITs' binding is partly inherited from outside this repository:
+       `spring-boot-starter-parent` declares Failsafe in its own `<pluginManagement>` with a
+       `default` execution binding `integration-test`+`verify`. Declaring the plugin bare in
+       `<build><plugins>` is what activates that inherited binding. The local
+       `<execution id="integration-tests">` in `backend/pom.xml` is deliberately redundant insurance
+       against a future parent-version change to that binding, and **must not be deleted** — see the
+       pom's own Failsafe comment and `84-05-PLAN.md` § `<wr01_decision>`. No guard in this
+       repository can see a parent-POM change (`~/.m2` is not a repo file).
   - **Current guidance:** `mvn -B verify` (Docker required) is now the command that proves
     IT-backed behavior; `mvn -B test` remains the fast unit-only command (still `*Test.java` only, no
     Docker needed). Invoking an IT by name (`mvn -B test -Dtest=ClassName`) is still a useful
@@ -46,9 +92,16 @@ Frontend features live in `frontend/src/features/<feature>/`.
   - **A red `test-backend` job prints a classification banner first (D-06) — read it before assuming
     a defect.** The `Classify backend test failure (infrastructure vs assertion)` step
     (`scripts/ci-classify-backend-failure.sh`, behind `if: failure()`) reads the captured maven log
-    and reports INFRASTRUCTURE, TEST FAILURE, MIXED, or UNKNOWN with a bounded evidence excerpt.
-    Container startup under the seven-container load is genuinely flaky (two of three pre-phase local
-    runs failed on infrastructure, not assertions — see
+    and reports INFRASTRUCTURE, TEST FAILURE, MIXED, or UNKNOWN with a sanitised, bounded evidence
+    excerpt — evidence lines are rendered inert before being echoed into step output, so a captured
+    log line cannot itself inject a GitHub Actions workflow command. As of 2026-08-26 (Phase 84's
+    gap closure), a pure-infrastructure log now reaches the plain INFRASTRUCTURE verdict rather than
+    always resolving to MIXED — the classifier's assertion-evidence pattern previously matched on
+    every real Failsafe summary line, making MIXED the only verdict reachable on a production log;
+    that reachability gap is closed and proven with fixture-based reachability and discrimination
+    proofs (`.planning/phases/84-failsafe-binding-it-quarantine/84-07-SUMMARY.md`,
+    `Results: 21 passed, 0 failed`). Container startup under the seven-container load is genuinely
+    flaky (two of three pre-phase local runs failed on infrastructure, not assertions — see
     `.planning/phases/84-failsafe-binding-it-quarantine/84-CONTEXT.md`), so a red `test-backend`
     build is not automatically a code defect. There is deliberately no retry on this step — masking a
     genuine regression behind an automatic re-run was rejected in favor of correct diagnosis.

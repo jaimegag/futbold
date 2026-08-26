@@ -151,6 +151,41 @@
           </excludes>
         </configuration>
       </plugin>
+
+      <!--
+        Phase 84 (TEST-07): binds the *IT.java Testcontainers classes to the Maven
+        integration-test/verify lifecycle. Before this, `mvn verify` silently ran zero
+        integration tests because Surefire's defaults never match `*IT.java` and no
+        Failsafe execution was bound. See
+        .planning/todos/pending/2026-08-17-no-failsafe-binding-its-never-run-in-ci.md
+        No <version> here on purpose: spring-boot-starter-parent already pins
+        maven-failsafe-plugin at 3.5.2 via <pluginManagement>.
+      -->
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-failsafe-plugin</artifactId>
+        <configuration>
+          <!-- Default false; true so a zero-IT run fails loudly instead of silently
+               passing (the exact failure mode this plugin binding closes). -->
+          <failIfNoTests>true</failIfNoTests>
+          <!-- spring-boot-maven-plugin's repackage goal runs at package (before
+               integration-test) and replaces the built jar with a fat jar whose
+               classes live under BOOT-INF/classes, which Failsafe cannot load off
+               the default classesDirectory. Point at the plain output dir instead. -->
+          <classesDirectory>${project.build.outputDirectory}</classesDirectory>
+        </configuration>
+        <!-- <includes> intentionally left at Failsafe's default (**/IT*.java,
+             **/*IT.java, **/*ITCase.java) — all seven *IT.java classes match it. -->
+        <executions>
+          <execution>
+            <id>integration-tests</id>
+            <goals>
+              <goal>integration-test</goal>
+              <goal>verify</goal>
+            </goals>
+          </execution>
+        </executions>
+      </plugin>
     </plugins>
   </build>
 </project>

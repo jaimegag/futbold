@@ -93,7 +93,7 @@ was done as a quick task instead. The same audit found TEST-10/11 already satisf
   3. **MET** — all seven ITs ended the phase green in CI, zero quarantined (84-01's ledger, reconfirmed on the cold run above: `Tests run: 62, Failures: 0, Errors: 0, Skipped: 0`). The D-03/D-04 quarantine policy stands for future regressions but was never exercised.
   4. **MET** — both `test-backend` jobs (`ci-cloudrun.yml`, `ci-railway.yml`) are byte-identical (84-03) and Railway's `test-backend` passed end-to-end with Failsafe bound, Docker available, and the reaper disabled (D-05) — 108s cold, +78s over the 30s pre-phase baseline, well under the +180s D-01 refactor threshold. Cloud Run's identical job block was not separately dispatched this phase; the operator judged one cold run sufficient evidence for both byte-identical jobs (84-04-PLAN.md Task 1).
 
-**Plans**: 4/4 plans executed
+**Plans**: 4/8 plans executed — 84-05..84-08 are gap-closure plans added 2026-08-26 to close Criterion 2
 
 Plans:
 
@@ -101,6 +101,10 @@ Plans:
 - [x] 84-02-PLAN.md — Non-vacuity guard with teeth: a new `failsafe-binding` bash suite wired into both deploy gates, plus the observed zero-IT before/after that TEST-08 requires
 - [x] 84-03-PLAN.md — CI diagnosis: disable ryuk in both `test-backend` jobs only (D-05) and add a tested infrastructure-vs-assertion failure classifier instead of a retry (D-06)
 - [x] 84-04-PLAN.md — Operator dispatch on a cold runner (D-02 measurement, D-01 threshold), then reset CLAUDE.md, close the source todo, and repoint every live citation
+- [ ] 84-05-PLAN.md — (gap closure) Close the reproduced unbind bypasses: structural `<build><plugins>` scoping (CR-01), an anchored CI command line plus skip-flag absence (CR-02), the execution-level-configuration landmine (WR-01), and the dangling todo citations (WR-05) — each proven by an observed RED-on-mutation
+- [ ] 84-06-PLAN.md — (gap closure) Give the D-03 quarantine ledger observed teeth: extract it as a parameterized function and exercise all four verdicts against synthetic fixtures, closing 84-VERIFICATION.md's only behavior-unverified item (IN-01)
+- [ ] 84-07-PLAN.md — (gap closure) Make the D-06 classifier's verdict trustworthy: reachable INFRASTRUCTURE (WR-02), no misrouted assertion failures (WR-03), inert evidence excerpts (IN-04), and a `bash`-invoked subject (WR-04)
+- [ ] 84-08-PLAN.md — (gap closure) Reconcile CLAUDE.md with what the guard actually delivers — an enumerated evidenced coverage list plus the two boundaries it cannot cover — then a final green sweep across every gate this phase touched
 
 ### Phase 85: CI Wiring Integrity
 

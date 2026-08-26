@@ -56,6 +56,8 @@ jobs:
           pg_dump --version
       - name: Run CI-wiring tests
         run: bash scripts/__tests__/ci-wiring.test.sh
+      - name: Run Failsafe-binding tests
+        run: bash scripts/__tests__/failsafe-binding.test.sh
       - name: Run confirm-target guard tests
         run: bash scripts/__tests__/confirm-target.test.sh
       - name: Run seed-demo guard tests

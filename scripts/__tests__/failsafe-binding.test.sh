@@ -1,0 +1,237 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# failsafe-binding.test.sh — DB-free static enforcement that the Maven Failsafe binding which makes
+# the seven Testcontainers ITs gate a deploy is still present, still complete, and still reachable
+# from CI. Phase 84, TEST-08.
+#
+# Why this suite exists: until 2026-08-25 `mvn verify` ran **zero** integration tests and still
+# reported BUILD SUCCESS. Two independent facts combined — `backend/pom.xml` bound no Failsafe
+# execution, and Surefire's default includes (`**/Test*.java`, `**/*Test.java`, `**/*Tests.java`,
+# `**/*TestCase.java`) never match `*IT.java`. Seven Testcontainers ITs had therefore never gated a
+# deploy, while the CI step was *named* "Run backend unit + Testcontainers ITs", which is exactly
+# what made it hard to see. Full history:
+#   .planning/todos/pending/2026-08-17-no-failsafe-binding-its-never-run-in-ci.md
+#
+# 84-01 closed the runtime hole and proved it with an injected failure. This suite is the static
+# layer: it fails loudly if anyone deletes, weakens, or silently unbinds that fix.
+#
+# ── HARD DESIGN CONSTRAINT: this suite must NEVER invoke maven ────────────────────────────────
+# `ci-wiring.test.sh`'s [D-14] block RE-RUNS every DB-free suite in this directory on every CI push
+# and compares the observed `Results: N passed` against README.md's quoted figure. A suite that
+# shelled out to a build would add minutes to that block on every push and would make Docker a
+# dependency of a deliberately DB-free check. Everything below is static analysis of files already
+# on disk. Do not "improve" this suite by making it run the build — that is a regression, not a
+# feature.
+#
+# ── Assertion-count stability ─────────────────────────────────────────────────────────────────
+# Loops accumulate into a single counter and assert ONCE. Never one assertion per discovered file:
+# [D-14] pins this suite's count against the README, so a per-file count would go red every time an
+# IT class is added or removed — punishing unrelated work for this suite's bookkeeping.
+#
+# ── No pipes into `grep -q` ───────────────────────────────────────────────────────────────────
+# Every membership test below uses a here-string, never `producer | grep -q`. That pipe form is
+# racy under `set -o pipefail` (which this suite sets): grep -q exits on first match, the producer
+# takes SIGPIPE, the pipeline status becomes 141, and the check reports a failure that is not real.
+# Measured 2026-08-23: 90 spurious failures in 500 runs on a 23KB haystack. ci-wiring.test.sh's
+# [D-07(5)] enforces this for _helpers.sh; the same discipline applies here by hand.
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+REPO_ROOT="$(cd "${SCRIPT_DIR}/../.." && pwd)"
+
+source "${SCRIPT_DIR}/_helpers.sh"
+
+cd "${REPO_ROOT}"
+
+readonly POM="backend/pom.xml"
+readonly CI_CLOUDRUN=".github/workflows/ci-cloudrun.yml"
+readonly CI_RAILWAY=".github/workflows/ci-railway.yml"
+readonly IT_ROOT="backend/src/test"
+# The exact command string both workflows must run. Kept in ONE place so the literal appears once:
+# this suite asserts ON that string, it never executes a build (see the header constraint).
+readonly VERIFY_CMD='mvn --batch-mode verify'
+
+# extract_failsafe_block — the Failsafe <plugin> element only. Assertions about the plugin must be
+# scoped to it: backend/pom.xml legitimately contains other <version> elements, so a whole-file
+# grep for <version> would be meaningless (assertion 7).
+extract_failsafe_block() {
+  awk '/<artifactId>maven-failsafe-plugin<\/artifactId>/{inblock=1} inblock{print} inblock&&/<\/plugin>/{exit}' "${POM}"
+}
+
+# extract_test_backend_job — the `test-backend:` job block of a workflow, up to the next top-level
+# job key. Scoping matters: an unanchored match elsewhere in the file could satisfy assertions 8-11
+# vacuously. Precedent: ci-wiring.test.sh's [D-13] anchors on the deploy job for the same reason.
+extract_test_backend_job() {
+  awk '/^  test-backend:/{injob=1; next} /^  [a-zA-Z_-]+:[[:space:]]*$/{if(injob) exit} injob{print}' "$1"
+}
+
+echo "=== failsafe-binding.test.sh ==="
+echo
+
+# ── Binding integrity (1-7) ───────────────────────────────────────────────────────────────────
+echo "[binding] backend/pom.xml still carries a complete Failsafe binding..."
+
+assert_file_exists "[binding] ${POM} exists" "${POM}"
+
+FS_DECL_COUNT="$(grep -c '<artifactId>maven-failsafe-plugin</artifactId>' "${POM}" || true)"
+assert_eq "[binding] Failsafe plugin is declared exactly once (a second declaration would make the effective config ambiguous)" \
+  "1" "${FS_DECL_COUNT}"
+
+FS_BLOCK="$(extract_failsafe_block)"
+
+if grep -qF -- '<goal>integration-test</goal>' <<< "${FS_BLOCK}"; then
+  echo "  PASS: [binding] the integration-test goal is bound"
+  PASS_COUNT=$((PASS_COUNT + 1))
+else
+  echo "  FAIL: [binding] the integration-test goal is NOT bound in ${POM}"
+  echo "        Without it Failsafe never runs the *IT.java classes at all."
+  FAIL_COUNT=$((FAIL_COUNT + 1))
+fi
+
+if grep -qF -- '<goal>verify</goal>' <<< "${FS_BLOCK}"; then
+  echo "  PASS: [binding] the verify goal is bound"
+  PASS_COUNT=$((PASS_COUNT + 1))
+else
+  echo "  FAIL: [binding] the verify goal is NOT bound in ${POM}"
+  echo "        integration-test RUNS the ITs but never fails the build; verify is the goal that"
+  echo "        reads the summary and fails it. Binding only the first recreates the original"
+  echo "        defect in a new costume: ITs execute, nothing gates."
+  FAIL_COUNT=$((FAIL_COUNT + 1))
+fi
+
+if grep -qE -- '<failIfNoTests>[[:space:]]*true[[:space:]]*</failIfNoTests>' <<< "${FS_BLOCK}"; then
+  echo "  PASS: [binding] failIfNoTests is true"
+  PASS_COUNT=$((PASS_COUNT + 1))
+else
+  echo "  FAIL: [binding] failIfNoTests is not set to true in ${POM}"
+  echo "        Its default is FALSE. Left at the default, an include pattern that stops matching"
+  echo "        produces a green build that tested nothing — the precise failure mode this phase"
+  echo "        closed. This is the non-vacuity guarantee (TEST-08) at the build level."
+  FAIL_COUNT=$((FAIL_COUNT + 1))
+fi
+
+if grep -qF -- '<classesDirectory>${project.build.outputDirectory}</classesDirectory>' <<< "${FS_BLOCK}"; then
+  echo "  PASS: [binding] classesDirectory points at the plain output dir, not the repackaged jar"
+  PASS_COUNT=$((PASS_COUNT + 1))
+else
+  echo "  FAIL: [binding] classesDirectory is not pinned to \${project.build.outputDirectory}"
+  echo "        spring-boot-maven-plugin's repackage goal runs at package (BEFORE integration-test)"
+  echo "        and replaces the jar with a fat jar whose classes sit under BOOT-INF/classes."
+  echo "        Failsafe's default classesDirectory cannot load them -> ClassNotFoundException."
+  FAIL_COUNT=$((FAIL_COUNT + 1))
+fi
+
+FS_VERSION_COUNT="$(printf '%s' "${FS_BLOCK}" | grep -c '<version>' || true)"
+assert_eq "[binding] no literal <version> inside the Failsafe plugin element (the parent's pluginManagement pin stays the only source)" \
+  "0" "${FS_VERSION_COUNT}"
+echo
+
+# ── CI invocation (8-11) ──────────────────────────────────────────────────────────────────────
+echo "[ci] both workflows' test-backend job actually runs the bound command..."
+
+for WF in "${CI_CLOUDRUN}" "${CI_RAILWAY}"; do
+  JOB="$(extract_test_backend_job "${WF}")"
+
+  if grep -qF -- "${VERIFY_CMD}" <<< "${JOB}"; then
+    echo "  PASS: [ci] ${WF} test-backend runs '${VERIFY_CMD}'"
+    PASS_COUNT=$((PASS_COUNT + 1))
+  else
+    echo "  FAIL: [ci] ${WF} test-backend does NOT run '${VERIFY_CMD}'"
+    echo "        The Failsafe binding only fires on the verify lifecycle phase. If this job runs"
+    echo "        the unit-only command instead, the seven ITs silently stop gating this path."
+    FAIL_COUNT=$((FAIL_COUNT + 1))
+  fi
+
+  if grep -qE -- 'SPRING_PROFILES_ACTIVE:[[:space:]]*it' <<< "${JOB}"; then
+    echo "  PASS: [ci] ${WF} test-backend sets the 'it' Spring profile"
+    PASS_COUNT=$((PASS_COUNT + 1))
+  else
+    echo "  FAIL: [ci] ${WF} test-backend does not set SPRING_PROFILES_ACTIVE: it"
+    FAIL_COUNT=$((FAIL_COUNT + 1))
+  fi
+done
+echo
+
+# ── IT enumeration + D-03 quarantine ledger (12-15) ───────────────────────────────────────────
+echo "[its] the IT set is discoverable, anchored, and every disable is accounted for..."
+
+# `find`, not a bare glob: under zsh a non-matching glob aborts the command (nomatch), and under
+# bash it passes the literal pattern through — neither yields an honest empty set.
+IT_FILES="$(find "${IT_ROOT}" -type f -name '*IT.java' 2>/dev/null | sort || true)"
+IT_COUNT=0
+[ -n "${IT_FILES}" ] && IT_COUNT="$(printf '%s\n' "${IT_FILES}" | wc -l | tr -d ' ')"
+
+if [ "${IT_COUNT}" -ge 1 ]; then
+  echo "  PASS: [its] non-vacuity floor — discovered ${IT_COUNT} *IT.java class(es)"
+  PASS_COUNT=$((PASS_COUNT + 1))
+else
+  echo "  FAIL: [its] discovered ZERO *IT.java classes under ${IT_ROOT}"
+  echo "        A green run that checked nothing is the exact failure mode this suite exists to"
+  echo "        prevent. Either the walk is broken or the ITs moved; both must fail loudly."
+  FAIL_COUNT=$((FAIL_COUNT + 1))
+fi
+
+# Named anchor: makes a walk that silently pointed at the wrong directory fail rather than pass
+# over an empty-but-plausible set. If MatchControllerIT is ever legitimately renamed or removed,
+# THIS LINE MUST MOVE IN THE SAME COMMIT.
+if grep -qF -- 'MatchControllerIT.java' <<< "${IT_FILES}"; then
+  echo "  PASS: [its] named anchor MatchControllerIT.java is in the discovered set"
+  PASS_COUNT=$((PASS_COUNT + 1))
+else
+  echo "  FAIL: [its] MatchControllerIT.java is missing from the discovered set"
+  echo "        Either the walk is pointing at the wrong directory, or this class was renamed or"
+  echo "        removed — in which case update this anchor in the same commit."
+  FAIL_COUNT=$((FAIL_COUNT + 1))
+fi
+
+# D-03 made executable: a disabled IT needs BOTH a non-empty reason AND a filed todo naming it.
+# Aggregate counter, one assertion (see the assertion-count note in the header).
+OFFENDERS=0
+if [ -n "${IT_FILES}" ]; then
+  while IFS= read -r f; do
+    [ -z "$f" ] && continue
+    DISABLE_LINE="$(grep -m1 '@Disabled' "$f" || true)"
+    [ -z "${DISABLE_LINE}" ] && continue
+    CLASS="$(basename "$f" .java)"
+
+    REASON="$(printf '%s' "${DISABLE_LINE}" | sed -n 's/.*@Disabled([[:space:]]*"\([^"]*\)".*/\1/p')"
+    if [ -z "${REASON}" ]; then
+      echo "        OFFENDER ${CLASS}: @Disabled carries no reason string (D-03 requires one)"
+      OFFENDERS=$((OFFENDERS + 1))
+      continue
+    fi
+
+    if ! grep -rlF "${CLASS}" .planning/todos/pending/ >/dev/null 2>&1; then
+      echo "        OFFENDER ${CLASS}: @Disabled with a reason but no todo under .planning/todos/pending/ names it"
+      OFFENDERS=$((OFFENDERS + 1))
+    fi
+  done <<< "${IT_FILES}"
+fi
+assert_eq "[its] D-03 ledger — every @Disabled IT carries a reason AND a filed todo naming it" \
+  "0" "${OFFENDERS}"
+
+# No silent-skip escape hatch. disabledWithoutDocker turns a missing-Docker environment into
+# SKIPPED tests rather than failures. That is a defensible local-developer convenience and a
+# direct contradiction of TEST-08 on CI, where a skip is indistinguishable from a pass.
+# Deliberately a CI-integrity assertion, not a stance on local ergonomics.
+SKIP_HATCH=0
+grep -qF 'disabledWithoutDocker' "${POM}" && SKIP_HATCH=$((SKIP_HATCH + 1))
+if [ -n "${IT_FILES}" ]; then
+  while IFS= read -r f; do
+    [ -z "$f" ] && continue
+    grep -qF 'disabledWithoutDocker' "$f" && SKIP_HATCH=$((SKIP_HATCH + 1))
+  done <<< "${IT_FILES}"
+fi
+assert_eq "[its] no disabledWithoutDocker escape hatch in the pom or any IT (a skip must never read as a pass on CI)" \
+  "0" "${SKIP_HATCH}"
+echo
+
+print_results
+if [ "${FAIL_COUNT}" -gt 0 ]; then
+  echo
+  echo "The Failsafe binding is what makes the seven Testcontainers ITs gate a deploy."
+  echo "A failure here means that gate is weakened or gone — see"
+  echo ".planning/todos/pending/2026-08-17-no-failsafe-binding-its-never-run-in-ci.md"
+  exit 1
+fi
+echo "=== FAILSAFE-BINDING PASSED ==="

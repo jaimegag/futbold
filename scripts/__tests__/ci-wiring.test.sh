@@ -364,7 +364,7 @@ done <<< "${DBFREE_SUITES}"
 # to this file's assertion count. Neither is checked against reality.
 CIWIRING_README_COUNT="$(readme_assertion_count_for "ci-wiring.test.sh" || true)"
 assert_eq "[D-14] ci-wiring.test.sh's own README-quoted count matches the literal pinned here (self-run excluded to avoid recursion)" \
-  "50" "${CIWIRING_README_COUNT:-<no README count found>}"
+  "51" "${CIWIRING_README_COUNT:-<no README count found>}"
 
 # ── CI wiring assertions (D-13) — extracted-gate/caller contract ─────────────────
 # Anti-drift pins between scripts/ci-verify-backend-origin.sh (the extracted D-13

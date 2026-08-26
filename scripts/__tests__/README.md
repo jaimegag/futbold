@@ -21,7 +21,7 @@ every suite's executable bit, `_helpers.sh` staying non-executable and never
 invoked as its own CI step, step-name parity between the two workflows for the
 same suite, and (D-11) that every suite's filename is documented in this README.
 Does **not** prove a wired suite's own assertions are correct — only that it is
-invoked. **50 assertions.** Run: `bash scripts/__tests__/ci-wiring.test.sh`
+invoked. **51 assertions.** Run: `bash scripts/__tests__/ci-wiring.test.sh`
 
 ### `ci-verify-backend-origin.test.sh`
 
@@ -43,7 +43,8 @@ executed. Deliberately does **not** verify the real `gcloud` command forms or
 `--format` field names — only a live dispatch of **Cloud Run CI/CD** can prove
 those; this suite proves the resolution/comparison logic fails closed.
 **29 assertions.**
-Run: `bash scripts/__tests__/ci-verify-backend-origin.test.sh`
+Run: `bash scripts/__tests__/failsafe-binding.test.sh
+bash scripts/__tests__/ci-verify-backend-origin.test.sh`
 
 ### `confirm-target.test.sh`
 
@@ -124,6 +125,27 @@ than 40 extracted paths fails, so a broken extractor cannot pass green.
 **6 assertions.**
 Run: `bash scripts/__tests__/doc-links.test.sh`
 
+### `failsafe-binding.test.sh`
+
+Static enforcement that the Maven Failsafe binding making the seven Testcontainers
+ITs gate a deploy is still present, complete, and reachable from CI. Asserts the
+plugin is declared once with **both** the `integration-test` and `verify` goals
+(binding only the first runs the ITs without ever failing the build — the original
+defect in a new costume), `failIfNoTests=true`, `classesDirectory` pinned past the
+Spring Boot fat jar, and no local `<version>` overriding the parent's pin. Also
+asserts both workflows' `test-backend` job runs the verify command with the `it`
+profile, that the IT walk discovers at least one class and includes a named anchor,
+that every `@Disabled` IT carries a reason plus a filed todo (D-03), and that no
+`disabledWithoutDocker` escape hatch exists to turn a CI skip into an apparent pass.
+
+**What it deliberately does not prove:** it never runs a build. It cannot tell you
+whether a live IT passes — only that the machinery which would catch a failing one is
+still wired. 84-01's injected-failure proof covers the runtime half. Keep it that way:
+`ci-wiring.test.sh`'s `[D-14]` re-runs every DB-free suite on each push, so making this
+one invoke maven would add minutes there and make Docker a dependency of a DB-free
+check. **15 assertions.**
+Run: `bash scripts/__tests__/failsafe-binding.test.sh`
+
 ### `identity-scrub.test.sh`
 
 Committed regression gate against re-hardcoding GCP identity into the
@@ -192,6 +214,8 @@ For the rest, briefly, why each needs nothing:
   `cloud-sql-proxy` on `PATH`.
 - `ci-wiring.test.sh` reads two YAML files and this directory's listing.
 - `doc-links.test.sh` reads committed markdown and stats the paths it finds.
+- `failsafe-binding.test.sh` reads `backend/pom.xml`, both workflow files, and the IT
+  sources — pure static analysis over committed files, no build and no Docker.
 - `ci-verify-backend-origin.test.sh` replaces `gcloud` with a capture-only,
   mode-driven stub on `PATH`.
 

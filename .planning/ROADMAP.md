@@ -55,10 +55,13 @@ pass:
 - TEST-07/08/09 (Failsafe) is its own phase, alone — the source todo is explicit that turning
   seven never-executed ITs green is unbounded work, and the fix touches the file that gates both
   deploys, so it must not be folded into a feature phase.
+
 - TEST-09's quarantine policy (green in CI *or* `@Disabled` with a todo naming why) is settled;
   the phase is not scoped as "all seven green."
+
 - TEST-10/11/12 are CI-wiring-adjacent, touching the same files (`ci-wiring.test.sh`, both
   workflows) — grouped to avoid repeated churn in a self-referential suite.
+
 - OPS-17/18 and RUN-06 are deploy/script-path work, grouped together.
 - UX-11/12/13 are frontend and share one mandatory test-gate run.
 
@@ -90,13 +93,14 @@ was done as a quick task instead. The same audit found TEST-10/11 already satisf
   3. **MET** — all seven ITs ended the phase green in CI, zero quarantined (84-01's ledger, reconfirmed on the cold run above: `Tests run: 62, Failures: 0, Errors: 0, Skipped: 0`). The D-03/D-04 quarantine policy stands for future regressions but was never exercised.
   4. **MET** — both `test-backend` jobs (`ci-cloudrun.yml`, `ci-railway.yml`) are byte-identical (84-03) and Railway's `test-backend` passed end-to-end with Failsafe bound, Docker available, and the reaper disabled (D-05) — 108s cold, +78s over the 30s pre-phase baseline, well under the +180s D-01 refactor threshold. Cloud Run's identical job block was not separately dispatched this phase; the operator judged one cold run sufficient evidence for both byte-identical jobs (84-04-PLAN.md Task 1).
 
-**Plans**: 4 plans
+**Plans**: 4/4 plans executed
 
 Plans:
-- [ ] 84-01-PLAN.md — Bind Failsafe (tracer: prove `mvn verify` runs all seven ITs *and* goes red when one fails), then settle each of the seven into a known state per D-03/D-04
-- [ ] 84-02-PLAN.md — Non-vacuity guard with teeth: a new `failsafe-binding` bash suite wired into both deploy gates, plus the observed zero-IT before/after that TEST-08 requires
-- [ ] 84-03-PLAN.md — CI diagnosis: disable ryuk in both `test-backend` jobs only (D-05) and add a tested infrastructure-vs-assertion failure classifier instead of a retry (D-06)
-- [ ] 84-04-PLAN.md — Operator dispatch on a cold runner (D-02 measurement, D-01 threshold), then reset CLAUDE.md, close the source todo, and repoint every live citation
+
+- [x] 84-01-PLAN.md — Bind Failsafe (tracer: prove `mvn verify` runs all seven ITs *and* goes red when one fails), then settle each of the seven into a known state per D-03/D-04
+- [x] 84-02-PLAN.md — Non-vacuity guard with teeth: a new `failsafe-binding` bash suite wired into both deploy gates, plus the observed zero-IT before/after that TEST-08 requires
+- [x] 84-03-PLAN.md — CI diagnosis: disable ryuk in both `test-backend` jobs only (D-05) and add a tested infrastructure-vs-assertion failure classifier instead of a retry (D-06)
+- [x] 84-04-PLAN.md — Operator dispatch on a cold runner (D-02 measurement, D-01 threshold), then reset CLAUDE.md, close the source todo, and repoint every live citation
 
 ### Phase 85: CI Wiring Integrity
 
@@ -145,7 +149,7 @@ Plans:
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 84 — Failsafe Binding & IT Quarantine | 0/TBD | Not started | - |
+| 84 — Failsafe Binding & IT Quarantine | 4/4 | In Progress|  |
 | 85 — CI Wiring Integrity | 0/TBD | Not started | - |
 | 86 — Deploy Path Consistency | 0/TBD | Not started | - |
 | 87 — Frontend Fixes | 0/TBD | Not started | - |

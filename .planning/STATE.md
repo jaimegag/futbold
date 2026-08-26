@@ -5,16 +5,16 @@ milestone_name: Test Gate Integrity & Debt Paydown
 current_phase: 84
 current_phase_name: Failsafe Binding & IT Quarantine
 status: executing
-stopped_at: v4.3 roadmap created — 5 phases (84–88), 14/14 requirements mapped, 0 orphans.
-last_updated: "2026-08-26T02:21:51.432Z"
+stopped_at: Completed 84-04-PLAN.md — Railway CI/CD cold run 32923081416 green, D-01/D-02 measured, CLAUDE.md and todo reset to post-fix reality
+last_updated: "2026-08-26T02:48:16.321Z"
 last_activity: 2026-08-25
 last_activity_desc: Phase 84 execution started
-state_head: 9d0f41c81642e05fbd575a522bcea0d0e6ce2314
+state_head: bd2570c2bb9b3268e044ef53a2f8896686c484f2
 progress:
   total_phases: 4
   completed_phases: 0
   total_plans: 4
-  completed_plans: 3
+  completed_plans: 4
   percent: 0
 ---
 
@@ -32,8 +32,8 @@ See: .planning/PROJECT.md (updated 2026-08-22 after v4.2 milestone close)
 ## Current Position
 
 Phase: 84 (Failsafe Binding & IT Quarantine) — EXECUTING
-Plan: 1 of 4
-Status: Executing Phase 84
+Plan: 4 of 4
+Status: Ready to execute
 Last activity: 2026-08-25 — Phase 84 execution started
 
 ## Research Provenance
@@ -170,8 +170,8 @@ REQUIREMENTS.md → Out of Scope):**
 
 ## Session Continuity
 
-Last session: 2026-08-23T22:11:00.000Z (v4.2 close + between-milestones window)
-Stopped at: v4.3 roadmap created — 5 phases (84–88), 14/14 requirements mapped, 0 orphans.
+Last session: 2026-08-26T02:48:16.278Z
+Stopped at: Completed 84-04-PLAN.md — Railway CI/CD cold run 32923081416 green, D-01/D-02 measured, CLAUDE.md and todo reset to post-fix reality
 Resume file: None
 
 ## Operator Next Steps
@@ -208,6 +208,7 @@ Resume file: None
 | Phase 83 P01 | ~35min | 3 tasks | 1 files |
 | Phase 83 P02 | ~10min | 3 tasks | 5 files |
 | Phase 83 P03 | 15min | 3 tasks | 3 files |
+| Phase 84 P04 | 32min | 3 tasks | 6 files |
 
 ## Decisions
 
@@ -242,6 +243,8 @@ Resume file: None
 - [Phase ?]: 83-02: detect-custom-files cannot detect this patch (path-membership check, not content-hash) — durability proven instead via direct inspection of the real installer's saveLocalPatches, which does hash-compare and will back up the file on the next /gsd-update
 - [Phase ?]: 83-03: operator selected file-none (2026-08-20) — deferred both remaining upstream defects, drafts preserved in 83-TRIAGE.md for later filing
 - [Phase ?]: 83-03: todo kept in pending/ — defect 2's re-test obligation only becomes actionable at the v4.2-close between-milestones window
+- [Phase 84]: 84-04: Operator approved Railway CI/CD dispatch only (not Cloud Run) for the live cold-runner proof; run 32923081416 green end-to-end — Smaller blast radius for a real production deploy; both test-backend job blocks are byte-identical so one cold run evidences both criterion-4 files
+- [Phase 84]: 84-04: D-01 threshold set at +180s delta on test-backend job wall clock; observed +78s (30s->108s) is well under it, refactor not justified — Cold-CI measurement only, per D-02; re-check if a future IT addition pushes the delta near 180s
 
 ## Deferred Items — Acknowledged at Milestone Close
 

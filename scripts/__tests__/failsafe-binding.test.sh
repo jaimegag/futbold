@@ -118,6 +118,49 @@ extract_named_step() {
   '
 }
 
+# ledger_offenders — the D-03 quarantine ledger's enforcement path, extracted so the SAME function
+# serves both the live check (against backend/src/test and .planning/todos/pending/) and the
+# synthetic fixture harness below (IN-01 / 84-REVIEW.md): a fixture proof is only evidence about
+# the shipped code path because both call sites run this exact function, never a copy of its logic.
+#
+# Arguments: $1 = newline-separated list of *IT.java-shaped file paths, $2 = todo directory to
+# search for a matching filed todo. Emits one "OFFENDER <Class>: <reason>" line per offender to
+# stdout, then a final "SUMMARY candidates=<N> offenders=<M>" line — candidates counts every
+# @Disabled class evaluated (drives the live PASS message's vacuity statement), offenders is the
+# D-03-noncompliant subset. Preserves the two original offence conditions exactly: a bare
+# @Disabled with no extractable reason, and an @Disabled with a reason where no file under the
+# todo directory names the class.
+ledger_offenders() {
+  local it_files="$1" todo_dir="$2"
+  local offenders=0
+  local candidates=0
+  if [ -n "${it_files}" ]; then
+    while IFS= read -r f; do
+      [ -z "$f" ] && continue
+      local disable_line
+      disable_line="$(grep -m1 '@Disabled' "$f" || true)"
+      [ -z "${disable_line}" ] && continue
+      candidates=$((candidates + 1))
+      local class
+      class="$(basename "$f" .java)"
+
+      local reason
+      reason="$(printf '%s' "${disable_line}" | sed -n 's/.*@Disabled([[:space:]]*"\([^"]*\)".*/\1/p')"
+      if [ -z "${reason}" ]; then
+        echo "OFFENDER ${class}: @Disabled carries no reason string (D-03 requires one)"
+        offenders=$((offenders + 1))
+        continue
+      fi
+
+      if ! grep -rlF "${class}" "${todo_dir}" >/dev/null 2>&1; then
+        echo "OFFENDER ${class}: @Disabled with a reason but no todo under ${todo_dir} names it"
+        offenders=$((offenders + 1))
+      fi
+    done <<< "${it_files}"
+  fi
+  echo "SUMMARY candidates=${candidates} offenders=${offenders}"
+}
+
 echo "=== failsafe-binding.test.sh ==="
 echo
 
@@ -304,31 +347,121 @@ else
   FAIL_COUNT=$((FAIL_COUNT + 1))
 fi
 
-# D-03 made executable: a disabled IT needs BOTH a non-empty reason AND a filed todo naming it.
-# Aggregate counter, one assertion (see the assertion-count note in the header).
-OFFENDERS=0
-if [ -n "${IT_FILES}" ]; then
-  while IFS= read -r f; do
-    [ -z "$f" ] && continue
-    DISABLE_LINE="$(grep -m1 '@Disabled' "$f" || true)"
-    [ -z "${DISABLE_LINE}" ] && continue
-    CLASS="$(basename "$f" .java)"
+# D-03 made executable via ledger_offenders() (shared with the fixture harness below — see its
+# header comment). Aggregate counter, one assertion (see the assertion-count note in the header).
+LEDGER_OUTPUT="$(ledger_offenders "${IT_FILES}" ".planning/todos/pending/")"
+LEDGER_OFFENDER_LINES="$(grep '^OFFENDER ' <<< "${LEDGER_OUTPUT}" || true)"
+LEDGER_SUMMARY="$(grep '^SUMMARY ' <<< "${LEDGER_OUTPUT}")"
+LEDGER_CANDIDATES="$(sed -n 's/^SUMMARY candidates=\([0-9]*\) offenders=.*/\1/p' <<< "${LEDGER_SUMMARY}")"
+OFFENDERS="$(sed -n 's/^SUMMARY candidates=.*offenders=\([0-9]*\)/\1/p' <<< "${LEDGER_SUMMARY}")"
 
-    REASON="$(printf '%s' "${DISABLE_LINE}" | sed -n 's/.*@Disabled([[:space:]]*"\([^"]*\)".*/\1/p')"
-    if [ -z "${REASON}" ]; then
-      echo "        OFFENDER ${CLASS}: @Disabled carries no reason string (D-03 requires one)"
-      OFFENDERS=$((OFFENDERS + 1))
-      continue
-    fi
-
-    if ! grep -rlF "${CLASS}" .planning/todos/pending/ >/dev/null 2>&1; then
-      echo "        OFFENDER ${CLASS}: @Disabled with a reason but no todo under .planning/todos/pending/ names it"
-      OFFENDERS=$((OFFENDERS + 1))
-    fi
-  done <<< "${IT_FILES}"
+if [ -n "${LEDGER_OFFENDER_LINES}" ]; then
+  while IFS= read -r line; do
+    echo "        ${line}"
+  done <<< "${LEDGER_OFFENDER_LINES}"
 fi
-assert_eq "[its] D-03 ledger — every @Disabled IT carries a reason AND a filed todo naming it" \
-  "0" "${OFFENDERS}"
+
+# The PASS line states its own vacuity (IN-01): a reader must not be able to mistake "nothing to
+# check" for "checked and clean". Today's tree has zero @Disabled ITs, so this branch is what a
+# live run actually prints — quoted verbatim in 84-06-SUMMARY.md.
+if [ "${LEDGER_CANDIDATES}" -eq 0 ]; then
+  LEDGER_LABEL="[its] D-03 ledger — zero @Disabled ITs on this tree; evaluated 0 candidates (a vacuous pass is stated explicitly, not implied)"
+else
+  LEDGER_LABEL="[its] D-03 ledger — evaluated ${LEDGER_CANDIDATES} @Disabled candidate(s); every one carries a reason AND a filed todo naming it"
+fi
+assert_eq "${LEDGER_LABEL}" "0" "${OFFENDERS}"
+
+# ── D-03 ledger fixture harness (IN-01, 84-REVIEW.md) ─────────────────────────────────────────
+# Exercises all three of ledger_offenders()'s enforcement outcomes plus the near-miss adjacency
+# case against a synthetic tree — never backend/src/test (a real *IT.java file, even briefly, is
+# on the deploy gate's critical path). All fixture paths live under a mktemp -d, removed by a
+# trap on EXIT, mirroring ci-classify-backend-failure.test.sh's idiom exactly.
+LEDGER_FIXTURE_DIR="$(mktemp -d "${TMPDIR:-/tmp}/gsd-ledger-fixture-XXXXXX")"
+ledger_fixture_cleanup() { rm -rf "${LEDGER_FIXTURE_DIR}"; }
+trap ledger_fixture_cleanup EXIT
+
+FIXTURE_SRC="${LEDGER_FIXTURE_DIR}/src"
+FIXTURE_TODOS="${LEDGER_FIXTURE_DIR}/todos"
+mkdir -p "${FIXTURE_SRC}" "${FIXTURE_TODOS}"
+
+cat > "${FIXTURE_SRC}/BareDisabledFixtureIT.java" <<'FIXTURE'
+package com.futbold.fixture;
+
+import org.junit.jupiter.api.Disabled;
+
+@Disabled
+class BareDisabledFixtureIT {
+}
+FIXTURE
+
+cat > "${FIXTURE_SRC}/UnfiledDisabledFixtureIT.java" <<'FIXTURE'
+package com.futbold.fixture;
+
+import org.junit.jupiter.api.Disabled;
+
+@Disabled("container startup flakiness under investigation")
+class UnfiledDisabledFixtureIT {
+}
+FIXTURE
+
+cat > "${FIXTURE_SRC}/FiledDisabledFixtureIT.java" <<'FIXTURE'
+package com.futbold.fixture;
+
+import org.junit.jupiter.api.Disabled;
+
+@Disabled("container startup flakiness under investigation")
+class FiledDisabledFixtureIT {
+}
+FIXTURE
+
+cat > "${FIXTURE_SRC}/NearMissDisabledFixtureIT.java" <<'FIXTURE'
+package com.futbold.fixture;
+
+import org.junit.jupiter.api.Disabled;
+
+@Disabled("container startup flakiness under investigation")
+class NearMissDisabledFixtureIT {
+}
+FIXTURE
+
+cat > "${FIXTURE_TODOS}/filed-fixture-todo.md" <<'FIXTURE'
+# Fixture todo (filed)
+
+This synthetic todo names FiledDisabledFixtureIT as the quarantined class, for the fixture
+harness in scripts/__tests__/failsafe-binding.test.sh. It is not a real todo.
+FIXTURE
+
+cat > "${FIXTURE_TODOS}/near-miss-fixture-todo.md" <<'FIXTURE'
+# Fixture todo (near miss)
+
+This synthetic todo exists in the fixture todo directory but deliberately does not name the
+quarantined class, for the fixture harness in scripts/__tests__/failsafe-binding.test.sh.
+FIXTURE
+
+echo "[its] D-03 ledger fixture harness — exercising ledger_offenders() against synthetic cases..."
+
+CASE1_OUT="$(ledger_offenders "${FIXTURE_SRC}/BareDisabledFixtureIT.java" "${FIXTURE_TODOS}")"
+CASE1_COUNT="$(sed -n 's/^SUMMARY candidates=.*offenders=\([0-9]*\)/\1/p' <<< "${CASE1_OUT}")"
+assert_eq "[its] D-03 ledger fixture — a bare @Disabled with no reason is an offender" "1" "${CASE1_COUNT}"
+assert_contains "[its] D-03 ledger fixture — bare-disabled offender line names BareDisabledFixtureIT" \
+  "OFFENDER BareDisabledFixtureIT" "${CASE1_OUT}"
+
+CASE2_OUT="$(ledger_offenders "${FIXTURE_SRC}/UnfiledDisabledFixtureIT.java" "${FIXTURE_TODOS}")"
+CASE2_COUNT="$(sed -n 's/^SUMMARY candidates=.*offenders=\([0-9]*\)/\1/p' <<< "${CASE2_OUT}")"
+assert_eq "[its] D-03 ledger fixture — an @Disabled with a reason but no filed todo is an offender" "1" "${CASE2_COUNT}"
+assert_contains "[its] D-03 ledger fixture — unfiled offender line names UnfiledDisabledFixtureIT" \
+  "OFFENDER UnfiledDisabledFixtureIT" "${CASE2_OUT}"
+
+CASE3_OUT="$(ledger_offenders "${FIXTURE_SRC}/FiledDisabledFixtureIT.java" "${FIXTURE_TODOS}")"
+CASE3_COUNT="$(sed -n 's/^SUMMARY candidates=.*offenders=\([0-9]*\)/\1/p' <<< "${CASE3_OUT}")"
+assert_eq "[its] D-03 ledger fixture — an @Disabled with a reason AND a matching todo is accepted" "0" "${CASE3_COUNT}"
+
+CASE4_OUT="$(ledger_offenders "${FIXTURE_SRC}/NearMissDisabledFixtureIT.java" "${FIXTURE_TODOS}")"
+CASE4_COUNT="$(sed -n 's/^SUMMARY candidates=.*offenders=\([0-9]*\)/\1/p' <<< "${CASE4_OUT}")"
+assert_eq "[its] D-03 ledger fixture — a todo that exists but does not name the class is still an offender" "1" "${CASE4_COUNT}"
+assert_contains "[its] D-03 ledger fixture — near-miss offender line names NearMissDisabledFixtureIT" \
+  "OFFENDER NearMissDisabledFixtureIT" "${CASE4_OUT}"
+echo
 
 # No silent-skip escape hatch. disabledWithoutDocker turns a missing-Docker environment into
 # SKIPPED tests rather than failures. That is a defensible local-developer convenience and a

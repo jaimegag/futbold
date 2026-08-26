@@ -50,6 +50,10 @@ is closed, and the fix is proven by observed before/after, not by assertion.**
 
 **Clean run:** `Tests run: 62, Failures: 0, Errors: 0, Skipped: 0` — all seven ITs green.
 **Attempts needed: 1.** No container flakiness this run.
+**Local wall-clock: ~88s** for the full `verify` including seven sequential container startups.
+Recorded as an observation only — per **D-02** this number must NOT become a threshold; the
+cold-runner CI measurement in 84-04 is the one that counts. Two independent runs (executor's and the
+orchestrator's) agreed on the result.
 
 ### The teeth proof, verbatim
 
@@ -109,11 +113,32 @@ The delta is entirely Phase 81's two guard tests, which landed after the todo wa
 include set did not move — which is what the criterion was actually protecting against. The intent of
 the check is satisfied; the number it was pinned to had gone out of date.
 
-**Execution note.** The dispatched executor stalled twice on long-running maven builds (backgrounding
-a build, then ending its turn instead of polling it). Task 1's commit `9f9c200` is its work and is
-sound. Tasks 2–3, the re-captured teeth proof, the revert, and this summary were completed inline by
-the orchestrator. No work was duplicated and nothing was lost; the injected assertion was verified
-removed before any commit.
+**Execution note — concurrent execution incident, and the "anomaly" it produced.**
+
+The dispatched executor stalled twice on long-running maven builds (backgrounding a build, then
+ending its turn instead of polling it to completion). After the second stall the orchestrator judged
+it wedged and continued the plan inline. **That judgement was wrong: the executor was resumable, and
+it later resumed and completed the same plan concurrently.** Both actors finished 84-01
+independently, which is why two summary commits exist (`7078e5e` executor, `2915e4f` orchestrator —
+the latter's file content is what survives).
+
+**This directly explains the "anomaly" recorded in `7078e5e`'s summary**, which stated that
+`AggregateStatsControllerIT.java` "briefly showed as modified again with different injection wording
+... No stray process, lock, or second git actor was found ... root cause not established."
+
+The second git actor was the orchestrator. It re-injected the same one-line sabotage — with slightly
+different comment wording (`// 84-01 teeth injection — reverted below` vs the executor's
+`// 84-01 teeth injection: deliberately wrong, will be reverted`) — because it needed the
+before/after evidence first-hand for this summary rather than relaying a claim from a transcript it
+could not read. There is no unexplained behaviour here and nothing to investigate. Recorded plainly
+so a future reader does not go hunting a ghost.
+
+**Nothing was lost or corrupted.** Verified after the fact: no commit in `65d11f9..HEAD` contains the
+string `999` in that file, the working tree is clean, Failsafe is bound once, and the seven-IT result
+is identical from both actors' runs.
+
+**The process lesson:** a stalled agent is not necessarily a dead agent. The correct move on the
+second stall was to stop it explicitly before taking over, not to run alongside it.
 
 ## Verification
 

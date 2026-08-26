@@ -16,9 +16,51 @@ Frontend features live in `frontend/src/features/<feature>/`.
 - **Frontend test gate — run it, don't assume it ran.** Any plan/phase that touches `frontend/` MUST run `cd frontend && npm run lint && npm run test` (and `npm run build` for the type-check) as part of its verification, and MUST NOT mark the plan/phase complete while that suite is red. The unit suite is `vitest run` (one-shot, non-watch).
 - **Why this is a manual rule:** CI's `test-frontend` job gates **both** deploys — the primary `Cloud Run CI/CD` workflow and the secondary manual `Railway CI/CD` workflow — on this exact suite (type-check → lint → unit tests). Both workflows carry an identical `test-backend` / `test-frontend` / `test-scripts` job set, and both gate `deploy` on all three. GSD's automatic post-merge test gate does **not** run on this monorepo — the repo root has no `package.json`/`Makefile` to sniff, and the gate's `timeout`-wrapped command also fails on this macOS box (no `timeout` binary). So a green local milestone can still push a red test to CI (this happened once: a stale Phase 44 queryKey seed broke `PlayerTradingCard.test.tsx` and was only caught in CI). The executor/verifier must run the frontend suite explicitly.
 - **Backend tests:** `cd backend && mvn -B test` runs `*Test.java` only. Covered by CI's `test-backend` job in both workflows; run locally when backend code changes.
-- **⚠ No `*IT.java` class runs in CI — `mvn verify` does NOT run them either.** Corrected 2026-08-17 (this previously claimed "CI uses `mvn --batch-mode verify`, which does run them" — that was wrong). Proven by running it: `mvn --batch-mode verify` executed 8 classes / 53 tests, **all `*Test.java`, zero `*IT.java`**, with Failsafe never invoked. Cause: `backend/pom.xml` declares no Failsafe plugin; the effective POM inherits Failsafe from `spring-boot-starter-parent` only inside `<pluginManagement>` (a version pin, never bound to the lifecycle), and Surefire has no `<includes>`, so its defaults (`**/Test*.java`, `**/*Test.java`, `**/*Tests.java`, `**/*TestCase.java`) match no `*IT.java`.
-  - **Consequence:** seven Testcontainers ITs have never gated a deploy — `MatchControllerIT`, `PlayerControllerIT`, `PlayerViewControllerIT`, `PlayerViewDeactivatedResolutionIT`, `AggregateStatsControllerIT`, `TournamentControllerIT`, `V13BackfillMigrationIT`. The CI step is *named* "Run backend unit + Testcontainers ITs", which is what made this hard to spot.
-  - **Until fixed:** run an IT explicitly with `mvn -B test -Dtest=ClassName` (Docker required) and say so in the SUMMARY. Never cite a green `mvn verify` as evidence about IT-backed behavior. Tracked in `.planning/todos/pending/2026-08-17-no-failsafe-binding-its-never-run-in-ci.md`.
+- **`*IT.java` classes now run in CI — Failsafe is bound.** Corrected 2026-08-26 (this previously
+  warned the opposite: that no `*IT.java` class ran in CI and that `mvn verify` did not run them
+  either — true from 2026-08-17 until Phase 84 closed it). `backend/pom.xml` now binds the Failsafe
+  plugin to both the `integration-test` and `verify` goals with `failIfNoTests=true`, so a `verify`
+  matching zero ITs fails the build instead of reporting a silent green (TEST-08's non-vacuity guard,
+  `scripts/__tests__/failsafe-binding.test.sh`). `mvn --batch-mode verify` — the exact command both
+  `test-backend` jobs run — now executes all seven ITs and fails the deploy gate when one fails.
+  **Proven on a real cold GitHub runner, not only locally:** Railway CI/CD run
+  [32923081416](https://github.com/jaimegag/futbold/actions/runs/32923081416) (2026-08-26) —
+  `test-backend` passed in 108s (maven step alone 97s), all seven `Running com.futbold...IT` lines
+  present in the log, final summary `Tests run: 62, Failures: 0, Errors: 0, Skipped: 0`,
+  `BUILD SUCCESS`.
+  - **Current by-name state, all GREEN, zero quarantined** (as of the run above): `MatchControllerIT`,
+    `PlayerControllerIT`, `PlayerViewControllerIT`, `PlayerViewDeactivatedResolutionIT`,
+    `AggregateStatsControllerIT`, `TournamentControllerIT`, `V13BackfillMigrationIT`. The D-03
+    quarantine policy (three-part: `@Disabled` with a specific written reason, a filed todo, CI-log
+    visibility) stays in force for any future regression but has never had to fire.
+  - **Current guidance:** `mvn -B verify` (Docker required) is now the command that proves
+    IT-backed behavior; `mvn -B test` remains the fast unit-only command (still `*Test.java` only, no
+    Docker needed). Invoking an IT by name (`mvn -B test -Dtest=ClassName`) is still a useful
+    narrowing technique for iterating on one class — it is just no longer the *only* trustworthy
+    route, since a full `verify` now exercises all seven.
+  - **Reaper disabled in CI only (D-05).** `TESTCONTAINERS_RYUK_DISABLED=true` is set in the
+    `test-backend` job of both workflows, and *only* there — local runs keep ryuk. GitHub runners
+    discard the VM after the job, so there is nothing for ryuk to reap, and a wedged Docker daemon
+    reading as seven broken ITs was a measured failure mode during phase planning. Local and CI
+    Testcontainers environments now differ in exactly this one documented way.
+  - **A red `test-backend` job prints a classification banner first (D-06) — read it before assuming
+    a defect.** The `Classify backend test failure (infrastructure vs assertion)` step
+    (`scripts/ci-classify-backend-failure.sh`, behind `if: failure()`) reads the captured maven log
+    and reports INFRASTRUCTURE, TEST FAILURE, MIXED, or UNKNOWN with a bounded evidence excerpt.
+    Container startup under the seven-container load is genuinely flaky (two of three pre-phase local
+    runs failed on infrastructure, not assertions — see
+    `.planning/phases/84-failsafe-binding-it-quarantine/84-CONTEXT.md`), so a red `test-backend`
+    build is not automatically a code defect. There is deliberately no retry on this step — masking a
+    genuine regression behind an automatic re-run was rejected in favor of correct diagnosis.
+  - **D-01/D-02 refactor threshold — set from cold CI, not local.** The `test-backend` job took 30s
+    pre-phase (zero ITs, Railway run 32642872440, 2026-08-23) and 108s post-phase (all seven ITs,
+    Railway run 32923081416, 2026-08-26) on the same cold runner — a **+78s delta**. The agreed
+    threshold for justifying a shared/singleton-container refactor is a **+180s (3 min) delta** on
+    this job, chosen so the seven-container load would need to roughly double the entire pipeline's
+    current ~2-minute wall time before the refactor earns its own phase. 78s is well under that
+    threshold, so **the refactor is NOT justified today** — recorded plainly rather than re-derived;
+    re-check against a fresh cold run if a future IT addition pushes the delta near 180s.
+  - Tracked in `.planning/todos/completed/2026-08-17-no-failsafe-binding-its-never-run-in-ci.md`.
 - **Doc-link gate — run it at every milestone close, before archiving.** `bash scripts/__tests__/doc-links.test.sh`
   proves every repo-relative path cited by a *live* doc still resolves (the scan set is the `SCAN_FILES` array in that suite). It is wired into the
   `test-scripts` job in both workflows, so CI catches it too — but run it **during**

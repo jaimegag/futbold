@@ -58,6 +58,28 @@ works.
   was measured — they are not planner discretion. The planner implements them; it does not
   re-litigate whether ryuk should be disabled or whether to add a retry.
 
+- **D-08 (operator, 2026-08-26 — LOCKED, supersedes the open implementation choice below):** The
+  TEST-08 guard MUST stop matching XML and YAML with line/regex greps and instead parse them:
+  `xmllint --xpath` for `backend/pom.xml`, a real YAML parser for `ci-cloudrun.yml` and
+  `ci-railway.yml`. This is not a preference — it was decided after three consecutive verification
+  rounds in which patching the specific reproduced bypass left an adjacent one open:
+
+  | Round | Bypass patched | Adjacent bypass found next round |
+  |-------|----------------|----------------------------------|
+  | 1 (84-02) | none yet — guard written | unanchored substring match (CR-01/CR-02, `84-REVIEW.md`) |
+  | 2 (84-05..08) | relocation + bare `-DskipITs` | `<pluginManagement> <!-- c -->` trailing comment; `\|\| true` exit-code laundering (`84-REVIEW-GAPS.md`) |
+  | 3 (this decision) | — | category removed instead of one more spelling |
+
+  Root cause is one category, constant across all three rounds: line/regex structural matching
+  against XML/YAML, defeated by a single adjacent token. The planner implements the parser switch;
+  it does not re-litigate whether regex would suffice this time, and does not close the two open
+  bypasses by adding more grep patterns.
+
+  Scope note: comparable effort to one gap-closure wave (verifier's estimate, `84-VERIFICATION.md`).
+  `xmllint` ships with macOS and is present on GitHub runners; confirm the YAML parser choice is
+  available in the `test-scripts` job of BOTH workflows before relying on it, since an unavailable
+  parser would silently degrade the guard — the exact failure mode this phase exists to end.
+
 ### Claude's Discretion
 
 - Exact Failsafe plugin configuration (goal bindings, `<includes>`, whether to pin a version given

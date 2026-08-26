@@ -241,7 +241,7 @@ this drifts a third time." **It now has.**
 ## Note for v4.3 scoping
 
 Today reinforced why the **Failsafe/IT todo**
-(`.planning/todos/pending/2026-08-17-no-failsafe-binding-its-never-run-in-ci.md`) is the strongest
+(`.planning/todos/completed/2026-08-17-no-failsafe-binding-its-never-run-in-ci.md`) is the strongest
 v4.3 candidate: this task hardened the *bash* test layer that gates both deploys, while the seven
 Testcontainers ITs beneath it still gate nothing. Every green run cited here is evidence about unit
 tests and the scripts suite only.

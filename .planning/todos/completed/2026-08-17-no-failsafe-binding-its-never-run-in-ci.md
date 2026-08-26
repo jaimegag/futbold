@@ -124,3 +124,46 @@ Unknowns to establish before committing the binding:
 - `.planning/milestones/v4.2-phases/81-backend-hygiene/81-UAT.md` — same limitation noted against UAT item 5.
 - Phase 80 (`TEST-05`/`TEST-06`) did this for the bash suites: enumerated every `*.test.sh` on disk
   and proved each is invoked by both workflows. This todo is the Java-side equivalent of that gap.
+
+## Closed — 2026-08-26 (Phase 84)
+
+Phase 84 (`TEST-07`, `TEST-08`, `TEST-09`, v4.3) bound Failsafe, added a non-vacuity guard, disabled
+the container reaper on CI, and added a failure classifier — then proved all of it on a real cold
+GitHub runner (Railway CI/CD run
+[32923081416](https://github.com/jaimegag/futbold/actions/runs/32923081416), 2026-08-26): both
+`test-backend` and the full `deploy` gate passed end-to-end.
+
+**This todo's five listed unknowns, answered from that observed run (not inferred):**
+
+1. **Do all seven currently pass?** Yes — all seven ran together in one Maven reactor and all
+   passed: `MatchControllerIT`, `PlayerControllerIT`, `PlayerViewControllerIT`,
+   `PlayerViewDeactivatedResolutionIT`, `AggregateStatsControllerIT`, `TournamentControllerIT`,
+   `V13BackfillMigrationIT`. Final summary: `Tests run: 62, Failures: 0, Errors: 0, Skipped: 0`,
+   `BUILD SUCCESS`.
+2. **CI runtime cost?** `test-backend` took 108s cold (maven step alone 97s) versus a 30s pre-phase
+   baseline on the same job (zero ITs, run 32642872440, 2026-08-23) — a **+78s delta**, against the
+   +180s threshold Phase 84 set in CLAUDE.md. Not material; the shared-container refactor this todo's
+   fix sketch left open is **not justified today** (D-01).
+3. **Docker availability on the `test-backend` runner specifically?** Yes, confirmed directly —
+   `ubuntu-latest` provisioned Docker, and Testcontainers pulled/started `postgres:16` for all seven
+   classes with zero infrastructure failures in this run (no ryuk reaping was needed; D-05 disables
+   it on CI regardless, since the VM is discarded after the job).
+4. **Ordering/shared-state dependency across the seven when run together?** Not observed in the one
+   order Maven used (and the one CI runs): all seven passed cleanly in a single reactor pass.
+   **Partially answered** — this does not prove every possible execution order is safe, only the one
+   this phase exercised.
+5. **Is `V13BackfillMigrationIT` safe to re-run repeatedly in CI?** It passed cleanly once in this
+   run (1 test, 1.881s) alongside the other six. **Partially answered** — the phase did not
+   deliberately re-invoke it multiple times back-to-back within one job to test repeat-safety; only
+   single-run-per-dispatch behavior is proven.
+
+**Container flakiness (measured at planning time, `84-CONTEXT.md`) did not reproduce on this cold
+run** — the run that mattered for closing this todo was clean on the first dispatch. The
+D-03/D-04 quarantine policy and the D-05/D-06 diagnosis machinery remain in force for any future
+regression but were never exercised here.
+
+CLAUDE.md § Testing & Verification is rewritten to state this as the current reality (see
+`CLAUDE.md`, same phase). This todo's own step 5 — "update the CI step description, if it still
+needs changing" — was checked and found already accurate: both workflows' `test-backend` step is
+named `Run backend unit + Testcontainers ITs`, which is now literally true (it was misleading for
+months precisely because it wasn't). No rename applied.

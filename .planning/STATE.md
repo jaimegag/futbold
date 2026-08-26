@@ -2,14 +2,19 @@
 gsd_state_version: 1.0
 milestone: v4.3
 milestone_name: Test Gate Integrity & Debt Paydown
-status: active
-last_updated: "2026-08-24T02:35:45.000Z"
-last_activity: 2026-08-23
+current_phase: 84
+current_phase_name: Failsafe Binding & IT Quarantine
+status: executing
+stopped_at: v4.3 roadmap created — 5 phases (84–88), 14/14 requirements mapped, 0 orphans.
+last_updated: "2026-08-26T02:21:51.432Z"
+last_activity: 2026-08-25
+last_activity_desc: Phase 84 execution started
+state_head: 9d0f41c81642e05fbd575a522bcea0d0e6ce2314
 progress:
-  total_phases: 5
+  total_phases: 4
   completed_phases: 0
-  total_plans: 0
-  completed_plans: 0
+  total_plans: 4
+  completed_plans: 3
   percent: 0
 ---
 
@@ -20,16 +25,16 @@ progress:
 See: .planning/PROJECT.md (updated 2026-08-22 after v4.2 milestone close)
 
 **Core value:** A manager can run their entire team — roster to results — in one place, with stats flowing in automatically from SubTime CSV exports and available to players without extra work.
-**Current focus:** v4.3 Test Gate Integrity & Debt Paydown — roadmap created 2026-08-23, 5 phases (84–88), 14/14 requirements mapped. Next: `/gsd-plan-phase 84`.
+**Current focus:** Phase 84 — Failsafe Binding & IT Quarantine
 
 ---
 
 ## Current Position
 
-Phase: 84 (Failsafe Binding & IT Quarantine) — not yet planned
-Plan: —
-Status: Roadmap created, awaiting plan-phase
-Last activity: 2026-08-23 — v4.3 ROADMAP.md, STATE.md, and REQUIREMENTS.md traceability written
+Phase: 84 (Failsafe Binding & IT Quarantine) — EXECUTING
+Plan: 1 of 4
+Status: Executing Phase 84
+Last activity: 2026-08-25 — Phase 84 execution started
 
 ## Research Provenance
 
@@ -86,9 +91,11 @@ REQUIREMENTS.md → Out of Scope):**
 - The gsd-core tooling todo (`2026-08-03-gsd-core-audit-open-count-cap-and-milestone-name.md`)
   stays open as a standing monitor — not filed upstream, by the 2026-08-22 operator decision. No
   v4.3 work.
+
 - `SEED-001` (dormant) — GCP identity history scrub, triggers only if the repo leaves private.
 - `SEED-002` (dormant) — global `/matches` rework, converted from UX-F1 at v4.3 scoping; triggers
   when the flat cross-tournament list becomes unusable as seasons accumulate.
+
 - Stats-table roster treatment (`UX-F2`) — held back for a product-focused milestone at wider
   scope, not reduced to a table-treatment rollout here.
 
@@ -97,6 +104,7 @@ REQUIREMENTS.md → Out of Scope):**
 - **Nyquist:** phases 79, 81, and 82 have real automated coverage but no `VALIDATION.md`
   traceability doc. Explicitly not scoped for v4.3 (REQUIREMENTS.md → Out of Scope) — not worth a
   phase; revisit only if a future Nyquist audit demands it.
+
 - **gsd-core defects 1 and 2** (audit-open count cap past 5; `milestone_name` read-path
   mis-binding) — confirmed present on gsd-core 1.11.0, deliberately not filed upstream (operator
   decision 2026-08-22). Defect 1 stays covered by the local `audit.cjs` patch (reapply-after-
@@ -108,11 +116,13 @@ REQUIREMENTS.md → Out of Scope):**
 
 ### Carried Forward
 
-- **Backend test gate has no Failsafe binding as of 2026-08-23** — `mvn --batch-mode verify` (what
-  both CI workflows run) executes zero of the seven `*IT.java` Testcontainers classes; Surefire's
-  default include pattern doesn't match `*IT.java`, and no Failsafe plugin is bound. Phase 84
-  closes this. An IT must still be run explicitly (`mvn -B test -Dtest=ClassName`, Docker
-  required) to get real signal until then — never cite a green `mvn verify` as IT evidence.
+- **Backend test gate now has Failsafe bound, proven on a real cold runner (Phase 84, closed
+  2026-08-26).** `mvn --batch-mode verify` (what both CI workflows run) now executes all seven
+  `*IT.java` Testcontainers classes and fails the build when one fails. Proven on Railway CI/CD run
+  [32923081416](https://github.com/jaimegag/futbold/actions/runs/32923081416): `test-backend` passed
+  cold in 108s (30s pre-phase baseline, +78s delta, well under the +180s refactor threshold), all
+  seven ITs green, `deploy` succeeded end-to-end. See `.planning/todos/completed/2026-08-17-no-failsafe-binding-its-never-run-in-ci.md`
+  and `CLAUDE.md` § Testing & Verification for the full evidence and by-name IT state.
 
 - **Bash suite posture (2026-08-23):** 10 suites on disk, all 10 currently wired into the
   `test-scripts` job of both `ci-cloudrun.yml` and `ci-railway.yml`, all 10 carry the executable

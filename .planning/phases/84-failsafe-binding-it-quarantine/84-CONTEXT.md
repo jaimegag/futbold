@@ -60,8 +60,18 @@ works.
 
 - **D-08 (operator, 2026-08-26 — LOCKED, supersedes the open implementation choice below):** The
   TEST-08 guard MUST stop matching XML and YAML with line/regex greps and instead parse them:
-  `xmllint --xpath` for `backend/pom.xml`, a real YAML parser for `ci-cloudrun.yml` and
-  `ci-railway.yml`. This is not a preference — it was decided after three consecutive verification
+  a real parser for `backend/pom.xml` and for `ci-cloudrun.yml` / `ci-railway.yml`.
+
+  **Tool corrected 2026-08-26 (same day, before execution):** this decision originally named
+  `xmllint --xpath` for the XML half. That was wrong — `xmllint` is **not** in the `ubuntu-latest`
+  runner manifest (`Ubuntu2404-Readme.md` / `toolset-2404.json`), while `yq` v4 **is** listed
+  explicitly. Building on xmllint would have shipped a parser present locally and absent in CI:
+  precisely the silent-degradation failure this decision exists to end. Plans 84-09..84-13 use
+  **mikefarah `yq` v4 for both XML and YAML** — one parser, measured present on both sides.
+  `brew install yq` is a new documented dev prerequisite.
+
+  The locked intent is unchanged and is what binds: **parse, do not regex-match.** The tool name
+  was illustrative; the prohibition on closing bypasses with more grep patterns is the decision. This is not a preference — it was decided after three consecutive verification
   rounds in which patching the specific reproduced bypass left an adjacent one open:
 
   | Round | Bypass patched | Adjacent bypass found next round |

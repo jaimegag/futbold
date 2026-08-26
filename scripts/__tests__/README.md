@@ -134,20 +134,33 @@ defect in a new costume), `failIfNoTests=true`, `classesDirectory` pinned past t
 Spring Boot fat jar, and no local `<version>` overriding the parent's pin. Also
 asserts both workflows' `test-backend` job runs the verify command with the `it`
 profile, that the IT walk discovers at least one class and includes a named anchor,
-that every `@Disabled` IT carries a reason plus a filed todo (D-03), and that no
-`disabledWithoutDocker` escape hatch exists to turn a CI skip into an apparent pass.
+and that no `disabledWithoutDocker` escape hatch exists to turn a CI skip into an
+apparent pass.
+
+The D-03 quarantine ledger (every `@Disabled` IT must carry a reason plus a filed
+todo) is extracted into a single `ledger_offenders()` function used by BOTH the live
+check and a synthetic fixture harness run immediately after it. The harness — all
+paths under a `mktemp -d`, never `backend/src/test` — exercises a bare `@Disabled`
+with no reason, an `@Disabled` with a reason but no filed todo, a correctly filed
+`@Disabled`+todo pair (the discrimination case, proving the other two aren't
+vacuously red), and a near-miss where a todo exists but doesn't name the class. On a
+tree with zero `@Disabled` ITs (today's state) the live check's PASS line states
+explicitly that it evaluated 0 candidates, rather than reading as an unqualified
+proven pass.
 
 **What it deliberately does not prove:** it never runs a build. It cannot tell you
 whether a live IT passes — only that the machinery which would catch a failing one is
 still wired. 84-01's injected-failure proof covers the runtime half. Keep it that way:
 `ci-wiring.test.sh`'s `[D-14]` re-runs every DB-free suite on each push, so making this
 one invoke maven would add minutes there and make Docker a dependency of a DB-free
-check. It also pins the `test-backend` job contract of both workflows: the D-05
-reaper-disable present in that job and appearing exactly once per file, `shell: bash`
-plus an explicit pipefail before the tee pipe (without which a failed build reports
-tee's exit code and deploys), the D-06 classifier wired by exact path, guarded by
-`failure()` and ordered after maven, and no retry mechanism anywhere. Every one of
-those operates on an extracted job block, never a whole-file substring. **42 assertions.**
+check — the fixture harness above runs entirely under its own `mktemp` directory and
+touches nothing in `backend/src/test`, preserving that constraint. It also pins the
+`test-backend` job contract of both workflows: the D-05 reaper-disable present in that
+job and appearing exactly once per file, `shell: bash` plus an explicit pipefail before
+the tee pipe (without which a failed build reports tee's exit code and deploys), the
+D-06 classifier wired by exact path, guarded by `failure()` and ordered after maven,
+and no retry mechanism anywhere. Every one of those operates on an extracted job
+block, never a whole-file substring. **49 assertions.**
 Run: `bash scripts/__tests__/failsafe-binding.test.sh`
 
 ### `ci-classify-backend-failure.test.sh`

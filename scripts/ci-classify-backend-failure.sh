@@ -48,7 +48,14 @@ fi
 readonly INFRA_PATTERN='ContainerLaunchException|Could not start container|Container startup failed|Timed out waiting for container port|RyukResourceReaper|testcontainers/ryuk|InternalServerErrorException|Status 500|Could not find a valid Docker environment|DockerClientProviderStrategy'
 
 # ASSERTION: the tests ran and something under test was wrong.
-readonly ASSERT_PATTERN='Tests run:.*Failures: [1-9]|Tests run:.*Errors: [1-9]|AssertionError|org\.opentest4j|ComparisonFailure|expected:.*but was:'
+# The `Tests run:.*Errors: [1-9]` alternative was DELETED here (WR-02). Every real Failsafe run —
+# including a pure container-infrastructure failure — emits a per-class and summary `Tests run: N,
+# Failures: 0, Errors: N` line, because a container-startup failure surfaces to Failsafe as an
+# error, not a failure. Keeping that alternative made both signature families match on EVERY real
+# log, so the verdict was always MIXED and the plain INFRASTRUCTURE verdict was unreachable in
+# production. A cascaded error count is not assertion evidence; only a non-zero Failures count is.
+# See 84-REVIEW.md § WR-02 for the reproduction.
+readonly ASSERT_PATTERN='Tests run:.*Failures: [1-9]|AssertionError|org\.opentest4j|ComparisonFailure|expected:.*but was:'
 
 INFRA_HITS="$(grep -cE "${INFRA_PATTERN}" "${LOG_PATH}" || true)"
 ASSERT_HITS="$(grep -cE "${ASSERT_PATTERN}" "${LOG_PATH}" || true)"

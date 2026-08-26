@@ -49,6 +49,10 @@ run_subject() {
 }
 
 # ── Fixture 1 — the run-2 shape: ryuk create -> Docker HTTP 500, every class down, no postgres ──
+# Carries the reactor-wide `Tests run:` summary line a real Failsafe run ALWAYS emits, even on a
+# pure infrastructure failure (WR-02) — omitting it certified behavior that never occurs in
+# production. Failures: 0 is the load-bearing part: container startup never produces a Failures
+# count, only an Errors count, which is exactly why ASSERT_PATTERN now requires Failures.
 cat > "${WORK}/f1-ryuk.log" <<'FIX'
 [ERROR] com.futbold.playerview.PlayerViewControllerIT -- Time elapsed: 21.24 s <<< ERROR!
 org.testcontainers.containers.ContainerLaunchException: Container startup failed for image testcontainers/ryuk:0.11.0
@@ -57,25 +61,33 @@ org.testcontainers.containers.ContainerLaunchException: Container startup failed
 Caused by: com.github.dockerjava.api.exception.InternalServerErrorException: Status 500:
 [ERROR] com.futbold.match.MatchControllerIT -- Time elapsed: 0.112 s <<< ERROR!
 org.testcontainers.containers.ContainerLaunchException: Container startup failed for image testcontainers/ryuk:0.11.0
+[ERROR] Tests run: 62, Failures: 0, Errors: 62, Skipped: 0
 [INFO] BUILD FAILURE
 FIX
 run_subject "${WORK}/f1-ryuk.log"
-assert_contains "[f1] run-2 shape (ryuk + Docker 500) classified INFRASTRUCTURE" "INFRASTRUCTURE" "${OUT}"
+# Whole verdict phrase, NOT a bare "INFRASTRUCTURE" substring — the MIXED banner also contains
+# that substring ("...INFRASTRUCTURE first, then assertions..."), so a substring needle here
+# would pass unchanged even if the classifier only ever emitted MIXED (WR-02's actual defect).
+assert_contains "[f1] realistic ryuk log with Failsafe summary lines classified INFRASTRUCTURE, not MIXED" \
+  "CLASSIFICATION: INFRASTRUCTURE —" "${OUT}"
 assert_eq "[f1] classifier exits 0 (it reports on an already-red job, it is not a second gate)" "0" "${RC}"
 
 # ── Fixture 2 — the run-3 shape: postgres:16 startup retries exhausted, SIX classes pass ────────
-# The case most likely to be misread as a broken test: most classes pass, one "fails".
+# The case most likely to be misread as a broken test: most classes pass, one "fails". Carries the
+# run's failing reactor-wide summary line (Failures: 0, Errors: 1) alongside the two passing
+# per-class lines it already had (WR-02).
 cat > "${WORK}/f2-postgres.log" <<'FIX'
 [INFO] Tests run: 11, Failures: 0, Errors: 0, Skipped: 0 -- in com.futbold.playerview.PlayerViewControllerIT
 [INFO] Tests run: 15, Failures: 0, Errors: 0, Skipped: 0 -- in com.futbold.tournament.TournamentControllerIT
 [ERROR] com.futbold.match.MatchControllerIT -- Time elapsed: 115.5 s <<< ERROR!
 org.testcontainers.containers.ContainerLaunchException: Container startup failed for image postgres:16
 Caused by: org.rnorth.ducttape.RetryCountExceededException: Retry limit hit with exception
+[ERROR] Tests run: 41, Failures: 0, Errors: 1, Skipped: 0
 [INFO] BUILD FAILURE
 FIX
 run_subject "${WORK}/f2-postgres.log"
-assert_contains "[f2] run-3 shape (postgres startup retry-exhausted amid passing classes) classified INFRASTRUCTURE" \
-  "INFRASTRUCTURE" "${OUT}"
+assert_contains "[f2] realistic postgres-timeout log with Failsafe summary lines classified INFRASTRUCTURE, not MIXED" \
+  "CLASSIFICATION: INFRASTRUCTURE —" "${OUT}"
 assert_eq "[f2] exits 0" "0" "${RC}"
 
 # ── Fixture 3 — a real assertion failure ───────────────────────────────────────────────────────
@@ -88,7 +100,9 @@ expected: 999L
 [INFO] BUILD FAILURE
 FIX
 run_subject "${WORK}/f3-assertion.log"
-assert_contains "[f3] a genuine assertion failure classified TEST FAILURE" "TEST FAILURE" "${OUT}"
+# Whole verdict phrase, not a bare "TEST FAILURE" substring, for the same reason as f1/f2.
+assert_contains "[f3] a genuine assertion failure classified TEST FAILURE" \
+  "CLASSIFICATION: TEST FAILURE —" "${OUT}"
 assert_eq "[f3] exits 0" "0" "${RC}"
 
 # ── Fixture 4 — a clean run: the classifier must NOT manufacture a verdict ──────────────────────
@@ -97,7 +111,9 @@ cat > "${WORK}/f4-clean.log" <<'FIX'
 [INFO] BUILD SUCCESS
 FIX
 run_subject "${WORK}/f4-clean.log"
-assert_contains "[f4] a clean log yields UNKNOWN — no verdict is manufactured" "UNKNOWN" "${OUT}"
+# Whole verdict phrase, not a bare "UNKNOWN" substring, for the same reason as f1/f2/f3.
+assert_contains "[f4] a clean log yields UNKNOWN — no verdict is manufactured" \
+  "CLASSIFICATION: UNKNOWN —" "${OUT}"
 assert_eq "[f4] exits 0" "0" "${RC}"
 
 # ── Fixture 5 — both families: infrastructure must be reported FIRST ────────────────────────────

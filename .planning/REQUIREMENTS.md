@@ -17,19 +17,24 @@ REQ-IDs continue existing category numbering (TEST from 06, OPS from 16, RUN fro
 
 ### Test Gate Integrity
 
-- [x] **TEST-07**: `mvn verify` executes the seven `*IT.java` Testcontainers classes, and CI fails
+- [ ] **TEST-07**: `mvn verify` executes the seven `*IT.java` Testcontainers classes, and CI fails
       when any of them fails — so the integration layer gates a deploy instead of silently not
       running. Failsafe is bound in `backend/pom.xml`.
-- [x] **TEST-08**: A `verify` run that executes **zero** ITs fails loudly rather than reporting
+
+- [ ] **TEST-08**: A `verify` run that executes **zero** ITs fails loudly rather than reporting
       success — the non-vacuity guard, so this defect cannot silently return. Same discipline as
       `ci-wiring.test.sh`'s `SUITE_COUNT >= 1` and `doc-links.test.sh`'s path floor.
-- [x] **TEST-09**: Every one of the seven ITs is either green in CI or explicitly `@Disabled` with
+
+- [ ] **TEST-09**: Every one of the seven ITs is either green in CI or explicitly `@Disabled` with
       a todo naming why — no IT is left in an unknown state. Quarantine is permitted so the phase
       lands bounded; silence is not.
+
 - [ ] **TEST-10**: Every `*.test.sh` on disk is invoked by both workflows, with no orphans — the
       gap recorded in the 2026-08-02 todo, closed and guarded.
+
 - [ ] **TEST-11**: Every test suite that must be executable carries the exec bit, enforced rather
       than asserted once — closing the 2026-08-08 todo.
+
 - [ ] **TEST-12**: `ci-wiring.test.sh`'s assertion count is checked against its **real runtime
       count**, not only against the README's quoted figure (V-80-R1). The current check compares
       two static values to each other and cannot detect drift from reality; it has now drifted
@@ -40,9 +45,11 @@ REQ-IDs continue existing category numbering (TEST from 06, OPS from 16, RUN fro
 
 - [ ] **OPS-17**: The backend origin is derived from a single source across every deploy path,
       not named twice — closing the 2026-08-07 todo.
+
 - [ ] **OPS-18**: The importers' type-to-confirm guard rejects libpq query-string overrides
       (`?host=`, `?dbname=`) exactly as `seed-demo.sh`'s `guard_url()` does, so a crafted URL
       cannot redirect a confirmed-safe target (OPS-F1).
+
 - [ ] **RUN-06**: Cloud Run min-instances is parameterized and enforced rather than hardcoded to
       `1` in the backend deploy path, so the always-warm decision is configuration rather than a
       literal repeated across files (RUN-F1).
@@ -53,9 +60,11 @@ REQ-IDs continue existing category numbering (TEST from 06, OPS from 16, RUN fro
       wrapped — rather than hard-clipped mid-word. Per CLAUDE.md, the truncating element must not
       be a `<button>`, and the test must assert *which element* carries the class, since jsdom
       cannot observe overflow.
+
 - [ ] **UX-12**: Navigating to a new route lands the user at the top of that page rather than
       inheriting the previous page's scroll offset — the defect found entering match detail from
       the cup bracket while scrolled down.
+
 - [ ] **UX-13**: The import tables (`ImportHistoryTable`, `ImportPreviewTable`) carry the roster
       table treatment, consistent with the tables converted in v4.0/v4.1.
 
@@ -70,6 +79,7 @@ than it was.
 
 - [x] **TEST-13**: No `@MockBean`/`@SpyBean` in `backend/src` (0 hits). Enforced by
       `NoDeprecatedMockAnnotationsTest`. Shipped in v4.2 as BACK-02.
+
 - [x] **TEST-14**: `Player.java` carries both `@Builder.Default` annotations. Enforced by
       `PlayerBuilderDefaultsTest`. Shipped in v4.2 as BACK-03.
 
@@ -100,6 +110,7 @@ Tracked, deliberately not in this roadmap.
 - **SEED-002**: Global `/matches` view rework. Converted from UX-F1 at v4.3 scoping — punted until
   the flat cross-tournament list actually becomes unusable as seasons accumulate. Lives in
   `.planning/seeds/` so `/gsd-new-milestone` surfaces it rather than it sitting inert.
+
 - **SEED-001**: GCP identity history scrub. Dormant; fires only if the repo leaves private.
 
 ---
@@ -122,9 +133,9 @@ Populated during roadmap creation.
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| TEST-07 | Phase 84 | Complete |
-| TEST-08 | Phase 84 | Complete |
-| TEST-09 | Phase 84 | Complete |
+| TEST-07 | Phase 84 | Gaps Found |
+| TEST-08 | Phase 84 | Gaps Found |
+| TEST-09 | Phase 84 | Gaps Found |
 | TEST-10 | Phase 85 | Already satisfied (standing criterion) |
 | TEST-11 | Phase 85 | Already satisfied (standing criterion) |
 | TEST-12 | Phase 85 | Pending |
@@ -138,6 +149,7 @@ Populated during roadmap creation.
 | TEST-14 | — | Satisfied before milestone start (v4.2 BACK-03) |
 
 **Coverage:**
+
 - v4.3 requirements: 14 total
 - Mapped to phases: 12 (across Phases 84–87)
 - Satisfied before milestone start: 2 (TEST-13, TEST-14 — deliberately unmapped, see above)

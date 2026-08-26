@@ -45,6 +45,31 @@ those; this suite proves the resolution/comparison logic fails closed.
 **29 assertions.**
 Run: `bash scripts/__tests__/ci-verify-backend-origin.test.sh`
 
+### `ci-classify-backend-failure.test.sh`
+
+Behavioural suite for `scripts/ci-classify-backend-failure.sh`, the D-06 reporter
+that tells a reader of a red backend build whether the cause was container
+infrastructure or a real assertion. Invokes the real, unmodified script — never a
+copy — against nine fixtures plus a bounded-evidence check: a realistic ryuk/Docker-500
+log and a realistic postgres startup-timeout log, both carrying the reactor-wide
+`Tests run:` summary line every real Failsafe run emits (both shapes **measured** on
+2026-08-24, not invented), a genuine assertion failure, a clean log (must yield UNKNOWN
+rather than manufacture a verdict), both families at once (must report infrastructure
+first), unreadable/absent input (must fail closed), an application HTTP 500 alongside a
+real assertion failure (must classify as a test failure, not infrastructure — WR-03),
+and a log line beginning with a GitHub Actions workflow-command marker (must be rendered
+inert in the emitted evidence, not survive verbatim — IN-04). Every verdict assertion
+matches the whole verdict phrase (`CLASSIFICATION: <VERDICT> —`) rather than a substring
+another verdict's banner also contains, so a fixture can no longer pass unchanged if the
+classifier only ever emitted the wrong verdict (WR-02). Runs the subject under `bash`,
+matching every other suite in this directory.
+
+**What it deliberately does not prove:** that the pattern set covers every failure
+shape Docker and Testcontainers can produce. It proves the classification logic
+*given* a log — which is why the UNKNOWN verdict exists, and why the live CI
+dispatch in 84-04 is the complementary evidence. **21 assertions.**
+Run: `bash scripts/__tests__/ci-classify-backend-failure.test.sh`
+
 ### `confirm-target.test.sh`
 
 DB-free golden matrix for the type-to-confirm destructive-import guard shared by
@@ -162,23 +187,6 @@ D-06 classifier wired by exact path, guarded by `failure()` and ordered after ma
 and no retry mechanism anywhere. Every one of those operates on an extracted job
 block, never a whole-file substring. **49 assertions.**
 Run: `bash scripts/__tests__/failsafe-binding.test.sh`
-
-### `ci-classify-backend-failure.test.sh`
-
-Behavioural suite for `scripts/ci-classify-backend-failure.sh`, the D-06 reporter
-that tells a reader of a red backend build whether the cause was container
-infrastructure or a real assertion. Invokes the real, unmodified script — never a
-copy — against six fixtures plus a bounded-evidence check: the ryuk/Docker-500 shape
-and the postgres startup-timeout shape (both **measured** on 2026-08-24, not
-invented), a genuine assertion failure, a clean log (must yield UNKNOWN rather than
-manufacture a verdict), both families at once (must report infrastructure first),
-and unreadable/absent input (must fail closed).
-
-**What it deliberately does not prove:** that the pattern set covers every failure
-shape Docker and Testcontainers can produce. It proves the classification logic
-*given* a log — which is why the UNKNOWN verdict exists, and why the live CI
-dispatch in 84-04 is the complementary evidence. **16 assertions.**
-Run: `bash scripts/__tests__/ci-classify-backend-failure.test.sh`
 
 ### `identity-scrub.test.sh`
 

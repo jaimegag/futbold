@@ -149,7 +149,7 @@ reaper-disable present in that job and appearing exactly once per file, `shell: 
 plus an explicit pipefail before the tee pipe (without which a failed build reports
 tee's exit code and deploys), the D-06 classifier wired by exact path, guarded by
 `failure()` and ordered after maven, and no retry mechanism anywhere. Every one of
-those operates on an extracted job block, never a whole-file substring. **35 assertions.**
+those operates on an extracted job block, never a whole-file substring. **41 assertions.**
 Run: `bash scripts/__tests__/failsafe-binding.test.sh`
 
 ### `ci-classify-backend-failure.test.sh`

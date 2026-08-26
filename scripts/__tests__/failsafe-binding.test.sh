@@ -100,6 +100,24 @@ extract_test_backend_job() {
   awk '/^  test-backend:/{injob=1; next} /^  [a-zA-Z_-]+:[[:space:]]*$/{if(injob) exit} injob{print}' "$1"
 }
 
+# extract_named_step — takes a job block on stdin and a step name as $1. Emits only that step's
+# lines, from its `- name: <name>` line to (not including) the next sibling `- ` list item. This
+# scopes the shell/pipefail assertions to the maven step ITSELF rather than the whole job block
+# (IN-05): the classifier step also declares `shell: bash`, so an unscoped assertion can be
+# satisfied by the wrong step, leaving removing `shell: bash` from the maven step alone undetected.
+extract_named_step() {
+  local target="- name: $1"
+  awk -v target="${target}" '
+    {
+      trimmed = $0
+      sub(/^[[:space:]]*/, "", trimmed)
+    }
+    trimmed == target { instep = 1 }
+    instep && trimmed != target && trimmed ~ /^- / { exit }
+    instep { print }
+  '
+}
+
 echo "=== failsafe-binding.test.sh ==="
 echo
 
@@ -188,21 +206,46 @@ echo "[ci] both workflows' test-backend job actually runs the bound command..."
 for WF in "${CI_CLOUDRUN}" "${CI_RAILWAY}"; do
   JOB="$(extract_test_backend_job "${WF}")"
 
-  if grep -qF -- "${VERIFY_CMD}" <<< "${JOB}"; then
-    echo "  PASS: [ci] ${WF} test-backend runs '${VERIFY_CMD}'"
+  # Anchored whole-line match, not a substring: `mvn --batch-mode verify -DskipITs` CONTAINS
+  # VERIFY_CMD and would otherwise pass while every IT is skipped (proven: BUILD SUCCESS,
+  # "Tests are skipped." x4 — captured in 84-REVIEW.md's CR-02 finding).
+  if grep -qE -- "^[[:space:]]*${VERIFY_CMD} 2>&1 \| tee " <<< "${JOB}"; then
+    echo "  PASS: [ci] ${WF} test-backend runs the EXACT verify line, with nothing appended"
     PASS_COUNT=$((PASS_COUNT + 1))
   else
-    echo "  FAIL: [ci] ${WF} test-backend does NOT run '${VERIFY_CMD}'"
-    echo "        The Failsafe binding only fires on the verify lifecycle phase. If this job runs"
-    echo "        the unit-only command instead, the seven ITs silently stop gating this path."
+    echo "  FAIL: [ci] ${WF} test-backend does NOT run the exact '${VERIFY_CMD} 2>&1 | tee ...' line"
+    echo "        Either the command changed shape, or a flag was appended to it — a maven"
+    echo "        skip flag here silently un-gates all seven ITs while still 'containing' VERIFY_CMD."
     FAIL_COUNT=$((FAIL_COUNT + 1))
   fi
+
+  # Skip-flag-absence assertion over a comment-free view of the job block. The comment-stripping
+  # is LOAD-BEARING, not cosmetic: this same commit adds a workflow comment naming these flags as
+  # forbidden, immediately above the maven line — an unfiltered grep -c would count that comment
+  # and make this assertion self-invalidating on a correct file.
+  JOB_NO_COMMENTS="$(grep -vE '^[[:space:]]*#' <<< "${JOB}")"
+  SKIP_FLAGS="$(grep -cE -- 'skipITs|skipTests|maven\.test\.skip|failIfNoSpecifiedTests' <<< "${JOB_NO_COMMENTS}" || true)"
+  assert_eq "[ci] ${WF} test-backend passes NO test-skipping flag to maven (any one of these silently un-gates the seven ITs)" \
+    "0" "${SKIP_FLAGS}"
 
   if grep -qE -- 'SPRING_PROFILES_ACTIVE:[[:space:]]*it' <<< "${JOB}"; then
     echo "  PASS: [ci] ${WF} test-backend sets the 'it' Spring profile"
     PASS_COUNT=$((PASS_COUNT + 1))
   else
     echo "  FAIL: [ci] ${WF} test-backend does not set SPRING_PROFILES_ACTIVE: it"
+    FAIL_COUNT=$((FAIL_COUNT + 1))
+  fi
+
+  # WR-07: the test-backend job pulls and runs third-party Docker images; it should not inherit
+  # an ambient read/write repository token. Scoped to the extracted job block, whole-line match.
+  if grep -qE -- '^[[:space:]]*permissions:[[:space:]]*$' <<< "${JOB}" \
+     && grep -qE -- '^[[:space:]]*contents:[[:space:]]*read[[:space:]]*$' <<< "${JOB}"; then
+    echo "  PASS: [test-backend] ${WF} test-backend job declares a read-only contents permission"
+    PASS_COUNT=$((PASS_COUNT + 1))
+  else
+    echo "  FAIL: [test-backend] ${WF} test-backend job does NOT declare contents: read permissions"
+    echo "        This job runs third-party Docker images; it should not inherit an ambient"
+    echo "        read/write GITHUB_TOKEN."
     FAIL_COUNT=$((FAIL_COUNT + 1))
   fi
 done
@@ -309,21 +352,35 @@ for WF in "${CI_CLOUDRUN}" "${CI_RAILWAY}"; do
   assert_eq "[test-backend] ${WF} sets the reaper-disable exactly once in the whole file (D-05: only there, never job- or workflow-level)" \
     "1" "${RYUK_FILE_TOTAL}"
 
-  # 3 — the exit-code integrity pair. Piping maven to tee means the step would otherwise report
-  # tee's status, so a FAILED build would deploy. Two assertions: each is worth failing on alone.
-  if grep -qE '^[[:space:]]*shell:[[:space:]]*bash' <<< "${JOB}"; then
-    echo "  PASS: [test-backend] ${WF} declares shell: bash on the job's steps"
+  # 3 — the exit-code integrity pair, SCOPED TO THE MAVEN STEP ITSELF (IN-05). An unscoped
+  # `grep <<< "${JOB}"` can be satisfied by the classifier step's own `shell: bash`, leaving
+  # removing it from the maven step alone undetected.
+  MAVEN_STEP="$(extract_named_step 'Run backend unit + Testcontainers ITs' <<< "${JOB}")"
+
+  if [ -n "${MAVEN_STEP}" ]; then
+    echo "  PASS: [test-backend] non-vacuity floor — the named maven step was actually extracted"
     PASS_COUNT=$((PASS_COUNT + 1))
   else
-    echo "  FAIL: [test-backend] ${WF} test-backend has no 'shell: bash' declaration"
+    echo "  FAIL: [test-backend] non-vacuity floor — extract_named_step found nothing for the maven step"
+    echo "        A broken extractor returning empty would let the two assertions below pass vacuously."
     FAIL_COUNT=$((FAIL_COUNT + 1))
   fi
 
-  if grep -qF 'set -o pipefail' <<< "${JOB}"; then
-    echo "  PASS: [test-backend] ${WF} sets pipefail explicitly before piping maven to tee"
+  if grep -qE '^[[:space:]]*shell:[[:space:]]*bash' <<< "${MAVEN_STEP}"; then
+    echo "  PASS: [test-backend] ${WF} declares shell: bash on the maven step itself, not merely somewhere in the job"
     PASS_COUNT=$((PASS_COUNT + 1))
   else
-    echo "  FAIL: [test-backend] ${WF} does not set pipefail before the tee pipe"
+    echo "  FAIL: [test-backend] ${WF} the maven step itself has no 'shell: bash' declaration"
+    echo "        The classifier step also declares shell: bash; an unscoped check could pass"
+    echo "        vacuously if it, not the maven step, were the only source of that line."
+    FAIL_COUNT=$((FAIL_COUNT + 1))
+  fi
+
+  if grep -qF 'set -o pipefail' <<< "${MAVEN_STEP}"; then
+    echo "  PASS: [test-backend] ${WF} sets pipefail inside the maven step itself"
+    PASS_COUNT=$((PASS_COUNT + 1))
+  else
+    echo "  FAIL: [test-backend] ${WF} does not set pipefail inside the maven step"
     echo "        Without it the step reports tee's exit code and a FAILED BUILD DEPLOYS. This repo"
     echo "        has had an exit code laundered by a pipe twice; do not remove this line."
     FAIL_COUNT=$((FAIL_COUNT + 1))

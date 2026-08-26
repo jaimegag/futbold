@@ -6,6 +6,8 @@ on:
 jobs:
   test-backend:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     defaults:
       run:
         working-directory: backend
@@ -26,6 +28,10 @@ jobs:
         # scripts/__tests__/failsafe-binding.test.sh and obvious to a human reader.
         run: |
           set -o pipefail
+          # No test-skipping flag (skipITs, skipTests, maven.test.skip, failIfNoSpecifiedTests) may
+          # be appended to this command: any one of them makes Failsafe report skipped tests and
+          # BUILD SUCCESS while failIfNoTests never fires, silently un-gating all seven ITs.
+          # scripts/__tests__/failsafe-binding.test.sh fails if one appears.
           mvn --batch-mode verify 2>&1 | tee "${RUNNER_TEMP}/backend-tests.log"
         env:
           SPRING_PROFILES_ACTIVE: it

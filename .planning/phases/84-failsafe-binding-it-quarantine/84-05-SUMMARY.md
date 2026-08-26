@@ -308,6 +308,13 @@ None - no external service configuration required.
 - The `db-migration.integration.test.sh` timeout noted above should be spot-checked in a future
   session (not blocking — unrelated to this plan's scope).
 
+## Self-Check: PASSED
+
+All 5 key-files (`scripts/__tests__/failsafe-binding.test.sh`, `backend/pom.xml`,
+`.github/workflows/ci-cloudrun.yml`, `.github/workflows/ci-railway.yml`,
+`scripts/__tests__/README.md`) confirmed present on disk. All 3 task commits
+(`116d6f8`, `f0d8c08`, `acac4a0`) confirmed present in `git log --oneline --all`.
+
 ---
 *Phase: 84-failsafe-binding-it-quarantine*
 *Completed: 2026-08-26*

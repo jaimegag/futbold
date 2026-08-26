@@ -41,9 +41,17 @@ echo
 assert_file_exists "[subject] the real classifier script exists at its repo path" "${SUBJECT}"
 
 # run_subject <fixture> -> sets OUT and RC; never pipes the subject (exit code must be the subject's)
+#
+# Invokes the subject with a plain `bash`, matching every other suite in this directory
+# (seed-demo.test.sh, db-import-local.test.sh, deploy-cloudrun-resolution.test.sh,
+# ci-verify-backend-origin.test.sh, csv-cleanup.test.sh). The previous form fell back to the
+# developer's LOGIN shell via the SHELL environment variable when unset, not the interpreter
+# running the suite -- on a box whose login shell is zsh a `#!/usr/bin/env bash` subject was
+# silently run under zsh locally while a GitHub runner ran it under bash, exercising two
+# different interpreters for the same claim (WR-04).
 run_subject() {
   set +e
-  OUT="$("${SHELL:-bash}" "${SUBJECT}" "$1" 2>&1)"
+  OUT="$(bash "${SUBJECT}" "$1" 2>&1)"
   RC=$?
   set -e
 }
@@ -143,9 +151,10 @@ fi
 
 # no-argument form must also fail closed
 set +e
-NOARG_OUT="$("${SHELL:-bash}" "${SUBJECT}" 2>&1)"; NOARG_RC=$?
+NOARG_OUT="$(bash "${SUBJECT}" 2>&1)"; NOARG_RC=$?
 set -e
 assert_eq "[f6] invoked with no argument at all, exits non-zero (2)" "2" "${NOARG_RC}"
+assert_contains "[f6] the no-argument form prints a usage line" "usage:" "${NOARG_OUT}"
 
 # ── Bounded evidence: a log with many matches must not be reproduced wholesale ──────────────────
 { for i in $(seq 1 60); do
@@ -162,6 +171,39 @@ else
   echo "  FAIL: [bounded] evidence excerpt reproduced ${EVIDENCE_LINES} lines — it must stay bounded"
   FAIL_COUNT=$((FAIL_COUNT + 1))
 fi
+echo
+
+# ── Fixture 8 — an application HTTP 500 alongside a real assertion failure (WR-03) ───────────────
+# The backend itself throws INTERNAL_SERVER_ERROR in five places (R2StorageService.java,
+# LocalStorageService.java, PlayerService.java). A bare "Status 500" token in ordinary application
+# prose is NOT docker-java evidence -- this is the review's exact reproduction of the misrouting.
+cat > "${WORK}/f8-http500-assertion.log" <<'FIX'
+Status 500 returned by GlobalExceptionHandler
+[ERROR] Tests run: 4, Failures: 1, Errors: 0
+org.opentest4j.AssertionFailedError
+FIX
+run_subject "${WORK}/f8-http500-assertion.log"
+assert_contains "[f8] an application HTTP 500 alongside a real assertion failure classified TEST FAILURE, not infrastructure" \
+  "CLASSIFICATION: TEST FAILURE —" "${OUT}"
+assert_eq "[f8] exits 0" "0" "${RC}"
+
+# ── Fixture 9 — an evidence line beginning with a GitHub Actions workflow-command marker (IN-04) ─
+# Up to five matched log lines are echoed verbatim into the runner's step log. A line beginning
+# with "::" would otherwise be interpreted as a workflow command rather than displayed.
+cat > "${WORK}/f9-workflow-command.log" <<'FIX'
+::error::org.testcontainers.containers.ContainerLaunchException: Container startup failed for image postgres:16
+[INFO] BUILD FAILURE
+FIX
+run_subject "${WORK}/f9-workflow-command.log"
+if printf '%s\n' "${OUT}" | grep -qE '^[[:space:]]*::error::'; then
+  echo "  FAIL: [f9] an evidence line carrying a workflow-command marker is rendered inert in step output"
+  FAIL_COUNT=$((FAIL_COUNT + 1))
+else
+  echo "  PASS: [f9] an evidence line carrying a workflow-command marker is rendered inert in step output"
+  PASS_COUNT=$((PASS_COUNT + 1))
+fi
+assert_contains "[f9] the sanitised evidence line still carries its substantive text" \
+  "ContainerLaunchException: Container startup failed for image postgres:16" "${OUT}"
 echo
 
 print_results

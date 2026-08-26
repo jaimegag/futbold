@@ -45,7 +45,15 @@ fi
 # ── Signature families ────────────────────────────────────────────────────────
 # INFRASTRUCTURE: the container layer never came up. Patterns are the two shapes measured on
 # 2026-08-24 plus close relatives, not invented strings.
-readonly INFRA_PATTERN='ContainerLaunchException|Could not start container|Container startup failed|Timed out waiting for container port|RyukResourceReaper|testcontainers/ryuk|InternalServerErrorException|Status 500|Could not find a valid Docker environment|DockerClientProviderStrategy'
+#
+# The bare `InternalServerErrorException` and bare `Status 500` alternatives were DELETED here
+# (WR-03). The backend itself throws INTERNAL_SERVER_ERROR in five places (R2StorageService.java,
+# LocalStorageService.java, PlayerService.java), so a genuine assertion failure whose log happens
+# to mention "Status 500" was misrouted to "re-run" -- a defect a re-run will never fix. The
+# replacement anchors the token to the docker-java context it was actually measured in: the
+# colon-qualified form the f1 fixture itself carries, plus the docker-java exception package
+# prefix as its own alternative. See 84-REVIEW.md § WR-03 for the reproduction.
+readonly INFRA_PATTERN='ContainerLaunchException|Could not start container|Container startup failed|Timed out waiting for container port|RyukResourceReaper|testcontainers/ryuk|dockerjava\.api\.exception|InternalServerErrorException: Status 500|Could not find a valid Docker environment|DockerClientProviderStrategy'
 
 # ASSERTION: the tests ran and something under test was wrong.
 # The `Tests run:.*Errors: [1-9]` alternative was DELETED here (WR-02). Every real Failsafe run —
@@ -59,6 +67,20 @@ readonly ASSERT_PATTERN='Tests run:.*Failures: [1-9]|AssertionError|org\.opentes
 
 INFRA_HITS="$(grep -cE "${INFRA_PATTERN}" "${LOG_PATH}" || true)"
 ASSERT_HITS="$(grep -cE "${ASSERT_PATTERN}" "${LOG_PATH}" || true)"
+
+# sanitise_evidence (IN-04): a line copied verbatim out of the maven log can begin with a
+# GitHub Actions workflow-command marker (`::error::`, `::add-mask::`, ...). Echoed unmodified
+# into a step's stdout, the runner interprets that leading `::` as a command rather than
+# displaying it. Neutralise only the LEADING marker -- a workflow command is only recognised at
+# the start of a line -- by inserting a space between the two colons; the substantive text after
+# the marker is left untouched, and the caller's `head -5` bound and four-space indent are
+# unaffected (this function sits upstream of both, changing only how a line renders).
+sanitise_evidence() {
+  sed -E 's/^([[:space:]]*)::/\1: :/'
+}
+# The GITHUB_STEP_SUMMARY mirror below does NOT need the same treatment: it emits only the
+# verdict string and two integer counts, never a raw log line, so there is no evidence excerpt
+# there to sanitise.
 
 # ── Verdict ───────────────────────────────────────────────────────────────────
 # MIXED reports infrastructure FIRST: a dead daemon cascades into every class, so its assertion-
@@ -84,7 +106,7 @@ emit() {
 
   if [ "${INFRA_HITS}" -gt 0 ]; then
     echo "  --- infrastructure evidence (first 5) ---"
-    grep -E "${INFRA_PATTERN}" "${LOG_PATH}" | head -5 | sed 's/^/    /' || true
+    grep -E "${INFRA_PATTERN}" "${LOG_PATH}" | head -5 | sanitise_evidence | sed 's/^/    /' || true
     echo ""
     echo "  This is the measured flakiness from 84-CONTEXT.md, not a broken test."
     echo "  Per D-04: re-run. Do NOT quarantine an IT for a container-startup failure."
@@ -93,7 +115,7 @@ emit() {
 
   if [ "${ASSERT_HITS}" -gt 0 ]; then
     echo "  --- assertion evidence (first 5) ---"
-    grep -E "${ASSERT_PATTERN}" "${LOG_PATH}" | head -5 | sed 's/^/    /' || true
+    grep -E "${ASSERT_PATTERN}" "${LOG_PATH}" | head -5 | sanitise_evidence | sed 's/^/    /' || true
     echo ""
     echo "  A real test failed. Fix the code or the test; a re-run will not help."
     echo ""

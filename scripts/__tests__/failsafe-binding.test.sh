@@ -11,7 +11,7 @@ set -euo pipefail
 # `**/*TestCase.java`) never match `*IT.java`. Seven Testcontainers ITs had therefore never gated a
 # deploy, while the CI step was *named* "Run backend unit + Testcontainers ITs", which is exactly
 # what made it hard to see. Full history:
-#   .planning/todos/pending/2026-08-17-no-failsafe-binding-its-never-run-in-ci.md
+#   .planning/todos/completed/2026-08-17-no-failsafe-binding-its-never-run-in-ci.md
 #
 # 84-01 closed the runtime hole and proved it with an injected failure. This suite is the static
 # layer: it fails loudly if anyone deletes, weakens, or silently unbinds that fix.
@@ -198,6 +198,27 @@ fi
 FS_VERSION_COUNT="$(printf '%s' "${FS_BLOCK}" | grep -c '<version>' || true)"
 assert_eq "[binding] no literal <version> inside the Failsafe plugin element (the parent's pluginManagement pin stays the only source)" \
   "0" "${FS_VERSION_COUNT}"
+
+# WR-01 divergence guard: the local <execution id="integration-tests"> is a DELIBERATE duplicate
+# of the parent's inherited default execution, kept as insurance (see the pom comment). It stays
+# harmless only while Surefire's config-checksum dedup keeps both executions' effective config
+# identical — which holds only as long as NEITHER execution carries its own <configuration>. The
+# plugin-level <configuration> (failIfNoTests, classesDirectory) is fine and expected; it sits
+# BEFORE <executions> in FS_BLOCK, so this only counts configuration AFTER that point.
+FS_EXECUTIONS_REGION="$(awk '/<executions>/{f=1} f{print}' <<< "${FS_BLOCK}")"
+FS_EXEC_CONFIG_COUNT="$(grep -cF -- '<configuration>' <<< "${FS_EXECUTIONS_REGION}" || true)"
+if [ "${FS_EXEC_CONFIG_COUNT}" = "0" ]; then
+  echo "  PASS: [binding] no execution-level <configuration> inside the Failsafe plugin element"
+  PASS_COUNT=$((PASS_COUNT + 1))
+else
+  echo "  FAIL: [binding] an execution-level <configuration> exists inside the Failsafe plugin element"
+  echo "        The duplicate <execution id=\"integration-tests\"> is deliberate and inert ONLY while"
+  echo "        both executions' effective config matches by checksum. An execution-level"
+  echo "        <configuration> breaks that dedup, and the full seven-container Testcontainers suite"
+  echo "        runs TWICE — roughly +140s on CI and doubled exposure to the D-05/D-06"
+  echo "        container-startup flakiness."
+  FAIL_COUNT=$((FAIL_COUNT + 1))
+fi
 echo
 
 # ── CI invocation (8-11) ──────────────────────────────────────────────────────────────────────
@@ -435,7 +456,7 @@ if [ "${FAIL_COUNT}" -gt 0 ]; then
   echo
   echo "The Failsafe binding is what makes the seven Testcontainers ITs gate a deploy."
   echo "A failure here means that gate is weakened or gone — see"
-  echo ".planning/todos/pending/2026-08-17-no-failsafe-binding-its-never-run-in-ci.md"
+  echo ".planning/todos/completed/2026-08-17-no-failsafe-binding-its-never-run-in-ci.md"
   exit 1
 fi
 echo "=== FAILSAFE-BINDING PASSED ==="

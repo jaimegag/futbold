@@ -5,16 +5,16 @@ milestone_name: Test Gate Integrity & Debt Paydown
 current_phase: 84
 current_phase_name: Failsafe Binding & IT Quarantine
 status: executing
-stopped_at: Completed 84-07-PLAN.md — D-06 classifier reachability/discrimination proofs closed (WR-02/WR-03/WR-04/IN-02/IN-03/IN-04), suite 16->21 assertions
-last_updated: "2026-08-26T14:12:48.487Z"
+stopped_at: Completed 84-08-PLAN.md — CLAUDE.md § Testing & Verification rewritten against recorded evidence, final gate sweep green (49/21/52/6), gap-closure ledger complete; ROADMAP Criterion 2 / REQUIREMENTS TEST-07/08/09 deliberately left unchanged for /gsd-verify-work re-verification
+last_updated: "2026-08-26T14:19:39.739Z"
 last_activity: 2026-08-26
 last_activity_desc: Phase 84 execution started
-state_head: 225b824257d9d8f371c2e3f54df2810f52fb6614
+state_head: 2cbfc2ed1455cc14e9c769e9bdf1d12b80ecbb3f
 progress:
   total_phases: 4
   completed_phases: 0
   total_plans: 8
-  completed_plans: 7
+  completed_plans: 8
   percent: 0
 ---
 
@@ -32,7 +32,7 @@ See: .planning/PROJECT.md (updated 2026-08-22 after v4.2 milestone close)
 ## Current Position
 
 Phase: 84 (Failsafe Binding & IT Quarantine) — GAP CLOSURE PLANNED
-Plan: 7 of 8
+Plan: 8 of 8
 Total Plans in Phase: 8
 Status: Ready to execute
 Last activity: 2026-08-26 — Phase 84 verification found gaps (TEST-08 falsified: two reproduced guard bypasses); plans 84-05..84-08 created to close them. Run `/gsd-execute-phase 84 --gaps-only`.
@@ -171,8 +171,8 @@ REQUIREMENTS.md → Out of Scope):**
 
 ## Session Continuity
 
-Last session: 2026-08-26T14:12:48.472Z
-Stopped at: Completed 84-07-PLAN.md — D-06 classifier reachability/discrimination proofs closed (WR-02/WR-03/WR-04/IN-02/IN-03/IN-04), suite 16->21 assertions
+Last session: 2026-08-26T14:19:39.685Z
+Stopped at: Completed 84-08-PLAN.md — CLAUDE.md § Testing & Verification rewritten against recorded evidence, final gate sweep green (49/21/52/6), gap-closure ledger complete; ROADMAP Criterion 2 / REQUIREMENTS TEST-07/08/09 deliberately left unchanged for /gsd-verify-work re-verification
 Resume file: None
 
 ## Operator Next Steps
@@ -213,6 +213,7 @@ Resume file: None
 | Phase 84 P05 | ~25min | 3 tasks | 5 files |
 | Phase 84 P06 | ~20min | 2 tasks | 2 files |
 | Phase 84 P07 | ~15min | 3 tasks | 3 files |
+| Phase 84 P08 | ~15min | 2 tasks | 1 files |
 
 ## Decisions
 
@@ -254,6 +255,7 @@ Resume file: None
 - [Phase 84]: 84-06: ledger_offenders() extracted so the D-03 quarantine ledger's live check and a mktemp-scoped synthetic fixture harness share the exact enforcement path; both discrimination directions (stub-always-0, stub-always-1) proven and reverted — Discharges 84-VERIFICATION.md's only behavior_unverified item (IN-01) with an automated, repeatable proof instead of a manual one-off repro
 - [Phase 84]: 84-07: Adopted 84-REVIEW.md's suggested INFRA_PATTERN/ASSERT_PATTERN replacement text largely verbatim for WR-02/WR-03, but only after independently verifying each against a real fixture run rather than trusting it by citation, since the review's own CR-01 fix code (closed in 84-05) was already proven broken once this phase.
 - [Phase 84]: 84-07: sanitise_evidence() neutralises only the LEADING '::' marker (anchored to line start after optional whitespace), not every '::' occurrence in a line, since GitHub Actions only recognises a workflow command at the start of a line.
+- [Phase 84]: 84-08: Enumerated-shapes list scoped to the five mutations 84-05/84-06 actually proved (excludes bookkeeping-only findings WR-05/WR-06/WR-07); Task 2 sweep ran no maven and dispatched no workflow since this set changed no maven behavior and Criteria 1/3/4 already hold on Railway run 32923081416
 
 ## Deferred Items — Acknowledged at Milestone Close
 

@@ -51,11 +51,46 @@ readonly IT_ROOT="backend/src/test"
 # this suite asserts ON that string, it never executes a build (see the header constraint).
 readonly VERIFY_CMD='mvn --batch-mode verify'
 
-# extract_failsafe_block — the Failsafe <plugin> element only. Assertions about the plugin must be
-# scoped to it: backend/pom.xml legitimately contains other <version> elements, so a whole-file
-# grep for <version> would be meaningless (assertion 7).
+# strip_xml_comments — emits a file's content with every XML comment block removed. A line
+# opening a comment (containing <!--) starts suppression; the line carrying the closing marker
+# (-->) ends it; both are dropped, as is everything between. This exists because prose inside a
+# comment must never be able to satisfy or defeat a structural match — the exact way
+# 84-REVIEW.md's own CR-01 fix code broke: its unanchored /<pluginManagement>/ match hit a comment
+# reading "...via <pluginManagement>." and suppressed everything after it, including the real
+# Failsafe element.
+strip_xml_comments() {
+  awk '
+    /<!--/ && /-->/ { next }
+    /<!--/          { incomment = 1; next }
+    incomment && /-->/ { incomment = 0; next }
+    incomment       { next }
+    { print }
+  ' "$1"
+}
+
+# extract_build_plugins — the <build> region of backend/pom.xml, comment-stripped, with any
+# <pluginManagement> sub-region excluded. Boundary tags are matched as WHOLE ELEMENT LINES
+# (optional leading whitespace, the tag, optional trailing whitespace, end of line) — never as
+# unanchored substrings, which is exactly what broke 84-REVIEW.md's own attempt at this function.
+# A Failsafe element that lives under <pluginManagement> pins a version and binds NOTHING to the
+# build lifecycle — that is the original 2026-08-17 defect's exact shape.
+extract_build_plugins() {
+  strip_xml_comments "${POM}" | awk '
+    inbuild && /^[[:space:]]*<\/build>[[:space:]]*$/ { exit }
+    /^[[:space:]]*<build>[[:space:]]*$/ { inbuild = 1; next }
+    inbuild && /^[[:space:]]*<pluginManagement>[[:space:]]*$/ { inpm = 1; next }
+    inbuild && /^[[:space:]]*<\/pluginManagement>[[:space:]]*$/ { inpm = 0; next }
+    inbuild && !inpm { print }
+  '
+}
+
+# extract_failsafe_block — the Failsafe <plugin> element only, read from a STRING on stdin (the
+# caller passes the comment-stripped, pluginManagement-excluded ${BUILD_PLUGINS} region — never
+# the whole file — so a relocated or pluginManagement-only Failsafe element cannot be found here).
+# Assertions about the plugin must be scoped to it: backend/pom.xml legitimately contains other
+# <version> elements, so a whole-file grep for <version> would be meaningless (assertion 7).
 extract_failsafe_block() {
-  awk '/<artifactId>maven-failsafe-plugin<\/artifactId>/{inblock=1} inblock{print} inblock&&/<\/plugin>/{exit}' "${POM}"
+  awk '/<artifactId>maven-failsafe-plugin<\/artifactId>/{inblock=1} inblock{print} inblock&&/<\/plugin>/{exit}'
 }
 
 # extract_test_backend_job — the `test-backend:` job block of a workflow, up to the next top-level
@@ -77,7 +112,28 @@ FS_DECL_COUNT="$(grep -c '<artifactId>maven-failsafe-plugin</artifactId>' "${POM
 assert_eq "[binding] Failsafe plugin is declared exactly once (a second declaration would make the effective config ambiguous)" \
   "1" "${FS_DECL_COUNT}"
 
-FS_BLOCK="$(extract_failsafe_block)"
+BUILD_PLUGINS="$(extract_build_plugins)"
+
+if [ -n "${BUILD_PLUGINS}" ] && grep -qF -- '<artifactId>spring-boot-maven-plugin</artifactId>' <<< "${BUILD_PLUGINS}"; then
+  echo "  PASS: [binding] non-vacuity floor — the <build><plugins> extraction is non-empty and contains the spring-boot-maven-plugin anchor"
+  PASS_COUNT=$((PASS_COUNT + 1))
+else
+  echo "  FAIL: [binding] non-vacuity floor — the <build><plugins> extraction is empty or missing the spring-boot-maven-plugin anchor"
+  echo "        A broken extractor that silently returned nothing would otherwise let every"
+  echo "        assertion below read a corrupted or relocated pom as clean."
+  FAIL_COUNT=$((FAIL_COUNT + 1))
+fi
+
+if grep -qF -- '<artifactId>maven-failsafe-plugin</artifactId>' <<< "${BUILD_PLUGINS}"; then
+  echo "  PASS: [binding] Failsafe is declared under <build><plugins> (lifecycle-bound), not <pluginManagement>"
+  PASS_COUNT=$((PASS_COUNT + 1))
+else
+  echo "  FAIL: [binding] Failsafe is NOT under <build><plugins> — a pluginManagement-only entry"
+  echo "        pins a version and binds NOTHING. This is the original 2026-08-17 defect's exact shape."
+  FAIL_COUNT=$((FAIL_COUNT + 1))
+fi
+
+FS_BLOCK="$(extract_failsafe_block <<< "${BUILD_PLUGINS}")"
 
 if grep -qF -- '<goal>integration-test</goal>' <<< "${FS_BLOCK}"; then
   echo "  PASS: [binding] the integration-test goal is bound"

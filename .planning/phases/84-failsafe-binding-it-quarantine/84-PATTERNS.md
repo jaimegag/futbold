@@ -1,5 +1,23 @@
 # Phase 84: Failsafe Binding & IT Quarantine (Gap Closure) - Pattern Map
 
+> **⚠ CORRECTION (2026-08-26, added after execution) — do not follow this file's CR-01 advice.**
+>
+> This map states that `84-REVIEW.md`'s CR-01 fix code is "already correct and tested against the
+> live pom — copy verbatim." **That is false and was proven so twice** (by the planner, then
+> independently by the plan-checker). The review's unanchored `/<pluginManagement>/` awk, run
+> against the *correct* `backend/pom.xml`, extracts 22 lines containing zero Failsafe declarations,
+> because `backend/pom.xml:162` is prose inside an XML comment. Copying it verbatim would have made
+> the guard false-RED on a healthy pom. It was replaced in 84-05, not copied.
+>
+> Likewise this file's premise that WR-01's `<execution>` deletion must be sequenced with the CR-01
+> fix is moot: WR-01's deletion was **overturned** (it would rest the whole IT binding on a `~/.m2`
+> parent POM no repo-side guard can see). Nothing was deleted.
+>
+> **Superseded overall by D-08** (`84-CONTEXT.md`): the guard is moving off line/regex matching
+> onto real XML/YAML parsers, so the "structural scoping via awk/grep idioms" this map recommends
+> is no longer the target design. Treat the analog inventory below as historical.
+
+
 **Mapped:** 2026-08-25
 **Files analyzed:** 4 (all modified, none new)
 **Analogs found:** 4 / 4

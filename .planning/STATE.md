@@ -5,16 +5,16 @@ milestone_name: Test Gate Integrity & Debt Paydown
 current_phase: 84
 current_phase_name: Failsafe Binding & IT Quarantine
 status: executing
-stopped_at: Completed 84-05-PLAN.md — CR-01/CR-02/IN-05/WR-01 bypasses closed, all mutation-proven; guard grew 33->42 assertions
-last_updated: "2026-08-26T13:50:40.910Z"
+stopped_at: Completed 84-06-PLAN.md — D-03 ledger fixture-proven (IN-01 discharged), suite 42->49 assertions
+last_updated: "2026-08-26T14:00:36.521Z"
 last_activity: 2026-08-26
 last_activity_desc: Phase 84 execution started
-state_head: 80a7571036f82cbf278b9b490ec2366356d6c635
+state_head: a9191554e0ce9b58361c010920b2bf7dfca7434b
 progress:
   total_phases: 4
   completed_phases: 0
   total_plans: 8
-  completed_plans: 5
+  completed_plans: 6
   percent: 0
 ---
 
@@ -32,7 +32,7 @@ See: .planning/PROJECT.md (updated 2026-08-22 after v4.2 milestone close)
 ## Current Position
 
 Phase: 84 (Failsafe Binding & IT Quarantine) — GAP CLOSURE PLANNED
-Plan: 5 of 8
+Plan: 6 of 8
 Total Plans in Phase: 8
 Status: Ready to execute
 Last activity: 2026-08-26 — Phase 84 verification found gaps (TEST-08 falsified: two reproduced guard bypasses); plans 84-05..84-08 created to close them. Run `/gsd-execute-phase 84 --gaps-only`.
@@ -171,8 +171,8 @@ REQUIREMENTS.md → Out of Scope):**
 
 ## Session Continuity
 
-Last session: 2026-08-26T13:50:40.894Z
-Stopped at: Completed 84-05-PLAN.md — CR-01/CR-02/IN-05/WR-01 bypasses closed, all mutation-proven; guard grew 33->42 assertions
+Last session: 2026-08-26T14:00:36.505Z
+Stopped at: Completed 84-06-PLAN.md — D-03 ledger fixture-proven (IN-01 discharged), suite 42->49 assertions
 Resume file: None
 
 ## Operator Next Steps
@@ -211,6 +211,7 @@ Resume file: None
 | Phase 83 P03 | 15min | 3 tasks | 3 files |
 | Phase 84 P04 | 32min | 3 tasks | 6 files |
 | Phase 84 P05 | ~25min | 3 tasks | 5 files |
+| Phase 84 P06 | ~20min | 2 tasks | 2 files |
 
 ## Decisions
 
@@ -249,6 +250,7 @@ Resume file: None
 - [Phase 84]: 84-04: D-01 threshold set at +180s delta on test-backend job wall clock; observed +78s (30s->108s) is well under it, refactor not justified — Cold-CI measurement only, per D-02; re-check if a future IT addition pushes the delta near 180s
 - [Phase 84]: 84-05: Rejected 84-REVIEW.md's CR-01 fix code (unanchored /<pluginManagement>/ match broke on a comment); wrote strip_xml_comments()+extract_build_plugins() with whole-line anchoring instead
 - [Phase 84]: 84-05: Overturned WR-01's recommendation to delete the redundant local Failsafe execution; kept it as deliberate insurance and guarded the real hazard (execution-level <configuration> breaking Surefire's dedup) instead
+- [Phase 84]: 84-06: ledger_offenders() extracted so the D-03 quarantine ledger's live check and a mktemp-scoped synthetic fixture harness share the exact enforcement path; both discrimination directions (stub-always-0, stub-always-1) proven and reverted — Discharges 84-VERIFICATION.md's only behavior_unverified item (IN-01) with an automated, repeatable proof instead of a manual one-off repro
 
 ## Deferred Items — Acknowledged at Milestone Close
 

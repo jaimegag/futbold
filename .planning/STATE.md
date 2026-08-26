@@ -5,16 +5,16 @@ milestone_name: Test Gate Integrity & Debt Paydown
 current_phase: 84
 current_phase_name: Failsafe Binding & IT Quarantine
 status: executing
-stopped_at: Completed 84-04-PLAN.md — Railway CI/CD cold run 32923081416 green, D-01/D-02 measured, CLAUDE.md and todo reset to post-fix reality
-last_updated: "2026-08-26T03:43:51.905Z"
-last_activity: 2026-08-25
+stopped_at: Completed 84-05-PLAN.md — CR-01/CR-02/IN-05/WR-01 bypasses closed, all mutation-proven; guard grew 33->42 assertions
+last_updated: "2026-08-26T13:50:40.910Z"
+last_activity: 2026-08-26
 last_activity_desc: Phase 84 execution started
-state_head: 068a68217964338998130832f37dadc883447cea
+state_head: 80a7571036f82cbf278b9b490ec2366356d6c635
 progress:
   total_phases: 4
   completed_phases: 0
   total_plans: 8
-  completed_plans: 4
+  completed_plans: 5
   percent: 0
 ---
 
@@ -32,7 +32,7 @@ See: .planning/PROJECT.md (updated 2026-08-22 after v4.2 milestone close)
 ## Current Position
 
 Phase: 84 (Failsafe Binding & IT Quarantine) — GAP CLOSURE PLANNED
-Plan: 4 of 8
+Plan: 5 of 8
 Total Plans in Phase: 8
 Status: Ready to execute
 Last activity: 2026-08-26 — Phase 84 verification found gaps (TEST-08 falsified: two reproduced guard bypasses); plans 84-05..84-08 created to close them. Run `/gsd-execute-phase 84 --gaps-only`.
@@ -171,8 +171,8 @@ REQUIREMENTS.md → Out of Scope):**
 
 ## Session Continuity
 
-Last session: 2026-08-26T02:48:16.278Z
-Stopped at: Completed 84-04-PLAN.md — Railway CI/CD cold run 32923081416 green, D-01/D-02 measured, CLAUDE.md and todo reset to post-fix reality
+Last session: 2026-08-26T13:50:40.894Z
+Stopped at: Completed 84-05-PLAN.md — CR-01/CR-02/IN-05/WR-01 bypasses closed, all mutation-proven; guard grew 33->42 assertions
 Resume file: None
 
 ## Operator Next Steps
@@ -210,6 +210,7 @@ Resume file: None
 | Phase 83 P02 | ~10min | 3 tasks | 5 files |
 | Phase 83 P03 | 15min | 3 tasks | 3 files |
 | Phase 84 P04 | 32min | 3 tasks | 6 files |
+| Phase 84 P05 | ~25min | 3 tasks | 5 files |
 
 ## Decisions
 
@@ -246,6 +247,8 @@ Resume file: None
 - [Phase ?]: 83-03: todo kept in pending/ — defect 2's re-test obligation only becomes actionable at the v4.2-close between-milestones window
 - [Phase 84]: 84-04: Operator approved Railway CI/CD dispatch only (not Cloud Run) for the live cold-runner proof; run 32923081416 green end-to-end — Smaller blast radius for a real production deploy; both test-backend job blocks are byte-identical so one cold run evidences both criterion-4 files
 - [Phase 84]: 84-04: D-01 threshold set at +180s delta on test-backend job wall clock; observed +78s (30s->108s) is well under it, refactor not justified — Cold-CI measurement only, per D-02; re-check if a future IT addition pushes the delta near 180s
+- [Phase 84]: 84-05: Rejected 84-REVIEW.md's CR-01 fix code (unanchored /<pluginManagement>/ match broke on a comment); wrote strip_xml_comments()+extract_build_plugins() with whole-line anchoring instead
+- [Phase 84]: 84-05: Overturned WR-01's recommendation to delete the redundant local Failsafe execution; kept it as deliberate insurance and guarded the real hazard (execution-level <configuration> breaking Surefire's dedup) instead
 
 ## Deferred Items — Acknowledged at Milestone Close
 

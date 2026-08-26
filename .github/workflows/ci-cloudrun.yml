@@ -18,9 +18,30 @@ jobs:
           distribution: 'temurin'
           cache: maven
       - name: Run backend unit + Testcontainers ITs
-        run: mvn --batch-mode verify
+        id: backend-tests
+        shell: bash
+        # pipefail is REQUIRED and is deliberately explicit. Piping to tee means the step would
+        # otherwise report tee's exit code, so a FAILED build would deploy. `shell: bash` already
+        # implies -eo pipefail; the explicit line keeps the property greppable by the static pin in
+        # scripts/__tests__/failsafe-binding.test.sh and obvious to a human reader.
+        run: |
+          set -o pipefail
+          mvn --batch-mode verify 2>&1 | tee "${RUNNER_TEMP}/backend-tests.log"
         env:
           SPRING_PROFILES_ACTIVE: it
+          # D-05: ryuk is Testcontainers' resource reaper. GitHub runners are ephemeral — the VM is
+          # discarded after the job, so there is nothing to reap — and ryuk is a MEASURED failure
+          # point here (2026-08-24: Docker Status 500 on ryuk create took all seven ITs down).
+          # Disabled on CI only; local runs keep it, because an interrupted local run does leave
+          # containers behind. This is the single intended divergence between the two environments.
+          TESTCONTAINERS_RYUK_DISABLED: "true"
+      # D-06: report, never retry. A retry could mask a genuine regression; the real problem was
+      # that infrastructure errors were indistinguishable from test failures.
+      - name: Classify backend test failure (infrastructure vs assertion)
+        if: failure() && steps.backend-tests.outcome == 'failure'
+        shell: bash
+        working-directory: ${{ github.workspace }}
+        run: bash scripts/ci-classify-backend-failure.sh "${RUNNER_TEMP}/backend-tests.log"
 
   test-frontend:
     runs-on: ubuntu-latest
@@ -58,6 +79,8 @@ jobs:
         run: bash scripts/__tests__/ci-wiring.test.sh
       - name: Run Failsafe-binding tests
         run: bash scripts/__tests__/failsafe-binding.test.sh
+      - name: Run backend-failure classifier tests
+        run: bash scripts/__tests__/ci-classify-backend-failure.test.sh
       - name: Run confirm-target guard tests
         run: bash scripts/__tests__/confirm-target.test.sh
       - name: Run seed-demo guard tests

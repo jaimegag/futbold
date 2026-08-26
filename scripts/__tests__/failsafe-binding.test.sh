@@ -226,6 +226,97 @@ assert_eq "[its] no disabledWithoutDocker escape hatch in the pom or any IT (a s
   "0" "${SKIP_HATCH}"
 echo
 
+
+# ── test-backend job contract: D-05 (ryuk) and D-06 (no retry, classify instead) ───────────────
+# Every assertion here operates on the EXTRACTED test-backend job block, never on the whole file.
+# ci-wiring.test.sh's [D-13] comment records an unanchored substring match there passing vacuously
+# while the real key had been removed; that mistake is not repeated.
+echo "[test-backend] D-05 / D-06 wiring is pinned against silent drift..."
+
+for WF in "${CI_CLOUDRUN}" "${CI_RAILWAY}"; do
+  JOB="$(extract_test_backend_job "${WF}")"
+
+  # 1 + 2 — D-05: the reaper-disable is IN test-backend, and appears exactly ONCE in the file.
+  # The second assertion is what proves "only there": not job level, not workflow level, not
+  # test-frontend / test-scripts / deploy.
+  if grep -qE 'TESTCONTAINERS_RYUK_DISABLED:[[:space:]]*"?true"?' <<< "${JOB}"; then
+    echo "  PASS: [test-backend] ${WF} disables the Testcontainers reaper in test-backend (D-05)"
+    PASS_COUNT=$((PASS_COUNT + 1))
+  else
+    echo "  FAIL: [test-backend] ${WF} does not set TESTCONTAINERS_RYUK_DISABLED in test-backend"
+    echo "        D-05: ryuk is a measured failure point on CI (Docker 500 on create took all seven"
+    echo "        ITs down on 2026-08-24) and runners are ephemeral, so there is nothing to reap."
+    FAIL_COUNT=$((FAIL_COUNT + 1))
+  fi
+
+  RYUK_FILE_TOTAL="$(grep -c 'TESTCONTAINERS_RYUK_DISABLED' "${WF}" || true)"
+  assert_eq "[test-backend] ${WF} sets the reaper-disable exactly once in the whole file (D-05: only there, never job- or workflow-level)" \
+    "1" "${RYUK_FILE_TOTAL}"
+
+  # 3 — the exit-code integrity pair. Piping maven to tee means the step would otherwise report
+  # tee's status, so a FAILED build would deploy. Two assertions: each is worth failing on alone.
+  if grep -qE '^[[:space:]]*shell:[[:space:]]*bash' <<< "${JOB}"; then
+    echo "  PASS: [test-backend] ${WF} declares shell: bash on the job's steps"
+    PASS_COUNT=$((PASS_COUNT + 1))
+  else
+    echo "  FAIL: [test-backend] ${WF} test-backend has no 'shell: bash' declaration"
+    FAIL_COUNT=$((FAIL_COUNT + 1))
+  fi
+
+  if grep -qF 'set -o pipefail' <<< "${JOB}"; then
+    echo "  PASS: [test-backend] ${WF} sets pipefail explicitly before piping maven to tee"
+    PASS_COUNT=$((PASS_COUNT + 1))
+  else
+    echo "  FAIL: [test-backend] ${WF} does not set pipefail before the tee pipe"
+    echo "        Without it the step reports tee's exit code and a FAILED BUILD DEPLOYS. This repo"
+    echo "        has had an exit code laundered by a pipe twice; do not remove this line."
+    FAIL_COUNT=$((FAIL_COUNT + 1))
+  fi
+
+  # 5 + 6 — D-06: the classifier is wired by exact path, guarded by failure(), and ordered AFTER
+  # the maven step (a classifier running first would have no log to read). Caller and subject are
+  # pinned together, the [D-13] pattern: a renamed script fails a test, not only a deploy.
+  if grep -qF 'scripts/ci-classify-backend-failure.sh' <<< "${JOB}"; then
+    echo "  PASS: [test-backend] ${WF} invokes the failure classifier by its exact repo path (D-06)"
+    PASS_COUNT=$((PASS_COUNT + 1))
+  else
+    echo "  FAIL: [test-backend] ${WF} does not invoke scripts/ci-classify-backend-failure.sh"
+    FAIL_COUNT=$((FAIL_COUNT + 1))
+  fi
+
+  if grep -qE 'if:[[:space:]]*failure\(\)' <<< "${JOB}"; then
+    echo "  PASS: [test-backend] ${WF} guards the classifier behind a failure condition"
+    PASS_COUNT=$((PASS_COUNT + 1))
+  else
+    echo "  FAIL: [test-backend] ${WF} classifier step is not guarded by failure()"
+    FAIL_COUNT=$((FAIL_COUNT + 1))
+  fi
+
+  MVN_LINE="$(grep -n 'mvn --batch-mode verify' <<< "${JOB}" | head -1 | cut -d: -f1)"
+  CLS_LINE="$(grep -n 'ci-classify-backend-failure.sh' <<< "${JOB}" | head -1 | cut -d: -f1)"
+  if [ -n "${MVN_LINE}" ] && [ -n "${CLS_LINE}" ] && [ "${CLS_LINE}" -gt "${MVN_LINE}" ]; then
+    echo "  PASS: [test-backend] ${WF} orders the classifier AFTER the maven step"
+    PASS_COUNT=$((PASS_COUNT + 1))
+  else
+    echo "  FAIL: [test-backend] ${WF} classifier is not ordered after maven (it would have no log)"
+    FAIL_COUNT=$((FAIL_COUNT + 1))
+  fi
+
+  # 7 — D-06: no retry. DELIBERATE AND DECIDED, not an oversight. A retry can mask a genuine
+  # regression; the problem was never the redness, it was that infra errors looked like test errors.
+  RETRY_HITS="$(grep -cEi 'uses:.*retry|nick-fields/retry|continue-on-error' <<< "${JOB}" || true)"
+  assert_eq "[test-backend] ${WF} attaches NO retry mechanism to the backend test step (D-06 — a retry would mask a real regression)" \
+    "0" "${RETRY_HITS}"
+done
+
+# The classifier subject must exist on disk, not merely be referenced by the workflows.
+assert_file_exists "[test-backend] the classifier script referenced by both workflows exists on disk" \
+  "scripts/ci-classify-backend-failure.sh"
+
+POM_RERUN="$(grep -c 'rerunFailingTestsCount' "${POM}" || true)"
+assert_eq "[test-backend] backend/pom.xml does not configure Failsafe's rerun knob (D-06)" "0" "${POM_RERUN}"
+echo
+
 print_results
 if [ "${FAIL_COUNT}" -gt 0 ]; then
   echo

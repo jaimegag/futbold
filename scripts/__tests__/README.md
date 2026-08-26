@@ -21,7 +21,7 @@ every suite's executable bit, `_helpers.sh` staying non-executable and never
 invoked as its own CI step, step-name parity between the two workflows for the
 same suite, and (D-11) that every suite's filename is documented in this README.
 Does **not** prove a wired suite's own assertions are correct — only that it is
-invoked. **51 assertions.** Run: `bash scripts/__tests__/ci-wiring.test.sh`
+invoked. **52 assertions.** Run: `bash scripts/__tests__/ci-wiring.test.sh`
 
 ### `ci-verify-backend-origin.test.sh`
 
@@ -44,6 +44,7 @@ executed. Deliberately does **not** verify the real `gcloud` command forms or
 those; this suite proves the resolution/comparison logic fails closed.
 **29 assertions.**
 Run: `bash scripts/__tests__/failsafe-binding.test.sh
+bash scripts/__tests__/ci-classify-backend-failure.test.sh
 bash scripts/__tests__/ci-verify-backend-origin.test.sh`
 
 ### `confirm-target.test.sh`
@@ -143,8 +144,30 @@ whether a live IT passes — only that the machinery which would catch a failing
 still wired. 84-01's injected-failure proof covers the runtime half. Keep it that way:
 `ci-wiring.test.sh`'s `[D-14]` re-runs every DB-free suite on each push, so making this
 one invoke maven would add minutes there and make Docker a dependency of a DB-free
-check. **15 assertions.**
+check. It also pins the `test-backend` job contract of both workflows: the D-05
+reaper-disable present in that job and appearing exactly once per file, `shell: bash`
+plus an explicit pipefail before the tee pipe (without which a failed build reports
+tee's exit code and deploys), the D-06 classifier wired by exact path, guarded by
+`failure()` and ordered after maven, and no retry mechanism anywhere. Every one of
+those operates on an extracted job block, never a whole-file substring. **33 assertions.**
 Run: `bash scripts/__tests__/failsafe-binding.test.sh`
+
+### `ci-classify-backend-failure.test.sh`
+
+Behavioural suite for `scripts/ci-classify-backend-failure.sh`, the D-06 reporter
+that tells a reader of a red backend build whether the cause was container
+infrastructure or a real assertion. Invokes the real, unmodified script — never a
+copy — against six fixtures plus a bounded-evidence check: the ryuk/Docker-500 shape
+and the postgres startup-timeout shape (both **measured** on 2026-08-24, not
+invented), a genuine assertion failure, a clean log (must yield UNKNOWN rather than
+manufacture a verdict), both families at once (must report infrastructure first),
+and unreadable/absent input (must fail closed).
+
+**What it deliberately does not prove:** that the pattern set covers every failure
+shape Docker and Testcontainers can produce. It proves the classification logic
+*given* a log — which is why the UNKNOWN verdict exists, and why the live CI
+dispatch in 84-04 is the complementary evidence. **16 assertions.**
+Run: `bash scripts/__tests__/ci-classify-backend-failure.test.sh`
 
 ### `identity-scrub.test.sh`
 
@@ -216,6 +239,8 @@ For the rest, briefly, why each needs nothing:
 - `doc-links.test.sh` reads committed markdown and stats the paths it finds.
 - `failsafe-binding.test.sh` reads `backend/pom.xml`, both workflow files, and the IT
   sources — pure static analysis over committed files, no build and no Docker.
+- `ci-classify-backend-failure.test.sh` builds fixture logs in a `mktemp -d` and runs the
+  real classifier over them — no build, no Docker, no network.
 - `ci-verify-backend-origin.test.sh` replaces `gcloud` with a capture-only,
   mode-driven stub on `PATH`.
 

@@ -93,7 +93,7 @@ was done as a quick task instead. The same audit found TEST-10/11 already satisf
   3. **MET** — all seven ITs ended the phase green in CI, zero quarantined (84-01's ledger, reconfirmed on the cold run above: `Tests run: 62, Failures: 0, Errors: 0, Skipped: 0`). The D-03/D-04 quarantine policy stands for future regressions but was never exercised.
   4. **MET** — both `test-backend` jobs (`ci-cloudrun.yml`, `ci-railway.yml`) are byte-identical (84-03) and Railway's `test-backend` passed end-to-end with Failsafe bound, Docker available, and the reaper disabled (D-05) — 108s cold, +78s over the 30s pre-phase baseline, well under the +180s D-01 refactor threshold. Cloud Run's identical job block was not separately dispatched this phase; the operator judged one cold run sufficient evidence for both byte-identical jobs (84-04-PLAN.md Task 1).
 
-**Plans**: 8/8 plans executed — 84-05..84-08 are gap-closure plans added 2026-08-26 to close Criterion 2
+**Plans**: 13 plans — 84-01..84-08 executed; 84-09..84-13 are a SECOND gap-closure round added 2026-08-26 to close Criterion 2 by implementing D-08 (parse XML/YAML instead of line/regex matching)
 
 Plans:
 **Wave 1**
@@ -127,6 +127,26 @@ Plans:
 **Wave 8** *(blocked on Wave 7 completion)*
 
 - [x] 84-08-PLAN.md — (gap closure) Reconcile CLAUDE.md with what the guard actually delivers — an enumerated evidenced coverage list plus the two boundaries it cannot cover — then a final green sweep across every gate this phase touched
+
+**Wave 9** *(blocked on Wave 8 completion)*
+
+- [ ] 84-09-PLAN.md — (gap closure) Tracer: switch the guard onto a real parser per D-08 — `yq` v4 for both `backend/pom.xml` and the two workflows, hard-failing when absent in either environment — and close the two reproduced bypasses (trailing comment on the `<pluginManagement>` boundary tag; `|| true` / `; exit 0` laundering the exit code)
+
+**Wave 10** *(blocked on Wave 9 completion)*
+
+- [ ] 84-10-PLAN.md — (gap closure) Finish the migration: every remaining pom and workflow rule becomes a parsed-document query, closing WR-01/WR-02/WR-03/IN-01/IN-02/IN-03/IN-04 as consequences, plus a shipped assertion that makes the D-08 rule self-enforcing
+
+**Wave 11** *(blocked on Wave 10 completion)*
+
+- [ ] 84-11-PLAN.md — (gap closure) Regression lock: a 24-entry bypass corpus that must all go RED and an 8-entry healthy corpus that must all stay GREEN, at four count-stable assertions, with the harness proven non-vacuous in both stub directions
+
+**Wave 12** *(blocked on Wave 11 completion)*
+
+- [ ] 84-12-PLAN.md — (gap closure) Make the D-06 classifier's verdict trustworthy on a REAL captured log in both directions (CR-01/WR-05/WR-07), and close the D-03 ledger's blind spot for the fully-qualified `@Disabled` spelling (WR-04)
+
+**Wave 13** *(blocked on Wave 12 completion)*
+
+- [ ] 84-13-PLAN.md — (gap closure) Reconcile CLAUDE.md against recorded evidence, deleting every claim without a mutation proof (WR-06), document the new parser prerequisite, complete the README's runnable block (WR-08), and run the final gate sweep
 
 ### Phase 85: CI Wiring Integrity
 
@@ -175,7 +195,7 @@ Plans:
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 84 — Failsafe Binding & IT Quarantine | 8/8 | In Progress|  |
+| 84 — Failsafe Binding & IT Quarantine | 8/13 | In Progress|  |
 | 85 — CI Wiring Integrity | 0/TBD | Not started | - |
 | 86 — Deploy Path Consistency | 0/TBD | Not started | - |
 | 87 — Frontend Fixes | 0/TBD | Not started | - |

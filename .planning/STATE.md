@@ -5,16 +5,16 @@ milestone_name: Test Gate Integrity & Debt Paydown
 current_phase: 84
 current_phase_name: Failsafe Binding & IT Quarantine
 status: executing
-stopped_at: Completed 84-06-PLAN.md — D-03 ledger fixture-proven (IN-01 discharged), suite 42->49 assertions
-last_updated: "2026-08-26T14:00:36.521Z"
+stopped_at: Completed 84-07-PLAN.md — D-06 classifier reachability/discrimination proofs closed (WR-02/WR-03/WR-04/IN-02/IN-03/IN-04), suite 16->21 assertions
+last_updated: "2026-08-26T14:12:48.487Z"
 last_activity: 2026-08-26
 last_activity_desc: Phase 84 execution started
-state_head: a9191554e0ce9b58361c010920b2bf7dfca7434b
+state_head: 225b824257d9d8f371c2e3f54df2810f52fb6614
 progress:
   total_phases: 4
   completed_phases: 0
   total_plans: 8
-  completed_plans: 6
+  completed_plans: 7
   percent: 0
 ---
 
@@ -32,7 +32,7 @@ See: .planning/PROJECT.md (updated 2026-08-22 after v4.2 milestone close)
 ## Current Position
 
 Phase: 84 (Failsafe Binding & IT Quarantine) — GAP CLOSURE PLANNED
-Plan: 6 of 8
+Plan: 7 of 8
 Total Plans in Phase: 8
 Status: Ready to execute
 Last activity: 2026-08-26 — Phase 84 verification found gaps (TEST-08 falsified: two reproduced guard bypasses); plans 84-05..84-08 created to close them. Run `/gsd-execute-phase 84 --gaps-only`.
@@ -171,8 +171,8 @@ REQUIREMENTS.md → Out of Scope):**
 
 ## Session Continuity
 
-Last session: 2026-08-26T14:00:36.505Z
-Stopped at: Completed 84-06-PLAN.md — D-03 ledger fixture-proven (IN-01 discharged), suite 42->49 assertions
+Last session: 2026-08-26T14:12:48.472Z
+Stopped at: Completed 84-07-PLAN.md — D-06 classifier reachability/discrimination proofs closed (WR-02/WR-03/WR-04/IN-02/IN-03/IN-04), suite 16->21 assertions
 Resume file: None
 
 ## Operator Next Steps
@@ -212,6 +212,7 @@ Resume file: None
 | Phase 84 P04 | 32min | 3 tasks | 6 files |
 | Phase 84 P05 | ~25min | 3 tasks | 5 files |
 | Phase 84 P06 | ~20min | 2 tasks | 2 files |
+| Phase 84 P07 | ~15min | 3 tasks | 3 files |
 
 ## Decisions
 
@@ -251,6 +252,8 @@ Resume file: None
 - [Phase 84]: 84-05: Rejected 84-REVIEW.md's CR-01 fix code (unanchored /<pluginManagement>/ match broke on a comment); wrote strip_xml_comments()+extract_build_plugins() with whole-line anchoring instead
 - [Phase 84]: 84-05: Overturned WR-01's recommendation to delete the redundant local Failsafe execution; kept it as deliberate insurance and guarded the real hazard (execution-level <configuration> breaking Surefire's dedup) instead
 - [Phase 84]: 84-06: ledger_offenders() extracted so the D-03 quarantine ledger's live check and a mktemp-scoped synthetic fixture harness share the exact enforcement path; both discrimination directions (stub-always-0, stub-always-1) proven and reverted — Discharges 84-VERIFICATION.md's only behavior_unverified item (IN-01) with an automated, repeatable proof instead of a manual one-off repro
+- [Phase 84]: 84-07: Adopted 84-REVIEW.md's suggested INFRA_PATTERN/ASSERT_PATTERN replacement text largely verbatim for WR-02/WR-03, but only after independently verifying each against a real fixture run rather than trusting it by citation, since the review's own CR-01 fix code (closed in 84-05) was already proven broken once this phase.
+- [Phase 84]: 84-07: sanitise_evidence() neutralises only the LEADING '::' marker (anchored to line start after optional whitespace), not every '::' occurrence in a line, since GitHub Actions only recognises a workflow command at the start of a line.
 
 ## Deferred Items — Acknowledged at Milestone Close
 

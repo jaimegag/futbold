@@ -360,6 +360,7 @@ For the rest, briefly, why each needs nothing:
 Each suite runs standalone with no arguments:
 
 ```bash
+bash scripts/__tests__/ci-classify-backend-failure.test.sh
 bash scripts/__tests__/ci-verify-backend-origin.test.sh
 bash scripts/__tests__/ci-wiring.test.sh
 bash scripts/__tests__/confirm-target.test.sh
@@ -367,11 +368,14 @@ bash scripts/__tests__/csv-cleanup.test.sh
 bash scripts/__tests__/db-import-local.test.sh
 bash scripts/__tests__/db-migration.integration.test.sh
 bash scripts/__tests__/deploy-cloudrun-resolution.test.sh
+bash scripts/__tests__/doc-links.test.sh
+bash scripts/__tests__/failsafe-binding.test.sh
 bash scripts/__tests__/identity-scrub.test.sh
 bash scripts/__tests__/seed-demo.test.sh
 ```
 
-Docker is required only for `db-migration.integration.test.sh`; every other
+Docker is required only for `db-migration.integration.test.sh`. `failsafe-binding.test.sh`
+additionally requires `yq` and `perl` on `PATH` (see Prerequisites above). Every other
 suite runs with nothing beyond bash and the coreutils already on a developer
 machine or a fresh `actions/checkout@v5` runner.
 

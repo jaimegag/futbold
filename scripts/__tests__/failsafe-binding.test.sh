@@ -81,6 +81,26 @@ require_parser() {
 
 require_parser
 
+# require_perl — hard preflight for the 84-11 bypass/healthy corpus harness below, which derives
+# its fixtures from the live pom/workflow files via a LITERAL (non-regex) substring replace
+# implemented in perl (index()/substr()). Bash's own ${var/pattern/replacement} was measured to
+# take multiple seconds on a pattern containing regex-special characters like `()` and `==` — a
+# glob-engine pathology, not a data-size problem (84-11-SUMMARY.md has the reproduction). No `CI`
+# conditional and no skip branch, matching require_parser()'s own discipline: perl ships on macOS
+# and is preinstalled on ubuntu-latest, so its absence anywhere this suite runs is itself a signal
+# worth failing loudly on, not tolerating.
+require_perl() {
+  if ! command -v perl >/dev/null 2>&1; then
+    echo "FATAL: perl is not on PATH." >&2
+    echo "  The 84-11 bypass/healthy corpus harness below needs it for literal fixture mutation." >&2
+    echo "  It is preinstalled on macOS and on ubuntu-latest; if this ever fails there, install" >&2
+    echo "  it explicitly in a preceding CI step." >&2
+    exit 1
+  fi
+}
+
+require_perl
+
 readonly POM="backend/pom.xml"
 readonly CI_CLOUDRUN=".github/workflows/ci-cloudrun.yml"
 readonly CI_RAILWAY=".github/workflows/ci-railway.yml"
@@ -511,6 +531,238 @@ ledger_offenders() {
   echo "SUMMARY candidates=${candidates} offenders=${offenders}"
 }
 
+# ── 84-11 corpus fixture helpers ──────────────────────────────────────────────────────────────
+# Generic, dependency-free primitives used ONLY by apply_bypass_mutation()/apply_healthy_mutation()
+# below to derive synthetic fixtures from the LIVE pom/workflow files by textual mutation. These
+# never touch ${POM}, ${CI_CLOUDRUN}, or ${CI_RAILWAY} themselves — every call site below passes a
+# path under the corpus's own mktemp directory as both source (a fresh copy) and destination.
+#
+# Deriving fixtures from the live files (rather than committing frozen copies) is deliberate: a
+# committed fixture pom would drift out of sync with the real one and start proving something
+# about a file that no longer exists (see the header comment on CORPUS_FIXTURE_DIR below).
+# Mutating them TEXTUALLY is equally deliberate — the whole claim under test is that text-level
+# tricks no longer fool a parsed verdict, so the fixtures must be written the way a careless edit
+# would actually be written.
+
+# line_containing <file> <substring> — the first full line (whitespace included) containing
+# substring, or empty if none. `|| true` absorbs grep's own "no match" exit code so a missing
+# anchor cannot trip this suite's `set -euo pipefail` and abort mid-run instead of failing an
+# assertion cleanly.
+line_containing() { grep -F -- "$2" "$1" | head -1 || true; }
+
+# indent_of <line> — the line's own leading whitespace, for building a sibling element/line at
+# matching indentation (indentation is cosmetic to both XML and YAML, but keeping fixtures
+# readable during debugging is cheap).
+indent_of() { sed -E 's/^([[:space:]]*).*/\1/' <<< "$1"; }
+
+# emit_range/emit_from/emit_without_range — line-number-addressed slices of a file, the building
+# blocks every block-relocation mutation below is composed from.
+emit_range() { sed -n "$2,$3p" "$1"; }
+emit_from() { sed -n "$2,\$p" "$1"; }
+emit_without_range() {
+  local file="$1" start="$2" end="$3"
+  [ "${start}" -gt 1 ] && emit_range "${file}" 1 $((start - 1))
+  emit_from "${file}" $((end + 1))
+  return 0
+}
+
+# insert_before_pattern <content> <pattern> <insert> — prints content with insert (which may
+# itself be multi-line) placed immediately before the first line matching pattern (an awk
+# extended regex). BSD awk (macOS's `-v`) rejects a raw embedded newline inside a -v assignment
+# ("newline in string"); GNU awk tolerates it. Encoding newlines as a sentinel before crossing the
+# -v boundary and splitting them back out inside the awk program is portable on both.
+insert_before_pattern() {
+  local content="$1" pattern="$2" insert="$3"
+  local insert_enc
+  insert_enc="${insert//$'\n'/@@NL@@}"
+  awk -v pat="${pattern}" -v ins="${insert_enc}" '
+    !done && $0 ~ pat {
+      n = split(ins, parts, "@@NL@@")
+      for (i = 1; i <= n; i++) print parts[i]
+      done = 1
+    }
+    { print }
+  ' <<< "${content}"
+}
+
+# insert_after_line_number <file> <dst> <lineno> <text> — writes file to dst with text inserted
+# as new line(s) immediately after line number lineno.
+insert_after_line_number() {
+  local file="$1" dst="$2" lineno="$3" text="$4"
+  {
+    emit_range "${file}" 1 "${lineno}"
+    printf '%s\n' "${text}"
+    emit_from "${file}" $((lineno + 1))
+  } > "${dst}"
+}
+
+# literal_replace <src> <dst> <old1> <new1> [<old2> <new2> ...] — copies src to dst, then applies
+# each old/new pair as a LITERAL (non-regex) first-occurrence substring replace, in order.
+#
+# Uses perl's index()/substr(), not bash's ${var/pattern/replacement}: the bash form was measured
+# to take multiple seconds on a pattern containing regex-special characters such as `()` and `==`
+# (both appear in this suite's own workflow fixtures) — a glob-engine pathology triggered by the
+# pattern's content, not by file size. perl's index/substr never invokes a regex engine at all,
+# so it is immune to that pathology by construction, and cannot ever apply MORE than the intended
+# first-occurrence replacement the way an unanchored regex substitution could.
+literal_replace() {
+  local src="$1" dst="$2"
+  shift 2
+  cp "${src}" "${dst}"
+  while [ "$#" -ge 2 ]; do
+    OLDSTR="$1" NEWSTR="$2" TARGET="${dst}" perl -e '
+      my $file = $ENV{TARGET};
+      open(my $fh, "<", $file) or die $!;
+      local $/;
+      my $content = <$fh>;
+      close $fh;
+      my $old = $ENV{OLDSTR};
+      my $new = $ENV{NEWSTR};
+      my $idx = index($content, $old);
+      if ($idx >= 0) {
+        substr($content, $idx, length($old), $new);
+      }
+      open(my $out, ">", $file) or die $!;
+      print $out $content;
+      close $out;
+    '
+    shift 2
+  done
+}
+
+# pom_failsafe_bounds <file> — prints "START END" line numbers (1-indexed, inclusive) of the
+# maven-failsafe-plugin <plugin>...</plugin> element, located by finding its artifactId line and
+# walking outward to the nearest enclosing <plugin>/</plugin> tags. Both pom <plugin> elements
+# open with the identical bare text "<plugin>", so this walks from the artifactId line rather
+# than matching that text directly, which would ambiguously match spring-boot-maven-plugin's
+# element instead (the FIRST occurrence in the document).
+pom_failsafe_bounds() {
+  local file="$1"
+  local artifact_line
+  artifact_line="$(grep -n '<artifactId>maven-failsafe-plugin</artifactId>' "${file}" | head -1 | cut -d: -f1 || true)"
+  local start_line end_rel end_line
+  start_line="$(sed -n "1,${artifact_line}p" "${file}" | grep -n '^[[:space:]]*<plugin>[[:space:]]*$' | tail -1 | cut -d: -f1 || true)"
+  end_rel="$(sed -n "${artifact_line},\$p" "${file}" | grep -n '</plugin>' | head -1 | cut -d: -f1 || true)"
+  end_line=$((artifact_line + end_rel - 1))
+  printf '%s %s\n' "${start_line}" "${end_line}"
+}
+
+# wf_step_bounds <file> <step-name> — prints "START END" line numbers (1-indexed, inclusive) of
+# a step block within the test-backend job, located by a literal (index()-style, not regex)
+# match of its `- name: <step-name>` line, bounded by the next `- name:` line or the next
+# 2-space-indented job key (whichever comes first).
+wf_step_bounds() {
+  local file="$1" start_name="$2"
+  awk -v start_name="${start_name}" '
+    BEGIN { in_block = 0; start = 0; end = 0 }
+    {
+      if (!in_block && index($0, "- name: " start_name) > 0) { start = NR; in_block = 1; next }
+      if (in_block && (index($0, "- name: ") > 0 || $0 ~ /^  [A-Za-z0-9_-]+:/)) {
+        end = NR - 1
+        exit
+      }
+    }
+    END {
+      if (in_block && end == 0) end = NR
+      print start, end
+    }
+  ' "${file}"
+}
+
+# apply_bypass_mutation <id> <src> <dst> — copies src (a fresh copy of the live pom or workflow
+# file) to dst, applying the ONE named textual mutation for id. Adding a new spelling means
+# adding one BYPASS_CORPUS array entry (below) and one branch here — no assertion count changes.
+#
+# Every mutation is the SMALLEST edit that produces its named spelling: a mutation that changes
+# more than the thing it is named for makes a red result ambiguous about which rule caught it.
+apply_bypass_mutation() {
+  local id="$1" src="$2" dst="$3"
+  case "${id}" in
+    pom-relocate-bare)
+      local fs_start fs_end fs_block without insert_text result
+      read -r fs_start fs_end < <(pom_failsafe_bounds "${src}")
+      fs_block="$(emit_range "${src}" "${fs_start}" "${fs_end}")"
+      without="$(emit_without_range "${src}" "${fs_start}" "${fs_end}")"
+      insert_text="$(printf '    <pluginManagement>\n      <plugins>\n%s\n      </plugins>\n    </pluginManagement>' "${fs_block}")"
+      result="$(insert_before_pattern "${without}" '</build>' "${insert_text}")"
+      printf '%s\n' "${result}" > "${dst}"
+      ;;
+    pom-relocate-trailing-comment)
+      local fs_start fs_end fs_block without insert_text result
+      read -r fs_start fs_end < <(pom_failsafe_bounds "${src}")
+      fs_block="$(emit_range "${src}" "${fs_start}" "${fs_end}")"
+      without="$(emit_without_range "${src}" "${fs_start}" "${fs_end}")"
+      insert_text="$(printf '    <pluginManagement>\n      <plugins>  <!-- pins -->\n%s\n      </plugins>\n    </pluginManagement>' "${fs_block}")"
+      result="$(insert_before_pattern "${without}" '</build>' "${insert_text}")"
+      printf '%s\n' "${result}" > "${dst}"
+      ;;
+    pom-relocate-multiline-comment)
+      local fs_start fs_end fs_block without insert_text result
+      read -r fs_start fs_end < <(pom_failsafe_bounds "${src}")
+      fs_block="$(emit_range "${src}" "${fs_start}" "${fs_end}")"
+      without="$(emit_without_range "${src}" "${fs_start}" "${fs_end}")"
+      insert_text="$(printf '    <pluginManagement> <!-- start of a\n         multiline comment -->\n      <plugins>\n%s\n      </plugins>\n    </pluginManagement>' "${fs_block}")"
+      result="$(insert_before_pattern "${without}" '</build>' "${insert_text}")"
+      printf '%s\n' "${result}" > "${dst}"
+      ;;
+    pom-exec-configuration-attributed)
+      local old_line indent new_block
+      old_line="$(line_containing "${src}" '<id>integration-tests</id>')"
+      indent="$(indent_of "${old_line}")"
+      new_block="$(printf '%s\n%s<configuration combine.children="append">\n%s  <skip>false</skip>\n%s</configuration>' "${old_line}" "${indent}" "${indent}" "${indent}")"
+      literal_replace "${src}" "${dst}" "${old_line}" "${new_block}"
+      ;;
+    wf-skipITs)
+      local old_line new_line
+      old_line="$(line_containing "${src}" 'mvn --batch-mode verify 2>&1')"
+      new_line="$(sed 's/verify 2>&1/verify -DskipITs 2>\&1/' <<< "${old_line}")"
+      literal_replace "${src}" "${dst}" "${old_line}" "${new_line}"
+      ;;
+    wf-maven-test-skip)
+      local old_line new_line
+      old_line="$(line_containing "${src}" 'mvn --batch-mode verify 2>&1')"
+      new_line="$(sed 's/verify 2>&1/verify -Dmaven.test.skip 2>\&1/' <<< "${old_line}")"
+      literal_replace "${src}" "${dst}" "${old_line}" "${new_line}"
+      ;;
+    wf-or-true)
+      local old_line new_line
+      old_line="$(line_containing "${src}" 'tee "${RUNNER_TEMP}/backend-tests.log"')"
+      new_line="${old_line} || true"
+      literal_replace "${src}" "${dst}" "${old_line}" "${new_line}"
+      ;;
+    wf-semicolon-exit-0)
+      local old_line new_line
+      old_line="$(line_containing "${src}" 'tee "${RUNNER_TEMP}/backend-tests.log"')"
+      new_line="${old_line} ; exit 0"
+      literal_replace "${src}" "${dst}" "${old_line}" "${new_line}"
+      ;;
+    wf-drop-pipefail)
+      local old_line
+      old_line="$(line_containing "${src}" 'set -o pipefail')"
+      literal_replace "${src}" "${dst}" "${old_line}"$'\n' ""
+      ;;
+    *)
+      echo "FATAL: apply_bypass_mutation — unknown bypass id '${id}'" >&2
+      exit 2
+      ;;
+  esac
+}
+
+# apply_healthy_mutation <id> <src> <dst> — same contract as apply_bypass_mutation, for the
+# HEALTHY_CORPUS: every mutation here MUST leave the shipped verdict at zero offenders.
+apply_healthy_mutation() {
+  local id="$1" src="$2" dst="$3"
+  case "${id}" in
+    healthy-baseline)
+      cp "${src}" "${dst}"
+      ;;
+    *)
+      echo "FATAL: apply_healthy_mutation — unknown healthy id '${id}'" >&2
+      exit 2
+      ;;
+  esac
+}
+
 echo "=== failsafe-binding.test.sh ==="
 echo
 
@@ -732,6 +984,158 @@ CASE4_COUNT="$(sed -n 's/^SUMMARY candidates=.*offenders=\([0-9]*\)/\1/p' <<< "$
 assert_eq "[its] D-03 ledger fixture — a todo that exists but does not name the class is still an offender" "1" "${CASE4_COUNT}"
 assert_contains "[its] D-03 ledger fixture — near-miss offender line names NearMissDisabledFixtureIT" \
   "OFFENDER NearMissDisabledFixtureIT" "${CASE4_OUT}"
+echo
+
+# ── 84-11 bypass/healthy spelling corpus (TEST-08's edge set, made an enumerated, executable
+# regression lock) ────────────────────────────────────────────────────────────────────────────
+# Each of the three previous rounds (84-02, 84-05..08, and the review that produced this plan)
+# closed the ONE reproduced grep bypass and left an adjacent spelling open for the next round to
+# find. This corpus is what changes that economics: a named list of spellings run against the
+# SAME pom_binding_offenders()/workflow_gate_offenders() the live check above calls (never a copy
+# of their logic, per the ledger_offenders precedent above) — closing an adjacent spelling is now
+# one BYPASS_CORPUS array entry plus one apply_bypass_mutation() branch, not another round.
+#
+# The healthy corpus is the other half: the first review's OWN fix code went red on a correct
+# pom, so "does not false-RED" needs proving as much as "does not false-GREEN" — a guard that reds
+# on healthy input is its own outage.
+#
+# Emits exactly FOUR assertions below regardless of corpus size (two non-vacuity floors plus two
+# accumulated all-ids-agree assertions) — this suite's own assertion-count-stability rule (see the
+# file header), and required so [D-14]'s re-run of this suite on every push does not go red every
+# time a spelling is added.
+#
+# Fixtures live under their own mktemp -d, chained onto the SAME EXIT trap as the D-03 ledger
+# fixture directory above (a second `trap ... EXIT` would silently REPLACE the first, dropping
+# that cleanup) — never inside the repository working tree, and the live pom/workflow files are
+# read-only inputs to every mutation.
+echo "[corpus] 84-11 bypass/healthy spelling regression lock — TEST-08's edge set as an enumerated, executable corpus over the shipped verdict functions..."
+
+CORPUS_FIXTURE_DIR="$(mktemp -d "${TMPDIR:-/tmp}/gsd-failsafe-corpus-XXXXXX")"
+corpus_fixture_cleanup() { rm -rf "${CORPUS_FIXTURE_DIR}"; }
+trap 'ledger_fixture_cleanup; corpus_fixture_cleanup' EXIT
+
+# BYPASS_CORPUS — every id here MUST produce at least one offender from pom_binding_offenders()/
+# workflow_gate_offenders(). Seeded in 84-11 Task 1 with the nine spellings the planning brief
+# marks mandatory (the plan's own artifacts table) plus every id already RED-proven in 84-09/84-10
+# (a strict subset of the nine here — see 84-11-SUMMARY.md). Task 2 completes the remaining ids.
+BYPASS_CORPUS=(
+  pom-relocate-bare
+  pom-relocate-trailing-comment
+  pom-relocate-multiline-comment
+  pom-exec-configuration-attributed
+  wf-skipITs
+  wf-maven-test-skip
+  wf-or-true
+  wf-semicolon-exit-0
+  wf-drop-pipefail
+)
+
+# HEALTHY_CORPUS — every id here MUST produce ZERO offenders. Seeded in 84-11 Task 1 with the
+# control case only; Task 2 adds the remaining healthy variants.
+HEALTHY_CORPUS=(
+  healthy-baseline
+)
+
+# bypass_subject / healthy_subject — dispatch each id to its parsed-document verdict function and
+# source file. wf-* ids always mutate a copy of ${CI_RAILWAY}: workflow_gate_offenders() is
+# path-parameterized and identical logic applies to both workflow files (proven live above), so
+# any one concrete workflow file suffices to prove the parsed verdict against arbitrary input.
+bypass_subject() {
+  case "$1" in
+    pom-*) echo pom ;;
+    wf-*) echo wf ;;
+  esac
+}
+healthy_subject() {
+  case "$1" in
+    healthy-baseline) echo both ;;
+    healthy-pom-*) echo pom ;;
+    healthy-wf-*) echo wf ;;
+  esac
+}
+
+# Non-vacuity floors: raised in Task 2 once each corpus reaches its full size (24 bypass / 8
+# healthy) to the plan's own stated minimums (18 / 6) — kept at the Task 1 seeded sizes here so
+# this intermediate commit's own run proves non-vacuity at ITS size, not a size that doesn't
+# exist yet.
+BYPASS_NONVACUITY_FLOOR=9
+HEALTHY_NONVACUITY_FLOOR=1
+
+BYPASS_CORPUS_SIZE="${#BYPASS_CORPUS[@]}"
+if [ "${BYPASS_CORPUS_SIZE}" -ge "${BYPASS_NONVACUITY_FLOOR}" ]; then
+  echo "  PASS: [corpus] non-vacuity floor — BYPASS_CORPUS carries ${BYPASS_CORPUS_SIZE} id(s) (floor ${BYPASS_NONVACUITY_FLOOR})"
+  PASS_COUNT=$((PASS_COUNT + 1))
+else
+  echo "  FAIL: [corpus] non-vacuity floor — BYPASS_CORPUS carries only ${BYPASS_CORPUS_SIZE} id(s), below the floor of ${BYPASS_NONVACUITY_FLOOR}"
+  echo "        A corpus that silently emptied would certify nothing while printing PASS — the exact failure class this corpus exists to end."
+  FAIL_COUNT=$((FAIL_COUNT + 1))
+fi
+
+BYPASS_LEAKED=()
+for BID in "${BYPASS_CORPUS[@]}"; do
+  case "$(bypass_subject "${BID}")" in
+    pom) BSRC="${POM}"; BEXT="xml" ;;
+    wf) BSRC="${CI_RAILWAY}"; BEXT="yml" ;;
+  esac
+  BDST="${CORPUS_FIXTURE_DIR}/bypass-${BID}.${BEXT}"
+  apply_bypass_mutation "${BID}" "${BSRC}" "${BDST}"
+  if [ "${BEXT}" = "xml" ]; then
+    BOUT="$(pom_binding_offenders "${BDST}")"
+  else
+    BOUT="$(workflow_gate_offenders "${BDST}")"
+  fi
+  BCOUNT="$(sed -n 's/^SUMMARY offenders=\([0-9]*\)/\1/p' <<< "${BOUT}")"
+  if ! [ "${BCOUNT:-0}" -ge 1 ] 2>/dev/null; then
+    BYPASS_LEAKED+=("${BID}")
+  fi
+done
+BYPASS_LEAKED_LIST="$(IFS=,; echo "${BYPASS_LEAKED[*]:-}")"
+assert_eq "[corpus] every bypass spelling in BYPASS_CORPUS (${BYPASS_CORPUS_SIZE} ids) produces at least one offender from the shipped pom_binding_offenders()/workflow_gate_offenders() — a leaked id would be named here: ${BYPASS_LEAKED_LIST:-none}" \
+  "0" "${#BYPASS_LEAKED[@]}"
+
+HEALTHY_CORPUS_SIZE="${#HEALTHY_CORPUS[@]}"
+if [ "${HEALTHY_CORPUS_SIZE}" -ge "${HEALTHY_NONVACUITY_FLOOR}" ]; then
+  echo "  PASS: [corpus] non-vacuity floor — HEALTHY_CORPUS carries ${HEALTHY_CORPUS_SIZE} id(s) (floor ${HEALTHY_NONVACUITY_FLOOR})"
+  PASS_COUNT=$((PASS_COUNT + 1))
+else
+  echo "  FAIL: [corpus] non-vacuity floor — HEALTHY_CORPUS carries only ${HEALTHY_CORPUS_SIZE} id(s), below the floor of ${HEALTHY_NONVACUITY_FLOOR}"
+  FAIL_COUNT=$((FAIL_COUNT + 1))
+fi
+
+HEALTHY_REDDENED=()
+for HID in "${HEALTHY_CORPUS[@]}"; do
+  case "$(healthy_subject "${HID}")" in
+    pom)
+      HDST="${CORPUS_FIXTURE_DIR}/healthy-${HID}.xml"
+      apply_healthy_mutation "${HID}" "${POM}" "${HDST}"
+      HOUT="$(pom_binding_offenders "${HDST}")"
+      HCOUNT="$(sed -n 's/^SUMMARY offenders=\([0-9]*\)/\1/p' <<< "${HOUT}")"
+      ;;
+    wf)
+      HDST="${CORPUS_FIXTURE_DIR}/healthy-${HID}.yml"
+      apply_healthy_mutation "${HID}" "${CI_RAILWAY}" "${HDST}"
+      HOUT="$(workflow_gate_offenders "${HDST}")"
+      HCOUNT="$(sed -n 's/^SUMMARY offenders=\([0-9]*\)/\1/p' <<< "${HOUT}")"
+      ;;
+    both)
+      HDST_POM="${CORPUS_FIXTURE_DIR}/healthy-${HID}-pom.xml"
+      HDST_WF="${CORPUS_FIXTURE_DIR}/healthy-${HID}-wf.yml"
+      apply_healthy_mutation "${HID}" "${POM}" "${HDST_POM}"
+      apply_healthy_mutation "${HID}" "${CI_RAILWAY}" "${HDST_WF}"
+      HOUT1="$(pom_binding_offenders "${HDST_POM}")"
+      HOUT2="$(workflow_gate_offenders "${HDST_WF}")"
+      HCOUNT1="$(sed -n 's/^SUMMARY offenders=\([0-9]*\)/\1/p' <<< "${HOUT1}")"
+      HCOUNT2="$(sed -n 's/^SUMMARY offenders=\([0-9]*\)/\1/p' <<< "${HOUT2}")"
+      HCOUNT=$((HCOUNT1 + HCOUNT2))
+      ;;
+  esac
+  if ! [ "${HCOUNT:-0}" -eq 0 ] 2>/dev/null; then
+    HEALTHY_REDDENED+=("${HID}")
+  fi
+done
+HEALTHY_REDDENED_LIST="$(IFS=,; echo "${HEALTHY_REDDENED[*]:-}")"
+assert_eq "[corpus] every healthy variant in HEALTHY_CORPUS (${HEALTHY_CORPUS_SIZE} ids) produces ZERO offenders — a guard that reds on healthy input is its own outage; a reddened id would be named here: ${HEALTHY_REDDENED_LIST:-none}" \
+  "0" "${#HEALTHY_REDDENED[@]}"
 echo
 
 # No silent-skip escape hatch in any *IT.java class. disabledWithoutDocker turns a missing-Docker

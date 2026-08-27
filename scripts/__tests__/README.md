@@ -215,7 +215,13 @@ still wired. 84-01's injected-failure proof covers the runtime half. Keep it tha
 `ci-wiring.test.sh`'s `[D-14]` re-runs every DB-free suite on each push, so making this
 one invoke maven would add minutes there and make Docker a dependency of a DB-free
 check — the fixture harness above runs entirely under its own `mktemp` directory and
-touches nothing in `backend/src/test`, preserving that constraint. **19 assertions.**
+touches nothing in `backend/src/test`, preserving that constraint.
+
+84-11 adds a named bypass/healthy spelling corpus (`BYPASS_CORPUS`/`HEALTHY_CORPUS`,
+in progress — see this suite's own header comment above the corpus block for the
+current extension-point description) run against the SAME `pom_binding_offenders()`/
+`workflow_gate_offenders()` the live check above calls, emitting exactly four
+assertions regardless of corpus size. **23 assertions.**
 Run: `bash scripts/__tests__/failsafe-binding.test.sh`
 
 ### `identity-scrub.test.sh`

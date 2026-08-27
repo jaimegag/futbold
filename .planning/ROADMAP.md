@@ -93,7 +93,7 @@ was done as a quick task instead. The same audit found TEST-10/11 already satisf
   3. **MET** — all seven ITs ended the phase green in CI, zero quarantined (84-01's ledger, reconfirmed on the cold run above: `Tests run: 62, Failures: 0, Errors: 0, Skipped: 0`). The D-03/D-04 quarantine policy stands for future regressions but was never exercised.
   4. **MET** — both `test-backend` jobs (`ci-cloudrun.yml`, `ci-railway.yml`) are byte-identical (84-03) and Railway's `test-backend` passed end-to-end with Failsafe bound, Docker available, and the reaper disabled (D-05) — 108s cold, +78s over the 30s pre-phase baseline, well under the +180s D-01 refactor threshold. Cloud Run's identical job block was not separately dispatched this phase; the operator judged one cold run sufficient evidence for both byte-identical jobs (84-04-PLAN.md Task 1).
 
-**Plans**: 9/13 plans executed — 84-01..84-08 executed; 84-09..84-13 are a SECOND gap-closure round added 2026-08-26 to close Criterion 2 by implementing D-08 (parse XML/YAML instead of line/regex matching)
+**Plans**: 10/13 plans executed — 84-01..84-08 executed; 84-09..84-13 are a SECOND gap-closure round added 2026-08-26 to close Criterion 2 by implementing D-08 (parse XML/YAML instead of line/regex matching)
 
 Plans:
 **Wave 1**
@@ -134,7 +134,7 @@ Plans:
 
 **Wave 10** *(blocked on Wave 9 completion)*
 
-- [ ] 84-10-PLAN.md — (gap closure) Finish the migration: every remaining pom and workflow rule becomes a parsed-document query, closing WR-01/WR-02/WR-03/IN-01/IN-02/IN-03/IN-04 as consequences, plus a shipped assertion that makes the D-08 rule self-enforcing
+- [x] 84-10-PLAN.md — (gap closure) Finish the migration: every remaining pom and workflow rule becomes a parsed-document query, closing WR-01/WR-02/WR-03/IN-01/IN-02/IN-03/IN-04 as consequences, plus a shipped assertion that makes the D-08 rule self-enforcing
 
 **Wave 11** *(blocked on Wave 10 completion)*
 
@@ -195,7 +195,7 @@ Plans:
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 84 — Failsafe Binding & IT Quarantine | 9/13 | In Progress|  |
+| 84 — Failsafe Binding & IT Quarantine | 10/13 | In Progress|  |
 | 85 — CI Wiring Integrity | 0/TBD | Not started | - |
 | 86 — Deploy Path Consistency | 0/TBD | Not started | - |
 | 87 — Frontend Fixes | 0/TBD | Not started | - |

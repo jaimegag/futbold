@@ -5,16 +5,16 @@ milestone_name: Test Gate Integrity & Debt Paydown
 current_phase: 84
 current_phase_name: Failsafe Binding & IT Quarantine
 status: executing
-stopped_at: Completed 84-09-PLAN.md
-last_updated: "2026-08-27T04:12:06.016Z"
+stopped_at: Completed 84-10-PLAN.md
+last_updated: "2026-08-27T13:29:17.105Z"
 last_activity: 2026-08-27
 last_activity_desc: Phase 84 execution started
-state_head: ce8c7f568208113d4a02c225903fd45a62a32fcb
+state_head: eebfb4555eb45bd022a5c612b533edc3944c2f4e
 progress:
   total_phases: 4
   completed_phases: 0
   total_plans: 13
-  completed_plans: 9
+  completed_plans: 10
   percent: 0
 ---
 
@@ -32,7 +32,7 @@ See: .planning/PROJECT.md (updated 2026-08-22 after v4.2 milestone close)
 ## Current Position
 
 Phase: 84 (Failsafe Binding & IT Quarantine) — EXECUTING (gap-closure round 2)
-Plan: 9 of 13
+Plan: 10 of 13
 Total Plans in Phase: 13
 Status: Executing — 4 plans remain (84-10..84-13) to finish the D-08 parser migration
 Last activity: 2026-08-27 — 84-09 (tracer) landed the D-08 parser spine and closed both bypasses reproduced in 84-VERIFICATION.md. Run `/gsd-execute-phase 84 --gaps-only` to continue with 84-10.
@@ -171,8 +171,8 @@ REQUIREMENTS.md → Out of Scope):**
 
 ## Session Continuity
 
-Last session: 2026-08-27T04:12:06.000Z
-Stopped at: Completed 84-09-PLAN.md
+Last session: 2026-08-27T13:29:09.159Z
+Stopped at: Completed 84-10-PLAN.md
 Resume file: None
 
 ## Operator Next Steps
@@ -215,6 +215,7 @@ Resume file: None
 | Phase 84 P07 | ~15min | 3 tasks | 3 files |
 | Phase 84 P08 | ~15min | 2 tasks | 1 files |
 | Phase 84 P09 | ~25min | 3 tasks | 4 files |
+| Phase 84 P10 | 28min | 3 tasks | 2 files |
 
 ## Decisions
 
@@ -258,6 +259,8 @@ Resume file: None
 - [Phase 84]: 84-07: sanitise_evidence() neutralises only the LEADING '::' marker (anchored to line start after optional whitespace), not every '::' occurrence in a line, since GitHub Actions only recognises a workflow command at the start of a line.
 - [Phase 84]: 84-08: Enumerated-shapes list scoped to the five mutations 84-05/84-06 actually proved (excludes bookkeeping-only findings WR-05/WR-06/WR-07); Task 2 sweep ran no maven and dispatched no workflow since this set changed no maven behavior and Criteria 1/3/4 already hold on Railway run 32923081416
 - [Phase 84]: 84-09: D-08 parser spine (tracer) — pom_binding_offenders/workflow_gate_offenders take an optional pre-parsed-JSON second arg to avoid a double yq invocation on the live path while staying path-parameterized for 84-11's fixture corpus; only the ONE assertion each function's rule replaces was migrated, leaving the rest on text-based extraction until 84-10
+- [Phase 84]: 84-10: pom_binding_offenders/workflow_gate_offenders now carry the full rule set (10 pom + 11 workflow offender codes), collapsing 50 assertions to 19 with zero coverage lost via aggregate offender-count assertions
+- [Phase 84]: 84-10: shipped a self-discipline assertion enforcing D-08 in code (zero text-matching invocations against pom/workflow path variables in the suite's own comment-stripped source)
 
 ## Deferred Items — Acknowledged at Milestone Close
 

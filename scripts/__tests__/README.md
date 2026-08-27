@@ -153,27 +153,49 @@ Run: `bash scripts/__tests__/doc-links.test.sh`
 
 Static enforcement that the Maven Failsafe binding making the seven Testcontainers
 ITs gate a deploy is still present, complete, and reachable from CI. **Requires
-mikefarah `yq` v4 on `PATH`** (D-08, Phase 84 gap-closure round 3): the pom
-plugin-membership verdict and the workflow verify-line verdict are both decided by
-PARSING `backend/pom.xml` and both workflow files with `yq`, never by line/regex
-matching against them — three consecutive rounds of patching the specific
-reproduced grep bypass (a relocation, a skip flag, then a same-line XML comment and
-a trailing shell operator) left an adjacent one open each time, so the category was
-removed instead of the spelling. `require_parser()` runs before any assertion, with
-no `CI` conditional and no skip branch: an absent or wrong-flavour `yq` is RED in
-every environment. A non-vacuity anchor (`pom_anchor_ok`) is checked before any
-parsed pom verdict is trusted, because `yq -p=xml` returns `null` at exit 0 on a
-malformed or truncated pom — a silent "nothing found, assume clean" that must not
-be mistaken for a real absence.
+mikefarah `yq` v4 on `PATH`** (D-08): every structural verdict this suite makes
+about `backend/pom.xml` and both workflow files is decided by PARSING them with
+`yq`, never by line/regex matching against their text — three consecutive rounds
+of patching the specific reproduced grep bypass (a relocation, a skip flag, a
+same-line XML comment, a trailing shell operator, an attributed configuration
+element, a mis-scoped guard) each left an adjacent one open, so the category was
+removed instead of the spelling (84-09/84-10). A shipped self-discipline assertion
+enforces this in code: it counts invocations of a text-matching utility whose
+subject is the pom or either workflow file's path, over a comment-stripped view of
+this suite's own source, and requires that count to be zero — the only text
+matching left anywhere in the suite operates on a `run:` shell scalar the parser
+itself handed over, which is genuinely shell source. `require_parser()` runs
+before any assertion, with no `CI` conditional and no skip branch: an absent or
+wrong-flavour `yq` is RED in every environment. Non-vacuity anchors (`pom_anchor_ok`
+on the pom side, a steps-sequence-length check on the workflow side) are checked
+before any parsed verdict is trusted, because `yq -p=xml`/`yq` return `null` or an
+empty sequence at exit 0 on a malformed or truncated document — a silent "nothing
+found, assume clean" that must not be mistaken for a real absence.
 
-Also asserts the plugin is declared once with **both** the `integration-test` and
-`verify` goals (binding only the first runs the ITs without ever failing the build
-— the original defect in a new costume), `failIfNoTests=true`, `classesDirectory`
-pinned past the Spring Boot fat jar, and no local `<version>` overriding the
-parent's pin. Also asserts both workflows' `test-backend` job runs the verify
-command with the `it` profile, that the IT walk discovers at least one class and
-includes a named anchor, and that no `disabledWithoutDocker` escape hatch exists to
-turn a CI skip into an apparent pass.
+`pom_binding_offenders()` carries every pom rule: plugin membership under
+`<build><plugins>`, declaration uniqueness anywhere in the document, both the
+`integration-test` and `verify` goals bound (binding only the first runs the ITs
+without ever failing the build — the original defect in a new costume),
+`failIfNoTests=true`, `classesDirectory` pinned past the Spring Boot fat jar, no
+local `<version>` overriding the parent's pin, no execution-level
+`<configuration>` (attributed or bare — this would double the seven-container
+Testcontainers run), no `disabledWithoutDocker` escape hatch, and no Failsafe
+rerun knob. Every rule reasons about the Failsafe element as a PARSED SUBTREE, so
+child order inside `<plugin>` cannot hide a fact — a `<version>` or
+`<configuration>` written above `<artifactId>` is still just a key on the same map.
+
+`workflow_gate_offenders()` carries every workflow rule, locating the maven step
+and the classifier step by `name` within the parsed `test-backend` steps sequence
+and reasoning about each step's own keys: the exact whole-line verify invocation,
+no test-skipping flag inline OR via `MAVEN_ARGS`/`MAVEN_OPTS`/`-Dit.test=` in the
+step's env, the `it` Spring profile, job-level read-only `permissions`, the D-05
+reaper-disable present on the maven step's OWN env and absent from both the job's
+and the workflow's top-level env (three distinct parsed nodes — provable for the
+first time), `shell: bash` and `pipefail` on the maven step itself, the D-06
+classifier invoked by exact path and guarded by the CLASSIFIER STEP'S OWN
+`failure()` key (not merely present somewhere in the job), the classifier ordered
+after the maven step by parsed sequence index, and no retry — an action, a
+`continue-on-error`, or a hand-rolled shell loop.
 
 The D-03 quarantine ledger (every `@Disabled` IT must carry a reason plus a filed
 todo) is extracted into a single `ledger_offenders()` function used by BOTH the live
@@ -184,7 +206,8 @@ with no reason, an `@Disabled` with a reason but no filed todo, a correctly file
 vacuously red), and a near-miss where a todo exists but doesn't name the class. On a
 tree with zero `@Disabled` ITs (today's state) the live check's PASS line states
 explicitly that it evaluated 0 candidates, rather than reading as an unqualified
-proven pass.
+proven pass. `*IT.java` files are Java source, not one of D-08's two structured
+subjects, so the `disabledWithoutDocker` check over them stays a plain text search.
 
 **What it deliberately does not prove:** it never runs a build. It cannot tell you
 whether a live IT passes — only that the machinery which would catch a failing one is
@@ -192,13 +215,7 @@ still wired. 84-01's injected-failure proof covers the runtime half. Keep it tha
 `ci-wiring.test.sh`'s `[D-14]` re-runs every DB-free suite on each push, so making this
 one invoke maven would add minutes there and make Docker a dependency of a DB-free
 check — the fixture harness above runs entirely under its own `mktemp` directory and
-touches nothing in `backend/src/test`, preserving that constraint. It also pins the
-`test-backend` job contract of both workflows: the D-05 reaper-disable present in that
-job and appearing exactly once per file, `shell: bash` plus an explicit pipefail before
-the tee pipe (without which a failed build reports tee's exit code and deploys), the
-D-06 classifier wired by exact path, guarded by `failure()` and ordered after maven,
-and no retry mechanism anywhere. Every one of those operates on an extracted job
-block, never a whole-file substring. **17 assertions.**
+touches nothing in `backend/src/test`, preserving that constraint. **19 assertions.**
 Run: `bash scripts/__tests__/failsafe-binding.test.sh`
 
 ### `identity-scrub.test.sh`

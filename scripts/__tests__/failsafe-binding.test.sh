@@ -764,6 +764,43 @@ assert_file_exists "[test-backend] the classifier script referenced by both work
 # pom_binding_offenders aggregate — folded in during 84-10's parsed-document migration.
 echo
 
+# ── D-08 self-discipline (84-10) ─────────────────────────────────────────────────────────────
+# Encodes D-08 in CODE rather than in prose: counts invocations of a text-matching utility
+# (grep/awk/sed) whose SUBJECT is backend/pom.xml or either workflow file's path variable, over a
+# COMMENT-STRIPPED view of THIS SUITE's own source. Three consecutive rounds (84-02, 84-05..08,
+# and the review that produced this plan) each patched the specific reproduced grep bypass and
+# left an adjacent one open next round — see 84-CONTEXT.md's D-08 table. This assertion is what
+# stops a fourth round from reintroducing the category: matching structured formats by line or
+# regex is what was proven defeatable, and the fix is to add a rule to the parsed verdict
+# (pom_binding_offenders / workflow_gate_offenders), never a pattern.
+#
+# Comment-stripping is LOAD-BEARING for the identical reason the WF-SKIP-FLAG count needs it:
+# this suite's own header comments and function docs legitimately discuss the awk-based region
+# extractors this migration deleted and the technique it abandoned (by name, including the tool
+# names and the ${POM}/${WF} variable names themselves) — an unfiltered count would make the
+# assertion self-invalidating the moment someone documents the rule it enforces.
+SELF_SRC="${BASH_SOURCE[0]}"
+SELF_SRC_NO_COMMENTS="$(grep -vE '^[[:space:]]*#' "${SELF_SRC}")"
+
+# Non-vacuity floor: the comment-stripped view must still be non-empty and recognisably THIS
+# suite's own body. Without this, a comment-filter regression that ate everything (or a $0/
+# BASH_SOURCE mishap reading the wrong file) would silently turn the count below into a vacuous
+# pass rather than a real check.
+if [ -n "${SELF_SRC_NO_COMMENTS}" ] && grep -qF 'pom_binding_offenders' <<< "${SELF_SRC_NO_COMMENTS}"; then
+  echo "  PASS: [self] non-vacuity floor — the comment-stripped view of this suite's own source is non-empty and still contains pom_binding_offenders"
+  PASS_COUNT=$((PASS_COUNT + 1))
+else
+  echo "  FAIL: [self] non-vacuity floor — the comment-stripped view of this suite's own source is empty or missing pom_binding_offenders"
+  echo "        A comment-filter regression could otherwise turn the D-08 self-discipline count"
+  echo "        below into a silent no-op rather than a real check."
+  FAIL_COUNT=$((FAIL_COUNT + 1))
+fi
+
+TEXT_MATCH_ON_STRUCTURED_SUBJECT="$(grep -cE -- '(^|[^A-Za-z0-9_])(grep|awk|sed)([^|]*)("\$\{POM\}"|"\$\{WF\}"|"\$\{CI_CLOUDRUN\}"|"\$\{CI_RAILWAY\}")' <<< "${SELF_SRC_NO_COMMENTS}" || true)"
+assert_eq "[self] D-08: no text-matching utility (grep/awk/sed) takes backend/pom.xml or either workflow file as its subject anywhere in this suite's non-comment source — matching structured formats by line or regex is what three consecutive rounds proved defeatable; the fix is a rule added to the parsed verdict (pom_binding_offenders / workflow_gate_offenders), never a pattern" \
+  "0" "${TEXT_MATCH_ON_STRUCTURED_SUBJECT}"
+echo
+
 print_results
 if [ "${FAIL_COUNT}" -gt 0 ]; then
   echo

@@ -5,16 +5,16 @@ milestone_name: Test Gate Integrity & Debt Paydown
 current_phase: 84
 current_phase_name: Failsafe Binding & IT Quarantine
 status: executing
-stopped_at: Completed 84-12-PLAN.md
-last_updated: "2026-08-27T14:39:03.103Z"
+stopped_at: Completed 84-13-PLAN.md (documentation reconciliation and final sweep — last plan of gap-closure round 2)
+last_updated: "2026-08-27T14:52:22.520Z"
 last_activity: 2026-08-27
 last_activity_desc: Phase 84 execution started
-state_head: f7d2ff1c9cfe827377b0e1bc70c8b6a391b15ce7
+state_head: c523a9222000fb7037bce2709f488e8687752b5b
 progress:
   total_phases: 4
   completed_phases: 0
   total_plans: 13
-  completed_plans: 12
+  completed_plans: 13
   percent: 0
 ---
 
@@ -32,7 +32,7 @@ See: .planning/PROJECT.md (updated 2026-08-22 after v4.2 milestone close)
 ## Current Position
 
 Phase: 84 (Failsafe Binding & IT Quarantine) — EXECUTING (gap-closure round 2)
-Plan: 12 of 13
+Plan: 13 of 13
 Total Plans in Phase: 13
 Status: Executing — 4 plans remain (84-10..84-13) to finish the D-08 parser migration
 Last activity: 2026-08-27 — 84-09 (tracer) landed the D-08 parser spine and closed both bypasses reproduced in 84-VERIFICATION.md. Run `/gsd-execute-phase 84 --gaps-only` to continue with 84-10.
@@ -171,8 +171,8 @@ REQUIREMENTS.md → Out of Scope):**
 
 ## Session Continuity
 
-Last session: 2026-08-27T14:39:03.084Z
-Stopped at: Completed 84-12-PLAN.md
+Last session: 2026-08-27T14:52:22.502Z
+Stopped at: Completed 84-13-PLAN.md (documentation reconciliation and final sweep — last plan of gap-closure round 2)
 Resume file: None
 
 ## Operator Next Steps
@@ -218,6 +218,7 @@ Resume file: None
 | Phase 84 P10 | 28min | 3 tasks | 2 files |
 | Phase 84 P11 | 15min | 3 tasks | 2 files |
 | Phase 84 P12 | ~25min | 3 tasks | 4 files |
+| Phase 84 P13 | 35min | 2 tasks | 2 files |
 
 ## Decisions
 
@@ -266,6 +267,8 @@ Resume file: None
 - [Phase 84]: literal_replace() uses perl's index()/substr() rather than bash's ${var/pattern/replacement} — the bash form measured 2-4s on patterns containing regex-special characters like () and ==, a glob-engine pathology that would have made the 32-fixture corpus take over a minute
 - [Phase 84]: Every wf-* bypass/healthy corpus id mutates a copy of ci-railway.yml only (never ci-cloudrun.yml) since workflow_gate_offenders() is path-parameterized and already proven against both files live
 - [Phase 84]: 84-12: Diverged from review-suggested INFRA_PATTERN/ASSERT_PATTERN text (subsumed alternative; order-dependent match) — re-derived and verified both against real captured logs instead.
+- [Phase 84]: 84-13: deleted the old five-item enumerated guard-shape list wholesale, replacing it with the D-08 parsed-verdict + bypass/healthy corpus framing, since the corpus now subsumes all five shapes
+- [Phase 84]: 84-13: declined to extend ci-wiring.test.sh's [D-11] README-coverage check to require block containment — out of files_modified scope, deferred as a follow-up
 
 ## Deferred Items — Acknowledged at Milestone Close
 

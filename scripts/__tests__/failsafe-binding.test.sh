@@ -93,9 +93,13 @@ readonly VERIFY_CMD='mvn --batch-mode verify'
 # `; exit 0`, a further pipe — makes the trimmed line fail this exact-string comparison, closing
 # the wf-or-true bypass (84-VERIFICATION.md) without needing to know those spellings in advance.
 readonly VERIFY_LINE='mvn --batch-mode verify 2>&1 | tee "${RUNNER_TEMP}/backend-tests.log"'
-# The maven step's exact name in both workflows' test-backend job — shared by
-# workflow_gate_offenders and the pre-existing extract_named_step call site below.
+# The maven step's exact name in both workflows' test-backend job — the key workflow_gate_offenders
+# selects it by in the parsed steps sequence.
 readonly MAVEN_STEP_NAME='Run backend unit + Testcontainers ITs'
+# The classifier step's exact name — the OTHER named step workflow_gate_offenders locates by its
+# own key, so a failure() guard or a path invocation on a sibling step cannot satisfy the rules
+# scoped to this one (WR-02's exact defect shape).
+readonly CLASSIFIER_STEP_NAME='Classify backend test failure (infrastructure vs assertion)'
 # The only artifactId this pom.xml may parse to — the non-vacuity anchor's expected value
 # (pom_anchor_ok). A malformed or truncated pom does not carry this, by construction.
 readonly POM_EXPECTED_ARTIFACT_ID='futbold'
@@ -263,11 +267,16 @@ pom_binding_offenders() {
 }
 
 # workflow_gate_offenders <workflow-path> [workflow-json] — path-parameterized verdict, same
-# contract as pom_binding_offenders. ONE rule in this tracer plan: the ${MAVEN_STEP_NAME} step's
-# run: scalar, read from the parsed document, must contain the pinned ${VERIFY_LINE} as a WHOLE
-# trimmed line — both ends anchored, not a head-anchored prefix. This is what closes the
-# wf-or-true bypass: `|| true` and `; exit 0` both change the trimmed line, so an exact
-# whole-line comparison rejects them without needing to know those two spellings exist.
+# contract as pom_binding_offenders. Locates the maven step and the classifier step by their
+# `name` WITHIN the test-backend job's parsed steps sequence, then reasons about each step's own
+# keys — its `if`, its `env`, its `shell`, its `run` scalar, and its index in the sequence. Step
+# boundaries are now the DOCUMENT's, not an indentation heuristic over lines — this dissolves
+# IN-04 outright, and is why extract_test_backend_job()/extract_named_step() (the awk region
+# extractors this function replaces) are deleted in 84-10.
+#
+# The only text matching left below operates on a `run:` scalar the parser already handed over —
+# that is genuinely shell source, and matching it as text is accepted (T-84-10-04) — never on
+# ${wf_path} or the workflow document's own YAML structure.
 workflow_gate_offenders() {
   local wf_path="$1" doc="${2:-}"
   local offenders=0
@@ -280,52 +289,183 @@ workflow_gate_offenders() {
     fi
   fi
 
-  local run_scalar
-  run_scalar="$(yq ".jobs.\"test-backend\".steps[] | select(.name == \"${MAVEN_STEP_NAME}\") | .run" <<< "${doc}" 2>/dev/null || true)"
+  # Non-vacuity anchor: the test-backend job must exist with a non-empty steps sequence before
+  # any step-scoped rule below can be trusted — mirrors pom_anchor_ok's role on the pom side.
+  local steps_count
+  steps_count="$(yq '.jobs."test-backend".steps // [] | length' <<< "${doc}" 2>/dev/null || echo 0)"
+  if [ "${steps_count:-0}" -lt 1 ] 2>/dev/null; then
+    echo "OFFENDER wf-job-anchor-failed: ${wf_path} has no test-backend job with a non-empty steps sequence"
+    echo "SUMMARY offenders=1"
+    return
+  fi
 
-  if [ -z "${run_scalar}" ]; then
-    echo "OFFENDER wf-maven-step-missing: no step named '${MAVEN_STEP_NAME}' with a run: scalar was found in ${wf_path}'s test-backend job"
+  local steps_json
+  steps_json="$(yq '.jobs."test-backend".steps' <<< "${doc}")"
+
+  # Locate the two named steps this suite reasons about. Their absence is its own offender, and
+  # every rule scoped to a step below is guarded by that step having actually been found — an
+  # absent step must never let a "nothing to check" query read as a compliant "checked and clean".
+  local maven_step cls_step
+  maven_step="$(yq ".[] | select(.name == \"${MAVEN_STEP_NAME}\")" <<< "${steps_json}" 2>/dev/null || true)"
+  cls_step="$(yq ".[] | select(.name == \"${CLASSIFIER_STEP_NAME}\")" <<< "${steps_json}" 2>/dev/null || true)"
+
+  local maven_found=1 cls_found=1
+  if [ -z "${maven_step}" ] || [ "${maven_step}" = "null" ]; then
+    echo "OFFENDER wf-maven-step-missing: no step named '${MAVEN_STEP_NAME}' was found in ${wf_path}'s test-backend job"
     offenders=$((offenders + 1))
-  else
+    maven_found=0
+  fi
+  if [ -z "${cls_step}" ] || [ "${cls_step}" = "null" ]; then
+    echo "OFFENDER wf-classifier-step-missing: no step named '${CLASSIFIER_STEP_NAME}' was found in ${wf_path}'s test-backend job"
+    offenders=$((offenders + 1))
+    cls_found=0
+  fi
+
+  local hand_rolled_retry_found=0
+
+  if [ "${maven_found}" -eq 1 ]; then
+    local run_scalar run_no_comments
+    run_scalar="$(yq '.run // ""' <<< "${maven_step}")"
+    run_no_comments="$(grep -vE '^[[:space:]]*#' <<< "${run_scalar}" || true)"
+
+    # WF-INVOCATION (84-09): the run: scalar must contain the pinned ${VERIFY_LINE} as a WHOLE
+    # trimmed line — both ends anchored. This is what closes the wf-or-true bypass: `|| true` and
+    # `; exit 0` both change the trimmed line, so an exact whole-line comparison rejects them
+    # without needing to know those two spellings in advance.
     local matched=0 line trimmed
     while IFS= read -r line; do
       trimmed="$(sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//' <<< "${line}")"
-      if [ "${trimmed}" = "${VERIFY_LINE}" ]; then
-        matched=1
-      fi
+      [ "${trimmed}" = "${VERIFY_LINE}" ] && matched=1
     done <<< "${run_scalar}"
     if [ "${matched}" -ne 1 ]; then
-      echo "OFFENDER wf-verify-line-mismatch: ${wf_path} test-backend maven step's run: scalar has no line exactly matching the pinned verify command (both ends anchored) — a trailing operator after tee would silently change what the deploy gate actually checks"
+      echo "OFFENDER WF-INVOCATION: ${wf_path} test-backend maven step's run: scalar has no line exactly matching the pinned verify command (both ends anchored) — a trailing operator after tee would silently change what the deploy gate actually checks"
       offenders=$((offenders + 1))
+    fi
+
+    # WF-SKIP-FLAG: no test-skipping flag in the COMMENT-STRIPPED run: scalar, and none in the
+    # step's own env keys/values either — the MAVEN_ARGS / MAVEN_OPTS / -Dit.test= route (IN-02)
+    # evades the WF-INVOCATION anchor entirely because it sits in a different document node.
+    # Comment-stripping the run scalar is LOAD-BEARING: this same suite's run: block deliberately
+    # names these flags in prose as forbidden, and an unfiltered count would make the assertion
+    # self-invalidating on a correct file.
+    local skip_pattern='skipITs|skipTests|maven\.test\.skip|failIfNoSpecifiedTests|it\.test|surefire\.failIfNoSpecifiedTests'
+    local skip_in_run skip_in_env env_kv
+    skip_in_run="$(grep -cE -- "${skip_pattern}" <<< "${run_no_comments}" || true)"
+    env_kv="$(yq '.env // {} | to_entries | .[] | (.key + "=" + (.value | tostring))' <<< "${maven_step}" 2>/dev/null || true)"
+    skip_in_env="$(grep -icE -- "MAVEN_ARGS|MAVEN_OPTS|${skip_pattern}" <<< "${env_kv}" || true)"
+    if [ "${skip_in_run:-0}" != "0" ] || [ "${skip_in_env:-0}" != "0" ]; then
+      echo "OFFENDER WF-SKIP-FLAG: ${wf_path} test-backend maven step passes a test-skipping flag to maven, either inline or via its env block (MAVEN_ARGS/MAVEN_OPTS/-Dit.test= included) — any one of these silently un-gates the seven ITs"
+      offenders=$((offenders + 1))
+    fi
+
+    # WF-PROFILE: the maven step's own env must set the 'it' Spring profile.
+    local profile_val
+    profile_val="$(yq '.env.SPRING_PROFILES_ACTIVE // "" | tostring' <<< "${maven_step}")"
+    if [ "${profile_val}" != "it" ]; then
+      echo "OFFENDER WF-PROFILE: ${wf_path} test-backend maven step does not set SPRING_PROFILES_ACTIVE: it in its own env"
+      offenders=$((offenders + 1))
+    fi
+
+    # WF-SHELL / WF-PIPEFAIL: read from the maven step's OWN keys — shell is a step key, pipefail
+    # is a line inside its run: scalar. Scoped to this step so the classifier step's own
+    # `shell: bash` cannot satisfy this rule vacuously (IN-05's original defect shape).
+    local shell_val
+    shell_val="$(yq '.shell // ""' <<< "${maven_step}")"
+    if [ "${shell_val}" != "bash" ]; then
+      echo "OFFENDER WF-SHELL: ${wf_path} test-backend maven step itself has no shell: bash declaration"
+      offenders=$((offenders + 1))
+    fi
+    if ! grep -qF 'set -o pipefail' <<< "${run_scalar}"; then
+      echo "OFFENDER WF-PIPEFAIL: ${wf_path} test-backend maven step does not set pipefail inside its own run: scalar — without it the step reports tee's exit code and a FAILED BUILD DEPLOYS"
+      offenders=$((offenders + 1))
+    fi
+
+    # WF-REAPER-SCOPE, part 1 of 3 (D-05 / WR-03): the reaper-disable must be present in the
+    # MAVEN STEP'S OWN env. Parts 2 and 3 (job-level and workflow-level absence) are below,
+    # unconditional on maven_found — a job/workflow-level occurrence is a hazard even if the
+    # maven step itself is missing entirely.
+    local ryuk_in_maven
+    ryuk_in_maven="$(yq '.env.TESTCONTAINERS_RYUK_DISABLED // "" | tostring' <<< "${maven_step}")"
+    if [ "${ryuk_in_maven}" != "true" ]; then
+      echo "OFFENDER WF-REAPER-SCOPE: ${wf_path} test-backend maven step does not set TESTCONTAINERS_RYUK_DISABLED: true in its own env (D-05 — ryuk is a measured CI failure point and runners are ephemeral, so there is nothing to reap)"
+      offenders=$((offenders + 1))
+    fi
+
+    # WF-RETRY, hand-rolled-loop half (IN-03): a for/until loop or a `&& break` retry idiom
+    # around the maven invocation, read from the raw run scalar (not comment-stripped — a retry
+    # hidden in a comment is not a retry, but this pattern is specific enough not to false-positive
+    # on the forbidden-flags comment above).
+    if grep -qEi 'for .*mvn|until mvn|&& break|retry' <<< "${run_scalar}"; then
+      hand_rolled_retry_found=1
     fi
   fi
 
+  # WF-PERMISSIONS: job-level, independent of either named step being found.
+  local perm_val
+  perm_val="$(yq '.jobs."test-backend".permissions.contents // ""' <<< "${doc}")"
+  if [ "${perm_val}" != "read" ]; then
+    echo "OFFENDER WF-PERMISSIONS: ${wf_path} test-backend job does not declare permissions.contents: read — this job runs third-party Docker images and should not inherit an ambient read/write GITHUB_TOKEN"
+    offenders=$((offenders + 1))
+  fi
+
+  # WF-REAPER-SCOPE, parts 2+3 of 3 (D-05 / WR-03 — "never job- or workflow-level"): provable for
+  # the first time because the job env and the workflow top-level env are DISTINCT parsed nodes
+  # from the maven step's env above. The old whole-file occurrence count is deleted rather than
+  # filtered: YAML comments are not in the parsed document at all, so the self-invalidating-count
+  # hazard this suite used to guard against with a comment-stripped grep has no surface left.
+  if yq -e '.jobs."test-backend".env // {} | has("TESTCONTAINERS_RYUK_DISABLED")' <<< "${doc}" >/dev/null 2>&1; then
+    echo "OFFENDER WF-REAPER-SCOPE: ${wf_path} test-backend JOB-level env also sets TESTCONTAINERS_RYUK_DISABLED — D-05 requires it on the maven step only, never job-level"
+    offenders=$((offenders + 1))
+  fi
+  if yq -e '.env // {} | has("TESTCONTAINERS_RYUK_DISABLED")' <<< "${doc}" >/dev/null 2>&1; then
+    echo "OFFENDER WF-REAPER-SCOPE: ${wf_path} WORKFLOW-level env also sets TESTCONTAINERS_RYUK_DISABLED — D-05 requires it on the maven step only, never workflow-level"
+    offenders=$((offenders + 1))
+  fi
+
+  if [ "${cls_found}" -eq 1 ]; then
+    local cls_run cls_if
+    cls_run="$(yq '.run // ""' <<< "${cls_step}")"
+    cls_if="$(yq '.if // ""' <<< "${cls_step}")"
+
+    # WF-CLASSIFIER-PATH: the classifier's own run: scalar invokes it by exact repo path.
+    if ! grep -qF 'scripts/ci-classify-backend-failure.sh' <<< "${cls_run}"; then
+      echo "OFFENDER WF-CLASSIFIER-PATH: ${wf_path} classifier step's run: scalar does not invoke scripts/ci-classify-backend-failure.sh"
+      offenders=$((offenders + 1))
+    fi
+
+    # WF-CLASSIFIER-GUARD (WR-02): the guard must be read from the CLASSIFIER STEP'S OWN if key —
+    # asserting it anywhere in the job (the predecessor's defect) lets a sibling step's guard
+    # satisfy it.
+    if ! grep -qE 'failure\(\)' <<< "${cls_if}"; then
+      echo "OFFENDER WF-CLASSIFIER-GUARD: ${wf_path} classifier step's own if: key does not guard on failure() — an unguarded classifier runs on every green build, and the suite would certify a property it no longer checks"
+      offenders=$((offenders + 1))
+    fi
+
+    # WF-CLASSIFIER-ORDER: the two steps' indices in the parsed sequence, not line numbers — a
+    # classifier running before the maven step would have no log to read.
+    if [ "${maven_found}" -eq 1 ]; then
+      local maven_idx cls_idx
+      maven_idx="$(yq ". | to_entries | .[] | select(.value.name == \"${MAVEN_STEP_NAME}\") | .key" <<< "${steps_json}")"
+      cls_idx="$(yq ". | to_entries | .[] | select(.value.name == \"${CLASSIFIER_STEP_NAME}\") | .key" <<< "${steps_json}")"
+      if ! [ "${cls_idx:-0}" -gt "${maven_idx:-0}" ] 2>/dev/null; then
+        echo "OFFENDER WF-CLASSIFIER-ORDER: ${wf_path} classifier step's index (${cls_idx}) is not greater than the maven step's index (${maven_idx}) in the parsed steps sequence — a classifier running first would have no log to read"
+        offenders=$((offenders + 1))
+      fi
+    fi
+  fi
+
+  # WF-RETRY, action-shaped half (D-06): no retry-shaped GitHub Action or continue-on-error on
+  # ANY step in the job — checked across the whole steps sequence, not just the maven/classifier
+  # steps, since a retry could be bolted on as its own wrapping step.
+  local retry_action_count continue_on_error_count
+  retry_action_count="$(yq '[.[] | select(has("uses")) | select(.uses | test("retry"))] | length' <<< "${steps_json}")"
+  continue_on_error_count="$(yq '[.[] | select(has("continue-on-error"))] | length' <<< "${steps_json}")"
+  if [ "${retry_action_count:-0}" != "0" ] || [ "${continue_on_error_count:-0}" != "0" ] || [ "${hand_rolled_retry_found}" != "0" ]; then
+    echo "OFFENDER WF-RETRY: ${wf_path} test-backend job attaches a retry mechanism (an action, continue-on-error, or a hand-rolled shell loop) to the backend test step — D-06: a retry would mask a real regression, and the problem was never the redness"
+    offenders=$((offenders + 1))
+  fi
+
   echo "SUMMARY offenders=${offenders}"
-}
-
-# extract_test_backend_job — the `test-backend:` job block of a workflow, up to the next top-level
-# job key. Scoping matters: an unanchored match elsewhere in the file could satisfy assertions 8-11
-# vacuously. Precedent: ci-wiring.test.sh's [D-13] anchors on the deploy job for the same reason.
-extract_test_backend_job() {
-  awk '/^  test-backend:/{injob=1; next} /^  [a-zA-Z_-]+:[[:space:]]*$/{if(injob) exit} injob{print}' "$1"
-}
-
-# extract_named_step — takes a job block on stdin and a step name as $1. Emits only that step's
-# lines, from its `- name: <name>` line to (not including) the next sibling `- ` list item. This
-# scopes the shell/pipefail assertions to the maven step ITSELF rather than the whole job block
-# (IN-05): the classifier step also declares `shell: bash`, so an unscoped assertion can be
-# satisfied by the wrong step, leaving removing `shell: bash` from the maven step alone undetected.
-extract_named_step() {
-  local target="- name: $1"
-  awk -v target="${target}" '
-    {
-      trimmed = $0
-      sub(/^[[:space:]]*/, "", trimmed)
-    }
-    trimmed == target { instep = 1 }
-    instep && trimmed != target && trimmed ~ /^- / { exit }
-    instep { print }
-  '
 }
 
 # ledger_offenders — the D-03 quarantine ledger's enforcement path, extracted so the SAME function
@@ -416,17 +556,18 @@ assert_eq "[binding] backend/pom.xml's Failsafe binding is complete and correctl
   "0" "${POM_BINDING_OFFENDERS}"
 echo
 
-# ── CI invocation (8-11) ──────────────────────────────────────────────────────────────────────
-echo "[ci] both workflows' test-backend job actually runs the bound command..."
+# ── CI invocation + test-backend job contract (D-08 / D-05 / D-06 / WR-02 / WR-03 / IN-02..04) ──
+echo "[ci] both workflows' test-backend job actually runs the bound command, correctly gated..."
 
 for WF in "${CI_CLOUDRUN}" "${CI_RAILWAY}"; do
-  JOB="$(extract_test_backend_job "${WF}")"
-
-  # D-08: decided by PARSING ${WF} with yq (workflow_gate_offenders), not by line/regex matching.
-  # Replaces a head-anchored grep that matched only a PREFIX of the maven line — defeated by
-  # anything appended after the tee redirect (84-VERIFICATION.md bypass id wf-or-true: `|| true`
-  # and `; exit 0` both independently reproduced at "49 passed, 0 failed" while a red build
-  # would deploy).
+  # D-08 (84-10): every remaining structural rule about this workflow's test-backend job —
+  # invocation, skip flags, the it profile, permissions, the D-05 reaper scoping, shell/pipefail,
+  # the D-06 classifier's path/guard/order, and retry absence — is decided by PARSING ${WF} with
+  # yq inside workflow_gate_offenders, never by line/regex matching against its text. This single
+  # aggregate call replaces what used to be thirteen separate text-based assertions fed by the
+  # awk-based extract_test_backend_job()/extract_named_step() region extractors (deleted in
+  # 84-10) — see the function's own header comment for why each rule is scoped to a parsed
+  # step/key rather than a text region.
   if ! WF_JSON="$(workflow_json "${WF}")"; then
     echo "  FAIL: [ci] ${WF} could not be parsed as YAML by yq at all"
     FAIL_COUNT=$((FAIL_COUNT + 1))
@@ -440,38 +581,8 @@ for WF in "${CI_CLOUDRUN}" "${CI_RAILWAY}"; do
       echo "        ${line}"
     done <<< "${WF_GATE_OFFENDER_LINES}"
   fi
-  assert_eq "[ci] ${WF} test-backend runs the EXACT verify line, with nothing appended — decided by parsing the maven step's run: scalar with yq (D-08)" \
+  assert_eq "[ci] ${WF} test-backend's binding, skip-flag, profile, permissions, reaper-scope, shell/pipefail, classifier, and retry-absence rules all hold — decided entirely by parsing ${WF} with yq (D-08), not by line/regex matching" \
     "0" "${WF_GATE_OFFENDERS}"
-
-  # Skip-flag-absence assertion over a comment-free view of the job block. The comment-stripping
-  # is LOAD-BEARING, not cosmetic: this same commit adds a workflow comment naming these flags as
-  # forbidden, immediately above the maven line — an unfiltered grep -c would count that comment
-  # and make this assertion self-invalidating on a correct file.
-  JOB_NO_COMMENTS="$(grep -vE '^[[:space:]]*#' <<< "${JOB}")"
-  SKIP_FLAGS="$(grep -cE -- 'skipITs|skipTests|maven\.test\.skip|failIfNoSpecifiedTests' <<< "${JOB_NO_COMMENTS}" || true)"
-  assert_eq "[ci] ${WF} test-backend passes NO test-skipping flag to maven (any one of these silently un-gates the seven ITs)" \
-    "0" "${SKIP_FLAGS}"
-
-  if grep -qE -- 'SPRING_PROFILES_ACTIVE:[[:space:]]*it' <<< "${JOB}"; then
-    echo "  PASS: [ci] ${WF} test-backend sets the 'it' Spring profile"
-    PASS_COUNT=$((PASS_COUNT + 1))
-  else
-    echo "  FAIL: [ci] ${WF} test-backend does not set SPRING_PROFILES_ACTIVE: it"
-    FAIL_COUNT=$((FAIL_COUNT + 1))
-  fi
-
-  # WR-07: the test-backend job pulls and runs third-party Docker images; it should not inherit
-  # an ambient read/write repository token. Scoped to the extracted job block, whole-line match.
-  if grep -qE -- '^[[:space:]]*permissions:[[:space:]]*$' <<< "${JOB}" \
-     && grep -qE -- '^[[:space:]]*contents:[[:space:]]*read[[:space:]]*$' <<< "${JOB}"; then
-    echo "  PASS: [test-backend] ${WF} test-backend job declares a read-only contents permission"
-    PASS_COUNT=$((PASS_COUNT + 1))
-  else
-    echo "  FAIL: [test-backend] ${WF} test-backend job does NOT declare contents: read permissions"
-    echo "        This job runs third-party Docker images; it should not inherit an ambient"
-    echo "        read/write GITHUB_TOKEN."
-    FAIL_COUNT=$((FAIL_COUNT + 1))
-  fi
 done
 echo
 
@@ -641,101 +752,10 @@ assert_eq "[its] no disabledWithoutDocker escape hatch in any *IT.java class (a 
 echo
 
 
-# ── test-backend job contract: D-05 (ryuk) and D-06 (no retry, classify instead) ───────────────
-# Every assertion here operates on the EXTRACTED test-backend job block, never on the whole file.
-# ci-wiring.test.sh's [D-13] comment records an unanchored substring match there passing vacuously
-# while the real key had been removed; that mistake is not repeated.
-echo "[test-backend] D-05 / D-06 wiring is pinned against silent drift..."
-
-for WF in "${CI_CLOUDRUN}" "${CI_RAILWAY}"; do
-  JOB="$(extract_test_backend_job "${WF}")"
-
-  # 1 + 2 — D-05: the reaper-disable is IN test-backend, and appears exactly ONCE in the file.
-  # The second assertion is what proves "only there": not job level, not workflow level, not
-  # test-frontend / test-scripts / deploy.
-  if grep -qE 'TESTCONTAINERS_RYUK_DISABLED:[[:space:]]*"?true"?' <<< "${JOB}"; then
-    echo "  PASS: [test-backend] ${WF} disables the Testcontainers reaper in test-backend (D-05)"
-    PASS_COUNT=$((PASS_COUNT + 1))
-  else
-    echo "  FAIL: [test-backend] ${WF} does not set TESTCONTAINERS_RYUK_DISABLED in test-backend"
-    echo "        D-05: ryuk is a measured failure point on CI (Docker 500 on create took all seven"
-    echo "        ITs down on 2026-08-24) and runners are ephemeral, so there is nothing to reap."
-    FAIL_COUNT=$((FAIL_COUNT + 1))
-  fi
-
-  RYUK_FILE_TOTAL="$(grep -c 'TESTCONTAINERS_RYUK_DISABLED' "${WF}" || true)"
-  assert_eq "[test-backend] ${WF} sets the reaper-disable exactly once in the whole file (D-05: only there, never job- or workflow-level)" \
-    "1" "${RYUK_FILE_TOTAL}"
-
-  # 3 — the exit-code integrity pair, SCOPED TO THE MAVEN STEP ITSELF (IN-05). An unscoped
-  # `grep <<< "${JOB}"` can be satisfied by the classifier step's own `shell: bash`, leaving
-  # removing it from the maven step alone undetected.
-  MAVEN_STEP="$(extract_named_step 'Run backend unit + Testcontainers ITs' <<< "${JOB}")"
-
-  if [ -n "${MAVEN_STEP}" ]; then
-    echo "  PASS: [test-backend] non-vacuity floor — the named maven step was actually extracted"
-    PASS_COUNT=$((PASS_COUNT + 1))
-  else
-    echo "  FAIL: [test-backend] non-vacuity floor — extract_named_step found nothing for the maven step"
-    echo "        A broken extractor returning empty would let the two assertions below pass vacuously."
-    FAIL_COUNT=$((FAIL_COUNT + 1))
-  fi
-
-  if grep -qE '^[[:space:]]*shell:[[:space:]]*bash' <<< "${MAVEN_STEP}"; then
-    echo "  PASS: [test-backend] ${WF} declares shell: bash on the maven step itself, not merely somewhere in the job"
-    PASS_COUNT=$((PASS_COUNT + 1))
-  else
-    echo "  FAIL: [test-backend] ${WF} the maven step itself has no 'shell: bash' declaration"
-    echo "        The classifier step also declares shell: bash; an unscoped check could pass"
-    echo "        vacuously if it, not the maven step, were the only source of that line."
-    FAIL_COUNT=$((FAIL_COUNT + 1))
-  fi
-
-  if grep -qF 'set -o pipefail' <<< "${MAVEN_STEP}"; then
-    echo "  PASS: [test-backend] ${WF} sets pipefail inside the maven step itself"
-    PASS_COUNT=$((PASS_COUNT + 1))
-  else
-    echo "  FAIL: [test-backend] ${WF} does not set pipefail inside the maven step"
-    echo "        Without it the step reports tee's exit code and a FAILED BUILD DEPLOYS. This repo"
-    echo "        has had an exit code laundered by a pipe twice; do not remove this line."
-    FAIL_COUNT=$((FAIL_COUNT + 1))
-  fi
-
-  # 5 + 6 — D-06: the classifier is wired by exact path, guarded by failure(), and ordered AFTER
-  # the maven step (a classifier running first would have no log to read). Caller and subject are
-  # pinned together, the [D-13] pattern: a renamed script fails a test, not only a deploy.
-  if grep -qF 'scripts/ci-classify-backend-failure.sh' <<< "${JOB}"; then
-    echo "  PASS: [test-backend] ${WF} invokes the failure classifier by its exact repo path (D-06)"
-    PASS_COUNT=$((PASS_COUNT + 1))
-  else
-    echo "  FAIL: [test-backend] ${WF} does not invoke scripts/ci-classify-backend-failure.sh"
-    FAIL_COUNT=$((FAIL_COUNT + 1))
-  fi
-
-  if grep -qE 'if:[[:space:]]*failure\(\)' <<< "${JOB}"; then
-    echo "  PASS: [test-backend] ${WF} guards the classifier behind a failure condition"
-    PASS_COUNT=$((PASS_COUNT + 1))
-  else
-    echo "  FAIL: [test-backend] ${WF} classifier step is not guarded by failure()"
-    FAIL_COUNT=$((FAIL_COUNT + 1))
-  fi
-
-  MVN_LINE="$(grep -n 'mvn --batch-mode verify' <<< "${JOB}" | head -1 | cut -d: -f1)"
-  CLS_LINE="$(grep -n 'ci-classify-backend-failure.sh' <<< "${JOB}" | head -1 | cut -d: -f1)"
-  if [ -n "${MVN_LINE}" ] && [ -n "${CLS_LINE}" ] && [ "${CLS_LINE}" -gt "${MVN_LINE}" ]; then
-    echo "  PASS: [test-backend] ${WF} orders the classifier AFTER the maven step"
-    PASS_COUNT=$((PASS_COUNT + 1))
-  else
-    echo "  FAIL: [test-backend] ${WF} classifier is not ordered after maven (it would have no log)"
-    FAIL_COUNT=$((FAIL_COUNT + 1))
-  fi
-
-  # 7 — D-06: no retry. DELIBERATE AND DECIDED, not an oversight. A retry can mask a genuine
-  # regression; the problem was never the redness, it was that infra errors looked like test errors.
-  RETRY_HITS="$(grep -cEi 'uses:.*retry|nick-fields/retry|continue-on-error' <<< "${JOB}" || true)"
-  assert_eq "[test-backend] ${WF} attaches NO retry mechanism to the backend test step (D-06 — a retry would mask a real regression)" \
-    "0" "${RETRY_HITS}"
-done
+# D-05 (reaper scoping), D-06 (classifier path/guard/order, retry absence), WR-02, WR-03, IN-02,
+# IN-03 and IN-04 are all asserted above, inside the [ci] workflow_gate_offenders aggregate — the
+# awk-based extract_test_backend_job()/extract_named_step() region extractors that used to feed
+# this section's thirteen separate text-based assertions are deleted in 84-10.
 
 # The classifier subject must exist on disk, not merely be referenced by the workflows.
 assert_file_exists "[test-backend] the classifier script referenced by both workflows exists on disk" \

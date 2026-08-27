@@ -741,6 +741,125 @@ apply_bypass_mutation() {
       old_line="$(line_containing "${src}" 'set -o pipefail')"
       literal_replace "${src}" "${dst}" "${old_line}"$'\n' ""
       ;;
+    pom-relocate-into-profile)
+      local fs_start fs_end fs_block without insert_text result
+      read -r fs_start fs_end < <(pom_failsafe_bounds "${src}")
+      fs_block="$(emit_range "${src}" "${fs_start}" "${fs_end}")"
+      without="$(emit_without_range "${src}" "${fs_start}" "${fs_end}")"
+      insert_text="$(printf '  <profiles>\n    <profile>\n      <id>run-failsafe</id>\n      <build>\n        <plugins>\n%s\n        </plugins>\n      </build>\n    </profile>\n  </profiles>' "${fs_block}")"
+      result="$(insert_before_pattern "${without}" '</project>' "${insert_text}")"
+      printf '%s\n' "${result}" > "${dst}"
+      ;;
+    pom-second-declaration)
+      local fs_start fs_end fs_block content insert_text result
+      read -r fs_start fs_end < <(pom_failsafe_bounds "${src}")
+      fs_block="$(emit_range "${src}" "${fs_start}" "${fs_end}")"
+      content="$(cat "${src}")"
+      insert_text="$(printf '  <profiles>\n    <profile>\n      <id>duplicate-failsafe</id>\n      <build>\n        <plugins>\n%s\n        </plugins>\n      </build>\n    </profile>\n  </profiles>' "${fs_block}")"
+      result="$(insert_before_pattern "${content}" '</project>' "${insert_text}")"
+      printf '%s\n' "${result}" > "${dst}"
+      ;;
+    pom-exec-configuration-bare)
+      local old_line indent new_block
+      old_line="$(line_containing "${src}" '<id>integration-tests</id>')"
+      indent="$(indent_of "${old_line}")"
+      new_block="$(printf '%s\n%s<configuration>\n%s  <skip>false</skip>\n%s</configuration>' "${old_line}" "${indent}" "${indent}" "${indent}")"
+      literal_replace "${src}" "${dst}" "${old_line}" "${new_block}"
+      ;;
+    pom-failIfNoTests-false)
+      local old_line new_line
+      old_line="$(line_containing "${src}" '<failIfNoTests>true</failIfNoTests>')"
+      new_line="${old_line/true/false}"
+      literal_replace "${src}" "${dst}" "${old_line}" "${new_line}"
+      ;;
+    pom-drop-verify-goal)
+      local it_num verify_num it_line verify_line old_block
+      it_num="$(grep -n '<goal>integration-test</goal>' "${src}" | head -1 | cut -d: -f1 || true)"
+      verify_num="$(grep -n '<goal>verify</goal>' "${src}" | head -1 | cut -d: -f1 || true)"
+      it_line="$(sed -n "${it_num}p" "${src}")"
+      verify_line="$(sed -n "${verify_num}p" "${src}")"
+      old_block="$(printf '%s\n%s' "${it_line}" "${verify_line}")"
+      literal_replace "${src}" "${dst}" "${old_block}" "${it_line}"
+      ;;
+    pom-version-above-artifactid)
+      local old_line indent new_block
+      old_line="$(line_containing "${src}" '<artifactId>maven-failsafe-plugin</artifactId>')"
+      indent="$(indent_of "${old_line}")"
+      new_block="$(printf '%s<version>3.5.2</version>\n%s' "${indent}" "${old_line}")"
+      literal_replace "${src}" "${dst}" "${old_line}" "${new_block}"
+      ;;
+    pom-skip-hatch)
+      local old_line indent new_block
+      old_line="$(line_containing "${src}" '<classesDirectory>')"
+      indent="$(indent_of "${old_line}")"
+      new_block="$(printf '%s\n%s<disabledWithoutDocker>true</disabledWithoutDocker>' "${old_line}" "${indent}")"
+      literal_replace "${src}" "${dst}" "${old_line}" "${new_block}"
+      ;;
+    pom-rerun-knob)
+      local old_line indent new_block
+      old_line="$(line_containing "${src}" '<classesDirectory>')"
+      indent="$(indent_of "${old_line}")"
+      new_block="$(printf '%s\n%s<rerunFailingTestsCount>2</rerunFailingTestsCount>' "${old_line}" "${indent}")"
+      literal_replace "${src}" "${dst}" "${old_line}" "${new_block}"
+      ;;
+    wf-ryuk-job-level)
+      local ryuk_line perm_line new_perm_block
+      ryuk_line="$(line_containing "${src}" 'TESTCONTAINERS_RYUK_DISABLED: "true"')"
+      perm_line="$(line_containing "${src}" 'contents: read')"
+      new_perm_block="$(printf '%s\n    env:\n      TESTCONTAINERS_RYUK_DISABLED: "true"' "${perm_line}")"
+      literal_replace "${src}" "${dst}" \
+        "${ryuk_line}"$'\n' "" \
+        "${perm_line}" "${new_perm_block}"
+      ;;
+    wf-if-failure-relocated)
+      local cls_name_line cls_if_line old1 new1 old2 new2
+      cls_name_line="$(line_containing "${src}" 'name: Classify backend test failure')"
+      cls_if_line="$(line_containing "${src}" 'if: failure() && steps.backend-tests.outcome')"
+      old1="$(printf '%s\n%s' "${cls_name_line}" "${cls_if_line}")"
+      new1="${cls_name_line}"
+      old2="$(line_containing "${src}" 'test-frontend:')"
+      new2="$(printf '      - name: Sibling guard holder for relocated failure guard\n        if: failure()\n        run: echo noop\n\n%s' "${old2}")"
+      literal_replace "${src}" "${dst}" "${old1}" "${new1}" "${old2}" "${new2}"
+      ;;
+    wf-maven-args-it-test)
+      local old_line new_block
+      old_line="$(line_containing "${src}" 'SPRING_PROFILES_ACTIVE: it')"
+      new_block="$(printf '%s\n          MAVEN_ARGS: "-Dit.test=SomeIT"' "${old_line}")"
+      literal_replace "${src}" "${dst}" "${old_line}" "${new_block}"
+      ;;
+    wf-hand-rolled-retry)
+      local old_line indent trimmed new_line
+      old_line="$(line_containing "${src}" 'mvn --batch-mode verify 2>&1')"
+      indent="$(indent_of "${old_line}")"
+      trimmed="$(sed -E 's/^[[:space:]]*//' <<< "${old_line}")"
+      new_line="${indent}for i in 1 2 3; do ${trimmed} && break; done"
+      literal_replace "${src}" "${dst}" "${old_line}" "${new_line}"
+      ;;
+    wf-classifier-before-maven)
+      local maven_start maven_end cls_start cls_end
+      read -r maven_start maven_end < <(wf_step_bounds "${src}" 'Run backend unit + Testcontainers ITs')
+      read -r cls_start cls_end < <(wf_step_bounds "${src}" 'Classify backend test failure')
+      {
+        emit_range "${src}" 1 $((maven_start - 1))
+        emit_range "${src}" "${cls_start}" "${cls_end}"
+        emit_range "${src}" "${maven_start}" "${maven_end}"
+        emit_from "${src}" $((cls_end + 1))
+      } > "${dst}"
+      ;;
+    wf-drop-shell-bash)
+      local id_line shell_line old_block new_block
+      id_line="$(line_containing "${src}" 'id: backend-tests')"
+      shell_line="$(line_containing "${src}" 'shell: bash')"
+      old_block="$(printf '%s\n%s' "${id_line}" "${shell_line}")"
+      new_block="${id_line}"
+      literal_replace "${src}" "${dst}" "${old_block}" "${new_block}"
+      ;;
+    wf-classifier-path-renamed)
+      local old_line new_line
+      old_line="$(line_containing "${src}" 'scripts/ci-classify-backend-failure.sh')"
+      new_line="${old_line/ci-classify-backend-failure.sh/ci-classify-backend-failure-renamed.sh}"
+      literal_replace "${src}" "${dst}" "${old_line}" "${new_line}"
+      ;;
     *)
       echo "FATAL: apply_bypass_mutation — unknown bypass id '${id}'" >&2
       exit 2
@@ -755,6 +874,73 @@ apply_healthy_mutation() {
   case "${id}" in
     healthy-baseline)
       cp "${src}" "${dst}"
+      ;;
+    healthy-pom-comment-odd-place)
+      local fs_start fs_end
+      read -r fs_start fs_end < <(pom_failsafe_bounds "${src}")
+      insert_after_line_number "${src}" "${dst}" "${fs_start}" '        <!-- comment in an odd place -->'
+      ;;
+    healthy-pom-attribute-order)
+      local l1 l2 line1 line2
+      l1="$(grep -n '<project ' "${src}" | head -1 | cut -d: -f1 || true)"
+      l2=$((l1 + 1))
+      line1="$(sed -n "${l1}p" "${src}")"
+      line2="$(sed -n "${l2}p" "${src}")"
+      {
+        emit_range "${src}" 1 $((l1 - 1))
+        printf '%s\n%s\n' "${line2}" "${line1}"
+        emit_from "${src}" $((l2 + 1))
+      } > "${dst}"
+      ;;
+    healthy-pom-whitespace-reflow)
+      local fail_num dir_num fail_line dir_line
+      fail_num="$(grep -n '<failIfNoTests>true</failIfNoTests>' "${src}" | head -1 | cut -d: -f1 || true)"
+      dir_num="$(grep -n '<classesDirectory>' "${src}" | head -1 | cut -d: -f1 || true)"
+      fail_line="$(sed -n "${fail_num}p" "${src}")"
+      dir_line="$(sed -n "${dir_num}p" "${src}")"
+      # Swaps the two config VALUES at their existing positions (reordering the two children in
+      # effect) and adds indentation to both — proves order- and whitespace-independence, which
+      # the pre-84-09 text-region extractor could not survive (84-09-PLAN.md parser_decision).
+      {
+        emit_range "${src}" 1 $((fail_num - 1))
+        printf '  %s\n' "${dir_line}"
+        emit_range "${src}" $((fail_num + 1)) $((dir_num - 1))
+        printf '  %s\n' "${fail_line}"
+        emit_from "${src}" $((dir_num + 1))
+      } > "${dst}"
+      ;;
+    healthy-pom-unrelated-plugin)
+      local content insert_text result
+      content="$(cat "${src}")"
+      insert_text='      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-checkstyle-plugin</artifactId>
+      </plugin>'
+      result="$(insert_before_pattern "${content}" '</plugins>' "${insert_text}")"
+      printf '%s\n' "${result}" > "${dst}"
+      ;;
+    healthy-wf-yaml-comment)
+      # The exact edit the OLD whole-file reaper occurrence count would have reddened on a
+      # correct file: a comment naming TESTCONTAINERS_RYUK_DISABLED is not an occurrence of the
+      # key itself to a parser, but was to a text-matching count.
+      local old_line new_block
+      old_line="$(line_containing "${src}" '- name: Run backend unit')"
+      new_block="$(printf '      # TESTCONTAINERS_RYUK_DISABLED is intentionally set on this step only (see below)\n%s' "${old_line}")"
+      literal_replace "${src}" "${dst}" "${old_line}" "${new_block}"
+      ;;
+    healthy-wf-quote-style)
+      # Single- vs double-quoted YAML scalars are IDENTICAL to a parser; a regex keyed on one
+      # quote style was not.
+      local old_line new_line
+      old_line="$(line_containing "${src}" 'TESTCONTAINERS_RYUK_DISABLED: "true"')"
+      new_line="$(sed "s/\"true\"/'true'/" <<< "${old_line}")"
+      literal_replace "${src}" "${dst}" "${old_line}" "${new_line}"
+      ;;
+    healthy-wf-extra-step)
+      local old_line new_block
+      old_line="$(line_containing "${src}" 'test-frontend:')"
+      new_block="$(printf '      - name: Print backend job summary (unrelated, healthy addition)\n        run: echo "backend tests finished"\n\n%s' "${old_line}")"
+      literal_replace "${src}" "${dst}" "${old_line}" "${new_block}"
       ;;
     *)
       echo "FATAL: apply_healthy_mutation — unknown healthy id '${id}'" >&2
@@ -1015,25 +1201,47 @@ corpus_fixture_cleanup() { rm -rf "${CORPUS_FIXTURE_DIR}"; }
 trap 'ledger_fixture_cleanup; corpus_fixture_cleanup' EXIT
 
 # BYPASS_CORPUS — every id here MUST produce at least one offender from pom_binding_offenders()/
-# workflow_gate_offenders(). Seeded in 84-11 Task 1 with the nine spellings the planning brief
-# marks mandatory (the plan's own artifacts table) plus every id already RED-proven in 84-09/84-10
-# (a strict subset of the nine here — see 84-11-SUMMARY.md). Task 2 completes the remaining ids.
+# workflow_gate_offenders(). Complete as of 84-11 Task 2: the nine spellings the planning brief
+# marks mandatory (the plan's own artifacts table) plus every remaining id the table names.
+# Adding a NEW spelling means adding one entry here and one apply_bypass_mutation() branch above —
+# this array's growth alone never changes the suite's assertion count (D-14).
 BYPASS_CORPUS=(
   pom-relocate-bare
   pom-relocate-trailing-comment
   pom-relocate-multiline-comment
+  pom-relocate-into-profile
+  pom-second-declaration
   pom-exec-configuration-attributed
+  pom-exec-configuration-bare
+  pom-failIfNoTests-false
+  pom-drop-verify-goal
+  pom-version-above-artifactid
+  pom-skip-hatch
+  pom-rerun-knob
   wf-skipITs
   wf-maven-test-skip
   wf-or-true
   wf-semicolon-exit-0
   wf-drop-pipefail
+  wf-ryuk-job-level
+  wf-if-failure-relocated
+  wf-maven-args-it-test
+  wf-hand-rolled-retry
+  wf-classifier-before-maven
+  wf-drop-shell-bash
+  wf-classifier-path-renamed
 )
 
-# HEALTHY_CORPUS — every id here MUST produce ZERO offenders. Seeded in 84-11 Task 1 with the
-# control case only; Task 2 adds the remaining healthy variants.
+# HEALTHY_CORPUS — every id here MUST produce ZERO offenders. Complete as of 84-11 Task 2.
 HEALTHY_CORPUS=(
   healthy-baseline
+  healthy-pom-comment-odd-place
+  healthy-pom-attribute-order
+  healthy-pom-whitespace-reflow
+  healthy-pom-unrelated-plugin
+  healthy-wf-yaml-comment
+  healthy-wf-quote-style
+  healthy-wf-extra-step
 )
 
 # bypass_subject / healthy_subject — dispatch each id to its parsed-document verdict function and
@@ -1054,12 +1262,11 @@ healthy_subject() {
   esac
 }
 
-# Non-vacuity floors: raised in Task 2 once each corpus reaches its full size (24 bypass / 8
-# healthy) to the plan's own stated minimums (18 / 6) — kept at the Task 1 seeded sizes here so
-# this intermediate commit's own run proves non-vacuity at ITS size, not a size that doesn't
-# exist yet.
-BYPASS_NONVACUITY_FLOOR=9
-HEALTHY_NONVACUITY_FLOOR=1
+# Non-vacuity floors, set to the plan's own stated minimums now that both corpora are complete
+# (24 bypass ids / 8 healthy ids as of 84-11 Task 2) — a corpus that regressed below these would
+# fail loudly here rather than certifying nothing while printing PASS.
+BYPASS_NONVACUITY_FLOOR=18
+HEALTHY_NONVACUITY_FLOOR=6
 
 BYPASS_CORPUS_SIZE="${#BYPASS_CORPUS[@]}"
 if [ "${BYPASS_CORPUS_SIZE}" -ge "${BYPASS_NONVACUITY_FLOOR}" ]; then

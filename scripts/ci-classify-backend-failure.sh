@@ -53,7 +53,28 @@ fi
 # replacement anchors the token to the docker-java context it was actually measured in: the
 # colon-qualified form the f1 fixture itself carries, plus the docker-java exception package
 # prefix as its own alternative. See 84-REVIEW.md § WR-03 for the reproduction.
-readonly INFRA_PATTERN='ContainerLaunchException|Could not start container|Container startup failed|Timed out waiting for container port|RyukResourceReaper|testcontainers/ryuk|dockerjava\.api\.exception|InternalServerErrorException: Status 500|Could not find a valid Docker environment|DockerClientProviderStrategy'
+#
+# `DockerClientProviderStrategy`, `RyukResourceReaper`, and the bare `testcontainers/ryuk` image
+# token were DELETED here (CR-01, 84-12). All three are SLF4J logger names / image names that
+# Testcontainers logs at INFO on every run that reaches it -- healthy or not, and independent of
+# TESTCONTAINERS_RYUK_DISABLED. Measured on a real, unmodified, genuinely GREEN
+# `mvn -B test -Dtest=V13BackfillMigrationIT` capture (BUILD SUCCESS, Tests run: 1, Failures: 0,
+# Errors: 0): the pre-fix pattern hit this healthy log 6 times, 2 of which (the two
+# DockerClientProviderStrategy lines) are independent of the reaper setting and so survive on CI.
+# `INFRA_HITS >= 2` was therefore an invariant of every backend run that reaches Testcontainers --
+# a genuine regression appended to that same capture classified `MIXED — INFRASTRUCTURE first ...
+# re-run, do NOT quarantine`, and a genuine thrown-exception error appended to it classified outright
+# `INFRASTRUCTURE`. Both reproductions, verbatim, are in 84-12-SUMMARY.md.
+#
+# Every SURVIVING alternative below was individually re-verified to contribute ZERO hits against
+# that same real green capture, and the family as a whole was re-verified to still classify a real,
+# independently-captured infrastructure failure (a bogus Ryuk image tag forcing a genuine
+# ContainerFetchException/NotFoundException, never a hand-written fixture) as INFRASTRUCTURE. The
+# review's own suggested replacement text was NOT pasted verbatim: it carried an alternative
+# (`Could not find a valid Docker environment.*DockerClientProviderStrategy`) that is fully
+# subsumed by the bare `Could not find a valid Docker environment` alternative already present in
+# this same expression -- adopting it would have shipped a dead branch. See 84-REVIEW-GAPS.md § CR-01.
+readonly INFRA_PATTERN='ContainerLaunchException|Could not start container|Container startup failed|Timed out waiting for container port|dockerjava\.api\.exception|InternalServerErrorException: Status 500|Could not find a valid Docker environment'
 
 # ASSERTION: the tests ran and something under test was wrong.
 # The `Tests run:.*Errors: [1-9]` alternative was DELETED here (WR-02). Every real Failsafe run —
@@ -63,7 +84,27 @@ readonly INFRA_PATTERN='ContainerLaunchException|Could not start container|Conta
 # log, so the verdict was always MIXED and the plain INFRASTRUCTURE verdict was unreachable in
 # production. A cascaded error count is not assertion evidence; only a non-zero Failures count is.
 # See 84-REVIEW.md § WR-02 for the reproduction.
-readonly ASSERT_PATTERN='Tests run:.*Failures: [1-9]|AssertionError|org\.opentest4j|ComparisonFailure|expected:.*but was:'
+#
+# `at com\.futbold\.` was ADDED here (WR-05, 84-12). A test that fails by THROWING (an unexpected
+# NullPointerException, a ResponseStatusException, ...) produces `Failures: 0, Errors: 1` and none
+# of the tokens above -- it matched neither family and fell through to UNKNOWN, whose prose then
+# named three causes that excluded the real one. The fix is a stack-FRAME anchor, not a class-name
+# mention: a line that is literally an "at com.futbold...(" frame can only appear once the test's
+# own method (or the code it calls) is executing, which requires Testcontainers/Failsafe setup to
+# have already succeeded. A container-startup failure's stack trace never contains one, because the
+# exception is thrown from inside `TestcontainersExtension`/`GenericContainer` before any project
+# code runs at all -- verified against a real, independently-captured infrastructure failure
+# (the same ContainerFetchException capture used for INFRA_PATTERN above): zero `at com\.futbold\.`
+# frames anywhere in it, despite the log mentioning the `com.futbold...IT` CLASS NAME four times on
+# non-stack-frame lines. Matching on the class-name mention alone (the review's first suggested
+# alternative, `<<< ERROR!.*com\.futbold`) was considered and rejected: Failsafe's own per-method
+# line for a genuine infrastructure failure is `[ERROR] com.futbold....IT -- Time elapsed: N s <<<
+# ERROR!` -- the class name appears BEFORE the marker on that line in both a real test error and a
+# real infra error, so anchoring the ORDER the other way round only works by the accident of one
+# capture's line layout, not by construction. The stack-frame anchor is the only one of the two
+# proven, in both directions, against real captures. See 84-REVIEW-GAPS.md § WR-05 and
+# 84-12-SUMMARY.md for both reproductions.
+readonly ASSERT_PATTERN='Tests run:.*Failures: [1-9]|AssertionError|org\.opentest4j|ComparisonFailure|expected:.*but was:|at com\.futbold\.'
 
 INFRA_HITS="$(grep -cE "${INFRA_PATTERN}" "${LOG_PATH}" || true)"
 ASSERT_HITS="$(grep -cE "${ASSERT_PATTERN}" "${LOG_PATH}" || true)"
@@ -123,7 +164,8 @@ emit() {
 
   if [ "${INFRA_HITS}" -eq 0 ] && [ "${ASSERT_HITS}" -eq 0 ]; then
     echo "  Neither signature family matched. The build failed for some other reason"
-    echo "  (compilation, dependency resolution, the runner itself). Read the log directly:"
+    echo "  (compilation, dependency resolution, the runner itself, or a test error whose"
+    echo "  exception type/stack shape is not in the pattern set above). Read the log directly:"
     echo "    ${LOG_PATH}"
     echo ""
   fi

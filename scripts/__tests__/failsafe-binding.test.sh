@@ -500,6 +500,20 @@ workflow_gate_offenders() {
 # D-03-noncompliant subset. Preserves the two original offence conditions exactly: a bare
 # @Disabled with no extractable reason, and an @Disabled with a reason where no file under the
 # todo directory names the class.
+#
+# DISABLE_SHAPE (WR-04, 84-12): the annotation is matched by SHAPE on a code line, not by one
+# literal spelling. A bare `grep -m1 '@Disabled'` substring search missed the fully-qualified
+# `@org.junit.jupiter.api.Disabled(...)` form entirely (a real, legal quarantine that D-03 must
+# see), while ALSO false-flagging a conditional annotation like `@DisabledOnOs(...)` (not a
+# quarantine at all -- OS-conditional execution) and a `// @Disabled ...` comment on an otherwise
+# enabled class. The anchor requires the (optionally fully-qualified) annotation name to be
+# followed by either an opening paren or end-of-line, which `OnOs`/`IfEnvironmentVariable`/etc.
+# never are, and requires `@` to be the first non-whitespace character on the line, which a `//`
+# or `/*`-prefixed comment never is either. Reproduced against all three shapes (candidates=0
+# offenders=0 on the qualified form; a false offender on both non-quarantine shapes) in
+# 84-REVIEW-GAPS.md § WR-04.
+readonly DISABLE_SHAPE='^[[:space:]]*@(org\.junit\.jupiter\.api\.)?Disabled([[:space:]]*\(|[[:space:]]*$)'
+
 ledger_offenders() {
   local it_files="$1" todo_dir="$2"
   local offenders=0
@@ -508,21 +522,28 @@ ledger_offenders() {
     while IFS= read -r f; do
       [ -z "$f" ] && continue
       local disable_line
-      disable_line="$(grep -m1 '@Disabled' "$f" || true)"
+      disable_line="$(grep -m1 -E "${DISABLE_SHAPE}" "$f" || true)"
       [ -z "${disable_line}" ] && continue
       candidates=$((candidates + 1))
       local class
       class="$(basename "$f" .java)"
 
+      # Reason extraction also admits the fully-qualified prefix (WR-04) -- a fully-qualified
+      # @Disabled("...") must be read as carrying its reason, not misreported as bare, so a
+      # correctly filed fully-qualified quarantine is not flagged with the WRONG offence.
       local reason
-      reason="$(printf '%s' "${disable_line}" | sed -n 's/.*@Disabled([[:space:]]*"\([^"]*\)".*/\1/p')"
+      reason="$(printf '%s' "${disable_line}" | sed -En 's/.*@(org\.junit\.jupiter\.api\.)?Disabled\([[:space:]]*"([^"]*)".*/\2/p')"
       if [ -z "${reason}" ]; then
         echo "OFFENDER ${class}: @Disabled carries no reason string (D-03 requires one)"
         offenders=$((offenders + 1))
         continue
       fi
 
-      if ! grep -rlF "${class}" "${todo_dir}" >/dev/null 2>&1; then
+      # Anchored to the class NAME, not an unanchored substring (WR-04 secondary finding): a todo
+      # naming a differently-suffixed class (e.g. `FooITCase`) must not satisfy the requirement
+      # for `FooIT`. The surrounding-character classes stand in for a word-boundary anchor
+      # portably across BSD grep (macOS) and GNU grep (ubuntu-latest) without relying on `\b`.
+      if ! grep -rlE "(^|[^A-Za-z0-9_])${class}([^A-Za-z0-9_]|$)" "${todo_dir}" >/dev/null 2>&1; then
         echo "OFFENDER ${class}: @Disabled with a reason but no todo under ${todo_dir} names it"
         offenders=$((offenders + 1))
       fi
@@ -1133,6 +1154,41 @@ class NearMissDisabledFixtureIT {
 }
 FIXTURE
 
+# ── WR-04 fixture additions (84-12) ─────────────────────────────────────────────────────────
+# FullyQualifiedDisabledFixtureIT: the exact shape the reviewer probed as `candidates=0
+# offenders=0` on the pre-84-12 ledger — a real, legal quarantine that must NOT be invisible.
+# No filed todo names this class, so it must be an offender.
+cat > "${FIXTURE_SRC}/FullyQualifiedDisabledFixtureIT.java" <<'FIXTURE'
+package com.futbold.fixture;
+
+@org.junit.jupiter.api.Disabled("flaky")
+class FullyQualifiedDisabledFixtureIT {
+}
+FIXTURE
+
+# ConditionalDisabledFixtureIT: a JUnit CONDITIONAL annotation, not a quarantine at all — OS-
+# conditional execution, not @Disabled. Must not even be counted as a candidate.
+cat > "${FIXTURE_SRC}/ConditionalDisabledFixtureIT.java" <<'FIXTURE'
+package com.futbold.fixture;
+
+import org.junit.jupiter.api.condition.DisabledOnOs;
+import org.junit.jupiter.api.condition.OS;
+
+@DisabledOnOs(OS.WINDOWS)
+class ConditionalDisabledFixtureIT {
+}
+FIXTURE
+
+# CommentedDisabledFixtureIT: an @Disabled mention inside a `//` comment, on an otherwise
+# ENABLED class. Must not be counted as a candidate — the class is not quarantined at all.
+cat > "${FIXTURE_SRC}/CommentedDisabledFixtureIT.java" <<'FIXTURE'
+package com.futbold.fixture;
+
+// @Disabled -- we used to disable this, re-enabled after the fix landed
+class CommentedDisabledFixtureIT {
+}
+FIXTURE
+
 cat > "${FIXTURE_TODOS}/filed-fixture-todo.md" <<'FIXTURE'
 # Fixture todo (filed)
 
@@ -1170,6 +1226,30 @@ CASE4_COUNT="$(sed -n 's/^SUMMARY candidates=.*offenders=\([0-9]*\)/\1/p' <<< "$
 assert_eq "[its] D-03 ledger fixture — a todo that exists but does not name the class is still an offender" "1" "${CASE4_COUNT}"
 assert_contains "[its] D-03 ledger fixture — near-miss offender line names NearMissDisabledFixtureIT" \
   "OFFENDER NearMissDisabledFixtureIT" "${CASE4_OUT}"
+
+# WR-04 (84-12): the fully-qualified spelling is a real, legal quarantine — it must be SEEN
+# (candidates=1), and since no todo names it, it must be an offender.
+CASE5_OUT="$(ledger_offenders "${FIXTURE_SRC}/FullyQualifiedDisabledFixtureIT.java" "${FIXTURE_TODOS}")"
+CASE5_CANDIDATES="$(sed -n 's/^SUMMARY candidates=\([0-9]*\) offenders=.*/\1/p' <<< "${CASE5_OUT}")"
+CASE5_COUNT="$(sed -n 's/^SUMMARY candidates=.*offenders=\([0-9]*\)/\1/p' <<< "${CASE5_OUT}")"
+assert_eq "[its] D-03 ledger fixture — the fully-qualified @org.junit.jupiter.api.Disabled form is seen as a candidate (WR-04 — pre-fix this was candidates=0)" \
+  "1" "${CASE5_CANDIDATES}"
+assert_eq "[its] D-03 ledger fixture — the fully-qualified form with no filed todo is an offender" "1" "${CASE5_COUNT}"
+assert_contains "[its] D-03 ledger fixture — fully-qualified offender line names FullyQualifiedDisabledFixtureIT" \
+  "OFFENDER FullyQualifiedDisabledFixtureIT" "${CASE5_OUT}"
+
+# WR-04: a conditional annotation (@DisabledOnOs) is NOT a quarantine — must not be a candidate.
+CASE6_OUT="$(ledger_offenders "${FIXTURE_SRC}/ConditionalDisabledFixtureIT.java" "${FIXTURE_TODOS}")"
+CASE6_CANDIDATES="$(sed -n 's/^SUMMARY candidates=\([0-9]*\) offenders=.*/\1/p' <<< "${CASE6_OUT}")"
+assert_eq "[its] D-03 ledger fixture — @DisabledOnOs is a platform condition, not a quarantine (candidates=0)" \
+  "0" "${CASE6_CANDIDATES}"
+
+# WR-04: an @Disabled mention inside a `//` comment, on an otherwise enabled class — must not be
+# a candidate; the class is not quarantined.
+CASE7_OUT="$(ledger_offenders "${FIXTURE_SRC}/CommentedDisabledFixtureIT.java" "${FIXTURE_TODOS}")"
+CASE7_CANDIDATES="$(sed -n 's/^SUMMARY candidates=\([0-9]*\) offenders=.*/\1/p' <<< "${CASE7_OUT}")"
+assert_eq "[its] D-03 ledger fixture — a commented-out @Disabled on an enabled class is not a candidate" \
+  "0" "${CASE7_CANDIDATES}"
 echo
 
 # ── 84-11 bypass/healthy spelling corpus (TEST-08's edge set, made an enumerated, executable

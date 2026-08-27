@@ -213,15 +213,29 @@ after the maven step by parsed sequence index, and no retry — an action, a
 
 The D-03 quarantine ledger (every `@Disabled` IT must carry a reason plus a filed
 todo) is extracted into a single `ledger_offenders()` function used by BOTH the live
-check and a synthetic fixture harness run immediately after it. The harness — all
-paths under a `mktemp -d`, never `backend/src/test` — exercises a bare `@Disabled`
-with no reason, an `@Disabled` with a reason but no filed todo, a correctly filed
-`@Disabled`+todo pair (the discrimination case, proving the other two aren't
-vacuously red), and a near-miss where a todo exists but doesn't name the class. On a
-tree with zero `@Disabled` ITs (today's state) the live check's PASS line states
-explicitly that it evaluated 0 candidates, rather than reading as an unqualified
-proven pass. `*IT.java` files are Java source, not one of D-08's two structured
-subjects, so the `disabledWithoutDocker` check over them stays a plain text search.
+check and a synthetic fixture harness run immediately after it. The annotation is
+matched by SHAPE (`DISABLE_SHAPE`), not by one literal spelling (WR-04): it admits
+both the short `@Disabled` and fully-qualified `@org.junit.jupiter.api.Disabled` forms,
+while excluding a JUnit conditional annotation like `@DisabledOnOs` (a platform
+condition, not a quarantine) and an `@Disabled` mention inside a `//` comment on an
+otherwise enabled class. Before this fix the fully-qualified form was invisible to the
+ledger entirely (`candidates=0 offenders=0` on a real, legal quarantine — the live
+check then printed the reassuring "zero @Disabled ITs" PASS line over a tree that had
+one), while the bare substring match ALSO false-flagged both non-quarantine shapes. The
+filed-todo match is anchored to the class name using surrounding non-identifier
+characters (portable across BSD and GNU grep without relying on `\b`), so a todo naming
+a differently-suffixed class (e.g. `FooITCase`) cannot satisfy the requirement for
+`FooIT`. The harness — all paths under a `mktemp -d`, never `backend/src/test` —
+exercises a bare `@Disabled` with no reason, an `@Disabled` with a reason but no filed
+todo, a correctly filed `@Disabled`+todo pair (the discrimination case, proving the
+other two aren't vacuously red), a near-miss where a todo exists but doesn't name the
+class, the fully-qualified form with no filed todo (must be an offender), a conditional
+annotation (must not be a candidate), and a commented-out annotation (must not be a
+candidate). On a tree with zero `@Disabled` ITs (today's state) the live check's PASS
+line states explicitly that it evaluated 0 candidates, rather than reading as an
+unqualified proven pass. `*IT.java` files are Java source, not one of D-08's two
+structured subjects, so the `disabledWithoutDocker` check over them stays a plain text
+search.
 
 **What it deliberately does not prove:** it never runs a build. It cannot tell you
 whether a live IT passes — only that the machinery which would catch a failing one is
@@ -251,7 +265,7 @@ throwaway 25th bypass id and observing the assertion count hold, then removing i
 (84-11-SUMMARY.md). `literal_replace()` (the fixture-mutation primitive) requires
 **perl** on `PATH`, alongside `yq`, for its dependency-free literal (non-regex)
 substring replace — see the suite's own `require_perl()` for why bash's
-`${var/pattern/replacement}` was rejected. **23 assertions.**
+`${var/pattern/replacement}` was rejected. **28 assertions.**
 Run: `bash scripts/__tests__/failsafe-binding.test.sh`
 
 ### `identity-scrub.test.sh`

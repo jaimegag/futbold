@@ -217,11 +217,27 @@ one invoke maven would add minutes there and make Docker a dependency of a DB-fr
 check — the fixture harness above runs entirely under its own `mktemp` directory and
 touches nothing in `backend/src/test`, preserving that constraint.
 
-84-11 adds a named bypass/healthy spelling corpus (`BYPASS_CORPUS`/`HEALTHY_CORPUS`,
-in progress — see this suite's own header comment above the corpus block for the
-current extension-point description) run against the SAME `pom_binding_offenders()`/
-`workflow_gate_offenders()` the live check above calls, emitting exactly four
-assertions regardless of corpus size. **23 assertions.**
+**When a new way to silently un-gate the ITs is discovered, add it to `BYPASS_CORPUS`
+as one array entry plus one `apply_bypass_mutation()` branch and confirm it reds —
+never add a pattern, and never open another verification round.** Each of the three
+prior rounds (84-02, 84-05..08, and the review that produced 84-11) closed the ONE
+reproduced spelling and left an adjacent one open for the next round to find; 84-11
+is what changes that economics. `BYPASS_CORPUS` (24 ids) and `HEALTHY_CORPUS` (8
+ids) run every named spelling against the SAME `pom_binding_offenders()`/
+`workflow_gate_offenders()` the live check above calls — never a copy of their
+logic, following the `ledger_offenders()` precedent above — deriving each fixture
+from the LIVE pom/workflow files by textual mutation into its own `mktemp -d`
+(chained onto the D-03 ledger fixture harness's EXIT trap), never committed.
+`HEALTHY_CORPUS` is the other half of the same claim: a guard that reds on healthy
+input is its own outage, which the first review's own fix code failed to avoid.
+Assertion-count-stability holds by construction here too: the corpus emits exactly
+FOUR assertions (a non-vacuity floor plus one accumulated all-ids-agree assertion,
+per corpus) regardless of how many ids either array carries — proven by adding a
+throwaway 25th bypass id and observing the assertion count hold, then removing it
+(84-11-SUMMARY.md). `literal_replace()` (the fixture-mutation primitive) requires
+**perl** on `PATH`, alongside `yq`, for its dependency-free literal (non-regex)
+substring replace — see the suite's own `require_perl()` for why bash's
+`${var/pattern/replacement}` was rejected. **23 assertions.**
 Run: `bash scripts/__tests__/failsafe-binding.test.sh`
 
 ### `identity-scrub.test.sh`
@@ -266,6 +282,15 @@ runs, with none.
   `brew install yq`; it is preinstalled on `ubuntu-latest`, and both CI
   workflows also verify it explicitly at the top of `test-scripts` (alongside
   `psql`/`pg_dump`) so a missing parser fails loudly before any suite runs.
+  84-11 adds a second hard preflight on the SAME suite: `require_perl()`
+  needs **`perl`** on `PATH` for the bypass/healthy corpus's literal fixture
+  mutation (see the suite subsection above). Also a hard `exit 1`, never a
+  skip. Unlike `yq`, neither CI workflow verifies `perl` explicitly in the
+  `Verify psql, pg_dump and yq are on PATH` step — it is universally
+  preinstalled as a base component of `ubuntu-latest` and macOS, so its
+  absence would be a very unusual signal worth a loud failure rather than a
+  guarded preflight. This is a documented gap, not an oversight: if it is
+  ever wrong, add `perl --version` to that same step.
 - **`db-migration.integration.test.sh`** has three preflights, three different
   behaviours:
   - **`psql` and `pg_dump` on `PATH`** — hard `exit 1` always, never a skip. The

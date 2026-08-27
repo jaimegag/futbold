@@ -90,6 +90,42 @@ works.
   available in the `test-scripts` job of BOTH workflows before relying on it, since an unavailable
   parser would silently degrade the guard — the exact failure mode this phase exists to end.
 
+- **D-09 (operator, 2026-08-27 — LOCKED):** Fund a **fourth bounded gap-closure round** for TEST-08,
+  scoped to CR-01, CR-03 and CR-05 from `84-REVIEW-GAPS2.md` (all three already carry working `yq`
+  code). The "can never again silently report a green `verify` while running zero of them" wording of
+  Criterion 2 / TEST-08 is **kept as the target** — it is not being narrowed to a corpus-scoped claim.
+
+  **The governing constraint, and the reason this round is expected to differ from rounds 1–3: fix
+  properties, not spellings.** Every prior round closed the reproduced spelling and the next review
+  found an adjacent one:
+
+  | Round | Fixed | Next round's adjacent spelling |
+  |-------|-------|-------------------------------|
+  | 1 (84-02) | guard written | unanchored substring (`84-REVIEW.md`) |
+  | 2 (84-05..08) | relocation, bare `-DskipITs` | `<pluginManagement> <!-- c -->`, same-line `\|\| true` |
+  | 3 (84-09..13, D-08) | the whole regex/parse category | `<skipITs>` node, `exit 0` on its **own line**, `deploy.needs` |
+
+  Round 3 is the proof that technique alone is not enough: D-08 genuinely killed its category, yet
+  `WF-INVOCATION` still pins one required line and constrains nothing else in the multi-line `run:`
+  scalar — so the round-2 defect reappeared one newline away.
+
+  Therefore: **CR-03's whole-body constraint is the model for this round.** Constrain the entire
+  comment-stripped `run:` body to an exact allowed program, so anything appended anywhere is an
+  offender by construction. Prefer closed-property checks over enumerated-list checks everywhere they
+  are available. A fix that adds one more allowed/forbidden token to a list is presumptively wrong —
+  if a reviewer can append a newline and defeat it, it was a spelling.
+
+  **CR-05 is a different animal and must not be treated as a spelling at all.** Nothing in the repo
+  asserts `deploy.needs` contains `test-backend`; `ci-wiring.test.sh:72,80` assert only `test-scripts`.
+  That is a missing rule, not an evadable one. Removing one token leaves `failsafe-binding` 28/0 and
+  `ci-wiring` 52/0 while the deploy no longer waits for the ITs at all. Assert the full `deploy.needs`
+  membership for every job that gates a deploy, in **both** workflows.
+
+  Scope note: verifier estimates one gap-closure plan's worth of work (`84-VERIFICATION.md`). If this
+  round also produces an adjacent-spelling recurrence, that is decisive evidence the "can never"
+  wording is not achievable at proportionate cost, and the narrower corpus-scoped claim should be
+  adopted at that point rather than funding a fifth round.
+
 ### Claude's Discretion
 
 - Exact Failsafe plugin configuration (goal bindings, `<includes>`, whether to pin a version given

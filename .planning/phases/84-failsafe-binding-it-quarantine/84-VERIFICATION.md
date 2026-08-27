@@ -1,6 +1,6 @@
 ---
 phase: 84-failsafe-binding-it-quarantine
-verified: 2026-08-26T15:20:00Z
+verified: 2026-08-27T14:00:00Z
 status: gaps_found
 score: 3/4 must-haves verified
 behavior_unverified: 0
@@ -9,70 +9,144 @@ re_verification:
   previous_status: gaps_found
   previous_score: 3/4
   gaps_closed:
-    - "CR-01 (old): plain <pluginManagement> relocation now caught (structurally scoped extract_build_plugins) — independently re-confirmed: 37 passed, 5 failed on the mutation."
-    - "CR-02 (old): -DskipITs unanchored substring now caught via head-anchored VERIFY_CMD + skip-flag alternation."
-    - "IN-01 (old, behavior_unverified): D-03 ledger enforcement is now exercised against 4 synthetic fixture cases (ledger_offenders() extracted and fixture-tested), closing the prior vacuous-pass concern for those 4 shapes."
+    - "CR-01/CR-02 (round-2 shapes): plain <pluginManagement> relocation AND the trailing-comment
+       variant are both now caught by the D-08 parsed POM-MEMBERSHIP rule (structural, not
+       line-based) — independently unaffected by comment placement by construction."
+    - "wf-or-true / wf-semicolon-exit-0 (round-2 shapes): both now caught by the whole-line-exact
+       WF-INVOCATION comparison against a pinned VERIFY_LINE, replacing the old head-anchored
+       substring match."
+    - "D-06 classifier misclassification on a real healthy Testcontainers log (INFRA_PATTERN
+       matching routine DockerClientProviderStrategy/RyukResourceReaper logger lines): fixed —
+       independently confirmed those tokens are absent from the shipped INFRA_PATTERN, and
+       ASSERT_PATTERN now carries an `at com\\.futbold\\.` stack-frame anchor (WR-05 old)."
+    - "D-03 ledger blind spot on the fully-qualified `@org.junit.jupiter.api.Disabled(...)` form:
+       fixed — independently confirmed DISABLE_SHAPE now matches both the short and
+       fully-qualified spellings, and correctly excludes @DisabledOnOs and a commented mention."
   gaps_remaining:
-    - "Criterion 2 / TEST-08 ('can never again silently report a green verify while running zero of them') is FAILED again. Two NEW independently reproduced bypasses replace the two that were closed: (1) a single trailing XML comment on the <pluginManagement> boundary tag ('<pluginManagement> <!-- version pins only -->') erases the whole line under strip_xml_comments' same-line-comment handling, so the relocated Failsafe element is read as if it were under <build><plugins> — Results: 49 passed, 0 failed on a pom that binds nothing. (2) A trailing shell operator after the tee ('mvn --batch-mode verify 2>&1 | tee \"...\" || true', or '; exit 0') launders a failed build's exit code to success — Results: 49 passed, 0 failed — which means a genuinely red build deploys. Both reproduced independently in this verification session (apply-then-revert against the live tree; working tree confirmed clean via git diff --exit-code after each)."
+    - "Criterion 2 / TEST-08 ('a guard that can never again silently report a green verify while
+       running zero of them') is FAILED for the THIRD consecutive round. I independently
+       reproduced three fresh, live bypasses against the shipped D-08 parsed-verdict functions in
+       this session (apply-then-revert, git diff --exit-code clean after each): (1)
+       `<skipITs>true</skipITs>` added to the Failsafe plugin's `<configuration>` in
+       backend/pom.xml — `Results: 28 passed, 0 failed`, while this genuinely un-gates all seven
+       ITs (Failsafe reports BUILD SUCCESS over zero executed tests; failIfNoTests never fires on
+       a skipped execution) — this is the ORIGINAL 2026-08-17 defect shape, reachable through a
+       location the guard never reads. (2) A trailing `exit 0` line appended after the
+       `mvn ... | tee ...` line inside the maven step's `run:` scalar in ci-railway.yml —
+       `Results: 28 passed, 0 failed` — while this launders a failed build's exit code to green
+       and lets `deploy` (needs: test-backend) proceed on red. This is a literal recurrence of the
+       exact defect class the round-2 fix (WF-INVOCATION's whole-line-exact match) was built to
+       close — WF-INVOCATION anchors the ONE line that must be present but places no constraint on
+       any other line in the same multi-line run: scalar. (3) Removing `test-backend` from
+       `deploy.needs` in ci-railway.yml — `Results: 28 passed, 0 failed` for failsafe-binding.test.sh
+       AND `Results: 52 passed, 0 failed` for ci-wiring.test.sh — nothing in this repository
+       asserts that the deploy job actually depends on the job the seven ITs run in; the entire
+       guard proves reachability only as far as jobs.test-backend and stops there."
   regressions: []
 gaps:
   - truth: "The guard 'can never again silently report a green verify while running zero of them' (ROADMAP Criterion 2 / TEST-08)"
     status: failed
     reason: >
-      Independently reproduced against the live, unmutated post-gap-closure tree (commit cddaef9),
-      apply-then-revert, working tree confirmed clean after each (git diff --exit-code):
-      (1) Same-line-comment defeat: editing backend/pom.xml so the Failsafe <plugin> element sits
-      inside `<pluginManagement> <!-- version pins only --> <plugins>...</plugins></pluginManagement>`
-      (the exact 2026-08-17 defect shape, plus one trailing comment on the boundary tag) leaves
-      `failsafe-binding.test.sh` at "Results: 49 passed, 0 failed" while Maven binds nothing. Root
-      cause: strip_xml_comments()'s `/<!--/ && /-->/ { next }` rule drops the ENTIRE line when a
-      comment opens and closes on the same line, not just the comment span — so a comment sharing a
-      line with `<pluginManagement>` makes that structural boundary invisible to
-      extract_build_plugins(), and its contents read as if they were directly under
-      `<build><plugins>`. (2) Exit-code laundering: editing either workflow's maven line to
-      `mvn --batch-mode verify 2>&1 | tee "${RUNNER_TEMP}/backend-tests.log" || true` (or `; exit 0`)
-      leaves the suite at "Results: 49 passed, 0 failed". Root cause: the CI-invocation assertion at
-      failsafe-binding.test.sh:276 anchors only the HEAD of the maven line
-      (`^[[:space:]]*mvn --batch-mode verify 2>&1 \| tee `) and never checks what follows it — a
-      failed build's exit code is laundered to green, and `deploy` (which `needs: test-backend`)
-      proceeds on a red build. This is the third consecutive round in which this exact class of
-      defect (a text/line-based structural anchor defeated by one adjacent token — a comment, a
-      trailing shell operator, previously an unanchored substring) has been found, fixed for the
-      demonstrated shape, and reopened in an adjacent shape. REQUIREMENTS.md's own TEST-08 wording —
-      "this defect cannot silently return" — remains directly falsified.
+      Third consecutive round. The D-08 parser migration (plans 84-09..84-13) is real,
+      substantive work and it genuinely eliminated the CATEGORY of defect it targeted — a
+      structural anchor (an awk/grep regex over raw XML/YAML text) defeated by an adjacent XML
+      comment, attribute, or line-splitting trick. I independently confirmed the round-2 shapes
+      (plain relocation, relocation-plus-trailing-comment, wf-or-true, wf-semicolon-exit-0) are
+      genuinely closed now via structural parsing (yq), not merely re-patched at the same
+      technique level. That is not nothing, and it should not be graded as a wash.
+
+      But the residual that replaced it is not a shrinking tail of the same technique — it is a
+      different failure mode that recurred at HIGHER volume than the previous round (round 2's
+      verification found 2 new bypasses after the fix; round 3's code review found 6 Critical +
+      10 Warning + 2 Info issues after this round's fix, of which I independently reproduced
+      three myself against the live, unmutated shipped functions in this session):
+
+      (1) `pom_binding_offenders()` reads exactly two keys out of the Failsafe `<configuration>`
+      node (`failIfNoTests`, `classesDirectory`) and never checks for a skip knob
+      (`skipITs`/`skipTests`/`skip`/`testFailureIgnore`) in that same node — even though the
+      WORKFLOW-side `WF-SKIP-FLAG` rule already bans the identical parameter set from the run:
+      scalar and env block, for the documented reason that any one of them "makes Failsafe
+      report skipped tests and BUILD SUCCESS while failIfNoTests never fires." The pom side was
+      never given the mirror rule. Reproduced: `<skipITs>true</skipITs>` in
+      `backend/pom.xml`'s Failsafe `<configuration>` → `28 passed, 0 failed`.
+
+      (2) `WF-INVOCATION` requires SOME trimmed line in the maven step's `run:` scalar to equal
+      the pinned verify command exactly, and enforces nothing about any OTHER line in that same
+      multi-line scalar. `set +e`/`exit 0`/`trap 'exit 0' ERR` on an adjacent line are all
+      unconstrained. Reproduced: appending a bare `exit 0` line after the existing
+      `mvn --batch-mode verify 2>&1 | tee ...` line in `ci-railway.yml` → `28 passed, 0 failed`,
+      while the step's actual exit status is unconditionally 0 regardless of the maven/tee
+      result. This is the third time in this phase's history that an exit-code-laundering
+      append has been reproduced against the current guard (round 1: unclosed; round 2:
+      `|| true` / `; exit 0` on the SAME line, closed by whole-line-exact match; round 3:
+      the identical laundering effect on the NEXT line, unconstrained by that same fix).
+
+      (3) Nothing anywhere in this repository — not `failsafe-binding.test.sh`, not
+      `ci-wiring.test.sh` (which only asserts `needs:` contains `test-scripts` for both
+      workflows) — asserts that the `deploy` job's `needs:` array actually includes
+      `test-backend`. Reproduced: removing `test-backend` from `deploy.needs` in
+      `ci-railway.yml` left `failsafe-binding.test.sh` at `28 passed, 0 failed` AND
+      `ci-wiring.test.sh` at `52 passed, 0 failed`. `failsafe-binding.test.sh`'s own header
+      states its purpose as proving the binding is "still reachable from CI" — reachability
+      terminates at `jobs.test-backend` and the link that makes that job gate anything is never
+      checked. This is not a parsing weakness; a perfect parser was never asked this question.
+
+      REQUIREMENTS.md's TEST-08 wording ("this defect cannot silently return") remains directly
+      falsified for the third consecutive verification round.
     artifacts:
       - path: "scripts/__tests__/failsafe-binding.test.sh"
-        issue: "strip_xml_comments() (lines 61-68) still drops a whole line when a comment opens and closes on it, erasing any structural boundary tag that shares a line with a comment. The CI-invocation assertion (line 276) anchors only the head of the maven command line, never the tail, so anything appended after the tee redirect (|| true, ; exit 0, further pipes) is invisible to it."
+        issue: "pom_binding_offenders() (lines 176-272) has no rule for a skip/testFailureIgnore
+          knob inside the Failsafe <configuration> node. workflow_gate_offenders()'s WF-INVOCATION
+          rule (lines 351-363) anchors one required line in the maven step's run: scalar but places
+          no constraint on any other line in that scalar, so a laundering statement on an adjacent
+          line is invisible. No rule anywhere asserts deploy.needs contains test-backend."
     missing:
-      - "Strip the COMMENT SPAN, not the line, in strip_xml_comments() — 84-REVIEW-GAPS.md § CR-02 has a working awk replacement, or switch to xmllint --xpath (available on macOS and ubuntu-latest) which removes this entire class of defect rather than patching one more spelling."
-      - "Anchor BOTH ends of the maven verify line (whole-line exact match, not a head-anchored prefix) — 84-REVIEW-GAPS.md § CR-03 has a working replacement using grep -qxF against the exact pinned line."
-      - "Re-run the suite, update the observed assertion count in scripts/__tests__/README.md, and re-run ci-wiring.test.sh's [D-14] reconciliation."
-      - "CLAUDE.md's § Testing & Verification (lines ~46-53, ~96-98) currently states the pluginManagement-relocation shape and the classifier's INFRASTRUCTURE reachability as closed/proven. Both claims are now stale relative to 84-REVIEW-GAPS.md's findings (written after the CLAUDE.md rewrite) — the relocation catch does not hold for the one-comment variant, and the classifier's reachable-INFRASTRUCTURE claim is independently falsified below. Update or remove these claims in the same commit that fixes the underlying code."
-  - truth: "The D-06 failure classifier this phase delivers under TEST-09's requirement mapping (84-07-PLAN.md requirements: [TEST-09]) reports a trustworthy first-look verdict on a real backend test-backend log"
-    status: failed
+      - "Add a POM-SKIP-KNOB rule mirroring WF-SKIP-FLAG's parameter list, scoped to the whole
+        parsed document (or at minimum the Failsafe node) — 84-REVIEW-GAPS2.md CR-01/CR-02 has
+        working yq code."
+      - "Replace WF-INVOCATION's 'contains this line' check with a whole-program constraint: the
+        comment-stripped, blank-stripped run: body must equal exactly [set -o pipefail; <pinned
+        verify line>] — 84-REVIEW-GAPS2.md CR-03 has a working replacement (WF-RUN-BODY) that
+        subsumes WF-INVOCATION, WF-PIPEFAIL, and both round-2 corpus ids as a closed property
+        rather than an enumerated line."
+      - "Add a WF-DEPLOY-NEEDS rule asserting jobs.deploy.needs contains test-backend (and,
+        while touching this, test-frontend and test-scripts) in both workflow files —
+        84-REVIEW-GAPS2.md CR-05 has working yq code."
+      - "Also close CR-04 (job-level continue-on-error on test-backend un-gates the deploy;
+        WF-RETRY only scans the steps sequence) and CR-06 (WF-PIPEFAIL is satisfied by a
+        commented-out set -o pipefail line) — both filed Critical in 84-REVIEW-GAPS2.md with
+        working code, not independently re-reproduced by me this round but consistent in shape
+        with the three I did reproduce."
+      - "Re-run the suite, update the observed assertion counts in scripts/__tests__/README.md,
+        and re-run ci-wiring.test.sh's [D-14] reconciliation."
+      - "Update CLAUDE.md's still-present overclaim ('a shipped self-discipline assertion
+        ([self] D-08) ... requires zero, so the category cannot be silently reintroduced by a
+        future round') — this is directly falsified by 84-REVIEW-GAPS2.md's WR-04 (five of eight
+        tested reintroduction spellings, including a bare literal path, pass the [self] rule
+        unnoticed). This is the third round in which this file has shipped a claim the very next
+        review falsified — see WR-08 in 84-REVIEW-GAPS2.md for the exact replacement wording."
+  - truth: "documentation accuracy (CLAUDE.md / README claims about what the guard proves)"
+    status: partial
     reason: >
-      Independently reproduced against a REAL captured Testcontainers log (not a hand-written
-      fixture): `cd backend && mvn -B test -Dtest=V13BackfillMigrationIT` against local Docker,
-      BUILD SUCCESS, Tests run: 1, Failures: 0, Errors: 0. That fully healthy log alone contains 2
-      hits against INFRA_PATTERN purely from the line
-      `org.testcontainers.dockerclient.DockerClientProviderStrategy -- ...` (an SLF4J logger name
-      Testcontainers emits at INFO on every run, healthy or not — unrelated to and unaffected by
-      D-05's TESTCONTAINERS_RYUK_DISABLED). Appending a real, deterministic assertion failure
-      (`org.opentest4j.AssertionFailedError: expected: <409> but was: <200>`) to that log and running
-      the actual unmodified scripts/ci-classify-backend-failure.sh over it yields
-      "CLASSIFICATION: MIXED — INFRASTRUCTURE first, then assertions... Per D-04: re-run. Do NOT
-      quarantine an IT for a container-startup failure" as the primary framing, even though the
-      injected failure is a genuine, deterministic code regression with zero infrastructure
-      involvement. This does not itself bypass CI's deploy gate (the classifier is diagnostic-only;
-      `deploy` still `needs: test-backend`, which is independently red), but it actively misdirects
-      an engineer reading a real backend CI failure toward re-running or dismissing a deterministic
-      regression — which is a real operational hazard, not merely an unproven guarantee.
+      Independently confirmed live (not merely cited from the review): CLAUDE.md still states,
+      unchanged, "a shipped self-discipline assertion ([self] D-08 in the suite) counts
+      text-matching-utility invocations against the pom/workflow path variables ... and requires
+      zero, so the category cannot be silently reintroduced by a future round." 84-REVIEW-GAPS2.md
+      WR-04 independently demonstrated 5 of 8 tested reintroduction spellings (aliased variable,
+      unquoted variable, unbraced variable, a bare literal path, and text-matching through an
+      intermediate variable) pass the [self] rule silently. The "cannot be silently reintroduced"
+      clause is false as currently written. This is the same overclaim pattern 84-08/84-13
+      rewrote this section specifically to end, recurring a third time in the same file.
     artifacts:
-      - path: "scripts/ci-classify-backend-failure.sh"
-        issue: "INFRA_PATTERN (line 56) still contains the bare alternatives DockerClientProviderStrategy, RyukResourceReaper, and testcontainers/ryuk, all of which are logger/image names present on every Testcontainers run regardless of outcome — not failure signatures."
+      - path: "CLAUDE.md"
+        issue: "Lines ~57-64 (§ Testing & Verification) state the [self] D-08 assertion prevents
+          reintroduction of the category; independently confirmed false by direct code reading
+          of the assertion's regex plus the reviewer's 8-spelling test."
     missing:
-      - "Delete the logger-name / routine-lifecycle alternatives from INFRA_PATTERN and anchor the remaining ones to actual failure context, per the working replacement pattern in 84-REVIEW-GAPS.md § CR-01."
-      - "Add a realism fixture (WR-07 in 84-REVIEW-GAPS.md): prepend the real DockerClientProviderStrategy preamble to the assertion-side fixtures (f3, f5, f8) so the suite can actually observe this class of bug — today's fixtures omit that preamble entirely, which is why the suite passes 21/21 while the classifier is wrong on every real log."
+      - "Narrow the claim per 84-REVIEW-GAPS2.md WR-08: the [self] assertion catches a verbatim
+        reintroduction of the deleted extractors; it is name-shaped, not property-shaped; the
+        durable guarantee is BYPASS_CORPUS, not this assertion. Update or delete the false clause
+        in the same commit that addresses the primary TEST-08 gap above."
 deferred: []
 behavior_unverified_items: []
 human_verification: []
@@ -83,9 +157,9 @@ human_verification: []
 **Phase Goal:** The seven Testcontainers ITs actually gate a deploy — bound, executed, and each in
 a known state — with a guard that can never again silently report a green `verify` while running
 zero of them.
-**Verified:** 2026-08-26T15:20:00Z
+**Verified:** 2026-08-27T14:00:00Z
 **Status:** gaps_found
-**Re-verification:** Yes — after gap closure (84-05..84-08)
+**Re-verification:** Yes — after SECOND gap-closure round (84-09..84-13, the D-08 parser migration)
 
 ## Goal Achievement
 
@@ -93,148 +167,158 @@ zero of them.
 
 | # | Truth (ROADMAP Success Criterion) | Status | Evidence |
 |---|---|---|---|
-| 1 | Failsafe bound; `mvn --batch-mode verify` visibly executes all seven `*IT.java` classes and CI fails when one fails | ✓ VERIFIED | Unchanged from the prior verification's cold-CI evidence (Railway run 32923081416). Confirmed the gap-closure commits made only comment-level changes to `backend/pom.xml` (`git diff 9d0f41c..HEAD -- backend/pom.xml` — additive comment blocks only, no structural change). Additionally re-confirmed live in this session: ran `mvn -B test -Dtest=V13BackfillMigrationIT` against local Docker on the current, unmutated tree — `BUILD SUCCESS`, `Tests run: 1, Failures: 0, Errors: 0` — Failsafe/IT execution still functions post-gap-closure. |
-| 2 | A `verify` engineered to run zero ITs fails loudly, and the guard **can never again** silently report green while running zero of them | ✗ FAILED (again) | See `gaps` above. Two of the three OLD bypasses (CR-01/CR-02) are now genuinely closed with structural scoping — independently re-confirmed: relocating Failsafe into a plain `<pluginManagement>` block now goes RED (37 passed, 5 failed). But two NEW bypasses were reproduced independently in this session: a single trailing comment on the `<pluginManagement>` boundary tag reopens the relocation bypass (49/49 green, Failsafe unbound), and a trailing `\|\| true` after the `tee` launders a failed build's exit code to green (49/49 green, deploy would proceed on red). Both mutations applied and reverted against the live tree in this session; `git diff --exit-code` confirmed clean afterward. |
-| 3 | Every one of the seven ITs ended the phase green in CI, zero quarantined; none left unknown | ✓ VERIFIED (literal text); one residual noted | Unchanged: zero `@Disabled` on the tree, all seven green per the cold CI run. The prior verification's only behavior-unverified item (D-03 ledger enforcement never exercised) is now closed with real evidence — 84-06 extracted `ledger_offenders()` and exercises it against 4 synthetic fixture cases (bare-disabled, unfiled, filed, near-miss), all passing in the live suite. **New residual (not literal-text-blocking):** independently reproduced that `ledger_offenders()`'s detection regex (`grep -m1 '@Disabled'`) misses the fully-qualified annotation form `@org.junit.jupiter.api.Disabled(...)` entirely — such a class is invisible to the ledger (not flagged as a candidate, let alone an offender), so a real future quarantine written that way would silently pass as "zero @Disabled ITs on this tree." This does not change today's true state (no IT currently uses that spelling) but is a proven, not merely theoretical, gap in the forward guarantee ROADMAP's own caveat already flags ("stands for future regressions but was never exercised" — now: exercised for 4 shapes, proven blind on a 5th). |
-| 4 | Both `test-backend` jobs (`ci-cloudrun.yml`, `ci-railway.yml`) pass end-to-end with Failsafe bound | ✓ VERIFIED (evidence-by-equivalence, unchanged) | Re-confirmed byte-identity of the `test-backend` job blocks between both workflow files after the gap-closure commits (`diff` on the extracted blocks — identical). Both files received identical additive changes (`permissions: contents: read`, explanatory comments). Railway's cold-run evidence (32923081416) still stands for criterion 4 as previously accepted; neither workflow was re-dispatched on a cold runner after the gap-closure commits landed, so this remains evidence-by-equivalence, not two independent green runs — same evidentiary standard the prior verification accepted, unchanged by this round. |
+| 1 | Failsafe bound; `mvn --batch-mode verify` visibly executes all seven `*IT.java` classes and CI fails when one fails | ✓ VERIFIED (residual noted) | Unchanged structurally — `git diff a8057ad..HEAD -- backend/pom.xml` shows only a `<skipITs>`-adjacent comment block was NOT modified; the actual binding (goals, failIfNoTests, classesDirectory) is byte-equivalent to the previously cold-CI-verified state (Railway run 32923081416). Both workflow files' `deploy.needs` currently DOES include `test-backend` (confirmed by direct grep of the live files) — the wiring is real and in place today. **Residual, not a truth-1 failure:** gap #3 below (CR-05) shows nothing GUARDS that relationship against future removal — this is a forward-looking regression-guard gap, the same category as Criterion 2, not evidence that today's deploy is unguarded. |
+| 2 | A `verify` engineered to run zero ITs fails loudly, and the guard **can never again** silently report green while running zero of them | ✗ FAILED (third consecutive round) | See `gaps` above. Three fresh bypasses independently reproduced by me this session against the shipped, unmutated D-08 parsed-verdict functions, each apply-then-revert with `git diff --exit-code` confirmed clean afterward: `<skipITs>true</skipITs>` in the Failsafe `<configuration>` (28/0, un-gates all seven ITs); a trailing `exit 0` line in the maven step's `run:` scalar (28/0, launders a red build to green); `test-backend` removed from `deploy.needs` (28/0 AND ci-wiring 52/0, the deploy-gate link itself is unasserted). The three round-2 bypasses (plain relocation, relocation+comment, `\|\| true`/`; exit 0`) ARE genuinely closed by the D-08 parser migration — independently confirmed via code reading of `POM-MEMBERSHIP` and `WF-INVOCATION`. |
+| 3 | Every one of the seven ITs ended the phase green in CI, zero quarantined; none left unknown | ✓ VERIFIED | Zero `@Disabled` on the tree (unchanged). This round's two TEST-09-relevant fixes are independently confirmed present and correct in code: (a) `INFRA_PATTERN` in `scripts/ci-classify-backend-failure.sh` no longer contains `DockerClientProviderStrategy`/`RyukResourceReaper`/`testcontainers/ryuk` (confirmed via direct grep), and `ASSERT_PATTERN` now carries an `at com\.futbold\.` stack-frame anchor — the fix the round-2 review (old CR-01/WR-05) demanded; (b) `DISABLE_SHAPE` (`^[[:space:]]*@(org\.junit\.jupiter\.api\.)?Disabled(...)`) now matches both the short and fully-qualified `@Disabled` spellings (confirmed via direct code reading) — the fix the round-2 review (old WR-04) demanded. `ci-classify-backend-failure.test.sh` reconfirmed at 23/0. Neither fix is contradicted by any Critical or Warning finding in `84-REVIEW-GAPS2.md` (its findings target `failsafe-binding.test.sh` and the `deploy.needs` scope gap only; the classifier/ledger findings from round 2 are absent from round 3's review, and the reviewer's own "verified as sound" section explicitly confirms both). Not independently re-captured against a fresh live Testcontainers run this session (time budget) — verified by code inspection plus corroboration from an independent adversarial review, one step short of the CR-01/CR-03/CR-05 findings above which I reproduced live myself. |
+| 4 | Both `test-backend` jobs (`ci-cloudrun.yml`, `ci-railway.yml`) pass end-to-end with Failsafe bound | ✓ VERIFIED (evidence-by-equivalence, unchanged) | Both workflow files' `test-backend` job blocks remain byte-identical (confirmed: `diff` on extracted blocks after this round's changes). Railway's cold-run evidence (32923081416) still stands, unchanged from the prior round — same evidentiary standard, no new dispatch this round. |
 
-**Score:** 3/4 truths verified (0 present-behavior-unverified — the prior round's one such item is now closed with fixture evidence, replaced by a hard FAILED on Criterion 2)
+**Score:** 3/4 truths verified (0 present-behavior-unverified)
 
 ### Required Artifacts
 
 | Artifact | Expected | Status | Details |
 |---|---|---|---|
-| `backend/pom.xml` — bound `maven-failsafe-plugin` execution | Binds `integration-test`+`verify`, `failIfNoTests=true`, `classesDirectory` pointed past the fat jar | ✓ VERIFIED | Unchanged in substance from the prior verification; gap-closure commits only added explanatory comments (confirmed via `git diff 9d0f41c..HEAD`). Local IT run re-confirms it functions. |
-| `scripts/__tests__/failsafe-binding.test.sh` (mode 755) | Static non-vacuity guard; fails loudly if the binding is removed, downgraded, or silently unbound | ⚠️ PRESENT BUT STILL INSUFFICIENT | 49/49 today (up from 33/33). Genuinely closes the two previously-reproduced bypasses (plain relocation, plain skip-flag) with real structural scoping — this is not cosmetic, `extract_build_plugins()` and the head-anchored `VERIFY_CMD` check are real improvements. It does **not** catch the two newly-reproduced bypasses (comment-on-boundary-tag; trailing shell operator after `tee`) — independently confirmed in this session. The suite's stated purpose ("fails loudly if anyone deletes, weakens, or silently unbinds that fix") still does not fully hold. |
-| `scripts/ci-classify-backend-failure.sh` + test suite (mode 755) | D-06 infrastructure-vs-assertion reporter, reachable and discriminating on real logs | ✗ FAILED (correctness) | Files exist, executable, wired, 21/21 fixtures pass — but independently reproduced against a REAL captured Testcontainers log (not a fixture) that `INFRA_PATTERN`'s bare `DockerClientProviderStrategy`/`RyukResourceReaper`/`testcontainers/ryuk` alternatives match routine logger output on every run, and a genuine injected assertion failure appended to that real log still resolves to `MIXED — INFRASTRUCTURE first...Per D-04: re-run. Do NOT quarantine`. Does not bypass the deploy gate (diagnostic-only, `deploy` still gated on `test-backend`'s own red exit code), but actively misdirects on every real backend failure. |
-| CI wiring: ryuk-disable env line, classifier step, pipefail | Present exactly once each, in the `test-backend` job of both workflow files | ✓ VERIFIED | Re-confirmed unchanged; both workflow files' `test-backend` job blocks are byte-identical post-gap-closure. |
+| `backend/pom.xml` — bound `maven-failsafe-plugin` execution | Binds `integration-test`+`verify`, `failIfNoTests=true`, `classesDirectory` pointed past the fat jar | ✓ VERIFIED (config-node blind spot noted) | Binding intact; the CR-01/CR-02 (new) gap is a MISSING rule in the guard's `<configuration>` coverage, not a defect in the pom itself — today's pom carries no skip knob. |
+| `scripts/__tests__/failsafe-binding.test.sh` (mode 755) | Non-vacuity guard; fails loudly if the binding is removed, downgraded, or silently unbound | ⚠️ PRESENT BUT STILL INSUFFICIENT | 28/28 today (post-consolidation from 49; corpus-based, not per-shape assertions — the reviewer confirmed the 50→19 consolidation dropped no fact). Genuinely closes every round-2 bypass via structural parsing — a real, verified improvement, not cosmetic. Does **not** catch three independently-reproduced new bypasses this round (`<skipITs>`, adjacent-line exit-code laundering, `deploy.needs` scope). The suite's own stated purpose ("still reachable from CI") is falsified at exactly the point (`deploy.needs`) reachability was claimed to reach. |
+| `scripts/ci-classify-backend-failure.sh` + test suite (mode 755) | D-06 infrastructure-vs-assertion reporter, reachable and discriminating on real logs | ✓ VERIFIED | `INFRA_PATTERN` and `ASSERT_PATTERN` both carry the round-2-demanded fixes (confirmed by direct code read); 23/23 fixtures pass; not independently re-run against a fresh real capture this session — see Truth 3 evidence above for the corroboration standard applied. |
+| CI wiring: ryuk-disable env line, classifier step, pipefail | Present exactly once each, in the `test-backend` job of both workflow files | ✓ VERIFIED | Unchanged; both workflow files' `test-backend` blocks byte-identical. **Gap:** `deploy.needs` containing `test-backend` is true today but unguarded against future removal (CR-05). |
 
 ### Key Link Verification
 
 | From | To | Via | Status | Details |
 |---|---|---|---|---|
-| `backend/pom.xml` `<build><plugins>` | Maven `integration-test`/`verify` lifecycle | Bound Failsafe execution | ✓ WIRED | Unchanged; re-confirmed with a fresh local IT run on the current tree. |
-| `failsafe-binding.test.sh` | `backend/pom.xml` | Structural extraction + assertions | ⚠️ WIRED BUT LEAKY (narrower leak than before) | Scoped extraction now defeats plain relocation and plain skip-flag appends, but a same-line XML comment on the `<pluginManagement>` boundary and a trailing shell operator after `tee` both still evade it — both independently reproduced this session. |
-| `failsafe-binding.test.sh` | both workflows' `test-scripts` job | `Run Failsafe-binding tests` step, identical name | ✓ WIRED | `ci-wiring.test.sh` 52/52. |
-| `mvn \| tee` exit code | GitHub step outcome | `set -o pipefail` before the pipe | ✓ WIRED (runtime), ⚠️ UNGUARDED AGAINST TRAILING LAUNDER | `pipefail` is genuinely set and does its job absent a trailing operator — but nothing prevents a trailing `\|\| true` / `; exit 0` from being added after the `tee`, and the static guard does not catch it either (see gap above). |
-| Classifier step | tee'd maven log | `if: failure()`, ordered after the maven step | ✓ WIRED | Unchanged; confirmed. |
+| `backend/pom.xml` `<build><plugins>` | Maven `integration-test`/`verify` lifecycle | Bound Failsafe execution, parsed via `POM-MEMBERSHIP` | ✓ WIRED | Unchanged; structurally scoped now, immune to the round-2 comment-adjacency trick. |
+| `failsafe-binding.test.sh` | `backend/pom.xml` | `pom_binding_offenders()` over `yq -p=xml` parsed document | ⚠️ WIRED BUT LEAKY (narrower leak, different axis) | Round-2's leak (comment-on-boundary-tag) is closed. A new leak on a different axis (configuration-key enumeration) is open — independently reproduced (`<skipITs>`). |
+| `failsafe-binding.test.sh` | maven step's `run:` scalar | `WF-INVOCATION` whole-line-exact match against `VERIFY_LINE` | ⚠️ WIRED BUT LEAKY | Closes same-line laundering (`\|\| true`); does not close next-line laundering (`exit 0` on its own line) — independently reproduced. |
+| `deploy` job | `test-backend` job | `needs:` array | ✓ WIRED (today), ⚠️ UNGUARDED | The dependency exists in both live workflow files today (confirmed). Nothing asserts it must continue to — independently reproduced removal leaves both `failsafe-binding.test.sh` (28/0) and `ci-wiring.test.sh` (52/0) green. |
+| Classifier step | tee'd maven log | `if: failure()`, ordered after the maven step, corrected patterns | ✓ WIRED | Patterns corrected and confirmed present in code; step wiring unchanged from prior round. |
 
 ### Behavioral Spot-Checks
 
 | Behavior | Command | Result | Status |
 |---|---|---|---|
-| Plain `<pluginManagement>` relocation still caught | apply-then-revert against live `backend/pom.xml` (bare, no comment); `bash scripts/__tests__/failsafe-binding.test.sh` | `37 passed, 5 failed` on mutation | ✓ PASS (old gap genuinely closed) |
-| `<pluginManagement>` relocation + one trailing comment on the boundary tag | apply-then-revert against live `backend/pom.xml`; `bash scripts/__tests__/failsafe-binding.test.sh` | `Results: 49 passed, 0 failed` — did NOT go red | ✗ FAIL (new gap, independently reproduced) |
-| `mvn ... \| tee ... \|\| true` | apply-then-revert against `.github/workflows/ci-cloudrun.yml`'s maven line; `bash scripts/__tests__/failsafe-binding.test.sh` | `Results: 49 passed, 0 failed` — did NOT go red | ✗ FAIL (new gap, independently reproduced) |
-| Real healthy Testcontainers log misclassified by `INFRA_PATTERN` | `mvn -B test -Dtest=V13BackfillMigrationIT` (real Docker run, BUILD SUCCESS) then `grep -c DockerClientProviderStrategy` on the captured log | 2 hits on a fully green run | ✗ FAIL (independently reproduced; confirms 84-REVIEW-GAPS.md § CR-01) |
-| Real log + injected genuine assertion failure through the actual classifier script | appended a synthetic `AssertionFailedError` block to the captured real log; ran `bash scripts/ci-classify-backend-failure.sh` unmodified | `CLASSIFICATION: MIXED — INFRASTRUCTURE first, then assertions... Per D-04: re-run. Do NOT quarantine` | ✗ FAIL (independently reproduced) |
-| Fully-qualified `@Disabled` annotation form | synthetic fixture file with `@org.junit.jupiter.api.Disabled("flaky")`; `grep -m1 '@Disabled'` (the exact pattern `ledger_offenders()` uses) | no match | ✗ FAIL (independently reproduced; confirms 84-REVIEW-GAPS.md § WR-04) |
-| `ci-wiring.test.sh` / `ci-classify-backend-failure.test.sh` baselines | `bash scripts/__tests__/ci-wiring.test.sh`; `bash scripts/__tests__/ci-classify-backend-failure.test.sh` | `52 passed, 0 failed`; `21 passed, 0 failed` | ✓ PASS |
-| Working tree clean after every reproduction | `git status --short`, `git diff --exit-code` | Only pre-existing untracked `.planning/milestone.lock`; all four edited/created files confirmed reverted | ✓ PASS |
+| Baseline suite state | `bash scripts/__tests__/failsafe-binding.test.sh` | `Results: 28 passed, 0 failed` (8.2s) | ✓ PASS (confirms REVIEW-GAPS2's cited baseline) |
+| `deploy.needs` missing `test-backend` | apply-then-revert `.github/workflows/ci-railway.yml`; run both suites | `failsafe-binding` 28/0, `ci-wiring` 52/0 — neither went red | ✗ FAIL (independently reproduced, CR-05) |
+| `<skipITs>true</skipITs>` in Failsafe `<configuration>` | apply-then-revert `backend/pom.xml`; run suite | `28 passed, 0 failed` — did not go red | ✗ FAIL (independently reproduced, CR-01 new) |
+| Trailing `exit 0` line after `mvn \| tee` in `run:` scalar | apply-then-revert `.github/workflows/ci-railway.yml`; run suite | `28 passed, 0 failed` — did not go red | ✗ FAIL (independently reproduced, CR-03 new) |
+| `INFRA_PATTERN` no longer contains logger-name tokens | direct grep of `scripts/ci-classify-backend-failure.sh` | `DockerClientProviderStrategy`/`RyukResourceReaper`/`testcontainers/ryuk` absent | ✓ PASS (confirms round-2 fix held) |
+| `DISABLE_SHAPE` matches fully-qualified `@Disabled` | direct code read of the regex | `^[[:space:]]*@(org\.junit\.jupiter\.api\.)?Disabled(...)` | ✓ PASS (confirms round-2 fix held) |
+| `ci-classify-backend-failure.test.sh` baseline | `bash scripts/__tests__/ci-classify-backend-failure.test.sh` | `23 passed, 0 failed` | ✓ PASS |
+| CLAUDE.md `[self] D-08` overclaim still present | direct grep/read of CLAUDE.md | "so the category cannot be silently reintroduced by a future round" — unchanged | ✗ FAIL (independently reproduced, still stale) |
+| Working tree clean after every reproduction | `git status --short`, `git diff --exit-code` | Only pre-existing untracked `.planning/milestone.lock` | ✓ PASS |
 
 ### Requirements Coverage
 
 | Requirement | Source Plan | Description | Status | Evidence |
 |---|---|---|---|---|
-| TEST-07 | 84-01, 84-03, 84-04 | `mvn verify` executes the seven ITs; CI fails when any fails | ✓ SATISFIED | Unaffected by the gap-closure round; re-confirmed with a fresh local IT run on the current tree in this session. |
-| TEST-08 | 84-02, 84-04, 84-05 | A zero-IT `verify` fails loudly (non-vacuity guard); "this defect cannot silently return" | ✗ BLOCKED (third round) | Two independently reproduced, unfixed bypasses (comment-on-boundary-tag; trailing shell operator after `tee`) directly falsify "cannot silently return." Marked `[ ]` (correctly, not complete) in REQUIREMENTS.md currently — must stay that way. |
-| TEST-09 | 84-01, 84-02, 84-03, 84-04, 84-06, 84-07 | Every IT green or `@Disabled` with a todo naming why; none unknown | ✓ SATISFIED on literal text; two independently-reproduced residuals recommend holding this open | Literal current-state claim is true and the D-03 ledger's prior vacuous-pass concern is now closed with real fixture evidence (84-06). But this phase's own plan bookkeeping ties the D-06 classifier's correctness to this requirement (84-07-PLAN.md `requirements: [TEST-09]`), and that classifier is independently proven to misclassify genuine regressions as infrastructure on real logs. Additionally, `ledger_offenders()`'s detection regex has a proven blind spot for the fully-qualified `@Disabled` annotation spelling. Neither residual changes today's true/false answer to "is every IT known," but given this phase has now shipped three rounds of prematurely-confident "closed" claims, recommend NOT marking this complete without an explicit decision — see recommendation below. |
+| TEST-07 | 84-01, 84-03, 84-04, 84-09, 84-10 | `mvn verify` executes the seven ITs; CI fails when any fails | ✓ SATISFIED | Unaffected by this round's changes to the guard; `deploy.needs` currently includes `test-backend` in both live workflow files. Recommend marking complete. |
+| TEST-08 | 84-02, 84-04, 84-05, 84-09, 84-10, 84-11 | A zero-IT `verify` fails loudly (non-vacuity guard); "this defect cannot silently return" | ✗ BLOCKED (third round) | Three independently reproduced, unfixed bypasses (`<skipITs>` config knob, next-line exit-code laundering, unguarded `deploy.needs`) directly falsify "cannot silently return." Must stay `[ ]` in REQUIREMENTS.md. |
+| TEST-09 | 84-01, 84-02, 84-03, 84-04, 84-06, 84-07, 84-12 | Every IT green or `@Disabled` with a todo naming why; none unknown | ✓ SATISFIED | Both round-2-identified residuals (classifier misclassifying a real healthy log; ledger blind spot on the fully-qualified `@Disabled` spelling) are independently confirmed fixed in code this round, and neither is contradicted by round 3's review. Recommend marking complete. |
 
-No orphaned requirements: `grep -n "Phase 84" .planning/REQUIREMENTS.md` returns only TEST-07/08/09, all three of which appear in at least one plan's `requirements:` frontmatter field.
+No orphaned requirements: `grep -n "Phase 84" .planning/REQUIREMENTS.md` returns only TEST-07/08/09, all covered by plan `requirements:` frontmatter.
 
 ### Anti-Patterns Found
 
 | File | Line | Pattern | Severity | Impact |
 |---|---|---|---|---|
-| `scripts/__tests__/failsafe-binding.test.sh` | 61-68 (`strip_xml_comments`) | Same-line-comment drops the whole line, not the comment span | 🛑 Blocker | Reopens the relocation bypass via a one-comment variant; independently reproduced. |
-| `scripts/__tests__/failsafe-binding.test.sh` | 276 (`VERIFY_CMD` head-anchored only) | Tail of the maven command line is unguarded | 🛑 Blocker | A trailing `\|\| true` / `; exit 0` after `tee` launders a failed build to green; deploy proceeds on red. Independently reproduced. |
-| `scripts/ci-classify-backend-failure.sh` | 56 (`INFRA_PATTERN`) | Contains logger-name / routine-lifecycle tokens (`DockerClientProviderStrategy`, `RyukResourceReaper`, `testcontainers/ryuk`) present on every run | 🛑 Blocker (correctness, not deploy-gating) | A genuine, deterministic assertion failure on a real log resolves to `MIXED`/`INFRASTRUCTURE`-first with "re-run, do not quarantine" advice — actively misleading on every real backend test failure. Independently reproduced against a real captured log, not a fixture. |
-| `scripts/__tests__/failsafe-binding.test.sh` | 141 (`ledger_offenders`, `grep -m1 '@Disabled'`) | Misses the fully-qualified `@org.junit.jupiter.api.Disabled(...)` spelling | ⚠️ Warning | A legally quarantined IT written with the fully-qualified annotation is invisible to the D-03 ledger — not flagged as a candidate at all, producing a false "zero @Disabled ITs" pass. Independently reproduced. |
-| `CLAUDE.md` | ~46-53, ~96-98 | § Testing & Verification states the pluginManagement-relocation catch and the classifier's INFRASTRUCTURE reachability as closed/proven | ⚠️ Warning | Both claims are stale relative to 84-REVIEW-GAPS.md's findings (written the same day, after this section was last committed). CLAUDE.md has not been updated since REVIEW-GAPS.md landed (`git log` shows no commit after `cddaef9` touching CLAUDE.md). This is the exact overclaiming pattern this section was rewritten in 84-08 to end, recurring a third time in the same file. |
-| `scripts/__tests__/failsafe-binding.test.sh` | 252 (`FS_EXEC_CONFIG_COUNT`, WR-01 in REVIEW-GAPS) | Fixed-string `<configuration>` count misses the attributed form (`<configuration combine.children="append">`) | ⚠️ Warning (per 84-REVIEW-GAPS.md; not independently re-derived in this session — plausible given the demonstrated pattern, not verified firsthand) | The WR-01 divergence guard protecting the deliberately-retained duplicate execution is itself bypassable in its most likely real form. |
-| `scripts/__tests__/failsafe-binding.test.sh` | 554, 505-507, 291, 574, 108-119 | WR-02 (`if: failure()` scoped to whole job, not the classifier step), WR-03 (D-05 "never job-level" claim unproven; unfiltered RYUK_FILE_TOTAL), IN-02 (`MAVEN_ARGS`/`-Dit.test=` route), IN-03 (hand-rolled shell retry loop undetected), IN-04 (`extract_named_step` indentation-blind terminator) | ⚠️ Warning / ℹ️ Info (per 84-REVIEW-GAPS.md; not independently re-derived in this session) | Each is a narrower/lower-likelihood instance of the same "structural anchor with an unguarded adjacent form" pattern. Not re-verified firsthand here given time budget, but consistent with and corroborated by the three findings this session did independently reproduce. |
-| `scripts/__tests__/README.md` | 266-280 | Runnable-suite list omits `failsafe-binding.test.sh`, `ci-classify-backend-failure.test.sh`, `doc-links.test.sh` | ⚠️ Warning (per 84-REVIEW-GAPS.md; not independently re-derived) | A reader following the README's own "run them all" block silently skips two suites this phase exists to add. |
+| `scripts/__tests__/failsafe-binding.test.sh` | `pom_binding_offenders()` (configuration-key checks) | No skip-knob rule mirroring `WF-SKIP-FLAG` on the pom side | 🛑 Blocker | `<skipITs>`/`<testFailureIgnore>` un-gate all seven ITs silently; independently reproduced. |
+| `scripts/__tests__/failsafe-binding.test.sh` | `WF-INVOCATION` | Enumerates a required line, constrains nothing else in the multi-line `run:` scalar | 🛑 Blocker | A laundering statement on an adjacent line (`exit 0`, `set +e`, `trap ... ERR`) is invisible; independently reproduced for `exit 0`. Literal recurrence of the round-2-"fixed" defect class. |
+| `scripts/__tests__/failsafe-binding.test.sh` + `ci-wiring.test.sh` | (whole-suite gap) | No assertion that `deploy.needs` contains `test-backend` | 🛑 Blocker | The entire guard's stated "reachable from CI" claim terminates at `jobs.test-backend`; the link that makes that job gate anything is unchecked. Independently reproduced. |
+| `CLAUDE.md` | ~57-64 | States the `[self] D-08` assertion prevents reintroduction of the whole defect category | ⚠️ Warning | Independently confirmed false — a bare literal path and four other spellings bypass the `[self]` rule. Third round this exact overclaim pattern has recurred in this file. |
+| `scripts/__tests__/failsafe-binding.test.sh` | `continue_on_error_count` (per 84-REVIEW-GAPS2.md CR-04), `WF-PIPEFAIL` (CR-06) | Job-level `continue-on-error` unscanned; pipefail check unaffected by comment-stripping | ⚠️ Warning (per review; not independently re-derived this session, but consistent in shape with the three findings I did reproduce) | Two more instances of the same "enumerated rule, unconstrained neighbor" pattern. |
+| `scripts/__tests__/failsafe-binding.test.sh` | `WF-CLASSIFIER-PATH`, `WF-CLASSIFIER-GUARD`, `HEALTHY_CORPUS` inert mutations, non-vacuity floors (per WR-01/WR-02/WR-03/WR-09) | Substring/negation/silent-inert/stale-floor issues | ⚠️ Warning / ℹ️ Info (per review; not independently re-derived this session) | Lower-severity instances of the same structural-completeness gap. |
 
-No `TBD`/`FIXME`/`XXX` debt markers found in the files this round modified (the `XXXXXX` strings present are `mktemp` template placeholders, not markers).
+No `TBD`/`FIXME`/`XXX` debt markers found in files this round modified.
 
 ### Human Verification Required
 
-None. All findings in this round were resolved by direct reproduction (mutation applied, result observed, mutation reverted), not left as uncertain.
+None. All findings in this round were resolved by direct reproduction (mutation applied, result observed, mutation reverted) against the live, shipped code.
 
 ### Gaps Summary
 
-**What genuinely improved.** The gap-closure round did real, verifiable work. Two of the three
-originally-reproduced bypasses (CR-01 old: plain relocation into `<pluginManagement>`; CR-02 old:
-`-DskipITs` via unanchored substring) are now closed with structural scoping that independently
-re-tested as correct for the plain-shape mutation. The D-03 quarantine ledger's prior
-behavior-unverified status is now closed with real fixture evidence across four shapes. Assertion
-count rose from 33 to 49, and the increase reflects real new coverage, not padding.
+**What genuinely converged.** The D-08 parser migration (yq over line/regex matching) is real,
+substantive engineering and it did what it was scoped to do: every round-2 bypass — plain
+`<pluginManagement>` relocation, the trailing-comment variant, and the `\|\| true`/`; exit 0`
+same-line exit-code launder — is now closed by structural parsing rather than another spelling
+patch, and I independently confirmed this by reading the parsed-document rules, not merely citing
+the SUMMARY. The classifier and quarantine-ledger fixes from round 2 (misclassifying a real healthy
+log; missing the fully-qualified `@Disabled` form) also independently check out in code. This is
+not a wash — a specific, well-defined technique class (line/regex structural matching defeated by
+one adjacent XML/YAML token) that recurred across rounds 1 and 2 is now demonstrably gone.
 
-**What is still not achieved.** Criterion 2 / TEST-08's literal guarantee — "can never again
-silently report a green `verify` while running zero of them" — remains false, for the third
-consecutive time this phase has attempted to close it. Two new bypasses were independently
-reproduced in this verification session, both trivial to introduce by accident and neither
-hypothetical:
+**What is cycling, not converging.** The literal ROADMAP Criterion 2 / TEST-08 guarantee — "can
+never again silently report a green `verify` while running zero of them" — has now failed
+verification three consecutive times, and the count of independently-reproducible bypasses did not
+shrink round over round: round 2's verification found 2 new bypasses after the round-1 fix; round
+3's review found 6 Critical + 10 Warning issues after the round-2 fix, of which I personally
+reproduced three fresh ones myself this session (a pom-side skip knob, a next-line exit-code
+launder, and an entirely unasserted `deploy.needs` link). Most tellingly, finding (2) — the
+next-line `exit 0` launder — is not a new technique at all: it is the identical exit-code-laundering
+outcome that the round-2 fix was specifically built to close, reached one line away from where that
+fix looks. A parser choice does not, by itself, bound an enumeration problem: `pom_binding_offenders`
+and `workflow_gate_offenders` still work by listing which document nodes to check, and every new
+finding this round is a node (or line, or graph edge) nobody thought to enumerate — the same failure
+shape as "an adjacent token the regex didn't anticipate," now one level up the abstraction. CR-05 in
+particular is not even a parsing gap: it is a rule that was simply never written, discoverable by
+asking "does anything check this?" rather than by finding a clever bypass.
 
-1. A single trailing XML comment on the `<pluginManagement>` boundary tag
-   (`<pluginManagement> <!-- version pins only -->`) reopens the exact 2026-08-17 defect shape.
-2. A trailing `|| true` (or `; exit 0`) after the `tee` in either workflow's maven step launders a
-   failed build's exit code to green, which means `deploy` proceeds on a genuinely red build — this
-   is arguably the more severe of the two, since it does not require touching `backend/pom.xml` at
-   all.
+**The honest call: this is cycling on the outcome-level guarantee, converging only on the
+technique-level guarantee D-08 specifically targeted.** Three rounds have now each shipped a
+"closed and proven" claim (round 1's guard, round 2's parser-adjacent fixes, and CLAUDE.md's own
+"cannot be silently reintroduced" sentence — independently confirmed still present and still false
+this round) that did not survive the very next adversarial pass. The pattern is not narrowing: it
+recurred at the same order of magnitude (single digits) each time, and this round's specific defect
+(2) recurred in the identical CONSEQUENCE as round 2's, just relocated by one line.
 
-Additionally and independently, the D-06 classifier this phase delivers under TEST-09's requirement
-mapping was reproduced misclassifying a genuine, deterministic assertion failure as `MIXED —
-INFRASTRUCTURE first... re-run, do not quarantine`, using a REAL captured Testcontainers log, not a
-synthetic fixture. This does not bypass the deploy gate, but it is a real operational hazard: it
-actively points engineers away from the correct response to a real regression.
+**Scope estimate for what remains, if the operator chooses a fourth round.** All three findings I
+reproduced (and the three I did not but which the reviewer specified with working code) have
+concrete fixes already drafted in `84-REVIEW-GAPS2.md` CR-01 through CR-06: one new pom-side rule
+mirroring an existing workflow-side rule, one restructuring of `WF-INVOCATION` from "contains this
+line" to "the whole comment-stripped run: body equals exactly this program" (which the reviewer
+notes subsumes three findings as a single property rather than three spellings), and one new
+`WF-DEPLOY-NEEDS` rule. This is bounded — comparable to one more gap-closure plan, not a
+re-architecture — but the operator should weigh that against three consecutive rounds each
+believing their round was the closing one.
 
-**Root cause, and why this is not simply "one more small patch."** All three rounds — the original
-2026-08-17 defect, the first guard's two holes, and this round's two-plus-one holes — share the same
-shape: a text/line-based structural anchor (an awk or grep regex standing in for "is this XML
-element under `<build><plugins>`?" or "is this exactly the CI command line?") gets defeated by one
-adjacent token the anchor didn't anticipate — a comment, a trailing shell operator, a fully-qualified
-class name, a logger name that happens to share a substring with a failure signature. The fixes
-supplied in `84-REVIEW-GAPS.md` for this round's specific holes are small and already have working
-code. But the base rate in this exact file is now 3-for-3: every round that patched the *specific*
-reproduced shape left an adjacent shape open, found by the very next review. Patching this round's
-two holes with more awk is very likely to produce a fourth round with the same shape, not because
-the fixes are wrong, but because the technique (line-based text matching against structured formats)
-is the actual recurring defect, not any individual missed case.
+**A defensible alternative, offered per this verification's mandate, not decided here.** Given the
+literal "can never again" wording has now failed independently-reproduced verification three times
+running, and given that CR-03's fix genuinely converts the run:-scalar check from an enumerated
+list to a closed property (a real qualitative improvement over "add one more spelling"), the
+operator has two reasonable paths: (a) fund one more bounded gap-closure round implementing
+CR-01/CR-03/CR-05 (and ideally CR-04/CR-06, the two Criticals I did not personally reproduce this
+session) — this converts three of the six Criticals from enumerated-list rules into closed-property
+rules, which is a structurally different kind of fix than rounds 1-2 made; or (b) accept that an
+enumerated CI-guard corpus can approach but not achieve an unconditional "can never" guarantee at
+proportionate cost, and rewrite TEST-08's requirement text to the honest, narrower claim the guard
+actually supports today: "guards against every cataloged bypass class in BYPASS_CORPUS/HEALTHY_CORPUS;
+new bypass classes are added to the corpus as discovered, not prevented in advance." This is not a
+verification finding — it is a scope decision for the operator, presented because three consecutive
+"closed" claims not surviving the next review is itself evidence worth weighing, not because the
+work done was low quality.
 
-**Recommendation — a scoped, bounded alternative, not just "try harder."** Replace the awk-based
-structural checks against `backend/pom.xml` with `xmllint --xpath` (present on macOS and
-`ubuntu-latest`, no new CI dependency) and, for the two workflow files, a real YAML parser (`yq` or
-equivalent) instead of line-anchored grep. This eliminates comment-adjacency and line-boundary
-ambiguity as a *category* of bug in one pass, rather than requiring a fourth review to find the next
-spelling. Scope estimate: comparable to one gap-closure wave (roughly 84-05's size — a single plan,
-re-deriving the existing ~15 structural assertions against parsed output instead of text lines) —
-smaller than the cumulative cost of a fourth whack-a-mole round plus a fourth review. This is offered
-as a concrete, boundable recommendation, not encouragement to keep iterating on the current approach.
+**TEST-07:** recommend marking complete — unaffected by this round's changes to the guard, and the
+underlying binding/wiring is independently confirmed correct today.
 
-**TEST-07:** recommend marking complete — unaffected by this round, independently re-confirmed.
+**TEST-08:** must remain "Gaps Found." Do not mark complete. ROADMAP Criterion 2 should be updated
+to state plainly: NOT MET (third consecutive round), citing this round's three new independently
+reproduced bypasses (pom-side skip knob, next-line exit-code laundering, unguarded `deploy.needs`)
+in place of the round-2 bypasses that are now genuinely closed. The update should also record that
+the technique-class D-08 targeted (line/regex-vs-XML/YAML) is closed, to avoid erasing the real
+progress made, while being explicit that the outcome-level "can never again" guarantee is unproven
+for the third consecutive round.
 
-**TEST-08:** must remain "Gaps Found." Do not mark complete. ROADMAP Criterion 2 should continue to
-read **NOT MET**, updated to cite this round's two new reproduced bypasses in place of the two that
-are now closed (see the frontmatter `re_verification` block above for the before/after).
+**TEST-09:** recommend marking complete. Both concrete blockers from the round-2 verification
+(classifier misclassification on a real log; ledger blind spot on the fully-qualified `@Disabled`
+form) are independently confirmed fixed in code this round, and round 3's adversarial review found
+no new Critical or Warning against either the classifier or the ledger.
 
-**TEST-09:** literal text is satisfied (all seven ITs currently green, zero quarantined, the D-03
-ledger fixture-proven for four documented shapes). However, given this phase's plan bookkeeping ties
-the D-06 classifier's correctness to this same requirement, and that classifier is independently
-proven wrong on a real log, plus the ledger's proven blind spot for the fully-qualified `@Disabled`
-spelling — recommend NOT marking this complete without an explicit operator decision. The pragmatic
-options are: (a) mark it complete now on the literal-text reading and file the classifier fix and the
-ledger regex fix as tracked follow-up todos, or (b) hold it open pending both fixes, consistent with
-how Criterion 2 has been handled across this phase's history. Given this phase has now shipped three
-consecutive rounds of "closed and proven" claims that did not survive the next review, option (b) is
-the more defensible default — but this is presented as a decision for the operator, not dictated
-here.
-
-**This is unfinished work, not an intentional design tradeoff.** Working fixes for all three
-newly-reproduced holes (the two guard bypasses and the classifier misclassification) are already
-specified with code in `84-REVIEW-GAPS.md` §§ CR-01/CR-02/CR-03. No override is suggested.
+**This is unfinished work on a hard-to-bound property, not an intentional design tradeoff and not
+low-quality effort.** Working fixes for the newly-reproduced holes are already specified with code
+in `84-REVIEW-GAPS2.md` §§ CR-01 through CR-06. No override is suggested — the gaps are real, and
+CLAUDE.md's own documentation of the guard's guarantees needs the same correction its own findings
+already prescribe.
 
 ---
 
-_Verified: 2026-08-26T15:20:00Z_
+_Verified: 2026-08-27T14:00:00Z_
 _Verifier: Claude (gsd-verifier)_

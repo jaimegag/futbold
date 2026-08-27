@@ -50,24 +50,38 @@ Run: `bash scripts/__tests__/ci-verify-backend-origin.test.sh`
 Behavioural suite for `scripts/ci-classify-backend-failure.sh`, the D-06 reporter
 that tells a reader of a red backend build whether the cause was container
 infrastructure or a real assertion. Invokes the real, unmodified script — never a
-copy — against nine fixtures plus a bounded-evidence check: a realistic ryuk/Docker-500
+copy — against ten fixtures plus a bounded-evidence check: a realistic ryuk/Docker-500
 log and a realistic postgres startup-timeout log, both carrying the reactor-wide
 `Tests run:` summary line every real Failsafe run emits (both shapes **measured** on
 2026-08-24, not invented), a genuine assertion failure, a clean log (must yield UNKNOWN
 rather than manufacture a verdict), both families at once (must report infrastructure
 first), unreadable/absent input (must fail closed), an application HTTP 500 alongside a
 real assertion failure (must classify as a test failure, not infrastructure — WR-03),
-and a log line beginning with a GitHub Actions workflow-command marker (must be rendered
-inert in the emitted evidence, not survive verbatim — IN-04). Every verdict assertion
-matches the whole verdict phrase (`CLASSIFICATION: <VERDICT> —`) rather than a substring
-another verdict's banner also contains, so a fixture can no longer pass unchanged if the
-classifier only ever emitted the wrong verdict (WR-02). Runs the subject under `bash`,
-matching every other suite in this directory.
+a log line beginning with a GitHub Actions workflow-command marker (must be rendered
+inert in the emitted evidence, not survive verbatim — IN-04), and a genuine test ERROR
+(a thrown exception, `Failures: 0, Errors: 1` — must classify as a test failure, not
+UNKNOWN — WR-05). Every verdict assertion matches the whole verdict phrase
+(`CLASSIFICATION: <VERDICT> —`) rather than a substring another verdict's banner also
+contains, so a fixture can no longer pass unchanged if the classifier only ever emitted
+the wrong verdict (WR-02). Runs the subject under `bash`, matching every other suite in
+this directory.
+
+The genuine-assertion, clean, mixed, and HTTP-500 fixtures carry a `TC_PREAMBLE` — two
+routine Testcontainers INFO lines copied VERBATIM from a real captured, genuinely GREEN
+`mvn -B test -Dtest=V13BackfillMigrationIT` run — because every real `test-backend` log
+carries that preamble unconditionally, and a fixture that omitted it certified behaviour
+that never occurs (WR-07). This is what makes the suite structurally capable of
+observing a class of bug it previously could not: before 84-12, `INFRA_PATTERN` matched
+two of those routine preamble lines even on a healthy run, so a genuine regression
+appended to that same real capture classified `MIXED — INFRASTRUCTURE first ... re-run,
+do NOT quarantine`, and the plain `TEST FAILURE` verdict was unreachable in production
+(CR-01) — proven, RED-then-reverted, by re-adding the deleted logger-name alternative
+back to `INFRA_PATTERN` and observing four fixtures fail.
 
 **What it deliberately does not prove:** that the pattern set covers every failure
 shape Docker and Testcontainers can produce. It proves the classification logic
 *given* a log — which is why the UNKNOWN verdict exists, and why the live CI
-dispatch in 84-04 is the complementary evidence. **21 assertions.**
+dispatch in 84-04 is the complementary evidence. **23 assertions.**
 Run: `bash scripts/__tests__/ci-classify-backend-failure.test.sh`
 
 ### `confirm-target.test.sh`

@@ -56,6 +56,26 @@ run_subject() {
   set -e
 }
 
+# TC_PREAMBLE (WR-07, 84-12): the two routine Testcontainers INFO lines a real run ALWAYS emits
+# before anything else, copied VERBATIM from a real captured `mvn -B test
+# -Dtest=V13BackfillMigrationIT` run against local Docker (BUILD SUCCESS, Tests run: 1, Failures: 0,
+# Errors: 0) — see 84-12-SUMMARY.md for the full capture and the line-for-line diff proving this
+# text was copied, not invented.
+#
+# Why this exists: WR-02's correct insight was that a fixture omitting lines every real log carries
+# certifies behaviour that never occurs. That fix added the reactor-wide `Tests run:` line to the
+# INFRASTRUCTURE fixtures (f1/f2) only. The assertion-side fixtures below carried NO Testcontainers
+# output at all — no logger preamble of any kind — while every real `test-backend` log carries this
+# preamble unconditionally, on every run that reaches Testcontainers, healthy or not. That asymmetry
+# is exactly why f3 kept passing while the production classifier (before 84-12) returned
+# MIXED/INFRASTRUCTURE for the identical real-world case: the suite structurally could not observe
+# the CR-01 bug because none of its assertion-side fixtures contained the lines CR-01 was about.
+# Prepending this preamble to f3/f4/f5/f8 is what makes that class of regression observable again —
+# proven below by reverting INFRA_PATTERN to include the deleted DockerClientProviderStrategy
+# alternative and confirming f3 goes RED.
+TC_PREAMBLE='10:19:34.271 [main] INFO org.testcontainers.dockerclient.DockerClientProviderStrategy -- Loaded org.testcontainers.dockerclient.UnixSocketClientProviderStrategy from ~/.testcontainers.properties, will try it first
+10:19:35.208 [main] INFO org.testcontainers.dockerclient.DockerClientProviderStrategy -- Found Docker environment with local Unix socket (unix:///var/run/docker.sock)'
+
 # ── Fixture 1 — the run-2 shape: ryuk create -> Docker HTTP 500, every class down, no postgres ──
 # Carries the reactor-wide `Tests run:` summary line a real Failsafe run ALWAYS emits, even on a
 # pure infrastructure failure (WR-02) — omitting it certified behavior that never occurs in
@@ -99,7 +119,11 @@ assert_contains "[f2] realistic postgres-timeout log with Failsafe summary lines
 assert_eq "[f2] exits 0" "0" "${RC}"
 
 # ── Fixture 3 — a real assertion failure ───────────────────────────────────────────────────────
-cat > "${WORK}/f3-assertion.log" <<'FIX'
+# Carries TC_PREAMBLE (WR-07): a real assertion failure log ALSO carries the Testcontainers INFO
+# preamble unconditionally — this fixture must still classify TEST FAILURE with that preamble
+# present, which is precisely what CR-01's bug broke in production.
+cat > "${WORK}/f3-assertion.log" <<FIX
+${TC_PREAMBLE}
 [ERROR] Tests run: 4, Failures: 1, Errors: 0, Skipped: 0 <<< FAILURE! -- in com.futbold.stats.AggregateStatsControllerIT
 [ERROR] AggregateStatsControllerIT.multiTournament_returnsCombinedTotals:212
 org.opentest4j.AssertionFailedError:
@@ -114,7 +138,11 @@ assert_contains "[f3] a genuine assertion failure classified TEST FAILURE" \
 assert_eq "[f3] exits 0" "0" "${RC}"
 
 # ── Fixture 4 — a clean run: the classifier must NOT manufacture a verdict ──────────────────────
-cat > "${WORK}/f4-clean.log" <<'FIX'
+# Carries TC_PREAMBLE (WR-07): a real clean run ALSO carries this preamble unconditionally — this
+# is the exact real-world shape that pre-84-12 returned INFRASTRUCTURE on a fully green build
+# (84-12-SUMMARY.md), so this fixture must still yield UNKNOWN with the preamble present.
+cat > "${WORK}/f4-clean.log" <<FIX
+${TC_PREAMBLE}
 [INFO] Tests run: 62, Failures: 0, Errors: 0, Skipped: 0
 [INFO] BUILD SUCCESS
 FIX
@@ -125,7 +153,11 @@ assert_contains "[f4] a clean log yields UNKNOWN — no verdict is manufactured"
 assert_eq "[f4] exits 0" "0" "${RC}"
 
 # ── Fixture 5 — both families: infrastructure must be reported FIRST ────────────────────────────
-cat > "${WORK}/f5-mixed.log" <<'FIX'
+# Carries TC_PREAMBLE (WR-07): a real MIXED-shape log also carries this preamble, ahead of the
+# genuine ContainerLaunchException below — the preamble alone must not push the infrastructure
+# count any higher than the genuine infra signature already provides.
+cat > "${WORK}/f5-mixed.log" <<FIX
+${TC_PREAMBLE}
 org.testcontainers.containers.ContainerLaunchException: Container startup failed for image postgres:16
 [ERROR] Tests run: 9, Failures: 2, Errors: 0, Skipped: 0 <<< FAILURE! -- in com.futbold.match.MatchControllerIT
 org.opentest4j.AssertionFailedError: expected: <3> but was: <1>
@@ -177,7 +209,11 @@ echo
 # The backend itself throws INTERNAL_SERVER_ERROR in five places (R2StorageService.java,
 # LocalStorageService.java, PlayerService.java). A bare "Status 500" token in ordinary application
 # prose is NOT docker-java evidence -- this is the review's exact reproduction of the misrouting.
-cat > "${WORK}/f8-http500-assertion.log" <<'FIX'
+#
+# Carries TC_PREAMBLE (WR-07): a real log combining an application HTTP 500 with a genuine
+# assertion failure also carries the Testcontainers INFO preamble unconditionally.
+cat > "${WORK}/f8-http500-assertion.log" <<FIX
+${TC_PREAMBLE}
 Status 500 returned by GlobalExceptionHandler
 [ERROR] Tests run: 4, Failures: 1, Errors: 0
 org.opentest4j.AssertionFailedError
@@ -204,6 +240,33 @@ else
 fi
 assert_contains "[f9] the sanitised evidence line still carries its substantive text" \
   "ContainerLaunchException: Container startup failed for image postgres:16" "${OUT}"
+echo
+
+# ── Fixture 10 — a genuine test ERROR (thrown exception, Failures: 0, Errors: 1) (WR-05) ────────
+# Before 84-12, a test that fails by THROWING (an unexpected NullPointerException, a
+# ResponseStatusException, ...) produced Failures: 0 / Errors: 1 and matched neither signature
+# family — it fell to UNKNOWN, whose prose named three causes ("compilation, dependency resolution,
+# the runner itself") that all excluded the actual one. Combined with CR-01 it was actively
+# misclassified as INFRASTRUCTURE. This fixture's shape — the per-class `<<< FAILURE!` summary line
+# Failsafe emits even for a pure error, immediately followed by the per-method `<<< ERROR!` line and
+# a thrown-exception stack trace naming this project's own package — was copied from a real captured
+# log (84-12-SUMMARY.md), not invented; the same shape backs the ASSERT_PATTERN addition's
+# `at com\.futbold\.` stack-frame anchor in the subject script.
+#
+# Carries TC_PREAMBLE (WR-07): the same real capture this fixture's shape came from also carries
+# the Testcontainers INFO preamble unconditionally.
+cat > "${WORK}/f10-genuine-error.log" <<FIX
+${TC_PREAMBLE}
+[ERROR] Tests run: 1, Failures: 0, Errors: 1, Skipped: 0, Time elapsed: 23.95 s <<< FAILURE! -- in com.futbold.tournament.V13BackfillMigrationIT
+[ERROR] com.futbold.tournament.V13BackfillMigrationIT -- Time elapsed: 23.95 s <<< ERROR!
+java.lang.NullPointerException: Cannot invoke "com.futbold.tournament.Tournament.getSquadSize()" because "tournament" is null
+	at com.futbold.tournament.V13BackfillMigrationIT.backfillsSquadSizeForExistingTournaments(V13BackfillMigrationIT.java:87)
+[INFO] BUILD FAILURE
+FIX
+run_subject "${WORK}/f10-genuine-error.log"
+assert_contains "[f10] a genuine test error (Failures: 0, Errors: 1, a thrown exception) classified TEST FAILURE, not UNKNOWN" \
+  "CLASSIFICATION: TEST FAILURE —" "${OUT}"
+assert_eq "[f10] exits 0" "0" "${RC}"
 echo
 
 print_results

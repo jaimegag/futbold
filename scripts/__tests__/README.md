@@ -152,15 +152,28 @@ Run: `bash scripts/__tests__/doc-links.test.sh`
 ### `failsafe-binding.test.sh`
 
 Static enforcement that the Maven Failsafe binding making the seven Testcontainers
-ITs gate a deploy is still present, complete, and reachable from CI. Asserts the
-plugin is declared once with **both** the `integration-test` and `verify` goals
-(binding only the first runs the ITs without ever failing the build — the original
-defect in a new costume), `failIfNoTests=true`, `classesDirectory` pinned past the
-Spring Boot fat jar, and no local `<version>` overriding the parent's pin. Also
-asserts both workflows' `test-backend` job runs the verify command with the `it`
-profile, that the IT walk discovers at least one class and includes a named anchor,
-and that no `disabledWithoutDocker` escape hatch exists to turn a CI skip into an
-apparent pass.
+ITs gate a deploy is still present, complete, and reachable from CI. **Requires
+mikefarah `yq` v4 on `PATH`** (D-08, Phase 84 gap-closure round 3): the pom
+plugin-membership verdict and the workflow verify-line verdict are both decided by
+PARSING `backend/pom.xml` and both workflow files with `yq`, never by line/regex
+matching against them — three consecutive rounds of patching the specific
+reproduced grep bypass (a relocation, a skip flag, then a same-line XML comment and
+a trailing shell operator) left an adjacent one open each time, so the category was
+removed instead of the spelling. `require_parser()` runs before any assertion, with
+no `CI` conditional and no skip branch: an absent or wrong-flavour `yq` is RED in
+every environment. A non-vacuity anchor (`pom_anchor_ok`) is checked before any
+parsed pom verdict is trusted, because `yq -p=xml` returns `null` at exit 0 on a
+malformed or truncated pom — a silent "nothing found, assume clean" that must not
+be mistaken for a real absence.
+
+Also asserts the plugin is declared once with **both** the `integration-test` and
+`verify` goals (binding only the first runs the ITs without ever failing the build
+— the original defect in a new costume), `failIfNoTests=true`, `classesDirectory`
+pinned past the Spring Boot fat jar, and no local `<version>` overriding the
+parent's pin. Also asserts both workflows' `test-backend` job runs the verify
+command with the `it` profile, that the IT walk discovers at least one class and
+includes a named anchor, and that no `disabledWithoutDocker` escape hatch exists to
+turn a CI skip into an apparent pass.
 
 The D-03 quarantine ledger (every `@Disabled` IT must carry a reason plus a filed
 todo) is extracted into a single `ledger_offenders()` function used by BOTH the live
@@ -220,23 +233,28 @@ Run: `bash scripts/__tests__/seed-demo.test.sh`
 
 ## Prerequisites and skip behaviour
 
-This is a one-row story: `db-migration.integration.test.sh` is the only suite in
-this directory with any prerequisite or skip path at all. Every other suite
-always runs, with no prerequisites.
+Two suites in this directory carry a hard prerequisite; every other suite always
+runs, with none.
 
-For `db-migration.integration.test.sh`, three preflights, three different
-behaviours:
-
-- **`psql` and `pg_dump` on `PATH`** — hard `exit 1` always, never a skip. The
-  scripts under test invoke the host binaries directly.
-- **Docker daemon unavailable** — prints `SKIPPED` to stderr and exits `0`
-  locally, but hard-fails (`exit 1`) when `CI=true`, so the CI leg can never
-  silently no-op. Note: a **hung** Docker daemon and an **absent** one both fail
-  `docker info` identically, so both print the same `SKIPPED` line and exit 0
-  locally — a green local run does not prove the CI leg actually ran.
-- **Host port 55432 busy** — hard `exit 1` always, never a skip. The suite
-  refuses to proceed because a later `TRUNCATE` targets `127.0.0.1:55432`, and
-  it cannot identify what else is listening there.
+- **`failsafe-binding.test.sh` requires mikefarah `yq` v4 on `PATH`** (D-08,
+  Phase 84 gap-closure round 3) — hard `exit 1` in every environment, never a
+  skip, because the suite's pom and workflow verdicts are decided by PARSING
+  those files with it, not by line/regex matching. Install locally with
+  `brew install yq`; it is preinstalled on `ubuntu-latest`, and both CI
+  workflows also verify it explicitly at the top of `test-scripts` (alongside
+  `psql`/`pg_dump`) so a missing parser fails loudly before any suite runs.
+- **`db-migration.integration.test.sh`** has three preflights, three different
+  behaviours:
+  - **`psql` and `pg_dump` on `PATH`** — hard `exit 1` always, never a skip. The
+    scripts under test invoke the host binaries directly.
+  - **Docker daemon unavailable** — prints `SKIPPED` to stderr and exits `0`
+    locally, but hard-fails (`exit 1`) when `CI=true`, so the CI leg can never
+    silently no-op. Note: a **hung** Docker daemon and an **absent** one both fail
+    `docker info` identically, so both print the same `SKIPPED` line and exit 0
+    locally — a green local run does not prove the CI leg actually ran.
+  - **Host port 55432 busy** — hard `exit 1` always, never a skip. The suite
+    refuses to proceed because a later `TRUNCATE` targets `127.0.0.1:55432`, and
+    it cannot identify what else is listening there.
 
 For the rest, briefly, why each needs nothing:
 
@@ -256,8 +274,6 @@ For the rest, briefly, why each needs nothing:
   `cloud-sql-proxy` on `PATH`.
 - `ci-wiring.test.sh` reads two YAML files and this directory's listing.
 - `doc-links.test.sh` reads committed markdown and stats the paths it finds.
-- `failsafe-binding.test.sh` reads `backend/pom.xml`, both workflow files, and the IT
-  sources — pure static analysis over committed files, no build and no Docker.
 - `ci-classify-backend-failure.test.sh` builds fixture logs in a `mktemp -d` and runs the
   real classifier over them — no build, no Docker, no network.
 - `ci-verify-backend-origin.test.sh` replaces `gcloud` with a capture-only,

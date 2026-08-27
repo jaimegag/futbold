@@ -77,10 +77,16 @@ jobs:
       contents: read
     steps:
       - uses: actions/checkout@v5
-      - name: Verify psql and pg_dump are on PATH
+      # scripts/__tests__/failsafe-binding.test.sh below reaches its verdict about
+      # backend/pom.xml and both workflow files by PARSING them with mikefarah yq v4 (D-08),
+      # not by line/regex matching. yq is preinstalled on ubuntu-latest — if this step ever
+      # fails here, install the parser explicitly in a preceding step; never make that suite
+      # tolerate its absence.
+      - name: Verify psql, pg_dump and yq are on PATH
         run: |
           psql --version
           pg_dump --version
+          yq --version
       - name: Run CI-wiring tests
         run: bash scripts/__tests__/ci-wiring.test.sh
       - name: Run Failsafe-binding tests

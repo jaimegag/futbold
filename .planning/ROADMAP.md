@@ -150,11 +150,11 @@ Plans:
 
 **Wave 14** *(blocked on Wave 13 completion)*
 
-- [ ] 84-14-PLAN.md — (gap closure, round 3) Tracer: assert the missing rule (CR-05) — the deploy job must wait on every job in its workflow file, as a set rather than a named list, in BOTH workflows — closing the job-level continue-on-error route (CR-04) as a consequence, and make the corpus harness report a mutation that silently did nothing (WR-03) before the next two plans extend it
+- [ ] 84-14-PLAN.md — (gap closure, round 3) Tracer: assert the missing rule (CR-05) — the deploy job must wait on every job in its workflow file, as a set rather than a named list, in BOTH workflows — closing the job-level continue-on-error route (CR-04) and the deploy job's own condition key as consequences, and make the corpus harness report a mutation that silently did nothing (WR-03) before the next two plans extend it
 
 **Wave 15** *(blocked on Wave 14 completion)*
 
-- [ ] 84-15-PLAN.md — (gap closure, round 3) Constrain the maven step's whole shell program to the exact allowed two-line program (CR-03), subsuming and deleting the single-line anchor, the pipefail check (CR-06) and the retry text probe (WR-05); close the step's env key set (WR-06); pin the classifier's invocation and guard as whole values (WR-01/WR-02)
+- [ ] 84-15-PLAN.md — (gap closure, round 3) Constrain the maven step's whole shell program to the exact allowed two-line program (CR-03), subsuming and deleting the single-line anchor, the pipefail check (CR-06) and the retry text probe (WR-05); close the step's env key set (WR-06) and the job- and workflow-level nodes that cascade into it; pin the classifier's invocation and guard as whole values (WR-01/WR-02)
 
 **Wave 16** *(blocked on Wave 15 completion)*
 

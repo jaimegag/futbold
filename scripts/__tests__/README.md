@@ -185,7 +185,7 @@ job and appearing exactly once per file, `shell: bash` plus an explicit pipefail
 the tee pipe (without which a failed build reports tee's exit code and deploys), the
 D-06 classifier wired by exact path, guarded by `failure()` and ordered after maven,
 and no retry mechanism anywhere. Every one of those operates on an extracted job
-block, never a whole-file substring. **49 assertions.**
+block, never a whole-file substring. **50 assertions.**
 Run: `bash scripts/__tests__/failsafe-binding.test.sh`
 
 ### `identity-scrub.test.sh`

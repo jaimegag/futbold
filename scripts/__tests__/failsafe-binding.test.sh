@@ -43,6 +43,44 @@ source "${SCRIPT_DIR}/_helpers.sh"
 
 cd "${REPO_ROOT}"
 
+# ── D-08 parser preflight (84-09) ─────────────────────────────────────────────────────────────
+# Per the LOCKED decision D-08 (84-CONTEXT.md), the pom-membership and workflow-invocation
+# verdicts below are decided by PARSING backend/pom.xml and both workflow files with mikefarah
+# `yq` v4 — never by matching them with line/regex greps. Three consecutive rounds of patching
+# the specific reproduced grep bypass left an adjacent one open (84-VERIFICATION.md,
+# 84-REVIEW-GAPS.md); the parser switch removes the category instead of the spelling.
+#
+# require_parser has NO `CI` conditional and NO skip branch, on purpose: absence or a
+# wrong-flavour `yq` must be RED in every environment, not just CI. A different tool also named
+# `yq` (the unrelated python kislyuk/yq wrapper) has incompatible expression semantics and would
+# silently produce wrong verdicts — the version banner is checked, not just PATH resolution.
+require_parser() {
+  if ! command -v yq >/dev/null 2>&1; then
+    echo "FATAL: yq (mikefarah v4) is not on PATH." >&2
+    echo "  This suite reaches its verdict about backend/pom.xml and both workflow files by" >&2
+    echo "  PARSING them with mikefarah yq v4 (D-08) — there is no fallback and no skip path." >&2
+    echo "  Install it: brew install yq   (macOS)" >&2
+    echo "  It is preinstalled on ubuntu-latest (actions/runner-images); if this step ever fails" >&2
+    echo "  there, install it explicitly in a preceding CI step — never make this suite tolerate" >&2
+    echo "  its absence." >&2
+    exit 1
+  fi
+
+  local version_banner
+  version_banner="$(yq --version 2>&1 || true)"
+  if ! grep -qF 'github.com/mikefarah/yq' <<< "${version_banner}" \
+     || ! grep -qE 'version v4\.' <<< "${version_banner}"; then
+    echo "FATAL: the 'yq' on PATH is not mikefarah yq v4." >&2
+    echo "  Got: ${version_banner}" >&2
+    echo "  A different tool named 'yq' (e.g. the python kislyuk/yq wrapper) has incompatible" >&2
+    echo "  expression semantics and would silently produce wrong verdicts (T-84-09-02)." >&2
+    echo "  Install the correct one: brew install yq   (macOS) — preinstalled on ubuntu-latest." >&2
+    exit 1
+  fi
+}
+
+require_parser
+
 readonly POM="backend/pom.xml"
 readonly CI_CLOUDRUN=".github/workflows/ci-cloudrun.yml"
 readonly CI_RAILWAY=".github/workflows/ci-railway.yml"
@@ -50,6 +88,133 @@ readonly IT_ROOT="backend/src/test"
 # The exact command string both workflows must run. Kept in ONE place so the literal appears once:
 # this suite asserts ON that string, it never executes a build (see the header constraint).
 readonly VERIFY_CMD='mvn --batch-mode verify'
+# The exact, whole-line maven invocation both workflows' maven step must run, anchored at BOTH
+# ends (D-08 / workflow_gate_offenders). Anything appended after the tee redirect — `|| true`,
+# `; exit 0`, a further pipe — makes the trimmed line fail this exact-string comparison, closing
+# the wf-or-true bypass (84-VERIFICATION.md) without needing to know those spellings in advance.
+readonly VERIFY_LINE='mvn --batch-mode verify 2>&1 | tee "${RUNNER_TEMP}/backend-tests.log"'
+# The maven step's exact name in both workflows' test-backend job — shared by
+# workflow_gate_offenders and the pre-existing extract_named_step call site below.
+readonly MAVEN_STEP_NAME='Run backend unit + Testcontainers ITs'
+# The only artifactId this pom.xml may parse to — the non-vacuity anchor's expected value
+# (pom_anchor_ok). A malformed or truncated pom does not carry this, by construction.
+readonly POM_EXPECTED_ARTIFACT_ID='futbold'
+
+# ── Parsed-document helpers (D-08) ────────────────────────────────────────────────────────────
+# pom_json / workflow_json always pass an explicit -o=json: `yq -p=xml` without an explicit
+# output flag emits a format-autodetect WARN on stderr, which would otherwise pollute captured
+# output. Callers cache the returned JSON string once per file (see the call sites below) rather
+# than re-invoking yq per assertion, keeping this suite inside the budget ci-wiring.test.sh's
+# [D-14] block re-runs on every push.
+pom_json() {
+  yq -p=xml -o=json '.' "$1"
+}
+
+workflow_json() {
+  yq -o=json '.' "$1"
+}
+
+# pom_anchor_ok — the non-vacuity anchor. LOAD-BEARING, not optional: measured during planning,
+# `yq -p=xml` returns `null` at exit 0 on malformed XML and on a truncated-but-well-formed pom —
+# not an error, a silent "no match found, assume clean". Without this check a mangled pom would
+# read every downstream parsed verdict as vacuously clean. Requires two facts true only of a
+# well-formed futbold pom: the real artifactId, and the spring-boot-maven-plugin entry under
+# .project.build.plugins. Takes the ALREADY-PARSED JSON, not a path — callers that parse a path
+# call this immediately afterward, before trusting anything else about the document.
+pom_anchor_ok() {
+  local doc="$1"
+  local artifact_id spring_boot_count
+  artifact_id="$(yq '.project.artifactId // ""' <<< "${doc}" 2>/dev/null || true)"
+  [ "${artifact_id}" = "${POM_EXPECTED_ARTIFACT_ID}" ] || return 1
+
+  spring_boot_count="$(yq '[[.project.build.plugins.plugin] | flatten | .[] | select(.artifactId == "spring-boot-maven-plugin")] | length' <<< "${doc}" 2>/dev/null || true)"
+  [ "${spring_boot_count}" = "1" ] || return 1
+
+  return 0
+}
+
+# pom_binding_offenders <pom-path> [pom-json] — path-parameterized verdict (84-11's corpus
+# exercises this exact function against fixture files, never a copy of its logic). Emits
+# "OFFENDER <code>: <reason>" lines then a final "SUMMARY offenders=<N>" line. The optional
+# second argument lets the live check reuse an already-parsed/anchor-checked document without a
+# second yq invocation; when omitted (the shape 84-11's fixtures will call), the function parses
+# and anchor-checks the path itself, so a mangled fixture fed here ALSO fails loudly rather than
+# silently reporting zero offenders.
+#
+# ONE rule in this tracer plan: the Failsafe plugin must appear under .project.build.plugins,
+# normalised with a `[x] | flatten` wrapper so a single-plugin map and a multi-plugin sequence
+# behave alike. An entry reachable only under .project.build.pluginManagement is an offender —
+# the original 2026-08-17 defect's exact shape, now caught regardless of any comment sharing a
+# line with the pluginManagement boundary tag (84-VERIFICATION.md bypass id
+# pom-relocate-trailing-comment, which the predecessor's line-stripping awk could not see).
+pom_binding_offenders() {
+  local pom_path="$1" doc="${2:-}"
+  local offenders=0
+
+  if [ -z "${doc}" ]; then
+    if ! doc="$(pom_json "${pom_path}")"; then
+      echo "OFFENDER pom-parse-failed: yq could not parse ${pom_path} as XML at all"
+      echo "SUMMARY offenders=1"
+      return
+    fi
+  fi
+
+  if ! pom_anchor_ok "${doc}"; then
+    echo "OFFENDER pom-anchor-failed: parsed ${pom_path} does not carry the expected artifactId=${POM_EXPECTED_ARTIFACT_ID} / spring-boot-maven-plugin anchor — treated as mangled rather than a trustworthy clean parse"
+    echo "SUMMARY offenders=1"
+    return
+  fi
+
+  local fs_count
+  fs_count="$(yq '[[.project.build.plugins.plugin] | flatten | .[] | select(.artifactId == "maven-failsafe-plugin")] | length' <<< "${doc}")"
+  if [ "${fs_count}" != "1" ]; then
+    echo "OFFENDER pom-failsafe-not-under-plugins: maven-failsafe-plugin is not present exactly once under .project.build.plugins in ${pom_path} (found ${fs_count} in the parsed document) — an entry reachable only under <pluginManagement> pins a version and binds nothing"
+    offenders=$((offenders + 1))
+  fi
+
+  echo "SUMMARY offenders=${offenders}"
+}
+
+# workflow_gate_offenders <workflow-path> [workflow-json] — path-parameterized verdict, same
+# contract as pom_binding_offenders. ONE rule in this tracer plan: the ${MAVEN_STEP_NAME} step's
+# run: scalar, read from the parsed document, must contain the pinned ${VERIFY_LINE} as a WHOLE
+# trimmed line — both ends anchored, not a head-anchored prefix. This is what closes the
+# wf-or-true bypass: `|| true` and `; exit 0` both change the trimmed line, so an exact
+# whole-line comparison rejects them without needing to know those two spellings exist.
+workflow_gate_offenders() {
+  local wf_path="$1" doc="${2:-}"
+  local offenders=0
+
+  if [ -z "${doc}" ]; then
+    if ! doc="$(workflow_json "${wf_path}")"; then
+      echo "OFFENDER wf-parse-failed: yq could not parse ${wf_path} as YAML at all"
+      echo "SUMMARY offenders=1"
+      return
+    fi
+  fi
+
+  local run_scalar
+  run_scalar="$(yq ".jobs.\"test-backend\".steps[] | select(.name == \"${MAVEN_STEP_NAME}\") | .run" <<< "${doc}" 2>/dev/null || true)"
+
+  if [ -z "${run_scalar}" ]; then
+    echo "OFFENDER wf-maven-step-missing: no step named '${MAVEN_STEP_NAME}' with a run: scalar was found in ${wf_path}'s test-backend job"
+    offenders=$((offenders + 1))
+  else
+    local matched=0 line trimmed
+    while IFS= read -r line; do
+      trimmed="$(sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//' <<< "${line}")"
+      if [ "${trimmed}" = "${VERIFY_LINE}" ]; then
+        matched=1
+      fi
+    done <<< "${run_scalar}"
+    if [ "${matched}" -ne 1 ]; then
+      echo "OFFENDER wf-verify-line-mismatch: ${wf_path} test-backend maven step's run: scalar has no line exactly matching the pinned verify command (both ends anchored) — a trailing operator after tee would silently change what the deploy gate actually checks"
+      offenders=$((offenders + 1))
+    fi
+  fi
+
+  echo "SUMMARY offenders=${offenders}"
+}
 
 # strip_xml_comments — emits a file's content with every XML comment block removed. A line
 # opening a comment (containing <!--) starts suppression; the line carrying the closing marker
@@ -169,6 +334,23 @@ echo "[binding] backend/pom.xml still carries a complete Failsafe binding..."
 
 assert_file_exists "[binding] ${POM} exists" "${POM}"
 
+# D-08 non-vacuity anchor — checked before any parsed verdict below is trusted (pom_anchor_ok's
+# header comment has the full rationale: yq -p=xml returns null at exit 0 on a malformed or
+# truncated pom, which must never read as a clean parse).
+if ! POM_JSON="$(pom_json "${POM}")"; then
+  echo "  FAIL: [binding] parser anchor — yq could not parse ${POM} as XML at all"
+  FAIL_COUNT=$((FAIL_COUNT + 1))
+  POM_JSON=""
+elif pom_anchor_ok "${POM_JSON}"; then
+  echo "  PASS: [binding] parser anchor — parsed ${POM} carries artifactId=${POM_EXPECTED_ARTIFACT_ID} and a spring-boot-maven-plugin entry under .project.build.plugins"
+  PASS_COUNT=$((PASS_COUNT + 1))
+else
+  echo "  FAIL: [binding] parser anchor — parsed ${POM} is missing the artifactId/spring-boot-maven-plugin anchor"
+  echo "        A mangled or truncated pom can parse to an empty result at exit 0; this anchor"
+  echo "        stops that from being mistaken for a clean parse."
+  FAIL_COUNT=$((FAIL_COUNT + 1))
+fi
+
 FS_DECL_COUNT="$(grep -c '<artifactId>maven-failsafe-plugin</artifactId>' "${POM}" || true)"
 assert_eq "[binding] Failsafe plugin is declared exactly once (a second declaration would make the effective config ambiguous)" \
   "1" "${FS_DECL_COUNT}"
@@ -185,14 +367,22 @@ else
   FAIL_COUNT=$((FAIL_COUNT + 1))
 fi
 
-if grep -qF -- '<artifactId>maven-failsafe-plugin</artifactId>' <<< "${BUILD_PLUGINS}"; then
-  echo "  PASS: [binding] Failsafe is declared under <build><plugins> (lifecycle-bound), not <pluginManagement>"
-  PASS_COUNT=$((PASS_COUNT + 1))
-else
-  echo "  FAIL: [binding] Failsafe is NOT under <build><plugins> — a pluginManagement-only entry"
-  echo "        pins a version and binds NOTHING. This is the original 2026-08-17 defect's exact shape."
-  FAIL_COUNT=$((FAIL_COUNT + 1))
+# D-08: decided by PARSING ${POM} with yq (pom_binding_offenders), not by line/regex matching.
+# Replaces a grep over the old text-based BUILD_PLUGINS extraction, which read a Failsafe element
+# relocated into a <pluginManagement> block carrying a trailing comment on its boundary tag as if
+# it were directly under <build><plugins> — 84-VERIFICATION.md bypass id
+# pom-relocate-trailing-comment, independently reproduced at "49 passed, 0 failed" on a pom that
+# bound nothing.
+POM_BINDING_OUT="$(pom_binding_offenders "${POM}" "${POM_JSON}")"
+POM_BINDING_OFFENDER_LINES="$(grep '^OFFENDER ' <<< "${POM_BINDING_OUT}" || true)"
+POM_BINDING_OFFENDERS="$(sed -n 's/^SUMMARY offenders=\([0-9]*\)/\1/p' <<< "${POM_BINDING_OUT}")"
+if [ -n "${POM_BINDING_OFFENDER_LINES}" ]; then
+  while IFS= read -r line; do
+    echo "        ${line}"
+  done <<< "${POM_BINDING_OFFENDER_LINES}"
 fi
+assert_eq "[binding] Failsafe is declared under <build><plugins> (lifecycle-bound), not <pluginManagement> — decided by parsing ${POM} with yq (D-08), not by line/regex matching" \
+  "0" "${POM_BINDING_OFFENDERS}"
 
 FS_BLOCK="$(extract_failsafe_block <<< "${BUILD_PLUGINS}")"
 
@@ -270,18 +460,26 @@ echo "[ci] both workflows' test-backend job actually runs the bound command..."
 for WF in "${CI_CLOUDRUN}" "${CI_RAILWAY}"; do
   JOB="$(extract_test_backend_job "${WF}")"
 
-  # Anchored whole-line match, not a substring: `mvn --batch-mode verify -DskipITs` CONTAINS
-  # VERIFY_CMD and would otherwise pass while every IT is skipped (proven: BUILD SUCCESS,
-  # "Tests are skipped." x4 — captured in 84-REVIEW.md's CR-02 finding).
-  if grep -qE -- "^[[:space:]]*${VERIFY_CMD} 2>&1 \| tee " <<< "${JOB}"; then
-    echo "  PASS: [ci] ${WF} test-backend runs the EXACT verify line, with nothing appended"
-    PASS_COUNT=$((PASS_COUNT + 1))
-  else
-    echo "  FAIL: [ci] ${WF} test-backend does NOT run the exact '${VERIFY_CMD} 2>&1 | tee ...' line"
-    echo "        Either the command changed shape, or a flag was appended to it — a maven"
-    echo "        skip flag here silently un-gates all seven ITs while still 'containing' VERIFY_CMD."
+  # D-08: decided by PARSING ${WF} with yq (workflow_gate_offenders), not by line/regex matching.
+  # Replaces a head-anchored grep that matched only a PREFIX of the maven line — defeated by
+  # anything appended after the tee redirect (84-VERIFICATION.md bypass id wf-or-true: `|| true`
+  # and `; exit 0` both independently reproduced at "49 passed, 0 failed" while a red build
+  # would deploy).
+  if ! WF_JSON="$(workflow_json "${WF}")"; then
+    echo "  FAIL: [ci] ${WF} could not be parsed as YAML by yq at all"
     FAIL_COUNT=$((FAIL_COUNT + 1))
+    WF_JSON=""
   fi
+  WF_GATE_OUT="$(workflow_gate_offenders "${WF}" "${WF_JSON}")"
+  WF_GATE_OFFENDER_LINES="$(grep '^OFFENDER ' <<< "${WF_GATE_OUT}" || true)"
+  WF_GATE_OFFENDERS="$(sed -n 's/^SUMMARY offenders=\([0-9]*\)/\1/p' <<< "${WF_GATE_OUT}")"
+  if [ -n "${WF_GATE_OFFENDER_LINES}" ]; then
+    while IFS= read -r line; do
+      echo "        ${line}"
+    done <<< "${WF_GATE_OFFENDER_LINES}"
+  fi
+  assert_eq "[ci] ${WF} test-backend runs the EXACT verify line, with nothing appended — decided by parsing the maven step's run: scalar with yq (D-08)" \
+    "0" "${WF_GATE_OFFENDERS}"
 
   # Skip-flag-absence assertion over a comment-free view of the job block. The comment-stripping
   # is LOAD-BEARING, not cosmetic: this same commit adds a workflow comment naming these flags as

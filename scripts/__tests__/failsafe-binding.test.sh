@@ -1155,6 +1155,118 @@ apply_bypass_mutation() {
       new_block="$(printf '%s\n    if: ${{ success() || failure() }}' "${old_line}")"
       literal_replace "${src}" "${dst}" "${old_line}" "${new_block}"
       ;;
+    wf-run-body-trailing-exit)
+      # 84-15: a bare exit 0 on its own line after the verify line — WF-RUN-BODY's motivating
+      # finding. Left this suite at 28/0 pre-84-15 while making the step's exit status
+      # unconditionally zero.
+      local old_line new_line
+      old_line="$(line_containing "${src}" 'tee "${RUNNER_TEMP}/backend-tests.log"')"
+      new_line="$(printf '%s\n          exit 0' "${old_line}")"
+      literal_replace "${src}" "${dst}" "${old_line}" "${new_line}"
+      ;;
+    wf-run-body-set-plus-e)
+      # 84-15: set +e paired with a trailing exit — the same laundering outcome via a different
+      # spelling, closed by the same whole-body constraint rather than a second enumerated rule.
+      local pipefail_line indent new_pipefail_block old_line new_line
+      pipefail_line="$(line_containing "${src}" 'set -o pipefail')"
+      indent="$(indent_of "${pipefail_line}")"
+      new_pipefail_block="$(printf '%sset +e\n%s' "${indent}" "${pipefail_line}")"
+      old_line="$(line_containing "${src}" 'tee "${RUNNER_TEMP}/backend-tests.log"')"
+      new_line="$(printf '%s\n%sexit 0' "${old_line}" "${indent}")"
+      literal_replace "${src}" "${dst}" "${pipefail_line}" "${new_pipefail_block}" "${old_line}" "${new_line}"
+      ;;
+    wf-run-body-err-trap)
+      # 84-15: an ERR trap that exits zero — a third spelling of the same laundering outcome.
+      local old_line indent new_line
+      old_line="$(line_containing "${src}" 'tee "${RUNNER_TEMP}/backend-tests.log"')"
+      indent="$(indent_of "${old_line}")"
+      new_line="$(printf '%strap "exit 0" ERR\n%s' "${indent}" "${old_line}")"
+      literal_replace "${src}" "${dst}" "${old_line}" "${new_line}"
+      ;;
+    wf-pipefail-commented)
+      # 84-15: the pipefail line replaced by a comment carrying the same text — satisfied the
+      # deleted WF-PIPEFAIL rule, which read the raw (not comment-stripped) scalar.
+      local old_line indent new_line
+      old_line="$(line_containing "${src}" 'set -o pipefail')"
+      indent="$(indent_of "${old_line}")"
+      new_line="${indent}# set -o pipefail"
+      literal_replace "${src}" "${dst}" "${old_line}" "${new_line}"
+      ;;
+    wf-classifier-path-superstring)
+      # 84-15 / WR-01: a superstring of the pinned path (a disabled suffix) — satisfied the
+      # deleted containment test (`grep -qF`) while invoking a different, nonexistent script.
+      local old_line new_line
+      old_line="$(line_containing "${src}" 'ci-classify-backend-failure.sh "')"
+      new_line="${old_line/ci-classify-backend-failure.sh /ci-classify-backend-failure.sh.disabled }"
+      literal_replace "${src}" "${dst}" "${old_line}" "${new_line}"
+      ;;
+    wf-classifier-guard-negated)
+      # 84-15 / WR-02: the guard negated — satisfied the deleted containment test (any expression
+      # containing a failure() call) while running the classifier only on GREEN builds, the
+      # precise inverse of the rule's intent.
+      local old_line indent new_line
+      old_line="$(line_containing "${src}" "if: failure() && steps.backend-tests.outcome == 'failure'")"
+      indent="$(indent_of "${old_line}")"
+      new_line="${indent}if: '!(failure() && steps.backend-tests.outcome == ''failure'')'"
+      literal_replace "${src}" "${dst}" "${old_line}" "${new_line}"
+      ;;
+    wf-env-extra-key)
+      # 84-15: a third key on the maven step's own env — the route WF-ENV-CLOSED replaces the
+      # key-name ban with. Also the exact WR-06 heap-setting spelling, now correctly caught as an
+      # unreviewed env change rather than misdescribed as a skip flag.
+      local old_line new_block
+      old_line="$(line_containing "${src}" 'TESTCONTAINERS_RYUK_DISABLED: "true"')"
+      new_block="$(printf '%s\n          MAVEN_OPTS: "-Xmx2g"' "${old_line}")"
+      literal_replace "${src}" "${dst}" "${old_line}" "${new_block}"
+      ;;
+    wf-env-cascade-job-level)
+      # 84-15: a maven-arguments variable declared at the test-backend JOB level — reaches the
+      # maven step without appearing in its own (closed) env node.
+      local old_line new_block
+      old_line="$(line_containing "${src}" '  test-backend:')"
+      new_block="$(printf '%s\n    env:\n      MAVEN_ARGS: "-Dit.test=SomeIT"' "${old_line}")"
+      literal_replace "${src}" "${dst}" "${old_line}" "${new_block}"
+      ;;
+    wf-env-cascade-workflow-level)
+      # 84-15: a maven-options variable declared at the WORKFLOW top level — the other cascade
+      # node, proven on this file rather than only the sibling one.
+      local old_line new_block
+      old_line="$(line_containing "${src}" 'workflow_dispatch:')"
+      new_block="$(printf '%s\n\nenv:\n  MAVEN_OPTS: "-Dfoo=bar"' "${old_line}")"
+      literal_replace "${src}" "${dst}" "${old_line}" "${new_block}"
+      ;;
+    wf-env-cascade-job-unrelated-key)
+      # 84-15: locks the CLOSED NODE rather than the two key names — an ordinary-looking variable
+      # at the job level, named nowhere else in this suite, must red exactly as a maven one does.
+      local old_line new_block
+      old_line="$(line_containing "${src}" '  test-backend:')"
+      new_block="$(printf '%s\n    env:\n      UMBRELLA_CORPORATION_FEATURE_FLAG: "on"' "${old_line}")"
+      literal_replace "${src}" "${dst}" "${old_line}" "${new_block}"
+      ;;
+    wf-container-map-form)
+      # 84-15: a map-form container on the test-backend job, carrying an env key that restricts
+      # the integration-test set via container.env — a route neither env-closure part names.
+      local old_line new_block
+      old_line="$(line_containing "${src}" '  test-backend:')"
+      new_block="$(printf '%s\n    container:\n      image: eclipse-temurin:21-jdk\n      env:\n        MAVEN_ARGS: "-Dit.test=SomeIT"' "${old_line}")"
+      literal_replace "${src}" "${dst}" "${old_line}" "${new_block}"
+      ;;
+    wf-container-string-form)
+      # 84-15: the string-form container (`container: image:tag`) — carries no env node at all,
+      # proving part 3 keys off the container node's mere PRESENCE, not off container.env.
+      local old_line new_block
+      old_line="$(line_containing "${src}" '  test-backend:')"
+      new_block="$(printf '%s\n    container: eclipse-temurin:21-jdk' "${old_line}")"
+      literal_replace "${src}" "${dst}" "${old_line}" "${new_block}"
+      ;;
+    wf-env-injection)
+      # 84-15: a step before the maven step that writes into the job's environment file
+      # ($GITHUB_ENV) — the visible half of WF-ENV-INJECTION's deliberately partial coverage.
+      local old_line new_block
+      old_line="$(line_containing "${src}" '- name: Run backend unit + Testcontainers ITs')"
+      new_block="$(printf '      - name: Export a variable for later steps\n        run: echo "MAVEN_ARGS=-Dit.test=SomeIT" >> "$GITHUB_ENV"\n%s' "${old_line}")"
+      literal_replace "${src}" "${dst}" "${old_line}" "${new_block}"
+      ;;
     *)
       echo "FATAL: apply_bypass_mutation — unknown bypass id '${id}'" >&2
       exit 2
@@ -1251,6 +1363,47 @@ apply_healthy_mutation() {
       local old_line new_block
       old_line="$(line_containing "${src}" '  test-frontend:')"
       new_block="$(printf '%s\n    if: ${{ always() }}' "${old_line}")"
+      literal_replace "${src}" "${dst}" "${old_line}" "${new_block}"
+      ;;
+    healthy-wf-retry-comment)
+      # 84-15 / WR-05: a comment inside the maven step's run scalar containing the word "retry" —
+      # the exact false-RED the deleted hand-rolled-retry text probe used to produce, now
+      # impossible because the probe that produced it is gone.
+      local old_line new_block
+      old_line="$(line_containing "${src}" 'set -o pipefail')"
+      new_block="$(printf '%s\n          # This step must never retry the maven invocation (D-06).' "${old_line}")"
+      literal_replace "${src}" "${dst}" "${old_line}" "${new_block}"
+      ;;
+    healthy-wf-env-reorder-requote)
+      # 84-15: the maven step's two env keys in the opposite order, with one value's quote style
+      # changed — WF-ENV-CLOSED compares the key SET (sorted, joined), so order and quoting must
+      # not matter.
+      local line1 line2
+      line1="$(grep -n 'SPRING_PROFILES_ACTIVE: it$' "${src}" | head -1 | cut -d: -f1)"
+      line2="$(grep -n 'TESTCONTAINERS_RYUK_DISABLED: "true"' "${src}" | head -1 | cut -d: -f1)"
+      {
+        emit_range "${src}" 1 $((line1 - 1))
+        printf '          TESTCONTAINERS_RYUK_DISABLED: '"'"'true'"'"'\n'
+        emit_range "${src}" $((line1 + 1)) $((line2 - 1))
+        printf '          SPRING_PROFILES_ACTIVE: it\n'
+        emit_from "${src}" $((line2 + 1))
+      } > "${dst}"
+      ;;
+    healthy-wf-deploy-job-env)
+      # 84-15: an env key on the DEPLOY job — proves WF-ENV-CASCADE-CLOSED is scoped to the
+      # nodes that actually reach maven (test-backend job + workflow top level), not banned
+      # across the document.
+      local old_line new_block
+      old_line="$(line_containing "${src}" '  deploy:')"
+      new_block="$(printf '%s\n    env:\n      DEPLOY_ONLY_FLAG: "on"' "${old_line}")"
+      literal_replace "${src}" "${dst}" "${old_line}" "${new_block}"
+      ;;
+    healthy-wf-deploy-container)
+      # 84-15: a container node on the DEPLOY job — proves part 3 is scoped to the job that runs
+      # the deploy gate (test-backend), not to the document.
+      local old_line new_block
+      old_line="$(line_containing "${src}" '  deploy:')"
+      new_block="$(printf '%s\n    container: node:24-alpine' "${old_line}")"
       literal_replace "${src}" "${dst}" "${old_line}" "${new_block}"
       ;;
     *)
@@ -1606,9 +1759,22 @@ BYPASS_CORPUS=(
   wf-job-continue-on-error
   wf-deploy-if-always
   wf-deploy-if-status-alternation
+  wf-run-body-trailing-exit
+  wf-run-body-set-plus-e
+  wf-run-body-err-trap
+  wf-pipefail-commented
+  wf-classifier-path-superstring
+  wf-classifier-guard-negated
+  wf-env-extra-key
+  wf-env-cascade-job-level
+  wf-env-cascade-workflow-level
+  wf-env-cascade-job-unrelated-key
+  wf-container-map-form
+  wf-container-string-form
+  wf-env-injection
 )
 
-# HEALTHY_CORPUS — every id here MUST produce ZERO offenders. Complete as of 84-14 Task 2.
+# HEALTHY_CORPUS — every id here MUST produce ZERO offenders. Complete as of 84-15 Task 3.
 HEALTHY_CORPUS=(
   healthy-baseline
   healthy-pom-comment-odd-place
@@ -1620,6 +1786,10 @@ HEALTHY_CORPUS=(
   healthy-wf-extra-step
   healthy-wf-needs-reordered
   healthy-wf-nondeploy-if
+  healthy-wf-retry-comment
+  healthy-wf-env-reorder-requote
+  healthy-wf-deploy-job-env
+  healthy-wf-deploy-container
 )
 
 # bypass_subject / healthy_subject — dispatch each id to its parsed-document verdict function and
@@ -1649,8 +1819,8 @@ healthy_subject() {
 # (84-14 / WR-09): the corpus is the designated extension point for every finding this phase has
 # produced, so its size is the one number that should only go up, and raising a floor is part of
 # adding an id rather than a separate housekeeping step.
-BYPASS_NONVACUITY_FLOOR=30
-HEALTHY_NONVACUITY_FLOOR=10
+BYPASS_NONVACUITY_FLOOR=43
+HEALTHY_NONVACUITY_FLOOR=14
 
 BYPASS_CORPUS_SIZE="${#BYPASS_CORPUS[@]}"
 if [ "${BYPASS_CORPUS_SIZE}" -ge "${BYPASS_NONVACUITY_FLOOR}" ]; then

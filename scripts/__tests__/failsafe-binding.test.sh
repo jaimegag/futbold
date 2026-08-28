@@ -1626,9 +1626,15 @@ for WF in "${CI_CLOUDRUN}" "${CI_RAILWAY}"; do
   # awk-based extract_test_backend_job()/extract_named_step() region extractors (deleted in
   # 84-10) — see the function's own header comment for why each rule is scoped to a parsed
   # step/key rather than a text region.
+  # WR-02 (84-REVIEW.md round 4): this branch used to increment FAIL_COUNT directly AND still fall
+  # through into workflow_gate_offenders below, which — per its own contract (doc="${2:-}", re-parse
+  # when empty) — re-parses the same already-failing ${WF}, fails again, and emits its own
+  # `OFFENDER wf-parse-failed` / `SUMMARY offenders=1`, which the subsequent assert_eq then reports
+  # as a SECOND failure for the identical root cause. Report only (no FAIL_COUNT bump here) and let
+  # workflow_gate_offenders's wf-parse-failed offender, surfaced through the existing assert_eq
+  # below, be the single source of truth for this failure mode.
   if ! WF_JSON="$(workflow_json "${WF}")"; then
-    echo "  FAIL: [ci] ${WF} could not be parsed as YAML by yq at all"
-    FAIL_COUNT=$((FAIL_COUNT + 1))
+    echo "  NOTE: [ci] ${WF} could not be parsed as YAML by yq at all — workflow_gate_offenders below reports the single wf-parse-failed offender for this"
     WF_JSON=""
   fi
   WF_GATE_OUT="$(workflow_gate_offenders "${WF}" "${WF_JSON}")"

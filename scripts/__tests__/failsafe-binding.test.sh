@@ -982,6 +982,51 @@ apply_bypass_mutation() {
       new_line="${old_line/ci-classify-backend-failure.sh/ci-classify-backend-failure-renamed.sh}"
       literal_replace "${src}" "${dst}" "${old_line}" "${new_line}"
       ;;
+    wf-deploy-drops-test-backend)
+      # 84-14 / CR-05: the exact one-token edit reproduced in 84-VERIFICATION.md — removing
+      # test-backend from the deploy dependency array left the pre-84-14 suite at 28/0.
+      local old_line new_line
+      old_line="$(line_containing "${src}" 'needs: [test-backend, test-frontend, test-scripts]')"
+      new_line="$(sed 's/needs: \[test-backend, test-frontend, test-scripts\]/needs: [test-frontend, test-scripts]/' <<< "${old_line}")"
+      literal_replace "${src}" "${dst}" "${old_line}" "${new_line}"
+      ;;
+    wf-deploy-needs-emptied)
+      local old_line new_line
+      old_line="$(line_containing "${src}" 'needs: [test-backend, test-frontend, test-scripts]')"
+      new_line="$(sed 's/needs: \[test-backend, test-frontend, test-scripts\]/needs: []/' <<< "${old_line}")"
+      literal_replace "${src}" "${dst}" "${old_line}" "${new_line}"
+      ;;
+    wf-new-ungated-job)
+      # Locks the PROPERTY rather than the spelling: a job named nowhere in this suite, this
+      # plan, or any prior review, added without being wired into the deploy dependency array.
+      local deploy_line new_block
+      deploy_line="$(line_containing "${src}" '  deploy:')"
+      new_block="$(printf '  wf-new-ungated-job-fixture:\n    runs-on: ubuntu-latest\n    steps:\n      - run: echo hi\n\n%s' "${deploy_line}")"
+      literal_replace "${src}" "${dst}" "${deploy_line}" "${new_block}"
+      ;;
+    wf-job-continue-on-error)
+      local old_line new_block
+      old_line="$(line_containing "${src}" '  test-backend:')"
+      new_block="$(printf '%s\n    continue-on-error: true' "${old_line}")"
+      literal_replace "${src}" "${dst}" "${old_line}" "${new_block}"
+      ;;
+    wf-deploy-if-always)
+      # The always-shaped condition: one line, and the deploy runs over a red backend test job
+      # with the dependency array still fully intact.
+      local old_line new_block
+      old_line="$(line_containing "${src}" '  deploy:')"
+      new_block="$(printf '%s\n    if: ${{ always() }}' "${old_line}")"
+      literal_replace "${src}" "${dst}" "${old_line}" "${new_block}"
+      ;;
+    wf-deploy-if-status-alternation)
+      # Locks the PROPERTY rather than the spelling on the condition side: a condition built from
+      # an alternation of two status-check functions, neither the always-shaped one — the rule
+      # forbids the key, not a condition value, so a second shape must be caught with nothing added.
+      local old_line new_block
+      old_line="$(line_containing "${src}" '  deploy:')"
+      new_block="$(printf '%s\n    if: ${{ success() || failure() }}' "${old_line}")"
+      literal_replace "${src}" "${dst}" "${old_line}" "${new_block}"
+      ;;
     *)
       echo "FATAL: apply_bypass_mutation — unknown bypass id '${id}'" >&2
       exit 2
@@ -1062,6 +1107,22 @@ apply_healthy_mutation() {
       local old_line new_block
       old_line="$(line_containing "${src}" 'test-frontend:')"
       new_block="$(printf '      - name: Print backend job summary (unrelated, healthy addition)\n        run: echo "backend tests finished"\n\n%s' "${old_line}")"
+      literal_replace "${src}" "${dst}" "${old_line}" "${new_block}"
+      ;;
+    healthy-wf-needs-reordered)
+      # The false-RED lock for WF-DEPLOY-NEEDS-CLOSED: a set comparison must be order-independent.
+      local old_line new_line
+      old_line="$(line_containing "${src}" 'needs: [test-backend, test-frontend, test-scripts]')"
+      new_line="$(sed 's/needs: \[test-backend, test-frontend, test-scripts\]/needs: [test-scripts, test-backend, test-frontend]/' <<< "${old_line}")"
+      literal_replace "${src}" "${dst}" "${old_line}" "${new_line}"
+      ;;
+    healthy-wf-nondeploy-if)
+      # Locks WF-DEPLOY-UNCONDITIONAL's scope: a condition key on a job with no dependency array
+      # (test-frontend) gates nothing, so the rule must stay silent on it rather than banning the
+      # key across the whole file.
+      local old_line new_block
+      old_line="$(line_containing "${src}" '  test-frontend:')"
+      new_block="$(printf '%s\n    if: ${{ always() }}' "${old_line}")"
       literal_replace "${src}" "${dst}" "${old_line}" "${new_block}"
       ;;
     *)
@@ -1411,9 +1472,15 @@ BYPASS_CORPUS=(
   wf-classifier-before-maven
   wf-drop-shell-bash
   wf-classifier-path-renamed
+  wf-deploy-drops-test-backend
+  wf-deploy-needs-emptied
+  wf-new-ungated-job
+  wf-job-continue-on-error
+  wf-deploy-if-always
+  wf-deploy-if-status-alternation
 )
 
-# HEALTHY_CORPUS — every id here MUST produce ZERO offenders. Complete as of 84-11 Task 2.
+# HEALTHY_CORPUS — every id here MUST produce ZERO offenders. Complete as of 84-14 Task 2.
 HEALTHY_CORPUS=(
   healthy-baseline
   healthy-pom-comment-odd-place
@@ -1423,6 +1490,8 @@ HEALTHY_CORPUS=(
   healthy-wf-yaml-comment
   healthy-wf-quote-style
   healthy-wf-extra-step
+  healthy-wf-needs-reordered
+  healthy-wf-nondeploy-if
 )
 
 # bypass_subject / healthy_subject — dispatch each id to its parsed-document verdict function and
@@ -1437,17 +1506,23 @@ bypass_subject() {
 }
 healthy_subject() {
   case "$1" in
-    healthy-baseline) echo both ;;
+    # healthy-baseline gets its OWN subject value (84-14 / WR-03) rather than sharing "both" with
+    # an exception clause in the loop below — a check with a named exception is one rename away
+    # from having a silent one. It is routed through the same both-files verdict path as "both"
+    # used to be; only the inert-mutation check treats it differently, because it is the ONE id
+    # whose mutation is intentionally a byte-identical copy.
+    healthy-baseline) echo baseline ;;
     healthy-pom-*) echo pom ;;
     healthy-wf-*) echo wf ;;
   esac
 }
 
-# Non-vacuity floors, set to the plan's own stated minimums now that both corpora are complete
-# (24 bypass ids / 8 healthy ids as of 84-11 Task 2) — a corpus that regressed below these would
-# fail loudly here rather than certifying nothing while printing PASS.
-BYPASS_NONVACUITY_FLOOR=18
-HEALTHY_NONVACUITY_FLOOR=6
+# Non-vacuity floors — the CURRENT SIZES of both corpora, not the plan's original stated minimums
+# (84-14 / WR-09): the corpus is the designated extension point for every finding this phase has
+# produced, so its size is the one number that should only go up, and raising a floor is part of
+# adding an id rather than a separate housekeeping step.
+BYPASS_NONVACUITY_FLOOR=30
+HEALTHY_NONVACUITY_FLOOR=10
 
 BYPASS_CORPUS_SIZE="${#BYPASS_CORPUS[@]}"
 if [ "${BYPASS_CORPUS_SIZE}" -ge "${BYPASS_NONVACUITY_FLOOR}" ]; then
@@ -1460,6 +1535,7 @@ else
 fi
 
 BYPASS_LEAKED=()
+BYPASS_INERT=()
 for BID in "${BYPASS_CORPUS[@]}"; do
   case "$(bypass_subject "${BID}")" in
     pom) BSRC="${POM}"; BEXT="xml" ;;
@@ -1467,6 +1543,15 @@ for BID in "${BYPASS_CORPUS[@]}"; do
   esac
   BDST="${CORPUS_FIXTURE_DIR}/bypass-${BID}.${BEXT}"
   apply_bypass_mutation "${BID}" "${BSRC}" "${BDST}"
+  # Inert-mutation detection (84-14 / WR-03): if the fixture is byte-identical to the source it
+  # was derived from, the mutation did nothing — an anchor that no longer resolves. Reported here
+  # as ITS OWN failure mode rather than folded into "leaked": on the bypass side an inert mutation
+  # already yields zero offenders and would otherwise be indistinguishable from a genuine hole in
+  # the verdict function, sending a reader hunting for the wrong fault.
+  if cmp -s "${BSRC}" "${BDST}"; then
+    BYPASS_INERT+=("${BID}")
+    continue
+  fi
   if [ "${BEXT}" = "xml" ]; then
     BOUT="$(pom_binding_offenders "${BDST}")"
   else
@@ -1480,6 +1565,9 @@ done
 BYPASS_LEAKED_LIST="$(IFS=,; echo "${BYPASS_LEAKED[*]:-}")"
 assert_eq "[corpus] every bypass spelling in BYPASS_CORPUS (${BYPASS_CORPUS_SIZE} ids) produces at least one offender from the shipped pom_binding_offenders()/workflow_gate_offenders() — a leaked id would be named here: ${BYPASS_LEAKED_LIST:-none}" \
   "0" "${#BYPASS_LEAKED[@]}"
+BYPASS_INERT_LIST="$(IFS=,; echo "${BYPASS_INERT[*]:-}")"
+assert_eq "[corpus] no bypass mutation in BYPASS_CORPUS silently did nothing (fixture byte-identical to its source) — a moved anchor degrading to a no-op would otherwise be reported as a leaked id, sending a reader hunting for a hole in the verdict function when the real fault is the anchor; an inert id would be named here: ${BYPASS_INERT_LIST:-none}" \
+  "0" "${#BYPASS_INERT[@]}"
 
 HEALTHY_CORPUS_SIZE="${#HEALTHY_CORPUS[@]}"
 if [ "${HEALTHY_CORPUS_SIZE}" -ge "${HEALTHY_NONVACUITY_FLOOR}" ]; then
@@ -1491,21 +1579,35 @@ else
 fi
 
 HEALTHY_REDDENED=()
+HEALTHY_INERT=()
 for HID in "${HEALTHY_CORPUS[@]}"; do
   case "$(healthy_subject "${HID}")" in
     pom)
       HDST="${CORPUS_FIXTURE_DIR}/healthy-${HID}.xml"
       apply_healthy_mutation "${HID}" "${POM}" "${HDST}"
+      if cmp -s "${POM}" "${HDST}"; then
+        HEALTHY_INERT+=("${HID}")
+        continue
+      fi
       HOUT="$(pom_binding_offenders "${HDST}")"
       HCOUNT="$(sed -n 's/^SUMMARY offenders=\([0-9]*\)/\1/p' <<< "${HOUT}")"
       ;;
     wf)
       HDST="${CORPUS_FIXTURE_DIR}/healthy-${HID}.yml"
       apply_healthy_mutation "${HID}" "${CI_RAILWAY}" "${HDST}"
+      if cmp -s "${CI_RAILWAY}" "${HDST}"; then
+        HEALTHY_INERT+=("${HID}")
+        continue
+      fi
       HOUT="$(workflow_gate_offenders "${HDST}")"
       HCOUNT="$(sed -n 's/^SUMMARY offenders=\([0-9]*\)/\1/p' <<< "${HOUT}")"
       ;;
-    both)
+    baseline)
+      # healthy-baseline is a DELIBERATE byte-identical copy — its whole claim is "an unmutated
+      # tree is healthy" — so it is routed through the same both-files verdict path as any other
+      # "both"-shaped id, but is the one id the inert check above is not applied to (its own
+      # dedicated subject value is what lets that exception live in the dispatch table instead of
+      # as a name check inside the inert comparison itself).
       HDST_POM="${CORPUS_FIXTURE_DIR}/healthy-${HID}-pom.xml"
       HDST_WF="${CORPUS_FIXTURE_DIR}/healthy-${HID}-wf.yml"
       apply_healthy_mutation "${HID}" "${POM}" "${HDST_POM}"
@@ -1524,6 +1626,9 @@ done
 HEALTHY_REDDENED_LIST="$(IFS=,; echo "${HEALTHY_REDDENED[*]:-}")"
 assert_eq "[corpus] every healthy variant in HEALTHY_CORPUS (${HEALTHY_CORPUS_SIZE} ids) produces ZERO offenders — a guard that reds on healthy input is its own outage; a reddened id would be named here: ${HEALTHY_REDDENED_LIST:-none}" \
   "0" "${#HEALTHY_REDDENED[@]}"
+HEALTHY_INERT_LIST="$(IFS=,; echo "${HEALTHY_INERT[*]:-}")"
+assert_eq "[corpus] no healthy mutation in HEALTHY_CORPUS silently did nothing (fixture byte-identical to its source, healthy-baseline excepted by construction since its mutation IS a deliberate copy) — a healthy id whose anchor moved would otherwise degrade to the baseline and still count as a PASS; an inert id would be named here: ${HEALTHY_INERT_LIST:-none}" \
+  "0" "${#HEALTHY_INERT[@]}"
 echo
 
 # No silent-skip escape hatch in any *IT.java class. disabledWithoutDocker turns a missing-Docker

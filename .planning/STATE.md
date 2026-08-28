@@ -5,16 +5,16 @@ milestone_name: Test Gate Integrity & Debt Paydown
 current_phase: 84
 current_phase_name: Failsafe Binding & IT Quarantine
 status: executing
-stopped_at: Completed 84-13-PLAN.md (documentation reconciliation and final sweep — last plan of gap-closure round 2)
-last_updated: "2026-08-27T20:47:25.102Z"
+stopped_at: Completed 84-14-PLAN.md (deploy-gate job-graph closure)
+last_updated: "2026-08-28T01:55:44.003Z"
 last_activity: 2026-08-27
 last_activity_desc: Phase 84 execution started
-state_head: 8d77cab3497c7619cc766912f5a3787236d62ccb
+state_head: aa24450ac183e37e0593a311c74c6a1760ba0bcf
 progress:
   total_phases: 4
   completed_phases: 0
   total_plans: 17
-  completed_plans: 13
+  completed_plans: 14
   percent: 0
 ---
 
@@ -31,11 +31,12 @@ See: .planning/PROJECT.md (updated 2026-08-22 after v4.2 milestone close)
 
 ## Current Position
 
-Phase: 84 (Failsafe Binding & IT Quarantine) — READY TO EXECUTE
-Plan: 13 of 13
+Phase: 84 (Failsafe Binding & IT Quarantine) — EXECUTING
+Plan: 15 of 17
 Total Plans in Phase: 17
-Status: Executing — 4 plans remain (84-10..84-13) to finish the D-08 parser migration
-Last activity: 2026-08-27 — 84-09 (tracer) landed the D-08 parser spine and closed both bypasses reproduced in 84-VERIFICATION.md. Run `/gsd-execute-phase 84 --gaps-only` to continue with 84-10.
+Status: Executing — 3 plans remain (84-15..84-17) to finish gap-closure round 4
+Last activity: 2026-08-27 — 84-14 (job-graph closure) closed CR-05/CR-04 and the deploy-condition
+bypass. Run `/gsd-execute-phase 84 --gaps-only` to continue with 84-15.
 
 ## Research Provenance
 
@@ -171,8 +172,8 @@ REQUIREMENTS.md → Out of Scope):**
 
 ## Session Continuity
 
-Last session: 2026-08-27T14:52:22.502Z
-Stopped at: Completed 84-13-PLAN.md (documentation reconciliation and final sweep — last plan of gap-closure round 2)
+Last session: 2026-08-28T01:55:43.985Z
+Stopped at: Completed 84-14-PLAN.md (deploy-gate job-graph closure)
 Resume file: None
 
 ## Operator Next Steps
@@ -219,6 +220,7 @@ Resume file: None
 | Phase 84 P11 | 15min | 3 tasks | 2 files |
 | Phase 84 P12 | ~25min | 3 tasks | 4 files |
 | Phase 84 P13 | 35min | 2 tasks | 2 files |
+| Phase 84 P14 | ~40min | 3 tasks | 2 files |
 
 ## Decisions
 
@@ -269,6 +271,7 @@ Resume file: None
 - [Phase 84]: 84-12: Diverged from review-suggested INFRA_PATTERN/ASSERT_PATTERN text (subsumed alternative; order-dependent match) — re-derived and verified both against real captured logs instead.
 - [Phase 84]: 84-13: deleted the old five-item enumerated guard-shape list wholesale, replacing it with the D-08 parsed-verdict + bypass/healthy corpus framing, since the corpus now subsumes all five shapes
 - [Phase 84]: 84-13: declined to extend ci-wiring.test.sh's [D-11] README-coverage check to require block containment — out of files_modified scope, deferred as a follow-up
+- [Phase 84]: 84-14: closed the deploy-gate job graph as a set-equality property (WF-DEPLOY-NEEDS-CLOSED) plus a no-condition companion rule (WF-DEPLOY-UNCONDITIONAL), using a subtract-then-length scalar reduction since yq v4.53.6 does not deep-compare sequences with ==; did not touch REQUIREMENTS.md/ROADMAP per plan prohibition
 
 ## Deferred Items — Acknowledged at Milestone Close
 

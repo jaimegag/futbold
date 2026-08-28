@@ -93,7 +93,7 @@ was done as a quick task instead. The same audit found TEST-10/11 already satisf
   3. **MET** — all seven ITs ended the phase green in CI, zero quarantined (84-01's ledger, reconfirmed on the cold run above: `Tests run: 62, Failures: 0, Errors: 0, Skipped: 0`). The D-03/D-04 quarantine policy stands for future regressions but was never exercised.
   4. **MET** — both `test-backend` jobs (`ci-cloudrun.yml`, `ci-railway.yml`) are byte-identical (84-03) and Railway's `test-backend` passed end-to-end with Failsafe bound, Docker available, and the reaper disabled (D-05) — 108s cold, +78s over the 30s pre-phase baseline, well under the +180s D-01 refactor threshold. Cloud Run's identical job block was not separately dispatched this phase; the operator judged one cold run sufficient evidence for both byte-identical jobs (84-04-PLAN.md Task 1).
 
-**Plans**: 17 plans — 84-01..84-08 executed; 84-09..84-13 a SECOND gap-closure round (2026-08-26, D-08: parse XML/YAML instead of line/regex matching); 84-14..84-17 a THIRD gap-closure round added 2026-08-27 per D-09, scoped to CR-01/CR-03/CR-05 of `84-REVIEW-GAPS2.md` and governed by one constraint — fix properties, not spellings, with an adversarial proof per property fix
+**Plans**: 14/17 plans executed — 84-01..84-08 executed; 84-09..84-13 a SECOND gap-closure round (2026-08-26, D-08: parse XML/YAML instead of line/regex matching); 84-14..84-17 a THIRD gap-closure round added 2026-08-27 per D-09, scoped to CR-01/CR-03/CR-05 of `84-REVIEW-GAPS2.md` and governed by one constraint — fix properties, not spellings, with an adversarial proof per property fix
 
 Plans:
 **Wave 1**
@@ -150,7 +150,7 @@ Plans:
 
 **Wave 14** *(blocked on Wave 13 completion)*
 
-- [ ] 84-14-PLAN.md — (gap closure, round 3) Tracer: assert the missing rule (CR-05) — the deploy job must wait on every job in its workflow file, as a set rather than a named list, in BOTH workflows — closing the job-level continue-on-error route (CR-04) and the deploy job's own condition key as consequences, and make the corpus harness report a mutation that silently did nothing (WR-03) before the next two plans extend it
+- [x] 84-14-PLAN.md — (gap closure, round 3) Tracer: assert the missing rule (CR-05) — the deploy job must wait on every job in its workflow file, as a set rather than a named list, in BOTH workflows — closing the job-level continue-on-error route (CR-04) and the deploy job's own condition key as consequences, and make the corpus harness report a mutation that silently did nothing (WR-03) before the next two plans extend it
 
 **Wave 15** *(blocked on Wave 14 completion)*
 
@@ -211,7 +211,7 @@ Plans:
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 84 — Failsafe Binding & IT Quarantine | 13/13 | In Progress|  |
+| 84 — Failsafe Binding & IT Quarantine | 14/17 | In Progress|  |
 | 85 — CI Wiring Integrity | 0/TBD | Not started | - |
 | 86 — Deploy Path Consistency | 0/TBD | Not started | - |
 | 87 — Frontend Fixes | 0/TBD | Not started | - |

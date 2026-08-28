@@ -108,11 +108,26 @@ readonly IT_ROOT="backend/src/test"
 # The exact command string both workflows must run. Kept in ONE place so the literal appears once:
 # this suite asserts ON that string, it never executes a build (see the header constraint).
 readonly VERIFY_CMD='mvn --batch-mode verify'
-# The exact, whole-line maven invocation both workflows' maven step must run, anchored at BOTH
-# ends (D-08 / workflow_gate_offenders). Anything appended after the tee redirect — `|| true`,
-# `; exit 0`, a further pipe — makes the trimmed line fail this exact-string comparison, closing
-# the wf-or-true bypass (84-VERIFICATION.md) without needing to know those spellings in advance.
+# The exact, whole-line maven invocation both workflows' maven step must run. Used below to build
+# ALLOWED_RUN_BODY (D-09 / WF-RUN-BODY) — the literal appears in exactly this one place in the
+# file; WF-RUN-BODY constrains the step's ENTIRE comment-stripped run body to equal
+# ALLOWED_RUN_BODY exactly, so anything appended after the tee redirect — `|| true`, `; exit 0`,
+# a further pipe, a trailing `exit 0` on its own line — is a difference from the allowed program
+# by construction, closing the wf-or-true bypass (84-VERIFICATION.md) and the round-4 laundering
+# spellings (D-09) without needing to know any of those spellings in advance.
 readonly VERIFY_LINE='mvn --batch-mode verify 2>&1 | tee "${RUNNER_TEMP}/backend-tests.log"'
+# The pipefail line the allowed run body's first line must equal — see ALLOWED_RUN_BODY below.
+readonly PIPEFAIL_LINE='set -o pipefail'
+# ALLOWED_RUN_BODY (D-09 / WF-RUN-BODY): the maven step's run: scalar, once comment lines and
+# blank lines are dropped and each remaining line is trimmed at both ends, must equal this value
+# EXACTLY — the pipefail line followed by the verify line, and nothing else. This is a PROPERTY,
+# not an enumeration: it names no forbidden spelling, only the entire allowed program, so a
+# statement appended anywhere in the scalar — before the pipefail line, between the two lines, or
+# after the verify line — is a difference whether or not anyone has seen that spelling before.
+# Confirmed byte-for-byte against both live workflow files during planning; a RED against an
+# unmutated file means a live workflow changed, not that this constant needs editing to match it.
+readonly ALLOWED_RUN_BODY="${PIPEFAIL_LINE}
+${VERIFY_LINE}"
 # The maven step's exact name in both workflows' test-backend job — the key workflow_gate_offenders
 # selects it by in the parsed steps sequence.
 readonly MAVEN_STEP_NAME='Run backend unit + Testcontainers ITs'
@@ -341,24 +356,27 @@ workflow_gate_offenders() {
     cls_found=0
   fi
 
-  local hand_rolled_retry_found=0
-
   if [ "${maven_found}" -eq 1 ]; then
-    local run_scalar run_no_comments
+    local run_scalar run_no_comments run_no_blank run_body_normalized
     run_scalar="$(yq '.run // ""' <<< "${maven_step}")"
     run_no_comments="$(grep -vE '^[[:space:]]*#' <<< "${run_scalar}" || true)"
+    run_no_blank="$(grep -vE '^[[:space:]]*$' <<< "${run_no_comments}" || true)"
+    run_body_normalized="$(sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//' <<< "${run_no_blank}")"
 
-    # WF-INVOCATION (84-09): the run: scalar must contain the pinned ${VERIFY_LINE} as a WHOLE
-    # trimmed line — both ends anchored. This is what closes the wf-or-true bypass: `|| true` and
-    # `; exit 0` both change the trimmed line, so an exact whole-line comparison rejects them
-    # without needing to know those two spellings in advance.
-    local matched=0 line trimmed
-    while IFS= read -r line; do
-      trimmed="$(sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//' <<< "${line}")"
-      [ "${trimmed}" = "${VERIFY_LINE}" ] && matched=1
-    done <<< "${run_scalar}"
-    if [ "${matched}" -ne 1 ]; then
-      echo "OFFENDER WF-INVOCATION: ${wf_path} test-backend maven step's run: scalar has no line exactly matching the pinned verify command (both ends anchored) — a trailing operator after tee would silently change what the deploy gate actually checks"
+    # WF-RUN-BODY (84-15 / D-09) — PROPERTY, replacing WF-INVOCATION, WF-PIPEFAIL, and the
+    # hand-rolled-retry text probe, all three of which it subsumes. The maven step's ENTIRE run:
+    # scalar — comment lines dropped, blank lines dropped, each remaining line trimmed at both
+    # ends — must equal ALLOWED_RUN_BODY exactly: the pipefail line followed by the verify line,
+    # and nothing else. This is a property, not an enumeration: it names no forbidden statement,
+    # only the whole allowed program, so any appended statement is a difference whether or not its
+    # spelling has been seen before. Closes, by construction rather than by spelling: a trailing
+    # `exit 0` on its own line after the verify line; `set +e` paired with a trailing exit; an ERR
+    # trap that exits zero; and the pipefail line replaced by a comment carrying the same text (a
+    # comment is dropped before comparison, so its absence as a real statement is what differs).
+    # Any extra statement in this scalar can set the step's exit status independently of the
+    # build's — that is the concrete consequence a reader needs, not just "differs from allowed".
+    if [ "${run_body_normalized}" != "${ALLOWED_RUN_BODY}" ]; then
+      echo "OFFENDER WF-RUN-BODY: ${wf_path} test-backend maven step's run: scalar (comment- and blank-stripped, each line trimmed) does not equal exactly the allowed two-line program — any extra statement in this scalar can set the step's exit status independently of the build's result, silently un-gating a failed build"
       offenders=$((offenders + 1))
     fi
 
@@ -386,17 +404,16 @@ workflow_gate_offenders() {
       offenders=$((offenders + 1))
     fi
 
-    # WF-SHELL / WF-PIPEFAIL: read from the maven step's OWN keys — shell is a step key, pipefail
-    # is a line inside its run: scalar. Scoped to this step so the classifier step's own
-    # `shell: bash` cannot satisfy this rule vacuously (IN-05's original defect shape).
+    # WF-SHELL: read from the maven step's OWN keys, scoped to this step so the classifier step's
+    # own `shell: bash` cannot satisfy this rule vacuously (IN-05's original defect shape).
+    # WF-PIPEFAIL is deleted (84-15): the allowed program WF-RUN-BODY pins above contains the
+    # pipefail line by construction, checked against the comment-stripped view — the deleted rule
+    # was satisfied by a comment (it read the raw scalar) while WF-RUN-BODY cannot be, since a
+    # comment is dropped before the comparison runs.
     local shell_val
     shell_val="$(yq '.shell // ""' <<< "${maven_step}")"
     if [ "${shell_val}" != "bash" ]; then
       echo "OFFENDER WF-SHELL: ${wf_path} test-backend maven step itself has no shell: bash declaration"
-      offenders=$((offenders + 1))
-    fi
-    if ! grep -qF 'set -o pipefail' <<< "${run_scalar}"; then
-      echo "OFFENDER WF-PIPEFAIL: ${wf_path} test-backend maven step does not set pipefail inside its own run: scalar — without it the step reports tee's exit code and a FAILED BUILD DEPLOYS"
       offenders=$((offenders + 1))
     fi
 
@@ -411,13 +428,12 @@ workflow_gate_offenders() {
       offenders=$((offenders + 1))
     fi
 
-    # WF-RETRY, hand-rolled-loop half (IN-03): a for/until loop or a `&& break` retry idiom
-    # around the maven invocation, read from the raw run scalar (not comment-stripped — a retry
-    # hidden in a comment is not a retry, but this pattern is specific enough not to false-positive
-    # on the forbidden-flags comment above).
-    if grep -qEi 'for .*mvn|until mvn|&& break|retry' <<< "${run_scalar}"; then
-      hand_rolled_retry_found=1
-    fi
+    # WF-RETRY hand-rolled-loop text probe is deleted (84-15): a retry loop around the maven
+    # invocation changes the run body, so WF-RUN-BODY above catches it by construction. The probe
+    # itself false-reddened on the case-insensitive word "retry" appearing in a comment — including
+    # a comment documenting this very no-retry rule (WR-05) — which removing the surface answers
+    # rather than tightening the pattern would. The action-shaped half of WF-RETRY (a retry-named
+    # GitHub Action, or continue-on-error on any step) is unaffected and stays below.
   fi
 
   # WF-PERMISSIONS: job-level, independent of either named step being found.
@@ -581,8 +597,8 @@ workflow_gate_offenders() {
   local retry_action_count continue_on_error_count
   retry_action_count="$(yq '[.[] | select(has("uses")) | select(.uses | test("retry"))] | length' <<< "${steps_json}")"
   continue_on_error_count="$(yq '[.[] | select(has("continue-on-error"))] | length' <<< "${steps_json}")"
-  if [ "${retry_action_count:-0}" != "0" ] || [ "${continue_on_error_count:-0}" != "0" ] || [ "${hand_rolled_retry_found}" != "0" ]; then
-    echo "OFFENDER WF-RETRY: ${wf_path} test-backend job attaches a retry mechanism (an action, continue-on-error, or a hand-rolled shell loop) to the backend test step — D-06: a retry would mask a real regression, and the problem was never the redness"
+  if [ "${retry_action_count:-0}" != "0" ] || [ "${continue_on_error_count:-0}" != "0" ]; then
+    echo "OFFENDER WF-RETRY: ${wf_path} test-backend job attaches a retry mechanism (an action or a step-level continue-on-error) to the backend test step — D-06: a retry would mask a real regression, and the problem was never the redness. A hand-rolled shell loop around the maven invocation is caught separately by WF-RUN-BODY, since it changes the run body."
     offenders=$((offenders + 1))
   fi
 

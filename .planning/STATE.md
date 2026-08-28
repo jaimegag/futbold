@@ -5,16 +5,16 @@ milestone_name: Test Gate Integrity & Debt Paydown
 current_phase: 84
 current_phase_name: Failsafe Binding & IT Quarantine
 status: executing
-stopped_at: Completed 84-15-PLAN.md
-last_updated: "2026-08-28T02:47:44.679Z"
+stopped_at: Completed 84-16-PLAN.md
+last_updated: "2026-08-28T03:20:28.179Z"
 last_activity: 2026-08-27
 last_activity_desc: Phase 84 execution started
-state_head: 349e2a19305bd01dfc97795305d08f45dcc627ae
+state_head: 4e38dd5ff28a2921bdda93d4abaa4ad24198a932
 progress:
   total_phases: 4
   completed_phases: 0
   total_plans: 17
-  completed_plans: 15
+  completed_plans: 16
   percent: 0
 ---
 
@@ -32,7 +32,7 @@ See: .planning/PROJECT.md (updated 2026-08-22 after v4.2 milestone close)
 ## Current Position
 
 Phase: 84 (Failsafe Binding & IT Quarantine) — EXECUTING
-Plan: 16 of 17
+Plan: 17 of 17
 Total Plans in Phase: 17
 Status: Executing — 3 plans remain (84-15..84-17) to finish gap-closure round 4
 Last activity: 2026-08-27 — 84-14 (job-graph closure) closed CR-05/CR-04 and the deploy-condition
@@ -172,8 +172,8 @@ REQUIREMENTS.md → Out of Scope):**
 
 ## Session Continuity
 
-Last session: 2026-08-28T02:47:44.661Z
-Stopped at: Completed 84-15-PLAN.md
+Last session: 2026-08-28T03:20:28.087Z
+Stopped at: Completed 84-16-PLAN.md
 Resume file: None
 
 ## Operator Next Steps
@@ -222,6 +222,7 @@ Resume file: None
 | Phase 84 P13 | 35min | 2 tasks | 2 files |
 | Phase 84 P14 | ~40min | 3 tasks | 2 files |
 | Phase 84-failsafe-binding-it-quarantine P15 | ~110min | 3 tasks | 1 files |
+| Phase 84-failsafe-binding-it-quarantine P16 | ~95min | 3 tasks | 1 files |
 
 ## Decisions
 
@@ -274,6 +275,7 @@ Resume file: None
 - [Phase 84]: 84-13: declined to extend ci-wiring.test.sh's [D-11] README-coverage check to require block containment — out of files_modified scope, deferred as a follow-up
 - [Phase 84]: 84-14: closed the deploy-gate job graph as a set-equality property (WF-DEPLOY-NEEDS-CLOSED) plus a no-condition companion rule (WF-DEPLOY-UNCONDITIONAL), using a subtract-then-length scalar reduction since yq v4.53.6 does not deep-compare sequences with ==; did not touch REQUIREMENTS.md/ROADMAP per plan prohibition
 - [Phase 84]: 84-15: Whole-body/whole-value PROPERTY pins (WF-RUN-BODY, WF-ENV-CLOSED, classifier pins) replace per-fact rules for the maven step's shell program, env, and classifier — closing round-4 laundering, env-cascade, and classifier-containment findings by construction rather than by enumerated spelling.
+- [Phase 84]: 84-16: closed the Failsafe element's key sets at all three levels (plugin, configuration, execution) as allow-sets rather than a two-key read, plus a whole-document skip-shape rule for the maven-property/different-plugin route those closed sets cannot see; both reproduced knobs and two adversarial unnamed parameters close by construction
 
 ## Deferred Items — Acknowledged at Milestone Close
 

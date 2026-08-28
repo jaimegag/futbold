@@ -158,7 +158,7 @@ Plans:
 
 **Wave 16** *(blocked on Wave 15 completion)*
 
-- [ ] 84-16-PLAN.md — (gap closure, round 3) Close the Failsafe element's key sets at all three levels so an unnamed parameter is an offender by construction (CR-01/CR-02), plus a whole-document shape rule for the maven property route the closed sets cannot see
+- [x] 84-16-PLAN.md — (gap closure, round 3) Close the Failsafe element's key sets at all three levels so an unnamed parameter is an offender by construction (CR-01/CR-02), plus a whole-document shape rule for the maven property route the closed sets cannot see
 
 **Wave 17** *(blocked on Wave 16 completion)*
 

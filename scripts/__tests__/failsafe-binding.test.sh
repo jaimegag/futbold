@@ -1136,6 +1136,52 @@ apply_bypass_mutation() {
       new_block="$(printf '%s\n%s<rerunFailingTestsCount>2</rerunFailingTestsCount>' "${old_line}" "${indent}")"
       literal_replace "${src}" "${dst}" "${old_line}" "${new_block}"
       ;;
+    pom-config-skip-knob)
+      # 84-16: the skip knob inside the Failsafe <configuration> — the original 2026-08-17 defect
+      # shape reached through a node the guard never read before POM-CONFIG-KEYSET closed it.
+      local old_line indent new_block
+      old_line="$(line_containing "${src}" '<classesDirectory>')"
+      indent="$(indent_of "${old_line}")"
+      new_block="$(printf '%s\n%s<skip>true</skip>' "${old_line}" "${indent}")"
+      literal_replace "${src}" "${dst}" "${old_line}" "${new_block}"
+      ;;
+    pom-config-ignore-failures)
+      # 84-16: an ignore-test-failures knob in the same Failsafe <configuration> node — the ITs
+      # run, report failures, and verify still exits zero.
+      local old_line indent new_block
+      old_line="$(line_containing "${src}" '<classesDirectory>')"
+      indent="$(indent_of "${old_line}")"
+      new_block="$(printf '%s\n%s<testFailureIgnore>true</testFailureIgnore>' "${old_line}" "${indent}")"
+      literal_replace "${src}" "${dst}" "${old_line}" "${new_block}"
+      ;;
+    pom-skip-maven-property)
+      # 84-16: the skip knob defined as a maven property (outside the Failsafe element entirely)
+      # rather than inside its configuration — the route POM-CONFIG-KEYSET's closed set cannot see,
+      # caught instead by the whole-document POM-SKIP-PROPERTY shape rule.
+      local old_line new_block
+      old_line="$(line_containing "${src}" '<java.version>21</java.version>')"
+      new_block="$(printf '%s\n    <failsafe.skip>true</failsafe.skip>' "${old_line}")"
+      literal_replace "${src}" "${dst}" "${old_line}" "${new_block}"
+      ;;
+    pom-plugin-inherited-key)
+      # 84-16: a plugin-element-level key outside POM-PLUGIN-KEYSET's closed set — <inherited> is a
+      # real Maven <plugin> child element, named nowhere else in this suite.
+      local old_line indent new_block
+      old_line="$(line_containing "${src}" '<artifactId>maven-failsafe-plugin</artifactId>')"
+      indent="$(indent_of "${old_line}")"
+      new_block="$(printf '%s\n%s<inherited>false</inherited>' "${old_line}" "${indent}")"
+      literal_replace "${src}" "${dst}" "${old_line}" "${new_block}"
+      ;;
+    pom-config-argline-key)
+      # 84-16: a real Failsafe configuration parameter (JVM argument line) that no rule in this
+      # suite, this plan, or the review names — the id that locks the PROPERTY rather than any
+      # spelling: it is what a future round would have to delete to reintroduce this class.
+      local old_line indent new_block
+      old_line="$(line_containing "${src}" '<classesDirectory>')"
+      indent="$(indent_of "${old_line}")"
+      new_block="$(printf '%s\n%s<argLine>-Xmx2g</argLine>' "${old_line}" "${indent}")"
+      literal_replace "${src}" "${dst}" "${old_line}" "${new_block}"
+      ;;
     wf-ryuk-job-level)
       local ryuk_line perm_line new_perm_block
       ryuk_line="$(line_containing "${src}" 'TESTCONTAINERS_RYUK_DISABLED: "true"')"
@@ -1409,6 +1455,32 @@ apply_healthy_mutation() {
       </plugin>'
       result="$(insert_before_pattern "${content}" '</plugins>' "${insert_text}")"
       printf '%s\n' "${result}" > "${dst}"
+      ;;
+    healthy-pom-config-comment)
+      # 84-16: a comment placed INSIDE the Failsafe <configuration> node — a comment is not a key
+      # to a parser, so POM-CONFIG-KEYSET's closed set must stay silent on it.
+      local old_line new_block
+      old_line="$(line_containing "${src}" '<failIfNoTests>true</failIfNoTests>')"
+      new_block="$(printf '%s\n          <!-- comment inside the Failsafe configuration node -->' "${old_line}")"
+      literal_replace "${src}" "${dst}" "${old_line}" "${new_block}"
+      ;;
+    healthy-pom-config-reorder-reindent)
+      # 84-16: the two Failsafe configuration keys in the opposite order, reindented with tabs
+      # (a distinct mutation from healthy-pom-whitespace-reflow's 2-space reflow) — proves
+      # POM-CONFIG-KEYSET's key-SET comparison is order- and whitespace-independent, dedicated to
+      # locking this property under the new 84-16 rules rather than reusing the pre-existing fixture.
+      local fail_num dir_num fail_line dir_line
+      fail_num="$(grep -n '<failIfNoTests>true</failIfNoTests>' "${src}" | head -1 | cut -d: -f1 || true)"
+      dir_num="$(grep -n '<classesDirectory>' "${src}" | head -1 | cut -d: -f1 || true)"
+      fail_line="$(sed -E 's/^[[:space:]]*//' <<< "$(sed -n "${fail_num}p" "${src}")")"
+      dir_line="$(sed -E 's/^[[:space:]]*//' <<< "$(sed -n "${dir_num}p" "${src}")")"
+      {
+        emit_range "${src}" 1 $((fail_num - 1))
+        printf '\t\t%s\n' "${dir_line}"
+        emit_range "${src}" $((fail_num + 1)) $((dir_num - 1))
+        printf '\t\t%s\n' "${fail_line}"
+        emit_from "${src}" $((dir_num + 1))
+      } > "${dst}"
       ;;
     healthy-wf-yaml-comment)
       # The exact edit the OLD whole-file reaper occurrence count would have reddened on a
@@ -1808,8 +1880,9 @@ corpus_fixture_cleanup() { rm -rf "${CORPUS_FIXTURE_DIR}"; }
 trap 'ledger_fixture_cleanup; corpus_fixture_cleanup' EXIT
 
 # BYPASS_CORPUS — every id here MUST produce at least one offender from pom_binding_offenders()/
-# workflow_gate_offenders(). Complete as of 84-11 Task 2: the nine spellings the planning brief
-# marks mandatory (the plan's own artifacts table) plus every remaining id the table names.
+# workflow_gate_offenders(). Complete as of 84-16 Task 3: the pom-side closed-key-set and
+# maven-property spellings from 84-16 Tasks 1-2, layered on 84-11's original nine mandatory
+# spellings and every round since.
 # Adding a NEW spelling means adding one entry here and one apply_bypass_mutation() branch above —
 # this array's growth alone never changes the suite's assertion count (D-14).
 BYPASS_CORPUS=(
@@ -1825,6 +1898,11 @@ BYPASS_CORPUS=(
   pom-version-above-artifactid
   pom-skip-hatch
   pom-rerun-knob
+  pom-config-skip-knob
+  pom-config-ignore-failures
+  pom-skip-maven-property
+  pom-plugin-inherited-key
+  pom-config-argline-key
   wf-skipITs
   wf-maven-test-skip
   wf-or-true
@@ -1858,13 +1936,15 @@ BYPASS_CORPUS=(
   wf-env-injection
 )
 
-# HEALTHY_CORPUS — every id here MUST produce ZERO offenders. Complete as of 84-15 Task 3.
+# HEALTHY_CORPUS — every id here MUST produce ZERO offenders. Complete as of 84-16 Task 3.
 HEALTHY_CORPUS=(
   healthy-baseline
   healthy-pom-comment-odd-place
   healthy-pom-attribute-order
   healthy-pom-whitespace-reflow
   healthy-pom-unrelated-plugin
+  healthy-pom-config-comment
+  healthy-pom-config-reorder-reindent
   healthy-wf-yaml-comment
   healthy-wf-quote-style
   healthy-wf-extra-step
@@ -1903,8 +1983,8 @@ healthy_subject() {
 # (84-14 / WR-09): the corpus is the designated extension point for every finding this phase has
 # produced, so its size is the one number that should only go up, and raising a floor is part of
 # adding an id rather than a separate housekeeping step.
-BYPASS_NONVACUITY_FLOOR=43
-HEALTHY_NONVACUITY_FLOOR=14
+BYPASS_NONVACUITY_FLOOR=48
+HEALTHY_NONVACUITY_FLOOR=16
 
 BYPASS_CORPUS_SIZE="${#BYPASS_CORPUS[@]}"
 if [ "${BYPASS_CORPUS_SIZE}" -ge "${BYPASS_NONVACUITY_FLOOR}" ]; then

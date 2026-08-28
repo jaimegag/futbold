@@ -428,6 +428,107 @@ workflow_gate_offenders() {
     offenders=$((offenders + 1))
   fi
 
+  # ── D-09 job-graph rules (84-14) ────────────────────────────────────────────────────────────
+  # The edge that makes every other rule in this suite mean something: that the deploy job
+  # actually waits on the job the seven ITs run in. Placed beside WF-PERMISSIONS: evaluated
+  # unconditionally on maven_found/cls_found, because this is a job-graph fact independent of the
+  # test-backend job's own step contents. Every fact below is read from the parsed document
+  # already held in ${doc} (D-08) — no new file read, no text matching.
+  #
+  # Every set comparison below is reduced to a SCALAR (a length compared against zero) before it
+  # is compared. MEASURED on mikefarah yq v4.53.6 (the version installed here): the equality
+  # operator does NOT deep-compare sequences — two byte-identical arrays compare false — so
+  # comparing the two job-key lists directly with `==` would red on the unmutated tree. This
+  # mirrors the reduction the existing POM-SKIP-HATCH/POM-RERUN whole-document rules already use
+  # (a length compared against zero, never a sequence `==`).
+
+  # WF-DEPLOY-ANCHOR — ENUMERATION: a non-vacuity floor, not a property, and a stated magic number
+  # by nature — its only job is to stop WF-DEPLOY-NEEDS-CLOSED below from passing VACUOUSLY on a
+  # workflow reduced to a single deploy job (an empty set of non-deploy jobs against an empty
+  # needs array reads as "equal"). Same kind of floor as ci-wiring.test.sh's SUITE_COUNT >= 1.
+  local dg_deploy_exists="false" dg_job_count
+  if yq -e '.jobs | has("deploy")' <<< "${doc}" >/dev/null 2>&1; then
+    dg_deploy_exists="true"
+  fi
+  dg_job_count="$(yq '.jobs | keys | length' <<< "${doc}" 2>/dev/null || echo 0)"
+  if [ "${dg_deploy_exists}" != "true" ] || ! [ "${dg_job_count:-0}" -ge 4 ] 2>/dev/null; then
+    echo "OFFENDER WF-DEPLOY-ANCHOR: ${wf_path} does not carry a deploy job backed by at least four total jobs in the document (found ${dg_job_count:-0} job(s), deploy present=${dg_deploy_exists}) — without this floor a workflow reduced to a single deploy job would satisfy WF-DEPLOY-NEEDS-CLOSED vacuously, empty set against empty set, and read as compliant"
+    offenders=$((offenders + 1))
+  else
+    # WF-DEPLOY-NEEDS-CLOSED — PROPERTY, and the reason this plan exists. The deploy job's
+    # dependency array, as a set, must equal the set of every OTHER job key in the file — the
+    # deploy must wait on every job in the file, so a job that is added, renamed, or dropped from
+    # the array is caught without anyone having enumerated it. A reviewer cannot defeat this by
+    # adding a job under a name the suite has never heard of — that is exactly the move that
+    # defeated every previous round (CR-05: the one-token `test-backend` removal from `deploy.needs`
+    # left this suite at `Results: 28 passed, 0 failed` while `ci-wiring.test.sh` stayed at
+    # `Results: 52 passed, 0 failed`).
+    local dg_diff_json dg_missing dg_extra dg_missing_count dg_extra_count
+    dg_diff_json="$(yq -o=json '
+      ([.jobs | keys | .[] | select(. != "deploy")] | unique | sort) as $a |
+      ([.jobs.deploy.needs] | flatten | unique | sort) as $b |
+      {"missing_from_needs": ($a - $b), "extra_in_needs": ($b - $a)}
+    ' <<< "${doc}")"
+    dg_missing="$(yq '.missing_from_needs | join(",")' <<< "${dg_diff_json}")"
+    dg_extra="$(yq '.extra_in_needs | join(",")' <<< "${dg_diff_json}")"
+    dg_missing_count="$(yq '.missing_from_needs | length' <<< "${dg_diff_json}")"
+    dg_extra_count="$(yq '.extra_in_needs | length' <<< "${dg_diff_json}")"
+    if [ "$((dg_missing_count + dg_extra_count))" != "0" ]; then
+      echo "OFFENDER WF-DEPLOY-NEEDS-CLOSED: ${wf_path}'s deploy job does not wait on every other job in the file — the deploy must wait on every job in the file, so a job that is added, renamed, or dropped from the array is caught: job(s) in the file the deploy does not wait on: [${dg_missing:-none}]; dependency entries naming no job that exists: [${dg_extra:-none}]"
+      offenders=$((offenders + 1))
+    fi
+
+    # WF-DEPLOY-UNCONDITIONAL — PROPERTY: the deploy job's parsed key set carries no condition
+    # key at all. Requiring absence rather than an allowed condition spelling means there is no
+    # condition left to find: a rule forbidding one spelling is itself a spelling, and the next
+    # round would arrive with a different one that neutralises the dependency array just as
+    # completely. Completeness argument: a condition can only neutralise an edge on the job that
+    # carries the condition, and WF-DEPLOY-NEEDS-CLOSED above forces the deploy to depend
+    # DIRECTLY on every other job in the file — there is no intermediate gating job whose
+    # condition could launder a failure through, so the only condition that can un-gate this
+    # deploy is the deploy's own, and this rule forbids it outright. The two rules are a pair, and
+    # neither is complete without the other. Cost, accepted deliberately: a legitimate condition
+    # on the deploy job (a branch filter, say) reds this guard until it is deliberately allowed —
+    # if one is genuinely needed, pin it as a whole value in the same commit as a healthy corpus
+    # id, and the pinned value must contain no status-check function, since a condition with none
+    # has the success-over-dependencies check applied automatically and is harmless.
+    if yq -e '.jobs.deploy | has("if")' <<< "${doc}" >/dev/null 2>&1; then
+      echo "OFFENDER WF-DEPLOY-UNCONDITIONAL: ${wf_path}'s deploy job declares its own if: condition — a dependent job whose condition contains a status-check function runs even when a job in its needs: array failed, which un-gates the deploy while the dependency array stays fully intact; no condition spelling is exempt because the rule forbids the key itself, not any one value"
+      offenders=$((offenders + 1))
+    fi
+
+    # WF-DEPLOY-NEEDS-BACKEND — ENUMERATION kept for diagnosis, never for coverage: strictly
+    # redundant given WF-DEPLOY-NEEDS-CLOSED above, but this is the exact fact TEST-07 and
+    # TEST-08 rest on, and a red run should say so by name rather than making a reader derive it
+    # from a set difference.
+    if ! yq -e '[.jobs.deploy.needs] | flatten | any_c(. == "test-backend")' <<< "${doc}" >/dev/null 2>&1; then
+      echo "OFFENDER WF-DEPLOY-NEEDS-BACKEND: ${wf_path}'s deploy job does not list test-backend in needs: — the binding can be perfect and still gate nothing"
+      offenders=$((offenders + 1))
+    fi
+
+    # WF-GATING-CONTINUE-ON-ERROR — closed over the gating set: for every job named in the
+    # deploy dependency array (not only test-backend, and not the steps sequence — CR-04's route
+    # is a sibling of `steps`, not a member), a job-level continue-on-error key is an offender,
+    # named with the job it was found on. A job with that key still reports failure but stops
+    # blocking its dependents, so the deploy runs over a red job. This closes CR-04, which D-09
+    # did not scope in — it is included because a version of the deploy-gate property that only
+    # covered the job named in this phase would itself be a spelling.
+    local dg_gating_job
+    local -a dg_coe_jobs=()
+    while IFS= read -r dg_gating_job; do
+      [ -z "${dg_gating_job}" ] && continue
+      if yq -e ".jobs.\"${dg_gating_job}\" // {} | has(\"continue-on-error\")" <<< "${doc}" >/dev/null 2>&1; then
+        dg_coe_jobs+=("${dg_gating_job}")
+      fi
+    done < <(yq '[.jobs.deploy.needs] | flatten | .[]' <<< "${doc}" 2>/dev/null || true)
+    if [ "${#dg_coe_jobs[@]}" -gt 0 ]; then
+      local dg_coe_list
+      dg_coe_list="$(IFS=,; echo "${dg_coe_jobs[*]}")"
+      echo "OFFENDER WF-GATING-CONTINUE-ON-ERROR: ${wf_path} job(s) in the deploy dependency array declare a JOB-level continue-on-error — a failing job stops blocking its dependents, un-gating the deploy without any step ever changing: ${dg_coe_list}"
+      offenders=$((offenders + 1))
+    fi
+  fi
+
   # WF-REAPER-SCOPE, parts 2+3 of 3 (D-05 / WR-03 — "never job- or workflow-level"): provable for
   # the first time because the job env and the workflow top-level env are DISTINCT parsed nodes
   # from the maven step's env above. The old whole-file occurrence count is deleted rather than

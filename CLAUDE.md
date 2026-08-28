@@ -31,13 +31,15 @@ Frontend features live in `frontend/src/features/<feature>/`.
   [32923081416](https://github.com/jaimegag/futbold/actions/runs/32923081416) (2026-08-26) —
   `test-backend` passed in 108s (maven step alone 97s), all seven `Running com.futbold...IT` lines
   present in the log, final summary `Tests run: 62, Failures: 0, Errors: 0, Skipped: 0`,
-  `BUILD SUCCESS`. **Provenance caveat:** that run executed commit `9d0f41c` — the tree as it stood
-  BEFORE every gap-closure plan below (84-09 through 84-12). None of the parser migration, the
-  bypass corpus, or the classifier correction described below has ever executed on a cold runner;
-  the cold proof covers only the goal-binding + `failIfNoTests` change itself, not the guard
-  rewrites that came after it (this note applies equally to the D-01/D-02 timing citation further
-  down, which reuses the same run — though that specific conclusion is about the backend build's
-  own runtime, which none of the guard-only 84-09..84-12 changes touched).
+  `BUILD SUCCESS`. **Provenance caveat, refreshed at 84-17:** that run executed commit `9d0f41c` —
+  the tree as it stood BEFORE every gap-closure round below (round 3, 84-09 through 84-13, the D-08
+  parser migration; and round 4, 84-14 through 84-17, the property-closure round). None of the
+  parser migration, the bypass corpus, the classifier correction, the round-4 whole-body/env-closure/
+  pom-keyset properties, or this file's own round-4 rewrite has ever executed on a cold runner; the
+  cold proof covers only the goal-binding + `failIfNoTests` change itself, not any guard rewrite that
+  came after it (this note applies equally to the D-01/D-02 timing citation further down, which
+  reuses the same run — though that specific conclusion is about the backend build's own runtime,
+  which none of the guard-only 84-09..84-17 changes touched).
   - **Current by-name state, all GREEN, zero quarantined** (as of the run above): `MatchControllerIT`,
     `PlayerControllerIT`, `PlayerViewControllerIT`, `PlayerViewDeactivatedResolutionIT`,
     `AggregateStatsControllerIT`, `TournamentControllerIT`, `V13BackfillMigrationIT`. The D-03
@@ -63,26 +65,132 @@ Frontend features live in `frontend/src/features/<feature>/`.
     CR-02/CR-03 have the specific reproductions). Every pom and workflow rule is now a query against
     a parsed document rather than a line/regex match
     (`.planning/phases/84-failsafe-binding-it-quarantine/84-10-SUMMARY.md`, `Results: 19 passed,
-    0 failed`), and a shipped self-discipline assertion (`[self] D-08` in the suite) counts
-    text-matching-utility invocations against the pom/workflow path variables over a
-    comment-stripped view of the suite's own source and requires zero, so the category cannot be
-    silently reintroduced by a future round.
+    0 failed`).
+  - **The `[self] D-08` assertion is narrower than it once claimed to be — read what follows, not
+    the phrase "cannot be silently reintroduced" if you see it cited anywhere older than this
+    entry.** The suite ships one assertion (`[self]` in its output) that counts text-matching-utility
+    invocations against the LITERAL, braced `${POM}`/`${WF}`/`${CI_CLOUDRUN}`/`${CI_RAILWAY}`
+    spelling on the same line as `grep`/`awk`/`sed`, over a comment-stripped view of the suite's own
+    source, and requires zero. That is a NAME-SHAPED check: it catches a verbatim reintroduction of
+    the deleted line/regex extractors. It does **not** catch the same technique reached through a
+    different spelling — five of eight tested reintroduction spellings pass it unnoticed, including
+    an unquoted variable, an unbraced variable, a local alias, a variable holding the file's
+    contents, and a bare literal path (`.planning/phases/84-failsafe-binding-it-quarantine/
+    84-REVIEW-GAPS2.md` WR-04, re-observed live in `84-17-SUMMARY.md`). The durable guarantee against
+    the category is `BYPASS_CORPUS`/`HEALTHY_CORPUS` below — which locks every spelling this suite
+    has actually needed to defeat by calling the shipped verdict functions directly — not this
+    assertion, which only ever certifies the one literal shape it names. Three call sites in this
+    suite legitimately text-match the live pom/workflow files by design (`line_containing()`,
+    `pom_failsafe_bounds()`, `wf_step_bounds()`) — they derive corpus fixtures, they never decide a
+    verdict, and they reach the files through generic parameter names rather than the four braced
+    spellings the assertion checks, which is why the assertion passes without contradicting their
+    existence.
   - **What is proven is a corpus, not a shape list — and the corpus is the designated extension
-    point.** `BYPASS_CORPUS` (24 named ids) and `HEALTHY_CORPUS` (8 named ids) run every named
+    point.** `BYPASS_CORPUS` (48 named ids) and `HEALTHY_CORPUS` (16 named ids) run every named
     spelling against the SAME shipped `pom_binding_offenders()`/`workflow_gate_offenders()` the live
     check calls, each fixture derived from the live pom/workflow files by textual mutation into a
-    `mktemp` directory, never committed. Every bypass id independently produces at least one
-    offender and every healthy id produces zero, both directions proven non-vacuous by temporarily
-    stubbing the two functions to a constant output
+    `mktemp` directory, never committed
+    (`.planning/phases/84-failsafe-binding-it-quarantine/84-16-SUMMARY.md`, observed
+    `Results: 30 passed, 0 failed` with both corpus non-vacuity floors at 48/16, confirmed live again
+    in `84-17-SUMMARY.md`). Every bypass id independently produces at least one offender and every
+    healthy id produces zero, both directions proven non-vacuous by temporarily stubbing the two
+    functions to a constant output
     (`.planning/phases/84-failsafe-binding-it-quarantine/84-11-SUMMARY.md`, `Results: 22 passed,
     1 failed` in each stubbed direction naming every leaked/reddened id, `23 passed, 0 failed`
-    after each revert). The relocation shape specifically — the one this section previously named as
-    a single closed shape — is covered by three named spellings, not one:
-    `pom-relocate-bare`, `pom-relocate-trailing-comment`, `pom-relocate-multiline-comment` (a
-    fourth, `pom-relocate-into-profile`, is also in the corpus though outside the plan's nine
-    mandatory ids). **When a new way to silently un-gate the ITs is discovered, add it to
-    `BYPASS_CORPUS` as one array entry plus one `apply_bypass_mutation()` case — never a new grep
-    pattern, and never another verification round.**
+    after each revert). A mutation that silently does nothing (a moved text anchor degrading to a
+    byte-identical fixture) is caught in its own named check on both corpus sides, distinct from a
+    leaked or reddened id
+    (`.planning/phases/84-failsafe-binding-it-quarantine/84-14-SUMMARY.md`, `Results: 29 passed,
+    1 failed` with the inert id named, `30 passed, 0 failed` reverted). The relocation shape
+    specifically — the one this section previously named as a single closed shape — is covered by
+    three named spellings, not one: `pom-relocate-bare`, `pom-relocate-trailing-comment`,
+    `pom-relocate-multiline-comment` (a fourth, `pom-relocate-into-profile`, is also in the corpus
+    though outside the plan's nine mandatory ids). **When a new way to silently un-gate the ITs is
+    discovered, add it to `BYPASS_CORPUS` as one array entry plus one `apply_bypass_mutation()`
+    case — never a new grep pattern, and never another verification round.**
+  - **Round 4 (D-09, 84-14/84-15/84-16) closed three more property gaps — each is a PROPERTY with a
+    stated boundary, not a completeness claim about the surface it touches:**
+    - *The deploy job's dependency graph is a closed set, not a named list.* `WF-DEPLOY-NEEDS-CLOSED`
+      asserts the deploy job's `needs:` array, as a set, equals every other job key in the workflow
+      file; `WF-DEPLOY-UNCONDITIONAL` forbids the deploy job any `if:` key at all. The second rule is
+      complete only in company with the first — it is the set-equality rule that leaves no
+      intermediate gating job whose condition could launder a failure through, so a legitimate
+      condition (a branch filter, say) now requires a deliberate allowance
+      (`.planning/phases/84-failsafe-binding-it-quarantine/84-14-SUMMARY.md`: RED-on-mutation
+      against `test-backend` dropped from `deploy.needs`, an unnamed job added but not wired in, an
+      always-shaped and a status-check-alternation deploy condition — none named in the plan or the
+      review; `Results: 30 passed, 0 failed`).
+    - *The maven step's shell program, its own env, and the two nodes that cascade into it are
+      closed properties.* `WF-RUN-BODY` requires the comment-stripped, per-line-trimmed `run:` body
+      to equal exactly the pinned allowed program, subsuming three deleted per-fact rules.
+      `WF-ENV-CLOSED` closes the step's own env key set; `WF-ENV-CASCADE-CLOSED` closes the
+      `test-backend` job's own env node and the workflow's top-level env node to zero keys, PLUS
+      requires the job declare no `container` node at all — the precondition under which those two
+      nodes are the complete cascade, asserted rather than assumed
+      (`.planning/phases/84-failsafe-binding-it-quarantine/84-15-SUMMARY.md`: RED-on-mutation
+      against a trailing `exit 0`, `set +e`, an ERR trap, a commented-out pipefail line, an unnamed
+      env key, `MAVEN_OPTS` heap-setting, job- and workflow-level cascade keys, map- and string-form
+      `container` nodes; `Results: 30 passed, 0 failed`). **This cascade claim is scoped, not
+      exhaustive — see the residuals list below for `container.env` and image-baked `ENV`, which the
+      rule reaches (by forbidding `container` outright) rather than reads.**
+    - *The Failsafe element's key sets are closed at all three levels.* `POM-PLUGIN-KEYSET` /
+      `POM-CONFIG-KEYSET` / `POM-EXEC-KEYSET` / `POM-EXECUTION-KEYSET` close the `<plugin>` element,
+      its `<configuration>` node, and its single `<execution>` to named allow-sets; `POM-SKIP-PROPERTY`
+      is a whole-document SHAPE rule (not a closed set) catching a skip knob reached through a maven
+      property or a different plugin element — the boundary is that it is open against a skip
+      mechanism whose key name lacks the token, an accepted residual because `POM-CONFIG-KEYSET`
+      already covers the Failsafe node exhaustively
+      (`.planning/phases/84-failsafe-binding-it-quarantine/84-16-SUMMARY.md`: RED-on-mutation against
+      a `<skip>`/`<testFailureIgnore>` knob in the Failsafe configuration, an `argLine`/`inherited`
+      parameter named nowhere in this suite, a `failsafe.skip` maven property, a `skip` knob on a
+      different plugin; `Results: 30 passed, 0 failed`).
+  - **Round-4 residuals — named as decisions, not oversights (D-09 funded this round for CR-01,
+    CR-03, CR-05 specifically; closing the items below was outside that scope).** Each of the
+    following was found and deliberately left open rather than silently dropped:
+    1. *WR-07's second `<execution>` case.* Two `<execution>` siblings parse as one key with a
+       sequence value, which `POM-EXEC-KEYSET`'s closed set cannot see by construction. It produces
+       a wrong diagnosis (`POM-GOAL-IT`/`POM-GOAL-VERIFY` firing on goals that are actually bound)
+       and a raw `yq` error on stderr — but it **fails closed** (a non-zero offender count), never a
+       false pass, so this is a diagnosis defect, not a bypass
+       (`.planning/phases/84-failsafe-binding-it-quarantine/84-16-SUMMARY.md`).
+    2. *WR-10's hard parser major-version pin.* `require_parser()` accepts only `version v4.` with
+       no escape hatch — a future mikefarah `yq` v5 (a `brew upgrade`, or a GitHub runner image
+       refresh) turns this suite into `exit 1` in every environment, blocking both deploy workflows,
+       before any corpus assertion runs. Not fixed this round.
+    3. *The self-discipline rule's structural half.* Restricting `[self] D-08` to the verdict
+       functions' own line ranges (so a broader pattern could ignore the legitimate fixture-derivation
+       call sites) was explicitly not attempted this round — a broader pattern would red on
+       `line_containing()`/`pom_failsafe_bounds()`/`wf_step_bounds()`, the false-RED this suite's own
+       threat model treats as its own outage.
+    4. *IN-01, a near-subsumed classifier log pattern.* `InternalServerErrorException: Status 500` in
+       `scripts/ci-classify-backend-failure.sh` is nearly always matched by the adjacent
+       `dockerjava\.api\.exception` alternative on the same captured line; it only earns its keep on a
+       truncated, package-prefix-stripped stack. Cosmetic — not fixed this round.
+    5. *IN-02, a mislabelled count.* The classifier's `INFRA_HITS`/`ASSERT_HITS` counters are
+       matching-*line* counts (`grep -cE`), reported in its step-summary evidence as "signature
+       matches" — harmless to the verdict (only `> 0` is tested), mildly misleading in the reported
+       number. Cosmetic — not fixed this round.
+    6. *A third-party GitHub Action's own `$GITHUB_ENV` write.* `WF-ENV-INJECTION` (84-15) catches a
+       step IN THIS WORKFLOW writing into `$GITHUB_ENV`. It cannot catch a variable a third-party
+       Action exports into the job's environment from inside the Action itself, with nothing in the
+       workflow document naming it — no rule over the parsed document can see code that never appears
+       in that document. Not closable from the document at all; any rule claiming to cover it would be
+       the overclaim this plan exists to delete.
+    7. *The cascade surface beyond `WF-ENV-CASCADE-CLOSED`'s scope.* That rule (84-15) closes the
+       `test-backend` job's own env node and the workflow's top-level env node to zero keys, and
+       asserts the job declares no `container` node — the precondition under which those two nodes are
+       the complete cascade while the job runs directly on the runner. `container.env` — a documented
+       GitHub Actions node whose values cascade into every step of a containerised job exactly as
+       job-level env does — is reached by that assertion (containerising the job reds the guard)
+       rather than read as a fourth closed node; closing it properly would mean parsing
+       `container.env`'s own key set the same way. An image's own baked-in `ENV` would remain open even
+       then, since it is not in the workflow document at all. **No claim here or anywhere in this file
+       asserts GitHub's environment-variable cascade surface has been enumerated beyond what the rule
+       reads.** This entry exists because an earlier draft of the 84-15 plan asserted the two env nodes
+       were the complete set of declaration sites, and the round-4 re-check falsified that from
+       GitHub's own environment-precedence documentation before it shipped — the same overclaim this
+       file has now shipped three times in earlier rounds, caught one round earlier this time because
+       it was caught in a plan instead of in a shipped file.
   - **The classifier's INFRASTRUCTURE-vs-TEST-FAILURE discrimination is proven against real
     captured Testcontainers logs, in both directions — not fixtures alone.** A first pass
     (`84-07-SUMMARY.md`, `Results: 21 passed, 0 failed`) closed one direction (a pure-infrastructure
@@ -153,6 +261,17 @@ Frontend features live in `frontend/src/features/<feature>/`.
     current ~2-minute wall time before the refactor earns its own phase. 78s is well under that
     threshold, so **the refactor is NOT justified today** — recorded plainly rather than re-derived;
     re-check against a fresh cold run if a future IT addition pushes the delta near 180s.
+    **Provenance, refreshed at 84-17:** that measurement is commit `9d0f41c` — it now predates every
+    gap-closure round run against this guard to date (round 3, 84-09 through 84-13, the D-08 parser
+    migration; and round 4, 84-14 through 84-17, the property-closure round this file is currently
+    describing — four rounds by `84-CONTEXT.md`'s own D-09 numbering, counting rounds 1/84-02 and
+    2/84-05..08 as already folded into that commit). It evidences exactly two things and nothing
+    guard-shaped that came after it: (1) the goal-binding + `failIfNoTests` change itself runs all
+    seven ITs on a real cold runner, and (2) the backend build's own wall-clock timing, which none of
+    the guard-only rounds 3 or 4 touched (they edit `failsafe-binding.test.sh`, not `backend/pom.xml`'s
+    Failsafe goals or the maven invocation's runtime behavior). It does NOT evidence that any rule
+    added in round 3 or round 4 — the parser migration, the whole-body/env-closure/pom-keyset
+    properties, or the bypass corpus — has ever executed on a cold runner.
   - **Two dev/CI prerequisites now gate `failsafe-binding.test.sh`, and each one's absence is RED —
     never a skip — in every environment (D-08).** `mikefarah yq v4` decides every pom/workflow
     structural verdict; install locally with `brew install yq`. It is preinstalled on

@@ -174,11 +174,23 @@ of patching the specific reproduced grep bypass (a relocation, a skip flag, a
 same-line XML comment, a trailing shell operator, an attributed configuration
 element, a mis-scoped guard) each left an adjacent one open, so the category was
 removed instead of the spelling (84-09/84-10). A shipped self-discipline assertion
-enforces this in code: it counts invocations of a text-matching utility whose
-subject is the pom or either workflow file's path, over a comment-stripped view of
-this suite's own source, and requires that count to be zero — the only text
-matching left anywhere in the suite operates on a `run:` shell scalar the parser
-itself handed over, which is genuinely shell source. `require_parser()` runs
+(narrowed 84-17, per 84-REVIEW-GAPS2.md WR-04) enforces a piece of this in code: it
+counts invocations of a text-matching utility whose subject is the LITERAL, braced
+`${POM}`/`${WF}`/`${CI_CLOUDRUN}`/`${CI_RAILWAY}` spelling on the same line as
+`grep`/`awk`/`sed`, over a comment-stripped view of this suite's own source, and
+requires that count to be zero. It is NAME-SHAPED, not property-shaped: it catches a
+verbatim reintroduction of the deleted line/regex extractors and was measured to miss
+five of eight tested alternative spellings (an unquoted or unbraced variable, a local
+alias, a variable holding the file's contents, a bare literal path) — the durable
+guarantee against the category is `BYPASS_CORPUS`/`HEALTHY_CORPUS` below, which locks
+every spelling by calling the shipped verdict functions directly, not this assertion.
+**Text matching in the VERDICT path is zero** by that corpus's own construction (every
+`POM-*`/`WF-*` rule below queries the parsed document); the text matching that
+survives in this suite at all is in its fixture-derivation helpers —
+`line_containing()`, `pom_failsafe_bounds()`, `wf_step_bounds()` — which grep/awk the
+live pom/workflow files by design to DERIVE corpus fixtures and never decide a
+verdict, reached through generic parameter names rather than the four braced spellings
+the self-discipline assertion checks. `require_parser()` runs
 before any assertion, with no `CI` conditional and no skip branch: an absent or
 wrong-flavour `yq` is RED in every environment. Non-vacuity anchors (`pom_anchor_ok`
 on the pom side, a steps-sequence-length check on the workflow side) are checked
@@ -198,18 +210,57 @@ rerun knob. Every rule reasons about the Failsafe element as a PARSED SUBTREE, s
 child order inside `<plugin>` cannot hide a fact — a `<version>` or
 `<configuration>` written above `<artifactId>` is still just a key on the same map.
 
+As of 84-16, the Failsafe element's key sets are CLOSED at all three levels rather
+than read as two named facts: `POM-PLUGIN-KEYSET` / `POM-CONFIG-KEYSET` /
+`POM-EXEC-KEYSET` / `POM-EXECUTION-KEYSET` allow-list the `<plugin>` element, its
+`<configuration>` node, its `<executions>` node, and its single `<execution>` — an
+unrecognised knob (an invented `argLine`, an `inherited`) is an offender by
+construction rather than because it was added to a forbidden list.
+`POM-CONFIG-KEYSET` closes both the `<skipITs>`/`<testFailureIgnore>`
+reproductions from the round-3 review by construction. `POM-SKIP-PROPERTY` is a
+DIFFERENT kind of rule — a whole-document SHAPE rule over key-name substring
+(case-insensitive `skip`, plus the two named hazards `testFailureIgnore` and
+`failIfNoSpecifiedTests`) — covering the maven-property and different-plugin-element
+skip routes the closed key sets structurally cannot see, because they only reason
+about the Failsafe node itself. Its own stated boundary: it is open against a skip
+mechanism whose key name does not contain the token, an accepted residual because
+`POM-CONFIG-KEYSET` already covers the Failsafe node's own configuration
+exhaustively.
+
 `workflow_gate_offenders()` carries every workflow rule, locating the maven step
 and the classifier step by `name` within the parsed `test-backend` steps sequence
-and reasoning about each step's own keys: the exact whole-line verify invocation,
-no test-skipping flag inline OR via `MAVEN_ARGS`/`MAVEN_OPTS`/`-Dit.test=` in the
-step's env, the `it` Spring profile, job-level read-only `permissions`, the D-05
-reaper-disable present on the maven step's OWN env and absent from both the job's
-and the workflow's top-level env (three distinct parsed nodes — provable for the
-first time), `shell: bash` and `pipefail` on the maven step itself, the D-06
-classifier invoked by exact path and guarded by the CLASSIFIER STEP'S OWN
-`failure()` key (not merely present somewhere in the job), the classifier ordered
-after the maven step by parsed sequence index, and no retry — an action, a
-`continue-on-error`, or a hand-rolled shell loop.
+and reasoning about each step's own keys: `WF-SKIP-FLAG` (a named-diagnosis check,
+kept for readability alongside the property below it that already subsumes it) bans
+a test-skipping flag in the maven step's comment-stripped `run:` scalar, the `it`
+Spring profile, job-level read-only `permissions`, `shell: bash` on the maven step
+itself, the classifier ordered after the maven step by parsed sequence index, and no
+retry — an action, a `continue-on-error`, or a hand-rolled shell loop.
+
+As of 84-15, the maven step's shell program and its environment are constrained as
+WHOLE PROPERTIES rather than a list of individual facts. `WF-RUN-BODY` requires the
+comment-stripped, blank-stripped, per-line-trimmed `run:` body to equal EXACTLY the
+pinned two-line allowed program — subsuming and replacing the earlier separate
+invocation-line, pipefail-presence, and hand-rolled-retry checks, since a body that
+equals the allowed program necessarily contains every fact any of those checked and
+cannot be defeated by an appended statement (a trailing `exit 0`, a `set +e`
+pairing, an `ERR` trap) whose spelling was never seen. `WF-ENV-CLOSED` closes the
+maven step's own `env` key set to exactly `{SPRING_PROFILES_ACTIVE,
+TESTCONTAINERS_RYUK_DISABLED}` (the D-05 reaper-disable lives here).
+`WF-ENV-CASCADE-CLOSED` closes the two nodes that cascade a variable into that step
+without appearing in it — the `test-backend` job's own `env` node and the
+workflow's top-level `env` node, both to zero keys — under an asserted precondition
+(no `container` node on the job) rather than an assumed one; its own code comment
+states this scope explicitly, including the fourth cascade location
+(`container.env`) and the image-baked-`ENV` remainder that neither this rule nor
+any rule over the parsed document can reach (see the residuals note in CLAUDE.md's
+Testing & Verification section). `WF-ENV-INJECTION` catches a step earlier in the
+job writing into `$GITHUB_ENV`, labelled honestly as partial: a third-party
+Action's own internal write to that file is not visible in the workflow document at
+all. The D-06 classifier is now pinned by WHOLE VALUE rather than substring —
+`WF-CLASSIFIER-PATH` requires the classifier step's `run:` line to equal the exact
+pinned invocation, and `WF-CLASSIFIER-GUARD` requires its `if:` to equal the exact
+pinned `failure() && steps.backend-tests.outcome == 'failure'` expression — closing
+a superstring path and a negated guard that a substring/containment test admitted.
 
 The D-03 quarantine ledger (every `@Disabled` IT must carry a reason plus a filed
 todo) is extracted into a single `ledger_offenders()` function used by BOTH the live
@@ -250,8 +301,8 @@ as one array entry plus one `apply_bypass_mutation()` branch and confirm it reds
 never add a pattern, and never open another verification round.** Each of the three
 prior rounds (84-02, 84-05..08, and the review that produced 84-11) closed the ONE
 reproduced spelling and left an adjacent one open for the next round to find; 84-11
-is what changes that economics. `BYPASS_CORPUS` (30 ids) and `HEALTHY_CORPUS` (10
-ids) run every named spelling against the SAME `pom_binding_offenders()`/
+is what changes that economics. `BYPASS_CORPUS` (48 ids) and `HEALTHY_CORPUS` (16
+ids, as of 84-16) run every named spelling against the SAME `pom_binding_offenders()`/
 `workflow_gate_offenders()` the live check above calls — never a copy of their
 logic, following the `ledger_offenders()` precedent above — deriving each fixture
 from the LIVE pom/workflow files by textual mutation into its own `mktemp -d`
@@ -275,7 +326,22 @@ as a CLOSED PROPERTY of the job graph: the deploy job's `needs:` array, as a set
 must equal every other job key in the file, and the deploy job may carry no `if:`
 condition at all — so a job added without being wired into the gate, or a
 condition that would let the deploy run over a failing dependency, is caught by
-construction rather than by a named list. **30 assertions.**
+construction rather than by a named list. The second rule's completeness depends
+on the first: it is the set-equality rule that leaves no intermediate gating job
+whose condition could launder a failure through, so a legitimate condition (a
+branch filter, say) now requires a deliberate allowance to this rule's own set.
+
+**Round-4 residuals, named rather than left implied (see CLAUDE.md's Testing &
+Verification section for the full list with reasons):** the WR-07 second-`<execution>`
+diagnosis defect (fails closed, never a bypass); the `require_parser()` hard `yq`
+major-version pin (WR-10); the self-discipline assertion's un-attempted structural
+half; two cosmetic classifier reporting issues (IN-01, IN-02); a third-party GitHub
+Action's own `$GITHUB_ENV` write, invisible to any rule over this parsed document;
+and the cascade surface beyond `WF-ENV-CASCADE-CLOSED`'s scope (`container.env` and
+an image's own baked-in `ENV`). None of these leaves the guard green on a route this
+suite currently claims to close — each is a decision to defer, not an oversight.
+
+**30 assertions.**
 Run: `bash scripts/__tests__/failsafe-binding.test.sh`
 
 ### `identity-scrub.test.sh`

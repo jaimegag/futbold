@@ -13,6 +13,39 @@ Frontend features live in `frontend/src/features/<feature>/`.
 
 ## Testing & Verification
 
+### Calibration — read before adding any test, guard, or hardening round
+
+**This project has one developer and one manager user.** Test and guard work must be sized to that
+reality. These rules OVERRIDE any generic instinct toward exhaustiveness, and they bound *meta*-work
+(guards, guards-on-guards, hardening rounds) — they do NOT loosen the application test suites
+described below, which still gate as written.
+
+Why this exists: Phase 84 (v4.3) ran 17 plans and four adversarial rounds. Every bypass closed after
+round 2 required *deliberately editing `backend/pom.xml` or a workflow file to defeat your own deploy
+gate*. That is not a threat model for this project — it treats the repo owner as the attacker.
+
+1. **Guard against accidents and regressions, never against sabotage by the repo owner.** If the only
+   way to trip a proposed check is a deliberate edit by the one person holding commit rights, that is
+   a decision, not a threat — do not build the check. Test: *could this happen by mistake, in a hurry,
+   or via a dependency bump?* If no, stop.
+2. **One gap-closure round per phase, then stop.** Adversarial review is unbounded by construction —
+   a motivated reviewer can always find one more spelling, so "the last review found something" is
+   never a stopping condition. After the first gap-closure round, remaining findings are recorded as
+   NAMED RESIDUALS and the phase closes. A second round needs a specific reason the user approves.
+3. **Proportionality ceiling — a guard may not outgrow what it guards.** Compare with `wc -l` before
+   extending a test file. `scripts/__tests__/` is 6,019 lines against a 4,451-line backend, and
+   `failsafe-binding.test.sh` alone is 2,264 lines guarding a plugin binding and a `needs:` array.
+   Both are already past this ceiling and must not grow; prefer deleting a rule to adding one.
+4. **Threat registers scale to the app.** 110 STRIDE entries for a youth-soccer roster app is theatre.
+   Where a phase takes no untrusted external input, a short register of realistic failure modes is
+   sufficient — say so explicitly rather than enumerating for completeness.
+5. **Don't build a checker for the checker.** A test that runs in CI and fails loudly beats a static
+   guard asserting the CI config is shaped correctly. Each layer of indirection must earn itself.
+
+**When these rules conflict with a plan already written, the rules win** — say so and cut the plan
+down rather than executing it as scoped.
+
+
 - **Frontend test gate — run it, don't assume it ran.** Any plan/phase that touches `frontend/` MUST run `cd frontend && npm run lint && npm run test` (and `npm run build` for the type-check) as part of its verification, and MUST NOT mark the plan/phase complete while that suite is red. The unit suite is `vitest run` (one-shot, non-watch).
 - **Why this is a manual rule:** CI's `test-frontend` job gates **both** deploys — the primary `Cloud Run CI/CD` workflow and the secondary manual `Railway CI/CD` workflow — on this exact suite (type-check → lint → unit tests). Both workflows carry an identical `test-backend` / `test-frontend` / `test-scripts` job set, and both gate `deploy` on all three. GSD's automatic post-merge test gate does **not** run on this monorepo — the repo root has no `package.json`/`Makefile` to sniff, and the gate's `timeout`-wrapped command also fails on this macOS box (no `timeout` binary). So a green local milestone can still push a red test to CI (this happened once: a stale Phase 44 queryKey seed broke `PlayerTradingCard.test.tsx` and was only caught in CI). The executor/verifier must run the frontend suite explicitly.
 - **Backend tests:** `cd backend && mvn -B test` runs `*Test.java` only — the fast, unit-only

@@ -370,6 +370,30 @@ pom_binding_offenders() {
     offenders=$((offenders + 1))
   fi
 
+  # POM-SKIP-PROPERTY (84-16 / D-09) — SHAPE, not a closed set and not a spelling list: it is
+  # closed against every capitalisation and suffix of the skip token (strictly stronger than
+  # enumerating known names), and it is open against a skip mechanism whose key name does not
+  # contain that token. That open direction is acceptable only because the closed key sets above
+  # (POM-CONFIG-KEYSET in particular) cover the Failsafe node's own <configuration> exhaustively —
+  # this rule's whole job is the route those closed sets structurally cannot see: a skip knob
+  # defined as a maven property, or configured on a plugin element OTHER than Failsafe, still
+  # reaches Failsafe at build time while sitting entirely outside its parsed subtree.
+  #
+  # Two named hazards reach the same outcome by a different word and are folded into the SAME rule
+  # rather than each earning a whole-document rule of its own: testFailureIgnore (the
+  # ignore-test-failures knob — this whole-document half of it catches the knob wherever it is
+  # placed, not only inside the Failsafe <configuration>, which POM-CONFIG-KEYSET already covers)
+  # and failIfNoSpecifiedTests (the no-specified-tests knob — Surefire/Failsafe's -Dtest=NonExistent
+  # companion to failIfNoTests; set false anywhere, it lets a mistyped -Dtest selector pass silently
+  # with zero tests run, the same outcome POM-FAILIFNOTESTS's own knob closes for the no-selector
+  # case).
+  local skip_shape_hits
+  skip_shape_hits="$(yq '[.. | select(type == "!!map") | keys | .[] | select(test("(?i)skip") or . == "testFailureIgnore" or . == "failIfNoSpecifiedTests")] | join(",")' <<< "${doc}" 2>/dev/null || true)"
+  if [ -n "${skip_shape_hits}" ]; then
+    echo "OFFENDER POM-SKIP-PROPERTY: a key matching the skip shape exists somewhere in the parsed document (${skip_shape_hits}) — a maven property, a plugin element other than Failsafe, or a hazard reached by a different word (testFailureIgnore, failIfNoSpecifiedTests) can still reach Failsafe's skip/ignore behaviour at build time even though it sits outside the closed Failsafe key sets above"
+    offenders=$((offenders + 1))
+  fi
+
   echo "SUMMARY offenders=${offenders}"
 }
 

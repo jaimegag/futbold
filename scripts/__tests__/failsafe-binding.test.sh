@@ -814,18 +814,34 @@ workflow_gate_offenders() {
 # @Disabled with no extractable reason, and an @Disabled with a reason where no file under the
 # todo directory names the class.
 #
-# DISABLE_SHAPE (WR-04, 84-12): the annotation is matched by SHAPE on a code line, not by one
-# literal spelling. A bare `grep -m1 '@Disabled'` substring search missed the fully-qualified
-# `@org.junit.jupiter.api.Disabled(...)` form entirely (a real, legal quarantine that D-03 must
-# see), while ALSO false-flagging a conditional annotation like `@DisabledOnOs(...)` (not a
-# quarantine at all -- OS-conditional execution) and a `// @Disabled ...` comment on an otherwise
-# enabled class. The anchor requires the (optionally fully-qualified) annotation name to be
-# followed by either an opening paren or end-of-line, which `OnOs`/`IfEnvironmentVariable`/etc.
-# never are, and requires `@` to be the first non-whitespace character on the line, which a `//`
-# or `/*`-prefixed comment never is either. Reproduced against all three shapes (candidates=0
-# offenders=0 on the qualified form; a false offender on both non-quarantine shapes) in
-# 84-REVIEW-GAPS.md § WR-04.
-readonly DISABLE_SHAPE='^[[:space:]]*@(org\.junit\.jupiter\.api\.)?Disabled([[:space:]]*\(|[[:space:]]*$)'
+# DISABLE_SHAPE (WR-04, 84-12; loosened WR-03, 84-REVIEW.md round 4): the annotation is matched
+# by SHAPE on a code line, not by one literal spelling. A bare `grep -m1 '@Disabled'` substring
+# search missed the fully-qualified `@org.junit.jupiter.api.Disabled(...)` form entirely (a real,
+# legal quarantine that D-03 must see), while ALSO false-flagging a conditional annotation like
+# `@DisabledOnOs(...)` (not a quarantine at all -- OS-conditional execution) and a
+# `// @Disabled ...` comment on an otherwise enabled class. The anchor requires the (optionally
+# fully-qualified) annotation name to be followed by either an opening paren, end-of-line, or
+# another annotation, which `OnOs`/`IfEnvironmentVariable`/etc. never are.
+#
+# WR-04's original anchor keyed "is this a real annotation, not a comment" to LINE POSITION —
+# `@Disabled` had to be the first non-whitespace token on its own line — which is exactly what
+# excluded a `//`-prefixed comment. But that anchor also excluded a legal one-line JUnit 5 style,
+# `@Test @Disabled("flaky")` (or the reverse order), which never has `@Disabled` as the line's
+# first token — the same CLASS of gap WR-04 closed for the fully-qualified spelling, reopened one
+# anchor-shape later (84-REVIEW.md round 4, WR-03).
+#
+# The anchor is now keyed to ANNOTATION BOUNDARY instead of line position: the character
+# immediately before `@(...)?Disabled` must be start-of-line or whitespace (true for both
+# start-of-line and "another annotation followed by a space" cases), AND the text immediately
+# after `Disabled` must be an opening paren, end-of-line, or another `@`-prefixed annotation.
+# A commented-out `// @Disabled -- reason text` satisfies the "preceded by whitespace" half (the
+# space after `//`) but fails the "followed by" half — "Disabled -- reason text" matches none of
+# the three required continuations — so the comment shape stays excluded on the OTHER half of the
+# same anchor, not by accident. Reproduced empirically for all four shapes: SameLineDisabledFixtureIT
+# (candidates=1 — the gap this closes), CommentedDisabledFixtureIT and ConditionalDisabledFixtureIT
+# (still candidates=0), FullyQualifiedDisabledFixtureIT (still candidates=1) — see the fixture
+# harness below.
+readonly DISABLE_SHAPE='(^|[[:space:]])@(org\.junit\.jupiter\.api\.)?Disabled([[:space:]]*\(|[[:space:]]*$|[[:space:]]+@)'
 
 ledger_offenders() {
   local it_files="$1" todo_dir="$2"
@@ -1794,6 +1810,24 @@ class CommentedDisabledFixtureIT {
 }
 FIXTURE
 
+# ── WR-03 fixture addition (84-REVIEW.md round 4) ───────────────────────────────────────────
+# SameLineDisabledFixtureIT: a legal JUnit 5 quarantine written as two annotations on one line —
+# `@Disabled` is never the first token on its own line here, which is exactly the shape the
+# pre-fix line-anchored DISABLE_SHAPE missed (candidates=0). No filed todo names this class, so
+# it must also be an offender once seen.
+cat > "${FIXTURE_SRC}/SameLineDisabledFixtureIT.java" <<'FIXTURE'
+package com.futbold.fixture;
+
+import org.junit.jupiter.api.Disabled;
+import org.junit.jupiter.api.Test;
+
+class SameLineDisabledFixtureIT {
+  @Test @Disabled("flaky")
+  void someTest() {
+  }
+}
+FIXTURE
+
 cat > "${FIXTURE_TODOS}/filed-fixture-todo.md" <<'FIXTURE'
 # Fixture todo (filed)
 
@@ -1855,6 +1889,18 @@ CASE7_OUT="$(ledger_offenders "${FIXTURE_SRC}/CommentedDisabledFixtureIT.java" "
 CASE7_CANDIDATES="$(sed -n 's/^SUMMARY candidates=\([0-9]*\) offenders=.*/\1/p' <<< "${CASE7_OUT}")"
 assert_eq "[its] D-03 ledger fixture — a commented-out @Disabled on an enabled class is not a candidate" \
   "0" "${CASE7_CANDIDATES}"
+
+# WR-03 (84-REVIEW.md round 4): a legal one-line `@Test @Disabled("...")` style must be SEEN
+# (candidates=1, pre-fix this was candidates=0 — the exact gap this round closed), and since no
+# todo names it, it must be an offender.
+CASE8_OUT="$(ledger_offenders "${FIXTURE_SRC}/SameLineDisabledFixtureIT.java" "${FIXTURE_TODOS}")"
+CASE8_CANDIDATES="$(sed -n 's/^SUMMARY candidates=\([0-9]*\) offenders=.*/\1/p' <<< "${CASE8_OUT}")"
+CASE8_COUNT="$(sed -n 's/^SUMMARY candidates=.*offenders=\([0-9]*\)/\1/p' <<< "${CASE8_OUT}")"
+assert_eq "[its] D-03 ledger fixture — a same-line '@Test @Disabled(\"...\")' style is seen as a candidate (WR-03 — pre-fix this was candidates=0)" \
+  "1" "${CASE8_CANDIDATES}"
+assert_eq "[its] D-03 ledger fixture — the same-line form with no filed todo is an offender" "1" "${CASE8_COUNT}"
+assert_contains "[its] D-03 ledger fixture — same-line offender line names SameLineDisabledFixtureIT" \
+  "OFFENDER SameLineDisabledFixtureIT" "${CASE8_OUT}"
 echo
 
 # ── 84-11 bypass/healthy spelling corpus (TEST-08's edge set, made an enumerated, executable

@@ -341,7 +341,9 @@ and the cascade surface beyond `WF-ENV-CASCADE-CLOSED`'s scope (`container.env` 
 an image's own baked-in `ENV`). None of these leaves the guard green on a route this
 suite currently claims to close — each is a decision to defer, not an oversight.
 
-**30 assertions.**
+**33 assertions.** Raised from 30 by 84-REVIEW.md round 4's WR-03 fix: `DISABLE_SHAPE`'s anchor
+loosened from line-position to annotation-boundary, plus a `SameLineDisabledFixtureIT` fixture
+proving a legal one-line `@Test @Disabled("...")` style is now seen as a D-03 ledger candidate.
 Run: `bash scripts/__tests__/failsafe-binding.test.sh`
 
 ### `identity-scrub.test.sh`

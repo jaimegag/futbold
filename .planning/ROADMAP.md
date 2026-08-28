@@ -93,7 +93,7 @@ was done as a quick task instead. The same audit found TEST-10/11 already satisf
   3. **MET** — all seven ITs ended the phase green in CI, zero quarantined (84-01's ledger, reconfirmed on the cold run above: `Tests run: 62, Failures: 0, Errors: 0, Skipped: 0`). The D-03/D-04 quarantine policy stands for future regressions but was never exercised.
   4. **MET** — both `test-backend` jobs (`ci-cloudrun.yml`, `ci-railway.yml`) are byte-identical (84-03) and Railway's `test-backend` passed end-to-end with Failsafe bound, Docker available, and the reaper disabled (D-05) — 108s cold, +78s over the 30s pre-phase baseline, well under the +180s D-01 refactor threshold. Cloud Run's identical job block was not separately dispatched this phase; the operator judged one cold run sufficient evidence for both byte-identical jobs (84-04-PLAN.md Task 1).
 
-**Plans**: 14/17 plans executed — 84-01..84-08 executed; 84-09..84-13 a SECOND gap-closure round (2026-08-26, D-08: parse XML/YAML instead of line/regex matching); 84-14..84-17 a THIRD gap-closure round added 2026-08-27 per D-09, scoped to CR-01/CR-03/CR-05 of `84-REVIEW-GAPS2.md` and governed by one constraint — fix properties, not spellings, with an adversarial proof per property fix
+**Plans**: 15/17 plans executed — 84-01..84-08 executed; 84-09..84-13 a SECOND gap-closure round (2026-08-26, D-08: parse XML/YAML instead of line/regex matching); 84-14..84-17 a THIRD gap-closure round added 2026-08-27 per D-09, scoped to CR-01/CR-03/CR-05 of `84-REVIEW-GAPS2.md` and governed by one constraint — fix properties, not spellings, with an adversarial proof per property fix
 
 Plans:
 **Wave 1**
@@ -154,7 +154,7 @@ Plans:
 
 **Wave 15** *(blocked on Wave 14 completion)*
 
-- [ ] 84-15-PLAN.md — (gap closure, round 3) Constrain the maven step's whole shell program to the exact allowed two-line program (CR-03), subsuming and deleting the single-line anchor, the pipefail check (CR-06) and the retry text probe (WR-05); close the step's env key set (WR-06) and the job- and workflow-level nodes that cascade into it; pin the classifier's invocation and guard as whole values (WR-01/WR-02)
+- [x] 84-15-PLAN.md — (gap closure, round 3) Constrain the maven step's whole shell program to the exact allowed two-line program (CR-03), subsuming and deleting the single-line anchor, the pipefail check (CR-06) and the retry text probe (WR-05); close the step's env key set (WR-06) and the job- and workflow-level nodes that cascade into it; pin the classifier's invocation and guard as whole values (WR-01/WR-02)
 
 **Wave 16** *(blocked on Wave 15 completion)*
 
@@ -211,7 +211,7 @@ Plans:
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 84 — Failsafe Binding & IT Quarantine | 14/17 | In Progress|  |
+| 84 — Failsafe Binding & IT Quarantine | 15/17 | In Progress|  |
 | 85 — CI Wiring Integrity | 0/TBD | Not started | - |
 | 86 — Deploy Path Consistency | 0/TBD | Not started | - |
 | 87 — Frontend Fixes | 0/TBD | Not started | - |

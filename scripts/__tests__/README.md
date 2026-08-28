@@ -250,7 +250,7 @@ as one array entry plus one `apply_bypass_mutation()` branch and confirm it reds
 never add a pattern, and never open another verification round.** Each of the three
 prior rounds (84-02, 84-05..08, and the review that produced 84-11) closed the ONE
 reproduced spelling and left an adjacent one open for the next round to find; 84-11
-is what changes that economics. `BYPASS_CORPUS` (24 ids) and `HEALTHY_CORPUS` (8
+is what changes that economics. `BYPASS_CORPUS` (30 ids) and `HEALTHY_CORPUS` (10
 ids) run every named spelling against the SAME `pom_binding_offenders()`/
 `workflow_gate_offenders()` the live check above calls — never a copy of their
 logic, following the `ledger_offenders()` precedent above — deriving each fixture
@@ -259,13 +259,23 @@ from the LIVE pom/workflow files by textual mutation into its own `mktemp -d`
 `HEALTHY_CORPUS` is the other half of the same claim: a guard that reds on healthy
 input is its own outage, which the first review's own fix code failed to avoid.
 Assertion-count-stability holds by construction here too: the corpus emits exactly
-FOUR assertions (a non-vacuity floor plus one accumulated all-ids-agree assertion,
-per corpus) regardless of how many ids either array carries — proven by adding a
+SIX assertions (a non-vacuity floor, one accumulated all-ids-agree assertion, and
+one accumulated no-mutation-was-inert assertion — 84-14/WR-03 — per corpus)
+regardless of how many ids either array carries — proven in 84-11 by adding a
 throwaway 25th bypass id and observing the assertion count hold, then removing it
-(84-11-SUMMARY.md). `literal_replace()` (the fixture-mutation primitive) requires
-**perl** on `PATH`, alongside `yq`, for its dependency-free literal (non-regex)
-substring replace — see the suite's own `require_perl()` for why bash's
-`${var/pattern/replacement}` was rejected. **28 assertions.**
+(84-11-SUMMARY.md). Both non-vacuity floors are the corpora's CURRENT sizes
+(84-14/WR-09), not a stated minimum with slack below them — raising a floor is
+part of adding an id, not a separate step. `literal_replace()` (the
+fixture-mutation primitive) requires **perl** on `PATH`, alongside `yq`, for its
+dependency-free literal (non-regex) substring replace — see the suite's own
+`require_perl()` for why bash's `${var/pattern/replacement}` was rejected.
+
+As of 84-14, `workflow_gate_offenders()` also proves the deploy-gate edge itself
+as a CLOSED PROPERTY of the job graph: the deploy job's `needs:` array, as a set,
+must equal every other job key in the file, and the deploy job may carry no `if:`
+condition at all — so a job added without being wired into the gate, or a
+condition that would let the deploy run over a failing dependency, is caught by
+construction rather than by a named list. **30 assertions.**
 Run: `bash scripts/__tests__/failsafe-binding.test.sh`
 
 ### `identity-scrub.test.sh`

@@ -2,154 +2,151 @@
 phase: 84-failsafe-binding-it-quarantine
 fixed_at: 2026-08-28T00:00:00Z
 review_path: .planning/phases/84-failsafe-binding-it-quarantine/84-REVIEW.md
-iteration: 1
-findings_in_scope: 3
-fixed: 3
-skipped: 1
-status: partial
+iteration: 2
+findings_in_scope: 4
+fixed: 4
+skipped: 0
+status: all_fixed
 ---
 
 # Phase 84: Code Review Fix Report
 
 **Fixed at:** 2026-08-28
 **Source review:** .planning/phases/84-failsafe-binding-it-quarantine/84-REVIEW.md
-**Iteration:** 1
+**Iteration:** 2
 
 **Summary:**
-- Findings in scope (fix_scope: critical_warning — WR-01, WR-02, WR-03): 3
-- Fixed: 3
-- Skipped (out of scope, not attempted): 1 (IN-01)
+- Findings in scope (`fix_scope: all` — WR-01, WR-02, WR-03, IN-01): 4
+- Fixed: 4 (3 carried forward from iteration 1, unchanged; 1 newly fixed this pass — IN-01)
+- Skipped: 0
 
 **Isolation note:** `workflow.use_worktrees` is `false` in `.planning/config.json`, so per the
 documented opt-out this run edited and committed directly on `main` in the main checkout — no
-worktree, no temp branch, no recovery sentinel were created. This is also the safe path here: the
-suite's own verification gate (`scripts/__tests__/failsafe-binding.test.sh`) was run from the main
-checkout, so the pass/fail counts below are reproducible from the tree exactly as committed.
+worktree, no temp branch, no recovery sentinel were created. All verification below (test suites,
+`git diff --exit-code`) ran from that same main checkout, so the results are reproducible from the
+tree exactly as committed.
 
-## Honesty Notes (per this phase's history of falsified claims)
+## Carried Forward From Iteration 1 (verified present, not re-applied)
 
-- **WR-01:** I did not just apply the reviewer's literal suggested patch. Adding `exit 2` to
-  `bypass_subject()`/`healthy_subject()` alone (the review's literal "Fix:" snippet) does **not**
-  actually halt the script on macOS's bash 3.2 (the only bash on this box — no Homebrew bash
-  installed, confirmed via `which bash` / `ls /opt/homebrew/bin/bash`): under `set -e`, a failing
-  command substitution used as a bare `case "$(f)" in` word does **not** propagate its exit status
-  — I proved this with an isolated repro (`case "$(f)" in x) ... esac; echo reached` prints
-  "reached" and exits 0 even though `f` calls `exit 2`). So I additionally split the dispatch call
-  into its own assignment statement (`BSUBJ="$(bypass_subject "${BID}")"`) before the `case`, which
-  I verified **does** propagate under `set -e` (isolated repro: exit code 2, "reached" never
-  printed), plus added a defensive `*)` branch in the consuming `case` as well. I then reproduced
-  the exact bug scenario from REVIEW.md (`pom-relocate-bare`, `typo-no-prefix`, `wf-skipITs`) against
-  the fixed dispatch function and confirmed it now halts immediately at the malformed id with exit
-  code 2, rather than silently reusing the previous iteration's `BSRC`/`BEXT` as the review
-  demonstrated pre-fix.
-- **WR-02:** Verified by an isolated before/after repro using the real `assert_eq` implementation
-  and a stub `workflow_gate_offenders` matching the real function's parse-failure contract exactly
-  (`OFFENDER wf-parse-failed` / `SUMMARY offenders=1`). Observed `FAIL_COUNT=2` for one root cause
-  before the fix, `FAIL_COUNT=1` after — not reasoned about, actually run.
-- **WR-03:** Verified live: added the `SameLineDisabledFixtureIT` fixture the review's Fix section
-  named and ran it through the shipped `ledger_offenders()` (not a copy). Pre-fix reasoning matches
-  the review's own analysis (the old anchor requires `@Disabled` to be the line's first token,
-  which `@Test @Disabled("...")` never is). Post-fix, the full suite run shows
-  `candidates=1`/`offenders=1` for this fixture and the `OFFENDER SameLineDisabledFixtureIT` line —
-  observed directly in `Results: 33 passed, 0 failed`, not asserted from memory. I also re-verified
-  the three existing false-positive-guard fixtures (`CommentedDisabledFixtureIT`,
-  `ConditionalDisabledFixtureIT`) still report `candidates=0` with the loosened anchor — the
-  loosened regex could plausibly have reopened one of those, and it did not.
-- I did **not** run `ci-wiring.test.sh` (it self-runs every DB-free suite and takes over 2 minutes
-  per the project's own instructions) — I instead re-ran the exact awk/grep extraction
-  `ci-wiring.test.sh`'s `readme_assertion_count_for()` uses against the updated README.md by hand
-  and confirmed it now yields `33`, matching the suite's actual `Results: 33 passed` line. This is
-  the specific mechanism that would otherwise go red; I did not execute the full D-14 block.
-- All three fixes were verified with `git diff --exit-code -- backend/pom.xml .github/workflows/`
-  after each commit — confirmed clean (no live pom/workflow file left mutated by the corpus
-  fixture derivation, which writes only to a `mktemp` dir).
-
-## Fixed Issues
+These three were fixed and committed in the first pass. I confirmed each commit exists in
+`git log` before starting this pass and made no further changes to them.
 
 ### WR-01: Corpus dispatch functions have no default case
 
 **Files modified:** `scripts/__tests__/failsafe-binding.test.sh`
 **Commit:** `006d33d`
-**Applied fix:** Added a `*)` default branch to both `bypass_subject()` and `healthy_subject()`
-that prints a `FATAL:` message to stderr and exits 2 (per the review's suggested fix). Additionally
-— beyond the review's literal snippet, because the snippet alone does not halt execution under this
-box's bash 3.2 when invoked as `case "$(fn)" in` — split each of the two consuming loops
-(`BYPASS_CORPUS`/`HEALTHY_CORPUS`) so the dispatch call is captured as its own statement
-(`BSUBJ="$(bypass_subject "${BID}")"` / `HSUBJ="$(healthy_subject "${HID}")"`) before the
-consuming `case`, which does propagate a non-zero exit under `set -e`, and added a defensive `*)`
-branch to each consuming `case` as well. Verified with an isolated repro reproducing the review's
-exact `pom-relocate-bare` / `typo-no-prefix` / `wf-skipITs` sequence: the fixed version now halts
-at the malformed id (exit 2) instead of silently reusing the prior iteration's `BSRC`/`BEXT`. Full
-suite: `Results: 33 passed, 0 failed` (post all three fixes; see WR-03 below for why 33, not 30).
+**Status:** fixed (iteration 1, verified still present)
 
-### WR-02: Workflow YAML parse failure double-counted
+### WR-02: A workflow YAML parse failure double-counted
 
 **Files modified:** `scripts/__tests__/failsafe-binding.test.sh`
 **Commit:** `6f4a64f`
-**Applied fix:** Removed the redundant `FAIL_COUNT` increment and `FAIL:`-prefixed message in the
-outer `if ! WF_JSON=...; then ... fi` branch (replaced with a `NOTE:`-prefixed informational
-message, no counter bump), per the review's second suggested option ("drop the outer `FAIL_COUNT`
-increment entirely and let `workflow_gate_offenders`'s own `wf-parse-failed` offender... be the
-single source of truth"). Verified with an isolated before/after repro using a stub matching the
-real `workflow_gate_offenders` parse-failure contract: `FAIL_COUNT` went from 2 (double-counted) to
-1 (single root cause, single failure) for the identical simulated parse failure. Not exercised on
-the live tree (both real workflow files parse fine), so this only changes behavior on a genuinely
-broken workflow file — confirmed no regression to the current `30`(pre-WR-03)/`33`(final) passing
-count.
+**Status:** fixed (iteration 1, verified still present)
 
 ### WR-03: D-03 quarantine ledger misses same-line `@Test @Disabled(...)` style
 
 **Files modified:** `scripts/__tests__/failsafe-binding.test.sh`, `scripts/__tests__/README.md`
 **Commit:** `971837e`
-**Applied fix:** Loosened `DISABLE_SHAPE` from a line-position anchor
-(`^[[:space:]]*@(...)?Disabled(...)`) to an annotation-boundary anchor
-(`(^|[[:space:]])@(...)?Disabled([[:space:]]*\(|[[:space:]]*$|[[:space:]]+@)`), per the review's
-suggested regex. Added a new fixture, `SameLineDisabledFixtureIT` (`@Test @Disabled("flaky")` on
-one line), plus three new assertions proving it is seen as a candidate and reported as an offender
-(no filed todo names it) — following the exact pattern the WR-04/84-12 fixtures already established.
-Re-verified the two existing false-positive guards (`CommentedDisabledFixtureIT`,
-`ConditionalDisabledFixtureIT`) still report `candidates=0` with the loosened regex — confirmed live,
-not assumed. Updated `scripts/__tests__/README.md`'s `failsafe-binding.test.sh` section from
-"**30 assertions.**" to "**33 assertions.**" (with a one-line note on why) so `ci-wiring.test.sh`'s
-D-14 README-parity check (which re-runs this suite and diffs its observed `Results: N passed`
-against this exact `**N assertions.**` string) does not go red on the next CI push. Verified the
-D-14 extraction regex by hand against the updated README (`awk`+`grep` matching
-`readme_assertion_count_for()`'s own logic) — yields `33`, matching the suite's actual output.
-Did not touch `CLAUDE.md`'s historical `Results: 30 passed, 0 failed` citations — those are
-point-in-time records tied to specific past `84-XX-SUMMARY.md` documents (84-16, 84-17, 84-11,
-etc.), not "current state" claims, and are out of scope for this fix.
+**Status:** fixed (iteration 1, verified still present)
 
-## Skipped Issues (out of scope by fix_scope)
+## Fixed Issues (this pass)
 
-### IN-01: `ASSERT_PATTERN`'s "stack-frame anchor" comment overstates the regex
+### IN-01: `ASSERT_PATTERN`'s "stack-frame anchor" comment overstated what the regex enforced
 
-**File:** `scripts/ci-classify-backend-failure.sh:88-107`
-**Reason:** `fix_scope` for this run is `critical_warning`, which excludes Info-severity findings
-by design. Not attempted. The finding itself is a comment-precision issue (the implementation is
-functionally correct for its measured cases; only the header comment's framing overstates the
-guarantee), so it carries no functional risk while unfixed.
+**File:** `scripts/ci-classify-backend-failure.sh`
+**Commit:** `7d0422a`
+
+**Route chosen: (a) — tightened the pattern to a real per-line stack-frame anchor**, not the softer
+comment-only route (b). Per the review's own guidance, I only took the behavioral route because I
+could verify it against the project's stated evidence standard (a real captured log, not just
+hand-written fixtures) — see Verification below. The suite's own real-capture fixture (fixture 10,
+copied verbatim from a genuine `mvn -B test` run per its header comment) was the concrete thing that
+made this verifiable.
+
+**Applied fix:**
+- Changed `ASSERT_PATTERN`'s last alternative from the unanchored substring `at com\.futbold\.` to
+  `^[[:space:]]*at com\.futbold\.` — matching only a line that *starts* (after optional leading
+  whitespace, matching real Java stack-trace tab indentation) with `at com.futbold.`, i.e. an actual
+  frame, not any line that happens to contain the substring anywhere.
+- Rewrote the surrounding comment block (`scripts/ci-classify-backend-failure.sh:88-107`) to
+  describe what the tightened pattern now actually does, and to record the fix's own history
+  honestly: before this change the pattern was a bare substring match that happened to classify
+  every case in this repo correctly (because no real captured log here contains that substring
+  outside a genuine frame line), but it would also have matched a prose line merely mentioning
+  "at com.futbold." for unrelated reasons — exactly the gap IN-01 identified.
+- Left `CLAUDE.md:207`'s parallel claim ("via a stack-frame anchor rather than a class-name
+  mention...") **unchanged**. That sentence is now accurate given the tightened pattern — verified,
+  not assumed (see below) — so per the in01_guidance instructions it should be left alone when
+  route (a) is taken and confirmed correct.
+
+**Verification (what was observed vs. reasoned about):**
+
+1. **Real-capture regression check — observed, not assumed.** Fixture 10 in
+   `scripts/__tests__/ci-classify-backend-failure.test.sh` (lines ~258-266) is, per its own header
+   comment, copied verbatim from a real captured `mvn -B test -Dtest=V13BackfillMigrationIT` log and
+   contains the literal line `\tat com.futbold.tournament.V13BackfillMigrationIT.backfills...` (a
+   real tab-indented stack frame, confirmed with `cat -e -t` before editing). Re-ran
+   `bash scripts/__tests__/ci-classify-backend-failure.test.sh` after the pattern change:
+   **`Results: 23 passed, 0 failed`** — identical to the pre-fix count, including
+   `[f10] a genuine test error ... classified TEST FAILURE, not UNKNOWN`. This is the one case in
+   the suite that depends on the `at com\.futbold\.` alternative matching a real frame, and it still
+   matches after tightening.
+2. **Behavioral improvement — proven with an isolated repro, not just reasoned about.** I built a
+   throwaway log line in the session scratchpad (`[INFO] Container startup began at com.futbold.
+   internal marker, unrelated to any test frame`, deleted immediately after) and ran both the old
+   and new patterns against it with `grep -cE`:
+   - Old (unanchored) pattern: **1 hit** — a false match on prose that merely contains the
+     substring, exactly the failure mode IN-01 described.
+   - New (anchored) pattern: **0 hits** — correctly rejected.
+   This is the concrete evidence that the fix closes a real gap, not just a comment fix.
+3. **No unintended new matches on the real infrastructure-side data.** Grepped every occurrence of
+   `com.futbold` across the test fixtures (`grep -n "com\.futbold"
+   scripts/__tests__/ci-classify-backend-failure.test.sh`) — the only line containing the literal
+   substring `at com.futbold.` (as opposed to `in com.futbold.` / `-- in com.futbold.` on other
+   lines) is fixture 10's real tab-indented frame. No fixture relies on the old unanchored behavior.
+4. **No regression to the sibling suite.** `bash scripts/__tests__/failsafe-binding.test.sh` (not
+   touched by this change) still reports **`Results: 33 passed, 0 failed`** — confirms iteration 1's
+   gains were not disturbed and this file is genuinely independent of that one.
+5. **No live pom/workflow file was mutated.** `git diff --exit-code -- backend/pom.xml
+   .github/workflows/` — clean, both before and after this commit.
+6. **`CLAUDE.md:207` claim re-checked, not assumed true because route (a) was chosen.** The sentence
+   ("via a stack-frame anchor rather than a class-name mention, since the class name appears on both
+   sides of a real infrastructure failure too") is now an accurate description of the implementation
+   — confirmed by re-reading the tightened pattern and the fixture-10/INFRA_PATTERN evidence in
+   points 1–3 above. Left unedited.
+
+**What I did NOT verify (stated plainly, per the honesty requirement):** I did not re-run the
+"independently-captured infrastructure failure (bogus Ryuk image tag)" mentioned in the existing
+comment and in `84-12-SUMMARY.md` — that capture is not stored as a repo fixture (it was an ad hoc
+Docker-environment repro at plan time), and reproducing it would require deliberately breaking local
+Docker, which is out of scope for a comment/regex tightening fix. My real-capture evidence is limited
+to fixture 10 (assertion side) plus the existing INFRA_PATTERN fixtures already in the suite
+(infrastructure side, unaffected by this change since it only touches `ASSERT_PATTERN`). This is
+narrower than the original WR-05/84-12 proof, which had access to that live Ryuk repro; I did not
+attempt to close that gap, only to confirm this change does not regress what the suite already
+proves.
 
 ## Verification Summary
 
-- `bash -n scripts/__tests__/failsafe-binding.test.sh` — syntax OK after each of the three edits.
-- `bash scripts/__tests__/failsafe-binding.test.sh` — final run: **`Results: 33 passed, 0 failed`**
-  (up from the pre-fix `30 passed, 0 failed`; the delta is exactly the 3 new WR-03 fixture
-  assertions — WR-01 and WR-02 changed control flow and reporting, not assertion count).
-  `BYPASS_CORPUS`/`HEALTHY_CORPUS` non-vacuity floors unchanged at 48/16.
-- `git diff --exit-code -- backend/pom.xml .github/workflows/` — clean after every commit; no live
-  pom/workflow file was left mutated by the corpus fixture derivation.
-- `git status --short` — clean working tree after the third commit.
-- Ran from the main checkout (no worktree — `workflow.use_worktrees: false`), so these results are
-  reproducible by re-running the same command against the current `main` HEAD.
+- `bash -n scripts/ci-classify-backend-failure.sh` — syntax OK after the edit.
+- `bash scripts/__tests__/ci-classify-backend-failure.test.sh` — **`Results: 23 passed, 0 failed`**
+  (unchanged from pre-fix).
+- `bash scripts/__tests__/failsafe-binding.test.sh` — **`Results: 33 passed, 0 failed`** (unchanged;
+  not touched by this pass, run to confirm no cross-suite regression per the project rules).
+- Isolated scratchpad repro (see point 2 above) — old pattern 1 false hit, new pattern 0 hits on a
+  fabricated prose line; files deleted immediately after the check.
+- `git diff --exit-code -- backend/pom.xml .github/workflows/` — clean.
+- `git status --short` — clean working tree after the commit.
 - Did not run `ci-wiring.test.sh` (self-runs every DB-free suite, 2+ minutes per project
-  instructions); instead independently verified the one mechanism in it that this change could
-  break (D-14's README-assertion-count parity check) by replicating its extraction logic by hand
-  against the updated README — see Honesty Notes above.
-- Did not run `mvn` (backend) or `npm` (frontend) — this fix touched only bash test-guard scripts
-  and a markdown README, no application source.
+  instructions) — not required this pass since no suite's assertion count changed (23 and 33 both
+  unchanged), so the D-14 README-parity check has nothing new to go red on.
+- Did not run `mvn` (backend) or `npm` (frontend) — this fix touched only a bash diagnostic script's
+  regex and comments; no application source or README was changed.
+- Ran from the main checkout (`workflow.use_worktrees: false`), so these results are reproducible by
+  re-running the same commands against the current `main` HEAD.
 
 ---
 
 _Fixed: 2026-08-28_
 _Fixer: Claude (gsd-code-fixer)_
-_Iteration: 1_
+_Iteration: 2_

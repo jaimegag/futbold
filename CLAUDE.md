@@ -53,273 +53,99 @@ down rather than executing it as scoped.
   `mvn --batch-mode verify` (see below), which additionally executes the seven `*IT.java`
   Testcontainers integration tests. Run `mvn -B test` locally when backend code changes; on its own
   it proves nothing about IT-backed behavior.
-- **`*IT.java` classes now run in CI — Failsafe is bound, and the guard's coverage is stated below
-  as what has been observed, not as a blanket guarantee.** Corrected 2026-08-26 (this previously
-  warned the opposite: that no `*IT.java` class ran in CI and that `mvn verify` did not run them
-  either — true from 2026-08-17 until Phase 84 closed it). `backend/pom.xml` now binds the Failsafe
-  plugin to both the `integration-test` and `verify` goals with `failIfNoTests=true`, so a `verify`
-  matching zero ITs fails the build instead of reporting a silent green. `mvn --batch-mode verify` —
-  the exact command both `test-backend` jobs run — now executes all seven ITs and fails the deploy
-  gate when one fails. **Proven on a real cold GitHub runner, not only locally:** Railway CI/CD run
-  [32923081416](https://github.com/jaimegag/futbold/actions/runs/32923081416) (2026-08-26) —
-  `test-backend` passed in 108s (maven step alone 97s), all seven `Running com.futbold...IT` lines
-  present in the log, final summary `Tests run: 62, Failures: 0, Errors: 0, Skipped: 0`,
-  `BUILD SUCCESS`. **Provenance caveat, refreshed at 84-17:** that run executed commit `9d0f41c` —
-  the tree as it stood BEFORE every gap-closure round below (round 3, 84-09 through 84-13, the D-08
-  parser migration; and round 4, 84-14 through 84-17, the property-closure round). None of the
-  parser migration, the bypass corpus, the classifier correction, the round-4 whole-body/env-closure/
-  pom-keyset properties, or this file's own round-4 rewrite has ever executed on a cold runner; the
-  cold proof covers only the goal-binding + `failIfNoTests` change itself, not any guard rewrite that
-  came after it (this note applies equally to the D-01/D-02 timing citation further down, which
-  reuses the same run — though that specific conclusion is about the backend build's own runtime,
-  which none of the guard-only 84-09..84-17 changes touched).
-  - **Current by-name state, all GREEN, zero quarantined** (as of the run above): `MatchControllerIT`,
-    `PlayerControllerIT`, `PlayerViewControllerIT`, `PlayerViewDeactivatedResolutionIT`,
-    `AggregateStatsControllerIT`, `TournamentControllerIT`, `V13BackfillMigrationIT`. The D-03
-    quarantine policy (three-part: `@Disabled` with a specific written reason, a filed todo, CI-log
-    visibility) stays in force for any future regression. `ledger_offenders()` in
-    `scripts/__tests__/failsafe-binding.test.sh` matches `@Disabled` by annotation SHAPE, not one
-    literal spelling (WR-04) — the short form and the fully-qualified
-    `@org.junit.jupiter.api.Disabled` form both count as a candidate, while a `@DisabledOnOs`
-    platform condition and a `//`-commented mention do not. Before this fix the fully-qualified form
-    was invisible to the ledger entirely (`candidates=0 offenders=0` on a real, legal quarantine);
-    verified fixed in an isolated before/after call and via a fixture harness of seven cases,
-    reverting the shape-match back to the single literal spelling reddens five named assertions
-    (`.planning/phases/84-failsafe-binding-it-quarantine/84-12-SUMMARY.md`, `Results: 23 passed,
-    5 failed` mutated / `28 passed, 0 failed` reverted). Zero ITs are actually `@Disabled` on the
-    live tree, so the live check's own PASS line states explicitly that it evaluated 0 candidates
-    rather than reading as an unqualified proven pass.
-  - **The guard reaches its verdict by PARSING `backend/pom.xml` and both workflow files with
-    mikefarah `yq` v4 — never by matching their text (D-08).** This replaced an enumerated
-    shape-by-shape catch list after three consecutive verification rounds each closed the one
-    reproduced bypass and left an adjacent spelling of the SAME shape open — a relocation defeated
-    by a trailing XML comment on the boundary tag, a `mvn verify ... || true` defeating a
-    head-anchored command match (`.planning/phases/84-failsafe-binding-it-quarantine/84-REVIEW-GAPS.md`
-    CR-02/CR-03 have the specific reproductions). Every pom and workflow rule is now a query against
-    a parsed document rather than a line/regex match
-    (`.planning/phases/84-failsafe-binding-it-quarantine/84-10-SUMMARY.md`, `Results: 19 passed,
-    0 failed`).
-  - **The `[self] D-08` assertion is narrower than it once claimed to be — read what follows, not
-    the phrase "cannot be silently reintroduced" if you see it cited anywhere older than this
-    entry.** The suite ships one assertion (`[self]` in its output) that counts text-matching-utility
-    invocations against the LITERAL, braced `${POM}`/`${WF}`/`${CI_CLOUDRUN}`/`${CI_RAILWAY}`
-    spelling on the same line as `grep`/`awk`/`sed`, over a comment-stripped view of the suite's own
-    source, and requires zero. That is a NAME-SHAPED check: it catches a verbatim reintroduction of
-    the deleted line/regex extractors. It does **not** catch the same technique reached through a
-    different spelling — five of eight tested reintroduction spellings pass it unnoticed, including
-    an unquoted variable, an unbraced variable, a local alias, a variable holding the file's
-    contents, and a bare literal path (`.planning/phases/84-failsafe-binding-it-quarantine/
-    84-REVIEW-GAPS2.md` WR-04, re-observed live in `84-17-SUMMARY.md`). The durable guarantee against
-    the category is `BYPASS_CORPUS`/`HEALTHY_CORPUS` below — which locks every spelling this suite
-    has actually needed to defeat by calling the shipped verdict functions directly — not this
-    assertion, which only ever certifies the one literal shape it names. Three call sites in this
-    suite legitimately text-match the live pom/workflow files by design (`line_containing()`,
-    `pom_failsafe_bounds()`, `wf_step_bounds()`) — they derive corpus fixtures, they never decide a
-    verdict, and they reach the files through generic parameter names rather than the four braced
-    spellings the assertion checks, which is why the assertion passes without contradicting their
-    existence.
-  - **What is proven is a corpus, not a shape list — and the corpus is the designated extension
-    point.** `BYPASS_CORPUS` (48 named ids) and `HEALTHY_CORPUS` (16 named ids) run every named
-    spelling against the SAME shipped `pom_binding_offenders()`/`workflow_gate_offenders()` the live
-    check calls, each fixture derived from the live pom/workflow files by textual mutation into a
-    `mktemp` directory, never committed
-    (`.planning/phases/84-failsafe-binding-it-quarantine/84-16-SUMMARY.md`, observed
-    `Results: 30 passed, 0 failed` with both corpus non-vacuity floors at 48/16, confirmed live again
-    in `84-17-SUMMARY.md`). Every bypass id independently produces at least one offender and every
-    healthy id produces zero, both directions proven non-vacuous by temporarily stubbing the two
-    functions to a constant output
-    (`.planning/phases/84-failsafe-binding-it-quarantine/84-11-SUMMARY.md`, `Results: 22 passed,
-    1 failed` in each stubbed direction naming every leaked/reddened id, `23 passed, 0 failed`
-    after each revert). A mutation that silently does nothing (a moved text anchor degrading to a
-    byte-identical fixture) is caught in its own named check on both corpus sides, distinct from a
-    leaked or reddened id
-    (`.planning/phases/84-failsafe-binding-it-quarantine/84-14-SUMMARY.md`, `Results: 29 passed,
-    1 failed` with the inert id named, `30 passed, 0 failed` reverted). The relocation shape
-    specifically — the one this section previously named as a single closed shape — is covered by
-    three named spellings, not one: `pom-relocate-bare`, `pom-relocate-trailing-comment`,
-    `pom-relocate-multiline-comment` (a fourth, `pom-relocate-into-profile`, is also in the corpus
-    though outside the plan's nine mandatory ids). **When a new way to silently un-gate the ITs is
-    discovered, add it to `BYPASS_CORPUS` as one array entry plus one `apply_bypass_mutation()`
-    case — never a new grep pattern, and never another verification round.**
-  - **Round 4 (D-09, 84-14/84-15/84-16) closed three more property gaps — each is a PROPERTY with a
-    stated boundary, not a completeness claim about the surface it touches:**
-    - *The deploy job's dependency graph is a closed set, not a named list.* `WF-DEPLOY-NEEDS-CLOSED`
-      asserts the deploy job's `needs:` array, as a set, equals every other job key in the workflow
-      file; `WF-DEPLOY-UNCONDITIONAL` forbids the deploy job any `if:` key at all. The second rule is
-      complete only in company with the first — it is the set-equality rule that leaves no
-      intermediate gating job whose condition could launder a failure through, so a legitimate
-      condition (a branch filter, say) now requires a deliberate allowance
-      (`.planning/phases/84-failsafe-binding-it-quarantine/84-14-SUMMARY.md`: RED-on-mutation
-      against `test-backend` dropped from `deploy.needs`, an unnamed job added but not wired in, an
-      always-shaped and a status-check-alternation deploy condition — none named in the plan or the
-      review; `Results: 30 passed, 0 failed`).
-    - *The maven step's shell program, its own env, and the two nodes that cascade into it are
-      closed properties.* `WF-RUN-BODY` requires the comment-stripped, per-line-trimmed `run:` body
-      to equal exactly the pinned allowed program, subsuming three deleted per-fact rules.
-      `WF-ENV-CLOSED` closes the step's own env key set; `WF-ENV-CASCADE-CLOSED` closes the
-      `test-backend` job's own env node and the workflow's top-level env node to zero keys, PLUS
-      requires the job declare no `container` node at all — the precondition under which those two
-      nodes are the complete cascade, asserted rather than assumed
-      (`.planning/phases/84-failsafe-binding-it-quarantine/84-15-SUMMARY.md`: RED-on-mutation
-      against a trailing `exit 0`, `set +e`, an ERR trap, a commented-out pipefail line, an unnamed
-      env key, `MAVEN_OPTS` heap-setting, job- and workflow-level cascade keys, map- and string-form
-      `container` nodes; `Results: 30 passed, 0 failed`). **This cascade claim is scoped, not
-      exhaustive — see the residuals list below for `container.env` and image-baked `ENV`, which the
-      rule reaches (by forbidding `container` outright) rather than reads.**
-    - *The Failsafe element's key sets are closed at all three levels.* `POM-PLUGIN-KEYSET` /
-      `POM-CONFIG-KEYSET` / `POM-EXEC-KEYSET` / `POM-EXECUTION-KEYSET` close the `<plugin>` element,
-      its `<configuration>` node, and its single `<execution>` to named allow-sets; `POM-SKIP-PROPERTY`
-      is a whole-document SHAPE rule (not a closed set) catching a skip knob reached through a maven
-      property or a different plugin element — the boundary is that it is open against a skip
-      mechanism whose key name lacks the token, an accepted residual because `POM-CONFIG-KEYSET`
-      already covers the Failsafe node exhaustively
-      (`.planning/phases/84-failsafe-binding-it-quarantine/84-16-SUMMARY.md`: RED-on-mutation against
-      a `<skip>`/`<testFailureIgnore>` knob in the Failsafe configuration, an `argLine`/`inherited`
-      parameter named nowhere in this suite, a `failsafe.skip` maven property, a `skip` knob on a
-      different plugin; `Results: 30 passed, 0 failed`).
-  - **Round-4 residuals — named as decisions, not oversights (D-09 funded this round for CR-01,
-    CR-03, CR-05 specifically; closing the items below was outside that scope).** Each of the
-    following was found and deliberately left open rather than silently dropped:
-    1. *WR-07's second `<execution>` case.* Two `<execution>` siblings parse as one key with a
-       sequence value, which `POM-EXEC-KEYSET`'s closed set cannot see by construction. It produces
-       a wrong diagnosis (`POM-GOAL-IT`/`POM-GOAL-VERIFY` firing on goals that are actually bound)
-       and a raw `yq` error on stderr — but it **fails closed** (a non-zero offender count), never a
-       false pass, so this is a diagnosis defect, not a bypass
-       (`.planning/phases/84-failsafe-binding-it-quarantine/84-16-SUMMARY.md`).
-    2. *WR-10's hard parser major-version pin.* `require_parser()` accepts only `version v4.` with
-       no escape hatch — a future mikefarah `yq` v5 (a `brew upgrade`, or a GitHub runner image
-       refresh) turns this suite into `exit 1` in every environment, blocking both deploy workflows,
-       before any corpus assertion runs. Not fixed this round.
-    3. *The self-discipline rule's structural half.* Restricting `[self] D-08` to the verdict
-       functions' own line ranges (so a broader pattern could ignore the legitimate fixture-derivation
-       call sites) was explicitly not attempted this round — a broader pattern would red on
-       `line_containing()`/`pom_failsafe_bounds()`/`wf_step_bounds()`, the false-RED this suite's own
-       threat model treats as its own outage.
-    4. *IN-01, a near-subsumed classifier log pattern.* `InternalServerErrorException: Status 500` in
-       `scripts/ci-classify-backend-failure.sh` is nearly always matched by the adjacent
-       `dockerjava\.api\.exception` alternative on the same captured line; it only earns its keep on a
-       truncated, package-prefix-stripped stack. Cosmetic — not fixed this round.
-    5. *IN-02, a mislabelled count.* The classifier's `INFRA_HITS`/`ASSERT_HITS` counters are
-       matching-*line* counts (`grep -cE`), reported in its step-summary evidence as "signature
-       matches" — harmless to the verdict (only `> 0` is tested), mildly misleading in the reported
-       number. Cosmetic — not fixed this round.
-    6. *A third-party GitHub Action's own `$GITHUB_ENV` write.* `WF-ENV-INJECTION` (84-15) catches a
-       step IN THIS WORKFLOW writing into `$GITHUB_ENV`. It cannot catch a variable a third-party
-       Action exports into the job's environment from inside the Action itself, with nothing in the
-       workflow document naming it — no rule over the parsed document can see code that never appears
-       in that document. Not closable from the document at all; any rule claiming to cover it would be
-       the overclaim this plan exists to delete.
-    7. *The cascade surface beyond `WF-ENV-CASCADE-CLOSED`'s scope.* That rule (84-15) closes the
-       `test-backend` job's own env node and the workflow's top-level env node to zero keys, and
-       asserts the job declares no `container` node — the precondition under which those two nodes are
-       the complete cascade while the job runs directly on the runner. `container.env` — a documented
-       GitHub Actions node whose values cascade into every step of a containerised job exactly as
-       job-level env does — is reached by that assertion (containerising the job reds the guard)
-       rather than read as a fourth closed node; closing it properly would mean parsing
-       `container.env`'s own key set the same way. An image's own baked-in `ENV` would remain open even
-       then, since it is not in the workflow document at all. **No claim here or anywhere in this file
-       asserts GitHub's environment-variable cascade surface has been enumerated beyond what the rule
-       reads.** This entry exists because an earlier draft of the 84-15 plan asserted the two env nodes
-       were the complete set of declaration sites, and the round-4 re-check falsified that from
-       GitHub's own environment-precedence documentation before it shipped — the same overclaim this
-       file has now shipped three times in earlier rounds, caught one round earlier this time because
-       it was caught in a plan instead of in a shipped file.
-  - **The classifier's INFRASTRUCTURE-vs-TEST-FAILURE discrimination is proven against real
-    captured Testcontainers logs, in both directions — not fixtures alone.** A first pass
-    (`84-07-SUMMARY.md`, `Results: 21 passed, 0 failed`) closed one direction (a pure-infrastructure
-    log reaching `INFRASTRUCTURE` instead of always `MIXED`), but its own `INFRA_PATTERN` matched
-    two routine `DockerClientProviderStrategy`/`RyukResourceReaper` logger-name lines that a real,
-    healthy run emits unconditionally — so a genuine regression appended to that same healthy
-    capture classified `MIXED`/`INFRASTRUCTURE` instead of `TEST FAILURE` on every real log, the
-    exact inversion `84-REVIEW-GAPS.md` CR-01 reproduced against a real captured
-    `mvn -B test -Dtest=V13BackfillMigrationIT` log. **Fixed and proven on real captures in both
-    directions** (`.planning/phases/84-failsafe-binding-it-quarantine/84-12-SUMMARY.md`): the same
-    genuinely healthy capture (`BUILD SUCCESS`) now yields `UNKNOWN`; that capture with a genuine
-    assertion failure appended yields `TEST FAILURE`; a genuinely thrown exception
-    (`Failures: 0, Errors: 1`, no assertion token) also yields `TEST FAILURE` (WR-05, via a
-    stack-frame anchor rather than a class-name mention, since the class name appears on both sides
-    of a real infrastructure failure too); and an independently, non-destructively forced real
-    infrastructure failure (`TESTCONTAINERS_RYUK_CONTAINER_IMAGE` pointed at a nonexistent tag — a
-    genuine Docker 404, not a hand-written string) still yields `INFRASTRUCTURE`. The fixture suite
-    now carries `TC_PREAMBLE` — the same two routine INFO lines, copied verbatim from the real
-    capture — on every assertion-side fixture, which is what makes it structurally capable of
-    observing this class of regression at all (WR-07): reverting the pattern fix reddens four named
-    fixtures (`Results: 19 passed, 4 failed` mutated / `23 passed, 0 failed` reverted). **Evidence
-    standard going forward: a real captured log, not a hand-written fixture** — the prior asymmetry
-    (infrastructure-side fixtures carried real preamble lines, assertion-side fixtures did not) is
-    exactly what let CR-01 ship undetected.
-  - **Two things this guard structurally cannot cover — stated explicitly, not left as an unstated
-    residual:**
-    1. A developer running `mvn verify` locally with a test-skipping flag still gets `BUILD SUCCESS`
-       with zero ITs executed: the flag short-circuits Failsafe before it scans, so `failIfNoTests`
-       never fires (`84-REVIEW.md` § CR-02 has the captured maven output). Nothing in this repository
-       inspects a local invocation — the static guard only pins the *CI* workflow files' text.
-    2. The seven ITs' binding is partly inherited from outside this repository:
-       `spring-boot-starter-parent` declares Failsafe in its own `<pluginManagement>` with a
-       `default` execution binding `integration-test`+`verify`. Declaring the plugin bare in
-       `<build><plugins>` is what activates that inherited binding. The local
-       `<execution id="integration-tests">` in `backend/pom.xml` is deliberately redundant insurance
-       against a future parent-version change to that binding, and **must not be deleted** — see the
-       pom's own Failsafe comment and `84-05-PLAN.md` § `<wr01_decision>`. No guard in this
-       repository can see a parent-POM change (`~/.m2` is not a repo file).
-  - **Current guidance:** `mvn -B verify` (Docker required) is now the command that proves
-    IT-backed behavior; `mvn -B test` remains the fast unit-only command (still `*Test.java` only, no
-    Docker needed). Invoking an IT by name (`mvn -B test -Dtest=ClassName`) is still a useful
-    narrowing technique for iterating on one class — it is just no longer the *only* trustworthy
-    route, since a full `verify` now exercises all seven.
-  - **Reaper disabled in CI only (D-05).** `TESTCONTAINERS_RYUK_DISABLED=true` is set in the
-    `test-backend` job of both workflows, and *only* there — local runs keep ryuk. GitHub runners
-    discard the VM after the job, so there is nothing for ryuk to reap, and a wedged Docker daemon
-    reading as seven broken ITs was a measured failure mode during phase planning. Local and CI
-    Testcontainers environments now differ in exactly this one documented way.
-  - **A red `test-backend` job prints a classification banner first (D-06) — read it before assuming
-    a defect.** The `Classify backend test failure (infrastructure vs assertion)` step
-    (`scripts/ci-classify-backend-failure.sh`, behind `if: failure()`) reads the captured maven log
-    and reports INFRASTRUCTURE, TEST FAILURE, MIXED, or UNKNOWN with a sanitised, bounded evidence
-    excerpt — evidence lines are rendered inert before being echoed into step output, so a captured
-    log line's leading `::` marker form is neutralised before it reaches step output. That is a
-    targeted mitigation for one injection shape (`sanitise_evidence` strips the leading marker), not
-    a blanket "cannot inject" guarantee — see the two bullets above for what the classifier's
-    verdict accuracy is actually proven to cover, and in which direction. Container startup under
-    the seven-container load is genuinely flaky (two of three pre-phase local runs failed on
-    infrastructure, not assertions — see
-    `.planning/phases/84-failsafe-binding-it-quarantine/84-CONTEXT.md`), so a red `test-backend`
-    build is not automatically a code defect. There is deliberately no retry on this step — masking a
-    genuine regression behind an automatic re-run was rejected in favor of correct diagnosis.
-  - **D-01/D-02 refactor threshold — set from cold CI, not local.** The `test-backend` job took 30s
-    pre-phase (zero ITs, Railway run 32642872440, 2026-08-23) and 108s post-phase (all seven ITs,
-    Railway run 32923081416, 2026-08-26) on the same cold runner — a **+78s delta**. The agreed
-    threshold for justifying a shared/singleton-container refactor is a **+180s (3 min) delta** on
-    this job, chosen so the seven-container load would need to roughly double the entire pipeline's
-    current ~2-minute wall time before the refactor earns its own phase. 78s is well under that
-    threshold, so **the refactor is NOT justified today** — recorded plainly rather than re-derived;
-    re-check against a fresh cold run if a future IT addition pushes the delta near 180s.
-    **Provenance, refreshed at 84-17:** that measurement is commit `9d0f41c` — it now predates every
-    gap-closure round run against this guard to date (round 3, 84-09 through 84-13, the D-08 parser
-    migration; and round 4, 84-14 through 84-17, the property-closure round this file is currently
-    describing — four rounds by `84-CONTEXT.md`'s own D-09 numbering, counting rounds 1/84-02 and
-    2/84-05..08 as already folded into that commit). It evidences exactly two things and nothing
-    guard-shaped that came after it: (1) the goal-binding + `failIfNoTests` change itself runs all
-    seven ITs on a real cold runner, and (2) the backend build's own wall-clock timing, which none of
-    the guard-only rounds 3 or 4 touched (they edit `failsafe-binding.test.sh`, not `backend/pom.xml`'s
-    Failsafe goals or the maven invocation's runtime behavior). It does NOT evidence that any rule
-    added in round 3 or round 4 — the parser migration, the whole-body/env-closure/pom-keyset
-    properties, or the bypass corpus — has ever executed on a cold runner.
-  - **Two dev/CI prerequisites now gate `failsafe-binding.test.sh`, and each one's absence is RED —
-    never a skip — in every environment (D-08).** `mikefarah yq v4` decides every pom/workflow
-    structural verdict; install locally with `brew install yq`. It is preinstalled on
-    `ubuntu-latest`, and both CI workflows verify it explicitly (`yq --version`, alongside
-    `psql`/`pg_dump`) at the top of the `test-scripts` job, so a missing parser fails loudly before
-    any suite runs. `perl` is a second, later prerequisite of the SAME suite — needed only for the
-    bypass/healthy corpus's own fixture mutation (`literal_replace()`), never by the shipped
-    `pom_binding_offenders()`/`workflow_gate_offenders()` verdict logic itself, which stays pure
-    `yq`. `perl` is preinstalled on both macOS and `ubuntu-latest`, so unlike `yq` neither workflow
-    verifies it explicitly at the preflight step — a documented gap, not an oversight (see
-    `scripts/__tests__/README.md`'s Prerequisites section for the reasoning). Note: `xmllint` was
-    considered for the XML half of D-08 and rejected before any plan executed — it is absent from
-    the `ubuntu-latest` runner manifest — so no reference to it should exist anywhere in this repo's
-    docs; `yq` covers both the XML (pom) and YAML (workflow) side with one parser.
-  - Tracked in `.planning/todos/completed/2026-08-17-no-failsafe-binding-its-never-run-in-ci.md`.
+- **`*IT.java` integration tests DO run in CI and gate both deploys.** `backend/pom.xml` binds
+  Failsafe to the `integration-test` and `verify` goals with `failIfNoTests=true`, so a `verify`
+  matching zero ITs fails the build instead of reporting a silent green. Fixed in Phase 84
+  (2026-08-26); from 2026-08-17 until then, no IT ran in CI at all.
+  - **Use `mvn -B verify`** (Docker required) to prove IT-backed behavior. `mvn -B test` stays the
+    fast unit-only path (`*Test.java`, no Docker). `mvn -B test -Dtest=ClassName` is still useful for
+    iterating on one class.
+  - **The seven ITs, all green, zero quarantined:** `MatchControllerIT`, `PlayerControllerIT`,
+    `PlayerViewControllerIT`, `PlayerViewDeactivatedResolutionIT`, `AggregateStatsControllerIT`,
+    `TournamentControllerIT`, `V13BackfillMigrationIT`.
+  - **Quarantine policy (D-03), in force for any future regression:** an `@Disabled` IT needs a
+    specific written reason, a filed todo naming the class, and CI-log visibility. Enforced by
+    `ledger_offenders()` in `scripts/__tests__/failsafe-binding.test.sh`, which matches `@Disabled`
+    by annotation shape (short form, fully-qualified form, and same-line `@Test @Disabled(...)` all
+    count; `@DisabledOnOs` and commented mentions do not).
+
+- **The TEST-08 guard (`scripts/__tests__/failsafe-binding.test.sh`) — how to extend it.**
+  It decides every `backend/pom.xml` and workflow verdict by PARSING with mikefarah `yq` v4, never
+  by matching their text (D-08). Rules are closed properties of the parsed documents: the deploy
+  job's `needs:` array must equal the set of all other jobs and carry no `if:`; the maven step's
+  `run:` body, its env, and the two cascading env nodes are pinned whole; the Failsafe `<plugin>`,
+  `<configuration>` and `<execution>` nodes are closed key sets.
+  - **`BYPASS_CORPUS` (48 ids) / `HEALTHY_CORPUS` (16 ids) is the durable guarantee and the
+    designated extension point.** Each id mutates a copy of the live pom/workflow into a `mktemp`
+    fixture (never committed) and runs it through the SAME shipped verdict functions the live check
+    calls. Every bypass id must produce an offender; every healthy id must produce none; an inert
+    mutation (fixture byte-identical to its source) is its own named failure.
+    **When a new way to silently un-gate the ITs is found, add one `BYPASS_CORPUS` entry plus one
+    `apply_bypass_mutation()` case — never a new grep pattern, and never another review round.**
+  - **Do not trust the `[self] D-08` assertion as proof the technique class is closed.** It only
+    counts text-matching utilities used against four literal braced variable spellings; five of eight
+    tested reintroduction spellings pass it unnoticed. The corpus is the guarantee, not this check.
+    Three call sites (`line_containing()`, `pom_failsafe_bounds()`, `wf_step_bounds()`) text-match the
+    live files by design — they derive fixtures and never decide a verdict.
+  - **Prerequisites are RED on absence, never skipped.** `yq` v4 (`brew install yq`) decides every
+    structural verdict and is verified explicitly at the top of `test-scripts` in both workflows.
+    `perl` is needed only by the corpus's own fixture mutation and is NOT verified at preflight — a
+    documented gap, not an oversight. `xmllint` was considered and rejected (absent from the
+    `ubuntu-latest` manifest); no reference to it should exist in this repo's docs.
+
+- **What this guard structurally cannot cover — these are permanent, not open work items:**
+  1. **A local `mvn verify` with a test-skipping flag** still reports `BUILD SUCCESS` over zero ITs —
+     the flag short-circuits Failsafe before it scans, so `failIfNoTests` never fires. Nothing here
+     inspects a local invocation; the guard pins the *CI* workflow files only.
+  2. **The binding is partly inherited from outside this repo.** `spring-boot-starter-parent`
+     declares Failsafe in its `<pluginManagement>` with a `default` execution binding
+     `integration-test`+`verify`; declaring the plugin bare in `<build><plugins>` activates it. The
+     local `<execution id="integration-tests">` is deliberate redundant insurance against a future
+     parent-version change and **must not be deleted** (see the pom's own Failsafe comment). No repo
+     guard can see a parent-POM change — `~/.m2` is not a repo file.
+  3. **A third-party Action exporting a variable into the job env** from inside the Action, and an
+     image's baked-in `ENV`, are invisible to any rule over the workflow document. The `container`
+     route is reached by forbidding a `container` node outright, not by reading `container.env`.
+  4. **`yq` v5 would break this suite everywhere.** `require_parser()` hard-pins `version v4.` with no
+     escape hatch, so a `brew upgrade` or a runner-image refresh turns the suite into `exit 1` in
+     every environment — blocking both deploy workflows before any assertion runs. Known, not fixed.
+
+- **Reaper disabled in CI only (D-05).** `TESTCONTAINERS_RYUK_DISABLED=true` is set in the
+  `test-backend` job of both workflows and *only* there — local runs keep ryuk. Runners discard the
+  VM after the job, and a wedged Docker daemon reading as seven broken ITs was a measured failure
+  mode. This is the one documented local/CI Testcontainers difference.
+
+- **A red `test-backend` prints a classification banner first (D-06) — read it before assuming a
+  defect.** `scripts/ci-classify-backend-failure.sh` (behind `if: failure()`) reports INFRASTRUCTURE,
+  TEST FAILURE, MIXED or UNKNOWN with a bounded, sanitised evidence excerpt. Sanitisation neutralises
+  the `::marker::` workflow-command shape; it is a targeted mitigation, not a blanket
+  "cannot inject" guarantee. **Container startup under seven containers is genuinely flaky** (two of
+  three pre-phase local runs failed on infrastructure, not assertions), so a red build is not
+  automatically a code defect. There is deliberately **no retry** — masking a real regression behind
+  an auto re-run was rejected in favour of correct diagnosis.
+  - **Evidence standard for classifier changes: a real captured log, not a hand-written fixture.**
+    A prior fixture asymmetry (infrastructure-side fixtures carried real preamble lines,
+    assertion-side ones did not) is exactly what let an inverted verdict ship undetected.
+
+- **D-01/D-02 refactor threshold — set from cold CI, not local.** `test-backend` took 30s pre-phase
+  (zero ITs) and 108s post-phase (all seven) on the same cold runner: a **+78s delta**. The agreed
+  bar for a shared/singleton-container refactor is a **+180s delta** on this job. 78s is well under
+  it, so **the refactor is NOT justified today** — re-check against a fresh cold run only if a future
+  IT addition pushes the delta near 180s.
+  - **Provenance caveat:** that measurement is commit `9d0f41c`, which predates every guard-hardening
+    round. It evidences two things only — that the goal-binding + `failIfNoTests` change runs all
+    seven ITs on a real cold runner, and the backend build's own wall-clock. **No rule in the guard
+    suite has ever executed on a cold runner.**
+
+- **Full Phase 84 history — four adversarial rounds, per-bypass reproductions, per-plan evidence — is
+  in `.planning/phases/84-failsafe-binding-it-quarantine/` (`84-REVIEW-GAPS.md`, `84-REVIEW-GAPS2.md`,
+  `84-VERIFICATION.md`, `84-SECURITY.md`, and the per-plan SUMMARYs).** That directory is the system
+  of record; this section is a summary and deliberately does not restate it. Two notes for anyone
+  digging: the round-3 `84-REVIEW.md` (including its CR-02 captured `-DskipITs` maven output) was
+  overwritten by a later review and survives only at commit `f9a1575`; and at milestone close that
+  phase directory is archived under `.planning/milestones/` (as `v4.3-phases/84-...`), so repoint
+  rather than delete any citation that breaks.
+  - Origin todo: `.planning/todos/completed/2026-08-17-no-failsafe-binding-its-never-run-in-ci.md`.
 - **Doc-link gate — run it at every milestone close, before archiving.** `bash scripts/__tests__/doc-links.test.sh`
   proves every repo-relative path cited by a *live* doc still resolves (the scan set is the `SCAN_FILES` array in that suite). It is wired into the
   `test-scripts` job in both workflows, so CI catches it too — but run it **during**

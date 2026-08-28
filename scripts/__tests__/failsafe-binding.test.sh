@@ -135,6 +135,18 @@ readonly MAVEN_STEP_NAME='Run backend unit + Testcontainers ITs'
 # own key, so a failure() guard or a path invocation on a sibling step cannot satisfy the rules
 # scoped to this one (WR-02's exact defect shape).
 readonly CLASSIFIER_STEP_NAME='Classify backend test failure (infrastructure vs assertion)'
+# The classifier step's exact, whole run: scalar (84-15 / D-09) — WF-CLASSIFIER-PATH now compares
+# the step's trimmed run body against this literal as a WHOLE VALUE, not a substring containment
+# test. The predecessor containment test passed on a superstring (a disabled-suffix path, a
+# mention of the path inside an echo) while certifying an exact invocation it did not check
+# (84-REVIEW-GAPS2.md WR-01).
+readonly CLASSIFIER_RUN_LINE='bash scripts/ci-classify-backend-failure.sh "${RUNNER_TEMP}/backend-tests.log"'
+# The classifier step's exact, whole guard expression (84-15 / D-09) — WF-CLASSIFIER-GUARD now
+# compares the step's trimmed if: value against this literal as a WHOLE VALUE, not a containment
+# test for a failure() call. The predecessor matched any expression containing a failure() call,
+# including its own negation, which satisfied the rule while running the classifier only on green
+# builds — the precise inverse of the rule's stated intent (84-REVIEW-GAPS2.md WR-02).
+readonly CLASSIFIER_GUARD="failure() && steps.backend-tests.outcome == 'failure'"
 # The only artifactId this pom.xml may parse to — the non-vacuity anchor's expected value
 # (pom_anchor_ok). A malformed or truncated pom does not carry this, by construction.
 readonly POM_EXPECTED_ARTIFACT_ID='futbold'
@@ -380,19 +392,19 @@ workflow_gate_offenders() {
       offenders=$((offenders + 1))
     fi
 
-    # WF-SKIP-FLAG: no test-skipping flag in the COMMENT-STRIPPED run: scalar, and none in the
-    # step's own env keys/values either — the MAVEN_ARGS / MAVEN_OPTS / -Dit.test= route (IN-02)
-    # evades the WF-INVOCATION anchor entirely because it sits in a different document node.
-    # Comment-stripping the run scalar is LOAD-BEARING: this same suite's run: block deliberately
-    # names these flags in prose as forbidden, and an unfiltered count would make the assertion
-    # self-invalidating on a correct file.
+    # WF-SKIP-FLAG: no test-skipping flag in the COMMENT-STRIPPED run: scalar. Its env half is
+    # DELETED (84-15): WF-ENV-CLOSED below now closes the step's entire env key set to exactly the
+    # two keys the gate needs, which makes the MAVEN_ARGS / MAVEN_OPTS / -Dit.test= route (IN-02)
+    # an offender BY KEY as an unrecognised env key, without any flag name being enumerated at
+    # all — the ban-by-name this block used to run is now a ban-by-omission. This run-scalar half
+    # stays even though WF-RUN-BODY above already reds on any skip flag appended to the verify
+    # line — it is worth the redundancy in the direction of a more specific diagnosis: a skip flag
+    # should say so by name rather than only reporting a body difference.
     local skip_pattern='skipITs|skipTests|maven\.test\.skip|failIfNoSpecifiedTests|it\.test|surefire\.failIfNoSpecifiedTests'
-    local skip_in_run skip_in_env env_kv
+    local skip_in_run
     skip_in_run="$(grep -cE -- "${skip_pattern}" <<< "${run_no_comments}" || true)"
-    env_kv="$(yq '.env // {} | to_entries | .[] | (.key + "=" + (.value | tostring))' <<< "${maven_step}" 2>/dev/null || true)"
-    skip_in_env="$(grep -icE -- "MAVEN_ARGS|MAVEN_OPTS|${skip_pattern}" <<< "${env_kv}" || true)"
-    if [ "${skip_in_run:-0}" != "0" ] || [ "${skip_in_env:-0}" != "0" ]; then
-      echo "OFFENDER WF-SKIP-FLAG: ${wf_path} test-backend maven step passes a test-skipping flag to maven, either inline or via its env block (MAVEN_ARGS/MAVEN_OPTS/-Dit.test= included) — any one of these silently un-gates the seven ITs"
+    if [ "${skip_in_run:-0}" != "0" ]; then
+      echo "OFFENDER WF-SKIP-FLAG: ${wf_path} test-backend maven step passes a test-skipping flag to maven in its run: scalar — any one of these silently un-gates the seven ITs"
       offenders=$((offenders + 1))
     fi
 
@@ -425,6 +437,25 @@ workflow_gate_offenders() {
     ryuk_in_maven="$(yq '.env.TESTCONTAINERS_RYUK_DISABLED // "" | tostring' <<< "${maven_step}")"
     if [ "${ryuk_in_maven}" != "true" ]; then
       echo "OFFENDER WF-REAPER-SCOPE: ${wf_path} test-backend maven step does not set TESTCONTAINERS_RYUK_DISABLED: true in its own env (D-05 — ryuk is a measured CI failure point and runners are ephemeral, so there is nothing to reap)"
+      offenders=$((offenders + 1))
+    fi
+
+    # WF-ENV-CLOSED (84-15 / D-09) — PROPERTY: the maven step's env key set must equal EXACTLY the
+    # two keys the gate needs (the Spring profile and the reaper disable, both already pinned by
+    # WF-PROFILE and WF-REAPER-SCOPE above). Compared as a SCALAR in bash — the node's keys sorted
+    # and joined into one string — never as a yq sequence: MEASURED on mikefarah yq v4.53.6, the
+    # equality operator does not deep-compare sequences (two byte-identical arrays compare false),
+    # so a direct sequence == here would red this rule on the unmutated tree. This is an allow-set,
+    # not a deny-list: it names no key, so there is no key name a reviewer can pick that this rule
+    # has not already covered — the exact route the round-4 checker reproduced against the
+    # predecessor's key-name ban. It also removes the false RED on a legitimate heap tune (WR-06):
+    # a heap setting still reds, but as what it actually is — an unreviewed env change on the step
+    # that runs the deploy gate — rather than misdescribed as a test-skipping flag.
+    local env_keys_sorted expected_env_keys_sorted
+    env_keys_sorted="$(yq '.env // {} | keys | sort | join(",")' <<< "${maven_step}")"
+    expected_env_keys_sorted="SPRING_PROFILES_ACTIVE,TESTCONTAINERS_RYUK_DISABLED"
+    if [ "${env_keys_sorted}" != "${expected_env_keys_sorted}" ]; then
+      echo "OFFENDER WF-ENV-CLOSED: ${wf_path} test-backend maven step's env key set is [${env_keys_sorted:-<empty>}], not exactly [${expected_env_keys_sorted}] — adding an env key here is a deliberate change to what the deploy gate runs; add the key to this rule's allowed set in the same commit as a healthy corpus id proving it benign"
       offenders=$((offenders + 1))
     fi
 
@@ -559,22 +590,103 @@ workflow_gate_offenders() {
     offenders=$((offenders + 1))
   fi
 
+  # WF-ENV-CASCADE-CLOSED (84-15 / D-09) — PROPERTY, and its scope is stated in this comment
+  # rather than left to the reader. GitHub Actions cascades a workflow-level env into every job and
+  # a job-level env into every step of that job, so a variable declared at either level reaches the
+  # maven step while WF-ENV-CLOSED above — scoped to the step's own env node — never sees it. Parts
+  # 1 and 2 below generalise the WF-REAPER-SCOPE structure immediately above from one key name
+  # (TESTCONTAINERS_RYUK_DISABLED) to every key: the test-backend job's own env node and the
+  # workflow's top-level env node, read as two DISTINCT parsed nodes, must each carry no keys at
+  # all. An empty allowed set makes every key an offender, so there is no key name a reviewer can
+  # pick that this rule has not already covered.
+  #
+  # SCOPE, stated rather than assumed: the two nodes above are the cascade nodes that apply WHILE
+  # THE JOB RUNS DIRECTLY ON THE RUNNER. That condition is not assumed — part 3 asserts it. A job
+  # can declare a `container`, and both `container.env` (a third cascade node neither part 1 nor
+  # part 2 names) and the image's OWN BAKED-IN ENV (which is not in this workflow document at all)
+  # reach every step in that container while both env nodes above stay empty. This comment
+  # deliberately does NOT claim the two env nodes are the complete set of places a variable can be
+  # declared and still reach the step — `container.env` is a real, documented, static fourth
+  # location that falsifies that claim, which an earlier draft of this plan made and which this
+  # criterion exists to keep from recurring. Part 3 therefore requires the test-backend job to
+  # declare no `container` node AT ALL — keyed off the node's mere presence, not off
+  # `container.env`, so the string form (`container: image:tag`, which carries no env node but can
+  # still ship env baked into the image) is caught too. The remainder — a container image's own
+  # baked-in ENV, invisible to any rule over this parsed document — is a named residual, carried
+  # forward into 84-17's residuals list, not claimed as closed here.
+  local job_env_keys wf_env_keys
+  job_env_keys="$(yq '.jobs."test-backend".env // {} | keys | join(",")' <<< "${doc}")"
+  if [ -n "${job_env_keys}" ]; then
+    echo "OFFENDER WF-ENV-CASCADE-CLOSED: ${wf_path} test-backend JOB-level env carries key(s) that cascade into every step of this job, including the maven step, without appearing in the maven step's own (closed) env node: ${job_env_keys} — a variable at this level reaches the step that runs the deploy gate; add it to this rule's allowed set for the job level in the same commit as a healthy corpus id proving it benign, and never widen the set to silence a red run"
+    offenders=$((offenders + 1))
+  fi
+  wf_env_keys="$(yq '.env // {} | keys | join(",")' <<< "${doc}")"
+  if [ -n "${wf_env_keys}" ]; then
+    echo "OFFENDER WF-ENV-CASCADE-CLOSED: ${wf_path} WORKFLOW-level env carries key(s) that cascade into every job and step in the file, including the maven step, without appearing in the maven step's own (closed) env node: ${wf_env_keys} — add it to this rule's allowed set for the workflow level in the same commit as a healthy corpus id proving it benign, and never widen the set to silence a red run"
+    offenders=$((offenders + 1))
+  fi
+  if yq -e '.jobs."test-backend" | has("container")' <<< "${doc}" >/dev/null 2>&1; then
+    # container_repr is a single scalar for the offender line regardless of container SHAPE: the
+    # map form's .image key, or (via //) the string form's own bare value — never the full node,
+    # whose map form would otherwise print as multi-line JSON and break this suite's one-line-per-
+    # offender convention.
+    local container_repr
+    container_repr="$(yq '.jobs."test-backend".container.image // (.jobs."test-backend".container | tostring)' <<< "${doc}" 2>/dev/null || true)"
+    echo "OFFENDER WF-ENV-CASCADE-CLOSED: ${wf_path} test-backend job declares a container node (image: ${container_repr}) — container.env and the image's own baked-in ENV both reach every step, including the maven step, by a route neither this rule's two env nodes nor WF-ENV-CLOSED name; containerising this job is a legitimate but deliberate change that swaps the environment the deploy gate runs in for one this suite cannot read — close this route by keeping the job on the runner, or by extending this rule to read container.env as a fourth closed node and recording the image-ENV remainder as a residual, never by deleting this check to silence a red run"
+    offenders=$((offenders + 1))
+  fi
+
+  # WF-ENV-INJECTION (84-15 / D-09) — deliberately NOT a property, and labelled honestly: a step
+  # earlier in the test-backend job can write a variable into the job's environment file
+  # ($GITHUB_ENV), and every later step — including the maven step — then sees it, with nothing in
+  # the step's env node, the job's env node, or the workflow's env node to show for it. This rule
+  # catches the route that IS visible in the parsed document: any step in the job whose run scalar
+  # references $GITHUB_ENV. Its boundary, carried into 84-17's residuals list rather than left only
+  # here: a third-party ACTION can export a variable through the same mechanism from inside the
+  # action, where nothing in this workflow document names it at all — no rule over the parsed
+  # document can close that remainder, so this arm closes the visible route and states the one it
+  # does not.
+  local env_injection_names
+  env_injection_names="$(yq '[.[] | select(has("run")) | select(.run | test("GITHUB_ENV")) | .name] | join(",")' <<< "${steps_json}" 2>/dev/null || true)"
+  if [ -n "${env_injection_names}" ]; then
+    echo "OFFENDER WF-ENV-INJECTION: ${wf_path} step(s) write into the job's environment file (\$GITHUB_ENV), which every later step (including the maven step) then sees with nothing in any env node to show for it — a partial rule, since a third-party action can export the same way with nothing in this document naming it (84-17 residual): ${env_injection_names}"
+    offenders=$((offenders + 1))
+  fi
+
   if [ "${cls_found}" -eq 1 ]; then
     local cls_run cls_if
     cls_run="$(yq '.run // ""' <<< "${cls_step}")"
     cls_if="$(yq '.if // ""' <<< "${cls_step}")"
 
-    # WF-CLASSIFIER-PATH: the classifier's own run: scalar invokes it by exact repo path.
-    if ! grep -qF 'scripts/ci-classify-backend-failure.sh' <<< "${cls_run}"; then
-      echo "OFFENDER WF-CLASSIFIER-PATH: ${wf_path} classifier step's run: scalar does not invoke scripts/ci-classify-backend-failure.sh"
+    # WF-CLASSIFIER-PATH (84-15 / WR-01) — PROPERTY: the classifier's own run: scalar, trimmed at
+    # both ends, must equal CLASSIFIER_RUN_LINE EXACTLY, not merely contain it. The predecessor's
+    # containment test passed on a superstring — a disabled-suffix path or a mention of the path
+    # inside an echo both satisfy `grep -qF`, so the suite certified invocation by exact path while
+    # checking something weaker. Pinning the whole value means a superstring, a prefix, or a suffix
+    # are all differences rather than cases to enumerate. The one honest limit: a legitimate change
+    # to this invocation reds the guard until the pinned literal is updated — intended, since this
+    # value decides whether a failed build's diagnosis is trustworthy.
+    local cls_run_trimmed
+    cls_run_trimmed="$(sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//' <<< "${cls_run}")"
+    if [ "${cls_run_trimmed}" != "${CLASSIFIER_RUN_LINE}" ]; then
+      echo "OFFENDER WF-CLASSIFIER-PATH: ${wf_path} classifier step's run: scalar does not equal exactly the pinned invocation — a superstring, a disabled-suffix path, or a mention inside an echo would all previously satisfy a mere containment test"
       offenders=$((offenders + 1))
     fi
 
-    # WF-CLASSIFIER-GUARD (WR-02): the guard must be read from the CLASSIFIER STEP'S OWN if key —
-    # asserting it anywhere in the job (the predecessor's defect) lets a sibling step's guard
-    # satisfy it.
-    if ! grep -qE 'failure\(\)' <<< "${cls_if}"; then
-      echo "OFFENDER WF-CLASSIFIER-GUARD: ${wf_path} classifier step's own if: key does not guard on failure() — an unguarded classifier runs on every green build, and the suite would certify a property it no longer checks"
+    # WF-CLASSIFIER-GUARD (84-15 / WR-02) — PROPERTY: the guard, read from the CLASSIFIER STEP'S
+    # OWN if key (asserting it anywhere in the job was the predecessor's original defect, letting a
+    # sibling step's guard satisfy it), trimmed at both ends, must equal CLASSIFIER_GUARD EXACTLY.
+    # The predecessor's containment test matched any expression containing a failure() call,
+    # including its own negation, which satisfied the rule while running the classifier only on
+    # green builds — the precise inverse of the rule's stated intent, and the previous round's
+    # finding on this same rule reopened: the earlier fix corrected the rule's SCOPE (this step's
+    # own key, not any step's) and left its SATISFIABILITY untouched. Pinning the whole value means
+    # a negation, a prefix, or a superset expression are all differences rather than cases to
+    # enumerate.
+    local cls_if_trimmed
+    cls_if_trimmed="$(sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//' <<< "${cls_if}")"
+    if [ "${cls_if_trimmed}" != "${CLASSIFIER_GUARD}" ]; then
+      echo "OFFENDER WF-CLASSIFIER-GUARD: ${wf_path} classifier step's own if: key does not equal exactly the pinned guard — an unguarded, negated, or widened classifier can run on every build (including green ones) or never at all, and the suite would certify a property it no longer checks"
       offenders=$((offenders + 1))
     fi
 

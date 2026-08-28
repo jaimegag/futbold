@@ -252,6 +252,55 @@ pom_binding_offenders() {
     echo "OFFENDER pom-node-not-found: no maven-failsafe-plugin element could be located to evaluate its goals, configuration, or version against"
     offenders=$((offenders + 1))
   else
+    # POM-PLUGIN-KEYSET / POM-CONFIG-KEYSET / POM-EXEC-KEYSET / POM-EXECUTION-KEYSET (84-16 / D-09)
+    # — CLOSED KEY SETS at all three levels of the parsed Failsafe element: the plugin element
+    # itself, its <configuration> node, and its single <execution>. Each is an ALLOW-SET, not a
+    # forbidden-key list: D-09's whole point is that a deny-list is an enumeration the next round
+    # finds the omission in, while an allow-set makes every key nobody has named an offender by
+    # construction. The live values below were confirmed during planning to be exactly what
+    # backend/pom.xml carries today (plugin: groupId/artifactId/configuration/executions;
+    # configuration: failIfNoTests/classesDirectory; executions: execution; execution:
+    # goals/id) — if any of these reds on an unmutated tree, that is a planning error, not a pom
+    # defect, and must be reported rather than "fixed" by editing the pom to match the guard.
+    #
+    # Every comparison below is reduced to a SCALAR (keys sorted, then joined into one string,
+    # compared as a bash string) before comparing, never a yq sequence ==: MEASURED on mikefarah
+    # yq v4.53.6, the equality operator does not deep-compare sequences — two byte-identical
+    # arrays compare false — so a direct sequence comparison here would red all four rules on an
+    # untouched pom. This is the same scalar-reduction discipline WF-ENV-CLOSED (84-15) already
+    # established for the identical yq defect on the workflow side.
+    local plugin_keys_sorted expected_plugin_keys_sorted
+    plugin_keys_sorted="$(yq 'keys | sort | join(",")' <<< "${fs_node}")"
+    expected_plugin_keys_sorted="artifactId,configuration,executions,groupId"
+    if [ "${plugin_keys_sorted}" != "${expected_plugin_keys_sorted}" ]; then
+      echo "OFFENDER POM-PLUGIN-KEYSET: the parsed Failsafe <plugin> element's key set is [${plugin_keys_sorted:-<empty>}], not exactly [${expected_plugin_keys_sorted}] — a new key on this element (e.g. a local <version>) is a deliberate change to what the deploy gate runs; add it to this rule's allowed set in the same commit as a healthy corpus id proving it benign"
+      offenders=$((offenders + 1))
+    fi
+
+    local config_keys_sorted expected_config_keys_sorted
+    config_keys_sorted="$(yq '.configuration // {} | keys | sort | join(",")' <<< "${fs_node}")"
+    expected_config_keys_sorted="classesDirectory,failIfNoTests"
+    if [ "${config_keys_sorted}" != "${expected_config_keys_sorted}" ]; then
+      echo "OFFENDER POM-CONFIG-KEYSET: the parsed Failsafe <configuration> node's key set is [${config_keys_sorted:-<empty>}], not exactly [${expected_config_keys_sorted}] — this is the rule that closes both 84-REVIEW-GAPS2.md reproductions (a skip knob and an ignore-test-failures knob are each just a key outside this set, as is every skip spelling and every knob nobody has thought of); add a legitimate new parameter to this rule's allowed set in the same commit as a healthy corpus id proving it benign"
+      offenders=$((offenders + 1))
+    fi
+
+    local execs_keys_sorted expected_execs_keys_sorted
+    execs_keys_sorted="$(yq '.executions // {} | keys | sort | join(",")' <<< "${fs_node}")"
+    expected_execs_keys_sorted="execution"
+    if [ "${execs_keys_sorted}" != "${expected_execs_keys_sorted}" ]; then
+      echo "OFFENDER POM-EXEC-KEYSET: the parsed Failsafe <executions> node's key set is [${execs_keys_sorted:-<empty>}], not exactly [${expected_execs_keys_sorted}] — a key here other than the single execution is a deliberate change to what the deploy gate runs; add it to this rule's allowed set in the same commit as a healthy corpus id proving it benign"
+      offenders=$((offenders + 1))
+    fi
+
+    local execution_keys_sorted expected_execution_keys_sorted
+    execution_keys_sorted="$(yq '.executions.execution // {} | keys | sort | join(",")' <<< "${fs_node}")"
+    expected_execution_keys_sorted="goals,id"
+    if [ "${execution_keys_sorted}" != "${expected_execution_keys_sorted}" ]; then
+      echo "OFFENDER POM-EXECUTION-KEYSET: the parsed Failsafe <execution>'s key set is [${execution_keys_sorted:-<empty>}], not exactly [${expected_execution_keys_sorted}] — this is the rule that subsumes POM-EXEC-CONFIG below (an execution-level <configuration> is simply a key outside this set); add a legitimate new parameter to this rule's allowed set in the same commit as a healthy corpus id proving it benign"
+      offenders=$((offenders + 1))
+    fi
+
     local goals
     goals="$(yq '[.executions.execution.goals.goal] | flatten' <<< "${fs_node}")"
 
@@ -283,6 +332,12 @@ pom_binding_offenders() {
     # POM-LOCAL-VERSION: version absence is scoped to the Failsafe element AS A PARSED SUBTREE,
     # so the pom's other <version> elements are structurally out of reach rather than merely
     # un-matched (closes IN-01 — see the function-level comment above).
+    #
+    # SUBSUMED by POM-PLUGIN-KEYSET above (84-16) — a local <version> is simply a key outside that
+    # closed set — but KEPT for diagnosis, never for coverage: a version pin re-introduced here has
+    # a specific, expensive consequence (splitting from the parent's pluginManagement pin, letting
+    # this pom's Failsafe drift from the version every other module gets) worth naming by its own
+    # offender code rather than folding into POM-PLUGIN-KEYSET's generic "unexpected key" message.
     if yq -e 'has("version")' <<< "${fs_node}" >/dev/null 2>&1; then
       echo "OFFENDER POM-LOCAL-VERSION: a local <version> exists inside the parsed Failsafe element — the parent's pluginManagement pin must stay the only source"
       offenders=$((offenders + 1))
@@ -293,6 +348,11 @@ pom_binding_offenders() {
     # key-presence test the way it hid from a fixed-string count. The plugin-level configuration
     # above (failIfNoTests, classesDirectory) is expected and legal; only an execution-level
     # <configuration> breaks Surefire's config-checksum dedup and doubles the seven-container run.
+    #
+    # SUBSUMED by POM-EXECUTION-KEYSET above (84-16) — an execution-level <configuration> is simply
+    # a key outside that closed set — but KEPT for diagnosis, never for coverage: it names the
+    # specific, expensive consequence (the seven-container Testcontainers suite running TWICE) by
+    # its own offender code rather than folding into POM-EXECUTION-KEYSET's generic message.
     if yq -e '.executions.execution | has("configuration")' <<< "${fs_node}" >/dev/null 2>&1; then
       echo "OFFENDER POM-EXEC-CONFIG: an execution-level <configuration> exists inside the Failsafe element — this breaks Surefire's config-checksum dedup and runs the full seven-container Testcontainers suite twice (~+140s on CI, doubled D-05/D-06 flakiness exposure)"
       offenders=$((offenders + 1))

@@ -17,15 +17,15 @@ REQ-IDs continue existing category numbering (TEST from 06, OPS from 16, RUN fro
 
 ### Test Gate Integrity
 
-- [ ] **TEST-07**: `mvn verify` executes the seven `*IT.java` Testcontainers classes, and CI fails
+- [x] **TEST-07**: `mvn verify` executes the seven `*IT.java` Testcontainers classes, and CI fails
       when any of them fails — so the integration layer gates a deploy instead of silently not
       running. Failsafe is bound in `backend/pom.xml`.
 
-- [ ] **TEST-08**: A `verify` run that executes **zero** ITs fails loudly rather than reporting
+- [x] **TEST-08**: A `verify` run that executes **zero** ITs fails loudly rather than reporting
       success — the non-vacuity guard, so this defect cannot silently return. Same discipline as
       `ci-wiring.test.sh`'s `SUITE_COUNT >= 1` and `doc-links.test.sh`'s path floor.
 
-- [ ] **TEST-09**: Every one of the seven ITs is either green in CI or explicitly `@Disabled` with
+- [x] **TEST-09**: Every one of the seven ITs is either green in CI or explicitly `@Disabled` with
       a todo naming why — no IT is left in an unknown state. Quarantine is permitted so the phase
       lands bounded; silence is not.
 
@@ -133,9 +133,9 @@ Populated during roadmap creation.
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| TEST-07 | Phase 84 | Gaps Found |
-| TEST-08 | Phase 84 | Gaps Found |
-| TEST-09 | Phase 84 | Gaps Found |
+| TEST-07 | Phase 84 | Complete |
+| TEST-08 | Phase 84 | Complete |
+| TEST-09 | Phase 84 | Complete |
 | TEST-10 | Phase 85 | Already satisfied (standing criterion) |
 | TEST-11 | Phase 85 | Already satisfied (standing criterion) |
 | TEST-12 | Phase 85 | Pending |

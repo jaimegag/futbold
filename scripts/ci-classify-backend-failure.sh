@@ -85,17 +85,28 @@ readonly INFRA_PATTERN='ContainerLaunchException|Could not start container|Conta
 # production. A cascaded error count is not assertion evidence; only a non-zero Failures count is.
 # See 84-REVIEW.md § WR-02 for the reproduction.
 #
-# `at com\.futbold\.` was ADDED here (WR-05, 84-12). A test that fails by THROWING (an unexpected
-# NullPointerException, a ResponseStatusException, ...) produces `Failures: 0, Errors: 1` and none
-# of the tokens above -- it matched neither family and fell through to UNKNOWN, whose prose then
-# named three causes that excluded the real one. The fix is a stack-FRAME anchor, not a class-name
-# mention: a line that is literally an "at com.futbold...(" frame can only appear once the test's
-# own method (or the code it calls) is executing, which requires Testcontainers/Failsafe setup to
-# have already succeeded. A container-startup failure's stack trace never contains one, because the
-# exception is thrown from inside `TestcontainersExtension`/`GenericContainer` before any project
-# code runs at all -- verified against a real, independently-captured infrastructure failure
-# (the same ContainerFetchException capture used for INFRA_PATTERN above): zero `at com\.futbold\.`
-# frames anywhere in it, despite the log mentioning the `com.futbold...IT` CLASS NAME four times on
+# `^[[:space:]]*at com\.futbold\.` was ADDED here (WR-05, 84-12; tightened to a real per-line
+# leading-whitespace anchor at 84-REVIEW round 4 IN-01). A test that fails by THROWING (an
+# unexpected NullPointerException, a ResponseStatusException, ...) produces `Failures: 0, Errors: 1`
+# and none of the tokens above -- it matched neither family and fell through to UNKNOWN, whose prose
+# then named three causes that excluded the real one. The fix is a genuine per-line stack-FRAME
+# anchor, not a class-name mention: `^[[:space:]]*at com\.futbold\.` only matches a line that STARTS
+# (after optional leading whitespace, matching the real `\tat ...` indentation Java stack traces use)
+# with `at com.futbold.` -- i.e. an actual frame -- which can only appear once the test's own method
+# (or the code it calls) is executing, requiring Testcontainers/Failsafe setup to have already
+# succeeded. (Before this tightening the pattern was the bare substring `at com\.futbold\.` with no
+# position requirement, which happened to still classify every case in this repo correctly because
+# no captured log here contains that substring outside a real leading-whitespace frame line -- but
+# it would also have matched a prose line merely mentioning "at com.futbold." for unrelated reasons,
+# which the header comment's "stack-FRAME anchor" wording claimed was impossible. Re-verified against
+# fixture 10's real captured frame line (`\tat com.futbold.tournament.V13BackfillMigrationIT...`)
+# by re-running `ci-classify-backend-failure.test.sh` end to end after the tightening: unchanged
+# `23 passed, 0 failed`.) A container-startup failure's stack trace never contains a `com.futbold`
+# frame at all, because the exception is thrown from inside `TestcontainersExtension`/
+# `GenericContainer` before any project code runs -- verified against a real, independently-captured
+# infrastructure failure (the same
+# ContainerFetchException capture used for INFRA_PATTERN above): zero `at com\.futbold\.` frames
+# anywhere in it, despite the log mentioning the `com.futbold...IT` CLASS NAME four times on
 # non-stack-frame lines. Matching on the class-name mention alone (the review's first suggested
 # alternative, `<<< ERROR!.*com\.futbold`) was considered and rejected: Failsafe's own per-method
 # line for a genuine infrastructure failure is `[ERROR] com.futbold....IT -- Time elapsed: N s <<<
@@ -104,7 +115,7 @@ readonly INFRA_PATTERN='ContainerLaunchException|Could not start container|Conta
 # capture's line layout, not by construction. The stack-frame anchor is the only one of the two
 # proven, in both directions, against real captures. See 84-REVIEW-GAPS.md § WR-05 and
 # 84-12-SUMMARY.md for both reproductions.
-readonly ASSERT_PATTERN='Tests run:.*Failures: [1-9]|AssertionError|org\.opentest4j|ComparisonFailure|expected:.*but was:|at com\.futbold\.'
+readonly ASSERT_PATTERN='Tests run:.*Failures: [1-9]|AssertionError|org\.opentest4j|ComparisonFailure|expected:.*but was:|^[[:space:]]*at com\.futbold\.'
 
 INFRA_HITS="$(grep -cE "${INFRA_PATTERN}" "${LOG_PATH}" || true)"
 ASSERT_HITS="$(grep -cE "${ASSERT_PATTERN}" "${LOG_PATH}" || true)"

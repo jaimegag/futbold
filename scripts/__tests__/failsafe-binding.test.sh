@@ -1964,6 +1964,11 @@ bypass_subject() {
   case "$1" in
     pom-*) echo pom ;;
     wf-*) echo wf ;;
+    # WR-01 (84-REVIEW.md round 4): no default branch here meant a mistyped/misnamed corpus id
+    # silently resolved to an empty subject, and the consuming loop's own case-statement then left
+    # BSRC/BEXT holding whatever the PREVIOUS iteration set — mutating and testing the wrong file
+    # under the new id's name instead of failing loudly. Fail loudly instead.
+    *) echo "FATAL: bypass_subject — id '$1' matches neither pom-* nor wf-*" >&2; exit 2 ;;
   esac
 }
 healthy_subject() {
@@ -1976,6 +1981,8 @@ healthy_subject() {
     healthy-baseline) echo baseline ;;
     healthy-pom-*) echo pom ;;
     healthy-wf-*) echo wf ;;
+    # WR-01: same "fail loudly on a malformed corpus entry" discipline as bypass_subject() above.
+    *) echo "FATAL: healthy_subject — id '$1' matches none of healthy-baseline, healthy-pom-*, healthy-wf-*" >&2; exit 2 ;;
   esac
 }
 
@@ -1999,9 +2006,16 @@ fi
 BYPASS_LEAKED=()
 BYPASS_INERT=()
 for BID in "${BYPASS_CORPUS[@]}"; do
-  case "$(bypass_subject "${BID}")" in
+  # WR-01 (84-REVIEW.md round 4): the subject is captured as its OWN simple command (not inlined
+  # as `case "$(bypass_subject ...)" in`) so `set -e` actually catches a non-zero exit from
+  # bypass_subject() — bash does not propagate errexit through a command substitution used as a
+  # case/if word, only through a standalone assignment. A defensive `*)` below is belt-and-braces
+  # in case that ever changes, so a malformed id can never silently reuse the previous BSRC/BEXT.
+  BSUBJ="$(bypass_subject "${BID}")"
+  case "${BSUBJ}" in
     pom) BSRC="${POM}"; BEXT="xml" ;;
     wf) BSRC="${CI_RAILWAY}"; BEXT="yml" ;;
+    *) echo "FATAL: [corpus] BYPASS_CORPUS id '${BID}' resolved to unrecognized subject '${BSUBJ}'" >&2; exit 2 ;;
   esac
   BDST="${CORPUS_FIXTURE_DIR}/bypass-${BID}.${BEXT}"
   apply_bypass_mutation "${BID}" "${BSRC}" "${BDST}"
@@ -2043,7 +2057,11 @@ fi
 HEALTHY_REDDENED=()
 HEALTHY_INERT=()
 for HID in "${HEALTHY_CORPUS[@]}"; do
-  case "$(healthy_subject "${HID}")" in
+  # WR-01 (84-REVIEW.md round 4): captured as its own simple command, same reasoning as the
+  # BYPASS_CORPUS loop above — this is what lets `set -e` actually catch a non-zero exit from
+  # healthy_subject() instead of silently continuing with an empty subject.
+  HSUBJ="$(healthy_subject "${HID}")"
+  case "${HSUBJ}" in
     pom)
       HDST="${CORPUS_FIXTURE_DIR}/healthy-${HID}.xml"
       apply_healthy_mutation "${HID}" "${POM}" "${HDST}"
@@ -2080,6 +2098,7 @@ for HID in "${HEALTHY_CORPUS[@]}"; do
       HCOUNT2="$(sed -n 's/^SUMMARY offenders=\([0-9]*\)/\1/p' <<< "${HOUT2}")"
       HCOUNT=$((HCOUNT1 + HCOUNT2))
       ;;
+    *) echo "FATAL: [corpus] HEALTHY_CORPUS id '${HID}' resolved to unrecognized subject '${HSUBJ}'" >&2; exit 2 ;;
   esac
   if ! [ "${HCOUNT:-0}" -eq 0 ] 2>/dev/null; then
     HEALTHY_REDDENED+=("${HID}")

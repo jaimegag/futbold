@@ -2254,7 +2254,8 @@ assert_eq "[self] D-08: no text-matching utility (grep/awk/sed) reaches a VERDIC
 echo
 
 print_results
-if [ "${FAIL_COUNT}" -gt 0 ]; then
+verify_own_assertion_count "failsafe-binding.test.sh"
+if [ "${FAIL_COUNT}" -gt 0 ] || [ "${SELF_CHECK_FAILED}" -ne 0 ]; then
   echo
   echo "The Failsafe binding is what makes the seven Testcontainers ITs gate a deploy."
   echo "A failure here means that gate is weakened or gone — see"

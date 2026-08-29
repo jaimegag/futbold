@@ -270,7 +270,8 @@ assert_eq "[f10] exits 0" "0" "${RC}"
 echo
 
 print_results
-if [ "${FAIL_COUNT}" -gt 0 ]; then
+verify_own_assertion_count "ci-classify-backend-failure.test.sh"
+if [ "${FAIL_COUNT}" -gt 0 ] || [ "${SELF_CHECK_FAILED}" -ne 0 ]; then
   echo
   echo "The classifier is what tells a reader of a red backend build whether to re-run (D-04"
   echo "infrastructure) or to fix a test. A failure here means that verdict cannot be trusted."

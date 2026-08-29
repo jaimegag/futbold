@@ -218,7 +218,8 @@ fi
 echo
 
 print_results
-if [[ "${FAIL_COUNT}" -gt 0 ]]; then
+verify_own_assertion_count "doc-links.test.sh"
+if [[ "${FAIL_COUNT}" -gt 0 || "${SELF_CHECK_FAILED}" -ne 0 ]]; then
   echo
   echo "A dead path in a live doc means a reader following it hits 'No such file'."
   echo "Most common cause: a milestone close moved .planning/phases/NN-* into"

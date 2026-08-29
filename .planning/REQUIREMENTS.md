@@ -29,11 +29,13 @@ REQ-IDs continue existing category numbering (TEST from 06, OPS from 16, RUN fro
       a todo naming why — no IT is left in an unknown state. Quarantine is permitted so the phase
       lands bounded; silence is not.
 
-- [ ] **TEST-10**: Every `*.test.sh` on disk is invoked by both workflows, with no orphans — the
-      gap recorded in the 2026-08-02 todo, closed and guarded.
+- [x] **TEST-10**: Every `*.test.sh` on disk is invoked by both workflows, with no orphans — the
+      gap recorded in the 2026-08-02 todo, closed and guarded. Adversarially proven in 85-05: a
+      present-but-unwired probe suite drove `[D-07(1)]`/`[D-11]` to FAIL by name.
 
-- [ ] **TEST-11**: Every test suite that must be executable carries the exec bit, enforced rather
-      than asserted once — closing the 2026-08-08 todo.
+- [x] **TEST-11**: Every test suite that must be executable carries the exec bit, enforced rather
+      than asserted once — closing the 2026-08-08 todo. Adversarially proven in 85-05: a stripped
+      exec bit drove `[D-07(2)]` to FAIL by name.
 
 - [ ] **TEST-12**: `ci-wiring.test.sh`'s assertion count is checked against its **real runtime
       count**, not only against the README's quoted figure (V-80-R1). The current check compares
@@ -89,7 +91,9 @@ run as ceremony over already-guarded code; the two stale todos were closed as a 
 **Also already satisfied, but still mapped to a phase:** TEST-10 (all 10 suites wired into both
 workflows) and TEST-11 (all 10 carry the exec bit) are enforced today by `ci-wiring.test.sh`'s
 `[D-07]` block. They stay attached to Phase 85 as standing criteria; that phase's genuine new work
-is TEST-12.
+is TEST-12. **Re-verified adversarially, not just observationally, in 85-05** (see
+`.planning/phases/85-ci-wiring-integrity/85-05-SUMMARY.md`): a mutation, not just a green run,
+now proves each check fails when it should.
 
 ---
 
@@ -136,8 +140,8 @@ Populated during roadmap creation.
 | TEST-07 | Phase 84 | Complete |
 | TEST-08 | Phase 84 | Complete |
 | TEST-09 | Phase 84 | Complete |
-| TEST-10 | Phase 85 | Already satisfied (standing criterion) |
-| TEST-11 | Phase 85 | Already satisfied (standing criterion) |
+| TEST-10 | Phase 85 | Complete (adversarially proven, 85-05) |
+| TEST-11 | Phase 85 | Complete (adversarially proven, 85-05) |
 | TEST-12 | Phase 85 | Pending |
 | OPS-17 | Phase 86 | Pending |
 | OPS-18 | Phase 86 | Pending |

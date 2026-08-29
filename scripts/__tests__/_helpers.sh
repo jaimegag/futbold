@@ -21,6 +21,10 @@
 
 PASS_COUNT=0
 FAIL_COUNT=0
+# Per D-02, the self-count check (verify_own_assertion_count, below) owns this flag
+# instead of touching the two counters above — so no arithmetic offset exists to get
+# wrong when a suite's own assertion count changes.
+SELF_CHECK_FAILED=0
 
 assert_eq() {
   local label="$1" expected="$2" actual="$3"
@@ -138,6 +142,66 @@ assert_field_equals() {
   local actual
   actual="$(psql "${db_url}" -t -A -c "${query}" 2>/dev/null || echo "<psql-error>")"
   assert_eq "${label}" "${expected}" "${actual}"
+}
+
+# readme_assertion_count_for <suite-filename> [readme-path] — extracts the
+# "**N assertions.**" figure from that suite's own "### `<suite>`" subsection in
+# README.md. Two non-obvious behaviours, both load-bearing: (1) it scopes to exactly
+# one "### `<suite>`" subsection, stopping at the next "### " heading, so it can never
+# read a neighboring suite's figure; (2) it joins the section onto one line
+# (tr newline->space) before matching, because this README routinely wraps "**13" and
+# "assertions.**" across two source lines (e.g. csv-cleanup.test.sh) — a line-scoped
+# grep would silently find nothing for those suites. readme-path defaults to
+# "${SCRIPT_DIR}/README.md" since every suite defines SCRIPT_DIR identically.
+readme_assertion_count_for() {
+  local suite_filename="$1"
+  local readme_path="${2:-${SCRIPT_DIR}/README.md}"
+  awk -v heading="### \`${suite_filename}\`" '
+    $0 == heading { flag=1; next }
+    /^### / { if (flag) exit }
+    flag { print }
+  ' "${readme_path}" | tr '\n' ' ' | grep -oE '\*\*[0-9]+ assertions\.\*\*' | grep -oE '[0-9]+'
+}
+
+# verify_own_assertion_count <suite-filename> [readme-path] — D-01/D-02 self-count
+# check. Derived entirely from this run's live PASS_COUNT + FAIL_COUNT compared
+# in-process against the README figure for <suite-filename> — no child process, no
+# sentinel env var, no recursion guard. It never assigns PASS_COUNT/FAIL_COUNT: on
+# drift it sets SELF_CHECK_FAILED=1, which the caller folds into its own existing
+# `if [[ "${FAIL_COUNT}" -gt 0 ]]` exit branch. Always returns 0 so a `set -e` suite
+# is never aborted by the check itself.
+verify_own_assertion_count() {
+  local suite_filename="$1"
+  local readme_path="${2:-${SCRIPT_DIR}/README.md}"
+  local observed_total=$((PASS_COUNT + FAIL_COUNT))
+  local readme_count
+  # The pipeline inside readme_assertion_count_for exits non-zero when no figure is
+  # found (no match reaches the final grep -oE). Absorb that here — under this
+  # sourcing suite's `set -euo pipefail`, an unguarded failure would abort the suite
+  # instead of letting this check fail closed on its own terms.
+  readme_count="$(readme_assertion_count_for "${suite_filename}" "${readme_path}")" || true
+
+  if [[ ! "${readme_count}" =~ ^[0-9]+$ ]]; then
+    # Empty (no figure found) and multi-line (two figures found in one subsection)
+    # both fail this guard — neither is a value that can be compared safely.
+    echo "  SELF-COUNT DRIFT: ${suite_filename} — no valid assertion figure found in README (got: $(printf '%q' "${readme_count}"))"
+    SELF_CHECK_FAILED=1
+    return 0
+  fi
+
+  if [[ "${observed_total}" -eq 0 ]]; then
+    echo "  SELF-COUNT DRIFT: ${suite_filename} — 0 assertions executed, cannot confirm a count"
+    SELF_CHECK_FAILED=1
+    return 0
+  fi
+
+  if [[ "${observed_total}" -eq "${readme_count}" ]]; then
+    echo "  self-count OK: ${suite_filename} — ${observed_total} == README"
+  else
+    echo "  SELF-COUNT DRIFT: ${suite_filename} — observed ${observed_total}, README says ${readme_count}"
+    SELF_CHECK_FAILED=1
+  fi
+  return 0
 }
 
 # print_results echoes the standard "Results: N passed, M failed" footer

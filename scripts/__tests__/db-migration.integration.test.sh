@@ -537,7 +537,8 @@ env LOCAL_DATABASE_URL="${SOURCE_URL}" bash "${SUBJECT_IMPORT_LOCAL}" "${DUMP_FI
 assert_nonzero_exit "[SC-2] db-import-local.sh with stdin from /dev/null exits non-zero (never hangs)" "${DEVNULL_RC}"
 
 print_results
-if [[ "${FAIL_COUNT}" -gt 0 ]]; then
+verify_own_assertion_count "db-migration.integration.test.sh"
+if [[ "${FAIL_COUNT}" -gt 0 || "${SELF_CHECK_FAILED}" -ne 0 ]]; then
   exit 1
 else
   exit 0

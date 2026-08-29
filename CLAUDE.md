@@ -223,6 +223,31 @@ original descriptive text (e.g. a "pending UAT + security verification" caveat) 
 `last_activity`. It also does not touch PROJECT.md — moving shipped requirements from Active to
 Validated is still manual.
 
+### GSD parses these planning tables — don't change their column sets
+
+`gsd-core/bin/lib/markdown-table.cjs` declares a `TABLE_SCHEMAS` registry and matches a table by its
+header **exactly: same names, same order, same length**. A header that matches nothing resolves to
+`null` and the operation over it fails. Four tables in this repo are covered:
+
+| Table | Required header |
+|-------|-----------------|
+| ROADMAP progress | `Phase \| Plans Complete \| Status \| Completed` |
+| REQUIREMENTS traceability | `Requirement \| Phase \| Status` |
+| STATE `### Quick Tasks Completed` | `# \| Description \| Date \| Commit \| Directory` (add `Status` before `Directory` only for `--validate`/`--full`) |
+| SECURITY threat register | `Threat ID \| Category \| Component \| Severity \| Disposition \| Mitigation \| Status` |
+
+Adding, renaming or reordering a column breaks the tooling over that table. This already happened
+once: quick task `260823-d7k` (commit `eb15dd4`, 2026-08-23) inserted an `After` column into the
+Quick Tasks table, which made `gsd-tools quick-tasks-append` — the write path behind `/gsd-quick` —
+exit 1 with `unrecognized Quick Tasks schema`, and made `/gsd-complete-milestone`'s table reset
+degrade to a `quick_tasks_table` warning that left the table uncleared. Restored 2026-08-29 by
+folding the column's content into `Description`.
+
+**Put extra context in the row text or a footnote, never in a new column.** Verify a table change
+with a real command against a `mktemp` copy before committing it — e.g.
+`node ~/.claude/gsd-core/bin/gsd-tools.cjs quick-tasks-append --task probe` from a scratch dir
+holding a copy of `.planning/STATE.md`.
+
 ### REQUIREMENTS.md's Status column is an enum — never write free text into it
 
 `.planning/REQUIREMENTS.md`'s traceability table (`| Requirement | Phase | Status |`) is parsed by

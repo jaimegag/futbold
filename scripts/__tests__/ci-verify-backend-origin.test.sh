@@ -274,9 +274,10 @@ assert_eq "[D-13] subject's resolution path contains no 2>/dev/null suppression"
 echo ""
 echo "==================================================="
 print_results
+verify_own_assertion_count "ci-verify-backend-origin.test.sh"
 echo ""
 
-if [[ "${FAIL_COUNT}" -gt 0 ]]; then
+if [[ "${FAIL_COUNT}" -gt 0 || "${SELF_CHECK_FAILED}" -ne 0 ]]; then
   exit 1
 else
   exit 0

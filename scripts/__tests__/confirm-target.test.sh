@@ -868,9 +868,10 @@ assert_not_contains "cloudsql: aborts before reaching the DESTRUCTIVE WARNING ba
 echo ""
 echo "==================================================="
 print_results
+verify_own_assertion_count "confirm-target.test.sh"
 echo ""
 
-if [[ "${FAIL_COUNT}" -gt 0 ]]; then
+if [[ "${FAIL_COUNT}" -gt 0 || "${SELF_CHECK_FAILED}" -ne 0 ]]; then
   exit 1
 else
   exit 0

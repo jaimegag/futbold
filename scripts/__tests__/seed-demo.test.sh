@@ -192,9 +192,10 @@ assert_eq "no README docs/images/*.png reference is broken (file missing on disk
 echo ""
 echo "==================================================="
 print_results
+verify_own_assertion_count "seed-demo.test.sh"
 echo ""
 
-if [[ "${FAIL_COUNT}" -gt 0 ]]; then
+if [[ "${FAIL_COUNT}" -gt 0 || "${SELF_CHECK_FAILED}" -ne 0 ]]; then
   exit 1
 else
   exit 0

@@ -244,9 +244,10 @@ assert_not_contains "D-03 (b): resolved Project ID line does not show the config
 echo ""
 echo "==================================================="
 print_results
+verify_own_assertion_count "deploy-cloudrun-resolution.test.sh"
 echo ""
 
-if [[ "${FAIL_COUNT}" -gt 0 ]]; then
+if [[ "${FAIL_COUNT}" -gt 0 || "${SELF_CHECK_FAILED}" -ne 0 ]]; then
   exit 1
 else
   exit 0

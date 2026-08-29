@@ -51,7 +51,7 @@ v4.1 and v4.2.
 
 ## v4.3 Roadmap Structure
 
-5 phases (84–88), continuing numbering from v4.2's Phase 83. `config.json` sets
+4 phases (84–87), continuing numbering from v4.2's Phase 83. `config.json` sets
 `granularity: "coarse"`, but the grouping below was scoped explicitly against the operator's hard
 constraints given at roadmap creation (2026-08-23), not derived by generic compression:
 
@@ -60,18 +60,31 @@ constraints given at roadmap creation (2026-08-23), not derived by generic compr
 | 84 — Failsafe Binding & IT Quarantine | TEST-07, TEST-08, TEST-09 | **Own phase, alone, by explicit hard constraint** — the source todo says do NOT fold into a feature phase; duration is genuinely unknown until the seven ITs first run together in CI. Runs first to surface that risk early. |
 | 85 — CI Wiring Integrity | TEST-10, TEST-11, TEST-12 | CI-wiring-adjacent, same files (`ci-wiring.test.sh`, both workflows) — grouped to avoid repeated churn. TEST-12 (V-80-R1) is the meaningful new work; TEST-10/TEST-11's underlying state was already true as of 2026-08-23 (all 10 on-disk suites wired + executable in both workflows) — this phase's job for those two is enforcement + closing the matching stale todos, not a fresh build. |
 | 86 — Deploy Path Consistency | OPS-17, OPS-18, RUN-06 | Deploy/script-path work, grouped together per sequencing guidance |
-| 87 — Backend Hygiene Regression Lock | TEST-13, TEST-14 | Both fixes already shipped in v4.2 (BACK-02, BACK-03) — verified 2026-08-23 (`grep -rn 'MockBean\|SpyBean' backend/src` = 0 hits; `Player.java` already carries both `@Builder.Default` annotations). This phase's real work is confirming no regression and closing the two matching pending todos that were never moved to `completed/`. |
-| 88 — Frontend Fixes | UX-11, UX-12, UX-13 | UI hint: yes — mandatory frontend gate (`lint && test && build`, `--no-file-parallelism`) applies |
+| 87 — Frontend Fixes | UX-11, UX-12, UX-13 | UI hint: yes — mandatory frontend gate (`lint && test && build`, `--no-file-parallelism`) applies |
+
+**No Backend Hygiene phase — TEST-13/TEST-14 are deliberately unmapped.** An earlier scoping pass
+proposed a fifth phase ("87 — Backend Hygiene Regression Lock") for them, but both fixes had already
+shipped in v4.2 (BACK-02, BACK-03) and were reconfirmed satisfied on 2026-08-23:
+`grep -rn 'MockBean\|SpyBean' backend/src` returns 0 hits (guarded by `NoDeprecatedMockAnnotationsTest`)
+and `Player.java` already carries both `@Builder.Default` annotations. The phase was dropped before
+the roadmap was written and Frontend Fixes took the 87 slot. `REQUIREMENTS.md` records both as
+`—  Satisfied before milestone start`, and both source todos are already in `todos/completed/`.
+
+**Provenance of this correction (2026-08-29).** `ROADMAP.md` has carried exactly these four phases
+since its creating commit `e595aff` ("create milestone v4.3 roadmap (4 phases)"). That same commit
+wrote this section describing five — an inconsistency introduced at creation, not drift. ROADMAP is
+authoritative; this table was corrected to match it.
 
 Full detail (goals, success criteria): `.planning/ROADMAP.md` → Phase Details.
 
 ## Deferred Items — Promoted Into v4.3
 
-All eight todos below are now mapped to a v4.3 phase (table above); they remain physically in
-`.planning/todos/pending/` until their phase closes, at which point each is normally moved to
-`todos/completed/`. Three requirements (TEST-12, OPS-18, RUN-06, UX-13) have no dedicated todo
-file — they were promoted directly from PROJECT.md's Deferred list or a phase residual, not a
-`todos/pending/` file.
+Six of the eight todos below map to a v4.3 phase (table above); the two backing TEST-13/TEST-14 map
+to none, because those requirements were already satisfied before the milestone started (see the note
+above). A mapped todo stays physically in `.planning/todos/pending/` until its phase closes, at which
+point it moves to `todos/completed/`. Four requirements (TEST-12, OPS-18, RUN-06, UX-13) have no
+dedicated todo file — they were promoted directly from PROJECT.md's Deferred list or a phase
+residual, not a `todos/pending/` file.
 
 | Todo file | Phase | Requirement(s) |
 |-----------|-------|-----------------|
@@ -82,11 +95,11 @@ file — they were promoted directly from PROJECT.md's Deferred list or a phase 
 | `2026-08-07-backend-origin-named-twice-across-deploy-paths.md` | 86 | OPS-17 |
 | (OPS-F1, deferred candidate promoted from PROJECT.md) | 86 | OPS-18 |
 | (RUN-F1, deferred candidate promoted from PROJECT.md) | 86 | RUN-06 |
-| `2026-08-03-migrate-mockbean-to-mockitobean.md` | 87 | TEST-13 |
-| `2026-08-03-player-builder-default-annotations.md` | 87 | TEST-14 |
-| `2026-08-18-match-detail-tournament-badge-clips-mid-word.md` | 88 | UX-11 |
-| `2026-08-18-no-scroll-reset-on-route-navigation.md` | 88 | UX-12 |
-| (import-table treatment, deferred candidate promoted from PROJECT.md) | 88 | UX-13 |
+| `2026-08-03-migrate-mockbean-to-mockitobean.md` | — (unmapped) | TEST-13 |
+| `2026-08-03-player-builder-default-annotations.md` | — (unmapped) | TEST-14 |
+| `2026-08-18-match-detail-tournament-badge-clips-mid-word.md` | 87 | UX-11 |
+| `2026-08-18-no-scroll-reset-on-route-navigation.md` | 87 | UX-12 |
+| (import-table treatment, deferred candidate promoted from PROJECT.md) | 87 | UX-13 |
 
 **Still out of scope (tracked in PROJECT.md → Requirements → Future Requirements, and
 REQUIREMENTS.md → Out of Scope):**
@@ -143,8 +156,8 @@ REQUIREMENTS.md → Out of Scope):**
 - **Backend hygiene fixes already shipped (v4.2, BACK-02/BACK-03) and reconfirmed 2026-08-23:**
   zero `@MockBean`/`@SpyBean` hits in `backend/src` (guarded by
   `NoDeprecatedMockAnnotationsTest`); `Player.java` already carries `@Builder.Default` on both
-  `positions` and `active`. Phase 87 is a regression lock plus closing the two stale pending todos
-  that were never moved to `completed/`, not a fresh build.
+  `positions` and `active`. No v4.3 phase covers these — they were already satisfied at milestone
+  start, so TEST-13/TEST-14 are unmapped and both source todos are now in `todos/completed/`.
 
 - **Frontend test posture (2026-08-23):** 33 test files under `frontend/src` (exact test count not
   re-run this session — run `cd frontend && npm run lint && npm run test && npm run build` per
@@ -163,11 +176,11 @@ REQUIREMENTS.md → Out of Scope):**
 
 - **Shared frontend components:** `BrandTable` (`components/ui/brand-table.tsx`) and `PageShell`
   (`components/layout/PageShell.tsx`) own the table treatment and page shell; all seven manager
-  pages consume them. Phase 88's UX-13 extends this to `ImportHistoryTable`/`ImportPreviewTable`.
+  pages consume them. Phase 87's UX-13 extends this to `ImportHistoryTable`/`ImportPreviewTable`.
 
 - Frontend test gate (CLAUDE.md, mandatory): any plan touching `frontend/` must run
   `cd frontend && npm run lint && npm run test && npm run build` as part of verification —
-  applies to Phase 88.
+  applies to Phase 87.
 
 ---
 

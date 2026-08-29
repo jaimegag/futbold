@@ -229,9 +229,10 @@ test_unknown_flag_exits_1
 echo ""
 echo "================================================"
 echo "Results: ${PASS_COUNT} passed, ${FAIL_COUNT} failed"
+verify_own_assertion_count "csv-cleanup.test.sh"
 echo ""
 
-if [[ "${FAIL_COUNT}" -gt 0 ]]; then
+if [[ "${FAIL_COUNT}" -gt 0 || "${SELF_CHECK_FAILED}" -ne 0 ]]; then
   exit 1
 else
   exit 0

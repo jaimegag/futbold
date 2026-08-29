@@ -7,8 +7,8 @@ current_phase_name: CI Wiring Integrity
 status: verifying
 stopped_at: Completed 85-06-PLAN.md
 last_updated: "2026-08-29T13:52:37.667Z"
-last_activity: 2026-08-28
-last_activity_desc: Phase 85 execution started
+last_activity: 2026-08-29
+last_activity_desc: Phase 85 executed, reviewed and verified (15/15)
 state_head: fc1628eb49048275ffbf90eab640ddda8086b35d
 progress:
   total_phases: 4
@@ -31,12 +31,13 @@ See: .planning/PROJECT.md (updated 2026-08-22 after v4.2 milestone close)
 
 ## Current Position
 
-Phase: 85 (CI Wiring Integrity) — EXECUTING
+Phase: 85 (CI Wiring Integrity) — VERIFIED, AWAITING SECURITY + UAT
 Plan: 6 of 6
 Total Plans in Phase: 6
-Status: Phase complete — ready for verification
-Last activity: 2026-08-28 — Phase 85 execution started
-bypass. Run `/gsd-execute-phase 84 --gaps-only` to continue with 84-15.
+Status: All 6 plans executed; code review resolved; verification passed 15/15.
+Phase-level ROADMAP checkbox deliberately left `[ ]` until `/gsd-secure-phase 85`
+reports threats_open: 0 and `/gsd-verify-work 85` passes UAT.
+Last activity: 2026-08-29 — Phase 85 executed, reviewed and verified
 
 ## Research Provenance
 

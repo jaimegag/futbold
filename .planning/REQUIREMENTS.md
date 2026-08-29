@@ -37,7 +37,7 @@ REQ-IDs continue existing category numbering (TEST from 06, OPS from 16, RUN fro
       than asserted once — closing the 2026-08-08 todo. Adversarially proven in 85-05: a stripped
       exec bit drove `[D-07(2)]` to FAIL by name.
 
-- [ ] **TEST-12**: `ci-wiring.test.sh`'s assertion count is checked against its **real runtime
+- [x] **TEST-12**: `ci-wiring.test.sh`'s assertion count is checked against its **real runtime
       count**, not only against the README's quoted figure (V-80-R1). The current check compares
       two static values to each other and cannot detect drift from reality; it has now drifted
       three times (24 vs 26, 26 vs 39, 48 vs 49), which its own comment names as the trigger to
@@ -142,7 +142,7 @@ Populated during roadmap creation.
 | TEST-09 | Phase 84 | Complete |
 | TEST-10 | Phase 85 | Complete (adversarially proven, 85-05) |
 | TEST-11 | Phase 85 | Complete (adversarially proven, 85-05) |
-| TEST-12 | Phase 85 | Pending |
+| TEST-12 | Phase 85 | Complete |
 | OPS-17 | Phase 86 | Pending |
 | OPS-18 | Phase 86 | Pending |
 | RUN-06 | Phase 86 | Pending |

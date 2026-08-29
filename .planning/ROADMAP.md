@@ -176,7 +176,7 @@ Plans:
   3. `ci-wiring.test.sh`'s quoted assertion-count figure — and every other suite's — is checked against that suite's own real runtime count, derived in-process from the live `PASS_COUNT + FAIL_COUNT` at the end of its own run, not only against the README's hand-maintained number — closing V-80-R1, the residual its own comment names as the trigger, after drifting three times (24 vs 26, 26 vs 39, 48 vs 49). **Restated in-phase (2026-08-29), following the same pattern Phase 84 used to retire criterion 2's absolute wording:** the original wording named a specific mechanism — "an env-sentinel self-run" — which was declined on 2026-08-15 on a cost estimate of roughly 16 seconds; measurement on 2026-08-28 disproved that estimate (the sentinel child actually costs 0.29s, not ~16s). The requirement was never that particular mechanism — it was always "checked against a real runtime count, not two static values" — and the in-process self-check landed here (D-01/D-03) satisfies that requirement without a second process.
   4. `ci-wiring.test.sh` stays green in both workflows after the reshape — observed `Results: 40 passed, 0 failed`, `wc -l` 355 (down from 453), wall clock ~1.8s against the ~28.6s baseline (`.planning/phases/85-ci-wiring-integrity/85-02-SUMMARY.md`). **Restated in-phase:** the central `[D-14]` re-run loop this criterion originally assumed would survive is deleted in full, not kept green — the property it provided is now supplied by composing `[D-07(1)]` (every suite on disk is invoked by both workflows) with every suite checking its own count.
 
-**Plans**: 5/6 plans executed
+**Plans**: 6/6 plans executed
 
 **Wave 1**
 
@@ -197,7 +197,7 @@ Plans:
 
 **Wave 5** *(blocked on Wave 4 completion)*
 
-- [ ] 85-06-PLAN.md — Close the phase: rewrite ROADMAP criteria 3 and 4 in-phase (D-11), retire both folded todos on 85-05's recorded mutations, enforce D-09's line budget as a real gate, and sweep all 12 suites with zero gap-closure rounds (D-10)
+- [x] 85-06-PLAN.md — Close the phase: rewrite ROADMAP criteria 3 and 4 in-phase (D-11), retire both folded todos on 85-05's recorded mutations, enforce D-09's line budget as a real gate, and sweep all 12 suites with zero gap-closure rounds (D-10)
 
 ### Phase 86: Deploy Path Consistency
 
@@ -233,7 +233,7 @@ Plans:
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 84 — Failsafe Binding & IT Quarantine | 17/17 | Complete    | 2026-08-28 |
-| 85 — CI Wiring Integrity | 5/6 | In Progress|  |
+| 85 — CI Wiring Integrity | 6/6 | In Progress|  |
 | 86 — Deploy Path Consistency | 0/TBD | Not started | - |
 | 87 — Frontend Fixes | 0/TBD | Not started | - |
 

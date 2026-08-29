@@ -4,17 +4,17 @@ milestone: v4.3
 milestone_name: Test Gate Integrity & Debt Paydown
 current_phase: 85
 current_phase_name: CI Wiring Integrity
-status: executing
-stopped_at: Completed 85-05-PLAN.md
-last_updated: "2026-08-29T13:37:18.118Z"
+status: verifying
+stopped_at: Completed 85-06-PLAN.md
+last_updated: "2026-08-29T13:52:37.667Z"
 last_activity: 2026-08-28
 last_activity_desc: Phase 85 execution started
-state_head: a01399d6c3d9f1166d6efa56fbcaee6dd1f8325a
+state_head: fc1628eb49048275ffbf90eab640ddda8086b35d
 progress:
   total_phases: 4
   completed_phases: 1
   total_plans: 23
-  completed_plans: 22
+  completed_plans: 23
   percent: 25
 ---
 
@@ -34,7 +34,7 @@ See: .planning/PROJECT.md (updated 2026-08-22 after v4.2 milestone close)
 Phase: 85 (CI Wiring Integrity) — EXECUTING
 Plan: 6 of 6
 Total Plans in Phase: 6
-Status: Ready to execute
+Status: Phase complete — ready for verification
 Last activity: 2026-08-28 — Phase 85 execution started
 bypass. Run `/gsd-execute-phase 84 --gaps-only` to continue with 84-15.
 
@@ -172,8 +172,8 @@ REQUIREMENTS.md → Out of Scope):**
 
 ## Session Continuity
 
-Last session: 2026-08-29T13:37:16.916Z
-Stopped at: Completed 85-05-PLAN.md
+Last session: 2026-08-29T13:52:37.480Z
+Stopped at: Completed 85-06-PLAN.md
 Resume file: None
 
 ## Operator Next Steps
@@ -228,6 +228,7 @@ Resume file: None
 | Phase 85 P02 | 10min | 2 tasks | 2 files |
 | Phase 85 P03 | ~5min | 3 tasks | 9 files |
 | Phase 85 P05 | ~15min | 2 tasks | 0 files |
+| Phase 85 P06 | ~13min | 3 tasks | 3 files |
 
 ## Decisions
 
@@ -286,6 +287,7 @@ Resume file: None
 - [Phase 85]: 85-02: Followed CONTEXT.md D-03/D-04/D-05/D-06 exactly — full [D-14] deletion, no compensating central check, bare README number, no pinned literal re-added; observed count (40) matched the corrected D-03 prediction exactly, no third-value halt needed
 - [Phase 85]: 85-03: wired all nine remaining DB-free suites to the shared self-check across all three tail shapes (uniform, inlined-Results, diagnostic-echo fallthrough) — Followed the plan's per-file placement/bracket-fold prescriptions exactly; no bracket-style normalization, no print_results conversion for csv-cleanup/db-import-local; all nine unchanged counts (29/124/39/48/13/4/23/6/33) reconfirmed live
 - [Phase 85]: [Phase 85]: 85-05: Adversarially proved TEST-10/TEST-11 by mutation (unwired probe suite, stripped exec bit) rather than inheriting REQUIREMENTS.md's already-satisfied claim — both mutations reverted, tree clean, D-08 non-strengthening reconfirmed
+- [Phase 85]: [Phase 85]: 85-06: Rewrote ROADMAP criteria 3/4 in-phase (D-11) with provenance recorded (0.29s vs ~16s cost estimate, [D-14] loop deletion), retired both folded todos on 85-05's adversarial evidence rather than an inherited claim, and enforced D-09's line-budget gates (355<453, 5996<=6019) with a full green 12-suite sweep -- zero gap-closure rounds run (D-10)
 
 ## Deferred Items — Acknowledged at Milestone Close
 

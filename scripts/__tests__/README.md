@@ -297,10 +297,10 @@ search.
 **What it deliberately does not prove:** it never runs a build. It cannot tell you
 whether a live IT passes — only that the machinery which would catch a failing one is
 still wired. 84-01's injected-failure proof covers the runtime half. Keep it that way:
-`ci-wiring.test.sh`'s `[D-14]` re-runs every DB-free suite on each push, so making this
-one invoke maven would add minutes there and make Docker a dependency of a DB-free
-check — the fixture harness above runs entirely under its own `mktemp` directory and
-touches nothing in `backend/src/test`, preserving that constraint.
+the `test-scripts` job runs this suite on every push, so making it invoke maven would add
+minutes to that job and make Docker a dependency of a DB-free check — the fixture harness
+above runs entirely under its own `mktemp` directory and touches nothing in
+`backend/src/test`, preserving that constraint.
 
 **When a new way to silently un-gate the ITs is discovered, add it to `BYPASS_CORPUS`
 as one array entry plus one `apply_bypass_mutation()` branch and confirm it reds —

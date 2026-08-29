@@ -17,17 +17,17 @@ set -euo pipefail
 # layer: it fails loudly if anyone deletes, weakens, or silently unbinds that fix.
 #
 # ── HARD DESIGN CONSTRAINT: this suite must NEVER invoke maven ────────────────────────────────
-# `ci-wiring.test.sh`'s [D-14] block RE-RUNS every DB-free suite in this directory on every CI push
-# and compares the observed `Results: N passed` against README.md's quoted figure. A suite that
-# shelled out to a build would add minutes to that block on every push and would make Docker a
-# dependency of a deliberately DB-free check. Everything below is static analysis of files already
+# The `test-scripts` job runs this suite on every CI push. A suite that shelled out to a build
+# would add minutes to that job on every push and would make Docker a dependency of a
+# deliberately DB-free check. Everything below is static analysis of files already
 # on disk. Do not "improve" this suite by making it run the build — that is a regression, not a
 # feature.
 #
 # ── Assertion-count stability ─────────────────────────────────────────────────────────────────
 # Loops accumulate into a single counter and assert ONCE. Never one assertion per discovered file:
-# [D-14] pins this suite's count against the README, so a per-file count would go red every time an
-# IT class is added or removed — punishing unrelated work for this suite's bookkeeping.
+# this suite's own end-of-run self-check (verify_own_assertion_count, _helpers.sh) pins its count
+# against the README, so a per-file count would go red every time an IT class is added or removed
+# — punishing unrelated work for this suite's bookkeeping.
 #
 # ── No pipes into `grep -q` ───────────────────────────────────────────────────────────────────
 # Every membership test below uses a here-string, never `producer | grep -q`. That pipe form is
@@ -155,8 +155,8 @@ readonly POM_EXPECTED_ARTIFACT_ID='futbold'
 # pom_json / workflow_json always pass an explicit -o=json: `yq -p=xml` without an explicit
 # output flag emits a format-autodetect WARN on stderr, which would otherwise pollute captured
 # output. Callers cache the returned JSON string once per file (see the call sites below) rather
-# than re-invoking yq per assertion, keeping this suite inside the budget ci-wiring.test.sh's
-# [D-14] block re-runs on every push.
+# than re-invoking yq per assertion, keeping this suite inside the runtime budget the
+# `test-scripts` job pays on every push.
 pom_json() {
   yq -p=xml -o=json '.' "$1"
 }
@@ -1918,8 +1918,8 @@ echo
 #
 # Emits exactly FOUR assertions below regardless of corpus size (two non-vacuity floors plus two
 # accumulated all-ids-agree assertions) — this suite's own assertion-count-stability rule (see the
-# file header), and required so [D-14]'s re-run of this suite on every push does not go red every
-# time a spelling is added.
+# file header), and required so this suite's own end-of-run self-check does not go red every time a
+# spelling is added.
 #
 # Fixtures live under their own mktemp -d, chained onto the SAME EXIT trap as the D-03 ledger
 # fixture directory above (a second `trap ... EXIT` would silently REPLACE the first, dropping
@@ -1936,7 +1936,8 @@ trap 'ledger_fixture_cleanup; corpus_fixture_cleanup' EXIT
 # maven-property spellings from 84-16 Tasks 1-2, layered on 84-11's original nine mandatory
 # spellings and every round since.
 # Adding a NEW spelling means adding one entry here and one apply_bypass_mutation() branch above —
-# this array's growth alone never changes the suite's assertion count (D-14).
+# this array's growth alone never changes the suite's assertion count (see the file header's
+# assertion-count-stability rule).
 BYPASS_CORPUS=(
   pom-relocate-bare
   pom-relocate-trailing-comment

@@ -5,16 +5,16 @@ milestone_name: Test Gate Integrity & Debt Paydown
 current_phase: 85
 current_phase_name: CI Wiring Integrity
 status: executing
-stopped_at: Phase 85 context gathered
-last_updated: "2026-08-29T01:30:43.073Z"
+stopped_at: Completed 85-01-PLAN.md
+last_updated: "2026-08-29T02:02:05.829Z"
 last_activity: 2026-08-28
-last_activity_desc: Phase 84 complete, transitioned to Phase 85
-state_head: d919264e6c3239fd55d532fa755f24a6d723cc2d
+last_activity_desc: Phase 85 execution started
+state_head: 265bc8ecff0bfb6bb266d681499b253e89e4a7d1
 progress:
   total_phases: 4
   completed_phases: 1
   total_plans: 23
-  completed_plans: 17
+  completed_plans: 18
   percent: 25
 ---
 
@@ -25,17 +25,17 @@ progress:
 See: .planning/PROJECT.md (updated 2026-08-22 after v4.2 milestone close)
 
 **Core value:** A manager can run their entire team — roster to results — in one place, with stats flowing in automatically from SubTime CSV exports and available to players without extra work.
-**Current focus:** Phase 84 — Failsafe Binding & IT Quarantine
+**Current focus:** Phase 85 — CI Wiring Integrity
 
 ---
 
 ## Current Position
 
-Phase: 85 (CI Wiring Integrity) — READY TO EXECUTE
-Plan: Not started
+Phase: 85 (CI Wiring Integrity) — EXECUTING
+Plan: 2 of 6
 Total Plans in Phase: 6
 Status: Ready to execute
-Last activity: 2026-08-28 — Phase 84 complete, transitioned to Phase 85
+Last activity: 2026-08-28 — Phase 85 execution started
 bypass. Run `/gsd-execute-phase 84 --gaps-only` to continue with 84-15.
 
 ## Research Provenance
@@ -172,9 +172,9 @@ REQUIREMENTS.md → Out of Scope):**
 
 ## Session Continuity
 
-Last session: 2026-08-29T00:56:18.977Z
-Stopped at: Phase 85 context gathered
-Resume file: .planning/phases/85-ci-wiring-integrity/85-CONTEXT.md
+Last session: 2026-08-29T02:02:04.280Z
+Stopped at: Completed 85-01-PLAN.md
+Resume file: None
 
 ## Operator Next Steps
 
@@ -224,6 +224,7 @@ Resume file: .planning/phases/85-ci-wiring-integrity/85-CONTEXT.md
 | Phase 84-failsafe-binding-it-quarantine P15 | ~110min | 3 tasks | 1 files |
 | Phase 84-failsafe-binding-it-quarantine P16 | ~95min | 3 tasks | 1 files |
 | Phase 84 P17 | 55min | 2 tasks | 3 files |
+| Phase 85 P01 | ~15min | 3 tasks | 2 files |
 
 ## Decisions
 
@@ -278,6 +279,7 @@ Resume file: .planning/phases/85-ci-wiring-integrity/85-CONTEXT.md
 - [Phase 84]: 84-15: Whole-body/whole-value PROPERTY pins (WF-RUN-BODY, WF-ENV-CLOSED, classifier pins) replace per-fact rules for the maven step's shell program, env, and classifier — closing round-4 laundering, env-cascade, and classifier-containment findings by construction rather than by enumerated spelling.
 - [Phase 84]: 84-16: closed the Failsafe element's key sets at all three levels (plugin, configuration, execution) as allow-sets rather than a two-key read, plus a whole-document skip-shape rule for the maven-property/different-plugin route those closed sets cannot see; both reproduced knobs and two adversarial unnamed parameters close by construction
 - [Phase 84]: 84-17: deleted CLAUDE.md's third consecutive falsified guard claim rather than softening it, narrowed the self-discipline assertion's label to its actual name-shaped regex, and named seven round-4 residuals (including container.env and image-baked ENV by name) so the next review can tell a decision from an oversight. — D-09/D-13 standard applied a third time: an unbacked or overclaiming documentation sentence is deleted, not reworded into something vaguer that could still be falsified next round.
+- [Phase 85]: 85-01: In-process self-count mechanism (D-01/D-02/D-03) landed in _helpers.sh, tracer-proven on identity-scrub.test.sh — Followed CONTEXT.md decisions exactly; tracer checkpoint auto-approved since its verify is a pure CLI check with no human-judgment component
 
 ## Deferred Items — Acknowledged at Milestone Close
 

@@ -176,7 +176,7 @@ Plans:
   3. `ci-wiring.test.sh`'s quoted assertion-count figure is checked against a real runtime count obtained by actually running the suite (an env-sentinel self-run), not only against the README's hand-maintained number — closing V-80-R1, the residual its own comment names as the trigger, after drifting three times (24 vs 26, 26 vs 39, 48 vs 49).
   4. `ci-wiring.test.sh` itself stays green in both workflows after all of the above lands.
 
-**Plans**: 1/6 plans executed
+**Plans**: 2/6 plans executed
 
 **Wave 1**
 
@@ -184,7 +184,7 @@ Plans:
 
 **Wave 2** *(blocked on Wave 1 completion)*
 
-- [ ] 85-02-PLAN.md — The reshape: delete the central `[D-14]` block in full (D-03/D-06) including the pinned literal and its `KNOWN LIMITATION` comment, add no compensating central check (D-04), and set the README figure from a real run rather than a predicted one
+- [x] 85-02-PLAN.md — The reshape: delete the central `[D-14]` block in full (D-03/D-06) including the pinned literal and its `KNOWN LIMITATION` comment, add no compensating central check (D-04), and set the README figure from a real run rather than a predicted one
 - [ ] 85-03-PLAN.md — Expand the self-check to the nine remaining DB-free suites across all three tail shapes, one call site and one folded exit condition each, with no suite's reported count moving
 
 **Wave 3** *(blocked on Wave 2 completion)*
@@ -233,7 +233,7 @@ Plans:
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 84 — Failsafe Binding & IT Quarantine | 17/17 | Complete    | 2026-08-28 |
-| 85 — CI Wiring Integrity | 1/6 | In Progress|  |
+| 85 — CI Wiring Integrity | 2/6 | In Progress|  |
 | 86 — Deploy Path Consistency | 0/TBD | Not started | - |
 | 87 — Frontend Fixes | 0/TBD | Not started | - |
 

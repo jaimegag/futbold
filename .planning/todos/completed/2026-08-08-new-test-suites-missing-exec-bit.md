@@ -87,3 +87,24 @@ that check is already walking the directory listing.
 - `.planning/milestones/v4.2-phases/79-cloud-identity-de-hardcoding/79-01-SUMMARY.md`,
   `79-05-SUMMARY.md` — where the two suites were introduced, both deliberately left unwired from CI
   because Phase 80 owns workflow edits
+
+## Closure (Phase 85, 2026-08-29)
+
+Both named suites carry the executable bit today, and `[D-07(2)]` was proven to red when one is
+removed — see `.planning/phases/85-ci-wiring-integrity/85-05-SUMMARY.md`'s Mutation 2:
+`chmod -x scripts/__tests__/identity-scrub.test.sh` drove `ci-wiring.test.sh` to exit 1 with
+`FAIL: [D-07] every discovered *.test.sh suite is executable` and `Not executable:
+identity-scrub.test.sh`, before the exec bit was restored and `git diff --exit-code` confirmed
+clean. The standing constraint above was honoured: `_helpers.sh` is still mode 644 and was never
+`chmod`'d (`test ! -x scripts/__tests__/_helpers.sh` succeeds).
+
+Per D-08 the check was deliberately NOT strengthened from filesystem mode to git index mode: the
+two modes disagree only in directions that already fail loudly on one side or the other (index 755
+/ local 644 reds locally, as this mutation shows; index 644 / local 755 reds in CI once
+`actions/checkout@v5` sets the filesystem mode from the index), so an index-mode assertion would
+catch nothing new while adding a git dependency the suite doesn't otherwise have — a recorded
+decision, not an oversight.
+
+This todo's `db-migration.integration.test.sh` sha256 byte-pin (`504216b0a665c2b0503a01d490d09cf78d4704eec3db12ec3cc03c8d27b531d1`)
+is documentation-only and stale — verified 2026-08-28, no script under `scripts/` asserts any
+sha256 — so it did not bind Phase 85.

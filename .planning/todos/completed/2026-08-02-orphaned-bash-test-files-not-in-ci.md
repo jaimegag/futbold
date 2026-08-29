@@ -65,3 +65,17 @@ Not scoped here. Worth considering when picked up:
 
 - `confirm-target.test.sh` is explicitly NOT one of the three orphaned suites — it was wired into
   both CI workflows in Phase 77 plan 03.
+
+## Closure (Phase 85, 2026-08-29)
+
+All 12 suites on disk are wired into the `test-scripts` job of both `ci-cloudrun.yml` and
+`ci-railway.yml`, re-verified adversarially rather than inherited from `REQUIREMENTS.md`'s
+"already satisfied" note — see
+`.planning/phases/85-ci-wiring-integrity/85-05-SUMMARY.md`'s Mutation 1: an unwired probe suite
+drove `ci-wiring.test.sh` to exit 1 with `FAIL: [D-07] on-disk *.test.sh set matches
+ci-railway.yml's invoked suite set`, the matching `ci-cloudrun.yml` FAIL, and `FAIL: [D-11] every
+discovered *.test.sh filename appears in scripts/__tests__/README.md`, before the probe was
+removed and the tree re-confirmed clean. The "related cleanup" this todo names — retrofitting
+`db-import-local.test.sh` and `csv-cleanup.test.sh` off copy-pasted assert helpers onto
+`_helpers.sh` — was already done in Phase 80; that is what made Phase 85's one-line-per-suite
+self-check call site possible.

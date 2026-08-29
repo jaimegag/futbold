@@ -176,7 +176,28 @@ Plans:
   3. `ci-wiring.test.sh`'s quoted assertion-count figure is checked against a real runtime count obtained by actually running the suite (an env-sentinel self-run), not only against the README's hand-maintained number — closing V-80-R1, the residual its own comment names as the trigger, after drifting three times (24 vs 26, 26 vs 39, 48 vs 49).
   4. `ci-wiring.test.sh` itself stays green in both workflows after all of the above lands.
 
-**Plans**: TBD
+**Plans**: 6 plans
+
+**Wave 1**
+
+- [ ] 85-01-PLAN.md — Tracer: land the shared in-process self-count mechanism in `_helpers.sh` (D-01/D-02/D-03), wire ONE suite (`identity-scrub.test.sh`), and prove it goes RED on an off-by-one README figure and on a missing figure before any other call site is touched
+
+**Wave 2** *(blocked on Wave 1 completion)*
+
+- [ ] 85-02-PLAN.md — The reshape: delete the central `[D-14]` block in full (D-03/D-06) including the pinned literal and its `KNOWN LIMITATION` comment, add no compensating central check (D-04), and set the README figure from a real run rather than a predicted one
+- [ ] 85-03-PLAN.md — Expand the self-check to the nine remaining DB-free suites across all three tail shapes, one call site and one folded exit condition each, with no suite's reported count moving
+
+**Wave 3** *(blocked on Wave 2 completion)*
+
+- [ ] 85-04-PLAN.md — The twelfth call site: wire `db-migration.integration.test.sh` strictly on the normal completion path, prove by observation that the Docker-absent SKIPPED run reports no self-count verdict at all, and either exercise or explicitly name the Docker-up leg
+
+**Wave 4** *(blocked on Wave 3 completion)*
+
+- [ ] 85-05-PLAN.md — Prove TEST-10 and TEST-11 adversarially (D-07): an unwired probe suite must red `[D-07(1)]` and `[D-11]`, `chmod -x` must red `[D-07(2)]`, both reverted to a clean tree; the exec-bit check is deliberately not strengthened (D-08)
+
+**Wave 5** *(blocked on Wave 4 completion)*
+
+- [ ] 85-06-PLAN.md — Close the phase: rewrite ROADMAP criteria 3 and 4 in-phase (D-11), retire both folded todos on 85-05's recorded mutations, enforce D-09's line budget as a real gate, and sweep all 12 suites with zero gap-closure rounds (D-10)
 
 ### Phase 86: Deploy Path Consistency
 

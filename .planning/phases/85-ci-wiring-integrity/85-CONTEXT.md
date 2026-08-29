@@ -67,8 +67,18 @@ the 453 lines it starts at.
     check lives in the DB suite, so the DB-free suite stays DB-free.
   - A count drift now reds **in that suite's own CI step**, not in a foreign step belonging to
     someone else's file.
-  - `ci-wiring.test.sh`'s own count falls 52 → 42 (the ten `[D-14]` rows go away); the README's
-    figure for it moves to match, in the same commit.
+  - `ci-wiring.test.sh`'s own count falls 52 → **40**; the README's figure for it moves to match,
+    in the same commit.
+
+    **Corrected 2026-08-28 during planning — this bullet originally read "52 → 42".** That 42 was
+    read off the measurement below, which excised only the dynamic RUN loop and left two assertions
+    standing. The deletion this phase actually performs is larger: D-03 removes the whole `[D-14]`
+    block *and* D-06 removes the pinned literal with its `assert_eq`. Counting the assertion-
+    contributing sites inside the span (`ci-wiring.test.sh` lines 270–367): the non-vacuity guard's
+    inline `PASS_COUNT`/`FAIL_COUNT` if-else (1) + the `while` loop's `assert_eq`, one per DB-free
+    suite (10) + the pinned-literal `assert_eq` (1) = **12**, so 52 − 12 = **40**. Per D-02 the new
+    self-check adds nothing back. `85-02` sets the README figure from an observed run rather than
+    from either predicted number, and halts on any third value.
 
 - **D-04:** Nothing is lost by the deletion, and the planner should not add a compensating check.
   `[D-07(1)]` already proves every suite on disk is invoked by both workflows; composing that with
@@ -78,7 +88,7 @@ the 453 lines it starts at.
 
 - **D-05:** The README figure stays a **bare number** (`**52 assertions.**`), hand-edited when it
   moves. — Rationale: `[D-11]` already forces a README subsection for any newly added suite, so the
-  number lands in the same commit that documents the suite. A derived form ("42 + one per DB-free
+  number lands in the same commit that documents the suite. A derived form ("40 + one per DB-free
   suite") would stop the README from stating a plain fact and would need
   `readme_assertion_count_for` widened to parse it. — **Reversibility:** reversible.
 
@@ -167,12 +177,19 @@ claim in `REQUIREMENTS.md` — D-07 is that verification.
 | `scripts/__tests__/README.md:24` quoted figure | **52** |
 | Pinned literal, `ci-wiring.test.sh` `[D-14]` trailer | **52** |
 | Full `ci-wiring.test.sh` wall-clock | **~28.6s** |
-| Same file with the `[D-14]` dynamic RUN loop excised | **42 passed, 0 failed — 0.29s** |
+| Same file with **only the `[D-14]` dynamic RUN loop** excised (non-vacuity guard and pinned literal still present) | **42 passed, 0 failed — 0.29s** |
 | DB-free suites the `[D-14]` loop re-runs | **10** |
+| Assertion sites the **full** D-03 + D-06 deletion removes (guard 1 + loop 10 + pinned literal 1) | **12** |
+| Predicted post-phase count for `ci-wiring.test.sh` (52 − 12) | **40** |
 
-All three numbers agree **today** — this phase is not fixing a live drift, it is closing the
-mechanism that let three previous drifts ship. The arithmetic is exact and confirms the loop's
-contribution: `42 (self) + 10 (one assertion per DB-free suite) = 52`.
+All three of the top numbers agree **today** — this phase is not fixing a live drift, it is closing
+the mechanism that let three previous drifts ship. The arithmetic is exact and confirms the loop's
+contribution to *today's* total: `42 + 10 (one assertion per DB-free suite) = 52`.
+
+**Do not read that 42 as the post-phase figure** — it is a partial-excision measurement, taken with
+the non-vacuity guard and the pinned literal still in place. The end state is **40** (see the
+correction note under D-03). The two are separated here because conflating them is precisely the
+drift class this phase exists to close.
 
 **What this overturns.** V-80-R1 declined the env-sentinel self-run because it "adds a second full
 pass to every CI push on top of D-14's existing ~16s". The expensive part *is* the loop, and the

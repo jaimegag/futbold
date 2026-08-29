@@ -23,7 +23,7 @@ findings:
   warning: 1
   info: 0
   total: 1
-status: issues_found
+status: resolved
 ---
 
 # Phase 85: Code Review Report
@@ -148,3 +148,29 @@ with "every push, via its own self-check").
 _Reviewed: 2026-08-29T14:01:52Z_
 _Reviewer: Claude (gsd-code-reviewer)_
 _Depth: standard_
+
+---
+
+## Resolution (2026-08-29, orchestrator, commit `747df5e`)
+
+**WR-01 — FIXED inline.** Handled inline per D-10, which budgets zero gap-closure
+rounds but explicitly permits inline handling of review findings. No new plan, no new
+assertions, no adversarial sweep, no second review round.
+
+The finding was verified at all five reported sites before acting. While verifying, a
+**sixth** live citation was found that this review missed:
+`scripts/__tests__/failsafe-binding.test.sh:1939` (the `BYPASS_CORPUS` note, `(D-14)`
+in parens rather than the `[D-14]` bracket form the other five use). It was fixed in
+the same commit.
+
+Two remaining `D-14` strings in the repo were assessed and deliberately left in place:
+
+| Site | Verdict |
+|---|---|
+| `scripts/__tests__/_helpers.sh:53` | **Correct as-is.** Past-tense narration of the historical 48-vs-47 CI incident that motivated the here-string rule. Deleting it would erase the provenance of a live constraint. |
+| `scripts/bootstrap-gcp.sh:117` | **Unrelated.** A different phase's decision numbering (Cloud SQL user creation, "Plan 02"). Namespace collision on the number only. |
+
+Post-fix verification: all 12 suites exit 0, each printing `self-count OK`, every
+assertion count unmoved (23/29/40/124/13/4/57/39/6/33/45/48). `db-migration` ran its
+Docker-up leg (57 passed) with the daemon confirmed reachable via `docker info`.
+D-09 budget intact: directory 5,997 lines (≤ 6,019), `ci-wiring.test.sh` 355 (< 453).

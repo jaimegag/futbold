@@ -267,105 +267,6 @@ done <<< "${SUITES_ON_DISK}"
 assert_eq "[D-11] every discovered *.test.sh filename appears in scripts/__tests__/README.md" \
   "0" "${UNDOCUMENTED_SUITES}"
 
-# ── CI wiring assertions (D-14) — README assertion-count parity, DB-free suites ────
-# D-14 exists to prevent recurrence of a defect this same fix corrects: D-11 above
-# proves every suite's *filename* is documented, but its own comment concedes that is
-# "a coverage floor, not a content audit" — it says nothing about whether the prose
-# describing a suite (specifically its quoted "**N assertions.**" figure) is accurate.
-# README.md previously quoted 26 for this very suite after 80-03's [D-13] block raised
-# its real count to 39, and that drift was caught by human re-reading, not a test —
-# the same failure mode as 80-02's Deviation 2 (24 vs 26, same file, same field). D-14
-# closes it structurally: for every DB-free suite it can safely re-run, it actually
-# RUNS the suite, parses its own emitted "Results: N passed" line, and asserts that N
-# equals the count README.md quotes in that suite's subsection.
-#
-# db-migration.integration.test.sh is excluded and NOT dynamically checked here:
-# pinning it would require Docker inside a suite whose entire design property (D-05)
-# is that it runs DB-free on every local invocation — running it from here would
-# reintroduce exactly the dependency this suite exists to avoid. Its README count
-# stays a manual-only concern (see README.md's "Prerequisites and skip behaviour").
-#
-# ci-wiring.test.sh (this file) is excluded from the dynamic RUN loop below to avoid
-# self-invocation / infinite recursion. Its own count is deliberately NOT re-derived
-# by static analysis of its own assert_* call sites either: this file mixes assert_*
-# helper calls with several inline PASS/FAIL blocks (the two D-07(1) non-vacuity
-# guards, the D-07(2) executability loop, the D-07(3) mode check, the D-13 step-
-# ordering check) that never go through a named assert_* function, so a source-level
-# count would either double- or under-count them — and would itself be a second,
-# harder-to-audit place this same number could drift. Instead this suite's own count
-# is pinned as an explicit literal below, matching the literal corrected into the
-# README by this same fix: changing one without the other now fails loudly here.
-echo ""
-echo "[D-14] README assertion-count parity: observed 'Results: N passed' vs README's quoted count, DB-free suites..."
-
-DBFREE_SUITES="$(printf '%s\n' "${SUITES_ON_DISK}" \
-  | grep -v -e '^ci-wiring\.test\.sh$' -e '^db-migration\.integration\.test\.sh$' || true)"
-DBFREE_SUITE_COUNT="$(printf '%s\n' "${DBFREE_SUITES}" | grep -c . || true)"
-
-# Non-vacuity guard: mirrors the D-07(1) guard 1 pattern above — an empty DB-free
-# suite set (e.g. from a grep-filter regression) would otherwise make the loop below
-# a silent no-op, a false PASS rather than a FAIL.
-if [[ "${DBFREE_SUITE_COUNT}" -ge 1 ]]; then
-  echo "  PASS: [D-14] at least one DB-free suite discovered to check (found ${DBFREE_SUITE_COUNT})"
-  PASS_COUNT=$((PASS_COUNT + 1))
-else
-  echo "  FAIL: [D-14] at least one DB-free suite discovered to check — found 0"
-  FAIL_COUNT=$((FAIL_COUNT + 1))
-fi
-
-# readme_assertion_count_for <suite-filename> — extracts the "**N assertions.**"
-# figure from that suite's own "### `<suite>`" subsection in README.md, scoped to
-# stop at the next "### " heading so it can never accidentally read a neighboring
-# suite's count. The section is joined onto one line (tr newline->space) before
-# the "**N assertions.**" pattern is matched, because prose wrapping in this README
-# routinely splits "**13" and "assertions.**" across two source lines (e.g. the
-# csv-cleanup.test.sh subsection) — a line-scoped grep would silently find nothing
-# for those suites and manufacture a false FAIL via the "no count found" sentinel.
-readme_assertion_count_for() {
-  local suite_filename="$1"
-  awk -v heading="### \`${suite_filename}\`" '
-    $0 == heading { flag=1; next }
-    /^### / { if (flag) exit }
-    flag { print }
-  ' "${TESTS_README}" | tr '\n' ' ' | grep -oE '\*\*[0-9]+ assertions\.\*\*' | grep -oE '[0-9]+'
-}
-
-while IFS= read -r suite; do
-  [[ -z "${suite}" ]] && continue
-  observed_count="$(bash "${SCRIPT_DIR}/${suite}" 2>&1 \
-    | grep -E '^Results: [0-9]+ passed' | tail -1 | grep -oE '^Results: [0-9]+' | grep -oE '[0-9]+' || true)"
-  readme_count="$(readme_assertion_count_for "${suite}" || true)"
-  assert_eq "[D-14] ${suite}: observed passed-assertion count matches README's quoted count" \
-    "${observed_count:-<no Results line captured>}" "${readme_count:-<no README count found>}"
-done <<< "${DBFREE_SUITES}"
-
-# This suite's own count, pinned as a literal (self-invocation excluded above to
-# avoid infinite recursion).
-#
-# KNOWN LIMITATION — read before trusting this line. It compares two pieces of
-# STATIC text: the literal below and the README's quoted figure. Neither tracks
-# this file's real runtime count. Adding an assertion here moves the observed
-# count (say 48 -> 49) while both the literal and the README stay 48, and this
-# check still PASSES. Empirically confirmed 2026-08-15 by injecting one extra
-# assertion: the suite reported "Results: 49 passed, 0 failed".
-#
-# So this catches literal-vs-README disagreement only. It does NOT close the
-# drift class for this file — which is, notably, the one file where that drift
-# has actually shipped twice (80-02 Deviation 2: 24 vs 26; 80-03: 26 vs 39).
-# The remaining exposure is recorded as a manual-only residual in
-# .planning/phases/80-ci-test-coverage-documentation/80-VALIDATION.md (V-80-R1).
-#
-# Closing it properly requires an env-sentinel self-run (re-invoke this file with
-# the [D-14] block skipped, then assert README == child_count + block_size). That
-# was deliberately declined 2026-08-15: it adds a second full pass to every CI
-# push on top of D-14's existing ~16s. Revisit if this drifts a third time.
-#
-# Until then: update this literal AND the README in the same commit as any change
-# to this file's assertion count. Neither is checked against reality.
-CIWIRING_README_COUNT="$(readme_assertion_count_for "ci-wiring.test.sh" || true)"
-assert_eq "[D-14] ci-wiring.test.sh's own README-quoted count matches the literal pinned here (self-run excluded to avoid recursion)" \
-  "52" "${CIWIRING_README_COUNT:-<no README count found>}"
-
 # ── CI wiring assertions (D-13) — extracted-gate/caller contract ─────────────────
 # Anti-drift pins between scripts/ci-verify-backend-origin.sh (the extracted D-13
 # fail-closed origin-consistency gate) and the ci-cloudrun.yml deploy job step that
@@ -444,9 +345,10 @@ fi
 echo ""
 echo "==================================================="
 print_results
+verify_own_assertion_count "ci-wiring.test.sh"
 echo ""
 
-if [[ "${FAIL_COUNT}" -gt 0 ]]; then
+if [[ "${FAIL_COUNT}" -gt 0 || "${SELF_CHECK_FAILED}" -ne 0 ]]; then
   exit 1
 else
   exit 0

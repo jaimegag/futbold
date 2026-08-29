@@ -9,6 +9,12 @@ job gates `deploy` in both — a guard suite going red blocks a deploy in either
 direction. `_helpers.sh` is the shared assert library every suite sources; it is
 never executed on its own and stays mode `644` by design (sourced, not run).
 
+Every suite checks its own quoted figure below against its live `PASS_COUNT + FAIL_COUNT`
+at the end of its own run, via `verify_own_assertion_count` in `_helpers.sh` — so a stale
+figure reds that suite's own CI step instead of drifting silently. The figure is
+hand-edited when it moves. A suite that early-exits before running any assertion (e.g. a
+skipped Docker preflight) never reaches the check and never claims to have passed it.
+
 ## Suites
 
 ### `ci-wiring.test.sh`
@@ -21,7 +27,7 @@ every suite's executable bit, `_helpers.sh` staying non-executable and never
 invoked as its own CI step, step-name parity between the two workflows for the
 same suite, and (D-11) that every suite's filename is documented in this README.
 Does **not** prove a wired suite's own assertions are correct — only that it is
-invoked. **52 assertions.** Run: `bash scripts/__tests__/ci-wiring.test.sh`
+invoked. **40 assertions.** Run: `bash scripts/__tests__/ci-wiring.test.sh`
 
 ### `ci-verify-backend-origin.test.sh`
 

@@ -140,8 +140,8 @@ Populated during roadmap creation.
 | TEST-07 | Phase 84 | Complete |
 | TEST-08 | Phase 84 | Complete |
 | TEST-09 | Phase 84 | Complete |
-| TEST-10 | Phase 85 | Complete (adversarially proven, 85-05) |
-| TEST-11 | Phase 85 | Complete (adversarially proven, 85-05) |
+| TEST-10 | Phase 85 | Complete |
+| TEST-11 | Phase 85 | Complete |
 | TEST-12 | Phase 85 | Complete |
 | OPS-17 | Phase 86 | Pending |
 | OPS-18 | Phase 86 | Pending |
@@ -149,8 +149,22 @@ Populated during roadmap creation.
 | UX-11 | Phase 87 | Pending |
 | UX-12 | Phase 87 | Pending |
 | UX-13 | Phase 87 | Pending |
-| TEST-13 | — | Satisfied before milestone start (v4.2 BACK-02) |
-| TEST-14 | — | Satisfied before milestone start (v4.2 BACK-03) |
+| TEST-13 | — | Complete |
+| TEST-14 | — | Complete |
+
+> **Status is an enum the GSD CLI parses — keep provenance out of the cell.**
+> `requirements mark-complete` only accepts `Pending` / `Gaps Found` / `In Progress` as
+> input, and `revert-phase` only accepts an exact `Complete`. A cell carrying extra text
+> matches neither: the row is reported in *no* result bucket (not `already_complete`, not
+> `not_found`), so a caller reading those buckets sees a clean result and concludes success.
+> Verified against gsd-core 1.11.0 on 2026-08-29. Row notes:
+>
+> - **TEST-10, TEST-11** — adversarially proven in Phase 85 plan 05: an unwired probe suite
+>   reds `[D-07(1)]`/`[D-11]`, and `chmod -x` reds `[D-07(2)]`, both reverted clean. Evidence
+>   in `.planning/phases/85-ci-wiring-integrity/85-05-SUMMARY.md`, re-derived independently in
+>   `85-VERIFICATION.md`.
+> - **TEST-13, TEST-14** — satisfied before this milestone started, by v4.2's BACK-02 and
+>   BACK-03; reconfirmed 2026-08-23. Deliberately unmapped to any phase, hence the `—`.
 
 **Coverage:**
 

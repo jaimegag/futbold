@@ -223,6 +223,30 @@ original descriptive text (e.g. a "pending UAT + security verification" caveat) 
 `last_activity`. It also does not touch PROJECT.md — moving shipped requirements from Active to
 Validated is still manual.
 
+### REQUIREMENTS.md's Status column is an enum — never write free text into it
+
+`.planning/REQUIREMENTS.md`'s traceability table (`| Requirement | Phase | Status |`) is parsed by
+the GSD CLI, not just read by humans. Two gates bound the vocabulary:
+
+- `requirements mark-complete` flips a row only from `Pending`, `Gaps Found` or `In Progress`
+  (`gsd-core/bin/lib/milestone.cjs`, `phase.cjs`).
+- `revert-phase` flips back only from an **exact** `Complete` (`milestone.cjs`).
+
+A cell carrying anything else — `Complete (adversarially proven, 85-05)`,
+`Already satisfied (standing criterion)` — matches neither gate and **fails silently in both
+directions**. `mark-complete` returns `updated: false` with *every* bucket empty: not
+`already_complete`, not `not_found`, not `table_unmatched`. A caller checking those buckets sees a
+clean result and concludes success, and the row can never be moved again by tooling. Verified
+against gsd-core 1.11.0 on 2026-08-29; the checkbox surface is rolled back to match (#2788
+defect 2), so the two surfaces stay consistent while both stay stuck.
+
+**This is not a gsd-core defect — do not patch it.** The allowlist is deliberately fail-closed so a
+row reading `Blocked` is never silently flipped to `Complete`. The fix is on our side: keep the
+Status cell to the vocabulary and put nuance in a footnote beneath the table (adding a fourth
+column is untested against `markdown-table.cjs`'s declared `['Requirement','Phase','Status']`
+schema — don't). Bit us once in Phase 85, where TEST-10/TEST-11 needed a hand-edit after
+`mark-complete` reported `not_found` against a custom status string.
+
 ### The gsd-core toolchain carries a local patch — it does not survive an update on its own
 
 Phase 83 patched `~/.claude/gsd-core/bin/lib/audit.cjs`'s `countReal` accumulator: `audit-open`

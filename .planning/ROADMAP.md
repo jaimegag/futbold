@@ -75,7 +75,7 @@ was done as a quick task instead. The same audit found TEST-10/11 already satisf
 `ci-wiring.test.sh`'s `[D-07]` block; those stay mapped to Phase 85, whose genuine work is TEST-12.
 
 - [x] **Phase 84: Failsafe Binding & IT Quarantine** - Bind Failsafe so the seven Testcontainers ITs actually run in CI and gate a deploy, add a non-vacuity guard, and settle every IT into a known state (completed 2026-08-28)
-- [ ] **Phase 85: CI Wiring Integrity** - Give `ci-wiring.test.sh` a real-runtime self-check instead of a static-vs-static comparison, and keep every bash suite wired and executable by enforcement
+- [x] **Phase 85: CI Wiring Integrity** - Give `ci-wiring.test.sh` a real-runtime self-check instead of a static-vs-static comparison, and keep every bash suite wired and executable by enforcement (completed 2026-08-29)
 - [ ] **Phase 86: Deploy Path Consistency** - Collapse the duplicated backend-origin naming, close the importer guard's query-string blind spot, and parameterize Cloud Run min-instances
 - [ ] **Phase 87: Frontend Fixes** - Fix the mid-word-clipped tournament badge, the scroll-position bleed across route navigation, and bring the import tables onto the roster table treatment
 
@@ -233,7 +233,7 @@ Plans:
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 84 — Failsafe Binding & IT Quarantine | 17/17 | Complete    | 2026-08-28 |
-| 85 — CI Wiring Integrity | 6/6 | In Progress|  |
+| 85 — CI Wiring Integrity | 6/6 | Complete    | 2026-08-29 |
 | 86 — Deploy Path Consistency | 0/TBD | Not started | - |
 | 87 — Frontend Fixes | 0/TBD | Not started | - |
 

@@ -2,20 +2,20 @@
 gsd_state_version: 1.0
 milestone: v4.3
 milestone_name: Test Gate Integrity & Debt Paydown
-current_phase: 85
-current_phase_name: CI Wiring Integrity
-status: verifying
-stopped_at: Completed 85-06-PLAN.md
-last_updated: "2026-08-29T13:52:37.667Z"
+current_phase: 86
+current_phase_name: Deploy Path Consistency
+status: planning
+stopped_at: Phase 85 complete, ready to plan Phase 86
+last_updated: "2026-08-29T21:28:32.551Z"
 last_activity: 2026-08-29
-last_activity_desc: Phase 85 executed, reviewed and verified (15/15)
-state_head: fc1628eb49048275ffbf90eab640ddda8086b35d
+last_activity_desc: Phase 85 complete, transitioned to Phase 86
+state_head: f4737ffe8220c9c8879fcd4f021e3f58760aea5d
 progress:
   total_phases: 4
-  completed_phases: 1
+  completed_phases: 2
   total_plans: 23
   completed_plans: 23
-  percent: 25
+  percent: 50
 ---
 
 # Project State: Futbold
@@ -31,13 +31,13 @@ See: .planning/PROJECT.md (updated 2026-08-22 after v4.2 milestone close)
 
 ## Current Position
 
-Phase: 85 (CI Wiring Integrity) — VERIFIED, AWAITING SECURITY + UAT
-Plan: 6 of 6
+Phase: 86 — Deploy Path Consistency
+Plan: Not started
 Total Plans in Phase: 6
-Status: All 6 plans executed; code review resolved; verification passed 15/15.
+Status: Ready to plan
 Phase-level ROADMAP checkbox deliberately left `[ ]` until `/gsd-secure-phase 85`
 reports threats_open: 0 and `/gsd-verify-work 85` passes UAT.
-Last activity: 2026-08-29 — Phase 85 executed, reviewed and verified
+Last activity: 2026-08-29 — Phase 85 complete, transitioned to Phase 86
 
 ## Research Provenance
 
@@ -174,7 +174,7 @@ REQUIREMENTS.md → Out of Scope):**
 ## Session Continuity
 
 Last session: 2026-08-29T13:52:37.480Z
-Stopped at: Completed 85-06-PLAN.md
+Stopped at: Phase 85 complete, ready to plan Phase 86
 Resume file: None
 
 ## Operator Next Steps

@@ -165,9 +165,10 @@ assert_eq "control: SQL_PATTERN does not fire on <angle-bracket> placeholder for
 echo ""
 echo "==================================================="
 print_results
+verify_own_assertion_count "identity-scrub.test.sh"
 echo ""
 
-if [[ "${FAIL_COUNT}" -gt 0 ]]; then
+if [[ "${FAIL_COUNT}" -gt 0 || "${SELF_CHECK_FAILED}" -ne 0 ]]; then
   exit 1
 else
   exit 0

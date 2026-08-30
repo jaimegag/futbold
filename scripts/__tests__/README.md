@@ -143,7 +143,12 @@ contract — every emitted `gcloud`/`docker` command line, including `--port=80`
 and `--min-instances=1`, is pinned so a future edit cannot silently drop a flag,
 reorder an argument, or change the Artifact Registry derivation. `gcloud` and
 `docker` are replaced with capture-only stubs on `PATH`, so nothing is actually
-executed. Every identity value used is synthetic. **39 assertions.**
+executed. Every identity value used is synthetic. Also proves the OPS-17
+cross-path origin gate (`scripts/ci-verify-backend-origin.sh`), now invoked
+from `deploy-cloudrun.sh` immediately before the frontend image build: the
+stub resolves a synthetic backend origin so the golden capture includes the
+gate's two lookups, and a separate case proves a stale `VITE_API_URL` aborts
+before the frontend image is built. **41 assertions.**
 Run: `bash scripts/__tests__/deploy-cloudrun-resolution.test.sh`
 
 ### `doc-links.test.sh`
@@ -420,7 +425,9 @@ runs, with none.
 For the rest, briefly, why each needs nothing:
 
 - `deploy-cloudrun-resolution.test.sh` replaces `gcloud` and `docker` with
-  capture-only stubs on `PATH`.
+  stubs on `PATH` — capture-only for `docker` and most `gcloud` calls, plus
+  one case in the `gcloud` stub that resolves a synthetic backend origin so
+  the OPS-17 gate it now exercises has something to compare against.
 - `db-import-local.test.sh` sets a dummy local URL so a file guard trips before
   any connection is attempted.
 - `db-migration.integration.test.sh`'s own subject scripts aside, the other

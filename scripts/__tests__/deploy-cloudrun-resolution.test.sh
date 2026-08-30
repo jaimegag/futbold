@@ -246,6 +246,8 @@ assert_contains "D-03 (b): resolved target uses the shell-exported project id, n
   "Project ID          : shell-override-project" "${PRECEDENCE_STDOUT_B}"
 assert_not_contains "D-03 (b): resolved Project ID line does not show the config file's value" \
   "Project ID          : config-file-project" "${PRECEDENCE_STDOUT_B}"
+run_golden VITE_API_URL="https://stale.example.com"; assert_eq "OPS-17: a VITE_API_URL matching no resolved backend origin aborts the local deploy" "1" "${RUN_RC}"
+assert_not_contains "OPS-17: the frontend image was never built after the origin gate aborted" "frontend/" "${RUN_CAPTURE}"
 
 echo ""
 echo "==================================================="

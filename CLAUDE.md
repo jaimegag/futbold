@@ -33,9 +33,18 @@ gate*. That is not a threat model for this project — it treats the repo owner 
    never a stopping condition. After the first gap-closure round, remaining findings are recorded as
    NAMED RESIDUALS and the phase closes. A second round needs a specific reason the user approves.
 3. **Proportionality ceiling — a guard may not outgrow what it guards.** Compare with `wc -l` before
-   extending a test file. `scripts/__tests__/` is 6,019 lines against a 4,451-line backend, and
+   extending a test file. `scripts/__tests__/` is 6,027 lines against a 4,451-line backend, and
    `failsafe-binding.test.sh` alone is 2,264 lines guarding a plugin binding and a `needs:` array.
    Both are already past this ceiling and must not grow; prefer deleting a rule to adding one.
+   **The 6,019 → 6,027 exceedance (2026-08-30) was a deliberate, operator-approved one-off**, taken
+   during `/gsd-validate-phase 86` to close named residual R-86-01-a: the Phase 86 hoist that makes
+   both prod importers validate a connection URL *before* opening a connection had no durable
+   assertion, so a refactor could silently undo it. The +8 lines buy two `assert_eq`s in
+   `confirm-target.test.sh` (141 → 143 assertions) that run against the real
+   `scripts/db-import-{railway,cloudsql}.sh`, comment-excluded. The two alternatives — leaving it a
+   named residual, and funding it by deleting rules from `failsafe-binding.test.sh` — were both put
+   to the operator and declined. Treat 6,027 as the new hard ceiling, not as licence for the next
+   exceedance.
 4. **Threat registers scale to the app.** 110 STRIDE entries for a youth-soccer roster app is theatre.
    Where a phase takes no untrusted external input, a short register of realistic failure modes is
    sufficient — say so explicitly rather than enumerating for completeness.

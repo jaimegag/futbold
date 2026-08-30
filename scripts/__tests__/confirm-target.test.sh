@@ -876,6 +876,14 @@ assert_contains "cloudsql: abort output cites confirm-target.sh" "confirm-target
 assert_not_contains "cloudsql: aborts before reaching the DESTRUCTIVE WARNING banner" \
   "DESTRUCTIVE WARNING" "${D12_OUT_CLOUDSQL}"
 
+# OPS-18 / R-86-01-a: derive_target_db must precede the first real psql call (comment-excluded),
+# in both importers -- validation before any connection opens.
+first_line() { grep -vn '^[[:space:]]*#' "$1" | grep -m1 "$2" | cut -d: -f1; }
+for f in "${SUBJECT_RAILWAY}" "${SUBJECT_CLOUDSQL}"; do
+  d="$(first_line "$f" 'derive_target_db')"; p="$(first_line "$f" 'psql ')"
+  assert_eq "$(basename "$f"): derive_target_db precedes first psql call" "1" "$([[ "$d" -lt "$p" ]] && echo 1 || echo 0)"
+done
+
 echo ""
 echo "==================================================="
 print_results

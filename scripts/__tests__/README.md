@@ -99,8 +99,9 @@ DB-free golden matrix for the type-to-confirm destructive-import guard shared by
 — URL decomposition, sanitization, target-name derivation, typed-name comparison,
 the four degenerate-URL rejection shapes, and the structural anti-re-inlining check
 that the guard exists in exactly one place, and (OPS-18) rejection of any of the five
-libpq connection-overriding query parameters. Deliberately has no stubbed `psql` or
-`cloud-sql-proxy` on `PATH` — it never needs one. **141 assertions.**
+libpq connection-overriding query parameters, and (OPS-18 / R-86-01-a) that
+`derive_target_db` precedes the first real `psql` call in both importers. Deliberately has no
+stubbed `psql` or `cloud-sql-proxy` on `PATH` — it never needs one. **143 assertions.**
 Run: `bash scripts/__tests__/confirm-target.test.sh`
 
 ### `csv-cleanup.test.sh`

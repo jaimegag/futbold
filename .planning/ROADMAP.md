@@ -216,15 +216,15 @@ Plans:
 Plans:
 **Wave 1**
 
-- [ ] 86-01-PLAN.md — OPS-18: reject the five libpq connection-overriding query parameters in the shared importer guard (D-01), deliberately diverging from `seed-demo.sh`'s blanket rule (D-02), proven by golden case 10 flipping from "derives futbold" to "rejects"
+- [ ] 86-01-PLAN.md — OPS-18: reject the five libpq connection-overriding query parameters in the shared importer guard (D-01), naming the canonical keyword rather than the raw key, deliberately diverging from `seed-demo.sh`'s blanket rule (D-02), proven by golden case 10 flipping from "derives futbold" to "rejects"; also hoist each importer's existing `derive_target_db` call above its first `psql` so nothing connects with an unvalidated URL
 
 **Wave 2** *(blocked on Wave 1 completion)*
 
-- [ ] 86-02-PLAN.md — OPS-17: run Phase 80's extracted origin gate on the local deploy path too (D-06) without renaming `BACKEND_URL`/`VITE_API_URL` (D-05), proven against a stubbed `gcloud` (D-09), and retire the 2026-08-07 todo
+- [ ] 86-02-PLAN.md — OPS-17: run Phase 80's extracted origin gate on the local deploy path too (D-06), called unconditionally immediately before the frontend `docker build` (D-12), without renaming `BACKEND_URL`/`VITE_API_URL` (D-05), proven against a stubbed `gcloud` (D-09); document the gate's new local prerequisites and the fresh-project bootstrap step, and retire the 2026-08-07 todo on the transitive-consistency argument
 
 **Wave 3** *(blocked on Wave 2 completion)*
 
-- [ ] 86-03-PLAN.md — RUN-06: assert min-instances parity across both deploy files for both services (D-07/D-08) with a yq-parsed, provably non-vacuous check, then amend ROADMAP criteria 2, 3 and 4 plus the three REQUIREMENTS.md descriptions in-phase (Phase 86 D-11)
+- [ ] 86-03-PLAN.md — RUN-06: assert min-instances parity across both deploy files for both services (D-07 / Phase 86 D-08) in `ci-wiring.test.sh`'s existing grep/awk idiom with no yq and no meta-assertions (Phase 86 D-13), structurally non-vacuous and proven RED by three reverted mutations, then amend ROADMAP criteria 2, 3 and 4 plus the three REQUIREMENTS.md descriptions in-phase (Phase 86 D-11) and measure the phase against D-14's hard 22-line budget
 
 ### Phase 87: Frontend Fixes
 

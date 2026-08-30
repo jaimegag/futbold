@@ -211,7 +211,7 @@ Plans:
   3. Cloud Run backend `--min-instances` is read from one parameterized source consumed by both `scripts/deploy-cloudrun.sh` and `.github/workflows/ci-cloudrun.yml`, rather than the literal `1` appearing independently in each file.
   4. `confirm-target.test.sh` and `db-migration.integration.test.sh` both stay green after the guard change, and a real or stubbed Cloud Run deploy still succeeds with the parameterized min-instances value applied.
 
-**Plans**: 1/3 plans executed
+**Plans**: 2/3 plans executed
 
 Plans:
 **Wave 1**
@@ -220,7 +220,7 @@ Plans:
 
 **Wave 2** *(blocked on Wave 1 completion)*
 
-- [ ] 86-02-PLAN.md — OPS-17: run Phase 80's extracted origin gate on the local deploy path too (D-06), called unconditionally immediately before the frontend `docker build` (D-12), without renaming `BACKEND_URL`/`VITE_API_URL` (D-05), proven against a stubbed `gcloud` (D-09); document the gate's new local prerequisites and the fresh-project bootstrap step, and retire the 2026-08-07 todo on the transitive-consistency argument
+- [x] 86-02-PLAN.md — OPS-17: run Phase 80's extracted origin gate on the local deploy path too (D-06), called unconditionally immediately before the frontend `docker build` (D-12), without renaming `BACKEND_URL`/`VITE_API_URL` (D-05), proven against a stubbed `gcloud` (D-09); document the gate's new local prerequisites and the fresh-project bootstrap step, and retire the 2026-08-07 todo on the transitive-consistency argument
 
 **Wave 3** *(blocked on Wave 2 completion)*
 
@@ -247,7 +247,7 @@ Plans:
 |-------|----------------|--------|-----------|
 | 84 — Failsafe Binding & IT Quarantine | 17/17 | Complete    | 2026-08-28 |
 | 85 — CI Wiring Integrity | 6/6 | Complete    | 2026-08-29 |
-| 86 — Deploy Path Consistency | 1/3 | In Progress|  |
+| 86 — Deploy Path Consistency | 2/3 | In Progress|  |
 | 87 — Frontend Fixes | 0/TBD | Not started | - |
 
 Phases 1–83 (v0.1–v4.2): all complete — see `.planning/milestones/` for per-milestone detail.

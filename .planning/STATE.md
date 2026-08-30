@@ -5,16 +5,16 @@ milestone_name: Test Gate Integrity & Debt Paydown
 current_phase: 86
 current_phase_name: Deploy Path Consistency
 status: executing
-stopped_at: Completed 86-01-PLAN.md
-last_updated: "2026-08-30T03:15:34.000Z"
+stopped_at: Completed 86-02-PLAN.md
+last_updated: "2026-08-30T03:32:39.517Z"
 last_activity: 2026-08-29
 last_activity_desc: Phase 86 Plan 01 executed — OPS-18 connect-time guard closed
-state_head: 52e232eab4b3e1eaa730796812bd2fa0c43491ca
+state_head: 1f9ca16c2769728085dd0e64c07596778f5346d9
 progress:
   total_phases: 4
   completed_phases: 2
   total_plans: 26
-  completed_plans: 24
+  completed_plans: 25
   percent: 50
 ---
 
@@ -32,9 +32,9 @@ See: .planning/PROJECT.md (updated 2026-08-22 after v4.2 milestone close)
 ## Current Position
 
 Phase: 86 (Deploy Path Consistency) — EXECUTING
-Plan: 1 of 3
+Plan: 2 of 3
 Total Plans in Phase: 3
-Status: Executing Phase 86 — 86-01 complete (OPS-18), 86-02/86-03 remain
+Status: Ready to execute
 Phase-level ROADMAP checkbox deliberately left `[ ]` until `/gsd-secure-phase 85`
 reports threats_open: 0 and `/gsd-verify-work 85` passes UAT.
 Last activity: 2026-08-29 — Phase 86 Plan 01 executed (OPS-18 connect-time query-string guard)
@@ -186,8 +186,8 @@ REQUIREMENTS.md → Out of Scope):**
 
 ## Session Continuity
 
-Last session: 2026-08-30T03:15:34.000Z
-Stopped at: Completed 86-01-PLAN.md
+Last session: 2026-08-30T03:32:37.058Z
+Stopped at: Completed 86-02-PLAN.md
 Resume file: None
 
 ## Operator Next Steps
@@ -244,6 +244,7 @@ Resume file: None
 | Phase 85 P05 | ~15min | 2 tasks | 0 files |
 | Phase 85 P06 | ~13min | 3 tasks | 3 files |
 | Phase 86 P01 | ~25min | 3 tasks | 6 files |
+| Phase 86 P02 | ~35min | 3 tasks | 8 files |
 
 ## Decisions
 
@@ -304,6 +305,7 @@ Resume file: None
 - [Phase 85]: [Phase 85]: 85-05: Adversarially proved TEST-10/TEST-11 by mutation (unwired probe suite, stripped exec bit) rather than inheriting REQUIREMENTS.md's already-satisfied claim — both mutations reverted, tree clean, D-08 non-strengthening reconfirmed
 - [Phase 85]: [Phase 85]: 85-06: Rewrote ROADMAP criteria 3/4 in-phase (D-11) with provenance recorded (0.29s vs ~16s cost estimate, [D-14] loop deletion), retired both folded todos on 85-05's adversarial evidence rather than an inherited claim, and enforced D-09's line-budget gates (355<453, 5996<=6019) with a full green 12-suite sweep -- zero gap-closure rounds run (D-10)
 - [Phase 86]: 86-01: _parse_db_url rejects exactly five libpq connection-overriding keys (host, hostaddr, port, dbname, service, case-insensitive, plus any percent-encoded key) rather than a blanket query rejection (D-01/D-02); both prod importers' existing derive_target_db call relocated (not duplicated) above their first psql call, closing review finding 3; abort message names only the matched canonical keyword, never the raw key (review finding 9); confirm-target.test.sh grew by exactly +11 lines (124->141 assertions), full budget used with zero headroom rolled forward
+- [Phase 86]: [Phase 86]: 86-02: OPS-17 origin gate placed in new section 5b immediately before the frontend docker build (D-12 as locked, scope-corrected); PROJECT_ID/REGION/BACKEND_SERVICE/VITE_API_URL explicitly exported for the gate's child-process invocation (Rule 3 fix, found by Step A's own RED run); deploy-cloudrun-resolution.test.sh delta landed at exactly +8, the plan's full D-14 allocation
 
 ## Deferred Items — Acknowledged at Milestone Close
 

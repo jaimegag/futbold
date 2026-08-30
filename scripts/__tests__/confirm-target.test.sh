@@ -213,6 +213,15 @@ QUERY_SLASH_URL="postgresql://${SYN_USER}:${SYN_PW}@db.example.com:5432/futbold?
 run_derivation derive_target_db "${QUERY_SLASH_URL}"
 assert_eq "10: OPS-18 (D-01/D-03) — '?host=' now rejected, no longer derives 'futbold'" "1" "${RUN_RC}"
 assert_contains "10: OPS-18 (D-01) — abort names the canonical parameter 'host'" "host" "${RUN_OUT}"
+echo "=== OPS-18 (D-01): libpq connection-overriding parameters are rejected ==="
+# D-01/D-02: the five libpq connection-overriding keys (any case) plus any percent-encoded key are refused; sslmode et al. still pass through -- production needs them, unlike seed-demo.sh's blanket rejection.
+OPS18_BASE="postgresql://${SYN_USER}:${SYN_PW}@db.example.com:5432/futbold"
+for q in "host=evil.example.com" "hostaddr=203.0.113.9" "port=6432" "dbname=other" "service=prod" "HoSt=evil.example.com" "SERVICE=prod" "DbName=other" "%68ost=evil.example.com" "host=a&host=b" "sslmode=require&host=evil.example.com"; do
+  run_derivation derive_target_db "${OPS18_BASE}?${q}"; assert_eq "OPS-18: '?${q}' rejected (fails closed)" "1" "${RUN_RC}"
+done
+for q in "sslmode=require" "application_name=futbold" "connect_timeout=10" "a=1&b=2" ""; do
+  assert_eq "OPS-18: '?${q}' is not a connection override — derives 'futbold'" "futbold" "$(derive_target_db "${OPS18_BASE}?${q}")"
+done
 
 echo ""
 echo "=== additional boundary coverage (Task 1: new OPS-13 edge cases) ==="

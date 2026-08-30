@@ -96,8 +96,9 @@ DB-free golden matrix for the type-to-confirm destructive-import guard shared by
 `db-import-railway.sh` and `db-import-cloudsql.sh` via `scripts/lib/confirm-target.sh`
 — URL decomposition, sanitization, target-name derivation, typed-name comparison,
 the four degenerate-URL rejection shapes, and the structural anti-re-inlining check
-that the guard exists in exactly one place. Deliberately has no stubbed `psql` or
-`cloud-sql-proxy` on `PATH` — it never needs one. **124 assertions.**
+that the guard exists in exactly one place, and (OPS-18) rejection of any of the five
+libpq connection-overriding query parameters. Deliberately has no stubbed `psql` or
+`cloud-sql-proxy` on `PATH` — it never needs one. **141 assertions.**
 Run: `bash scripts/__tests__/confirm-target.test.sh`
 
 ### `csv-cleanup.test.sh`

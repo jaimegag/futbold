@@ -211,7 +211,7 @@ Plans:
   3. Cloud Run backend `--min-instances` is read from one parameterized source consumed by both `scripts/deploy-cloudrun.sh` and `.github/workflows/ci-cloudrun.yml`, rather than the literal `1` appearing independently in each file. **Restated in-phase (2026-08-29), following Phase 85's pattern:** the original wording named a mechanism — min-instances "read from one parameterized source consumed by both" — and a shared bash/YAML source was considered and declined (Phase 86 D-07), because it needs cross-language plumbing between bash and GitHub Actions YAML and adds a file the workflow must source correctly before every `gcloud` call, for no gain over the property actually required: that the value cannot silently drift between the two deploy paths. That property is satisfied by a consistency check asserting both files carry the same values — deliberately widened per Phase 86 D-08 to cover both services and all four literals, backend `1` and frontend `0`, since the frontend's scale-to-zero is as documented and as able to drift as the backend's always-warm setting. Evidence: the `[RUN-06]` block in `ci-wiring.test.sh` and three adversarial mutations (workflow side, script side, duplicated flag) each observed RED by name and reverted — see `86-03-SUMMARY.md`.
   4. `confirm-target.test.sh` and `db-migration.integration.test.sh` both stay green after the guard change, and a real or stubbed Cloud Run deploy still succeeds with the parameterized min-instances value applied. **Restated in-phase (2026-08-29):** this criterion's final clause read "...a real or stubbed Cloud Run deploy still succeeds with the **parameterized min-instances value** applied" — nothing is parameterized under Phase 86 D-07's chosen route (two independent literals cross-checked by a test), so that clause was not satisfiable as written. The first clause (`confirm-target.test.sh` / `db-migration.integration.test.sh` staying green) and the "real or stubbed" wording are correct as written and are unchanged; "the parameterized min-instances value" is amended to "the consistency-enforced min-instances value" under the same Phase 86 D-07 rationale as criterion 3 above, with the same evidence — see `86-03-SUMMARY.md`.
 
-**Plans**: 2/3 plans executed
+**Plans**: 3/3 plans executed
 
 Plans:
 **Wave 1**
@@ -247,7 +247,7 @@ Plans:
 |-------|----------------|--------|-----------|
 | 84 — Failsafe Binding & IT Quarantine | 17/17 | Complete    | 2026-08-28 |
 | 85 — CI Wiring Integrity | 6/6 | Complete    | 2026-08-29 |
-| 86 — Deploy Path Consistency | 2/3 | In Progress|  |
+| 86 — Deploy Path Consistency | 3/3 | In Progress|  |
 | 87 — Frontend Fixes | 0/TBD | Not started | - |
 
 Phases 1–83 (v0.1–v4.2): all complete — see `.planning/milestones/` for per-milestone detail.

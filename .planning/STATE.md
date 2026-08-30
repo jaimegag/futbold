@@ -5,16 +5,16 @@ milestone_name: Test Gate Integrity & Debt Paydown
 current_phase: 86
 current_phase_name: Deploy Path Consistency
 status: executing
-stopped_at: Completed 86-02-PLAN.md
-last_updated: "2026-08-30T03:32:39.517Z"
-last_activity: 2026-08-29
-last_activity_desc: Phase 86 Plan 01 executed — OPS-18 connect-time guard closed
-state_head: 1f9ca16c2769728085dd0e64c07596778f5346d9
+stopped_at: Completed 86-03-PLAN.md
+last_updated: "2026-08-30T03:44:39.083Z"
+last_activity: 2026-08-30
+last_activity_desc: Phase 86 all 3 plans executed — OPS-18 guard, OPS-17 origin gate, RUN-06 min-instances parity
+state_head: 03f626b4b7f9fa41259db668e178819ba0d20b36
 progress:
   total_phases: 4
   completed_phases: 2
   total_plans: 26
-  completed_plans: 25
+  completed_plans: 26
   percent: 50
 ---
 
@@ -32,9 +32,9 @@ See: .planning/PROJECT.md (updated 2026-08-22 after v4.2 milestone close)
 ## Current Position
 
 Phase: 86 (Deploy Path Consistency) — EXECUTING
-Plan: 2 of 3
+Plan: 3 of 3
 Total Plans in Phase: 3
-Status: Ready to execute
+Status: All plans executed — awaiting verification + security review
 Phase-level ROADMAP checkbox deliberately left `[ ]` until `/gsd-secure-phase 85`
 reports threats_open: 0 and `/gsd-verify-work 85` passes UAT.
 Last activity: 2026-08-29 — Phase 86 Plan 01 executed (OPS-18 connect-time query-string guard)

@@ -57,7 +57,7 @@ REQ-IDs continue existing category numbering (TEST from 06, OPS from 16, RUN fro
       and other non-overriding parameters — because these importers front production and
       `seed-demo.sh`'s `guard_url()` fronts a local throwaway database (OPS-F1).
 
-- [ ] **RUN-06**: The backend and frontend Cloud Run min-instances values are enforced to agree
+- [x] **RUN-06**: The backend and frontend Cloud Run min-instances values are enforced to agree
       across both deploy files by a test, so the always-warm and scale-to-zero decisions cannot
       silently drift apart (RUN-F1).
 
@@ -150,7 +150,7 @@ Populated during roadmap creation.
 | TEST-12 | Phase 85 | Complete |
 | OPS-17 | Phase 86 | Complete |
 | OPS-18 | Phase 86 | Complete |
-| RUN-06 | Phase 86 | Pending |
+| RUN-06 | Phase 86 | Complete |
 | UX-11 | Phase 87 | Pending |
 | UX-12 | Phase 87 | Pending |
 | UX-13 | Phase 87 | Pending |

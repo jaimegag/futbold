@@ -109,19 +109,21 @@ triggered rejection instead of echoing the query string verbatim if it could con
 `deploy-cloudrun.sh` before its own gcloud calls: `PROJECT_ID`, `REGION`, `BACKEND_SERVICE`,
 `VITE_API_URL` (see its own `: "${VAR:?...}"` preflight block, lines 24-27 of that script). All
 four already exist as shell variables at the point in `deploy-cloudrun.sh` right after section
-"── 3. Derived values" (line ~68) and before "── 4. Resolved-target echo" (line ~72) — `REGION`
-is defaulted at line 60, `BACKEND_SERVICE` at line 61, `VITE_API_URL` at line 64, `PROJECT_ID` is
-required at line 51.
+"── 2. Defaulted shape values" and before "── 3. Derived values" — `REGION` is defaulted at line
+61, `BACKEND_SERVICE` at line 62, `VITE_API_URL` at line 65 (all corrected from an earlier
+off-by-one; verified 2026-08-30 in 86-02), `PROJECT_ID` is required at line 50.
 
-**Placement (fail-closed by placement, not a flag — hard constraint 4):** call the gate
-immediately after section 3 (derived values) and BEFORE section 4's resolved-target echo / the
-`gcloud config set project` call / section 5's `docker build`. This mirrors CI's placement:
-the CI gate step (line 182 area) runs after "Set up Cloud SDK" and before "Configure Docker for
-Artifact Registry" / any `docker build` step — i.e. after gcloud auth is usable, before the first
-build. In `deploy-cloudrun.sh` the equivalent point is after all vars are resolved (section 3) and
-before the first `docker build` (section 5) — `ci-wiring.test.sh`'s own `[D-13]` step-ordering
-assertion (lines 306-320, using `line_of()`) is the exact style of proof to reuse if planner adds
-a local-path equivalent ordering check.
+**Placement (fail-closed by placement, not a flag — hard constraint 4; corrected to D-12's locked
+decision as implemented in 86-02):** the gate runs in a new section 5b, immediately before section
+6's frontend `docker build` — NOT before section 4's resolved-target echo / `gcloud config set
+project` / the backend build in section 5, as an earlier draft of this note suggested. `VITE_API_URL`
+is baked at build time by the frontend build alone, so that placement is the last point before the
+only build that can bake a wrong origin, while still letting a first deploy build/push the backend
+image before the gate can block it (the residual fresh-project case — the backend Cloud Run
+*service* itself isn't created until section 7 — is answered by a documented bootstrap procedure
+in `docs/CLOUD-RUN-SETUP.md` §A-7, not by a conditional). `ci-wiring.test.sh`'s own `[D-13]`
+step-ordering assertion (lines 306-320, using `line_of()`) is the exact style of proof to reuse if
+planner adds a local-path equivalent ordering check.
 
 **Call shape to add** (single line, matching the script's existing bare-invocation style — no
 `||`, no chaining, consistent with the CALLER CONTRACT convention documented elsewhere in this

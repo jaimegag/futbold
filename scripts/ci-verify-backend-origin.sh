@@ -20,7 +20,7 @@ set -euo pipefail
 # todo's option 2), not a rename and not a published-variable-contract change.
 #
 # Implements: D-13
-# (.planning/todos/pending/2026-08-07-backend-origin-named-twice-across-deploy-paths.md)
+# (.planning/todos/completed/2026-08-07-backend-origin-named-twice-across-deploy-paths.md)
 
 # ── Required inputs (fail-closed on missing config, no silent default) ─────────
 : "${PROJECT_ID:?must export PROJECT_ID before running this script (D-13)}"

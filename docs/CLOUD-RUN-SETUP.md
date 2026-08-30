@@ -227,6 +227,34 @@ The script also requires `PROJECT_ID`, `RUNTIME_SA`, `SQL_INSTANCE_CONN`, `BACKE
 fresh session, either re-run A-1's export block or use `local/deploy.env` (documented in B-1),
 which the script loads automatically.
 
+**Cross-path origin gate (OPS-17).** Both this local script and the CI workflow (A-8) now run
+`scripts/ci-verify-backend-origin.sh` immediately before the frontend Docker image is built — it
+compares the configured origin (`BACKEND_URL` here / `vars.VITE_API_URL` in CI) against what
+`gcloud` reports as the backend service's real origin, and aborts the deploy before any frontend
+image is built if they don't match. The two names are deliberately **not** unified into one:
+nothing compares them to each other directly (the local path cannot read a GitHub repository
+variable and CI cannot read `local/deploy.env`), but each path independently checks its own value
+against `gcloud`, so the two stay *transitively* consistent. There is deliberately no flag to skip
+this check.
+
+Running the local script now additionally requires:
+- The `gcloud beta` component (see A-6's note above; `gcloud components install beta --quiet`).
+- An identity carrying `run.domainmappings.list` — `roles/run.developer` does **not** include it,
+  `roles/run.viewer` does. `scripts/bootstrap-gcp.sh` grants this when provisioning a new
+  environment.
+
+**Fresh-project bootstrap note.** On a project where the backend Cloud Run service does not yet
+exist, the gate's service lookup fails and the script aborts here — the backend service itself
+isn't created until later in this same script. This is a one-time, documented gap, not a bypass:
+create the backend service once directly (re-run just this script's backend build/push/deploy
+steps, or run `gcloud run deploy futbold-backend` with the same flags the script uses), then run
+`bash scripts/deploy-cloudrun.sh` normally from then on — the gate passes on every later run once
+the service (and, after A-6's domain mapping is created, the custom domain) resolves. **Do not
+repoint `BACKEND_URL` at the new service's `run.app` URL as a workaround** — A-6 maps
+`api.<your-domain>` to `futbold-backend` before this gate ever runs, so keeping `BACKEND_URL` at
+the custom domain is what makes the gate match; repointing it at the `run.app` URL would instead
+bake that URL into the frontend bundle in place of the intended custom domain.
+
 The script builds and pushes Docker images for both the backend and frontend, then deploys both Cloud Run services with the canonical flags (service account, Cloud SQL instance connection, `--set-secrets`, `--port=80` for the frontend, `--cpu-boost` for the backend).
 
 The two services are deployed with **different scaling settings**: the backend runs always-warm at

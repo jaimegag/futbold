@@ -105,3 +105,37 @@ Option 2 is the one that actually closes the silent-success case; option 3 is th
 - `scripts/deploy-cloudrun.sh:65` — the local derivation this todo proposes mirroring or asserting
 - `CLAUDE.md` § "Team branding env vars" — why a wrong `VITE_*` value is invisible to file
   inspection and fixed for the life of a bundle
+
+## Resolution (2026-08-30, Phase 86 plan 86-02, OPS-17)
+
+**Option 2 was taken — a cross-path consistency assertion, not a rename.** `BACKEND_URL` (local)
+and `VITE_API_URL` (CI) still exist under their own names; nothing in `scripts/deploy-cloudrun.sh`,
+`.github/workflows/ci-cloudrun.yml`, or `docs/CLOUD-RUN-SETUP.md` was renamed. This retires the
+todo on the grounds recorded in `.planning/phases/86-deploy-path-consistency/86-CONTEXT.md` D-05:
+ROADMAP criterion 1 explicitly permits a fail-closed consistency check as an alternative to a
+single named source, so the silent-divergence risk this todo actually cared about is closed
+without touching either name.
+
+**What actually closes the risk:** `scripts/ci-verify-backend-origin.sh` (Phase 80's D-13 gate,
+CI-only until now) now also runs on the local deploy path, called unconditionally from
+`scripts/deploy-cloudrun.sh` immediately before the frontend Docker build — the one step that
+bakes `VITE_API_URL` into the image. A `VITE_API_URL`/`BACKEND_URL` that no longer matches the
+backend service's real origin now aborts the local deploy the same way it already aborted CI,
+before any frontend image is built. Proven against a stubbed `gcloud` in
+`scripts/__tests__/deploy-cloudrun-resolution.test.sh` (41 assertions; no live deploy required).
+
+**Stated explicitly, because it is the reasoning that makes leaving the names split safe:** nothing
+compares the local `BACKEND_URL` against CI's `vars.VITE_API_URL` directly — the local path cannot
+read a GitHub repository variable, and CI cannot read `local/deploy.env`. What the design actually
+achieves is that **each path independently compares its own value against gcloud**, so the two are
+*transitively* consistent (both must equal the resolved backend origin, therefore they equal each
+other) rather than *directly* compared. That is a sound answer to this todo's failure mode and it
+is precisely why the rename (option 1) was declined — a direct comparison would need one of the two
+paths to read the other's config source, which neither can do today.
+
+A rename (option 1) was considered — see this file's own Options section above — and declined,
+because it would touch a configured GitHub repository variable, the deploy script, the workflow,
+and `docs/CLOUD-RUN-SETUP.md` for no behavioral gain over the gate. The residual fresh-project
+bootstrap case this move narrows (the backend Cloud Run service does not exist on a project's very
+first deploy) is documented as a one-time procedure in `docs/CLOUD-RUN-SETUP.md` §A-7, not answered
+by a flag or conditional — see D-06/D-12 in `86-CONTEXT.md`.

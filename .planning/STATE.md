@@ -2,20 +2,20 @@
 gsd_state_version: 1.0
 milestone: v4.3
 milestone_name: Test Gate Integrity & Debt Paydown
-current_phase: 86
-current_phase_name: Deploy Path Consistency
-status: executing
-stopped_at: Completed 86-03-PLAN.md
-last_updated: "2026-08-30T03:44:39.083Z"
+current_phase: 87
+current_phase_name: Frontend Fixes
+status: planning
+stopped_at: Phase 86 complete, ready to plan Phase 87
+last_updated: "2026-08-30T15:13:39.191Z"
 last_activity: 2026-08-30
-last_activity_desc: Phase 86 all 3 plans executed — OPS-18 guard, OPS-17 origin gate, RUN-06 min-instances parity
-state_head: 03f626b4b7f9fa41259db668e178819ba0d20b36
+last_activity_desc: Phase 86 complete, transitioned to Phase 87
+state_head: c8818aa2cb8ce77a0d59517f215ca916b70db3e4
 progress:
   total_phases: 4
-  completed_phases: 2
+  completed_phases: 3
   total_plans: 26
   completed_plans: 26
-  percent: 50
+  percent: 75
 ---
 
 # Project State: Futbold
@@ -31,13 +31,13 @@ See: .planning/PROJECT.md (updated 2026-08-22 after v4.2 milestone close)
 
 ## Current Position
 
-Phase: 86 (Deploy Path Consistency) — EXECUTING
-Plan: 3 of 3
+Phase: 87 — Frontend Fixes
+Plan: Not started
 Total Plans in Phase: 3
-Status: All plans executed — awaiting verification + security review
+Status: Ready to plan
 Phase-level ROADMAP checkbox deliberately left `[ ]` until `/gsd-secure-phase 85`
 reports threats_open: 0 and `/gsd-verify-work 85` passes UAT.
-Last activity: 2026-08-29 — Phase 86 Plan 01 executed (OPS-18 connect-time query-string guard)
+Last activity: 2026-08-30 — Phase 86 complete, transitioned to Phase 87
 
 ## Research Provenance
 
@@ -187,7 +187,7 @@ REQUIREMENTS.md → Out of Scope):**
 ## Session Continuity
 
 Last session: 2026-08-30T03:32:37.058Z
-Stopped at: Completed 86-02-PLAN.md
+Stopped at: Phase 86 complete, ready to plan Phase 87
 Resume file: None
 
 ## Operator Next Steps

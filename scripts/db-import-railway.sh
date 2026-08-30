@@ -13,6 +13,11 @@ SQL_FILE="${1:?Error: pass the path to the exported .sql file as the first argum
 
 [[ -f "${SQL_FILE}" ]] || { echo "Error: file not found: ${SQL_FILE}"; exit 1; }
 
+# OPS-18: validate the connection URL BEFORE any connection is opened. Under set -euo
+# pipefail, a bare VAR="$(derive_target_db ...)" aborts here on a rejected URL, so no psql
+# connection and no DESTRUCTIVE WARNING banner is ever reached with an unvalidated URL.
+TARGET_DB="$(derive_target_db "${RAILWAY_DATABASE_URL}")"
+
 # ── 2. Confirmation ────────────────────────────────────────────────────────────
 # CR-02: use quote_ident() so table names are safely quoted in the TRUNCATE statement
 TABLES=$(psql "${RAILWAY_DATABASE_URL}" -t -A -c \
@@ -40,7 +45,6 @@ if [[ "${CONFIRM}" != "y" && "${CONFIRM}" != "Y" ]]; then
 fi
 
 # Type-to-confirm guard (D-03): sourced from lib/confirm-target.sh.
-TARGET_DB="$(derive_target_db "${RAILWAY_DATABASE_URL}")"
 confirm_target_db "${RAILWAY_DATABASE_URL}"
 
 # [D-06/D-09] AR-01: confirm_target_db sets CONFIRM_TARGET_DB_OK in THIS shell on success.

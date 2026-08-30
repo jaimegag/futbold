@@ -46,7 +46,7 @@ CONFIRM_TARGET_DB_OK=""
 # matching, which behaves identically no matter what's on PATH, since nothing external runs.
 _parse_db_url() {
   local url="$1"
-  local rest before_frag before_query userinfo hostlist_and_path path trimmed dbname
+  local rest before_frag before_query userinfo hostlist_and_path path trimmed dbname ops18_query ops18_pair ops18_key ops18_canon
 
   _P_USERINFO=""; _P_DBNAME=""; _P_HAS_USERINFO=0
 
@@ -61,6 +61,50 @@ _parse_db_url() {
   rest="${url#*://}"
   before_frag="${rest%%#*}"
   before_query="${before_frag%%\?*}"
+
+  # OPS-18 (D-01/D-02/D-04): reject a URL whose query string carries a libpq
+  # connection-overriding parameter -- host, hostaddr, port, dbname or service. OPS-13/D-03
+  # already fixed DERIVATION (the query is stripped above before the path is read, so
+  # derive_target_db returns the correct name even for a URL like this). The gap that closes is
+  # narrower and worse: libpq itself HONOURS these five keywords at connect time, so a
+  # confirmed target can silently diverge from where psql actually connects. `service` is
+  # included because pg_service.conf can set the other four indirectly. Matching is
+  # case-insensitive (per-character bracket globs, not ${var,,} or `shopt -s nocasematch` --
+  # this box runs bash 3.2.57, and the latter is global shell state a sourced library must not
+  # leave altered in the importer's shell) because libpq treats connection keywords
+  # case-insensitively too. A key containing '%' is refused outright rather than decoded --
+  # legitimate keyword keys are never percent-encoded, so refusing is both correct and
+  # fail-closed. The abort names only the matched CANONICAL keyword, never the raw key as
+  # supplied (review finding 9: a crafted key can carry terminal escape bytes into an
+  # operator's terminal). This deliberately does NOT copy seed-demo.sh's blanket query
+  # rejection (D-02): these importers front production, where ?sslmode=require is legitimate
+  # and often mandatory, so only these five keys are refused and everything else passes.
+  case "${before_frag}" in
+    *\?*)
+      ops18_query="${before_frag#*\?}"
+      while :; do
+        ops18_pair="${ops18_query%%&*}"
+        ops18_key="${ops18_pair%%=*}"
+        ops18_canon=""
+        case "${ops18_key}" in
+          [hH][oO][sS][tT]) ops18_canon="host" ;;
+          [hH][oO][sS][tT][aA][dD][dD][rR]) ops18_canon="hostaddr" ;;
+          [pP][oO][rR][tT]) ops18_canon="port" ;;
+          [dD][bB][nN][aA][mM][eE]) ops18_canon="dbname" ;;
+          [sS][eE][rR][vV][iI][cC][eE]) ops18_canon="service" ;;
+          *%*) ops18_canon="a percent-encoded key" ;;
+        esac
+        if [[ -n "${ops18_canon}" ]]; then
+          echo "Aborted: connection URL carries the libpq connection parameter '${ops18_canon}', which libpq honours at connect time -- refusing rather than risk connecting somewhere other than the displayed target." >&2
+          return 1
+        fi
+        case "${ops18_query}" in
+          *\&*) ops18_query="${ops18_query#*&}" ;;
+          *) break ;;
+        esac
+      done
+      ;;
+  esac
 
   case "${before_query}" in
     *@*)

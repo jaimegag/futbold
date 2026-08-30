@@ -84,6 +84,8 @@ assert_not_contains() {
 #   - derive_target_db case 8  (OPS-13/D-03) — trailing slash: whole URL incl. userinfo → 'futbold'
 #   - derive_target_db case 9  (OPS-13/D-02) — no path segment: authority incl. userinfo → fails closed
 #   - derive_target_db case 10 (OPS-13/D-03) — ?query-slash hijack: 'x' → 'futbold'
+#   - derive_target_db case 10 (OPS-18/D-01/D-04) — connect-time gap closed: 'futbold' → fails
+#     closed (supersedes the OPS-13/D-03 entry above for case 10; both flips are real history)
 #
 # Same case numbers, same input variables (RAW_SLASH_PW_URL, TRAILING_SLASH_URL, NO_PATH_URL,
 # QUERY_SLASH_URL) as the pre-hardening version of this file — only the expected values and the
@@ -200,17 +202,17 @@ assert_contains "9: HARDENED (OPS-13/D-02) - abort message names the missing dat
 assert_not_contains "9: HARDENED (OPS-13/D-02) - abort message does not echo the input URL" \
   "${NO_PATH_URL}" "${RUN_OUT}"
 
-# 10: HARDENED (OPS-13/D-03) - was: a slash inside a ?query value hijacked the derivation,
-# because the greedy .*/ matched the LAST slash in the whole string -- including one inside the
-# query string, not the path -- so the name an operator was asked to type ('x') diverged from
-# the database libpq would actually connect to ('futbold'). This was the sharpest of the four
-# defects: a confirmed "yes" against the wrong derived name. Now: the query string is stripped
-# before the path is read (same rule as case 3's ?query-suffix handling), so this no longer
-# hijacks and derives the correct target.
+# 10: OPS-18 (D-01/D-03/D-04) - was: after OPS-13/D-03, the query string is stripped before the
+# path is read, so derive_target_db correctly returns 'futbold' for this URL even though it
+# carries '?host=evil.example.com/x' -- derivation was fixed. But libpq itself HONOURS a
+# '?host=' parameter when psql actually connects, so the guard could display 'futbold', take a
+# confirmed "yes", and TRUNCATE evil.example.com instead (D-04). Now: any of five libpq
+# connection-overriding parameters (host, hostaddr, port, dbname, service) is refused outright
+# rather than derived from, closing the connect-time gap OPS-13 left open.
 QUERY_SLASH_URL="postgresql://${SYN_USER}:${SYN_PW}@db.example.com:5432/futbold?host=evil.example.com/x"
-assert_eq "10: HARDENED (OPS-13/D-03) - query-slash no longer hijacks, derives 'futbold'" \
-  "futbold" \
-  "$(derive_target_db "${QUERY_SLASH_URL}")"
+run_derivation derive_target_db "${QUERY_SLASH_URL}"
+assert_eq "10: OPS-18 (D-01/D-03) — '?host=' now rejected, no longer derives 'futbold'" "1" "${RUN_RC}"
+assert_contains "10: OPS-18 (D-01) — abort names the canonical parameter 'host'" "host" "${RUN_OUT}"
 
 echo ""
 echo "=== additional boundary coverage (Task 1: new OPS-13 edge cases) ==="

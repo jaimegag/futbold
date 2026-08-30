@@ -5,16 +5,16 @@ milestone_name: Test Gate Integrity & Debt Paydown
 current_phase: 86
 current_phase_name: Deploy Path Consistency
 status: executing
-stopped_at: Phase 85 complete, ready to plan Phase 86
-last_updated: "2026-08-30T02:01:37.931Z"
+stopped_at: Completed 86-01-PLAN.md
+last_updated: "2026-08-30T03:15:34.000Z"
 last_activity: 2026-08-29
-last_activity_desc: Phase 86 planning complete
-state_head: 1de319217b682353d850b6b45e6ec1ada47e7bb0
+last_activity_desc: Phase 86 Plan 01 executed — OPS-18 connect-time guard closed
+state_head: 52e232eab4b3e1eaa730796812bd2fa0c43491ca
 progress:
   total_phases: 4
   completed_phases: 2
   total_plans: 26
-  completed_plans: 23
+  completed_plans: 24
   percent: 50
 ---
 
@@ -31,13 +31,13 @@ See: .planning/PROJECT.md (updated 2026-08-22 after v4.2 milestone close)
 
 ## Current Position
 
-Phase: 86 (Deploy Path Consistency) — READY TO EXECUTE
-Plan: Not started
+Phase: 86 (Deploy Path Consistency) — EXECUTING
+Plan: 1 of 3
 Total Plans in Phase: 3
-Status: Ready to execute
+Status: Executing Phase 86 — 86-01 complete (OPS-18), 86-02/86-03 remain
 Phase-level ROADMAP checkbox deliberately left `[ ]` until `/gsd-secure-phase 85`
 reports threats_open: 0 and `/gsd-verify-work 85` passes UAT.
-Last activity: 2026-08-29 — Phase 86 planning complete
+Last activity: 2026-08-29 — Phase 86 Plan 01 executed (OPS-18 connect-time query-string guard)
 
 ## Research Provenance
 
@@ -186,8 +186,8 @@ REQUIREMENTS.md → Out of Scope):**
 
 ## Session Continuity
 
-Last session: 2026-08-29T13:52:37.480Z
-Stopped at: Phase 85 complete, ready to plan Phase 86
+Last session: 2026-08-30T03:15:34.000Z
+Stopped at: Completed 86-01-PLAN.md
 Resume file: None
 
 ## Operator Next Steps
@@ -243,6 +243,7 @@ Resume file: None
 | Phase 85 P03 | ~5min | 3 tasks | 9 files |
 | Phase 85 P05 | ~15min | 2 tasks | 0 files |
 | Phase 85 P06 | ~13min | 3 tasks | 3 files |
+| Phase 86 P01 | ~25min | 3 tasks | 6 files |
 
 ## Decisions
 
@@ -302,6 +303,7 @@ Resume file: None
 - [Phase 85]: 85-03: wired all nine remaining DB-free suites to the shared self-check across all three tail shapes (uniform, inlined-Results, diagnostic-echo fallthrough) — Followed the plan's per-file placement/bracket-fold prescriptions exactly; no bracket-style normalization, no print_results conversion for csv-cleanup/db-import-local; all nine unchanged counts (29/124/39/48/13/4/23/6/33) reconfirmed live
 - [Phase 85]: [Phase 85]: 85-05: Adversarially proved TEST-10/TEST-11 by mutation (unwired probe suite, stripped exec bit) rather than inheriting REQUIREMENTS.md's already-satisfied claim — both mutations reverted, tree clean, D-08 non-strengthening reconfirmed
 - [Phase 85]: [Phase 85]: 85-06: Rewrote ROADMAP criteria 3/4 in-phase (D-11) with provenance recorded (0.29s vs ~16s cost estimate, [D-14] loop deletion), retired both folded todos on 85-05's adversarial evidence rather than an inherited claim, and enforced D-09's line-budget gates (355<453, 5996<=6019) with a full green 12-suite sweep -- zero gap-closure rounds run (D-10)
+- [Phase 86]: 86-01: _parse_db_url rejects exactly five libpq connection-overriding keys (host, hostaddr, port, dbname, service, case-insensitive, plus any percent-encoded key) rather than a blanket query rejection (D-01/D-02); both prod importers' existing derive_target_db call relocated (not duplicated) above their first psql call, closing review finding 3; abort message names only the matched canonical keyword, never the raw key (review finding 9); confirm-target.test.sh grew by exactly +11 lines (124->141 assertions), full budget used with zero headroom rolled forward
 
 ## Deferred Items — Acknowledged at Milestone Close
 

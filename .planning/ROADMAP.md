@@ -211,12 +211,12 @@ Plans:
   3. Cloud Run backend `--min-instances` is read from one parameterized source consumed by both `scripts/deploy-cloudrun.sh` and `.github/workflows/ci-cloudrun.yml`, rather than the literal `1` appearing independently in each file.
   4. `confirm-target.test.sh` and `db-migration.integration.test.sh` both stay green after the guard change, and a real or stubbed Cloud Run deploy still succeeds with the parameterized min-instances value applied.
 
-**Plans**: 3 plans
+**Plans**: 1/3 plans executed
 
 Plans:
 **Wave 1**
 
-- [ ] 86-01-PLAN.md — OPS-18: reject the five libpq connection-overriding query parameters in the shared importer guard (D-01), naming the canonical keyword rather than the raw key, deliberately diverging from `seed-demo.sh`'s blanket rule (D-02), proven by golden case 10 flipping from "derives futbold" to "rejects"; also hoist each importer's existing `derive_target_db` call above its first `psql` so nothing connects with an unvalidated URL
+- [x] 86-01-PLAN.md — OPS-18: reject the five libpq connection-overriding query parameters in the shared importer guard (D-01), naming the canonical keyword rather than the raw key, deliberately diverging from `seed-demo.sh`'s blanket rule (D-02), proven by golden case 10 flipping from "derives futbold" to "rejects"; also hoist each importer's existing `derive_target_db` call above its first `psql` so nothing connects with an unvalidated URL
 
 **Wave 2** *(blocked on Wave 1 completion)*
 
@@ -247,7 +247,7 @@ Plans:
 |-------|----------------|--------|-----------|
 | 84 — Failsafe Binding & IT Quarantine | 17/17 | Complete    | 2026-08-28 |
 | 85 — CI Wiring Integrity | 6/6 | Complete    | 2026-08-29 |
-| 86 — Deploy Path Consistency | 0/3 | Not started | - |
+| 86 — Deploy Path Consistency | 1/3 | In Progress|  |
 | 87 — Frontend Fixes | 0/TBD | Not started | - |
 
 Phases 1–83 (v0.1–v4.2): all complete — see `.planning/milestones/` for per-milestone detail.

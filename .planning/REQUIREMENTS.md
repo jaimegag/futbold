@@ -48,7 +48,7 @@ REQ-IDs continue existing category numbering (TEST from 06, OPS from 16, RUN fro
 - [ ] **OPS-17**: The backend origin is derived from a single source across every deploy path,
       not named twice — closing the 2026-08-07 todo.
 
-- [ ] **OPS-18**: The importers' type-to-confirm guard rejects libpq query-string overrides
+- [x] **OPS-18**: The importers' type-to-confirm guard rejects libpq query-string overrides
       (`?host=`, `?dbname=`) exactly as `seed-demo.sh`'s `guard_url()` does, so a crafted URL
       cannot redirect a confirmed-safe target (OPS-F1).
 
@@ -144,7 +144,7 @@ Populated during roadmap creation.
 | TEST-11 | Phase 85 | Complete |
 | TEST-12 | Phase 85 | Complete |
 | OPS-17 | Phase 86 | Pending |
-| OPS-18 | Phase 86 | Pending |
+| OPS-18 | Phase 86 | Complete |
 | RUN-06 | Phase 86 | Pending |
 | UX-11 | Phase 87 | Pending |
 | UX-12 | Phase 87 | Pending |

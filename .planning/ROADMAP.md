@@ -211,7 +211,20 @@ Plans:
   3. Cloud Run backend `--min-instances` is read from one parameterized source consumed by both `scripts/deploy-cloudrun.sh` and `.github/workflows/ci-cloudrun.yml`, rather than the literal `1` appearing independently in each file.
   4. `confirm-target.test.sh` and `db-migration.integration.test.sh` both stay green after the guard change, and a real or stubbed Cloud Run deploy still succeeds with the parameterized min-instances value applied.
 
-**Plans**: TBD
+**Plans**: 3 plans
+
+Plans:
+**Wave 1**
+
+- [ ] 86-01-PLAN.md — OPS-18: reject the five libpq connection-overriding query parameters in the shared importer guard (D-01), deliberately diverging from `seed-demo.sh`'s blanket rule (D-02), proven by golden case 10 flipping from "derives futbold" to "rejects"
+
+**Wave 2** *(blocked on Wave 1 completion)*
+
+- [ ] 86-02-PLAN.md — OPS-17: run Phase 80's extracted origin gate on the local deploy path too (D-06) without renaming `BACKEND_URL`/`VITE_API_URL` (D-05), proven against a stubbed `gcloud` (D-09), and retire the 2026-08-07 todo
+
+**Wave 3** *(blocked on Wave 2 completion)*
+
+- [ ] 86-03-PLAN.md — RUN-06: assert min-instances parity across both deploy files for both services (D-07/D-08) with a yq-parsed, provably non-vacuous check, then amend ROADMAP criteria 2 and 3 in-phase (Phase 86 D-11)
 
 ### Phase 87: Frontend Fixes
 
@@ -234,7 +247,7 @@ Plans:
 |-------|----------------|--------|-----------|
 | 84 — Failsafe Binding & IT Quarantine | 17/17 | Complete    | 2026-08-28 |
 | 85 — CI Wiring Integrity | 6/6 | Complete    | 2026-08-29 |
-| 86 — Deploy Path Consistency | 0/TBD | Not started | - |
+| 86 — Deploy Path Consistency | 0/3 | Not started | - |
 | 87 — Frontend Fixes | 0/TBD | Not started | - |
 
 Phases 1–83 (v0.1–v4.2): all complete — see `.planning/milestones/` for per-milestone detail.

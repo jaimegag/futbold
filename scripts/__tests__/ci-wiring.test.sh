@@ -28,7 +28,7 @@ set -euo pipefail
 # specifically that the extracted scripts/ci-verify-backend-origin.sh gate cannot silently
 # drift away from the workflow step that calls it (exact invocation path, subject-file
 # existence, every env key the script requires, step ordering ahead of any docker build).
-# Treat the [D-13] block below as in-scope for this suite, not a misplaced addition.
+# Treat the [D-13] block below (incl. its [RUN-06] min-instances parity check) as in-scope, not a misplaced addition.
 #
 # No env-hygiene `unset ...` block here (contrast db-migration.integration.test.sh and
 # seed-demo.test.sh): this suite invokes no subject script and touches no database, so
@@ -41,6 +41,7 @@ source "${SCRIPT_DIR}/_helpers.sh"
 
 readonly CI_RAILWAY="${REPO_ROOT}/.github/workflows/ci-railway.yml"
 readonly CI_CLOUDRUN="${REPO_ROOT}/.github/workflows/ci-cloudrun.yml"
+readonly DEPLOY_CLOUDRUN="${REPO_ROOT}/scripts/deploy-cloudrun.sh"
 
 # assert_grep_regex label pattern file — like assert_grep but for an
 # extended-regex pattern. Needed to prove a `needs:` array *includes*
@@ -305,14 +306,16 @@ assert_grep "[D-13] the pre-authentication config gate step is still present (no
 PORT80_COUNT="$(grep -c -- '--port=80' "${CI_CLOUDRUN}" || true)"
 assert_eq "[D-13] --port=80 survives on the frontend deploy" "1" "${PORT80_COUNT}"
 
-MININSTANCES1_COUNT="$(grep -c -- '--min-instances=1' "${CI_CLOUDRUN}" || true)"
-assert_eq "[D-13] --min-instances=1 survives on the backend deploy" "1" "${MININSTANCES1_COUNT}"
-
 CONTINUE_ON_ERROR_RAILWAY="$(grep -v '^\s*#' "${CI_RAILWAY}" | grep -c 'continue-on-error' || true)"
 assert_eq "[D-13] ci-railway.yml carries no step-level continue-on-error" "0" "${CONTINUE_ON_ERROR_RAILWAY}"
 
 CONTINUE_ON_ERROR_CLOUDRUN="$(grep -v '^\s*#' "${CI_CLOUDRUN}" | grep -c 'continue-on-error' || true)"
 assert_eq "[D-13] ci-cloudrun.yml carries no step-level continue-on-error" "0" "${CONTINUE_ON_ERROR_CLOUDRUN}"
+
+# [RUN-06] (Phase 86 D-07/D-08/D-13): backend/frontend --min-instances agree across both deploy paths, in this suite's grep/awk idiom by design (Phase 84 D-08's parse-never-text-match rule is not extended here).
+min_all() { awk -v s="$2" '/gcloud run deploy/{f=($0~s)} f&&/--min-instances=/{v=$0;sub(/.*--min-instances=/,"",v);sub(/[^0-9].*/,"",v);printf "%s",v}' "$1"; }
+assert_eq "[RUN-06] backend --min-instances is 1 in BOTH deploy paths (workflow:script)" "1:1" "$(min_all "${CI_CLOUDRUN}" BACKEND_SERVICE):$(min_all "${DEPLOY_CLOUDRUN}" BACKEND_SERVICE)"
+assert_eq "[RUN-06] frontend --min-instances is 0 in BOTH deploy paths (workflow:script)" "0:0" "$(min_all "${CI_CLOUDRUN}" FRONTEND_SERVICE):$(min_all "${DEPLOY_CLOUDRUN}" FRONTEND_SERVICE)"
 
 # line_of <pattern> <file> — first matching line number, or empty if no match.
 line_of() {

@@ -104,18 +104,39 @@ production deploy (D-08), and any change to `seed-demo.sh`'s own `guard_url()`.
 
 ### ROADMAP criteria amendment
 
-- **D-11:** Criteria **2 and 3 are amended in-phase**, following Phase 85's D-11 precedent — rewrite
-  the criterion to state the property, record why the original wording was wrong, and cite the
-  evidence. Specifically:
+- **D-11:** Criteria **2, 3 and 4 are amended in-phase**, following Phase 85's D-11 precedent —
+  rewrite the criterion to state the property, record why the original wording was wrong, and cite
+  the evidence. The three requirement descriptions in `.planning/REQUIREMENTS.md` are amended the
+  same way. Specifically:
   - **Criterion 2** currently says the guard must reject a query string "exactly as `seed-demo.sh`'s
     `guard_url()` already rejects it". That is unsafe for the prod importers (D-02) — amend to name
     the five connection-overriding parameters and state why blanket parity was rejected.
   - **Criterion 3** currently says min-instances must be "read from one parameterized source
     consumed by both". D-07 chose a consistency check instead — amend to state the
     can't-silently-drift property and record that a shared source was considered and declined.
-  - Criteria 1 and 4 are **not** amended; both already permit the chosen routes.
+  - **Criterion 4** ends "…a real or stubbed Cloud Run deploy still succeeds with the
+    **parameterized min-instances value** applied". D-07 keeps two independent literals that are
+    cross-checked — nothing is parameterized — so this clause is not satisfiable as written. Amend
+    "parameterized min-instances value" to the consistency-enforced property, with the same D-07
+    rationale as criterion 3. The "real or stubbed" clause is fine and stays (D-09).
+  - **`.planning/REQUIREMENTS.md` lines ~48–56** still assert the stricter original language that
+    this phase's decisions deliberately reject: OPS-17 "derived from a single source across every
+    deploy path, not named twice" (D-05 declines the rename), OPS-18 "exactly as `seed-demo.sh`'s
+    `guard_url()` does" (D-02 forbids that parity), RUN-06 "parameterized and enforced rather than
+    hardcoded … configuration rather than a literal repeated across files" (D-07 keeps the literals
+    and enforces by test). Amend all three descriptions to match delivered behaviour, citing the
+    deciding D-NN. Do **not** touch their Status cells or checkboxes — those are the CLI's enum
+    (see CLAUDE.md § "REQUIREMENTS.md's Status column is an enum").
+  - Criterion **1** is **not** amended — it explicitly permits a fail-closed cross-path consistency
+    check as an alternative to a single named source, which is exactly D-06's route.
 
   Do **not** close this phase against criteria it does not literally satisfy. Amend first.
+
+  **Correction, 2026-08-29:** an earlier revision of this decision read "Criteria 1 and 4 are not
+  amended; both already permit the chosen routes." That was wrong about criterion 4 — it was written
+  after reading only the "real or stubbed" clause, not the full sentence containing "parameterized".
+  Caught by the plan checker. Recorded rather than silently overwritten, because it is an instance
+  of precisely the failure D-11 exists to prevent.
 
 ### Claude's Discretion
 

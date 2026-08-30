@@ -193,10 +193,35 @@ input variables, only the expected value and label moved — so this is not a bu
   ```
   Aborted: connection URL has no database name; add /<dbname> before the '?' (if any).
   ```
-- **A `/` embedded inside a `?query` value** (e.g. `?host=evil.example.com/x`) — the query string
-  is stripped before the path is read, so the derived name no longer diverges from the database
-  libpq actually connects to; it derives `futbold` correctly, the same as any other well-formed URL.
-  This was the sharpest of the four: a confirmed "yes" against a name that was not the real target.
+- **A `/` embedded inside a `?query` value** (e.g. `?host=evil.example.com/x`) — **OPS-13** closed
+  the *derivation* defect: the query string is stripped before the path is read, so
+  `derive_target_db` correctly returns `futbold` for this shape rather than the string trapped
+  inside the query. This was the sharpest of the four: a confirmed "yes" against a name that was
+  not the real target. That fix alone was not enough, because libpq itself **HONOURS** `?host=`,
+  `?hostaddr=`, `?port=`, `?dbname=` and `?service=` when `psql` actually connects — so a
+  confirmed "yes" against a displayed target could still truncate a different database on a
+  different host. **OPS-18 closes that remaining connect-time gap:** a connection URL carrying
+  any of those five parameters — matched case-insensitively, since libpq treats connection
+  keywords case-insensitively, and any percent-encoded parameter key refused outright rather than
+  decoded — is now refused rather than derived from:
+  ```
+  Aborted: connection URL carries the libpq connection parameter '<keyword>', which libpq
+  honours at connect time -- refusing rather than risk connecting somewhere other than the
+  displayed target.
+  ```
+  The message names only the matched canonical keyword (`host`, `hostaddr`, `port`, `dbname`,
+  `service`, or the phrase `a percent-encoded key`) — never the raw key as supplied, since a
+  crafted key can carry terminal escape bytes. In both `scripts/db-import-railway.sh:23` and
+  `scripts/db-import-cloudsql.sh:53`, this validation now runs before the first `psql` call, so a
+  crafted URL is refused before any connection is opened and before the DESTRUCTIVE WARNING
+  banner displays a target — previously both importers listed tables over the unvalidated URL
+  first (pre-OPS-18: `db-import-railway.sh:18`, `db-import-cloudsql.sh:48`).
+
+  This deliberately diverges from `scripts/seed-demo.sh`'s `guard_url()`, which rejects every
+  query string outright: `seed-demo.sh` fronts a local throwaway `futbold_demo` database that
+  needs no connection parameters, while these importers front **production**, where
+  `?sslmode=require` is legitimate and often mandatory against managed Postgres. The two guards
+  differ on purpose (D-02) and the difference must not be "fixed" into parity.
 - **A raw, unencoded `/` in the password** — the userinfo boundary can no longer be trusted once
   this appears, so the guard refuses to guess and aborts with:
   ```

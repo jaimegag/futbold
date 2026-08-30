@@ -224,7 +224,7 @@ Plans:
 
 **Wave 3** *(blocked on Wave 2 completion)*
 
-- [ ] 86-03-PLAN.md — RUN-06: assert min-instances parity across both deploy files for both services (D-07/D-08) with a yq-parsed, provably non-vacuous check, then amend ROADMAP criteria 2 and 3 in-phase (Phase 86 D-11)
+- [ ] 86-03-PLAN.md — RUN-06: assert min-instances parity across both deploy files for both services (D-07/D-08) with a yq-parsed, provably non-vacuous check, then amend ROADMAP criteria 2, 3 and 4 plus the three REQUIREMENTS.md descriptions in-phase (Phase 86 D-11)
 
 ### Phase 87: Frontend Fixes
 

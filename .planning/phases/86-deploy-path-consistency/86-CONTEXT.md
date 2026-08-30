@@ -102,6 +102,56 @@ production deploy (D-08), and any change to `seed-demo.sh`'s own `guard_url()`.
   whenever a dispatch does happen it will exercise them for the first time. Record the result if it
   runs; do not schedule one to satisfy this phase.
 
+### Post-review decisions (2026-08-29, after `/gsd-review 86`)
+
+These three were opened by `86-REVIEWS.md` and answered by the operator before replanning.
+They are **locked** and supersede the corresponding earlier plan text.
+
+- **D-12:** The origin gate in `scripts/deploy-cloudrun.sh` is called **immediately before the
+  frontend `docker build`** (around line 93), **not** before all builds. Rationale: the stale-origin
+  hazard is entirely about the frontend image — `VITE_API_URL` is baked at frontend build time and
+  nowhere else — so a gate at line 93 still precedes every build that can bake a wrong origin. The
+  pre-everything placement in the earlier 86-02 draft made the **documented first-deploy path
+  impossible**: `docs/CLOUD-RUN-SETUP.md` §A-7 runs `bash scripts/deploy-cloudrun.sh` as the very
+  first deploy, but on a fresh project the backend Cloud Run service does not exist, so
+  `scripts/ci-verify-backend-origin.sh:81`'s `gcloud run services describe` fails →
+  `abort_lookup` → `exit 1` before `gcloud config set project` — the script could never create the
+  service it was being blocked on. At line 93 the backend service has just been created by the
+  preceding `docker build`/deploy, so `describe` resolves. **D-06's no-conditional prohibition
+  stands unchanged** — this is a placement change, not an escape hatch: no flag, no toggle, no
+  `|| true`, no `if`. Task 3 must additionally document the gate's new prerequisites on the *local*
+  deploy path: a `gcloud beta` component and the `run.domainmappings.list` permission.
+  — **Reversibility:** reversible — moving the call is a one-line change.
+
+- **D-13:** RUN-06's min-instances parity check is written in **`ci-wiring.test.sh`'s existing
+  text-matching idiom (grep/awk), not yq**. Rationale: that suite contains **zero** yq references
+  today and decides all 40 of its assertions by text-matching. Introducing yq for four literals
+  pulls in a version-banner assertion (the python `kislyuk/yq` answers differently), then a
+  non-vacuity assertion (a parse failure returns empty), then adversarial rounds proving the
+  non-vacuity assertion is not itself vacuous — the "checker for the checker" chain CLAUDE.md
+  calibration rule 5 exists to stop. It would also extend CLAUDE.md's already-accepted
+  "`yq` v5 would break this suite everywhere — known, not fixed" residual into a **second**
+  CI-gating suite. Phase 84's D-08 ("parse, never text-match") was scoped to the TEST-08 guard
+  `failsafe-binding.test.sh`; `86-CONTEXT.md` generalised it to "any YAML value read", and that
+  generalisation is **withdrawn** here. The property RUN-06 needs — *these four literals agree* —
+  is ~4 lines in the suite's own idiom with no new dependency.
+  — **Reversibility:** reversible — the yq route can be adopted later if a second consumer appears.
+  — **Disambiguation:** *Phase 86 D-13* (this decision) is unrelated to *Phase 80 D-13*, the
+    extracted origin gate `scripts/ci-verify-backend-origin.sh` referenced elsewhere in this file.
+    Always qualify which phase's D-13 is meant.
+
+- **D-14:** The `scripts/__tests__/` line budget is a **hard 22 lines** for this phase, not a
+  post-hoc checkpoint. Measured: `cat scripts/__tests__/*.sh | wc -l` = **5,997** against CLAUDE.md's
+  6,019 ceiling. The earlier three plans budgeted **+62 net** — roughly 3× the headroom — and put the
+  operator decision in wave 3, *after* every line had been written, at which point the only live
+  answer was "amend the ceiling". The ceiling is **not** amended. All three plans are sized to fit
+  within 22 net lines (D-13's grep route recovers most of the difference); anything that does not fit
+  is recorded as a **named residual** in the plan rather than added as an assertion. CLAUDE.md
+  calibration rule 3 applies as written: a guard may not outgrow what it guards, and deleting a rule
+  is preferred to adding one. **The wave-3 `checkpoint:decision` on the line budget is removed** —
+  it is answered here.
+  — **Reversibility:** reversible — the ceiling can be raised in a later phase with evidence.
+
 ### ROADMAP criteria amendment
 
 - **D-11:** Criteria **2, 3 and 4 are amended in-phase**, following Phase 85's D-11 precedent —

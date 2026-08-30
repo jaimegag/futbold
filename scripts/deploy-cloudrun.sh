@@ -65,6 +65,14 @@ AR_REPO_NAME="${AR_REPO_NAME:-futbold}"
 VITE_API_URL="${VITE_API_URL:-${BACKEND_URL}}"
 VITE_CARD_TEMPLATE_URL="${VITE_CARD_TEMPLATE_URL:-}"
 
+# Section 5b's origin gate runs as a separate `bash` child process (OPS-17 /
+# D-06 / D-12), so the four values it requires must be in the environment,
+# not just this script's own shell variables. PROJECT_ID may already be
+# exported by the caller, but REGION/BACKEND_SERVICE/VITE_API_URL are only
+# ever set here (default or local/deploy.env, itself un-exported) — export
+# all four explicitly rather than relying on caller behavior.
+export PROJECT_ID REGION BACKEND_SERVICE VITE_API_URL
+
 # ── 3. Derived values, never stored (D-06: derivation over duplication) ─────
 REPO="${REGION}-docker.pkg.dev/${PROJECT_ID}/${AR_REPO_NAME}"
 
@@ -86,6 +94,31 @@ gcloud config set project "${PROJECT_ID}"
 docker build --platform linux/amd64 -t "${REPO}/backend:latest" backend/
 
 docker push "${REPO}/backend:latest"
+
+# ── 5b. Cross-path origin gate (OPS-17 / D-06 / D-12) ────────────────────────
+# Consumes PROJECT_ID (required, line 50), REGION (defaulted, line 61),
+# BACKEND_SERVICE (line 62) and VITE_API_URL (line 65) — all resolved above,
+# hence this placement is after section 2 and never earlier.
+#
+# Placed immediately before section 6's frontend image build, not before
+# every build, because VITE_API_URL is baked at build time by that ONE step
+# and nowhere else — the frontend image is the entire hazard this gate
+# exists to catch. The backend build/push above and `gcloud config set
+# project` bake no API origin, and a first deploy needs them to have run in
+# order to have an image at all; blocking them ahead of this gate bought
+# nothing. The backend Cloud Run *service* is not created until section 7's
+# `gcloud run deploy "${BACKEND_SERVICE}"` (line 103 pre-change) — this gate
+# does NOT depend on that service already existing to describe a resolvable
+# origin from a domain mapping made in an earlier deploy; on a genuinely
+# fresh project the gate still aborts here, and that residual bootstrap case
+# is answered by a documented one-time procedure in
+# docs/CLOUD-RUN-SETUP.md §A-7, never by a conditional in this script.
+#
+# This is placement, not a flag: there is deliberately no way to skip this
+# call (Phase 85 D-03 fail-closed-by-placement; D-06 no-conditional stands
+# unchanged — D-12 only moved the call site). Neither BACKEND_URL nor
+# VITE_API_URL is renamed (D-05).
+bash "${SCRIPT_DIR}/ci-verify-backend-origin.sh"
 
 # ── 6. Build + Push Frontend Image ───────────────────────────────────────────
 # VITE_* vars baked at build time — cannot come from Secret Manager (PITFALL 10)

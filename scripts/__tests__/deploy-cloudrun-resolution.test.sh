@@ -85,6 +85,8 @@ make_stub_dir() {
   done
   printf '\n'
 } >> "${CAPTURE_LOG}"
+# OPS-17: models a resolvable backend origin for the gate's "describe" lookup — a stub saying nothing makes the gate fail closed on every run, it does not weaken it.
+case "$*" in "run services describe ${STUB_BACKEND_SERVICE:-futbold-backend} "*) printf '%s\n' "${STUB_BACKEND_ORIGIN:-}" ;; esac
 exit 0
 STUB_SCRIPT
   cp "${dir}/_stub_template" "${dir}/gcloud"
@@ -111,8 +113,8 @@ run_golden() {
     VITE_TEAM_NAME="${SYN_TEAM_NAME}" \
     VITE_TEAM_LOGO_URL="${SYN_TEAM_LOGO_URL}" \
     PATH="${STUB_DIR}:${PATH}" \
-    CAPTURE_LOG="${capture_log}" \
-    bash "${SUBJECT}" 2>&1)" && RUN_RC=0 || RUN_RC=$?
+    CAPTURE_LOG="${capture_log}" STUB_BACKEND_ORIGIN="${SYN_BACKEND_URL}" \
+    "$@" bash "${SUBJECT}" 2>&1)" && RUN_RC=0 || RUN_RC=$?
   RUN_CAPTURE="$(cat "${capture_log}" 2>/dev/null || true)"
   RUN_CAPTURE_FILE="${capture_log}"
 }
@@ -147,6 +149,8 @@ cat > "${EXPECTED_GOLDEN_FILE}" <<GOLDEN_EOF
 gcloud config set project ${SYN_PROJECT_ID}
 docker build --platform linux/amd64 -t us-central1-docker.pkg.dev/${SYN_PROJECT_ID}/futbold/backend:latest backend/
 docker push us-central1-docker.pkg.dev/${SYN_PROJECT_ID}/futbold/backend:latest
+gcloud beta run domain-mappings list --region=us-central1 --project=${SYN_PROJECT_ID} --format=value\(metadata.name\,spec.routeName\)
+gcloud run services describe futbold-backend --region=us-central1 --project=${SYN_PROJECT_ID} --platform=managed --format=value\(status.url\)
 docker build --platform linux/amd64 --build-arg VITE_API_URL=${SYN_BACKEND_URL} --build-arg VITE_TEAM_NAME=Synthetic\ FC --build-arg VITE_TEAM_LOGO_URL=${SYN_TEAM_LOGO_URL} --build-arg VITE_CARD_TEMPLATE_URL= -t us-central1-docker.pkg.dev/${SYN_PROJECT_ID}/futbold/frontend:latest frontend/
 docker push us-central1-docker.pkg.dev/${SYN_PROJECT_ID}/futbold/frontend:latest
 gcloud run deploy futbold-backend --image=us-central1-docker.pkg.dev/${SYN_PROJECT_ID}/futbold/backend:latest --region=us-central1 --platform=managed --service-account=${SYN_RUNTIME_SA} --set-cloudsql-instances=${SYN_SQL_INSTANCE_CONN} --set-secrets=DATABASE_JDBC_URL=DATABASE_JDBC_URL:1\,ALLOWED_ORIGIN=ALLOWED_ORIGIN:latest\,MANAGER_USERNAME=MANAGER_USERNAME:latest\,MANAGER_PASSWORD=MANAGER_PASSWORD:latest\,VIEWER_USERNAME=VIEWER_USERNAME:latest\,VIEWER_PASSWORD=VIEWER_PASSWORD:latest\,R2_ACCOUNT_ID=R2_ACCOUNT_ID:latest\,R2_ACCESS_KEY_ID=R2_ACCESS_KEY_ID:latest\,R2_SECRET_ACCESS_KEY=R2_SECRET_ACCESS_KEY:latest\,R2_BUCKET_NAME=R2_BUCKET_NAME:latest\,R2_PUBLIC_URL=R2_PUBLIC_URL:latest --set-env-vars=SPRING_PROFILES_ACTIVE=prod --min-instances=1 --max-instances=1 --memory=512Mi --cpu-boost --allow-unauthenticated --project=${SYN_PROJECT_ID}
@@ -207,6 +211,8 @@ echo "=== D-03 config-file precedence: a value exported in the shell overrides t
 PRECEDENCE_ROOT="${TMPDIR_ROOT}/precedence"
 mkdir -p "${PRECEDENCE_ROOT}/scripts" "${PRECEDENCE_ROOT}/local"
 cp "${SUBJECT}" "${PRECEDENCE_ROOT}/scripts/deploy-cloudrun.sh"
+# deploy-cloudrun.sh invokes the origin gate SCRIPT_DIR-relative, so the isolated tree needs the gate copied beside it too, or `bash` exits 127 and `set -euo pipefail` aborts both D-03 runs.
+cp "${REPO_ROOT}/scripts/ci-verify-backend-origin.sh" "${PRECEDENCE_ROOT}/scripts/"
 PRECEDENCE_SUBJECT="${PRECEDENCE_ROOT}/scripts/deploy-cloudrun.sh"
 
 cat > "${PRECEDENCE_ROOT}/local/deploy.env" <<EOF
@@ -223,7 +229,7 @@ EOF
 # file's value.
 precedence_capture_a="${TMPDIR_ROOT}/precedence-a.log"
 : > "${precedence_capture_a}"
-PRECEDENCE_STDOUT_A="$(env PATH="${STUB_DIR}:${PATH}" CAPTURE_LOG="${precedence_capture_a}" bash "${PRECEDENCE_SUBJECT}" 2>&1)" && PRECEDENCE_RC_A=0 || PRECEDENCE_RC_A=$?
+PRECEDENCE_STDOUT_A="$(env PATH="${STUB_DIR}:${PATH}" CAPTURE_LOG="${precedence_capture_a}" STUB_BACKEND_ORIGIN="${SYN_BACKEND_URL}" bash "${PRECEDENCE_SUBJECT}" 2>&1)" && PRECEDENCE_RC_A=0 || PRECEDENCE_RC_A=$?
 
 assert_eq "D-03 (a): config-file-only run exits 0" "0" "${PRECEDENCE_RC_A}"
 assert_contains "D-03 (a): resolved target uses the config file's project id" \
@@ -233,7 +239,7 @@ assert_contains "D-03 (a): resolved target uses the config file's project id" \
 # exported value wins (D-03).
 precedence_capture_b="${TMPDIR_ROOT}/precedence-b.log"
 : > "${precedence_capture_b}"
-PRECEDENCE_STDOUT_B="$(env PROJECT_ID="shell-override-project" PATH="${STUB_DIR}:${PATH}" CAPTURE_LOG="${precedence_capture_b}" bash "${PRECEDENCE_SUBJECT}" 2>&1)" && PRECEDENCE_RC_B=0 || PRECEDENCE_RC_B=$?
+PRECEDENCE_STDOUT_B="$(env PROJECT_ID="shell-override-project" PATH="${STUB_DIR}:${PATH}" CAPTURE_LOG="${precedence_capture_b}" STUB_BACKEND_ORIGIN="${SYN_BACKEND_URL}" bash "${PRECEDENCE_SUBJECT}" 2>&1)" && PRECEDENCE_RC_B=0 || PRECEDENCE_RC_B=$?
 
 assert_eq "D-03 (b): shell-export-plus-config-file run exits 0" "0" "${PRECEDENCE_RC_B}"
 assert_contains "D-03 (b): resolved target uses the shell-exported project id, not the config file's" \

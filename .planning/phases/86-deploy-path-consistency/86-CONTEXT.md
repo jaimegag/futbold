@@ -116,9 +116,23 @@ They are **locked** and supersede the corresponding earlier plan text.
   first deploy, but on a fresh project the backend Cloud Run service does not exist, so
   `scripts/ci-verify-backend-origin.sh:81`'s `gcloud run services describe` fails →
   `abort_lookup` → `exit 1` before `gcloud config set project` — the script could never create the
-  service it was being blocked on. At line 93 the backend service has just been created by the
-  preceding `docker build`/deploy, so `describe` resolves. **D-06's no-conditional prohibition
-  stands unchanged** — this is a placement change, not an escape hatch: no flag, no toggle, no
+  service it was being blocked on.
+
+  **CORRECTION (2026-08-29, caught by the planner during replanning — recorded, not overwritten,
+  per this file's own D-11 discipline):** the sentence originally written here — *"At line 93 the
+  backend service has just been created by the preceding `docker build`/deploy, so `describe`
+  resolves"* — is **factually wrong about this script's ordering** and must not be repeated.
+  `scripts/deploy-cloudrun.sh:86` builds and `:88` pushes an *image*; the backend Cloud Run
+  **service** is created by `gcloud run deploy "${BACKEND_SERVICE}"` at **`:103`**, which is *after*
+  the frontend build at `:93`. So on a genuinely fresh project `describe` still fails at line 93 and
+  the bootstrap gap is **narrowed, not eliminated**: the preflight, the resolved-target echo,
+  `gcloud config set project` (`:82`) and the backend build+push all now succeed before the gate
+  fires, where the pre-everything placement blocked all of them. The residual fresh-project case is
+  closed by a **documented one-time bootstrap procedure in `docs/CLOUD-RUN-SETUP.md` §A-7**
+  (86-02 Task 3) — never by a conditional. The placement decision itself stands: `:93` is still the
+  last point before the only build that bakes `VITE_API_URL`, which is the entire hazard.
+
+  **D-06's no-conditional prohibition stands unchanged** — this is a placement change, not an escape hatch: no flag, no toggle, no
   `|| true`, no `if`. Task 3 must additionally document the gate's new prerequisites on the *local*
   deploy path: a `gcloud beta` component and the `run.domainmappings.list` permission.
   — **Reversibility:** reversible — moving the call is a one-line change.

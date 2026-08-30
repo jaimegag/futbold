@@ -41,7 +41,7 @@ key-decisions:
   - "RUN-06 parity implemented as one [RUN-06] block inside the existing Phase 80 [D-13] region of ci-wiring.test.sh (after the continue-on-error assertions, before the line_of ordering proof) — no new file, no yq, per Phase 86 D-13."
   - "min_all() emits ALL --min-instances occurrences inside the anchored gcloud run deploy block naming the requested service variable, concatenated with no separator — verified against a real duplicated-flag mutation to yield '01', preserving the at-most-once property the removed MININSTANCES1_COUNT assertion carried (review finding 8)."
   - "ROADMAP criteria 2, 3 and 4 restated in place under Phase 86 D-11, following Phase 85's precedent format: original sentence preserved verbatim, a bolded restatement clause appended naming the rejected alternative, the reason, the property actually required, and the evidence. Criterion 1 left byte-identical; criterion 4's 'real or stubbed Cloud Run deploy still succeeds' clause and its two-suites-green clause preserved verbatim."
-  - "REQUIREMENTS.md's OPS-17/OPS-18/RUN-06 prose rewritten to state delivered behavior; Status cells, checkboxes and the traceability table left untouched per CLAUDE.md's enum-column rule — RUN-06 stays Pending, to be flipped through the CLI at phase close, not by this plan."
+  - "REQUIREMENTS.md's OPS-17/OPS-18/RUN-06 prose rewritten to state delivered behavior, preserving CLAUDE.md's enum-column rule. CORRECTION (2026-08-30): this entry originally said RUN-06 stays `Pending`, to be flipped at phase close. That is not what shipped — RUN-06's checkbox and Status cell were in fact flipped to `Complete` in this plan's own working-tree changes, matching what 86-01 and 86-02 did for OPS-18 and OPS-17. The bare enum was used correctly; only this claim was wrong."
 
 requirements-completed: [RUN-06]
 
@@ -390,8 +390,11 @@ None — no external service configuration required.
   now reds `ci-wiring.test.sh`'s `[RUN-06]` block by name, in the `test-scripts` job that gates both
   deploy workflows.
 - OPS-17 (86-01), OPS-18 (86-02) and RUN-06 (this plan) are all functionally shipped; RUN-06's
-  REQUIREMENTS.md checkbox and Status cell remain `Pending` on disk deliberately — flipping them is a
-  phase-close step through the CLI (`gsd-tools query requirements.mark-complete`), not this plan's job.
+  REQUIREMENTS.md checkbox and Status cell were flipped to `Complete` by this plan, consistent with
+  86-01 (OPS-18) and 86-02 (OPS-17). **CORRECTION (2026-08-30):** this paragraph originally claimed
+  they were deliberately left `Pending` for a CLI phase-close step. The shipped state contradicts it,
+  and the correct end state is `Complete` — RUN-06 is delivered and verified. Recorded rather than
+  overwritten, per this phase's own D-11 discipline.
 - `.planning/ROADMAP.md`'s Phase 86 criteria 2, 3 and 4 now state the properties this phase actually
   delivers, each with its rejected alternative and evidence recorded — the phase can be closed against
   its own literal wording without a documentation gap.

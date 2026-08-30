@@ -25,9 +25,11 @@ parity between the on-disk `*.test.sh` listing and each workflow's invoked set
 (non-vacuous — it fails loudly rather than passing on an empty directory walk),
 every suite's executable bit, `_helpers.sh` staying non-executable and never
 invoked as its own CI step, step-name parity between the two workflows for the
-same suite, and (D-11) that every suite's filename is documented in this README.
-Does **not** prove a wired suite's own assertions are correct — only that it is
-invoked. **40 assertions.** Run: `bash scripts/__tests__/ci-wiring.test.sh`
+same suite, (D-11) that every suite's filename is documented in this README, and
+(RUN-06) that the backend/frontend `--min-instances` values agree between
+`.github/workflows/ci-cloudrun.yml` and `scripts/deploy-cloudrun.sh`. Does
+**not** prove a wired suite's own assertions are correct — only that it is
+invoked. **41 assertions.** Run: `bash scripts/__tests__/ci-wiring.test.sh`
 
 ### `ci-verify-backend-origin.test.sh`
 
@@ -440,7 +442,8 @@ For the rest, briefly, why each needs nothing:
 - `identity-scrub.test.sh` is pure regex over committed files.
 - `confirm-target.test.sh` is DB-free with deliberately no stubbed `psql` or
   `cloud-sql-proxy` on `PATH`.
-- `ci-wiring.test.sh` reads two YAML files and this directory's listing.
+- `ci-wiring.test.sh` reads two YAML files, `scripts/deploy-cloudrun.sh`, and this
+  directory's listing — grep/awk throughout, no external parser.
 - `doc-links.test.sh` reads committed markdown and stats the paths it finds.
 - `ci-classify-backend-failure.test.sh` builds fixture logs in a `mktemp -d` and runs the
   real classifier over them — no build, no Docker, no network.

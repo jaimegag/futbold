@@ -45,16 +45,21 @@ REQ-IDs continue existing category numbering (TEST from 06, OPS from 16, RUN fro
 
 ### Ops Consistency
 
-- [x] **OPS-17**: The backend origin is derived from a single source across every deploy path,
-      not named twice — closing the 2026-08-07 todo.
+- [x] **OPS-17**: The backend origin reaching both deploy paths is guarded by a fail-closed
+      cross-path consistency check that aborts before the frontend image is built when the
+      configured origin disagrees with what `gcloud` resolves — `BACKEND_URL` and `VITE_API_URL`
+      deliberately keep their existing names, and the two paths are transitively consistent
+      because each compares itself against `gcloud` — closing the 2026-08-07 todo.
 
-- [x] **OPS-18**: The importers' type-to-confirm guard rejects libpq query-string overrides
-      (`?host=`, `?dbname=`) exactly as `seed-demo.sh`'s `guard_url()` does, so a crafted URL
-      cannot redirect a confirmed-safe target (OPS-F1).
+- [x] **OPS-18**: The importers' type-to-confirm guard rejects the five libpq
+      connection-overriding query parameters (`host`, `hostaddr`, `port`, `dbname`, `service`),
+      case-insensitively and before any connection is opened, while permitting `?sslmode=require`
+      and other non-overriding parameters — because these importers front production and
+      `seed-demo.sh`'s `guard_url()` fronts a local throwaway database (OPS-F1).
 
-- [ ] **RUN-06**: Cloud Run min-instances is parameterized and enforced rather than hardcoded to
-      `1` in the backend deploy path, so the always-warm decision is configuration rather than a
-      literal repeated across files (RUN-F1).
+- [ ] **RUN-06**: The backend and frontend Cloud Run min-instances values are enforced to agree
+      across both deploy files by a test, so the always-warm and scale-to-zero decisions cannot
+      silently drift apart (RUN-F1).
 
 ### Frontend Fixes
 

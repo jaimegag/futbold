@@ -262,8 +262,12 @@ The two services are deployed with **different scaling settings**: the backend r
 moved to always-warm on 2026-07-11 after a live cost measurement — it eliminates the 5–15s JVM cold
 start for a measured ~$0/mo over the window (~$2–3/mo steady-state). The frontend gains little from
 warming, since static nginx cold starts are sub-second. Both deploy files carry these settings in
-sync, so a `workflow_dispatch` run cannot silently revert the backend to scale-to-zero. For the full
-cost analysis and rationale, see [docs/CLOUD-RUN-COST.md](./CLOUD-RUN-COST.md).
+sync, so a `workflow_dispatch` run cannot silently revert the backend to scale-to-zero. This is
+enforced, not just documented: `scripts/__tests__/ci-wiring.test.sh`'s `[RUN-06]` block asserts the
+backend and frontend `--min-instances` values agree between `scripts/deploy-cloudrun.sh` and this
+workflow, and it runs in the `test-scripts` job that gates both deploys — a consistency check rather
+than a shared config source, so a bash/YAML config file's own drift risk is never introduced (Phase
+86 D-07). For the full cost analysis and rationale, see [docs/CLOUD-RUN-COST.md](./CLOUD-RUN-COST.md).
 
 After the first deploy, subsequent deploys can use the `ci-cloudrun.yml` GitHub Actions workflow (`workflow_dispatch`). The workflow authenticates via Workload Identity Federation (no long-lived service account keys stored in GitHub), builds and pushes images, and deploys both services. Before that workflow can run, configure the repository Variables and Secret it reads (next step).
 

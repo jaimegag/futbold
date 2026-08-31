@@ -8,6 +8,10 @@ origin: v4.3 scoping — converted from UX-F1, a standing PROJECT.md deferred ca
 trigger_when: The flat cross-tournament match list at /matches becomes unwieldy as seasons and
   tournaments accumulate — scrolling to find a match, or the page feeling like an undifferentiated
   dump rather than a view.
+audit_acknowledged:
+  milestone: v4.3
+  at: 2026-08-31
+  status: dormant
 ---
 
 # SEED-002 — Global `/matches` view rework
@@ -48,8 +52,10 @@ Today that is fine: 2 tournaments, 5 matches in the demo dataset.
 1. **Filter + group** — keep the route, add tournament/season/result filtering and group rows by
    tournament. Reuses the v2.8 filter patterns. Answers the unbounded-growth complaint without
    removing anything.
+
 2. **Recency-scoped default** — default to the current season with an explicit "show all" escape
    hatch. Smaller; no new filter components.
+
 3. **Remove and redirect** — the option v3.5 considered and declined. Note this now costs more
    than it did then: Phase 82 built origin-aware back navigation across four entry paths into
    match detail, and `/matches` is one of them.
@@ -61,6 +67,8 @@ warm rather than re-deriving it.
 
 - `v3.5-REQUIREMENTS.md:45` — the original "redundant with per-tournament lists and grows
   unbounded" framing, and line 57 where removal was considered and declined.
+
 - Phase 82 (`.planning/milestones/v4.2-phases/82-frontend-ux-fixes/`) — origin-aware back
   navigation; raises the cost of option 3.
+
 - `frontend/src/features/match/MatchesPage.tsx`, `MatchTable.tsx`

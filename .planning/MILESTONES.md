@@ -1,5 +1,116 @@
 # Milestones
 
+## v4.3 Test Gate Integrity & Debt Paydown (Shipped: 2026-08-31)
+
+**Phases completed:** 4 phases (84–87), 28 plans, 77 tasks
+
+**Timeline:** 2026-08-22 → 2026-08-31 (9 days, 208 commits, 143 files changed, +31,825 / −439;
+35 non-planning files, +4,347 / −210)
+
+**Delivered:** Made the deploy gates actually gate what they claim, and cleared the accumulated
+todo backlog. Over half the scope was one defect shape — *gates that do not gate* — which v4.2
+kept finding one instance at a time. The seven `*IT.java` Testcontainers classes had **not run in
+CI since 2026-08-17**; Failsafe is now bound with `failIfNoTests=true`, so all seven execute under
+`mvn --batch-mode verify`, gate both deploy workflows, and a zero-IT run fails loudly. Every
+`*.test.sh` on disk is invoked by both workflows, executable, and self-checks its **runtime**
+assertion count. The guard pinning all of this **parses** `backend/pom.xml` and the workflow files
+with `yq` rather than matching their text (D-08), backed by a 48-id bypass corpus run through the
+same shipped verdict functions the live check calls. The two deploy paths can no longer drift on
+backend origin or Cloud Run min-instances, the importers reject libpq connection-overriding query
+parameters before opening a connection, and three carried frontend defects are closed. No new
+product surface, by design.
+
+**Closeout:** override_closeout. Audit `passed` — 12/12 mapped requirements satisfied (plus 2
+satisfied before milestone start), cross-phase integration 6/6 wired, 3/3 E2E flows complete, zero
+blockers, zero orphans. Integration was verified by **running** the suites rather than reading the
+planning docs: all 12 `*.test.sh` green, frontend `lint` clean, `build` green at 2,375 modules,
+`vitest --no-file-parallelism` 36 files / 329 tests.
+
+**Known verification overrides:** 3 newly acknowledged, 2 carried forward from a prior close
+(see STATE.md "Deferred Items — Acknowledged at Milestone Close"). All 3 are backlog rather than
+milestone gaps: two pending todos both explicitly scoped `do_at: v4.4` (the `scripts/__tests__`
+line-cap rework, and archiving all finished artifacts under `milestones/`), plus dormant SEED-002
+(global `/matches` view rework).
+
+**Nyquist coverage:** 0 compliant, 1 partial (86 — four behaviors deliberately manual-only per
+CLAUDE.md calibration rules 2 and 5; forcing compliance would mean building the mutation-testing
+and line-count checkers this project has explicitly declined), 3 without a VALIDATION.md (84, 85,
+87 — all have real automated coverage, only the traceability doc is absent).
+
+### Known Gaps
+
+Named residuals, open by design under calibration rule 2 (one gap-closure round per phase, then
+record and close):
+
+- **NR-87-01** (open, operator call) — `ImportHistoryTable.test.tsx` is 70 lines guarding a
+  54-line component, breaching both `87-02-PLAN.md`'s `smaller than the component it guards`
+  must_have and CLAUDE.md calibration rule 3. Closing it means dropping one of the four tests the
+  plan pinned.
+- **Documentation drift from Phase 87's CR-01** — `87-01-PLAN.md`'s must_haves and prose, and the
+  archived ROADMAP's Wave-1 plan line, still describe the superseded pre-CR-01 badge mechanism
+  (`max-w-` + `text-ellipsis` directly on the Badge, truncating element asserted to *be* the
+  badge). The shipped code and test use the opposite polarity, so a reader of the plan alone would
+  reconstruct the broken mechanism. Recorded rather than silently rewritten.
+- **Phase 84's seven residuals**, all independently confirmed fail-closed or out-of-repo-reach:
+  `container.env` and image-baked `ENV`; a third-party Action writing `$GITHUB_ENV` from inside
+  itself; a local `mvn verify` with a test-skipping flag; the parent-POM `pluginManagement`
+  inheritance no repo guard can see; WR-07 (a shadow second `<execution>` reds for the wrong
+  reason); the `[self] D-08` assertion being weaker than advertised (the corpus is the guarantee,
+  not that check); and **`yq` v5 breaking the suite everywhere** via `require_parser()`'s hard v4
+  pin — the one accident-class item in the set, and the cheapest thing carried into v4.4.
+- **No rule in the guard suite has ever executed on a cold CI runner.** The +78s D-01/D-02
+  measurement (30s → 108s for `test-backend`) is from commit `9d0f41c`, which predates every
+  hardening round. It evidences the binding runs all seven ITs and the build's wall-clock — nothing
+  more.
+- **R-86-01-b / R-86-01-c** — percent-encoded key coverage is one asserted entry (`%68ost=`), not
+  a sub-matrix; the abort message carries no terminal escape bytes by construction (it interpolates
+  only the matched canonical keyword) but this is unasserted by choice.
+- **`scripts/__tests__/` sits at its 6,027-line hard ceiling**, of which `failsafe-binding.test.sh`
+  alone is 2,266 against a 4,451-line backend. The +8-line exceedance on 2026-08-30 was a
+  deliberate, operator-approved one-off closing R-86-01-a. Treat 6,027 as the ceiling, not licence.
+
+### Process Outcomes
+
+Two things this milestone paid for that outlast its requirements:
+
+- **CLAUDE.md's test/guard calibration rules.** Phase 84 needed 17 plans and four adversarial
+  rounds, and every bypass closed after round 2 required *deliberately editing `backend/pom.xml` or
+  a workflow file to defeat your own deploy gate* — treating the repo owner as the attacker. The
+  resulting five rules now OVERRIDE generic exhaustiveness on this repo: guard accidents and
+  regressions, never owner sabotage; one gap-closure round per phase, then named residuals; a guard
+  may not outgrow what it guards; threat registers scale to the app; don't build a checker for the
+  checker.
+- **The computed-`display` truncation rule, learned expensively.** Phase 87 shipped a **broken**
+  UX-11 fix (CR-01): `truncate` is inert on shadcn's `<Badge>` because `badgeVariants` opens with
+  `inline-flex`, making a bare text child an anonymous flex item that `text-overflow` never clips.
+  The plan had *explicitly prohibited* the working inner-span fix, reasoning from the tag
+  (`<span>`, not `<button>`) instead of the computed `display`. The durable form asserts the
+  **negative** — the truncating element is *not* the flex container — because the original test
+  asserted the positive and stayed green through the entire defect.
+
+**Key accomplishments:**
+
+- A real cold Railway CI/CD dispatch (run 32923081416) proved `test-backend` passes end-to-end with Failsafe bound — 108s wall clock, all seven ITs green — and CLAUDE.md, STATE.md, and the source todo are all rewritten to state that reality with the run id as evidence.
+- All four reproduced silent-unbind bypasses in `failsafe-binding.test.sh` (CR-01 pluginManagement relocation, CR-02 maven skip-flag, IN-05 wrong-step `shell: bash`, WR-01 config-checksum divergence) are now individually proven RED-on-mutation and GREEN-on-revert — the suite grew from 33 to 42 assertions, with `permissions: contents: read` added to both `test-backend` jobs and three dangling todo citations repointed.
+- Extracted the D-03 quarantine ledger into `ledger_offenders()`, proved all three offender verdicts plus the accept verdict against a synthetic mktemp-scoped fixture, and proved both directions of the guard's sensitivity by stubbing it to always-0 and always-1 — closing 84-VERIFICATION.md's only `behavior_unverified` item with an automated proof instead of a manual one.
+- Made the D-06 backend-failure classifier's INFRASTRUCTURE verdict reachable on a real log (WR-02), stopped it misrouting a genuine assertion failure mentioning an HTTP 500 to "re-run" (WR-03), neutralised a workflow-command marker in evidence excerpts (IN-04), and closed three smaller defects (WR-04, IN-02, IN-03) — every fixture verdict assertion is now proven to discriminate between neighbouring verdicts, not just to pass.
+- Replaced the pom plugin-membership and workflow verify-line decisions in `failsafe-binding.test.sh` with real structural parses via mikefarah `yq` v4, closing both bypasses reproduced in `84-VERIFICATION.md` by construction rather than by one more grep pattern.
+- Migrated all remaining pom and workflow structural assertions in `failsafe-binding.test.sh` off text/regex matching onto the D-08 parser spine, collapsing 50 assertions into 19 (zero coverage lost — every old check survives as its own assertion or as an offender code inside one of three new aggregate parsed-document verdicts), and shipped a self-enforcing assertion that makes reintroducing text-matching a hard RED.
+- Corrected the D-06 classifier's two signature families against real captured Testcontainers logs (CR-01, WR-05) and closed the D-03 ledger's fully-qualified-`@Disabled` blind spot (WR-04), both proven in both directions with real evidence, RED-on-mutation, and diff-clean reverts.
+- In-process README-vs-live-count self-check landed in `_helpers.sh` and proven end-to-end on `identity-scrub.test.sh`, including adversarial RED-on-drift proof.
+- Deleted the 98-line central `[D-14]` re-run loop from `ci-wiring.test.sh` (52 → 40 assertions, ~28.6s → ~1.8s), replaced it with one `verify_own_assertion_count` call site, and set the README figure from the observed run.
+- All nine remaining DB-free bash test suites now call the same `verify_own_assertion_count` helper from `_helpers.sh`, across all three distinct tail shapes, with zero change to any reported assertion count.
+- The twelfth and last CI-wiring suite now calls the shared self-check on its normal completion path, with both the Docker-down skip-path silence and the Docker-up green-path (57 == README) proven by real, observed runs — not reasoned from the source.
+- Two live mutations (an unwired probe suite, a stripped exec bit) each drove `ci-wiring.test.sh` to exit 1 with the exact predicted `FAIL:` lines, then were fully reverted — replacing the inherited "already satisfied" claim in REQUIREMENTS.md with a real RED/GREEN observation.
+- Rewrote ROADMAP.md's two invalidated Phase 85 criteria in-phase with their superseded wording's provenance on record, retired both folded todos on 85-05's adversarial evidence rather than an inherited claim, and proved the D-09 line-budget gates plus a full green 12-suite sweep with real, freshly-run commands.
+- `_parse_db_url` now refuses host/hostaddr/port/dbname/service query parameters case-insensitively before either prod importer opens a connection, closing the gap where libpq honoured `?host=` at connect time even though derivation already displayed the right target.
+- `scripts/deploy-cloudrun.sh` now runs the same `ci-verify-backend-origin.sh` fail-closed gate CI already ran, unconditionally in a new section 5b immediately before the frontend Docker build — proven by a stubbed-`gcloud` golden capture (41 assertions) that pins both the pass path and the fail-closed abort, with the local script's own missing-export bug fixed along the way.
+- `ci-wiring.test.sh` gained a `[RUN-06]` grep/awk parity block (no yq) proving backend/frontend `--min-instances` can't silently drift between `scripts/deploy-cloudrun.sh` and `.github/workflows/ci-cloudrun.yml`, landing `scripts/__tests__/` at exactly the 6,019-line ceiling — then ROADMAP criteria 2/3/4 and the three REQUIREMENTS.md descriptions were restated in place to match what Phase 86 actually shipped.
+- Bounded the `/matches/{id}` tournament badge — shipped as an inner `<span class="truncate block min-w-0">` inside a capped Badge after CR-01 found the original `text-ellipsis`-on-the-Badge mechanism inert (`badgeVariants` is `inline-flex`), with the test asserting the truncating element is **not** the flex container — and added a navigation-type-keyed `ScrollToTop` component that resets scroll on PUSH/REPLACE while preserving it on POP.
+- Both import tables now read as the roster treatment via BRAND_TABLE_HEADER_CLASS/BRAND_TABLE_ROW_CLASS applied in place (never a BrandTable swap), pinned by two thin styling tests, with ROADMAP criterion 3 and UX-13 restated to the property actually delivered.
+
+---
+
 ## v4.2 Debt Paydown, Ops Hardening & UX Fixes (Shipped: 2026-08-22)
 
 **Phases completed:** 6 phases, 18 plans, 49 tasks

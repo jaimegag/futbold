@@ -147,7 +147,7 @@ down rather than executing it as scoped.
     suite has ever executed on a cold runner.**
 
 - **Full Phase 84 history — four adversarial rounds, per-bypass reproductions, per-plan evidence — is
-  in `.planning/phases/84-failsafe-binding-it-quarantine/` (`84-REVIEW-GAPS.md`, `84-REVIEW-GAPS2.md`,
+  in `.planning/milestones/v4.3-phases/84-failsafe-binding-it-quarantine/` (`84-REVIEW-GAPS.md`, `84-REVIEW-GAPS2.md`,
   `84-VERIFICATION.md`, `84-SECURITY.md`, and the per-plan SUMMARYs).** That directory is the system
   of record; this section is a summary and deliberately does not restate it. Two notes for anyone
   digging: the round-3 `84-REVIEW.md` (including its CR-02 captured `-DskipITs` maven output) was

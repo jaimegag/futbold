@@ -2,164 +2,119 @@
 gsd_state_version: 1.0
 milestone: v4.3
 milestone_name: Test Gate Integrity & Debt Paydown
-current_phase: 87
-status: completed
+status: Awaiting next milestone
 stopped_at: Phase 87 complete — all phases complete
-last_updated: "2026-08-31T12:10:17.344Z"
+last_updated: "2026-08-31T15:50:58.031Z"
 last_activity: 2026-08-31
-state_head: 30d8b4de0cc3ac1882366194ee598e3a8bd53ebb
+last_activity_desc: Milestone v4.3 completed and archived
+state_head: 6c959f9454d5cc5001d14dd8dbc33ebea66c8cd1
 progress:
   total_phases: 4
   completed_phases: 4
   total_plans: 28
   completed_plans: 28
   percent: 100
+current_phase: 87
 ---
 
 # Project State: Futbold
 
 ## Project Reference
 
-See: .planning/PROJECT.md (updated 2026-08-22 after v4.2 milestone close)
+See: .planning/PROJECT.md (updated 2026-08-31 after v4.3 milestone close)
 
 **Core value:** A manager can run their entire team — roster to results — in one place, with stats flowing in automatically from SubTime CSV exports and available to players without extra work.
-**Current focus:** Phase 87 — Frontend Fixes
+**Current focus:** Planning the next milestone — phase numbering continues from **87**.
 
 ---
 
 ## Current Position
 
-Phase: 87
-Plan: Not started
-Total Plans in Phase: 2
-Status: All phases complete
-Phase-level ROADMAP checkbox deliberately left `[ ]` until `/gsd-secure-phase 85`
-reports threats_open: 0 and `/gsd-verify-work 85` passes UAT.
-Last activity: 2026-08-31
+Phase: Milestone v4.3 complete
+Plan: —
+Status: Awaiting next milestone
+Last activity: 2026-08-31 — Milestone v4.3 completed and archived
 
-## Research Provenance
+## Milestone History — v4.3 (closed 2026-08-31)
 
-**v4.3 runs without its own research pass** (`research_enabled: false` — explicit milestone
-framing, 2026-08-23: this is an internal debt-paydown milestone with no new domain). No
-`.planning/research/` directory exists for this milestone. Scope came directly from
-`.planning/todos/pending/` (8 of 9 files promoted; the gsd-core tooling monitor excluded by
-2026-08-22 operator decision) plus three deferred candidates promoted from PROJECT.md's Deferred
-list and one residual (V-80-R1) promoted from Phase 80 — not from fresh research. Same posture as
-v4.1 and v4.2.
+Full record: `.planning/milestones/v4.3-ROADMAP.md`, `v4.3-REQUIREMENTS.md`,
+`v4.3-MILESTONE-AUDIT.md`, and the per-phase directories under `v4.3-phases/`.
+MILESTONES.md carries the shipped summary, known gaps, and process outcomes.
 
-## v4.3 Roadmap Structure
+4 phases (84–87), 28 plans, 77 tasks, 12/12 mapped requirements (+2 satisfied before start).
+Closeout `override_closeout`: 3 items acknowledged, 2 carried forward from the v4.2 close.
+v4.3 ran **without its own research pass** (`research_enabled: false`) — an internal debt-paydown
+milestone with no new domain. Scope came from `.planning/todos/pending/`, three deferred candidates
+promoted from PROJECT.md, and one Phase 80 residual. Same posture as v4.1 and v4.2.
 
-4 phases (84–87), continuing numbering from v4.2's Phase 83. `config.json` sets
-`granularity: "coarse"`, but the grouping below was scoped explicitly against the operator's hard
-constraints given at roadmap creation (2026-08-23), not derived by generic compression:
+## Open Gaps Carried Forward
 
-| Phase | Requirements | Note |
-|-------|--------------|------|
-| 84 — Failsafe Binding & IT Quarantine | TEST-07, TEST-08, TEST-09 | **Own phase, alone, by explicit hard constraint** — the source todo says do NOT fold into a feature phase; duration is genuinely unknown until the seven ITs first run together in CI. Runs first to surface that risk early. |
-| 85 — CI Wiring Integrity | TEST-10, TEST-11, TEST-12 | CI-wiring-adjacent, same files (`ci-wiring.test.sh`, both workflows) — grouped to avoid repeated churn. TEST-12 (V-80-R1) is the meaningful new work; TEST-10/TEST-11's underlying state was already true as of 2026-08-23 (all 10 on-disk suites wired + executable in both workflows) — this phase's job for those two is enforcement + closing the matching stale todos, not a fresh build. |
-| 86 — Deploy Path Consistency | OPS-17, OPS-18, RUN-06 | Deploy/script-path work, grouped together per sequencing guidance |
-| 87 — Frontend Fixes | UX-11, UX-12, UX-13 | UI hint: yes — mandatory frontend gate (`lint && test && build`, `--no-file-parallelism`) applies |
-
-**No Backend Hygiene phase — TEST-13/TEST-14 are deliberately unmapped.** An earlier scoping pass
-proposed a fifth phase ("87 — Backend Hygiene Regression Lock") for them, but both fixes had already
-shipped in v4.2 (BACK-02, BACK-03) and were reconfirmed satisfied on 2026-08-23:
-`grep -rn 'MockBean\|SpyBean' backend/src` returns 0 hits (guarded by `NoDeprecatedMockAnnotationsTest`)
-and `Player.java` already carries both `@Builder.Default` annotations. The phase was dropped before
-the roadmap was written and Frontend Fixes took the 87 slot. `REQUIREMENTS.md` records both as
-`—  Satisfied before milestone start`, and both source todos are already in `todos/completed/`.
-
-**Provenance of this correction (2026-08-29).** `ROADMAP.md` has carried exactly these four phases
-since its creating commit `e595aff` ("create milestone v4.3 roadmap (4 phases)"). That same commit
-wrote this section describing five — an inconsistency introduced at creation, not drift. ROADMAP is
-authoritative; this table was corrected to match it.
-
-Full detail (goals, success criteria): `.planning/ROADMAP.md` → Phase Details.
-
-## Deferred Items — Promoted Into v4.3
-
-Six of the eight todos below map to a v4.3 phase (table above); the two backing TEST-13/TEST-14 map
-to none, because those requirements were already satisfied before the milestone started (see the note
-above). A mapped todo stays physically in `.planning/todos/pending/` until its phase closes, at which
-point it moves to `todos/completed/`. Four requirements (TEST-12, OPS-18, RUN-06, UX-13) have no
-dedicated todo file — they were promoted directly from PROJECT.md's Deferred list or a phase
-residual, not a `todos/pending/` file.
-
-| Todo file | Phase | Requirement(s) |
-|-----------|-------|-----------------|
-| `2026-08-17-no-failsafe-binding-its-never-run-in-ci.md` | 84 | TEST-07, TEST-08, TEST-09 |
-| `2026-08-02-orphaned-bash-test-files-not-in-ci.md` | 85 | TEST-10 |
-| `2026-08-08-new-test-suites-missing-exec-bit.md` | 85 | TEST-11 |
-| (V-80-R1 residual, no dedicated todo file) | 85 | TEST-12 |
-| `2026-08-07-backend-origin-named-twice-across-deploy-paths.md` | 86 | OPS-17 |
-| (OPS-F1, deferred candidate promoted from PROJECT.md) | 86 | OPS-18 |
-| (RUN-F1, deferred candidate promoted from PROJECT.md) | 86 | RUN-06 |
-| `2026-08-03-migrate-mockbean-to-mockitobean.md` | — (unmapped) | TEST-13 |
-| `2026-08-03-player-builder-default-annotations.md` | — (unmapped) | TEST-14 |
-| `2026-08-18-match-detail-tournament-badge-clips-mid-word.md` | 87 | UX-11 |
-| `2026-08-18-no-scroll-reset-on-route-navigation.md` | 87 | UX-12 |
-| (import-table treatment, deferred candidate promoted from PROJECT.md) | 87 | UX-13 |
-
-**Still out of scope (tracked in PROJECT.md → Requirements → Future Requirements, and
-REQUIREMENTS.md → Out of Scope):**
-
-- The gsd-core tooling todo (`2026-08-03-gsd-core-audit-open-count-cap-and-milestone-name.md`)
-  stays open as a standing monitor — not filed upstream, by the 2026-08-22 operator decision. No
-  v4.3 work.
-
-- `SEED-001` (dormant) — GCP identity history scrub, triggers only if the repo leaves private.
-- `SEED-002` (dormant) — global `/matches` rework, converted from UX-F1 at v4.3 scoping; triggers
-  when the flat cross-tournament list becomes unusable as seasons accumulate.
-
-- Stats-table roster treatment (`UX-F2`) — held back for a product-focused milestone at wider
-  scope, not reduced to a table-treatment rollout here.
-
-## Open Gaps Carried Into v4.3
-
-- **Nyquist:** phases 79, 81, and 82 have real automated coverage but no `VALIDATION.md`
-  traceability doc. Explicitly not scoped for v4.3 (REQUIREMENTS.md → Out of Scope) — not worth a
-  phase; revisit only if a future Nyquist audit demands it.
-
+- **`yq` v5 breaks the guard suite everywhere.** `require_parser()` in
+  `scripts/__tests__/failsafe-binding.test.sh` hard-pins `version v4.` with no escape hatch, so a
+  `brew upgrade` or a runner-image refresh turns the suite into `exit 1` in every environment —
+  blocking **both** deploy workflows before any assertion runs. Accident-class, cheap, unfixed, and
+  the highest-value item carried into v4.4.
+- **Two pending todos, both `do_at: v4.4`** (acknowledged at close, see the disclosure table below):
+  the `scripts/__tests__` line cap being the wrong control, and archiving all finished artifacts
+  under `milestones/`. Both carry explicit sequencing constraints — read them before acting.
+- **NR-87-01** (open, operator call) — `ImportHistoryTable.test.tsx` is 70 lines guarding a 54-line
+  component. Closing it means dropping one of the four tests `87-02-PLAN.md` pinned.
+- **Documentation drift from Phase 87's CR-01** — the archived `87-01-PLAN.md` and the archived
+  ROADMAP's Wave-1 line still describe the superseded pre-CR-01 badge mechanism. Recorded, not
+  silently rewritten; the shipped code and test use the opposite polarity.
+- **Nyquist traceability:** phases 79, 81, 82, 84, 85 and 87 have real automated coverage but no
+  `VALIDATION.md`; 86 is a deliberate partial. Not worth a phase — revisit only if a future Nyquist
+  audit demands it.
 - **gsd-core defects 1 and 2** (audit-open count cap past 5; `milestone_name` read-path
-  mis-binding) — confirmed present on gsd-core 1.11.0, deliberately not filed upstream (operator
-  decision 2026-08-22). Defect 1 stays covered by the local `audit.cjs` patch (reapply-after-
-  `/gsd-update` obligation unchanged, see CLAUDE.md). Standing monitor only; no v4.3 work.
-
----
+  mis-binding) — present on 1.11.0, deliberately **not filed upstream** (operator decision
+  2026-08-22). Defect 1 stays covered by the local `audit.cjs` patch; the reapply-after-
+  `/gsd-update` obligation is unchanged (see CLAUDE.md). Standing monitor only.
+- **`SEED-001`** (dormant) — GCP identity history scrub, fires only if the repo leaves private.
+  **`SEED-002`** (dormant) — global `/matches` rework, fires when the flat cross-tournament list
+  becomes unusable as seasons accumulate.
 
 ## Accumulated Context
 
 ### Carried Forward
 
-- **Backend test gate now has Failsafe bound, proven on a real cold runner (Phase 84, closed
-  2026-08-26).** `mvn --batch-mode verify` (what both CI workflows run) now executes all seven
-  `*IT.java` Testcontainers classes and fails the build when one fails. Proven on Railway CI/CD run
-  [32923081416](https://github.com/jaimegag/futbold/actions/runs/32923081416): `test-backend` passed
-  cold in 108s (30s pre-phase baseline, +78s delta, well under the +180s refactor threshold), all
-  seven ITs green, `deploy` succeeded end-to-end. See `.planning/todos/completed/2026-08-17-no-failsafe-binding-its-never-run-in-ci.md`
-  and `CLAUDE.md` § Testing & Verification for the full evidence and by-name IT state.
+- **The deploy gates now gate (v4.3).** `mvn --batch-mode verify` — what both CI workflows run —
+  executes all seven `*IT.java` Testcontainers classes and fails the build when one fails, with
+  `failIfNoTests=true` so a zero-IT run fails loudly instead of reporting a silent green. All seven
+  green, zero quarantined. Proven cold on Railway CI/CD run
+  [32923081416](https://github.com/jaimegag/futbold/actions/runs/32923081416): `test-backend` 108s
+  against a 30s pre-phase baseline — a **+78s delta**, well under the +180s shared-container
+  refactor bar, so that refactor is **not** justified today. `mvn -B test` stays the fast unit-only
+  path (`*Test.java`, no Docker). See CLAUDE.md § Testing & Verification for the by-name IT state.
 
-- **Bash suite posture (2026-08-23):** 10 suites on disk, all 10 currently wired into the
-  `test-scripts` job of both `ci-cloudrun.yml` and `ci-railway.yml`, all 10 carry the executable
-  bit. The real gap Phase 85 closes is `ci-wiring.test.sh`'s assertion-count check comparing two
-  static values instead of a real runtime self-run (V-80-R1) — the mechanism that let the count
-  drift three times without being caught.
+- **Bash suite posture (v4.3 close):** **12** suites on disk, every one invoked by the
+  `test-scripts` job of both `ci-cloudrun.yml` and `ci-railway.yml`, every one executable, and every
+  one self-checking its **runtime** assertion count against `scripts/__tests__/README.md` via
+  `verify_own_assertion_count`. The central `[D-14]` re-run loop is deleted; the property is now
+  composed per suite. Proven adversarially in 85-05, not just observed.
 
-- **Deploy-path duplication (2026-08-23):** backend origin is named `BACKEND_URL` locally
-  (`scripts/deploy-cloudrun.sh`) and `VITE_API_URL` in CI (`ci-cloudrun.yml`) with nothing linking
-  or cross-checking them; `scripts/lib/confirm-target.sh`'s `_parse_db_url` has no explicit
-  query-string (`?host=`/`?dbname=`) rejection, unlike `seed-demo.sh`'s `guard_url()`;
-  `--min-instances=1` for the backend is a literal repeated independently in both
-  `scripts/deploy-cloudrun.sh` and `ci-cloudrun.yml`. Phase 86 closes all three.
+- **`scripts/__tests__/` sits at its 6,027-line hard ceiling** against a 4,451-line backend, of
+  which `failsafe-binding.test.sh` alone is 2,266. Prefer deleting a rule to adding one. The +8-line
+  exceedance on 2026-08-30 was a deliberate, operator-approved one-off closing R-86-01-a — treat
+  6,027 as the ceiling, not licence for the next exceedance.
 
-- **Backend hygiene fixes already shipped (v4.2, BACK-02/BACK-03) and reconfirmed 2026-08-23:**
-  zero `@MockBean`/`@SpyBean` hits in `backend/src` (guarded by
-  `NoDeprecatedMockAnnotationsTest`); `Player.java` already carries `@Builder.Default` on both
-  `positions` and `active`. No v4.3 phase covers these — they were already satisfied at milestone
-  start, so TEST-13/TEST-14 are unmapped and both source todos are now in `todos/completed/`.
+- **Deploy-path duplication is closed (v4.3, Phase 86).** `scripts/deploy-cloudrun.sh` now runs the
+  same `ci-verify-backend-origin.sh` fail-closed gate CI runs, unconditionally, immediately before
+  the frontend Docker build; `_parse_db_url` refuses `host`/`hostaddr`/`port`/`dbname`/`service`
+  query parameters case-insensitively **before** either prod importer opens a connection; and
+  `ci-wiring.test.sh`'s `[RUN-06]` block proves backend/frontend `--min-instances` cannot drift
+  between `scripts/deploy-cloudrun.sh` and `ci-cloudrun.yml`. `BACKEND_URL` and `VITE_API_URL`
+  deliberately keep their names.
 
-- **Frontend test posture (2026-08-23):** 33 test files under `frontend/src` (exact test count not
-  re-run this session — run `cd frontend && npm run lint && npm run test && npm run build` per
-  CLAUDE.md's mandatory gate, `--no-file-parallelism` for the true unit-suite result).
+- **Backend hygiene** (v4.2 BACK-02/BACK-03, reconfirmed at v4.3 scoping): zero
+  `@MockBean`/`@SpyBean` in `backend/src` (guarded by `NoDeprecatedMockAnnotationsTest`);
+  `Player.java` carries `@Builder.Default` on both `positions` and `active` (guarded by
+  `PlayerBuilderDefaultsTest`).
+
+- **Frontend test posture (v4.3 close):** 36 test files / 329 tests. Run the full suite with
+  `--no-file-parallelism` — the default parallel run is flaky on this box. `npm run build`
+  (`tsc -b && vite build`) is the deterministic type-check signal, green at 2,375 modules. The
+  CLAUDE.md gate is mandatory for any plan touching `frontend/`:
+  `cd frontend && npm run lint && npm run test && npm run build`.
 
 - **Backend runs always-warm** on Cloud Run (`min-instances=1`, Scenario D, v3.5); frontend stays
   scale-to-zero. Both platforms deploy **manually only** (`workflow_dispatch`), and both gate
@@ -168,19 +123,22 @@ REQUIREMENTS.md → Out of Scope):**
 - Migration scripts: `db-export-railway.sh` / `db-export-cloudsql.sh` (exporters);
   `db-import-cloudsql.sh` / `db-import-railway.sh` / `db-import-local.sh` (importers). Both prod
   importers source the single shared guard `scripts/lib/confirm-target.sh` (Phase 77, hardened
-  Phase 78) — Phase 86 adds the query-string rejection.
+  Phase 78, query-string rejection added Phase 86).
 
-- **13 Flyway migrations applied (V1–V13); next is V14.** No schema work scoped in v4.3.
+- **13 Flyway migrations applied (V1–V13); next is V14.** No schema work in v4.3.
 
 - **Shared frontend components:** `BrandTable` (`components/ui/brand-table.tsx`) and `PageShell`
   (`components/layout/PageShell.tsx`) own the table treatment and page shell; all seven manager
-  pages consume them. Phase 87's UX-13 extends this to `ImportHistoryTable`/`ImportPreviewTable`.
+  pages consume them. `ImportHistoryTable`/`ImportPreviewTable` consume the shared *constants*
+  in place rather than swapping in `BrandTable`, which is `hidden md:block` and would remove them
+  on phones (v4.3 UX-13, following the `LeagueStandingsTable` precedent).
 
-- Frontend test gate (CLAUDE.md, mandatory): any plan touching `frontend/` must run
-  `cd frontend && npm run lint && npm run test && npm run build` as part of verification —
-  applies to Phase 87.
-
----
+- **Two rules v4.3 wrote into CLAUDE.md, both learned the expensive way:** the five
+  **test/guard calibration rules** (guard accidents, never owner sabotage; one gap-closure round
+  then named residuals; a guard may not outgrow what it guards; threat registers scale to the app;
+  don't build a checker for the checker), and the **computed-`display`** rule — check computed
+  `display`, not the tag, before bounding text on any element, and assert the **negative** in the
+  test.
 
 ## Session Continuity
 
@@ -190,8 +148,7 @@ Resume file: None
 
 ## Operator Next Steps
 
-- Run `/gsd-plan-phase 84` to plan the Failsafe binding phase (recommended first — carries the
-  milestone's only unbounded-duration risk).
+- Start the next milestone with /gsd-new-milestone
 
 ### Quick Tasks Completed
 
@@ -311,14 +268,18 @@ Resume file: None
 
 ## Deferred Items — Acknowledged at Milestone Close
 
-Items acknowledged and deferred at milestone close, most recent first. Distinct from
-"Deferred Items — Promoted Into v4.3" above, which records items pulled *into* a milestone.
+Items acknowledged and deferred at milestone close, most recent first. This records items
+deferred *out of* a milestone; items pulled *into* one live in that milestone's archived
+REQUIREMENTS.md under `.planning/milestones/`.
 
 Acknowledgement suppresses an item from `audit-open` only while its observed state is unchanged;
 edit the artifact and it resurfaces at the next scan and must be acknowledged again.
 
 | Category | Item | Status | Deferred At | Milestone |
 |----------|------|--------|-------------|-----------|
+| todos | 2026-08-31-archive-all-finished-artifacts-under-milestones.md | (presence-only) | 2026-08-31 | v4.3 |
+| todos | 2026-08-31-failsafe-guard-outgrew-what-it-guards.md | (presence-only) | 2026-08-31 | v4.3 |
+| seeds | SEED-002-global-matches-view-rework | dormant | 2026-08-31 | v4.3 |
 | seeds | SEED-001-gcp-identity-history-scrub | dormant | 2026-08-22 | v4.2 |
 | todos | 2026-08-02-orphaned-bash-test-files-not-in-ci.md | (presence-only) | 2026-08-22 | v4.2 |
 | todos | 2026-08-03-gsd-core-audit-open-count-cap-and-milestone-name.md | (presence-only) | 2026-08-22 | v4.2 |

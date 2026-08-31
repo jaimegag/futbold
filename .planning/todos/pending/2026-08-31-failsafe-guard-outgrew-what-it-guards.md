@@ -5,8 +5,13 @@ area: testing
 resolves_phase: null
 do_at: v4.4. Land the expected-rule assertion BEFORE retiring any corpus id — the reduction must be proven, not reasoned. See Sequencing.
 files:
+
   - scripts/__tests__/failsafe-binding.test.sh
   - CLAUDE.md
+
+audit_acknowledged:
+  milestone: v4.3
+  at: 2026-08-31
 ---
 
 ## Problem
@@ -49,8 +54,10 @@ record the actual id → offender-code mapping (48/48 ids captured, suite exit 0
 - **8 ids → `WF-RUN-BODY` only:** `wf-or-true`, `wf-semicolon-exit-0`, `wf-drop-pipefail`,
   `wf-hand-rolled-retry`, `wf-run-body-trailing-exit`, `wf-run-body-set-plus-e`,
   `wf-run-body-err-trap`, `wf-pipefail-commented`
+
 - **5 ids → `WF-ENV-CASCADE-CLOSED` only:** the three `wf-env-cascade-*` variants plus
   `wf-container-map-form` and `wf-container-string-form`
+
 - **4 ids → `POM-MEMBERSHIP` only:** the four `pom-relocate-*` spellings
 
 Seventeen ids testing three rules, at ~110 lines of `apply_bypass_mutation()` cases.
@@ -62,6 +69,7 @@ retired. The file's own comments state the subsumption outright:
 
 - `POM-CONFIG-KEYSET`'s offender message: closes both `84-REVIEW-GAPS2.md` reproductions, "as is
   every skip spelling and every knob nobody has thought of"
+
 - Two rules are annotated `SUBSUMED by … KEPT for diagnosis, never for coverage`
 - `ALLOWED_RUN_BODY` is documented as "not an enumeration: it names no forbidden spelling, only the
   entire allowed program"
@@ -75,9 +83,11 @@ that produced this state.
    rule it must trip. Strictly stronger than today — an id can currently pass by tripping an
    unrelated rule while the rule it targets has a hole — and it makes duplication self-evident
    instead of invisible. Costs a few lines; closes a real gap.
+
 2. **Retire the 17 redundant ids** (~110 lines, no coverage lost), keeping one per rule signature.
 3. **Make the non-vacuity floor a ceiling too.** Under calibration rule 1 the corpus should grow
    only for *accident-class* regressions — not for another spelling of owner sabotage.
+
 4. **Then replace the global cap with per-file proportionality** — the principle already written in
    calibration rule 3, "a guard may not outgrow what it guards", applied per suite rather than as
    one shared number. Under that framing `confirm-target.test.sh` at 897 lines guarding two
@@ -116,10 +126,11 @@ worth more. Nothing else in this todo protects a deploy that a `brew upgrade` ca
   bypass id trips, then running it against the live `backend/pom.xml` and
   `.github/workflows/ci-railway.yml`. Reproducible: instrument the line
   `BCOUNT="$(sed -n 's/^SUMMARY offenders=\([0-9]*\)/\1/p' <<< "${BOUT}")"` in the corpus loop.
+
 - Cap history and the R-86-01-a exceedance rationale: `CLAUDE.md` § Calibration rule 3.
 - Phase 84's four adversarial rounds and the sabotage-only character of everything closed after
-  round 2: `.planning/phases/84-failsafe-binding-it-quarantine/` — note this directory is archived
-  under `.planning/milestones/` (as `v4.3-phases/84-...`) at v4.3 close, so repoint rather than
-  delete this citation if it breaks.
+  round 2: `.planning/milestones/v4.3-phases/84-failsafe-binding-it-quarantine/` — repointed at the
+  v4.3 close (2026-08-31), when archival moved it out of `.planning/phases/`.
+
 - The reasoning-instead-of-measurement failure this must not repeat:
-  `.planning/phases/87-frontend-fixes/87-REVIEW.md` (CR-01) and `87-LEARNINGS.md`.
+  `.planning/milestones/v4.3-phases/87-frontend-fixes/87-REVIEW.md` (CR-01) and its `87-LEARNINGS.md`.

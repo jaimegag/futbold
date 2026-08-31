@@ -4,7 +4,14 @@
 
 A web application for a soccer team manager/coach to organize their team — managing the roster, planning tournaments and matches, tracking results, player stats, and season standings — with stats flowing in automatically from SubTime CSV exports. Players can view their own stats and results via a private read-only link.
 
-**Current state (v4.2 shipped 2026-08-22):** 83 phases complete across milestones v0.1–v4.2. The v4.0 roster table treatment is the app-wide table language, owned by `BrandTable` + `PageShell` and consumed by all seven manager pages, with card-stacks below `md`. **Match events are read-first** via a chronological `MatchEventTimeline`; managers reach the edit grid behind a dirty-discard confirm. The destructive **DB-import guard lives in exactly one place** (`scripts/lib/confirm-target.sh`) and now enforces at **runtime** — a `CONFIRM_TARGET_DB_OK` sentinel checked before `TRUNCATE`, not a regex over source — with all four degenerate-URL shapes closed by one shared fail-closed decomposition. **GCP identity is parameterized** out of the deployment path and pinned by a regression gate; every `*.test.sh` suite is CI-gated in both workflows, including a backend-origin check that catches a stale `VITE_API_URL` before it reaches the browser. Every write surface is role-gated.
+**Current state (v4.3 shipped 2026-08-31):** 87 phases complete across milestones v0.1–v4.3. **The deploy gates now gate.** The seven `*IT.java` Testcontainers classes run under `mvn --batch-mode verify` and fail both deploy workflows when one fails, and a `verify` matching zero ITs fails loudly instead of reporting a silent green; every `*.test.sh` on disk is invoked by both workflows, carries the exec bit, and self-checks its **runtime** assertion count; and the guard that pins all of this **parses** `backend/pom.xml` and the workflow files with `yq` rather than matching their text, backed by a 48-id bypass corpus run through the same shipped verdict functions the live check calls. The two deploy paths cannot silently drift on backend origin or Cloud Run min-instances, and the destructive importers reject libpq connection-overriding query parameters **before opening a connection**. The v4.0 roster table treatment remains the app-wide table language — owned by `BrandTable` + `PageShell`, now extended in place to the import tables — with card-stacks below `md`. Match events are read-first via a chronological `MatchEventTimeline`. Every write surface is role-gated. Route changes scroll to top.
+
+<details>
+<summary>Prior state (v4.2 shipped 2026-08-22)</summary>
+
+83 phases complete across milestones v0.1–v4.2. The v4.0 roster table treatment is the app-wide table language, owned by `BrandTable` + `PageShell` and consumed by all seven manager pages, with card-stacks below `md`. **Match events are read-first** via a chronological `MatchEventTimeline`; managers reach the edit grid behind a dirty-discard confirm. The destructive **DB-import guard lives in exactly one place** (`scripts/lib/confirm-target.sh`) and now enforces at **runtime** — a `CONFIRM_TARGET_DB_OK` sentinel checked before `TRUNCATE`, not a regex over source — with all four degenerate-URL shapes closed by one shared fail-closed decomposition. **GCP identity is parameterized** out of the deployment path and pinned by a regression gate; every `*.test.sh` suite is CI-gated in both workflows, including a backend-origin check that catches a stale `VITE_API_URL` before it reaches the browser. Every write surface is role-gated.
+
+</details>
 
 <details>
 <summary>Prior state (v4.0 shipped 2026-07-26)</summary>
@@ -24,7 +31,30 @@ A web application for a soccer team manager/coach to organize their team — man
 
 A manager can run their entire team — roster to results — in one place, with stats flowing in automatically from SubTime CSV exports and available to players without extra work.
 
-## Last Milestone: v4.2 Debt Paydown, Ops Hardening & UX Fixes — ✅ SHIPPED 2026-08-22
+## Last Milestone: v4.3 Test Gate Integrity & Debt Paydown — ✅ SHIPPED 2026-08-31
+
+**Goal (delivered):** Made the deploy gates actually gate what they claim, and cleared the accumulated todo backlog. Over half the scope was a single defect shape — *gates that do not gate* — which v4.2 kept finding one instance at a time; v4.3 named it and closed the known set. No new product surface, by design.
+
+**Delivered:** 4 phases, 28 plans, 12/12 requirements, 208 commits over 9 days (35 non-planning files, +4,347/−210).
+
+- **Failsafe binding & IT quarantine (TEST-07/08/09)** — the seven `*IT.java` Testcontainers classes had **not run in CI since 2026-08-17**. Failsafe is now bound to `integration-test`+`verify` in `backend/pom.xml` with `failIfNoTests=true`, so all seven execute under `mvn --batch-mode verify` and gate **both** deploy workflows, and a `verify` matching zero ITs fails the build instead of reporting a silent green. All seven green, zero quarantined. Proven on a real cold runner: `test-backend` 30s → 108s, a **+78s delta**, well under the agreed +180s bar for a shared-container refactor. Ryuk is disabled in CI only (D-05), and a red `test-backend` now prints an INFRASTRUCTURE / TEST FAILURE / MIXED / UNKNOWN classification banner with a sanitised evidence excerpt (D-06) — deliberately with **no retry**, because masking a real regression behind an auto re-run was rejected in favour of correct diagnosis — Phase 84 (17 plans, 4 adversarial rounds)
+- **The guard parses, it does not grep (D-08)** — `failsafe-binding.test.sh` decides every `pom.xml` and workflow verdict by parsing with mikefarah `yq` v4, never by matching their text: the deploy job's `needs:` array must equal the set of all other jobs and carry no `if:`; the maven step's `run:` body, its env and the two cascading env nodes are pinned whole; the Failsafe plugin/configuration/execution nodes are closed key sets. A **48-id bypass / 16-id healthy corpus** mutates copies of the live files into `mktemp` fixtures and runs them through the *same shipped verdict functions* the live check calls — every bypass must produce an offender, every healthy id none, and an inert mutation is its own named failure. That corpus, not any single assertion, is the durable guarantee and the designated extension point — Phase 84
+- **CI wiring integrity (TEST-10/11/12)** — every `*.test.sh` on disk is invoked by the `test-scripts` job of **both** workflows, carries the exec bit, and self-checks its **runtime** assertion count against its README figure via `verify_own_assertion_count` — replacing a static count-vs-count check that could not detect drift from reality and had already drifted three times (24 vs 26, 26 vs 39, 48 vs 49). The central `[D-14]` loop was deleted in favour of that composed per-suite property. **Proven adversarially, not observationally:** a present-but-unwired probe suite drove `[D-07(1)]`/`[D-11]` to FAIL by name, and a stripped exec bit drove `[D-07(2)]` to FAIL — both mutations reverted clean — Phase 85
+- **Deploy path consistency (OPS-17, OPS-18, RUN-06)** — the backend origin reaching both deploy paths is now guarded by a fail-closed cross-path check that aborts **before the frontend image is built** when the configured origin disagrees with what `gcloud` resolves (each path compares itself against `gcloud`, so the two are transitively consistent; `BACKEND_URL`/`VITE_API_URL` deliberately keep their names). The importers' type-to-confirm guard now rejects the five libpq connection-overriding query parameters — `host`, `hostaddr`, `port`, `dbname`, `service` — case-insensitively and **before any connection is opened**, while still permitting `?sslmode=require`. Backend and frontend Cloud Run `min-instances` are enforced to agree across both deploy files, so always-warm and scale-to-zero cannot silently drift apart — Phase 86
+- **Frontend fixes (UX-11, UX-12, UX-13)** — a long tournament name on `/matches/{id}` is bounded deliberately rather than hard-clipped mid-word; navigating to a new route now lands at the top of the page (`<ScrollToTop />` mounted inside `<BrowserRouter>`) instead of inheriting the previous scroll offset; and the import tables were restyled **in place** to the roster treatment per the `LeagueStandingsTable` precedent rather than adopting `BrandTable`, which is `hidden md:block` and would have removed both tables on phones and dropped the preview's `max-h-72` cap — Phase 87
+
+**Quality gates:** all 4 phases goal-verified (`status: passed`, `behavior_unverified: 0`) and threat-secured (`threats_open: 0`). Milestone audit **passed** — 12/12 requirements via 3-source cross-reference, 6/6 integration seams WIRED, 3/3 E2E flows, 0 orphans. Integration was verified by **running** the suites, not reading the docs: all 12 `*.test.sh` green (`failsafe-binding` 33, `ci-wiring` 41, `confirm-target` 143, `db-migration.integration` 57, and 8 more), frontend `lint` clean, `build` green at 2,375 modules, `vitest --no-file-parallelism` 36 files / 329 tests.
+
+**Two lessons this milestone paid for.**
+
+*Reasoning is not measurement.* Phase 87 shipped a **broken** UX-11 fix (CR-01). `truncate` set directly on shadcn's `<Badge>` is inert — `badgeVariants` opens with `inline-flex`, so a bare text child becomes an anonymous flex item that `text-overflow` never clips and `min-width: auto` never shrinks; with the base `justify-content: center` the text is hard-clipped at *both* ends, which reads worse than no bounding at all. The plan had **explicitly prohibited** the inner-span fix, reasoning "Badge renders a `<span>`, not a `<button>`, so the ordinary route works" — true about the tag, wrong about the `display`. The durable form asserts the **negative** (the truncating element is *not* the flex container), because the original test asserted the positive and stayed green through the entire defect.
+
+*Adversarial review is unbounded by construction.* Phase 84 needed 17 plans and four rounds, and every bypass closed after round 2 required deliberately editing `backend/pom.xml` or a workflow file to defeat your own deploy gate — treating the repo owner as the attacker. That produced explicit **test/guard calibration rules** in CLAUDE.md that now bound meta-work: guard against accidents and regressions, never owner sabotage; one gap-closure round per phase, then named residuals; a guard may not outgrow what it guards; threat registers scale to the app; don't build a checker for the checker.
+
+**Closeout note:** `override_closeout` — 3 items acknowledged rather than resolved (2 pending todos, both `do_at: v4.4`, plus dormant `SEED-002`), and 2 carried forward from the v4.2 close. See STATE.md → *Deferred Items — Acknowledged at Milestone Close*. Named residuals stay open by design: **NR-87-01** (`ImportHistoryTable.test.tsx` is 70 lines guarding a 54-line component — closing it means dropping one of the four tests the plan pinned) and the Phase 84 residual set, all independently confirmed fail-closed or out-of-repo-reach. Documentation drift is recorded, not silently fixed: `87-01-PLAN.md` and ROADMAP.md's Wave-1 line still describe the superseded pre-CR-01 badge mechanism.
+
+<details>
+<summary>Previous: v4.2 Debt Paydown, Ops Hardening & UX Fixes — ✅ SHIPPED 2026-08-22</summary>
 
 **Goal (delivered):** Cleared the pending-todo backlog that had accumulated since v3.x, hardened the destructive-import guard and the repo's cloud identity, and fixed three carried UX defects. No new product surface, by design.
 
@@ -140,38 +170,7 @@ A manager can run their entire team — roster to results — in one place, with
 </details>
 
 </details>
-
-## Current Milestone: v4.3 Test Gate Integrity & Debt Paydown
-
-**Goal:** Make the deploy gates actually gate what they claim, and clear the accumulated todo
-backlog.
-
-Over half of v4.3's scope is a single defect shape: **gates that do not gate.** Seven
-Testcontainers ITs that have never run in CI, bash suites present on disk but not wired into a
-workflow, suites missing the exec bit, a count check that cannot detect its own drift, and a
-backend origin named twice across deploy paths. v4.2 kept finding this shape one instance at a
-time; v4.3 names it and closes the known set.
-
-**Target features:**
-- **Test-gate integrity** — bind Failsafe so the 7 Testcontainers ITs finally gate a deploy;
-  wire the orphaned bash suites into CI; fix missing exec bits; give `ci-wiring.test.sh` an
-  env-sentinel self-run so its assertion count can be checked against reality (V-80-R1); collapse
-  the duplicated backend-origin naming across deploy paths
-- **Backend hygiene** — `@MockBean` → `@MockitoBean`; `@Builder.Default` on `Player`
-- **Frontend fixes** — tournament badge clipping mid-word on match detail; no scroll reset on
-  route navigation
-- **Ops + UI** — roster-table treatment for the import tables; `guard_url()` query-string
-  rejection in the importers (OPS-F1); parameterized CI min-instances (RUN-F1)
-
-**Phase numbering continues from 83.**
-
-**Carried in, not scoped:**
-- The gsd-core tooling todo stays open as a standing monitor — not filed upstream, by the
-  2026-08-22 operator decision. No v4.3 work.
-- `SEED-001` (dormant) — GCP identity history scrub, triggers only if the repo leaves private.
-- `SEED-002` (dormant) — global `/matches` rework, triggers when the flat cross-tournament list
-  becomes unusable as seasons accumulate. Converted from UX-F1 at v4.3 scoping.
-- Nyquist traceability: phases 79, 81 and 82 have real automated coverage but no `VALIDATION.md`.
+</details>
 
 ## Requirements
 
@@ -322,8 +321,41 @@ time; v4.3 names it and closes the known set.
 - ✓ Match-detail back-navigation returns to the originating page, not the global list — v4.2 (UX-10)
 - ✓ Every gsd-core defect triaged upstream before any local patch, outcome recorded per defect — v4.2 (TOOL-02)
 - ✓ The one blocking gsd-core defect patched locally and verified by direct reproduction — v4.2 (TOOL-01)
+- ✓ `mvn verify` executes the seven `*IT.java` Testcontainers classes and CI fails when any of them fails — the integration layer gates a deploy instead of silently not running — v4.3 (TEST-07)
+- ✓ A `verify` run that executes **zero** ITs fails loudly rather than reporting success (`failIfNoTests=true`) — the non-vacuity guard, so this defect cannot silently return — v4.3 (TEST-08)
+- ✓ Every one of the seven ITs is green in CI, zero quarantined; the quarantine policy (D-03) is enforced by `ledger_offenders()` matching `@Disabled` by annotation shape for any future regression — v4.3 (TEST-09)
+- ✓ Every `*.test.sh` on disk is invoked by **both** workflows, with no orphans — adversarially proven in 85-05, where a present-but-unwired probe suite drove `[D-07(1)]`/`[D-11]` to FAIL by name — v4.3 (TEST-10)
+- ✓ Every test suite that must be executable carries the exec bit, enforced rather than asserted once — adversarially proven in 85-05 by a stripped exec bit driving `[D-07(2)]` to FAIL — v4.3 (TEST-11)
+- ✓ `ci-wiring.test.sh`'s assertion count is checked against its **real runtime count**, not two static values compared to each other — closing V-80-R1, whose static check had already drifted three times — v4.3 (TEST-12)
+- ✓ The backend origin reaching both deploy paths is guarded by a fail-closed cross-path check that aborts **before the frontend image is built** when the configured origin disagrees with what `gcloud` resolves — v4.3 (OPS-17)
+- ✓ The importers' type-to-confirm guard rejects the five libpq connection-overriding query parameters (`host`, `hostaddr`, `port`, `dbname`, `service`), case-insensitively and before any connection is opened, while permitting `?sslmode=require` — v4.3 (OPS-18)
+- ✓ Backend and frontend Cloud Run `min-instances` values are enforced to agree across both deploy files, so always-warm and scale-to-zero cannot silently drift apart — v4.3 (RUN-06)
+- ✓ A long tournament name on `/matches/{id}` is bounded deliberately rather than hard-clipped mid-word, with the test asserting *which element* truncates (the negative — not the flex container) since jsdom cannot observe overflow — v4.3 (UX-11)
+- ✓ Navigating to a new route lands the user at the top of that page instead of inheriting the previous page's scroll offset — v4.3 (UX-12)
+- ✓ The import tables read as the roster treatment, restyled **in place** per the `LeagueStandingsTable` precedent rather than adopting `BrandTable` (which is `hidden md:block` and would remove both tables on phones) — v4.3 (UX-13)
+- ✓ No deprecated `@MockBean`/`@SpyBean` in `backend/src`, guarded by `NoDeprecatedMockAnnotationsTest` — v4.3 (TEST-13, satisfied before milestone start by v4.2's BACK-02)
+- ✓ `Player.java` carries both `@Builder.Default` annotations, guarded by `PlayerBuilderDefaultsTest` — v4.3 (TEST-14, satisfied before milestone start by v4.2's BACK-03)
 
 ### Active
+
+**No active milestone.** v4.3 shipped 2026-08-31; `.planning/REQUIREMENTS.md` is removed at close and a
+fresh one is written by `/gsd-new-milestone`. Phase numbering continues from **87**.
+
+**Carried forward into the next milestone — deferred, with reasons:**
+
+- **Stats-table roster treatment (UX-F2)** — `AggregateStatsTable` (a raw `<table>`, not shadcn, so materially more work) plus `TopPerformersTable` and `PositionBreakdownTable`, **together with** improving the visualization of the highlighted boxes. Held back from v4.3 by explicit operator decision: this is *product* work and wants a product-focused milestone, not a paydown one where it would be reduced to a table-treatment rollout. This is now the largest named product candidate.
+- **`SEED-002` — global `/matches` view rework** (dormant, acknowledged at the v4.3 close). Converted from UX-F1 at v4.3 scoping; fires when the flat cross-tournament list actually becomes unusable as seasons accumulate. Lives in `.planning/seeds/` so `/gsd-new-milestone` surfaces it rather than it sitting inert.
+- **`SEED-001` — GCP identity history scrub** (dormant, acknowledged since the v4.2 close). Fires only if the repo leaves private.
+- **The `scripts/__tests__` line cap is the wrong control** (todo filed 2026-08-31, `do_at: v4.4`). `failsafe-binding.test.sh` is 2,266 lines — 38% of the 6,027-line budget — against a 4,451-line backend; roughly half of it is a test *of* the other half, and its 48-id corpus exercises only 26 distinct rule signatures (17 ids re-prove 3 rules). **Sequencing matters and is the point:** land the per-id expected-rule assertion *before* retiring any corpus id, so the reduction is measured rather than reasoned. Separately and more urgently, `require_parser()` hard-pins `yq` `version v4.` with no escape hatch — a `brew upgrade` or a runner-image refresh turns the suite into `exit 1` in **every** environment, blocking both deploy workflows before a single assertion runs. That is accident-class, cheaper, and worth more; consider doing it first.
+- **Archive everything finished under `milestones/`** (todo filed 2026-08-31, `do_at: v4.4`). Milestone close archives phase directories but leaves `.planning/quick/` (2 completed tasks, as loose files the `--archive-quick` flag cannot move) and a stale `.planning/research/` copy of v4.0's docs behind, and has never executed complete-milestone.md's own instruction to clean up `.planning/ui-reviews/` screenshots. Archiving breaks STATE.md's `./quick/*-SUMMARY.md` links in the same commit — the exact failure `doc-links.test.sh` gates — so repointing must be part of the archiving change, not a follow-up. **Do not archive `seeds/`:** a dormant seed is unstarted, and it is how `/gsd-new-milestone` surfaces deferred work.
+- **NR-87-01** (open, operator call) — `ImportHistoryTable.test.tsx` is 70 lines guarding a 54-line component, breaching both `87-02-PLAN.md`'s `smaller than the component it guards` must_have and CLAUDE.md calibration rule 3. Closing it means dropping one of the four tests the plan pinned.
+- **Documentation drift from Phase 87's CR-01** — `87-01-PLAN.md`'s must_haves and prose still describe the superseded pre-CR-01 badge mechanism (`max-w-` + `text-ellipsis` directly on the Badge, truncating element asserted to *be* the badge). The shipped code and test use the opposite polarity, so a reader of the plan alone would reconstruct the broken mechanism. Recorded rather than silently rewritten.
+- **Nyquist traceability** — phases 79, 81, 82, 84, 85 and 87 have real automated coverage but no `VALIDATION.md`; 86 is a deliberate partial (four behaviors manual-only per calibration rules 2 and 5). Explicitly out of scope in v4.3: not worth a phase, revisit only if a future Nyquist audit demands it.
+- **gsd-core defects 1 and 2** (audit-open count cap past 5; `milestone_name` read-path mis-binding) — confirmed present on 1.11.0, deliberately **not filed upstream** (operator decision 2026-08-22). Defect 1 stays covered by the local `audit.cjs` patch, whose reapply-after-`/gsd-update` obligation is unchanged. Standing monitor only.
+
+<details>
+<summary>Historical: deferred candidates and their dispositions through v4.3</summary>
+
 
 **v4.3 Test Gate Integrity & Debt Paydown** — 12 items, tracked with REQ-IDs in
 `.planning/REQUIREMENTS.md`. Eight are pending todos promoted into scope (all of
@@ -342,6 +374,8 @@ and the `LeagueStandingsTable` `useCanWrite()` gate — both shipped (OPS-14, VI
 - ~~**Move the guard off regex-only enforcement** (AR-01)~~ — **promoted into v4.2 scope** 2026-08-04, folded into the `confirm-target.sh` degenerate-URL hardening.
 - ~~**Add a D-04 regression guard**~~ — **CLOSED 2026-08-03** by Phase 76's retroactive Nyquist validation, which added the no-maroon-header assertion along with the D-15 sticky-action-bar and D-13 no-`min-width` guards.
 - ~~**`LeagueStandingsTable` inline mutations have no `useCanWrite()` gate**~~ — **promoted into v4.2 scope** 2026-08-04. Pre-existing since Phase 3; confirmed low severity (writes blocked server-side by `SecurityConfig.java:69-72`), so this is a UX-consistency fix, not a security fix.
+
+</details>
 
 ### Out of Scope
 
@@ -380,6 +414,13 @@ and the `LeagueStandingsTable` `useCanWrite()` gate — both shipped (OPS-14, VI
 - Sortable tables share a `SortableHeader` (button-in-th + `aria-sort`); no sortable table remains mouse-only. `formatMatchScore` is the single source of truth for penalty notation across MatchTable, TournamentDetailPage, and MatchHistoryTab
 - Player detail view is Card-first with a labeled Stats/Card toggle and a separate Match History control
 - 12 Flyway migrations applied (V1–V12); next migration is V13 *(superseded — V13 shipped in v4.0; **13 applied, next is V14** as of v4.1)*
+
+**Test & CI state (v4.3 shipped 2026-08-31):**
+- **Backend:** `mvn -B test` is the fast unit-only path (`*Test.java`, no Docker). `mvn -B verify` additionally runs the **seven** `*IT.java` Testcontainers classes — all green, zero quarantined — and is what both CI workflows run. `failIfNoTests=true` means a `verify` matching zero ITs fails the build. Cold-runner cost: 108s (was 30s with no ITs).
+- **Scripts:** 12 `*.test.sh` suites in `scripts/__tests__/`, every one invoked by the `test-scripts` job of **both** workflows, executable, and self-checking its runtime assertion count against `README.md`. Totals at close: ci-classify-backend-failure 23, ci-verify-backend-origin 29, ci-wiring 41, confirm-target 143, csv-cleanup 13, db-import-local 4, deploy-cloudrun-resolution 41, doc-links 6, failsafe-binding 33, identity-scrub 45, seed-demo 48, db-migration.integration 57.
+- **Frontend:** 36 test files / 329 tests (`vitest run --no-file-parallelism` — the full run is flaky under default parallelism on this box); `npm run build` (`tsc -b && vite build`) is the deterministic type-check signal at 2,375 modules.
+- **Directory sizes at close (the proportionality ceiling):** `scripts/__tests__/` is **6,027 lines** against a 4,451-line backend, of which `failsafe-binding.test.sh` alone is 2,266. 6,027 is a hard ceiling, not a budget — prefer deleting a rule to adding one. The +8-line exceedance on 2026-08-30 was a deliberate, operator-approved one-off closing residual R-86-01-a.
+- **Known fragility:** `require_parser()` in `failsafe-binding.test.sh` hard-pins `yq` `version v4.` with no escape hatch. A `brew upgrade` to v5 or a runner-image refresh turns the suite into `exit 1` in every environment, blocking both deploy workflows before any assertion runs. Known, unfixed, and the cheapest high-value item carried into v4.4.
 
 **Primary stats source:** SubTime (third-party app) — each CSV export is one match, contains full event log + player stats including minutes per position.
 
@@ -516,8 +557,29 @@ and the `LeagueStandingsTable` `useCanWrite()` gate — both shipped (OPS-14, VI
 | Accept a documented residual risk rather than iterate a regex a fourth time | Three successive tightenings of the anti-re-inlining assertion each passed a review that believed it complete, and each was then bypassed. The structural alternatives (runtime `BASHPID`, `shfmt`) were rejected on real cost — bash 3.2.57 on this box, or a new CI binary dep | ✓ Good — AR-01 records what is and isn't caught, with a concrete revisit trigger; v4.1 Phase 77 |
 | Delete the read-only rendering rather than keep two read paths | `MatchEventTable`'s read-only branch and the new timeline would have been two renderings of the same events, free to drift on which events count as "the opponent's". The grid now imports `isOpponentGoal` from the timeline | ✓ Good — one read rendering, one edit surface; v4.1 Phase 76 (D-14) |
 | Four phase-closure artifacts are independent — passing three proves nothing about the fourth | Phase 76 had UAT, security, and UI review all green and still shipped with no `VERIFICATION.md`. Nothing in the workflow surfaced the absence; the milestone audit found it | ⚠️ Revisit — check `ls .planning/phases/*/[0-9]*-VERIFICATION.md` at phase close, not milestone close; v4.1 |
+| Guard against accidents and regressions, never against sabotage by the repo owner | Phase 84 ran 17 plans and four adversarial rounds; every bypass closed after round 2 required deliberately editing `backend/pom.xml` or a workflow file to defeat your own deploy gate. Adversarial review is unbounded by construction — "the last review found something" is never a stopping condition. Written into CLAUDE.md as five calibration rules that OVERRIDE generic exhaustiveness. | ✓ Good — v4.3 |
+| Decide `pom.xml`/workflow verdicts by **parsing** with `yq`, never by matching text (D-08) | A grep-based guard closes one spelling at a time and can always be respelled around. Closed key sets and whole-program equality subsume every spelling *by construction*. | ✓ Good — v4.3, though the enumeration the parsing replaced was never retired (see the 2026-08-31 todo) |
+| The bypass corpus, not any single assertion, is the durable guarantee | 48 bypass ids and 16 healthy ids mutate copies of the live files and run through the **same shipped verdict functions** the live check calls. The `[self] D-08` assertion looks like proof the technique class is closed but is not — five of eight tested reintroduction spellings pass it unnoticed. | ⚠️ Revisit — v4.3; the corpus over-enumerates (48 ids → 26 rule signatures) and its driver only asserts `offenders >= 1`, never *which* rule fired |
+| No auto-retry on a red `test-backend`; print a classification banner instead (D-06) | Container startup under seven containers is genuinely flaky (two of three pre-phase local runs failed on infrastructure, not assertions), so a red build is not automatically a defect — but masking a real regression behind an auto re-run is worse than a slow diagnosis. | ✓ Good — v4.3 |
+| Disable Ryuk in CI only, never locally (D-05) | Runners discard the VM after the job, and a wedged Docker daemon reading as seven broken ITs was a measured failure mode. Local runs keep the reaper. The one documented local/CI Testcontainers difference. | ✓ Good — v4.3 |
+| Set the container-refactor threshold from a **cold CI runner**, not a local run | `test-backend` went 30s → 108s adding all seven ITs: a +78s delta against an agreed +180s bar, so the shared/singleton-container refactor is **not** justified today. Provenance caveat recorded: that measurement predates every hardening round. | ✓ Good — v4.3; re-check only if a future IT pushes the delta near 180s |
+| Check a suite's assertion count against its **runtime** count, not another static number | The static check compared two literals to each other and had already drifted three times (24 vs 26, 26 vs 39, 48 vs 49) without noticing. A count that cannot observe reality is not a gate. | ✓ Good — v4.3 (TEST-12) |
+| Prove a guard adversarially — mutate, don't observe | A green run proves nothing about whether a check *would* fail. 85-05 unwired a probe suite and stripped an exec bit, driving `[D-07(1)]`/`[D-11]` and `[D-07(2)]` to FAIL **by name**, then reverted clean. | ✓ Good — v4.3; the counter-example is Phase 87's CR-01, where reasoning replaced measurement and shipped a broken fix |
+| Reject connection-overriding query parameters **before** opening a connection, not after | libpq honours `host`/`hostaddr`/`port`/`dbname`/`service` as real connection parameters, so a URL that reads as a throwaway can resolve to production. Validating after connecting is validating the wrong thing. `?sslmode=require` and other non-overriding params stay permitted. | ✓ Good — v4.3 (OPS-18), extending v4.2's live-connection decision |
+| Restyle the import tables **in place** rather than adopt `BrandTable` | `BrandTable` is `hidden md:block` — adopting it would have removed both tables on phones and dropped the preview's `max-h-72` cap. Followed the `LeagueStandingsTable` precedent (partial adoption of the shared constants) instead. | ✓ Good — v4.3 (UX-13) |
+| Check computed `display` before bounding text on any element; assert the **negative** in the test | Both known instances of this defect were reached by different mechanisms — a `<button>`'s UA anonymous box, and a flex container's anonymous flex item — and neither is predictable from the tag name. Phase 87's original test asserted the truncating element *is* the Badge and stayed green through the whole defect. | ✓ Good — v4.3, learned the expensive way (CR-01 shipped broken) |
+| Record named residuals and close the phase, rather than run another gap-closure round | Calibration rule 2. v4.3 closes with NR-87-01 and the Phase 84 residual set open by design, each independently confirmed fail-closed or out-of-repo-reach. | — Pending — v4.3; the discipline holds only if residuals are actually revisited, not accumulated |
 
-## Current State: v4.2 complete (shipped 2026-08-22)
+## Current State: v4.3 complete (shipped 2026-08-31)
+
+**87 phases complete across v0.1–v4.3.**
+
+- v4.3 (Phases 84–87): the deploy gates now gate. Failsafe is bound so all seven `*IT.java` Testcontainers classes run under `mvn verify` and fail both workflows, with `failIfNoTests=true` making a zero-IT run fail loudly; every `*.test.sh` is wired into both workflows, executable, and self-checks its runtime assertion count; the two deploy paths cannot drift on backend origin or Cloud Run min-instances; the importers reject libpq connection-overriding query parameters before opening a connection; and three carried frontend defects are closed. Milestone audit **passed** — 12/12 requirements, 6/6 integration seams, 3/3 E2E flows, 0 orphans, verified by *running* all 12 suites. **Nyquist: 0 compliant, 1 deliberate partial (86), 3 without a VALIDATION.md.** TEST-07–14, OPS-17/18, RUN-06, UX-11/12/13
+- Phase 84 alone took 17 plans and four adversarial rounds. Everything closed after round 2 required deliberately editing `backend/pom.xml` or a workflow file to defeat your own deploy gate — which is what produced CLAUDE.md's **test/guard calibration rules**: guard accidents and regressions, never owner sabotage; one gap-closure round per phase, then named residuals; a guard may not outgrow what it guards; threat registers scale to the app; don't build a checker for the checker. Those rules now override generic exhaustiveness instincts on this repo.
+- Phase 87 shipped a **broken** UX-11 fix and the review caught it (CR-01): `truncate` is inert on shadcn's `<Badge>` because `badgeVariants` is `inline-flex`, making a bare text child an anonymous flex item. The plan had *explicitly prohibited* the working fix, reasoning from the tag (`<span>`, not `<button>`) instead of the computed `display`. Recorded in CLAUDE.md as a general rule: check computed `display` before bounding text on any element, and assert the **negative** in the test.
+
+<details>
+<summary>v4.2 complete (2026-08-22) — 83 phases across v0.1–v4.2</summary>
 
 **83 phases complete across v0.1–v4.2.**
 
@@ -527,6 +589,8 @@ and the `LeagueStandingsTable` `useCanWrite()` gate — both shipped (OPS-14, VI
 - Phase 76 complete (v4.1): `MatchEventTimeline` makes match events read-first for every viewer — chronological, with the assists, subs-off, and own/opponent goals the old read-only table dropped, and a custom hand-drawn football SVG for goals after both lucide candidates were rejected at 18px. Managers toggle to the grid behind a dirty-discard confirm; the read-only branch is deleted (D-14). Mobile card-stack + the codebase's first sticky bottom action bar. No new endpoint or query key. MATCH-07–MATCH-11
 - Phase 75 complete (v4.1): the roster table treatment rolled out to `/matches`, `/tournaments`, and tournament detail, sketch-gated — row tint resolved to Retuned Pass A, standings our-team row to tinted+bold. `BrandTable` + `PageShell` extracted from the shipped roster and consumed by all 7 manager pages; the last duplicate matches table deleted via cross-feature `<MatchTable>` reuse. Card-stacks below `md`. TBL-01–TBL-05
 - All 3 v4.1 phases goal-verified (`passed`), UAT'd, threat-secured (`threats_open: 0`). Milestone audit **passed** — 14/14 requirements, 6/6 integration seams WIRED, 5/5 E2E flows, 0 orphans. **Nyquist: 1 of 3** — Phases 76 and 77 have no `*-VALIDATION.md`.
+
+</details>
 
 <details>
 <summary>v4.0 complete (2026-07-26) — 74 phases across v0.1–v4.0</summary>
@@ -666,7 +730,9 @@ This document evolves at phase transitions and milestone boundaries.
    no stray tags carried in, `## Backlog` preserved through the ROADMAP rewrite
 
 ---
-*Last updated: 2026-08-04. Started milestone v4.2 Debt Paydown, Ops Hardening & UX Fixes. Four tracks — import-guard hardening (all four degenerate-URL shapes plus AR-01 closure), cloud-identity de-hardcoding repo-wide, CI test-coverage completion plus `scripts/__tests__/` documentation, and a mixed backend-hygiene / frontend-UX / gsd-core-defect set. All seven pending todos in scope; two of them deliberately widened beyond their source todo. Phase numbering continues from 77.*
+*Last updated: 2026-08-31 after v4.3 milestone. Shipped and archived v4.3 Test Gate Integrity & Debt Paydown (Phases 84–87, 28 plans, 12/12 mapped requirements + 2 satisfied before start; milestone audit passed — 12/12 requirements via 3-source cross-reference, 6/6 integration seams WIRED, 3/3 E2E flows, 0 orphans, verified by running all 12 script suites rather than reading the docs). Closeout was override_closeout: 3 items acknowledged (2 pending todos, both `do_at: v4.4`, plus dormant SEED-002), 2 carried forward from the v4.2 close. The milestone's two lasting outputs beyond the requirements are CLAUDE.md's test/guard calibration rules — written after Phase 84 needed 17 plans and four adversarial rounds, everything past round 2 defending against owner sabotage — and the computed-`display` truncation rule, learned by shipping a broken UX-11 fix that a green test had asserted the wrong way round.*
+
+*Previously: 2026-08-04. Started milestone v4.2 Debt Paydown, Ops Hardening & UX Fixes. Four tracks — import-guard hardening (all four degenerate-URL shapes plus AR-01 closure), cloud-identity de-hardcoding repo-wide, CI test-coverage completion plus `scripts/__tests__/` documentation, and a mixed backend-hygiene / frontend-UX / gsd-core-defect set. All seven pending todos in scope; two of them deliberately widened beyond their source todo. Phase numbering continues from 77.*
 
 *Previously: 2026-08-03 after v4.1 milestone. Shipped and archived v4.1 Design Consistency, Match Events UX & Guard Extraction (Phases 75–77, 13 plans, 38 tasks, 14/14 requirements; milestone audit passed 14/14 requirements, 6/6 integration seams, 5/5 E2E flows, 0 orphans). Nyquist 1/3 — Phases 76 and 77 have no VALIDATION.md, the second milestone running where the "audit every phase at closure" decision did not stick. Phase 76 also shipped without a VERIFICATION.md; the audit caught it and the verifier returned 5/5 with no defect.*
 

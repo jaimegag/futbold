@@ -63,12 +63,12 @@ REQ-IDs continue existing category numbering (TEST from 06, OPS from 16, RUN fro
 
 ### Frontend Fixes
 
-- [ ] **UX-11**: A long tournament name on `/matches/{id}` is bounded deliberately — truncated or
+- [x] **UX-11**: A long tournament name on `/matches/{id}` is bounded deliberately — truncated or
       wrapped — rather than hard-clipped mid-word. Per CLAUDE.md, the truncating element must not
       be a `<button>`, and the test must assert *which element* carries the class, since jsdom
       cannot observe overflow.
 
-- [ ] **UX-12**: Navigating to a new route lands the user at the top of that page rather than
+- [x] **UX-12**: Navigating to a new route lands the user at the top of that page rather than
       inheriting the previous page's scroll offset — the defect found entering match detail from
       the cup bracket while scrolled down.
 
@@ -151,8 +151,8 @@ Populated during roadmap creation.
 | OPS-17 | Phase 86 | Complete |
 | OPS-18 | Phase 86 | Complete |
 | RUN-06 | Phase 86 | Complete |
-| UX-11 | Phase 87 | Pending |
-| UX-12 | Phase 87 | Pending |
+| UX-11 | Phase 87 | Complete |
+| UX-12 | Phase 87 | Complete |
 | UX-13 | Phase 87 | Pending |
 | TEST-13 | — | Complete |
 | TEST-14 | — | Complete |

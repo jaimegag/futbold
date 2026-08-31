@@ -29,8 +29,7 @@ the v4.2 deferred list (UX-13). None is a Phase 82 regression.
 
 ### UX-12 — scroll reset on route navigation
 
-- **D-01: Plain rule — reset on `PUSH`/`REPLACE`, preserve on `POP`. The in-app back link landing
-  at the top of its origin is ACCEPTED, not special-cased.**
+- **D-01: Plain rule — reset on `PUSH`/`REPLACE`, preserve on `POP`. The in-app back link landing at the top of its origin is ACCEPTED, not special-cased.**
   This is the non-obvious part of UX-12 and it must not be re-litigated in planning. Phase 82's
   `← Back` affordance is a `<Link to={back.to}>` (`MatchDetailPage.tsx:220,232`), **not**
   `navigate(-1)` — so `useNavigationType()` reports `PUSH` for it, exactly as for a fresh forward
@@ -57,8 +56,7 @@ the v4.2 deferred list (UX-13). None is a Phase 82 regression.
 
 ### UX-13 — import tables on the roster treatment
 
-- **D-03: `ImportHistoryTable` is restyled IN PLACE on the `LeagueStandingsTable` precedent — it
-  does NOT consume `BrandTable`.**
+- **D-03: `ImportHistoryTable` is restyled IN PLACE on the `LeagueStandingsTable` precedent — it does NOT consume `BrandTable`.**
   Import `BRAND_TABLE_HEADER_CLASS` + `BRAND_TABLE_ROW_CLASS` from
   `components/ui/brand-table.tsx`, apply them to the existing `<thead>` row and data rows, and wrap
   the raw `<table>` in the treatment's `rounded-md border overflow-hidden` + `overflow-x-auto`
@@ -81,8 +79,7 @@ the v4.2 deferred list (UX-13). None is a Phase 82 regression.
   which is the one behavior a test would pin.
   — **Reversibility:** reversible.
 
-- **D-04: `ImportPreviewTable` takes the IDENTICAL route — restyle in place, not a `BrandTable`
-  swap.**
+- **D-04: `ImportPreviewTable` takes the IDENTICAL route — restyle in place, not a `BrandTable` swap.**
   The source todo calls this one "close to a drop-in swap" because the component already owns a
   `useReactTable` instance and imports the shadcn `Table` primitives. On disk it is not: it renders
   inside `ImportDialog`'s `<DialogContent className="max-w-4xl">` (`ImportDialog.tsx:229,377`)
@@ -97,8 +94,7 @@ the v4.2 deferred list (UX-13). None is a Phase 82 regression.
   forbids.
   — **Reversibility:** reversible.
 
-- **D-05: Restate ROADMAP criterion 3 and UX-13's REQUIREMENTS.md text IN-PHASE, following the
-  Phase 85/86 precedent.**
+- **D-05: Restate ROADMAP criterion 3 and UX-13's REQUIREMENTS.md text IN-PHASE, following the Phase 85/86 precedent.**
   D-03 and D-04 together mean neither import table consumes `BrandTable`, so criterion 3's and
   UX-13's shared wording — "carry the same `BrandTable`/`PageShell` roster-table treatment" — names
   a mechanism that was deliberately not built and is not satisfiable as written. Amend both to the
@@ -139,8 +135,7 @@ the v4.2 deferred list (UX-13). None is a Phase 82 regression.
   Slot.Root : "span"`), so the ordinary `truncate`/`text-ellipsis` route works directly here.
   — **Reversibility:** reversible.
 
-- **D-08: The test asserts WHICH element carries the truncation class, not merely that the class
-  exists.** Per criterion 1 and CLAUDE.md: a class-presence assertion passed for the entire life of
+- **D-08: The test asserts WHICH element carries the truncation class, not merely that the class exists.** Per criterion 1 and CLAUDE.md: a class-presence assertion passed for the entire life of
   the G-82-B bug. Assert the truncating element's `tagName` is the Badge's `SPAN` (and explicitly
   not `BUTTON`). `MatchDetailPage.test.tsx` already exists and is the home for this.
   — **Reversibility:** reversible.
@@ -155,7 +150,7 @@ the v4.2 deferred list (UX-13). None is a Phase 82 regression.
   `shrink-0` flex row (`MatchDetailPage.tsx:247`) beside the Edit button. Wrap is acceptable if
   ellipsis proves visually worse; adding a `title` attribute carrying the full tournament name is
   optional and at the implementer's discretion.
-- **D-03a/D-04 exact class composition** — take the smallest change that makes each table read as
+- **Class composition for D-03a / D-04** — take the smallest change that makes each table read as
   the roster treatment.
 
 ### Folded Todos

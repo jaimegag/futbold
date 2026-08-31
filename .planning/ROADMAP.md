@@ -238,7 +238,17 @@ Plans:
   3. `ImportHistoryTable` and `ImportPreviewTable` carry the same `BrandTable`/`PageShell` roster-table treatment as the tables converted in v4.0/v4.1, with no behavior regression to the existing preview/history flows.
   4. `cd frontend && npm run lint && npm run test && npm run build` passes (unit suite run with `--no-file-parallelism` per CLAUDE.md — flaky under default parallelism on this box).
 
-**Plans**: TBD
+**Plans**: 2 plans
+
+Plans:
+**Wave 1**
+
+- [ ] 87-01-PLAN.md — UX-11 + UX-12: bound the tournament badge at the `MatchDetailPage` call site with a `max-w-` literal plus `text-ellipsis` and leave `badgeVariants` alone (D-07), proven by an element-identity assertion that the truncating element is the Badge's `SPAN` and not a `BUTTON` (D-08); add a `ScrollToTop` effect mounted inside `<BrowserRouter>` that resets on `PUSH`/`REPLACE` and preserves on `POP`, accepting that Phase 82's `← Back` `<Link>` is a PUSH rather than adding navigation state (D-01), proven by a `window.scrollTo` spy over five navigation branches (D-02)
+
+**Wave 2** *(blocked on Wave 1 completion — shared frontend build/test working tree, not shared source)*
+
+- [ ] 87-02-PLAN.md — UX-13: restyle both import tables IN PLACE on the `LeagueStandingsTable` precedent, importing `BRAND_TABLE_HEADER_CLASS`/`BRAND_TABLE_ROW_CLASS` with no TanStack added to `ImportHistoryTable` and no `BrandTable` swap for `ImportPreviewTable` (D-03/D-03a/D-04), since `BrandTable` is `hidden md:block` and would delete each table on phones and drop the preview's `max-h-72` cap; pin the treatment with one thin styling test per table and no import-flow characterization coverage (D-06); then restate ROADMAP criterion 3 and the REQUIREMENTS.md UX-13 description in-phase to the property actually delivered (D-05)
+
 **UI hint**: yes
 
 ## Progress
@@ -248,7 +258,7 @@ Plans:
 | 84 — Failsafe Binding & IT Quarantine | 17/17 | Complete    | 2026-08-28 |
 | 85 — CI Wiring Integrity | 6/6 | Complete    | 2026-08-29 |
 | 86 — Deploy Path Consistency | 3/3 | Complete    | 2026-08-30 |
-| 87 — Frontend Fixes | 0/TBD | Not started | - |
+| 87 — Frontend Fixes | 0/2 | Not started | - |
 
 Phases 1–83 (v0.1–v4.2): all complete — see `.planning/milestones/` for per-milestone detail.
 

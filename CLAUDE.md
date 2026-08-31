@@ -232,6 +232,24 @@ original descriptive text (e.g. a "pending UAT + security verification" caveat) 
 `last_activity`. It also does not touch PROJECT.md — moving shipped requirements from Active to
 Validated is still manual.
 
+**A phase that needs UAT never closes its own todos — same root cause, so check `pending/` by
+hand.** `close_phase_todos` (#2433) moves every `.planning/todos/pending/*.md` whose
+`resolves_phase` matches to `completed/`, and it exists in exactly one place: `execute-phase.md`,
+positioned *after* `verify_phase_goal`. When verification returns `human_needed`, that branch says
+"Do NOT advance the phase from this branch — phase completion is handled by verify-work's
+auto-transition after UAT passes" and exits before reaching it. `verify-work.md` has no
+todo-closing step at all; neither does `transition.md` or `complete-milestone.md` (all three
+grepped, 2026-08-31). So the rule inverts: a phase completing *without* human verification closes
+its todos, and a phase needing UAT does not — which is backwards, since UAT-requiring phases are
+the ones with user-facing surface and therefore the ones with todos filed against them. Phase 87
+had three, all correctly tagged `resolves_phase: 87`, all left in `pending/`.
+
+Until upstream fixes it, after any phase that went through `/gsd-verify-work`, run the workflow's
+own logic rather than moving files by hand (`awk` the `resolves_phase` out of each pending todo's
+frontmatter, `git mv` the matches, commit as `docs(phase-N): close K resolved todo(s)`) — the step
+body in `execute-phase.md` is the reference. Stale pending todos misreport `/gsd-progress` and
+`/gsd-audit-uat` until someone notices.
+
 ### GSD parses these planning tables — don't change their column sets
 
 `gsd-core/bin/lib/markdown-table.cjs` declares a `TABLE_SCHEMAS` registry and matches a table by its

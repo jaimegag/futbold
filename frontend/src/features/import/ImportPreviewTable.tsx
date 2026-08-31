@@ -8,6 +8,7 @@ import type { PlayerMapping } from '@/types/import';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Badge } from '@/components/ui/badge';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { BRAND_TABLE_HEADER_CLASS, BRAND_TABLE_ROW_CLASS } from '@/components/ui/brand-table';
 
 interface Props {
   mappings: PlayerMapping[];
@@ -141,7 +142,9 @@ export function ImportPreviewTable({ mappings, resolvedOverrides, onOverrideChan
       <Table>
         <TableHeader>
           {table.getHeaderGroups().map(hg => (
-            <TableRow key={hg.id}>
+            // D-04: not a BrandTable swap — BrandTable is hidden md:block and would drop this
+            // dialog's max-h-72 cap; only the two exported class constants are applied here.
+            <TableRow key={hg.id} className={BRAND_TABLE_HEADER_CLASS}>
               {hg.headers.map(h => (
                 <TableHead key={h.id}>{flexRender(h.column.columnDef.header, h.getContext())}</TableHead>
               ))}
@@ -150,7 +153,7 @@ export function ImportPreviewTable({ mappings, resolvedOverrides, onOverrideChan
         </TableHeader>
         <TableBody>
           {table.getRowModel().rows.map(row => (
-            <TableRow key={row.id}>
+            <TableRow key={row.id} className={BRAND_TABLE_ROW_CLASS}>
               {row.getVisibleCells().map(cell => (
                 <TableCell key={cell.id}>{flexRender(cell.column.columnDef.cell, cell.getContext())}</TableCell>
               ))}

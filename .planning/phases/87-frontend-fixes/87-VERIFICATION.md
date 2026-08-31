@@ -1,7 +1,7 @@
 ---
 phase: 87-frontend-fixes
 verified: 2026-08-31T05:00:00Z
-status: human_needed
+status: passed
 score: 4/4 must-haves verified
 behavior_unverified: 0
 overrides_applied: 0
@@ -9,13 +9,15 @@ human_verification:
   - test: "Open /players/:id on a mobile-width viewport, expand the Match History section (fires PlayerDetailPage.tsx:42's scrollIntoView({ behavior: 'smooth', block: 'start' })), then trigger it again after navigating in from a different route (a PUSH, which fires ScrollToTop's window.scrollTo(0, 0))."
     expected: "The two scroll effects do not visibly fight — the page settles at the History section after the toggle-driven smooth scroll, without a competing hard jump back to (0,0) from the route-level reset."
     why_human: "jsdom has no layout engine, so no vitest test in this repo can observe real scroll ordering (CLAUDE.md's G-82-B lesson, restated as the UX-12/ordering backstop). The two effects are triggered by different events (a navigation vs. a state toggle) and are verifiable by code inspection but not by assertion. 87-01-PLAN.md declares this must-have `verification: backstop` and 87-01-SUMMARY.md explicitly routes it here."
+    result: pass
+    discharged: 2026-08-31 via 87-UAT.md test 1 — operator confirmed in a real browser at mobile width that expanding Match History smooth-scrolls the section into view and it stays there, with no competing jump to the top.
 ---
 
 # Phase 87: Frontend Fixes Verification Report
 
 **Phase Goal:** Three carried frontend defects are closed with no new product surface — a mid-word-clipped tournament badge, scroll offset bleeding across route navigation, and the import tables' visual inconsistency with the rest of the app.
 **Verified:** 2026-08-31T05:00:00Z
-**Status:** human_needed
+**Status:** passed — the one routed human-verification item was discharged by UAT on 2026-08-31 (see `87-UAT.md`)
 **Re-verification:** No — initial verification
 
 ## Goal Achievement
@@ -139,3 +141,27 @@ No blocking gaps. All four ROADMAP success criteria are met by the current (post
 
 *Verified: 2026-08-31T05:00:00Z*
 *Verifier: Claude (gsd-verifier)*
+
+---
+
+## Human Verification Discharged (2026-08-31)
+
+The single `human_needed` item — the UX-12 ordering backstop — **passed**. The operator confirmed in
+a real browser at mobile width that expanding Match History smooth-scrolls the section into view and
+it stays there, with no competing hard jump to the top from the route-level reset.
+
+This is consistent with code inspection: `ScrollToTop` keys on `[location.key, navigationType]` and
+fires only on navigation; `PlayerDetailPage`'s history effect keys on `[isHistoryOpen]`, guarded by
+`if (isHistoryOpen)`, and fires only on the toggle. The trigger sets are disjoint — no single event
+fires both, and on arrival `isHistoryOpen` is `false`, so `scrollIntoView` never runs on mount.
+
+Threat T-87-07 (accepted risk AR-87-01 in `87-SECURITY.md`) is discharged by this result.
+
+**Verification status: passed. 4/4 success criteria met, 0 gaps, 0 open threats.**
+
+One named residual is carried forward, not resolved: **NR-87-01** — `ImportHistoryTable.test.tsx` is
+70 lines guarding a 54-line component, breaching 87-02-PLAN.md's "smaller than the component it
+guards" must_have and CLAUDE.md calibration rule 3. The substantive threat it proxies
+(characterization creep into the untested import flow) did not occur. Recorded in `87-SECURITY.md`
+§ Named Residuals; closing it means dropping one of the four tests the plan pinned, which is an
+operator call.

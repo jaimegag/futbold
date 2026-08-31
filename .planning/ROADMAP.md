@@ -77,7 +77,7 @@ was done as a quick task instead. The same audit found TEST-10/11 already satisf
 - [x] **Phase 84: Failsafe Binding & IT Quarantine** - Bind Failsafe so the seven Testcontainers ITs actually run in CI and gate a deploy, add a non-vacuity guard, and settle every IT into a known state (completed 2026-08-28)
 - [x] **Phase 85: CI Wiring Integrity** - Give `ci-wiring.test.sh` a real-runtime self-check instead of a static-vs-static comparison, and keep every bash suite wired and executable by enforcement (completed 2026-08-29)
 - [x] **Phase 86: Deploy Path Consistency** - Run the backend-origin gate on the local deploy path too, close the importer guard's query-string blind spot, and enforce Cloud Run min-instances parity across both deploy paths (completed 2026-08-30)
-- [ ] **Phase 87: Frontend Fixes** - Fix the mid-word-clipped tournament badge, the scroll-position bleed across route navigation, and bring the import tables onto the roster table treatment
+- [x] **Phase 87: Frontend Fixes** - Fix the mid-word-clipped tournament badge, the scroll-position bleed across route navigation, and bring the import tables onto the roster table treatment (completed 2026-08-31)
 
 ## Phase Details
 
@@ -258,7 +258,7 @@ Plans:
 | 84 — Failsafe Binding & IT Quarantine | 17/17 | Complete    | 2026-08-28 |
 | 85 — CI Wiring Integrity | 6/6 | Complete    | 2026-08-29 |
 | 86 — Deploy Path Consistency | 3/3 | Complete    | 2026-08-30 |
-| 87 — Frontend Fixes | 2/2 | In Progress|  |
+| 87 — Frontend Fixes | 2/2 | Complete    | 2026-08-31 |
 
 Phases 1–83 (v0.1–v4.2): all complete — see `.planning/milestones/` for per-milestone detail.
 

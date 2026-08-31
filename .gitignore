@@ -42,3 +42,9 @@ scripts/__tests__/*_clean.csv
 
 # Planning UI review screenshots (binary assets)
 .planning/ui-reviews/
+
+# GSD machine-readable state snapshot (new in gsd-core 1.12.0). Regenerated at every
+# step boundary and derived entirely from .planning/STATE.md + ROADMAP.md, so it is a
+# build artifact, not a source: tracking it would add churn to nearly every planning
+# commit for content that already lives in those two files.
+.planning/state.json

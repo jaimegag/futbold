@@ -336,26 +336,36 @@ describe('MatchDetailPage tournament badge truncation (UX-11, D-07/D-08)', () =>
     mockGetAllPlayers.mockResolvedValue([]);
   });
 
-  it('renders the truncating element as the Badge\'s own SPAN with data-slot="badge" and no button ancestor — asserted BEFORE class presence, because a class-presence-only assertion passed for the whole life of the G-82-B bug (CLAUDE.md § "UI Components")', async () => {
+  it('renders the truncating element as an inner block SPAN that is NOT the flex Badge itself — asserted BEFORE class presence, because a class-presence-only assertion passed for the whole life of the G-82-B bug (CLAUDE.md § "UI Components")', async () => {
     const longName = 'UltraUltraUltraUltraUltraUltraUltraUltraUltraUltraUltraUltraUltraUltra';
     mockGetById.mockResolvedValue(makeMatch({ tournamentName: longName }));
     renderPage();
 
-    const badgeEl = await screen.findByText(longName);
+    const truncEl = await screen.findByText(longName);
 
     // Identity first — this is the assertion D-08 exists for.
-    expect(badgeEl.tagName).toBe('SPAN');
-    expect(badgeEl.tagName).not.toBe('BUTTON');
-    expect(badgeEl.closest('button')).toBeNull();
-    expect(badgeEl.getAttribute('data-slot')).toBe('badge');
+    expect(truncEl.tagName).toBe('SPAN');
+    expect(truncEl.tagName).not.toBe('BUTTON');
+    expect(truncEl.closest('button')).toBeNull();
 
-    // Only then, class presence.
-    expect(badgeEl.classList.contains('text-ellipsis')).toBe(true);
-    expect(Array.from(badgeEl.classList).some((c) => c.startsWith('max-w-'))).toBe(true);
+    // The load-bearing assertion (CR-01): the element carrying the truncation must NOT be
+    // the Badge itself. badgeVariants opens with `inline-flex`, and text-overflow never
+    // clips an anonymous flex item — so `text-ellipsis` on the Badge is inert, exactly as
+    // `truncate` is inert on a <button>. The truncating element must be an inner child.
+    expect(truncEl.getAttribute('data-slot')).not.toBe('badge');
+    const badgeEl = truncEl.closest('[data-slot="badge"]');
+    expect(badgeEl).not.toBeNull();
+    expect(badgeEl).not.toBe(truncEl);
+
+    // Only then, class presence — `truncate` and `block` on the inner span, the width
+    // bound on the Badge that contains it.
+    expect(truncEl.classList.contains('truncate')).toBe(true);
+    expect(truncEl.classList.contains('block')).toBe(true);
+    expect(Array.from(badgeEl!.classList).some((c) => c.startsWith('max-w-'))).toBe(true);
 
     // The DOM is not shortened — only the paint is (UX-11/encoding edge).
-    expect(badgeEl.textContent).toBe(longName);
-    expect(badgeEl.getAttribute('title')).toBe(longName);
+    expect(truncEl.textContent).toBe(longName);
+    expect(badgeEl!.getAttribute('title')).toBe(longName);
   });
 
   it('renders the header without throwing when tournamentName is the empty string (UX-11/empty edge)', async () => {

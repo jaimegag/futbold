@@ -251,8 +251,13 @@ export function MatchDetailPage() {
                 Edit match
               </Button>
             )}
-            <Badge variant="secondary" className="max-w-[12rem] text-ellipsis" title={match.tournamentName}>
-              {match.tournamentName}
+            {/* UX-11/D-07: the truncation MUST live on this inner block <span>, not on the
+                Badge. badgeVariants opens with `inline-flex`, so a bare text child becomes an
+                anonymous flex item that text-overflow never clips and min-width:auto never
+                shrinks — the same failure class as CLAUDE.md's G-82-B <button> defect, reached
+                by a different mechanism. Verified in a real browser; jsdom cannot observe it. */}
+            <Badge variant="secondary" className="max-w-[12rem] min-w-0" title={match.tournamentName}>
+              <span className="truncate block min-w-0">{match.tournamentName}</span>
             </Badge>
           </div>
         </div>

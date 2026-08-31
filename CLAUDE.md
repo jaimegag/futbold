@@ -351,6 +351,53 @@ field. Only wrong while no milestone is active, and it fails *quietly* — a wor
 in that window gets `null`, not an error. Confirmed on 1.9.1, 1.10.0, 1.11.0 and now 1.12.0.
 **Not filed upstream, by the 2026-08-22 operator decision** — standing monitor only.
 
+**New in 1.12.0 — the `⚠ stale hooks — run /gsd-update` statusline banner is a FALSE POSITIVE, and
+`/gsd-update` does not clear it. Locally patched 2026-08-31; the patch is one line and does not
+survive an upgrade.**
+
+`gsd-check-update-worker.js:118-133` scans every file in `hooks/managed-hooks-registry.cjs` for a
+`gsd-hook-version:` comment header and treats a missing header as *"definitely stale
+(pre-version-tracking)"*. 1.12.0 added `gsd-node-runner.sh` (the #3662 portable node resolver) to
+`MANAGED_HOOKS` **without** that header — and the header is hand-authored per source hook, not
+stamped at build time (`gsd-core/scripts/build-hooks.js:177-218` is a plain copy). Of the 27 managed hooks,
+26 carry `gsd-hook-version: 1.12.0` and only this one has none, so the banner is permanent. Both
+copies in the published package (`hooks/` and `hooks/dist/`) are headerless and byte-identical to
+the installed file, which is why reinstalling brings it straight back. Ironic lineage: this is
+#1750's fix (filter staleness to managed hooks) failing in the other direction once a headerless
+file joined the managed list.
+
+The banner is **cosmetic and misleading in two ways** — nothing is actually stale (all hooks were
+written by the same 1.12.0 install), and `evaluateUpdateCache()` (`gsd-statusline.js:1010-1017`)
+prints "run /gsd-update" whenever `stale_hooks` is non-empty even though the same cache record says
+`update_available: false`. The red-vs-yellow branch only distinguishes a dev install (installed
+ahead of latest), not "there is nothing to update to".
+
+**The local fix, and how to redo it.** Add `# gsd-hook-version: 1.12.0` as line 2 (after the
+shebang) of `~/.claude/hooks/gsd-node-runner.sh`, keep the `0755` bit, then regenerate the cache
+rather than deleting it:
+
+```bash
+perl -i -pe 'print "# gsd-hook-version: 1.12.0\n" if $. == 2 && !$done++' ~/.claude/hooks/gsd-node-runner.sh
+sh -n ~/.claude/hooks/gsd-node-runner.sh   # the resolver is invoked as `bash <hooks>/gsd-node-runner.sh`
+GSD_CACHE_FILE=~/.cache/gsd/gsd-update-check-opengsd-gsd-core.json \
+GSD_PROJECT_VERSION_FILE=$PWD/.claude/gsd-core/VERSION \
+GSD_GLOBAL_VERSION_FILE=$HOME/.claude/gsd-core/VERSION \
+  node ~/.claude/hooks/gsd-check-update-worker.js
+```
+
+Bump the version in the header to match the installed `~/.claude/gsd-core/VERSION` — the check is
+`isSemverNewer(installed, hookVersion)`, so a header *older* than the install is fine but a stale
+future value is not. Verify with
+`node -e 'const s=require(process.env.HOME+"/.claude/hooks/gsd-statusline.js");console.log(s.evaluateUpdateCache(JSON.parse(require("fs").readFileSync(process.env.HOME+"/.cache/gsd/gsd-update-check-opengsd-gsd-core.json","utf8"))))'`
+— want `staleWarning: 'none'`. Don't patch the `~/.npm/_npx/**` package copies; a reinstall refetches
+them anyway.
+
+**At the next `/gsd-update`: check the banner before reapplying.** Unlike the retired `audit.cjs`
+patch this one was never load-bearing — worst case the banner returns and you re-run the one-liner.
+The operator's 2026-08-31 call was that upstream is likely to fix it, since the defect landed in
+1.12.0 and is visible to every user who upgraded. Not filed upstream — standing monitor, same
+disposition as defect 2 above.
+
 ### Temp / scratch files — never in the repo root
 
 **Agents and subagents MUST NOT create scratch files or scratch directories inside the repo.**

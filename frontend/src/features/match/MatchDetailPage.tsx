@@ -251,7 +251,7 @@ export function MatchDetailPage() {
                 Edit match
               </Button>
             )}
-            <Badge variant="secondary">
+            <Badge variant="secondary" className="max-w-[12rem] text-ellipsis" title={match.tournamentName}>
               {match.tournamentName}
             </Badge>
           </div>

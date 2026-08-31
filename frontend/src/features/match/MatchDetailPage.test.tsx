@@ -326,3 +326,42 @@ describe('UX-10 origin-aware back navigation', () => {
     });
   });
 });
+
+describe('MatchDetailPage tournament badge truncation (UX-11, D-07/D-08)', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    mockCanWrite = false;
+    mockLocation = { state: null };
+    mockGetSquad.mockResolvedValue([]);
+    mockGetAllPlayers.mockResolvedValue([]);
+  });
+
+  it('renders the truncating element as the Badge\'s own SPAN with data-slot="badge" and no button ancestor — asserted BEFORE class presence, because a class-presence-only assertion passed for the whole life of the G-82-B bug (CLAUDE.md § "UI Components")', async () => {
+    const longName = 'UltraUltraUltraUltraUltraUltraUltraUltraUltraUltraUltraUltraUltraUltra';
+    mockGetById.mockResolvedValue(makeMatch({ tournamentName: longName }));
+    renderPage();
+
+    const badgeEl = await screen.findByText(longName);
+
+    // Identity first — this is the assertion D-08 exists for.
+    expect(badgeEl.tagName).toBe('SPAN');
+    expect(badgeEl.tagName).not.toBe('BUTTON');
+    expect(badgeEl.closest('button')).toBeNull();
+    expect(badgeEl.getAttribute('data-slot')).toBe('badge');
+
+    // Only then, class presence.
+    expect(badgeEl.classList.contains('text-ellipsis')).toBe(true);
+    expect(Array.from(badgeEl.classList).some((c) => c.startsWith('max-w-'))).toBe(true);
+
+    // The DOM is not shortened — only the paint is (UX-11/encoding edge).
+    expect(badgeEl.textContent).toBe(longName);
+    expect(badgeEl.getAttribute('title')).toBe(longName);
+  });
+
+  it('renders the header without throwing when tournamentName is the empty string (UX-11/empty edge)', async () => {
+    mockGetById.mockResolvedValue(makeMatch({ tournamentName: '' }));
+    renderPage();
+
+    expect(await screen.findByText(/June 1, 2024/)).toBeDefined();
+  });
+});

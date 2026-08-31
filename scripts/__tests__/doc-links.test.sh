@@ -88,13 +88,13 @@ readonly MIN_EXPECTED_PATHS=40
 # Paths that legitimately cite something git cannot supply in a clean checkout, and that
 # `git check-ignore` does not catch. Keep this list tiny and justify every entry.
 #
-#   .planning/phases/  — GSD's active-phase working directory. Git cannot track an empty
-#     directory, and it IS empty between milestones (every phase archived into
-#     .planning/milestones/). The citation is correct — this is where phases live — it just
-#     has no committed content right now. Removing the citation would be wrong; the directory
-#     repopulates at the next /gsd-new-milestone.
+#   Both entries: the citation is correct; the path is absent only between a milestone close
+#     and the next /gsd-new-milestone, which recreates it. .planning/phases/ is emptied by
+#     archival (git cannot track an empty dir); .planning/REQUIREMENTS.md is `git rm`'d at
+#     close by design. Deleting either citation reds both deploys at every close.
 readonly ALLOW_ABSENT=(
   ".planning/phases/"
+  ".planning/REQUIREMENTS.md"
 )
 
 echo "=== doc-links.test.sh ==="

@@ -72,8 +72,11 @@ REQ-IDs continue existing category numbering (TEST from 06, OPS from 16, RUN fro
       inheriting the previous page's scroll offset — the defect found entering match detail from
       the cup bracket while scrolled down.
 
-- [ ] **UX-13**: The import tables (`ImportHistoryTable`, `ImportPreviewTable`) carry the roster
-      table treatment, consistent with the tables converted in v4.0/v4.1.
+- [ ] **UX-13**: The import tables (`ImportHistoryTable`, `ImportPreviewTable`) read as the roster
+      treatment — the maroon header and row values still have exactly one definition — restyled in
+      place per the `LeagueStandingsTable` precedent (D-03/D-04) rather than by adopting `BrandTable`,
+      since `BrandTable` is `hidden md:block` and would remove each table on phones and drop the
+      preview's `max-h-72` cap. `PageShell` was already applied to `/import`. See `87-02-SUMMARY.md`.
 
 ---
 

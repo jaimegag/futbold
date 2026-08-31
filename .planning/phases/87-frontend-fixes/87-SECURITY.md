@@ -66,11 +66,13 @@ say so: this phase takes **no untrusted external input**.
 ## Named Residuals
 
 Recorded per CLAUDE.md calibration rule 2 — this phase already spent its one gap-closure round on
-CR-01, so remaining findings are named rather than opening a second round.
+CR-01, so remaining findings are named rather than opening a second round. **NR-87-01 was
+subsequently closed on operator instruction (2026-08-31), which is the specific approval rule 2
+requires; no other residual remains.**
 
-| Residual ID | Ref | Finding | Why not closed now |
-|-------------|-----|---------|--------------------|
-| NR-87-01 | T-87-15 | `ImportHistoryTable.test.tsx` is **70 lines guarding a 54-line component** — it outgrew its subject, breaching 87-02-PLAN.md's must_have ("Each new test file is smaller than the component it guards") and CLAUDE.md calibration rule 3. The sibling file is fine (76 vs 166). | The plan's two constraints were in tension as written: it pinned *exactly 4 tests* AND "smaller than the component", against a component that was 46 lines at planning time and grew to 54 during the restyle. Satisfying both would mean deleting a test the plan required. The substantive threat — characterization creep into the untested import flow — did **not** occur (zero `fireEvent`/`userEvent`, zero flow assertions); only the proxy metric is breached, by 16 lines on one file. Severity medium, below the `high` block threshold. **Closing it means deciding which of the four tests to drop — an operator call, not an auditor's.** |
+| Residual ID | Ref | Finding | Status |
+|-------------|-----|---------|--------|
+| NR-87-01 | T-87-15 | `ImportHistoryTable.test.tsx` was **70 lines guarding a 54-line component** — it outgrew its subject, breaching 87-02-PLAN.md's must_have ("Each new test file is smaller than the component it guards") and CLAUDE.md calibration rule 3. The sibling file was always fine (76 vs 166). | **CLOSED 2026-08-31, operator-approved.** Resolved without losing coverage: the two class-constant cases (header classes, row classes) were merged into one `it` block asserting both, taking the file to **53 lines against a 54-line subject**. No assertion was dropped — the alternative considered and rejected was deleting the shell-wrapper or D-03a empty-state case outright, either of which would have surrendered a real must_have. The plan's original *exactly 4* count pin is restated in-phase to 3. The substantive threat (characterization creep) never occurred at any point. Verified: `npm run lint` clean, `vitest run src/features/import/` 6/6 green. |
 
 ---
 

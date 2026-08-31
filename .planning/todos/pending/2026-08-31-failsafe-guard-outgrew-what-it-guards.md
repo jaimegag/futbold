@@ -118,6 +118,8 @@ worth more. Nothing else in this todo protects a deploy that a `brew upgrade` ca
   `BCOUNT="$(sed -n 's/^SUMMARY offenders=\([0-9]*\)/\1/p' <<< "${BOUT}")"` in the corpus loop.
 - Cap history and the R-86-01-a exceedance rationale: `CLAUDE.md` § Calibration rule 3.
 - Phase 84's four adversarial rounds and the sabotage-only character of everything closed after
-  round 2: `.planning/milestones/v4.3-phases/84-failsafe-binding-it-quarantine/` after v4.3 close.
+  round 2: `.planning/phases/84-failsafe-binding-it-quarantine/` — note this directory is archived
+  under `.planning/milestones/` (as `v4.3-phases/84-...`) at v4.3 close, so repoint rather than
+  delete this citation if it breaks.
 - The reasoning-instead-of-measurement failure this must not repeat:
   `.planning/phases/87-frontend-fixes/87-REVIEW.md` (CR-01) and `87-LEARNINGS.md`.

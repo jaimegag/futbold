@@ -4,17 +4,17 @@ milestone: v4.3
 milestone_name: Test Gate Integrity & Debt Paydown
 current_phase: 87
 current_phase_name: Frontend Fixes
-status: executing
-stopped_at: Completed 87-01-PLAN.md
-last_updated: "2026-08-31T04:14:26.928Z"
+status: verifying
+stopped_at: Completed 87-02-PLAN.md
+last_updated: "2026-08-31T04:30:27.223Z"
 last_activity: 2026-08-31
 last_activity_desc: Phase 87 execution started
-state_head: 4587d69ee80432356102f06d09b12d44739d3bbc
+state_head: 3417522b9987bddeb9e82dea823c7eafc698667e
 progress:
   total_phases: 4
   completed_phases: 3
   total_plans: 28
-  completed_plans: 27
+  completed_plans: 28
   percent: 75
 ---
 
@@ -34,7 +34,7 @@ See: .planning/PROJECT.md (updated 2026-08-22 after v4.2 milestone close)
 Phase: 87 (Frontend Fixes) — EXECUTING
 Plan: 2 of 2
 Total Plans in Phase: 2
-Status: Ready to execute
+Status: Phase complete — ready for verification
 Phase-level ROADMAP checkbox deliberately left `[ ]` until `/gsd-secure-phase 85`
 reports threats_open: 0 and `/gsd-verify-work 85` passes UAT.
 Last activity: 2026-08-31 — Phase 87 execution started
@@ -186,9 +186,9 @@ REQUIREMENTS.md → Out of Scope):**
 
 ## Session Continuity
 
-Last session: 2026-08-31T04:14:24.509Z
-Stopped at: Completed 87-01-PLAN.md
-Resume file: .planning/phases/87-frontend-fixes/87-02-PLAN.md
+Last session: 2026-08-31T04:30:24.613Z
+Stopped at: Completed 87-02-PLAN.md
+Resume file: None
 
 ## Operator Next Steps
 
@@ -246,6 +246,7 @@ Resume file: .planning/phases/87-frontend-fixes/87-02-PLAN.md
 | Phase 86 P01 | ~25min | 3 tasks | 6 files |
 | Phase 86 P02 | ~35min | 3 tasks | 8 files |
 | Phase 87 P01 | ~15min | 2 tasks | 5 files |
+| Phase 87 P02 | ~20min | 3 tasks | 6 files |
 
 ## Decisions
 
@@ -308,6 +309,7 @@ Resume file: .planning/phases/87-frontend-fixes/87-02-PLAN.md
 - [Phase 86]: 86-01: _parse_db_url rejects exactly five libpq connection-overriding keys (host, hostaddr, port, dbname, service, case-insensitive, plus any percent-encoded key) rather than a blanket query rejection (D-01/D-02); both prod importers' existing derive_target_db call relocated (not duplicated) above their first psql call, closing review finding 3; abort message names only the matched canonical keyword, never the raw key (review finding 9); confirm-target.test.sh grew by exactly +11 lines (124->141 assertions), full budget used with zero headroom rolled forward
 - [Phase 86]: [Phase 86]: 86-02: OPS-17 origin gate placed in new section 5b immediately before the frontend docker build (D-12 as locked, scope-corrected); PROJECT_ID/REGION/BACKEND_SERVICE/VITE_API_URL explicitly exported for the gate's child-process invocation (Rule 3 fix, found by Step A's own RED run); deploy-cloudrun-resolution.test.sh delta landed at exactly +8, the plan's full D-14 allocation
 - [Phase 87]: 87-01: max-w-[12rem] literal used as planned with a title attribute added at implementer discretion; window.scrollTo stubbed by direct assignment (primary path worked, vi.spyOn fallback unused); ScrollToTop keys on location.key + navigationType, never pathname — No deviations from plan; both tasks' full acceptance criteria and gate passed on first attempt
+- [Phase 87]: 87-02: both import tables restyled in place (D-03/D-04) via BRAND_TABLE_HEADER_CLASS/BRAND_TABLE_ROW_CLASS, never a BrandTable swap; ROADMAP criterion 3 and UX-13 restated in-phase (D-05) to the property actually delivered — BrandTable is hidden md:block and would remove each table on phones; for the preview it would also drop the max-h-72 cap that keeps the dialog's Confirm/Cancel buttons on screen
 
 ## Deferred Items — Acknowledged at Milestone Close
 

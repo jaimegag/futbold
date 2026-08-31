@@ -202,26 +202,34 @@ REQUIREMENTS.md in one call:
 It is **not on PATH** with an npx-based install, so use the full path above (or call
 `node ~/.claude/gsd-core/bin/gsd-tools.cjs query phase.complete N` — identical effect).
 
-**Why it silently fails.** Three things compound — **all three re-verified against GSD Core 1.10.0
-on 2026-08-18. The bug has now survived two upgrades verbatim** (archived toolchain → 1.9.1 →
-1.10.0); only the line numbers move, so re-check them rather than trusting the citations below:
+**Why it silently fails.** Three things compound — **all three re-verified against GSD Core 1.12.0
+on 2026-08-31. The bug has now survived FOUR consecutive upgrades verbatim** (archived toolchain →
+1.9.1 → 1.10.0 → 1.11.0 → 1.12.0); only the line numbers move, so re-check them rather than
+trusting the citations below:
 
-1. `verify-work.md:613` delegates the transition as *prose* — "Read and follow `transition.md`" —
+1. `verify-work.md:657` delegates the transition as *prose* — "Read and follow `transition.md`" —
    not as a CLI call. Every other state mutation in these workflows is a deterministic CLI call;
    this one asks the model to go read a separate ~700-line workflow at the tail end of an
    already-long run.
-2. `.planning/config.json` has `mode: interactive`, and `transition.md:153-157` **blocks** on
+2. `.planning/config.json` has `mode: interactive`, and `transition.md:155-157` **blocks** on
    "Ready to mark done and move to Phase [X+1]? → Wait for confirmation." The actual write
    (`gsd_run query phase.complete`, `transition.md:203`) sits behind that gate.
-3. `verify-work.md:620` prints "All tests passed. Phase {phase} marked complete." regardless, with
+3. `verify-work.md:662` prints "All tests passed. Phase {phase} marked complete." regardless, with
    nothing verifying a write occurred.
 
 Line numbers are for `$HOME/.claude/gsd-core/workflows/` (was `$HOME/.claude/get-shit-done/workflows/`
-before the migration). **Re-verified against 1.11.0 on 2026-08-20 — the bug has now survived three
-consecutive upgrades verbatim** (archived toolchain → 1.9.1 → 1.10.0 → 1.11.0); only line numbers
-move, so re-check them rather than trusting the citations above. Drift history: `verify-work.md`
-667→613→615 (prose delegation) and 618→620 (the false claim); `transition.md` 169→165→203 (the
-write) and 120-122→153-157 (the confirm gate, which moved for the first time in 1.11.0).
+before the migration). Re-check them rather than trusting the citations above. Drift history:
+`verify-work.md` 667→613→615→657 (prose delegation) and 618→620→662 (the false claim);
+`transition.md` 169→165→203→203 (the write, unmoved in 1.12.0) and 120-122→153-157→155-157 (the
+confirm gate).
+
+**1.12.0 narrowed the blast radius without fixing the cause.** Two related things did land, and
+both are worth knowing: `phase complete` now reports `roadmap_updated`/`state_updated` **honestly**
+(they previously read `fs.existsSync()`, so both were `true` for any project that merely *had* the
+file — a rollup that wrote nothing was indistinguishable from one that worked), and resuming
+`/gsd-execute-phase` on a phase whose verification passed but whose run died before marking
+complete now finishes the job, closing phase todos on that path. Neither touches the
+prose-delegation + interactive-confirm wall described above, so **keep verifying the checkbox.**
 
 **Ordering does not matter.** Running `/gsd-secure-phase` before `/gsd-verify-work` does *not*
 fix it — that only satisfies the `threats_open: 0` precondition, after which you hit the same
@@ -299,65 +307,49 @@ column is untested against `markdown-table.cjs`'s declared `['Requirement','Phas
 schema — don't). Bit us once in Phase 85, where TEST-10/TEST-11 needed a hand-edit after
 `mark-complete` reported `not_found` against a custom status string.
 
-### The gsd-core toolchain carries a local patch — it does not survive an update on its own
+### The gsd-core local `audit.cjs` patch is RETIRED — 1.12.0 fixed it upstream
 
-Phase 83 patched `~/.claude/gsd-core/bin/lib/audit.cjs`'s `countReal` accumulator: `audit-open`
-was silently capping `counts.todos`/`counts.total` at 5 once a category held more items, hiding the
-overflow in a `_remainder_count` sentinel that `complete-milestone.md`'s `pre_close_artifact_audit`
-gate reads directly (unreported upstream — zero `gh search issues` hits; see `83-TRIAGE.md`).
+**Do not reapply it. Do not carry it forward.** On the 1.11.0 → 1.12.0 upgrade (2026-08-31) the
+installer backed up our patched `audit.cjs` as usual, and the **stock 1.12.0 file already contains
+the fix** — `countReal` adds `_remainder_count` back into the totals natively. Verified three ways:
 
-`/gsd-update` performs a **clean install** — the patch is only preserved if it is reapplied
-immediately afterward. **Skipping that step fails silently:** nothing errors, `audit-open` just
-returns to under-reporting. There is no auto-update in GSD (the version check only notifies), so
-this can only bite on an update someone ran on purpose and then didn't finish.
+- On-disk hash equals the manifest entry for `gsd-core/bin/lib/audit.cjs` (`74cd5c80…`), so the
+  live file is unmodified stock, not a patched one.
+- `83-audit-count-sweep.sh` passes **10/10** against it, including the 6/7/9-todo cases past the
+  old cap.
+- `patch --dry-run` of our own diff now **fails** (`1 out of 1 hunks failed`) — the change is
+  already present.
 
-**How to reapply — two routes, in order of preference:**
+So the "reapply after every `/gsd-update`" obligation this section used to impose is **discharged**.
+The patch survived three upgrades (1.9.1 → 1.10.0 → 1.11.0) and is now redundant.
 
-1. **`/gsd-update --reapply`** — the built-in path (`gsd-update/SKILL.md:34`), which runs the
-   reapply-patches workflow's three-way merge (pristine baseline vs your backup vs the new
-   version). The installer prints this exact command right after it lists the backed-up files.
-   Note: there is **no** `/gsd-reapply-patches` command — that name appeared in this file until
-   2026-08-22 and never existed.
-2. **`patch -p1 ~/.claude/gsd-core/bin/lib/audit.cjs < .planning/milestones/v4.2-phases/83-gsd-core-tooling-defects/83-audit-cjs-count-fix.patch`**
-   — the manual fallback, and the route actually exercised on the 1.10.0 → 1.11.0 upgrade. Use it
-   if the merge conflicts or you want a deterministic one-liner.
+**What to do at the next update instead:** run
+`bash .planning/milestones/v4.2-phases/83-gsd-core-tooling-defects/83-audit-count-sweep.sh`. It is
+now a *regression check on upstream*, not a proof our patch is live — it exits 0 only if `countReal`
+still adds the sentinel back in. If it ever goes red, the recovery diff is still at
+`.planning/milestones/v4.2-phases/83-gsd-core-tooling-defects/83-audit-cjs-count-fix.patch`; apply
+the diff, never copy a backup file over the new one (that silently reverts every other change the
+upgrade made to that file). `~/.claude/gsd-local-patches/` still holds the 1.11.0-era backup and can
+be deleted once you are satisfied.
 
-Either way, finish by running the sweep (below). It is the only thing that proves the fix is live.
+**Also fixed in 1.12.0 — `init.phase-op` resolves archived phases.** Defect 3 of the standing
+monitor todo is closed. `query init.phase-op 87` now returns the real archive path
+(`.planning/milestones/v4.3-phases/87-frontend-fixes`), `has_plans: true`, `plan_count: 2`,
+`has_verification: true` — where it previously returned `phase_found: true` with a null `phase_dir`,
+which made retroactive auditors (`validate-phase`, `secure-phase`, `code-review`,
+`extract-learnings`, …) report a completed phase as *never executed* and suggest re-running
+execution against it. **The `find`-based workaround is no longer needed.** (The zsh `nomatch`
+lesson from that workaround still stands on its own: a multi-pattern `ls` glob aborts the whole
+command under zsh before `ls` runs, and `2>/dev/null` does not help — use `find`.)
 
-**Proven end-to-end on the 1.10.0 → 1.11.0 upgrade (2026-08-20), not theorised.** The installer
-printed `Found 1 locally modified GSD file(s) — backed up to gsd-local-patches/` naming
-`gsd-core/bin/lib/audit.cjs`, preserved `gsd-pristine/`, and shipped an unpatched `audit.cjs` —
-`counts.todos` regressed to the capped `5` against 9 on disk until the patch was reapplied. Two
-things that upgrade taught, both non-obvious:
-
-- **Apply the diff; never copy the backup file back.** `gsd-local-patches/` holds the *old
-  version's* patched file. Copying it over the new one restores the fix while silently reverting
-  every other change the upgrade made to that file. `patch -p1 < 83-audit-cjs-count-fix.patch` is
-  the correct move.
-- **The diff survives version drift.** `countReal`'s line moved 687 → 1055 and 1.11.0 restructured
-  the scanners (`countReal(debugSessions.items)`), but the targeted line is byte-identical across
-  versions, so `patch` absorbed it as an offset and applied at exit 0. The defect itself is
-  unfixed upstream in 1.11.0.
-
-- **Check whether the patch is still detected:**
-  `node ~/.claude/gsd-core/bin/gsd-tools.cjs detect-custom-files --config-dir ~/.claude`. Note this
-  answers "did the user add new files?", not "was a manifest-known file's content modified?" —
-  `audit.cjs` is a manifest-known path, so this command reports `custom_count: 0` regardless of the
-  patch's presence. The actual backup trigger is the installer's own `saveLocalPatches`
-  (`install.js:10235`, called unconditionally on every install with no version comparison) doing a
-  `currentHash !== originalHash` check against `~/.claude/gsd-file-manifest.json`, not this
-  diagnostic. `83-POST-FIX-REPRO.md` has the full derivation. **Hashes are per-version — recompute,
-  don't cite:** they were `488cc69e…`/`18b792aa…` on 1.10.0 and are `e2918894…`/`c62952a3…` on
-  1.11.0. To check the live state, compare on-disk against the manifest entry for
-  `gsd-core/bin/lib/audit.cjs`; drift of exactly 1 file means the patch is present and the next
-  upgrade will back it up.
-- **Recovery diff if the patch is lost:** `.planning/milestones/v4.2-phases/83-gsd-core-tooling-defects/83-audit-cjs-count-fix.patch`
-  applies cleanly against a pristine `audit.cjs` (`patch -p1 < 83-audit-cjs-count-fix.patch`),
-  verified to reproduce the patched file byte-for-byte.
-- **Re-prove the behavior in one command after any update:**
-  `bash .planning/milestones/v4.2-phases/83-gsd-core-tooling-defects/83-audit-count-sweep.sh` — a re-runnable
-  fixture sweep across the count-cap boundary (missing, empty, 1, 4, 5, 6, 7, 9 todos) plus
-  idempotency and ordering checks; exits 0 only if `countReal` still adds the sentinel back in.
+**Still broken in 1.12.0 — `milestone_name` read path (defect 2), fourth version running.**
+Reproduced 2026-08-31 in the between-milestones window this close created:
+`query progress` returns `milestone_name: null` while `.planning/STATE.md` correctly carries
+`milestone_name: Test Gate Integrity & Debt Paydown`. `getMilestoneInfo`
+(`gsd-core/bin/lib/roadmap-parser.cjs`) still scrapes `ROADMAP.md` instead of reading STATE.md's
+field. Only wrong while no milestone is active, and it fails *quietly* — a workflow branching on it
+in that window gets `null`, not an error. Confirmed on 1.9.1, 1.10.0, 1.11.0 and now 1.12.0.
+**Not filed upstream, by the 2026-08-22 operator decision** — standing monitor only.
 
 ### Temp / scratch files — never in the repo root
 

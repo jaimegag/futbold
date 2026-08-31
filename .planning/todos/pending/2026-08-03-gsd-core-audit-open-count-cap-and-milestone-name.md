@@ -1,18 +1,31 @@
 ---
 created: 2026-08-03T00:00:00.000Z
-title: gsd-core defects 1 + 2 — confirmed present, deliberately not filed upstream; re-check
-  periodically whether upstream files or fixes them
+title: gsd-core defect 2 (milestone_name read path) — last one open; defects 1 and 3 fixed
+  upstream in 1.12.0. Monitor only, not filed upstream.
 area: tooling
-resolves_phase: null  # deliberately unmapped — monitor-only, out of v4.3 scope
-status: Defect 3 closed 2026-08-20. Defects 1 and 2 are both confirmed present on gsd-core
-  1.11.0 and will NOT be filed upstream — operator decision 2026-08-22, superseding the earlier
-  `file-none` deferral. This todo is now a standing monitor, not an obligation: re-check whether
-  upstream files or fixes either defect. It stays in pending/ for that reason, and closes only
-  when both are fixed upstream (or the project stops caring). Defect 1 remains covered locally by
-  the audit.cjs patch, whose reapply-after-/gsd-update obligation is unaffected.
-do_at: Recurring — at each milestone close and after any /gsd-update. Check commands are in
-  83-TRIAGE.md's "Monitor-only decision" section; verify against the installed tree, not just
-  the tracker, since both defects have produced a false "looks fixed" signal once already.
+resolves_phase: null  # deliberately unmapped — monitor-only
+status: >-
+  UPDATED 2026-08-31 against gsd-core 1.12.0. **Defect 1 (audit-open count cap) is FIXED
+  UPSTREAM** — stock 1.12.0 audit.cjs carries the countReal accumulator natively (on-disk hash
+  equals the manifest entry, sweep 10/10, and our own patch no longer applies: `1 out of 1 hunks
+  failed`). The local patch is RETIRED and must not be reapplied; the reapply-after-/gsd-update
+  obligation is DISCHARGED and CLAUDE.md is updated to match. **Defect 3 (init.phase-op on an
+  archived phase) is also FIXED UPSTREAM** — `query init.phase-op 87` now returns the real
+  archive path with has_plans/plan_count/has_verification correct; the `find`-based workaround is
+  no longer needed. **Defect 2 (milestone_name read path) is STILL PRESENT** — reproduced on
+  1.12.0 in the between-milestones window created by the v4.3 close: `query progress` returns
+  `milestone_name: null` while STATE.md correctly carries the name. Fourth consecutive version
+  (1.9.1, 1.10.0, 1.11.0, 1.12.0). NOT to be filed upstream — operator decision 2026-08-22. This
+  todo stays a standing monitor and closes when defect 2 is fixed upstream (or the project stops
+  caring).
+do_at: >-
+  Recurring — at each milestone close and after any /gsd-update. Defect 2 is ONLY reproducible in
+  the between-milestones window, so a milestone close is the one reliable moment to test it:
+  `node ~/.claude/gsd-core/bin/gsd-tools.cjs query progress` and compare `milestone_name` against
+  STATE.md's frontmatter. Verify against the installed tree, not the tracker — both defects have
+  produced a false "looks fixed" signal once already. Also re-run
+  `bash .planning/milestones/v4.2-phases/83-gsd-core-tooling-defects/83-audit-count-sweep.sh`,
+  which is now an upstream-regression check for defect 1 rather than a proof our patch is live.
 files:
 
   - ~/.claude/gsd-core/bin/lib/roadmap-parser.cjs (global install, outside repo — getMilestoneInfo)

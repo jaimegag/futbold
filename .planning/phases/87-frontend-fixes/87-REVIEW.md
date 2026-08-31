@@ -18,7 +18,8 @@ findings:
   warning: 0
   info: 0
   total: 1
-status: issues_found
+status: resolved
+resolved_by: c63af0c
 ---
 
 # Phase 87: Code Review Report
@@ -26,7 +27,7 @@ status: issues_found
 **Reviewed:** 2026-08-31T04:38:21Z
 **Depth:** standard
 **Files Reviewed:** 9
-**Status:** issues_found
+**Status:** resolved — CR-01 fixed in `c63af0c`
 
 ## Summary
 
@@ -117,3 +118,43 @@ before/after screenshot at a narrow viewport is the only real proof.
 _Reviewed: 2026-08-31T04:38:21Z_
 _Reviewer: Claude (gsd-code-reviewer)_
 _Depth: standard_
+
+---
+
+## Resolution (orchestrator, /gsd-execute-phase 87)
+
+**CR-01 — FIXED in `c63af0c`.** The finding was confirmed independently before acting, and the
+browser measurement refines it in one respect worth recording:
+
+| | Badge width | scrollWidth | Visible result |
+|---|---|---|---|
+| Before (shipped) | 192px (= the 12rem cap) | 220px | Clipped at **both ends**, no ellipsis |
+| After (fix) | 192px | — | `Riverbend Autumn Invitation…` |
+
+The badge did **not** grow past `max-w-[12rem]` as the finding states — `overflow-hidden` did
+cap it at 192px. The real defect is worse in a different way: `justify-content: center` on the
+flex container centres the non-shrinking anonymous flex item, so the tournament name lost its
+**beginning as well as its end**, with no ellipsis anywhere. That matches the originating todo's
+title ("clips mid-word") more exactly than "grows unbounded" does.
+
+Applied fix is the one the finding recommends and CLAUDE.md prescribes:
+
+```tsx
+<Badge variant="secondary" className="max-w-[12rem] min-w-0" title={match.tournamentName}>
+  <span className="truncate block min-w-0">{match.tournamentName}</span>
+</Badge>
+```
+
+`frontend/src/components/ui/badge.tsx` remains byte-identical, so D-07's prohibition holds.
+
+The D-08 test was updated to assert the property that actually matters — the truncating element
+must NOT be the flex Badge (`data-slot !== "badge"`) but an inner block `<span>` within it. The
+previous assertion (tagName `SPAN` + `data-slot="badge"` + class presence) was green throughout
+the defect's life, which is the G-82-B lesson restated.
+
+**Standing limitation, not an open item:** jsdom has no layout engine, so no vitest test in this
+repo can observe the ellipsis painting. The test pins the *element identity*; the paint was
+verified in headless Chrome against the real Tailwind build and must be re-verified in a browser
+if this markup changes.
+
+Full gate green after the fix: lint clean, 36 files / 330 tests, build succeeded.

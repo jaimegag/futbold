@@ -4,6 +4,122 @@ Living retrospective — one section per milestone, cross-milestone trends at bo
 
 ---
 
+## Milestone: v4.3 — Test Gate Integrity & Debt Paydown
+
+**Shipped:** 2026-08-31
+**Phases:** 4 (84–87) | **Plans:** 28 | **Tasks:** 77
+**Timeline:** 2026-08-22 → 2026-08-31 (9 days, 208 commits, 143 files, +31,825 / −439; 35
+non-planning files, +4,347 / −210)
+
+### What Was Built
+
+One defect shape, named and closed: **gates that do not gate.** The seven `*IT.java`
+Testcontainers classes had not run in CI since 2026-08-17 — Failsafe is now bound to
+`integration-test`+`verify` with `failIfNoTests=true`, so all seven execute under
+`mvn --batch-mode verify`, gate both deploy workflows, and a zero-IT run fails loudly instead of
+reporting a silent green. The guard pinning that decides every `backend/pom.xml` and workflow
+verdict by **parsing** with `yq` v4 rather than matching text (D-08), backed by a 48-id bypass /
+16-id healthy corpus that mutates copies of the live files and runs them through the same shipped
+verdict functions the live check calls. Every `*.test.sh` on disk is invoked by both workflows,
+executable, and self-checks its **runtime** assertion count — replacing a static count-vs-count
+check that had already drifted three times without noticing. The two deploy paths can no longer
+drift on backend origin or Cloud Run min-instances, and the importers reject the five libpq
+connection-overriding query parameters before opening a connection. Three carried frontend defects
+closed. No new product surface, by design.
+
+### What Worked
+
+- **Adversarial proof over observation.** 85-05 did not assert that suites were wired — it
+  *unwired* a probe suite and *stripped* an exec bit, watched `[D-07(1)]`/`[D-11]` and `[D-07(2)]`
+  fail **by name**, then reverted clean. That replaced an inherited "already satisfied" claim in
+  REQUIREMENTS.md with a real RED/GREEN observation.
+- **Closed key sets instead of one more grep pattern.** Migrating `failsafe-binding.test.sh` onto
+  the D-08 parser spine collapsed 50 text assertions into 19 with zero coverage lost, because
+  whole-program equality and closed key sets subsume every spelling *by construction* — the thing
+  an enumeration of spellings can never do.
+- **Measuring the refactor threshold from a cold CI runner, not locally.** `test-backend` went 30s
+  → 108s adding all seven ITs: a +78s delta against an agreed +180s bar, so the shared-container
+  refactor was correctly declined rather than done on instinct.
+- **Restating invalidated ROADMAP criteria in-phase, with provenance.** Phase 84 rewrote an
+  unfalsifiable absolute ("can never again") into the bounded, property-scoped claim the guard
+  actually supports; 85, 86 and 87 then applied the same discipline. The milestone audit named this
+  the most reusable process outcome.
+- **Refusing the auto-retry.** Container startup under seven containers is genuinely flaky (two of
+  three pre-phase local runs failed on infrastructure), and the tempting fix is a re-run. A
+  classification banner was built instead, because masking a real regression is worse than a slow
+  diagnosis.
+
+### What Was Inefficient
+
+- **Phase 84 took 17 plans and four adversarial rounds.** Every bypass closed after round 2
+  required deliberately editing `backend/pom.xml` or a workflow file to defeat your own deploy
+  gate — that is a decision by the one person holding commit rights, not a threat model. Roughly
+  half that phase defended against the repo owner.
+- **The guard outgrew what it guards, and nothing noticed until the close.**
+  `failsafe-binding.test.sh` is 2,266 lines — 38% of the entire `scripts/__tests__/` budget —
+  against a ~30-line pom stanza. Measured at close: 48 corpus ids exercise only 26 distinct rule
+  signatures, and the driver asserts `offenders >= 1` without ever checking *which* rule fired, so
+  an id can pass by tripping an unrelated rule while the rule it targets has a hole.
+- **Phase 87 shipped a broken fix by reasoning instead of measuring.** The plan *explicitly
+  prohibited* the working inner-span pattern, arguing "Badge renders a `<span>`, not a `<button>`,
+  so the ordinary route works" — true about the tag, wrong about the computed `display`. The
+  original test asserted the truncating element *is* the Badge and stayed green through the entire
+  defect.
+- **A global line cap coupled unrelated suites.** Closing a real production-safety residual
+  (R-86-01-a: both prod importers validating a connection URL *before* opening a connection) cost
+  8 lines, and the only alternatives offered were "leave it a named residual" or "fund it by
+  deleting rules from an unrelated suite." That trade-off was manufactured by the metric's shape.
+
+### Patterns Established
+
+- **Parse, don't grep, for structural verdicts (D-08).** A text-matching guard closes one spelling
+  at a time and can always be respelled around.
+- **The corpus is the guarantee, not any single assertion.** The `[self] D-08` check *looks* like
+  proof the technique class is closed but is not — five of eight tested reintroduction spellings
+  pass it unnoticed. New bypasses get one `BYPASS_CORPUS` entry, never a new grep pattern and never
+  another review round.
+- **Test/guard calibration, written into CLAUDE.md and overriding generic exhaustiveness.** Guard
+  accidents and regressions, never owner sabotage; one gap-closure round per phase, then named
+  residuals; a guard may not outgrow what it guards; threat registers scale to the app; don't build
+  a checker for the checker.
+- **Assert the negative.** Where a positive assertion can stay green through the whole defect,
+  assert what the element must *not* be: `expect(el.getAttribute('data-slot')).not.toBe('badge')`
+  plus an ancestor check.
+- **Self-checking suites over a central checker.** The 98-line `[D-14]` re-run loop (~28.6s) was
+  deleted in favour of one `verify_own_assertion_count` call per suite (~1.8s) — the composed
+  per-suite property genuinely replaces the centralized one.
+
+### Key Lessons
+
+- **Adversarial review is unbounded by construction.** A motivated reviewer can always find one
+  more spelling, so "the last review found something" is never a stopping condition. Without an
+  explicit stopping rule, the guard grows until it dwarfs the thing it guards.
+- **Check the computed `display`, not the tag name.** Both known instances of the truncation defect
+  were reached by different mechanisms — a `<button>`'s UA anonymous box, and a flex container's
+  anonymous flex item — and neither is predictable from the element name.
+- **A metric that cannot see complexity cannot govern it.** 100 lines of flat `assert_eq` and 100
+  lines of corpus machinery score identically under a line cap, and only one of them is the
+  problem. Per-file proportionality, not a shared global number.
+- **The cheapest risk was the one nobody scoped.** `require_parser()`'s hard `yq` v4 pin can be
+  tripped by a `brew upgrade` — accident-class, three-ways-plausible, and it blocks both deploy
+  workflows before a single assertion runs. It sat as a named residual through four adversarial
+  rounds spent on owner-sabotage spellings.
+- **Documentation drift is worth recording, not silently fixing.** `87-01-PLAN.md` still describes
+  the mechanism that shipped broken. Rewriting it would erase the evidence of how the defect got
+  approved; naming it keeps the lesson legible.
+
+### Cost Observations
+
+- Model mix: opus for planning and orchestration, sonnet for executors, reviewers, verifiers and
+  auditors — the standard profile, unchanged.
+- **Cost was concentrated almost entirely in Phase 84**: 17 of 28 plans and 64 of 208 commits, for
+  three of twelve requirements. Phases 85–87 together took 11 plans. The calibration rules exist
+  precisely so the next phase of that shape stops after round one.
+- The close itself was cheap by comparison — 3 items acknowledged versus v4.2's 10, and no
+  inherited-artifact sweep, because v4.2 had already absorbed that one-time debt.
+
+---
+
 ## Milestone: v4.2 — Debt Paydown, Ops Hardening & UX Fixes
 
 **Shipped:** 2026-08-22
@@ -1099,23 +1215,25 @@ Position vocabulary expanded to 14 codes and centralized to one source per side 
 > **Note:** this table lapsed after v2.5 — v2.6 through v3.6 were not recorded. v4.0 is appended
 > below; the gap is left visible rather than back-filled from memory.
 
-| Metric | v0.1 | v1.0 | v1.1 | v1.2 | v1.3 | v1.4 | v1.5 | v1.6 | v2.0 | v2.1 | v2.5 | … | v4.0 | v4.1 | v4.2 |
-|--------|------|------|------|------|------|------|------|------|------|------|------|---|------|------|------|
-| UAT pass rate (first run) | 8/12 (67%) | n/a | 1 bug caught (LazyInit) | 1 bug caught (LazyInit on new controller) | 2/4 tests had bugs (inverted isHome, missing column header rename) | 3/4 passed; 1 gap (free-text Input bypassing capacity) | Audit caught integration gap (inline type drift) missed by phase verifier | Login fix needed (bcrypt double-encode); trading card 5 post-UAT fix commits | No UAT — infra milestone; production verification via GHA logs | 2/3 passed; layout preference (score/status order) caught + fixed inline | Infra milestone; verification via browser session at custom domains + GHA workflow run | … | 5 phases all UAT-passed; issues fixed inline (P70 1, P71 2, P72 4 change-requests) — no gap-closure phase | 3 phases all UAT-passed first run (8/8, 12/12, 6/6), 0 issues — but Phase 76 shipped with no VERIFICATION.md, caught at milestone audit | 6 phases UAT-passed (16/16, 21/21, 4/4, 1/1); 0 issues. Close also resolved 13 *inherited* artifacts from v0.1–v2.7, newly visible after gsd-core 1.11.0 widened audit-open |
-| Gap closure plans needed | 3 | 0 | 0 | 0 | 1 (plan 10-02) | 2 (13-03 DB constraint, 13-04 Select dropdown) | 1 (phase 17 — MatchEventTable guest save fix) | 0 | 0 | 0 | 0 | … | 0 | 0 (one verifier pass, no closure phase) | 0 |
-| Avg plan duration | ~5 min | ~8 min | ~7 min | ~8 min | ~3 min | ~4 min | ~5 min | ~13 min | ~20 min | ~10 min | ~25 min | … | ~20 min | ~20 min | ~15 min |
-| Phases | 1 | 3 | 1 | 3 | 3 | 2 | 4 | 3 | 3 | 3 | 4 | … | 5 | 3 | 6 |
-| Plans | 6 | 20 | 5 | 7 | 4 | 6 | 6 | 6 | 6 | 5 | 8 | … | 18 | 13 | 18 |
-| Files changed | 78 | 113 | 40 | 73 | 9 | ~15 | 30 | 59 | 66 | 37 | 86 | … | 159 | 189 (36 excl. .planning/) | 145 (~30 excl. .planning/) |
+| Metric | v0.1 | v1.0 | v1.1 | v1.2 | v1.3 | v1.4 | v1.5 | v1.6 | v2.0 | v2.1 | v2.5 | … | v4.0 | v4.1 | v4.2 | v4.3 |
+|--------|------|------|------|------|------|------|------|------|------|------|------|---|------|------|------|------|
+| UAT pass rate (first run) | 8/12 (67%) | n/a | 1 bug caught (LazyInit) | 1 bug caught (LazyInit on new controller) | 2/4 tests had bugs (inverted isHome, missing column header rename) | 3/4 passed; 1 gap (free-text Input bypassing capacity) | Audit caught integration gap (inline type drift) missed by phase verifier | Login fix needed (bcrypt double-encode); trading card 5 post-UAT fix commits | No UAT — infra milestone; production verification via GHA logs | 2/3 passed; layout preference (score/status order) caught + fixed inline | Infra milestone; verification via browser session at custom domains + GHA workflow run | … | 5 phases all UAT-passed; issues fixed inline (P70 1, P71 2, P72 4 change-requests) — no gap-closure phase | 3 phases all UAT-passed first run (8/8, 12/12, 6/6), 0 issues — but Phase 76 shipped with no VERIFICATION.md, caught at milestone audit | 6 phases UAT-passed (16/16, 21/21, 4/4, 1/1); 0 issues. Close also resolved 13 *inherited* artifacts from v0.1–v2.7, newly visible after gsd-core 1.11.0 widened audit-open | 3 phases UAT-passed (85, 86, 87); 84 had no human-verification items. Phase 87's single UAT item discharged 2026-08-31. But code review caught a **shipped-broken** UX-11 fix (CR-01) that UAT and a green test had both let through |
+| Gap closure plans needed | 3 | 0 | 0 | 0 | 1 (plan 10-02) | 2 (13-03 DB constraint, 13-04 Select dropdown) | 1 (phase 17 — MatchEventTable guest save fix) | 0 | 0 | 0 | 0 | … | 0 | 0 (one verifier pass, no closure phase) | 0 | 0 formally — but Phase 84 ran **four adversarial gap-closure rounds** (17 plans for 3 requirements), which is the same cost under a different name. The calibration rules exist to stop this recurring |
+| Avg plan duration | ~5 min | ~8 min | ~7 min | ~8 min | ~3 min | ~4 min | ~5 min | ~13 min | ~20 min | ~10 min | ~25 min | … | ~20 min | ~20 min | ~15 min | ~12 min |
+| Phases | 1 | 3 | 1 | 3 | 3 | 2 | 4 | 3 | 3 | 3 | 4 | … | 5 | 3 | 6 | 4 |
+| Plans | 6 | 20 | 5 | 7 | 4 | 6 | 6 | 6 | 6 | 5 | 8 | … | 18 | 13 | 18 | 28 |
+| Files changed | 78 | 113 | 40 | 73 | 9 | ~15 | 30 | 59 | 66 | 37 | 86 | … | 159 | 189 (36 excl. .planning/) | 145 (~30 excl. .planning/) | 143 (35 excl. .planning/) |
 
-| Nyquist coverage | — | — | — | — | — | — | — | — | — | — | — | … | 5/5 (2 filled retroactively) | 1/3 (P76, P77 have no VALIDATION.md) | 1/6 compliant, 1 deliberate partial, 4 no VALIDATION.md |
-| Milestone audit | — | — | — | — | — | — | — | — | — | — | — | … | passed 17/17 | passed 14/14 (after closing one artifact gap) | passed 14/14, integration 14/14, flows 4/4 |
+| Nyquist coverage | — | — | — | — | — | — | — | — | — | — | — | … | 5/5 (2 filled retroactively) | 1/3 (P76, P77 have no VALIDATION.md) | 1/6 compliant, 1 deliberate partial, 4 no VALIDATION.md | 0/4 compliant, 1 deliberate partial (86), 3 no VALIDATION.md |
+| Milestone audit | — | — | — | — | — | — | — | — | — | — | — | … | passed 17/17 | passed 14/14 (after closing one artifact gap) | passed 14/14, integration 14/14, flows 4/4 | passed 12/12, integration 6/6, flows 3/3, 0 orphans |
 
-**Trend worth naming:** Nyquist coverage has now degraded three milestones running (v4.0: 3/5 at
-audit time, filled retroactively; v4.1: 1/3, not filled; v4.2: 1/6 compliant). Documenting the
+**Trend worth naming:** Nyquist coverage has now degraded **four** milestones running (v4.0: 3/5 at
+audit time, filled retroactively; v4.1: 1/3, not filled; v4.2: 1/6 compliant; v4.3: **0/4
+compliant**, its one partial deliberate). Documenting the
 rule in PROJECT.md after v4.0 demonstrably did not change behavior, and neither did restating it
 after v4.1. v4.2 reconciled exactly one phase (78) and only because the milestone audit surfaced
-it at close.
+it at close. v4.3 reconciled none — the first milestone with zero compliant phases, and the fourth
+consecutive one where a documented rule changed nothing.
 
 The pattern is now clear enough to name precisely: **`VALIDATION.md` gets seeded at plan time and
 abandoned, because nothing forces reconciliation at phase end.** `audit-open` has no validation
@@ -1126,3 +1244,15 @@ put the check somewhere that runs per-phase — a documented rule has failed thr
 widened `audit-open` to scan archived phases and surfaced 13 inherited artifacts from v0.1–v2.7
 that no prior close could see. That is one-time debt, not a recurring cost — but it is a reminder
 that "clean at close" was previously a statement about the scanner's reach, not about the repo.
+
+That second trend resolved as predicted: **v4.3's close was cheap** — 3 acknowledged items against
+v4.2's 10, and no inherited-artifact sweep. The one-time debt stayed one-time.
+
+**Third trend, new in v4.3 — guard mass is now growing faster than the code it guards.**
+`scripts/__tests__/` is 6,027 lines against a 4,451-line backend, and a single suite
+(`failsafe-binding.test.sh`, 2,266 lines) is 38% of that against a ~30-line pom stanza. The
+mechanism is visible and repeatable: adversarial review has no natural stopping point, a
+non-vacuity floor commented as "the one number that should only go up" ratchets, and enumerated
+spellings are never retired once the technique they enumerated is replaced by a closed property.
+v4.3 wrote the calibration rules that name this; whether they bind is a v4.4 observation, not a
+v4.3 claim.

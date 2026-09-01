@@ -50,11 +50,6 @@ promoted from PROJECT.md, and one Phase 80 residual. Same posture as v4.1 and v4
 
 ## Open Gaps Carried Forward
 
-- **`yq` v5 breaks the guard suite everywhere.** `require_parser()` in
-  `scripts/__tests__/failsafe-binding.test.sh` hard-pins `version v4.` with no escape hatch, so a
-  `brew upgrade` or a runner-image refresh turns the suite into `exit 1` in every environment —
-  blocking **both** deploy workflows before any assertion runs. Accident-class, cheap, unfixed, and
-  the highest-value item carried into v4.4.
 - **Two pending todos, both `do_at: v4.4`** (acknowledged at close, see the disclosure table below):
   the `scripts/__tests__` line cap being the wrong control, and archiving all finished artifacts
   under `milestones/`. Both carry explicit sequencing constraints — read them before acting.

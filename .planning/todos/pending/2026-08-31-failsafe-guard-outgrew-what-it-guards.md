@@ -108,17 +108,6 @@ Do **not** do the cleanup first to buy headroom under the existing cap. Paying d
 metric that does not measure complexity risks deleting cheap useful assertions to fund expensive
 machinery. Change the rule, then let it say what to cut.
 
-## Caution — price this separately and consider doing it FIRST
-
-`require_parser()` hard-pins `yq` `version v4.` with no escape hatch. A `brew upgrade` to v5, or a
-GitHub runner-image refresh, turns this suite into `exit 1` in **every** environment — blocking
-both deploy workflows before a single assertion runs. CLAUDE.md already records this as known and
-unfixed.
-
-That is a genuine accident-class risk (rule 1's own test: *could this happen by mistake, in a
-hurry, or via a dependency bump?* — yes, all three), it is cheaper than everything above, and it is
-worth more. Nothing else in this todo protects a deploy that a `brew upgrade` can take down.
-
 ## Evidence
 
 - Region line budget and the 48-id → 26-signature mapping: measured 2026-08-31 by patching a copy

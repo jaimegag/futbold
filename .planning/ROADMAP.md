@@ -121,12 +121,12 @@ Phase 89 edits next.
      all — the fix widens the accepted version set, it does not remove the check.
   3. Both CI workflows (`ci-railway.yml`, `ci-cloudrun.yml`) still gate `test-scripts` on this
      suite exactly as before, with no change to the surrounding preflight ordering.
-**Plans**: 2 plans
+**Plans**: 1/2 plans executed
 
 Plans:
 **Wave 1**
 
-- [ ] 88-01-PLAN.md — Replace the `require_parser()` version pin with a capability probe, then prove it with three captured `mktemp` PATH-shim runs recorded in `88-VERIFICATION.md` (wave 1)
+- [x] 88-01-PLAN.md — Replace the `require_parser()` version pin with a capability probe, then prove it with three captured `mktemp` PATH-shim runs recorded in `88-VERIFICATION.md` (wave 1)
 
 **Wave 2** *(blocked on Wave 1 completion)*
 
@@ -219,7 +219,7 @@ CLAUDE.md/complete-milestone guidance only)
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 88 — Guard Portability — yq v5 Escape Hatch | 0/TBD | Not started | - |
+| 88 — Guard Portability — yq v5 Escape Hatch | 1/2 | In Progress|  |
 | 89 — Guard Right-Sizing — Corpus Precision & Proportionality | 0/TBD | Not started | - |
 | 90 — Stats Page Product Pass | 0/TBD | Not started | - |
 | 91 — Planning Hygiene — Archive Policy & Execution | 0/TBD | Not started | - |

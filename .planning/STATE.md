@@ -5,16 +5,16 @@ milestone_name: Stats Product Pass & Guard Right-Sizing
 current_phase: 88
 current_phase_name: Guard Portability — yq v5 Escape Hatch
 status: executing
-stopped_at: Phase 88 context gathered
-last_updated: "2026-09-01T21:02:11.365Z"
+stopped_at: Completed 88-01-PLAN.md
+last_updated: "2026-09-01T23:11:15.116Z"
 last_activity: 2026-09-01
-last_activity_desc: ROADMAP.md created (4 phases, 88–91), 12/12 requirements mapped
-state_head: 44c0984e178bb0fbdda7f712566b8e77eed17932
+last_activity_desc: Phase 88 execution started
+state_head: 0720aec6d199abc2499c10a79b45a0febfad6a28
 progress:
   total_phases: 4
   completed_phases: 0
   total_plans: 2
-  completed_plans: 0
+  completed_plans: 1
   percent: 0
 ---
 
@@ -25,16 +25,16 @@ progress:
 See: .planning/PROJECT.md (updated 2026-08-31 after v4.3 milestone close)
 
 **Core value:** A manager can run their entire team — roster to results — in one place, with stats flowing in automatically from SubTime CSV exports and available to players without extra work.
-**Current focus:** v4.4 roadmap complete (Phases 88–91) — ready to plan Phase 88.
+**Current focus:** Phase 88 — Guard Portability — yq v5 Escape Hatch
 
 ---
 
 ## Current Position
 
-Phase: 88 (Guard Portability — yq v5 Escape Hatch) — READY TO EXECUTE
-Plan: —
+Phase: 88 (Guard Portability — yq v5 Escape Hatch) — EXECUTING
+Plan: 2 of 2
 Status: Ready to execute
-Last activity: 2026-09-01 — ROADMAP.md created (4 phases, 88–91), 12/12 requirements mapped
+Last activity: 2026-09-01 — Phase 88 execution started
 
 ## Milestone History — v4.3 (closed 2026-08-31)
 
@@ -143,9 +143,9 @@ promoted from PROJECT.md, and one Phase 80 residual. Same posture as v4.1 and v4
 
 ## Session Continuity
 
-Last session: 2026-09-01T19:32:56.424Z
-Stopped at: Phase 88 context gathered
-Resume file: .planning/phases/88-guard-portability-yq-v5-escape-hatch/88-CONTEXT.md
+Last session: 2026-09-01T23:11:15.043Z
+Stopped at: Completed 88-01-PLAN.md
+Resume file: None
 
 ## Operator Next Steps
 
@@ -203,6 +203,7 @@ Resume file: .planning/phases/88-guard-portability-yq-v5-escape-hatch/88-CONTEXT
 | Phase 86 P02 | ~35min | 3 tasks | 8 files |
 | Phase 87 P01 | ~15min | 2 tasks | 5 files |
 | Phase 87 P02 | ~20min | 3 tasks | 6 files |
+| Phase 88 P01 | 25min | 2 tasks | 2 files |
 
 ## Decisions
 
@@ -266,6 +267,8 @@ Resume file: .planning/phases/88-guard-portability-yq-v5-escape-hatch/88-CONTEXT
 - [Phase 86]: [Phase 86]: 86-02: OPS-17 origin gate placed in new section 5b immediately before the frontend docker build (D-12 as locked, scope-corrected); PROJECT_ID/REGION/BACKEND_SERVICE/VITE_API_URL explicitly exported for the gate's child-process invocation (Rule 3 fix, found by Step A's own RED run); deploy-cloudrun-resolution.test.sh delta landed at exactly +8, the plan's full D-14 allocation
 - [Phase 87]: 87-01: max-w-[12rem] literal used as planned with a title attribute added at implementer discretion; window.scrollTo stubbed by direct assignment (primary path worked, vi.spyOn fallback unused); ScrollToTop keys on location.key + navigationType, never pathname — No deviations from plan; both tasks' full acceptance criteria and gate passed on first attempt
 - [Phase 87]: 87-02: both import tables restyled in place (D-03/D-04) via BRAND_TABLE_HEADER_CLASS/BRAND_TABLE_ROW_CLASS, never a BrandTable swap; ROADMAP criterion 3 and UX-13 restated in-phase (D-05) to the property actually delivered — BrandTable is hidden md:block and would remove each table on phones; for the preview it would also drop the max-h-72 cap that keeps the dialog's Confirm/Cancel buttons on screen
+- [Phase 88]: Kept the mikefarah-identity grep byte-unchanged, replaced only the version-substring operand with a capability probe over three constructs (xml-to-json attribute parse, recursive map-node select, yq -e exit-code semantics) per D-88-01/D-88-02
+- [Phase 88]: Accepted a +16-line total-repo exceedance of CLAUDE.md's 6,027-line ceiling (now 6,043, under the D-88-09 +18 budget) with no funding deletion from any guard suite; R-88-01 (probe's own load-bearingness against a lying parser) recorded as an open named residual per operator decline
 
 ## Deferred Items — Acknowledged at Milestone Close
 

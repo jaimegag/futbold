@@ -43,22 +43,22 @@ source "${SCRIPT_DIR}/_helpers.sh"
 
 cd "${REPO_ROOT}"
 
-# ── D-08 parser preflight (84-09) ─────────────────────────────────────────────────────────────
+# ── D-08 parser preflight (84-09, widened 88-01) ──────────────────────────────────────────────
 # Per the LOCKED decision D-08 (84-CONTEXT.md), the pom-membership and workflow-invocation
 # verdicts below are decided by PARSING backend/pom.xml and both workflow files with mikefarah
-# `yq` v4 — never by matching them with line/regex greps. Three consecutive rounds of patching
+# `yq` — never by matching them with line/regex greps. Three consecutive rounds of patching
 # the specific reproduced grep bypass left an adjacent one open (84-VERIFICATION.md,
 # 84-REVIEW-GAPS.md); the parser switch removes the category instead of the spelling.
 #
-# require_parser has NO `CI` conditional and NO skip branch, on purpose: absence or a
-# wrong-flavour `yq` must be RED in every environment, not just CI. A different tool also named
-# `yq` (the unrelated python kislyuk/yq wrapper) has incompatible expression semantics and would
-# silently produce wrong verdicts — the version banner is checked, not just PATH resolution.
+# require_parser has NO `CI` conditional and NO skip branch, on purpose: absence, a
+# wrong-flavour `yq`, or one whose expression semantics silently changed must be RED in every
+# environment, not just CI. Identity is checked first (github.com/mikefarah/yq in the banner),
+# then a small capability probe (D-88-01/D-88-02) — never a fixed major-version substring.
 require_parser() {
   if ! command -v yq >/dev/null 2>&1; then
-    echo "FATAL: yq (mikefarah v4) is not on PATH." >&2
+    echo "FATAL: yq (mikefarah) is not on PATH." >&2
     echo "  This suite reaches its verdict about backend/pom.xml and both workflow files by" >&2
-    echo "  PARSING them with mikefarah yq v4 (D-08) — there is no fallback and no skip path." >&2
+    echo "  PARSING them with mikefarah yq (D-08) — there is no fallback and no skip path." >&2
     echo "  Install it: brew install yq   (macOS)" >&2
     echo "  It is preinstalled on ubuntu-latest (actions/runner-images); if this step ever fails" >&2
     echo "  there, install it explicitly in a preceding CI step — never make this suite tolerate" >&2
@@ -68,13 +68,29 @@ require_parser() {
 
   local version_banner
   version_banner="$(yq --version 2>&1 || true)"
-  if ! grep -qF 'github.com/mikefarah/yq' <<< "${version_banner}" \
-     || ! grep -qE 'version v4\.' <<< "${version_banner}"; then
-    echo "FATAL: the 'yq' on PATH is not mikefarah yq v4." >&2
+  if ! grep -qF 'github.com/mikefarah/yq' <<< "${version_banner}"; then
+    echo "FATAL: the 'yq' on PATH is not mikefarah yq." >&2
     echo "  Got: ${version_banner}" >&2
     echo "  A different tool named 'yq' (e.g. the python kislyuk/yq wrapper) has incompatible" >&2
     echo "  expression semantics and would silently produce wrong verdicts (T-84-09-02)." >&2
     echo "  Install the correct one: brew install yq   (macOS) — preinstalled on ubuntu-latest." >&2
+    exit 1
+  fi
+
+  # Capability probe (D-88-02): exercises the three yq constructs whose failure mode is a
+  # plausible-but-wrong ANSWER rather than a crash, instead of pinning a banner major version.
+  local probe_xml probe_map probe_true probe_false
+  probe_xml="$(yq -p=xml -o=json -I=0 '.r.a."+@id"' <<< '<r><a id="1">x</a></r>' 2>/dev/null || true)"
+  probe_map="$(yq -o=json -I=0 '[.. | select(type == "!!map") | select(has("k"))] | length' <<< $'a:\n  k: 1\nb:\n  z: 2' 2>/dev/null || true)"
+  probe_true=0; yq -e 'contains(["x"])' <<< '["x","y"]' >/dev/null 2>&1 || probe_true=$?
+  probe_false=0; yq -e 'contains(["z"])' <<< '["x","y"]' >/dev/null 2>&1 || probe_false=$?
+  if [ "${probe_xml}" != '"1"' ] || [ "${probe_map}" != "1" ] \
+     || [ "${probe_true}" != "0" ] || [ "${probe_false}" = "0" ]; then
+    echo "FATAL: the 'yq' on PATH cannot do what this suite needs (capability probe failed)." >&2
+    echo "  version banner: ${version_banner}" >&2
+    echo "  probe results — xml-attr: ${probe_xml:-<empty>} (want \"1\"), map-count: ${probe_map:-<empty>} (want 1)," >&2
+    echo "  -e true/false exit: ${probe_true}/${probe_false} (want 0/non-zero)." >&2
+    echo "  Pin a known-good mikefarah build: brew install yq   (macOS) — preinstalled on ubuntu-latest." >&2
     exit 1
   fi
 }

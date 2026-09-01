@@ -1,20 +1,16 @@
 ---
 gsd_state_version: 1.0
-milestone: v4.3
-milestone_name: Test Gate Integrity & Debt Paydown
-status: Awaiting next milestone
-stopped_at: Phase 87 complete — all phases complete
-last_updated: "2026-08-31T15:50:58.031Z"
-last_activity: 2026-08-31
-last_activity_desc: Milestone v4.3 completed and archived
-state_head: 6c959f9454d5cc5001d14dd8dbc33ebea66c8cd1
+milestone: v4.4
+milestone_name: Stats Product Pass & Guard Right-Sizing
+status: planning
+last_updated: "2026-09-01T13:29:27.242Z"
+last_activity: 2026-09-01
 progress:
-  total_phases: 4
-  completed_phases: 4
-  total_plans: 28
-  completed_plans: 28
-  percent: 100
-current_phase: 87
+  total_phases: 0
+  completed_phases: 0
+  total_plans: 0
+  completed_plans: 0
+  percent: 0
 ---
 
 # Project State: Futbold
@@ -30,10 +26,10 @@ See: .planning/PROJECT.md (updated 2026-08-31 after v4.3 milestone close)
 
 ## Current Position
 
-Phase: Milestone v4.3 complete
+Phase: Not started (defining requirements)
 Plan: —
-Status: Awaiting next milestone
-Last activity: 2026-08-31 — Milestone v4.3 completed and archived
+Status: Defining requirements
+Last activity: 2026-09-01 — Milestone v4.4 started
 
 ## Milestone History — v4.3 (closed 2026-08-31)
 

@@ -2,7 +2,7 @@
 created: 2026-08-31T00:00:00.000Z
 title: Milestone close archives phases but leaves quick tasks, seeds and research behind — everything finished should land under milestones/
 area: tooling
-resolves_phase: null
+resolves_phase: 91
 do_at: v4.4. Decide the policy first (what counts as "finished"), then fix the link-repointing that archival breaks — same failure mode doc-links.test.sh already guards for phases.
 files:
 

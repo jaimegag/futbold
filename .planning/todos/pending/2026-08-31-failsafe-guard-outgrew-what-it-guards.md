@@ -2,7 +2,7 @@
 created: 2026-08-31T00:00:00.000Z
 title: The scripts/__tests__ line cap is the wrong control — failsafe-binding.test.sh is half self-test and its corpus re-proves 3 rules 17 times
 area: testing
-resolves_phase: null
+resolves_phase: 89
 do_at: v4.4. Land the expected-rule assertion BEFORE retiring any corpus id — the reduction must be proven, not reasoned. See Sequencing.
 files:
 

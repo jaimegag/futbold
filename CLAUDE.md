@@ -44,7 +44,10 @@ gate*. That is not a threat model for this project — it treats the repo owner 
    `scripts/db-import-{railway,cloudsql}.sh`, comment-excluded. The two alternatives — leaving it a
    named residual, and funding it by deleting rules from `failsafe-binding.test.sh` — were both put
    to the operator and declined. Treat 6,027 as the new hard ceiling, not as licence for the next
-   exceedance.
+   exceedance. **A second exceedance (6,027 -> 6,043, Phase 88, 2026-09-01) is also deliberate and
+   operator-approved:** Phase 88's yq-portability capability probe added +16 lines with no funding
+   deletion taken (D-88-09); this global per-repo ceiling is itself superseded by Phase 89's
+   per-file proportionality rule under TEST-18 (D-88-10), which picks up this thread next.
 4. **Threat registers scale to the app.** 110 STRIDE entries for a youth-soccer roster app is theatre.
    Where a phase takes no untrusted external input, a short register of realistic failure modes is
    sufficient — say so explicitly rather than enumerating for completeness.
@@ -79,7 +82,7 @@ down rather than executing it as scoped.
     count; `@DisabledOnOs` and commented mentions do not).
 
 - **The TEST-08 guard (`scripts/__tests__/failsafe-binding.test.sh`) — how to extend it.**
-  It decides every `backend/pom.xml` and workflow verdict by PARSING with mikefarah `yq` v4, never
+  It decides every `backend/pom.xml` and workflow verdict by PARSING with mikefarah `yq`, never
   by matching their text (D-08). Rules are closed properties of the parsed documents: the deploy
   job's `needs:` array must equal the set of all other jobs and carry no `if:`; the maven step's
   `run:` body, its env, and the two cascading env nodes are pinned whole; the Failsafe `<plugin>`,
@@ -96,8 +99,9 @@ down rather than executing it as scoped.
     tested reintroduction spellings pass it unnoticed. The corpus is the guarantee, not this check.
     Three call sites (`line_containing()`, `pom_failsafe_bounds()`, `wf_step_bounds()`) text-match the
     live files by design — they derive fixtures and never decide a verdict.
-  - **Prerequisites are RED on absence, never skipped.** `yq` v4 (`brew install yq`) decides every
-    structural verdict and is verified explicitly at the top of `test-scripts` in both workflows.
+  - **Prerequisites are RED on absence, never skipped.** A capability-probed mikefarah `yq`
+    (`brew install yq`) decides every structural verdict and is verified explicitly at the top of
+    `test-scripts` in both workflows.
     `perl` is needed only by the corpus's own fixture mutation and is NOT verified at preflight — a
     documented gap, not an oversight. `xmllint` was considered and rejected (absent from the
     `ubuntu-latest` manifest); no reference to it should exist in this repo's docs.
@@ -115,9 +119,6 @@ down rather than executing it as scoped.
   3. **A third-party Action exporting a variable into the job env** from inside the Action, and an
      image's baked-in `ENV`, are invisible to any rule over the workflow document. The `container`
      route is reached by forbidding a `container` node outright, not by reading `container.env`.
-  4. **`yq` v5 would break this suite everywhere.** `require_parser()` hard-pins `version v4.` with no
-     escape hatch, so a `brew upgrade` or a runner-image refresh turns the suite into `exit 1` in
-     every environment — blocking both deploy workflows before any assertion runs. Known, not fixed.
 
 - **Reaper disabled in CI only (D-05).** `TESTCONTAINERS_RYUK_DISABLED=true` is set in the
   `test-backend` job of both workflows and *only* there — local runs keep ryuk. Runners discard the

@@ -3,10 +3,10 @@ gsd_state_version: 1.0
 milestone: v4.4
 milestone_name: Stats Product Pass & Guard Right-Sizing
 status: planning
-last_updated: "2026-09-01T13:29:27.242Z"
+last_updated: "2026-09-01T14:20:00.000Z"
 last_activity: 2026-09-01
 progress:
-  total_phases: 0
+  total_phases: 4
   completed_phases: 0
   total_plans: 0
   completed_plans: 0
@@ -20,16 +20,16 @@ progress:
 See: .planning/PROJECT.md (updated 2026-08-31 after v4.3 milestone close)
 
 **Core value:** A manager can run their entire team — roster to results — in one place, with stats flowing in automatically from SubTime CSV exports and available to players without extra work.
-**Current focus:** Planning the next milestone — phase numbering continues from **87**.
+**Current focus:** v4.4 roadmap complete (Phases 88–91) — ready to plan Phase 88.
 
 ---
 
 ## Current Position
 
-Phase: Not started (defining requirements)
+Phase: 88 of 91 (Guard Portability — yq v5 Escape Hatch)
 Plan: —
-Status: Defining requirements
-Last activity: 2026-09-01 — Milestone v4.4 started
+Status: Ready to plan
+Last activity: 2026-09-01 — ROADMAP.md created (4 phases, 88–91), 12/12 requirements mapped
 
 ## Milestone History — v4.3 (closed 2026-08-31)
 

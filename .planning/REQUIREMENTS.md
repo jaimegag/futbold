@@ -104,27 +104,27 @@ Acknowledged, not in this roadmap.
 
 ## Traceability
 
-Filled during roadmap creation.
+Filled 2026-09-01 during roadmap creation — see ROADMAP.md for phase detail.
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| STAT-11 | TBD | Pending |
-| STAT-12 | TBD | Pending |
-| STAT-13 | TBD | Pending |
-| STAT-14 | TBD | Pending |
-| TEST-15 | TBD | Pending |
-| TEST-16 | TBD | Pending |
-| TEST-17 | TBD | Pending |
-| TEST-18 | TBD | Pending |
-| TEST-19 | TBD | Pending |
-| DOC-14 | TBD | Pending |
-| DOC-15 | TBD | Pending |
-| DOC-16 | TBD | Pending |
+| STAT-11 | Phase 90 | Pending |
+| STAT-12 | Phase 90 | Pending |
+| STAT-13 | Phase 90 | Pending |
+| STAT-14 | Phase 90 | Pending |
+| TEST-15 | Phase 88 | Pending |
+| TEST-16 | Phase 89 | Pending |
+| TEST-17 | Phase 89 | Pending |
+| TEST-18 | Phase 89 | Pending |
+| TEST-19 | Phase 89 | Pending |
+| DOC-14 | Phase 91 | Pending |
+| DOC-15 | Phase 91 | Pending |
+| DOC-16 | Phase 91 | Pending |
 
 **Coverage:**
 - v4.4 requirements: 12 total
-- Mapped to phases: 0 (roadmap pending)
-- Unmapped: 12 ⚠️
+- Mapped to phases: 12 (across Phases 88–91)
+- Unmapped and unaccounted for: 0 ✓
 
 > **Status column is a parsed enum** — `Pending`, `In Progress`, `Complete`, `Gaps Found`,
 > `Blocked`. Free text ("Complete (adversarially proven)") matches neither the `mark-complete` nor

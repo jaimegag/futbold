@@ -114,6 +114,7 @@ for the wrong reason — a `brew upgrade` or a runner-image refresh can no longe
 Phase 89 edits next.
 **Requirements**: TEST-15
 **Success Criteria** (what must be TRUE):
+
   1. `failsafe-binding.test.sh` runs its real assertions (not an immediate preflight abort)
      against a `yq` v5 binary or an equivalent stand-in, not only against the pinned v4.
   2. `require_parser()` still fails closed with a clear error when no supported `yq` is present at
@@ -123,7 +124,12 @@ Phase 89 edits next.
 **Plans**: 2 plans
 
 Plans:
+**Wave 1**
+
 - [ ] 88-01-PLAN.md — Replace the `require_parser()` version pin with a capability probe, then prove it with three captured `mktemp` PATH-shim runs recorded in `88-VERIFICATION.md` (wave 1)
+
+**Wave 2** *(blocked on Wave 1 completion)*
+
 - [ ] 88-02-PLAN.md — Sweep the six doc surfaces the fix falsifies: CLAUDE.md wording + limitation-item removal + calibration pointer, `scripts/__tests__/README.md`, both CI workflow comments as a matched pair, STATE.md's carried-forward gap, and the Phase 89 todo's sequencing section (wave 2)
 
 ### Phase 89: Guard Right-Sizing — Corpus Precision & Proportionality
@@ -135,6 +141,7 @@ judged per-suite instead of by one global number that couples unrelated suites.
 longer break it out from under this work)
 **Requirements**: TEST-16, TEST-17, TEST-18, TEST-19
 **Success Criteria** (what must be TRUE):
+
   1. Each of the 48 bypass-corpus ids in `failsafe-binding.test.sh` declares the specific rule
      signature it must trip, and the driver asserts that exact rule fired — replacing
      `offenders >= 1`, under which an id could pass by tripping the wrong rule while the one it
@@ -166,6 +173,7 @@ tables match the rest of the app — verified on a real phone-width browser, not
 with Phases 88/89/91)
 **Requirements**: STAT-11, STAT-12, STAT-13, STAT-14
 **Success Criteria** (what must be TRUE):
+
   1. A human-approved throwaway sketch — produced via `/gsd-sketch` and gated by
      `/gsd-ui-phase`, comparing pitch-diagram, stacked-bar, and redesigned-matrix candidates
      against real data — selects the position-minutes visualization form before any production
@@ -195,6 +203,7 @@ in the same change that repoints every link it breaks.
 CLAUDE.md/complete-milestone guidance only)
 **Requirements**: DOC-14, DOC-15, DOC-16
 **Success Criteria** (what must be TRUE):
+
   1. A written policy states which planning directories archive at milestone close (`quick/`,
      `research/`), which stay live (`seeds/` — dormant work is unstarted, not finished), and which
      are deleted rather than archived (`ui-reviews/` screenshots).

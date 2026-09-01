@@ -120,7 +120,11 @@ Phase 89 edits next.
      all — the fix widens the accepted version set, it does not remove the check.
   3. Both CI workflows (`ci-railway.yml`, `ci-cloudrun.yml`) still gate `test-scripts` on this
      suite exactly as before, with no change to the surrounding preflight ordering.
-**Plans**: TBD
+**Plans**: 2 plans
+
+Plans:
+- [ ] 88-01-PLAN.md — Replace the `require_parser()` version pin with a capability probe, then prove it with three captured `mktemp` PATH-shim runs recorded in `88-VERIFICATION.md` (wave 1)
+- [ ] 88-02-PLAN.md — Sweep the six doc surfaces the fix falsifies: CLAUDE.md wording + limitation-item removal + calibration pointer, `scripts/__tests__/README.md`, both CI workflow comments as a matched pair, STATE.md's carried-forward gap, and the Phase 89 todo's sequencing section (wave 2)
 
 ### Phase 89: Guard Right-Sizing — Corpus Precision & Proportionality
 

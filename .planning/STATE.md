@@ -4,17 +4,17 @@ milestone: v4.4
 milestone_name: Stats Product Pass & Guard Right-Sizing
 current_phase: 88
 current_phase_name: Guard Portability — yq v5 Escape Hatch
-status: executing
-stopped_at: Completed 88-01-PLAN.md
-last_updated: "2026-09-01T23:11:15.116Z"
+status: verifying
+stopped_at: Completed 88-02-PLAN.md
+last_updated: "2026-09-01T23:28:34.826Z"
 last_activity: 2026-09-01
 last_activity_desc: Phase 88 execution started
-state_head: 0720aec6d199abc2499c10a79b45a0febfad6a28
+state_head: 280961156947ab5d6e6c4d32bbb4d4621ccb1234
 progress:
   total_phases: 4
   completed_phases: 0
   total_plans: 2
-  completed_plans: 1
+  completed_plans: 2
   percent: 0
 ---
 
@@ -33,7 +33,7 @@ See: .planning/PROJECT.md (updated 2026-08-31 after v4.3 milestone close)
 
 Phase: 88 (Guard Portability — yq v5 Escape Hatch) — EXECUTING
 Plan: 2 of 2
-Status: Ready to execute
+Status: Phase complete — ready for verification
 Last activity: 2026-09-01 — Phase 88 execution started
 
 ## Milestone History — v4.3 (closed 2026-08-31)
@@ -138,8 +138,8 @@ promoted from PROJECT.md, and one Phase 80 residual. Same posture as v4.1 and v4
 
 ## Session Continuity
 
-Last session: 2026-09-01T23:11:15.043Z
-Stopped at: Completed 88-01-PLAN.md
+Last session: 2026-09-01T23:28:34.742Z
+Stopped at: Completed 88-02-PLAN.md
 Resume file: None
 
 ## Operator Next Steps
@@ -199,6 +199,7 @@ Resume file: None
 | Phase 87 P01 | ~15min | 2 tasks | 5 files |
 | Phase 87 P02 | ~20min | 3 tasks | 6 files |
 | Phase 88 P01 | 25min | 2 tasks | 2 files |
+| Phase 88 P02 | ~20min | 3 tasks | 6 files |
 
 ## Decisions
 
@@ -264,6 +265,7 @@ Resume file: None
 - [Phase 87]: 87-02: both import tables restyled in place (D-03/D-04) via BRAND_TABLE_HEADER_CLASS/BRAND_TABLE_ROW_CLASS, never a BrandTable swap; ROADMAP criterion 3 and UX-13 restated in-phase (D-05) to the property actually delivered — BrandTable is hidden md:block and would remove each table on phones; for the preview it would also drop the max-h-72 cap that keeps the dialog's Confirm/Cancel buttons on screen
 - [Phase 88]: Kept the mikefarah-identity grep byte-unchanged, replaced only the version-substring operand with a capability probe over three constructs (xml-to-json attribute parse, recursive map-node select, yq -e exit-code semantics) per D-88-01/D-88-02
 - [Phase 88]: Accepted a +16-line total-repo exceedance of CLAUDE.md's 6,027-line ceiling (now 6,043, under the D-88-09 +18 budget) with no funding deletion from any guard suite; R-88-01 (probe's own load-bearingness against a lying parser) recorded as an open named residual per operator decline
+- [Phase 88]: 88-02: swept all six doc surfaces (CLAUDE.md, README.md, both CI workflows, STATE.md, pending todo) that 88-01's capability-probe widening falsified; reworded (not retired) the WR-10 residual clause as R-88-01, and removed CLAUDE.md limitation item 4 and the STATE.md gap entry outright rather than leaving rewritten stubs
 
 ## Deferred Items — Acknowledged at Milestone Close
 

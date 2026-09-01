@@ -38,7 +38,7 @@ it.
 Shrinking guards, not growing them. Every item is bounded by CLAUDE.md's calibration rules; the
 corpus may not grow except for an accident-class regression.
 
-- [ ] **TEST-15**: The guard suite survives a `yq` major-version bump — `require_parser()` no longer
+- [x] **TEST-15**: The guard suite survives a `yq` major-version bump — `require_parser()` no longer
       hard-pins `version v4.` with no escape hatch, so a `brew upgrade` or a runner-image refresh
       cannot turn `failsafe-binding.test.sh` into `exit 1` in every environment and block both
       deploy workflows before a single assertion runs. **Sequenced first.**
@@ -112,7 +112,7 @@ Filled 2026-09-01 during roadmap creation — see ROADMAP.md for phase detail.
 | STAT-12 | Phase 90 | Pending |
 | STAT-13 | Phase 90 | Pending |
 | STAT-14 | Phase 90 | Pending |
-| TEST-15 | Phase 88 | Pending |
+| TEST-15 | Phase 88 | Complete |
 | TEST-16 | Phase 89 | Pending |
 | TEST-17 | Phase 89 | Pending |
 | TEST-18 | Phase 89 | Pending |
@@ -122,6 +122,7 @@ Filled 2026-09-01 during roadmap creation — see ROADMAP.md for phase detail.
 | DOC-16 | Phase 91 | Pending |
 
 **Coverage:**
+
 - v4.4 requirements: 12 total
 - Mapped to phases: 12 (across Phases 88–91)
 - Unmapped and unaccounted for: 0 ✓

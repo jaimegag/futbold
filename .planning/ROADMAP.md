@@ -98,7 +98,7 @@ milestone's phase boundaries were shaped by explicit hard sequencing constraints
   Phase 89 removes assertions and lines; it does not add new checkers, checkers-for-checkers, or
   extra adversarial review rounds.
 
-- [ ] **Phase 88: Guard Portability — yq v5 Escape Hatch** - Remove the hard `version v4.` pin from `failsafe-binding.test.sh`'s `require_parser()` so a `yq` major-version bump can't silently take down both deploy workflows
+- [x] **Phase 88: Guard Portability — yq v5 Escape Hatch** - Remove the hard `version v4.` pin from `failsafe-binding.test.sh`'s `require_parser()` so a `yq` major-version bump can't silently take down both deploy workflows (completed 2026-09-01)
 - [ ] **Phase 89: Guard Right-Sizing — Corpus Precision & Proportionality** - Make the bypass corpus prove what it claims (per-id expected-rule assertions), retire the resulting redundant ids, replace the global line cap with per-file proportionality, and close NR-87-01
 - [ ] **Phase 90: Stats Page Product Pass** - Redesign how position minutes are shown (sketch-gated), give Top Performers real visual weight, and bring all three stats tables onto the roster table treatment
 - [ ] **Phase 91: Planning Hygiene — Archive Policy & Execution** - Write down which planning directories are "finished" and archive at milestone close, then execute that policy against the current backlog with links repointed in the same change
@@ -219,7 +219,7 @@ CLAUDE.md/complete-milestone guidance only)
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 88 — Guard Portability — yq v5 Escape Hatch | 2/2 | In Progress|  |
+| 88 — Guard Portability — yq v5 Escape Hatch | 2/2 | Complete    | 2026-09-01 |
 | 89 — Guard Right-Sizing — Corpus Precision & Proportionality | 0/TBD | Not started | - |
 | 90 — Stats Page Product Pass | 0/TBD | Not started | - |
 | 91 — Planning Hygiene — Archive Policy & Execution | 0/TBD | Not started | - |

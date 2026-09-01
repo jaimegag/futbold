@@ -181,10 +181,10 @@ Run: `bash scripts/__tests__/doc-links.test.sh`
 ### `failsafe-binding.test.sh`
 
 Static enforcement that the Maven Failsafe binding making the seven Testcontainers
-ITs gate a deploy is still present, complete, and reachable from CI. **Requires
-mikefarah `yq` v4 on `PATH`** (D-08): every structural verdict this suite makes
-about `backend/pom.xml` and both workflow files is decided by PARSING them with
-`yq`, never by line/regex matching against their text — three consecutive rounds
+ITs gate a deploy is still present, complete, and reachable from CI. **Requires a
+capability-probed mikefarah `yq` on `PATH`** (D-08): every structural verdict this
+suite makes about `backend/pom.xml` and both workflow files is decided by PARSING
+them with `yq`, never by line/regex matching against their text — three consecutive rounds
 of patching the specific reproduced grep bypass (a relocation, a skip flag, a
 same-line XML comment, a trailing shell operator, an attributed configuration
 element, a mis-scoped guard) each left an adjacent one open, so the category was
@@ -348,8 +348,10 @@ branch filter, say) now requires a deliberate allowance to this rule's own set.
 
 **Round-4 residuals, named rather than left implied (see CLAUDE.md's Testing &
 Verification section for the full list with reasons):** the WR-07 second-`<execution>`
-diagnosis defect (fails closed, never a bypass); the `require_parser()` hard `yq`
-major-version pin (WR-10); the self-discipline assertion's un-attempted structural
+diagnosis defect (fails closed, never a bypass); `require_parser()`'s capability probe
+rejecting an absent or differently-named `yq` but never proven against a mikefarah-shaped
+tool that returns plausible-but-*wrong* answers to the probe's own queries (WR-10,
+restated as R-88-01 in Phase 88); the self-discipline assertion's un-attempted structural
 half; two cosmetic classifier reporting issues (IN-01, IN-02); a third-party GitHub
 Action's own `$GITHUB_ENV` write, invisible to any rule over this parsed document;
 and the cascade surface beyond `WF-ENV-CASCADE-CLOSED`'s scope (`container.env` and
@@ -396,10 +398,11 @@ Run: `bash scripts/__tests__/seed-demo.test.sh`
 Two suites in this directory carry a hard prerequisite; every other suite always
 runs, with none.
 
-- **`failsafe-binding.test.sh` requires mikefarah `yq` v4 on `PATH`** (D-08,
-  Phase 84 gap-closure round 3) — hard `exit 1` in every environment, never a
-  skip, because the suite's pom and workflow verdicts are decided by PARSING
-  those files with it, not by line/regex matching. Install locally with
+- **`failsafe-binding.test.sh` requires a capability-probed mikefarah `yq` on
+  `PATH`** (D-08, Phase 84 gap-closure round 3; capability probe added Phase 88) —
+  hard `exit 1` in every environment, never a skip, because the suite's pom and
+  workflow verdicts are decided by PARSING those files with it, not by line/regex
+  matching. Install locally with
   `brew install yq`; it is preinstalled on `ubuntu-latest`, and both CI
   workflows also verify it explicitly at the top of `test-scripts` (alongside
   `psql`/`pg_dump`) so a missing parser fails loudly before any suite runs.

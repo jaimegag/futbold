@@ -2055,6 +2055,112 @@ healthy_subject() {
   esac
 }
 
+# expected_offenders <corpus-id> — D-89-01/D-89-02: declares the EXACT set of offender codes each
+# BYPASS_CORPUS id's mutation must produce, measured directly against the shipped
+# pom_binding_offenders()/workflow_gate_offenders() verdict functions in a throwaway mktemp sandbox
+# (never against a document, never predicted) — see 89-01-SUMMARY.md for the captured mapping and
+# distinct-signature count. Third instance of the same FATAL-default case dispatch as
+# bypass_subject()/healthy_subject() above: an id with no declared expected set aborts loudly
+# instead of silently passing an at-least-one-offender check that tells a reader nothing about
+# WHICH rule was supposed to fire.
+#
+# Multi-code ids echo one code per line, matching the OFFENDER-line shape the driver extracts from
+# ${BOUT} — several rule codes are emitted from more than one call site (WF-REAPER-SCOPE,
+# WF-ENV-CASCADE-CLOSED), so the driver's own normalisation (sort -u) is what makes emission order
+# and repeat-count irrelevant to the comparison, not this function.
+expected_offenders() {
+  case "$1" in
+    pom-relocate-bare)              echo "POM-MEMBERSHIP" ;;
+    pom-relocate-trailing-comment)  echo "POM-MEMBERSHIP" ;;
+    pom-relocate-multiline-comment) echo "POM-MEMBERSHIP" ;;
+    pom-relocate-into-profile)      echo "POM-MEMBERSHIP" ;;
+    pom-second-declaration)         echo "POM-DECL-UNIQUE" ;;
+    pom-exec-configuration-attributed)
+      echo "POM-EXEC-CONFIG"
+      echo "POM-EXECUTION-KEYSET"
+      echo "POM-SKIP-PROPERTY"
+      ;;
+    pom-exec-configuration-bare)
+      echo "POM-EXEC-CONFIG"
+      echo "POM-EXECUTION-KEYSET"
+      echo "POM-SKIP-PROPERTY"
+      ;;
+    pom-failIfNoTests-false)        echo "POM-FAILIFNOTESTS" ;;
+    pom-drop-verify-goal)           echo "POM-GOAL-VERIFY" ;;
+    pom-version-above-artifactid)
+      echo "POM-LOCAL-VERSION"
+      echo "POM-PLUGIN-KEYSET"
+      ;;
+    pom-skip-hatch)
+      echo "POM-CONFIG-KEYSET"
+      echo "POM-SKIP-HATCH"
+      ;;
+    pom-rerun-knob)
+      echo "POM-CONFIG-KEYSET"
+      echo "POM-RERUN"
+      ;;
+    pom-config-skip-knob)
+      echo "POM-CONFIG-KEYSET"
+      echo "POM-SKIP-PROPERTY"
+      ;;
+    pom-config-ignore-failures)
+      echo "POM-CONFIG-KEYSET"
+      echo "POM-SKIP-PROPERTY"
+      ;;
+    pom-skip-maven-property)        echo "POM-SKIP-PROPERTY" ;;
+    pom-plugin-inherited-key)       echo "POM-PLUGIN-KEYSET" ;;
+    pom-config-argline-key)         echo "POM-CONFIG-KEYSET" ;;
+    wf-skipITs)
+      echo "WF-RUN-BODY"
+      echo "WF-SKIP-FLAG"
+      ;;
+    wf-maven-test-skip)
+      echo "WF-RUN-BODY"
+      echo "WF-SKIP-FLAG"
+      ;;
+    wf-or-true)                     echo "WF-RUN-BODY" ;;
+    wf-semicolon-exit-0)            echo "WF-RUN-BODY" ;;
+    wf-drop-pipefail)               echo "WF-RUN-BODY" ;;
+    wf-ryuk-job-level)
+      echo "WF-ENV-CASCADE-CLOSED"
+      echo "WF-ENV-CLOSED"
+      echo "WF-REAPER-SCOPE"
+      ;;
+    wf-if-failure-relocated)        echo "WF-CLASSIFIER-GUARD" ;;
+    wf-maven-args-it-test)          echo "WF-ENV-CLOSED" ;;
+    wf-hand-rolled-retry)           echo "WF-RUN-BODY" ;;
+    wf-classifier-before-maven)     echo "WF-CLASSIFIER-ORDER" ;;
+    wf-drop-shell-bash)             echo "WF-SHELL" ;;
+    wf-classifier-path-renamed)     echo "WF-CLASSIFIER-PATH" ;;
+    wf-deploy-drops-test-backend)
+      echo "WF-DEPLOY-NEEDS-BACKEND"
+      echo "WF-DEPLOY-NEEDS-CLOSED"
+      ;;
+    wf-deploy-needs-emptied)
+      echo "WF-DEPLOY-NEEDS-BACKEND"
+      echo "WF-DEPLOY-NEEDS-CLOSED"
+      ;;
+    wf-new-ungated-job)             echo "WF-DEPLOY-NEEDS-CLOSED" ;;
+    wf-job-continue-on-error)       echo "WF-GATING-CONTINUE-ON-ERROR" ;;
+    wf-deploy-if-always)            echo "WF-DEPLOY-UNCONDITIONAL" ;;
+    wf-deploy-if-status-alternation) echo "WF-DEPLOY-UNCONDITIONAL" ;;
+    wf-run-body-trailing-exit)      echo "WF-RUN-BODY" ;;
+    wf-run-body-set-plus-e)         echo "WF-RUN-BODY" ;;
+    wf-run-body-err-trap)           echo "WF-RUN-BODY" ;;
+    wf-pipefail-commented)          echo "WF-RUN-BODY" ;;
+    wf-classifier-path-superstring) echo "WF-CLASSIFIER-PATH" ;;
+    wf-classifier-guard-negated)    echo "WF-CLASSIFIER-GUARD" ;;
+    wf-env-extra-key)               echo "WF-ENV-CLOSED" ;;
+    wf-env-cascade-job-level)       echo "WF-ENV-CASCADE-CLOSED" ;;
+    wf-env-cascade-workflow-level)  echo "WF-ENV-CASCADE-CLOSED" ;;
+    wf-env-cascade-job-unrelated-key) echo "WF-ENV-CASCADE-CLOSED" ;;
+    wf-container-map-form)          echo "WF-ENV-CASCADE-CLOSED" ;;
+    wf-container-string-form)       echo "WF-ENV-CASCADE-CLOSED" ;;
+    wf-env-injection)               echo "WF-ENV-INJECTION" ;;
+    *) echo "FATAL: expected_offenders — id '$1' has no declared expected-offender set" >&2; exit 2 ;;
+  esac
+}
+
 # Non-vacuity floors — the CURRENT SIZES of both corpora, not the plan's original stated minimums
 # (84-14 / WR-09): the corpus is the designated extension point for every finding this phase has
 # produced, so its size is the one number that should only go up, and raising a floor is part of
@@ -2072,7 +2178,7 @@ else
   FAIL_COUNT=$((FAIL_COUNT + 1))
 fi
 
-BYPASS_LEAKED=()
+BYPASS_MISMATCHED=()
 BYPASS_INERT=()
 for BID in "${BYPASS_CORPUS[@]}"; do
   # WR-01 (84-REVIEW.md round 4): the subject is captured as its OWN simple command (not inlined
@@ -2090,9 +2196,9 @@ for BID in "${BYPASS_CORPUS[@]}"; do
   apply_bypass_mutation "${BID}" "${BSRC}" "${BDST}"
   # Inert-mutation detection (84-14 / WR-03): if the fixture is byte-identical to the source it
   # was derived from, the mutation did nothing — an anchor that no longer resolves. Reported here
-  # as ITS OWN failure mode rather than folded into "leaked": on the bypass side an inert mutation
-  # already yields zero offenders and would otherwise be indistinguishable from a genuine hole in
-  # the verdict function, sending a reader hunting for the wrong fault.
+  # as ITS OWN failure mode rather than folded into "mismatched": on the bypass side an inert
+  # mutation already yields zero offenders and would otherwise be indistinguishable from a genuine
+  # hole in the verdict function, sending a reader hunting for the wrong fault.
   if cmp -s "${BSRC}" "${BDST}"; then
     BYPASS_INERT+=("${BID}")
     continue
@@ -2102,14 +2208,25 @@ for BID in "${BYPASS_CORPUS[@]}"; do
   else
     BOUT="$(workflow_gate_offenders "${BDST}")"
   fi
-  BCOUNT="$(sed -n 's/^SUMMARY offenders=\([0-9]*\)/\1/p' <<< "${BOUT}")"
-  if ! [ "${BCOUNT:-0}" -ge 1 ] 2>/dev/null; then
-    BYPASS_LEAKED+=("${BID}")
+  # Exact-set comparison (D-89-01/D-89-03), replacing the old at-least-one-offender check: extract
+  # every "OFFENDER <code>: ..." line's code from ${BOUT}, normalise BOTH the fired set and
+  # expected_offenders()'s declared set identically (sort -u over newline-separated codes, joined
+  # with a trailing comma so a single-element set and its comma-joined form compare the same way),
+  # then compare as SCALARS. A positional or repeat-preserving compare would red a HEALTHY id:
+  # several codes are emitted from more than one call site and emission order follows code
+  # position, not declaration order — wf-ryuk-job-level really fires WF-REAPER-SCOPE,
+  # WF-ENV-CLOSED, WF-REAPER-SCOPE, WF-ENV-CASCADE-CLOSED in that exact order, one code twice, not
+  # sorted (measured 2026-09-02, 89-01-SUMMARY.md). sort -u makes both order and repeat-count
+  # irrelevant to the comparison.
+  BFIRED="$(sed -n 's/^OFFENDER \([A-Za-z0-9-]*\):.*/\1/p' <<< "${BOUT}" | sort -u | tr '\n' ',')"
+  BDECLARED="$(expected_offenders "${BID}" | sort -u | tr '\n' ',')"
+  if [ "${BFIRED}" != "${BDECLARED}" ]; then
+    BYPASS_MISMATCHED+=("${BID} (declared: ${BDECLARED%,}; fired: ${BFIRED:-<none>})")
   fi
 done
-BYPASS_LEAKED_LIST="$(IFS=,; echo "${BYPASS_LEAKED[*]:-}")"
-assert_eq "[corpus] every bypass spelling in BYPASS_CORPUS (${BYPASS_CORPUS_SIZE} ids) produces at least one offender from the shipped pom_binding_offenders()/workflow_gate_offenders() — a leaked id would be named here: ${BYPASS_LEAKED_LIST:-none}" \
-  "0" "${#BYPASS_LEAKED[@]}"
+BYPASS_MISMATCHED_LIST="$(IFS=,; echo "${BYPASS_MISMATCHED[*]:-}")"
+assert_eq "[corpus] every bypass spelling in BYPASS_CORPUS (${BYPASS_CORPUS_SIZE} ids) produces EXACTLY its expected_offenders() set from the shipped pom_binding_offenders()/workflow_gate_offenders() — not merely at-least-one, so a hole in the targeted rule and a rule that silently starts over-firing are both caught; a mismatched id (declared vs fired) would be named here: ${BYPASS_MISMATCHED_LIST:-none}" \
+  "0" "${#BYPASS_MISMATCHED[@]}"
 BYPASS_INERT_LIST="$(IFS=,; echo "${BYPASS_INERT[*]:-}")"
 assert_eq "[corpus] no bypass mutation in BYPASS_CORPUS silently did nothing (fixture byte-identical to its source) — a moved anchor degrading to a no-op would otherwise be reported as a leaked id, sending a reader hunting for a hole in the verdict function when the real fault is the anchor; an inert id would be named here: ${BYPASS_INERT_LIST:-none}" \
   "0" "${#BYPASS_INERT[@]}"

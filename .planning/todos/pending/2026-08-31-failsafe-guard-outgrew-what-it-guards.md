@@ -108,6 +108,39 @@ Do **not** do the cleanup first to buy headroom under the existing cap. Paying d
 metric that does not measure complexity risks deleting cheap useful assertions to fund expensive
 machinery. Change the rule, then let it say what to cut.
 
+## Carried in from Phase 88 — WR-01 (do this while you are already in `require_parser()`)
+
+Phase 88's code review left one accepted, unfixed **Warning** against the capability probe it
+added. It is diagnostics-only — every fail-closed path was re-triggered live and behaves
+correctly — so it was deliberately not fixed in Phase 88 under calibration rule 2 (one
+gap-closure round, then named residuals). It is folded here instead of taken as a third
+one-off ceiling exceedance, because this phase edits that same function and replaces the
+global line cap with per-file proportionality (TEST-18): the ~5 lines should land under the
+new rule, not against the old one.
+
+**The gap.** All four probe invocations in `require_parser()` discard `yq`'s stderr, so when the
+capability check trips the FATAL block prints the wrong *values* but never *why* — an unknown
+flag from an old build, a segfault, a permissions error, a stray `~/.yq.yml` changing the
+attribute prefix. The function's other two FATAL branches (`command -v` miss, identity
+mismatch) both print their full captured diagnostic; this is the one branch that does not, and
+it is the branch most likely to be tripped by something genuinely surprising.
+
+**Two defects in the review's suggested patch — do not apply it as written.** They are recorded
+here because both are easy to reintroduce:
+
+1. It places the `probe_*_err` captures *before* the `if`, so both probes re-run on **every**
+   green suite run — the review's own "the passing path is unaffected" claim does not hold for
+   its own code. Capture inside the failure branch, which always ends in `exit 1`; then the
+   extra invocations really are failure-path-only.
+2. It surfaces the captures with `[ -n "${probe_xml_err}" ] && echo ... >&2`. This suite runs
+   `set -euo pipefail` (line 2), so on the common case of an empty capture that compound
+   returns non-zero and kills the script **before** the "Pin a known-good mikefarah build"
+   recovery hint prints — degrading the very message the fix exists to improve. Print
+   unconditionally with a `${probe_xml_err:-<none>}` default instead of branching.
+
+**Source:** `88-REVIEW.md` (WR-01), `.planning/milestones/`-bound once Phase 88 is archived.
+Distinct from R-88-01, which is about probe *coverage* and stays a named residual.
+
 ## Evidence
 
 - Region line budget and the 48-id → 26-signature mapping: measured 2026-08-31 by patching a copy

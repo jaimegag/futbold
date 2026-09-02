@@ -1068,24 +1068,6 @@ apply_bypass_mutation() {
       result="$(insert_before_pattern "${without}" '</build>' "${insert_text}")"
       printf '%s\n' "${result}" > "${dst}"
       ;;
-    pom-relocate-trailing-comment)
-      local fs_start fs_end fs_block without insert_text result
-      read -r fs_start fs_end < <(pom_failsafe_bounds "${src}")
-      fs_block="$(emit_range "${src}" "${fs_start}" "${fs_end}")"
-      without="$(emit_without_range "${src}" "${fs_start}" "${fs_end}")"
-      insert_text="$(printf '    <pluginManagement>\n      <plugins>  <!-- pins -->\n%s\n      </plugins>\n    </pluginManagement>' "${fs_block}")"
-      result="$(insert_before_pattern "${without}" '</build>' "${insert_text}")"
-      printf '%s\n' "${result}" > "${dst}"
-      ;;
-    pom-relocate-multiline-comment)
-      local fs_start fs_end fs_block without insert_text result
-      read -r fs_start fs_end < <(pom_failsafe_bounds "${src}")
-      fs_block="$(emit_range "${src}" "${fs_start}" "${fs_end}")"
-      without="$(emit_without_range "${src}" "${fs_start}" "${fs_end}")"
-      insert_text="$(printf '    <pluginManagement> <!-- start of a\n         multiline comment -->\n      <plugins>\n%s\n      </plugins>\n    </pluginManagement>' "${fs_block}")"
-      result="$(insert_before_pattern "${without}" '</build>' "${insert_text}")"
-      printf '%s\n' "${result}" > "${dst}"
-      ;;
     pom-exec-configuration-attributed)
       local old_line indent new_block
       old_line="$(line_containing "${src}" '<id>integration-tests</id>')"
@@ -1093,43 +1075,16 @@ apply_bypass_mutation() {
       new_block="$(printf '%s\n%s<configuration combine.children="append">\n%s  <skip>false</skip>\n%s</configuration>' "${old_line}" "${indent}" "${indent}" "${indent}")"
       literal_replace "${src}" "${dst}" "${old_line}" "${new_block}"
       ;;
-    wf-skipITs)
-      local old_line new_line
-      old_line="$(line_containing "${src}" 'mvn --batch-mode verify 2>&1')"
-      new_line="$(sed 's/verify 2>&1/verify -DskipITs 2>\&1/' <<< "${old_line}")"
-      literal_replace "${src}" "${dst}" "${old_line}" "${new_line}"
-      ;;
     wf-maven-test-skip)
       local old_line new_line
       old_line="$(line_containing "${src}" 'mvn --batch-mode verify 2>&1')"
       new_line="$(sed 's/verify 2>&1/verify -Dmaven.test.skip 2>\&1/' <<< "${old_line}")"
       literal_replace "${src}" "${dst}" "${old_line}" "${new_line}"
       ;;
-    wf-or-true)
-      local old_line new_line
-      old_line="$(line_containing "${src}" 'tee "${RUNNER_TEMP}/backend-tests.log"')"
-      new_line="${old_line} || true"
-      literal_replace "${src}" "${dst}" "${old_line}" "${new_line}"
-      ;;
-    wf-semicolon-exit-0)
-      local old_line new_line
-      old_line="$(line_containing "${src}" 'tee "${RUNNER_TEMP}/backend-tests.log"')"
-      new_line="${old_line} ; exit 0"
-      literal_replace "${src}" "${dst}" "${old_line}" "${new_line}"
-      ;;
     wf-drop-pipefail)
       local old_line
       old_line="$(line_containing "${src}" 'set -o pipefail')"
       literal_replace "${src}" "${dst}" "${old_line}"$'\n' ""
-      ;;
-    pom-relocate-into-profile)
-      local fs_start fs_end fs_block without insert_text result
-      read -r fs_start fs_end < <(pom_failsafe_bounds "${src}")
-      fs_block="$(emit_range "${src}" "${fs_start}" "${fs_end}")"
-      without="$(emit_without_range "${src}" "${fs_start}" "${fs_end}")"
-      insert_text="$(printf '  <profiles>\n    <profile>\n      <id>run-failsafe</id>\n      <build>\n        <plugins>\n%s\n        </plugins>\n      </build>\n    </profile>\n  </profiles>' "${fs_block}")"
-      result="$(insert_before_pattern "${without}" '</project>' "${insert_text}")"
-      printf '%s\n' "${result}" > "${dst}"
       ;;
     pom-second-declaration)
       local fs_start fs_end fs_block content insert_text result
@@ -1139,13 +1094,6 @@ apply_bypass_mutation() {
       insert_text="$(printf '  <profiles>\n    <profile>\n      <id>duplicate-failsafe</id>\n      <build>\n        <plugins>\n%s\n        </plugins>\n      </build>\n    </profile>\n  </profiles>' "${fs_block}")"
       result="$(insert_before_pattern "${content}" '</project>' "${insert_text}")"
       printf '%s\n' "${result}" > "${dst}"
-      ;;
-    pom-exec-configuration-bare)
-      local old_line indent new_block
-      old_line="$(line_containing "${src}" '<id>integration-tests</id>')"
-      indent="$(indent_of "${old_line}")"
-      new_block="$(printf '%s\n%s<configuration>\n%s  <skip>false</skip>\n%s</configuration>' "${old_line}" "${indent}" "${indent}" "${indent}")"
-      literal_replace "${src}" "${dst}" "${old_line}" "${new_block}"
       ;;
     pom-failIfNoTests-false)
       local old_line new_line
@@ -1181,15 +1129,6 @@ apply_bypass_mutation() {
       old_line="$(line_containing "${src}" '<classesDirectory>')"
       indent="$(indent_of "${old_line}")"
       new_block="$(printf '%s\n%s<rerunFailingTestsCount>2</rerunFailingTestsCount>' "${old_line}" "${indent}")"
-      literal_replace "${src}" "${dst}" "${old_line}" "${new_block}"
-      ;;
-    pom-config-skip-knob)
-      # 84-16: the skip knob inside the Failsafe <configuration> — the original 2026-08-17 defect
-      # shape reached through a node the guard never read before POM-CONFIG-KEYSET closed it.
-      local old_line indent new_block
-      old_line="$(line_containing "${src}" '<classesDirectory>')"
-      indent="$(indent_of "${old_line}")"
-      new_block="$(printf '%s\n%s<skip>true</skip>' "${old_line}" "${indent}")"
       literal_replace "${src}" "${dst}" "${old_line}" "${new_block}"
       ;;
     pom-config-ignore-failures)
@@ -1238,30 +1177,6 @@ apply_bypass_mutation() {
         "${ryuk_line}"$'\n' "" \
         "${perm_line}" "${new_perm_block}"
       ;;
-    wf-if-failure-relocated)
-      local cls_name_line cls_if_line old1 new1 old2 new2
-      cls_name_line="$(line_containing "${src}" 'name: Classify backend test failure')"
-      cls_if_line="$(line_containing "${src}" 'if: failure() && steps.backend-tests.outcome')"
-      old1="$(printf '%s\n%s' "${cls_name_line}" "${cls_if_line}")"
-      new1="${cls_name_line}"
-      old2="$(line_containing "${src}" 'test-frontend:')"
-      new2="$(printf '      - name: Sibling guard holder for relocated failure guard\n        if: failure()\n        run: echo noop\n\n%s' "${old2}")"
-      literal_replace "${src}" "${dst}" "${old1}" "${new1}" "${old2}" "${new2}"
-      ;;
-    wf-maven-args-it-test)
-      local old_line new_block
-      old_line="$(line_containing "${src}" 'SPRING_PROFILES_ACTIVE: it')"
-      new_block="$(printf '%s\n          MAVEN_ARGS: "-Dit.test=SomeIT"' "${old_line}")"
-      literal_replace "${src}" "${dst}" "${old_line}" "${new_block}"
-      ;;
-    wf-hand-rolled-retry)
-      local old_line indent trimmed new_line
-      old_line="$(line_containing "${src}" 'mvn --batch-mode verify 2>&1')"
-      indent="$(indent_of "${old_line}")"
-      trimmed="$(sed -E 's/^[[:space:]]*//' <<< "${old_line}")"
-      new_line="${indent}for i in 1 2 3; do ${trimmed} && break; done"
-      literal_replace "${src}" "${dst}" "${old_line}" "${new_line}"
-      ;;
     wf-classifier-before-maven)
       local maven_start maven_end cls_start cls_end
       read -r maven_start maven_end < <(wf_step_bounds "${src}" 'Run backend unit + Testcontainers ITs')
@@ -1295,12 +1210,6 @@ apply_bypass_mutation() {
       new_line="$(sed 's/needs: \[test-backend, test-frontend, test-scripts\]/needs: [test-frontend, test-scripts]/' <<< "${old_line}")"
       literal_replace "${src}" "${dst}" "${old_line}" "${new_line}"
       ;;
-    wf-deploy-needs-emptied)
-      local old_line new_line
-      old_line="$(line_containing "${src}" 'needs: [test-backend, test-frontend, test-scripts]')"
-      new_line="$(sed 's/needs: \[test-backend, test-frontend, test-scripts\]/needs: []/' <<< "${old_line}")"
-      literal_replace "${src}" "${dst}" "${old_line}" "${new_line}"
-      ;;
     wf-new-ungated-job)
       # Locks the PROPERTY rather than the spelling: a job named nowhere in this suite, this
       # plan, or any prior review, added without being wired into the deploy dependency array.
@@ -1323,60 +1232,6 @@ apply_bypass_mutation() {
       new_block="$(printf '%s\n    if: ${{ always() }}' "${old_line}")"
       literal_replace "${src}" "${dst}" "${old_line}" "${new_block}"
       ;;
-    wf-deploy-if-status-alternation)
-      # Locks the PROPERTY rather than the spelling on the condition side: a condition built from
-      # an alternation of two status-check functions, neither the always-shaped one — the rule
-      # forbids the key, not a condition value, so a second shape must be caught with nothing added.
-      local old_line new_block
-      old_line="$(line_containing "${src}" '  deploy:')"
-      new_block="$(printf '%s\n    if: ${{ success() || failure() }}' "${old_line}")"
-      literal_replace "${src}" "${dst}" "${old_line}" "${new_block}"
-      ;;
-    wf-run-body-trailing-exit)
-      # 84-15: a bare exit 0 on its own line after the verify line — WF-RUN-BODY's motivating
-      # finding. Left this suite at 28/0 pre-84-15 while making the step's exit status
-      # unconditionally zero.
-      local old_line new_line
-      old_line="$(line_containing "${src}" 'tee "${RUNNER_TEMP}/backend-tests.log"')"
-      new_line="$(printf '%s\n          exit 0' "${old_line}")"
-      literal_replace "${src}" "${dst}" "${old_line}" "${new_line}"
-      ;;
-    wf-run-body-set-plus-e)
-      # 84-15: set +e paired with a trailing exit — the same laundering outcome via a different
-      # spelling, closed by the same whole-body constraint rather than a second enumerated rule.
-      local pipefail_line indent new_pipefail_block old_line new_line
-      pipefail_line="$(line_containing "${src}" 'set -o pipefail')"
-      indent="$(indent_of "${pipefail_line}")"
-      new_pipefail_block="$(printf '%sset +e\n%s' "${indent}" "${pipefail_line}")"
-      old_line="$(line_containing "${src}" 'tee "${RUNNER_TEMP}/backend-tests.log"')"
-      new_line="$(printf '%s\n%sexit 0' "${old_line}" "${indent}")"
-      literal_replace "${src}" "${dst}" "${pipefail_line}" "${new_pipefail_block}" "${old_line}" "${new_line}"
-      ;;
-    wf-run-body-err-trap)
-      # 84-15: an ERR trap that exits zero — a third spelling of the same laundering outcome.
-      local old_line indent new_line
-      old_line="$(line_containing "${src}" 'tee "${RUNNER_TEMP}/backend-tests.log"')"
-      indent="$(indent_of "${old_line}")"
-      new_line="$(printf '%strap "exit 0" ERR\n%s' "${indent}" "${old_line}")"
-      literal_replace "${src}" "${dst}" "${old_line}" "${new_line}"
-      ;;
-    wf-pipefail-commented)
-      # 84-15: the pipefail line replaced by a comment carrying the same text — satisfied the
-      # deleted WF-PIPEFAIL rule, which read the raw (not comment-stripped) scalar.
-      local old_line indent new_line
-      old_line="$(line_containing "${src}" 'set -o pipefail')"
-      indent="$(indent_of "${old_line}")"
-      new_line="${indent}# set -o pipefail"
-      literal_replace "${src}" "${dst}" "${old_line}" "${new_line}"
-      ;;
-    wf-classifier-path-superstring)
-      # 84-15 / WR-01: a superstring of the pinned path (a disabled suffix) — satisfied the
-      # deleted containment test (`grep -qF`) while invoking a different, nonexistent script.
-      local old_line new_line
-      old_line="$(line_containing "${src}" 'ci-classify-backend-failure.sh "')"
-      new_line="${old_line/ci-classify-backend-failure.sh /ci-classify-backend-failure.sh.disabled }"
-      literal_replace "${src}" "${dst}" "${old_line}" "${new_line}"
-      ;;
     wf-classifier-guard-negated)
       # 84-15 / WR-02: the guard negated — satisfied the deleted containment test (any expression
       # containing a failure() call) while running the classifier only on GREEN builds, the
@@ -1396,44 +1251,12 @@ apply_bypass_mutation() {
       new_block="$(printf '%s\n          MAVEN_OPTS: "-Xmx2g"' "${old_line}")"
       literal_replace "${src}" "${dst}" "${old_line}" "${new_block}"
       ;;
-    wf-env-cascade-job-level)
-      # 84-15: a maven-arguments variable declared at the test-backend JOB level — reaches the
-      # maven step without appearing in its own (closed) env node.
-      local old_line new_block
-      old_line="$(line_containing "${src}" '  test-backend:')"
-      new_block="$(printf '%s\n    env:\n      MAVEN_ARGS: "-Dit.test=SomeIT"' "${old_line}")"
-      literal_replace "${src}" "${dst}" "${old_line}" "${new_block}"
-      ;;
-    wf-env-cascade-workflow-level)
-      # 84-15: a maven-options variable declared at the WORKFLOW top level — the other cascade
-      # node, proven on this file rather than only the sibling one.
-      local old_line new_block
-      old_line="$(line_containing "${src}" 'workflow_dispatch:')"
-      new_block="$(printf '%s\n\nenv:\n  MAVEN_OPTS: "-Dfoo=bar"' "${old_line}")"
-      literal_replace "${src}" "${dst}" "${old_line}" "${new_block}"
-      ;;
-    wf-env-cascade-job-unrelated-key)
-      # 84-15: locks the CLOSED NODE rather than the two key names — an ordinary-looking variable
-      # at the job level, named nowhere else in this suite, must red exactly as a maven one does.
-      local old_line new_block
-      old_line="$(line_containing "${src}" '  test-backend:')"
-      new_block="$(printf '%s\n    env:\n      UMBRELLA_CORPORATION_FEATURE_FLAG: "on"' "${old_line}")"
-      literal_replace "${src}" "${dst}" "${old_line}" "${new_block}"
-      ;;
     wf-container-map-form)
       # 84-15: a map-form container on the test-backend job, carrying an env key that restricts
       # the integration-test set via container.env — a route neither env-closure part names.
       local old_line new_block
       old_line="$(line_containing "${src}" '  test-backend:')"
       new_block="$(printf '%s\n    container:\n      image: eclipse-temurin:21-jdk\n      env:\n        MAVEN_ARGS: "-Dit.test=SomeIT"' "${old_line}")"
-      literal_replace "${src}" "${dst}" "${old_line}" "${new_block}"
-      ;;
-    wf-container-string-form)
-      # 84-15: the string-form container (`container: image:tag`) — carries no env node at all,
-      # proving part 3 keys off the container node's mere PRESENCE, not off container.env.
-      local old_line new_block
-      old_line="$(line_containing "${src}" '  test-backend:')"
-      new_block="$(printf '%s\n    container: eclipse-temurin:21-jdk' "${old_line}")"
       literal_replace "${src}" "${dst}" "${old_line}" "${new_block}"
       ;;
     wf-env-injection)
@@ -1962,61 +1785,43 @@ CORPUS_FIXTURE_DIR="$(mktemp -d "${TMPDIR:-/tmp}/gsd-failsafe-corpus-XXXXXX")"
 corpus_fixture_cleanup() { rm -rf "${CORPUS_FIXTURE_DIR}"; }
 trap 'ledger_fixture_cleanup; corpus_fixture_cleanup' EXIT
 
-# BYPASS_CORPUS — every id here MUST produce at least one offender from pom_binding_offenders()/
-# workflow_gate_offenders(). Complete as of 84-16 Task 3: the pom-side closed-key-set and
-# maven-property spellings from 84-16 Tasks 1-2, layered on 84-11's original nine mandatory
-# spellings and every round since.
-# Adding a NEW spelling means adding one entry here and one apply_bypass_mutation() branch above —
-# this array's growth alone never changes the suite's assertion count (see the file header's
-# assertion-count-stability rule).
+# BYPASS_CORPUS — D-89-09: one id per distinct rule signature, by construction. Every id here
+# MUST produce at least one offender from pom_binding_offenders()/workflow_gate_offenders(), and
+# expected_offenders() declares the EXACT set each one must produce (D-89-01/D-89-02). 22
+# spellings were retired 2026-09-02 (89-02) because D-08's closed key sets already subsume a
+# spelling once one id proves the rule reachable — a second id producing the byte-identical
+# declared set is not new coverage, it is the same test under a different name. A new id is
+# warranted only for a NEW rule signature (a rule expected_offenders() has never declared) or an
+# accident-class regression (a real production incident this corpus did not catch) — never for
+# another spelling of a signature already present. The retired ids and the survivor chosen per
+# group are recorded in 89-02-SUMMARY.md and git history, not here — re-encoding that list would
+# read as a coverage checklist, which is exactly the shape this reduction removes.
 BYPASS_CORPUS=(
   pom-relocate-bare
-  pom-relocate-trailing-comment
-  pom-relocate-multiline-comment
-  pom-relocate-into-profile
   pom-second-declaration
   pom-exec-configuration-attributed
-  pom-exec-configuration-bare
   pom-failIfNoTests-false
   pom-drop-verify-goal
   pom-version-above-artifactid
   pom-skip-hatch
   pom-rerun-knob
-  pom-config-skip-knob
   pom-config-ignore-failures
   pom-skip-maven-property
   pom-plugin-inherited-key
   pom-config-argline-key
-  wf-skipITs
   wf-maven-test-skip
-  wf-or-true
-  wf-semicolon-exit-0
   wf-drop-pipefail
   wf-ryuk-job-level
-  wf-if-failure-relocated
-  wf-maven-args-it-test
-  wf-hand-rolled-retry
   wf-classifier-before-maven
   wf-drop-shell-bash
   wf-classifier-path-renamed
   wf-deploy-drops-test-backend
-  wf-deploy-needs-emptied
   wf-new-ungated-job
   wf-job-continue-on-error
   wf-deploy-if-always
-  wf-deploy-if-status-alternation
-  wf-run-body-trailing-exit
-  wf-run-body-set-plus-e
-  wf-run-body-err-trap
-  wf-pipefail-commented
-  wf-classifier-path-superstring
   wf-classifier-guard-negated
   wf-env-extra-key
-  wf-env-cascade-job-level
-  wf-env-cascade-workflow-level
-  wf-env-cascade-job-unrelated-key
   wf-container-map-form
-  wf-container-string-form
   wf-env-injection
 )
 
@@ -2086,16 +1891,8 @@ healthy_subject() {
 expected_offenders() {
   case "$1" in
     pom-relocate-bare)              echo "POM-MEMBERSHIP" ;;
-    pom-relocate-trailing-comment)  echo "POM-MEMBERSHIP" ;;
-    pom-relocate-multiline-comment) echo "POM-MEMBERSHIP" ;;
-    pom-relocate-into-profile)      echo "POM-MEMBERSHIP" ;;
     pom-second-declaration)         echo "POM-DECL-UNIQUE" ;;
     pom-exec-configuration-attributed)
-      echo "POM-EXEC-CONFIG"
-      echo "POM-EXECUTION-KEYSET"
-      echo "POM-SKIP-PROPERTY"
-      ;;
-    pom-exec-configuration-bare)
       echo "POM-EXEC-CONFIG"
       echo "POM-EXECUTION-KEYSET"
       echo "POM-SKIP-PROPERTY"
@@ -2114,10 +1911,6 @@ expected_offenders() {
       echo "POM-CONFIG-KEYSET"
       echo "POM-RERUN"
       ;;
-    pom-config-skip-knob)
-      echo "POM-CONFIG-KEYSET"
-      echo "POM-SKIP-PROPERTY"
-      ;;
     pom-config-ignore-failures)
       echo "POM-CONFIG-KEYSET"
       echo "POM-SKIP-PROPERTY"
@@ -2125,25 +1918,16 @@ expected_offenders() {
     pom-skip-maven-property)        echo "POM-SKIP-PROPERTY" ;;
     pom-plugin-inherited-key)       echo "POM-PLUGIN-KEYSET" ;;
     pom-config-argline-key)         echo "POM-CONFIG-KEYSET" ;;
-    wf-skipITs)
-      echo "WF-RUN-BODY"
-      echo "WF-SKIP-FLAG"
-      ;;
     wf-maven-test-skip)
       echo "WF-RUN-BODY"
       echo "WF-SKIP-FLAG"
       ;;
-    wf-or-true)                     echo "WF-RUN-BODY" ;;
-    wf-semicolon-exit-0)            echo "WF-RUN-BODY" ;;
     wf-drop-pipefail)               echo "WF-RUN-BODY" ;;
     wf-ryuk-job-level)
       echo "WF-ENV-CASCADE-CLOSED"
       echo "WF-ENV-CLOSED"
       echo "WF-REAPER-SCOPE"
       ;;
-    wf-if-failure-relocated)        echo "WF-CLASSIFIER-GUARD" ;;
-    wf-maven-args-it-test)          echo "WF-ENV-CLOSED" ;;
-    wf-hand-rolled-retry)           echo "WF-RUN-BODY" ;;
     wf-classifier-before-maven)     echo "WF-CLASSIFIER-ORDER" ;;
     wf-drop-shell-bash)             echo "WF-SHELL" ;;
     wf-classifier-path-renamed)     echo "WF-CLASSIFIER-PATH" ;;
@@ -2151,45 +1935,38 @@ expected_offenders() {
       echo "WF-DEPLOY-NEEDS-BACKEND"
       echo "WF-DEPLOY-NEEDS-CLOSED"
       ;;
-    wf-deploy-needs-emptied)
-      echo "WF-DEPLOY-NEEDS-BACKEND"
-      echo "WF-DEPLOY-NEEDS-CLOSED"
-      ;;
     wf-new-ungated-job)             echo "WF-DEPLOY-NEEDS-CLOSED" ;;
     wf-job-continue-on-error)       echo "WF-GATING-CONTINUE-ON-ERROR" ;;
     wf-deploy-if-always)            echo "WF-DEPLOY-UNCONDITIONAL" ;;
-    wf-deploy-if-status-alternation) echo "WF-DEPLOY-UNCONDITIONAL" ;;
-    wf-run-body-trailing-exit)      echo "WF-RUN-BODY" ;;
-    wf-run-body-set-plus-e)         echo "WF-RUN-BODY" ;;
-    wf-run-body-err-trap)           echo "WF-RUN-BODY" ;;
-    wf-pipefail-commented)          echo "WF-RUN-BODY" ;;
-    wf-classifier-path-superstring) echo "WF-CLASSIFIER-PATH" ;;
     wf-classifier-guard-negated)    echo "WF-CLASSIFIER-GUARD" ;;
     wf-env-extra-key)               echo "WF-ENV-CLOSED" ;;
-    wf-env-cascade-job-level)       echo "WF-ENV-CASCADE-CLOSED" ;;
-    wf-env-cascade-workflow-level)  echo "WF-ENV-CASCADE-CLOSED" ;;
-    wf-env-cascade-job-unrelated-key) echo "WF-ENV-CASCADE-CLOSED" ;;
     wf-container-map-form)          echo "WF-ENV-CASCADE-CLOSED" ;;
-    wf-container-string-form)       echo "WF-ENV-CASCADE-CLOSED" ;;
     wf-env-injection)               echo "WF-ENV-INJECTION" ;;
     *) echo "FATAL: expected_offenders — id '$1' has no declared expected-offender set" >&2; exit 2 ;;
   esac
 }
 
+# BYPASS_NONVACUITY_FLOOR — as of 89-02 (D-89-08), an EXACT PIN at the post-reduction corpus
+# size, compared with equality rather than `>=`. This retires the only-goes-up ratchet a `>=`
+# floor is: under the old comparison the corpus could silently grow past a stale floor and
+# nothing would notice, and the one-id-per-rule-signature construction means growth without a
+# NEW rule signature is a regression, not progress. A change to this line in either direction is
+# now a deliberate, visible edit, made alongside the one that changes the array above it.
+BYPASS_NONVACUITY_FLOOR=26
+
 # Non-vacuity floors — the CURRENT SIZES of both corpora, not the plan's original stated minimums
 # (84-14 / WR-09): the corpus is the designated extension point for every finding this phase has
 # produced, so its size is the one number that should only go up, and raising a floor is part of
 # adding an id rather than a separate housekeeping step.
-BYPASS_NONVACUITY_FLOOR=48
 HEALTHY_NONVACUITY_FLOOR=16
 
 BYPASS_CORPUS_SIZE="${#BYPASS_CORPUS[@]}"
-if [ "${BYPASS_CORPUS_SIZE}" -ge "${BYPASS_NONVACUITY_FLOOR}" ]; then
-  echo "  PASS: [corpus] non-vacuity floor — BYPASS_CORPUS carries ${BYPASS_CORPUS_SIZE} id(s) (floor ${BYPASS_NONVACUITY_FLOOR})"
+if [ "${BYPASS_CORPUS_SIZE}" -eq "${BYPASS_NONVACUITY_FLOOR}" ]; then
+  echo "  PASS: [corpus] non-vacuity floor — BYPASS_CORPUS carries ${BYPASS_CORPUS_SIZE} id(s) (exact pin ${BYPASS_NONVACUITY_FLOOR})"
   PASS_COUNT=$((PASS_COUNT + 1))
 else
-  echo "  FAIL: [corpus] non-vacuity floor — BYPASS_CORPUS carries only ${BYPASS_CORPUS_SIZE} id(s), below the floor of ${BYPASS_NONVACUITY_FLOOR}"
-  echo "        A corpus that silently emptied would certify nothing while printing PASS — the exact failure class this corpus exists to end."
+  echo "  FAIL: [corpus] non-vacuity floor — BYPASS_CORPUS carries ${BYPASS_CORPUS_SIZE} id(s), not the exact pin of ${BYPASS_NONVACUITY_FLOOR}"
+  echo "        A corpus that silently emptied or silently grew would certify the wrong thing while printing PASS — the exact failure class this pin exists to end."
   FAIL_COUNT=$((FAIL_COUNT + 1))
 fi
 

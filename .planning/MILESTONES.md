@@ -65,9 +65,11 @@ record and close):
 - **R-86-01-b / R-86-01-c** — percent-encoded key coverage is one asserted entry (`%68ost=`), not
   a sub-matrix; the abort message carries no terminal escape bytes by construction (it interpolates
   only the matched canonical keyword) but this is unasserted by choice.
-- **`scripts/__tests__/` sits at its 6,027-line hard ceiling**, of which `failsafe-binding.test.sh`
-  alone is 2,266 against a 4,451-line backend. The +8-line exceedance on 2026-08-30 was a
-  deliberate, operator-approved one-off closing R-86-01-a. Treat 6,027 as the ceiling, not licence.
+- **`scripts/__tests__/` sat at a 6,027-line hard ceiling at v4.3 close**, of which
+  `failsafe-binding.test.sh` alone was 2,266 against a 4,451-line backend. That global ceiling was
+  superseded by Phase 89's per-suite proportionality rule (D-89-11) — see CLAUDE.md calibration
+  rule 3, which names `failsafe-binding.test.sh` directly rather than comparing it to any shared
+  budget.
 
 ### Process Outcomes
 

@@ -88,10 +88,10 @@ promoted from PROJECT.md, and one Phase 80 residual. Same posture as v4.1 and v4
   `verify_own_assertion_count`. The central `[D-14]` re-run loop is deleted; the property is now
   composed per suite. Proven adversarially in 85-05, not just observed.
 
-- **`scripts/__tests__/` sits at its 6,027-line hard ceiling** against a 4,451-line backend, of
-  which `failsafe-binding.test.sh` alone is 2,266. Prefer deleting a rule to adding one. The +8-line
-  exceedance on 2026-08-30 was a deliberate, operator-approved one-off closing R-86-01-a — treat
-  6,027 as the ceiling, not licence for the next exceedance.
+- **`scripts/__tests__/` proportionality is per-suite, not a shared ceiling (Phase 89, D-89-11).**
+  CLAUDE.md calibration rule 3 carries no repository-wide number; `failsafe-binding.test.sh` is
+  named there as the one plainly disproportionate suite (2,134 lines, re-derive with `wc -l` before
+  trusting any figure), not brought under a threshold.
 
 - **Deploy-path duplication is closed (v4.3, Phase 86).** `scripts/deploy-cloudrun.sh` now runs the
   same `ci-verify-backend-origin.sh` fail-closed gate CI runs, unconditionally, immediately before

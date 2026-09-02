@@ -32,22 +32,22 @@ gate*. That is not a threat model for this project — it treats the repo owner 
    a motivated reviewer can always find one more spelling, so "the last review found something" is
    never a stopping condition. After the first gap-closure round, remaining findings are recorded as
    NAMED RESIDUALS and the phase closes. A second round needs a specific reason the user approves.
-3. **Proportionality ceiling — a guard may not outgrow what it guards.** Compare with `wc -l` before
-   extending a test file. `scripts/__tests__/` is 6,027 lines against a 4,451-line backend, and
-   `failsafe-binding.test.sh` alone is 2,264 lines guarding a plugin binding and a `needs:` array.
-   Both are already past this ceiling and must not grow; prefer deleting a rule to adding one.
-   **The 6,019 → 6,027 exceedance (2026-08-30) was a deliberate, operator-approved one-off**, taken
-   during `/gsd-validate-phase 86` to close named residual R-86-01-a: the Phase 86 hoist that makes
-   both prod importers validate a connection URL *before* opening a connection had no durable
-   assertion, so a refactor could silently undo it. The +8 lines buy two `assert_eq`s in
-   `confirm-target.test.sh` (141 → 143 assertions) that run against the real
-   `scripts/db-import-{railway,cloudsql}.sh`, comment-excluded. The two alternatives — leaving it a
-   named residual, and funding it by deleting rules from `failsafe-binding.test.sh` — were both put
-   to the operator and declined. Treat 6,027 as the new hard ceiling, not as licence for the next
-   exceedance. **A second exceedance (6,027 -> 6,043, Phase 88, 2026-09-01) is also deliberate and
-   operator-approved:** Phase 88's yq-portability capability probe added +16 lines with no funding
-   deletion taken (D-88-09); this global per-repo ceiling is itself superseded by Phase 89's
-   per-file proportionality rule under TEST-18 (D-88-10), which picks up this thread next.
+3. **Proportionality ceiling — a guard may not outgrow what it guards.** Compare with `wc -l`
+   against the specific thing a file guards, never a shared repository-wide budget. A single global
+   line ceiling over `scripts/__tests__/` used to serve this rule and coupled suites that guard
+   nothing in common: closing a real safety residual in `confirm-target.test.sh` once had "delete
+   rules from `failsafe-binding.test.sh`" as its only funding alternative, purely because both
+   suites shared one number. The metric's shape was the defect, so the fix is per-suite: name what a
+   file guards and justify its extension against that subject's size. **No number** — a figure set
+   today would be reverse-engineered exactly like the retired ceiling, exempting on day one the file
+   most needing discipline: any ratio loose enough for `confirm-target.test.sh` reds
+   `failsafe-binding.test.sh` immediately. **`failsafe-binding.test.sh` is named here as the one
+   plainly disproportionate suite** (re-derive with `wc -l`, don't trust a figure: 2,134 lines
+   guarding one `pom.xml` + two CI workflow files) — roughly half is a test *of* the guard (mutation
+   appliers, fixture helpers, corpus drivers) rather than the verdict logic that decides pass/fail
+   (`pom_binding_offenders`, `workflow_gate_offenders`, `ledger_offenders`). Not under a threshold
+   this phase — those functions ARE the guard; trimming them to satisfy a metric is the failure this
+   milestone avoids. Paydown direction: the corpus machinery, not the verdict functions.
 4. **Threat registers scale to the app.** 110 STRIDE entries for a youth-soccer roster app is theatre.
    Where a phase takes no untrusted external input, a short register of realistic failure modes is
    sufficient — say so explicitly rather than enumerating for completeness.
@@ -87,18 +87,17 @@ down rather than executing it as scoped.
   job's `needs:` array must equal the set of all other jobs and carry no `if:`; the maven step's
   `run:` body, its env, and the two cascading env nodes are pinned whole; the Failsafe `<plugin>`,
   `<configuration>` and `<execution>` nodes are closed key sets.
-  - **`BYPASS_CORPUS` (48 ids) / `HEALTHY_CORPUS` (16 ids) is the durable guarantee and the
-    designated extension point.** Each id mutates a copy of the live pom/workflow into a `mktemp`
-    fixture (never committed) and runs it through the SAME shipped verdict functions the live check
-    calls. Every bypass id must produce an offender; every healthy id must produce none; an inert
-    mutation (fixture byte-identical to its source) is its own named failure.
-    **When a new way to silently un-gate the ITs is found, add one `BYPASS_CORPUS` entry plus one
-    `apply_bypass_mutation()` case — never a new grep pattern, and never another review round.**
-  - **Do not trust the `[self] D-08` assertion as proof the technique class is closed.** It only
-    counts text-matching utilities used against four literal braced variable spellings; five of eight
-    tested reintroduction spellings pass it unnoticed. The corpus is the guarantee, not this check.
-    Three call sites (`line_containing()`, `pom_failsafe_bounds()`, `wf_step_bounds()`) text-match the
-    live files by design — they derive fixtures and never decide a verdict.
+  - **`BYPASS_CORPUS` / `HEALTHY_CORPUS` is the durable guarantee and the designated extension point.**
+    Each id mutates a copy of the live pom/workflow into a `mktemp` fixture (never committed) and runs
+    it through the SAME shipped verdict functions the live check calls, and (D-89-01) declares the
+    exact offender-code set that mutation must produce, asserted as exact-set equality (never `>= 1`).
+    As of D-89-06 the corpus is one id per distinct rule signature by construction — a spelling
+    reaching a rule an existing id already reaches is the same test. **A new id is warranted only for
+    a new rule signature or an accident-class regression — never another spelling, never a new grep
+    pattern.** This exact-set corpus is now the sole durable guarantee; the separate self-discipline
+    check once here was deleted (D-89-19) as name-shaped, not property-shaped (five of eight tested
+    reintroduction spellings passed it unnoticed). `line_containing()`, `pom_failsafe_bounds()`,
+    `wf_step_bounds()` still text-match by design — they derive fixtures, never decide a verdict.
   - **Prerequisites are RED on absence, never skipped.** A capability-probed mikefarah `yq`
     (`brew install yq`) decides every structural verdict and is verified explicitly at the top of
     `test-scripts` in both workflows.

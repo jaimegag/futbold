@@ -162,7 +162,7 @@ check recorded in the phase's VERIFICATION.md**, using a `mktemp` copy, never co
 drafted as a permanent negative-control test and demoted: a durable test *of* the per-id assertion
 is a checker for the checker (CLAUDE.md calibration rule 5), and this milestone shrinks guards
 rather than growing them. The one-off check buys the same confidence at zero durable line cost.
-**Plans**: 2/3 plans executed
+**Plans**: 3/3 plans executed
 
 Plans:
 **Wave 1**
@@ -175,7 +175,7 @@ Plans:
 
 **Wave 3** *(blocked on Wave 2 completion)*
 
-- [ ] 89-03-PLAN.md — Rewrite CLAUDE.md calibration rule 3 as per-suite proportionality with no number, sweep the TEST-08-guard section and the live planning docs, and close TEST-19 by reconciling NR-87-01 with both counts re-derived (wave 3)
+- [x] 89-03-PLAN.md — Rewrite CLAUDE.md calibration rule 3 as per-suite proportionality with no number, sweep the TEST-08-guard section and the live planning docs, and close TEST-19 by reconciling NR-87-01 with both counts re-derived (wave 3)
 
 ### Phase 90: Stats Page Product Pass
 
@@ -233,7 +233,7 @@ CLAUDE.md/complete-milestone guidance only)
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 88 — Guard Portability — yq v5 Escape Hatch | 2/2 | Complete    | 2026-09-01 |
-| 89 — Guard Right-Sizing — Corpus Precision & Proportionality | 2/3 | In Progress|  |
+| 89 — Guard Right-Sizing — Corpus Precision & Proportionality | 3/3 | In Progress|  |
 | 90 — Stats Page Product Pass | 0/TBD | Not started | - |
 | 91 — Planning Hygiene — Archive Policy & Execution | 0/TBD | Not started | - |
 

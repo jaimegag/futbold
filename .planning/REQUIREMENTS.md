@@ -48,7 +48,7 @@ corpus may not grow except for an accident-class regression.
 - [x] **TEST-17**: The redundant corpus ids are retired with no rule-signature coverage lost, the
       reduction proven by TEST-16's per-id assertion rather than argued from the measurement.
       **Strictly after TEST-16** — this ordering is the requirement, not an implementation note.
-- [ ] **TEST-18**: Guard proportionality is enforced per suite rather than as one global line
+- [x] **TEST-18**: Guard proportionality is enforced per suite rather than as one global line
       number that couples unrelated suites, so a needed production-safety assertion can never again
       be funded only by deleting rules from an unrelated guard.
 - [x] **TEST-19**: NR-87-01 is closed — `ImportHistoryTable.test.tsx` is smaller than the 54-line
@@ -115,7 +115,7 @@ Filled 2026-09-01 during roadmap creation — see ROADMAP.md for phase detail.
 | TEST-15 | Phase 88 | Complete |
 | TEST-16 | Phase 89 | Complete |
 | TEST-17 | Phase 89 | Complete |
-| TEST-18 | Phase 89 | Pending |
+| TEST-18 | Phase 89 | Complete |
 | TEST-19 | Phase 89 | Complete |
 | DOC-14 | Phase 91 | Pending |
 | DOC-15 | Phase 91 | Pending |

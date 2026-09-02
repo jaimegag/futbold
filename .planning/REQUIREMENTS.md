@@ -51,7 +51,7 @@ corpus may not grow except for an accident-class regression.
 - [ ] **TEST-18**: Guard proportionality is enforced per suite rather than as one global line
       number that couples unrelated suites, so a needed production-safety assertion can never again
       be funded only by deleting rules from an unrelated guard.
-- [ ] **TEST-19**: NR-87-01 is closed — `ImportHistoryTable.test.tsx` is smaller than the 54-line
+- [x] **TEST-19**: NR-87-01 is closed — `ImportHistoryTable.test.tsx` is smaller than the 54-line
       component it guards, satisfying `87-02-PLAN.md`'s own must_have.
 
 ### Planning Hygiene — Archive What's Finished
@@ -116,7 +116,7 @@ Filled 2026-09-01 during roadmap creation — see ROADMAP.md for phase detail.
 | TEST-16 | Phase 89 | Complete |
 | TEST-17 | Phase 89 | Complete |
 | TEST-18 | Phase 89 | Pending |
-| TEST-19 | Phase 89 | Pending |
+| TEST-19 | Phase 89 | Complete |
 | DOC-14 | Phase 91 | Pending |
 | DOC-15 | Phase 91 | Pending |
 | DOC-16 | Phase 91 | Pending |
@@ -132,6 +132,11 @@ Filled 2026-09-01 during roadmap creation — see ROADMAP.md for phase detail.
 > the `revert-phase` gate and fails silently in both directions, leaving the row unmovable by
 > tooling. Put nuance in a footnote here, never in the cell, and never add a fourth column —
 > `markdown-table.cjs` matches this header exactly.
+>
+> **TEST-19 nuance:** the underlying behavior was already satisfied before this phase started —
+> `ImportHistoryTable.test.tsx` was brought to 53 lines against its 54-line component by Phase 87's
+> own 87-02 fix (`87-SECURITY.md`, NR-87-01, closed 2026-08-31, operator-approved). Phase 89
+> reconciled the planning-document record to match, rather than changing behavior.
 
 ---
 *Requirements defined: 2026-09-01*

@@ -53,8 +53,6 @@ promoted from PROJECT.md, and one Phase 80 residual. Same posture as v4.1 and v4
 - **Two pending todos, both `do_at: v4.4`** (acknowledged at close, see the disclosure table below):
   the `scripts/__tests__` line cap being the wrong control, and archiving all finished artifacts
   under `milestones/`. Both carry explicit sequencing constraints — read them before acting.
-- **NR-87-01** (open, operator call) — `ImportHistoryTable.test.tsx` is 70 lines guarding a 54-line
-  component. Closing it means dropping one of the four tests `87-02-PLAN.md` pinned.
 - **Documentation drift from Phase 87's CR-01** — the archived `87-01-PLAN.md` and the archived
   ROADMAP's Wave-1 line still describe the superseded pre-CR-01 badge mechanism. Recorded, not
   silently rewritten; the shipped code and test use the opposite polarity.

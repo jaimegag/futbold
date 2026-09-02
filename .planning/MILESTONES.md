@@ -42,10 +42,10 @@ and line-count checkers this project has explicitly declined), 3 without a VALID
 Named residuals, open by design under calibration rule 2 (one gap-closure round per phase, then
 record and close):
 
-- **NR-87-01** (open, operator call) — `ImportHistoryTable.test.tsx` is 70 lines guarding a
-  54-line component, breaching both `87-02-PLAN.md`'s `smaller than the component it guards`
-  must_have and CLAUDE.md calibration rule 3. Closing it means dropping one of the four tests the
-  plan pinned.
+- **NR-87-01 — CLOSED 2026-08-31, operator-approved.** `ImportHistoryTable.test.tsx` was 70 lines
+  guarding a 54-line component at v4.3 close, breaching `87-02-PLAN.md`'s `smaller than the
+  component it guards` must_have; closed the same day by merging two class-constant cases with no
+  assertion dropped (`87-SECURITY.md`). Reconciled in Phase 89 (TEST-19): re-derived at 53 lines.
 - **Documentation drift from Phase 87's CR-01** — `87-01-PLAN.md`'s must_haves and prose, and the
   archived ROADMAP's Wave-1 plan line, still describe the superseded pre-CR-01 badge mechanism
   (`max-w-` + `text-ellipsis` directly on the Badge, truncating element asserted to *be* the

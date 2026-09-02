@@ -5,16 +5,16 @@ milestone_name: Stats Product Pass & Guard Right-Sizing
 current_phase: 89
 current_phase_name: Guard Right-Sizing — Corpus Precision & Proportionality
 status: executing
-stopped_at: Phase 89 context gathered
-last_updated: "2026-09-02T20:15:15.648Z"
-last_activity: 2026-09-01
-last_activity_desc: Phase 88 complete, transitioned to Phase 89
-state_head: 6eda03231e7f5a624fe3197ade92146fe700be7c
+stopped_at: Completed 89-01-PLAN.md
+last_updated: "2026-09-02T22:41:19.618Z"
+last_activity: 2026-09-02
+last_activity_desc: Phase 89 execution started
+state_head: f6e72f974eeff0c844ddde6bf583fa2048be88f9
 progress:
   total_phases: 4
   completed_phases: 1
   total_plans: 5
-  completed_plans: 2
+  completed_plans: 3
   percent: 25
 ---
 
@@ -25,16 +25,16 @@ progress:
 See: .planning/PROJECT.md (updated 2026-08-31 after v4.3 milestone close)
 
 **Core value:** A manager can run their entire team — roster to results — in one place, with stats flowing in automatically from SubTime CSV exports and available to players without extra work.
-**Current focus:** Phase 88 — Guard Portability — yq v5 Escape Hatch
+**Current focus:** Phase 89 — Guard Right-Sizing — Corpus Precision & Proportionality
 
 ---
 
 ## Current Position
 
-Phase: 89 (Guard Right-Sizing — Corpus Precision & Proportionality) — READY TO EXECUTE
-Plan: Not started
+Phase: 89 (Guard Right-Sizing — Corpus Precision & Proportionality) — EXECUTING
+Plan: 2 of 3
 Status: Ready to execute
-Last activity: 2026-09-01 — Phase 88 complete, transitioned to Phase 89
+Last activity: 2026-09-02 — Phase 89 execution started
 
 ## Milestone History — v4.3 (closed 2026-08-31)
 
@@ -138,9 +138,9 @@ promoted from PROJECT.md, and one Phase 80 residual. Same posture as v4.1 and v4
 
 ## Session Continuity
 
-Last session: 2026-09-02T19:22:52.725Z
-Stopped at: Phase 89 context gathered
-Resume file: .planning/phases/89-guard-right-sizing-corpus-precision-proportionality/89-CONTEXT.md
+Last session: 2026-09-02T22:41:19.435Z
+Stopped at: Completed 89-01-PLAN.md
+Resume file: None
 
 ## Operator Next Steps
 
@@ -200,6 +200,7 @@ Resume file: .planning/phases/89-guard-right-sizing-corpus-precision-proportiona
 | Phase 87 P02 | ~20min | 3 tasks | 6 files |
 | Phase 88 P01 | 25min | 2 tasks | 2 files |
 | Phase 88 P02 | ~20min | 3 tasks | 6 files |
+| Phase 89 P01 | 27min | 3 tasks | 2 files |
 
 ## Decisions
 
@@ -266,6 +267,7 @@ Resume file: .planning/phases/89-guard-right-sizing-corpus-precision-proportiona
 - [Phase 88]: Kept the mikefarah-identity grep byte-unchanged, replaced only the version-substring operand with a capability probe over three constructs (xml-to-json attribute parse, recursive map-node select, yq -e exit-code semantics) per D-88-01/D-88-02
 - [Phase 88]: Accepted a +16-line total-repo exceedance of CLAUDE.md's 6,027-line ceiling (now 6,043, under the D-88-09 +18 budget) with no funding deletion from any guard suite; R-88-01 (probe's own load-bearingness against a lying parser) recorded as an open named residual per operator decline
 - [Phase 88]: 88-02: swept all six doc surfaces (CLAUDE.md, README.md, both CI workflows, STATE.md, pending todo) that 88-01's capability-probe widening falsified; reworded (not retired) the WR-10 residual clause as R-88-01, and removed CLAUDE.md limitation item 4 and the STATE.md gap entry outright rather than leaving rewritten stubs
+- [Phase 89]: 89-01: expected_offenders() measured (never predicted) the 48-id-to-offender mapping in a mktemp sandbox; 48 ids -> 26 distinct rule signatures, matching the origin todo exactly and reconciling its 17-ids/3-rules sub-claim as the three largest clusters, not a disagreement
 
 ## Deferred Items — Acknowledged at Milestone Close
 

@@ -42,7 +42,7 @@ corpus may not grow except for an accident-class regression.
       hard-pins `version v4.` with no escape hatch, so a `brew upgrade` or a runner-image refresh
       cannot turn `failsafe-binding.test.sh` into `exit 1` in every environment and block both
       deploy workflows before a single assertion runs. **Sequenced first.**
-- [ ] **TEST-16**: Each bypass-corpus id declares the specific rule it must trip, and the driver
+- [x] **TEST-16**: Each bypass-corpus id declares the specific rule it must trip, and the driver
       asserts that rule fired — replacing `offenders >= 1`, under which an id can pass by tripping
       an unrelated rule while the rule it targets has a hole.
 - [ ] **TEST-17**: The redundant corpus ids are retired with no rule-signature coverage lost, the
@@ -113,7 +113,7 @@ Filled 2026-09-01 during roadmap creation — see ROADMAP.md for phase detail.
 | STAT-13 | Phase 90 | Pending |
 | STAT-14 | Phase 90 | Pending |
 | TEST-15 | Phase 88 | Complete |
-| TEST-16 | Phase 89 | Pending |
+| TEST-16 | Phase 89 | Complete |
 | TEST-17 | Phase 89 | Pending |
 | TEST-18 | Phase 89 | Pending |
 | TEST-19 | Phase 89 | Pending |

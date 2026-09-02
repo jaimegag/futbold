@@ -162,7 +162,20 @@ check recorded in the phase's VERIFICATION.md**, using a `mktemp` copy, never co
 drafted as a permanent negative-control test and demoted: a durable test *of* the per-id assertion
 is a checker for the checker (CLAUDE.md calibration rule 5), and this milestone shrinks guards
 rather than growing them. The one-off check buys the same confidence at zero durable line cost.
-**Plans**: TBD
+**Plans**: 3 plans
+
+Plans:
+**Wave 1**
+
+- [ ] 89-01-PLAN.md — Per-id exact-set assertion for all 48 bypass ids (`expected_offenders()` plus a rewritten driver comparison), the folded Phase 88 WR-01 probe-stderr fix, and the operator-mandated one-off negative control recorded in `89-VERIFICATION.md`. Retires nothing (wave 1)
+
+**Wave 2** *(blocked on Wave 1 — TEST-17 may not precede TEST-16)*
+
+- [ ] 89-02-PLAN.md — Retire the measured duplicate corpus ids, convert the non-vacuity floor from a ratchet into an exact pin, and take the funding deletion: the D-08 self-discipline block, with `scripts/__tests__/README.md`'s pinned figure moved in the same commit (wave 2)
+
+**Wave 3** *(blocked on Wave 2 completion)*
+
+- [ ] 89-03-PLAN.md — Rewrite CLAUDE.md calibration rule 3 as per-suite proportionality with no number, sweep the TEST-08-guard section and the live planning docs, and close TEST-19 by reconciling NR-87-01 with both counts re-derived (wave 3)
 
 ### Phase 90: Stats Page Product Pass
 

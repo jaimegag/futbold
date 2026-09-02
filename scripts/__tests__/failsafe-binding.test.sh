@@ -86,10 +86,25 @@ require_parser() {
   probe_false=0; yq -e 'contains(["z"])' <<< '["x","y"]' >/dev/null 2>&1 || probe_false=$?
   if [ "${probe_xml}" != '"1"' ] || [ "${probe_map}" != "1" ] \
      || [ "${probe_true}" != "0" ] || [ "${probe_false}" = "0" ]; then
+    # WR-01 (88-REVIEW.md), corrected per D-89-17/D-89-18 — the review's own suggested patch
+    # carries two defects, neither reintroduced here:
+    #   1. Captures live INSIDE this failure branch, never before the `if` — this branch always
+    #      ends in `exit 1`, so re-running both probes here (rather than unconditionally above)
+    #      costs nothing on the passing path, which runs in `test-scripts` on every CI push.
+    #   2. Each capture is printed UNCONDITIONALLY with a `${var:-<none>}` default, never behind a
+    #      `[ -n "${var}" ] && echo ...` compound — under this suite's `set -euo pipefail` (line 2),
+    #      an empty capture would make that compound return non-zero and kill the script BEFORE the
+    #      "Pin a known-good mikefarah build" recovery hint prints, degrading the very message this
+    #      fix exists to improve.
+    local probe_xml_err probe_map_err
+    probe_xml_err="$(yq -p=xml -o=json -I=0 '.r.a."+@id"' <<< '<r><a id="1">x</a></r>' 2>&1 1>/dev/null || true)"
+    probe_map_err="$(yq -o=json -I=0 '[.. | select(type == "!!map") | select(has("k"))] | length' <<< $'a:\n  k: 1\nb:\n  z: 2' 2>&1 1>/dev/null || true)"
     echo "FATAL: the 'yq' on PATH cannot do what this suite needs (capability probe failed)." >&2
     echo "  version banner: ${version_banner}" >&2
     echo "  probe results — xml-attr: ${probe_xml:-<empty>} (want \"1\"), map-count: ${probe_map:-<empty>} (want 1)," >&2
     echo "  -e true/false exit: ${probe_true}/${probe_false} (want 0/non-zero)." >&2
+    echo "  xml probe stderr: ${probe_xml_err:-<none>}" >&2
+    echo "  map probe stderr: ${probe_map_err:-<none>}" >&2
     echo "  Pin a known-good mikefarah build: brew install yq   (macOS) — preinstalled on ubuntu-latest." >&2
     exit 1
   fi

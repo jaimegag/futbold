@@ -162,7 +162,7 @@ check recorded in the phase's VERIFICATION.md**, using a `mktemp` copy, never co
 drafted as a permanent negative-control test and demoted: a durable test *of* the per-id assertion
 is a checker for the checker (CLAUDE.md calibration rule 5), and this milestone shrinks guards
 rather than growing them. The one-off check buys the same confidence at zero durable line cost.
-**Plans**: 1/3 plans executed
+**Plans**: 2/3 plans executed
 
 Plans:
 **Wave 1**
@@ -171,7 +171,7 @@ Plans:
 
 **Wave 2** *(blocked on Wave 1 — TEST-17 may not precede TEST-16)*
 
-- [ ] 89-02-PLAN.md — Retire the measured duplicate corpus ids, convert the non-vacuity floor from a ratchet into an exact pin, and take the funding deletion: the D-08 self-discipline block, with `scripts/__tests__/README.md`'s pinned figure moved in the same commit (wave 2)
+- [x] 89-02-PLAN.md — Retire the measured duplicate corpus ids, convert the non-vacuity floor from a ratchet into an exact pin, and take the funding deletion: the D-08 self-discipline block, with `scripts/__tests__/README.md`'s pinned figure moved in the same commit (wave 2)
 
 **Wave 3** *(blocked on Wave 2 completion)*
 
@@ -233,7 +233,7 @@ CLAUDE.md/complete-milestone guidance only)
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 88 — Guard Portability — yq v5 Escape Hatch | 2/2 | Complete    | 2026-09-01 |
-| 89 — Guard Right-Sizing — Corpus Precision & Proportionality | 1/3 | In Progress|  |
+| 89 — Guard Right-Sizing — Corpus Precision & Proportionality | 2/3 | In Progress|  |
 | 90 — Stats Page Product Pass | 0/TBD | Not started | - |
 | 91 — Planning Hygiene — Archive Policy & Execution | 0/TBD | Not started | - |
 

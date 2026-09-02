@@ -5,16 +5,16 @@ milestone_name: Stats Product Pass & Guard Right-Sizing
 current_phase: 89
 current_phase_name: Guard Right-Sizing — Corpus Precision & Proportionality
 status: executing
-stopped_at: Completed 89-01-PLAN.md
-last_updated: "2026-09-02T22:41:19.618Z"
+stopped_at: Completed 89-02-PLAN.md
+last_updated: "2026-09-02T23:36:47.635Z"
 last_activity: 2026-09-02
 last_activity_desc: Phase 89 execution started
-state_head: f6e72f974eeff0c844ddde6bf583fa2048be88f9
+state_head: 9e6ba566b326b3ad535aa0f59df9a158e942f257
 progress:
   total_phases: 4
   completed_phases: 1
   total_plans: 5
-  completed_plans: 3
+  completed_plans: 4
   percent: 25
 ---
 
@@ -32,7 +32,7 @@ See: .planning/PROJECT.md (updated 2026-08-31 after v4.3 milestone close)
 ## Current Position
 
 Phase: 89 (Guard Right-Sizing — Corpus Precision & Proportionality) — EXECUTING
-Plan: 2 of 3
+Plan: 3 of 3
 Status: Ready to execute
 Last activity: 2026-09-02 — Phase 89 execution started
 
@@ -138,8 +138,8 @@ promoted from PROJECT.md, and one Phase 80 residual. Same posture as v4.1 and v4
 
 ## Session Continuity
 
-Last session: 2026-09-02T22:41:19.435Z
-Stopped at: Completed 89-01-PLAN.md
+Last session: 2026-09-02T23:36:47.455Z
+Stopped at: Completed 89-02-PLAN.md
 Resume file: None
 
 ## Operator Next Steps
@@ -201,6 +201,7 @@ Resume file: None
 | Phase 88 P01 | 25min | 2 tasks | 2 files |
 | Phase 88 P02 | ~20min | 3 tasks | 6 files |
 | Phase 89 P01 | 27min | 3 tasks | 2 files |
+| Phase 89 P02 | 35min | 2 tasks | 2 files |
 
 ## Decisions
 
@@ -268,6 +269,7 @@ Resume file: None
 - [Phase 88]: Accepted a +16-line total-repo exceedance of CLAUDE.md's 6,027-line ceiling (now 6,043, under the D-88-09 +18 budget) with no funding deletion from any guard suite; R-88-01 (probe's own load-bearingness against a lying parser) recorded as an open named residual per operator decline
 - [Phase 88]: 88-02: swept all six doc surfaces (CLAUDE.md, README.md, both CI workflows, STATE.md, pending todo) that 88-01's capability-probe widening falsified; reworded (not retired) the WR-10 residual clause as R-88-01, and removed CLAUDE.md limitation item 4 and the STATE.md gap entry outright rather than leaving rewritten stubs
 - [Phase 89]: 89-01: expected_offenders() measured (never predicted) the 48-id-to-offender mapping in a mktemp sandbox; 48 ids -> 26 distinct rule signatures, matching the origin todo exactly and reconciling its 17-ids/3-rules sub-claim as the three largest clusters, not a disagreement
+- [Phase 89]: Phase 89 Plan 02: retired 22 duplicate-signature BYPASS_CORPUS ids (48->26), operator-approved 'as measured' with no amendments. — D-89-06's mechanical predicate over Plan 01's measured mapping; zero rule-signature coverage lost (mechanically proven).
 
 ## Deferred Items — Acknowledged at Milestone Close
 

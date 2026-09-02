@@ -2120,63 +2120,6 @@ assert_file_exists "[test-backend] the classifier script referenced by both work
 # pom_binding_offenders aggregate — folded in during 84-10's parsed-document migration.
 echo
 
-# ── D-08 self-discipline (84-10, narrowed 84-17/D-09) ────────────────────────────────────────
-# Encodes D-08 in CODE rather than in prose: counts invocations of a text-matching utility
-# (grep/awk/sed) whose SUBJECT is the LITERAL braced variable ${POM}/${WF}/${CI_CLOUDRUN}/
-# ${CI_RAILWAY} on the same line as the tool call, over a COMMENT-STRIPPED view of THIS SUITE's
-# own source. Three consecutive rounds (84-02, 84-05..08, and the review that produced this plan)
-# each patched the specific reproduced grep bypass and left an adjacent one open next round — see
-# 84-CONTEXT.md's D-08 table.
-#
-# WHAT THIS ASSERTION ACTUALLY CHECKS, AND NO MORE (84-REVIEW-GAPS2.md WR-04): this rule is
-# NAME-SHAPED, not property-shaped — it pattern-matches on the four specific variable spellings
-# above appearing braced and double-quoted next to the tool name. It catches a VERBATIM
-# reintroduction of the deleted line/regex extractors. It does NOT catch, and was measured live to
-# miss, the same technique reached through a different spelling: an unquoted variable
-# (`grep -qF 'x' ${POM}`), an unbraced variable (`grep -qF 'x' "$POM"`), a bare literal path
-# (`grep -qF 'x' "backend/pom.xml"`), a local alias (`local p="${POM}"; grep -qF 'x' "$p"`), or a
-# variable holding the file's contents rather than its path (`POM_TEXT="$(cat "${POM}")"; grep -qF
-# 'x' <<< "${POM_TEXT}"`) — five of eight tested reintroduction spellings pass this assertion
-# unnoticed. The durable guarantee against the CATEGORY is `BYPASS_CORPUS`/`HEALTHY_CORPUS` (the
-# corpus below), which locks every spelling this suite has actually needed to defeat by calling
-# the shipped verdict functions directly — not this assertion, which only ever catches the one
-# literal shape it names. Restricting this rule to the verdict functions' own line ranges (so a
-# broader pattern could safely ignore the legitimate call sites below) is explicitly out of scope
-# for this round and is carried forward as a named residual (see 84-17-SUMMARY.md).
-#
-# LEGITIMATE text-matching call sites this rule does not, and must not, catch: `line_containing()`,
-# `pom_failsafe_bounds()`, and `wf_step_bounds()` (all defined above) run grep/awk directly against
-# the live pom/workflow files by design — they DERIVE bypass/healthy fixtures for the corpus, they
-# never decide pom_binding_offenders()'/workflow_gate_offenders()'s VERDICT. They reach the files
-# through generic parameter names ($1/$file/$src), never through the literal ${POM}/${WF}/
-# ${CI_CLOUDRUN}/${CI_RAILWAY} spelling this rule pattern-matches on, which is why this assertion
-# passes today without contradicting their existence.
-#
-# Comment-stripping is LOAD-BEARING for the identical reason the WF-SKIP-FLAG count needs it:
-# this suite's own header comments and function docs legitimately discuss the awk-based region
-# extractors this migration deleted and the technique it abandoned (by name, including the tool
-# names and the ${POM}/${WF} variable names themselves) — an unfiltered count would make the
-# assertion self-invalidating the moment someone documents the rule it enforces.
-SELF_SRC="${BASH_SOURCE[0]}"
-SELF_SRC_NO_COMMENTS="$(grep -vE '^[[:space:]]*#' "${SELF_SRC}")"
-
-# Non-vacuity floor: the comment-stripped view must still be non-empty and recognisably THIS
-# suite's own body. Without this, a comment-filter regression that ate everything (or a $0/
-# BASH_SOURCE mishap reading the wrong file) would silently turn the count below into a vacuous
-# pass rather than a real check.
-if [ -n "${SELF_SRC_NO_COMMENTS}" ] && grep -qF 'pom_binding_offenders' <<< "${SELF_SRC_NO_COMMENTS}"; then
-  echo "  PASS: [self] non-vacuity floor — the comment-stripped view of this suite's own source is non-empty and still contains pom_binding_offenders"
-  PASS_COUNT=$((PASS_COUNT + 1))
-else
-  echo "  FAIL: [self] non-vacuity floor — the comment-stripped view of this suite's own source is empty or missing pom_binding_offenders"
-  echo "        A comment-filter regression could otherwise turn the D-08 self-discipline count"
-  echo "        below into a silent no-op rather than a real check."
-  FAIL_COUNT=$((FAIL_COUNT + 1))
-fi
-
-TEXT_MATCH_ON_STRUCTURED_SUBJECT="$(grep -cE -- '(^|[^A-Za-z0-9_])(grep|awk|sed)([^|]*)("\$\{POM\}"|"\$\{WF\}"|"\$\{CI_CLOUDRUN\}"|"\$\{CI_RAILWAY\}")' <<< "${SELF_SRC_NO_COMMENTS}" || true)"
-assert_eq "[self] D-08: no text-matching utility (grep/awk/sed) reaches a VERDICT about backend/pom.xml or either workflow file by the literal, braced \${POM}/\${WF}/\${CI_CLOUDRUN}/\${CI_RAILWAY} spelling this rule checks — a NAME-SHAPED check that catches a verbatim reintroduction of the deleted line/regex extractors; it is not property-shaped and does not catch an aliased, unquoted, unbraced, or literal-path spelling (84-REVIEW-GAPS2.md WR-04) — the durable guarantee against the category is BYPASS_CORPUS/HEALTHY_CORPUS below, not this assertion" \
-  "0" "${TEXT_MATCH_ON_STRUCTURED_SUBJECT}"
 echo
 
 print_results

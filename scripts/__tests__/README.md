@@ -188,24 +188,20 @@ them with `yq`, never by line/regex matching against their text — three consec
 of patching the specific reproduced grep bypass (a relocation, a skip flag, a
 same-line XML comment, a trailing shell operator, an attributed configuration
 element, a mis-scoped guard) each left an adjacent one open, so the category was
-removed instead of the spelling (84-09/84-10). A shipped self-discipline assertion
-(narrowed 84-17, per 84-REVIEW-GAPS2.md WR-04) enforces a piece of this in code: it
-counts invocations of a text-matching utility whose subject is the LITERAL, braced
-`${POM}`/`${WF}`/`${CI_CLOUDRUN}`/`${CI_RAILWAY}` spelling on the same line as
-`grep`/`awk`/`sed`, over a comment-stripped view of this suite's own source, and
-requires that count to be zero. It is NAME-SHAPED, not property-shaped: it catches a
-verbatim reintroduction of the deleted line/regex extractors and was measured to miss
-five of eight tested alternative spellings (an unquoted or unbraced variable, a local
-alias, a variable holding the file's contents, a bare literal path) — the durable
-guarantee against the category is `BYPASS_CORPUS`/`HEALTHY_CORPUS` below, which locks
-every spelling by calling the shipped verdict functions directly, not this assertion.
-**Text matching in the VERDICT path is zero** by that corpus's own construction (every
-`POM-*`/`WF-*` rule below queries the parsed document); the text matching that
-survives in this suite at all is in its fixture-derivation helpers —
-`line_containing()`, `pom_failsafe_bounds()`, `wf_step_bounds()` — which grep/awk the
-live pom/workflow files by design to DERIVE corpus fixtures and never decide a
-verdict, reached through generic parameter names rather than the four braced spellings
-the self-discipline assertion checks. `require_parser()` runs
+removed instead of the spelling (84-09/84-10). **Text matching in the VERDICT path is
+zero** by the corpus's own construction (every `POM-*`/`WF-*` rule below queries the
+parsed document); the text matching that survives in this suite at all is in its
+fixture-derivation helpers — `line_containing()`, `pom_failsafe_bounds()`,
+`wf_step_bounds()` — which grep/awk the live pom/workflow files by design to DERIVE
+corpus fixtures and never decide a verdict. The durable guarantee against a
+text-matching regression reintroducing a decided verdict is `BYPASS_CORPUS`/
+`HEALTHY_CORPUS` below, which locks every spelling this suite has needed to defeat by
+calling the shipped verdict functions directly (89-02, D-89-19): a prior name-shaped
+`[self]` assertion attempted to encode the same guarantee by pattern-matching a
+literal, braced variable spelling and was retired after being measured to miss five of
+eight tested reintroduction spellings — a property-shaped guarantee (the corpus,
+proven against real functions) replaced a name-shaped one, rather than adding a second
+check beside it. `require_parser()` runs
 before any assertion, with no `CI` conditional and no skip branch: an absent or
 wrong-flavour `yq` is RED in every environment. Non-vacuity anchors (`pom_anchor_ok`
 on the pom side, a steps-sequence-length check on the workflow side) are checked
@@ -316,8 +312,9 @@ as one array entry plus one `apply_bypass_mutation()` branch and confirm it reds
 never add a pattern, and never open another verification round.** Each of the three
 prior rounds (84-02, 84-05..08, and the review that produced 84-11) closed the ONE
 reproduced spelling and left an adjacent one open for the next round to find; 84-11
-is what changes that economics. `BYPASS_CORPUS` (48 ids) and `HEALTHY_CORPUS` (16
-ids, as of 84-16) run every named spelling against the SAME `pom_binding_offenders()`/
+is what changes that economics. `BYPASS_CORPUS` (one id per distinct rule signature,
+by construction as of 89-02 — see D-89-06/D-89-09) and `HEALTHY_CORPUS` (16 ids, as of
+84-16) run every named spelling against the SAME `pom_binding_offenders()`/
 `workflow_gate_offenders()` the live check above calls — never a copy of their
 logic, following the `ledger_offenders()` precedent above — deriving each fixture
 from the LIVE pom/workflow files by textual mutation into its own `mktemp -d`
@@ -329,9 +326,11 @@ SIX assertions (a non-vacuity floor, one accumulated all-ids-agree assertion, an
 one accumulated no-mutation-was-inert assertion — 84-14/WR-03 — per corpus)
 regardless of how many ids either array carries — proven in 84-11 by adding a
 throwaway 25th bypass id and observing the assertion count hold, then removing it
-(84-11-SUMMARY.md). Both non-vacuity floors are the corpora's CURRENT sizes
-(84-14/WR-09), not a stated minimum with slack below them — raising a floor is
-part of adding an id, not a separate step. `literal_replace()` (the
+(84-11-SUMMARY.md). Both non-vacuity floors are the corpora's CURRENT sizes with no
+slack below them; as of 89-02 (D-89-08) `BYPASS_NONVACUITY_FLOOR` is compared with
+EQUALITY rather than `>=`, an exact pin that reds on growth as well as shrinkage —
+`HEALTHY_NONVACUITY_FLOOR` keeps the original `>=` comparison (D-89-10). Raising
+either floor is part of adding an id, not a separate step. `literal_replace()` (the
 fixture-mutation primitive) requires **perl** on `PATH`, alongside `yq`, for its
 dependency-free literal (non-regex) substring replace — see the suite's own
 `require_perl()` for why bash's `${var/pattern/replacement}` was rejected.
@@ -358,9 +357,12 @@ and the cascade surface beyond `WF-ENV-CASCADE-CLOSED`'s scope (`container.env` 
 an image's own baked-in `ENV`). None of these leaves the guard green on a route this
 suite currently claims to close — each is a decision to defer, not an oversight.
 
-**33 assertions.** Raised from 30 by 84-REVIEW.md round 4's WR-03 fix: `DISABLE_SHAPE`'s anchor
-loosened from line-position to annotation-boundary, plus a `SameLineDisabledFixtureIT` fixture
-proving a legal one-line `@Test @Disabled("...")` style is now seen as a D-03 ledger candidate.
+**31 assertions.** Lowered from 33 by 89-02 (D-89-19): the name-shaped `[self]` D-08
+self-discipline check (a non-vacuity floor plus one `assert_eq`, two counted checks) was
+deleted — it survived on merit, not on funding, and CLAUDE.md already recorded that five
+of eight tested reintroduction spellings passed it unnoticed. The property-shaped
+guarantee it duplicated, `BYPASS_CORPUS`/`HEALTHY_CORPUS` calling the shipped verdict
+functions directly, is unaffected and remains the durable check.
 Run: `bash scripts/__tests__/failsafe-binding.test.sh`
 
 ### `identity-scrub.test.sh`

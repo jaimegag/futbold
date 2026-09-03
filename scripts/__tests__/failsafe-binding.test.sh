@@ -144,7 +144,8 @@ readonly VERIFY_CMD='mvn --batch-mode verify'
 # file; WF-RUN-BODY constrains the step's ENTIRE comment-stripped run body to equal
 # ALLOWED_RUN_BODY exactly, so anything appended after the tee redirect — `|| true`, `; exit 0`,
 # a further pipe, a trailing `exit 0` on its own line — is a difference from the allowed program
-# by construction, closing the wf-or-true bypass (84-VERIFICATION.md) and the round-4 laundering
+# by construction, closing the `|| true` bypass (84-VERIFICATION.md id wf-or-true, retired in
+# Phase 89 as one of eight spellings this one rule already subsumes) and the round-4 laundering
 # spellings (D-09) without needing to know any of those spellings in advance.
 readonly VERIFY_LINE='mvn --batch-mode verify 2>&1 | tee "${RUNNER_TEMP}/backend-tests.log"'
 # The pipefail line the allowed run body's first line must equal — see ALLOWED_RUN_BODY below.
@@ -265,7 +266,8 @@ pom_binding_offenders() {
   # sequence behave alike. An entry reachable only under .project.build.pluginManagement is an
   # offender — the original 2026-08-17 defect's exact shape, caught regardless of any comment
   # sharing a line with the pluginManagement boundary tag (84-VERIFICATION.md bypass id
-  # pom-relocate-trailing-comment, which the predecessor's line-stripping awk could not see).
+  # pom-relocate-trailing-comment, retired in Phase 89; the predecessor's line-stripping awk
+  # could not see it).
   local fs_count
   fs_count="$(yq '[[.project.build.plugins.plugin] | flatten | .[] | select(.artifactId == "maven-failsafe-plugin")] | length' <<< "${doc}")"
   if [ "${fs_count}" != "1" ]; then

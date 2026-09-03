@@ -182,6 +182,49 @@ down rather than executing it as scoped.
 - Settings only load if `.claude/` was watched at session start, so after first creating the file, **restart Claude Code or open `/permissions`** to activate it.
 - If write denials persist *after* a restart, it's the OS Bash sandbox (not approvals) — add `"sandbox": { "enabled": false }` to the same file.
 
+### A closed phase hands off to `/gsd-discuss-phase`, NEVER to `/gsd-plan-phase`
+
+**Before writing any "Next:" or "▶ Next Up" block that names a phase command, run this:**
+
+```bash
+ls .planning/phases/NN-*/NN-CONTEXT.md .planning/phases/NN-*/NN-UI-SPEC.md 2>/dev/null
+```
+
+Absent `NN-CONTEXT.md` → the next command is `/gsd-discuss-phase NN`. Present → `/gsd-plan-phase NN`
+is the right entry. If the ROADMAP phase's `**UI hint**` line reads `yes`, `/gsd-ui-phase NN` sits
+*between* discuss and plan, so routing straight to plan skips two steps rather than one.
+
+**Never route from STATE.md's `status:` or `stopped_at:` wording.** `transition.md`'s
+`update_session_continuity_after_transition` step writes the literal string
+`Stopped at: Phase [X] complete, ready to plan Phase [X+1]` into STATE.md **unconditionally**, and
+sets `status: planning`. Both are wrong whenever the next phase has no CONTEXT.md — which is the
+normal case immediately after a phase closes.
+
+The bitter part is that GSD gets this right twice and then throws it away: `next.md` Route 6 says
+`/gsd-discuss-phase <next-phase>`, and `transition.md`'s own `offer_next_phase` step branches on
+`ls .planning/phases/*[X+1]*/*-CONTEXT.md`. Both evaluations are in-session only. The unconditional
+"ready to plan" string is the one that gets **persisted**, so after a `/clear` it is the only signal
+a fresh session sees — and it points the wrong way. Verified against gsd-core 1.12.0 on 2026-09-02
+(`workflows/transition.md:424` vs `:475`, `workflows/next.md:255`). Monitor-only, not filed upstream,
+per the 2026-08-22 operator decision.
+
+**Why this rule is in CLAUDE.md and not just a memory.** It has failed three times — 2026-08-28,
+2026-08-30 (right after closing Phase 86), and 2026-09-02 (right after closing Phase 89, which
+triggered `/gsd-plan-phase 90` against a phase with neither CONTEXT.md nor UI-SPEC.md). A memory file
+covering it already existed and was already explicit about the trigger before the third failure;
+memories are recalled by relevance, and this one did not fire at the moment the handoff block was
+written. CLAUDE.md is read verbatim every session, which is the only property that helps here.
+
+Discussion is where scope actually gets bounded — planning only executes against decisions already
+made. Phase 84's `84-CONTEXT.md` is the worked example: D-01/D-02 (measure cold CI, not local —
+prevented an entire refactor phase), D-04 (quarantine is for test defects, not container flakiness),
+D-09 (fix properties, not spellings). Skipping discuss defeats the calibration rules at the top of
+this file, because the decision they bound happens one step earlier than planning.
+
+**When correcting STATE.md after a phase close,** replace the `stopped_at` text with what is actually
+true — e.g. `Phase 89 complete; Phase 90 not yet discussed (no 90-CONTEXT.md, no 90-UI-SPEC.md)` —
+rather than leaving the template string in place for the next session to trip over.
+
 ### Phase completion is NOT automatic — verify the checkbox
 
 `/gsd-verify-work` prints **"Phase N marked complete"** whether or not the transition actually

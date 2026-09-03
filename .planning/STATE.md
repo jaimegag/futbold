@@ -5,7 +5,7 @@ milestone_name: Stats Product Pass & Guard Right-Sizing
 current_phase: 90
 current_phase_name: Stats Page Product Pass
 status: planning
-stopped_at: Phase 89 complete, ready to plan Phase 90
+stopped_at: Phase 89 complete; Phase 90 not yet discussed (no 90-CONTEXT.md, no 90-UI-SPEC.md)
 last_updated: "2026-09-03T02:08:26.117Z"
 last_activity: 2026-09-02
 state_head: b5670300f381fd2a559fc0bf97d02d98c34b878b

@@ -74,6 +74,21 @@ position-view form.
   — **Reversibility:** one-way — a real name committed under `.planning/sketches/` or into the
   `sketch-findings-futbold` skill is in git history; undoing it means rewriting history, not a revert.
 
+- **D-04a: The demo seed was UNUSABLE for this sketch as it stood, and was fixed before sketching
+  (commit `53003a2`, 2026-09-03).** `futbold_demo` gave 11 of 12 players a single position at 100% —
+  the one shape in which the D-01 defect is invisible, because the per-row rescale only shows when
+  top shares differ. Measured against the real dev database the same day (aggregates only, no names):
+  real has **0** players at a single position, avg 7.0 positions per player, and top share
+  **35 / 47 / 60** (min/median/max). `scripts/seed-demo.sql` now splits each appearance across 2–3
+  positions and lands at **0** single-position players, top share **29 / 48 / 57**, and 14 distinct
+  positions — which additionally produces D-03's 14-column All-Time stress case, absent before.
+  Minutes per `stat_id` still sum exactly to that row's `minutes_played` (0 mismatches verified), and
+  the documented preferred-vs-actual anchors are preserved (Jasper Quinn CAM > CM > RM; Silas Orwin
+  actual CM though preferred CDM; Otto Lindqvist actual RM though preferred ST).
+  `scripts/__tests__/seed-demo.test.sh` — which is CI-wired in both workflows — passes 48/48.
+  **Do not flatten the seed back to one position per appearance**; the SQL carries a comment saying so.
+  — **Reversibility:** reversible.
+
 ### Top Performers (STAT-12)
 
 - **D-05: The form is the sketch's SECOND question, judged in the same session and on the same page

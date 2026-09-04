@@ -1,0 +1,771 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sketch 008 — Composed Stats Page</title>
+<link rel="stylesheet" href="../themes/app-light.css">
+<style>
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--color-bg); color:var(--color-text);
+         font-family:var(--font-sans); font-size:var(--text-sm); padding-top:96px; }
+
+  #variant-nav { position:fixed; top:0; left:0; right:0; z-index:9998;
+    background:var(--color-surface); border-bottom:1px solid var(--color-border);
+    padding:8px 12px; display:flex; gap:6px; flex-wrap:wrap; align-items:center; }
+  .variant-tab { font:inherit; font-size:13px; padding:6px 12px; cursor:pointer;
+    border:1px solid var(--color-border); background:var(--color-surface);
+    color:var(--color-text-muted); border-radius:var(--radius-md); transition:all .15s ease; }
+  .variant-tab:hover { background:var(--color-surface-alt); color:var(--color-text); }
+  .variant-tab.active { background:var(--brand-maroon); border-color:var(--brand-maroon);
+    color:var(--brand-maroon-label); font-weight:700; }
+  #controls { position:fixed; top:45px; left:0; right:0; z-index:9997;
+    background:var(--color-surface-alt); border-bottom:1px solid var(--color-border);
+    padding:7px 12px; display:flex; gap:14px; flex-wrap:wrap; align-items:center;
+    font-size:12px; color:var(--color-text-muted); }
+  #controls b { font-weight:600; color:var(--color-text); font-size:11px;
+    text-transform:uppercase; letter-spacing:.04em; }
+  #controls select { font:inherit; padding:3px 7px; border-radius:var(--radius-sm);
+    border:1px solid var(--color-border); background:var(--color-surface);
+    color:var(--color-text); cursor:pointer; }
+
+  .stage { padding:20px 16px 90px; }
+  .shell { max-width:1024px; margin:0 auto; transition:max-width .2s ease; }
+  .shell.phone { max-width:390px; outline:1px dashed #cbd5e1; outline-offset:12px; }
+  .shell.phone-sm { max-width:360px; outline:1px dashed #cbd5e1; outline-offset:12px; }
+  h1.page-title { font-size:var(--text-2xl); font-weight:700; display:inline-block;
+    border-bottom:3px solid var(--brand-maroon); padding-bottom:4px; margin:0 0 4px; }
+  .subtitle { color:var(--color-text-muted); font-size:var(--text-sm); margin:0 0 16px; }
+  h2.section { font-size:var(--text-sm); font-weight:600; color:var(--color-text-muted);
+    text-transform:uppercase; letter-spacing:.05em; margin:26px 0 12px; }
+  .card { background:var(--color-surface); border:1px solid var(--color-border);
+    border-radius:var(--radius-lg); overflow:hidden; }
+  .scroller { overflow-x:auto; }
+
+  /* tab bar mirroring StatsPage's by-tournament / by-season / all-time */
+  .tabs { display:flex; gap:4px; border-bottom:1px solid var(--color-border);
+    margin-bottom:16px; }
+  .tabs button { font:inherit; font-size:13px; padding:8px 14px; cursor:pointer;
+    border:0; background:transparent; color:var(--color-text-muted);
+    border-bottom:2px solid transparent; transition:all .15s ease; }
+  .tabs button:hover { color:var(--color-text); }
+  .tabs button.on { color:var(--brand-maroon); border-bottom-color:var(--brand-maroon);
+    font-weight:700; }
+
+  /* shared table treatment (BrandTable) */
+  table.bt { width:100%; border-collapse:collapse; font-size:13px; }
+  table.bt thead tr { background:var(--brand-maroon); }
+  table.bt th { color:var(--brand-maroon-label); font-weight:700; font-size:11px;
+    padding:9px 10px; text-align:left; white-space:nowrap; }
+  table.bt th.num, table.bt td.num { text-align:right; font-variant-numeric:tabular-nums; }
+  table.bt td { padding:12px 10px; border-bottom:1px solid var(--color-border); }
+  table.bt tbody tr:last-child td { border-bottom:0; }
+  table.bt tbody tr { cursor:pointer; transition:background .12s ease; }
+  table.bt tbody tr:hover { background:var(--color-surface-alt); }
+
+  .avatar { width:26px; height:26px; border-radius:var(--radius-full); flex-shrink:0;
+    display:flex; align-items:center; justify-content:center; color:#fff;
+    font-size:10px; font-weight:700; }
+  .who { display:flex; align-items:center; gap:8px; min-width:0; }
+  .who .nm { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-weight:500; }
+
+  /* md:hidden card stack */
+  .stack { display:flex; flex-direction:column; gap:8px; }
+  .stackcard { background:var(--color-surface); border:1px solid var(--color-border);
+    border-radius:var(--radius-md); padding:12px; cursor:pointer;
+    transition:box-shadow .15s ease; }
+  .stackcard:hover { box-shadow:var(--shadow-sm); }
+  .stackhead { display:flex; align-items:center; gap:9px; margin-bottom:9px; }
+  .stackhead .jersey { font-size:11px; color:var(--color-text-muted); }
+  .statline { display:grid; grid-template-columns:repeat(4,1fr); gap:6px; }
+  .statline div { text-align:center; background:var(--color-surface-alt);
+    border-radius:var(--radius-sm); padding:6px 2px; }
+  .statline b { display:block; font-size:15px; font-variant-numeric:tabular-nums; }
+  .statline span { font-size:9.5px; text-transform:uppercase; letter-spacing:.04em;
+    color:var(--color-text-muted); }
+  .hint { font-size:11px; color:var(--color-text-muted); margin-top:8px; font-style:italic; }
+
+  /* position views (from sketch 006) */
+  table.matrix { width:100%; border-collapse:collapse; font-size:13px; }
+  table.matrix thead tr { background:var(--brand-maroon); }
+  table.matrix th { color:var(--brand-maroon-label); font-weight:700; font-size:11px;
+    padding:9px 6px; text-align:right; white-space:nowrap; }
+  table.matrix th.name-col { text-align:left; padding-left:12px; }
+  table.matrix td { padding:0; text-align:right; font-variant-numeric:tabular-nums;
+    border-bottom:1px solid var(--color-border); }
+  table.matrix tbody tr:last-child td { border-bottom:0; }
+  table.matrix td.name-col { padding:8px 6px 8px 12px; text-align:left; font-weight:500;
+    white-space:nowrap; }
+  .cell { padding:8px 6px; line-height:1.25; font-weight:600; }
+  .cell.zero { color:#cbd5e1; font-weight:400; }
+  .barrow { padding:11px 14px; border-bottom:1px solid var(--color-border); }
+  .barrow:last-child { border-bottom:0; }
+  .barhead { display:flex; justify-content:space-between; align-items:baseline; gap:8px;
+    margin-bottom:6px; }
+  .barname { font-weight:600; font-size:13px; min-width:0; overflow:hidden;
+    text-overflow:ellipsis; white-space:nowrap; }
+  .bartotal { font-size:11px; color:var(--color-text-muted); flex-shrink:0; }
+  .bar { display:flex; height:26px; border-radius:var(--radius-sm); overflow:hidden;
+    background:var(--color-surface-alt); }
+  .seg { display:flex; align-items:center; justify-content:center; font-size:10px;
+    font-weight:700; color:#fff; white-space:nowrap; overflow:hidden;
+    box-shadow:inset -1.5px 0 0 var(--color-surface); }
+  .seg:last-child { box-shadow:none; }
+  .pitchgrid { display:grid; grid-template-columns:repeat(auto-fill,minmax(160px,1fr)); gap:12px; }
+  .pitchcard { background:var(--color-surface); border:1px solid var(--color-border);
+    border-radius:var(--radius-lg); padding:10px; }
+  .pitchname { font-weight:600; font-size:12.5px; overflow:hidden; text-overflow:ellipsis;
+    white-space:nowrap; }
+  .pitchmeta { font-size:10.5px; color:var(--color-text-muted); margin-bottom:8px; }
+  .pitch { position:relative; width:100%; aspect-ratio:3/4; border-radius:var(--radius-sm);
+    background:#f1f5f9; border:1px solid var(--color-border); overflow:hidden; }
+  .pitch .line { position:absolute; background:#e2e8f0; }
+  .dot { position:absolute; transform:translate(-50%,-50%); border-radius:var(--radius-full);
+    display:flex; align-items:center; justify-content:center; font-weight:800; color:#fff; }
+  .legend { display:flex; flex-wrap:wrap; gap:10px; margin-bottom:12px; font-size:11px;
+    color:var(--color-text-muted); }
+  .legend span { display:inline-flex; align-items:center; gap:5px; }
+  .swatch { width:10px; height:10px; border-radius:2px; display:inline-block; }
+
+  /* top performers (from sketch 007) */
+  .cardrow { display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:12px; }
+  .statcard { background:var(--color-surface); border:1px solid var(--color-border);
+    border-radius:var(--radius-lg); padding:16px 18px; }
+  .statcard .cat { font-size:11px; font-weight:700; text-transform:uppercase;
+    letter-spacing:.06em; color:var(--brand-maroon); margin-bottom:10px; }
+  .statcard .value { font-size:44px; font-weight:800; line-height:1;
+    font-variant-numeric:tabular-nums; }
+  .statcard .unit { font-size:12px; color:var(--color-text-muted); margin-left:8px; }
+  .names { display:flex; flex-direction:column; gap:5px; margin-top:8px; }
+  table.tp { width:100%; border-collapse:collapse; font-size:13px; }
+  table.tp thead tr { background:var(--brand-maroon); }
+  table.tp th { color:var(--brand-maroon-label); font-weight:700; font-size:11px;
+    padding:9px 12px; text-align:left; text-transform:uppercase; letter-spacing:.04em; }
+  table.tp td { padding:11px 12px; border-bottom:1px solid var(--color-border);
+    vertical-align:top; }
+  table.tp tbody tr:last-child td { border-bottom:0; }
+  table.tp td.num { text-align:right; font-variant-numeric:tabular-nums; font-size:20px;
+    font-weight:800; width:64px; }
+  table.tp td.cat { color:var(--color-text-muted); font-size:11px; font-weight:700;
+    text-transform:uppercase; letter-spacing:.05em; width:120px; white-space:nowrap; }
+  .podium { display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:14px; }
+  .hero { border-radius:var(--radius-lg); overflow:hidden; color:#fff; padding:20px;
+    background:linear-gradient(135deg,var(--brand-maroon) 0%, var(--brand-maroon-deep) 100%); }
+  .hero .cat { font-size:11px; font-weight:700; text-transform:uppercase;
+    letter-spacing:.08em; opacity:.72; margin-bottom:14px; }
+  .hero .value { font-size:60px; font-weight:900; line-height:.9;
+    font-variant-numeric:tabular-nums; }
+  .hero .unit { font-size:12px; opacity:.7; margin-left:6px; font-weight:600; }
+  .hero .avatar { border:1.5px solid rgba(255,255,255,.35); }
+
+  #sketch-tools { position:fixed; bottom:12px; right:12px; z-index:9999;
+    font-family:system-ui; font-size:12px; background:rgba(0,0,0,.72); color:#fff;
+    padding:8px 12px; border-radius:8px; opacity:.42; transition:opacity .2s;
+    display:flex; gap:8px; }
+  #sketch-tools select, #sketch-tools button { font:inherit; padding:2px 6px; border-radius:4px;
+    border:1px solid rgba(255,255,255,.25); background:rgba(255,255,255,.1);
+    color:#fff; cursor:pointer; }
+</style>
+</head>
+<body>
+
+<div id="variant-nav">
+  <button class="variant-tab active" data-w="full">🖥 Desktop</button>
+  <button class="variant-tab" data-w="phone">📱 390</button>
+  <button class="variant-tab" data-w="phone-sm">📱 360</button>
+  <span style="font-size:11.5px;color:var(--color-text-muted);margin-left:6px">
+    Composition explorer — pick a form for each section and read the whole page.</span>
+</div>
+
+<div id="controls">
+  <b>Positions (006)</b>
+  <select id="posform">
+    <option value="a">A: Heat matrix</option>
+    <option value="b">B: Stacked bar</option>
+    <option value="c">C: Pitch diagram</option>
+  </select>
+  <b>Top performers (007)</b>
+  <select id="tpform">
+    <option value="a">A: Stat cards</option>
+    <option value="b">B: Table in a card</option>
+    <option value="c">C: Podium / hero</option>
+  </select>
+  <b>Ramp</b>
+  <select id="ramp">
+    <option value="red">red-500</option>
+    <option value="maroon">brand maroon</option>
+  </select>
+</div>
+
+<div class="stage"><div class="shell" id="shell">
+  <h1 class="page-title">Stats</h1>
+  <p class="subtitle">Northgate Spring League · 2026 · 12 players</p>
+
+  <div class="tabs">
+    <button class="on">By tournament</button><button>By season</button><button>All-time</button>
+  </div>
+
+  <h2 class="section" style="margin-top:0">Player Stats</h2>
+  <div id="agg-wide" class="card"><div class="scroller"><table class="bt" id="agg-table"></table></div></div>
+  <div id="agg-stack" class="stack"></div>
+
+  <h2 class="section">Top Performers</h2>
+  <div id="tp-body"></div>
+
+  <h2 class="section">Actual Positions</h2>
+  <div id="pos-legend" class="legend"></div>
+  <div id="pos-body"></div>
+</div></div>
+
+<div id="sketch-tools" onmouseenter="this.style.opacity='1'" onmouseleave="this.style.opacity='0.42'">
+  <select onchange="document.querySelector('link[href*=themes]').href='../themes/'+this.value+'.css'">
+    <option value="app-light">App light</option>
+    <option value="default">Card dark</option>
+  </select>
+</div>
+
+<script>
+// Generated from futbold_demo (fabricated Riverbend FC) — see scripts/seed-demo.sql
+const DATA = {
+  "T2": {
+    "positions": [
+      "CM",
+      "CB",
+      "CAM",
+      "RM",
+      "ST",
+      "LB",
+      "LM",
+      "RB",
+      "GK"
+    ],
+    "players": [
+      {
+        "id": 1,
+        "name": "Owen Marsh",
+        "pos": {
+          "GK": 108,
+          "CB": 48,
+          "RB": 16,
+          "LB": 8
+        },
+        "total": 180
+      },
+      {
+        "id": 2,
+        "name": "Theo Blackwood",
+        "pos": {
+          "RB": 74,
+          "RM": 34,
+          "CB": 22
+        },
+        "total": 130
+      },
+      {
+        "id": 3,
+        "name": "Adrian Vale",
+        "pos": {
+          "LB": 48,
+          "LM": 48,
+          "CB": 34
+        },
+        "total": 130
+      },
+      {
+        "id": 4,
+        "name": "Milo Hartley",
+        "pos": {
+          "CB": 60,
+          "RB": 48,
+          "CM": 22
+        },
+        "total": 130
+      },
+      {
+        "id": 5,
+        "name": "Caspian Reeve",
+        "pos": {
+          "CB": 81,
+          "LB": 55,
+          "CM": 29
+        },
+        "total": 165
+      },
+      {
+        "id": 6,
+        "name": "Silas Orwin",
+        "pos": {
+          "CM": 75,
+          "CAM": 34,
+          "LM": 22
+        },
+        "total": 131
+      },
+      {
+        "id": 7,
+        "name": "Rowan Pike",
+        "pos": {
+          "RM": 56,
+          "ST": 47,
+          "CM": 20
+        },
+        "total": 123
+      },
+      {
+        "id": 8,
+        "name": "Elias Thorn",
+        "pos": {
+          "CAM": 44,
+          "LM": 43,
+          "CM": 31
+        },
+        "total": 118
+      },
+      {
+        "id": 9,
+        "name": "Nico Brandt",
+        "pos": {
+          "ST": 80,
+          "CAM": 29,
+          "CM": 24
+        },
+        "total": 133
+      },
+      {
+        "id": 10,
+        "name": "Jasper Quinn",
+        "pos": {
+          "CAM": 75,
+          "CM": 53,
+          "RM": 27
+        },
+        "total": 155
+      },
+      {
+        "id": 11,
+        "name": "Felix Amory",
+        "pos": {
+          "LB": 44,
+          "CM": 42,
+          "LM": 29
+        },
+        "total": 115
+      },
+      {
+        "id": 12,
+        "name": "Otto Lindqvist",
+        "pos": {
+          "RM": 79,
+          "ST": 32,
+          "CAM": 20
+        },
+        "total": 131
+      }
+    ]
+  },
+  "ALL": {
+    "positions": [
+      "CM",
+      "CAM",
+      "CB",
+      "RM",
+      "RB",
+      "LB",
+      "ST",
+      "LM",
+      "GK",
+      "CDM",
+      "LWB",
+      "RWB",
+      "RCB",
+      "LCB"
+    ],
+    "players": [
+      {
+        "id": 1,
+        "name": "Owen Marsh",
+        "pos": {
+          "GK": 192,
+          "CB": 72,
+          "RB": 28,
+          "LB": 8
+        },
+        "total": 300
+      },
+      {
+        "id": 2,
+        "name": "Theo Blackwood",
+        "pos": {
+          "RB": 154,
+          "RM": 46,
+          "RWB": 23,
+          "CB": 22
+        },
+        "total": 245
+      },
+      {
+        "id": 3,
+        "name": "Adrian Vale",
+        "pos": {
+          "LB": 86,
+          "LM": 66,
+          "LWB": 53,
+          "CB": 40
+        },
+        "total": 245
+      },
+      {
+        "id": 4,
+        "name": "Milo Hartley",
+        "pos": {
+          "CB": 131,
+          "RB": 48,
+          "CM": 22,
+          "RCB": 21,
+          "CDM": 11
+        },
+        "total": 233
+      },
+      {
+        "id": 5,
+        "name": "Caspian Reeve",
+        "pos": {
+          "CB": 97,
+          "LB": 55,
+          "CM": 29,
+          "LCB": 11
+        },
+        "total": 192
+      },
+      {
+        "id": 6,
+        "name": "Silas Orwin",
+        "pos": {
+          "CM": 113,
+          "CDM": 53,
+          "CAM": 52,
+          "LM": 22,
+          "RM": 6
+        },
+        "total": 246
+      },
+      {
+        "id": 7,
+        "name": "Rowan Pike",
+        "pos": {
+          "RM": 68,
+          "ST": 56,
+          "CAM": 21,
+          "CM": 20
+        },
+        "total": 165
+      },
+      {
+        "id": 8,
+        "name": "Elias Thorn",
+        "pos": {
+          "CM": 66,
+          "LM": 60,
+          "CDM": 52,
+          "CAM": 50
+        },
+        "total": 228
+      },
+      {
+        "id": 9,
+        "name": "Nico Brandt",
+        "pos": {
+          "ST": 120,
+          "CAM": 72,
+          "CM": 28,
+          "RM": 15
+        },
+        "total": 235
+      },
+      {
+        "id": 10,
+        "name": "Jasper Quinn",
+        "pos": {
+          "CAM": 155,
+          "CM": 76,
+          "RM": 39
+        },
+        "total": 270
+      },
+      {
+        "id": 11,
+        "name": "Felix Amory",
+        "pos": {
+          "LB": 77,
+          "LM": 64,
+          "CM": 42,
+          "LWB": 20
+        },
+        "total": 203
+      },
+      {
+        "id": 12,
+        "name": "Otto Lindqvist",
+        "pos": {
+          "RM": 90,
+          "ST": 49,
+          "CAM": 26
+        },
+        "total": 165
+      }
+    ]
+  }
+};
+const AGG = [
+  {
+    "id": 9,
+    "name": "Nico Brandt",
+    "jersey": 9,
+    "apps": 3,
+    "goals": 3,
+    "assists": 0,
+    "minutes": 133
+  },
+  {
+    "id": 12,
+    "name": "Otto Lindqvist",
+    "jersey": 12,
+    "apps": 3,
+    "goals": 2,
+    "assists": 0,
+    "minutes": 131
+  },
+  {
+    "id": 10,
+    "name": "Jasper Quinn",
+    "jersey": 10,
+    "apps": 3,
+    "goals": 0,
+    "assists": 3,
+    "minutes": 155
+  },
+  {
+    "id": 1,
+    "name": "Owen Marsh",
+    "jersey": 1,
+    "apps": 3,
+    "goals": 0,
+    "assists": 0,
+    "minutes": 180
+  },
+  {
+    "id": 5,
+    "name": "Caspian Reeve",
+    "jersey": 5,
+    "apps": 3,
+    "goals": 0,
+    "assists": 0,
+    "minutes": 165
+  },
+  {
+    "id": 6,
+    "name": "Silas Orwin",
+    "jersey": 6,
+    "apps": 3,
+    "goals": 0,
+    "assists": 0,
+    "minutes": 131
+  },
+  {
+    "id": 2,
+    "name": "Theo Blackwood",
+    "jersey": 2,
+    "apps": 3,
+    "goals": 0,
+    "assists": 0,
+    "minutes": 130
+  },
+  {
+    "id": 4,
+    "name": "Milo Hartley",
+    "jersey": 4,
+    "apps": 3,
+    "goals": 0,
+    "assists": 0,
+    "minutes": 130
+  },
+  {
+    "id": 3,
+    "name": "Adrian Vale",
+    "jersey": 3,
+    "apps": 3,
+    "goals": 0,
+    "assists": 0,
+    "minutes": 130
+  },
+  {
+    "id": 7,
+    "name": "Rowan Pike",
+    "jersey": 7,
+    "apps": 3,
+    "goals": 0,
+    "assists": 0,
+    "minutes": 123
+  },
+  {
+    "id": 8,
+    "name": "Elias Thorn",
+    "jersey": 8,
+    "apps": 3,
+    "goals": 0,
+    "assists": 0,
+    "minutes": 118
+  },
+  {
+    "id": 11,
+    "name": "Felix Amory",
+    "jersey": 11,
+    "apps": 3,
+    "goals": 0,
+    "assists": 0,
+    "minutes": 115
+  }
+];
+
+const PALETTE = ['#dc2626','#2563eb','#16a34a','#ca8a04','#9333ea','#0891b2','#ea580c','#4f46e5'];
+const PITCH = { GK:[50,92], LCB:[34,78], CB:[50,78], RCB:[66,78], LB:[14,75], RB:[86,75],
+  LWB:[12,60], RWB:[88,60], CDM:[50,63], LM:[17,47], CM:[50,47], RM:[83,47],
+  CAM:[50,31], ST:[50,14] };
+const GROUP = { GK:'gk', CB:'def', LCB:'def', RCB:'def', LB:'def', RB:'def', LWB:'def',
+  RWB:'def', CDM:'mid', CM:'mid', CAM:'mid', LM:'mid', RM:'mid', ST:'att' };
+const GC = { gk:'--pos-gk', def:'--pos-def', mid:'--pos-mid', att:'--pos-att' };
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const D = DATA.T2;
+const state = { width:'full', pos:'a', tp:'a', ramp:'red' };
+
+const av = p => `<span class="avatar" style="background:${PALETTE[p.id % PALETTE.length]}">${
+  p.name.split(' ').map(w=>w[0]).slice(0,2).join('')}</span>`;
+const who = p => `<span class="who">${av(p)}<span class="nm">${p.name}</span></span>`;
+const pctMap = pl => Object.fromEntries(
+  Object.entries(pl.pos).map(([k,v]) => [k, v / pl.total * 100]));
+
+/* ── Player Stats: BrandTable + md:hidden stack ─────────────────── */
+function renderAgg() {
+  document.getElementById('agg-table').innerHTML =
+    '<thead><tr><th>Player</th><th class="num">GP</th><th class="num">Goals</th>' +
+    '<th class="num">Assists</th><th class="num">Minutes</th></tr></thead><tbody>' +
+    AGG.map(p => `<tr title="Opens the per-match breakdown dialog">
+      <td>${who(p)}</td><td class="num">${p.apps}</td><td class="num">${p.goals}</td>
+      <td class="num">${p.assists}</td><td class="num">${p.minutes}</td></tr>`).join('') + '</tbody>';
+
+  document.getElementById('agg-stack').innerHTML = AGG.map(p => `<div class="stackcard"
+      title="Tap opens the per-match breakdown dialog">
+      <div class="stackhead">${av(p)}
+        <div style="min-width:0"><div class="nm" style="font-weight:600;font-size:13px">${p.name}</div>
+          <div class="jersey">#${p.jersey}</div></div></div>
+      <div class="statline">
+        <div><b>${p.apps}</b><span>GP</span></div><div><b>${p.goals}</b><span>Goals</span></div>
+        <div><b>${p.assists}</b><span>Assists</span></div><div><b>${p.minutes}</b><span>Mins</span></div>
+      </div></div>`).join('') +
+    '<p class="hint">Row tap opens PlayerMatchBreakdownDialog — the behaviour that must survive BrandTable adoption.</p>';
+}
+
+/* ── Top Performers ─────────────────────────────────────────────── */
+const TP = [
+  { cat:'Top Scorer',   unit:'goals',   value:3, players:[{id:9,name:'Nico Brandt'}] },
+  { cat:'Top Assister', unit:'assists', value:3, players:[{id:10,name:'Jasper Quinn'}] },
+];
+function renderTP() {
+  const el = document.getElementById('tp-body');
+  if (state.tp === 'a') {
+    el.innerHTML = `<div class="cardrow">` + TP.map(r => `<div class="statcard">
+      <div class="cat">${r.cat}</div>
+      <div><span class="value">${r.value}</span><span class="unit">${r.unit}</span></div>
+      <div class="names">${r.players.map(who).join('')}</div></div>`).join('') + `</div>`;
+  } else if (state.tp === 'b') {
+    el.innerHTML = `<div class="card"><table class="tp">
+      <thead><tr><th>Category</th><th>Player</th><th style="text-align:right">#</th></tr></thead>
+      <tbody>` + TP.map(r => `<tr><td class="cat">${r.cat}</td>
+        <td><div class="names" style="margin:0">${r.players.map(who).join('')}</div></td>
+        <td class="num">${r.value}</td></tr>`).join('') + `</tbody></table></div>`;
+  } else {
+    el.innerHTML = `<div class="podium">` + TP.map(r => `<div class="hero">
+      <div class="cat">${r.cat}</div>
+      <div><span class="value">${r.value}</span><span class="unit">${r.unit}</span></div>
+      <div class="names">${r.players.map(who).join('')}</div></div>`).join('') + `</div>`;
+  }
+}
+
+/* ── Actual Positions ───────────────────────────────────────────── */
+function renderPos() {
+  const el = document.getElementById('pos-body');
+  const lg = document.getElementById('pos-legend');
+  lg.innerHTML = '';
+  if (state.pos === 'a') {
+    const rgb = state.ramp === 'red' ? css('--ramp-red-rgb') : css('--ramp-maroon-rgb');
+    let h = '<thead><tr><th class="name-col">Player</th>' +
+      D.positions.map(p => `<th>${p}</th>`).join('') + '</tr></thead><tbody>';
+    for (const pl of D.players) {
+      const pm = pctMap(pl);
+      h += `<tr><td class="name-col">${pl.name}</td>`;
+      for (const pos of D.positions) {
+        const pct = pm[pos] ?? 0;
+        h += pct === 0 ? '<td><div class="cell zero">0%</div></td>'
+          : `<td><div class="cell" style="background-color:rgba(${rgb},${
+              Math.round(10 + (pct/100)*60)/100})" title="${pos}: ${pl.pos[pos]} min">${
+              Math.round(pct)}%</div></td>`;
+      }
+      h += '</tr>';
+    }
+    el.innerHTML = `<div class="card"><div class="scroller"><table class="matrix">${h}</tbody></table></div></div>`;
+  } else if (state.pos === 'b') {
+    lg.innerHTML = [...new Set(D.positions.map(p => GROUP[p]))].map(g =>
+      `<span><i class="swatch" style="background:${css(GC[g])}"></i>${
+        {gk:'Goalkeeper',def:'Defence',mid:'Midfield',att:'Attack'}[g]}</span>`).join('');
+    el.innerHTML = `<div class="card">` + D.players.map(pl => {
+      const ordered = Object.entries(pctMap(pl)).sort((a,b) => b[1]-a[1]);
+      return `<div class="barrow"><div class="barhead">
+        <span class="barname">${pl.name}</span>
+        <span class="bartotal">${ordered[0][0]} ${Math.round(ordered[0][1])}%</span></div>
+        <div class="bar">` + ordered.map(([pos,pct]) =>
+          `<div class="seg" style="width:${pct}%;background:${css(GC[GROUP[pos]])}"
+                title="${pos}: ${pl.pos[pos]} min">${pct >= 11 ? pos : ''}</div>`).join('') +
+        `</div></div>`;
+    }).join('') + `</div>`;
+  } else {
+    el.innerHTML = `<div class="pitchgrid">` + D.players.map(pl => {
+      const ordered = Object.entries(pctMap(pl)).sort((a,b) => b[1]-a[1]);
+      const dots = ordered.map(([pos,pct]) => {
+        const [x,y] = PITCH[pos], size = 19 + (pct/100)*26;
+        return `<div class="dot" style="left:${x}%;top:${y}%;width:${size}px;height:${size}px;
+          background:${css(GC[GROUP[pos]])};opacity:${0.34 + (pct/100)*0.66};
+          font-size:${size < 26 ? 7 : 9}px" title="${pos}: ${pl.pos[pos]} min">${pos}</div>`;
+      }).join('');
+      return `<div class="pitchcard"><div class="pitchname">${pl.name}</div>
+        <div class="pitchmeta">${ordered[0][0]} ${Math.round(ordered[0][1])}%</div>
+        <div class="pitch">
+          <div class="line" style="left:0;right:0;top:50%;height:1px"></div>
+          <div class="line" style="left:28%;right:28%;bottom:0;height:16%;border:1px solid #e2e8f0;background:transparent"></div>
+          <div class="line" style="left:28%;right:28%;top:0;height:16%;border:1px solid #e2e8f0;background:transparent"></div>
+          ${dots}</div></div>`;
+    }).join('') + `</div>`;
+  }
+}
+
+function render() {
+  const narrow = state.width !== 'full';
+  document.getElementById('agg-wide').style.display  = narrow ? 'none' : '';
+  document.getElementById('agg-stack').style.display = narrow ? 'flex' : 'none';
+  renderAgg(); renderTP(); renderPos();
+}
+document.querySelectorAll('.variant-tab').forEach(b => b.addEventListener('click', () => {
+  state.width = b.dataset.w;
+  document.querySelectorAll('.variant-tab').forEach(x => x.classList.remove('active'));
+  b.classList.add('active');
+  const s = document.getElementById('shell');
+  s.classList.remove('phone','phone-sm');
+  if (state.width !== 'full') s.classList.add(state.width);
+  render();
+}));
+document.getElementById('posform').addEventListener('change', e => { state.pos  = e.target.value; render(); });
+document.getElementById('tpform').addEventListener('change',  e => { state.tp   = e.target.value; render(); });
+document.getElementById('ramp').addEventListener('change',    e => { state.ramp = e.target.value; render(); });
+render();
+</script>
+</body>
+</html>

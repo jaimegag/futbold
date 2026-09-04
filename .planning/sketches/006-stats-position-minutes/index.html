@@ -1,0 +1,647 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sketch 006 — Actual Positions</title>
+<link rel="stylesheet" href="../themes/app-light.css">
+<style>
+  * { box-sizing: border-box; }
+  body { margin:0; background: var(--color-bg); color: var(--color-text);
+         font-family: var(--font-sans); font-size: var(--text-sm); padding-top: 96px; }
+
+  /* ── variant tabs ─────────────────────────────────────────────── */
+  #variant-nav { position:fixed; top:0; left:0; right:0; z-index:9998;
+    background: var(--color-surface); border-bottom:1px solid var(--color-border);
+    padding:8px 12px; display:flex; gap:6px; flex-wrap:wrap; align-items:center; }
+  .variant-tab { font: inherit; font-size:13px; padding:6px 12px; cursor:pointer;
+    border:1px solid var(--color-border); background:var(--color-surface);
+    color: var(--color-text-muted); border-radius: var(--radius-md);
+    transition: all .15s ease; }
+  .variant-tab:hover { background: var(--color-surface-alt); color: var(--color-text); }
+  .variant-tab.active { background: var(--brand-maroon); border-color: var(--brand-maroon);
+    color: var(--brand-maroon-label); font-weight:700; }
+  #controls { position:fixed; top:45px; left:0; right:0; z-index:9997;
+    background: var(--color-surface-alt); border-bottom:1px solid var(--color-border);
+    padding:7px 12px; display:flex; gap:14px; flex-wrap:wrap; align-items:center;
+    font-size:12px; color: var(--color-text-muted); }
+  #controls label { display:inline-flex; align-items:center; gap:5px; cursor:pointer; }
+  #controls select, #controls button { font:inherit; padding:3px 7px; border-radius:var(--radius-sm);
+    border:1px solid var(--color-border); background:var(--color-surface);
+    color:var(--color-text); cursor:pointer; }
+  .ctl-group { display:flex; align-items:center; gap:6px; }
+  .ctl-group > b { font-weight:600; color:var(--color-text); font-size:11px;
+    text-transform:uppercase; letter-spacing:.04em; }
+
+  /* ── page frame (mirrors PageShell) ───────────────────────────── */
+  .stage { padding:20px 16px 80px; }
+  .shell { max-width:1024px; margin:0 auto; transition: max-width .2s ease; }
+  .shell.phone { max-width:390px; outline:1px dashed #cbd5e1; outline-offset:12px; }
+  .shell.phone-sm { max-width:360px; outline:1px dashed #cbd5e1; outline-offset:12px; }
+  h1.page-title { font-size: var(--text-2xl); font-weight:700; display:inline-block;
+    border-bottom:3px solid var(--brand-maroon); padding-bottom:4px; margin:0 0 4px; }
+  .subtitle { color: var(--color-text-muted); font-size: var(--text-sm); margin:0 0 20px; }
+  h2.section { font-size: var(--text-sm); font-weight:600; color:var(--color-text-muted);
+    text-transform:uppercase; letter-spacing:.05em; margin:0 0 12px; }
+  .note { font-size:12px; color:var(--color-text-muted); margin:0 0 14px; line-height:1.5; }
+  .note b { color: var(--color-text); }
+  .variant { display:none; }
+  .variant.active { display:block; }
+  .card { background:var(--color-surface); border:1px solid var(--color-border);
+    border-radius: var(--radius-lg); overflow:hidden; }
+
+  /* ── A: heat matrix ───────────────────────────────────────────── */
+  table.matrix { width:100%; border-collapse:collapse; font-size:13px; }
+  table.matrix thead tr { background: var(--brand-maroon); }
+  table.matrix th { color: var(--brand-maroon-label); font-weight:700; font-size:11px;
+    padding:9px 6px; text-align:right; white-space:nowrap; }
+  table.matrix th.name-col { text-align:left; padding-left:12px; }
+  table.matrix td { padding:0; text-align:right; font-variant-numeric: tabular-nums;
+    border-bottom:1px solid var(--color-border); }
+  table.matrix tbody tr:last-child td { border-bottom:0; }
+  table.matrix td.name-col { padding:8px 6px 8px 12px; text-align:left; font-weight:500;
+    white-space:nowrap; background: var(--color-surface); }
+  .cell { padding:8px 6px; height:100%; line-height:1.25; }
+  .cell .pct { font-weight:600; }
+  .cell .mins { display:block; font-size:10px; opacity:.68; font-weight:400; }
+  .cell.zero { color:#cbd5e1; font-weight:400; }
+  .scroller { overflow-x:auto; }
+
+  /* ── B: stacked bars ──────────────────────────────────────────── */
+  .barlist { display:flex; flex-direction:column; }
+  .barrow { padding:11px 14px; border-bottom:1px solid var(--color-border); }
+  .barrow:last-child { border-bottom:0; }
+  .barhead { display:flex; justify-content:space-between; align-items:baseline;
+    gap:8px; margin-bottom:6px; }
+  .barname { font-weight:600; font-size:13px; min-width:0; overflow:hidden;
+    text-overflow:ellipsis; white-space:nowrap; }
+  .bartotal { font-size:11px; color:var(--color-text-muted); flex-shrink:0;
+    font-variant-numeric: tabular-nums; }
+  .bar { display:flex; height:26px; border-radius:var(--radius-sm); overflow:hidden;
+    background:var(--color-surface-alt); }
+  .seg { display:flex; align-items:center; justify-content:center; font-size:10px;
+    font-weight:700; color:#fff; white-space:nowrap; overflow:hidden;
+    transition: filter .15s ease; cursor:default;
+    /* Adjacent same-group segments (e.g. CM|CAM|LM, all midfield green) would otherwise
+       merge into one block — this hairline is what keeps the split readable. */
+    box-shadow: inset -1.5px 0 0 var(--color-surface); }
+  .seg:last-child { box-shadow:none; }
+  .seg:hover { filter: brightness(1.15); }
+  .legend { display:flex; flex-wrap:wrap; gap:10px; margin-bottom:12px; font-size:11px;
+    color:var(--color-text-muted); }
+  .legend span { display:inline-flex; align-items:center; gap:5px; }
+  .swatch { width:10px; height:10px; border-radius:2px; display:inline-block; }
+
+  /* ── C: pitch diagram ─────────────────────────────────────────── */
+  .pitchgrid { display:grid; grid-template-columns:repeat(auto-fill, minmax(168px, 1fr));
+    gap:12px; }
+  .pitchcard { background:var(--color-surface); border:1px solid var(--color-border);
+    border-radius:var(--radius-lg); padding:10px; transition: box-shadow .15s ease; }
+  .pitchcard:hover { box-shadow: var(--shadow-md); }
+  .pitchname { font-weight:600; font-size:12.5px; margin-bottom:2px; overflow:hidden;
+    text-overflow:ellipsis; white-space:nowrap; }
+  .pitchmeta { font-size:10.5px; color:var(--color-text-muted); margin-bottom:8px; }
+  .pitch { position:relative; width:100%; aspect-ratio:3/4; border-radius:var(--radius-sm);
+    background:#f1f5f9; border:1px solid var(--color-border); overflow:hidden; }
+  .pitch .line { position:absolute; background:#e2e8f0; }
+  .dot { position:absolute; transform:translate(-50%,-50%); border-radius:var(--radius-full);
+    display:flex; align-items:center; justify-content:center; font-weight:800;
+    color:#fff; transition: transform .15s ease; }
+  .dot:hover { transform:translate(-50%,-50%) scale(1.14); }
+  .dot.empty { background:transparent; color:#cbd5e1; border:1px dashed #e2e8f0; font-weight:600; }
+
+  /* ── toolbar ──────────────────────────────────────────────────── */
+  #sketch-tools { position:fixed; bottom:12px; right:12px; z-index:9999;
+    font-family:system-ui; font-size:12px; background:rgba(0,0,0,0.72); color:#fff;
+    padding:8px 12px; border-radius:8px; opacity:0.42; transition:opacity .2s;
+    display:flex; gap:8px; align-items:center; }
+  #sketch-tools select, #sketch-tools button { font:inherit; padding:2px 6px;
+    border-radius:4px; border:1px solid rgba(255,255,255,.25);
+    background:rgba(255,255,255,.1); color:#fff; cursor:pointer; }
+</style>
+</head>
+<body>
+
+<div id="variant-nav">
+  <button class="variant-tab active" data-v="a">A: Heat Matrix</button>
+  <button class="variant-tab" data-v="b">B: Stacked Bar</button>
+  <button class="variant-tab" data-v="c">C: Pitch Diagram</button>
+</div>
+
+<div id="controls">
+  <span class="ctl-group"><b>Scope</b>
+    <select id="scope">
+      <option value="T2">Northgate Spring League — 9 cols (default tab)</option>
+      <option value="ALL">All-Time — 14 cols (stress)</option>
+    </select>
+  </span>
+  <span class="ctl-group"><b>D-02</b>
+    <label><input type="radio" name="disp" value="pct" checked> % only</label>
+    <label><input type="radio" name="disp" value="both"> % + minutes</label>
+  </span>
+  <span class="ctl-group"><b>Ramp</b>
+    <select id="ramp">
+      <option value="red">red-500 (ships today)</option>
+      <option value="maroon">brand maroon</option>
+    </select>
+  </span>
+  <span class="ctl-group" id="scale-group"><b>D-01</b>
+    <select id="scale">
+      <option value="global">Global scale (fixed /100)</option>
+      <option value="row">Per-row rescale (today's defect)</option>
+    </select>
+  </span>
+</div>
+
+<div class="stage">
+<div class="shell" id="shell">
+
+  <h1 class="page-title">Stats</h1>
+  <p class="subtitle" id="subtitle"></p>
+
+  <!-- ── Variant A ─────────────────────────────────────────────── -->
+  <div class="variant active" id="variant-a">
+    <h2 class="section">Actual Positions</h2>
+    <p class="note">Today's grid with the <b>D-01</b> fix: opacity divides by a fixed 100 instead of
+      the row maximum. Flip <b>D-01</b> to <i>Per-row rescale</i> to see the defect — every player's
+      own top position renders at the same weight whether it is 37% or 60%.</p>
+    <div class="card"><div class="scroller"><table class="matrix" id="matrix"></table></div></div>
+  </div>
+
+  <!-- ── Variant B ─────────────────────────────────────────────── -->
+  <div class="variant" id="variant-b">
+    <h2 class="section">Actual Positions</h2>
+    <p class="note">One 100%-wide bar per player, segmented by position and coloured by
+      group. Share is read from segment width, so no per-row rescale is possible by construction.
+      Column count stops mattering — 9 and 14 render identically.</p>
+    <div class="legend" id="legend"></div>
+    <div class="card"><div class="barlist" id="barlist"></div></div>
+  </div>
+
+  <!-- ── Variant C ─────────────────────────────────────────────── -->
+  <div class="variant" id="variant-c">
+    <h2 class="section">Actual Positions</h2>
+    <p class="note">A pitch per player; dot size and opacity encode share of that player's minutes.
+      Answers "where does he play" spatially rather than numerically. Hover a dot for the exact value.</p>
+    <div class="pitchgrid" id="pitchgrid"></div>
+  </div>
+
+</div>
+</div>
+
+<div id="sketch-tools"
+     onmouseenter="this.style.opacity='1'" onmouseleave="this.style.opacity='0.42'">
+  <select onchange="document.querySelector('link[href*=themes]').href='../themes/'+this.value+'.css'">
+    <option value="app-light">App light</option>
+    <option value="default">Card dark</option>
+  </select>
+  <button data-w="full">🖥</button>
+  <button data-w="phone">📱 390</button>
+  <button data-w="phone-sm">📱 360</button>
+</div>
+
+<script>
+// Generated from futbold_demo (fabricated Riverbend FC) — see scripts/seed-demo.sql
+const DATA = {
+  "T2": {
+    "positions": [
+      "CM",
+      "CB",
+      "CAM",
+      "RM",
+      "ST",
+      "LB",
+      "LM",
+      "RB",
+      "GK"
+    ],
+    "players": [
+      {
+        "id": 1,
+        "name": "Owen Marsh",
+        "pos": {
+          "GK": 108,
+          "CB": 48,
+          "RB": 16,
+          "LB": 8
+        },
+        "total": 180
+      },
+      {
+        "id": 2,
+        "name": "Theo Blackwood",
+        "pos": {
+          "RB": 74,
+          "RM": 34,
+          "CB": 22
+        },
+        "total": 130
+      },
+      {
+        "id": 3,
+        "name": "Adrian Vale",
+        "pos": {
+          "LB": 48,
+          "LM": 48,
+          "CB": 34
+        },
+        "total": 130
+      },
+      {
+        "id": 4,
+        "name": "Milo Hartley",
+        "pos": {
+          "CB": 60,
+          "RB": 48,
+          "CM": 22
+        },
+        "total": 130
+      },
+      {
+        "id": 5,
+        "name": "Caspian Reeve",
+        "pos": {
+          "CB": 81,
+          "LB": 55,
+          "CM": 29
+        },
+        "total": 165
+      },
+      {
+        "id": 6,
+        "name": "Silas Orwin",
+        "pos": {
+          "CM": 75,
+          "CAM": 34,
+          "LM": 22
+        },
+        "total": 131
+      },
+      {
+        "id": 7,
+        "name": "Rowan Pike",
+        "pos": {
+          "RM": 56,
+          "ST": 47,
+          "CM": 20
+        },
+        "total": 123
+      },
+      {
+        "id": 8,
+        "name": "Elias Thorn",
+        "pos": {
+          "CAM": 44,
+          "LM": 43,
+          "CM": 31
+        },
+        "total": 118
+      },
+      {
+        "id": 9,
+        "name": "Nico Brandt",
+        "pos": {
+          "ST": 80,
+          "CAM": 29,
+          "CM": 24
+        },
+        "total": 133
+      },
+      {
+        "id": 10,
+        "name": "Jasper Quinn",
+        "pos": {
+          "CAM": 75,
+          "CM": 53,
+          "RM": 27
+        },
+        "total": 155
+      },
+      {
+        "id": 11,
+        "name": "Felix Amory",
+        "pos": {
+          "LB": 44,
+          "CM": 42,
+          "LM": 29
+        },
+        "total": 115
+      },
+      {
+        "id": 12,
+        "name": "Otto Lindqvist",
+        "pos": {
+          "RM": 79,
+          "ST": 32,
+          "CAM": 20
+        },
+        "total": 131
+      }
+    ]
+  },
+  "ALL": {
+    "positions": [
+      "CM",
+      "CAM",
+      "CB",
+      "RM",
+      "RB",
+      "LB",
+      "ST",
+      "LM",
+      "GK",
+      "CDM",
+      "LWB",
+      "RWB",
+      "RCB",
+      "LCB"
+    ],
+    "players": [
+      {
+        "id": 1,
+        "name": "Owen Marsh",
+        "pos": {
+          "GK": 192,
+          "CB": 72,
+          "RB": 28,
+          "LB": 8
+        },
+        "total": 300
+      },
+      {
+        "id": 2,
+        "name": "Theo Blackwood",
+        "pos": {
+          "RB": 154,
+          "RM": 46,
+          "RWB": 23,
+          "CB": 22
+        },
+        "total": 245
+      },
+      {
+        "id": 3,
+        "name": "Adrian Vale",
+        "pos": {
+          "LB": 86,
+          "LM": 66,
+          "LWB": 53,
+          "CB": 40
+        },
+        "total": 245
+      },
+      {
+        "id": 4,
+        "name": "Milo Hartley",
+        "pos": {
+          "CB": 131,
+          "RB": 48,
+          "CM": 22,
+          "RCB": 21,
+          "CDM": 11
+        },
+        "total": 233
+      },
+      {
+        "id": 5,
+        "name": "Caspian Reeve",
+        "pos": {
+          "CB": 97,
+          "LB": 55,
+          "CM": 29,
+          "LCB": 11
+        },
+        "total": 192
+      },
+      {
+        "id": 6,
+        "name": "Silas Orwin",
+        "pos": {
+          "CM": 113,
+          "CDM": 53,
+          "CAM": 52,
+          "LM": 22,
+          "RM": 6
+        },
+        "total": 246
+      },
+      {
+        "id": 7,
+        "name": "Rowan Pike",
+        "pos": {
+          "RM": 68,
+          "ST": 56,
+          "CAM": 21,
+          "CM": 20
+        },
+        "total": 165
+      },
+      {
+        "id": 8,
+        "name": "Elias Thorn",
+        "pos": {
+          "CM": 66,
+          "LM": 60,
+          "CDM": 52,
+          "CAM": 50
+        },
+        "total": 228
+      },
+      {
+        "id": 9,
+        "name": "Nico Brandt",
+        "pos": {
+          "ST": 120,
+          "CAM": 72,
+          "CM": 28,
+          "RM": 15
+        },
+        "total": 235
+      },
+      {
+        "id": 10,
+        "name": "Jasper Quinn",
+        "pos": {
+          "CAM": 155,
+          "CM": 76,
+          "RM": 39
+        },
+        "total": 270
+      },
+      {
+        "id": 11,
+        "name": "Felix Amory",
+        "pos": {
+          "LB": 77,
+          "LM": 64,
+          "CM": 42,
+          "LWB": 20
+        },
+        "total": 203
+      },
+      {
+        "id": 12,
+        "name": "Otto Lindqvist",
+        "pos": {
+          "RM": 90,
+          "ST": 49,
+          "CAM": 26
+        },
+        "total": 165
+      }
+    ]
+  }
+};
+
+/* Pitch coordinates for the 14-code vocabulary (x%, y% — y=100 is own goal). */
+const PITCH = {
+  GK:[50,92], LCB:[34,78], CB:[50,78], RCB:[66,78], LB:[14,75], RB:[86,75],
+  LWB:[12,60], RWB:[88,60], CDM:[50,63], LM:[17,47], CM:[50,47], RM:[83,47],
+  CAM:[50,31], ST:[50,14]
+};
+const GROUP = {
+  GK:'gk', CB:'def', LCB:'def', RCB:'def', LB:'def', RB:'def', LWB:'def', RWB:'def',
+  CDM:'mid', CM:'mid', CAM:'mid', LM:'mid', RM:'mid', ST:'att'
+};
+const GROUP_COLOR = { gk:'--pos-gk', def:'--pos-def', mid:'--pos-mid', att:'--pos-att' };
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+
+const state = { variant:'a', scope:'T2', disp:'pct', ramp:'red', scale:'global' };
+
+function pctMap(player) {
+  const m = {};
+  for (const [pos, mins] of Object.entries(player.pos)) m[pos] = (mins / player.total) * 100;
+  return m;
+}
+
+/* ── A: heat matrix ───────────────────────────────────────────── */
+function renderMatrix() {
+  const d = DATA[state.scope];
+  const rgb = state.ramp === 'red' ? css('--ramp-red-rgb') : css('--ramp-maroon-rgb');
+  let html = '<thead><tr><th class="name-col">Player</th>' +
+    d.positions.map(p => `<th>${p}</th>`).join('') + '</tr></thead><tbody>';
+  for (const pl of d.players) {
+    const pm = pctMap(pl);
+    const rowMax = Math.max(0, ...Object.values(pm));
+    html += `<tr><td class="name-col">${pl.name}</td>`;
+    for (const pos of d.positions) {
+      const pct = pm[pos] ?? 0;
+      if (pct === 0) {
+        html += '<td><div class="cell zero">0%</div></td>';
+        continue;
+      }
+      const denom = state.scale === 'global' ? 100 : rowMax;
+      const opacity = Math.round(10 + (pct / denom) * 60) / 100;
+      const mins = pl.pos[pos];
+      const body = state.disp === 'both'
+        ? `<span class="pct">${Math.round(pct)}%</span><span class="mins">${mins}′</span>`
+        : `<span class="pct">${Math.round(pct)}%</span>`;
+      html += `<td><div class="cell" style="background-color: rgba(${rgb}, ${opacity})"
+                    title="${pl.name} — ${pos}: ${mins} min (${Math.round(pct)}%)">${body}</div></td>`;
+    }
+    html += '</tr>';
+  }
+  document.getElementById('matrix').innerHTML = html + '</tbody>';
+}
+
+/* ── B: stacked bars ──────────────────────────────────────────── */
+function renderBars() {
+  const d = DATA[state.scope];
+  const groupsUsed = [...new Set(d.positions.map(p => GROUP[p]))];
+  document.getElementById('legend').innerHTML = groupsUsed.map(g =>
+    `<span><i class="swatch" style="background:${css(GROUP_COLOR[g])}"></i>${
+      {gk:'Goalkeeper', def:'Defence', mid:'Midfield', att:'Attack'}[g]}</span>`).join('');
+
+  document.getElementById('barlist').innerHTML = d.players.map(pl => {
+    const pm = pctMap(pl);
+    const ordered = Object.entries(pm).sort((a, b) => b[1] - a[1]);
+    const segs = ordered.map(([pos, pct]) => {
+      const mins = pl.pos[pos];
+      const label = pct >= 11 ? (state.disp === 'both' ? `${pos} ${mins}′` : pos) : '';
+      return `<div class="seg" style="width:${pct}%; background:${css(GROUP_COLOR[GROUP[pos]])}"
+                   title="${pos}: ${mins} min (${Math.round(pct)}%)">${label}</div>`;
+    }).join('');
+    const top = ordered[0];
+    return `<div class="barrow">
+      <div class="barhead">
+        <span class="barname">${pl.name}</span>
+        <span class="bartotal">${top[0]} ${Math.round(top[1])}%${
+          state.disp === 'both' ? ` · ${pl.total}′ total` : ''}</span>
+      </div>
+      <div class="bar">${segs}</div>
+    </div>`;
+  }).join('');
+}
+
+/* ── C: pitch diagram ─────────────────────────────────────────── */
+function renderPitches() {
+  const d = DATA[state.scope];
+  document.getElementById('pitchgrid').innerHTML = d.players.map(pl => {
+    const pm = pctMap(pl);
+    const ordered = Object.entries(pm).sort((a, b) => b[1] - a[1]);
+    const dots = ordered.map(([pos, pct]) => {
+      const [x, y] = PITCH[pos];
+      const size = 19 + (pct / 100) * 26;              /* global scale — no per-row rescale */
+      const alpha = 0.34 + (pct / 100) * 0.66;
+      const fs = size < 26 ? 7 : 9;                   /* every dot stays labelled */
+      const mins = pl.pos[pos];
+      const c = css(GROUP_COLOR[GROUP[pos]]);
+      return `<div class="dot" style="left:${x}%; top:${y}%; width:${size}px; height:${size}px;
+                   background:${c}; opacity:${alpha}; font-size:${fs}px"
+                   title="${pos}: ${mins} min (${Math.round(pct)}%)">${pos}</div>`;
+    }).join('');
+    const top = ordered[0];
+    return `<div class="pitchcard">
+      <div class="pitchname">${pl.name}</div>
+      <div class="pitchmeta">${top[0]} ${Math.round(top[1])}%${
+        state.disp === 'both' ? ` · ${pl.total}′` : ''}</div>
+      <div class="pitch">
+        <div class="line" style="left:0;right:0;top:50%;height:1px"></div>
+        <div class="line" style="left:28%;right:28%;bottom:0;height:16%;
+             border:1px solid #e2e8f0; background:transparent"></div>
+        <div class="line" style="left:28%;right:28%;top:0;height:16%;
+             border:1px solid #e2e8f0; background:transparent"></div>
+        ${dots}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function render() {
+  const d = DATA[state.scope];
+  document.getElementById('subtitle').textContent =
+    `${d.players.length} players · ${d.positions.length} positions · ` +
+    (state.scope === 'T2' ? 'Northgate Spring League (9v9)' : 'All-Time');
+  document.getElementById('scale-group').style.visibility =
+    state.variant === 'a' ? 'visible' : 'hidden';
+  if (state.variant === 'a') renderMatrix();
+  else if (state.variant === 'b') renderBars();
+  else renderPitches();
+}
+
+document.querySelectorAll('.variant-tab').forEach(btn => {
+  btn.addEventListener('click', () => {
+    state.variant = btn.dataset.v;
+    document.querySelectorAll('.variant-tab').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.variant').forEach(v => v.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('variant-' + state.variant).classList.add('active');
+    render();
+  });
+});
+document.getElementById('scope').addEventListener('change', e => { state.scope = e.target.value; render(); });
+document.getElementById('ramp').addEventListener('change',  e => { state.ramp  = e.target.value; render(); });
+document.getElementById('scale').addEventListener('change', e => { state.scale = e.target.value; render(); });
+document.querySelectorAll('input[name=disp]').forEach(r =>
+  r.addEventListener('change', e => { state.disp = e.target.value; render(); }));
+document.querySelectorAll('#sketch-tools button').forEach(b =>
+  b.addEventListener('click', () => {
+    const s = document.getElementById('shell');
+    s.classList.remove('phone', 'phone-sm');
+    if (b.dataset.w !== 'full') s.classList.add(b.dataset.w);
+  }));
+
+render();
+</script>
+</body>
+</html>

@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sketch 007 — Top Performers</title>
+<link rel="stylesheet" href="../themes/app-light.css">
+<style>
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--color-bg); color:var(--color-text);
+         font-family:var(--font-sans); font-size:var(--text-sm); padding-top:96px; }
+
+  #variant-nav { position:fixed; top:0; left:0; right:0; z-index:9998;
+    background:var(--color-surface); border-bottom:1px solid var(--color-border);
+    padding:8px 12px; display:flex; gap:6px; flex-wrap:wrap; }
+  .variant-tab { font:inherit; font-size:13px; padding:6px 12px; cursor:pointer;
+    border:1px solid var(--color-border); background:var(--color-surface);
+    color:var(--color-text-muted); border-radius:var(--radius-md); transition:all .15s ease; }
+  .variant-tab:hover { background:var(--color-surface-alt); color:var(--color-text); }
+  .variant-tab.active { background:var(--brand-maroon); border-color:var(--brand-maroon);
+    color:var(--brand-maroon-label); font-weight:700; }
+  #controls { position:fixed; top:45px; left:0; right:0; z-index:9997;
+    background:var(--color-surface-alt); border-bottom:1px solid var(--color-border);
+    padding:7px 12px; display:flex; gap:14px; flex-wrap:wrap; align-items:center;
+    font-size:12px; color:var(--color-text-muted); }
+  #controls b { font-weight:600; color:var(--color-text); font-size:11px;
+    text-transform:uppercase; letter-spacing:.04em; }
+  #controls select { font:inherit; padding:3px 7px; border-radius:var(--radius-sm);
+    border:1px solid var(--color-border); background:var(--color-surface);
+    color:var(--color-text); cursor:pointer; }
+  .synthetic-flag { display:none; background:#fef3c7; color:#92400e; padding:2px 8px;
+    border-radius:var(--radius-full); font-size:11px; font-weight:600; }
+  .synthetic-flag.on { display:inline-block; }
+
+  .stage { padding:20px 16px 80px; }
+  .shell { max-width:1024px; margin:0 auto; transition:max-width .2s ease; }
+  .shell.phone { max-width:390px; outline:1px dashed #cbd5e1; outline-offset:12px; }
+  .shell.phone-sm { max-width:360px; outline:1px dashed #cbd5e1; outline-offset:12px; }
+  h1.page-title { font-size:var(--text-2xl); font-weight:700; display:inline-block;
+    border-bottom:3px solid var(--brand-maroon); padding-bottom:4px; margin:0 0 20px; }
+  h2.section { font-size:var(--text-sm); font-weight:600; color:var(--color-text-muted);
+    text-transform:uppercase; letter-spacing:.05em; margin:0 0 12px; }
+  .note { font-size:12px; color:var(--color-text-muted); margin:0 0 16px; line-height:1.5; }
+  .note b { color:var(--color-text); }
+  .variant { display:none; } .variant.active { display:block; }
+
+  /* ── A: stat cards ─────────────────────────────────────────── */
+  .cardrow { display:grid; grid-template-columns:repeat(auto-fit, minmax(240px,1fr)); gap:12px; }
+  .statcard { background:var(--color-surface); border:1px solid var(--color-border);
+    border-radius:var(--radius-lg); padding:16px 18px; transition:box-shadow .15s ease; }
+  .statcard:hover { box-shadow:var(--shadow-md); }
+  .statcard .cat { font-size:11px; font-weight:700; text-transform:uppercase;
+    letter-spacing:.06em; color:var(--brand-maroon); margin-bottom:10px; }
+  .statcard .figure { display:flex; align-items:baseline; gap:8px; margin-bottom:8px; }
+  .statcard .value { font-size:44px; font-weight:800; line-height:1;
+    font-variant-numeric:tabular-nums; color:var(--color-text); }
+  .statcard .unit { font-size:12px; color:var(--color-text-muted); }
+  .statcard .names { display:flex; flex-direction:column; gap:5px; }
+  .who { display:flex; align-items:center; gap:8px; font-weight:600; font-size:13.5px;
+    min-width:0; }
+  .who .nm { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .avatar { width:24px; height:24px; border-radius:var(--radius-full); flex-shrink:0;
+    display:flex; align-items:center; justify-content:center; color:#fff;
+    font-size:10px; font-weight:700; }
+  .empty-note { color:var(--color-text-muted); font-weight:400; font-size:12.5px; }
+
+  /* ── B: table in a card ────────────────────────────────────── */
+  .card { background:var(--color-surface); border:1px solid var(--color-border);
+    border-radius:var(--radius-lg); overflow:hidden; }
+  table.tp { width:100%; border-collapse:collapse; font-size:13px; }
+  table.tp thead tr { background:var(--brand-maroon); }
+  table.tp th { color:var(--brand-maroon-label); font-weight:700; font-size:11px;
+    padding:9px 12px; text-align:left; text-transform:uppercase; letter-spacing:.04em; }
+  table.tp th.num { text-align:right; }
+  table.tp td { padding:11px 12px; border-bottom:1px solid var(--color-border);
+    vertical-align:top; }
+  table.tp tbody tr:last-child td { border-bottom:0; }
+  table.tp td.num { text-align:right; font-variant-numeric:tabular-nums;
+    font-size:20px; font-weight:800; width:64px; }
+  table.tp td.cat { color:var(--color-text-muted); font-size:11px; font-weight:700;
+    text-transform:uppercase; letter-spacing:.05em; width:120px; white-space:nowrap; }
+
+  /* ── C: podium ─────────────────────────────────────────────── */
+  .podium { display:grid; grid-template-columns:repeat(auto-fit, minmax(280px,1fr)); gap:14px; }
+  .hero { position:relative; border-radius:var(--radius-lg); overflow:hidden;
+    background:linear-gradient(135deg, var(--brand-maroon) 0%, var(--brand-maroon-deep) 100%);
+    color:#fff; padding:20px; transition:transform .15s ease; }
+  .hero:hover { transform:translateY(-3px); }
+  .hero .cat { font-size:11px; font-weight:700; text-transform:uppercase;
+    letter-spacing:.08em; opacity:.72; margin-bottom:14px; }
+  .hero .value { font-size:60px; font-weight:900; line-height:.9;
+    font-variant-numeric:tabular-nums; }
+  .hero .unit { font-size:12px; opacity:.7; margin-left:6px; font-weight:600; }
+  .hero .names { margin-top:14px; display:flex; flex-direction:column; gap:6px; }
+  .hero .who { font-size:14px; }
+  .hero .avatar { border:1.5px solid rgba(255,255,255,.35); }
+
+  #sketch-tools { position:fixed; bottom:12px; right:12px; z-index:9999;
+    font-family:system-ui; font-size:12px; background:rgba(0,0,0,0.72); color:#fff;
+    padding:8px 12px; border-radius:8px; opacity:.42; transition:opacity .2s;
+    display:flex; gap:8px; }
+  #sketch-tools select, #sketch-tools button { font:inherit; padding:2px 6px; border-radius:4px;
+    border:1px solid rgba(255,255,255,.25); background:rgba(255,255,255,.1);
+    color:#fff; cursor:pointer; }
+</style>
+</head>
+<body>
+
+<div id="variant-nav">
+  <button class="variant-tab active" data-v="a">A: Stat Cards</button>
+  <button class="variant-tab" data-v="b">B: Table in a Card</button>
+  <button class="variant-tab" data-v="c">C: Podium / Hero</button>
+</div>
+
+<div id="controls">
+  <b>State</b>
+  <select id="state">
+    <option value="seed">Seed — single leader (Northgate Spring League)</option>
+    <option value="tie3">3-way tie at 1 goal (D-05 hazard)</option>
+    <option value="tie5">5-way tie, one long name (worst case)</option>
+    <option value="zero">No goals or assists yet</option>
+  </select>
+  <span class="synthetic-flag" id="synflag">⚠ synthetic — not in the seed</span>
+</div>
+
+<div class="stage"><div class="shell" id="shell">
+  <h1 class="page-title">Stats</h1>
+
+  <div class="variant active" id="variant-a">
+    <h2 class="section">Top Performers</h2>
+    <p class="note">One card per category with the value as the dominant figure. Stacks natively
+      on a phone. Ties become <b>stacked rows inside the card</b> rather than a comma-joined string.</p>
+    <div class="cardrow" id="a-body"></div>
+  </div>
+
+  <div class="variant" id="variant-b">
+    <h2 class="section">Top Performers</h2>
+    <p class="note">Closest to what ships today, but inside a bordered card with the maroon header
+      and a large numeral. Ties stack within the cell, so the row grows rather than the text wrapping.</p>
+    <div class="card"><table class="tp" id="b-body"></table></div>
+  </div>
+
+  <div class="variant" id="variant-c">
+    <h2 class="section">Top Performers</h2>
+    <p class="note">Full maroon hero per category — the heaviest treatment. Real visual weight, but
+      it competes with the maroon table headers below it. Judge this one in composition (sketch 008),
+      not alone.</p>
+    <div class="podium" id="c-body"></div>
+  </div>
+</div></div>
+
+<div id="sketch-tools" onmouseenter="this.style.opacity='1'" onmouseleave="this.style.opacity='0.42'">
+  <select onchange="document.querySelector('link[href*=themes]').href='../themes/'+this.value+'.css'">
+    <option value="app-light">App light</option>
+    <option value="default">Card dark</option>
+  </select>
+  <button data-w="full">🖥</button>
+  <button data-w="phone">📱 390</button>
+  <button data-w="phone-sm">📱 360</button>
+</div>
+
+<script>
+/* Names are the fabricated Riverbend FC roster (scripts/seed-demo.sql). The `seed` state is
+   the real aggregate from futbold_demo; every other state is SYNTHETIC and flagged as such —
+   the seed contains no tie, and D-05 names ties as the hazard this element must handle. */
+const PALETTE = ['#dc2626','#2563eb','#16a34a','#ca8a04','#9333ea','#0891b2','#ea580c','#4f46e5'];
+const STATES = {
+  seed: { synthetic:false, rows:[
+    { cat:'Top Scorer',   unit:'goals',   value:3, players:[{id:9,name:'Nico Brandt'}] },
+    { cat:'Top Assister', unit:'assists', value:3, players:[{id:10,name:'Jasper Quinn'}] },
+  ]},
+  tie3: { synthetic:true, rows:[
+    { cat:'Top Scorers',  unit:'goals',   value:1, players:[
+      {id:9,name:'Nico Brandt'},{id:12,name:'Otto Lindqvist'},{id:7,name:'Rowan Pike'}] },
+    { cat:'Top Assister', unit:'assists', value:2, players:[{id:10,name:'Jasper Quinn'}] },
+  ]},
+  tie5: { synthetic:true, rows:[
+    { cat:'Top Scorers',  unit:'goals',   value:1, players:[
+      {id:9,name:'Nico Brandt'},{id:12,name:'Otto Lindqvist'},{id:7,name:'Rowan Pike'},
+      {id:8,name:'Elias Thorn'},{id:5,name:'Caspian Maximilian Reeve-Ashcombe'}] },
+    { cat:'Top Assisters', unit:'assists', value:1, players:[
+      {id:10,name:'Jasper Quinn'},{id:11,name:'Felix Amory'}] },
+  ]},
+  zero: { synthetic:true, rows:[] },
+};
+
+const state = { variant:'a', key:'seed' };
+const av = p => `<span class="avatar" style="background:${PALETTE[p.id % PALETTE.length]}">${
+  p.name.split(' ').map(w=>w[0]).slice(0,2).join('')}</span>`;
+const who = p => `<span class="who">${av(p)}<span class="nm">${p.name}</span></span>`;
+
+function renderA(rows) {
+  document.getElementById('a-body').innerHTML = rows.length === 0
+    ? `<div class="statcard"><div class="cat">Top Performers</div>
+         <div class="empty-note">No goals or assists recorded yet.</div></div>`
+    : rows.map(r => `<div class="statcard">
+        <div class="cat">${r.cat}</div>
+        <div class="figure"><span class="value">${r.value}</span><span class="unit">${r.unit}</span></div>
+        <div class="names">${r.players.map(who).join('')}</div>
+      </div>`).join('');
+}
+function renderB(rows) {
+  document.getElementById('b-body').innerHTML = rows.length === 0
+    ? `<tbody><tr><td class="empty-note" style="padding:20px 12px">No goals or assists recorded yet.</td></tr></tbody>`
+    : '<thead><tr><th>Category</th><th>Player</th><th class="num">#</th></tr></thead><tbody>' +
+      rows.map(r => `<tr>
+        <td class="cat">${r.cat}</td>
+        <td><div class="names">${r.players.map(who).join('')}</div></td>
+        <td class="num">${r.value}</td></tr>`).join('') + '</tbody>';
+}
+function renderC(rows) {
+  document.getElementById('c-body').innerHTML = rows.length === 0
+    ? `<div class="hero"><div class="cat">Top Performers</div>
+         <div style="opacity:.75;font-size:13px">No goals or assists recorded yet.</div></div>`
+    : rows.map(r => `<div class="hero">
+        <div class="cat">${r.cat}</div>
+        <div><span class="value">${r.value}</span><span class="unit">${r.unit}</span></div>
+        <div class="names">${r.players.map(who).join('')}</div>
+      </div>`).join('');
+}
+function render() {
+  const st = STATES[state.key];
+  document.getElementById('synflag').classList.toggle('on', st.synthetic);
+  renderA(st.rows); renderB(st.rows); renderC(st.rows);
+}
+document.querySelectorAll('.variant-tab').forEach(btn => btn.addEventListener('click', () => {
+  state.variant = btn.dataset.v;
+  document.querySelectorAll('.variant-tab').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.variant').forEach(v => v.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('variant-' + state.variant).classList.add('active');
+}));
+document.getElementById('state').addEventListener('change', e => { state.key = e.target.value; render(); });
+document.querySelectorAll('#sketch-tools button').forEach(b => b.addEventListener('click', () => {
+  const s = document.getElementById('shell');
+  s.classList.remove('phone','phone-sm');
+  if (b.dataset.w !== 'full') s.classList.add(b.dataset.w);
+}));
+render();
+</script>
+</body>
+</html>

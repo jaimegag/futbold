@@ -1,0 +1,60 @@
+/* Futbold App Chrome — light theme.
+ *
+ * Mirrors the SHIPPED app, not the trading card. `themes/default.css` is the dark
+ * maroon + platinum card theme (sketches 001-005); every value below is lifted from
+ * the live frontend so a Stats-page sketch is judged against real chrome:
+ *   - page ground      frontend/src/components/layout/PageShell.tsx  bg-[#f8fafc]
+ *   - brand maroon     frontend/src/components/ui/brand-table.tsx    BRAND_TABLE_HEADER_CLASS
+ *   - slate tokens     frontend/src/index.css  (oklch, converted to hex here)
+ */
+:root {
+  /* Ground and surfaces */
+  --color-bg: #f8fafc;              /* PageShell */
+  --color-surface: #ffffff;         /* BRAND_TABLE_ROW_CLASS bg-white */
+  --color-surface-alt: #f1f5f9;     /* --muted */
+  --color-border: #e2e8f0;          /* --border */
+
+  /* Text */
+  --color-text: #020617;            /* --foreground */
+  --color-text-muted: #64748b;      /* --muted-foreground */
+
+  /* Brand */
+  --brand-maroon: #8b1c1c;          /* the one maroon definition */
+  --brand-maroon-label: #fdecec;    /* header label text on maroon */
+  --brand-maroon-deep: #450a0a;     /* card-theme base, for ramp endpoints */
+
+  /* Heat ramps — the two candidates for "Actual Positions" (CONTEXT: Claude's discretion).
+     Both are consumed as rgba(<triplet>, alpha) inline per CLAUDE.md: the position-badge
+     red scale uses inline rgba and NEVER Tailwind gradient classes. */
+  --ramp-red-rgb: 239, 68, 68;      /* red-500 — what ships today */
+  --ramp-maroon-rgb: 139, 28, 28;   /* brand maroon — the alternative */
+
+  /* Position group colors (matches PositionBadge grouping: gk / def / mid / att) */
+  --pos-gk:  #ca8a04;
+  --pos-def: #2563eb;
+  --pos-mid: #16a34a;
+  --pos-att: #dc2626;
+
+  /* Typography */
+  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.25rem;
+  --text-2xl: 1.5rem;
+
+  /* Spacing */
+  --space-1: 4px;  --space-2: 8px;  --space-3: 12px;
+  --space-4: 16px; --space-6: 24px; --space-8: 32px;
+
+  /* Shapes — --radius: 0.625rem */
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 10px;
+  --radius-full: 9999px;
+
+  /* Shadows */
+  --shadow-sm: 0 1px 2px rgba(2,6,23,0.05);
+  --shadow-md: 0 4px 6px rgba(2,6,23,0.07);
+}

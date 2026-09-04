@@ -145,31 +145,53 @@ INSERT INTO player_match_stats (id, match_id, player_id, goals, assists, minutes
 (59, 5, 7,  0, 0, 18, 'MANUAL'),
 (60, 5, 12, 0, 0, 15, 'MANUAL');
 
--- ── player_match_position_minutes (one row per stat, minutes = that row's minutes_played) ─────
--- Jasper Quinn (stat_id 8/20/32/43/56) accumulates CAM (majority) > CM (secondary) > RM (tertiary)
--- across the season. Silas Orwin (top actual CM, not first-preferred CDM) and Otto Lindqvist
--- (top actual RM, not first-preferred ST) exercise the preferred-vs-actual distinction.
+-- ── player_match_position_minutes (splits each appearance across 2–3 positions) ───────────
+-- Shape is calibrated against the real dev database (measured 2026-09-03): every player
+-- appears at several positions, none at only one, and the top share per player sits in the
+-- 29-57% band (real: 35-60%, median 47%). This matters for Phase 90 STAT-11 — the old seed
+-- gave 11 of 12 players a single position at 100%, under which the per-row opacity rescale
+-- being fixed is INVISIBLE, so a sketch comparing visualization candidates against it would
+-- decide nothing. Do not flatten this back to one position per appearance.
+-- Documented properties preserved: Jasper Quinn (10) CAM > CM > RM; Silas Orwin (6) tops at
+-- actual CM though preferred CDM; Otto Lindqvist (12) tops at actual RM though preferred ST
+-- — these exercise the preferred-vs-actual distinction. Minutes per stat_id still sum
+-- exactly to that row's minutes_played.
 INSERT INTO player_match_position_minutes (stat_id, position, minutes) VALUES
 -- match 1
-(1,  'GK',  60), (2,  'RB',  55), (3,  'LB',  55), (4,  'CB',  55), (5,  'CM',  55),
-(6,  'CM',  50), (7,  'ST',  58), (8,  'CAM', 55), (9,  'LM',  50),
-(10, 'CB',  15), (11, 'RM',  20), (12, 'RM',  18),
+(1, 'GK', 42), (1, 'CB', 12), (1, 'RB', 6), (2, 'RB', 38), (2, 'RWB', 11), (2, 'RM', 6),
+(3, 'LB', 38), (3, 'LWB', 11), (3, 'LM', 6), (4, 'CB', 38), (4, 'RCB', 11), (4, 'CDM', 6),
+(5, 'CM', 38), (5, 'CDM', 11), (5, 'CAM', 6), (6, 'CM', 35), (6, 'CDM', 10), (6, 'LM', 5),
+(7, 'ST', 40), (7, 'CAM', 12), (7, 'RM', 6), (8, 'CAM', 38), (8, 'CM', 11), (8, 'RM', 6),
+(9, 'LM', 35), (9, 'LB', 10), (9, 'LWB', 5), (10, 'CB', 9), (10, 'LCB', 6), (11, 'RM', 12),
+(11, 'CAM', 8), (12, 'RM', 11), (12, 'ST', 7),
 -- match 2
-(13, 'GK',  60), (14, 'RB',  60), (15, 'LB',  60), (16, 'CB',  48), (17, 'CM',  60),
-(18, 'CM',  60), (19, 'ST',  44), (20, 'CAM', 60), (21, 'LM',  38),
-(22, 'CB',  12), (23, 'RM',  22), (24, 'RM',  16),
+(13, 'GK', 42), (13, 'CB', 12), (13, 'RB', 6), (14, 'RB', 42), (14, 'RWB', 12), (14, 'RM', 6),
+(15, 'LWB', 42), (15, 'LM', 12), (15, 'CB', 6), (16, 'CB', 33), (16, 'RCB', 10), (16, 'CDM', 5),
+(17, 'CDM', 42), (17, 'CAM', 12), (17, 'RM', 6), (18, 'CDM', 42), (18, 'LM', 12),
+(18, 'CAM', 6), (19, 'CAM', 31), (19, 'RM', 9), (19, 'CM', 4), (20, 'CAM', 42), (20, 'CM', 12),
+(20, 'RM', 6), (21, 'LB', 23), (21, 'LWB', 15), (22, 'CB', 7), (22, 'LCB', 5), (23, 'CAM', 13),
+(23, 'ST', 9), (24, 'ST', 10), (24, 'CAM', 6),
 -- match 3
-(25, 'GK',  60), (26, 'RB',  55), (27, 'LB',  55), (28, 'CB',  55), (29, 'CM',  58),
-(30, 'RM',  50), (31, 'ST',  60), (32, 'CAM', 50), (33, 'RM',  58),
-(34, 'CB',  20), (35, 'CM',  18), (36, 'LM',  15),
+(25, 'GK', 42), (25, 'CB', 12), (25, 'RB', 6), (26, 'RB', 38), (26, 'RWB', 11), (26, 'RM', 6),
+(27, 'LB', 38), (27, 'LWB', 11), (27, 'LM', 6), (28, 'CB', 38), (28, 'LCB', 11), (28, 'LB', 6),
+(29, 'CM', 40), (29, 'CDM', 12), (29, 'CAM', 6), (30, 'ST', 35), (30, 'CM', 10), (30, 'RM', 5),
+(31, 'RM', 42), (31, 'CM', 12), (31, 'ST', 6), (32, 'CAM', 35), (32, 'CM', 10), (32, 'RM', 5),
+(33, 'RM', 40), (33, 'ST', 12), (33, 'CAM', 6), (34, 'CB', 12), (34, 'RCB', 8), (35, 'CM', 11),
+(35, 'CDM', 7), (36, 'LWB', 9), (36, 'CM', 6),
 -- match 4
-(37, 'GK',  60), (38, 'LB',  55), (39, 'CB',  55), (40, 'CB',  55), (41, 'RM',  55),
-(42, 'CM',  50), (43, 'CM',  55), (44, 'LM',  50), (45, 'RM',  58),
-(46, 'RB',  20), (47, 'CM',  18), (48, 'ST',  15),
+(37, 'GK', 42), (37, 'CB', 12), (37, 'RB', 6), (38, 'LB', 38), (38, 'LWB', 11), (38, 'LM', 6),
+(39, 'CB', 38), (39, 'RCB', 11), (39, 'CDM', 6), (40, 'CB', 38), (40, 'LCB', 11), (40, 'LB', 6),
+(41, 'RM', 38), (41, 'CAM', 11), (41, 'ST', 6), (42, 'CM', 35), (42, 'CDM', 10), (42, 'LM', 5),
+(43, 'CAM', 38), (43, 'CM', 11), (43, 'RM', 6), (44, 'LM', 35), (44, 'LB', 10), (44, 'LWB', 5),
+(45, 'RM', 40), (45, 'ST', 12), (45, 'CAM', 6), (46, 'RB', 12), (46, 'RWB', 8), (47, 'CM', 11),
+(47, 'CDM', 7), (48, 'ST', 9), (48, 'CAM', 6),
 -- match 5
-(49, 'GK',  60), (50, 'RB',  55), (51, 'CB',  55), (52, 'CB',  55), (53, 'CM',  55),
-(54, 'CM',  50), (55, 'ST',  58), (56, 'RM',  50), (57, 'LM',  50),
-(58, 'LB',  20), (59, 'RM',  18), (60, 'RM',  15);
+(49, 'CB', 42), (49, 'RB', 12), (49, 'CDM', 6), (50, 'RWB', 38), (50, 'RM', 11), (50, 'CB', 6),
+(51, 'RCB', 38), (51, 'CDM', 11), (51, 'RB', 6), (52, 'LCB', 38), (52, 'LB', 11),
+(52, 'CDM', 6), (53, 'CAM', 38), (53, 'RM', 11), (53, 'CM', 6), (54, 'LM', 35), (54, 'CAM', 10),
+(54, 'CM', 5), (55, 'CM', 40), (55, 'ST', 12), (55, 'CAM', 6), (56, 'CM', 35), (56, 'RM', 10),
+(56, 'ST', 5), (57, 'CM', 35), (57, 'LM', 10), (57, 'LB', 5), (58, 'LM', 12), (58, 'CB', 8),
+(59, 'CM', 11), (59, 'RM', 7), (60, 'CAM', 9), (60, 'CM', 6);
 
 -- ── match_events (only match 2, the featured match — post-V2 event types only) ────────────────
 INSERT INTO match_events (id, match_id, player_id, event_type, minute, assist_player_id, player_out_id, is_own_goal, created_at) VALUES

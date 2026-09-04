@@ -102,17 +102,12 @@
 <body>
 
 <div id="variant-nav">
-  <button class="variant-tab active" data-v="min">A: Minutes only</button>
-  <button class="variant-tab" data-v="both">B: Minutes + %</button>
-  <button class="variant-tab" data-v="pct">C: % only</button>
+  <button class="variant-tab active" data-v="pct">A: % only ★ default</button>
+  <button class="variant-tab" data-v="both">B: % + minutes ★ toggle state</button>
+  <button class="variant-tab" data-v="min">C: Minutes only (not adopted)</button>
 </div>
 
 <div id="controls">
-  <b>Display control</b>
-  <select id="togglemode">
-    <option value="fixed">Fixed — no in-page toggle (tabs preview the choice)</option>
-    <option value="user">User toggle — ship the Minutes/% switch</option>
-  </select>
   <b>Scope</b>
   <select id="scope">
     <option value="T2">Spring League — 9 cols (default tab)</option>
@@ -132,10 +127,10 @@
 
 <div class="stage"><div class="shell" id="shell">
   <h1 class="page-title">Stats</h1>
-  <p class="note">The <b>Matrix / Pitch</b> switch on the right is the product control you asked
-    for — it is live in every variant. The tabs above preview the <b>display</b> choice; set
-    <b>Display control</b> to <i>User toggle</i> to see what shipping a second switch costs in the
-    same header.</p>
+  <p class="note">Both switches beside the heading are shipped product controls:
+    <b>Matrix / Pitch</b> chooses the view, <b>% / % + min</b> the cell value. The tabs above are the
+    same display states, kept so the comparison stays on the record — <b>C (minutes only)</b> was
+    considered and not adopted.</p>
 
   <div class="sec-head">
     <h2>Actual Positions</h2>
@@ -144,9 +139,9 @@
         <button data-view="matrix" class="on">Matrix</button>
         <button data-view="pitch">Pitch</button>
       </div>
-      <div class="seg-ctl" id="disp-ctl" style="display:none">
-        <button data-disp="min" class="on">Minutes</button>
-        <button data-disp="pct">%</button>
+      <div class="seg-ctl" id="disp-ctl">
+        <button data-disp="pct" class="on">%</button>
+        <button data-disp="both">% + min</button>
       </div>
     </div>
   </div>
@@ -460,7 +455,7 @@ const DATA = {
 const PITCH = { GK:[50,92], LCB:[34,78], CB:[50,78], RCB:[66,78], LB:[14,75], RB:[86,75],
   LWB:[12,60], RWB:[88,60], CDM:[50,63], LM:[17,47], CM:[50,47], RM:[83,47],
   CAM:[50,31], ST:[50,14] };
-const state = { disp:'min', view:'matrix', toggle:'fixed', scope:'T2', scale:'row', ramp:'red' };
+const state = { disp:'pct', view:'matrix', scope:'T2', scale:'row', ramp:'red' };
 const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
 const pctMap = pl => Object.fromEntries(
   Object.entries(pl.pos).map(([k,v]) => [k, v / pl.total * 100]));
@@ -484,7 +479,7 @@ function matrix() {
       const body =
         state.disp === 'min'  ? `<span class="big">${mins}′</span>` :
         state.disp === 'pct'  ? `<span class="big">${r}%</span>`    :
-        `<span class="big">${mins}′</span><span class="sub">${r}%</span>`;
+        `<span class="big">${r}%</span><span class="sub">${mins}′</span>`;
       h += `<td><div class="cell" style="background-color:rgba(${rgb},${op})"
                title="${pl.name} — ${pos}: ${mins} min (${r}%)">${body}</div></td>`;
     }
@@ -506,7 +501,7 @@ function pitch() {
       const size  = 21 + (pct / denom) * 26;
       const alpha = 0.34 + (pct / denom) * 0.66;
       const mins  = pl.pos[pos], r = Math.round(pct);
-      const val = state.disp === 'min' ? `${mins}′` : state.disp === 'pct' ? `${r}%` : `${mins}′`;
+      const val = state.disp === 'min' ? `${mins}′` : `${r}%`;
       const fs  = size < 30 ? 7 : 8.5;
       return `<div class="dot" style="left:${x}%;top:${y}%;width:${size}px;height:${size}px;
         background:${css('--pos-' + ({GK:'gk'}[pos] ??
@@ -516,9 +511,11 @@ function pitch() {
         <span>${pos}</span>${size >= 34 ? `<span class="dv">${val}</span>` : ''}</div>`;
     }).join('');
     const top = ordered[0];
-    const meta = state.disp === 'pct'
-      ? `${top[0]} ${Math.round(top[1])}%`
-      : `${top[0]} ${pl.pos[top[0]]}′ of ${pl.total}′`;
+    const meta = state.disp === 'min'
+      ? `${top[0]} ${pl.pos[top[0]]}′ of ${pl.total}′`
+      : state.disp === 'both'
+        ? `${top[0]} ${Math.round(top[1])}% · ${pl.pos[top[0]]}′ of ${pl.total}′`
+        : `${top[0]} ${Math.round(top[1])}%`;
     return `<div class="pitchcard"><div class="pitchname">${pl.name}</div>
       <div class="pitchmeta">${meta}</div>
       <div class="pitch">
@@ -530,8 +527,6 @@ function pitch() {
 }
 
 function render() {
-  document.getElementById('disp-ctl').style.display =
-    state.toggle === 'user' ? 'inline-flex' : 'none';
   document.getElementById('body').innerHTML =
     state.view === 'matrix' ? matrix() : pitch();
 }
@@ -540,7 +535,7 @@ function setDisp(v) {
   document.querySelectorAll('.variant-tab').forEach(b =>
     b.classList.toggle('active', b.dataset.v === v));
   document.querySelectorAll('#disp-ctl button').forEach(b =>
-    b.classList.toggle('on', b.dataset.disp === (v === 'both' ? 'min' : v)));
+    b.classList.toggle('on', b.dataset.disp === (v === 'min' ? 'pct' : v)));
   render();
 }
 document.querySelectorAll('.variant-tab').forEach(b =>
@@ -554,10 +549,9 @@ document.querySelectorAll('#view-ctl button').forEach(b =>
       x.classList.toggle('on', x === b));
     render();
   }));
-['togglemode','scope','scale','ramp'].forEach(id =>
+['scope','scale','ramp'].forEach(id =>
   document.getElementById(id).addEventListener('change', e => {
-    state[{togglemode:'toggle', scope:'scope', scale:'scale', ramp:'ramp'}[id]] = e.target.value;
-    render();
+    state[id] = e.target.value; render();
   }));
 document.querySelectorAll('#sketch-tools button').forEach(b =>
   b.addEventListener('click', () => {

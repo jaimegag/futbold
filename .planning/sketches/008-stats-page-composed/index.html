@@ -709,7 +709,7 @@ function renderPos() {
         h += pct === 0 ? '<td><div class="cell zero">—</div></td>'
           : `<td><div class="cell" style="background-color:rgba(${rgb},${
               Math.round(10 + (pct/rowMax)*60)/100})" title="${pos}: ${pl.pos[pos]} min (${
-              Math.round(pct)}%)">${pl.pos[pos]}′</div></td>`;
+              Math.round(pct)}%)">${Math.round(pct)}%</div></td>`;
       }
       h += '</tr>';
     }

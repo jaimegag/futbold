@@ -2,7 +2,7 @@
 sketch: 008
 name: stats-page-composed
 question: "Do the winners from 006 and 007 compose into one coherent /stats page at desktop and phone width?"
-winner: "006 A (matrix, minutes, per-row) + pitch toggle · 007 A (stat cards)"
+winner: "006 A (matrix, % default, per-row) + pitch toggle · 007 A (stat cards)"
 tags: [stats, composition, brand-table, card-stack, phone, STAT-13, STAT-14]
 ---
 

@@ -68,11 +68,13 @@ database's 35 / 47 / 60.
 
 **A (heat matrix) wins**, with three operator decisions that sketch 009 carries:
 
-1. **Per-row rescale is KEPT** — a deliberate reversal of `90-CONTEXT.md` D-01, not an oversight.
-   See 009 for the reasoning and for what it costs ROADMAP criterion 2.
+1. **Per-row rescale is KEPT** — D-01 was misconstructed; cross-row comparability was introduced
+   by the analysis, not by the operator's report. See 009 for the correction and the three
+   documents that inherited the misreading.
 2. **The pitch diagram (C) ships too, behind a Matrix/Pitch toggle** — not as a rejected
    alternative. C is the only form that is usable at phone width without a horizontal scroll,
    so it is the answer to D-09 rather than a second opinion on the desktop question.
-3. **Minutes, not percentage, is the default cell value** — a third option D-02 did not offer.
+3. **`%` stays the default cell value**, with a toggle to `% + minutes` — D-02's two options
+   become one default plus one toggle state rather than a fixed choice.
 
 B (stacked bar) is not adopted.

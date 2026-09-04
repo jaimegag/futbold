@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sketch 009 — Position View Refined</title>
+<link rel="stylesheet" href="../themes/app-light.css">
+<style>
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--color-bg); color:var(--color-text);
+         font-family:var(--font-sans); font-size:var(--text-sm); padding-top:96px; }
+
+  #variant-nav { position:fixed; top:0; left:0; right:0; z-index:9998;
+    background:var(--color-surface); border-bottom:1px solid var(--color-border);
+    padding:8px 12px; display:flex; gap:6px; flex-wrap:wrap; align-items:center; }
+  .variant-tab { font:inherit; font-size:13px; padding:6px 12px; cursor:pointer;
+    border:1px solid var(--color-border); background:var(--color-surface);
+    color:var(--color-text-muted); border-radius:var(--radius-md); transition:all .15s ease; }
+  .variant-tab:hover { background:var(--color-surface-alt); color:var(--color-text); }
+  .variant-tab.active { background:var(--brand-maroon); border-color:var(--brand-maroon);
+    color:var(--brand-maroon-label); font-weight:700; }
+  #controls { position:fixed; top:45px; left:0; right:0; z-index:9997;
+    background:var(--color-surface-alt); border-bottom:1px solid var(--color-border);
+    padding:7px 12px; display:flex; gap:14px; flex-wrap:wrap; align-items:center;
+    font-size:12px; color:var(--color-text-muted); }
+  #controls b { font-weight:600; color:var(--color-text); font-size:11px;
+    text-transform:uppercase; letter-spacing:.04em; }
+  #controls select { font:inherit; padding:3px 7px; border-radius:var(--radius-sm);
+    border:1px solid var(--color-border); background:var(--color-surface);
+    color:var(--color-text); cursor:pointer; }
+
+  .stage { padding:20px 16px 90px; }
+  .shell { max-width:1024px; margin:0 auto; transition:max-width .2s ease; }
+  .shell.phone { max-width:390px; outline:1px dashed #cbd5e1; outline-offset:12px; }
+  .shell.phone-sm { max-width:360px; outline:1px dashed #cbd5e1; outline-offset:12px; }
+  h1.page-title { font-size:var(--text-2xl); font-weight:700; display:inline-block;
+    border-bottom:3px solid var(--brand-maroon); padding-bottom:4px; margin:0 0 20px; }
+  .note { font-size:12px; color:var(--color-text-muted); margin:0 0 16px; line-height:1.5; }
+  .note b { color:var(--color-text); }
+
+  /* ── the section header carrying the product controls ──────────── */
+  .sec-head { display:flex; align-items:center; justify-content:space-between;
+    gap:12px; flex-wrap:wrap; margin-bottom:12px; }
+  .sec-head h2 { font-size:var(--text-sm); font-weight:600; color:var(--color-text-muted);
+    text-transform:uppercase; letter-spacing:.05em; margin:0; }
+  .seg-ctl { display:inline-flex; border:1px solid var(--color-border);
+    border-radius:var(--radius-md); overflow:hidden; background:var(--color-surface); }
+  .seg-ctl button { font:inherit; font-size:12px; padding:5px 11px; cursor:pointer;
+    border:0; background:transparent; color:var(--color-text-muted);
+    transition:all .15s ease; white-space:nowrap; }
+  .seg-ctl button:hover { background:var(--color-surface-alt); color:var(--color-text); }
+  .seg-ctl button.on { background:var(--brand-maroon); color:var(--brand-maroon-label);
+    font-weight:700; }
+  .ctl-wrap { display:flex; gap:8px; flex-wrap:wrap; }
+
+  .card { background:var(--color-surface); border:1px solid var(--color-border);
+    border-radius:var(--radius-lg); overflow:hidden; }
+  .scroller { overflow-x:auto; }
+
+  /* ── matrix ────────────────────────────────────────────────────── */
+  table.matrix { width:100%; border-collapse:collapse; font-size:13px; }
+  table.matrix thead tr { background:var(--brand-maroon); }
+  table.matrix th { color:var(--brand-maroon-label); font-weight:700; font-size:11px;
+    padding:9px 6px; text-align:right; white-space:nowrap; }
+  table.matrix th.name-col { text-align:left; padding-left:12px; }
+  table.matrix td { padding:0; text-align:right; font-variant-numeric:tabular-nums;
+    border-bottom:1px solid var(--color-border); }
+  table.matrix tbody tr:last-child td { border-bottom:0; }
+  table.matrix td.name-col { padding:8px 6px 8px 12px; text-align:left; font-weight:500;
+    white-space:nowrap; background:var(--color-surface); }
+  .cell { padding:7px 6px; line-height:1.2; }
+  .cell .big { font-weight:700; display:block; }
+  .cell .sub { display:block; font-size:10px; opacity:.66; font-weight:500; }
+  .cell.zero { color:#cbd5e1; font-weight:400; }
+
+  /* ── pitch ─────────────────────────────────────────────────────── */
+  .pitchgrid { display:grid; grid-template-columns:repeat(auto-fill,minmax(168px,1fr)); gap:12px; }
+  .pitchcard { background:var(--color-surface); border:1px solid var(--color-border);
+    border-radius:var(--radius-lg); padding:10px; transition:box-shadow .15s ease; }
+  .pitchcard:hover { box-shadow:var(--shadow-md); }
+  .pitchname { font-weight:600; font-size:12.5px; overflow:hidden; text-overflow:ellipsis;
+    white-space:nowrap; }
+  .pitchmeta { font-size:10.5px; color:var(--color-text-muted); margin-bottom:8px; }
+  .pitch { position:relative; width:100%; aspect-ratio:3/4; border-radius:var(--radius-sm);
+    background:#f1f5f9; border:1px solid var(--color-border); overflow:hidden; }
+  .pitch .line { position:absolute; background:#e2e8f0; }
+  .dot { position:absolute; transform:translate(-50%,-50%); border-radius:var(--radius-full);
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    font-weight:800; color:#fff; line-height:1; transition:transform .15s ease; }
+  .dot:hover { transform:translate(-50%,-50%) scale(1.14); }
+  .dot .dv { font-weight:600; opacity:.9; }
+
+  #sketch-tools { position:fixed; bottom:12px; right:12px; z-index:9999;
+    font-family:system-ui; font-size:12px; background:rgba(0,0,0,.72); color:#fff;
+    padding:8px 12px; border-radius:8px; opacity:.42; transition:opacity .2s;
+    display:flex; gap:8px; }
+  #sketch-tools select, #sketch-tools button { font:inherit; padding:2px 6px; border-radius:4px;
+    border:1px solid rgba(255,255,255,.25); background:rgba(255,255,255,.1);
+    color:#fff; cursor:pointer; }
+</style>
+</head>
+<body>
+
+<div id="variant-nav">
+  <button class="variant-tab active" data-v="min">A: Minutes only</button>
+  <button class="variant-tab" data-v="both">B: Minutes + %</button>
+  <button class="variant-tab" data-v="pct">C: % only</button>
+</div>
+
+<div id="controls">
+  <b>Display control</b>
+  <select id="togglemode">
+    <option value="fixed">Fixed — no in-page toggle (tabs preview the choice)</option>
+    <option value="user">User toggle — ship the Minutes/% switch</option>
+  </select>
+  <b>Scope</b>
+  <select id="scope">
+    <option value="T2">Spring League — 9 cols (default tab)</option>
+    <option value="ALL">All-Time — 14 cols (stress)</option>
+  </select>
+  <b>Scale</b>
+  <select id="scale">
+    <option value="row">Per-row rescale (your pick)</option>
+    <option value="global">Global scale (D-01 as written)</option>
+  </select>
+  <b>Ramp</b>
+  <select id="ramp">
+    <option value="red">red-500</option>
+    <option value="maroon">brand maroon</option>
+  </select>
+</div>
+
+<div class="stage"><div class="shell" id="shell">
+  <h1 class="page-title">Stats</h1>
+  <p class="note">The <b>Matrix / Pitch</b> switch on the right is the product control you asked
+    for — it is live in every variant. The tabs above preview the <b>display</b> choice; set
+    <b>Display control</b> to <i>User toggle</i> to see what shipping a second switch costs in the
+    same header.</p>
+
+  <div class="sec-head">
+    <h2>Actual Positions</h2>
+    <div class="ctl-wrap">
+      <div class="seg-ctl" id="view-ctl">
+        <button data-view="matrix" class="on">Matrix</button>
+        <button data-view="pitch">Pitch</button>
+      </div>
+      <div class="seg-ctl" id="disp-ctl" style="display:none">
+        <button data-disp="min" class="on">Minutes</button>
+        <button data-disp="pct">%</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="body"></div>
+</div></div>
+
+<div id="sketch-tools" onmouseenter="this.style.opacity='1'" onmouseleave="this.style.opacity='0.42'">
+  <select onchange="document.querySelector('link[href*=themes]').href='../themes/'+this.value+'.css'">
+    <option value="app-light">App light</option>
+    <option value="default">Card dark</option>
+  </select>
+  <button data-w="full">🖥</button>
+  <button data-w="phone">📱 390</button>
+  <button data-w="phone-sm">📱 360</button>
+</div>
+
+<script>
+// Generated from futbold_demo (fabricated Riverbend FC) — see scripts/seed-demo.sql
+const DATA = {
+  "T2": {
+    "positions": [
+      "CM",
+      "CB",
+      "CAM",
+      "RM",
+      "ST",
+      "LB",
+      "LM",
+      "RB",
+      "GK"
+    ],
+    "players": [
+      {
+        "id": 1,
+        "name": "Owen Marsh",
+        "pos": {
+          "GK": 108,
+          "CB": 48,
+          "RB": 16,
+          "LB": 8
+        },
+        "total": 180
+      },
+      {
+        "id": 2,
+        "name": "Theo Blackwood",
+        "pos": {
+          "RB": 74,
+          "RM": 34,
+          "CB": 22
+        },
+        "total": 130
+      },
+      {
+        "id": 3,
+        "name": "Adrian Vale",
+        "pos": {
+          "LB": 48,
+          "LM": 48,
+          "CB": 34
+        },
+        "total": 130
+      },
+      {
+        "id": 4,
+        "name": "Milo Hartley",
+        "pos": {
+          "CB": 60,
+          "RB": 48,
+          "CM": 22
+        },
+        "total": 130
+      },
+      {
+        "id": 5,
+        "name": "Caspian Reeve",
+        "pos": {
+          "CB": 81,
+          "LB": 55,
+          "CM": 29
+        },
+        "total": 165
+      },
+      {
+        "id": 6,
+        "name": "Silas Orwin",
+        "pos": {
+          "CM": 75,
+          "CAM": 34,
+          "LM": 22
+        },
+        "total": 131
+      },
+      {
+        "id": 7,
+        "name": "Rowan Pike",
+        "pos": {
+          "RM": 56,
+          "ST": 47,
+          "CM": 20
+        },
+        "total": 123
+      },
+      {
+        "id": 8,
+        "name": "Elias Thorn",
+        "pos": {
+          "CAM": 44,
+          "LM": 43,
+          "CM": 31
+        },
+        "total": 118
+      },
+      {
+        "id": 9,
+        "name": "Nico Brandt",
+        "pos": {
+          "ST": 80,
+          "CAM": 29,
+          "CM": 24
+        },
+        "total": 133
+      },
+      {
+        "id": 10,
+        "name": "Jasper Quinn",
+        "pos": {
+          "CAM": 75,
+          "CM": 53,
+          "RM": 27
+        },
+        "total": 155
+      },
+      {
+        "id": 11,
+        "name": "Felix Amory",
+        "pos": {
+          "LB": 44,
+          "CM": 42,
+          "LM": 29
+        },
+        "total": 115
+      },
+      {
+        "id": 12,
+        "name": "Otto Lindqvist",
+        "pos": {
+          "RM": 79,
+          "ST": 32,
+          "CAM": 20
+        },
+        "total": 131
+      }
+    ]
+  },
+  "ALL": {
+    "positions": [
+      "CM",
+      "CAM",
+      "CB",
+      "RM",
+      "RB",
+      "LB",
+      "ST",
+      "LM",
+      "GK",
+      "CDM",
+      "LWB",
+      "RWB",
+      "RCB",
+      "LCB"
+    ],
+    "players": [
+      {
+        "id": 1,
+        "name": "Owen Marsh",
+        "pos": {
+          "GK": 192,
+          "CB": 72,
+          "RB": 28,
+          "LB": 8
+        },
+        "total": 300
+      },
+      {
+        "id": 2,
+        "name": "Theo Blackwood",
+        "pos": {
+          "RB": 154,
+          "RM": 46,
+          "RWB": 23,
+          "CB": 22
+        },
+        "total": 245
+      },
+      {
+        "id": 3,
+        "name": "Adrian Vale",
+        "pos": {
+          "LB": 86,
+          "LM": 66,
+          "LWB": 53,
+          "CB": 40
+        },
+        "total": 245
+      },
+      {
+        "id": 4,
+        "name": "Milo Hartley",
+        "pos": {
+          "CB": 131,
+          "RB": 48,
+          "CM": 22,
+          "RCB": 21,
+          "CDM": 11
+        },
+        "total": 233
+      },
+      {
+        "id": 5,
+        "name": "Caspian Reeve",
+        "pos": {
+          "CB": 97,
+          "LB": 55,
+          "CM": 29,
+          "LCB": 11
+        },
+        "total": 192
+      },
+      {
+        "id": 6,
+        "name": "Silas Orwin",
+        "pos": {
+          "CM": 113,
+          "CDM": 53,
+          "CAM": 52,
+          "LM": 22,
+          "RM": 6
+        },
+        "total": 246
+      },
+      {
+        "id": 7,
+        "name": "Rowan Pike",
+        "pos": {
+          "RM": 68,
+          "ST": 56,
+          "CAM": 21,
+          "CM": 20
+        },
+        "total": 165
+      },
+      {
+        "id": 8,
+        "name": "Elias Thorn",
+        "pos": {
+          "CM": 66,
+          "LM": 60,
+          "CDM": 52,
+          "CAM": 50
+        },
+        "total": 228
+      },
+      {
+        "id": 9,
+        "name": "Nico Brandt",
+        "pos": {
+          "ST": 120,
+          "CAM": 72,
+          "CM": 28,
+          "RM": 15
+        },
+        "total": 235
+      },
+      {
+        "id": 10,
+        "name": "Jasper Quinn",
+        "pos": {
+          "CAM": 155,
+          "CM": 76,
+          "RM": 39
+        },
+        "total": 270
+      },
+      {
+        "id": 11,
+        "name": "Felix Amory",
+        "pos": {
+          "LB": 77,
+          "LM": 64,
+          "CM": 42,
+          "LWB": 20
+        },
+        "total": 203
+      },
+      {
+        "id": 12,
+        "name": "Otto Lindqvist",
+        "pos": {
+          "RM": 90,
+          "ST": 49,
+          "CAM": 26
+        },
+        "total": 165
+      }
+    ]
+  }
+};
+
+const PITCH = { GK:[50,92], LCB:[34,78], CB:[50,78], RCB:[66,78], LB:[14,75], RB:[86,75],
+  LWB:[12,60], RWB:[88,60], CDM:[50,63], LM:[17,47], CM:[50,47], RM:[83,47],
+  CAM:[50,31], ST:[50,14] };
+const state = { disp:'min', view:'matrix', toggle:'fixed', scope:'T2', scale:'row', ramp:'red' };
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const pctMap = pl => Object.fromEntries(
+  Object.entries(pl.pos).map(([k,v]) => [k, v / pl.total * 100]));
+
+/* Matrix — opacity honours `scale`; the printed number honours `disp`. */
+function matrix() {
+  const d = DATA[state.scope];
+  const rgb = state.ramp === 'red' ? css('--ramp-red-rgb') : css('--ramp-maroon-rgb');
+  let h = '<thead><tr><th class="name-col">Player</th>' +
+    d.positions.map(p => `<th>${p}</th>`).join('') + '</tr></thead><tbody>';
+  for (const pl of d.players) {
+    const pm = pctMap(pl);
+    const rowMax = Math.max(0, ...Object.values(pm));
+    h += `<tr><td class="name-col">${pl.name}</td>`;
+    for (const pos of d.positions) {
+      const pct = pm[pos] ?? 0;
+      if (pct === 0) { h += '<td><div class="cell zero">—</div></td>'; continue; }
+      const denom = state.scale === 'global' ? 100 : rowMax;
+      const op = Math.round(10 + (pct / denom) * 60) / 100;
+      const mins = pl.pos[pos], r = Math.round(pct);
+      const body =
+        state.disp === 'min'  ? `<span class="big">${mins}′</span>` :
+        state.disp === 'pct'  ? `<span class="big">${r}%</span>`    :
+        `<span class="big">${mins}′</span><span class="sub">${r}%</span>`;
+      h += `<td><div class="cell" style="background-color:rgba(${rgb},${op})"
+               title="${pl.name} — ${pos}: ${mins} min (${r}%)">${body}</div></td>`;
+    }
+    h += '</tr>';
+  }
+  return `<div class="card"><div class="scroller"><table class="matrix">${h}</tbody></table></div></div>`;
+}
+
+/* Pitch — same encoding rule as the matrix, so the two views stay consistent. */
+function pitch() {
+  const d = DATA[state.scope];
+  return `<div class="pitchgrid">` + d.players.map(pl => {
+    const pm = pctMap(pl);
+    const ordered = Object.entries(pm).sort((a,b) => b[1]-a[1]);
+    const rowMax = ordered[0][1];
+    const dots = ordered.map(([pos,pct]) => {
+      const [x,y] = PITCH[pos];
+      const denom = state.scale === 'global' ? 100 : rowMax;
+      const size  = 21 + (pct / denom) * 26;
+      const alpha = 0.34 + (pct / denom) * 0.66;
+      const mins  = pl.pos[pos], r = Math.round(pct);
+      const val = state.disp === 'min' ? `${mins}′` : state.disp === 'pct' ? `${r}%` : `${mins}′`;
+      const fs  = size < 30 ? 7 : 8.5;
+      return `<div class="dot" style="left:${x}%;top:${y}%;width:${size}px;height:${size}px;
+        background:${css('--pos-' + ({GK:'gk'}[pos] ??
+          (['CB','LCB','RCB','LB','RB','LWB','RWB'].includes(pos) ? 'def'
+           : pos === 'ST' ? 'att' : 'mid')))};opacity:${alpha};font-size:${fs}px"
+        title="${pos}: ${mins} min (${r}%)">
+        <span>${pos}</span>${size >= 34 ? `<span class="dv">${val}</span>` : ''}</div>`;
+    }).join('');
+    const top = ordered[0];
+    const meta = state.disp === 'pct'
+      ? `${top[0]} ${Math.round(top[1])}%`
+      : `${top[0]} ${pl.pos[top[0]]}′ of ${pl.total}′`;
+    return `<div class="pitchcard"><div class="pitchname">${pl.name}</div>
+      <div class="pitchmeta">${meta}</div>
+      <div class="pitch">
+        <div class="line" style="left:0;right:0;top:50%;height:1px"></div>
+        <div class="line" style="left:28%;right:28%;bottom:0;height:16%;border:1px solid #e2e8f0;background:transparent"></div>
+        <div class="line" style="left:28%;right:28%;top:0;height:16%;border:1px solid #e2e8f0;background:transparent"></div>
+        ${dots}</div></div>`;
+  }).join('') + `</div>`;
+}
+
+function render() {
+  document.getElementById('disp-ctl').style.display =
+    state.toggle === 'user' ? 'inline-flex' : 'none';
+  document.getElementById('body').innerHTML =
+    state.view === 'matrix' ? matrix() : pitch();
+}
+function setDisp(v) {
+  state.disp = v;
+  document.querySelectorAll('.variant-tab').forEach(b =>
+    b.classList.toggle('active', b.dataset.v === v));
+  document.querySelectorAll('#disp-ctl button').forEach(b =>
+    b.classList.toggle('on', b.dataset.disp === (v === 'both' ? 'min' : v)));
+  render();
+}
+document.querySelectorAll('.variant-tab').forEach(b =>
+  b.addEventListener('click', () => setDisp(b.dataset.v)));
+document.querySelectorAll('#disp-ctl button').forEach(b =>
+  b.addEventListener('click', () => setDisp(b.dataset.disp)));
+document.querySelectorAll('#view-ctl button').forEach(b =>
+  b.addEventListener('click', () => {
+    state.view = b.dataset.view;
+    document.querySelectorAll('#view-ctl button').forEach(x =>
+      x.classList.toggle('on', x === b));
+    render();
+  }));
+['togglemode','scope','scale','ramp'].forEach(id =>
+  document.getElementById(id).addEventListener('change', e => {
+    state[{togglemode:'toggle', scope:'scope', scale:'scale', ramp:'ramp'}[id]] = e.target.value;
+    render();
+  }));
+document.querySelectorAll('#sketch-tools button').forEach(b =>
+  b.addEventListener('click', () => {
+    const s = document.getElementById('shell');
+    s.classList.remove('phone','phone-sm');
+    if (b.dataset.w !== 'full') s.classList.add(b.dataset.w);
+  }));
+render();
+</script>
+</body>
+</html>

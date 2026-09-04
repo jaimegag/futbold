@@ -174,21 +174,21 @@
   <button class="variant-tab" data-w="phone">📱 390</button>
   <button class="variant-tab" data-w="phone-sm">📱 360</button>
   <span style="font-size:11.5px;color:var(--color-text-muted);margin-left:6px">
-    Composition explorer — pick a form for each section and read the whole page.</span>
+    Composition explorer — ★ marks the chosen forms (006 A + pitch, 007 A). Switch to compare.</span>
 </div>
 
 <div id="controls">
   <b>Positions (006)</b>
   <select id="posform">
-    <option value="a">A: Heat matrix</option>
-    <option value="b">B: Stacked bar</option>
-    <option value="c">C: Pitch diagram</option>
+    <option value="a">A: Heat matrix ★</option>
+    <option value="c">C: Pitch diagram ★ (2nd view)</option>
+    <option value="b">B: Stacked bar (not adopted)</option>
   </select>
   <b>Top performers (007)</b>
   <select id="tpform">
-    <option value="a">A: Stat cards</option>
-    <option value="b">B: Table in a card</option>
-    <option value="c">C: Podium / hero</option>
+    <option value="a">A: Stat cards ★</option>
+    <option value="b">B: Table in a card (not adopted)</option>
+    <option value="c">C: Podium / hero (not adopted)</option>
   </select>
   <b>Ramp</b>
   <select id="ramp">
@@ -705,10 +705,11 @@ function renderPos() {
       h += `<tr><td class="name-col">${pl.name}</td>`;
       for (const pos of D.positions) {
         const pct = pm[pos] ?? 0;
-        h += pct === 0 ? '<td><div class="cell zero">0%</div></td>'
+        const rowMax = Math.max(0, ...Object.values(pm));   /* per-row scale — 009 outcome */
+        h += pct === 0 ? '<td><div class="cell zero">—</div></td>'
           : `<td><div class="cell" style="background-color:rgba(${rgb},${
-              Math.round(10 + (pct/100)*60)/100})" title="${pos}: ${pl.pos[pos]} min">${
-              Math.round(pct)}%</div></td>`;
+              Math.round(10 + (pct/rowMax)*60)/100})" title="${pos}: ${pl.pos[pos]} min (${
+              Math.round(pct)}%)">${pl.pos[pos]}′</div></td>`;
       }
       h += '</tr>';
     }

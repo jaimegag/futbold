@@ -2,8 +2,9 @@
 sketch: 006
 name: stats-position-minutes
 question: "What visual form makes 'where does this player actually play' readable, comparable across rows, and usable on a phone?"
-winner: null
+winner: "A"
 tags: [stats, position-minutes, matrix, phone, STAT-11]
+refined_by: 009
 ---
 
 # Sketch 006: Stats — Position Minutes
@@ -62,3 +63,16 @@ Rendered from `futbold_demo` (fabricated Riverbend FC — `scripts/seed-demo.sql
 player data (D-04). Tournament 2 was re-seeded to a true 9v9 nine-position vocabulary in commit
 `f52d76b`; top share across the squad is 37 / 49 / 60 (min/median/max), against the real dev
 database's 35 / 47 / 60.
+
+## Outcome — Variant A, refined in sketch 009
+
+**A (heat matrix) wins**, with three operator decisions that sketch 009 carries:
+
+1. **Per-row rescale is KEPT** — a deliberate reversal of `90-CONTEXT.md` D-01, not an oversight.
+   See 009 for the reasoning and for what it costs ROADMAP criterion 2.
+2. **The pitch diagram (C) ships too, behind a Matrix/Pitch toggle** — not as a rejected
+   alternative. C is the only form that is usable at phone width without a horizontal scroll,
+   so it is the answer to D-09 rather than a second opinion on the desktop question.
+3. **Minutes, not percentage, is the default cell value** — a third option D-02 did not offer.
+
+B (stacked bar) is not adopted.

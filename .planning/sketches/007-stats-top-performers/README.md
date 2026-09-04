@@ -2,7 +2,7 @@
 sketch: 007
 name: stats-top-performers
 question: "How does Top Performers gain real visual weight without inventing content?"
-winner: null
+winner: "A"
 tags: [stats, top-performers, cards, ties, STAT-12]
 ---
 
@@ -59,3 +59,11 @@ component must handle them, not because the seed produces them.
 ## Data
 
 Fabricated Riverbend FC roster (`scripts/seed-demo.sql`) — never real player data (D-04).
+
+## Outcome — Variant A: Stat Cards
+
+**A wins.** One card per category, value as the dominant figure, ties as stacked rows inside the
+card rather than a comma-joined string. Stacks natively at phone width with no extra work.
+
+B (table in a card) and C (podium hero) are not adopted — C in particular put a third maroon block
+between the two maroon table headers (visible in sketch 008).

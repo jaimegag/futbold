@@ -30,8 +30,7 @@ position-view form.
 
 ### Position-minutes view (STAT-11)
 
-- **D-01: The defect is the per-row rescale, and the fix is a rendering change only — the underlying
-  data does NOT change.** `PositionBreakdownTable.tsx:46` computes
+- **D-01: The defect is the per-row rescale, and the fix is a rendering change only — the underlying data does NOT change.** `PositionBreakdownTable.tsx:46` computes
   `const maxPct = Math.max(0, ...Object.values(pctByPos))` per row and scales opacity
   `10 + (pct / maxPct) * 60` (`:54`), so every player's own maximum renders at opacity 70 whether it is 30%
   or 95%. Dividing by a fixed 100 instead of the row maximum makes values comparable across rows
@@ -46,8 +45,7 @@ position-view form.
   % of team minutes (answers a different question — squad coverage — which is STAT-F2 and was cut).
   — **Reversibility:** reversible.
 
-- **D-02: Whether absolute minutes appear ALONGSIDE the percentage is the sketch's call, carried as
-  variants #1 (percentage + absolute minutes) and #2 (percentage only).** Both variants sit on the
+- **D-02: Whether absolute minutes appear ALONGSIDE the percentage is the sketch's call, carried as variants #1 (percentage + absolute minutes) and #2 (percentage only).** Both variants sit on the
   same data; the difference is what is displayed. The open risk variant #1 addresses is that a
   one-appearance player at 100% ST reads identically to a striker who started every game.
   — **Reversibility:** reversible.
@@ -74,8 +72,7 @@ position-view form.
   — **Reversibility:** one-way — a real name committed under `.planning/sketches/` or into the
   `sketch-findings-futbold` skill is in git history; undoing it means rewriting history, not a revert.
 
-- **D-04a: The demo seed was UNUSABLE for this sketch as it stood, and was fixed before sketching
-  (commit `53003a2`, 2026-09-03).** `futbold_demo` gave 11 of 12 players a single position at 100% —
+- **D-04a: The demo seed was UNUSABLE for this sketch as it stood, and was fixed before sketching (commit `53003a2`, 2026-09-03).** `futbold_demo` gave 11 of 12 players a single position at 100% —
   the one shape in which the D-01 defect is invisible, because the per-row rescale only shows when
   top shares differ. Measured against the real dev database the same day (aggregates only, no names):
   real has **0** players at a single position, avg 7.0 positions per player, and top share
@@ -91,8 +88,7 @@ position-view form.
 
 ### Top Performers (STAT-12)
 
-- **D-05: The form is the sketch's SECOND question, judged in the same session and on the same page
-  as the position view.** Candidates raised and not decided here: a row of stat cards (one per
+- **D-05: The form is the sketch's SECOND question, judged in the same session and on the same page as the position view.** Candidates raised and not decided here: a row of stat cards (one per
   category, value as the dominant figure, stacks natively on a phone); a styled table inside a card;
   a podium/hero treatment. The known hazard any winning form must handle is that ties are frequent in
   youth soccer — `TopPerformersTable.tsx:22,30` joins tied names with `', '` into one cell, so
@@ -109,8 +105,7 @@ position-view form.
 
 ### Table treatment route (STAT-13)
 
-- **D-07: Per-component route — each of the three tables is routed on its own merits, following the
-  Phase 87 precedent rather than applying one rule to all three.**
+- **D-07: Per-component route — each of the three tables is routed on its own merits, following the Phase 87 precedent rather than applying one rule to all three.**
   - `AggregateStatsTable` **adopts `BrandTable` in full**, with an `md:hidden` card stack. It already
     owns a `useReactTable` instance (`AggregateStatsTable.tsx:67`) and hand-rolls its own sortable
     `<th>` block (`:85-121`) duplicating `SortableHeader`, so adoption deletes duplication rather
@@ -127,8 +122,7 @@ position-view form.
   — **Reversibility:** costly — `BrandTable` adoption rewrites `AggregateStatsTable`'s entire render
   path and its test file; reverting means restoring the hand-rolled header and the raw `<table>`.
 
-- **D-08: Restate ROADMAP criterion 4 and STAT-13's REQUIREMENTS.md text IN-PHASE, on the Phase 87
-  D-05 precedent.** Under D-07 the shared wording — all three tables carrying the treatment
+- **D-08: Restate ROADMAP criterion 4 and STAT-13's REQUIREMENTS.md text IN-PHASE, on the Phase 87 D-05 precedent.** Under D-07 the shared wording — all three tables carrying the treatment
   "including card-stacks below `md`" — names a mechanism deliberately not built for two of the three.
   Amend both to the property actually required: *the three stats tables read as the roster treatment,
   the maroon header and row values still have exactly one definition, and every section is usable at
@@ -149,8 +143,7 @@ position-view form.
 
 ### Phone-width verification (STAT-14)
 
-- **D-10: Proof is the LIVE `/stats` page driven in Chrome at set widths, with screenshots as
-  evidence.** Run the app against `futbold_demo` (already seeded under D-04), log in, drive `/stats`
+- **D-10: Proof is the LIVE `/stats` page driven in Chrome at set widths, with screenshots as evidence.** Run the app against `futbold_demo` (already seeded under D-04), log in, drive `/stats`
   behind `ProtectedRoute` at ~390px and ~360px across all three tabs. This exercises the real
   component tree with the real class lists — the only thing that would have caught the Phase 87
   `<Badge>` defect, where a passing test and a correct-looking computed style coexisted with a broken
@@ -159,14 +152,12 @@ position-view form.
   no auth — but it tests a copy of the markup, so it can pass while the shipped page differs).
   — **Reversibility:** reversible.
 
-- **D-11: Screenshots live in the phase directory during the phase and are DELETED at v4.4 milestone
-  close.** They serve UAT; `90-VERIFICATION.md` then describes what was seen rather than linking an
+- **D-11: Screenshots live in the phase directory during the phase and are DELETED at v4.4 milestone close.** They serve UAT; `90-VERIFICATION.md` then describes what was seen rather than linking an
   image, and the repo carries no binaries forward. Note this is a different location from the
   `.planning/ui-reviews/` screenshots that Phase 91's DOC-15 clears — do not conflate the two.
   — **Reversibility:** reversible.
 
-- **D-12: The vitest layer pins NEGATIVE structural assertions on the bounding elements — nothing
-  else.** For each text that must bound, assert the truncating element is NOT the flex/button
+- **D-12: The vitest layer pins NEGATIVE structural assertions on the bounding elements — nothing else.** For each text that must bound, assert the truncating element is NOT the flex/button
   container: `expect(el.getAttribute('data-slot')).not.toBe('badge')` plus a
   `closest('[data-slot="badge"]')` ancestor check, the durable form `MatchDetailPage.test.tsx`
   already uses. CLAUDE.md's rule applies directly — a "the element has a `truncate` class" assertion

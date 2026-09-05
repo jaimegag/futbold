@@ -220,7 +220,7 @@ with Phases 88/89/91)
   5. A manager can read and use the Stats page at real phone widths in an actual browser —
      verified visually, since jsdom cannot observe overflow/truncation (per CLAUDE.md's
      `truncate`/flex-display lesson).
-**Plans**: 4/4 plans executed
+**Plans**: 7 plans — 4/4 executed, plus 3 gap-closure plans added 2026-09-05 after phone-width UAT
 **UI hint**: yes
 
 Plans:
@@ -240,6 +240,21 @@ Plans:
 **Wave 4** *(blocked on Wave 3 completion)*
 
 - [x] 90-04-PLAN.md — Live-browser phone-width capture against the `futbold_demo` seed, and the D-08 in-phase restatement of criterion 4 and STAT-13 (wave 4)
+
+*Gap closure — added 2026-09-05 from the phone-width UAT (G-90-3a/3b/3c/3d) and `90-REVIEW.md`.
+Run with `/gsd-execute-phase 90 --gaps-only`; waves restart at 1 within this set.*
+
+**Gap-closure wave 1**
+
+- [ ] 90-05-PLAN.md — D-14 vocabulary: `LW`/`RW` replace the wing-back codes across the V14 migration, both drift guards, the group map and the pitch coordinates, plus the CR-01 standings-sequence fix in the demo seed (gap wave 1)
+
+**Gap-closure wave 2** *(blocked on gap-closure wave 1 — the static column order cannot be written against a vocabulary about to change)*
+
+- [ ] 90-06-PLAN.md — D-13 static defense-to-offense matrix column order, group-coloured pitch bubbles reusing the roster `POSITION_GROUP` map, and a readable minutes line in `% + min` mode (gap wave 2)
+
+**Gap-closure wave 3** *(blocked on gap-closure wave 2)*
+
+- [ ] 90-07-PLAN.md — `90-REVIEW.md` dispositions (WR-01, WR-02, IN-01, IN-02) and the live-browser re-verification of all four gaps at 390px and 360px (gap wave 3)
 
 ### Phase 91: Planning Hygiene — Archive Policy & Execution
 

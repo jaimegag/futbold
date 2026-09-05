@@ -28,6 +28,23 @@ function isPitchPosition(pos: string): pos is Position {
   return Object.prototype.hasOwnProperty.call(PITCH, pos);
 }
 
+// D-13: the matrix column order is STATIC and never derived from the data — defense to offense,
+// left to right within each band, wingers flanking the striker. This supersedes only the
+// ordering clause of D-03; D-03's capping half (never bounded, no "Other" bucket, zero cells
+// kept) is unchanged and enforced separately by `presentPositions` below.
+const COLUMN_RANK: Record<Position, number> = {
+  GK: 0,
+  LB: 1, LCB: 2, CB: 3, RCB: 4, RB: 5,
+  LM: 6, CDM: 7, CM: 8, CAM: 9, RM: 10,
+  LW: 11, ST: 12, RW: 13,
+};
+
+// A position code outside the vocabulary sorts after every known one (T-90-21) — never NaN,
+// never undefined, so an unmapped code still renders a column, just last.
+function columnRank(position: string): number {
+  return position in COLUMN_RANK ? COLUMN_RANK[position as Position] : 99;
+}
+
 interface PositionBreakdownTableProps {
   data: PlayerPositionBreakdown[];
 }
@@ -141,16 +158,19 @@ export function PositionBreakdownTable({ data }: PositionBreakdownTableProps) {
 
   if (data.length === 0) return null;
 
-  // Derive all positions present, ordered by total minutes desc
-  const positionTotals: Record<string, number> = {};
+  // Derive all positions present in the filtered result — D-03's capping half, unchanged: never
+  // bounded, no "Other" bucket. Order is now STATIC per D-13 (COLUMN_RANK above), never derived
+  // from minutes — a filter change must never reshuffle the header.
+  const presentPositions = new Set<string>();
   for (const player of data) {
     for (const pm of player.positionMinutes) {
-      positionTotals[pm.position] = (positionTotals[pm.position] ?? 0) + pm.minutes;
+      presentPositions.add(pm.position);
     }
   }
-  const positions = Object.entries(positionTotals)
-    .sort((a, b) => b[1] - a[1])
-    .map(([pos]) => pos);
+  const positions = [...presentPositions].sort((a, b) => {
+    const rankDiff = columnRank(a) - columnRank(b);
+    return rankDiff !== 0 ? rankDiff : a.localeCompare(b);
+  });
 
   return (
     <div className="mt-8">

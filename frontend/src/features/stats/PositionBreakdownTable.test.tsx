@@ -99,4 +99,40 @@ describe('PositionBreakdownTable', () => {
     expect(() => fireEvent.click(screen.getByText('Pitch'))).not.toThrow();
     expect(document.body.innerHTML).not.toContain('NaN');
   });
+
+  // Test E (D-13): the matrix column order is static and independent of minutes magnitude.
+  // Covers all four required behaviours in one test, asserting the exact expected header array
+  // rather than individual memberships, as the plan specifies.
+  it('renders matrix columns in a static defense-to-offense order, independent of minutes magnitude (D-13)', () => {
+    const headerCellsFor = (data: PlayerPositionBreakdown[]) => {
+      const { unmount } = render(<PositionBreakdownTable data={data} />);
+      const headerRow = screen.getAllByRole('row')[0];
+      const cells = Array.from(headerRow.querySelectorAll('th')).map(th => th.textContent);
+      unmount();
+      return cells;
+    };
+
+    // Behaviour 1: largest minutes at the most-forward position (ST), smallest at the
+    // most-defensive (GK) — the fixture deliberately inverts the static order, so this test goes
+    // red against the retired minutes-descending derivation rather than passing coincidentally.
+    expect(headerCellsFor([makeBreakdown(1, 'Inverted', { ST: 90, CB: 5, GK: 1 })])).toEqual([
+      'Player', 'GK', 'CB', 'ST',
+    ]);
+
+    // Behaviour 2: LB before RM regardless of which carries more minutes.
+    expect(headerCellsFor([makeBreakdown(2, 'MidHeavy', { RM: 80, LB: 10 })])).toEqual([
+      'Player', 'LB', 'RM',
+    ]);
+
+    // Behaviour 3: an unmapped code still renders, and renders after every vocabulary column.
+    expect(
+      headerCellsFor([makeBreakdown(3, 'Mixed', { UNMAPPED_CODE: 5, ST: 80, GK: 10 })]),
+    ).toEqual(['Player', 'GK', 'ST', 'UNMAPPED_CODE']);
+
+    // Behaviour 4: exactly the positions present render — three of fourteen codes, not the
+    // absent eleven.
+    expect(headerCellsFor([makeBreakdown(4, 'ThreePos', { LB: 30, CM: 30, ST: 30 })])).toEqual([
+      'Player', 'LB', 'CM', 'ST',
+    ]);
+  });
 });

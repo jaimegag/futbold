@@ -22,9 +22,9 @@ it.
       distribution of minutes across positions is presented in a form selected by comparing
       throwaway sketches against real data, replacing the bare matrix of red-gradient cells.
       Deliberately outcome-shaped: pitch diagram, stacked bars and a properly-redesigned matrix all
-      enter as candidates, none pre-selected. Whatever form wins must not repeat the current
-      chart's per-row opacity scaling, under which every player's own maximum renders identically
-      and no value is comparable to the row above it.
+      enter as candidates, none pre-selected. The encoded quantity is **percentage of that player's
+      own minutes**, and the winning form must show it in a view a manager can read at phone width
+      as well as on a desktop.[^stat11]
 - [ ] **STAT-12**: Top Performers reads as a designed element rather than an unstyled three-column
       `<table>` with no card and no visual weight.
 - [ ] **STAT-13**: The three stats tables (`AggregateStatsTable`, `TopPerformersTable`,
@@ -32,6 +32,20 @@ it.
       `md` — matching roster, tournaments, matches and the import tables.
 - [ ] **STAT-14**: The Stats page is legible and usable on a phone at the narrow widths the card
       stacks exist for, verified in a real browser rather than by a jsdom class assertion.
+
+[^stat11]: **Amended 2026-09-04 — the per-row opacity scaling was never the reported defect.**
+    STAT-11 previously read "whatever form wins must not repeat the current chart's per-row opacity
+    scaling … no value is comparable to the row above it", and ROADMAP Phase 90 criterion 2 called
+    that scaling "the defect". Both inherited a misreading of the original report: the operator's
+    words, recorded verbatim in `90-CONTEXT.md` D-01, were *"I didn't intend to change the data and
+    compare between rows, only the visualization"* — cross-row comparability was introduced by the
+    analysis, not asked for. The comparison was sketched against real data
+    (`.planning/sketches/006-stats-position-minutes/`, `009-stats-position-view-refined/`) and
+    per-row was confirmed on 2026-09-04. The shipped encoding is percentage of that player's own
+    minutes, coloured relative to that player's own maximum — both layers within-player, so the
+    view answers the question actually asked, and the printed value keeps players comparable
+    numerically. Approved forms: a heat matrix and a pitch diagram behind a view toggle, with a
+    `%` / `% + minutes` toggle for the cell value. Restated in-phase on the Phase 87 D-05 precedent.
 
 ### Guard Right-Sizing
 
@@ -80,8 +94,9 @@ Acknowledged, not in this roadmap.
 - **STAT-F2**: A team-level rollup of how the squad's minutes distribute across positions, distinct
   from the per-player view. Drafted into v4.4 scope and **cut by the operator on 2026-09-01** to
   keep the visualization strictly per-player as originally framed ("% time per player & position").
-  The defect that motivated it — per-row opacity scaling making every player's maximum look
-  identical — is retained inside STAT-11 instead, so cutting this loses the rollup, not the fix.
+  What was thought to be the motivating defect — per-row opacity scaling making every player's
+  maximum look identical — turned out not to be a defect at all; see [^stat11]. Cutting STAT-F2
+  therefore loses the squad-level rollup and nothing else.
 
 ### Planning Hygiene
 

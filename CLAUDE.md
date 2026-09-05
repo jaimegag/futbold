@@ -542,4 +542,4 @@ nginx listens on **static port 80** (`frontend/nginx.conf`, `listen 80;`). No `$
 
 ## Design Findings
 
-- **Sketch findings for futbold** (PlayerTradingCard design decisions, CSS patterns, visual direction) → `Skill("sketch-findings-futbold")`
+- **Sketch findings for futbold** (PlayerTradingCard *and* Stats page design decisions, CSS patterns, visual direction — two separate surfaces with non-interchangeable themes) → `Skill("sketch-findings-futbold")`

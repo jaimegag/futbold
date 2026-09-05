@@ -191,10 +191,16 @@ with Phases 88/89/91)
      `/gsd-ui-phase`, comparing pitch-diagram, stacked-bar, and redesigned-matrix candidates
      against real data — selects the position-minutes visualization form before any production
      component is written; the requirement stays outcome-shaped and this roadmap does not
-     pre-select the form.
-  2. Manager can see at a glance where each player actually plays, with values comparable across
-     players and positions — not only within one player's own row, which is the defect in the
-     current per-row opacity-scaled matrix (every player's own maximum renders identically).
+     pre-select the form. **Satisfied 2026-09-04**: sketches 006-009 under `.planning/sketches/`;
+     the approved form is a heat matrix plus a pitch diagram behind a view toggle, with a
+     `%` / `% + minutes` toggle for the cell value. `/gsd-ui-phase 90` still gates planning.
+  2. Manager can see at a glance where each player actually plays. The encoded quantity is
+     percentage of that player's own minutes, coloured relative to that player's own maximum, with
+     the value printed so players stay comparable numerically. **Amended 2026-09-04** — this
+     criterion previously called the per-row opacity scaling "the defect" and required values
+     "comparable across players and positions"; that inherited a misreading of the original report
+     and was corrected after the comparison was sketched against real data and per-row confirmed.
+     Full rationale: the `[^stat11]` footnote in `.planning/REQUIREMENTS.md`.
   3. Top Performers renders as a styled, weighted element rather than a bare unstyled
      three-column `<table>`.
   4. `AggregateStatsTable`, `TopPerformersTable`, and `PositionBreakdownTable` all carry the

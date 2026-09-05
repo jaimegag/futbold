@@ -220,7 +220,7 @@ with Phases 88/89/91)
   5. A manager can read and use the Stats page at real phone widths in an actual browser —
      verified visually, since jsdom cannot observe overflow/truncation (per CLAUDE.md's
      `truncate`/flex-display lesson).
-**Plans**: 7 plans — 4/4 executed, plus 3 gap-closure plans added 2026-09-05 after phone-width UAT
+**Plans**: 5/7 plans executed — 4/4 executed, plus 3 gap-closure plans added 2026-09-05 after phone-width UAT
 **UI hint**: yes
 
 Plans:
@@ -246,7 +246,7 @@ Run with `/gsd-execute-phase 90 --gaps-only`; waves restart at 1 within this set
 
 **Gap-closure wave 1**
 
-- [ ] 90-05-PLAN.md — D-14 vocabulary: `LW`/`RW` replace the wing-back codes across the V14 migration, both drift guards, the group map and the pitch coordinates, plus the CR-01 standings-sequence fix in the demo seed (gap wave 1)
+- [x] 90-05-PLAN.md — D-14 vocabulary: `LW`/`RW` replace the wing-back codes across the V14 migration, both drift guards, the group map and the pitch coordinates, plus the CR-01 standings-sequence fix in the demo seed (gap wave 1)
 
 **Gap-closure wave 2** *(blocked on gap-closure wave 1 — the static column order cannot be written against a vocabulary about to change)*
 
@@ -284,7 +284,7 @@ CLAUDE.md/complete-milestone guidance only)
 |-------|----------------|--------|-----------|
 | 88 — Guard Portability — yq v5 Escape Hatch | 2/2 | Complete    | 2026-09-01 |
 | 89 — Guard Right-Sizing — Corpus Precision & Proportionality | 3/3 | Complete    | 2026-09-02 |
-| 90 — Stats Page Product Pass | 4/4 | In Progress|  |
+| 90 — Stats Page Product Pass | 5/7 | In Progress|  |
 | 91 — Planning Hygiene — Archive Policy & Execution | 0/TBD | Not started | - |
 
 Phases 1–87 (v0.1–v4.3): all complete — see `.planning/milestones/` for per-milestone detail.

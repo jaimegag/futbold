@@ -5,16 +5,16 @@ milestone_name: Stats Product Pass & Guard Right-Sizing
 current_phase: 90
 current_phase_name: Stats Page Product Pass
 status: executing
-stopped_at: Completed 90-04-PLAN.md (screenshot capture deferred to phase-end UAT — see 90-04-SUMMARY.md)
-last_updated: "2026-09-05T21:23:23.322Z"
+stopped_at: Completed 90-05-PLAN.md
+last_updated: "2026-09-05T21:59:09.353Z"
 last_activity: 2026-09-05
 last_activity_desc: Phase 90 execution started
-state_head: ac6629b00cadb8bf6371180d16174c3839118bdf
+state_head: 5d9138fdb57688d5336488c4c8c59e4b69e75de6
 progress:
   total_phases: 4
   completed_phases: 2
   total_plans: 12
-  completed_plans: 9
+  completed_plans: 10
   percent: 50
 ---
 
@@ -32,8 +32,8 @@ See: .planning/PROJECT.md (updated 2026-08-31 after v4.3 milestone close)
 ## Current Position
 
 Phase: 90 (Stats Page Product Pass) — EXECUTING
-Plan: 1 of 7
-Status: Executing Phase 90
+Plan: 2 of 7
+Status: Ready to execute
 Last activity: 2026-09-05 — Phase 90 execution started
 
 ## Milestone History — v4.3 (closed 2026-08-31)
@@ -137,8 +137,8 @@ promoted from PROJECT.md, and one Phase 80 residual. Same posture as v4.1 and v4
 
 ## Session Continuity
 
-Last session: 2026-09-05T13:55:11.797Z
-Stopped at: Completed 90-04-PLAN.md (screenshot capture deferred to phase-end UAT — see 90-04-SUMMARY.md)
+Last session: 2026-09-05T21:58:40.490Z
+Stopped at: Completed 90-05-PLAN.md
 Resume file: None
 
 ## Operator Next Steps
@@ -206,6 +206,7 @@ Resume file: None
 | Phase 90 P02 | 15min | 2 tasks | 3 files |
 | Phase 90 P03 | 50min | 3 tasks | 2 files |
 | Phase 90 P04 | 35min | 3 tasks | 2 files |
+| Phase 90 P05 | 30min | 3 tasks | 9 files |
 
 ## Decisions
 
@@ -279,6 +280,7 @@ Resume file: None
 - [Phase 90]: 90-02: TopPerformersTable rewritten as a stat-card row (44px tabular-nums figure per category); ties stacked as individual avatar rows replacing the join(', ') defect; rendered empty state added; BRAND_ACCENT_TEXT_CLASS/BRAND_ACCENT_ACTIVE_CLASS added to brand-table.tsx as the maroon accent's non-table-header home.
 - [Phase 90]: PositionBreakdownTable: PITCH typed Record<Position, readonly [number,number]> is the sole drift guard for the 14-code vocabulary; the per-row denominator (Math.max over pctByPos) is byte-preserved from production, confirmed via a scratch-copy fixed-100 edit that made Test B go red (0.4 vs 0.7), then restored.
 - [Phase 90]: Phase 90: 90-04 task-1 checkpoint answered A (capture against fabricated futbold_demo seed); live browser capture deferred to phase-end UAT — this executor's context has no mcp__claude-in-chrome__* tool access, demo backend+frontend left running for the human-check — D-04/D-10 forbid substituting a scratch page or vitest assertion as phone-width proof; plan's own contingency text authorizes deferring the human-check rather than fabricating evidence
+- [Phase 90]: 90-05: D-14 executed exactly as recorded — LWB/RWB retired in-place (preserving PlayerTradingCard's indexOf sort), LW/RW added as midfielders (green) with new attacking-third pitch coordinates; CR-01 closed as a rider on the same seed edit; no new seed-demo.test.sh assertion added per calibration rules 3/5
 
 ## Deferred Items — Acknowledged at Milestone Close
 

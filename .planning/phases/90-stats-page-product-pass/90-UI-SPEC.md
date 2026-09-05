@@ -149,20 +149,28 @@ Declared values (must be multiples of 4):
 
 | Token | Value | Usage |
 |-------|-------|-------|
-| xs | 4px | Icon/avatar gaps (`.who { gap: 8px }` rounds up from this) |
+| xs | 4px | Stat-card `.names` gap (rounded from 5px), segmented-control button vertical padding (rounded from 5px) |
 | sm | 8px | Card-stack gap (`space-y-2`), `.who` gap, stat-card `.names` `margin-top` |
-| md | 16px | Card-stack padding (`p-3` = 12px is the established roster pattern — see exceptions), stat-card vertical padding |
+| md | 16px | Stat-card padding (rounded from the sketch's 18px — see below), segmented-control button horizontal padding (rounded from 11px) |
 | lg | 24px | Section-to-section spacing (`mt-6`/`mt-8`, already shipping) |
 | xl | 32px | Not used in this phase's touched surfaces |
 
-Exceptions (pixel-pinned values carried **verbatim** from the approved, measured sketch — not
-rounded, because altering a measured spacing value risks reintroducing the wrapping/overflow
-behavior the sketch specifically checked against):
+`.cardrow { gap: 12px; }` is a multiple of 4 that falls between `sm` and `md` and does not need its
+own named token — the rule is "multiples of 4," not "one of these six labels."
 
-- `.statcard { padding: 16px 18px; }` — 18px horizontal padding (`stats-top-performers.md`).
-- `.seg-ctl button { padding: 5px 11px; }` — segmented-control button padding (`stats-position-view.md`).
-- `.names { gap: 5px; }` — vertical gap between stacked tied names inside a stat card.
-- `.cardrow { gap: 12px; }` and `.who { gap: 8px; }` are both already multiples of 4 — not exceptions.
+Exceptions: none. Three sketch-measured pixel values were not multiples of 4; sketches 006–009
+locked FORM, ENCODING and INTERACTION only (matrix+pitch toggle, `%`/`% + min`, the per-row scale)
+— never exact pixel spacing — so rounding these to the grid does not re-open a locked decision:
+
+- `.statcard { padding: 16px 18px; }` → **`padding: 16px;`** (`stats-top-performers.md`'s 18px
+  horizontal value rounds down to the same 16px already used for the vertical value).
+- `.seg-ctl button { padding: 5px 11px; }` → **`padding: 4px 12px;`** (`stats-position-view.md`).
+- `.names { gap: 5px; }` → **`gap: 4px;`** — vertical gap between stacked tied names inside a stat card.
+- `.cardrow { gap: 12px; }` and `.who { gap: 8px; }` were already multiples of 4 — unchanged.
+
+STAT-14's live phone-width verification (D-10, ~390px/~360px, real browser) re-confirms no
+wrapping/overflow regression at these rounded values before the phase closes — if a rounded value
+does overflow, tighten spacing elsewhere on the card rather than reintroducing an off-grid value.
 
 ---
 
@@ -170,26 +178,24 @@ behavior the sketch specifically checked against):
 
 | Role | Size | Weight | Line Height |
 |------|------|--------|-------------|
-| Micro label | 11px | 700 (bold) | 1.2 — stat-card category label (`.statcard .cat`, uppercase, `#8b1c1c`), avatar initials at 10px/700 |
+| Micro label | 7–11px, context-dependent — 11px default (stat-card category label `.statcard .cat`, avatar initials); drops to 8.5px on medium pitch dots and 7px on the smallest dots, per the sketch's own size-threshold rule so a label is never omitted | 700 (bold) | 1.2 |
 | Small / UI control | 12px | 400 regular (700 when active) | 1.3 — stat unit text (muted), segmented-control button labels |
-| Body / Label | 14px | 400 (data), 500 (card player name), 600 (section heading) | 1.5 |
-| Display | 44px | 800 (extrabold) | 1.0 — stat-card dominant figure, `tabular-nums` |
+| Body / Label | 14px | 400 (data), 700 (card-stack player name, unified section heading) | 1.5 |
+| Display | 44px | 700 (bold) | 1.0 — stat-card dominant figure, `tabular-nums` |
 
-This phase carries forward the shipped app's existing weight scale (Tailwind's
-normal/medium/semibold/bold/extrabold = 400/500/600/700/800) rather than inventing a narrower
-2-weight set — every weight value above already ships somewhere in the current app or is pinned
-verbatim by the approved sketch CSS (`stats-top-performers.md`, `stats-position-view.md`). No role
-in this phase introduces a weight absent from that already-shipped scale.
+This phase's new/touched surfaces (stat cards, both segmented controls, the unified section
+heading, and `AggregateStatsTable`'s new card-stack name) declare exactly **2 weights: 400
+(regular) and 700 (bold)**. The sketch's own CSS specified some of these at 600 (section heading),
+800 (stat-card value) and 500 (card-stack name, mirroring `PlayerTable`'s convention); this
+contract rounds all three to 700 so the phase holds a 2-weight scale. Sketches 006–009 locked
+FORM, ENCODING and INTERACTION only (matrix+pitch toggle, `%`/`% + min`, the per-row scale) — never
+exact font-weight numbers — so this rounding does not re-open a locked decision, and a 44px/700
+figure still reads as the dominant element STAT-12 asks for.
 
-**Pre-existing, unchanged, not touched by this phase:** the page `<h1>` (`PAGE_TITLE_CLASS`,
-24px/700) and the table-header size baseline (14px, `font-medium` 500 by default, overridden to
-700 by `BRAND_TABLE_HEADER_CLASS`'s `[&_th]:font-bold`).
-
-**Documented micro-exception:** pitch-dot position-code labels use a dynamic 7–8.5px font size
-(`fontSize = size < 30 ? 7 : 8.5`) — smaller than the 11px floor above. This is a deliberate,
-sketch-verified exception scoped to labels rendered *inside* an already-small colored dot, not a
-general text size; see `stats-position-view.md` → "Do not leave pitch dots unlabelled below a size
-threshold. Shrink the font instead."
+**Pre-existing, unchanged, explicitly OUTSIDE this phase's declared 2-weight scale:** the page
+`<h1>` (`PAGE_TITLE_CLASS`, 700 — coincidentally already inside the scale) and `BrandTable`'s own
+header weight override (`BRAND_TABLE_HEADER_CLASS`'s `[&_th]:font-bold` = 700, inherited
+automatically by `AggregateStatsTable` adopting the wrapper, not chosen by this phase).
 
 ---
 

@@ -1,4 +1,4 @@
-import { render, screen, fireEvent } from '@testing-library/react';
+import { render, screen, fireEvent, within } from '@testing-library/react';
 import { vi } from 'vitest';
 import { AggregateStatsTable } from './AggregateStatsTable';
 import type { AggregateStat } from '@/types/stats';
@@ -42,5 +42,51 @@ describe('AggregateStatsTable', () => {
     expect(playerHeader()?.getAttribute('aria-sort')).toBe('none');
     fireEvent.click(playerHeader()!.querySelector('button')!);
     expect(playerHeader()?.getAttribute('aria-sort')).toBe('ascending');
+  });
+
+  // D-12: negative structural assertions FIRST, class presence LAST. A "the element has a
+  // `truncate` class" assertion alone passed for the entire life of the G-82-B bug — the identity
+  // of the element (not a <button>, not the flex row, not a Badge) is what actually proves the
+  // truncation can take effect at all.
+  it('card-stack player name truncates on an inner SPAN, never the flex row or a button (D-12)', () => {
+    const longName = 'A'.repeat(40);
+    const oneStat: AggregateStat[] = [makeStat({ playerId: 9, playerName: longName })];
+    render(<AggregateStatsTable data={oneStat} onRowClick={vi.fn()} />);
+
+    const cardStack = screen.getByTestId('stats-cards');
+    const truncEl = within(cardStack).getByText(longName);
+
+    // Identity first.
+    expect(truncEl.tagName).toBe('SPAN');
+    expect(truncEl.tagName).not.toBe('BUTTON');
+    expect(truncEl.closest('button')).toBeNull();
+    expect(truncEl.getAttribute('data-slot')).not.toBe('badge');
+    const flexParent = truncEl.parentElement;
+    expect(flexParent).not.toBeNull();
+    expect(Array.from(flexParent!.classList)).not.toContain('flex');
+    expect(truncEl).not.toBe(flexParent);
+
+    // Only then, class presence — as confirmation, never as the sole assertion.
+    expect(truncEl.classList.contains('truncate')).toBe(true);
+    expect(truncEl.classList.contains('block')).toBe(true);
+  });
+
+  it('renders the em-dash fallback for null minPerGame/pctMinutes after BrandTable adoption (E5 partial backstop)', () => {
+    const oneStat: AggregateStat[] = [
+      makeStat({ playerId: 3, playerName: 'Carol', minPerGame: null, pctMinutes: null }),
+    ];
+    render(
+      <AggregateStatsTable data={oneStat} onRowClick={vi.fn()} showMinPerGame showPctMinutes />
+    );
+
+    const emDashes = screen.getAllByText('—');
+    expect(emDashes.length).toBeGreaterThanOrEqual(2);
+  });
+
+  it('shows the empty-state copy inside data-testid="stats-cards" when data is empty (E5 empty)', () => {
+    render(<AggregateStatsTable data={[]} onRowClick={vi.fn()} />);
+
+    const cardStack = screen.getByTestId('stats-cards');
+    expect(cardStack.textContent).toBe('No stats available for this filter.');
   });
 });

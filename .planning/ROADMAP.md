@@ -209,8 +209,26 @@ with Phases 88/89/91)
   5. A manager can read and use the Stats page at real phone widths in an actual browser —
      verified visually, since jsdom cannot observe overflow/truncation (per CLAUDE.md's
      `truncate`/flex-display lesson).
-**Plans**: TBD
+**Plans**: 4 plans
 **UI hint**: yes
+
+Plans:
+
+**Wave 1**
+
+- [ ] 90-01-PLAN.md — Tracer: `AggregateStatsTable` adopts `BrandTable` plus an `md:hidden` card stack, dialog tap surviving both renders, pinned by a D-12 negative structural assertion (wave 1)
+
+**Wave 2** *(blocked on Wave 1 completion)*
+
+- [ ] 90-02-PLAN.md — Top Performers becomes a row of stat cards with ties stacked as avatar rows and a rendered empty state (wave 2)
+
+**Wave 3** *(blocked on Wave 2 completion)*
+
+- [ ] 90-03-PLAN.md — Position minutes gains a pitch diagram behind a Matrix/Pitch toggle and a `%` / `% + min` value toggle, per-row scale preserved per the `[^stat11]` amendment (wave 3)
+
+**Wave 4** *(blocked on Wave 3 completion)*
+
+- [ ] 90-04-PLAN.md — Live-browser phone-width capture against the `futbold_demo` seed, and the D-08 in-phase restatement of criterion 4 and STAT-13 (wave 4)
 
 ### Phase 91: Planning Hygiene — Archive Policy & Execution
 
@@ -240,7 +258,7 @@ CLAUDE.md/complete-milestone guidance only)
 |-------|----------------|--------|-----------|
 | 88 — Guard Portability — yq v5 Escape Hatch | 2/2 | Complete    | 2026-09-01 |
 | 89 — Guard Right-Sizing — Corpus Precision & Proportionality | 3/3 | Complete    | 2026-09-02 |
-| 90 — Stats Page Product Pass | 0/TBD | Not started | - |
+| 90 — Stats Page Product Pass | 0/4 | Not started | - |
 | 91 — Planning Hygiene — Archive Policy & Execution | 0/TBD | Not started | - |
 
 Phases 1–87 (v0.1–v4.3): all complete — see `.planning/milestones/` for per-milestone detail.

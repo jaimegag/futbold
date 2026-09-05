@@ -203,9 +203,20 @@ with Phases 88/89/91)
      Full rationale: the `[^stat11]` footnote in `.planning/REQUIREMENTS.md`.
   3. Top Performers renders as a styled, weighted element rather than a bare unstyled
      three-column `<table>`.
-  4. `AggregateStatsTable`, `TopPerformersTable`, and `PositionBreakdownTable` all carry the
-     app-wide roster table treatment (matching roster, tournaments, matches, and the import
-     tables), including card-stacks below `md`.
+  4. **Restated 2026-09-05** — the three stats tables read as the roster treatment: the maroon
+     header and row values still have exactly one definition, and every section is usable at
+     phone width. This criterion previously required all three tables to carry the app-wide
+     roster treatment together with mobile card stacks under the `md` breakpoint (matching
+     roster, tournaments, matches, and the import tables) — naming a mechanism deliberately not
+     built for two of the three (D-07/D-08, `90-CONTEXT.md`): a matrix with dynamic columns
+     cannot card-stack meaningfully, and the Top Performers card row already reflows natively at
+     phone width with no `md:hidden` variant needed. `AggregateStatsTable` adopts `BrandTable`
+     plus an `md:hidden` stack; `PositionBreakdownTable` and `TopPerformersTable` carry the
+     app-light chrome tokens (surface, border, radius) directly instead. Full rationale: the
+     `[^stat13]` footnote in `.planning/REQUIREMENTS.md`. Evidence:
+     `.planning/phases/90-stats-page-product-pass/90-01-SUMMARY.md`,
+     `.planning/phases/90-stats-page-product-pass/90-02-SUMMARY.md`,
+     `.planning/phases/90-stats-page-product-pass/90-03-SUMMARY.md`.
   5. A manager can read and use the Stats page at real phone widths in an actual browser —
      verified visually, since jsdom cannot observe overflow/truncation (per CLAUDE.md's
      `truncate`/flex-display lesson).

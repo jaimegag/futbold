@@ -28,8 +28,9 @@ it.
 - [x] **STAT-12**: Top Performers reads as a designed element rather than an unstyled three-column
       `<table>` with no card and no visual weight.
 - [ ] **STAT-13**: The three stats tables (`AggregateStatsTable`, `TopPerformersTable`,
-      `PositionBreakdownTable`) carry the app-wide roster table treatment, with card-stacks below
-      `md` — matching roster, tournaments, matches and the import tables.
+      `PositionBreakdownTable`) read as the roster treatment — the maroon header and row values
+      still have exactly one definition — and every section is usable at phone width, matching
+      roster, tournaments, matches and the import tables.[^stat13]
 - [ ] **STAT-14**: The Stats page is legible and usable on a phone at the narrow widths the card
       stacks exist for, verified in a real browser rather than by a jsdom class assertion.
 
@@ -46,6 +47,26 @@ it.
     view answers the question actually asked, and the printed value keeps players comparable
     numerically. Approved forms: a heat matrix and a pitch diagram behind a view toggle, with a
     `%` / `% + minutes` toggle for the cell value. Restated in-phase on the Phase 87 D-05 precedent.
+
+[^stat13]: **Restated 2026-09-05 — the shared mobile card-stack mechanism was never built for two
+    of the three tables.** STAT-13 previously required all three tables to carry the app-wide
+    roster treatment together with mobile card stacks under the `md` breakpoint, matching roster,
+    tournaments, matches and the import tables. Per D-07/D-08 (`90-CONTEXT.md`), each table is
+    routed on its own merits rather than by one shared mechanism: `BrandTable` is `hidden md:block`
+    (`brand-table.tsx:45`), so any component that adopts it always obligates a matching
+    `md:hidden` card stack — the opposite case from Phase 87's import tables, which D-03/D-04
+    turned down `BrandTable` for precisely because they had no `useReactTable` instance to reuse.
+    `AggregateStatsTable` already owned a `useReactTable` instance and hand-rolled its own sortable
+    header duplicating `SortableHeader`, so it adopts `BrandTable` in full plus an `md:hidden` card
+    stack. A 14-column `PositionBreakdownTable` matrix cannot card-stack meaningfully, and
+    `TopPerformersTable`'s stat-card row already reflows natively at phone width with no
+    `md:hidden` variant needed — so both instead carry the app-light chrome tokens (surface,
+    border, radius) directly. The restated property is what all three actually deliver: they read
+    as the roster treatment, the maroon header and row values keep exactly one definition, and
+    every section is usable at phone width. Evidence:
+    `.planning/phases/90-stats-page-product-pass/90-01-SUMMARY.md`,
+    `.planning/phases/90-stats-page-product-pass/90-02-SUMMARY.md`,
+    `.planning/phases/90-stats-page-product-pass/90-03-SUMMARY.md`.
 
 ### Guard Right-Sizing
 

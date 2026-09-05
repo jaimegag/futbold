@@ -5,10 +5,10 @@ milestone_name: Stats Product Pass & Guard Right-Sizing
 current_phase: 90
 current_phase_name: Stats Page Product Pass
 status: executing
-stopped_at: Completed 90-07-PLAN.md (all 7 phase 90 plans have SUMMARYs; live-browser human-check for STAT-12/13/14 still pending)
+stopped_at: Phase 90 gap-closure round complete: all 7 plans have SUMMARYs, live-browser re-check done (90-07-SUMMARY addendum), 90-VERIFICATION.md passed 16/16. NOT complete: no 90-VALIDATION.md and no 90-SECURITY.md yet; STAT-12/13/14 still Gaps Found.
 last_updated: "2026-09-05T22:59:14.349Z"
 last_activity: 2026-09-05
-last_activity_desc: Phase 90 execution started
+last_activity_desc: Phase 90 gap-closure executed and verified (16/16); validate + secure still pending
 state_head: 5841079f9ff136717bfe8a8c2013141c5f93b91e
 progress:
   total_phases: 4
@@ -139,7 +139,7 @@ promoted from PROJECT.md, and one Phase 80 residual. Same posture as v4.1 and v4
 ## Session Continuity
 
 Last session: 2026-09-05T22:59:13.455Z
-Stopped at: Completed 90-07-PLAN.md (all 7 phase 90 plans have SUMMARYs; live-browser human-check for STAT-12/13/14 still pending)
+Stopped at: Phase 90 gap-closure round complete: all 7 plans have SUMMARYs, live-browser re-check done (90-07-SUMMARY addendum), 90-VERIFICATION.md passed 16/16. NOT complete: no 90-VALIDATION.md and no 90-SECURITY.md yet; STAT-12/13/14 still Gaps Found.
 Resume file: None
 
 ## Operator Next Steps

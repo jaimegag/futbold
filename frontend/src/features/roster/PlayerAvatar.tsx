@@ -29,6 +29,7 @@ const SIZE_CLASS = { md: 'size-10', sm: 'size-9' } as const;
 // per ROST-08 / D-02 / CLAUDE.md — `>>> 0` is the unsigned-modulo form. WR-01 (90-REVIEW.md):
 // the single exported definition of this rule — every consumer outside a table row-index
 // context (e.g. TopPerformersTable's tie rows) must call this rather than re-deriving it.
+// eslint-disable-next-line react-refresh/only-export-components
 export function avatarColorClass(id: number): string {
   return PALETTE[(id >>> 0) % PALETTE.length];
 }

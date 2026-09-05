@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useState, type KeyboardEvent } from 'react';
 import {
   useReactTable,
   getCoreRowModel,
@@ -18,6 +18,25 @@ interface AggregateStatsTableProps {
 }
 
 const EMPTY_MESSAGE = 'No stats available for this filter.';
+
+// WR-02 (90-REVIEW.md): the mobile stat card carries a button role + tab index rather than
+// being converted into a real button tag — CLAUDE.md documents two shipped defects from
+// bounding text inside an element whose display or user-agent box defeats `truncate`, and this
+// card's name already truncates correctly today on an inner span inside a flex row. Activates
+// on Enter and Space (space suppresses the page-scroll default); ignores every other key.
+function handleCardKeyDown(
+  event: KeyboardEvent<HTMLDivElement>,
+  playerId: number,
+  playerName: string,
+  onRowClick: (playerId: number, playerName: string) => void
+) {
+  if (event.key === 'Enter') {
+    onRowClick(playerId, playerName);
+  } else if (event.key === ' ') {
+    event.preventDefault();
+    onRowClick(playerId, playerName);
+  }
+}
 
 const columnHelper = createColumnHelper<AggregateStat>();
 
@@ -105,8 +124,11 @@ export function AggregateStatsTable({ data, onRowClick, showMinPerGame, showPctM
             return (
               <div
                 key={row.id}
+                role="button"
+                tabIndex={0}
                 className="bg-white rounded-md border p-3 cursor-pointer"
                 onClick={() => onRowClick(stat.playerId, stat.playerName)}
+                onKeyDown={(e) => handleCardKeyDown(e, stat.playerId, stat.playerName, onRowClick)}
               >
                 <div className="flex items-center gap-2.5">
                   <PlayerAvatar name={stat.playerName} photoUrl={null} id={stat.playerId} size="sm" />

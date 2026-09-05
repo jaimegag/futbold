@@ -3,10 +3,11 @@ import {
   useReactTable,
   getCoreRowModel,
   getSortedRowModel,
-  flexRender,
   createColumnHelper,
   type SortingState,
 } from '@tanstack/react-table';
+import { BrandTable } from '@/components/ui/brand-table';
+import { PlayerAvatar } from '@/features/roster/PlayerAvatar';
 import type { AggregateStat } from '@/types/stats';
 
 interface AggregateStatsTableProps {
@@ -15,6 +16,8 @@ interface AggregateStatsTableProps {
   showMinPerGame?: boolean;
   showPctMinutes?: boolean;
 }
+
+const EMPTY_MESSAGE = 'No stats available for this filter.';
 
 const columnHelper = createColumnHelper<AggregateStat>();
 
@@ -73,68 +76,61 @@ export function AggregateStatsTable({ data, onRowClick, showMinPerGame, showPctM
     onSortingChange: setSorting,
   });
 
-  if (data.length === 0) {
-    return (
-      <p className="text-sm text-muted-foreground">No stats available for this filter.</p>
-    );
-  }
+  const rows = table.getRowModel().rows;
+  const isEmpty = rows.length === 0;
 
   return (
-    <div className="overflow-x-auto">
-      <table className="w-full text-sm border-collapse">
-        <thead>
-          {table.getHeaderGroups().map(headerGroup => (
-            <tr key={headerGroup.id} className="border-b text-muted-foreground text-xs">
-              {headerGroup.headers.map(header => {
-                const canSort = header.column.getCanSort();
-                const sorted = header.column.getIsSorted();
-                const ariaSort = sorted === 'asc'
-                  ? 'ascending'
-                  : sorted === 'desc'
-                  ? 'descending'
-                  : 'none';
-                const label = flexRender(header.column.columnDef.header, header.getContext());
-                const indicator = sorted === 'asc' ? ' ↑' : sorted === 'desc' ? ' ↓' : '';
-                return (
-                  <th
-                    key={header.id}
-                    className="py-2 pr-3 text-left font-medium select-none"
-                    aria-sort={canSort ? ariaSort : undefined}
-                  >
-                    {canSort ? (
-                      <button
-                        type="button"
-                        onClick={header.column.getToggleSortingHandler()}
-                        className="inline-flex items-center cursor-pointer hover:text-foreground outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:border-ring rounded-sm"
-                      >
-                        {label}
-                        {indicator}
-                      </button>
-                    ) : (
-                      label
-                    )}
-                  </th>
-                );
-              })}
-            </tr>
-          ))}
-        </thead>
-        <tbody className="divide-y">
-          {table.getRowModel().rows.map(row => (
-            <tr
-              key={row.id}
-              className="cursor-pointer hover:bg-muted/40 transition-colors"
-              onClick={() => onRowClick(row.original.playerId, row.original.playerName)}
-            >
-              {row.getVisibleCells().map(cell => (
-                <td key={cell.id} className="py-2 pr-3 tabular-nums">
-                  {flexRender(cell.column.columnDef.cell, cell.getContext())}
-                </td>
-              ))}
-            </tr>
-          ))}
-        </tbody>
-      </table>
+    <div>
+      <BrandTable
+        table={table}
+        columnCount={columns.length}
+        emptyMessage={EMPTY_MESSAGE}
+        onRowClick={(row) => onRowClick(row.original.playerId, row.original.playerName)}
+      />
+
+      <div className="md:hidden space-y-2" data-testid="stats-cards">
+        {isEmpty ? (
+          <div className="h-24 flex items-center justify-center text-center text-muted-foreground rounded-md border">
+            {EMPTY_MESSAGE}
+          </div>
+        ) : (
+          rows.map(row => {
+            const stat = row.original;
+            return (
+              <div
+                key={row.id}
+                className="bg-white rounded-md border p-3 cursor-pointer"
+                onClick={() => onRowClick(stat.playerId, stat.playerName)}
+              >
+                <div className="flex items-center gap-2.5">
+                  <PlayerAvatar name={stat.playerName} photoUrl={null} id={stat.playerId} size="sm" />
+                  <div className="flex-1 min-w-0">
+                    <span className="font-medium text-sm truncate block">{stat.playerName}</span>
+                  </div>
+                </div>
+                <div className="mt-2 grid grid-cols-4 gap-1.5">
+                  <div className="text-center bg-slate-100 rounded-md py-1.5 px-0.5">
+                    <span className="block text-[15px] tabular-nums font-medium">{stat.appearances}</span>
+                    <span className="block text-[9.5px] uppercase tracking-wide text-muted-foreground">GP</span>
+                  </div>
+                  <div className="text-center bg-slate-100 rounded-md py-1.5 px-0.5">
+                    <span className="block text-[15px] tabular-nums font-medium">{stat.goals}</span>
+                    <span className="block text-[9.5px] uppercase tracking-wide text-muted-foreground">Goals</span>
+                  </div>
+                  <div className="text-center bg-slate-100 rounded-md py-1.5 px-0.5">
+                    <span className="block text-[15px] tabular-nums font-medium">{stat.assists}</span>
+                    <span className="block text-[9.5px] uppercase tracking-wide text-muted-foreground">Assists</span>
+                  </div>
+                  <div className="text-center bg-slate-100 rounded-md py-1.5 px-0.5">
+                    <span className="block text-[15px] tabular-nums font-medium">{stat.minutesPlayed}</span>
+                    <span className="block text-[9.5px] uppercase tracking-wide text-muted-foreground">Mins</span>
+                  </div>
+                </div>
+              </div>
+            );
+          })
+        )}
+      </div>
     </div>
   );
 }

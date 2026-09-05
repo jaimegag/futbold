@@ -5,16 +5,16 @@ milestone_name: Stats Product Pass & Guard Right-Sizing
 current_phase: 90
 current_phase_name: Stats Page Product Pass
 status: executing
-stopped_at: Completed 90-01-PLAN.md
-last_updated: "2026-09-05T05:39:48.624Z"
+stopped_at: Completed 90-02-PLAN.md
+last_updated: "2026-09-05T05:48:34.114Z"
 last_activity: 2026-09-05
 last_activity_desc: Phase 90 execution started
-state_head: 792e71b4980b3491db60668dccc1a4a09ab20698
+state_head: e8bc9379cc7a9db22ab51c5d3401ac035a669977
 progress:
   total_phases: 4
   completed_phases: 2
   total_plans: 9
-  completed_plans: 6
+  completed_plans: 7
   percent: 50
 ---
 
@@ -32,7 +32,7 @@ See: .planning/PROJECT.md (updated 2026-08-31 after v4.3 milestone close)
 ## Current Position
 
 Phase: 90 (Stats Page Product Pass) — EXECUTING
-Plan: 2 of 4
+Plan: 3 of 4
 Status: Ready to execute
 Last activity: 2026-09-05 — Phase 90 execution started
 
@@ -136,8 +136,8 @@ promoted from PROJECT.md, and one Phase 80 residual. Same posture as v4.1 and v4
 
 ## Session Continuity
 
-Last session: 2026-09-05T05:39:48.496Z
-Stopped at: Completed 90-01-PLAN.md
+Last session: 2026-09-05T05:48:21.916Z
+Stopped at: Completed 90-02-PLAN.md
 Resume file: None
 
 ## Operator Next Steps
@@ -202,6 +202,7 @@ Resume file: None
 | Phase 89 P02 | 35min | 2 tasks | 2 files |
 | Phase 89 P03 | ~33min | 3 tasks | 5 files |
 | Phase 90 P01 | 40min | 2 tasks | 2 files |
+| Phase 90 P02 | 15min | 2 tasks | 3 files |
 
 ## Decisions
 
@@ -272,6 +273,7 @@ Resume file: None
 - [Phase 89]: Phase 89 Plan 02: retired 22 duplicate-signature BYPASS_CORPUS ids (48->26), operator-approved 'as measured' with no amendments. — D-89-06's mechanical predicate over Plan 01's measured mapping; zero rule-signature coverage lost (mechanically proven).
 - [Phase 89]: Phase 89 Plan 03: rewrote CLAUDE.md calibration rule 3 as per-suite proportionality with no number, naming failsafe-binding.test.sh by name (2,134 lines) with reason and paydown direction; removed both operator-approved exceedance narratives outright; reconciled STATE/MILESTONES/PROJECT.md against the retired global ceiling and NR-87-01's actual (already-closed) status; closed TEST-19 via requirements mark-complete with nuance in a footnote.
 - [Phase 90]: D-07 executed: AggregateStatsTable adopts BrandTable in full (not in-place restyle), deleting the hand-rolled sortable header block
+- [Phase 90]: 90-02: TopPerformersTable rewritten as a stat-card row (44px tabular-nums figure per category); ties stacked as individual avatar rows replacing the join(', ') defect; rendered empty state added; BRAND_ACCENT_TEXT_CLASS/BRAND_ACCENT_ACTIVE_CLASS added to brand-table.tsx as the maroon accent's non-table-header home.
 
 ## Deferred Items — Acknowledged at Milestone Close
 

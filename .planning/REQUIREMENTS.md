@@ -25,7 +25,7 @@ it.
       enter as candidates, none pre-selected. The encoded quantity is **percentage of that player's
       own minutes**, and the winning form must show it in a view a manager can read at phone width
       as well as on a desktop.[^stat11]
-- [ ] **STAT-12**: Top Performers reads as a designed element rather than an unstyled three-column
+- [x] **STAT-12**: Top Performers reads as a designed element rather than an unstyled three-column
       `<table>` with no card and no visual weight.
 - [ ] **STAT-13**: The three stats tables (`AggregateStatsTable`, `TopPerformersTable`,
       `PositionBreakdownTable`) carry the app-wide roster table treatment, with card-stacks below
@@ -124,7 +124,7 @@ Filled 2026-09-01 during roadmap creation — see ROADMAP.md for phase detail.
 | Requirement | Phase | Status |
 |-------------|-------|--------|
 | STAT-11 | Phase 90 | Pending |
-| STAT-12 | Phase 90 | Pending |
+| STAT-12 | Phase 90 | Complete |
 | STAT-13 | Phase 90 | Pending |
 | STAT-14 | Phase 90 | Pending |
 | TEST-15 | Phase 88 | Complete |

@@ -2,7 +2,7 @@
 phase: 90-stats-page-product-pass
 plan: 07
 subsystem: ui
-tags: [accessibility, avatar, refactor, gap-closure, browser-verification-deferred]
+tags: [accessibility, avatar, refactor, gap-closure, browser-verification-completed]
 
 # Dependency graph
 requires:
@@ -206,3 +206,53 @@ None - no external service configuration required. The `futbold_demo` database, 
 - FOUND: commit c82e4c4 (Task 2 GREEN)
 - All acceptance criteria for Tasks 1-2 re-verified passing per the coverage block above.
 - Task 3's automated acceptance criteria (frontend gate, environment assertions) verified passing; the human-check acceptance criteria are explicitly NOT met — see Next Phase Readiness.
+
+---
+
+## Addendum — deferred live-browser re-check COMPLETED by the orchestrator (2026-09-05)
+
+The body above is the executor's accurate record of *its own* run: it had no
+`mcp__claude-in-chrome__*` access and correctly refused to fabricate an observation. The
+orchestrating session does have browser access and performed the deferred `<human-check>`
+immediately afterwards, against the same running demo environment the executor left in place.
+
+**Environment, verified before observing anything:** the live backend process carried
+`SPRING_DATASOURCE_URL=jdbc:postgresql://localhost:5432/futbold_demo` (read from `ps eww`, per
+CLAUDE.md — never from `.env.local`). Chrome already held a valid manager session
+(`GET /api/auth/me` → 200), so no credential was entered by the agent.
+
+**How a true phone viewport was obtained.** `resize_window` did not change the viewport (the
+window was fullscreen; `innerWidth` stayed 1728). The check was instead run inside a **same-origin
+iframe** sized to 390px and then 360px: an iframe has its own viewport, so CSS media queries and
+the layout engine resolve at the target width for real. This is a real layout-engine observation,
+not the scratch-page substitute D-10 rejects.
+
+### Results at 390px and 360px
+
+| # | Check | Result | Evidence measured |
+|---|---|---|---|
+| 1 | G-90-3a static column order | PASS | Headers read identically across By Tournament / By Season / All Time. Column *set* differs (By Tournament shows 9 of 14); relative order identical every time: `GK, LB, LCB, CB, RCB, RB, LM, CDM, CM, CAM, RM, LW, ST, RW`. |
+| 2 | G-90-3d vocabulary | PASS | No wing-back code in any header or pitch dot, on `/stats` or `/roster`. `LW`/`RW` present. `PITCH` map puts them at `[16,24]`/`[84,24]` — wide and high, behind `ST [50,14]`, far from `LB`/`RB` at `y=75`. |
+| 3 | G-90-3b bubble colours | PASS | All 14 dots render a readable code. GK `rgb(202,138,4)` yellow; LB/LCB/CB/RCB/RB `rgb(37,99,235)` blue; LM/CDM/CM/CAM/RM **and LW/RW** `rgb(22,163,74)` green; ST `rgb(220,38,38)` red. Cross-checked against `/roster`, where `LW`/`RW` badges carry the same green group hue as `CDM`. |
+| 4 | G-90-3c minutes colour | PASS | Minutes span computes to a colour **identical** to the percentage above it (`same: true` on every sampled cell); the span carries no muted class. Zero cells read `0%` — 120 of them at 360px — and no em dash appears anywhere in the table. |
+| 5 | Layout / overflow | PASS | Body does not scroll horizontally at either width (`documentElement.scrollWidth == clientWidth`). Exactly **one** horizontal scroller in the ancestor chain: the matrix's own `overflow-x-auto px-3` container (scrollWidth 677 vs clientWidth 356/326). All four view/value controls share one line. |
+| 6 | Keyboard path (WR-02) | PASS | Card is `role="button"`, `tabIndex=0`, focusable. Enter opens the per-match dialog; Space opens it with `defaultPrevented=true` and `scrollY` unchanged; a non-activating key (`a`) opens nothing. Verified from a clean reload, not a carried-over dialog. |
+| — | Top Performers regression | PASS | Renders as stat cards — "Top Scorer 3 goals / NB Nico Brandt", "Top Assister 3 assists / JQ Jasper Quinn" — each tie row with its own avatar in a distinct palette colour (`bg-violet-500`, `bg-rose-500`) produced by the single shared `avatarColorClass` helper (WR-01 confirmed in the live DOM). |
+
+**Privacy gate (D-04/D-11): PASS.** Every name seen was fabricated Riverbend FC data — Nico Brandt,
+Otto Lindqvist, Adrian Vale, Caspian Reeve, Elias Thorn, Felix Amory, Jasper Quinn, Milo Hartley,
+Owen Marsh, Rowan Pike, Silas Orwin, Theo Blackwood. **No screenshot was taken or committed**, per
+the plan's explicit instruction.
+
+**One observation, not a defect.** At 390px and 360px the Matrix/Pitch and `%` / `% + min` controls
+**wrap to their own line below** the "Actual Positions" heading rather than sitting beside it — the
+container is `flex flex-wrap items-center justify-between`, so this is the intended responsive
+behaviour at phone width and is pre-existing from plan 90-03, not introduced by this gap round. All
+four controls do stay together on one line. Recorded so the next reader does not re-derive it.
+
+**Cleanup performed** per the plan: both dev servers stopped and `dropdb futbold_demo` run
+(confirmed gone; the real `futbold` dev database untouched). Recreate with `bash scripts/seed-demo.sh`.
+
+**Requirements were still NOT auto-advanced.** STAT-12/13/14 remain `Gaps Found`. The evidence the
+plan demanded now exists and is recorded above, but *acceptance* is the operator's call and belongs
+to `/gsd-verify-work 90`, which owns `90-UAT.md`. See that handoff, not this file, for the decision.

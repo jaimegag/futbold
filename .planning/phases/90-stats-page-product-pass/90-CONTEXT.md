@@ -309,3 +309,48 @@ position-view form.
 
 *Phase: 90-stats-page-product-pass*
 *Context gathered: 2026-09-03*
+
+## Post-UAT decisions (2026-09-05)
+
+Recorded during `/gsd-verify-work 90`, after the phone-width UAT surfaced three findings on the
+position breakdown. D-13 and D-14 supersede earlier records; both are logged here rather than in a
+plan SUMMARY, on the D-08 precedent.
+
+- **D-13: The matrix column order is STATIC and never derived from the data. SUPERSEDES the
+  ordering clause of D-03.**
+  The order is:
+  `GK | LB LCB CB RCB RB | LM CDM CM CAM RM | LW ST RW` — defense to offense, left to right within
+  each band, with the wingers flanking the striker as the attacking front line.
+  **Why D-03's clause does not stand:** D-03's subject was whether to *cap* the column set — its
+  headline is "Do not pre-bound the position column set" and every entry in its Rejected list is
+  about capping (dropping zero cells, top-N with an "Other" bucket). "ordered by total minutes desc"
+  was a subordinate clause in its second sentence: never posed as a question, never given
+  alternatives, and absent from all ten decision tables in `90-DISCUSSION-LOG.md`. It was never
+  decided, so it is not being reversed — it is being decided for the first time.
+  **The defect it caused:** a data-derived order means the same position lands in a different column
+  depending on which tournament or season is selected, so the header row reshuffles under the reader
+  as they change filters.
+  **The capping half of D-03 is UNCHANGED and still holds:** columns are still derived from the
+  positions present in the filtered result, still never capped, still no "Other" bucket, and zero
+  cells are still kept so a column can be scanned down the squad. Static order applies to the
+  columns that render; it does not force absent positions to render.
+  — **Reversibility:** reversible.
+
+- **D-14: `LWB`/`RWB` are replaced by `LW`/`RW`, grouped as midfielders (green). REVERSES the
+  wing-back half of Phase 70's position widening.**
+  Operator: the wing-back codes were not wanted and are redundant with `LB`/`RB`. Wingers are the
+  distinction actually missing from the vocabulary.
+  **This is safe on real data — verified, not assumed:** the real dev database has **zero** `LWB`/
+  `RWB` rows in both `player_positions` and `player_match_position_minutes` (counts only, no names
+  read). So the V14 rename reinterprets nothing; only the fabricated `futbold_demo` seed uses them
+  (10 references in `scripts/seed-demo.sql`).
+  **Relevant history:** `LW`/`RW` existed before `V7__rename_lw_rw_positions.sql` collapsed them
+  into `LM`/`RM` to keep the vocabulary generic rather than formation-specific.
+  `.planning/research/FEATURES.md:85` anticipated this exact reversal and required it be deliberate
+  rather than accidental — this decision is that deliberate reversal.
+  **Surface touched:** `Position.java`, `types/player.ts`, `POSITION_GROUP` (to `mid`/green), a V14
+  Flyway rename mirroring V7, both drift guards, `scripts/seed-demo.sql`, and the `PITCH` coordinate
+  map in `PositionBreakdownTable.tsx` — where `LW`/`RW` need new coordinates, since wingers sit
+  higher up the pitch than the wing-backs they replace (y=60).
+  — **Reversibility:** reversible in code; the V14 migration is a no-op against real data, so
+  reverting it is also a no-op there.

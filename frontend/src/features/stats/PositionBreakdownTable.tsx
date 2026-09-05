@@ -1,6 +1,32 @@
 import { useState } from 'react';
 import type { PlayerPositionBreakdown } from '@/types/stats';
+import type { Position } from '@/types/player';
 import { BRAND_ACCENT_ACTIVE_CLASS } from '@/components/ui/brand-table';
+
+// Pitch coordinates (x%, y%) for the full 14-code position vocabulary, copied verbatim from
+// .claude/skills/sketch-findings-futbold/references/stats-position-view.md. The type annotation
+// binds this map to the shared Position union — growing the vocabulary without adding a
+// coordinate here fails `npm run build` instead of drifting silently.
+const PITCH: Record<Position, readonly [number, number]> = {
+  GK: [50, 92],
+  LCB: [34, 78],
+  CB: [50, 78],
+  RCB: [66, 78],
+  LB: [14, 75],
+  RB: [86, 75],
+  LWB: [12, 60],
+  RWB: [88, 60],
+  CDM: [50, 63],
+  LM: [17, 47],
+  CM: [50, 47],
+  RM: [83, 47],
+  CAM: [50, 31],
+  ST: [50, 14],
+};
+
+function isPitchPosition(pos: string): pos is Position {
+  return Object.prototype.hasOwnProperty.call(PITCH, pos);
+}
 
 interface PositionBreakdownTableProps {
   data: PlayerPositionBreakdown[];
@@ -27,10 +53,86 @@ interface PitchViewProps {
   valueMode: ValueMode;
 }
 
-// Stub for Task 1 — Task 2 replaces this with the real pitch diagram. This is the plan's one
-// allowed stub, filled in by the next task without an architectural change.
-function PitchView(_props: PitchViewProps) {
-  return null;
+// The phone-width answer (STAT-14/D-09): one labelled-dot pitch card per player, on the same
+// per-row scale as the matrix. Never a stacked-bar variant, never a top-N cap, never an
+// unlabelled dot — see 90-03-PLAN.md §"Two documented divergences" and the sketch's own
+// "What to Avoid" list.
+function PitchView({ data, valueMode }: PitchViewProps) {
+  return (
+    <div className="grid grid-cols-[repeat(auto-fill,minmax(168px,1fr))] gap-3">
+      {data.map(player => {
+        const totalMins = player.positionMinutes.reduce((s, pm) => s + pm.minutes, 0);
+        const entries = player.positionMinutes
+          .map(pm => ({
+            position: pm.position,
+            minutes: pm.minutes,
+            pct: totalMins > 0 ? (pm.minutes / totalMins) * 100 : 0,
+          }))
+          .sort((a, b) => b.pct - a.pct);
+        // Row maximum, clamped to 1 so an empty or all-zero row can never divide into NaN.
+        const rowMaxPct = entries.length > 0 ? entries[0].pct : 0;
+        const denom = rowMaxPct > 0 ? rowMaxPct : 1;
+        const topEntry = entries[0];
+
+        return (
+          <div key={player.playerId} className="bg-white border rounded-lg p-3">
+            <div className="truncate block min-w-0 text-[12.5px] font-bold">
+              {player.playerName}
+            </div>
+            <div className="text-[11px] text-muted-foreground mb-1.5">
+              {topEntry
+                ? valueMode === 'pct-min'
+                  ? `${topEntry.position} · ${topEntry.pct.toFixed(0)}% · ${topEntry.minutes}′ / ${totalMins}′`
+                  : `${topEntry.position} · ${topEntry.pct.toFixed(0)}%`
+                : ''}
+            </div>
+            <div className="relative w-full aspect-[3/4] overflow-hidden rounded-md border bg-slate-50">
+              <div className="absolute inset-x-0 top-1/2 h-px bg-slate-200" />
+              <div className="absolute left-[28%] right-[28%] bottom-0 h-[16%] border border-slate-200 bg-transparent" />
+              <div className="absolute left-[28%] right-[28%] top-0 h-[16%] border border-slate-200 bg-transparent" />
+              {entries.map(entry => {
+                // Skip a position code that isn't a key of PITCH — never destructure a possibly
+                // undefined coordinate pair (T-90-06).
+                if (!isPitchPosition(entry.position)) return null;
+                const [left, top] = PITCH[entry.position];
+                const size = 21 + (entry.pct / denom) * 26;
+                const alpha = 0.34 + (entry.pct / denom) * 0.66;
+                const fontSize = size < 30 ? 7 : 8.5;
+                const title = `${entry.position}: ${entry.minutes} min (${entry.pct.toFixed(0)}%)`;
+                return (
+                  <div
+                    key={entry.position}
+                    className="absolute rounded-full flex flex-col items-center justify-center"
+                    style={{
+                      left: `${left}%`,
+                      top: `${top}%`,
+                      transform: 'translate(-50%, -50%)',
+                      width: `${size}px`,
+                      height: `${size}px`,
+                      backgroundColor: `rgba(239, 68, 68, ${alpha})`,  // same ramp as the matrix
+                    }}
+                    title={title}
+                  >
+                    <span className="font-bold text-foreground leading-none" style={{ fontSize: `${fontSize}px` }}>
+                      {entry.position}
+                    </span>
+                    {size >= 34 && (
+                      <span
+                        className="font-semibold text-foreground leading-none"
+                        style={{ fontSize: `${fontSize - 1}px` }}
+                      >
+                        {valueMode === 'pct-min' ? `${entry.minutes}′` : `${entry.pct.toFixed(0)}%`}
+                      </span>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        );
+      })}
+    </div>
+  );
 }
 
 export function PositionBreakdownTable({ data }: PositionBreakdownTableProps) {

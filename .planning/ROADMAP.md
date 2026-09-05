@@ -209,7 +209,7 @@ with Phases 88/89/91)
   5. A manager can read and use the Stats page at real phone widths in an actual browser —
      verified visually, since jsdom cannot observe overflow/truncation (per CLAUDE.md's
      `truncate`/flex-display lesson).
-**Plans**: 2/4 plans executed
+**Plans**: 3/4 plans executed
 **UI hint**: yes
 
 Plans:
@@ -224,7 +224,7 @@ Plans:
 
 **Wave 3** *(blocked on Wave 2 completion)*
 
-- [ ] 90-03-PLAN.md — Position minutes gains a pitch diagram behind a Matrix/Pitch toggle and a `%` / `% + min` value toggle, per-row scale preserved per the `[^stat11]` amendment (wave 3)
+- [x] 90-03-PLAN.md — Position minutes gains a pitch diagram behind a Matrix/Pitch toggle and a `%` / `% + min` value toggle, per-row scale preserved per the `[^stat11]` amendment (wave 3)
 
 **Wave 4** *(blocked on Wave 3 completion)*
 
@@ -258,7 +258,7 @@ CLAUDE.md/complete-milestone guidance only)
 |-------|----------------|--------|-----------|
 | 88 — Guard Portability — yq v5 Escape Hatch | 2/2 | Complete    | 2026-09-01 |
 | 89 — Guard Right-Sizing — Corpus Precision & Proportionality | 3/3 | Complete    | 2026-09-02 |
-| 90 — Stats Page Product Pass | 2/4 | In Progress|  |
+| 90 — Stats Page Product Pass | 3/4 | In Progress|  |
 | 91 — Planning Hygiene — Archive Policy & Execution | 0/TBD | Not started | - |
 
 Phases 1–87 (v0.1–v4.3): all complete — see `.planning/milestones/` for per-milestone detail.

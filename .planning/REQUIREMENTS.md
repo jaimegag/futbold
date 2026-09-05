@@ -18,7 +18,7 @@ The product work v4.3 deliberately held back. `AggregateStatsTable` is a raw `<t
 shadcn), so this is materially more work than the roster and import table rollouts that preceded
 it.
 
-- [ ] **STAT-11**: Manager can see at a glance where each player actually plays — the per-player
+- [x] **STAT-11**: Manager can see at a glance where each player actually plays — the per-player
       distribution of minutes across positions is presented in a form selected by comparing
       throwaway sketches against real data, replacing the bare matrix of red-gradient cells.
       Deliberately outcome-shaped: pitch diagram, stacked bars and a properly-redesigned matrix all
@@ -123,7 +123,7 @@ Filled 2026-09-01 during roadmap creation — see ROADMAP.md for phase detail.
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| STAT-11 | Phase 90 | Pending |
+| STAT-11 | Phase 90 | Complete |
 | STAT-12 | Phase 90 | Complete |
 | STAT-13 | Phase 90 | Pending |
 | STAT-14 | Phase 90 | Pending |

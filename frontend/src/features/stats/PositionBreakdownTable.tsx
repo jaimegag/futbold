@@ -14,13 +14,13 @@ const PITCH: Record<Position, readonly [number, number]> = {
   RCB: [66, 78],
   LB: [14, 75],
   RB: [86, 75],
-  LWB: [12, 60],
-  RWB: [88, 60],
   CDM: [50, 63],
   LM: [17, 47],
   CM: [50, 47],
   RM: [83, 47],
   CAM: [50, 31],
+  LW: [16, 24],
+  RW: [84, 24],
   ST: [50, 14],
 };
 

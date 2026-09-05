@@ -15,7 +15,7 @@ class PositionTest {
      * vitest drift guard (70-02) so the two guards can never disagree.
      */
     private static final List<String> EXPECTED = List.of(
-        "GK", "CB", "LCB", "RCB", "LB", "RB", "LWB", "RWB", "CDM", "CM", "CAM", "LM", "RM", "ST"
+        "GK", "CB", "LCB", "RCB", "LB", "RB", "LW", "RW", "CDM", "CM", "CAM", "LM", "RM", "ST"
     );
 
     @Test
@@ -25,7 +25,7 @@ class PositionTest {
     }
 
     @Test
-    void positionValues_includeWingBackCodes() {
-        assertThat(Position.values()).contains(Position.LWB, Position.RWB);
+    void positionValues_includeWingerCodes() {
+        assertThat(Position.values()).contains(Position.LW, Position.RW);
     }
 }

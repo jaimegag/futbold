@@ -4,16 +4,16 @@ milestone: v4.4
 milestone_name: Stats Product Pass & Guard Right-Sizing
 current_phase: 90
 current_phase_name: Stats Page Product Pass
-status: verifying
+status: executing
 stopped_at: Completed 90-04-PLAN.md (screenshot capture deferred to phase-end UAT — see 90-04-SUMMARY.md)
-last_updated: "2026-09-05T13:55:12.330Z"
+last_updated: "2026-09-05T21:23:23.322Z"
 last_activity: 2026-09-05
 last_activity_desc: Phase 90 execution started
-state_head: ea0e25a6a81bfa23b914841a2014e412cbb17b53
+state_head: ac6629b00cadb8bf6371180d16174c3839118bdf
 progress:
   total_phases: 4
   completed_phases: 2
-  total_plans: 9
+  total_plans: 12
   completed_plans: 9
   percent: 50
 ---
@@ -32,8 +32,8 @@ See: .planning/PROJECT.md (updated 2026-08-31 after v4.3 milestone close)
 ## Current Position
 
 Phase: 90 (Stats Page Product Pass) — EXECUTING
-Plan: 4 of 4
-Status: Phase complete — ready for verification
+Plan: 1 of 7
+Status: Executing Phase 90
 Last activity: 2026-09-05 — Phase 90 execution started
 
 ## Milestone History — v4.3 (closed 2026-08-31)
@@ -119,7 +119,8 @@ promoted from PROJECT.md, and one Phase 80 residual. Same posture as v4.1 and v4
   importers source the single shared guard `scripts/lib/confirm-target.sh` (Phase 77, hardened
   Phase 78, query-string rejection added Phase 86).
 
-- **13 Flyway migrations applied (V1–V13); next is V14.** No schema work in v4.3.
+- **14 Flyway migrations applied (V1–V14); next is V15.** No schema work in v4.3; V14 (D-14, v4.4
+  Phase 90) renamed the wing-back position codes LWB/RWB to the winger codes LW/RW.
 
 - **Shared frontend components:** `BrandTable` (`components/ui/brand-table.tsx`) and `PageShell`
   (`components/layout/PageShell.tsx`) own the table treatment and page shell; all seven manager

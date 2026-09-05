@@ -19,14 +19,14 @@ describe('StatsTab preferred-vs-actual breakdown (POS-05)', () => {
     render(
       <StatsTab
         data={makeStats({
-          player: { id: 1, name: 'Test Player', jerseyNumber: 7, photoUrl: null, positions: ['CB', 'LWB'] },
+          player: { id: 1, name: 'Test Player', jerseyNumber: 7, photoUrl: null, positions: ['CB', 'LW'] },
         })}
       />,
     );
     expect(screen.getByText('Preferred Positions')).toBeDefined();
     // Both preferred positions render as distinct badges (not just concatenated text)
     expect(screen.getByText('CB')).toBeDefined();
-    expect(screen.getByText('LWB')).toBeDefined();
+    expect(screen.getByText('LW')).toBeDefined();
   });
 
   it('renders the existing Actual Positions breakdown alongside the new Preferred Positions block', () => {

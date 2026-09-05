@@ -27,16 +27,16 @@ INSERT INTO players (id, name, jersey_number, photo_url, active, created_at) VAL
 -- ── player_positions (preferred positions — 14-code vocabulary, spread across all 4 groups) ───
 INSERT INTO player_positions (player_id, position) VALUES
 (1,  'GK'),
-(2,  'RB'),  (2,  'RWB'),
-(3,  'LB'),  (3,  'LWB'),
+(2,  'RB'),  (2,  'RW'),
+(3,  'LB'),  (3,  'LW'),
 (4,  'CB'),  (4,  'RCB'),
 (5,  'CB'),  (5,  'LCB'),
 (6,  'CDM'), (6,  'CM'),
-(7,  'RM'),  (7,  'RWB'),
+(7,  'RM'),  (7,  'RW'),
 (8,  'CM'),  (8,  'CAM'),
 (9,  'ST'),
 (10, 'CAM'), (10, 'CM'),
-(11, 'LM'),  (11, 'LWB'),
+(11, 'LM'),  (11, 'LW'),
 (12, 'ST'),  (12, 'RM'),
 (13, 'GK');
 
@@ -158,18 +158,18 @@ INSERT INTO player_match_stats (id, match_id, player_id, goals, assists, minutes
 -- exactly to that row's minutes_played.
 INSERT INTO player_match_position_minutes (stat_id, position, minutes) VALUES
 -- match 1
-(1, 'GK', 42), (1, 'CB', 12), (1, 'RB', 6), (2, 'RB', 38), (2, 'RWB', 11), (2, 'RM', 6),
-(3, 'LB', 38), (3, 'LWB', 11), (3, 'LM', 6), (4, 'CB', 38), (4, 'RCB', 11), (4, 'CDM', 6),
+(1, 'GK', 42), (1, 'CB', 12), (1, 'RB', 6), (2, 'RB', 38), (2, 'RW', 11), (2, 'RM', 6),
+(3, 'LB', 38), (3, 'LW', 11), (3, 'LM', 6), (4, 'CB', 38), (4, 'RCB', 11), (4, 'CDM', 6),
 (5, 'CM', 38), (5, 'CDM', 11), (5, 'CAM', 6), (6, 'CM', 35), (6, 'CDM', 10), (6, 'LM', 5),
 (7, 'ST', 40), (7, 'CAM', 12), (7, 'RM', 6), (8, 'CAM', 38), (8, 'CM', 11), (8, 'RM', 6),
-(9, 'LM', 35), (9, 'LB', 10), (9, 'LWB', 5), (10, 'CB', 9), (10, 'LCB', 6), (11, 'RM', 12),
+(9, 'LM', 35), (9, 'LB', 10), (9, 'LW', 5), (10, 'CB', 9), (10, 'LCB', 6), (11, 'RM', 12),
 (11, 'CAM', 8), (12, 'RM', 11), (12, 'ST', 7),
 -- match 2
-(13, 'GK', 42), (13, 'CB', 12), (13, 'RB', 6), (14, 'RB', 42), (14, 'RWB', 12), (14, 'RM', 6),
-(15, 'LWB', 42), (15, 'LM', 12), (15, 'CB', 6), (16, 'CB', 33), (16, 'RCB', 10), (16, 'CDM', 5),
+(13, 'GK', 42), (13, 'CB', 12), (13, 'RB', 6), (14, 'RB', 42), (14, 'RW', 12), (14, 'RM', 6),
+(15, 'LW', 42), (15, 'LM', 12), (15, 'CB', 6), (16, 'CB', 33), (16, 'RCB', 10), (16, 'CDM', 5),
 (17, 'CDM', 42), (17, 'CAM', 12), (17, 'RM', 6), (18, 'CDM', 42), (18, 'LM', 12),
 (18, 'CAM', 6), (19, 'CAM', 31), (19, 'RM', 9), (19, 'CM', 4), (20, 'CAM', 42), (20, 'CM', 12),
-(20, 'RM', 6), (21, 'LB', 23), (21, 'LWB', 15), (22, 'CB', 7), (22, 'LCB', 5), (23, 'CAM', 13),
+(20, 'RM', 6), (21, 'LB', 23), (21, 'LW', 15), (22, 'CB', 7), (22, 'LCB', 5), (23, 'CAM', 13),
 (23, 'ST', 9), (24, 'ST', 10), (24, 'CAM', 6),
 -- Tournament 2 (Northgate Spring League, matches 3-5) is 9v9 and therefore uses a NINE-position
 -- vocabulary only: GK LB CB RB LM CM RM CAM ST. Tournament 1 keeps the wider 14-code spread, so
@@ -220,3 +220,4 @@ SELECT setval(pg_get_serial_sequence('tournaments', 'id'), (SELECT MAX(id) FROM 
 SELECT setval(pg_get_serial_sequence('matches', 'id'), (SELECT MAX(id) FROM matches));
 SELECT setval(pg_get_serial_sequence('player_match_stats', 'id'), (SELECT MAX(id) FROM player_match_stats));
 SELECT setval(pg_get_serial_sequence('match_events', 'id'), (SELECT MAX(id) FROM match_events));
+SELECT setval(pg_get_serial_sequence('team_standings', 'id'), (SELECT MAX(id) FROM team_standings));

@@ -25,6 +25,14 @@ export function initials(name: string): string {
 // 40px on the desktop table, 36px on the mobile card-stack.
 const SIZE_CLASS = { md: 'size-10', sm: 'size-9' } as const;
 
+// Card-style color seed: keyed off the player id (never row.index / sort order)
+// per ROST-08 / D-02 / CLAUDE.md — `>>> 0` is the unsigned-modulo form. WR-01 (90-REVIEW.md):
+// the single exported definition of this rule — every consumer outside a table row-index
+// context (e.g. TopPerformersTable's tie rows) must call this rather than re-deriving it.
+export function avatarColorClass(id: number): string {
+  return PALETTE[(id >>> 0) % PALETTE.length];
+}
+
 export function PlayerAvatar({
   name,
   photoUrl,
@@ -36,9 +44,7 @@ export function PlayerAvatar({
   id: number;
   size?: 'sm' | 'md';
 }) {
-  // Card-style color seed: keyed off the player id (never row.index / sort order)
-  // per ROST-08 / D-02 / CLAUDE.md — `>>> 0` is the unsigned-modulo form.
-  const colorClass = PALETTE[(id >>> 0) % PALETTE.length];
+  const colorClass = avatarColorClass(id);
   return (
     <Avatar className={`${SIZE_CLASS[size]} rounded-full ring-2 ring-[#b8b8c8]`}>
       {photoUrl && <AvatarImage src={photoUrl} alt={name} />}

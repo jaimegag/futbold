@@ -47,7 +47,10 @@ function getColumns(showMinPerGame: boolean, showPctMinutes: boolean) {
       ? [
           columnHelper.accessor('minPerGame', {
             header: 'Min/Game',
-            cell: info => info.getValue() != null ? info.getValue()!.toFixed(1) : '—',
+            cell: info => {
+              const v = info.getValue();
+              return v != null ? v.toFixed(1) : '—';
+            },
           }),
         ]
       : []),
@@ -55,7 +58,10 @@ function getColumns(showMinPerGame: boolean, showPctMinutes: boolean) {
       ? [
           columnHelper.accessor('pctMinutes', {
             header: '% Min',
-            cell: info => info.getValue() != null ? `${info.getValue()!.toFixed(1)}%` : '—',
+            cell: info => {
+              const v = info.getValue();
+              return v != null ? `${v.toFixed(1)}%` : '—';
+            },
           }),
         ]
       : []),
@@ -108,6 +114,10 @@ export function AggregateStatsTable({ data, onRowClick, showMinPerGame, showPctM
                     <span className="font-medium text-sm truncate block">{stat.playerName}</span>
                   </div>
                 </div>
+                {/* IN-02 (90-REVIEW.md): the mobile grid is deliberately capped at 4 stats
+                    (GP/Goals/Assists/Mins) — the two optional desktop columns (Min/Game, % Min)
+                    are intentionally not surfaced here; the grid is already at its width budget
+                    at 360px. */}
                 <div className="mt-2 grid grid-cols-4 gap-1.5">
                   <div className="text-center bg-slate-100 rounded-md py-1.5 px-0.5">
                     <span className="block text-[15px] tabular-nums font-medium">{stat.appearances}</span>

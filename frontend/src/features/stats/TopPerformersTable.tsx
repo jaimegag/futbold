@@ -1,4 +1,4 @@
-import { PALETTE, initials } from '@/features/roster/PlayerAvatar';
+import { avatarColorClass, initials } from '@/features/roster/PlayerAvatar';
 import { BRAND_ACCENT_TEXT_CLASS } from '@/components/ui/brand-table';
 import type { AggregateStat } from '@/types/stats';
 
@@ -78,7 +78,7 @@ export function TopPerformersTable({ data }: TopPerformersTableProps) {
                 {row.players.map(player => (
                   <span key={player.playerId} className="flex items-center gap-2 min-w-0">
                     <span
-                      className={`shrink-0 inline-flex items-center justify-center size-6 rounded-full text-white text-[10px] font-bold ${PALETTE[(player.playerId >>> 0) % PALETTE.length]}`}
+                      className={`shrink-0 inline-flex items-center justify-center size-6 rounded-full text-white text-[10px] font-bold ${avatarColorClass(player.playerId)}`}
                     >
                       {initials(player.playerName)}
                     </span>

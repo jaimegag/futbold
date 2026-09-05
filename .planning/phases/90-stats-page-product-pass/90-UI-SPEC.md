@@ -1,0 +1,283 @@
+---
+phase: "90"
+slug: "stats-page-product-pass"
+status: draft
+shadcn_initialized: true
+preset: "new-york / slate"
+created: "2026-09-04"
+---
+
+# Phase 90 — UI Design Contract
+
+> Visual and interaction contract for `AggregateStatsTable`, `PositionBreakdownTable`, and
+> `TopPerformersTable` under `frontend/src/features/stats/`. Every visual decision below is
+> **already locked** by the human-approved throwaway sketches (006–009,
+> `.planning/sketches/`, wrapped into `.claude/skills/sketch-findings-futbold/`) per ROADMAP
+> Phase 90 success criterion 1. This document does not re-open sketch-gated questions — it
+> restates them as an implementation contract and resolves the handful of items the sketch
+> session explicitly left as "raised, not decided" (CONTEXT.md `Claude's Discretion`).
+
+---
+
+## Design System
+
+| Property | Value |
+|----------|-------|
+| Tool | shadcn |
+| Preset | new-york, slate base color, `cssVariables: true`, no class prefix — already initialized project-wide (`frontend/components.json`); **not re-run this phase** |
+| Component library | Radix UI primitives via shadcn; Tailwind v4 (no `tailwind.config.*`, CSS-first config in `src/index.css`) |
+| Icon library | lucide-react (`iconLibrary: "lucide"` in `components.json`) — this phase adds no new icons |
+| Font | System default sans stack — no `@font-face` / custom font declared in `src/index.css`; Tailwind's default `font-sans` |
+
+---
+
+## Locked Sketch Decisions (sketches 006–009 — do not re-litigate)
+
+These are facts, not options. Planner and executor implement against them directly.
+
+### STAT-11 — Position minutes (`PositionBreakdownTable`)
+- **Two views ship, behind a segmented-control toggle**: a heat **matrix** (today's grid, restyled)
+  and a **pitch diagram** (new). The pitch is the phone-width answer — the matrix still scrolls
+  horizontally at 390px; the pitch renders a clean 2-column grid with no page overflow.
+- **Default view on load: Matrix.** (Sketch findings list Matrix first as `on` in the segmented
+  control; no operator override recorded.)
+- **Cell value is `%` of the player's own total minutes**, with a second toggle for
+  `% + minutes` (e.g. `60%` vs `60%` over a smaller `108′`). **`%` is the default.**
+- **Colour scale is PER-ROW, deliberately — do not change to a global `/100` scale.** Opacity
+  scales relative to each player's own maximum. This was previously mis-recorded as a defect;
+  see `[^stat11]` in `.planning/REQUIREMENTS.md`. Both the matrix and the pitch use the same
+  per-row rule so the two views stay visually consistent.
+- **Zero cells render a muted em-dash `—` (`#cbd5e1`), never `0%`.** The aligned grid (all
+  positions as columns, even at 0) is kept — dropping zero columns loses the ability to scan one
+  position down the whole squad.
+- **Column set is never capped.** Derived from positions present in the filtered result, ordered
+  by total minutes desc. Verified at both a per-tournament count (7–9 columns, the default tab)
+  and the 14-column All-Time stress case. No "Other" bucket.
+- **Pitch dots always carry a text label** (the position code); label font-size drops from 8.5px
+  to 7px below a 30px dot diameter rather than being omitted.
+
+### STAT-12 — Top Performers (`TopPerformersTable`)
+- **Form: a row of stat cards, one per category** (`Top Scorer(s)` / `Top Assister(s)`), value as
+  the dominant 44px figure, players listed beneath. Not a table-in-a-card, not a podium/hero.
+- **Category set stays Goals + Assists.** No new categories, no data/API change.
+- **Ties stack as separate rows inside the card**, each with its own avatar — never comma-joined.
+  Verified at 5 tied names including a 32-character name, no overflow at 360px.
+- **Empty state (new): render, don't hide.** Today's component returns `null` when there are no
+  goals/assists; that changes to a single card rendering the sketch's own copy verbatim (see
+  Copywriting Contract).
+- **Card row needs no `md:hidden` variant** — `grid-template-columns: repeat(auto-fit, minmax(240px,1fr))`
+  reflows natively at phone width. This is why Top Performers does **not** follow the `BrandTable`
+  route.
+
+### STAT-13 — Table treatment (per-component route, D-07/D-08)
+- **`AggregateStatsTable` adopts `BrandTable` in full**, plus a `md:hidden` card stack mirroring
+  `PlayerTable.tsx:72+`. This also means adopting `SortableHeader` and deleting the hand-rolled
+  sortable `<th>` block (`AggregateStatsTable.tsx:85-121`) — no discretion left once `BrandTable`
+  is adopted, `SortableHeader` is what `BrandTable` renders internally.
+- **`PositionBreakdownTable` and `TopPerformersTable` do NOT adopt `BrandTable`.** A 14-column
+  matrix cannot card-stack meaningfully, and Top Performers is already becoming cards. Both instead
+  carry the app-light chrome tokens (surface, border, radius) directly.
+- **Restated criterion (D-08):** "all three tables carry the app-wide roster treatment, including
+  card-stacks below `md`" is satisfied as *the three stats tables read as the roster treatment,
+  the maroon header/row values keep exactly one definition, and every section is usable at phone
+  width* — not as "all three literally wrap `BrandTable`."
+
+### STAT-14 — Phone-width verification
+- Proof is the **live `/stats` page in a real browser** at ~390px and ~360px, across all three
+  tabs, driven against the `futbold_demo` seed (D-04/D-04a — reseed with `bash scripts/seed-demo.sh`
+  before capturing; drop the database after). Screenshots live in the phase directory during the
+  phase and are **deleted at v4.4 milestone close** (D-11) — `90-VERIFICATION.md` describes what
+  was seen.
+- jsdom cannot observe overflow/truncation. The vitest layer pins **negative structural
+  assertions only** (D-12) — see UI Considerations → overflow, below.
+
+### Resolved discretion items (CONTEXT.md `Claude's Discretion`)
+Four items were raised and explicitly not decided in discussion. Resolved here so the plan has no
+open design question:
+
+1. **Actual-Positions heat colour: stays red-500 `rgba(239,68,68,…)`, unchanged.** The sketch
+   wrap-up left this genuinely "Open" (both a red-500 and a brand-maroon ramp are wired in
+   `sources/008-stats-page-composed/`). Default-resolved to the colour already shipping today,
+   which also matches the standing CLAUDE.md convention ("Position badge red-scale gradient: use
+   inline `rgba(239,68,68,opacity)`… mirrors `PositionBreakdownTable` approach") — zero visual
+   regression risk, and the app already carries two reds on the page today. Reversible at zero
+   cost if a future pass wants to try the maroon ramp.
+2. **`AggregateStatsTable` card-stack tap survives as the row-click.** The design skill itself
+   settles this, it is not open: "the row-click that opens `PlayerMatchBreakdownDialog` must
+   survive as a card tap." The whole `.stackcard` div gets `onClick` + `cursor-pointer`, mirroring
+   the CSS pattern in `stats-page-chrome.md`.
+3. **Heading levels: unify to `<h2>` with one class across all three sections.** Also settled by
+   the skill, not open: today `PositionBreakdownTable` uses `<h2>` and `TopPerformersTable` uses
+   `<h3>` — unify both (and `AggregateStatsTable`'s currently-headingless section, if one is added)
+   to `<h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide mb-3">`
+   — this is `PositionBreakdownTable`'s existing class string, kept as the one definition.
+4. **`SortableHeader` replaces the hand-rolled `<th>`.** Settled by D-07/STAT-13 above — not a
+   separate choice once `BrandTable` is adopted.
+
+---
+
+## Component Inventory
+
+> Enumerated from the installed package — never from recall.
+
+Enumerated by `ls frontend/src/components/ui/*.tsx` — 16 files on disk (14 shadcn-installed
+primitives + 2 project-built wrappers: `brand-table.tsx`, `multi-select-dropdown.tsx`) —
+shadcn CLI 3.8.5 (`npx shadcn --version`) — 2026-09-04.
+
+This is a **non-exhaustive** list of known-good components. Reaching for a shadcn primitive not
+listed here (via `npx shadcn add`) is the expected path if a real need appears, not an exception.
+
+| Component | Import path | Notes |
+|-----------|-------------|-------|
+| Table | `@/components/ui/table` | shadcn primitive; consumed internally by `BrandTable`. Do not import directly in `AggregateStatsTable` — go through `BrandTable`. |
+| Avatar | `@/components/ui/avatar` | shadcn primitive; wrapped by the feature-level `PlayerAvatar` (roster). **Do not** force `PlayerAvatar` into Top Performers cards — its smallest size (`sm` = `size-9` = 36px) doesn't match the sketch's 24px card avatar. Reuse only the exported `PALETTE` array and `initials()` helper from `@/features/roster/PlayerAvatar.tsx` and build a small inline `<span>` avatar per the sketch's `.avatar` CSS (24×24px, `border-radius: 9999px`, 10px/700 initials, `background: PALETTE[player.id % PALETTE.length]`). |
+| BrandTable | `@/components/ui/brand-table` | The shared maroon table wrapper (`hidden md:block`). `AggregateStatsTable` adopts this in full per D-07/STAT-13; `PositionBreakdownTable`/`TopPerformersTable` do not. |
+| SortableHeader | `@/components/SortableHeader` | Consumed automatically once `AggregateStatsTable` adopts `BrandTable` — do not keep the hand-rolled sortable `<th>` block alongside it. |
+| Badge | `@/components/ui/badge` | Not used by this phase's touched components. Listed because CLAUDE.md's flex-`display` truncation trap applies to it — relevant if a future stats iteration adds badges here. |
+
+Do **not** introduce shadcn `Tabs` (`@/components/ui/tabs`, installed but unused today) for the
+two segmented controls (view: Matrix/Pitch; value: `%`/`% + min`). The sketch's plain
+button-group markup (`.seg-ctl`, below) is already fully specified and needs no Radix state — a
+two-option toggle over local `useState` is simpler than wiring `Tabs`' controlled-value API for
+the same result.
+
+---
+
+## Spacing Scale
+
+Declared values (must be multiples of 4):
+
+| Token | Value | Usage |
+|-------|-------|-------|
+| xs | 4px | Icon/avatar gaps (`.who { gap: 8px }` rounds up from this) |
+| sm | 8px | Card-stack gap (`space-y-2`), `.who` gap, stat-card `.names` `margin-top` |
+| md | 16px | Card-stack padding (`p-3` = 12px is the established roster pattern — see exceptions), stat-card vertical padding |
+| lg | 24px | Section-to-section spacing (`mt-6`/`mt-8`, already shipping) |
+| xl | 32px | Not used in this phase's touched surfaces |
+
+Exceptions (pixel-pinned values carried **verbatim** from the approved, measured sketch — not
+rounded, because altering a measured spacing value risks reintroducing the wrapping/overflow
+behavior the sketch specifically checked against):
+
+- `.statcard { padding: 16px 18px; }` — 18px horizontal padding (`stats-top-performers.md`).
+- `.seg-ctl button { padding: 5px 11px; }` — segmented-control button padding (`stats-position-view.md`).
+- `.names { gap: 5px; }` — vertical gap between stacked tied names inside a stat card.
+- `.cardrow { gap: 12px; }` and `.who { gap: 8px; }` are both already multiples of 4 — not exceptions.
+
+---
+
+## Typography
+
+| Role | Size | Weight | Line Height |
+|------|------|--------|-------------|
+| Micro label | 11px | 700 (bold) | 1.2 — stat-card category label (`.statcard .cat`, uppercase, `#8b1c1c`), avatar initials at 10px/700 |
+| Small / UI control | 12px | 400 regular (700 when active) | 1.3 — stat unit text (muted), segmented-control button labels |
+| Body / Label | 14px | 400 (data), 500 (card player name), 600 (section heading) | 1.5 |
+| Display | 44px | 800 (extrabold) | 1.0 — stat-card dominant figure, `tabular-nums` |
+
+This phase carries forward the shipped app's existing weight scale (Tailwind's
+normal/medium/semibold/bold/extrabold = 400/500/600/700/800) rather than inventing a narrower
+2-weight set — every weight value above already ships somewhere in the current app or is pinned
+verbatim by the approved sketch CSS (`stats-top-performers.md`, `stats-position-view.md`). No role
+in this phase introduces a weight absent from that already-shipped scale.
+
+**Pre-existing, unchanged, not touched by this phase:** the page `<h1>` (`PAGE_TITLE_CLASS`,
+24px/700) and the table-header size baseline (14px, `font-medium` 500 by default, overridden to
+700 by `BRAND_TABLE_HEADER_CLASS`'s `[&_th]:font-bold`).
+
+**Documented micro-exception:** pitch-dot position-code labels use a dynamic 7–8.5px font size
+(`fontSize = size < 30 ? 7 : 8.5`) — smaller than the 11px floor above. This is a deliberate,
+sketch-verified exception scoped to labels rendered *inside* an already-small colored dot, not a
+general text size; see `stats-position-view.md` → "Do not leave pitch dots unlabelled below a size
+threshold. Shrink the font instead."
+
+---
+
+## Color
+
+| Role | Value | Usage |
+|------|-------|-------|
+| Dominant (60%) | `#f8fafc` | Page ground (`PageShell`) — unchanged, not touched this phase |
+| Secondary (30%) | `#ffffff` | Table rows (`BRAND_TABLE_ROW_CLASS`), card-stack cards, stat cards, pitch card background |
+| Accent (10%) | `#8b1c1c` | See reserved list below — **one definition only**, import `BRAND_TABLE_HEADER_CLASS`, never retype the hex |
+| Destructive | shadcn `--destructive` token (unchanged) | The existing "Failed to load stats…" message only — this phase adds no new destructive action |
+
+Accent (`#8b1c1c`) reserved for, and ONLY for:
+- `BrandTable`'s header row background + `#fdecec` header label text (`AggregateStatsTable`, once adopted).
+- The `.cat` category label text color inside each Top Performers stat card.
+- The active (`.on`) state of both segmented controls: `background:#8b1c1c; color:#fdecec;`.
+- The pre-existing page `<h1>` bottom border (`PAGE_TITLE_CLASS`) — untouched, listed for completeness when counting maroon blocks down the page.
+
+**Data-encoding color (not a UI-chrome role — do not conflate with Accent above):** the
+position-heat ramp is `rgba(239, 68, 68, opacity)` (red-500), used only for matrix cell
+backgrounds and pitch-dot fills, scaled per-row per STAT-11. This is a chart/data color, not a
+surface or accent color, and it is explicitly resolved to stay red (see "Resolved discretion
+items" above) rather than switching to the `#8b1c1c` accent.
+
+Border: `#e2e8f0` (all card/table borders, unchanged app-wide token). Text: `#020617` foreground /
+`#64748b` muted-foreground (unchanged app-wide tokens). Radius: `10px` (`--radius: 0.625rem`,
+unchanged app-wide token — `.statcard`'s `border-radius:10px` is this token, not a new value).
+
+---
+
+## Copywriting Contract
+
+| Element | Copy |
+|---------|------|
+| Primary CTA | None — this phase is a read-only display redesign, no create/edit/delete surface. The two segmented-control toggles are the only new interactive copy, both locked verbatim by the sketch: **Matrix / Pitch** and **% / % + min**. |
+| Empty state heading | None — Top Performers' empty state is a single card with no separate heading, matching the sketch's `renderA` empty branch exactly. |
+| Empty state body | **New, Top Performers only:** "No goals or assists recorded yet." — sourced verbatim from `sources/007-stats-top-performers/index.html`'s own `.empty-note` markup, replacing today's silent `return null`. `AggregateStatsTable`'s "No stats available for this filter." and `PositionBreakdownTable`'s silent `return null` are pre-existing and **unchanged** by this phase. |
+| Error state | Pre-existing, unchanged: "Failed to load stats. Check your connection and refresh." (page-level, `StatsPage.tsx`). Neither `PositionBreakdownTable` nor `TopPerformersTable` has an independent error state — both render from the same two page-level queries. |
+| Destructive confirmation | None — no destructive action exists in the touched components. |
+
+---
+
+## UI Considerations
+
+Applicable state considerations resolved: 13 covered, 1 backstop, 0 unresolved.
+
+| Category | Element(s) | Status | Resolution / Reason |
+|----------|------------|--------|---------------------|
+| empty | AggregateStatsTable (list-collection) | ✅ covered | Unchanged: `data.length === 0` renders "No stats available for this filter." |
+| empty | PositionBreakdownTable (list-collection) | ✅ covered | Unchanged: `data.length === 0` returns `null` (section omitted — a matrix has no meaningful zero-state chrome) |
+| empty | TopPerformersTable (list-collection) | ✅ covered | New: renders a single stat-card with "No goals or assists recorded yet." (see Copywriting Contract) instead of today's silent `null` |
+| loading | AggregateStatsTable, PositionBreakdownTable, TopPerformersTable (list-collection) | ✅ covered | Page-level `isLoading` in `StatsPage.tsx` shows "Loading stats..." before any of the three components render — unchanged, not touched by this phase |
+| error | AggregateStatsTable, PositionBreakdownTable, TopPerformersTable (list-collection) | ✅ covered | Page-level `aggregateError` shows "Failed to load stats..." before any component renders — unchanged; none of the three has an independent error state |
+| populated | PositionBreakdownTable (list-collection) | ✅ covered | Matrix + pitch toggle, per-row `%`/`% + min` cell value, verified at 7/9/14-column real-shaped data (`futbold_demo` reseed, D-04a) |
+| populated | TopPerformersTable (list-collection) | ✅ covered | Stat-card row, Goals + Assists categories, verified against real dev-database tie frequency (1 of 4 category-tournament pairs) |
+| populated | AggregateStatsTable (list-collection) | ✅ covered | `BrandTable` desktop + `md:hidden` card stack mirroring `PlayerTable.tsx:72+` |
+| partial | PositionBreakdownTable (list-collection) | ✅ covered | A position with zero minutes for a given player renders the muted em-dash `—` (`#cbd5e1`), never `0%` |
+| partial | TopPerformersTable (list-collection) | ✅ covered | Existing per-category `maxGoals > 0` / `maxAssists > 0` guards are unchanged — a category with no qualifying data is simply omitted from the card row (both-absent is the empty state above) |
+| partial | AggregateStatsTable (list-collection) | 🧪 backstop | `minPerGame`/`pctMinutes` null fallback (`'—'`, existing, `by-tournament`-only columns) must still render correctly after `BrandTable` adoption — no sketch explicitly re-verified this edge post-adoption, so it is a held-out test assertion for the executor's suite rather than a sketch-confirmed truth |
+| overflow | AggregateStatsTable card-stack player name (list-collection) | ✅ covered | Inner `<Link>`/`<span>` carries truncation, never the flex row or a `<button>` — mirrors `PlayerTable.tsx`'s exact pattern; D-12's negative structural assertion (`not.toBe('badge')`-style, adapted) is the enforcement mechanism |
+| overflow | TopPerformersTable `.who .nm` (list-collection) | ✅ covered | `overflow:hidden; text-overflow:ellipsis; white-space:nowrap` on the inner `<span class="nm">` only, never on the flex `.who` row — verified at a 32-character name and 5 tied names, no overflow at 360px |
+| overflow | PositionBreakdownTable matrix (list-collection) | ✅ covered | `overflow-x-auto` stays scoped to the matrix's own container, never the page body; matrix horizontal scroll is explicitly NOT the phone-width answer (the pitch toggle is, per D-09) |
+| overflow | Pitch dot labels (static-content) | ✅ covered | Font-size drops to 7px below a 30px dot diameter rather than omitting the label |
+| zero-one-many | TopPerformersTable ties (list-collection) | ✅ covered | 1 tied player = one row inside the card; many (verified at 5) stack as additional rows, card grows downward, never comma-joined |
+| zero-one-many | PositionBreakdownTable columns (list-collection) | ✅ covered | Column count is derived, never capped (D-03) — verified at both a realistic per-tournament count and the 14-column All-Time stress case |
+
+---
+
+## Registry Safety
+
+| Registry | Blocks Used | Safety Gate |
+|----------|-------------|-------------|
+| shadcn official | `table` (via `BrandTable`), `avatar` (helpers only — see Component Inventory) | not required |
+
+No third-party registries declared for this phase. No new shadcn component installs are needed —
+the segmented controls and stat cards are hand-rolled per the locked sketch CSS (see Locked Sketch
+Decisions and the CSS/HTML patterns cited in `.claude/skills/sketch-findings-futbold/references/`).
+
+---
+
+## Checker Sign-Off
+
+- [ ] Dimension 1 Copywriting: PASS
+- [ ] Dimension 2 Visuals: PASS
+- [ ] Dimension 3 Color: PASS
+- [ ] Dimension 4 Typography: PASS
+- [ ] Dimension 5 Spacing: PASS
+- [ ] Dimension 6 Registry Safety: PASS
+- [ ] Dimension 7 Inventory Provenance: PASS
+
+**Approval:** pending

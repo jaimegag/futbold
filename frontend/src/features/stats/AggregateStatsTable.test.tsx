@@ -1,4 +1,4 @@
-import { render, screen, fireEvent, within } from '@testing-library/react';
+import { render, screen, fireEvent, within, createEvent } from '@testing-library/react';
 import { vi } from 'vitest';
 import { AggregateStatsTable } from './AggregateStatsTable';
 import type { AggregateStat } from '@/types/stats';
@@ -69,6 +69,51 @@ describe('AggregateStatsTable', () => {
     // Only then, class presence — as confirmation, never as the sole assertion.
     expect(truncEl.classList.contains('truncate')).toBe(true);
     expect(truncEl.classList.contains('block')).toBe(true);
+
+    // WR-02 extension: the truncating name element does not itself carry the card's new
+    // button role — the role lives on the card wrapper, not on the text it truncates.
+    expect(truncEl.getAttribute('role')).not.toBe('button');
+  });
+
+  // WR-02: the mobile card is a keyboard-reachable activation target, not just a pointer target.
+  describe('mobile card keyboard activation (WR-02)', () => {
+    it('is focusable and exposes a button role', () => {
+      render(<AggregateStatsTable data={data} onRowClick={vi.fn()} />);
+      const cardStack = screen.getByTestId('stats-cards');
+      const cards = within(cardStack).getAllByRole('button');
+      expect(cards.length).toBe(data.length);
+      expect(cards[0].getAttribute('tabindex')).toBe('0');
+    });
+
+    it('invokes the row-click callback with the player id and name on Enter', () => {
+      const onRowClick = vi.fn();
+      render(<AggregateStatsTable data={data} onRowClick={onRowClick} />);
+      const cardStack = screen.getByTestId('stats-cards');
+      const card = within(cardStack).getAllByRole('button')[0];
+      fireEvent.keyDown(card, { key: 'Enter' });
+      expect(onRowClick).toHaveBeenCalledWith(1, 'Alice');
+    });
+
+    it('invokes the row-click callback on Space and suppresses the default page-scroll behaviour', () => {
+      const onRowClick = vi.fn();
+      render(<AggregateStatsTable data={data} onRowClick={onRowClick} />);
+      const cardStack = screen.getByTestId('stats-cards');
+      const card = within(cardStack).getAllByRole('button')[0];
+      const spaceEvent = createEvent.keyDown(card, { key: ' ' });
+      const preventDefaultSpy = vi.spyOn(spaceEvent, 'preventDefault');
+      fireEvent(card, spaceEvent);
+      expect(onRowClick).toHaveBeenCalledWith(1, 'Alice');
+      expect(preventDefaultSpy).toHaveBeenCalled();
+    });
+
+    it('ignores an unrelated key such as Tab', () => {
+      const onRowClick = vi.fn();
+      render(<AggregateStatsTable data={data} onRowClick={onRowClick} />);
+      const cardStack = screen.getByTestId('stats-cards');
+      const card = within(cardStack).getAllByRole('button')[0];
+      fireEvent.keyDown(card, { key: 'Tab' });
+      expect(onRowClick).not.toHaveBeenCalled();
+    });
   });
 
   it('renders the em-dash fallback for null minPerGame/pctMinutes after BrandTable adoption (E5 partial backstop)', () => {

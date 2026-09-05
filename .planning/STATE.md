@@ -5,16 +5,16 @@ milestone_name: Stats Product Pass & Guard Right-Sizing
 current_phase: 90
 current_phase_name: Stats Page Product Pass
 status: executing
-stopped_at: Phase 90 UI-SPEC approved
-last_updated: "2026-09-05T04:50:06.415Z"
+stopped_at: Completed 90-01-PLAN.md
+last_updated: "2026-09-05T05:39:48.624Z"
 last_activity: 2026-09-05
-last_activity_desc: Phase 90 planning complete
-state_head: a0724dc5e9107952dfeffb24c06452cd173b8c30
+last_activity_desc: Phase 90 execution started
+state_head: 792e71b4980b3491db60668dccc1a4a09ab20698
 progress:
   total_phases: 4
   completed_phases: 2
   total_plans: 9
-  completed_plans: 5
+  completed_plans: 6
   percent: 50
 ---
 
@@ -25,16 +25,16 @@ progress:
 See: .planning/PROJECT.md (updated 2026-08-31 after v4.3 milestone close)
 
 **Core value:** A manager can run their entire team — roster to results — in one place, with stats flowing in automatically from SubTime CSV exports and available to players without extra work.
-**Current focus:** Phase 89 — Guard Right-Sizing — Corpus Precision & Proportionality
+**Current focus:** Phase 90 — Stats Page Product Pass
 
 ---
 
 ## Current Position
 
-Phase: 90 (Stats Page Product Pass) — READY TO EXECUTE
-Plan: Not started
+Phase: 90 (Stats Page Product Pass) — EXECUTING
+Plan: 2 of 4
 Status: Ready to execute
-Last activity: 2026-09-05 — Phase 90 planning complete
+Last activity: 2026-09-05 — Phase 90 execution started
 
 ## Milestone History — v4.3 (closed 2026-08-31)
 
@@ -136,9 +136,9 @@ promoted from PROJECT.md, and one Phase 80 residual. Same posture as v4.1 and v4
 
 ## Session Continuity
 
-Last session: 2026-09-05T03:23:15.054Z
-Stopped at: Phase 90 UI-SPEC approved
-Resume file: .planning/phases/90-stats-page-product-pass/90-UI-SPEC.md
+Last session: 2026-09-05T05:39:48.496Z
+Stopped at: Completed 90-01-PLAN.md
+Resume file: None
 
 ## Operator Next Steps
 
@@ -201,6 +201,7 @@ Resume file: .planning/phases/90-stats-page-product-pass/90-UI-SPEC.md
 | Phase 89 P01 | 27min | 3 tasks | 2 files |
 | Phase 89 P02 | 35min | 2 tasks | 2 files |
 | Phase 89 P03 | ~33min | 3 tasks | 5 files |
+| Phase 90 P01 | 40min | 2 tasks | 2 files |
 
 ## Decisions
 
@@ -270,6 +271,7 @@ Resume file: .planning/phases/90-stats-page-product-pass/90-UI-SPEC.md
 - [Phase 89]: 89-01: expected_offenders() measured (never predicted) the 48-id-to-offender mapping in a mktemp sandbox; 48 ids -> 26 distinct rule signatures, matching the origin todo exactly and reconciling its 17-ids/3-rules sub-claim as the three largest clusters, not a disagreement
 - [Phase 89]: Phase 89 Plan 02: retired 22 duplicate-signature BYPASS_CORPUS ids (48->26), operator-approved 'as measured' with no amendments. — D-89-06's mechanical predicate over Plan 01's measured mapping; zero rule-signature coverage lost (mechanically proven).
 - [Phase 89]: Phase 89 Plan 03: rewrote CLAUDE.md calibration rule 3 as per-suite proportionality with no number, naming failsafe-binding.test.sh by name (2,134 lines) with reason and paydown direction; removed both operator-approved exceedance narratives outright; reconciled STATE/MILESTONES/PROJECT.md against the retired global ceiling and NR-87-01's actual (already-closed) status; closed TEST-19 via requirements mark-complete with nuance in a footnote.
+- [Phase 90]: D-07 executed: AggregateStatsTable adopts BrandTable in full (not in-place restyle), deleting the hand-rolled sortable header block
 
 ## Deferred Items — Acknowledged at Milestone Close
 

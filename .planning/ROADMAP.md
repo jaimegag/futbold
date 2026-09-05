@@ -209,14 +209,14 @@ with Phases 88/89/91)
   5. A manager can read and use the Stats page at real phone widths in an actual browser —
      verified visually, since jsdom cannot observe overflow/truncation (per CLAUDE.md's
      `truncate`/flex-display lesson).
-**Plans**: 4 plans
+**Plans**: 1/4 plans executed
 **UI hint**: yes
 
 Plans:
 
 **Wave 1**
 
-- [ ] 90-01-PLAN.md — Tracer: `AggregateStatsTable` adopts `BrandTable` plus an `md:hidden` card stack, dialog tap surviving both renders, pinned by a D-12 negative structural assertion (wave 1)
+- [x] 90-01-PLAN.md — Tracer: `AggregateStatsTable` adopts `BrandTable` plus an `md:hidden` card stack, dialog tap surviving both renders, pinned by a D-12 negative structural assertion (wave 1)
 
 **Wave 2** *(blocked on Wave 1 completion)*
 
@@ -258,7 +258,7 @@ CLAUDE.md/complete-milestone guidance only)
 |-------|----------------|--------|-----------|
 | 88 — Guard Portability — yq v5 Escape Hatch | 2/2 | Complete    | 2026-09-01 |
 | 89 — Guard Right-Sizing — Corpus Precision & Proportionality | 3/3 | Complete    | 2026-09-02 |
-| 90 — Stats Page Product Pass | 0/4 | Not started | - |
+| 90 — Stats Page Product Pass | 1/4 | In Progress|  |
 | 91 — Planning Hygiene — Archive Policy & Execution | 0/TBD | Not started | - |
 
 Phases 1–87 (v0.1–v4.3): all complete — see `.planning/milestones/` for per-milestone detail.

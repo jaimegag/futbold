@@ -51,12 +51,13 @@ blocked: 0
   reason: "User reported: Positions labels headers in the table should me in order: from defense to offense and from left to right"
   severity: major
   test: 3
-  note: "REVERSES D-03 in 90-CONTEXT.md, which locked column order as 'ordered by total minutes desc'. Needs an explicit decision to supersede D-03, not a bug fix."
+  note: "RESOLVED by D-13 (90-CONTEXT.md, post-UAT). D-03's ordering clause was never actually decided — its subject was capping, and ordering appears in none of the ten decision tables in 90-DISCUSSION-LOG.md. Static order: GK | LB LCB CB RCB RB | LM CDM CM CAM RM | LW ST RW. Depends on D-14 (LW/RW replace LWB/RWB)."
   artifacts: []
   missing: []
 
 - gap_id: G-90-3b
   truth: "Pitch position bubbles use the sketch colors, matching the roster position-badge colors"
+  note: "POSITION_GROUP and GROUP_CLASSES already exist in features/roster/PositionBadge.tsx (GK yellow, def blue, mid green, fwd red) — this is an import, not a new palette."
   status: failed
   reason: "User reported: The pitch position bubbles should use the colors in the sketch, which match the colors for those position badges in the roster"
   severity: cosmetic
@@ -70,5 +71,15 @@ blocked: 0
   reason: "User reported: When you toggle the mins, the font for the minutes should be the same color as the % number, currently is a shade of grey that's not very readable"
   severity: minor
   test: 3
+  artifacts: []
+  missing: []
+
+- gap_id: G-90-3d
+  truth: "The position vocabulary carries LW/RW (midfielders) rather than the redundant LWB/RWB"
+  status: failed
+  reason: "Surfaced during UAT triage of G-90-3a: operator did not want the wing-back codes Phase 70 added; they are redundant with LB/RB. Recorded as D-14."
+  severity: major
+  test: 3
+  note: "Blocks G-90-3a — the static column order cannot be finalised against a vocabulary that is about to change. Real dev DB verified to hold ZERO LWB/RWB rows in both tables, so the V14 rename reinterprets no real data."
   artifacts: []
   missing: []

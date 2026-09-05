@@ -27,11 +27,11 @@ it.
       as well as on a desktop.[^stat11]
 - [x] **STAT-12**: Top Performers reads as a designed element rather than an unstyled three-column
       `<table>` with no card and no visual weight.
-- [ ] **STAT-13**: The three stats tables (`AggregateStatsTable`, `TopPerformersTable`,
+- [x] **STAT-13**: The three stats tables (`AggregateStatsTable`, `TopPerformersTable`,
       `PositionBreakdownTable`) read as the roster treatment — the maroon header and row values
       still have exactly one definition — and every section is usable at phone width, matching
       roster, tournaments, matches and the import tables.[^stat13]
-- [ ] **STAT-14**: The Stats page is legible and usable on a phone at the narrow widths the card
+- [x] **STAT-14**: The Stats page is legible and usable on a phone at the narrow widths the card
       stacks exist for, verified in a real browser rather than by a jsdom class assertion.
 
 [^stat11]: **Amended 2026-09-04 — the per-row opacity scaling was never the reported defect.**
@@ -146,8 +146,8 @@ Filled 2026-09-01 during roadmap creation — see ROADMAP.md for phase detail.
 |-------------|-------|--------|
 | STAT-11 | Phase 90 | Complete |
 | STAT-12 | Phase 90 | Complete |
-| STAT-13 | Phase 90 | Pending |
-| STAT-14 | Phase 90 | Pending |
+| STAT-13 | Phase 90 | Complete |
+| STAT-14 | Phase 90 | Complete |
 | TEST-15 | Phase 88 | Complete |
 | TEST-16 | Phase 89 | Complete |
 | TEST-17 | Phase 89 | Complete |

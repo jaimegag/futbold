@@ -2,6 +2,7 @@ import { useState } from 'react';
 import type { PlayerPositionBreakdown } from '@/types/stats';
 import type { Position } from '@/types/player';
 import { BRAND_ACCENT_ACTIVE_CLASS } from '@/components/ui/brand-table';
+import { POSITION_GROUP } from '@/features/roster/PositionBadge';
 
 // Pitch coordinates (x%, y%) for the full 14-code position vocabulary, copied verbatim from
 // .claude/skills/sketch-findings-futbold/references/stats-position-view.md. The type annotation
@@ -43,6 +44,24 @@ const COLUMN_RANK: Record<Position, number> = {
 // never undefined, so an unmapped code still renders a column, just last.
 function columnRank(position: string): number {
   return position in COLUMN_RANK ? COLUMN_RANK[position as Position] : 99;
+}
+
+// G-90-3b: the four position-group RGB triples the pitch dots fill with, lifted verbatim from
+// the sketch theme's own position tokens. Deliberately a different value from the matrix's own
+// red ramp (rgba(239, 68, 68, …)) — the two ramps answer different questions and are not unified.
+const GROUP_RGB: Record<'gk' | 'def' | 'mid' | 'fwd', string> = {
+  gk: '202, 138, 4',
+  def: '37, 99, 235',
+  mid: '22, 163, 74',
+  fwd: '220, 38, 38',
+};
+
+// Resolves a position's group through the roster's own POSITION_GROUP map (imported, never
+// copied) and returns the inline rgba fill for the pitch dot. Falls back to 'mid', matching
+// PositionBadge's own fallback for an unknown code (T-90-22) — never rgba(undefined, …).
+function dotFill(position: string, alpha: number): string {
+  const group = POSITION_GROUP[position] ?? 'mid';
+  return `rgba(${GROUP_RGB[group]}, ${alpha})`;
 }
 
 interface PositionBreakdownTableProps {
@@ -126,7 +145,7 @@ function PitchView({ data, valueMode }: PitchViewProps) {
                       transform: 'translate(-50%, -50%)',
                       width: `${size}px`,
                       height: `${size}px`,
-                      backgroundColor: `rgba(239, 68, 68, ${alpha})`,  // same ramp as the matrix
+                      backgroundColor: dotFill(entry.position, alpha),
                     }}
                     title={title}
                   >
@@ -264,7 +283,7 @@ export function PositionBreakdownTable({ data }: PositionBreakdownTableProps) {
                           >
                             {pct > 0 ? `${pct.toFixed(0)}%` : '0%'}
                             {valueMode === 'pct-min' && pct > 0 && (
-                              <span className="block text-[10px] leading-tight text-muted-foreground">
+                              <span className="block text-[10px] leading-tight">
                                 {mins}&prime;
                               </span>
                             )}

@@ -135,4 +135,43 @@ describe('PositionBreakdownTable', () => {
       'Player', 'LB', 'CM', 'ST',
     ]);
   });
+
+  // Test F (G-90-3b): pitch dots are coloured by position group, through the imported
+  // POSITION_GROUP map — not a second copy of the mapping. Also pins that the matrix ramp
+  // (already asserted in Test B) is untouched and distinct from the bubble fills.
+  it('colours pitch dots by position group, distinct from the matrix heat ramp (G-90-3b)', () => {
+    const data: PlayerPositionBreakdown[] = [
+      makeBreakdown(1, 'GroupPlayer', { CB: 40, CM: 30, ST: 30 }),
+    ];
+    render(<PositionBreakdownTable data={data} />);
+    fireEvent.click(screen.getByText('Pitch'));
+
+    const cbDot = screen.getByText('CB').closest('div');
+    const cmDot = screen.getByText('CM').closest('div');
+    const stDot = screen.getByText('ST').closest('div');
+
+    // jsdom's CSSOM normalizes an alpha of 1 to the shorter `rgb(...)` form (dropping the alpha
+    // channel entirely), so assert on the RGB triple substring rather than a literal `rgba(`
+    // prefix — the source still always writes `rgba(...)`, only jsdom's own serialization varies.
+    expect(cbDot?.style.backgroundColor).toContain('37, 99, 235');
+    expect(cmDot?.style.backgroundColor).toContain('22, 163, 74');
+    expect(stDot?.style.backgroundColor).toContain('220, 38, 38');
+
+    // The defender dot must not carry the matrix's own red ramp triple.
+    expect(cbDot?.style.backgroundColor).not.toContain('239, 68, 68');
+  });
+
+  // Test G (G-90-3c): the % + min minutes line inherits the cell's colour — no muted-foreground
+  // class. jsdom cannot resolve computed colour, so this is a structural proxy only; the real
+  // evidence is the phone-width human check in plan 90-07.
+  it('renders the % + min minutes element with no muted-foreground class (G-90-3c, structural proxy only)', () => {
+    const data: PlayerPositionBreakdown[] = [
+      makeBreakdown(1, 'MinutesPlayer', { ST: 90 }),
+    ];
+    render(<PositionBreakdownTable data={data} />);
+    fireEvent.click(screen.getByText('% + min'));
+
+    const minutesEl = screen.getByText('90′');
+    expect(Array.from(minutesEl.classList)).not.toContain('text-muted-foreground');
+  });
 });

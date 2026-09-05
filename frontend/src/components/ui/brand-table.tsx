@@ -19,6 +19,20 @@ export const BRAND_TABLE_HEADER_CLASS =
 /** Default neutral data-row background (D-01/APPROVED-SKETCH.md). */
 export const BRAND_TABLE_ROW_CLASS = 'bg-white [&_td]:py-3';
 
+/**
+ * The maroon accent (#8b1c1c) as text color, for contexts that are not a table header row —
+ * e.g. a Top Performers stat-card category label. Keeps the accent value's one definition
+ * (this file) even outside the table-header shape BRAND_TABLE_HEADER_CLASS covers. The
+ * `BrandTable` component itself is unchanged by this addition.
+ */
+export const BRAND_ACCENT_TEXT_CLASS = 'text-[#8b1c1c]';
+
+/**
+ * The maroon accent as an active/selected control state (background + light label text) —
+ * e.g. a segmented-control's `.on` button. Same rationale as BRAND_ACCENT_TEXT_CLASS above.
+ */
+export const BRAND_ACCENT_ACTIVE_CLASS = 'bg-[#8b1c1c] text-[#fdecec]';
+
 export interface BrandTableProps<TData> {
   /** The caller's own useReactTable instance — callers keep owning columns and sorting state. */
   table: TanStackTable<TData>;

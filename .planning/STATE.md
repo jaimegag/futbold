@@ -4,16 +4,16 @@ milestone: v4.4
 milestone_name: Stats Product Pass & Guard Right-Sizing
 current_phase: 91
 current_phase_name: Planning Hygiene — Archive Policy & Execution
-status: discussing
+status: executing
 stopped_at: Phase 91 context gathered
-last_updated: "2026-09-06T21:26:26.089Z"
+last_updated: "2026-09-06T22:44:57.196Z"
 last_activity: 2026-09-06
 last_activity_desc: Phase 90 closed — plan 90-08 (D-15 static pitch bubble colour) closed UAT test 6; all 4 STAT requirements Complete
-state_head: e59cbfbe702d61d67fa44ecc3d59614f50481b17
+state_head: 9497698784cd6034aac1182fad939b231705a8f5
 progress:
   total_phases: 4
   completed_phases: 3
-  total_plans: 13
+  total_plans: 15
   completed_plans: 13
   percent: 75
 ---
@@ -31,9 +31,9 @@ See: .planning/PROJECT.md (updated 2026-08-31 after v4.3 milestone close)
 
 ## Current Position
 
-Phase: 91 — Planning Hygiene — Archive Policy & Execution
+Phase: 91 (Planning Hygiene — Archive Policy & Execution) — READY TO EXECUTE
 Plan: Not started
-Status: Ready to plan
+Status: Ready to execute
   (this executor's context has no browser-automation tool access; see 90-07-SUMMARY.md)
 Last activity: 2026-09-06 — Phase 90 complete, transitioned to Phase 91
 

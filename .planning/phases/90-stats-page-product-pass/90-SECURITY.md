@@ -102,12 +102,30 @@ on its own evidence — but an unqualified "T-90-12" is ambiguous in this phase,
 **F-2 — T-90-07's mitigation text describes only one of the two code paths.** The register says
 "the divisor is clamped to 1". That is literally true in the **pitch view** (`:110`, feeding
 `width`/`height`/`rgba()` — the three sinks the mitigation names). The **matrix** path has no clamp:
-`maxPct = Math.max(0, …)` at `:263` is unclamped, and safety comes instead from a short-circuit —
-`opacity` is computed only when `pct !== 0` and `bgStyle` applied only when `pct > 0`, so `pct /
-maxPct` is reachable only when `maxPct >= pct > 0`. The security property (no `NaN` reaches a style
-attribute) **holds on both paths**; the register's description is incomplete, not wrong. Recorded
-because a future reader checking "is the divisor clamped?" against the matrix would find it is not
-and could wrongly conclude the mitigation had regressed.
+`maxPct = Math.max(0, …)` at `:263` is unclamped. The security property (no `NaN` reaches a style
+attribute) **holds on both paths**; the register's description is incomplete, not wrong.
+
+> **Amended 2026-09-06 (quick task `260906-eey`) — this finding was overstated and the correction
+> matters.** As first written, F-2 said the matrix's safety rested on a *non-local* `pct === 0`
+> short-circuit that no test pinned, and a fix was scoped to clamp the divisor and add an
+> all-zero-row test. Both were written; the mutation proof then refused to go red, which unwound
+> the finding. Two verified reasons:
+>
+> 1. **The matrix was never at risk.** `maxPct` is the row *maximum*, so `pct > 0` implies
+>    `maxPct >= pct > 0`. `bgStyle`'s own `pct > 0` guard is arithmetically sufficient **at the
+>    point of use** — a local invariant, not the distant guard F-2 described. A NaN is computable
+>    on an all-zero row but structurally unreachable in any consumed value.
+> 2. **The cited assertion cannot fail for this defect class.** With every guard removed the
+>    component does emit `rgba(239, 68, 68, NaN)` — and jsdom's CSSOM rejects the invalid
+>    declaration and drops it, so `document.body.innerHTML` never contains the string. Test D's
+>    `not.toContain('NaN')` is decorative for style values.
+>
+> **The regression is already pinned — by Test A, not by the NaN assertion.**
+> `renders the literal 0% with no background for a zero cell` asserts
+> `zeroCell.style.backgroundColor === ''` and was the only test to go red under the full mutation.
+> Both trial changes were reverted: the clamp guarded nothing, and the new test could not fail.
+> T-90-07 remains **closed** — only the explanation of why was wrong. See
+> `.planning/quick/260906-eey-SUMMARY.md` for the full mutation table.
 
 **F-3 — T-90-32's mitigation worked, and has now left a stale artifact.** 90-07 correctly refused to
 mark STAT-12/13/14 `Complete` without live-browser evidence. That evidence has since been produced

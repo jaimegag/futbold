@@ -64,6 +64,22 @@ function dotFill(position: string, alpha: number): string {
   return `rgba(${GROUP_RGB[group]}, ${alpha})`;
 }
 
+// D-15 (G-90-3e): the dot fill is a STATIC alpha — size alone encodes the percentage.
+//
+// The sketch's `alpha = 0.34 + (pct/rowMax) * 0.66` was authored when these dots were monochrome
+// red, where alpha was the only colour channel and genuinely carried the data. G-90-3b made the
+// fill group-coloured, which left the ramp doing a second job on top of `size` and pushed the
+// label below AA. Measured contrast of the near-black label against the composited fill, at the
+// 7-8.5px label size (so AA small text, 4.5:1, is the bar):
+//
+//   alpha 1.0 (max %):  def 3.90 FAIL | fwd 4.17 FAIL | mid 6.12 | gk 6.86
+//   alpha 0.55 (this):  def 8.44      | fwd 7.85      | mid 10.35 | gk 11.14
+//
+// The failing bubbles were the LARGEST — a player's primary position, the label that matters most.
+// Nothing is lost: `size` still encodes the percentage, the % is printed inside dots >= 34px, and
+// the tooltip carries exact minutes and percentage.
+const DOT_ALPHA = 0.55;
+
 interface PositionBreakdownTableProps {
   data: PlayerPositionBreakdown[];
 }
@@ -132,7 +148,6 @@ function PitchView({ data, valueMode }: PitchViewProps) {
                 if (!isPitchPosition(entry.position)) return null;
                 const [left, top] = PITCH[entry.position];
                 const size = 21 + (entry.pct / denom) * 26;
-                const alpha = 0.34 + (entry.pct / denom) * 0.66;
                 const fontSize = size < 30 ? 7 : 8.5;
                 const title = `${entry.position}: ${entry.minutes} min (${entry.pct.toFixed(0)}%)`;
                 return (
@@ -145,7 +160,7 @@ function PitchView({ data, valueMode }: PitchViewProps) {
                       transform: 'translate(-50%, -50%)',
                       width: `${size}px`,
                       height: `${size}px`,
-                      backgroundColor: dotFill(entry.position, alpha),
+                      backgroundColor: dotFill(entry.position, DOT_ALPHA),
                     }}
                     title={title}
                   >

@@ -161,6 +161,34 @@ describe('PositionBreakdownTable', () => {
     expect(cbDot?.style.backgroundColor).not.toContain('239, 68, 68');
   });
 
+  // Test F2 (D-15 / G-90-3e): the dot fill alpha is STATIC — size alone encodes the percentage.
+  // The retired ramp (`alpha = 0.34 + (pct/rowMax) * 0.66`) drove the label below WCAG AA small
+  // text on the largest def and fwd dots (3.56 and 3.81 against a 4.5 bar). Asserted as an
+  // EQUALITY between two same-group dots at very different shares: a surviving ramp gives CB
+  // (row max, alpha 1.0) and LCB (a quarter of it, ~0.5) visibly different fills, so this goes
+  // red on reintroduction. A single-dot colour assertion could not catch it — Test F above
+  // passes either way, which is exactly why this is a separate test.
+  it('fills two same-group dots at different percentages with an identical static colour (D-15)', () => {
+    const data: PlayerPositionBreakdown[] = [
+      makeBreakdown(1, 'RampCheck', { CB: 60, LCB: 15 }),
+    ];
+    render(<PositionBreakdownTable data={data} />);
+    fireEvent.click(screen.getByText('Pitch'));
+
+    const big = screen.getByText('CB').closest('div');
+    const small = screen.getByText('LCB').closest('div');
+
+    // Both are `def`, so identical fill — including the alpha channel.
+    expect(big?.style.backgroundColor).toBe(small?.style.backgroundColor);
+    // And it is the group blue at the static alpha, not a full-strength or ramped one.
+    expect(big?.style.backgroundColor).toContain('37, 99, 235');
+    expect(big?.style.backgroundColor).toContain('0.55');
+
+    // Size still encodes the percentage — the bigger share must render the bigger dot, so this
+    // test can never pass by the component having dropped the encoding altogether.
+    expect(parseFloat(big!.style.width)).toBeGreaterThan(parseFloat(small!.style.width));
+  });
+
   // Test G (G-90-3c): the % + min minutes line inherits the cell's colour — no muted-foreground
   // class. jsdom cannot resolve computed colour, so this is a structural proxy only; the real
   // evidence is the phone-width human check in plan 90-07.

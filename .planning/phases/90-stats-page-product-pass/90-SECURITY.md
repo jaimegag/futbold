@@ -57,8 +57,8 @@ Threat IDs are namespaced by originating plan where the plans collided — see F
 | T-90-03 (90-02) | Information Disclosure | Top Performers card row | low | accept | Names players already named by the aggregate table on the same page, same `ProtectedRoute` subtree | closed |
 | T-90-04 (90-02) | Tampering | accent `#8b1c1c` definition | medium | mitigate | `BRAND_ACCENT_TEXT_CLASS` imported; same standing test as T-90-02 | closed |
 | T-90-05 (90-02) | Denial of Service | `initials()` on a blank name | low | accept | `initials()` returns `'?'` for blank/whitespace-only (IN-03); pinned by `PlayerAvatar.test.ts` | closed |
-| T-90-06 (90-03) | Denial of Service | `PitchView` `PITCH` lookup | medium | mitigate | `isPitchPosition()` membership check at `PositionBreakdownTable.tsx:132` precedes the coordinate read at `:133` — an unrecognised code degrades to matrix-only instead of throwing | closed |
-| T-90-07 (90-03) | Denial of Service | per-row divisor | medium | mitigate | `:110` `const denom = rowMaxPct > 0 ? rowMaxPct : 1` feeds `width`/`height`/`rgba()` at `:134-135`. Matrix path uses a short-circuit instead — see **F-2** | closed |
+| T-90-06 (90-03) | Denial of Service | `PitchView` `PITCH` lookup | medium | mitigate | `isPitchPosition()` membership check at `PositionBreakdownTable.tsx:148` precedes the coordinate read at `:149` — an unrecognised code degrades to matrix-only instead of throwing | closed |
+| T-90-07 (90-03) | Denial of Service | per-row divisor | medium | mitigate | `:126` `const denom = rowMaxPct > 0 ? rowMaxPct : 1` feeds `size` at `:150` (and, before D-15, the fill alpha). Matrix path uses a short-circuit instead — see **F-2** | closed |
 | T-90-08 (90-03) | Tampering | accent `#8b1c1c` definition | medium | mitigate | `BRAND_ACCENT_ACTIVE_CLASS` imported; same standing test as T-90-02 | closed |
 | T-90-09 (90-03) | Information Disclosure | pitch card `title` tooltips | low | accept | Tooltips restate values already visible on the same card, same `ProtectedRoute` subtree | closed |
 | T-90-10 (90-04) | Information Disclosure | committed screenshots | **high** | mitigate | Three layers: `checkpoint:decision` with `gate="blocking-human"`; `seed-demo.sh`'s `guard_url()` (`scripts/seed-demo.sh:26-49`) refusing any non-local non-`futbold_demo` target; `ps eww` on the live process. **Verified objectively:** `git log --diff-filter=A` over all image types across Phase 90 returns nothing — no image was committed | closed |
@@ -102,7 +102,7 @@ on its own evidence — but an unqualified "T-90-12" is ambiguous in this phase,
 **F-2 — T-90-07's mitigation text describes only one of the two code paths.** The register says
 "the divisor is clamped to 1". That is literally true in the **pitch view** (`:110`, feeding
 `width`/`height`/`rgba()` — the three sinks the mitigation names). The **matrix** path has no clamp:
-`maxPct = Math.max(0, …)` at `:263` is unclamped. The security property (no `NaN` reaches a style
+`maxPct = Math.max(0, …)` at `:278` is unclamped. The security property (no `NaN` reaches a style
 attribute) **holds on both paths**; the register's description is incomplete, not wrong.
 
 > **Amended 2026-09-06 (quick task `260906-eey`) — this finding was overstated and the correction
@@ -154,6 +154,7 @@ Not a security issue. Flagged so it is not mistaken for one, and so it is not le
 | Audit Date | Threats Total | Closed | Open | Run By |
 |------------|---------------|--------|------|--------|
 | 2026-09-06 | 24 | 24 | 0 | `/gsd-secure-phase 90` (orchestrator, ASVS L1 short-circuit — no auditor subagent spawned) |
+| 2026-09-06 (delta) | 24 | 24 | 0 | Plan 90-08 (D-15) landed after the audit above. **No new threat.** It replaces a computed alpha argument with a module constant in `dotFill`'s caller; `dotFill`'s own `?? 'mid'` unknown-code fallback — the mitigation for T-90-22 — is untouched, and a constant argument narrows that surface rather than widening it. No other register row is in scope: no endpoint, route, storage, dependency or data path changed. |
 
 ---
 

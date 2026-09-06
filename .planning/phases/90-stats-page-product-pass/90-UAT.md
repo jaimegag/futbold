@@ -3,7 +3,7 @@ status: complete
 phase: 90-stats-page-product-pass
 source: [90-VERIFICATION.md]
 started: 2026-09-05T15:05:00Z
-updated: 2026-09-06T15:05:00Z
+updated: 2026-09-06T16:20:00Z
 ---
 
 ## Current Test
@@ -39,15 +39,17 @@ result: pass
 
 ### 6. Pitch bubble label legibility at high percentages (raised 2026-09-06, post-fix)
 expected: The position-code label inside a pitch bubble stays readable at every percentage, including a player's primary position.
-result: issue
+result: pass
 reported: "Higher % makes the bubble bigger but also changes the color to a darker/bolder tone of the group color. On those darker/deeper colors, the font is harder to read. I'm wondering if we should keep the group color static, and just make the bubble bigger/smaller based on the %"
 severity: minor
+resolved: 2026-09-06
+resolution: "Closed by plan 90-08 (D-15, commit 9c897a4) — DOT_ALPHA = 0.55 static, size as the sole percentage encoding. Label contrast at max %: def 3.90 -> 8.44, fwd 4.17 -> 7.85 (AA small text bar is 4.5:1). Verified live at 386px: exactly four distinct fills page-wide, sizes still 22.9px-47px. Operator re-tested independently at http://localhost:5173/stats and replied: \'pitch bubble colors look good\'."
 
 ## Summary
 
 total: 6
-passed: 5
-issues: 1
+passed: 6
+issues: 0
 pending: 0
 skipped: 0
 blocked: 0
@@ -95,15 +97,16 @@ blocked: 0
 
 - gap_id: G-90-3e
   truth: "A pitch bubble's position-code label stays readable at every percentage, including the player's primary position"
-  status: failed
+  status: resolved
+  resolved_by: "plan 90-08 (D-15), commit 9c897a4 — operator-confirmed in their own browser 2026-09-06"
   reason: "User reported: Higher % makes the bubble bigger but also changes the color to a darker/bolder tone of the group color. On those darker/deeper colors, the font is harder to read. I'm wondering if we should keep the group color static, and just make the bubble bigger/smaller based on the %"
   severity: minor
   test: 6
   note: |
     MEASURED, not asserted. WCAG contrast of the near-black label against the composited fill, at
     the 7-8.5px label size (so AA small text, 4.5:1, is the applicable bar):
-      alpha 1.0 (max %):  def 3.56 FAIL | fwd 3.81 FAIL | mid 5.58 pass | gk 6.26 pass
-      alpha 0.55 static:  def 7.71      | fwd 7.15      | mid 9.43      | gk 10.14
+      alpha 1.0 (max %):  def 3.90 FAIL | fwd 4.17 FAIL | mid 6.12 pass | gk 6.86 pass
+      alpha 0.55 static:  def 8.44      | fwd 7.85      | mid 10.35      | gk 11.14
     The failing bubbles are the LARGEST ones - a player's primary position, the most important
     label on the card.
     ROOT CAUSE: `alpha = 0.34 + (pct/rowMax) * 0.66` was authored in the sketch when the dots were
@@ -115,7 +118,7 @@ blocked: 0
     NOTHING IS LOST by dropping the alpha channel: size still encodes the percentage, the % is
     printed inside bubbles >=34px, and the tooltip carries exact minutes and percentage.
     CAVEAT on the proposal as worded: a static colour at FULL strength keeps the defect (that is the
-    3.56/3.81 row). Static must be at a reduced alpha - 0.55 recommended (worst group 7.15:1).
+    3.90/4.17 row). Static must be at a reduced alpha - 0.55 recommended (worst group 7.85:1).
   artifacts:
     - path: "frontend/src/features/stats/PositionBreakdownTable.tsx"
       issue: "PitchView alpha ramp (`const alpha = 0.34 + (entry.pct / denom) * 0.66`) drives label contrast below AA for def and fwd at high percentages"

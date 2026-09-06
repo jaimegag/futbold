@@ -216,3 +216,45 @@ ITs against the V14-migrated schema, independently re-run with Docker), the phas
 
 *Verified: 2026-09-05*
 *Verifier: Claude (gsd-verifier)*
+
+---
+
+## Addendum — plan 90-08 (2026-09-06), post-verification
+
+This report scored 16/16 on 2026-09-05. **Plan 90-08 landed afterwards**, so the score above does
+not cover it. Recorded here rather than by re-running the whole verification, because the change is
+one constant in one function with its own mutation-proven test and independent operator
+confirmation.
+
+**What changed:** UAT test 6 raised a defect that only became visible *because* G-90-3b landed —
+the pitch bubble's per-row alpha ramp, inherited from the sketch's monochrome-red era, drove the
+dot label below WCAG AA small text on the largest dots (`def` 3.90, `fwd` 4.17 against a 4.5:1 bar),
+i.e. a player's primary position was the least readable label on the card. D-15 replaces the ramp
+with a static `DOT_ALPHA = 0.55`; `size` remains the sole percentage encoding.
+
+| Truth | Status | Evidence |
+|---|---|---|
+| D-15 — the pitch dot fill is a static group colour; `size` alone encodes percentage | ✓ VERIFIED | `PositionBreakdownTable.tsx` `DOT_ALPHA = 0.55`; live at 386px exactly **four** distinct fills page-wide (one per group, all `0.55`) while sizes span 22.9px (4%) → 47px (57%) |
+| G-90-3e — the dot label clears AA small text at every percentage | ✓ VERIFIED | Measured against the composited fill: def 8.44, fwd 7.85, mid 10.35, gk 11.14 — worst 7.85 vs a 4.5 bar |
+| The regression is pinned, not merely fixed | ✓ VERIFIED | Test F2 asserts colour EQUALITY across two same-group dots at very different shares plus a size inequality; mutation-proven red on ramp restoration. The pre-existing Test F passes either way, which is why F2 is separate |
+| The matrix's own red heat ramp is untouched | ✓ VERIFIED | Test B (per-row denominator, `rgba(239, 68, 68, 0.7)`) green; no change to the matrix path |
+| Frontend gate green across the combined state of all 8 plans | ✓ VERIFIED (re-run) | lint clean · **346/346** across 38 files · build clean |
+| Operator acceptance | ✓ VERIFIED | Independently re-tested at `http://localhost:5173/stats`: *"pitch bubble colors look good"* — UAT test 6 `pass`, all 6 tests now passing, 0 issues |
+
+**Score after addendum: 17/17 truths verified, 0 open.**
+
+**One measurement caveat worth carrying forward.** Two incorrect contrast figures were produced
+before the correct ones (an assumed label colour, then an in-page probe that returned raw
+`oklch(...)` and was fed to a numeric parser, yielding a spurious 3.17 "failure"). In this app's
+theme `getComputedStyle().color` returns `oklch()` verbatim — force a real sRGB conversion via
+`color-mix(in srgb, … 100%, transparent 0%)` before any contrast arithmetic. Full account in
+`90-08-SUMMARY.md`.
+
+**Line-number citations in the table above are as-of 2026-09-05 and have since shifted.** Plan 90-08
+inserted the D-15 constant and its rationale comment into `PositionBreakdownTable.tsx`, moving
+everything below it down by ~19 lines. The table is deliberately left as written — it records what
+was read on that date, and rewriting it would falsify its "independently re-read" claims. Current
+positions for the four citations a reader is most likely to follow:
+`COLUMN_RANK` `:36` (unmoved) · `GROUP_RGB` `:52` and `dotFill` `:62-65` (unmoved) ·
+row-max `maxPct` `:263` → **`:278`** · the `% + min` minutes span `:284-288` → **`:301`**.
+

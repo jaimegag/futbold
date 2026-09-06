@@ -5,7 +5,7 @@ milestone_name: Stats Product Pass & Guard Right-Sizing
 current_phase: 91
 current_phase_name: Planning Hygiene — Archive Policy & Execution
 status: executing
-stopped_at: Phase 91 context gathered
+stopped_at: Phase 91 planned — 2 plans (91-01, 91-02), checker passed, ready to execute
 last_updated: "2026-09-06T22:44:57.196Z"
 last_activity: 2026-09-06
 last_activity_desc: Phase 90 closed — plan 90-08 (D-15 static pitch bubble colour) closed UAT test 6; all 4 STAT requirements Complete
@@ -35,7 +35,7 @@ Phase: 91 (Planning Hygiene — Archive Policy & Execution) — READY TO EXECUTE
 Plan: Not started
 Status: Ready to execute
   (this executor's context has no browser-automation tool access; see 90-07-SUMMARY.md)
-Last activity: 2026-09-06 — Phase 90 complete, transitioned to Phase 91
+Last activity: 2026-09-06 — Phase 91 planned: 2 plans across 2 waves, plan-checker PASSED (1 non-blocking warning, resolved as a false positive)
 
 ## Milestone History — v4.3 (closed 2026-08-31)
 
@@ -139,8 +139,8 @@ promoted from PROJECT.md, and one Phase 80 residual. Same posture as v4.1 and v4
 ## Session Continuity
 
 Last session: 2026-09-06T21:26:24.193Z
-Stopped at: Phase 91 context gathered
-Resume file: .planning/phases/91-planning-hygiene-archive-policy-execution/91-CONTEXT.md
+Stopped at: Phase 91 planned — 2 plans, ready to execute
+Resume file: .planning/phases/91-planning-hygiene-archive-policy-execution/91-01-PLAN.md
 
 ## Operator Next Steps
 

@@ -276,7 +276,13 @@ CLAUDE.md/complete-milestone guidance only)
   3. `bash scripts/__tests__/doc-links.test.sh` passes in the same commit that moves the files —
      STATE.md's `./quick/*-SUMMARY.md` links resolve to the new locations, never left dangling
      for a follow-up commit.
-**Plans**: TBD
+**Plans**: 2 plans
+
+Plans:
+- [ ] 91-01-PLAN.md — Commit 1: the `## Planning Directory Archive Policy` section in CLAUDE.md, the
+      two `ALLOW_ABSENT` entries, and the archive destination that makes both green (wave 1)
+- [ ] 91-02-PLAN.md — Commit 2: archive the five quick tasks, delete the stale research copy and the
+      ui-review screenshots, repoint STATE.md's links (wave 2, blocked on 91-01)
 
 ## Progress
 
@@ -285,7 +291,7 @@ CLAUDE.md/complete-milestone guidance only)
 | 88 — Guard Portability — yq v5 Escape Hatch | 2/2 | Complete    | 2026-09-01 |
 | 89 — Guard Right-Sizing — Corpus Precision & Proportionality | 3/3 | Complete    | 2026-09-02 |
 | 90 — Stats Page Product Pass | 8/8 | Complete    | 2026-09-06 |
-| 91 — Planning Hygiene — Archive Policy & Execution | 0/TBD | Not started | - |
+| 91 — Planning Hygiene — Archive Policy & Execution | 0/2 | Not started | - |
 
 Phases 1–87 (v0.1–v4.3): all complete — see `.planning/milestones/` for per-milestone detail.
 

@@ -169,6 +169,70 @@ down rather than executing it as scoped.
   archive path; never by deleting the reference.
 - **DB-migration scripts test:** `bash scripts/__tests__/db-migration.integration.test.sh` — runs the real, unmodified `scripts/db-*.sh` export/import scripts end-to-end against an ephemeral `postgres:16` container on host port 55432 (never a real dev/prod database). Requires Docker running plus `psql`/`pg_dump` on PATH; prints a `SKIPPED` banner and exits 0 locally when Docker is unavailable, but hard-fails when `CI=true` — a green local run does not imply the CI leg ran. Covered by the `test-scripts` job in both `.github/workflows/ci-railway.yml` and `.github/workflows/ci-cloudrun.yml`; run locally whenever any `scripts/db-*.sh` file changes.
 
+## Planning Directory Archive Policy
+
+This section exists so the next `/gsd-complete-milestone` is a decision already made, not one
+re-litigated. It fires at the same moment as the "Doc-link gate" bullet directly above, and the
+two should be read together — one says *when* to run the gate, this one says *what to do* before
+running it.
+
+### Classification table — every top-level `.planning/` entry, closed enumeration
+
+A reader here should be able to answer "does this archive, stay live, or get deleted?" for
+anything under `.planning/` without a judgment call. A "stays live" row is as load-bearing as an
+"archive" row — its job is to make the "don't touch this" decision visible, not to leave it
+unmentioned.
+
+| Entry | Verdict | Why |
+|---|---|---|
+| `.planning/quick/` | archive | Into `.planning/milestones/quick/` the moment each quick task's SUMMARY is written — a quick task is finished as a property of itself, not of the milestone around it, so nothing waits for a milestone close. See "Two divergences from gsd-core" below for why the destination is unversioned. |
+| `.planning/research/` | delete | The copies already living under `.planning/milestones/` (e.g. `.planning/milestones/v4.0-RESEARCH-SUMMARY.md`) are byte-identical. A live top-level copy only misrepresents which milestone it belongs to. |
+| `.planning/ui-reviews/` | delete | `rm -rf` the whole directory, not just its contents. It is gitignored by path already, so a directory a later `/gsd-ui-review` recreates is still covered — there is no accident window here. |
+| `.planning/sketches/` | archive | At close, into `.planning/milestones/<vX.Y>-sketches/`, **gated on `/gsd-sketch --wrap-up` running first** — a sketch is finished once its findings are extracted into a findings skill. **Policy only: not executed by Phase 91.** ROADMAP's archival success criterion for that phase did not list `sketches/`, so writing this verdict down is not the same as moving the directory. |
+| `.planning/seeds/` | stays live | A dormant seed is *unstarted* work, not finished work — this is how `/gsd-new-milestone` surfaces it for reconsideration. Do not archive a seed just because it is currently dormant. |
+| `.planning/todos/completed/` | stays live | It is the resolution half of a two-directory state machine that `/gsd-audit-uat` and the close workflow both read, and this very file cites a path inside it by name elsewhere. Archiving it breaks a live citation for no benefit. |
+| `.planning/todos/pending/` | stays live | The active work queue. |
+| `.planning/phases/` | archived per-milestone at close | Existing behavior, unchanged by this policy — moves into `.planning/milestones/<vX.Y>-phases/`. |
+| `.planning/milestones/` | stays live | It is the archive itself. |
+| `.planning/WINDOWS.md`, `.planning/config.json`, `.planning/estimation-calibration.json`, `.planning/milestone.lock`, `.planning/state.json`, `.planning/PROJECT.md`, `.planning/MILESTONES.md`, `.planning/RETROSPECTIVE.md`, `.planning/ROADMAP.md`, `.planning/STATE.md`, `.planning/REQUIREMENTS.md` | stays live | Loose top-level files. Each is either a live cross-milestone record (`PROJECT.md`, `MILESTONES.md`, `RETROSPECTIVE.md`), the current milestone's active state (`ROADMAP.md`, `STATE.md`, `REQUIREMENTS.md`), or machine-owned config/lock state (`config.json`, `estimation-calibration.json`, `state.json`, `milestone.lock`, `WINDOWS.md`) — none of these are ever archived as a unit. |
+
+### Close procedure — run these steps, in this order
+
+1. **Extend `ALLOW_ABSENT` in `scripts/__tests__/doc-links.test.sh`, or repoint the citation, FIRST — before any move or delete.** This is the general rule, and it is the one thing that would have prevented the v4.2 close's 11 broken references across 8 files: the moving/deleting commit is then green with no transient red, instead of citations dangling until a follow-up fix.
+2. Move or delete each entry per the table above: `git mv` for an `archive` verdict, into the destination named in that row; `git rm -r` for a tracked `delete` verdict; plain `rm -rf` for a `delete` verdict that is entirely gitignored (nothing tracked to `git rm`).
+3. Repoint any other live citation of a path that just moved or was deleted (for example, `.planning/STATE.md`'s `### Quick Tasks Completed` table — see the divergence noted below) in the same commit as the move.
+4. Run `bash scripts/__tests__/doc-links.test.sh` locally and confirm it prints "Results: N passed, 0 failed" before committing anything.
+5. Commit the move/delete and its citation repoints together — never split a move from the repoint of its own citations across two commits.
+6. **Add a row to the classification table above for any new top-level `.planning/` entry that did not exist when this policy was last edited.** This is what keeps the enumeration closed — an entry with no row is exactly the silent-default failure mode that left `.planning/research/` stale for four milestones before anyone looked.
+
+**Note on local vs. clean-checkout state:** `git mv`/`git rm` leaves the emptied source directory sitting on local disk — git cannot track an empty directory, so it simply stops appearing in `git status`. A local run of the doc-link gate can therefore read green even when a fresh `git clone` of the same commit would read red, because the local disk still has the (now-untracked) directory satisfying a citation that a clean checkout cannot. Confirm `git status --porcelain` is silent for the old location, or better, run the gate against a scratch `git clone` before trusting a local green.
+
+### Two divergences from gsd-core — deliberate, not oversights
+
+- **STATE.md's `### Quick Tasks Completed` data rows are repointed, never cleared.** Upstream
+  gsd-core's `--archive-quick` clears these rows on archive. This project's close procedure
+  repoints each row's `Directory` link to the new `.planning/milestones/quick/...` path instead,
+  because the row's descriptive text is a useful standing record and there is no reason to lose
+  it. Repointing means the header `# | Description | Date | Commit | Directory` must never gain,
+  lose, or reorder a column — see "GSD parses these planning tables" below; only cell contents
+  change.
+- **Quick tasks archive into one unversioned `.planning/milestones/quick/`, never per-milestone
+  buckets.** Every other file and directory directly under `.planning/milestones/` carries a
+  `vX.Y-` version prefix — this is the one deliberate exception, not an oversight against that
+  convention. The reason: each archived quick-task file's own `milestone_context:` front matter
+  already records its provenance more precisely than a directory name could, and at least one
+  archived quick task's true value has no correct version bucket at all — `260823-d7k`'s context
+  reads "between milestones — after the v4.2 close and before v4.3 was scoped," which no
+  `.planning/milestones/<vX.Y>-quick/` name can represent without being wrong. Upstream's
+  versioned-bucket shape is also inert here regardless: `--archive-quick` moves directories only,
+  and this project's quick tasks are loose files.
+
+### Cross-references
+
+See "Doc-link gate — run it at every milestone close, before archiving" above for when this
+policy's step 4 fires in CI, and "GSD parses these planning tables — don't change their column
+sets" below for why the STATE.md repointing step in this policy touches cell contents only.
+
 ## Claude Code / GSD Setup
 
 - **Local executor permissions (not committed).** GSD background subagents (`gsd-executor`, `gsd-code-fixer`) run headless and can't answer interactive permission prompts — without a pre-approved allowlist their `Bash`/`Edit`/`Write` calls are auto-denied mid-plan (this stalled Phase 56; the orchestrator had to finish each plan inline). Create a **local** `.claude/settings.json` (the whole `.claude/` dir is gitignored — this is per-developer, never shared) with `permissions.defaultMode: "acceptEdits"` and an `allow` list covering:

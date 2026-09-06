@@ -2,20 +2,20 @@
 gsd_state_version: 1.0
 milestone: v4.4
 milestone_name: Stats Product Pass & Guard Right-Sizing
-current_phase: 90
-current_phase_name: Stats Page Product Pass
-status: executing
-stopped_at: Phase 90 gap-closure round complete: all 7 plans have SUMMARYs, live-browser re-check done (90-07-SUMMARY addendum), 90-VERIFICATION.md passed 16/16. NOT complete: no 90-VALIDATION.md and no 90-SECURITY.md yet; STAT-12/13/14 still Gaps Found.
-last_updated: "2026-09-05T22:59:14.349Z"
-last_activity: 2026-09-05
-last_activity_desc: Phase 90 gap-closure executed and verified (16/16); validate + secure still pending
-state_head: 5841079f9ff136717bfe8a8c2013141c5f93b91e
+current_phase: 91
+current_phase_name: Planning Hygiene — Archive Policy & Execution
+status: discussing
+stopped_at: Phase 90 complete and closed (8 plans, UAT 6/6, threats_open 0). Phase 91 NOT yet discussed — no 91-CONTEXT.md, no phase directory. Next command is /gsd-discuss-phase 91, NOT /gsd-plan-phase.
+last_updated: "2026-09-06T15:19:09.794Z"
+last_activity: 2026-09-06
+last_activity_desc: Phase 90 closed — plan 90-08 (D-15 static pitch bubble colour) closed UAT test 6; all 4 STAT requirements Complete
+state_head: 329aa4d308960c69216a242098f9587dda755483
 progress:
   total_phases: 4
-  completed_phases: 2
-  total_plans: 12
-  completed_plans: 12
-  percent: 50
+  completed_phases: 3
+  total_plans: 13
+  completed_plans: 13
+  percent: 75
 ---
 
 # Project State: Futbold
@@ -31,11 +31,11 @@ See: .planning/PROJECT.md (updated 2026-08-31 after v4.3 milestone close)
 
 ## Current Position
 
-Phase: 90 (Stats Page Product Pass) — EXECUTING
-Plan: 7 of 7 (all plans have SUMMARYs; phase verification/UAT not yet run)
-Status: All plans executed — STAT-12/13/14 blocked on a deferred live-browser human-check
+Phase: 91 — Planning Hygiene — Archive Policy & Execution
+Plan: Not started
+Status: Ready to plan
   (this executor's context has no browser-automation tool access; see 90-07-SUMMARY.md)
-Last activity: 2026-09-05 — Phase 90 execution completed through plan 07
+Last activity: 2026-09-06 — Phase 90 complete, transitioned to Phase 91
 
 ## Milestone History — v4.3 (closed 2026-08-31)
 
@@ -139,7 +139,7 @@ promoted from PROJECT.md, and one Phase 80 residual. Same posture as v4.1 and v4
 ## Session Continuity
 
 Last session: 2026-09-05T22:59:13.455Z
-Stopped at: Phase 90 gap-closure round complete: all 7 plans have SUMMARYs, live-browser re-check done (90-07-SUMMARY addendum), 90-VERIFICATION.md passed 16/16. NOT complete: no 90-VALIDATION.md and no 90-SECURITY.md yet; STAT-12/13/14 still Gaps Found.
+Stopped at: Phase 90 complete, ready to plan Phase 91
 Resume file: None
 
 ## Operator Next Steps

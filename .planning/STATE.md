@@ -5,16 +5,16 @@ milestone_name: Stats Product Pass & Guard Right-Sizing
 current_phase: 91
 current_phase_name: Planning Hygiene — Archive Policy & Execution
 status: executing
-stopped_at: Phase 91 planned — 2 plans (91-01, 91-02), checker passed, ready to execute
-last_updated: "2026-09-06T22:44:57.196Z"
+stopped_at: Completed 91-01-PLAN.md
+last_updated: "2026-09-06T22:57:23.561Z"
 last_activity: 2026-09-06
-last_activity_desc: Phase 90 closed — plan 90-08 (D-15 static pitch bubble colour) closed UAT test 6; all 4 STAT requirements Complete
-state_head: 9497698784cd6034aac1182fad939b231705a8f5
+last_activity_desc: Phase 91 execution started
+state_head: 8192d6617ababb5bfc90736d6c6743123b6706e4
 progress:
   total_phases: 4
   completed_phases: 3
   total_plans: 15
-  completed_plans: 13
+  completed_plans: 14
   percent: 75
 ---
 
@@ -25,17 +25,17 @@ progress:
 See: .planning/PROJECT.md (updated 2026-08-31 after v4.3 milestone close)
 
 **Core value:** A manager can run their entire team — roster to results — in one place, with stats flowing in automatically from SubTime CSV exports and available to players without extra work.
-**Current focus:** Phase 90 — Stats Page Product Pass
+**Current focus:** Phase 91 — Planning Hygiene — Archive Policy & Execution
 
 ---
 
 ## Current Position
 
-Phase: 91 (Planning Hygiene — Archive Policy & Execution) — READY TO EXECUTE
-Plan: Not started
+Phase: 91 (Planning Hygiene — Archive Policy & Execution) — EXECUTING
+Plan: 2 of 2
 Status: Ready to execute
   (this executor's context has no browser-automation tool access; see 90-07-SUMMARY.md)
-Last activity: 2026-09-06 — Phase 91 planned: 2 plans across 2 waves, plan-checker PASSED (1 non-blocking warning, resolved as a false positive)
+Last activity: 2026-09-06 — Phase 91 execution started
 
 ## Milestone History — v4.3 (closed 2026-08-31)
 
@@ -138,9 +138,9 @@ promoted from PROJECT.md, and one Phase 80 residual. Same posture as v4.1 and v4
 
 ## Session Continuity
 
-Last session: 2026-09-06T21:26:24.193Z
-Stopped at: Phase 91 planned — 2 plans, ready to execute
-Resume file: .planning/phases/91-planning-hygiene-archive-policy-execution/91-01-PLAN.md
+Last session: 2026-09-06T22:57:22.536Z
+Stopped at: Completed 91-01-PLAN.md
+Resume file: None
 
 ## Operator Next Steps
 
@@ -211,6 +211,7 @@ Resume file: .planning/phases/91-planning-hygiene-archive-policy-execution/91-01
 | Phase 90 P05 | 30min | 3 tasks | 9 files |
 | Phase 90 P06 | ~35min | 3 tasks | 2 files |
 | Phase 90 P07 | ~40min | 3 tasks | 4 files |
+| Phase 91 P01 | 20min | 2 tasks | 3 files |
 
 ## Decisions
 
@@ -288,6 +289,7 @@ Resume file: .planning/phases/91-planning-hygiene-archive-policy-execution/91-01
 - [Phase 90]: 90-06: D-13 executed exactly as recorded (static COLUMN_RANK, presentPositions Set replacing minutes-derived sort); G-90-3b's GROUP_RGB imported via POSITION_GROUP (single mapping); G-90-3c narrowed to the muted-foreground class only; Test F asserts rgb-triple substrings, not an rgba( prefix, since jsdom normalizes alpha=1 to rgb(...).
 - [Phase 90]: 90-07: WR-01/IN-01/IN-02/WR-02 closed (avatarColorClass single definition, single-read nullable cells, documented 4-cell mobile cap, keyboard-reachable mobile stat card via role/tabIndex/onKeyDown never a <button> tag)
 - [Phase 90]: 90-07: Task 3's live-browser re-verification of G-90-3a/b/c/d could not be performed (no mcp__claude-in-chrome__* tool access in this executor context, confirmed by invoking the skill directly); demo environment reseeded and verified pointed at futbold_demo and left running; STAT-12/13/14 deliberately NOT marked Complete in REQUIREMENTS.md pending a human/browser-capable session completing the deferred human-check
+- [Phase 91]: 91-01: Grouped 11 loose top-level .planning/ files into one 'stays live' table row per CONTEXT.md discretion; used angle-bracket vX.Y placeholder form for versioned archive paths (F-2); included .planning/milestone.lock in the loose-files bucket since it now exists on disk
 
 ## Deferred Items — Acknowledged at Milestone Close
 

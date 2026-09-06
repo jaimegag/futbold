@@ -91,7 +91,7 @@ corpus may not grow except for an accident-class regression.
 
 ### Planning Hygiene — Archive What's Finished
 
-- [ ] **DOC-14**: The repo states which planning directories are "finished" and get archived at
+- [x] **DOC-14**: The repo states which planning directories are "finished" and get archived at
       milestone close, and which stay live — so the next close is a decision already made rather
       than one re-litigated.
 - [ ] **DOC-15**: The policy is executed against the current backlog: `.planning/quick/`'s two
@@ -153,7 +153,7 @@ Filled 2026-09-01 during roadmap creation — see ROADMAP.md for phase detail.
 | TEST-17 | Phase 89 | Complete |
 | TEST-18 | Phase 89 | Complete |
 | TEST-19 | Phase 89 | Complete |
-| DOC-14 | Phase 91 | Pending |
+| DOC-14 | Phase 91 | Complete |
 | DOC-15 | Phase 91 | Pending |
 | DOC-16 | Phase 91 | Pending |
 

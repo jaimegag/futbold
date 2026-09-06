@@ -3,7 +3,7 @@ status: complete
 phase: 90-stats-page-product-pass
 source: [90-VERIFICATION.md]
 started: 2026-09-05T15:05:00Z
-updated: 2026-09-05T16:00:00Z
+updated: 2026-09-06T15:05:00Z
 ---
 
 ## Current Test
@@ -22,9 +22,12 @@ result: pass
 
 ### 3. 390px — Actual Positions controls, Pitch grid, % + min mode, 14-column All-Time case
 expected: The Matrix/Pitch and %/% + min segmented controls sit on one line beside the heading without wrapping awkwardly. Pitch view is a clean two-column grid with no page overflow and every dot (including the smallest) carries a readable position-code label. % + min adds a smaller minutes line under each non-zero percentage, and zero-minute cells still read 0% (not a dash). On the All Time tab all 14 position columns render in the matrix and it still scrolls only inside its own container.
-result: issue
+result: pass
 reported: "- Positions labels headers in the table should me in order: from defense to offense and from left to right\n- The pitch position bubbles should use the colors in the sketch, which match the colors for those position badges in the roster\n- When you toggle the mins, the font for the minutes should be the same color as the % number, currently is a shade of grey that's not very readable"
 severity: major
+resolved: 2026-09-06
+resolution: "Re-checked live at a real 386px layout width (same-origin iframe; Chrome clamps windows at 500px). All three reported items confirmed fixed and shown to the operator as screenshots, who replied: 'All looks good in terms of addressing the issues reported.' Column order = GK | LB LCB CB RCB RB | LM CDM CM CAM RM | LW ST RW across all three tabs, all 14 columns on All Time; 37/37 sampled cells render the minutes figure in the percentage's own computed colour; pitch bubbles group-coloured (gk amber / def blue / mid green / fwd red). Noted at re-check: bubble hues match the roster badges by hue family and by sketch provenance, NOT by exact value \u2014 the pitch uses the sketch's hex (#2563eb etc.) while the roster badges use Tailwind v4 OKLCH tokens, and v4 shifted the palette. Operator saw the comparison and accepted."
+
 
 ### 4. 360px — repeat tests 1-3 at the narrower viewport
 expected: Same behavior holds at 360px.
@@ -34,10 +37,16 @@ result: pass
 expected: Every player name visible during the whole check is a fabricated Riverbend FC name from the futbold_demo seed, never a real one.
 result: pass
 
+### 6. Pitch bubble label legibility at high percentages (raised 2026-09-06, post-fix)
+expected: The position-code label inside a pitch bubble stays readable at every percentage, including a player's primary position.
+result: issue
+reported: "Higher % makes the bubble bigger but also changes the color to a darker/bolder tone of the group color. On those darker/deeper colors, the font is harder to read. I'm wondering if we should keep the group color static, and just make the bubble bigger/smaller based on the %"
+severity: minor
+
 ## Summary
 
-total: 5
-passed: 4
+total: 6
+passed: 5
 issues: 1
 pending: 0
 skipped: 0
@@ -83,3 +92,33 @@ blocked: 0
   note: "Blocks G-90-3a — the static column order cannot be finalised against a vocabulary that is about to change. Real dev DB verified to hold ZERO LWB/RWB rows in both tables, so the V14 rename reinterprets no real data."
   artifacts: []
   missing: []
+
+- gap_id: G-90-3e
+  truth: "A pitch bubble's position-code label stays readable at every percentage, including the player's primary position"
+  status: failed
+  reason: "User reported: Higher % makes the bubble bigger but also changes the color to a darker/bolder tone of the group color. On those darker/deeper colors, the font is harder to read. I'm wondering if we should keep the group color static, and just make the bubble bigger/smaller based on the %"
+  severity: minor
+  test: 6
+  note: |
+    MEASURED, not asserted. WCAG contrast of the near-black label against the composited fill, at
+    the 7-8.5px label size (so AA small text, 4.5:1, is the applicable bar):
+      alpha 1.0 (max %):  def 3.56 FAIL | fwd 3.81 FAIL | mid 5.58 pass | gk 6.26 pass
+      alpha 0.55 static:  def 7.71      | fwd 7.15      | mid 9.43      | gk 10.14
+    The failing bubbles are the LARGEST ones - a player's primary position, the most important
+    label on the card.
+    ROOT CAUSE: `alpha = 0.34 + (pct/rowMax) * 0.66` was authored in the sketch when the dots were
+    MONOCHROME RED, where alpha was the only colour channel and genuinely carried the data. G-90-3b
+    replaced that with group colour and nobody re-evaluated the ramp beneath it. The sketch's own
+    "What to Avoid" already names label legibility as a priority; the ramp undermines it from the
+    other side. The ramp's stated rationale ("same per-row rule as the matrix, so the two views stay
+    consistent") had already broken when the pitch went group-coloured while the matrix kept red.
+    NOTHING IS LOST by dropping the alpha channel: size still encodes the percentage, the % is
+    printed inside bubbles >=34px, and the tooltip carries exact minutes and percentage.
+    CAVEAT on the proposal as worded: a static colour at FULL strength keeps the defect (that is the
+    3.56/3.81 row). Static must be at a reduced alpha - 0.55 recommended (worst group 7.15:1).
+  artifacts:
+    - path: "frontend/src/features/stats/PositionBreakdownTable.tsx"
+      issue: "PitchView alpha ramp (`const alpha = 0.34 + (entry.pct / denom) * 0.66`) drives label contrast below AA for def and fwd at high percentages"
+  missing:
+    - "Replace the per-row alpha ramp with a constant group-colour alpha (0.55), keeping `size` as the sole percentage encoding"
+    - "Update the sketch reference note so the retired ramp is not reintroduced from stats-position-view.md"

@@ -5,11 +5,11 @@ milestone_name: Stats Product Pass & Guard Right-Sizing
 current_phase: 91
 current_phase_name: Planning Hygiene — Archive Policy & Execution
 status: discussing
-stopped_at: Phase 90 complete and closed (8 plans, UAT 6/6, threats_open 0). Phase 91 NOT yet discussed — no 91-CONTEXT.md, no phase directory. Next command is /gsd-discuss-phase 91, NOT /gsd-plan-phase.
-last_updated: "2026-09-06T15:19:09.794Z"
+stopped_at: Phase 91 context gathered
+last_updated: "2026-09-06T21:26:26.089Z"
 last_activity: 2026-09-06
 last_activity_desc: Phase 90 closed — plan 90-08 (D-15 static pitch bubble colour) closed UAT test 6; all 4 STAT requirements Complete
-state_head: 329aa4d308960c69216a242098f9587dda755483
+state_head: e59cbfbe702d61d67fa44ecc3d59614f50481b17
 progress:
   total_phases: 4
   completed_phases: 3
@@ -138,9 +138,9 @@ promoted from PROJECT.md, and one Phase 80 residual. Same posture as v4.1 and v4
 
 ## Session Continuity
 
-Last session: 2026-09-05T22:59:13.455Z
-Stopped at: Phase 90 complete, ready to plan Phase 91
-Resume file: None
+Last session: 2026-09-06T21:26:24.193Z
+Stopped at: Phase 91 context gathered
+Resume file: .planning/phases/91-planning-hygiene-archive-policy-execution/91-CONTEXT.md
 
 ## Operator Next Steps
 

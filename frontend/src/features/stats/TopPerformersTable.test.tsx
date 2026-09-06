@@ -1,5 +1,6 @@
 import { render, screen } from '@testing-library/react';
 import { TopPerformersTable } from './TopPerformersTable';
+import { avatarColorClass } from '@/features/roster/PlayerAvatar';
 import type { AggregateStat } from '@/types/stats';
 
 function makeStat(overrides: Partial<AggregateStat> & { playerId: number; playerName: string }): AggregateStat {
@@ -135,5 +136,28 @@ describe('TopPerformersTable', () => {
 
     // Only then, class presence — as confirmation, never as the sole assertion.
     expect(nameEl.classList.contains('truncate')).toBe(true);
+  });
+
+  // Test 9 (WR-01): every tied-row avatar must route through the single shared
+  // avatarColorClass() source, never re-derive PALETTE[...] inline. Asserted against the
+  // helper's own return value — never a hardcoded palette class string — so a regression to
+  // an inline re-derivation only goes red if it disagrees with the shared helper, and a
+  // future PALETTE reorder can never make this test pass for the wrong reason.
+  it('renders each tied assister avatar with exactly avatarColorClass(playerId), the shared source (WR-01)', () => {
+    const data: AggregateStat[] = [
+      makeStat({ playerId: 4, playerName: 'GoalLeader', goals: 10, assists: 0 }),
+      makeStat({ playerId: 1, playerName: 'P1', goals: 2, assists: 3 }),
+      makeStat({ playerId: 2, playerName: 'P2', goals: 2, assists: 3 }),
+      makeStat({ playerId: 3, playerName: 'P3', goals: 1, assists: 3 }),
+    ];
+    render(<TopPerformersTable data={data} />);
+
+    for (const [playerId, playerName] of [[1, 'P1'], [2, 'P2'], [3, 'P3']] as const) {
+      const nameEl = screen.getByText(playerName);
+      const row = nameEl.parentElement!; // the flex row holding both avatar + name spans
+      const avatarEl = row.firstElementChild as HTMLElement;
+      expect(avatarEl).not.toBe(nameEl);
+      expect(avatarEl.classList.contains(avatarColorClass(playerId))).toBe(true);
+    }
   });
 });

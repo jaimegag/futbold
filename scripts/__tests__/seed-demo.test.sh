@@ -190,6 +190,28 @@ done <<< "${README_IMAGE_REFS}"
 assert_eq "no README docs/images/*.png reference is broken (file missing on disk)" "0" "${BROKEN_REFS}"
 
 echo ""
+echo "=== every id-seeded table has its sequence reset (GAP 4 / CR-01) ==="
+
+# CR-01 (90-07-SUMMARY): team_standings was missed when the other five setval() lines were
+# written — an accident-class regression, not a spelling. The table list below is DERIVED from
+# the seed SQL itself (every `INSERT INTO <table> (id, ...` with id as the first column), never
+# hardcoded, so a seventh id-seeded table added later is caught here too, not just the six known
+# today.
+ID_SEEDED_TABLES=()
+while IFS= read -r table; do
+  [[ -z "${table}" ]] && continue
+  ID_SEEDED_TABLES+=("${table}")
+done < <(grep -oE "INSERT INTO [a-z_]+ \(id," "${SEED_SQL}" | awk '{print $3}' | sort -u)
+
+assert_eq "at least one id-seeded INSERT INTO statement found (derivation sanity check)" \
+  "1" "$(( ${#ID_SEEDED_TABLES[@]} > 0 ? 1 : 0 ))"
+
+for table in "${ID_SEEDED_TABLES[@]}"; do
+  assert_grep "setval(pg_get_serial_sequence('${table}', 'id')) resets ${table}'s sequence" \
+    "setval(pg_get_serial_sequence('${table}', 'id')" "${SEED_SQL}"
+done
+
+echo ""
 echo "==================================================="
 print_results
 verify_own_assertion_count "seed-demo.test.sh"

@@ -388,11 +388,16 @@ dbname, non-localhost host — applied to both `DEMO_DATABASE_URL` and
 `DEMO_ADMIN_URL`), a positive assertion that the seed's synthetic roster and
 opponents never name a real person, and asset/wiring checks — that every
 `docs/images/*.png` file `README.md` references actually exists on disk, with
-a broken-image-link guard. Every case rejects, or asserts static content,
+a broken-image-link guard, and a derived guard (CR-01) that every `INSERT INTO
+<table> (id, ...` statement in `seed-demo.sql` has a matching
+`setval(pg_get_serial_sequence(...))` line — the table list is parsed from the SQL
+file itself, never hardcoded, so a future id-seeded table added without its sequence
+reset is caught the same way `team_standings` was missed once in code review. Every
+case rejects, or asserts static content,
 before any database connection is attempted, so no Postgres/Docker is
 required — but a missing image asset it checks for is a counted FAIL, not a
 skip. Never modifies `scripts/seed-demo.sh`, `scripts/seed-demo.sql`,
-`README.md`, or `docs/images/` — all are read-only subjects. **48 assertions.**
+`README.md`, or `docs/images/` — all are read-only subjects. **55 assertions.**
 Run: `bash scripts/__tests__/seed-demo.test.sh`
 
 ## Prerequisites and skip behaviour

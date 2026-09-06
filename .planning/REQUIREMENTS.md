@@ -94,12 +94,12 @@ corpus may not grow except for an accident-class regression.
 - [x] **DOC-14**: The repo states which planning directories are "finished" and get archived at
       milestone close, and which stay live — so the next close is a decision already made rather
       than one re-litigated.
-- [ ] **DOC-15**: The policy is executed against the current backlog: `.planning/quick/`'s two
+- [x] **DOC-15**: The policy is executed against the current backlog: `.planning/quick/`'s two
       completed tasks and the stale `.planning/research/` copy of v4.0's docs are archived or
       removed, and the `.planning/ui-reviews/` screenshots are deleted per complete-milestone.md's
       own long-unexecuted instruction. `.planning/seeds/` is left untouched — a dormant seed is
       unstarted, and it is how `/gsd-new-milestone` surfaces deferred work.
-- [ ] **DOC-16**: `doc-links.test.sh` is green in the same commit that moves the files — STATE.md's
+- [x] **DOC-16**: `doc-links.test.sh` is green in the same commit that moves the files — STATE.md's
       `./quick/*-SUMMARY.md` links are repointed as part of the archiving change, never as a
       follow-up. This is the exact failure mode that suite gates, and it broke 11 references across
       8 files at the v4.2 close.
@@ -154,8 +154,8 @@ Filled 2026-09-01 during roadmap creation — see ROADMAP.md for phase detail.
 | TEST-18 | Phase 89 | Complete |
 | TEST-19 | Phase 89 | Complete |
 | DOC-14 | Phase 91 | Complete |
-| DOC-15 | Phase 91 | Pending |
-| DOC-16 | Phase 91 | Pending |
+| DOC-15 | Phase 91 | Complete |
+| DOC-16 | Phase 91 | Complete |
 
 **Coverage:**
 

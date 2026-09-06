@@ -222,3 +222,11 @@ DOC-15 and DOC-16 are both satisfied. `.planning/research/` and `.planning/ui-re
 ---
 *Phase: 91-planning-hygiene-archive-policy-execution*
 *Completed: 2026-09-06*
+
+## Self-Check: PASSED
+
+- FOUND: .planning/phases/91-planning-hygiene-archive-policy-execution/91-02-SUMMARY.md
+- FOUND: commit af6ca24 in git log
+- FOUND: commit 41ac9cb in git log
+- FOUND: .planning/milestones/quick/260906-eey-SUMMARY.md
+- FOUND: .planning/research absent (expected)

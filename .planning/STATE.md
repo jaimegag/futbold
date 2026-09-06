@@ -4,17 +4,17 @@ milestone: v4.4
 milestone_name: Stats Product Pass & Guard Right-Sizing
 current_phase: 91
 current_phase_name: Planning Hygiene — Archive Policy & Execution
-status: executing
-stopped_at: Completed 91-01-PLAN.md
-last_updated: "2026-09-06T22:57:23.561Z"
+status: verifying
+stopped_at: Completed 91-02-PLAN.md — Phase 91 execution complete, ready for verification
+last_updated: "2026-09-06T23:19:15.156Z"
 last_activity: 2026-09-06
 last_activity_desc: Phase 91 execution started
-state_head: 8192d6617ababb5bfc90736d6c6743123b6706e4
+state_head: 41ac9cb399d24dbf526f704178610b19ea6ad862
 progress:
   total_phases: 4
   completed_phases: 3
   total_plans: 15
-  completed_plans: 14
+  completed_plans: 15
   percent: 75
 ---
 
@@ -33,7 +33,7 @@ See: .planning/PROJECT.md (updated 2026-08-31 after v4.3 milestone close)
 
 Phase: 91 (Planning Hygiene — Archive Policy & Execution) — EXECUTING
 Plan: 2 of 2
-Status: Ready to execute
+Status: Phase complete — ready for verification
   (this executor's context has no browser-automation tool access; see 90-07-SUMMARY.md)
 Last activity: 2026-09-06 — Phase 91 execution started
 
@@ -138,8 +138,8 @@ promoted from PROJECT.md, and one Phase 80 residual. Same posture as v4.1 and v4
 
 ## Session Continuity
 
-Last session: 2026-09-06T22:57:22.536Z
-Stopped at: Completed 91-01-PLAN.md
+Last session: 2026-09-06T23:19:14.215Z
+Stopped at: Completed 91-02-PLAN.md — Phase 91 execution complete, ready for verification
 Resume file: None
 
 ## Operator Next Steps
@@ -212,6 +212,7 @@ Resume file: None
 | Phase 90 P06 | ~35min | 3 tasks | 2 files |
 | Phase 90 P07 | ~40min | 3 tasks | 4 files |
 | Phase 91 P01 | 20min | 2 tasks | 3 files |
+| Phase 91 P02 | 25min | 3 tasks | 11 files |
 
 ## Decisions
 
@@ -290,6 +291,8 @@ Resume file: None
 - [Phase 90]: 90-07: WR-01/IN-01/IN-02/WR-02 closed (avatarColorClass single definition, single-read nullable cells, documented 4-cell mobile cap, keyboard-reachable mobile stat card via role/tabIndex/onKeyDown never a <button> tag)
 - [Phase 90]: 90-07: Task 3's live-browser re-verification of G-90-3a/b/c/d could not be performed (no mcp__claude-in-chrome__* tool access in this executor context, confirmed by invoking the skill directly); demo environment reseeded and verified pointed at futbold_demo and left running; STAT-12/13/14 deliberately NOT marked Complete in REQUIREMENTS.md pending a human/browser-capable session completing the deferred human-check
 - [Phase 91]: 91-01: Grouped 11 loose top-level .planning/ files into one 'stays live' table row per CONTEXT.md discretion; used angle-bracket vX.Y placeholder form for versioned archive paths (F-2); included .planning/milestone.lock in the loose-files bucket since it now exists on disk
+- [Phase 91]: Human approved deletion of .planning/ui-reviews/ (21 files, 1.0 MB, untracked) verbatim as 'approve', no salvage location
+- [Phase 91]: Fixed a mid-execution commit-splitting defect (gsd_run commit --files scoped to explicit paths, leaving git rm/mv-staged deletions uncommitted) via git commit --amend --no-edit, preserving DOC-16's one-commit requirement
 
 ## Deferred Items — Acknowledged at Milestone Close
 

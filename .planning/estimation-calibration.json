@@ -20,6 +20,42 @@
     {
       "estimateTokens": 70000,
       "actualTokens": 6069
+    },
+    {
+      "estimateTokens": 60000,
+      "actualTokens": 6300
+    },
+    {
+      "estimateTokens": 55000,
+      "actualTokens": 3350
+    },
+    {
+      "estimateTokens": 90000,
+      "actualTokens": 4743
+    },
+    {
+      "estimateTokens": 50000,
+      "actualTokens": 1300
+    },
+    {
+      "estimateTokens": 60000,
+      "actualTokens": 3000
+    },
+    {
+      "estimateTokens": 56000,
+      "actualTokens": 6500
+    },
+    {
+      "estimateTokens": 50000,
+      "actualTokens": 2500
+    },
+    {
+      "estimateTokens": 48000,
+      "actualTokens": 12000
+    },
+    {
+      "estimateTokens": 40000,
+      "actualTokens": 39000
     }
   ]
 }

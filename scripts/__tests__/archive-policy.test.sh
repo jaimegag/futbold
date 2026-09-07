@@ -76,7 +76,15 @@ while IFS=$'\t' read -r type path; do
   [[ -z "${path}" ]] && continue
   needle="${path}"
   [[ "${type}" == "tree" ]] && needle="${path}/"
-  if grep -qF -- "\`${needle}\`" <<< "${SECTION}"; then
+  # A milestone-versioned entry (.planning/v4.4-MILESTONE-AUDIT.md) is classified by a
+  # PLACEHOLDER row (`.planning/<vX.Y>-MILESTONE-AUDIT.md`) — the same angle-bracket form the
+  # table already uses for <vX.Y>-phases/ and <vX.Y>-sketches/, and the form F-2 measured as the
+  # one that keeps doc-links.test.sh green. Matching only the literal path would force a new row
+  # at every milestone and red this suite the moment /gsd-audit-milestone runs for the next one:
+  # a false-positive treadmill, not an accident guard. Accept either spelling.
+  needle_generic="$(sed -E 's/v[0-9]+\.[0-9]+/<vX.Y>/g' <<< "${needle}")"
+  if grep -qF -- "\`${needle}\`" <<< "${SECTION}" \
+     || grep -qF -- "\`${needle_generic}\`" <<< "${SECTION}"; then
     :
   else
     echo "  FAIL: tracked entry not classified in CLAUDE.md's table: ${needle}"

@@ -178,6 +178,27 @@ than 40 extracted paths fails, so a broken extractor cannot pass green.
 **6 assertions.**
 Run: `bash scripts/__tests__/doc-links.test.sh`
 
+### `archive-policy.test.sh`
+
+Behavioral checks for CLAUDE.md's `## Planning Directory Archive Policy` section (DOC-14)
+and for whether that policy has actually been executed against the current `.planning/`
+backlog (DOC-15). Does not duplicate `doc-links.test.sh`'s dead-path-citation territory
+(DOC-16).
+
+The closed-enumeration check derives top-level `.planning/` entries from `git ls-tree HEAD`
+— tracked state only, never `ls` — and asserts every one is classified in the section's
+table; an untracked runtime file (`.planning/milestone.lock`, `.gsd/`) was never meant to
+get a row and is deliberately excluded by using `ls-tree` over `ls`. Execution checks: no
+quick task with a written SUMMARY remains under `.planning/quick/` (a PLAN-only, in-flight
+task legitimately does), and no file under `.planning/research/` is byte-identical to a
+`.planning/milestones/v*-RESEARCH-*.md` counterpart (a fresh research pass after the next
+`/gsd-new-milestone` legitimately repopulates the directory, so absence is never asserted).
+`.planning/ui-reviews/` is deliberately not covered — it is gitignored, so an absence
+assertion would pass vacuously in every clean checkout and red on every legitimate
+`/gsd-ui-review` rerun; no non-vacuous formulation was found.
+**11 assertions.**
+Run: `bash scripts/__tests__/archive-policy.test.sh`
+
 ### `failsafe-binding.test.sh`
 
 Static enforcement that the Maven Failsafe binding making the seven Testcontainers
@@ -466,6 +487,7 @@ For the rest, briefly, why each needs nothing:
 Each suite runs standalone with no arguments:
 
 ```bash
+bash scripts/__tests__/archive-policy.test.sh
 bash scripts/__tests__/ci-classify-backend-failure.test.sh
 bash scripts/__tests__/ci-verify-backend-origin.test.sh
 bash scripts/__tests__/ci-wiring.test.sh

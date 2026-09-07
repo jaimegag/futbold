@@ -48,8 +48,8 @@ set -euo pipefail
 #     `frontend/public/logo.jpeg` cites something that CANNOT exist in a clean checkout by
 #     design (both carry explicit .gitignore rules). Detected with `git check-ignore`, so the
 #     rule maintains itself as .gitignore evolves rather than drifting against a hand-list.
-#   * ALLOW_ABSENT — paths git cannot represent. See that array below; it holds exactly one
-#     entry and every addition needs a written reason.
+#   * ALLOW_ABSENT — paths git cannot represent. See that array below; it is deliberately
+#     tiny and every addition needs a written reason.
 #
 # All three of these were found the honest way: the first CI run of this suite failed on a
 # clean runner with 3 dead paths that all resolve locally (2026-08-23, run 32641988572). A
@@ -79,9 +79,10 @@ readonly EXCLUDED_HISTORICAL=(
   ".planning/RETROSPECTIVE.md"
 )
 
-# Non-vacuity floor. The scan currently finds 71 concrete paths; a floor of 40 catches an
-# extractor that silently stops matching (bad regex, changed quoting, moved scan set) while
-# leaving room for docs to shrink. A green run that checked ZERO paths is the exact failure
+# Non-vacuity floor. The scan finds ~88 concrete paths today — the figure drifts with the docs
+# and the suite prints it on every run, so read that line rather than trusting this one. A floor
+# of 40 catches an extractor that silently stops matching (bad regex, changed quoting, moved
+# scan set) while leaving room for docs to shrink. A green run that checked ZERO paths is the exact failure
 # mode this suite exists to prevent — same discipline as ci-wiring.test.sh's SUITE_COUNT>=1.
 readonly MIN_EXPECTED_PATHS=40
 

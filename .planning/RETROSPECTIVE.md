@@ -4,6 +4,119 @@ Living retrospective — one section per milestone, cross-milestone trends at bo
 
 ---
 
+## Milestone: v4.4 — Stats Product Pass & Guard Right-Sizing
+
+**Shipped:** 2026-09-07
+**Phases:** 4 (88–91) | **Plans:** 15 | **Tasks:** 40
+**Timeline:** 2026-09-01 → 2026-09-07 (7 days, 137 commits, 123 files, +21,556 / −1,960)
+
+### What Was Built
+
+Two halves that barely touched each other. The **product half** gave `/stats` a real design pass:
+per-player position minutes now read as a heat matrix or a pitch diagram behind a view toggle,
+encoding percentage of that player's *own* minutes coloured to that player's *own* row maximum,
+with a `%` / `% + min` value toggle and a static defense→offense column order that never
+reshuffles between tabs. Top Performers went from a bare three-column `<table>` to a row of
+weighted stat cards with ties stacked as avatar rows. All three stats tables took the app-wide
+roster treatment — `AggregateStatsTable` through `BrandTable` plus an `md:hidden` stack, the other
+two through the app-light chrome tokens directly. The position vocabulary swapped `LWB`/`RWB` for
+`LW`/`RW` (V14).
+
+The **debt half** made the guard suite portable and right-sized. `require_parser()` decides `yq`
+usability by capability probe rather than a version-banner substring, so a `brew upgrade` can no
+longer red both deploy workflows before a single assertion runs. The bypass corpus now asserts the
+*exact* offender set each id must produce — which is what let 48 ids reduce to 26, one per
+distinct rule signature, as a measurement rather than an argument. `scripts/__tests__/` is bounded
+per-suite against what each file guards instead of by one global number. And `.planning/` got a
+closed archive-policy classification table, executed against the backlog.
+
+### What Worked
+
+- **Sketch-gating a requirement that was deliberately outcome-shaped.** STAT-11 named no form.
+  Four throwaway sketches were judged against real data before a line of production code, and the
+  comparison *falsified the requirement's own premise* — the original report called per-row opacity
+  scaling "the defect" and demanded cross-player comparability. Sketching showed per-row was right.
+  The criterion was amended with the rationale recorded in a REQUIREMENTS footnote rather than
+  quietly reinterpreted at implementation time. An outcome-shaped requirement is what made that
+  correction cheap instead of a re-plan.
+- **Structural sequencing beat a written warning.** TEST-16 (the per-id assertion) had to land
+  strictly before TEST-17 (retiring ids), because retiring first to buy line-count headroom is
+  precisely the failure mode. That was enforced by `depends_on: [89-01]` across waves, not by a
+  note in the plan. It held.
+- **The calibration rules bound, and this is the milestone that tested them.** v4.3 wrote them and
+  explicitly deferred the question of whether they'd change behaviour. Phase 89 *removed*
+  assertions and lines, added no checker-for-the-checker, and demoted a drafted negative-control
+  test to a one-off manual check recorded in VERIFICATION.md — exactly what rule 5 asks for.
+- **Fixing the metric's shape rather than its value.** The retired `scripts/__tests__/` line
+  ceiling was replaced with per-suite proportionality and **no number**, on the reasoning that any
+  ratio loose enough for the small suite exempts on day one the file most needing discipline. That
+  is a rarer move than raising or lowering a threshold.
+- **Cheap close, second milestone running.** `verified_closeout` with 0 newly acknowledged items.
+  The v4.2 inherited-artifact debt stayed one-time, as v4.3 predicted.
+
+### What Was Inefficient
+
+- **Phase 90 needed as many gap-closure plans as planned ones — 4 and 4.** Every gap came from
+  phone-width UAT in a real browser: pitch bubbles hardcoded red instead of position-grouped,
+  matrix columns reshuffling by magnitude, an unreadable `% + min` line, and a WCAG contrast
+  failure. None were reachable from jsdom, so no amount of unit testing would have caught them
+  earlier. The lesson is scheduling, not method: for a visual phase, the browser pass belongs
+  *inside* the plan sequence, not after it.
+- **Three wrong contrast measurements before the right one.** The first estimated the label colour
+  instead of resolving it; the second resolved it through a probe returning a raw `oklch(...)`
+  string, whose parser read the hue `264.695` as a blue channel and reported 3.17 — a number that,
+  taken at face value, would have sent the work chasing a second fix for a problem already solved.
+  Recorded in `90-08-SUMMARY.md` so the method is not repeated.
+- **Phase 91 shipped a defect in exactly its own subject.** The phase writing the archive policy
+  shipped a `doc-links.test.sh` citation reading 6/0 in the working tree and 5/1 in a clean
+  checkout, past both an executor verify step and a code review. `git rm` leaves the emptied
+  directory on local disk; a fresh clone has nothing there. That suite gates `deploy` in both
+  workflows, so the local-only green would have blocked both deploys on push.
+- **An executor without browser-tool access still ran a plan whose criterion needed a browser.**
+  90-04 got as far as reseeding `futbold_demo` and standing up a demo-datasource backend, then
+  deferred the actual capture to phase-end UAT. The work was not wasted, but the plan was
+  mis-assigned.
+
+### Patterns Established
+
+- **Probe a tool's capability, never its version banner.** A version string is something the tool
+  is free to change; the constructs whose failure mode is a silent wrong answer are what actually
+  matter. Applies to any preflight gate over a third-party binary.
+- **Assert the exact expected outcome per corpus entry, never "at least one."** Under `>= 1` an
+  entry passes by tripping the wrong rule while the rule it targets has a hole. The exact-set
+  assertion is also what *funds* a reduction — it turns "these look redundant" into a measurement.
+- **Verify an archival or doc-link gate in a throwaway `git worktree add --detach`, never the
+  working tree.** Now step 4 of CLAUDE.md's close procedure, and followed by this close.
+- **Make a policy table *closed* — every entry gets a row, including "stays live."** An unwritten
+  verdict is the silent default that left `.planning/research/` stale for four milestones. The
+  table carries a rule requiring a row for any new top-level entry.
+- **Criteria state outcomes; plans choose mechanisms.** STAT-13 named card-stacks below `md` for
+  all three tables — a mechanism two of them cannot use meaningfully. Restated in-phase against
+  the same outcome, with the rationale footnoted.
+
+### Key Lessons
+
+1. **A working-tree run is not evidence for anything that reasons about a clean checkout.** This
+   is the milestone's most expensive single lesson and it got past two independent gates.
+2. **Sketching can falsify the requirement, not just choose its form.** Budget for that outcome —
+   it is a feature of sketch-gating, not a failure of scoping.
+3. **When a metric gets gamed, check whether its *shape* is the defect before tuning its value.**
+   Both the retired line ceiling and the `offenders >= 1` assertion failed this way: each was a
+   correct-looking number or predicate that could not distinguish the case it existed to catch.
+4. **For visual work, the browser pass is part of the plan sequence, not a phase-end gate.** Phase
+   90's four gap-closure plans are the cost of learning that the other way round.
+
+### Cost Observations
+
+- Model mix: predominantly opus for planning/discussion and verification, sonnet for execution.
+- 137 commits over 7 days across 4 phases — roughly 9 commits per plan, consistent with v4.3's
+  atomic-commit discipline.
+- Notable: Phase 88 was 2 plans and the cheapest item in the milestone, sequenced first on purpose
+  because it protected the guard suite Phase 89 then edited. That ordering cost nothing and
+  removed a whole class of mid-milestone breakage.
+
+---
+
 ## Milestone: v4.3 — Test Gate Integrity & Debt Paydown
 
 **Shipped:** 2026-08-31
@@ -1215,17 +1328,17 @@ Position vocabulary expanded to 14 codes and centralized to one source per side 
 > **Note:** this table lapsed after v2.5 — v2.6 through v3.6 were not recorded. v4.0 is appended
 > below; the gap is left visible rather than back-filled from memory.
 
-| Metric | v0.1 | v1.0 | v1.1 | v1.2 | v1.3 | v1.4 | v1.5 | v1.6 | v2.0 | v2.1 | v2.5 | … | v4.0 | v4.1 | v4.2 | v4.3 |
-|--------|------|------|------|------|------|------|------|------|------|------|------|---|------|------|------|------|
-| UAT pass rate (first run) | 8/12 (67%) | n/a | 1 bug caught (LazyInit) | 1 bug caught (LazyInit on new controller) | 2/4 tests had bugs (inverted isHome, missing column header rename) | 3/4 passed; 1 gap (free-text Input bypassing capacity) | Audit caught integration gap (inline type drift) missed by phase verifier | Login fix needed (bcrypt double-encode); trading card 5 post-UAT fix commits | No UAT — infra milestone; production verification via GHA logs | 2/3 passed; layout preference (score/status order) caught + fixed inline | Infra milestone; verification via browser session at custom domains + GHA workflow run | … | 5 phases all UAT-passed; issues fixed inline (P70 1, P71 2, P72 4 change-requests) — no gap-closure phase | 3 phases all UAT-passed first run (8/8, 12/12, 6/6), 0 issues — but Phase 76 shipped with no VERIFICATION.md, caught at milestone audit | 6 phases UAT-passed (16/16, 21/21, 4/4, 1/1); 0 issues. Close also resolved 13 *inherited* artifacts from v0.1–v2.7, newly visible after gsd-core 1.11.0 widened audit-open | 3 phases UAT-passed (85, 86, 87); 84 had no human-verification items. Phase 87's single UAT item discharged 2026-08-31. But code review caught a **shipped-broken** UX-11 fix (CR-01) that UAT and a green test had both let through |
-| Gap closure plans needed | 3 | 0 | 0 | 0 | 1 (plan 10-02) | 2 (13-03 DB constraint, 13-04 Select dropdown) | 1 (phase 17 — MatchEventTable guest save fix) | 0 | 0 | 0 | 0 | … | 0 | 0 (one verifier pass, no closure phase) | 0 | 0 formally — but Phase 84 ran **four adversarial gap-closure rounds** (17 plans for 3 requirements), which is the same cost under a different name. The calibration rules exist to stop this recurring |
-| Avg plan duration | ~5 min | ~8 min | ~7 min | ~8 min | ~3 min | ~4 min | ~5 min | ~13 min | ~20 min | ~10 min | ~25 min | … | ~20 min | ~20 min | ~15 min | ~12 min |
-| Phases | 1 | 3 | 1 | 3 | 3 | 2 | 4 | 3 | 3 | 3 | 4 | … | 5 | 3 | 6 | 4 |
-| Plans | 6 | 20 | 5 | 7 | 4 | 6 | 6 | 6 | 6 | 5 | 8 | … | 18 | 13 | 18 | 28 |
-| Files changed | 78 | 113 | 40 | 73 | 9 | ~15 | 30 | 59 | 66 | 37 | 86 | … | 159 | 189 (36 excl. .planning/) | 145 (~30 excl. .planning/) | 143 (35 excl. .planning/) |
+| Metric | v0.1 | v1.0 | v1.1 | v1.2 | v1.3 | v1.4 | v1.5 | v1.6 | v2.0 | v2.1 | v2.5 | … | v4.0 | v4.1 | v4.2 | v4.3 | v4.4 |
+|--------|------|------|------|------|------|------|------|------|------|------|------|---|------|------|------|------|------|
+| UAT pass rate (first run) | 8/12 (67%) | n/a | 1 bug caught (LazyInit) | 1 bug caught (LazyInit on new controller) | 2/4 tests had bugs (inverted isHome, missing column header rename) | 3/4 passed; 1 gap (free-text Input bypassing capacity) | Audit caught integration gap (inline type drift) missed by phase verifier | Login fix needed (bcrypt double-encode); trading card 5 post-UAT fix commits | No UAT — infra milestone; production verification via GHA logs | 2/3 passed; layout preference (score/status order) caught + fixed inline | Infra milestone; verification via browser session at custom domains + GHA workflow run | … | 5 phases all UAT-passed; issues fixed inline (P70 1, P71 2, P72 4 change-requests) — no gap-closure phase | 3 phases all UAT-passed first run (8/8, 12/12, 6/6), 0 issues — but Phase 76 shipped with no VERIFICATION.md, caught at milestone audit | 6 phases UAT-passed (16/16, 21/21, 4/4, 1/1); 0 issues. Close also resolved 13 *inherited* artifacts from v0.1–v2.7, newly visible after gsd-core 1.11.0 widened audit-open | 3 phases UAT-passed (85, 86, 87); 84 had no human-verification items. Phase 87's single UAT item discharged 2026-08-31. But code review caught a **shipped-broken** UX-11 fix (CR-01) that UAT and a green test had both let through | 4 phases UAT-passed. Phase 90's phone-width UAT found **4 real gaps** no jsdom test could reach (hardcoded dot colour, magnitude-ordered columns, unreadable minutes line, a 3.90:1 WCAG failure on the *largest* dots) — the first milestone where UAT earned its keep on visual defects rather than confirming a green suite |
+| Gap closure plans needed | 3 | 0 | 0 | 0 | 1 (plan 10-02) | 2 (13-03 DB constraint, 13-04 Select dropdown) | 1 (phase 17 — MatchEventTable guest save fix) | 0 | 0 | 0 | 0 | … | 0 | 0 (one verifier pass, no closure phase) | 0 | 0 formally — but Phase 84 ran **four adversarial gap-closure rounds** (17 plans for 3 requirements), which is the same cost under a different name. The calibration rules exist to stop this recurring | **4** — all in Phase 90, matching its 4 planned plans 1:1, every one from browser UAT. Zero in the three non-visual phases |
+| Avg plan duration | ~5 min | ~8 min | ~7 min | ~8 min | ~3 min | ~4 min | ~5 min | ~13 min | ~20 min | ~10 min | ~25 min | … | ~20 min | ~20 min | ~15 min | ~12 min | ~15 min |
+| Phases | 1 | 3 | 1 | 3 | 3 | 2 | 4 | 3 | 3 | 3 | 4 | … | 5 | 3 | 6 | 4 | 4 |
+| Plans | 6 | 20 | 5 | 7 | 4 | 6 | 6 | 6 | 6 | 5 | 8 | … | 18 | 13 | 18 | 28 | 15 |
+| Files changed | 78 | 113 | 40 | 73 | 9 | ~15 | 30 | 59 | 66 | 37 | 86 | … | 159 | 189 (36 excl. .planning/) | 145 (~30 excl. .planning/) | 143 (35 excl. .planning/) | 123 |
 
-| Nyquist coverage | — | — | — | — | — | — | — | — | — | — | — | … | 5/5 (2 filled retroactively) | 1/3 (P76, P77 have no VALIDATION.md) | 1/6 compliant, 1 deliberate partial, 4 no VALIDATION.md | 0/4 compliant, 1 deliberate partial (86), 3 no VALIDATION.md |
-| Milestone audit | — | — | — | — | — | — | — | — | — | — | — | … | passed 17/17 | passed 14/14 (after closing one artifact gap) | passed 14/14, integration 14/14, flows 4/4 | passed 12/12, integration 6/6, flows 3/3, 0 orphans |
+| Nyquist coverage | — | — | — | — | — | — | — | — | — | — | — | … | 5/5 (2 filled retroactively) | 1/3 (P76, P77 have no VALIDATION.md) | 1/6 compliant, 1 deliberate partial, 4 no VALIDATION.md | 0/4 compliant, 1 deliberate partial (86), 3 no VALIDATION.md | **4/4 have a VALIDATION.md** — first time. 0/4 `nyquist_compliant`, but 3 are deliberate and decision-backed under the calibration rules; 90's was reconstructed from artifacts, 91's added post-audit |
+| Milestone audit | — | — | — | — | — | — | — | — | — | — | — | … | passed 17/17 | passed 14/14 (after closing one artifact gap) | passed 14/14, integration 14/14, flows 4/4 | passed 12/12, integration 6/6, flows 3/3, 0 orphans | passed 12/12, 4/4 phases, integration clean, 0 broken flows, 0 orphans |
 
 **Trend worth naming:** Nyquist coverage has now degraded **four** milestones running (v4.0: 3/5 at
 audit time, filled retroactively; v4.1: 1/3, not filled; v4.2: 1/6 compliant; v4.3: **0/4
@@ -1256,3 +1369,32 @@ non-vacuity floor commented as "the one number that should only go up" ratchets,
 spellings are never retired once the technique they enumerated is replaced by a closed property.
 v4.3 wrote the calibration rules that name this; whether they bind is a v4.4 observation, not a
 v4.3 claim.
+
+**v4.4 verdict on that third trend: the rules bind — partially, and the honest reading matters.**
+Phase 89 *removed* corpus ids and assertions rather than adding them, demoted a drafted
+negative-control test to a one-off manual check (rule 5), and replaced the global ceiling with
+per-suite proportionality. `scripts/__tests__/` is now **5,873 lines** against a 4,451-line backend
+(re-derived at close), down from 6,027 — the first milestone in this project's history where guard
+mass *shrank*. But `failsafe-binding.test.sh` is 2,136 lines and still ~36% of the suite total:
+TEST-18 changed how its size is *judged*, not the size. That was the correct order — a metric whose
+shape is wrong should be fixed before anyone pays it down — and it is also why "right-sizing"
+overstates what shipped. The recorded paydown direction is the corpus machinery, never the verdict
+functions.
+
+**v4.4 verdict on the Nyquist trend: the artifact gap closed, the underlying question did not.**
+All four phases have a `VALIDATION.md` — the first time in five milestones — which ends a
+four-milestone slide. But 0/4 read `nyquist_compliant: true`: three record `false` *deliberately*,
+as a direct consequence of calibration rules that bound guard growth, and 90's file was
+reconstructed from artifacts after the fact rather than written during the phase. So the
+per-phase reconciliation habit did improve, while the diagnosis from v4.3 stands unchanged:
+nothing forces reconciliation at phase end, `audit-open` still has no validation category, and 91's
+file only landed because the *milestone audit* flagged its absence. Documented rules have now
+failed to fix this five milestones running; the fix has to run per-phase.
+
+**New trend, first observable in v4.4 — a phase can ship a defect in exactly its own subject.**
+Phase 91 wrote the archive policy *and* shipped a doc-link citation that was green in the working
+tree and red in a clean checkout. Phase 87 (v4.3) prohibited the working `truncate` fix in its own
+plan and shipped the broken one. Both passed a code review. The common shape is reasoning from a
+model of the mechanism instead of measuring it — a tag name instead of computed `display`, a local
+`ls` instead of a fresh clone — and being *the phase about that mechanism* is no protection at all.
+Worth watching whether a third instance appears.

@@ -200,7 +200,7 @@ unmentioned.
 ### Close procedure — run these steps, in this order
 
 1. **Extend `ALLOW_ABSENT` in `scripts/__tests__/doc-links.test.sh`, or repoint the citation, FIRST — before any move or delete.** This is the general rule, and it is the one thing that would have prevented the v4.2 close's 11 broken references across 8 files: the moving/deleting commit is then green with no transient red, instead of citations dangling until a follow-up fix.
-2. Move or delete each entry per the table above: `git mv` for an `archive` verdict, into the destination named in that row; `git rm -r` for a tracked `delete` verdict; plain `rm -rf` for a `delete` verdict that is entirely gitignored (nothing tracked to `git rm`).
+2. Move or delete each entry per the table above: `git mv` for an `archive` verdict, into the destination named in that row; `git rm -r` for a tracked `delete` verdict; plain `rm -rf` for a `delete` verdict that is entirely gitignored (nothing tracked to `git rm`). (`.planning/quick/` will typically already be empty at this point, per its row above — that is expected, not a gap: it archives continuously, not at close.)
 3. Repoint any other live citation of a path that just moved or was deleted (for example, `.planning/STATE.md`'s `### Quick Tasks Completed` table — see the divergence noted below) in the same commit as the move.
 4. Run `bash scripts/__tests__/doc-links.test.sh` locally and confirm it prints "Results: N passed, 0 failed" before committing anything.
 5. Commit the move/delete and its citation repoints together — never split a move from the repoint of its own citations across two commits.

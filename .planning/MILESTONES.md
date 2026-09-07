@@ -1,5 +1,92 @@
 # Milestones
 
+## v4.4 Stats Product Pass & Guard Right-Sizing (Shipped: 2026-09-07)
+
+**Phases completed:** 4 phases (88–91), 15 plans, 40 tasks
+
+**Goal:** Give the Stats page a real product treatment — starting with rethinking how position
+minutes are shown — and right-size the guard suite so a `brew upgrade` cannot take down both
+deploys.
+
+**Stats:** 137 commits over 7 days (2026-09-01 → 2026-09-07), 123 files changed,
++21,556 / −1,960. Git range `e8c9643..a0f1a2a`.
+
+**Requirements:** 12/12 satisfied — TEST-15..19, STAT-11..14, DOC-14..16. Milestone audit
+**passed**: 12/12 requirements cross-referenced across three sources, 4/4 phases verified with
+`behavior_unverified: 0` and `overrides_applied: 0`, integration clean, no broken flows, 0 orphans.
+
+**Closeout:** `verified_closeout`. Known verification overrides: 0 newly acknowledged, 3 carried
+forward from a prior close (see STATE.md Deferred Items).
+
+**Nyquist:** 4/4 phases carry a `VALIDATION.md` — the first milestone where that is true. Three
+(88, 89, 90) record `nyquist_compliant: false` **deliberately and decision-backed**, as a
+consequence of the calibration rules that bound guard growth and were Phase 89's entire subject;
+reporting them as coverage failures would invert the milestone's intent. Phase 90's was
+reconstructed from artifacts (7 PLAN/SUMMARY pairs + VERIFICATION.md) after the fact rather than
+written during the phase. Phase 91's was added post-audit (`7455b96`, `a0f1a2a`), closing the one
+real gap the audit found.
+
+
+**Key accomplishments:**
+
+- `require_parser()` now accepts any mikefarah `yq` that answers three pinned capability probes correctly instead of hard-pinning `version v4.`, proven green under a real mktemp-shimmed v5.0.0 banner and still fail-closed on absence and on a wrong-flavour tool.
+- Every live doc claim that 88-01's capability-probe widening falsified — two CLAUDE.md sections, five README.md mentions, both CI workflow comments (matched pair), a STATE.md carried-forward gap, and a pending todo's sequencing section — now describes the parser by capability instead of a pinned `yq` v4 major, with all three affected guard suites still green.
+- AggregateStatsTable rewritten to render through BrandTable (maroon header, SortableHeader) at md+ with a `data-testid="stats-cards"` mobile card stack below md, closing the phase's tracer slice.
+- TopPerformersTable rewritten from an unstyled three-column `<table>` into a row of stat cards (44px `tabular-nums` figure per category) with tied players stacked as individual avatar rows and a rendered empty state.
+- PositionBreakdownTable now renders a heat matrix (restyled onto app-light chrome) or a per-player pitch diagram, switched by a segmented control, with a second `%`/`% + min` value toggle — both views on the same unchanged per-row colour scale.
+- Reseeded `futbold_demo` and proved a demo-datasource backend + frontend running (STAT-14 setup); restated ROADMAP criterion 4 and REQUIREMENTS.md STAT-13 to the property Phases 90-01/02/03 actually built (STAT-13 documentation half, D-08) — live phone-width screenshot capture is deferred to phase-end UAT because this executor's context has no browser-automation tool access.
+- Retired the LWB/RWB wing-back position codes and replaced them with LW/RW winger codes across every layer — Flyway migration, backend enum, both drift guards, frontend type union, badge grouping, and pitch coordinates — while also closing review finding CR-01 in the demo seed.
+- Closed the three remaining UAT findings on the Actual Positions section: the matrix header now renders in a fixed defense-to-offense order (D-13) instead of reshuffling by minutes, pitch-view dots are coloured by position group through the roster's own map (G-90-3b), and the `% + min` minutes line inherits the percentage figure's colour instead of a muted tone (G-90-3c).
+- Static pitch bubble colour (D-15), closing UAT test 6 / gap G-90-3e.
+- New `## Planning Directory Archive Policy` section in CLAUDE.md (closed classification table + numbered close procedure) plus two proven-load-bearing `ALLOW_ABSENT` entries and the tracked `.planning/milestones/quick/` archive destination — all landed in one green commit, no directory moved.
+- Archived 5 completed quick-task files to `.planning/milestones/quick/`, deleted the stale `.planning/research/` copy and the 21-file `.planning/ui-reviews/` directory (human-approved), and repointed STATE.md's three Quick Tasks links — all landing in one commit with `doc-links.test.sh` green (6 passed, 0 failed) against the real clean-checkout state.
+
+### Known Gaps
+
+None blocking. Recorded debt, carried into scoping:
+
+- **`failsafe-binding.test.sh` remains the one plainly disproportionate suite.** TEST-18 replaced
+  the global line ceiling with per-suite proportionality rather than shrinking the file — the
+  correct order, but not paydown. Roughly half the suite is a test *of* the guard (mutation
+  appliers, fixture helpers, corpus drivers) rather than the verdict logic deciding pass/fail.
+  Recorded paydown direction: the corpus machinery, never the verdict functions.
+- **All four phases' `REVIEW.md` frontmatter reads `status: issues_found` with non-zero counts**
+  though every finding was fixed and committed (each traced to its fix commit in the audit).
+  `--fix` does not reconcile the review file it acted on, so an auditor reading frontmatter alone
+  would conclude the milestone shipped with one critical and five warnings open. A gsd-core
+  behaviour, not a repo defect.
+- **Nyquist traceability for phases 79, 81, 82, 84, 85, 87** — real automated coverage, no
+  `VALIDATION.md`; 86 is a deliberate partial. Out of scope in v4.3 and v4.4 for the same reason:
+  the missing artifact is traceability, not protection.
+- **Documentation drift from Phase 87's CR-01** — the archived `87-01-PLAN.md` still describes the
+  superseded pre-CR-01 badge mechanism. Recorded rather than silently rewritten; a shipped plan is
+  a historical record.
+- **gsd-core defect 2** (`milestone_name` read path) — reconfirmed on 1.12.0, standing monitor
+  only per the 2026-08-22 operator decision. The 1.12.0 stale-hooks false positive is locally
+  patched with a one-liner that does not survive an upgrade.
+
+### Process Outcomes
+
+- **Phase 90 needed 4 gap-closure plans on top of its 4 planned ones**, every gap found by
+  phone-width UAT in a real browser and none reachable from jsdom — including a WCAG contrast
+  failure (3.90:1 against a 4.5:1 bar) on the *largest* dots, a player's primary position. Two
+  wrong measurements preceded the right one; both are recorded in `90-08-SUMMARY.md` so the method
+  is not repeated.
+- **Phase 91's own subject bit it.** The phase writing the archive policy shipped a
+  `doc-links.test.sh` citation reading 6/0 in the working tree and 5/1 in a clean checkout — past
+  an executor verify *and* a code review — because `git rm` leaves the emptied directory on local
+  disk. That suite gates `deploy` in both workflows. The close procedure now mandates a throwaway
+  `git worktree add --detach` run, and this close followed it.
+- **This close archived `.planning/sketches/` for the first time**, exercising the classification
+  table Phase 91 wrote. Sketches 001–009 went to `.planning/milestones/v4.4-sketches/`; the version
+  prefix records *when* the directory was archived, not which milestone each sketch belongs to
+  (001–005 are v4.0-era card work). `MANIFEST.md` is the provenance of record.
+- **Two v4.3 ⚠️ Revisit decisions closed inside v4.4** — the bypass corpus's `offenders >= 1`
+  driver and its 48-vs-26 over-enumeration. Phase 88's residuals (R-88-01, the line-ceiling
+  exceedance) were handed forward and closed in Phase 89. Nothing from that chain carries into v4.5.
+
+---
+
 ## v4.3 Test Gate Integrity & Debt Paydown (Shipped: 2026-08-31)
 
 **Phases completed:** 4 phases (84–87), 28 plans, 77 tasks

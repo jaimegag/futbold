@@ -89,17 +89,20 @@ readonly MIN_EXPECTED_PATHS=40
 # Paths that legitimately cite something git cannot supply in a clean checkout, and that
 # `git check-ignore` does not catch. Keep this list tiny and justify every entry.
 #
-#   All four entries: the citation is correct; the path is absent only between one event and
+#   All five entries: the citation is correct; the path is absent only between one event and
 #     the next event that recreates it. .planning/phases/ is emptied by archival (git cannot
 #     track an empty dir); .planning/REQUIREMENTS.md is `git rm`'d at close by design;
 #     .planning/quick/ is emptied by archival and recreated by the next /gsd-quick;
 #     .planning/research/ is deleted as a stale duplicate and recreated by the next
-#     /gsd-new-milestone research pass. Deleting any of these citations reds both deploys.
+#     /gsd-new-milestone research pass; .planning/sketches/ is emptied by archival at close
+#     (once /gsd-sketch --wrap-up has extracted its findings) and recreated by the next
+#     /gsd-sketch. Deleting any of these citations reds both deploys.
 readonly ALLOW_ABSENT=(
   ".planning/phases/"
   ".planning/REQUIREMENTS.md"
   ".planning/quick/"
   ".planning/research/"
+  ".planning/sketches/"
 )
 
 echo "=== doc-links.test.sh ==="

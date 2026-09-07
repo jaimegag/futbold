@@ -2,44 +2,59 @@
 gsd_state_version: 1.0
 milestone: v4.4
 milestone_name: Stats Product Pass & Guard Right-Sizing
-current_phase: 91
-status: completed
+status: Awaiting next milestone
 stopped_at: Phase 91 complete — all phases complete
-last_updated: "2026-09-07T04:45:24.700Z"
+last_updated: "2026-09-07T05:36:32.345Z"
 last_activity: 2026-09-07
-state_head: db33528f40533e36055972b9bba05655a99fbb95
+last_activity_desc: Milestone v4.4 completed and archived
+state_head: a0f1a2ab796be6b05a469b90a3f48092ca815525
 progress:
   total_phases: 4
   completed_phases: 4
   total_plans: 15
   completed_plans: 15
   percent: 100
+current_phase: 91
 ---
 
 # Project State: Futbold
 
 ## Project Reference
 
-See: .planning/PROJECT.md (updated 2026-08-31 after v4.3 milestone close)
+See: .planning/PROJECT.md (updated 2026-09-07 after v4.4 milestone close)
 
 **Core value:** A manager can run their entire team — roster to results — in one place, with stats flowing in automatically from SubTime CSV exports and available to players without extra work.
-**Current focus:** Phase 91 — Planning Hygiene — Archive Policy & Execution
+**Current focus:** No active milestone — v4.4 shipped 2026-09-07. Next phase number is **92**; start with `/gsd-new-milestone`.
 
 ---
 
 ## Current Position
 
-Phase: 91
-Plan: Not started
-Status: All phases complete
-  (this executor's context has no browser-automation tool access; see 90-07-SUMMARY.md)
-Last activity: 2026-09-07
+Phase: Milestone v4.4 complete
+Plan: —
+Status: Awaiting next milestone
+Last activity: 2026-09-07 — Milestone v4.4 completed and archived
 
-## Milestone History — v4.3 (closed 2026-08-31)
+## Milestone History — v4.4 (closed 2026-09-07)
 
-Full record: `.planning/milestones/v4.3-ROADMAP.md`, `v4.3-REQUIREMENTS.md`,
-`v4.3-MILESTONE-AUDIT.md`, and the per-phase directories under `v4.3-phases/`.
-MILESTONES.md carries the shipped summary, known gaps, and process outcomes.
+Full record: `.planning/milestones/v4.4-ROADMAP.md`, `v4.4-REQUIREMENTS.md`,
+`v4.4-MILESTONE-AUDIT.md`, the per-phase directories under `v4.4-phases/`, and the sketches under
+`v4.4-sketches/`. MILESTONES.md carries the shipped summary, known gaps, and process outcomes.
+
+4 phases (88–91), 15 plans, 40 tasks, 12/12 requirements. Closeout `verified_closeout`:
+0 newly acknowledged, 3 carried forward from the v4.3 close. Milestone audit **passed** — 4/4
+phases verified, integration clean, 0 broken flows. First milestone where all four phases carry a
+`VALIDATION.md`, though three record `nyquist_compliant: false` deliberately under the calibration
+rules. v4.4 ran without its own research pass, like v4.1–v4.3; scope was the operator's
+"everything except the SEEDs" — the stats work v4.3 held back, widened into a product pass, plus
+the four debt items carried out of the v4.3 close.
+
+**This close archived `.planning/sketches/` for the first time**, executing the classification
+table Phase 91 wrote. Sketches 001–009 → `.planning/milestones/v4.4-sketches/`; the version prefix
+records when the directory was archived, not each sketch's own milestone.
+
+<details>
+<summary>v4.3 (closed 2026-08-31)</summary>
 
 4 phases (84–87), 28 plans, 77 tasks, 12/12 mapped requirements (+2 satisfied before start).
 Closeout `override_closeout`: 3 items acknowledged, 2 carried forward from the v4.2 close.
@@ -47,24 +62,36 @@ v4.3 ran **without its own research pass** (`research_enabled: false`) — an in
 milestone with no new domain. Scope came from `.planning/todos/pending/`, three deferred candidates
 promoted from PROJECT.md, and one Phase 80 residual. Same posture as v4.1 and v4.2.
 
+</details>
+
 ## Open Gaps Carried Forward
 
-- **Two pending todos, both `do_at: v4.4`** (acknowledged at close, see the disclosure table below):
-  the `scripts/__tests__` line cap being the wrong control, and archiving all finished artifacts
-  under `milestones/`. Both carry explicit sequencing constraints — read them before acting.
+- **`.planning/todos/pending/` holds one todo**, the gsd-core monitor
+  (`2026-08-03-gsd-core-audit-open-count-cap-and-milestone-name.md`, `resolves_phase: null`). Both
+  v4.4-targeted todos — the `scripts/__tests__` line cap and archiving finished artifacts under
+  `milestones/` — were closed by Phases 89 and 91 respectively.
+- **`failsafe-binding.test.sh` is still the one plainly disproportionate suite.** TEST-18 replaced
+  the global ceiling with per-suite proportionality rather than shrinking the file. Paydown
+  direction is the corpus machinery (mutation appliers, fixture helpers, corpus drivers), never the
+  verdict functions — those *are* the guard.
+- **All four v4.4 `REVIEW.md` files read `status: issues_found`** though every finding was fixed and
+  committed. `--fix` does not reconcile the review file it acted on, so frontmatter alone misreports
+  the milestone. gsd-core behaviour; monitor.
 - **Documentation drift from Phase 87's CR-01** — the archived `87-01-PLAN.md` and the archived
   ROADMAP's Wave-1 line still describe the superseded pre-CR-01 badge mechanism. Recorded, not
   silently rewritten; the shipped code and test use the opposite polarity.
 - **Nyquist traceability:** phases 79, 81, 82, 84, 85 and 87 have real automated coverage but no
   `VALIDATION.md`; 86 is a deliberate partial. Not worth a phase — revisit only if a future Nyquist
-  audit demands it.
-- **gsd-core defects 1 and 2** (audit-open count cap past 5; `milestone_name` read-path
-  mis-binding) — present on 1.11.0, deliberately **not filed upstream** (operator decision
-  2026-08-22). Defect 1 stays covered by the local `audit.cjs` patch; the reapply-after-
-  `/gsd-update` obligation is unchanged (see CLAUDE.md). Standing monitor only.
+  audit demands it. All four v4.4 phases *do* have one.
+- **gsd-core defect 2** (`milestone_name` read-path mis-binding) — reconfirmed on 1.12.0,
+  deliberately **not filed upstream** (operator decision 2026-08-22). Standing monitor only.
+  Defect 1's local `audit.cjs` patch is **retired** (fixed upstream in 1.12.0) and defect 3
+  (`init.phase-op` on archived phases) is closed — the reapply-after-`/gsd-update` obligation for
+  defect 1 is discharged. The 1.12.0 stale-hooks statusline false positive is locally patched with
+  a one-liner that does **not** survive an upgrade (recovery command in CLAUDE.md).
 - **`SEED-001`** (dormant) — GCP identity history scrub, fires only if the repo leaves private.
   **`SEED-002`** (dormant) — global `/matches` rework, fires when the flat cross-tournament list
-  becomes unusable as seasons accumulate.
+  becomes unusable as seasons accumulate. Both excluded at v4.3 and v4.4 scoping.
 
 ## Accumulated Context
 
@@ -136,8 +163,8 @@ promoted from PROJECT.md, and one Phase 80 residual. Same posture as v4.1 and v4
 
 ## Session Continuity
 
-Last session: 2026-09-06T23:19:14.215Z
-Stopped at: Phase 91 complete — all phases complete
+Last session: 2026-09-07
+Stopped at: v4.4 shipped and archived (2026-09-07). No active milestone; `.planning/REQUIREMENTS.md` is absent by design until `/gsd-new-milestone` recreates it. Next phase number is 92 — and per CLAUDE.md, a new phase routes to `/gsd-discuss-phase`, never straight to `/gsd-plan-phase`.
 Resume file: None
 
 ## Operator Next Steps
@@ -300,6 +327,11 @@ REQUIREMENTS.md under `.planning/milestones/`.
 
 Acknowledgement suppresses an item from `audit-open` only while its observed state is unchanged;
 edit the artifact and it resurfaces at the next scan and must be acknowledged again.
+
+**v4.4 close (2026-09-07):** 0 items newly acknowledged — the close was `verified_closeout`. The 3
+rows below still carrying suppression are the two v4.3 todos (both since resolved by Phases 89 and
+91) and the two dormant seeds; only the gsd-core monitor todo and the two seeds remain genuinely
+open.
 
 | Category | Item | Status | Deferred At | Milestone |
 |----------|------|--------|-------------|-----------|

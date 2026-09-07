@@ -55,3 +55,14 @@ scripts/__tests__/*_clean.csv
 # CLAUDE.md's archive-policy citation of it read as a dead path, reddening
 # scripts/__tests__/doc-links.test.sh in CI while passing locally (Phase 91 gap).
 .planning/milestone.lock
+
+# GSD agent-dispatch isolation sentinel (#3045). gsd-tools.cjs writes
+# .gsd/dispatch-isolation-sentinel.json as an unconditional side effect of resolving
+# whether an executor dispatch should run in a worktree, and hooks/lib/isolation-sentinel.js
+# reads it back to tell a consented sequential dispatch from an unconsented one. Machine-owned,
+# regenerated at every per-plan dispatch gate, and absent from any clean checkout. gsd-core's own
+# source comments already assume this entry exists ("`.gsd` is gitignored (root `.gitignore`'s
+# bare `.gsd` entry matches at any depth)"); it was simply never added here, so the directory
+# surfaced as untracked after every phase execution. Ignoring the whole directory, not just the
+# one file, since gsd-core owns its contents.
+.gsd/

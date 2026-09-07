@@ -101,7 +101,7 @@ milestone's phase boundaries were shaped by explicit hard sequencing constraints
 - [x] **Phase 88: Guard Portability — yq v5 Escape Hatch** - Remove the hard `version v4.` pin from `failsafe-binding.test.sh`'s `require_parser()` so a `yq` major-version bump can't silently take down both deploy workflows (completed 2026-09-01)
 - [x] **Phase 89: Guard Right-Sizing — Corpus Precision & Proportionality** - Make the bypass corpus prove what it claims (per-id expected-rule assertions), retire the resulting redundant ids, replace the global line cap with per-file proportionality, and close NR-87-01 (completed 2026-09-02)
 - [x] **Phase 90: Stats Page Product Pass** - Redesign how position minutes are shown (sketch-gated), give Top Performers real visual weight, and bring all three stats tables onto the roster table treatment (completed 2026-09-06)
-- [ ] **Phase 91: Planning Hygiene — Archive Policy & Execution** - Write down which planning directories are "finished" and archive at milestone close, then execute that policy against the current backlog with links repointed in the same change
+- [x] **Phase 91: Planning Hygiene — Archive Policy & Execution** - Write down which planning directories are "finished" and archive at milestone close, then execute that policy against the current backlog with links repointed in the same change (completed 2026-09-06)
 
 ## Phase Details
 
@@ -292,7 +292,7 @@ Plans:
 | 88 — Guard Portability — yq v5 Escape Hatch | 2/2 | Complete    | 2026-09-01 |
 | 89 — Guard Right-Sizing — Corpus Precision & Proportionality | 3/3 | Complete    | 2026-09-02 |
 | 90 — Stats Page Product Pass | 8/8 | Complete    | 2026-09-06 |
-| 91 — Planning Hygiene — Archive Policy & Execution | 2/2 | In Progress|  |
+| 91 — Planning Hygiene — Archive Policy & Execution | 2/2 | Complete    | 2026-09-06 |
 
 Phases 1–87 (v0.1–v4.3): all complete — see `.planning/milestones/` for per-milestone detail.
 

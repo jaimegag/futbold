@@ -48,3 +48,10 @@ scripts/__tests__/*_clean.csv
 # build artifact, not a source: tracking it would add churn to nearly every planning
 # commit for content that already lives in those two files.
 .planning/state.json
+
+# GSD milestone lock — a transient runtime lock gsd-core writes while a milestone
+# operation is in flight and removes when it finishes. Machine-owned, never a source
+# file, and absent from any clean checkout: leaving it untracked-but-not-ignored made
+# CLAUDE.md's archive-policy citation of it read as a dead path, reddening
+# scripts/__tests__/doc-links.test.sh in CI while passing locally (Phase 91 gap).
+.planning/milestone.lock

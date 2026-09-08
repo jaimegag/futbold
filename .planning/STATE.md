@@ -1,20 +1,16 @@
 ---
-gsd_state_version: 1.0
-milestone: v4.4
-milestone_name: Stats Product Pass & Guard Right-Sizing
-status: Awaiting next milestone
-stopped_at: Phase 91 complete — all phases complete
-last_updated: "2026-09-07T05:36:32.345Z"
+gsd_state_version: "1.0"
+milestone: v5.0
+milestone_name: Player-Facing Views, Stats Defaults & Matches Rework
+status: planning
+last_updated: "2026-09-08T03:36:36.240Z"
 last_activity: 2026-09-07
-last_activity_desc: Milestone v4.4 completed and archived
-state_head: a0f1a2ab796be6b05a469b90a3f48092ca815525
 progress:
-  total_phases: 4
-  completed_phases: 4
-  total_plans: 15
-  completed_plans: 15
-  percent: 100
-current_phase: 91
+  total_phases: 0
+  completed_phases: 0
+  total_plans: 0
+  completed_plans: 0
+  percent: 0
 ---
 
 # Project State: Futbold
@@ -30,10 +26,10 @@ See: .planning/PROJECT.md (updated 2026-09-07 after v4.4 milestone close)
 
 ## Current Position
 
-Phase: Milestone v4.4 complete
+Phase: Not started (defining requirements)
 Plan: —
-Status: Awaiting next milestone
-Last activity: 2026-09-07 — Milestone v4.4 completed and archived
+Status: Defining requirements
+Last activity: 2026-09-07 — Milestone v5.0 started
 
 ## Milestone History — v4.4 (closed 2026-09-07)
 

@@ -38,6 +38,25 @@ A web application for a soccer team manager/coach to organize their team — man
 
 A manager can run their entire team — roster to results — in one place, with stats flowing in automatically from SubTime CSV exports and available to players without extra work.
 
+## Current Milestone: v5.0 Player-Facing Views, Stats Defaults & Matches Rework
+
+**Goal:** Open the tournament views to players read-only, make the Stats page open on the right
+data by default, and rework the global `/matches` view — the first milestone that puts a
+manager-built surface in front of players.
+
+**Target features:**
+- **Mobile match-breakdown overlay is readable.** `PlayerMatchBreakdownDialog` currently sets `w-[50vw]` with `sm:` variants identical to the base, so at 390px the dialog is ~195px wide and its table text spills out to the right. Two independent causes, both required: the unconditional viewport width, and an `overflow-x-auto` child that cannot clip because `DialogContent` is `grid` and the child keeps `min-width: auto`. Proven in a real browser at 390px/360px — a jsdom class assertion cannot observe this.
+- **A manager-flagged active tournament drives the Stats default.** Today the By Tournament dropdown seeds `tournaments[0]` from `findAllByOrderByCreatedAtDesc()` — the newest *created* tournament — so adding a cup mid-season hijacks the default away from the league actually being played. V15 migration + form control + backend enforcement of one active at a time.
+- **By Season defaults to the newest season — diagnosed before it is fixed.** The existing sort and seed already look correct (`ORDER BY t.season DESC`, seeds `[0]`), so the likely cause is that `findDistinctSeasons()` reads from `PlayerMatchStat`: a season whose tournament exists but has no imported stats never enters the list at all. Scoped as reproduce-then-fix, not as a known fix.
+- **Token users can open `/tournaments` and `/tournaments/{id}`, read-only.** Match rows must not link through to match detail. `useCanWrite()` already fails safe (`MANAGER` only) and `TournamentDetailPage` already threads `canWrite` into standings, matches and bracket — so the read-only behaviour exists; the blockers are `ProtectedRoute` wrapping both routes and `/api/tournaments` not being token-reachable.
+- **Global `/matches` rework (SEED-002), promoted ahead of its own trigger.** The seed's trigger ("actually unusable in daily use") has *not* fired — 2 tournaments, 5 matches. Promoted anyway because item 4 changes how matches are reached. Its three recorded options stay open for phase discussion; option 3 (remove and redirect) now costs more than it did in v3.5 because Phase 82 built origin-aware back navigation through `/matches`.
+- **`failsafe-binding.test.sh` corpus paydown.** Direction was decided in v4.4 and is unchanged: trim the corpus machinery (mutation appliers, fixture helpers, corpus drivers) — **never** the verdict functions (`pom_binding_offenders`, `workflow_gate_offenders`, `ledger_offenders`), which are the guard itself.
+
+**Decisions carried in from scoping:**
+- **Version is v5.0, not v4.5** — operator call, on the grounds that putting a manager surface in front of player-token users is a product-shape change rather than an increment.
+- **D-02 reversal is an open question, not a decision.** The ask was "ideally only tournaments they have played in". `PlayerViewController.java:99,110` carries **D-02 — "Return global tournament list — no player filtering"** on the two existing token endpoints. The operator's stated fallback (all tournaments, read-only) is what is already shipped. Player-scoping is cheap query-wise — the same join shape as `findDistinctSeasons()` — but it reverses a shipped decision and needs a written rationale in `/gsd-discuss-phase`, not a silent flip.
+- **SEED-001 stays dormant.** Neither trigger (repo goes public, or an outside collaborator gets read access) has fired.
+
 ## Last Milestone: v4.4 Stats Product Pass & Guard Right-Sizing — ✅ SHIPPED 2026-09-07
 
 **Goal (delivered):** Gave the Stats page a real product treatment — starting with rethinking how position minutes are shown — and right-sized the guard suite so a `brew upgrade` cannot take down both deploys.
@@ -374,19 +393,22 @@ A manager can run their entire team — roster to results — in one place, with
 
 ### Active
 
-**No active milestone.** v4.4 shipped 2026-09-07; `.planning/REQUIREMENTS.md` is absent by design
-until the next `/gsd-new-milestone` recreates it. Phase numbering continues from **91** (next phase
-is **92**).
+**Active milestone: v5.0 Player-Facing Views, Stats Defaults & Matches Rework** (started
+2026-09-07). Six items, tracked with REQ-IDs in `.planning/REQUIREMENTS.md`. Phase numbering
+continues from **91** (first phase is **92**); next Flyway migration is **V15**.
 
-**Carried forward into scoping, with reasons:**
+**Promoted into v5.0 scope at this milestone's scoping:**
 
-- **`SEED-002` — global `/matches` view rework** (dormant). Excluded at both v4.3 and v4.4 scoping. Converted from UX-F1; fires when the flat cross-tournament list actually becomes unusable as seasons accumulate. Stays in `.planning/seeds/` so `/gsd-new-milestone` keeps surfacing it.
+- **`SEED-002` — global `/matches` view rework.** Promoted **ahead of its own trigger**, which has not fired: the seed fires when the flat list is "actually unusable in daily use" and the dataset is 2 tournaments / 5 matches. The operator promoted it anyway because opening the tournament views to token users changes how matches are reached. Recorded this way deliberately — do not read the promotion as evidence the trigger fired.
+- **`failsafe-binding.test.sh` corpus paydown.** The direction recorded at v4.4 is unchanged and binding: trim the corpus machinery, never the verdict functions.
+
+**Still carried forward, NOT in v5.0 scope:**
+
 - **`SEED-001` — GCP identity history scrub** (dormant). Excluded at both v4.3 and v4.4 scoping. Fires only if the repo leaves private.
-- **`failsafe-binding.test.sh` remains the one plainly disproportionate suite.** TEST-18 replaced the global line ceiling with per-suite proportionality rather than shrinking the file — that was the correct order, but it is not paydown. Roughly half the suite is a test *of* the guard (mutation appliers, fixture helpers, corpus drivers) rather than the verdict logic deciding pass/fail. Recorded paydown direction: **the corpus machinery, not the verdict functions.**
 - **REVIEW.md frontmatter goes stale after `--fix`.** All four v4.4 phases still read `status: issues_found` with non-zero counts though every finding was fixed and committed (traced to fix commits in the milestone audit). An auditor reading frontmatter alone would conclude the milestone shipped with a critical and five warnings open. A gsd-core behaviour, not a repo defect — monitor, not yet filed.
 - **Nyquist traceability** — phases 79, 81, 82, 84, 85 and 87 have real automated coverage but no `VALIDATION.md`; 86 is a deliberate partial. v4.4's own four phases each have one, but 88/89/90 carry `nyquist_compliant: false` deliberately and decision-backed (guard growth is bounded by the calibration rules), and 90's was reconstructed from artifacts after the fact rather than written during the phase. Out of scope in v4.3 and v4.4 for the same reason: the missing artifact is traceability, not protection. Revisit only if a Nyquist audit demands it.
 - **Documentation drift from Phase 87's CR-01** — `87-01-PLAN.md`'s must_haves and prose still describe the superseded pre-CR-01 badge mechanism; the shipped code and test use the opposite polarity. Recorded rather than silently rewritten — a shipped plan is a historical record.
-- **gsd-core defect 2** (`milestone_name` read-path mis-binding) — reconfirmed on 1.12.0, deliberately **not filed upstream** (operator decision 2026-08-22). Standing monitor only. Defect 1's local `audit.cjs` patch is retired (fixed upstream in 1.12.0) and defect 3 (`init.phase-op` on archived phases) is closed. The 1.12.0 stale-hooks false positive is locally patched with a one-liner that does not survive an upgrade.
+- **gsd-core defect 2** (`milestone_name` read-path mis-binding) — re-reproduced on **1.13.0** (2026-09-07, in the between-milestones window this milestone's start closes), deliberately **not filed upstream** (operator decision 2026-08-22). Standing monitor only, now fifth consecutive version. Defect 1's local `audit.cjs` patch is retired (fixed upstream in 1.12.0; sweep re-run 10/10 on 1.13.0) and defect 3 (`init.phase-op` on archived phases) is closed. The 1.12.0 stale-hooks false positive is **also retired** — fixed upstream in 1.13.0 (#4092), so the local one-liner must not be reapplied.
 
 <details>
 <summary>Historical: deferred candidates and their dispositions through v4.3</summary>
@@ -805,4 +827,5 @@ This document evolves at phase transitions and milestone boundaries.
 *2026-07-27: reworked the ## Evolution checklist — corrected a reference to a non-existent `/gsd-transition` command, and added the four maintenance checks v4.0 showed get silently skipped.*
 *2026-07-27: started milestone v4.1 Design Consistency, Match Events UX & Guard Extraction. Three tracks — table design rollout (tournaments/matches/tournament-detail, sketch-gated), match events read-first timeline (sketch-gated), and the confirm-target guard extraction behind a coverage-gap-closing test. Phase numbering continues from 74.*
 *2026-08-22 after v4.2 milestone. Shipped and archived v4.2 Debt Paydown, Ops Hardening & UX Fixes (Phases 78–83, 18 plans, 49 tasks, 14/14 requirements; milestone audit passed — 14/14 requirements, 14/14 integration seams, 4/4 E2E flows, 0 blockers). Closeout was override_closeout: 10 items acknowledged (9 backlog todos + SEED-001 dormant), 0 carried forward. Notably the close also resolved 13 inherited open artifacts from v0.1–v2.7 that gsd-core 1.11.0's widened audit-open surfaced for the first time — 7 UAT and 6 verification records, four of them re-tested live in the browser rather than deferred.*
+*2026-09-07: started milestone v5.0 Player-Facing Views, Stats Defaults & Matches Rework. Six items across three tracks — Stats defaults (a manager-flagged active tournament, and a By Season default scoped as reproduce-then-fix because the existing sort already looks correct), a mobile match-breakdown overlay defect with two independent causes, and player-facing read-only access to `/tournaments` and `/tournaments/{id}`. SEED-002 promoted ahead of its own unfired trigger; failsafe-binding corpus paydown pulled in. Version is v5.0 rather than v4.5 by operator call — putting a manager surface in front of token users is a product-shape change. SEED-001 stays dormant. Phase numbering continues from 91.*
 *2026-08-23: started milestone v4.3 Test Gate Integrity & Debt Paydown. Paydown-focused by explicit operator choice after weighing a return to product work. 12 items: 8 of the 9 pending todos (all but the gsd-core monitor), 3 promoted deferred candidates, and V-80-R1. UX-F1 converted to SEED-002 rather than scoped; stats-table work deliberately held for a later product milestone at wider scope. Phase numbering continues from 83.*

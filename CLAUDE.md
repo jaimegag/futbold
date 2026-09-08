@@ -271,9 +271,9 @@ The bitter part is that GSD gets this right twice and then throws it away: `next
 `/gsd-discuss-phase <next-phase>`, and `transition.md`'s own `offer_next_phase` step branches on
 `ls .planning/phases/*[X+1]*/*-CONTEXT.md`. Both evaluations are in-session only. The unconditional
 "ready to plan" string is the one that gets **persisted**, so after a `/clear` it is the only signal
-a fresh session sees — and it points the wrong way. Verified against gsd-core 1.12.0 on 2026-09-02
-(`workflows/transition.md:424` vs `:475`, `workflows/next.md:255`). Monitor-only, not filed upstream,
-per the 2026-08-22 operator decision.
+a fresh session sees — and it points the wrong way. Re-verified against gsd-core 1.13.0 on 2026-09-07
+(`workflows/transition.md:426` vs `:476`, `workflows/next.md:259`); only the line numbers moved from
+the 1.12.0 check. Monitor-only, not filed upstream, per the 2026-08-22 operator decision.
 
 **Why this rule is in CLAUDE.md and not just a memory.** It has failed three times — 2026-08-28,
 2026-08-30 (right after closing Phase 86), and 2026-09-02 (right after closing Phase 89, which
@@ -312,34 +312,44 @@ REQUIREMENTS.md in one call:
 It is **not on PATH** with an npx-based install, so use the full path above (or call
 `node ~/.claude/gsd-core/bin/gsd-tools.cjs query phase.complete N` — identical effect).
 
-**Why it silently fails.** Three things compound — **all three re-verified against GSD Core 1.12.0
-on 2026-08-31. The bug has now survived FOUR consecutive upgrades verbatim** (archived toolchain →
-1.9.1 → 1.10.0 → 1.11.0 → 1.12.0); only the line numbers move, so re-check them rather than
+**Why it silently fails.** Three things compound — **all three re-verified against GSD Core 1.13.0
+on 2026-09-07. The bug has now survived FIVE consecutive upgrades verbatim** (archived toolchain →
+1.9.1 → 1.10.0 → 1.11.0 → 1.12.0 → 1.13.0); only the line numbers move, so re-check them rather than
 trusting the citations below:
 
-1. `verify-work.md:657` delegates the transition as *prose* — "Read and follow `transition.md`" —
+1. `verify-work.md:678` delegates the transition as *prose* — "Read and follow `transition.md`" —
    not as a CLI call. Every other state mutation in these workflows is a deterministic CLI call;
    this one asks the model to go read a separate ~700-line workflow at the tail end of an
    already-long run.
-2. `.planning/config.json` has `mode: interactive`, and `transition.md:155-157` **blocks** on
+2. `.planning/config.json` has `mode: interactive`, and `transition.md:157-159` **blocks** on
    "Ready to mark done and move to Phase [X+1]? → Wait for confirmation." The actual write
-   (`gsd_run query phase.complete`, `transition.md:203`) sits behind that gate.
-3. `verify-work.md:662` prints "All tests passed. Phase {phase} marked complete." regardless, with
+   (`gsd_run query phase.complete`, `transition.md:205`) sits behind that gate.
+3. `verify-work.md:683` prints "All tests passed. Phase {phase} marked complete." regardless, with
    nothing verifying a write occurred.
 
 Line numbers are for `$HOME/.claude/gsd-core/workflows/` (was `$HOME/.claude/get-shit-done/workflows/`
 before the migration). Re-check them rather than trusting the citations above. Drift history:
-`verify-work.md` 667→613→615→657 (prose delegation) and 618→620→662 (the false claim);
-`transition.md` 169→165→203→203 (the write, unmoved in 1.12.0) and 120-122→153-157→155-157 (the
+`verify-work.md` 667→613→615→657→678 (prose delegation) and 618→620→662→683 (the false claim);
+`transition.md` 169→165→203→203→205 (the write) and 120-122→153-157→155-157→157-159 (the
 confirm gate).
 
-**1.12.0 narrowed the blast radius without fixing the cause.** Two related things did land, and
-both are worth knowing: `phase complete` now reports `roadmap_updated`/`state_updated` **honestly**
-(they previously read `fs.existsSync()`, so both were `true` for any project that merely *had* the
-file — a rollup that wrote nothing was indistinguishable from one that worked), and resuming
+**1.12.0 narrowed the blast radius without fixing the cause; 1.13.0 did not touch it either.** Two
+related things landed in 1.12.0, and both are worth knowing: `phase complete` now reports
+`roadmap_updated`/`state_updated` **honestly** (they previously read `fs.existsSync()`, so both were
+`true` for any project that merely *had* the file — a rollup that wrote nothing was
+indistinguishable from one that worked), and resuming
 `/gsd-execute-phase` on a phase whose verification passed but whose run died before marking
 complete now finishes the job, closing phase todos on that path. Neither touches the
 prose-delegation + interactive-confirm wall described above, so **keep verifying the checkbox.**
+
+**1.13.0 fixed two ways `phase complete` picked the WRONG phase — both reachable here.** Completing
+a phase no longer jumps backwards into an archived milestone (on newest-milestone-first roadmaps the
+collapsed archive below the active milestone leaked into the scan), and no longer skips to the
+positionally-last phase on mixed-grammar roadmaps. This repo has five archived milestone buckets
+under `.planning/milestones/`, so the first was live exposure, not a hypothetical. `phase complete`
+also now warns when a ROADMAP `**Requirements**:` line under-selects REQ-IDs — a range
+(`REQ-01 … REQ-05`) or a glued `;`/`:` delimiter previously matched fewer requirements than it read
+as covering. None of the three changes the wall above.
 
 **Ordering does not matter.** Running `/gsd-secure-phase` before `/gsd-verify-work` does *not*
 fix it — that only satisfies the `threats_open: 0` precondition, after which you hit the same
@@ -393,6 +403,17 @@ with a real command against a `mktemp` copy before committing it — e.g.
 `node ~/.claude/gsd-core/bin/gsd-tools.cjs quick-tasks-append --task probe` from a scratch dir
 holding a copy of `.planning/STATE.md`.
 
+**1.13.0 softened the Quick Tasks case only — the rule above is unchanged for the other three
+tables.** A new `quick-tasks-migrate` command (#3730) runs automatically before the first append in
+`/gsd-quick` and `/gsd-fast`, repairing a pre-registry Quick Tasks header onto the canonical schema
+losslessly (an unmapped column's data is folded into `Description`) and no-opping when the table is
+already canonical or absent. So a recurrence of the `260823-d7k` `After` column would now be
+auto-folded rather than exiting 1. **Do not read that as permission to add a column:** the migration
+picks the fold target, not you, and `markdown-table.cjs` still rejects an unrecognized header
+(`unrecognized Quick Tasks schema`) on every path that does not route through the migrator —
+including `/gsd-complete-milestone`'s table reset. ROADMAP, REQUIREMENTS and SECURITY have no
+equivalent migrator at all.
+
 ### REQUIREMENTS.md's Status column is an enum — never write free text into it
 
 `.planning/REQUIREMENTS.md`'s traceability table (`| Requirement | Phase | Status |`) is parsed by
@@ -407,8 +428,10 @@ A cell carrying anything else — `Complete (adversarially proven, 85-05)`,
 directions**. `mark-complete` returns `updated: false` with *every* bucket empty: not
 `already_complete`, not `not_found`, not `table_unmatched`. A caller checking those buckets sees a
 clean result and concludes success, and the row can never be moved again by tooling. Verified
-against gsd-core 1.11.0 on 2026-08-29; the checkbox surface is rolled back to match (#2788
-defect 2), so the two surfaces stay consistent while both stay stuck.
+against gsd-core 1.11.0 on 2026-08-29 and still true on 1.13.0 (2026-09-07: `milestone.cjs` /
+`phase.cjs` accept only `Pending`, `In Progress`, `Gaps Found` as forward inputs); the checkbox
+surface is rolled back to match (#2788 defect 2), so the two surfaces stay consistent while both
+stay stuck.
 
 **This is not a gsd-core defect — do not patch it.** The allowlist is deliberately fail-closed so a
 row reading `Blocked` is never silently flipped to `Complete`. The fix is on our side: keep the
@@ -436,77 +459,54 @@ The patch survived three upgrades (1.9.1 → 1.10.0 → 1.11.0) and is now redun
 **What to do at the next update instead:** run
 `bash .planning/milestones/v4.2-phases/83-gsd-core-tooling-defects/83-audit-count-sweep.sh`. It is
 now a *regression check on upstream*, not a proof our patch is live — it exits 0 only if `countReal`
-still adds the sentinel back in. If it ever goes red, the recovery diff is still at
+still adds the sentinel back in. Re-run on the 1.12.0 → 1.13.0 upgrade (2026-09-07): **10/10 PASS**,
+including the 6/7/9-todo sentinel cases and both idempotency/ordering checks. If it ever goes red,
+the recovery diff is still at
 `.planning/milestones/v4.2-phases/83-gsd-core-tooling-defects/83-audit-cjs-count-fix.patch`; apply
 the diff, never copy a backup file over the new one (that silently reverts every other change the
-upgrade made to that file). `~/.claude/gsd-local-patches/` still holds the 1.11.0-era backup and can
-be deleted once you are satisfied.
+upgrade made to that file).
 
-**Also fixed in 1.12.0 — `init.phase-op` resolves archived phases.** Defect 3 of the standing
-monitor todo is closed. `query init.phase-op 87` now returns the real archive path
-(`.planning/milestones/v4.3-phases/87-frontend-fixes`), `has_plans: true`, `plan_count: 2`,
-`has_verification: true` — where it previously returned `phase_found: true` with a null `phase_dir`,
+**Also fixed in 1.12.0 — `init.phase-op` resolves archived phases** (still holding on 1.13.0,
+re-probed 2026-09-07). Defect 3 of the standing monitor todo is closed. `query init.phase-op 87`
+returns the real archive path (`.planning/milestones/v4.3-phases/87-frontend-fixes`),
+`has_plans: true`, `plan_count: 2`, `has_verification: true` — where it previously returned
+`phase_found: true` with a null `phase_dir`,
 which made retroactive auditors (`validate-phase`, `secure-phase`, `code-review`,
 `extract-learnings`, …) report a completed phase as *never executed* and suggest re-running
 execution against it. **The `find`-based workaround is no longer needed.** (The zsh `nomatch`
 lesson from that workaround still stands on its own: a multi-pattern `ls` glob aborts the whole
 command under zsh before `ls` runs, and `2>/dev/null` does not help — use `find`.)
 
-**Still broken in 1.12.0 — `milestone_name` read path (defect 2), fourth version running.**
-Reproduced 2026-08-31 in the between-milestones window this close created:
-`query progress` returns `milestone_name: null` while `.planning/STATE.md` correctly carries
-`milestone_name: Test Gate Integrity & Debt Paydown`. `getMilestoneInfo`
+**Still broken in 1.13.0 — `milestone_name` read path (defect 2), fifth version running.**
+Re-reproduced 2026-09-07 right after the 1.13.0 upgrade: `query progress` returns
+`milestone_name: null` while `.planning/STATE.md` line 4 correctly carries
+`milestone_name: Stats Product Pass & Guard Right-Sizing`. `getMilestoneInfo`
 (`gsd-core/bin/lib/roadmap-parser.cjs`) still scrapes `ROADMAP.md` instead of reading STATE.md's
-field. Only wrong while no milestone is active, and it fails *quietly* — a workflow branching on it
-in that window gets `null`, not an error. Confirmed on 1.9.1, 1.10.0, 1.11.0 and now 1.12.0.
+field, and no 1.13.0 changelog entry touches that parser. Only wrong while no milestone is active,
+and it fails *quietly* — a workflow branching on it in that window gets `null`, not an error.
+Confirmed on 1.9.1, 1.10.0, 1.11.0, 1.12.0 and now 1.13.0.
 **Not filed upstream, by the 2026-08-22 operator decision** — standing monitor only.
 
-**New in 1.12.0 — the `⚠ stale hooks — run /gsd-update` statusline banner is a FALSE POSITIVE, and
-`/gsd-update` does not clear it. Locally patched 2026-08-31; the patch is one line and does not
-survive an upgrade.**
+**RETIRED — the `⚠ stale hooks` statusline banner patch. 1.13.0 fixed it upstream (#4092).**
+**Do not reapply it. Do not carry it forward.** The 1.12.0-era defect: `gsd-check-update-worker.js`
+treats a managed hook with no `gsd-hook-version:` comment header as *"definitely stale
+(pre-version-tracking)"*, and 1.12.0 added `gsd-node-runner.sh` to `MANAGED_HOOKS` without one — so
+the banner was permanent and `/gsd-update` could not clear it. We patched the header in locally on
+2026-08-31.
 
-`gsd-check-update-worker.js:118-133` scans every file in `hooks/managed-hooks-registry.cjs` for a
-`gsd-hook-version:` comment header and treats a missing header as *"definitely stale
-(pre-version-tracking)"*. 1.12.0 added `gsd-node-runner.sh` (the #3662 portable node resolver) to
-`MANAGED_HOOKS` **without** that header — and the header is hand-authored per source hook, not
-stamped at build time (`gsd-core/scripts/build-hooks.js:177-218` is a plain copy). Of the 27 managed hooks,
-26 carry `gsd-hook-version: 1.12.0` and only this one has none, so the banner is permanent. Both
-copies in the published package (`hooks/` and `hooks/dist/`) are headerless and byte-identical to
-the installed file, which is why reinstalling brings it straight back. Ironic lineage: this is
-#1750's fix (filter staleness to managed hooks) failing in the other direction once a headerless
-file joined the managed list.
+The stock 1.13.0 file **ships `# gsd-hook-version: 1.13.0` on line 2**, so the patch is redundant.
+Verified on the 1.12.0 → 1.13.0 upgrade (2026-09-07) with zero local patching:
+`evaluateUpdateCache()` returns `{showUpdate: false, staleWarning: 'none'}`.
 
-The banner is **cosmetic and misleading in two ways** — nothing is actually stale (all hooks were
-written by the same 1.12.0 install), and `evaluateUpdateCache()` (`gsd-statusline.js:1010-1017`)
-prints "run /gsd-update" whenever `stale_hooks` is non-empty even though the same cache record says
-`update_available: false`. The red-vs-yellow branch only distinguishes a dev install (installed
-ahead of latest), not "there is nothing to update to".
-
-**The local fix, and how to redo it.** Add `# gsd-hook-version: 1.12.0` as line 2 (after the
-shebang) of `~/.claude/hooks/gsd-node-runner.sh`, keep the `0755` bit, then regenerate the cache
-rather than deleting it:
-
-```bash
-perl -i -pe 'print "# gsd-hook-version: 1.12.0\n" if $. == 2 && !$done++' ~/.claude/hooks/gsd-node-runner.sh
-sh -n ~/.claude/hooks/gsd-node-runner.sh   # the resolver is invoked as `bash <hooks>/gsd-node-runner.sh`
-GSD_CACHE_FILE=~/.cache/gsd/gsd-update-check-opengsd-gsd-core.json \
-GSD_PROJECT_VERSION_FILE=$PWD/.claude/gsd-core/VERSION \
-GSD_GLOBAL_VERSION_FILE=$HOME/.claude/gsd-core/VERSION \
-  node ~/.claude/hooks/gsd-check-update-worker.js
-```
-
-Bump the version in the header to match the installed `~/.claude/gsd-core/VERSION` — the check is
-`isSemverNewer(installed, hookVersion)`, so a header *older* than the install is fine but a stale
-future value is not. Verify with
-`node -e 'const s=require(process.env.HOME+"/.claude/hooks/gsd-statusline.js");console.log(s.evaluateUpdateCache(JSON.parse(require("fs").readFileSync(process.env.HOME+"/.cache/gsd/gsd-update-check-opengsd-gsd-core.json","utf8"))))'`
-— want `staleWarning: 'none'`. Don't patch the `~/.npm/_npx/**` package copies; a reinstall refetches
-them anyway.
-
-**At the next `/gsd-update`: check the banner before reapplying.** Unlike the retired `audit.cjs`
-patch this one was never load-bearing — worst case the banner returns and you re-run the one-liner.
-The operator's 2026-08-31 call was that upstream is likely to fix it, since the defect landed in
-1.12.0 and is visible to every user who upgraded. Not filed upstream — standing monitor, same
-disposition as defect 2 above.
+**Why this section stays rather than being deleted outright:** the 1.13.0 installer reported
+`Found 1 locally modified GSD file(s) — backed up to gsd-local-patches/`, named
+`hooks/gsd-node-runner.sh`, and suggested `/gsd-update --reapply`. That suggestion was **ignored,
+correctly** — it was detecting our now-obsolete header patch against the 1.12.0 manifest, and
+reapplying would have duplicated a header the release already ships. Anyone reading the backup
+later needs to know it is dead, not pending. `~/.claude/gsd-local-patches/` currently holds exactly that one
+backup (`from_version: 1.12.0`) and can be deleted. The message will not recur: the installed
+`hooks/gsd-node-runner.sh` now hashes **equal** to its `gsd-file-manifest.json` entry
+(`d91a24e5…`), i.e. unmodified stock, so the next update detects no local modification at all.
 
 ### Temp / scratch files — never in the repo root
 

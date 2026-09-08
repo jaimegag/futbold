@@ -5,19 +5,23 @@ title: gsd-core defect 2 (milestone_name read path) — last one open; defects 1
 area: tooling
 resolves_phase: null  # deliberately unmapped — monitor-only
 status: >-
-  UPDATED 2026-08-31 against gsd-core 1.12.0. **Defect 1 (audit-open count cap) is FIXED
-  UPSTREAM** — stock 1.12.0 audit.cjs carries the countReal accumulator natively (on-disk hash
-  equals the manifest entry, sweep 10/10, and our own patch no longer applies: `1 out of 1 hunks
-  failed`). The local patch is RETIRED and must not be reapplied; the reapply-after-/gsd-update
-  obligation is DISCHARGED and CLAUDE.md is updated to match. **Defect 3 (init.phase-op on an
-  archived phase) is also FIXED UPSTREAM** — `query init.phase-op 87` now returns the real
-  archive path with has_plans/plan_count/has_verification correct; the `find`-based workaround is
-  no longer needed. **Defect 2 (milestone_name read path) is STILL PRESENT** — reproduced on
-  1.12.0 in the between-milestones window created by the v4.3 close: `query progress` returns
-  `milestone_name: null` while STATE.md correctly carries the name. Fourth consecutive version
-  (1.9.1, 1.10.0, 1.11.0, 1.12.0). NOT to be filed upstream — operator decision 2026-08-22. This
-  todo stays a standing monitor and closes when defect 2 is fixed upstream (or the project stops
-  caring).
+  UPDATED 2026-09-07 against gsd-core 1.13.0. **Defect 1 (audit-open count cap) remains FIXED
+  UPSTREAM** — the 83-audit-count-sweep.sh regression check re-run on 1.13.0 passes 10/10,
+  including the 6/7/9-todo sentinel cases and both idempotency/ordering checks. The local patch
+  stays RETIRED and must not be reapplied. **Defect 3 (init.phase-op on an archived phase)
+  remains FIXED** — re-probed on 1.13.0, `query init.phase-op 87` returns the real archive path
+  with has_plans/plan_count/has_verification correct. **Defect 2 (milestone_name read path) is
+  STILL PRESENT** — re-reproduced 2026-09-07 in the between-milestones window created by the v4.4
+  close, immediately after the 1.12.0 -> 1.13.0 upgrade: `query progress` returned
+  `milestone_name: null` while STATE.md line 4 correctly carried
+  `milestone_name: Stats Product Pass & Guard Right-Sizing`. No 1.13.0 changelog entry touches
+  roadmap-parser.cjs or getMilestoneInfo. **Fifth consecutive version** (1.9.1, 1.10.0, 1.11.0,
+  1.12.0, 1.13.0). NOT to be filed upstream — operator decision 2026-08-22. This todo stays a
+  standing monitor and closes when defect 2 is fixed upstream (or the project stops caring).
+  SEPARATELY RETIRED 2026-09-07: the 1.12.0 stale-hooks statusline false positive, which this
+  monitor had picked up as a fourth local patch, is fixed upstream in 1.13.0 (#4092) — the stock
+  hook ships its `gsd-hook-version` header and hashes equal to the manifest entry, so the local
+  one-liner must NOT be reapplied and the gsd-local-patches/ backup naming it is dead.
 do_at: >-
   Recurring — at each milestone close and after any /gsd-update. Defect 2 is ONLY reproducible in
   the between-milestones window, so a milestone close is the one reliable moment to test it:
@@ -314,6 +318,54 @@ scrape) — but this is not urgent.
 **Route:** the draft issue body in `.planning/milestones/v4.2-phases/83-gsd-core-tooling-defects/83-TRIAGE.md`
 should be amended with this evidence before filing; it currently describes the `'milestone'`
 literal, which no longer matches observed behavior on 1.11.0.
+
+## Defect 2 — re-reproduced 2026-09-07 on gsd-core 1.13.0 (v4.4-close window)
+
+Fifth consecutive version. Captured in the between-milestones window created by the v4.4 close,
+right after the 1.12.0 -> 1.13.0 upgrade and before `/gsd-new-milestone` ran:
+
+```
+$ grep -n "^milestone_name:" .planning/STATE.md
+4:milestone_name: Stats Product Pass & Guard Right-Sizing    # correct, and authoritative
+
+$ node ~/.claude/gsd-core/bin/gsd-tools.cjs query progress
+"milestone_version": "v4.4",
+"milestone_name": null                                       # WRONG
+```
+
+Symptom is `null`, unchanged from the 1.11.0 and 1.12.0 observations — the milder, honest-failure
+form, not the 2026-08-03 `'milestone'` literal. No 1.13.0 changelog entry touches
+`roadmap-parser.cjs` or `getMilestoneInfo`; the root cause (deriving the *name* from a ROADMAP
+scrape rather than reading STATE.md's populated `milestone_name` field) is unchanged.
+
+### The open question from 2026-08-03 is ANSWERED: cosmetic, window-scoped
+
+*"Verify after the next `/gsd-new-milestone`: if `milestone_name` is correct with an active
+milestone, this is cosmetic and scoped to the between-milestones window."* That check had never
+been run — the v4.2 and v4.3 windows both ended before anyone re-tested with an active milestone.
+Run 2026-09-08 on 1.13.0, immediately after the v5.0 roadmap was committed:
+
+```
+$ node ~/.claude/gsd-core/bin/gsd-tools.cjs query progress
+"milestone_version": "v5.0",
+"milestone_name": "Player-Facing Views, Stats Defaults & Matches Rework"   # CORRECT
+
+$ grep -n "^milestone_name:" .planning/STATE.md
+4:milestone_name: Player-Facing Views, Stats Defaults & Matches Rework      # matches
+```
+
+**Verdict: the defect is cosmetic and confined to the between-milestones window**, as the
+2026-08-03 write-up hypothesized. Once `/gsd-new-milestone` writes a version-matching heading into
+ROADMAP.md, `getMilestoneInfo`'s scrape finds it and returns the right name — it just never reads
+STATE.md's `milestone_name` field, so it has nothing to fall back on when the scrape misses.
+
+This **lowers the priority further** and supports the standing decision not to file: the failure
+mode is a `null` (an honest, branchable failure) in a window that lasts minutes, on a one-developer
+project. It does not affect real workflow decisions outside that window.
+
+**Route unchanged:** not filed upstream, per the operator decision of 2026-08-22. Standing monitor.
+
+---
 
 **Note — corrected 2026-08-22.** This section originally claimed that appending to the todo
 re-opens it in `audit-open`, on the theory that acknowledgement self-invalidates when an

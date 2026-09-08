@@ -78,21 +78,21 @@ Which phases cover which requirements. Updated during roadmap creation.
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| TOUR-06 | TBD | Pending |
-| STAT-15 | TBD | Pending |
-| STAT-16 | TBD | Pending |
-| UX-14 | TBD | Pending |
-| VIEW-07 | TBD | Pending |
-| VIEW-08 | TBD | Pending |
-| VIEW-09 | TBD | Pending |
-| UX-15 | TBD | Pending |
-| TEST-20 | TBD | Pending |
+| TOUR-06 | Phase 92 | Pending |
+| STAT-15 | Phase 92 | Pending |
+| STAT-16 | Phase 92 | Pending |
+| UX-14 | Phase 92 | Pending |
+| VIEW-07 | Phase 93 | Pending |
+| VIEW-08 | Phase 93 | Pending |
+| VIEW-09 | Phase 93 | Pending |
+| UX-15 | Phase 94 | Pending |
+| TEST-20 | Phase 95 | Pending |
 
 **Coverage:**
 - v5.0 requirements: 9 total
-- Mapped to phases: 0
-- Unmapped: 9 ⚠️ (filled by roadmap creation)
+- Mapped to phases: 9
+- Unmapped: 0
 
 ---
 *Requirements defined: 2026-09-07*
-*Last updated: 2026-09-07 after initial definition*
+*Last updated: 2026-09-08 after roadmap creation (4 phases: 92-95)*

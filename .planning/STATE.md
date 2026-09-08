@@ -2,11 +2,11 @@
 gsd_state_version: "1.0"
 milestone: v5.0
 milestone_name: Player-Facing Views, Stats Defaults & Matches Rework
-status: planning
-last_updated: "2026-09-08T03:36:36.240Z"
-last_activity: 2026-09-07
+status: active
+last_updated: "2026-09-08T00:00:00.000Z"
+last_activity: 2026-09-08
 progress:
-  total_phases: 0
+  total_phases: 4
   completed_phases: 0
   total_plans: 0
   completed_plans: 0
@@ -20,16 +20,33 @@ progress:
 See: .planning/PROJECT.md (updated 2026-09-07 after v4.4 milestone close)
 
 **Core value:** A manager can run their entire team — roster to results — in one place, with stats flowing in automatically from SubTime CSV exports and available to players without extra work.
-**Current focus:** No active milestone — v4.4 shipped 2026-09-07. Next phase number is **92**; start with `/gsd-new-milestone`.
+**Current focus:** v5.0 Player-Facing Views, Stats Defaults & Matches Rework — roadmap created 2026-09-08, 4 phases (92–95), 9/9 requirements mapped. Next: `/gsd-discuss-phase 92` (no `92-CONTEXT.md` exists yet — per CLAUDE.md, a new phase never routes straight to `/gsd-plan-phase`).
 
 ---
 
 ## Current Position
 
-Phase: Not started (defining requirements)
+Phase: 92 (Stats Page Defaults & Mobile Readability) — not yet discussed
 Plan: —
-Status: Defining requirements
-Last activity: 2026-09-07 — Milestone v5.0 started
+Status: Roadmap created, awaiting discuss-phase
+Last activity: 2026-09-08 — v5.0 ROADMAP.md, STATE.md, and REQUIREMENTS.md traceability written
+
+## v5.0 Roadmap Structure
+
+4 phases (92–95), continuing numbering from v4.4's Phase 91. `config.json` sets
+`granularity: "coarse"` (2–4 phases). No research pass ran for this milestone
+(`.planning/research/SUMMARY.md` does not exist — deliberately skipped per the operator).
+
+| Phase | Requirements | Note |
+|-------|--------------|------|
+| 92 — Stats Page Defaults & Mobile Readability | TOUR-06, STAT-15, STAT-16, UX-14 | TOUR-06 (active-tournament flag) and STAT-15 (the dropdown consuming it) are tightly coupled; STAT-16 and UX-14 share `StatsPage.tsx`/`PlayerMatchBreakdownDialog` and the same mandatory frontend gate. STAT-16 is reproduce-then-fix — diagnose against live data before touching `findDistinctSeasons()`. UX-14 has two independent causes, both required, verified only in a real browser at 360px/390px (jsdom cannot observe overflow). |
+| 93 — Player-Facing Tournament Access | VIEW-07, VIEW-08, VIEW-09 | The milestone's biggest and riskiest track — the first surface built for unauthenticated token holders. **Open decision, not yet resolved:** VIEW-07's scope (global tournament list, the shipped D-02 behaviour, vs. player-scoped, the operator's stated ideal) must be settled with a written rationale in `/gsd-discuss-phase 93` before planning — see REQUIREMENTS.md's scope notes. VIEW-09 depends only on the surfaces VIEW-07/08 create, so it stays in the same phase — no cross-phase sequencing needed. |
+| 94 — Matches View Rework | UX-15 | Promoted ahead of SEED-002's own trigger (2 tournaments, 5 matches — "unusable" hasn't fired) because Phase 93 changes how matches are reached. Three recorded options (filter+group / recency-scoped default / remove-and-redirect) stay open for `/gsd-discuss-phase 94` — this roadmap does not pre-select one. Option 3 costs more than it did in v3.5 because Phase 82 built origin-aware back navigation through `/matches`. |
+| 95 — Failsafe Corpus Paydown | TEST-20 | Independent of everything else. Direction is already decided and binding (CLAUDE.md calibration rules): shrink the corpus machinery (mutation appliers, fixture helpers, corpus drivers) only — never the verdict functions (`pom_binding_offenders`, `workflow_gate_offenders`, `ledger_offenders`). A new `BYPASS_CORPUS` id needs a new rule signature or an accident-class regression, never another spelling. |
+
+All four phases touch disjoint files and could run in any order; numbering follows scoping order,
+not a dependency chain. Full detail (goals, success criteria): `.planning/ROADMAP.md` → Phase
+Details.
 
 ## Milestone History — v4.4 (closed 2026-09-07)
 
@@ -69,7 +86,7 @@ promoted from PROJECT.md, and one Phase 80 residual. Same posture as v4.1 and v4
 - **`failsafe-binding.test.sh` is still the one plainly disproportionate suite.** TEST-18 replaced
   the global ceiling with per-suite proportionality rather than shrinking the file. Paydown
   direction is the corpus machinery (mutation appliers, fixture helpers, corpus drivers), never the
-  verdict functions — those *are* the guard.
+  verdict functions — those *are* the guard. **Now scheduled: v5.0 Phase 95 (TEST-20).**
 - **All four v4.4 `REVIEW.md` files read `status: issues_found`** though every finding was fixed and
   committed. `--fix` does not reconcile the review file it acted on, so frontmatter alone misreports
   the milestone. gsd-core behaviour; monitor.
@@ -79,15 +96,17 @@ promoted from PROJECT.md, and one Phase 80 residual. Same posture as v4.1 and v4
 - **Nyquist traceability:** phases 79, 81, 82, 84, 85 and 87 have real automated coverage but no
   `VALIDATION.md`; 86 is a deliberate partial. Not worth a phase — revisit only if a future Nyquist
   audit demands it. All four v4.4 phases *do* have one.
-- **gsd-core defect 2** (`milestone_name` read-path mis-binding) — reconfirmed on 1.12.0,
+- **gsd-core defect 2** (`milestone_name` read-path mis-binding) — reconfirmed on 1.13.0,
   deliberately **not filed upstream** (operator decision 2026-08-22). Standing monitor only.
   Defect 1's local `audit.cjs` patch is **retired** (fixed upstream in 1.12.0) and defect 3
   (`init.phase-op` on archived phases) is closed — the reapply-after-`/gsd-update` obligation for
-  defect 1 is discharged. The 1.12.0 stale-hooks statusline false positive is locally patched with
-  a one-liner that does **not** survive an upgrade (recovery command in CLAUDE.md).
+  defect 1 is discharged. The 1.12.0 stale-hooks statusline false positive is also **retired**
+  (fixed upstream in 1.13.0, #4092).
 - **`SEED-001`** (dormant) — GCP identity history scrub, fires only if the repo leaves private.
-  **`SEED-002`** (dormant) — global `/matches` rework, fires when the flat cross-tournament list
-  becomes unusable as seasons accumulate. Both excluded at v4.3 and v4.4 scoping.
+  Excluded again at v5.0 scoping (2026-09-07); trigger has not fired.
+  **`SEED-002`** (global `/matches` rework) — **no longer dormant.** Promoted ahead of its own
+  trigger into v5.0 as UX-15, Phase 94 (2026-09-07 operator decision, since VIEW-07/08/09 change how
+  matches are reached). Three recorded options stay open for `/gsd-discuss-phase 94`.
 
 ## Accumulated Context
 
@@ -111,7 +130,8 @@ promoted from PROJECT.md, and one Phase 80 residual. Same posture as v4.1 and v4
 - **`scripts/__tests__/` proportionality is per-suite, not a shared ceiling (Phase 89, D-89-11).**
   CLAUDE.md calibration rule 3 carries no repository-wide number; `failsafe-binding.test.sh` is
   named there as the one plainly disproportionate suite (2,134 lines, re-derive with `wc -l` before
-  trusting any figure), not brought under a threshold.
+  trusting any figure), not brought under a threshold. **v5.0 Phase 95 (TEST-20) is the paydown
+  attempt** — corpus machinery only, verdict functions untouched.
 
 - **Deploy-path duplication is closed (v4.3, Phase 86).** `scripts/deploy-cloudrun.sh` now runs the
   same `ci-verify-backend-origin.sh` fail-closed gate CI runs, unconditionally, immediately before
@@ -130,7 +150,8 @@ promoted from PROJECT.md, and one Phase 80 residual. Same posture as v4.1 and v4
   `--no-file-parallelism` — the default parallel run is flaky on this box. `npm run build`
   (`tsc -b && vite build`) is the deterministic type-check signal, green at 2,375 modules. The
   CLAUDE.md gate is mandatory for any plan touching `frontend/`:
-  `cd frontend && npm run lint && npm run test && npm run build`.
+  `cd frontend && npm run lint && npm run test && npm run build`. **All four v5.0 phases touch
+  `frontend/` — the gate applies to every one.**
 
 - **Backend runs always-warm** on Cloud Run (`min-instances=1`, Scenario D, v3.5); frontend stays
   scale-to-zero. Both platforms deploy **manually only** (`workflow_dispatch`), and both gate
@@ -141,8 +162,8 @@ promoted from PROJECT.md, and one Phase 80 residual. Same posture as v4.1 and v4
   importers source the single shared guard `scripts/lib/confirm-target.sh` (Phase 77, hardened
   Phase 78, query-string rejection added Phase 86).
 
-- **14 Flyway migrations applied (V1–V14); next is V15.** No schema work in v4.3; V14 (D-14, v4.4
-  Phase 90) renamed the wing-back position codes LWB/RWB to the winger codes LW/RW.
+- **14 Flyway migrations applied (V1–V14); next is V15.** No schema work in v4.3 or v4.4;
+  **v5.0 Phase 92 (TOUR-06) is expected to add V15** — the `tournaments.active` flag.
 
 - **Shared frontend components:** `BrandTable` (`components/ui/brand-table.tsx`) and `PageShell`
   (`components/layout/PageShell.tsx`) own the table treatment and page shell; all seven manager
@@ -157,15 +178,28 @@ promoted from PROJECT.md, and one Phase 80 residual. Same posture as v4.1 and v4
   `display`, not the tag, before bounding text on any element, and assert the **negative** in the
   test.
 
+- **`useCanWrite()` and `TournamentDetailPage`'s read-only threading already exist** (v4.0/v4.2).
+  `useCanWrite()` returns true only for `role === 'MANAGER'` (fail-safe), and standings/matches/
+  bracket already honour it. **v5.0 Phase 93 (VIEW-07/08) is a reachability fix, not new read-only
+  UI** — the blockers are `ProtectedRoute` wrapping both routes and `/api/tournaments` not being
+  token-reachable. The `/api/player/{token}/**` prefix is already `permitAll` + interceptor-guarded
+  and already serves a tournaments list (Phase 50/v3.0), so there's an established pattern to
+  extend.
+
 ## Session Continuity
 
-Last session: 2026-09-07
-Stopped at: v4.4 shipped and archived (2026-09-07). No active milestone; `.planning/REQUIREMENTS.md` is absent by design until `/gsd-new-milestone` recreates it. Next phase number is 92 — and per CLAUDE.md, a new phase routes to `/gsd-discuss-phase`, never straight to `/gsd-plan-phase`.
+Last session: 2026-09-08
+Stopped at: v5.0 ROADMAP.md created (4 phases, 92–95, 9/9 requirements mapped) and
+REQUIREMENTS.md traceability filled. Phase 92 not yet discussed (no `92-CONTEXT.md`, no
+`92-UI-SPEC.md`) — per CLAUDE.md, route to `/gsd-discuss-phase 92` next, never straight to
+`/gsd-plan-phase`. Phase 93 additionally carries an unresolved D-02 scope decision that
+`/gsd-discuss-phase 93` must settle before it can be planned; Phase 94 carries three open
+`/matches` rework options for `/gsd-discuss-phase 94` to resolve.
 Resume file: None
 
 ## Operator Next Steps
 
-- Start the next milestone with /gsd-new-milestone
+- Run `/gsd-discuss-phase 92` to bound Phase 92's scope before planning.
 
 ### Quick Tasks Completed
 
@@ -326,14 +360,14 @@ edit the artifact and it resurfaces at the next scan and must be acknowledged ag
 
 **v4.4 close (2026-09-07):** 0 items newly acknowledged — the close was `verified_closeout`. The 3
 rows below still carrying suppression are the two v4.3 todos (both since resolved by Phases 89 and
-91) and the two dormant seeds; only the gsd-core monitor todo and the two seeds remain genuinely
-open.
+91) and the two dormant seeds; only the gsd-core monitor todo and SEED-001 remain genuinely open —
+**SEED-002 was promoted into v5.0 (Phase 94) at 2026-09-07 scoping and is no longer dormant.**
 
 | Category | Item | Status | Deferred At | Milestone |
 |----------|------|--------|-------------|-----------|
 | todos | 2026-08-31-archive-all-finished-artifacts-under-milestones.md | (presence-only) | 2026-08-31 | v4.3 |
 | todos | 2026-08-31-failsafe-guard-outgrew-what-it-guards.md | (presence-only) | 2026-08-31 | v4.3 |
-| seeds | SEED-002-global-matches-view-rework | dormant | 2026-08-31 | v4.3 |
+| seeds | SEED-002-global-matches-view-rework | promoted → v5.0 Phase 94 | 2026-08-31 | v4.3 |
 | seeds | SEED-001-gcp-identity-history-scrub | dormant | 2026-08-22 | v4.2 |
 | todos | 2026-08-02-orphaned-bash-test-files-not-in-ci.md | (presence-only) | 2026-08-22 | v4.2 |
 | todos | 2026-08-03-gsd-core-audit-open-count-cap-and-milestone-name.md | (presence-only) | 2026-08-22 | v4.2 |

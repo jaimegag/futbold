@@ -44,7 +44,7 @@ not use (`checkbox`, `form`, `input`, `label`, `popover`, `select`, `sheet`, `ta
 
 | Component | Import path | Notes |
 |-----------|-------------|-------|
-| Badge | `@/components/ui/badge` | The active-tournament status badge (D-04). `badgeVariants` opens with `inline-flex` — the flex-`<Badge>` trap applies to any *bounded/truncated* text inside it (CLAUDE.md §"UI Components"). This phase's badge text is the fixed literal `"Active"` — never truncated, never width-capped — so the trap does not fire here, but do not reuse this badge for anything with variable-length text without the inner-`<span>` treatment. |
+| Badge | `@/components/ui/badge` | The active-tournament status badge (D-04). `badgeVariants` opens with `inline-flex` — the flex-`<Badge>` trap applies to any *bounded/truncated* text inside it (CLAUDE.md §"UI Components"). This phase's badge text is the fixed literal `"Active"` — never truncated, never width-capped — so the trap does not fire here, but do not reuse this badge for anything with variable-length text without the inner-`<span>` treatment. Separately, `badgeVariants`' base class ships `font-medium` (500) — this phase's badge className adds `font-semibold` to override it to 600; see Typography below. |
 | Dialog / DialogContent | `@/components/ui/dialog` | The breakdown overlay (D-14). `DialogContent`'s own base classes (`w-full max-w-[calc(100%-2rem)] … sm:max-w-lg`) are already correct at phone widths — this phase deletes the local override rather than repairing it. |
 | Button (`icon-xs` / `icon-sm` sizes) | `@/components/ui/button` | Row-action icon buttons. The new Set/Clear Active control is a third icon button in `TournamentRowActions`, mirroring the existing Edit/Delete pair and `PlayerRowActions`' Deactivate/Reactivate toggle — no new button variant needed. |
 | Table / BrandTable | `@/components/ui/table`, `@/components/ui/brand-table` | `TournamentTable`'s desktop rendering. Not restructured this phase — only the Name cell gains a sibling badge. `BRAND_ACCENT_ACTIVE_CLASS` (defined in `brand-table.tsx`) is the badge's color source — do not hardcode `#8b1c1c`/`#fdecec` a second time. |
@@ -92,10 +92,13 @@ from `text-muted-foreground` color, never a lighter weight) and **600 semibold**
 figures, the active-tournament badge text). Nothing in this phase introduces a third weight.
 
 Applied to this phase's new elements:
-- Active badge text ("Active"): 12px / 600 (matches `badgeVariants`' own `text-xs font-medium` —
-  `font-medium` in this codebase's scale renders as 500, which is the ONE inherited exception:
-  do not fight the shadcn `Badge` primitive's built-in weight, override only `bg-*`/`text-*` color
-  via `BRAND_ACCENT_ACTIVE_CLASS`, not `font-*`).
+- Active badge text ("Active"): 12px / 600. `badgeVariants`' own base class ships `text-xs
+  font-medium`, and `font-medium` in this codebase's scale renders as 500 — a third weight if left
+  alone. This phase's badge className is
+  `` `${BRAND_ACCENT_ACTIVE_CLASS} font-semibold` `` (see Design Notes below), so `font-semibold`
+  (600) wins the cascade over the primitive's own `font-medium` and the rendered weight is 600, the
+  same as every other semibold instance in this contract. No 500-weight text ever reaches the DOM;
+  there is no inherited exception.
 - Row-action icon buttons: no text, icon-only (`size-6`/`size-8` per existing `icon-xs`/`icon-sm`).
 - Mobile breakdown card: date + opponent header at 14px/400 (`text-sm`), Goals/Assists/Minutes
   labels at 12px/400 muted, their values at 16px/600 tabular-nums (Display role), position chips
@@ -126,8 +129,8 @@ count at exactly two (accent maroon, destructive red), unchanged from the rest o
 | Element | Copy |
 |---------|------|
 | Active badge | `Active` — exact literal, no variants, never pluralized or parameterized |
-| Row action (inactive → active) | Button `title`: `Set Active`. `aria-label`: `` Set {tournament.name} as active tournament `` |
-| Row action (active → inactive) | Button `title`: `Clear Active`. `aria-label`: `Clear active tournament` |
+| Row action (inactive → active) | Button `title`: `Set as Active`. `aria-label`: `` Set {tournament.name} as active tournament `` |
+| Row action (active → inactive) | Button `title`: `Clear Active Tournament`. `aria-label`: `Clear active tournament` |
 | Empty state (season with a tournament but no imported stats, D-11) | Reuses the existing `AggregateStatsTable` constant `EMPTY_MESSAGE = 'No stats available for this filter.'` verbatim — **no new empty-state copy this phase.** This is the deliberate D-11 outcome: an honest, actionable, un-annotated empty state rather than a disabled/greyed option. |
 | Error state | **None introduced this phase.** Neither the two new PATCH mutations nor the season-source query swap (D-10) get a dedicated error banner/toast — this codebase has no app-wide toast system (`grep -rl toast frontend/src` finds exactly one unrelated file, `GetLinkDialog.tsx`), and neither `useCreateTournament`/`useUpdateTournament`/`useDeleteTournament` today. The two new hooks (`useActivateTournament`/`useDeactivateTournament`) follow that same established silent-`onSuccess`-invalidate shape; a failed mutation surfaces only through TanStack Query's default (no visible UI change, safe no-op) — consistent with, not a regression from, current behavior. |
 | Destructive confirmation | **No new destructive actions this phase.** Activate/Deactivate follow the `PATCH /{id}/deactivate`+`/reactivate` convention (CLAUDE.md §"API Conventions": reversible, no `confirm()` needed) — identical posture to the existing Player deactivate/reactivate. The existing Delete confirmation on tournaments is unchanged by this phase. |
@@ -171,25 +174,44 @@ under `registries` beyond the shadcn default (`@shadcn`).
 
 ### 1. Active-tournament badge + row control (D-01, D-04, D-05, D-07)
 
+**Primary visual anchor:** the "Active" badge itself. It is the one accent-colored element on the
+row (Color contract above reserves the maroon accent for it and nothing else new this phase), so on
+any row that carries it, the badge is what the eye lands on first — that is the whole point of D-04
+("an at-a-glance answer to which one is active"). The row-action icon is deliberately neutral
+precisely so it never competes with the badge for that role.
+
 - **Badge placement, desktop (`TournamentTable`'s Name column cell):** wrap the existing name
   `<button>` and the badge in a `flex items-center gap-2` row —
-  `{tournament.isActive && <Badge className={BRAND_ACCENT_ACTIVE_CLASS}>Active</Badge>}` as a
-  sibling after the button, never inside it.
+  `` {tournament.isActive && <Badge className={`${BRAND_ACCENT_ACTIVE_CLASS} font-semibold`}>Active</Badge>} ``
+  as a sibling after the button, never inside it. The `font-semibold` is load-bearing, not
+  decorative — see Typography: `Badge`'s own `cn(badgeVariants({variant}), className)` merge order
+  runs through `twMerge` (`frontend/src/lib/utils.ts`), which resolves the conflicting
+  `font-medium`/`font-semibold` utility pair by keeping the later one, so this override reliably
+  wins over the primitive's built-in `font-medium` — confirmed by reading `badge.tsx` and
+  `utils.ts` directly, not assumed from class order.
 - **Badge placement, mobile (`md:hidden` card stack):** in the existing top `flex items-center
   gap-2.5` row, insert the badge between the name block (`flex-1 min-w-0`) and
-  `TournamentRowActions` — `{tournament.isActive && <Badge className={BRAND_ACCENT_ACTIVE_CLASS}>Active</Badge>}`.
+  `TournamentRowActions` —
+  `` {tournament.isActive && <Badge className={`${BRAND_ACCENT_ACTIVE_CLASS} font-semibold`}>Active</Badge>} ``
+  (same `font-semibold` override, same reasoning).
 - **Row control, `TournamentRowActions.tsx`:** add one icon button between the existing Edit
   button and the divider-then-Delete pair (mirrors `PlayerRowActions`' Deactivate/Reactivate
   slot exactly):
-  - Not active → `Star` icon (lucide), `title="Set Active"`, neutral coloring
+  - Not active → `Star` icon (lucide), `title="Set as Active"`, neutral coloring
     (`text-muted-foreground hover:text-foreground`, same as Edit).
-  - Active → `StarOff` icon (lucide), `title="Clear Active"`, same neutral coloring — do not use
-    the destructive red here; clearing the active flag is not a destructive action.
+  - Active → `StarOff` icon (lucide), `title="Clear Active Tournament"`, same neutral coloring — do
+    not use the destructive red here; clearing the active flag is not a destructive action.
   - Both fire the existing `PATCH /{id}/activate` / `/deactivate` mutation shape with no
     `confirm()` dialog (reversible).
 - **Do not** color the row-action icon with the maroon accent — see Color contract above.
 
 ### 2. Mobile breakdown overlay (D-13, D-14, D-15)
+
+**Primary visual anchor:** the three Goals/Assists/Minutes stat values inside each card
+(`text-base font-semibold tabular-nums` — the Display typographic role). They are the only
+16px/600 text in the card; the date/opponent header and the position chips both sit at 12–14px/400,
+so the stat row reads first, mirroring the six-column table's own emphasis at `sm+` (numbers, not
+labels, are what a manager is scanning for).
 
 - **`DialogContent` className:** replace
   `"w-[50vw] max-w-[50vw] sm:w-[50vw] sm:max-w-[50vw]"` with **`"sm:max-w-3xl"`** — no base-breakpoint

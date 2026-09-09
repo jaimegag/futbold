@@ -100,9 +100,19 @@ Applied to this phase's new elements:
   same as every other semibold instance in this contract. No 500-weight text ever reaches the DOM;
   there is no inherited exception.
 - Row-action icon buttons: no text, icon-only (`size-6`/`size-8` per existing `icon-xs`/`icon-sm`).
-- Mobile breakdown card: date + opponent header at 14px/400 (`text-sm`), Goals/Assists/Minutes
+- Mobile breakdown card: date + opponent header at 14px/400 (`text-sm font-normal`, not
+  `font-medium` — see the explicit note in Design Notes §2's date-header bullet, which is this
+  document's second and last brush with the `font-medium`-is-500 trap), Goals/Assists/Minutes
   labels at 12px/400 muted, their values at 16px/600 tabular-nums (Display role), position chips
   unchanged at 12px/400 (existing `text-xs` chip markup, untouched).
+
+**Sweep result:** every `font-*` utility class string authorized anywhere in this document was
+grepped after the badge fix above. Two families exist: `font-semibold` (the Badge override, the
+stat-value Display role, both 600 — correct) and, previously, one stray `font-medium` on the
+mobile breakdown card's date header (Design Notes §2) that this revision corrects to `font-normal`
+(see below). No other weight-bearing utility (`font-light`, `font-bold`, or a bare `font-medium`)
+appears in any authorized class string in this document. Exactly two weights reach the DOM: 400 and
+600.
 
 ---
 
@@ -223,8 +233,19 @@ labels, are what a manager is scanning for).
   `className="sm:hidden space-y-2"`, `data-testid="breakdown-cards"`, each card
   `bg-white rounded-md border p-3` (byte-identical shape to `PlayerTable.tsx:72+`, per D-13):
   - Header row: `flex items-center justify-between gap-2` — date on the left
-    (`text-sm font-medium whitespace-nowrap`, `format(parseISO(row.matchDate), 'dd MMM yyyy')`,
+    (`text-sm font-normal whitespace-nowrap`, `format(parseISO(row.matchDate), 'dd MMM yyyy')`,
     unchanged formatting), opponent on the right in a `<span className="truncate min-w-0 flex-1 text-right text-sm text-muted-foreground">`.
+    **`font-normal`, not `font-medium`, is deliberate and load-bearing:** D-13's "byte-identical to
+    `PlayerTable.tsx:72+`" mandate governs the card's *container* shape only —
+    `bg-white rounded-md border p-3`, `space-y-2`, `data-testid` — never text weight; `PlayerTable`
+    has no date-equivalent element to mirror in the first place (its only comparable text is the
+    name `Link`, which is a different element serving a different role). Absent that instruction,
+    the date header falls under this document's ordinary Typography contract, where 14px text is
+    the Body role at 400 (see Typography above). `font-medium` would render as 500 in this
+    codebase's scale — a third weight — so it is written here as `font-normal` explicitly rather
+    than left bare, precisely so a future edit cannot reintroduce the 500-weight trap by "matching"
+    `PlayerTable`'s name-link styling out of visual habit. This is the one class in this document
+    that needed correcting after the Badge fix; see the Typography section's sweep note above.
   - Stat row directly beneath: `grid grid-cols-3 gap-2 text-center` — three cells, each a stacked
     label/value pair: label `text-xs text-muted-foreground` ("Goals" / "Assists" / "Minutes"),
     value `text-base font-semibold tabular-nums` (the Display typographic role).

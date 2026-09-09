@@ -149,16 +149,46 @@ count at exactly two (accent maroon, destructive red), unchanged from the rest o
 
 ## UI Considerations
 
-Applicable state considerations resolved: 6 covered, 1 backstop, 0 unresolved.
+Probe run over the 6 surfaces this spec describes (`ui-consideration-probe.cjs`, 8 categories each
+= 48 applicable). Detected kinds were confirmed against the spec prose; the classifier fired all 8
+categories on 5 of 6 surfaces, and the one miss — `long-text` on the `sm+` table (E4) — was added by
+hand at kind-confirmation before resolution.
+
+**48 applicable — 46 covered, 1 backstop, 1 unresolved.**
+
+Surfaces: **E1** active badge on the tournament row · **E2** Set-Active/Clear-Active row control ·
+**E3** mobile breakdown card stack · **E4** `sm+` six-column breakdown table · **E5** By
+Tournament / By Season dropdowns · **E6** aggregate-stats empty state.
 
 | Category | Element(s) | Status | Resolution / Reason |
 |----------|------------|--------|---------------------|
-| zero-one-many | Active badge across all tournament rows | ✅ covered | At most one row ever renders the badge — enforced by the backend `@Transactional` clear-then-set plus the V15 partial unique index (D-05), never by the UI counting anything. The badge is a pure render of `tournament.isActive`. |
-| empty | By Season dropdown selecting a season whose tournament has no imported stats (D-11/STAT-16) | ✅ covered | Renders the existing `AggregateStatsTable` empty message verbatim — see Copywriting Contract row above. No conditional/annotated variant. |
-| overflow | Breakdown dialog stats table at 360px/390px (UX-14) | ✅ covered | The six-column `<table>` is hidden below `sm` and replaced by the card stack (D-13); the surviving `sm+` table's `overflow-x-auto` wrapper gains `min-w-0` so it can still clip inside `DialogContent`'s `grid` layout even though it no longer needs to at those two proof widths (D-15). |
-| long-text | Opponent name in the mobile breakdown card header | 🧪 backstop | `truncate` lands on a plain `<span className="truncate min-w-0 flex-1">` — never a `<button>` or `<Badge>` (CLAUDE.md's computed-`display` trap). Structural vitest assertion: the truncating element's tag is `span` and it is not a descendant of `[data-slot="badge"]`/`button`. Real overflow behavior is confirmed only in the D-16 real-browser check at 360px/390px — jsdom cannot observe it. |
-| populated | Active badge + row-action icon co-existing with a long tournament name, at both table widths | ✅ covered | Both the badge (`shrink-0` built into `badgeVariants`) and the row-action icon button are non-shrinking; only the name's own `<span className="truncate block">` (desktop button already established, mobile card `<span>`) absorbs width pressure — same pattern already proven for `TournamentRowActions` in the existing card stack. |
-| loading | Breakdown dialog fetch, By Tournament/By Season dropdowns | ✅ covered | Existing `"Loading..."` text state (`PlayerMatchBreakdownDialog.tsx`) is unchanged — no new loading copy or spinner introduced this phase. |
+| empty | E1, E2 — no tournaments exist | ✅ covered | No rows render, so neither the badge nor the row control renders. The tournaments list's own pre-existing empty state governs and is unchanged this phase. |
+| empty | E3, E4 — breakdown dialog with zero matches | ✅ covered | `PlayerMatchBreakdownDialog.tsx:60-61` already ships `No match stats recorded yet.` on `data.length === 0`, above the breakpoint split. The card stack and the `sm+` table both sit inside that guard, so neither renders at zero and no new empty copy is introduced. |
+| empty | E5 — no tournaments or no seasons at all | ✅ covered | Existing behavior, unchanged: both seed effects guard on `length > 0` (`StatsPage.tsx`), so nothing is selected, `isEmptySelection` is true, and the aggregate query stays `enabled: false`. |
+| empty | E6 — filter matches no imported stats | ✅ covered | Renders `AggregateStatsTable`'s existing `EMPTY_MESSAGE = 'No stats available for this filter.'` verbatim — see the Copywriting Contract row. This is the deliberate D-11 outcome (honest empty state, not a disabled/greyed option). |
+| loading | E3, E4, E5, E6 — data still fetching | ✅ covered | Existing `Loading...` text state (`PlayerMatchBreakdownDialog.tsx:58-59`) and the Stats page's existing `isLoading` handling are unchanged — no new spinner, skeleton or copy this phase. |
+| loading | E2 — activate/deactivate PATCH in flight | ✅ covered | The clicked Star/StarOff button is `disabled` while its own mutation `isPending`; Edit and Delete in the same row are NOT gated. This prevents a double-click firing two activate calls and the badge flickering between rows. The at-most-one invariant is already safe server-side (D-05 transactional clear-then-set + V15 partial unique index), so this is UI steadiness only, not a correctness guard. |
+| error | E1–E6 | ✅ covered | **No new error surface this phase**, deliberately — see the Copywriting Contract "Error state" row. Neither new PATCH hook nor the season-source swap (D-10) gets a banner or toast; this codebase has no app-wide toast system and no existing tournament mutation has one. A failed mutation is a safe visible no-op. `StatsPage`'s pre-existing `aggregateError` handling is untouched. |
+| populated | E1 | ✅ covered | Exactly one row carries the accent-colored `Active` badge — the row's primary visual anchor per Design Notes §1. |
+| populated | E2 | ✅ covered | `Star` + `Set as Active` on inactive rows, `StarOff` + `Clear Active Tournament` on the active row, neutral coloring so it never competes with the badge. |
+| populated | E3, E4 | ✅ covered | Card stack below `sm` (header row, three-cell stat grid, position chips); six-column table at `sm+`. Stat values are the card's primary anchor per Design Notes §2. |
+| populated | E5, E6 | ✅ covered | By Tournament opens on the flagged active tournament (STAT-15); By Season opens on the newest season (STAT-16). |
+| partial | E5 — no tournament is flagged active | ✅ covered | Seed falls back to **today's behavior**: `tournaments.find(t => t.isActive) ?? tournaments[0]`. Nothing regresses for a manager who never uses the new control, and the Stats page never opens on an empty selection just because no flag is set. Explicitly NOT a second behavior change (newest-by-start-date was considered and rejected as out of scope). |
+| partial | E1, E2 — a `TournamentResponse` without `isActive` | ✅ covered | A missing/undefined `isActive` is falsy: the badge does not render and the control shows the `Star`/`Set as Active` branch. D-07 puts the field on the existing DTO, so this only arises from a stale cache and degrades to the pre-phase appearance rather than to a broken one. |
+| partial | E3, E4 — a match with zero minutes in every position | ✅ covered | Position chips are already filtered by `row.positionMinutes.filter(pm => pm.minutes > 0)` (reused verbatim); the chip row renders empty and the card's stat grid still shows its three values. |
+| partial | E6 | ✅ covered | Same single empty message; no partial-data variant is introduced. |
+| overflow | E3, E4 — stats table at 360px / 390px (UX-14) | ✅ covered | The six-column `<table>` is hidden below `sm` and replaced by the card stack (D-13); the surviving `sm+` table's `overflow-x-auto` wrapper gains `min-w-0` so it can still clip inside `DialogContent`'s `grid` layout even though it no longer needs to at those two proof widths (D-15). |
+| overflow | E1, E2 — badge + control beside a long tournament name | ✅ covered | Both the badge (`shrink-0` built into `badgeVariants`) and the row-action icon buttons are non-shrinking; only the name's own `<span className="truncate block">` absorbs width pressure. |
+| overflow | E5, E6 | ✅ covered | Dropdown and empty-state surfaces are pre-existing and unchanged in shape this phase. |
+| zero-one-many | E1 — badge across all rows | ✅ covered | At most one row ever renders the badge — enforced by the backend `@Transactional` clear-then-set plus the V15 partial unique index (D-05), never by the UI counting anything. The badge is a pure render of `tournament.isActive`. |
+| zero-one-many | E2 | ✅ covered | One control per row; at most one row is ever in the `StarOff` branch, for the same backend-enforced reason. |
+| zero-one-many | E3, E4 | ✅ covered | One card per match with `space-y-2` between; zero handled by the dialog's existing empty guard; copy is never pluralized. |
+| zero-one-many | E5, E6 | ✅ covered | Multi-select supports zero, one and many selections today; `isEmptySelection` already covers the zero case. |
+| long-text | E3 — opponent name in the mobile card header | 🧪 backstop | `truncate` lands on a plain `<span className="truncate min-w-0 flex-1">` — never a `<button>` or `<Badge>` (CLAUDE.md's computed-`display` trap). Structural vitest assertion: the truncating element's tag is `span` and it is not a descendant of `[data-slot="badge"]` / `button`. Real overflow behavior is confirmed only in the D-16 real-browser check at 360px/390px — jsdom cannot observe it. |
+| long-text | E1, E2 | ✅ covered | Badge copy is the fixed literal `Active` — never pluralized or parameterized, so it cannot grow. The row control's `aria-label` embeds `{tournament.name}`, which is assistive-text only and has no layout effect. |
+| long-text | E4 — opponent name in the `sm+` table cell | ✅ covered | The cell is not bounded; a long opponent widens the table and the `overflow-x-auto` wrapper scrolls it. That is D-15's deliberate behavior for this surface, not a gap — UX-14 targets the below-`sm` overlay only. |
+| long-text | E6 | ✅ covered | Fixed constant message; cannot grow. |
+| long-text | E5 — long tournament name in the multi-select trigger | ⚠ unresolved | **Named residual, dismissed with reason.** The trigger is a pre-existing shadcn surface this phase does not touch, and bounding it would mean applying the inner-span pattern to a primitive with the flex-`display` trap CLAUDE.md documents — scope this phase was not given. The planner should treat "the untouched select trigger renders acceptably at all name lengths" as an assumption, not a verified truth. |
 
 <!-- Status vocabulary (locked by probe-core projectTruths):
      ✅ covered   → a plain truth string lifted into must_haves.truths
@@ -213,6 +243,9 @@ precisely so it never competes with the badge for that role.
     not use the destructive red here; clearing the active flag is not a destructive action.
   - Both fire the existing `PATCH /{id}/activate` / `/deactivate` mutation shape with no
     `confirm()` dialog (reversible).
+  - The clicked button is `disabled` while its own mutation is `isPending` (Edit and Delete in the
+    same row are NOT gated) — see UI Considerations, `loading` / E2. This is UI steadiness only:
+    D-05 already makes a double-activate safe server-side.
 - **Do not** color the row-action icon with the maroon accent — see Color contract above.
 
 ### 2. Mobile breakdown overlay (D-13, D-14, D-15)

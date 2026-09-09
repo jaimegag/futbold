@@ -109,7 +109,15 @@ phone widths.
 **Success Criteria** (what must be TRUE):
 
   1. Manager can mark any one tournament as the active tournament, and can change which tournament
-     is active, from the tournament form.
+     is active, **from the tournaments list** (a row action, `PATCH /api/tournaments/{id}/activate`
+     and `/deactivate`).
+     *Restated in-phase 2026-09-09 per `92-CONTEXT.md` D-01, on the Phase 90 D-08 / Phase 87 D-05
+     precedent. This criterion previously read "from the tournament form". The operator's ruling,
+     verbatim: "Simplicity and better fit trumps whatever was said before in the roadmap." A
+     standalone reversible PATCH verb pair is the shape this codebase already uses for
+     player deactivate/reactivate (CLAUDE.md § API Conventions); a form checkbox would bury a state
+     toggle inside a full `PUT`. Do not reopen this on the grounds that the roadmap once said
+     "form".*
   2. At most one tournament is ever active — activating a tournament deactivates whichever one was
      previously active, enforced by the backend rather than only by the UI.
   3. The Stats "By Tournament" dropdown opens on the active tournament rather than the most
@@ -118,10 +126,23 @@ phone widths.
      tournament exists but has no imported match stats yet — confirmed against live data first,
      since the existing sort and seed code already looks correct and the true defect is diagnosed
      rather than assumed.
-  5. In a real browser at 360px and 390px, the player match-breakdown overlay's stats table stays
-     fully inside the dialog with no text or columns escaping to the right.
+  5. In a real browser at 360px and 390px, **nothing in the player match-breakdown overlay escapes
+     the dialog to the right, and the per-match data is readable without horizontal scrolling.**
+     *Restated in-phase 2026-09-09 per `92-CONTEXT.md` D-13, same precedent as criterion 1. This
+     criterion previously read "the overlay's stats table stays fully inside the dialog". Below the
+     `sm` breakpoint there will be no table: the six-column grid is replaced by a one-card-per-match
+     stack, because Phase 90 D-09 already ruled that side-scrolling a grid on a phone is "the
+     canonical example of not usable". The clipped-horizontal-scroll alternative satisfies the old
+     wording's letter and leaves the defect.*
 
-**Plans**: TBD
+**Plans**: 4 plans
+
+Plans:
+- [ ] 92-01-PLAN.md — Active-tournament flag end-to-end: V15 migration + partial unique index, the two PATCH verbs, and the tournaments-list badge and row control (TOUR-06)
+- [ ] 92-02-PLAN.md — Season list reproduce-then-fix: stage the gap against live dev data, then re-source `GET /api/stats/seasons` from `tournaments.season` (STAT-16)
+- [ ] 92-03-PLAN.md — Stats "By Tournament" dropdown seeds on the flagged active tournament, with today's fallback when none is flagged (STAT-15)
+- [ ] 92-04-PLAN.md — Mobile breakdown overlay: delete the width override, clip the table wrapper, card stack below `sm`, proven in a real browser at 360/390px (UX-14)
+
 **UI hint**: yes
 
 ### Phase 93: Player-Facing Tournament Access
@@ -195,7 +216,7 @@ drivers) is smaller, while every verdict the guard reaches today is unchanged.
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 92 — Stats Page Defaults & Mobile Readability | 0/TBD | Not started | - |
+| 92 — Stats Page Defaults & Mobile Readability | 0/4 | Not started | - |
 | 93 — Player-Facing Tournament Access | 0/TBD | Not started | - |
 | 94 — Matches View Rework | 0/TBD | Not started | - |
 | 95 — Failsafe Corpus Paydown | 0/TBD | Not started | - |

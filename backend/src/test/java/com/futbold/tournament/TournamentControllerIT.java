@@ -6,6 +6,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.client.TestRestTemplate;
 import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.core.ParameterizedTypeReference;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.*;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
@@ -180,6 +181,71 @@ class TournamentControllerIT {
             HttpMethod.PATCH, null, Map.class);
         assertThat(rawResponse.getStatusCode()).isEqualTo(HttpStatus.OK);
         assertThat(rawResponse.getBody()).containsKey("isActive");
+    }
+
+    @Test
+    void activateTournament_clearsPreviouslyActive() {
+        var tournamentA = restTemplate.postForEntity(baseUrl(),
+            new TournamentDto.CreateTournamentRequest("Tournament A", "LEAGUE", "2025-26", null, null, 90, 9),
+            TournamentDto.TournamentResponse.class).getBody();
+        var tournamentB = restTemplate.postForEntity(baseUrl(),
+            new TournamentDto.CreateTournamentRequest("Tournament B", "LEAGUE", "2025-26", null, null, 90, 9),
+            TournamentDto.TournamentResponse.class).getBody();
+
+        restTemplate.exchange(baseUrl() + "/" + tournamentA.id() + "/activate",
+            HttpMethod.PATCH, null, TournamentDto.TournamentResponse.class);
+        restTemplate.exchange(baseUrl() + "/" + tournamentB.id() + "/activate",
+            HttpMethod.PATCH, null, TournamentDto.TournamentResponse.class);
+
+        var listResponse = restTemplate.exchange(baseUrl(), HttpMethod.GET, null,
+            new ParameterizedTypeReference<List<TournamentDto.TournamentResponse>>() {});
+        List<TournamentDto.TournamentResponse> all = listResponse.getBody();
+
+        long activeCount = all.stream().filter(TournamentDto.TournamentResponse::isActive).count();
+        assertThat(activeCount).isEqualTo(1);
+        assertThat(all.stream().filter(TournamentDto.TournamentResponse::isActive).findFirst().get().id())
+            .isEqualTo(tournamentB.id());
+    }
+
+    @Test
+    void deactivateTournament_clearsFlag_returns200() {
+        var created = restTemplate.postForEntity(baseUrl(),
+            new TournamentDto.CreateTournamentRequest("Liga Local", "LEAGUE", "2025-26", null, null, 90, 9),
+            TournamentDto.TournamentResponse.class).getBody();
+
+        restTemplate.exchange(baseUrl() + "/" + created.id() + "/activate",
+            HttpMethod.PATCH, null, TournamentDto.TournamentResponse.class);
+
+        var response = restTemplate.exchange(baseUrl() + "/" + created.id() + "/deactivate",
+            HttpMethod.PATCH, null, TournamentDto.TournamentResponse.class);
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(response.getBody().isActive()).isFalse();
+
+        // D-02: "no tournament is active" must stay reachable after the first activation.
+        var listResponse = restTemplate.exchange(baseUrl(), HttpMethod.GET, null,
+            new ParameterizedTypeReference<List<TournamentDto.TournamentResponse>>() {});
+        assertThat(listResponse.getBody()).noneMatch(TournamentDto.TournamentResponse::isActive);
+    }
+
+    @Test
+    void secondActiveRowIsRejectedByTheDatabase(@Autowired TournamentRepository repo) {
+        var tournamentA = restTemplate.postForEntity(baseUrl(),
+            new TournamentDto.CreateTournamentRequest("Tournament A", "LEAGUE", "2025-26", null, null, 90, 9),
+            TournamentDto.TournamentResponse.class).getBody();
+        var tournamentB = restTemplate.postForEntity(baseUrl(),
+            new TournamentDto.CreateTournamentRequest("Tournament B", "LEAGUE", "2025-26", null, null, 90, 9),
+            TournamentDto.TournamentResponse.class).getBody();
+
+        restTemplate.exchange(baseUrl() + "/" + tournamentA.id() + "/activate",
+            HttpMethod.PATCH, null, TournamentDto.TournamentResponse.class);
+
+        // Bypass TournamentService.activate entirely — write straight through the
+        // repository to prove the V15 partial unique index itself rejects a second
+        // active row, not just the service's clear-then-set logic.
+        Tournament tournamentBEntity = repo.findById(tournamentB.id()).orElseThrow();
+        tournamentBEntity.setActive(true);
+        assertThatThrownBy(() -> repo.saveAndFlush(tournamentBEntity))
+            .isInstanceOf(DataIntegrityViolationException.class);
     }
 
     @Test

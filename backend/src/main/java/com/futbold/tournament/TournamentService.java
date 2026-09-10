@@ -69,14 +69,21 @@ public class TournamentService {
     @Transactional
     public TournamentDto.TournamentResponse activate(Long id) {
         Tournament tournament = findOrThrow(id);
-        tournamentRepository.findByActiveTrue()
-                .filter(t -> !t.getId().equals(id))
-                .ifPresent(previouslyActive -> {
-                    previouslyActive.setActive(false);
-                    tournamentRepository.save(previouslyActive);
-                });
-        tournament.setActive(true);
         try {
+            // saveAndFlush (not save) is load-bearing here: Hibernate's default dirty-check
+            // flush order does not guarantee this clear is written before the target's set
+            // below, and the V15 partial unique index rejects any instant where two rows are
+            // both is_active=true — even transiently within the same transaction. A plain
+            // save() left both updates to flush together in an order that could put the
+            // target's "true" write first, tripping the index against the still-active
+            // previous row (found via Task 3's activateTournament_clearsPreviouslyActive).
+            tournamentRepository.findByActiveTrue()
+                    .filter(t -> !t.getId().equals(id))
+                    .ifPresent(previouslyActive -> {
+                        previouslyActive.setActive(false);
+                        tournamentRepository.saveAndFlush(previouslyActive);
+                    });
+            tournament.setActive(true);
             return toResponse(tournamentRepository.save(tournament));
         } catch (DataIntegrityViolationException e) {
             throw new ResponseStatusException(HttpStatus.CONFLICT,

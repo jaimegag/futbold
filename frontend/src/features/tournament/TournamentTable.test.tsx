@@ -359,4 +359,61 @@ describe('TournamentTable', () => {
       expect(nameControl.textContent).toBe(longName);
     });
   });
+
+  describe('TOUR-06 active-tournament badge (D-04)', () => {
+    it('renders exactly one Active badge when exactly one tournament isActive', () => {
+      const tournaments: Tournament[] = [
+        makeTournament({ id: 1, name: 'Active Cup', startDate: '2024-06-01', isActive: true }),
+        makeTournament({ id: 2, name: 'Inactive Cup', startDate: '2024-05-01', isActive: false }),
+      ];
+
+      render(
+        <MemoryRouter>
+          <TournamentTable
+            tournaments={tournaments}
+            canWrite={false}
+            onEdit={vi.fn()}
+            onDelete={vi.fn()}
+            onActivate={vi.fn()}
+            onDeactivate={vi.fn()}
+            pendingActiveId={null}
+          />
+        </MemoryRouter>
+      );
+
+      // Scoped to the desktop table: both the desktop cell and the md:hidden mobile
+      // card render simultaneously in jsdom (no layout engine to honor the CSS
+      // breakpoint classes), so an unscoped query would double-count one active
+      // tournament's badge across both surfaces.
+      const table = screen.getByRole('table');
+      const badges = within(table).getAllByTestId('tournament-active-badge');
+      expect(badges).toHaveLength(1);
+      expect(badges[0].textContent).toBe('Active');
+    });
+
+    it('the badge is never nested inside the name button, and vice versa', () => {
+      const tournaments: Tournament[] = [
+        makeTournament({ id: 1, name: 'Active Cup', startDate: '2024-06-01', isActive: true }),
+      ];
+
+      render(
+        <MemoryRouter>
+          <TournamentTable
+            tournaments={tournaments}
+            canWrite={false}
+            onEdit={vi.fn()}
+            onDelete={vi.fn()}
+            onActivate={vi.fn()}
+            onDeactivate={vi.fn()}
+            pendingActiveId={null}
+          />
+        </MemoryRouter>
+      );
+
+      const badges = screen.getAllByTestId('tournament-active-badge');
+      for (const badge of badges) {
+        expect(badge.closest('button')).toBeNull();
+      }
+    });
+  });
 });

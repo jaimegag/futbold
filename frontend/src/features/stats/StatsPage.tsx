@@ -16,6 +16,10 @@ type Tab = 'all-time' | 'by-season' | 'by-tournament';
 // Seeds the "By Tournament" selection (D-06): the manager-flagged active tournament if one
 // exists, else the first tournament in the list (today's pre-phase fallback), else empty.
 // Pure — no hooks, no side effects — so the seeding rule is unit-testable directly.
+// Intentional named export of a pure helper alongside the page component (92-03 Task 1) —
+// fast-refresh is unaffected in practice since this export never changes independently of
+// the component that uses it.
+// eslint-disable-next-line react-refresh/only-export-components
 export function defaultTournamentSelection(tournaments: Tournament[]): string[] {
   if (tournaments.length === 0) return [];
   const active = tournaments.find(t => t.isActive);

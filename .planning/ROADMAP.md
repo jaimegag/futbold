@@ -138,9 +138,17 @@ phone widths.
 **Plans**: 4 plans
 
 Plans:
+**Wave 1**
+
 - [ ] 92-01-PLAN.md — Active-tournament flag end-to-end: V15 migration + partial unique index, the two PATCH verbs, and the tournaments-list badge and row control (TOUR-06)
+
+**Wave 2** *(blocked on Wave 1 completion)*
+
 - [ ] 92-02-PLAN.md — Season list reproduce-then-fix: stage the gap against live dev data, then re-source `GET /api/stats/seasons` from `tournaments.season` (STAT-16)
 - [ ] 92-03-PLAN.md — Stats "By Tournament" dropdown seeds on the flagged active tournament, with today's fallback when none is flagged (STAT-15)
+
+**Wave 3** *(blocked on Wave 2 completion)*
+
 - [ ] 92-04-PLAN.md — Mobile breakdown overlay: delete the width override, clip the table wrapper, card stack below `sm`, proven in a real browser at 360/390px (UX-14)
 
 **UI hint**: yes

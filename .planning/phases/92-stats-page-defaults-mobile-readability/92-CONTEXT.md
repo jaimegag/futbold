@@ -69,8 +69,7 @@ breakdown dialog (D-13).
   — **Reversibility:** the migration itself is one-way in the ordinary Flyway sense (V15 is applied
   and versioned); the *choice not to backfill* is trivially reversible with a follow-up UPDATE.
 
-- **D-04: The active tournament is visible in the tournaments list as a BADGE on the active row,
-  in both `TournamentTable` and its `md:hidden` card stack.**
+- **D-04: The active tournament is visible in the tournaments list as a BADGE on the active row, in both `TournamentTable` and its below-`md` card stack.**
   Without it the flag is invisible state and the manager would have to open each row to find which
   one is active. The badge is a **status indicator only** — it is not the control.
   **Rejected:** form/menu state only (smallest diff, but no at-a-glance answer to "which one is
@@ -195,8 +194,8 @@ breakdown dialog (D-13).
   else in this app).
   — **Reversibility:** reversible.
 
-- **D-14: The `DialogContent` width override is DELETED, not repaired, and a wider cap is set at
-  `sm:`.** `PlayerMatchBreakdownDialog.tsx:53` currently reads
+- **D-14: The `DialogContent` width override is DELETED, not repaired, and a wider cap is set at the `sm` breakpoint.**
+  `PlayerMatchBreakdownDialog.tsx:53` currently reads
   `w-[50vw] max-w-[50vw] sm:w-[50vw] sm:max-w-[50vw]` — the `sm:` variants are byte-identical to the
   base, so there is no mobile behaviour at all and the dialog is ~195px wide at 390px. shadcn's own
   `DialogContent` base (`dialog.tsx:62`) is already `w-full max-w-[calc(100%-2rem)] … sm:max-w-lg`,

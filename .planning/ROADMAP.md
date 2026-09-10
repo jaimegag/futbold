@@ -135,12 +135,12 @@ phone widths.
      canonical example of not usable". The clipped-horizontal-scroll alternative satisfies the old
      wording's letter and leaves the defect.*
 
-**Plans**: 4 plans
+**Plans**: 1/4 plans executed
 
 Plans:
 **Wave 1**
 
-- [ ] 92-01-PLAN.md — Active-tournament flag end-to-end: V15 migration + partial unique index, the two PATCH verbs, and the tournaments-list badge and row control (TOUR-06)
+- [x] 92-01-PLAN.md — Active-tournament flag end-to-end: V15 migration + partial unique index, the two PATCH verbs, and the tournaments-list badge and row control (TOUR-06)
 
 **Wave 2** *(blocked on Wave 1 completion)*
 
@@ -224,7 +224,7 @@ drivers) is smaller, while every verdict the guard reaches today is unchanged.
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 92 — Stats Page Defaults & Mobile Readability | 0/4 | Not started | - |
+| 92 — Stats Page Defaults & Mobile Readability | 1/4 | In Progress|  |
 | 93 — Player-Facing Tournament Access | 0/TBD | Not started | - |
 | 94 — Matches View Rework | 0/TBD | Not started | - |
 | 95 — Failsafe Corpus Paydown | 0/TBD | Not started | - |

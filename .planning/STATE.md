@@ -4,17 +4,17 @@ milestone: v5.0
 milestone_name: Player-Facing Views, Stats Defaults & Matches Rework
 current_phase: 92
 current_phase_name: Stats Page Defaults & Mobile Readability
-status: active
-stopped_at: Phase 92 UI-SPEC approved
-last_updated: "2026-09-10T03:21:59.365Z"
-last_activity: 2026-09-08
-last_activity_desc: v5.0 ROADMAP.md, STATE.md, and REQUIREMENTS.md traceability written
-state_head: 2e608881fcf0c795c1907577093855eaf6682a34
+status: executing
+stopped_at: Completed 92-01-PLAN.md
+last_updated: "2026-09-10T03:41:59.116Z"
+last_activity: 2026-09-09
+last_activity_desc: Phase 92 execution started
+state_head: 85952938f431a4bc7b939bd65ad3e9be0edaad87
 progress:
   total_phases: 4
   completed_phases: 0
   total_plans: 4
-  completed_plans: 0
+  completed_plans: 1
   percent: 0
 ---
 
@@ -25,16 +25,16 @@ progress:
 See: .planning/PROJECT.md (updated 2026-09-07 after v4.4 milestone close)
 
 **Core value:** A manager can run their entire team — roster to results — in one place, with stats flowing in automatically from SubTime CSV exports and available to players without extra work.
-**Current focus:** v5.0 Player-Facing Views, Stats Defaults & Matches Rework — roadmap created 2026-09-08, 4 phases (92–95), 9/9 requirements mapped. Next: `/gsd-discuss-phase 92` (no `92-CONTEXT.md` exists yet — per CLAUDE.md, a new phase never routes straight to `/gsd-plan-phase`).
+**Current focus:** Phase 92 — Stats Page Defaults & Mobile Readability
 
 ---
 
 ## Current Position
 
-Phase: 92 (Stats Page Defaults & Mobile Readability) — READY TO EXECUTE
-Plan: —
-Status: Roadmap created, awaiting discuss-phase
-Last activity: 2026-09-08 — v5.0 ROADMAP.md, STATE.md, and REQUIREMENTS.md traceability written
+Phase: 92 (Stats Page Defaults & Mobile Readability) — EXECUTING
+Plan: 2 of 4
+Status: Ready to execute
+Last activity: 2026-09-09 — Phase 92 execution started
 
 ## v5.0 Roadmap Structure
 
@@ -193,14 +193,14 @@ promoted from PROJECT.md, and one Phase 80 residual. Same posture as v4.1 and v4
 
 ## Session Continuity
 
-Last session: 2026-09-09T15:45:11.278Z
-Stopped at: Phase 92 UI-SPEC approved
+Last session: 2026-09-10T03:41:59.098Z
+Stopped at: Completed 92-01-PLAN.md
 REQUIREMENTS.md traceability filled. Phase 92 not yet discussed (no `92-CONTEXT.md`, no
 `92-UI-SPEC.md`) — per CLAUDE.md, route to `/gsd-discuss-phase 92` next, never straight to
 `/gsd-plan-phase`. Phase 93 additionally carries an unresolved D-02 scope decision that
 `/gsd-discuss-phase 93` must settle before it can be planned; Phase 94 carries three open
 `/matches` rework options for `/gsd-discuss-phase 94` to resolve.
-Resume file: .planning/phases/92-stats-page-defaults-mobile-readability/92-UI-SPEC.md
+Resume file: None
 
 ## Operator Next Steps
 
@@ -273,6 +273,7 @@ Resume file: .planning/phases/92-stats-page-defaults-mobile-readability/92-UI-SP
 | Phase 90 P07 | ~40min | 3 tasks | 4 files |
 | Phase 91 P01 | 20min | 2 tasks | 3 files |
 | Phase 91 P02 | 25min | 3 tasks | 11 files |
+| Phase 92 P01 | ~50min | 3 tasks | 14 files |
 
 ## Decisions
 
@@ -353,6 +354,7 @@ Resume file: .planning/phases/92-stats-page-defaults-mobile-readability/92-UI-SP
 - [Phase 91]: 91-01: Grouped 11 loose top-level .planning/ files into one 'stays live' table row per CONTEXT.md discretion; used angle-bracket vX.Y placeholder form for versioned archive paths (F-2); included .planning/milestone.lock in the loose-files bucket since it now exists on disk
 - [Phase 91]: Human approved deletion of .planning/ui-reviews/ (21 files, 1.0 MB, untracked) verbatim as 'approve', no salvage location
 - [Phase 91]: Fixed a mid-execution commit-splitting defect (gsd_run commit --files scoped to explicit paths, leaving git rm/mv-staged deletions uncommitted) via git commit --amend --no-edit, preserving DOC-16's one-commit requirement
+- [Phase 92]: 92-01: Tournament.active field named per Player.active precedent (not isActive) to avoid Jackson boolean-bean accessor collision; TournamentService.activate uses saveAndFlush on the cleared row (Rule 1 fix) since Hibernate's default flush order does not guarantee the clear commits before the set against the V15 partial unique index
 
 ## Deferred Items — Acknowledged at Milestone Close
 

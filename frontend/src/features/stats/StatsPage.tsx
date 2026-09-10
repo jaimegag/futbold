@@ -9,8 +9,19 @@ import { PlayerMatchBreakdownDialog } from './PlayerMatchBreakdownDialog';
 import { PositionBreakdownTable } from './PositionBreakdownTable';
 import { TopPerformersTable } from './TopPerformersTable';
 import { MultiSelectDropdown } from '@/components/ui/multi-select-dropdown';
+import type { Tournament } from '@/types/tournament';
 
 type Tab = 'all-time' | 'by-season' | 'by-tournament';
+
+// Seeds the "By Tournament" selection (D-06): the manager-flagged active tournament if one
+// exists, else the first tournament in the list (today's pre-phase fallback), else empty.
+// Pure — no hooks, no side effects — so the seeding rule is unit-testable directly.
+export function defaultTournamentSelection(tournaments: Tournament[]): string[] {
+  if (tournaments.length === 0) return [];
+  const active = tournaments.find(t => t.isActive);
+  const chosen = active ?? tournaments[0];
+  return [String(chosen.id)];
+}
 
 export function StatsPage() {
   const [tab, setTab] = useState<Tab>('by-tournament');
@@ -37,7 +48,7 @@ export function StatsPage() {
   const seededTournaments = useRef(false);
   useEffect(() => {
     if (!seededTournaments.current && tournaments.length > 0) {
-      setSelectedTournamentIds([String(tournaments[0].id)]);
+      setSelectedTournamentIds(defaultTournamentSelection(tournaments));
       seededTournaments.current = true;
     }
   }, [tournaments]);

@@ -1,4 +1,4 @@
-import { Pencil, Star, Trash2 } from 'lucide-react';
+import { Pencil, Star, StarOff, Trash2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import type { Tournament } from '@/types/tournament';
 
@@ -26,8 +26,7 @@ export function TournamentRowActions({
   onEdit,
   onDelete,
   onActivate,
-  // Unused until Task 2 wires the isActive/StarOff branch below.
-  onDeactivate: _onDeactivate,
+  onDeactivate,
   isPending = false,
 }: TournamentRowActionsProps) {
   const cfg = SIZE_CONFIG[size];
@@ -43,18 +42,31 @@ export function TournamentRowActions({
       >
         <Pencil />
       </Button>
-      {/* Task 1 (tracer): only the inactive branch. Task 2 adds the isActive/StarOff branch. */}
-      <Button
-        variant="ghost"
-        size={cfg.button}
-        aria-label={`Set ${tournament.name} as active tournament`}
-        title="Set as Active"
-        className="text-muted-foreground hover:text-foreground"
-        onClick={() => onActivate(tournament)}
-        disabled={isPending}
-      >
-        <Star />
-      </Button>
+      {tournament.isActive ? (
+        <Button
+          variant="ghost"
+          size={cfg.button}
+          aria-label="Clear active tournament"
+          title="Clear Active Tournament"
+          className="text-muted-foreground hover:text-foreground"
+          onClick={() => onDeactivate(tournament)}
+          disabled={isPending}
+        >
+          <StarOff />
+        </Button>
+      ) : (
+        <Button
+          variant="ghost"
+          size={cfg.button}
+          aria-label={`Set ${tournament.name} as active tournament`}
+          title="Set as Active"
+          className="text-muted-foreground hover:text-foreground"
+          onClick={() => onActivate(tournament)}
+          disabled={isPending}
+        >
+          <Star />
+        </Button>
+      )}
       <span className={`w-px ${cfg.divider} bg-border`} aria-hidden="true" />
       <Button
         variant="ghost"

@@ -85,6 +85,13 @@ public class TournamentService {
     }
 
     @Transactional
+    public TournamentDto.TournamentResponse deactivate(Long id) {
+        Tournament tournament = findOrThrow(id);
+        tournament.setActive(false);
+        return toResponse(tournamentRepository.save(tournament));
+    }
+
+    @Transactional
     public void delete(Long id) {
         findOrThrow(id);
         try {

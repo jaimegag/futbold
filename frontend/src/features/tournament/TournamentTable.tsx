@@ -175,6 +175,14 @@ export function TournamentTable({
                       <span className="truncate block">{tournament.name}</span>
                     </button>
                   </div>
+                  {tournament.isActive && (
+                    <Badge
+                      data-testid="tournament-active-badge"
+                      className={`${BRAND_ACCENT_ACTIVE_CLASS} font-semibold`}
+                    >
+                      Active
+                    </Badge>
+                  )}
                   {canWrite && (
                     <TournamentRowActions
                       tournament={tournament}

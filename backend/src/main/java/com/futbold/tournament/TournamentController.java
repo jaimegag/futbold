@@ -49,6 +49,11 @@ public class TournamentController {
         return tournamentService.activate(id);
     }
 
+    @PatchMapping("/{id}/deactivate")
+    public TournamentDto.TournamentResponse deactivate(@PathVariable Long id) {
+        return tournamentService.deactivate(id);
+    }
+
     // --- Standings ---
 
     @GetMapping("/{id}/standings")

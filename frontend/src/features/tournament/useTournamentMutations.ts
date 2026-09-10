@@ -35,3 +35,11 @@ export function useActivateTournament() {
     onSuccess: () => queryClient.invalidateQueries({ queryKey: queryKeys.tournaments.all }),
   });
 }
+
+export function useDeactivateTournament() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (id: number) => tournamentsApi.deactivate(id),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: queryKeys.tournaments.all }),
+  });
+}

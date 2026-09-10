@@ -50,7 +50,7 @@ export function PlayerMatchBreakdownDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="w-[50vw] max-w-[50vw] sm:w-[50vw] sm:max-w-[50vw]">
+      <DialogContent className="sm:max-w-3xl">
         <DialogHeader>
           <DialogTitle>{playerName} — Match Breakdown</DialogTitle>
         </DialogHeader>
@@ -74,7 +74,46 @@ export function PlayerMatchBreakdownDialog({
                 </div>
               </div>
             )}
-            <div className="overflow-x-auto">
+            <div className="sm:hidden space-y-2" data-testid="breakdown-cards">
+              {data.map(row => (
+                <div key={row.statId} className="bg-white rounded-md border p-3">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-sm font-normal whitespace-nowrap">
+                      {format(parseISO(row.matchDate), 'dd MMM yyyy')}
+                    </span>
+                    <span
+                      className="truncate min-w-0 flex-1 text-right text-sm text-muted-foreground"
+                      data-testid="breakdown-opponent"
+                    >
+                      {row.opponent}
+                    </span>
+                  </div>
+                  <div className="grid grid-cols-3 gap-2 text-center mt-2">
+                    <div>
+                      <div className="text-xs text-muted-foreground">Goals</div>
+                      <div className="text-base font-semibold tabular-nums">{row.goals}</div>
+                    </div>
+                    <div>
+                      <div className="text-xs text-muted-foreground">Assists</div>
+                      <div className="text-base font-semibold tabular-nums">{row.assists}</div>
+                    </div>
+                    <div>
+                      <div className="text-xs text-muted-foreground">Minutes</div>
+                      <div className="text-base font-semibold tabular-nums">{row.minutesPlayed}</div>
+                    </div>
+                  </div>
+                  <div className="flex flex-wrap gap-1 mt-2">
+                    {row.positionMinutes.filter(pm => pm.minutes > 0).map(pm => (
+                      <span key={pm.position} className="inline-flex items-center gap-0.5 rounded border border-input bg-muted px-1.5 py-0.5 text-xs">
+                        <span className="font-medium">{pm.position}</span>
+                        <span className="text-muted-foreground">{pm.minutes}'</span>
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              ))}
+            </div>
+            <div className="hidden sm:block overflow-x-auto min-w-0">
               <table className="w-full text-sm border-collapse">
                 <thead>
                   <tr className="border-b text-muted-foreground text-xs">

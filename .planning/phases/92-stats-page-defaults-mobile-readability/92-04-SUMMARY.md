@@ -176,6 +176,16 @@ None — no external service configuration required.
 - Tasks 1 and 2 are complete, committed, and green on the full frontend gate. The dialog's markup and the structural test suite are both in their final shipped state — Task 3 requires no further code changes, only the live-browser capture.
 - **Blocker for full plan/phase closure:** Task 3 (D-16 browser proof) must run before UX-14 can be marked complete in REQUIREMENTS.md, before ROADMAP.md's Phase 92 progress reflects this plan as fully done, and before the plan-level metadata commit (SUMMARY + STATE + ROADMAP + REQUIREMENTS) is made. The orchestrator is expected to perform Task 3, then finalize the plan.
 
+## Self-Check: PASSED
+
+- FOUND: `frontend/src/features/stats/PlayerMatchBreakdownDialog.tsx`
+- FOUND: `frontend/src/features/stats/PlayerMatchBreakdownDialog.test.tsx`
+- FOUND: `.planning/phases/92-stats-page-defaults-mobile-readability/92-04-SUMMARY.md`
+- FOUND commit `6ea2cea` (Task 1)
+- FOUND commit `313a1e8` (Task 2)
+- FOUND commit `12052f2` (plan metadata: SUMMARY + STATE + ROADMAP)
+- Working tree clean after all commits.
+
 ---
 *Phase: 92-stats-page-defaults-mobile-readability*
 *Completed (Tasks 1-2 only): 2026-09-10*

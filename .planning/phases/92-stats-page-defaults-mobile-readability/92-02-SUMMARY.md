@@ -305,3 +305,31 @@ None — no external service configuration required.
 All 4 key-files confirmed present on disk with `[ -f ]`. Task 2's commit (`098bb5a`) confirmed
 present in `git log --oneline --all`. `mvn -B verify` confirmed green (67/67, 0 failures, 7 IT
 classes). Dev database confirmed to hold zero `ZZ-STAGING-92-02%` rows.
+
+---
+
+## Correction (added at phase close, from code review WR-01)
+
+**This SUMMARY's "single-consumer chain" claim is wrong.** It stated that
+`AggregateStatsController.getDistinctSeasons` is the only caller of
+`StatsService.getDistinctSeasons()`, and therefore that the source swap had "exactly one blast
+radius". It has two:
+
+- `AggregateStatsController` → the manager Stats page's By Season dropdown (the intended target).
+- `PlayerViewController.getSeasons()` (`GET /api/player/{token}/seasons`) → the **public player
+  view's** season list. This was not identified during the plan, not named in the plan's
+  `key_links`, and not verified as part of STAT-16.
+
+**Impact assessment (done at close, not at plan time):** the player view's season list is now
+sourced from `tournaments.season` rather than from imported stat rows, exactly as the manager
+page's is. That is semantically consistent with D-10's own rationale ("a season exists because a
+tournament exists, not because a CSV was imported") and is very likely an improvement on that
+surface too — a player whose season has a tournament but no imported stats now sees the season
+rather than a gap. `PlayerViewControllerIT` (11 tests) is green against the change.
+
+It is recorded here as a **named residual** rather than silently accepted: the second surface's
+behaviour changed without a test written for it. The residual is "no IT asserts the player-view
+season list against a tournament-with-no-stats", not a suspected defect.
+
+The `key_links` entry above is retained verbatim as originally written, so the record shows what
+the plan believed at execution time; this section is the correction.

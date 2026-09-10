@@ -283,7 +283,7 @@ public class StatsService {
 
     @Transactional(readOnly = true)
     public List<String> getDistinctSeasons() {
-        return statRepository.findDistinctSeasons();
+        return tournamentRepository.findDistinctSeasons();
     }
 
     @Transactional(readOnly = true)

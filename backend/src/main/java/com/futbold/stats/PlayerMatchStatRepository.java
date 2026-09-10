@@ -62,9 +62,6 @@ public interface PlayerMatchStatRepository extends JpaRepository<PlayerMatchStat
             @Param("tournamentIds") List<Long> tournamentIds,
             @Param("seasons") List<String> seasons);
 
-    @Query("SELECT DISTINCT t.season FROM PlayerMatchStat pms JOIN pms.match m JOIN m.tournament t WHERE t.season IS NOT NULL ORDER BY t.season DESC")
-    List<String> findDistinctSeasons();
-
     /**
      * Position breakdown per player. Pass null for a param to apply no filter.
      * Empty list must NOT be passed — callers convert empty list to null in the service layer.

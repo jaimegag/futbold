@@ -291,4 +291,29 @@ class AggregateStatsControllerIT {
         assertThat(resp.getStatusCode()).isEqualTo(HttpStatus.OK);
         assertThat(resp.getBody()).hasSize(2);
     }
+
+    private String seasonsUrl() {
+        return "http://localhost:" + port + "/api/stats/seasons";
+    }
+
+    /**
+     * D-09/D-10 regression cover: a season list source that is joined through
+     * PlayerMatchStat would silently omit a tournament with a real season and zero
+     * imported stat rows. The season list must be sourced from tournaments.season —
+     * a season exists because a tournament exists, not because a CSV was imported.
+     */
+    @Test
+    void seasonWithTournamentButNoStats_appearsInSeasonList() {
+        // A brand-new tournament carrying a season string, with no matches and no stat rows.
+        tournamentRepository.save(Tournament.builder()
+                .name("Statless Season Tournament")
+                .format(TournamentFormat.LEAGUE)
+                .season("2099-00")
+                .build());
+
+        ResponseEntity<String[]> resp = restTemplate.getForEntity(seasonsUrl(), String[].class);
+
+        assertThat(resp.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(List.of(resp.getBody())).contains("2099-00");
+    }
 }

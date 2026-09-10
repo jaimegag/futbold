@@ -37,12 +37,19 @@ export function TournamentPage() {
     }
   };
 
+  // onError mirrors handleDelete above: activate can legitimately fail with a 409 when a
+  // concurrent activation won the race, and without this the failure is silent — the star
+  // simply does not move and the manager has no idea why.
   const handleActivate = (tournament: Tournament) => {
-    activateTournament.mutate(tournament.id);
+    activateTournament.mutate(tournament.id, {
+      onError: (err) => alert(err instanceof Error ? err.message : 'Failed to set active tournament.'),
+    });
   };
 
   const handleDeactivate = (tournament: Tournament) => {
-    deactivateTournament.mutate(tournament.id);
+    deactivateTournament.mutate(tournament.id, {
+      onError: (err) => alert(err instanceof Error ? err.message : 'Failed to clear active tournament.'),
+    });
   };
 
   const pendingActiveId = activateTournament.isPending

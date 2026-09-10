@@ -84,7 +84,13 @@ public class TournamentService {
                         tournamentRepository.saveAndFlush(previouslyActive);
                     });
             tournament.setActive(true);
-            return toResponse(tournamentRepository.save(tournament));
+            // saveAndFlush, not save: `tournament` is already managed, so save() is a no-op
+            // merge and the UPDATE would flush at COMMIT — after this method (and this
+            // try/catch) has returned. A concurrent activate that won the race between our
+            // findByActiveTrue() read and our commit would then violate the V15 partial
+            // unique index outside the catch, surfacing as an unhandled 500 instead of the
+            // 409 TOUR-06 requires. Flushing here brings that violation inside the catch.
+            return toResponse(tournamentRepository.saveAndFlush(tournament));
         } catch (DataIntegrityViolationException e) {
             throw new ResponseStatusException(HttpStatus.CONFLICT,
                     "Cannot activate tournament: another tournament is already active.");

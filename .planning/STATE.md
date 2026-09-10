@@ -5,16 +5,16 @@ milestone_name: Player-Facing Views, Stats Defaults & Matches Rework
 current_phase: 92
 current_phase_name: Stats Page Defaults & Mobile Readability
 status: executing
-stopped_at: Completed 92-03-PLAN.md
-last_updated: "2026-09-10T03:56:22.258Z"
-last_activity: 2026-09-09
-last_activity_desc: Phase 92 execution started
-state_head: 79bbeaa4ddf7c0f141c7a6ab7fd5797ffc5a935a
+stopped_at: Completed 92-04 Tasks 1-2 (PlayerMatchBreakdownDialog card stack + tests); Task 3 (D-16 browser proof) deferred to orchestrator
+last_updated: "2026-09-10T04:05:18.955Z"
+last_activity: 2026-09-10
+last_activity_desc: 92-04 Tasks 1-2 complete (card stack + tests); Task 3 (D-16 browser proof) pending
+state_head: 313a1e86779a8cd546758b3588f8c0a7a8184d6c
 progress:
   total_phases: 4
   completed_phases: 0
   total_plans: 4
-  completed_plans: 3
+  completed_plans: 4
   percent: 0
 ---
 
@@ -32,9 +32,11 @@ See: .planning/PROJECT.md (updated 2026-09-07 after v4.4 milestone close)
 ## Current Position
 
 Phase: 92 (Stats Page Defaults & Mobile Readability) — EXECUTING
-Plan: 4 of 4
-Status: Ready to execute
-Last activity: 2026-09-09 — Phase 92 execution started
+Plan: 4 of 4 — Tasks 1-2 complete and committed (`6ea2cea`, `313a1e8`); Task 3 (the D-16
+live-browser proof at 360px/390px) explicitly deferred to a browser-capable session per
+92-04-SUMMARY.md. UX-14 is NOT yet marked complete in REQUIREMENTS.md pending that proof.
+Status: Task 3 outstanding
+Last activity: 2026-09-10 — 92-04 Tasks 1-2 complete; Task 3 pending
 
 ## v5.0 Roadmap Structure
 
@@ -193,8 +195,8 @@ promoted from PROJECT.md, and one Phase 80 residual. Same posture as v4.1 and v4
 
 ## Session Continuity
 
-Last session: 2026-09-10T03:56:16.714Z
-Stopped at: Completed 92-03-PLAN.md
+Last session: 2026-09-10T04:05:02.828Z
+Stopped at: Completed 92-04 Tasks 1-2 (PlayerMatchBreakdownDialog card stack + tests); Task 3 (D-16 browser proof) deferred to orchestrator
 REQUIREMENTS.md traceability filled. Phase 92 not yet discussed (no `92-CONTEXT.md`, no
 `92-UI-SPEC.md`) — per CLAUDE.md, route to `/gsd-discuss-phase 92` next, never straight to
 `/gsd-plan-phase`. Phase 93 additionally carries an unresolved D-02 scope decision that
@@ -359,6 +361,7 @@ Resume file: None
 - [Phase 92]: 92-01: Tournament.active field named per Player.active precedent (not isActive) to avoid Jackson boolean-bean accessor collision; TournamentService.activate uses saveAndFlush on the cleared row (Rule 1 fix) since Hibernate's default flush order does not guarantee the clear commits before the set against the V15 partial unique index
 - [Phase 92]: D-09 diagnosis confirmed (not falsified): staged season absent from stat-sourced query, present in tournament-sourced query; proceeded to D-10 source swap — Live dev data before staging could not demonstrate the defect (both queries agreed) — staging one tournament with a real season and zero stat rows discriminated the two sources
 - [Phase 92]: 92-03: defaultTournamentSelection seeds By Tournament from Tournament.isActive with today's tournaments[0] fallback; eslint-disable-next-line react-refresh/only-export-components scoped to the one export since the plan keeps the helper in StatsPage.tsx rather than a new file — D-06/D-07/D-08/D-12 followed exactly; seed-once guard and By Season rule byte-unchanged
+- [Phase 92]: Phase 92 Plan 04: Tasks 1-2 complete (D-13/D-14/D-15 shipped in PlayerMatchBreakdownDialog.tsx, frontend gate green). Task 3 (D-16 live-browser proof at 360px/390px) explicitly deferred to the orchestrator's Chrome-capable session per this run's spawn instructions; UX-14 not yet marked complete pending that proof.
 
 ## Deferred Items — Acknowledged at Milestone Close
 

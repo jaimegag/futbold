@@ -15,7 +15,7 @@ VIEW-06, TEST-19).
 ### Stats Defaults
 
 - [x] **TOUR-06**: Manager can mark exactly one tournament as the *active* tournament, and change which one it is
-- [ ] **STAT-15**: The Stats "By Tournament" dropdown preselects the active tournament rather than the most recently created one
+- [x] **STAT-15**: The Stats "By Tournament" dropdown preselects the active tournament rather than the most recently created one
 - [x] **STAT-16**: The Stats "By Season" dropdown preselects the newest season, including a season whose tournament exists but has no imported match stats yet
 
 ### Mobile & Layout
@@ -79,7 +79,7 @@ Which phases cover which requirements. Updated during roadmap creation.
 | Requirement | Phase | Status |
 |-------------|-------|--------|
 | TOUR-06 | Phase 92 | Complete |
-| STAT-15 | Phase 92 | Pending |
+| STAT-15 | Phase 92 | Complete |
 | STAT-16 | Phase 92 | Complete |
 | UX-14 | Phase 92 | Pending |
 | VIEW-07 | Phase 93 | Pending |

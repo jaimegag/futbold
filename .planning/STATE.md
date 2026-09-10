@@ -5,16 +5,16 @@ milestone_name: Player-Facing Views, Stats Defaults & Matches Rework
 current_phase: 92
 current_phase_name: Stats Page Defaults & Mobile Readability
 status: executing
-stopped_at: Completed 92-02-PLAN.md
-last_updated: "2026-09-10T03:51:09.426Z"
+stopped_at: Completed 92-03-PLAN.md
+last_updated: "2026-09-10T03:56:22.258Z"
 last_activity: 2026-09-09
 last_activity_desc: Phase 92 execution started
-state_head: 3f77b446ca407bd8ef86445d37cdcb84f78fa094
+state_head: 79bbeaa4ddf7c0f141c7a6ab7fd5797ffc5a935a
 progress:
   total_phases: 4
   completed_phases: 0
   total_plans: 4
-  completed_plans: 2
+  completed_plans: 3
   percent: 0
 ---
 
@@ -32,7 +32,7 @@ See: .planning/PROJECT.md (updated 2026-09-07 after v4.4 milestone close)
 ## Current Position
 
 Phase: 92 (Stats Page Defaults & Mobile Readability) — EXECUTING
-Plan: 3 of 4
+Plan: 4 of 4
 Status: Ready to execute
 Last activity: 2026-09-09 — Phase 92 execution started
 
@@ -193,8 +193,8 @@ promoted from PROJECT.md, and one Phase 80 residual. Same posture as v4.1 and v4
 
 ## Session Continuity
 
-Last session: 2026-09-10T03:51:09.407Z
-Stopped at: Completed 92-02-PLAN.md
+Last session: 2026-09-10T03:56:16.714Z
+Stopped at: Completed 92-03-PLAN.md
 REQUIREMENTS.md traceability filled. Phase 92 not yet discussed (no `92-CONTEXT.md`, no
 `92-UI-SPEC.md`) — per CLAUDE.md, route to `/gsd-discuss-phase 92` next, never straight to
 `/gsd-plan-phase`. Phase 93 additionally carries an unresolved D-02 scope decision that
@@ -275,6 +275,7 @@ Resume file: None
 | Phase 91 P02 | 25min | 3 tasks | 11 files |
 | Phase 92 P01 | ~50min | 3 tasks | 14 files |
 | Phase 92 P02 | 30 min | 3 tasks | 4 files |
+| Phase 92 P03 | ~20min | 2 tasks | 2 files |
 
 ## Decisions
 
@@ -357,6 +358,7 @@ Resume file: None
 - [Phase 91]: Fixed a mid-execution commit-splitting defect (gsd_run commit --files scoped to explicit paths, leaving git rm/mv-staged deletions uncommitted) via git commit --amend --no-edit, preserving DOC-16's one-commit requirement
 - [Phase 92]: 92-01: Tournament.active field named per Player.active precedent (not isActive) to avoid Jackson boolean-bean accessor collision; TournamentService.activate uses saveAndFlush on the cleared row (Rule 1 fix) since Hibernate's default flush order does not guarantee the clear commits before the set against the V15 partial unique index
 - [Phase 92]: D-09 diagnosis confirmed (not falsified): staged season absent from stat-sourced query, present in tournament-sourced query; proceeded to D-10 source swap — Live dev data before staging could not demonstrate the defect (both queries agreed) — staging one tournament with a real season and zero stat rows discriminated the two sources
+- [Phase 92]: 92-03: defaultTournamentSelection seeds By Tournament from Tournament.isActive with today's tournaments[0] fallback; eslint-disable-next-line react-refresh/only-export-components scoped to the one export since the plan keeps the helper in StatsPage.tsx rather than a new file — D-06/D-07/D-08/D-12 followed exactly; seed-once guard and By Season rule byte-unchanged
 
 ## Deferred Items — Acknowledged at Milestone Close
 

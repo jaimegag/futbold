@@ -44,6 +44,11 @@ public class TournamentController {
         return ResponseEntity.noContent().build();
     }
 
+    @PatchMapping("/{id}/activate")
+    public TournamentDto.TournamentResponse activate(@PathVariable Long id) {
+        return tournamentService.activate(id);
+    }
+
     // --- Standings ---
 
     @GetMapping("/{id}/standings")

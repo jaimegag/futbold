@@ -160,6 +160,29 @@ class TournamentControllerIT {
     }
 
     @Test
+    @SuppressWarnings("unchecked")
+    void activateTournament_setsIsActiveTrue_returns200() {
+        var created = restTemplate.postForEntity(baseUrl(),
+            new TournamentDto.CreateTournamentRequest("Liga Local", "LEAGUE", "2025-26", null, null, 90, 9),
+            TournamentDto.TournamentResponse.class).getBody();
+
+        var response = restTemplate.exchange(baseUrl() + "/" + created.id() + "/activate",
+            HttpMethod.PATCH, null, TournamentDto.TournamentResponse.class);
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(response.getBody()).isNotNull();
+        assertThat(response.getBody().isActive()).isTrue();
+
+        // Pins the wire name against the Jackson boolean-naming trap — must be a raw
+        // key-presence assertion on the Map, not a typed-record read. Re-activating (a
+        // no-op state transition) is used so this second call reads real, current data
+        // rather than a fixture, without needing a separate GET endpoint.
+        var rawResponse = restTemplate.exchange(baseUrl() + "/" + created.id() + "/activate",
+            HttpMethod.PATCH, null, Map.class);
+        assertThat(rawResponse.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(rawResponse.getBody()).containsKey("isActive");
+    }
+
+    @Test
     void getAllTournaments_returnsEmptyList() {
         var response = restTemplate.exchange(baseUrl(), HttpMethod.GET, null,
             new ParameterizedTypeReference<List<TournamentDto.TournamentResponse>>() {});

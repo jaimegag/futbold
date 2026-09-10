@@ -5,7 +5,7 @@ import {
   createColumnHelper,
   type SortingState,
 } from '@tanstack/react-table';
-import { BrandTable } from '@/components/ui/brand-table';
+import { BrandTable, BRAND_ACCENT_ACTIVE_CLASS } from '@/components/ui/brand-table';
 import { Badge } from '@/components/ui/badge';
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -18,11 +18,22 @@ interface TournamentTableProps {
   canWrite: boolean;
   onEdit: (tournament: Tournament) => void;
   onDelete: (tournament: Tournament) => void;
+  onActivate: (tournament: Tournament) => void;
+  onDeactivate: (tournament: Tournament) => void;
+  pendingActiveId: number | null;
 }
 
 const columnHelper = createColumnHelper<Tournament>();
 
-export function TournamentTable({ tournaments, canWrite, onEdit, onDelete }: TournamentTableProps) {
+export function TournamentTable({
+  tournaments,
+  canWrite,
+  onEdit,
+  onDelete,
+  onActivate,
+  onDeactivate,
+  pendingActiveId,
+}: TournamentTableProps) {
   const [sorting, setSorting] = useState<SortingState>([{ id: 'startDate', desc: true }]);
   const navigate = useNavigate();
 
@@ -30,13 +41,23 @@ export function TournamentTable({ tournaments, canWrite, onEdit, onDelete }: Tou
     columnHelper.accessor('name', {
       header: 'Name',
       cell: ({ row }) => (
-        <button
-          type="button"
-          className="text-left font-medium hover:underline cursor-pointer"
-          onClick={() => navigate(`/tournaments/${row.original.id}`)}
-        >
-          {row.original.name}
-        </button>
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            className="text-left font-medium hover:underline cursor-pointer"
+            onClick={() => navigate(`/tournaments/${row.original.id}`)}
+          >
+            {row.original.name}
+          </button>
+          {row.original.isActive && (
+            <Badge
+              data-testid="tournament-active-badge"
+              className={`${BRAND_ACCENT_ACTIVE_CLASS} font-semibold`}
+            >
+              Active
+            </Badge>
+          )}
+        </div>
       ),
     }),
     columnHelper.accessor('format', {
@@ -73,7 +94,15 @@ export function TournamentTable({ tournaments, canWrite, onEdit, onDelete }: Tou
           id: 'actions',
           header: 'Actions',
           cell: ({ row }) => (
-            <TournamentRowActions tournament={row.original} size="sm" onEdit={onEdit} onDelete={onDelete} />
+            <TournamentRowActions
+              tournament={row.original}
+              size="sm"
+              onEdit={onEdit}
+              onDelete={onDelete}
+              onActivate={onActivate}
+              onDeactivate={onDeactivate}
+              isPending={pendingActiveId === row.original.id}
+            />
           ),
         }),
       ]
@@ -152,6 +181,9 @@ export function TournamentTable({ tournaments, canWrite, onEdit, onDelete }: Tou
                       size="xs"
                       onEdit={onEdit}
                       onDelete={onDelete}
+                      onActivate={onActivate}
+                      onDeactivate={onDeactivate}
+                      isPending={pendingActiveId === tournament.id}
                     />
                   )}
                 </div>

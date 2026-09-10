@@ -37,6 +37,13 @@ public class Tournament {
     @Column(name = "squad_size")
     private Integer squadSize;
 
+    // Named `active`, not `isActive` — mirrors Player.active exactly and makes Lombok
+    // generate the unambiguous isActive()/setActive(boolean) accessor pair instead of a
+    // field whose accessor names collide with Jackson's boolean-bean naming rule (D-05).
+    @Column(name = "is_active", nullable = false)
+    @Builder.Default
+    private boolean active = false;
+
     @Column(name = "created_at", updatable = false)
     private LocalDateTime createdAt;
 

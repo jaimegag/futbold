@@ -4,7 +4,7 @@ import { Button } from '@/components/ui/button';
 import { PageShell } from '@/components/layout/PageShell';
 import { TournamentTable } from './TournamentTable';
 import { TournamentForm } from './TournamentForm';
-import { useDeleteTournament } from './useTournamentMutations';
+import { useDeleteTournament, useActivateTournament } from './useTournamentMutations';
 import { tournamentsApi } from '@/api/tournaments';
 import { useCanWrite } from '@/hooks/useCanWrite';
 import { queryKeys } from '@/lib/queryKeys';
@@ -21,6 +21,7 @@ export function TournamentPage() {
   });
 
   const deleteTournament = useDeleteTournament();
+  const activateTournament = useActivateTournament();
 
   const handleEdit = (tournament: Tournament) => {
     setEditingTournament(tournament);
@@ -34,6 +35,17 @@ export function TournamentPage() {
       });
     }
   };
+
+  const handleActivate = (tournament: Tournament) => {
+    activateTournament.mutate(tournament.id);
+  };
+
+  // Task 1 placeholder — no-op until Task 2 wires useDeactivateTournament.
+  const handleDeactivate = (_tournament: Tournament) => {};
+
+  const pendingActiveId = activateTournament.isPending
+    ? (activateTournament.variables ?? null)
+    : null;
 
   const handleCloseForm = () => {
     setFormOpen(false);
@@ -75,6 +87,9 @@ export function TournamentPage() {
         canWrite={canWrite}
         onEdit={handleEdit}
         onDelete={handleDelete}
+        onActivate={handleActivate}
+        onDeactivate={handleDeactivate}
+        pendingActiveId={pendingActiveId}
       />
 
       <TournamentForm

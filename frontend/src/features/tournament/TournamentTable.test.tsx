@@ -11,6 +11,7 @@ function makeTournament(overrides: Partial<Tournament> & { id: number; name: str
     season: '2024',
     endDate: null,
     gameDuration: 90,
+    isActive: false,
     ...overrides,
   };
 }
@@ -30,6 +31,9 @@ describe('TournamentTable', () => {
           canWrite={false}
           onEdit={vi.fn()}
           onDelete={vi.fn()}
+          onActivate={vi.fn()}
+          onDeactivate={vi.fn()}
+          pendingActiveId={null}
         />
       </MemoryRouter>
     );
@@ -53,6 +57,9 @@ describe('TournamentTable', () => {
           canWrite={false}
           onEdit={vi.fn()}
           onDelete={vi.fn()}
+          onActivate={vi.fn()}
+          onDeactivate={vi.fn()}
+          pendingActiveId={null}
         />
       </MemoryRouter>
     );
@@ -81,6 +88,9 @@ describe('TournamentTable', () => {
           canWrite={true}
           onEdit={vi.fn()}
           onDelete={vi.fn()}
+          onActivate={vi.fn()}
+          onDeactivate={vi.fn()}
+          pendingActiveId={null}
         />
       </MemoryRouter>
     );
@@ -117,6 +127,9 @@ describe('TournamentTable', () => {
           canWrite={false}
           onEdit={vi.fn()}
           onDelete={vi.fn()}
+          onActivate={vi.fn()}
+          onDeactivate={vi.fn()}
+          pendingActiveId={null}
         />
       </MemoryRouter>
     );
@@ -142,6 +155,9 @@ describe('TournamentTable', () => {
           canWrite={true}
           onEdit={onEdit}
           onDelete={onDelete}
+          onActivate={vi.fn()}
+          onDeactivate={vi.fn()}
+          pendingActiveId={null}
         />
       </MemoryRouter>
     );
@@ -166,6 +182,9 @@ describe('TournamentTable', () => {
           canWrite={false}
           onEdit={vi.fn()}
           onDelete={vi.fn()}
+          onActivate={vi.fn()}
+          onDeactivate={vi.fn()}
+          pendingActiveId={null}
         />
       </MemoryRouter>
     );
@@ -187,6 +206,9 @@ describe('TournamentTable', () => {
           canWrite={true}
           onEdit={vi.fn()}
           onDelete={vi.fn()}
+          onActivate={vi.fn()}
+          onDeactivate={vi.fn()}
+          pendingActiveId={null}
         />
       </MemoryRouter>
     );
@@ -208,6 +230,9 @@ describe('TournamentTable', () => {
           canWrite={false}
           onEdit={vi.fn()}
           onDelete={vi.fn()}
+          onActivate={vi.fn()}
+          onDeactivate={vi.fn()}
+          pendingActiveId={null}
         />
       </MemoryRouter>
     );
@@ -242,6 +267,9 @@ describe('TournamentTable', () => {
             canWrite={false}
             onEdit={vi.fn()}
             onDelete={vi.fn()}
+            onActivate={vi.fn()}
+            onDeactivate={vi.fn()}
+            pendingActiveId={null}
           />
         </MemoryRouter>
       );
@@ -285,6 +313,9 @@ describe('TournamentTable', () => {
             canWrite={true}
             onEdit={vi.fn()}
             onDelete={vi.fn()}
+            onActivate={vi.fn()}
+            onDeactivate={vi.fn()}
+            pendingActiveId={null}
           />
         </MemoryRouter>
       );
@@ -316,6 +347,9 @@ describe('TournamentTable', () => {
             canWrite={false}
             onEdit={vi.fn()}
             onDelete={vi.fn()}
+            onActivate={vi.fn()}
+            onDeactivate={vi.fn()}
+            pendingActiveId={null}
           />
         </MemoryRouter>
       );

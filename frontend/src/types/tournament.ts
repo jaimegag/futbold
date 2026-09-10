@@ -7,6 +7,7 @@ export interface Tournament {
   endDate: string | null;    // ISO date "YYYY-MM-DD"
   gameDuration: number | null;
   squadSize: number | null;
+  isActive: boolean;
 }
 
 export interface CreateTournamentDto {

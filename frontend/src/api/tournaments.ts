@@ -31,6 +31,10 @@ export const tournamentsApi = {
     fetch(`${BASE}/tournaments/${id}`, { method: 'DELETE', credentials: 'include' })
       .then(r => { if (!r.ok) return handleResponse<void>(r); }),
 
+  activate: (id: number): Promise<Tournament> =>
+    fetch(`${BASE}/tournaments/${id}/activate`, { method: 'PATCH', credentials: 'include' })
+      .then(r => handleResponse<Tournament>(r)),
+
   getStandings: (tournamentId: number): Promise<StandingsResponse> =>
     fetch(`${BASE}/tournaments/${tournamentId}/standings`, { credentials: 'include' }).then(r => handleResponse<StandingsResponse>(r)),
 

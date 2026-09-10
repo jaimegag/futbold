@@ -67,6 +67,24 @@ public class TournamentService {
     }
 
     @Transactional
+    public TournamentDto.TournamentResponse activate(Long id) {
+        Tournament tournament = findOrThrow(id);
+        tournamentRepository.findByActiveTrue()
+                .filter(t -> !t.getId().equals(id))
+                .ifPresent(previouslyActive -> {
+                    previouslyActive.setActive(false);
+                    tournamentRepository.save(previouslyActive);
+                });
+        tournament.setActive(true);
+        try {
+            return toResponse(tournamentRepository.save(tournament));
+        } catch (DataIntegrityViolationException e) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT,
+                    "Cannot activate tournament: another tournament is already active.");
+        }
+    }
+
+    @Transactional
     public void delete(Long id) {
         findOrThrow(id);
         try {
@@ -402,7 +420,8 @@ public class TournamentService {
             t.getStartDate(),
             t.getEndDate(),
             t.getGameDuration(),
-            t.getSquadSize()
+            t.getSquadSize(),
+            t.isActive()
         );
     }
 

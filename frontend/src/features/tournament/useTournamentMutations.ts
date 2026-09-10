@@ -27,3 +27,11 @@ export function useDeleteTournament() {
     onSuccess: () => queryClient.invalidateQueries({ queryKey: queryKeys.tournaments.all }),
   });
 }
+
+export function useActivateTournament() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (id: number) => tournamentsApi.activate(id),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: queryKeys.tournaments.all }),
+  });
+}

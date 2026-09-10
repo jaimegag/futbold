@@ -52,7 +52,9 @@ export function PlayerMatchBreakdownDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-3xl">
         <DialogHeader>
-          <DialogTitle>{playerName} — Match Breakdown</DialogTitle>
+          {/* pr-8 clears DialogContent's absolutely-positioned close button (top-4 right-4);
+              without it the title runs underneath the X at 360px. */}
+          <DialogTitle className="pr-8">{playerName} — Match Breakdown</DialogTitle>
         </DialogHeader>
 
         {isLoading ? (
@@ -60,7 +62,12 @@ export function PlayerMatchBreakdownDialog({
         ) : data.length === 0 ? (
           <p className="text-sm text-muted-foreground py-4">No match stats recorded yet.</p>
         ) : (
-          <div className="space-y-4">
+          /* min-w-0 for the same reason the sm+ table wrapper carries it (D-15): this div is a
+             grid item of DialogContent (display:grid), so its default min-width:auto resolves to
+             its content's min-content width. A long unbreakable opponent name would otherwise
+             widen the grid item instead of letting the card's opponent span ellipsize, pushing
+             content past the dialog's right edge. */
+          <div className="space-y-4 min-w-0">
             {positionEntries.length > 0 && (
               <div>
                 <p className="text-xs font-medium text-muted-foreground mb-1">Minutes by position</p>

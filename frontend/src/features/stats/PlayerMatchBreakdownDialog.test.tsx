@@ -94,6 +94,24 @@ describe('PlayerMatchBreakdownDialog mobile card stack (UX-14, D-13/D-14/D-15)',
     expect(tableWrapper!.className).toContain('sm:block');
   });
 
+  // D-15 applies to BOTH grid children of DialogContent, not just the table wrapper.
+  // The dialog's content container is a grid item (DialogContent is display:grid), so
+  // without min-w-0 its automatic minimum size is its content's min-content width: a long
+  // unbreakable opponent name widens the grid item instead of letting the card's opponent
+  // span ellipsize, and content escapes the dialog's right edge. This shipped that way and
+  // was caught only by the D-16 browser check (measured: the span did not ellipsize and
+  // overhung the dialog by 353px at 360px). jsdom has no layout engine, so this can only
+  // guard the class against deletion — it does NOT prove truncation. The real proof is
+  // 92-ux14-360.png / 92-ux14-390.png and the recorded scrollWidth/clientWidth numbers.
+  it('the card stack sits inside a min-w-0 grid item so a long opponent name cannot widen the dialog (D-15)', async () => {
+    renderDialog();
+
+    const cardStack = await screen.findByTestId('breakdown-cards');
+    const gridItem = cardStack.parentElement;
+    expect(gridItem).not.toBeNull();
+    expect(gridItem!.className).toContain('min-w-0');
+  });
+
   // Field parity (the plan's first prohibition): the card must carry every field the
   // six-column table carries. This is the assertion that would go red if a future edit
   // "simplified" the phone view by dropping a column.

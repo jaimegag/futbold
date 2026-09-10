@@ -135,7 +135,7 @@ phone widths.
      canonical example of not usable". The clipped-horizontal-scroll alternative satisfies the old
      wording's letter and leaves the defect.*
 
-**Plans**: 1/4 plans executed
+**Plans**: 2/4 plans executed
 
 Plans:
 **Wave 1**
@@ -144,7 +144,7 @@ Plans:
 
 **Wave 2** *(blocked on Wave 1 completion)*
 
-- [ ] 92-02-PLAN.md — Season list reproduce-then-fix: stage the gap against live dev data, then re-source `GET /api/stats/seasons` from `tournaments.season` (STAT-16)
+- [x] 92-02-PLAN.md — Season list reproduce-then-fix: stage the gap against live dev data, then re-source `GET /api/stats/seasons` from `tournaments.season` (STAT-16)
 - [ ] 92-03-PLAN.md — Stats "By Tournament" dropdown seeds on the flagged active tournament, with today's fallback when none is flagged (STAT-15)
 
 **Wave 3** *(blocked on Wave 2 completion)*
@@ -224,7 +224,7 @@ drivers) is smaller, while every verdict the guard reaches today is unchanged.
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 92 — Stats Page Defaults & Mobile Readability | 1/4 | In Progress|  |
+| 92 — Stats Page Defaults & Mobile Readability | 2/4 | In Progress|  |
 | 93 — Player-Facing Tournament Access | 0/TBD | Not started | - |
 | 94 — Matches View Rework | 0/TBD | Not started | - |
 | 95 — Failsafe Corpus Paydown | 0/TBD | Not started | - |

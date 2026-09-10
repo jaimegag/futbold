@@ -39,7 +39,7 @@ key-decisions:
   - "D-13 executed exactly as written: a sm:hidden card stack was inserted immediately before the (now hidden sm:block) table wrapper, byte-identical container shape to PlayerTable.tsx's card stack, carrying every field the table carries (date, opponent, goals, assists, minutes, position chips)."
   - "The plan's font-medium count acceptance criterion for Task 1 ('grep -c font-medium is unchanged from before this task') is in direct tension with the plan's own explicit action instruction to reuse the position-chip markup verbatim (which itself carries font-medium on the position-code span). Resolved in favor of the action instruction and the UI-SPEC Design Notes (both of which mandate byte-identical chip reuse) — see Deviations below."
 
-requirements-completed: []  # UX-14 intentionally NOT marked complete — D-16's live-browser proof (Task 3) has not run yet; see below.
+requirements-completed: [UX-14]  # D-16 live-browser proof completed by the orchestrator; see "Task 3 — Completed" below.
 
 coverage:
   - id: D1
@@ -88,7 +88,7 @@ coverage:
 # Metrics
 duration: ~35min
 completed: 2026-09-10
-status: halted
+status: complete
 ---
 
 # Phase 92 Plan 04: Mobile Breakdown Overlay — Card Stack & Width Fix Summary
@@ -189,3 +189,86 @@ None — no external service configuration required.
 ---
 *Phase: 92-stats-page-defaults-mobile-readability*
 *Completed (Tasks 1-2 only): 2026-09-10*
+
+---
+
+## Task 3 — Completed (D-16 live-browser proof)
+
+Run by the orchestrator (Chrome automation) immediately after this plan's executor returned,
+against the fabricated `futbold_demo` seed. **The check found two real defects; both were fixed
+and re-verified before the proof artifacts were accepted.**
+
+### Environment (provenance)
+
+- Database: **`futbold_demo`**, created with `createdb -O futbold futbold_demo` (the script's own
+  `CREATE DATABASE` lacked the role privilege), migrated to **v15** by booting the backend with a
+  one-shot `SPRING_DATASOURCE_URL` prefix, then seeded by `bash scripts/seed-demo.sh`
+  (13 players / 2 tournaments / 5 matches / 60 stat rows, all fabricated).
+- Backend datasource confirmed by inspecting the **live process environment**, not a config file
+  (`ps eww -p $(lsof -ti :8080)` → `SPRING_DATASOURCE_URL=…/futbold_demo`), per CLAUDE.md.
+- Frontend served under the fabricated identity via a one-shot `VITE_TEAM_NAME='Riverbend FC'`
+  prefix — never an `export`, and `.env.local` was not edited. `git status --porcelain` was empty
+  throughout, so no committed config file was touched and no scratch file was left at the repo root.
+- Viewport: Chrome's window would not resize below ~729px on this machine (`resize_window`
+  reported success while `innerWidth` stayed 1728), so each width was obtained by rendering the
+  **live dev-server app** in a same-origin frame sized exactly 360px / 390px. Verified a true CSS
+  viewport, not a scaled one: `innerWidth === 360` and `matchMedia('(min-width:640px)').matches === false`.
+  This is the real running application, not a copy of its markup — D-16's two named rejections
+  (a scratch Tailwind-CDN page, a jsdom assertion) are both avoided.
+
+### Defects found and fixed (commit `1f25206`)
+
+**1. D-15 was applied to only one of DialogContent's two grid children.** The `sm+` table wrapper
+got `min-w-0`; the content container holding the card stack did not. `DialogContent` is
+`display:grid`, so that container's default `min-width:auto` resolves to its content's min-content
+width — a long unbreakable opponent name widened the grid item instead of letting the card's
+opponent span ellipsize.
+
+| at 360px, long opponent name | before | after |
+|---|---|---|
+| opponent `scrollWidth` / `clientWidth` | 537 / 537 | 537 / 159 |
+| ellipsizing | **no** | yes |
+| widest descendant vs dialog right edge | **+353.2px (escapes)** | −17px (inside) |
+| dialog overflows | **yes** | no |
+
+**2. The dialog title ran underneath the close button** at 360px — `DialogContent`'s X is
+`absolute top-4 right-4`, and the title had no right padding. Fixed with `pr-8`; the title now
+wraps clear. Verified by measuring the title's actual **text** rects (a `Range` over its contents)
+against the close button's rect, since the `h2` box spans full width regardless of padding:
+`textOverlapsCloseButton: false` at both 360px and 390px.
+
+### Post-fix measurements (the D-16 evidence)
+
+| | 360px | 390px |
+|---|---|---|
+| dialog `scrollWidth` / `clientWidth` | 326 / 326 | 356 / 356 |
+| dialog overflows | no | no |
+| document scrolls horizontally | no | no |
+| widest descendant vs dialog right edge | −17px (inside) | −17px (inside) |
+| card stack in layout / table in layout | yes / no | yes / no |
+| long opponent name ellipsizes | yes (537 → 159) | yes (537 → 189) |
+| title text overlaps close button | no | no |
+
+**Breakpoint mutual exclusivity, measured live** (the property the plan flags as observable only
+in a real browser): at **639px** the card stack is in layout and the table is not; at **640px** the
+table is in layout and the card stack is not. Exactly one at any width.
+
+### Artifacts
+
+- `92-ux14-360.png`, `92-ux14-390.png` — the open overlay at both proof widths, post-fix.
+- Both contain only fabricated demo data (Riverbend FC; Nico Brandt; Harborview SC, Milbrook
+  Wanderers, Kestrel Park United). No real player names, satisfying T-92-07.
+
+### Cleanup
+
+`futbold_demo` dropped after the session; both dev servers stopped. See the phase close-out.
+
+### Honest limits
+
+- The long-opponent-name case was exercised by substituting the text of the real rendered element
+  in the live DOM, because the demo seed's opponent names all fit at 360px. That measures the real
+  element under real CSS in a real layout — but the *seeded* data never exercises truncation, so
+  the screenshots show untruncated names. The truncation evidence is the measurement table above,
+  not the images.
+- The added vitest assertion is a class-presence proxy and does not prove truncation; jsdom has no
+  layout engine. It guards the `min-w-0` class against deletion, nothing more.

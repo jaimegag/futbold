@@ -20,7 +20,7 @@ VIEW-06, TEST-19).
 
 ### Mobile & Layout
 
-- [ ] **UX-14**: The player match-breakdown overlay is fully readable at 360px and 390px — no text escapes the dialog on the right
+- [x] **UX-14**: The player match-breakdown overlay is fully readable at 360px and 390px — no text escapes the dialog on the right
 
 ### Player-Facing Access
 
@@ -81,7 +81,7 @@ Which phases cover which requirements. Updated during roadmap creation.
 | TOUR-06 | Phase 92 | Complete |
 | STAT-15 | Phase 92 | Complete |
 | STAT-16 | Phase 92 | Complete |
-| UX-14 | Phase 92 | Pending |
+| UX-14 | Phase 92 | Complete |
 | VIEW-07 | Phase 93 | Pending |
 | VIEW-08 | Phase 93 | Pending |
 | VIEW-09 | Phase 93 | Pending |

@@ -5,11 +5,10 @@ milestone_name: Player-Facing Views, Stats Defaults & Matches Rework
 current_phase: 93
 current_phase_name: Player-Facing Tournament Access
 status: planning
-stopped_at: Phase 92 complete (verified, UAT 3/3, threats_open 0); Phase 93 NOT yet discussed — no 93-CONTEXT.md, no 93-UI-SPEC.md, no phase-93 directory. Next is /gsd-discuss-phase 93, then /gsd-ui-phase 93 (ROADMAP UI hint: yes), then /gsd-plan-phase 93. Do NOT route to plan-phase from the status field.
-last_updated: "2026-09-11T03:40:48.517Z"
+stopped_at: "Phase 92 complete (verified, UAT 3/3, threats_open 0); Phase 93 NOT yet discussed — no 93-CONTEXT.md, no 93-UI-SPEC.md, no phase-93 directory. Next is /gsd-discuss-phase 93, then /gsd-ui-phase 93 (ROADMAP UI hint: yes), then /gsd-plan-phase 93. Do NOT route to plan-phase from the status field."
+last_updated: "2026-09-11T03:53:07.143Z"
 last_activity: 2026-09-10
-last_activity_desc: Phase 92 complete, transitioned to Phase 93
-state_head: 45a8d46a48b3ba2b7d22894034f5e9a2fb2b4d1c
+state_head: d6c6d0c8684c68457960e918e368e1f0a94c7868
 progress:
   total_phases: 4
   completed_phases: 1
@@ -36,7 +35,7 @@ Plan: Not started
 live-browser proof at 360px/390px) explicitly deferred to a browser-capable session per
 92-04-SUMMARY.md. UX-14 is NOT yet marked complete in REQUIREMENTS.md pending that proof.
 Status: Ready to plan
-Last activity: 2026-09-10 — Phase 92 complete, transitioned to Phase 93
+Last activity: 2026-09-10
 
 ## v5.0 Roadmap Structure
 

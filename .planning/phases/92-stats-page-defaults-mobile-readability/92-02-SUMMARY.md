@@ -331,5 +331,10 @@ It is recorded here as a **named residual** rather than silently accepted: the s
 behaviour changed without a test written for it. The residual is "no IT asserts the player-view
 season list against a tournament-with-no-stats", not a suspected defect.
 
+**Filed as a todo** at
+`.planning/todos/pending/2026-09-10-player-view-season-list-untested-after-source-swap.md`, so it
+survives this phase's archival into `.planning/milestones/` rather than being archived out of
+sight along with this document.
+
 The `key_links` entry above is retained verbatim as originally written, so the record shows what
 the plan believed at execution time; this section is the correction.

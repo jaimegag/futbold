@@ -2,20 +2,20 @@
 gsd_state_version: "1.0"
 milestone: v5.0
 milestone_name: Player-Facing Views, Stats Defaults & Matches Rework
-current_phase: 92
-current_phase_name: Stats Page Defaults & Mobile Readability
-status: executing
-stopped_at: Completed 92-04 Tasks 1-2 (PlayerMatchBreakdownDialog card stack + tests); Task 3 (D-16 browser proof) deferred to orchestrator
-last_updated: "2026-09-10T04:05:18.955Z"
+current_phase: 93
+current_phase_name: Player-Facing Tournament Access
+status: planning
+stopped_at: Phase 92 complete (verified, UAT 3/3, threats_open 0); Phase 93 NOT yet discussed — no 93-CONTEXT.md, no 93-UI-SPEC.md, no phase-93 directory. Next is /gsd-discuss-phase 93, then /gsd-ui-phase 93 (ROADMAP UI hint: yes), then /gsd-plan-phase 93. Do NOT route to plan-phase from the status field.
+last_updated: "2026-09-11T03:40:48.517Z"
 last_activity: 2026-09-10
-last_activity_desc: 92-04 Tasks 1-2 complete (card stack + tests); Task 3 (D-16 browser proof) pending
-state_head: 313a1e86779a8cd546758b3588f8c0a7a8184d6c
+last_activity_desc: Phase 92 complete, transitioned to Phase 93
+state_head: 45a8d46a48b3ba2b7d22894034f5e9a2fb2b4d1c
 progress:
   total_phases: 4
-  completed_phases: 0
+  completed_phases: 1
   total_plans: 4
   completed_plans: 4
-  percent: 0
+  percent: 25
 ---
 
 # Project State: Futbold
@@ -31,12 +31,12 @@ See: .planning/PROJECT.md (updated 2026-09-07 after v4.4 milestone close)
 
 ## Current Position
 
-Phase: 92 (Stats Page Defaults & Mobile Readability) — EXECUTING
-Plan: 4 of 4 — Tasks 1-2 complete and committed (`6ea2cea`, `313a1e8`); Task 3 (the D-16
+Phase: 93 — Player-Facing Tournament Access
+Plan: Not started
 live-browser proof at 360px/390px) explicitly deferred to a browser-capable session per
 92-04-SUMMARY.md. UX-14 is NOT yet marked complete in REQUIREMENTS.md pending that proof.
-Status: Task 3 outstanding
-Last activity: 2026-09-10 — 92-04 Tasks 1-2 complete; Task 3 pending
+Status: Ready to plan
+Last activity: 2026-09-10 — Phase 92 complete, transitioned to Phase 93
 
 ## v5.0 Roadmap Structure
 
@@ -196,7 +196,7 @@ promoted from PROJECT.md, and one Phase 80 residual. Same posture as v4.1 and v4
 ## Session Continuity
 
 Last session: 2026-09-10T04:05:02.828Z
-Stopped at: Completed 92-04 Tasks 1-2 (PlayerMatchBreakdownDialog card stack + tests); Task 3 (D-16 browser proof) deferred to orchestrator
+Stopped at: Phase 92 complete, ready to plan Phase 93
 REQUIREMENTS.md traceability filled. Phase 92 not yet discussed (no `92-CONTEXT.md`, no
 `92-UI-SPEC.md`) — per CLAUDE.md, route to `/gsd-discuss-phase 92` next, never straight to
 `/gsd-plan-phase`. Phase 93 additionally carries an unresolved D-02 scope decision that

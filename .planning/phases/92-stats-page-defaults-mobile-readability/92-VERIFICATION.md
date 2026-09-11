@@ -1,7 +1,7 @@
 ---
 phase: 92-stats-page-defaults-mobile-readability
 verified: 2026-09-10T17:30:00Z
-status: human_needed
+status: passed
 score: 8/8 must-haves verified (3 items require human UAT before phase closes)
 covered_files:
   - ".planning/REQUIREMENTS.md"
@@ -199,3 +199,23 @@ The phase's only genuinely open item is the 3-point human UAT list above, which 
 
 *Verified: 2026-09-10T17:30:00Z*
 *Verifier: Claude (gsd-verifier)*
+
+
+---
+
+## UAT Outcome (added 2026-09-11T02:50:25Z)
+
+All 3 human-verification items were tested by the operator against the live dev environment
+(real `futbold` dev database, schema v15) and **all 3 passed** — see `92-UAT.md`.
+
+1. **STAT-15 live seeding** — pass. Fresh load seeds from the active flag; clearing the flag
+   reverts to the newest-created tournament (the accepted D-06 fallback); and an activation
+   performed in a second tab did **not** re-seed an already-open Stats page (D-08).
+2. **STAT-16 statless season** — pass. A newly created tournament carrying season `2026-27` with
+   zero imported stats appeared in the By Season dropdown, opened as the newest season, was
+   selectable and ordinary, and rendered the existing empty message (D-11). A null-season
+   tournament produced no blank entry.
+3. **TOUR-06 Star/StarOff neutrality** — pass. Both branches read neutral against Delete's
+   destructive red and the Active badge's maroon.
+
+`status` advanced from `human_needed` to `passed`. 0 gaps.

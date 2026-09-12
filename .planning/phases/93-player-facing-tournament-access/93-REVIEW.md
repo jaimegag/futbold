@@ -192,7 +192,11 @@ tracks "REVIEW.md frontmatter misreports a milestone after fixes" as a monitored
 | ID | Severity | Disposition | Evidence |
 |----|----------|-------------|----------|
 | WR-01 | Warning | **FIXED** — `0d7cde1` | `TournamentPage.tsx` and `TournamentDetailPage.tsx` now compute `effectiveToken = isManager ? null : token` and thread that into `TournamentTable` / `LeagueStandingsTable` / `CupBracketSection`, mirroring the `disableNavigation={!isManager}` pattern already at those call sites. Regression test added in `TournamentDetailPage.test.tsx` (`session-wins token precedence (WR-01)`), asserted as a negative via a token-recording stub with a no-session mirror, and **verified RED against the unfixed source** before landing (`AssertionError: expected 'stray-token-abc' to be ''`). Frontend gate green at 390/390. |
-| IN-01 | Info | **ACCEPTED as a named residual** | `getTournamentMatches` returns an empty list rather than 404 for a nonexistent tournament id, where its three sibling token endpoints 404. Harmless under current frontend usage — the page 404s on the detail query first, so the inconsistency is unreachable from the UI. Closing it means adding an existence check no caller needs; declined under CLAUDE.md calibration rule 1 (guard accidents, not completeness). Revisit only if a caller ever reads that endpoint without first reading the detail one. |
+| IN-01 | Info | **FIXED** — `986dcc2` (was initially accepted as a named residual; reversed on the operator's explicit instruction to fix as much as possible within the phase, which is the approval CLAUDE.md calibration rule 2 requires for a second gap-closure round) | `MatchService.findByTournamentId` now 404s on an unknown tournament via `tournamentRepository.existsById`, matching its three sibling token endpoints. Single caller (the token endpoint), and `MatchService` already used this exact idiom in `create()`. Five new ITs in `PlayerViewControllerIT` pin the 404 on all four endpoints plus the paired 200 + `[]` case for a real tournament with no matches, so the 404 cannot pass by rejecting everything. Verified RED against the unfixed source (1 error, BUILD FAILURE). |
 
-One gap-closure round was run for this phase, per CLAUDE.md calibration rule 2. IN-01 is the named
-residual; the phase closes here rather than opening a second round.
+A second gap-closure round WAS run, on the operator's explicit approval (CLAUDE.md calibration rule 2
+permits this with "a specific reason the user approves"). It closed IN-01 and, separately, the
+VIEW-08 verification item — which turned out to be an `E8` → `VIEW-08` transcription error in
+`93-02-PLAN.md` rather than an unknown edge (full evidence in `93-UAT.md`'s Resolution section).
+
+**No residuals remain for this phase.**

@@ -1,23 +1,32 @@
 import type { ReactNode } from 'react';
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { TournamentDetailPage } from './TournamentDetailPage';
+import { ApiError } from '@/api/client';
 import type { Tournament } from '@/types/tournament';
-import { within } from '@testing-library/react';
 import type { Match } from '@/types/match';
 import * as useCanWriteModule from '@/hooks/useCanWrite';
 
-// --- Router mock: fixed tournament id in the path ---------------------------
+// --- Router mock: fixed tournament id in the path + configurable search params ----
 // useLocation is required because this page renders the real MatchTable (UX-10),
-// which now calls useLocation() to record its navigation origin.
+// which now calls useLocation() to record its navigation origin. Navigate captures
+// its target so D-13's /login redirect can be asserted without a real router.
+let mockSearch = new URLSearchParams('');
 vi.mock('react-router-dom', () => ({
   useParams: () => ({ id: '1' }),
+  useSearchParams: () => [mockSearch],
   useNavigate: () => vi.fn(),
   useLocation: () => ({ pathname: '/tournaments/1', state: null }),
-  Link: ({ children }: { children?: ReactNode }) => <a>{children}</a>,
+  Navigate: ({ to }: { to: string }) => <div data-testid="navigate-stub" data-to={to} />,
+  Link: ({ children, to }: { children?: ReactNode; to: string }) => <a href={to}>{children}</a>,
 }));
 
-// --- Auth mock --------------------------------------------------------------
+// --- Auth mocks: default to a manager session (mirrors the pre-93-02 behavior,
+// when this page lived behind ProtectedRoute) -------------------------------
+let mockUser: { username: string } | null = { username: 'manager' };
+vi.mock('@/hooks/useAuth', () => ({
+  useAuth: () => ({ user: mockUser, isLoading: false, setUser: vi.fn() }),
+}));
 vi.mock('@/hooks/useCanWrite', () => ({
   useCanWrite: () => false,
 }));
@@ -29,6 +38,23 @@ vi.mock('./LeagueStandingsTable', () => ({
 vi.mock('./CupBracketSection', () => ({
   CupBracketSection: () => <div data-testid="bracket-stub" />,
 }));
+vi.mock('@/components/layout/AppNav', () => ({
+  AppNav: () => <div data-testid="app-nav-stub" />,
+}));
+vi.mock('@/features/player-view/PlayerViewHeader', () => ({
+  PlayerViewHeader: ({
+    playerName,
+    navLink,
+  }: {
+    playerName: string;
+    navLink?: { label: string; href: string };
+  }) => (
+    <div data-testid="player-view-header-stub">
+      {playerName}
+      {navLink && <a href={navLink.href}>{navLink.label}</a>}
+    </div>
+  ),
+}));
 
 // --- API mocks --------------------------------------------------------------
 vi.mock('@/api/tournaments', () => ({
@@ -37,12 +63,23 @@ vi.mock('@/api/tournaments', () => ({
 vi.mock('@/api/matches', () => ({
   matchesApi: { getAll: vi.fn() },
 }));
+vi.mock('@/api/playerView', () => ({
+  playerViewApi: {
+    getStats: vi.fn(),
+    getTournamentDetail: vi.fn(),
+    getTournamentMatches: vi.fn(),
+  },
+}));
 
 import { tournamentsApi } from '@/api/tournaments';
 import { matchesApi } from '@/api/matches';
+import { playerViewApi } from '@/api/playerView';
 
 const mockGetById = tournamentsApi.getById as ReturnType<typeof vi.fn>;
 const mockGetAll = matchesApi.getAll as ReturnType<typeof vi.fn>;
+const mockGetStats = playerViewApi.getStats as ReturnType<typeof vi.fn>;
+const mockGetTournamentDetail = playerViewApi.getTournamentDetail as ReturnType<typeof vi.fn>;
+const mockGetTournamentMatches = playerViewApi.getTournamentMatches as ReturnType<typeof vi.fn>;
 
 function makeTournament(format: 'LEAGUE' | 'CUP'): Tournament {
   return {
@@ -53,6 +90,19 @@ function makeTournament(format: 'LEAGUE' | 'CUP'): Tournament {
     startDate: null,
     endDate: null,
     gameDuration: null,
+    squadSize: null,
+    isActive: false,
+  };
+}
+
+function makeIdentity() {
+  return {
+    player: { id: 42, name: 'Test Player', jerseyNumber: 7, photoUrl: null, positions: ['ST'] },
+    appearances: 0,
+    goals: 0,
+    assists: 0,
+    minutesPlayed: 0,
+    positionBreakdown: [],
   };
 }
 
@@ -68,6 +118,8 @@ function renderPage() {
 describe('TournamentDetailPage section order (UX-08)', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    mockUser = { username: 'manager' };
+    mockSearch = new URLSearchParams('');
     mockGetAll.mockResolvedValue([]);
   });
 
@@ -121,6 +173,8 @@ function makeMatch(overrides: Partial<Match> & { id: number; matchDate: string |
 describe('TournamentDetailPage matches list on <MatchTable> (D-06/D-07/D-08/D-09/D-17)', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    mockUser = { username: 'manager' };
+    mockSearch = new URLSearchParams('');
     mockGetById.mockResolvedValue(makeTournament('LEAGUE'));
     mockGetAll.mockResolvedValue([
       makeMatch({ id: 201, matchDate: '2025-03-01', opponent: 'Northside United' }),
@@ -177,5 +231,70 @@ describe('TournamentDetailPage matches list on <MatchTable> (D-06/D-07/D-08/D-09
     const dateHeader = headers.find(h => /date/i.test(h.textContent ?? ''));
     expect(dateHeader?.getAttribute('aria-sort')).toBe('descending');
     expect(dateHeader?.querySelector('button')).toBeTruthy();
+  });
+});
+
+// --- 93-02 dual-auth branching (VIEW-08) -------------------------------------
+describe('TournamentDetailPage dual-auth branching (93-02 VIEW-08)', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    mockUser = null;
+    mockSearch = new URLSearchParams('');
+  });
+
+  it('token mode renders from the token endpoints and does not call matchesApi.getAll', async () => {
+    mockSearch = new URLSearchParams('token=abc123');
+    mockGetStats.mockResolvedValue(makeIdentity());
+    mockGetTournamentDetail.mockResolvedValue(makeTournament('LEAGUE'));
+    mockGetTournamentMatches.mockResolvedValue([
+      makeMatch({ id: 301, matchDate: '2025-05-01', opponent: 'Token Rivals' }),
+    ]);
+    renderPage();
+
+    expect(await screen.findByRole('heading', { name: 'League Standings' })).toBeTruthy();
+    expect(mockGetTournamentDetail).toHaveBeenCalledWith('abc123', 1);
+    expect(mockGetTournamentMatches).toHaveBeenCalledWith('abc123', 1);
+    expect(mockGetAll).not.toHaveBeenCalled();
+    expect(screen.getByTestId('player-view-header-stub')).toBeTruthy();
+    expect(screen.queryByTestId('app-nav-stub')).toBeNull();
+  });
+
+  it('neither session nor token renders the /login redirect, never a dead-end paragraph', () => {
+    renderPage();
+
+    const nav = screen.getByTestId('navigate-stub');
+    expect(nav.dataset.to).toBe('/login');
+    expect(screen.queryByText(/valid player link/i)).toBeNull();
+  });
+
+  it('an identity query rejecting with INVALID_TOKEN renders the invalid-link copy', async () => {
+    mockSearch = new URLSearchParams('token=abc123');
+    mockGetStats.mockRejectedValue(new ApiError(401, 'INVALID_TOKEN'));
+    renderPage();
+
+    expect(
+      await screen.findByText('This player link is invalid. Ask your manager for a new one.'),
+    ).toBeTruthy();
+  });
+
+  it('the tournaments back link carries the token in token mode, and does not in manager mode', async () => {
+    mockSearch = new URLSearchParams('token=abc123');
+    mockGetStats.mockResolvedValue(makeIdentity());
+    mockGetTournamentDetail.mockResolvedValue(makeTournament('LEAGUE'));
+    mockGetTournamentMatches.mockResolvedValue([]);
+    renderPage();
+
+    const backLink = await screen.findByText('← Tournaments');
+    expect(backLink.closest('a')?.getAttribute('href')).toBe('/tournaments?token=abc123');
+  });
+
+  it('the tournaments back link does not carry a token in manager mode', async () => {
+    mockUser = { username: 'manager' };
+    mockGetById.mockResolvedValue(makeTournament('LEAGUE'));
+    mockGetAll.mockResolvedValue([]);
+    renderPage();
+
+    const backLink = await screen.findByText('← Tournaments');
+    expect(backLink.closest('a')?.getAttribute('href')).toBe('/tournaments');
   });
 });

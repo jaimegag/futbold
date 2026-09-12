@@ -117,4 +117,35 @@ describe('CupBracketSection', () => {
       expect(screen.queryByRole('link', { name: 'View' })).toBeNull();
     });
   });
+
+  describe('93-02 E6/empty — empty-bracket copy branches on canWrite', () => {
+    it('canWrite false and zero rounds renders the bare line, not the manager-oriented sentence', async () => {
+      mockGetBracket.mockResolvedValue(bracketFixture({ rounds: [] }));
+      renderBracket(9, false);
+
+      expect(await screen.findByText('No bracket matches yet.')).toBeTruthy();
+      expect(screen.queryByText(/Add matches with a round label/i)).toBeNull();
+    });
+
+    it('canWrite true and zero rounds still renders today\'s longer sentence', async () => {
+      mockGetBracket.mockResolvedValue(bracketFixture({ rounds: [] }));
+      renderBracket(9, true);
+
+      expect(
+        await screen.findByText(
+          'No bracket matches yet. Add matches with a round label from the match detail page, or add additional results below.',
+        ),
+      ).toBeTruthy();
+    });
+  });
+
+  describe('93-02 E4/partial — a rejected bracket query reads as an error, not an empty section', () => {
+    it('a rejected bracket query renders the error line rather than the empty message', async () => {
+      mockGetBracket.mockRejectedValue(new Error('network down'));
+      renderBracket(9, false);
+
+      expect(await screen.findByText("Couldn't load the bracket. Please try again later.")).toBeTruthy();
+      expect(screen.queryByText('No bracket matches yet.')).toBeNull();
+    });
+  });
 });

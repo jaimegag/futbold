@@ -396,4 +396,28 @@ class PlayerViewControllerIT {
         assertThat(response.getStatusCode()).isEqualTo(HttpStatus.UNAUTHORIZED);
         assertThat(response.getBody()).containsEntry("error", "INVALID_TOKEN");
     }
+
+    @Test
+    void getSeasons_includesSeasonFromTournamentWithNoImportedStats() {
+        // Folded todo (2026-09-10-player-view-season-list-untested-after-source-swap.md):
+        // Phase 92's D-10 re-sourced the season list from PlayerMatchStat to tournaments.season
+        // ("a season exists because a tournament exists, not because a CSV was imported"), but
+        // that change had a second, unverified consumer — this token-facing seasons endpoint.
+        // D-05 is what keeps this landable: /api/player/{token}/seasons stays GLOBAL, so a
+        // player-scoped query would exclude this exact row and invert the assertion below.
+        tournamentRepository.save(Tournament.builder()
+                .name("No Stats Yet")
+                .format(TournamentFormat.LEAGUE)
+                .season("2027-28")
+                .build());
+
+        var tokenResponse = restTemplate.postForEntity(
+                playerTokenUrl(playerId), null, PlayerViewDto.TokenResponse.class);
+        String token = tokenResponse.getBody().token();
+
+        var response = restTemplate.getForEntity(playerSeasonsUrl(token), java.util.List.class);
+
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(response.getBody()).contains("2027-28");
+    }
 }

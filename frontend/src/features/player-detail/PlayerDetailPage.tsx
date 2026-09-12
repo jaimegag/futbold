@@ -8,6 +8,7 @@ import { playersApi } from '@/api/players';
 import { queryKeys } from '@/lib/queryKeys';
 import { ApiError } from '@/api/client';
 import { PlayerViewHeader } from '@/features/player-view/PlayerViewHeader';
+import { buildTokenHref } from '@/lib/playerViewLinks';
 import { StatsTab } from '@/features/player-view/StatsTab';
 import { MatchHistoryTab } from '@/features/player-view/MatchHistoryTab';
 import { AppNav } from '@/components/layout/AppNav';
@@ -243,6 +244,7 @@ export function PlayerDetailPage() {
         playerName={player.name}
         jerseyNumber={player.jerseyNumber}
         photoUrl={player.photoUrl}
+        navLink={{ label: 'Tournaments', href: buildTokenHref('/tournaments', token), emphasis: 'button' }}
       />
       <main className="max-w-2xl mx-auto px-4 py-6">
         {viewControls}

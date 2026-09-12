@@ -12,6 +12,7 @@ import { useNavigate } from 'react-router-dom';
 import { format, parseISO } from 'date-fns';
 import type { Tournament } from '@/types/tournament';
 import { TournamentRowActions } from './TournamentRowActions';
+import { buildTokenHref } from '@/lib/playerViewLinks';
 
 interface TournamentTableProps {
   tournaments: Tournament[];
@@ -21,6 +22,8 @@ interface TournamentTableProps {
   onActivate: (tournament: Tournament) => void;
   onDeactivate: (tournament: Tournament) => void;
   pendingActiveId: number | null;
+  /** 93-01 D-12: present only in token mode — threads the token onto both row-navigation sites. */
+  token?: string | null;
 }
 
 const columnHelper = createColumnHelper<Tournament>();
@@ -33,6 +36,7 @@ export function TournamentTable({
   onActivate,
   onDeactivate,
   pendingActiveId,
+  token,
 }: TournamentTableProps) {
   const [sorting, setSorting] = useState<SortingState>([{ id: 'startDate', desc: true }]);
   const navigate = useNavigate();
@@ -45,7 +49,7 @@ export function TournamentTable({
           <button
             type="button"
             className="text-left font-medium hover:underline cursor-pointer"
-            onClick={() => navigate(`/tournaments/${row.original.id}`)}
+            onClick={() => navigate(buildTokenHref(`/tournaments/${row.original.id}`, token))}
           >
             {row.original.name}
           </button>
@@ -155,7 +159,7 @@ export function TournamentTable({
                     <button
                       type="button"
                       className="text-left font-medium text-sm hover:underline cursor-pointer block w-full min-w-0"
-                      onClick={() => navigate(`/tournaments/${tournament.id}`)}
+                      onClick={() => navigate(buildTokenHref(`/tournaments/${tournament.id}`, token))}
                     >
                       {/*
                         UX-09 / G-82-B: `truncate` MUST live on this inner span, never on the

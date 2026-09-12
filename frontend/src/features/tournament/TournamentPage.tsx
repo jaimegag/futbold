@@ -13,6 +13,8 @@ import { useAuth } from '@/hooks/useAuth';
 import { useCanWrite } from '@/hooks/useCanWrite';
 import { queryKeys } from '@/lib/queryKeys';
 import { ApiError } from '@/api/client';
+import { buildTokenHref } from '@/lib/playerViewLinks';
+import { PlayerViewHeader } from '@/features/player-view/PlayerViewHeader';
 import type { Tournament } from '@/types/tournament';
 
 export function TournamentPage() {
@@ -124,31 +126,65 @@ export function TournamentPage() {
     );
   }
 
-  // 4. Loading
+  // 4. Loading (tournaments list). D-11: the manager world lost ManagerLayout's <Outlet />
+  // (which used to render AppNav unconditionally for every state), so AppNav must be
+  // re-rendered at every early return here too, not just in the populated body.
   if (isLoading) {
     return (
-      <PageShell maxWidth="max-w-5xl">
-        <div className="text-muted-foreground">Loading tournaments...</div>
-      </PageShell>
+      <>
+        {isManager ? <AppNav /> : null}
+        <PageShell maxWidth="max-w-5xl">
+          <div className="text-muted-foreground">Loading tournaments...</div>
+        </PageShell>
+      </>
     );
   }
 
-  // 5. Error — token-mode copy is finished in Task 2; this task keeps the existing copy.
+  // 5. Error (tournaments list) — token branch gets non-actionable copy (UI E3/error); the
+  // manager branch keeps its existing server-oriented copy, unchanged and untouched.
   if (error) {
     return (
-      <PageShell maxWidth="max-w-5xl">
-        <div className="text-destructive">
-          Failed to load tournaments. Is the backend running?
-        </div>
-      </PageShell>
+      <>
+        {isManager ? <AppNav /> : null}
+        <PageShell maxWidth="max-w-5xl">
+          <div className="text-destructive">
+            {isManager
+              ? 'Failed to load tournaments. Is the backend running?'
+              : "Couldn't load tournaments. Please try again later."}
+          </div>
+        </PageShell>
+      </>
     );
   }
 
-  // 6. Body — the manager world self-renders AppNav now that this route has left
-  // ManagerLayout's <Outlet /> (93-01 D-11). Token-mode chrome lands in Task 2.
+  // 6. Token-mode identity gate — the whole token body waits for identity to resolve so
+  // PlayerViewHeader never renders without a name (UI E2/loading; identity errors are
+  // already routed to step 3 above).
+  const tokenPlayer = !isManager ? identityQuery.data?.player : undefined;
+  if (!isManager && !tokenPlayer) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <div className="h-6 w-6 rounded-full border-2 border-primary border-t-transparent animate-spin" />
+      </div>
+    );
+  }
+
+  // 7. Body — the manager world self-renders AppNav (D-11); the token world renders
+  // PlayerViewHeader with a "← My Card" return link (D-14) and, when the scoped list is
+  // empty, D-03's bordered empty-state box instead of TournamentTable.
+  const isEmptyTokenList = !isManager && tournaments.length === 0;
   return (
     <>
-      {isManager ? <AppNav /> : null}
+      {isManager ? (
+        <AppNav />
+      ) : (
+        <PlayerViewHeader
+          playerName={tokenPlayer!.name}
+          jerseyNumber={tokenPlayer!.jerseyNumber}
+          photoUrl={tokenPlayer!.photoUrl}
+          navLink={{ label: '← My Card', href: buildTokenHref(`/players/${tokenPlayer!.id}`, token) }}
+        />
+      )}
       <PageShell
         title="Tournaments"
         maxWidth="max-w-5xl"
@@ -160,15 +196,23 @@ export function TournamentPage() {
           )
         }
       >
-        <TournamentTable
-          tournaments={tournaments}
-          canWrite={canWrite}
-          onEdit={handleEdit}
-          onDelete={handleDelete}
-          onActivate={handleActivate}
-          onDeactivate={handleDeactivate}
-          pendingActiveId={pendingActiveId}
-        />
+        {isEmptyTokenList ? (
+          <div className="rounded-md border py-12 px-4 text-center">
+            <p className="text-sm font-semibold">No tournaments yet</p>
+            <p className="text-sm text-muted-foreground mt-1">Check back after your first match.</p>
+          </div>
+        ) : (
+          <TournamentTable
+            tournaments={tournaments}
+            canWrite={canWrite}
+            onEdit={handleEdit}
+            onDelete={handleDelete}
+            onActivate={handleActivate}
+            onDeactivate={handleDeactivate}
+            pendingActiveId={pendingActiveId}
+            token={token}
+          />
+        )}
 
         <TournamentForm
           open={formOpen}

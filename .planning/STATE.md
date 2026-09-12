@@ -5,7 +5,7 @@ milestone_name: Player-Facing Views, Stats Defaults & Matches Rework
 current_phase: 94
 current_phase_name: Matches View Rework
 status: planning
-stopped_at: Phase 93 complete (62/62 verified, 4/4 plans, VIEW-07/08/09 all Complete). Phase 94 is NOT yet discussed — no .planning/phases/94-* directory, no 94-CONTEXT.md, no 94-UI-SPEC.md. Next command is /gsd-discuss-phase 94, NOT /gsd-plan-phase 94 (ROADMAP **UI hint**: yes, so /gsd-ui-phase 94 sits between discuss and plan). Still open for Phase 93: /gsd-secure-phase 93 (security_enforcement is true and no 93-SECURITY.md exists) and /gsd-validate-phase 93 (nyquist_validation is true and no 93-VALIDATION.md exists).
+stopped_at: Phase 93 COMPLETE and fully closed out — 62/62 verified, 4/4 plans, VIEW-07/08/09 all Complete, 93-SECURITY.md threats_open 0 (14/14 closed), 93-VALIDATION.md nyquist_compliant true (no gaps found). Nothing outstanding for 93. Phase 94 is NOT yet discussed — no .planning/phases/94-* directory, no 94-CONTEXT.md, no 94-UI-SPEC.md. Next command is /gsd-discuss-phase 94, NOT /gsd-plan-phase 94 (ROADMAP **UI hint**: yes, so /gsd-ui-phase 94 sits between discuss and plan).
 last_updated: "2026-09-12T17:09:54.281Z"
 last_activity: 2026-09-12
 last_activity_desc: Phase 93 complete, transitioned to Phase 94

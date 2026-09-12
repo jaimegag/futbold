@@ -5,17 +5,17 @@ milestone_name: Player-Facing Views, Stats Defaults & Matches Rework
 current_phase: 94
 current_phase_name: Matches View Rework
 status: planning
-stopped_at: Phase 93 COMPLETE and fully closed out — 62/62 verified, 4/4 plans, VIEW-07/08/09 all Complete, 93-SECURITY.md threats_open 0 (14/14 closed), 93-VALIDATION.md nyquist_compliant true (no gaps found). Nothing outstanding for 93. Phase 94 is NOT yet discussed — no .planning/phases/94-* directory, no 94-CONTEXT.md, no 94-UI-SPEC.md. Next command is /gsd-discuss-phase 94, NOT /gsd-plan-phase 94 (ROADMAP **UI hint**: yes, so /gsd-ui-phase 94 sits between discuss and plan).
-last_updated: "2026-09-12T17:09:54.281Z"
+stopped_at: Phase 94 context gathered
+last_updated: "2026-09-12T22:13:08.465Z"
 last_activity: 2026-09-12
-last_activity_desc: Phase 93 complete, transitioned to Phase 94
-state_head: 3213e48b2ecd5387b38e795470b4b03d26000a39
+last_activity_desc: Phase 94 context gathered (94-CONTEXT.md, 18 decisions)
+state_head: 74155fc79be31e92d763438fbd9c27ad590a486e
 progress:
   total_phases: 4
-  completed_phases: 1
+  completed_phases: 2
   total_plans: 8
   completed_plans: 8
-  percent: 25
+  percent: 50
 ---
 
 # Project State: Futbold
@@ -25,18 +25,21 @@ progress:
 See: .planning/PROJECT.md (updated 2026-09-07 after v4.4 milestone close)
 
 **Core value:** A manager can run their entire team — roster to results — in one place, with stats flowing in automatically from SubTime CSV exports and available to players without extra work.
-**Current focus:** Phase 93 — Player-Facing Tournament Access
+**Current focus:** Phase 94 — Matches View Rework
 
 ---
 
 ## Current Position
 
 Phase: 94 — Matches View Rework
-Plan: Not started
-live-browser proof at 360px/390px) explicitly deferred to a browser-capable session per
-92-04-SUMMARY.md. UX-14 is NOT yet marked complete in REQUIREMENTS.md pending that proof.
-Status: Ready to plan
-Last activity: 2026-09-12 — Phase 93 complete, transitioned to Phase 94
+Plan: Not started — discussed, not yet UI-specced or planned
+Status: Ready for `/gsd-ui-phase 94`. ROADMAP's **UI hint** for Phase 94 reads `yes`, so the UI
+design contract sits BETWEEN discuss and plan — routing straight to `/gsd-plan-phase 94` skips a
+step. `94-CONTEXT.md` exists; `94-UI-SPEC.md` does not.
+Carried open item (not Phase 94): UX-14's live-browser proof at 360px/390px was deferred to a
+browser-capable session per 92-04-SUMMARY.md, so UX-14 is still NOT marked complete in
+REQUIREMENTS.md pending that proof.
+Last activity: 2026-09-12 — Phase 94 context gathered
 
 ## v5.0 Roadmap Structure
 
@@ -195,18 +198,22 @@ promoted from PROJECT.md, and one Phase 80 residual. Same posture as v4.1 and v4
 
 ## Session Continuity
 
-Last session: 2026-09-12T14:21:17.653Z
-Stopped at: Phase 93 complete, ready to plan Phase 94
-REQUIREMENTS.md traceability filled. Phase 92 not yet discussed (no `92-CONTEXT.md`, no
-`92-UI-SPEC.md`) — per CLAUDE.md, route to `/gsd-discuss-phase 92` next, never straight to
-`/gsd-plan-phase`. Phase 93 additionally carries an unresolved D-02 scope decision that
-`/gsd-discuss-phase 93` must settle before it can be planned; Phase 94 carries three open
-`/matches` rework options for `/gsd-discuss-phase 94` to resolve.
-Resume file: None
+Last session: 2026-09-12T22:13:08.429Z
+Stopped at: Phase 94 context gathered
+Phase 94's three open `/matches` rework options are now RESOLVED — `94-CONTEXT.md` records 18
+decisions (D-01..D-18) across approach, scoping, back-nav and presentation. The chosen approach is
+a hybrid of SEED-002's options 1 and 2: a newest-season scoped default plus Season/Tournament
+filters, with the filter itself as the escape hatch. Phases 92 and 93 are complete (2/4 for v5.0).
+Next command is `/gsd-ui-phase 94`, NOT `/gsd-plan-phase 94` — no `94-UI-SPEC.md` exists yet.
+Resume file: .planning/phases/94-matches-view-rework/94-CONTEXT.md
 
 ## Operator Next Steps
 
-- Run `/gsd-discuss-phase 92` to bound Phase 92's scope before planning.
+- Run `/gsd-ui-phase 94` to produce the UI design contract — filter placement, the mobile layout
+  of the two dropdowns below `md`, and the empty-state copy are the open visual questions
+  `94-CONTEXT.md` deliberately left to it.
+- Then `/gsd-plan-phase 94`.
+- Still outstanding from v5.0's earlier phases: UX-14's live-browser proof at 360px/390px.
 
 ### Quick Tasks Completed
 

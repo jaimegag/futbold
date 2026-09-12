@@ -24,9 +24,9 @@ VIEW-06, TEST-19).
 
 ### Player-Facing Access
 
-- [ ] **VIEW-07**: A player holding a valid access token can open the tournaments list read-only
-- [ ] **VIEW-08**: A player holding a valid access token can open a tournament's detail view (standings, matches, bracket) read-only
-- [ ] **VIEW-09**: Match rows are not clickable through to match detail for token users, on every surface a token user can reach
+- [x] **VIEW-07**: A player holding a valid access token can open the tournaments list read-only
+- [x] **VIEW-08**: A player holding a valid access token can open a tournament's detail view (standings, matches, bracket) read-only
+- [x] **VIEW-09**: Match rows are not clickable through to match detail for token users, on every surface a token user can reach
 
 ### Matches View
 
@@ -82,9 +82,9 @@ Which phases cover which requirements. Updated during roadmap creation.
 | STAT-15 | Phase 92 | Complete |
 | STAT-16 | Phase 92 | Complete |
 | UX-14 | Phase 92 | Complete |
-| VIEW-07 | Phase 93 | Pending |
-| VIEW-08 | Phase 93 | Pending |
-| VIEW-09 | Phase 93 | Pending |
+| VIEW-07 | Phase 93 | Complete |
+| VIEW-08 | Phase 93 | Complete |
+| VIEW-09 | Phase 93 | Complete |
 | UX-15 | Phase 94 | Pending |
 | TEST-20 | Phase 95 | Pending |
 

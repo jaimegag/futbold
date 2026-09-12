@@ -25,6 +25,12 @@ export function TournamentDetailPage() {
   const { user, isLoading: authLoading } = useAuth();
   const token = searchParams.get('token');
   const isManager = !!user;
+  // WR-01 (93 code review): LeagueStandingsTable and CupBracketSection branch their OWN
+  // queries on token presence alone, while their mutations invalidate the session query key
+  // unconditionally. A stray ?token= on a logged-in manager's URL therefore reroutes their
+  // reads to the public endpoint and leaves stale UI after a successful edit. Session wins:
+  // mirror the disableNavigation={!isManager} pattern at the same call sites.
+  const effectiveToken = isManager ? null : token;
 
   // 93-02: identity query, token mode only — the same resolution the list page uses, giving the
   // header its player name/jersey/photo and the id for the "My Card" back href (D-14). No fifth
@@ -204,7 +210,7 @@ export function TournamentDetailPage() {
           {tournament.format === 'LEAGUE' && (
             <div className="space-y-3">
               <h2 className="text-lg font-semibold">League Standings</h2>
-              <LeagueStandingsTable tournamentId={tournamentId} canWrite={canWrite} token={token} />
+              <LeagueStandingsTable tournamentId={tournamentId} canWrite={canWrite} token={effectiveToken} />
             </div>
           )}
 
@@ -242,7 +248,7 @@ export function TournamentDetailPage() {
                   Your matches with a round label appear here. Add other teams' bracket results below.
                 </p>
               )}
-              <CupBracketSection tournamentId={tournamentId} canWrite={canWrite} token={token} disableNavigation={!isManager} />
+              <CupBracketSection tournamentId={tournamentId} canWrite={canWrite} token={effectiveToken} disableNavigation={!isManager} />
             </div>
           )}
         </div>

@@ -23,6 +23,12 @@ export function TournamentPage() {
   const token = searchParams.get('token');
   const isManager = !!user;
   const canWrite = useCanWrite();
+  // WR-01 (93 code review): child components branch their OWN queries on token presence
+  // alone, so a stray ?token= on a logged-in manager's URL — e.g. opening a player's share
+  // link in the same tab — silently reroutes their reads to the public token endpoint while
+  // their mutations still invalidate the session query key, leaving stale UI after a
+  // successful edit. Session wins: mirror the disableNavigation={!isManager} pattern.
+  const effectiveToken = isManager ? null : token;
   const [formOpen, setFormOpen] = useState(false);
   const [editingTournament, setEditingTournament] = useState<Tournament | null>(null);
 
@@ -210,7 +216,7 @@ export function TournamentPage() {
             onActivate={handleActivate}
             onDeactivate={handleDeactivate}
             pendingActiveId={pendingActiveId}
-            token={token}
+            token={effectiveToken}
           />
         )}
 

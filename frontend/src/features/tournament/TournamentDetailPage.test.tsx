@@ -39,8 +39,13 @@ vi.mock('@/hooks/useCanWrite', () => ({
 // every test in this file, so the one CUP-format fixture below exercises it directly rather
 // than through a stand-in, and the cross-site case at the end of this file can assert on its
 // real rendered output alongside the real MatchTable.
+// The stub records the `token` prop it was handed so WR-01 can be asserted at the seam that
+// actually matters: this component branches its OWN query on token presence, so what the page
+// passes here decides which endpoint a manager reads from.
 vi.mock('./LeagueStandingsTable', () => ({
-  LeagueStandingsTable: () => <div data-testid="standings-stub" />,
+  LeagueStandingsTable: ({ token }: { token?: string | null }) => (
+    <div data-testid="standings-stub" data-token={token ?? ''} />
+  ),
 }));
 vi.mock('@/components/layout/AppNav', () => ({
   AppNav: () => <div data-testid="app-nav-stub" />,
@@ -323,6 +328,45 @@ describe('TournamentDetailPage dual-auth branching (93-02 VIEW-08)', () => {
 // behind a green positive assertion for an entire phase; the per-component suites already
 // cover the branches, so this case exists solely to catch a missed thread between the page
 // and its two children (CLAUDE.md calibration rule 3: proportionate, two cases, not a matrix).
+describe('TournamentDetailPage session-wins token precedence (WR-01)', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    mockNavigate.mockClear();
+  });
+
+  // WR-01: a logged-in manager can land on this URL with a stray ?token= by accident — e.g.
+  // opening a player's share link in the same tab. The child components branch their own
+  // queries on token presence alone while their mutations invalidate the SESSION key, so
+  // forwarding the raw param silently reroutes their reads and leaves stale UI after an edit.
+  it('a manager with a stray ?token= is NOT handed the token — the session wins', async () => {
+    mockUser = { username: 'manager' };
+    mockSearch = new URLSearchParams('token=stray-token-abc');
+    mockGetById.mockResolvedValue(makeTournament('LEAGUE'));
+    mockGetAll.mockResolvedValue([]);
+
+    renderPage();
+
+    const stub = await screen.findByTestId('standings-stub');
+    expect(stub.getAttribute('data-token')).toBe('');
+    // The manager path must still be the one that ran.
+    expect(mockGetById).toHaveBeenCalled();
+    expect(mockGetTournamentDetail).not.toHaveBeenCalled();
+  });
+
+  it('token mirror: with no session the same token IS forwarded, proving the negative is not vacuous', async () => {
+    mockUser = null;
+    mockSearch = new URLSearchParams('token=stray-token-abc');
+    mockGetStats.mockResolvedValue(makeIdentity());
+    mockGetTournamentDetail.mockResolvedValue(makeTournament('LEAGUE'));
+    mockGetTournamentMatches.mockResolvedValue([]);
+
+    renderPage();
+
+    const stub = await screen.findByTestId('standings-stub');
+    expect(stub.getAttribute('data-token')).toBe('stray-token-abc');
+  });
+});
+
 describe('TournamentDetailPage cross-site inert render (93-03 VIEW-09)', () => {
   function bracketFixture(): BracketResponse {
     return {

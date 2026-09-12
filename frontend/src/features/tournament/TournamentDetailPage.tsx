@@ -223,6 +223,7 @@ export function TournamentDetailPage() {
                 onDelete={() => {}}
                 hideTournamentColumn
                 hideActions
+                disableNavigation={!isManager}
               />
             )}
           </div>
@@ -234,7 +235,7 @@ export function TournamentDetailPage() {
               <p className="text-sm text-muted-foreground">
                 Your matches with a round label appear here. Add other teams' bracket results below.
               </p>
-              <CupBracketSection tournamentId={tournamentId} canWrite={canWrite} token={token} />
+              <CupBracketSection tournamentId={tournamentId} canWrite={canWrite} token={token} disableNavigation={!isManager} />
             </div>
           )}
         </div>

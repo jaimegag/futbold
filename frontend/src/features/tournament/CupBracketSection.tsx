@@ -17,11 +17,19 @@ interface CupBracketSectionProps {
   canWrite: boolean;
   /** 93-02 D-06: present only in token mode — branches this component's own bracket query. */
   token?: string | null;
+  /**
+   * 93-03 D-15/D-16 — token viewers: the per-match "View" link to match detail is removed
+   * entirely, not styled inert (there is no row to preserve, only an inline link).
+   * Deliberately NOT driven by the write-capability lever — the session VIEWER role is also
+   * write-disabled and must keep its match-detail access. An explicit prop threaded from the
+   * page is used instead.
+   */
+  disableNavigation?: boolean;
 }
 
 const teamName = import.meta.env.VITE_TEAM_NAME ?? 'My Team';
 
-function MatchCard({ match, tournamentId, roundName, onDelete, canWrite }: { match: BracketMatch; tournamentId: number; roundName: string; onDelete: () => void; canWrite: boolean }) {
+function MatchCard({ match, tournamentId, roundName, onDelete, canWrite, disableNavigation }: { match: BracketMatch; tournamentId: number; roundName: string; onDelete: () => void; canWrite: boolean; disableNavigation?: boolean }) {
   const home = match.isOurTeamHome && match.type === 'OUR_MATCH' ? teamName : match.homeTeam;
   const away = !match.isOurTeamHome && match.type === 'OUR_MATCH' ? teamName : match.awayTeam;
 
@@ -120,7 +128,7 @@ function MatchCard({ match, tournamentId, roundName, onDelete, canWrite }: { mat
           </>
         ) : (
           <>
-            {match.type === 'OUR_MATCH' && match.matchId && (
+            {!disableNavigation && match.type === 'OUR_MATCH' && match.matchId && (
               <Link to={`/matches/${match.matchId}`} state={{ from: location.pathname }} className="text-xs text-muted-foreground hover:underline">View</Link>
             )}
             {canWrite && match.type === 'EXTERNAL' && (
@@ -196,7 +204,7 @@ function AddExternalMatchForm({ tournamentId, roundName, onAdded, canWrite }: { 
   );
 }
 
-export function CupBracketSection({ tournamentId, canWrite, token }: CupBracketSectionProps) {
+export function CupBracketSection({ tournamentId, canWrite, token, disableNavigation }: CupBracketSectionProps) {
   const queryClient = useQueryClient();
   const [newRound, setNewRound] = useState('');
   const [newHome, setNewHome] = useState('');
@@ -284,6 +292,7 @@ export function CupBracketSection({ tournamentId, canWrite, token }: CupBracketS
                   tournamentId={tournamentId}
                   roundName={round.roundName}
                   canWrite={canWrite}
+                  disableNavigation={disableNavigation}
                   onDelete={() => { if (window.confirm('Remove this result from the bracket?')) deleteMutation.mutate(match.id); }}
                 />
               ))}

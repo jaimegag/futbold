@@ -52,7 +52,7 @@ function LocationStateProbe() {
   return <div data-testid="location-state-probe">{JSON.stringify(location.state)}</div>;
 }
 
-function renderBracket(tournamentId = 9, canWrite = false) {
+function renderBracket(tournamentId = 9, canWrite = false, disableNavigation = false) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   return render(
     <QueryClientProvider client={client}>
@@ -60,7 +60,7 @@ function renderBracket(tournamentId = 9, canWrite = false) {
         <Routes>
           <Route
             path="/tournaments/:id"
-            element={<CupBracketSection tournamentId={tournamentId} canWrite={canWrite} />}
+            element={<CupBracketSection tournamentId={tournamentId} canWrite={canWrite} disableNavigation={disableNavigation} />}
           />
           <Route path="/matches/:id" element={<LocationStateProbe />} />
         </Routes>
@@ -146,6 +146,27 @@ describe('CupBracketSection', () => {
 
       expect(await screen.findByText("Couldn't load the bracket. Please try again later.")).toBeTruthy();
       expect(screen.queryByText('No bracket matches yet.')).toBeNull();
+    });
+  });
+
+  describe('93-03 VIEW-09 — disableNavigation removes the View link (D-15/D-16)', () => {
+    it('with disableNavigation set, the container holds zero anchors whose href points at a match-detail path', async () => {
+      mockGetBracket.mockResolvedValue(bracketFixture());
+      const { container } = renderBracket(9, false, true);
+
+      await screen.findByText('Final');
+      expect(container.querySelectorAll('a[href*="/matches/"]')).toHaveLength(0);
+    });
+
+    it('without disableNavigation, the existing View link still renders and still carries its origin state to the destination route', async () => {
+      mockGetBracket.mockResolvedValue(bracketFixture());
+      renderBracket(9, false, false);
+
+      const viewLink = await screen.findByRole('link', { name: 'View' });
+      fireEvent.click(viewLink);
+
+      const probe = await screen.findByTestId('location-state-probe');
+      expect(probe.textContent).toBe(JSON.stringify({ from: '/tournaments/9' }));
     });
   });
 });

@@ -606,9 +606,14 @@ if (player == null) {
 
 ## No Analog Found
 
+> **Corrected 2026-09-12 (plan-checker advisory).** A row previously listed here claimed no
+> per-tournament match query existed server-side. It does: `MatchRepository.findAllByTournamentIdWithTournament`
+> (`backend/src/main/java/com/futbold/match/MatchRepository.java:14-15`) already `JOIN FETCH`es the tournament
+> and orders by `m.matchDate DESC`, and has no callers. D-06's per-tournament match read needs only a
+> `MatchService` wrapper, not a new query — which is what 93-02 plans. Row removed.
+
 | File | Role | Data Flow | Reason |
 |------|------|-----------|--------|
-| Tournament-scoped match repository/service method (backend, feeds `tournaments/{id}/matches`) | service/model | CRUD-read | No existing per-tournament match query exists server-side today — `TournamentDetailPage.tsx:31` filters client-side from the full list. Nearest structural precedent is `TournamentRepository.findDistinctSeasons()`'s `@Query` shape (see Pattern Assignments above), but there is no existing per-tournament match repository method to copy directly. |
 | D-01's player-scoped tournament query (`match_squads` join) | model/repository | CRUD-read | Novel join (Tournament ← Match ← MatchSquad ← Player); no existing repository method performs this exact traversal. `findDistinctSeasons()` is the nearest `@Query` precedent for style only. |
 
 ## Metadata

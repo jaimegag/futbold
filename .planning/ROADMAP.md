@@ -179,10 +179,22 @@ changes only). **Carries an open decision — see the milestone-level note above
   Planning must not reopen it.
 
 **Plans**: 4 plans
+**Wave 1**
+
 - [ ] 93-01-PLAN.md — VIEW-07 end to end: player-scoped token tournaments list, routes out of `ProtectedRoute`, player chrome and entry link, folded seasons todo
+
+**Wave 2** *(blocked on Wave 1 completion)*
+
 - [ ] 93-02-PLAN.md — VIEW-08: four token GETs for tournament detail / standings / bracket / matches, dual-auth `TournamentDetailPage`, read-only copy fixes
+
+**Wave 3** *(blocked on Wave 2 completion)*
+
 - [ ] 93-03-PLAN.md — VIEW-09: inert match rows and bracket cards for token users, proven by negative assertions
+
+**Wave 4** *(blocked on Wave 3 completion)*
+
 - [ ] 93-04-PLAN.md — browser proof at 360px against a staged `futbold_demo`, then teardown
+
 **UI hint**: yes
 
 ### Phase 94: Matches View Rework

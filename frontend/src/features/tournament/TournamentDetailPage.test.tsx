@@ -1,9 +1,9 @@
 import type { ReactNode } from 'react';
-import { render, screen, within } from '@testing-library/react';
+import { render, screen, within, fireEvent } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { TournamentDetailPage } from './TournamentDetailPage';
 import { ApiError } from '@/api/client';
-import type { Tournament } from '@/types/tournament';
+import type { Tournament, BracketResponse } from '@/types/tournament';
 import type { Match } from '@/types/match';
 import * as useCanWriteModule from '@/hooks/useCanWrite';
 
@@ -11,11 +11,14 @@ import * as useCanWriteModule from '@/hooks/useCanWrite';
 // useLocation is required because this page renders the real MatchTable (UX-10),
 // which now calls useLocation() to record its navigation origin. Navigate captures
 // its target so D-13's /login redirect can be asserted without a real router.
+// useNavigate returns a shared captured spy (mockNavigate) rather than a fresh vi.fn()
+// per call, so 93-03's cross-site case can assert an inert row click leaves it uncalled.
 let mockSearch = new URLSearchParams('');
+const mockNavigate = vi.fn();
 vi.mock('react-router-dom', () => ({
   useParams: () => ({ id: '1' }),
   useSearchParams: () => [mockSearch],
-  useNavigate: () => vi.fn(),
+  useNavigate: () => mockNavigate,
   useLocation: () => ({ pathname: '/tournaments/1', state: null }),
   Navigate: ({ to }: { to: string }) => <div data-testid="navigate-stub" data-to={to} />,
   Link: ({ children, to }: { children?: ReactNode; to: string }) => <a href={to}>{children}</a>,
@@ -32,11 +35,12 @@ vi.mock('@/hooks/useCanWrite', () => ({
 }));
 
 // --- Child-component stubs (keep their internal queries from firing) ---------
+// CupBracketSection is deliberately NOT stubbed (93-03 Task 3): it is the real component in
+// every test in this file, so the one CUP-format fixture below exercises it directly rather
+// than through a stand-in, and the cross-site case at the end of this file can assert on its
+// real rendered output alongside the real MatchTable.
 vi.mock('./LeagueStandingsTable', () => ({
   LeagueStandingsTable: () => <div data-testid="standings-stub" />,
-}));
-vi.mock('./CupBracketSection', () => ({
-  CupBracketSection: () => <div data-testid="bracket-stub" />,
 }));
 vi.mock('@/components/layout/AppNav', () => ({
   AppNav: () => <div data-testid="app-nav-stub" />,
@@ -57,8 +61,17 @@ vi.mock('@/features/player-view/PlayerViewHeader', () => ({
 }));
 
 // --- API mocks --------------------------------------------------------------
+// getBracket/deleteExternalMatch/updateExternalMatch/createExternalMatch are needed because
+// CupBracketSection now renders for real (see the note above) whenever a CUP-format
+// tournament fixture is used, both here and in the cross-site case at the end of this file.
 vi.mock('@/api/tournaments', () => ({
-  tournamentsApi: { getById: vi.fn() },
+  tournamentsApi: {
+    getById: vi.fn(),
+    getBracket: vi.fn(),
+    deleteExternalMatch: vi.fn(),
+    updateExternalMatch: vi.fn(),
+    createExternalMatch: vi.fn(),
+  },
 }));
 vi.mock('@/api/matches', () => ({
   matchesApi: { getAll: vi.fn() },
@@ -68,6 +81,7 @@ vi.mock('@/api/playerView', () => ({
     getStats: vi.fn(),
     getTournamentDetail: vi.fn(),
     getTournamentMatches: vi.fn(),
+    getTournamentBracket: vi.fn(),
   },
 }));
 
@@ -76,10 +90,12 @@ import { matchesApi } from '@/api/matches';
 import { playerViewApi } from '@/api/playerView';
 
 const mockGetById = tournamentsApi.getById as ReturnType<typeof vi.fn>;
+const mockGetBracket = tournamentsApi.getBracket as ReturnType<typeof vi.fn>;
 const mockGetAll = matchesApi.getAll as ReturnType<typeof vi.fn>;
 const mockGetStats = playerViewApi.getStats as ReturnType<typeof vi.fn>;
 const mockGetTournamentDetail = playerViewApi.getTournamentDetail as ReturnType<typeof vi.fn>;
 const mockGetTournamentMatches = playerViewApi.getTournamentMatches as ReturnType<typeof vi.fn>;
+const mockGetTournamentBracket = playerViewApi.getTournamentBracket as ReturnType<typeof vi.fn>;
 
 function makeTournament(format: 'LEAGUE' | 'CUP'): Tournament {
   return {
@@ -121,6 +137,9 @@ describe('TournamentDetailPage section order (UX-08)', () => {
     mockUser = { username: 'manager' };
     mockSearch = new URLSearchParams('');
     mockGetAll.mockResolvedValue([]);
+    // CupBracketSection now renders for real (93-03) — give the CUP-format test below a
+    // resolved, empty bracket so it doesn't hang on "Loading bracket...".
+    mockGetBracket.mockResolvedValue({ rounds: [] });
   });
 
   it('LEAGUE: renders the League Standings heading before the Matches heading', async () => {
@@ -296,5 +315,82 @@ describe('TournamentDetailPage dual-auth branching (93-02 VIEW-08)', () => {
 
     const backLink = await screen.findByText('← Tournaments');
     expect(backLink.closest('a')?.getAttribute('href')).toBe('/tournaments');
+  });
+});
+
+// --- 93-03 VIEW-09: one whole-page render proves all three sites at once ----------------
+// Real MatchTable AND real CupBracketSection, not stubs — Phase 87 shipped a broken render
+// behind a green positive assertion for an entire phase; the per-component suites already
+// cover the branches, so this case exists solely to catch a missed thread between the page
+// and its two children (CLAUDE.md calibration rule 3: proportionate, two cases, not a matrix).
+describe('TournamentDetailPage cross-site inert render (93-03 VIEW-09)', () => {
+  function bracketFixture(): BracketResponse {
+    return {
+      rounds: [
+        {
+          roundName: 'FINAL',
+          matches: [
+            {
+              id: 1,
+              type: 'OUR_MATCH',
+              homeTeam: 'My Team',
+              awayTeam: 'Rivals FC',
+              homeScore: 2,
+              awayScore: 1,
+              homePenalty: null,
+              awayPenalty: null,
+              isOurTeamHome: true,
+              matchId: 99,
+            },
+          ],
+        },
+      ],
+    };
+  }
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+    mockNavigate.mockClear();
+  });
+
+  it('token mode: a cup tournament with a completed round-labeled match and a populated bracket renders zero match-detail anchors, and a row click does not navigate', async () => {
+    mockUser = null;
+    mockSearch = new URLSearchParams('token=abc123');
+    mockGetStats.mockResolvedValue(makeIdentity());
+    mockGetTournamentDetail.mockResolvedValue(makeTournament('CUP'));
+    mockGetTournamentMatches.mockResolvedValue([
+      makeMatch({ id: 401, matchDate: '2025-06-01', opponent: 'Cross Site FC', round: 'FINAL' }),
+    ]);
+    mockGetTournamentBracket.mockResolvedValue(bracketFixture());
+
+    const { container } = renderPage();
+
+    // Both sites must actually be populated before the negative assertion below means anything.
+    expect(await screen.findByRole('heading', { name: 'Cup Bracket' })).toBeTruthy();
+    const table = screen.getByRole('table');
+    expect(within(table).getByText('Cross Site FC')).toBeTruthy();
+    expect(await screen.findByText('Rivals FC')).toBeTruthy();
+
+    expect(container.querySelectorAll('a[href*="/matches/"]')).toHaveLength(0);
+
+    fireEvent.click(within(table).getAllByRole('row')[1]);
+    expect(mockNavigate).not.toHaveBeenCalled();
+  });
+
+  it('manager mode mirror: the same fixture renders at least one match-detail anchor, proving the negative case above is not vacuous', async () => {
+    mockUser = { username: 'manager' };
+    mockSearch = new URLSearchParams('');
+    mockGetById.mockResolvedValue(makeTournament('CUP'));
+    mockGetAll.mockResolvedValue([
+      makeMatch({ id: 401, matchDate: '2025-06-01', opponent: 'Cross Site FC', round: 'FINAL' }),
+    ]);
+    mockGetBracket.mockResolvedValue(bracketFixture());
+
+    const { container } = renderPage();
+
+    expect(await screen.findByRole('heading', { name: 'Cup Bracket' })).toBeTruthy();
+    expect(await screen.findByText('Rivals FC')).toBeTruthy();
+
+    expect(container.querySelectorAll('a[href*="/matches/"]').length).toBeGreaterThan(0);
   });
 });

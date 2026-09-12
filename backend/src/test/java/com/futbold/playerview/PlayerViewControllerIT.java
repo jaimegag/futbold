@@ -664,4 +664,64 @@ class PlayerViewControllerIT {
         assertThat(matchesResponse.getStatusCode()).isEqualTo(HttpStatus.OK);
         assertThat(matchesResponse.getBody()).hasSize(2);
     }
+
+    // --- VIEW-08 edge: unknown tournament id on the four token endpoints -------------------
+    // Added at phase-93 close. The edge space for VIEW-08 was valid/invalid/expired only; the
+    // not-found case was uncovered on all four endpoints, and it is the one a token holder can
+    // actually reach by accident (a stale or shared /tournaments/{id}?token=... link). Pinning
+    // all four together is what makes the IN-01 consistency fix a property rather than a
+    // one-endpoint patch.
+    private static final long MISSING_TOURNAMENT_ID = 99_999_999L;
+
+    private String freshToken() {
+        var tokenResponse = restTemplate.postForEntity(
+                playerTokenUrl(playerId), null, PlayerViewDto.TokenResponse.class);
+        return tokenResponse.getBody().token();
+    }
+
+    @Test
+    void getTournamentDetail_validTokenUnknownTournament_returns404() {
+        var response = restTemplate.getForEntity(
+                tournamentDetailUrl(freshToken(), MISSING_TOURNAMENT_ID), Map.class);
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.NOT_FOUND);
+    }
+
+    @Test
+    void getTournamentStandings_validTokenUnknownTournament_returns404() {
+        var response = restTemplate.getForEntity(
+                tournamentStandingsUrl(freshToken(), MISSING_TOURNAMENT_ID), Map.class);
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.NOT_FOUND);
+    }
+
+    @Test
+    void getTournamentBracket_validTokenUnknownTournament_returns404() {
+        var response = restTemplate.getForEntity(
+                tournamentBracketUrl(freshToken(), MISSING_TOURNAMENT_ID), Map.class);
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.NOT_FOUND);
+    }
+
+    @Test
+    void getTournamentMatches_validTokenUnknownTournament_returns404() {
+        // IN-01: this endpoint previously returned 200 + [] here, making "no matches" and "no
+        // such tournament" indistinguishable on the one endpoint of the four that differed.
+        var response = restTemplate.getForEntity(
+                tournamentMatchesUrl(freshToken(), MISSING_TOURNAMENT_ID), Map.class);
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.NOT_FOUND);
+    }
+
+    @Test
+    void getTournamentMatches_validTokenRealTournamentWithNoMatches_returns200AndEmptyList() {
+        // The other half of IN-01: an EXISTING tournament with zero matches must still be 200 + [],
+        // so the 404 above cannot pass by making the endpoint reject everything.
+        Tournament empty = tournamentRepository.save(Tournament.builder()
+                .name("Fixture-less Tournament")
+                .format(TournamentFormat.LEAGUE)
+                .season("2026")
+                .build());
+
+        var response = restTemplate.getForEntity(
+                tournamentMatchesUrl(freshToken(), empty.getId()), java.util.List.class);
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(response.getBody()).isEmpty();
+    }
 }

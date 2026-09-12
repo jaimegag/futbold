@@ -103,10 +103,12 @@ public class PlayerViewController {
 
     @GetMapping("/api/player/{token}/tournaments")
     public List<TournamentDto.TournamentResponse> getTournaments(@PathVariable String token, HttpServletRequest request) {
-        if (request.getAttribute("resolvedPlayer") == null) {
+        // 93-01 D-01/D-04: scoped to tournaments this player has a match_squads row in — this
+        // REVERSES the global list the endpoint originally shipped (D-02, phase 50).
+        Player player = (Player) request.getAttribute("resolvedPlayer");
+        if (player == null) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Player token not found");
         }
-        // Return global tournament list — no player filtering (D-02).
-        return tournamentService.findAll();
+        return tournamentService.findByPlayerId(player.getId());
     }
 }

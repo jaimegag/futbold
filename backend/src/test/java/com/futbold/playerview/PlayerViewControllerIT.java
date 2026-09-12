@@ -1,5 +1,13 @@
 package com.futbold.playerview;
 
+import com.futbold.match.HomeAway;
+import com.futbold.match.Match;
+import com.futbold.match.MatchRepository;
+import com.futbold.match.MatchSquad;
+import com.futbold.match.MatchSquadId;
+import com.futbold.match.MatchSquadRepository;
+import com.futbold.match.MatchStatus;
+import com.futbold.player.Player;
 import com.futbold.player.PlayerDto;
 import com.futbold.player.PlayerRepository;
 import com.futbold.tournament.Tournament;
@@ -17,6 +25,7 @@ import org.testcontainers.containers.PostgreSQLContainer;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.Map;
 import java.util.Set;
@@ -57,6 +66,12 @@ class PlayerViewControllerIT {
     @Autowired
     TournamentRepository tournamentRepository;
 
+    @Autowired
+    MatchRepository matchRepository;
+
+    @Autowired
+    MatchSquadRepository matchSquadRepository;
+
     @LocalServerPort
     int port;
 
@@ -85,6 +100,9 @@ class PlayerViewControllerIT {
     @BeforeEach
     void setUp() {
         tokenRepository.deleteAll();
+        // Child rows first — match_squads references both matches and players.
+        matchSquadRepository.deleteAll();
+        matchRepository.deleteAll();
         playerRepository.deleteAll();
 
         // Create a player via API
@@ -95,6 +113,27 @@ class PlayerViewControllerIT {
                 PlayerDto.PlayerResponse.class);
         assertThat(response.getStatusCode()).isEqualTo(HttpStatus.CREATED);
         playerId = response.getBody().id();
+    }
+
+    /**
+     * 93-01 D-02: "played in" = a match_squads row exists — saves a Match under the given
+     * Tournament and a MatchSquad row joining the given player id to that match.
+     */
+    private void seedSquadRow(Tournament tournament, Long playerId) {
+        Match match = matchRepository.save(Match.builder()
+                .tournament(tournament)
+                .matchDate(LocalDate.now())
+                .opponent("Opponent FC")
+                .homeAway(HomeAway.HOME)
+                .status(MatchStatus.SCHEDULED)
+                .build());
+        Player playerRef = playerRepository.findById(playerId).orElseThrow();
+        MatchSquad squad = MatchSquad.builder()
+                .id(new MatchSquadId(match.getId(), playerId))
+                .match(match)
+                .player(playerRef)
+                .build();
+        matchSquadRepository.save(squad);
     }
 
     @Test
@@ -216,11 +255,61 @@ class PlayerViewControllerIT {
     }
 
     @Test
-    void getTournaments_validToken_returnsGlobalList() {
-        // IN-02: seed a tournament so the assertion proves the endpoint returns the real
-        // global list (deterministic regardless of cross-test data), not just non-null.
+    void getTournaments_validToken_returnsOnlyPlayerScopedTournaments() {
+        // 93-01 D-01/D-02/D-04: the endpoint is player-scoped now, not global. The player has a
+        // match_squads row only in "Played In" — "Not Played In" must be excluded.
+        Tournament played = tournamentRepository.save(Tournament.builder()
+                .name("Played In")
+                .format(TournamentFormat.LEAGUE)
+                .season("2026")
+                .build());
         tournamentRepository.save(Tournament.builder()
-                .name("Token View Test Cup")
+                .name("Not Played In")
+                .format(TournamentFormat.LEAGUE)
+                .season("2026")
+                .build());
+        seedSquadRow(played, playerId);
+
+        var tokenResponse = restTemplate.postForEntity(
+                playerTokenUrl(playerId), null, PlayerViewDto.TokenResponse.class);
+        String token = tokenResponse.getBody().token();
+
+        var response = restTemplate.getForEntity(playerTournamentsUrl(token), java.util.List.class);
+
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(response.getBody()).isNotNull();
+        assertThat(response.getBody()).hasSize(1);
+        Map<String, Object> row = (Map<String, Object>) response.getBody().get(0);
+        assertThat(row.get("name")).isEqualTo("Played In");
+    }
+
+    @Test
+    void getTournaments_validToken_multipleSquadRowsSameTournament_returnsOneRow() {
+        // 93-01 D-01: DISTINCT is load-bearing — two squad rows in two different matches of the
+        // SAME tournament must yield exactly one row, not one per match.
+        Tournament tournament = tournamentRepository.save(Tournament.builder()
+                .name("Multi Match Cup")
+                .format(TournamentFormat.LEAGUE)
+                .season("2026")
+                .build());
+        seedSquadRow(tournament, playerId);
+        seedSquadRow(tournament, playerId);
+
+        var tokenResponse = restTemplate.postForEntity(
+                playerTokenUrl(playerId), null, PlayerViewDto.TokenResponse.class);
+        String token = tokenResponse.getBody().token();
+
+        var response = restTemplate.getForEntity(playerTournamentsUrl(token), java.util.List.class);
+
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(response.getBody()).hasSize(1);
+    }
+
+    @Test
+    void getTournaments_validToken_noSquadRows_returnsEmptyList() {
+        // 93-01 D-03: a player with zero squad rows gets an empty list, never a fallback.
+        tournamentRepository.save(Tournament.builder()
+                .name("Never Played")
                 .format(TournamentFormat.LEAGUE)
                 .season("2026")
                 .build());
@@ -233,8 +322,59 @@ class PlayerViewControllerIT {
 
         assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
         assertThat(response.getBody()).isNotNull();
-        // The global list includes the seeded tournament.
-        assertThat(response.getBody()).isNotEmpty();
+        assertThat(response.getBody()).isEmpty();
+    }
+
+    @Test
+    void getTournaments_validToken_ordersNewestFirst() {
+        // 93-01 D-01: ordering is identical to findAllByOrderByCreatedAtDesc()'s expression.
+        Tournament older = tournamentRepository.save(Tournament.builder()
+                .name("Older Tournament")
+                .format(TournamentFormat.LEAGUE)
+                .season("2025")
+                .build());
+        seedSquadRow(older, playerId);
+        // Force distinct createdAt ordering — createdAt is set by @PrePersist to "now" and the
+        // column is updatable=false, so it cannot be corrected after the fact. A short sleep
+        // guarantees the two inserts land in different milliseconds regardless of clock resolution.
+        try {
+            Thread.sleep(5);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+        }
+        Tournament newer = tournamentRepository.save(Tournament.builder()
+                .name("Newer Tournament")
+                .format(TournamentFormat.LEAGUE)
+                .season("2026")
+                .build());
+        seedSquadRow(newer, playerId);
+
+        var tokenResponse = restTemplate.postForEntity(
+                playerTokenUrl(playerId), null, PlayerViewDto.TokenResponse.class);
+        String token = tokenResponse.getBody().token();
+
+        var response = restTemplate.getForEntity(playerTournamentsUrl(token), java.util.List.class);
+
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(response.getBody()).hasSize(2);
+        Map<String, Object> first = (Map<String, Object>) response.getBody().get(0);
+        assertThat(first.get("name")).isEqualTo("Newer Tournament");
+    }
+
+    @Test
+    void getTournaments_expiredToken_returns401WithExpiredCode() {
+        // 93-01 D-10: expired-token coverage for the (now player-scoped) tournaments endpoint.
+        restTemplate.postForEntity(playerTokenUrl(playerId), null, PlayerViewDto.TokenResponse.class);
+
+        var storedToken = tokenRepository.findByPlayerId(playerId).orElseThrow();
+        storedToken.setExpiresAt(LocalDateTime.now().minusDays(1));
+        tokenRepository.save(storedToken);
+        String expiredTokenStr = storedToken.getToken().toString();
+
+        var response = restTemplate.getForEntity(playerTournamentsUrl(expiredTokenStr), Map.class);
+
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.UNAUTHORIZED);
+        assertThat(response.getBody()).containsEntry("error", "EXPIRED");
     }
 
     @Test

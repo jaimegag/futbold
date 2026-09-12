@@ -41,13 +41,19 @@ function App() {
           <Route path="/login" element={<LoginPage />} />
           {/* Player detail — standalone, dual-auth (session for managers, token for external) */}
           <Route path="/players/:id" element={<PlayerDetailPage />} />
+          {/* Tournaments list/detail — standalone, dual-auth (93-01 D-11): moved out of
+              ProtectedRoute/ManagerLayout so a token holder can reach them with no session.
+              Each page self-renders its own chrome (AppNav for managers, PlayerViewHeader for
+              token users) since it no longer has ManagerLayout's <Outlet /> above it. */}
+          <Route path="/tournaments" element={<TournamentPage />} />
+          <Route path="/tournaments/:id" element={<TournamentDetailPage />} />
           {/* Manager shell — has AppNav, requires auth */}
           <Route element={<ProtectedRoute><ManagerLayout /></ProtectedRoute>}>
             <Route path="/" element={<Navigate to="/roster" replace />} />
             <Route path="/roster" element={<RosterPage />} />
-            <Route path="/tournaments" element={<TournamentPage />} />
-            <Route path="/tournaments/:id" element={<TournamentDetailPage />} />
             <Route path="/matches" element={<MatchesPage />} />
+            {/* /matches/:id stays inside ProtectedRoute — VIEW-09's fourth line of defence: a
+                token user typing this URL directly is bounced to /login (93-01 D-15). */}
             <Route path="/matches/:id" element={<MatchDetailPage />} />
             <Route path="/stats" element={<StatsPage />} />
             <Route path="/cards" element={<CardsPage />} />

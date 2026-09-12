@@ -33,6 +33,15 @@ public class TournamentService {
             .collect(Collectors.toList());
     }
 
+    // 93-01 D-01/D-04: player-scoped list for a token holder — only tournaments the player
+    // has a match_squads row in (D-02's definition of "played in").
+    public List<TournamentDto.TournamentResponse> findByPlayerId(Long playerId) {
+        return tournamentRepository.findByPlayerSquadMembership(playerId)
+            .stream()
+            .map(this::toResponse)
+            .collect(Collectors.toList());
+    }
+
     public TournamentDto.TournamentResponse findById(Long id) {
         return toResponse(findOrThrow(id));
     }

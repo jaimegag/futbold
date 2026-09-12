@@ -5,17 +5,17 @@ milestone_name: Player-Facing Views, Stats Defaults & Matches Rework
 current_phase: 93
 current_phase_name: Player-Facing Tournament Access
 status: executing
-stopped_at: Phase 93 UI-SPEC approved (7/7 dimensions, no flags; UI Considerations probe 56/56 resolved). 93-CONTEXT.md and 93-UI-SPEC.md both exist. Next command is /gsd-plan-phase 93.
-last_updated: "2026-09-12T13:21:18.713Z"
+stopped_at: Completed 93-01-PLAN.md
+last_updated: "2026-09-12T13:48:41.332Z"
 last_activity: 2026-09-12
-last_activity_desc: Phase 93 planning complete
-state_head: c3c7959a0caf16a263845ceb01e28df0ed950a49
+last_activity_desc: Phase 93 execution started
+state_head: b87577fe8c0caba6409902d8d747f7663f80d754
 progress:
   total_phases: 4
-  completed_phases: 1
+  completed_phases: 0
   total_plans: 8
-  completed_plans: 4
-  percent: 25
+  completed_plans: 5
+  percent: 0
 ---
 
 # Project State: Futbold
@@ -25,18 +25,18 @@ progress:
 See: .planning/PROJECT.md (updated 2026-09-07 after v4.4 milestone close)
 
 **Core value:** A manager can run their entire team — roster to results — in one place, with stats flowing in automatically from SubTime CSV exports and available to players without extra work.
-**Current focus:** Phase 92 — Stats Page Defaults & Mobile Readability
+**Current focus:** Phase 93 — Player-Facing Tournament Access
 
 ---
 
 ## Current Position
 
-Phase: 93 (Player-Facing Tournament Access) — READY TO EXECUTE
-Plan: Not started
+Phase: 93 (Player-Facing Tournament Access) — EXECUTING
+Plan: 2 of 4
 live-browser proof at 360px/390px) explicitly deferred to a browser-capable session per
 92-04-SUMMARY.md. UX-14 is NOT yet marked complete in REQUIREMENTS.md pending that proof.
 Status: Ready to execute
-Last activity: 2026-09-12 — Phase 93 planning complete
+Last activity: 2026-09-12 — Phase 93 execution started
 
 ## v5.0 Roadmap Structure
 
@@ -195,14 +195,14 @@ promoted from PROJECT.md, and one Phase 80 residual. Same posture as v4.1 and v4
 
 ## Session Continuity
 
-Last session: 2026-09-12T12:51:58.533Z
-Stopped at: Phase 93 UI-SPEC approved
+Last session: 2026-09-12T13:48:41.306Z
+Stopped at: Completed 93-01-PLAN.md
 REQUIREMENTS.md traceability filled. Phase 92 not yet discussed (no `92-CONTEXT.md`, no
 `92-UI-SPEC.md`) — per CLAUDE.md, route to `/gsd-discuss-phase 92` next, never straight to
 `/gsd-plan-phase`. Phase 93 additionally carries an unresolved D-02 scope decision that
 `/gsd-discuss-phase 93` must settle before it can be planned; Phase 94 carries three open
 `/matches` rework options for `/gsd-discuss-phase 94` to resolve.
-Resume file: .planning/phases/93-player-facing-tournament-access/93-UI-SPEC.md
+Resume file: None
 
 ## Operator Next Steps
 
@@ -278,6 +278,7 @@ Resume file: .planning/phases/93-player-facing-tournament-access/93-UI-SPEC.md
 | Phase 92 P01 | ~50min | 3 tasks | 14 files |
 | Phase 92 P02 | 30 min | 3 tasks | 4 files |
 | Phase 92 P03 | ~20min | 2 tasks | 2 files |
+| Phase 93 P01 | ~45min | 3 tasks | 11 files |
 
 ## Decisions
 
@@ -362,6 +363,7 @@ Resume file: .planning/phases/93-player-facing-tournament-access/93-UI-SPEC.md
 - [Phase 92]: D-09 diagnosis confirmed (not falsified): staged season absent from stat-sourced query, present in tournament-sourced query; proceeded to D-10 source swap — Live dev data before staging could not demonstrate the defect (both queries agreed) — staging one tournament with a real season and zero stat rows discriminated the two sources
 - [Phase 92]: 92-03: defaultTournamentSelection seeds By Tournament from Tournament.isActive with today's tournaments[0] fallback; eslint-disable-next-line react-refresh/only-export-components scoped to the one export since the plan keeps the helper in StatsPage.tsx rather than a new file — D-06/D-07/D-08/D-12 followed exactly; seed-once guard and By Season rule byte-unchanged
 - [Phase 92]: Phase 92 Plan 04: Tasks 1-2 complete (D-13/D-14/D-15 shipped in PlayerMatchBreakdownDialog.tsx, frontend gate green). Task 3 (D-16 live-browser proof at 360px/390px) explicitly deferred to the orchestrator's Chrome-capable session per this run's spawn instructions; UX-14 not yet marked complete pending that proof.
+- [Phase 93]: 93-01: player-scoped tournaments list ships D-01..D-14 exactly as recorded; AppNav restored on TournamentPage's loading/error states (not just body) to avoid a D-11-introduced chrome regression
 
 ## Deferred Items — Acknowledged at Milestone Close
 

@@ -5,10 +5,10 @@ milestone_name: Player-Facing Views, Stats Defaults & Matches Rework
 current_phase: 93
 current_phase_name: Player-Facing Tournament Access
 status: planning
-stopped_at: "Phase 92 complete (verified, UAT 3/3, threats_open 0); Phase 93 NOT yet discussed — no 93-CONTEXT.md, no 93-UI-SPEC.md, no phase-93 directory. Next is /gsd-discuss-phase 93, then /gsd-ui-phase 93 (ROADMAP UI hint: yes), then /gsd-plan-phase 93. Do NOT route to plan-phase from the status field."
-last_updated: "2026-09-11T03:53:07.143Z"
+stopped_at: "Phase 93 context gathered (93-CONTEXT.md committed, 19 decisions). ROADMAP UI hint for Phase 93 is yes and no 93-UI-SPEC.md exists, so the next command is /gsd-ui-phase 93, THEN /gsd-plan-phase 93. Do not route straight to plan-phase."
+last_updated: "2026-09-12T05:21:12.208Z"
 last_activity: 2026-09-10
-state_head: d6c6d0c8684c68457960e918e368e1f0a94c7868
+state_head: b5b974c521636dc38b0db1488387e5209ef336de
 progress:
   total_phases: 4
   completed_phases: 1
@@ -194,14 +194,14 @@ promoted from PROJECT.md, and one Phase 80 residual. Same posture as v4.1 and v4
 
 ## Session Continuity
 
-Last session: 2026-09-10T04:05:02.828Z
-Stopped at: Phase 92 complete, ready to plan Phase 93
+Last session: 2026-09-12T05:21:11.880Z
+Stopped at: Phase 93 context gathered
 REQUIREMENTS.md traceability filled. Phase 92 not yet discussed (no `92-CONTEXT.md`, no
 `92-UI-SPEC.md`) — per CLAUDE.md, route to `/gsd-discuss-phase 92` next, never straight to
 `/gsd-plan-phase`. Phase 93 additionally carries an unresolved D-02 scope decision that
 `/gsd-discuss-phase 93` must settle before it can be planned; Phase 94 carries three open
 `/matches` rework options for `/gsd-discuss-phase 94` to resolve.
-Resume file: None
+Resume file: .planning/phases/93-player-facing-tournament-access/93-CONTEXT.md
 
 ## Operator Next Steps
 

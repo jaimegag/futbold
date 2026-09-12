@@ -5,7 +5,7 @@ milestone_name: Player-Facing Views, Stats Defaults & Matches Rework
 current_phase: 93
 current_phase_name: Player-Facing Tournament Access
 status: executing
-stopped_at: Completed 93-03-PLAN.md
+stopped_at: Phase 93 executed (4/4 plans) and verified 61/62 — status human_needed, NOT complete. One UAT item open in 93-UAT.md: the VIEW-08 unclassified edge, which 93-02-PLAN.md's own must_haves instructed a verifier to abstain on rather than pass silently. ROADMAP checkbox is deliberately still [ ]. Next command is /gsd-verify-work 93.
 last_updated: "2026-09-12T14:21:17.679Z"
 last_activity: 2026-09-12
 last_activity_desc: Phase 93 execution started

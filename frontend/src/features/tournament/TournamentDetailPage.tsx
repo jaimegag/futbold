@@ -232,9 +232,16 @@ export function TournamentDetailPage() {
           {tournament.format === 'CUP' && (
             <div className="space-y-3">
               <h2 className="text-lg font-semibold">Cup Bracket</h2>
-              <p className="text-sm text-muted-foreground">
-                Your matches with a round label appear here. Add other teams' bracket results below.
-              </p>
+              {/* Same rule as CupBracketSection's E6/empty message: telling a read-only viewer to
+                  add results is a copy-form write invitation when they have no add control. Branch
+                  on canWrite, not on token presence — the shipped VIEWER session role reaches this
+                  page too. Found by the Phase 93 browser pass; the sibling message was gated in
+                  93-02 and this one, one element up, was missed. */}
+              {canWrite && (
+                <p className="text-sm text-muted-foreground">
+                  Your matches with a round label appear here. Add other teams' bracket results below.
+                </p>
+              )}
               <CupBracketSection tournamentId={tournamentId} canWrite={canWrite} token={token} disableNavigation={!isManager} />
             </div>
           )}

@@ -393,4 +393,40 @@ describe('TournamentDetailPage cross-site inert render (93-03 VIEW-09)', () => {
 
     expect(container.querySelectorAll('a[href*="/matches/"]').length).toBeGreaterThan(0);
   });
+
+  // Found by the 93-04 browser pass, not by any existing assertion: the Cup Bracket subtitle
+  // sat outside CupBracketSection and was never gated, so a read-only viewer with no add
+  // control was still told to "Add other teams' bracket results below". Asserted as an
+  // absence, with a canWrite mirror so the negative cannot pass vacuously.
+  const WRITE_INVITE = /Add other teams' bracket results below/;
+
+  it("token mode: the Cup Bracket heading renders but its write-inviting subtitle does not", async () => {
+    mockUser = null;
+    mockSearch = new URLSearchParams('token=abc123');
+    mockGetStats.mockResolvedValue(makeIdentity());
+    mockGetTournamentDetail.mockResolvedValue(makeTournament('CUP'));
+    mockGetTournamentMatches.mockResolvedValue([]);
+    mockGetTournamentBracket.mockResolvedValue(bracketFixture());
+
+    renderPage();
+
+    // The section must actually render, or the absence below proves nothing.
+    expect(await screen.findByRole('heading', { name: 'Cup Bracket' })).toBeTruthy();
+    expect(screen.queryByText(WRITE_INVITE)).toBeNull();
+  });
+
+  it('canWrite mirror: the same fixture DOES render the subtitle, proving the negative above is not vacuous', async () => {
+    const spy = vi.spyOn(useCanWriteModule, 'useCanWrite').mockReturnValue(true);
+    mockUser = { username: 'manager' };
+    mockSearch = new URLSearchParams('');
+    mockGetById.mockResolvedValue(makeTournament('CUP'));
+    mockGetAll.mockResolvedValue([]);
+    mockGetBracket.mockResolvedValue(bracketFixture());
+
+    renderPage();
+
+    expect(await screen.findByRole('heading', { name: 'Cup Bracket' })).toBeTruthy();
+    expect(screen.getByText(WRITE_INVITE)).toBeTruthy();
+    spy.mockRestore();
+  });
 });

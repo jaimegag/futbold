@@ -178,7 +178,7 @@ changes only). **Carries an open decision — see the milestone-level note above
   reversing the shipped D-02, with the written rationale the milestone-level note above required.
   Planning must not reopen it.
 
-**Plans**: 2/4 plans executed
+**Plans**: 3/4 plans executed
 **Wave 1**
 
 - [x] 93-01-PLAN.md — VIEW-07 end to end: player-scoped token tournaments list, routes out of `ProtectedRoute`, player chrome and entry link, folded seasons todo
@@ -189,7 +189,7 @@ changes only). **Carries an open decision — see the milestone-level note above
 
 **Wave 3** *(blocked on Wave 2 completion)*
 
-- [ ] 93-03-PLAN.md — VIEW-09: inert match rows and bracket cards for token users, proven by negative assertions
+- [x] 93-03-PLAN.md — VIEW-09: inert match rows and bracket cards for token users, proven by negative assertions
 
 **Wave 4** *(blocked on Wave 3 completion)*
 
@@ -245,7 +245,7 @@ drivers) is smaller, while every verdict the guard reaches today is unchanged.
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 92 — Stats Page Defaults & Mobile Readability | 4/4 | Complete    | 2026-09-10 |
-| 93 — Player-Facing Tournament Access | 2/4 | In Progress|  |
+| 93 — Player-Facing Tournament Access | 3/4 | In Progress|  |
 | 94 — Matches View Rework | 0/TBD | Not started | - |
 | 95 — Failsafe Corpus Paydown | 0/TBD | Not started | - |
 

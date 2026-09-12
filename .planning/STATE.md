@@ -5,16 +5,16 @@ milestone_name: Player-Facing Views, Stats Defaults & Matches Rework
 current_phase: 93
 current_phase_name: Player-Facing Tournament Access
 status: executing
-stopped_at: Completed 93-02-PLAN.md
-last_updated: "2026-09-12T14:05:43.141Z"
+stopped_at: Completed 93-03-PLAN.md
+last_updated: "2026-09-12T14:21:17.679Z"
 last_activity: 2026-09-12
 last_activity_desc: Phase 93 execution started
-state_head: deee256b4f5b86f79633cc5b51b21431173d1e8a
+state_head: 468ce54769115bda17c7de2f8fbae9cf5ab0d611
 progress:
   total_phases: 4
   completed_phases: 0
   total_plans: 8
-  completed_plans: 6
+  completed_plans: 7
   percent: 0
 ---
 
@@ -32,7 +32,7 @@ See: .planning/PROJECT.md (updated 2026-09-07 after v4.4 milestone close)
 ## Current Position
 
 Phase: 93 (Player-Facing Tournament Access) — EXECUTING
-Plan: 3 of 4
+Plan: 4 of 4
 live-browser proof at 360px/390px) explicitly deferred to a browser-capable session per
 92-04-SUMMARY.md. UX-14 is NOT yet marked complete in REQUIREMENTS.md pending that proof.
 Status: Ready to execute
@@ -195,8 +195,8 @@ promoted from PROJECT.md, and one Phase 80 residual. Same posture as v4.1 and v4
 
 ## Session Continuity
 
-Last session: 2026-09-12T14:05:43.114Z
-Stopped at: Completed 93-02-PLAN.md
+Last session: 2026-09-12T14:21:17.653Z
+Stopped at: Completed 93-03-PLAN.md
 REQUIREMENTS.md traceability filled. Phase 92 not yet discussed (no `92-CONTEXT.md`, no
 `92-UI-SPEC.md`) — per CLAUDE.md, route to `/gsd-discuss-phase 92` next, never straight to
 `/gsd-plan-phase`. Phase 93 additionally carries an unresolved D-02 scope decision that
@@ -280,6 +280,7 @@ Resume file: None
 | Phase 92 P03 | ~20min | 2 tasks | 2 files |
 | Phase 93 P01 | ~45min | 3 tasks | 11 files |
 | Phase 93 P02 | ~35min | 3 tasks | 10 files |
+| Phase 93 P03 | ~30min | 3 tasks | 6 files |
 
 ## Decisions
 
@@ -366,6 +367,7 @@ Resume file: None
 - [Phase 92]: Phase 92 Plan 04: Tasks 1-2 complete (D-13/D-14/D-15 shipped in PlayerMatchBreakdownDialog.tsx, frontend gate green). Task 3 (D-16 live-browser proof at 360px/390px) explicitly deferred to the orchestrator's Chrome-capable session per this run's spawn instructions; UX-14 not yet marked complete pending that proof.
 - [Phase 93]: 93-01: player-scoped tournaments list ships D-01..D-14 exactly as recorded; AppNav restored on TournamentPage's loading/error states (not just body) to avoid a D-11-introduced chrome regression
 - [Phase 93]: 93-02: four token GETs mirrored under /api/player/{token}/tournaments/{id} (detail/standings/bracket/matches), detail and standings/bracket deliberately unscoped (D-08), matches read returns the tournament's full fixture list (D-09); TournamentDetailPage rebuilt dual-auth with self-rendered chrome at every state, fixing a chrome regression Plan 01's route move left behind
+- [Phase 93]: [Phase 93]: 93-03: disableNavigation threaded as an explicit prop on MatchTable/CupBracketSection (never the write-capability hook), computed once at TournamentDetailPage as !isManager; whole-page cross-site vitest case un-stubs CupBracketSection to catch a missed thread between page and children
 
 ## Deferred Items — Acknowledged at Milestone Close
 

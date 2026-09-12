@@ -68,3 +68,21 @@ second-consumer audit, a call-graph guard, or a lint rule forbidding multi-consu
 methods. The accident class here is "a plan asserted a blast radius it did not verify" — the
 proportionate response is to cover the surface that actually changed, not to build machinery that
 would have caught the wrong claim.
+
+---
+
+## Resolution — closed by Phase 93, plan 93-01 (2026-09-12)
+
+Folded into 93-01 as decision **D-05** ("`GET /api/player/{token}/seasons` stays GLOBAL"), which is
+what made it landable alongside the player-scoping work rather than needing a phase of its own —
+exactly the `do_at: v5.0` disposition this todo recorded.
+
+The requested IT exists: `getSeasons_includesSeasonFromTournamentWithNoImportedStats` in
+`backend/src/test/java/com/futbold/playerview/PlayerViewControllerIT.java:417`, which asserts the
+second (player-view) consumer of `StatsService.getDistinctSeasons()` returns a season whose
+tournament has no imported stats — the behaviour Phase 92's source swap changed and left unasserted.
+
+Green under `mvn -B verify` (7 IT classes, 85 IT tests, 0 failures) at Phase 93 close.
+
+Closed manually rather than by `close_phase_todos`, which matches only `resolves_phase` and this
+todo was deliberately filed with `resolves_phase: null` before Phase 93 existed.

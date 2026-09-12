@@ -22,6 +22,13 @@ export interface MatchTableProps {
   hideTournamentColumn?: boolean;
   /** D-07/D-08 — tournament detail passes true; no Delete on a surface that never had one. */
   hideActions?: boolean;
+  /**
+   * 93-03 D-15/D-16 — token viewers: no match-detail link, no hover affordance, no pointer
+   * cursor. Deliberately NOT driven by the write-capability lever — the session VIEWER role
+   * is also write-disabled and must keep its match-detail access, so gating on that lever
+   * would silently regress that role. An explicit prop threaded from the page is used instead.
+   */
+  disableNavigation?: boolean;
 }
 
 /**
@@ -30,11 +37,17 @@ export interface MatchTableProps {
  * SCHEDULED / non-COMPLETED rows stay untinted (empty string).
  */
 // eslint-disable-next-line react-refresh/only-export-components
-export function resultClass(match: Match): string {
+export function resultClass(match: Match, disableNavigation = false): string {
   if (match.status !== 'COMPLETED') return '';
-  if (match.result === 'W') return 'bg-[rgba(34,197,94,0.05)] hover:bg-[rgba(34,197,94,0.1)]';
-  if (match.result === 'L') return 'bg-[rgba(239,68,68,0.05)] hover:bg-[rgba(239,68,68,0.1)]';
-  if (match.result === 'D') return 'bg-[rgba(245,158,11,0.05)] hover:bg-[rgba(245,158,11,0.1)]';
+  if (match.result === 'W') return disableNavigation
+    ? 'bg-[rgba(34,197,94,0.05)]'
+    : 'bg-[rgba(34,197,94,0.05)] hover:bg-[rgba(34,197,94,0.1)]';
+  if (match.result === 'L') return disableNavigation
+    ? 'bg-[rgba(239,68,68,0.05)]'
+    : 'bg-[rgba(239,68,68,0.05)] hover:bg-[rgba(239,68,68,0.1)]';
+  if (match.result === 'D') return disableNavigation
+    ? 'bg-[rgba(245,158,11,0.05)]'
+    : 'bg-[rgba(245,158,11,0.05)] hover:bg-[rgba(245,158,11,0.1)]';
   return '';
 }
 
@@ -58,7 +71,7 @@ function formatMatchDate(matchDate: string | null): string {
 
 const columnHelper = createColumnHelper<Match>();
 
-export function MatchTable({ matches, canWrite, onDelete, hideTournamentColumn, hideActions }: MatchTableProps) {
+export function MatchTable({ matches, canWrite, onDelete, hideTournamentColumn, hideActions, disableNavigation }: MatchTableProps) {
   const [sorting, setSorting] = useState<SortingState>([{ id: 'matchDate', desc: true }]);
   const navigate = useNavigate();
   const location = useLocation();
@@ -157,8 +170,8 @@ export function MatchTable({ matches, canWrite, onDelete, hideTournamentColumn, 
         table={table}
         columnCount={columns.length}
         emptyMessage="No matches yet. Create one to get started."
-        rowClassName={(row) => `${resultClass(row.original) || 'bg-white'} [&_td]:py-3`}
-        onRowClick={(row) => navigate(`/matches/${row.original.id}`, { state: { from: location.pathname } })}
+        rowClassName={(row) => `${resultClass(row.original, disableNavigation) || 'bg-white'} [&_td]:py-3`}
+        onRowClick={disableNavigation ? undefined : (row) => navigate(`/matches/${row.original.id}`, { state: { from: location.pathname } })}
       />
 
       {/*
@@ -179,8 +192,10 @@ export function MatchTable({ matches, canWrite, onDelete, hideTournamentColumn, 
             return (
               <div
                 key={row.id}
-                className="bg-white rounded-md border p-3 cursor-pointer"
-                onClick={() => navigate(`/matches/${match.id}`, { state: { from: location.pathname } })}
+                className={['bg-white rounded-md border p-3', disableNavigation ? '' : 'cursor-pointer'].filter(Boolean).join(' ')}
+                {...(disableNavigation
+                  ? {}
+                  : { onClick: () => navigate(`/matches/${match.id}`, { state: { from: location.pathname } }) })}
               >
                 <div className="flex items-center gap-2.5">
                   <div className="flex-1 min-w-0">

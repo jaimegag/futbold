@@ -578,6 +578,135 @@ describe('UX-09 mobile card metadata overflow (D-01/D-02)', () => {
   });
 });
 
+describe('D-15/D-16 inert row (disableNavigation, VIEW-09)', () => {
+  beforeEach(() => {
+    mockNavigate.mockClear();
+  });
+
+  it('renders zero anchors pointing at a match-detail path', () => {
+    const matches: Match[] = [
+      makeMatch({ id: 60, matchDate: '2024-06-01', opponent: 'Inert FC' }),
+    ];
+
+    const { container } = render(
+      <MemoryRouter>
+        <MatchTable matches={matches} canWrite={false} onDelete={vi.fn()} disableNavigation />
+      </MemoryRouter>
+    );
+
+    expect(container.querySelectorAll('a[href*="/matches/"]')).toHaveLength(0);
+  });
+
+  it('a desktop row click leaves the navigate spy uncalled', () => {
+    const matches: Match[] = [
+      makeMatch({ id: 61, matchDate: '2024-06-01', opponent: 'Inert Desktop FC' }),
+    ];
+
+    render(
+      <MemoryRouter>
+        <MatchTable matches={matches} canWrite={false} onDelete={vi.fn()} disableNavigation />
+      </MemoryRouter>
+    );
+
+    const table = screen.getByRole('table');
+    fireEvent.click(within(table).getAllByRole('row')[1]);
+    expect(mockNavigate).not.toHaveBeenCalled();
+  });
+
+  it('a mobile card click leaves the navigate spy uncalled', () => {
+    const matches: Match[] = [
+      makeMatch({ id: 62, matchDate: '2024-06-01', opponent: 'Inert Mobile FC' }),
+    ];
+
+    render(
+      <MemoryRouter>
+        <MatchTable matches={matches} canWrite={false} onDelete={vi.fn()} disableNavigation />
+      </MemoryRouter>
+    );
+
+    const cards = screen.getByTestId('match-cards');
+    fireEvent.click(within(cards).getByText('Inert Mobile FC'));
+    expect(mockNavigate).not.toHaveBeenCalled();
+  });
+
+  it('drops the pointer cursor from the mobile card and the hover background from the desktop row', () => {
+    const matches: Match[] = [
+      makeMatch({ id: 63, matchDate: '2024-06-01', opponent: 'Inert Tint FC', result: 'W' }),
+    ];
+
+    render(
+      <MemoryRouter>
+        <MatchTable matches={matches} canWrite={false} onDelete={vi.fn()} disableNavigation />
+      </MemoryRouter>
+    );
+
+    const cards = screen.getByTestId('match-cards');
+    const card = within(cards).getByText('Inert Tint FC').closest('div.rounded-md.border.p-3')!;
+    expect(card.classList.contains('cursor-pointer')).toBe(false);
+
+    const table = screen.getByRole('table');
+    const row = within(table).getAllByRole('row').find(r => r.textContent?.includes('Inert Tint FC'))!;
+    expect(row.classList.contains('hover:bg-[rgba(34,197,94,0.1)]')).toBe(false);
+    // Base tint (information, not affordance) survives.
+    expect(row.classList.contains('bg-[rgba(34,197,94,0.05)]')).toBe(true);
+  });
+
+  it('without the prop, a desktop row click still calls the navigate spy with the match-detail path (regression guard)', () => {
+    const matches: Match[] = [
+      makeMatch({ id: 64, matchDate: '2024-06-01', opponent: 'Still Live FC' }),
+    ];
+
+    render(
+      <MemoryRouter initialEntries={['/matches']}>
+        <MatchTable matches={matches} canWrite={false} onDelete={vi.fn()} />
+      </MemoryRouter>
+    );
+
+    const table = screen.getByRole('table');
+    fireEvent.click(within(table).getAllByRole('row')[1]);
+    expect(mockNavigate).toHaveBeenCalledWith('/matches/64', { state: { from: '/matches' } });
+  });
+
+  it('an empty match array still renders zero match-detail anchors and the mobile empty box', () => {
+    const { container } = render(
+      <MemoryRouter>
+        <MatchTable matches={[]} canWrite={false} onDelete={vi.fn()} disableNavigation />
+      </MemoryRouter>
+    );
+
+    expect(container.querySelectorAll('a[href*="/matches/"]')).toHaveLength(0);
+    const cards = screen.getByTestId('match-cards');
+    expect(within(cards).getByText('No matches yet. Create one to get started.')).toBeTruthy();
+  });
+
+  it('row order is identical with and without the prop for the same fixture set', () => {
+    const matches: Match[] = [
+      makeMatch({ id: 70, matchDate: '2024-01-01', opponent: 'Older FC' }),
+      makeMatch({ id: 71, matchDate: '2024-12-31', opponent: 'Newer FC' }),
+    ];
+
+    const { unmount } = render(
+      <MemoryRouter>
+        <MatchTable matches={matches} canWrite={false} onDelete={vi.fn()} disableNavigation />
+      </MemoryRouter>
+    );
+    const inertOrder = within(screen.getByRole('table')).getAllByRole('row').slice(1).map(r => r.textContent);
+    unmount();
+
+    render(
+      <MemoryRouter>
+        <MatchTable matches={matches} canWrite={false} onDelete={vi.fn()} />
+      </MemoryRouter>
+    );
+    const liveOrder = within(screen.getByRole('table')).getAllByRole('row').slice(1).map(r => r.textContent);
+
+    expect(inertOrder[0]).toContain('Newer FC');
+    expect(liveOrder[0]).toContain('Newer FC');
+    expect(inertOrder[1]).toContain('Older FC');
+    expect(liveOrder[1]).toContain('Older FC');
+  });
+});
+
 describe('formatMatchScore', () => {
   it('returns "–" when goalsFor is null (unplayed match)', () => {
     expect(formatMatchScore({ goalsFor: null, goalsAgainst: 1, penaltyFor: null, penaltyAgainst: null })).toBe('–');

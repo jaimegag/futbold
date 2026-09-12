@@ -144,7 +144,7 @@ pre-existing semantic system, not part of the 60/30/10 brand split. D-16 changes
 
 ### Defect surfaced by this research — fix required for VIEW-08
 
-`CupBracketSection.tsx:251-253` renders an empty-bracket message **unconditionally** (no
+`CupBracketSection.tsx:252` renders an empty-bracket message **unconditionally** (no
 `canWrite` guard, unlike the `+ Add additional match` button two lines below it, which correctly
 checks `canWrite`):
 
@@ -263,7 +263,7 @@ Rendered inside the same `PageShell` the populated list would use — no `action
 
 ### D-13 — Invalid/expired token on tournament routes
 
-Reuses `PlayerDetailPage.tsx:99-113`'s exact shape and copy (see Copywriting Contract above) —
+Reuses `PlayerDetailPage.tsx:98-115`'s exact shape and copy (see Copywriting Contract above) —
 centered message in a `min-h-screen flex items-center justify-center` container, `text-center
 text-muted-foreground max-w-sm`. No new visual treatment; this is a copy of an existing pattern
 onto a new route, not a new state.
@@ -281,18 +281,105 @@ planner does not have to re-derive it from D-12's prose. A single helper functio
 
 ## UI Considerations
 
-Applicable state considerations resolved: 8 covered, 0 backstop, 0 unresolved.
+Produced by `gsd-core/bin/lib/ui-consideration-probe.cjs` over 8 authored elements on 2026-09-12,
+**after** checker approval. Engine report: **56 considerations** — 8 categories each for E1–E4/E6/E7, 7 for E5 (no `long-text`
+cue), and 1 `unclassified` for E8. Element kinds were surfaced and confirmed with the operator (no
+kind added — the classifier assigned all eight categories to nearly every surface, so the work was
+resolution, not recall).
 
-| Category | Element(s) | Status | Resolution / Reason |
-|----------|------------|--------|---------------------|
-| empty | Token-scoped tournaments list (D-03) | ✅ covered | Renders the "No tournaments yet" / "Check back after your first match." box specified above, in place of `TournamentTable`'s manager-oriented empty message |
-| empty | Cup bracket, `canWrite === false` | ✅ covered | Copy defect above fixed: bare "No bracket matches yet." when `canWrite` is false, existing write-invitation copy unchanged when true |
-| error | Invalid/expired token on `/tournaments` and `/tournaments/:id` (D-13) | ✅ covered | Reuses `PlayerDetailPage`'s existing EXPIRED/INVALID_TOKEN split verbatim |
-| loading | Tournaments list & detail, token mode | ✅ covered | Reuses the existing `animate-spin` centered-spinner pattern already used by `PlayerDetailPage`/`TournamentPage` — no new loading treatment |
-| populated | Tournament list & detail, token mode, 1–N qualifying tournaments | ✅ covered | Same `TournamentTable`/`BrandTable`/standings/bracket rendering as the manager view; `canWrite=false` already hides the Actions column and every write control by construction |
-| overflow | Inert match row at any viewport width | ✅ covered | D-16's treatment removes only interactivity classes (`hover:`, `cursor-pointer`, `onClick`) — no layout classes change, so no new overflow risk versus the existing (already-verified) `MatchTable` |
-| zero-one-many | A tournament's own match list, token mode (D-09, unscoped) | ✅ covered | Existing "No matches in this tournament yet." message, pre-existing and unchanged — D-09 shows every match regardless of the viewer's squad membership |
-| long-text | Tournament name in list row / detail `<h1>` | ✅ covered | List row already uses the correct inner-span truncation pattern (`TournamentTable.tsx:175`, computed-`display`-safe per CLAUDE.md); the detail page's `<h1>` (`PAGE_TITLE_CLASS`) wraps naturally with no truncation — no new bounded-width text element is introduced by this phase's new chrome ("Tournaments", "← My Card" are short static strings, not user data) |
+**Resolution: 56/56, none left unresolved** — 28 resolved (explicit) · 2 resolved (backstop) ·
+26 dismissed with a stated reason.
+
+Empty-state and error-state COPY lives in `## Copywriting Contract` above; the rows below reference
+it rather than restating it.
+
+### Elements
+
+| Id | Surface |
+|----|---------|
+| E1 | Entry link — `Tournaments` outline Button in `PlayerViewHeader`'s `navLink` slot, on `PlayerDetailPage`'s token layout |
+| E2 | `← My Card` plain link in `PlayerViewHeader`'s `navLink` slot, on both tournament pages in token mode |
+| E3 | Token-scoped tournaments list (`TournamentPage`, token branch) |
+| E4 | Tournament detail in token mode — standings + matches + bracket (`TournamentDetailPage`, token branch) |
+| E5 | Inert match row — `MatchTable` desktop rows and below-`md` card stack |
+| E6 | Cup bracket for a token viewer (`CupBracketSection`) |
+| E7 | Empty-state box for a token user with no qualifying tournaments (D-03) |
+| E8 | Invalid / expired token screen on the tournament routes (D-13) |
+
+### Resolutions
+
+| Element | Category | Status | Resolution / Reason |
+|---------|----------|--------|---------------------|
+| E1 | empty | dismissed | A static-label control with no data source. There is no empty variant. |
+| E1 | loading | dismissed | Rendered only inside `PlayerDetailPage`'s token layout, which is reached after `statsQuery` resolves (`PlayerDetailPage.tsx:118-125` returns the spinner first). The control never exists in a loading state. |
+| E1 | error | dismissed | Same gate — `statsQuery.error` short-circuits at `:98-115` before the token layout renders. |
+| E1 | populated | ✅ resolved (explicit) | Always rendered in the token layout, never conditionally. Its `href` is `buildTokenHref('/tournaments', token)` and the token is already in the page URL, so it needs no fetch to be correct. |
+| E1 | partial | dismissed | Single control, no composite data. |
+| E1 | overflow | ✅ resolved (explicit) | **The nav control is fully visible and tappable at 360px; the team name yields.** Mechanism is the planner's call. This risk is CREATED by D-14: `PlayerViewHeader.tsx:12-17` is today a `flex items-center gap-3` row holding only logo + a `<span className="font-semibold text-lg">{teamName}</span>` with no `min-w-0` and no sibling competing for width. Adding a trailing control makes it the CLAUDE.md flex trap — the Phase 82 `/tournaments` shape. `VITE_TEAM_NAME` is operator-set and currently `Riverbend FC`. Verified in a browser during D-18's pass; jsdom cannot observe it. |
+| E1 | zero-one-many | dismissed | Exactly one, always. |
+| E1 | long-text | ✅ resolved (explicit) | The label is the static string `Tournaments`. The variable-length text in this row is the team name, covered by E1/overflow above. |
+| E2 | empty | dismissed | Static label; no data source. |
+| E2 | loading | ✅ resolved (explicit) | **The link is OMITTED until `playerId` resolves — never rendered disabled and never rendered pointing nowhere.** The chrome renders without it and gains it once the id is known. The spec's D-14 planning note flags that the token→player id is resolved server-side by `PlayerViewInterceptor` but is not returned by the D-06 tournament endpoints; the *visual* consequence is settled here. A token user retains browser-back throughout. |
+| E2 | error | ✅ resolved (explicit) | If `playerId` cannot be resolved at all, the link stays absent — same render as the pending case, no error affordance in the chrome. An invalid/expired token is a different case and is E8. |
+| E2 | populated | ✅ resolved (explicit) | Rendered as a plain `text-sm text-muted-foreground hover:underline` link, mirroring the existing `&larr; Tournaments` style — deliberately NOT a button, preserving the app's implicit buttons-advance / links-return distinction. |
+| E2 | partial | dismissed | Single control. |
+| E2 | overflow | ✅ resolved (explicit) | Same property as E1/overflow — one contract covering both `navLink` shapes, since both occupy the same row in the same component. |
+| E2 | zero-one-many | dismissed | Exactly one when present, zero otherwise (E2/loading). |
+| E2 | long-text | dismissed | `← My Card` is a static string; the row's variable text is the team name (E1/overflow). |
+| E3 | empty | ✅ resolved (explicit) | D-03's bordered box (`## Interaction Contract` → D-03). Distinct render path from `TournamentTable`'s own `isEmpty` box, whose copy — *"No tournaments yet. Create one to get started."* — is manager-oriented and MUST NOT reach a token user. |
+| E3 | loading | ✅ resolved (explicit) | Reuses the existing centered `animate-spin` spinner already used by `TournamentPage.tsx:69` and `PlayerDetailPage`. No new loading treatment. |
+| E3 | error | ✅ resolved (explicit) | **`TournamentPage.tsx:78`'s current copy — "Failed to load tournaments. Is the backend running?" — must not render for a token user.** It instructs a parent to check a server. Same defect class and same in-phase rationale as the `CupBracketSection` copy fix this spec already requires: the phase is what puts a non-manager audience on the surface. Token branch gets non-actionable copy; the manager branch is unchanged. |
+| E3 | populated | ✅ resolved (explicit) | Same `TournamentTable` / `BrandTable` rendering as the manager view. `canWrite === false` already removes the Actions column and the `Add tournament` slot by construction (`TournamentPage.tsx:89`) — VIEW-08 needs no new read-only UI. |
+| E3 | partial | dismissed | One query backs this page; there is no partially-loaded composite. |
+| E3 | overflow | ✅ resolved (explicit) | Unchanged from today — the token branch renders the same `TournamentTable` with the same `PageShell maxWidth="max-w-5xl"`. No layout class changes, so no new overflow surface. |
+| E3 | zero-one-many | ✅ resolved (explicit) | Zero → E3/empty. One or many → the table and its below-`md` card stack, both already shipped and exercised by the manager view. |
+| E3 | long-text | ✅ resolved (explicit) | Tournament names are user-entered and unbounded. Already handled: `TournamentTable.tsx:175` uses the correct inner-span truncation (the comment there records the `<button>`/`<Badge>` trap). No new bounded-text element is introduced. |
+| E4 | empty | ✅ resolved (explicit) | Each section keeps its existing empty message: *"No matches in this tournament yet."* (`TournamentDetailPage.tsx:106`), *"No standings data yet."* (`LeagueStandingsTable.tsx:76`), and the bracket's newly `canWrite`-branched *"No bracket matches yet."* Standings and match copy were checked for write-invitations and carry none. |
+| E4 | loading | ✅ resolved (explicit) | Existing `"Loading tournament..."` text gate (`TournamentDetailPage.tsx:38`), unchanged. |
+| E4 | error | ✅ resolved (explicit) | Existing not-found branch (`:44-52`, copy at `:49`). **Two fixes required there:** its back `<Link to="/tournaments">` at `:46` must carry `?token=` in token mode (D-12 covers it, but it sits in a branch the happy path never exercises), and its copy — *"Tournament not found or failed to load."* — is acceptable as-is for both audiences. |
+| E4 | populated | ✅ resolved (explicit) | Standings (LEAGUE), matches, bracket (CUP) as today, with `canWrite` already threaded into all three (`:96`/`:111`/`:126`). |
+| E4 | partial | ✅ resolved (explicit) | **A failed standings or bracket query must be distinguishable from a genuinely empty one.** Today only `tournamentError` is checked, so a rejected section query renders a silently empty section. This is a PRE-EXISTING gap that the phase exposes to a new audience rather than creates — recorded here because the probe raised it and because a player has no way to interpret a silently empty standings table. Treatment is the planner's call; the property is that failure and emptiness read differently. |
+| E4 | overflow | ✅ resolved (explicit) | Unchanged — same components, same `PageShell`, no layout class changes in the token branch. |
+| E4 | zero-one-many | ✅ resolved (explicit) | Per D-09 the token user sees ALL of the tournament's matches regardless of their own squad membership, so the count is identical to the manager view. Zero → E4/empty. |
+| E4 | long-text | ✅ resolved (explicit) | The detail `<h1>` uses `PAGE_TITLE_CLASS` and wraps naturally — no truncation, so no trap. Opponent names inside `MatchTable` already truncate via a `<span>` (CLAUDE.md records this as one of the two working card stacks). |
+| E5 | empty | dismissed | The row is a row; emptiness belongs to the list containing it (E4/empty). |
+| E5 | loading | dismissed | Rows render only after the match query resolves (E4/loading). |
+| E5 | error | dismissed | Covered at the list level (E4/error, E4/partial). |
+| E5 | populated | ✅ resolved (explicit) | D-16: W/L/D tinting stays pixel-identical; `onRowClick` is not passed to `BrandTable` (which derives `cursor-pointer` solely from its presence, `brand-table.tsx:85`), `resultClass()` drops its `hover:bg-*` variant, and the mobile card loses both `cursor-pointer` and `onClick` outright rather than keeping a no-op handler. |
+| E5 | partial | dismissed | A single row has no composite data source. |
+| E5 | overflow | ✅ resolved (explicit) | D-16 removes only interactivity classes (`hover:`, `cursor-pointer`, `onClick`). No layout class changes, so the already-verified `MatchTable` overflow behaviour is untouched at every width. |
+| E5 | zero-one-many | dismissed | Cardinality belongs to the list (E4/zero-one-many). |
+| E6 | empty | ✅ resolved (explicit) | The required fix: `CupBracketSection.tsx:252`'s empty message is branched on `canWrite`. `false` → bare *"No bracket matches yet."*; `true` → existing copy unchanged. Today it renders unconditionally, telling a read-only viewer to add matches they structurally cannot add. |
+| E6 | loading | dismissed | Bracket query gate is unchanged and is covered by E4/loading and E4/partial. |
+| E6 | error | dismissed | Covered by E4/partial — a failed bracket query is one of the sections that must not read as empty. |
+| E6 | populated | ✅ resolved (explicit) | Bracket cards render as today; the per-card `View` link (`:121`) is REMOVED entirely when inert — not styled inert, since there is no row to preserve, only an inline link. |
+| E6 | partial | dismissed | Covered by E4/partial. |
+| E6 | overflow | dismissed | No layout change — the only diff is a removed link and branched copy. |
+| E6 | zero-one-many | ✅ resolved (explicit) | Zero → E6/empty. One or many → existing round grouping, unchanged. |
+| E6 | long-text | ✅ resolved (backstop) | Bracket cards carry opponent and external team names, which are user-entered. This phase changes no layout class on them, so any bounding behaviour is pre-existing — but it has never been verified at 360px for a read-only viewer. Held for the D-18 browser pass rather than specified. — verification: backstop |
+| E7 | empty | ✅ resolved (explicit) | This element IS the empty state. Shape and copy are locked in `## Interaction Contract` → D-03. |
+| E7 | loading | dismissed | Rendered only after the query resolves to a zero-length list; the spinner (E3/loading) precedes it. |
+| E7 | error | dismissed | A failed query routes to E3/error, never to this box — the distinction matters and is why D-03 is a separate render path. |
+| E7 | populated | dismissed | Mutually exclusive with a populated list by definition. |
+| E7 | partial | dismissed | Single query. |
+| E7 | overflow | dismissed | Two lines of short static copy in a fixed bordered box; no variable-width content. |
+| E7 | zero-one-many | dismissed | This box IS the zero case. |
+| E7 | long-text | dismissed | Both strings are static and short. |
+| E8 | unclassified | ✅ resolved (backstop) | The probe could not classify this surface — correctly, since it IS an error state and therefore has no separate error consideration of its own. Resolution: reuses `PlayerDetailPage.tsx:98-115`'s exact structure and copy verbatim (see `## Copywriting Contract`), so it inherits a shipped, already-exercised treatment rather than gaining a new one. Recorded as a manual-review row, not a hard block. — verification: backstop |
+
+### Consequences for planning
+
+Three copy/behaviour fixes are now REQUIRED by this spec beyond the three VIEW requirements, all of
+the same class — a manager-oriented surface that this phase newly puts a non-manager audience on:
+
+1. `CupBracketSection.tsx:252` — branch the empty-bracket copy on `canWrite` (E6/empty).
+2. `TournamentPage.tsx:78` — the token branch must not render *"Is the backend running?"* (E3/error).
+3. `TournamentDetailPage.tsx:46` — the error-branch back link must carry `?token=` (E4/error).
+
+And one pre-existing gap is named rather than fixed blind:
+
+4. `TournamentDetailPage` checks only `tournamentError`; a failed standings or bracket query must not
+   render as a silently empty section (E4/partial). Treatment is the planner's call.
 
 ---
 

@@ -60,6 +60,17 @@ export const queryKeys = {
     detail: (id: number) => ['tournament', id] as const,
     bracket: (tournamentId: number) => ['bracket', tournamentId] as const,
     standings: (tournamentId: number) => ['standings', tournamentId] as const,
+    // 93-02 D-06: token-mode query keys for the tournament detail surface — each leads with
+    // the 'player-view' element the existing player-view keys use, per the shared prefix
+    // convention, so they never collide with the session-side keys above.
+    viewDetail: (tournamentId: number, token: string) =>
+      ['player-view', 'tournament-detail', tournamentId, token] as const,
+    viewStandings: (tournamentId: number, token: string) =>
+      ['player-view', 'tournament-standings', tournamentId, token] as const,
+    viewBracket: (tournamentId: number, token: string) =>
+      ['player-view', 'tournament-bracket', tournamentId, token] as const,
+    viewMatches: (tournamentId: number, token: string) =>
+      ['player-view', 'tournament-matches', tournamentId, token] as const,
   },
   stats: {
     /**

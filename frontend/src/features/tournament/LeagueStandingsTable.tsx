@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { onFocusSelectAll } from '@/lib/utils';
 import { tournamentsApi } from '@/api/tournaments';
+import { playerViewApi } from '@/api/playerView';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { queryKeys } from '@/lib/queryKeys';
@@ -20,6 +21,8 @@ import { BRAND_TABLE_HEADER_CLASS } from '@/components/ui/brand-table';
 interface LeagueStandingsTableProps {
   tournamentId: number;
   canWrite: boolean;
+  /** 93-02 D-06: present only in token mode — branches this component's own query. */
+  token?: string | null;
 }
 
 type AddForm = {
@@ -36,12 +39,19 @@ const EMPTY_FORM: AddForm = { teamName: '', played: 0, won: 0, drawn: 0, lost: 0
 
 const teamName = import.meta.env.VITE_TEAM_NAME ?? 'My Team';
 
-export function LeagueStandingsTable({ tournamentId, canWrite }: LeagueStandingsTableProps) {
+export function LeagueStandingsTable({ tournamentId, canWrite, token }: LeagueStandingsTableProps) {
   const queryClient = useQueryClient();
 
-  const { data, isLoading } = useQuery({
-    queryKey: queryKeys.tournaments.standings(tournamentId),
-    queryFn: () => tournamentsApi.getStandings(tournamentId),
+  // 93-02 D-06: branches to the token-scoped endpoint in token mode, exactly the
+  // token-vs-session pattern PlayerTradingCard already established.
+  const { data, isLoading, isError } = useQuery({
+    queryKey: token
+      ? queryKeys.tournaments.viewStandings(tournamentId, token)
+      : queryKeys.tournaments.standings(tournamentId),
+    queryFn: () =>
+      token
+        ? playerViewApi.getTournamentStandings(token, tournamentId)
+        : tournamentsApi.getStandings(tournamentId),
   });
 
   const [editingId, setEditingId] = useState<number | null>(null);
@@ -65,6 +75,9 @@ export function LeagueStandingsTable({ tournamentId, canWrite }: LeagueStandings
   });
 
   if (isLoading) return <p className="text-sm text-muted-foreground">Loading standings...</p>;
+  // UI E4/partial: a rejected query must read differently from a genuinely empty one — a
+  // silently empty table gives a player no way to tell the two apart.
+  if (isError) return <p className="text-sm text-muted-foreground">Couldn't load standings. Please try again later.</p>;
 
   const rows = data?.rows ?? [];
 

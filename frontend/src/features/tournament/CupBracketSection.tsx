@@ -4,6 +4,7 @@ import { onFocusSelectAll } from '@/lib/utils';
 import { Link, useLocation } from 'react-router-dom';
 import { Pencil } from 'lucide-react';
 import { tournamentsApi } from '@/api/tournaments';
+import { playerViewApi } from '@/api/playerView';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -14,6 +15,8 @@ import { queryKeys } from '@/lib/queryKeys';
 interface CupBracketSectionProps {
   tournamentId: number;
   canWrite: boolean;
+  /** 93-02 D-06: present only in token mode — branches this component's own bracket query. */
+  token?: string | null;
 }
 
 const teamName = import.meta.env.VITE_TEAM_NAME ?? 'My Team';
@@ -193,7 +196,7 @@ function AddExternalMatchForm({ tournamentId, roundName, onAdded, canWrite }: { 
   );
 }
 
-export function CupBracketSection({ tournamentId, canWrite }: CupBracketSectionProps) {
+export function CupBracketSection({ tournamentId, canWrite, token }: CupBracketSectionProps) {
   const queryClient = useQueryClient();
   const [newRound, setNewRound] = useState('');
   const [newHome, setNewHome] = useState('');
@@ -208,9 +211,15 @@ export function CupBracketSection({ tournamentId, canWrite }: CupBracketSectionP
   const newRoundPenTied = newHomePenalty !== '' && newAwayPenalty !== '' && Number(newHomePenalty) === Number(newAwayPenalty);
   const newRoundPenHalfFilled = (newHomePenalty !== '') !== (newAwayPenalty !== '');
 
-  const { data, isLoading } = useQuery({
-    queryKey: queryKeys.tournaments.bracket(tournamentId),
-    queryFn: () => tournamentsApi.getBracket(tournamentId),
+  // 93-02 D-06: branches to the token-scoped endpoint in token mode.
+  const { data, isLoading, isError } = useQuery({
+    queryKey: token
+      ? queryKeys.tournaments.viewBracket(tournamentId, token)
+      : queryKeys.tournaments.bracket(tournamentId),
+    queryFn: () =>
+      token
+        ? playerViewApi.getTournamentBracket(token, tournamentId)
+        : tournamentsApi.getBracket(tournamentId),
   });
 
   const deleteMutation = useMutation({
@@ -232,6 +241,8 @@ export function CupBracketSection({ tournamentId, canWrite }: CupBracketSectionP
   });
 
   if (isLoading) return <p className="text-sm text-muted-foreground">Loading bracket...</p>;
+  // UI E4/partial: a rejected bracket query must not read as an empty one.
+  if (isError) return <p className="text-sm text-muted-foreground">Couldn't load the bracket. Please try again later.</p>;
 
   const rounds = data?.rounds ?? [];
 
@@ -249,7 +260,14 @@ export function CupBracketSection({ tournamentId, canWrite }: CupBracketSectionP
   return (
     <div className="space-y-6">
       {rounds.length === 0 && (
-        <p className="text-sm text-muted-foreground">No bracket matches yet. Add matches with a round label from the match detail page, or add additional results below.</p>
+        // E6/empty (UI-SPEC defect fix): a read-only viewer cannot add matches, so telling
+        // them to is a copy-form write invitation — branch on canWrite, not on token presence,
+        // since the shipped VIEWER session role can already reach this component.
+        <p className="text-sm text-muted-foreground">
+          {canWrite
+            ? 'No bracket matches yet. Add matches with a round label from the match detail page, or add additional results below.'
+            : 'No bracket matches yet.'}
+        </p>
       )}
 
       {sortedRounds.map(round => {

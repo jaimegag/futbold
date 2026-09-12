@@ -1,6 +1,7 @@
 import { API_BASE } from './config';
 import { handleResponse } from './client';
-import type { Tournament } from '@/types/tournament';
+import type { Tournament, StandingsResponse, BracketResponse } from '@/types/tournament';
+import type { Match } from '@/types/match';
 
 const BASE = `${API_BASE}/api/player`;
 
@@ -27,6 +28,24 @@ export const playerViewApi = {
   getTournaments: (token: string): Promise<Tournament[]> =>
     fetch(`${BASE}/${token}/tournaments`, { credentials: 'include' }).then(r =>
       handleResponse<Tournament[]>(r)
+    ),
+  // 93-02 D-06/D-07: the tournament detail surface for a token holder — same shipped DTOs the
+  // manager session endpoints return, no trimmed player-facing records.
+  getTournamentDetail: (token: string, tournamentId: number): Promise<Tournament> =>
+    fetch(`${BASE}/${token}/tournaments/${tournamentId}`, { credentials: 'include' }).then(r =>
+      handleResponse<Tournament>(r)
+    ),
+  getTournamentStandings: (token: string, tournamentId: number): Promise<StandingsResponse> =>
+    fetch(`${BASE}/${token}/tournaments/${tournamentId}/standings`, { credentials: 'include' }).then(r =>
+      handleResponse<StandingsResponse>(r)
+    ),
+  getTournamentBracket: (token: string, tournamentId: number): Promise<BracketResponse> =>
+    fetch(`${BASE}/${token}/tournaments/${tournamentId}/bracket`, { credentials: 'include' }).then(r =>
+      handleResponse<BracketResponse>(r)
+    ),
+  getTournamentMatches: (token: string, tournamentId: number): Promise<Match[]> =>
+    fetch(`${BASE}/${token}/tournaments/${tournamentId}/matches`, { credentials: 'include' }).then(r =>
+      handleResponse<Match[]>(r)
     ),
   generateToken: (playerId: number) =>
     fetch(`${API_BASE}/api/player/${playerId}/token`, { method: 'POST', credentials: 'include' }).then(r =>

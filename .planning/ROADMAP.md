@@ -174,7 +174,15 @@ changes only). **Carries an open decision — see the milestone-level note above
   3. On every surface a token user can reach (the tournaments list, a tournament's matches tab,
      and its bracket), match rows do not link through to match detail.
 
-**Plans**: TBD
+  **Criterion 1's open decision is CLOSED.** `93-CONTEXT.md` D-01 chose the player-scoped list,
+  reversing the shipped D-02, with the written rationale the milestone-level note above required.
+  Planning must not reopen it.
+
+**Plans**: 4 plans
+- [ ] 93-01-PLAN.md — VIEW-07 end to end: player-scoped token tournaments list, routes out of `ProtectedRoute`, player chrome and entry link, folded seasons todo
+- [ ] 93-02-PLAN.md — VIEW-08: four token GETs for tournament detail / standings / bracket / matches, dual-auth `TournamentDetailPage`, read-only copy fixes
+- [ ] 93-03-PLAN.md — VIEW-09: inert match rows and bracket cards for token users, proven by negative assertions
+- [ ] 93-04-PLAN.md — browser proof at 360px against a staged `futbold_demo`, then teardown
 **UI hint**: yes
 
 ### Phase 94: Matches View Rework

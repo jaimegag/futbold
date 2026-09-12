@@ -2,20 +2,20 @@
 gsd_state_version: "1.0"
 milestone: v5.0
 milestone_name: Player-Facing Views, Stats Defaults & Matches Rework
-current_phase: 93
-current_phase_name: Player-Facing Tournament Access
-status: executing
-stopped_at: Phase 93 executed (4/4 plans) and verified 61/62 — status human_needed, NOT complete. One UAT item open in 93-UAT.md: the VIEW-08 unclassified edge, which 93-02-PLAN.md's own must_haves instructed a verifier to abstain on rather than pass silently. ROADMAP checkbox is deliberately still [ ]. Next command is /gsd-verify-work 93.
-last_updated: "2026-09-12T14:21:17.679Z"
+current_phase: 94
+current_phase_name: Matches View Rework
+status: planning
+stopped_at: Phase 93 complete (62/62 verified, 4/4 plans, VIEW-07/08/09 all Complete). Phase 94 is NOT yet discussed — no .planning/phases/94-* directory, no 94-CONTEXT.md, no 94-UI-SPEC.md. Next command is /gsd-discuss-phase 94, NOT /gsd-plan-phase 94 (ROADMAP **UI hint**: yes, so /gsd-ui-phase 94 sits between discuss and plan). Still open for Phase 93: /gsd-secure-phase 93 (security_enforcement is true and no 93-SECURITY.md exists) and /gsd-validate-phase 93 (nyquist_validation is true and no 93-VALIDATION.md exists).
+last_updated: "2026-09-12T17:09:54.281Z"
 last_activity: 2026-09-12
-last_activity_desc: Phase 93 execution started
-state_head: 468ce54769115bda17c7de2f8fbae9cf5ab0d611
+last_activity_desc: Phase 93 complete, transitioned to Phase 94
+state_head: 3213e48b2ecd5387b38e795470b4b03d26000a39
 progress:
   total_phases: 4
-  completed_phases: 0
+  completed_phases: 1
   total_plans: 8
-  completed_plans: 7
-  percent: 0
+  completed_plans: 8
+  percent: 25
 ---
 
 # Project State: Futbold
@@ -31,12 +31,12 @@ See: .planning/PROJECT.md (updated 2026-09-07 after v4.4 milestone close)
 
 ## Current Position
 
-Phase: 93 (Player-Facing Tournament Access) — EXECUTING
-Plan: 4 of 4
+Phase: 94 — Matches View Rework
+Plan: Not started
 live-browser proof at 360px/390px) explicitly deferred to a browser-capable session per
 92-04-SUMMARY.md. UX-14 is NOT yet marked complete in REQUIREMENTS.md pending that proof.
-Status: Ready to execute
-Last activity: 2026-09-12 — Phase 93 execution started
+Status: Ready to plan
+Last activity: 2026-09-12 — Phase 93 complete, transitioned to Phase 94
 
 ## v5.0 Roadmap Structure
 
@@ -196,7 +196,7 @@ promoted from PROJECT.md, and one Phase 80 residual. Same posture as v4.1 and v4
 ## Session Continuity
 
 Last session: 2026-09-12T14:21:17.653Z
-Stopped at: Completed 93-03-PLAN.md
+Stopped at: Phase 93 complete, ready to plan Phase 94
 REQUIREMENTS.md traceability filled. Phase 92 not yet discussed (no `92-CONTEXT.md`, no
 `92-UI-SPEC.md`) — per CLAUDE.md, route to `/gsd-discuss-phase 92` next, never straight to
 `/gsd-plan-phase`. Phase 93 additionally carries an unresolved D-02 scope decision that

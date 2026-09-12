@@ -34,6 +34,16 @@ public class MatchService {
             .collect(Collectors.toList());
     }
 
+    // 93-02 D-06/D-09: the tournament's full fixture list for a token user — not scoped to the
+    // player's own squad rows. First caller of findAllByTournamentIdWithTournament, which already
+    // orders by matchDate DESC, identical to findAllWithTournament().
+    public List<MatchDto.MatchResponse> findByTournamentId(Long tournamentId) {
+        return matchRepository.findAllByTournamentIdWithTournament(tournamentId)
+            .stream()
+            .map(this::toMatchResponse)
+            .collect(Collectors.toList());
+    }
+
     public MatchDto.MatchResponse findById(Long id) {
         Match match = matchRepository.findByIdWithTournament(id)
             .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Match not found"));

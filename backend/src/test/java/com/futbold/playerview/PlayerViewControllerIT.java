@@ -97,6 +97,22 @@ class PlayerViewControllerIT {
         return "http://localhost:" + port + "/api/player/" + token + "/tournaments";
     }
 
+    private String tournamentDetailUrl(String token, Long tournamentId) {
+        return "http://localhost:" + port + "/api/player/" + token + "/tournaments/" + tournamentId;
+    }
+
+    private String tournamentStandingsUrl(String token, Long tournamentId) {
+        return "http://localhost:" + port + "/api/player/" + token + "/tournaments/" + tournamentId + "/standings";
+    }
+
+    private String tournamentBracketUrl(String token, Long tournamentId) {
+        return "http://localhost:" + port + "/api/player/" + token + "/tournaments/" + tournamentId + "/bracket";
+    }
+
+    private String tournamentMatchesUrl(String token, Long tournamentId) {
+        return "http://localhost:" + port + "/api/player/" + token + "/tournaments/" + tournamentId + "/matches";
+    }
+
     @BeforeEach
     void setUp() {
         tokenRepository.deleteAll();
@@ -419,5 +435,233 @@ class PlayerViewControllerIT {
 
         assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
         assertThat(response.getBody()).contains("2027-28");
+    }
+
+    // --- 93-02 D-06/D-10: the four nested tournament-detail token GETs ---
+
+    @Test
+    void getTournamentDetail_validToken_returns200() {
+        Tournament tournament = tournamentRepository.save(Tournament.builder()
+                .name("Detail Tournament")
+                .format(TournamentFormat.LEAGUE)
+                .season("2026")
+                .build());
+
+        var tokenResponse = restTemplate.postForEntity(
+                playerTokenUrl(playerId), null, PlayerViewDto.TokenResponse.class);
+        String token = tokenResponse.getBody().token();
+
+        var response = restTemplate.getForEntity(
+                tournamentDetailUrl(token, tournament.getId()), Map.class);
+
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(response.getBody()).isNotNull();
+        assertThat(response.getBody().get("name")).isEqualTo("Detail Tournament");
+    }
+
+    @Test
+    void getTournamentDetail_invalidToken_returns401() {
+        String randomToken = UUID.randomUUID().toString();
+
+        var response = restTemplate.getForEntity(tournamentDetailUrl(randomToken, 1L), Map.class);
+
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.UNAUTHORIZED);
+        assertThat(response.getBody()).containsEntry("error", "INVALID_TOKEN");
+    }
+
+    @Test
+    void getTournamentDetail_expiredToken_returns401WithExpiredCode() {
+        restTemplate.postForEntity(playerTokenUrl(playerId), null, PlayerViewDto.TokenResponse.class);
+
+        var storedToken = tokenRepository.findByPlayerId(playerId).orElseThrow();
+        storedToken.setExpiresAt(LocalDateTime.now().minusDays(1));
+        tokenRepository.save(storedToken);
+        String expiredTokenStr = storedToken.getToken().toString();
+
+        var response = restTemplate.getForEntity(
+                tournamentDetailUrl(expiredTokenStr, 1L), Map.class);
+
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.UNAUTHORIZED);
+        assertThat(response.getBody()).containsEntry("error", "EXPIRED");
+    }
+
+    @Test
+    void getTournamentStandings_validToken_returns200() {
+        Tournament tournament = tournamentRepository.save(Tournament.builder()
+                .name("Standings Tournament")
+                .format(TournamentFormat.LEAGUE)
+                .season("2026")
+                .build());
+
+        var tokenResponse = restTemplate.postForEntity(
+                playerTokenUrl(playerId), null, PlayerViewDto.TokenResponse.class);
+        String token = tokenResponse.getBody().token();
+
+        var response = restTemplate.getForEntity(
+                tournamentStandingsUrl(token, tournament.getId()), Map.class);
+
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(response.getBody()).isNotNull();
+        assertThat(response.getBody()).containsKey("rows");
+    }
+
+    @Test
+    void getTournamentStandings_invalidToken_returns401() {
+        String randomToken = UUID.randomUUID().toString();
+
+        var response = restTemplate.getForEntity(tournamentStandingsUrl(randomToken, 1L), Map.class);
+
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.UNAUTHORIZED);
+        assertThat(response.getBody()).containsEntry("error", "INVALID_TOKEN");
+    }
+
+    @Test
+    void getTournamentStandings_expiredToken_returns401WithExpiredCode() {
+        restTemplate.postForEntity(playerTokenUrl(playerId), null, PlayerViewDto.TokenResponse.class);
+
+        var storedToken = tokenRepository.findByPlayerId(playerId).orElseThrow();
+        storedToken.setExpiresAt(LocalDateTime.now().minusDays(1));
+        tokenRepository.save(storedToken);
+        String expiredTokenStr = storedToken.getToken().toString();
+
+        var response = restTemplate.getForEntity(
+                tournamentStandingsUrl(expiredTokenStr, 1L), Map.class);
+
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.UNAUTHORIZED);
+        assertThat(response.getBody()).containsEntry("error", "EXPIRED");
+    }
+
+    @Test
+    void getTournamentBracket_validToken_returns200() {
+        Tournament tournament = tournamentRepository.save(Tournament.builder()
+                .name("Bracket Tournament")
+                .format(TournamentFormat.CUP)
+                .season("2026")
+                .build());
+
+        var tokenResponse = restTemplate.postForEntity(
+                playerTokenUrl(playerId), null, PlayerViewDto.TokenResponse.class);
+        String token = tokenResponse.getBody().token();
+
+        var response = restTemplate.getForEntity(
+                tournamentBracketUrl(token, tournament.getId()), Map.class);
+
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(response.getBody()).isNotNull();
+        assertThat(response.getBody()).containsKey("rounds");
+    }
+
+    @Test
+    void getTournamentBracket_invalidToken_returns401() {
+        String randomToken = UUID.randomUUID().toString();
+
+        var response = restTemplate.getForEntity(tournamentBracketUrl(randomToken, 1L), Map.class);
+
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.UNAUTHORIZED);
+        assertThat(response.getBody()).containsEntry("error", "INVALID_TOKEN");
+    }
+
+    @Test
+    void getTournamentBracket_expiredToken_returns401WithExpiredCode() {
+        restTemplate.postForEntity(playerTokenUrl(playerId), null, PlayerViewDto.TokenResponse.class);
+
+        var storedToken = tokenRepository.findByPlayerId(playerId).orElseThrow();
+        storedToken.setExpiresAt(LocalDateTime.now().minusDays(1));
+        tokenRepository.save(storedToken);
+        String expiredTokenStr = storedToken.getToken().toString();
+
+        var response = restTemplate.getForEntity(
+                tournamentBracketUrl(expiredTokenStr, 1L), Map.class);
+
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.UNAUTHORIZED);
+        assertThat(response.getBody()).containsEntry("error", "EXPIRED");
+    }
+
+    @Test
+    void getTournamentMatches_validToken_returns200() {
+        Tournament tournament = tournamentRepository.save(Tournament.builder()
+                .name("Matches Tournament")
+                .format(TournamentFormat.LEAGUE)
+                .season("2026")
+                .build());
+        seedSquadRow(tournament, playerId);
+
+        var tokenResponse = restTemplate.postForEntity(
+                playerTokenUrl(playerId), null, PlayerViewDto.TokenResponse.class);
+        String token = tokenResponse.getBody().token();
+
+        var response = restTemplate.getForEntity(
+                tournamentMatchesUrl(token, tournament.getId()), java.util.List.class);
+
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(response.getBody()).isNotNull();
+        assertThat(response.getBody()).hasSize(1);
+    }
+
+    @Test
+    void getTournamentMatches_invalidToken_returns401() {
+        String randomToken = UUID.randomUUID().toString();
+
+        var response = restTemplate.getForEntity(tournamentMatchesUrl(randomToken, 1L), Map.class);
+
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.UNAUTHORIZED);
+        assertThat(response.getBody()).containsEntry("error", "INVALID_TOKEN");
+    }
+
+    @Test
+    void getTournamentMatches_expiredToken_returns401WithExpiredCode() {
+        restTemplate.postForEntity(playerTokenUrl(playerId), null, PlayerViewDto.TokenResponse.class);
+
+        var storedToken = tokenRepository.findByPlayerId(playerId).orElseThrow();
+        storedToken.setExpiresAt(LocalDateTime.now().minusDays(1));
+        tokenRepository.save(storedToken);
+        String expiredTokenStr = storedToken.getToken().toString();
+
+        var response = restTemplate.getForEntity(
+                tournamentMatchesUrl(expiredTokenStr, 1L), Map.class);
+
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.UNAUTHORIZED);
+        assertThat(response.getBody()).containsEntry("error", "EXPIRED");
+    }
+
+    @Test
+    void getTournamentDetailAndMatches_playerHasNoSquadRow_stillReturns200WithAllMatches() {
+        // 93-02 D-08/D-09: the detail read is NOT scoped to the resolved player, and the matches
+        // read returns every match of the tournament, not only the ones the player was on the
+        // team sheet for.
+        Tournament tournament = tournamentRepository.save(Tournament.builder()
+                .name("Not My Tournament")
+                .format(TournamentFormat.LEAGUE)
+                .season("2026")
+                .build());
+        // Two matches, neither carrying a match_squads row for this player.
+        matchRepository.save(Match.builder()
+                .tournament(tournament)
+                .matchDate(LocalDate.now())
+                .opponent("Rival A")
+                .homeAway(HomeAway.HOME)
+                .status(MatchStatus.SCHEDULED)
+                .build());
+        matchRepository.save(Match.builder()
+                .tournament(tournament)
+                .matchDate(LocalDate.now().minusDays(7))
+                .opponent("Rival B")
+                .homeAway(HomeAway.AWAY)
+                .status(MatchStatus.SCHEDULED)
+                .build());
+
+        var tokenResponse = restTemplate.postForEntity(
+                playerTokenUrl(playerId), null, PlayerViewDto.TokenResponse.class);
+        String token = tokenResponse.getBody().token();
+
+        var detailResponse = restTemplate.getForEntity(
+                tournamentDetailUrl(token, tournament.getId()), Map.class);
+        assertThat(detailResponse.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(detailResponse.getBody().get("name")).isEqualTo("Not My Tournament");
+
+        var matchesResponse = restTemplate.getForEntity(
+                tournamentMatchesUrl(token, tournament.getId()), java.util.List.class);
+        assertThat(matchesResponse.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(matchesResponse.getBody()).hasSize(2);
     }
 }

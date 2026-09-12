@@ -1,5 +1,7 @@
 package com.futbold.playerview;
 
+import com.futbold.match.MatchDto;
+import com.futbold.match.MatchService;
 import com.futbold.player.Player;
 import com.futbold.stats.StatsService;
 import com.futbold.tournament.TournamentDto;
@@ -20,6 +22,7 @@ public class PlayerViewController {
     private final PlayerViewService playerViewService;
     private final StatsService statsService;
     private final TournamentService tournamentService;
+    private final MatchService matchService;
 
     // --- Manager-facing player view endpoints (session-authenticated, /api/players/** path) ---
 
@@ -110,5 +113,55 @@ public class PlayerViewController {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Player token not found");
         }
         return tournamentService.findByPlayerId(player.getId());
+    }
+
+    // --- 93-02 D-06: tournament detail surface for a token holder ---
+    // The detail read is deliberately NOT scoped to the resolved player (D-08) — any token holder
+    // may open any tournament by id. Scoping the list above is a relevance choice, not a secrecy
+    // boundary; two teammates swapping a URL should not hit a confusing failure. Every handler in
+    // this group still repeats the resolvedPlayer defense-in-depth check (WR-02 pattern), and the
+    // match list below is the tournament's full fixture list, not the player's own squad rows (D-09).
+
+    @GetMapping("/api/player/{token}/tournaments/{tournamentId}")
+    public TournamentDto.TournamentResponse getTournamentDetail(
+            @PathVariable String token, @PathVariable Long tournamentId, HttpServletRequest request) {
+        Player player = (Player) request.getAttribute("resolvedPlayer");
+        if (player == null) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Player token not found");
+        }
+        return tournamentService.findById(tournamentId);
+    }
+
+    @GetMapping("/api/player/{token}/tournaments/{tournamentId}/standings")
+    public TournamentDto.StandingsResponse getTournamentStandings(
+            @PathVariable String token, @PathVariable Long tournamentId, HttpServletRequest request) {
+        Player player = (Player) request.getAttribute("resolvedPlayer");
+        if (player == null) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Player token not found");
+        }
+        return tournamentService.getStandings(tournamentId);
+    }
+
+    @GetMapping("/api/player/{token}/tournaments/{tournamentId}/bracket")
+    public TournamentDto.BracketResponse getTournamentBracket(
+            @PathVariable String token, @PathVariable Long tournamentId, HttpServletRequest request) {
+        Player player = (Player) request.getAttribute("resolvedPlayer");
+        if (player == null) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Player token not found");
+        }
+        return tournamentService.getBracket(tournamentId);
+    }
+
+    // Nested under the tournament rather than a sibling /api/player/{token}/matches route, because
+    // that flat path already exists and returns the player's own MatchHistoryResponse for the same
+    // resolvedPlayer (D-06) — the nesting avoids the collision, not a stylistic choice.
+    @GetMapping("/api/player/{token}/tournaments/{tournamentId}/matches")
+    public List<MatchDto.MatchResponse> getTournamentMatches(
+            @PathVariable String token, @PathVariable Long tournamentId, HttpServletRequest request) {
+        Player player = (Player) request.getAttribute("resolvedPlayer");
+        if (player == null) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Player token not found");
+        }
+        return matchService.findByTournamentId(tournamentId);
     }
 }

@@ -4,16 +4,16 @@ milestone: v5.0
 milestone_name: Player-Facing Views, Stats Defaults & Matches Rework
 current_phase: 94
 current_phase_name: Matches View Rework
-status: verifying
-stopped_at: Phase 94 all 3 plans executed and committed; UX-15 D-03 live-browser proof outstanding (no Chrome tool access) — staged futbold_demo/backend/frontend left running for follow-up, see 94-03-SUMMARY.md
-last_updated: "2026-09-13T05:21:57.692Z"
+status: planning
+stopped_at: Phase 94 UAT complete (3 passed, 1 issue); gap-closure plans 94-04/94-05 written and checker-verified for G-94-4 (dropdown accessible name). Ready to run /gsd-execute-phase 94 --gaps-only
+last_updated: "2026-09-13T19:45:00.000Z"
 last_activity: 2026-09-13
-last_activity_desc: Phase 94 execution started
+last_activity_desc: Phase 94 gap-closure planned (94-04, 94-05) for G-94-4
 state_head: 0a88c9a3e219743164d3a9b0f71c2d3398db8aeb
 progress:
   total_phases: 4
   completed_phases: 2
-  total_plans: 11
+  total_plans: 13
   completed_plans: 11
   percent: 50
 ---
@@ -31,20 +31,37 @@ See: .planning/PROJECT.md (updated 2026-09-07 after v4.4 milestone close)
 
 ## Current Position
 
-Phase: 94 (Matches View Rework) — EXECUTED, VERIFICATION PENDING
-Plan: 3 of 3 (all executed and committed)
-Status: All code + tests for UX-15 shipped and green. The D-03 live-browser proof
-(long-text truncation, breakpoint stacking, filter round-trip) is NOT yet done — this
-executor's context had no mcp__claude-in-chrome__* tool access. UX-15 is NOT marked
-complete in REQUIREMENTS.md and Phase 94 is NOT marked complete in ROADMAP.md pending
-that proof. See `.planning/phases/94-matches-view-rework/94-03-SUMMARY.md` § "Next Phase
-Readiness" for exact resume steps — a staged `futbold_demo` (6 tournaments, 4 seasons,
-13 matches), the backend (:8080), and the frontend dev server (:5173) are left RUNNING
-for a browser-capable follow-up session and MUST be torn down once that check completes.
+Phase: 94 (Matches View Rework) — EXECUTED + UAT DONE, GAP CLOSURE PLANNED
+Plan: 5 total — 94-01/02/03 executed and committed; 94-04/94-05 planned, not yet executed
+Status: UX-15's code and tests shipped green and the D-03 live-browser proof IS now done —
+UAT (`94-UAT.md`, 2026-09-13) ran all three deferred browser checks under Chrome device
+emulation and all three PASSED: long free-text season truncation, mobile card truncation of a
+60-char opponent at 390px, and sub-`md` full-width filter stacking. `94-VERIFICATION.md` still
+lists those three as unverified only because it was written before that UAT run — where the two
+disagree, 94-UAT.md is newer and wins. The staged `futbold_demo` database and the backend/frontend
+dev servers left running by 94-03 are no longer needed for that proof; tear them down if still up
+(CLAUDE.md: `futbold_demo` is throwaway).
+
+UAT's fourth item is an open issue, `G-94-4` (major): commit `bd35f1b` fixed WR-02 by adding
+`aria-labelledby` to the `/matches` filter triggers, but that REPLACES the accessible name instead
+of augmenting it, so a screen-reader user now hears "Season" and no longer hears the selected value
+"2025". The operator has a reader/viewer user and widened the fix to all four `MultiSelectDropdown`
+surfaces (`MatchesPage`, `StatsPage`, `CardsPage`, `PlayerTradingCard`). Plans `94-04-PLAN.md`
+(wave 1, 3 tasks) and `94-05-PLAN.md` (wave 2, 2 tasks) close it, both `gap_closure: true` —
+run with `/gsd-execute-phase 94 --gaps-only`.
+
+UX-15 is NOT marked complete in REQUIREMENTS.md and Phase 94 is NOT marked complete in ROADMAP.md
+pending that gap closure.
+
 Carried open item (not Phase 94): UX-14's live-browser proof at 360px/390px was deferred to a
 browser-capable session per 92-04-SUMMARY.md, so UX-14 is still NOT marked complete in
 REQUIREMENTS.md pending that proof.
-Last activity: 2026-09-13 — Phase 94 all three plans executed; UX-15 browser proof deferred
+
+Known red, out of Phase 94's scope: `scripts/__tests__/doc-links.test.sh` fails at HEAD in a clean
+worktree (5 passed, 1 failed) on a dead citation of `.planning/research/SUMMARY.md` from this file.
+That suite gates `test-scripts`, which gates `deploy` in both CI workflows.
+
+Last activity: 2026-09-13 — Phase 94 gap closure planned (94-04, 94-05) for G-94-4
 
 ## v5.0 Roadmap Structure
 

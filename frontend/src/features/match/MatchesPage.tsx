@@ -107,6 +107,16 @@ export function MatchesPage() {
   // E1-empty says the row must not render at all in that case, not render with one inert entry.
   const filtersAvailable = !tournamentsError && !tournamentsLoading && sortedRealSeasons.length > 0;
 
+  // D-17: MatchesPage renders its OWN empty state when an active filter selects zero matches.
+  // MatchTable's hardcoded "No matches yet. Create one to get started." is correct only when
+  // there is genuinely nothing to scope by (filtersAvailable false, or no filter is active) —
+  // it becomes actively wrong once a filter is the reason the table is blank, so this branch
+  // only fires when at least one axis is actively selected AND that selection yields zero rows.
+  const isFilteredEmpty =
+    filtersAvailable &&
+    (selectedSeasons.length > 0 || selectedTournamentIds.length > 0) &&
+    filteredMatches.length === 0;
+
   const handleSeasonChange = (nextSelection: string[]) => {
     const nextParams = new URLSearchParams(searchParams);
     nextParams.delete(SEASON_PARAM);
@@ -184,11 +194,20 @@ export function MatchesPage() {
         </div>
       )}
 
-      <MatchTable
-        matches={filteredMatches}
-        canWrite={canWrite}
-        onDelete={handleDelete}
-      />
+      {isFilteredEmpty ? (
+        <div className="py-8 text-center">
+          <p className="text-sm font-medium text-foreground">No matches match these filters</p>
+          <p className="text-sm text-muted-foreground mt-1">
+            Matches exist — try a different Season or Tournament, or clear a filter above to widen the view.
+          </p>
+        </div>
+      ) : (
+        <MatchTable
+          matches={filteredMatches}
+          canWrite={canWrite}
+          onDelete={handleDelete}
+        />
+      )}
 
       <MatchForm
         open={formOpen}

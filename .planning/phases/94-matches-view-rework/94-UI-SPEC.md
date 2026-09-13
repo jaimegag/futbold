@@ -175,6 +175,11 @@ markup, untouched by D-01–D-18): `mt-1.5` (6px) on the card's date/H-A/tournam
 | Heading | 24px | 700 | 1.2 |
 | Display | not used this phase | — | — |
 
+> **Scale note (checker FLAG, Dimension 4):** this phase introduces **0 new font sizes and 0
+> new weights beyond 400/500**. The 24px/700 Heading row is `PageShell`'s inherited page title and
+> is out of this phase's scope — the table lists it for completeness, not as sanction for a
+> 3-weight scale.
+
 This phase's new elements (filter captions, dropdown trigger text, empty-state copy) use **exactly
 two weights: 400 (regular body/dropdown text) and 500 (medium — filter `Label` captions, the empty
 state's bold-ish heading line, matching `StatsPage`'s `isEmptySelection` precedent exactly:
@@ -223,25 +228,77 @@ Accent reserved for: `BrandTable` header row, `PageShell` title underline, `BRAN
 > live in `## Copywriting Contract` above — this section covers state coverage and REFERENCES
 > those rows rather than restating the copy.
 
-Applicable state considerations resolved: 7 covered, 1 backstop, 0 unresolved.
+**Probe run:** 6 elements → 42 applicable considerations. **42 resolved** (32 explicit, 4 backstop),
+6 dismissed with reason, **0 unresolved**.
 
-| Category | Element(s) | Status | Resolution / Reason |
-|----------|------------|--------|---------------------|
-| empty | Filtered match list (Season+Tournament combo selects zero matches) | ✅ covered | D-17 empty state block replaces `MatchTable` entirely — see Copywriting Contract's "Empty state heading/body" rows |
-| empty | No tournament has a season set (D-09 fallback) | ✅ covered | Both filters render with empty selection (`All seasons`/`All tournaments`), full unscoped list shown — degrades to today's pre-phase behaviour, never looks broken |
-| loading | Initial `matches`/`tournaments` fetch | ✅ covered | Existing `Loading matches...` text (MatchesPage `isLoading` branch) unchanged; filter row is not rendered until the seeding effect has data |
-| error | `matches` query fails | ✅ covered | Existing `Failed to load matches. Is the backend running?` text, unchanged, full-page |
-| error | `tournaments` (D-06 join) query fails independently | ✅ covered | See "Filter Layout & Behavior" §4 — degrades to the unscoped list with the filter row hidden, never blocks on a successfully-loaded matches list |
-| populated | Normal filtered list, 1+ matches | ✅ covered | One date-desc `MatchTable` instance (D-14) below the filter row |
-| zero-one-many | A season with exactly one tournament | ✅ covered | Tournament dropdown simply offers one option (D-16's constrain-by-season rule); no special-casing needed |
-| partial | Manager clears Season but leaves Tournament selected (or vice versa) | ✅ covered | Filters AND together (D-16); clearing one widens scope on only that axis, the other stays applied — never silently dropped |
-| overflow / long-text | Long tournament name in a `MultiSelectDropdown` trigger or option row | 🧪 backstop | `MultiSelectDropdown`'s trigger renders `<span className="flex-1 truncate text-left">` inside a `flex` `<button>` with no `min-w-0` on that span — a flex item's default `min-width: auto` can prevent `truncate` from ever clipping (the exact CLAUDE.md "computed `display`" trap, not the button-tag trap this time — the span sits in a genuine flex row). **Before this phase ships**, add `min-w-0` to that span (`flex-1 truncate text-left min-w-0`) defensively, since Tournament names are exactly the long-text case this control now has to carry on `/matches` (it was previously exposed to the same risk on `StatsPage`, just not yet proven to trip it). Verify in the same D-03 live-browser pass against `futbold_demo`, seeded with at least one long tournament name — jsdom cannot observe this (per CLAUDE.md, no vitest test in this repo can see overflow). |
+Element kinds (propose-then-confirm): E1/E2/E3 `list-collection + interactive-control + static-content`;
+**E4 `list-collection + interactive-control` — `interactive-control` added at kind-confirmation**, not
+detected from prose (MatchTable rows are click targets under D-11 and carry a delete button), which is
+what raises the `long-text` category for the name columns; E5 `static-content`;
+E6 `list-collection + static-content`.
+
+| # | Element | Category | Status | Resolution / Reason |
+|---|---------|----------|--------|---------------------|
+| E1 | Filter row (Season + Tournament, own row below title) | empty | ✅ explicit | No tournament carries a season (D-09) → the filter row is not rendered at all and the full unscoped list is shown. The page never presents a filter control with nothing to choose. |
+| E1 | Filter row | loading | ✅ explicit | Not rendered while either query is in flight; only the existing `Loading matches...` text shows (Copywriting Contract), unchanged. |
+| E1 | Filter row | error | ✅ explicit | Failed tournaments (D-06 join) query → filter row hidden, unscoped list renders (§4). Failed matches query → existing full-page error text (Copywriting Contract). |
+| E1 | Filter row | populated | ✅ explicit | Season (`w-full md:w-48`) then Tournament (`w-full md:w-64`) in one `flex flex-col gap-3 md:flex-row md:items-end md:gap-4` row with `mb-4`, each under a `text-xs mb-1 block` Label caption. |
+| E1 | Filter row | partial | ✅ explicit | One filter set with the other empty is first-class: the two AND together (D-16) and an empty control means "no scoping on that axis" (D-02/D-09) — never a blocked render, never a silently dropped filter. |
+| E1 | Filter row | overflow | ✅ explicit | At `md`+ the two fixed groups (192 + 256 + 16px gap) fit `max-w-6xl` with room to spare; below `md` they stack full-width rather than shrinking side by side (§2). |
+| E1 | Filter row | zero-one-many | ✅ explicit | Exactly two controls, always — fixed by D-15, not data-driven. |
+| E1 | Filter row | long-text | 🧪 backstop | A long selected value in either trigger. `MultiSelectDropdown`'s trigger span is `flex-1 truncate text-left` inside a `flex` `<button>` with **no `min-w-0`**; a flex item's default `min-width:auto` can stop `truncate` ever clipping — CLAUDE.md's computed-`display` trap via the flex-item route, not the button-tag route. **Add `min-w-0` to that span** and prove it in the D-03 live-browser pass; jsdom cannot observe truncation. |
+| E2 | Season `MultiSelectDropdown` | empty | ✅ explicit | No seasons available → filter row not rendered (D-09); the dropdown never appears with an empty option list. |
+| E2 | Season dropdown | loading | ✅ explicit | Not rendered until both queries have data — same branch as E1. |
+| E2 | Season dropdown | error | ✅ explicit | Hidden when the tournaments query fails (§4); the unscoped list still renders. |
+| E2 | Season dropdown | populated | ✅ explicit | Real seasons sorted newest-first by `[...seasons].sort((a, b) => b.localeCompare(a))` (D-08, the `StatsPage.tsx:48` rule), with `— No season` appended LAST (D-07). Newest season preselected on bare `/matches` (D-05/D-13). |
+| E2 | Season dropdown | partial | ✅ explicit | Null-`season` tournaments are never dropped: they form the `— No season` option (D-07), after the real seasons, excluded from the default slice but one click away and visibly named — nothing silently unreachable. |
+| E2 | Season dropdown | overflow | ✅ explicit | The option list scrolls — `MultiSelectDropdown` renders its `role="listbox"` with `style={{ maxHeight: 240 }}` and `overflow-y-auto`, and pins popover width to `--radix-popover-trigger-width`. Shipped behaviour, no change needed. |
+| E2 | Season dropdown | zero-one-many | ✅ explicit | One season → one option, control still renders with its preselected value. Trigger reads the option label at 1 selected, `N selected` at 2+, the `All seasons` placeholder at 0 (`getTriggerLabel`). |
+| E2 | Season dropdown | long-text | 🧪 backstop | `season` is free text and can be long. Same trigger `min-w-0` fix and same D-03 proof as E1; option rows wrap (the option `<label>` carries no `truncate`), which is acceptable. |
+| E3 | Tournament `MultiSelectDropdown` | empty | ✅ explicit | Cannot occur by construction — options are constrained to the selected season(s) (D-16), so the control never offers a combination yielding zero rows and never renders an empty option list. With no season selected the options are all tournaments. |
+| E3 | Tournament dropdown | loading | ✅ explicit | Not rendered until both queries have data — same branch as E1. |
+| E3 | Tournament dropdown | error | ✅ explicit | Hidden when the tournaments query fails (§4); the unscoped list still renders. |
+| E3 | Tournament dropdown | populated | ✅ explicit | Options are exactly the tournaments belonging to the currently selected season(s) (D-16); the list re-narrows whenever the season selection changes. |
+| E3 | Tournament dropdown | partial | ✅ explicit | **When a season change makes an already-selected tournament impossible, that tournament is PRUNED from the selection** rather than left applied-but-invisible. Derived from D-16 plus 94-CONTEXT § Specific Ideas ("the control must never lie about what is on screen") — a selection the dropdown no longer lists must not keep filtering the table. |
+| E3 | Tournament dropdown | overflow | ✅ explicit | Same shipped scroll behaviour as E2 — `maxHeight: 240` + `overflow-y-auto` on the listbox, popover width pinned to the trigger. |
+| E3 | Tournament dropdown | zero-one-many | ✅ explicit | A season with exactly one tournament offers one option (D-16) — no special casing. |
+| E3 | Tournament dropdown | long-text | 🧪 backstop | Tournament names are the primary long-text case this control now carries on `/matches`. Same trigger `min-w-0` fix as E1; prove in the D-03 pass with `futbold_demo` seeded with at least one long tournament name. |
+| E4 | `MatchTable` filtered list | empty | ✅ explicit | Zero matches after filtering → MatchesPage renders its own D-17 empty-state block INSTEAD of MatchTable, so MatchTable's hardcoded `emptyMessage="No matches yet. Create one to get started."` is never reached under a filter. |
+| E4 | MatchTable | loading | ✅ explicit | Existing `Loading matches...` text, unchanged. |
+| E4 | MatchTable | error | ✅ explicit | Existing full-page `Failed to load matches. Is the backend running?` text, unchanged. |
+| E4 | MatchTable | populated | ✅ explicit | One date-descending MatchTable instance for the whole slice — no per-tournament sections (D-14); the Tournament column does the discriminating. Table at `md`+, `data-testid="match-cards"` card stack below `md` (Phase 90 D-09 / Phase 92 D-13), both unchanged. |
+| E4 | MatchTable | partial | ⊘ dismissed | A fixture with no score recorded yet is pre-existing MatchTable rendering. MatchTable stays a dumb renderer this phase does not modify (D-04), so its scoreless-row behaviour is unchanged and out of scope. |
+| E4 | MatchTable | overflow | ✅ explicit | **No pagination and no row cap** — season scoping (D-05) is the bound and the page scrolls, exactly as today. Capping rows or adding a "show more" affordance is out of scope for UX-15 and would contradict D-14's single-list shape. |
+| E4 | MatchTable | zero-one-many | ✅ explicit | The PageShell subtitle is singular/plural aware (`${n} match${n !== 1 ? 'es' : ''}`, D-18) and reads `0 matches` in the filtered-to-zero state rather than being omitted. |
+| E4 | MatchTable | long-text | 🧪 backstop | Long tournament and opponent names in the table columns and the mobile card stack. The card stack already carries the correct inner-`<span className="truncate block">` shape and must NOT be regressed while editing that file (94-CONTEXT § canonical_refs). jsdom cannot observe truncation — prove in the D-03 live-browser pass. |
+| E5 | `PageShell` subtitle (filtered count) | overflow | ✅ explicit | A short count string (`0 matches` … `47 matches`) in PageShell's title block; cannot overflow at any supported width. |
+| E5 | PageShell subtitle | long-text | ✅ explicit | Bounded by construction — the string is `${n} match${n !== 1 ? 'es' : ''}` (D-18) with no user-supplied text interpolated. |
+| E6 | Filtered-to-zero empty state | empty | ✅ explicit | This block IS the empty state: heading `No matches match these filters` plus body `Matches exist — try a different Season or Tournament, or clear a filter above to widen the view.` (Copywriting Contract). Replaces MatchTable entirely, mirroring StatsPage's `isEmptySelection` block, and deliberately omits any "Add match" pointer (D-17). |
+| E6 | Empty state | loading | ⊘ dismissed | Not reachable — the block renders only after both queries settle successfully; the loading branch returns earlier. |
+| E6 | Empty state | error | ⊘ dismissed | Not reachable — a failed matches query renders the full-page error text, and a failed tournaments query hides the filter row so no filter can select zero (§4). |
+| E6 | Empty state | populated | ⊘ dismissed | Not applicable — this block exists only in the zero-result state; the populated state is E4. |
+| E6 | Empty state | partial | ⊘ dismissed | Not applicable — fixed copy with no data fields that could be partially present. |
+| E6 | Empty state | overflow | ✅ explicit | Two short fixed lines inside PageShell's `max-w-6xl` content area; wraps normally, cannot overflow. |
+| E6 | Empty state | zero-one-many | ⊘ dismissed | Not applicable — a single fixed pair of lines, not a collection. |
+| E6 | Empty state | long-text | ✅ explicit | Copy is fixed and interpolates nothing user-supplied, so there is no long-text case. |
+
+**Two items the planner must not lose:**
+
+1. **`min-w-0` on the `MultiSelectDropdown` trigger span** (E1/E2/E3 long-text, one shared fix) —
+   a one-class change in `frontend/src/components/ui/multi-select-dropdown.tsx`. It is a shared
+   component, so the change also touches `StatsPage`'s two selectors; that is the same latent bug,
+   not a regression.
+2. **Pruning now-impossible tournament selections on a season change** (E3 partial) — derived from
+   D-16 + the "never lie about what is on screen" invariant, and not stated in D-01–D-18. Needs a
+   line of logic in `MatchesPage`, and it interacts with D-10's URL query param (the pruned value
+   must leave the URL too).
 
 <!-- Status vocabulary (locked by probe-core projectTruths):
-     ✅ covered   → a plain truth string lifted into must_haves.truths
-     🧪 backstop  → a flat scalar { statement, verification: backstop }; at verify time, no explicit
-                    evidence → insufficient_spec → human_needed (never a silent pass, #1154)
-     ⚠ unresolved → an explicit planner assumption (surfaced, never silently dropped)
+     ✅ explicit   → a plain truth string lifted into must_haves.truths
+     🧪 backstop   → a flat scalar { statement, verification: backstop }; at verify time, no explicit
+                     evidence → insufficient_spec → human_needed (never a silent pass, #1154)
+     ⊘ dismissed  → deliberately not applicable, reason recorded
+     ⚠ unresolved → an explicit planner assumption (none in this run)
      Rows are REPLACED (not appended) on a probe re-run — idempotent. -->
 
 ---

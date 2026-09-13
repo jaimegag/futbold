@@ -58,7 +58,11 @@ export function MatchesPage() {
     setFormOpen(false);
   };
 
-  if (isLoading) {
+  // Both queries must settle before anything renders. Gating on `isLoading` alone lets a
+  // late-resolving tournaments query (the D-06 season join) render one frame with an empty
+  // season map, which widens the selection to every match — the flat list UX-15 exists to
+  // remove. UI-SPEC E1/loading.
+  if (isLoading || tournamentsLoading) {
     return (
       <PageShell maxWidth="max-w-6xl">
         <div className="text-muted-foreground">Loading matches...</div>
@@ -172,8 +176,12 @@ export function MatchesPage() {
       {filtersAvailable && (
         <div className="mb-4 flex flex-col gap-3 md:flex-row md:items-end md:gap-4">
           <div className="w-full md:w-48">
-            <Label className="text-xs mb-1 block">Season</Label>
+            <Label id="matches-season-label" htmlFor="matches-season-filter" className="text-xs mb-1 block">
+              Season
+            </Label>
             <MultiSelectDropdown
+              id="matches-season-filter"
+              labelledBy="matches-season-label"
               options={seasonOptions}
               selected={selectedSeasons}
               onChange={handleSeasonChange}
@@ -182,8 +190,12 @@ export function MatchesPage() {
             />
           </div>
           <div className="w-full md:w-64">
-            <Label className="text-xs mb-1 block">Tournament</Label>
+            <Label id="matches-tournament-label" htmlFor="matches-tournament-filter" className="text-xs mb-1 block">
+              Tournament
+            </Label>
             <MultiSelectDropdown
+              id="matches-tournament-filter"
+              labelledBy="matches-tournament-label"
               options={tournamentOptions}
               selected={selectedTournamentIds}
               onChange={handleTournamentChange}

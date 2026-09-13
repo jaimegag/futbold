@@ -13,6 +13,21 @@ export interface MultiSelectDropdownProps {
   placeholder?: string;
   triggerClassName?: string;
   maxHeight?: number;
+  /** Applied to the trigger button so a caller's <Label htmlFor> can point at it. */
+  id?: string;
+  /**
+   * Id of a caption element, used as the trigger's accessible name. Needed once two of
+   * these render side by side (MatchesPage's Season + Tournament), where the trigger text
+   * alone ("2025", "All tournaments") does not say WHICH control it belongs to.
+   *
+   * Note this deliberately replaces the value-derived name rather than appending to it.
+   * The spec-correct way to keep both is to reference the caption AND the trigger itself
+   * (name becomes "Season 2025"), but dom-accessibility-api — what this repo's tests use —
+   * drops the self-reference and computes just "Season", so that form is unverifiable here.
+   * A caption-only name is what jsdom and browsers agree on; the value still reaches AT as
+   * the trigger's content.
+   */
+  labelledBy?: string;
 }
 
 function getTriggerLabel(
@@ -32,8 +47,16 @@ export function MultiSelectDropdown({
   placeholder = "Select one or more…",
   triggerClassName,
   maxHeight = 240,
+  id,
+  labelledBy,
 }: MultiSelectDropdownProps) {
   const [open, setOpen] = React.useState(false);
+  // Option values are caller-supplied and can repeat across two instances mounted at
+  // once (MatchesPage renders Season + Tournament side by side). Namespace the
+  // checkbox/label ids per instance so htmlFor never resolves to the wrong checkbox.
+  const instanceId = React.useId();
+  const generatedTriggerId = React.useId();
+  const triggerId = id ?? generatedTriggerId;
 
   const triggerLabel = getTriggerLabel(selected, options, placeholder);
   const isPlaceholder = selected.length === 0;
@@ -51,6 +74,8 @@ export function MultiSelectDropdown({
       <PopoverTrigger asChild>
         <button
           type="button"
+          id={triggerId}
+          aria-labelledby={labelledBy}
           aria-haspopup="listbox"
           aria-expanded={open}
           className={cn(
@@ -105,6 +130,7 @@ export function MultiSelectDropdown({
         >
           {options.map(option => {
             const checked = selected.includes(option.value);
+            const optionId = `${instanceId}-${option.value}`;
             return (
               <div
                 key={option.value}
@@ -114,13 +140,13 @@ export function MultiSelectDropdown({
                 onClick={() => toggleOption(option.value)}
               >
                 <Checkbox
-                  id={option.value}
+                  id={optionId}
                   checked={checked}
                   onCheckedChange={() => toggleOption(option.value)}
                   onClick={e => e.stopPropagation()}
                 />
                 <label
-                  htmlFor={option.value}
+                  htmlFor={optionId}
                   className="cursor-pointer text-sm"
                   onClick={e => e.stopPropagation()}
                 >

@@ -1,4 +1,4 @@
-import { render, screen, waitFor, fireEvent, within } from '@testing-library/react';
+import { render, screen, waitFor, fireEvent, within, act } from '@testing-library/react';
 import { MemoryRouter, useLocation } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { vi } from 'vitest';
@@ -90,6 +90,15 @@ function renderPage(initialEntry = '/matches') {
   );
 }
 
+// The two filter triggers are addressed by their stable ids, not by accessible name: their
+// name is now the caption ("Season"/"Tournament"), and "Tournament" also names the sortable
+// column-header button, so a name-based query is ambiguous. Ids make the target unmistakable.
+function filterTrigger(axis: 'season' | 'tournament'): HTMLElement {
+  const el = document.getElementById(`matches-${axis}-filter`);
+  if (!el) throw new Error(`${axis} filter trigger is not rendered`);
+  return el;
+}
+
 // Exposes the real react-router location's pathname+search as text, so a test can assert on
 // the actual URL after a filter change (E3/partial) without reaching into internal state.
 // useLocation is NOT part of the useNavigate override above, so this reads the real router.
@@ -150,7 +159,7 @@ describe('MatchesPage season scoping round-trip (UX-15, Phase 94 tracer)', () =>
     expect(mockNavigate).toHaveBeenCalledWith('/matches/101', { state: { from: '/matches' } });
 
     // Change the Season selection through the dropdown — add 2024 to the current selection.
-    const seasonTrigger = screen.getByRole('button', { name: '2025' });
+    const seasonTrigger = filterTrigger('season');
     fireEvent.click(seasonTrigger);
     const option2024 = await screen.findByRole('option', { name: '2024' });
     fireEvent.click(option2024);
@@ -520,8 +529,8 @@ describe('MatchesPage tournament axis rendering (Task 2, Phase 94 plan 02)', () 
     expect(screen.getByText('Tournament', { selector: 'label' })).toBeDefined();
     // Exactly two MultiSelectDropdown triggers render — Season (defaults to "2025") and
     // Tournament (defaults to the "All tournaments" placeholder, empty selection).
-    expect(screen.getByRole('button', { name: '2025' })).toBeDefined();
-    expect(screen.getByRole('button', { name: 'All tournaments' })).toBeDefined();
+    expect(filterTrigger('season')).toBeDefined();
+    expect(filterTrigger('tournament')).toBeDefined();
   });
 
   it('picking a tournament narrows the rows and the subtitle count (D-16 AND)', async () => {
@@ -535,7 +544,7 @@ describe('MatchesPage tournament axis rendering (Task 2, Phase 94 plan 02)', () 
     within(table).getByText('B FC');
     expect(screen.getByText('2 matches')).toBeDefined();
 
-    const tournamentTrigger = screen.getByRole('button', { name: 'All tournaments' });
+    const tournamentTrigger = filterTrigger('tournament');
     fireEvent.click(tournamentTrigger);
     const fallClassicOption = await screen.findByRole('option', { name: 'Fall Classic' });
     fireEvent.click(fallClassicOption);
@@ -574,7 +583,7 @@ describe('MatchesPage tournament axis rendering (Task 2, Phase 94 plan 02)', () 
     // MultiSelectDropdown toggles (adds/removes) rather than replaces, so narrowing to 2024
     // alone takes two clicks: deselect 2025 first, then select 2024 — tournament id 3 (Fall
     // Classic) has no 2024 match, so it becomes impossible once 2024 is the only season.
-    const seasonTrigger = screen.getByRole('button', { name: '2025' });
+    const seasonTrigger = filterTrigger('season');
     fireEvent.click(seasonTrigger);
     const option2025 = await screen.findByRole('option', { name: '2025' });
     fireEvent.click(option2025);
@@ -598,8 +607,9 @@ describe('MatchesPage tournament axis rendering (Task 2, Phase 94 plan 02)', () 
     mockGetAllMatches.mockResolvedValue(matches);
 
     renderPage('/matches');
+    await screen.findByRole('table');
 
-    const seasonTrigger = await screen.findByRole('button', { name: '2025' });
+    const seasonTrigger = filterTrigger('season');
     const triggerSpan = seasonTrigger.querySelector('span');
     expect(triggerSpan).not.toBeNull();
     // Positive: the truncating span carries both classes needed for a flex child to shrink
@@ -724,5 +734,140 @@ describe('MatchesPage filtered-to-zero empty state (D-17, Phase 94 plan 03)', ()
     await screen.findByText('No matches match these filters');
     // D-18: the subtitle never lies about what's on screen — 0 matches, not omitted.
     expect(screen.getByText('0 matches')).toBeDefined();
+  });
+});
+
+describe('MatchesPage loading gate (UI-SPEC E1/loading, Phase 94 gap closure)', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    mockNavigate.mockClear();
+  });
+
+  // Every other test in this file resolves BOTH mocks in the same microtask, which is exactly
+  // why the defect this pins survived review: with `if (isLoading)` alone, a tournaments query
+  // that settles LATER than the matches query renders one frame with an empty season map, so
+  // resolveSeasonSelection widens to every season and the full unscoped list paints — the flat
+  // list UX-15 exists to remove. The gate must wait on both queries.
+  it('does not render the match list while the tournaments join query is still in flight', async () => {
+    const tournaments: Tournament[] = [
+      makeTournament({ id: 1, name: 'Old League', season: '2023' }),
+      makeTournament({ id: 2, name: 'New League', season: '2025' }),
+    ];
+    const matches: Match[] = [
+      makeMatch({ id: 101, tournamentId: 1, tournamentName: 'Old League', opponent: 'Stale FC' }),
+      makeMatch({ id: 102, tournamentId: 2, tournamentName: 'New League', opponent: 'Fresh FC' }),
+    ];
+
+    // BOTH promises are held open so the test can step through the exact interleaving that
+    // matters. Resolving matches with `mockResolvedValue` and only deferring tournaments is
+    // NOT enough — the assertion then lands on the initial both-pending render, which shows
+    // the loading text no matter which gate is in place, and the test passes over the bug.
+    let releaseMatches: (value: Match[]) => void = () => {};
+    let releaseTournaments: (value: Tournament[]) => void = () => {};
+    mockGetAllMatches.mockReturnValue(new Promise<Match[]>(r => { releaseMatches = r; }));
+    mockGetAllTournaments.mockReturnValue(new Promise<Tournament[]>(r => { releaseTournaments = r; }));
+
+    renderPage('/matches');
+    await screen.findByText('Loading matches...');
+
+    // Matches settle; the tournaments join is STILL in flight. This is the whole window.
+    await act(async () => {
+      releaseMatches(matches);
+      await new Promise(r => setTimeout(r, 0));
+    });
+
+    // With a matches-only gate the page renders here with an empty season map, which widens
+    // the selection and paints every match — including the out-of-scope 2023 one.
+    expect(screen.getByText('Loading matches...')).toBeDefined();
+    expect(screen.queryAllByText('Stale FC')).toHaveLength(0);
+    expect(screen.queryAllByText('Fresh FC')).toHaveLength(0);
+
+    await act(async () => {
+      releaseTournaments(tournaments);
+      await new Promise(r => setTimeout(r, 0));
+    });
+
+    // Once both have settled the newest-season slice renders, and the older season stays out.
+    // Both the table and the mobile card stack render in jsdom, so scope to the table.
+    const table = await screen.findByRole('table');
+    await within(table).findByText('Fresh FC');
+    expect(within(table).queryByText('Stale FC')).toBeNull();
+  });
+});
+
+describe('MatchesPage filter labels are associated with their triggers (Phase 94 gap closure)', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    mockNavigate.mockClear();
+  });
+
+  it('points each caption at its own trigger via htmlFor/id', async () => {
+    const tournaments: Tournament[] = [
+      makeTournament({ id: 1, name: 'Spring League', season: '2025' }),
+    ];
+    const matches: Match[] = [
+      makeMatch({ id: 101, tournamentId: 1, tournamentName: 'Spring League', opponent: 'A FC' }),
+    ];
+    mockGetAllTournaments.mockResolvedValue(tournaments);
+    mockGetAllMatches.mockResolvedValue(matches);
+
+    renderPage('/matches');
+
+    // Two dropdowns render simultaneously here — the first place in the app that happens —
+    // so each caption must resolve to its OWN trigger. Asserted as a real association
+    // (htmlFor -> an element that exists and is the right trigger), never as "a label with
+    // this text is somewhere on the page", which would pass with both captions dangling.
+    await screen.findByRole('table');
+
+    for (const [caption, axis] of [
+      ['Season', 'season'],
+      ['Tournament', 'tournament'],
+    ] as const) {
+      // by id, not by text: "Tournament" also labels the sortable column header.
+      const label = document.getElementById(`matches-${axis}-label`);
+      expect(label).not.toBeNull();
+      expect(label!.textContent).toContain(caption);
+      const targetId = label!.getAttribute('for');
+      expect(targetId).toBeTruthy();
+      const trigger = document.getElementById(targetId!);
+      expect(trigger).not.toBeNull();
+      expect(trigger!.tagName).toBe('BUTTON');
+      expect(trigger!.getAttribute('aria-haspopup')).toBe('listbox');
+      // the association points at the RIGHT one of the two triggers
+      expect(trigger).toBe(filterTrigger(axis));
+      // ...and the caption is what actually names it for assistive tech
+      expect(label!.id).toBeTruthy();
+      expect(trigger!.getAttribute('aria-labelledby')).toBe(label!.id);
+    }
+
+    // ...and the two captions do not both point at the same trigger.
+    expect(document.getElementById('matches-season-label')!.getAttribute('for')).not.toBe(
+      document.getElementById('matches-tournament-label')!.getAttribute('for')
+    );
+  });
+
+  it('namespaces option checkbox ids per instance so two mounted dropdowns cannot collide', async () => {
+    // Both axes can offer the same raw option value space; before this was namespaced, two
+    // simultaneously-open popovers would emit duplicate DOM ids and a label could activate
+    // the wrong checkbox. Proven by rendering the same option value in two instances.
+    const tournaments: Tournament[] = [
+      makeTournament({ id: 1, name: 'Spring League', season: '2025' }),
+    ];
+    const matches: Match[] = [
+      makeMatch({ id: 101, tournamentId: 1, tournamentName: 'Spring League', opponent: 'A FC' }),
+    ];
+    mockGetAllTournaments.mockResolvedValue(tournaments);
+    mockGetAllMatches.mockResolvedValue(matches);
+
+    renderPage('/matches');
+    await screen.findByRole('table');
+
+    fireEvent.click(filterTrigger('season'));
+
+    const ids = [...document.querySelectorAll('[role="option"] [id]')].map(e => e.id);
+    expect(ids.length).toBeGreaterThan(0);
+    // No bare option value as an id — every one carries a per-instance prefix.
+    expect(ids).not.toContain('2025');
+    expect(new Set(ids).size).toBe(ids.length);
   });
 });

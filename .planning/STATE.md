@@ -5,11 +5,11 @@ milestone_name: Player-Facing Views, Stats Defaults & Matches Rework
 current_phase: 94
 current_phase_name: Matches View Rework
 status: planning
-stopped_at: Phase 94 context gathered
-last_updated: "2026-09-12T22:13:08.465Z"
-last_activity: 2026-09-12
-last_activity_desc: Phase 94 context gathered (94-CONTEXT.md, 18 decisions)
-state_head: 74155fc79be31e92d763438fbd9c27ad590a486e
+stopped_at: Phase 94 UI-SPEC approved
+last_updated: "2026-09-13T03:05:31.572Z"
+last_activity: 2026-09-13
+last_activity_desc: Phase 94 UI-SPEC approved (94-UI-SPEC.md, 7/7 dimensions, 42/42 probe considerations resolved)
+state_head: 20ff96f6f796b6d183bc7e06768b4205ab3e41ea
 progress:
   total_phases: 4
   completed_phases: 2
@@ -198,14 +198,14 @@ promoted from PROJECT.md, and one Phase 80 residual. Same posture as v4.1 and v4
 
 ## Session Continuity
 
-Last session: 2026-09-12T22:13:08.429Z
-Stopped at: Phase 94 context gathered
+Last session: 2026-09-13T03:05:31.431Z
+Stopped at: Phase 94 UI-SPEC approved
 Phase 94's three open `/matches` rework options are now RESOLVED — `94-CONTEXT.md` records 18
 decisions (D-01..D-18) across approach, scoping, back-nav and presentation. The chosen approach is
 a hybrid of SEED-002's options 1 and 2: a newest-season scoped default plus Season/Tournament
 filters, with the filter itself as the escape hatch. Phases 92 and 93 are complete (2/4 for v5.0).
 Next command is `/gsd-ui-phase 94`, NOT `/gsd-plan-phase 94` — no `94-UI-SPEC.md` exists yet.
-Resume file: .planning/phases/94-matches-view-rework/94-CONTEXT.md
+Resume file: .planning/phases/94-matches-view-rework/94-UI-SPEC.md
 
 ## Operator Next Steps
 

@@ -216,7 +216,19 @@ only). **The choice of approach is an open decision — see the milestone-level 
   3. Whichever approach is chosen preserves — or deliberately and documentedly replaces — the
      origin-aware back-navigation into `/matches` that Phase 82 built.
 
-**Plans**: TBD
+**Plans**: 3 plans
+**Wave 1**
+
+- [ ] 94-01-PLAN.md — Tracer: season-scoped `/matches` end to end — client-side season join, URL-addressable scope, Season control, and the widened origin/back-label contract
+
+**Wave 2** *(blocked on Wave 1 completion)*
+
+- [ ] 94-02-PLAN.md — Tournament filter axis: season-constrained options, selection pruning, and the shared dropdown-trigger truncation fix
+
+**Wave 3** *(blocked on Wave 2 completion)*
+
+- [ ] 94-03-PLAN.md — Filtered-to-zero empty state plus the live-browser UX-15 proof against a staged, then dropped, `futbold_demo`
+
 **UI hint**: yes
 
 ### Phase 95: Failsafe Corpus Paydown

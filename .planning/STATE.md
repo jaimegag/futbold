@@ -5,15 +5,15 @@ milestone_name: Player-Facing Views, Stats Defaults & Matches Rework
 current_phase: 94
 current_phase_name: Matches View Rework
 status: planning
-stopped_at: Phase 94 UI-SPEC approved
-last_updated: "2026-09-13T03:05:31.572Z"
+stopped_at: Phase 94 planned — 3 plans in 3 waves, plan-checker VERIFICATION PASSED; ready to execute
+last_updated: "2026-09-13T04:25:00.180Z"
 last_activity: 2026-09-13
-last_activity_desc: Phase 94 UI-SPEC approved (94-UI-SPEC.md, 7/7 dimensions, 42/42 probe considerations resolved)
-state_head: 20ff96f6f796b6d183bc7e06768b4205ab3e41ea
+last_activity_desc: Phase 94 planned (3 plans, 3 waves; 18/18 decisions covered, UX-15 covered, verification passed first iteration)
+state_head: aaaf166928abb5de72c0f4539c93d6ed17d6f8b3
 progress:
   total_phases: 4
   completed_phases: 2
-  total_plans: 8
+  total_plans: 11
   completed_plans: 8
   percent: 50
 ---
@@ -31,15 +31,15 @@ See: .planning/PROJECT.md (updated 2026-09-07 after v4.4 milestone close)
 
 ## Current Position
 
-Phase: 94 — Matches View Rework
-Plan: Not started — discussed, not yet UI-specced or planned
-Status: Ready for `/gsd-ui-phase 94`. ROADMAP's **UI hint** for Phase 94 reads `yes`, so the UI
-design contract sits BETWEEN discuss and plan — routing straight to `/gsd-plan-phase 94` skips a
-step. `94-CONTEXT.md` exists; `94-UI-SPEC.md` does not.
+Phase: 94 (Matches View Rework) — READY TO EXECUTE
+Plan: 0/3 complete — 94-01, 94-02, 94-03 written and verified, none executed
+Status: Ready for `/gsd-execute-phase 94`. `94-CONTEXT.md`, `94-UI-SPEC.md`, `94-PATTERNS.md` and
+all three PLAN.md files exist. Waves are strictly sequential (01 → 02 → 03) because every plan
+touches `MatchesPage.tsx`. No RESEARCH.md — research is disabled for this project.
 Carried open item (not Phase 94): UX-14's live-browser proof at 360px/390px was deferred to a
 browser-capable session per 92-04-SUMMARY.md, so UX-14 is still NOT marked complete in
 REQUIREMENTS.md pending that proof.
-Last activity: 2026-09-12 — Phase 94 context gathered
+Last activity: 2026-09-13 — Phase 94 planned
 
 ## v5.0 Roadmap Structure
 

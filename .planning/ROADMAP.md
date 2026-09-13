@@ -258,7 +258,7 @@ drivers) is smaller, while every verdict the guard reaches today is unchanged.
 |-------|----------------|--------|-----------|
 | 92 — Stats Page Defaults & Mobile Readability | 4/4 | Complete    | 2026-09-10 |
 | 93 — Player-Facing Tournament Access | 4/4 | Complete    | 2026-09-12 |
-| 94 — Matches View Rework | 0/TBD | Not started | - |
+| 94 — Matches View Rework | 0/3 | Planned | - |
 | 95 — Failsafe Corpus Paydown | 0/TBD | Not started | - |
 
 Phases 1–91 (v0.1–v4.4): all complete — see `.planning/milestones/` for per-milestone detail.

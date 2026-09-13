@@ -60,7 +60,7 @@ export function MultiSelectDropdown({
         >
           <span
             className={cn(
-              "flex-1 truncate text-left",
+              "flex-1 min-w-0 truncate text-left",
               isPlaceholder ? "text-muted-foreground" : "text-foreground"
             )}
           >

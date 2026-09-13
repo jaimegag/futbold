@@ -15,10 +15,13 @@ import { queryKeys } from '@/lib/queryKeys';
 import type { Match } from '@/types/match';
 import {
   SEASON_PARAM,
+  TOURNAMENT_PARAM,
   ALL_SEASONS_VALUE,
   buildTournamentSeasonMap,
   buildSeasonOptions,
   resolveSeasonSelection,
+  tournamentOptionsForSeasons,
+  pruneTournamentSelection,
   filterMatches,
 } from './matchesFilter';
 
@@ -84,11 +87,19 @@ export function MatchesPage() {
     matches,
     seasonById,
   });
+  const tournamentOptions = tournamentOptionsForSeasons({
+    matches,
+    seasonById,
+    selectedSeasons,
+  });
+  const allowedTournamentIds = new Set(tournamentOptions.map(o => o.value));
+  const rawTournamentParams = searchParams.getAll(TOURNAMENT_PARAM);
+  const selectedTournamentIds = pruneTournamentSelection(rawTournamentParams, allowedTournamentIds);
   const filteredMatches = filterMatches({
     matches,
     seasonById,
     selectedSeasons,
-    selectedTournamentIds: [],
+    selectedTournamentIds,
   });
 
   // Gated on real seasons, not raw option count: a lone "— No season" option (every
@@ -106,6 +117,31 @@ export function MatchesPage() {
       for (const value of nextSelection) {
         nextParams.append(SEASON_PARAM, value);
       }
+    }
+
+    // E3/partial: prune any tournament selection the new season no longer offers, in the same
+    // write — a now-impossible id leaves the URL at the same instant it leaves the control.
+    // Derived-plus-single-write, no reconciliation effect needed.
+    const nextTournamentOptions = tournamentOptionsForSeasons({
+      matches,
+      seasonById,
+      selectedSeasons: nextSelection,
+    });
+    const nextAllowedTournamentIds = new Set(nextTournamentOptions.map(o => o.value));
+    const prunedTournamentIds = pruneTournamentSelection(selectedTournamentIds, nextAllowedTournamentIds);
+    nextParams.delete(TOURNAMENT_PARAM);
+    for (const id of prunedTournamentIds) {
+      nextParams.append(TOURNAMENT_PARAM, id);
+    }
+
+    setSearchParams(nextParams, { replace: true });
+  };
+
+  const handleTournamentChange = (nextSelection: string[]) => {
+    const nextParams = new URLSearchParams(searchParams);
+    nextParams.delete(TOURNAMENT_PARAM);
+    for (const id of nextSelection) {
+      nextParams.append(TOURNAMENT_PARAM, id);
     }
     setSearchParams(nextParams, { replace: true });
   };
@@ -132,6 +168,16 @@ export function MatchesPage() {
               selected={selectedSeasons}
               onChange={handleSeasonChange}
               placeholder="All seasons"
+              triggerClassName="w-full"
+            />
+          </div>
+          <div className="w-full md:w-64">
+            <Label className="text-xs mb-1 block">Tournament</Label>
+            <MultiSelectDropdown
+              options={tournamentOptions}
+              selected={selectedTournamentIds}
+              onChange={handleTournamentChange}
+              placeholder="All tournaments"
               triggerClassName="w-full"
             />
           </div>

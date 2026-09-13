@@ -104,6 +104,54 @@ export function resolveSeasonSelection({
 }
 
 /**
+ * Derives the Tournament option set from the matches inside the season slice (not from the raw
+ * tournament list) — every offered option therefore selects at least one row by construction
+ * (E3/empty, D-16). Filters `matches` by the season axis only, using the same rule `filterMatches`
+ * applies for that axis (empty `selectedSeasons` means no scoping; a null season matches
+ * `NO_SEASON_VALUE`). Options are sorted ascending by label via `localeCompare` for a specified,
+ * stable order.
+ */
+export function tournamentOptionsForSeasons({
+  matches,
+  seasonById,
+  selectedSeasons,
+}: {
+  matches: Match[];
+  seasonById: Map<number, string | null>;
+  selectedSeasons: string[];
+}): { value: string; label: string }[] {
+  const seasonScoped = matches.filter(match => {
+    if (selectedSeasons.length === 0) return true;
+    const season = seasonOfMatch(match, seasonById);
+    return selectedSeasons.includes(season === null ? NO_SEASON_VALUE : season);
+  });
+
+  const byId = new Map<string, string>();
+  for (const match of seasonScoped) {
+    const id = String(match.tournamentId);
+    if (!byId.has(id)) {
+      byId.set(id, match.tournamentName);
+    }
+  }
+
+  return [...byId.entries()]
+    .map(([value, label]) => ({ value, label }))
+    .sort((a, b) => a.label.localeCompare(b.label));
+}
+
+/**
+ * Keeps only the selected ids that are still present in `allowedIds`, preserving input order.
+ * An empty input always returns an empty array — empty means "unscoped", never "prune to
+ * nothing meaningful" (E3/partial).
+ */
+export function pruneTournamentSelection(
+  selectedIds: string[],
+  allowedIds: Set<string>
+): string[] {
+  return selectedIds.filter(id => allowedIds.has(id));
+}
+
+/**
  * Filters matches by season and tournament, AND'd together (D-16). Does not sort — MatchTable
  * owns the date-descending order (D-14). `selectedTournamentIds` is always empty in plan 01.
  */

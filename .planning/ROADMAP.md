@@ -216,7 +216,7 @@ only). **The choice of approach is an open decision — see the milestone-level 
   3. Whichever approach is chosen preserves — or deliberately and documentedly replaces — the
      origin-aware back-navigation into `/matches` that Phase 82 built.
 
-**Plans**: 3/3 plans executed
+**Plans**: 5 plans — 3/3 original plans executed, plus 2 gap-closure plans for G-94-4
 **Wave 1**
 
 - [x] 94-01-PLAN.md — Tracer: season-scoped `/matches` end to end — client-side season join, URL-addressable scope, Season control, and the widened origin/back-label contract
@@ -228,6 +228,11 @@ only). **The choice of approach is an open decision — see the milestone-level 
 **Wave 3** *(blocked on Wave 2 completion)*
 
 - [x] 94-03-PLAN.md — Filtered-to-zero empty state plus the live-browser UX-15 proof against a staged, then dropped, `futbold_demo`
+
+**Gap closure — G-94-4** *(UAT test 4; run with `/gsd-execute-phase 94 --gaps-only`. Wave numbers below are scoped to this run, matching each plan's own frontmatter.)*
+
+- [ ] 94-04-PLAN.md — wave 1 — Compose the field identity into every `MultiSelectDropdown` trigger's accessible name across all four surfaces, so the selected value is announced again
+- [ ] 94-05-PLAN.md — wave 2 *(blocked on 94-04)* — Live-browser proof of the computed accessible name, plus the two named review residuals (IN-01, IN-03)
 
 **UI hint**: yes
 

@@ -275,6 +275,40 @@ describe('UX-10 origin-aware back navigation', () => {
     it('returns the tournament destination with label "Back" for a tournament from value', () => {
       expect(resolveBackTarget({ from: '/tournaments/5' })).toEqual({ to: '/tournaments/5', label: 'Back' });
     });
+
+    // 94-01 D-12: the label compares only the pathname portion of `from`, so a season-scoped
+    // /matches?... URL still reads "Matches" instead of regressing to "Back".
+    it('returns the full query-carrying matches path with label "Matches" (D-12)', () => {
+      expect(resolveBackTarget({ from: '/matches?season=2026' })).toEqual({
+        to: '/matches?season=2026',
+        label: 'Matches',
+      });
+    });
+
+    it('returns the full query-carrying tournament path with label "Back" (D-12)', () => {
+      expect(resolveBackTarget({ from: '/tournaments/5?foo=bar' })).toEqual({
+        to: '/tournaments/5?foo=bar',
+        label: 'Back',
+      });
+    });
+
+    it('still returns the "Matches" label for a bare /matches path (no regression)', () => {
+      expect(resolveBackTarget({ from: '/matches' })).toEqual({ to: '/matches', label: 'Matches' });
+    });
+
+    it('still rejects a protocol-relative from value with a query string appended, proving validation runs against the full string, not just the pathname slice', () => {
+      expect(resolveBackTarget({ from: '//evil.example/x?season=2026' })).toEqual({
+        to: '/matches',
+        label: 'Matches',
+      });
+    });
+
+    it('still rejects the backslash protocol-relative variant with a query string appended', () => {
+      expect(resolveBackTarget({ from: '/\\evil.example/x?season=2026' })).toEqual({
+        to: '/matches',
+        label: 'Matches',
+      });
+    });
   });
 
   describe('rendered page', () => {

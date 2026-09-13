@@ -480,6 +480,43 @@ describe('UX-10 origin state', () => {
     fireEvent.click(within(cards).getByText('Card Origin FC 2'));
     expect(mockNavigate).toHaveBeenCalledWith('/matches/44', { state: { from: '/tournaments/5' } });
   });
+
+  // 94-01 D-11: the origin now carries the query string too, so a season-scoped /matches
+  // URL round-trips through Back to the exact same scoped view rather than the bare route.
+  it('desktop row click from a query-carrying /matches URL calls navigate with the full path including the query string', () => {
+    mockNavigate.mockClear();
+    const matches: Match[] = [
+      makeMatch({ id: 80, matchDate: '2024-06-01', opponent: 'Query Origin FC' }),
+    ];
+
+    render(
+      <MemoryRouter initialEntries={['/matches?season=2025']}>
+        <MatchTable matches={matches} canWrite={false} onDelete={vi.fn()} />
+      </MemoryRouter>
+    );
+
+    const table = screen.getByRole('table');
+    const row = within(table).getAllByRole('row')[1];
+    fireEvent.click(row);
+    expect(mockNavigate).toHaveBeenCalledWith('/matches/80', { state: { from: '/matches?season=2025' } });
+  });
+
+  it('mobile card click from a query-carrying /matches URL calls navigate with the full path including the query string', () => {
+    mockNavigate.mockClear();
+    const matches: Match[] = [
+      makeMatch({ id: 81, matchDate: '2024-06-01', opponent: 'Query Origin FC 2' }),
+    ];
+
+    render(
+      <MemoryRouter initialEntries={['/matches?season=2025']}>
+        <MatchTable matches={matches} canWrite={false} onDelete={vi.fn()} />
+      </MemoryRouter>
+    );
+
+    const cards = screen.getByTestId('match-cards');
+    fireEvent.click(within(cards).getByText('Query Origin FC 2'));
+    expect(mockNavigate).toHaveBeenCalledWith('/matches/81', { state: { from: '/matches?season=2025' } });
+  });
 });
 
 describe('UX-09 mobile card metadata overflow (D-01/D-02)', () => {

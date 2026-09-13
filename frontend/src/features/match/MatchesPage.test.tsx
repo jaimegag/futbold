@@ -1,5 +1,5 @@
 import { render, screen, waitFor, fireEvent, within } from '@testing-library/react';
-import { MemoryRouter } from 'react-router-dom';
+import { MemoryRouter, useLocation } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { vi } from 'vitest';
 import { MatchesPage } from './MatchesPage';
@@ -12,6 +12,8 @@ import {
   seasonOfMatch,
   buildSeasonOptions,
   resolveSeasonSelection,
+  tournamentOptionsForSeasons,
+  pruneTournamentSelection,
   filterMatches,
 } from './matchesFilter';
 import type { Match } from '@/types/match';
@@ -82,6 +84,26 @@ function renderPage(initialEntry = '/matches') {
   return render(
     <QueryClientProvider client={client}>
       <MemoryRouter initialEntries={[initialEntry]}>
+        <MatchesPage />
+      </MemoryRouter>
+    </QueryClientProvider>
+  );
+}
+
+// Exposes the real react-router location's pathname+search as text, so a test can assert on
+// the actual URL after a filter change (E3/partial) without reaching into internal state.
+// useLocation is NOT part of the useNavigate override above, so this reads the real router.
+function LocationProbe() {
+  const location = useLocation();
+  return <div data-testid="location-probe">{location.pathname + location.search}</div>;
+}
+
+function renderPageWithLocationProbe(initialEntry = '/matches') {
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  return render(
+    <QueryClientProvider client={client}>
+      <MemoryRouter initialEntries={[initialEntry]}>
+        <LocationProbe />
         <MatchesPage />
       </MemoryRouter>
     </QueryClientProvider>
@@ -370,5 +392,224 @@ describe('matchesFilter pure helpers (Task 2 — pins every rule)', () => {
 
       expect(seasonOfMatch(orphanMatch, seasonById)).toBeNull();
     });
+  });
+
+  describe('tournamentOptionsForSeasons (Task 1 behaviors, Phase 94 plan 02)', () => {
+    it('with no season selected, returns every distinct tournament present in the match list, ordered by label ascending', () => {
+      const tournaments = [
+        makeTournament({ id: 1, name: 'Winter Cup', season: '2024' }),
+        makeTournament({ id: 2, name: 'Fall Classic', season: '2026' }),
+        makeTournament({ id: 3, name: 'Spring League', season: '2025' }),
+      ];
+      const seasonById = buildTournamentSeasonMap(tournaments);
+      const matches = [
+        makeMatch({ id: 1, tournamentId: 1, tournamentName: 'Winter Cup', opponent: 'a' }),
+        makeMatch({ id: 2, tournamentId: 2, tournamentName: 'Fall Classic', opponent: 'b' }),
+        makeMatch({ id: 3, tournamentId: 3, tournamentName: 'Spring League', opponent: 'c' }),
+      ];
+
+      const options = tournamentOptionsForSeasons({ matches, seasonById, selectedSeasons: [] });
+
+      expect(options).toEqual([
+        { value: '2', label: 'Fall Classic' },
+        { value: '3', label: 'Spring League' },
+        { value: '1', label: 'Winter Cup' },
+      ]);
+    });
+
+    it('given seasons [\'2026\'] selected, returns only tournaments with a match in 2026 — a 2025-only tournament is absent', () => {
+      const tournaments = [
+        makeTournament({ id: 1, name: 'Fall Classic', season: '2026' }),
+        makeTournament({ id: 2, name: 'Spring League', season: '2025' }),
+      ];
+      const seasonById = buildTournamentSeasonMap(tournaments);
+      const matches = [
+        makeMatch({ id: 1, tournamentId: 1, tournamentName: 'Fall Classic', opponent: 'a' }),
+        makeMatch({ id: 2, tournamentId: 2, tournamentName: 'Spring League', opponent: 'b' }),
+      ];
+
+      const options = tournamentOptionsForSeasons({
+        matches,
+        seasonById,
+        selectedSeasons: ['2026'],
+      });
+
+      expect(options).toEqual([{ value: '1', label: 'Fall Classic' }]);
+    });
+
+    it('given seasons [NO_SEASON_VALUE] selected, returns only the tournaments of matches whose season resolved to null', () => {
+      const tournaments = [
+        makeTournament({ id: 1, name: 'Spring League', season: '2025' }),
+        makeTournament({ id: 2, name: 'Friendly Series', season: null }),
+      ];
+      const seasonById = buildTournamentSeasonMap(tournaments);
+      const matches = [
+        makeMatch({ id: 1, tournamentId: 1, tournamentName: 'Spring League', opponent: 'a' }),
+        makeMatch({ id: 2, tournamentId: 2, tournamentName: 'Friendly Series', opponent: 'b' }),
+      ];
+
+      const options = tournamentOptionsForSeasons({
+        matches,
+        seasonById,
+        selectedSeasons: [NO_SEASON_VALUE],
+      });
+
+      expect(options).toEqual([{ value: '2', label: 'Friendly Series' }]);
+    });
+  });
+
+  describe('pruneTournamentSelection (Task 1 behaviors, Phase 94 plan 02)', () => {
+    it('drops an impossible id, preserving order', () => {
+      expect(pruneTournamentSelection(['3', '9'], new Set(['3']))).toEqual(['3']);
+    });
+
+    it('prunes an empty input to an empty array — empty means unscoped, never "prune to nothing meaningful"', () => {
+      expect(pruneTournamentSelection([], new Set(['1', '2']))).toEqual([]);
+    });
+  });
+
+  describe('filterMatches — AND semantics with both axes non-empty (D-16, Task 1 behavior)', () => {
+    it('returns only matches satisfying both the season and tournament selections', () => {
+      const seasonById = buildTournamentSeasonMap([
+        makeTournament({ id: 1, name: 'Spring League', season: '2025' }),
+        makeTournament({ id: 2, name: 'Fall Classic', season: '2025' }),
+      ]);
+      const matches = [
+        makeMatch({ id: 1, tournamentId: 1, opponent: 'match-in-both' }),
+        makeMatch({ id: 2, tournamentId: 2, opponent: 'wrong-tournament' }),
+      ];
+
+      const result = filterMatches({
+        matches,
+        seasonById,
+        selectedSeasons: ['2025'],
+        selectedTournamentIds: ['1'],
+      });
+
+      expect(result.map(m => m.opponent)).toEqual(['match-in-both']);
+    });
+  });
+});
+
+describe('MatchesPage tournament axis rendering (Task 2, Phase 94 plan 02)', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    mockNavigate.mockClear();
+  });
+
+  const tournaments: Tournament[] = [
+    makeTournament({ id: 1, name: 'Spring League', season: '2025' }),
+    makeTournament({ id: 3, name: 'Fall Classic', season: '2025' }),
+    makeTournament({ id: 2, name: 'Winter Cup', season: '2024' }),
+  ];
+  const matches: Match[] = [
+    makeMatch({ id: 101, tournamentId: 1, tournamentName: 'Spring League', matchDate: '2025-03-01', opponent: 'A FC' }),
+    makeMatch({ id: 102, tournamentId: 3, tournamentName: 'Fall Classic', matchDate: '2025-02-01', opponent: 'B FC' }),
+    makeMatch({ id: 103, tournamentId: 2, tournamentName: 'Winter Cup', matchDate: '2024-01-01', opponent: 'C FC' }),
+  ];
+
+  it('renders both controls with Season and Tournament captions when season data exists (D-15, E1/zero-one-many)', async () => {
+    mockGetAllTournaments.mockResolvedValue(tournaments);
+    mockGetAllMatches.mockResolvedValue(matches);
+
+    renderPage('/matches');
+
+    await screen.findByText('Season');
+    // MatchTable also has a sortable "Tournament" column header button — scope to the Label
+    // caption specifically so this assertion doesn't collide with it.
+    expect(screen.getByText('Tournament', { selector: 'label' })).toBeDefined();
+    // Exactly two MultiSelectDropdown triggers render — Season (defaults to "2025") and
+    // Tournament (defaults to the "All tournaments" placeholder, empty selection).
+    expect(screen.getByRole('button', { name: '2025' })).toBeDefined();
+    expect(screen.getByRole('button', { name: 'All tournaments' })).toBeDefined();
+  });
+
+  it('picking a tournament narrows the rows and the subtitle count (D-16 AND)', async () => {
+    mockGetAllTournaments.mockResolvedValue(tournaments);
+    mockGetAllMatches.mockResolvedValue(matches);
+
+    renderPage('/matches');
+
+    const table = await screen.findByRole('table');
+    await within(table).findByText('A FC');
+    within(table).getByText('B FC');
+    expect(screen.getByText('2 matches')).toBeDefined();
+
+    const tournamentTrigger = screen.getByRole('button', { name: 'All tournaments' });
+    fireEvent.click(tournamentTrigger);
+    const fallClassicOption = await screen.findByRole('option', { name: 'Fall Classic' });
+    fireEvent.click(fallClassicOption);
+
+    await waitFor(() => {
+      expect(within(screen.getByRole('table')).queryByText('A FC')).toBeNull();
+    });
+    expect(within(screen.getByRole('table')).getByText('B FC')).toBeDefined();
+    expect(screen.getByText('1 match')).toBeDefined();
+  });
+
+  it('a bookmarked URL carrying an impossible tournament id renders the season slice unfiltered by tournament (E3/partial)', async () => {
+    mockGetAllTournaments.mockResolvedValue(tournaments);
+    mockGetAllMatches.mockResolvedValue(matches);
+
+    // Tournament id 2 (Winter Cup) has no 2025 match, so it cannot be a valid selection
+    // once season=2025 is applied — the impossible id must not filter the table.
+    renderPage('/matches?season=2025&tournament=2');
+
+    const table = await screen.findByRole('table');
+    await within(table).findByText('A FC');
+    expect(within(table).getByText('B FC')).toBeDefined();
+  });
+
+  it('changing the Season selection drops the now-impossible tournament id out of the URL (E3/partial)', async () => {
+    mockGetAllTournaments.mockResolvedValue(tournaments);
+    mockGetAllMatches.mockResolvedValue(matches);
+
+    // Fall Classic (id 3) is valid for season 2025 — start bookmarked with it selected.
+    renderPageWithLocationProbe('/matches?season=2025&tournament=3');
+
+    const table = await screen.findByRole('table');
+    await within(table).findByText('B FC');
+    expect(screen.getByTestId('location-probe').textContent).toContain('tournament=3');
+
+    // MultiSelectDropdown toggles (adds/removes) rather than replaces, so narrowing to 2024
+    // alone takes two clicks: deselect 2025 first, then select 2024 — tournament id 3 (Fall
+    // Classic) has no 2024 match, so it becomes impossible once 2024 is the only season.
+    const seasonTrigger = screen.getByRole('button', { name: '2025' });
+    fireEvent.click(seasonTrigger);
+    const option2025 = await screen.findByRole('option', { name: '2025' });
+    fireEvent.click(option2025);
+
+    await waitFor(() => {
+      expect(screen.getByTestId('location-probe').textContent).toContain('season=all');
+    });
+
+    const option2024 = await screen.findByRole('option', { name: '2024' });
+    fireEvent.click(option2024);
+
+    await waitFor(() => {
+      expect(screen.getByTestId('location-probe').textContent).not.toContain('tournament=3');
+    });
+    // The season write itself succeeded — proves this was a real re-render, not a no-op.
+    expect(screen.getByTestId('location-probe').textContent).toContain('season=2024');
+  });
+
+  it('the MultiSelectDropdown trigger span can truncate — asserts the negative, per CLAUDE.md (jsdom cannot observe real clipping; proven live in plan 03)', async () => {
+    mockGetAllTournaments.mockResolvedValue(tournaments);
+    mockGetAllMatches.mockResolvedValue(matches);
+
+    renderPage('/matches');
+
+    const seasonTrigger = await screen.findByRole('button', { name: '2025' });
+    const triggerSpan = seasonTrigger.querySelector('span');
+    expect(triggerSpan).not.toBeNull();
+    // Positive: the truncating span carries both classes needed for a flex child to shrink
+    // and clip (min-w-0 overrides the flex item's default min-width: auto).
+    expect(triggerSpan!.className).toContain('flex-1');
+    expect(triggerSpan!.className).toContain('min-w-0');
+    expect(triggerSpan!.className).toContain('truncate');
+    // Negative (the durable form — a class-list assertion alone proved nothing during the
+    // original bug): the element carrying `truncate` is NOT the flex button itself.
+    expect(triggerSpan!.tagName).not.toBe('BUTTON');
+    expect(seasonTrigger.tagName).toBe('BUTTON');
   });
 });

@@ -216,10 +216,10 @@ only). **The choice of approach is an open decision — see the milestone-level 
   3. Whichever approach is chosen preserves — or deliberately and documentedly replaces — the
      origin-aware back-navigation into `/matches` that Phase 82 built.
 
-**Plans**: 3 plans
+**Plans**: 1/3 plans executed
 **Wave 1**
 
-- [ ] 94-01-PLAN.md — Tracer: season-scoped `/matches` end to end — client-side season join, URL-addressable scope, Season control, and the widened origin/back-label contract
+- [x] 94-01-PLAN.md — Tracer: season-scoped `/matches` end to end — client-side season join, URL-addressable scope, Season control, and the widened origin/back-label contract
 
 **Wave 2** *(blocked on Wave 1 completion)*
 
@@ -258,7 +258,7 @@ drivers) is smaller, while every verdict the guard reaches today is unchanged.
 |-------|----------------|--------|-----------|
 | 92 — Stats Page Defaults & Mobile Readability | 4/4 | Complete    | 2026-09-10 |
 | 93 — Player-Facing Tournament Access | 4/4 | Complete    | 2026-09-12 |
-| 94 — Matches View Rework | 0/3 | Planned | - |
+| 94 — Matches View Rework | 1/3 | In Progress|  |
 | 95 — Failsafe Corpus Paydown | 0/TBD | Not started | - |
 
 Phases 1–91 (v0.1–v4.4): all complete — see `.planning/milestones/` for per-milestone detail.

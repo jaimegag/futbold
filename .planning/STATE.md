@@ -4,18 +4,18 @@ milestone: v5.0
 milestone_name: Player-Facing Views, Stats Defaults & Matches Rework
 current_phase: 94
 current_phase_name: Matches View Rework
-status: planning
-stopped_at: Phase 94 planned — 3 plans in 3 waves, plan-checker VERIFICATION PASSED; ready to execute
-last_updated: "2026-09-13T04:25:00.180Z"
+status: executing
+stopped_at: Completed 94-01-PLAN.md
+last_updated: "2026-09-13T04:48:57.022Z"
 last_activity: 2026-09-13
-last_activity_desc: Phase 94 planned (3 plans, 3 waves; 18/18 decisions covered, UX-15 covered, verification passed first iteration)
-state_head: aaaf166928abb5de72c0f4539c93d6ed17d6f8b3
+last_activity_desc: Phase 94 execution started
+state_head: 9ee14af6b37e5f32ef047b0683e223c85da11bb0
 progress:
   total_phases: 4
-  completed_phases: 2
+  completed_phases: 0
   total_plans: 11
-  completed_plans: 8
-  percent: 50
+  completed_plans: 9
+  percent: 0
 ---
 
 # Project State: Futbold
@@ -31,15 +31,15 @@ See: .planning/PROJECT.md (updated 2026-09-07 after v4.4 milestone close)
 
 ## Current Position
 
-Phase: 94 (Matches View Rework) — READY TO EXECUTE
-Plan: 0/3 complete — 94-01, 94-02, 94-03 written and verified, none executed
-Status: Ready for `/gsd-execute-phase 94`. `94-CONTEXT.md`, `94-UI-SPEC.md`, `94-PATTERNS.md` and
+Phase: 94 (Matches View Rework) — EXECUTING
+Plan: 2 of 3
+Status: Ready to execute
 all three PLAN.md files exist. Waves are strictly sequential (01 → 02 → 03) because every plan
 touches `MatchesPage.tsx`. No RESEARCH.md — research is disabled for this project.
 Carried open item (not Phase 94): UX-14's live-browser proof at 360px/390px was deferred to a
 browser-capable session per 92-04-SUMMARY.md, so UX-14 is still NOT marked complete in
 REQUIREMENTS.md pending that proof.
-Last activity: 2026-09-13 — Phase 94 planned
+Last activity: 2026-09-13 — Phase 94 execution started
 
 ## v5.0 Roadmap Structure
 
@@ -198,14 +198,14 @@ promoted from PROJECT.md, and one Phase 80 residual. Same posture as v4.1 and v4
 
 ## Session Continuity
 
-Last session: 2026-09-13T03:05:31.431Z
-Stopped at: Phase 94 UI-SPEC approved
+Last session: 2026-09-13T04:48:56.989Z
+Stopped at: Completed 94-01-PLAN.md
 Phase 94's three open `/matches` rework options are now RESOLVED — `94-CONTEXT.md` records 18
 decisions (D-01..D-18) across approach, scoping, back-nav and presentation. The chosen approach is
 a hybrid of SEED-002's options 1 and 2: a newest-season scoped default plus Season/Tournament
 filters, with the filter itself as the escape hatch. Phases 92 and 93 are complete (2/4 for v5.0).
 Next command is `/gsd-ui-phase 94`, NOT `/gsd-plan-phase 94` — no `94-UI-SPEC.md` exists yet.
-Resume file: .planning/phases/94-matches-view-rework/94-UI-SPEC.md
+Resume file: None
 
 ## Operator Next Steps
 
@@ -288,6 +288,7 @@ Resume file: .planning/phases/94-matches-view-rework/94-UI-SPEC.md
 | Phase 93 P01 | ~45min | 3 tasks | 11 files |
 | Phase 93 P02 | ~35min | 3 tasks | 10 files |
 | Phase 93 P03 | ~30min | 3 tasks | 6 files |
+| Phase 94 P01 | ~40m | 2 tasks | 7 files |
 
 ## Decisions
 
@@ -375,6 +376,7 @@ Resume file: .planning/phases/94-matches-view-rework/94-UI-SPEC.md
 - [Phase 93]: 93-01: player-scoped tournaments list ships D-01..D-14 exactly as recorded; AppNav restored on TournamentPage's loading/error states (not just body) to avoid a D-11-introduced chrome regression
 - [Phase 93]: 93-02: four token GETs mirrored under /api/player/{token}/tournaments/{id} (detail/standings/bracket/matches), detail and standings/bracket deliberately unscoped (D-08), matches read returns the tournament's full fixture list (D-09); TournamentDetailPage rebuilt dual-auth with self-rendered chrome at every state, fixing a chrome regression Plan 01's route move left behind
 - [Phase 93]: [Phase 93]: 93-03: disableNavigation threaded as an explicit prop on MatchTable/CupBracketSection (never the write-capability hook), computed once at TournamentDetailPage as !isManager; whole-page cross-site vitest case un-stubs CupBracketSection to catch a missed thread between page and children
+- [Phase 94]: 94-01: Gated the Season filter row on sortedRealSeasons.length>0 (not raw seasonOptions.length) so a lone — No season option never renders an inert filter control (D-09/E1-empty).
 
 ## Deferred Items — Acknowledged at Milestone Close
 

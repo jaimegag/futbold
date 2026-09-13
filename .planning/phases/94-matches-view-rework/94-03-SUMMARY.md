@@ -306,3 +306,47 @@ session, then torn down:**
 ---
 *Phase: 94-matches-view-rework*
 *Completed: 2026-09-13*
+
+## D-03 Live-Browser Pass — COMPLETED by the execute-phase orchestrator (2026-09-13)
+
+The deferred `<human-check>` above was carried out by the orchestrator session, which does have
+`mcp__claude-in-chrome__*` access, against the staged environment the executor left running.
+Recorded here rather than in a new plan because it closes the same task.
+
+**Environment as driven:** backend PID 68123 (`SPRING_DATASOURCE_URL=…/futbold_demo`, confirmed
+via `ps eww`, not `.env.local`), frontend PID 68603 (`VITE_API_URL=http://localhost:8080`),
+logged in through the real `/login` form.
+
+### Verified live — evidence, not assertion
+
+| Contract | Evidence observed in the browser |
+|---|---|
+| D-05 default slice | `/matches` with no param opened on season **2026** (newest), 5 of 13 staged matches, subtitle "5 matches". |
+| D-07 null-season bucket | Season options rendered `2026, 2025, 2024, 2023, — No season` — newest-first, null bucket **last** and **absent from the default slice**. `?season=__no_season__` selected exactly the 2 Harbor District Friendlies matches. |
+| D-16 constrained options | With season 2026 active, the Tournament control offered **only** `Northgate Spring League` and `Riverbend Autumn Cup` — 2 of the 6 staged tournaments. |
+| D-16 unbuildable combination | A hand-edited `?season=2026&tournament=6` (tournament 6 is season 2023) was **pruned** to "All tournaments" rather than rendering zero rows — `pruneTournamentSelection` holds even against a bookmarked URL. |
+| D-02 escape hatch | Both dropdowns render `Select all` / `Clear` footer buttons. |
+| Both axes AND | `?season=2023&tournament=6` → 2 matches, subtitle "2 matches". |
+| **D-17 empty state** | Reached via the documented route (bookmarked `?season=__no_season__` with no null-season match present — staged by setting tournament 5's season in the throwaway DB). Rendered **"No matches match these filters"** + "Matches exist — try a different Season or Tournament, or clear a filter above to widen the view." MatchTable absent entirely; its "No matches yet. Create one to get started." unreachable. No Add-match pointer in the block (E6). |
+| **D-18 honest subtitle** | In that same state the subtitle read **"0 matches"**. |
+| **E1/long-text truncation** | Tournament trigger with the 75-char name: the truncating element is a `SPAN`, computed `display: block`, `overflow: hidden`, `text-overflow: ellipsis`, with `scrollWidth 506` vs `clientWidth 206` — **genuine measured overflow**, clipped to a trailing ellipsis ("The Greater Metropolitan You…"). The button itself is `display: flex` with `scrollWidth == clientWidth == 254`, so the chevron is not pushed out and the text is not hard-clipped at both ends. This is the CLAUDE.md trap verified by layout, not by a class assertion. |
+| E1/populated geometry | Season group 192px (`md:w-48`), Tournament group 256px (`md:w-64`), one row, no horizontal document overflow (`scrollWidth == clientWidth`). Live classes: row `mb-4 flex flex-col gap-3 md:flex-row md:items-end md:gap-4`; labels `text-xs mb-1 block`. |
+| D-11/D-12 round-trip | From `/matches?season=2023&tournament=6` into `/matches/13`, the back control's href carried **both** `season` and `tournament`; following it restored the scoped URL with its 2 filtered rows. |
+
+### NOT verified — stated plainly, not papered over
+
+- **E1/overflow (sub-`md` stacking at 390px) and E4/long-text (mobile card truncation of the
+  64-char opponent) were NOT verified in a rendered browser.** The window resized (`outerWidth`
+  became 498) but the page's layout viewport did not follow — `innerWidth` stayed 1728 — so no
+  sub-`md` layout ever rendered to observe. Per the plan's own stop rule this was not retried in
+  a loop. What IS established for these is declarative only: the live DOM carries base
+  `flex-col` with `md:flex-row`, and `w-full md:w-48` / `w-full md:w-64`, so stacking below `md`
+  follows from those classes. **That is weaker evidence than a rendered check**, and both items
+  remain `verification: backstop` rather than proven.
+
+### Teardown — done
+
+- Staged backend (PID 68123) and frontend (PID 68603) stopped; ports 8080/5173 released.
+- `DROP DATABASE futbold_demo` executed and confirmed: `SELECT datname FROM pg_database WHERE
+  datname LIKE 'futbold%'` now returns **`futbold`** only. The real dev database was never
+  connected to at any point in this pass.

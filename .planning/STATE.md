@@ -4,17 +4,17 @@ milestone: v5.0
 milestone_name: Player-Facing Views, Stats Defaults & Matches Rework
 current_phase: 94
 current_phase_name: Matches View Rework
-status: executing
-stopped_at: Completed 94-02-PLAN.md
-last_updated: "2026-09-13T05:00:38.863Z"
+status: verifying
+stopped_at: Phase 94 all 3 plans executed and committed; UX-15 D-03 live-browser proof outstanding (no Chrome tool access) — staged futbold_demo/backend/frontend left running for follow-up, see 94-03-SUMMARY.md
+last_updated: "2026-09-13T05:21:57.692Z"
 last_activity: 2026-09-13
 last_activity_desc: Phase 94 execution started
-state_head: 0c3e39d5dd2fb1f287877e8130c97c9279654757
+state_head: 0a88c9a3e219743164d3a9b0f71c2d3398db8aeb
 progress:
   total_phases: 4
   completed_phases: 2
   total_plans: 11
-  completed_plans: 10
+  completed_plans: 11
   percent: 50
 ---
 
@@ -31,15 +31,20 @@ See: .planning/PROJECT.md (updated 2026-09-07 after v4.4 milestone close)
 
 ## Current Position
 
-Phase: 94 (Matches View Rework) — EXECUTING
-Plan: 3 of 3
-Status: Ready to execute
-all three PLAN.md files exist. Waves are strictly sequential (01 → 02 → 03) because every plan
-touches `MatchesPage.tsx`. No RESEARCH.md — research is disabled for this project.
+Phase: 94 (Matches View Rework) — EXECUTED, VERIFICATION PENDING
+Plan: 3 of 3 (all executed and committed)
+Status: All code + tests for UX-15 shipped and green. The D-03 live-browser proof
+(long-text truncation, breakpoint stacking, filter round-trip) is NOT yet done — this
+executor's context had no mcp__claude-in-chrome__* tool access. UX-15 is NOT marked
+complete in REQUIREMENTS.md and Phase 94 is NOT marked complete in ROADMAP.md pending
+that proof. See `.planning/phases/94-matches-view-rework/94-03-SUMMARY.md` § "Next Phase
+Readiness" for exact resume steps — a staged `futbold_demo` (6 tournaments, 4 seasons,
+13 matches), the backend (:8080), and the frontend dev server (:5173) are left RUNNING
+for a browser-capable follow-up session and MUST be torn down once that check completes.
 Carried open item (not Phase 94): UX-14's live-browser proof at 360px/390px was deferred to a
 browser-capable session per 92-04-SUMMARY.md, so UX-14 is still NOT marked complete in
 REQUIREMENTS.md pending that proof.
-Last activity: 2026-09-13 — Phase 94 execution started
+Last activity: 2026-09-13 — Phase 94 all three plans executed; UX-15 browser proof deferred
 
 ## v5.0 Roadmap Structure
 
@@ -198,21 +203,27 @@ promoted from PROJECT.md, and one Phase 80 residual. Same posture as v4.1 and v4
 
 ## Session Continuity
 
-Last session: 2026-09-13T05:00:38.831Z
-Stopped at: Completed 94-02-PLAN.md
-Phase 94's three open `/matches` rework options are now RESOLVED — `94-CONTEXT.md` records 18
-decisions (D-01..D-18) across approach, scoping, back-nav and presentation. The chosen approach is
-a hybrid of SEED-002's options 1 and 2: a newest-season scoped default plus Season/Tournament
-filters, with the filter itself as the escape hatch. Phases 92 and 93 are complete (2/4 for v5.0).
-Next command is `/gsd-ui-phase 94`, NOT `/gsd-plan-phase 94` — no `94-UI-SPEC.md` exists yet.
+Last session: 2026-09-13T05:21:57.659Z
+Stopped at: Phase 94 all 3 plans executed and committed; UX-15 D-03 live-browser proof outstanding (no Chrome tool access) — staged futbold_demo/backend/frontend left running for follow-up, see 94-03-SUMMARY.md
+All three of Phase 94's plans (94-01, 94-02, 94-03) are executed and committed — the
+season-scoped default, the Season+Tournament filter axes, and the D-17 filtered-to-zero
+empty state are all shipped, tested, and green on the mandatory frontend gate. What
+remains is the D-03 live-browser proof (long-text truncation, breakpoint stacking, filter
+round-trip) against a staged `futbold_demo` — this executor's context had no
+`mcp__claude-in-chrome__*` tool access, so that proof is deferred to a browser-capable
+follow-up session. See `94-03-SUMMARY.md` § "Next Phase Readiness" for the exact resume
+steps, login, and teardown command. UX-15 stays NOT complete in REQUIREMENTS.md and Phase
+94 stays NOT complete in ROADMAP.md until that proof runs.
 Resume file: None
 
 ## Operator Next Steps
 
-- Run `/gsd-ui-phase 94` to produce the UI design contract — filter placement, the mobile layout
-  of the two dropdowns below `md`, and the empty-state copy are the open visual questions
-  `94-CONTEXT.md` deliberately left to it.
-- Then `/gsd-plan-phase 94`.
+- **Complete Phase 94's deferred D-03 live-browser proof.** A staged `futbold_demo`
+  (6 tournaments, 4 seasons + 1 null-season, 13 matches), the backend (`:8080`, one-shot
+  `SPRING_DATASOURCE_URL`), and the frontend dev server (`:5173`, one-shot `VITE_API_URL`)
+  are left RUNNING for this. Drive the `<human-check>` in `94-03-PLAN.md` Task 3, then drop
+  `futbold_demo` and mark UX-15 complete. See `94-03-SUMMARY.md` § "Next Phase Readiness"
+  for exact steps.
 - Still outstanding from v5.0's earlier phases: UX-14's live-browser proof at 360px/390px.
 
 ### Quick Tasks Completed
@@ -290,6 +301,7 @@ Resume file: None
 | Phase 93 P03 | ~30min | 3 tasks | 6 files |
 | Phase 94 P01 | ~40m | 2 tasks | 7 files |
 | Phase 94-matches-view-rework P02 | ~15 min | 2 tasks | 4 files |
+| Phase 94 P03 | ~35min (Tasks 1-2) + ~15min (Task 3 staging) | 3 tasks | 2 files |
 
 ## Decisions
 
@@ -379,6 +391,7 @@ Resume file: None
 - [Phase 93]: [Phase 93]: 93-03: disableNavigation threaded as an explicit prop on MatchTable/CupBracketSection (never the write-capability hook), computed once at TournamentDetailPage as !isManager; whole-page cross-site vitest case un-stubs CupBracketSection to catch a missed thread between page and children
 - [Phase 94]: 94-01: Gated the Season filter row on sortedRealSeasons.length>0 (not raw seasonOptions.length) so a lone — No season option never renders an inert filter control (D-09/E1-empty).
 - [Phase 94-matches-view-rework]: Tournament filter axis added beside Season on /matches, ANDed together, options constrained to the season slice by construction (E3/empty), impossible selections pruned from the URL on season change (E3/partial). — Completes UX-15 success criterion 2 (find matches by season or tournament) inside /matches per D-15/D-16; also fixes the shared MultiSelectDropdown trigger truncation trap (min-w-0).
+- [Phase 94]: [Phase 94]: 94-03: isFilteredEmpty fires only when filtersAvailable AND an active selection on either axis AND zero filteredMatches (D-17); Tournament axis cannot independently trigger it by 94-02's own D-16/E3-empty construction, so both reachable-zero tests exploit resolveSeasonSelection treating NO_SEASON_VALUE as unconditionally known — live-browser proof of UX-15 deferred (no Chrome tool access in this executor), staged futbold_demo/backend/frontend left running for a follow-up session per 90-04/90-07 precedent
 
 ## Deferred Items — Acknowledged at Milestone Close
 
@@ -420,3 +433,7 @@ gate starting v4.3. **Superseded 2026-08-22 (later same day):** operator decided
 gsd-core defects (1 and 2) will NOT be filed upstream — the todo is now a standing monitor, not an
 obligation; re-check periodically whether upstream fixes either. See the todo's own front matter
 for the current authoritative status.
+
+### Blockers
+
+- Phase 94: UX-15 D-03 live-browser proof outstanding — this executor's context had no mcp__claude-in-chrome__* tool access. Staged futbold_demo (backend :8080, frontend :5173) left running for a follow-up browser-capable session; see 94-03-SUMMARY.md § Next Phase Readiness for exact resume steps and teardown command.

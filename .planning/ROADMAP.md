@@ -216,7 +216,7 @@ only). **The choice of approach is an open decision — see the milestone-level 
   3. Whichever approach is chosen preserves — or deliberately and documentedly replaces — the
      origin-aware back-navigation into `/matches` that Phase 82 built.
 
-**Plans**: 1/3 plans executed
+**Plans**: 3/3 plans executed
 **Wave 1**
 
 - [x] 94-01-PLAN.md — Tracer: season-scoped `/matches` end to end — client-side season join, URL-addressable scope, Season control, and the widened origin/back-label contract
@@ -227,7 +227,7 @@ only). **The choice of approach is an open decision — see the milestone-level 
 
 **Wave 3** *(blocked on Wave 2 completion)*
 
-- [ ] 94-03-PLAN.md — Filtered-to-zero empty state plus the live-browser UX-15 proof against a staged, then dropped, `futbold_demo`
+- [x] 94-03-PLAN.md — Filtered-to-zero empty state plus the live-browser UX-15 proof against a staged, then dropped, `futbold_demo`
 
 **UI hint**: yes
 
@@ -258,7 +258,7 @@ drivers) is smaller, while every verdict the guard reaches today is unchanged.
 |-------|----------------|--------|-----------|
 | 92 — Stats Page Defaults & Mobile Readability | 4/4 | Complete    | 2026-09-10 |
 | 93 — Player-Facing Tournament Access | 4/4 | Complete    | 2026-09-12 |
-| 94 — Matches View Rework | 1/3 | In Progress|  |
+| 94 — Matches View Rework | 3/3 | In Progress|  |
 | 95 — Failsafe Corpus Paydown | 0/TBD | Not started | - |
 
 Phases 1–91 (v0.1–v4.4): all complete — see `.planning/milestones/` for per-milestone detail.

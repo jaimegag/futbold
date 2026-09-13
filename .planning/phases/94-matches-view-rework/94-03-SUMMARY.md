@@ -293,3 +293,16 @@ session, then torn down:**
 4. If the browser pass finds a genuine defect (not a tooling limitation), treat it as a Rule 1
    bug against `MatchesPage.tsx`/`multi-select-dropdown.tsx` and fix before marking UX-15
    complete — do not paper over a real truncation failure with this deferred-check framing.
+
+## Self-Check: PASSED
+
+- FOUND: frontend/src/features/match/MatchesPage.tsx
+- FOUND: frontend/src/features/match/MatchesPage.test.tsx
+- FOUND: .planning/phases/94-matches-view-rework/94-03-SUMMARY.md
+- FOUND commit 54248ad (feat(94-03): filtered-to-zero empty state that names the real fix)
+- FOUND commit 44037c6 (test(94-03): pin the filtered-to-zero empty-state branch and its boundaries)
+- FOUND commit c07fe64 (docs(94-03): SUMMARY — filtered-to-zero empty state shipped, D-03 browser proof deferred)
+
+---
+*Phase: 94-matches-view-rework*
+*Completed: 2026-09-13*

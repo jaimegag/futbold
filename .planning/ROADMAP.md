@@ -223,7 +223,7 @@ only). **The choice of approach is an open decision — see the milestone-level 
 
 **Wave 2** *(blocked on Wave 1 completion)*
 
-- [ ] 94-02-PLAN.md — Tournament filter axis: season-constrained options, selection pruning, and the shared dropdown-trigger truncation fix
+- [x] 94-02-PLAN.md — Tournament filter axis: season-constrained options, selection pruning, and the shared dropdown-trigger truncation fix
 
 **Wave 3** *(blocked on Wave 2 completion)*
 

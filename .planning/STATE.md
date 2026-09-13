@@ -5,17 +5,17 @@ milestone_name: Player-Facing Views, Stats Defaults & Matches Rework
 current_phase: 94
 current_phase_name: Matches View Rework
 status: executing
-stopped_at: Completed 94-01-PLAN.md
-last_updated: "2026-09-13T04:48:57.022Z"
+stopped_at: Completed 94-02-PLAN.md
+last_updated: "2026-09-13T05:00:38.863Z"
 last_activity: 2026-09-13
 last_activity_desc: Phase 94 execution started
-state_head: 9ee14af6b37e5f32ef047b0683e223c85da11bb0
+state_head: 0c3e39d5dd2fb1f287877e8130c97c9279654757
 progress:
   total_phases: 4
-  completed_phases: 0
+  completed_phases: 2
   total_plans: 11
-  completed_plans: 9
-  percent: 0
+  completed_plans: 10
+  percent: 50
 ---
 
 # Project State: Futbold
@@ -32,7 +32,7 @@ See: .planning/PROJECT.md (updated 2026-09-07 after v4.4 milestone close)
 ## Current Position
 
 Phase: 94 (Matches View Rework) — EXECUTING
-Plan: 2 of 3
+Plan: 3 of 3
 Status: Ready to execute
 all three PLAN.md files exist. Waves are strictly sequential (01 → 02 → 03) because every plan
 touches `MatchesPage.tsx`. No RESEARCH.md — research is disabled for this project.
@@ -198,8 +198,8 @@ promoted from PROJECT.md, and one Phase 80 residual. Same posture as v4.1 and v4
 
 ## Session Continuity
 
-Last session: 2026-09-13T04:48:56.989Z
-Stopped at: Completed 94-01-PLAN.md
+Last session: 2026-09-13T05:00:38.831Z
+Stopped at: Completed 94-02-PLAN.md
 Phase 94's three open `/matches` rework options are now RESOLVED — `94-CONTEXT.md` records 18
 decisions (D-01..D-18) across approach, scoping, back-nav and presentation. The chosen approach is
 a hybrid of SEED-002's options 1 and 2: a newest-season scoped default plus Season/Tournament
@@ -289,6 +289,7 @@ Resume file: None
 | Phase 93 P02 | ~35min | 3 tasks | 10 files |
 | Phase 93 P03 | ~30min | 3 tasks | 6 files |
 | Phase 94 P01 | ~40m | 2 tasks | 7 files |
+| Phase 94-matches-view-rework P02 | ~15 min | 2 tasks | 4 files |
 
 ## Decisions
 
@@ -377,6 +378,7 @@ Resume file: None
 - [Phase 93]: 93-02: four token GETs mirrored under /api/player/{token}/tournaments/{id} (detail/standings/bracket/matches), detail and standings/bracket deliberately unscoped (D-08), matches read returns the tournament's full fixture list (D-09); TournamentDetailPage rebuilt dual-auth with self-rendered chrome at every state, fixing a chrome regression Plan 01's route move left behind
 - [Phase 93]: [Phase 93]: 93-03: disableNavigation threaded as an explicit prop on MatchTable/CupBracketSection (never the write-capability hook), computed once at TournamentDetailPage as !isManager; whole-page cross-site vitest case un-stubs CupBracketSection to catch a missed thread between page and children
 - [Phase 94]: 94-01: Gated the Season filter row on sortedRealSeasons.length>0 (not raw seasonOptions.length) so a lone — No season option never renders an inert filter control (D-09/E1-empty).
+- [Phase 94-matches-view-rework]: Tournament filter axis added beside Season on /matches, ANDed together, options constrained to the season slice by construction (E3/empty), impossible selections pruned from the URL on season change (E3/partial). — Completes UX-15 success criterion 2 (find matches by season or tournament) inside /matches per D-15/D-16; also fixes the shared MultiSelectDropdown trigger truncation trap (min-w-0).
 
 ## Deferred Items — Acknowledged at Milestone Close
 

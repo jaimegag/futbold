@@ -613,3 +613,116 @@ describe('MatchesPage tournament axis rendering (Task 2, Phase 94 plan 02)', () 
     expect(seasonTrigger.tagName).toBe('BUTTON');
   });
 });
+
+describe('MatchesPage filtered-to-zero empty state (D-17, Phase 94 plan 03)', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    mockNavigate.mockClear();
+  });
+
+  it('with an active Season selection that matches zero rows, renders the empty-state heading and body and no MatchTable', async () => {
+    // No match resolves to a null season (hasNullSeason=false), so "— No season" is never a
+    // real offered option — but resolveSeasonSelection's Rule 3 treats NO_SEASON_VALUE as
+    // unconditionally "known" regardless of whether buildSeasonOptions ever offered it. A
+    // bookmarked ?season=__no_season__ therefore survives as an active selection that
+    // legitimately selects zero rows — the one reachable way to trigger isFilteredEmpty via
+    // the Season axis alone.
+    const tournaments: Tournament[] = [
+      makeTournament({ id: 1, name: 'Spring League', season: '2025' }),
+    ];
+    const matches: Match[] = [
+      makeMatch({ id: 101, tournamentId: 1, tournamentName: 'Spring League', opponent: 'A FC' }),
+    ];
+    mockGetAllTournaments.mockResolvedValue(tournaments);
+    mockGetAllMatches.mockResolvedValue(matches);
+
+    renderPage(`/matches?season=${NO_SEASON_VALUE}`);
+
+    await screen.findByText('No matches match these filters');
+    expect(
+      screen.getByText('Matches exist — try a different Season or Tournament, or clear a filter above to widen the view.')
+    ).toBeDefined();
+    expect(screen.queryByRole('table')).toBeNull();
+    expect(screen.queryByTestId('match-cards')).toBeNull();
+    // The empty state is not a dead end — the filter row (the only way out) stays rendered.
+    expect(screen.getByText('Season', { selector: 'label' })).toBeDefined();
+    expect(screen.getByText('Tournament', { selector: 'label' })).toBeDefined();
+  });
+
+  it('with an active Tournament selection that matches zero rows, the same branch fires', async () => {
+    // A Tournament selection cannot, by construction (D-16/E3-empty, Plan 94-02), survive
+    // pruning while independently selecting zero rows — tournamentOptionsForSeasons only ever
+    // offers tournaments that already have a match inside the current season scope, so any
+    // non-empty post-prune selection is tautologically non-empty when filtered. This bookmark
+    // carries BOTH an active Season (the same NO_SEASON_VALUE mechanism as the previous test)
+    // AND a Tournament id in the raw URL, proving isFilteredEmpty's "either axis active" OR
+    // condition is not accidentally gated on the Season axis only — the Tournament param does
+    // not need to survive pruning for the branch to still correctly fire.
+    const tournaments: Tournament[] = [
+      makeTournament({ id: 1, name: 'Spring League', season: '2025' }),
+    ];
+    const matches: Match[] = [
+      makeMatch({ id: 101, tournamentId: 1, tournamentName: 'Spring League', opponent: 'A FC' }),
+    ];
+    mockGetAllTournaments.mockResolvedValue(tournaments);
+    mockGetAllMatches.mockResolvedValue(matches);
+
+    renderPage(`/matches?season=${NO_SEASON_VALUE}&tournament=1`);
+
+    await screen.findByText('No matches match these filters');
+    expect(
+      screen.getByText('Matches exist — try a different Season or Tournament, or clear a filter above to widen the view.')
+    ).toBeDefined();
+    expect(screen.queryByRole('table')).toBeNull();
+    expect(screen.queryByTestId('match-cards')).toBeNull();
+  });
+
+  it('with no active filter and zero matches in total, shows MatchTable\'s own create-one-to-get-started message, not the new block', async () => {
+    mockGetAllTournaments.mockResolvedValue([]);
+    mockGetAllMatches.mockResolvedValue([]);
+
+    renderPage('/matches');
+
+    // The desktop table and the mobile card stack both render simultaneously in jsdom (no
+    // real layout engine, no responsive hiding), so this message legitimately appears twice.
+    await waitFor(() => {
+      expect(screen.getAllByText('No matches yet. Create one to get started.').length).toBeGreaterThan(0);
+    });
+    expect(screen.queryByText('No matches match these filters')).toBeNull();
+  });
+
+  it('with filtersAvailable false (tournaments query fails), the branch does not fire and the unscoped list renders', async () => {
+    mockGetAllTournaments.mockRejectedValue(new Error('tournaments unavailable'));
+    const matches: Match[] = [
+      makeMatch({ id: 101, tournamentId: 1, tournamentName: 'Spring League', opponent: 'A FC' }),
+      makeMatch({ id: 102, tournamentId: 2, tournamentName: 'Winter Cup', opponent: 'B FC' }),
+    ];
+    mockGetAllMatches.mockResolvedValue(matches);
+
+    renderPage('/matches');
+
+    const table = await screen.findByRole('table');
+    await within(table).findByText('A FC');
+    expect(within(table).getByText('B FC')).toBeDefined();
+    expect(screen.queryByText('No matches match these filters')).toBeNull();
+    // No season data available to build a filter from — the row must not render at all.
+    expect(screen.queryByText('Season', { selector: 'label' })).toBeNull();
+  });
+
+  it('in the filtered-to-zero state, the subtitle still renders and reads a zero count', async () => {
+    const tournaments: Tournament[] = [
+      makeTournament({ id: 1, name: 'Spring League', season: '2025' }),
+    ];
+    const matches: Match[] = [
+      makeMatch({ id: 101, tournamentId: 1, tournamentName: 'Spring League', opponent: 'A FC' }),
+    ];
+    mockGetAllTournaments.mockResolvedValue(tournaments);
+    mockGetAllMatches.mockResolvedValue(matches);
+
+    renderPage(`/matches?season=${NO_SEASON_VALUE}`);
+
+    await screen.findByText('No matches match these filters');
+    // D-18: the subtitle never lies about what's on screen — 0 matches, not omitted.
+    expect(screen.getByText('0 matches')).toBeDefined();
+  });
+});

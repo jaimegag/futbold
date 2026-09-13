@@ -85,7 +85,10 @@ const STATUS_PILL_LABEL: Record<'SCHEDULED' | 'COMPLETED' | 'CANCELLED', string>
 // Standard) and rejects absolute URLs. Anything else falls back to /matches,
 // matching today's hardcoded behavior. The label is derived from the RESOLVED DESTINATION
 // (not from the mere presence of state) so the /matches adjacency case still reads "Matches"
-// per this plan's D-04 resolution.
+// per this plan's D-04 resolution. 94-01 D-12: the label compares only the PATHNAME portion of
+// `from` (query stripped) so a season-scoped /matches?season=… still reads "Matches" instead of
+// regressing to "Back" the moment a filter is applied; the in-app-path validation above still
+// runs against the full `from` string and the resolved `to` value stays the full string too.
 // eslint-disable-next-line react-refresh/only-export-components
 export function resolveBackTarget(state: unknown): { to: string; label: string } {
   const from =
@@ -107,7 +110,8 @@ export function resolveBackTarget(state: unknown): { to: string; label: string }
     return { to: '/matches', label: 'Matches' };
   }
 
-  return { to: from, label: from === '/matches' ? 'Matches' : 'Back' };
+  const [fromPath] = from.split('?');
+  return { to: from, label: fromPath === '/matches' ? 'Matches' : 'Back' };
 }
 
 export function MatchDetailPage() {

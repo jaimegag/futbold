@@ -1,22 +1,46 @@
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
+import { useSearchParams } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
+import { Label } from '@/components/ui/label';
+import { MultiSelectDropdown } from '@/components/ui/multi-select-dropdown';
 import { PageShell } from '@/components/layout/PageShell';
 import { MatchTable } from './MatchTable';
 import { MatchForm } from './MatchForm';
 import { useDeleteMatch } from './useMatchMutations';
 import { matchesApi } from '@/api/matches';
+import { tournamentsApi } from '@/api/tournaments';
 import { useCanWrite } from '@/hooks/useCanWrite';
 import { queryKeys } from '@/lib/queryKeys';
 import type { Match } from '@/types/match';
+import {
+  SEASON_PARAM,
+  ALL_SEASONS_VALUE,
+  buildTournamentSeasonMap,
+  buildSeasonOptions,
+  resolveSeasonSelection,
+  filterMatches,
+} from './matchesFilter';
 
 export function MatchesPage() {
   const canWrite = useCanWrite();
   const [formOpen, setFormOpen] = useState(false);
+  const [searchParams, setSearchParams] = useSearchParams();
 
   const { data: matches = [], isLoading, error } = useQuery({
     queryKey: queryKeys.matches.all,
     queryFn: matchesApi.getAll,
+  });
+
+  // D-06: second query for the client-side season join. Its failure must NOT reach the
+  // matches-query error branch below (UI-SPEC §4) — it only disables the filter row.
+  const {
+    data: tournaments = [],
+    isLoading: tournamentsLoading,
+    isError: tournamentsError,
+  } = useQuery({
+    queryKey: queryKeys.tournaments.all,
+    queryFn: tournamentsApi.getAll,
   });
 
   const deleteMatch = useDeleteMatch();
@@ -49,10 +73,47 @@ export function MatchesPage() {
     );
   }
 
+  // D-10: no useState mirror of the selection — everything below is derived from the URL
+  // and the loaded data on every render, so arriving on bare /matches never rewrites the URL.
+  const seasonById = buildTournamentSeasonMap(tournaments);
+  const { sortedRealSeasons, options: seasonOptions } = buildSeasonOptions(matches, seasonById);
+  const rawSeasonParams = searchParams.getAll(SEASON_PARAM);
+  const selectedSeasons = resolveSeasonSelection({
+    rawSeasonParams,
+    sortedRealSeasons,
+    matches,
+    seasonById,
+  });
+  const filteredMatches = filterMatches({
+    matches,
+    seasonById,
+    selectedSeasons,
+    selectedTournamentIds: [],
+  });
+
+  // Gated on real seasons, not raw option count: a lone "— No season" option (every
+  // tournament carries a null season) offers nothing meaningful to choose between — D-09/
+  // E1-empty says the row must not render at all in that case, not render with one inert entry.
+  const filtersAvailable = !tournamentsError && !tournamentsLoading && sortedRealSeasons.length > 0;
+
+  const handleSeasonChange = (nextSelection: string[]) => {
+    const nextParams = new URLSearchParams(searchParams);
+    nextParams.delete(SEASON_PARAM);
+    if (nextSelection.length === 0) {
+      // D-02/D-13: Clear means the explicit everything state, distinguishable from bare /matches.
+      nextParams.append(SEASON_PARAM, ALL_SEASONS_VALUE);
+    } else {
+      for (const value of nextSelection) {
+        nextParams.append(SEASON_PARAM, value);
+      }
+    }
+    setSearchParams(nextParams, { replace: true });
+  };
+
   return (
     <PageShell
       title="Matches"
-      subtitle={`${matches.length} match${matches.length !== 1 ? 'es' : ''}`}
+      subtitle={`${filteredMatches.length} match${filteredMatches.length !== 1 ? 'es' : ''}`}
       maxWidth="max-w-6xl"
       actions={
         canWrite && (
@@ -62,8 +123,23 @@ export function MatchesPage() {
         )
       }
     >
+      {filtersAvailable && (
+        <div className="mb-4 flex flex-col gap-3 md:flex-row md:items-end md:gap-4">
+          <div className="w-full md:w-48">
+            <Label className="text-xs mb-1 block">Season</Label>
+            <MultiSelectDropdown
+              options={seasonOptions}
+              selected={selectedSeasons}
+              onChange={handleSeasonChange}
+              placeholder="All seasons"
+              triggerClassName="w-full"
+            />
+          </div>
+        </div>
+      )}
+
       <MatchTable
-        matches={matches}
+        matches={filteredMatches}
         canWrite={canWrite}
         onDelete={handleDelete}
       />

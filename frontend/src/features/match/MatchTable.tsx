@@ -171,7 +171,7 @@ export function MatchTable({ matches, canWrite, onDelete, hideTournamentColumn, 
         columnCount={columns.length}
         emptyMessage="No matches yet. Create one to get started."
         rowClassName={(row) => `${resultClass(row.original, disableNavigation) || 'bg-white'} [&_td]:py-3`}
-        onRowClick={disableNavigation ? undefined : (row) => navigate(`/matches/${row.original.id}`, { state: { from: location.pathname } })}
+        onRowClick={disableNavigation ? undefined : (row) => navigate(`/matches/${row.original.id}`, { state: { from: location.pathname + location.search } })}
       />
 
       {/*
@@ -195,7 +195,7 @@ export function MatchTable({ matches, canWrite, onDelete, hideTournamentColumn, 
                 className={['bg-white rounded-md border p-3', disableNavigation ? '' : 'cursor-pointer'].filter(Boolean).join(' ')}
                 {...(disableNavigation
                   ? {}
-                  : { onClick: () => navigate(`/matches/${match.id}`, { state: { from: location.pathname } }) })}
+                  : { onClick: () => navigate(`/matches/${match.id}`, { state: { from: location.pathname + location.search } }) })}
               >
                 <div className="flex items-center gap-2.5">
                   <div className="flex-1 min-w-0">

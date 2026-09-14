@@ -495,3 +495,57 @@ describe('PlayerTradingCard', () => {
     });
   });
 });
+
+// ---------------------------------------------------------------------------
+// G-94-4 gap closure: the accessible name of the compact Season/Tournament
+// selectors must carry both the field identity and the selected value. This
+// is the ONLY one of the four affected surfaces a token user can reach
+// (/players/:id sits outside ProtectedRoute — App.tsx:43).
+// ---------------------------------------------------------------------------
+describe('PlayerTradingCard filter trigger accessible name (Phase 94 gap closure, G-94-4)', () => {
+  beforeEach(() => {
+    // jsdom does not implement these — Radix Select's pointer-based open/scroll
+    // handling needs them stubbed so fireEvent can open the listbox in tests.
+    Element.prototype.hasPointerCapture = vi.fn();
+    Element.prototype.releasePointerCapture = vi.fn();
+    Element.prototype.scrollIntoView = vi.fn();
+  });
+
+  async function switchToTab(label: string) {
+    const tabTrigger = await screen.findByRole('combobox');
+    fireEvent.pointerDown(tabTrigger, { button: 0, ctrlKey: false });
+    fireEvent.click(tabTrigger);
+    await waitFor(() => {
+      expect(screen.getByRole('option', { name: label })).toBeDefined();
+    });
+    fireEvent.click(screen.getByRole('option', { name: label }));
+  }
+
+  it('composes "Season <value>" as the accessible name in uncontrolled by-season mode', async () => {
+    mockStatsApi.getSeasons.mockResolvedValue(['2025', '2024']);
+    mockTournamentsApi.getAll.mockResolvedValue([]);
+    mockPlayerViewApi.getManagerStats.mockResolvedValue(makeStats(0));
+
+    renderCard();
+    await switchToTab('By Season');
+
+    // Bound to the exact element — the season selector seeds its default selection to the
+    // newest season on mount.
+    const trigger = await screen.findByRole('button', { name: /^Season\s/ });
+    expect(trigger.textContent).toContain('2025');
+  });
+
+  it('composes "Tournament <value>" as the accessible name in uncontrolled by-tournament mode', async () => {
+    mockStatsApi.getSeasons.mockResolvedValue([]);
+    mockTournamentsApi.getAll.mockResolvedValue([
+      { id: 1, name: 'Spring League', format: 'LEAGUE', season: '2025', startDate: null, endDate: null, gameDuration: 90, squadSize: null, isActive: false },
+    ]);
+    mockPlayerViewApi.getManagerStats.mockResolvedValue(makeStats(0));
+
+    renderCard();
+    await switchToTab('By Tournament');
+
+    const trigger = await screen.findByRole('button', { name: /^Tournament\s/ });
+    expect(trigger.textContent).toContain('Spring League');
+  });
+});

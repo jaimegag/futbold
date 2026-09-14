@@ -1,7 +1,21 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, fireEvent } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { CardsPage } from './CardsPage';
 import type { Player } from '@/types/player';
+import type { Tournament } from '@/types/tournament';
+
+function makeTournament(overrides: Partial<Tournament> & { id: number; name: string }): Tournament {
+  return {
+    format: 'LEAGUE',
+    season: '2025',
+    startDate: null,
+    endDate: null,
+    gameDuration: 90,
+    squadSize: null,
+    isActive: false,
+    ...overrides,
+  };
+}
 
 // Mock PlayerTradingCard to avoid cascading query setup — we only test CardsPage behaviour
 vi.mock('@/features/player-detail/PlayerTradingCard', () => ({
@@ -91,5 +105,54 @@ describe('CardsPage', () => {
     );
 
     expect(screen.getByText('Loading cards...')).toBeDefined();
+  });
+});
+
+describe('CardsPage filter trigger accessible name (Phase 94 gap closure, G-94-4)', () => {
+  it('composes "Season <value>" as the By Season trigger\'s accessible name', async () => {
+    const players: Player[] = [makePlayer({ id: 1, jerseyNumber: 7 })];
+    // staleTime: Infinity — no api mocks exist in this file (unlike MatchesPage.test.tsx),
+    // and an `await find*` query gives an unmocked background refetch time to fail and flip
+    // the page into its error branch. Infinity keeps the seeded cache authoritative.
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false, staleTime: Infinity } } });
+    client.setQueryData(['players'], players);
+    client.setQueryData(['stats-seasons'], ['2025', '2024']);
+    client.setQueryData(['tournaments'], []);
+
+    render(
+      <QueryClientProvider client={client}>
+        <CardsPage />
+      </QueryClientProvider>,
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: 'By Season' }));
+
+    // Bound to the exact element (not "a button with this name exists somewhere") — the
+    // season selector seeds its default selection to the newest season on mount.
+    const trigger = await screen.findByRole('button', { name: /^Season\s/ });
+    expect(trigger.textContent).toContain('2025');
+  });
+
+  it('composes "Tournament <value>" as the By Tournament trigger\'s accessible name', async () => {
+    const players: Player[] = [makePlayer({ id: 1, jerseyNumber: 7 })];
+    const tournaments: Tournament[] = [makeTournament({ id: 1, name: 'Spring League' })];
+    // staleTime: Infinity — no api mocks exist in this file (unlike MatchesPage.test.tsx),
+    // and an `await find*` query gives an unmocked background refetch time to fail and flip
+    // the page into its error branch. Infinity keeps the seeded cache authoritative.
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false, staleTime: Infinity } } });
+    client.setQueryData(['players'], players);
+    client.setQueryData(['stats-seasons'], []);
+    client.setQueryData(['tournaments'], tournaments);
+
+    render(
+      <QueryClientProvider client={client}>
+        <CardsPage />
+      </QueryClientProvider>,
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: 'By Tournament' }));
+
+    const trigger = await screen.findByRole('button', { name: /^Tournament\s/ });
+    expect(trigger.textContent).toContain('Spring League');
   });
 });

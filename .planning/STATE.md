@@ -5,11 +5,11 @@ milestone_name: Player-Facing Views, Stats Defaults & Matches Rework
 current_phase: 95
 current_phase_name: Failsafe Corpus Paydown
 status: discussing
-stopped_at: Phase 94 complete (UAT 6/6, verification passed 22/22, threats_open 0); Phase 95 not yet discussed (no 95-CONTEXT.md, no phase directory) — next is /gsd-discuss-phase 95, NOT /gsd-plan-phase
-last_updated: "2026-09-14T04:07:46.094Z"
+stopped_at: Phase 95 context gathered (95-CONTEXT.md written); next is /gsd-plan-phase 95
+last_updated: "2026-09-14T13:45:19.365Z"
 last_activity: 2026-09-14
-last_activity_desc: Phase 94 complete, transitioned to Phase 95
-state_head: a0e33ad2a26af6fa3632e4e839ab860d0db485e6
+last_activity_desc: Phase 95 context gathered — corpus paydown decisions locked
+state_head: 10c8d138bf0b995040c52f3df2eeb9e83c155972
 progress:
   total_phases: 4
   completed_phases: 3
@@ -235,8 +235,8 @@ promoted from PROJECT.md, and one Phase 80 residual. Same posture as v4.1 and v4
 
 ## Session Continuity
 
-Last session: 2026-09-13T05:21:57.659Z
-Stopped at: Phase 94 complete, ready to plan Phase 95
+Last session: 2026-09-14T13:45:18.862Z
+Stopped at: Phase 95 context gathered (95-CONTEXT.md written); next is /gsd-plan-phase 95
 All three of Phase 94's plans (94-01, 94-02, 94-03) are executed and committed — the
 season-scoped default, the Season+Tournament filter axes, and the D-17 filtered-to-zero
 empty state are all shipped, tested, and green on the mandatory frontend gate. What
@@ -246,7 +246,7 @@ round-trip) against a staged `futbold_demo` — this executor's context had no
 follow-up session. See `94-03-SUMMARY.md` § "Next Phase Readiness" for the exact resume
 steps, login, and teardown command. UX-15 stays NOT complete in REQUIREMENTS.md and Phase
 94 stays NOT complete in ROADMAP.md until that proof runs.
-Resume file: None
+Resume file: .planning/phases/95-failsafe-corpus-paydown/95-CONTEXT.md
 
 ## Operator Next Steps
 

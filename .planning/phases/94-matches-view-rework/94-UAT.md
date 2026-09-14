@@ -1,14 +1,20 @@
 ---
-status: complete
+status: testing
 phase: 94-matches-view-rework
 source: [94-VERIFICATION.md]
 started: 2026-09-13T13:10:00Z
-updated: 2026-09-13T23:59:00Z
+updated: 2026-09-14T03:40:00Z
 ---
 
 ## Current Test
 
-[testing complete]
+number: 5
+name: Computed accessible name for the filter triggers carries both field identity and value, in a real browser (G-94-4)
+expected: |
+  Chrome DevTools -> Elements -> select the `/matches` Season filter `button` -> Accessibility pane
+  -> Computed Properties -> Name reads "Season 2025-26", not "Season". Repeat for the `/matches`
+  Tournament trigger and for the PlayerTradingCard "By Season" trigger. Three reads, ~30 seconds.
+awaiting: user response
 
 ## Tests
 
@@ -45,6 +51,13 @@ expected: Decide whether announcing only the field identity ("Season", "Tourname
 result: issue
 reported: "there is a reader/viewer user, don't forget / we need to fix this / [scope decision] All four surfaces"
 severity: major
+superseded_by: 6
+
+NOTE (2026-09-14): this entry is the HISTORICAL record of the decision that opened G-94-4. The
+`aria-labelledby` trade-off it describes no longer ships — plan 94-04 replaced it with a
+name-from-content `fieldLabel` shape. The forward-looking question ("is the announcement now
+sufficient?") is re-asked as test 6 below, and depends on test 5 establishing what is actually
+announced. Do not re-answer this entry; answer 5 then 6.
 
 Why human: this is a disclosed, deliberate trade-off from commit `bd35f1b`, not a defect. Before
 the fix the triggers had no caption association at all; now `aria-labelledby` names each one after
@@ -99,12 +112,24 @@ read is the one property in G-94-4 that structural DOM inspection cannot stand i
 remains genuinely unobserved after this session — recorded as pending, not as a pass, per this
 plan's explicit prohibition against inferring a name string.
 
+### 6. Post-fix disclosure adequacy — is the shipped announcement sufficient for a real reader/viewer user? (re-asks test 4 after 94-04)
+expected: With test 5's observed names in hand, decide whether hearing "<field identity> <value>"
+on focus (e.g. "Season 2025-26") is sufficient disclosure for this app's reader/viewer user, or
+whether a further follow-up is warranted (e.g. an `aria-live` region announcing the change after a
+selection, which 94-04 did NOT ship).
+result: pending
+
+Why human: this is a product/UX judgment about a real person's experience, not a mechanical check.
+Automated tooling can establish what name IS computed; it cannot weigh whether that is enough. It
+is deliberately sequenced after test 5 — answering it before the name is confirmed would be
+answering about an assumed announcement rather than the real one.
+
 ## Summary
 
-total: 5
+total: 6
 passed: 3
 issues: 1
-pending: 1
+pending: 2
 skipped: 0
 blocked: 0
 

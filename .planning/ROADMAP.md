@@ -94,7 +94,7 @@ below were derived from this milestone's 9 requirements and the operator's scopi
 
 - [x] **Phase 92: Stats Page Defaults & Mobile Readability** - Drive the Stats page's default tournament and season off a manager-flagged active tournament and a diagnosed season-list defect, and fix the mobile match-breakdown overlay's overflow (completed 2026-09-10)
 - [x] **Phase 93: Player-Facing Tournament Access** - Let a token-holding player browse tournaments read-only — list, detail, standings, matches, bracket — with no path to match detail (completed 2026-09-12)
-- [ ] **Phase 94: Matches View Rework** - Keep the global `/matches` view usable as seasons and tournaments accumulate
+- [x] **Phase 94: Matches View Rework** - Keep the global `/matches` view usable as seasons and tournaments accumulate (completed 2026-09-14)
 - [ ] **Phase 95: Failsafe Corpus Paydown** - Shrink `failsafe-binding.test.sh`'s corpus machinery without weakening any verdict it reaches
 
 ## Phase Details
@@ -231,8 +231,8 @@ only). **The choice of approach is an open decision — see the milestone-level 
 
 **Gap closure — G-94-4** *(UAT test 4; run with `/gsd-execute-phase 94 --gaps-only`. Wave numbers below are scoped to this run, matching each plan's own frontmatter.)*
 
-- [ ] 94-04-PLAN.md — wave 1 — Compose the field identity into every `MultiSelectDropdown` trigger's accessible name across all four surfaces, so the selected value is announced again
-- [ ] 94-05-PLAN.md — wave 2 *(blocked on 94-04)* — Live-browser proof of the computed accessible name, plus the two named review residuals (IN-01, IN-03)
+- [x] 94-04-PLAN.md — wave 1 — Compose the field identity into every `MultiSelectDropdown` trigger's accessible name across all four surfaces, so the selected value is announced again
+- [x] 94-05-PLAN.md — wave 2 *(blocked on 94-04)* — Live-browser proof of the computed accessible name, plus the two named review residuals (IN-01, IN-03)
 
 **UI hint**: yes
 
@@ -263,7 +263,7 @@ drivers) is smaller, while every verdict the guard reaches today is unchanged.
 |-------|----------------|--------|-----------|
 | 92 — Stats Page Defaults & Mobile Readability | 4/4 | Complete    | 2026-09-10 |
 | 93 — Player-Facing Tournament Access | 4/4 | Complete    | 2026-09-12 |
-| 94 — Matches View Rework | 3/3 | In Progress|  |
+| 94 — Matches View Rework | 5/5 | Complete    | 2026-09-14 |
 | 95 — Failsafe Corpus Paydown | 0/TBD | Not started | - |
 
 Phases 1–91 (v0.1–v4.4): all complete — see `.planning/milestones/` for per-milestone detail.

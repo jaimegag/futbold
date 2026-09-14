@@ -30,7 +30,7 @@ VIEW-06, TEST-19).
 
 ### Matches View
 
-- [ ] **UX-15**: The global `/matches` view remains usable as seasons and tournaments accumulate, rather than presenting every match ever recorded as one flat list
+- [x] **UX-15**: The global `/matches` view remains usable as seasons and tournaments accumulate, rather than presenting every match ever recorded as one flat list
 
 ### Test Suite
 
@@ -85,7 +85,7 @@ Which phases cover which requirements. Updated during roadmap creation.
 | VIEW-07 | Phase 93 | Complete |
 | VIEW-08 | Phase 93 | Complete |
 | VIEW-09 | Phase 93 | Complete |
-| UX-15 | Phase 94 | Pending |
+| UX-15 | Phase 94 | Complete |
 | TEST-20 | Phase 95 | Pending |
 
 **Coverage:**

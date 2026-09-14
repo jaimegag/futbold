@@ -2,20 +2,20 @@
 gsd_state_version: "1.0"
 milestone: v5.0
 milestone_name: Player-Facing Views, Stats Defaults & Matches Rework
-current_phase: 94
-current_phase_name: Matches View Rework
-status: verifying
-stopped_at: Phase 94 gap closure (94-04, 94-05) executed, reviewed and re-verified 21/22 with no failed truths. Blocked on two human UAT items: read the composed accessible name in Chrome DevTools, then judge disclosure adequacy. Run /gsd-verify-work 94
-last_updated: "2026-09-14T03:45:00.000Z"
-last_activity: 2026-09-13
-last_activity_desc: Phase 94 gap closure executed + verified 21/22; 2 UAT items open
-state_head: 0f5d6d046af115c50ed946fa34cfc401d7345042
+current_phase: 95
+current_phase_name: Failsafe Corpus Paydown
+status: discussing
+stopped_at: Phase 94 complete (UAT 6/6, verification passed 22/22, threats_open 0); Phase 95 not yet discussed (no 95-CONTEXT.md, no phase directory) — next is /gsd-discuss-phase 95, NOT /gsd-plan-phase
+last_updated: "2026-09-14T04:07:46.094Z"
+last_activity: 2026-09-14
+last_activity_desc: Phase 94 complete, transitioned to Phase 95
+state_head: a0e33ad2a26af6fa3632e4e839ab860d0db485e6
 progress:
   total_phases: 4
-  completed_phases: 2
+  completed_phases: 3
   total_plans: 13
-  completed_plans: 11
-  percent: 50
+  completed_plans: 13
+  percent: 75
 ---
 
 # Project State: Futbold
@@ -31,9 +31,9 @@ See: .planning/PROJECT.md (updated 2026-09-07 after v4.4 milestone close)
 
 ## Current Position
 
-Phase: 94 (Matches View Rework) — GAP CLOSURE DONE, AWAITING HUMAN UAT
-Plan: 5 of 5 executed (94-01/02/03 original; 94-04/94-05 gap closure for G-94-4)
-Status: `94-VERIFICATION.md` re-verified at **21/22 must-haves, zero failed truths**. The three
+Phase: 95 — Failsafe Corpus Paydown
+Plan: Not started
+Status: Ready to plan
 truths the earlier pass had left unverified (long-text season truncation, mobile card truncation at
 390px, sub-`md` filter stacking) are now VERIFIED — `94-UAT.md` recorded live-browser passes for all
 three under Chrome device emulation, superseding the older report.
@@ -46,6 +46,7 @@ label silently overrides name-from-content). Frontend gate independently confirm
 clean, 42 files / 437 tests, build ok.
 
 **Two human items remain before this phase can close** (`94-UAT.md` tests 5 and 6, `/gsd-verify-work 94`):
+
 1. Read the composed accessible name out of Chrome DevTools -> Accessibility -> Computed Properties
    -> Name for three triggers (~30s). Automated tooling could not do this:
    `window.getComputedAccessibleNode` is not shipped in Chrome 152 and the DevTools Accessibility
@@ -68,13 +69,14 @@ browser-capable session per 92-04-SUMMARY.md, so UX-14 is still NOT marked compl
 REQUIREMENTS.md pending that proof.
 
 Known reds, out of Phase 94's scope:
+
 - `scripts/__tests__/doc-links.test.sh` fails at HEAD in a clean worktree (5 passed, 1 failed) on a
   dead citation of `.planning/research/SUMMARY.md` from this file. Gates `test-scripts`, which gates
   `deploy` in both CI workflows.
 - The plain parallel `npm run test` intermittently reports ~4 spurious file failures on this box
   (42/42 green under `--no-file-parallelism`). CI runs the parallel form and gates both deploys on it.
 
-Last activity: 2026-09-13 — Phase 94 gap closure executed, reviewed and verified; 2 UAT items open
+Last activity: 2026-09-14 — Phase 94 complete, transitioned to Phase 95
 
 ## v5.0 Roadmap Structure
 
@@ -234,7 +236,7 @@ promoted from PROJECT.md, and one Phase 80 residual. Same posture as v4.1 and v4
 ## Session Continuity
 
 Last session: 2026-09-13T05:21:57.659Z
-Stopped at: Phase 94 all 3 plans executed and committed; UX-15 D-03 live-browser proof outstanding (no Chrome tool access) — staged futbold_demo/backend/frontend left running for follow-up, see 94-03-SUMMARY.md
+Stopped at: Phase 94 complete, ready to plan Phase 95
 All three of Phase 94's plans (94-01, 94-02, 94-03) are executed and committed — the
 season-scoped default, the Season+Tournament filter axes, and the D-17 filtered-to-zero
 empty state are all shipped, tested, and green on the mandatory frontend gate. What

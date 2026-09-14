@@ -253,6 +253,11 @@ None - no external service configuration required.
 - G-94-4 is closed in source and in the unit suite. Plan 94-05 (the browser-level D-03 proof and the two filed IN-01/IN-03 todos) is the next step in this gap-closure sequence and is unblocked by this plan.
 - Requirement UX-15 remains gated on 94-05's browser-level confirmation before the phase itself is marked complete — this SUMMARY does not flip that checkbox (by design; the orchestrator owns ROADMAP.md/REQUIREMENTS.md/STATE.md writes).
 
+## Self-Check: PASSED
+
+- All 8 source/test files listed in `key-files.modified` verified present on disk.
+- All 5 commits (`ca0e330`, `284e36d`, `52ac405`, `b29d9c7`, and this SUMMARY's own commit `8bc5e20`) verified present in `git log --oneline --all`.
+
 ---
 *Phase: 94-matches-view-rework*
 *Completed: 2026-09-14*

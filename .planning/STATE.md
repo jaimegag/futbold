@@ -4,12 +4,12 @@ milestone: v5.0
 milestone_name: Player-Facing Views, Stats Defaults & Matches Rework
 current_phase: 94
 current_phase_name: Matches View Rework
-status: planning
+status: executing
 stopped_at: Phase 94 UAT complete (3 passed, 1 issue); gap-closure plans 94-04/94-05 written and checker-verified for G-94-4 (dropdown accessible name). Ready to run /gsd-execute-phase 94 --gaps-only
-last_updated: "2026-09-13T19:45:00.000Z"
+last_updated: "2026-09-14T02:34:55.491Z"
 last_activity: 2026-09-13
-last_activity_desc: Phase 94 gap-closure planned (94-04, 94-05) for G-94-4
-state_head: 0a88c9a3e219743164d3a9b0f71c2d3398db8aeb
+last_activity_desc: Phase 94 gap closure executing (94-04, 94-05) for G-94-4
+state_head: 0f5d6d046af115c50ed946fa34cfc401d7345042
 progress:
   total_phases: 4
   completed_phases: 2
@@ -31,8 +31,8 @@ See: .planning/PROJECT.md (updated 2026-09-07 after v4.4 milestone close)
 
 ## Current Position
 
-Phase: 94 (Matches View Rework) — EXECUTED + UAT DONE, GAP CLOSURE PLANNED
-Plan: 5 total — 94-01/02/03 executed and committed; 94-04/94-05 planned, not yet executed
+Phase: 94 (Matches View Rework) — GAP CLOSURE EXECUTING
+Plan: 5 total — 94-01/02/03 executed and committed; 94-04/94-05 (gap_closure) running now
 Status: UX-15's code and tests shipped green and the D-03 live-browser proof IS now done —
 UAT (`94-UAT.md`, 2026-09-13) ran all three deferred browser checks under Chrome device
 emulation and all three PASSED: long free-text season truncation, mobile card truncation of a
@@ -61,7 +61,7 @@ Known red, out of Phase 94's scope: `scripts/__tests__/doc-links.test.sh` fails 
 worktree (5 passed, 1 failed) on a dead citation of `.planning/research/SUMMARY.md` from this file.
 That suite gates `test-scripts`, which gates `deploy` in both CI workflows.
 
-Last activity: 2026-09-13 — Phase 94 gap closure planned (94-04, 94-05) for G-94-4
+Last activity: 2026-09-13 — Phase 94 gap closure executing (94-04, 94-05) for G-94-4
 
 ## v5.0 Roadmap Structure
 

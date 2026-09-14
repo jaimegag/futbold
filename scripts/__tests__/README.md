@@ -329,8 +329,11 @@ above runs entirely under its own `mktemp` directory and touches nothing in
 `backend/src/test`, preserving that constraint.
 
 **When a new way to silently un-gate the ITs is discovered, add it to `BYPASS_CORPUS`
-as one array entry plus one `apply_bypass_mutation()` branch and confirm it reds —
-never add a pattern, and never open another verification round.** Each of the three
+as one delimited-record array entry — a generic op (`after-line`/`before-line`/
+`replace-in-line`/`delete-line`) if it fits an existing multi-user op, a new named
+branch under `apply_corpus_mutation()`'s `bespoke` case only if it genuinely cannot
+(95-02, D-04: no single-user op) — and confirm it reds. Never add a pattern, and
+never open another verification round.** Each of the three
 prior rounds (84-02, 84-05..08, and the review that produced 84-11) closed the ONE
 reproduced spelling and left an adjacent one open for the next round to find; 84-11
 is what changes that economics. `BYPASS_CORPUS` (one id per distinct rule signature,

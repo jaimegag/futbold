@@ -41,13 +41,21 @@ gate*. That is not a threat model for this project — it treats the repo owner 
    file guards and justify its extension against that subject's size. **No number** — a figure set
    today would be reverse-engineered exactly like the retired ceiling, exempting on day one the file
    most needing discipline: any ratio loose enough for `confirm-target.test.sh` reds
-   `failsafe-binding.test.sh` immediately. **`failsafe-binding.test.sh` is named here as the one
-   plainly disproportionate suite** (re-derive with `wc -l`, don't trust a figure: 2,134 lines
-   guarding one `pom.xml` + two CI workflow files) — roughly half is a test *of* the guard (mutation
-   appliers, fixture helpers, corpus drivers) rather than the verdict logic that decides pass/fail
-   (`pom_binding_offenders`, `workflow_gate_offenders`, `ledger_offenders`). Not under a threshold
-   this phase — those functions ARE the guard; trimming them to satisfy a metric is the failure this
-   milestone avoids. Paydown direction: the corpus machinery, not the verdict functions.
+   `failsafe-binding.test.sh` immediately. **`failsafe-binding.test.sh` was the one plainly
+   disproportionate suite; the named paydown was executed in Phase 95** (re-derive with `wc -l`,
+   don't trust a figure: **2,051 lines** guarding one `pom.xml` + two CI workflow files, 596 lines
+   combined — down from 2,136 pre-phase). The corpus machinery (mutation appliers, fixture helpers,
+   corpus drivers) collapsed onto a delimited-record table consumed by four generic ops
+   (`after-line`/`before-line`/`replace-in-line`/`delete-line`) plus one dispatcher
+   (`apply_corpus_mutation`) routing exactly ten genuinely structural ids to named branches — the
+   ~40 near-identical hand-written branches this replaced are gone, and the two former appliers
+   (`apply_bypass_mutation`/`apply_healthy_mutation`) no longer exist. The verdict logic that
+   decides pass/fail (`pom_binding_offenders`, `workflow_gate_offenders`, `ledger_offenders`) is
+   untouched — byte-identical to pre-phase, proven by a before/after offender-and-fixture capture
+   over all 42 corpus ids. Re-derive don't trust a figure remains the rule for any future check on
+   this file; **no ratio or threshold is installed here** — a number set today would be
+   reverse-engineered exactly like the retired ceiling. Paydown direction stays the corpus
+   machinery, never the verdict functions, should this suite ever grow disproportionate again.
 4. **Threat registers scale to the app.** 110 STRIDE entries for a youth-soccer roster app is theatre.
    Where a phase takes no untrusted external input, a short register of realistic failure modes is
    sufficient — say so explicitly rather than enumerating for completeness.

@@ -915,7 +915,7 @@ ledger_offenders() {
 }
 
 # ── 84-11 corpus fixture helpers ──────────────────────────────────────────────────────────────
-# Generic, dependency-free primitives used ONLY by apply_bypass_mutation()/apply_healthy_mutation()
+# Generic, dependency-free primitives used ONLY by apply_table_mutation()/apply_corpus_mutation()
 # below to derive synthetic fixtures from the LIVE pom/workflow files by textual mutation. These
 # never touch ${POM}, ${CI_CLOUDRUN}, or ${CI_RAILWAY} themselves — every call site below passes a
 # path under the corpus's own mktemp directory as both source (a fresh copy) and destination.
@@ -1073,142 +1073,6 @@ wf_step_bounds() {
   ' "${file}"
 }
 
-# apply_bypass_mutation <id> <src> <dst> — copies src (a fresh copy of the live pom or workflow
-# file) to dst, applying the ONE named textual mutation for id. Adding a new spelling means
-# adding one BYPASS_CORPUS array entry (below) and one branch here — no assertion count changes.
-#
-# Every mutation is the SMALLEST edit that produces its named spelling: a mutation that changes
-# more than the thing it is named for makes a red result ambiguous about which rule caught it.
-apply_bypass_mutation() {
-  local id="$1" src="$2" dst="$3"
-  case "${id}" in
-    pom-relocate-bare)
-      local fs_start fs_end fs_block without insert_text result
-      read -r fs_start fs_end < <(pom_failsafe_bounds "${src}")
-      fs_block="$(emit_range "${src}" "${fs_start}" "${fs_end}")"
-      without="$(emit_without_range "${src}" "${fs_start}" "${fs_end}")"
-      insert_text="$(printf '    <pluginManagement>\n      <plugins>\n%s\n      </plugins>\n    </pluginManagement>' "${fs_block}")"
-      result="$(insert_before_pattern "${without}" '</build>' "${insert_text}")"
-      printf '%s\n' "${result}" > "${dst}"
-      ;;
-    pom-second-declaration)
-      local fs_start fs_end fs_block content insert_text result
-      read -r fs_start fs_end < <(pom_failsafe_bounds "${src}")
-      fs_block="$(emit_range "${src}" "${fs_start}" "${fs_end}")"
-      content="$(cat "${src}")"
-      insert_text="$(printf '  <profiles>\n    <profile>\n      <id>duplicate-failsafe</id>\n      <build>\n        <plugins>\n%s\n        </plugins>\n      </build>\n    </profile>\n  </profiles>' "${fs_block}")"
-      result="$(insert_before_pattern "${content}" '</project>' "${insert_text}")"
-      printf '%s\n' "${result}" > "${dst}"
-      ;;
-    wf-ryuk-job-level)
-      local ryuk_line perm_line new_perm_block
-      ryuk_line="$(line_containing "${src}" 'TESTCONTAINERS_RYUK_DISABLED: "true"')"
-      perm_line="$(line_containing "${src}" 'contents: read')"
-      new_perm_block="$(printf '%s\n    env:\n      TESTCONTAINERS_RYUK_DISABLED: "true"' "${perm_line}")"
-      literal_replace "${src}" "${dst}" \
-        "${ryuk_line}"$'\n' "" \
-        "${perm_line}" "${new_perm_block}"
-      ;;
-    wf-classifier-before-maven)
-      local maven_start maven_end cls_start cls_end
-      read -r maven_start maven_end < <(wf_step_bounds "${src}" 'Run backend unit + Testcontainers ITs')
-      read -r cls_start cls_end < <(wf_step_bounds "${src}" 'Classify backend test failure')
-      {
-        emit_range "${src}" 1 $((maven_start - 1))
-        emit_range "${src}" "${cls_start}" "${cls_end}"
-        emit_range "${src}" "${maven_start}" "${maven_end}"
-        emit_from "${src}" $((cls_end + 1))
-      } > "${dst}"
-      ;;
-    *)
-      echo "FATAL: apply_bypass_mutation — unknown bypass id '${id}'" >&2
-      exit 2
-      ;;
-  esac
-}
-
-# apply_healthy_mutation <id> <src> <dst> — same contract as apply_bypass_mutation, for the
-# HEALTHY_CORPUS: every mutation here MUST leave the shipped verdict at zero offenders.
-apply_healthy_mutation() {
-  local id="$1" src="$2" dst="$3"
-  case "${id}" in
-    healthy-baseline)
-      cp "${src}" "${dst}"
-      ;;
-    healthy-pom-comment-odd-place)
-      local fs_start fs_end
-      read -r fs_start fs_end < <(pom_failsafe_bounds "${src}")
-      insert_after_line_number "${src}" "${dst}" "${fs_start}" '        <!-- comment in an odd place -->'
-      ;;
-    healthy-pom-attribute-order)
-      local l1 l2 line1 line2
-      l1="$(grep -n '<project ' "${src}" | head -1 | cut -d: -f1 || true)"
-      l2=$((l1 + 1))
-      line1="$(sed -n "${l1}p" "${src}")"
-      line2="$(sed -n "${l2}p" "${src}")"
-      {
-        emit_range "${src}" 1 $((l1 - 1))
-        printf '%s\n%s\n' "${line2}" "${line1}"
-        emit_from "${src}" $((l2 + 1))
-      } > "${dst}"
-      ;;
-    healthy-pom-whitespace-reflow)
-      local fail_num dir_num fail_line dir_line
-      fail_num="$(grep -n '<failIfNoTests>true</failIfNoTests>' "${src}" | head -1 | cut -d: -f1 || true)"
-      dir_num="$(grep -n '<classesDirectory>' "${src}" | head -1 | cut -d: -f1 || true)"
-      fail_line="$(sed -n "${fail_num}p" "${src}")"
-      dir_line="$(sed -n "${dir_num}p" "${src}")"
-      # Swaps the two config VALUES at their existing positions (reordering the two children in
-      # effect) and adds indentation to both — proves order- and whitespace-independence, which
-      # the pre-84-09 text-region extractor could not survive (84-09-PLAN.md parser_decision).
-      {
-        emit_range "${src}" 1 $((fail_num - 1))
-        printf '  %s\n' "${dir_line}"
-        emit_range "${src}" $((fail_num + 1)) $((dir_num - 1))
-        printf '  %s\n' "${fail_line}"
-        emit_from "${src}" $((dir_num + 1))
-      } > "${dst}"
-      ;;
-    healthy-pom-config-reorder-reindent)
-      # 84-16: the two Failsafe configuration keys in the opposite order, reindented with tabs
-      # (a distinct mutation from healthy-pom-whitespace-reflow's 2-space reflow) — proves
-      # POM-CONFIG-KEYSET's key-SET comparison is order- and whitespace-independent, dedicated to
-      # locking this property under the new 84-16 rules rather than reusing the pre-existing fixture.
-      local fail_num dir_num fail_line dir_line
-      fail_num="$(grep -n '<failIfNoTests>true</failIfNoTests>' "${src}" | head -1 | cut -d: -f1 || true)"
-      dir_num="$(grep -n '<classesDirectory>' "${src}" | head -1 | cut -d: -f1 || true)"
-      fail_line="$(sed -E 's/^[[:space:]]*//' <<< "$(sed -n "${fail_num}p" "${src}")")"
-      dir_line="$(sed -E 's/^[[:space:]]*//' <<< "$(sed -n "${dir_num}p" "${src}")")"
-      {
-        emit_range "${src}" 1 $((fail_num - 1))
-        printf '\t\t%s\n' "${dir_line}"
-        emit_range "${src}" $((fail_num + 1)) $((dir_num - 1))
-        printf '\t\t%s\n' "${fail_line}"
-        emit_from "${src}" $((dir_num + 1))
-      } > "${dst}"
-      ;;
-    healthy-wf-env-reorder-requote)
-      # 84-15: the maven step's two env keys in the opposite order, with one value's quote style
-      # changed — WF-ENV-CLOSED compares the key SET (sorted, joined), so order and quoting must
-      # not matter.
-      local line1 line2
-      line1="$(grep -n 'SPRING_PROFILES_ACTIVE: it$' "${src}" | head -1 | cut -d: -f1)"
-      line2="$(grep -n 'TESTCONTAINERS_RYUK_DISABLED: "true"' "${src}" | head -1 | cut -d: -f1)"
-      {
-        emit_range "${src}" 1 $((line1 - 1))
-        printf '          TESTCONTAINERS_RYUK_DISABLED: '"'"'true'"'"'\n'
-        emit_range "${src}" $((line1 + 1)) $((line2 - 1))
-        printf '          SPRING_PROFILES_ACTIVE: it\n'
-        emit_from "${src}" $((line2 + 1))
-      } > "${dst}"
-      ;;
-    *)
-      echo "FATAL: apply_healthy_mutation — unknown healthy id '${id}'" >&2
-      exit 2
-      ;;
-  esac
-}
-
 # ── 95-01 table-driven corpus record support ──────────────────────────────────────────────────
 # corpus_split_record / corpus_table_preflight / payload_expand / apply_table_mutation — Phase
 # 95's thin vertical slice through the table-driven collapse (D-01/D-02/D-03/D-04). Records are a
@@ -1306,12 +1170,12 @@ payload_expand() {
 }
 
 # apply_table_mutation <op> <anchor> <anchor2> <payload> <src> <dst> — the generic applier the
-# table-driven ids route through, composing the SAME primitives (line_containing, indent_of,
-# literal_replace, literal_replace_string) the hand-written apply_bypass_mutation()/
-# apply_healthy_mutation() branches above already use — never a regex substitution and never
-# bash's own glob-pattern ${var/pattern/replacement} (see literal_replace_string's header for
-# why). 95-01 carried after-line only; 95-02 (this plan) adds before-line, replace-in-line, and
-# delete-line here — the bespoke merge into apply_corpus_mutation lands later in the same plan.
+# table-driven ids route through via apply_corpus_mutation() below, composing the SAME primitives
+# (line_containing, indent_of, literal_replace, literal_replace_string) the bespoke branches
+# there use directly — never a regex substitution and never bash's own glob-pattern
+# ${var/pattern/replacement} (see literal_replace_string's header for why). 95-01 carried
+# after-line only; 95-02 added before-line, replace-in-line, delete-line here, then merged
+# apply_bypass_mutation()/apply_healthy_mutation() into apply_corpus_mutation() (D-02).
 apply_table_mutation() {
   local op="$1" anchor="$2" anchor2="$3" payload="$4" src="$5" dst="$6"
   case "${op}" in
@@ -1370,6 +1234,149 @@ apply_table_mutation() {
       ;;
     *)
       echo "FATAL: apply_table_mutation — unknown op '${op}'" >&2
+      exit 2
+      ;;
+  esac
+}
+
+# apply_corpus_mutation <id> <op> <anchor> <anchor2> <payload> <src> <dst> — the single dispatch
+# point for BOTH corpora (95-02 D-02 merge, replacing apply_bypass_mutation() and
+# apply_healthy_mutation()). Routes the four generic ops (after-line, before-line,
+# replace-in-line, delete-line) to apply_table_mutation() below; routes the `bespoke` op to a
+# case over exactly the ten genuinely structural ids D-04 names (95-CONTEXT.md) — no id may be
+# expressed by a multi-user table op without weakening it, and inventing a single-user op to
+# avoid a bespoke branch is equally forbidden. Ends in ONE fail-loudly `exit 2` naming both the
+# offending op and the id — the single default that replaces the two appliers' separate FATAL
+# branches (WR-01, 84-REVIEW.md round 4: no default here let a mistyped id silently reuse the
+# previous iteration's state; that guarantee now covers subject-plus-mutation in one failure).
+#
+# Every mutation is the SMALLEST edit that produces its named spelling: a mutation that changes
+# more than the thing it is named for makes a red result ambiguous about which rule caught it.
+# Every healthy id must leave the shipped verdict at zero offenders.
+apply_corpus_mutation() {
+  local id="$1" op="$2" anchor="$3" anchor2="$4" payload="$5" src="$6" dst="$7"
+  case "${op}" in
+    after-line | before-line | replace-in-line | delete-line)
+      apply_table_mutation "${op}" "${anchor}" "${anchor2}" "${payload}" "${src}" "${dst}"
+      ;;
+    bespoke)
+      case "${id}" in
+        pom-relocate-bare)
+          local fs_start fs_end fs_block without insert_text result
+          read -r fs_start fs_end < <(pom_failsafe_bounds "${src}")
+          fs_block="$(emit_range "${src}" "${fs_start}" "${fs_end}")"
+          without="$(emit_without_range "${src}" "${fs_start}" "${fs_end}")"
+          insert_text="$(printf '    <pluginManagement>\n      <plugins>\n%s\n      </plugins>\n    </pluginManagement>' "${fs_block}")"
+          result="$(insert_before_pattern "${without}" '</build>' "${insert_text}")"
+          printf '%s\n' "${result}" > "${dst}"
+          ;;
+        pom-second-declaration)
+          local fs_start fs_end fs_block content insert_text result
+          read -r fs_start fs_end < <(pom_failsafe_bounds "${src}")
+          fs_block="$(emit_range "${src}" "${fs_start}" "${fs_end}")"
+          content="$(cat "${src}")"
+          insert_text="$(printf '  <profiles>\n    <profile>\n      <id>duplicate-failsafe</id>\n      <build>\n        <plugins>\n%s\n        </plugins>\n      </build>\n    </profile>\n  </profiles>' "${fs_block}")"
+          result="$(insert_before_pattern "${content}" '</project>' "${insert_text}")"
+          printf '%s\n' "${result}" > "${dst}"
+          ;;
+        wf-ryuk-job-level)
+          local ryuk_line perm_line new_perm_block
+          ryuk_line="$(line_containing "${src}" 'TESTCONTAINERS_RYUK_DISABLED: "true"')"
+          perm_line="$(line_containing "${src}" 'contents: read')"
+          new_perm_block="$(printf '%s\n    env:\n      TESTCONTAINERS_RYUK_DISABLED: "true"' "${perm_line}")"
+          literal_replace "${src}" "${dst}" \
+            "${ryuk_line}"$'\n' "" \
+            "${perm_line}" "${new_perm_block}"
+          ;;
+        wf-classifier-before-maven)
+          local maven_start maven_end cls_start cls_end
+          read -r maven_start maven_end < <(wf_step_bounds "${src}" 'Run backend unit + Testcontainers ITs')
+          read -r cls_start cls_end < <(wf_step_bounds "${src}" 'Classify backend test failure')
+          {
+            emit_range "${src}" 1 $((maven_start - 1))
+            emit_range "${src}" "${cls_start}" "${cls_end}"
+            emit_range "${src}" "${maven_start}" "${maven_end}"
+            emit_from "${src}" $((cls_end + 1))
+          } > "${dst}"
+          ;;
+        healthy-baseline)
+          cp "${src}" "${dst}"
+          ;;
+        healthy-pom-comment-odd-place)
+          local fs_start fs_end
+          read -r fs_start fs_end < <(pom_failsafe_bounds "${src}")
+          insert_after_line_number "${src}" "${dst}" "${fs_start}" '        <!-- comment in an odd place -->'
+          ;;
+        healthy-pom-attribute-order)
+          local l1 l2 line1 line2
+          l1="$(grep -n '<project ' "${src}" | head -1 | cut -d: -f1 || true)"
+          l2=$((l1 + 1))
+          line1="$(sed -n "${l1}p" "${src}")"
+          line2="$(sed -n "${l2}p" "${src}")"
+          {
+            emit_range "${src}" 1 $((l1 - 1))
+            printf '%s\n%s\n' "${line2}" "${line1}"
+            emit_from "${src}" $((l2 + 1))
+          } > "${dst}"
+          ;;
+        healthy-pom-whitespace-reflow)
+          local fail_num dir_num fail_line dir_line
+          fail_num="$(grep -n '<failIfNoTests>true</failIfNoTests>' "${src}" | head -1 | cut -d: -f1 || true)"
+          dir_num="$(grep -n '<classesDirectory>' "${src}" | head -1 | cut -d: -f1 || true)"
+          fail_line="$(sed -n "${fail_num}p" "${src}")"
+          dir_line="$(sed -n "${dir_num}p" "${src}")"
+          # Swaps the two config VALUES at their existing positions (reordering the two children
+          # in effect) and adds indentation to both — proves order- and whitespace-independence,
+          # which the pre-84-09 text-region extractor could not survive (84-09-PLAN.md
+          # parser_decision).
+          {
+            emit_range "${src}" 1 $((fail_num - 1))
+            printf '  %s\n' "${dir_line}"
+            emit_range "${src}" $((fail_num + 1)) $((dir_num - 1))
+            printf '  %s\n' "${fail_line}"
+            emit_from "${src}" $((dir_num + 1))
+          } > "${dst}"
+          ;;
+        healthy-pom-config-reorder-reindent)
+          # 84-16: the two Failsafe configuration keys in the opposite order, reindented with
+          # tabs (a distinct mutation from healthy-pom-whitespace-reflow's 2-space reflow) —
+          # proves POM-CONFIG-KEYSET's key-SET comparison is order- and whitespace-independent.
+          local fail_num dir_num fail_line dir_line
+          fail_num="$(grep -n '<failIfNoTests>true</failIfNoTests>' "${src}" | head -1 | cut -d: -f1 || true)"
+          dir_num="$(grep -n '<classesDirectory>' "${src}" | head -1 | cut -d: -f1 || true)"
+          fail_line="$(sed -E 's/^[[:space:]]*//' <<< "$(sed -n "${fail_num}p" "${src}")")"
+          dir_line="$(sed -E 's/^[[:space:]]*//' <<< "$(sed -n "${dir_num}p" "${src}")")"
+          {
+            emit_range "${src}" 1 $((fail_num - 1))
+            printf '\t\t%s\n' "${dir_line}"
+            emit_range "${src}" $((fail_num + 1)) $((dir_num - 1))
+            printf '\t\t%s\n' "${fail_line}"
+            emit_from "${src}" $((dir_num + 1))
+          } > "${dst}"
+          ;;
+        healthy-wf-env-reorder-requote)
+          # 84-15: the maven step's two env keys in the opposite order, with one value's quote
+          # style changed — WF-ENV-CLOSED compares the key SET (sorted, joined), so order and
+          # quoting must not matter.
+          local line1 line2
+          line1="$(grep -n 'SPRING_PROFILES_ACTIVE: it$' "${src}" | head -1 | cut -d: -f1)"
+          line2="$(grep -n 'TESTCONTAINERS_RYUK_DISABLED: "true"' "${src}" | head -1 | cut -d: -f1)"
+          {
+            emit_range "${src}" 1 $((line1 - 1))
+            printf '          TESTCONTAINERS_RYUK_DISABLED: '"'"'true'"'"'\n'
+            emit_range "${src}" $((line1 + 1)) $((line2 - 1))
+            printf '          SPRING_PROFILES_ACTIVE: it\n'
+            emit_from "${src}" $((line2 + 1))
+          } > "${dst}"
+          ;;
+        *)
+          echo "FATAL: apply_corpus_mutation — bespoke id '${id}' has no branch" >&2
+          exit 2
+          ;;
+      esac
+      ;;
+    *)
+      echo "FATAL: apply_corpus_mutation — unknown op '${op}' for id '${id}'" >&2
       exit 2
       ;;
   esac
@@ -1700,7 +1707,8 @@ echo
 # find. This corpus is what changes that economics: a named list of spellings run against the
 # SAME pom_binding_offenders()/workflow_gate_offenders() the live check above calls (never a copy
 # of their logic, per the ledger_offenders precedent above) — closing an adjacent spelling is now
-# one BYPASS_CORPUS array entry plus one apply_bypass_mutation() branch, not another round.
+# one BYPASS_CORPUS array entry (a generic op, or a named apply_corpus_mutation() bespoke
+# branch only if it genuinely cannot fit one — D-04), not another round.
 #
 # The healthy corpus is the other half: the first review's OWN fix code went red on a correct
 # pom, so "does not false-RED" needs proving as much as "does not false-GREEN" — a guard that reds
@@ -1746,10 +1754,12 @@ trap 'ledger_fixture_cleanup; corpus_fixture_cleanup' EXIT
 # offenders" is the definition of the healthy corpus, not a per-id declaration):
 #   bypass:  id │ subject │ op │ anchor │ anchor2 │ payload │ expected
 #   healthy: id │ subject │ op │ anchor │ anchor2 │ payload
-# `op` is one of after-line, before-line, replace-in-line, delete-line, bespoke — the other three
-# ops and the bespoke merge arrive in plan 02. In THIS plan, 39 of the 42 ids still carry the
-# scaffold value `legacy`, which routes them to the pre-existing apply_bypass_mutation()/
-# apply_healthy_mutation() branches below unchanged; plan 02 removes `legacy` entirely.
+# `op` is one of after-line, before-line, replace-in-line, delete-line, bespoke. As of 95-02
+# Task 3, all 42 ids carry a real op — the four generic ops route through apply_table_mutation()
+# below, and `bespoke` routes through apply_corpus_mutation()'s own case dispatch to the ten
+# genuinely structural ids named in 95-CONTEXT.md's D-04. The scaffold value `legacy` that routed
+# unconverted ids to the (now-deleted) apply_bypass_mutation()/apply_healthy_mutation() appliers
+# no longer exists anywhere in this file.
 # `expected` is a comma-joined code list — the driver splits it on commas before its existing
 # sort -u / comma-join normalisation, so a single-code id and a multi-code id compare as the same
 # shape of scalar. `payload` may carry the @INDENT@ sentinel (expands to the anchor line's own
@@ -1767,8 +1777,8 @@ trap 'ledger_fixture_cleanup; corpus_fixture_cleanup' EXIT
 # every record here is single-quoted rather than double-quoted: proven on this id rather than
 # discovered at id thirty.
 BYPASS_CORPUS=(
-  'pom-relocate-bare│pom│legacy││││POM-MEMBERSHIP'
-  'pom-second-declaration│pom│legacy││││POM-DECL-UNIQUE'
+  'pom-relocate-bare│pom│bespoke││││POM-MEMBERSHIP'
+  'pom-second-declaration│pom│bespoke││││POM-DECL-UNIQUE'
   'pom-exec-configuration-attributed│pom│after-line│<id>integration-tests</id>││@INDENT@<configuration combine.children="append">@NL@@INDENT@  <skip>false</skip>@NL@@INDENT@</configuration>│POM-EXEC-CONFIG,POM-EXECUTION-KEYSET,POM-SKIP-PROPERTY'
   'pom-failIfNoTests-false│pom│replace-in-line│<failIfNoTests>true</failIfNoTests>│true│false│POM-FAILIFNOTESTS'
   'pom-drop-verify-goal│pom│delete-line│<goal>integration-test</goal>│<goal>verify</goal>││POM-GOAL-VERIFY'
@@ -1789,8 +1799,8 @@ BYPASS_CORPUS=(
   'pom-config-argline-key│pom│after-line│<classesDirectory>││@INDENT@<argLine>-Xmx2g</argLine>│POM-CONFIG-KEYSET'
   'wf-maven-test-skip│wf│replace-in-line│mvn --batch-mode verify 2>&1│verify 2>&1│verify -Dmaven.test.skip 2>&1│WF-RUN-BODY,WF-SKIP-FLAG'
   'wf-drop-pipefail│wf│delete-line││set -o pipefail││WF-RUN-BODY'
-  'wf-ryuk-job-level│wf│legacy││││WF-ENV-CASCADE-CLOSED,WF-ENV-CLOSED,WF-REAPER-SCOPE'
-  'wf-classifier-before-maven│wf│legacy││││WF-CLASSIFIER-ORDER'
+  'wf-ryuk-job-level│wf│bespoke││││WF-ENV-CASCADE-CLOSED,WF-ENV-CLOSED,WF-REAPER-SCOPE'
+  'wf-classifier-before-maven│wf│bespoke││││WF-CLASSIFIER-ORDER'
   'wf-drop-shell-bash│wf│delete-line│id: backend-tests│shell: bash││WF-SHELL'
   'wf-classifier-path-renamed│wf│replace-in-line│scripts/ci-classify-backend-failure.sh│ci-classify-backend-failure.sh│ci-classify-backend-failure-renamed.sh│WF-CLASSIFIER-PATH'
   # 84-14 / CR-05: the exact one-token edit reproduced in 84-VERIFICATION.md — removing
@@ -1820,15 +1830,15 @@ BYPASS_CORPUS=(
 # HEALTHY_CORPUS — every id here MUST produce ZERO offenders. Complete as of 84-16 Task 3. Record
 # shape: see the comment above BYPASS_CORPUS (6 fields, no `expected` column).
 HEALTHY_CORPUS=(
-  'healthy-baseline│baseline│legacy│││'
-  'healthy-pom-comment-odd-place│pom│legacy│││'
-  'healthy-pom-attribute-order│pom│legacy│││'
-  'healthy-pom-whitespace-reflow│pom│legacy│││'
+  'healthy-baseline│baseline│bespoke│││'
+  'healthy-pom-comment-odd-place│pom│bespoke│││'
+  'healthy-pom-attribute-order│pom│bespoke│││'
+  'healthy-pom-whitespace-reflow│pom│bespoke│││'
   'healthy-pom-unrelated-plugin│pom│before-line│</plugins>││      <plugin>@NL@        <groupId>org.apache.maven.plugins</groupId>@NL@        <artifactId>maven-checkstyle-plugin</artifactId>@NL@      </plugin>'
   # 84-16: a comment placed INSIDE the Failsafe <configuration> node — a comment is not a key to
   # a parser, so POM-CONFIG-KEYSET's closed set must stay silent on it.
   'healthy-pom-config-comment│pom│after-line│<failIfNoTests>true</failIfNoTests>││          <!-- comment inside the Failsafe configuration node -->'
-  'healthy-pom-config-reorder-reindent│pom│legacy│││'
+  'healthy-pom-config-reorder-reindent│pom│bespoke│││'
   'healthy-wf-yaml-comment│wf│before-line│- name: Run backend unit││      # TESTCONTAINERS_RYUK_DISABLED is intentionally set on this step only (see below)'
   # Single- vs double-quoted YAML scalars are IDENTICAL to a parser; a regex keyed on one quote
   # style was not. The second record in the file forcing the double-quoted form.
@@ -1843,7 +1853,7 @@ HEALTHY_CORPUS=(
   # 84-15 / WR-05: a comment inside the maven step's run scalar containing the word "retry" —
   # the exact false-RED the deleted hand-rolled-retry text probe used to produce, now impossible.
   'healthy-wf-retry-comment│wf│after-line│set -o pipefail││          # This step must never retry the maven invocation (D-06).'
-  'healthy-wf-env-reorder-requote│wf│legacy│││'
+  'healthy-wf-env-reorder-requote│wf│bespoke│││'
   # 84-15: an env key on the DEPLOY job — proves WF-ENV-CASCADE-CLOSED is scoped to the nodes
   # that actually reach maven (test-backend job + workflow top level), not banned document-wide.
   'healthy-wf-deploy-job-env│wf│after-line│  deploy:││    env:@NL@      DEPLOY_ONLY_FLAG: "on"'
@@ -1884,11 +1894,8 @@ fi
 BYPASS_MISMATCHED=()
 BYPASS_INERT=()
 for BRECORD in "${BYPASS_CORPUS[@]}"; do
-  # corpus_split_record is called as a plain statement, not inside a command substitution used
-  # as a case/if word — `set -e` propagates its exit 2 directly, so the WR-01-era (84-REVIEW.md
-  # round 4) care of capturing a $(...) subject as its own simple command so errexit could see it
-  # is no longer needed for that specific reason; corpus_split_record's own exit 2 (see its
-  # definition above) is the fail-loudly path a malformed record now hits instead.
+  # Plain statement, not a command substitution used as a case/if word — `set -e` propagates
+  # corpus_split_record's own exit 2 directly (WR-01's care around this no longer applies).
   corpus_split_record "${BRECORD}" 7
   BID="${CR_ID}"
   case "${CR_SUBJECT}" in
@@ -1897,11 +1904,7 @@ for BRECORD in "${BYPASS_CORPUS[@]}"; do
     *) echo "FATAL: [corpus] BYPASS_CORPUS id '${BID}' resolved to unrecognized subject '${CR_SUBJECT}'" >&2; exit 2 ;;
   esac
   BDST="${CORPUS_FIXTURE_DIR}/bypass-${BID}.${BEXT}"
-  if [ "${CR_OP}" = "legacy" ]; then
-    apply_bypass_mutation "${BID}" "${BSRC}" "${BDST}"
-  else
-    apply_table_mutation "${CR_OP}" "${CR_ANCHOR}" "${CR_ANCHOR2}" "${CR_PAYLOAD}" "${BSRC}" "${BDST}"
-  fi
+  apply_corpus_mutation "${BID}" "${CR_OP}" "${CR_ANCHOR}" "${CR_ANCHOR2}" "${CR_PAYLOAD}" "${BSRC}" "${BDST}"
   # Inert-mutation detection (84-14 / WR-03): if the fixture is byte-identical to the source it
   # was derived from, the mutation did nothing — an anchor that no longer resolves. Reported here
   # as ITS OWN failure mode rather than folded into "mismatched": on the bypass side an inert
@@ -1951,19 +1954,13 @@ fi
 HEALTHY_REDDENED=()
 HEALTHY_INERT=()
 for HRECORD in "${HEALTHY_CORPUS[@]}"; do
-  # corpus_split_record is called as a plain statement, same reasoning as the BYPASS_CORPUS loop
-  # above — `set -e` propagates its exit 2 directly, replacing the WR-01-era (84-REVIEW.md round
-  # 4) care healthy_subject() used to need.
+  # Same reasoning as the BYPASS_CORPUS loop above.
   corpus_split_record "${HRECORD}" 6
   HID="${CR_ID}"
   case "${CR_SUBJECT}" in
     pom)
       HDST="${CORPUS_FIXTURE_DIR}/healthy-${HID}.xml"
-      if [ "${CR_OP}" = "legacy" ]; then
-        apply_healthy_mutation "${HID}" "${POM}" "${HDST}"
-      else
-        apply_table_mutation "${CR_OP}" "${CR_ANCHOR}" "${CR_ANCHOR2}" "${CR_PAYLOAD}" "${POM}" "${HDST}"
-      fi
+      apply_corpus_mutation "${HID}" "${CR_OP}" "${CR_ANCHOR}" "${CR_ANCHOR2}" "${CR_PAYLOAD}" "${POM}" "${HDST}"
       if cmp -s "${POM}" "${HDST}"; then
         HEALTHY_INERT+=("${HID}")
         continue
@@ -1973,11 +1970,7 @@ for HRECORD in "${HEALTHY_CORPUS[@]}"; do
       ;;
     wf)
       HDST="${CORPUS_FIXTURE_DIR}/healthy-${HID}.yml"
-      if [ "${CR_OP}" = "legacy" ]; then
-        apply_healthy_mutation "${HID}" "${CI_RAILWAY}" "${HDST}"
-      else
-        apply_table_mutation "${CR_OP}" "${CR_ANCHOR}" "${CR_ANCHOR2}" "${CR_PAYLOAD}" "${CI_RAILWAY}" "${HDST}"
-      fi
+      apply_corpus_mutation "${HID}" "${CR_OP}" "${CR_ANCHOR}" "${CR_ANCHOR2}" "${CR_PAYLOAD}" "${CI_RAILWAY}" "${HDST}"
       if cmp -s "${CI_RAILWAY}" "${HDST}"; then
         HEALTHY_INERT+=("${HID}")
         continue
@@ -1987,15 +1980,13 @@ for HRECORD in "${HEALTHY_CORPUS[@]}"; do
       ;;
     baseline)
       # healthy-baseline is a DELIBERATE byte-identical copy — its whole claim is "an unmutated
-      # tree is healthy" — so it is routed through the same both-files verdict path as any other
-      # "both"-shaped id, but is the one id the inert check above is not applied to (its own
-      # dedicated subject value is what lets that exception live in the dispatch table instead of
-      # as a name check inside the inert comparison itself). Its record's op is always `legacy`,
-      # so it always goes through apply_healthy_mutation directly.
+      # tree is healthy" — routed through the same both-files verdict path as any "both"-shaped
+      # id, but the one id the inert check above skips (its dedicated subject value is what lets
+      # that exception live in the dispatch table, not a name check inside the comparison).
       HDST_POM="${CORPUS_FIXTURE_DIR}/healthy-${HID}-pom.xml"
       HDST_WF="${CORPUS_FIXTURE_DIR}/healthy-${HID}-wf.yml"
-      apply_healthy_mutation "${HID}" "${POM}" "${HDST_POM}"
-      apply_healthy_mutation "${HID}" "${CI_RAILWAY}" "${HDST_WF}"
+      apply_corpus_mutation "${HID}" "${CR_OP}" "${CR_ANCHOR}" "${CR_ANCHOR2}" "${CR_PAYLOAD}" "${POM}" "${HDST_POM}"
+      apply_corpus_mutation "${HID}" "${CR_OP}" "${CR_ANCHOR}" "${CR_ANCHOR2}" "${CR_PAYLOAD}" "${CI_RAILWAY}" "${HDST_WF}"
       HOUT1="$(pom_binding_offenders "${HDST_POM}")"
       HOUT2="$(workflow_gate_offenders "${HDST_WF}")"
       HCOUNT1="$(sed -n 's/^SUMMARY offenders=\([0-9]*\)/\1/p' <<< "${HOUT1}")"

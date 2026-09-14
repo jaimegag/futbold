@@ -255,7 +255,12 @@ drivers) is smaller, while every verdict the guard reaches today is unchanged.
      and no new corpus id is added except for a genuinely new rule signature or an accident-class
      regression — never another spelling, per CLAUDE.md's calibration rules.
 
-**Plans**: TBD
+**Plans**: 3 plans
+
+Plans:
+- [ ] 95-01-PLAN.md — D-07 one-way gate, D-12 before-capture and D-11 baseline, then a tracer slice proving the record table end-to-end on three ids
+- [ ] 95-02-PLAN.md — convert the remaining 39 ids onto four generic ops, merge the appliers, and land the D-14 doc updates in the same commit
+- [ ] 95-03-PLAN.md — full local script-suite run, then the D-13 CI proof against the pushed commit
 
 ## Progress
 

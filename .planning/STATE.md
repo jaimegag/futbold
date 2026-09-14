@@ -4,11 +4,11 @@ milestone: v5.0
 milestone_name: Player-Facing Views, Stats Defaults & Matches Rework
 current_phase: 94
 current_phase_name: Matches View Rework
-status: executing
-stopped_at: Phase 94 UAT complete (3 passed, 1 issue); gap-closure plans 94-04/94-05 written and checker-verified for G-94-4 (dropdown accessible name). Ready to run /gsd-execute-phase 94 --gaps-only
-last_updated: "2026-09-14T02:34:55.491Z"
+status: verifying
+stopped_at: Phase 94 gap closure (94-04, 94-05) executed, reviewed and re-verified 21/22 with no failed truths. Blocked on two human UAT items: read the composed accessible name in Chrome DevTools, then judge disclosure adequacy. Run /gsd-verify-work 94
+last_updated: "2026-09-14T03:45:00.000Z"
 last_activity: 2026-09-13
-last_activity_desc: Phase 94 gap closure executing (94-04, 94-05) for G-94-4
+last_activity_desc: Phase 94 gap closure executed + verified 21/22; 2 UAT items open
 state_head: 0f5d6d046af115c50ed946fa34cfc401d7345042
 progress:
   total_phases: 4
@@ -31,37 +31,50 @@ See: .planning/PROJECT.md (updated 2026-09-07 after v4.4 milestone close)
 
 ## Current Position
 
-Phase: 94 (Matches View Rework) — GAP CLOSURE EXECUTING
-Plan: 5 total — 94-01/02/03 executed and committed; 94-04/94-05 (gap_closure) running now
-Status: UX-15's code and tests shipped green and the D-03 live-browser proof IS now done —
-UAT (`94-UAT.md`, 2026-09-13) ran all three deferred browser checks under Chrome device
-emulation and all three PASSED: long free-text season truncation, mobile card truncation of a
-60-char opponent at 390px, and sub-`md` full-width filter stacking. `94-VERIFICATION.md` still
-lists those three as unverified only because it was written before that UAT run — where the two
-disagree, 94-UAT.md is newer and wins. The staged `futbold_demo` database and the backend/frontend
-dev servers left running by 94-03 are no longer needed for that proof; tear them down if still up
-(CLAUDE.md: `futbold_demo` is throwaway).
+Phase: 94 (Matches View Rework) — GAP CLOSURE DONE, AWAITING HUMAN UAT
+Plan: 5 of 5 executed (94-01/02/03 original; 94-04/94-05 gap closure for G-94-4)
+Status: `94-VERIFICATION.md` re-verified at **21/22 must-haves, zero failed truths**. The three
+truths the earlier pass had left unverified (long-text season truncation, mobile card truncation at
+390px, sub-`md` filter stacking) are now VERIFIED — `94-UAT.md` recorded live-browser passes for all
+three under Chrome device emulation, superseding the older report.
 
-UAT's fourth item is an open issue, `G-94-4` (major): commit `bd35f1b` fixed WR-02 by adding
-`aria-labelledby` to the `/matches` filter triggers, but that REPLACES the accessible name instead
-of augmenting it, so a screen-reader user now hears "Season" and no longer hears the selected value
-"2025". The operator has a reader/viewer user and widened the fix to all four `MultiSelectDropdown`
-surfaces (`MatchesPage`, `StatsPage`, `CardsPage`, `PlayerTradingCard`). Plans `94-04-PLAN.md`
-(wave 1, 3 tasks) and `94-05-PLAN.md` (wave 2, 2 tasks) close it, both `gap_closure: true` —
-run with `/gsd-execute-phase 94 --gaps-only`.
+G-94-4 (dropdown accessible name) is **code-closed**: 94-04 added a required `fieldLabel` prop to
+`MultiSelectDropdown`, composing an sr-only field identity with the visible value across all eight
+trigger call sites on all four surfaces, replacing the `aria-labelledby` shape that had dropped the
+value. `labelledBy` is gone and the `/matches` captions lost their `htmlFor` (a surviving native
+label silently overrides name-from-content). Frontend gate independently confirmed green: lint
+clean, 42 files / 437 tests, build ok.
 
-UX-15 is NOT marked complete in REQUIREMENTS.md and Phase 94 is NOT marked complete in ROADMAP.md
-pending that gap closure.
+**Two human items remain before this phase can close** (`94-UAT.md` tests 5 and 6, `/gsd-verify-work 94`):
+1. Read the composed accessible name out of Chrome DevTools -> Accessibility -> Computed Properties
+   -> Name for three triggers (~30s). Automated tooling could not do this:
+   `window.getComputedAccessibleNode` is not shipped in Chrome 152 and the DevTools Accessibility
+   pane is not reachable from the available browser automation. The structural DOM half WAS directly
+   observed and is correct.
+2. Judge whether the resulting announcement is sufficient for the reader/viewer user, now that the
+   `aria-labelledby` trade-off no longer ships (this re-asks test 4, which is kept as the historical
+   record of the decision that opened G-94-4).
+
+Open code-review finding worth acting on (`94-REVIEW.md`, 0 blockers / 4 warnings): **WR-02** — the
+`/matches` accessible-name assertions use `\s*` (zero-or-more), so they pass against "Season2025"
+and do not pin the `{' '}` separator the component depends on. That separator is currently pinned
+only by CardsPage's and PlayerTradingCard's tests, not by the surface G-94-4 was filed against.
+Coverage-durability gap, not a live defect. Fix is `\s*` -> `\s+` plus a comment.
+
+UX-15 is NOT marked complete in REQUIREMENTS.md and Phase 94 is NOT marked complete in ROADMAP.md.
 
 Carried open item (not Phase 94): UX-14's live-browser proof at 360px/390px was deferred to a
 browser-capable session per 92-04-SUMMARY.md, so UX-14 is still NOT marked complete in
 REQUIREMENTS.md pending that proof.
 
-Known red, out of Phase 94's scope: `scripts/__tests__/doc-links.test.sh` fails at HEAD in a clean
-worktree (5 passed, 1 failed) on a dead citation of `.planning/research/SUMMARY.md` from this file.
-That suite gates `test-scripts`, which gates `deploy` in both CI workflows.
+Known reds, out of Phase 94's scope:
+- `scripts/__tests__/doc-links.test.sh` fails at HEAD in a clean worktree (5 passed, 1 failed) on a
+  dead citation of `.planning/research/SUMMARY.md` from this file. Gates `test-scripts`, which gates
+  `deploy` in both CI workflows.
+- The plain parallel `npm run test` intermittently reports ~4 spurious file failures on this box
+  (42/42 green under `--no-file-parallelism`). CI runs the parallel form and gates both deploys on it.
 
-Last activity: 2026-09-13 — Phase 94 gap closure executing (94-04, 94-05) for G-94-4
+Last activity: 2026-09-13 — Phase 94 gap closure executed, reviewed and verified; 2 UAT items open
 
 ## v5.0 Roadmap Structure
 

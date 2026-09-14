@@ -795,55 +795,82 @@ describe('MatchesPage loading gate (UI-SPEC E1/loading, Phase 94 gap closure)', 
   });
 });
 
-describe('MatchesPage filter labels are associated with their triggers (Phase 94 gap closure)', () => {
+describe('MatchesPage filter trigger accessible name (Phase 94 gap closure, G-94-4)', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     mockNavigate.mockClear();
   });
 
-  it('points each caption at its own trigger via htmlFor/id', async () => {
-    const tournaments: Tournament[] = [
-      makeTournament({ id: 1, name: 'Spring League', season: '2025' }),
-    ];
-    const matches: Match[] = [
-      makeMatch({ id: 101, tournamentId: 1, tournamentName: 'Spring League', opponent: 'A FC' }),
-    ];
+  const tournaments: Tournament[] = [
+    makeTournament({ id: 1, name: 'Spring League', season: '2025' }),
+  ];
+  const matches: Match[] = [
+    makeMatch({ id: 101, tournamentId: 1, tournamentName: 'Spring League', opponent: 'A FC' }),
+  ];
+
+  // Test 1 (must be RED first, computing "Season"): the accessible name must carry BOTH the
+  // field identity and the selected season, bound to the exact trigger element by id.
+  it('Test 1: the Season trigger\'s computed accessible name carries both the field identity and the selected season', async () => {
     mockGetAllTournaments.mockResolvedValue(tournaments);
     mockGetAllMatches.mockResolvedValue(matches);
 
     renderPage('/matches');
-
-    // Two dropdowns render simultaneously here — the first place in the app that happens —
-    // so each caption must resolve to its OWN trigger. Asserted as a real association
-    // (htmlFor -> an element that exists and is the right trigger), never as "a label with
-    // this text is somewhere on the page", which would pass with both captions dangling.
     await screen.findByRole('table');
 
-    for (const [caption, axis] of [
-      ['Season', 'season'],
-      ['Tournament', 'tournament'],
-    ] as const) {
-      // by id, not by text: "Tournament" also labels the sortable column header.
-      const label = document.getElementById(`matches-${axis}-label`);
-      expect(label).not.toBeNull();
-      expect(label!.textContent).toContain(caption);
-      const targetId = label!.getAttribute('for');
-      expect(targetId).toBeTruthy();
-      const trigger = document.getElementById(targetId!);
-      expect(trigger).not.toBeNull();
-      expect(trigger!.tagName).toBe('BUTTON');
-      expect(trigger!.getAttribute('aria-haspopup')).toBe('listbox');
-      // the association points at the RIGHT one of the two triggers
-      expect(trigger).toBe(filterTrigger(axis));
-      // ...and the caption is what actually names it for assistive tech
-      expect(label!.id).toBeTruthy();
-      expect(trigger!.getAttribute('aria-labelledby')).toBe(label!.id);
-    }
+    expect(screen.getByRole('button', { name: /^Season\s*2025$/ })).toBe(filterTrigger('season'));
+  });
 
-    // ...and the two captions do not both point at the same trigger.
-    expect(document.getElementById('matches-season-label')!.getAttribute('for')).not.toBe(
-      document.getElementById('matches-tournament-label')!.getAttribute('for')
+  // Test 2 (must be RED first): the placeholder state also composes both parts. Bound to the
+  // exact trigger element by id, not by "a button with this name exists somewhere".
+  it('Test 2: the Tournament trigger\'s computed accessible name carries both the field identity and its placeholder value', async () => {
+    mockGetAllTournaments.mockResolvedValue(tournaments);
+    mockGetAllMatches.mockResolvedValue(matches);
+
+    renderPage('/matches');
+    await screen.findByRole('table');
+
+    expect(screen.getByRole('button', { name: /^Tournament\s*All tournaments$/ })).toBe(
+      filterTrigger('tournament')
     );
+  });
+
+  // Test 3: the durable negative guard for the row-D trap (see the plan's grounding table) — a
+  // surviving label[for] targeting a trigger id silently overrides name-from-content and
+  // reverts the accessible name to the caption alone. Asserted as "no label targets this id",
+  // never as "the caption element itself carries no attribute", so it also catches a label
+  // added elsewhere in the tree.
+  it('Test 3: no label targets either filter trigger id — the host-language-label trap guard', async () => {
+    mockGetAllTournaments.mockResolvedValue(tournaments);
+    mockGetAllMatches.mockResolvedValue(matches);
+
+    renderPage('/matches');
+    await screen.findByRole('table');
+
+    expect(document.querySelector('label[for="matches-season-filter"]')).toBeNull();
+    expect(document.querySelector('label[for="matches-tournament-filter"]')).toBeNull();
+  });
+
+  // Test 4: the visible captions are a non-regression truth — UAT test 3's observed sub-md
+  // stacked layout depends on these captions rendering unchanged.
+  it('Test 4: both visible captions still render unchanged above their controls', async () => {
+    mockGetAllTournaments.mockResolvedValue(tournaments);
+    mockGetAllMatches.mockResolvedValue(matches);
+
+    renderPage('/matches');
+    await screen.findByRole('table');
+
+    const seasonLabel = document.getElementById('matches-season-label');
+    const tournamentLabel = document.getElementById('matches-tournament-label');
+    expect(seasonLabel).not.toBeNull();
+    expect(seasonLabel!.textContent).toContain('Season');
+    expect(seasonLabel!.className).toContain('text-xs');
+    expect(seasonLabel!.className).toContain('mb-1');
+    expect(seasonLabel!.className).toContain('block');
+    expect(tournamentLabel).not.toBeNull();
+    expect(tournamentLabel!.textContent).toContain('Tournament');
+    expect(tournamentLabel!.className).toContain('text-xs');
+    expect(tournamentLabel!.className).toContain('mb-1');
+    expect(tournamentLabel!.className).toContain('block');
   });
 
   it('namespaces option checkbox ids per instance so two mounted dropdowns cannot collide', async () => {

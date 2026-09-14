@@ -16,18 +16,19 @@ export interface MultiSelectDropdownProps {
   /** Applied to the trigger button so a caller's <Label htmlFor> can point at it. */
   id?: string;
   /**
-   * Id of a caption element, used as the trigger's accessible name. Needed once two of
-   * these render side by side (MatchesPage's Season + Tournament), where the trigger text
-   * alone ("2025", "All tournaments") does not say WHICH control it belongs to.
+   * Required field identity (e.g. "Season", "Tournament") rendered as an sr-only span
+   * inside the trigger button, before the visible value. Name-from-content then composes
+   * the accessible name as "<fieldLabel> <value>" (e.g. "Season 2025") — computed
+   * identically by dom-accessibility-api and real browsers, since there is no
+   * self-reference edge case to disagree about (G-94-4).
    *
-   * Note this deliberately replaces the value-derived name rather than appending to it.
-   * The spec-correct way to keep both is to reference the caption AND the trigger itself
-   * (name becomes "Season 2025"), but dom-accessibility-api — what this repo's tests use —
-   * drops the self-reference and computes just "Season", so that form is unverifiable here.
-   * A caption-only name is what jsdom and browsers agree on; the value still reaches AT as
-   * the trigger's content.
+   * Two traps proven at plan time (94-04), both of which silently revert this fix:
+   * - A host-language `<label htmlFor>` still pointing at this trigger's id overrides
+   *   name-from-content and reverts the accessible name to the caption alone.
+   * - Marking such a caption `aria-hidden` "to be safe" instead of removing the
+   *   association yields an EMPTY accessible name — strictly worse than the bug.
    */
-  labelledBy?: string;
+  fieldLabel: string;
 }
 
 function getTriggerLabel(
@@ -48,7 +49,7 @@ export function MultiSelectDropdown({
   triggerClassName,
   maxHeight = 240,
   id,
-  labelledBy,
+  fieldLabel,
 }: MultiSelectDropdownProps) {
   const [open, setOpen] = React.useState(false);
   // Option values are caller-supplied and can repeat across two instances mounted at
@@ -75,7 +76,6 @@ export function MultiSelectDropdown({
         <button
           type="button"
           id={triggerId}
-          aria-labelledby={labelledBy}
           aria-haspopup="listbox"
           aria-expanded={open}
           className={cn(
@@ -83,6 +83,7 @@ export function MultiSelectDropdown({
             triggerClassName
           )}
         >
+          <span className="sr-only">{fieldLabel}</span>{' '}
           <span
             className={cn(
               "flex-1 min-w-0 truncate text-left",

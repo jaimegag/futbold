@@ -523,9 +523,9 @@ describe('MatchesPage tournament axis rendering (Task 2, Phase 94 plan 02)', () 
 
     renderPage('/matches');
 
-    await screen.findByText('Season');
-    // MatchTable also has a sortable "Tournament" column header button — scope to the Label
-    // caption specifically so this assertion doesn't collide with it.
+    // Scope to the Label caption specifically: "Season" also now names the trigger's sr-only
+    // field-identity span (G-94-4), and "Tournament" also labels the sortable column header.
+    await screen.findByText('Season', { selector: 'label' });
     expect(screen.getByText('Tournament', { selector: 'label' })).toBeDefined();
     // Exactly two MultiSelectDropdown triggers render — Season (defaults to "2025") and
     // Tournament (defaults to the "All tournaments" placeholder, empty selection).
@@ -610,7 +610,9 @@ describe('MatchesPage tournament axis rendering (Task 2, Phase 94 plan 02)', () 
     await screen.findByRole('table');
 
     const seasonTrigger = filterTrigger('season');
-    const triggerSpan = seasonTrigger.querySelector('span');
+    // The trigger's first span is now the sr-only field-identity span (G-94-4) — scope past
+    // it to the value span, which is the one that must carry the truncation classes.
+    const triggerSpan = seasonTrigger.querySelector('span:not(.sr-only)');
     expect(triggerSpan).not.toBeNull();
     // Positive: the truncating span carries both classes needed for a flex child to shrink
     // and clip (min-w-0 overrides the flex item's default min-width: auto).

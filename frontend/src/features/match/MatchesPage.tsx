@@ -176,12 +176,12 @@ export function MatchesPage() {
       {filtersAvailable && (
         <div className="mb-4 flex flex-col gap-3 md:flex-row md:items-end md:gap-4">
           <div className="w-full md:w-48">
-            <Label id="matches-season-label" htmlFor="matches-season-filter" className="text-xs mb-1 block">
+            <Label id="matches-season-label" className="text-xs mb-1 block">
               Season
             </Label>
             <MultiSelectDropdown
               id="matches-season-filter"
-              labelledBy="matches-season-label"
+              fieldLabel="Season"
               options={seasonOptions}
               selected={selectedSeasons}
               onChange={handleSeasonChange}
@@ -190,12 +190,12 @@ export function MatchesPage() {
             />
           </div>
           <div className="w-full md:w-64">
-            <Label id="matches-tournament-label" htmlFor="matches-tournament-filter" className="text-xs mb-1 block">
+            <Label id="matches-tournament-label" className="text-xs mb-1 block">
               Tournament
             </Label>
             <MultiSelectDropdown
               id="matches-tournament-filter"
-              labelledBy="matches-tournament-label"
+              fieldLabel="Tournament"
               options={tournamentOptions}
               selected={selectedTournamentIds}
               onChange={handleTournamentChange}

@@ -258,8 +258,16 @@ drivers) is smaller, while every verdict the guard reaches today is unchanged.
 **Plans**: 3 plans
 
 Plans:
+**Wave 1**
+
 - [ ] 95-01-PLAN.md — D-07 one-way gate, D-12 before-capture and D-11 baseline, then a tracer slice proving the record table end-to-end on three ids
+
+**Wave 2** *(blocked on Wave 1 completion)*
+
 - [ ] 95-02-PLAN.md — convert the remaining 39 ids onto four generic ops, merge the appliers, and land the D-14 doc updates in the same commit
+
+**Wave 3** *(blocked on Wave 2 completion)*
+
 - [ ] 95-03-PLAN.md — full local script-suite run, then the D-13 CI proof against the pushed commit
 
 ## Progress

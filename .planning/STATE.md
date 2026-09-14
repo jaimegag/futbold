@@ -4,16 +4,16 @@ milestone: v5.0
 milestone_name: Player-Facing Views, Stats Defaults & Matches Rework
 current_phase: 95
 current_phase_name: Failsafe Corpus Paydown
-status: discussing
-stopped_at: Phase 95 context gathered (95-CONTEXT.md written); next is /gsd-plan-phase 95
-last_updated: "2026-09-14T13:45:19.365Z"
+status: planning
+stopped_at: Phase 95 planned (3 plans, 3 waves); next is /gsd-execute-phase 95
+last_updated: "2026-09-14T14:31:54.506Z"
 last_activity: 2026-09-14
-last_activity_desc: Phase 95 context gathered — corpus paydown decisions locked
-state_head: 10c8d138bf0b995040c52f3df2eeb9e83c155972
+last_activity_desc: Phase 95 planned — 3 plans across 3 waves, plan-checker passed (0 blockers)
+state_head: 368b33a58f1261f406fc981d417a21c57bdf51b5
 progress:
   total_phases: 4
   completed_phases: 3
-  total_plans: 13
+  total_plans: 16
   completed_plans: 13
   percent: 75
 ---
@@ -25,15 +25,15 @@ progress:
 See: .planning/PROJECT.md (updated 2026-09-07 after v4.4 milestone close)
 
 **Core value:** A manager can run their entire team — roster to results — in one place, with stats flowing in automatically from SubTime CSV exports and available to players without extra work.
-**Current focus:** Phase 94 — Matches View Rework
+**Current focus:** Phase 95 — Failsafe Corpus Paydown
 
 ---
 
 ## Current Position
 
-Phase: 95 — Failsafe Corpus Paydown
+Phase: 95 (Failsafe Corpus Paydown) — READY TO EXECUTE
 Plan: Not started
-Status: Ready to plan
+Status: Ready to execute
 truths the earlier pass had left unverified (long-text season truncation, mobile card truncation at
 390px, sub-`md` filter stacking) are now VERIFIED — `94-UAT.md` recorded live-browser passes for all
 three under Chrome device emulation, superseding the older report.
@@ -236,7 +236,7 @@ promoted from PROJECT.md, and one Phase 80 residual. Same posture as v4.1 and v4
 ## Session Continuity
 
 Last session: 2026-09-14T13:45:18.862Z
-Stopped at: Phase 95 context gathered (95-CONTEXT.md written); next is /gsd-plan-phase 95
+Stopped at: Phase 95 planned (3 plans, 3 waves); next is /gsd-execute-phase 95
 All three of Phase 94's plans (94-01, 94-02, 94-03) are executed and committed — the
 season-scoped default, the Season+Tournament filter axes, and the D-17 filtered-to-zero
 empty state are all shipped, tested, and green on the mandatory frontend gate. What

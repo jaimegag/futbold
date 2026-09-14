@@ -5,16 +5,16 @@ milestone_name: Player-Facing Views, Stats Defaults & Matches Rework
 current_phase: 95
 current_phase_name: Failsafe Corpus Paydown
 status: executing
-stopped_at: Completed 95-01-PLAN.md
-last_updated: "2026-09-14T19:36:48.850Z"
+stopped_at: Completed 95-02-PLAN.md
+last_updated: "2026-09-14T20:22:15.615Z"
 last_activity: 2026-09-14
 last_activity_desc: Phase 95 execution started
-state_head: 83974f394fdaa24375e500546fcc116bf8e841a6
+state_head: 5db304bda8afbf9409266951e83a991098f227dd
 progress:
   total_phases: 4
   completed_phases: 3
   total_plans: 16
-  completed_plans: 14
+  completed_plans: 15
   percent: 75
 ---
 
@@ -32,8 +32,10 @@ See: .planning/PROJECT.md (updated 2026-09-07 after v4.4 milestone close)
 ## Current Position
 
 Phase: 95 (Failsafe Corpus Paydown) — EXECUTING
-Plan: 2 of 3
-Status: Plan 01 complete (thin-slice table-driven corpus collapse proven on 3 ids); plan 02 next
+Plan: 3 of 3
+Status: Plans 01 and 02 complete (table-driven corpus collapse: all 42 ids converted, appliers
+merged into apply_corpus_mutation, docs landed); plan 03 next — pushes main and observes a real
+CI run of test-scripts to discharge D-13 (autonomous: false, requires developer authorization).
 truths the earlier pass had left unverified (long-text season truncation, mobile card truncation at
 390px, sub-`md` filter stacking) are now VERIFIED — `94-UAT.md` recorded live-browser passes for all
 three under Chrome device emulation, superseding the older report.
@@ -235,8 +237,8 @@ promoted from PROJECT.md, and one Phase 80 residual. Same posture as v4.1 and v4
 
 ## Session Continuity
 
-Last session: 2026-09-14T19:36:48.814Z
-Stopped at: Completed 95-01-PLAN.md
+Last session: 2026-09-14T20:22:07.499Z
+Stopped at: Completed 95-02-PLAN.md
 All three of Phase 94's plans (94-01, 94-02, 94-03) are executed and committed — the
 season-scoped default, the Season+Tournament filter axes, and the D-17 filtered-to-zero
 empty state are all shipped, tested, and green on the mandatory frontend gate. What
@@ -335,6 +337,7 @@ Resume file: None
 | Phase 94-matches-view-rework P02 | ~15 min | 2 tasks | 4 files |
 | Phase 94 P03 | ~35min (Tasks 1-2) + ~15min (Task 3 staging) | 3 tasks | 2 files |
 | Phase 95 P01 | 55min | 3 tasks | 1 files |
+| Phase 95 P02 | 95min | 3 tasks | 3 files |
 
 ## Decisions
 
@@ -426,6 +429,7 @@ Resume file: None
 - [Phase 94-matches-view-rework]: Tournament filter axis added beside Season on /matches, ANDed together, options constrained to the season slice by construction (E3/empty), impossible selections pruned from the URL on season change (E3/partial). — Completes UX-15 success criterion 2 (find matches by season or tournament) inside /matches per D-15/D-16; also fixes the shared MultiSelectDropdown trigger truncation trap (min-w-0).
 - [Phase 94]: [Phase 94]: 94-03: isFilteredEmpty fires only when filtersAvailable AND an active selection on either axis AND zero filteredMatches (D-17); Tournament axis cannot independently trigger it by 94-02's own D-16/E3-empty construction, so both reachable-zero tests exploit resolveSeasonSelection treating NO_SEASON_VALUE as unconditionally known — live-browser proof of UX-15 deferred (no Chrome tool access in this executor), staged futbold_demo/backend/frontend left running for a follow-up session per 90-04/90-07 precedent
 - [Phase 95]: Phase 95 plan 01: proved the table-driven corpus collapse mechanism end-to-end on a 3-id thin slice (D-01/D-02/D-03/D-04); recovered task ordering after a prior pass applied task 3's edits before task 2's D-12/D-11 instruments
+- [Phase 95]: Phase 95 plan 02: converted the remaining 39 corpus ids onto the table-driven record (16 after-line, 6 before-line, 7 replace-in-line, 3 delete-line, 10 bespoke — matching the final op vocabulary exactly), merged apply_bypass_mutation()/apply_healthy_mutation() into a single apply_corpus_mutation() dispatcher, and removed the `legacy` scaffold entirely; all three D-11 regions measurably smaller than baseline (454/181/126 vs 513/203/130), file total 2,136->2,051; D-12 byte-identical capture diff held across every task boundary; CLAUDE.md + README.md landed in the same commit as the final code change (D-14). 95-03-PLAN.md remains, requiring developer-authorized CI push to discharge D-13.
 
 ## Deferred Items — Acknowledged at Milestone Close
 

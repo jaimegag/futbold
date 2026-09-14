@@ -3,7 +3,7 @@ status: complete
 phase: 94-matches-view-rework
 source: [94-VERIFICATION.md]
 started: 2026-09-13T13:10:00Z
-updated: 2026-09-13T23:02:58Z
+updated: 2026-09-13T23:59:00Z
 ---
 
 ## Current Test
@@ -56,12 +56,55 @@ computes just "Season", making that form unverifiable in the suite. Real browser
 If the lost value disclosure matters, the follow-up options are that self-referencing form (with a
 browser-level check instead of a unit test) or an aria-live region.
 
+### 5. Computed accessible name for the filter triggers carries both field identity and value, in a real browser (G-94-4, plan 94-05)
+expected: Each of the three trigger computed accessible names — `/matches` Season, `/matches`
+Tournament, and PlayerTradingCard's "By Season" trigger — read out of Chrome's own Accessibility
+pane (Computed Properties -> Name) contains BOTH the field identity ("Season"/"Tournament") and the
+current selection value (e.g. "Season 2025-26", not "Season"). The words "Season"/"Tournament" are
+NOT visible inside the trigger boxes. The PlayerTradingCard selector row still truncates its value
+with a trailing ellipsis and keeps its chevron.
+result: pending
+observed: >-
+  Structural DOM was read directly and confirmed for all three triggers: each carries an sr-only
+  span with the field-identity text ("Season"/"Tournament") as the first child, followed by the
+  visible value span, per 94-04's `fieldLabel` implementation. `document.querySelectorAll('label[for]')`
+  on `/matches` returns an empty list — the row-D host-language-label trap is confirmed absent, so
+  nothing overrides name-from-content. Neither trigger has `aria-hidden` inside it, `aria-labelledby`
+  is null on all three, and `aria-label` is null on all three. The two `/matches` visible captions
+  are unchanged. The PlayerTradingCard trigger's value span measured `scrollWidth 57 == clientWidth 57`
+  at a 107px button — it did not need to truncate at "2026-27", so truncation itself was not
+  exercised, only non-regression of the row's layout (chevron in place, no visual change) was
+  observed. Chrome's AX tree exposes both the field-identity node and the value node as children of
+  the button (neither is pruned). However, the **composed accessible name string itself** — the one
+  property this test exists to confirm — could not be read: `window.getComputedAccessibleNode` is
+  not shipped in the available Chrome, and the DevTools Accessibility pane's Computed Properties ->
+  Name panel was not reachable through the available tooling. Two indirect probes were tried and
+  they contradicted each other (one reported "Season 2026-27" for the trading-card trigger and bare
+  "Season" for the `/matches` triggers despite identical DOM shape, most likely a proximity-based
+  guess off the visible `/matches` caption rather than a real HTML-AAM computation) — both are
+  discounted as evidence per this plan's own rule that only a name read directly out of the
+  browser's own accessibility inspector counts.
+residual: >-
+  Open http://localhost:5173/matches in Chrome, DevTools -> Elements -> select the Season filter
+  `button` -> Accessibility pane -> Computed Properties -> Name, and confirm it reads
+  "Season 2025-26" rather than "Season". Repeat for the Tournament trigger
+  (`#matches-tournament-filter`) and for the PlayerTradingCard season trigger
+  (`/players/{id}`, Card tab, "By Season"). Three reads, roughly thirty seconds.
+
+Why human: the reader/viewer user this gap exists for experiences the browser's own accessible-name
+computation, not `dom-accessibility-api`'s (what 94-04's unit suite uses). 94-04's assertions prove
+the DOM shape and the jsdom-computed name and were built on a plan-time measurement of that library;
+per D-03, only a real browser's own accessibility inspector can confirm the two agree. That single
+read is the one property in G-94-4 that structural DOM inspection cannot stand in for, and it
+remains genuinely unobserved after this session — recorded as pending, not as a pass, per this
+plan's explicit prohibition against inferring a name string.
+
 ## Summary
 
-total: 4
+total: 5
 passed: 3
 issues: 1
-pending: 0
+pending: 1
 skipped: 0
 blocked: 0
 
@@ -69,30 +112,28 @@ blocked: 0
 
 - gap_id: G-94-4
   truth: "A screen-reader user can hear both the field identity and the currently selected value when focusing a filter trigger"
-  status: failed
-  reason: "User reported: there is a reader/viewer user, don't forget - we need to fix this. Scope decision: all four surfaces."
-  severity: major
-  test: 4
+  status: pending
+  reason: "Code fix SHIPPED in plan 94-04: a required fieldLabel prop on the shared MultiSelectDropdown composes an sr-only field-identity span with the visible value across all eight trigger call sites on all four surfaces, proven by rendered accessible-name unit assertions (dom-accessibility-api) on three surfaces plus a type-gate + source grep on the fourth (StatsPage). Plan 94-05's live-browser pass (D-03) confirmed the resulting DOM shape in real Chrome — sr-only field-identity span present, row-D label[for] trap absent, captions and PlayerTradingCard layout unchanged — but could not read the one remaining property, the browser's own COMPOSED accessible-name string, out of the Accessibility pane (tooling limitation, not a contradicting result; see UAT test 5). What remains is that one browser read, not further code work."
+  severity: minor
+  test: 5
   scope_decision: "All four MultiSelectDropdown surfaces, not just the two /matches triggers phase 94 touched. Widens phase 94 scope by operator decision (2026-09-13)."
   affected_surfaces:
     - path: "frontend/src/features/match/MatchesPage.tsx"
-      lines: "182, 196"
-      state: "Caption + aria-labelledby present; aria-labelledby REPLACES the name, so the selected value is no longer announced. Changed by bd35f1b (phase 94)."
+      lines: "182, 196 (94-CONTEXT-era); fieldLabel wiring landed in 94-04"
+      state: "FIXED (94-04): fieldLabel=\"Season\"/\"Tournament\" passed; htmlFor association on the captions removed (row-D trap closed, confirmed absent in 94-05's live DOM read)."
       users: "admin, reader"
     - path: "frontend/src/features/stats/StatsPage.tsx"
-      lines: "133, 146"
-      state: "No caption, no aria-labelledby. Accessible name is the selected value only - no field identity. Pre-existing."
+      lines: "133, 146 (94-CONTEXT-era); fieldLabel wiring landed in 94-04"
+      state: "FIXED (94-04): fieldLabel passed at both call sites; proven by required-prop type gate + source grep (NAMED RESIDUAL, no render harness — see 94-04-SUMMARY.md)."
       users: "admin, reader"
     - path: "frontend/src/features/cards/CardsPage.tsx"
-      lines: "117, 133"
-      state: "No caption, no aria-labelledby. Accessible name is the selected value only - no field identity. Pre-existing."
+      lines: "117, 133 (94-CONTEXT-era); fieldLabel wiring landed in 94-04"
+      state: "FIXED (94-04): fieldLabel passed at both call sites; rendered accessible-name assertions added."
       users: "admin, reader"
     - path: "frontend/src/features/player-detail/PlayerTradingCard.tsx"
-      lines: "276, 287"
-      state: "No caption, no aria-labelledby. Accessible name is the selected value only. Pre-existing. The ONLY affected surface a token user can reach."
+      lines: "276, 287 (94-CONTEXT-era); fieldLabel wiring landed in 94-04"
+      state: "FIXED (94-04): fieldLabel passed at both call sites; rendered accessible-name assertions added; 94-05 confirmed the uncontrolled selector row's layout and truncation shape are unchanged in real Chrome. The ONLY affected surface a token user can reach."
       users: "admin, reader, token"
   missing:
-    - "Self-referencing aria-labelledby on each trigger (caption id + trigger's own id) so the accessible name is \"Season 2025\", not \"Season\""
-    - "Captions (or aria-label) for the StatsPage, CardsPage and PlayerTradingCard triggers, which currently have no field identity at all"
-    - "A live-browser verification route for the accessible name, since dom-accessibility-api drops the self-reference and computes only the caption - the vitest suite structurally cannot prove this fix"
-  notes: "Token users cannot reach /matches (App.tsx:55-56, VIEW-09/D-15), so the phase-94 change itself affects admin and reader only. PlayerTradingCard is the token-reachable surface."
+    - "One live-browser read of the composed accessible-name string (Chrome DevTools Accessibility pane, Computed Properties -> Name) for the /matches Season trigger, the /matches Tournament trigger, and the PlayerTradingCard By Season trigger — see UAT test 5's `residual` field for the exact steps. Everything else G-94-4 named is closed."
+  notes: "Token users cannot reach /matches (App.tsx:55-56, VIEW-09/D-15), so the phase-94 change itself affects admin and reader only. PlayerTradingCard is the token-reachable surface. IN-01 and IN-03 from 94-REVIEW.md, unrelated code-review residuals surfaced during the same phase, are filed separately as todos under .planning/todos/pending/ rather than tracked here."

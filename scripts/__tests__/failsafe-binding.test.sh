@@ -1070,13 +1070,6 @@ apply_bypass_mutation() {
       result="$(insert_before_pattern "${without}" '</build>' "${insert_text}")"
       printf '%s\n' "${result}" > "${dst}"
       ;;
-    pom-exec-configuration-attributed)
-      local old_line indent new_block
-      old_line="$(line_containing "${src}" '<id>integration-tests</id>')"
-      indent="$(indent_of "${old_line}")"
-      new_block="$(printf '%s\n%s<configuration combine.children="append">\n%s  <skip>false</skip>\n%s</configuration>' "${old_line}" "${indent}" "${indent}" "${indent}")"
-      literal_replace "${src}" "${dst}" "${old_line}" "${new_block}"
-      ;;
     wf-maven-test-skip)
       local old_line new_line
       old_line="$(line_containing "${src}" 'mvn --batch-mode verify 2>&1')"
@@ -1111,57 +1104,6 @@ apply_bypass_mutation() {
       verify_line="$(sed -n "${verify_num}p" "${src}")"
       old_block="$(printf '%s\n%s' "${it_line}" "${verify_line}")"
       literal_replace "${src}" "${dst}" "${old_block}" "${it_line}"
-      ;;
-    pom-version-above-artifactid)
-      local old_line indent new_block
-      old_line="$(line_containing "${src}" '<artifactId>maven-failsafe-plugin</artifactId>')"
-      indent="$(indent_of "${old_line}")"
-      new_block="$(printf '%s<version>3.5.2</version>\n%s' "${indent}" "${old_line}")"
-      literal_replace "${src}" "${dst}" "${old_line}" "${new_block}"
-      ;;
-    pom-rerun-knob)
-      local old_line indent new_block
-      old_line="$(line_containing "${src}" '<classesDirectory>')"
-      indent="$(indent_of "${old_line}")"
-      new_block="$(printf '%s\n%s<rerunFailingTestsCount>2</rerunFailingTestsCount>' "${old_line}" "${indent}")"
-      literal_replace "${src}" "${dst}" "${old_line}" "${new_block}"
-      ;;
-    pom-config-ignore-failures)
-      # 84-16: an ignore-test-failures knob in the same Failsafe <configuration> node — the ITs
-      # run, report failures, and verify still exits zero.
-      local old_line indent new_block
-      old_line="$(line_containing "${src}" '<classesDirectory>')"
-      indent="$(indent_of "${old_line}")"
-      new_block="$(printf '%s\n%s<testFailureIgnore>true</testFailureIgnore>' "${old_line}" "${indent}")"
-      literal_replace "${src}" "${dst}" "${old_line}" "${new_block}"
-      ;;
-    pom-skip-maven-property)
-      # 84-16: the skip knob defined as a maven property (outside the Failsafe element entirely)
-      # rather than inside its configuration — the route POM-CONFIG-KEYSET's closed set cannot see,
-      # caught instead by the whole-document POM-SKIP-PROPERTY shape rule.
-      local old_line new_block
-      old_line="$(line_containing "${src}" '<java.version>21</java.version>')"
-      new_block="$(printf '%s\n    <failsafe.skip>true</failsafe.skip>' "${old_line}")"
-      literal_replace "${src}" "${dst}" "${old_line}" "${new_block}"
-      ;;
-    pom-plugin-inherited-key)
-      # 84-16: a plugin-element-level key outside POM-PLUGIN-KEYSET's closed set — <inherited> is a
-      # real Maven <plugin> child element, named nowhere else in this suite.
-      local old_line indent new_block
-      old_line="$(line_containing "${src}" '<artifactId>maven-failsafe-plugin</artifactId>')"
-      indent="$(indent_of "${old_line}")"
-      new_block="$(printf '%s\n%s<inherited>false</inherited>' "${old_line}" "${indent}")"
-      literal_replace "${src}" "${dst}" "${old_line}" "${new_block}"
-      ;;
-    pom-config-argline-key)
-      # 84-16: a real Failsafe configuration parameter (JVM argument line) that no rule in this
-      # suite, this plan, or the review names — the id that locks the PROPERTY rather than any
-      # spelling: it is what a future round would have to delete to reintroduce this class.
-      local old_line indent new_block
-      old_line="$(line_containing "${src}" '<classesDirectory>')"
-      indent="$(indent_of "${old_line}")"
-      new_block="$(printf '%s\n%s<argLine>-Xmx2g</argLine>' "${old_line}" "${indent}")"
-      literal_replace "${src}" "${dst}" "${old_line}" "${new_block}"
       ;;
     wf-ryuk-job-level)
       local ryuk_line perm_line new_perm_block
@@ -1205,20 +1147,6 @@ apply_bypass_mutation() {
       new_line="$(sed 's/needs: \[test-backend, test-frontend, test-scripts\]/needs: [test-frontend, test-scripts]/' <<< "${old_line}")"
       literal_replace "${src}" "${dst}" "${old_line}" "${new_line}"
       ;;
-    wf-new-ungated-job)
-      # Locks the PROPERTY rather than the spelling: a job named nowhere in this suite, this
-      # plan, or any prior review, added without being wired into the deploy dependency array.
-      local deploy_line new_block
-      deploy_line="$(line_containing "${src}" '  deploy:')"
-      new_block="$(printf '  wf-new-ungated-job-fixture:\n    runs-on: ubuntu-latest\n    steps:\n      - run: echo hi\n\n%s' "${deploy_line}")"
-      literal_replace "${src}" "${dst}" "${deploy_line}" "${new_block}"
-      ;;
-    wf-job-continue-on-error)
-      local old_line new_block
-      old_line="$(line_containing "${src}" '  test-backend:')"
-      new_block="$(printf '%s\n    continue-on-error: true' "${old_line}")"
-      literal_replace "${src}" "${dst}" "${old_line}" "${new_block}"
-      ;;
     wf-classifier-guard-negated)
       # 84-15 / WR-02: the guard negated — satisfied the deleted containment test (any expression
       # containing a failure() call) while running the classifier only on GREEN builds, the
@@ -1228,31 +1156,6 @@ apply_bypass_mutation() {
       indent="$(indent_of "${old_line}")"
       new_line="${indent}if: '!(failure() && steps.backend-tests.outcome == ''failure'')'"
       literal_replace "${src}" "${dst}" "${old_line}" "${new_line}"
-      ;;
-    wf-env-extra-key)
-      # 84-15: a third key on the maven step's own env — the route WF-ENV-CLOSED replaces the
-      # key-name ban with. Also the exact WR-06 heap-setting spelling, now correctly caught as an
-      # unreviewed env change rather than misdescribed as a skip flag.
-      local old_line new_block
-      old_line="$(line_containing "${src}" 'TESTCONTAINERS_RYUK_DISABLED: "true"')"
-      new_block="$(printf '%s\n          MAVEN_OPTS: "-Xmx2g"' "${old_line}")"
-      literal_replace "${src}" "${dst}" "${old_line}" "${new_block}"
-      ;;
-    wf-container-map-form)
-      # 84-15: a map-form container on the test-backend job, carrying an env key that restricts
-      # the integration-test set via container.env — a route neither env-closure part names.
-      local old_line new_block
-      old_line="$(line_containing "${src}" '  test-backend:')"
-      new_block="$(printf '%s\n    container:\n      image: eclipse-temurin:21-jdk\n      env:\n        MAVEN_ARGS: "-Dit.test=SomeIT"' "${old_line}")"
-      literal_replace "${src}" "${dst}" "${old_line}" "${new_block}"
-      ;;
-    wf-env-injection)
-      # 84-15: a step before the maven step that writes into the job's environment file
-      # ($GITHUB_ENV) — the visible half of WF-ENV-INJECTION's deliberately partial coverage.
-      local old_line new_block
-      old_line="$(line_containing "${src}" '- name: Run backend unit + Testcontainers ITs')"
-      new_block="$(printf '      - name: Export a variable for later steps\n        run: echo "MAVEN_ARGS=-Dit.test=SomeIT" >> "$GITHUB_ENV"\n%s' "${old_line}")"
-      literal_replace "${src}" "${dst}" "${old_line}" "${new_block}"
       ;;
     *)
       echo "FATAL: apply_bypass_mutation — unknown bypass id '${id}'" >&2
@@ -1303,24 +1206,6 @@ apply_healthy_mutation() {
         emit_from "${src}" $((dir_num + 1))
       } > "${dst}"
       ;;
-    healthy-pom-unrelated-plugin)
-      local content insert_text result
-      content="$(cat "${src}")"
-      insert_text='      <plugin>
-        <groupId>org.apache.maven.plugins</groupId>
-        <artifactId>maven-checkstyle-plugin</artifactId>
-      </plugin>'
-      result="$(insert_before_pattern "${content}" '</plugins>' "${insert_text}")"
-      printf '%s\n' "${result}" > "${dst}"
-      ;;
-    healthy-pom-config-comment)
-      # 84-16: a comment placed INSIDE the Failsafe <configuration> node — a comment is not a key
-      # to a parser, so POM-CONFIG-KEYSET's closed set must stay silent on it.
-      local old_line new_block
-      old_line="$(line_containing "${src}" '<failIfNoTests>true</failIfNoTests>')"
-      new_block="$(printf '%s\n          <!-- comment inside the Failsafe configuration node -->' "${old_line}")"
-      literal_replace "${src}" "${dst}" "${old_line}" "${new_block}"
-      ;;
     healthy-pom-config-reorder-reindent)
       # 84-16: the two Failsafe configuration keys in the opposite order, reindented with tabs
       # (a distinct mutation from healthy-pom-whitespace-reflow's 2-space reflow) — proves
@@ -1339,15 +1224,6 @@ apply_healthy_mutation() {
         emit_from "${src}" $((dir_num + 1))
       } > "${dst}"
       ;;
-    healthy-wf-yaml-comment)
-      # The exact edit the OLD whole-file reaper occurrence count would have reddened on a
-      # correct file: a comment naming TESTCONTAINERS_RYUK_DISABLED is not an occurrence of the
-      # key itself to a parser, but was to a text-matching count.
-      local old_line new_block
-      old_line="$(line_containing "${src}" '- name: Run backend unit')"
-      new_block="$(printf '      # TESTCONTAINERS_RYUK_DISABLED is intentionally set on this step only (see below)\n%s' "${old_line}")"
-      literal_replace "${src}" "${dst}" "${old_line}" "${new_block}"
-      ;;
     healthy-wf-quote-style)
       # Single- vs double-quoted YAML scalars are IDENTICAL to a parser; a regex keyed on one
       # quote style was not.
@@ -1356,36 +1232,12 @@ apply_healthy_mutation() {
       new_line="$(sed "s/\"true\"/'true'/" <<< "${old_line}")"
       literal_replace "${src}" "${dst}" "${old_line}" "${new_line}"
       ;;
-    healthy-wf-extra-step)
-      local old_line new_block
-      old_line="$(line_containing "${src}" 'test-frontend:')"
-      new_block="$(printf '      - name: Print backend job summary (unrelated, healthy addition)\n        run: echo "backend tests finished"\n\n%s' "${old_line}")"
-      literal_replace "${src}" "${dst}" "${old_line}" "${new_block}"
-      ;;
     healthy-wf-needs-reordered)
       # The false-RED lock for WF-DEPLOY-NEEDS-CLOSED: a set comparison must be order-independent.
       local old_line new_line
       old_line="$(line_containing "${src}" 'needs: [test-backend, test-frontend, test-scripts]')"
       new_line="$(sed 's/needs: \[test-backend, test-frontend, test-scripts\]/needs: [test-scripts, test-backend, test-frontend]/' <<< "${old_line}")"
       literal_replace "${src}" "${dst}" "${old_line}" "${new_line}"
-      ;;
-    healthy-wf-nondeploy-if)
-      # Locks WF-DEPLOY-UNCONDITIONAL's scope: a condition key on a job with no dependency array
-      # (test-frontend) gates nothing, so the rule must stay silent on it rather than banning the
-      # key across the whole file.
-      local old_line new_block
-      old_line="$(line_containing "${src}" '  test-frontend:')"
-      new_block="$(printf '%s\n    if: ${{ always() }}' "${old_line}")"
-      literal_replace "${src}" "${dst}" "${old_line}" "${new_block}"
-      ;;
-    healthy-wf-retry-comment)
-      # 84-15 / WR-05: a comment inside the maven step's run scalar containing the word "retry" —
-      # the exact false-RED the deleted hand-rolled-retry text probe used to produce, now
-      # impossible because the probe that produced it is gone.
-      local old_line new_block
-      old_line="$(line_containing "${src}" 'set -o pipefail')"
-      new_block="$(printf '%s\n          # This step must never retry the maven invocation (D-06).' "${old_line}")"
-      literal_replace "${src}" "${dst}" "${old_line}" "${new_block}"
       ;;
     healthy-wf-env-reorder-requote)
       # 84-15: the maven step's two env keys in the opposite order, with one value's quote style
@@ -1401,15 +1253,6 @@ apply_healthy_mutation() {
         printf '          SPRING_PROFILES_ACTIVE: it\n'
         emit_from "${src}" $((line2 + 1))
       } > "${dst}"
-      ;;
-    healthy-wf-deploy-job-env)
-      # 84-15: an env key on the DEPLOY job — proves WF-ENV-CASCADE-CLOSED is scoped to the
-      # nodes that actually reach maven (test-backend job + workflow top level), not banned
-      # across the document.
-      local old_line new_block
-      old_line="$(line_containing "${src}" '  deploy:')"
-      new_block="$(printf '%s\n    env:\n      DEPLOY_ONLY_FLAG: "on"' "${old_line}")"
-      literal_replace "${src}" "${dst}" "${old_line}" "${new_block}"
       ;;
     *)
       echo "FATAL: apply_healthy_mutation — unknown healthy id '${id}'" >&2
@@ -1497,22 +1340,29 @@ corpus_table_preflight() {
 # the @@NL@@ sentinel insert_before_pattern() above already uses for a different purpose
 # (crossing an awk -v boundary) — a payload carrying either literal spelling would be a collision
 # caught by grep before it could ever mis-expand.
+#
+# Emits a trailing @END@ sentinel (stripped by every caller via "${expanded%@END@}") rather than
+# the expanded text bare: a payload whose last sentinel is a trailing @NL@ (wf-new-ungated-job,
+# healthy-wf-extra-step — a deliberate blank line before the anchor) would otherwise have that
+# newline silently swallowed by the CALLER's own "$(payload_expand ...)" command substitution,
+# which strips ALL trailing newlines from its output — a bug this plan's own D-12 capture diff
+# caught directly (the blank line went missing from both fixtures). Anchoring a non-newline
+# sentinel after it is what makes the newline survive the round trip through $(...).
 payload_expand() {
   local payload="$1" anchor_line="$2"
   local indent
   indent="$(indent_of "${anchor_line}")"
   payload="${payload//@INDENT@/${indent}}"
   payload="${payload//@NL@/$'\n'}"
-  printf '%s' "${payload}"
+  printf '%s@END@' "${payload}"
 }
 
 # apply_table_mutation <op> <anchor> <anchor2> <payload> <src> <dst> — the generic applier the
 # table-driven ids route through, composing the SAME primitives (line_containing, indent_of,
 # literal_replace) the hand-written apply_bypass_mutation()/apply_healthy_mutation() branches
-# above already use — never a regex substitution. This plan carries the after-line op only; the
-# other three ops arrive in plan 02, which also merges the bespoke case dispatch into this
-# function. anchor2 is accepted but unused by after-line — reserved for delete-line-after in
-# plan 02.
+# above already use — never a regex substitution. 95-01 carried after-line only; 95-02 (this
+# plan) adds before-line here — replace-in-line and delete-line, plus the bespoke merge, land
+# later in the same plan.
 apply_table_mutation() {
   local op="$1" anchor="$2" anchor2="$3" payload="$4" src="$5" dst="$6"
   case "${op}" in
@@ -1524,7 +1374,19 @@ apply_table_mutation() {
       local anchor_line expanded_payload new_block
       anchor_line="$(line_containing "${src}" "${anchor}")"
       expanded_payload="$(payload_expand "${payload}" "${anchor_line}")"
+      expanded_payload="${expanded_payload%@END@}"
       new_block="$(printf '%s\n%s' "${anchor_line}" "${expanded_payload}")"
+      literal_replace "${src}" "${dst}" "${anchor_line}" "${new_block}"
+      ;;
+    before-line)
+      # Insert payload (expanded against the anchor line's own indent, may be multi-line via
+      # @NL@) as new line(s) immediately before the first line containing anchor — the mirror
+      # image of after-line, composing the same primitives.
+      local anchor_line expanded_payload new_block
+      anchor_line="$(line_containing "${src}" "${anchor}")"
+      expanded_payload="$(payload_expand "${payload}" "${anchor_line}")"
+      expanded_payload="${expanded_payload%@END@}"
+      new_block="$(printf '%s\n%s' "${expanded_payload}" "${anchor_line}")"
       literal_replace "${src}" "${dst}" "${anchor_line}" "${new_block}"
       ;;
     *)
@@ -1928,16 +1790,24 @@ trap 'ledger_fixture_cleanup; corpus_fixture_cleanup' EXIT
 BYPASS_CORPUS=(
   'pom-relocate-bare│pom│legacy││││POM-MEMBERSHIP'
   'pom-second-declaration│pom│legacy││││POM-DECL-UNIQUE'
-  'pom-exec-configuration-attributed│pom│legacy││││POM-EXEC-CONFIG,POM-EXECUTION-KEYSET,POM-SKIP-PROPERTY'
+  'pom-exec-configuration-attributed│pom│after-line│<id>integration-tests</id>││@INDENT@<configuration combine.children="append">@NL@@INDENT@  <skip>false</skip>@NL@@INDENT@</configuration>│POM-EXEC-CONFIG,POM-EXECUTION-KEYSET,POM-SKIP-PROPERTY'
   'pom-failIfNoTests-false│pom│legacy││││POM-FAILIFNOTESTS'
   'pom-drop-verify-goal│pom│legacy││││POM-GOAL-VERIFY'
-  'pom-version-above-artifactid│pom│legacy││││POM-LOCAL-VERSION,POM-PLUGIN-KEYSET'
+  'pom-version-above-artifactid│pom│before-line│<artifactId>maven-failsafe-plugin</artifactId>││@INDENT@<version>3.5.2</version>│POM-LOCAL-VERSION,POM-PLUGIN-KEYSET'
   'pom-skip-hatch│pom│after-line│<classesDirectory>││@INDENT@<disabledWithoutDocker>true</disabledWithoutDocker>│POM-CONFIG-KEYSET,POM-SKIP-HATCH'
-  'pom-rerun-knob│pom│legacy││││POM-CONFIG-KEYSET,POM-RERUN'
-  'pom-config-ignore-failures│pom│legacy││││POM-CONFIG-KEYSET,POM-SKIP-PROPERTY'
-  'pom-skip-maven-property│pom│legacy││││POM-SKIP-PROPERTY'
-  'pom-plugin-inherited-key│pom│legacy││││POM-PLUGIN-KEYSET'
-  'pom-config-argline-key│pom│legacy││││POM-CONFIG-KEYSET'
+  'pom-rerun-knob│pom│after-line│<classesDirectory>││@INDENT@<rerunFailingTestsCount>2</rerunFailingTestsCount>│POM-CONFIG-KEYSET,POM-RERUN'
+  # 84-16: an ignore-test-failures knob in the same Failsafe <configuration> node — the ITs run,
+  # report failures, and verify still exits zero.
+  'pom-config-ignore-failures│pom│after-line│<classesDirectory>││@INDENT@<testFailureIgnore>true</testFailureIgnore>│POM-CONFIG-KEYSET,POM-SKIP-PROPERTY'
+  # 84-16: the skip knob defined as a maven property (outside the Failsafe element entirely) —
+  # the route POM-CONFIG-KEYSET's closed set cannot see, caught by POM-SKIP-PROPERTY instead.
+  'pom-skip-maven-property│pom│after-line│<java.version>21</java.version>││    <failsafe.skip>true</failsafe.skip>│POM-SKIP-PROPERTY'
+  # 84-16: a plugin-element-level key outside POM-PLUGIN-KEYSET's closed set — <inherited> is a
+  # real Maven <plugin> child element, named nowhere else in this suite.
+  'pom-plugin-inherited-key│pom│after-line│<artifactId>maven-failsafe-plugin</artifactId>││@INDENT@<inherited>false</inherited>│POM-PLUGIN-KEYSET'
+  # 84-16: a real Failsafe configuration parameter (JVM argument line) no rule in this suite,
+  # this plan, or the review names — locks the PROPERTY rather than any spelling.
+  'pom-config-argline-key│pom│after-line│<classesDirectory>││@INDENT@<argLine>-Xmx2g</argLine>│POM-CONFIG-KEYSET'
   'wf-maven-test-skip│wf│legacy││││WF-RUN-BODY,WF-SKIP-FLAG'
   'wf-drop-pipefail│wf│legacy││││WF-RUN-BODY'
   'wf-ryuk-job-level│wf│legacy││││WF-ENV-CASCADE-CLOSED,WF-ENV-CLOSED,WF-REAPER-SCOPE'
@@ -1945,13 +1815,22 @@ BYPASS_CORPUS=(
   'wf-drop-shell-bash│wf│legacy││││WF-SHELL'
   'wf-classifier-path-renamed│wf│legacy││││WF-CLASSIFIER-PATH'
   'wf-deploy-drops-test-backend│wf│legacy││││WF-DEPLOY-NEEDS-BACKEND,WF-DEPLOY-NEEDS-CLOSED'
-  'wf-new-ungated-job│wf│legacy││││WF-DEPLOY-NEEDS-CLOSED'
-  'wf-job-continue-on-error│wf│legacy││││WF-GATING-CONTINUE-ON-ERROR'
+  # Locks the PROPERTY rather than the spelling: a job named nowhere in this suite, this plan,
+  # or any prior review, added without being wired into the deploy dependency array.
+  'wf-new-ungated-job│wf│before-line│  deploy:││  wf-new-ungated-job-fixture:@NL@    runs-on: ubuntu-latest@NL@    steps:@NL@      - run: echo hi@NL@│WF-DEPLOY-NEEDS-CLOSED'
+  'wf-job-continue-on-error│wf│after-line│  test-backend:││    continue-on-error: true│WF-GATING-CONTINUE-ON-ERROR'
   'wf-deploy-if-always│wf│after-line│  deploy:││    if: ${{ always() }}│WF-DEPLOY-UNCONDITIONAL'
   'wf-classifier-guard-negated│wf│legacy││││WF-CLASSIFIER-GUARD'
-  'wf-env-extra-key│wf│legacy││││WF-ENV-CLOSED'
-  'wf-container-map-form│wf│legacy││││WF-ENV-CASCADE-CLOSED'
-  'wf-env-injection│wf│legacy││││WF-ENV-INJECTION'
+  # 84-15: a third key on the maven step's own env — the route WF-ENV-CLOSED replaces the
+  # key-name ban with. Also the exact WR-06 heap-setting spelling, correctly caught as an
+  # unreviewed env change rather than misdescribed as a skip flag.
+  'wf-env-extra-key│wf│after-line│TESTCONTAINERS_RYUK_DISABLED: "true"││          MAVEN_OPTS: "-Xmx2g"│WF-ENV-CLOSED'
+  # 84-15: a map-form container on the test-backend job, carrying an env key that restricts the
+  # integration-test set via container.env — a route neither env-closure part names.
+  'wf-container-map-form│wf│after-line│  test-backend:││    container:@NL@      image: eclipse-temurin:21-jdk@NL@      env:@NL@        MAVEN_ARGS: "-Dit.test=SomeIT"│WF-ENV-CASCADE-CLOSED'
+  # 84-15: a step before the maven step that writes into the job's environment file
+  # ($GITHUB_ENV) — the visible half of WF-ENV-INJECTION's deliberately partial coverage.
+  'wf-env-injection│wf│before-line│- name: Run backend unit + Testcontainers ITs││      - name: Export a variable for later steps@NL@        run: echo "MAVEN_ARGS=-Dit.test=SomeIT" >> "$GITHUB_ENV"│WF-ENV-INJECTION'
 )
 
 # HEALTHY_CORPUS — every id here MUST produce ZERO offenders. Complete as of 84-16 Task 3. Record
@@ -1961,17 +1840,29 @@ HEALTHY_CORPUS=(
   'healthy-pom-comment-odd-place│pom│legacy│││'
   'healthy-pom-attribute-order│pom│legacy│││'
   'healthy-pom-whitespace-reflow│pom│legacy│││'
-  'healthy-pom-unrelated-plugin│pom│legacy│││'
-  'healthy-pom-config-comment│pom│legacy│││'
+  'healthy-pom-unrelated-plugin│pom│before-line│</plugins>││      <plugin>@NL@        <groupId>org.apache.maven.plugins</groupId>@NL@        <artifactId>maven-checkstyle-plugin</artifactId>@NL@      </plugin>'
+  # 84-16: a comment placed INSIDE the Failsafe <configuration> node — a comment is not a key to
+  # a parser, so POM-CONFIG-KEYSET's closed set must stay silent on it.
+  'healthy-pom-config-comment│pom│after-line│<failIfNoTests>true</failIfNoTests>││          <!-- comment inside the Failsafe configuration node -->'
   'healthy-pom-config-reorder-reindent│pom│legacy│││'
-  'healthy-wf-yaml-comment│wf│legacy│││'
+  'healthy-wf-yaml-comment│wf│before-line│- name: Run backend unit││      # TESTCONTAINERS_RYUK_DISABLED is intentionally set on this step only (see below)'
   'healthy-wf-quote-style│wf│legacy│││'
-  'healthy-wf-extra-step│wf│legacy│││'
+  'healthy-wf-extra-step│wf│before-line│test-frontend:││      - name: Print backend job summary (unrelated, healthy addition)@NL@        run: echo "backend tests finished"@NL@'
   'healthy-wf-needs-reordered│wf│legacy│││'
-  'healthy-wf-nondeploy-if│wf│legacy│││'
-  'healthy-wf-retry-comment│wf│legacy│││'
+  # Locks WF-DEPLOY-UNCONDITIONAL's scope: a condition key on a job with no dependency array
+  # (test-frontend) gates nothing, so the rule must stay silent on it rather than banning the key
+  # across the whole file.
+  'healthy-wf-nondeploy-if│wf│after-line│  test-frontend:││    if: ${{ always() }}'
+  # 84-15 / WR-05: a comment inside the maven step's run scalar containing the word "retry" —
+  # the exact false-RED the deleted hand-rolled-retry text probe used to produce, now impossible.
+  'healthy-wf-retry-comment│wf│after-line│set -o pipefail││          # This step must never retry the maven invocation (D-06).'
   'healthy-wf-env-reorder-requote│wf│legacy│││'
-  'healthy-wf-deploy-job-env│wf│legacy│││'
+  # 84-15: an env key on the DEPLOY job — proves WF-ENV-CASCADE-CLOSED is scoped to the nodes
+  # that actually reach maven (test-backend job + workflow top level), not banned document-wide.
+  'healthy-wf-deploy-job-env│wf│after-line│  deploy:││    env:@NL@      DEPLOY_ONLY_FLAG: "on"'
+  # 84-15: a container node on the DEPLOY job — proves part 3 is scoped to the job that runs the
+  # deploy gate (test-backend), not to the document. (Comment recovered here — 95-01's tracer
+  # conversion of this id dropped it; D-05 requires it survive.)
   'healthy-wf-deploy-container│wf│after-line│  deploy:││    container: node:24-alpine'
 )
 

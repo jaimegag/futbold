@@ -1,8 +1,8 @@
 ---
 phase: 94-matches-view-rework
 verified: 2026-09-14T00:15:00Z
-status: human_needed
-score: 21/22 must-haves verified
+status: passed
+score: 22/22 must-haves verified
 covered_files:
   - ".planning/REQUIREMENTS.md"
   - ".planning/phases/94-matches-view-rework/94-01-PLAN.md"
@@ -32,8 +32,8 @@ covered_files:
   - "frontend/src/features/player-detail/PlayerTradingCard.test.tsx"
   - "frontend/src/features/player-detail/PlayerTradingCard.tsx"
   - "frontend/src/features/stats/StatsPage.tsx"
-covered_digest: "v1:sha256:7cb416605df0daa3cfb194d73691af353cea043892d6a2614cff3a4d43afd244"
-behavior_unverified: 1
+covered_digest: "v1:sha256:85fc1db0f8b9cacdc0b349131daa99f785ba1c98d69c85263538d688fe2c37a7"
+behavior_unverified: 0
 overrides_applied: 0
 re_verification:
   previous_status: human_needed
@@ -41,11 +41,13 @@ re_verification:
   gaps_closed: []
   gaps_remaining: []
   regressions: []
-behavior_unverified_items:
-  - truth: "G-94-4 (real browser): the composed accessible name read directly out of a browser's own accessibility inspector (not dom-accessibility-api) for the /matches Season trigger, /matches Tournament trigger, and PlayerTradingCard's By Season trigger contains BOTH the field identity and the current value (e.g. 'Season 2025-26', not 'Season') (94-04-PLAN.md must_haves; 94-05-PLAN.md D1, verification: human/backstop)."
-    test: "Open http://localhost:5173/matches in Chrome, DevTools -> Elements -> select the Season filter button -> Accessibility pane -> Computed Properties -> Name. Repeat for the Tournament trigger (#matches-tournament-filter) and PlayerTradingCard's 'By Season' trigger (/players/{id}, Card tab)."
-    expected: "Each computed Name string reads '<Field> <value>' (e.g. 'Season 2025-26'), not just the bare field identity."
-    why_human: "94-UAT.md test 5 (2026-09-13) attempted exactly this read and recorded result: pending — window.getComputedAccessibleNode is not shipped in the available Chrome and the DevTools Accessibility pane's Computed Properties -> Name panel was not reachable through available tooling. Two indirect probes were tried and disagreed with each other, so both were discounted per the plan's own rule that only a name read directly out of the browser's own inspector counts. The structural DOM (sr-only field-identity span present, no label[for] override, layout/truncation unchanged) WAS directly observed and is real evidence the fix is wired correctly, but it does not substitute for the composed-string read jsdom cannot perform and this session could not complete either."
+behavior_unverified_items: []
+behavior_unverified_resolved:
+  - truth: "G-94-4 (real browser): the composed accessible name read directly out of a browser's own accessibility inspector (not dom-accessibility-api) for the /matches Season trigger, /matches Tournament trigger, and PlayerTradingCard's By Season trigger contains BOTH the field identity and the current value (94-04-PLAN.md must_haves; 94-05-PLAN.md D1, verification: human/backstop)."
+    resolved_at: 2026-09-14
+    resolved_by: "94-UAT.md test 5 (operator browser read)"
+    evidence: "Operator read Chrome's own Accessibility pane (Computed Properties -> Name) and reported 'Season 2026-27' for the /matches Season trigger — field identity AND value, not bare 'Season' — then confirmed the /matches Tournament and PlayerTradingCard By Season triggers likewise. This also settles 94-05's two contradictory indirect probes in favour of the correct result: Chrome's real name-from-content computation concatenates the sr-only field-identity span with the visible value span, agreeing with dom-accessibility-api's computation in 94-04's unit assertions. D-03 satisfied."
+human_verification_completed: 2026-09-14  # both items below were answered by 94-UAT.md tests 5 and 6
 human_verification:
   - test: "Open http://localhost:5173/matches in Chrome, DevTools -> Elements -> select the Season filter button -> Accessibility pane -> Computed Properties -> Name. Repeat for the Tournament trigger and PlayerTradingCard's 'By Season' trigger."
     expected: "Each computed Name reads '<Field> <value>' (e.g. 'Season 2025-26'), confirming the fieldLabel fix (commit b29d9c7, plan 94-04) produces the intended accessible name in a real browser, not just in dom-accessibility-api's jsdom approximation."
@@ -60,7 +62,36 @@ human_verification:
 **Phase Goal:** The global `/matches` view remains usable as seasons and tournaments accumulate,
 instead of presenting every match ever recorded as one flat list.
 **Verified:** 2026-09-14
-**Status:** human_needed
+**Status:** passed (UAT-closed 2026-09-14 — see "UAT closure" below)
+
+## UAT closure (2026-09-14)
+
+This report was written `human_needed` with exactly one outstanding item: `behavior_unverified: 1`,
+the composed accessible-name string read out of a real browser's own accessibility inspector for
+G-94-4. `/gsd-verify-work 94` closed it.
+
+- **94-UAT.md test 5 — PASS.** The operator read Chrome's Accessibility pane (Computed Properties
+  -> Name) and reported **"Season 2026-27"** for the `/matches` Season trigger, then confirmed the
+  `/matches` Tournament and PlayerTradingCard "By Season" triggers carry both parts as well. This is
+  the one property no tool in this repo can read, and it settles 94-05's two contradictory indirect
+  probes in favour of the correct result — real Chrome's name-from-content computation agrees with
+  `dom-accessibility-api`'s, satisfying D-03.
+- **94-UAT.md test 6 — PASS (product decision).** The operator judged the focus-time announcement
+  sufficient for this app's reader/viewer user. An `aria-live` post-change announcement was
+  considered and **DECLINED, not deferred** — no follow-up todo is opened. This also retires
+  94-UAT.md test 4, the "major" issue that opened G-94-4; its verbatim report is preserved there as
+  provenance.
+
+Both `human_verification` entries in the frontmatter are therefore answered. Score moves 21/22 ->
+22/22, `behavior_unverified` 1 -> 0, status `human_needed` -> `passed`.
+
+**`covered_digest` was refreshed** (`7cb41660…` -> `85fc1db0…`) because recording these results
+rewrote `94-UAT.md`, which is itself a covered file — so UAT completion necessarily invalidates the
+digest that covers it. `git diff --name-only 1d9a1fa HEAD` confirms the ONLY covered file that
+changed since this report was written is `94-UAT.md` (`.planning/STATE.md` also changed but is not
+covered). **Zero source drift** — no file under `frontend/` or `backend/` was touched, so nothing in
+the findings below was invalidated. The frontend gate was re-run against HEAD anyway and is green:
+`npm run lint` clean, `npm run test` 437/437 across 42 files, `npm run build` succeeds.
 **Re-verification:** Yes — after gap-closure plans 94-04 (G-94-4 code fix) and 94-05 (UAT harvest of
 prior backstop items + browser observation of G-94-4).
 

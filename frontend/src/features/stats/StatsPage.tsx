@@ -131,6 +131,7 @@ export function StatsPage() {
       {tab === 'by-season' && (
         <div className="mb-4 w-full md:w-48">
           <MultiSelectDropdown
+            fieldLabel="Season"
             options={sortedSeasons.map(s => ({ value: s, label: s }))}
             selected={selectedSeasons}
             onChange={setSelectedSeasons}
@@ -144,6 +145,7 @@ export function StatsPage() {
       {tab === 'by-tournament' && (
         <div className="mb-4 w-full md:w-64">
           <MultiSelectDropdown
+            fieldLabel="Tournament"
             options={tournaments.map(t => ({ value: String(t.id), label: t.name }))}
             selected={selectedTournamentIds}
             onChange={setSelectedTournamentIds}

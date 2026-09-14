@@ -274,6 +274,7 @@ export function PlayerTradingCard({
           {tab === 'by-season' && sortedSeasons.length > 0 && (
             <div className="flex-1 min-w-0">
               <MultiSelectDropdown
+                fieldLabel="Season"
                 options={sortedSeasons.map(s => ({ value: s, label: s }))}
                 selected={effectiveSeasons}
                 onChange={setSelectedSeasons}
@@ -285,6 +286,7 @@ export function PlayerTradingCard({
           {tab === 'by-tournament' && tournaments.length > 0 && (
             <div className="flex-1 min-w-0">
               <MultiSelectDropdown
+                fieldLabel="Tournament"
                 options={tournaments.map(t => ({ value: String(t.id), label: t.name }))}
                 selected={effectiveTournamentIds}
                 onChange={setSelectedTournamentIds}

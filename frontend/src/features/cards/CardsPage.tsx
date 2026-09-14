@@ -115,6 +115,7 @@ export function CardsPage() {
                 <p className="text-xs text-destructive">Failed to load seasons. Refresh to retry.</p>
               ) : (
                 <MultiSelectDropdown
+                  fieldLabel="Season"
                   options={sortedSeasons.map(s => ({ value: s, label: s }))}
                   selected={selectedSeasons}
                   onChange={setSelectedSeasons}
@@ -131,6 +132,7 @@ export function CardsPage() {
                 <p className="text-xs text-destructive">Failed to load tournaments. Refresh to retry.</p>
               ) : (
                 <MultiSelectDropdown
+                  fieldLabel="Tournament"
                   options={tournaments.map(t => ({ value: String(t.id), label: t.name }))}
                   selected={selectedTournamentIds}
                   onChange={setSelectedTournamentIds}

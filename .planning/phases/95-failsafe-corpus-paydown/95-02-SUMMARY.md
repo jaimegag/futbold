@@ -345,12 +345,16 @@ None — no external service configuration required.
 
 ## Next Phase Readiness
 
-- Phase 95 is now feature-complete against its stated scope: the corpus machinery collapsed onto
-  a table-driven mechanism, the verdict functions untouched (byte-identical, proven), and the
-  docs describe the shipped file.
-- No further plans are scoped for this phase (95-01 and 95-02 were the full plan set per
-  95-CONTEXT.md/ROADMAP.md).
-- No blockers. `scripts/__tests__/doc-links.test.sh`'s one known red
+- The code-and-docs work is complete: the corpus machinery collapsed onto a table-driven
+  mechanism, the verdict functions untouched (byte-identical, proven), and the docs describe the
+  shipped file.
+- **95-03-PLAN.md exists and is next** (`depends_on: ["95-02"]`, `autonomous: false`) — it
+  discharges D-13 by pushing `main` and observing a real CI run of `test-scripts`, re-confirming
+  D-01 through D-12/D-14 against the pushed commit rather than an intermediate one. It requires
+  developer authorization (workflow dispatch, a push) and is therefore not something this
+  executor runs unattended — it was intentionally out of this plan's scope (95-02 covers the
+  code+docs conversion only).
+- No blockers for 95-02 itself. `scripts/__tests__/doc-links.test.sh`'s one known red
   (`.planning/research/SUMMARY.md` citation from `.planning/STATE.md`) is unchanged and remains
   explicitly out of this phase's scope per STATE.md's own "Known reds" note.
 

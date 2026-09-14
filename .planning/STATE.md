@@ -4,17 +4,17 @@ milestone: v5.0
 milestone_name: Player-Facing Views, Stats Defaults & Matches Rework
 current_phase: 95
 current_phase_name: Failsafe Corpus Paydown
-status: planning
-stopped_at: Phase 95 planned (3 plans, 3 waves); next is /gsd-execute-phase 95
-last_updated: "2026-09-14T14:31:54.506Z"
+status: executing
+stopped_at: Completed 95-01-PLAN.md
+last_updated: "2026-09-14T19:36:48.850Z"
 last_activity: 2026-09-14
-last_activity_desc: Phase 95 planned — 3 plans across 3 waves, plan-checker passed (0 blockers)
-state_head: 368b33a58f1261f406fc981d417a21c57bdf51b5
+last_activity_desc: Phase 95 execution started
+state_head: 83974f394fdaa24375e500546fcc116bf8e841a6
 progress:
   total_phases: 4
   completed_phases: 3
   total_plans: 16
-  completed_plans: 13
+  completed_plans: 14
   percent: 75
 ---
 
@@ -31,9 +31,9 @@ See: .planning/PROJECT.md (updated 2026-09-07 after v4.4 milestone close)
 
 ## Current Position
 
-Phase: 95 (Failsafe Corpus Paydown) — READY TO EXECUTE
-Plan: Not started
-Status: Ready to execute
+Phase: 95 (Failsafe Corpus Paydown) — EXECUTING
+Plan: 2 of 3
+Status: Plan 01 complete (thin-slice table-driven corpus collapse proven on 3 ids); plan 02 next
 truths the earlier pass had left unverified (long-text season truncation, mobile card truncation at
 390px, sub-`md` filter stacking) are now VERIFIED — `94-UAT.md` recorded live-browser passes for all
 three under Chrome device emulation, superseding the older report.
@@ -76,7 +76,7 @@ Known reds, out of Phase 94's scope:
 - The plain parallel `npm run test` intermittently reports ~4 spurious file failures on this box
   (42/42 green under `--no-file-parallelism`). CI runs the parallel form and gates both deploys on it.
 
-Last activity: 2026-09-14 — Phase 94 complete, transitioned to Phase 95
+Last activity: 2026-09-14 — Phase 95 execution started
 
 ## v5.0 Roadmap Structure
 
@@ -235,8 +235,8 @@ promoted from PROJECT.md, and one Phase 80 residual. Same posture as v4.1 and v4
 
 ## Session Continuity
 
-Last session: 2026-09-14T13:45:18.862Z
-Stopped at: Phase 95 planned (3 plans, 3 waves); next is /gsd-execute-phase 95
+Last session: 2026-09-14T19:36:48.814Z
+Stopped at: Completed 95-01-PLAN.md
 All three of Phase 94's plans (94-01, 94-02, 94-03) are executed and committed — the
 season-scoped default, the Season+Tournament filter axes, and the D-17 filtered-to-zero
 empty state are all shipped, tested, and green on the mandatory frontend gate. What
@@ -246,7 +246,7 @@ round-trip) against a staged `futbold_demo` — this executor's context had no
 follow-up session. See `94-03-SUMMARY.md` § "Next Phase Readiness" for the exact resume
 steps, login, and teardown command. UX-15 stays NOT complete in REQUIREMENTS.md and Phase
 94 stays NOT complete in ROADMAP.md until that proof runs.
-Resume file: .planning/phases/95-failsafe-corpus-paydown/95-CONTEXT.md
+Resume file: None
 
 ## Operator Next Steps
 
@@ -334,6 +334,7 @@ Resume file: .planning/phases/95-failsafe-corpus-paydown/95-CONTEXT.md
 | Phase 94 P01 | ~40m | 2 tasks | 7 files |
 | Phase 94-matches-view-rework P02 | ~15 min | 2 tasks | 4 files |
 | Phase 94 P03 | ~35min (Tasks 1-2) + ~15min (Task 3 staging) | 3 tasks | 2 files |
+| Phase 95 P01 | 55min | 3 tasks | 1 files |
 
 ## Decisions
 
@@ -424,6 +425,7 @@ Resume file: .planning/phases/95-failsafe-corpus-paydown/95-CONTEXT.md
 - [Phase 94]: 94-01: Gated the Season filter row on sortedRealSeasons.length>0 (not raw seasonOptions.length) so a lone — No season option never renders an inert filter control (D-09/E1-empty).
 - [Phase 94-matches-view-rework]: Tournament filter axis added beside Season on /matches, ANDed together, options constrained to the season slice by construction (E3/empty), impossible selections pruned from the URL on season change (E3/partial). — Completes UX-15 success criterion 2 (find matches by season or tournament) inside /matches per D-15/D-16; also fixes the shared MultiSelectDropdown trigger truncation trap (min-w-0).
 - [Phase 94]: [Phase 94]: 94-03: isFilteredEmpty fires only when filtersAvailable AND an active selection on either axis AND zero filteredMatches (D-17); Tournament axis cannot independently trigger it by 94-02's own D-16/E3-empty construction, so both reachable-zero tests exploit resolveSeasonSelection treating NO_SEASON_VALUE as unconditionally known — live-browser proof of UX-15 deferred (no Chrome tool access in this executor), staged futbold_demo/backend/frontend left running for a follow-up session per 90-04/90-07 precedent
+- [Phase 95]: Phase 95 plan 01: proved the table-driven corpus collapse mechanism end-to-end on a 3-id thin slice (D-01/D-02/D-03/D-04); recovered task ordering after a prior pass applied task 3's edits before task 2's D-12/D-11 instruments
 
 ## Deferred Items — Acknowledged at Milestone Close
 

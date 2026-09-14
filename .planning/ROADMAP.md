@@ -255,12 +255,12 @@ drivers) is smaller, while every verdict the guard reaches today is unchanged.
      and no new corpus id is added except for a genuinely new rule signature or an accident-class
      regression — never another spelling, per CLAUDE.md's calibration rules.
 
-**Plans**: 3 plans
+**Plans**: 1/3 plans executed
 
 Plans:
 **Wave 1**
 
-- [ ] 95-01-PLAN.md — D-07 one-way gate, D-12 before-capture and D-11 baseline, then a tracer slice proving the record table end-to-end on three ids
+- [x] 95-01-PLAN.md — D-07 one-way gate, D-12 before-capture and D-11 baseline, then a tracer slice proving the record table end-to-end on three ids
 
 **Wave 2** *(blocked on Wave 1 completion)*
 
@@ -277,7 +277,7 @@ Plans:
 | 92 — Stats Page Defaults & Mobile Readability | 4/4 | Complete    | 2026-09-10 |
 | 93 — Player-Facing Tournament Access | 4/4 | Complete    | 2026-09-12 |
 | 94 — Matches View Rework | 5/5 | Complete    | 2026-09-14 |
-| 95 — Failsafe Corpus Paydown | 0/TBD | Not started | - |
+| 95 — Failsafe Corpus Paydown | 1/3 | In Progress|  |
 
 Phases 1–91 (v0.1–v4.4): all complete — see `.planning/milestones/` for per-milestone detail.
 

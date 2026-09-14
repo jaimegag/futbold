@@ -1013,6 +1013,27 @@ literal_replace() {
   done
 }
 
+# literal_replace_string <string> <old> <new> — the same literal (non-regex), first-occurrence,
+# perl index()/substr() replace as literal_replace() above, but operating on a STRING argument
+# and printed to stdout, never a file. Used by the replace-in-line op (95-02) to swap a substring
+# WITHIN an already-extracted line before that line is spliced back into the file via
+# literal_replace() — never bash's ${var/pattern/replacement}, whose glob-pattern matching would
+# mistreat a target containing `[`/`]` (e.g. `needs: [test-backend, ...]`) as a bracket
+# expression, silently matching the wrong thing rather than the literal characters.
+literal_replace_string() {
+  local string="$1" old="$2" new="$3"
+  OLDSTR="${old}" NEWSTR="${new}" STR="${string}" perl -e '
+    my $content = $ENV{STR};
+    my $old = $ENV{OLDSTR};
+    my $new = $ENV{NEWSTR};
+    my $idx = index($content, $old);
+    if ($idx >= 0) {
+      substr($content, $idx, length($old), $new);
+    }
+    print $content;
+  '
+}
+
 # pom_failsafe_bounds <file> — prints "START END" line numbers (1-indexed, inclusive) of the
 # maven-failsafe-plugin <plugin>...</plugin> element, located by finding its artifactId line and
 # walking outward to the nearest enclosing <plugin>/</plugin> tags. Both pom <plugin> elements
@@ -1070,17 +1091,6 @@ apply_bypass_mutation() {
       result="$(insert_before_pattern "${without}" '</build>' "${insert_text}")"
       printf '%s\n' "${result}" > "${dst}"
       ;;
-    wf-maven-test-skip)
-      local old_line new_line
-      old_line="$(line_containing "${src}" 'mvn --batch-mode verify 2>&1')"
-      new_line="$(sed 's/verify 2>&1/verify -Dmaven.test.skip 2>\&1/' <<< "${old_line}")"
-      literal_replace "${src}" "${dst}" "${old_line}" "${new_line}"
-      ;;
-    wf-drop-pipefail)
-      local old_line
-      old_line="$(line_containing "${src}" 'set -o pipefail')"
-      literal_replace "${src}" "${dst}" "${old_line}"$'\n' ""
-      ;;
     pom-second-declaration)
       local fs_start fs_end fs_block content insert_text result
       read -r fs_start fs_end < <(pom_failsafe_bounds "${src}")
@@ -1089,21 +1099,6 @@ apply_bypass_mutation() {
       insert_text="$(printf '  <profiles>\n    <profile>\n      <id>duplicate-failsafe</id>\n      <build>\n        <plugins>\n%s\n        </plugins>\n      </build>\n    </profile>\n  </profiles>' "${fs_block}")"
       result="$(insert_before_pattern "${content}" '</project>' "${insert_text}")"
       printf '%s\n' "${result}" > "${dst}"
-      ;;
-    pom-failIfNoTests-false)
-      local old_line new_line
-      old_line="$(line_containing "${src}" '<failIfNoTests>true</failIfNoTests>')"
-      new_line="${old_line/true/false}"
-      literal_replace "${src}" "${dst}" "${old_line}" "${new_line}"
-      ;;
-    pom-drop-verify-goal)
-      local it_num verify_num it_line verify_line old_block
-      it_num="$(grep -n '<goal>integration-test</goal>' "${src}" | head -1 | cut -d: -f1 || true)"
-      verify_num="$(grep -n '<goal>verify</goal>' "${src}" | head -1 | cut -d: -f1 || true)"
-      it_line="$(sed -n "${it_num}p" "${src}")"
-      verify_line="$(sed -n "${verify_num}p" "${src}")"
-      old_block="$(printf '%s\n%s' "${it_line}" "${verify_line}")"
-      literal_replace "${src}" "${dst}" "${old_block}" "${it_line}"
       ;;
     wf-ryuk-job-level)
       local ryuk_line perm_line new_perm_block
@@ -1124,38 +1119,6 @@ apply_bypass_mutation() {
         emit_range "${src}" "${maven_start}" "${maven_end}"
         emit_from "${src}" $((cls_end + 1))
       } > "${dst}"
-      ;;
-    wf-drop-shell-bash)
-      local id_line shell_line old_block new_block
-      id_line="$(line_containing "${src}" 'id: backend-tests')"
-      shell_line="$(line_containing "${src}" 'shell: bash')"
-      old_block="$(printf '%s\n%s' "${id_line}" "${shell_line}")"
-      new_block="${id_line}"
-      literal_replace "${src}" "${dst}" "${old_block}" "${new_block}"
-      ;;
-    wf-classifier-path-renamed)
-      local old_line new_line
-      old_line="$(line_containing "${src}" 'scripts/ci-classify-backend-failure.sh')"
-      new_line="${old_line/ci-classify-backend-failure.sh/ci-classify-backend-failure-renamed.sh}"
-      literal_replace "${src}" "${dst}" "${old_line}" "${new_line}"
-      ;;
-    wf-deploy-drops-test-backend)
-      # 84-14 / CR-05: the exact one-token edit reproduced in 84-VERIFICATION.md — removing
-      # test-backend from the deploy dependency array left the pre-84-14 suite at 28/0.
-      local old_line new_line
-      old_line="$(line_containing "${src}" 'needs: [test-backend, test-frontend, test-scripts]')"
-      new_line="$(sed 's/needs: \[test-backend, test-frontend, test-scripts\]/needs: [test-frontend, test-scripts]/' <<< "${old_line}")"
-      literal_replace "${src}" "${dst}" "${old_line}" "${new_line}"
-      ;;
-    wf-classifier-guard-negated)
-      # 84-15 / WR-02: the guard negated — satisfied the deleted containment test (any expression
-      # containing a failure() call) while running the classifier only on GREEN builds, the
-      # precise inverse of the rule's intent.
-      local old_line indent new_line
-      old_line="$(line_containing "${src}" "if: failure() && steps.backend-tests.outcome == 'failure'")"
-      indent="$(indent_of "${old_line}")"
-      new_line="${indent}if: '!(failure() && steps.backend-tests.outcome == ''failure'')'"
-      literal_replace "${src}" "${dst}" "${old_line}" "${new_line}"
       ;;
     *)
       echo "FATAL: apply_bypass_mutation — unknown bypass id '${id}'" >&2
@@ -1223,21 +1186,6 @@ apply_healthy_mutation() {
         printf '\t\t%s\n' "${fail_line}"
         emit_from "${src}" $((dir_num + 1))
       } > "${dst}"
-      ;;
-    healthy-wf-quote-style)
-      # Single- vs double-quoted YAML scalars are IDENTICAL to a parser; a regex keyed on one
-      # quote style was not.
-      local old_line new_line
-      old_line="$(line_containing "${src}" 'TESTCONTAINERS_RYUK_DISABLED: "true"')"
-      new_line="$(sed "s/\"true\"/'true'/" <<< "${old_line}")"
-      literal_replace "${src}" "${dst}" "${old_line}" "${new_line}"
-      ;;
-    healthy-wf-needs-reordered)
-      # The false-RED lock for WF-DEPLOY-NEEDS-CLOSED: a set comparison must be order-independent.
-      local old_line new_line
-      old_line="$(line_containing "${src}" 'needs: [test-backend, test-frontend, test-scripts]')"
-      new_line="$(sed 's/needs: \[test-backend, test-frontend, test-scripts\]/needs: [test-scripts, test-backend, test-frontend]/' <<< "${old_line}")"
-      literal_replace "${src}" "${dst}" "${old_line}" "${new_line}"
       ;;
     healthy-wf-env-reorder-requote)
       # 84-15: the maven step's two env keys in the opposite order, with one value's quote style
@@ -1359,10 +1307,11 @@ payload_expand() {
 
 # apply_table_mutation <op> <anchor> <anchor2> <payload> <src> <dst> — the generic applier the
 # table-driven ids route through, composing the SAME primitives (line_containing, indent_of,
-# literal_replace) the hand-written apply_bypass_mutation()/apply_healthy_mutation() branches
-# above already use — never a regex substitution. 95-01 carried after-line only; 95-02 (this
-# plan) adds before-line here — replace-in-line and delete-line, plus the bespoke merge, land
-# later in the same plan.
+# literal_replace, literal_replace_string) the hand-written apply_bypass_mutation()/
+# apply_healthy_mutation() branches above already use — never a regex substitution and never
+# bash's own glob-pattern ${var/pattern/replacement} (see literal_replace_string's header for
+# why). 95-01 carried after-line only; 95-02 (this plan) adds before-line, replace-in-line, and
+# delete-line here — the bespoke merge into apply_corpus_mutation lands later in the same plan.
 apply_table_mutation() {
   local op="$1" anchor="$2" anchor2="$3" payload="$4" src="$5" dst="$6"
   case "${op}" in
@@ -1388,6 +1337,36 @@ apply_table_mutation() {
       expanded_payload="${expanded_payload%@END@}"
       new_block="$(printf '%s\n%s' "${expanded_payload}" "${anchor_line}")"
       literal_replace "${src}" "${dst}" "${anchor_line}" "${new_block}"
+      ;;
+    replace-in-line)
+      # Inside the first line containing anchor, literal-replace the substring named by anchor2
+      # (or, when anchor2 is empty, the anchor text itself) with payload. The swap happens on the
+      # EXTRACTED LINE STRING via literal_replace_string, never on the whole file and never via
+      # bash's glob-pattern substitution — a target containing `[`/`]` (wf-deploy-drops-test-
+      # backend's needs: [...] array) or `()`/`==` (wf-classifier-guard-negated's if: expression)
+      # would be misinterpreted as a glob/bracket expression rather than literal text.
+      local anchor_line target new_line
+      anchor_line="$(line_containing "${src}" "${anchor}")"
+      target="${anchor2:-${anchor}}"
+      new_line="$(literal_replace_string "${anchor_line}" "${target}" "${payload}")"
+      literal_replace "${src}" "${dst}" "${anchor_line}" "${new_line}"
+      ;;
+    delete-line)
+      # Delete the first line containing anchor2 that appears at or after the first line
+      # containing anchor; an empty anchor means search from the top of the file (wf-drop-
+      # pipefail). The qualifier (anchor) is load-bearing for wf-drop-shell-bash: 'shell: bash'
+      # occurs at three lines in ci-railway.yml (the intended one, a comment mentioning it, and a
+      # different step's declaration) and only the qualified search is robust against reordering.
+      local start_line target_relative target_line_num target_text
+      if [ -n "${anchor}" ]; then
+        start_line="$(grep -n -F -- "${anchor}" "${src}" | head -1 | cut -d: -f1)"
+      else
+        start_line=1
+      fi
+      target_relative="$(tail -n "+${start_line}" "${src}" | grep -n -F -- "${anchor2}" | head -1 | cut -d: -f1)"
+      target_line_num=$((start_line + target_relative - 1))
+      target_text="$(sed -n "${target_line_num}p" "${src}")"
+      literal_replace "${src}" "${dst}" "${target_text}"$'\n' ""
       ;;
     *)
       echo "FATAL: apply_table_mutation — unknown op '${op}'" >&2
@@ -1791,8 +1770,8 @@ BYPASS_CORPUS=(
   'pom-relocate-bare│pom│legacy││││POM-MEMBERSHIP'
   'pom-second-declaration│pom│legacy││││POM-DECL-UNIQUE'
   'pom-exec-configuration-attributed│pom│after-line│<id>integration-tests</id>││@INDENT@<configuration combine.children="append">@NL@@INDENT@  <skip>false</skip>@NL@@INDENT@</configuration>│POM-EXEC-CONFIG,POM-EXECUTION-KEYSET,POM-SKIP-PROPERTY'
-  'pom-failIfNoTests-false│pom│legacy││││POM-FAILIFNOTESTS'
-  'pom-drop-verify-goal│pom│legacy││││POM-GOAL-VERIFY'
+  'pom-failIfNoTests-false│pom│replace-in-line│<failIfNoTests>true</failIfNoTests>│true│false│POM-FAILIFNOTESTS'
+  'pom-drop-verify-goal│pom│delete-line│<goal>integration-test</goal>│<goal>verify</goal>││POM-GOAL-VERIFY'
   'pom-version-above-artifactid│pom│before-line│<artifactId>maven-failsafe-plugin</artifactId>││@INDENT@<version>3.5.2</version>│POM-LOCAL-VERSION,POM-PLUGIN-KEYSET'
   'pom-skip-hatch│pom│after-line│<classesDirectory>││@INDENT@<disabledWithoutDocker>true</disabledWithoutDocker>│POM-CONFIG-KEYSET,POM-SKIP-HATCH'
   'pom-rerun-knob│pom│after-line│<classesDirectory>││@INDENT@<rerunFailingTestsCount>2</rerunFailingTestsCount>│POM-CONFIG-KEYSET,POM-RERUN'
@@ -1808,19 +1787,24 @@ BYPASS_CORPUS=(
   # 84-16: a real Failsafe configuration parameter (JVM argument line) no rule in this suite,
   # this plan, or the review names — locks the PROPERTY rather than any spelling.
   'pom-config-argline-key│pom│after-line│<classesDirectory>││@INDENT@<argLine>-Xmx2g</argLine>│POM-CONFIG-KEYSET'
-  'wf-maven-test-skip│wf│legacy││││WF-RUN-BODY,WF-SKIP-FLAG'
-  'wf-drop-pipefail│wf│legacy││││WF-RUN-BODY'
+  'wf-maven-test-skip│wf│replace-in-line│mvn --batch-mode verify 2>&1│verify 2>&1│verify -Dmaven.test.skip 2>&1│WF-RUN-BODY,WF-SKIP-FLAG'
+  'wf-drop-pipefail│wf│delete-line││set -o pipefail││WF-RUN-BODY'
   'wf-ryuk-job-level│wf│legacy││││WF-ENV-CASCADE-CLOSED,WF-ENV-CLOSED,WF-REAPER-SCOPE'
   'wf-classifier-before-maven│wf│legacy││││WF-CLASSIFIER-ORDER'
-  'wf-drop-shell-bash│wf│legacy││││WF-SHELL'
-  'wf-classifier-path-renamed│wf│legacy││││WF-CLASSIFIER-PATH'
-  'wf-deploy-drops-test-backend│wf│legacy││││WF-DEPLOY-NEEDS-BACKEND,WF-DEPLOY-NEEDS-CLOSED'
+  'wf-drop-shell-bash│wf│delete-line│id: backend-tests│shell: bash││WF-SHELL'
+  'wf-classifier-path-renamed│wf│replace-in-line│scripts/ci-classify-backend-failure.sh│ci-classify-backend-failure.sh│ci-classify-backend-failure-renamed.sh│WF-CLASSIFIER-PATH'
+  # 84-14 / CR-05: the exact one-token edit reproduced in 84-VERIFICATION.md — removing
+  # test-backend from the deploy dependency array left the pre-84-14 suite at 28/0.
+  'wf-deploy-drops-test-backend│wf│replace-in-line│needs: [test-backend, test-frontend, test-scripts]││needs: [test-frontend, test-scripts]│WF-DEPLOY-NEEDS-BACKEND,WF-DEPLOY-NEEDS-CLOSED'
   # Locks the PROPERTY rather than the spelling: a job named nowhere in this suite, this plan,
   # or any prior review, added without being wired into the deploy dependency array.
   'wf-new-ungated-job│wf│before-line│  deploy:││  wf-new-ungated-job-fixture:@NL@    runs-on: ubuntu-latest@NL@    steps:@NL@      - run: echo hi@NL@│WF-DEPLOY-NEEDS-CLOSED'
   'wf-job-continue-on-error│wf│after-line│  test-backend:││    continue-on-error: true│WF-GATING-CONTINUE-ON-ERROR'
   'wf-deploy-if-always│wf│after-line│  deploy:││    if: ${{ always() }}│WF-DEPLOY-UNCONDITIONAL'
-  'wf-classifier-guard-negated│wf│legacy││││WF-CLASSIFIER-GUARD'
+  # 84-15 / WR-02: the guard negated — satisfied the deleted containment test (any expression
+  # containing a failure() call) while running the classifier only on GREEN builds, the precise
+  # inverse of the rule's intent.
+  "wf-classifier-guard-negated│wf│replace-in-line│if: failure() && steps.backend-tests.outcome == 'failure'││if: '!(failure() && steps.backend-tests.outcome == ''failure'')'│WF-CLASSIFIER-GUARD"
   # 84-15: a third key on the maven step's own env — the route WF-ENV-CLOSED replaces the
   # key-name ban with. Also the exact WR-06 heap-setting spelling, correctly caught as an
   # unreviewed env change rather than misdescribed as a skip flag.
@@ -1846,9 +1830,12 @@ HEALTHY_CORPUS=(
   'healthy-pom-config-comment│pom│after-line│<failIfNoTests>true</failIfNoTests>││          <!-- comment inside the Failsafe configuration node -->'
   'healthy-pom-config-reorder-reindent│pom│legacy│││'
   'healthy-wf-yaml-comment│wf│before-line│- name: Run backend unit││      # TESTCONTAINERS_RYUK_DISABLED is intentionally set on this step only (see below)'
-  'healthy-wf-quote-style│wf│legacy│││'
+  # Single- vs double-quoted YAML scalars are IDENTICAL to a parser; a regex keyed on one quote
+  # style was not. The second record in the file forcing the double-quoted form.
+  "healthy-wf-quote-style│wf│replace-in-line│TESTCONTAINERS_RYUK_DISABLED: \"true\"│\"true\"│'true'"
   'healthy-wf-extra-step│wf│before-line│test-frontend:││      - name: Print backend job summary (unrelated, healthy addition)@NL@        run: echo "backend tests finished"@NL@'
-  'healthy-wf-needs-reordered│wf│legacy│││'
+  # The false-RED lock for WF-DEPLOY-NEEDS-CLOSED: a set comparison must be order-independent.
+  'healthy-wf-needs-reordered│wf│replace-in-line│needs: [test-backend, test-frontend, test-scripts]││needs: [test-scripts, test-backend, test-frontend]'
   # Locks WF-DEPLOY-UNCONDITIONAL's scope: a condition key on a job with no dependency array
   # (test-frontend) gates nothing, so the rule must stay silent on it rather than banning the key
   # across the whole file.

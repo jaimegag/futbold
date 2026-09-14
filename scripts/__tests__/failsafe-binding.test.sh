@@ -1119,13 +1119,6 @@ apply_bypass_mutation() {
       new_block="$(printf '%s<version>3.5.2</version>\n%s' "${indent}" "${old_line}")"
       literal_replace "${src}" "${dst}" "${old_line}" "${new_block}"
       ;;
-    pom-skip-hatch)
-      local old_line indent new_block
-      old_line="$(line_containing "${src}" '<classesDirectory>')"
-      indent="$(indent_of "${old_line}")"
-      new_block="$(printf '%s\n%s<disabledWithoutDocker>true</disabledWithoutDocker>' "${old_line}" "${indent}")"
-      literal_replace "${src}" "${dst}" "${old_line}" "${new_block}"
-      ;;
     pom-rerun-knob)
       local old_line indent new_block
       old_line="$(line_containing "${src}" '<classesDirectory>')"
@@ -1224,14 +1217,6 @@ apply_bypass_mutation() {
       local old_line new_block
       old_line="$(line_containing "${src}" '  test-backend:')"
       new_block="$(printf '%s\n    continue-on-error: true' "${old_line}")"
-      literal_replace "${src}" "${dst}" "${old_line}" "${new_block}"
-      ;;
-    wf-deploy-if-always)
-      # The always-shaped condition: one line, and the deploy runs over a red backend test job
-      # with the dependency array still fully intact.
-      local old_line new_block
-      old_line="$(line_containing "${src}" '  deploy:')"
-      new_block="$(printf '%s\n    if: ${{ always() }}' "${old_line}")"
       literal_replace "${src}" "${dst}" "${old_line}" "${new_block}"
       ;;
     wf-classifier-guard-negated)
@@ -1426,16 +1411,124 @@ apply_healthy_mutation() {
       new_block="$(printf '%s\n    env:\n      DEPLOY_ONLY_FLAG: "on"' "${old_line}")"
       literal_replace "${src}" "${dst}" "${old_line}" "${new_block}"
       ;;
-    healthy-wf-deploy-container)
-      # 84-15: a container node on the DEPLOY job — proves part 3 is scoped to the job that runs
-      # the deploy gate (test-backend), not to the document.
-      local old_line new_block
-      old_line="$(line_containing "${src}" '  deploy:')"
-      new_block="$(printf '%s\n    container: node:24-alpine' "${old_line}")"
-      literal_replace "${src}" "${dst}" "${old_line}" "${new_block}"
-      ;;
     *)
       echo "FATAL: apply_healthy_mutation — unknown healthy id '${id}'" >&2
+      exit 2
+      ;;
+  esac
+}
+
+# ── 95-01 table-driven corpus record support ──────────────────────────────────────────────────
+# corpus_split_record / corpus_table_preflight / payload_expand / apply_table_mutation — Phase
+# 95's thin vertical slice through the table-driven collapse (D-01/D-02/D-03/D-04). Records are a
+# plain indexed array of U+2502 (BOX DRAWINGS LIGHT VERTICAL)-delimited strings, split with bash
+# parameter expansion — never with an `IFS`-based `read`. Measured on this box 2026-09-14: setting
+# IFS to the U+2502 delimiter and reading a seven-field record with it (`read -r a b c d e f g`)
+# yields correct fields under en_US.UTF-8 and, under LC_ALL=C, silently yields field 2 empty and
+# field 4 holding what should have been field 2, because bash's IFS is byte-oriented in a
+# single-byte locale and the delimiter is three UTF-8 bytes. Parameter expansion matches the
+# three-byte sequence literally and was measured correct
+# under both locales — this is the precise green-here-wrong-there class D-03 exists to prevent.
+
+# corpus_split_record <record> <expected-field-count> — splits record on │ using repeated
+# parameter expansion (${rest%%│*} / ${rest#*│}) and assigns CR_ID, CR_SUBJECT, CR_OP,
+# CR_ANCHOR, CR_ANCHOR2, CR_PAYLOAD, CR_EXPECTED. Exits 2 when the split field count does not
+# equal expected-field-count — this is the ONE fail-loudly path (WR-01, 84-REVIEW.md round 4)
+# that now replaces the three separate FATAL-default case dispatches bypass_subject(),
+# healthy_subject() and expected_offenders() used to carry: a mistyped or malformed record must
+# fail loudly here rather than let a consuming loop silently reuse the PREVIOUS iteration's
+# source file under the new id's name. CR_EXPECTED is left empty for a 6-field (healthy) record —
+# HEALTHY_CORPUS records carry no expected-offenders column by construction (see the arrays
+# below).
+corpus_split_record() {
+  local record="$1" expected_field_count="$2"
+  local rest="${record}"
+  local -a fields=()
+  local field
+  while true; do
+    if [[ "${rest}" == *"│"* ]]; then
+      field="${rest%%│*}"
+      rest="${rest#*│}"
+      fields+=("${field}")
+    else
+      fields+=("${rest}")
+      break
+    fi
+  done
+  if [ "${#fields[@]}" -ne "${expected_field_count}" ]; then
+    echo "FATAL: corpus_split_record — record '${record}' split into ${#fields[@]} field(s), expected exactly ${expected_field_count} — a mis-split record would produce a wrong fixture under the right id's name" >&2
+    exit 2
+  fi
+  CR_ID="${fields[0]}"
+  CR_SUBJECT="${fields[1]}"
+  CR_OP="${fields[2]}"
+  CR_ANCHOR="${fields[3]}"
+  CR_ANCHOR2="${fields[4]}"
+  CR_PAYLOAD="${fields[5]}"
+  CR_EXPECTED="${fields[6]:-}"
+}
+
+# corpus_table_preflight — runs ONCE, before either corpus driver loop, in the same fail-loud
+# idiom as require_parser()/require_perl() above: counts the │ delimiters in every raw record in
+# both BYPASS_CORPUS and HEALTHY_CORPUS and exits 2, naming the offending record, on any count
+# other than exactly 6 (bypass, 7 fields) or 5 (healthy, 6 fields). Emits ZERO assert_ calls by
+# design — any assertion here would move the total off 31 and force the README pin to move under
+# D-10 for a check that is a precondition of the corpus running at all, not a corpus finding.
+corpus_table_preflight() {
+  local record delimiter_count
+  for record in "${BYPASS_CORPUS[@]}"; do
+    delimiter_count="$(grep -o '│' <<< "${record}" | wc -l | tr -d '[:space:]')"
+    if [ "${delimiter_count}" != "6" ]; then
+      echo "FATAL: corpus_table_preflight — bypass record '${record}' carries ${delimiter_count} │ delimiter(s), expected exactly 6 (7 fields) — a mis-split record would produce a wrong fixture under the right id's name" >&2
+      exit 2
+    fi
+  done
+  for record in "${HEALTHY_CORPUS[@]}"; do
+    delimiter_count="$(grep -o '│' <<< "${record}" | wc -l | tr -d '[:space:]')"
+    if [ "${delimiter_count}" != "5" ]; then
+      echo "FATAL: corpus_table_preflight — healthy record '${record}' carries ${delimiter_count} │ delimiter(s), expected exactly 5 (6 fields) — a mis-split record would produce a wrong fixture under the right id's name" >&2
+      exit 2
+    fi
+  done
+}
+
+# payload_expand <payload> <anchor-line> — expands two sentinels against anchor-line's OWN
+# leading whitespace: @INDENT@ becomes indent_of(anchor-line), @NL@ becomes a real newline. Not
+# the @@NL@@ sentinel insert_before_pattern() above already uses for a different purpose
+# (crossing an awk -v boundary) — a payload carrying either literal spelling would be a collision
+# caught by grep before it could ever mis-expand.
+payload_expand() {
+  local payload="$1" anchor_line="$2"
+  local indent
+  indent="$(indent_of "${anchor_line}")"
+  payload="${payload//@INDENT@/${indent}}"
+  payload="${payload//@NL@/$'\n'}"
+  printf '%s' "${payload}"
+}
+
+# apply_table_mutation <op> <anchor> <anchor2> <payload> <src> <dst> — the generic applier the
+# table-driven ids route through, composing the SAME primitives (line_containing, indent_of,
+# literal_replace) the hand-written apply_bypass_mutation()/apply_healthy_mutation() branches
+# above already use — never a regex substitution. This plan carries the after-line op only; the
+# other three ops arrive in plan 02, which also merges the bespoke case dispatch into this
+# function. anchor2 is accepted but unused by after-line — reserved for delete-line-after in
+# plan 02.
+apply_table_mutation() {
+  local op="$1" anchor="$2" anchor2="$3" payload="$4" src="$5" dst="$6"
+  case "${op}" in
+    after-line)
+      # Insert payload (expanded against the anchor line's own indent, may be multi-line via
+      # @NL@) as new line(s) immediately after the first line containing anchor — exactly what
+      # the hand-written pom-skip-hatch / wf-deploy-if-always / healthy-wf-deploy-container
+      # branches this op replaces already did.
+      local anchor_line expanded_payload new_block
+      anchor_line="$(line_containing "${src}" "${anchor}")"
+      expanded_payload="$(payload_expand "${payload}" "${anchor_line}")"
+      new_block="$(printf '%s\n%s' "${anchor_line}" "${expanded_payload}")"
+      literal_replace "${src}" "${dst}" "${anchor_line}" "${new_block}"
+      ;;
+    *)
+      echo "FATAL: apply_table_mutation — unknown op '${op}'" >&2
       exit 2
       ;;
   esac
@@ -1787,166 +1880,104 @@ CORPUS_FIXTURE_DIR="$(mktemp -d "${TMPDIR:-/tmp}/gsd-failsafe-corpus-XXXXXX")"
 corpus_fixture_cleanup() { rm -rf "${CORPUS_FIXTURE_DIR}"; }
 trap 'ledger_fixture_cleanup; corpus_fixture_cleanup' EXIT
 
-# BYPASS_CORPUS — D-89-09: one id per distinct rule signature, by construction. Every id here
-# MUST produce at least one offender from pom_binding_offenders()/workflow_gate_offenders(), and
-# expected_offenders() declares the EXACT set each one must produce (D-89-01/D-89-02). 22
-# spellings were retired 2026-09-02 (89-02) because D-08's closed key sets already subsume a
-# spelling once one id proves the rule reachable — a second id producing the byte-identical
-# declared set is not new coverage, it is the same test under a different name. A new id is
-# warranted only for a NEW rule signature (a rule expected_offenders() has never declared) or an
-# accident-class regression (a real production incident this corpus did not catch) — never for
-# another spelling of a signature already present. The retired ids and the survivor chosen per
-# group are recorded in 89-02-SUMMARY.md and git history, not here — re-encoding that list would
-# read as a coverage checklist, which is exactly the shape this reduction removes.
-BYPASS_CORPUS=(
-  pom-relocate-bare
-  pom-second-declaration
-  pom-exec-configuration-attributed
-  pom-failIfNoTests-false
-  pom-drop-verify-goal
-  pom-version-above-artifactid
-  pom-skip-hatch
-  pom-rerun-knob
-  pom-config-ignore-failures
-  pom-skip-maven-property
-  pom-plugin-inherited-key
-  pom-config-argline-key
-  wf-maven-test-skip
-  wf-drop-pipefail
-  wf-ryuk-job-level
-  wf-classifier-before-maven
-  wf-drop-shell-bash
-  wf-classifier-path-renamed
-  wf-deploy-drops-test-backend
-  wf-new-ungated-job
-  wf-job-continue-on-error
-  wf-deploy-if-always
-  wf-classifier-guard-negated
-  wf-env-extra-key
-  wf-container-map-form
-  wf-env-injection
-)
-
-# HEALTHY_CORPUS — every id here MUST produce ZERO offenders. Complete as of 84-16 Task 3.
-HEALTHY_CORPUS=(
-  healthy-baseline
-  healthy-pom-comment-odd-place
-  healthy-pom-attribute-order
-  healthy-pom-whitespace-reflow
-  healthy-pom-unrelated-plugin
-  healthy-pom-config-comment
-  healthy-pom-config-reorder-reindent
-  healthy-wf-yaml-comment
-  healthy-wf-quote-style
-  healthy-wf-extra-step
-  healthy-wf-needs-reordered
-  healthy-wf-nondeploy-if
-  healthy-wf-retry-comment
-  healthy-wf-env-reorder-requote
-  healthy-wf-deploy-job-env
-  healthy-wf-deploy-container
-)
-
-# bypass_subject / healthy_subject — dispatch each id to its parsed-document verdict function and
-# source file. wf-* ids always mutate a copy of ${CI_RAILWAY}: workflow_gate_offenders() is
-# path-parameterized and identical logic applies to both workflow files (proven live above), so
-# any one concrete workflow file suffices to prove the parsed verdict against arbitrary input.
-bypass_subject() {
-  case "$1" in
-    pom-*) echo pom ;;
-    wf-*) echo wf ;;
-    # WR-01 (84-REVIEW.md round 4): no default branch here meant a mistyped/misnamed corpus id
-    # silently resolved to an empty subject, and the consuming loop's own case-statement then left
-    # BSRC/BEXT holding whatever the PREVIOUS iteration set — mutating and testing the wrong file
-    # under the new id's name instead of failing loudly. Fail loudly instead.
-    *) echo "FATAL: bypass_subject — id '$1' matches neither pom-* nor wf-*" >&2; exit 2 ;;
-  esac
-}
-healthy_subject() {
-  case "$1" in
-    # healthy-baseline gets its OWN subject value (84-14 / WR-03) rather than sharing "both" with
-    # an exception clause in the loop below — a check with a named exception is one rename away
-    # from having a silent one. It is routed through the same both-files verdict path as "both"
-    # used to be; only the inert-mutation check treats it differently, because it is the ONE id
-    # whose mutation is intentionally a byte-identical copy.
-    healthy-baseline) echo baseline ;;
-    healthy-pom-*) echo pom ;;
-    healthy-wf-*) echo wf ;;
-    # WR-01: same "fail loudly on a malformed corpus entry" discipline as bypass_subject() above.
-    *) echo "FATAL: healthy_subject — id '$1' matches none of healthy-baseline, healthy-pom-*, healthy-wf-*" >&2; exit 2 ;;
-  esac
-}
-
-# expected_offenders <corpus-id> — D-89-01/D-89-02: declares the EXACT set of offender codes each
-# BYPASS_CORPUS id's mutation must produce, measured directly against the shipped
-# pom_binding_offenders()/workflow_gate_offenders() verdict functions in a throwaway mktemp sandbox
-# (never against a document, never predicted) — see 89-01-SUMMARY.md for the captured mapping and
-# distinct-signature count. Third instance of the same FATAL-default case dispatch as
-# bypass_subject()/healthy_subject() above: an id with no declared expected set aborts loudly
-# instead of silently passing an at-least-one-offender check that tells a reader nothing about
-# WHICH rule was supposed to fire.
+# BYPASS_CORPUS / HEALTHY_CORPUS — D-89-09: one id per distinct rule signature, by construction.
+# Every BYPASS_CORPUS id MUST produce at least one offender from pom_binding_offenders()/
+# workflow_gate_offenders(), and each record's OWN `expected` field declares the EXACT set it
+# must produce (D-89-01/D-89-02) — see the record shape comment below. 22 spellings were retired
+# 2026-09-02 (89-02) because D-08's closed key sets already subsume a spelling once one id proves
+# the rule reachable — a second id producing the byte-identical declared set is not new coverage,
+# it is the same test under a different name. A new id is warranted only for a NEW rule signature
+# (a code no record's `expected` field has ever declared) or an accident-class regression (a real
+# production incident this corpus did not catch) — never for another spelling of a signature
+# already present. The retired ids and the survivor chosen per group are recorded in
+# 89-02-SUMMARY.md and git history, not here — re-encoding that list would read as a coverage
+# checklist, which is exactly the shape this reduction removes.
 #
-# Multi-code ids echo one code per line, matching the OFFENDER-line shape the driver extracts from
-# ${BOUT} — several rule codes are emitted from more than one call site (WF-REAPER-SCOPE,
-# WF-ENV-CASCADE-CLOSED), so the driver's own normalisation (sort -u) is what makes emission order
-# and repeat-count irrelevant to the comparison, not this function.
-expected_offenders() {
-  case "$1" in
-    pom-relocate-bare)              echo "POM-MEMBERSHIP" ;;
-    pom-second-declaration)         echo "POM-DECL-UNIQUE" ;;
-    pom-exec-configuration-attributed)
-      echo "POM-EXEC-CONFIG"
-      echo "POM-EXECUTION-KEYSET"
-      echo "POM-SKIP-PROPERTY"
-      ;;
-    pom-failIfNoTests-false)        echo "POM-FAILIFNOTESTS" ;;
-    pom-drop-verify-goal)           echo "POM-GOAL-VERIFY" ;;
-    pom-version-above-artifactid)
-      echo "POM-LOCAL-VERSION"
-      echo "POM-PLUGIN-KEYSET"
-      ;;
-    pom-skip-hatch)
-      echo "POM-CONFIG-KEYSET"
-      echo "POM-SKIP-HATCH"
-      ;;
-    pom-rerun-knob)
-      echo "POM-CONFIG-KEYSET"
-      echo "POM-RERUN"
-      ;;
-    pom-config-ignore-failures)
-      echo "POM-CONFIG-KEYSET"
-      echo "POM-SKIP-PROPERTY"
-      ;;
-    pom-skip-maven-property)        echo "POM-SKIP-PROPERTY" ;;
-    pom-plugin-inherited-key)       echo "POM-PLUGIN-KEYSET" ;;
-    pom-config-argline-key)         echo "POM-CONFIG-KEYSET" ;;
-    wf-maven-test-skip)
-      echo "WF-RUN-BODY"
-      echo "WF-SKIP-FLAG"
-      ;;
-    wf-drop-pipefail)               echo "WF-RUN-BODY" ;;
-    wf-ryuk-job-level)
-      echo "WF-ENV-CASCADE-CLOSED"
-      echo "WF-ENV-CLOSED"
-      echo "WF-REAPER-SCOPE"
-      ;;
-    wf-classifier-before-maven)     echo "WF-CLASSIFIER-ORDER" ;;
-    wf-drop-shell-bash)             echo "WF-SHELL" ;;
-    wf-classifier-path-renamed)     echo "WF-CLASSIFIER-PATH" ;;
-    wf-deploy-drops-test-backend)
-      echo "WF-DEPLOY-NEEDS-BACKEND"
-      echo "WF-DEPLOY-NEEDS-CLOSED"
-      ;;
-    wf-new-ungated-job)             echo "WF-DEPLOY-NEEDS-CLOSED" ;;
-    wf-job-continue-on-error)       echo "WF-GATING-CONTINUE-ON-ERROR" ;;
-    wf-deploy-if-always)            echo "WF-DEPLOY-UNCONDITIONAL" ;;
-    wf-classifier-guard-negated)    echo "WF-CLASSIFIER-GUARD" ;;
-    wf-env-extra-key)               echo "WF-ENV-CLOSED" ;;
-    wf-container-map-form)          echo "WF-ENV-CASCADE-CLOSED" ;;
-    wf-env-injection)               echo "WF-ENV-INJECTION" ;;
-    *) echo "FATAL: expected_offenders — id '$1' has no declared expected-offender set" >&2; exit 2 ;;
-  esac
-}
+# D-89-01/D-89-02 provenance (moved here from the now-deleted expected_offenders(), 95-01): every
+# `expected` value below was measured DIRECTLY against the shipped pom_binding_offenders()/
+# workflow_gate_offenders() verdict functions in a throwaway mktemp sandbox — never against a
+# document, never predicted. See 89-01-SUMMARY.md for the captured mapping and distinct-signature
+# count.
+#
+# Record shape (95-01 / D-01/D-02/D-03): a plain indexed array of U+2502-delimited scalar
+# strings, split with bash parameter expansion (corpus_split_record above), never with `IFS
+# read`. Bypass records carry 7 fields, healthy records carry 6 (no `expected` column — "zero
+# offenders" is the definition of the healthy corpus, not a per-id declaration):
+#   bypass:  id │ subject │ op │ anchor │ anchor2 │ payload │ expected
+#   healthy: id │ subject │ op │ anchor │ anchor2 │ payload
+# `op` is one of after-line, before-line, replace-in-line, delete-line, bespoke — the other three
+# ops and the bespoke merge arrive in plan 02. In THIS plan, 39 of the 42 ids still carry the
+# scaffold value `legacy`, which routes them to the pre-existing apply_bypass_mutation()/
+# apply_healthy_mutation() branches below unchanged; plan 02 removes `legacy` entirely.
+# `expected` is a comma-joined code list — the driver splits it on commas before its existing
+# sort -u / comma-join normalisation, so a single-code id and a multi-code id compare as the same
+# shape of scalar. `payload` may carry the @INDENT@ sentinel (expands to the anchor line's own
+# leading whitespace) or @NL@ (a literal newline), both expanded by payload_expand() above — or a
+# literal hardcoded indent when the payload's indent differs from the anchor's own
+# (wf-deploy-if-always, healthy-wf-deploy-container: the anchor `  deploy:` is a 2-space job key,
+# but its child key sits 4 spaces in, so the payload carries that literal 4-space indent rather
+# than @INDENT@).
+#
+# Quoting: every record below is single-quoted by default; a record whose payload contains a
+# single quote would need double-quoting with $ escaped instead (none does here).
+# wf-deploy-if-always's payload carries the GitHub Actions expression `${{ always() }}` — its
+# opening brace pair is a bash syntax/parse hazard inside a DOUBLE-quoted string (`${` begins
+# parameter expansion, and `{` is not a valid start to a parameter name), which is exactly why
+# every record here is single-quoted rather than double-quoted: proven on this id rather than
+# discovered at id thirty.
+BYPASS_CORPUS=(
+  'pom-relocate-bare│pom│legacy││││POM-MEMBERSHIP'
+  'pom-second-declaration│pom│legacy││││POM-DECL-UNIQUE'
+  'pom-exec-configuration-attributed│pom│legacy││││POM-EXEC-CONFIG,POM-EXECUTION-KEYSET,POM-SKIP-PROPERTY'
+  'pom-failIfNoTests-false│pom│legacy││││POM-FAILIFNOTESTS'
+  'pom-drop-verify-goal│pom│legacy││││POM-GOAL-VERIFY'
+  'pom-version-above-artifactid│pom│legacy││││POM-LOCAL-VERSION,POM-PLUGIN-KEYSET'
+  'pom-skip-hatch│pom│after-line│<classesDirectory>││@INDENT@<disabledWithoutDocker>true</disabledWithoutDocker>│POM-CONFIG-KEYSET,POM-SKIP-HATCH'
+  'pom-rerun-knob│pom│legacy││││POM-CONFIG-KEYSET,POM-RERUN'
+  'pom-config-ignore-failures│pom│legacy││││POM-CONFIG-KEYSET,POM-SKIP-PROPERTY'
+  'pom-skip-maven-property│pom│legacy││││POM-SKIP-PROPERTY'
+  'pom-plugin-inherited-key│pom│legacy││││POM-PLUGIN-KEYSET'
+  'pom-config-argline-key│pom│legacy││││POM-CONFIG-KEYSET'
+  'wf-maven-test-skip│wf│legacy││││WF-RUN-BODY,WF-SKIP-FLAG'
+  'wf-drop-pipefail│wf│legacy││││WF-RUN-BODY'
+  'wf-ryuk-job-level│wf│legacy││││WF-ENV-CASCADE-CLOSED,WF-ENV-CLOSED,WF-REAPER-SCOPE'
+  'wf-classifier-before-maven│wf│legacy││││WF-CLASSIFIER-ORDER'
+  'wf-drop-shell-bash│wf│legacy││││WF-SHELL'
+  'wf-classifier-path-renamed│wf│legacy││││WF-CLASSIFIER-PATH'
+  'wf-deploy-drops-test-backend│wf│legacy││││WF-DEPLOY-NEEDS-BACKEND,WF-DEPLOY-NEEDS-CLOSED'
+  'wf-new-ungated-job│wf│legacy││││WF-DEPLOY-NEEDS-CLOSED'
+  'wf-job-continue-on-error│wf│legacy││││WF-GATING-CONTINUE-ON-ERROR'
+  'wf-deploy-if-always│wf│after-line│  deploy:││    if: ${{ always() }}│WF-DEPLOY-UNCONDITIONAL'
+  'wf-classifier-guard-negated│wf│legacy││││WF-CLASSIFIER-GUARD'
+  'wf-env-extra-key│wf│legacy││││WF-ENV-CLOSED'
+  'wf-container-map-form│wf│legacy││││WF-ENV-CASCADE-CLOSED'
+  'wf-env-injection│wf│legacy││││WF-ENV-INJECTION'
+)
+
+# HEALTHY_CORPUS — every id here MUST produce ZERO offenders. Complete as of 84-16 Task 3. Record
+# shape: see the comment above BYPASS_CORPUS (6 fields, no `expected` column).
+HEALTHY_CORPUS=(
+  'healthy-baseline│baseline│legacy│││'
+  'healthy-pom-comment-odd-place│pom│legacy│││'
+  'healthy-pom-attribute-order│pom│legacy│││'
+  'healthy-pom-whitespace-reflow│pom│legacy│││'
+  'healthy-pom-unrelated-plugin│pom│legacy│││'
+  'healthy-pom-config-comment│pom│legacy│││'
+  'healthy-pom-config-reorder-reindent│pom│legacy│││'
+  'healthy-wf-yaml-comment│wf│legacy│││'
+  'healthy-wf-quote-style│wf│legacy│││'
+  'healthy-wf-extra-step│wf│legacy│││'
+  'healthy-wf-needs-reordered│wf│legacy│││'
+  'healthy-wf-nondeploy-if│wf│legacy│││'
+  'healthy-wf-retry-comment│wf│legacy│││'
+  'healthy-wf-env-reorder-requote│wf│legacy│││'
+  'healthy-wf-deploy-job-env│wf│legacy│││'
+  'healthy-wf-deploy-container│wf│after-line│  deploy:││    container: node:24-alpine'
+)
+
+# Well-formedness preflight (D-03) — runs once, before either driver loop below, so a malformed
+# record fails loudly before any fixture is derived from it, rather than after.
+corpus_table_preflight
 
 # BYPASS_NONVACUITY_FLOOR — as of 89-02 (D-89-08), an EXACT PIN at the post-reduction corpus
 # size, compared with equality rather than `>=`. This retires the only-goes-up ratchet a `>=`
@@ -1974,20 +2005,25 @@ fi
 
 BYPASS_MISMATCHED=()
 BYPASS_INERT=()
-for BID in "${BYPASS_CORPUS[@]}"; do
-  # WR-01 (84-REVIEW.md round 4): the subject is captured as its OWN simple command (not inlined
-  # as `case "$(bypass_subject ...)" in`) so `set -e` actually catches a non-zero exit from
-  # bypass_subject() — bash does not propagate errexit through a command substitution used as a
-  # case/if word, only through a standalone assignment. A defensive `*)` below is belt-and-braces
-  # in case that ever changes, so a malformed id can never silently reuse the previous BSRC/BEXT.
-  BSUBJ="$(bypass_subject "${BID}")"
-  case "${BSUBJ}" in
+for BRECORD in "${BYPASS_CORPUS[@]}"; do
+  # corpus_split_record is called as a plain statement, not inside a command substitution used
+  # as a case/if word — `set -e` propagates its exit 2 directly, so the WR-01-era (84-REVIEW.md
+  # round 4) care of capturing a $(...) subject as its own simple command so errexit could see it
+  # is no longer needed for that specific reason; corpus_split_record's own exit 2 (see its
+  # definition above) is the fail-loudly path a malformed record now hits instead.
+  corpus_split_record "${BRECORD}" 7
+  BID="${CR_ID}"
+  case "${CR_SUBJECT}" in
     pom) BSRC="${POM}"; BEXT="xml" ;;
     wf) BSRC="${CI_RAILWAY}"; BEXT="yml" ;;
-    *) echo "FATAL: [corpus] BYPASS_CORPUS id '${BID}' resolved to unrecognized subject '${BSUBJ}'" >&2; exit 2 ;;
+    *) echo "FATAL: [corpus] BYPASS_CORPUS id '${BID}' resolved to unrecognized subject '${CR_SUBJECT}'" >&2; exit 2 ;;
   esac
   BDST="${CORPUS_FIXTURE_DIR}/bypass-${BID}.${BEXT}"
-  apply_bypass_mutation "${BID}" "${BSRC}" "${BDST}"
+  if [ "${CR_OP}" = "legacy" ]; then
+    apply_bypass_mutation "${BID}" "${BSRC}" "${BDST}"
+  else
+    apply_table_mutation "${CR_OP}" "${CR_ANCHOR}" "${CR_ANCHOR2}" "${CR_PAYLOAD}" "${BSRC}" "${BDST}"
+  fi
   # Inert-mutation detection (84-14 / WR-03): if the fixture is byte-identical to the source it
   # was derived from, the mutation did nothing — an anchor that no longer resolves. Reported here
   # as ITS OWN failure mode rather than folded into "mismatched": on the bypass side an inert
@@ -2003,23 +2039,23 @@ for BID in "${BYPASS_CORPUS[@]}"; do
     BOUT="$(workflow_gate_offenders "${BDST}")"
   fi
   # Exact-set comparison (D-89-01/D-89-03), replacing the old at-least-one-offender check: extract
-  # every "OFFENDER <code>: ..." line's code from ${BOUT}, normalise BOTH the fired set and
-  # expected_offenders()'s declared set identically (sort -u over newline-separated codes, joined
-  # with a trailing comma so a single-element set and its comma-joined form compare the same way),
-  # then compare as SCALARS. A positional or repeat-preserving compare would red a HEALTHY id:
-  # several codes are emitted from more than one call site and emission order follows code
-  # position, not declaration order — wf-ryuk-job-level really fires WF-REAPER-SCOPE,
-  # WF-ENV-CLOSED, WF-REAPER-SCOPE, WF-ENV-CASCADE-CLOSED in that exact order, one code twice, not
-  # sorted (measured 2026-09-02, 89-01-SUMMARY.md). sort -u makes both order and repeat-count
-  # irrelevant to the comparison.
+  # every "OFFENDER <code>: ..." line's code from ${BOUT}, normalise BOTH the fired set and the
+  # record's own comma-joined `expected` field identically (split on commas, sort -u over the
+  # resulting newline-separated codes, joined with a trailing comma so a single-element set and
+  # its comma-joined form compare the same way), then compare as SCALARS. A positional or
+  # repeat-preserving compare would red a HEALTHY id: several codes are emitted from more than one
+  # call site and emission order follows code position, not declaration order — wf-ryuk-job-level
+  # really fires WF-REAPER-SCOPE, WF-ENV-CLOSED, WF-REAPER-SCOPE, WF-ENV-CASCADE-CLOSED in that
+  # exact order, one code twice, not sorted (measured 2026-09-02, 89-01-SUMMARY.md). sort -u makes
+  # both order and repeat-count irrelevant to the comparison.
   BFIRED="$(sed -n 's/^OFFENDER \([A-Za-z0-9-]*\):.*/\1/p' <<< "${BOUT}" | sort -u | tr '\n' ',')"
-  BDECLARED="$(expected_offenders "${BID}" | sort -u | tr '\n' ',')"
+  BDECLARED="$(tr ',' '\n' <<< "${CR_EXPECTED}" | sort -u | tr '\n' ',')"
   if [ "${BFIRED}" != "${BDECLARED}" ]; then
     BYPASS_MISMATCHED+=("${BID} (declared: ${BDECLARED%,}; fired: ${BFIRED:-<none>})")
   fi
 done
 BYPASS_MISMATCHED_LIST="$(IFS=,; echo "${BYPASS_MISMATCHED[*]:-}")"
-assert_eq "[corpus] every bypass spelling in BYPASS_CORPUS (${BYPASS_CORPUS_SIZE} ids) produces EXACTLY its expected_offenders() set from the shipped pom_binding_offenders()/workflow_gate_offenders() — not merely at-least-one, so a hole in the targeted rule and a rule that silently starts over-firing are both caught; a mismatched id (declared vs fired) would be named here: ${BYPASS_MISMATCHED_LIST:-none}" \
+assert_eq "[corpus] every bypass spelling in BYPASS_CORPUS (${BYPASS_CORPUS_SIZE} ids) produces EXACTLY its record's declared expected-offenders set from the shipped pom_binding_offenders()/workflow_gate_offenders() — not merely at-least-one, so a hole in the targeted rule and a rule that silently starts over-firing are both caught; a mismatched id (declared vs fired) would be named here: ${BYPASS_MISMATCHED_LIST:-none}" \
   "0" "${#BYPASS_MISMATCHED[@]}"
 BYPASS_INERT_LIST="$(IFS=,; echo "${BYPASS_INERT[*]:-}")"
 assert_eq "[corpus] no bypass mutation in BYPASS_CORPUS silently did nothing (fixture byte-identical to its source) — a moved anchor degrading to a no-op would otherwise be reported as a leaked id, sending a reader hunting for a hole in the verdict function when the real fault is the anchor; an inert id would be named here: ${BYPASS_INERT_LIST:-none}" \
@@ -2036,15 +2072,20 @@ fi
 
 HEALTHY_REDDENED=()
 HEALTHY_INERT=()
-for HID in "${HEALTHY_CORPUS[@]}"; do
-  # WR-01 (84-REVIEW.md round 4): captured as its own simple command, same reasoning as the
-  # BYPASS_CORPUS loop above — this is what lets `set -e` actually catch a non-zero exit from
-  # healthy_subject() instead of silently continuing with an empty subject.
-  HSUBJ="$(healthy_subject "${HID}")"
-  case "${HSUBJ}" in
+for HRECORD in "${HEALTHY_CORPUS[@]}"; do
+  # corpus_split_record is called as a plain statement, same reasoning as the BYPASS_CORPUS loop
+  # above — `set -e` propagates its exit 2 directly, replacing the WR-01-era (84-REVIEW.md round
+  # 4) care healthy_subject() used to need.
+  corpus_split_record "${HRECORD}" 6
+  HID="${CR_ID}"
+  case "${CR_SUBJECT}" in
     pom)
       HDST="${CORPUS_FIXTURE_DIR}/healthy-${HID}.xml"
-      apply_healthy_mutation "${HID}" "${POM}" "${HDST}"
+      if [ "${CR_OP}" = "legacy" ]; then
+        apply_healthy_mutation "${HID}" "${POM}" "${HDST}"
+      else
+        apply_table_mutation "${CR_OP}" "${CR_ANCHOR}" "${CR_ANCHOR2}" "${CR_PAYLOAD}" "${POM}" "${HDST}"
+      fi
       if cmp -s "${POM}" "${HDST}"; then
         HEALTHY_INERT+=("${HID}")
         continue
@@ -2054,7 +2095,11 @@ for HID in "${HEALTHY_CORPUS[@]}"; do
       ;;
     wf)
       HDST="${CORPUS_FIXTURE_DIR}/healthy-${HID}.yml"
-      apply_healthy_mutation "${HID}" "${CI_RAILWAY}" "${HDST}"
+      if [ "${CR_OP}" = "legacy" ]; then
+        apply_healthy_mutation "${HID}" "${CI_RAILWAY}" "${HDST}"
+      else
+        apply_table_mutation "${CR_OP}" "${CR_ANCHOR}" "${CR_ANCHOR2}" "${CR_PAYLOAD}" "${CI_RAILWAY}" "${HDST}"
+      fi
       if cmp -s "${CI_RAILWAY}" "${HDST}"; then
         HEALTHY_INERT+=("${HID}")
         continue
@@ -2067,7 +2112,8 @@ for HID in "${HEALTHY_CORPUS[@]}"; do
       # tree is healthy" — so it is routed through the same both-files verdict path as any other
       # "both"-shaped id, but is the one id the inert check above is not applied to (its own
       # dedicated subject value is what lets that exception live in the dispatch table instead of
-      # as a name check inside the inert comparison itself).
+      # as a name check inside the inert comparison itself). Its record's op is always `legacy`,
+      # so it always goes through apply_healthy_mutation directly.
       HDST_POM="${CORPUS_FIXTURE_DIR}/healthy-${HID}-pom.xml"
       HDST_WF="${CORPUS_FIXTURE_DIR}/healthy-${HID}-wf.yml"
       apply_healthy_mutation "${HID}" "${POM}" "${HDST_POM}"
@@ -2078,7 +2124,7 @@ for HID in "${HEALTHY_CORPUS[@]}"; do
       HCOUNT2="$(sed -n 's/^SUMMARY offenders=\([0-9]*\)/\1/p' <<< "${HOUT2}")"
       HCOUNT=$((HCOUNT1 + HCOUNT2))
       ;;
-    *) echo "FATAL: [corpus] HEALTHY_CORPUS id '${HID}' resolved to unrecognized subject '${HSUBJ}'" >&2; exit 2 ;;
+    *) echo "FATAL: [corpus] HEALTHY_CORPUS id '${HID}' resolved to unrecognized subject '${CR_SUBJECT}'" >&2; exit 2 ;;
   esac
   if ! [ "${HCOUNT:-0}" -eq 0 ] 2>/dev/null; then
     HEALTHY_REDDENED+=("${HID}")

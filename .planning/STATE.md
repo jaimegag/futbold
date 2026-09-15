@@ -6,7 +6,7 @@ status: planning
 last_updated: "2026-09-15T21:02:59.454Z"
 last_activity: 2026-09-15
 progress:
-  total_phases: 0
+  total_phases: 3
   completed_phases: 0
   total_plans: 0
   completed_plans: 0
@@ -20,33 +20,30 @@ progress:
 See: .planning/PROJECT.md (updated 2026-09-15 at v5.1 milestone start)
 
 **Core value:** A manager can run their entire team — roster to results — in one place, with stats flowing in automatically from SubTime CSV exports and available to players without extra work.
-**Current focus:** v5.1 Positions, Import Fixes & Mobile Polish — defining requirements. Phase numbering continues from 95 (next is 96); next Flyway migration is V16.
+**Current focus:** v5.1 Positions, Import Fixes & Mobile Polish — roadmap created (Phases 96-98); Phase 96 not yet discussed. Next Flyway migration is V16.
 
 ---
 
 ## Current Position
 
-Phase: Not started (defining requirements)
+Phase: 96 not yet discussed (no 96-CONTEXT.md, no 96-UI-SPEC.md)
 Plan: —
-Status: Defining requirements
-Last activity: 2026-09-15 — Milestone v5.1 started
+Status: Roadmap created, awaiting /gsd-discuss-phase 96
+Last activity: 2026-09-15 — v5.1 roadmap created (Phases 96-98)
 
-## v5.0 Roadmap Structure
+## v5.1 Roadmap Structure
 
-4 phases (92–95), continuing numbering from v4.4's Phase 91. `config.json` sets
-`granularity: "coarse"` (2–4 phases). No research pass ran for this milestone
-(`.planning/research/SUMMARY.md` does not exist — deliberately skipped per the operator).
+3 phases (96–98), continuing numbering from v5.0's Phase 95. `config.json` sets
+`granularity: "coarse"` (2–4 phases). No research pass ran for this milestone.
 
 | Phase | Requirements | Note |
 |-------|--------------|------|
-| 92 — Stats Page Defaults & Mobile Readability | TOUR-06, STAT-15, STAT-16, UX-14 | TOUR-06 (active-tournament flag) and STAT-15 (the dropdown consuming it) are tightly coupled; STAT-16 and UX-14 share `StatsPage.tsx`/`PlayerMatchBreakdownDialog` and the same mandatory frontend gate. STAT-16 is reproduce-then-fix — diagnose against live data before touching `findDistinctSeasons()`. UX-14 has two independent causes, both required, verified only in a real browser at 360px/390px (jsdom cannot observe overflow). |
-| 93 — Player-Facing Tournament Access | VIEW-07, VIEW-08, VIEW-09 | The milestone's biggest and riskiest track — the first surface built for unauthenticated token holders. **Open decision, not yet resolved:** VIEW-07's scope (global tournament list, the shipped D-02 behaviour, vs. player-scoped, the operator's stated ideal) must be settled with a written rationale in `/gsd-discuss-phase 93` before planning — see REQUIREMENTS.md's scope notes. VIEW-09 depends only on the surfaces VIEW-07/08 create, so it stays in the same phase — no cross-phase sequencing needed. |
-| 94 — Matches View Rework | UX-15 | Promoted ahead of SEED-002's own trigger (2 tournaments, 5 matches — "unusable" hasn't fired) because Phase 93 changes how matches are reached. Three recorded options (filter+group / recency-scoped default / remove-and-redirect) stay open for `/gsd-discuss-phase 94` — this roadmap does not pre-select one. Option 3 costs more than it did in v3.5 because Phase 82 built origin-aware back navigation through `/matches`. |
-| 95 — Failsafe Corpus Paydown | TEST-20 | Independent of everything else. Direction is already decided and binding (CLAUDE.md calibration rules): shrink the corpus machinery (mutation appliers, fixture helpers, corpus drivers) only — never the verdict functions (`pom_binding_offenders`, `workflow_gate_offenders`, `ledger_offenders`). A new `BYPASS_CORPUS` id needs a new rule signature or an accident-class regression, never another spelling. |
+| 96 — Position Vocabulary & Import Translation | POS-07, IMPT-13 | `LCM`/`RCM` added as advanced midfielders beside CAM, across both vocabulary sources (`Position.java`, `types/player.ts`), both drift guards, `POSITION_GROUP`, `PITCH` coordinates, and `COLUMN_RANK`; SubTime `LF`/`RF` import rows translate to `LCM`/`RCM`, `LM`/`RM` unchanged. Likely Flyway **V16**, following the V14 `LW`/`RW` precedent. **Open decision, not yet resolved:** whether to backfill existing production `LF`/`RF` rows in `player_match_position_minutes` or translate only new imports going forward — settle in `/gsd-discuss-phase 96` (see REQUIREMENTS.md scope notes). |
+| 97 — CSV Import — OUT-only Substitution | IMPT-14 | Independent of Phase 96 — no shared vocabulary, coordinate, or file overlap. A `Sub:` line with only an outgoing player (e.g. `Archie OUT`) imports as a player-off event instead of failing with `missing ' IN '`; minutes already come from the CSV stats rows, so this is event-model + timeline rendering only, not minute accounting. |
+| 98 — Player Card & Mobile Polish | CARD-20, STAT-17, ROST-10 | Sequenced after Phase 96 — STAT-17 verifies the pitch diagram Phase 96 adds `LCM`/`RCM` dots to. CARD-20 closes `.planning/todos/pending/2026-09-14-tradingcard-tournament-filter-auth-divergence.md` (option 2, converge both auth modes on played-in tournaments). STAT-17 and ROST-10 are layout fixes requiring real-browser verification at 360px/390px — jsdom cannot observe layout. |
 
-All four phases touch disjoint files and could run in any order; numbering follows scoping order,
-not a dependency chain. Full detail (goals, success criteria): `.planning/ROADMAP.md` → Phase
-Details.
+Phase 97 has no ordering dependency on Phase 96 or 98; Phase 98 depends on Phase 96 for STAT-17
+only. Full detail (goals, success criteria): `.planning/ROADMAP.md` → Phase Details.
 
 ## Milestone History — v4.4 (closed 2026-09-07)
 
@@ -189,12 +186,13 @@ promoted from PROJECT.md, and one Phase 80 residual. Same posture as v4.1 and v4
 ## Session Continuity
 
 Last session: 2026-09-15T01:48:34.678Z
-Stopped at: v5.1 started 2026-09-15 — defining requirements; no phases exist yet
+Stopped at: v5.1 roadmap created; Phase 96 not yet discussed (no 96-CONTEXT.md)
 Resume file: None
 
 ## Operator Next Steps
 
-- Start the next milestone with /gsd-new-milestone
+- Run /gsd-discuss-phase 96 (Position Vocabulary & Import Translation) — do NOT route to
+  /gsd-plan-phase directly; no 96-CONTEXT.md exists yet
 
 ### Quick Tasks Completed
 

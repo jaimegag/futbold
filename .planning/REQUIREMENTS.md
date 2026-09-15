@@ -44,17 +44,17 @@ None deferred from this scoping.
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| POS-07 | TBD | Pending |
-| IMPT-13 | TBD | Pending |
-| IMPT-14 | TBD | Pending |
-| CARD-20 | TBD | Pending |
-| STAT-17 | TBD | Pending |
-| ROST-10 | TBD | Pending |
+| POS-07 | Phase 96 | Pending |
+| IMPT-13 | Phase 96 | Pending |
+| IMPT-14 | Phase 97 | Pending |
+| CARD-20 | Phase 98 | Pending |
+| STAT-17 | Phase 98 | Pending |
+| ROST-10 | Phase 98 | Pending |
 
 **Coverage:**
 - v5.1 requirements: 6 total
-- Mapped to phases: 0 (pending roadmap)
-- Unmapped: 6 ⚠️
+- Mapped to phases: 6/6
+- Unmapped: 0
 
 **Scope notes:**
 - **Import stores position labels verbatim today.** `CsvParser` copies each CSV position header straight into `player_match_position_minutes`, with no translation layer. Local dev data holds only 7v7 codes (GK, LB, RB, CM, LM, RM, ST), but production may already hold raw `LF`/`RF` rows from a 9v9 import. Whether IMPT-13 backfills existing rows is a `/gsd-discuss-phase` decision.
@@ -65,4 +65,4 @@ None deferred from this scoping.
 
 ---
 *Requirements defined: 2026-09-15*
-*Last updated: 2026-09-15 after initial definition*
+*Last updated: 2026-09-15 after roadmap creation (6/6 requirements mapped to phases 96-98)*

@@ -1,6 +1,6 @@
 # Roadmap: Futbold
 
-**Updated:** 2026-09-08
+**Updated:** 2026-09-15
 
 ---
 
@@ -37,6 +37,7 @@
 - ✅ **v4.3 Test Gate Integrity & Debt Paydown** — Phases 84–87 (shipped 2026-08-31)
 - ✅ **v4.4 Stats Product Pass & Guard Right-Sizing** — Phases 88–91 (shipped 2026-09-07)
 - ✅ **v5.0 Player-Facing Views, Stats Defaults & Matches Rework** — Phases 92–95 (shipped 2026-09-14)
+- 🚧 **v5.1 Positions, Import Fixes & Mobile Polish** — Phases 96–98 (in progress)
 
 ---
 
@@ -58,6 +59,81 @@ Milestone audit (passed, 9/9 requirements): `.planning/milestones/v5.0-MILESTONE
 
 </details>
 
+### 🚧 v5.1 Positions, Import Fixes & Mobile Polish (In Progress)
+
+**Milestone Goal:** Fit the position vocabulary and CSV import to the team's 9v9 reality, and clear
+a handful of player- and manager-facing rough edges.
+
+- [ ] **Phase 96: Position Vocabulary & Import Translation** - Add `LCM`/`RCM` advanced-midfield
+  codes across both vocabulary sources and translate SubTime `LF`/`RF` import rows into them
+- [ ] **Phase 97: CSV Import — OUT-only Substitution** - Accept a substitution CSV line with no
+  incoming player and render it as a player-off event in the match timeline
+- [ ] **Phase 98: Player Card & Mobile Polish** - Scope the trading card's tournament filter to
+  played-in tournaments only, and fix two phone-layout rough edges
+
+## Phase Details
+
+### Phase 96: Position Vocabulary & Import Translation
+**Goal**: The position vocabulary includes `LCM`/`RCM` as advanced midfielders, and SubTime CSV
+imports translate `LF`/`RF` rows into them, so the app's position data matches the team's actual
+9v9 formation.
+**Depends on**: Phase 95 (last shipped phase — nothing earlier in v5.1 precedes it)
+**Requirements**: POS-07, IMPT-13
+**Success Criteria** (what must be TRUE):
+  1. Manager can select `LCM` and `RCM` in the player add/edit form's position picker; both render
+     as green midfield badges, matching the existing badge treatment for CAM/CM/LM/RM.
+  2. `LCM` and `RCM` appear beside CAM — as advanced midfielders — in the Stats page's pitch
+     diagram and in the position-breakdown matrix's static defense→offense column order.
+  3. Importing a SubTime CSV whose lineup/substitution rows carry `LF` or `RF` position-minutes
+     records those minutes as `LCM`/`RCM` in `player_match_position_minutes`; rows carrying
+     `LM`/`RM` continue to import unchanged as `LM`/`RM`.
+  4. Both position-vocabulary drift guards (the backend `Position.java` test and the frontend
+     `types/player.ts` test) pass against the expanded code list, proving the two independently
+     maintained sources didn't diverge.
+
+  Open decision for `/gsd-discuss-phase 96`, not pre-decided here: whether to backfill existing
+  production `player_match_position_minutes` rows that already hold raw `LF`/`RF` values, or leave
+  historical rows as-is and translate only new imports going forward (see REQUIREMENTS.md scope
+  notes). Likely touches Flyway migration **V16** (following the V14 `LW`/`RW` precedent) plus
+  `POSITION_GROUP`, `PITCH` coordinates, and `COLUMN_RANK` on the frontend.
+**UI hint**: yes
+**Plans**: TBD
+
+### Phase 97: CSV Import — OUT-only Substitution
+**Goal**: A manager can import a SubTime CSV containing a substitution line with only an outgoing
+player, and see that player leave the match in the timeline instead of hitting an import error.
+**Depends on**: Phase 95 (independent of Phase 96 — no shared vocabulary, coordinate, or file
+overlap; order relative to Phase 96 doesn't matter)
+**Requirements**: IMPT-14
+**Success Criteria** (what must be TRUE):
+  1. Importing a CSV with a substitution line such as `53:49, Sub: Archie OUT` (no incoming
+     player) succeeds instead of failing with a `missing ' IN '` error.
+  2. The match's event timeline shows that player going off alone, with no incoming player
+     rendered on the same entry.
+  3. A CSV with a normal IN/OUT substitution line still imports and renders exactly as it does
+     today — no regression to the existing substitution path.
+**UI hint**: yes
+**Plans**: TBD
+
+### Phase 98: Player Card & Mobile Polish
+**Goal**: The trading card's tournament filter only ever offers tournaments the player actually
+played in, and two known phone-layout rough edges — the pitch diagram and the roster table's
+Actions header — read correctly on a real phone.
+**Depends on**: Phase 96 (STAT-17 verifies the pitch diagram Phase 96 adds the `LCM`/`RCM` dots
+to, so it should be checked after those dots exist)
+**Requirements**: CARD-20, STAT-17, ROST-10
+**Success Criteria** (what must be TRUE):
+  1. The trading card's By Tournament filter, for both a manager viewing via session and a token
+     viewer, lists only tournaments the player has an appearance in — pinned by one test file
+     that exercises both auth modes.
+  2. On a phone (360px and 390px), verified in a real browser (jsdom cannot observe layout), the
+     pitch diagram's position circles read as large relative to the pitch and the text inside
+     them is legible, including the `LCM`/`RCM` dots Phase 96 adds.
+  3. On a phone, verified in a real browser, the roster table's "Actions" column header sits
+     visually aligned above the row's action icon buttons beneath it.
+**UI hint**: yes
+**Plans**: TBD
+
 ---
 
 ## Progress
@@ -68,6 +144,9 @@ Milestone audit (passed, 9/9 requirements): `.planning/milestones/v5.0-MILESTONE
 | 93 — Player-Facing Tournament Access | 4/4 | Complete    | 2026-09-12 |
 | 94 — Matches View Rework | 5/5 | Complete    | 2026-09-14 |
 | 95 — Failsafe Corpus Paydown | 3/3 | Complete    | 2026-09-14 |
+| 96 — Position Vocabulary & Import Translation | 0/TBD | Not started | - |
+| 97 — CSV Import — OUT-only Substitution | 0/TBD | Not started | - |
+| 98 — Player Card & Mobile Polish | 0/TBD | Not started | - |
 
 Phases 1–95 (v0.1–v5.0): all complete — see `.planning/milestones/` for per-milestone detail.
 
@@ -121,3 +200,4 @@ _(empty)_
 - v4.4 archived: 2026-09-07
 - v5.0 started: 2026-09-08
 - v5.0 archived: 2026-09-14
+- v5.1 started: 2026-09-15

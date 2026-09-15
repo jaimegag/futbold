@@ -15,11 +15,15 @@ export const ALL_SEASONS_VALUE = 'all';
 export const NO_SEASON_VALUE = '__no_season__';
 export const NO_SEASON_LABEL = '— No season';
 
-/** D-06 client-side join: tournamentId -> season, normalising blank/whitespace to null. */
+/**
+ * D-06 client-side join: tournamentId -> season, normalising blank/whitespace to null.
+ * The stored value is TRIMMED (IN-03), so ' 2025' and '2025' collapse into one season
+ * bucket rather than presenting two indistinguishable rows in the Season filter.
+ */
 export function buildTournamentSeasonMap(tournaments: Tournament[]): Map<number, string | null> {
   const map = new Map<number, string | null>();
   for (const t of tournaments) {
-    const season = t.season != null && t.season.trim() !== '' ? t.season : null;
+    const season = t.season != null && t.season.trim() !== '' ? t.season.trim() : null;
     map.set(t.id, season);
   }
   return map;
@@ -153,7 +157,8 @@ export function pruneTournamentSelection(
 
 /**
  * Filters matches by season and tournament, AND'd together (D-16). Does not sort — MatchTable
- * owns the date-descending order (D-14). `selectedTournamentIds` is always empty in plan 01.
+ * owns the date-descending order (D-14). Both axes are live: `MatchesPage` passes real, pruned
+ * tournament ids through `selectedTournamentIds` (D-16).
  */
 export function filterMatches({
   matches,

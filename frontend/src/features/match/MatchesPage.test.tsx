@@ -189,6 +189,33 @@ describe('MatchesPage season scoping round-trip (UX-15, Phase 94 tracer)', () =>
 });
 
 describe('matchesFilter pure helpers (Task 2 — pins every rule)', () => {
+  describe('buildTournamentSeasonMap', () => {
+    it('trims the stored season so " 2025" and "2025" collapse into one bucket (IN-03)', () => {
+      const seasonById = buildTournamentSeasonMap([
+        makeTournament({ id: 1, name: 'A', season: ' 2025' }),
+        makeTournament({ id: 2, name: 'B', season: '2025' }),
+      ]);
+
+      // The defect stored the untrimmed value, so these were two distinct Set entries and
+      // surfaced as two indistinguishable rows in the Season filter.
+      expect(seasonById.get(1)).toBe('2025');
+      expect(seasonById.get(2)).toBe('2025');
+      expect(new Set([...seasonById.values()]).size).toBe(1);
+    });
+
+    it('still maps a blank or whitespace-only season to null', () => {
+      const seasonById = buildTournamentSeasonMap([
+        makeTournament({ id: 1, name: 'A', season: '   ' }),
+        makeTournament({ id: 2, name: 'B', season: '' }),
+        makeTournament({ id: 3, name: 'C', season: null }),
+      ]);
+
+      expect(seasonById.get(1)).toBeNull();
+      expect(seasonById.get(2)).toBeNull();
+      expect(seasonById.get(3)).toBeNull();
+    });
+  });
+
   describe('buildSeasonOptions', () => {
     it('orders real seasons descending by localeCompare and appends — No season last only when a null-season match exists (D-07/D-08, EDGE/ordering)', () => {
       const tournaments = [

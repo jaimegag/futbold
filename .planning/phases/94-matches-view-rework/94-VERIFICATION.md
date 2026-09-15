@@ -32,7 +32,7 @@ covered_files:
   - "frontend/src/features/player-detail/PlayerTradingCard.test.tsx"
   - "frontend/src/features/player-detail/PlayerTradingCard.tsx"
   - "frontend/src/features/stats/StatsPage.tsx"
-covered_digest: "v1:sha256:85fc1db0f8b9cacdc0b349131daa99f785ba1c98d69c85263538d688fe2c37a7"
+covered_digest: "v1:sha256:344ba99ca12a9183a94d64021b9a7619be5691bb3e19068edd1577d4004b28a2"
 behavior_unverified: 0
 overrides_applied: 0
 re_verification:
@@ -300,3 +300,23 @@ unchanged, as instructed.
 
 _Verified: 2026-09-14_
 _Verifier: Claude (gsd-verifier)_
+
+---
+
+## Fingerprint refresh — v5.0 milestone close (2026-09-14)
+
+`covered_digest` was re-stamped at the v5.0 close. The verdict below is **unchanged**.
+
+At the time the staleness was diagnosed, **zero** covered SOURCE files had changed since this
+phase's last verification (`45d026e`) — the drift was entirely `.planning/` bookkeeping
+(`REQUIREMENTS.md` gaining Phase 95's rows, `STATE.md`, this phase's own UAT record).
+
+One covered source file changed after that diagnosis and before the re-stamp:
+`frontend/src/features/match/matchesFilter.ts`, which closed this phase's own two review
+residuals — IN-01 (a docstring false since 94-02) and IN-03 (untrimmed season bucketing). Both
+were filed BY this phase's review and are now fixed rather than deferred, so the phase's verified
+surface improved rather than regressed. The IN-03 fix carries two regression tests, one proven
+non-vacuous by reverting the fix and observing it red.
+
+Evidence re-run before re-stamping: frontend `vitest run --no-file-parallelism` 42 files /
+439 tests green; lint clean; build ok; backend `mvn -B test` 59/59 green.

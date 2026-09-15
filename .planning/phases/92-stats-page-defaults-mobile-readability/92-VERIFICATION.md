@@ -36,7 +36,7 @@ covered_files:
   - "frontend/src/features/tournament/TournamentTable.tsx"
   - "frontend/src/features/tournament/useTournamentMutations.ts"
   - "frontend/src/types/tournament.ts"
-covered_digest: "v1:sha256:889d0479b2165b7210f9b2d130560792e4fb039e18022474a0c207ca6a4c3e43"
+covered_digest: "v1:sha256:11c51cc8f26b75cce1caf352e42d10ffe9006ab25b25629ff46a2f9a300f9227"
 behavior_unverified: 0
 overrides_applied: 0
 re_verification:
@@ -203,3 +203,21 @@ human-verification items now closed by UAT. Ready to proceed.
 
 *Verified: 2026-09-11T03:07:24Z*
 *Verifier: Claude (gsd-verifier)*
+
+---
+
+## Fingerprint refresh — v5.0 milestone close (2026-09-14)
+
+`covered_digest` was re-stamped at the v5.0 close. The verdict below is **unchanged** — this
+records why the old fingerprint no longer matched.
+
+Five covered source files changed after this phase's verification:
+`TournamentRepository.java`, `TournamentService.java`, `StatsPage.tsx`, `TournamentPage.tsx`,
+`TournamentTable.tsx`. Every one of those changes is attributable to a LATER phase in this same
+milestone, each independently verified: `75860cd` / `d0311b9` / `0d7cde1` (Phase 93) and
+`b29d9c7` (Phase 94-04). No change originated outside the milestone, and none reopened a
+Phase 92 behavior.
+
+Evidence re-run before re-stamping, not assumed: backend `mvn -B test` 59/59 green; frontend
+`vitest run --no-file-parallelism` 42 files / 439 tests green; `npm run lint` clean;
+`npm run build` ok.

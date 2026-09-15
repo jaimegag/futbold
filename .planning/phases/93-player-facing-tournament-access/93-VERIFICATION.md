@@ -4,7 +4,7 @@ verified: 2026-09-12T17:15:00Z
 status: passed
 score: 62/62 must-haves verified
 covered_files: [".planning/REQUIREMENTS.md", ".planning/phases/93-player-facing-tournament-access/93-01-PLAN.md", ".planning/phases/93-player-facing-tournament-access/93-01-SUMMARY.md", ".planning/phases/93-player-facing-tournament-access/93-02-PLAN.md", ".planning/phases/93-player-facing-tournament-access/93-02-SUMMARY.md", ".planning/phases/93-player-facing-tournament-access/93-03-PLAN.md", ".planning/phases/93-player-facing-tournament-access/93-03-SUMMARY.md", ".planning/phases/93-player-facing-tournament-access/93-04-PLAN.md", ".planning/phases/93-player-facing-tournament-access/93-04-SUMMARY.md", ".planning/phases/93-player-facing-tournament-access/93-CONTEXT.md", ".planning/phases/93-player-facing-tournament-access/93-REVIEW.md", ".planning/phases/93-player-facing-tournament-access/93-UAT.md", ".planning/phases/93-player-facing-tournament-access/93-UI-SPEC.md", "backend/src/main/java/com/futbold/match/MatchService.java", "backend/src/main/java/com/futbold/playerview/PlayerViewController.java", "backend/src/main/java/com/futbold/tournament/TournamentRepository.java", "backend/src/main/java/com/futbold/tournament/TournamentService.java", "backend/src/test/java/com/futbold/playerview/PlayerViewControllerIT.java", "frontend/src/App.tsx", "frontend/src/api/playerView.ts", "frontend/src/features/match/MatchTable.test.tsx", "frontend/src/features/match/MatchTable.tsx", "frontend/src/features/player-detail/PlayerDetailPage.tsx", "frontend/src/features/player-view/PlayerViewHeader.tsx", "frontend/src/features/tournament/CupBracketSection.test.tsx", "frontend/src/features/tournament/CupBracketSection.tsx", "frontend/src/features/tournament/LeagueStandingsTable.tsx", "frontend/src/features/tournament/TournamentDetailPage.test.tsx", "frontend/src/features/tournament/TournamentDetailPage.tsx", "frontend/src/features/tournament/TournamentPage.test.tsx", "frontend/src/features/tournament/TournamentPage.tsx", "frontend/src/features/tournament/TournamentTable.tsx", "frontend/src/lib/playerViewLinks.ts", "frontend/src/lib/queryKeys.ts"]
-covered_digest: "v1:sha256:c8ce39537d9b4099f96bb206f8f72f334b4dfa07d376bf907da75166e9a4f609"
+covered_digest: "v1:sha256:0808a8de21a26f657ba259bf2dde88c805e91fd7bcb2b3c4847668edc9900507"
 behavior_unverified: 0
 overrides_applied: 0
 behavior_unverified_items: []
@@ -207,3 +207,16 @@ verified with reproducible evidence. Phase goal achieved.
 
 _Verified: 2026-09-12_
 _Verifier: Claude (gsd-verifier)_
+
+---
+
+## Fingerprint refresh — v5.0 milestone close (2026-09-14)
+
+`covered_digest` was re-stamped at the v5.0 close. The verdict below is **unchanged**.
+
+This phase's drift is `.planning/` bookkeeping plus the shared frontend files Phase 94 went on to
+touch (`MatchTable.tsx`, `TournamentPage.tsx`, `TournamentTable.tsx` and the REQUIREMENTS/STATE
+records). Phase 94 is itself verified, so no covered behavior is left unproven.
+
+Evidence re-run before re-stamping: backend `mvn -B test` 59/59 green; frontend
+`vitest run --no-file-parallelism` 42 files / 439 tests green; lint clean; build ok.

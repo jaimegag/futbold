@@ -4,6 +4,10 @@
 
 **Phases completed:** 4 phases, 16 plans, 41 tasks
 
+**Requirements:** 9/9 satisfied. Milestone audit **passed** — 9/9 requirements, 4/4 phases, 9/9 integration seams, 4/4 E2E flows, 0 blockers.
+
+**Closeout:** verified_closeout. Known verification overrides: 0 newly acknowledged, 3 carried forward from a prior close (see STATE.md Deferred Items).
+
 **Key accomplishments:**
 
 - A manager marks exactly one tournament active from a tournaments-list row action, enforced at-most-one by a Postgres partial unique index (V15), surfaced as an Active badge on desktop and mobile.

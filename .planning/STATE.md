@@ -3,17 +3,17 @@ gsd_state_version: "1.0"
 milestone: v5.0
 milestone_name: Player-Facing Views, Stats Defaults & Matches Rework
 status: Awaiting next milestone
-stopped_at: Phase 95 complete — all phases complete
+stopped_at: v5.0 shipped and archived; no active milestone (REQUIREMENTS.md absent by design)
 last_updated: "2026-09-15T03:51:42.013Z"
 last_activity: 2026-09-14
 last_activity_desc: Milestone v5.0 completed and archived
 state_head: 98194fbda921b15f740e543d44e55f205c62b641
 progress:
   total_phases: 4
-  completed_phases: 3
+  completed_phases: 4
   total_plans: 16
   completed_plans: 16
-  percent: 75
+  percent: 100
 current_phase: 95
 current_phase_name: Failsafe Corpus Paydown
 ---
@@ -22,10 +22,10 @@ current_phase_name: Failsafe Corpus Paydown
 
 ## Project Reference
 
-See: .planning/PROJECT.md (updated 2026-09-07 after v4.4 milestone close)
+See: .planning/PROJECT.md (updated 2026-09-14 after v5.0 milestone close)
 
 **Core value:** A manager can run their entire team — roster to results — in one place, with stats flowing in automatically from SubTime CSV exports and available to players without extra work.
-**Current focus:** Phase 95 — Failsafe Corpus Paydown
+**Current focus:** None — v5.0 shipped 2026-09-14. Next milestone not yet scoped; run `/gsd-new-milestone`. Phase numbering continues from 95 (next is 96); next Flyway migration is V16.
 
 ---
 

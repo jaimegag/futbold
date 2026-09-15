@@ -19,8 +19,11 @@ export const playerViewApi = {
     fetch(`${BASE}/${token}/matches`, { credentials: 'include' }).then(r =>
       handleResponse<MatchHistoryResponse>(r)
     ),
-  // Token-scoped filter options (AUTH-06, D-03) — global lists served by the
-  // public token endpoints so the trading card's filters work for token viewers.
+  // Token filter options (AUTH-06, D-03), served by the public token endpoints so the
+  // trading card's filters work for token viewers. The two are NOT scoped alike:
+  // `getSeasons` is a global list (D-02 — a season exists because a tournament does),
+  // while `getTournaments` was REVERSED to player-scoped in 93-01 (D-01/D-04) and now
+  // returns only tournaments this player has a match_squads row in.
   getSeasons: (token: string): Promise<string[]> =>
     fetch(`${BASE}/${token}/seasons`, { credentials: 'include' }).then(r =>
       handleResponse<string[]>(r)

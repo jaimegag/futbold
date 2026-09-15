@@ -2,20 +2,20 @@
 gsd_state_version: "1.0"
 milestone: v5.0
 milestone_name: Player-Facing Views, Stats Defaults & Matches Rework
-current_phase: 95
-current_phase_name: Failsafe Corpus Paydown
-status: completed
+status: Awaiting next milestone
 stopped_at: Phase 95 complete — all phases complete
-last_updated: "2026-09-15T03:14:12.057Z"
+last_updated: "2026-09-15T03:51:42.013Z"
 last_activity: 2026-09-14
-last_activity_desc: Phase 95 complete
-state_head: b5f4b7a8e5e282d10e9a433ad0990532bacbc344
+last_activity_desc: Milestone v5.0 completed and archived
+state_head: 98194fbda921b15f740e543d44e55f205c62b641
 progress:
   total_phases: 4
-  completed_phases: 4
+  completed_phases: 3
   total_plans: 16
   completed_plans: 16
-  percent: 100
+  percent: 75
+current_phase: 95
+current_phase_name: Failsafe Corpus Paydown
 ---
 
 # Project State: Futbold
@@ -31,26 +31,10 @@ See: .planning/PROJECT.md (updated 2026-09-07 after v4.4 milestone close)
 
 ## Current Position
 
-Phase: 95
-Plan: Not started
-Status: All phases complete
-appliers merged into apply_corpus_mutation, docs landed in 95-02); D-13 discharged in 95-03 by a
-real CI run (workflow_dispatch 34917989419, test-scripts and the Failsafe-binding step both green
-at 31/0) against pushed commit 294102c. Phase 95's ROADMAP checkbox is still `[ ]` — phase
-completion is not automatic; run `/gsd-verify-work 95` next.
-
-Carried open items (not Phase 95 — none block this phase's verification):
-
-- **WR-02** (`94-REVIEW.md`, 0 blockers / 4 warnings): the `/matches` accessible-name assertions use
-  `\s*` (zero-or-more), so they pass against "Season2025" and do not pin the `{' '}` separator the
-  component depends on. Still live at `frontend/src/features/match/MatchesPage.test.tsx:822` and
-  `:834` (re-verified 2026-09-14). That separator is pinned only by CardsPage's and
-  PlayerTradingCard's tests, not by the surface G-94-4 was filed against. Coverage-durability gap,
-  not a live defect. Fix is `\s*` -> `\s+` plus a comment.
-- The plain parallel `npm run test` intermittently reports ~4 spurious file failures on this box
-  (42/42 green under `--no-file-parallelism`). CI runs the parallel form and gates both deploys on it.
-
-Last activity: 2026-09-14 — Phase 95 complete
+Phase: Milestone v5.0 complete
+Plan: —
+Status: Awaiting next milestone
+Last activity: 2026-09-14 — Milestone v5.0 completed and archived
 
 ## v5.0 Roadmap Structure
 
@@ -224,13 +208,7 @@ Resume file: None
 
 ## Operator Next Steps
 
-- **Complete Phase 94's deferred D-03 live-browser proof.** A staged `futbold_demo`
-  (6 tournaments, 4 seasons + 1 null-season, 13 matches), the backend (`:8080`, one-shot
-  `SPRING_DATASOURCE_URL`), and the frontend dev server (`:5173`, one-shot `VITE_API_URL`)
-  are left RUNNING for this. Drive the `<human-check>` in `94-03-PLAN.md` Task 3, then drop
-  `futbold_demo` and mark UX-15 complete. See `94-03-SUMMARY.md` § "Next Phase Readiness"
-  for exact steps.
-- Still outstanding from v5.0's earlier phases: UX-14's live-browser proof at 360px/390px.
+- Start the next milestone with /gsd-new-milestone
 
 ### Quick Tasks Completed
 

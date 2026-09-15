@@ -1,5 +1,25 @@
 # Milestones
 
+## v5.0 Player-Facing Views, Stats Defaults & Matches Rework (Shipped: 2026-09-14)
+
+**Phases completed:** 4 phases, 16 plans, 41 tasks
+
+**Key accomplishments:**
+
+- A manager marks exactly one tournament active from a tournaments-list row action, enforced at-most-one by a Postgres partial unique index (V15), surfaced as an Active badge on desktop and mobile.
+- `GET /api/stats/seasons` now reads `tournaments.season` via a new `TournamentRepository.findDistinctSeasons()`, replacing the stat-sourced query that silently hid any season whose tournament had zero imported stat rows — proven by staging exactly that gap against the live dev database before writing any code.
+- The Stats page's "By Tournament" dropdown now opens on the manager-flagged active tournament via one exported pure `defaultTournamentSelection` helper, falling back unchanged to the newest-created tournament when nothing is flagged — pinned by 7 unit tests covering every STAT-15 edge.
+- Deleted the DialogContent viewport-width override that made the dialog ~195px wide at 390px, added `min-w-0` to the surviving table wrapper, and replaced the six-column breakdown table with a one-card-per-match stack below `sm` — the two independent causes of the UX-14 overflow defect are both fixed; only the live-browser proof (D-16) remains, explicitly deferred to the orchestrator's browser-capable session.
+- A token holder now sees a tournaments list scoped to matches they actually played in, reached from their own player view, with the global manager list, `/api/player/{token}/seasons`, and every write control left untouched.
+- A token holder can now open a tournament's detail view — standings, matches and bracket — fully read-only at the same URL a manager uses, via four new unscoped GETs mirrored under the existing token prefix.
+- A token user can no longer click through to match detail from any of the three surfaces they can reach — the tournament's desktop match table, its mobile card stack, and the cup bracket's per-match link — while a manager and the session VIEWER role keep exactly today's navigating behaviour, all proven by negative vitest assertions across three test files plus one whole-page cross-site render.
+- Second `MultiSelectDropdown` (Tournament) added beside Season on `/matches`, options constrained to the season slice so a zero-row combination can never be built, impossible selections pruned from the URL on season change, and the shared dropdown trigger fixed to actually truncate.
+- `isFilteredEmpty` empty-state branch ships and is fully tested (30 tests in MatchesPage.test.tsx, all green), but the D-03 live-browser proof of UX-15 is deferred — this executor has no Chrome tooling, so the staged `futbold_demo` (6 tournaments, 4 seasons, 13 matches) and both dev servers are left running for a follow-up session instead of being torn down.
+- Added a required `fieldLabel` prop to the shared `MultiSelectDropdown` that composes an sr-only field-identity span with the visible value, replacing the `aria-labelledby` override that silently dropped the selected value from every filter trigger's accessible name across all four surfaces (`/matches`, `/stats`, `/cards`, `PlayerTradingCard`).
+- Harvested a partial, honestly-recorded live-browser observation of G-94-4's accessible-name truth into 94-UAT.md, and filed the two code-review residuals (IN-01, IN-03) this gap-closure round deliberately did not absorb — no source changed.
+
+---
+
 ## v4.4 Stats Product Pass & Guard Right-Sizing (Shipped: 2026-09-07)
 
 **Phases completed:** 4 phases (88–91), 15 plans, 40 tasks
@@ -25,7 +45,6 @@ reporting them as coverage failures would invert the milestone's intent. Phase 9
 reconstructed from artifacts (7 PLAN/SUMMARY pairs + VERIFICATION.md) after the fact rather than
 written during the phase. Phase 91's was added post-audit (`7455b96`, `a0f1a2a`), closing the one
 real gap the audit found.
-
 
 **Key accomplishments:**
 

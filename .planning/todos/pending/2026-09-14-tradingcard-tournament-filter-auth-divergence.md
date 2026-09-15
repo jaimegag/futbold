@@ -13,7 +13,7 @@ origin:
   milestone: v5.0
   finding: WARNING-2 (v5.0-MILESTONE-AUDIT.md, cross-phase integration check)
   recorded_in:
-    - .planning/v5.0-MILESTONE-AUDIT.md
+    - .planning/milestones/v5.0-MILESTONE-AUDIT.md
 ---
 
 ## Problem
@@ -55,5 +55,5 @@ behavior is chosen.
 
 ## Related
 
-- `.planning/v5.0-MILESTONE-AUDIT.md` — WARNING-2, the finding this todo files
+- `.planning/milestones/v5.0-MILESTONE-AUDIT.md` — WARNING-2, the finding this todo files
 - `backend/src/main/java/com/futbold/playerview/PlayerViewController.java:107-116` — the reversal

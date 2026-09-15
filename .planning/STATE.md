@@ -38,49 +38,19 @@ appliers merged into apply_corpus_mutation, docs landed in 95-02); D-13 discharg
 real CI run (workflow_dispatch 34917989419, test-scripts and the Failsafe-binding step both green
 at 31/0) against pushed commit 294102c. Phase 95's ROADMAP checkbox is still `[ ]` — phase
 completion is not automatic; run `/gsd-verify-work 95` next.
-truths the earlier pass had left unverified (long-text season truncation, mobile card truncation at
-390px, sub-`md` filter stacking) are now VERIFIED — `94-UAT.md` recorded live-browser passes for all
-three under Chrome device emulation, superseding the older report.
 
-G-94-4 (dropdown accessible name) is **code-closed**: 94-04 added a required `fieldLabel` prop to
-`MultiSelectDropdown`, composing an sr-only field identity with the visible value across all eight
-trigger call sites on all four surfaces, replacing the `aria-labelledby` shape that had dropped the
-value. `labelledBy` is gone and the `/matches` captions lost their `htmlFor` (a surviving native
-label silently overrides name-from-content). Frontend gate independently confirmed green: lint
-clean, 42 files / 437 tests, build ok.
+Carried open items (not Phase 95 — none block this phase's verification):
 
-**Two human items remain before this phase can close** (`94-UAT.md` tests 5 and 6, `/gsd-verify-work 94`):
-
-1. Read the composed accessible name out of Chrome DevTools -> Accessibility -> Computed Properties
-   -> Name for three triggers (~30s). Automated tooling could not do this:
-   `window.getComputedAccessibleNode` is not shipped in Chrome 152 and the DevTools Accessibility
-   pane is not reachable from the available browser automation. The structural DOM half WAS directly
-   observed and is correct.
-2. Judge whether the resulting announcement is sufficient for the reader/viewer user, now that the
-   `aria-labelledby` trade-off no longer ships (this re-asks test 4, which is kept as the historical
-   record of the decision that opened G-94-4).
-
-Open code-review finding worth acting on (`94-REVIEW.md`, 0 blockers / 4 warnings): **WR-02** — the
-`/matches` accessible-name assertions use `\s*` (zero-or-more), so they pass against "Season2025"
-and do not pin the `{' '}` separator the component depends on. That separator is currently pinned
-only by CardsPage's and PlayerTradingCard's tests, not by the surface G-94-4 was filed against.
-Coverage-durability gap, not a live defect. Fix is `\s*` -> `\s+` plus a comment.
-
-UX-15 is NOT marked complete in REQUIREMENTS.md and Phase 94 is NOT marked complete in ROADMAP.md.
-
-Carried open item (not Phase 94): UX-14's live-browser proof at 360px/390px was deferred to a
-browser-capable session per 92-04-SUMMARY.md, so UX-14 is still NOT marked complete in
-REQUIREMENTS.md pending that proof.
-
-Known reds, out of Phase 94's scope:
-
-- `scripts/__tests__/doc-links.test.sh` fails at HEAD in a clean worktree (5 passed, 1 failed) on a
-  dead citation of `.planning/research/SUMMARY.md` from this file. Gates `test-scripts`, which gates
-  `deploy` in both CI workflows.
+- **WR-02** (`94-REVIEW.md`, 0 blockers / 4 warnings): the `/matches` accessible-name assertions use
+  `\s*` (zero-or-more), so they pass against "Season2025" and do not pin the `{' '}` separator the
+  component depends on. Still live at `frontend/src/features/match/MatchesPage.test.tsx:822` and
+  `:834` (re-verified 2026-09-14). That separator is pinned only by CardsPage's and
+  PlayerTradingCard's tests, not by the surface G-94-4 was filed against. Coverage-durability gap,
+  not a live defect. Fix is `\s*` -> `\s+` plus a comment.
 - The plain parallel `npm run test` intermittently reports ~4 spurious file failures on this box
   (42/42 green under `--no-file-parallelism`). CI runs the parallel form and gates both deploys on it.
 
-Last activity: 2026-09-14 — Phase 95 execution started
+Last activity: 2026-09-14 — Phase 95 fully executed (3/3 plans); awaiting `/gsd-verify-work 95`
 
 ## v5.0 Roadmap Structure
 

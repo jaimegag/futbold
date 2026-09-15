@@ -52,14 +52,14 @@ severity: low (cosmetic / UX consistency)
 found_in: Test 4 + Test 5
 detail: |
   The two views use different words for the same two concepts:
-  - Preferred (manual): roster says "Main Positions", player detail says "Preferred Positions"
-  - Actual (from minutes): roster says "Actual Role", player detail says "Position Breakdown"
+  * Preferred (manual): roster says "Main Positions", player detail says "Preferred Positions"
+  * Actual (from minutes): roster says "Actual Role", player detail says "Position Breakdown"
   User wants a single aligned vocabulary of "preferred" vs "actual" across both views.
 affected:
-  - frontend/src/features/roster/columns.tsx (roster column headers "Main Positions" / "Actual Role")
-  - frontend/src/features/player-view/StatsTab.tsx ("Preferred Positions" section heading)
-  - frontend/src/features/player-view/PositionBars.tsx (the "Position Breakdown" heading)
-  - frontend/src/features/stats/PositionBreakdownTable.tsx (manager Stats page "Position Breakdown" — aligned too, so it doesn't become the new odd-one-out)
+  * frontend/src/features/roster/columns.tsx (roster column headers "Main Positions" / "Actual Role")
+  * frontend/src/features/player-view/StatsTab.tsx ("Preferred Positions" section heading)
+  * frontend/src/features/player-view/PositionBars.tsx (the "Position Breakdown" heading)
+  * frontend/src/features/stats/PositionBreakdownTable.tsx (manager Stats page "Position Breakdown" — aligned too, so it doesn't become the new odd-one-out)
 status: resolved
 resolution: |
   Aligned to a single vocabulary "Preferred Positions" / "Actual Positions" across all three

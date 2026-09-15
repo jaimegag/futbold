@@ -35,7 +35,7 @@ result: pass
 
 ### 5. The Test Coverage section tells you the truth
 expected: Reading `docs/DB-MIGRATION.md` → Test Coverage, you can tell without guessing which parts are directly exercised by tests, which are covered only indirectly, and which remain manually verified only — including the stated limits of the anti-fail-open CI check.
-result: issue
+result: pass (was: issue — fixed in-session; 5R retest passed)
 reported: "I don't see the known limits nor a reference to AR-01. The part that follows this sentence was a bit unclear: 'the guard was deliberately *not* reordered'"
 severity: major
 resolution: "Fixed in-session. (a) The known limits and AR-01 lived in the earlier §Prod-Import Safety Guard section, so a top-down reader of §Test Coverage never reached them — OPS-12 requires that section to state them. Added a 'Known limits — what passing tests do NOT prove' block to §Test Coverage covering all three degenerate URL shapes, the sanitize gap, and AR-01 with its SECURITY.md pointer. (b) The run-on sentence carrying three ideas was split into a statement plus a two-bullet rationale for D-05's rejected reordering." 

@@ -28,7 +28,7 @@ result: pass
 
 ### 4. Player avatar color variety
 expected: Add 6 players with common names (e.g. "John Smith", "Carlos Lopez", "Erik Larsson", "Ahmed Hassan", "Luca Ferrari", "Tom Brown"). Each of the 6 avatars should show a different background color — no two should share the same color.
-result: issue
+result: pass (was: issue — fixed; see Gap Resolution)
 reported: "Added 7 players, got 5 different colors"
 severity: minor
 
@@ -43,7 +43,7 @@ skipped: 0
 ## Gaps
 
 - truth: "Different players get visually distinct avatar colors (palette large enough for 6+ players)"
-  status: failed
+  status: resolved
   reason: "User reported: Added 7 players, got 5 different colors"
   severity: minor
   test: 4

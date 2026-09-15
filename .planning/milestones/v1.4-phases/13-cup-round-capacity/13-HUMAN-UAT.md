@@ -22,7 +22,7 @@ result: pass
 
 ### 3. At-capacity rounds appear visually greyed out and cannot be clicked in the dropdown
 expected: Radix SelectItem with disabled=true renders non-interactive and visually distinct
-result: issue
+result: pass (was: issue — fixed; see Gaps)
 reported: "In the tournament view, when clicking on '+ Add additional match' the 'Round name' field is a text box instead of a drop down menu with the round options"
 severity: major
 
@@ -42,7 +42,7 @@ blocked: 0
 ## Gaps
 
 - truth: "Round dropdown in bracket's Add Match form shows a Select with round options, not a free-text input"
-  status: failed
+  status: resolved
   reason: "User reported: In the tournament view, when clicking on '+ Add additional match' the 'Round name' field is a text box instead of a drop down menu with the round options"
   severity: major
   test: 3

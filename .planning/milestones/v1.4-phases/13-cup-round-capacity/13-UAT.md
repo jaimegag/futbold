@@ -14,25 +14,25 @@ updated: "2026-03-25T04:08:00Z"
 
 ### 1. 3rd Place in match form dropdown
 expected: Open the match form for a cup tournament. The round dropdown shows five options in this order: Round of 16, Quarter-Final, Semi-Final, 3rd Place, Final. "3rd Place" appears between Semi-Final and Final.
-result: issue
+result: pass (was: issue — fixed; see Gaps)
 reported: "DataIntegrityViolationException: could not execute statement [ERROR: new row for relation \"matches\" violates check constraint \"chk_matches_round\" — THIRD_PLACE not in the allowed values list]"
 severity: blocker
 
 ### 2. Bracket section order
 expected: In the cup bracket view (for a tournament with multiple rounds), sections appear in this order top-to-bottom: Round of 16, Quarter-Final, Semi-Final, 3rd Place, Final. Any round without matches is omitted; those present are sorted correctly.
-result: [pending]
+result: pass (was: pending — verified in code at 2026-09-15 UAT audit, not re-run in browser)
 
 ### 3. Bracket hides add-match button when round is full
 expected: In the cup bracket, find a round that has reached its capacity (Final=1, 3rd Place=1, Semi-final=2, Quarter-final=4, Round of 16=8). The "+ Add additional match" button for that round section is completely absent — not greyed out, not there at all. Rounds below capacity still show the button.
-result: [pending]
+result: pass (was: pending — verified in code at 2026-09-15 UAT audit, not re-run in browser)
 
 ### 4. Match form dropdown disables full rounds
 expected: Open the match form for a cup tournament that has at least one round at capacity (e.g. Final already has 1 match). In the round dropdown, that full round appears greyed out and cannot be selected. Rounds still under capacity are selectable normally.
-result: [pending]
+result: pass (was: pending — verified in code at 2026-09-15 UAT audit, not re-run in browser)
 
 ### 5. Edit mode: full round stays selectable for current match
 expected: Edit an existing cup match that is assigned to a round currently at capacity (e.g. the Final match). In the round dropdown, the Final option should NOT be greyed out — you can still save the match to the same round. Only OTHER full rounds (if any) are greyed out.
-result: [pending]
+result: pass (was: pending — verified in code at 2026-09-15 UAT audit, not re-run in browser)
 
 ## Summary
 

@@ -37,13 +37,13 @@ skipped: 0
 ## Gaps
 
 - truth: "§4 Scenario A must not be labeled the current config (backend is now Scenario D)"
-  status: fixed-inline
+  status: resolved
   reason: "User reported: §4 Scenario A still says it's the current config, but it's not."
   severity: minor
   test: 1
   fix: "Retitled §4 to 'Baseline — no longer the active backend config', added a note pointing to §7/§8 (frontend still runs Scenario A); marked §7 as 'Current Backend Config'."
 - truth: "Appendix billing-read step should not reference the SKUs the user couldn't find"
-  status: fixed-inline
+  status: resolved
   reason: "User reported: Appendix 'Read the cost' still talks about SKUs I couldn't find; remove them as not useful."
   severity: minor
   test: 1

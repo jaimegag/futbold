@@ -14,15 +14,15 @@ User approved all items on 2026-05-03.
 
 ### 1. Sticky docking on /cards — all breakpoints
 expected: AppNav stays pinned at viewport top. Filter bar sits flush immediately below AppNav with no gap. Card content scrolls behind the filter bar — no card visible above it at any scroll position. Tested at 1280px (desktop), 900px (tablet), 375px (mobile).
-result: approved
+result: pass (approved)
 
 ### 2. Mobile Sheet z-index (hamburger menu)
 expected: Sheet slide-in drawer appears above the sticky AppNav (z-50 > z-20) at 375px mobile viewport.
-result: approved
+result: pass (approved)
 
 ### 3. Radix overlay regression on other routes
 expected: Add/Edit Dialog on /roster and DropdownMenu on /stats render fully above AppNav. No z-index clipping.
-result: approved
+result: pass (approved)
 
 ## Summary
 

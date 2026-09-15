@@ -46,7 +46,7 @@ result: pass
 
 ### 9. Long Team Names — Full Names, No Truncation (change request)
 expected: Long team names in the scoreboard display in FULL — wrapping to a second line if needed — rather than being trimmed with an ellipsis "…". The score stays centered.
-result: issue
+result: pass (was: issue — fixed; see Gaps)
 reported: "Long team names are trimed with ... suffix. I don't want that. I want complete names, if we need two rows so be it"
 severity: minor
 resolution: "Fixed — removed the `truncate` class from both name spans (added `break-words`); long names now wrap to full. Committed."
@@ -54,7 +54,7 @@ reverified: pass
 
 ### 10. Badge–Score Spacing Too Large (cosmetic)
 expected: The vertical gap between the centered score and the W/L/D badge below it is tight/compact.
-result: issue
+result: pass (was: issue — fixed; see Gaps)
 reported: "the space between the badge and the score is too big, can we compact that?"
 severity: cosmetic
 resolution: "Fixed — grid changed to column-only gap (gap-x-3 sm:gap-x-6, no row gap) and badge margin trimmed to mt-1.5; badge now sits tight under the score. Committed."
@@ -62,7 +62,7 @@ reverified: pass
 
 ### 11. Team Names Aligned Toward the Score (matches sketch)
 expected: Each team name is aligned INWARD toward the centered score — the left name is right-aligned (hugging the score) and the right name is left-aligned — as in the approved sketch, rather than pushed to the outer edges of the card.
-result: issue
+result: pass (was: issue — fixed; see Gaps)
 reported: "team names should be aligned towards the score"
 severity: cosmetic
 resolution: "Fixed — left name now `text-right`, right name now `text-left`; both align inward toward the centered score (matches the approved sketch). Committed."
@@ -70,7 +70,7 @@ reverified: pass
 
 ### 12. Remove Redundant "vs {opponent}" Page Heading
 expected: Now that the scoreboard shows both team names, the old "vs {opponent}" page title at the top-left is redundant and should be removed (keep the back-link, match date, and tournament badge).
-result: issue
+result: pass (was: issue — fixed; see Gaps)
 reported: "With the score including both names, there is no need to have the rival name top left of the page with the 'vs' prefix"
 severity: major
 resolution: "Fixed — removed the `<h1>vs {opponent}</h1>` from MatchDetailPage.tsx; back-link, date, status pill, and tournament badge retained. Committed."
@@ -88,7 +88,7 @@ blocked: 0
 ## Gaps
 
 - truth: "Long team names in the scoreboard display in full (wrapping to a second line if needed), not truncated with an ellipsis"
-  status: failed
+  status: resolved
   reason: "User reported: Long team names are trimed with ... suffix. I don't want that. I want complete names, if we need two rows so be it"
   severity: minor
   test: 9
@@ -100,7 +100,7 @@ blocked: 0
     - "Remove `truncate` from both name spans so names wrap to multiple lines (keep the `title` attr for hover); score stays centered via the grid."
 
 - truth: "The vertical gap between the centered score and the W/L/D badge is tight/compact"
-  status: failed
+  status: resolved
   reason: "User reported: the space between the badge and the score is too big, can we compact that?"
   severity: cosmetic
   test: 10
@@ -112,7 +112,7 @@ blocked: 0
     - "Split the grid gaps to column-only (e.g. `gap-x-3 sm:gap-x-6` with a small/zero `gap-y`) and/or reduce the badge wrapper's top margin so the badge sits tight under the score."
 
 - truth: "Each scoreboard team name is aligned inward toward the centered score (left name right-aligned, right name left-aligned), matching the approved sketch"
-  status: failed
+  status: resolved
   reason: "User reported: team names should be aligned towards the score"
   severity: cosmetic
   test: 11
@@ -124,7 +124,7 @@ blocked: 0
     - "Set the left-name span to `text-right` and the right-name span to `text-left` so both names align inward toward the centered score."
 
 - truth: "The redundant 'vs {opponent}' page heading is removed now that the scoreboard shows both team names (back-link, date, tournament badge kept)"
-  status: failed
+  status: resolved
   reason: "User reported: With the score including both names, there is no need to have the rival name top left of the page with the 'vs' prefix"
   severity: major
   test: 12

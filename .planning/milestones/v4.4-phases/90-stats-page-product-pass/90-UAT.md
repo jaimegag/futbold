@@ -58,7 +58,7 @@ blocked: 0
 
 - gap_id: G-90-3a
   truth: "Position column headers in the matrix are ordered defense to offense, left to right"
-  status: failed
+  status: resolved
   reason: "User reported: Positions labels headers in the table should me in order: from defense to offense and from left to right"
   severity: major
   test: 3
@@ -69,7 +69,7 @@ blocked: 0
 - gap_id: G-90-3b
   truth: "Pitch position bubbles use the sketch colors, matching the roster position-badge colors"
   note: "POSITION_GROUP and GROUP_CLASSES already exist in features/roster/PositionBadge.tsx (GK yellow, def blue, mid green, fwd red) — this is an import, not a new palette."
-  status: failed
+  status: resolved
   reason: "User reported: The pitch position bubbles should use the colors in the sketch, which match the colors for those position badges in the roster"
   severity: cosmetic
   test: 3
@@ -78,7 +78,7 @@ blocked: 0
 
 - gap_id: G-90-3c
   truth: "In % + min mode the minutes figure uses the same color as the percentage number"
-  status: failed
+  status: resolved
   reason: "User reported: When you toggle the mins, the font for the minutes should be the same color as the % number, currently is a shade of grey that's not very readable"
   severity: minor
   test: 3
@@ -87,7 +87,7 @@ blocked: 0
 
 - gap_id: G-90-3d
   truth: "The position vocabulary carries LW/RW (midfielders) rather than the redundant LWB/RWB"
-  status: failed
+  status: resolved
   reason: "Surfaced during UAT triage of G-90-3a: operator did not want the wing-back codes Phase 70 added; they are redundant with LB/RB. Recorded as D-14."
   severity: major
   test: 3

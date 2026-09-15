@@ -14,7 +14,7 @@ updated: 2026-06-17T00:00:00Z
 
 ### 1. README reduced to a pointer
 expected: backend/README.md "## GCP Cloud Run Setup" is a one-line link to docs/CLOUD-RUN-SETUP.md; no embedded runbook remains.
-result: resolved
+result: pass (resolved)
 reported: "The project name should be a placeholder. 'example-project-000000' is the one I used in the current deployment, but it could be a different one."
 severity: minor
 resolution: |
@@ -85,7 +85,7 @@ expected: |
   that ci-cloudrun.yml consumes BEFORE running the "Cloud Run CI/CD" workflow — via
   `gh variable set` / `gh secret set` (and the browser equivalent under
   Settings → Secrets and variables → Actions).
-result: resolved
+result: pass (resolved)
 reported: "To run the GCloud ci-cloudrun.yml github workflow I need to set a few github variables. In practice I did this via 'gh variable set' commands. I can't find this in the docs or a similar set of instructions to do this in the browser."
 severity: major
 resolution: |

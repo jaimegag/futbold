@@ -14,7 +14,7 @@ updated: 2026-07-25T22:45:00Z
 
 ### 1. Cold Start Smoke Test — reproduce the demo dataset from scratch
 expected: Dropping and rebuilding `futbold_demo` from scratch (createdb → backend/Flyway → `bash scripts/seed-demo.sh`) exits 0 and yields 13 players, 2 tournaments, 5 matches, 60 stats rows, 5 events.
-result: issue-then-fixed
+result: pass (issue-then-fixed)
 severity: high
 run_by: claude
 detail: |
@@ -70,7 +70,7 @@ skipped: 0
 
 ## Gaps
 
-### 1. Cold-start reproduction sequence was broken (RESOLVED in-session)
+### G-01: Cold-start reproduction sequence was broken (RESOLVED in-session)
 severity: high
 found_by: UAT test 1
 status: resolved

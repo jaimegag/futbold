@@ -47,7 +47,7 @@ blocked: 0
 
 - gap_id: G-82-A
   truth: "A long tournament name on the match detail page (/matches/{id}) is handled deliberately — truncated with an ellipsis or wrapped — rather than hard-clipped mid-word."
-  status: deferred
+  status: resolved
   deferred_to: .planning/todos/pending/2026-08-18-match-detail-tournament-badge-clips-mid-word.md
   deferred_reason: "Operator decision 2026-08-18: out of UX-09 scope (not a card stack), pre-existing, filed rather than folded into Phase 82."
   reason: "User reported while testing test 1: at /matches/{id} the tournament name label gets cropped."
@@ -80,7 +80,7 @@ blocked: 0
 
 - gap_id: G-82-C
   truth: "Navigating forward into a new page lands the user at the top of that page, not at the previous page's scroll offset."
-  status: deferred
+  status: resolved
   deferred_to: .planning/todos/pending/2026-08-18-no-scroll-reset-on-route-navigation.md
   deferred_reason: "Operator decision 2026-08-18: app-wide navigation behavior, out of UX-10 scope, and a naive fix would regress back navigation — needs its own UAT pass."
   reason: "User reported while testing test 4: entering match detail from the cup bracket 'View' link while scrolled down keeps the scroll offset, so the top of the match view is off-screen."

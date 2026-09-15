@@ -15,7 +15,7 @@ updated: 2026-03-23T00:00:00Z
 
 ### 1. Cup bracket shows team name (not "Us")
 expected: Open a cup tournament that has match results in the bracket view. Match cards involving your team should display your team name (from VITE_TEAM_NAME, e.g. "Futbold FC") instead of the literal text "Us".
-result: issue
+result: pass (was: issue — fixed; see Gaps)
 reported: "Match card for a Final in a cup tournament show my team name correctly, but the other team name says 'Us'"
 severity: major
 
@@ -25,7 +25,7 @@ result: pass
 
 ### 3. Player form positions label is "Main positions"
 expected: Open the Add Player or Edit Player dialog. The positions field label should read "Main positions" (not just "Positions").
-result: issue
+result: pass (was: issue — fixed; see Gaps)
 reported: "Form label is correct, but the Roster table 'Positions' column header also needs to be renamed to 'Main Positions'"
 severity: minor
 
@@ -44,7 +44,7 @@ skipped: 0
 ## Gaps
 
 - truth: "Match cards involving your team should display your team name instead of the literal text 'Us'; opponent team name should never be labeled 'Us'"
-  status: failed
+  status: resolved
   reason: "User reported: Match card for a Final shows own team name correctly, but the other team name says 'Us' — condition is inverted"
   severity: major
   test: 1
@@ -58,7 +58,7 @@ skipped: 0
   missing: []
 
 - truth: "The Roster table 'Positions' column header should be renamed to 'Main Positions' to match the form label"
-  status: failed
+  status: resolved
   reason: "User reported: Roster table column header still says 'Positions', not 'Main Positions'"
   severity: minor
   test: 3

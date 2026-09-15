@@ -14,11 +14,11 @@ Complete
 
 ### 1. Manager card view — full visual/interaction flow
 expected: Toggle button visible next to Edit/Get Link. Clicking it shows a portrait card with: team logo upper-left, jersey number upper-right, photo rounded square (or initials on palette color), player name, red-scale position badges, divider, GLS/AST/GP stats. Stats selector defaults to All Time; switching to By Season or By Tournament shows a second dropdown and updates stats. Clicking the toggle again returns to tabs view.
-result: approved
+result: pass (approved)
 
 ### 2. External user card view — token URL in incognito
 expected: Card toggle button visible. Clicking it shows the trading card using the public `/api/player/{token}/stats?...` endpoint (no 401). All three filter tabs (All Time, By Season, By Tournament) work and update stats correctly.
-result: approved
+result: pass (approved)
 
 ## Summary
 

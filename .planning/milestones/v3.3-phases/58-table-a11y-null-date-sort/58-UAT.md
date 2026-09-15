@@ -23,7 +23,7 @@ result: pass
 
 ### 3. /matches — null-date rows always sort last
 expected: On the Matches table with at least one match that has no date, clicking/activating the Date column header to sort ascending AND descending both keep the no-date row(s) pinned at the bottom of the list (never floating to the top in either direction). Dated rows still order correctly among themselves.
-result: closed-test-covered
+result: pass (closed-test-covered)
 reason: "Unreachable via manual UI (Date is mandatory; match_date NOT NULL). Formally closed as test-covered in Phase 69 (DEBT-01)."
 note: "Null-last ordering is proven by the automated MatchTable.test.tsx synthetic null-date row (`sorts null matchDate rows last in ascending AND descending order`, :91). Authoritative closure: .planning/phases/69-uat-debt-closure/69-DEBT-CLOSURE.md."
 
@@ -34,7 +34,7 @@ note: "Confirmed: ascending AND descending both keep the null-date tournament la
 
 ### 5. Detail pages tolerate a missing date (no crash / blank)
 expected: Opening a match with no date (match detail page), and viewing a tournament whose match list includes a dateless match, both render "—" where the date would be — the page loads normally rather than erroring or showing a blank screen.
-result: closed-test-covered
+result: pass (closed-test-covered)
 reason: "Unreachable via manual UI (dateless match non-creatable). Formally closed as test-covered in Phase 69 (DEBT-01)."
 note: "WR-01 null guards render '—' for a null matchDate — MatchDetailPage.tsx:213 and TournamentDetailPage.tsx:150 (+ null-last sort :52) — covered by type-check + build. Authoritative closure: .planning/phases/69-uat-debt-closure/69-DEBT-CLOSURE.md."
 

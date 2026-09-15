@@ -30,7 +30,7 @@ result: pass
 
 ### 5. Icon-Button Row Actions with Separated Delete
 expected: Each row's actions are icon buttons (pencil=edit, power=activate/deactivate, link=get link, trash=delete). Delete is separated by a divider, sits last, and is styled red/destructive. Edit/deactivate/reactivate/get-link/delete all still work; delete still prompts a confirm.
-result: issue
+result: pass (was: issue — fixed; see Gaps)
 reported: "the hover over the icons only triggers a change of color or border for the deactivate and delete buttons, edit and link provide no feedback. also, shouldn't we add a column name 'Actions'? (not sortable)"
 severity: minor
 resolution: "Fixed — Edit & Get-Link buttons now carry `text-muted-foreground hover:text-foreground` (uniform hover feedback with Deactivate/Delete); actions column header set to 'Actions' (already non-sortable, added explicit enableSorting:false). Committed."
@@ -45,7 +45,7 @@ result: pass
 
 ### 8. Table Rounded Corners (regression)
 expected: The roster table container keeps its rounded corners (as it did before the redesign).
-result: issue
+result: pass (was: issue — fixed; see Gaps)
 reported: "I noticed something that changed that wasn't expected. The table corners have lost the rounded corners"
 severity: cosmetic
 resolution: "Fixed — added `overflow-hidden` to the `rounded-md border` wrapper in PlayerTable.tsx so the maroon header is clipped to the radius. Committed."
@@ -62,7 +62,7 @@ blocked: 0
 ## Gaps
 
 - truth: "The roster table container retains its rounded corners"
-  status: failed
+  status: resolved
   reason: "User reported: I noticed something that changed that wasn't expected. The table corners have lost the rounded corners"
   severity: cosmetic
   test: 8
@@ -74,7 +74,7 @@ blocked: 0
     - "Add `overflow-hidden` to the `rounded-md border` wrapper div (line 59) so the maroon header is clipped to the radius"
 
 - truth: "All four row-action icon buttons give consistent hover feedback, and the actions column has a (non-sortable) 'Actions' header"
-  status: failed
+  status: resolved
   reason: "User reported: the hover over the icons only triggers a change of color or border for the deactivate and delete buttons, edit and link provide no feedback. also, shouldn't we add a column name 'Actions'? (not sortable)"
   severity: minor
   test: 5

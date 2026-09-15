@@ -38,11 +38,25 @@ A web application for a soccer team manager/coach to organize their team — man
 
 A manager can run their entire team — roster to results — in one place, with stats flowing in automatically from SubTime CSV exports and available to players without extra work.
 
-## Current Milestone: none — v5.0 shipped, next milestone not yet scoped
+## Current Milestone: v5.1 Positions, Import Fixes & Mobile Polish
 
-`.planning/REQUIREMENTS.md` is absent by design until `/gsd-new-milestone` recreates it.
-Phase numbering continues from **95** (first phase of the next milestone is **96**); next Flyway
-migration is **V16**.
+**Goal:** Fit the position vocabulary and CSV import to the team's 9v9 reality, and clear a handful
+of player- and manager-facing rough edges.
+
+**Target features:**
+- **Position vocabulary** — add `LCM`/`RCM` as *advanced* midfielders (left/right versions of CAM,
+  beside CAM in the pitch diagram and the static defense→offense column order); the import
+  translates SubTime `LF`/`RF` → `LCM`/`RCM`; `LM`/`RM` stay as-is (they also serve 7v7)
+- **Import: OUT-without-IN substitution** — a `Sub:` line with only an outgoing player (e.g.
+  `Archie OUT`, team plays a player down) imports as a player-off event instead of failing with
+  `missing ' IN '`; the match timeline renders the player going off alone
+- **Trading card By Tournament filter** — converge both auth modes on played-in tournaments only
+  (closes v5.0 audit WARNING-2; manager branch scopes like the token branch already does)
+- **Pitch diagram on phones** — position circles larger relative to the pitch, and larger text
+  inside them
+- **Roster table** — the "Actions" header aligns with the row actions beneath it
+
+Phase numbering continues from **95** (first phase is **96**); next Flyway migration is **V16**.
 
 ## Last Milestone: v5.0 Player-Facing Views, Stats Defaults & Matches Rework — ✅ SHIPPED 2026-09-14
 
@@ -405,14 +419,19 @@ integration seams, 4/4 E2E flows, 0 blockers.
 
 ### Active
 
-**No active milestone.** v5.0 shipped 2026-09-14; the next milestone is not yet scoped.
-`.planning/REQUIREMENTS.md` is absent by design until `/gsd-new-milestone` recreates it.
+**v5.1 Positions, Import Fixes & Mobile Polish** — scoped 2026-09-15; REQ-IDs in
+`.planning/REQUIREMENTS.md`.
 
-**Carried forward, available for next scoping:**
+- [ ] `LCM`/`RCM` added as advanced midfielders beside CAM, across both vocabulary sources, drift guards, pitch coordinates and matrix column order
+- [ ] CSV import translates `LF`/`RF` → `LCM`/`RCM`; `LM`/`RM` import unchanged
+- [ ] CSV import accepts an OUT-only substitution line and records a player-off event shown in the match timeline
+- [ ] `PlayerTradingCard`'s By Tournament filter offers played-in tournaments only, for both manager and token viewers (operator call 2026-09-15: converge on played-in; closes WARNING-2 todo)
+- [ ] Pitch diagram readable on phones — larger position circles relative to the pitch, larger text inside
+- [ ] Roster table "Actions" header aligned with the row actions
 
-- **`SEED-001` — GCP identity history scrub** (dormant). Excluded at v4.3, v4.4 and v5.0 scoping. Fires only if the repo leaves private.
-- **`PlayerTradingCard`'s By Tournament filter diverges by auth mode** — a token viewer sees only played-in tournaments, a manager sees all, because Phase 93-01's endpoint reversal reached an AUTH-06-era consumer no phase claimed. Surfaced by the v5.0 integration audit (WARNING-2). Needs a product call on whether the divergence is wanted, plus a test either way. Filed in `.planning/todos/pending/`.
-- **Stats tables at wider product scope** — `AggregateStatsTable`/`TopPerformersTable`/`PositionBreakdownTable` got the roster treatment in v4.4 (STAT-13), but the operator's original ask — improving the *visualization* of the highlighted boxes as product work — is only partly served.
+**Carried forward, not in v5.1:**
+
+- **`SEED-001` — GCP identity history scrub** (dormant). Excluded at v4.3, v4.4, v5.0 and v5.1 scoping. Fires only if the repo leaves private.
 - **REVIEW.md frontmatter goes stale after `--fix`.** A gsd-core behaviour, not a repo defect — monitor, not yet filed.
 - **Nyquist traceability** — several pre-v4.4 phases have real automated coverage but no `VALIDATION.md`. The missing artifact is traceability, not protection. Revisit only if a Nyquist audit demands it.
 - **Documentation drift from Phase 87's CR-01** — `87-01-PLAN.md` still describes the superseded pre-CR-01 badge mechanism. Recorded rather than silently rewritten: a shipped plan is a historical record.
@@ -858,3 +877,4 @@ This document evolves at phase transitions and milestone boundaries.
 *2026-08-23: started milestone v4.3 Test Gate Integrity & Debt Paydown. Paydown-focused by explicit operator choice after weighing a return to product work. 12 items: 8 of the 9 pending todos (all but the gsd-core monitor), 3 promoted deferred candidates, and V-80-R1. UX-F1 converted to SEED-002 rather than scoped; stats-table work deliberately held for a later product milestone at wider scope. Phase numbering continues from 83.*
 
 *2026-09-14 after v5.0 milestone. Shipped and archived v5.0 Player-Facing Views, Stats Defaults & Matches Rework (Phases 92–95, 16 plans, 9/9 requirements; milestone audit **passed** — 9/9 requirements, 4/4 phases, 9/9 integration seams, 4/4 E2E flows, 0 blockers). Closeout was verified_closeout: 0 newly acknowledged, 3 carried forward from a prior close. The first milestone to put a manager-built surface in front of token users. Two Phase 94 review residuals (IN-01, IN-03) were closed at the close rather than carried, and the integration audit surfaced one genuine cross-phase side effect no phase verification could see — Phase 93's endpoint reversal silently changing `PlayerTradingCard`'s filter options — filed for a product decision rather than drive-by-fixed. Phases 92–94 each needed a fingerprint re-verification at close; all three traced to later in-milestone phases touching shared files.*
+*2026-09-15: started milestone v5.1 Positions, Import Fixes & Mobile Polish. Two carried-forward items pulled in — the `PlayerTradingCard` filter divergence (operator call: converge both auth modes on played-in tournaments) and the stats-visualization ask, narrowed by the operator to phone-width pitch-diagram readability — plus new operator-reported items: `LCM`/`RCM` advanced-midfield codes with a SubTime `LF`/`RF` import translation, OUT-without-IN substitution import, and roster Actions header alignment. No research pass. SEED-001 stays dormant. Phase numbering continues from 95.*

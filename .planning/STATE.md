@@ -1,40 +1,35 @@
 ---
 gsd_state_version: "1.0"
-milestone: v5.0
-milestone_name: Player-Facing Views, Stats Defaults & Matches Rework
-status: Awaiting next milestone
-stopped_at: v5.0 shipped and archived; no active milestone (REQUIREMENTS.md absent by design)
-last_updated: "2026-09-15T03:51:42.013Z"
-last_activity: 2026-09-14
-last_activity_desc: Milestone v5.0 completed and archived
-state_head: 98194fbda921b15f740e543d44e55f205c62b641
+milestone: v5.1
+milestone_name: Positions, Import Fixes & Mobile Polish
+status: planning
+last_updated: "2026-09-15T21:02:59.454Z"
+last_activity: 2026-09-15
 progress:
-  total_phases: 4
-  completed_phases: 4
-  total_plans: 16
-  completed_plans: 16
-  percent: 100
-current_phase: 95
-current_phase_name: Failsafe Corpus Paydown
+  total_phases: 0
+  completed_phases: 0
+  total_plans: 0
+  completed_plans: 0
+  percent: 0
 ---
 
 # Project State: Futbold
 
 ## Project Reference
 
-See: .planning/PROJECT.md (updated 2026-09-14 after v5.0 milestone close)
+See: .planning/PROJECT.md (updated 2026-09-15 at v5.1 milestone start)
 
 **Core value:** A manager can run their entire team — roster to results — in one place, with stats flowing in automatically from SubTime CSV exports and available to players without extra work.
-**Current focus:** None — v5.0 shipped 2026-09-14. Next milestone not yet scoped; run `/gsd-new-milestone`. Phase numbering continues from 95 (next is 96); next Flyway migration is V16.
+**Current focus:** v5.1 Positions, Import Fixes & Mobile Polish — defining requirements. Phase numbering continues from 95 (next is 96); next Flyway migration is V16.
 
 ---
 
 ## Current Position
 
-Phase: Milestone v5.0 complete
+Phase: Not started (defining requirements)
 Plan: —
-Status: Awaiting next milestone
-Last activity: 2026-09-14 — Milestone v5.0 completed and archived
+Status: Defining requirements
+Last activity: 2026-09-15 — Milestone v5.1 started
 
 ## v5.0 Roadmap Structure
 
@@ -194,16 +189,7 @@ promoted from PROJECT.md, and one Phase 80 residual. Same posture as v4.1 and v4
 ## Session Continuity
 
 Last session: 2026-09-15T01:48:34.678Z
-Stopped at: Phase 95 complete — all phases complete
-All three of Phase 94's plans (94-01, 94-02, 94-03) are executed and committed — the
-season-scoped default, the Season+Tournament filter axes, and the D-17 filtered-to-zero
-empty state are all shipped, tested, and green on the mandatory frontend gate. What
-remains is the D-03 live-browser proof (long-text truncation, breakpoint stacking, filter
-round-trip) against a staged `futbold_demo` — this executor's context had no
-`mcp__claude-in-chrome__*` tool access, so that proof is deferred to a browser-capable
-follow-up session. See `94-03-SUMMARY.md` § "Next Phase Readiness" for the exact resume
-steps, login, and teardown command. UX-15 stays NOT complete in REQUIREMENTS.md and Phase
-94 stays NOT complete in ROADMAP.md until that proof runs.
+Stopped at: v5.1 started 2026-09-15 — defining requirements; no phases exist yet
 Resume file: None
 
 ## Operator Next Steps
@@ -426,4 +412,4 @@ for the current authoritative status.
 
 ### Blockers
 
-- Phase 94: UX-15 D-03 live-browser proof outstanding — this executor's context had no mcp__claude-in-chrome__* tool access. Staged futbold_demo (backend :8080, frontend :5173) left running for a follow-up browser-capable session; see 94-03-SUMMARY.md § Next Phase Readiness for exact resume steps and teardown command.
+None. (The Phase 94 UX-15 live-browser-proof blocker was resolved before the v5.0 close — UX-15 is `Complete` in `.planning/milestones/v5.0-REQUIREMENTS.md` and the milestone audit passed; line removed 2026-09-15.)

@@ -4,17 +4,17 @@ milestone: v5.0
 milestone_name: Player-Facing Views, Stats Defaults & Matches Rework
 current_phase: 95
 current_phase_name: Failsafe Corpus Paydown
-status: executing
-stopped_at: Completed 95-02-PLAN.md
-last_updated: "2026-09-14T20:22:15.615Z"
+status: ready_for_verification
+stopped_at: Completed 95-03-PLAN.md — Phase 95 fully executed, D-13 discharged by real CI run
+last_updated: "2026-09-15T01:48:35.204Z"
 last_activity: 2026-09-14
-last_activity_desc: Phase 95 execution started
-state_head: 5db304bda8afbf9409266951e83a991098f227dd
+last_activity_desc: Phase 95 all 3 plans executed; awaiting /gsd-verify-work 95
+state_head: 294102cf8f8e1f2181141fe34dc88d33b875107c
 progress:
   total_phases: 4
   completed_phases: 3
   total_plans: 16
-  completed_plans: 15
+  completed_plans: 16
   percent: 75
 ---
 
@@ -31,11 +31,13 @@ See: .planning/PROJECT.md (updated 2026-09-07 after v4.4 milestone close)
 
 ## Current Position
 
-Phase: 95 (Failsafe Corpus Paydown) — EXECUTING
-Plan: 3 of 3
-Status: Plans 01 and 02 complete (table-driven corpus collapse: all 42 ids converted, appliers
-merged into apply_corpus_mutation, docs landed); plan 03 next — pushes main and observes a real
-CI run of test-scripts to discharge D-13 (autonomous: false, requires developer authorization).
+Phase: 95 (Failsafe Corpus Paydown) — ALL PLANS COMPLETE, AWAITING VERIFICATION
+Plan: 3 of 3 (all complete)
+Status: Plans 01, 02 and 03 complete. Table-driven corpus collapse shipped (all 42 ids converted,
+appliers merged into apply_corpus_mutation, docs landed in 95-02); D-13 discharged in 95-03 by a
+real CI run (workflow_dispatch 34917989419, test-scripts and the Failsafe-binding step both green
+at 31/0) against pushed commit 294102c. Phase 95's ROADMAP checkbox is still `[ ]` — phase
+completion is not automatic; run `/gsd-verify-work 95` next.
 truths the earlier pass had left unverified (long-text season truncation, mobile card truncation at
 390px, sub-`md` filter stacking) are now VERIFIED — `94-UAT.md` recorded live-browser passes for all
 three under Chrome device emulation, superseding the older report.
@@ -237,8 +239,8 @@ promoted from PROJECT.md, and one Phase 80 residual. Same posture as v4.1 and v4
 
 ## Session Continuity
 
-Last session: 2026-09-14T20:22:07.499Z
-Stopped at: Completed 95-02-PLAN.md
+Last session: 2026-09-15T01:48:34.678Z
+Stopped at: Completed 95-03-PLAN.md — Phase 95 fully executed, D-13 discharged by real CI run
 All three of Phase 94's plans (94-01, 94-02, 94-03) are executed and committed — the
 season-scoped default, the Season+Tournament filter axes, and the D-17 filtered-to-zero
 empty state are all shipped, tested, and green on the mandatory frontend gate. What
@@ -338,6 +340,7 @@ Resume file: None
 | Phase 94 P03 | ~35min (Tasks 1-2) + ~15min (Task 3 staging) | 3 tasks | 2 files |
 | Phase 95 P01 | 55min | 3 tasks | 1 files |
 | Phase 95 P02 | 95min | 3 tasks | 3 files |
+| Phase 95 P03 | 25min | 3 tasks | 0 files |
 
 ## Decisions
 
@@ -430,6 +433,7 @@ Resume file: None
 - [Phase 94]: [Phase 94]: 94-03: isFilteredEmpty fires only when filtersAvailable AND an active selection on either axis AND zero filteredMatches (D-17); Tournament axis cannot independently trigger it by 94-02's own D-16/E3-empty construction, so both reachable-zero tests exploit resolveSeasonSelection treating NO_SEASON_VALUE as unconditionally known — live-browser proof of UX-15 deferred (no Chrome tool access in this executor), staged futbold_demo/backend/frontend left running for a follow-up session per 90-04/90-07 precedent
 - [Phase 95]: Phase 95 plan 01: proved the table-driven corpus collapse mechanism end-to-end on a 3-id thin slice (D-01/D-02/D-03/D-04); recovered task ordering after a prior pass applied task 3's edits before task 2's D-12/D-11 instruments
 - [Phase 95]: Phase 95 plan 02: converted the remaining 39 corpus ids onto the table-driven record (16 after-line, 6 before-line, 7 replace-in-line, 3 delete-line, 10 bespoke — matching the final op vocabulary exactly), merged apply_bypass_mutation()/apply_healthy_mutation() into a single apply_corpus_mutation() dispatcher, and removed the `legacy` scaffold entirely; all three D-11 regions measurably smaller than baseline (454/181/126 vs 513/203/130), file total 2,136->2,051; D-12 byte-identical capture diff held across every task boundary; CLAUDE.md + README.md landed in the same commit as the final code change (D-14). 95-03-PLAN.md remains, requiring developer-authorized CI push to discharge D-13.
+- [Phase 95]: Phase 95 plan 03: D-13 discharged by real CI run (workflow_dispatch 34917989419) against pushed commit 294102c — developer chose Route A (fix doc-links ALLOW_ABSENT, then push+dispatch), test-scripts and Failsafe-binding step both green (31 passed, 0 failed), deploy also ran as accepted consequence.
 
 ## Deferred Items — Acknowledged at Milestone Close
 

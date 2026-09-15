@@ -34,7 +34,7 @@ VIEW-06, TEST-19).
 
 ### Test Suite
 
-- [ ] **TEST-20**: `failsafe-binding.test.sh`'s corpus machinery is reduced without weakening any verdict the guard reaches
+- [x] **TEST-20**: `failsafe-binding.test.sh`'s corpus machinery is reduced without weakening any verdict the guard reaches
 
 ## Notes on scope
 
@@ -86,7 +86,7 @@ Which phases cover which requirements. Updated during roadmap creation.
 | VIEW-08 | Phase 93 | Complete |
 | VIEW-09 | Phase 93 | Complete |
 | UX-15 | Phase 94 | Complete |
-| TEST-20 | Phase 95 | Pending |
+| TEST-20 | Phase 95 | Complete |
 
 **Coverage:**
 

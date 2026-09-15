@@ -4,18 +4,18 @@ milestone: v5.0
 milestone_name: Player-Facing Views, Stats Defaults & Matches Rework
 current_phase: 95
 current_phase_name: Failsafe Corpus Paydown
-status: ready_for_verification
-stopped_at: Completed 95-03-PLAN.md — Phase 95 fully executed, D-13 discharged by real CI run
-last_updated: "2026-09-15T01:48:35.204Z"
+status: completed
+stopped_at: Phase 95 complete — all phases complete
+last_updated: "2026-09-15T03:14:12.057Z"
 last_activity: 2026-09-14
-last_activity_desc: Phase 95 all 3 plans executed; awaiting /gsd-verify-work 95
-state_head: 294102cf8f8e1f2181141fe34dc88d33b875107c
+last_activity_desc: Phase 95 complete
+state_head: b5f4b7a8e5e282d10e9a433ad0990532bacbc344
 progress:
   total_phases: 4
-  completed_phases: 3
+  completed_phases: 4
   total_plans: 16
   completed_plans: 16
-  percent: 75
+  percent: 100
 ---
 
 # Project State: Futbold
@@ -31,9 +31,9 @@ See: .planning/PROJECT.md (updated 2026-09-07 after v4.4 milestone close)
 
 ## Current Position
 
-Phase: 95 (Failsafe Corpus Paydown) — ALL PLANS COMPLETE, AWAITING VERIFICATION
-Plan: 3 of 3 (all complete)
-Status: Plans 01, 02 and 03 complete. Table-driven corpus collapse shipped (all 42 ids converted,
+Phase: 95
+Plan: Not started
+Status: All phases complete
 appliers merged into apply_corpus_mutation, docs landed in 95-02); D-13 discharged in 95-03 by a
 real CI run (workflow_dispatch 34917989419, test-scripts and the Failsafe-binding step both green
 at 31/0) against pushed commit 294102c. Phase 95's ROADMAP checkbox is still `[ ]` — phase
@@ -50,7 +50,7 @@ Carried open items (not Phase 95 — none block this phase's verification):
 - The plain parallel `npm run test` intermittently reports ~4 spurious file failures on this box
   (42/42 green under `--no-file-parallelism`). CI runs the parallel form and gates both deploys on it.
 
-Last activity: 2026-09-14 — Phase 95 fully executed (3/3 plans); awaiting `/gsd-verify-work 95`
+Last activity: 2026-09-14 — Phase 95 complete
 
 ## v5.0 Roadmap Structure
 
@@ -210,7 +210,7 @@ promoted from PROJECT.md, and one Phase 80 residual. Same posture as v4.1 and v4
 ## Session Continuity
 
 Last session: 2026-09-15T01:48:34.678Z
-Stopped at: Completed 95-03-PLAN.md — Phase 95 fully executed, D-13 discharged by real CI run
+Stopped at: Phase 95 complete — all phases complete
 All three of Phase 94's plans (94-01, 94-02, 94-03) are executed and committed — the
 season-scoped default, the Season+Tournament filter axes, and the D-17 filtered-to-zero
 empty state are all shipped, tested, and green on the mandatory frontend gate. What

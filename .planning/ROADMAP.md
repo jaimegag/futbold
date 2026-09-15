@@ -95,7 +95,7 @@ below were derived from this milestone's 9 requirements and the operator's scopi
 - [x] **Phase 92: Stats Page Defaults & Mobile Readability** - Drive the Stats page's default tournament and season off a manager-flagged active tournament and a diagnosed season-list defect, and fix the mobile match-breakdown overlay's overflow (completed 2026-09-10)
 - [x] **Phase 93: Player-Facing Tournament Access** - Let a token-holding player browse tournaments read-only — list, detail, standings, matches, bracket — with no path to match detail (completed 2026-09-12)
 - [x] **Phase 94: Matches View Rework** - Keep the global `/matches` view usable as seasons and tournaments accumulate (completed 2026-09-14)
-- [ ] **Phase 95: Failsafe Corpus Paydown** - Shrink `failsafe-binding.test.sh`'s corpus machinery without weakening any verdict it reaches
+- [x] **Phase 95: Failsafe Corpus Paydown** - Shrink `failsafe-binding.test.sh`'s corpus machinery without weakening any verdict it reaches (completed 2026-09-14)
 
 ## Phase Details
 
@@ -277,7 +277,7 @@ Plans:
 | 92 — Stats Page Defaults & Mobile Readability | 4/4 | Complete    | 2026-09-10 |
 | 93 — Player-Facing Tournament Access | 4/4 | Complete    | 2026-09-12 |
 | 94 — Matches View Rework | 5/5 | Complete    | 2026-09-14 |
-| 95 — Failsafe Corpus Paydown | 3/3 | In Progress|  |
+| 95 — Failsafe Corpus Paydown | 3/3 | Complete    | 2026-09-14 |
 
 Phases 1–91 (v0.1–v4.4): all complete — see `.planning/milestones/` for per-milestone detail.
 

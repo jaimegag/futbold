@@ -4,6 +4,74 @@ Living retrospective — one section per milestone, cross-milestone trends at bo
 
 ---
 
+## Milestone: v5.0 — Player-Facing Views, Stats Defaults & Matches Rework
+
+**Shipped:** 2026-09-14
+**Phases:** 4 (92–95) | **Plans:** 16 | **Requirements:** 9/9
+
+### What Was Built
+
+The first milestone to put a manager-built surface in front of players. A token holder now browses
+tournaments read-only — list, detail, standings, matches, bracket — with no path to match detail,
+and the list is scoped to tournaments they actually played in. The Stats page opens on a
+manager-flagged active tournament (V15, at-most-one enforced by a Postgres partial unique index),
+and its season list reads from `tournaments.season` rather than import history. `/matches` gained
+Season × Tournament multi-selects AND'd together, tournament options constrained to the season
+slice, with a filtered-to-zero empty state. `failsafe-binding.test.sh` shed 85 lines with every
+verdict function byte-identical.
+
+### What Worked
+
+- **Proving the paydown by diff, not assertion.** Phase 95's goal contained its own trap — "smaller"
+  is trivially achievable by deleting rules — so extracting each verdict function from the pre-phase
+  blob and diffing byte-for-byte is what made the reduction trustworthy. Cheap, and it converts an
+  argument into a fact.
+- **Discharging a CI claim with a real CI run.** D-13 was settled by `workflow_dispatch` run
+  34917989419 against the pushed commit, not a local simulation. The prior milestone's lesson
+  (a local green is not evidence) held.
+- **The cross-phase integration audit earned its keep.** It found the one defect no phase
+  verification could have seen, because the defect lived *between* phases.
+
+### What Was Inefficient
+
+- **Phase 94 needed two gap-closure plans (94-04, 94-05)** after its accessible-name approach
+  shipped broken — the `truncate`-on-a-flex-container trap in a new guise, where the plan had
+  explicitly prohibited the fix that was actually needed, reasoning from the element's tag rather
+  than its computed `display`.
+- **Two review residuals were carried as pending todos for a full phase** before being closed at
+  the milestone close. Both were small; IN-01 was a one-line comment. Filing them was correct per
+  the calibration rules, but they could have been swept sooner.
+- **Three phases needed fingerprint re-verification at close.** Not wasted work, but predictable —
+  any milestone whose phases share files will produce it, and budgeting for it up front beats
+  discovering it at the close gate.
+
+### Patterns Established
+
+- **When a phase reverses a contract, grep every consumer — not just the ones it claims.** Phase 93
+  reversed an endpoint from global to player-scoped and silently changed `PlayerTradingCard`, built
+  against the old contract by an earlier phase. This is now a standing check.
+- **A `verification: stale` phase is a fingerprint question, not a verdict question.** Diagnose what
+  drifted and why before re-stamping; record the finding in the VERIFICATION.md itself.
+- **Prove a regression test non-vacuous by reverting the fix and watching it red.** IN-03's merge
+  test would have passed against the defect if written carelessly.
+
+### Key Lessons
+
+1. **Defects between phases are invisible to per-phase verification.** Every phase here verified
+   green and the milestone still contained a real cross-phase side effect. The integration audit is
+   not a formality.
+2. **A named residual is a promise, not a disposal.** Both v5.0 residuals were closed — but only
+   because the close went looking for them.
+3. **"Stale" is not "failed."** Reading a staleness flag as a blocker would have forced a
+   needless override_closeout; reading it as automatically benign would have hidden real drift.
+   The answer required looking.
+
+### Cost Observations
+
+- Sessions: milestone spanned 2026-09-07 → 2026-09-14 (7 days), 140 commits.
+- Notable: the close itself did real work rather than bookkeeping — two todo fixes with tests,
+  three re-verifications, one integration finding filed, one stale comment corrected.
+
 ## Milestone: v4.4 — Stats Product Pass & Guard Right-Sizing
 
 **Shipped:** 2026-09-07

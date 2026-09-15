@@ -2,7 +2,7 @@
 seed_id: SEED-002
 slug: global-matches-view-rework
 title: Rework the global /matches view when the flat cross-tournament list stops being usable
-status: dormant
+status: resolved
 created: 2026-08-23
 origin: v4.3 scoping — converted from UX-F1, a standing PROJECT.md deferred candidate since v3.5
 trigger_when: The flat cross-tournament match list at /matches becomes unwieldy as seasons and
@@ -12,6 +12,14 @@ audit_acknowledged:
   milestone: v4.3
   at: 2026-08-31
   status: dormant
+resolved:
+  milestone: v5.0
+  at: 2026-09-14
+  by: Phase 94 (Matches View Rework), requirement UX-15
+  note: >-
+    Promoted and shipped AHEAD of this seed's own trigger. The trigger never fired — the dataset
+    was 2 tournaments and 5 matches — but Phase 93 changed how matches are reached, so the operator
+    scoped the rework anyway. This seed is closed by delivery, not by the trigger firing.
 ---
 
 # SEED-002 — Global `/matches` view rework

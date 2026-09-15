@@ -2,7 +2,7 @@
 created: 2026-09-14T00:00:00.000Z
 title: "PlayerTradingCard's By Tournament filter offers different options to token vs manager viewers (v5.0 audit WARNING-2)"
 area: frontend
-resolves_phase: null
+resolves_phase: 98
 do_at: >-
   Needs a product call on whether the two auth modes SHOULD diverge before any code change —
   not a drive-by fix. Pick up alongside any other PlayerTradingCard or player-view filter work.

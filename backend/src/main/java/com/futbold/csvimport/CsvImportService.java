@@ -22,6 +22,13 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 public class CsvImportService {
 
+    // D-96-04: forward-only translation of SubTime's legacy 9v9 flank-forward codes into the
+    // vocabulary's advanced-midfielder codes. Exactly two entries — extend, don't grow speculatively.
+    private static final Map<String, String> POSITION_CODE_TRANSLATION = Map.of(
+            "LF", "LCM",
+            "RF", "RCM"
+    );
+
     private final PlayerRepository playerRepository;
     private final PlayerMatchStatRepository statRepository;
     private final MatchRepository matchRepository;
@@ -151,7 +158,8 @@ public class CsvImportService {
             List<CsvImportDto.PositionMinute> posMins = new ArrayList<>();
             List<CsvParser.PositionMinuteRaw> rawPosMins = row.positionMinutes();
             for (CsvParser.PositionMinuteRaw pm : rawPosMins) {
-                posMins.add(new CsvImportDto.PositionMinute(pm.position(), pm.minutes()));
+                String translated = POSITION_CODE_TRANSLATION.getOrDefault(pm.position(), pm.position());
+                posMins.add(new CsvImportDto.PositionMinute(translated, pm.minutes()));
             }
 
             return new CsvImportDto.PlayerMapping(

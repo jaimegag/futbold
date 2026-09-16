@@ -4,18 +4,18 @@ milestone: v5.1
 milestone_name: Positions, Import Fixes & Mobile Polish
 current_phase: 96
 current_phase_name: Position Vocabulary & Import Translation
-status: planning
-stopped_at: Phase 96 planned (2 plans, waves 1-2); plan-checker passed with no blockers or warnings; ready to execute
-last_updated: "2026-09-16T13:30:02.900Z"
+status: executing
+stopped_at: Phase 96 Plan 01 complete (8eb83c4, 9dbff22, 984e5f3); Plan 02 not yet executed
+last_updated: "2026-09-16T14:21:28.395Z"
 last_activity: 2026-09-16
-last_activity_desc: Phase 96 planned (96-01, 96-02); checker passed, 12/12 requirements and decisions covered
-state_head: 7f63038dbb1ae749eff6980bc4909cf6cd6a8f39
+last_activity_desc: Phase 96 Plan 01 executed - 16-code position vocabulary + LF/RF import translation
+state_head: f1a62583aab3d6db78834cf74d7f72bd307670c8
 progress:
   total_phases: 3
-  completed_phases: 0
+  completed_phases: 4
   total_plans: 2
-  completed_plans: 0
-  percent: 0
+  completed_plans: 1
+  percent: 50
 ---
 
 # Project State: Futbold
@@ -25,16 +25,16 @@ progress:
 See: .planning/PROJECT.md (updated 2026-09-15 at v5.1 milestone start)
 
 **Core value:** A manager can run their entire team — roster to results — in one place, with stats flowing in automatically from SubTime CSV exports and available to players without extra work.
-**Current focus:** v5.1 Positions, Import Fixes & Mobile Polish — Phase 96 discussed, UI contract approved, and planned (96-CONTEXT.md, 96-UI-SPEC.md, 96-01/96-02-PLAN.md). Next Flyway migration is still V16: Phase 96 deliberately ships **no** migration (D-96-02, forward-only translation), so V16 stays free for a later phase.
+**Current focus:** Phase 96 — Position Vocabulary & Import Translation
 
 ---
 
 ## Current Position
 
-Phase: 96 (Position Vocabulary & Import Translation) — READY TO EXECUTE
-Plan: —
-Status: Planned — 2 plans (wave 1: 96-01 autonomous; wave 2: 96-02 stops at a scope checkpoint). Plan-checker passed with no blockers or warnings. Next is /gsd-execute-phase 96
-Last activity: 2026-09-16 — Phase 96 planned; pattern map written (96-PATTERNS.md), 2 plans created and verified; decision coverage 10/10, post-planning gap analysis 12/12
+Phase: 96 (Position Vocabulary & Import Translation) — EXECUTING
+Plan: 2 of 2
+Status: Plan 01 complete; Plan 02 not yet executed
+Last activity: 2026-09-16 — Phase 96 Plan 01 executed - 16-code position vocabulary + LF/RF import translation
 
 ## v5.1 Roadmap Structure
 
@@ -286,6 +286,7 @@ Resume file: .planning/phases/96-position-vocabulary-import-translation/96-UI-SP
 | Phase 95 P01 | 55min | 3 tasks | 1 files |
 | Phase 95 P02 | 95min | 3 tasks | 3 files |
 | Phase 95 P03 | 25min | 3 tasks | 0 files |
+| Phase 96 P01 | 9min | 2 tasks | 9 files |
 
 ## Decisions
 
@@ -379,6 +380,8 @@ Resume file: .planning/phases/96-position-vocabulary-import-translation/96-UI-SP
 - [Phase 95]: Phase 95 plan 01: proved the table-driven corpus collapse mechanism end-to-end on a 3-id thin slice (D-01/D-02/D-03/D-04); recovered task ordering after a prior pass applied task 3's edits before task 2's D-12/D-11 instruments
 - [Phase 95]: Phase 95 plan 02: converted the remaining 39 corpus ids onto the table-driven record (16 after-line, 6 before-line, 7 replace-in-line, 3 delete-line, 10 bespoke — matching the final op vocabulary exactly), merged apply_bypass_mutation()/apply_healthy_mutation() into a single apply_corpus_mutation() dispatcher, and removed the `legacy` scaffold entirely; all three D-11 regions measurably smaller than baseline (454/181/126 vs 513/203/130), file total 2,136->2,051; D-12 byte-identical capture diff held across every task boundary; CLAUDE.md + README.md landed in the same commit as the final code change (D-14). 95-03-PLAN.md remains, requiring developer-authorized CI push to discharge D-13.
 - [Phase 95]: Phase 95 plan 03: D-13 discharged by real CI run (workflow_dispatch 34917989419) against pushed commit 294102c — developer chose Route A (fix doc-links ALLOW_ABSENT, then push+dispatch), test-scripts and Failsafe-binding step both green (31 passed, 0 failed), deploy also ran as accepted consequence.
+- [Phase 96]: Phase 96 Plan 01: D-96-01 through D-96-08 implemented exactly as locked - 16-code vocabulary (LCM/RCM flank CAM), POSITION_CODE_TRANSLATION two-entry map at the matchNames DTO-build loop, CsvParser.java and the write site untouched
+- [Phase 96]: Phase 96 Plan 01: gsd-tools check tdd-red-evidence is Node-TAP-specific and cannot classify Maven Surefire output; Task 2's RED phase was verified manually against the full mvn test log instead (3/5 tests failed on real assertion mismatches, documented in the SUMMARY's TDD Gate Compliance section)
 
 ## Deferred Items — Acknowledged at Milestone Close
 

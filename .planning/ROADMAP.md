@@ -74,12 +74,14 @@ a handful of player- and manager-facing rough edges.
 ## Phase Details
 
 ### Phase 96: Position Vocabulary & Import Translation
+
 **Goal**: The position vocabulary includes `LCM`/`RCM` as advanced midfielders, and SubTime CSV
 imports translate `LF`/`RF` rows into them, so the app's position data matches the team's actual
 9v9 formation.
 **Depends on**: Phase 95 (last shipped phase — nothing earlier in v5.1 precedes it)
 **Requirements**: POS-07, IMPT-13
 **Success Criteria** (what must be TRUE):
+
   1. Manager can select `LCM` and `RCM` in the player add/edit form's position picker; both render
      as green midfield badges, matching the existing badge treatment for CAM/CM/LM/RM.
   2. `LCM` and `RCM` appear beside CAM — as advanced midfielders — in the Stats page's pitch
@@ -99,20 +101,23 @@ imports translate `LF`/`RF` rows into them, so the app's position data matches t
   **Resolved in `/gsd-discuss-phase 96`** as D-96-02: no backfill, translation is forward-only, and
   **no Flyway migration ships in this phase** — V16 stays free for a later phase.
 **UI hint**: yes
-**Plans**: 2 plans
+**Plans**: 1/2 plans executed
 Plans:
-- [ ] 96-01-PLAN.md — 16-code vocabulary across both sources, both drift guards and all three
+
+- [x] 96-01-PLAN.md — 16-code vocabulary across both sources, both drift guards and all three
   derived frontend maps, plus the LF/RF→LCM/RCM translation at the preview-DTO build
 - [ ] 96-02-PLAN.md — anonymized 9v9 CSV fixture proving the translation end-to-end, and the
   refreshed current-format 7v7 fixture with its re-keyed parser assertions
 
 ### Phase 97: CSV Import — OUT-only Substitution
+
 **Goal**: A manager can import a SubTime CSV containing a substitution line with only an outgoing
 player, and see that player leave the match in the timeline instead of hitting an import error.
 **Depends on**: Phase 95 (independent of Phase 96 — no shared vocabulary, coordinate, or file
 overlap; order relative to Phase 96 doesn't matter)
 **Requirements**: IMPT-14
 **Success Criteria** (what must be TRUE):
+
   1. Importing a CSV with a substitution line such as `53:49, Sub: Archie OUT` (no incoming
      player) succeeds instead of failing with a `missing ' IN '` error.
   2. The match's event timeline shows that player going off alone, with no incoming player
@@ -123,6 +128,7 @@ overlap; order relative to Phase 96 doesn't matter)
 **Plans**: TBD
 
 ### Phase 98: Player Card & Mobile Polish
+
 **Goal**: The trading card's tournament filter only ever offers tournaments the player actually
 played in, and two known phone-layout rough edges — the pitch diagram and the roster table's
 Actions header — read correctly on a real phone.
@@ -130,6 +136,7 @@ Actions header — read correctly on a real phone.
 to, so it should be checked after those dots exist)
 **Requirements**: CARD-20, STAT-17, ROST-10
 **Success Criteria** (what must be TRUE):
+
   1. The trading card's By Tournament filter, for both a manager viewing via session and a token
      viewer, lists only tournaments the player has an appearance in — pinned by one test file
      that exercises both auth modes.
@@ -151,7 +158,7 @@ to, so it should be checked after those dots exist)
 | 93 — Player-Facing Tournament Access | 4/4 | Complete    | 2026-09-12 |
 | 94 — Matches View Rework | 5/5 | Complete    | 2026-09-14 |
 | 95 — Failsafe Corpus Paydown | 3/3 | Complete    | 2026-09-14 |
-| 96 — Position Vocabulary & Import Translation | 0/TBD | Not started | - |
+| 96 — Position Vocabulary & Import Translation | 1/2 | In Progress|  |
 | 97 — CSV Import — OUT-only Substitution | 0/TBD | Not started | - |
 | 98 — Player Card & Mobile Polish | 0/TBD | Not started | - |
 

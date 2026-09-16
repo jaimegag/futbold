@@ -9,7 +9,7 @@ Milestone v5.1 Positions, Import Fixes & Mobile Polish. Each maps to exactly one
 
 ### Positions
 
-- [ ] **POS-07**: Manager can select `LCM` and `RCM` as preferred positions; both render as midfield (green) badges and sit beside CAM, as advanced midfielders, in the pitch diagram and the matrix's static defense→offense column order
+- [x] **POS-07**: Manager can select `LCM` and `RCM` as preferred positions; both render as midfield (green) badges and sit beside CAM, as advanced midfielders, in the pitch diagram and the matrix's static defense→offense column order
 
 ### Import
 
@@ -44,7 +44,7 @@ None deferred from this scoping.
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| POS-07 | Phase 96 | Pending |
+| POS-07 | Phase 96 | Complete |
 | IMPT-13 | Phase 96 | Pending |
 | IMPT-14 | Phase 97 | Pending |
 | CARD-20 | Phase 98 | Pending |
@@ -52,11 +52,13 @@ None deferred from this scoping.
 | ROST-10 | Phase 98 | Pending |
 
 **Coverage:**
+
 - v5.1 requirements: 6 total
 - Mapped to phases: 6/6
 - Unmapped: 0
 
 **Scope notes:**
+
 - **Import stores position labels verbatim today.** `CsvParser` copies each CSV position header straight into `player_match_position_minutes`, with no translation layer. Local dev data holds only 7v7 codes (GK, LB, RB, CM, LM, RM, ST), but production may already hold raw `LF`/`RF` rows from a 9v9 import. Whether IMPT-13 backfills existing rows is a `/gsd-discuss-phase` decision.
 - **POS-07 follows the V14 `LW`/`RW` precedent** — both vocabulary sources (`Position.java`, `types/player.ts`), both drift guards, `POSITION_GROUP`, `PITCH` coordinates, `COLUMN_RANK`, and likely Flyway V16.
 - **IMPT-14's minutes already come from the CSV stats rows**, so the change is the event model and timeline rendering, not minute accounting. The existing substitution event currently assumes a player on.

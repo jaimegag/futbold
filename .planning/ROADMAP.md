@@ -96,8 +96,15 @@ imports translate `LF`/`RF` rows into them, so the app's position data matches t
   historical rows as-is and translate only new imports going forward (see REQUIREMENTS.md scope
   notes). Likely touches Flyway migration **V16** (following the V14 `LW`/`RW` precedent) plus
   `POSITION_GROUP`, `PITCH` coordinates, and `COLUMN_RANK` on the frontend.
+  **Resolved in `/gsd-discuss-phase 96`** as D-96-02: no backfill, translation is forward-only, and
+  **no Flyway migration ships in this phase** — V16 stays free for a later phase.
 **UI hint**: yes
-**Plans**: TBD
+**Plans**: 2 plans
+Plans:
+- [ ] 96-01-PLAN.md — 16-code vocabulary across both sources, both drift guards and all three
+  derived frontend maps, plus the LF/RF→LCM/RCM translation at the preview-DTO build
+- [ ] 96-02-PLAN.md — anonymized 9v9 CSV fixture proving the translation end-to-end, and the
+  refreshed current-format 7v7 fixture with its re-keyed parser assertions
 
 ### Phase 97: CSV Import — OUT-only Substitution
 **Goal**: A manager can import a SubTime CSV containing a substitution line with only an outgoing

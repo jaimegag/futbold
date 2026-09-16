@@ -210,11 +210,11 @@ class CsvImportServiceTest {
     @Test
     void parse_9v9Fixture_pinsPd01NoSpaceSpellingPreservedAsRawSubstitutionName() throws IOException {
         // PD-01: the real 9v9 export spells one player without a space after the initial's
-        // period on exactly one `Subs` line ("Jasper.S"), while every other occurrence of that
-        // player carries the space ("Jasper. S"). The fixture preserves this deliberately rather
-        // than normalizing it (see 96-02-PLAN.md PD-01), and the parser records substitution
-        // names as raw strings without resolving them against the roster, so the inconsistency
-        // survives unresolved into the parse response exactly as authored.
+        // period on exactly one `Subs` line ("Fabian.S" in the anonymized fixture), while every
+        // other occurrence of that player carries the space ("Fabian. S"). The fixture preserves
+        // this deliberately rather than normalizing it (see 96-02-PLAN.md PD-01), and the parser
+        // records substitution names as raw strings without resolving them against the roster, so
+        // the inconsistency survives unresolved into the parse response exactly as authored.
         CsvImportDto.ParseResponse response = parseFixture9v9Csv();
 
         assertThat(response.subEvents())

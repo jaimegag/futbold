@@ -34,7 +34,7 @@ See: .planning/PROJECT.md (updated 2026-09-15 at v5.1 milestone start)
 Phase: 96 Position Vocabulary & Import Translation — context gathered (96-CONTEXT.md); no 96-UI-SPEC.md yet
 Plan: —
 Status: Discussed. Next is /gsd-ui-phase 96 (ROADMAP marks UI hint: yes), then /gsd-plan-phase 96
-Last activity: 2026-09-15 — Phase 96 discussed; 8 decisions captured, 1 named residual (R-96-01), 1 open prerequisite (real 9v9 SubTime CSV fixture)
+Last activity: 2026-09-15 — Phase 96 discussed; 10 decisions captured, 1 named residual (R-96-01), prerequisite DISCHARGED (both real SubTime exports supplied and analysed)
 
 ## v5.1 Roadmap Structure
 
@@ -196,11 +196,16 @@ Resume file: .planning/phases/96-position-vocabulary-import-translation/96-CONTE
 
 ## Operator Next Steps
 
-- **Obtain the real 9v9 SubTime CSV export before planning Phase 96.** It is the IMPT-13 test
-  fixture, and if its header carries position codes beyond LF/RF, D-96-04's two-entry mapping and
-  IMPT-13's wording must both be revisited (see 96-CONTEXT.md § Open Prerequisite).
 - Run /gsd-ui-phase 96 next — ROADMAP marks Phase 96 **UI hint**: yes, so it sits between discuss
   and plan; then /gsd-plan-phase 96
+- **Decide whether the accepted fixture scope needs a requirement line.** D-96-09 refreshes
+  `test-game.csv` from the operator's real current-format 7v7 export (anonymized) alongside the new
+  9v9 fixture. That is wider than Phase 96's ROADMAP entry, and neither ROADMAP.md nor
+  REQUIREMENTS.md was edited to match — deliberately, so the choice stays visible rather than
+  silently absorbed. See 96-CONTEXT.md § CSV test fixtures, SCOPE NOTE.
+- Prerequisite DISCHARGED: both real exports live in gitignored `local/`
+  (`Home-Ironbound-09132026_2.csv` 9v9, `GreenAsphalt.csv` 7v7). They are the **anonymization
+  source, never to be committed**. `LF`/`RF` confirmed as the only out-of-vocabulary codes.
 
 ### Quick Tasks Completed
 

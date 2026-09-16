@@ -4,7 +4,7 @@ import type { Position } from '@/types/player';
 import { BRAND_ACCENT_ACTIVE_CLASS } from '@/components/ui/brand-table';
 import { POSITION_GROUP } from '@/features/roster/PositionBadge';
 
-// Pitch coordinates (x%, y%) for the full 14-code position vocabulary, copied verbatim from
+// Pitch coordinates (x%, y%) for the full 16-code position vocabulary, copied verbatim from
 // .claude/skills/sketch-findings-futbold/references/stats-position-view.md. The type annotation
 // binds this map to the shared Position union — growing the vocabulary without adding a
 // coordinate here fails `npm run build` instead of drifting silently.
@@ -20,6 +20,8 @@ const PITCH: Record<Position, readonly [number, number]> = {
   CM: [50, 47],
   RM: [83, 47],
   CAM: [50, 31],
+  LCM: [32, 31],
+  RCM: [68, 31],
   LW: [16, 24],
   RW: [84, 24],
   ST: [50, 14],
@@ -36,8 +38,8 @@ function isPitchPosition(pos: string): pos is Position {
 const COLUMN_RANK: Record<Position, number> = {
   GK: 0,
   LB: 1, LCB: 2, CB: 3, RCB: 4, RB: 5,
-  LM: 6, CDM: 7, CM: 8, CAM: 9, RM: 10,
-  LW: 11, ST: 12, RW: 13,
+  LM: 6, CDM: 7, CM: 8, LCM: 9, CAM: 10, RCM: 11, RM: 12,
+  LW: 13, ST: 14, RW: 15,
 };
 
 // A position code outside the vocabulary sorts after every known one (T-90-21) — never NaN,

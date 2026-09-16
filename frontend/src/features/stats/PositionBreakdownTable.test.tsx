@@ -129,8 +129,8 @@ describe('PositionBreakdownTable', () => {
       headerCellsFor([makeBreakdown(3, 'Mixed', { UNMAPPED_CODE: 5, ST: 80, GK: 10 })]),
     ).toEqual(['Player', 'GK', 'ST', 'UNMAPPED_CODE']);
 
-    // Behaviour 4: exactly the positions present render — three of fourteen codes, not the
-    // absent eleven.
+    // Behaviour 4: exactly the positions present render — three of sixteen codes, not the
+    // absent thirteen.
     expect(headerCellsFor([makeBreakdown(4, 'ThreePos', { LB: 30, CM: 30, ST: 30 })])).toEqual([
       'Player', 'LB', 'CM', 'ST',
     ]);

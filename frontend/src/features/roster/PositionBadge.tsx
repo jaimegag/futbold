@@ -4,7 +4,7 @@ import { Badge } from '@/components/ui/badge';
 export const POSITION_GROUP: Record<string, 'gk' | 'def' | 'mid' | 'fwd'> = {
   GK: 'gk',
   CB: 'def', LCB: 'def', RCB: 'def', LB: 'def', RB: 'def',
-  CDM: 'mid', CM: 'mid', CAM: 'mid', LW: 'mid', RW: 'mid',
+  CDM: 'mid', CM: 'mid', CAM: 'mid', LW: 'mid', RW: 'mid', LCM: 'mid', RCM: 'mid',
   LM: 'mid', RM: 'mid', ST: 'fwd',
 };
 

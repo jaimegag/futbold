@@ -1,7 +1,7 @@
 # Phase 96: Position Vocabulary & Import Translation - Context
 
 **Gathered:** 2026-09-15
-**Status:** Ready for planning — **with one prerequisite, see Open Prerequisite below**
+**Status:** Ready for planning — prerequisite discharged 2026-09-15
 
 <domain>
 ## Phase Boundary
@@ -90,11 +90,59 @@ import UI surface.
   confirm payload carries). So a match imported with an unrecognized code 400s if the manager later
   edits that match's stats. Not closed in this phase by explicit decision.
 
+### CSV test fixtures
+
+- **D-96-09:** **Anonymize both fixtures.** The IMPT-13 fixture is derived from the operator's real
+  9v9 export, and the existing `test-game.csv` is **refreshed** from the operator's real
+  current-format 7v7 export. Both get fabricated names, a fictional opponent and date, and scrubbed
+  jersey numbers, while preserving every structural quirk (the `Number` column, the `LF`/`RF`
+  header, trailing spaces, block shapes, the empty-`Number` cell). — **Reversibility:** costly —
+  refreshing `test-game.csv` moves every fixture-keyed assertion in `CsvParserTest`.
+
+  *Rationale, two independent reasons.* **Privacy:** both real exports carry children's first
+  names, jersey numbers, a real opponent club and a real match date, and `test-game.csv` already
+  carries real first names today. CLAUDE.md records that this project has already paid for one PII
+  leak involving minors (v4.0 Phase 73, README screenshots, fixed by recapturing against fabricated
+  data). **Coverage:** `test-game.csv` is an *older* SubTime format — it has no `Number` column — so
+  the repo currently has **zero** test coverage of the format SubTime actually emits today.
+
+- **D-96-10:** The `Number` column is a **SubTime version** axis, not a squad-size one —
+  operator-corrected during discussion and verified against both real exports (the 7v7
+  `GreenAsphalt.csv` has it; the committed 7v7 `test-game.csv` does not). Do not treat its presence
+  as a 9v9 signal.
+
+**SCOPE NOTE — this widens Phase 96 beyond its ROADMAP wording.** Refreshing `test-game.csv` is not
+in the ROADMAP entry or REQUIREMENTS.md; the operator accepted it during discussion, choosing it
+over anonymizing the 9v9 file alone. Neither ROADMAP.md nor REQUIREMENTS.md has been edited to
+match — the planner should confirm whether a requirement line is wanted before treating the
+`test-game.csv` refresh as gated work.
+
+**Blast radius (measured, not estimated):** `test-game.csv` is consumed by exactly one file,
+`CsvParserTest.java` (337 lines), loaded once in `@BeforeAll` (`:20-21`) into a static `result`.
+Only the fixture-keyed half (tests at `:27-140` — opponent, date, score, positions list, per-player
+minutes, row count, sub/goal/assist/oppGoal specifics; 15 lines reference player names by value)
+moves with the data. Everything from `:144` onward builds **inline synthetic CSV strings** for the
+error paths and is unaffected. No IT and no service test consumes a CSV fixture.
+
+**Two coverage facts the planner must preserve:**
+1. The 9v9 export has **no opponent goals** (score 10:0), so `parseOppGoal` coverage must come from
+   the refreshed 7v7 fixture — the real 7v7 export has nine Opp Goal events, so it survives the swap.
+2. The real 7v7 export is *better* fixture material than what is committed: it has two players
+   sharing a first name (`Jasper. M` / `Jasper. S`), exercising name disambiguation, and an empty
+   `Number` cell.
+
+**Open question for the planner, do not silently resolve:** the real 9v9 export spells one player
+`Jasper.S` (no space) on a `Subs` line while the stats rows say `Jasper. S`. Decide deliberately
+whether the anonymized fixture **preserves** that inconsistency (realistic, and may expose a genuine
+name-matching defect in production imports) or **normalizes** it (avoids encoding a bug into a
+fixture). Either is defensible; choosing by accident is not.
+
 ### Claude's Discretion
 
 - Exact home of the two-entry mapping constant (inline constant vs. a small named unit) — an
   implementation detail for the planner, per CLAUDE.md calibration rules.
 - Updating the stale `14-code` wording at the four sites listed under Integration Points.
+- The specific fabricated names, opponent and date used in both anonymized fixtures.
 
 </decisions>
 
@@ -180,6 +228,10 @@ import UI surface.
 - **Stale "14-code" wording at four sites:** `position.test.ts:15`,
   `PositionBreakdownTable.tsx:7`, `PositionBreakdownTable.test.tsx:132`, and `PositionTest.java`
   (`:13` comment and the `positionValues_matchCanonicalFourteenCodeVocabulary` method name)
+- **`backend/src/test/resources/csvimport/`** — add the anonymized 9v9 fixture here and refresh
+  `test-game.csv` in place (D-96-09)
+- **`CsvParserTest.java`** — `@BeforeAll` loader at `:20-21`; fixture-keyed assertions at `:27-140`
+  move with the refreshed data, inline-synthetic error-path tests from `:144` do not
 
 </code_context>
 
@@ -193,13 +245,25 @@ import UI surface.
 - The matrix column order should **read left-to-right exactly like the pitch** — `LCM` left of
   `CAM`, `RCM` right of it.
 
-## Open Prerequisite — resolve before planning
+## Prerequisite — DISCHARGED 2026-09-15
 
-**The operator has a real 9v9 SubTime CSV export and will supply it as the test fixture.** Obtain
-it before planning. We have only ever *inferred* that 9v9 exports carry `LF`/`RF`; the repo's sole
-fixture is 7v7. **If the real file's header carries position codes beyond `LF`/`RF`, D-96-04's
-two-entry mapping and IMPT-13's wording must both be revisited.** Do not synthesize a fixture while
-the real file is obtainable.
+The operator supplied two real SubTime exports (both in gitignored `local/`, **never to be
+committed** — they are the anonymization source, not the fixtures):
+
+- `local/Home-Ironbound-09132026_2.csv` — **9v9**, current format
+- `local/GreenAsphalt.csv` — **7v7**, current format
+
+**Outcome: D-96-04's two-entry mapping is confirmed sufficient; IMPT-13 needs no rewording.** The
+9v9 canonical stats header reads `Name, Play Time (mins), GK,LB,RB,LM,CM,RM,LF,RF,ST, Bench` —
+nine codes, of which **every one is already in the vocabulary except exactly `LF` and `RF`**. No
+codes beyond the two anticipated.
+
+**Also verified, not assumed — the `Number` column is harmless to parsing.** `CsvParser`'s
+canonical-header detection (`:108-118`) requires a line that does *not* start with whitespace, whose
+first column is `Name` **and whose last column is `Bench`**. The `Number`-bearing detail-block header
+fails on two independent counts (it is whitespace-indented, and its last column is
+`Play Time (mins)`), and the trailing summary header `Name,GS,MPG,G,AS,+/-` fails on the last-column
+rule. Position extraction therefore reads the correct line in both real files.
 
 </specifics>
 

@@ -114,6 +114,46 @@ Rejection rationale recorded: parse time would make a malformed-9v9 error report
 
 Asked which gray areas remained unclear, with the alternative of exploring further areas (e.g. how the 16-code vocabulary interacts with `tournaments.squad_size`, or which of the three `POSITIONS`-order consumers need test coverage). User selected **"I'm ready for context."**
 
+---
+
+## Post-discussion: CSV fixture (prerequisite resolution)
+
+The operator supplied the real 9v9 export (`local/Home-Ironbound-09132026_2.csv`), discharging the
+open prerequisite. Its canonical header carries `GK,LB,RB,LM,CM,RM,LF,RF,ST` — confirming `LF`/`RF`
+as the only out-of-vocabulary codes, so the two-entry mapping stood unchanged.
+
+**Operator correction, and a Claude error worth recording.** Claude initially reported the `Number`
+column in the detail-block header as a 9v9-vs-7v7 structural difference and flagged it as a parsing
+risk. The operator corrected this: the `Number` column is a **SubTime version** difference,
+orthogonal to squad size, and they had already imported 7v7 files carrying it. They supplied
+`local/GreenAsphalt.csv` (7v7, current format, `Number` present) as evidence. Claude had reached the
+wrong conclusion by comparing against the only available sample — the committed `test-game.csv` —
+without a second data point. The correction surfaced a finding neither party started with: the
+committed fixture is an **older SubTime format**, so the repo had **zero** coverage of the format
+SubTime emits today.
+
+**Q — How should the 9v9 CSV become the committed IMPT-13 test fixture?**
+
+| Option | Description | Selected |
+|--------|-------------|----------|
+| Anonymize the 9v9 file | Fabricated names/opponent/date, structure preserved; closes 9v9 coverage | |
+| Anonymize both files | Also refresh `test-game.csv` from the real 7v7 export — closes the coverage gap on both axes and removes the real first names already committed; wider than Phase 96's stated scope | ✓ |
+| Commit the 9v9 file verbatim | Simplest; permanently adds minors' names, jersey numbers, opponent and date to git history | |
+
+**User's choice:** Anonymize both files
+**Notes:** Recorded as D-96-09/D-96-10 with an explicit **scope note** — refreshing `test-game.csv`
+is not in the ROADMAP entry or REQUIREMENTS.md, and neither was edited to match. Blast radius was
+measured before recording, not estimated: one consuming file (`CsvParserTest.java`), fixture-keyed
+assertions confined to `:27-140`, inline-synthetic error-path tests from `:144` unaffected, no IT or
+service test involved. Two coverage facts carried forward — the 9v9 export has no opponent goals, so
+`parseOppGoal` must stay covered by the refreshed 7v7 fixture (which has nine); and the real 7v7
+export is better fixture material than the committed one, having two players sharing a first name
+and an empty `Number` cell. One question was deliberately left open for the planner rather than
+resolved here: whether the anonymized fixture preserves or normalizes the `Jasper.S` / `Jasper. S`
+spelling inconsistency in the real 9v9 file.
+
+---
+
 ## Claude's Discretion
 
 - Exact home of the two-entry mapping constant (inline vs. a small named unit) — implementation detail for the planner.

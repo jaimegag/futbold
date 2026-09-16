@@ -2,9 +2,14 @@
 gsd_state_version: "1.0"
 milestone: v5.1
 milestone_name: Positions, Import Fixes & Mobile Polish
+current_phase: 96
+current_phase_name: Position Vocabulary & Import Translation
 status: planning
-last_updated: "2026-09-15T21:02:59.454Z"
+stopped_at: Phase 96 context gathered
+last_updated: "2026-09-16T02:05:06.788Z"
 last_activity: 2026-09-15
+last_activity_desc: Phase 96 context gathered (96-CONTEXT.md)
+state_head: fffb90cc1615ab503681b622ef0a40d6327f2d24
 progress:
   total_phases: 3
   completed_phases: 0
@@ -20,16 +25,16 @@ progress:
 See: .planning/PROJECT.md (updated 2026-09-15 at v5.1 milestone start)
 
 **Core value:** A manager can run their entire team — roster to results — in one place, with stats flowing in automatically from SubTime CSV exports and available to players without extra work.
-**Current focus:** v5.1 Positions, Import Fixes & Mobile Polish — roadmap created (Phases 96-98); Phase 96 not yet discussed. Next Flyway migration is V16.
+**Current focus:** v5.1 Positions, Import Fixes & Mobile Polish — Phase 96 discussed (96-CONTEXT.md written), not yet planned. Next Flyway migration is still V16: Phase 96 deliberately ships **no** migration (D-96-02, forward-only translation), so V16 stays free for a later phase.
 
 ---
 
 ## Current Position
 
-Phase: 96 not yet discussed (no 96-CONTEXT.md, no 96-UI-SPEC.md)
+Phase: 96 Position Vocabulary & Import Translation — context gathered (96-CONTEXT.md); no 96-UI-SPEC.md yet
 Plan: —
-Status: Roadmap created, awaiting /gsd-discuss-phase 96
-Last activity: 2026-09-15 — v5.1 roadmap created (Phases 96-98)
+Status: Discussed. Next is /gsd-ui-phase 96 (ROADMAP marks UI hint: yes), then /gsd-plan-phase 96
+Last activity: 2026-09-15 — Phase 96 discussed; 8 decisions captured, 1 named residual (R-96-01), 1 open prerequisite (real 9v9 SubTime CSV fixture)
 
 ## v5.1 Roadmap Structure
 
@@ -185,14 +190,17 @@ promoted from PROJECT.md, and one Phase 80 residual. Same posture as v4.1 and v4
 
 ## Session Continuity
 
-Last session: 2026-09-15T01:48:34.678Z
-Stopped at: v5.1 roadmap created; Phase 96 not yet discussed (no 96-CONTEXT.md)
-Resume file: None
+Last session: 2026-09-16T02:05:06.771Z
+Stopped at: Phase 96 context gathered
+Resume file: .planning/phases/96-position-vocabulary-import-translation/96-CONTEXT.md
 
 ## Operator Next Steps
 
-- Run /gsd-discuss-phase 96 (Position Vocabulary & Import Translation) — do NOT route to
-  /gsd-plan-phase directly; no 96-CONTEXT.md exists yet
+- **Obtain the real 9v9 SubTime CSV export before planning Phase 96.** It is the IMPT-13 test
+  fixture, and if its header carries position codes beyond LF/RF, D-96-04's two-entry mapping and
+  IMPT-13's wording must both be revisited (see 96-CONTEXT.md § Open Prerequisite).
+- Run /gsd-ui-phase 96 next — ROADMAP marks Phase 96 **UI hint**: yes, so it sits between discuss
+  and plan; then /gsd-plan-phase 96
 
 ### Quick Tasks Completed
 

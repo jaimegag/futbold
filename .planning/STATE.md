@@ -5,15 +5,15 @@ milestone_name: Positions, Import Fixes & Mobile Polish
 current_phase: 96
 current_phase_name: Position Vocabulary & Import Translation
 status: planning
-stopped_at: Phase 96 UI-SPEC approved (7/7 dimensions); ready to plan
-last_updated: "2026-09-16T04:15:26.531Z"
+stopped_at: Phase 96 planned (2 plans, waves 1-2); plan-checker passed with no blockers or warnings; ready to execute
+last_updated: "2026-09-16T13:30:02.900Z"
 last_activity: 2026-09-16
-last_activity_desc: Phase 96 UI-SPEC approved (96-UI-SPEC.md, 7/7 dimensions)
-state_head: dbf1bb3638a6ea29304a95c69fcb913bcd7a31d7
+last_activity_desc: Phase 96 planned (96-01, 96-02); checker passed, 12/12 requirements and decisions covered
+state_head: 7f63038dbb1ae749eff6980bc4909cf6cd6a8f39
 progress:
   total_phases: 3
   completed_phases: 0
-  total_plans: 0
+  total_plans: 2
   completed_plans: 0
   percent: 0
 ---
@@ -25,16 +25,16 @@ progress:
 See: .planning/PROJECT.md (updated 2026-09-15 at v5.1 milestone start)
 
 **Core value:** A manager can run their entire team — roster to results — in one place, with stats flowing in automatically from SubTime CSV exports and available to players without extra work.
-**Current focus:** v5.1 Positions, Import Fixes & Mobile Polish — Phase 96 discussed and UI contract approved (96-CONTEXT.md, 96-UI-SPEC.md), not yet planned. Next Flyway migration is still V16: Phase 96 deliberately ships **no** migration (D-96-02, forward-only translation), so V16 stays free for a later phase.
+**Current focus:** v5.1 Positions, Import Fixes & Mobile Polish — Phase 96 discussed, UI contract approved, and planned (96-CONTEXT.md, 96-UI-SPEC.md, 96-01/96-02-PLAN.md). Next Flyway migration is still V16: Phase 96 deliberately ships **no** migration (D-96-02, forward-only translation), so V16 stays free for a later phase.
 
 ---
 
 ## Current Position
 
-Phase: 96 Position Vocabulary & Import Translation — context gathered (96-CONTEXT.md); UI design contract approved (96-UI-SPEC.md)
+Phase: 96 (Position Vocabulary & Import Translation) — READY TO EXECUTE
 Plan: —
-Status: Discussed + UI contract approved (7/7 dimensions, no recommendations). Next is /gsd-plan-phase 96
-Last activity: 2026-09-16 — Phase 96 UI-SPEC written and checker-approved; UI-consideration probe resolved 31 considerations (3 explicit, 28 dismissed with reason); no plans yet
+Status: Planned — 2 plans (wave 1: 96-01 autonomous; wave 2: 96-02 stops at a scope checkpoint). Plan-checker passed with no blockers or warnings. Next is /gsd-execute-phase 96
+Last activity: 2026-09-16 — Phase 96 planned; pattern map written (96-PATTERNS.md), 2 plans created and verified; decision coverage 10/10, post-planning gap analysis 12/12
 
 ## v5.1 Roadmap Structure
 

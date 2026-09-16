@@ -1,0 +1,108 @@
+Team, Riverbend U11 Blue
+Northgate SC, Time: 2026-03-21 10:27 , Duration:  60 min, Score: 10:0
+     Name,  Number, Play Time (mins)
+     Alvaro  ,4,31, RF,20,RB,11,,
+        Bruno  ,7,40, LB,33,LM,7,,
+        Caleb  ,9,38, RB,32,CM,5,LB,1,,
+        Dario  ,12,39, RF,20,RB,14,LB,5,,
+        Emil  ,15,38, RM,38,,
+        Fabian. S  ,18,34, LM,21,LF,0,ST,11,LB,2,,
+        Gustav  ,21,26, RF,16,RM,9,,
+        Hugo  ,23,38, CM,38,,  
+        Ivo  ,26,39, ST,27,RM,11,,  
+        Jonas  ,29,50, GK,30,ST,20,,
+        Kasper  ,33,31, LF,19,LM,12,,  
+        Lennart  ,36,35, LF,24,CM,9,LM,2,,
+        Milo  ,44,48, LB,19,GK,29,,
+        Nico  ,47,34, LF,19,LM,15,,
+        
+Name,  Play Time (mins), GK,LB,RB,LM,CM,RM,LF,RF,ST, Bench 
+Alvaro, 31,0,0,11,0,0,0,0,20,0,29
+Bruno, 40,0,33,0,7,0,0,0,0,0,20
+Caleb, 38,0,1,32,0,5,0,0,0,0,22
+Dario, 39,0,5,14,0,0,0,0,20,0,21
+Emil, 38,0,0,0,0,0,38,0,0,0,22
+Fabian. S, 34,2,0,0,21,0,0,0,0,11,26
+Gustav, 26,0,0,0,0,0,9,0,16,0,34
+Hugo, 38,0,0,0,0,38,0,0,0,0,22
+Ivo, 39,0,0,0,0,0,11,0,0,27,21
+Jonas, 50,30,0,0,0,0,0,0,0,20,10
+Kasper, 31,0,0,0,12,0,0,19,0,0,29
+Lennart, 35,0,0,0,2,9,0,24,0,0,25
+Milo, 48,29,19,0,0,0,0,0,0,0,12
+Nico, 32,0,0,0,13,0,0,19,0,0,28
+
+
+Name,GS,MPG,G,AS,+/-
+Name,Game Started,Minutes per Game,Goal,Assist,On‑Field Score Differential
+Hugo,1,38,3,0,5
+Nico,0,32,0,0,7
+Milo,0,48,0,0,9
+Alvaro,1,31,0,0,2
+Kasper,0,31,0,0,8
+Ivo,1,39,2,1,8
+Dario,0,39,1,0,9
+Lennart,1,35,0,0,2
+Bruno,1,40,0,0,7
+Emil,1,38,0,1,4
+Fabian. S,1,34,0,0,3
+Jonas,1,50,1,0,9
+Caleb,1,38,1,0,8
+Gustav,0,26,2,0,7
+
+
+Starting Lineup 
+RF,Alvaro, LB,Bruno, RB,Caleb, RM,Emil, LM,Fabian. S, CM,Hugo, ST,Ivo, GK,Jonas, LF,Lennart
+
+Subs 
+7:55,  Sub: Dario IN Alvaro OUT
+8:03,  Sub: Kasper IN Fabian.S OUT
+10:46,  Sub: Milo IN Bruno OUT
+11:04,  Sub: Nico IN Lennart OUT
+11:12,  Sub: Gustav IN Emil OUT
+18:43,  Sub: Alvaro IN Caleb OUT
+18:50,  Sub: Fabian. S IN Ivo OUT
+20:50,  Sub: Lennart IN Hugo OUT
+20:53,  Sub: Emil IN Gustav OUT
+23:11,  Sub: Bruno IN Kasper OUT
+31:17,  Swap: Milo <-> Jonas
+31:17,  Swap: Bruno <-> Fabian. S
+31:17,  Sub: Caleb IN Alvaro OUT
+31:17,  Sub: Ivo IN Emil OUT
+31:17,  Sub: Hugo IN Nico OUT
+31:17,  Swap: Hugo <-> Lennart
+31:17,  Swap: Ivo <-> Jonas
+31:17,  Sub: Alvaro IN Dario OUT
+31:17,  Sub: Emil IN Jonas OUT
+39:32,  Sub: Dario IN Caleb OUT
+40:25,  Sub: Jonas IN Ivo OUT
+44:15,  Sub: Kasper IN Lennart OUT
+44:17,  Sub: Gustav IN Alvaro OUT
+44:21,  Sub: Nico IN Fabian. S OUT
+48:40,  Sub: Caleb IN Hugo OUT
+48:42,  Sub: Ivo IN Emil OUT
+53:49,  Swap: Caleb <-> Bruno
+53:49,  Swap: Caleb <-> Dario
+58:13,  Sub: Lennart IN Nico OUT
+58:19,  Sub: Fabian. S IN Dario OUT
+Events 
+9:00 ,  Goal, Dario , Assist: Hugo ,
+LB,Bruno, RB,Caleb, RF,Dario, RM,Emil, LM,Kasper, CM,Hugo, ST,Ivo, GK,Jonas, LF,Lennart
+15:21 ,  Goal, Hugo , , 
+RB,Caleb, RF,Dario, RM,Gustav, CM,Hugo, ST,Ivo, GK,Jonas, LM,Kasper, LB,Milo, LF,Nico
+36:00 ,  Goal, Ivo , Assist: Emil , 
+RF,Alvaro, LB,Bruno, RB,Caleb, RM,Emil, LM,Fabian. S, CM,Hugo, ST,Ivo, LF,Lennart, GK,Milo
+40:53 ,  Goal, Hugo , , 
+RF,Alvaro, LB,Bruno, RB,Dario, RM,Emil, LM,Fabian. S, CM,Hugo, ST,Jonas, LF,Lennart, GK,Milo
+44:25 ,  Goal, Hugo , , 
+LB,Bruno, RB,Dario, RM,Emil, RF,Gustav, CM,Hugo, ST,Jonas, LF,Kasper, GK,Milo, LM,Nico
+49:39 ,  Goal, Gustav , , 
+LB,Bruno, CM,Caleb, RB,Dario, RF,Gustav, RM,Ivo, ST,Jonas, LF,Kasper, GK,Milo, LM,Nico
+51:28 ,  Goal, Ivo , , 
+LB,Bruno, CM,Caleb, RB,Dario, RF,Gustav, RM,Ivo, ST,Jonas, LF,Kasper, GK,Milo, LM,Nico
+53:39 ,  Goal, Jonas , Assist: Ivo , 
+LB,Bruno, CM,Caleb, RB,Dario, RF,Gustav, RM,Ivo, ST,Jonas, LF,Kasper, GK,Milo, LM,Nico
+56:12 ,  Goal, Caleb , , 
+RB,Caleb, LB,Dario, RF,Gustav, RM,Ivo, ST,Jonas, LF,Kasper, GK,Milo, LM,Nico
+58:04 ,  Goal, Gustav , , 
+RB,Caleb, LB,Dario, RF,Gustav, RM,Ivo, ST,Jonas, LF,Kasper, GK,Milo, LM,Nico

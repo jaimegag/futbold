@@ -13,6 +13,8 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.mock.web.MockMultipartFile;
 
+import java.io.IOException;
+import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.Map;
@@ -127,5 +129,96 @@ class CsvImportServiceTest {
         // row's position-minute list, verbatim, since they have no entry in the translation table.
         assertThat(positionMinutes).containsEntry("GK", 0);
         assertThat(positionMinutes).containsEntry("ST", 0);
+    }
+
+    // ── Fixture-backed case against the anonymized real-shaped 9v9 export (96-02) ──────────
+    //
+    // Plan 01's inline-synthetic case above proves the translation code path in isolation.
+    // This case re-proves it against `test-game-9v9.csv`, a committed fixture derived line-for-line
+    // from the operator's real 9v9 SubTime export (D-96-09), so the translation is shown to survive
+    // real-shaped data rather than only a hand-written string.
+
+    private CsvImportDto.ParseResponse parseFixture9v9Csv() throws IOException {
+        CsvImportService service = new CsvImportService(
+                playerRepository, statRepository, matchRepository, tournamentRepository,
+                matchSquadRepository, posMinRepository, matchEventRepository, importLogRepository);
+
+        when(playerRepository.findByActiveTrueOrderByJerseyNumberAsc()).thenReturn(List.of());
+
+        byte[] bytes;
+        try (InputStream in = getClass().getClassLoader().getResourceAsStream("csvimport/test-game-9v9.csv")) {
+            bytes = in.readAllBytes();
+        }
+        MockMultipartFile file = new MockMultipartFile(
+                "file", "test-game-9v9.csv", "text/csv", bytes);
+
+        return service.parse(file, "create", null);
+    }
+
+    private Map<String, Map<String, Integer>> positionMinutesByCsvName(CsvImportDto.ParseResponse response) {
+        return response.playerMappings().stream()
+                .collect(Collectors.toMap(
+                        CsvImportDto.PlayerMapping::csvName,
+                        m -> m.positionMinutes().stream().collect(Collectors.toMap(
+                                CsvImportDto.PositionMinute::position, CsvImportDto.PositionMinute::minutes))));
+    }
+
+    @Test
+    void parse_9v9Fixture_translatesLfAndRfToLcmAndRcmWithExactMinutes() throws IOException {
+        Map<String, Map<String, Integer>> byPlayer = positionMinutesByCsvName(parseFixture9v9Csv());
+
+        // Canonical rows with non-zero LF minutes: Kasper=19, Lennart=24, Nico=19 -> LCM, unchanged value.
+        assertThat(byPlayer.get("Kasper")).containsEntry("LCM", 19);
+        assertThat(byPlayer.get("Lennart")).containsEntry("LCM", 24);
+        assertThat(byPlayer.get("Nico")).containsEntry("LCM", 19);
+
+        // Canonical rows with non-zero RF minutes: Alvaro=20, Dario=20, Gustav=16 -> RCM, unchanged value.
+        assertThat(byPlayer.get("Alvaro")).containsEntry("RCM", 20);
+        assertThat(byPlayer.get("Dario")).containsEntry("RCM", 20);
+        assertThat(byPlayer.get("Gustav")).containsEntry("RCM", 16);
+    }
+
+    @Test
+    void parse_9v9Fixture_leavesLmAndRmUnchanged() throws IOException {
+        Map<String, Map<String, Integer>> byPlayer = positionMinutesByCsvName(parseFixture9v9Csv());
+
+        // Canonical rows with non-zero LM minutes stay LM, value intact.
+        assertThat(byPlayer.get("Bruno")).containsEntry("LM", 7);
+        assertThat(byPlayer.get("Fabian. S")).containsEntry("LM", 21);
+        assertThat(byPlayer.get("Kasper")).containsEntry("LM", 12);
+        assertThat(byPlayer.get("Nico")).containsEntry("LM", 13);
+
+        // Canonical rows with non-zero RM minutes stay RM, value intact.
+        assertThat(byPlayer.get("Emil")).containsEntry("RM", 38);
+        assertThat(byPlayer.get("Gustav")).containsEntry("RM", 9);
+    }
+
+    @Test
+    void parse_9v9Fixture_noMappingCarriesTheSourceCodesLfOrRf() throws IOException {
+        CsvImportDto.ParseResponse response = parseFixture9v9Csv();
+
+        for (CsvImportDto.PlayerMapping mapping : response.playerMappings()) {
+            List<String> codes = mapping.positionMinutes().stream()
+                    .map(CsvImportDto.PositionMinute::position)
+                    .collect(Collectors.toList());
+            assertThat(codes)
+                    .as("player %s must not carry an untranslated LF/RF code", mapping.csvName())
+                    .doesNotContain("LF", "RF");
+        }
+    }
+
+    @Test
+    void parse_9v9Fixture_pinsPd01NoSpaceSpellingPreservedAsRawSubstitutionName() throws IOException {
+        // PD-01: the real 9v9 export spells one player without a space after the initial's
+        // period on exactly one `Subs` line ("Jasper.S"), while every other occurrence of that
+        // player carries the space ("Jasper. S"). The fixture preserves this deliberately rather
+        // than normalizing it (see 96-02-PLAN.md PD-01), and the parser records substitution
+        // names as raw strings without resolving them against the roster, so the inconsistency
+        // survives unresolved into the parse response exactly as authored.
+        CsvImportDto.ParseResponse response = parseFixture9v9Csv();
+
+        assertThat(response.subEvents())
+                .extracting(CsvImportDto.ParsedSubEvent::playerOutCsvName)
+                .contains("Fabian.S");
     }
 }

@@ -65,14 +65,14 @@ test_parser_bug_fixes_sub_line_ends_with_OUT_no_trailing_commas() {
 
   local clean="${tmpdir}/dirty_clean.csv"
 
-  # Sub line with Otto OUT must end exactly with "OUT" — no trailing commas
-  if grep -q 'Otto OUT$' "${clean}"; then
+  # Sub line with Gustavo OUT must end exactly with "OUT" — no trailing commas
+  if grep -q 'Gustavo OUT$' "${clean}"; then
     echo "  PASS: sub line ends with OUT and no trailing commas"
     PASS_COUNT=$((PASS_COUNT + 1))
   else
     echo "  FAIL: sub line does not end with 'OUT' — trailing commas may remain"
     local actual_sub
-    actual_sub="$(grep 'Otto' "${clean}" || echo '(no match)')"
+    actual_sub="$(grep 'Gustavo' "${clean}" || echo '(no match)')"
     echo "        actual sub line: $(printf '%q' "${actual_sub}")"
     FAIL_COUNT=$((FAIL_COUNT + 1))
   fi

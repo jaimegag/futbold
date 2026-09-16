@@ -26,43 +26,54 @@ class CsvParserTest {
     @Test
     void parseMetadata() {
         // Opponent is parsed by splitting on the first comma (robust vs " , Time:" literal)
-        assertEquals("Northern Eagles", result.csvOpponent());
-        assertEquals(LocalDate.of(2026, 1, 24), result.csvMatchDate());
-        assertEquals(7, result.csvGoalsFor());
-        assertEquals(11, result.csvGoalsAgainst());
+        assertEquals("Silver Quarry", result.csvOpponent());
+        assertEquals(LocalDate.of(2026, 4, 18), result.csvMatchDate());
+        assertEquals(2, result.csvGoalsFor());
+        assertEquals(9, result.csvGoalsAgainst());
     }
 
     @Test
     void parsePositions() {
-        assertEquals(List.of("GK", "CB", "LM", "RM", "ST"), result.positions());
+        assertEquals(List.of("GK", "LB", "RB", "LM", "CM", "RM", "ST"), result.positions());
     }
 
     @Test
     void parsePlayerRows() {
-        // First player "Adrian" has minutesPlayed=15, GK=0,CB=5,LM=4,RM=6,ST=0
-        CsvParser.PlayerRow aidan = result.playerRows().stream()
-                .filter(r -> r.csvName().equals("Adrian"))
+        // First canonical row "Anders" has minutesPlayed=36, GK=0,LB=21,RB=0,LM=10,CM=4,RM=0,ST=0
+        CsvParser.PlayerRow anders = result.playerRows().stream()
+                .filter(r -> r.csvName().equals("Anders"))
                 .findFirst()
-                .orElseThrow(() -> new AssertionError("Adrian not found"));
+                .orElseThrow(() -> new AssertionError("Anders not found"));
 
-        assertEquals(15, aidan.minutesPlayed());
+        assertEquals(36, anders.minutesPlayed());
 
-        List<CsvParser.PositionMinuteRaw> posMins = aidan.positionMinutes();
-        assertEquals(5, posMins.size());
+        List<CsvParser.PositionMinuteRaw> posMins = anders.positionMinutes();
+        assertEquals(7, posMins.size());
         assertEquals("GK", posMins.get(0).position()); assertEquals(0, posMins.get(0).minutes());
-        assertEquals("CB", posMins.get(1).position()); assertEquals(5, posMins.get(1).minutes());
-        assertEquals("LM", posMins.get(2).position()); assertEquals(4, posMins.get(2).minutes());
-        assertEquals("RM", posMins.get(3).position()); assertEquals(6, posMins.get(3).minutes());
-        assertEquals("ST", posMins.get(4).position()); assertEquals(0, posMins.get(4).minutes());
+        assertEquals("LB", posMins.get(1).position()); assertEquals(21, posMins.get(1).minutes());
+        assertEquals("RB", posMins.get(2).position()); assertEquals(0, posMins.get(2).minutes());
+        assertEquals("LM", posMins.get(3).position()); assertEquals(10, posMins.get(3).minutes());
+        assertEquals("CM", posMins.get(4).position()); assertEquals(4, posMins.get(4).minutes());
+        assertEquals("RM", posMins.get(5).position()); assertEquals(0, posMins.get(5).minutes());
+        assertEquals("ST", posMins.get(6).position()); assertEquals(0, posMins.get(6).minutes());
 
-        // Adrian is NOT in Starting Lineup — should be sub
-        assertFalse(aidan.isStarter(), "Adrian should be a sub (not in Starting Lineup)");
+        // Anders IS in Starting Lineup — should be a starter
+        assertTrue(anders.isStarter(), "Anders should be a starter (in Starting Lineup)");
+
+        // Sub-side assertion moved onto Ingmar: 30 minutes, absent from Starting Lineup
+        CsvParser.PlayerRow ingmar = result.playerRows().stream()
+                .filter(r -> r.csvName().equals("Ingmar"))
+                .findFirst()
+                .orElseThrow(() -> new AssertionError("Ingmar not found"));
+
+        assertEquals(30, ingmar.minutesPlayed());
+        assertFalse(ingmar.isStarter(), "Ingmar should be a sub (not in Starting Lineup)");
     }
 
     @Test
     void parseStartingLineup() {
-        // Starting Lineup in fixture: Archie, Caspian, Otto, Rowan, Silas
-        List<String> starterNames = List.of("Archie", "Caspian", "Otto", "Rowan", "Silas");
+        // Starting Lineup in fixture: Anders, Bram, Felix. M, Goran, Henrik, Joris, Kai
+        List<String> starterNames = List.of("Anders", "Bram", "Felix. M", "Goran", "Henrik", "Joris", "Kai");
         for (CsvParser.PlayerRow row : result.playerRows()) {
             if (row.minutesPlayed() == 0) continue;
             if (starterNames.contains(row.csvName())) {
@@ -79,63 +90,63 @@ class CsvParserTest {
         // after trimming they're the same, but the verbose block rows have leading spaces on the line itself.
         // The canonical block is identified by the header starting with "Name" (no leading space).
         // Player rows from verbose block must NOT appear (they appear as duplicates if included).
-        // The canonical block has exactly 12 players.
-        assertEquals(12, result.playerRows().size(),
-                "Should have exactly 12 player rows from canonical block only");
+        // The canonical block has exactly 10 players.
+        assertEquals(10, result.playerRows().size(),
+                "Should have exactly 10 player rows from canonical block only");
     }
 
     @Test
     void parseSubs() {
-        // "8:42,  Sub: Nico IN Otto OUT" → minute=8, playerIn="Nico", playerOut="Otto"
+        // "9:34,  Sub: Ingmar IN Felix. M OUT" → minute=9, playerIn="Ingmar", playerOut="Felix. M"
         CsvParser.SubEvent first = result.subEvents().get(0);
-        assertEquals(8, first.minute());
-        assertEquals("Nico", first.playerIn());
-        assertEquals("Otto", first.playerOut());
+        assertEquals(9, first.minute());
+        assertEquals("Ingmar", first.playerIn());
+        assertEquals("Felix. M", first.playerOut());
 
         // Swap lines (containing " Swap:") must be ignored — only Sub lines count
         // Verify Swap lines are not included by checking sub count
-        // CSV has 11 Sub lines and 2 Swap lines — only 11 subs expected
-        assertEquals(11, result.subEvents().size(),
+        // CSV has 13 Sub lines and 6 Swap lines — only 13 subs expected
+        assertEquals(13, result.subEvents().size(),
                 "Swap lines must be excluded from subEvents");
     }
 
     @Test
     void parseGoals() {
-        // "11:17 ,  Goal, Archie , , " → minute=11, scorer="Archie", assister=null, isOwnGoal=false
+        // "17:10 ,  Goal, Goran , , " → minute=17, scorer="Goran", assister=null, isOwnGoal=false
         CsvParser.GoalEvent goal = result.goalEvents().stream()
-                .filter(g -> !g.isOwnGoal() && g.minute() == 11)
+                .filter(g -> !g.isOwnGoal() && g.minute() == 17)
                 .findFirst()
-                .orElseThrow(() -> new AssertionError("Goal at minute 11 not found"));
+                .orElseThrow(() -> new AssertionError("Goal at minute 17 not found"));
 
-        assertEquals(11, goal.minute());
-        assertEquals("Archie", goal.scorer());
+        assertEquals(17, goal.minute());
+        assertEquals("Goran", goal.scorer());
         assertNull(goal.assister());
         assertFalse(goal.isOwnGoal());
     }
 
     @Test
     void parseAssist() {
-        // "19:53 ,  Goal, Nico , Assist: Rowan ," → minute=19, scorer="Nico", assister="Rowan"
+        // "49:52 ,  Goal, Goran , Assist: Felix. M ," → minute=49, scorer="Goran", assister="Felix. M"
         CsvParser.GoalEvent goal = result.goalEvents().stream()
-                .filter(g -> !g.isOwnGoal() && g.minute() == 19)
+                .filter(g -> !g.isOwnGoal() && g.minute() == 49)
                 .findFirst()
-                .orElseThrow(() -> new AssertionError("Goal at minute 19 not found"));
+                .orElseThrow(() -> new AssertionError("Goal at minute 49 not found"));
 
-        assertEquals(19, goal.minute());
-        assertEquals("Nico", goal.scorer());
-        assertEquals("Rowan", goal.assister());
+        assertEquals(49, goal.minute());
+        assertEquals("Goran", goal.scorer());
+        assertEquals("Felix. M", goal.assister());
         assertFalse(goal.isOwnGoal());
     }
 
     @Test
     void parseOppGoal() {
-        // "8:36 ,  Opp Goal, , , " → minute=8, scorer=null, isOwnGoal=true
+        // "1:48 ,  Opp Goal, , , " → minute=1, scorer=null, isOwnGoal=true
         CsvParser.GoalEvent oppGoal = result.goalEvents().stream()
-                .filter(g -> g.isOwnGoal() && g.minute() == 8)
+                .filter(g -> g.isOwnGoal() && g.minute() == 1)
                 .findFirst()
-                .orElseThrow(() -> new AssertionError("Opp Goal at minute 8 not found"));
+                .orElseThrow(() -> new AssertionError("Opp Goal at minute 1 not found"));
 
-        assertEquals(8, oppGoal.minute());
+        assertEquals(1, oppGoal.minute());
         assertNull(oppGoal.scorer());
         assertTrue(oppGoal.isOwnGoal());
     }

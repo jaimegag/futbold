@@ -5,17 +5,17 @@ milestone_name: Positions, Import Fixes & Mobile Polish
 current_phase: 96
 current_phase_name: Position Vocabulary & Import Translation
 status: executing
-stopped_at: Phase 96 Plan 01 complete (8eb83c4, 9dbff22, 984e5f3); Plan 02 not yet executed
-last_updated: "2026-09-16T14:21:28.395Z"
+stopped_at: Phase 96 Plan 02 complete (277ce692, 3af5c057); IMPT-13 and TEST-21 marked Complete; Phase 96 ready for end-of-phase UAT (4 deferred human-check questions from Plan 01 outstanding), not yet phase-complete
+last_updated: "2026-09-16T15:01:02.113Z"
 last_activity: 2026-09-16
-last_activity_desc: Phase 96 Plan 01 executed - 16-code position vocabulary + LF/RF import translation
-state_head: f1a62583aab3d6db78834cf74d7f72bd307670c8
+last_activity_desc: Phase 96 Plan 02 executed - anonymized SubTime CSV fixtures (9v9 + refreshed 7v7), IMPT-13 and TEST-21 marked Complete
+state_head: 3af5c05718df77509271f1bb8dddbf363bec4485
 progress:
   total_phases: 3
   completed_phases: 4
   total_plans: 2
-  completed_plans: 1
-  percent: 50
+  completed_plans: 2
+  percent: 100
 ---
 
 # Project State: Futbold
@@ -31,10 +31,10 @@ See: .planning/PROJECT.md (updated 2026-09-15 at v5.1 milestone start)
 
 ## Current Position
 
-Phase: 96 (Position Vocabulary & Import Translation) — EXECUTING
-Plan: 2 of 2
-Status: Plan 01 complete; Plan 02 not yet executed
-Last activity: 2026-09-16 — Phase 96 Plan 01 executed - 16-code position vocabulary + LF/RF import translation
+Phase: 96 (Position Vocabulary & Import Translation) — READY FOR END-OF-PHASE UAT
+Plan: 2 of 2 (both complete)
+Status: Plan 01 and Plan 02 both executed; Phase 96 NOT yet marked complete in ROADMAP.md — 4 deferred human-check questions from Plan 01 (position picker badges, 360px picker reflow, pitch-diagram dot placement, matrix column order) still need end-of-phase UAT before the phase can close
+Last activity: 2026-09-16 — Phase 96 Plan 02 executed - anonymized SubTime CSV fixtures (9v9 + refreshed 7v7), IMPT-13 and TEST-21 marked Complete
 
 ## v5.1 Roadmap Structure
 
@@ -190,22 +190,24 @@ promoted from PROJECT.md, and one Phase 80 residual. Same posture as v4.1 and v4
 
 ## Session Continuity
 
-Last session: 2026-09-16T04:15:26.515Z
-Stopped at: Phase 96 UI-SPEC approved (7/7 dimensions); ready to plan
-Resume file: .planning/phases/96-position-vocabulary-import-translation/96-UI-SPEC.md
+Last session: 2026-09-16T15:00:54.921Z
+Stopped at: Phase 96 Plan 02 complete (277ce692, 3af5c057); IMPT-13 and TEST-21 marked Complete; Phase 96 ready for end-of-phase UAT (4 deferred human-check questions from Plan 01 outstanding), not yet phase-complete
+Resume file: None
 
 ## Operator Next Steps
 
-- Run /gsd-ui-phase 96 next — ROADMAP marks Phase 96 **UI hint**: yes, so it sits between discuss
-  and plan; then /gsd-plan-phase 96
-- **Decide whether the accepted fixture scope needs a requirement line.** D-96-09 refreshes
-  `test-game.csv` from the operator's real current-format 7v7 export (anonymized) alongside the new
-  9v9 fixture. That is wider than Phase 96's ROADMAP entry, and neither ROADMAP.md nor
-  REQUIREMENTS.md was edited to match — deliberately, so the choice stays visible rather than
-  silently absorbed. See 96-CONTEXT.md § CSV test fixtures, SCOPE NOTE.
-- Prerequisite DISCHARGED: both real exports live in gitignored `local/`
-  (`Home-Ironbound-09132026_2.csv` 9v9, `GreenAsphalt.csv` 7v7). They are the **anonymization
-  source, never to be committed**. `LF`/`RF` confirmed as the only out-of-vocabulary codes.
+- **Both Phase 96 plans are executed.** POS-07, IMPT-13 and TEST-21 are all `Complete` in
+  `.planning/REQUIREMENTS.md`. Phase 96 itself is **not yet marked complete in ROADMAP.md** — run
+  `/gsd-verify-work` next to harvest the 4 deferred human-check questions from 96-01-SUMMARY.md
+  (position picker badges, 360px picker reflow, pitch-diagram dot placement, matrix column order)
+  as end-of-phase UAT, then confirm ROADMAP.md's Phase 96 checkbox actually flips (see CLAUDE.md
+  § "Phase completion is NOT automatic — verify the checkbox").
+- Resolved 2026-09-16: the fixture-scope decision 96-CONTEXT.md's D-96-09 SCOPE NOTE left open was
+  put to the developer at 96-02-PLAN.md's Task 2 checkpoint — **Option A** ("Refresh, and add a
+  requirement line") was selected. `test-game.csv` was refreshed and `TEST-21` was added to
+  REQUIREMENTS.md, mapped to Phase 96, and marked Complete. See 96-02-SUMMARY.md.
+  Both real SubTime exports (`local/Home-Ironbound-09132026_2.csv` 9v9,
+  `local/GreenAsphalt.csv` 7v7) remain uncommitted, gitignored anonymization sources.
 
 ### Quick Tasks Completed
 
@@ -287,6 +289,7 @@ Resume file: .planning/phases/96-position-vocabulary-import-translation/96-UI-SP
 | Phase 95 P02 | 95min | 3 tasks | 3 files |
 | Phase 95 P03 | 25min | 3 tasks | 0 files |
 | Phase 96 P01 | 9min | 2 tasks | 9 files |
+| Phase 96 P02 | ~28min | 3 tasks | 4 files |
 
 ## Decisions
 
@@ -382,6 +385,7 @@ Resume file: .planning/phases/96-position-vocabulary-import-translation/96-UI-SP
 - [Phase 95]: Phase 95 plan 03: D-13 discharged by real CI run (workflow_dispatch 34917989419) against pushed commit 294102c — developer chose Route A (fix doc-links ALLOW_ABSENT, then push+dispatch), test-scripts and Failsafe-binding step both green (31 passed, 0 failed), deploy also ran as accepted consequence.
 - [Phase 96]: Phase 96 Plan 01: D-96-01 through D-96-08 implemented exactly as locked - 16-code vocabulary (LCM/RCM flank CAM), POSITION_CODE_TRANSLATION two-entry map at the matchNames DTO-build loop, CsvParser.java and the write site untouched
 - [Phase 96]: Phase 96 Plan 01: gsd-tools check tdd-red-evidence is Node-TAP-specific and cannot classify Maven Surefire output; Task 2's RED phase was verified manually against the full mvn test log instead (3/5 tests failed on real assertion mismatches, documented in the SUMMARY's TDD Gate Compliance section)
+- [Phase 96]: Phase 96 Plan 02 Task 2 checkpoint: developer selected Option A ("Refresh, and add a requirement line") for the test-game.csv fixture refresh 96-CONTEXT.md's D-96-09 SCOPE NOTE left open - TEST-21 added to REQUIREMENTS.md mapped to Phase 96 and marked Complete alongside IMPT-13.
 
 ## Deferred Items — Acknowledged at Milestone Close
 

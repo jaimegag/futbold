@@ -127,7 +127,11 @@ overlap; order relative to Phase 96 doesn't matter)
   3. A CSV with a normal IN/OUT substitution line still imports and renders exactly as it does
      today — no regression to the existing substitution path.
 **UI hint**: yes
-**Plans**: TBD
+**Plans**: 2 plans
+
+Plans:
+- [ ] 97-01-PLAN.md — Import path: the OUT-only line parses, flows through the preview DTO, and renders in the timeline as the outgoing player alone
+- [ ] 97-02-PLAN.md — Edit grid: a player-off-only substitution row is valid, and an empty `On:` selection reads as "None"
 
 ### Phase 98: Player Card & Mobile Polish
 

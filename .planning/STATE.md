@@ -5,11 +5,11 @@ milestone_name: Positions, Import Fixes & Mobile Polish
 current_phase: 97
 current_phase_name: CSV Import — OUT-only Substitution
 status: planning
-stopped_at: Phase 96 COMPLETE - executed, code-reviewed, goal-verified, UAT 4/4, security verified (threats_open 0). Phase 97 is NOT yet discussed - neither 97-CONTEXT.md nor a .planning/phases/97-* directory exists - so the next command is /gsd-discuss-phase 97, NEVER /gsd-plan-phase. Phase 97's ROADMAP UI hint is yes, so /gsd-ui-phase 97 sits between discuss and plan. Phase 99 (vocabulary reorder) was added to v5.1 from Phase 96 UAT and is likewise undiscussed.
-last_updated: "2026-09-17T00:55:00.000Z"
+stopped_at: Phase 97 discussed - 97-CONTEXT.md exists (commit c8102de7), no 97-UI-SPEC.md, and the ROADMAP UI hint for Phase 97 is yes. The next command is therefore /gsd-ui-phase 97, then /gsd-plan-phase 97 - do NOT route straight to plan. Phases 98 and 99 remain undiscussed (no CONTEXT.md for either), so each starts at /gsd-discuss-phase.
+last_updated: "2026-09-17T03:20:31.758Z"
 last_activity: 2026-09-16
-last_activity_desc: Phase 96 complete - 4/4 UAT passed, security verified, two PII leaks closed (275f062a in-phase, 88403bc6 pre-existing since Phase 43); operator's vocabulary-reorder request promoted to new Phase 99
-state_head: eb24ac32437b5a1f14e46cce09565e7da67062ea
+last_activity_desc: Phase 97 context gathered - 11 decisions across timeline rendering, parser semantics, the edit grid and test strategy. Discussion surfaced a regression absent from the ROADMAP criteria: MatchEventTable.validate() blocks saving any substitution row without a player-on, so an imported OUT-only event would make that match's event grid unsaveable (folded in as D-97-05)
+state_head: c8102de752061b1417620224c082bad2856d2482
 progress:
   total_phases: 4
   completed_phases: 1
@@ -25,7 +25,7 @@ progress:
 See: .planning/PROJECT.md (updated 2026-09-15 at v5.1 milestone start)
 
 **Core value:** A manager can run their entire team — roster to results — in one place, with stats flowing in automatically from SubTime CSV exports and available to players without extra work.
-**Current focus:** v5.1 — Phase 96 shipped (vocabulary + import translation, UAT 4/4, threats_open 0). Phase 97 (CSV OUT-only substitution) and Phase 99 (vocabulary reorder, added from Phase 96 UAT) are both undiscussed; each starts at `/gsd-discuss-phase`, not `/gsd-plan-phase`.
+**Current focus:** v5.1 — Phase 96 shipped (vocabulary + import translation, UAT 4/4, threats_open 0). Phase 97 (CSV OUT-only substitution) is now discussed — `97-CONTEXT.md` is committed, and because its ROADMAP UI hint is `yes` the next step is `/gsd-ui-phase 97`, then `/gsd-plan-phase 97`. Phases 98 and 99 are still undiscussed; each starts at `/gsd-discuss-phase`.
 
 ---
 
@@ -33,8 +33,8 @@ See: .planning/PROJECT.md (updated 2026-09-15 at v5.1 milestone start)
 
 Phase: 97 — CSV Import — OUT-only Substitution
 Plan: Not started
-Status: Ready to plan
-Last activity: 2026-09-16 — Phase 96 complete, transitioned to Phase 97
+Status: Discussed — next is `/gsd-ui-phase 97` (UI hint is `yes`), then `/gsd-plan-phase 97`
+Last activity: 2026-09-16 — Phase 97 context gathered, 11 decisions captured (commit c8102de7)
 
 ## v5.1 Roadmap Structure
 
@@ -193,9 +193,9 @@ promoted from PROJECT.md, and one Phase 80 residual. Same posture as v4.1 and v4
 
 ## Session Continuity
 
-Last session: 2026-09-16T15:00:54.921Z
-Stopped at: Phase 96 complete, ready to plan Phase 97
-Resume file: None
+Last session: 2026-09-17T03:20:31.734Z
+Stopped at: Phase 97 context gathered
+Resume file: .planning/phases/97-csv-import-out-only-substitution/97-CONTEXT.md
 
 ## Operator Next Steps
 

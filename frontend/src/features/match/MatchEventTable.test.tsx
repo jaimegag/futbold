@@ -249,6 +249,37 @@ describe('MatchEventTable', () => {
       });
       expect(mutateSpy).not.toHaveBeenCalled();
     });
+
+    it('saves a substitution row carrying only a player-off, with no incoming player (D-97-05, imported OUT-only event)', async () => {
+      renderTable([
+        makeEvent({
+          id: 1,
+          eventType: 'SUBSTITUTION',
+          minute: 53,
+          playerId: null,
+          playerName: null,
+          guestPlayerName: null,
+          playerOutId: 2,
+          playerOutName: 'Diego Fernandez',
+        }),
+      ]);
+
+      await screen.findByTestId('event-cards');
+
+      // Dirty the grid via a minute edit so "Save events" becomes enabled.
+      const minuteInputs = await screen.findAllByPlaceholderText('Min');
+      fireEvent.change(minuteInputs[0], { target: { value: '54' } });
+
+      const saveButton = screen.getByRole('button', { name: /save events/i });
+      await waitFor(() => expect(saveButton.hasAttribute('disabled')).toBeFalsy());
+
+      fireEvent.click(saveButton);
+
+      await waitFor(() => {
+        expect(mutateSpy).toHaveBeenCalledTimes(1);
+      });
+      expect(screen.queryByText(/Player on/)).toBeNull();
+    });
   });
 
   describe('onDirtyChange (D-07 guard input)', () => {

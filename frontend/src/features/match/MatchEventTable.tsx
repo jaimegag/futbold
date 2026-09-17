@@ -430,11 +430,8 @@ export function MatchEventTable({ matchId, squadPlayers, allPlayers, canWrite, o
     const errors: Record<number, string> = {};
     rows.forEach((row, i) => {
       if (row.eventType === 'SUBSTITUTION') {
-        const hasPlayerOn = !!row.playerId || !!row.guestPlayerName;
         const hasPlayerOff = !!row.playerOutId || !!row.playerOutGuestName;
-        if (!hasPlayerOn) {
-          errors[i] = 'Player on is required for substitution.';
-        } else if (!hasPlayerOff) {
+        if (!hasPlayerOff) {
           errors[i] = 'Player off is required for substitution.';
         }
       }

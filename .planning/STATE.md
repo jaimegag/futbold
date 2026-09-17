@@ -5,11 +5,11 @@ milestone_name: Positions, Import Fixes & Mobile Polish
 current_phase: 97
 current_phase_name: CSV Import — OUT-only Substitution
 status: planning
-stopped_at: Phase 97 discussed - 97-CONTEXT.md exists (commit c8102de7), no 97-UI-SPEC.md, and the ROADMAP UI hint for Phase 97 is yes. The next command is therefore /gsd-ui-phase 97, then /gsd-plan-phase 97 - do NOT route straight to plan. Phases 98 and 99 remain undiscussed (no CONTEXT.md for either), so each starts at /gsd-discuss-phase.
-last_updated: "2026-09-17T03:20:31.758Z"
-last_activity: 2026-09-16
-last_activity_desc: Phase 97 context gathered - 11 decisions across timeline rendering, parser semantics, the edit grid and test strategy. Discussion surfaced a regression absent from the ROADMAP criteria: MatchEventTable.validate() blocks saving any substitution row without a player-on, so an imported OUT-only event would make that match's event grid unsaveable (folded in as D-97-05)
-state_head: c8102de752061b1417620224c082bad2856d2482
+stopped_at: Phase 97 UI-SPEC approved (checker 7/7 PASS, zero FLAGs; commits 3d837a7e + 5a23aecc). 97-CONTEXT.md and 97-UI-SPEC.md both exist, so discuss and ui-phase are BOTH done - the next command is /gsd-plan-phase 97. No plans exist yet (0/TBD). Phases 98 and 99 remain undiscussed (no CONTEXT.md for either), so each still starts at /gsd-discuss-phase.
+last_updated: "2026-09-17T04:01:00.276Z"
+last_activity: 2026-09-17
+last_activity_desc: "Phase 97 UI-SPEC approved - 7/7 checker dimensions PASS, zero FLAGs, zero new components/colors/type sizes/spacing values. UI-consideration probe re-run after approval per the workflow ordering rule and found 16 applicable considerations, not the 10 the researcher self-reported inline: 7 resolved explicit, 9 dismissed each reviewed individually, 0 unresolved. Locked UC-3/UC-4 require real-browser verification of long-name wrap - jsdom cannot observe it"
+state_head: 5a23aecc3eee3c39aae041bd83e52aa8856015f3
 progress:
   total_phases: 4
   completed_phases: 1
@@ -25,7 +25,7 @@ progress:
 See: .planning/PROJECT.md (updated 2026-09-15 at v5.1 milestone start)
 
 **Core value:** A manager can run their entire team — roster to results — in one place, with stats flowing in automatically from SubTime CSV exports and available to players without extra work.
-**Current focus:** v5.1 — Phase 96 shipped (vocabulary + import translation, UAT 4/4, threats_open 0). Phase 97 (CSV OUT-only substitution) is now discussed — `97-CONTEXT.md` is committed, and because its ROADMAP UI hint is `yes` the next step is `/gsd-ui-phase 97`, then `/gsd-plan-phase 97`. Phases 98 and 99 are still undiscussed; each starts at `/gsd-discuss-phase`.
+**Current focus:** v5.1 — Phase 96 shipped (vocabulary + import translation, UAT 4/4, threats_open 0). Phase 97 (CSV OUT-only substitution) is discussed **and** has an approved UI design contract — `97-CONTEXT.md` and `97-UI-SPEC.md` are both committed, so the next step is `/gsd-plan-phase 97`. Phases 98 and 99 are still undiscussed; each starts at `/gsd-discuss-phase`.
 
 ---
 
@@ -33,8 +33,8 @@ See: .planning/PROJECT.md (updated 2026-09-15 at v5.1 milestone start)
 
 Phase: 97 — CSV Import — OUT-only Substitution
 Plan: Not started
-Status: Discussed — next is `/gsd-ui-phase 97` (UI hint is `yes`), then `/gsd-plan-phase 97`
-Last activity: 2026-09-16 — Phase 97 context gathered, 11 decisions captured (commit c8102de7)
+Status: Discussed + UI-SPEC approved — next is `/gsd-plan-phase 97`
+Last activity: 2026-09-17 — Phase 97 UI design contract approved, 7/7 dimensions (commit 5a23aecc)
 
 ## v5.1 Roadmap Structure
 
@@ -193,9 +193,9 @@ promoted from PROJECT.md, and one Phase 80 residual. Same posture as v4.1 and v4
 
 ## Session Continuity
 
-Last session: 2026-09-17T03:20:31.734Z
-Stopped at: Phase 97 context gathered
-Resume file: .planning/phases/97-csv-import-out-only-substitution/97-CONTEXT.md
+Last session: 2026-09-17T04:01:00.252Z
+Stopped at: Phase 97 UI-SPEC approved
+Resume file: .planning/phases/97-csv-import-out-only-substitution/97-UI-SPEC.md
 
 ## Operator Next Steps
 

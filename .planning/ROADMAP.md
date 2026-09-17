@@ -127,12 +127,12 @@ overlap; order relative to Phase 96 doesn't matter)
   3. A CSV with a normal IN/OUT substitution line still imports and renders exactly as it does
      today — no regression to the existing substitution path.
 **UI hint**: yes
-**Plans**: 1/2 plans executed
+**Plans**: 2/2 plans executed
 
 Plans:
 
 - [x] 97-01-PLAN.md — Import path: the OUT-only line parses, flows through the preview DTO, and renders in the timeline as the outgoing player alone
-- [ ] 97-02-PLAN.md — Edit grid: a player-off-only substitution row is valid, and an empty `On:` selection reads as "None"
+- [x] 97-02-PLAN.md — Edit grid: a player-off-only substitution row is valid, and an empty `On:` selection reads as "None"
 
 ### Phase 98: Player Card & Mobile Polish
 
@@ -198,7 +198,7 @@ reorders; nothing here is meaningful until those exist)
 | 94 — Matches View Rework | 5/5 | Complete    | 2026-09-14 |
 | 95 — Failsafe Corpus Paydown | 3/3 | Complete    | 2026-09-14 |
 | 96 — Position Vocabulary & Import Translation | 2/2 | Complete    | 2026-09-16 |
-| 97 — CSV Import — OUT-only Substitution | 1/2 | In Progress|  |
+| 97 — CSV Import — OUT-only Substitution | 2/2 | In Progress|  |
 | 98 — Player Card & Mobile Polish | 0/TBD | Not started | - |
 | 99 — Position Vocabulary Reorder | 0/TBD | Not started | - |
 

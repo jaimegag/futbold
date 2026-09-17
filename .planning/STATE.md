@@ -4,18 +4,18 @@ milestone: v5.1
 milestone_name: Positions, Import Fixes & Mobile Polish
 current_phase: 97
 current_phase_name: CSV Import — OUT-only Substitution
-status: executing
-stopped_at: Completed 97-01-PLAN.md (Task 2 + SUMMARY); Phase 97 has plan 97-02 remaining. UC-3/UC-4/D-97-04 real-browser check deferred to end-of-phase UAT per developer decision (WINDOWS.md entry recorded). Phase 97 ROADMAP checkbox intentionally still unchecked.
-last_updated: "2026-09-17T14:13:52.309Z"
+status: verifying
+stopped_at: Completed 97-02-PLAN.md (both tasks + SUMMARY); Phase 97 fully executed (97-01 + 97-02 both complete). IMPT-14 marked Complete. UC-3/UC-4/D-97-04 real-browser check still deferred to end-of-phase UAT (WINDOWS.md entry recorded). Phase 97 ROADMAP checkbox intentionally still unchecked pending /gsd-verify-work.
+last_updated: "2026-09-17T14:22:54.311Z"
 last_activity: 2026-09-17
 last_activity_desc: Phase 97 execution started
-state_head: 0ac2ecf5a07974f13bd272f8556e96e7986affd4
+state_head: 36a9dcba4154554a9f1b1eac60f7390de175c680
 progress:
   total_phases: 4
   completed_phases: 5
   total_plans: 4
-  completed_plans: 3
-  percent: 75
+  completed_plans: 4
+  percent: 100
 ---
 
 # Project State: Futbold
@@ -33,7 +33,7 @@ See: .planning/PROJECT.md (updated 2026-09-15 at v5.1 milestone start)
 
 Phase: 97 (CSV Import — OUT-only Substitution) — EXECUTING
 Plan: 2 of 2
-Status: Ready to execute
+Status: Phase complete — ready for verification
 Last activity: 2026-09-17 — Phase 97 execution started
 
 ## v5.1 Roadmap Structure
@@ -193,8 +193,8 @@ promoted from PROJECT.md, and one Phase 80 residual. Same posture as v4.1 and v4
 
 ## Session Continuity
 
-Last session: 2026-09-17T14:13:52.285Z
-Stopped at: Completed 97-01-PLAN.md (Task 2 + SUMMARY); Phase 97 has plan 97-02 remaining. UC-3/UC-4/D-97-04 real-browser check deferred to end-of-phase UAT per developer decision (WINDOWS.md entry recorded). Phase 97 ROADMAP checkbox intentionally still unchecked.
+Last session: 2026-09-17T14:22:54.285Z
+Stopped at: Completed 97-02-PLAN.md (both tasks + SUMMARY); Phase 97 fully executed (97-01 + 97-02 both complete). IMPT-14 marked Complete. UC-3/UC-4/D-97-04 real-browser check still deferred to end-of-phase UAT (WINDOWS.md entry recorded). Phase 97 ROADMAP checkbox intentionally still unchecked pending /gsd-verify-work.
 Resume file: None
 
 ## Operator Next Steps
@@ -294,6 +294,7 @@ Resume file: None
 | Phase 96 P01 | 9min | 2 tasks | 9 files |
 | Phase 96 P02 | ~28min | 3 tasks | 4 files |
 | Phase 97 P01 | ~65min (Task 2 active ~25min) | 2 tasks | 6 files |
+| Phase 97 P02 | ~12min | 2 tasks | 2 files |
 
 ## Decisions
 
@@ -391,6 +392,7 @@ Resume file: None
 - [Phase 96]: Phase 96 Plan 01: gsd-tools check tdd-red-evidence is Node-TAP-specific and cannot classify Maven Surefire output; Task 2's RED phase was verified manually against the full mvn test log instead (3/5 tests failed on real assertion mismatches, documented in the SUMMARY's TDD Gate Compliance section)
 - [Phase 96]: Phase 96 Plan 02 Task 2 checkpoint: developer selected Option A ("Refresh, and add a requirement line") for the test-game.csv fixture refresh 96-CONTEXT.md's D-96-09 SCOPE NOTE left open - TEST-21 added to REQUIREMENTS.md mapped to Phase 96 and marked Complete alongside IMPT-13.
 - [Phase 97]: [Phase 97]: 97-01 Task 2: pinned both sides of the D-97-07 grammar boundary in CsvParserTest.java (repointed missingInSeparatorThrowsIllegalArgument, added outOnlySubstitutionParsesWithNullPlayerIn and inOnlySubstitutionStillThrowsIllegalArgument); full backend/frontend gates green including all seven Testcontainers ITs; developer-resolved tracer checkpoint deferred UC-3/UC-4/D-97-04 real-browser proof to end-of-phase UAT (logged in WINDOWS.md)
+- [Phase 97]: Phase 97 Plan 02: D-97-05/D-97-06 implemented exactly as locked — deleted the hasPlayerOn branch in MatchEventTable.validate() so a SUBSTITUTION row requires only a player-off (matching MatchService.java:216-221), and added placeholder="None" to the On: select mirroring the Assist select's existing pattern
 
 ## Deferred Items — Acknowledged at Milestone Close
 

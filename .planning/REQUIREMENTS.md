@@ -15,7 +15,7 @@ Milestone v5.1 Positions, Import Fixes & Mobile Polish. Each maps to exactly one
 ### Import
 
 - [x] **IMPT-13**: Importing a SubTime CSV records `LF`/`RF` position minutes as `LCM`/`RCM`; `LM`/`RM` minutes continue to import as `LM`/`RM`
-- [ ] **IMPT-14**: Manager can import a CSV containing an OUT-only substitution line (e.g. `53:49, Sub: Archie OUT`) without an error, and the match timeline shows that player going off with no one coming on
+- [x] **IMPT-14**: Manager can import a CSV containing an OUT-only substitution line (e.g. `53:49, Sub: Archie OUT`) without an error, and the match timeline shows that player going off with no one coming on
 
 ### Player Card
 
@@ -51,7 +51,7 @@ None deferred from this scoping.
 |-------------|-------|--------|
 | POS-07 | Phase 96 | Complete |
 | IMPT-13 | Phase 96 | Complete |
-| IMPT-14 | Phase 97 | Pending |
+| IMPT-14 | Phase 97 | Complete |
 | CARD-20 | Phase 98 | Pending |
 | STAT-17 | Phase 98 | Pending |
 | ROST-10 | Phase 98 | Pending |

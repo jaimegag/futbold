@@ -285,6 +285,69 @@ class CsvParserTest {
         assertThrows(IllegalArgumentException.class, () -> CsvParser.parse(lines));
     }
 
+    // WR-01 (97-REVIEW.md): the OUT-only fork gates on a trailing " OUT" suffix alone. A line
+    // that was MEANT to name both players but breaks the exact " IN " token still ends in OUT,
+    // so it reaches the fork and would import as a one-sided sub with a corrupted playerOut
+    // name instead of failing loudly — the phase's own threat T-97-01. Each of the three tests
+    // below asserts on the MESSAGE, not just the exception type: a bare type assertion is the
+    // vacuity trap this file already warns about on nonNumericMinutesThrowsIllegalArgument.
+
+    @Test
+    void gluedInMarkerThrowsInsteadOfImportingCorruptedName() {
+        // "BrunoIN Marcus OUT" — a missing space before IN. `split(" IN ")` needs the exact
+        // space-IN-space token, so this yields one element, reaches the OUT-only fork, and
+        // would be accepted as playerOut="BrunoIN Marcus".
+        List<String> lines = List.of(
+                "Some Header",
+                "HEX,Time: 2026-01-24 09:39 ,Score: 1:0",
+                "Name,  Play Time (mins), GK, Bench",
+                "",
+                "Subs",
+                "8:42,  Sub: BobIN Alice OUT");
+        IllegalArgumentException ex = assertThrows(
+                IllegalArgumentException.class, () -> CsvParser.parse(lines));
+        String message = ex.getMessage().toLowerCase();
+        assertTrue(message.contains("missing ' in '"),
+                "message should mention the missing ' IN ' separator, was: " + ex.getMessage());
+    }
+
+    @Test
+    void lowercaseInMarkerThrowsInsteadOfImportingCorruptedName() {
+        // "Bob In Alice OUT" — a case slip. split(" IN ") is case-sensitive, so this also
+        // falls through to the OUT-only fork and would import playerOut="Bob In Alice".
+        List<String> lines = List.of(
+                "Some Header",
+                "HEX,Time: 2026-01-24 09:39 ,Score: 1:0",
+                "Name,  Play Time (mins), GK, Bench",
+                "",
+                "Subs",
+                "8:42,  Sub: Bob In Alice OUT");
+        IllegalArgumentException ex = assertThrows(
+                IllegalArgumentException.class, () -> CsvParser.parse(lines));
+        String message = ex.getMessage().toLowerCase();
+        assertTrue(message.contains("missing ' in '"),
+                "message should mention the missing ' IN ' separator, was: " + ex.getMessage());
+    }
+
+    @Test
+    void doubleOutMarkerThrowsInsteadOfImportingCorruptedName() {
+        // "Bob OUT Alice OUT" — two player-off events concatenated onto one line. Stripping
+        // the trailing OUT leaves "Bob OUT Alice", which still carries a residual OUT marker
+        // and is not a single player name.
+        List<String> lines = List.of(
+                "Some Header",
+                "HEX,Time: 2026-01-24 09:39 ,Score: 1:0",
+                "Name,  Play Time (mins), GK, Bench",
+                "",
+                "Subs",
+                "8:42,  Sub: Bob OUT Alice OUT");
+        IllegalArgumentException ex = assertThrows(
+                IllegalArgumentException.class, () -> CsvParser.parse(lines));
+        String message = ex.getMessage().toLowerCase();
+        assertTrue(message.contains("missing ' in '"),
+                "message should mention the missing ' IN ' separator, was: " + ex.getMessage());
+    }
+
     @Test
     void nonNumericMinutesThrowsIllegalArgument() {
         // A canonical player row whose minutes cell is non-numeric.

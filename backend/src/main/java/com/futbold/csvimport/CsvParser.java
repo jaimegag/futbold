@@ -235,11 +235,21 @@ public class CsvParser {
                         // No " IN " separator: accept only when the line names an outgoing
                         // player with no one coming on (e.g. "Sub: Bruno OUT" — team plays a
                         // player down). A line matching neither shape still fails loudly.
+                        // WR-01 (97-REVIEW.md): the trailing " OUT" suffix ALONE is not
+                        // sufficient. A line meant to name both players but breaking the exact
+                        // " IN " token — a missing space ("BobIN Alice OUT"), a case slip
+                        // ("Bob In Alice OUT"), or two player-off events concatenated
+                        // ("Bob OUT Alice OUT") — also ends in OUT, and would import as a
+                        // one-sided sub with a corrupted name. That is threat T-97-01, a
+                        // malformed line becoming a silent half-event. Accept only when what
+                        // remains after stripping the suffix carries no residual marker.
                         if (names.matches(".*\\s+OUT$")) {
                             String playerOut = names.replaceAll("\\s+OUT$", "").trim();
-                            subEvents.add(new SubEvent(minute, null, playerOut));
-                            j++;
-                            continue;
+                            if (!playerOut.isEmpty() && !hasResidualSubMarker(playerOut)) {
+                                subEvents.add(new SubEvent(minute, null, playerOut));
+                                j++;
+                                continue;
+                            }
                         }
                         throw new IllegalArgumentException(
                                 "Substitution at " + timePart + " missing ' IN ': '" + names + "'");
@@ -334,5 +344,28 @@ public class CsvParser {
         } catch (NumberFormatException e) {
             throw new IllegalArgumentException(message);
         }
+    }
+
+    /**
+     * True when an OUT-only candidate name still carries a substitution marker, meaning the
+     * line was meant to name two players but broke the exact " IN " token (WR-01 / T-97-01).
+     *
+     * <p>Three residual shapes, in order: a standalone {@code OUT} (two player-off events
+     * concatenated onto one line), a standalone {@code IN} in any case (a case slip such as
+     * "Bob In Alice"), and an uppercase {@code IN} glued to a preceding letter ("BobIN Alice").
+     *
+     * <p>The glued check requires a multi-word candidate, so a single all-caps surname ending
+     * in IN (MARTIN, AUSTIN) is not rejected. An all-caps MULTI-word name remains a known
+     * false positive; it fails the import loudly rather than importing a corrupted name, which
+     * is the safer direction for an operator-supplied file.
+     */
+    private static boolean hasResidualSubMarker(String candidate) {
+        if (candidate.matches(".*\\bOUT\\b.*")) {
+            return true;
+        }
+        if (candidate.matches("(?i).*\\bIN\\b.*")) {
+            return true;
+        }
+        return candidate.contains(" ") && candidate.matches(".*[A-Za-z]IN\\b.*");
     }
 }

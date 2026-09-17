@@ -4,18 +4,18 @@ milestone: v5.1
 milestone_name: Positions, Import Fixes & Mobile Polish
 current_phase: 97
 current_phase_name: CSV Import — OUT-only Substitution
-status: planning
-stopped_at: Phase 97 planned (2 plans, both wave 1, zero files_modified overlap); plan-checker returned VERIFICATION PASSED with no blockers or warnings; ready to execute. IMPT-14 covered by both plans, decision coverage 11/11, post-planning gap analysis 12/12. Phase 97's ROADMAP checkbox is correctly still [ ] - planned is not complete. Next command is /gsd-execute-phase 97. Phases 98 and 99 remain undiscussed (no CONTEXT.md for either), so each still starts at /gsd-discuss-phase.
-last_updated: "2026-09-17T04:24:17.705Z"
+status: executing
+stopped_at: Completed 97-01-PLAN.md (Task 2 + SUMMARY); Phase 97 has plan 97-02 remaining. UC-3/UC-4/D-97-04 real-browser check deferred to end-of-phase UAT per developer decision (WINDOWS.md entry recorded). Phase 97 ROADMAP checkbox intentionally still unchecked.
+last_updated: "2026-09-17T14:13:52.309Z"
 last_activity: 2026-09-17
-last_activity_desc: "Phase 97 planned (97-01, 97-02); pattern map written (97-PATTERNS.md); plan-checker passed with zero issues. All 7 resolved-explicit UI-SPEC considerations (UC-1..UC-7) lifted into must_haves and none of the 9 dismissed ones; the single unclassified edge-probe row surfaced as a flagged assumption rather than auto-resolved with a backstop; 5 prohibitions authored descriptor-less so each disposes flagged-unverified. No research pass - workflow.research is false for this project. UC-3/UC-4 still carry their real-browser verification requirement into execution"
-state_head: c49745ae5cc912d3b261553b4c26da8deda5c5c7
+last_activity_desc: Phase 97 execution started
+state_head: 0ac2ecf5a07974f13bd272f8556e96e7986affd4
 progress:
   total_phases: 4
-  completed_phases: 1
+  completed_phases: 5
   total_plans: 4
-  completed_plans: 2
-  percent: 25
+  completed_plans: 3
+  percent: 75
 ---
 
 # Project State: Futbold
@@ -25,16 +25,16 @@ progress:
 See: .planning/PROJECT.md (updated 2026-09-15 at v5.1 milestone start)
 
 **Core value:** A manager can run their entire team — roster to results — in one place, with stats flowing in automatically from SubTime CSV exports and available to players without extra work.
-**Current focus:** v5.1 — Phase 96 shipped (vocabulary + import translation, UAT 4/4, threats_open 0). Phase 97 (CSV OUT-only substitution) is discussed, UI-contract-approved **and** planned — `97-CONTEXT.md`, `97-UI-SPEC.md`, `97-01-PLAN.md` and `97-02-PLAN.md` are all committed, so the next step is `/gsd-execute-phase 97`. Phases 98 and 99 are still undiscussed; each starts at `/gsd-discuss-phase`.
+**Current focus:** Phase 97 — CSV Import — OUT-only Substitution
 
 ---
 
 ## Current Position
 
-Phase: 97 (CSV Import — OUT-only Substitution) — READY TO EXECUTE
-Plan: Not started
-Status: Planned — 2 plans, both wave 1 and autonomous (97-01 parser + 9v9 fixture + timeline; 97-02 edit grid), zero `files_modified` overlap so both run in parallel. Plan-checker passed with no blockers or warnings. Next is `/gsd-execute-phase 97`
-Last activity: 2026-09-17 — Phase 97 planned; pattern map written (97-PATTERNS.md), 2 plans created and verified; IMPT-14 covered, decision coverage 11/11, post-planning gap analysis 12/12
+Phase: 97 (CSV Import — OUT-only Substitution) — EXECUTING
+Plan: 2 of 2
+Status: Ready to execute
+Last activity: 2026-09-17 — Phase 97 execution started
 
 ## v5.1 Roadmap Structure
 
@@ -193,9 +193,9 @@ promoted from PROJECT.md, and one Phase 80 residual. Same posture as v4.1 and v4
 
 ## Session Continuity
 
-Last session: 2026-09-17T04:01:00.252Z
-Stopped at: Phase 97 UI-SPEC approved
-Resume file: .planning/phases/97-csv-import-out-only-substitution/97-UI-SPEC.md
+Last session: 2026-09-17T14:13:52.285Z
+Stopped at: Completed 97-01-PLAN.md (Task 2 + SUMMARY); Phase 97 has plan 97-02 remaining. UC-3/UC-4/D-97-04 real-browser check deferred to end-of-phase UAT per developer decision (WINDOWS.md entry recorded). Phase 97 ROADMAP checkbox intentionally still unchecked.
+Resume file: None
 
 ## Operator Next Steps
 
@@ -293,6 +293,7 @@ Resume file: .planning/phases/97-csv-import-out-only-substitution/97-UI-SPEC.md
 | Phase 95 P03 | 25min | 3 tasks | 0 files |
 | Phase 96 P01 | 9min | 2 tasks | 9 files |
 | Phase 96 P02 | ~28min | 3 tasks | 4 files |
+| Phase 97 P01 | ~65min (Task 2 active ~25min) | 2 tasks | 6 files |
 
 ## Decisions
 
@@ -389,6 +390,7 @@ Resume file: .planning/phases/97-csv-import-out-only-substitution/97-UI-SPEC.md
 - [Phase 96]: Phase 96 Plan 01: D-96-01 through D-96-08 implemented exactly as locked - 16-code vocabulary (LCM/RCM flank CAM), POSITION_CODE_TRANSLATION two-entry map at the matchNames DTO-build loop, CsvParser.java and the write site untouched
 - [Phase 96]: Phase 96 Plan 01: gsd-tools check tdd-red-evidence is Node-TAP-specific and cannot classify Maven Surefire output; Task 2's RED phase was verified manually against the full mvn test log instead (3/5 tests failed on real assertion mismatches, documented in the SUMMARY's TDD Gate Compliance section)
 - [Phase 96]: Phase 96 Plan 02 Task 2 checkpoint: developer selected Option A ("Refresh, and add a requirement line") for the test-game.csv fixture refresh 96-CONTEXT.md's D-96-09 SCOPE NOTE left open - TEST-21 added to REQUIREMENTS.md mapped to Phase 96 and marked Complete alongside IMPT-13.
+- [Phase 97]: [Phase 97]: 97-01 Task 2: pinned both sides of the D-97-07 grammar boundary in CsvParserTest.java (repointed missingInSeparatorThrowsIllegalArgument, added outOnlySubstitutionParsesWithNullPlayerIn and inOnlySubstitutionStillThrowsIllegalArgument); full backend/frontend gates green including all seven Testcontainers ITs; developer-resolved tracer checkpoint deferred UC-3/UC-4/D-97-04 real-browser proof to end-of-phase UAT (logged in WINDOWS.md)
 
 ## Deferred Items — Acknowledged at Milestone Close
 

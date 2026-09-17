@@ -1,10 +1,10 @@
 ---
 schema_version: 1
-open_count: 1
+open_count: 2
 waived_count: 0
 fixed_count: 0
-total_count: 1
-last_updated: 2026-09-02T23:52:53.490Z
+total_count: 2
+last_updated: 2026-09-17T14:12:25.338Z
 ---
 
 # Broken Windows Ledger
@@ -16,6 +16,7 @@ last_updated: 2026-09-02T23:52:53.490Z
 | id | phase | kind | file | line | description | status | reason | recorded_at | resolved_at |
 |----|-------|------|------|------|-------------|--------|--------|-------------|-------------|
 | 1 | 89 | deviation | CLAUDE.md |  | Task 1's verify gate 'grep -c "Do not trust" CLAUDE.md' == 0 is overly broad: it false-positives against an unrelated pre-existing sentence at line ~188 ('Do not trust that message') in the Phase Completion section, unrelated to the D-08 self-discipline paragraph the gate was meant to check. Semantic intent verified independently instead (zero occurrences of the literal D-08 paragraph text). | open |  | 2026-09-02T23:52:53.490Z |  |
+| 2 | 97 | unrun-verify | frontend/src/features/match/MatchEventTimeline.tsx |  | UC-3/UC-4/D-97-04 real-browser human-check for OUT-only substitution rendering (wrap behavior, guest-name styling, full-prominence/no-dimming) deferred to end-of-phase UAT per developer decision at 97-01's tracer feedback gate | open |  | 2026-09-17T14:12:25.338Z |  |
 
 ````json
 [
@@ -30,6 +31,19 @@ last_updated: 2026-09-02T23:52:53.490Z
     "reason": "",
     "recorded_at": "2026-09-02T23:52:53.490Z",
     "resolved_at": null
+  },
+  {
+    "id": 2,
+    "kind": "unrun-verify",
+    "phase": "97",
+    "file": "frontend/src/features/match/MatchEventTimeline.tsx",
+    "line": null,
+    "description": "UC-3/UC-4/D-97-04 real-browser human-check for OUT-only substitution rendering (wrap behavior, guest-name styling, full-prominence/no-dimming) deferred to end-of-phase UAT per developer decision at 97-01's tracer feedback gate",
+    "status": "open",
+    "reason": "",
+    "recorded_at": "2026-09-17T14:12:25.338Z",
+    "resolved_at": null,
+    "milestone": "v5.1"
   }
 ]
 ````

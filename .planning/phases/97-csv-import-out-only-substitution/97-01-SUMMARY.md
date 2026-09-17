@@ -184,3 +184,15 @@ None - no external service configuration required.
 ---
 *Phase: 97-csv-import-out-only-substitution*
 *Completed: 2026-09-17*
+
+## Self-Check: PASSED
+
+- FOUND: backend/src/main/java/com/futbold/csvimport/CsvParser.java
+- FOUND: backend/src/test/resources/csvimport/test-game-9v9.csv
+- FOUND: backend/src/test/java/com/futbold/csvimport/CsvImportServiceTest.java
+- FOUND: backend/src/test/java/com/futbold/csvimport/CsvParserTest.java
+- FOUND: frontend/src/features/match/MatchEventTimeline.tsx
+- FOUND: frontend/src/features/match/MatchEventTimeline.test.tsx
+- FOUND commit 0f5aaad1 (Task 1) in `git log --oneline --all`
+- FOUND commit 0ac2ecf5 (Task 2) in `git log --oneline --all`
+- Re-ran acceptance criteria: `CsvParserTest` 23/23 pass, `mvn -B test` 72/72 pass, `mvn -B verify` all 7 Testcontainers ITs pass, frontend lint/test(441)/build all green, `test-game.csv` shows zero diff.

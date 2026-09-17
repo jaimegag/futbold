@@ -163,6 +163,27 @@ describe('MatchEventTable', () => {
       expect(within(cardsContainer).queryByText('Assist:')).toBeNull();
     });
 
+    it('a SUBSTITUTION card renders the "None" placeholder on the On: control when no incoming player is selected (D-97-06)', async () => {
+      renderTable([
+        makeEvent({
+          id: 1,
+          eventType: 'SUBSTITUTION',
+          minute: 53,
+          playerId: null,
+          playerName: null,
+          guestPlayerName: null,
+          playerOutId: 2,
+          playerOutName: 'Diego Fernandez',
+        }),
+      ]);
+
+      const cardsContainer = await screen.findByTestId('event-cards');
+      await waitFor(() => {
+        expect(within(cardsContainer).getByText('On:')).toBeTruthy();
+      });
+      expect(within(cardsContainer).getByText('None')).toBeTruthy();
+    });
+
     it('a YELLOW_CARD card exposes neither the own-goal, assist, nor Off field', async () => {
       renderTable([makeEvent({ id: 1, eventType: 'YELLOW_CARD', minute: 60 })]);
 

@@ -199,6 +199,7 @@ function EventPlayerField({
             onChange={v => onChange({ playerId: v })}
             squadPlayers={squadPlayers}
             allPlayers={allPlayers}
+            placeholder="None"
             fullWidth={fullWidth}
           />
         )}

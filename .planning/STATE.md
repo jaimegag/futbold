@@ -5,17 +5,17 @@ milestone_name: Positions, Import Fixes & Mobile Polish
 current_phase: 97
 current_phase_name: CSV Import — OUT-only Substitution
 status: verifying
-stopped_at: Completed 97-02-PLAN.md (both tasks + SUMMARY); Phase 97 fully executed (97-01 + 97-02 both complete). IMPT-14 marked Complete. UC-3/UC-4/D-97-04 real-browser check still deferred to end-of-phase UAT (WINDOWS.md entry recorded). Phase 97 ROADMAP checkbox intentionally still unchecked pending /gsd-verify-work.
+stopped_at: Phase 97 executed, verified and code-reviewed - NOT complete. 97-VERIFICATION.md returned human_needed with zero gaps (13/13 code-verifiable truths confirmed by re-run tests). 97-REVIEW.md returned issues_found (0 critical, 1 warning, 2 info) and NONE of those findings has been fixed - WR-01 reports the OUT-only suffix fork can silently accept a mistyped two-player line as a one-sided sub, which is the phase's own threat T-97-01. Three real-browser checks (UC-3, UC-4, D-97-04) are persisted in 97-UAT.md. Phase 97's ROADMAP checkbox is correctly still unchecked. The next command is /gsd-verify-work 97 - NOT plan-phase and NOT discuss-phase.
 last_updated: "2026-09-17T14:22:54.311Z"
 last_activity: 2026-09-17
-last_activity_desc: Phase 97 execution started
+last_activity_desc: "Phase 97 executed (97-01 + 97-02), verified and code-reviewed. Verification returned human_needed with ZERO gaps - 13/13 truths admitting automated or code-level proof were confirmed by re-run tests. Three real-browser layout checks (UC-3 lone-name wrap, UC-4 guest-name wrap, D-97-04 full prominence) were deferred by explicit developer decision at 97-01's tracer feedback gate and are persisted in 97-UAT.md. Code review: 0 critical, 1 warning, 2 info - all OPEN and unfixed."
 state_head: 36a9dcba4154554a9f1b1eac60f7390de175c680
 progress:
   total_phases: 4
-  completed_phases: 5
+  completed_phases: 1
   total_plans: 4
   completed_plans: 4
-  percent: 100
+  percent: 25
 ---
 
 # Project State: Futbold
@@ -31,10 +31,10 @@ See: .planning/PROJECT.md (updated 2026-09-15 at v5.1 milestone start)
 
 ## Current Position
 
-Phase: 97 (CSV Import — OUT-only Substitution) — EXECUTING
-Plan: 2 of 2
-Status: Phase complete — ready for verification
-Last activity: 2026-09-17 — Phase 97 execution started
+Phase: 97 (CSV Import — OUT-only Substitution) — AWAITING UAT
+Plan: 2 of 2 (both executed, verified, code-reviewed)
+Status: Verification returned `human_needed` — zero gaps, 13/13 code-verifiable truths confirmed with re-run test evidence. Three real-browser checks are persisted in `97-UAT.md` and are the only thing standing between this phase and completion. Next command is `/gsd-verify-work 97` — NOT plan-phase, NOT discuss-phase. The ROADMAP checkbox flips only after those three pass.
+Last activity: 2026-09-17 — Phase 97 executed, verified (human_needed, 0 gaps), code-reviewed (1 warning WR-01, 2 info, all open)
 
 ## v5.1 Roadmap Structure
 
@@ -194,8 +194,8 @@ promoted from PROJECT.md, and one Phase 80 residual. Same posture as v4.1 and v4
 ## Session Continuity
 
 Last session: 2026-09-17T14:22:54.285Z
-Stopped at: Completed 97-02-PLAN.md (both tasks + SUMMARY); Phase 97 fully executed (97-01 + 97-02 both complete). IMPT-14 marked Complete. UC-3/UC-4/D-97-04 real-browser check still deferred to end-of-phase UAT (WINDOWS.md entry recorded). Phase 97 ROADMAP checkbox intentionally still unchecked pending /gsd-verify-work.
-Resume file: None
+Stopped at: Phase 97 executed, verified and code-reviewed - NOT complete. Verification returned human_needed (zero gaps); code review returned issues_found (0 critical, 1 warning, 2 info), all findings still open. Three real-browser checks persisted in 97-UAT.md. Next command is /gsd-verify-work 97.
+Resume file: .planning/phases/97-csv-import-out-only-substitution/97-UAT.md
 
 ## Operator Next Steps
 

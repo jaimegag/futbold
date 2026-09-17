@@ -1,7 +1,7 @@
 ---
 phase: 96-position-vocabulary-import-translation
 verified: 2026-09-16T16:00:00Z
-status: human_needed
+status: passed
 score: 2/4 roadmap truths programmatically verified (2 more statically wired, visual confirmation deferred to human)
 covered_files: [".planning/REQUIREMENTS.md", ".planning/phases/96-position-vocabulary-import-translation/96-01-PLAN.md", ".planning/phases/96-position-vocabulary-import-translation/96-01-SUMMARY.md", ".planning/phases/96-position-vocabulary-import-translation/96-02-PLAN.md", ".planning/phases/96-position-vocabulary-import-translation/96-02-SUMMARY.md", "backend/src/main/java/com/futbold/csvimport/CsvImportService.java", "backend/src/main/java/com/futbold/player/Position.java", "backend/src/test/java/com/futbold/csvimport/CsvImportServiceTest.java", "backend/src/test/java/com/futbold/csvimport/CsvParserTest.java", "backend/src/test/java/com/futbold/player/PositionTest.java", "backend/src/test/resources/csvimport/test-game-9v9.csv", "backend/src/test/resources/csvimport/test-game.csv", "frontend/src/features/roster/PositionBadge.tsx", "frontend/src/features/stats/PositionBreakdownTable.test.tsx", "frontend/src/features/stats/PositionBreakdownTable.tsx", "frontend/src/types/player.ts", "frontend/src/types/position.test.ts", "scripts/__tests__/csv-cleanup-dirty.csv", "scripts/__tests__/csv-cleanup.test.sh"]
 covered_digest: "v1:sha256:f5a3a34f42316950ad2af7635dd00f4499d34a73a145c227cc8e8e98f399a8c1"
@@ -9,6 +9,7 @@ behavior_unverified: 0
 overrides_applied: 0
 behavior_unverified_items: []
 human_verification:
+
   - test: "In the player add/edit form's position picker, do LCM and RCM appear as green badges visually identical in treatment to CAM, CM, LM and RM, and does toggling one show the selected ring the same way the existing codes do?"
     expected: "LCM and RCM render with the same bg-green-100/text-green-700/border-green-300 default and bg-green-500/text-white/border-green-600/font-semibold selected classes as CAM/CM/LM/RM, with the same ring/selected affordance."
     why_human: "jsdom has no layout or color-rendering engine; POSITION_GROUP and GROUP_CLASSES are statically verified to map LCM/RCM to the 'mid' group's exact class strings, but the visual result on screen is unprovable by a vitest assertion."

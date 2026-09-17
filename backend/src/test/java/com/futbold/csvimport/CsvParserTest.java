@@ -235,9 +235,27 @@ class CsvParserTest {
 
     @Test
     void missingInSeparatorThrowsIllegalArgument() {
-        // A hand-edited Subs line lacking the " IN " separator — today this throws a raw
-        // ArrayIndexOutOfBoundsException (not an IllegalArgumentException), so this test is
-        // genuinely RED pre-fix on the type assertion itself.
+        // D-97-07/D-97-10: a Subs line with neither the " IN " separator nor a trailing
+        // " OUT" suffix is the one shape still rejected — it names no incoming player and no
+        // outgoing player, so it fails loudly rather than importing as a partial record.
+        List<String> lines = List.of(
+                "Some Header",
+                "HEX,Time: 2026-01-24 09:39 ,Score: 1:0",
+                "Name,  Play Time (mins), GK, Bench",
+                "",
+                "Subs",
+                "8:42,  Sub: Bob");
+        IllegalArgumentException ex = assertThrows(
+                IllegalArgumentException.class, () -> CsvParser.parse(lines));
+        String message = ex.getMessage().toLowerCase();
+        assertTrue(message.contains("missing ' in '"),
+                "message should mention the missing ' IN ' separator, was: " + ex.getMessage());
+    }
+
+    @Test
+    void outOnlySubstitutionParsesWithNullPlayerIn() {
+        // D-97-07/D-97-09: a Subs line naming only an outgoing player (no " IN " separator,
+        // trailing " OUT" suffix) now parses as a player-off event with a null incoming player.
         List<String> lines = List.of(
                 "Some Header",
                 "HEX,Time: 2026-01-24 09:39 ,Score: 1:0",
@@ -245,11 +263,26 @@ class CsvParserTest {
                 "",
                 "Subs",
                 "8:42,  Sub: Bob OUT");
-        IllegalArgumentException ex = assertThrows(
-                IllegalArgumentException.class, () -> CsvParser.parse(lines));
-        String message = ex.getMessage().toLowerCase();
-        assertTrue(message.contains("missing ' in '"),
-                "message should mention the missing ' IN ' separator, was: " + ex.getMessage());
+        CsvParser.CsvParseResult parsed = CsvParser.parse(lines);
+        assertEquals(1, parsed.subEvents().size());
+        CsvParser.SubEvent event = parsed.subEvents().get(0);
+        assertEquals(8, event.minute());
+        assertNull(event.playerIn());
+        assertEquals("Bob", event.playerOut());
+    }
+
+    @Test
+    void inOnlySubstitutionStillThrowsIllegalArgument() {
+        // D-97-08: the mirror-image IN-only shape (a player coming on, with no outgoing
+        // player named) stays out of scope and must still fail loudly, not import silently.
+        List<String> lines = List.of(
+                "Some Header",
+                "HEX,Time: 2026-01-24 09:39 ,Score: 1:0",
+                "Name,  Play Time (mins), GK, Bench",
+                "",
+                "Subs",
+                "8:42,  Sub: Bob IN");
+        assertThrows(IllegalArgumentException.class, () -> CsvParser.parse(lines));
     }
 
     @Test

@@ -5,10 +5,10 @@ milestone_name: Positions, Import Fixes & Mobile Polish
 current_phase: 97
 current_phase_name: CSV Import — OUT-only Substitution
 status: verifying
-stopped_at: Phase 97 executed, verified and code-reviewed - NOT complete. 97-VERIFICATION.md returned human_needed with zero gaps (13/13 code-verifiable truths confirmed by re-run tests). 97-REVIEW.md returned issues_found (0 critical, 1 warning, 2 info) and NONE of those findings has been fixed - WR-01 reports the OUT-only suffix fork can silently accept a mistyped two-player line as a one-sided sub, which is the phase's own threat T-97-01. Three real-browser checks (UC-3, UC-4, D-97-04) are persisted in 97-UAT.md. Phase 97's ROADMAP checkbox is correctly still unchecked. The next command is /gsd-verify-work 97 - NOT plan-phase and NOT discuss-phase.
+stopped_at: Phase 97 executed, verified, code-reviewed, and WR-01 closed - still NOT complete. 97-VERIFICATION.md returned human_needed with zero gaps (13/13 code-verifiable truths). WR-01 (the OUT-only suffix fork silently accepting a mistyped two-player line - threat T-97-01) was FIXED in a9298e35 with three RED-proven CsvParserTest cases; the review's own suggested fix was rejected after being empirically shown to catch only 1 of the 3 shapes it named. IN-01 and IN-02 remain open by choice, so 97-REVIEW.md correctly still reads issues_found. CAVEAT - 97-VERIFICATION.md is a point-in-time record and its CsvParser.java line cites (234-246) are now stale because the fix shifted them; the parser behavior it verified is unchanged apart from rejecting the three malformed shapes. Three real-browser checks (UC-3, UC-4, D-97-04) are persisted in 97-UAT.md. Phase 97's ROADMAP checkbox is correctly still unchecked. The next command is /gsd-verify-work 97 - NOT plan-phase and NOT discuss-phase.
 last_updated: "2026-09-17T14:22:54.311Z"
 last_activity: 2026-09-17
-last_activity_desc: "Phase 97 executed (97-01 + 97-02), verified and code-reviewed. Verification returned human_needed with ZERO gaps - 13/13 truths admitting automated or code-level proof were confirmed by re-run tests. Three real-browser layout checks (UC-3 lone-name wrap, UC-4 guest-name wrap, D-97-04 full prominence) were deferred by explicit developer decision at 97-01's tracer feedback gate and are persisted in 97-UAT.md. Code review: 0 critical, 1 warning, 2 info - all OPEN and unfixed."
+last_activity_desc: "Phase 97 executed (97-01 + 97-02), verified and code-reviewed. Verification returned human_needed with ZERO gaps - 13/13 truths admitting automated or code-level proof were confirmed by re-run tests. Three real-browser layout checks (UC-3 lone-name wrap, UC-4 guest-name wrap, D-97-04 full prominence) were deferred by explicit developer decision at 97-01's tracer feedback gate and are persisted in 97-UAT.md. Code review: 0 critical, 1 warning, 2 info. The warning (WR-01) was FIXED in a9298e35 - the OUT-only fork now rejects a residual IN/OUT marker, closing threat T-97-01. The review's own suggested fix was NOT used: it was empirically proven to catch only 1 of the 3 shapes it named, missing both shapes it instructed us to test. IN-01 and IN-02 left open deliberately."
 state_head: 36a9dcba4154554a9f1b1eac60f7390de175c680
 progress:
   total_phases: 4
@@ -34,7 +34,7 @@ See: .planning/PROJECT.md (updated 2026-09-15 at v5.1 milestone start)
 Phase: 97 (CSV Import — OUT-only Substitution) — AWAITING UAT
 Plan: 2 of 2 (both executed, verified, code-reviewed)
 Status: Verification returned `human_needed` — zero gaps, 13/13 code-verifiable truths confirmed with re-run test evidence. Three real-browser checks are persisted in `97-UAT.md` and are the only thing standing between this phase and completion. Next command is `/gsd-verify-work 97` — NOT plan-phase, NOT discuss-phase. The ROADMAP checkbox flips only after those three pass.
-Last activity: 2026-09-17 — Phase 97 executed, verified (human_needed, 0 gaps), code-reviewed (1 warning WR-01, 2 info, all open)
+Last activity: 2026-09-17 — Phase 97 executed, verified (human_needed, 0 gaps), code-reviewed, and WR-01 fixed in `a9298e35` (parser now rejects malformed Subs lines that only look OUT-only; IN-01/IN-02 left open)
 
 ## v5.1 Roadmap Structure
 
@@ -194,7 +194,7 @@ promoted from PROJECT.md, and one Phase 80 residual. Same posture as v4.1 and v4
 ## Session Continuity
 
 Last session: 2026-09-17T14:22:54.285Z
-Stopped at: Phase 97 executed, verified and code-reviewed - NOT complete. Verification returned human_needed (zero gaps); code review returned issues_found (0 critical, 1 warning, 2 info), all findings still open. Three real-browser checks persisted in 97-UAT.md. Next command is /gsd-verify-work 97.
+Stopped at: Phase 97 executed, verified, code-reviewed, and WR-01 closed - still NOT complete. Verification returned human_needed (zero gaps). WR-01 fixed in a9298e35 (three RED-proven tests; the review's own suggested fix was rejected as incorrect). IN-01/IN-02 deliberately open. Three real-browser checks persisted in 97-UAT.md. Next command is /gsd-verify-work 97.
 Resume file: .planning/phases/97-csv-import-out-only-substitution/97-UAT.md
 
 ## Operator Next Steps

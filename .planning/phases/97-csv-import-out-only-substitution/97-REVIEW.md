@@ -115,6 +115,41 @@ Add a `CsvParserTest` case for at least the double-`OUT` shape (`"Sub: Bruno OUT
 and the missing-space-before-IN shape (`"Sub: BrunoIN Marcus OUT"`), asserting both still throw
 `IllegalArgumentException` rather than importing a corrupted name.
 
+**Resolution (2026-09-17) — FIXED in `a9298e35`.** The finding is valid and was reproduced
+against the real parser before any change: all three cited shapes were accepted silently.
+
+**The suggested fix above was NOT applied — it is incorrect.** Evaluated against its own three
+example shapes, it rejects only one:
+
+| Shape | Suggested fix | Correct verdict |
+|---|---|---|
+| `BrunoIN Marcus OUT` | **accepted** (bug) | throw |
+| `Bruno In Marcus OUT` | throws ✓ | throw |
+| `Bruno OUT Caleb OUT` | **accepted** (bug) | throw |
+
+`\bIN\b` requires a word boundary before `I`, which `BrunoIN` does not have (the `IN` is glued
+to a word character); and after stripping the trailing `OUT`, `Bruno OUT Caleb` no longer *ends*
+in `OUT`, so `candidate.matches(".*\\s+OUT$")` never fires. Both shapes the fix explicitly tells
+us to write tests for would have failed against it.
+
+What shipped instead is a `hasResidualSubMarker` helper rejecting a candidate that retains a
+standalone `OUT`, a standalone `IN` in any case, or an uppercase `IN` glued to a preceding
+letter — the glued check gated on a multi-word candidate so a single all-caps surname
+(`MARTIN`, `AUSTIN`) is unaffected. Known, documented tradeoff: an all-caps *multi-word* name
+(`MARTIN Smith`) is rejected. That fails the import loudly rather than importing a corrupted
+name, which is the safer direction for an operator-supplied file.
+
+Evidence: three new `CsvParserTest` cases were added FIRST and run against the unfixed parser,
+where all three reported `Expected java.lang.IllegalArgumentException to be thrown, but nothing
+was thrown` — i.e. the corrupted line was accepted, reproducing the bug. After the fix:
+`CsvParserTest` 26/26, backend unit 75/75, `mvn -B verify` 75 unit + 90 IT across all seven
+Testcontainers ITs, frontend lint/443 tests/build all green. Legitimate names were separately
+checked for regression (`Van Dijk`, `Martin Smith`, `Robin`, `Quinn`, `Collins`, `De Bruyne`,
+`Caspian` all still parse).
+
+> Note: this report's `status:` frontmatter deliberately remains `issues_found` — IN-01 and
+> IN-02 below are still open. It is accurate, not stale.
+
 ## Info
 
 ### IN-01: `SubEvent.playerIn` gained a legitimate null case with no doc update

@@ -2,20 +2,20 @@
 gsd_state_version: "1.0"
 milestone: v5.1
 milestone_name: Positions, Import Fixes & Mobile Polish
-current_phase: 96
-current_phase_name: Position Vocabulary & Import Translation
-status: executing
-stopped_at: Phase 96 executed (2/2 plans), code-reviewed and goal-verified. Verification returned human_needed with ZERO gaps - all 4 ROADMAP criteria are verified or statically proven in source, but 2 depend on rendering jsdom cannot observe. The 4 deferred human-check questions are persisted in 96-UAT.md. Phase 96 is NOT complete and its ROADMAP checkbox is correctly still [ ]. Next - /gsd-verify-work 96, then /gsd-secure-phase 96 (no 96-SECURITY.md exists yet and a secure-phase hook is active at verify:post)
-last_updated: "2026-09-16T15:47:16Z"
+current_phase: 97
+current_phase_name: CSV Import — OUT-only Substitution
+status: planning
+stopped_at: Phase 96 COMPLETE - executed, code-reviewed, goal-verified, UAT 4/4, security verified (threats_open 0). Phase 97 is NOT yet discussed - neither 97-CONTEXT.md nor a .planning/phases/97-* directory exists - so the next command is /gsd-discuss-phase 97, NEVER /gsd-plan-phase. Phase 97's ROADMAP UI hint is yes, so /gsd-ui-phase 97 sits between discuss and plan. Phase 99 (vocabulary reorder) was added to v5.1 from Phase 96 UAT and is likewise undiscussed.
+last_updated: "2026-09-17T00:55:00.000Z"
 last_activity: 2026-09-16
-last_activity_desc: Phase 96 goal-verified (human_needed, 0 gaps); 96-UAT.md written with 4 jsdom-unobservable colour/layout checks; two PII leaks closed - 275f062a (in-phase, stale real name in a test comment) and 88403bc6 (pre-existing since Phase 43, five real names in csv-cleanup-dirty.csv, fixed as an approved scope extension)
-state_head: 88403bc6e17005457f916ab67f94aed3be29d79a
+last_activity_desc: Phase 96 complete - 4/4 UAT passed, security verified, two PII leaks closed (275f062a in-phase, 88403bc6 pre-existing since Phase 43); operator's vocabulary-reorder request promoted to new Phase 99
+state_head: eb24ac32437b5a1f14e46cce09565e7da67062ea
 progress:
-  total_phases: 3
-  completed_phases: 0
+  total_phases: 4
+  completed_phases: 1
   total_plans: 2
   completed_plans: 2
-  percent: 0
+  percent: 25
 ---
 
 # Project State: Futbold
@@ -25,30 +25,33 @@ progress:
 See: .planning/PROJECT.md (updated 2026-09-15 at v5.1 milestone start)
 
 **Core value:** A manager can run their entire team — roster to results — in one place, with stats flowing in automatically from SubTime CSV exports and available to players without extra work.
-**Current focus:** Phase 96 — Position Vocabulary & Import Translation
+**Current focus:** v5.1 — Phase 96 shipped (vocabulary + import translation, UAT 4/4, threats_open 0). Phase 97 (CSV OUT-only substitution) and Phase 99 (vocabulary reorder, added from Phase 96 UAT) are both undiscussed; each starts at `/gsd-discuss-phase`, not `/gsd-plan-phase`.
 
 ---
 
 ## Current Position
 
-Phase: 96 (Position Vocabulary & Import Translation) — READY FOR END-OF-PHASE UAT
-Plan: 2 of 2 (both complete)
-Status: Plan 01 and Plan 02 both executed; Phase 96 NOT yet marked complete in ROADMAP.md — 4 deferred human-check questions from Plan 01 (position picker badges, 360px picker reflow, pitch-diagram dot placement, matrix column order) still need end-of-phase UAT before the phase can close
-Last activity: 2026-09-16 — Phase 96 Plan 02 executed - anonymized SubTime CSV fixtures (9v9 + refreshed 7v7), IMPT-13 and TEST-21 marked Complete
+Phase: 97 — CSV Import — OUT-only Substitution
+Plan: Not started
+Status: Ready to plan
+Last activity: 2026-09-16 — Phase 96 complete, transitioned to Phase 97
 
 ## v5.1 Roadmap Structure
 
-3 phases (96–98), continuing numbering from v5.0's Phase 95. `config.json` sets
-`granularity: "coarse"` (2–4 phases). No research pass ran for this milestone.
+4 phases (96–99), continuing numbering from v5.0's Phase 95. `config.json` sets
+`granularity: "coarse"` (2–4 phases). No research pass ran for this milestone. Phase 99 was added
+mid-milestone out of Phase 96's UAT, not at initial scoping — see REQUIREMENTS.md scope notes.
 
 | Phase | Requirements | Note |
 |-------|--------------|------|
 | 96 — Position Vocabulary & Import Translation | POS-07, IMPT-13 | `LCM`/`RCM` added as advanced midfielders beside CAM, across both vocabulary sources (`Position.java`, `types/player.ts`), both drift guards, `POSITION_GROUP`, `PITCH` coordinates, and `COLUMN_RANK`; SubTime `LF`/`RF` import rows translate to `LCM`/`RCM`, `LM`/`RM` unchanged. Likely Flyway **V16**, following the V14 `LW`/`RW` precedent. **Open decision, not yet resolved:** whether to backfill existing production `LF`/`RF` rows in `player_match_position_minutes` or translate only new imports going forward — settle in `/gsd-discuss-phase 96` (see REQUIREMENTS.md scope notes). |
 | 97 — CSV Import — OUT-only Substitution | IMPT-14 | Independent of Phase 96 — no shared vocabulary, coordinate, or file overlap. A `Sub:` line with only an outgoing player (e.g. `Archie OUT`) imports as a player-off event instead of failing with `missing ' IN '`; minutes already come from the CSV stats rows, so this is event-model + timeline rendering only, not minute accounting. |
 | 98 — Player Card & Mobile Polish | CARD-20, STAT-17, ROST-10 | Sequenced after Phase 96 — STAT-17 verifies the pitch diagram Phase 96 adds `LCM`/`RCM` dots to. CARD-20 closes `.planning/todos/pending/2026-09-14-tradingcard-tournament-filter-auth-divergence.md` (option 2, converge both auth modes on played-in tournaments). STAT-17 and ROST-10 are layout fixes requiring real-browser verification at 360px/390px — jsdom cannot observe layout. |
+| 99 — Position Vocabulary Reorder | POS-08 | Added mid-milestone from Phase 96's UAT, not at initial scoping. One pitch-faithful order — `GK, LB, LCB, CB, RCB, RB, CDM, LM, CM, RM, LCM, CAM, RCM, LW, RW, ST` — applied to BOTH `POSITIONS`/`Position.java` and `COLUMN_RANK`, which are separate maps today. Order verified against live `PITCH` coordinates (y descending, then x ascending, back line as one band), so it is derivable from geometry rather than preference. Also changes three surfaces Phase 96 asserts it did not touch: `PlayerTradingCard`'s `indexOf` sort, `PlayerStatsTable`'s chips, and player-view badge order via enum ordinal — all need real-browser checks. Amends or supersedes D-96-07. |
 
 Phase 97 has no ordering dependency on Phase 96 or 98; Phase 98 depends on Phase 96 for STAT-17
-only. Full detail (goals, success criteria): `.planning/ROADMAP.md` → Phase Details.
+only; Phase 99 depends on Phase 96 for the 16-code vocabulary it reorders. Full detail (goals,
+success criteria): `.planning/ROADMAP.md` → Phase Details.
 
 ## Milestone History — v4.4 (closed 2026-09-07)
 
@@ -191,7 +194,7 @@ promoted from PROJECT.md, and one Phase 80 residual. Same posture as v4.1 and v4
 ## Session Continuity
 
 Last session: 2026-09-16T15:00:54.921Z
-Stopped at: Phase 96 Plan 02 complete (277ce692, 3af5c057); IMPT-13 and TEST-21 marked Complete; Phase 96 ready for end-of-phase UAT (4 deferred human-check questions from Plan 01 outstanding), not yet phase-complete
+Stopped at: Phase 96 complete, ready to plan Phase 97
 Resume file: None
 
 ## Operator Next Steps

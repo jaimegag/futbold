@@ -2,14 +2,14 @@
 created: 2026-09-16T00:00:00.000Z
 title: "Reorder the canonical position vocabulary AND the stats matrix column order to pitch-faithful defense-to-offense, left-to-right"
 area: fullstack
-resolves_phase: null
+resolves_phase: 99
 do_at: >-
   Raised by the operator during Phase 96 UAT (tests 1 and 4) after seeing the picker and the stats
   matrix rendered for the first time. Deliberately NOT done inside Phase 96: it contradicts locked
   decision D-96-07 and changes surfaces Phase 96's own acceptance criteria assert are unmodified.
-  The operator has asked for this to be PROMOTED TO A REAL ROADMAP PHASE rather than executed as a
-  quick task — this todo is the holding record until that phase exists, at which point
-  resolves_phase should be set to it.
+  The operator asked for this to be PROMOTED TO A REAL ROADMAP PHASE rather than executed as a
+  quick task — it is now Phase 99 in v5.1, so this todo closes when that phase completes. Phase 99
+  is NOT yet discussed: start with /gsd-discuss-phase 99, and note its UI hint is yes.
 files:
   - frontend/src/types/player.ts
   - frontend/src/types/position.test.ts

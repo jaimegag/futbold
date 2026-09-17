@@ -10,6 +10,7 @@ Milestone v5.1 Positions, Import Fixes & Mobile Polish. Each maps to exactly one
 ### Positions
 
 - [x] **POS-07**: Manager can select `LCM` and `RCM` as preferred positions; both render as midfield (green) badges and sit beside CAM, as advanced midfielders, in the pitch diagram and the matrix's static defense→offense column order
+- [ ] **POS-08**: Positions read in one pitch-faithful order — `GK, LB, LCB, CB, RCB, RB, CDM, LM, CM, RM, LCM, CAM, RCM, LW, RW, ST` — in the player form's picker, the stats matrix columns, the trading card, the match stats table and the player-view badges, with both vocabulary drift guards still byte-identical to each other
 
 ### Import
 
@@ -55,11 +56,12 @@ None deferred from this scoping.
 | STAT-17 | Phase 98 | Pending |
 | ROST-10 | Phase 98 | Pending |
 | TEST-21 | Phase 96 | Complete |
+| POS-08 | Phase 99 | Pending |
 
 **Coverage:**
 
-- v5.1 requirements: 7 total
-- Mapped to phases: 7/7
+- v5.1 requirements: 8 total
+- Mapped to phases: 8/8
 - Unmapped: 0
 
 **Scope notes:**
@@ -70,6 +72,7 @@ None deferred from this scoping.
 - **CARD-20 closes** `.planning/todos/pending/2026-09-14-tradingcard-tournament-filter-auth-divergence.md` (option 2, converge on player-scoped).
 - **STAT-17 and ROST-10 are layout fixes** — jsdom cannot observe layout, so each needs a real-browser check (CLAUDE.md UI Components rules).
 - **TEST-21 was added mid-phase**, not at initial v5.1 scoping. `96-CONTEXT.md`'s D-96-09 locked the `test-game.csv` refresh as accepted work but carried an explicit SCOPE NOTE asking the planner to confirm whether it wanted its own requirement line. `96-02-PLAN.md`'s Task 2 checkpoint put that question to the developer, who selected Option A ("Refresh, and add a requirement line") — this row is that requirement, added by plan 96-02 rather than by the original requirements-definition pass. The ROADMAP Phase 96 entry predates TEST-21 and still lists only POS-07/IMPT-13; it is not amended here since the phase's ROADMAP wording is a historical planning artifact, not a live requirement source.
+- **POS-08 and Phase 99 were both added mid-milestone**, not at initial v5.1 scoping. The operator raised the reorder during Phase 96's UAT (tests 1 and 4) on seeing the picker and matrix rendered for the first time — both tests PASSED, so this is a change of mind about ordering, not a defect. It was deliberately kept out of Phase 96: it contradicts locked decision D-96-07, and reordering `POSITIONS` changes `PlayerTradingCard`'s `indexOf` sort, `PlayerStatsTable`'s chips and the player-view badge order via enum ordinal — three surfaces `96-01-PLAN.md`'s own acceptance criteria assert are unmodified. The requested order was verified against the live `PITCH` coordinates rather than accepted on preference: sorting by y descending then x ascending reproduces it exactly, with the back line treated as a single band. Tracked by `.planning/todos/pending/2026-09-16-position-vocabulary-canonical-order-reorder.md` (`resolves_phase: 99`).
 
 ---
 *Requirements defined: 2026-09-15*

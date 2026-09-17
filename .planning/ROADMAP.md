@@ -64,12 +64,14 @@ Milestone audit (passed, 9/9 requirements): `.planning/milestones/v5.0-MILESTONE
 **Milestone Goal:** Fit the position vocabulary and CSV import to the team's 9v9 reality, and clear
 a handful of player- and manager-facing rough edges.
 
-- [ ] **Phase 96: Position Vocabulary & Import Translation** - Add `LCM`/`RCM` advanced-midfield
+- [x] **Phase 96: Position Vocabulary & Import Translation** - Add `LCM`/`RCM` advanced-midfield (completed 2026-09-16)
   codes across both vocabulary sources and translate SubTime `LF`/`RF` import rows into them
 - [ ] **Phase 97: CSV Import — OUT-only Substitution** - Accept a substitution CSV line with no
   incoming player and render it as a player-off event in the match timeline
 - [ ] **Phase 98: Player Card & Mobile Polish** - Scope the trading card's tournament filter to
   played-in tournaments only, and fix two phone-layout rough edges
+- [ ] **Phase 99: Position Vocabulary Reorder** - Apply one pitch-faithful defense-to-offense,
+  left-to-right order to both the canonical vocabulary and the stats matrix column ranking
 
 ## Phase Details
 
@@ -150,6 +152,38 @@ to, so it should be checked after those dots exist)
 
 ---
 
+### Phase 99: Position Vocabulary Reorder
+
+**Goal**: The position vocabulary and the stats matrix both present positions in one
+pitch-faithful order — defense to offense, left to right — so the picker, the matrix, the trading
+card and the player-view badges all agree with what the pitch diagram shows.
+**Depends on**: Phase 96 (it establishes the 16-code vocabulary and both drift guards this phase
+reorders; nothing here is meaningful until those exist)
+**Requirements**: POS-08
+**Success Criteria** (what must be TRUE):
+
+  1. `POSITIONS` and the `Position` enum both read
+     `GK, LB, LCB, CB, RCB, RB, CDM, LM, CM, RM, LCM, CAM, RCM, LW, RW, ST`, and remain
+     byte-for-byte identical to each other and to both drift guards' `EXPECTED` lists.
+  2. `COLUMN_RANK` ranks the same 16 codes in that same order, so the matrix columns and the
+     picker no longer disagree.
+  3. The three order-sensitive consumers are verified, not assumed: `PlayerTradingCard`'s
+     `POSITIONS.indexOf` sort, `PlayerStatsTable`'s unused-position chips, and the player-view
+     badge order that `PlayerViewService` derives from enum ordinal via `.sorted()`. Each is
+     checked in a real browser — jsdom cannot observe rendered sequence.
+  4. Locked decision D-96-07 is amended or superseded in writing, not silently contradicted.
+
+  Origin: raised by the operator during Phase 96 UAT (tests 1 and 4), on seeing the picker and
+  matrix rendered for the first time. Both tests PASSED — this is a change of mind about the order,
+  not a defect. The requested order was verified against the actual `PITCH` coordinates: sorting by
+  y descending then x ascending reproduces it exactly, with the back line treated as one band
+  (`LB 14, LCB 34, CB 50, RCB 66, RB 86`) rather than split at y=78 vs y=75 — a 3-unit gap on a
+  92-unit pitch. So the order is derivable from pitch geometry rather than a matter of taste.
+**UI hint**: yes
+**Plans**: TBD
+
+---
+
 ## Progress
 
 | Phase | Plans Complete | Status | Completed |
@@ -158,9 +192,10 @@ to, so it should be checked after those dots exist)
 | 93 — Player-Facing Tournament Access | 4/4 | Complete    | 2026-09-12 |
 | 94 — Matches View Rework | 5/5 | Complete    | 2026-09-14 |
 | 95 — Failsafe Corpus Paydown | 3/3 | Complete    | 2026-09-14 |
-| 96 — Position Vocabulary & Import Translation | 2/2 | In Progress|  |
+| 96 — Position Vocabulary & Import Translation | 2/2 | Complete    | 2026-09-16 |
 | 97 — CSV Import — OUT-only Substitution | 0/TBD | Not started | - |
 | 98 — Player Card & Mobile Polish | 0/TBD | Not started | - |
+| 99 — Position Vocabulary Reorder | 0/TBD | Not started | - |
 
 Phases 1–95 (v0.1–v5.0): all complete — see `.planning/milestones/` for per-milestone detail.
 

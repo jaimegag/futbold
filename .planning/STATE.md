@@ -5,15 +5,15 @@ milestone_name: Positions, Import Fixes & Mobile Polish
 current_phase: 97
 current_phase_name: CSV Import — OUT-only Substitution
 status: planning
-stopped_at: Phase 97 UI-SPEC approved (checker 7/7 PASS, zero FLAGs; commits 3d837a7e + 5a23aecc). 97-CONTEXT.md and 97-UI-SPEC.md both exist, so discuss and ui-phase are BOTH done - the next command is /gsd-plan-phase 97. No plans exist yet (0/TBD). Phases 98 and 99 remain undiscussed (no CONTEXT.md for either), so each still starts at /gsd-discuss-phase.
-last_updated: "2026-09-17T04:01:00.276Z"
+stopped_at: Phase 97 planned (2 plans, both wave 1, zero files_modified overlap); plan-checker returned VERIFICATION PASSED with no blockers or warnings; ready to execute. IMPT-14 covered by both plans, decision coverage 11/11, post-planning gap analysis 12/12. Phase 97's ROADMAP checkbox is correctly still [ ] - planned is not complete. Next command is /gsd-execute-phase 97. Phases 98 and 99 remain undiscussed (no CONTEXT.md for either), so each still starts at /gsd-discuss-phase.
+last_updated: "2026-09-17T04:24:17.705Z"
 last_activity: 2026-09-17
-last_activity_desc: "Phase 97 UI-SPEC approved - 7/7 checker dimensions PASS, zero FLAGs, zero new components/colors/type sizes/spacing values. UI-consideration probe re-run after approval per the workflow ordering rule and found 16 applicable considerations, not the 10 the researcher self-reported inline: 7 resolved explicit, 9 dismissed each reviewed individually, 0 unresolved. Locked UC-3/UC-4 require real-browser verification of long-name wrap - jsdom cannot observe it"
-state_head: 5a23aecc3eee3c39aae041bd83e52aa8856015f3
+last_activity_desc: "Phase 97 planned (97-01, 97-02); pattern map written (97-PATTERNS.md); plan-checker passed with zero issues. All 7 resolved-explicit UI-SPEC considerations (UC-1..UC-7) lifted into must_haves and none of the 9 dismissed ones; the single unclassified edge-probe row surfaced as a flagged assumption rather than auto-resolved with a backstop; 5 prohibitions authored descriptor-less so each disposes flagged-unverified. No research pass - workflow.research is false for this project. UC-3/UC-4 still carry their real-browser verification requirement into execution"
+state_head: c49745ae5cc912d3b261553b4c26da8deda5c5c7
 progress:
   total_phases: 4
   completed_phases: 1
-  total_plans: 2
+  total_plans: 4
   completed_plans: 2
   percent: 25
 ---
@@ -25,16 +25,16 @@ progress:
 See: .planning/PROJECT.md (updated 2026-09-15 at v5.1 milestone start)
 
 **Core value:** A manager can run their entire team — roster to results — in one place, with stats flowing in automatically from SubTime CSV exports and available to players without extra work.
-**Current focus:** v5.1 — Phase 96 shipped (vocabulary + import translation, UAT 4/4, threats_open 0). Phase 97 (CSV OUT-only substitution) is discussed **and** has an approved UI design contract — `97-CONTEXT.md` and `97-UI-SPEC.md` are both committed, so the next step is `/gsd-plan-phase 97`. Phases 98 and 99 are still undiscussed; each starts at `/gsd-discuss-phase`.
+**Current focus:** v5.1 — Phase 96 shipped (vocabulary + import translation, UAT 4/4, threats_open 0). Phase 97 (CSV OUT-only substitution) is discussed, UI-contract-approved **and** planned — `97-CONTEXT.md`, `97-UI-SPEC.md`, `97-01-PLAN.md` and `97-02-PLAN.md` are all committed, so the next step is `/gsd-execute-phase 97`. Phases 98 and 99 are still undiscussed; each starts at `/gsd-discuss-phase`.
 
 ---
 
 ## Current Position
 
-Phase: 97 — CSV Import — OUT-only Substitution
+Phase: 97 (CSV Import — OUT-only Substitution) — READY TO EXECUTE
 Plan: Not started
-Status: Discussed + UI-SPEC approved — next is `/gsd-plan-phase 97`
-Last activity: 2026-09-17 — Phase 97 UI design contract approved, 7/7 dimensions (commit 5a23aecc)
+Status: Planned — 2 plans, both wave 1 and autonomous (97-01 parser + 9v9 fixture + timeline; 97-02 edit grid), zero `files_modified` overlap so both run in parallel. Plan-checker passed with no blockers or warnings. Next is `/gsd-execute-phase 97`
+Last activity: 2026-09-17 — Phase 97 planned; pattern map written (97-PATTERNS.md), 2 plans created and verified; IMPT-14 covered, decision coverage 11/11, post-planning gap analysis 12/12
 
 ## v5.1 Roadmap Structure
 

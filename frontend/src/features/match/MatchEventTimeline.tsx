@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { RectangleVertical, ArrowLeftRight } from 'lucide-react';
+import { RectangleVertical, ArrowLeftRight, ArrowDown } from 'lucide-react';
 import { matchesApi } from '@/api/matches';
 import { queryKeys } from '@/lib/queryKeys';
 import type { MatchEvent } from '@/types/match';
@@ -53,9 +53,10 @@ function GoalIcon() {
   );
 }
 
-function EventIcon({ eventType }: { eventType: EventTypeKey }) {
+function EventIcon({ eventType, outOnly = false }: { eventType: EventTypeKey; outOnly?: boolean }) {
   if (eventType === 'GOAL') return <GoalIcon />;
-  const LucideIcon = eventType === 'SUBSTITUTION' ? ArrowLeftRight : RectangleVertical;
+  const LucideIcon =
+    eventType === 'SUBSTITUTION' ? (outOnly ? ArrowDown : ArrowLeftRight) : RectangleVertical;
   return (
     <LucideIcon
       size={18}
@@ -64,6 +65,16 @@ function EventIcon({ eventType }: { eventType: EventTypeKey }) {
       aria-hidden="true"
     />
   );
+}
+
+/**
+ * D-97-01/UC-1: a SUBSTITUTION event with no incoming player (neither a resolved player nor
+ * a guest name on the "on" side) — the team played a player down with nobody replacing them.
+ * Single predicate reused at all three render sites (icon, primary line, sr-label) so they
+ * cannot disagree on which events are OUT-only.
+ */
+function isOutOnlySubstitution(event: MatchEvent): boolean {
+  return event.eventType === 'SUBSTITUTION' && !event.playerName && !event.guestPlayerName;
 }
 
 /**
@@ -114,6 +125,7 @@ function srLabel(event: MatchEvent, opponent: boolean): string | null {
   }
   if (event.eventType === 'YELLOW_CARD') return 'Yellow card';
   if (event.eventType === 'RED_CARD') return 'Red card';
+  if (isOutOnlySubstitution(event)) return 'Player off';
   return 'Substitution';
 }
 
@@ -153,10 +165,20 @@ function GoalLine({ event }: { event: MatchEvent }) {
  * width and no single-line-clamping class is applied to any name span in this file.
  */
 function SubstitutionLine({ event }: { event: MatchEvent }) {
-  const onName = event.playerName ?? event.guestPlayerName ?? null;
-  const onIsGuest = !event.playerName && !!event.guestPlayerName;
   const offName = event.playerOutName ?? event.playerOutGuestName ?? null;
   const offIsGuest = !event.playerOutName && !!event.playerOutGuestName;
+
+  // D-97-01: no incoming player — render the outgoing name alone, no arrow, no leading space.
+  if (isOutOnlySubstitution(event)) {
+    return (
+      <div className="text-sm font-semibold">
+        <NameNode name={offName} isGuest={offIsGuest} />
+      </div>
+    );
+  }
+
+  const onName = event.playerName ?? event.guestPlayerName ?? null;
+  const onIsGuest = !event.playerName && !!event.guestPlayerName;
 
   return (
     <div className="text-sm font-semibold">
@@ -214,7 +236,7 @@ function EventRow({ event }: { event: MatchEvent }) {
         className="flex items-start gap-2 flex-1 min-w-0"
         style={offset ? { marginLeft: 24 } : undefined}
       >
-        <EventIcon eventType={event.eventType} />
+        <EventIcon eventType={event.eventType} outOnly={isOutOnlySubstitution(event)} />
         <div className="flex-1 min-w-0">
           {typeLabel && <span className="sr-only">{typeLabel}</span>}
           <EventPrimary event={event} opponent={opponent} />

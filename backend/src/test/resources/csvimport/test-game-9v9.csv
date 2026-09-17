@@ -82,6 +82,7 @@ Subs
 48:40,  Sub: Caleb IN Hugo OUT
 48:42,  Sub: Ivo IN Emil OUT
 53:49,  Swap: Caleb <-> Bruno
+53:49,  Sub: Bruno OUT
 53:49,  Swap: Caleb <-> Dario
 58:13,  Sub: Lennart IN Nico OUT
 58:19,  Sub: Fabian. S IN Dario OUT

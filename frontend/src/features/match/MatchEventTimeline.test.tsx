@@ -268,6 +268,27 @@ describe('MatchEventTimeline', () => {
       expect(guestNode.className).not.toMatch(/whitespace-nowrap/);
     });
 
+    it('renders an OUT-only substitution as the outgoing name alone with an ArrowDown glyph and "Player off" label (D-97-01..04)', async () => {
+      const { container } = renderTimeline([
+        makeEvent({
+          id: 1,
+          minute: 53,
+          eventType: 'SUBSTITUTION',
+          playerOutName: 'Archie Fabrikant',
+        }),
+      ]);
+
+      await screen.findByText('Archie Fabrikant');
+      const items = screen.getAllByRole('listitem');
+
+      expect(items).toHaveLength(1);
+      expect(items[0].textContent).toContain('Archie Fabrikant');
+      expect(items[0].textContent).not.toContain('←');
+      expect(container.querySelector('.lucide-arrow-down')).not.toBeNull();
+      expect(container.querySelector('.lucide-arrow-left-right')).toBeNull();
+      expect(screen.getByText('Player off')).toBeDefined();
+    });
+
     it('renders an own goal as "Own goal" with no scorer name, offset and dimmed (D-11)', async () => {
       renderTimeline([
         makeEvent({

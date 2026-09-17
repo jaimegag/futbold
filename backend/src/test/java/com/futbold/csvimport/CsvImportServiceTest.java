@@ -221,4 +221,21 @@ class CsvImportServiceTest {
                 .extracting(CsvImportDto.ParsedSubEvent::playerOutCsvName)
                 .contains("Fabian.S");
     }
+
+    @Test
+    void parse_9v9Fixture_outOnlySubstitutionCarriesNullIncomingPlayer() throws IOException {
+        // IMPT-14: the real export's mid-reshuffle "Sub: Bruno OUT" line (no incoming player)
+        // must reach the service response with a null playerInCsvName, faithfully recording that
+        // nobody came on. Locate the specific entry rather than asserting on the whole
+        // collection, so the assertion cannot pass vacuously against some other sub event.
+        CsvImportDto.ParseResponse response = parseFixture9v9Csv();
+
+        CsvImportDto.ParsedSubEvent outOnly = response.subEvents().stream()
+                .filter(s -> s.minute() == 53 && "Bruno".equals(s.playerOutCsvName()))
+                .findFirst()
+                .orElseThrow(() -> new AssertionError(
+                        "expected a minute-53 sub event with playerOutCsvName 'Bruno'"));
+
+        assertThat(outOnly.playerInCsvName()).isNull();
+    }
 }

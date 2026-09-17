@@ -232,6 +232,15 @@ public class CsvParser {
                     // Split on " IN "
                     String[] inOut = names.split(" IN ");
                     if (inOut.length < 2) {
+                        // No " IN " separator: accept only when the line names an outgoing
+                        // player with no one coming on (e.g. "Sub: Bruno OUT" — team plays a
+                        // player down). A line matching neither shape still fails loudly.
+                        if (names.matches(".*\\s+OUT$")) {
+                            String playerOut = names.replaceAll("\\s+OUT$", "").trim();
+                            subEvents.add(new SubEvent(minute, null, playerOut));
+                            j++;
+                            continue;
+                        }
                         throw new IllegalArgumentException(
                                 "Substitution at " + timePart + " missing ' IN ': '" + names + "'");
                     }

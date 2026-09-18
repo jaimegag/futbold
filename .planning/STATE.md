@@ -5,11 +5,11 @@ milestone_name: Positions, Import Fixes & Mobile Polish
 current_phase: 98
 current_phase_name: Player Card & Mobile Polish
 status: planning
-stopped_at: "Phase 97 COMPLETE - ROADMAP checkbox verified as [x] by grep (not trusted from the tool's message), UAT 4/4 passed with 0 issues, 97-VERIFICATION.md regenerated against HEAD to status=passed 14/14. Phase 98 has NOT been discussed: no .planning/phases/98-* directory exists at all, so there is neither a 98-CONTEXT.md nor a 98-UI-SPEC.md. The next command is /gsd-discuss-phase 98 - NOT /gsd-plan-phase 98. Phase 98's ROADMAP entry carries '**UI hint**: yes', so /gsd-ui-phase 98 sits between discuss and plan; routing straight to plan would skip two steps. The 'status: planning' field above is the transition tooling's unconditional template value and must NOT be read as routing."
-last_updated: "2026-09-18T02:54:36.636Z"
-last_activity: 2026-09-17
-last_activity_desc: "Phase 97 closed via /gsd-verify-work. UAT 4/4 passed, 0 issues - the deferred real-browser checks (UC-3 wrap, UC-4 guest marker + wrap, D-97-04 full prominence, UC-5 multi-row independence) all confirmed in a real browser. Test 4 (UC-5 / coverage D10) had been MISSING from 97-UAT.md entirely and was restored during the pass: 97-01-SUMMARY.md declares four human_judgment coverage entries (D6, D8, D9, D10) and uat.classify-coverage returns all four, but only three tests existed. Test subjects were seeded on match 25 (no roster name exceeds 15 chars and no OUT-only event had a guest name, so existing data could not discriminate wrapping) then deleted and verified at 0 rows. 97-VERIFICATION.md was stale - a9298e35 modified CsvParser.java, inside its own covered_digest, after the report shipped - and was REGENERATED against HEAD rather than re-stamped: passed, 14/14, fresh digest. WINDOWS.md unrun-verify item 2 closed. Nyquist validate-phase skipped by developer decision."
-state_head: 11d0e786a41e1d1e975a33ed11b1cf7bcca6d332
+stopped_at: "Phase 98 context gathered - 98-CONTEXT.md and 98-DISCUSSION-LOG.md committed (2f8c8ef5), 12 decisions D-98-01..D-98-12 across CARD-20/STAT-17/ROST-10. Phase 98 has NO 98-UI-SPEC.md and its ROADMAP entry carries UI hint yes, so the next command is /gsd-ui-phase 98 - NOT /gsd-plan-phase 98. The status: planning field above is the tooling template value, not routing. KEEP THIS VALUE ON ONE LINE: state.record-session overwrites only the first line and orphans any continuation, which is exactly what it did here on 2026-09-18."
+last_updated: "2026-09-18T18:14:49.013Z"
+last_activity: 2026-09-18
+last_activity_desc: "Phase 98 discussed via /gsd-discuss-phase. Four gray areas, 12 decisions. CARD-20 converges the manager branch on player-scoped tournaments via a new /api/players/{playerId}/view/tournaments route reusing tournamentService.findByPlayerId - no new business logic. STAT-17 sizes pitch dots relative to the pitch container, phone widths only: PageShell is px-4 so the grid fits 2 columns at 390px but 1 at 360px, nearly doubling the pitch while dots stay 21-47px. ROST-10 right-aligns the Actions header per-column - MatchTable and TournamentTable were checked and are already consistent, which removed the case for shared meta.align infrastructure. Three explicit non-actions recorded. One todo folded, two reviewed."
+state_head: 2f8c8ef5e45774bbf80973fa0f2d29bcef126cf8
 progress:
   total_phases: 4
   completed_phases: 2
@@ -25,7 +25,7 @@ progress:
 See: .planning/PROJECT.md (updated 2026-09-15 at v5.1 milestone start)
 
 **Core value:** A manager can run their entire team — roster to results — in one place, with stats flowing in automatically from SubTime CSV exports and available to players without extra work.
-**Current focus:** Phase 98 — Player Card & Mobile Polish (not yet discussed)
+**Current focus:** Phase 98 — Player Card & Mobile Polish (context captured; UI spec next)
 
 ---
 
@@ -33,11 +33,10 @@ See: .planning/PROJECT.md (updated 2026-09-15 at v5.1 milestone start)
 
 Phase: 98 — Player Card & Mobile Polish
 Plan: Not started
-Status: **Not yet discussed** — no `.planning/phases/98-*` directory exists, so there is no
-`98-CONTEXT.md` and no `98-UI-SPEC.md`. Entry point is `/gsd-discuss-phase 98`, NOT
-`/gsd-plan-phase 98`. Phase 98 carries `**UI hint**: yes`, so `/gsd-ui-phase 98` sits between
-discuss and plan.
-Last activity: 2026-09-17 — Phase 97 closed (UAT 4/4, verification regenerated to passed 14/14)
+Status: **Context captured** — `98-CONTEXT.md` holds 12 decisions (D-98-01..D-98-12) covering
+CARD-20, STAT-17 and ROST-10. There is still no `98-UI-SPEC.md`, and Phase 98 carries
+`**UI hint**: yes`, so the next command is `/gsd-ui-phase 98`, NOT `/gsd-plan-phase 98`.
+Last activity: 2026-09-18 — Phase 98 discussed; context + discussion log committed (2f8c8ef5)
 
 ## v5.1 Roadmap Structure
 
@@ -196,10 +195,9 @@ promoted from PROJECT.md, and one Phase 80 residual. Same posture as v4.1 and v4
 
 ## Session Continuity
 
-Last session: 2026-09-18T02:55:00.000Z
-Stopped at: Phase 97 complete and verified closed. Phase 98 NOT yet discussed (no 98-CONTEXT.md,
-no 98-UI-SPEC.md, no phase-98 directory). Next command is `/gsd-discuss-phase 98`.
-Resume file: (none — Phase 97 is closed; `97-UAT.md` is a finished record, not a resume point)
+Last session: 2026-09-18T18:14:48.977Z
+Stopped at: Phase 98 context gathered. Next command is `/gsd-ui-phase 98` (UI hint: yes), NOT plan-phase.
+Resume file: .planning/phases/98-player-card-mobile-polish/98-CONTEXT.md
 
 ## Operator Next Steps
 
@@ -207,8 +205,9 @@ Resume file: (none — Phase 97 is closed; `97-UAT.md` is a finished record, not
   § "Phase completion is NOT automatic"). The stale bullet that used to sit here — claiming Phase 96
   was not yet marked complete and telling the operator to run `/gsd-verify-work` for it — was wrong
   by two phases and has been removed.
-- **Next: `/gsd-discuss-phase 98`.** Phase 98 has no directory, no CONTEXT and no UI-SPEC, so
-  discuss is the entry point; `**UI hint**: yes` puts `/gsd-ui-phase 98` between discuss and plan.
+- **Next: `/gsd-ui-phase 98`.** Phase 98's context is captured (`98-CONTEXT.md`, 12 decisions), but
+  there is no `98-UI-SPEC.md` and the ROADMAP entry carries `**UI hint**: yes`, so UI design sits
+  between discuss and plan. Do NOT route to `/gsd-plan-phase 98` yet.
 - **Phase 97 residuals (advisory, NOT gaps — no second closure round, per CLAUDE.md calibration
   rule 2, WR-01 having been the one permitted round):** IN-01 (`SubEvent.playerIn` nullable, no doc
   comment) and IN-02 (Subs-loop duplicated `j++`) deliberately left open; `hasResidualSubMarker`

@@ -5,11 +5,11 @@ milestone_name: Positions, Import Fixes & Mobile Polish
 current_phase: 98
 current_phase_name: Player Card & Mobile Polish
 status: planning
-stopped_at: "Phase 98 context gathered - 98-CONTEXT.md and 98-DISCUSSION-LOG.md committed (2f8c8ef5), 12 decisions D-98-01..D-98-12 across CARD-20/STAT-17/ROST-10. Phase 98 has NO 98-UI-SPEC.md and its ROADMAP entry carries UI hint yes, so the next command is /gsd-ui-phase 98 - NOT /gsd-plan-phase 98. The status: planning field above is the tooling template value, not routing. KEEP THIS VALUE ON ONE LINE: state.record-session overwrites only the first line and orphans any continuation, which is exactly what it did here on 2026-09-18."
-last_updated: "2026-09-18T18:14:49.013Z"
+stopped_at: "Phase 98 UI-SPEC approved - 98-UI-SPEC.md verified by gsd-ui-checker (7 dimensions, 0 BLOCKs, 2 non-blocking FLAGs) and committed (a3e7fb4d). CONTEXT + UI-SPEC both exist, so the next command is /gsd-plan-phase 98. KEEP THIS VALUE ON ONE LINE: state.record-session overwrites only the first line and orphans any continuation."
+last_updated: "2026-09-18T19:09:53.497Z"
 last_activity: 2026-09-18
-last_activity_desc: "Phase 98 discussed via /gsd-discuss-phase. Four gray areas, 12 decisions. CARD-20 converges the manager branch on player-scoped tournaments via a new /api/players/{playerId}/view/tournaments route reusing tournamentService.findByPlayerId - no new business logic. STAT-17 sizes pitch dots relative to the pitch container, phone widths only: PageShell is px-4 so the grid fits 2 columns at 390px but 1 at 360px, nearly doubling the pitch while dots stay 21-47px. ROST-10 right-aligns the Actions header per-column - MatchTable and TournamentTable were checked and are already consistent, which removed the case for shared meta.align infrastructure. Three explicit non-actions recorded. One todo folded, two reviewed."
-state_head: 2f8c8ef5e45774bbf80973fa0f2d29bcef126cf8
+last_activity_desc: "Phase 98 UI design contract created via /gsd-ui-phase. gsd-ui-researcher wrote 98-UI-SPEC.md against the 12 locked context decisions, asking zero new questions; gsd-ui-checker returned APPROVED across 7 dimensions, 0 BLOCKs, 2 non-blocking FLAGs (pre-existing Label weight range 500-700; build-tool version substituted for a vendored-component version). STAT-17 resolves to container-relative cqw dot sizing behind a 640px VIEWPORT gate - not a container-width gate, which could misfire on desktop's fluid auto-fill grid and violate D-98-08's byte-unchanged requirement. ROST-10 is a one-line text-right header wrapper in roster/columns.tsx, aligning exactly because TableHead px-2 and TableCell p-2 share 8px horizontal padding. The UI-consideration probe raised 32 candidates (the prose classifier firing all 8 categories at all 4 surfaces) and was scoped to a 7-row register per CLAUDE.md calibration rule 4; that filter caught one real gap the checker missed - D-98-01 adds a genuinely new fetch path, so the spec's 'no new error path in this phase' was inaccurate, now corrected with both in-flight and failure states resolving to the locked D-98-04 empty state via the existing tournaments.length > 0 guard, no new UI and no new copy. Progress block hand-corrected after record-session wrote completed_phases 6 / percent 100 over a 4-phase milestone."
+state_head: a3e7fb4d8cadd68cdb5ebb3c5bf1c053594a2d90
 progress:
   total_phases: 4
   completed_phases: 2
@@ -25,7 +25,7 @@ progress:
 See: .planning/PROJECT.md (updated 2026-09-15 at v5.1 milestone start)
 
 **Core value:** A manager can run their entire team — roster to results — in one place, with stats flowing in automatically from SubTime CSV exports and available to players without extra work.
-**Current focus:** Phase 98 — Player Card & Mobile Polish (context captured; UI spec next)
+**Current focus:** Phase 98 — Player Card & Mobile Polish (context + UI spec captured; planning next)
 
 ---
 
@@ -33,10 +33,11 @@ See: .planning/PROJECT.md (updated 2026-09-15 at v5.1 milestone start)
 
 Phase: 98 — Player Card & Mobile Polish
 Plan: Not started
-Status: **Context captured** — `98-CONTEXT.md` holds 12 decisions (D-98-01..D-98-12) covering
-CARD-20, STAT-17 and ROST-10. There is still no `98-UI-SPEC.md`, and Phase 98 carries
-`**UI hint**: yes`, so the next command is `/gsd-ui-phase 98`, NOT `/gsd-plan-phase 98`.
-Last activity: 2026-09-18 — Phase 98 discussed; context + discussion log committed (2f8c8ef5)
+Status: **Context + UI spec captured** — `98-CONTEXT.md` holds 12 decisions (D-98-01..D-98-12)
+covering CARD-20, STAT-17 and ROST-10, and `98-UI-SPEC.md` is now present and checker-approved
+(7 dimensions, 0 BLOCKs, 2 non-blocking FLAGs). Phase 98 carries `**UI hint**: yes` and that step
+is now DONE, so the next command is `/gsd-plan-phase 98` — discuss and ui-phase are both complete.
+Last activity: 2026-09-18 — Phase 98 UI design contract created, verified and committed (a3e7fb4d)
 
 ## v5.1 Roadmap Structure
 
@@ -195,9 +196,9 @@ promoted from PROJECT.md, and one Phase 80 residual. Same posture as v4.1 and v4
 
 ## Session Continuity
 
-Last session: 2026-09-18T18:14:48.977Z
-Stopped at: Phase 98 context gathered. Next command is `/gsd-ui-phase 98` (UI hint: yes), NOT plan-phase.
-Resume file: .planning/phases/98-player-card-mobile-polish/98-CONTEXT.md
+Last session: 2026-09-18T19:09:53.468Z
+Stopped at: Phase 98 UI-SPEC approved - 98-UI-SPEC.md verified by gsd-ui-checker (7 dimensions, 0 BLOCKs, 2 non-blocking FLAGs) and committed (a3e7fb4d). CONTEXT + UI-SPEC both exist, so the next command is /gsd-plan-phase 98. KEEP THIS VALUE ON ONE LINE: state.record-session overwrites only the first line and orphans any continuation.
+Resume file: .planning/phases/98-player-card-mobile-polish/98-UI-SPEC.md
 
 ## Operator Next Steps
 

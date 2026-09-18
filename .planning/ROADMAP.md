@@ -153,7 +153,11 @@ to, so it should be checked after those dots exist)
   3. On a phone, verified in a real browser, the roster table's "Actions" column header sits
      visually aligned above the row's action icon buttons beneath it.
 **UI hint**: yes
-**Plans**: TBD
+**Plans**: 2 plans
+
+Plans:
+- [ ] 98-01-PLAN.md — CARD-20: session-gated `GET /api/players/{playerId}/view/tournaments` manager mirror, converging the trading card's By Tournament filter on the player-scoped list for both auth modes
+- [ ] 98-02-PLAN.md — STAT-17 + ROST-10: container-relative pitch dot sizing below 640px (desktop byte-unchanged) and the roster Actions header right-aligned over its row buttons
 
 ---
 

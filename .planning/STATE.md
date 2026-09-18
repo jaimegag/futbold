@@ -5,15 +5,15 @@ milestone_name: Positions, Import Fixes & Mobile Polish
 current_phase: 98
 current_phase_name: Player Card & Mobile Polish
 status: planning
-stopped_at: "Phase 98 UI-SPEC approved - 98-UI-SPEC.md verified by gsd-ui-checker (7 dimensions, 0 BLOCKs, 2 non-blocking FLAGs) and committed (a3e7fb4d). CONTEXT + UI-SPEC both exist, so the next command is /gsd-plan-phase 98. KEEP THIS VALUE ON ONE LINE: state.record-session overwrites only the first line and orphans any continuation."
-last_updated: "2026-09-18T19:09:53.497Z"
+stopped_at: "Phase 98 planned - 98-01-PLAN.md (CARD-20) and 98-02-PLAN.md (STAT-17 + ROST-10), both wave 1 and fully parallel, committed dffdfe04 and verified by gsd-plan-checker (VERIFICATION PASSED, 0 blockers, 0 warnings). Decision coverage 12/12, post-planning gap analysis 15/15, verify-command-paths 10/10, failing-direction 10/10. Next command is /gsd-execute-phase 98. KEEP THIS VALUE ON ONE LINE: state.record-session overwrites only the first line and orphans any continuation."
+last_updated: "2026-09-18T19:39:09.674Z"
 last_activity: 2026-09-18
-last_activity_desc: "Phase 98 UI design contract created via /gsd-ui-phase. gsd-ui-researcher wrote 98-UI-SPEC.md against the 12 locked context decisions, asking zero new questions; gsd-ui-checker returned APPROVED across 7 dimensions, 0 BLOCKs, 2 non-blocking FLAGs (pre-existing Label weight range 500-700; build-tool version substituted for a vendored-component version). STAT-17 resolves to container-relative cqw dot sizing behind a 640px VIEWPORT gate - not a container-width gate, which could misfire on desktop's fluid auto-fill grid and violate D-98-08's byte-unchanged requirement. ROST-10 is a one-line text-right header wrapper in roster/columns.tsx, aligning exactly because TableHead px-2 and TableCell p-2 share 8px horizontal padding. The UI-consideration probe raised 32 candidates (the prose classifier firing all 8 categories at all 4 surfaces) and was scoped to a 7-row register per CLAUDE.md calibration rule 4; that filter caught one real gap the checker missed - D-98-01 adds a genuinely new fetch path, so the spec's 'no new error path in this phase' was inaccurate, now corrected with both in-flight and failure states resolving to the locked D-98-04 empty state via the existing tournaments.length > 0 guard, no new UI and no new copy. Progress block hand-corrected after record-session wrote completed_phases 6 / percent 100 over a 4-phase milestone."
-state_head: a3e7fb4d8cadd68cdb5ebb3c5bf1c053594a2d90
+last_activity_desc: Phase 98 planned via /gsd-plan-phase. gsd-pattern-mapper wrote 98-PATTERNS.md (9 files, 9/9 exact analogs); gsd-planner produced 2 plans in 1 wave, both autonomous with disjoint files_modified so they execute concurrently; gsd-plan-checker returned VERIFICATION PASSED, 0 blockers 0 warnings. No research pass (workflow.research false project-wide) and no 98-SPEC.md, so the spec-less probe fallback fired for both Edge Coverage and Prohibitions - all 4 edge-probe rows came back unresolved and were surfaced as flagged assumptions rather than auto-resolved, with STAT-17/encoding recorded as an inapplicable classification miss (a bytes-vs-grapheme question aimed at a CSS sizing requirement) instead of a fabricated normalization edge. Planner's material finding - TestSecurityConfig is @Profile("it") with anyRequest().permitAll(), so a Testcontainers IT structurally CANNOT prove the new route is gated and would pass either way; the 401 assertion therefore lives in ViewerAuthorizationTest against the real SecurityConfig under fast mvn -B test, and both plans forbid the vacuous IT equivalent. Desktop-unchanged gate is a 639.98px media query, never a blended value. All orchestrator gates re-run independently rather than trusted from the subagents' self-reports. Progress percent hand-corrected 67 to 50 after state.planned-phase wrote a plan-based figure (4/6) where this project's convention is phase-based (2 of 4 phases).
+state_head: dffdfe04a88595501c5bfab1f9f866bfcfba92c0
 progress:
   total_phases: 4
   completed_phases: 2
-  total_plans: 4
+  total_plans: 6
   completed_plans: 4
   percent: 50
 ---
@@ -25,19 +25,21 @@ progress:
 See: .planning/PROJECT.md (updated 2026-09-15 at v5.1 milestone start)
 
 **Core value:** A manager can run their entire team — roster to results — in one place, with stats flowing in automatically from SubTime CSV exports and available to players without extra work.
-**Current focus:** Phase 98 — Player Card & Mobile Polish (context + UI spec captured; planning next)
+**Current focus:** Phase 98 — Player Card & Mobile Polish (planned and verified; ready to execute)
 
 ---
 
 ## Current Position
 
-Phase: 98 — Player Card & Mobile Polish
+Phase: 98 (Player Card & Mobile Polish) — READY TO EXECUTE
 Plan: Not started
-Status: **Context + UI spec captured** — `98-CONTEXT.md` holds 12 decisions (D-98-01..D-98-12)
-covering CARD-20, STAT-17 and ROST-10, and `98-UI-SPEC.md` is now present and checker-approved
-(7 dimensions, 0 BLOCKs, 2 non-blocking FLAGs). Phase 98 carries `**UI hint**: yes` and that step
-is now DONE, so the next command is `/gsd-plan-phase 98` — discuss and ui-phase are both complete.
-Last activity: 2026-09-18 — Phase 98 UI design contract created, verified and committed (a3e7fb4d)
+Status: **Planned and verified** — 2 plans in 1 wave, both `autonomous: true` with disjoint
+`files_modified`, so they execute concurrently. `98-01` covers CARD-20 (3 tasks, leads with a
+tracer slice); `98-02` covers STAT-17 + ROST-10 (2 tasks). gsd-plan-checker returned
+VERIFICATION PASSED — 0 blockers, 0 warnings. Decision coverage 12/12, post-planning gap
+analysis 15/15, verify-command-paths 10/10, failing-direction 10/10. Discuss, ui-phase and plan
+are all complete, so the next command is `/gsd-execute-phase 98`.
+Last activity: 2026-09-18 — Phase 98 plans created, verified and committed (dffdfe04)
 
 ## v5.1 Roadmap Structure
 
@@ -196,9 +198,9 @@ promoted from PROJECT.md, and one Phase 80 residual. Same posture as v4.1 and v4
 
 ## Session Continuity
 
-Last session: 2026-09-18T19:09:53.468Z
-Stopped at: Phase 98 UI-SPEC approved - 98-UI-SPEC.md verified by gsd-ui-checker (7 dimensions, 0 BLOCKs, 2 non-blocking FLAGs) and committed (a3e7fb4d). CONTEXT + UI-SPEC both exist, so the next command is /gsd-plan-phase 98. KEEP THIS VALUE ON ONE LINE: state.record-session overwrites only the first line and orphans any continuation.
-Resume file: .planning/phases/98-player-card-mobile-polish/98-UI-SPEC.md
+Last session: 2026-09-18T19:39:09.674Z
+Stopped at: Phase 98 planned - 98-01-PLAN.md (CARD-20) and 98-02-PLAN.md (STAT-17 + ROST-10), both wave 1 and fully parallel, committed dffdfe04 and verified by gsd-plan-checker (VERIFICATION PASSED, 0 blockers, 0 warnings). Next command is /gsd-execute-phase 98. KEEP THIS VALUE ON ONE LINE: state.record-session overwrites only the first line and orphans any continuation.
+Resume file: .planning/phases/98-player-card-mobile-polish/98-01-PLAN.md
 
 ## Operator Next Steps
 
@@ -206,9 +208,17 @@ Resume file: .planning/phases/98-player-card-mobile-polish/98-UI-SPEC.md
   § "Phase completion is NOT automatic"). The stale bullet that used to sit here — claiming Phase 96
   was not yet marked complete and telling the operator to run `/gsd-verify-work` for it — was wrong
   by two phases and has been removed.
-- **Next: `/gsd-ui-phase 98`.** Phase 98's context is captured (`98-CONTEXT.md`, 12 decisions), but
-  there is no `98-UI-SPEC.md` and the ROADMAP entry carries `**UI hint**: yes`, so UI design sits
-  between discuss and plan. Do NOT route to `/gsd-plan-phase 98` yet.
+- **Next: `/gsd-execute-phase 98`.** Phase 98 is fully planned — `98-CONTEXT.md` (12 decisions),
+  `98-UI-SPEC.md` (checker-approved), `98-PATTERNS.md`, and 2 verified plans, all committed at
+  `dffdfe04`. Discuss, ui-phase and plan are all complete; the UI-hint step that used to sit in
+  this bullet is DONE. The ROADMAP checkbox for Phase 98 correctly remains `[ ]` — planning does
+  not complete a phase.
+- **Phase 98 carries two `<human-check>` real-browser proofs** (STAT-17 dot legibility/size,
+  ROST-10 header alignment) at 360px and 390px. jsdom has no layout engine, so ROADMAP success
+  criteria 2 and 3 **cannot be closed by any vitest run** — they need a Chrome-capable session at
+  end of phase. Phases 90-04, 90-07, 92-04 and 94-03 each deferred exactly this proof for lack of
+  browser tooling in the executor context; it is the most common reason a futbold phase stalls
+  before UAT. Plan for a session that has `mcp__claude-in-chrome__*` available.
 - **Phase 97 residuals (advisory, NOT gaps — no second closure round, per CLAUDE.md calibration
   rule 2, WR-01 having been the one permitted round):** IN-01 (`SubEvent.playerIn` nullable, no doc
   comment) and IN-02 (Subs-loop duplicated `j++`) deliberately left open; `hasResidualSubMarker`

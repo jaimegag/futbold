@@ -1,7 +1,7 @@
 ---
 phase: "98"
 slug: "player-card-mobile-polish"
-status: draft
+status: approved
 shadcn_initialized: true
 preset: new-york / slate / Tailwind v4 / cssVariables / no prefix
 created: "2026-09-18"
@@ -165,14 +165,25 @@ No new copy ships in this phase.
 | Primary CTA | N/A — no new CTA this phase |
 | Empty state heading | N/A — the trading card's zero-played-in-tournaments state is explicitly left as-is (D-98-04): no dropdown renders (`tournaments.length > 0` guard), no new message is added |
 | Empty state body | N/A — same guard; existing stats fields show `—` (the existing `isEmptySelection` → disabled query path), no new copy string |
-| Error state | N/A — no new error path in this phase |
+| Error state | **No new copy** — but note this phase *does* add a new fetch path (D-98-01's `/view/tournaments` route), so "no new error path" would be inaccurate. That route needs no error copy because a failed or in-flight query leaves the tournaments list empty, which the existing `tournaments.length > 0` guard already renders as the locked D-98-04 empty state. See § UI Considerations rows 6–7 |
 | Destructive confirmation | N/A — unchanged; `PlayerRowActions`'s existing `confirm()`-guarded Delete flow is untouched by ROST-10 |
 
 ---
 
 ## UI Considerations
 
-Applicable state considerations resolved: 4 covered, 1 backstop, 0 unresolved.
+Applicable state considerations resolved: 6 covered, 1 backstop, 0 unresolved.
+
+**Scope note (calibration, per CLAUDE.md "Threat registers scale to the app").** The
+ui-consideration probe raised **32** candidates — all 8 taxonomy categories against all 4 described
+surfaces. That is the prose classifier firing maximally, not 32 real states: it raises `long-text`
+against a fixed `"Actions"` string and `populated`/`partial` against a card whose visual state is
+locked as-is by D-98-04. Enumerating all 32 for a phase that ships zero new components, zero new
+pages and zero new copy is the theatre CLAUDE.md's calibration rule 4 names, so the register below
+is deliberately the short list of *realistic* states — recorded explicitly rather than cut
+silently. The filter that survived it added exactly one thing the checker-approved set had missed:
+the new route's in-flight and failure states (rows 6–7), which are real because D-98-01 introduces
+a genuinely new fetch path.
 
 | Category | Element(s) | Status | Resolution / Reason |
 |----------|------------|--------|---------------------|
@@ -181,6 +192,8 @@ Applicable state considerations resolved: 4 covered, 1 backstop, 0 unresolved.
 | overflow | Pitch dot value label at the largest dot (100% single-position player) | ✅ covered | Value threshold (`dotSizeCqw >= 19.6`) and value font (`dotSizeCqw * 0.26`) are both proportional to the same dot, so the value can never outgrow its dot the way a fixed px value could on an unexpectedly small dot |
 | partial | Roster table with `canWrite: false` (token/read-only context) | ✅ covered | The Actions column — and therefore its header — is not added at all when `canWrite` is false (`columns.tsx:79`); ROST-10's header-alignment fix has nothing to misalign in that case, by construction |
 | breakpoint-boundary | Pitch diagram at exactly 640px viewport width | ✅ covered | The phone/desktop split is a hard `< 640px` / `>= 640px` viewport gate (not a container-width heuristic — see § Pitch Diagram Sizing for why), so 640px itself renders the byte-unchanged desktop formula, never a blended value |
+| loading | Trading card By-Tournament dropdown while the new `GET /api/players/{playerId}/view/tournaments` query is in flight | ✅ covered | **No new loading UI, by construction.** While the query is in flight the tournaments list is empty, so the existing `tournaments.length > 0` guard (`PlayerTradingCard.tsx:286`) simply does not render the dropdown — the card shows the same locked D-98-04 state it already shows for a player with zero played-in tournaments. The executor must NOT add a spinner or skeleton here; that would be new UI on a fixed 357×476px card, which D-98-04 rejected |
+| error | Trading card By-Tournament dropdown when the new `/view/tournaments` route fails (404, 500, session expiry) | ✅ covered | **Degrades to the same locked empty state, with no new copy.** A rejected query leaves the tournaments list empty, so the `tournaments.length > 0` guard hides the dropdown, `isEmptySelection` keeps the stats query disabled (stats read `—`), and the export button stays disabled. This is the one genuinely new code path in CARD-20's surface (D-98-01 adds the route), which is why it is recorded here even though it ships no new copy — see § Copywriting Contract's Error state row |
 
 ---
 
@@ -303,12 +316,27 @@ different control for "no tournaments") — don't; that was considered and rejec
 
 ## Checker Sign-Off
 
-- [ ] Dimension 1 Copywriting: PASS
-- [ ] Dimension 2 Visuals: PASS
-- [ ] Dimension 3 Color: PASS
-- [ ] Dimension 4 Typography: PASS
-- [ ] Dimension 5 Spacing: PASS
-- [ ] Dimension 6 Registry Safety: PASS
-- [ ] Dimension 7 Inventory Provenance: PASS
+- [x] Dimension 1 Copywriting: PASS
+- [x] Dimension 2 Visuals: PASS
+- [x] Dimension 3 Color: PASS
+- [x] Dimension 4 Typography: FLAG (non-blocking)
+- [x] Dimension 5 Spacing: PASS
+- [x] Dimension 6 Registry Safety: PASS
+- [x] Dimension 7 Inventory Provenance: FLAG (non-blocking)
 
-**Approval:** pending
+**Approval:** APPROVED by gsd-ui-checker, 2026-09-18 — 7/7 dimensions evaluated, 0 BLOCKs, 2 non-blocking FLAGs.
+
+**FLAG 1 — Typography.** The Label role declares a weight *range* (500–700) rather than a single
+discrete weight. This is pre-existing and is neither introduced nor modified by Phase 98; it is
+recorded as a pass-through observation. The one typography change this phase does make (STAT-17's
+proportional dot-label scaling) is fully specified with concrete constants and a real-browser
+acceptance gate.
+
+**FLAG 2 — Inventory Provenance.** The Component Inventory's provenance line substitutes
+`tailwindcss@^4.2.1` (the build tool) for `<package>@<version>`, because shadcn components are
+vendored into the repo and no npm package version applies to the components themselves. Command
+and count are both present, so this is a reasoned substitution rather than an unfilled
+placeholder. If a future phase revises this table, consider citing the `components.json` shadcn
+CLI version alongside the vendored-components caveat.
+
+Neither FLAG blocks planning, and no finding recommended reversing a locked decision.

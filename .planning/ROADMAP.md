@@ -66,7 +66,7 @@ a handful of player- and manager-facing rough edges.
 
 - [x] **Phase 96: Position Vocabulary & Import Translation** - Add `LCM`/`RCM` advanced-midfield (completed 2026-09-16)
   codes across both vocabulary sources and translate SubTime `LF`/`RF` import rows into them
-- [ ] **Phase 97: CSV Import — OUT-only Substitution** - Accept a substitution CSV line with no
+- [x] **Phase 97: CSV Import — OUT-only Substitution** - Accept a substitution CSV line with no (completed 2026-09-17)
   incoming player and render it as a player-off event in the match timeline
 - [ ] **Phase 98: Player Card & Mobile Polish** - Scope the trading card's tournament filter to
   played-in tournaments only, and fix two phone-layout rough edges
@@ -198,7 +198,7 @@ reorders; nothing here is meaningful until those exist)
 | 94 — Matches View Rework | 5/5 | Complete    | 2026-09-14 |
 | 95 — Failsafe Corpus Paydown | 3/3 | Complete    | 2026-09-14 |
 | 96 — Position Vocabulary & Import Translation | 2/2 | Complete    | 2026-09-16 |
-| 97 — CSV Import — OUT-only Substitution | 2/2 | In Progress|  |
+| 97 — CSV Import — OUT-only Substitution | 2/2 | Complete    | 2026-09-17 |
 | 98 — Player Card & Mobile Polish | 0/TBD | Not started | - |
 | 99 — Position Vocabulary Reorder | 0/TBD | Not started | - |
 

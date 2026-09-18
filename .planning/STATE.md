@@ -2,20 +2,20 @@
 gsd_state_version: "1.0"
 milestone: v5.1
 milestone_name: Positions, Import Fixes & Mobile Polish
-current_phase: 97
-current_phase_name: CSV Import — OUT-only Substitution
-status: verifying
-stopped_at: Phase 97 executed, verified, code-reviewed, and WR-01 closed - still NOT complete. 97-VERIFICATION.md returned human_needed with zero gaps (13/13 code-verifiable truths). WR-01 (the OUT-only suffix fork silently accepting a mistyped two-player line - threat T-97-01) was FIXED in a9298e35 with three RED-proven CsvParserTest cases; the review's own suggested fix was rejected after being empirically shown to catch only 1 of the 3 shapes it named. IN-01 and IN-02 remain open by choice, so 97-REVIEW.md correctly still reads issues_found. CAVEAT - 97-VERIFICATION.md is a point-in-time record and its CsvParser.java line cites (234-246) are now stale because the fix shifted them; the parser behavior it verified is unchanged apart from rejecting the three malformed shapes. Three real-browser checks (UC-3, UC-4, D-97-04) are persisted in 97-UAT.md. Phase 97's ROADMAP checkbox is correctly still unchecked. The next command is /gsd-verify-work 97 - NOT plan-phase and NOT discuss-phase.
-last_updated: "2026-09-17T14:22:54.311Z"
+current_phase: 98
+current_phase_name: Player Card & Mobile Polish
+status: planning
+stopped_at: "Phase 97 COMPLETE - ROADMAP checkbox verified as [x] by grep (not trusted from the tool's message), UAT 4/4 passed with 0 issues, 97-VERIFICATION.md regenerated against HEAD to status=passed 14/14. Phase 98 has NOT been discussed: no .planning/phases/98-* directory exists at all, so there is neither a 98-CONTEXT.md nor a 98-UI-SPEC.md. The next command is /gsd-discuss-phase 98 - NOT /gsd-plan-phase 98. Phase 98's ROADMAP entry carries '**UI hint**: yes', so /gsd-ui-phase 98 sits between discuss and plan; routing straight to plan would skip two steps. The 'status: planning' field above is the transition tooling's unconditional template value and must NOT be read as routing."
+last_updated: "2026-09-18T02:54:36.636Z"
 last_activity: 2026-09-17
-last_activity_desc: "Phase 97 executed (97-01 + 97-02), verified and code-reviewed. Verification returned human_needed with ZERO gaps - 13/13 truths admitting automated or code-level proof were confirmed by re-run tests. Three real-browser layout checks (UC-3 lone-name wrap, UC-4 guest-name wrap, D-97-04 full prominence) were deferred by explicit developer decision at 97-01's tracer feedback gate and are persisted in 97-UAT.md. Code review: 0 critical, 1 warning, 2 info. The warning (WR-01) was FIXED in a9298e35 - the OUT-only fork now rejects a residual IN/OUT marker, closing threat T-97-01. The review's own suggested fix was NOT used: it was empirically proven to catch only 1 of the 3 shapes it named, missing both shapes it instructed us to test. IN-01 and IN-02 left open deliberately."
-state_head: 36a9dcba4154554a9f1b1eac60f7390de175c680
+last_activity_desc: "Phase 97 closed via /gsd-verify-work. UAT 4/4 passed, 0 issues - the deferred real-browser checks (UC-3 wrap, UC-4 guest marker + wrap, D-97-04 full prominence, UC-5 multi-row independence) all confirmed in a real browser. Test 4 (UC-5 / coverage D10) had been MISSING from 97-UAT.md entirely and was restored during the pass: 97-01-SUMMARY.md declares four human_judgment coverage entries (D6, D8, D9, D10) and uat.classify-coverage returns all four, but only three tests existed. Test subjects were seeded on match 25 (no roster name exceeds 15 chars and no OUT-only event had a guest name, so existing data could not discriminate wrapping) then deleted and verified at 0 rows. 97-VERIFICATION.md was stale - a9298e35 modified CsvParser.java, inside its own covered_digest, after the report shipped - and was REGENERATED against HEAD rather than re-stamped: passed, 14/14, fresh digest. WINDOWS.md unrun-verify item 2 closed. Nyquist validate-phase skipped by developer decision."
+state_head: 11d0e786a41e1d1e975a33ed11b1cf7bcca6d332
 progress:
   total_phases: 4
-  completed_phases: 1
+  completed_phases: 2
   total_plans: 4
   completed_plans: 4
-  percent: 25
+  percent: 50
 ---
 
 # Project State: Futbold
@@ -25,16 +25,19 @@ progress:
 See: .planning/PROJECT.md (updated 2026-09-15 at v5.1 milestone start)
 
 **Core value:** A manager can run their entire team — roster to results — in one place, with stats flowing in automatically from SubTime CSV exports and available to players without extra work.
-**Current focus:** Phase 97 — CSV Import — OUT-only Substitution
+**Current focus:** Phase 98 — Player Card & Mobile Polish (not yet discussed)
 
 ---
 
 ## Current Position
 
-Phase: 97 (CSV Import — OUT-only Substitution) — AWAITING UAT
-Plan: 2 of 2 (both executed, verified, code-reviewed)
-Status: Verification returned `human_needed` — zero gaps, 13/13 code-verifiable truths confirmed with re-run test evidence. Three real-browser checks are persisted in `97-UAT.md` and are the only thing standing between this phase and completion. Next command is `/gsd-verify-work 97` — NOT plan-phase, NOT discuss-phase. The ROADMAP checkbox flips only after those three pass.
-Last activity: 2026-09-17 — Phase 97 executed, verified (human_needed, 0 gaps), code-reviewed, and WR-01 fixed in `a9298e35` (parser now rejects malformed Subs lines that only look OUT-only; IN-01/IN-02 left open)
+Phase: 98 — Player Card & Mobile Polish
+Plan: Not started
+Status: **Not yet discussed** — no `.planning/phases/98-*` directory exists, so there is no
+`98-CONTEXT.md` and no `98-UI-SPEC.md`. Entry point is `/gsd-discuss-phase 98`, NOT
+`/gsd-plan-phase 98`. Phase 98 carries `**UI hint**: yes`, so `/gsd-ui-phase 98` sits between
+discuss and plan.
+Last activity: 2026-09-17 — Phase 97 closed (UAT 4/4, verification regenerated to passed 14/14)
 
 ## v5.1 Roadmap Structure
 
@@ -193,18 +196,31 @@ promoted from PROJECT.md, and one Phase 80 residual. Same posture as v4.1 and v4
 
 ## Session Continuity
 
-Last session: 2026-09-17T14:22:54.285Z
-Stopped at: Phase 97 executed, verified, code-reviewed, and WR-01 closed - still NOT complete. Verification returned human_needed (zero gaps). WR-01 fixed in a9298e35 (three RED-proven tests; the review's own suggested fix was rejected as incorrect). IN-01/IN-02 deliberately open. Three real-browser checks persisted in 97-UAT.md. Next command is /gsd-verify-work 97.
-Resume file: .planning/phases/97-csv-import-out-only-substitution/97-UAT.md
+Last session: 2026-09-18T02:55:00.000Z
+Stopped at: Phase 97 complete and verified closed. Phase 98 NOT yet discussed (no 98-CONTEXT.md,
+no 98-UI-SPEC.md, no phase-98 directory). Next command is `/gsd-discuss-phase 98`.
+Resume file: (none — Phase 97 is closed; `97-UAT.md` is a finished record, not a resume point)
 
 ## Operator Next Steps
 
-- **Both Phase 96 plans are executed.** POS-07, IMPT-13 and TEST-21 are all `Complete` in
-  `.planning/REQUIREMENTS.md`. Phase 96 itself is **not yet marked complete in ROADMAP.md** — run
-  `/gsd-verify-work` next to harvest the 4 deferred human-check questions from 96-01-SUMMARY.md
-  (position picker badges, 360px picker reflow, pitch-diagram dot placement, matrix column order)
-  as end-of-phase UAT, then confirm ROADMAP.md's Phase 96 checkbox actually flips (see CLAUDE.md
-  § "Phase completion is NOT automatic — verify the checkbox").
+- **Phases 96 and 97 are both complete** (ROADMAP checkboxes verified `[x]` by grep, per CLAUDE.md
+  § "Phase completion is NOT automatic"). The stale bullet that used to sit here — claiming Phase 96
+  was not yet marked complete and telling the operator to run `/gsd-verify-work` for it — was wrong
+  by two phases and has been removed.
+- **Next: `/gsd-discuss-phase 98`.** Phase 98 has no directory, no CONTEXT and no UI-SPEC, so
+  discuss is the entry point; `**UI hint**: yes` puts `/gsd-ui-phase 98` between discuss and plan.
+- **Phase 97 residuals (advisory, NOT gaps — no second closure round, per CLAUDE.md calibration
+  rule 2, WR-01 having been the one permitted round):** IN-01 (`SubEvent.playerIn` nullable, no doc
+  comment) and IN-02 (Subs-loop duplicated `j++`) deliberately left open; `hasResidualSubMarker`
+  rejects an all-caps *multi-word* outgoing name (`MARTIN Smith`) as a documented fail-loud
+  tradeoff, while a single all-caps surname is unaffected; no test covers the empty-candidate path
+  (`Sub:  OUT`), which is doubly guarded in code with no reachable failing input found; and
+  `97-01-SUMMARY.md` cites `CsvParserTest` 23/23 while HEAD is 26/26 — accurate at its own commit,
+  which predates `a9298e35`. No SUMMARY was edited to hide that drift.
+- **`mvn -B verify` (the seven Testcontainers ITs) was deliberately NOT re-run** after the WR-01
+  fix: no IT was added or modified, and the change is confined to a pure parser with no Spring
+  context. CI's `test-backend` job runs the full `verify` on push and gates both deploys, so the IT
+  leg is still enforced there.
 - Resolved 2026-09-16: the fixture-scope decision 96-CONTEXT.md's D-96-09 SCOPE NOTE left open was
   put to the developer at 96-02-PLAN.md's Task 2 checkpoint — **Option A** ("Refresh, and add a
   requirement line") was selected. `test-game.csv` was refreshed and `TEST-21` was added to

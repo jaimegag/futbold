@@ -4,16 +4,16 @@ milestone: v5.1
 milestone_name: Positions, Import Fixes & Mobile Polish
 current_phase: 98
 current_phase_name: Player Card & Mobile Polish
-status: verifying
-stopped_at: Phase 98 both plans executed and committed. Real-browser verification was PERFORMED, not deferred (the orchestrator session had Chrome tooling the executors lacked). ROST-10 PASSES at >=768px (header and rightmost action button both end at 861px, delta 0px) and its ROADMAP criterion was amended from "on a phone" because the roster table is hidden md:block and renders no table at 360/390px. STAT-17 FAILS at 390px - the two-column grid yields a 144px pitch card whose smallest label floors at 5.11px, down from 7px pre-phase - and is routed to gap closure per operator decision 2026-09-19. The LCM/RCM clause of criterion 2 is still unverified pending a login to the seeded futbold_demo stack. Next command is /gsd-plan-phase 98 --gaps. KEEP THIS VALUE ON ONE LINE: state.record-session overwrites only the first line and orphans any continuation.
-last_updated: "2026-09-19T03:05:00.000Z"
+status: planning
+stopped_at: "Phase 98 gap-closure round PLANNED, not executed. 98-03-PLAN.md created (gap_closure: true, 1 plan / 2 tasks, wave 1, autonomous) and verified - plan-checker returned VERIFICATION PASSED with 0 blockers / 0 warnings and one INFO advisory. Gates all green: requirements 3/3, decisions 12/12, post-planning gap analysis 15/15, verify-command-paths 0 blockers, failing-directions 0 blockers. Plan commit c71ecc91 (not pushed - manual-push policy). STAT-17 is the ONLY open requirement; CARD-20 and ROST-10 stay Complete, with code-review WR-01/WR-02 folded into the gap plan under CARD-20 and WR-03 as the STAT-17 root cause. The fix raises the phone pitch dot base 12->17cqw (span 15->10, max held at 27cqw) and re-derives the value-print threshold 19.6->22.1cqw; smallest label goes 5.11px->7.238px at the structural 142px pitch-card minimum. ADVISORY: that clears the 7px bar by only ~0.24px, so if the real-browser check reads just under 7px treat it as an antialiasing/rounding artifact and re-derive against the measured number rather than concluding the formula is wrong. Legibility is a real-browser human-check (jsdom has no layout engine); the vitest test pins the FORMULA only. Next command is /gsd-execute-phase 98 --gaps-only. KEEP THIS VALUE ON ONE LINE: state.record-session overwrites only the first line and orphans any continuation."
+last_updated: "2026-09-19T04:11:55.173Z"
 last_activity: 2026-09-19
-last_activity_desc: Phase 98 executed (2 plans, 8 commits, all gates green); real-browser verification performed in a Chrome-capable session - ROST-10 verified and closed with an amended criterion, STAT-17 found to regress label legibility at 390px and routed to gap closure
-state_head: 48b366a273e4cf9ec10744cfd63344c80f1e50d5
+last_activity_desc: Phase 98 gap-closure planned - 98-03-PLAN.md created and plan-checker verified (0 blockers, 0 warnings, 1 INFO advisory on a ~0.24px legibility margin); requirements 3/3, decisions 12/12, post-planning gap analysis 15/15; next is /gsd-execute-phase 98 --gaps-only
+state_head: c71ecc91dd825c1d35a6d7409afc0c9ca3d9db2d
 progress:
   total_phases: 4
   completed_phases: 2
-  total_plans: 6
+  total_plans: 7
   completed_plans: 6
   percent: 50
 ---
@@ -31,12 +31,16 @@ See: .planning/PROJECT.md (updated 2026-09-15 at v5.1 milestone start)
 
 ## Current Position
 
-Phase: 98 (Player Card & Mobile Polish) — EXECUTED, ONE GAP OPEN
-Plan: 2 of 2 executed
-Status: Both plans complete and committed; real-browser verification performed. CARD-20 and
-ROST-10 are closed, STAT-17 is not. (The prose that previously sat here was an orphaned fragment
-of the pre-execution paragraph — `state.record-session` rewrites only the first line — and has
-been replaced with the actual post-execution state.)
+Phase: 98 (Player Card & Mobile Polish) — PLANNED, READY TO EXECUTE (gap-closure round)
+Plan: 3 total — 98-01 and 98-02 executed and verified; 98-03 gap-closure plan created and
+plan-checker verified, NOT yet executed
+Status: CARD-20 and ROST-10 are closed. STAT-17 is the one open requirement, and `98-03-PLAN.md`
+exists to close it — two tasks, one wave: raise the phone pitch dot base (STAT-17 / review WR-03)
+and invalidate the manager tournaments query key on squad save (review WR-01 / WR-02). Checker
+returned VERIFICATION PASSED, 0 blockers / 0 warnings, 1 INFO advisory. (Note for future sessions:
+`state.planned-phase` wrote a plan-based `percent: 86` here and left `status: verifying` plus a
+stale `stopped_at`; all three were hand-corrected — `percent` is phase-based by this project's
+convention, and ROADMAP checkboxes remain authoritative.)
 
 - **CARD-20 — Complete.** Session-gated `GET /api/players/{playerId}/view/tournaments` mirrors the
   token route through the same `findByPlayerId` call, so both auth modes resolve one identical

@@ -166,6 +166,10 @@ Plans:
 - [x] 98-02-PLAN.md — STAT-17 + ROST-10: container-relative pitch dot sizing below 640px (desktop byte-unchanged) and the roster Actions header right-aligned over its row buttons
 - [ ] 98-03-PLAN.md — STAT-17 gap closure: raise the phone pitch dot base from 12 to 17cqw so the smallest position code clears 7px at the pitch card's structural 142px minimum (it floored at 5.11px), delete the dead label floor, and pin the true minimum with a unit test; folds in code-review WR-01 (manager tournaments key never invalidated on squad save) and WR-02 (missing query-key drift guard)
 
+**Cross-cutting constraints:**
+
+- At exactly 640px the desktop fixed-px formula applies, never a blended or interpolated value
+
 ---
 
 ### Phase 99: Position Vocabulary Reorder

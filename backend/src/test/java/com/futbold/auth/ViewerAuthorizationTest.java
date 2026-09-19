@@ -240,4 +240,19 @@ class ViewerAuthorizationTest {
         mockMvc.perform(get("/api/auth/me"))
                 .andExpect(status().isUnauthorized());
     }
+
+    // ------------------------------------------------------------------ //
+    //  98-01 T-98-01: new manager tournaments route must NOT be reachable  //
+    //  anonymously — the plural /api/players/** prefix is .authenticated() //
+    //  while the adjacent singular /api/player/** prefix is permitAll.     //
+    //  Testcontainers ITs run under the permit-all TestSecurityConfig and  //
+    //  cannot prove this; only this real-SecurityConfig slice can.        //
+    // ------------------------------------------------------------------ //
+
+    @Test
+    @DisplayName("Unauthenticated GET /api/players/1/view/tournaments -> 401")
+    void unauthenticatedGetManagerTournaments_returns401() throws Exception {
+        mockMvc.perform(get("/api/players/1/view/tournaments"))
+                .andExpect(status().isUnauthorized());
+    }
 }

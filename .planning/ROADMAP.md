@@ -158,13 +158,13 @@ to, so it should be checked after those dots exist)
      900px: header right edge 861px vs rightmost action button 861px — delta 0px — with the
      aligning element a `div.text-right` wrapper inside the `th`, not the bare header cell.)
 **UI hint**: yes
-**Plans**: 3 plans (2 executed; 1 gap-closure plan open)
+**Plans**: 3/3 plans executed (2 executed; 1 gap-closure plan open)
 
 Plans:
 
 - [x] 98-01-PLAN.md — CARD-20: session-gated `GET /api/players/{playerId}/view/tournaments` manager mirror, converging the trading card's By Tournament filter on the player-scoped list for both auth modes
 - [x] 98-02-PLAN.md — STAT-17 + ROST-10: container-relative pitch dot sizing below 640px (desktop byte-unchanged) and the roster Actions header right-aligned over its row buttons
-- [ ] 98-03-PLAN.md — STAT-17 gap closure: raise the phone pitch dot base from 12 to 17cqw so the smallest position code clears 7px at the pitch card's structural 142px minimum (it floored at 5.11px), delete the dead label floor, and pin the true minimum with a unit test; folds in code-review WR-01 (manager tournaments key never invalidated on squad save) and WR-02 (missing query-key drift guard)
+- [x] 98-03-PLAN.md — STAT-17 gap closure: raise the phone pitch dot base from 12 to 17cqw so the smallest position code clears 7px at the pitch card's structural 142px minimum (it floored at 5.11px), delete the dead label floor, and pin the true minimum with a unit test; folds in code-review WR-01 (manager tournaments key never invalidated on squad save) and WR-02 (missing query-key drift guard)
 
 **Cross-cutting constraints:**
 
@@ -214,7 +214,7 @@ reorders; nothing here is meaningful until those exist)
 | 95 — Failsafe Corpus Paydown | 3/3 | Complete    | 2026-09-14 |
 | 96 — Position Vocabulary & Import Translation | 2/2 | Complete    | 2026-09-16 |
 | 97 — CSV Import — OUT-only Substitution | 2/2 | Complete    | 2026-09-17 |
-| 98 — Player Card & Mobile Polish | 2/2 | In Progress|  |
+| 98 — Player Card & Mobile Polish | 3/3 | In Progress|  |
 | 99 — Position Vocabulary Reorder | 0/TBD | Not started | - |
 
 Phases 1–95 (v0.1–v5.0): all complete — see `.planning/milestones/` for per-milestone detail.

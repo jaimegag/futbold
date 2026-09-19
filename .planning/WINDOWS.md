@@ -1,10 +1,10 @@
 ---
 schema_version: 1
-open_count: 1
+open_count: 2
 waived_count: 0
 fixed_count: 1
-total_count: 2
-last_updated: 2026-09-18T02:41:07.883Z
+total_count: 3
+last_updated: 2026-09-19T05:09:37.874Z
 ---
 
 # Broken Windows Ledger
@@ -17,6 +17,7 @@ last_updated: 2026-09-18T02:41:07.883Z
 |----|-------|------|------|------|-------------|--------|--------|-------------|-------------|
 | 1 | 89 | deviation | CLAUDE.md |  | Task 1's verify gate 'grep -c "Do not trust" CLAUDE.md' == 0 is overly broad: it false-positives against an unrelated pre-existing sentence at line ~188 ('Do not trust that message') in the Phase Completion section, unrelated to the D-08 self-discipline paragraph the gate was meant to check. Semantic intent verified independently instead (zero occurrences of the literal D-08 paragraph text). | open |  | 2026-09-02T23:52:53.490Z |  |
 | 2 | 97 | unrun-verify | frontend/src/features/match/MatchEventTimeline.tsx |  | UC-3/UC-4/D-97-04 real-browser human-check for OUT-only substitution rendering (wrap behavior, guest-name styling, full-prominence/no-dimming) deferred to end-of-phase UAT per developer decision at 97-01's tracer feedback gate | fixed |  | 2026-09-17T14:12:25.338Z | 2026-09-18T02:41:07.883Z |
+| 3 | 98 | deviation | frontend/src/features/match/useMatchMutations.ts |  | 98-03 WR-01 fix invalidates viewTournamentsManager(playerId) only for players PRESENT in a saved squad; a player REMOVED from a squad is absent from the array so their By Tournament list is not invalidated and may list a stale tournament until the 60s staleTime expires. Named residual, not chased, per plan (proportionality). The token-side viewTournaments(token) key has the same inherited gap and is keyed by a token the mutation does not have. | open |  | 2026-09-19T05:09:37.874Z |  |
 
 ````json
 [
@@ -43,6 +44,19 @@ last_updated: 2026-09-18T02:41:07.883Z
     "reason": "",
     "recorded_at": "2026-09-17T14:12:25.338Z",
     "resolved_at": "2026-09-18T02:41:07.883Z",
+    "milestone": "v5.1"
+  },
+  {
+    "id": 3,
+    "kind": "deviation",
+    "phase": "98",
+    "file": "frontend/src/features/match/useMatchMutations.ts",
+    "line": null,
+    "description": "98-03 WR-01 fix invalidates viewTournamentsManager(playerId) only for players PRESENT in a saved squad; a player REMOVED from a squad is absent from the array so their By Tournament list is not invalidated and may list a stale tournament until the 60s staleTime expires. Named residual, not chased, per plan (proportionality). The token-side viewTournaments(token) key has the same inherited gap and is keyed by a token the mutation does not have.",
+    "status": "open",
+    "reason": "",
+    "recorded_at": "2026-09-19T05:09:37.874Z",
+    "resolved_at": null,
     "milestone": "v5.1"
   }
 ]

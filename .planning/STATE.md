@@ -4,18 +4,18 @@ milestone: v5.1
 milestone_name: Positions, Import Fixes & Mobile Polish
 current_phase: 98
 current_phase_name: Player Card & Mobile Polish
-status: planning
-stopped_at: "Phase 98 gap-closure round PLANNED, not executed. 98-03-PLAN.md created (gap_closure: true, 1 plan / 2 tasks, wave 1, autonomous) and verified - plan-checker returned VERIFICATION PASSED with 0 blockers / 0 warnings and one INFO advisory. Gates all green: requirements 3/3, decisions 12/12, post-planning gap analysis 15/15, verify-command-paths 0 blockers, failing-directions 0 blockers. Plan commit c71ecc91 (not pushed - manual-push policy). STAT-17 is the ONLY open requirement; CARD-20 and ROST-10 stay Complete, with code-review WR-01/WR-02 folded into the gap plan under CARD-20 and WR-03 as the STAT-17 root cause. The fix raises the phone pitch dot base 12->17cqw (span 15->10, max held at 27cqw) and re-derives the value-print threshold 19.6->22.1cqw; smallest label goes 5.11px->7.238px at the structural 142px pitch-card minimum. ADVISORY: that clears the 7px bar by only ~0.24px, so if the real-browser check reads just under 7px treat it as an antialiasing/rounding artifact and re-derive against the measured number rather than concluding the formula is wrong. Legibility is a real-browser human-check (jsdom has no layout engine); the vitest test pins the FORMULA only. Next command is /gsd-execute-phase 98 --gaps-only. KEEP THIS VALUE ON ONE LINE: state.record-session overwrites only the first line and orphans any continuation."
-last_updated: "2026-09-19T04:11:55.173Z"
+status: executing
+stopped_at: "Completed 98-03-PLAN.md (STAT-17 gap closure + WR-01/WR-02 cache-staleness hardening). Phase 98 now 3/3 plans complete, all three requirements (CARD-20, STAT-17, ROST-10) Complete in REQUIREMENTS.md. Full frontend gate green (456 tests). ROADMAP checkbox for Phase 98 correctly remains unflipped pending /gsd-verify-work 98 (phase completion is not automatic, per this project's CLAUDE.md rule). Next: /gsd-verify-work 98."
+last_updated: "2026-09-19T05:12:04.391Z"
 last_activity: 2026-09-19
-last_activity_desc: Phase 98 gap-closure planned - 98-03-PLAN.md created and plan-checker verified (0 blockers, 0 warnings, 1 INFO advisory on a ~0.24px legibility margin); requirements 3/3, decisions 12/12, post-planning gap analysis 15/15; next is /gsd-execute-phase 98 --gaps-only
-state_head: c71ecc91dd825c1d35a6d7409afc0c9ca3d9db2d
+last_activity_desc: Phase 98 execution complete (3/3 plans); pending /gsd-verify-work 98
+state_head: 4fb42f6c416a0e78eeda923cb14f17447ce1db01
 progress:
   total_phases: 4
-  completed_phases: 2
+  completed_phases: 6
   total_plans: 7
-  completed_plans: 6
-  percent: 50
+  completed_plans: 7
+  percent: 100
 ---
 
 # Project State: Futbold
@@ -31,41 +31,39 @@ See: .planning/PROJECT.md (updated 2026-09-15 at v5.1 milestone start)
 
 ## Current Position
 
-Phase: 98 (Player Card & Mobile Polish) — PLANNED, READY TO EXECUTE (gap-closure round)
-Plan: 3 total — 98-01 and 98-02 executed and verified; 98-03 gap-closure plan created and
-plan-checker verified, NOT yet executed
-Status: CARD-20 and ROST-10 are closed. STAT-17 is the one open requirement, and `98-03-PLAN.md`
-exists to close it — two tasks, one wave: raise the phone pitch dot base (STAT-17 / review WR-03)
-and invalidate the manager tournaments query key on squad save (review WR-01 / WR-02). Checker
-returned VERIFICATION PASSED, 0 blockers / 0 warnings, 1 INFO advisory. (Note for future sessions:
-`state.planned-phase` wrote a plan-based `percent: 86` here and left `status: verifying` plus a
-stale `stopped_at`; all three were hand-corrected — `percent` is phase-based by this project's
-convention, and ROADMAP checkboxes remain authoritative.)
+Phase: 98 (Player Card & Mobile Polish) — EXECUTION COMPLETE, pending `/gsd-verify-work 98`
+Plan: 3 of 3 — 98-01, 98-02 and 98-03 all executed, committed and summarized.
+Status: All three requirements (CARD-20, STAT-17, ROST-10) are `Complete` in REQUIREMENTS.md.
+`98-03-PLAN.md` closed the one gap 98-VERIFICATION.md's first pass left open (STAT-17's 390px
+legibility floor) and folded in code-review findings WR-01/WR-02/WR-03. Full frontend gate green
+(456 tests, `lint && test && build`). ROADMAP checkbox for Phase 98 correctly remains `[ ]` —
+phase completion is not automatic; `/gsd-verify-work 98` is the next command. (Note for future
+sessions: `state.planned-phase` wrote a plan-based `percent: 86` here and left `status: verifying`
+plus a stale `stopped_at`; all three were hand-corrected — `percent` is phase-based by this
+project's convention, and ROADMAP checkboxes remain authoritative.)
 
 - **CARD-20 — Complete.** Session-gated `GET /api/players/{playerId}/view/tournaments` mirrors the
   token route through the same `findByPlayerId` call, so both auth modes resolve one identical
   player-scoped list. Full backend `mvn -B verify` green including all seven Testcontainers ITs.
+  `98-03` additionally closed WR-01 (squad-save now invalidates the manager tournaments cache key
+  per affected player) and WR-02 (pinned-shape + cache-isolation drift guard).
 - **ROST-10 — Complete.** Verified at 900px: header right edge 861px vs rightmost action button
   861px (delta 0px), with the aligning element a `div.text-right` *inside* the `th`, not the bare
   header cell. The roster table is `hidden md:block`, so nothing renders at 360/390px — ROADMAP
   success criterion 3 was amended from "On a phone" to "At >=768px", reason recorded inline.
-- **STAT-17 — GAP.** The container-relative rewrite achieves its goal: dots hold 11.8–26.8% of
-  pitch-card width at both 360px and 390px (vs the ~14% collapse it set out to fix), and 1280px is
-  provably still on the untouched desktop path (21–47px dots, 7/7.5/8.5px labels), so D-98-08
-  holds. But at 390px the `auto-fill,minmax(168px,1fr)` grid takes two columns, the pitch card is
-  only 144px, and the smallest label floors at 5.11px — below the 7px it rendered pre-phase. That
-  is an absolute-legibility regression at one of the two widths the requirement names. Operator
-  decision 2026-09-19: open a gap plan rather than accept or waive. The `LCM`/`RCM` clause is not
-  verifiable against real data (0 such rows in the dev DB, none in `seed-demo.sh`); rows were
-  seeded into the throwaway `futbold_demo`, and the check was COMPLETED on 2026-09-19 once the
-  operator logged in. Result: `LCM`/`RCM` render at their Phase 96 coordinates, labelled and never
-  dropped, at both widths, with container-invariant sizing (13.5%→13.4% and 12.2%→12.1% of pitch
-  width). Legible at 360px (11.96px / 10.86px labels); NOT legible at 390px (5.78px / 5.25px),
-  where a 4-minute `RCM` is the smallest dot on the card — the exact one-substitute-appearance
-  case the backstop truth names. The clause corroborates the existing STAT-17 gap rather than
-  opening a second one. The real `futbold` DB was never written to (0 `LCM`/`RCM` rows).
+- **STAT-17 — Complete (gap closed by 98-03).** The container-relative rewrite from 98-02 achieved
+  its relative goal but regressed the absolute one: at 390px the pitch card collapsed to its
+  structural 142px minimum and the smallest label floored at 5.11px, below the pre-phase 7px bar.
+  `98-03` raised the phone pitch dot base 12→17cqw (span 15→10, max held at 27cqw unchanged,
+  value-print threshold re-derived 19.6→22.1cqw) and deleted the dead unreachable label floor
+  WR-03 identified. Real-browser re-verification (reproduced at the 142px structural minimum via
+  Chrome's 500px window clamp, not a literal 390px viewport) measured the smallest label — `RCM`,
+  the 4-minute one-substitute-appearance case — at **7.23px**, within 0.01px of the 7.238px the
+  plan predicted; all 52 checked dots showed 0 covered label centres; 1280px desktop rendering
+  confirmed byte-unchanged (D-98-08). `LCM`/`RCM` all render, labelled, none dropped: 7.58 / 7.23 /
+  7.55 / 7.39px. Full detail: `98-03-SUMMARY.md`.
 
-Last activity: 2026-09-19 — Phase 98 executed and browser-verified; STAT-17 routed to gap closure
+Last activity: 2026-09-19 — Phase 98 execution complete (3/3 plans); pending `/gsd-verify-work 98`
 
 ## v5.1 Roadmap Structure
 
@@ -224,8 +222,8 @@ promoted from PROJECT.md, and one Phase 80 residual. Same posture as v4.1 and v4
 
 ## Session Continuity
 
-Last session: 2026-09-19T02:50:55.162Z
-Stopped at: Completed 98-02-PLAN.md (STAT-17 pitch phone sizing, ROST-10 roster header alignment). Both fixes' real-browser human-checks (360px/390px) deferred to end-of-phase UAT — no Chrome tool access in this executor context. Phase 98 (both plans 01 and 02) now execution-complete; ready for /gsd-verify-work 98.
+Last session: 2026-09-19T05:12:04.360Z
+Stopped at: Completed 98-03-PLAN.md (STAT-17 gap closure + WR-01/WR-02 cache-staleness hardening). Phase 98 now 3/3 plans complete, all three requirements (CARD-20, STAT-17, ROST-10) Complete in REQUIREMENTS.md. Full frontend gate green (456 tests). ROADMAP checkbox for Phase 98 correctly remains unflipped pending /gsd-verify-work 98 (phase completion is not automatic, per this project's CLAUDE.md rule). Next: /gsd-verify-work 98.
 Resume file: None
 
 ## Operator Next Steps
@@ -234,17 +232,16 @@ Resume file: None
   § "Phase completion is NOT automatic"). The stale bullet that used to sit here — claiming Phase 96
   was not yet marked complete and telling the operator to run `/gsd-verify-work` for it — was wrong
   by two phases and has been removed.
-- **Next: `/gsd-execute-phase 98`.** Phase 98 is fully planned — `98-CONTEXT.md` (12 decisions),
-  `98-UI-SPEC.md` (checker-approved), `98-PATTERNS.md`, and 2 verified plans, all committed at
-  `dffdfe04`. Discuss, ui-phase and plan are all complete; the UI-hint step that used to sit in
-  this bullet is DONE. The ROADMAP checkbox for Phase 98 correctly remains `[ ]` — planning does
-  not complete a phase.
-- **Phase 98 carries two `<human-check>` real-browser proofs** (STAT-17 dot legibility/size,
-  ROST-10 header alignment) at 360px and 390px. jsdom has no layout engine, so ROADMAP success
-  criteria 2 and 3 **cannot be closed by any vitest run** — they need a Chrome-capable session at
-  end of phase. Phases 90-04, 90-07, 92-04 and 94-03 each deferred exactly this proof for lack of
-  browser tooling in the executor context; it is the most common reason a futbold phase stalls
-  before UAT. Plan for a session that has `mcp__claude-in-chrome__*` available.
+- **Next: `/gsd-verify-work 98`.** Phase 98 execution is DONE — 3/3 plans, 3/3 requirements
+  (CARD-20, STAT-17, ROST-10) `Complete` in REQUIREMENTS.md, full frontend gate green. The two
+  `<human-check>` real-browser proofs (STAT-17 dot legibility/size, ROST-10 header alignment) were
+  both already performed and resolved during execution (STAT-17's initial 390px check failed and
+  routed to the `98-03` gap-closure round; the re-check after `98-03` passed — see
+  `98-03-SUMMARY.md`), so verify-work should find nothing outstanding on that front. The ROADMAP
+  checkbox for Phase 98 correctly remains `[ ]` — `/gsd-verify-work` is what flips it, not
+  execution. **Do not route to `/gsd-plan-phase 99` after this** — Phase 99 has no
+  `99-CONTEXT.md`/`99-UI-SPEC.md`, so the next command after verify-work is `/gsd-discuss-phase 99`
+  per this project's CLAUDE.md handoff rule.
 - **Phase 97 residuals (advisory, NOT gaps — no second closure round, per CLAUDE.md calibration
   rule 2, WR-01 having been the one permitted round):** IN-01 (`SubEvent.playerIn` nullable, no doc
   comment) and IN-02 (Subs-loop duplicated `j++`) deliberately left open; `hasResidualSubMarker`
@@ -349,6 +346,7 @@ Resume file: None
 | Phase 97 P02 | ~12min | 2 tasks | 2 files |
 | Phase 98 P01 | 20min | 3 tasks | 7 files |
 | Phase 98 P02 | 8min | 2 tasks | 4 files |
+| Phase 98 P03 | 40min | 2 tasks | 5 files |
 
 ## Decisions
 
@@ -451,6 +449,8 @@ Resume file: None
 - [Phase 98]: Phase 98 Plan 01: D-98-01/D-98-02 implemented exactly as locked — new GET /api/players/{playerId}/view/tournaments delegates to tournamentService.findByPlayerId with zero new service/repository code, proven identical to the token route via a direct id-list-equality IT.
 - [Phase 98]: Phase 98 Plan 02: D-98-06/D-98-08 implemented exactly as locked — viewport matchMedia gate (never container width) for phone-only cqw pitch dot sizing, separate numeric variables per branch to avoid string/number coercion; D-98-10/D-98-11/D-98-12 implemented exactly as locked — only columns.tsx's header property changed to a right-aligning render function, PlayerRowActions/SortableHeader/MatchTable/TournamentTable all provably untouched
 - [Phase 98]: Phase 98 real-browser verification + code review (orchestrator session, 2026-09-19): ROST-10 CLOSED — verified at 900px (header and rightmost action button both end at 861px, delta 0px; aligning element is a `div.text-right` inside the `th`, not the bare cell), and ROADMAP criterion 3 amended from "On a phone" to ">=768px" because the roster table is `hidden md:block` and renders nothing at 360/390px, so the criterion as written was unsatisfiable. STAT-17 NOT closed — container-relative sizing works (dots hold 11.8–26.8% of pitch-card width at both 360px and 390px vs the ~14% collapse it fixed, and 1280px is provably unchanged so D-98-08 holds), but at 390px the two-column grid yields a 144px card whose smallest label floors at 5.11px, down from 7px pre-phase: an absolute-legibility regression at a width the requirement names. Root cause is WR-03 — `Math.max(3.4, dotSizeCqw * 0.3)` is dead code since `dotSizeCqw` is bounded to [12,27]. WR-01 independently confirmed (not taken on the reviewer's word): `viewTournamentsManager` appears in exactly 2 places repo-wide and in 0 of 45 `invalidateQueries` call sites, `useUpdateSquad` invalidates only `matches.squad(matchId)`, global `staleTime` is 60s, and the key it replaced (`tournaments.all`) had 5 invalidations — so squad changes leave the By Tournament list stale. Operator decisions: open a gap plan for STAT-17; fold WR-01/WR-02/WR-03 into that same plan; keep CARD-20 Complete because its requirement text (correct list contents, both auth modes, pinned by a test) is met and WR-01 is staleness, not a wrong list. The `LCM`/`RCM` clause of criterion 2 remains unverified — neither the dev DB (7 codes, 0 rows) nor `seed-demo.sh` carries those codes, so rows were seeded into a throwaway `futbold_demo` with a separate stack on :8081/:5174, pending an operator login. The real `futbold` database was never written to (re-confirmed: 0 LCM/RCM rows).
+- [Phase 98]: Phase 98: 98-03 STAT-17 gap closure — phone pitch dot base raised 12->17cqw (span 15->10, max held at 27cqw), value-print threshold re-derived 19.6->22.1cqw; smallest label 5.11px->7.23px measured in a real browser at the 142px structural pitch-card minimum (reproduced via Chrome's 500px window-width clamp, not a literal 390px render). Dead unreachable label floor (WR-03) deleted. — The minimum label is now dot base times label ratio with no separate floor constant, pinned by a unit test that fails if the base is tuned back down. jsdom cannot observe layout; the real-browser check is the only proof.
+- [Phase 98]: Phase 98: 98-03 WR-01/WR-02 — useUpdateSquad now invalidates queryKeys.players.viewTournamentsManager(playerId) for every player in a saved squad (never a broad player-view prefix), closing the CARD-20 cache-staleness finding; queryKeys.test.ts gained a pinned-shape + cache-isolation guard for viewTournamentsManager. — Squad-removal and the token-side viewTournaments(token) key keep the same theoretical staleness gap; recorded as named residuals in WINDOWS.md (id 3) rather than fixed, per this project's proportionality rule.
 
 ## Deferred Items — Acknowledged at Milestone Close
 

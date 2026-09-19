@@ -53,7 +53,13 @@ been replaced with the actual post-execution state.)
   is an absolute-legibility regression at one of the two widths the requirement names. Operator
   decision 2026-09-19: open a gap plan rather than accept or waive. The `LCM`/`RCM` clause is not
   verifiable against real data (0 such rows in the dev DB, none in `seed-demo.sh`); rows were
-  seeded into the throwaway `futbold_demo` for that check, which is still pending.
+  seeded into the throwaway `futbold_demo`, and the check was COMPLETED on 2026-09-19 once the
+  operator logged in. Result: `LCM`/`RCM` render at their Phase 96 coordinates, labelled and never
+  dropped, at both widths, with container-invariant sizing (13.5%→13.4% and 12.2%→12.1% of pitch
+  width). Legible at 360px (11.96px / 10.86px labels); NOT legible at 390px (5.78px / 5.25px),
+  where a 4-minute `RCM` is the smallest dot on the card — the exact one-substitute-appearance
+  case the backstop truth names. The clause corroborates the existing STAT-17 gap rather than
+  opening a second one. The real `futbold` DB was never written to (0 `LCM`/`RCM` rows).
 
 Last activity: 2026-09-19 — Phase 98 executed and browser-verified; STAT-17 routed to gap closure
 

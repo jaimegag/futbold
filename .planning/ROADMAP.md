@@ -68,7 +68,7 @@ a handful of player- and manager-facing rough edges.
   codes across both vocabulary sources and translate SubTime `LF`/`RF` import rows into them
 - [x] **Phase 97: CSV Import — OUT-only Substitution** - Accept a substitution CSV line with no (completed 2026-09-17)
   incoming player and render it as a player-off event in the match timeline
-- [ ] **Phase 98: Player Card & Mobile Polish** - Scope the trading card's tournament filter to
+- [x] **Phase 98: Player Card & Mobile Polish** - Scope the trading card's tournament filter to (completed 2026-09-19)
   played-in tournaments only, and fix two phone-layout rough edges
 - [ ] **Phase 99: Position Vocabulary Reorder** - Apply one pitch-faithful defense-to-offense,
   left-to-right order to both the canonical vocabulary and the stats matrix column ranking
@@ -214,7 +214,7 @@ reorders; nothing here is meaningful until those exist)
 | 95 — Failsafe Corpus Paydown | 3/3 | Complete    | 2026-09-14 |
 | 96 — Position Vocabulary & Import Translation | 2/2 | Complete    | 2026-09-16 |
 | 97 — CSV Import — OUT-only Substitution | 2/2 | Complete    | 2026-09-17 |
-| 98 — Player Card & Mobile Polish | 3/3 | In Progress|  |
+| 98 — Player Card & Mobile Polish | 3/3 | Complete    | 2026-09-19 |
 | 99 — Position Vocabulary Reorder | 0/TBD | Not started | - |
 
 Phases 1–95 (v0.1–v5.0): all complete — see `.planning/milestones/` for per-milestone detail.

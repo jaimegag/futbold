@@ -2,20 +2,20 @@
 gsd_state_version: "1.0"
 milestone: v5.1
 milestone_name: Positions, Import Fixes & Mobile Polish
-current_phase: 98
-current_phase_name: Player Card & Mobile Polish
-status: executing
-stopped_at: "Completed 98-03-PLAN.md (STAT-17 gap closure + WR-01/WR-02 cache-staleness hardening). Phase 98 now 3/3 plans complete, all three requirements (CARD-20, STAT-17, ROST-10) Complete in REQUIREMENTS.md. Full frontend gate green (456 tests). ROADMAP checkbox for Phase 98 correctly remains unflipped pending /gsd-verify-work 98 (phase completion is not automatic, per this project's CLAUDE.md rule). Next: /gsd-verify-work 98."
-last_updated: "2026-09-19T05:12:04.391Z"
+current_phase: 99
+current_phase_name: Position Vocabulary Reorder
+status: planning
+stopped_at: Phase 98 complete, ready to plan Phase 99
+last_updated: "2026-09-19T12:51:18.903Z"
 last_activity: 2026-09-19
-last_activity_desc: Phase 98 execution complete (3/3 plans); pending /gsd-verify-work 98
-state_head: 4fb42f6c416a0e78eeda923cb14f17447ce1db01
+last_activity_desc: Phase 98 complete, transitioned to Phase 99
+state_head: 7660f5dfce264c6177626b4ed10ac72db06664b6
 progress:
   total_phases: 4
-  completed_phases: 6
+  completed_phases: 3
   total_plans: 7
   completed_plans: 7
-  percent: 100
+  percent: 75
 ---
 
 # Project State: Futbold
@@ -31,9 +31,9 @@ See: .planning/PROJECT.md (updated 2026-09-15 at v5.1 milestone start)
 
 ## Current Position
 
-Phase: 98 (Player Card & Mobile Polish) — EXECUTION COMPLETE, pending `/gsd-verify-work 98`
-Plan: 3 of 3 — 98-01, 98-02 and 98-03 all executed, committed and summarized.
-Status: All three requirements (CARD-20, STAT-17, ROST-10) are `Complete` in REQUIREMENTS.md.
+Phase: 99 — Position Vocabulary Reorder
+Plan: Not started
+Status: Ready to plan
 `98-03-PLAN.md` closed the one gap 98-VERIFICATION.md's first pass left open (STAT-17's 390px
 legibility floor) and folded in code-review findings WR-01/WR-02/WR-03. Full frontend gate green
 (456 tests, `lint && test && build`). ROADMAP checkbox for Phase 98 correctly remains `[ ]` —
@@ -63,7 +63,7 @@ project's convention, and ROADMAP checkboxes remain authoritative.)
   confirmed byte-unchanged (D-98-08). `LCM`/`RCM` all render, labelled, none dropped: 7.58 / 7.23 /
   7.55 / 7.39px. Full detail: `98-03-SUMMARY.md`.
 
-Last activity: 2026-09-19 — Phase 98 execution complete (3/3 plans); pending `/gsd-verify-work 98`
+Last activity: 2026-09-19 — Phase 98 complete, transitioned to Phase 99
 
 ## v5.1 Roadmap Structure
 
@@ -223,7 +223,7 @@ promoted from PROJECT.md, and one Phase 80 residual. Same posture as v4.1 and v4
 ## Session Continuity
 
 Last session: 2026-09-19T05:12:04.360Z
-Stopped at: Completed 98-03-PLAN.md (STAT-17 gap closure + WR-01/WR-02 cache-staleness hardening). Phase 98 now 3/3 plans complete, all three requirements (CARD-20, STAT-17, ROST-10) Complete in REQUIREMENTS.md. Full frontend gate green (456 tests). ROADMAP checkbox for Phase 98 correctly remains unflipped pending /gsd-verify-work 98 (phase completion is not automatic, per this project's CLAUDE.md rule). Next: /gsd-verify-work 98.
+Stopped at: Phase 98 complete, ready to plan Phase 99
 Resume file: None
 
 ## Operator Next Steps

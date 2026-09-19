@@ -38,6 +38,20 @@ describe('queryKeys', () => {
       ]);
     });
 
+    it('viewTournamentsManager(playerId) matches ["player-view", "tournaments-manager", playerId]', () => {
+      expect(queryKeys.players.viewTournamentsManager(9)).toEqual([
+        'player-view',
+        'tournaments-manager',
+        9,
+      ]);
+    });
+
+    it('viewTournamentsManager(id) is not equal to viewTournaments(token) for the same underlying value (98-03 WR-02, cache isolation)', () => {
+      expect(queryKeys.players.viewTournamentsManager(9)).not.toEqual(
+        queryKeys.players.viewTournaments('9')
+      );
+    });
+
     it('token(id) matches ["player-token", id]', () => {
       expect(queryKeys.players.token(9)).toEqual(['player-token', 9]);
     });

@@ -5,7 +5,7 @@ milestone_name: Positions, Import Fixes & Mobile Polish
 current_phase: 99
 current_phase_name: Position Vocabulary Reorder
 status: planning
-stopped_at: Phase 98 complete, ready to plan Phase 99
+stopped_at: "Phase 98 COMPLETE and closed (3/3 plans, 3/3 requirements CARD-20/STAT-17/ROST-10, verifier 18/18, ROADMAP checkbox [x] verified by grep, origin todo closed). Phase 99 is NOT yet discussed — there is no .planning/phases/99-* directory at all, so no 99-CONTEXT.md and no 99-UI-SPEC.md. ROADMAP marks Phase 99 **UI hint: yes**, so the correct route is /gsd-discuss-phase 99, THEN /gsd-ui-phase 99, THEN /gsd-plan-phase 99 — going straight to plan skips TWO steps. IGNORE the status: planning field above and the 'ready to plan' phrasing phase.complete writes unconditionally at every close; both route the wrong way when the next phase has no CONTEXT.md (CLAUDE.md documents this; it has misfired three times). KEEP THIS VALUE ON ONE LINE: state.record-session overwrites only the first line and orphans any continuation."
 last_updated: "2026-09-19T12:51:18.903Z"
 last_activity: 2026-09-19
 last_activity_desc: Phase 98 complete, transitioned to Phase 99
@@ -25,7 +25,7 @@ progress:
 See: .planning/PROJECT.md (updated 2026-09-15 at v5.1 milestone start)
 
 **Core value:** A manager can run their entire team — roster to results — in one place, with stats flowing in automatically from SubTime CSV exports and available to players without extra work.
-**Current focus:** Phase 98 — Player Card & Mobile Polish
+**Current focus:** Phase 99 — Position Vocabulary Reorder (not yet discussed)
 
 ---
 
@@ -33,14 +33,21 @@ See: .planning/PROJECT.md (updated 2026-09-15 at v5.1 milestone start)
 
 Phase: 99 — Position Vocabulary Reorder
 Plan: Not started
-Status: Ready to plan
-`98-03-PLAN.md` closed the one gap 98-VERIFICATION.md's first pass left open (STAT-17's 390px
-legibility floor) and folded in code-review findings WR-01/WR-02/WR-03. Full frontend gate green
-(456 tests, `lint && test && build`). ROADMAP checkbox for Phase 98 correctly remains `[ ]` —
-phase completion is not automatic; `/gsd-verify-work 98` is the next command. (Note for future
-sessions: `state.planned-phase` wrote a plan-based `percent: 86` here and left `status: verifying`
-plus a stale `stopped_at`; all three were hand-corrected — `percent` is phase-based by this
-project's convention, and ROADMAP checkboxes remain authoritative.)
+Status: NOT YET DISCUSSED — there is no `.planning/phases/99-*` directory at all, so no
+99-CONTEXT.md and no 99-UI-SPEC.md. ROADMAP marks Phase 99 **UI hint: yes**, so the route is
+`/gsd-discuss-phase 99` → `/gsd-ui-phase 99` → `/gsd-plan-phase 99`; going straight to plan skips
+TWO steps. (The frontmatter `status: planning` and the "ready to plan Phase 99" wording are written
+unconditionally by `phase.complete` at every close and route the wrong way whenever the next phase
+has no CONTEXT.md — CLAUDE.md documents this, and it has misfired three times in this repo.)
+
+Phase 98 closed 2026-09-19: 3/3 plans, 3/3 requirements, verifier 18/18 must-haves, ROADMAP
+checkbox `[x]` confirmed by grep, and CARD-20's origin todo moved to `todos/completed/`. Full
+frontend gate green (456 tests across 43 files, `lint && test && build`) and backend `mvn -B test`
+green (76 tests, incl. phases 96/97 suites). (Note for future sessions: STATE.md's `progress` block
+was corrupted THREE times during that single run — by `state.begin-phase`, by the sequential
+executor's own STATE write, and by `phase.complete`, which left `completed_phases: 7` against
+`total_phases: 4` while reporting `preservation_warnings: progress`. All three were hand-corrected;
+`percent` is phase-based by this project's convention and ROADMAP checkboxes remain authoritative.)
 
 - **CARD-20 — Complete.** Session-gated `GET /api/players/{playerId}/view/tournaments` mirrors the
   token route through the same `findByPlayerId` call, so both auth modes resolve one identical
@@ -223,7 +230,7 @@ promoted from PROJECT.md, and one Phase 80 residual. Same posture as v4.1 and v4
 ## Session Continuity
 
 Last session: 2026-09-19T05:12:04.360Z
-Stopped at: Phase 98 complete, ready to plan Phase 99
+Stopped at: Phase 98 complete and closed (3/3 plans, verifier 18/18, ROADMAP checkbox `[x]` grep-confirmed, origin todo closed, all gates green). Phase 99 is NOT yet discussed — no `.planning/phases/99-*` directory, no 99-CONTEXT.md, no 99-UI-SPEC.md; ROADMAP marks it **UI hint: yes**, so the route is `/gsd-discuss-phase 99` → `/gsd-ui-phase 99` → `/gsd-plan-phase 99`, never straight to plan. KEEP THIS VALUE ON ONE LINE: state.record-session rewrites only the first line and orphans any continuation.
 Resume file: None
 
 ## Operator Next Steps
@@ -232,16 +239,27 @@ Resume file: None
   § "Phase completion is NOT automatic"). The stale bullet that used to sit here — claiming Phase 96
   was not yet marked complete and telling the operator to run `/gsd-verify-work` for it — was wrong
   by two phases and has been removed.
-- **Next: `/gsd-verify-work 98`.** Phase 98 execution is DONE — 3/3 plans, 3/3 requirements
-  (CARD-20, STAT-17, ROST-10) `Complete` in REQUIREMENTS.md, full frontend gate green. The two
-  `<human-check>` real-browser proofs (STAT-17 dot legibility/size, ROST-10 header alignment) were
-  both already performed and resolved during execution (STAT-17's initial 390px check failed and
-  routed to the `98-03` gap-closure round; the re-check after `98-03` passed — see
-  `98-03-SUMMARY.md`), so verify-work should find nothing outstanding on that front. The ROADMAP
-  checkbox for Phase 98 correctly remains `[ ]` — `/gsd-verify-work` is what flips it, not
-  execution. **Do not route to `/gsd-plan-phase 99` after this** — Phase 99 has no
-  `99-CONTEXT.md`/`99-UI-SPEC.md`, so the next command after verify-work is `/gsd-discuss-phase 99`
-  per this project's CLAUDE.md handoff rule.
+- **Phase 98 is COMPLETE and closed (2026-09-19).** 3/3 plans, 3/3 requirements (CARD-20, STAT-17,
+  ROST-10) `Complete`, verifier 18/18 must-haves, ROADMAP checkbox `[x]` confirmed by grep, and
+  CARD-20's origin todo moved to `todos/completed/`. Both `<human-check>` real-browser proofs are
+  discharged: ROST-10 at 900px (0px delta), and STAT-17 re-measured after the `98-03` gap round —
+  smallest label `RCM` at **7.23px** at the 142px structural minimum (plan predicted 7.238px), 0 of
+  52 dots with an occluded label centre, 1280px desktop byte-unchanged (D-98-08). Gates: frontend
+  456 tests / 43 files, backend `mvn -B test` 76 tests, code review 0 critical / 1 warning / 1 info.
+- **Next: `/gsd-discuss-phase 99`.** NOT `/gsd-plan-phase 99`. There is no `.planning/phases/99-*`
+  directory at all, so no `99-CONTEXT.md` and no `99-UI-SPEC.md`. ROADMAP marks Phase 99
+  **UI hint: yes**, so `/gsd-ui-phase 99` sits BETWEEN discuss and plan — routing straight to plan
+  skips TWO steps, not one. Ignore the frontmatter `status: planning` and the "ready to plan Phase
+  99" wording: `phase.complete` writes both unconditionally at every close, and they are the exact
+  strings CLAUDE.md warns route the wrong way when the next phase has no CONTEXT.md.
+- **Phase 98 residuals (advisory, NOT gaps — `98-03` was the one permitted gap-closure round, per
+  CLAUDE.md calibration rule 2):** squad-removal cache staleness — a player *removed* from a squad
+  is absent from the saved array, so their By Tournament list is not invalidated and may list a
+  stale tournament until the 60s `staleTime` expires; the token-side `viewTournaments(token)` key
+  carries the same inherited gap and is keyed by a token the mutation does not have. Recorded in
+  `98-03-SUMMARY.md` and `WINDOWS.md` id 3 (open), deliberately not chased on proportionality
+  grounds. Code-review IN-01 (test comments documenting the retired 12/15/19.6 sizing constants
+  instead of the live 17/10/22.1) WAS fixed, on operator approval, in commit `7660f5df`.
 - **Phase 97 residuals (advisory, NOT gaps — no second closure round, per CLAUDE.md calibration
   rule 2, WR-01 having been the one permitted round):** IN-01 (`SubEvent.playerIn` nullable, no doc
   comment) and IN-02 (Subs-loop duplicated `j++`) deliberately left open; `hasResidualSubMarker`

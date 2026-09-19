@@ -188,6 +188,38 @@ describe('PlayerTable', () => {
     });
   });
 
+  describe('Actions header alignment (ROST-10)', () => {
+    it('renders the Actions header label inside a right-aligned wrapper, not on the header cell itself', () => {
+      renderTable({
+        canWrite: true,
+        players: [makePlayer({ id: 1, name: 'Alice', jerseyNumber: 7 })],
+      });
+
+      const actionsHeader = screen.getByTestId('header-actions');
+      expect(actionsHeader.textContent).toBe('Actions');
+
+      // Positive: a right-aligned wrapper inside the header cell carries the label.
+      const alignedWrapper = actionsHeader.querySelector('.text-right');
+      expect(alignedWrapper).not.toBeNull();
+
+      // Negative (the assertion this fix's own shipped-defect precedent requires, CLAUDE.md
+      // § UI Components): the element carrying the alignment class is NOT the header cell
+      // itself — the positive form of this assertion alone stayed green through a prior
+      // shipped truncation defect on this codebase.
+      expect(alignedWrapper).not.toBe(actionsHeader);
+      expect(Array.from(actionsHeader.classList)).not.toContain('text-right');
+    });
+
+    it('still hides the actions column and its header entirely when canWrite is false', () => {
+      renderTable({
+        canWrite: false,
+        players: [makePlayer({ id: 1, name: 'Alice', jerseyNumber: 7 })],
+      });
+
+      expect(screen.queryByTestId('header-actions')).toBeNull();
+    });
+  });
+
   describe('position columns (ROST-09 / POS-04)', () => {
     it('renders Preferred (PositionBadge) and Actual (ActualRoleBadge) chips in the desktop table', () => {
       renderTable({

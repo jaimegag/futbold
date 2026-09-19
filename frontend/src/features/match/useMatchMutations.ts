@@ -85,8 +85,17 @@ export function useUpdateSquad() {
       squad: Array<{ playerId: number; role: string }>;
       unlock?: boolean;
     }) => matchesApi.updateSquad(matchId, squad, unlock),
-    onSuccess: (_, { matchId }) => {
+    onSuccess: (_, { matchId, squad }) => {
       queryClient.invalidateQueries({ queryKey: queryKeys.matches.squad(matchId) });
+      // 98-03 WR-01: squad membership is what defines "played in" (D-98-02), so refresh
+      // every affected player's manager-mode By Tournament list rather than waiting out
+      // the 60s staleTime. Scoped to the players actually in the saved squad — never a
+      // broad player-view prefix (would also refetch stats/matches/tournament-detail).
+      for (const { playerId } of squad) {
+        queryClient.invalidateQueries({
+          queryKey: queryKeys.players.viewTournamentsManager(playerId),
+        });
+      }
     },
   });
 }

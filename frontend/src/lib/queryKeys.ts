@@ -24,6 +24,13 @@ export const queryKeys = {
     viewMatches: (token: string) => ['player-view', 'matches', token] as const,
     viewSeasons: (token: string) => ['player-view', 'seasons', token] as const,
     viewTournaments: (token: string) => ['player-view', 'tournaments', token] as const,
+    /**
+     * 98-01 D-98-01/D-98-02 (CARD-20): manager-mode sibling of viewTournaments(token),
+     * keyed by playerId instead of a token. Structurally distinct from the token key
+     * above so a shared QueryClient never conflates a manager's cached list with a
+     * token viewer's (the BUG-03 cache-isolation class).
+     */
+    viewTournamentsManager: (playerId: number) => ['player-view', 'tournaments-manager', playerId] as const,
     token: (id: number) => ['player-token', id] as const,
     /**
      * Pinned by `PlayerTradingCard.test.tsx` — do not reorder or the test goes red.

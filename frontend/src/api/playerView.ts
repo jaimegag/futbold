@@ -68,6 +68,12 @@ export const playerViewApi = {
   },
   getManagerMatchHistory: (playerId: number) =>
     fetch(`${API_BASE}/api/players/${playerId}/view/matches`, { credentials: 'include' }).then(r => handleResponse<MatchHistoryResponse>(r)),
+  // 98-01 D-98-01/D-98-02: session-gated manager mirror of getTournaments above — same
+  // Tournament[] shape, so both auth modes feed the same trading-card component code.
+  getManagerTournaments: (playerId: number): Promise<Tournament[]> =>
+    fetch(`${API_BASE}/api/players/${playerId}/view/tournaments`, { credentials: 'include' }).then(r =>
+      handleResponse<Tournament[]>(r)
+    ),
 };
 
 // Types matching backend PlayerViewDto

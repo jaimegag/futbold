@@ -41,6 +41,16 @@ public class PlayerViewController {
         return playerViewService.getMatchHistory(player);
     }
 
+    // 98-01 D-98-01/D-98-02: session-gated manager mirror of the token-side tournaments
+    // endpoint below. getPlayerById 404s on an unknown playerId (same guard the two mirrors
+    // above use); findByPlayerId is reused verbatim — zero new service/repository code — so
+    // both auth modes return byte-identical lists for the same player (CARD-20's convergence).
+    @GetMapping("/api/players/{playerId}/view/tournaments")
+    public List<TournamentDto.TournamentResponse> getManagerTournaments(@PathVariable Long playerId) {
+        playerViewService.getPlayerById(playerId);
+        return tournamentService.findByPlayerId(playerId);
+    }
+
     // --- Token management endpoints (not intercepted — numeric playerId, not UUID) ---
 
     @PostMapping("/api/player/{playerId}/token")

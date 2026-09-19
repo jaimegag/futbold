@@ -22,6 +22,7 @@ vi.mock('@/api/playerView', () => ({
     getManagerMatchHistory: vi.fn(),
     getSeasons: vi.fn(() => Promise.resolve([])),
     getTournaments: vi.fn(() => Promise.resolve([])),
+    getManagerTournaments: vi.fn(() => Promise.resolve([])),
   },
 }));
 vi.mock('@/api/stats', () => ({
@@ -63,6 +64,7 @@ const mockPlayerViewApi = playerViewApi as {
   getStats: ReturnType<typeof vi.fn>;
   getSeasons: ReturnType<typeof vi.fn>;
   getTournaments: ReturnType<typeof vi.fn>;
+  getManagerTournaments: ReturnType<typeof vi.fn>;
 };
 const mockStatsApi = statsApi as { getSeasons: ReturnType<typeof vi.fn> };
 const mockTournamentsApi = tournamentsApi as { getAll: ReturnType<typeof vi.fn> };
@@ -139,9 +141,12 @@ describe('PlayerTradingCard', () => {
       expect(mockTournamentsApi.getAll).not.toHaveBeenCalled();
     });
 
-    it('calls statsApi.getSeasons/tournamentsApi.getAll (not the token endpoints) in manager mode (no token)', async () => {
+    it('calls statsApi.getSeasons/playerViewApi.getManagerTournaments (not tournamentsApi.getAll) in manager mode (no token)', async () => {
+      // CARD-20 (D-98-01/D-98-02): the manager arm converged on the player-scoped mirror —
+      // this inverts the pre-CARD-20 assertion that the manager branch called the GLOBAL
+      // tournamentsApi.getAll(). See 98-CONTEXT.md Folded Todos.
       mockStatsApi.getSeasons.mockResolvedValue([]);
-      mockTournamentsApi.getAll.mockResolvedValue([]);
+      mockPlayerViewApi.getManagerTournaments.mockResolvedValue([]);
       const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
       render(
         <QueryClientProvider client={client}>
@@ -150,10 +155,11 @@ describe('PlayerTradingCard', () => {
       );
       await waitFor(() => {
         expect(mockStatsApi.getSeasons).toHaveBeenCalled();
-        expect(mockTournamentsApi.getAll).toHaveBeenCalled();
+        expect(mockPlayerViewApi.getManagerTournaments).toHaveBeenCalledWith(1);
       });
       expect(mockPlayerViewApi.getSeasons).not.toHaveBeenCalled();
       expect(mockPlayerViewApi.getTournaments).not.toHaveBeenCalled();
+      expect(mockTournamentsApi.getAll).not.toHaveBeenCalled(); // was previously asserted TO be called — this is the inversion
     });
   });
 
@@ -229,16 +235,17 @@ describe('PlayerTradingCard', () => {
       expect(mockTournamentsApi.getAll).not.toHaveBeenCalled();
     });
 
-    it('DOES call statsApi.getSeasons and tournamentsApi.getAll in uncontrolled mode (negative control)', async () => {
+    it('DOES call statsApi.getSeasons and playerViewApi.getManagerTournaments in uncontrolled mode (negative control)', async () => {
+      // CARD-20: the manager-mode tournaments source moved to getManagerTournaments (D-98-01).
       mockStatsApi.getSeasons.mockResolvedValue([]);
-      mockTournamentsApi.getAll.mockResolvedValue([]);
+      mockPlayerViewApi.getManagerTournaments.mockResolvedValue([]);
       mockPlayerViewApi.getManagerStats.mockResolvedValue(makeStats(0));
 
       renderCard(); // No controlledTab → uncontrolled mode
 
       // Both secondary queries should be invoked when not in controlled mode
       expect(mockStatsApi.getSeasons).toHaveBeenCalled();
-      expect(mockTournamentsApi.getAll).toHaveBeenCalled();
+      expect(mockPlayerViewApi.getManagerTournaments).toHaveBeenCalled();
     });
   });
 
@@ -536,8 +543,10 @@ describe('PlayerTradingCard filter trigger accessible name (Phase 94 gap closure
   });
 
   it('composes "Tournament <value>" as the accessible name in uncontrolled by-tournament mode', async () => {
+    // CARD-20: manager mode now sources tournaments from getManagerTournaments (D-98-01),
+    // not the global tournamentsApi.getAll.
     mockStatsApi.getSeasons.mockResolvedValue([]);
-    mockTournamentsApi.getAll.mockResolvedValue([
+    mockPlayerViewApi.getManagerTournaments.mockResolvedValue([
       { id: 1, name: 'Spring League', format: 'LEAGUE', season: '2025', startDate: null, endDate: null, gameDuration: 90, squadSize: null, isActive: false },
     ]);
     mockPlayerViewApi.getManagerStats.mockResolvedValue(makeStats(0));

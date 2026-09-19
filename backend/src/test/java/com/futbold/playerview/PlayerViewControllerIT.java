@@ -97,6 +97,11 @@ class PlayerViewControllerIT {
         return "http://localhost:" + port + "/api/player/" + token + "/tournaments";
     }
 
+    // 98-01: session-gated manager mirror of the token route above (D-98-01).
+    private String managerTournamentsUrl(Long playerId) {
+        return "http://localhost:" + port + "/api/players/" + playerId + "/view/tournaments";
+    }
+
     private String tournamentDetailUrl(String token, Long tournamentId) {
         return "http://localhost:" + port + "/api/player/" + token + "/tournaments/" + tournamentId;
     }
@@ -411,6 +416,69 @@ class PlayerViewControllerIT {
 
         assertThat(response.getStatusCode()).isEqualTo(HttpStatus.UNAUTHORIZED);
         assertThat(response.getBody()).containsEntry("error", "INVALID_TOKEN");
+    }
+
+    // --- 98-01 D-98-01/D-98-02: session-gated manager mirror of the tournaments route ---
+
+    @Test
+    void getManagerTournaments_returnsOnlyPlayerScopedTournaments() {
+        Tournament played = tournamentRepository.save(Tournament.builder()
+                .name("Manager Played In")
+                .format(TournamentFormat.LEAGUE)
+                .season("2026")
+                .build());
+        tournamentRepository.save(Tournament.builder()
+                .name("Manager Not Played In")
+                .format(TournamentFormat.LEAGUE)
+                .season("2026")
+                .build());
+        seedSquadRow(played, playerId);
+
+        var response = restTemplate.getForEntity(managerTournamentsUrl(playerId), java.util.List.class);
+
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(response.getBody()).isNotNull();
+        assertThat(response.getBody()).hasSize(1);
+        Map<String, Object> row = (Map<String, Object>) response.getBody().get(0);
+        assertThat(row.get("name")).isEqualTo("Manager Played In");
+    }
+
+    @Test
+    void getManagerTournaments_matchesTokenRouteExactly() {
+        // D-98-02's convergence claim stated as a test: both auth modes resolve through the
+        // identical findByPlayerSquadMembership query, so the two id lists must be equal.
+        Tournament played = tournamentRepository.save(Tournament.builder()
+                .name("Convergence Tournament")
+                .format(TournamentFormat.LEAGUE)
+                .season("2026")
+                .build());
+        tournamentRepository.save(Tournament.builder()
+                .name("Convergence Not Played")
+                .format(TournamentFormat.LEAGUE)
+                .season("2026")
+                .build());
+        seedSquadRow(played, playerId);
+
+        var managerResponse = restTemplate.getForEntity(managerTournamentsUrl(playerId), java.util.List.class);
+        assertThat(managerResponse.getStatusCode()).isEqualTo(HttpStatus.OK);
+
+        String token = freshToken();
+        var tokenResponse = restTemplate.getForEntity(playerTournamentsUrl(token), java.util.List.class);
+        assertThat(tokenResponse.getStatusCode()).isEqualTo(HttpStatus.OK);
+
+        java.util.List<Object> managerIds = extractIds(managerResponse.getBody());
+        java.util.List<Object> tokenIds = extractIds(tokenResponse.getBody());
+        assertThat(managerIds).isNotEmpty();
+        assertThat(managerIds).isEqualTo(tokenIds);
+    }
+
+    private java.util.List<Object> extractIds(java.util.List<?> rows) {
+        java.util.List<Object> ids = new java.util.ArrayList<>();
+        for (Object row : rows) {
+            Map<String, Object> map = (Map<String, Object>) row;
+            ids.add(map.get("id"));
+        }
+        return ids;
     }
 
     @Test

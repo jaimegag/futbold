@@ -5,7 +5,6 @@ import { Share2, Download } from 'lucide-react';
 import { initials } from '@/features/roster/PlayerAvatar';
 import { playerViewApi } from '@/api/playerView';
 import { statsApi } from '@/api/stats';
-import { tournamentsApi } from '@/api/tournaments';
 import { queryKeys } from '@/lib/queryKeys';
 import { slugify } from '@/lib/slugify';
 import { POSITIONS } from '@/types/player';
@@ -154,8 +153,10 @@ export function PlayerTradingCard({
   });
 
   const { data: tournaments = [] } = useQuery({
-    queryKey: token ? queryKeys.players.viewTournaments(token) : queryKeys.tournaments.all,
-    queryFn: () => (token ? playerViewApi.getTournaments(token) : tournamentsApi.getAll()),
+    queryKey: token
+      ? queryKeys.players.viewTournaments(token)
+      : queryKeys.players.viewTournamentsManager(playerId),
+    queryFn: () => (token ? playerViewApi.getTournaments(token) : playerViewApi.getManagerTournaments(playerId)),
     enabled: !isControlled,
   });
 

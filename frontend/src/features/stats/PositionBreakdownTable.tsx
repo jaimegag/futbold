@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import type { PlayerPositionBreakdown } from '@/types/stats';
 import type { Position } from '@/types/player';
 import { BRAND_ACCENT_ACTIVE_CLASS } from '@/components/ui/brand-table';
@@ -107,11 +107,40 @@ interface PitchViewProps {
   valueMode: ValueMode;
 }
 
+// STAT-17 (D-98-06/D-98-08): the phone/desktop split is gated on the VIEWPORT, never the pitch
+// card's own container width. PitchView's grid is fluid (`repeat(auto-fill, minmax(168px,1fr))`),
+// so a wide desktop window with many players can still produce an individual pitch card in the
+// same 168-330px range a phone produces — a container-width gate would misfire there and violate
+// the desktop-byte-unchanged requirement. Below this viewport width the phone formula always
+// applies; at and above it, the byte-unchanged desktop formula always applies.
+const PHONE_MEDIA_QUERY = '(max-width: 639.98px)';
+
+// Reactive by design (D-98-06): a phone rotating between portrait and landscape mid-session is a
+// realistic case for a diagram being viewed on a phone, unlike PlayerTradingCard.tsx:72-81's
+// device-fixed canShareFiles probe this shape is modeled on. Defaults to false so the desktop
+// formula renders before any measurement, and so a server or test environment without
+// `matchMedia` degrades to desktop instead of crashing.
+function useIsPhoneViewport(): boolean {
+  const [isPhone, setIsPhone] = useState(false);
+
+  useEffect(() => {
+    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return;
+    const mql = window.matchMedia(PHONE_MEDIA_QUERY);
+    setIsPhone(mql.matches);
+    const handleChange = (event: MediaQueryListEvent) => setIsPhone(event.matches);
+    mql.addEventListener('change', handleChange);
+    return () => mql.removeEventListener('change', handleChange);
+  }, []);
+
+  return isPhone;
+}
+
 // The phone-width answer (STAT-14/D-09): one labelled-dot pitch card per player, on the same
 // per-row scale as the matrix. Never a stacked-bar variant, never a top-N cap, never an
 // unlabelled dot — see 90-03-PLAN.md §"Two documented divergences" and the sketch's own
 // "What to Avoid" list.
 function PitchView({ data, valueMode }: PitchViewProps) {
+  const isPhone = useIsPhoneViewport();
   return (
     <div className="grid grid-cols-[repeat(auto-fill,minmax(168px,1fr))] gap-3">
       {data.map(player => {
@@ -140,7 +169,7 @@ function PitchView({ data, valueMode }: PitchViewProps) {
                   : `${topEntry.position} · ${topEntry.pct.toFixed(0)}%`
                 : ''}
             </div>
-            <div className="relative w-full aspect-[3/4] overflow-hidden rounded-md border bg-slate-50">
+            <div className="relative w-full aspect-[3/4] overflow-hidden rounded-md border bg-slate-50 [container-type:inline-size]">
               <div className="absolute inset-x-0 top-1/2 h-px bg-slate-200" />
               <div className="absolute left-[28%] right-[28%] bottom-0 h-[16%] border border-slate-200 bg-transparent" />
               <div className="absolute left-[28%] right-[28%] top-0 h-[16%] border border-slate-200 bg-transparent" />
@@ -149,8 +178,20 @@ function PitchView({ data, valueMode }: PitchViewProps) {
                 // undefined coordinate pair (T-90-06).
                 if (!isPitchPosition(entry.position)) return null;
                 const [left, top] = PITCH[entry.position];
+                // Desktop (D-98-08: byte-unchanged) — kept as separate NUMERIC variables so the
+                // phone branch below never compares a unit-suffixed string against a number.
                 const size = 21 + (entry.pct / denom) * 26;
                 const fontSize = size < 30 ? 7 : 8.5;
+                // Phone (D-98-06/D-98-07/D-98-09) — its own numeric cqw variable, never shared
+                // with the desktop `size`/`fontSize` above.
+                const dotSizeCqw = 12 + (entry.pct / denom) * 15;
+                const labelSizeCqw = Math.max(3.4, dotSizeCqw * 0.3);
+                const valueSizeCqw = dotSizeCqw * 0.26;
+
+                const dotDimension = isPhone ? `${dotSizeCqw}cqw` : `${size}px`;
+                const labelFontSize = isPhone ? `${labelSizeCqw}cqw` : `${fontSize}px`;
+                const valueFontSize = isPhone ? `${valueSizeCqw}cqw` : `${fontSize - 1}px`;
+                const showValue = isPhone ? dotSizeCqw >= 19.6 : size >= 34;
                 const title = `${entry.position}: ${entry.minutes} min (${entry.pct.toFixed(0)}%)`;
                 return (
                   <div
@@ -160,19 +201,19 @@ function PitchView({ data, valueMode }: PitchViewProps) {
                       left: `${left}%`,
                       top: `${top}%`,
                       transform: 'translate(-50%, -50%)',
-                      width: `${size}px`,
-                      height: `${size}px`,
+                      width: dotDimension,
+                      height: dotDimension,
                       backgroundColor: dotFill(entry.position, DOT_ALPHA),
                     }}
                     title={title}
                   >
-                    <span className="font-bold text-foreground leading-none" style={{ fontSize: `${fontSize}px` }}>
+                    <span className="font-bold text-foreground leading-none" style={{ fontSize: labelFontSize }}>
                       {entry.position}
                     </span>
-                    {size >= 34 && (
+                    {showValue && (
                       <span
                         className="font-semibold text-foreground leading-none"
-                        style={{ fontSize: `${fontSize - 1}px` }}
+                        style={{ fontSize: valueFontSize }}
                       >
                         {valueMode === 'pct-min' ? `${entry.minutes}′` : `${entry.pct.toFixed(0)}%`}
                       </span>

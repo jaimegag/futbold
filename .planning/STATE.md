@@ -5,11 +5,11 @@ milestone_name: Positions, Import Fixes & Mobile Polish
 current_phase: 99
 current_phase_name: Position Vocabulary Reorder
 status: planning
-stopped_at: "Phase 98 COMPLETE and closed (3/3 plans, 3/3 requirements CARD-20/STAT-17/ROST-10, verifier 18/18, ROADMAP checkbox [x] verified by grep, origin todo closed). Phase 99 is NOT yet discussed — there is no .planning/phases/99-* directory at all, so no 99-CONTEXT.md and no 99-UI-SPEC.md. ROADMAP marks Phase 99 **UI hint: yes**, so the correct route is /gsd-discuss-phase 99, THEN /gsd-ui-phase 99, THEN /gsd-plan-phase 99 — going straight to plan skips TWO steps. IGNORE the status: planning field above and the 'ready to plan' phrasing phase.complete writes unconditionally at every close; both route the wrong way when the next phase has no CONTEXT.md (CLAUDE.md documents this; it has misfired three times). KEEP THIS VALUE ON ONE LINE: state.record-session overwrites only the first line and orphans any continuation."
-last_updated: "2026-09-19T12:51:18.903Z"
+stopped_at: "Phase 99 DISCUSSED and committed (90194ae4) — 99-CONTEXT.md + 99-DISCUSSION-LOG.md written, ten decisions D-99-01..D-99-10. NOT yet UI-specced and NOT yet planned: no 99-UI-SPEC.md, no 99-*-PLAN.md. ROADMAP marks Phase 99 **UI hint: yes**, so the next command is /gsd-ui-phase 99, THEN /gsd-plan-phase 99 — going straight to plan skips a step. KEEP THIS VALUE ON ONE LINE: state.record-session overwrites only the first line and orphans any continuation."
+last_updated: "2026-09-19T14:25:31.529Z"
 last_activity: 2026-09-19
-last_activity_desc: Phase 98 complete, transitioned to Phase 99
-state_head: 7660f5dfce264c6177626b4ed10ac72db06664b6
+last_activity_desc: Phase 99 discussed — 99-CONTEXT.md committed (10 decisions)
+state_head: 90194ae438edd9568e9471c411c377610cc8535f
 progress:
   total_phases: 4
   completed_phases: 3
@@ -33,12 +33,19 @@ See: .planning/PROJECT.md (updated 2026-09-15 at v5.1 milestone start)
 
 Phase: 99 — Position Vocabulary Reorder
 Plan: Not started
-Status: NOT YET DISCUSSED — there is no `.planning/phases/99-*` directory at all, so no
-99-CONTEXT.md and no 99-UI-SPEC.md. ROADMAP marks Phase 99 **UI hint: yes**, so the route is
-`/gsd-discuss-phase 99` → `/gsd-ui-phase 99` → `/gsd-plan-phase 99`; going straight to plan skips
-TWO steps. (The frontmatter `status: planning` and the "ready to plan Phase 99" wording are written
-unconditionally by `phase.complete` at every close and route the wrong way whenever the next phase
-has no CONTEXT.md — CLAUDE.md documents this, and it has misfired three times in this repo.)
+Status: DISCUSSED, not yet UI-specced, not yet planned. `99-CONTEXT.md` and `99-DISCUSSION-LOG.md`
+exist and are committed (`90194ae4`), carrying ten locked decisions D-99-01..D-99-10. There is still
+**no `99-UI-SPEC.md`** and no `99-*-PLAN.md` (verified by `find`, not by a glob — a multi-pattern
+`ls` glob aborts under zsh before `ls` runs). ROADMAP marks Phase 99 **UI hint: yes**, so the next
+command is `/gsd-ui-phase 99`, THEN `/gsd-plan-phase 99` — going straight to plan skips a step.
+(The frontmatter `status: planning` is written unconditionally by `phase.complete` at every close
+and is not a routing signal — CLAUDE.md documents this, and it has misfired three times here.)
+
+**STATE.md progress was corrupted again by `state.record-session` during this discuss session and
+hand-corrected.** It wrote `completed_phases: 7` (copying `completed_plans`, incoherent against
+`total_phases: 4`) and `percent: 100`, which would have misreported v5.1 as shipped. Restored to
+`completed_phases: 3` / `percent: 75` — phases 96, 97, 98 complete, 99 open. ROADMAP checkboxes
+remain authoritative; `percent` is phase-based by this project's convention.
 
 Phase 98 closed 2026-09-19: 3/3 plans, 3/3 requirements, verifier 18/18 must-haves, ROADMAP
 checkbox `[x]` confirmed by grep, and CARD-20's origin todo moved to `todos/completed/`. Full
@@ -229,9 +236,9 @@ promoted from PROJECT.md, and one Phase 80 residual. Same posture as v4.1 and v4
 
 ## Session Continuity
 
-Last session: 2026-09-19T05:12:04.360Z
-Stopped at: Phase 98 complete and closed (3/3 plans, verifier 18/18, ROADMAP checkbox `[x]` grep-confirmed, origin todo closed, all gates green). Phase 99 is NOT yet discussed — no `.planning/phases/99-*` directory, no 99-CONTEXT.md, no 99-UI-SPEC.md; ROADMAP marks it **UI hint: yes**, so the route is `/gsd-discuss-phase 99` → `/gsd-ui-phase 99` → `/gsd-plan-phase 99`, never straight to plan. KEEP THIS VALUE ON ONE LINE: state.record-session rewrites only the first line and orphans any continuation.
-Resume file: None
+Last session: 2026-09-19T14:25:31.498Z
+Stopped at: Phase 99 DISCUSSED and committed (90194ae4) — 99-CONTEXT.md + 99-DISCUSSION-LOG.md written, ten decisions D-99-01..D-99-10. NOT yet UI-specced and NOT yet planned: no 99-UI-SPEC.md, no 99-*-PLAN.md. ROADMAP marks Phase 99 **UI hint: yes**, so the next command is /gsd-ui-phase 99, THEN /gsd-plan-phase 99 — going straight to plan skips a step. KEEP THIS VALUE ON ONE LINE: state.record-session overwrites only the first line and orphans any continuation.
+Resume file: .planning/phases/99-position-vocabulary-reorder/99-CONTEXT.md
 
 ## Operator Next Steps
 
@@ -246,12 +253,24 @@ Resume file: None
   smallest label `RCM` at **7.23px** at the 142px structural minimum (plan predicted 7.238px), 0 of
   52 dots with an occluded label centre, 1280px desktop byte-unchanged (D-98-08). Gates: frontend
   456 tests / 43 files, backend `mvn -B test` 76 tests, code review 0 critical / 1 warning / 1 info.
-- **Next: `/gsd-discuss-phase 99`.** NOT `/gsd-plan-phase 99`. There is no `.planning/phases/99-*`
-  directory at all, so no `99-CONTEXT.md` and no `99-UI-SPEC.md`. ROADMAP marks Phase 99
-  **UI hint: yes**, so `/gsd-ui-phase 99` sits BETWEEN discuss and plan — routing straight to plan
-  skips TWO steps, not one. Ignore the frontmatter `status: planning` and the "ready to plan Phase
-  99" wording: `phase.complete` writes both unconditionally at every close, and they are the exact
-  strings CLAUDE.md warns route the wrong way when the next phase has no CONTEXT.md.
+- **Next: `/gsd-ui-phase 99`.** NOT `/gsd-plan-phase 99`. Phase 99 is now DISCUSSED —
+  `99-CONTEXT.md` and `99-DISCUSSION-LOG.md` are committed (`90194ae4`) carrying ten decisions
+  D-99-01..D-99-10 — but there is still **no `99-UI-SPEC.md`**, and ROADMAP marks Phase 99
+  **UI hint: yes**, so `/gsd-ui-phase 99` sits BETWEEN discuss and plan. Verified with `find`, not a
+  glob (a multi-pattern `ls` glob aborts under zsh before `ls` runs). Ignore the frontmatter
+  `status: planning` — `phase.complete` writes it unconditionally at every close and it is not a
+  routing signal.
+- **Phase 99 discussion widened the phase beyond POS-08's wording — the planner must expect backend
+  work.** POS-08 names five surfaces; the discussion found a sixth. `/roster`'s Preferred Positions
+  badges render in **HashSet order** (`PlayerService.toResponse()` → `Collectors.toSet()`) while
+  `PlayerViewService` sorts by enum ordinal, so the same player's badges disagree across the two
+  surfaces today and a pure reorder would not fix it. D-99-04 changes
+  `PlayerDto.PlayerResponse.positions` from `Set<String>` to a sorted `List<String>`. Two other
+  decisions to carry in: `COLUMN_RANK` is **derived** from `POSITIONS` rather than re-ranked
+  (D-99-06), and the D-13 matrix-order test is blind to this permutation — all four of its fixtures
+  rank identically under both orders — so it must be re-fixtured (D-99-07). Verification runs
+  against `futbold_demo` **without re-running `seed-demo.sh`**, which would destroy the `LCM`/`RCM`
+  rows the check depends on (D-99-10).
 - **Phase 98 residuals (advisory, NOT gaps — `98-03` was the one permitted gap-closure round, per
   CLAUDE.md calibration rule 2):** squad-removal cache staleness — a player *removed* from a squad
   is absent from the saved array, so their By Tournament list is not invalidated and may list a

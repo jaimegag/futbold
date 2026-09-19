@@ -5,15 +5,15 @@ milestone_name: Positions, Import Fixes & Mobile Polish
 current_phase: 99
 current_phase_name: Position Vocabulary Reorder
 status: planning
-stopped_at: "Phase 99 UI-SPEC approved and committed (f6aa9b3e) — 99-UI-SPEC.md verified 7/7 by gsd-ui-checker with zero FLAGs, and its UI Considerations resolved from the ui-consideration probe (40 applicable: 3 explicit, 1 backstop, 36 dismissed, 0 unresolved). 99-CONTEXT.md exists and UI-SPEC is done, so the next command is /gsd-plan-phase 99. NOT yet planned: no 99-*-PLAN.md exists. KEEP THIS VALUE ON ONE LINE: state.record-session overwrites only the first line and orphans any continuation."
-last_updated: "2026-09-19T18:04:41.921Z"
+stopped_at: "Phase 99 PLANNED and committed (ee526510) — 4 plans in 3 waves: 99-01 tracer (canonical order through both vocabulary sources + both drift guards, plus the written D-96-07 supersession), then 99-02 and 99-03 in parallel, then 99-04 real-browser verification. gsd-plan-checker returned VERIFICATION PASSED with zero blockers/warnings/advisories; decision coverage 10/10, post-planning gap analysis 11/11, POS-08 covered by all four plans. Next command is /gsd-execute-phase 99. NOT yet executed: no 99-*-SUMMARY.md exists. Execution prerequisites: 99-03 needs Docker (mvn -B verify, it adds a PlayerControllerIT assertion) and 99-04 needs local Postgres plus the manager login; scripts/seed-demo.sh must NOT be run at any point during this phase (D-99-10 — it TRUNCATEs and its SQL covers only 14 codes, destroying the hand-seeded LCM/RCM rows the verification depends on). KEEP THIS VALUE ON ONE LINE: state.record-session overwrites only the first line and orphans any continuation."
+last_updated: "2026-09-19T23:40:30.175Z"
 last_activity: 2026-09-19
-last_activity_desc: Phase 99 UI-SPEC approved — verified 7/7, UI Considerations resolved from probe (f6aa9b3e)
-state_head: f6aa9b3eee823bff3b396a25f31d4cc5efd3a3d3
+last_activity_desc: Phase 99 planned — 4 plans in 3 waves, plan-checker PASSED (0 issues), decisions 10/10 (ee526510)
+state_head: ee526510fd86b83e09dc751a7ce5d019d9602d9b
 progress:
   total_phases: 4
   completed_phases: 3
-  total_plans: 7
+  total_plans: 11
   completed_plans: 7
   percent: 75
 ---
@@ -25,22 +25,35 @@ progress:
 See: .planning/PROJECT.md (updated 2026-09-15 at v5.1 milestone start)
 
 **Core value:** A manager can run their entire team — roster to results — in one place, with stats flowing in automatically from SubTime CSV exports and available to players without extra work.
-**Current focus:** Phase 99 — Position Vocabulary Reorder (discussed + UI-specced; ready to plan)
+**Current focus:** Phase 99 — Position Vocabulary Reorder (planned, checker-verified; ready to execute)
 
 ---
 
 ## Current Position
 
-Phase: 99 — Position Vocabulary Reorder
-Plan: Not started
-Status: DISCUSSED and UI-SPECCED, not yet planned. `99-CONTEXT.md` + `99-DISCUSSION-LOG.md`
-(`90194ae4`, ten locked decisions D-99-01..D-99-10) and `99-UI-SPEC.md` (`c696a196`, with its
-`## UI Considerations` resolved in `f6aa9b3e`) all exist and are committed. There is still
-**no `99-*-PLAN.md`** (verified by `find`, not by a glob — a multi-pattern `ls` glob aborts under zsh
-before `ls` runs), so the next command is `/gsd-plan-phase 99`. The `/gsd-ui-phase 99` step that
-ROADMAP's **UI hint: yes** calls for is **DONE — do not re-run it.**
+Phase: 99 (Position Vocabulary Reorder) — READY TO EXECUTE
+Plan: Not started — 4 plans ready
+Status: PLANNED and committed (`ee526510`). `99-CONTEXT.md` + `99-DISCUSSION-LOG.md`
+(`90194ae4`, ten locked decisions D-99-01..D-99-10), `99-UI-SPEC.md` (`c696a196`, with its
+`## UI Considerations` resolved in `f6aa9b3e`), `99-PATTERNS.md`, and **four `99-0N-PLAN.md` files**
+all exist and are committed, so the next command is `/gsd-execute-phase 99`. Both `/gsd-ui-phase 99`
+and `/gsd-plan-phase 99` are **DONE — do not re-run either.**
 (The frontmatter `status: planning` is written unconditionally by `phase.complete` at every close
 and is not a routing signal — CLAUDE.md documents this, and it has misfired three times here.)
+
+**Planning passed every gate with zero iterations of the revision loop.** `gsd-plan-checker`
+returned `## VERIFICATION PASSED` — no blockers, warnings, or advisories. Decision coverage
+**10/10** (D-99-01..D-99-10), post-planning gap analysis **11/11**, POS-08 declared and delivered in
+all four plans. Both deterministic probes read clean: `verify-command-paths` 21 commands / 0
+non-`none` severities, and `verify-failure-directions` 21/21 commands carrying a `<fails_when>`
+statement (0 missing). The spec-less probe fallback applied (no plain `99-SPEC.md`): all three
+`unresolved` edge-probe rows are surfaced as flagged assumptions in 99-01 rather than dropped, and
+the UI-SPEC's 4 resolved considerations are lifted into 99-04 — 3 explicit truths plus the
+truncation item as a correctly shaped flat-scalar `{statement, verification: backstop}` marker, so
+it abstains to `human_needed` if left unwired. Waves: 99-01 → (99-02 ‖ 99-03) → 99-04.
+**Execution prerequisites:** 99-03 needs Docker (`mvn -B verify` — it adds a `PlayerControllerIT`
+assertion); 99-04 needs local Postgres plus the manager login, and `scripts/seed-demo.sh` must NOT
+be run at any point (D-99-10).
 
 **The UI-SPEC is checker-verified 7/7 with zero FLAGs, no revision iterations used.** The checker
 resolved all nine Order Contract `file:line` citations against live source rather than trusting them.
@@ -249,8 +262,8 @@ promoted from PROJECT.md, and one Phase 80 residual. Same posture as v4.1 and v4
 ## Session Continuity
 
 Last session: 2026-09-19T18:04:41.880Z
-Stopped at: Phase 99 UI-SPEC approved and committed (f6aa9b3e) — 99-UI-SPEC.md verified 7/7 by gsd-ui-checker with zero FLAGs, and its UI Considerations resolved from the ui-consideration probe (40 applicable: 3 explicit, 1 backstop, 36 dismissed, 0 unresolved). 99-CONTEXT.md exists and UI-SPEC is done, so the next command is /gsd-plan-phase 99. NOT yet planned: no 99-*-PLAN.md exists. KEEP THIS VALUE ON ONE LINE: state.record-session overwrites only the first line and orphans any continuation.
-Resume file: .planning/phases/99-position-vocabulary-reorder/99-UI-SPEC.md
+Stopped at: Phase 99 PLANNED and committed (ee526510) — 4 plans in 3 waves, gsd-plan-checker returned VERIFICATION PASSED with zero blockers/warnings, decision coverage 10/10, gap analysis 11/11, POS-08 covered by all four plans. Next command is /gsd-execute-phase 99. NOT yet executed: no 99-*-SUMMARY.md exists. 99-03 needs Docker (mvn -B verify); 99-04 needs local Postgres + manager login and must NOT run scripts/seed-demo.sh (D-99-10). KEEP THIS VALUE ON ONE LINE: state.record-session overwrites only the first line and orphans any continuation.
+Resume file: .planning/phases/99-position-vocabulary-reorder/99-01-PLAN.md
 
 ## Operator Next Steps
 
@@ -265,14 +278,23 @@ Resume file: .planning/phases/99-position-vocabulary-reorder/99-UI-SPEC.md
   smallest label `RCM` at **7.23px** at the 142px structural minimum (plan predicted 7.238px), 0 of
   52 dots with an occluded label centre, 1280px desktop byte-unchanged (D-98-08). Gates: frontend
   456 tests / 43 files, backend `mvn -B test` 76 tests, code review 0 critical / 1 warning / 1 info.
-- **Next: `/gsd-plan-phase 99`.** The `/gsd-ui-phase 99` step is **DONE — do not re-run it.** Phase 99
-  is now DISCUSSED *and* UI-SPECCED: `99-CONTEXT.md` + `99-DISCUSSION-LOG.md` (`90194ae4`, ten
-  decisions D-99-01..D-99-10) and `99-UI-SPEC.md` (`c696a196`, checker-verified 7/7 with zero FLAGs,
-  its `## UI Considerations` resolved from the ui-consideration probe in `f6aa9b3e`) are all
-  committed. ROADMAP's **UI hint: yes** is therefore satisfied, and the only phase artifact still
-  missing is `99-*-PLAN.md`. Verified with `find`, not a glob (a multi-pattern `ls` glob aborts under
-  zsh before `ls` runs). Ignore the frontmatter `status: planning` — `phase.complete` writes it
-  unconditionally at every close and it is not a routing signal.
+- **Next: `/gsd-execute-phase 99`.** Both `/gsd-ui-phase 99` and `/gsd-plan-phase 99` are
+  **DONE — do not re-run either.** Phase 99 is DISCUSSED, UI-SPECCED *and* PLANNED: `99-CONTEXT.md`
+  + `99-DISCUSSION-LOG.md` (`90194ae4`, ten decisions D-99-01..D-99-10), `99-UI-SPEC.md`
+  (`c696a196`, checker-verified 7/7), `99-PATTERNS.md`, and four `99-0N-PLAN.md` files are all
+  committed (`ee526510`). Planning passed every gate first time — `gsd-plan-checker` returned
+  VERIFICATION PASSED with zero blockers/warnings/advisories, decision coverage 10/10, gap analysis
+  11/11, both verify-command probes clean (21 commands, 0 non-`none` severities, 21/21 with a stated
+  failing direction). The only phase artifact still missing is `99-*-SUMMARY.md`. Ignore the
+  frontmatter `status: planning` — `phase.complete` writes it unconditionally at every close and it
+  is not a routing signal.
+- **Two execution prerequisites, both easy to miss.** 99-03 requires **Docker** because it adds a
+  `PlayerControllerIT` assertion and must run `mvn -B verify`, not `mvn -B test`. 99-04 requires
+  local Postgres plus the manager login, and **`scripts/seed-demo.sh` must NOT be run at any point
+  during this phase** — CLAUDE.md recommends it elsewhere for screenshot work, but D-99-10 records
+  that it `TRUNCATE`s and its SQL covers only 14 codes, which would destroy the hand-seeded
+  `LCM`/`RCM` rows every real-browser check in 99-04 depends on. Point the backend at `futbold_demo`
+  with a one-shot `SPRING_DATASOURCE_URL` prefix, never an `export`.
 - **Phase 99 discussion widened the phase beyond POS-08's wording — the planner must expect backend
   work.** POS-08 names five surfaces; the discussion found a sixth. `/roster`'s Preferred Positions
   badges render in **HashSet order** (`PlayerService.toResponse()` → `Collectors.toSet()`) while

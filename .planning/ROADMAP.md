@@ -203,9 +203,17 @@ reorders; nothing here is meaningful until those exist)
 **Plans**: 4 plans
 
 Plans:
+**Wave 1**
+
 - [ ] 99-01-PLAN.md — Tracer: canonical order through both vocabulary sources and both drift guards, plus the written D-96-07 supersession
+
+**Wave 2** *(blocked on Wave 1 completion)*
+
 - [ ] 99-02-PLAN.md — Derive the stats matrix column rank from POSITIONS and re-fixture the D-13 matrix-order test on codes that actually flip
 - [ ] 99-03-PLAN.md — Sort preferred positions by enum ordinal in the players API so /roster and the player view agree (D-99-04)
+
+**Wave 3** *(blocked on Wave 2 completion)*
+
 - [ ] 99-04-PLAN.md — Real-browser verification of all five order-sensitive surfaces against futbold_demo
 
 ---

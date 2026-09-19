@@ -200,7 +200,13 @@ reorders; nothing here is meaningful until those exist)
   (`LB 14, LCB 34, CB 50, RCB 66, RB 86`) rather than split at y=78 vs y=75 — a 3-unit gap on a
   92-unit pitch. So the order is derivable from pitch geometry rather than a matter of taste.
 **UI hint**: yes
-**Plans**: TBD
+**Plans**: 4 plans
+
+Plans:
+- [ ] 99-01-PLAN.md — Tracer: canonical order through both vocabulary sources and both drift guards, plus the written D-96-07 supersession
+- [ ] 99-02-PLAN.md — Derive the stats matrix column rank from POSITIONS and re-fixture the D-13 matrix-order test on codes that actually flip
+- [ ] 99-03-PLAN.md — Sort preferred positions by enum ordinal in the players API so /roster and the player view agree (D-99-04)
+- [ ] 99-04-PLAN.md — Real-browser verification of all five order-sensitive surfaces against futbold_demo
 
 ---
 
@@ -215,7 +221,7 @@ reorders; nothing here is meaningful until those exist)
 | 96 — Position Vocabulary & Import Translation | 2/2 | Complete    | 2026-09-16 |
 | 97 — CSV Import — OUT-only Substitution | 2/2 | Complete    | 2026-09-17 |
 | 98 — Player Card & Mobile Polish | 3/3 | Complete    | 2026-09-19 |
-| 99 — Position Vocabulary Reorder | 0/TBD | Not started | - |
+| 99 — Position Vocabulary Reorder | 0/4 | Not started | - |
 
 Phases 1–95 (v0.1–v5.0): all complete — see `.planning/milestones/` for per-milestone detail.
 

@@ -1,6 +1,6 @@
 import { afterEach, vi } from 'vitest';
 import { fireEvent, render, screen } from '@testing-library/react';
-import { PositionBreakdownTable } from './PositionBreakdownTable';
+import { PositionBreakdownTable, phonePitchSizing, PHONE_PITCH_SIZING } from './PositionBreakdownTable';
 import type { PlayerPositionBreakdown } from '@/types/stats';
 
 // jsdom does not implement matchMedia — stub it per test to report phone-matching or not,
@@ -277,6 +277,44 @@ describe('PositionBreakdownTable', () => {
       expect(valueLabel.style.fontSize).toContain('cqw');
       // CAM's pct/denom ratio is 10/90 ≈ 0.111: dotSizeCqw ≈ 13.7 < 19.6 -> no value label.
       expect(screen.queryByText('10%')).toBeNull();
+    });
+  });
+
+  describe('phone pitch sizing floor (STAT-17 gap closure)', () => {
+    // 98-03: the narrowest structurally reachable pitch container, in px. PitchView's grid is
+    // `repeat(auto-fill, minmax(168px, 1fr))`; once two columns fit, the narrowest a card can
+    // ever be is that 168px track minimum less the card's `border` (2px) and `p-3` (24px)
+    // padding — 142px. Corroborated by the 5.11px smallest-label measurement in
+    // 98-VERIFICATION.md (5.11 / 3.6cqw = 1.42px per cqw, i.e. a 141.9px container).
+    const NARROWEST_PITCH_CONTAINER_PX = 142;
+    // The pre-phase desktop formula's own floor — the bar this round's fix must clear.
+    const MIN_LEGIBLE_LABEL_PX = 7;
+
+    it('renders the minimum reachable label at or above 7px at the narrowest real pitch container', () => {
+      const { labelCqw } = phonePitchSizing(0);
+      const labelPx = (labelCqw * NARROWEST_PITCH_CONTAINER_PX) / 100;
+      expect(labelPx).toBeGreaterThanOrEqual(MIN_LEGIBLE_LABEL_PX);
+    });
+
+    it('has no separate floor constant — the minimum label equals the dot base times the label ratio', () => {
+      const { labelCqw } = phonePitchSizing(0);
+      expect(labelCqw).toBeCloseTo(
+        PHONE_PITCH_SIZING.dotBaseCqw * PHONE_PITCH_SIZING.labelRatio,
+        10,
+      );
+    });
+
+    it('keeps the maximum dot at 27cqw, unchanged from the browser-verified value', () => {
+      expect(phonePitchSizing(1).dotCqw).toBe(27);
+    });
+
+    it('hides the value label at a share of 0.50 and shows it at 0.52, pinning the print cut point', () => {
+      expect(phonePitchSizing(0.5).showValue).toBe(false);
+      expect(phonePitchSizing(0.52).showValue).toBe(true);
+    });
+
+    it('still encodes share in size — the maximum dot exceeds the minimum dot', () => {
+      expect(phonePitchSizing(1).dotCqw).toBeGreaterThan(phonePitchSizing(0).dotCqw);
     });
   });
 });

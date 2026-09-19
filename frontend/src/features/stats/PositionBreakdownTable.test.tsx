@@ -272,10 +272,10 @@ describe('PositionBreakdownTable', () => {
       const data: PlayerPositionBreakdown[] = [makeBreakdown(1, 'ThresholdPlayer', { ST: 90, CAM: 10 })];
       render(<PositionBreakdownTable data={data} />);
       fireEvent.click(screen.getByText('Pitch'));
-      // ST is the row max (denom): dotSizeCqw = 12 + (90/90)*15 = 27 >= 19.6 -> value label shown.
+      // ST is the row max (denom): dotSizeCqw = 17 + (90/90)*10 = 27 >= 22.1 -> value label shown.
       const valueLabel = screen.getByText('90%');
       expect(valueLabel.style.fontSize).toContain('cqw');
-      // CAM's pct/denom ratio is 10/90 ≈ 0.111: dotSizeCqw ≈ 13.7 < 19.6 -> no value label.
+      // CAM's pct/denom ratio is 10/90 ≈ 0.111: dotSizeCqw ≈ 18.11 < 22.1 -> no value label.
       expect(screen.queryByText('10%')).toBeNull();
     });
   });

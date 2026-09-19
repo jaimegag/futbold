@@ -4,18 +4,18 @@ milestone: v5.1
 milestone_name: Positions, Import Fixes & Mobile Polish
 current_phase: 98
 current_phase_name: Player Card & Mobile Polish
-status: planning
-stopped_at: "Phase 98 planned - 98-01-PLAN.md (CARD-20) and 98-02-PLAN.md (STAT-17 + ROST-10), both wave 1 and fully parallel, committed dffdfe04 and verified by gsd-plan-checker (VERIFICATION PASSED, 0 blockers, 0 warnings). Decision coverage 12/12, post-planning gap analysis 15/15, verify-command-paths 10/10, failing-direction 10/10. Next command is /gsd-execute-phase 98. KEEP THIS VALUE ON ONE LINE: state.record-session overwrites only the first line and orphans any continuation."
-last_updated: "2026-09-18T19:39:09.674Z"
+status: executing
+stopped_at: Completed 98-01-PLAN.md (CARD-20) — trading card tournament filter converged on player-scoped list for both auth modes. 98-02-PLAN.md (STAT-17 pitch diagram, ROST-10 roster header) remains.
+last_updated: "2026-09-19T02:37:58.664Z"
 last_activity: 2026-09-18
-last_activity_desc: Phase 98 planned via /gsd-plan-phase. gsd-pattern-mapper wrote 98-PATTERNS.md (9 files, 9/9 exact analogs); gsd-planner produced 2 plans in 1 wave, both autonomous with disjoint files_modified so they execute concurrently; gsd-plan-checker returned VERIFICATION PASSED, 0 blockers 0 warnings. No research pass (workflow.research false project-wide) and no 98-SPEC.md, so the spec-less probe fallback fired for both Edge Coverage and Prohibitions - all 4 edge-probe rows came back unresolved and were surfaced as flagged assumptions rather than auto-resolved, with STAT-17/encoding recorded as an inapplicable classification miss (a bytes-vs-grapheme question aimed at a CSS sizing requirement) instead of a fabricated normalization edge. Planner's material finding - TestSecurityConfig is @Profile("it") with anyRequest().permitAll(), so a Testcontainers IT structurally CANNOT prove the new route is gated and would pass either way; the 401 assertion therefore lives in ViewerAuthorizationTest against the real SecurityConfig under fast mvn -B test, and both plans forbid the vacuous IT equivalent. Desktop-unchanged gate is a 639.98px media query, never a blended value. All orchestrator gates re-run independently rather than trusted from the subagents' self-reports. Progress percent hand-corrected 67 to 50 after state.planned-phase wrote a plan-based figure (4/6) where this project's convention is phase-based (2 of 4 phases).
-state_head: dffdfe04a88595501c5bfab1f9f866bfcfba92c0
+last_activity_desc: Phase 98 execution started
+state_head: a310de2cf7e018d5a4f6ee28010ae2cdb15056df
 progress:
   total_phases: 4
-  completed_phases: 2
+  completed_phases: 6
   total_plans: 6
-  completed_plans: 4
-  percent: 50
+  completed_plans: 5
+  percent: 83
 ---
 
 # Project State: Futbold
@@ -25,21 +25,21 @@ progress:
 See: .planning/PROJECT.md (updated 2026-09-15 at v5.1 milestone start)
 
 **Core value:** A manager can run their entire team — roster to results — in one place, with stats flowing in automatically from SubTime CSV exports and available to players without extra work.
-**Current focus:** Phase 98 — Player Card & Mobile Polish (planned and verified; ready to execute)
+**Current focus:** Phase 98 — Player Card & Mobile Polish
 
 ---
 
 ## Current Position
 
-Phase: 98 (Player Card & Mobile Polish) — READY TO EXECUTE
-Plan: Not started
-Status: **Planned and verified** — 2 plans in 1 wave, both `autonomous: true` with disjoint
+Phase: 98 (Player Card & Mobile Polish) — EXECUTING
+Plan: 2 of 2
+Status: Ready to execute
 `files_modified`, so they execute concurrently. `98-01` covers CARD-20 (3 tasks, leads with a
 tracer slice); `98-02` covers STAT-17 + ROST-10 (2 tasks). gsd-plan-checker returned
 VERIFICATION PASSED — 0 blockers, 0 warnings. Decision coverage 12/12, post-planning gap
 analysis 15/15, verify-command-paths 10/10, failing-direction 10/10. Discuss, ui-phase and plan
 are all complete, so the next command is `/gsd-execute-phase 98`.
-Last activity: 2026-09-18 — Phase 98 plans created, verified and committed (dffdfe04)
+Last activity: 2026-09-18 — Phase 98 execution started
 
 ## v5.1 Roadmap Structure
 
@@ -198,9 +198,9 @@ promoted from PROJECT.md, and one Phase 80 residual. Same posture as v4.1 and v4
 
 ## Session Continuity
 
-Last session: 2026-09-18T19:39:09.674Z
-Stopped at: Phase 98 planned - 98-01-PLAN.md (CARD-20) and 98-02-PLAN.md (STAT-17 + ROST-10), both wave 1 and fully parallel, committed dffdfe04 and verified by gsd-plan-checker (VERIFICATION PASSED, 0 blockers, 0 warnings). Next command is /gsd-execute-phase 98. KEEP THIS VALUE ON ONE LINE: state.record-session overwrites only the first line and orphans any continuation.
-Resume file: .planning/phases/98-player-card-mobile-polish/98-01-PLAN.md
+Last session: 2026-09-19T02:37:58.636Z
+Stopped at: Completed 98-01-PLAN.md (CARD-20) — trading card tournament filter converged on player-scoped list for both auth modes. 98-02-PLAN.md (STAT-17 pitch diagram, ROST-10 roster header) remains.
+Resume file: .planning/phases/98-player-card-mobile-polish/98-02-PLAN.md
 
 ## Operator Next Steps
 
@@ -321,6 +321,7 @@ Resume file: .planning/phases/98-player-card-mobile-polish/98-01-PLAN.md
 | Phase 96 P02 | ~28min | 3 tasks | 4 files |
 | Phase 97 P01 | ~65min (Task 2 active ~25min) | 2 tasks | 6 files |
 | Phase 97 P02 | ~12min | 2 tasks | 2 files |
+| Phase 98 P01 | 20min | 3 tasks | 7 files |
 
 ## Decisions
 
@@ -419,6 +420,8 @@ Resume file: .planning/phases/98-player-card-mobile-polish/98-01-PLAN.md
 - [Phase 96]: Phase 96 Plan 02 Task 2 checkpoint: developer selected Option A ("Refresh, and add a requirement line") for the test-game.csv fixture refresh 96-CONTEXT.md's D-96-09 SCOPE NOTE left open - TEST-21 added to REQUIREMENTS.md mapped to Phase 96 and marked Complete alongside IMPT-13.
 - [Phase 97]: [Phase 97]: 97-01 Task 2: pinned both sides of the D-97-07 grammar boundary in CsvParserTest.java (repointed missingInSeparatorThrowsIllegalArgument, added outOnlySubstitutionParsesWithNullPlayerIn and inOnlySubstitutionStillThrowsIllegalArgument); full backend/frontend gates green including all seven Testcontainers ITs; developer-resolved tracer checkpoint deferred UC-3/UC-4/D-97-04 real-browser proof to end-of-phase UAT (logged in WINDOWS.md)
 - [Phase 97]: Phase 97 Plan 02: D-97-05/D-97-06 implemented exactly as locked — deleted the hasPlayerOn branch in MatchEventTable.validate() so a SUBSTITUTION row requires only a player-off (matching MatchService.java:216-221), and added placeholder="None" to the On: select mirroring the Assist select's existing pattern
+- [Phase 98]: Phase 98 Plan 01: Task 1 (tracer) pulled forward Task 2's test-file inversion into its own commit (78830081), since Task 1's own full-frontend-suite verify gate could not pass with the 3 tests the manager-arm change broke; Task 2's acceptance criteria were independently re-verified against the resulting state with no separate commit needed.
+- [Phase 98]: Phase 98 Plan 01: D-98-01/D-98-02 implemented exactly as locked — new GET /api/players/{playerId}/view/tournaments delegates to tournamentService.findByPlayerId with zero new service/repository code, proven identical to the token route via a direct id-list-equality IT.
 
 ## Deferred Items — Acknowledged at Milestone Close
 

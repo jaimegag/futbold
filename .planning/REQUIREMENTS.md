@@ -19,7 +19,7 @@ Milestone v5.1 Positions, Import Fixes & Mobile Polish. Each maps to exactly one
 
 ### Player Card
 
-- [ ] **CARD-20**: The trading card's By Tournament filter offers only tournaments the player played in, for both manager and token viewers, pinned by a test covering both auth modes
+- [x] **CARD-20**: The trading card's By Tournament filter offers only tournaments the player played in, for both manager and token viewers, pinned by a test covering both auth modes
 
 ### Stats
 
@@ -52,7 +52,7 @@ None deferred from this scoping.
 | POS-07 | Phase 96 | Complete |
 | IMPT-13 | Phase 96 | Complete |
 | IMPT-14 | Phase 97 | Complete |
-| CARD-20 | Phase 98 | Pending |
+| CARD-20 | Phase 98 | Complete |
 | STAT-17 | Phase 98 | Pending |
 | ROST-10 | Phase 98 | Pending |
 | TEST-21 | Phase 96 | Complete |

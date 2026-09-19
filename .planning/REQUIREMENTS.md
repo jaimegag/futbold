@@ -53,8 +53,8 @@ None deferred from this scoping.
 | IMPT-13 | Phase 96 | Complete |
 | IMPT-14 | Phase 97 | Complete |
 | CARD-20 | Phase 98 | Complete |
-| STAT-17 | Phase 98 | Pending |
-| ROST-10 | Phase 98 | Pending |
+| STAT-17 | Phase 98 | In Progress |
+| ROST-10 | Phase 98 | In Progress |
 | TEST-21 | Phase 96 | Complete |
 | POS-08 | Phase 99 | Pending |
 
@@ -70,7 +70,7 @@ None deferred from this scoping.
 - **POS-07 follows the V14 `LW`/`RW` precedent** — both vocabulary sources (`Position.java`, `types/player.ts`), both drift guards, `POSITION_GROUP`, `PITCH` coordinates, `COLUMN_RANK`, and likely Flyway V16.
 - **IMPT-14's minutes already come from the CSV stats rows**, so the change is the event model and timeline rendering, not minute accounting. The existing substitution event currently assumes a player on.
 - **CARD-20 closes** `.planning/todos/pending/2026-09-14-tradingcard-tournament-filter-auth-divergence.md` (option 2, converge on player-scoped).
-- **STAT-17 and ROST-10 are layout fixes** — jsdom cannot observe layout, so each needs a real-browser check (CLAUDE.md UI Components rules).
+- **STAT-17 and ROST-10 are layout fixes** — jsdom cannot observe layout, so each needs a real-browser check (CLAUDE.md UI Components rules). `98-02-PLAN.md`'s implementation and mechanism-level tests are both complete and committed, but the real-browser proof at 360px/390px could not run in the executing agent's context (no `mcp__claude-in-chrome__*` tool access) — deliberately left `In Progress`, not `Complete`, until a Chrome-capable session performs it, matching the precedent set for STAT-12/13/14 in Phase 90.
 - **TEST-21 was added mid-phase**, not at initial v5.1 scoping. `96-CONTEXT.md`'s D-96-09 locked the `test-game.csv` refresh as accepted work but carried an explicit SCOPE NOTE asking the planner to confirm whether it wanted its own requirement line. `96-02-PLAN.md`'s Task 2 checkpoint put that question to the developer, who selected Option A ("Refresh, and add a requirement line") — this row is that requirement, added by plan 96-02 rather than by the original requirements-definition pass. The ROADMAP Phase 96 entry predates TEST-21 and still lists only POS-07/IMPT-13; it is not amended here since the phase's ROADMAP wording is a historical planning artifact, not a live requirement source.
 - **POS-08 and Phase 99 were both added mid-milestone**, not at initial v5.1 scoping. The operator raised the reorder during Phase 96's UAT (tests 1 and 4) on seeing the picker and matrix rendered for the first time — both tests PASSED, so this is a change of mind about ordering, not a defect. It was deliberately kept out of Phase 96: it contradicts locked decision D-96-07, and reordering `POSITIONS` changes `PlayerTradingCard`'s `indexOf` sort, `PlayerStatsTable`'s chips and the player-view badge order via enum ordinal — three surfaces `96-01-PLAN.md`'s own acceptance criteria assert are unmodified. The requested order was verified against the live `PITCH` coordinates rather than accepted on preference: sorting by y descending then x ascending reproduces it exactly, with the back line treated as a single band. Tracked by `.planning/todos/pending/2026-09-16-position-vocabulary-canonical-order-reorder.md` (`resolves_phase: 99`).
 

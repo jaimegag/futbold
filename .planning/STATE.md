@@ -4,18 +4,18 @@ milestone: v5.1
 milestone_name: Positions, Import Fixes & Mobile Polish
 current_phase: 98
 current_phase_name: Player Card & Mobile Polish
-status: executing
-stopped_at: Completed 98-01-PLAN.md (CARD-20) — trading card tournament filter converged on player-scoped list for both auth modes. 98-02-PLAN.md (STAT-17 pitch diagram, ROST-10 roster header) remains.
-last_updated: "2026-09-19T02:37:58.664Z"
+status: verifying
+stopped_at: Completed 98-02-PLAN.md (STAT-17 pitch phone sizing, ROST-10 roster header alignment). Both fixes' real-browser human-checks (360px/390px) deferred to end-of-phase UAT — no Chrome tool access in this executor context. Phase 98 (both plans 01 and 02) now execution-complete; ready for /gsd-verify-work 98.
+last_updated: "2026-09-19T02:50:55.191Z"
 last_activity: 2026-09-18
 last_activity_desc: Phase 98 execution started
-state_head: a310de2cf7e018d5a4f6ee28010ae2cdb15056df
+state_head: 48b366a273e4cf9ec10744cfd63344c80f1e50d5
 progress:
   total_phases: 4
   completed_phases: 6
   total_plans: 6
-  completed_plans: 5
-  percent: 83
+  completed_plans: 6
+  percent: 100
 ---
 
 # Project State: Futbold
@@ -33,7 +33,7 @@ See: .planning/PROJECT.md (updated 2026-09-15 at v5.1 milestone start)
 
 Phase: 98 (Player Card & Mobile Polish) — EXECUTING
 Plan: 2 of 2
-Status: Ready to execute
+Status: Phase complete — ready for verification
 `files_modified`, so they execute concurrently. `98-01` covers CARD-20 (3 tasks, leads with a
 tracer slice); `98-02` covers STAT-17 + ROST-10 (2 tasks). gsd-plan-checker returned
 VERIFICATION PASSED — 0 blockers, 0 warnings. Decision coverage 12/12, post-planning gap
@@ -198,9 +198,9 @@ promoted from PROJECT.md, and one Phase 80 residual. Same posture as v4.1 and v4
 
 ## Session Continuity
 
-Last session: 2026-09-19T02:37:58.636Z
-Stopped at: Completed 98-01-PLAN.md (CARD-20) — trading card tournament filter converged on player-scoped list for both auth modes. 98-02-PLAN.md (STAT-17 pitch diagram, ROST-10 roster header) remains.
-Resume file: .planning/phases/98-player-card-mobile-polish/98-02-PLAN.md
+Last session: 2026-09-19T02:50:55.162Z
+Stopped at: Completed 98-02-PLAN.md (STAT-17 pitch phone sizing, ROST-10 roster header alignment). Both fixes' real-browser human-checks (360px/390px) deferred to end-of-phase UAT — no Chrome tool access in this executor context. Phase 98 (both plans 01 and 02) now execution-complete; ready for /gsd-verify-work 98.
+Resume file: None
 
 ## Operator Next Steps
 
@@ -322,6 +322,7 @@ Resume file: .planning/phases/98-player-card-mobile-polish/98-02-PLAN.md
 | Phase 97 P01 | ~65min (Task 2 active ~25min) | 2 tasks | 6 files |
 | Phase 97 P02 | ~12min | 2 tasks | 2 files |
 | Phase 98 P01 | 20min | 3 tasks | 7 files |
+| Phase 98 P02 | 8min | 2 tasks | 4 files |
 
 ## Decisions
 
@@ -422,6 +423,7 @@ Resume file: .planning/phases/98-player-card-mobile-polish/98-02-PLAN.md
 - [Phase 97]: Phase 97 Plan 02: D-97-05/D-97-06 implemented exactly as locked — deleted the hasPlayerOn branch in MatchEventTable.validate() so a SUBSTITUTION row requires only a player-off (matching MatchService.java:216-221), and added placeholder="None" to the On: select mirroring the Assist select's existing pattern
 - [Phase 98]: Phase 98 Plan 01: Task 1 (tracer) pulled forward Task 2's test-file inversion into its own commit (78830081), since Task 1's own full-frontend-suite verify gate could not pass with the 3 tests the manager-arm change broke; Task 2's acceptance criteria were independently re-verified against the resulting state with no separate commit needed.
 - [Phase 98]: Phase 98 Plan 01: D-98-01/D-98-02 implemented exactly as locked — new GET /api/players/{playerId}/view/tournaments delegates to tournamentService.findByPlayerId with zero new service/repository code, proven identical to the token route via a direct id-list-equality IT.
+- [Phase 98]: Phase 98 Plan 02: D-98-06/D-98-08 implemented exactly as locked — viewport matchMedia gate (never container width) for phone-only cqw pitch dot sizing, separate numeric variables per branch to avoid string/number coercion; D-98-10/D-98-11/D-98-12 implemented exactly as locked — only columns.tsx's header property changed to a right-aligning render function, PlayerRowActions/SortableHeader/MatchTable/TournamentTable all provably untouched
 
 ## Deferred Items — Acknowledged at Milestone Close
 

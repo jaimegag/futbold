@@ -153,12 +153,12 @@ to, so it should be checked after those dots exist)
   3. On a phone, verified in a real browser, the roster table's "Actions" column header sits
      visually aligned above the row's action icon buttons beneath it.
 **UI hint**: yes
-**Plans**: 1/2 plans executed
+**Plans**: 2/2 plans executed
 
 Plans:
 
 - [x] 98-01-PLAN.md — CARD-20: session-gated `GET /api/players/{playerId}/view/tournaments` manager mirror, converging the trading card's By Tournament filter on the player-scoped list for both auth modes
-- [ ] 98-02-PLAN.md — STAT-17 + ROST-10: container-relative pitch dot sizing below 640px (desktop byte-unchanged) and the roster Actions header right-aligned over its row buttons
+- [x] 98-02-PLAN.md — STAT-17 + ROST-10: container-relative pitch dot sizing below 640px (desktop byte-unchanged) and the roster Actions header right-aligned over its row buttons
 
 ---
 
@@ -204,7 +204,7 @@ reorders; nothing here is meaningful until those exist)
 | 95 — Failsafe Corpus Paydown | 3/3 | Complete    | 2026-09-14 |
 | 96 — Position Vocabulary & Import Translation | 2/2 | Complete    | 2026-09-16 |
 | 97 — CSV Import — OUT-only Substitution | 2/2 | Complete    | 2026-09-17 |
-| 98 — Player Card & Mobile Polish | 1/2 | In Progress|  |
+| 98 — Player Card & Mobile Polish | 2/2 | In Progress|  |
 | 99 — Position Vocabulary Reorder | 0/TBD | Not started | - |
 
 Phases 1–95 (v0.1–v5.0): all complete — see `.planning/milestones/` for per-milestone detail.

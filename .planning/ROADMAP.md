@@ -158,12 +158,13 @@ to, so it should be checked after those dots exist)
      900px: header right edge 861px vs rightmost action button 861px — delta 0px — with the
      aligning element a `div.text-right` wrapper inside the `th`, not the bare header cell.)
 **UI hint**: yes
-**Plans**: 2/2 plans executed
+**Plans**: 3 plans (2 executed; 1 gap-closure plan open)
 
 Plans:
 
 - [x] 98-01-PLAN.md — CARD-20: session-gated `GET /api/players/{playerId}/view/tournaments` manager mirror, converging the trading card's By Tournament filter on the player-scoped list for both auth modes
 - [x] 98-02-PLAN.md — STAT-17 + ROST-10: container-relative pitch dot sizing below 640px (desktop byte-unchanged) and the roster Actions header right-aligned over its row buttons
+- [ ] 98-03-PLAN.md — STAT-17 gap closure: raise the phone pitch dot base from 12 to 17cqw so the smallest position code clears 7px at the pitch card's structural 142px minimum (it floored at 5.11px), delete the dead label floor, and pin the true minimum with a unit test; folds in code-review WR-01 (manager tournaments key never invalidated on squad save) and WR-02 (missing query-key drift guard)
 
 ---
 

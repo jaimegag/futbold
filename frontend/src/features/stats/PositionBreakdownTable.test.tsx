@@ -1,6 +1,25 @@
+import { afterEach, vi } from 'vitest';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { PositionBreakdownTable } from './PositionBreakdownTable';
 import type { PlayerPositionBreakdown } from '@/types/stats';
+
+// jsdom does not implement matchMedia — stub it per test to report phone-matching or not,
+// and always restore afterward so unrelated tests keep the default (matchMedia absent, which
+// the component treats as "not phone").
+function mockMatchMedia(matches: boolean) {
+  const mql = {
+    matches,
+    media: '(max-width: 639.98px)',
+    onchange: null,
+    addEventListener: vi.fn(),
+    removeEventListener: vi.fn(),
+    addListener: vi.fn(),
+    removeListener: vi.fn(),
+    dispatchEvent: vi.fn(),
+  } as unknown as MediaQueryList;
+  window.matchMedia = vi.fn().mockReturnValue(mql) as unknown as typeof window.matchMedia;
+  return mql;
+}
 
 function makeBreakdown(
   playerId: number,
@@ -201,5 +220,63 @@ describe('PositionBreakdownTable', () => {
 
     const minutesEl = screen.getByText('90′');
     expect(Array.from(minutesEl.classList)).not.toContain('text-muted-foreground');
+  });
+
+  describe('phone pitch dot sizing (STAT-17)', () => {
+    afterEach(() => {
+      // @ts-expect-error jsdom does not implement matchMedia by default — restore that absence.
+      delete window.matchMedia;
+    });
+
+    it('renders the phone-branch dot width in cqw units and the desktop branch in px', () => {
+      mockMatchMedia(true);
+      const phoneData: PlayerPositionBreakdown[] = [makeBreakdown(1, 'PhonePlayer', { ST: 90 })];
+      const { unmount } = render(<PositionBreakdownTable data={phoneData} />);
+      fireEvent.click(screen.getByText('Pitch'));
+      const phoneDot = screen.getByText('ST').closest('div');
+      expect(phoneDot?.style.width).toContain('cqw');
+      expect(phoneDot?.style.width).not.toContain('px');
+      unmount();
+
+      // @ts-expect-error jsdom does not implement matchMedia by default
+      delete window.matchMedia;
+      const desktopData: PlayerPositionBreakdown[] = [makeBreakdown(2, 'DesktopPlayer', { ST: 90 })];
+      render(<PositionBreakdownTable data={desktopData} />);
+      fireEvent.click(screen.getByText('Pitch'));
+      const desktopDot = screen.getByText('ST').closest('div');
+      expect(desktopDot?.style.width).toContain('px');
+      expect(desktopDot?.style.width).not.toContain('cqw');
+    });
+
+    it('keeps every dot labelled on the phone branch, using cqw-based label sizing, including the smallest reachable percentage', () => {
+      // Every dot already keeps its position-code span pre-phase (D-98-07 preserves an existing
+      // behavior) — the label PRESENCE alone is not phone-specific and would pass unmodified,
+      // so this asserts the label's font-size unit too, which only the new phone branch produces.
+      mockMatchMedia(true);
+      const data: PlayerPositionBreakdown[] = [makeBreakdown(1, 'SubPlayer', { ST: 95, CAM: 5 })];
+      render(<PositionBreakdownTable data={data} />);
+      fireEvent.click(screen.getByText('Pitch'));
+      const stLabel = screen.getByText('ST');
+      const camLabel = screen.getByText('CAM'); // the smallest-percentage dot on this card
+      expect(stLabel.style.fontSize).toContain('cqw');
+      expect(camLabel.style.fontSize).toContain('cqw');
+    });
+
+    it('shows the phone value label (rendered in cqw units) for a top dot and hides it for a far-below-threshold dot', () => {
+      // Today's desktop threshold (size >= 34px) happens to produce the same show/hide pattern
+      // for this data, so a presence-only assertion would pass unmodified and not prove the new
+      // phone mechanism fired. Asserting the shown label's font-size unit forces the phone branch
+      // to have actually run, while the CAM absence still proves the threshold itself is numeric
+      // rather than a unit-suffixed string comparison (which would always read false).
+      mockMatchMedia(true);
+      const data: PlayerPositionBreakdown[] = [makeBreakdown(1, 'ThresholdPlayer', { ST: 90, CAM: 10 })];
+      render(<PositionBreakdownTable data={data} />);
+      fireEvent.click(screen.getByText('Pitch'));
+      // ST is the row max (denom): dotSizeCqw = 12 + (90/90)*15 = 27 >= 19.6 -> value label shown.
+      const valueLabel = screen.getByText('90%');
+      expect(valueLabel.style.fontSize).toContain('cqw');
+      // CAM's pct/denom ratio is 10/90 ≈ 0.111: dotSizeCqw ≈ 13.7 < 19.6 -> no value label.
+      expect(screen.queryByText('10%')).toBeNull();
+    });
   });
 });

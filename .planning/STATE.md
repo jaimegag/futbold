@@ -5,17 +5,17 @@ milestone_name: Positions, Import Fixes & Mobile Polish
 current_phase: 98
 current_phase_name: Player Card & Mobile Polish
 status: verifying
-stopped_at: Completed 98-02-PLAN.md (STAT-17 pitch phone sizing, ROST-10 roster header alignment). Both fixes' real-browser human-checks (360px/390px) deferred to end-of-phase UAT — no Chrome tool access in this executor context. Phase 98 (both plans 01 and 02) now execution-complete; ready for /gsd-verify-work 98.
-last_updated: "2026-09-19T02:50:55.191Z"
-last_activity: 2026-09-18
-last_activity_desc: Phase 98 execution started
+stopped_at: Phase 98 both plans executed and committed. Real-browser verification was PERFORMED, not deferred (the orchestrator session had Chrome tooling the executors lacked). ROST-10 PASSES at >=768px (header and rightmost action button both end at 861px, delta 0px) and its ROADMAP criterion was amended from "on a phone" because the roster table is hidden md:block and renders no table at 360/390px. STAT-17 FAILS at 390px - the two-column grid yields a 144px pitch card whose smallest label floors at 5.11px, down from 7px pre-phase - and is routed to gap closure per operator decision 2026-09-19. The LCM/RCM clause of criterion 2 is still unverified pending a login to the seeded futbold_demo stack. Next command is /gsd-plan-phase 98 --gaps. KEEP THIS VALUE ON ONE LINE: state.record-session overwrites only the first line and orphans any continuation.
+last_updated: "2026-09-19T03:05:00.000Z"
+last_activity: 2026-09-19
+last_activity_desc: Phase 98 executed (2 plans, 8 commits, all gates green); real-browser verification performed in a Chrome-capable session - ROST-10 verified and closed with an amended criterion, STAT-17 found to regress label legibility at 390px and routed to gap closure
 state_head: 48b366a273e4cf9ec10744cfd63344c80f1e50d5
 progress:
   total_phases: 4
-  completed_phases: 6
+  completed_phases: 2
   total_plans: 6
   completed_plans: 6
-  percent: 100
+  percent: 50
 ---
 
 # Project State: Futbold
@@ -31,15 +31,31 @@ See: .planning/PROJECT.md (updated 2026-09-15 at v5.1 milestone start)
 
 ## Current Position
 
-Phase: 98 (Player Card & Mobile Polish) — EXECUTING
-Plan: 2 of 2
-Status: Phase complete — ready for verification
-`files_modified`, so they execute concurrently. `98-01` covers CARD-20 (3 tasks, leads with a
-tracer slice); `98-02` covers STAT-17 + ROST-10 (2 tasks). gsd-plan-checker returned
-VERIFICATION PASSED — 0 blockers, 0 warnings. Decision coverage 12/12, post-planning gap
-analysis 15/15, verify-command-paths 10/10, failing-direction 10/10. Discuss, ui-phase and plan
-are all complete, so the next command is `/gsd-execute-phase 98`.
-Last activity: 2026-09-18 — Phase 98 execution started
+Phase: 98 (Player Card & Mobile Polish) — EXECUTED, ONE GAP OPEN
+Plan: 2 of 2 executed
+Status: Both plans complete and committed; real-browser verification performed. CARD-20 and
+ROST-10 are closed, STAT-17 is not. (The prose that previously sat here was an orphaned fragment
+of the pre-execution paragraph — `state.record-session` rewrites only the first line — and has
+been replaced with the actual post-execution state.)
+
+- **CARD-20 — Complete.** Session-gated `GET /api/players/{playerId}/view/tournaments` mirrors the
+  token route through the same `findByPlayerId` call, so both auth modes resolve one identical
+  player-scoped list. Full backend `mvn -B verify` green including all seven Testcontainers ITs.
+- **ROST-10 — Complete.** Verified at 900px: header right edge 861px vs rightmost action button
+  861px (delta 0px), with the aligning element a `div.text-right` *inside* the `th`, not the bare
+  header cell. The roster table is `hidden md:block`, so nothing renders at 360/390px — ROADMAP
+  success criterion 3 was amended from "On a phone" to "At >=768px", reason recorded inline.
+- **STAT-17 — GAP.** The container-relative rewrite achieves its goal: dots hold 11.8–26.8% of
+  pitch-card width at both 360px and 390px (vs the ~14% collapse it set out to fix), and 1280px is
+  provably still on the untouched desktop path (21–47px dots, 7/7.5/8.5px labels), so D-98-08
+  holds. But at 390px the `auto-fill,minmax(168px,1fr)` grid takes two columns, the pitch card is
+  only 144px, and the smallest label floors at 5.11px — below the 7px it rendered pre-phase. That
+  is an absolute-legibility regression at one of the two widths the requirement names. Operator
+  decision 2026-09-19: open a gap plan rather than accept or waive. The `LCM`/`RCM` clause is not
+  verifiable against real data (0 such rows in the dev DB, none in `seed-demo.sh`); rows were
+  seeded into the throwaway `futbold_demo` for that check, which is still pending.
+
+Last activity: 2026-09-19 — Phase 98 executed and browser-verified; STAT-17 routed to gap closure
 
 ## v5.1 Roadmap Structure
 

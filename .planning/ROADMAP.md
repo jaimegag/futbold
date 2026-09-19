@@ -150,8 +150,13 @@ to, so it should be checked after those dots exist)
   2. On a phone (360px and 390px), verified in a real browser (jsdom cannot observe layout), the
      pitch diagram's position circles read as large relative to the pitch and the text inside
      them is legible, including the `LCM`/`RCM` dots Phase 96 adds.
-  3. On a phone, verified in a real browser, the roster table's "Actions" column header sits
+  3. At ≥768px, verified in a real browser, the roster table's "Actions" column header sits
      visually aligned above the row's action icon buttons beneath it.
+     (Amended 2026-09-19 during execution: the original wording read "On a phone", but the roster
+     table is `hidden md:block` — at 360px and 390px no table renders at all, so the header is
+     unobservable there and the criterion as written could never be satisfied. Verified instead at
+     900px: header right edge 861px vs rightmost action button 861px — delta 0px — with the
+     aligning element a `div.text-right` wrapper inside the `th`, not the bare header cell.)
 **UI hint**: yes
 **Plans**: 2/2 plans executed
 

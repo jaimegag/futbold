@@ -115,6 +115,45 @@ interface PitchViewProps {
 // applies; at and above it, the byte-unchanged desktop formula always applies.
 const PHONE_MEDIA_QUERY = '(max-width: 639.98px)';
 
+// STAT-17 gap closure (98-03, WR-03): the phone dot/label/value sizing as one exported constant
+// set and one exported pure function, so a test can pin the arithmetic directly instead of
+// re-deriving magic numbers from rendered output (jsdom cannot resolve a cqw unit anyway). The
+// base rose from 12 to 17 so the smallest label clears 7px at the 142px narrowest structurally
+// reachable pitch container; the span dropped from 15 to 10 so the largest dot holds at the
+// unchanged 27cqw (raising it would push neighbouring dots into covering each other's centres);
+// the print threshold moved from 19.6 to 22.1 so the value-print cut point stays at roughly half
+// the row maximum instead of doubling the count of dots that print a value. Per D-98-07 the label
+// stays a fixed fraction of the dot — no separate absolute px floor. See 98-03-PLAN.md "The
+// arithmetic — why these constants" for the full derivation.
+//
+// The plan's own artifact spec requires both to live in this component file (so the test can
+// import them directly), which trips react-refresh/only-export-components — a Vite fast-refresh
+// HMR-granularity lint, not a correctness rule. Disabled for just these two exports.
+/* eslint-disable react-refresh/only-export-components */
+export const PHONE_PITCH_SIZING = {
+  dotBaseCqw: 17,
+  dotSpanCqw: 10,
+  labelRatio: 0.3,
+  valueRatio: 0.26,
+  valueThresholdCqw: 22.1,
+} as const;
+
+export function phonePitchSizing(share: number): {
+  dotCqw: number;
+  labelCqw: number;
+  valueCqw: number;
+  showValue: boolean;
+} {
+  const dotCqw = PHONE_PITCH_SIZING.dotBaseCqw + share * PHONE_PITCH_SIZING.dotSpanCqw;
+  return {
+    dotCqw,
+    labelCqw: dotCqw * PHONE_PITCH_SIZING.labelRatio,
+    valueCqw: dotCqw * PHONE_PITCH_SIZING.valueRatio,
+    showValue: dotCqw >= PHONE_PITCH_SIZING.valueThresholdCqw,
+  };
+}
+/* eslint-enable react-refresh/only-export-components */
+
 // Reactive by design (D-98-06): a phone rotating between portrait and landscape mid-session is a
 // realistic case for a diagram being viewed on a phone, unlike PlayerTradingCard.tsx:72-81's
 // device-fixed canShareFiles probe this shape is modeled on. Defaults to false so the desktop
@@ -182,16 +221,14 @@ function PitchView({ data, valueMode }: PitchViewProps) {
                 // phone branch below never compares a unit-suffixed string against a number.
                 const size = 21 + (entry.pct / denom) * 26;
                 const fontSize = size < 30 ? 7 : 8.5;
-                // Phone (D-98-06/D-98-07/D-98-09) — its own numeric cqw variable, never shared
-                // with the desktop `size`/`fontSize` above.
-                const dotSizeCqw = 12 + (entry.pct / denom) * 15;
-                const labelSizeCqw = Math.max(3.4, dotSizeCqw * 0.3);
-                const valueSizeCqw = dotSizeCqw * 0.26;
+                // Phone (D-98-06/D-98-07/D-98-09) — derived from the single exported sizing
+                // function (98-03), never shared with the desktop `size`/`fontSize` above.
+                const phone = phonePitchSizing(entry.pct / denom);
 
-                const dotDimension = isPhone ? `${dotSizeCqw}cqw` : `${size}px`;
-                const labelFontSize = isPhone ? `${labelSizeCqw}cqw` : `${fontSize}px`;
-                const valueFontSize = isPhone ? `${valueSizeCqw}cqw` : `${fontSize - 1}px`;
-                const showValue = isPhone ? dotSizeCqw >= 19.6 : size >= 34;
+                const dotDimension = isPhone ? `${phone.dotCqw}cqw` : `${size}px`;
+                const labelFontSize = isPhone ? `${phone.labelCqw}cqw` : `${fontSize}px`;
+                const valueFontSize = isPhone ? `${phone.valueCqw}cqw` : `${fontSize - 1}px`;
+                const showValue = isPhone ? phone.showValue : size >= 34;
                 const title = `${entry.position}: ${entry.minutes} min (${entry.pct.toFixed(0)}%)`;
                 return (
                   <div

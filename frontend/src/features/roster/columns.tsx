@@ -79,7 +79,7 @@ export function buildColumns(
   if (canWrite) {
     cols.push({
       id: 'actions',
-      header: 'Actions',
+      header: () => <div className="text-right">Actions</div>,
       enableSorting: false,
       cell: ({ row }) => (
         <PlayerRowActions

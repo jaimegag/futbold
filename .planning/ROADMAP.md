@@ -108,11 +108,13 @@ every reachable state, for both auth modes and both breakpoints.
      grouping holds under every sort state reachable from the desktop control — verified in a real
      browser, since jsdom cannot observe rendered row order.
   5. `cd frontend && npm run lint && npm run test && npm run build` all pass.
-**Plans**: TBD
+**Plans:** 3 plans
 **UI hint**: yes
 
 Plans:
-- [ ] 100-01: TBD (assigned during `/gsd-plan-phase 100`)
+- [ ] 100-01-PLAN.md — Shared ordered option list, By Tournament default, tournament preselection via `defaultTournamentSelection`, and the All-Time empty-list fallback on both card surfaces (CARD-21, CARD-22)
+- [ ] 100-02-PLAN.md — Deactivated players sort below every active player under every sort state and direction, in the desktop table and the `md:hidden` stack (ROST-11)
+- [ ] 100-03-PLAN.md — D-100-10 amendment of CARD-21/CARD-22 and criteria 1–2, the mandatory frontend gate, and the real-browser plus dev-database verification
 
 ### Phase 101: Validation Backfill & Planning Hygiene
 
@@ -145,7 +147,7 @@ Plans:
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 100 — Filter Defaults & Roster Ordering | 0/TBD | Not started | - |
+| 100 — Filter Defaults & Roster Ordering | 0/3 | Not started | - |
 | 101 — Validation Backfill & Planning Hygiene | 0/TBD | Not started | - |
 
 Phases 1–99 (v0.1–v5.1): all complete — see `.planning/milestones/` for per-milestone detail.

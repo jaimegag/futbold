@@ -632,3 +632,36 @@ describe('PlayerTradingCard uncontrolled Select order and default (CARD-22)', ()
     expect(selected[0].textContent).toBe('By Tournament');
   });
 });
+
+// ---------------------------------------------------------------------------
+// D-100-04 / D-100-05: player-scoped tournament preselection and the All-Time
+// empty-list fallback (CARD-22 preselection + fallback behaviours)
+// ---------------------------------------------------------------------------
+describe('PlayerTradingCard tournament preselection and All-Time fallback (D-100-04, D-100-05)', () => {
+  it('preselects the first entry of a player-scoped list with no active-flagged tournament', async () => {
+    mockStatsApi.getSeasons.mockResolvedValue([]);
+    mockPlayerViewApi.getManagerTournaments.mockResolvedValue([
+      { id: 5, name: 'Newest Played', format: 'LEAGUE', season: '2025', startDate: null, endDate: null, gameDuration: 90, squadSize: null, isActive: false },
+      { id: 3, name: 'Older Played', format: 'LEAGUE', season: '2024', startDate: null, endDate: null, gameDuration: 90, squadSize: null, isActive: false },
+    ]);
+    mockPlayerViewApi.getManagerStats.mockResolvedValue(makeStats(0));
+
+    renderCard();
+
+    const trigger = await screen.findByRole('button', { name: /^Tournament\s/ });
+    expect(trigger.textContent).toContain('Newest Played');
+    expect(trigger.textContent).not.toContain('Older Played');
+  });
+
+  it('falls back to the All Time tab and renders no tournament dropdown on an empty player-scoped list', async () => {
+    mockStatsApi.getSeasons.mockResolvedValue([]);
+    mockPlayerViewApi.getManagerTournaments.mockResolvedValue([]);
+    mockPlayerViewApi.getManagerStats.mockResolvedValue(makeStats(0));
+
+    renderCard();
+
+    const trigger = await screen.findByRole('combobox');
+    await waitFor(() => expect(trigger.textContent).toBe('All Time'));
+    expect(screen.queryByRole('button', { name: /^Tournament\s/ })).toBeNull();
+  });
+});

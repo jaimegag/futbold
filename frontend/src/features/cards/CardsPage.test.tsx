@@ -1,4 +1,4 @@
-import { render, screen, fireEvent } from '@testing-library/react';
+import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { CardsPage } from './CardsPage';
 import type { Player } from '@/types/player';
@@ -150,6 +150,57 @@ describe('CardsPage tab bar order and default (CARD-21)', () => {
     const pressed = tabButtons.filter(b => b.getAttribute('aria-pressed') === 'true');
     expect(pressed).toHaveLength(1);
     expect(pressed[0].textContent).toBe('By Tournament');
+  });
+});
+
+describe('CardsPage tournament preselection and All-Time fallback (D-100-03, D-100-05)', () => {
+  it('preselects the active-flagged tournament out of three, not tournaments[0]', async () => {
+    const players: Player[] = [makePlayer({ id: 1, jerseyNumber: 7 })];
+    const tournaments: Tournament[] = [
+      makeTournament({ id: 1, name: 'Winter Cup' }),
+      makeTournament({ id: 2, name: 'Spring League', isActive: true }),
+      makeTournament({ id: 3, name: 'Summer Classic' }),
+    ];
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false, staleTime: Infinity } } });
+    client.setQueryData(['players'], players);
+    client.setQueryData(['stats-seasons'], []);
+    client.setQueryData(['tournaments'], tournaments);
+
+    render(
+      <QueryClientProvider client={client}>
+        <CardsPage />
+      </QueryClientProvider>,
+    );
+
+    // Default tab is already by-tournament — the tournament dropdown trigger composes
+    // "Tournament <value>" (G-94-4); it must show the active-flagged tournament's name.
+    const trigger = await screen.findByRole('button', { name: /^Tournament\s/ });
+    expect(trigger.textContent).toContain('Spring League');
+    expect(trigger.textContent).not.toContain('Winter Cup');
+  });
+
+  it('falls back to the All Time tab when the tournament list resolves successfully to empty', async () => {
+    const players: Player[] = [makePlayer({ id: 1, jerseyNumber: 7 })];
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false, staleTime: Infinity } } });
+    client.setQueryData(['players'], players);
+    client.setQueryData(['stats-seasons'], []);
+    client.setQueryData(['tournaments'], []);
+
+    render(
+      <QueryClientProvider client={client}>
+        <CardsPage />
+      </QueryClientProvider>,
+    );
+
+    const tabButtons = await screen.findAllByRole('button');
+    const filterTabs = tabButtons.filter(b => ['By Tournament', 'By Season', 'All Time'].includes(b.textContent ?? ''));
+    await waitFor(() => {
+      const pressed = filterTabs.filter(b => b.getAttribute('aria-pressed') === 'true');
+      expect(pressed).toHaveLength(1);
+      expect(pressed[0].textContent).toBe('All Time');
+    });
+    // The empty selection message must NOT render once the fallback has landed.
+    expect(screen.queryByText('No filter selected')).toBeNull();
   });
 });
 

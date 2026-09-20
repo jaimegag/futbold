@@ -3,7 +3,7 @@ import { POSITION_GROUP } from '@/features/roster/PositionBadge';
 
 // Byte-for-byte identical to the EXPECTED list asserted by 70-01's backend
 // PositionTest.java, so the two guards cannot disagree on the canonical vocabulary.
-const EXPECTED = ['GK', 'CB', 'LCB', 'RCB', 'LB', 'RB', 'LW', 'RW', 'CDM', 'CM', 'LCM', 'CAM', 'RCM', 'LM', 'RM', 'ST'];
+const EXPECTED = ['GK', 'LB', 'LCB', 'CB', 'RCB', 'RB', 'CDM', 'LM', 'CM', 'RM', 'LCM', 'CAM', 'RCM', 'LW', 'RW', 'ST'];
 
 describe('position vocabulary drift guard', () => {
   it('PositionBadge POSITION_GROUP covers every POSITIONS code', () => {

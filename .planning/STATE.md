@@ -4,17 +4,17 @@ milestone: v5.1
 milestone_name: Positions, Import Fixes & Mobile Polish
 current_phase: 99
 current_phase_name: Position Vocabulary Reorder
-status: planning
-stopped_at: "Phase 99 PLANNED and committed (ee526510) — 4 plans in 3 waves: 99-01 tracer (canonical order through both vocabulary sources + both drift guards, plus the written D-96-07 supersession), then 99-02 and 99-03 in parallel, then 99-04 real-browser verification. gsd-plan-checker returned VERIFICATION PASSED with zero blockers/warnings/advisories; decision coverage 10/10, post-planning gap analysis 11/11, POS-08 covered by all four plans. Next command is /gsd-execute-phase 99. NOT yet executed: no 99-*-SUMMARY.md exists. Execution prerequisites: 99-03 needs Docker (mvn -B verify, it adds a PlayerControllerIT assertion) and 99-04 needs local Postgres plus the manager login; scripts/seed-demo.sh must NOT be run at any point during this phase (D-99-10 — it TRUNCATEs and its SQL covers only 14 codes, destroying the hand-seeded LCM/RCM rows the verification depends on). KEEP THIS VALUE ON ONE LINE: state.record-session overwrites only the first line and orphans any continuation."
-last_updated: "2026-09-19T23:40:30.175Z"
+status: executing
+stopped_at: "Phase 99 Plan 01 (tracer) complete — canonical D-99-01 order applied to POSITIONS/Position.java and both drift guards; D-96-07 supersession recorded in 96-CONTEXT.md. Backend mvn -B test 76/76, frontend lint+test(456)+build all green. Next: 99-02 and 99-03 run in parallel (99-03 needs Docker for mvn -B verify), then 99-04. scripts/seed-demo.sh must NOT run during this phase (D-99-10)."
+last_updated: "2026-09-20T00:20:52.091Z"
 last_activity: 2026-09-19
-last_activity_desc: Phase 99 planned — 4 plans in 3 waves, plan-checker PASSED (0 issues), decisions 10/10 (ee526510)
-state_head: ee526510fd86b83e09dc751a7ce5d019d9602d9b
+last_activity_desc: Phase 99 execution started
+state_head: 2e0cc186c771975ba275a9f6c806c4aeaa93923d
 progress:
   total_phases: 4
   completed_phases: 3
   total_plans: 11
-  completed_plans: 7
+  completed_plans: 8
   percent: 75
 ---
 
@@ -25,15 +25,15 @@ progress:
 See: .planning/PROJECT.md (updated 2026-09-15 at v5.1 milestone start)
 
 **Core value:** A manager can run their entire team — roster to results — in one place, with stats flowing in automatically from SubTime CSV exports and available to players without extra work.
-**Current focus:** Phase 99 — Position Vocabulary Reorder (planned, checker-verified; ready to execute)
+**Current focus:** Phase 99 — Position Vocabulary Reorder
 
 ---
 
 ## Current Position
 
-Phase: 99 (Position Vocabulary Reorder) — READY TO EXECUTE
-Plan: Not started — 4 plans ready
-Status: PLANNED and committed (`ee526510`). `99-CONTEXT.md` + `99-DISCUSSION-LOG.md`
+Phase: 99 (Position Vocabulary Reorder) — EXECUTING
+Plan: 2 of 4
+Status: Ready to execute
 (`90194ae4`, ten locked decisions D-99-01..D-99-10), `99-UI-SPEC.md` (`c696a196`, with its
 `## UI Considerations` resolved in `f6aa9b3e`), `99-PATTERNS.md`, and **four `99-0N-PLAN.md` files**
 all exist and are committed, so the next command is `/gsd-execute-phase 99`. Both `/gsd-ui-phase 99`
@@ -102,7 +102,7 @@ executor's own STATE write, and by `phase.complete`, which left `completed_phase
   confirmed byte-unchanged (D-98-08). `LCM`/`RCM` all render, labelled, none dropped: 7.58 / 7.23 /
   7.55 / 7.39px. Full detail: `98-03-SUMMARY.md`.
 
-Last activity: 2026-09-19 — Phase 98 complete, transitioned to Phase 99
+Last activity: 2026-09-19 — Phase 99 execution started
 
 ## v5.1 Roadmap Structure
 
@@ -261,9 +261,9 @@ promoted from PROJECT.md, and one Phase 80 residual. Same posture as v4.1 and v4
 
 ## Session Continuity
 
-Last session: 2026-09-19T18:04:41.880Z
-Stopped at: Phase 99 PLANNED and committed (ee526510) — 4 plans in 3 waves, gsd-plan-checker returned VERIFICATION PASSED with zero blockers/warnings, decision coverage 10/10, gap analysis 11/11, POS-08 covered by all four plans. Next command is /gsd-execute-phase 99. NOT yet executed: no 99-*-SUMMARY.md exists. 99-03 needs Docker (mvn -B verify); 99-04 needs local Postgres + manager login and must NOT run scripts/seed-demo.sh (D-99-10). KEEP THIS VALUE ON ONE LINE: state.record-session overwrites only the first line and orphans any continuation.
-Resume file: .planning/phases/99-position-vocabulary-reorder/99-01-PLAN.md
+Last session: 2026-09-20T00:20:52.057Z
+Stopped at: Phase 99 Plan 01 (tracer) complete — canonical D-99-01 order applied to POSITIONS/Position.java and both drift guards; D-96-07 supersession recorded in 96-CONTEXT.md. Backend mvn -B test 76/76, frontend lint+test(456)+build all green. Next: 99-02 and 99-03 run in parallel (99-03 needs Docker for mvn -B verify), then 99-04. scripts/seed-demo.sh must NOT run during this phase (D-99-10).
+Resume file: .planning/phases/99-position-vocabulary-reorder/99-02-PLAN.md
 
 ## Operator Next Steps
 
@@ -419,6 +419,7 @@ Resume file: .planning/phases/99-position-vocabulary-reorder/99-01-PLAN.md
 | Phase 98 P01 | 20min | 3 tasks | 7 files |
 | Phase 98 P02 | 8min | 2 tasks | 4 files |
 | Phase 98 P03 | 40min | 2 tasks | 5 files |
+| Phase 99 P01 | ~15min | 2 tasks | 5 files |
 
 ## Decisions
 
@@ -523,6 +524,8 @@ Resume file: .planning/phases/99-position-vocabulary-reorder/99-01-PLAN.md
 - [Phase 98]: Phase 98 real-browser verification + code review (orchestrator session, 2026-09-19): ROST-10 CLOSED — verified at 900px (header and rightmost action button both end at 861px, delta 0px; aligning element is a `div.text-right` inside the `th`, not the bare cell), and ROADMAP criterion 3 amended from "On a phone" to ">=768px" because the roster table is `hidden md:block` and renders nothing at 360/390px, so the criterion as written was unsatisfiable. STAT-17 NOT closed — container-relative sizing works (dots hold 11.8–26.8% of pitch-card width at both 360px and 390px vs the ~14% collapse it fixed, and 1280px is provably unchanged so D-98-08 holds), but at 390px the two-column grid yields a 144px card whose smallest label floors at 5.11px, down from 7px pre-phase: an absolute-legibility regression at a width the requirement names. Root cause is WR-03 — `Math.max(3.4, dotSizeCqw * 0.3)` is dead code since `dotSizeCqw` is bounded to [12,27]. WR-01 independently confirmed (not taken on the reviewer's word): `viewTournamentsManager` appears in exactly 2 places repo-wide and in 0 of 45 `invalidateQueries` call sites, `useUpdateSquad` invalidates only `matches.squad(matchId)`, global `staleTime` is 60s, and the key it replaced (`tournaments.all`) had 5 invalidations — so squad changes leave the By Tournament list stale. Operator decisions: open a gap plan for STAT-17; fold WR-01/WR-02/WR-03 into that same plan; keep CARD-20 Complete because its requirement text (correct list contents, both auth modes, pinned by a test) is met and WR-01 is staleness, not a wrong list. The `LCM`/`RCM` clause of criterion 2 remains unverified — neither the dev DB (7 codes, 0 rows) nor `seed-demo.sh` carries those codes, so rows were seeded into a throwaway `futbold_demo` with a separate stack on :8081/:5174, pending an operator login. The real `futbold` database was never written to (re-confirmed: 0 LCM/RCM rows).
 - [Phase 98]: Phase 98: 98-03 STAT-17 gap closure — phone pitch dot base raised 12->17cqw (span 15->10, max held at 27cqw), value-print threshold re-derived 19.6->22.1cqw; smallest label 5.11px->7.23px measured in a real browser at the 142px structural pitch-card minimum (reproduced via Chrome's 500px window-width clamp, not a literal 390px render). Dead unreachable label floor (WR-03) deleted. — The minimum label is now dot base times label ratio with no separate floor constant, pinned by a unit test that fails if the base is tuned back down. jsdom cannot observe layout; the real-browser check is the only proof.
 - [Phase 98]: Phase 98: 98-03 WR-01/WR-02 — useUpdateSquad now invalidates queryKeys.players.viewTournamentsManager(playerId) for every player in a saved squad (never a broad player-view prefix), closing the CARD-20 cache-staleness finding; queryKeys.test.ts gained a pinned-shape + cache-isolation guard for viewTournamentsManager. — Squad-removal and the token-side viewTournaments(token) key keep the same theoretical staleness gap; recorded as named residuals in WINDOWS.md (id 3) rather than fixed, per this project's proportionality rule.
+- [Phase 99]: 99-01: Applied D-99-01 canonical pitch order to POSITIONS and Position enum identically; both drift guards' EXPECTED lists kept byte-for-byte identical.
+- [Phase 99]: 99-01: Recorded D-96-07 supersession in 96-CONTEXT.md as an append-only pointer (D-99-09), leaving original decision text intact per project documentation-drift norm.
 
 ## Deferred Items — Acknowledged at Milestone Close
 

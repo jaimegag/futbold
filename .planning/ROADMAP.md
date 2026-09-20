@@ -200,12 +200,12 @@ reorders; nothing here is meaningful until those exist)
   (`LB 14, LCB 34, CB 50, RCB 66, RB 86`) rather than split at y=78 vs y=75 — a 3-unit gap on a
   92-unit pitch. So the order is derivable from pitch geometry rather than a matter of taste.
 **UI hint**: yes
-**Plans**: 4 plans
+**Plans**: 1/4 plans executed
 
 Plans:
 **Wave 1**
 
-- [ ] 99-01-PLAN.md — Tracer: canonical order through both vocabulary sources and both drift guards, plus the written D-96-07 supersession
+- [x] 99-01-PLAN.md — Tracer: canonical order through both vocabulary sources and both drift guards, plus the written D-96-07 supersession
 
 **Wave 2** *(blocked on Wave 1 completion)*
 
@@ -229,7 +229,7 @@ Plans:
 | 96 — Position Vocabulary & Import Translation | 2/2 | Complete    | 2026-09-16 |
 | 97 — CSV Import — OUT-only Substitution | 2/2 | Complete    | 2026-09-17 |
 | 98 — Player Card & Mobile Polish | 3/3 | Complete    | 2026-09-19 |
-| 99 — Position Vocabulary Reorder | 0/4 | Not started | - |
+| 99 — Position Vocabulary Reorder | 1/4 | In Progress|  |
 
 Phases 1–95 (v0.1–v5.0): all complete — see `.planning/milestones/` for per-milestone detail.
 

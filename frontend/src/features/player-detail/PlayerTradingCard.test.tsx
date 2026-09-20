@@ -558,3 +558,77 @@ describe('PlayerTradingCard filter trigger accessible name (Phase 94 gap closure
     expect(trigger.textContent).toContain('Spring League');
   });
 });
+
+// ---------------------------------------------------------------------------
+// CARD-22: the uncontrolled Select's option order and default match STATS_FILTER_OPTIONS
+// ---------------------------------------------------------------------------
+describe('PlayerTradingCard uncontrolled Select order and default (CARD-22)', () => {
+  beforeEach(() => {
+    // jsdom does not implement these — Radix Select's pointer-based open/scroll
+    // handling needs them stubbed so fireEvent can open the listbox in tests.
+    Element.prototype.hasPointerCapture = vi.fn();
+    Element.prototype.releasePointerCapture = vi.fn();
+    Element.prototype.scrollIntoView = vi.fn();
+  });
+
+  async function openSelect() {
+    const tabTrigger = await screen.findByRole('combobox');
+    fireEvent.pointerDown(tabTrigger, { button: 0, ctrlKey: false });
+    fireEvent.click(tabTrigger);
+    await waitFor(() => {
+      expect(screen.getAllByRole('option').length).toBeGreaterThan(0);
+    });
+  }
+
+  it('renders the three Select options in DOM order By Tournament, By Season, All Time — manager mode', async () => {
+    mockStatsApi.getSeasons.mockResolvedValue([]);
+    mockPlayerViewApi.getManagerTournaments.mockResolvedValue([]);
+    mockPlayerViewApi.getManagerStats.mockResolvedValue(makeStats(0));
+
+    renderCard();
+    await openSelect();
+
+    const options = screen.getAllByRole('option');
+    expect(options.map(o => o.textContent)).toEqual(['By Tournament', 'By Season', 'All Time']);
+  });
+
+  it('opens with By Tournament selected on the closed trigger and exactly one option selected — manager mode', async () => {
+    mockStatsApi.getSeasons.mockResolvedValue([]);
+    mockPlayerViewApi.getManagerTournaments.mockResolvedValue([]);
+    mockPlayerViewApi.getManagerStats.mockResolvedValue(makeStats(0));
+
+    renderCard();
+
+    const trigger = await screen.findByRole('combobox');
+    expect(trigger.textContent).toBe('By Tournament');
+
+    await openSelect();
+    const options = screen.getAllByRole('option');
+    const selected = options.filter(o => o.getAttribute('aria-selected') === 'true');
+    expect(selected).toHaveLength(1);
+    expect(selected[0].textContent).toBe('By Tournament');
+  });
+
+  it('renders the same option order and default under a token (non-manager) session', async () => {
+    mockPlayerViewApi.getSeasons.mockResolvedValue([]);
+    mockPlayerViewApi.getTournaments.mockResolvedValue([]);
+    mockPlayerViewApi.getStats.mockResolvedValue(makeStats(0));
+
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    render(
+      <QueryClientProvider client={client}>
+        <PlayerTradingCard playerId={1} player={PLAYER} token="abc123" />
+      </QueryClientProvider>,
+    );
+
+    const trigger = await screen.findByRole('combobox');
+    expect(trigger.textContent).toBe('By Tournament');
+
+    await openSelect();
+    const options = screen.getAllByRole('option');
+    expect(options.map(o => o.textContent)).toEqual(['By Tournament', 'By Season', 'All Time']);
+    const selected = options.filter(o => o.getAttribute('aria-selected') === 'true');
+    expect(selected).toHaveLength(1);
+    expect(selected[0].textContent).toBe('By Tournament');
+  });
+});

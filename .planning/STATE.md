@@ -95,8 +95,10 @@ promoted from PROJECT.md, and one Phase 80 residual. Same posture as v4.1 and v4
 
 ## Open Gaps Carried Forward
 
-- **`.planning/todos/pending/` holds one todo**, the gsd-core monitor
-  (`2026-08-03-gsd-core-audit-open-count-cap-and-milestone-name.md`, `resolves_phase: null`). Both
+- **`.planning/todos/pending/` holds two todos**, both `resolves_phase: null` and both tooling-only:
+  the gsd-core monitor (`2026-08-03-gsd-core-audit-open-count-cap-and-milestone-name.md`) and, filed
+  at v5.2 scoping, the CLAUDE.md version-staleness note
+  (`2026-09-20-claude-md-gsd-core-notes-pinned-to-1-13-0.md`). Neither is in v5.2 scope. Both
   v4.4-targeted todos — the `scripts/__tests__` line cap and archiving finished artifacts under
   `milestones/` — were closed by Phases 89 and 91 respectively.
 - **`failsafe-binding.test.sh` is still the one plainly disproportionate suite.** TEST-18 replaced
@@ -117,12 +119,21 @@ promoted from PROJECT.md, and one Phase 80 residual. Same posture as v4.1 and v4
   coverage but no `VALIDATION.md` (86 is a deliberate partial). **v5.2 Phase 101 (TEST-22) is the
   retroactive audit** — measurement-first: fill genuine gaps, record the rest as named residuals,
   bounded to one gap-closure round.
-- **gsd-core defect 2** (`milestone_name` read-path mis-binding) — reconfirmed on 1.13.0,
-  deliberately **not filed upstream** (operator decision 2026-08-22). Standing monitor only.
-  Defect 1's local `audit.cjs` patch is **retired** (fixed upstream in 1.12.0) and defect 3
-  (`init.phase-op` on archived phases) is closed — the reapply-after-`/gsd-update` obligation for
-  defect 1 is discharged. The 1.12.0 stale-hooks statusline false positive is also **retired**
-  (fixed upstream in 1.13.0, #4092).
+- **gsd-core defect 2** (`milestone_name` read-path mis-binding) — **reconfirmed on 1.14.0** during
+  v5.2 scoping (2026-09-20): `query progress` returned `milestone_name: null` while STATE.md line 4
+  carried the name correctly. That is the **sixth** consecutive version (1.9.1 → 1.14.0), not the
+  fifth recorded previously. Deliberately **not filed upstream** (operator decision 2026-08-22).
+  Standing monitor only. Defect 1's local `audit.cjs` patch is **retired** (fixed upstream in
+  1.12.0) and defect 3 (`init.phase-op` on archived phases) is closed — the
+  reapply-after-`/gsd-update` obligation for defect 1 is discharged. The 1.12.0 stale-hooks
+  statusline false positive is also **retired** (fixed upstream in 1.13.0, #4092).
+- **CLAUDE.md's GSD section is pinned to gsd-core 1.13.0; the installed toolchain is 1.14.0.** Every
+  "re-verified against 1.13.0" claim and every `transition.md:NNN` / `verify-work.md:NNN` line
+  citation in that section is one version stale — documentation accuracy, not a known defect.
+  Filed as `.planning/todos/pending/2026-09-20-claude-md-gsd-core-notes-pinned-to-1-13-0.md`, to be
+  worked at the v5.2 close or the next `/gsd-update`, whichever comes first. Includes re-running
+  `83-audit-count-sweep.sh`, which CLAUDE.md mandates at every upgrade and which has not run on
+  1.14.0.
 - **`SEED-001`** (dormant) — GCP identity history scrub, fires only if the repo leaves private.
   Excluded again at v5.2 scoping (2026-09-20); trigger has not fired.
   **`SEED-002`** (global `/matches` rework) — delivered in v5.0 Phase 94; its seed file still sits

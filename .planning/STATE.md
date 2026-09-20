@@ -5,10 +5,10 @@ milestone_name: Positions, Import Fixes & Mobile Polish
 current_phase: 99
 current_phase_name: Position Vocabulary Reorder
 status: executing
-stopped_at: "All 4 plans of Phase 99 have SUMMARYs (99-04 was executed inline by the orchestrator, not a gsd-executor, because real-browser verification needs Chrome tools the executor agent does not have). All five order-sensitive surfaces confirmed canonical in a real browser against futbold_demo; roster/player-view parity proven side by side on an 8-position player plus byte-identical API arrays; real futbold DB provably untouched and seed-demo.sh never run (16 codes, LCM=2/RCM=2 intact). ONE item deliberately surfaced for human sign-off: the narrow-width truncation backstop (99-04 coverage D5) — Chrome clamped the viewport at 606px so 390px/320px were measured by constraining the container. Phase checkbox is still [ ]; next is the tail gates (code review, regression, verifier). The backend is STILL bound to futbold_demo by a one-shot SPRING_DATASOURCE_URL override on pid 71760 and must be restarted without it to return to the real dev database. KEEP THIS VALUE ON ONE LINE: state.record-session overwrites only the first line and orphans any continuation."
-last_updated: "2026-09-20T01:05:00.000Z"
+stopped_at: "Phase 99 EXECUTED AND VERIFIED but NOT complete — awaiting UAT. All 4 plans summarized (99-04 ran inline in the orchestrator, not a gsd-executor, because real-browser verification needs Chrome tools that agent does not have). Tail gates all ran: backend 76/76, frontend lint+456/456+build, regression gate green, three execute:wave:post gates block:false, code review 99-REVIEW.md status:clean 0/0/0 (c81db1ac), verifier 99-VERIFICATION.md status:human_needed with 4/4 ROADMAP criteria verified (570f92aa). Next command is /gsd-verify-work 99 — do NOT run phase.complete first, ROADMAP checkbox [ ] and POS-08 Pending are CORRECT until UAT passes. Exactly one UAT item in 99-UAT.md: the narrow-viewport truncation backstop, unmeasurable here because Chrome clamped its viewport at 606px so 390px/320px came from constraining the card container (evidence real and negative: 0 of 124 badges clipped at 606px, 0 of 62 at both constrained widths) — discharge it with DevTools device emulation Cmd+Shift+M at 390px on /roster against player Silas Orwin (#6, 8 preferred positions). The backend on pid 71760 is DELIBERATELY still bound to futbold_demo via a one-shot SPRING_DATASOURCE_URL override because that UAT check needs Silas Orwin's 8 positions, which exist only there; restart it without the prefix once UAT passes, and never run scripts/seed-demo.sh to reset (D-99-10: it truncates to 14 codes and destroys the LCM/RCM rows). One pending todo (2026-09-16-position-vocabulary-canonical-order-reorder.md, resolves_phase 99) stays open until the phase closes — UAT-requiring phases do not auto-close their todos. KEEP THIS VALUE ON ONE LINE: state.record-session overwrites only the first line and orphans any continuation."
+last_updated: "2026-09-20T01:25:00.000Z"
 last_activity: 2026-09-19
-last_activity_desc: Phase 99 Plan 04 (real-browser verification) complete — all 4 plans summarized
+last_activity_desc: Phase 99 executed + verified (human_needed, 4/4 criteria) — awaiting UAT via /gsd-verify-work 99
 state_head: 6d96bfa6fbc87f44c93f8e2036ffab972e429203
 progress:
   total_phases: 4
@@ -31,18 +31,38 @@ See: .planning/PROJECT.md (updated 2026-09-15 at v5.1 milestone start)
 
 ## Current Position
 
-Phase: 99 (Position Vocabulary Reorder) — EXECUTING
-Plan: 4 of 4
-Status: 99-01 (tracer), 99-02 (derived columnRank + re-fixtured Test E), and 99-03 (backend
-Set->List roster-badge parity fix + regression IT, `mvn -B verify` green with all seven
-Testcontainers ITs) complete. Next: 99-04 (real-browser verification, needs local Postgres +
-manager login; `scripts/seed-demo.sh` must NOT run, D-99-10).
-(`90194ae4`, ten locked decisions D-99-01..D-99-10), `99-UI-SPEC.md` (`c696a196`, with its
-`## UI Considerations` resolved in `f6aa9b3e`), `99-PATTERNS.md`, and **four `99-0N-PLAN.md` files**
-all exist and are committed, so the next command is `/gsd-execute-phase 99`. Both `/gsd-ui-phase 99`
-and `/gsd-plan-phase 99` are **DONE — do not re-run either.**
-(The frontmatter `status: planning` is written unconditionally by `phase.complete` at every close
-and is not a routing signal — CLAUDE.md documents this, and it has misfired three times here.)
+Phase: 99 (Position Vocabulary Reorder) — EXECUTED AND VERIFIED, AWAITING UAT
+Plan: 4 of 4 complete
+Status: All four plans summarized and all tail gates run. **Next command is `/gsd-verify-work 99`.**
+`/gsd-execute-phase 99` is **DONE — do not re-run it**, nor `/gsd-ui-phase 99` or
+`/gsd-plan-phase 99`.
+
+- **99-01** tracer: canonical order into both vocabulary sources + both drift guards, D-96-07
+  supersession recorded. **99-02**: `columnRank()` derived from `POSITIONS`, `COLUMN_RANK` map
+  deleted, Test E re-fixtured on the three flip pairs. **99-03**: `PlayerResponse.positions`
+  `Set`→ordered `List`, sorted before mapping, order-sensitive IT (`mvn -B verify` green, all
+  seven Testcontainers ITs). **99-04**: real-browser verification, no source changes.
+- **Gates:** backend 76/76; frontend lint + 456/456 + build; regression gate green; three
+  `execute:wave:post` gates `block: false`; code review `99-REVIEW.md` **clean 0/0/0** (`c81db1ac`);
+  verifier `99-VERIFICATION.md` **human_needed, 4/4 ROADMAP criteria verified** (`570f92aa`).
+- **ROADMAP `[ ]` and POS-08 `Pending` are CORRECT** at this point — `phase.complete` must NOT be
+  run until UAT passes; verify-work owns that transition.
+- **One UAT item** (`99-UAT.md`): the narrow-viewport truncation backstop. Chrome clamped its
+  viewport at 606px here, so the 390px/320px figures came from constraining the card container.
+  Evidence is real and negative (0 of 124 badges clipped at 606px; 0 of 62 at both constrained
+  widths) but is a substitution, so 99-04 flagged it `human_judgment: true` by design. Discharge
+  with DevTools device emulation (Cmd+Shift+M) at 390px on `/roster`, player **Silas Orwin (#6)**,
+  who carries 8 preferred positions spanning all three flipped regions.
+- **The local backend (pid 71760) is deliberately still bound to `futbold_demo`** via a one-shot
+  `SPRING_DATASOURCE_URL` override, because that UAT check needs Silas Orwin's 8 positions, which
+  exist only there. Restart it without the prefix once UAT passes. Never run `scripts/seed-demo.sh`
+  to reset — D-99-10: it truncates to 14 codes and destroys the hand-seeded `LCM`/`RCM` rows.
+- **One pending todo stays open** (`2026-09-16-position-vocabulary-canonical-order-reorder.md`,
+  `resolves_phase: 99`) — UAT-requiring phases do not auto-close their todos (CLAUDE.md documents
+  this inversion); close it by hand when the phase closes.
+
+(The frontmatter `status:` field is written unconditionally by `phase.complete` at every close and
+is not a routing signal — CLAUDE.md documents this, and it has misfired three times here.)
 
 **Planning passed every gate with zero iterations of the revision loop.** `gsd-plan-checker`
 returned `## VERIFICATION PASSED` — no blockers, warnings, or advisories. Decision coverage

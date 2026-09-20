@@ -282,26 +282,178 @@ describe('PlayerTable', () => {
         .map((el) => el.textContent?.trim() ?? '');
     }
 
+    // Clicks the real header button (never reaches into component state), the same way the
+    // pre-existing aria-sort test above does.
+    function clickHeader(headerText: string, times: number): void {
+      const headers = screen.getAllByRole('columnheader');
+      const header = headers.find((h) => h.textContent?.includes(headerText));
+      const button = header?.querySelector('button');
+      if (!button) throw new Error(`No sortable header button found for "${headerText}"`);
+      for (let i = 0; i < times; i++) {
+        fireEvent.click(button);
+      }
+    }
+
+    // Adjacency as a property over rendered order (Test 5): the last active row's index must
+    // be below the first inactive row's index — expressed once, applied to every state below,
+    // rather than restating the literal expected sequence a third time.
+    function expectNoInactiveAboveActive(order: string[], activeNames: string[]): void {
+      const lastActiveIndex = Math.max(...activeNames.map((n) => order.indexOf(n)));
+      const inactiveIndices = order
+        .map((name, i) => ({ name, i }))
+        .filter(({ name }) => !activeNames.includes(name))
+        .map(({ i }) => i);
+      const firstInactiveIndex = Math.min(...inactiveIndices);
+      expect(lastActiveIndex).toBeLessThan(firstInactiveIndex);
+    }
+
+    const ACTIVE_NAMES = ['Alex Ruiz', 'Dana Kim', 'Mia Lopez'];
+
     it('groups deactivated players below active players under the default jersey-ascending sort, in both renderers', () => {
       renderTable({ players: rost11Players });
 
       const table = screen.getByRole('table');
-      expect(namesInOrder(table)).toEqual([
+      const desktopOrder = namesInOrder(table);
+      expect(desktopOrder).toEqual([
         'Dana Kim',
         'Mia Lopez',
         'Alex Ruiz',
         'Dorian Wells',
         'Zane Myers',
       ]);
+      expectNoInactiveAboveActive(desktopOrder, ACTIVE_NAMES);
 
       const cards = screen.getByTestId('roster-cards');
-      expect(namesInOrder(cards)).toEqual([
+      const mobileOrder = namesInOrder(cards);
+      expect(mobileOrder).toEqual([
         'Dana Kim',
         'Mia Lopez',
         'Alex Ruiz',
         'Dorian Wells',
         'Zane Myers',
       ]);
+      expectNoInactiveAboveActive(mobileOrder, ACTIVE_NAMES);
+    });
+
+    it('groups deactivated players below active players under jersey-descending, in both renderers', () => {
+      renderTable({ players: rost11Players });
+
+      // Empirically confirmed against the live component (not assumed): jerseyNumber is a
+      // numeric column, so TanStack's auto-detected "first" sort direction for it is
+      // DESCENDING (RowSorting.ts getAutoSortDir returns 'desc' for non-string values). Our
+      // default initial state pins it ascending instead, which is NOT that natural first
+      // direction — so one click on an already-"ascending" numeric column REMOVES the sort
+      // (current direction mismatches the column's natural first direction), and a second
+      // click is what actually reaches descending. Divergence recorded in the SUMMARY.
+      clickHeader('#', 2);
+
+      const expected = ['Alex Ruiz', 'Mia Lopez', 'Dana Kim', 'Zane Myers', 'Dorian Wells'];
+      const desktopOrder = namesInOrder(screen.getByRole('table'));
+      expect(desktopOrder).toEqual(expected);
+      expectNoInactiveAboveActive(desktopOrder, ACTIVE_NAMES);
+
+      const mobileOrder = namesInOrder(screen.getByTestId('roster-cards'));
+      expect(mobileOrder).toEqual(expected);
+      expectNoInactiveAboveActive(mobileOrder, ACTIVE_NAMES);
+    });
+
+    it('groups deactivated players below active players under name-ascending, in both renderers', () => {
+      renderTable({ players: rost11Players });
+
+      // Not yet sorted by Name — one click sorts it ascending.
+      clickHeader('Name', 1);
+
+      const expected = ['Alex Ruiz', 'Dana Kim', 'Mia Lopez', 'Dorian Wells', 'Zane Myers'];
+      const desktopOrder = namesInOrder(screen.getByRole('table'));
+      expect(desktopOrder).toEqual(expected);
+      expectNoInactiveAboveActive(desktopOrder, ACTIVE_NAMES);
+
+      const mobileOrder = namesInOrder(screen.getByTestId('roster-cards'));
+      expect(mobileOrder).toEqual(expected);
+      expectNoInactiveAboveActive(mobileOrder, ACTIVE_NAMES);
+    });
+
+    it('groups deactivated players below active players under name-descending, in both renderers', () => {
+      renderTable({ players: rost11Players });
+
+      // First click sorts ascending, second click flips to descending.
+      clickHeader('Name', 2);
+
+      const expected = ['Mia Lopez', 'Dana Kim', 'Alex Ruiz', 'Zane Myers', 'Dorian Wells'];
+      const desktopOrder = namesInOrder(screen.getByRole('table'));
+      expect(desktopOrder).toEqual(expected);
+      expectNoInactiveAboveActive(desktopOrder, ACTIVE_NAMES);
+
+      const mobileOrder = namesInOrder(screen.getByTestId('roster-cards'));
+      expect(mobileOrder).toEqual(expected);
+      expectNoInactiveAboveActive(mobileOrder, ACTIVE_NAMES);
+    });
+
+    it('keeps deactivated players last, and preserves each group\'s input-array order, once the user sort is removed (third header click)', () => {
+      renderTable({ players: rost11Players });
+
+      // Click 1: Name ascending. Click 2: Name descending. Click 3: sort removed — verified
+      // against the live component (TanStack's default enableSortingRemoval cycle), not assumed.
+      clickHeader('Name', 3);
+
+      // Stability: with no user sort active, each group preserves the fixture's INPUT order —
+      // Alex, Dana, Mia (active) then Dorian, Zane (inactive) — proving equal-comparing rows
+      // (all tied on the single remaining `active` key) are not reshuffled.
+      const expected = ['Alex Ruiz', 'Dana Kim', 'Mia Lopez', 'Dorian Wells', 'Zane Myers'];
+      const desktopOrder = namesInOrder(screen.getByRole('table'));
+      expect(desktopOrder).toEqual(expected);
+      expectNoInactiveAboveActive(desktopOrder, ACTIVE_NAMES);
+
+      const mobileOrder = namesInOrder(screen.getByTestId('roster-cards'));
+      expect(mobileOrder).toEqual(expected);
+      expectNoInactiveAboveActive(mobileOrder, ACTIVE_NAMES);
+
+      // The header itself confirms the sort was actually removed, not merely re-toggled.
+      const headers = screen.getAllByRole('columnheader');
+      const nameHeader = headers.find((h) => h.textContent?.includes('Name'));
+      expect(nameHeader?.getAttribute('aria-sort')).toBe('none');
+    });
+
+    it('renders the existing empty message when there are zero players, in both renderers', () => {
+      renderTable({ players: [] });
+
+      // The desktop table and the md:hidden stack both render the empty message — scope
+      // each query to its own container rather than a single ambiguous getByText.
+      expect(within(screen.getByRole('table')).getByText('No players yet. Add your first player.')).toBeTruthy();
+      expect(within(screen.getByTestId('roster-cards')).getByText('No players yet. Add your first player.')).toBeTruthy();
+      // Empty-state colSpan uses the visible leaf column count (not columns.length, which
+      // would be inflated by one by the hidden grouping column).
+      const cell = screen.getByRole('table').querySelector('td');
+      expect(cell?.getAttribute('colspan')).toBe('5'); // photo, #, Name, Preferred, Actual (canWrite: false)
+    });
+
+    it('renders a single deactivated player as the only row, in both renderers', () => {
+      renderTable({
+        players: [makePlayer({ id: 9, name: 'Solo Player', jerseyNumber: 1, active: false })],
+      });
+
+      expect(namesInOrder(screen.getByRole('table'))).toEqual(['Solo Player']);
+      expect(namesInOrder(screen.getByTestId('roster-cards'))).toEqual(['Solo Player']);
+    });
+
+    it('never renders the grouping column as a visible header (queryByTestId negative assertion)', () => {
+      renderTable({ players: rost11Players, canWrite: false });
+
+      // Negative, per CLAUDE.md § UI Components: a positive-only assertion that the expected
+      // headers exist would stay green even if a seventh (visible) column appeared.
+      expect(screen.queryByTestId('header-active')).toBeNull();
+
+      // Visible column-header count is unchanged from the pre-phase count for canWrite: false
+      // (photo, #, Name, Preferred Positions, Actual Positions).
+      expect(screen.getAllByRole('columnheader')).toHaveLength(5);
+    });
+
+    it('never renders the grouping column as a visible header when canWrite is true either', () => {
+      renderTable({ players: rost11Players, canWrite: true });
+
+      expect(screen.queryByTestId('header-active')).toBeNull();
+      // Pre-phase count for canWrite: true adds the Actions column.
+      expect(screen.getAllByRole('columnheader')).toHaveLength(6);
     });
   });
 });

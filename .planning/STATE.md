@@ -4,17 +4,17 @@ milestone: v5.2
 milestone_name: Filter Defaults, Roster Ordering & Validation Backfill
 current_phase: 100
 current_phase_name: Filter Defaults & Roster Ordering
-status: planning
+status: executing
 stopped_at: "Phase 100 PLANNED and committed (a7a0d749) — 3 plans in 2 waves: 100-01 and 100-02 run parallel in wave 1 (disjoint files_modified), 100-03 in wave 2 for the D-100-10 doc amendment plus the frontend gate and real-browser/dev-DB verification. plan-checker returned VERIFICATION PASSED (0 blockers, 0 warnings, 0 info); requirements 3/3, decision coverage 15/15, post-planning gap analysis 18/18. Next command is /gsd-execute-phase 100. KEEP THIS VALUE ON ONE LINE: state.record-session overwrites only the first line and orphans any continuation."
-last_updated: "2026-09-20T22:09:33.023Z"
+last_updated: "2026-09-20T22:40:59.998Z"
 last_activity: 2026-09-20
-last_activity_desc: Phase 100 planned — 3 plans in 2 waves, plan-checker PASSED (0 issues), requirements 3/3, decisions 15/15, gap analysis 18/18 (a7a0d749)
-state_head: a7a0d7496495825e004dd234d1dd86749d09d6e9
+last_activity_desc: Phase 100 execution started
+state_head: 5df65194ab31fec6bfaca8bc2064be00aad8751b
 progress:
   total_phases: 2
   completed_phases: 0
   total_plans: 3
-  completed_plans: 0
+  completed_plans: 1
   percent: 0
 ---
 
@@ -25,7 +25,7 @@ progress:
 See: .planning/PROJECT.md (updated 2026-09-19 at the v5.1 milestone close)
 
 **Core value:** A manager can run their entire team — roster to results — in one place, with stats flowing in automatically from SubTime CSV exports and available to players without extra work.
-**Current focus:** Phase 100 — Filter Defaults & Roster Ordering (v5.2). ROADMAP.md created
+**Current focus:** Phase 100 — Filter Defaults & Roster Ordering
 2026-09-20 (Phases 100–101, coarse granularity, 5/5 requirements mapped). `100-CONTEXT.md` and
 `100-UI-SPEC.md` and 3 plans all exist and the plan-checker has passed — next step is
 `/gsd-execute-phase 100`.
@@ -34,14 +34,14 @@ See: .planning/PROJECT.md (updated 2026-09-19 at the v5.1 milestone close)
 
 ## Current Position
 
-Phase: 100 (Filter Defaults & Roster Ordering) — READY TO EXECUTE
-Plan: 3 plans — 100-01 and 100-02 (wave 1, parallel), 100-03 (wave 2)
-Status: Phase 100 PLANNED. gsd-planner produced 3 plans in 2 waves (committed a7a0d749) and
+Phase: 100 (Filter Defaults & Roster Ordering) — EXECUTING
+Plan: 2 of 3
+Status: Ready to execute
 gsd-plan-checker returned VERIFICATION PASSED with 0 blockers, 0 warnings and 0 info items.
 Requirements 3/3 covered, decision coverage 15/15, post-planning gap analysis 18/18. Both
 deterministic probes are clean across 29 commands (0 path-resolvability findings, 0 missing
 failing-directions). Next command is `/gsd-execute-phase 100`.
-Last activity: 2026-09-20 — `/gsd-plan-phase 100`. Research was skipped (`workflow.research: false`),
+Last activity: 2026-09-20 — Phase 100 execution started
 and with no plain SPEC the spec-less probe fallback fired: all 9 edges (CARD-21/CARD-22/ROST-11 ×
 adjacency/empty/ordering) resolved explicit into must_haves, all 7 resolved UI-SPEC considerations
 lifted, and the 22 dismissed ones correctly not lifted. Two PATTERNS.md claims were verified against
@@ -360,6 +360,7 @@ Resume file: .planning/phases/100-filter-defaults-roster-ordering/100-UI-SPEC.md
 | Phase 99 P01 | ~15min | 2 tasks | 5 files |
 | Phase 99 P02 | ~15min | 2 tasks | 2 files |
 | Phase 99 P03 | ~15min | 2 tasks | 3 files |
+| Phase 100 P01 | 19min | 3 tasks | 5 files |
 
 ## Decisions
 
@@ -469,6 +470,9 @@ Resume file: .planning/phases/100-filter-defaults-roster-ordering/100-UI-SPEC.md
 - [Phase 99]: D-99-06 applied: columnRank() derives from POSITIONS.indexOf() instead of a hand-maintained COLUMN_RANK map, so the matrix and picker cannot disagree by construction — ROADMAP criterion 2; accepted cost is losing the Record<Position,number> compile-time exhaustiveness prompt PITCH still has
 - [Phase 99]: D-99-07 applied: Test E re-fixtured on the three codes that actually flip (CDM/LM, RM/LCM, ST/RW), proven RED against the pre-phase order via a transient revert-and-restore — the prior four fixtures ranked identically under both orders and proved nothing about the reorder
 - [Phase 99]: Task 2's TDD RED evidence captured manually (transient mutation + revert) rather than via gsd_run check tdd-red-evidence, since that verb's TAP/Node-test parser cannot classify Maven Surefire/Failsafe output — Tooling-format gap, not a shortcut; mirrors 99-02's precedent for a JS-side fail-first proof in the same phase
+- [Phase 100]: D-100-01/02: adopted By Tournament, By Season, All Time order + by-tournament default (overrides as-written CARD-21/22), matching StatsPage.tsx
+- [Phase 100]: D-100-03/04/06: reused defaultTournamentSelection cross-feature from StatsPage.tsx rather than relocating or re-deriving; extracted only the ordered option list into a new shared module
+- [Phase 100]: D-100-05: All-Time empty-list fallback implemented as isSuccess-gated one-shot effects in both CardsPage.tsx and PlayerTradingCard.tsx (third WR-01 ref in the latter)
 
 ## Deferred Items — Acknowledged at Milestone Close
 

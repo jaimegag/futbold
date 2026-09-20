@@ -129,6 +129,21 @@ class PlayerControllerIT {
     }
 
     @Test
+    void createPlayer_returnsPositionsInCanonicalOrder() {
+        // D-99-04: positions come back sorted by enum ordinal (pitch order), not the order
+        // supplied on input and not alphabetical. GK, LB, CDM, ST is the canonical (enum-ordinal)
+        // order for this fixture; alphabetical order would be CDM, GK, LB, ST — the two differ,
+        // so this assertion fails if toResponse() ever sorts after mapping to name instead of
+        // before (which would produce the alphabetical order silently).
+        var req = new PlayerDto.CreatePlayerRequest("Position Order Player", 21, Set.of("ST", "GK", "CDM", "LB"));
+        var response = restTemplate.postForEntity(baseUrl(), req, PlayerDto.PlayerResponse.class);
+
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.CREATED);
+        assertThat(response.getBody()).isNotNull();
+        assertThat(response.getBody().positions()).containsExactly("GK", "LB", "CDM", "ST");
+    }
+
+    @Test
     void getPlayer_notFound_returns404() {
         var response = restTemplate.exchange(baseUrl() + "/99999",
             HttpMethod.GET, null, Map.class);

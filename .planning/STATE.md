@@ -5,15 +5,15 @@ milestone_name: Filter Defaults, Roster Ordering & Validation Backfill
 current_phase: 100
 current_phase_name: Filter Defaults & Roster Ordering
 status: planning
-stopped_at: Phase 100 UI-SPEC approved
-last_updated: "2026-09-20T21:35:52.258Z"
+stopped_at: "Phase 100 PLANNED and committed (a7a0d749) — 3 plans in 2 waves: 100-01 and 100-02 run parallel in wave 1 (disjoint files_modified), 100-03 in wave 2 for the D-100-10 doc amendment plus the frontend gate and real-browser/dev-DB verification. plan-checker returned VERIFICATION PASSED (0 blockers, 0 warnings, 0 info); requirements 3/3, decision coverage 15/15, post-planning gap analysis 18/18. Next command is /gsd-execute-phase 100. KEEP THIS VALUE ON ONE LINE: state.record-session overwrites only the first line and orphans any continuation."
+last_updated: "2026-09-20T22:09:33.023Z"
 last_activity: 2026-09-20
-last_activity_desc: Phase 100 UI-SPEC approved — 100-UI-SPEC.md verified (6/7 PASS, 1 non-blocking FLAG)
-state_head: 47bd54c9f4b0f4dad8ce967ff1c2a87811b41266
+last_activity_desc: Phase 100 planned — 3 plans in 2 waves, plan-checker PASSED (0 issues), requirements 3/3, decisions 15/15, gap analysis 18/18 (a7a0d749)
+state_head: a7a0d7496495825e004dd234d1dd86749d09d6e9
 progress:
   total_phases: 2
   completed_phases: 0
-  total_plans: 0
+  total_plans: 3
   completed_plans: 0
   percent: 0
 ---
@@ -27,24 +27,32 @@ See: .planning/PROJECT.md (updated 2026-09-19 at the v5.1 milestone close)
 **Core value:** A manager can run their entire team — roster to results — in one place, with stats flowing in automatically from SubTime CSV exports and available to players without extra work.
 **Current focus:** Phase 100 — Filter Defaults & Roster Ordering (v5.2). ROADMAP.md created
 2026-09-20 (Phases 100–101, coarse granularity, 5/5 requirements mapped). `100-CONTEXT.md` and
-`100-UI-SPEC.md` both exist and the UI contract is approved — next step is `/gsd-plan-phase 100`.
+`100-UI-SPEC.md` and 3 plans all exist and the plan-checker has passed — next step is
+`/gsd-execute-phase 100`.
 
 ---
 
 ## Current Position
 
-Phase: 100 of 101 (Filter Defaults & Roster Ordering)
-Plan: — (not yet planned)
-Status: Phase 100 UI contract approved — `100-CONTEXT.md` and `100-UI-SPEC.md` both written, the
-latter verified by gsd-ui-checker (6/7 PASS; Dimension 7 Inventory Provenance accepted as a
-non-blocking FLAG — shadcn vendors source, so there is no `<package>@<version>` to pin). The
-`**UI hint**: yes` step is now done, so `/gsd-plan-phase 100` comes next.
-Last activity: 2026-09-20 — `/gsd-ui-phase 100` produced the design contract. It is deliberately
-thin: Phase 100 is a behavioral correction, so spacing, typography, color and copywriting are all
-answered "unchanged" and the real contract sits in two custom sections (Filter Order & Default,
-Row-Grouping). The Step 9.5 probe raised 29 state considerations across five surfaces — 7 resolved,
-22 dismissed as pre-existing, 0 unresolved. The probe's heuristic over-fired at 39 before the
-element kinds were corrected; that cut is recorded in the spec rather than left implicit.
+Phase: 100 (Filter Defaults & Roster Ordering) — READY TO EXECUTE
+Plan: 3 plans — 100-01 and 100-02 (wave 1, parallel), 100-03 (wave 2)
+Status: Phase 100 PLANNED. gsd-planner produced 3 plans in 2 waves (committed a7a0d749) and
+gsd-plan-checker returned VERIFICATION PASSED with 0 blockers, 0 warnings and 0 info items.
+Requirements 3/3 covered, decision coverage 15/15, post-planning gap analysis 18/18. Both
+deterministic probes are clean across 29 commands (0 path-resolvability findings, 0 missing
+failing-directions). Next command is `/gsd-execute-phase 100`.
+Last activity: 2026-09-20 — `/gsd-plan-phase 100`. Research was skipped (`workflow.research: false`),
+and with no plain SPEC the spec-less probe fallback fired: all 9 edges (CARD-21/CARD-22/ROST-11 ×
+adjacency/empty/ordering) resolved explicit into must_haves, all 7 resolved UI-SPEC considerations
+lifted, and the 22 dismissed ones correctly not lifted. Two PATTERNS.md claims were verified against
+live code rather than inherited: D-100-04 is already satisfied by `defaultTournamentSelection`
+(`tournaments.find(t => t.isActive) ?? tournaments[0]` over an already player-scoped query), and a
+wrapped `onSortingChange` ALONE cannot work — TanStack v8 drops sorting-state entries whose column
+has no def, so a real column plus `columnVisibility` must ship together as one mechanism.
+CORRECTION worth keeping: the planner reported the decision-coverage gate as vacuous (`total: 0`)
+and blamed the three-part `D-100-01` id shape. That was wrong — it had the arguments reversed.
+Invoked as the spine specifies (`check.decision-coverage-plan <phase_dir> <context_path>`) it
+returns 15/15 covered. The id shape parses fine and the gate is sound; do not "fix" it.
 Prior: `/gsd-discuss-phase 100` captured 15 decisions across 5 areas. Two override CARD-21/CARD-22
 as written: the filter order becomes **By Tournament, By Season, All Time** (matching
 `StatsPage.tsx:104-108`, which therefore needs no change) and the default tab becomes **By

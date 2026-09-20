@@ -96,6 +96,7 @@ every reachable state, for both auth modes and both breakpoints.
 **Depends on**: Nothing (independent of Phase 101)
 **Requirements**: CARD-21, CARD-22, ROST-11
 **Success Criteria** (what must be TRUE):
+
   1. On `/cards`, the filter tabs read **By Season**, **By Tournament**, **All Time** left-to-right,
      and the page loads with **By Season** selected and a season preselected (not All Time).
   2. The trading card's own filter select — as seen by a token viewer opening their share link and
@@ -108,12 +109,18 @@ every reachable state, for both auth modes and both breakpoints.
      grouping holds under every sort state reachable from the desktop control — verified in a real
      browser, since jsdom cannot observe rendered row order.
   5. `cd frontend && npm run lint && npm run test && npm run build` all pass.
+
 **Plans:** 3 plans
 **UI hint**: yes
 
 Plans:
+**Wave 1**
+
 - [ ] 100-01-PLAN.md — Shared ordered option list, By Tournament default, tournament preselection via `defaultTournamentSelection`, and the All-Time empty-list fallback on both card surfaces (CARD-21, CARD-22)
 - [ ] 100-02-PLAN.md — Deactivated players sort below every active player under every sort state and direction, in the desktop table and the `md:hidden` stack (ROST-11)
+
+**Wave 2** *(blocked on Wave 1 completion)*
+
 - [ ] 100-03-PLAN.md — D-100-10 amendment of CARD-21/CARD-22 and criteria 1–2, the mandatory frontend gate, and the real-browser plus dev-database verification
 
 ### Phase 101: Validation Backfill & Planning Hygiene
@@ -123,6 +130,7 @@ v4.2/v5.1 close notes.
 **Depends on**: Nothing (independent of Phase 100)
 **Requirements**: TEST-22, DOC-17
 **Success Criteria** (what must be TRUE):
+
   1. Each of the 10 phases in {79, 81, 82, 83, 84, 85, 87, 92, 94, 95} has a recorded audit
      outcome — either a new `VALIDATION.md` for a phase where a genuine coverage gap was found and
      closed, or a written note that its existing coverage is already sufficient.
@@ -139,6 +147,7 @@ v4.2/v5.1 close notes.
 **Plans**: TBD
 
 Plans:
+
 - [ ] 101-01: TBD (assigned during `/gsd-plan-phase 101`)
 
 ---

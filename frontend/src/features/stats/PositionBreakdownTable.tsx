@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { PlayerPositionBreakdown } from '@/types/stats';
 import type { Position } from '@/types/player';
+import { POSITIONS } from '@/types/player';
 import { BRAND_ACCENT_ACTIVE_CLASS } from '@/components/ui/brand-table';
 import { POSITION_GROUP } from '@/features/roster/PositionBadge';
 
@@ -35,17 +36,19 @@ function isPitchPosition(pos: string): pos is Position {
 // left to right within each band, wingers flanking the striker. This supersedes only the
 // ordering clause of D-03; D-03's capping half (never bounded, no "Other" bucket, zero cells
 // kept) is unchanged and enforced separately by `presentPositions` below.
-const COLUMN_RANK: Record<Position, number> = {
-  GK: 0,
-  LB: 1, LCB: 2, CB: 3, RCB: 4, RB: 5,
-  LM: 6, CDM: 7, CM: 8, LCM: 9, CAM: 10, RCM: 11, RM: 12,
-  LW: 13, ST: 14, RW: 15,
-};
-
+//
+// D-99-06: rank is DERIVED from POSITIONS (POSITIONS.indexOf) rather than hand-maintained as a
+// second list, so the matrix and the picker cannot disagree by construction. D-13 still holds —
+// the order stays static and is never derived from minutes magnitude. Accepted cost: this gives
+// up the Record<Position, number> compile-time exhaustiveness prompt PITCH (above) still has — a
+// future code silently inherits whatever slot it occupies in POSITIONS, rather than failing tsc
+// until someone assigns it a rank on purpose.
+//
 // A position code outside the vocabulary sorts after every known one (T-90-21) — never NaN,
 // never undefined, so an unmapped code still renders a column, just last.
 function columnRank(position: string): number {
-  return position in COLUMN_RANK ? COLUMN_RANK[position as Position] : 99;
+  const idx = POSITIONS.indexOf(position as Position);
+  return idx === -1 ? 99 : idx;
 }
 
 // G-90-3b: the four position-group RGB triples the pitch dots fill with, lifted verbatim from
@@ -273,8 +276,9 @@ export function PositionBreakdownTable({ data }: PositionBreakdownTableProps) {
   if (data.length === 0) return null;
 
   // Derive all positions present in the filtered result — D-03's capping half, unchanged: never
-  // bounded, no "Other" bucket. Order is now STATIC per D-13 (COLUMN_RANK above), never derived
-  // from minutes — a filter change must never reshuffle the header.
+  // bounded, no "Other" bucket. Order is now STATIC per D-13 (columnRank above, derived from
+  // POSITIONS per D-99-06), never derived from minutes — a filter change must never reshuffle
+  // the header.
   const presentPositions = new Set<string>();
   for (const player of data) {
     for (const pm of player.positionMinutes) {

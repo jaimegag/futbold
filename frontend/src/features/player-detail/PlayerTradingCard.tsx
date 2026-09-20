@@ -8,6 +8,7 @@ import { statsApi } from '@/api/stats';
 import { queryKeys } from '@/lib/queryKeys';
 import { slugify } from '@/lib/slugify';
 import { POSITIONS } from '@/types/player';
+import { STATS_FILTER_OPTIONS } from '@/lib/statsFilterOptions';
 import { Button } from '@/components/ui/button';
 import {
   Select,
@@ -49,7 +50,7 @@ export function PlayerTradingCard({
   controlledTournamentIds,
   showDeactivated,
 }: PlayerTradingCardProps) {
-  const [tab, setTab] = useState<Tab>('all-time');
+  const [tab, setTab] = useState<Tab>('by-tournament');
   const [selectedSeasons, setSelectedSeasons] = useState<string[]>([]);
   const [selectedTournamentIds, setSelectedTournamentIds] = useState<string[]>([]);
 
@@ -267,9 +268,9 @@ export function PlayerTradingCard({
           <Select value={tab} onValueChange={(v) => setTab(v as Tab)}>
             <SelectTrigger className="w-40"><SelectValue /></SelectTrigger>
             <SelectContent>
-              <SelectItem value="all-time">All Time</SelectItem>
-              <SelectItem value="by-season">By Season</SelectItem>
-              <SelectItem value="by-tournament">By Tournament</SelectItem>
+              {STATS_FILTER_OPTIONS.map(o => (
+                <SelectItem key={o.id} value={o.id}>{o.label}</SelectItem>
+              ))}
             </SelectContent>
           </Select>
           {tab === 'by-season' && sortedSeasons.length > 0 && (

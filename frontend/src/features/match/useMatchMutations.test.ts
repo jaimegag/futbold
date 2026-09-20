@@ -42,4 +42,54 @@ describe('useUpdateSquad (98-03 WR-01)', () => {
       queryKey: queryKeys.players.viewTournamentsManager(202),
     });
   });
+
+  // v5.1 milestone audit — WINDOWS id 3. The original implementation iterated only the SAVED
+  // squad, so a player REMOVED by the save was never invalidated and kept a stale tournament in
+  // their By Tournament list until the 60s staleTime expired. This test fails against that
+  // implementation: 303 is absent from the saved squad, so it is only reachable via the
+  // previous-squad cache read.
+  it('invalidates the manager tournaments key for a player REMOVED from the squad', async () => {
+    const queryClient = new QueryClient({
+      defaultOptions: { mutations: { retry: false }, queries: { retry: false } },
+    });
+
+    const matchId = 12;
+
+    // The squad as it stood before this save: 101 and 303.
+    queryClient.setQueryData(queryKeys.matches.squad(matchId), [
+      { playerId: 101, playerName: 'Kept Player', playerActive: true, role: 'STARTER' },
+      { playerId: 303, playerName: 'Removed Player', playerActive: true, role: 'SUB' },
+    ]);
+
+    const invalidateSpy = vi.spyOn(queryClient, 'invalidateQueries');
+
+    function wrapper({ children }: { children: ReactNode }) {
+      return createElement(QueryClientProvider, { client: queryClient }, children);
+    }
+
+    const { result } = renderHook(() => useUpdateSquad(), { wrapper });
+
+    // 303 is dropped; 202 is newly added.
+    const squad = [
+      { playerId: 101, role: 'ST' },
+      { playerId: 202, role: 'GK' },
+    ];
+
+    result.current.mutate({ matchId, squad });
+
+    await waitFor(() => expect(result.current.isSuccess).toBe(true));
+
+    // The removed player — the whole point of this test.
+    expect(invalidateSpy).toHaveBeenCalledWith({
+      queryKey: queryKeys.players.viewTournamentsManager(303),
+    });
+
+    // The kept and newly-added players are still invalidated (no regression).
+    expect(invalidateSpy).toHaveBeenCalledWith({
+      queryKey: queryKeys.players.viewTournamentsManager(101),
+    });
+    expect(invalidateSpy).toHaveBeenCalledWith({
+      queryKey: queryKeys.players.viewTournamentsManager(202),
+    });
+  });
 });

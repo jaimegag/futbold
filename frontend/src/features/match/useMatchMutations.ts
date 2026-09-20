@@ -86,12 +86,27 @@ export function useUpdateSquad() {
       unlock?: boolean;
     }) => matchesApi.updateSquad(matchId, squad, unlock),
     onSuccess: (_, { matchId, squad }) => {
+      // Read the outgoing squad BEFORE invalidating, so removed players are still known.
+      const previousSquad =
+        queryClient.getQueryData<Array<{ playerId: number }>>(queryKeys.matches.squad(matchId)) ?? [];
+
       queryClient.invalidateQueries({ queryKey: queryKeys.matches.squad(matchId) });
+
       // 98-03 WR-01: squad membership is what defines "played in" (D-98-02), so refresh
       // every affected player's manager-mode By Tournament list rather than waiting out
-      // the 60s staleTime. Scoped to the players actually in the saved squad — never a
-      // broad player-view prefix (would also refetch stats/matches/tournament-detail).
-      for (const { playerId } of squad) {
+      // the 60s staleTime. Scoped to the affected players — never a broad player-view
+      // prefix (would also refetch stats/matches/tournament-detail).
+      //
+      // v5.1 audit (WINDOWS id 3): the affected set is the UNION of the saved squad and the
+      // previous one. Iterating the saved squad alone missed every player REMOVED by this
+      // save — they are absent from `squad` by construction, so their By Tournament list
+      // kept a tournament they no longer played in until the 60s staleTime expired.
+      const affectedPlayerIds = new Set<number>(squad.map(({ playerId }) => playerId));
+      for (const { playerId } of previousSquad) {
+        affectedPlayerIds.add(playerId);
+      }
+
+      for (const playerId of affectedPlayerIds) {
         queryClient.invalidateQueries({
           queryKey: queryKeys.players.viewTournamentsManager(playerId),
         });

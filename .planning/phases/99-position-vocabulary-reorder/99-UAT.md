@@ -1,28 +1,22 @@
 ---
-status: testing
+status: complete
 phase: 99-position-vocabulary-reorder
 source: [99-VERIFICATION.md]
 started: 2026-09-20T01:20:00Z
-updated: 2026-09-20T01:20:00Z
+updated: 2026-09-20T02:05:24Z
 ---
 
 ## Current Test
 
-number: 1
-name: Preferred-position badges do not clip without an ellipsis at a genuine phone viewport width
-expected: |
-  On /roster, with a many-position player visible, no Preferred Positions badge is
-  visually clipped without a visible ellipsis at a true phone viewport (<=390px).
-  Badges are expected to WRAP onto additional lines rather than compress or clip —
-  they carry `w-fit shrink-0` inside a `flex-wrap` container.
-awaiting: user response
+[testing complete]
 
 ## Tests
 
 ### 1. Preferred-position badges do not clip without an ellipsis at a genuine phone viewport width
 
 expected: No Preferred Positions badge is clipped without a visible ellipsis at <=390px viewport width; badges wrap instead.
-result: [pending]
+result: pass
+verified_by: human (DevTools device emulation, 390px, Silas Orwin #6 — 8 preferred positions)
 
 **Why this needs a human.** jsdom has no layout engine, so no vitest test in this repo can
 observe it. Chrome on this machine refused to size its viewport below **606px** — a programmatic
@@ -68,9 +62,9 @@ CLAUDE.md's rule, and the reason both prior defects survived review).
 ## Summary
 
 total: 1
-passed: 0
+passed: 1
 issues: 0
-pending: 1
+pending: 0
 skipped: 0
 blocked: 0
 

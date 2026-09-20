@@ -221,15 +221,42 @@ treatment (stats `—`, dropdown absent, export disabled) — no new copy accomp
 
 ## UI Considerations
 
-> Populated by the ui-phase UI-consideration probe (Step 9.5) — deliberately left unresolved here
-> per orchestrator instruction. This section is orchestrator-owned; anything written here would be
-> replaced when the probe runs.
+State-coverage axis, raised by the ui-consideration probe (Step 9.5) over five surfaces and
+resolved with the operator. **29 considerations applicable, 7 resolved, 22 dismissed with reason,
+0 unresolved.** Empty- and error-state *copy* is not restated here — it lives in
+`## Copywriting Contract` above (all N/A; this phase introduces no new copy), and these rows
+reference it rather than duplicating it.
 
-Applicable state considerations resolved: pending probe run (Step 9.5)
+**Surfaces probed:** E1 `/cards` tab bar · E2 `PlayerTradingCard`'s uncontrolled `Select` ·
+E3 the `MultiSelectDropdown` season/tournament pickers · E4 `/roster` desktop `BrandTable` ·
+E5 `/roster` `md:hidden` card stack.
+
+**Kind correction (recorded, not incidental).** The probe's heuristic classifier over-fired at 39
+rows: it read `static-content` into E1's three fixed tabs, and `media` into E4/E5 because the roster
+carries a `photo` column. Kinds were authored to `nav`+`interactive-control` (E1),
+`interactive-control` (E2), `list-collection`+`interactive-control` (E3) and `list-collection`
+(E4/E5), giving the 29 below. Operator confirmed no real kind was dropped.
+
+**The cut.** Only state this phase actually changes is resolved. Phase 100 alters option *order*,
+*default selection*, *tournament preselection*, and *row-group precedence* — it restyles nothing and
+adds no component, so the loading, error, overflow, long-text and partial states of these
+already-shipped controls are pre-existing behaviour this phase neither builds nor tests. Dismissing
+them is the calibrated outcome per CLAUDE.md, not an omission.
 
 | Category | Element(s) | Status | Resolution / Reason |
 |----------|------------|--------|---------------------|
-| — | — | — | To be populated by the probe against the two filter surfaces and the roster row-grouping surface. |
+| empty | E3 | resolved (explicit) | When the tournament list resolves empty — no tournaments at all, or a player with no played-in tournaments — the effective tab falls back to **All Time** rather than sitting inert on an unselectable By Tournament (D-100-05). This lands on the already-accepted D-98-04 treatment: dropdown absent, stats render `—`, export disabled. Both seed-once effects are guarded on `length > 0` and will NOT fire here, so the fallback needs its own path, and must not reset `PlayerTradingCard.tsx:187-190`'s player-change guard (WR-01). No new copy — see `## Copywriting Contract`. |
+| populated | E3 | resolved (explicit) | At normal volume exactly one option arrives pre-selected: on `/cards`, the globally active-flagged tournament else the most recently created, via `StatsPage.tsx:23-29`'s `defaultTournamentSelection` (D-100-03); on the card, the active tournament **only if it appears in that player's own played-in list**, else that player's most recently played-in tournament (D-100-04). The dropdown's rendering is unchanged — only which option opens selected. |
+| zero-one-many | E3 | resolved (explicit) | Zero tournaments → the All-Time fallback above. One → it is both the preselection and the only option. Many → active-flag-first-else-`createdAt DESC` decides, and at most one tournament can be active (V15's `tournaments_is_active_unique` partial index). Known dev-data state: 4 tournaments, **none** active, so this path is inert until the operator first uses the `/tournaments` star control (D-100-03, D-100-11). |
+| populated | E4 | resolved (explicit) | Under every `SortingState` reachable by clicking a column header, in **either** direction, every deactivated row renders below every active row, with the clicked column's ordering applied within each group (D-100-08). Includes the initial `jerseyNumber`-ascending state, whose rendered order changes as an intended consequence (D-100-09). Grouping lives in the comparator, never in a pre-sorted data array. |
+| zero-one-many | E4 | resolved (explicit) | The grouping must be proven by a *discriminating* fixture: a second deactivated player sorting **high** (e.g. #50 Owen Marsh, first under both jersey- and name-descending) alongside the existing low #6 Dorian Wells, so every sort direction has an inactive row the old behaviour would place near the top (D-100-12). A single low-jersey inactive player barely moves under descending sorts — a non-discriminating fixture is this project's recorded failure mode (D-99-07). |
+| populated | E5 | resolved (explicit) | The `md:hidden` stack iterates the identical `table.getRowModel().rows` as E4 (`PlayerTable.tsx:78`), so one comparator-level fix covers both renderers with no second implementation. Because the stack has no sort control of its own, its grouping must hold under every sort state reachable from the desktop control. Verified **in a real browser** (ROADMAP criterion 4) — jsdom cannot observe rendered order below the 768px breakpoint. |
+| zero-one-many | E5 | resolved (explicit) | Same discriminating-fixture requirement as E4: the stack is checked at both ends of the sort range, not just under the default ascending state. |
+| loading, error, overflow, long-text | E1 | dismissed | Pre-existing state, unchanged by this phase. The tab bar's hand-rolled `<button>` loop keeps its current styling and behaviour; only array order and default state change. Labels are three fixed short strings, so long-text and overflow are not reachable by new input. |
+| loading, error, long-text | E2 | dismissed | Pre-existing state, unchanged by this phase. The shadcn `Select`'s trigger/content styling is untouched; its three options are fixed short labels whose *order* alone changes. |
+| loading, error, partial, overflow, long-text | E3 | dismissed | Pre-existing state, unchanged by this phase. The pickers' fetch, in-flight and failure handling, and their handling of long tournament names, ship today and are not restyled — this phase changes only which option arrives pre-selected and which tab is active when the list is empty. |
+| empty, loading, error, partial, overflow | E4 | dismissed | Pre-existing state, unchanged by this phase. ROST-11 is a sort-precedence change: an empty roster, an in-flight load, a failed fetch and long player names all behave exactly as they do today. The deactivated-row *styling* is explicitly out of scope per the REQUIREMENTS scope note. |
+| empty, loading, error, partial, overflow | E5 | dismissed | Pre-existing state, unchanged by this phase — same reasoning as E4, which the stack shares a row model with. |
 
 ---
 
@@ -245,12 +272,24 @@ No third-party registry is declared or used by this phase.
 
 ## Checker Sign-Off
 
-- [ ] Dimension 1 Copywriting: PASS
-- [ ] Dimension 2 Visuals: PASS
-- [ ] Dimension 3 Color: PASS
-- [ ] Dimension 4 Typography: PASS
-- [ ] Dimension 5 Spacing: PASS
-- [ ] Dimension 6 Registry Safety: PASS
-- [ ] Dimension 7 Inventory Provenance: PASS
+- [x] Dimension 1 Copywriting: PASS
+- [x] Dimension 2 Visuals: PASS
+- [x] Dimension 3 Color: PASS
+- [x] Dimension 4 Typography: PASS
+- [x] Dimension 5 Spacing: PASS
+- [x] Dimension 6 Registry Safety: PASS
+- [x] Dimension 7 Inventory Provenance: **FLAG** (non-blocking)
 
-**Approval:** pending
+**Approval:** APPROVED — `## UI-SPEC VERIFIED`, 2026-09-20 (gsd-ui-checker, `ui_safety_gate: true`).
+
+**Accepted FLAG — Dimension 7.** The Component Inventory provenance line carries its command,
+count and date but no `<package>@<version>` token, because shadcn vendors component source and
+ships no installed package to pin — the version is `components.json`'s `new-york`/`slate` preset
+plus whatever commit `frontend/src/components/ui/` sits at. The checker judged this
+architecturally legitimate but still literally short of the dimension's criterion. Accepted rather
+than papered over with a synthetic version string: this phase adds, removes and restyles **zero**
+components, so the inventory is informational and explicitly non-exhaustive. Recording a git hash
+of `components/ui/` as a version proxy is available if a later phase actually changes a component.
+
+**Status:** `draft` in the front matter is superseded by this sign-off — the contract is approved
+and ready for `/gsd-plan-phase 100`.

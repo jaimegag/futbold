@@ -1,13 +1,14 @@
 ---
 phase: 99-position-vocabulary-reorder
 verified: 2026-09-19T00:00:00Z
-status: human_needed
+status: passed
 score: 4/4 must-haves verified (1 present, behavior-observed-but-flagged for human sign-off)
 covered_files: [".planning/REQUIREMENTS.md", ".planning/phases/96-position-vocabulary-import-translation/96-CONTEXT.md", ".planning/phases/99-position-vocabulary-reorder/99-01-PLAN.md", ".planning/phases/99-position-vocabulary-reorder/99-01-SUMMARY.md", ".planning/phases/99-position-vocabulary-reorder/99-02-PLAN.md", ".planning/phases/99-position-vocabulary-reorder/99-02-SUMMARY.md", ".planning/phases/99-position-vocabulary-reorder/99-03-PLAN.md", ".planning/phases/99-position-vocabulary-reorder/99-03-SUMMARY.md", ".planning/phases/99-position-vocabulary-reorder/99-04-PLAN.md", ".planning/phases/99-position-vocabulary-reorder/99-04-SUMMARY.md", ".planning/phases/99-position-vocabulary-reorder/99-CONTEXT.md", "backend/src/main/java/com/futbold/player/PlayerDto.java", "backend/src/main/java/com/futbold/player/PlayerService.java", "backend/src/main/java/com/futbold/player/Position.java", "backend/src/test/java/com/futbold/player/PlayerControllerIT.java", "backend/src/test/java/com/futbold/player/PositionTest.java", "frontend/src/features/stats/PositionBreakdownTable.test.tsx", "frontend/src/features/stats/PositionBreakdownTable.tsx", "frontend/src/types/player.ts", "frontend/src/types/position.test.ts"]
 covered_digest: "v1:sha256:954d0bd19647e15d3047ed1132baca3c624a6d3c3e06429fe04aacdeee87c55a"
 behavior_unverified: 0
 overrides_applied: 0
 behavior_unverified_items:
+
   - truth: "No preferred-position badge is clipped without an ellipsis at narrow (phone) width after the reorder (99-04 coverage item D5, a declared `verification: backstop` must-have)"
     test: "Load /roster in a real browser at a genuine phone viewport width (≤390px, not a constrained container inside a wider viewport) and inspect the Preferred Positions badges for clipping without an ellipsis."
     expected: "No badge is visually clipped without a visible ellipsis at true phone viewport widths."

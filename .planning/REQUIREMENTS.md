@@ -10,7 +10,7 @@ Milestone v5.1 Positions, Import Fixes & Mobile Polish. Each maps to exactly one
 ### Positions
 
 - [x] **POS-07**: Manager can select `LCM` and `RCM` as preferred positions; both render as midfield (green) badges and sit beside CAM, as advanced midfielders, in the pitch diagram and the matrix's static defense→offense column order
-- [ ] **POS-08**: Positions read in one pitch-faithful order — `GK, LB, LCB, CB, RCB, RB, CDM, LM, CM, RM, LCM, CAM, RCM, LW, RW, ST` — in the player form's picker, the stats matrix columns, the trading card, the match stats table and the player-view badges, with both vocabulary drift guards still byte-identical to each other
+- [x] **POS-08**: Positions read in one pitch-faithful order — `GK, LB, LCB, CB, RCB, RB, CDM, LM, CM, RM, LCM, CAM, RCM, LW, RW, ST` — in the player form's picker, the stats matrix columns, the trading card, the match stats table and the player-view badges, with both vocabulary drift guards still byte-identical to each other
 
 ### Import
 
@@ -56,7 +56,7 @@ None deferred from this scoping.
 | STAT-17 | Phase 98 | Complete |
 | ROST-10 | Phase 98 | Complete |
 | TEST-21 | Phase 96 | Complete |
-| POS-08 | Phase 99 | Pending |
+| POS-08 | Phase 99 | Complete |
 
 **Coverage:**
 

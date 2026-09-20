@@ -4,18 +4,18 @@ milestone: v5.1
 milestone_name: Positions, Import Fixes & Mobile Polish
 current_phase: 99
 current_phase_name: Position Vocabulary Reorder
-status: executing
-stopped_at: "Phase 99 EXECUTED AND VERIFIED but NOT complete — awaiting UAT. All 4 plans summarized (99-04 ran inline in the orchestrator, not a gsd-executor, because real-browser verification needs Chrome tools that agent does not have). Tail gates all ran: backend 76/76, frontend lint+456/456+build, regression gate green, three execute:wave:post gates block:false, code review 99-REVIEW.md status:clean 0/0/0 (c81db1ac), verifier 99-VERIFICATION.md status:human_needed with 4/4 ROADMAP criteria verified (570f92aa). Next command is /gsd-verify-work 99 — do NOT run phase.complete first, ROADMAP checkbox [ ] and POS-08 Pending are CORRECT until UAT passes. Exactly one UAT item in 99-UAT.md: the narrow-viewport truncation backstop, unmeasurable here because Chrome clamped its viewport at 606px so 390px/320px came from constraining the card container (evidence real and negative: 0 of 124 badges clipped at 606px, 0 of 62 at both constrained widths) — discharge it with DevTools device emulation Cmd+Shift+M at 390px on /roster against player Silas Orwin (#6, 8 preferred positions). The backend on pid 71760 is DELIBERATELY still bound to futbold_demo via a one-shot SPRING_DATASOURCE_URL override because that UAT check needs Silas Orwin's 8 positions, which exist only there; restart it without the prefix once UAT passes, and never run scripts/seed-demo.sh to reset (D-99-10: it truncates to 14 codes and destroys the LCM/RCM rows). One pending todo (2026-09-16-position-vocabulary-canonical-order-reorder.md, resolves_phase 99) stays open until the phase closes — UAT-requiring phases do not auto-close their todos. KEEP THIS VALUE ON ONE LINE: state.record-session overwrites only the first line and orphans any continuation."
-last_updated: "2026-09-20T01:25:00.000Z"
+status: completed
+stopped_at: "Phase 99 COMPLETE and closed. UAT 1/1 passed (the narrow-viewport truncation backstop, discharged with DevTools device emulation at 390px on Silas Orwin #6). 99-VERIFICATION.md canonicalized human_needed -> passed; 99-VALIDATION.md nyquist_compliant true (0 MISSING/0 PARTIAL, so the nyquist auditor was correctly SKIPPED per validate-phase step 3, not omitted); 99-SECURITY.md threats_open 0 (12/12 closed, ASVS L1 short-circuit); 99-UI-REVIEW.md 23/24 with 0 blocking findings. ROADMAP [x] and POS-08 Complete were verified BY HAND, not trusted from phase.complete's own report. Phase-99 todo moved to completed/. The backend is RESTORED to the real futbold dev DB (pid 84611, zero SPRING_DATASOURCE_URL) — the futbold_demo binding is gone, do not re-apply it, and never run scripts/seed-demo.sh (D-99-10 truncates to 14 codes and destroys the LCM/RCM rows). Phase 99 was the LAST phase of v5.1 (is_last_phase true, next_phase null): the next command is /gsd-complete-milestone, NOT a phase command — there is no Phase 100 directory, CONTEXT.md or UI-SPEC.md. Two things to fix at close: ROADMAP line 40 still reads 'Phases 96-98' for v5.1 and should read 96-99, and phase.complete wrote completed_phases: 8 against total_phases: 4 (hand-corrected to 4 here — re-check it after any state.record-session call). KEEP THIS VALUE ON ONE LINE: state.record-session overwrites only the first line and orphans any continuation."
+last_updated: "2026-09-20T02:16:48.454Z"
 last_activity: 2026-09-19
-last_activity_desc: Phase 99 executed + verified (human_needed, 4/4 criteria) — awaiting UAT via /gsd-verify-work 99
-state_head: 6d96bfa6fbc87f44c93f8e2036ffab972e429203
+last_activity_desc: Phase 99 complete — UAT passed, secured, validated, UI-audited; v5.1 ready to close
+state_head: ce336770fb9b82d578225bf4d6faf4848aca544c
 progress:
   total_phases: 4
-  completed_phases: 3
+  completed_phases: 4
   total_plans: 11
   completed_plans: 11
-  percent: 75
+  percent: 100
 ---
 
 # Project State: Futbold
@@ -25,15 +25,18 @@ progress:
 See: .planning/PROJECT.md (updated 2026-09-15 at v5.1 milestone start)
 
 **Core value:** A manager can run their entire team — roster to results — in one place, with stats flowing in automatically from SubTime CSV exports and available to players without extra work.
-**Current focus:** Phase 99 — Position Vocabulary Reorder
+**Current focus:** v5.1 complete (Phases 96–99) — ready for `/gsd-complete-milestone`
 
 ---
 
 ## Current Position
 
-Phase: 99 (Position Vocabulary Reorder) — EXECUTED AND VERIFIED, AWAITING UAT
+Phase: 99 — **COMPLETE and closed** (2026-09-19)
 Plan: 4 of 4 complete
-Status: All four plans summarized and all tail gates run. **Next command is `/gsd-verify-work 99`.**
+Status: v5.1 fully executed — all four phases (96–99) complete. **The next command is
+`/gsd-complete-milestone`**, NOT a phase command: `phase.complete` returned `is_last_phase: true`
+and `next_phase: null`, and there is no Phase 100 directory, `100-CONTEXT.md` or `100-UI-SPEC.md`
+(checked with `find`, per the zsh multi-pattern-glob lesson).
 `/gsd-execute-phase 99` is **DONE — do not re-run it**, nor `/gsd-ui-phase 99` or
 `/gsd-plan-phase 99`.
 
@@ -44,22 +47,34 @@ Status: All four plans summarized and all tail gates run. **Next command is `/gs
   seven Testcontainers ITs). **99-04**: real-browser verification, no source changes.
 - **Gates:** backend 76/76; frontend lint + 456/456 + build; regression gate green; three
   `execute:wave:post` gates `block: false`; code review `99-REVIEW.md` **clean 0/0/0** (`c81db1ac`);
-  verifier `99-VERIFICATION.md` **human_needed, 4/4 ROADMAP criteria verified** (`570f92aa`).
-- **ROADMAP `[ ]` and POS-08 `Pending` are CORRECT** at this point — `phase.complete` must NOT be
-  run until UAT passes; verify-work owns that transition.
-- **One UAT item** (`99-UAT.md`): the narrow-viewport truncation backstop. Chrome clamped its
-  viewport at 606px here, so the 390px/320px figures came from constraining the card container.
-  Evidence is real and negative (0 of 124 badges clipped at 606px; 0 of 62 at both constrained
-  widths) but is a substitution, so 99-04 flagged it `human_judgment: true` by design. Discharge
-  with DevTools device emulation (Cmd+Shift+M) at 390px on `/roster`, player **Silas Orwin (#6)**,
-  who carries 8 preferred positions spanning all three flipped regions.
-- **The local backend (pid 71760) is deliberately still bound to `futbold_demo`** via a one-shot
-  `SPRING_DATASOURCE_URL` override, because that UAT check needs Silas Orwin's 8 positions, which
-  exist only there. Restart it without the prefix once UAT passes. Never run `scripts/seed-demo.sh`
-  to reset — D-99-10: it truncates to 14 codes and destroys the hand-seeded `LCM`/`RCM` rows.
-- **One pending todo stays open** (`2026-09-16-position-vocabulary-canonical-order-reorder.md`,
-  `resolves_phase: 99`) — UAT-requiring phases do not auto-close their todos (CLAUDE.md documents
-  this inversion); close it by hand when the phase closes.
+  verifier `99-VERIFICATION.md` now **`status: passed`, 4/4 ROADMAP criteria verified** (canonicalized
+  from `human_needed` once UAT discharged the one held-out item).
+- **UAT 1/1 PASSED.** The narrow-viewport truncation backstop was discharged with DevTools device
+  emulation at 390px on `/roster`, player **Silas Orwin (#6)** (8 preferred positions spanning all
+  three flipped regions): badges wrap onto multiple lines, none clipped mid-text. That was the sole
+  item holding the phase at `human_needed`.
+- **Closure verified BY HAND, not trusted from tooling** — ROADMAP `[x]` at line 73
+  ("completed 2026-09-19"), Progress table row `4/4 | Complete | 2026-09-19`, and POS-08 `Complete`
+  were each re-grepped after `phase.complete`, which CLAUDE.md documents as claiming success whether
+  or not it wrote anything.
+- **Post-UAT hooks all green:** `99-VALIDATION.md` `nyquist_compliant: true` (0 MISSING / 0 PARTIAL,
+  so the nyquist auditor was correctly SKIPPED per validate-phase §3 — skipped over an empty gap set,
+  not omitted); `99-SECURITY.md` `threats_open: 0` (12/12 closed — 9 mitigate re-verified at HEAD
+  rather than cited from the executor, 2 accepted risks logged, ASVS L1 short-circuit);
+  `99-UI-REVIEW.md` **23/24, 0 blocking findings**. Re-ran at HEAD `84cd09a8`: backend 76/76,
+  frontend lint + 456/456 + build.
+- **Backend RESTORED to the real `futbold` dev DB.** Now pid 84611 — Flyway logged
+  `jdbc:postgresql://localhost:5432/futbold` and its env carries **zero** `SPRING_DATASOURCE_URL`
+  entries. The `futbold_demo`-bound pid 71760 is gone. Do not re-apply that override, and never run
+  `scripts/seed-demo.sh` — D-99-10: it truncates to 14 codes and would destroy the hand-seeded
+  `LCM`/`RCM` rows (verified still present: 4 rows across 16 distinct codes).
+- **Phase-99 todo CLOSED** (`2026-09-16-position-vocabulary-canonical-order-reorder.md` → 
+  `todos/completed/`). One todo remains pending by design:
+  `2026-08-03-gsd-core-audit-open-count-cap-and-milestone-name.md` (`resolves_phase: null`,
+  deliberately unmapped, monitor-only).
+- **Two things to fix at milestone close:** ROADMAP line 40 still reads `Phases 96–98` for v5.1 and
+  should read `96–99`; and `phase.complete` wrote `completed_phases: 8` against `total_phases: 4`,
+  hand-corrected back to `4` here — the same corruption logged below, now on its fourth occurrence.
 
 (The frontmatter `status:` field is written unconditionally by `phase.complete` at every close and
 is not a routing signal — CLAUDE.md documents this, and it has misfired three times here.)
@@ -125,7 +140,7 @@ executor's own STATE write, and by `phase.complete`, which left `completed_phase
   confirmed byte-unchanged (D-98-08). `LCM`/`RCM` all render, labelled, none dropped: 7.58 / 7.23 /
   7.55 / 7.39px. Full detail: `98-03-SUMMARY.md`.
 
-Last activity: 2026-09-19 — Phase 99 execution started
+Last activity: 2026-09-19 — Phase 99 complete
 
 ## v5.1 Roadmap Structure
 
@@ -285,7 +300,7 @@ promoted from PROJECT.md, and one Phase 80 residual. Same posture as v4.1 and v4
 ## Session Continuity
 
 Last session: 2026-09-20T00:43:32.271Z
-Stopped at: Completed 99-03-PLAN.md (backend Set->List roster-badge parity fix + regression IT, mvn -B verify green with all seven Testcontainers ITs). Next: 99-04 (real-browser verification, needs local Postgres + manager login; scripts/seed-demo.sh must NOT run, D-99-10).
+Stopped at: Phase 99 complete — all phases complete
 Resume file: None
 
 ## Operator Next Steps

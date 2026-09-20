@@ -70,7 +70,7 @@ a handful of player- and manager-facing rough edges.
   incoming player and render it as a player-off event in the match timeline
 - [x] **Phase 98: Player Card & Mobile Polish** - Scope the trading card's tournament filter to (completed 2026-09-19)
   played-in tournaments only, and fix two phone-layout rough edges
-- [ ] **Phase 99: Position Vocabulary Reorder** - Apply one pitch-faithful defense-to-offense,
+- [x] **Phase 99: Position Vocabulary Reorder** - Apply one pitch-faithful defense-to-offense, (completed 2026-09-19)
   left-to-right order to both the canonical vocabulary and the stats matrix column ranking
 
 ## Phase Details
@@ -229,7 +229,7 @@ Plans:
 | 96 — Position Vocabulary & Import Translation | 2/2 | Complete    | 2026-09-16 |
 | 97 — CSV Import — OUT-only Substitution | 2/2 | Complete    | 2026-09-17 |
 | 98 — Player Card & Mobile Polish | 3/3 | Complete    | 2026-09-19 |
-| 99 — Position Vocabulary Reorder | 4/4 | In Progress|  |
+| 99 — Position Vocabulary Reorder | 4/4 | Complete    | 2026-09-19 |
 
 Phases 1–95 (v0.1–v5.0): all complete — see `.planning/milestones/` for per-milestone detail.
 

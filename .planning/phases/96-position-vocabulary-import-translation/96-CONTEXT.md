@@ -75,6 +75,8 @@ import UI surface.
   plus two drift guards that hardcode it byte-for-byte, and once rows carry `LCM`/`RCM` in
   `player_match_position_minutes`, withdrawing a code needs a rename migration in the V7/V14 shape.
 
+  **SUPERSEDED by Phase 99 (D-99-01).**
+
 ### Unknown position codes
 
 - **D-96-08:** **Stay permissive.** Translate the two known codes and change nothing else — no

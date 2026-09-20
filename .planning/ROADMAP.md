@@ -97,11 +97,13 @@ every reachable state, for both auth modes and both breakpoints.
 **Requirements**: CARD-21, CARD-22, ROST-11
 **Success Criteria** (what must be TRUE):
 
-  1. On `/cards`, the filter tabs read **By Season**, **By Tournament**, **All Time** left-to-right,
-     and the page loads with **By Season** selected and a season preselected (not All Time).
+  1. On `/cards`, the filter tabs read **By Tournament**, **By Season**, **All Time** left-to-right,
+     and the page loads with **By Tournament** selected and a tournament preselected (not All Time)
+     (amended in-phase per D-100-10).
   2. The trading card's own filter select — as seen by a token viewer opening their share link and
      by a manager on the player-detail page (uncontrolled mode) — offers the same three options in
-     the same order and opens on By Season, confirmed under both a token URL and a manager session.
+     the same order and opens on By Tournament, confirmed under both a token URL and a manager
+     session (amended in-phase per D-100-10).
   3. On `/roster` at ≥768px (the desktop `BrandTable`), clicking any sortable column header keeps
      every deactivated player below every active player, with the clicked column's ordering applied
      within each group.

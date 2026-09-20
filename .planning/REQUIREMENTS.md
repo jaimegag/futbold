@@ -9,8 +9,8 @@ Requirements for this milestone. Each maps to exactly one roadmap phase.
 
 ### Cards & Player View
 
-- [ ] **CARD-21**: On `/cards`, the filter tabs read **By Season**, **By Tournament**, **All Time** in that left-to-right order (All Time rightmost), and the page opens on **By Season** with a season preselected rather than on All Time.
-- [ ] **CARD-22**: The trading card's own filter control — the one token viewers and the manager player-detail page see, rendered by `PlayerTradingCard` in uncontrolled mode — offers the same three options in the same order and opens on By Season. Verified in both the token and manager-session paths.
+- [ ] **CARD-21**: On `/cards`, the filter tabs read **By Tournament**, **By Season**, **All Time** in that left-to-right order (All Time rightmost), and the page opens on **By Tournament** with a tournament preselected rather than on All Time.[^d-100-10]
+- [ ] **CARD-22**: The trading card's own filter control — the one token viewers and the manager player-detail page see, rendered by `PlayerTradingCard` in uncontrolled mode — offers the same three options in the same order and opens on By Tournament. Verified in both the token and manager-session paths.[^d-100-10]
 
 ### Roster
 
@@ -59,6 +59,14 @@ Which phases cover which requirements. Phase column populated during roadmap cre
 | ROST-11 | 100 | Pending |
 | TEST-22 | 101 | Pending |
 | DOC-17 | 101 | Pending |
+
+[^d-100-10]: Phase 100 amended CARD-21 and CARD-22 in-phase under D-100-10. The original text
+specified the order By Season, By Tournament, All Time with a By Season default. D-100-01 and
+D-100-02 overrode both so the shipped order and default match
+`frontend/src/features/stats/StatsPage.tsx` lines 104-108 and line 31, which already shipped them
+and is therefore left unmodified. Recorded deliberately in `100-CONTEXT.md`: nothing in this phase
+makes "opens on By Season" true, because By Season is now the middle option and is never the
+default. Precedent for an in-phase criteria restatement: 85-06, 87-02.
 
 **Coverage:**
 - v5.2 requirements: 5 total

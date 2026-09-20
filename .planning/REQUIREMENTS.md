@@ -54,16 +54,16 @@ Which phases cover which requirements. Phase column populated during roadmap cre
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| CARD-21 | TBD | Pending |
-| CARD-22 | TBD | Pending |
-| ROST-11 | TBD | Pending |
-| TEST-22 | TBD | Pending |
-| DOC-17 | TBD | Pending |
+| CARD-21 | 100 | Pending |
+| CARD-22 | 100 | Pending |
+| ROST-11 | 100 | Pending |
+| TEST-22 | 101 | Pending |
+| DOC-17 | 101 | Pending |
 
 **Coverage:**
 - v5.2 requirements: 5 total
-- Mapped to phases: 0 (roadmap not yet created)
-- Unmapped: 5 ⚠️
+- Mapped to phases: 5 (Phase 100: CARD-21, CARD-22, ROST-11; Phase 101: TEST-22, DOC-17)
+- Unmapped: 0 ✓
 
 ## Scope Notes
 
@@ -101,6 +101,19 @@ rubber-stamping (it once surfaced a shipped destructive `TRUNCATE` script with ~
 branches and zero tests). If the audit returns a large gap list, the calibration rules bound the
 response: one gap-closure round, then named residuals — not an unbounded second pass.
 
+## Roadmap Mapping
+
+- **Phase 100 — Filter Defaults & Roster Ordering**: CARD-21, CARD-22, ROST-11. All three are
+  independent frontend-only fixes (two duplicated filter controls plus one sort-precedence change)
+  verified together under the mandatory `cd frontend && npm run lint && npm run test && npm run build`
+  gate, with the sort and both filter defaults confirmed in a real browser since jsdom cannot
+  observe rendered row/tab order.
+- **Phase 101 — Validation Backfill & Planning Hygiene**: TEST-22, DOC-17. A measurement-first
+  retroactive Nyquist audit across the ten named phases, bounded to one gap-closure round with
+  remaining findings recorded as named residuals, riding alongside the small seed-archival and
+  CLAUDE.md classification-table amendment DOC-17 asks for — both are planning/testing backlog
+  items with no coupling to Phase 100's product surface.
+
 ---
 *Requirements defined: 2026-09-20*
-*Last updated: 2026-09-20 at milestone v5.2 scoping*
+*Last updated: 2026-09-20 at v5.2 roadmap creation — traceability populated, 5/5 mapped*

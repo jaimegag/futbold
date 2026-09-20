@@ -3,10 +3,10 @@ gsd_state_version: "1.0"
 milestone: v5.2
 milestone_name: Filter Defaults, Roster Ordering & Validation Backfill
 status: planning
-last_updated: "2026-09-20T05:10:42.930Z"
+last_updated: "2026-09-20T06:20:00.000Z"
 last_activity: 2026-09-20
 progress:
-  total_phases: 0
+  total_phases: 2
   completed_phases: 0
   total_plans: 0
   completed_plans: 0
@@ -20,16 +20,20 @@ progress:
 See: .planning/PROJECT.md (updated 2026-09-19 at the v5.1 milestone close)
 
 **Core value:** A manager can run their entire team — roster to results — in one place, with stats flowing in automatically from SubTime CSV exports and available to players without extra work.
-**Current focus:** No active milestone — v5.1 shipped and archived 2026-09-19. Next step is `/gsd-new-milestone`; `.planning/REQUIREMENTS.md` is absent by design until it runs.
+**Current focus:** Phase 100 — Filter Defaults & Roster Ordering (v5.2). ROADMAP.md created
+2026-09-20 (Phases 100–101, coarse granularity, 5/5 requirements mapped). Phase 100 has no
+`100-CONTEXT.md` yet — next step is `/gsd-discuss-phase 100`, NOT `/gsd-plan-phase 100`.
 
 ---
 
 ## Current Position
 
-Phase: Not started (defining requirements)
-Plan: —
-Status: Defining requirements
-Last activity: 2026-09-20 — Milestone v5.2 started
+Phase: 100 of 101 (Filter Defaults & Roster Ordering)
+Plan: — (not yet planned)
+Status: Roadmap created — ready to discuss (no `100-CONTEXT.md`; discuss before plan)
+Last activity: 2026-09-20 — ROADMAP.md created for v5.2 (Phases 100–101); REQUIREMENTS.md
+traceability table populated (CARD-21/CARD-22 → 100, ROST-11 → 100, TEST-22/DOC-17 → 101), all
+Status cells left as `Pending`
 
 ## Milestone History — v5.1 (closed 2026-09-19)
 
@@ -109,12 +113,10 @@ promoted from PROJECT.md, and one Phase 80 residual. Same posture as v4.1 and v4
 - **Documentation drift from Phase 87's CR-01** — the archived `87-01-PLAN.md` and the archived
   ROADMAP's Wave-1 line still describe the superseded pre-CR-01 badge mechanism. Recorded, not
   silently rewritten; the shipped code and test use the opposite polarity.
-- **Nyquist traceability:** phases 79, 81, 82, 84, 85 and 87 have real automated coverage but no
-  `VALIDATION.md`; 86 is a deliberate partial. Not worth a phase — revisit only if a future Nyquist
-  audit demands it. All four v4.4 phases *do* have one, and so do all four v5.1 phases (96, 97, 98,
-  99) — the habit has now held for two milestones running. The v5.1 artifact gap is UAT, not
-  validation: phase 98 has no `98-UAT.md`, its two human checks having been discharged in-session
-  and recorded in `98-VERIFICATION.md` instead.
+- **Nyquist traceability:** phases 79, 81, 82, 83, 84, 85, 87, 92, 94 and 95 have real automated
+  coverage but no `VALIDATION.md` (86 is a deliberate partial). **v5.2 Phase 101 (TEST-22) is the
+  retroactive audit** — measurement-first: fill genuine gaps, record the rest as named residuals,
+  bounded to one gap-closure round.
 - **gsd-core defect 2** (`milestone_name` read-path mis-binding) — reconfirmed on 1.13.0,
   deliberately **not filed upstream** (operator decision 2026-08-22). Standing monitor only.
   Defect 1's local `audit.cjs` patch is **retired** (fixed upstream in 1.12.0) and defect 3
@@ -122,12 +124,10 @@ promoted from PROJECT.md, and one Phase 80 residual. Same posture as v4.1 and v4
   defect 1 is discharged. The 1.12.0 stale-hooks statusline false positive is also **retired**
   (fixed upstream in 1.13.0, #4092).
 - **`SEED-001`** (dormant) — GCP identity history scrub, fires only if the repo leaves private.
-  Excluded again at v5.0 scoping (2026-09-07); trigger has not fired.
-  **`SEED-002`** (global `/matches` rework) — **delivered, no longer an open gap.** Promoted ahead
-  of its own trigger into v5.0 as UX-15, Phase 94 (2026-09-07 operator decision, since
-  VIEW-07/08/09 changed how matches are reached) and shipped there: Season × Tournament
-  multi-selects AND'd together, options constrained to the season slice, with a filtered-to-zero
-  empty state.
+  Excluded again at v5.2 scoping (2026-09-20); trigger has not fired.
+  **`SEED-002`** (global `/matches` rework) — delivered in v5.0 Phase 94; its seed file still sits
+  in `.planning/seeds/` marked resolved rather than archived. **v5.2 Phase 101 (DOC-17) archives
+  it** and amends CLAUDE.md's classification table to distinguish dormant from resolved seeds.
 
 ## Accumulated Context
 
@@ -171,8 +171,9 @@ promoted from PROJECT.md, and one Phase 80 residual. Same posture as v4.1 and v4
   `--no-file-parallelism` — the default parallel run is flaky on this box. `npm run build`
   (`tsc -b && vite build`) is the deterministic type-check signal, green at 2,375 modules. The
   CLAUDE.md gate is mandatory for any plan touching `frontend/`:
-  `cd frontend && npm run lint && npm run test && npm run build`. **All four v5.0 phases touch
-  `frontend/` — the gate applies to every one.**
+  `cd frontend && npm run lint && npm run test && npm run build`. **Phase 100 touches
+  `frontend/` — the gate applies there; Phase 101 applies it only if a gap-closure test touches
+  `frontend/`.**
 
 - **Backend runs always-warm** on Cloud Run (`min-instances=1`, Scenario D, v3.5); frontend stays
   scale-to-zero. Both platforms deploy **manually only** (`workflow_dispatch`), and both gate
@@ -183,8 +184,8 @@ promoted from PROJECT.md, and one Phase 80 residual. Same posture as v4.1 and v4
   importers source the single shared guard `scripts/lib/confirm-target.sh` (Phase 77, hardened
   Phase 78, query-string rejection added Phase 86).
 
-- **14 Flyway migrations applied (V1–V14); next is V15.** No schema work in v4.3 or v4.4;
-  **v5.0 Phase 92 (TOUR-06) is expected to add V15** — the `tournaments.active` flag.
+- **15 Flyway migrations applied (V1–V15); next is V16.** No schema work in v5.1; **v5.2 has no
+  schema change in scope — V16 stays free.**
 
 - **Shared frontend components:** `BrandTable` (`components/ui/brand-table.tsx`) and `PageShell`
   (`components/layout/PageShell.tsx`) own the table treatment and page shell; all seven manager
@@ -207,15 +208,30 @@ promoted from PROJECT.md, and one Phase 80 residual. Same posture as v4.1 and v4
   and already serves a tournaments list (Phase 50/v3.0), so there's an established pattern to
   extend.
 
+- **v5.2 CARD-21/CARD-22 touch duplicated code, not a shared component** — the three-way
+  All Time / By Season / By Tournament control exists twice: a hand-rolled tab bar in
+  `CardsPage.tsx` and a `Select` inside `PlayerTradingCard.tsx` (uncontrolled mode only). Both call
+  sites change independently; CARD-22 reaches the token-viewer path. **CARD-F1** (collapsing both
+  onto one shared definition) is deferred to a future milestone — deliberately out of v5.2 scope.
+
+- **v5.2 ROST-11 is a sort-precedence change in TanStack Table's `getSortedRowModel`**
+  (`PlayerTable.tsx`), not a styling change — the existing deactivated-row styling
+  (`opacity-60`, `bg-muted/30`, struck-through name) stays as-is. A fix applied to the row array
+  before the table would be defeated by the first header click; the fix must live in the sort
+  itself so both the desktop table and the `md:hidden` card stack (same `table.getRowModel().rows`)
+  inherit it.
+
 ## Session Continuity
 
-Last session: 2026-09-20T03:40:59Z
-Stopped at: v5.1 shipped and archived — no active milestone
+Last session: 2026-09-20T06:20:00Z
+Stopped at: v5.2 ROADMAP.md and STATE.md created (Phases 100–101); REQUIREMENTS.md traceability
+populated. Phase 100 not yet discussed — no `100-CONTEXT.md`.
 Resume file: None
 
 ## Operator Next Steps
 
-- Start the next milestone with /gsd-new-milestone
+- Review the v5.2 roadmap, then run `/gsd-discuss-phase 100` (never `/gsd-plan-phase 100` — no
+  CONTEXT.md exists yet).
 
 ### Quick Tasks Completed
 

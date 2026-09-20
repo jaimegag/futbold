@@ -2,9 +2,14 @@
 gsd_state_version: "1.0"
 milestone: v5.2
 milestone_name: Filter Defaults, Roster Ordering & Validation Backfill
+current_phase: 100
+current_phase_name: Filter Defaults & Roster Ordering
 status: planning
-last_updated: "2026-09-20T06:20:00.000Z"
+stopped_at: Phase 100 context gathered
+last_updated: "2026-09-20T21:02:30.737Z"
 last_activity: 2026-09-20
+last_activity_desc: Phase 100 discussed — 100-CONTEXT.md written (15 decisions, 5 areas)
+state_head: ce38173226e6c025e2e5ce578af2b94959ede87d
 progress:
   total_phases: 2
   completed_phases: 0
@@ -30,10 +35,13 @@ See: .planning/PROJECT.md (updated 2026-09-19 at the v5.1 milestone close)
 
 Phase: 100 of 101 (Filter Defaults & Roster Ordering)
 Plan: — (not yet planned)
-Status: Roadmap created — ready to discuss (no `100-CONTEXT.md`; discuss before plan)
-Last activity: 2026-09-20 — ROADMAP.md created for v5.2 (Phases 100–101); REQUIREMENTS.md
-traceability table populated (CARD-21/CARD-22 → 100, ROST-11 → 100, TEST-22/DOC-17 → 101), all
-Status cells left as `Pending`
+Status: Phase 100 discussed — `100-CONTEXT.md` written. ROADMAP marks Phase 100 `**UI hint**: yes`
+and no `100-UI-SPEC.md` exists, so `/gsd-ui-phase 100` comes next, then `/gsd-plan-phase 100`.
+Last activity: 2026-09-20 — `/gsd-discuss-phase 100` captured 15 decisions across 5 areas. Two
+override CARD-21/CARD-22 as written: the filter order becomes **By Tournament, By Season, All
+Time** (matching `StatsPage.tsx:104-108`, which therefore needs no change) and the default tab
+becomes **By Tournament**, not By Season. D-100-10 amends REQUIREMENTS.md and ROADMAP criteria 1–2
+in-phase to match.
 
 ## Milestone History — v5.1 (closed 2026-09-19)
 
@@ -234,15 +242,18 @@ promoted from PROJECT.md, and one Phase 80 residual. Same posture as v4.1 and v4
 
 ## Session Continuity
 
-Last session: 2026-09-20T06:20:00Z
-Stopped at: v5.2 ROADMAP.md and STATE.md created (Phases 100–101); REQUIREMENTS.md traceability
-populated. Phase 100 not yet discussed — no `100-CONTEXT.md`.
-Resume file: None
+Last session: 2026-09-20T21:02:30.719Z
+Stopped at: Phase 100 context gathered — `100-CONTEXT.md` committed (`ce38173`). Not yet
+UI-specced or planned.
+Resume file: .planning/phases/100-filter-defaults-roster-ordering/100-CONTEXT.md
 
 ## Operator Next Steps
 
-- Review the v5.2 roadmap, then run `/gsd-discuss-phase 100` (never `/gsd-plan-phase 100` — no
-  CONTEXT.md exists yet).
+- Phase 100 is discussed. ROADMAP marks it `**UI hint**: yes` and there is no `100-UI-SPEC.md`, so
+  the next command is `/gsd-ui-phase 100`, then `/gsd-plan-phase 100`. Going straight to plan skips
+  a step.
+- Phase 101 (Validation Backfill & Planning Hygiene) is independent of Phase 100 and has no
+  `101-CONTEXT.md` — it needs `/gsd-discuss-phase 101` before planning.
 
 ### Quick Tasks Completed
 

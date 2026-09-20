@@ -5,16 +5,16 @@ milestone_name: Positions, Import Fixes & Mobile Polish
 current_phase: 99
 current_phase_name: Position Vocabulary Reorder
 status: executing
-stopped_at: "Phase 99 Plan 01 (tracer) complete — canonical D-99-01 order applied to POSITIONS/Position.java and both drift guards; D-96-07 supersession recorded in 96-CONTEXT.md. Backend mvn -B test 76/76, frontend lint+test(456)+build all green. Next: 99-02 and 99-03 run in parallel (99-03 needs Docker for mvn -B verify), then 99-04. scripts/seed-demo.sh must NOT run during this phase (D-99-10)."
-last_updated: "2026-09-20T00:20:52.091Z"
+stopped_at: "Completed 99-02-PLAN.md (derived columnRank + re-fixtured Test E). Next: 99-03 (backend Set->List roster-badge parity fix, needs Docker for mvn -B verify) and 99-04 (real-browser verification, needs local Postgres + manager login; scripts/seed-demo.sh must NOT run, D-99-10)."
+last_updated: "2026-09-20T00:32:25.110Z"
 last_activity: 2026-09-19
 last_activity_desc: Phase 99 execution started
-state_head: 2e0cc186c771975ba275a9f6c806c4aeaa93923d
+state_head: 5f75e759cc932b64ecaf685e2793b8154f24fdba
 progress:
   total_phases: 4
   completed_phases: 3
   total_plans: 11
-  completed_plans: 8
+  completed_plans: 9
   percent: 75
 ---
 
@@ -32,8 +32,10 @@ See: .planning/PROJECT.md (updated 2026-09-15 at v5.1 milestone start)
 ## Current Position
 
 Phase: 99 (Position Vocabulary Reorder) — EXECUTING
-Plan: 2 of 4
-Status: Ready to execute
+Plan: 3 of 4
+Status: 99-01 (tracer) and 99-02 (derived columnRank + re-fixtured Test E) complete. Next: 99-03
+(needs Docker for `mvn -B verify`) and 99-04 (needs local Postgres + manager login;
+`scripts/seed-demo.sh` must NOT run, D-99-10).
 (`90194ae4`, ten locked decisions D-99-01..D-99-10), `99-UI-SPEC.md` (`c696a196`, with its
 `## UI Considerations` resolved in `f6aa9b3e`), `99-PATTERNS.md`, and **four `99-0N-PLAN.md` files**
 all exist and are committed, so the next command is `/gsd-execute-phase 99`. Both `/gsd-ui-phase 99`
@@ -261,9 +263,9 @@ promoted from PROJECT.md, and one Phase 80 residual. Same posture as v4.1 and v4
 
 ## Session Continuity
 
-Last session: 2026-09-20T00:20:52.057Z
-Stopped at: Phase 99 Plan 01 (tracer) complete — canonical D-99-01 order applied to POSITIONS/Position.java and both drift guards; D-96-07 supersession recorded in 96-CONTEXT.md. Backend mvn -B test 76/76, frontend lint+test(456)+build all green. Next: 99-02 and 99-03 run in parallel (99-03 needs Docker for mvn -B verify), then 99-04. scripts/seed-demo.sh must NOT run during this phase (D-99-10).
-Resume file: .planning/phases/99-position-vocabulary-reorder/99-02-PLAN.md
+Last session: 2026-09-20T00:32:25.074Z
+Stopped at: Completed 99-02-PLAN.md (derived columnRank + re-fixtured Test E). Next: 99-03 (backend Set->List roster-badge parity fix, needs Docker for mvn -B verify) and 99-04 (real-browser verification, needs local Postgres + manager login; scripts/seed-demo.sh must NOT run, D-99-10).
+Resume file: None
 
 ## Operator Next Steps
 
@@ -420,6 +422,7 @@ Resume file: .planning/phases/99-position-vocabulary-reorder/99-02-PLAN.md
 | Phase 98 P02 | 8min | 2 tasks | 4 files |
 | Phase 98 P03 | 40min | 2 tasks | 5 files |
 | Phase 99 P01 | ~15min | 2 tasks | 5 files |
+| Phase 99 P02 | ~15min | 2 tasks | 2 files |
 
 ## Decisions
 
@@ -526,6 +529,8 @@ Resume file: .planning/phases/99-position-vocabulary-reorder/99-02-PLAN.md
 - [Phase 98]: Phase 98: 98-03 WR-01/WR-02 — useUpdateSquad now invalidates queryKeys.players.viewTournamentsManager(playerId) for every player in a saved squad (never a broad player-view prefix), closing the CARD-20 cache-staleness finding; queryKeys.test.ts gained a pinned-shape + cache-isolation guard for viewTournamentsManager. — Squad-removal and the token-side viewTournaments(token) key keep the same theoretical staleness gap; recorded as named residuals in WINDOWS.md (id 3) rather than fixed, per this project's proportionality rule.
 - [Phase 99]: 99-01: Applied D-99-01 canonical pitch order to POSITIONS and Position enum identically; both drift guards' EXPECTED lists kept byte-for-byte identical.
 - [Phase 99]: 99-01: Recorded D-96-07 supersession in 96-CONTEXT.md as an append-only pointer (D-99-09), leaving original decision text intact per project documentation-drift norm.
+- [Phase 99]: D-99-06 applied: columnRank() derives from POSITIONS.indexOf() instead of a hand-maintained COLUMN_RANK map, so the matrix and picker cannot disagree by construction — ROADMAP criterion 2; accepted cost is losing the Record<Position,number> compile-time exhaustiveness prompt PITCH still has
+- [Phase 99]: D-99-07 applied: Test E re-fixtured on the three codes that actually flip (CDM/LM, RM/LCM, ST/RW), proven RED against the pre-phase order via a transient revert-and-restore — the prior four fixtures ranked identically under both orders and proved nothing about the reorder
 
 ## Deferred Items — Acknowledged at Milestone Close
 

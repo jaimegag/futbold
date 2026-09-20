@@ -110,14 +110,14 @@ every reachable state, for both auth modes and both breakpoints.
      browser, since jsdom cannot observe rendered row order.
   5. `cd frontend && npm run lint && npm run test && npm run build` all pass.
 
-**Plans:** 1/3 plans executed
+**Plans:** 2/3 plans executed
 **UI hint**: yes
 
 Plans:
 **Wave 1**
 
 - [x] 100-01-PLAN.md — Shared ordered option list, By Tournament default, tournament preselection via `defaultTournamentSelection`, and the All-Time empty-list fallback on both card surfaces (CARD-21, CARD-22)
-- [ ] 100-02-PLAN.md — Deactivated players sort below every active player under every sort state and direction, in the desktop table and the `md:hidden` stack (ROST-11)
+- [x] 100-02-PLAN.md — Deactivated players sort below every active player under every sort state and direction, in the desktop table and the `md:hidden` stack (ROST-11)
 
 **Wave 2** *(blocked on Wave 1 completion)*
 
@@ -156,7 +156,7 @@ Plans:
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 100 — Filter Defaults & Roster Ordering | 1/3 | In Progress|  |
+| 100 — Filter Defaults & Roster Ordering | 2/3 | In Progress|  |
 | 101 — Validation Backfill & Planning Hygiene | 0/TBD | Not started | - |
 
 Phases 1–99 (v0.1–v5.1): all complete — see `.planning/milestones/` for per-milestone detail.

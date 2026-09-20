@@ -5,16 +5,16 @@ milestone_name: Filter Defaults, Roster Ordering & Validation Backfill
 current_phase: 100
 current_phase_name: Filter Defaults & Roster Ordering
 status: executing
-stopped_at: "Phase 100 PLANNED and committed (a7a0d749) — 3 plans in 2 waves: 100-01 and 100-02 run parallel in wave 1 (disjoint files_modified), 100-03 in wave 2 for the D-100-10 doc amendment plus the frontend gate and real-browser/dev-DB verification. plan-checker returned VERIFICATION PASSED (0 blockers, 0 warnings, 0 info); requirements 3/3, decision coverage 15/15, post-planning gap analysis 18/18. Next command is /gsd-execute-phase 100. KEEP THIS VALUE ON ONE LINE: state.record-session overwrites only the first line and orphans any continuation."
-last_updated: "2026-09-20T22:40:59.998Z"
+stopped_at: Completed 100-02-PLAN.md
+last_updated: "2026-09-20T22:52:44.754Z"
 last_activity: 2026-09-20
 last_activity_desc: Phase 100 execution started
-state_head: 5df65194ab31fec6bfaca8bc2064be00aad8751b
+state_head: 4bed9803095f1743f5bb26db69dc29146296bfb2
 progress:
   total_phases: 2
   completed_phases: 0
   total_plans: 3
-  completed_plans: 1
+  completed_plans: 2
   percent: 0
 ---
 
@@ -35,7 +35,7 @@ See: .planning/PROJECT.md (updated 2026-09-19 at the v5.1 milestone close)
 ## Current Position
 
 Phase: 100 (Filter Defaults & Roster Ordering) — EXECUTING
-Plan: 2 of 3
+Plan: 3 of 3
 Status: Ready to execute
 gsd-plan-checker returned VERIFICATION PASSED with 0 blockers, 0 warnings and 0 info items.
 Requirements 3/3 covered, decision coverage 15/15, post-planning gap analysis 18/18. Both
@@ -258,10 +258,10 @@ promoted from PROJECT.md, and one Phase 80 residual. Same posture as v4.1 and v4
 
 ## Session Continuity
 
-Last session: 2026-09-20T21:35:52.239Z
-Stopped at: Phase 100 UI-SPEC approved
+Last session: 2026-09-20T22:52:44.733Z
+Stopped at: Completed 100-02-PLAN.md
 UI-specced or planned.
-Resume file: .planning/phases/100-filter-defaults-roster-ordering/100-UI-SPEC.md
+Resume file: None
 
 ## Operator Next Steps
 
@@ -361,6 +361,7 @@ Resume file: .planning/phases/100-filter-defaults-roster-ordering/100-UI-SPEC.md
 | Phase 99 P02 | ~15min | 2 tasks | 2 files |
 | Phase 99 P03 | ~15min | 2 tasks | 3 files |
 | Phase 100 P01 | 19min | 3 tasks | 5 files |
+| Phase 100 P02 | ~10min | 2 tasks | 3 files |
 
 ## Decisions
 
@@ -473,6 +474,8 @@ Resume file: .planning/phases/100-filter-defaults-roster-ordering/100-UI-SPEC.md
 - [Phase 100]: D-100-01/02: adopted By Tournament, By Season, All Time order + by-tournament default (overrides as-written CARD-21/22), matching StatsPage.tsx
 - [Phase 100]: D-100-03/04/06: reused defaultTournamentSelection cross-feature from StatsPage.tsx rather than relocating or re-deriving; extracted only the ordered option list into a new shared module
 - [Phase 100]: D-100-05: All-Time empty-list fallback implemented as isSuccess-gated one-shot effects in both CardsPage.tsx and PlayerTradingCard.tsx (third WR-01 ref in the latter)
+- [Phase 100]: ROST-11 grouping mechanism: a real hidden 'active' column (columnVisibility:false) composed ahead of the user's SortingState, not a wrapped onSortingChange alone — TanStack v8 drops a SortingState entry whose id has no matching column def, so a real (hidden) column is required regardless of mechanism choice
+- [Phase 100]: Discovered: jerseyNumber's TanStack auto-detected first sort direction is descending (numeric column); one click from the app's manually-pinned ascending default removes the sort rather than reversing it, a second click reaches descending — RowSorting.ts getAutoSortDir returns 'desc' for non-string values; confirmed empirically against the live component per the task's own instruction, not assumed
 
 ## Deferred Items — Acknowledged at Milestone Close
 

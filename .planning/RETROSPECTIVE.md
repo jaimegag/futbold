@@ -1391,6 +1391,85 @@ Position vocabulary expanded to 14 codes and centralized to one source per side 
 
 ---
 
+## Milestone: v5.1 — Positions, Import Fixes & Mobile Polish
+
+**Shipped:** 2026-09-19
+**Phases:** 4 (96–99) | **Plans:** 11 | **Tasks:** 25 | **Requirements:** 8/8
+
+### What Was Built
+
+The position vocabulary now fits the team's 9v9 reality and reads in one pitch-faithful order
+everywhere. `LCM`/`RCM` joined as advanced midfielders flanking CAM, taking the vocabulary to 16
+codes; the whole list was then permuted to `GK, LB, LCB, CB, RCB, RB, CDM, LM, CM, RM, LCM, CAM,
+RCM, LW, RW, ST` across both stacks and both drift guards, with the stats matrix's column rank
+switched from a hand-maintained parallel map to `POSITIONS.indexOf()`. SubTime CSV imports
+translate `LF`/`RF` into `LCM`/`RCM` forward-only, and accept an OUT-only substitution line,
+rendering it as a player-off timeline row. The trading card's By Tournament filter is player-scoped
+for both manager and token viewers through one shared query. Phone pitch dots size in `cqw`, and
+both committed CSV fixtures were anonymized — closing a real PII exposure of minors.
+
+### What Worked
+
+- **Deriving a contested ordering from data.** The requested position order was checked against the
+  live `PITCH` coordinates — y descending, then x ascending, back line as one band — and reproduced
+  exactly. That converted "the operator prefers this order" into a geometric fact, which is what
+  made superseding a locked decision (D-96-07) defensible rather than a reversal.
+- **Deriving the rank instead of mirroring it.** `columnRank()` now reads from `POSITIONS`, so the
+  picker and the matrix cannot disagree by construction. The class of bug where two hand-maintained
+  lists drift apart is gone, not guarded against.
+- **Re-fixturing the order test on codes that actually flip.** The D-13 matrix-order test's four
+  fixtures ranked identically under both orders — it was blind to the permutation and would have
+  passed against a broken reorder. Rebuilt on the three real flip pairs and proven RED by a
+  transient revert-and-restore.
+- **Declining meta-work on evidence.** The close's staleness question was settled by checking
+  v5.0's archived phases rather than by argument, which turned four proposed verification runs into
+  one command.
+
+### What Was Inefficient
+
+- **Phase 98 needed a gap-closure round for a fix that had already "passed."** 98-02 met its stated
+  relative goal and still regressed the absolute one; the failure was only visible because STAT-17
+  named a measurable floor.
+- **A success criterion shipped that could never be satisfied.** ROST-10's "on a phase" wording
+  survived scoping, discussion, planning and execution before anyone noticed the roster table does
+  not render at phone width at all.
+- **Phase 99 existed because of a change of mind found at UAT.** Both Phase 96 UAT tests *passed*;
+  seeing the picker and matrix rendered for the first time is what produced the reorder. Cheap here,
+  but it is a whole extra phase that earlier rendering would have folded into Phase 96.
+- **STATE.md's progress block was corrupted four separate times** across this milestone, by
+  `state.begin-phase`, the sequential executor, `phase.complete` and finally `milestone complete`.
+  Every one was hand-corrected. That is bookkeeping tax paid four times for a known defect.
+
+### Patterns Established
+
+- **A relative improvement must still clear the absolute bar.** State absolute floors in the
+  criterion, not just relative ones — a metric like "dot share of container width" can improve at
+  every width while legibility regresses.
+- **Amend an unsatisfiable criterion in writing, at the moment it is found.** ROST-10 was amended to
+  ≥768px with the reason recorded inline, not reinterpreted silently at verification time.
+- **Supersede a locked decision with an append-only pointer.** D-96-07's original text stays
+  verbatim in `96-CONTEXT.md` with the supersession appended beneath it.
+- **Check the worst case, not the narrowest viewport.** The 390px two-column grid produced a
+  *narrower* pitch card than 360px did. "Smallest screen" and "worst case" are not the same thing.
+
+### Key Lessons
+
+1. **A fix that achieves its stated goal can still make the product worse.** 98-02 did exactly what
+   it promised and dropped the smallest label to 5.11px. The goal was underspecified, not the fix.
+2. **"Unsatisfiable" is a distinct verdict from "unmet."** A criterion naming an observation that
+   cannot exist needs amending, and the amendment belongs in writing before verification, not after.
+3. **A test can be blind to the very change it guards.** Four fixtures that rank identically under
+   both orderings prove nothing about a reorder. Proving a test non-vacuous is not optional.
+4. **Diagnose staleness before paying to clear it.** Four verification runs would have bought
+   freshness that this same command destroys minutes later.
+
+### Cost Observations
+
+- Sessions: milestone spanned 2026-09-16 → 2026-09-19 (4 days), 115 commits.
+- Notable: 34 non-planning files against 101 total — the planning-to-code ratio stays high for a
+  milestone whose product surface was four small fixes and one vocabulary permutation.
+- One gap-closure plan (98-03) out of 11, plus one whole phase (99) added mid-milestone from UAT.
+
 ## Cross-Milestone Trends
 
 > **Note:** this table lapsed after v2.5 — v2.6 through v3.6 were not recorded. v4.0 is appended
@@ -1407,6 +1486,31 @@ Position vocabulary expanded to 14 codes and centralized to one source per side 
 
 | Nyquist coverage | — | — | — | — | — | — | — | — | — | — | — | … | 5/5 (2 filled retroactively) | 1/3 (P76, P77 have no VALIDATION.md) | 1/6 compliant, 1 deliberate partial, 4 no VALIDATION.md | 0/4 compliant, 1 deliberate partial (86), 3 no VALIDATION.md | **4/4 have a VALIDATION.md** — first time. 0/4 `nyquist_compliant`, but 3 are deliberate and decision-backed under the calibration rules; 90's was reconstructed from artifacts, 91's added post-audit |
 | Milestone audit | — | — | — | — | — | — | — | — | — | — | — | … | passed 17/17 | passed 14/14 (after closing one artifact gap) | passed 14/14, integration 14/14, flows 4/4 | passed 12/12, integration 6/6, flows 3/3, 0 orphans | passed 12/12, 4/4 phases, integration clean, 0 broken flows, 0 orphans |
+
+**Addendum — v5.0 and v5.1.** The wide table above still ends at v4.4; rather than back-fill it
+from memory (the same norm the header note sets), the two most recent milestones are recorded here
+with first-hand figures only, and `—` where a metric was never captured at the time.
+
+| Metric | v5.0 | v5.1 |
+|--------|------|------|
+| Phases | 4 (92–95) | 4 (96–99) |
+| Plans | 16 | 11 |
+| Tasks | 41 | 25 |
+| Requirements | 9/9 | 8/8 |
+| Commits / span | 140 over 7 days | 115 over 4 days |
+| Files changed | 51 code files (+4,476/−779) | 34 non-planning files (+1,335/−208); 101 total |
+| Gap closure plans needed | 2 (94-04, 94-05) | 1 (98-03) — plus Phase 99 added mid-milestone from Phase 96 UAT |
+| Milestone audit | passed 9/9, integration 9/9, flows 4/4, 0 blockers | tech_debt 8/8, phases 4/4, integration 8/8, flows 4/4, **0 blockers** |
+| Closeout | verified_closeout (0 new, 3 carried) | override_closeout (0 new, 2 carried) — four stale digests, diagnosed not re-stamped |
+| UAT | 4 phases UAT-passed | 96 (4/4), 97 (4/4), 99 (1/1); **98 has no UAT file** — its two human checks were discharged in-session and recorded in 98-VERIFICATION.md |
+
+**Trend confirmed in v5.1 — the staleness question is now a solved procedure, not a judgment call.**
+v5.0 established that `verification: stale` is a fingerprint question; v5.1 closed the loop by
+measuring what re-verification actually buys. Every phase's `covered_files` includes
+`.planning/REQUIREMENTS.md` and its own PLAN/SUMMARY — both of which the close itself edits or
+moves — so freshness cannot survive the archive step. Proven by checking v5.0's archived phases,
+all re-verified at their own close and all reading DEAD covered paths today. The procedure is now:
+diagnose, record the cause, close as `override_closeout`. Do not spend verification runs on it.
 
 **Trend worth naming:** Nyquist coverage has now degraded **four** milestones running (v4.0: 3/5 at
 audit time, filled retroactively; v4.1: 1/3, not filled; v4.2: 1/6 compliant; v4.3: **0/4

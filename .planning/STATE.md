@@ -5,11 +5,11 @@ milestone_name: Filter Defaults, Roster Ordering & Validation Backfill
 current_phase: 100
 current_phase_name: Filter Defaults & Roster Ordering
 status: planning
-stopped_at: Phase 100 context gathered
-last_updated: "2026-09-20T21:02:30.737Z"
+stopped_at: Phase 100 UI-SPEC approved
+last_updated: "2026-09-20T21:35:52.258Z"
 last_activity: 2026-09-20
-last_activity_desc: Phase 100 discussed — 100-CONTEXT.md written (15 decisions, 5 areas)
-state_head: ce38173226e6c025e2e5ce578af2b94959ede87d
+last_activity_desc: Phase 100 UI-SPEC approved — 100-UI-SPEC.md verified (6/7 PASS, 1 non-blocking FLAG)
+state_head: 47bd54c9f4b0f4dad8ce967ff1c2a87811b41266
 progress:
   total_phases: 2
   completed_phases: 0
@@ -26,8 +26,8 @@ See: .planning/PROJECT.md (updated 2026-09-19 at the v5.1 milestone close)
 
 **Core value:** A manager can run their entire team — roster to results — in one place, with stats flowing in automatically from SubTime CSV exports and available to players without extra work.
 **Current focus:** Phase 100 — Filter Defaults & Roster Ordering (v5.2). ROADMAP.md created
-2026-09-20 (Phases 100–101, coarse granularity, 5/5 requirements mapped). Phase 100 has no
-`100-CONTEXT.md` yet — next step is `/gsd-discuss-phase 100`, NOT `/gsd-plan-phase 100`.
+2026-09-20 (Phases 100–101, coarse granularity, 5/5 requirements mapped). `100-CONTEXT.md` and
+`100-UI-SPEC.md` both exist and the UI contract is approved — next step is `/gsd-plan-phase 100`.
 
 ---
 
@@ -35,13 +35,21 @@ See: .planning/PROJECT.md (updated 2026-09-19 at the v5.1 milestone close)
 
 Phase: 100 of 101 (Filter Defaults & Roster Ordering)
 Plan: — (not yet planned)
-Status: Phase 100 discussed — `100-CONTEXT.md` written. ROADMAP marks Phase 100 `**UI hint**: yes`
-and no `100-UI-SPEC.md` exists, so `/gsd-ui-phase 100` comes next, then `/gsd-plan-phase 100`.
-Last activity: 2026-09-20 — `/gsd-discuss-phase 100` captured 15 decisions across 5 areas. Two
-override CARD-21/CARD-22 as written: the filter order becomes **By Tournament, By Season, All
-Time** (matching `StatsPage.tsx:104-108`, which therefore needs no change) and the default tab
-becomes **By Tournament**, not By Season. D-100-10 amends REQUIREMENTS.md and ROADMAP criteria 1–2
-in-phase to match.
+Status: Phase 100 UI contract approved — `100-CONTEXT.md` and `100-UI-SPEC.md` both written, the
+latter verified by gsd-ui-checker (6/7 PASS; Dimension 7 Inventory Provenance accepted as a
+non-blocking FLAG — shadcn vendors source, so there is no `<package>@<version>` to pin). The
+`**UI hint**: yes` step is now done, so `/gsd-plan-phase 100` comes next.
+Last activity: 2026-09-20 — `/gsd-ui-phase 100` produced the design contract. It is deliberately
+thin: Phase 100 is a behavioral correction, so spacing, typography, color and copywriting are all
+answered "unchanged" and the real contract sits in two custom sections (Filter Order & Default,
+Row-Grouping). The Step 9.5 probe raised 29 state considerations across five surfaces — 7 resolved,
+22 dismissed as pre-existing, 0 unresolved. The probe's heuristic over-fired at 39 before the
+element kinds were corrected; that cut is recorded in the spec rather than left implicit.
+Prior: `/gsd-discuss-phase 100` captured 15 decisions across 5 areas. Two override CARD-21/CARD-22
+as written: the filter order becomes **By Tournament, By Season, All Time** (matching
+`StatsPage.tsx:104-108`, which therefore needs no change) and the default tab becomes **By
+Tournament**, not By Season. D-100-10 amends REQUIREMENTS.md and ROADMAP criteria 1–2 in-phase to
+match.
 
 ## Milestone History — v5.1 (closed 2026-09-19)
 
@@ -242,10 +250,10 @@ promoted from PROJECT.md, and one Phase 80 residual. Same posture as v4.1 and v4
 
 ## Session Continuity
 
-Last session: 2026-09-20T21:02:30.719Z
-Stopped at: Phase 100 context gathered — `100-CONTEXT.md` committed (`ce38173`). Not yet
+Last session: 2026-09-20T21:35:52.239Z
+Stopped at: Phase 100 UI-SPEC approved
 UI-specced or planned.
-Resume file: .planning/phases/100-filter-defaults-roster-ordering/100-CONTEXT.md
+Resume file: .planning/phases/100-filter-defaults-roster-ordering/100-UI-SPEC.md
 
 ## Operator Next Steps
 

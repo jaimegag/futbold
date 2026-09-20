@@ -108,6 +108,51 @@ describe('CardsPage', () => {
   });
 });
 
+describe('CardsPage tab bar order and default (CARD-21)', () => {
+  it('renders the three tabs in DOM order By Tournament, By Season, All Time', () => {
+    const players: Player[] = [makePlayer({ id: 1, jerseyNumber: 7 })];
+    const tournaments: Tournament[] = [makeTournament({ id: 1, name: 'Spring League' })];
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    client.setQueryData(['players'], players);
+    client.setQueryData(['stats-seasons'], []);
+    client.setQueryData(['tournaments'], tournaments);
+
+    render(
+      <QueryClientProvider client={client}>
+        <CardsPage />
+      </QueryClientProvider>,
+    );
+
+    // Read positionally, never by name lookup — a name lookup cannot observe order.
+    const tabButtons = screen
+      .getAllByRole('button')
+      .filter(b => ['By Tournament', 'By Season', 'All Time'].includes(b.textContent ?? ''));
+    expect(tabButtons.map(b => b.textContent)).toEqual(['By Tournament', 'By Season', 'All Time']);
+  });
+
+  it('opens on By Tournament with exactly one tab aria-pressed=true against a non-empty tournament list', () => {
+    const players: Player[] = [makePlayer({ id: 1, jerseyNumber: 7 })];
+    const tournaments: Tournament[] = [makeTournament({ id: 1, name: 'Spring League' })];
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    client.setQueryData(['players'], players);
+    client.setQueryData(['stats-seasons'], []);
+    client.setQueryData(['tournaments'], tournaments);
+
+    render(
+      <QueryClientProvider client={client}>
+        <CardsPage />
+      </QueryClientProvider>,
+    );
+
+    const tabButtons = screen
+      .getAllByRole('button')
+      .filter(b => ['By Tournament', 'By Season', 'All Time'].includes(b.textContent ?? ''));
+    const pressed = tabButtons.filter(b => b.getAttribute('aria-pressed') === 'true');
+    expect(pressed).toHaveLength(1);
+    expect(pressed[0].textContent).toBe('By Tournament');
+  });
+});
+
 describe('CardsPage filter trigger accessible name (Phase 94 gap closure, G-94-4)', () => {
   it('composes "Season <value>" as the By Season trigger\'s accessible name', async () => {
     const players: Player[] = [makePlayer({ id: 1, jerseyNumber: 7 })];

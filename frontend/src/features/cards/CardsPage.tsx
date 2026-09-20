@@ -7,17 +7,12 @@ import { PlayerTradingCard } from '@/features/player-detail/PlayerTradingCard';
 import { MultiSelectDropdown } from '@/components/ui/multi-select-dropdown';
 import { PageShell } from '@/components/layout/PageShell';
 import { queryKeys } from '@/lib/queryKeys';
+import { STATS_FILTER_OPTIONS } from '@/lib/statsFilterOptions';
 
 type Tab = 'all-time' | 'by-season' | 'by-tournament';
 
-const tabs: { id: Tab; label: string }[] = [
-  { id: 'all-time', label: 'All Time' },
-  { id: 'by-season', label: 'By Season' },
-  { id: 'by-tournament', label: 'By Tournament' },
-];
-
 export function CardsPage() {
-  const [tab, setTab] = useState<Tab>('all-time');
+  const [tab, setTab] = useState<Tab>('by-tournament');
   const [selectedSeasons, setSelectedSeasons] = useState<string[]>([]);
   const [selectedTournamentIds, setSelectedTournamentIds] = useState<string[]>([]);
 
@@ -92,7 +87,7 @@ export function CardsPage() {
       <div className="sticky top-16 z-10 bg-background border-b py-4 -mx-4 px-4 md:-mx-6 md:px-6 mb-6">
         <div className="flex flex-wrap items-center gap-2">
           <div className="flex gap-1">
-            {tabs.map(t => (
+            {STATS_FILTER_OPTIONS.map(t => (
               <button
                 key={t.id}
                 type="button"

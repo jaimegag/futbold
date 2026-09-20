@@ -200,7 +200,7 @@ reorders; nothing here is meaningful until those exist)
   (`LB 14, LCB 34, CB 50, RCB 66, RB 86`) rather than split at y=78 vs y=75 — a 3-unit gap on a
   92-unit pitch. So the order is derivable from pitch geometry rather than a matter of taste.
 **UI hint**: yes
-**Plans**: 3/4 plans executed
+**Plans**: 4/4 plans executed
 
 Plans:
 **Wave 1**
@@ -214,7 +214,7 @@ Plans:
 
 **Wave 3** *(blocked on Wave 2 completion)*
 
-- [ ] 99-04-PLAN.md — Real-browser verification of all five order-sensitive surfaces against futbold_demo
+- [x] 99-04-PLAN.md — Real-browser verification of all five order-sensitive surfaces against futbold_demo
 
 ---
 
@@ -229,7 +229,7 @@ Plans:
 | 96 — Position Vocabulary & Import Translation | 2/2 | Complete    | 2026-09-16 |
 | 97 — CSV Import — OUT-only Substitution | 2/2 | Complete    | 2026-09-17 |
 | 98 — Player Card & Mobile Polish | 3/3 | Complete    | 2026-09-19 |
-| 99 — Position Vocabulary Reorder | 3/4 | In Progress|  |
+| 99 — Position Vocabulary Reorder | 4/4 | In Progress|  |
 
 Phases 1–95 (v0.1–v5.0): all complete — see `.planning/milestones/` for per-milestone detail.
 

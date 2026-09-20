@@ -5,16 +5,16 @@ milestone_name: Positions, Import Fixes & Mobile Polish
 current_phase: 99
 current_phase_name: Position Vocabulary Reorder
 status: executing
-stopped_at: "Completed 99-03-PLAN.md (backend Set->List roster-badge parity fix + regression IT, mvn -B verify green with all seven Testcontainers ITs). Next: 99-04 (real-browser verification, needs local Postgres + manager login; scripts/seed-demo.sh must NOT run, D-99-10)."
-last_updated: "2026-09-20T00:43:32.306Z"
+stopped_at: "All 4 plans of Phase 99 have SUMMARYs (99-04 was executed inline by the orchestrator, not a gsd-executor, because real-browser verification needs Chrome tools the executor agent does not have). All five order-sensitive surfaces confirmed canonical in a real browser against futbold_demo; roster/player-view parity proven side by side on an 8-position player plus byte-identical API arrays; real futbold DB provably untouched and seed-demo.sh never run (16 codes, LCM=2/RCM=2 intact). ONE item deliberately surfaced for human sign-off: the narrow-width truncation backstop (99-04 coverage D5) — Chrome clamped the viewport at 606px so 390px/320px were measured by constraining the container. Phase checkbox is still [ ]; next is the tail gates (code review, regression, verifier). The backend is STILL bound to futbold_demo by a one-shot SPRING_DATASOURCE_URL override on pid 71760 and must be restarted without it to return to the real dev database. KEEP THIS VALUE ON ONE LINE: state.record-session overwrites only the first line and orphans any continuation."
+last_updated: "2026-09-20T01:05:00.000Z"
 last_activity: 2026-09-19
-last_activity_desc: Phase 99 Plan 03 (roster badge-order fix) complete
+last_activity_desc: Phase 99 Plan 04 (real-browser verification) complete — all 4 plans summarized
 state_head: 6d96bfa6fbc87f44c93f8e2036ffab972e429203
 progress:
   total_phases: 4
   completed_phases: 3
   total_plans: 11
-  completed_plans: 10
+  completed_plans: 11
   percent: 75
 ---
 

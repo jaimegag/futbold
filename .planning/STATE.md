@@ -5,16 +5,16 @@ milestone_name: Positions, Import Fixes & Mobile Polish
 current_phase: 99
 current_phase_name: Position Vocabulary Reorder
 status: executing
-stopped_at: "Completed 99-02-PLAN.md (derived columnRank + re-fixtured Test E). Next: 99-03 (backend Set->List roster-badge parity fix, needs Docker for mvn -B verify) and 99-04 (real-browser verification, needs local Postgres + manager login; scripts/seed-demo.sh must NOT run, D-99-10)."
-last_updated: "2026-09-20T00:32:25.110Z"
+stopped_at: "Completed 99-03-PLAN.md (backend Set->List roster-badge parity fix + regression IT, mvn -B verify green with all seven Testcontainers ITs). Next: 99-04 (real-browser verification, needs local Postgres + manager login; scripts/seed-demo.sh must NOT run, D-99-10)."
+last_updated: "2026-09-20T00:43:32.306Z"
 last_activity: 2026-09-19
-last_activity_desc: Phase 99 execution started
-state_head: 5f75e759cc932b64ecaf685e2793b8154f24fdba
+last_activity_desc: Phase 99 Plan 03 (roster badge-order fix) complete
+state_head: 6d96bfa6fbc87f44c93f8e2036ffab972e429203
 progress:
   total_phases: 4
   completed_phases: 3
   total_plans: 11
-  completed_plans: 9
+  completed_plans: 10
   percent: 75
 ---
 
@@ -32,10 +32,11 @@ See: .planning/PROJECT.md (updated 2026-09-15 at v5.1 milestone start)
 ## Current Position
 
 Phase: 99 (Position Vocabulary Reorder) — EXECUTING
-Plan: 3 of 4
-Status: 99-01 (tracer) and 99-02 (derived columnRank + re-fixtured Test E) complete. Next: 99-03
-(needs Docker for `mvn -B verify`) and 99-04 (needs local Postgres + manager login;
-`scripts/seed-demo.sh` must NOT run, D-99-10).
+Plan: 4 of 4
+Status: 99-01 (tracer), 99-02 (derived columnRank + re-fixtured Test E), and 99-03 (backend
+Set->List roster-badge parity fix + regression IT, `mvn -B verify` green with all seven
+Testcontainers ITs) complete. Next: 99-04 (real-browser verification, needs local Postgres +
+manager login; `scripts/seed-demo.sh` must NOT run, D-99-10).
 (`90194ae4`, ten locked decisions D-99-01..D-99-10), `99-UI-SPEC.md` (`c696a196`, with its
 `## UI Considerations` resolved in `f6aa9b3e`), `99-PATTERNS.md`, and **four `99-0N-PLAN.md` files**
 all exist and are committed, so the next command is `/gsd-execute-phase 99`. Both `/gsd-ui-phase 99`
@@ -263,8 +264,8 @@ promoted from PROJECT.md, and one Phase 80 residual. Same posture as v4.1 and v4
 
 ## Session Continuity
 
-Last session: 2026-09-20T00:32:25.074Z
-Stopped at: Completed 99-02-PLAN.md (derived columnRank + re-fixtured Test E). Next: 99-03 (backend Set->List roster-badge parity fix, needs Docker for mvn -B verify) and 99-04 (real-browser verification, needs local Postgres + manager login; scripts/seed-demo.sh must NOT run, D-99-10).
+Last session: 2026-09-20T00:43:32.271Z
+Stopped at: Completed 99-03-PLAN.md (backend Set->List roster-badge parity fix + regression IT, mvn -B verify green with all seven Testcontainers ITs). Next: 99-04 (real-browser verification, needs local Postgres + manager login; scripts/seed-demo.sh must NOT run, D-99-10).
 Resume file: None
 
 ## Operator Next Steps
@@ -423,6 +424,7 @@ Resume file: None
 | Phase 98 P03 | 40min | 2 tasks | 5 files |
 | Phase 99 P01 | ~15min | 2 tasks | 5 files |
 | Phase 99 P02 | ~15min | 2 tasks | 2 files |
+| Phase 99 P03 | ~15min | 2 tasks | 3 files |
 
 ## Decisions
 
@@ -531,6 +533,7 @@ Resume file: None
 - [Phase 99]: 99-01: Recorded D-96-07 supersession in 96-CONTEXT.md as an append-only pointer (D-99-09), leaving original decision text intact per project documentation-drift norm.
 - [Phase 99]: D-99-06 applied: columnRank() derives from POSITIONS.indexOf() instead of a hand-maintained COLUMN_RANK map, so the matrix and picker cannot disagree by construction — ROADMAP criterion 2; accepted cost is losing the Record<Position,number> compile-time exhaustiveness prompt PITCH still has
 - [Phase 99]: D-99-07 applied: Test E re-fixtured on the three codes that actually flip (CDM/LM, RM/LCM, ST/RW), proven RED against the pre-phase order via a transient revert-and-restore — the prior four fixtures ranked identically under both orders and proved nothing about the reorder
+- [Phase 99]: Task 2's TDD RED evidence captured manually (transient mutation + revert) rather than via gsd_run check tdd-red-evidence, since that verb's TAP/Node-test parser cannot classify Maven Surefire/Failsafe output — Tooling-format gap, not a shortcut; mirrors 99-02's precedent for a JS-side fail-first proof in the same phase
 
 ## Deferred Items — Acknowledged at Milestone Close
 

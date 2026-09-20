@@ -296,10 +296,14 @@ describe('PlayerTradingCard', () => {
         </QueryClientProvider>,
       );
 
-      // isLoading=false (we have data), isFetching=true (background refetch in progress)
-      // The frosted stats panel (GLS group's ancestor) should carry opacity-50
-      const glsGroup = screen.getByRole('group', { name: /GLS/i });
-      expect(glsGroup.closest('.opacity-50')).not.toBeNull();
+      // isLoading=false (we have data), isFetching=true (background refetch in progress).
+      // D-100-05: awaited because the card opens on by-tournament with an empty
+      // tournament list — the All-Time fallback effect must settle first before the
+      // pre-seeded 'all-time' cache entry (and its background refetch) is reachable.
+      await waitFor(() => {
+        const glsGroup = screen.getByRole('group', { name: /GLS/i });
+        expect(glsGroup.closest('.opacity-50')).not.toBeNull();
+      });
     });
 
     it('does NOT apply opacity-50 to photo or player name during background refetch', async () => {
@@ -376,7 +380,11 @@ describe('PlayerTradingCard', () => {
 
       renderWithResolvedStats();
 
-      const button = await screen.findByRole('button', { name: /share card/i });
+      // D-100-05: the card opens on by-tournament with an empty tournament list, so
+      // the export button starts disabled until the All-Time fallback effect settles
+      // and the pre-seeded 'all-time' cache entry becomes reachable.
+      const button = (await screen.findByRole('button', { name: /share card/i })) as HTMLButtonElement;
+      await waitFor(() => expect(button.disabled).toBe(false));
       fireEvent.click(button);
 
       await waitFor(() => expect(shareMock).toHaveBeenCalled());
@@ -407,7 +415,8 @@ describe('PlayerTradingCard', () => {
 
       renderWithResolvedStats();
 
-      const button = await screen.findByRole('button', { name: /save card/i });
+      const button = (await screen.findByRole('button', { name: /save card/i })) as HTMLButtonElement;
+      await waitFor(() => expect(button.disabled).toBe(false));
       fireEvent.click(button);
 
       await waitFor(() => expect(clickSpy).toHaveBeenCalled());
@@ -456,7 +465,7 @@ describe('PlayerTradingCard', () => {
       renderCard({ client });
 
       const button = (await screen.findByRole('button', { name: /save card|share card/i })) as HTMLButtonElement;
-      expect(button.disabled).toBe(false);
+      await waitFor(() => expect(button.disabled).toBe(false));
     });
 
     it('swallows a user-cancelled share (AbortError) silently — no inline error shown (D-07)', async () => {
@@ -471,7 +480,8 @@ describe('PlayerTradingCard', () => {
 
       renderWithResolvedStats();
 
-      const button = await screen.findByRole('button', { name: /share card/i });
+      const button = (await screen.findByRole('button', { name: /share card/i })) as HTMLButtonElement;
+      await waitFor(() => expect(button.disabled).toBe(false));
       fireEvent.click(button);
 
       await waitFor(() => expect(shareMock).toHaveBeenCalled());
@@ -490,7 +500,8 @@ describe('PlayerTradingCard', () => {
 
       renderWithResolvedStats();
 
-      const button = await screen.findByRole('button', { name: /share card/i });
+      const button = (await screen.findByRole('button', { name: /share card/i })) as HTMLButtonElement;
+      await waitFor(() => expect(button.disabled).toBe(false));
       fireEvent.click(button);
 
       const errorMsg = await screen.findByText(/couldn't export/i);
@@ -593,8 +604,12 @@ describe('PlayerTradingCard uncontrolled Select order and default (CARD-22)', ()
   });
 
   it('opens with By Tournament selected on the closed trigger and exactly one option selected — manager mode', async () => {
+    // A non-empty tournaments list — the D-100-05 All-Time fallback only fires on an
+    // empty list, and that behaviour has its own dedicated test below.
     mockStatsApi.getSeasons.mockResolvedValue([]);
-    mockPlayerViewApi.getManagerTournaments.mockResolvedValue([]);
+    mockPlayerViewApi.getManagerTournaments.mockResolvedValue([
+      { id: 1, name: 'Spring League', format: 'LEAGUE', season: '2025', startDate: null, endDate: null, gameDuration: 90, squadSize: null, isActive: false },
+    ]);
     mockPlayerViewApi.getManagerStats.mockResolvedValue(makeStats(0));
 
     renderCard();
@@ -610,8 +625,11 @@ describe('PlayerTradingCard uncontrolled Select order and default (CARD-22)', ()
   });
 
   it('renders the same option order and default under a token (non-manager) session', async () => {
+    // A non-empty tournaments list — see the comment on the manager-mode test above.
     mockPlayerViewApi.getSeasons.mockResolvedValue([]);
-    mockPlayerViewApi.getTournaments.mockResolvedValue([]);
+    mockPlayerViewApi.getTournaments.mockResolvedValue([
+      { id: 1, name: 'Spring League', format: 'LEAGUE', season: '2025', startDate: null, endDate: null, gameDuration: 90, squadSize: null, isActive: false },
+    ]);
     mockPlayerViewApi.getStats.mockResolvedValue(makeStats(0));
 
     const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });

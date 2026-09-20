@@ -8,6 +8,7 @@ import { MultiSelectDropdown } from '@/components/ui/multi-select-dropdown';
 import { PageShell } from '@/components/layout/PageShell';
 import { queryKeys } from '@/lib/queryKeys';
 import { STATS_FILTER_OPTIONS } from '@/lib/statsFilterOptions';
+import { defaultTournamentSelection } from '@/features/stats/StatsPage';
 
 type Tab = 'all-time' | 'by-season' | 'by-tournament';
 
@@ -26,7 +27,12 @@ export function CardsPage() {
     queryFn: statsApi.getSeasons,
   });
 
-  const { data: tournaments = [], isLoading: tournamentsLoading, isError: tournamentsError } = useQuery({
+  const {
+    data: tournaments = [],
+    isLoading: tournamentsLoading,
+    isError: tournamentsError,
+    isSuccess: tournamentsSuccess,
+  } = useQuery({
     queryKey: queryKeys.tournaments.all,
     queryFn: tournamentsApi.getAll,
   });
@@ -42,7 +48,7 @@ export function CardsPage() {
   const seededTournaments = useRef(false);
   useEffect(() => {
     if (!seededTournaments.current && tournaments.length > 0) {
-      setSelectedTournamentIds([String(tournaments[0].id)]);
+      setSelectedTournamentIds(defaultTournamentSelection(tournaments));
       seededTournaments.current = true;
     }
   }, [tournaments]);
@@ -54,6 +60,19 @@ export function CardsPage() {
       seededSeasons.current = true;
     }
   }, [sortedSeasons]);
+
+  // D-100-05: when the tournament list resolves successfully to empty (no tournaments
+  // at all), fall back to the All Time tab rather than sitting inert on an unselectable
+  // By Tournament with no options. Gated on isSuccess (not a loading flag or bare length
+  // check) so this never fires against a still-empty pre-fetch array and never masks the
+  // tournamentsError branch above. One-shot, like the seed effects above.
+  const seededEmptyTournamentFallback = useRef(false);
+  useEffect(() => {
+    if (!seededEmptyTournamentFallback.current && tournamentsSuccess && tournaments.length === 0) {
+      setTab('all-time');
+      seededEmptyTournamentFallback.current = true;
+    }
+  }, [tournamentsSuccess, tournaments]);
 
   const isEmptySelection =
     (tab === 'by-tournament' && selectedTournamentIds.length === 0) ||

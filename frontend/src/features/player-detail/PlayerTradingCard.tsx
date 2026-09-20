@@ -9,6 +9,7 @@ import { queryKeys } from '@/lib/queryKeys';
 import { slugify } from '@/lib/slugify';
 import { POSITIONS } from '@/types/player';
 import { STATS_FILTER_OPTIONS } from '@/lib/statsFilterOptions';
+import { defaultTournamentSelection } from '@/features/stats/StatsPage';
 import { Button } from '@/components/ui/button';
 import {
   Select,
@@ -153,7 +154,7 @@ export function PlayerTradingCard({
     enabled: !isControlled,
   });
 
-  const { data: tournaments = [] } = useQuery({
+  const { data: tournaments = [], isSuccess: tournamentsSuccess } = useQuery({
     queryKey: token
       ? queryKeys.players.viewTournaments(token)
       : queryKeys.players.viewTournamentsManager(playerId),
@@ -168,7 +169,7 @@ export function PlayerTradingCard({
   const seededTournaments = useRef(false);
   useEffect(() => {
     if (!isControlled && !seededTournaments.current && tournaments.length > 0) {
-      setSelectedTournamentIds([String(tournaments[0].id)]);
+      setSelectedTournamentIds(defaultTournamentSelection(tournaments));
       seededTournaments.current = true;
     }
   }, [isControlled, tournaments]);
@@ -181,6 +182,25 @@ export function PlayerTradingCard({
     }
   }, [isControlled, sortedSeasons]);
 
+  // D-100-05: when this player's played-in tournament list resolves successfully to
+  // empty, fall back to the All Time tab (uncontrolled mode only) rather than sitting
+  // inert on an unselectable By Tournament with no options. Gated on isSuccess so this
+  // never fires against a still-empty pre-fetch array. One-shot per player — reset in
+  // the WR-01 effect below so a second player with a non-empty list isn't stranded on
+  // a prior player's All-Time fallback tab.
+  const seededEmptyTournamentFallback = useRef(false);
+  useEffect(() => {
+    if (
+      !isControlled &&
+      !seededEmptyTournamentFallback.current &&
+      tournamentsSuccess &&
+      tournaments.length === 0
+    ) {
+      setTab('all-time');
+      seededEmptyTournamentFallback.current = true;
+    }
+  }, [isControlled, tournamentsSuccess, tournaments]);
+
   // WR-01: when the player/token context changes (card re-used without a full page
   // reload — e.g. the manager cardView toggle between two players), clear the one-time
   // seed guards so the filter defaults re-seed for the new player. Without this the
@@ -188,6 +208,7 @@ export function PlayerTradingCard({
   useEffect(() => {
     seededTournaments.current = false;
     seededSeasons.current = false;
+    seededEmptyTournamentFallback.current = false;
   }, [token, playerId]);
 
   // Controlled: use parent-provided arrays (may be empty — honours "no filter" / selection state)

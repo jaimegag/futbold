@@ -1,21 +1,16 @@
 ---
 gsd_state_version: "1.0"
-milestone: v5.1
-milestone_name: Positions, Import Fixes & Mobile Polish
-status: Awaiting next milestone
-stopped_at: "v5.1 SHIPPED and ARCHIVED 2026-09-19 (4 phases 96-99, 11 plans, 25 tasks, 8/8 requirements). There is NO active milestone and no active phase: .planning/phases/ is EMPTY and .planning/REQUIREMENTS.md is ABSENT BY DESIGN until /gsd-new-milestone runs - neither is a defect, and both are allow-listed in scripts/__tests__/doc-links.test.sh. The next command is /gsd-new-milestone, NOT a phase command. Next phase number is 100; next Flyway migration is V16 (v5.1 shipped no schema change, D-96-02). Archive: .planning/milestones/v5.1-ROADMAP.md, v5.1-REQUIREMENTS.md, v5.1-MILESTONE-AUDIT.md, and v5.1-phases/. Closeout was override_closeout: all four phases read verification.status STALE. That is a DIGEST ARTIFACT, not a regression, and it was DIAGNOSED rather than re-stamped - every phase's covered_files includes .planning/REQUIREMENTS.md (which every phase close edits) plus its own PLAN/SUMMARY paths (which the archive MOVES), so digest freshness cannot survive a close. Re-verification was offered to the operator and DECLINED ON EVIDENCE: v5.0's four archived phases were each re-verified at their own close, and every one of their non-REQUIREMENTS covered paths reads DEAD today. All four v5.1 VERIFICATION.md files read status: passed on disk. Do NOT re-run /gsd-verify-work on 96-99 to 'fix' this. Pre-close artifact audit was ALL CLEAR: 0 newly acknowledged, 2 carried forward (the gsd-core monitor todo and dormant SEED-001). Known non-blocking gaps from the milestone audit: phase 98 has no 98-UAT.md (both of its human checks were discharged in-session and recorded in 98-VERIFICATION.md) plus one stale inline comment. All four phases DO have a VALIDATION.md - second milestone running. Broken-windows ledger is CLEAR (open 0, waived 1, fixed 2). STATE progress was corrupted AGAIN by milestone complete (completed_phases 8 against total_phases 4) and hand-corrected to 4 - fifth occurrence of that defect; re-check it after any state.record-session call. KEEP THIS VALUE ON ONE LINE: state.record-session overwrites only the first line and orphans any continuation."
-last_updated: "2026-09-20T03:40:59.352Z"
-last_activity: 2026-09-19
-last_activity_desc: Milestone v5.1 completed and archived
-state_head: b5363e4c80b50a7dba9c69101e86ea41d40d2382
+milestone: v5.2
+milestone_name: Filter Defaults, Roster Ordering & Validation Backfill
+status: planning
+last_updated: "2026-09-20T05:10:42.930Z"
+last_activity: 2026-09-20
 progress:
-  total_phases: 4
-  completed_phases: 4
-  total_plans: 11
-  completed_plans: 11
-  percent: 100
-current_phase: 99
-current_phase_name: Position Vocabulary Reorder
+  total_phases: 0
+  completed_phases: 0
+  total_plans: 0
+  completed_plans: 0
+  percent: 0
 ---
 
 # Project State: Futbold
@@ -31,10 +26,10 @@ See: .planning/PROJECT.md (updated 2026-09-19 at the v5.1 milestone close)
 
 ## Current Position
 
-Phase: Milestone v5.1 complete
+Phase: Not started (defining requirements)
 Plan: —
-Status: Awaiting next milestone
-Last activity: 2026-09-19 — Milestone v5.1 completed and archived
+Status: Defining requirements
+Last activity: 2026-09-20 — Milestone v5.2 started
 
 ## Milestone History — v5.1 (closed 2026-09-19)
 

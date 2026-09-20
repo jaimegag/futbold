@@ -45,6 +45,29 @@ A web application for a soccer team manager/coach to organize their team — man
 
 A manager can run their entire team — roster to results — in one place, with stats flowing in automatically from SubTime CSV exports and available to players without extra work.
 
+## Current Milestone: v5.2 Filter Defaults, Roster Ordering & Validation Backfill
+
+**Goal:** Fix two filter/ordering defaults that read wrong, and close the validation-traceability
+ledger carried forward since v4.2.
+
+**Target features:**
+
+- `/cards` filter tabs reordered to **By Season / By Tournament / All Time** (All Time rightmost), opening on By Season instead of All Time
+- The trading card's own filter control — what token viewers and manager player-detail see — matched to that same order and default, in both auth modes
+- Deactivated players pinned below active players on `/roster` in **every** sort state, desktop table and mobile card stack
+- Retroactive Nyquist audit across the **10** phases lacking `VALIDATION.md`, filling real coverage gaps and recording the rest
+- The resolved `SEED-002` archived, with CLAUDE.md's seeds row amended to distinguish dormant from resolved
+
+**Key context:** The Nyquist gap set is **10 phases — 79, 81, 82, 83, 84, 85, 87, 92, 94, 95** — not
+the six STATE.md recorded; that note omitted 83 and missed that v5.0 shipped 1/4 while claiming the
+habit had held for two milestones running. The audit is **measurement-first by operator call**:
+find real coverage holes, fill only those, bounded by CLAUDE.md's calibration rules (one
+gap-closure round, remainder as named residuals). The two card filter controls are **duplicated
+implementations, not a shared component**, so each is changed and verified separately — CARD-22
+touches the token-viewer path. No schema change expected — **V16 stays free**. `SEED-001` stays
+dormant; the gsd-core monitor todo and `failsafe-binding.test.sh` are explicitly out of scope. No
+research pass.
+
 ## Last Milestone: v5.1 Positions, Import Fixes & Mobile Polish — ✅ SHIPPED 2026-09-19
 
 **Goal (delivered):** Fit the position vocabulary and CSV import to the team's 9v9 reality, and
@@ -464,16 +487,21 @@ integration seams, 4/4 E2E flows, 0 blockers.
 
 ### Active
 
-**No active milestone.** v5.1 shipped 2026-09-19; the next milestone is not yet scoped.
-`.planning/REQUIREMENTS.md` is absent by design until `/gsd-new-milestone` recreates it.
+**Milestone v5.2 — Filter Defaults, Roster Ordering & Validation Backfill** (started 2026-09-20).
 Phase numbering continues from **99** (next phase is **100**); next Flyway migration is **V16** —
-v5.1 deliberately shipped no schema change (D-96-02).
+no schema change expected this milestone.
+
+- [ ] **CARD-21**: `/cards` filter tabs read By Season / By Tournament / All Time (All Time rightmost), and the page opens on By Season
+- [ ] **CARD-22**: The trading card's own filter control matches that order and default, in both token and manager-session modes
+- [ ] **ROST-11**: Deactivated players sort below active players on `/roster` in every sort state, desktop table and mobile card stack
+- [ ] **TEST-22**: Retroactive Nyquist audit across the 10 phases lacking `VALIDATION.md`; real coverage gaps filled, the rest recorded
+- [ ] **DOC-17**: Resolved `SEED-002` archived; CLAUDE.md's seeds row distinguishes dormant from resolved
 
 **Carried forward, not yet scoped:**
 
 - **`SEED-001` — GCP identity history scrub** (dormant). Excluded at v4.3, v4.4, v5.0 and v5.1 scoping. Fires only if the repo leaves private.
 - **REVIEW.md frontmatter goes stale after `--fix`.** A gsd-core behaviour, not a repo defect — monitor, not yet filed.
-- **Nyquist traceability** — several pre-v4.4 phases have real automated coverage but no `VALIDATION.md`. The missing artifact is traceability, not protection. Revisit only if a Nyquist audit demands it.
+- ~~**Nyquist traceability** — several pre-v4.4 phases have real automated coverage but no `VALIDATION.md`. Revisit only if a Nyquist audit demands it.~~ — **promoted into v5.2 scope** 2026-09-20 as TEST-22. The gap set was re-derived from disk at scoping and is **10** phases (79, 81, 82, 83, 84, 85, 87, 92, 94, 95), not the six this bullet and STATE.md recorded: 83 was omitted, and v5.0 shipped 1/4 while the note claimed the habit had held for two milestones running.
 - **Documentation drift from Phase 87's CR-01** — `87-01-PLAN.md` still describes the superseded pre-CR-01 badge mechanism. Recorded rather than silently rewritten: a shipped plan is a historical record.
 - **gsd-core defect 2** (`milestone_name` read-path mis-binding) — still open on 1.13.0, fifth consecutive version, deliberately **not filed upstream** (operator decision 2026-08-22). Standing monitor only.
 
@@ -955,3 +983,5 @@ This document evolves at phase transitions and milestone boundaries.
 
 *2026-09-14 after v5.0 milestone. Shipped and archived v5.0 Player-Facing Views, Stats Defaults & Matches Rework (Phases 92–95, 16 plans, 9/9 requirements; milestone audit **passed** — 9/9 requirements, 4/4 phases, 9/9 integration seams, 4/4 E2E flows, 0 blockers). Closeout was verified_closeout: 0 newly acknowledged, 3 carried forward from a prior close. The first milestone to put a manager-built surface in front of token users. Two Phase 94 review residuals (IN-01, IN-03) were closed at the close rather than carried, and the integration audit surfaced one genuine cross-phase side effect no phase verification could see — Phase 93's endpoint reversal silently changing `PlayerTradingCard`'s filter options — filed for a product decision rather than drive-by-fixed. Phases 92–94 each needed a fingerprint re-verification at close; all three traced to later in-milestone phases touching shared files.*
 *2026-09-15: started milestone v5.1 Positions, Import Fixes & Mobile Polish. Two carried-forward items pulled in — the `PlayerTradingCard` filter divergence (operator call: converge both auth modes on played-in tournaments) and the stats-visualization ask, narrowed by the operator to phone-width pitch-diagram readability — plus new operator-reported items: `LCM`/`RCM` advanced-midfield codes with a SubTime `LF`/`RF` import translation, OUT-without-IN substitution import, and roster Actions header alignment. No research pass. SEED-001 stays dormant. Phase numbering continues from 95.*
+
+*2026-09-20: started milestone v5.2 Filter Defaults, Roster Ordering & Validation Backfill. Three tracks — two operator-reported UI default fixes (`/cards` tab order plus a By Season default; deactivated players pinned to the bottom of `/roster` in every sort state) and the Nyquist traceability backfill, reopened after being carried as "revisit only if an audit demands it" since v4.2. Scoped **measurement-first** by operator call: audit the gap set, fill only real coverage holes, record the rest. That set was re-derived from disk at **10** phases, not the six STATE.md recorded — the note omitted 83 and missed v5.0 shipping 1/4 while claiming two milestones running. Both card surfaces change because the three-way filter control is duplicated between `CardsPage.tsx` and `PlayerTradingCard.tsx` rather than shared, so CARD-22 reaches the token-viewer path. SEED-001 stays dormant; the gsd-core monitor todo and `failsafe-binding.test.sh` explicitly out of scope. No research pass. Phase numbering continues from 99.*

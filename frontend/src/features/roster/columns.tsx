@@ -1,4 +1,4 @@
-import { type ColumnDef } from '@tanstack/react-table';
+import { type ColumnDef, type Row } from '@tanstack/react-table';
 import { Link } from 'react-router-dom';
 import { PlayerAvatar } from './PlayerAvatar';
 import { PositionBadge } from './PositionBadge';
@@ -20,6 +20,14 @@ export function buildColumns(
   actualRoleByPlayerId: Map<number, string[]> = new Map()
 ): ColumnDef<Player>[] {
   const cols: ColumnDef<Player>[] = [
+    {
+      // ROST-11 / D-100-08: carries the active-first grouping comparator only. Hidden via
+      // columnVisibility in PlayerTable.tsx — never rendered as a header or a body cell.
+      accessorKey: 'active',
+      header: '',
+      enableHiding: true,
+      sortingFn: (a: Row<Player>, b: Row<Player>) => Number(a.original.active) - Number(b.original.active),
+    },
     {
       id: 'photo',
       header: '',

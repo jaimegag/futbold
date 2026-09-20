@@ -3,6 +3,7 @@ import {
   getCoreRowModel,
   getSortedRowModel,
   type SortingState,
+  type OnChangeFn,
 } from '@tanstack/react-table';
 import { Link } from 'react-router-dom';
 import { BrandTable } from '@/components/ui/brand-table';
@@ -25,20 +26,39 @@ interface PlayerTableProps {
   onGetLink: (player: Player) => void;
 }
 
+// ROST-11 / D-100-08: pinned leading sort key that groups deactivated players below active
+// ones under every user-chosen sort. `desc: true` is what puts active players first — the
+// `active` column's sortingFn (columns.tsx) ranks `false` below `true` ascending, and
+// TanStack inverts the comparator for descending.
+const ACTIVE_GROUP_SORT: SortingState[number] = { id: 'active', desc: true };
+
 export function PlayerTable({ players, canWrite, actualRoleByPlayerId, onEdit, onDeactivate, onReactivate, onDelete, onGetLink }: PlayerTableProps) {
+  // `sorting` represents the USER's sort alone — the pinned grouping key is composed in
+  // separately below and never stored here.
   const [sorting, setSorting] = useState<SortingState>([
     { id: 'jerseyNumber', desc: false }, // default sort: jersey number ascending
   ]);
 
   const columns = buildColumns({ onEdit, onDeactivate, onReactivate, onDelete, onGetLink }, canWrite, actualRoleByPlayerId);
 
+  const composedSorting: SortingState = [ACTIVE_GROUP_SORT, ...sorting];
+
+  // TanStack hands this either a new SortingState or an updater function. When it's an
+  // updater, invoke it against the COMPOSED array (the state TanStack believes is current),
+  // then strip the pinned key out of the result before persisting to `sorting`.
+  const handleSortingChange: OnChangeFn<SortingState> = (updater) => {
+    const next = typeof updater === 'function' ? updater(composedSorting) : updater;
+    setSorting(next.filter((entry) => entry.id !== ACTIVE_GROUP_SORT.id));
+  };
+
   const table = useReactTable({
     data: players,
     columns,
-    state: { sorting },
-    onSortingChange: setSorting,
+    state: { sorting: composedSorting },
+    onSortingChange: handleSortingChange,
     getCoreRowModel: getCoreRowModel(),
     getSortedRowModel: getSortedRowModel(),
+    initialState: { columnVisibility: { active: false } },
   });
 
   const isEmpty = table.getRowModel().rows.length === 0;
@@ -53,7 +73,7 @@ export function PlayerTable({ players, canWrite, actualRoleByPlayerId, onEdit, o
       */}
       <BrandTable
         table={table}
-        columnCount={columns.length}
+        columnCount={table.getVisibleLeafColumns().length}
         emptyMessage="No players yet. Add your first player."
         rowClassName={(row) =>
           !row.original.active

@@ -258,4 +258,50 @@ describe('PlayerTable', () => {
       expect(within(table).queryByText('—')).toBeNull();
     });
   });
+
+  describe('ROST-11 — deactivated players sort below active players', () => {
+    // D-100-12: two deactivated players bracket the sort range — Dorian Wells (#6, low)
+    // discriminates under ascending sorts, Zane Myers (#50, high) discriminates under
+    // descending sorts, so every sort direction has an inactive row the pre-phase
+    // behaviour placed at position 1 or 2. This is the INPUT array order, referenced by
+    // the stability assertions later in this describe block — do not reorder it.
+    const rost11Players: Player[] = [
+      makePlayer({ id: 1, name: 'Alex Ruiz', jerseyNumber: 11, active: true }),
+      makePlayer({ id: 2, name: 'Dorian Wells', jerseyNumber: 6, active: false }),
+      makePlayer({ id: 3, name: 'Dana Kim', jerseyNumber: 2, active: true }),
+      makePlayer({ id: 4, name: 'Mia Lopez', jerseyNumber: 9, active: true }),
+      makePlayer({ id: 5, name: 'Zane Myers', jerseyNumber: 50, active: false }),
+    ];
+
+    // Reads row order positionally off the DOM rather than looking rows up by name (which
+    // cannot observe order). The Name column's Link is the only <a> in either renderer, one
+    // per row, in document order.
+    function namesInOrder(container: HTMLElement): string[] {
+      return within(container)
+        .getAllByRole('link')
+        .map((el) => el.textContent?.trim() ?? '');
+    }
+
+    it('groups deactivated players below active players under the default jersey-ascending sort, in both renderers', () => {
+      renderTable({ players: rost11Players });
+
+      const table = screen.getByRole('table');
+      expect(namesInOrder(table)).toEqual([
+        'Dana Kim',
+        'Mia Lopez',
+        'Alex Ruiz',
+        'Dorian Wells',
+        'Zane Myers',
+      ]);
+
+      const cards = screen.getByTestId('roster-cards');
+      expect(namesInOrder(cards)).toEqual([
+        'Dana Kim',
+        'Mia Lopez',
+        'Alex Ruiz',
+        'Dorian Wells',
+        'Zane Myers',
+      ]);
+    });
+  });
 });

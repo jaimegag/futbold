@@ -131,27 +131,35 @@ describe('PositionBreakdownTable', () => {
       return cells;
     };
 
-    // Behaviour 1: largest minutes at the most-forward position (ST), smallest at the
-    // most-defensive (GK) — the fixture deliberately inverts the static order, so this test goes
-    // red against the retired minutes-descending derivation rather than passing coincidentally.
-    expect(headerCellsFor([makeBreakdown(1, 'Inverted', { ST: 90, CB: 5, GK: 1 })])).toEqual([
-      'Player', 'GK', 'CB', 'ST',
+    // Behaviour 1 (D-99-07 flip pair): CDM must render before LM under the canonical order
+    // (old order: LM 6, CDM 7 — CDM ranked LATER; canonical order: CDM ranks BEFORE LM). The
+    // fixture gives the LATER-ranked code (LM) the LARGER minutes value, so a regression to any
+    // minutes-derived ordering would put LM first and this test would go red rather than passing
+    // coincidentally.
+    expect(headerCellsFor([makeBreakdown(1, 'Inverted', { LM: 90, CDM: 5, GK: 1 })])).toEqual([
+      'Player', 'GK', 'CDM', 'LM',
     ]);
 
-    // Behaviour 2: LB before RM regardless of which carries more minutes.
-    expect(headerCellsFor([makeBreakdown(2, 'MidHeavy', { RM: 80, LB: 10 })])).toEqual([
-      'Player', 'LB', 'RM',
+    // Behaviour 2 (D-99-07 flip pair): RM must render before LCM under the canonical order (old
+    // order: LCM 9 … RM 12 — RM ranked LATER; canonical order: RM ranks BEFORE LCM). LCM (the
+    // later-ranked code) carries the larger minutes value, preserving the same discriminating
+    // property as Behaviour 1.
+    expect(headerCellsFor([makeBreakdown(2, 'MidHeavy', { LCM: 80, RM: 10 })])).toEqual([
+      'Player', 'RM', 'LCM',
     ]);
 
-    // Behaviour 3: an unmapped code still renders, and renders after every vocabulary column.
+    // Behaviour 3: an unmapped code still renders, and renders after every vocabulary column
+    // (T-90-21) — even when it carries MORE minutes than every mapped code, proving the fallback
+    // rank (99) wins regardless of minutes magnitude, not merely because it happens to trail.
     expect(
-      headerCellsFor([makeBreakdown(3, 'Mixed', { UNMAPPED_CODE: 5, ST: 80, GK: 10 })]),
-    ).toEqual(['Player', 'GK', 'ST', 'UNMAPPED_CODE']);
+      headerCellsFor([makeBreakdown(3, 'Mixed', { UNMAPPED_CODE: 95, RW: 80, GK: 10 })]),
+    ).toEqual(['Player', 'GK', 'RW', 'UNMAPPED_CODE']);
 
-    // Behaviour 4: exactly the positions present render — three of sixteen codes, not the
-    // absent thirteen.
-    expect(headerCellsFor([makeBreakdown(4, 'ThreePos', { LB: 30, CM: 30, ST: 30 })])).toEqual([
-      'Player', 'LB', 'CM', 'ST',
+    // Behaviour 4 (D-99-07 flip pair): ST must render after RW under the canonical order (old
+    // order: ST 14, RW 15 — ST ranked EARLIER; canonical order: ST ranks AFTER RW). ST (the
+    // later-ranked code under the canonical order) carries the larger minutes value.
+    expect(headerCellsFor([makeBreakdown(4, 'ThreePos', { ST: 90, RW: 10, GK: 1 })])).toEqual([
+      'Player', 'GK', 'RW', 'ST',
     ]);
   });
 

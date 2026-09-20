@@ -1,5 +1,50 @@
 # Milestones
 
+## v5.1 Positions, Import Fixes & Mobile Polish (Shipped: 2026-09-19)
+
+**Phases completed:** 4 phases (96–99), 11 plans, 25 tasks
+
+**Goal:** Fit the position vocabulary and CSV import to the team's 9v9 reality, and clear a handful
+of player- and manager-facing rough edges.
+
+**Stats:** 115 commits over 4 days (2026-09-16 → 2026-09-19), 34 non-planning files changed,
++1,335 / −208. Git range `dbf1bb36..b5363e4c`.
+
+**Requirements:** 8/8 satisfied — POS-07, POS-08, IMPT-13, IMPT-14, CARD-20, STAT-17, ROST-10,
+TEST-21. Milestone audit **tech_debt with 0 blockers** — 8/8 requirements satisfied, 4/4 phases
+passed, 8/8 integration paths wired, 4/4 E2E flows.
+
+**Closeout:** `override_closeout`. Known verification overrides: 0 newly acknowledged, 2 carried
+forward from prior closes (see STATE.md Deferred Items). All four phases read
+`verification: stale` at close. That was **diagnosed, not re-stamped**: every phase's
+`covered_files` includes `.planning/REQUIREMENTS.md`, which every phase close edits, so closing any
+phase invalidates every earlier phase's digest — and Phase 99's own close invalidated its own. All
+four `VERIFICATION.md` files read `status: passed` on disk. Re-verification was considered and
+**declined on evidence**: the archive step moves each phase's own PLAN/SUMMARY out from under its
+digest and `git rm`s `REQUIREMENTS.md`, so freshness provably cannot survive the close. Checked
+against v5.0's archived phases — all four were re-verified at their own close, and today every one
+of their non-`REQUIREMENTS` covered paths reads DEAD.
+
+**Known gaps (non-blocking, from the milestone audit):** Phase 98 carries a stale inline comment;
+Phase 98 has no `98-UAT.md` (both of its human checks were discharged in-session and recorded in
+`98-VERIFICATION.md` and STATE.md); and the verification-freshness state described above. The
+broken-windows ledger is clear — open 0, waived 1, fixed 2.
+
+**Key accomplishments:**
+
+- 16-code position vocabulary (LCM/RCM advanced midfielders added, flanking CAM on the pitch, matrix, and picker) plus a two-entry `POSITION_CODE_TRANSLATION` map that turns SubTime CSV `LF`/`RF` rows into `LCM`/`RCM` at the preview-DTO build, TDD-proven with a new `CsvImportServiceTest`.
+- Committed two anonymized SubTime CSV fixtures — a new 9v9 fixture proving the LF/RF-to-LCM/RCM translation end-to-end against real-shaped data, and a refresh of the aging `test-game.csv` onto the current-format 7v7 export — closing a real PII exposure (real children's first names in a committed fixture) and a zero-coverage gap on the SubTime format actually emitted today.
+- Parser fork accepts a `Sub: X OUT` line with no incoming player as a null-playerIn substitution event, rendered in the match timeline as a downward-arrow "Player off" row, with both grammar boundaries (neither-marker, IN-only) pinned by tests.
+- Deleted the client-side "player on required" rule from the substitution validator so it matches the backend's player-off-only contract, and gave the On: select a "None" placeholder so an empty incoming-player choice reads as deliberate.
+- Both auth modes now resolve the trading card's By Tournament filter through the identical player-scoped `findByPlayerSquadMembership` query — a new session-gated `GET /api/players/{playerId}/view/tournaments` mirrors the existing token route with zero new service or repository code.
+- Pitch dots on the Stats page now scale in `cqw` units below a 640px viewport (byte-unchanged above it), and the roster table's Actions header is right-aligned to sit exactly over its row buttons — both fixed via TDD with mechanism-only tests, both visual claims deferred to an end-of-phase real-browser check.
+- Permuted the 16-code position vocabulary to the D-99-01 pitch order across both stacks and both drift guards in one mirrored edit, and recorded the D-96-07 supersession in writing.
+- `columnRank()` now derives from `POSITIONS.indexOf()` instead of a hand-maintained `COLUMN_RANK` map, and Test E is rebuilt on the three D-99-07 flip pairs with an observed fail-first RED proof against the pre-phase order.
+- `PlayerResponse.positions` is now a sorted `List<String>` (enum-ordinal order) instead of a `Set<String>` in HashSet iteration order, pinned by an IT assertion that discriminates sort-before-map from sort-after-map.
+- All five order-sensitive surfaces confirmed canonical in Chrome against futbold_demo, with roster/player-view parity proven side by side on an 8-position player and the real dev database provably untouched
+
+---
+
 ## v5.0 Player-Facing Views, Stats Defaults & Matches Rework (Shipped: 2026-09-14)
 
 **Phases completed:** 4 phases, 16 plans, 41 tasks

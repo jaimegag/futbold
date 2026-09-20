@@ -2,151 +2,57 @@
 gsd_state_version: "1.0"
 milestone: v5.1
 milestone_name: Positions, Import Fixes & Mobile Polish
-current_phase: 99
-current_phase_name: Position Vocabulary Reorder
-status: completed
-stopped_at: "Phase 99 COMPLETE and closed. UAT 1/1 passed (the narrow-viewport truncation backstop, discharged with DevTools device emulation at 390px on Silas Orwin #6). 99-VERIFICATION.md canonicalized human_needed -> passed; 99-VALIDATION.md nyquist_compliant true (0 MISSING/0 PARTIAL, so the nyquist auditor was correctly SKIPPED per validate-phase step 3, not omitted); 99-SECURITY.md threats_open 0 (12/12 closed, ASVS L1 short-circuit); 99-UI-REVIEW.md 23/24 with 0 blocking findings. ROADMAP [x] and POS-08 Complete were verified BY HAND, not trusted from phase.complete's own report. Phase-99 todo moved to completed/. The backend is RESTORED to the real futbold dev DB (pid 84611, zero SPRING_DATASOURCE_URL) — the futbold_demo binding is gone, do not re-apply it, and never run scripts/seed-demo.sh (D-99-10 truncates to 14 codes and destroys the LCM/RCM rows). Phase 99 was the LAST phase of v5.1 (is_last_phase true, next_phase null): the next command is /gsd-complete-milestone, NOT a phase command — there is no Phase 100 directory, CONTEXT.md or UI-SPEC.md. /gsd-audit-milestone HAS ALREADY RUN — do NOT re-run it (2026-09-20, commit c9c51a46, report at .planning/v5.1-MILESTONE-AUDIT.md). Verdict tech_debt: 8/8 requirements satisfied, 4/4 phases passed, 8/8 integration paths wired, 4/4 E2E flows, ZERO blockers — nothing blocks completing the milestone. Its findings have since been ACTIONED (2026-09-19, commits 199dcca7 / 6014e10e / 6084b002 / and the audit-correction commit): the PII traceability gap is recorded at .planning/todos/completed/2026-09-16-anonymize-csv-cleanup-dirty-fixture-pii.md; phase 97 now has 97-VALIDATION.md (nyquist_compliant true) and 97-SECURITY.md (threats_open 0); WINDOWS id 3 (squad-removal cache) was genuinely FIXED in useMatchMutations.ts with a new pinning test, full frontend gate 457/457 + lint + build green; WINDOWS id 1 was WAIVED by operator decision because it has no live target (its grep exists in no script/workflow/guard, and the D-08 check it guarded was deleted in D-89-19). The broken-windows ledger is now CLEAR: open_count 0, waived_count 1, fixed_count 2. Three non-blocking items remain, all recorded in the audit: phase 98's stale inline comment, phase 98's missing UAT file, and verification freshness. IMPORTANT — ALL FOUR phases (96/97/98/99) now report verification.status STALE. This is a digest artifact, NOT a regression: every phase's covered_files includes .planning/REQUIREMENTS.md, which every phase close edits, so closing any phase invalidates every earlier phase's covered_digest and phase 99's close invalidated its own. Phase 97 proves it — its three source files last changed 2026-09-17, its verification ran 2026-09-18. Fix ONLY by regenerating the artifact (/gsd-verify-work per phase), NEVER by hand-editing a digest or status field; or accept it as a known state at close. Two things to fix at close: ROADMAP line 40 still reads 'Phases 96-98' for v5.1 and should read 96-99, and phase.complete wrote completed_phases: 8 against total_phases: 4 (hand-corrected to 4 here — re-check it after any state.record-session call). KEEP THIS VALUE ON ONE LINE: state.record-session overwrites only the first line and orphans any continuation."
-last_updated: "2026-09-20T02:16:48.454Z"
+status: Awaiting next milestone
+stopped_at: "v5.1 SHIPPED and ARCHIVED 2026-09-19 (4 phases 96-99, 11 plans, 25 tasks, 8/8 requirements). There is NO active milestone and no active phase: .planning/phases/ is EMPTY and .planning/REQUIREMENTS.md is ABSENT BY DESIGN until /gsd-new-milestone runs - neither is a defect, and both are allow-listed in scripts/__tests__/doc-links.test.sh. The next command is /gsd-new-milestone, NOT a phase command. Next phase number is 100; next Flyway migration is V16 (v5.1 shipped no schema change, D-96-02). Archive: .planning/milestones/v5.1-ROADMAP.md, v5.1-REQUIREMENTS.md, v5.1-MILESTONE-AUDIT.md, and v5.1-phases/. Closeout was override_closeout: all four phases read verification.status STALE. That is a DIGEST ARTIFACT, not a regression, and it was DIAGNOSED rather than re-stamped - every phase's covered_files includes .planning/REQUIREMENTS.md (which every phase close edits) plus its own PLAN/SUMMARY paths (which the archive MOVES), so digest freshness cannot survive a close. Re-verification was offered to the operator and DECLINED ON EVIDENCE: v5.0's four archived phases were each re-verified at their own close, and every one of their non-REQUIREMENTS covered paths reads DEAD today. All four v5.1 VERIFICATION.md files read status: passed on disk. Do NOT re-run /gsd-verify-work on 96-99 to 'fix' this. Pre-close artifact audit was ALL CLEAR: 0 newly acknowledged, 2 carried forward (the gsd-core monitor todo and dormant SEED-001). Known non-blocking gaps from the milestone audit: phase 98 has no 98-UAT.md (both of its human checks were discharged in-session and recorded in 98-VERIFICATION.md) plus one stale inline comment. All four phases DO have a VALIDATION.md - second milestone running. Broken-windows ledger is CLEAR (open 0, waived 1, fixed 2). STATE progress was corrupted AGAIN by milestone complete (completed_phases 8 against total_phases 4) and hand-corrected to 4 - fifth occurrence of that defect; re-check it after any state.record-session call. KEEP THIS VALUE ON ONE LINE: state.record-session overwrites only the first line and orphans any continuation."
+last_updated: "2026-09-20T03:40:59.352Z"
 last_activity: 2026-09-19
-last_activity_desc: Phase 99 complete + v5.1 milestone audit run (tech_debt, 0 blockers) — ready for /gsd-complete-milestone
-state_head: ce336770fb9b82d578225bf4d6faf4848aca544c
+last_activity_desc: Milestone v5.1 completed and archived
+state_head: b5363e4c80b50a7dba9c69101e86ea41d40d2382
 progress:
   total_phases: 4
   completed_phases: 4
   total_plans: 11
   completed_plans: 11
   percent: 100
+current_phase: 99
+current_phase_name: Position Vocabulary Reorder
 ---
 
 # Project State: Futbold
 
 ## Project Reference
 
-See: .planning/PROJECT.md (updated 2026-09-15 at v5.1 milestone start)
+See: .planning/PROJECT.md (updated 2026-09-19 at the v5.1 milestone close)
 
 **Core value:** A manager can run their entire team — roster to results — in one place, with stats flowing in automatically from SubTime CSV exports and available to players without extra work.
-**Current focus:** v5.1 complete (Phases 96–99) — ready for `/gsd-complete-milestone`
+**Current focus:** No active milestone — v5.1 shipped and archived 2026-09-19. Next step is `/gsd-new-milestone`; `.planning/REQUIREMENTS.md` is absent by design until it runs.
 
 ---
 
 ## Current Position
 
-Phase: 99 — **COMPLETE and closed** (2026-09-19)
-Plan: 4 of 4 complete
-Status: v5.1 fully executed — all four phases (96–99) complete. **The next command is
-`/gsd-complete-milestone`**, NOT a phase command: `phase.complete` returned `is_last_phase: true`
-and `next_phase: null`, and there is no Phase 100 directory, `100-CONTEXT.md` or `100-UI-SPEC.md`
-(checked with `find`, per the zsh multi-pattern-glob lesson).
-`/gsd-execute-phase 99` is **DONE — do not re-run it**, nor `/gsd-ui-phase 99` or
-`/gsd-plan-phase 99`.
+Phase: Milestone v5.1 complete
+Plan: —
+Status: Awaiting next milestone
+Last activity: 2026-09-19 — Milestone v5.1 completed and archived
 
-- **99-01** tracer: canonical order into both vocabulary sources + both drift guards, D-96-07
-  supersession recorded. **99-02**: `columnRank()` derived from `POSITIONS`, `COLUMN_RANK` map
-  deleted, Test E re-fixtured on the three flip pairs. **99-03**: `PlayerResponse.positions`
-  `Set`→ordered `List`, sorted before mapping, order-sensitive IT (`mvn -B verify` green, all
-  seven Testcontainers ITs). **99-04**: real-browser verification, no source changes.
-- **Gates:** backend 76/76; frontend lint + 456/456 + build; regression gate green; three
-  `execute:wave:post` gates `block: false`; code review `99-REVIEW.md` **clean 0/0/0** (`c81db1ac`);
-  verifier `99-VERIFICATION.md` now **`status: passed`, 4/4 ROADMAP criteria verified** (canonicalized
-  from `human_needed` once UAT discharged the one held-out item).
-- **UAT 1/1 PASSED.** The narrow-viewport truncation backstop was discharged with DevTools device
-  emulation at 390px on `/roster`, player **Silas Orwin (#6)** (8 preferred positions spanning all
-  three flipped regions): badges wrap onto multiple lines, none clipped mid-text. That was the sole
-  item holding the phase at `human_needed`.
-- **Closure verified BY HAND, not trusted from tooling** — ROADMAP `[x]` at line 73
-  ("completed 2026-09-19"), Progress table row `4/4 | Complete | 2026-09-19`, and POS-08 `Complete`
-  were each re-grepped after `phase.complete`, which CLAUDE.md documents as claiming success whether
-  or not it wrote anything.
-- **Post-UAT hooks all green:** `99-VALIDATION.md` `nyquist_compliant: true` (0 MISSING / 0 PARTIAL,
-  so the nyquist auditor was correctly SKIPPED per validate-phase §3 — skipped over an empty gap set,
-  not omitted); `99-SECURITY.md` `threats_open: 0` (12/12 closed — 9 mitigate re-verified at HEAD
-  rather than cited from the executor, 2 accepted risks logged, ASVS L1 short-circuit);
-  `99-UI-REVIEW.md` **23/24, 0 blocking findings**. Re-ran at HEAD `84cd09a8`: backend 76/76,
-  frontend lint + 456/456 + build.
-- **Backend RESTORED to the real `futbold` dev DB.** Now pid 84611 — Flyway logged
-  `jdbc:postgresql://localhost:5432/futbold` and its env carries **zero** `SPRING_DATASOURCE_URL`
-  entries. The `futbold_demo`-bound pid 71760 is gone. Do not re-apply that override, and never run
-  `scripts/seed-demo.sh` — D-99-10: it truncates to 14 codes and would destroy the hand-seeded
-  `LCM`/`RCM` rows (verified still present: 4 rows across 16 distinct codes).
-- **Phase-99 todo CLOSED** (`2026-09-16-position-vocabulary-canonical-order-reorder.md` → 
-  `todos/completed/`). One todo remains pending by design:
-  `2026-08-03-gsd-core-audit-open-count-cap-and-milestone-name.md` (`resolves_phase: null`,
-  deliberately unmapped, monitor-only).
-- **Two things to fix at milestone close:** ROADMAP line 40 still reads `Phases 96–98` for v5.1 and
-  should read `96–99`; and `phase.complete` wrote `completed_phases: 8` against `total_phases: 4`,
-  hand-corrected back to `4` here — the same corruption logged below, now on its fourth occurrence.
+## Milestone History — v5.1 (closed 2026-09-19)
 
-(The frontmatter `status:` field is written unconditionally by `phase.complete` at every close and
-is not a routing signal — CLAUDE.md documents this, and it has misfired three times here.)
+Full record: `.planning/milestones/v5.1-ROADMAP.md`, `v5.1-REQUIREMENTS.md`,
+`v5.1-MILESTONE-AUDIT.md`, and the per-phase directories under `v5.1-phases/`. MILESTONES.md
+carries the shipped summary, stats, known gaps and the closeout note.
 
-**Planning passed every gate with zero iterations of the revision loop.** `gsd-plan-checker`
-returned `## VERIFICATION PASSED` — no blockers, warnings, or advisories. Decision coverage
-**10/10** (D-99-01..D-99-10), post-planning gap analysis **11/11**, POS-08 declared and delivered in
-all four plans. Both deterministic probes read clean: `verify-command-paths` 21 commands / 0
-non-`none` severities, and `verify-failure-directions` 21/21 commands carrying a `<fails_when>`
-statement (0 missing). The spec-less probe fallback applied (no plain `99-SPEC.md`): all three
-`unresolved` edge-probe rows are surfaced as flagged assumptions in 99-01 rather than dropped, and
-the UI-SPEC's 4 resolved considerations are lifted into 99-04 — 3 explicit truths plus the
-truncation item as a correctly shaped flat-scalar `{statement, verification: backstop}` marker, so
-it abstains to `human_needed` if left unwired. Waves: 99-01 → (99-02 ‖ 99-03) → 99-04.
-**Execution prerequisites:** 99-03 needs Docker (`mvn -B verify` — it adds a `PlayerControllerIT`
-assertion); 99-04 needs local Postgres plus the manager login, and `scripts/seed-demo.sh` must NOT
-be run at any point (D-99-10).
+4 phases (96–99), 11 plans, 25 tasks, 8/8 requirements, continuing numbering from v5.0's Phase 95.
+`config.json` sets `granularity: "coarse"` (2–4 phases). No research pass ran for this milestone.
+Phase 99 was added mid-milestone out of Phase 96's UAT, not at initial scoping. Closeout
+`override_closeout`: 0 newly acknowledged, 2 carried forward. All four phases read
+`verification: stale` at close — diagnosed as shared-`covered_files` digest drift, not unverified
+work; all four `VERIFICATION.md` files read `status: passed`. Milestone audit **tech_debt with 0
+blockers**.
 
-**The UI-SPEC is checker-verified 7/7 with zero FLAGs, no revision iterations used.** The checker
-resolved all nine Order Contract `file:line` citations against live source rather than trusting them.
-Its `## UI Considerations` section was regenerated from the shipped ui-consideration probe, replacing
-a hand-written "none applicable" claim the probe contradicted: **40 applicable rows across five
-surfaces — 3 resolved explicit, 1 backstop, 36 dismissed with per-category reasons, 0 unresolved.**
-Two element kinds were corrected against the heuristic classifier (stats chips are
-`interactive-control`, matrix headers are `static-content`). The three explicit truths and the one
-backstop lift into the plan's `must_haves` per `plan-phase.md`'s `## UI Considerations` rule, so the
-planner must carry them — the backstop abstains to `human_needed` if left unwired.
-
-**STATE.md progress was corrupted AGAIN by `state.record-session` during this ui-phase session and
-hand-corrected.** It wrote `completed_phases: 7` (copying `completed_plans`, incoherent against
-`total_phases: 4`) and `percent: 100`, which would have misreported v5.1 as shipped. Restored to
-`completed_phases: 3` / `percent: 75` — phases 96, 97, 98 complete, 99 open. It also left
-`last_activity_desc` stale (that field is absent from its own `updated` list), separately corrected.
-ROADMAP checkboxes remain authoritative; `percent` is phase-based by this project's convention.
-
-Phase 98 closed 2026-09-19: 3/3 plans, 3/3 requirements, verifier 18/18 must-haves, ROADMAP
-checkbox `[x]` confirmed by grep, and CARD-20's origin todo moved to `todos/completed/`. Full
-frontend gate green (456 tests across 43 files, `lint && test && build`) and backend `mvn -B test`
-green (76 tests, incl. phases 96/97 suites). (Note for future sessions: STATE.md's `progress` block
-was corrupted THREE times during that single run — by `state.begin-phase`, by the sequential
-executor's own STATE write, and by `phase.complete`, which left `completed_phases: 7` against
-`total_phases: 4` while reporting `preservation_warnings: progress`. All three were hand-corrected;
-`percent` is phase-based by this project's convention and ROADMAP checkboxes remain authoritative.)
-
-- **CARD-20 — Complete.** Session-gated `GET /api/players/{playerId}/view/tournaments` mirrors the
-  token route through the same `findByPlayerId` call, so both auth modes resolve one identical
-  player-scoped list. Full backend `mvn -B verify` green including all seven Testcontainers ITs.
-  `98-03` additionally closed WR-01 (squad-save now invalidates the manager tournaments cache key
-  per affected player) and WR-02 (pinned-shape + cache-isolation drift guard).
-- **ROST-10 — Complete.** Verified at 900px: header right edge 861px vs rightmost action button
-  861px (delta 0px), with the aligning element a `div.text-right` *inside* the `th`, not the bare
-  header cell. The roster table is `hidden md:block`, so nothing renders at 360/390px — ROADMAP
-  success criterion 3 was amended from "On a phone" to "At >=768px", reason recorded inline.
-- **STAT-17 — Complete (gap closed by 98-03).** The container-relative rewrite from 98-02 achieved
-  its relative goal but regressed the absolute one: at 390px the pitch card collapsed to its
-  structural 142px minimum and the smallest label floored at 5.11px, below the pre-phase 7px bar.
-  `98-03` raised the phone pitch dot base 12→17cqw (span 15→10, max held at 27cqw unchanged,
-  value-print threshold re-derived 19.6→22.1cqw) and deleted the dead unreachable label floor
-  WR-03 identified. Real-browser re-verification (reproduced at the 142px structural minimum via
-  Chrome's 500px window clamp, not a literal 390px viewport) measured the smallest label — `RCM`,
-  the 4-minute one-substitute-appearance case — at **7.23px**, within 0.01px of the 7.238px the
-  plan predicted; all 52 checked dots showed 0 covered label centres; 1280px desktop rendering
-  confirmed byte-unchanged (D-98-08). `LCM`/`RCM` all render, labelled, none dropped: 7.58 / 7.23 /
-  7.55 / 7.39px. Full detail: `98-03-SUMMARY.md`.
-
-Last activity: 2026-09-19 — Phase 99 complete
-
-## v5.1 Roadmap Structure
-
-4 phases (96–99), continuing numbering from v5.0's Phase 95. `config.json` sets
-`granularity: "coarse"` (2–4 phases). No research pass ran for this milestone. Phase 99 was added
-mid-milestone out of Phase 96's UAT, not at initial scoping — see REQUIREMENTS.md scope notes.
+The phase table below is the **as-scoped** record, kept verbatim. Where it names an open decision
+or a "likely Flyway V16", read the archived REQUIREMENTS.md for how it actually resolved — D-96-02
+made the translation forward-only with no backfill and no migration, so **V16 remains free**.
 
 | Phase | Requirements | Note |
 |-------|--------------|------|
@@ -157,7 +63,7 @@ mid-milestone out of Phase 96's UAT, not at initial scoping — see REQUIREMENTS
 
 Phase 97 has no ordering dependency on Phase 96 or 98; Phase 98 depends on Phase 96 for STAT-17
 only; Phase 99 depends on Phase 96 for the 16-code vocabulary it reorders. Full detail (goals,
-success criteria): `.planning/ROADMAP.md` → Phase Details.
+success criteria): `.planning/milestones/v5.1-ROADMAP.md`.
 
 ## Milestone History — v4.4 (closed 2026-09-07)
 
@@ -197,7 +103,11 @@ promoted from PROJECT.md, and one Phase 80 residual. Same posture as v4.1 and v4
 - **`failsafe-binding.test.sh` is still the one plainly disproportionate suite.** TEST-18 replaced
   the global ceiling with per-suite proportionality rather than shrinking the file. Paydown
   direction is the corpus machinery (mutation appliers, fixture helpers, corpus drivers), never the
-  verdict functions — those *are* the guard. **Now scheduled: v5.0 Phase 95 (TEST-20).**
+  verdict functions — those *are* the guard. **Paid down in v5.0 Phase 95 (TEST-20):** 2,136 →
+  2,051 lines, the corpus machinery collapsed onto a delimited-record table, every verdict function
+  byte-identical (proven by diff against the pre-phase blob, not asserted). Still the largest suite
+  in the directory; the recorded paydown direction is unchanged should it grow disproportionate
+  again. Re-derive with `wc -l` before trusting any figure here.
 - **All four v4.4 `REVIEW.md` files read `status: issues_found`** though every finding was fixed and
   committed. `--fix` does not reconcile the review file it acted on, so frontmatter alone misreports
   the milestone. gsd-core behaviour; monitor.
@@ -206,7 +116,10 @@ promoted from PROJECT.md, and one Phase 80 residual. Same posture as v4.1 and v4
   silently rewritten; the shipped code and test use the opposite polarity.
 - **Nyquist traceability:** phases 79, 81, 82, 84, 85 and 87 have real automated coverage but no
   `VALIDATION.md`; 86 is a deliberate partial. Not worth a phase — revisit only if a future Nyquist
-  audit demands it. All four v4.4 phases *do* have one.
+  audit demands it. All four v4.4 phases *do* have one, and so do all four v5.1 phases (96, 97, 98,
+  99) — the habit has now held for two milestones running. The v5.1 artifact gap is UAT, not
+  validation: phase 98 has no `98-UAT.md`, its two human checks having been discharged in-session
+  and recorded in `98-VERIFICATION.md` instead.
 - **gsd-core defect 2** (`milestone_name` read-path mis-binding) — reconfirmed on 1.13.0,
   deliberately **not filed upstream** (operator decision 2026-08-22). Standing monitor only.
   Defect 1's local `audit.cjs` patch is **retired** (fixed upstream in 1.12.0) and defect 3
@@ -215,9 +128,11 @@ promoted from PROJECT.md, and one Phase 80 residual. Same posture as v4.1 and v4
   (fixed upstream in 1.13.0, #4092).
 - **`SEED-001`** (dormant) — GCP identity history scrub, fires only if the repo leaves private.
   Excluded again at v5.0 scoping (2026-09-07); trigger has not fired.
-  **`SEED-002`** (global `/matches` rework) — **no longer dormant.** Promoted ahead of its own
-  trigger into v5.0 as UX-15, Phase 94 (2026-09-07 operator decision, since VIEW-07/08/09 change how
-  matches are reached). Three recorded options stay open for `/gsd-discuss-phase 94`.
+  **`SEED-002`** (global `/matches` rework) — **delivered, no longer an open gap.** Promoted ahead
+  of its own trigger into v5.0 as UX-15, Phase 94 (2026-09-07 operator decision, since
+  VIEW-07/08/09 changed how matches are reached) and shipped there: Season × Tournament
+  multi-selects AND'd together, options constrained to the season slice, with a filtered-to-zero
+  empty state.
 
 ## Accumulated Context
 
@@ -299,77 +214,13 @@ promoted from PROJECT.md, and one Phase 80 residual. Same posture as v4.1 and v4
 
 ## Session Continuity
 
-Last session: 2026-09-20T00:43:32.271Z
-Stopped at: Phase 99 complete — all phases complete
+Last session: 2026-09-20T03:40:59Z
+Stopped at: v5.1 shipped and archived — no active milestone
 Resume file: None
 
 ## Operator Next Steps
 
-- **Phases 96 and 97 are both complete** (ROADMAP checkboxes verified `[x]` by grep, per CLAUDE.md
-  § "Phase completion is NOT automatic"). The stale bullet that used to sit here — claiming Phase 96
-  was not yet marked complete and telling the operator to run `/gsd-verify-work` for it — was wrong
-  by two phases and has been removed.
-- **Phase 98 is COMPLETE and closed (2026-09-19).** 3/3 plans, 3/3 requirements (CARD-20, STAT-17,
-  ROST-10) `Complete`, verifier 18/18 must-haves, ROADMAP checkbox `[x]` confirmed by grep, and
-  CARD-20's origin todo moved to `todos/completed/`. Both `<human-check>` real-browser proofs are
-  discharged: ROST-10 at 900px (0px delta), and STAT-17 re-measured after the `98-03` gap round —
-  smallest label `RCM` at **7.23px** at the 142px structural minimum (plan predicted 7.238px), 0 of
-  52 dots with an occluded label centre, 1280px desktop byte-unchanged (D-98-08). Gates: frontend
-  456 tests / 43 files, backend `mvn -B test` 76 tests, code review 0 critical / 1 warning / 1 info.
-- **Next: `/gsd-execute-phase 99`.** Both `/gsd-ui-phase 99` and `/gsd-plan-phase 99` are
-  **DONE — do not re-run either.** Phase 99 is DISCUSSED, UI-SPECCED *and* PLANNED: `99-CONTEXT.md`
-  + `99-DISCUSSION-LOG.md` (`90194ae4`, ten decisions D-99-01..D-99-10), `99-UI-SPEC.md`
-  (`c696a196`, checker-verified 7/7), `99-PATTERNS.md`, and four `99-0N-PLAN.md` files are all
-  committed (`ee526510`). Planning passed every gate first time — `gsd-plan-checker` returned
-  VERIFICATION PASSED with zero blockers/warnings/advisories, decision coverage 10/10, gap analysis
-  11/11, both verify-command probes clean (21 commands, 0 non-`none` severities, 21/21 with a stated
-  failing direction). The only phase artifact still missing is `99-*-SUMMARY.md`. Ignore the
-  frontmatter `status: planning` — `phase.complete` writes it unconditionally at every close and it
-  is not a routing signal.
-- **Two execution prerequisites, both easy to miss.** 99-03 requires **Docker** because it adds a
-  `PlayerControllerIT` assertion and must run `mvn -B verify`, not `mvn -B test`. 99-04 requires
-  local Postgres plus the manager login, and **`scripts/seed-demo.sh` must NOT be run at any point
-  during this phase** — CLAUDE.md recommends it elsewhere for screenshot work, but D-99-10 records
-  that it `TRUNCATE`s and its SQL covers only 14 codes, which would destroy the hand-seeded
-  `LCM`/`RCM` rows every real-browser check in 99-04 depends on. Point the backend at `futbold_demo`
-  with a one-shot `SPRING_DATASOURCE_URL` prefix, never an `export`.
-- **Phase 99 discussion widened the phase beyond POS-08's wording — the planner must expect backend
-  work.** POS-08 names five surfaces; the discussion found a sixth. `/roster`'s Preferred Positions
-  badges render in **HashSet order** (`PlayerService.toResponse()` → `Collectors.toSet()`) while
-  `PlayerViewService` sorts by enum ordinal, so the same player's badges disagree across the two
-  surfaces today and a pure reorder would not fix it. D-99-04 changes
-  `PlayerDto.PlayerResponse.positions` from `Set<String>` to a sorted `List<String>`. Two other
-  decisions to carry in: `COLUMN_RANK` is **derived** from `POSITIONS` rather than re-ranked
-  (D-99-06), and the D-13 matrix-order test is blind to this permutation — all four of its fixtures
-  rank identically under both orders — so it must be re-fixtured (D-99-07). Verification runs
-  against `futbold_demo` **without re-running `seed-demo.sh`**, which would destroy the `LCM`/`RCM`
-  rows the check depends on (D-99-10).
-- **Phase 98 residuals (advisory, NOT gaps — `98-03` was the one permitted gap-closure round, per
-  CLAUDE.md calibration rule 2):** squad-removal cache staleness — a player *removed* from a squad
-  is absent from the saved array, so their By Tournament list is not invalidated and may list a
-  stale tournament until the 60s `staleTime` expires; the token-side `viewTournaments(token)` key
-  carries the same inherited gap and is keyed by a token the mutation does not have. Recorded in
-  `98-03-SUMMARY.md` and `WINDOWS.md` id 3 (open), deliberately not chased on proportionality
-  grounds. Code-review IN-01 (test comments documenting the retired 12/15/19.6 sizing constants
-  instead of the live 17/10/22.1) WAS fixed, on operator approval, in commit `7660f5df`.
-- **Phase 97 residuals (advisory, NOT gaps — no second closure round, per CLAUDE.md calibration
-  rule 2, WR-01 having been the one permitted round):** IN-01 (`SubEvent.playerIn` nullable, no doc
-  comment) and IN-02 (Subs-loop duplicated `j++`) deliberately left open; `hasResidualSubMarker`
-  rejects an all-caps *multi-word* outgoing name (`MARTIN Smith`) as a documented fail-loud
-  tradeoff, while a single all-caps surname is unaffected; no test covers the empty-candidate path
-  (`Sub:  OUT`), which is doubly guarded in code with no reachable failing input found; and
-  `97-01-SUMMARY.md` cites `CsvParserTest` 23/23 while HEAD is 26/26 — accurate at its own commit,
-  which predates `a9298e35`. No SUMMARY was edited to hide that drift.
-- **`mvn -B verify` (the seven Testcontainers ITs) was deliberately NOT re-run** after the WR-01
-  fix: no IT was added or modified, and the change is confined to a pure parser with no Spring
-  context. CI's `test-backend` job runs the full `verify` on push and gates both deploys, so the IT
-  leg is still enforced there.
-- Resolved 2026-09-16: the fixture-scope decision 96-CONTEXT.md's D-96-09 SCOPE NOTE left open was
-  put to the developer at 96-02-PLAN.md's Task 2 checkpoint — **Option A** ("Refresh, and add a
-  requirement line") was selected. `test-game.csv` was refreshed and `TEST-21` was added to
-  REQUIREMENTS.md, mapped to Phase 96, and marked Complete. See 96-02-SUMMARY.md.
-  Both real SubTime exports (`local/Home-Ironbound-09132026_2.csv` 9v9,
-  `local/GreenAsphalt.csv` 7v7) remain uncommitted, gitignored anonymization sources.
+- Start the next milestone with /gsd-new-milestone
 
 ### Quick Tasks Completed
 
@@ -578,6 +429,12 @@ REQUIREMENTS.md under `.planning/milestones/`.
 
 Acknowledgement suppresses an item from `audit-open` only while its observed state is unchanged;
 edit the artifact and it resurfaces at the next scan and must be acknowledged again.
+
+**v5.1 close (2026-09-19):** 0 items newly acknowledged. The pre-close artifact audit reported
+**all artifact types clear**, with 2 previously acknowledged items still suppressed and carried
+forward — the gsd-core monitor todo and dormant `SEED-001`. The `override_closeout` verdict was
+driven by verification freshness, **not** by an unresolved artifact; see MILESTONES.md for the
+diagnosis and why re-verification was declined.
 
 **v4.4 close (2026-09-07):** 0 items newly acknowledged — the close was `verified_closeout`. The 3
 rows below still carrying suppression are the two v4.3 todos (both since resolved by Phases 89 and

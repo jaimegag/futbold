@@ -4,7 +4,14 @@
 
 A web application for a soccer team manager/coach to organize their team — managing the roster, planning tournaments and matches, tracking results, player stats, and season standings — with stats flowing in automatically from SubTime CSV exports. Players can view their own stats and results via a private read-only link.
 
-**Current state (v4.4 shipped 2026-09-07):** 91 phases complete across milestones v0.1–v4.4. **The Stats page is a designed product surface.** Per-player position minutes are read as a heat matrix or a pitch diagram behind a view toggle — percentage of that player's *own* minutes, coloured against that player's *own* maximum, with a `%` / `% + min` value toggle and a static defense→offense column order that never reshuffles between tabs. Top Performers is a row of weighted stat cards with ties stacked as avatar rows, not comma-joined; all three stats tables carry the app-wide roster treatment, and every surface was verified in a real browser at 390px and 360px rather than by a jsdom assertion. The position vocabulary swapped the wing-back codes for `LW`/`RW` (V14). **The guard suite is right-sized and portable.** `require_parser()` decides `yq` usability by capability probe instead of a version-banner substring, so a `brew upgrade` can no longer red both deploys before a single assertion runs; the bypass corpus asserts the *exact* offender set each id must produce (never `offenders >= 1`), which is what let 48 ids reduce to 26 — one per distinct rule signature — as a measurement rather than an argument; and `scripts/__tests__/` is bounded per-suite against what each file guards instead of by one global line number that coupled unrelated suites. `.planning/` now has a written archive policy with a closed classification table, executed against the backlog with every link repointed in the same commit.
+**Current state (v5.1 shipped 2026-09-19):** 99 phases complete across milestones v0.1–v5.1. **The position vocabulary is 16 codes in one pitch-faithful order** — `GK, LB, LCB, CB, RCB, RB, CDM, LM, CM, RM, LCM, CAM, RCM, LW, RW, ST` — declared once per stack (`Position.java`, `types/player.ts`), byte-identical across both drift guards, with the stats matrix's column rank now *derived* from that list (`POSITIONS.indexOf`) instead of a hand-maintained parallel map, so the picker and the matrix cannot disagree by construction. `LCM`/`RCM` are advanced midfielders flanking CAM, and SubTime CSV imports translate `LF`/`RF` rows into them **forward-only** — no backfill, no Flyway migration, V16 still free. The importer also accepts an OUT-only substitution line (`Sub: Archie OUT`) and renders it as a player-off event in the timeline instead of erroring. The trading card's By Tournament filter is player-scoped for **both** manager and token viewers through one shared query. Both committed SubTime CSV fixtures carry fabricated names, a fictional opponent and scrubbed jersey numbers, closing a real PII exposure of minors while adding the first coverage of the format SubTime emits today. Phone pitch dots size in container-relative `cqw` units, with the smallest reachable label measured at 7.23px in a real browser at the 142px structural minimum — desktop rendering provably byte-unchanged.
+
+<details>
+<summary>Prior state (v4.4 shipped 2026-09-07)</summary>
+
+91 phases complete across milestones v0.1–v4.4. **The Stats page is a designed product surface.** Per-player position minutes are read as a heat matrix or a pitch diagram behind a view toggle — percentage of that player's *own* minutes, coloured against that player's *own* maximum, with a `%` / `% + min` value toggle and a static defense→offense column order that never reshuffles between tabs. Top Performers is a row of weighted stat cards with ties stacked as avatar rows, not comma-joined; all three stats tables carry the app-wide roster treatment, and every surface was verified in a real browser at 390px and 360px rather than by a jsdom assertion. The position vocabulary swapped the wing-back codes for `LW`/`RW` (V14). **The guard suite is right-sized and portable.** `require_parser()` decides `yq` usability by capability probe instead of a version-banner substring, so a `brew upgrade` can no longer red both deploys before a single assertion runs; the bypass corpus asserts the *exact* offender set each id must produce (never `offenders >= 1`), which is what let 48 ids reduce to 26 — one per distinct rule signature — as a measurement rather than an argument; and `scripts/__tests__/` is bounded per-suite against what each file guards instead of by one global line number that coupled unrelated suites. `.planning/` now has a written archive policy with a closed classification table, executed against the backlog with every link repointed in the same commit.
+
+</details>
 
 <details>
 <summary>Prior state (v4.3 shipped 2026-08-31)</summary>
@@ -38,27 +45,57 @@ A web application for a soccer team manager/coach to organize their team — man
 
 A manager can run their entire team — roster to results — in one place, with stats flowing in automatically from SubTime CSV exports and available to players without extra work.
 
-## Current Milestone: v5.1 Positions, Import Fixes & Mobile Polish
+## Last Milestone: v5.1 Positions, Import Fixes & Mobile Polish — ✅ SHIPPED 2026-09-19
 
-**Goal:** Fit the position vocabulary and CSV import to the team's 9v9 reality, and clear a handful
-of player- and manager-facing rough edges.
+**Goal (delivered):** Fit the position vocabulary and CSV import to the team's 9v9 reality, and
+clear a handful of player- and manager-facing rough edges.
 
-**Target features:**
-- **Position vocabulary** — add `LCM`/`RCM` as *advanced* midfielders (left/right versions of CAM,
-  beside CAM in the pitch diagram and the static defense→offense column order); the import
-  translates SubTime `LF`/`RF` → `LCM`/`RCM`; `LM`/`RM` stay as-is (they also serve 7v7)
-- **Import: OUT-without-IN substitution** — a `Sub:` line with only an outgoing player (e.g.
-  `Archie OUT`, team plays a player down) imports as a player-off event instead of failing with
-  `missing ' IN '`; the match timeline renders the player going off alone
-- **Trading card By Tournament filter** — converge both auth modes on played-in tournaments only
-  (closes v5.0 audit WARNING-2; manager branch scopes like the token branch already does)
-- **Pitch diagram on phones** — position circles larger relative to the pitch, and larger text
-  inside them
-- **Roster table** — the "Actions" header aligns with the row actions beneath it
+**Delivered:** 4 phases (96–99), 11 plans, 25 tasks, 8/8 requirements, 115 commits over 4 days
+(2026-09-16 → 2026-09-19; 34 non-planning files, +1,335/−208). Git range `dbf1bb36..b5363e4c`.
+Milestone audit **tech_debt, 0 blockers** — 8/8 requirements satisfied, 4/4 phases passed, 8/8
+integration paths wired, 4/4 E2E flows.
 
-Phase numbering continues from **95** (first phase is **96**); next Flyway migration is **V16**.
+- **Position vocabulary — 16 codes, then reordered (POS-07, POS-08)** — `LCM`/`RCM` added as
+  advanced midfielders flanking CAM at `[32,31]`/`[68,31]`, then the whole vocabulary permuted to
+  one pitch-faithful defense→offense, left→right order across both stacks and both drift guards in
+  a single mirrored edit. The order was **derived from geometry, not taste**: sorting the live
+  `PITCH` coordinates by y descending then x ascending reproduces it exactly, with the back line
+  treated as one band. `columnRank()` now derives from `POSITIONS.indexOf()` and the hand-maintained
+  `COLUMN_RANK` map is deleted, so the matrix and the picker cannot disagree by construction —
+  Phases 96, 99
+- **Import: `LF`/`RF` → `LCM`/`RCM`, forward-only (IMPT-13)** — a two-entry
+  `POSITION_CODE_TRANSLATION` map applied at the single preview-DTO build site; `CsvParser` stays
+  untouched. D-96-02 resolved **no backfill and no Flyway migration**, so V16 remains free —
+  Phase 96
+- **Import: OUT-only substitution (IMPT-14)** — a `Sub: X OUT` line with no incoming player parses
+  as a null-`playerIn` event and renders as a downward-arrow "Player off" timeline row instead of
+  erroring on `missing ' IN '`. Both grammar boundaries (neither-marker, IN-only) are pinned, and
+  the edit grid's client validator was aligned with the backend's player-off-only contract —
+  Phase 97
+- **Trading card filter convergence (CARD-20)** — a session-gated
+  `GET /api/players/{playerId}/view/tournaments` mirrors the existing token route through the
+  identical `findByPlayerSquadMembership` query, with **zero** new service or repository code, so
+  both auth modes resolve one player-scoped list. Closes the v5.0 audit's WARNING-2 — Phase 98
+- **Phone layout (STAT-17, ROST-10)** — pitch dots scale in `cqw` below 640px (desktop byte-unchanged,
+  D-98-08), and the roster Actions header right-aligns over its row buttons via a `div.text-right`
+  *inside* the `th`. Both required a gap-closure round and an amended criterion; see below —
+  Phase 98
+- **Fixture PII closed (TEST-21)** — both committed SubTime CSVs now carry fabricated names, a
+  fictional opponent and scrubbed jersey numbers, and `test-game.csv` was refreshed onto the format
+  SubTime emits today, adding the repo's first current-format parser coverage — Phase 96
 
-## Last Milestone: v5.0 Player-Facing Views, Stats Defaults & Matches Rework — ✅ SHIPPED 2026-09-14
+**Two things this milestone paid for.** *A relative fix can regress the absolute goal.* 98-02's
+container-relative rewrite achieved its stated aim — dots hold 11.8–26.8% of pitch width at both
+360px and 390px — while **regressing** legibility: at 390px the grid takes two columns, the pitch
+card collapses to its structural 142px minimum, and the smallest label floored at 5.11px, below the
+7px pre-phase bar. The plan's own backstop had assumed 360px was the worse case; the narrower card
+at 390px was. Closed by 98-03 (dot base 12→17cqw), re-measured at **7.23px** against a predicted
+7.238px. *A criterion can be unsatisfiable as written.* ROST-10 said "on a phone", but the roster
+table is `hidden md:block` — at 360/390px no table renders at all, so the header is unobservable
+there. Amended to ≥768px and verified at 900px (header edge 861px vs button edge 861px, delta 0px)
+rather than quietly reinterpreted.
+
+## Previous Milestone: v5.0 Player-Facing Views, Stats Defaults & Matches Rework — ✅ SHIPPED 2026-09-14
 
 **Goal (delivered):** Opened the tournament views to players read-only, made the Stats page open on
 the right data by default, and reworked the global `/matches` view — the first milestone that puts
@@ -416,20 +453,23 @@ integration seams, 4/4 E2E flows, 0 blockers.
 - ✓ A token holder has no path to match detail from any surface they can reach, guarded at four independent layers and re-proven intact after Phase 94 reworked the same components — v5.0 (VIEW-09)
 - ✓ The global `/matches` view stays usable as seasons and tournaments accumulate — Season and Tournament multi-selects AND'd together, the tournament options constrained to the season slice, with a filtered-to-zero empty state — v5.0 (UX-15)
 - ✓ `failsafe-binding.test.sh`'s corpus machinery is reduced (2136 → 2051 lines, all 42 ids onto one delimited-record table behind a single dispatcher) with every verdict function byte-identical, proven by diff rather than asserted — v5.0 (TEST-20)
+- ✓ Manager can select `LCM`/`RCM` as preferred positions; both render as green midfield badges beside CAM in the pitch diagram and the matrix's column order — v5.1 (POS-07)
+- ✓ Positions read in one pitch-faithful order (`GK, LB, LCB, CB, RCB, RB, CDM, LM, CM, RM, LCM, CAM, RCM, LW, RW, ST`) across the picker, matrix, trading card, match stats table and player-view badges, with both drift guards byte-identical — v5.1 (POS-08)
+- ✓ SubTime CSV import records `LF`/`RF` position minutes as `LCM`/`RCM`, forward-only with no backfill; `LM`/`RM` import unchanged — v5.1 (IMPT-13)
+- ✓ Manager can import a CSV containing an OUT-only substitution line without an error; the timeline shows that player going off with no one coming on — v5.1 (IMPT-14)
+- ✓ The trading card's By Tournament filter offers only tournaments the player played in, for both manager and token viewers — v5.1 (CARD-20)
+- ✓ Pitch diagram position circles are large relative to the pitch and their text readable at 360px and 390px, verified in a real browser — v5.1 (STAT-17)
+- ✓ The roster table's "Actions" header is aligned over the row action buttons, verified in a real browser at ≥768px — v5.1 (ROST-10)
+- ✓ Both committed SubTime CSV fixtures carry fabricated names, a fictional opponent and scrubbed jersey numbers, and `test-game.csv` matches the format SubTime emits today — v5.1 (TEST-21)
 
 ### Active
 
-**v5.1 Positions, Import Fixes & Mobile Polish** — scoped 2026-09-15; REQ-IDs in
-`.planning/REQUIREMENTS.md`.
+**No active milestone.** v5.1 shipped 2026-09-19; the next milestone is not yet scoped.
+`.planning/REQUIREMENTS.md` is absent by design until `/gsd-new-milestone` recreates it.
+Phase numbering continues from **99** (next phase is **100**); next Flyway migration is **V16** —
+v5.1 deliberately shipped no schema change (D-96-02).
 
-- [ ] `LCM`/`RCM` added as advanced midfielders beside CAM, across both vocabulary sources, drift guards, pitch coordinates and matrix column order
-- [ ] CSV import translates `LF`/`RF` → `LCM`/`RCM`; `LM`/`RM` import unchanged
-- [ ] CSV import accepts an OUT-only substitution line and records a player-off event shown in the match timeline
-- [ ] `PlayerTradingCard`'s By Tournament filter offers played-in tournaments only, for both manager and token viewers (operator call 2026-09-15: converge on played-in; closes WARNING-2 todo)
-- [ ] Pitch diagram readable on phones — larger position circles relative to the pitch, larger text inside
-- [ ] Roster table "Actions" header aligned with the row actions
-
-**Carried forward, not in v5.1:**
+**Carried forward, not yet scoped:**
 
 - **`SEED-001` — GCP identity history scrub** (dormant). Excluded at v4.3, v4.4, v5.0 and v5.1 scoping. Fires only if the repo leaves private.
 - **REVIEW.md frontmatter goes stale after `--fix`.** A gsd-core behaviour, not a repo defect — monitor, not yet filed.
@@ -669,8 +709,43 @@ and the `LeagueStandingsTable` `useCanWrite()` gate — both shipped (OPS-14, VI
 | Prove a paydown's safety by **diff against the pre-phase blob**, never by assertion | Phase 95's goal had two halves that pull against each other — "smaller" is trivially achievable by deleting rules. Extracting each verdict function from `83974f3~1` and from HEAD and diffing them is what made the 85-line reduction trustworthy | ✓ Good |
 | A `verification: stale` phase is a **fingerprint** question, not a verdict question — diagnose before re-stamping | Phases 92–94 all read stale at the v5.0 close. Every case traced to later in-milestone phases touching shared files, not to unverified work. Re-stamping blind would have silenced a real signal; diagnosing took minutes and produced a written record | ✓ Good |
 | Prove a regression test non-vacuous by **reverting the fix and watching it red** | IN-03's merge test would have passed against the defect if written carelessly — the same failure mode as the `truncate` class assertion that stayed green through a live bug | ✓ Good |
+| **Derive** the matrix column rank from the vocabulary; never maintain a parallel ranking map | `COLUMN_RANK` and `POSITIONS` were two hand-maintained lists free to disagree. `columnRank()` now returns `POSITIONS.indexOf(...)`, making picker/matrix agreement structural instead of asserted | ✓ Good — v5.1 (POS-08, D-99-06); accepted cost is losing the `Record<Position,number>` exhaustiveness prompt `PITCH` still has |
+| Settle a contested **ordering from data**, not from preference | The requested position order was checked against the live `PITCH` coordinates — y descending, then x ascending, back line as one band — and reproduced exactly. That is what made superseding a locked decision (D-96-07) defensible rather than a change of mind | ✓ Good — v5.1 (POS-08, D-99-01) |
+| Translate imported position codes **forward-only** — no backfill, no migration | Historical `LF`/`RF` rows are a display concern, not a correctness one. A backfill migration would have burned V16 and added a reversibility problem for no user-visible gain | ✓ Good — v5.1 (IMPT-13, D-96-02); V16 remains free |
+| Re-fixture an order-sensitive test on the codes that **actually flip** | The D-13 matrix-order test's four fixtures ranked identically under both the old and new orders — it was blind to the permutation and would have passed against a broken reorder | ✓ Good — v5.1 (D-99-07); proven by a transient revert-and-restore RED |
+| Amend an **unsatisfiable** success criterion in writing, the moment it is found | ROST-10 said "on a phone", but the roster table is `hidden md:block` — no table renders at 360/390px, so the header is unobservable there and the criterion could never be met. Amended to ≥768px with the reason recorded inline | ✓ Good — v5.1 (ROST-10); the alternative is silent reinterpretation at verification time |
+| A **relative** improvement still has to clear the **absolute** bar | 98-02's `cqw` rewrite hit its stated relative goal (dot share of pitch width at both phone widths) while regressing absolute legibility to 5.11px, under the 7px pre-phase floor. The phase's own backstop had assumed 360px was the worst case; the two-column 390px layout was | ⚠️ Revisit — v5.1 (STAT-17); cost one gap-closure round. State absolute floors in the criterion, not just relative ones |
 
-## Current State: v5.0 complete (shipped 2026-09-14)
+## Current State: v5.1 complete (shipped 2026-09-19)
+
+**99 phases complete across v0.1–v5.1.**
+
+- v5.1 (Phases 96–99): the position vocabulary fits the team's 9v9 reality and reads in one
+  pitch-faithful order everywhere. 16 codes (`LCM`/`RCM` added as advanced midfielders flanking
+  CAM), permuted to `GK, LB, LCB, CB, RCB, RB, CDM, LM, CM, RM, LCM, CAM, RCM, LW, RW, ST` across
+  both stacks and both drift guards, with the matrix column rank now *derived* from that list.
+  SubTime imports translate `LF`/`RF` → `LCM`/`RCM` forward-only, and accept an OUT-only
+  substitution line. The trading card's By Tournament filter is player-scoped for both auth modes.
+  Phone pitch dots size in `cqw`, smallest label real-browser-measured at 7.23px. Both CSV fixtures
+  are anonymized. Milestone audit **tech_debt, 0 blockers** — 8/8 requirements, 4/4 phases, 8/8
+  integration paths, 4/4 E2E flows. POS-07/08, IMPT-13/14, CARD-20, STAT-17, ROST-10, TEST-21
+- **The relative/absolute trap (STAT-17).** The `cqw` rewrite achieved exactly what it promised and
+  still made the product worse at one of the two widths the requirement named. Relative goals are
+  satisfiable while absolute ones regress; only the absolute figure in the criterion caught it.
+- **A criterion can be unsatisfiable rather than unmet (ROST-10).** `hidden md:block` means the
+  roster table does not exist at phone width, so "the header aligns on a phone" had no possible
+  observation. Amended in writing at ≥768px, verified at 0px delta — not reinterpreted quietly.
+- **Superseding a locked decision is fine when the new one is derived.** D-96-07 was superseded by
+  D-99-01, recorded as an append-only pointer in `96-CONTEXT.md` with the original text intact,
+  because the replacement order was reproducible from pitch geometry rather than preferred.
+- **Closeout was `override_closeout` for a diagnosed, benign reason.** All four phases read
+  `verification: stale` at close. Cause identified, not re-stamped: every phase's `covered_files`
+  includes `.planning/REQUIREMENTS.md`, which every phase close edits. Re-verifying was declined
+  deliberately — the archive step moves each phase's own PLAN/SUMMARY out from under its digest, so
+  freshness cannot survive the close. Verified against v5.0's archived phases, whose covered paths
+  all read DEAD today despite having been re-verified at their own close.
+
+### Previous state: v5.0 complete (shipped 2026-09-14)
 
 **95 phases complete across v0.1–v5.0.**
 
@@ -857,7 +932,9 @@ This document evolves at phase transitions and milestone boundaries.
    no stray tags carried in, `## Backlog` preserved through the ROADMAP rewrite
 
 ---
-*Last updated: 2026-09-07 after v4.4 milestone. Shipped and archived v4.4 Stats Product Pass & Guard Right-Sizing (Phases 88–91, 15 plans, 40 tasks, 12/12 requirements; milestone audit **passed** — 12/12 requirements, 4/4 phases, integration clean, 0 broken flows). Closeout `verified_closeout`: 0 newly acknowledged, 3 carried forward from the v4.3 close. All four phases have a VALIDATION.md — the first milestone where that is true — though three carry `nyquist_compliant: false` deliberately under the calibration rules. This close also archived `.planning/sketches/` for the first time, exercising the classification table Phase 91 wrote.*
+*Last updated: 2026-09-19 after v5.1 milestone. Shipped and archived v5.1 Positions, Import Fixes & Mobile Polish (Phases 96–99, 11 plans, 25 tasks, 8/8 requirements; milestone audit **tech_debt with 0 blockers** — 8/8 requirements, 4/4 phases, 8/8 integration paths, 4/4 E2E flows). Closeout was `override_closeout`: all four phases read `verification: stale`, diagnosed as shared-`covered_files` digest drift rather than unverified work, with re-verification declined because the archive step provably un-does it (checked against v5.0's archived phases). 0 items newly acknowledged; 2 carried forward. The milestone's lasting outputs beyond the requirements are two recorded traps — a relative improvement can regress the absolute bar (STAT-17 hit its `cqw` goal while dropping the smallest label to 5.11px), and a success criterion can be **unsatisfiable** rather than unmet (ROST-10's "on a phone" against a `hidden md:block` table).*
+
+*Previously: 2026-09-07 after v4.4 milestone. Shipped and archived v4.4 Stats Product Pass & Guard Right-Sizing (Phases 88–91, 15 plans, 40 tasks, 12/12 requirements; milestone audit **passed** — 12/12 requirements, 4/4 phases, integration clean, 0 broken flows). Closeout `verified_closeout`: 0 newly acknowledged, 3 carried forward from the v4.3 close. All four phases have a VALIDATION.md — the first milestone where that is true — though three carry `nyquist_compliant: false` deliberately under the calibration rules. This close also archived `.planning/sketches/` for the first time, exercising the classification table Phase 91 wrote.*
 
 *Previously: 2026-09-01. Started milestone v4.4 Stats Product Pass & Guard Right-Sizing. Two halves by explicit operator choice ("everything except the SEEDs"): the product work v4.3 deliberately held back — the Stats page, centred on rethinking the position/minutes visualization rather than rolling the table treatment onto it — and the four debt items carried out of the v4.3 close. The visualization requirement is deliberately outcome-shaped, with the form deferred to in-phase sketching; pitch diagram, stacked bars and a redesigned matrix go in as candidates, none pre-selected. Both debt todos carry sequencing constraints that are the point rather than incidental: the `yq` v5 escape hatch first because a dependency bump can take down both deploys, and the per-id expected-rule assertion before any corpus id is retired, so the reduction is measured rather than reasoned. SEED-001 and SEED-002 stay dormant. Phase numbering continues from 87.*
 

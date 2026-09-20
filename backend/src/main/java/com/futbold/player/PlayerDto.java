@@ -1,6 +1,7 @@
 package com.futbold.player;
 
 import jakarta.validation.constraints.*;
+import java.util.List;
 import java.util.Set;
 
 public class PlayerDto {
@@ -10,7 +11,7 @@ public class PlayerDto {
         Long id,
         String name,
         Integer jerseyNumber,
-        Set<String> positions,
+        List<String> positions,
         String photoUrl,
         boolean active
     ) {}

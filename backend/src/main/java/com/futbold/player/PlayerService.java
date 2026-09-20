@@ -130,9 +130,10 @@ public class PlayerService {
     }
 
     private PlayerDto.PlayerResponse toResponse(Player p) {
-        Set<String> positionStrings = p.getPositions().stream()
+        List<String> positionStrings = p.getPositions().stream()
+            .sorted()
             .map(Position::name)
-            .collect(Collectors.toSet());
+            .collect(Collectors.toList());
         return new PlayerDto.PlayerResponse(
             p.getId(), p.getName(), p.getJerseyNumber(),
             positionStrings, p.getPhotoUrl(), p.isActive()

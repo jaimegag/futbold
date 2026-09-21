@@ -76,6 +76,37 @@ effect) is duplicated near-verbatim across `CardsPage.tsx`, `PlayerTradingCard.t
 incomplete copies. Collapsing it is already filed as **CARD-F1** in REQUIREMENTS.md (deferred out
 of v5.2). Fix the two guards now; CARD-F1 is what prevents a third copy drifting.
 
+## RESOLVED 2026-09-21
+
+Both guards fixed as specified: the fallback now fires only when `tab === 'by-tournament'`, with
+`tab` added to both dependency arrays.
+
+**One decision the suggested snippet left open — the one-shot ref is consumed either way.** It is
+set to `true` whenever the empty list is *observed*, not only when the override is applied. The
+alternative (consume only on override) leaves the ref false when the guard blocks, so a user who
+later switches *to* By Tournament is bounced straight back to All Time by the re-running effect —
+trading the reported silent revert for a visible one. Treating the fallback as a first-load default
+rather than a standing rule keeps a deliberate By Tournament choice put: inert, showing '—', which
+is honest. Documented in the comment at the effect.
+
+**The test nearly shipped vacuous — worth knowing for the next one of these.** `resolveTournaments([])`
+inside a bare `act(async () => …)` returns with the query still `isSuccess: false`: React Query
+settles across more than one microtask tick. The first draft therefore passed against the *unfixed*
+component. Caught by red-checking (remove the guard, confirm the test fails) — a step the "Before
+marking done" list above does not name, and the only reason this was found. The helper now flushes a
+macrotask inside `act`, and the paired `control:` test asserts the fallback still *does* fire when
+the user has not touched the tab, so the real test cannot silently degrade back to vacuous.
+
+Red-check evidence: with the guard removed, `control:` passes and the CR-01 test fails with
+`expected 'All Time' to be 'By Season'`. Restored, both pass.
+
+Gate (all three legs, per CLAUDE.md): `npm run lint` clean, `npm run test` 480/480 across 43 files,
+`npm run build` OK. Default parallelism was not flaky on this run.
+
+**Still open, deliberately — this record moves to `completed/` with them.** IN-01 is tracked
+independently as CARD-F1 in REQUIREMENTS.md. WR-02 below has no other home and remains dormant,
+unfixed, and un-filed.
+
 **WR-02** (`PlayerTradingCard.tsx:169-212`, dormant): the guard-reset effect is declared *after*
 the three seed effects it is meant to unblock, so React's declaration-order effect execution means
 that on a `playerId` change with already-cached data the seeds run first, see the previous player's

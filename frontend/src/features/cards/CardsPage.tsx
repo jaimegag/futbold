@@ -69,10 +69,16 @@ export function CardsPage() {
   const seededEmptyTournamentFallback = useRef(false);
   useEffect(() => {
     if (!seededEmptyTournamentFallback.current && tournamentsSuccess && tournaments.length === 0) {
-      setTab('all-time');
+      // WR-01: only override the tab the empty list made unusable, never an explicit
+      // user choice. Unreachable today — the combined isLoading gate keeps the tab bar
+      // out of the DOM until tournaments resolves — but that gate is the only thing
+      // holding it. Ref consumed either way; see PlayerTradingCard for the reasoning.
+      if (tab === 'by-tournament') {
+        setTab('all-time');
+      }
       seededEmptyTournamentFallback.current = true;
     }
-  }, [tournamentsSuccess, tournaments]);
+  }, [tournamentsSuccess, tournaments, tab]);
 
   const isEmptySelection =
     (tab === 'by-tournament' && selectedTournamentIds.length === 0) ||

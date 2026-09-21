@@ -196,10 +196,18 @@ export function PlayerTradingCard({
       tournamentsSuccess &&
       tournaments.length === 0
     ) {
-      setTab('all-time');
+      // CR-01: only override the tab the empty list actually made unusable. The filter
+      // Select is interactive from first paint, well before this query resolves, so a
+      // user can pick By Season during the loading window — reverting them there would
+      // swap the stats slice under them. The one-shot ref is consumed either way: this
+      // is a first-load default, not a standing rule, so a later deliberate switch back
+      // to By Tournament stays put (inert, showing '—') instead of bouncing away.
+      if (tab === 'by-tournament') {
+        setTab('all-time');
+      }
       seededEmptyTournamentFallback.current = true;
     }
-  }, [isControlled, tournamentsSuccess, tournaments]);
+  }, [isControlled, tournamentsSuccess, tournaments, tab]);
 
   // WR-01: when the player/token context changes (card re-used without a full page
   // reload — e.g. the manager cardView toggle between two players), clear the one-time

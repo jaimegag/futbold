@@ -1,4 +1,4 @@
-import { render, screen, waitFor, fireEvent } from '@testing-library/react';
+import { render, screen, waitFor, fireEvent, act } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { PlayerTradingCard } from './PlayerTradingCard';
 import type { StatsResponse } from '@/api/playerView';
@@ -681,5 +681,89 @@ describe('PlayerTradingCard tournament preselection and All-Time fallback (D-100
     const trigger = await screen.findByRole('combobox');
     await waitFor(() => expect(trigger.textContent).toBe('All Time'));
     expect(screen.queryByRole('button', { name: /^Tournament\s/ })).toBeNull();
+  });
+});
+
+// ---------------------------------------------------------------------------
+// CR-01: the D-100-05 All-Time fallback must not override an explicit tab choice.
+// The tab Select is interactive from first paint, well before the tournaments
+// query resolves, so a user can pick By Season inside that loading window. These
+// two tests share one deferred-query harness: the control proves the fallback
+// DOES fire at the moment the empty list lands, so the second test's "still on
+// By Season" assertion is a real gate and not a vacuous pass.
+// ---------------------------------------------------------------------------
+describe('PlayerTradingCard empty-tournaments fallback vs. an explicit tab choice (CR-01)', () => {
+  beforeEach(() => {
+    // jsdom does not implement these — Radix Select's pointer-based open/scroll
+    // handling needs them stubbed so fireEvent can open the listbox in tests.
+    Element.prototype.hasPointerCapture = vi.fn();
+    Element.prototype.releasePointerCapture = vi.fn();
+    Element.prototype.scrollIntoView = vi.fn();
+    // Drop any deferred implementation a previous test in this file installed.
+    mockPlayerViewApi.getManagerTournaments.mockResolvedValue([]);
+  });
+
+  async function switchToTab(label: string) {
+    const tabTrigger = await screen.findByRole('combobox');
+    fireEvent.pointerDown(tabTrigger, { button: 0, ctrlKey: false });
+    fireEvent.click(tabTrigger);
+    await waitFor(() => {
+      expect(screen.getByRole('option', { name: label })).toBeDefined();
+    });
+    fireEvent.click(screen.getByRole('option', { name: label }));
+  }
+
+  /** Renders uncontrolled with the tournaments query held open; returns its resolver. */
+  function renderWithDeferredTournaments() {
+    mockStatsApi.getSeasons.mockResolvedValue(['2025', '2024']);
+    mockPlayerViewApi.getManagerStats.mockResolvedValue(makeStats(0));
+
+    let resolveTournaments!: (value: unknown[]) => void;
+    mockPlayerViewApi.getManagerTournaments.mockReturnValue(
+      new Promise<unknown[]>(resolve => {
+        resolveTournaments = resolve;
+      }),
+    );
+
+    renderCard();
+
+    // Resolving is not enough on its own: React Query settles the query across more
+    // than one microtask tick, so a bare `act(async () => resolve())` can return with
+    // isSuccess still false — which made an earlier draft of the second test below pass
+    // against the unfixed component. Flushing a macrotask inside act is what makes the
+    // fallback effect actually observe the empty list.
+    async function resolveEmpty() {
+      resolveTournaments([]);
+      await act(async () => {
+        await new Promise(resolve => setTimeout(resolve, 0));
+      });
+    }
+
+    return { resolveEmpty };
+  }
+
+  it('control: still falls back to All Time when the user has not touched the tab', async () => {
+    const { resolveEmpty } = renderWithDeferredTournaments();
+
+    const trigger = await screen.findByRole('combobox');
+    expect(trigger.textContent).toBe('By Tournament');
+
+    await resolveEmpty();
+
+    expect(trigger.textContent).toBe('All Time');
+  });
+
+  it('keeps an explicit By Season choice made while the tournaments query was still pending', async () => {
+    const { resolveEmpty } = renderWithDeferredTournaments();
+
+    await switchToTab('By Season');
+    const trigger = await screen.findByRole('combobox');
+    expect(trigger.textContent).toBe('By Season');
+
+    await resolveEmpty();
+
+    // Before the CR-01 fix this read 'All Time' — the user's choice was reverted
+    // and the underlying stats query switched slices under them.
+    expect(trigger.textContent).toBe('By Season');
   });
 });

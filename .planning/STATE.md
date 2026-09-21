@@ -5,11 +5,11 @@ milestone_name: Filter Defaults, Roster Ordering & Validation Backfill
 current_phase: 101
 current_phase_name: Validation Backfill & Planning Hygiene
 status: planning
-stopped_at: "Phase 100 COMPLETE and verified (100-VERIFICATION.md, status passed, 5/5 must-haves). Phase 101 has NO directory yet — no 101-CONTEXT.md, no 101-UI-SPEC.md, no plans — so the next command is /gsd-discuss-phase 101, NOT /gsd-plan-phase 101 (the frontmatter status: planning above is transition.md's unconditional template string, not a routing signal — see CLAUDE.md). Phase 100 shipped a ROST-11 regression that froze EVERY /roster action; found in UAT, bisected to PlayerTable.tsx's composed-sorting wiring, fixed in 5c6ae5b8, confirmed in a real browser by the operator. KEEP THIS VALUE ON ONE LINE: state.record-session overwrites only the first line and orphans any continuation."
-last_updated: "2026-09-21T03:14:26.127Z"
-last_activity: 2026-09-20
-last_activity_desc: Phase 100 complete, transitioned to Phase 101
-state_head: 9b1254213830d7e15f04ce2a5cec904c6c7485b3
+stopped_at: "Phase 101 context gathered (101-CONTEXT.md, 15 decisions, 4 areas); next command is /gsd-plan-phase 101. THREE deliverables: TEST-22 ten-phase audit, DOC-17 seed archival, plus the folded CLAUDE.md-staleness todo at partial scope. KEEP THIS VALUE ON ONE LINE."
+last_updated: "2026-09-21T18:29:05.301Z"
+last_activity: 2026-09-21
+last_activity_desc: Phase 101 context gathered (101-CONTEXT.md + 101-DISCUSSION-LOG.md, commit 5e487b64)
+state_head: 5e487b6468b6cd536f703d8a8446a4acbc75d64a
 progress:
   total_phases: 2
   completed_phases: 1
@@ -25,7 +25,7 @@ progress:
 See: .planning/PROJECT.md (updated 2026-09-19 at the v5.1 milestone close)
 
 **Core value:** A manager can run their entire team — roster to results — in one place, with stats flowing in automatically from SubTime CSV exports and available to players without extra work.
-**Current focus:** Phase 101 — Validation Backfill & Planning Hygiene (v5.2). Phase 100 is COMPLETE and verified 5/5; Phase 101 has no phase directory yet, so the next command is `/gsd-discuss-phase 101`, not `/gsd-plan-phase 101`. (Kept to ONE line: `state.record-session` overwrites only the first line and orphans any continuation — it did exactly that to this field during Phase 100's close.)
+**Current focus:** Phase 101 — Validation Backfill & Planning Hygiene (v5.2). Phase 100 is COMPLETE and verified 5/5; Phase 101 is now DISCUSSED (`101-CONTEXT.md`, 15 decisions), so the next command is `/gsd-plan-phase 101`, not `/gsd-discuss-phase 101`. THREE deliverables, not two: TEST-22, DOC-17, plus a folded CLAUDE.md-staleness todo at partial scope. (Kept to ONE line: `state.record-session` overwrites only the first line and orphans any continuation — it did exactly that again in § Session Continuity during the 2026-09-21 discuss session, leaving a dangling `/gsd-discuss-phase 101` fragment that had to be deleted by hand.)
 
 ---
 
@@ -33,9 +33,10 @@ See: .planning/PROJECT.md (updated 2026-09-19 at the v5.1 milestone close)
 
 Phase: 101 — Validation Backfill & Planning Hygiene
 Plan: Not started
-Status: NOT YET DISCUSSED — no `101-*` phase directory exists at all (no CONTEXT.md, no UI-SPEC.md,
-no plans). Next command is `/gsd-discuss-phase 101`, NOT `/gsd-plan-phase 101`.
-Last activity: 2026-09-20 — Phase 100 completed and verified.
+Status: DISCUSSED — `101-CONTEXT.md` written 2026-09-21 (15 decisions across 4 areas, committed
+`5e487b64`). No plans yet, so the next command is `/gsd-plan-phase 101`. **No UI-SPEC is needed**:
+Phase 101's ROADMAP entry carries no `**UI hint**` line and the phase touches no UI surface.
+Last activity: 2026-09-21 — Phase 101 context gathered.
 
 Phase 100 (Filter Defaults & Roster Ordering) — **COMPLETE**, verified 5/5
 (`100-VERIFICATION.md`, status `passed`). CARD-21, CARD-22 and ROST-11 all read `Complete`.
@@ -59,6 +60,7 @@ were innocent — the fault was purely the per-render identity churn described a
 column is still the right mechanism; the stated reason was wrong.
 
 Two standing cautions from that episode:
+
 - The frontend suite was **475/475 green** over a page that was completely unusable. jsdom has no
   layout, no focus trap and no scroll-lock measurement, so it cannot observe this class of defect.
   `5c6ae5b8` adds 3 regression tests for the parent-re-render path that had zero coverage, but they
@@ -271,10 +273,9 @@ promoted from PROJECT.md, and one Phase 80 residual. Same posture as v4.1 and v4
 
 ## Session Continuity
 
-Last session: 2026-09-21T03:14:26Z
-Stopped at: Phase 100 complete and verified. Phase 101 not yet discussed (no 101-CONTEXT.md,
-no 101-UI-SPEC.md, no phase directory) — next command is `/gsd-discuss-phase 101`.
-Resume file: None
+Last session: 2026-09-21T18:29:05.275Z
+Stopped at: Phase 101 context gathered (101-CONTEXT.md, 15 decisions, 4 areas); next command is /gsd-plan-phase 101. THREE deliverables: TEST-22 ten-phase audit, DOC-17 seed archival, plus the folded CLAUDE.md-staleness todo at partial scope. KEEP THIS VALUE ON ONE LINE.
+Resume file: .planning/phases/101-validation-backfill-planning-hygiene/101-CONTEXT.md
 
 ## Operator Next Steps
 

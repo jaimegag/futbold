@@ -52,7 +52,7 @@ _All phases 1–99 (v0.1–v5.1) are complete and archived — per-milestone det
 **Milestone goal:** Fix two filter/ordering defaults that read wrong, and close the
 validation-traceability ledger carried forward since v4.2.
 
-- [ ] **Phase 100: Filter Defaults & Roster Ordering**
+- [x] **Phase 100: Filter Defaults & Roster Ordering** (completed 2026-09-20)
 - [ ] **Phase 101: Validation Backfill & Planning Hygiene**
 
 <details>
@@ -112,7 +112,7 @@ every reachable state, for both auth modes and both breakpoints.
      browser, since jsdom cannot observe rendered row order.
   5. `cd frontend && npm run lint && npm run test && npm run build` all pass.
 
-**Plans:** 3/3 plans executed
+**Plans:** 3/3 plans complete
 **UI hint**: yes
 
 Plans:
@@ -158,7 +158,7 @@ Plans:
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 100 — Filter Defaults & Roster Ordering | 3/3 | In Progress|  |
+| 100 — Filter Defaults & Roster Ordering | 3/3 | Complete    | 2026-09-20 |
 | 101 — Validation Backfill & Planning Hygiene | 0/TBD | Not started | - |
 
 Phases 1–99 (v0.1–v5.1): all complete — see `.planning/milestones/` for per-milestone detail.

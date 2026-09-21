@@ -2,20 +2,20 @@
 gsd_state_version: "1.0"
 milestone: v5.2
 milestone_name: Filter Defaults, Roster Ordering & Validation Backfill
-current_phase: 100
-current_phase_name: Filter Defaults & Roster Ordering
-status: executing
-stopped_at: Completed 100-03-PLAN.md Task 1 (D-100-10 doc amendment) and Task 3's automated frontend gate only; Task 2 and all seven Task 3 human-check items deliberately deferred to orchestrator + human operator (see 100-03-SUMMARY.md)
-last_updated: "2026-09-20T23:04:50.210Z"
+current_phase: 101
+current_phase_name: Validation Backfill & Planning Hygiene
+status: planning
+stopped_at: "Phase 100 COMPLETE and verified (100-VERIFICATION.md, status passed, 5/5 must-haves). Phase 101 has NO directory yet — no 101-CONTEXT.md, no 101-UI-SPEC.md, no plans — so the next command is /gsd-discuss-phase 101, NOT /gsd-plan-phase 101 (the frontmatter status: planning above is transition.md's unconditional template string, not a routing signal — see CLAUDE.md). Phase 100 shipped a ROST-11 regression that froze EVERY /roster action; found in UAT, bisected to PlayerTable.tsx's composed-sorting wiring, fixed in 5c6ae5b8, confirmed in a real browser by the operator. KEEP THIS VALUE ON ONE LINE: state.record-session overwrites only the first line and orphans any continuation."
+last_updated: "2026-09-21T03:14:26.127Z"
 last_activity: 2026-09-20
-last_activity_desc: Phase 100 execution started
-state_head: d0d936df561ddb26504bb6ff93845d0fe817caff
+last_activity_desc: Phase 100 complete, transitioned to Phase 101
+state_head: 9b1254213830d7e15f04ce2a5cec904c6c7485b3
 progress:
   total_phases: 2
-  completed_phases: 0
+  completed_phases: 1
   total_plans: 3
-  completed_plans: 2
-  percent: 0
+  completed_plans: 3
+  percent: 50
 ---
 
 # Project State: Futbold
@@ -25,39 +25,52 @@ progress:
 See: .planning/PROJECT.md (updated 2026-09-19 at the v5.1 milestone close)
 
 **Core value:** A manager can run their entire team — roster to results — in one place, with stats flowing in automatically from SubTime CSV exports and available to players without extra work.
-**Current focus:** Phase 100 — Filter Defaults & Roster Ordering
-2026-09-20 (Phases 100–101, coarse granularity, 5/5 requirements mapped). `100-CONTEXT.md` and
-`100-UI-SPEC.md` and 3 plans all exist and the plan-checker has passed — next step is
-`/gsd-execute-phase 100`.
+**Current focus:** Phase 101 — Validation Backfill & Planning Hygiene (v5.2). Phase 100 is COMPLETE and verified 5/5; Phase 101 has no phase directory yet, so the next command is `/gsd-discuss-phase 101`, not `/gsd-plan-phase 101`. (Kept to ONE line: `state.record-session` overwrites only the first line and orphans any continuation — it did exactly that to this field during Phase 100's close.)
 
 ---
 
 ## Current Position
 
-Phase: 100 (Filter Defaults & Roster Ordering) — EXECUTING
-Plan: 3 of 3
-Status: Ready to execute
-gsd-plan-checker returned VERIFICATION PASSED with 0 blockers, 0 warnings and 0 info items.
-Requirements 3/3 covered, decision coverage 15/15, post-planning gap analysis 18/18. Both
-deterministic probes are clean across 29 commands (0 path-resolvability findings, 0 missing
-failing-directions). Next command is `/gsd-execute-phase 100`.
-Last activity: 2026-09-20 — Phase 100 execution started
-and with no plain SPEC the spec-less probe fallback fired: all 9 edges (CARD-21/CARD-22/ROST-11 ×
-adjacency/empty/ordering) resolved explicit into must_haves, all 7 resolved UI-SPEC considerations
-lifted, and the 22 dismissed ones correctly not lifted. Two PATTERNS.md claims were verified against
-live code rather than inherited: D-100-04 is already satisfied by `defaultTournamentSelection`
-(`tournaments.find(t => t.isActive) ?? tournaments[0]` over an already player-scoped query), and a
-wrapped `onSortingChange` ALONE cannot work — TanStack v8 drops sorting-state entries whose column
-has no def, so a real column plus `columnVisibility` must ship together as one mechanism.
-CORRECTION worth keeping: the planner reported the decision-coverage gate as vacuous (`total: 0`)
-and blamed the three-part `D-100-01` id shape. That was wrong — it had the arguments reversed.
-Invoked as the spine specifies (`check.decision-coverage-plan <phase_dir> <context_path>`) it
-returns 15/15 covered. The id shape parses fine and the gate is sound; do not "fix" it.
-Prior: `/gsd-discuss-phase 100` captured 15 decisions across 5 areas. Two override CARD-21/CARD-22
-as written: the filter order becomes **By Tournament, By Season, All Time** (matching
-`StatsPage.tsx:104-108`, which therefore needs no change) and the default tab becomes **By
-Tournament**, not By Season. D-100-10 amends REQUIREMENTS.md and ROADMAP criteria 1–2 in-phase to
-match.
+Phase: 101 — Validation Backfill & Planning Hygiene
+Plan: Not started
+Status: NOT YET DISCUSSED — no `101-*` phase directory exists at all (no CONTEXT.md, no UI-SPEC.md,
+no plans). Next command is `/gsd-discuss-phase 101`, NOT `/gsd-plan-phase 101`.
+Last activity: 2026-09-20 — Phase 100 completed and verified.
+
+Phase 100 (Filter Defaults & Roster Ordering) — **COMPLETE**, verified 5/5
+(`100-VERIFICATION.md`, status `passed`). CARD-21, CARD-22 and ROST-11 all read `Complete`.
+Shipped: one shared `STATS_FILTER_OPTIONS` module driving both card surfaces (order By Tournament,
+By Season, All Time; default By Tournament; All-Time fallback when the tournament list resolves
+empty), and deactivated players grouped below active ones on `/roster` in both renderers.
+`StatsPage.tsx` remains the untouched oracle (blob `6a1e5e88…`).
+
+**Phase 100 shipped a regression and UAT caught it — read this before touching ROST-11.**
+100-02's first implementation froze EVERY `/roster` action (Edit, Add player, Get Link) in a real
+browser. A three-step bisect isolated it to `PlayerTable.tsx`: `composedSorting` was rebuilt as a
+brand-new array on every render and fed into `state.sorting`, while `onSortingChange` stripped the
+pinned key back out and the next render re-added it — so TanStack saw a different sorting-state
+identity on every pass. Fixed in `5c6ae5b8` by storing the composed sorting in state (stable
+reference) and normalizing through a functional updater.
+
+CORRECTION to the pre-phase note that used to sit here: it claimed a wrapped `onSortingChange`
+ALONE cannot work, and that a real column plus `columnVisibility` "must ship together as one
+mechanism". The bisect proved BOTH `columns.tsx`'s hidden column and the `columnVisibility` line
+were innocent — the fault was purely the per-render identity churn described above. The hidden
+column is still the right mechanism; the stated reason was wrong.
+
+Two standing cautions from that episode:
+- The frontend suite was **475/475 green** over a page that was completely unusable. jsdom has no
+  layout, no focus trap and no scroll-lock measurement, so it cannot observe this class of defect.
+  `5c6ae5b8` adds 3 regression tests for the parent-re-render path that had zero coverage, but they
+  guard that path, NOT the symptom. Any ROST-11 change needs real-browser verification.
+- `RosterPage.handleDeactivate` and `handleDelete` both call native `confirm()`, which blocks
+  browser automation entirely. CLAUDE.md still states deactivate needs no confirm — it is wrong.
+
+Prior: `/gsd-discuss-phase 100` captured 15 decisions across 5 areas. Two overrode CARD-21/CARD-22
+as written: the filter order became **By Tournament, By Season, All Time** (matching
+`StatsPage.tsx:104-108`, which therefore needed no change) and the default tab became **By
+Tournament**, not By Season. D-100-10 amended REQUIREMENTS.md and ROADMAP criteria 1–2 in-phase to
+match; that amendment shipped in `d0d936df`.
 
 ## Milestone History — v5.1 (closed 2026-09-19)
 
@@ -258,18 +271,29 @@ promoted from PROJECT.md, and one Phase 80 residual. Same posture as v4.1 and v4
 
 ## Session Continuity
 
-Last session: 2026-09-20T23:04:50.185Z
-Stopped at: Completed 100-03-PLAN.md Task 1 (D-100-10 doc amendment) and Task 3's automated frontend gate only; Task 2 and all seven Task 3 human-check items deliberately deferred to orchestrator + human operator (see 100-03-SUMMARY.md)
-UI-specced or planned.
+Last session: 2026-09-21T03:14:26Z
+Stopped at: Phase 100 complete and verified. Phase 101 not yet discussed (no 101-CONTEXT.md,
+no 101-UI-SPEC.md, no phase directory) — next command is `/gsd-discuss-phase 101`.
 Resume file: None
 
 ## Operator Next Steps
 
-- Phase 100 is discussed. ROADMAP marks it `**UI hint**: yes` and there is no `100-UI-SPEC.md`, so
-  the next command is `/gsd-ui-phase 100`, then `/gsd-plan-phase 100`. Going straight to plan skips
-  a step.
-- Phase 101 (Validation Backfill & Planning Hygiene) is independent of Phase 100 and has no
-  `101-CONTEXT.md` — it needs `/gsd-discuss-phase 101` before planning.
+- **Phase 100 is COMPLETE and verified** (`100-VERIFICATION.md`, status `passed`, 5/5 must-haves).
+  CARD-21, CARD-22 and ROST-11 all read `Complete` in REQUIREMENTS.md.
+- **Phase 101 needs `/gsd-discuss-phase 101` next** — it has no phase directory at all (no
+  `101-CONTEXT.md`, no `101-UI-SPEC.md`, no plans). Do NOT route to `/gsd-plan-phase 101` on the
+  strength of the frontmatter's `status: planning`; that string is written unconditionally by
+  `transition.md` (see CLAUDE.md, "A closed phase hands off to /gsd-discuss-phase").
+- **Two findings from Phase 100's UAT worth acting on, neither in Phase 101's scope:**
+  1. **CLAUDE.md is wrong about deactivate.** It states "Deactivate: `PATCH` — no confirm needed in
+     UI (reversible)", but `RosterPage.handleDeactivate` *does* call native `confirm()` (so does
+     `handleDelete`). Consequence: neither action can be driven by browser automation at all — a
+     native modal blocks every extension command.
+  2. **A green frontend suite does not cover ROST-11.** The suite was 475/475 green over a defect
+     that made `/roster` completely unusable, because the pre-existing row-action test wired every
+     handler to a bare `vi.fn()` so `PlayerTable` never re-rendered. `5c6ae5b8` adds 3 regression
+     tests for that path, but jsdom structurally cannot observe the freeze itself — any future
+     ROST-11 change needs real-browser verification.
 
 ### Quick Tasks Completed
 

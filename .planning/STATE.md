@@ -5,15 +5,15 @@ milestone_name: Filter Defaults, Roster Ordering & Validation Backfill
 current_phase: 101
 current_phase_name: Validation Backfill & Planning Hygiene
 status: planning
-stopped_at: "Phase 101 context gathered (101-CONTEXT.md, 15 decisions, 4 areas); next command is /gsd-plan-phase 101. THREE deliverables: TEST-22 ten-phase audit, DOC-17 seed archival, plus the folded CLAUDE.md-staleness todo at partial scope. KEEP THIS VALUE ON ONE LINE."
-last_updated: "2026-09-21T18:29:05.301Z"
+stopped_at: "Phase 101 PLANNED — 4 plans in 2 waves (97d82215, revised d5937e74); plan-checker PASSED on revision iteration 2, 0 blockers 0 warnings. Next command is /gsd-execute-phase 101. THREE deliverables: TEST-22 ten-phase audit, DOC-17 seed archival, plus the folded CLAUDE.md-staleness todo at partial scope. KEEP THIS VALUE ON ONE LINE."
+last_updated: "2026-09-21T19:30:25.957Z"
 last_activity: 2026-09-21
-last_activity_desc: Phase 101 context gathered (101-CONTEXT.md + 101-DISCUSSION-LOG.md, commit 5e487b64)
-state_head: 5e487b6468b6cd536f703d8a8446a4acbc75d64a
+last_activity_desc: Phase 101 planned — 4 plans in 2 waves, plan-checker passed (97d82215, d5937e74)
+state_head: d5937e74705813c08cb02132d4715d7c323040b2
 progress:
   total_phases: 2
   completed_phases: 1
-  total_plans: 3
+  total_plans: 7
   completed_plans: 3
   percent: 50
 ---
@@ -25,18 +25,20 @@ progress:
 See: .planning/PROJECT.md (updated 2026-09-19 at the v5.1 milestone close)
 
 **Core value:** A manager can run their entire team — roster to results — in one place, with stats flowing in automatically from SubTime CSV exports and available to players without extra work.
-**Current focus:** Phase 101 — Validation Backfill & Planning Hygiene (v5.2). Phase 100 is COMPLETE and verified 5/5; Phase 101 is now DISCUSSED (`101-CONTEXT.md`, 15 decisions), so the next command is `/gsd-plan-phase 101`, not `/gsd-discuss-phase 101`. THREE deliverables, not two: TEST-22, DOC-17, plus a folded CLAUDE.md-staleness todo at partial scope. (Kept to ONE line: `state.record-session` overwrites only the first line and orphans any continuation — it did exactly that again in § Session Continuity during the 2026-09-21 discuss session, leaving a dangling `/gsd-discuss-phase 101` fragment that had to be deleted by hand.)
+**Current focus:** Phase 101 — Validation Backfill & Planning Hygiene (v5.2). Phase 100 is COMPLETE and verified 5/5; Phase 101 is now PLANNED (4 plans in 2 waves, plan-checker passed with 0 blockers and 0 warnings), so the next command is `/gsd-execute-phase 101`. THREE deliverables, not two: TEST-22, DOC-17, plus a folded CLAUDE.md-staleness todo at partial scope. (Kept to ONE line: `state.record-session` overwrites only the first line and orphans any continuation — it did exactly that again in § Session Continuity during the 2026-09-21 discuss session, leaving a dangling `/gsd-discuss-phase 101` fragment that had to be deleted by hand.)
 
 ---
 
 ## Current Position
 
-Phase: 101 — Validation Backfill & Planning Hygiene
+Phase: 101 (Validation Backfill & Planning Hygiene) — READY TO EXECUTE
 Plan: Not started
-Status: DISCUSSED — `101-CONTEXT.md` written 2026-09-21 (15 decisions across 4 areas, committed
-`5e487b64`). No plans yet, so the next command is `/gsd-plan-phase 101`. **No UI-SPEC is needed**:
-Phase 101's ROADMAP entry carries no `**UI hint**` line and the phase touches no UI surface.
-Last activity: 2026-09-21 — Phase 101 context gathered.
+Status: PLANNED — 4 plans in 2 waves (`97d82215`, revised `d5937e74`). Plan-checker **PASSED** on
+revision iteration 2: 0 blockers, 0 warnings. Requirements coverage 2/2 (TEST-22, DOC-17); decision
+coverage 15/15. Next command is `/gsd-execute-phase 101`. **No UI-SPEC is needed**: the ROADMAP entry
+carries no `**UI hint**` line and the phase touches no UI surface — the blocking UI safety gate fired
+on the word "frontend" inside conditional success criterion 5 and was skipped deliberately.
+Last activity: 2026-09-21 — Phase 101 planned (4 plans).
 
 Phase 100 (Filter Defaults & Roster Ordering) — **COMPLETE**, verified 5/5
 (`100-VERIFICATION.md`, status `passed`). CARD-21, CARD-22 and ROST-11 all read `Complete`.
@@ -274,19 +276,22 @@ promoted from PROJECT.md, and one Phase 80 residual. Same posture as v4.1 and v4
 ## Session Continuity
 
 Last session: 2026-09-21T18:29:05.275Z
-Stopped at: Phase 101 context gathered (101-CONTEXT.md, 15 decisions, 4 areas); next command is /gsd-plan-phase 101. THREE deliverables: TEST-22 ten-phase audit, DOC-17 seed archival, plus the folded CLAUDE.md-staleness todo at partial scope. KEEP THIS VALUE ON ONE LINE.
+Stopped at: Phase 101 PLANNED — 4 plans in 2 waves (97d82215, revised d5937e74); plan-checker PASSED on revision iteration 2, 0 blockers 0 warnings. Next command is /gsd-execute-phase 101. THREE deliverables: TEST-22 ten-phase audit, DOC-17 seed archival, plus the folded CLAUDE.md-staleness todo at partial scope. KEEP THIS VALUE ON ONE LINE.
 Resume file: .planning/phases/101-validation-backfill-planning-hygiene/101-CONTEXT.md
 
 ## Operator Next Steps
 
 - **Phase 100 is COMPLETE and verified** (`100-VERIFICATION.md`, status `passed`, 5/5 must-haves).
   CARD-21, CARD-22 and ROST-11 all read `Complete` in REQUIREMENTS.md.
-- **Phase 101 needs `/gsd-plan-phase 101` next** — `101-CONTEXT.md` now exists (written 2026-09-21,
-  commit `5e487b64`, 15 decisions across 4 areas), and CONTEXT.md's presence is exactly what decides
-  this per CLAUDE.md's "A closed phase hands off to /gsd-discuss-phase" check: absent → discuss,
-  present → plan. No `101-UI-SPEC.md` is needed — the ROADMAP entry carries no `**UI hint**` line.
+- **Phase 101 needs `/gsd-execute-phase 101` next** — 4 plans in 2 waves (`97d82215`, revised
+  `d5937e74`); plan-checker PASSED on revision iteration 2 with 0 blockers and 0 warnings.
+  Requirements coverage 2/2, decision coverage 15/15 (the `check decision-coverage-plan` gate does
+  parse `D-101-NN` ids — an earlier claim that it abstains on them was wrong).
   Still do NOT route off the frontmatter's `status: planning`; that string is written
-  unconditionally by `transition.md` and pointed the wrong way for this very phase until today.
+  unconditionally by `transition.md`, `state.planned-phase` left it untouched, and it has now
+  pointed the wrong way for this phase twice. `progress.percent` was hand-corrected from the 43
+  that `state.planned-phase` wrote (plan-based, 3 of 7) back to 50 (phase-based, 1 of 2) — the
+  convention the ROADMAP progress table uses.
 - **Phase 101 has THREE deliverables, not two** — TEST-22 and DOC-17, plus the pending CLAUDE.md
   gsd-core-staleness todo, folded into scope at partial depth during discussion (D-101-14/15). The
   todo stays in `pending/` afterwards, carrying the prose/line-number rows as named residuals.

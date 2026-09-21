@@ -146,11 +146,23 @@ v4.2/v5.1 close notes.
      confirmed by a clean-checkout run of `bash scripts/__tests__/doc-links.test.sh`.
   5. If any closed gap touches `frontend/`, `cd frontend && npm run lint && npm run test && npm run build`
      all pass before the phase closes.
-**Plans**: TBD
+**Plans:** 4 plans
 
 Plans:
+**Wave 1**
 
-- [ ] 101-01: TBD (assigned during `/gsd-plan-phase 101`)
+- [ ] 101-01-PLAN.md — Ten-phase Nyquist triage against each phase's own artifacts, the
+  `101-VALIDATION-LEDGER.md` record, and the measured flag count that sizes the deep pass (TEST-22)
+- [ ] 101-02-PLAN.md — `SEED-002` archived out of `.planning/seeds/` into the unversioned milestones
+  seeds bucket, and CLAUDE.md's classification table split into distinct dormant-seed and
+  resolved-seed rows (DOC-17)
+
+**Wave 2** *(blocked on Wave 1 completion)*
+
+- [ ] 101-03-PLAN.md — Folded todo at partial depth: four mechanical re-checks against the installed
+  gsd-core tree, the CLAUDE.md corrections they justify, and explicit residual markers on the rest
+- [ ] 101-04-PLAN.md — Deep pass on the flagged phases, genuine gaps closed with real passing tests,
+  the `{NN}-VALIDATION.md` records, and the `MILESTONES.md` stale-set correction (TEST-22)
 
 ---
 
@@ -159,7 +171,7 @@ Plans:
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 100 — Filter Defaults & Roster Ordering | 3/3 | Complete    | 2026-09-20 |
-| 101 — Validation Backfill & Planning Hygiene | 0/TBD | Not started | - |
+| 101 — Validation Backfill & Planning Hygiene | 0/4 | Not started | - |
 
 Phases 1–99 (v0.1–v5.1): all complete — see `.planning/milestones/` for per-milestone detail.
 

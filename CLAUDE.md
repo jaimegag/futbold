@@ -593,10 +593,18 @@ Every CRUD feature follows this pattern — do not deviate:
 
 ## API Conventions
 
-- Deactivate: `PATCH /{id}/deactivate` — no confirm needed in UI (reversible)
-- Reactivate: `PATCH /{id}/reactivate` — no confirm needed (reversible)
+- Deactivate: `PATCH /{id}/deactivate` — reversible, but the UI **does** wrap it in a native `confirm()` (`RosterPage.handleDeactivate:66`). This line previously claimed no confirm was needed; that was wrong.
+- Reactivate: `PATCH /{id}/reactivate` — no confirm needed (reversible). Verified: `handleReactivate` calls `mutate` directly.
 - Delete: `DELETE /{id}` → 204 No Content — requires `confirm()` guard in UI (irreversible)
 - Conflict: 409 with JSON error body
+
+- **A native `confirm()` blocks browser automation outright — plan around it.** Deactivate and
+  Delete cannot be driven by Claude-in-Chrome or any CDP-based tool: a native modal stops the
+  extension receiving *any* further command, and the tab reads as frozen. Drive those two by hand,
+  or call the API directly. The same applies to every other `window.confirm` in the app —
+  `MatchesPage`, `TournamentPage`, `SquadPicker`, `MatchEventsSection`, `LeagueStandingsTable`,
+  `CupBracketSection`. Corrected in Phase 100 UAT, where this file's stale "no confirm needed"
+  claim sent a browser-automation session chasing a phantom tooling fault.
 
 ## Deployment — Frontend Port
 

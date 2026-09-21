@@ -81,9 +81,33 @@ coverage:
     human_judgment: false
   - id: D3
     description: "CARD-22 confirmed under both a token URL and a manager session; ROST-11 grouping confirmed in a real browser below 768px; the D-100-03/D-100-05 dev-database branches exercised and reverted — ROADMAP criterion 4 and the real-browser/dev-database halves of criteria 1-3"
-    verification: []
+    verification:
+      - kind: manual
+        ref: "Human-check 1 (CARD-21 /cards) — DOM read: tabs in order By Tournament/By Season/All Time, exactly one aria-pressed=true (By Tournament), picker preselected 'UATourney', no 'No filter selected'"
+        status: pass
+      - kind: manual
+        ref: "Human-check 2 (CARD-22 manager path, /players/16) — opened Radix Select: 3 options in DOM order, exactly one checked (By Tournament)"
+        status: pass
+      - kind: manual
+        ref: "Human-check 3 (CARD-22 token path) — link minted via Get Link row action (buildTokenHref); order/default confirmed by orchestrator under the ?token= URL, and independently by the operator in a private window with NO manager session"
+        status: pass
+      - kind: manual
+        ref: "Human-check 4 (D-100-03 active flag) — starred EDP Spring Classic (id 7, deliberately NOT the newest); /cards preselection moved UATourney -> EDP Spring Classic; DB confirmed exactly 1 active (V15 partial index held)"
+        status: pass
+      - kind: manual
+        ref: "Human-check 5 (D-100-05 empty list) — created #77 (id 26) with provably zero match_squads and zero player_match_stats rows; card opens on All Time, zero tournament pickers rendered"
+        status: pass
+      - kind: manual
+        ref: "Human-check 6 DESKTOP half — 7 sort states (default, # x1 removed, # desc, Name asc/desc/removed, Preferred): allStatesGroupingOk=true, #6 and #50 at the tail in every state, head row varies so sorts genuinely apply"
+        status: pass
+      - kind: manual
+        ref: "Human-check 6 BELOW-768px half (ROADMAP criterion 4) — NOT CONFIRMED. resize_window reported success twice but window.innerWidth stayed 1221 and matchMedia('(max-width: 767px)') stayed false; an abort guard refused to emit a false pass. Outstanding for the operator."
+        status: fail
+      - kind: manual
+        ref: "Human-check 7 (revert the augmentation) — OUTSTANDING at time of writing"
+        status: fail
     human_judgment: true
-    rationale: "Explicitly out of this executor's scope by direct operator instruction — no dev server was started, no token was minted, no browser was opened, and no dev-database state was touched. Deferred jointly to the orchestrator and the human operator; see 'Deferred to orchestrator + human operator' below for the itemized list."
+    rationale: "Out of the ORIGINAL executor's scope by operator instruction; subsequently performed by the orchestrator + operator pairing. Five of seven checks confirmed, plus the desktop half of check 6. The below-768px half and the revert remain outstanding — see 'Orchestrator + Operator Verification' below. A production defect was found during this verification and fixed in 5c6ae5b8."
 
 # Metrics
 duration: ~11min
@@ -295,6 +319,80 @@ checks for T-100-08; T-100-10 simply does not apply since no server was started)
   `.planning/ROADMAP.md` (`git status --short` showed only those two files before this SUMMARY's
   own commit)
 
+## Orchestrator + Operator Verification
+
+**This section supersedes "Deferred to orchestrator + human operator" above.** That section was
+accurate for the executor's own run and is kept verbatim as the record of why the work was split.
+The deferred items were subsequently performed by the orchestrator and the human operator.
+
+### A production defect was found by this verification (and fixed)
+
+The single most important outcome. Check 6 could not even begin because **every action on
+`/roster` — Edit, Add player, Get Link — froze the browser**. Reverting 100-02's two source files
+restored them; a three-step bisect isolated the cause to `PlayerTable.tsx`'s composed-sorting
+wiring (`columns.tsx` and the `columnVisibility` line were both cleared as innocent).
+
+`composedSorting` was rebuilt as a brand-new array on every render and handed to `state.sorting`,
+while `onSortingChange` stripped the pinned key back out and the next render re-added it — so
+TanStack saw a different sorting-state identity every pass. Fixed in **`5c6ae5b8`** by storing the
+composed sorting in state (stable reference) and normalizing through a functional updater.
+Operator confirmed all three actions respond after the fix.
+
+**Two process findings worth more than the fix itself:**
+
+1. **The suite was 475/475 green over a defect that made `/roster` unusable.** The existing row-
+   action test wired every handler to a bare `vi.fn()`, so clicking one changed nothing and
+   `PlayerTable` never re-rendered — the real `RosterPage` handlers call `setState`. That
+   re-render path had zero coverage. `5c6ae5b8` adds 3 regression tests for it.
+2. **jsdom structurally cannot observe this class of defect** (no layout, no focus trap, no
+   scroll-lock measurement). The regression tests guard the re-render path, NOT the symptom.
+   Any future ROST-11 change needs real-browser verification.
+
+### Check status
+
+| # | Item | Status |
+|---|---|---|
+| Task 2 | Dev environment | ✅ both servers up; D-100-15 proven from live process env (0 `VITE_`, 0 `SPRING_`), not from `.env.local` |
+| 1 | CARD-21 `/cards` order + default | ✅ confirmed via DOM |
+| 2 | CARD-22 manager path | ✅ confirmed via DOM |
+| 3 | CARD-22 token path | ✅ confirmed — orchestrator under `?token=`, operator in a private window with no session |
+| 4 | D-100-03 active-flag branch | ✅ confirmed, and genuinely discriminating |
+| 5 | D-100-05 empty-list fallback | ✅ confirmed |
+| 6 | ROST-11 desktop | ✅ 7 sort states, all grouping-ok |
+| 6 | ROST-11 below 768px | ❌ **NOT CONFIRMED** — see below |
+| 7 | Revert the augmentation | ⏳ **OUTSTANDING** |
+
+Token link minted via the Get Link row action: `/players/16?token=37665ce9-…` (`buildTokenHref`).
+
+### Why the below-768px half is not confirmed
+
+`resize_window` reported success twice (390×844, then 500×900) while `window.innerWidth` stayed
+**1221** and `matchMedia('(max-width: 767px)')` stayed false. An abort guard in the probe refused
+to emit a verdict rather than produce a false pass. A card-stack DOM read *was* taken and showed
+correct order in all three sort states — but that was read while the stack was `display:none` at
+desktop width, which re-proves only that both renderers share `getRowModel().rows`. ROADMAP
+criterion 4 exists precisely because rendered layout below 768px cannot be established that way.
+
+### Dev-database augmentation still to revert (check 7)
+
+| Change | Revert | Who |
+|---|---|---|
+| EDP Spring Classic (id 7) starred | Clear active tournament | orchestrator (no `confirm()`) |
+| Player #77 `ZZ Temp Verify Player` (id 26) created | Delete player | **operator** — `confirm()`-guarded |
+| #50 Owen Marsh deactivated | Reactivate | orchestrator (no `confirm()`) |
+
+Baseline to restore: **4 tournaments / 0 active; 12 players; #6 Dorian Wells the only inactive.**
+`scripts/seed-demo.sh` was **not** run at any point.
+
+### Incidental findings (not fixed here)
+
+- **CLAUDE.md is wrong about deactivate.** It states "Deactivate: `PATCH` — no confirm needed in UI
+  (reversible)", but `RosterPage.handleDeactivate` **does** call native `confirm()`. Same class of
+  stale guidance as the `/p/:token` route note. Deactivate and Delete therefore cannot be driven by
+  browser automation at all — a native modal blocks every extension command.
+- A `PlayerForm` dialog remained mounted (`[role="dialog"]` present) after a successful create and
+  after clicking Cancel. Not investigated; recorded rather than silently dropped.
+
 ---
 *Phase: 100-filter-defaults-roster-ordering*
-*Completed: 2026-09-20 (partial — see "Deferred to orchestrator + human operator")*
+*Completed: 2026-09-20 (partial — see "Orchestrator + Operator Verification")*

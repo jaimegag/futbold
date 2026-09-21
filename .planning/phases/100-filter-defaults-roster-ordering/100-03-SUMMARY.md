@@ -101,18 +101,18 @@ coverage:
         ref: "Human-check 6 DESKTOP half — 7 sort states (default, # x1 removed, # desc, Name asc/desc/removed, Preferred): allStatesGroupingOk=true, #6 and #50 at the tail in every state, head row varies so sorts genuinely apply"
         status: pass
       - kind: manual
-        ref: "Human-check 6 BELOW-768px half (ROADMAP criterion 4) — NOT CONFIRMED. resize_window reported success twice but window.innerWidth stayed 1221 and matchMedia('(max-width: 767px)') stayed false; an abort guard refused to emit a false pass. Outstanding for the operator."
-        status: fail
+        ref: "Human-check 6 BELOW-768px half (ROADMAP criterion 4) — confirmed by the OPERATOR in a real browser: the md:hidden card stack keeps #6 and #50 below every active player under ascending and descending jersey sort. The orchestrator could NOT verify this itself — resize_window reported success twice while window.innerWidth stayed 1221 and matchMedia('(max-width: 767px)') stayed false, and an abort guard refused to emit a false pass."
+        status: pass
       - kind: manual
-        ref: "Human-check 7 (revert the augmentation) — OUTSTANDING at time of writing"
-        status: fail
+        ref: "Human-check 7 (revert the augmentation) — complete. Baseline re-verified against the database: 4 tournaments / 0 active, 12 players, #6 Dorian Wells the only inactive, #77 absent."
+        status: pass
     human_judgment: true
-    rationale: "Out of the ORIGINAL executor's scope by operator instruction; subsequently performed by the orchestrator + operator pairing. Five of seven checks confirmed, plus the desktop half of check 6. The below-768px half and the revert remain outstanding — see 'Orchestrator + Operator Verification' below. A production defect was found during this verification and fixed in 5c6ae5b8."
+    rationale: "Out of the ORIGINAL executor's scope by operator instruction; subsequently performed by the orchestrator + operator pairing. All seven checks confirmed and the dev-database augmentation fully reverted. A production defect was found during this verification and fixed in 5c6ae5b8."
 
 # Metrics
 duration: ~11min
 completed: 2026-09-20
-status: halted
+status: complete
 ---
 
 # Phase 100 Plan 03: Documentation Amendment & Frontend Gate (Partial — Scoped Execution) Summary
@@ -359,30 +359,37 @@ Operator confirmed all three actions respond after the fix.
 | 4 | D-100-03 active-flag branch | ✅ confirmed, and genuinely discriminating |
 | 5 | D-100-05 empty-list fallback | ✅ confirmed |
 | 6 | ROST-11 desktop | ✅ 7 sort states, all grouping-ok |
-| 6 | ROST-11 below 768px | ❌ **NOT CONFIRMED** — see below |
-| 7 | Revert the augmentation | ⏳ **OUTSTANDING** |
+| 6 | ROST-11 below 768px | ✅ confirmed by the operator (orchestrator could not — see below) |
+| 7 | Revert the augmentation | ✅ complete, baseline re-verified against the DB |
 
 Token link minted via the Get Link row action: `/players/16?token=37665ce9-…` (`buildTokenHref`).
 
-### Why the below-768px half is not confirmed
+### The below-768px half needed the operator — the orchestrator could not observe it
 
-`resize_window` reported success twice (390×844, then 500×900) while `window.innerWidth` stayed
-**1221** and `matchMedia('(max-width: 767px)')` stayed false. An abort guard in the probe refused
-to emit a verdict rather than produce a false pass. A card-stack DOM read *was* taken and showed
-correct order in all three sort states — but that was read while the stack was `display:none` at
-desktop width, which re-proves only that both renderers share `getRowModel().rows`. ROADMAP
-criterion 4 exists precisely because rendered layout below 768px cannot be established that way.
+ROADMAP criterion 4 was **confirmed by the operator** in a real browser: below 768px the
+`md:hidden` card stack keeps #6 and #50 below every active player, under ascending and descending
+jersey sort.
 
-### Dev-database augmentation still to revert (check 7)
+The orchestrator could not establish it. `resize_window` reported success twice (390×844, then
+500×900) while `window.innerWidth` stayed **1221** and `matchMedia('(max-width: 767px)')` stayed
+false. An abort guard in the probe refused to emit a verdict rather than produce a false pass. A
+card-stack DOM read *was* taken and showed correct order in all three sort states — but it was
+read while the stack was `display:none` at desktop width, which re-proves only that both renderers
+share `getRowModel().rows`. Criterion 4 exists precisely because rendered layout below 768px cannot
+be established that way. **Recorded as a standing limitation: this criterion is not
+orchestrator-verifiable with the current browser tooling.**
 
-| Change | Revert | Who |
+### Dev-database augmentation — reverted (check 7)
+
+| Change | Revert | Done by |
 |---|---|---|
-| EDP Spring Classic (id 7) starred | Clear active tournament | orchestrator (no `confirm()`) |
-| Player #77 `ZZ Temp Verify Player` (id 26) created | Delete player | **operator** — `confirm()`-guarded |
-| #50 Owen Marsh deactivated | Reactivate | orchestrator (no `confirm()`) |
+| EDP Spring Classic (id 7) starred | Cleared active tournament | orchestrator |
+| Player #77 `ZZ Temp Verify Player` (id 26) created | Player deleted | operator (`confirm()`-guarded) |
+| #50 Owen Marsh deactivated | Reactivated | orchestrator |
 
-Baseline to restore: **4 tournaments / 0 active; 12 players; #6 Dorian Wells the only inactive.**
-`scripts/seed-demo.sh` was **not** run at any point.
+Baseline re-verified against the database after the revert: **4 tournaments / 0 active; 12 players;
+#6 Dorian Wells the only inactive; #77 absent.** `scripts/seed-demo.sh` was **not** run at any
+point.
 
 ### Incidental findings (not fixed here)
 

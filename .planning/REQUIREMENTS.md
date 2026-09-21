@@ -9,12 +9,12 @@ Requirements for this milestone. Each maps to exactly one roadmap phase.
 
 ### Cards & Player View
 
-- [ ] **CARD-21**: On `/cards`, the filter tabs read **By Tournament**, **By Season**, **All Time** in that left-to-right order (All Time rightmost), and the page opens on **By Tournament** with a tournament preselected rather than on All Time.[^d-100-10]
-- [ ] **CARD-22**: The trading card's own filter control — the one token viewers and the manager player-detail page see, rendered by `PlayerTradingCard` in uncontrolled mode — offers the same three options in the same order and opens on By Tournament. Verified in both the token and manager-session paths.[^d-100-10]
+- [x] **CARD-21**: On `/cards`, the filter tabs read **By Tournament**, **By Season**, **All Time** in that left-to-right order (All Time rightmost), and the page opens on **By Tournament** with a tournament preselected rather than on All Time.[^d-100-10]
+- [x] **CARD-22**: The trading card's own filter control — the one token viewers and the manager player-detail page see, rendered by `PlayerTradingCard` in uncontrolled mode — offers the same three options in the same order and opens on By Tournament. Verified in both the token and manager-session paths.[^d-100-10]
 
 ### Roster
 
-- [ ] **ROST-11**: On `/roster`, deactivated players appear below every active player regardless of which column is sorted or in which direction; within each group the user's chosen column ordering still applies. Holds for both the desktop table and the `md:hidden` card stack.
+- [x] **ROST-11**: On `/roster`, deactivated players appear below every active player regardless of which column is sorted or in which direction; within each group the user's chosen column ordering still applies. Holds for both the desktop table and the `md:hidden` card stack.
 
 ### Testing & Validation
 
@@ -54,9 +54,9 @@ Which phases cover which requirements. Phase column populated during roadmap cre
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| CARD-21 | 100 | Pending |
-| CARD-22 | 100 | Pending |
-| ROST-11 | 100 | Pending |
+| CARD-21 | 100 | Complete |
+| CARD-22 | 100 | Complete |
+| ROST-11 | 100 | Complete |
 | TEST-22 | 101 | Pending |
 | DOC-17 | 101 | Pending |
 
@@ -69,6 +69,7 @@ makes "opens on By Season" true, because By Season is now the middle option and 
 default. Precedent for an in-phase criteria restatement: 85-06, 87-02.
 
 **Coverage:**
+
 - v5.2 requirements: 5 total
 - Mapped to phases: 5 (Phase 100: CARD-21, CARD-22, ROST-11; Phase 101: TEST-22, DOC-17)
 - Unmapped: 0 ✓

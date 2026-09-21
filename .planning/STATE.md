@@ -281,10 +281,15 @@ Resume file: .planning/phases/101-validation-backfill-planning-hygiene/101-CONTE
 
 - **Phase 100 is COMPLETE and verified** (`100-VERIFICATION.md`, status `passed`, 5/5 must-haves).
   CARD-21, CARD-22 and ROST-11 all read `Complete` in REQUIREMENTS.md.
-- **Phase 101 needs `/gsd-discuss-phase 101` next** — it has no phase directory at all (no
-  `101-CONTEXT.md`, no `101-UI-SPEC.md`, no plans). Do NOT route to `/gsd-plan-phase 101` on the
-  strength of the frontmatter's `status: planning`; that string is written unconditionally by
-  `transition.md` (see CLAUDE.md, "A closed phase hands off to /gsd-discuss-phase").
+- **Phase 101 needs `/gsd-plan-phase 101` next** — `101-CONTEXT.md` now exists (written 2026-09-21,
+  commit `5e487b64`, 15 decisions across 4 areas), and CONTEXT.md's presence is exactly what decides
+  this per CLAUDE.md's "A closed phase hands off to /gsd-discuss-phase" check: absent → discuss,
+  present → plan. No `101-UI-SPEC.md` is needed — the ROADMAP entry carries no `**UI hint**` line.
+  Still do NOT route off the frontmatter's `status: planning`; that string is written
+  unconditionally by `transition.md` and pointed the wrong way for this very phase until today.
+- **Phase 101 has THREE deliverables, not two** — TEST-22 and DOC-17, plus the pending CLAUDE.md
+  gsd-core-staleness todo, folded into scope at partial depth during discussion (D-101-14/15). The
+  todo stays in `pending/` afterwards, carrying the prose/line-number rows as named residuals.
 - **Two findings from Phase 100's UAT worth acting on, neither in Phase 101's scope:**
   1. **CLAUDE.md is wrong about deactivate.** It states "Deactivate: `PATCH` — no confirm needed in
      UI (reversible)", but `RosterPage.handleDeactivate` *does* call native `confirm()` (so does

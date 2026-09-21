@@ -32,33 +32,50 @@ interface PlayerTableProps {
 // TanStack inverts the comparator for descending.
 const ACTIVE_GROUP_SORT: SortingState[number] = { id: 'active', desc: true };
 
+/**
+ * Normalizes any sorting state into the shape we store: the pinned grouping key first,
+ * exactly once, followed by the user's own sort.
+ */
+function withActiveFirst(userSorting: SortingState): SortingState {
+  return [ACTIVE_GROUP_SORT, ...userSorting.filter((entry) => entry.id !== ACTIVE_GROUP_SORT.id)];
+}
+
+const INITIAL_SORTING: SortingState = withActiveFirst([
+  { id: 'jerseyNumber', desc: false }, // default sort: jersey number ascending
+]);
+
+// Hoisted so `initialState` is not a fresh object literal on every render.
+const INITIAL_COLUMN_VISIBILITY = { active: false };
+
 export function PlayerTable({ players, canWrite, actualRoleByPlayerId, onEdit, onDeactivate, onReactivate, onDelete, onGetLink }: PlayerTableProps) {
-  // `sorting` represents the USER's sort alone — the pinned grouping key is composed in
-  // separately below and never stored here.
-  const [sorting, setSorting] = useState<SortingState>([
-    { id: 'jerseyNumber', desc: false }, // default sort: jersey number ascending
-  ]);
+  // Stores the COMPOSED sorting (pinned grouping key first), NOT the user's sort alone.
+  //
+  // This matters for more than tidiness: the previous version recomposed
+  // `[ACTIVE_GROUP_SORT, ...sorting]` during every render and passed that brand-new array
+  // as `state.sorting`, so TanStack saw a different sorting-state identity on each pass and
+  // re-derived the sorted row model every time. In a real browser that re-render churn
+  // froze the page as soon as any row action mounted a Radix dialog (Phase 100 UAT).
+  // jsdom never reproduced it — no layout, no focus trap, no scroll-lock measurement — so
+  // keep the reference stable here rather than relying on a test to catch a regression.
+  const [sorting, setSorting] = useState<SortingState>(INITIAL_SORTING);
 
   const columns = buildColumns({ onEdit, onDeactivate, onReactivate, onDelete, onGetLink }, canWrite, actualRoleByPlayerId);
 
-  const composedSorting: SortingState = [ACTIVE_GROUP_SORT, ...sorting];
-
-  // TanStack hands this either a new SortingState or an updater function. When it's an
-  // updater, invoke it against the COMPOSED array (the state TanStack believes is current),
-  // then strip the pinned key out of the result before persisting to `sorting`.
+  // TanStack hands this either a new SortingState or an updater function. Resolve it
+  // against the CURRENT stored state (via the functional form, so no stale closure), then
+  // re-normalize so the pinned key stays first and is never duplicated.
   const handleSortingChange: OnChangeFn<SortingState> = (updater) => {
-    const next = typeof updater === 'function' ? updater(composedSorting) : updater;
-    setSorting(next.filter((entry) => entry.id !== ACTIVE_GROUP_SORT.id));
+    setSorting((current) => withActiveFirst(typeof updater === 'function' ? updater(current) : updater));
   };
 
   const table = useReactTable({
     data: players,
     columns,
-    state: { sorting: composedSorting },
+    state: { sorting },
     onSortingChange: handleSortingChange,
     getCoreRowModel: getCoreRowModel(),
     getSortedRowModel: getSortedRowModel(),
-    initialState: { columnVisibility: { active: false } },
+    initialState: { columnVisibility: INITIAL_COLUMN_VISIBILITY },
   });
 
   const isEmpty = table.getRowModel().rows.length === 0;

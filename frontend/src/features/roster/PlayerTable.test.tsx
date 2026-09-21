@@ -1,8 +1,9 @@
 import { render, screen, fireEvent, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { vi } from 'vitest';
-import type { ComponentProps } from 'react';
+import { useState, type ComponentProps } from 'react';
 import { PlayerTable } from './PlayerTable';
+import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
 import type { Player } from '@/types/player';
 
 function makePlayer(overrides: Partial<Player> & { id: number; name: string; jerseyNumber: number }): Player {
@@ -454,6 +455,127 @@ describe('PlayerTable', () => {
       expect(screen.queryByTestId('header-active')).toBeNull();
       // Pre-phase count for canWrite: true adds the Actions column.
       expect(screen.getAllByRole('columnheader')).toHaveLength(6);
+    });
+  });
+
+  describe('row actions under a STATEFUL parent (UAT regression)', () => {
+    // Why this exists: the row-action test above wires every handler to a bare vi.fn(), so
+    // clicking one changes nothing and PlayerTable never re-renders. The real RosterPage
+    // handlers call setState (setEditingPlayer/setFormOpen/setGetLinkPlayer), which DOES
+    // re-render PlayerTable. That re-render path had zero coverage, and a defect living in
+    // it kept the whole suite green while making /roster unusable in a real browser.
+    const players: Player[] = [
+      makePlayer({ id: 1, name: 'Alex Ruiz', jerseyNumber: 11, active: true }),
+      makePlayer({ id: 2, name: 'Dorian Wells', jerseyNumber: 6, active: false }),
+      makePlayer({ id: 3, name: 'Dana Kim', jerseyNumber: 2, active: true }),
+    ];
+
+    /** Mirrors RosterPage: the action handler sets parent state, forcing a re-render. */
+    function StatefulHarness() {
+      const [editing, setEditing] = useState<Player | null>(null);
+      const [openCount, setOpenCount] = useState(0);
+      return (
+        <MemoryRouter>
+          <PlayerTable
+            players={players}
+            canWrite={true}
+            onEdit={(p) => { setEditing(p); setOpenCount((n) => n + 1); }}
+            onDeactivate={vi.fn()}
+            onReactivate={vi.fn()}
+            onDelete={vi.fn()}
+            onGetLink={vi.fn()}
+          />
+          <div data-testid="editing-name">{editing?.name ?? 'none'}</div>
+          <div data-testid="open-count">{openCount}</div>
+        </MemoryRouter>
+      );
+    }
+
+    it('clicking Edit re-renders the parent without an update loop, and the table survives', () => {
+      render(<StatefulHarness />);
+
+      const editButtons = screen.getAllByRole('button', { name: 'Edit Alex Ruiz' });
+      fireEvent.click(editButtons[0]);
+
+      // If the re-render path loops, React throws "Maximum update depth exceeded" here (or the
+      // run hangs) rather than reaching these assertions.
+      expect(screen.getByTestId('editing-name').textContent).toBe('Alex Ruiz');
+      expect(screen.getByTestId('open-count').textContent).toBe('1');
+
+      // The grouping must still hold after the parent-driven re-render — a re-render that
+      // silently drops the pinned sort key would put Dorian Wells back above active rows.
+      const order = within(screen.getByRole('table'))
+        .getAllByRole('link')
+        .map((el) => el.textContent?.trim() ?? '');
+      expect(order).toEqual(['Dana Kim', 'Alex Ruiz', 'Dorian Wells']);
+    });
+
+    it('survives repeated parent-driven re-renders (loop would compound across clicks)', () => {
+      render(<StatefulHarness />);
+
+      for (let i = 0; i < 5; i++) {
+        fireEvent.click(screen.getAllByRole('button', { name: 'Edit Dana Kim' })[0]);
+      }
+
+      expect(screen.getByTestId('open-count').textContent).toBe('5');
+      expect(screen.getByTestId('editing-name').textContent).toBe('Dana Kim');
+    });
+
+    /**
+     * UAT freeze repro. Every roster action that froze the real browser — Edit, Add player,
+     * Get Link — mounts a Radix Dialog (PlayerForm / GetLinkDialog). Deactivate and Delete
+     * go through native confirm() instead. The bisect isolated the cause to PlayerTable's
+     * composed-sorting wiring, which rebuilds `composedSorting` on every render and feeds it
+     * through state.sorting -> handleSortingChange -> setSorting. Mounting a Radix Dialog
+     * (focus trap + scroll lock + aria-hidden sibling walk) is the variable the earlier
+     * stateful-parent repro lacked.
+     *
+     * Deliberately a bare Dialog rather than the real PlayerForm: PlayerForm pulls in
+     * react-hook-form, Zod and three mutation hooks, any of which would muddy attribution
+     * if this hung.
+     */
+    function DialogHarness() {
+      const [editing, setEditing] = useState<Player | null>(null);
+      return (
+        <MemoryRouter>
+          <PlayerTable
+            players={players}
+            canWrite={true}
+            onEdit={(p) => setEditing(p)}
+            onDeactivate={vi.fn()}
+            onReactivate={vi.fn()}
+            onDelete={vi.fn()}
+            onGetLink={vi.fn()}
+          />
+          <Dialog open={editing !== null} onOpenChange={(o) => { if (!o) setEditing(null); }}>
+            <DialogContent aria-describedby={undefined}>
+              <DialogTitle>Edit {editing?.name ?? ''}</DialogTitle>
+            </DialogContent>
+          </Dialog>
+        </MemoryRouter>
+      );
+    }
+
+    it('opening a Radix dialog from a row action does not hang or loop the table', () => {
+      render(<DialogHarness />);
+
+      fireEvent.click(screen.getAllByRole('button', { name: 'Edit Alex Ruiz' })[0]);
+
+      // A render loop throws "Maximum update depth exceeded" before reaching here; a
+      // synchronous spin never returns at all.
+      expect(screen.getByRole('dialog')).toBeTruthy();
+
+      // The table must survive the dialog mount with its grouping intact.
+      //
+      // Query by selector, NOT getByRole('table'): Radix marks everything outside the open
+      // dialog aria-hidden, and testing-library's role queries skip aria-hidden subtrees, so
+      // getByRole would throw "unable to find role" even though the table is present.
+      const tableEl = document.querySelector('table');
+      expect(tableEl).not.toBeNull();
+      const order = Array.from(tableEl!.querySelectorAll('tbody a')).map(
+        (el) => el.textContent?.trim() ?? ''
+      );
+      expect(order).toEqual(['Dana Kim', 'Alex Ruiz', 'Dorian Wells']);
     });
   });
 });

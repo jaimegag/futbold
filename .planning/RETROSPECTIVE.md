@@ -1470,6 +1470,104 @@ both committed CSV fixtures were anonymized — closing a real PII exposure of m
   milestone whose product surface was four small fixes and one vocabulary permutation.
 - One gap-closure plan (98-03) out of 11, plus one whole phase (99) added mid-milestone from UAT.
 
+## Milestone: v5.2 — Filter Defaults, Roster Ordering & Validation Backfill
+
+**Shipped:** 2026-09-22
+**Phases:** 2 (100–101) | **Plans:** 7 | **Tasks:** 16 | **Requirements:** 5/5
+
+### What Was Built
+
+The three-way stats filter now reads and defaults identically on every surface that has one. The
+`/cards` tab bar and the trading card's uncontrolled `Select` both render **By Tournament / By
+Season / All Time** and open on By Tournament with the manager-flagged active tournament
+preselected — order from one shared `STATS_FILTER_OPTIONS` module, selection from the existing
+`defaultTournamentSelection()` helper, and an empty tournament list falling back to All Time. That
+matches `/stats`'s reference implementation, which was left unmodified. CARD-22 was verified in
+both the token and manager-session paths, because those are two separate implementations rather
+than one shared component.
+
+On `/roster`, deactivated players now sit below every active player under every sort state, on the
+desktop `BrandTable` and the `md:hidden` card stack alike. The mechanism is a hidden `active`
+column (`columnVisibility: false`) carrying an explicit `sortingFn`, composed ahead of the user's
+own `SortingState` on every render, with an `onSortingChange` wrapper stripping the pinned key back
+out so persisted user intent stays clean.
+
+The Nyquist traceability ledger carried since v4.2 is closed. All ten phases lacking a
+`VALIDATION.md` — 79, 81, 82, 83, 84, 85, 87, 92, 94, 95 — were mechanically triaged, producing
+exactly one flag (Phase 83 / TOOL-02); that one was deep-audited and judged a **named residual**,
+not a closeable gap. `SEED-002` moved to `.planning/milestones/seeds/` and CLAUDE.md's archive
+policy gained two deliberately-disagreeing `.planning/seeds/` rows. Four CLAUDE.md gsd-core claims
+were re-probed against the installed 1.14.0 tree, correcting a REQUIREMENTS Status allowlist
+overclaim into a real asymmetry between `milestone.cjs` (two accepted values) and `phase.cjs`
+(three).
+
+### What Worked
+
+- **The milestone audit as a real gate.** It returned `gaps_found` with three blockers — all on
+  Phase 100, all retroactive coverage gaps — and all three closed in place with
+  `/gsd-secure-phase`, `/gsd-validate-phase` and a verifier re-run. No closure phase, no new
+  requirement, no scope growth. This is the audit earning its keep in the most direct way it can.
+- **Confirming the mechanism from the source before planning.** ROST-11's hidden-column approach
+  was not discovered during implementation: `100-PATTERNS.md` established pre-planning that
+  TanStack v8's sorted row model silently drops a `SortingState` entry whose id matches no column
+  def, which rules out the obvious wrap-`onSortingChange`-alone design outright.
+- **Correcting the requirement in writing, mid-phase.** CARD-21/CARD-22 were scoped
+  By-Season-first. The operator's real preference is By-Tournament-first. Recorded as D-100-10 with
+  a REQUIREMENTS footnote — not reinterpreted quietly at verification time. Third consecutive
+  milestone this pattern has paid (v4.4's STAT-11, v5.1's ROST-10).
+- **Combining a move and its citation repoint in one commit** (101-02's `SEED-002` archival), then
+  proving both gates green inside a throwaway worktree created *after* the commit — the v4.4
+  DOC-16 procedure, followed as written.
+
+### What Was Inefficient
+
+- **Phase 100 closed without its coverage artifacts and nobody noticed for two days.** No
+  `SECURITY.md` (a 10-threat register with two `high` entries, authored at plan time and never
+  verified), no `VALIDATION.md`, and a `VERIFICATION.md` measured against a tree that commit
+  `0b404a4b` had already replaced. Three separate gaps on the one phase that shipped frontend code.
+- **STATE.md actively pointed the wrong way.** It listed "TWO OPEN ITEMS before
+  `/gsd-complete-milestone`" and **both were about Phase 101**. A reader checking STATE.md before
+  the close — the intended use — would have concluded everything else was clean.
+- **A working-tree gate run is still not evidence, and it bit again at this very close.** The
+  doc-link gate read 6/0 locally while a clean checkout read 5/1: `.planning/STATE.md` still cited
+  `.planning/v5.2-MILESTONE-AUDIT.md` after the archive moved it. Exactly the Phase 91 failure
+  shape, caught this time because the throwaway-worktree step is now mandatory rather than optional.
+- **The PlayerForm dialog finding nearly archived untracked.** It was recorded in
+  `100-03-SUMMARY.md`, never investigated, and no todo was filed — so its only home was a file
+  about to move into `milestones/`. The audit flagged it; a todo was filed at the close.
+
+### Patterns Established
+
+- **A grouped/pinned sort in TanStack v8 needs a real hidden column**, not a synthetic
+  `SortingState` id. First instance of this shape in the codebase.
+- **Re-probe installed-tooling claims against the installed tree, never a changelog — and stamp
+  what you did not check.** Phase 101-03 produced five explicit *not re-checked against 1.14.0*
+  markers rather than leaving stale version numbers unmarked (D-101-14).
+- **Delete an overclaiming sentence outright rather than reword it vaguer** (D-101-15).
+
+### Key Lessons
+
+- **Phase-level verification cannot see a missing artifact.** A phase that never wrote a
+  `SECURITY.md` has nothing to fail. Only a cross-phase audit notices the absence — which makes
+  `/gsd-audit-milestone` load-bearing, not ceremonial, and makes running it *before* the close the
+  whole point.
+- **The phase that ships the user-facing code is the one whose coverage artifacts go missing.**
+  Phase 101, a docs-and-ledger phase, had a complete artifact set. Phase 100, the one with two
+  `high` threats in its register and a live DoS-shaped defect in its own history, had none.
+- **Verification staleness is now diagnosable in one command.** `git diff --name-only <digest
+  commit>..HEAD` against `covered_files` settles it. Here it named exactly one file, a planning
+  doc, and that ended the question.
+
+### Cost Observations
+
+- Small milestone: 2 phases, 7 plans, 60 commits over 3 days, 9 non-planning files changed
+  (+866/−58). The planning-to-code ratio is high (+7,556 total insertions) because one of the two
+  phases *was* planning work.
+- Three of the milestone's four post-hoc closures (`secure-phase`, `validate-phase`, re-verify)
+  plus UAT and a UI audit all ran on Phase 100 after it was already marked complete — real cost
+  that a correctly-ordered phase close would not have incurred.
+
+
 ## Cross-Milestone Trends
 
 > **Note:** this table lapsed after v2.5 — v2.6 through v3.6 were not recorded. v4.0 is appended
@@ -1491,18 +1589,18 @@ both committed CSV fixtures were anonymized — closing a real PII exposure of m
 from memory (the same norm the header note sets), the two most recent milestones are recorded here
 with first-hand figures only, and `—` where a metric was never captured at the time.
 
-| Metric | v5.0 | v5.1 |
-|--------|------|------|
-| Phases | 4 (92–95) | 4 (96–99) |
-| Plans | 16 | 11 |
-| Tasks | 41 | 25 |
-| Requirements | 9/9 | 8/8 |
-| Commits / span | 140 over 7 days | 115 over 4 days |
-| Files changed | 51 code files (+4,476/−779) | 34 non-planning files (+1,335/−208); 101 total |
-| Gap closure plans needed | 2 (94-04, 94-05) | 1 (98-03) — plus Phase 99 added mid-milestone from Phase 96 UAT |
-| Milestone audit | passed 9/9, integration 9/9, flows 4/4, 0 blockers | tech_debt 8/8, phases 4/4, integration 8/8, flows 4/4, **0 blockers** |
-| Closeout | verified_closeout (0 new, 3 carried) | override_closeout (0 new, 2 carried) — four stale digests, diagnosed not re-stamped |
-| UAT | 4 phases UAT-passed | 96 (4/4), 97 (4/4), 99 (1/1); **98 has no UAT file** — its two human checks were discharged in-session and recorded in 98-VERIFICATION.md |
+| Metric | v5.0 | v5.1 | v5.2 |
+|--------|------|------|------|
+| Phases | 4 (92–95) | 4 (96–99) | 2 (100–101) |
+| Plans | 16 | 11 | 7 |
+| Tasks | 41 | 25 | 16 |
+| Requirements | 9/9 | 8/8 | 5/5 |
+| Commits / span | 140 over 7 days | 115 over 4 days | 60 over 3 days |
+| Files changed | 51 code files (+4,476/−779) | 34 non-planning files (+1,335/−208); 101 total | 9 non-planning files (+866/−58); 44 total |
+| Gap closure plans needed | 2 (94-04, 94-05) | 1 (98-03) — plus Phase 99 added mid-milestone from Phase 96 UAT | 0 — but three audit blockers closed post-hoc on Phase 100 (secure/validate/re-verify), which is the same cost under a different name |
+| Milestone audit | passed 9/9, integration 9/9, flows 4/4, 0 blockers | tech_debt 8/8, phases 4/4, integration 8/8, flows 4/4, **0 blockers** | **gaps_found — 3 blockers**, all Phase 100 coverage artifacts, all closed in place; re-scored 5/5, 2/2, 3/3, 4/4 |
+| Closeout | verified_closeout (0 new, 3 carried) | override_closeout (0 new, 2 carried) — four stale digests, diagnosed not re-stamped | override_closeout (3 new, 2 carried) — one stale digest, cause narrowed to a single planning file |
+| UAT | 4 phases UAT-passed | 96 (4/4), 97 (4/4), 99 (1/1); **98 has no UAT file** — its two human checks were discharged in-session and recorded in 98-VERIFICATION.md | 100 (13/13, 0 issues) and 101 (10/10) — but 100's ran *after* the phase was marked complete, prompted by the audit |
 
 **Trend confirmed in v5.1 — the staleness question is now a solved procedure, not a judgment call.**
 v5.0 established that `verification: stale` is a fingerprint question; v5.1 closed the loop by
@@ -1511,6 +1609,21 @@ measuring what re-verification actually buys. Every phase's `covered_files` incl
 moves — so freshness cannot survive the archive step. Proven by checking v5.0's archived phases,
 all re-verified at their own close and all reading DEAD covered paths today. The procedure is now:
 diagnose, record the cause, close as `override_closeout`. Do not spend verification runs on it.
+
+**Trend extended in v5.2 — staleness diagnosis is now a one-command check.**
+`git diff --name-only <digest-refresh commit>..HEAD` intersected with `covered_files` settles the
+question outright. At this close it named exactly one file, `.planning/v5.2-MILESTONE-AUDIT.md`,
+with zero source files and zero phase artifacts — so the verdict took minutes, not a verification
+run. The v5.1 conclusion holds unchanged and for the same structural reason.
+
+**New trend to watch — the artifact-coverage gap lands on the phase that ships the code.** v4.1's
+Phase 76 shipped with no `VERIFICATION.md`. v5.2's Phase 100 shipped with no `SECURITY.md`, no
+`VALIDATION.md`, *and* a verification measured against a superseded tree. In both cases the
+milestone audit was the only layer that could see it, because a phase that never wrote an artifact
+has nothing to fail. In both cases the affected phase was the user-facing one. Worth a standing
+pre-close check of each phase's artifact set against the active `workflow.*` capabilities, rather
+than trusting STATE.md's own list of open items — which at this close named two items and got the
+phase wrong on both.
 
 **Trend worth naming:** Nyquist coverage has now degraded **four** milestones running (v4.0: 3/5 at
 audit time, filled retroactively; v4.1: 1/3, not filled; v4.2: 1/6 compliant; v4.3: **0/4

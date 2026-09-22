@@ -4,7 +4,7 @@ milestone: v5.2
 milestone_name: Filter Defaults, Roster Ordering & Validation Backfill
 current_phase: 101
 status: completed
-stopped_at: Phase 101 complete — all phases complete
+stopped_at: "Phase 101 COMPLETE + UAT 10/10 passed (8955ed18); v5.2 is 2/2 phases, tree clean, 57 commits unpushed. TWO OPEN ITEMS before /gsd-complete-milestone: (1) /gsd-secure-phase 101 is REQUIRED — workflow.security_enforcement=true with no 101-SECURITY.md on disk (an earlier claim that it was optional was WRONG — that read the execute:post hooks, not verify:post); (2) workflow.nyquist_validation=true dispatches validate-phase to produce a VALIDATION.md, which D-101-07 deliberately declined to write since zero gaps were closed — a real conflict, decide it, do not let it default. 101-VERIFICATION.md reads stale because CLAUDE.md was edited after its digest; expected, phase already closed and committed (24772469). KEEP THIS VALUE ON ONE LINE."
 last_updated: "2026-09-22T02:42:53.760Z"
 last_activity: 2026-09-21
 last_activity_desc: Phase 101 complete
@@ -275,7 +275,7 @@ promoted from PROJECT.md, and one Phase 80 residual. Same posture as v4.1 and v4
 ## Session Continuity
 
 Last session: 2026-09-22T00:49:00.831Z
-Stopped at: Phase 101 complete — all phases complete
+Stopped at: Phase 101 COMPLETE + UAT 10/10 passed (8955ed18); v5.2 is 2/2 phases. TWO OPEN ITEMS before /gsd-complete-milestone — (1) /gsd-secure-phase 101 is REQUIRED (workflow.security_enforcement=true, no 101-SECURITY.md); (2) workflow.nyquist_validation=true wants a VALIDATION.md that D-101-07 deliberately declined to write — decide, do not default. Verification reads stale from post-digest CLAUDE.md edits; expected, phase already closed (24772469).
 Resume file: None
 
 ## Operator Next Steps

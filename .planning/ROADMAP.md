@@ -53,7 +53,7 @@ _All phases 1–99 (v0.1–v5.1) are complete and archived — per-milestone det
 validation-traceability ledger carried forward since v4.2.
 
 - [x] **Phase 100: Filter Defaults & Roster Ordering** (completed 2026-09-20)
-- [ ] **Phase 101: Validation Backfill & Planning Hygiene**
+- [x] **Phase 101: Validation Backfill & Planning Hygiene** (completed 2026-09-21)
 
 <details>
 <summary>✅ v5.1 Positions, Import Fixes & Mobile Polish (Phases 96–99) — SHIPPED 2026-09-19</summary>
@@ -146,7 +146,7 @@ v4.2/v5.1 close notes.
      confirmed by a clean-checkout run of `bash scripts/__tests__/doc-links.test.sh`.
   5. If any closed gap touches `frontend/`, `cd frontend && npm run lint && npm run test && npm run build`
      all pass before the phase closes.
-**Plans:** 4/4 plans executed
+**Plans:** 4/4 plans complete
 
 Plans:
 **Wave 1**
@@ -171,7 +171,7 @@ Plans:
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 100 — Filter Defaults & Roster Ordering | 3/3 | Complete    | 2026-09-20 |
-| 101 — Validation Backfill & Planning Hygiene | 4/4 | In Progress|  |
+| 101 — Validation Backfill & Planning Hygiene | 4/4 | Complete    | 2026-09-21 |
 
 Phases 1–99 (v0.1–v5.1): all complete — see `.planning/milestones/` for per-milestone detail.
 

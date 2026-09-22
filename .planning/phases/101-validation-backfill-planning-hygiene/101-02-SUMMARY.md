@@ -259,4 +259,12 @@ None - no external service configuration required.
 *Phase: 101-validation-backfill-planning-hygiene*
 *Completed: 2026-09-22*
 
-## Self-Check: PENDING
+## Self-Check: PASSED
+
+- `.planning/milestones/seeds/SEED-002-global-matches-view-rework.md` — FOUND
+- `.planning/seeds/SEED-002-global-matches-view-rework.md` — CONFIRMED ABSENT from old location
+- `.planning/seeds/SEED-001-gcp-identity-history-scrub.md` — FOUND, intact
+- Commit `6114aefe` (table edit + move) — FOUND in `git log --oneline --all`
+- Commit `f131ecc8` (SUMMARY.md) — FOUND in `git log --oneline --all`
+- CLAUDE.md re-verified post-commit: exactly 2 `.planning/seeds/` rows, 1 `stays live`, 1
+  `archive`, 0 destination-directory rows

@@ -146,14 +146,14 @@ v4.2/v5.1 close notes.
      confirmed by a clean-checkout run of `bash scripts/__tests__/doc-links.test.sh`.
   5. If any closed gap touches `frontend/`, `cd frontend && npm run lint && npm run test && npm run build`
      all pass before the phase closes.
-**Plans:** 1/4 plans executed
+**Plans:** 2/4 plans executed
 
 Plans:
 **Wave 1**
 
 - [x] 101-01-PLAN.md — Ten-phase Nyquist triage against each phase's own artifacts, the
   `101-VALIDATION-LEDGER.md` record, and the measured flag count that sizes the deep pass (TEST-22)
-- [ ] 101-02-PLAN.md — `SEED-002` archived out of `.planning/seeds/` into the unversioned milestones
+- [x] 101-02-PLAN.md — `SEED-002` archived out of `.planning/seeds/` into the unversioned milestones
   seeds bucket, and CLAUDE.md's classification table split into distinct dormant-seed and
   resolved-seed rows (DOC-17)
 
@@ -171,7 +171,7 @@ Plans:
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 100 — Filter Defaults & Roster Ordering | 3/3 | Complete    | 2026-09-20 |
-| 101 — Validation Backfill & Planning Hygiene | 1/4 | In Progress|  |
+| 101 — Validation Backfill & Planning Hygiene | 2/4 | In Progress|  |
 
 Phases 1–99 (v0.1–v5.1): all complete — see `.planning/milestones/` for per-milestone detail.
 

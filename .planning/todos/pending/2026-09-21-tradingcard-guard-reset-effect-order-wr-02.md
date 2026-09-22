@@ -1,6 +1,6 @@
 ---
 created: 2026-09-21
-resolves_phase: null
+resolves_phase: 103
 source: 100-REVIEW.md (WR-02) — carried forward from .planning/todos/completed/2026-09-21-card-filter-tab-override-cr-01.md (commit 0b404a4b)
 severity: warning
 audit_acknowledged:

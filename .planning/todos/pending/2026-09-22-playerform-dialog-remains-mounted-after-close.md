@@ -1,6 +1,6 @@
 ---
 created: 2026-09-22
-resolves_phase: null
+resolves_phase: 104
 source: 100-03-SUMMARY.md § "Incidental findings (not fixed here)" — filed at the v5.2 milestone close, before that SUMMARY archived
 severity: unknown
 audit_acknowledged:

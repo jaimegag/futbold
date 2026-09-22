@@ -191,3 +191,12 @@ None - no external service configuration required.
   this triage pass; if 101-04's own deeper look at Phase 83 surfaces something new, that is separate
   work at that plan's own discretion.
 - No blockers.
+
+## Self-Check: PASSED
+
+- `101-VALIDATION-LEDGER.md` found on disk at the expected path.
+- `101-01-SUMMARY.md` found on disk at the expected path.
+- Commits `c98c26c2` (Task 1), `be7e501a` (Task 2), and `e6e21776` (plan metadata) all confirmed
+  present in `git log --oneline --all`.
+- Post-commit deletion check: no file deletions in the metadata commit.
+- `git status --short` clean after the metadata commit — nothing untracked or uncommitted remains.

@@ -3,7 +3,7 @@ gsd_state_version: "1.0"
 milestone: v5.2
 milestone_name: Filter Defaults, Roster Ordering & Validation Backfill
 status: Awaiting next milestone
-stopped_at: "Milestone v5.2 CLOSED and archived 2026-09-22. 2/2 phases, 7 plans, 5/5 requirements. Closeout type: override_closeout — Phase 101 read verification: stale, cause established exactly (the only commit since its digest refresh touched .planning/v5.2-MILESTONE-AUDIT.md, one of its own covered_files; zero source files, zero phase artifacts). 3 pending todos acknowledged, all resolves_phase: null. No active milestone; .planning/REQUIREMENTS.md absent by design. Next phase is 102; next Flyway migration V16 (free). Next: /gsd-new-milestone. KEEP THIS VALUE ON ONE LINE."
+stopped_at: "Milestone v5.2 CLOSED and archived 2026-09-22. 2/2 phases, 7 plans, 5/5 requirements. Closeout type: override_closeout — Phase 101 read verification: stale, cause established exactly (the only commit since its digest refresh touched .planning/milestones/v5.2-MILESTONE-AUDIT.md, one of its own covered_files; zero source files, zero phase artifacts). 3 pending todos acknowledged, all resolves_phase: null. No active milestone; .planning/REQUIREMENTS.md absent by design. Next phase is 102; next Flyway migration V16 (free). Next: /gsd-new-milestone. KEEP THIS VALUE ON ONE LINE."
 last_updated: "2026-09-22T22:02:03.478Z"
 last_activity: 2026-09-22
 last_activity_desc: Milestone v5.2 completed and archived
@@ -235,7 +235,7 @@ promoted from PROJECT.md, and one Phase 80 residual. Same posture as v4.1 and v4
 ## Session Continuity
 
 Last session: 2026-09-22
-Stopped at: Milestone v5.2 CLOSED and archived (2026-09-22) — 2/2 phases, 7 plans, 5/5 requirements, ROADMAP collapsed, PROJECT.md evolved, RETROSPECTIVE.md appended, tag v5.2 created. Closeout was `override_closeout` for a diagnosed, benign reason: Phase 101's `verification: stale` traces to a single planning-file edit (`.planning/v5.2-MILESTONE-AUDIT.md`, inside its own `covered_files`) with no source file and no phase artifact touched — and re-verifying could not have survived the close anyway, since `covered_files` also lists the four planning files this close rewrites. 3 pending todos acknowledged, all `resolves_phase: null`. No active milestone. Next: `/gsd-new-milestone`.
+Stopped at: Milestone v5.2 CLOSED and archived (2026-09-22) — 2/2 phases, 7 plans, 5/5 requirements, ROADMAP collapsed, PROJECT.md evolved, RETROSPECTIVE.md appended, tag v5.2 created. Closeout was `override_closeout` for a diagnosed, benign reason: Phase 101's `verification: stale` traces to a single planning-file edit (`.planning/milestones/v5.2-MILESTONE-AUDIT.md`, inside its own `covered_files`) with no source file and no phase artifact touched — and re-verifying could not have survived the close anyway, since `covered_files` also lists the four planning files this close rewrites. 3 pending todos acknowledged, all `resolves_phase: null`. No active milestone. Next: `/gsd-new-milestone`.
 Resume file: None
 
 ## Operator Next Steps

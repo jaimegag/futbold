@@ -4,17 +4,17 @@ milestone: v5.2
 milestone_name: Filter Defaults, Roster Ordering & Validation Backfill
 current_phase: 101
 current_phase_name: Validation Backfill & Planning Hygiene
-status: planning
-stopped_at: "Phase 101 PLANNED — 4 plans in 2 waves (97d82215, revised d5937e74); plan-checker PASSED on revision iteration 2, 0 blockers 0 warnings. Next command is /gsd-execute-phase 101. THREE deliverables: TEST-22 ten-phase audit, DOC-17 seed archival, plus the folded CLAUDE.md-staleness todo at partial scope. KEEP THIS VALUE ON ONE LINE."
-last_updated: "2026-09-21T19:30:25.957Z"
+status: executing
+stopped_at: Completed 101-01-PLAN.md — flag count 1, route inline confirmed
+last_updated: "2026-09-22T00:22:20.405Z"
 last_activity: 2026-09-21
-last_activity_desc: Phase 101 planned — 4 plans in 2 waves, plan-checker passed (97d82215, d5937e74)
-state_head: d5937e74705813c08cb02132d4715d7c323040b2
+last_activity_desc: Phase 101 execution started
+state_head: be7e501a5a085dd96300844195010781f0719c8d
 progress:
   total_phases: 2
   completed_phases: 1
   total_plans: 7
-  completed_plans: 3
+  completed_plans: 4
   percent: 50
 ---
 
@@ -25,20 +25,20 @@ progress:
 See: .planning/PROJECT.md (updated 2026-09-19 at the v5.1 milestone close)
 
 **Core value:** A manager can run their entire team — roster to results — in one place, with stats flowing in automatically from SubTime CSV exports and available to players without extra work.
-**Current focus:** Phase 101 — Validation Backfill & Planning Hygiene (v5.2). Phase 100 is COMPLETE and verified 5/5; Phase 101 is now PLANNED (4 plans in 2 waves, plan-checker passed with 0 blockers and 0 warnings), so the next command is `/gsd-execute-phase 101`. THREE deliverables, not two: TEST-22, DOC-17, plus a folded CLAUDE.md-staleness todo at partial scope. (Kept to ONE line: `state.record-session` overwrites only the first line and orphans any continuation — it did exactly that again in § Session Continuity during the 2026-09-21 discuss session, leaving a dangling `/gsd-discuss-phase 101` fragment that had to be deleted by hand.)
+**Current focus:** Phase 101 — Validation Backfill & Planning Hygiene
 
 ---
 
 ## Current Position
 
-Phase: 101 (Validation Backfill & Planning Hygiene) — READY TO EXECUTE
-Plan: Not started
-Status: PLANNED — 4 plans in 2 waves (`97d82215`, revised `d5937e74`). Plan-checker **PASSED** on
+Phase: 101 (Validation Backfill & Planning Hygiene) — EXECUTING
+Plan: 2 of 4
+Status: Ready to execute
 revision iteration 2: 0 blockers, 0 warnings. Requirements coverage 2/2 (TEST-22, DOC-17); decision
 coverage 15/15. Next command is `/gsd-execute-phase 101`. **No UI-SPEC is needed**: the ROADMAP entry
 carries no `**UI hint**` line and the phase touches no UI surface — the blocking UI safety gate fired
 on the word "frontend" inside conditional success criterion 5 and was skipped deliberately.
-Last activity: 2026-09-21 — Phase 101 planned (4 plans).
+Last activity: 2026-09-21 — Phase 101 execution started
 
 Phase 100 (Filter Defaults & Roster Ordering) — **COMPLETE**, verified 5/5
 (`100-VERIFICATION.md`, status `passed`). CARD-21, CARD-22 and ROST-11 all read `Complete`.
@@ -275,9 +275,9 @@ promoted from PROJECT.md, and one Phase 80 residual. Same posture as v4.1 and v4
 
 ## Session Continuity
 
-Last session: 2026-09-21T18:29:05.275Z
-Stopped at: Phase 101 PLANNED — 4 plans in 2 waves (97d82215, revised d5937e74); plan-checker PASSED on revision iteration 2, 0 blockers 0 warnings. Next command is /gsd-execute-phase 101. THREE deliverables: TEST-22 ten-phase audit, DOC-17 seed archival, plus the folded CLAUDE.md-staleness todo at partial scope. KEEP THIS VALUE ON ONE LINE.
-Resume file: .planning/phases/101-validation-backfill-planning-hygiene/101-CONTEXT.md
+Last session: 2026-09-22T00:22:20.379Z
+Stopped at: Completed 101-01-PLAN.md — flag count 1, route inline confirmed
+Resume file: None
 
 ## Operator Next Steps
 
@@ -397,6 +397,7 @@ Resume file: .planning/phases/101-validation-backfill-planning-hygiene/101-CONTE
 | Phase 99 P03 | ~15min | 2 tasks | 3 files |
 | Phase 100 P01 | 19min | 3 tasks | 5 files |
 | Phase 100 P02 | ~10min | 2 tasks | 3 files |
+| Phase 101 P01 | ~25min | 3 tasks | 1 files |
 
 ## Decisions
 
@@ -511,6 +512,7 @@ Resume file: .planning/phases/101-validation-backfill-planning-hygiene/101-CONTE
 - [Phase 100]: D-100-05: All-Time empty-list fallback implemented as isSuccess-gated one-shot effects in both CardsPage.tsx and PlayerTradingCard.tsx (third WR-01 ref in the latter)
 - [Phase 100]: ROST-11 grouping mechanism: a real hidden 'active' column (columnVisibility:false) composed ahead of the user's SortingState, not a wrapped onSortingChange alone — TanStack v8 drops a SortingState entry whose id has no matching column def, so a real (hidden) column is required regardless of mechanism choice
 - [Phase 100]: Discovered: jerseyNumber's TanStack auto-detected first sort direction is descending (numeric column); one click from the app's manually-pinned ascending default removes the sort rather than reversing it, a second click reaches descending — RowSorting.ts getAutoSortDir returns 'desc' for non-string values; confirmed empirically against the live component per the task's own instruction, not assumed
+- [Phase 101]: D-101-03 route confirmed by operator: inline (measured flag count 1 <= 3; plan 101-04 audits Phase 83/TOOL-02 itself, no /gsd-validate-phase dispatch needed)
 
 ## Deferred Items — Acknowledged at Milestone Close
 

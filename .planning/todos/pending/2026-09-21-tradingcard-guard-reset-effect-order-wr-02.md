@@ -3,6 +3,9 @@ created: 2026-09-21
 resolves_phase: null
 source: 100-REVIEW.md (WR-02) — carried forward from .planning/todos/completed/2026-09-21-card-filter-tab-override-cr-01.md (commit 0b404a4b)
 severity: warning
+audit_acknowledged:
+  milestone: v5.2
+  at: 2026-09-22
 ---
 
 # Guard-reset effect is declared after the seed effects it is meant to unblock (WR-02)

@@ -40,8 +40,10 @@ do_at: >-
   between-milestones window, and CLAUDE.md already mandates re-running the audit-count sweep at
   every update.
 files:
+
   - CLAUDE.md  # section "Claude Code / GSD Setup", roughly lines 275-520 at time of filing
   - .planning/milestones/v4.2-phases/83-gsd-core-tooling-defects/83-audit-count-sweep.sh
+
 origin:
   milestone: v5.2
   finding: >-
@@ -49,6 +51,10 @@ origin:
     reported 1.14.0 against CLAUDE.md's 1.13.0 prose.
   recorded_in:
     - .planning/STATE.md
+
+audit_acknowledged:
+  milestone: v5.2
+  at: 2026-09-22
 ---
 
 # CLAUDE.md's gsd-core notes are one version stale (1.13.0 → 1.14.0)

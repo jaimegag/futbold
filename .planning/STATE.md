@@ -2,78 +2,38 @@
 gsd_state_version: "1.0"
 milestone: v5.2
 milestone_name: Filter Defaults, Roster Ordering & Validation Backfill
-current_phase: 101
-status: completed
-stopped_at: "Phase 100 fully closed 2026-09-22: UAT 13/13 (bc8d86e4), VERIFICATION re-run against post-0b404a4b code and now status=passed (42b636c2), SECURITY threats_open=0, UI review 23/24 (59a75841), VALIDATION present. Phase 101's two former open items are BOTH resolved — 101-SECURITY.md (threats_open=0) and 101-VALIDATION.md are on disk. v5.2 is 2/2 phases, tree clean, 68 commits unpushed. Next: /gsd-complete-milestone (run the doc-link gate DURING it, in a clean worktree, per CLAUDE.md). KEEP THIS VALUE ON ONE LINE."
-last_updated: "2026-09-22T02:42:53.760Z"
+status: Awaiting next milestone
+stopped_at: "Milestone v5.2 CLOSED and archived 2026-09-22. 2/2 phases, 7 plans, 5/5 requirements. Closeout type: override_closeout — Phase 101 read verification: stale, cause established exactly (the only commit since its digest refresh touched .planning/v5.2-MILESTONE-AUDIT.md, one of its own covered_files; zero source files, zero phase artifacts). 3 pending todos acknowledged, all resolves_phase: null. No active milestone; .planning/REQUIREMENTS.md absent by design. Next phase is 102; next Flyway migration V16 (free). Next: /gsd-new-milestone. KEEP THIS VALUE ON ONE LINE."
+last_updated: "2026-09-22T22:02:03.478Z"
 last_activity: 2026-09-22
-last_activity_desc: Phase 100 UAT + re-verification complete
-state_head: bcecf16271f7cc25be014fd353433eb10c6b7374
+last_activity_desc: Milestone v5.2 completed and archived
+state_head: d13ba2c7b9f8bf55c2a48515c0c3f4327829bd7c
 progress:
   total_phases: 2
   completed_phases: 2
   total_plans: 7
   completed_plans: 7
   percent: 100
+current_phase: 101
 ---
 
 # Project State: Futbold
 
 ## Project Reference
 
-See: .planning/PROJECT.md (updated 2026-09-19 at the v5.1 milestone close)
+See: .planning/PROJECT.md (updated 2026-09-22 at the v5.2 milestone close)
 
 **Core value:** A manager can run their entire team — roster to results — in one place, with stats flowing in automatically from SubTime CSV exports and available to players without extra work.
-**Current focus:** Phase 101 — Validation Backfill & Planning Hygiene
+**Current focus:** Planning the next milestone — nothing active. Phase numbering continues from **101**; next Flyway migration is **V16** (still free).
 
 ---
 
 ## Current Position
 
-Phase: 101
-Plan: Not started
-Status: All phases complete
-revision iteration 2: 0 blockers, 0 warnings. Requirements coverage 2/2 (TEST-22, DOC-17); decision
-coverage 15/15. Next command is `/gsd-execute-phase 101`. **No UI-SPEC is needed**: the ROADMAP entry
-carries no `**UI hint**` line and the phase touches no UI surface — the blocking UI safety gate fired
-on the word "frontend" inside conditional success criterion 5 and was skipped deliberately.
-Last activity: 2026-09-21 — Phase 101 complete
-
-Phase 100 (Filter Defaults & Roster Ordering) — **COMPLETE**, verified 5/5
-(`100-VERIFICATION.md`, status `passed`). CARD-21, CARD-22 and ROST-11 all read `Complete`.
-Shipped: one shared `STATS_FILTER_OPTIONS` module driving both card surfaces (order By Tournament,
-By Season, All Time; default By Tournament; All-Time fallback when the tournament list resolves
-empty), and deactivated players grouped below active ones on `/roster` in both renderers.
-`StatsPage.tsx` remains the untouched oracle (blob `6a1e5e88…`).
-
-**Phase 100 shipped a regression and UAT caught it — read this before touching ROST-11.**
-100-02's first implementation froze EVERY `/roster` action (Edit, Add player, Get Link) in a real
-browser. A three-step bisect isolated it to `PlayerTable.tsx`: `composedSorting` was rebuilt as a
-brand-new array on every render and fed into `state.sorting`, while `onSortingChange` stripped the
-pinned key back out and the next render re-added it — so TanStack saw a different sorting-state
-identity on every pass. Fixed in `5c6ae5b8` by storing the composed sorting in state (stable
-reference) and normalizing through a functional updater.
-
-CORRECTION to the pre-phase note that used to sit here: it claimed a wrapped `onSortingChange`
-ALONE cannot work, and that a real column plus `columnVisibility` "must ship together as one
-mechanism". The bisect proved BOTH `columns.tsx`'s hidden column and the `columnVisibility` line
-were innocent — the fault was purely the per-render identity churn described above. The hidden
-column is still the right mechanism; the stated reason was wrong.
-
-Two standing cautions from that episode:
-
-- The frontend suite was **475/475 green** over a page that was completely unusable. jsdom has no
-  layout, no focus trap and no scroll-lock measurement, so it cannot observe this class of defect.
-  `5c6ae5b8` adds 3 regression tests for the parent-re-render path that had zero coverage, but they
-  guard that path, NOT the symptom. Any ROST-11 change needs real-browser verification.
-- `RosterPage.handleDeactivate` and `handleDelete` both call native `confirm()`, which blocks
-  browser automation entirely. CLAUDE.md still states deactivate needs no confirm — it is wrong.
-
-Prior: `/gsd-discuss-phase 100` captured 15 decisions across 5 areas. Two overrode CARD-21/CARD-22
-as written: the filter order became **By Tournament, By Season, All Time** (matching
-`StatsPage.tsx:104-108`, which therefore needed no change) and the default tab became **By
-Tournament**, not By Season. D-100-10 amended REQUIREMENTS.md and ROADMAP criteria 1–2 in-phase to
-match; that amendment shipped in `d0d936df`.
+Phase: Milestone v5.2 complete
+Plan: —
+Status: Awaiting next milestone
+Last activity: 2026-09-22 — Milestone v5.2 completed and archived
 
 ## Milestone History — v5.1 (closed 2026-09-19)
 
@@ -274,36 +234,13 @@ promoted from PROJECT.md, and one Phase 80 residual. Same posture as v4.1 and v4
 
 ## Session Continuity
 
-Last session: 2026-09-22T00:49:00.831Z
-Stopped at: Phase 101 COMPLETE + UAT 10/10 passed (8955ed18); v5.2 is 2/2 phases. TWO OPEN ITEMS before /gsd-complete-milestone — (1) /gsd-secure-phase 101 is REQUIRED (workflow.security_enforcement=true, no 101-SECURITY.md); (2) workflow.nyquist_validation=true wants a VALIDATION.md that D-101-07 deliberately declined to write — decide, do not default. Verification reads stale from post-digest CLAUDE.md edits; expected, phase already closed (24772469).
+Last session: 2026-09-22
+Stopped at: Milestone v5.2 CLOSED and archived (2026-09-22) — 2/2 phases, 7 plans, 5/5 requirements, ROADMAP collapsed, PROJECT.md evolved, RETROSPECTIVE.md appended, tag v5.2 created. Closeout was `override_closeout` for a diagnosed, benign reason: Phase 101's `verification: stale` traces to a single planning-file edit (`.planning/v5.2-MILESTONE-AUDIT.md`, inside its own `covered_files`) with no source file and no phase artifact touched — and re-verifying could not have survived the close anyway, since `covered_files` also lists the four planning files this close rewrites. 3 pending todos acknowledged, all `resolves_phase: null`. No active milestone. Next: `/gsd-new-milestone`.
 Resume file: None
 
 ## Operator Next Steps
 
-- **Phase 100 is COMPLETE and verified** (`100-VERIFICATION.md`, status `passed`, 5/5 must-haves).
-  CARD-21, CARD-22 and ROST-11 all read `Complete` in REQUIREMENTS.md.
-- **Phase 101 needs `/gsd-execute-phase 101` next** — 4 plans in 2 waves (`97d82215`, revised
-  `d5937e74`); plan-checker PASSED on revision iteration 2 with 0 blockers and 0 warnings.
-  Requirements coverage 2/2, decision coverage 15/15 (the `check decision-coverage-plan` gate does
-  parse `D-101-NN` ids — an earlier claim that it abstains on them was wrong).
-  Still do NOT route off the frontmatter's `status: planning`; that string is written
-  unconditionally by `transition.md`, `state.planned-phase` left it untouched, and it has now
-  pointed the wrong way for this phase twice. `progress.percent` was hand-corrected from the 43
-  that `state.planned-phase` wrote (plan-based, 3 of 7) back to 50 (phase-based, 1 of 2) — the
-  convention the ROADMAP progress table uses.
-- **Phase 101 has THREE deliverables, not two** — TEST-22 and DOC-17, plus the pending CLAUDE.md
-  gsd-core-staleness todo, folded into scope at partial depth during discussion (D-101-14/15). The
-  todo stays in `pending/` afterwards, carrying the prose/line-number rows as named residuals.
-- **Two findings from Phase 100's UAT worth acting on, neither in Phase 101's scope:**
-  1. **CLAUDE.md is wrong about deactivate.** It states "Deactivate: `PATCH` — no confirm needed in
-     UI (reversible)", but `RosterPage.handleDeactivate` *does* call native `confirm()` (so does
-     `handleDelete`). Consequence: neither action can be driven by browser automation at all — a
-     native modal blocks every extension command.
-  2. **A green frontend suite does not cover ROST-11.** The suite was 475/475 green over a defect
-     that made `/roster` completely unusable, because the pre-existing row-action test wired every
-     handler to a bare `vi.fn()` so `PlayerTable` never re-rendered. `5c6ae5b8` adds 3 regression
-     tests for that path, but jsdom structurally cannot observe the freeze itself — any future
-     ROST-11 change needs real-browser verification.
+- Start the next milestone with /gsd-new-milestone
 
 ### Quick Tasks Completed
 
@@ -527,6 +464,20 @@ REQUIREMENTS.md under `.planning/milestones/`.
 
 Acknowledgement suppresses an item from `audit-open` only while its observed state is unchanged;
 edit the artifact and it resurfaces at the next scan and must be acknowledged again.
+
+**v5.2 close (2026-09-22):** **3 items newly acknowledged**, all pending todos, all
+`resolves_phase: null` — none of them a v5.2 deliverable. 2 previously acknowledged items still
+suppressed and carried forward (the gsd-core monitor todo, which is also one of the three, and
+dormant `SEED-001`). The `override_closeout` verdict was driven by **verification freshness, not**
+by any unresolved artifact: `audit-open` read *all artifact types clear* after the three
+acknowledgements. See MILESTONES.md for the staleness diagnosis and why re-verification was
+declined.
+
+| Category | Item | Status | Deferred At | Milestone |
+|----------|------|--------|-------------|-----------|
+| todos | 2026-09-20-claude-md-gsd-core-notes-pinned-to-1-13-0.md | partially discharged by Phase 101-03; remainder is named residual D-101-14 | 2026-09-22 | v5.2 |
+| todos | 2026-09-21-tradingcard-guard-reset-effect-order-wr-02.md | warning; dormant — no navigation moves player→player while PlayerDetailPage stays mounted | 2026-09-22 | v5.2 |
+| todos | 2026-09-22-playerform-dialog-remains-mounted-after-close.md | unknown severity; filed at this close so the finding survives 100-03-SUMMARY's archival | 2026-09-22 | v5.2 |
 
 **v5.1 close (2026-09-19):** 0 items newly acknowledged. The pre-close artifact audit reported
 **all artifact types clear**, with 2 previously acknowledged items still suppressed and carried

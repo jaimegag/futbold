@@ -1,6 +1,6 @@
 # Roadmap: Futbold
 
-**Updated:** 2026-09-20
+**Updated:** 2026-09-22
 
 ---
 
@@ -38,22 +38,33 @@
 - ✅ **v4.4 Stats Product Pass & Guard Right-Sizing** — Phases 88–91 (shipped 2026-09-07)
 - ✅ **v5.0 Player-Facing Views, Stats Defaults & Matches Rework** — Phases 92–95 (shipped 2026-09-14)
 - ✅ **v5.1 Positions, Import Fixes & Mobile Polish** — Phases 96–99 (shipped 2026-09-19)
-- 🚧 **v5.2 Filter Defaults, Roster Ordering & Validation Backfill** — Phases 100–101 (in progress)
+- ✅ **v5.2 Filter Defaults, Roster Ordering & Validation Backfill** — Phases 100–101 (shipped 2026-09-22)
 
 ---
 
 ## Phases
 
-_All phases 1–99 (v0.1–v5.1) are complete and archived — per-milestone detail lives in
-`.planning/milestones/`, e.g. `v5.1-ROADMAP.md` for the phases 96–99 breakdown._
+_All phases 1–101 (v0.1–v5.2) are complete and archived — per-milestone detail lives in
+`.planning/milestones/`, e.g. `v5.2-ROADMAP.md` for the phases 100–101 breakdown._
 
-### 🚧 v5.2 Filter Defaults, Roster Ordering & Validation Backfill (In Progress)
+**No active milestone.** The next one starts at **Phase 102**; the next Flyway migration is
+**V16** (v5.2 needed no schema change, so V16 is still free). Start with `/gsd-new-milestone`.
 
-**Milestone goal:** Fix two filter/ordering defaults that read wrong, and close the
+<details>
+<summary>✅ v5.2 Filter Defaults, Roster Ordering & Validation Backfill (Phases 100–101) — SHIPPED 2026-09-22</summary>
+
+- [x] Phase 100: Filter Defaults & Roster Ordering (3/3 plans) — completed 2026-09-20
+- [x] Phase 101: Validation Backfill & Planning Hygiene (4/4 plans) — completed 2026-09-21
+
+**Milestone goal (delivered):** Fix two filter/ordering defaults that read wrong, and close the
 validation-traceability ledger carried forward since v4.2.
 
-- [x] **Phase 100: Filter Defaults & Roster Ordering** (completed 2026-09-20)
-- [x] **Phase 101: Validation Backfill & Planning Hygiene** (completed 2026-09-21)
+Full phase detail: `.planning/milestones/v5.2-ROADMAP.md`.
+Requirements (5/5): `.planning/milestones/v5.2-REQUIREMENTS.md`.
+Milestone audit: `.planning/milestones/v5.2-MILESTONE-AUDIT.md` — three Phase 100 blockers found
+and all closed in place before the close (see its appended resolution note).
+
+</details>
 
 <details>
 <summary>✅ v5.1 Positions, Import Fixes & Mobile Polish (Phases 96–99) — SHIPPED 2026-09-19</summary>
@@ -87,85 +98,6 @@ Milestone audit (passed, 9/9 requirements): `.planning/milestones/v5.0-MILESTONE
 
 ---
 
-## Phase Details
-
-### Phase 100: Filter Defaults & Roster Ordering
-
-**Goal**: The cards filter controls and roster sort order behave correctly by default and in
-every reachable state, for both auth modes and both breakpoints.
-**Depends on**: Nothing (independent of Phase 101)
-**Requirements**: CARD-21, CARD-22, ROST-11
-**Success Criteria** (what must be TRUE):
-
-  1. On `/cards`, the filter tabs read **By Tournament**, **By Season**, **All Time** left-to-right,
-     and the page loads with **By Tournament** selected and a tournament preselected (not All Time)
-     (amended in-phase per D-100-10).
-  2. The trading card's own filter select — as seen by a token viewer opening their share link and
-     by a manager on the player-detail page (uncontrolled mode) — offers the same three options in
-     the same order and opens on By Tournament, confirmed under both a token URL and a manager
-     session (amended in-phase per D-100-10).
-  3. On `/roster` at ≥768px (the desktop `BrandTable`), clicking any sortable column header keeps
-     every deactivated player below every active player, with the clicked column's ordering applied
-     within each group.
-  4. On `/roster` below 768px (the `md:hidden` card stack), the same deactivated-below-active
-     grouping holds under every sort state reachable from the desktop control — verified in a real
-     browser, since jsdom cannot observe rendered row order.
-  5. `cd frontend && npm run lint && npm run test && npm run build` all pass.
-
-**Plans:** 3/3 plans complete
-**UI hint**: yes
-
-Plans:
-**Wave 1**
-
-- [x] 100-01-PLAN.md — Shared ordered option list, By Tournament default, tournament preselection via `defaultTournamentSelection`, and the All-Time empty-list fallback on both card surfaces (CARD-21, CARD-22)
-- [x] 100-02-PLAN.md — Deactivated players sort below every active player under every sort state and direction, in the desktop table and the `md:hidden` stack (ROST-11)
-
-**Wave 2** *(blocked on Wave 1 completion)*
-
-- [x] 100-03-PLAN.md — D-100-10 amendment of CARD-21/CARD-22 and criteria 1–2, the mandatory frontend gate, and the real-browser plus dev-database verification
-
-### Phase 101: Validation Backfill & Planning Hygiene
-
-**Goal**: Close the retroactive Nyquist audit and the two planning-hygiene items carried since the
-v4.2/v5.1 close notes.
-**Depends on**: Nothing (independent of Phase 100)
-**Requirements**: TEST-22, DOC-17
-**Success Criteria** (what must be TRUE):
-
-  1. Each of the 10 phases in {79, 81, 82, 83, 84, 85, 87, 92, 94, 95} has a recorded audit
-     outcome — either a new `VALIDATION.md` for a phase where a genuine coverage gap was found and
-     closed, or a written note that its existing coverage is already sufficient.
-  2. Every genuine gap the audit finds is closed with a real, passing automated test before the
-     round ends, not just documented; any gap deferred instead is named as a residual with a stated
-     reason, per CLAUDE.md's one-gap-closure-round rule — no second round without a specific,
-     user-approved reason.
-  3. `.planning/seeds/` no longer contains `SEED-002`; CLAUDE.md's archive-policy classification
-     table gives a dormant seed and a resolved seed distinct verdicts (stays live vs. archives).
-  4. Any live citation of the old `SEED-002` path is repointed in the same commit as the move,
-     confirmed by a clean-checkout run of `bash scripts/__tests__/doc-links.test.sh`.
-  5. If any closed gap touches `frontend/`, `cd frontend && npm run lint && npm run test && npm run build`
-     all pass before the phase closes.
-**Plans:** 4/4 plans complete
-
-Plans:
-**Wave 1**
-
-- [x] 101-01-PLAN.md — Ten-phase Nyquist triage against each phase's own artifacts, the
-  `101-VALIDATION-LEDGER.md` record, and the measured flag count that sizes the deep pass (TEST-22)
-- [x] 101-02-PLAN.md — `SEED-002` archived out of `.planning/seeds/` into the unversioned milestones
-  seeds bucket, and CLAUDE.md's classification table split into distinct dormant-seed and
-  resolved-seed rows (DOC-17)
-
-**Wave 2** *(blocked on Wave 1 completion)*
-
-- [x] 101-03-PLAN.md — Folded todo at partial depth: four mechanical re-checks against the installed
-  gsd-core tree, the CLAUDE.md corrections they justify, and explicit residual markers on the rest
-- [x] 101-04-PLAN.md — Deep pass on the flagged phases, genuine gaps closed with real passing tests,
-  the `{NN}-VALIDATION.md` records, and the `MILESTONES.md` stale-set correction (TEST-22)
-
----
-
 ## Progress
 
 | Phase | Plans Complete | Status | Completed |
@@ -175,8 +107,8 @@ Plans:
 
 Phases 1–99 (v0.1–v5.1): all complete — see `.planning/milestones/` for per-milestone detail.
 
-**Active milestone: v5.2** (Phases 100–101). Next Flyway migration is **V16** (no schema change is
-in scope for v5.2 — V16 stays free).
+**No active milestone** — v5.2 shipped 2026-09-22. Next phase is **102**; next Flyway migration is
+**V16** (still free).
 
 ---
 
@@ -231,3 +163,4 @@ _(empty)_
 - v5.1 started: 2026-09-15
 - v5.1 archived: 2026-09-19
 - v5.2 started: 2026-09-20
+- v5.2 archived: 2026-09-22

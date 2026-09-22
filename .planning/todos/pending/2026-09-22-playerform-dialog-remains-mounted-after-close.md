@@ -3,6 +3,9 @@ created: 2026-09-22
 resolves_phase: null
 source: 100-03-SUMMARY.md § "Incidental findings (not fixed here)" — filed at the v5.2 milestone close, before that SUMMARY archived
 severity: unknown
+audit_acknowledged:
+  milestone: v5.2
+  at: 2026-09-22
 ---
 
 # PlayerForm dialog observed still mounted after a successful create and after Cancel
@@ -13,7 +16,7 @@ remain mounted — `[role="dialog"]` still present in the DOM — **after a succ
 investigated.
 
 **This todo exists because the finding had no home.** The v5.2 milestone audit
-(`.planning/v5.2-MILESTONE-AUDIT.md`) flagged it as the one genuinely untracked item of
+(`.planning/milestones/v5.2-MILESTONE-AUDIT.md`) flagged it as the one genuinely untracked item of
 the five in its tech-debt summary: unlike CARD-F1, TEST-F1 and the three monitor todos, it lived
 only inside a phase SUMMARY that archives at milestone close. Filing it is the audit's own
 recommended cleanup.

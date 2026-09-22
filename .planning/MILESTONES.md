@@ -1,5 +1,65 @@
 # Milestones
 
+## v5.2 Filter Defaults, Roster Ordering & Validation Backfill (Shipped: 2026-09-22)
+
+**Phases completed:** 2 phases (100–101), 7 plans, 16 tasks
+
+**Goal:** Fix two filter/ordering defaults that read wrong, and close the validation-traceability
+ledger carried forward since v4.2.
+
+**Stats:** 60 commits over 3 days (2026-09-20 → 2026-09-22), 9 non-planning files changed,
++866 / −58 in code; 44 files and +7,556 / −142 counting planning. Git range `abbb483d..5e961579`.
+
+**Requirements:** 5/5 satisfied — CARD-21, CARD-22, ROST-11, TEST-22, DOC-17. Milestone audit
+returned **`gaps_found`** with three `blocker`-severity entries, **all three on Phase 100 and all
+three closed in place before this close** — no closure phase, no new requirement. Re-scored after
+closure: 5/5 requirements, 2/2 phases, 3/3 integration, 4/4 flows.
+
+**Closeout:** `override_closeout`. Known verification overrides: **3 newly acknowledged, 2 carried
+forward** from prior closes (see STATE.md Deferred Items). Phase 101 read `verification: stale` at
+close. Diagnosed, not re-stamped, and the cause is exact: the **only** commit since its digest was
+refreshed (`ab651145`) is `5e961579`, and the **only** file that commit touched is
+`.planning/v5.2-MILESTONE-AUDIT.md` — which sits in Phase 101's own `covered_files`. Zero source
+files, zero phase artifacts. Re-verification was considered and **declined on structure**, not
+convenience: `covered_files` also lists `.planning/STATE.md`, `ROADMAP.md`, `REQUIREMENTS.md` and
+`MILESTONES.md`, every one of which this close rewrites or deletes, so a fresh digest provably
+could not survive the close — the same finding as the v5.1 close, reached independently. Phase 100
+reads `verification: passed`.
+
+**The audit's three blockers, and why they matter more than their disposition.** All three were
+retroactive *coverage* gaps on Phase 100 — the phase that shipped the frontend code:
+
+| Blocker | Closed by | Evidence |
+|---|---|---|
+| `P100-SECURITY-MISSING` — a 10-threat register (2 `high`) authored at plan time, never verified | `/gsd-secure-phase 100` | `100-SECURITY.md`, `threats_open: 0` (`b1bb66b6`) |
+| `P100-VALIDATION-MISSING` — `nyquist_validation` active, classification MISSING | `/gsd-validate-phase 100` | `100-VALIDATION.md`, `status: validated` (`80e737aa`) |
+| `P100-VERIFICATION-STALE-ON-SOURCE` — verified against a tree `0b404a4b` had already replaced | verifier re-run at HEAD | `100-VERIFICATION.md`, `status: passed`, 5/5 (`42b636c2`) |
+
+**What made them invisible:** `.planning/STATE.md` explicitly listed "TWO OPEN ITEMS before
+`/gsd-complete-milestone`" — and **both were about Phase 101**. Phase 100's identical pair was
+tracked nowhere: not in STATE.md, not in ROADMAP.md, not in its own VERIFICATION.md. No phase-level
+gate could see it; the milestone audit is the only layer that did. Phase 100 also closed with UAT
+13/13 (`bc8d86e4`) and a 6-pillar UI audit at 23/24 (`59a75841`).
+
+**Known gaps (non-blocking):** `nyquist_compliant: false` on **both** phases' `VALIDATION.md`,
+which classifies as PARTIAL per `audit-milestone` §5.5 — a reported distinction, not a gate.
+**CARD-F1** (two duplicate three-way filter implementations plus three copy-pasted season-seeding
+blocks) is deferred by design and confirmed **non-divergent** at HEAD — dormant debt, not an active
+defect. **TEST-F1** (keep writing a `VALIDATION.md` per phase) is a habit, not a gate: TEST-22
+cleared the backlog without installing enforcement. Three pending todos carry forward, all
+`resolves_phase: null`; one of them, the `PlayerForm` dialog-mounted observation, was **filed at
+this close** because it lived only inside `100-03-SUMMARY.md` and would otherwise have archived
+untracked.
+
+**Key accomplishments:**
+
+- CardsPage's tab bar and the trading card's Select both now source their option order from one shared `STATS_FILTER_OPTIONS` module, default to By Tournament, preselect the active-flagged tournament via the existing `defaultTournamentSelection` helper, and fall back to All Time when their tournament list resolves empty — matching `/stats`'s unmodified reference implementation exactly.
+- CARD-21/CARD-22 and ROADMAP criteria 1-2 now state the shipped By Tournament / By Season / All Time order and By Tournament default with a D-100-10 footnote, and the mandatory frontend gate (lint/test/build) is confirmed green — the plan's dev-server startup and all seven real-browser/dev-database human-check items are deliberately deferred to the orchestrator and human operator, per an explicit scope instruction for this run.
+- Mechanical D-101-02 triage of all ten TEST-22 phases, measuring a flag count of 1 (Phase 83/TOOL-02) and confirming the inline D-101-03 route for plan 101-04.
+- Deep-audited the one flagged requirement from plan 101-01's triage (Phase 83/TOOL-02), judged it a named RESIDUAL rather than a closeable gap, finalized the ten-phase ledger, and corrected the last live copy of the stale six-phase Nyquist-traceability set in MILESTONES.md.
+
+---
+
 ## v5.1 Positions, Import Fixes & Mobile Polish (Shipped: 2026-09-19)
 
 **Phases completed:** 4 phases (96–99), 11 plans, 25 tasks

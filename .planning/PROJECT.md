@@ -4,7 +4,14 @@
 
 A web application for a soccer team manager/coach to organize their team — managing the roster, planning tournaments and matches, tracking results, player stats, and season standings — with stats flowing in automatically from SubTime CSV exports. Players can view their own stats and results via a private read-only link.
 
-**Current state (v5.1 shipped 2026-09-19):** 99 phases complete across milestones v0.1–v5.1. **The position vocabulary is 16 codes in one pitch-faithful order** — `GK, LB, LCB, CB, RCB, RB, CDM, LM, CM, RM, LCM, CAM, RCM, LW, RW, ST` — declared once per stack (`Position.java`, `types/player.ts`), byte-identical across both drift guards, with the stats matrix's column rank now *derived* from that list (`POSITIONS.indexOf`) instead of a hand-maintained parallel map, so the picker and the matrix cannot disagree by construction. `LCM`/`RCM` are advanced midfielders flanking CAM, and SubTime CSV imports translate `LF`/`RF` rows into them **forward-only** — no backfill, no Flyway migration, V16 still free. The importer also accepts an OUT-only substitution line (`Sub: Archie OUT`) and renders it as a player-off event in the timeline instead of erroring. The trading card's By Tournament filter is player-scoped for **both** manager and token viewers through one shared query. Both committed SubTime CSV fixtures carry fabricated names, a fictional opponent and scrubbed jersey numbers, closing a real PII exposure of minors while adding the first coverage of the format SubTime emits today. Phone pitch dots size in container-relative `cqw` units, with the smallest reachable label measured at 7.23px in a real browser at the 142px structural minimum — desktop rendering provably byte-unchanged.
+**Current state (v5.2 shipped 2026-09-22):** 101 phases complete across milestones v0.1–v5.2. **The three-way stats filter now reads and defaults the same way on every surface that has one.** `/cards`, the trading card's own control (token *and* manager-session), and `/stats` all render **By Tournament, By Season, All Time** in that order and open on **By Tournament** with the manager-flagged active tournament preselected — order sourced from one shared `STATS_FILTER_OPTIONS` module and the selection from the existing `defaultTournamentSelection()` helper, falling back to All Time when a player's tournament list resolves empty. **Deactivated players sit below every active player on `/roster` under every sort state**, desktop table and `md:hidden` card stack alike, via a hidden `active` grouping column carrying an explicit `sortingFn` — a *real* column, because TanStack v8's sorted row model silently drops a `SortingState` entry whose id matches no column def. **The Nyquist traceability ledger carried since v4.2 is closed:** all ten phases lacking a `VALIDATION.md` (79, 81–85, 87, 92, 94, 95) were triaged, the single flagged requirement deep-audited and judged a named residual rather than a closeable gap, and MILESTONES.md's stale six-phase set corrected. No schema change — **V16 is still free**.
+
+<details>
+<summary>Prior state (v5.1 shipped 2026-09-19)</summary>
+
+**Prior state (v5.1 shipped 2026-09-19):** 99 phases complete across milestones v0.1–v5.1. **The position vocabulary is 16 codes in one pitch-faithful order** — `GK, LB, LCB, CB, RCB, RB, CDM, LM, CM, RM, LCM, CAM, RCM, LW, RW, ST` — declared once per stack (`Position.java`, `types/player.ts`), byte-identical across both drift guards, with the stats matrix's column rank now *derived* from that list (`POSITIONS.indexOf`) instead of a hand-maintained parallel map, so the picker and the matrix cannot disagree by construction. `LCM`/`RCM` are advanced midfielders flanking CAM, and SubTime CSV imports translate `LF`/`RF` rows into them **forward-only** — no backfill, no Flyway migration, V16 still free. The importer also accepts an OUT-only substitution line (`Sub: Archie OUT`) and renders it as a player-off event in the timeline instead of erroring. The trading card's By Tournament filter is player-scoped for **both** manager and token viewers through one shared query. Both committed SubTime CSV fixtures carry fabricated names, a fictional opponent and scrubbed jersey numbers, closing a real PII exposure of minors while adding the first coverage of the format SubTime emits today. Phone pitch dots size in container-relative `cqw` units, with the smallest reachable label measured at 7.23px in a real browser at the 142px structural minimum — desktop rendering provably byte-unchanged.
+
+</details>
 
 <details>
 <summary>Prior state (v4.4 shipped 2026-09-07)</summary>
@@ -45,30 +52,59 @@ A web application for a soccer team manager/coach to organize their team — man
 
 A manager can run their entire team — roster to results — in one place, with stats flowing in automatically from SubTime CSV exports and available to players without extra work.
 
-## Current Milestone: v5.2 Filter Defaults, Roster Ordering & Validation Backfill
+## Last Milestone: v5.2 Filter Defaults, Roster Ordering & Validation Backfill — ✅ SHIPPED 2026-09-22
 
-**Goal:** Fix two filter/ordering defaults that read wrong, and close the validation-traceability
-ledger carried forward since v4.2.
+**Goal (delivered):** Fix two filter/ordering defaults that read wrong, and close the
+validation-traceability ledger carried forward since v4.2.
 
-**Target features:**
+**Delivered:** 2 phases (100–101), 7 plans, 5/5 requirements, 60 commits over 3 days
+(2026-09-20 → 2026-09-22). Nine non-planning files changed, +866/−58 in code; 44 files and
++7,556/−142 counting planning. Git range `abbb483d..5e961579`. Milestone audit found **three
+blocker-severity coverage gaps, all on Phase 100, all closed in place** before this close — no
+closure phase, no new requirement. Requirements coverage 5/5, phases 2/2, integration 3/3,
+flows 4/4.
 
-- `/cards` filter tabs reordered to **By Season / By Tournament / All Time** (All Time rightmost), opening on By Season instead of All Time
-- The trading card's own filter control — what token viewers and manager player-detail see — matched to that same order and default, in both auth modes
-- Deactivated players pinned below active players on `/roster` in **every** sort state, desktop table and mobile card stack
-- Retroactive Nyquist audit across the **10** phases lacking `VALIDATION.md`, filling real coverage gaps and recording the rest
-- The resolved `SEED-002` archived, with CLAUDE.md's seeds row amended to distinguish dormant from resolved
+- **Filter order and default converged across all three surfaces (CARD-21, CARD-22)** — the
+  `/cards` tab bar and the trading card's uncontrolled `Select` now read **By Tournament / By
+  Season / All Time** and open on By Tournament with the active tournament preselected, matching
+  `/stats`'s unmodified reference implementation exactly. Order comes from one shared
+  `STATS_FILTER_OPTIONS` module; selection reuses `defaultTournamentSelection()`; an empty
+  tournament list falls back to All Time. CARD-22 was verified in **both** auth paths, since the
+  token-viewer control is a separate implementation — Phase 100
+- **Deactivated players pinned below active ones in every sort state (ROST-11)** — a hidden
+  `active` column (`columnVisibility: false`) carries the grouping comparator, composed ahead of
+  the user's own `SortingState` on every render, with an `onSortingChange` wrapper stripping the
+  pinned key back out so persisted user intent stays clean. Covered across every reachable sorting
+  state plus adjacency, stability, empty/single-row and hidden-column-negative assertions —
+  Phase 100
+- **The ten-phase Nyquist ledger closed (TEST-22)** — all of {79, 81, 82, 83, 84, 85, 87, 92, 94,
+  95} mechanically triaged, producing exactly one flag (Phase 83 / TOOL-02). That one was
+  deep-audited and judged a **named residual**, not a closeable gap, and the ledger finalized. The
+  stale six-phase traceability set was corrected in its last live copy in MILESTONES.md — Phase 101
+- **Seeds classification split, SEED-002 archived (DOC-17)** — CLAUDE.md's archive-policy table
+  now carries two `.planning/seeds/` rows that deliberately disagree (dormant → *stays live*,
+  resolved → *archive*), and `SEED-002` moved to `.planning/milestones/seeds/` in the same commit
+  as the table edit. Both `archive-policy.test.sh` and `doc-links.test.sh` proven green inside a
+  throwaway worktree created after the commit — Phase 101
+- **CLAUDE.md's gsd-core notes re-verified against the installed 1.14.0** — four claims re-probed
+  against the installed tree rather than a changelog. The REQUIREMENTS Status allowlist was
+  corrected from one combined three-value list to a real **asymmetry**: `milestone.cjs` accepts two
+  values, `phase.cjs` accepts three, so a row at `In Progress` flips through one path and not the
+  other. The 1.14.0 `--files-removed` flag is now documented, and five unchecked residuals carry an
+  explicit not-re-checked stamp — Phase 101
 
-**Key context:** The Nyquist gap set is **10 phases — 79, 81, 82, 83, 84, 85, 87, 92, 94, 95** — not
-the six STATE.md recorded; that note omitted 83 and missed that v5.0 shipped 1/4 while claiming the
-habit had held for two milestones running. The audit is **measurement-first by operator call**:
-find real coverage holes, fill only those, bounded by CLAUDE.md's calibration rules (one
-gap-closure round, remainder as named residuals). The two card filter controls are **duplicated
-implementations, not a shared component**, so each is changed and verified separately — CARD-22
-touches the token-viewer path. No schema change expected — **V16 stays free**. `SEED-001` stays
-dormant; the gsd-core monitor todo and `failsafe-binding.test.sh` are explicitly out of scope. No
-research pass.
+**Two things this milestone paid for.** *A requirement's stated order can itself be the thing that
+is wrong.* CARD-21/CARD-22 were scoped as "By Season / By Tournament / All Time, opening on By
+Season". What shipped is By Tournament first, opening on By Tournament — the operator's real
+preference, surfaced mid-phase. It was corrected **in writing** as D-100-10 with a REQUIREMENTS
+footnote, not reinterpreted quietly at verification time. *A milestone audit catches what no phase
+verification can.* Phase 100 closed carrying no `SECURITY.md`, no `VALIDATION.md`, and a
+`VERIFICATION.md` measured against a tree commit `0b404a4b` had already replaced — while STATE.md's
+"two open items before close" named two items that were **both about Phase 101**. Phase 100's
+identical pair was tracked nowhere: not in STATE.md, not in ROADMAP.md, not in its own
+VERIFICATION.md. All three were closable retroactively in place.
 
-## Last Milestone: v5.1 Positions, Import Fixes & Mobile Polish — ✅ SHIPPED 2026-09-19
+## Previous Milestone: v5.1 Positions, Import Fixes & Mobile Polish — ✅ SHIPPED 2026-09-19
 
 **Goal (delivered):** Fit the position vocabulary and CSV import to the team's 9v9 reality, and
 clear a handful of player- and manager-facing rough edges.
@@ -118,7 +154,10 @@ table is `hidden md:block` — at 360/390px no table renders at all, so the head
 there. Amended to ≥768px and verified at 900px (header edge 861px vs button edge 861px, delta 0px)
 rather than quietly reinterpreted.
 
-## Previous Milestone: v5.0 Player-Facing Views, Stats Defaults & Matches Rework — ✅ SHIPPED 2026-09-14
+<details>
+<summary>Historical: v5.0 Player-Facing Views, Stats Defaults & Matches Rework — shipped 2026-09-14</summary>
+
+### v5.0 Player-Facing Views, Stats Defaults & Matches Rework — ✅ SHIPPED 2026-09-14
 
 **Goal (delivered):** Opened the tournament views to players read-only, made the Stats page open on
 the right data by default, and reworked the global `/matches` view — the first milestone that puts
@@ -127,6 +166,8 @@ a manager-built surface in front of players.
 **Delivered:** 4 phases (92–95), 16 plans, 9/9 requirements, 140 commits over 7 days
 (51 code files, +4,476/−779). Milestone audit **passed** — 9/9 requirements, 4/4 phases, 9/9
 integration seams, 4/4 E2E flows, 0 blockers.
+
+</details>
 
 <details>
 <summary>Historical: v4.4 Stats Product Pass & Guard Right-Sizing — shipped 2026-09-07</summary>
@@ -485,17 +526,17 @@ integration seams, 4/4 E2E flows, 0 blockers.
 - ✓ The roster table's "Actions" header is aligned over the row action buttons, verified in a real browser at ≥768px — v5.1 (ROST-10)
 - ✓ Both committed SubTime CSV fixtures carry fabricated names, a fictional opponent and scrubbed jersey numbers, and `test-game.csv` matches the format SubTime emits today — v5.1 (TEST-21)
 
+- ✓ `/cards` filter tabs read **By Tournament / By Season / All Time** (All Time rightmost) and the page opens on By Tournament with the active tournament preselected — v5.2 (CARD-21; order corrected from the scoped By-Season-first by D-100-10)
+- ✓ The trading card's own filter control offers the same three options in the same order and opens on By Tournament, verified in **both** the token and manager-session paths — v5.2 (CARD-22)
+- ✓ Deactivated players appear below every active player on `/roster` regardless of sorted column or direction, with the user's chosen ordering still applying within each group, on desktop table and `md:hidden` card stack alike — v5.2 (ROST-11)
+- ✓ Every phase in {79, 81, 82, 83, 84, 85, 87, 92, 94, 95} audited for genuine automated-coverage gaps; the one flag (Phase 83 / TOOL-02) deep-audited and recorded as a named residual, the rest recorded — v5.2 (TEST-22)
+- ✓ `SEED-002` archived out of `.planning/seeds/`, with CLAUDE.md's classification table distinguishing a dormant seed (stays live) from a resolved one (archives), and every citation repointed in the same commit as the move — v5.2 (DOC-17)
+
 ### Active
 
-**Milestone v5.2 — Filter Defaults, Roster Ordering & Validation Backfill** (started 2026-09-20).
-Phase numbering continues from **99** (next phase is **100**); next Flyway migration is **V16** —
-no schema change expected this milestone.
-
-- [ ] **CARD-21**: `/cards` filter tabs read By Season / By Tournament / All Time (All Time rightmost), and the page opens on By Season
-- [ ] **CARD-22**: The trading card's own filter control matches that order and default, in both token and manager-session modes
-- [ ] **ROST-11**: Deactivated players sort below active players on `/roster` in every sort state, desktop table and mobile card stack
-- [ ] **TEST-22**: Retroactive Nyquist audit across the 10 phases lacking `VALIDATION.md`; real coverage gaps filled, the rest recorded
-- [ ] **DOC-17**: Resolved `SEED-002` archived; CLAUDE.md's seeds row distinguishes dormant from resolved
+**No active milestone.** v5.2 shipped 2026-09-22; `.planning/REQUIREMENTS.md` is absent by design
+until the next `/gsd-new-milestone`. Phase numbering continues from **101** (next phase is **102**);
+the next Flyway migration is **V16** — v5.2 needed no schema change, so V16 is still free.
 
 **Carried forward, not yet scoped:**
 
@@ -503,7 +544,11 @@ no schema change expected this milestone.
 - **REVIEW.md frontmatter goes stale after `--fix`.** A gsd-core behaviour, not a repo defect — monitor, not yet filed.
 - ~~**Nyquist traceability** — several pre-v4.4 phases have real automated coverage but no `VALIDATION.md`. Revisit only if a Nyquist audit demands it.~~ — **promoted into v5.2 scope** 2026-09-20 as TEST-22. The gap set was re-derived from disk at scoping and is **10** phases (79, 81, 82, 83, 84, 85, 87, 92, 94, 95), not the six this bullet and STATE.md recorded: 83 was omitted, and v5.0 shipped 1/4 while the note claimed the habit had held for two milestones running.
 - **Documentation drift from Phase 87's CR-01** — `87-01-PLAN.md` still describes the superseded pre-CR-01 badge mechanism. Recorded rather than silently rewritten: a shipped plan is a historical record.
-- **gsd-core defect 2** (`milestone_name` read-path mis-binding) — still open on 1.13.0, fifth consecutive version, deliberately **not filed upstream** (operator decision 2026-08-22). Standing monitor only.
+- **gsd-core defect 2** (`milestone_name` read-path mis-binding) — still open on **1.14.0, the sixth** consecutive version, deliberately **not filed upstream** (operator decision 2026-08-22). Standing monitor only.
+- **CARD-F1** — collapse the two duplicate three-way filter implementations (`CardsPage` tab bar, `PlayerTradingCard`'s `Select`) and the three copy-pasted season-seeding blocks onto one shared definition. Deferred out of v5.2 deliberately: the ask was a behaviour fix, and CARD-21/CARD-22 make the duplication *visible* without depending on removing it. Confirmed non-divergent at close — dormant debt, not an active defect.
+- **TEST-F1** — keep writing a `VALIDATION.md` per phase going forward. A habit enforced at phase close, not a gate: TEST-22 cleared the backlog, it did not install an enforcement mechanism.
+- **D-101-14** — five CLAUDE.md gsd-core claims carry an explicit *not re-checked against 1.14.0* stamp (the `quick-tasks-migrate` paragraph, the `revert-phase` exact-`Complete` gate, the phase-completion line numbers, and the "five consecutive upgrades" count). Named residual, not open work.
+- **`PlayerForm` dialog observed still mounted after create and after Cancel** — filed as a pending todo at the v5.2 close so it survives its SUMMARY's archival. Unknown severity: a `[role="dialog"]` node surviving close may simply be Radix behaving as documented.
 
 <details>
 <summary>Historical: deferred candidates and their dispositions through v4.3</summary>
@@ -743,8 +788,45 @@ and the `LeagueStandingsTable` `useCanWrite()` gate — both shipped (OPS-14, VI
 | Re-fixture an order-sensitive test on the codes that **actually flip** | The D-13 matrix-order test's four fixtures ranked identically under both the old and new orders — it was blind to the permutation and would have passed against a broken reorder | ✓ Good — v5.1 (D-99-07); proven by a transient revert-and-restore RED |
 | Amend an **unsatisfiable** success criterion in writing, the moment it is found | ROST-10 said "on a phone", but the roster table is `hidden md:block` — no table renders at 360/390px, so the header is unobservable there and the criterion could never be met. Amended to ≥768px with the reason recorded inline | ✓ Good — v5.1 (ROST-10); the alternative is silent reinterpretation at verification time |
 | A **relative** improvement still has to clear the **absolute** bar | 98-02's `cqw` rewrite hit its stated relative goal (dot share of pitch width at both phone widths) while regressing absolute legibility to 5.11px, under the 7px pre-phase floor. The phase's own backstop had assumed 360px was the worst case; the two-column 390px layout was | ⚠️ Revisit — v5.1 (STAT-17); cost one gap-closure round. State absolute floors in the criterion, not just relative ones |
+| Carry a grouped sort on a **real hidden column**, never a synthetic `SortingState` id | TanStack v8's sorted row model silently drops a sorting entry whose id matches no column def, so the obvious wrap-`onSortingChange`-alone approach cannot work at all. A hidden `active` column (`columnVisibility: false`) holds the comparator; the wrapper strips the pinned key back out so persisted user intent stays unpolluted | ✓ Good — v5.2 (ROST-11); confirmed from the TanStack source pre-planning, not assumed |
+| Correct a requirement's **stated order** in writing the moment the operator's real preference surfaces | CARD-21/CARD-22 were scoped By-Season-first. By-Tournament-first is what was actually wanted. Recorded as D-100-10 with a REQUIREMENTS footnote rather than reinterpreted at verification time — the same discipline as v4.4's STAT-11 and v5.1's ROST-10 | ✓ Good — v5.2 (CARD-21/22, D-100-10); third milestone running that an outcome-shaped criterion made a correction cheap |
+| Re-probe installed-tooling claims against the **installed tree**, never a changelog — and stamp what you did not check | Re-reading gsd-core 1.14.0's source disproved a CLAUDE.md claim that had survived several versions: the REQUIREMENTS Status allowlist is asymmetric between `milestone.cjs` and `phase.cjs`, not one combined list. Claims left unprobed now carry an explicit not-re-checked marker instead of an unmarked stale version number | ✓ Good — v5.2 (Phase 101-03, D-101-14/15) |
+| Run the **milestone audit** as a real gate, and close its blockers in place rather than inserting a phase | Phase 100 closed missing `SECURITY.md` and `VALIDATION.md` with a `VERIFICATION.md` measured against a superseded tree — none of it visible to that phase's own verification, and STATE.md's two named open items were both about Phase 101. All three were retroactive coverage gaps, so `/gsd-secure-phase`, `/gsd-validate-phase` and a re-verify closed them without a closure phase | ✓ Good — v5.2; the audit is the only layer that could see this |
 
-## Current State: v5.1 complete (shipped 2026-09-19)
+## Current State: v5.2 complete (shipped 2026-09-22)
+
+**101 phases complete across v0.1–v5.2.**
+
+- v5.2 (Phases 100–101): the three-way stats filter reads and defaults identically on `/cards`, the
+  trading card (token *and* manager-session) and `/stats` — By Tournament / By Season / All Time,
+  opening on By Tournament with the active tournament preselected, order sourced from one shared
+  `STATS_FILTER_OPTIONS` module. Deactivated players pin below active ones on `/roster` under every
+  sort state, via a hidden `active` grouping column. The Nyquist traceability ledger carried since
+  v4.2 is closed across all ten phases, its single flag recorded as a named residual. `SEED-002` is
+  archived and the archive policy now distinguishes dormant from resolved seeds. Frontend suite at
+  close: **43 files / 480 tests**, lint and `tsc -b && vite build` clean. CARD-21/22, ROST-11,
+  TEST-22, DOC-17
+- **The milestone audit was the only layer that could see Phase 100's gaps.** It closed with no
+  `SECURITY.md`, no `VALIDATION.md`, and a `VERIFICATION.md` measured against a tree commit
+  `0b404a4b` had already replaced — while STATE.md's "two open items before close" named two items
+  that were *both about Phase 101*. Phase 100's identical pair was tracked nowhere. All three were
+  retroactive coverage gaps, closed in place with no closure phase and no new requirement. Worth
+  expecting: the phase that ships the frontend code is the one whose coverage artifacts go missing.
+- **A requirement's stated order was itself the defect.** CARD-21/CARD-22 were scoped By-Season-first
+  and shipped By-Tournament-first. Corrected in writing as D-100-10 with a REQUIREMENTS footnote —
+  the third consecutive milestone where an outcome-shaped criterion made an in-flight correction
+  cheap rather than a silent reinterpretation.
+- **A grouped sort needs a real column, not a synthetic key.** TanStack v8 drops a `SortingState`
+  entry whose id matches no column def, silently. The mechanism was confirmed from the source before
+  planning rather than discovered during implementation — the reason ROST-11 took two tasks.
+- **Closeout was `override_closeout` for a diagnosed, benign reason — again.** Phase 101 read
+  `verification: stale` at close. The cause was established exactly: the only commit since its digest
+  refresh touched one file, `.planning/v5.2-MILESTONE-AUDIT.md`, which sits in its `covered_files`.
+  Zero source files, zero phase artifacts. Re-verifying was declined for the same structural reason
+  as v5.1's close — `covered_files` also lists STATE.md, ROADMAP.md, REQUIREMENTS.md and
+  MILESTONES.md, every one of which this close rewrites, so freshness cannot survive it.
+
+### Previous state: v5.1 complete (shipped 2026-09-19)
 
 **99 phases complete across v0.1–v5.1.**
 
@@ -773,6 +855,9 @@ and the `LeagueStandingsTable` `useCanWrite()` gate — both shipped (OPS-14, VI
   freshness cannot survive the close. Verified against v5.0's archived phases, whose covered paths
   all read DEAD today despite having been re-verified at their own close.
 
+<details>
+<summary>Historical: state at the v5.0 close (2026-09-14)</summary>
+
 ### Previous state: v5.0 complete (shipped 2026-09-14)
 
 **95 phases complete across v0.1–v5.0.**
@@ -782,6 +867,8 @@ and the `LeagueStandingsTable` `useCanWrite()` gate — both shipped (OPS-14, VI
 - **Phase 95 is the model for a paydown phase.** The goal had two halves that pull against each other — *smaller* is trivially achievable by deleting rules — so the verdict functions were proven byte-identical by diff against the pre-phase blob rather than asserted, and D-13 was discharged by a real `workflow_dispatch` CI run rather than a local simulation. No new guard was built and no corpus id added, per the calibration rules.
 - **Three phases read `verification: stale` at close.** Not failures — fingerprint drift, because later in-milestone phases legitimately touched earlier phases' covered files. Each was diagnosed and re-verified with fresh evidence rather than re-stamped blind; every `VERIFICATION.md` now carries a "Fingerprint refresh" section saying why the digest moved. Worth expecting at every future close where phases share files.
 - **Both Phase 94 review residuals were closed at the milestone close rather than carried.** IN-01 (a docstring false since 94-02) and IN-03 (untrimmed season bucketing, so `" 2025"` and `"2025"` split into two filter rows). IN-03's fix ships with a regression test proven non-vacuous by reverting the fix and watching it red — the discipline the `truncate` lesson demands.
+
+</details>
 
 <details>
 <summary>Historical: state at the v4.4 close (2026-09-07)</summary>
@@ -960,7 +1047,9 @@ This document evolves at phase transitions and milestone boundaries.
    no stray tags carried in, `## Backlog` preserved through the ROADMAP rewrite
 
 ---
-*Last updated: 2026-09-19 after v5.1 milestone. Shipped and archived v5.1 Positions, Import Fixes & Mobile Polish (Phases 96–99, 11 plans, 25 tasks, 8/8 requirements; milestone audit **tech_debt with 0 blockers** — 8/8 requirements, 4/4 phases, 8/8 integration paths, 4/4 E2E flows). Closeout was `override_closeout`: all four phases read `verification: stale`, diagnosed as shared-`covered_files` digest drift rather than unverified work, with re-verification declined because the archive step provably un-does it (checked against v5.0's archived phases). 0 items newly acknowledged; 2 carried forward. The milestone's lasting outputs beyond the requirements are two recorded traps — a relative improvement can regress the absolute bar (STAT-17 hit its `cqw` goal while dropping the smallest label to 5.11px), and a success criterion can be **unsatisfiable** rather than unmet (ROST-10's "on a phone" against a `hidden md:block` table).*
+*Last updated: 2026-09-22 after v5.2 milestone. Shipped and archived v5.2 Filter Defaults, Roster Ordering & Validation Backfill (Phases 100–101, 7 plans, 5/5 requirements; milestone audit **gaps_found — three blockers, all closed in place before the close**, then 5/5 requirements, 2/2 phases, 3/3 integration, 4/4 flows). Closeout was `override_closeout`: Phase 101 read `verification: stale` from a single planning-file edit inside its own `covered_files` (the audit's resolution note), with zero source files and zero phase artifacts touched — re-verification declined for the same structural reason as the v5.1 close, since `covered_files` also lists the four planning files this close rewrites. 3 items newly acknowledged (all pending todos, all `resolves_phase: null`); 2 carried forward. The milestone's lasting outputs beyond the requirements are the audit's own demonstration that a phase's coverage artifacts can go missing invisibly — Phase 100 shipped the frontend code and carried none of `SECURITY.md`/`VALIDATION.md`/a current `VERIFICATION.md`, while STATE.md's two named open items were both about the *other* phase — and a third consecutive instance of correcting a requirement in writing mid-phase (D-100-10) rather than reinterpreting it at verification time.*
+
+*Previously: 2026-09-19 after v5.1 milestone. Shipped and archived v5.1 Positions, Import Fixes & Mobile Polish (Phases 96–99, 11 plans, 25 tasks, 8/8 requirements; milestone audit **tech_debt with 0 blockers** — 8/8 requirements, 4/4 phases, 8/8 integration paths, 4/4 E2E flows). Closeout was `override_closeout`: all four phases read `verification: stale`, diagnosed as shared-`covered_files` digest drift rather than unverified work, with re-verification declined because the archive step provably un-does it (checked against v5.0's archived phases). 0 items newly acknowledged; 2 carried forward. The milestone's lasting outputs beyond the requirements are two recorded traps — a relative improvement can regress the absolute bar (STAT-17 hit its `cqw` goal while dropping the smallest label to 5.11px), and a success criterion can be **unsatisfiable** rather than unmet (ROST-10's "on a phone" against a `hidden md:block` table).*
 
 *Previously: 2026-09-07 after v4.4 milestone. Shipped and archived v4.4 Stats Product Pass & Guard Right-Sizing (Phases 88–91, 15 plans, 40 tasks, 12/12 requirements; milestone audit **passed** — 12/12 requirements, 4/4 phases, integration clean, 0 broken flows). Closeout `verified_closeout`: 0 newly acknowledged, 3 carried forward from the v4.3 close. All four phases have a VALIDATION.md — the first milestone where that is true — though three carry `nyquist_compliant: false` deliberately under the calibration rules. This close also archived `.planning/sketches/` for the first time, exercising the classification table Phase 91 wrote.*
 

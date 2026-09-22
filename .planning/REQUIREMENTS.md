@@ -42,18 +42,18 @@ None deferred from this milestone's scoping.
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| STAT-18 | TBD | Pending |
-| STAT-19 | TBD | Pending |
-| MATCH-12 | TBD | Pending |
-| CARD-23 | TBD | Pending |
-| CARD-24 | TBD | Pending |
-| ROST-12 | TBD | Pending |
+| STAT-18 | Phase 102 | Pending |
+| STAT-19 | Phase 102 | Pending |
+| MATCH-12 | Phase 104 | Pending |
+| CARD-23 | Phase 103 | Pending |
+| CARD-24 | Phase 103 | Pending |
+| ROST-12 | Phase 104 | Pending |
 
 **Coverage:**
 - v5.3 requirements: 6 total
-- Mapped to phases: 0 (pending roadmap)
-- Unmapped: 6
+- Mapped to phases: 6/6
+- Unmapped: 0
 
 ---
 *Requirements defined: 2026-09-22*
-*Last updated: 2026-09-22 after initial definition*
+*Last updated: 2026-09-22 after roadmap creation (Phases 102–104)*

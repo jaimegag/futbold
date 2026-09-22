@@ -1,39 +1,35 @@
 ---
 gsd_state_version: "1.0"
-milestone: v5.2
-milestone_name: Filter Defaults, Roster Ordering & Validation Backfill
-status: Awaiting next milestone
-stopped_at: "Milestone v5.2 CLOSED and archived 2026-09-22. 2/2 phases, 7 plans, 5/5 requirements. Closeout type: override_closeout — Phase 101 read verification: stale, cause established exactly (the only commit since its digest refresh touched .planning/milestones/v5.2-MILESTONE-AUDIT.md, one of its own covered_files; zero source files, zero phase artifacts). 3 pending todos acknowledged, all resolves_phase: null. No active milestone; .planning/REQUIREMENTS.md absent by design. Next phase is 102; next Flyway migration V16 (free). Next: /gsd-new-milestone. KEEP THIS VALUE ON ONE LINE."
-last_updated: "2026-09-22T22:02:03.478Z"
+milestone: v5.3
+milestone_name: Stats Podium, Timeline Filter & Card Cleanup
+status: planning
+last_updated: "2026-09-22T23:19:45.500Z"
 last_activity: 2026-09-22
-last_activity_desc: Milestone v5.2 completed and archived
-state_head: d13ba2c7b9f8bf55c2a48515c0c3f4327829bd7c
 progress:
-  total_phases: 2
-  completed_phases: 2
-  total_plans: 7
-  completed_plans: 7
-  percent: 100
-current_phase: 101
+  total_phases: 0
+  completed_phases: 0
+  total_plans: 0
+  completed_plans: 0
+  percent: 0
 ---
 
 # Project State: Futbold
 
 ## Project Reference
 
-See: .planning/PROJECT.md (updated 2026-09-22 at the v5.2 milestone close)
+See: .planning/PROJECT.md (updated 2026-09-22 at the v5.3 milestone start)
 
 **Core value:** A manager can run their entire team — roster to results — in one place, with stats flowing in automatically from SubTime CSV exports and available to players without extra work.
-**Current focus:** Planning the next milestone — nothing active. Phase numbering continues from **101**; next Flyway migration is **V16** (still free).
+**Current focus:** Milestone v5.3 Stats Podium, Timeline Filter & Card Cleanup — defining requirements. First phase is **102**; next Flyway migration is **V16** (still free, none expected).
 
 ---
 
 ## Current Position
 
-Phase: Milestone v5.2 complete
+Phase: Not started (defining requirements)
 Plan: —
-Status: Awaiting next milestone
-Last activity: 2026-09-22 — Milestone v5.2 completed and archived
+Status: Defining requirements
+Last activity: 2026-09-22 — Milestone v5.3 started
 
 ## Milestone History — v5.1 (closed 2026-09-19)
 

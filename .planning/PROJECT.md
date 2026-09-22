@@ -52,6 +52,25 @@ A web application for a soccer team manager/coach to organize their team — man
 
 A manager can run their entire team — roster to results — in one place, with stats flowing in automatically from SubTime CSV exports and available to players without extra work.
 
+## Current Milestone: v5.3 Stats Podium, Timeline Filter & Card Cleanup
+
+**Goal:** Make the stats and match views more informative, and pay down the trading-card filter
+debt together with its known defects.
+
+**Target features:**
+- **Top Performers podium on `/stats`** — the Top Scorer and Top Assister cards list 1st, 2nd and
+  3rd place. Ranks are by distinct value (8, 5, 5, 3 → 1st = 8, 2nd = 5, 3rd = 3); a rank with
+  more than 3 tied players shows three names plus "+N more" so the card cannot grow unbounded;
+  players on 0 are never ranked
+- **Hide-subs toggle on the match events timeline** — substitutions shown by default; hiding them
+  is per page view only (no persistence); applies wherever the timeline renders
+- **CARD-F1** — collapse the `CardsPage` tab bar and `PlayerTradingCard`'s `Select` three-way
+  filter, plus the three copy-pasted season-seeding blocks, onto one shared definition
+- **WR-02** — stale dropdown defaults after switching players: `PlayerTradingCard`'s guard-reset
+  effect is declared after the seed effects it is meant to unblock
+- **PlayerForm dialog observed still mounted after create / Cancel** — diagnose whether it is a
+  real defect or documented Radix behaviour; fix it or close it with evidence
+
 ## Last Milestone: v5.2 Filter Defaults, Roster Ordering & Validation Backfill — ✅ SHIPPED 2026-09-22
 
 **Goal (delivered):** Fix two filter/ordering defaults that read wrong, and close the
@@ -534,9 +553,15 @@ integration seams, 4/4 E2E flows, 0 blockers.
 
 ### Active
 
-**No active milestone.** v5.2 shipped 2026-09-22; `.planning/REQUIREMENTS.md` is absent by design
-until the next `/gsd-new-milestone`. Phase numbering continues from **101** (next phase is **102**);
-the next Flyway migration is **V16** — v5.2 needed no schema change, so V16 is still free.
+**Milestone v5.3 Stats Podium, Timeline Filter & Card Cleanup** (started 2026-09-22) — tracked
+with REQ-IDs in `.planning/REQUIREMENTS.md`. Phase numbering continues from **101** (first phase is
+**102**); no schema change expected, so Flyway **V16** stays free.
+
+- [ ] Top Performers podium — 1st/2nd/3rd for scorers and assisters, big ties collapsed to "+N more"
+- [ ] Hide-subs toggle on the match events timeline (default shown, not persisted)
+- [ ] CARD-F1 — one shared three-way filter definition and season-seeding path
+- [ ] WR-02 — `PlayerTradingCard` reset-effect ordering on player switch
+- [ ] PlayerForm dialog mounted-after-close — diagnose, then fix or close with evidence
 
 **Carried forward, not yet scoped:**
 
@@ -545,10 +570,10 @@ the next Flyway migration is **V16** — v5.2 needed no schema change, so V16 is
 - ~~**Nyquist traceability** — several pre-v4.4 phases have real automated coverage but no `VALIDATION.md`. Revisit only if a Nyquist audit demands it.~~ — **promoted into v5.2 scope** 2026-09-20 as TEST-22. The gap set was re-derived from disk at scoping and is **10** phases (79, 81, 82, 83, 84, 85, 87, 92, 94, 95), not the six this bullet and STATE.md recorded: 83 was omitted, and v5.0 shipped 1/4 while the note claimed the habit had held for two milestones running.
 - **Documentation drift from Phase 87's CR-01** — `87-01-PLAN.md` still describes the superseded pre-CR-01 badge mechanism. Recorded rather than silently rewritten: a shipped plan is a historical record.
 - **gsd-core defect 2** (`milestone_name` read-path mis-binding) — still open on **1.14.0, the sixth** consecutive version, deliberately **not filed upstream** (operator decision 2026-08-22). Standing monitor only.
-- **CARD-F1** — collapse the two duplicate three-way filter implementations (`CardsPage` tab bar, `PlayerTradingCard`'s `Select`) and the three copy-pasted season-seeding blocks onto one shared definition. Deferred out of v5.2 deliberately: the ask was a behaviour fix, and CARD-21/CARD-22 make the duplication *visible* without depending on removing it. Confirmed non-divergent at close — dormant debt, not an active defect.
+- ~~**CARD-F1**~~ — **promoted into v5.3 scope** 2026-09-22. Collapse the two duplicate three-way filter implementations (`CardsPage` tab bar, `PlayerTradingCard`'s `Select`) and the three copy-pasted season-seeding blocks onto one shared definition. Deferred out of v5.2 deliberately: the ask was a behaviour fix, and CARD-21/CARD-22 make the duplication *visible* without depending on removing it. Confirmed non-divergent at close — dormant debt, not an active defect.
 - **TEST-F1** — keep writing a `VALIDATION.md` per phase going forward. A habit enforced at phase close, not a gate: TEST-22 cleared the backlog, it did not install an enforcement mechanism.
 - **D-101-14** — five CLAUDE.md gsd-core claims carry an explicit *not re-checked against 1.14.0* stamp (the `quick-tasks-migrate` paragraph, the `revert-phase` exact-`Complete` gate, the phase-completion line numbers, and the "five consecutive upgrades" count). Named residual, not open work.
-- **`PlayerForm` dialog observed still mounted after create and after Cancel** — filed as a pending todo at the v5.2 close so it survives its SUMMARY's archival. Unknown severity: a `[role="dialog"]` node surviving close may simply be Radix behaving as documented.
+- ~~**`PlayerForm` dialog observed still mounted after create and after Cancel**~~ — **promoted into v5.3 scope** 2026-09-22 together with WR-02 (`PlayerTradingCard` reset-effect order). — filed as a pending todo at the v5.2 close so it survives its SUMMARY's archival. Unknown severity: a `[role="dialog"]` node surviving close may simply be Radix behaving as documented.
 
 <details>
 <summary>Historical: deferred candidates and their dispositions through v4.3</summary>
@@ -1074,3 +1099,4 @@ This document evolves at phase transitions and milestone boundaries.
 *2026-09-15: started milestone v5.1 Positions, Import Fixes & Mobile Polish. Two carried-forward items pulled in — the `PlayerTradingCard` filter divergence (operator call: converge both auth modes on played-in tournaments) and the stats-visualization ask, narrowed by the operator to phone-width pitch-diagram readability — plus new operator-reported items: `LCM`/`RCM` advanced-midfield codes with a SubTime `LF`/`RF` import translation, OUT-without-IN substitution import, and roster Actions header alignment. No research pass. SEED-001 stays dormant. Phase numbering continues from 95.*
 
 *2026-09-20: started milestone v5.2 Filter Defaults, Roster Ordering & Validation Backfill. Three tracks — two operator-reported UI default fixes (`/cards` tab order plus a By Season default; deactivated players pinned to the bottom of `/roster` in every sort state) and the Nyquist traceability backfill, reopened after being carried as "revisit only if an audit demands it" since v4.2. Scoped **measurement-first** by operator call: audit the gap set, fill only real coverage holes, record the rest. That set was re-derived from disk at **10** phases, not the six STATE.md recorded — the note omitted 83 and missed v5.0 shipping 1/4 while claiming two milestones running. Both card surfaces change because the three-way filter control is duplicated between `CardsPage.tsx` and `PlayerTradingCard.tsx` rather than shared, so CARD-22 reaches the token-viewer path. SEED-001 stays dormant; the gsd-core monitor todo and `failsafe-binding.test.sh` explicitly out of scope. No research pass. Phase numbering continues from 99.*
+*2026-09-22: started milestone v5.3 Stats Podium, Timeline Filter & Card Cleanup. Three carried-forward items pulled in by operator call — CARD-F1, WR-02 and the PlayerForm mounted-after-close todo — with every other carried item (SEED-001, the gsd-core monitors, D-101-14) explicitly left out. Plus two new operator asks: a hide-subs toggle on the match events timeline, and a 1st/2nd/3rd podium for Top Scorer/Top Assister where a rank with more than three tied players collapses to "+N more". No research pass. Phase numbering continues from 101.*

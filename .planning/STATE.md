@@ -5,16 +5,16 @@ milestone_name: Filter Defaults, Roster Ordering & Validation Backfill
 current_phase: 101
 current_phase_name: Validation Backfill & Planning Hygiene
 status: executing
-stopped_at: Completed 101-02-PLAN.md — seeds row split, SEED-002 archived, both guard suites green in clean-checkout worktree
-last_updated: "2026-09-22T00:29:49.116Z"
+stopped_at: Completed 101-03-PLAN.md — CLAUDE.md gsd-core notes re-verified against installed 1.14.0, todo status updated, both guard suites green in clean-checkout worktree
+last_updated: "2026-09-22T00:40:05.405Z"
 last_activity: 2026-09-21
 last_activity_desc: Phase 101 execution started
-state_head: 2b5fcefdb20b08c98772ead9c5c81931f4b7ad23
+state_head: 62120ce5ef4108541b9c6f556195d707c37d5fbc
 progress:
   total_phases: 2
   completed_phases: 1
   total_plans: 7
-  completed_plans: 5
+  completed_plans: 6
   percent: 50
 ---
 
@@ -32,7 +32,7 @@ See: .planning/PROJECT.md (updated 2026-09-19 at the v5.1 milestone close)
 ## Current Position
 
 Phase: 101 (Validation Backfill & Planning Hygiene) — EXECUTING
-Plan: 3 of 4
+Plan: 4 of 4
 Status: Ready to execute
 revision iteration 2: 0 blockers, 0 warnings. Requirements coverage 2/2 (TEST-22, DOC-17); decision
 coverage 15/15. Next command is `/gsd-execute-phase 101`. **No UI-SPEC is needed**: the ROADMAP entry
@@ -275,8 +275,8 @@ promoted from PROJECT.md, and one Phase 80 residual. Same posture as v4.1 and v4
 
 ## Session Continuity
 
-Last session: 2026-09-22T00:29:49.091Z
-Stopped at: Completed 101-02-PLAN.md — seeds row split, SEED-002 archived, both guard suites green in clean-checkout worktree
+Last session: 2026-09-22T00:40:05.377Z
+Stopped at: Completed 101-03-PLAN.md — CLAUDE.md gsd-core notes re-verified against installed 1.14.0, todo status updated, both guard suites green in clean-checkout worktree
 Resume file: None
 
 ## Operator Next Steps
@@ -399,6 +399,7 @@ Resume file: None
 | Phase 100 P02 | ~10min | 2 tasks | 3 files |
 | Phase 101 P01 | ~25min | 3 tasks | 1 files |
 | Phase 101 P02 | ~10min | 2 tasks | 2 files |
+| Phase 101 P03 | ~20min | 2 tasks | 2 files |
 
 ## Decisions
 
@@ -515,6 +516,7 @@ Resume file: None
 - [Phase 100]: Discovered: jerseyNumber's TanStack auto-detected first sort direction is descending (numeric column); one click from the app's manually-pinned ascending default removes the sort rather than reversing it, a second click reaches descending — RowSorting.ts getAutoSortDir returns 'desc' for non-string values; confirmed empirically against the live component per the task's own instruction, not assumed
 - [Phase 101]: D-101-03 route confirmed by operator: inline (measured flag count 1 <= 3; plan 101-04 audits Phase 83/TOOL-02 itself, no /gsd-validate-phase dispatch needed)
 - [Phase 101]: 101-02: CLAUDE.md's seeds row split into dormant (stays live) and resolved (archive) verdicts; SEED-002 archived to .planning/milestones/seeds/ unversioned
+- [Phase 101]: 101-03: Corrected a genuine REQUIREMENTS Status allowlist overclaim (milestone.cjs accepts Pending/Gaps Found only, phase.cjs also accepts In Progress) rather than restamping it; marked five D-101-14 out-list residuals inline as not-re-checked against 1.14.0 instead of leaving them looking current
 
 ## Deferred Items — Acknowledged at Milestone Close
 

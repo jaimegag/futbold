@@ -146,7 +146,7 @@ v4.2/v5.1 close notes.
      confirmed by a clean-checkout run of `bash scripts/__tests__/doc-links.test.sh`.
   5. If any closed gap touches `frontend/`, `cd frontend && npm run lint && npm run test && npm run build`
      all pass before the phase closes.
-**Plans:** 2/4 plans executed
+**Plans:** 3/4 plans executed
 
 Plans:
 **Wave 1**
@@ -159,7 +159,7 @@ Plans:
 
 **Wave 2** *(blocked on Wave 1 completion)*
 
-- [ ] 101-03-PLAN.md — Folded todo at partial depth: four mechanical re-checks against the installed
+- [x] 101-03-PLAN.md — Folded todo at partial depth: four mechanical re-checks against the installed
   gsd-core tree, the CLAUDE.md corrections they justify, and explicit residual markers on the rest
 - [ ] 101-04-PLAN.md — Deep pass on the flagged phases, genuine gaps closed with real passing tests,
   the `{NN}-VALIDATION.md` records, and the `MILESTONES.md` stale-set correction (TEST-22)
@@ -171,7 +171,7 @@ Plans:
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 100 — Filter Defaults & Roster Ordering | 3/3 | Complete    | 2026-09-20 |
-| 101 — Validation Backfill & Planning Hygiene | 2/4 | In Progress|  |
+| 101 — Validation Backfill & Planning Hygiene | 3/4 | In Progress|  |
 
 Phases 1–99 (v0.1–v5.1): all complete — see `.planning/milestones/` for per-milestone detail.
 

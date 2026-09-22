@@ -22,7 +22,7 @@ Requirements for this milestone. Each maps to exactly one roadmap phase.
 
 ### Documentation & Planning Hygiene
 
-- [ ] **DOC-17**: The resolved `SEED-002` is archived out of `.planning/seeds/`, and CLAUDE.md's archive-policy classification table distinguishes a **dormant** seed (stays live — unstarted work) from a **resolved** one (archives — finished work). Any citation of the moved path is repointed in the same commit as the move.
+- [x] **DOC-17**: The resolved `SEED-002` is archived out of `.planning/seeds/`, and CLAUDE.md's archive-policy classification table distinguishes a **dormant** seed (stays live — unstarted work) from a **resolved** one (archives — finished work). Any citation of the moved path is repointed in the same commit as the move.
 
 ## Future Requirements
 
@@ -58,7 +58,7 @@ Which phases cover which requirements. Phase column populated during roadmap cre
 | CARD-22 | 100 | Complete |
 | ROST-11 | 100 | Complete |
 | TEST-22 | 101 | Pending |
-| DOC-17 | 101 | Pending |
+| DOC-17 | 101 | Complete |
 
 [^d-100-10]: Phase 100 amended CARD-21 and CARD-22 in-phase under D-100-10. The original text
 specified the order By Season, By Tournament, All Time with a By Season default. D-100-01 and

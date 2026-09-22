@@ -411,3 +411,10 @@ None — no external service configuration required.
 ---
 *Phase: 101-validation-backfill-planning-hygiene*
 *Completed: 2026-09-21*
+
+## Self-Check: PASSED
+
+- `.planning/phases/101-validation-backfill-planning-hygiene/101-03-SUMMARY.md` — FOUND
+- Commit `f3655fcc` (CLAUDE.md corrections + todo status update) — FOUND in `git log --oneline --all`
+- Commit `20d3796e` (dead-path fix) — FOUND in `git log --oneline --all`
+- Commit `62120ce5` (this SUMMARY) — FOUND in `git log --oneline --all`

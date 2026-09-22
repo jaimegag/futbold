@@ -557,17 +557,26 @@ backup (`from_version: 1.12.0`) and can be deleted. The message will not recur: 
 `hooks/gsd-node-runner.sh` now hashes **equal** to its `gsd-file-manifest.json` entry
 (`d91a24e5…`), i.e. unmodified stock, so the next update detects no local modification at all.
 
-**Re-checked on the installed 1.14.0 (2026-09-21), all 33 top-level managed hooks, not just
-`gsd-node-runner.sh`.** Every file directly under `~/.claude/hooks/` (both `.js` and `.sh`) was
-sha256-hashed and compared against its `gsd-file-manifest.json` entry: **33 of 33 MATCH, zero
+**Re-checked on the installed 1.14.0 (2026-09-21), all 33 managed hooks, not just
+`gsd-node-runner.sh`.** The checked set is every `hooks/`-prefixed entry in
+`gsd-file-manifest.json` — **29 directly under `~/.claude/hooks/` plus 4 under
+`~/.claude/hooks/lib/`** (`cursor-workspace.js`, `git-cmd.js`, `gsd-graphify-rebuild.sh`,
+`injection-patterns.js`), so it is *not* the same thing as "every file directly under `hooks/`".
+Each was sha256-hashed and compared against its manifest entry: **33 of 33 MATCH, zero
 DIFFER.** `gsd-node-runner.sh`'s own manifest hash is now `dd27144f…` — a *different* value from
 the `d91a24e5…` cited above, because the file's content changed somewhere in the 1.13.0 → 1.14.0
 span — but on-disk still equals the current manifest entry, so it remains unmodified stock. Eight
-files under `~/.claude/hooks/lib/` (`cli-exit.js`, `dispatch-identity.js`,
+of the twelve files under `~/.claude/hooks/lib/` (`cli-exit.js`, `dispatch-identity.js`,
 `exit-code-registry.js`, `filename-classification.js`, `git-probe.js`, `hook-exit.js`,
 `isolation-deny-reason.js`, `isolation-sentinel.js`) exist on disk but have **no entry in the
 manifest at all** — a manifest-coverage gap for that subdirectory, not evidence of local
-modification (there is nothing to compare them against either way).
+modification (there is nothing to compare them against either way); the other four are the
+manifested `lib` entries counted above.
+
+**Counting caveat, so the next reader does not chase an off-by-one:** `hooks/` holds **30** files
+directly (plus the `lib/` subdirectory) against **29** manifest entries at that level. The one
+unaccounted file is `package.json` — an npm manifest, not a hook. No manifest entry lacks a
+file on disk.
 
 ### Temp / scratch files — never in the repo root
 

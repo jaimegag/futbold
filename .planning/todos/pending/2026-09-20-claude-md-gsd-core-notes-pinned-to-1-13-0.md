@@ -26,8 +26,8 @@ status: >-
   divergence and its `transition.md:426`/`next.md:259` citations, the 1.12.0 "reports honestly" and
   1.13.0 "picks the right phase" upstream-fix claims, and the `quick-tasks-migrate` (#3730)
   auto-repair claim. All five now carry an inline "**Not re-checked against the installed 1.14.0**"
-  marker in CLAUDE.md itself rather than an unmarked stale version stamp. Full detail:
-  `.planning/phases/101-validation-backfill-planning-hygiene/101-03-SUMMARY.md`.
+  marker in CLAUDE.md itself rather than an unmarked stale version stamp. Full detail is in Phase
+  101 Plan 03's SUMMARY (phase directory: 101-validation-backfill-planning-hygiene).
 
   Original filing context, preserved below for provenance: recorded 2026-09-20 during
   `/gsd-new-milestone` for v5.2. `gsd_run runtime-identity --raw` reported

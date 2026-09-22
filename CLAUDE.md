@@ -216,6 +216,16 @@ unmentioned.
 4. Run `bash scripts/__tests__/doc-links.test.sh` **in a clean checkout, not your working tree**, and confirm it prints "Results: N passed, 0 failed" before committing anything. Use a throwaway worktree — `git worktree add --detach "$(mktemp -d)/check" HEAD`, run the suite inside it, then `git worktree remove --force`. **A working-tree run is not evidence**: this suite decides "dead path" by whether a file exists on disk, so an untracked file that happens to sit in your tree makes a citation resolve locally that a clean checkout — and therefore CI — scores as dead. Phase 91 shipped exactly that: a `.planning/milestone.lock` citation gave 6 passed / 0 failed locally and 5 passed / 1 failed in a clean checkout, past both an executor's verify step and a code review (see `91-SECURITY.md`, "Materialized Threats"). This suite gates `test-scripts`, which gates `deploy` in both workflows, so a local-only green blocks both deploys on push.
 5. Commit the move/delete and its citation repoints together — never split a move from the repoint of its own citations across two commits.
 6. **Add a row to the classification table above for any new top-level `.planning/` entry that did not exist when this policy was last edited.** This is what keeps the enumeration closed — an entry with no row is exactly the silent-default failure mode that left `.planning/research/` stale for four milestones before anyone looked.
+7. **Where one entry carries MORE THAN ONE row, re-run its distinguishing check after any edit to the table — the enumeration guard cannot see a collapse.** `archive-policy.test.sh`'s closed-enumeration check (group 2) matches the backticked *literal*, so it reds when an entry's row disappears entirely but passes unchanged when two rows for the same entry are merged into one. `.planning/seeds/` is the live instance: two rows, `(dormant)` → `stays live` and `(resolved)` → `archive`, whose whole purpose is that they disagree. Collapsing them silently re-opens a decision this project already made. After editing the table, confirm both rows and the archived seed:
+
+   ```bash
+   grep -E '^\| `.planning/seeds/`' CLAUDE.md   # want TWO rows: 'stays live' and 'archive'
+   git ls-files -- .planning/milestones/seeds/   # want SEED-002 still archived here
+   ```
+
+   This is a procedure step, not a new guard: the accident window *is* this close, and the only way
+   to trip it is editing this table, which is what step 6 already has you doing. Recorded as M-3 in
+   Phase 101's validation strategy, where it was verified green on 2026-09-22.
 
 **Note on local vs. clean-checkout state:** `git mv`/`git rm` leaves the emptied source directory sitting on local disk — git cannot track an empty directory, so it simply stops appearing in `git status`. A local run of the doc-link gate can therefore read green even when a fresh `git clone` of the same commit would read red, because the local disk still has the (now-untracked) directory satisfying a citation that a clean checkout cannot. Confirm `git status --porcelain` is silent for the old location, or better, run the gate against a scratch `git clone` before trusting a local green.
 

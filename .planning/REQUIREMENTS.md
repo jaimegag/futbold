@@ -18,7 +18,7 @@ Requirements for this milestone. Each maps to exactly one roadmap phase.
 
 ### Testing & Validation
 
-- [ ] **TEST-22**: Every phase in the set {79, 81, 82, 83, 84, 85, 87, 92, 94, 95} is audited for genuine automated-coverage gaps. Real gaps are closed with tests; phases whose coverage already exists get their audit outcome recorded. Bounded by CLAUDE.md's calibration rules — one gap-closure round, then remaining findings are recorded as named residuals.
+- [x] **TEST-22**: Every phase in the set {79, 81, 82, 83, 84, 85, 87, 92, 94, 95} is audited for genuine automated-coverage gaps. Real gaps are closed with tests; phases whose coverage already exists get their audit outcome recorded. Bounded by CLAUDE.md's calibration rules — one gap-closure round, then remaining findings are recorded as named residuals.
 
 ### Documentation & Planning Hygiene
 
@@ -57,7 +57,7 @@ Which phases cover which requirements. Phase column populated during roadmap cre
 | CARD-21 | 100 | Complete |
 | CARD-22 | 100 | Complete |
 | ROST-11 | 100 | Complete |
-| TEST-22 | 101 | Pending |
+| TEST-22 | 101 | Complete |
 | DOC-17 | 101 | Complete |
 
 [^d-100-10]: Phase 100 amended CARD-21 and CARD-22 in-phase under D-100-10. The original text

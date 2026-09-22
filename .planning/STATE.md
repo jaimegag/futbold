@@ -4,17 +4,17 @@ milestone: v5.2
 milestone_name: Filter Defaults, Roster Ordering & Validation Backfill
 current_phase: 101
 current_phase_name: Validation Backfill & Planning Hygiene
-status: executing
-stopped_at: Completed 101-03-PLAN.md — CLAUDE.md gsd-core notes re-verified against installed 1.14.0, todo status updated, both guard suites green in clean-checkout worktree
-last_updated: "2026-09-22T00:40:05.405Z"
+status: verifying
+stopped_at: Completed 101-04-PLAN.md — Phase 83/TOOL-02 deep-audited and recorded as a RESIDUAL (structural reason, no synthetic test), ledger finalized for all ten TEST-22 phases, MILESTONES.md stale six-phase set corrected to ten, both guard suites green in clean-checkout worktree, TEST-22 marked Complete
+last_updated: "2026-09-22T00:49:00.859Z"
 last_activity: 2026-09-21
 last_activity_desc: Phase 101 execution started
-state_head: 62120ce5ef4108541b9c6f556195d707c37d5fbc
+state_head: a70a91606204ecf59aab40f1f0a510ccba685bf5
 progress:
   total_phases: 2
   completed_phases: 1
   total_plans: 7
-  completed_plans: 6
+  completed_plans: 7
   percent: 50
 ---
 
@@ -33,7 +33,7 @@ See: .planning/PROJECT.md (updated 2026-09-19 at the v5.1 milestone close)
 
 Phase: 101 (Validation Backfill & Planning Hygiene) — EXECUTING
 Plan: 4 of 4
-Status: Ready to execute
+Status: Phase complete — ready for verification
 revision iteration 2: 0 blockers, 0 warnings. Requirements coverage 2/2 (TEST-22, DOC-17); decision
 coverage 15/15. Next command is `/gsd-execute-phase 101`. **No UI-SPEC is needed**: the ROADMAP entry
 carries no `**UI hint**` line and the phase touches no UI surface — the blocking UI safety gate fired
@@ -275,8 +275,8 @@ promoted from PROJECT.md, and one Phase 80 residual. Same posture as v4.1 and v4
 
 ## Session Continuity
 
-Last session: 2026-09-22T00:40:05.377Z
-Stopped at: Completed 101-03-PLAN.md — CLAUDE.md gsd-core notes re-verified against installed 1.14.0, todo status updated, both guard suites green in clean-checkout worktree
+Last session: 2026-09-22T00:49:00.831Z
+Stopped at: Completed 101-04-PLAN.md — Phase 83/TOOL-02 deep-audited and recorded as a RESIDUAL (structural reason, no synthetic test), ledger finalized for all ten TEST-22 phases, MILESTONES.md stale six-phase set corrected to ten, both guard suites green in clean-checkout worktree, TEST-22 marked Complete
 Resume file: None
 
 ## Operator Next Steps
@@ -400,6 +400,7 @@ Resume file: None
 | Phase 101 P01 | ~25min | 3 tasks | 1 files |
 | Phase 101 P02 | ~10min | 2 tasks | 2 files |
 | Phase 101 P03 | ~20min | 2 tasks | 2 files |
+| Phase 101 P04 | ~35min | 3 tasks | 2 files |
 
 ## Decisions
 
@@ -517,6 +518,7 @@ Resume file: None
 - [Phase 101]: D-101-03 route confirmed by operator: inline (measured flag count 1 <= 3; plan 101-04 audits Phase 83/TOOL-02 itself, no /gsd-validate-phase dispatch needed)
 - [Phase 101]: 101-02: CLAUDE.md's seeds row split into dormant (stays live) and resolved (archive) verdicts; SEED-002 archived to .planning/milestones/seeds/ unversioned
 - [Phase 101]: 101-03: Corrected a genuine REQUIREMENTS Status allowlist overclaim (milestone.cjs accepts Pending/Gaps Found only, phase.cjs also accepts In Progress) rather than restamping it; marked five D-101-14 out-list residuals inline as not-re-checked against 1.14.0 instead of leaving them looking current
+- [Phase 101]: Phase 83/TOOL-02 judged RESIDUAL, not GAP: a one-time process/decision-discipline property over a closed, archived phase has no forward accident path and no automated check beyond a checker-for-the-checker; recorded with full reasoning in 101-VALIDATION-LEDGER.md's Deep-Pass Outcome section instead of a synthetic test. — CLAUDE.md calibration rules 1 and 5: guard accidents/regressions not sabotage, and don't build a checker for the checker.
 
 ## Deferred Items — Acknowledged at Milestone Close
 

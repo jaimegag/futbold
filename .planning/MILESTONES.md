@@ -123,9 +123,13 @@ None blocking. Recorded debt, carried into scoping:
   `--fix` does not reconcile the review file it acted on, so an auditor reading frontmatter alone
   would conclude the milestone shipped with one critical and five warnings open. A gsd-core
   behaviour, not a repo defect.
-- **Nyquist traceability for phases 79, 81, 82, 84, 85, 87** — real automated coverage, no
-  `VALIDATION.md`; 86 is a deliberate partial. Out of scope in v4.3 and v4.4 for the same reason:
-  the missing artifact is traceability, not protection.
+- **Nyquist traceability:** phases 79, 81, 82, 83, 84, 85, 87, 92, 94 and 95 had real automated
+  coverage but no `VALIDATION.md` (86 is a deliberate partial). **v5.2 Phase 101 (TEST-22) closed
+  this as the retroactive audit**, not deferred it — measurement-first: a ten-phase mechanical
+  triage found exactly one flagged requirement (Phase 83/TOOL-02), the deep pass on it recorded
+  a named residual rather than a closed gap (see `101-VALIDATION-LEDGER.md`'s Triage Result and
+  Deep-Pass Outcome sections), and the other nine phases were already clean with fresh passing
+  test evidence recorded in the same ledger.
 - **Documentation drift from Phase 87's CR-01** — the archived `87-01-PLAN.md` still describes the
   superseded pre-CR-01 badge mechanism. Recorded rather than silently rewritten; a shipped plan is
   a historical record.

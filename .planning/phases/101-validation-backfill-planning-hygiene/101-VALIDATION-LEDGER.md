@@ -19,7 +19,7 @@ RESIDUAL-VACUITY (D-101-05) — recorded, never closed, and does not count towar
 | 82 | UX-09 | `frontend/src/features/tournament/TournamentTable.test.tsx` | `npx vitest run --no-file-parallelism src/features/tournament/TournamentTable.test.tsx` (run from `frontend/`) | `TournamentTable.test.tsx (13 tests)` — all 13 passed | CLEAN |
 | 82 | UX-10 | `frontend/src/features/match/MatchDetailPage.test.tsx` (`resolveBackTarget` origin-aware navigation) | `npx vitest run --no-file-parallelism src/features/match/MatchDetailPage.test.tsx` (run from `frontend/`) | `MatchDetailPage.test.tsx (30 tests)` — all 30 passed | CLEAN |
 | 83 | TOOL-01 | `.planning/milestones/v4.2-phases/83-gsd-core-tooling-defects/83-audit-count-sweep.sh` (fixture sweep proving the patched `countReal` accumulator against the real installed `audit-open --json` verb) | `bash .planning/milestones/v4.2-phases/83-gsd-core-tooling-defects/83-audit-count-sweep.sh` | `PASS [non-vacuity] executed 10/10 assertions, 0 failed` — `=== SWEEP PASSED ===` | CLEAN |
-| 83 | TOOL-02 | none — no automated test or runnable command names TOOL-02 (triage-before-patch discipline) anywhere in 83-01/83-02/83-03's SUMMARY or 83-VERIFICATION.md. Its sole evidence is the `83-TRIAGE.md` document and the todo's prose "Route taken" sections, verified by direct reading, not by execution. | none exists to run | none exists to run | FLAGGED |
+| 83 | TOOL-02 | none — no automated test or runnable command names TOOL-02 (triage-before-patch discipline) anywhere in 83-01/83-02/83-03's SUMMARY or 83-VERIFICATION.md. Its sole evidence is the `83-TRIAGE.md` document and the todo's prose "Route taken" sections, verified by direct reading, not by execution. | none exists to run | none exists to run | FLAGGED → **RESIDUAL** (deep-audited by plan 101-04; see Deep-Pass Outcome below) |
 | 84 | TEST-07 | `scripts/__tests__/failsafe-binding.test.sh` (Failsafe binding to `integration-test`+`verify`, `failIfNoTests=true`) | `bash scripts/__tests__/failsafe-binding.test.sh` | `Results: 31 passed, 0 failed` — `self-count OK: failsafe-binding.test.sh — 31 == README` — `=== FAILSAFE-BINDING PASSED ===` | CLEAN |
 | 84 | TEST-08 | `scripts/__tests__/failsafe-binding.test.sh` (bypass-corpus non-vacuity guard) | `bash scripts/__tests__/failsafe-binding.test.sh` | `Results: 31 passed, 0 failed` — `self-count OK: failsafe-binding.test.sh — 31 == README` — `=== FAILSAFE-BINDING PASSED ===` | CLEAN |
 | 84 | TEST-09 | `scripts/__tests__/failsafe-binding.test.sh` (`[its]` no `disabledWithoutDocker`/`@Disabled` escape hatch on any `*IT.java`) | `bash scripts/__tests__/failsafe-binding.test.sh` | `Results: 31 passed, 0 failed` — `self-count OK: failsafe-binding.test.sh — 31 == README` — `=== FAILSAFE-BINDING PASSED ===` | CLEAN |
@@ -67,3 +67,74 @@ this file there would red that suite, which gates `test-scripts`, which gates `d
 `.github/workflows/ci-cloudrun.yml` and `.github/workflows/ci-railway.yml`. Placing it inside the
 phase directory adds no top-level `.planning/` entry, so no table edit is required, and it
 archives with the phase at the v5.2 close like every other phase-scoped artifact.
+
+## Deep-Pass Outcome (plan 101-04)
+
+**Phase 83, requirement TOOL-02 — outcome: RESIDUAL.** Not a genuine zero-coverage GAP under
+D-101-04's bar (a requirement a real, passing test is owed), and not COVERED (no test exists
+anywhere that triage could have missed). Recorded as a named residual with the structural reason
+below, per D-101-05's vocabulary extended to non-vacuity findings by this plan's own instruction.
+
+**Evidence read during the deep pass**, beyond what the triage screen already surfaced:
+- `83-TRIAGE.md` — the full per-defect triage table, three detail sections, and an
+  `## Authorization Verdict` section recording the route taken for each of the three gsd-core
+  defects the phase patched, filed-upstream-declined, or left unpatched.
+- `83-02-PLAN.md`, Task 1 `<precondition>` — literally quotes "Defect 1 — LOCAL PATCH AUTHORIZED"
+  from `83-TRIAGE.md`'s verdict, gating the one code change (the local `audit.cjs` patch) on the
+  triage having already run and reached that verdict.
+- `83-VERIFICATION.md` — Observable Truth #5, "Triage strictly precedes any patch to the installed
+  toolchain", verified `✓ VERIFIED` with evidence "`detect-custom-files --config-dir ~/.claude`
+  asserted `custom_count: 0` in every 83-01 task's acceptance criteria, before 83-02 touched
+  `audit.cjs`" — an ordering fact checked by direct execution during that phase's own verification
+  pass, not by re-reading prose. Truth #2 similarly confirms every route cites concrete upstream
+  evidence (search-hit counts or issue/PR numbers with state), by direct inspection of the triage
+  document's citations.
+
+**Why this is a residual, not a gap owed a new test:** TOOL-02 states a requirement about the
+*order and evidentiary basis* of a one-time human decision sequence during a specific, now-closed
+and archived phase (83, closed 2026-08-20) — not an ongoing code behavior with a forward-looking
+accident or regression path. Two kinds of automated check were considered and both were rejected
+on structural, not effort, grounds:
+
+1. **A document-shape check** (e.g., assert `83-TRIAGE.md` exists and contains an
+   `## Authorization Verdict` heading, or that `83-02-PLAN.md` quotes it). This would prove only
+   that specific words appear in specific files — it cannot distinguish a genuinely-triaged
+   decision from one where the same words were written after the fact. That is exactly the
+   "checker for the checker" CLAUDE.md calibration rule 5 warns against: a test that only confirms
+   documentation is shaped correctly, never that the underlying discipline was followed.
+2. **A git-history-ordering check** (e.g., assert the commit adding `83-TRIAGE.md` precedes the
+   commit modifying the out-of-repo `~/.claude/gsd-core/bin/lib/audit.cjs`). The patched file lives
+   entirely outside this repository — there is no commit in this repo's history to compare against
+   — and even a same-repo formulation would assert a fact about immutable, already-closed history
+   that cannot recur or regress. CLAUDE.md calibration rule 1 asks "could this happen by mistake,
+   in a hurry, or via a dependency bump?" — for a specific past event with no future occurrence in
+   scope, the answer is structurally no: there is no accident path left to guard.
+
+Building either check would therefore add a new guard whose only possible failure mode is "the
+words differ from what was written once, in the past" — never an accident this project could make
+going forward. The evidence that TOOL-02 was actually honored already exists in the three artifacts
+above, verified once by direct reading during Phase 83's own `/gsd-verify-work` pass — the same
+evidentiary standard `91-VALIDATION.md` and `93-VALIDATION.md` use for their own Manual-Only rows
+(a structural reason, never "wasn't prioritized"). No second round is warranted to manufacture a
+test that would only restate what is already on record.
+
+## Closing Summary
+
+| Metric | Count |
+|---|---|
+| Phases triaged | 10 |
+| Requirement rows triaged | 24 |
+| Flagged by triage | 1 (Phase 83 / TOOL-02) |
+| Deep-audited | 1 |
+| GAP outcomes (closed with a new test) | 0 |
+| COVERED outcomes (coverage triage could not see) | 0 |
+| RESIDUAL outcomes (structural reason recorded, not closed) | 1 (Phase 83 / TOOL-02, this section) |
+| RESIDUAL-VACUITY rows (from the triage pass itself) | 0 |
+| Gap-closure rounds run | 1 |
+| Phases with a written `{NN}-VALIDATION.md` | 0 — no GAP outcome was produced, so D-101-07's hybrid rule writes no validation file for any of the ten phases; this ledger is the complete record for all ten |
+
+All ten phases now carry exactly one recorded audit outcome: nine as CLEAN ledger rows with fresh
+passing-test evidence, and Phase 83 as a FLAGGED row resolved to RESIDUAL by this section. No
+phase has neither. No new bash suite, Java test, or vitest file was added by this plan — neither
+`frontend/` nor `backend/` was touched, so ROADMAP success criterion 5's frontend gate does not
+apply to this plan's own changes.

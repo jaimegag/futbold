@@ -20,7 +20,8 @@ affects: [DOC-17, future seed archivals, /gsd-complete-milestone at the v5.2 clo
 actuals:
   tokens: 800
   tasks: 2
-  commits: 1
+  commits: 3
+plan_head_before: a79d8ece2e1460331bff5cdee7f340e00cbbffad
 
 # Tech tracking
 tech-stack:

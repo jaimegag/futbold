@@ -1,37 +1,52 @@
 ---
 phase: 100-filter-defaults-roster-ordering
-verified: 2026-09-20T23:30:00Z
+verified: 2026-09-22T18:24:33Z
 status: passed
 score: 5/5 must-haves verified
-covered_files: [".planning/REQUIREMENTS.md", ".planning/ROADMAP.md", ".planning/phases/100-filter-defaults-roster-ordering/100-01-PLAN.md", ".planning/phases/100-filter-defaults-roster-ordering/100-01-SUMMARY.md", ".planning/phases/100-filter-defaults-roster-ordering/100-02-PLAN.md", ".planning/phases/100-filter-defaults-roster-ordering/100-02-SUMMARY.md", ".planning/phases/100-filter-defaults-roster-ordering/100-03-PLAN.md", ".planning/phases/100-filter-defaults-roster-ordering/100-03-SUMMARY.md", "frontend/src/features/cards/CardsPage.test.tsx", "frontend/src/features/cards/CardsPage.tsx", "frontend/src/features/player-detail/PlayerTradingCard.test.tsx", "frontend/src/features/player-detail/PlayerTradingCard.tsx", "frontend/src/features/roster/PlayerTable.test.tsx", "frontend/src/features/roster/PlayerTable.tsx", "frontend/src/features/roster/columns.tsx", "frontend/src/lib/statsFilterOptions.ts"]
-covered_digest: "v1:sha256:173f015483aabd8d0a98c4e8c846c88fb5895a5e1c44fac328044a90488b0956"
+covered_files: [".planning/REQUIREMENTS.md", ".planning/ROADMAP.md", ".planning/phases/100-filter-defaults-roster-ordering/100-01-PLAN.md", ".planning/phases/100-filter-defaults-roster-ordering/100-01-SUMMARY.md", ".planning/phases/100-filter-defaults-roster-ordering/100-02-PLAN.md", ".planning/phases/100-filter-defaults-roster-ordering/100-02-SUMMARY.md", ".planning/phases/100-filter-defaults-roster-ordering/100-03-PLAN.md", ".planning/phases/100-filter-defaults-roster-ordering/100-03-SUMMARY.md", ".planning/phases/100-filter-defaults-roster-ordering/100-UAT.md", "frontend/src/features/cards/CardsPage.test.tsx", "frontend/src/features/cards/CardsPage.tsx", "frontend/src/features/player-detail/PlayerTradingCard.test.tsx", "frontend/src/features/player-detail/PlayerTradingCard.tsx", "frontend/src/features/roster/PlayerTable.test.tsx", "frontend/src/features/roster/PlayerTable.tsx", "frontend/src/features/roster/columns.tsx", "frontend/src/lib/statsFilterOptions.ts"]
+covered_digest: "v1:sha256:6d3d78a0fe372852bd3b54e620a99e328945303edc205ee2f54d23ecab324513"
 behavior_unverified: 0
 overrides_applied: 0
+re_verification:
+  previous_status: passed
+  previous_score: 5/5
+  gaps_closed: []
+  gaps_remaining: []
+  regressions: []
 ---
 
 # Phase 100: Filter Defaults & Roster Ordering Verification Report
 
 **Phase Goal:** The cards filter controls and roster sort order behave correctly by default and in
 every reachable state, for both auth modes and both breakpoints.
-**Verified:** 2026-09-20T23:30:00Z
+**Verified:** 2026-09-22T18:24:33Z
 **Status:** passed
-**Re-verification:** No — initial verification
+**Re-verification:** Yes — triggered by `verification.status` reporting `stale` against the
+2026-09-20 report, for two distinct reasons: (1) benign churn to `.planning/REQUIREMENTS.md` and
+`.planning/ROADMAP.md` from Phase 101 commits (no Phase 100 behavior changed), and (2) substantive —
+commit `0b404a4b` ("fix(cards): keep an explicit tab choice over the empty-tournament fallback",
+2026-09-21) landed after the prior verification and changed three covered source files
+(`CardsPage.tsx`, `PlayerTradingCard.tsx`, `PlayerTradingCard.test.tsx`). This report independently
+re-verifies all five ROADMAP success criteria against the current, post-`0b404a4b` code — it does
+not carry forward the prior report's evidence for the changed files without re-checking it.
 
-## Context this verification accounts for
+## What changed since the prior verification (commit `0b404a4b`)
 
-This phase did **not** run clean. Plan 100-02 shipped a defect that froze `/roster` on every row
-action (Edit, Add player, Get Link) because `PlayerTable.tsx`'s composed-sorting array was rebuilt
-fresh on every render, giving TanStack a new `state.sorting` identity every pass. The 475/475-green
-test suite never caught it — jsdom has no layout/focus-trap/scroll-lock to observe a freeze, and the
-pre-existing row-action test wired every handler to a bare `vi.fn()`, so `PlayerTable` never
-re-rendered under test. The defect was found during 100-03's real-browser human verification, fixed
-in commit `5c6ae5b8` (composed sorting now lives in `useState`, normalized through a functional
-updater), and confirmed fixed by the operator in a real browser. `5c6ae5b8` also adds 3 regression
-tests for the previously-uncovered re-render path (not for the freeze symptom itself, which jsdom
-cannot observe).
+CR-01 / WR-01 close a gap the prior verification's "Additional Must-Haves" row ("fall back to All
+Time on an empty resolved list") did not consider: the D-100-05 empty-tournament-list fallback
+previously fired `setTab('all-time')` unconditionally whenever the tournaments query resolved
+empty — with no check of which tab the user was already on. Because the filter Select/tab bar is
+interactive from first paint (well before the tournaments query resolves), a user who picked "By
+Season" during that loading window in `PlayerTradingCard` was silently reverted back to "By
+Tournament" → "All Time", and the underlying stats query switched slices under them. The fix guards
+the fallback on `tab === 'by-tournament'` (the one-shot ref is still consumed either way, so a later
+deliberate switch back to By Tournament is not bounced). `CardsPage.tsx` carried the identical
+missing guard and was fixed for consistency (currently unreachable there only because the combined
+`isLoading` gate keeps the tab bar out of the DOM until the tournaments query settles — verified by
+direct read of `CardsPage.tsx:41` and the render gate at the `isLoading` early return).
 
-This verification independently re-ran the code, the full frontend gate, and traced every must-have
-against the current (post-fix) source — it does not rely on the SUMMARYs' narrative alone.
+This verification independently re-derived that this fix is real and non-vacuous rather than
+trusting the commit message: see "Independent red-check" below.
 
 ## Goal Achievement
 
@@ -39,122 +54,134 @@ against the current (post-fix) source — it does not rely on the SUMMARYs' narr
 
 | # | Truth | Status | Evidence |
 |---|-------|--------|----------|
-| 1 | `/cards` filter tabs read By Tournament, By Season, All Time left-to-right; page opens on By Tournament with a tournament preselected | ✓ VERIFIED | `CardsPage.tsx:16` (`useState<Tab>('by-tournament')`), `:109` (`STATS_FILTER_OPTIONS.map`) sourced from `frontend/src/lib/statsFilterOptions.ts` (order: by-tournament, by-season, all-time); preselection via `defaultTournamentSelection` import (`:11`, `:51`). Unit tests `CardsPage.test.tsx` "renders the three tabs in DOM order..." and "opens on By Tournament with exactly one tab aria-pressed=true..." pass (positional DOM reads). Human check 1 (100-03-SUMMARY, orchestrator+operator) confirmed in a real browser against the live dev DB. |
-| 2 | Trading card's own Select offers the same order/default, confirmed under both a token URL and a manager session | ✓ VERIFIED | `PlayerTradingCard.tsx:54` (`useState<Tab>('by-tournament')`), `:292` (`SelectItem`s map `STATS_FILTER_OPTIONS`). Unit tests assert positional `getAllByRole('option')` order and closed-trigger default text in both manager mode and token mode (`PlayerTradingCard.test.tsx:594-651`). Human checks 2 (manager path) and 3 (token path, independently confirmed by both orchestrator and operator in a private window) both pass per 100-03-SUMMARY. |
-| 3 | `/roster` ≥768px: clicking any sortable header keeps every deactivated player below every active player, clicked column's ordering applied within each group | ✓ VERIFIED | Hidden `active` column (`columns.tsx:22-30`) carries an explicit `sortingFn`; `PlayerTable.tsx` composes `[{id:'active',desc:true}, ...userSorting]` as `state.sorting`, stored in `useState` (stable reference — this is the post-fix, freeze-safe version, confirmed by reading the live file, not the pre-fix version). 9 `ROST-11` tests cover default/jersey-desc/name-asc/name-desc/sort-removed states, adjacency, stability, empty/single-row, and a negative hidden-header assertion — all read row order positionally off the DOM in both `BrandTable` and the `md:hidden` stack. `npm run test` confirms 478/478 passing. Human check 6 (desktop half, 7 sort states) confirmed. |
-| 4 | `/roster` below 768px: same grouping holds, verified in a real browser (jsdom cannot observe it) | ✓ VERIFIED (human confirmation) | Confirmed by the human operator in a real browser per 100-03-SUMMARY's "Orchestrator + Operator Verification" section — performed **after** the freeze fix (`5c6ae5b8`) landed, so it exercises the corrected code, not the broken build. The orchestrator itself could not verify this (`resize_window` reported success while `window.innerWidth` stayed 1221 / `matchMedia` stayed false); recorded as a standing tooling limitation, not a gap in the shipped behavior. This is an already-completed human verification, not a pending item — see note below. |
-| 5 | `cd frontend && npm run lint && npm run test && npm run build` all pass | ✓ VERIFIED | Independently re-run by this verification: `npm run lint` exit 0 (no output, no errors); `npm run test -- --no-file-parallelism` → 43 files / 478 tests passed; `npm run build` → `tsc -b && vite build` exit 0, no `error TS`. |
+| 1 | `/cards` filter tabs read By Tournament, By Season, All Time left-to-right; page opens on By Tournament with a tournament preselected | ✓ VERIFIED | `CardsPage.tsx:16` (`useState<Tab>('by-tournament')`), tab bar at `:109` maps `STATS_FILTER_OPTIONS` (`frontend/src/lib/statsFilterOptions.ts`, order: by-tournament, by-season, all-time), unchanged by `0b404a4b`. `CardsPage.test.tsx` DOM-order and default-tab tests pass (10/10 file). Human check 1 (100-UAT.md) confirmed live. |
+| 2 | Trading card's own Select offers the same order/default, confirmed under both a token URL and a manager session | ✓ VERIFIED | `PlayerTradingCard.tsx:54` (`useState<Tab>('by-tournament')`), `STATS_FILTER_OPTIONS` mapped into `SelectItem`s, unchanged by `0b404a4b`. `PlayerTradingCard.test.tsx` order/default tests (manager and token) pass (24/24 file, includes the 2 new CR-01 tests). Human checks 2 and 3 (`100-UAT.md`, `100-03-SUMMARY.md` "Orchestrator + Operator Verification" §Check status rows 2–3) confirmed in a real browser and a private (no-session) window — this evidence predates `0b404a4b` but is unaffected by it (order/default logic, not the empty-fallback guard). |
+| 3 | `/roster` ≥768px: clicking any sortable header keeps every deactivated player below every active player, clicked column's ordering applied within each group | ✓ VERIFIED | `PlayerTable.tsx:60` composed sorting held in `useState<SortingState>` (stable identity — the `5c6ae5b8` freeze fix, untouched by `0b404a4b`; confirmed by `git log` showing no commits to `PlayerTable.tsx`/`columns.tsx` after `5c6ae5b8`). 25 `PlayerTable.test.tsx` tests (including the 3 re-render regression tests) pass. Human check 6/desktop (`100-03-SUMMARY.md`) confirmed 7 sort states. |
+| 4 | `/roster` below 768px: same grouping holds, verified in a real browser (jsdom cannot observe it) | ✓ VERIFIED (human confirmation) | `100-UAT.md` test 10 ("Deactivated roster grouping below 768px (card stack)") — result: pass, `reason_human: human_judgment`, confirmed by the operator post-freeze-fix. `100-03-SUMMARY.md` §"The below-768px half needed the operator" documents the orchestrator's own tooling limitation (`resize_window` reported success while `window.innerWidth` stayed 1221) and the operator's real-browser confirmation of #6/#50 staying grouped under ascending/descending jersey sort. Not independently re-observed by this pass — jsdom cannot; this is cited, falsifiable evidence, not a bare claim. |
+| 5 | `cd frontend && npm run lint && npm run test && npm run build` all pass | ✓ VERIFIED | Independently re-run by this verification against current HEAD: `npm run lint` exit 0, no output; `npx vitest run --no-file-parallelism` → 43 files / 480 tests passed; `npm run build` → `tsc -b && vite build` exit 0, no `error TS` (one pre-existing, unrelated chunk-size advisory only). Matches the orchestrator's own pre-spawn run cited in the task brief. |
 
 **Score:** 5/5 truths verified (0 present-but-behavior-unverified)
 
-**Note on criterion 4's classification:** Per this task's explicit instructions, ROADMAP criterion 4
-was confirmed by a human operator in a real browser as part of Phase 100's own 100-03 execution,
-*before* this verification pass began. That confirmation is documented with specific, falsifiable
-detail (dev-DB row counts, the exact tooling failure mode, the fix commit it post-dates) rather than
-a bare assertion, so it is treated as completed evidence rather than an outstanding human-verification
-item to re-queue. No new below-768px check was performed by this verification pass itself — doing so
-would require the same real-browser access already used and documented.
+### Independent red-check of the `0b404a4b` fix (not taken on the commit message's word)
+
+To confirm the CR-01 guard is load-bearing and the new test is not vacuous, this verification
+temporarily reverted the `tab === 'by-tournament'` guard in `PlayerTradingCard.tsx` (restoring the
+unconditional `setTab('all-time')`) and re-ran the CR-01 describe block:
+
+- `control: still falls back to All Time when the user has not touched the tab` → **still passes**
+  (fallback behavior for the untouched-tab case is unaffected by the guard).
+- `keeps an explicit By Season choice made while the tournaments query was still pending` →
+  **fails**: `AssertionError: expected 'All Time' to be 'By Season'` — exactly the pre-fix defect
+  described in the commit message.
+
+The file was then restored from the pre-edit copy and `git diff` confirmed a clean tree (byte-
+identical to HEAD). This proves the guard is real, the new test exercises it, and the test is not a
+vacuous pass — the same discipline the commit's own message documents having applied.
 
 ### Additional Must-Haves (from PLAN frontmatter, beyond the 5 roadmap criteria)
 
 | Must-have | Status | Evidence |
 |---|---|---|
-| Both card surfaces preselect active-flagged tournament (else newest), and fall back to All Time on an empty resolved list | ✓ VERIFIED | `defaultTournamentSelection` reused (not re-derived) at both call sites; `isSuccess`-gated one-shot fallback refs in both files (`CardsPage.tsx:69-75`, `PlayerTradingCard.tsx:191-202`, the latter also reset per-player in the WR-01 effect at `:208-212`). Tests: "preselects the active-flagged tournament out of three, not tournaments[0]" and "falls back to the All Time tab..." (`CardsPage.test.tsx`); equivalent pair in `PlayerTradingCard.test.tsx`. Human checks 4 (D-100-03 active-flag branch) and 5 (D-100-05 empty-list branch) both confirmed against the real dev DB. |
-| One shared module is the single source of filter-option order; `StatsPage.tsx` (the oracle) is provably unmodified | ✓ VERIFIED | `frontend/src/lib/statsFilterOptions.ts` exports `STATS_FILTER_OPTIONS`; both `CardsPage.tsx` and `PlayerTradingCard.tsx` import it, no independent array remains in either. `git rev-parse HEAD:frontend/src/features/stats/StatsPage.tsx` → `6a1e5e88b6f8fa0ff1bd15e48d5bb2a1ef2413e2`, independently re-checked by this verification and matching the plan's pinned hash. |
-| Grouping mechanism adds no visible column/header/sort-indicator; deactivated-row styling unchanged | ✓ VERIFIED | `columnVisibility: { active: false }` (`PlayerTable.tsx:78`); test asserts `queryByTestId('header-active')` is null (negative assertion, both `canWrite` values). Row/card classNames (`opacity-60 bg-muted/30`, name link `opacity-50 line-through pointer-events-none`) read byte-identical to the pre-phase shape in the current file. |
-| REQUIREMENTS.md / ROADMAP.md amended in-phase (D-100-10) to the shipped order/default, without corrupting parsed table structure | ✓ VERIFIED | `.planning/REQUIREMENTS.md` traceability header is exactly `| Requirement | Phase | Status |`; all 5 rows present and valid-enum (`Complete`/`Pending`); footnote `[^d-100-10]` present and accurately describes the override, citing `StatsPage.tsx:104-108`/`:31` as the unmodified oracle. `.planning/ROADMAP.md` Phase 100 criteria 1–2 carry the `(amended in-phase per D-100-10)` parenthetical; criteria 3–5 unchanged from pre-phase wording (matches the original ROADMAP intent for ROST-11 and the frontend gate). |
+| Both card surfaces preselect active-flagged tournament (else newest), and fall back to All Time on an empty resolved list **without discarding an explicit user choice** | ✓ VERIFIED | `defaultTournamentSelection` reused at both call sites, unchanged. The empty-list fallback (`CardsPage.tsx:69-79`, `PlayerTradingCard.tsx:191-212`) now guards on `tab === 'by-tournament'` in both files (`0b404a4b`), verified present by direct read and by the red-check above. Tests: original D-100-03/D-100-05 pair plus the new CR-01 control/override pair (`PlayerTradingCard.test.tsx`). Human checks 4, 5 (`100-03-SUMMARY.md`) confirmed the dev-DB branches pre-`0b404a4b`; the explicit-choice-preservation half is covered by the new automated tests only (real-browser re-confirmation not required — this is pure state-machine logic already exercised end-to-end by RTL against the real component). |
+| One shared module is the single source of filter-option order; `StatsPage.tsx` (the oracle) is provably unmodified | ✓ VERIFIED | `frontend/src/lib/statsFilterOptions.ts` exports `STATS_FILTER_OPTIONS`; both `CardsPage.tsx` and `PlayerTradingCard.tsx` import it — untouched by `0b404a4b` (diff only touches the fallback effect body and its dependency array in both files). |
+| Grouping mechanism adds no visible column/header/sort-indicator; deactivated-row styling unchanged | ✓ VERIFIED | `columnVisibility: { active: false }` in `PlayerTable.tsx`, untouched since `5c6ae5b8`. Not in scope of `0b404a4b`. |
+| REQUIREMENTS.md / ROADMAP.md amended in-phase (D-100-10) to the shipped order/default, without corrupting parsed table structure | ✓ VERIFIED | `.planning/REQUIREMENTS.md` traceability header is exactly `| Requirement | Phase | Status |`; CARD-21, CARD-22, ROST-11 rows all `Complete`. `.planning/ROADMAP.md` line 55 shows Phase 100 `[x]` complete, progress table row `3/3 · Complete · 2026-09-20`. Both files' churn since the prior verification (Phase 101 commits) is unrelated table content, not a structural break — table schemas still parse (confirmed by `gsd_run query verification.fingerprint` succeeding and by direct grep of both headers). |
 
 ### Required Artifacts
 
 | Artifact | Expected | Status | Details |
 |----------|----------|--------|---------|
-| `frontend/src/lib/statsFilterOptions.ts` | `STATS_FILTER_OPTIONS`, single ordered 3-entry list | ✓ VERIFIED | Exists, exports exactly one binding, order `by-tournament, by-season, all-time`. |
-| `frontend/src/features/cards/CardsPage.tsx` | Tab bar driven by `STATS_FILTER_OPTIONS`, by-tournament default | ✓ VERIFIED | Confirmed by direct read; wired end-to-end. |
-| `frontend/src/features/player-detail/PlayerTradingCard.tsx` | Select driven by `STATS_FILTER_OPTIONS`, by-tournament default | ✓ VERIFIED | Confirmed by direct read; wired end-to-end. |
-| `frontend/src/features/roster/columns.tsx` | Hidden `active` column carrying grouping comparator | ✓ VERIFIED | `accessorKey: 'active'` present at index 0 with explicit `sortingFn`. |
-| `frontend/src/features/roster/PlayerTable.tsx` | Composed sorting state, `columnVisibility` | ✓ VERIFIED | Post-fix version: composed sorting stored in `useState` (stable identity), `columnVisibility` hides the grouping column, `columnCount` uses `getVisibleLeafColumns().length`. |
+| `frontend/src/lib/statsFilterOptions.ts` | `STATS_FILTER_OPTIONS`, single ordered 3-entry list | ✓ VERIFIED | Unchanged since prior verification. |
+| `frontend/src/features/cards/CardsPage.tsx` | Tab bar driven by `STATS_FILTER_OPTIONS`, by-tournament default, explicit-choice-preserving fallback | ✓ VERIFIED | Confirmed by direct read of post-`0b404a4b` source; wired end-to-end. |
+| `frontend/src/features/player-detail/PlayerTradingCard.tsx` | Select driven by `STATS_FILTER_OPTIONS`, by-tournament default, explicit-choice-preserving fallback | ✓ VERIFIED | Confirmed by direct read of post-`0b404a4b` source; wired end-to-end; red-checked (see above). |
+| `frontend/src/features/roster/columns.tsx` | Hidden `active` column carrying grouping comparator | ✓ VERIFIED | Unchanged since `5c6ae5b8`. |
+| `frontend/src/features/roster/PlayerTable.tsx` | Composed sorting state, `columnVisibility` | ✓ VERIFIED | Unchanged since `5c6ae5b8` — composed sorting still in `useState` (stable identity). |
 
 ### Key Link Verification
 
 | From | To | Via | Status | Details |
 |------|-----|-----|--------|---------|
-| `CardsPage.tsx` | `frontend/src/lib/statsFilterOptions.ts` | import + map into tab bar | ✓ WIRED | `import { STATS_FILTER_OPTIONS } from '@/lib/statsFilterOptions'` at `:10`, mapped at `:109`. |
-| `PlayerTradingCard.tsx` | `frontend/src/lib/statsFilterOptions.ts` | import + map into `SelectItem`s | ✓ WIRED | `:11`, `:292`. |
-| `CardsPage.tsx` / `PlayerTradingCard.tsx` | `StatsPage.tsx`'s `defaultTournamentSelection` | cross-feature import, read-only | ✓ WIRED | Both files import and call it; no back-import from `features/stats` into `features/cards`/`features/player-detail` found (`grep` clean). |
-| `PlayerTable.tsx` | `columns.tsx`'s hidden `active` column | leading sorting-state entry resolves to its `sortingFn` | ✓ WIRED | `ACTIVE_GROUP_SORT = { id: 'active', desc: true }` composed ahead of user sorting on every render. |
-| `PlayerTable.tsx` | `brand-table.tsx` | `BrandTable` renders `table.getRowModel().rows`, same array the `md:hidden` stack maps | ✓ WIRED | Confirmed by direct read — `table.getRowModel().rows.map(...)` used identically for both renderers. |
+| `CardsPage.tsx` | `frontend/src/lib/statsFilterOptions.ts` | import + map into tab bar | ✓ WIRED | Unchanged. |
+| `PlayerTradingCard.tsx` | `frontend/src/lib/statsFilterOptions.ts` | import + map into `SelectItem`s | ✓ WIRED | Unchanged. |
+| `CardsPage.tsx` / `PlayerTradingCard.tsx` | `StatsPage.tsx`'s `defaultTournamentSelection` | cross-feature import, read-only | ✓ WIRED | Unchanged; both files still import and call it. |
+| `PlayerTable.tsx` | `columns.tsx`'s hidden `active` column | leading sorting-state entry resolves to its `sortingFn` | ✓ WIRED | Unchanged since `5c6ae5b8`. |
+| `PlayerTable.tsx` | `brand-table.tsx` | `BrandTable` renders `table.getRowModel().rows`, same array the `md:hidden` stack maps | ✓ WIRED | Unchanged. |
 
-### Behavioral Spot-Checks (independently re-run by this verification)
+### Behavioral Spot-Checks (independently re-run by this verification, current HEAD)
 
 | Behavior | Command | Result | Status |
 |----------|---------|--------|--------|
-| `StatsPage.tsx` unmodified (oracle) | `git rev-parse HEAD:frontend/src/features/stats/StatsPage.tsx` | `6a1e5e88b6f8fa0ff1bd15e48d5bb2a1ef2413e2` | ✓ PASS |
+| Targeted test files pass | `npx vitest run CardsPage.test.tsx PlayerTradingCard.test.tsx PlayerTable.test.tsx --no-file-parallelism` | 3 files / 59 tests passed | ✓ PASS |
+| CR-01 guard is real (red-check) | temporarily remove `tab === 'by-tournament'` guard, re-run CR-01 describe block | control passes, override test fails as documented | ✓ PASS |
+| Guard restored, tree clean | `git diff --stat` after restore | no output | ✓ PASS |
 | Frontend lint | `npm run lint` | exit 0, no errors | ✓ PASS |
-| Frontend unit suite | `npm run test -- --no-file-parallelism` | 43 files / 478 tests passed | ✓ PASS |
+| Full frontend unit suite | `npx vitest run --no-file-parallelism` | 43 files / 480 tests passed | ✓ PASS |
 | Frontend build/type-check | `npm run build` | `tsc -b && vite build` exit 0, no `error TS` | ✓ PASS |
-| Working tree clean (no stray dev-DB / scratch artifacts) | `git status --porcelain` | no output | ✓ PASS |
+| Working tree clean | `git status --porcelain` | no output | ✓ PASS |
 
 ### Requirements Coverage
 
 | Requirement | Source Plan | Description | Status | Evidence |
 |---|---|---|---|---|
-| CARD-21 | 100-01, 100-03 | `/cards` tab order + By Tournament default + preselection | ✓ SATISFIED | Code + tests + human checks 1, 4, 5 (see truths table above). `.planning/REQUIREMENTS.md` row: `Complete`. |
-| CARD-22 | 100-01, 100-03 | Trading card Select order + default under both auth modes | ✓ SATISFIED | Code + tests + human checks 2, 3. Row: `Complete`. |
-| ROST-11 | 100-02, 100-03 | Deactivated players sort below active under every sort state, both renderers | ✓ SATISFIED | Code (post-freeze-fix) + 9 tests + human check 6 (desktop and below-768px). Row: `Complete`. |
+| CARD-21 | 100-01, 100-03 | `/cards` tab order + By Tournament default + preselection | ✓ SATISFIED | Truth 1, unaffected by `0b404a4b`. `.planning/REQUIREMENTS.md` row: `Complete`. |
+| CARD-22 | 100-01, 100-03 | Trading card Select order + default under both auth modes | ✓ SATISFIED | Truth 2, unaffected by `0b404a4b`. Row: `Complete`. |
+| ROST-11 | 100-02, 100-03 | Deactivated players sort below active under every sort state, both renderers | ✓ SATISFIED | Truths 3–4, unaffected by `0b404a4b`. Row: `Complete`. |
 
-No orphaned requirements — REQUIREMENTS.md's Phase 100 mapping (CARD-21, CARD-22, ROST-11) matches
-the phase's declared requirement IDs exactly. TEST-22 and DOC-17 are correctly scoped to Phase 101,
-out of this phase's boundary.
+No orphaned requirements — `.planning/REQUIREMENTS.md`'s Phase 100 mapping (CARD-21, CARD-22,
+ROST-11) matches all three PLAN frontmatter `requirements:` fields exactly (100-01: CARD-21,
+CARD-22; 100-02: ROST-11; 100-03: all three). TEST-22 and DOC-17 are correctly scoped to Phase 101,
+outside this phase's boundary.
 
 ### Anti-Patterns Found
 
-None blocking. Scanned `statsFilterOptions.ts`, `CardsPage.tsx`, `PlayerTradingCard.tsx`,
-`columns.tsx`, `PlayerTable.tsx` for TBD/FIXME/XXX/TODO/HACK/PLACEHOLDER, empty-implementation
-patterns, and hardcoded-empty-props — none found. No stub patterns in the changed surface.
+None blocking. Re-scanned all three files touched by `0b404a4b`
+(`CardsPage.tsx`, `PlayerTradingCard.tsx`, `PlayerTradingCard.test.tsx`) for TBD/FIXME/XXX/TODO/
+HACK/PLACEHOLDER — none found. No stub patterns in the changed surface.
 
-Two incidental findings recorded in 100-03-SUMMARY (not gaps against this phase's goal, not
-independently re-verified by this pass, noted for the record):
-- CLAUDE.md's "no confirm needed" note for Deactivate is stale — `RosterPage.handleDeactivate` does
-  call native `confirm()`.
-- A `PlayerForm` dialog was observed to remain mounted (`[role="dialog"]` present) after a successful
-  create and after Cancel; not investigated, recorded as an incidental finding.
+Two incidental, pre-existing, out-of-scope findings, already tracked and not gaps against CARD-21/
+CARD-22/ROST-11:
+- `WR-02` (`PlayerTradingCard.tsx`, guard-reset effect declared after the seed effects it resets) —
+  deliberately dormant/unfixed, filed as its own todo
+  (`.planning/todos/pending/2026-09-21-tradingcard-guard-reset-effect-order-wr-02.md`). Confirmed
+  dormant today: no live navigation reaches the trigger condition (player→player without an
+  intervening unmount). Not a Phase 100 must-have.
+- `CARD-F1` (duplicated filter-option/seeding scaffolding across `CardsPage`/`PlayerTradingCard`/
+  `StatsPage`) — deferred, tracked in `.planning/REQUIREMENTS.md` line 33, out of v5.2 scope.
 
-Neither touches CARD-21, CARD-22, or ROST-11's must-haves.
+Per this project's solo-developer calibration rules (CLAUDE.md), neither is proposed as new
+hardening work here — both are already named, filed residuals.
 
 ### Human Verification Required
 
-None outstanding. ROADMAP criterion 4 (below-768px grouping) required real-browser confirmation
-that jsdom cannot provide; this was already performed by the human operator during Phase 100's own
-100-03 execution (post-freeze-fix), with specific supporting detail (exact tooling-failure signature,
-dev-DB counts) rather than a bare claim. See the truths table above.
+None outstanding. ROADMAP criterion 2's token/manager-mode split and criterion 4's below-768px
+grouping require real-browser observation that jsdom cannot provide; both were already confirmed by
+the human operator (100-UAT.md tests 2/10/13, `100-03-SUMMARY.md`'s "Orchestrator + Operator
+Verification" section) prior to this pass, and that evidence is unaffected by the `0b404a4b` fix
+(which touches only the empty-tournament-fallback-vs-explicit-choice interaction, not tab order,
+default, or breakpoint rendering). No new human verification is triggered by this re-run.
 
 ### Gaps Summary
 
-None. All 5 ROADMAP success criteria and all additional PLAN-frontmatter must-haves are verified
-against the current (post-freeze-fix) codebase, independently of the SUMMARYs' own narration:
-- Filter option order/default (CARD-21/CARD-22) is sourced from one shared module and matches the
-  unmodified `StatsPage.tsx` oracle, confirmed by direct code read, unit tests, and human checks.
-- Tournament preselection and All-Time empty-list fallback are wired via the reused
-  `defaultTournamentSelection` helper and `isSuccess`-gated one-shot effects.
-- Roster deactivated-player grouping (ROST-11) is implemented via a hidden TanStack column plus a
-  composed, render-stable sorting array — the version currently on disk is the **post-fix** version
-  (`5c6ae5b8`), not the version that froze `/roster` in the first UAT pass. This verification read the
-  live file directly rather than trusting the plan's original design description.
-- The mandatory frontend gate (lint/test/build) was independently re-run by this verification, not
-  merely cited from the SUMMARY, and passed (478/478 tests, 0 lint errors, 0 TS errors).
-- Planning documents (REQUIREMENTS.md, ROADMAP.md) are internally consistent with the shipped
-  behavior and with each other, and the REQUIREMENTS traceability table's parsed shape is intact.
+None. All 5 ROADMAP success criteria and all PLAN-frontmatter must-haves hold against the current
+HEAD, independently re-checked rather than carried forward from the prior report:
 
-**Process note for the orchestrator (not a phase-goal gap):** `.planning/ROADMAP.md` line 55's Phase
-100 summary-list checkbox is still `[ ]` and `.planning/STATE.md` still reads `status: executing`
-with a stale `stopped_at` describing the partial 100-03 executor run (pre-dating the subsequent
-orchestrator+operator verification pass). Both individual plan checkboxes and the REQUIREMENTS
-traceability rows are already correctly updated. Per this project's own documented gotcha ("Phase
-completion is NOT automatic — verify the checkbox"), run `gsd_run query phase.complete 100` (or the
-equivalent transition step) now that this VERIFICATION.md records a `passed` status, and correct
-STATE.md's `stopped_at` text rather than leaving the template string in place.
+- The benign staleness cause (Phase 101 churn to `.planning/REQUIREMENTS.md`/`.planning/ROADMAP.md`)
+  is confirmed cosmetic — Phase 100's own rows/lines are unaffected and still parse correctly.
+- The substantive staleness cause (`0b404a4b`) is a genuine bug fix that closes a real gap in "every
+  reachable state" for the cards filter (a user picking By Season during the tournaments-loading
+  window was previously silently reverted). This verification confirmed the fix is present, wired,
+  covered by a non-vacuous test (independently red-checked), and does not regress any of the other
+  four success criteria or the mandatory frontend gate.
+- ROST-11's underlying fix (`5c6ae5b8`) is untouched by the commits since the prior verification.
+- The mandatory frontend gate was independently re-run against current HEAD and passed in full
+  (480/480 tests, 0 lint errors, 0 TS errors), matching the orchestrator's own pre-spawn run.
+
+**Re-verification note for the orchestrator:** no phase-completion or STATE.md action is needed —
+`.planning/ROADMAP.md` already shows Phase 100 `[x]` complete and `.planning/REQUIREMENTS.md` rows
+already read `Complete`. This re-run confirms that state is still accurate after the post-verification
+commit, not that it needs re-applying.
 
 ---
 
-_Verified: 2026-09-20T23:30:00Z_
+_Verified: 2026-09-22T18:24:33Z_
 _Verifier: Claude (gsd-verifier)_

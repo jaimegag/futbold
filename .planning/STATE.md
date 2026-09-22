@@ -4,10 +4,10 @@ milestone: v5.2
 milestone_name: Filter Defaults, Roster Ordering & Validation Backfill
 current_phase: 101
 status: completed
-stopped_at: "Phase 101 COMPLETE + UAT 10/10 passed (8955ed18); v5.2 is 2/2 phases, tree clean, 57 commits unpushed. TWO OPEN ITEMS before /gsd-complete-milestone: (1) /gsd-secure-phase 101 is REQUIRED — workflow.security_enforcement=true with no 101-SECURITY.md on disk (an earlier claim that it was optional was WRONG — that read the execute:post hooks, not verify:post); (2) workflow.nyquist_validation=true dispatches validate-phase to produce a VALIDATION.md, which D-101-07 deliberately declined to write since zero gaps were closed — a real conflict, decide it, do not let it default. 101-VERIFICATION.md reads stale because CLAUDE.md was edited after its digest; expected, phase already closed and committed (24772469). KEEP THIS VALUE ON ONE LINE."
+stopped_at: "Phase 100 fully closed 2026-09-22: UAT 13/13 (bc8d86e4), VERIFICATION re-run against post-0b404a4b code and now status=passed (42b636c2), SECURITY threats_open=0, UI review 23/24 (59a75841), VALIDATION present. Phase 101's two former open items are BOTH resolved — 101-SECURITY.md (threats_open=0) and 101-VALIDATION.md are on disk. v5.2 is 2/2 phases, tree clean, 68 commits unpushed. Next: /gsd-complete-milestone (run the doc-link gate DURING it, in a clean worktree, per CLAUDE.md). KEEP THIS VALUE ON ONE LINE."
 last_updated: "2026-09-22T02:42:53.760Z"
-last_activity: 2026-09-21
-last_activity_desc: Phase 101 complete
+last_activity: 2026-09-22
+last_activity_desc: Phase 100 UAT + re-verification complete
 state_head: bcecf16271f7cc25be014fd353433eb10c6b7374
 progress:
   total_phases: 2

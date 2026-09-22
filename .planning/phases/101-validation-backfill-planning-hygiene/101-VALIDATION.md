@@ -118,6 +118,43 @@ hand rather than by a standing suite. It is not a failure signal.
 
 ---
 
+## Manual Verification Run — 2026-09-22 (HEAD `8ff05aae`)
+
+All three manual-only items **performed and green**. A manual-only verification is not an open task;
+it is a check that must be run by hand and recorded. These are the records.
+
+| ID | Command run | Result | Verdict |
+|----|-------------|--------|---------|
+| M-1 | `grep -n "^## Triage Result" 101-VALIDATION-LEDGER.md`; `grep -oE 'flag count[^.]*'` | `## Triage Result` at line 39; `flag count (1) is <= 3, so plan 101-04 audits the ...` | ✅ PASS — the D-101-03 route was chosen against the *measured* count (1), not a presumed one. The threshold and the measurement are both stated in the same sentence, so the reasoning is auditable rather than asserted. |
+| M-2 | Ten-phase loop over {79,81,82,83,84,85,87,92,94,95}; then two CLEAN-row `Command run` cells re-executed verbatim | `ALL TEN PHASES PRESENT`; `npx vitest run --no-file-parallelism src/features/stats/StatsPage.test.tsx src/features/match/MatchesPage.test.tsx` → `Test Files 2 passed (2)` / `Tests 45 passed (45)` | ✅ PASS — **deliberately fresh rows.** `101-VERIFICATION.md` re-ran phase 84/83-era rows plus `ScrollToTop.test.tsx`; these two (92/STAT-15, 94/UX-15) were not among them, so this is independent confirmation rather than a repeat of the same three. |
+| M-3 | `grep -E '^\| \`.planning/seeds/\`' CLAUDE.md`; `git ls-files -- .planning/milestones/seeds/`; `git ls-files -- .planning/seeds/` | Two rows: `(dormant)` → `stays live`, `(resolved)` → `archive`. `.planning/milestones/seeds/SEED-002-global-matches-view-rework.md` tracked; `.planning/seeds/SEED-001-gcp-identity-history-scrub.md` still live | ✅ PASS — the split holds, SEED-002 is archived, and SEED-001 was not collateral damage. |
+
+### Archive-readiness check (run at the same time)
+
+Archiving this phase directory at the v5.2 close moves it to
+`.planning/milestones/v5.2-phases/101-validation-backfill-planning-hygiene/`. Per CLAUDE.md's close
+procedure step 1, citation breakage must be handled *before* the move, so it was measured now:
+
+- `doc-links.test.sh`'s `SCAN_FILES` set is `CLAUDE.md`, `README.md`, `.planning/ROADMAP.md`,
+  `.planning/STATE.md`, `docs/*.md`, `.planning/todos/pending/*.md`, `.planning/seeds/*.md`,
+  `.planning/quick/*.md`. **Phase-directory files are not scanned**, so this file's and
+  `101-SECURITY.md`'s own citations cannot red the gate.
+- **No live-scanned file cites a concrete `.planning/phases/100-*` or `101-*` path.** Every
+  `.planning/phases/` citation in the scan set is a glob or placeholder form (`NN-*`,
+  `*[X+1]*/*-CONTEXT.md`, `77-*`, `<padded>-*/`) which the suite's own candidate filter drops
+  (`grep -v '[*?<>{}$]'`), or the bare `.planning/phases/` directory, which survives the move.
+- **Conclusion: archiving Phases 100 and 101 needs no `ALLOW_ABSENT` entry and no citation
+  repoint.** This is the check the v4.2 close skipped, which is how it broke 11 references across
+  8 files.
+
+### Residual forward risk after this run
+
+| ID | Still live after the close? | Why |
+|----|----------------------------|-----|
+| M-1 | No | A one-time confirmation of a past decision. Once recorded it cannot regress — nothing re-derives it. |
+| M-2 | No | The ledger is an archived record of a completed audit. Nothing regenerates it, so any change is a deliberate edit (calibration rule 1). Inert once archived. |
+| M-3 | **Yes — and its accident window is the milestone close itself** | The two-row split is prose in CLAUDE.md's classification table, and a milestone close is precisely when that table gets edited. `archive-policy.test.sh` group 2 reds if the `` `.planning/seeds/` `` row disappears entirely, but not if the two rows are collapsed into one. Bounded harm: a re-litigated decision, not a red deploy gate. |
+
 ## Validation Sign-Off
 
 - [x] All tasks have `<automated>` verify or Wave 0 dependencies — 9/10; the exception is a `checkpoint:decision` task (M-1), which has no automatable assertion by type
@@ -127,4 +164,5 @@ hand rather than by a standing suite. It is not a failure signal.
 - [x] Feedback latency < 5s — measured ~1s combined
 - [ ] `nyquist_compliant: true` set in frontmatter — **deliberately false**; three manual-only items (M-1 structural, M-2/M-3 by operator decision above)
 
-**Approval:** approved 2026-09-22 (PARTIAL — validated with three manual-only verifications)
+**Approval:** approved 2026-09-22 (PARTIAL — validated; three manual-only verifications, all
+performed and green on 2026-09-22 at HEAD `8ff05aae` — see the Manual Verification Run section above)

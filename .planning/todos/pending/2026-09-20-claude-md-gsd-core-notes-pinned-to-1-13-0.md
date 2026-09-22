@@ -7,15 +7,33 @@ title: >-
 area: tooling
 resolves_phase: null  # deliberately unmapped — not a v5.2 deliverable; v5.2 scope is fixed at 5 requirements
 status: >-
-  OPEN, recorded 2026-09-20 during /gsd-new-milestone for v5.2. `gsd_run runtime-identity --raw`
-  reports `{"packageName":"@opengsd/gsd-core","version":"1.14.0"}`, while CLAUDE.md's GSD section
-  states its claims were "re-verified against gsd-core 1.13.0 on 2026-09-07". ONE claim was
-  re-verified on 1.14.0 during this milestone start and is confirmed still broken — defect 2, the
-  `milestone_name` read path: `query progress` returned `milestone_name: null` while STATE.md line 4
-  correctly carried `milestone_name: Filter Defaults, Roster Ordering & Validation Backfill`. That
-  makes it SIX consecutive versions (1.9.1, 1.10.0, 1.11.0, 1.12.0, 1.13.0, 1.14.0), not the five
-  CLAUDE.md records. Everything else in that section is unverified against 1.14.0.
-  This is a documentation-accuracy issue, not a defect — nothing is known to be broken.
+  PARTIALLY CLOSED at Phase 101 Plan 03 (2026-09-21). The mechanically-checkable half (D-101-14's
+  in-list) is done and CLAUDE.md is corrected: the `83-audit-count-sweep.sh` regression check
+  re-run against the installed 1.14.0 tree (10/10 PASS, unchanged from 1.13.0); the REQUIREMENTS
+  Status forward-flip allowlist re-read from the installed `milestone.cjs`/`phase.cjs` source and
+  found genuinely asymmetric (`milestone.cjs` accepts `Pending`/`Gaps Found` only; `phase.cjs` also
+  accepts `In Progress`) — CLAUDE.md's prior single combined-list claim was wrong and is now
+  corrected; every on-disk managed hook under `~/.claude/hooks/` hashed against
+  `gsd-file-manifest.json` (33/33 top-level match, 8 `hooks/lib/*` files present on disk but absent
+  from the manifest — a coverage gap, not drift); and `init.phase-op 87` re-probed, still resolving
+  the real archive path. Defect 2's consecutive-version count is corrected from "fifth" to
+  **sixth** (1.9.1 → 1.14.0) and the `--files-removed` deletion-carrying commit flag is now
+  documented in CLAUDE.md.
+
+  **Remains OPEN — the prose/line-number half (D-101-14's out-list) is unchanged and explicitly
+  marked, not silently re-timestamped:** the phase-completion wall and its `verify-work.md` /
+  `transition.md` line-number citations, the `/gsd-discuss-phase` vs `/gsd-plan-phase` routing
+  divergence and its `transition.md:426`/`next.md:259` citations, the 1.12.0 "reports honestly" and
+  1.13.0 "picks the right phase" upstream-fix claims, and the `quick-tasks-migrate` (#3730)
+  auto-repair claim. All five now carry an inline "**Not re-checked against the installed 1.14.0**"
+  marker in CLAUDE.md itself rather than an unmarked stale version stamp. Full detail:
+  `.planning/phases/101-validation-backfill-planning-hygiene/101-03-SUMMARY.md`.
+
+  Original filing context, preserved below for provenance: recorded 2026-09-20 during
+  `/gsd-new-milestone` for v5.2. `gsd_run runtime-identity --raw` reported
+  `{"packageName":"@opengsd/gsd-core","version":"1.14.0"}`, while CLAUDE.md's GSD section stated its
+  claims were "re-verified against gsd-core 1.13.0 on 2026-09-07". This is a documentation-accuracy
+  issue, not a defect — nothing is known to be broken.
 do_at: >-
   At the v5.2 milestone close, or immediately after the next /gsd-update — whichever comes first.
   A milestone close is the reliable moment because defect 2 is only reproducible in the

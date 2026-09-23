@@ -156,8 +156,9 @@ the filter to the new player's defaults.
   3. Switching from one player's card to a different player whose data is already cached in the
      query client re-seeds the filter dropdowns to the new player's defaults, not the prior
      player's
-  4. The guard-reset effect runs before the seed effects it is meant to unblock, proven by a test
-     that fails on the pre-fix ordering and passes after (red-checked per the WR-02 todo)
+  4. Re-seeding on a cached player switch no longer depends on effect declaration order (seeding
+     is keyed to the player/token context, D-103-05), proven by a test that fails on the pre-fix
+     code and passes after (red-checked per the WR-02 todo)
 **Plans**: TBD
 **UI hint**: yes
 

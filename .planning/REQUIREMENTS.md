@@ -8,8 +8,8 @@
 
 ### Stats — Top Performers
 
-- [ ] **STAT-18**: A manager on `/stats` sees the Top Scorer and Top Assister cards list up to three ranks (1st, 2nd, 3rd), each with its value and its players. Ranks are by distinct value (8, 5, 5, 3 → ranks 8, 5, 3); players on 0 are never ranked; a card with fewer than three non-zero values shows only the ranks that exist.
-- [ ] **STAT-19**: A rank with more than 3 tied players shows the first 3 names plus "+N more" instead of every name, and the cards render without horizontal overflow at 360px.
+- [x] **STAT-18**: A manager on `/stats` sees the Top Scorer and Top Assister cards list up to three ranks (1st, 2nd, 3rd), each with its value and its players. Ranks are by distinct value (8, 5, 5, 3 → ranks 8, 5, 3); players on 0 are never ranked; a card with fewer than three non-zero values shows only the ranks that exist.
+- [x] **STAT-19**: A rank with more than 3 tied players shows the first 3 names plus "+N more" instead of every name, and the cards render without horizontal overflow at 360px.
 
 ### Match Events
 
@@ -42,14 +42,15 @@ None deferred from this milestone's scoping.
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| STAT-18 | Phase 102 | Pending |
-| STAT-19 | Phase 102 | Pending |
+| STAT-18 | Phase 102 | Complete |
+| STAT-19 | Phase 102 | Complete |
 | MATCH-12 | Phase 104 | Pending |
 | CARD-23 | Phase 103 | Pending |
 | CARD-24 | Phase 103 | Pending |
 | ROST-12 | Phase 104 | Pending |
 
 **Coverage:**
+
 - v5.3 requirements: 6 total
 - Mapped to phases: 6/6
 - Unmapped: 0

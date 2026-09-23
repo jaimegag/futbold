@@ -111,11 +111,13 @@ Milestone audit (passed, 9/9 requirements): `.planning/milestones/v5.0-MILESTONE
 ## Phase Details
 
 ### Phase 102: Stats Podium
+
 **Goal**: A manager on `/stats` sees ranked leaderboards for Top Scorer and Top Assister instead
 of a single leader, readable on narrow screens.
 **Depends on**: Nothing (first phase of milestone)
 **Requirements**: STAT-18, STAT-19
 **Success Criteria** (what must be TRUE):
+
   1. The Top Scorer and Top Assister cards on `/stats` each list up to three ranks (1st, 2nd, 3rd),
      each showing its value and the player(s) at that rank
   2. Ranks are computed by distinct value, not by row position — e.g. values 8, 5, 5, 3 produce
@@ -126,23 +128,25 @@ of a single leader, readable on narrow screens.
   5. A rank with more than 3 tied players shows the first 3 names plus "+N more", and the card
      renders with no horizontal overflow at a 360px viewport — verified in a real browser (jsdom
      cannot observe layout/overflow)
-**Plans:** 1 plan
+**Plans:** 1/1 plans executed
 **UI hint**: yes
 
 Plans:
 **Wave 1**
 
-- [ ] 102-01-PLAN.md — `rankPlayers` distinct-value ranking (1st/2nd/3rd) on both Top Performers
+- [x] 102-01-PLAN.md — `rankPlayers` distinct-value ranking (1st/2nd/3rd) on both Top Performers
   cards, then a per-rank "+N more" / "Show less" button that resets on data change, with a 360px
   real-browser check (STAT-18, STAT-19)
 
 ### Phase 103: Trading Card Filter Consolidation
+
 **Goal**: `CardsPage`'s tab bar and `PlayerTradingCard`'s filter `Select` read their options, order,
 and season-seeding from one shared definition, and switching between cached players' cards re-seeds
 the filter to the new player's defaults.
 **Depends on**: Nothing — independent of Phase 102
 **Requirements**: CARD-23, CARD-24
 **Success Criteria** (what must be TRUE):
+
   1. `CardsPage`'s tab bar and `PlayerTradingCard`'s `Select` both source their three-way filter
      options (By Tournament / By Season / All Time) and season-seeding logic from one shared
      module — the three previously copy-pasted season-seeding blocks collapse to one
@@ -158,11 +162,13 @@ the filter to the new player's defaults.
 **UI hint**: yes
 
 ### Phase 104: Match Timeline & Roster Dialog Fixes
+
 **Goal**: A viewer of the match events timeline can hide substitution events on demand, and the
 `PlayerForm` dialog's observed still-mounted-after-close state is diagnosed and resolved.
 **Depends on**: Nothing — independent of Phases 102–103
 **Requirements**: MATCH-12, ROST-12
 **Success Criteria** (what must be TRUE):
+
   1. A viewer of the match events timeline, wherever it renders, can toggle a "hide substitutions"
      control that hides and re-shows substitution events, including OUT-only substitutions
   2. Substitutions are visible by default on load; the hide state resets on revisiting or reloading
@@ -180,7 +186,7 @@ the filter to the new player's defaults.
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 102 — Stats Podium | 0/TBD | Not started | - |
+| 102 — Stats Podium | 1/1 | In Progress|  |
 | 103 — Trading Card Filter Consolidation | 0/TBD | Not started | - |
 | 104 — Match Timeline & Roster Dialog Fixes | 0/TBD | Not started | - |
 

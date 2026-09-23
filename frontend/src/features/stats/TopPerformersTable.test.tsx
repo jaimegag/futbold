@@ -322,14 +322,29 @@ describe('TopPerformersTable', () => {
   });
 
   // D-05: no unit word ("goals"/"assists") renders anywhere in a populated card — the title
-  // alone carries it.
+  // alone carries it. Substring match (not queryByText's exact full-node match), so a regression
+  // like `<span>{rank.value} goals</span>` reading "5 goals" is caught. Scoped to the rank rows,
+  // so the card titles and the section heading are never part of the checked text.
+  // Text nodes are joined with a space rather than read via element.textContent: textContent
+  // concatenates adjacent nodes with no separator ("1st5 goalsAAlice"), which glues the unit to
+  // the next span's text so the trailing \b never matches and the test stays green on the defect.
   it('D-05: no unit word renders in a populated card', () => {
     const data: AggregateStat[] = [
       makeStat({ playerId: 1, playerName: 'Alice', goals: 5, assists: 3 }),
     ];
     render(<TopPerformersTable data={data} />);
-    expect(screen.queryByText('goals')).toBeNull();
-    expect(screen.queryByText('assists')).toBeNull();
+    for (const title of ['Top Scorers', 'Top Assisters']) {
+      const rows = rankGroupsIn(cardFor(title));
+      expect(rows.length).toBeGreaterThan(0);
+      const textNodes: string[] = [];
+      for (const row of rows) {
+        const walker = document.createTreeWalker(row, NodeFilter.SHOW_TEXT);
+        while (walker.nextNode()) textNodes.push(walker.currentNode.nodeValue ?? '');
+      }
+      const rowText = textNodes.join(' ');
+      expect(rowText).not.toMatch(/\bgoals?\b/i);
+      expect(rowText).not.toMatch(/\bassists?\b/i);
+    }
   });
 });
 

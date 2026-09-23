@@ -77,8 +77,13 @@ export function useStatsFilterDefaults({
   // finishes before any effect of this commit reads state, so the fallback below
   // re-evaluates against By Tournament with no dependence on effect order (D-05).
   // Callers that pass no resetKey never enter this branch.
+  // IN-01: gated on `enabled`, matching the three seed/fallback effects below — while
+  // disabled, `lastResetKey` deliberately does NOT advance, so a resetKey change that
+  // happens during a disabled window is not lost: it stays pending and is applied
+  // exactly once, the next time this renders with `enabled: true` (see test 9 in
+  // statsFilterOptions.test.ts).
   const [lastResetKey, setLastResetKey] = useState(resetKey);
-  if (resetKey !== lastResetKey) {
+  if (enabled && resetKey !== lastResetKey) {
     setLastResetKey(resetKey);
     setTab('by-tournament');
     setSelectedSeasons([]);

@@ -162,7 +162,46 @@ describe('useStatsFilterDefaults', () => {
     expect(result.current.selectedTournamentIds).toEqual([]);
   });
 
-  it('(8) an unchanged resetKey never resets — a By Season choice and custom selections survive rerenders with new data references', () => {
+  it('(9) IN-01: the render-phase reset is gated on enabled — a resetKey change while disabled stays deferred and fires exactly once on re-enable', () => {
+    const { result, rerender } = renderStatsFilterDefaults({
+      tournaments: [],
+      seasons: [],
+      tournamentsSuccess: false,
+      enabled: false,
+      resetKey: 'manager:A',
+    });
+
+    // Simulate some internal tab divergence while disabled (the setter is exposed
+    // regardless of `enabled` — this is what proves whether a stale-but-pending
+    // resetKey change clobbers state it shouldn't touch yet).
+    act(() => {
+      result.current.setTab('by-season');
+    });
+    expect(result.current.tab).toBe('by-season');
+
+    // resetKey changes while STILL disabled — must NOT reset immediately.
+    rerender({
+      tournaments: [],
+      seasons: [],
+      tournamentsSuccess: false,
+      enabled: false,
+      resetKey: 'manager:B',
+    });
+    expect(result.current.tab).toBe('by-season');
+
+    // Re-enabled with the SAME (already-changed) resetKey — the deferred reset
+    // from A -> B must still fire now, exactly once, not be lost.
+    rerender({
+      tournaments: [],
+      seasons: [],
+      tournamentsSuccess: false,
+      enabled: true,
+      resetKey: 'manager:B',
+    });
+    expect(result.current.tab).toBe('by-tournament');
+  });
+
+  it('(10) an unchanged resetKey never resets — a By Season choice and custom selections survive rerenders with new data references', () => {
     const tournaments = [makeTournament({ id: 1, name: 'Only Cup' })];
     const seasons = ['2025', '2024'];
     const { result, rerender } = renderStatsFilterDefaults({

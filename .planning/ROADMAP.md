@@ -186,8 +186,22 @@ Plans:
   4. The `PlayerForm` dialog's `data-state` attribute is checked after a successful create and
      after Cancel — if it reads `"open"` (a real defect) the dialog is fixed to close properly; if
      it reads `"closed"` (expected Radix behaviour) the todo is closed with that evidence recorded
-**Plans**: TBD
+**Plans:** 2 plans
 **UI hint**: yes
+
+Plans:
+**Wave 1**
+
+- [ ] 104-01-PLAN.md — "Show substitutions" checkbox on the match events timeline: `showSubstitutions`
+  state in `MatchEventsSection`, a type-only `isSubstitution` filter applied before the timeline's
+  partition, a count in the label while hidden, a line for matches with only substitutions, and a
+  display-only guarantee that hidden subs never leave the grid's saved rows (MATCH-12)
+
+**Wave 2** *(blocked on Wave 1 completion)*
+
+- [ ] 104-02-PLAN.md — ROST-12: real-browser `data-state` readings for all five `PlayerForm` close
+  cases (a checkpoint, since the executor has no browser), then either close the todo with the evidence
+  (D-12) or fix the defect behind a red-checked regression test (D-13) (ROST-12)
 
 ---
 
@@ -197,7 +211,7 @@ Plans:
 |-------|----------------|--------|-----------|
 | 102 — Stats Podium | 1/1 | Complete    | 2026-09-22 |
 | 103 — Trading Card Filter Consolidation | 1/1 | Complete    | 2026-09-23 |
-| 104 — Match Timeline & Roster Dialog Fixes | 0/TBD | Not started | - |
+| 104 — Match Timeline & Roster Dialog Fixes | 0/2 | Not started | - |
 
 Phases 1–101 (v0.1–v5.2): all complete — see `.planning/milestones/` for per-milestone detail.
 

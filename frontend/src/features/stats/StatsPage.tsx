@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { statsApi } from '@/api/stats';
 import { tournamentsApi } from '@/api/tournaments';
@@ -9,20 +9,9 @@ import { PlayerMatchBreakdownDialog } from './PlayerMatchBreakdownDialog';
 import { PositionBreakdownTable } from './PositionBreakdownTable';
 import { TopPerformersTable } from './TopPerformersTable';
 import { MultiSelectDropdown } from '@/components/ui/multi-select-dropdown';
-import { defaultTournamentSelection } from '@/lib/statsFilterOptions';
-
-type Tab = 'all-time' | 'by-season' | 'by-tournament';
-
-// D-02: defaultTournamentSelection moved to lib/statsFilterOptions.ts. Re-exported here
-// (transitional — Task 2 deletes this and repoints CardsPage.tsx / StatsPage.test.tsx
-// directly at the lib module) so both keep resolving it through this path until then.
-// eslint-disable-next-line react-refresh/only-export-components
-export { defaultTournamentSelection };
+import { STATS_FILTER_OPTIONS, useStatsFilterDefaults } from '@/lib/statsFilterOptions';
 
 export function StatsPage() {
-  const [tab, setTab] = useState<Tab>('by-tournament');
-  const [selectedSeasons, setSelectedSeasons] = useState<string[]>([]);
-  const [selectedTournamentIds, setSelectedTournamentIds] = useState<string[]>([]);
   const [breakdownPlayer, setBreakdownPlayer] = useState<{ id: number; name: string } | null>(
     null
   );
@@ -32,30 +21,25 @@ export function StatsPage() {
     queryFn: statsApi.getSeasons,
   });
 
-  const { data: tournaments = [] } = useQuery({
+  const { data: tournaments = [], isSuccess: tournamentsSuccess } = useQuery({
     queryKey: queryKeys.tournaments.all,
     queryFn: tournamentsApi.getAll,
   });
 
-  const sortedSeasons = [...seasons].sort((a, b) => b.localeCompare(a));
-
-  // Seed the default selection exactly once when options first load.
-  // After that, raw selection state is the source of truth — "Clear" empties it.
-  const seededTournaments = useRef(false);
-  useEffect(() => {
-    if (!seededTournaments.current && tournaments.length > 0) {
-      setSelectedTournamentIds(defaultTournamentSelection(tournaments));
-      seededTournaments.current = true;
-    }
-  }, [tournaments]);
-
-  const seededSeasons = useRef(false);
-  useEffect(() => {
-    if (!seededSeasons.current && sortedSeasons.length > 0) {
-      setSelectedSeasons([sortedSeasons[0]]);
-      seededSeasons.current = true;
-    }
-  }, [sortedSeasons]);
+  // No resetKey — StatsPage never resets (D-07): raw selection state stays the source
+  // of truth after seeding, so a user's Clear survives a refetch that delivers a new
+  // array reference. No loading gate here either, so an early By Season click (before
+  // the tournament list resolves) is possible — the hook's By-Tournament-only fallback
+  // guard (D-03) protects that click, and no extra code is needed.
+  const {
+    tab,
+    setTab,
+    selectedSeasons,
+    setSelectedSeasons,
+    selectedTournamentIds,
+    setSelectedTournamentIds,
+    sortedSeasons,
+  } = useStatsFilterDefaults({ tournaments, seasons, tournamentsSuccess });
 
   const isEmptySelection =
     (tab === 'by-tournament' && selectedTournamentIds.length === 0) ||
@@ -93,17 +77,11 @@ export function StatsPage() {
       (tab === 'by-season' && selectedSeasons.length > 0),
   });
 
-  const tabs: { id: Tab; label: string }[] = [
-    { id: 'by-tournament', label: 'By Tournament' },
-    { id: 'by-season', label: 'By Season' },
-    { id: 'all-time', label: 'All Time' },
-  ];
-
   return (
     <PageShell title="Stats" maxWidth="max-w-4xl">
       {/* Tab filter */}
       <div className="flex gap-1 border-b mb-4">
-        {tabs.map(t => (
+        {STATS_FILTER_OPTIONS.map(t => (
           <button
             key={t.id}
             type="button"

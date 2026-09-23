@@ -1,4 +1,3 @@
-import { useEffect, useRef, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { playersApi } from '@/api/players';
 import { statsApi } from '@/api/stats';
@@ -7,16 +6,9 @@ import { PlayerTradingCard } from '@/features/player-detail/PlayerTradingCard';
 import { MultiSelectDropdown } from '@/components/ui/multi-select-dropdown';
 import { PageShell } from '@/components/layout/PageShell';
 import { queryKeys } from '@/lib/queryKeys';
-import { STATS_FILTER_OPTIONS } from '@/lib/statsFilterOptions';
-import { defaultTournamentSelection } from '@/features/stats/StatsPage';
-
-type Tab = 'all-time' | 'by-season' | 'by-tournament';
+import { STATS_FILTER_OPTIONS, useStatsFilterDefaults } from '@/lib/statsFilterOptions';
 
 export function CardsPage() {
-  const [tab, setTab] = useState<Tab>('by-tournament');
-  const [selectedSeasons, setSelectedSeasons] = useState<string[]>([]);
-  const [selectedTournamentIds, setSelectedTournamentIds] = useState<string[]>([]);
-
   const { data: allPlayers = [], isLoading: playersLoading, error } = useQuery({
     queryKey: queryKeys.players.all,
     queryFn: playersApi.getAll,
@@ -41,44 +33,18 @@ export function CardsPage() {
   // filter bar never renders with empty season/tournament dropdowns.
   const isLoading = playersLoading || seasonsLoading || tournamentsLoading;
 
-  const sortedSeasons = [...seasons].sort((a, b) => b.localeCompare(a));
-
-  // Seed the default selection exactly once when options first load.
-  // After that, raw selection state is the source of truth — "Clear" empties it.
-  const seededTournaments = useRef(false);
-  useEffect(() => {
-    if (!seededTournaments.current && tournaments.length > 0) {
-      setSelectedTournamentIds(defaultTournamentSelection(tournaments));
-      seededTournaments.current = true;
-    }
-  }, [tournaments]);
-
-  const seededSeasons = useRef(false);
-  useEffect(() => {
-    if (!seededSeasons.current && sortedSeasons.length > 0) {
-      setSelectedSeasons([sortedSeasons[0]]);
-      seededSeasons.current = true;
-    }
-  }, [sortedSeasons]);
-
-  // D-100-05: when the tournament list resolves successfully to empty (no tournaments
-  // at all), fall back to the All Time tab rather than sitting inert on an unselectable
-  // By Tournament with no options. Gated on isSuccess (not a loading flag or bare length
-  // check) so this never fires against a still-empty pre-fetch array and never masks the
-  // tournamentsError branch above. One-shot, like the seed effects above.
-  const seededEmptyTournamentFallback = useRef(false);
-  useEffect(() => {
-    if (!seededEmptyTournamentFallback.current && tournamentsSuccess && tournaments.length === 0) {
-      // WR-01: only override the tab the empty list made unusable, never an explicit
-      // user choice. Unreachable today — the combined isLoading gate keeps the tab bar
-      // out of the DOM until tournaments resolves — but that gate is the only thing
-      // holding it. Ref consumed either way; see PlayerTradingCard for the reasoning.
-      if (tab === 'by-tournament') {
-        setTab('all-time');
-      }
-      seededEmptyTournamentFallback.current = true;
-    }
-  }, [tournamentsSuccess, tournaments, tab]);
+  // WR-01: the combined isLoading gate above is the only thing that makes the hook's
+  // empty-tournament fallback override unreachable here — the tab bar never renders
+  // until tournaments resolves. See useStatsFilterDefaults for the fallback reasoning.
+  const {
+    tab,
+    setTab,
+    selectedSeasons,
+    setSelectedSeasons,
+    selectedTournamentIds,
+    setSelectedTournamentIds,
+    sortedSeasons,
+  } = useStatsFilterDefaults({ tournaments, seasons, tournamentsSuccess });
 
   const isEmptySelection =
     (tab === 'by-tournament' && selectedTournamentIds.length === 0) ||

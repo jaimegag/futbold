@@ -1,4 +1,4 @@
-import { render, screen, within } from '@testing-library/react';
+import { render, screen, within, fireEvent } from '@testing-library/react';
 import { TopPerformersTable, rankPlayers } from './TopPerformersTable';
 import { avatarColorClass } from '@/features/roster/PlayerAvatar';
 import { BRAND_ACCENT_TEXT_CLASS } from '@/components/ui/brand-table';
@@ -330,5 +330,144 @@ describe('TopPerformersTable', () => {
     render(<TopPerformersTable data={data} />);
     expect(screen.queryByText('goals')).toBeNull();
     expect(screen.queryByText('assists')).toBeNull();
+  });
+});
+
+// Task 2 (TDD): per-rank "+N more" / "Show less" expansion, capped at VISIBLE_NAMES_PER_RANK.
+describe('TopPerformersTable "+N more" expansion', () => {
+  // Behavior Test 1 (boundary, STAT-19)
+  it('renders no control for exactly 3 tied players, and a "+1 more" control for 4', () => {
+    const threeTied: AggregateStat[] = ['Alice', 'Bob', 'Carol'].map((name, i) =>
+      makeStat({ playerId: i + 1, playerName: name, goals: 5 })
+    );
+    const { rerender } = render(<TopPerformersTable data={threeTied} />);
+    let card = cardFor('Top Scorers');
+    expect(within(card).queryByRole('button')).toBeNull();
+    expect(card.querySelectorAll('span.truncate')).toHaveLength(3);
+
+    const fourTied: AggregateStat[] = ['Alice', 'Bob', 'Carol', 'Dan'].map((name, i) =>
+      makeStat({ playerId: i + 1, playerName: name, goals: 5 })
+    );
+    rerender(<TopPerformersTable data={fourTied} />);
+    card = cardFor('Top Scorers');
+    expect(within(card).getByRole('button', { name: '+1 more' })).toBeDefined();
+    expect(card.querySelectorAll('span.truncate')).toHaveLength(3);
+  });
+
+  // Behavior Test 2 (exact count, D-09)
+  it('renders the first 3 alphabetically plus the exact hidden count for 5 tied players supplied out of order', () => {
+    const data: AggregateStat[] = [
+      makeStat({ playerId: 5, playerName: 'Zoe', goals: 5 }),
+      makeStat({ playerId: 1, playerName: 'Vic', goals: 5 }),
+      makeStat({ playerId: 4, playerName: 'Yara', goals: 5 }),
+      makeStat({ playerId: 2, playerName: 'Wade', goals: 5 }),
+      makeStat({ playerId: 3, playerName: 'Xena', goals: 5 }),
+    ];
+    render(<TopPerformersTable data={data} />);
+    const card = cardFor('Top Scorers');
+    const names = Array.from(card.querySelectorAll('span.truncate')).map(el => el.textContent);
+    expect(names).toEqual(['Vic', 'Wade', 'Xena']);
+    expect(within(card).queryByText('Yara')).toBeNull();
+    expect(within(card).queryByText('Zoe')).toBeNull();
+    expect(within(card).getByRole('button', { name: '+2 more' })).toBeDefined();
+  });
+
+  // Behavior Test 3 (expand and collapse, D-10)
+  it('expands to show all tied players in alphabetical order, then collapses back to the first 3', () => {
+    const data: AggregateStat[] = [
+      makeStat({ playerId: 5, playerName: 'Zoe', goals: 5 }),
+      makeStat({ playerId: 1, playerName: 'Vic', goals: 5 }),
+      makeStat({ playerId: 4, playerName: 'Yara', goals: 5 }),
+      makeStat({ playerId: 2, playerName: 'Wade', goals: 5 }),
+      makeStat({ playerId: 3, playerName: 'Xena', goals: 5 }),
+    ];
+    render(<TopPerformersTable data={data} />);
+    const card = cardFor('Top Scorers');
+    const toggle = within(card).getByRole('button', { name: '+2 more' });
+    expect(toggle.getAttribute('aria-expanded')).toBe('false');
+
+    fireEvent.click(toggle);
+    const expandedNames = Array.from(card.querySelectorAll('span.truncate')).map(el => el.textContent);
+    expect(expandedNames).toEqual(['Vic', 'Wade', 'Xena', 'Yara', 'Zoe']);
+    const collapseButton = within(card).getByRole('button', { name: 'Show less' });
+    expect(collapseButton.getAttribute('aria-expanded')).toBe('true');
+
+    fireEvent.click(collapseButton);
+    const collapsedNames = Array.from(card.querySelectorAll('span.truncate')).map(el => el.textContent);
+    expect(collapsedNames).toEqual(['Vic', 'Wade', 'Xena']);
+    const reopenButton = within(card).getByRole('button', { name: '+2 more' });
+    expect(reopenButton.getAttribute('aria-expanded')).toBe('false');
+  });
+
+  // Behavior Test 4 (per rank, D-11)
+  it('expands only the clicked rank, leaving overflowing ranks in the same card and the other card collapsed', () => {
+    const data: AggregateStat[] = [
+      ...['A', 'B', 'C', 'D'].map((name, i) =>
+        makeStat({ playerId: i + 1, playerName: name, goals: 3, assists: 0 })
+      ),
+      ...['E', 'F', 'G', 'H'].map((name, i) =>
+        makeStat({ playerId: i + 5, playerName: name, goals: 1, assists: 3 })
+      ),
+    ];
+    render(<TopPerformersTable data={data} />);
+    const scorerCard = cardFor('Top Scorers');
+    const assisterCard = cardFor('Top Assisters');
+
+    const scorerToggles = within(scorerCard).getAllByRole('button', { name: '+1 more' });
+    expect(scorerToggles).toHaveLength(2); // scorer 1st (A-D) and scorer 2nd (E-H)
+    const assisterToggle = within(assisterCard).getByRole('button', { name: '+1 more' });
+
+    fireEvent.click(scorerToggles[0]);
+
+    expect(within(scorerCard).getByRole('button', { name: 'Show less' })).toBeDefined();
+    expect(within(scorerCard).getAllByRole('button', { name: '+1 more' })).toHaveLength(1);
+    expect(assisterToggle.getAttribute('aria-expanded')).toBe('false');
+  });
+
+  // Behavior Test 5 (reset, D-12)
+  it('resets an expanded rank to collapsed whenever the data prop changes', () => {
+    const initial: AggregateStat[] = [
+      makeStat({ playerId: 5, playerName: 'Zoe', goals: 5 }),
+      makeStat({ playerId: 1, playerName: 'Vic', goals: 5 }),
+      makeStat({ playerId: 4, playerName: 'Yara', goals: 5 }),
+      makeStat({ playerId: 2, playerName: 'Wade', goals: 5 }),
+      makeStat({ playerId: 3, playerName: 'Xena', goals: 5 }),
+    ];
+    const { rerender } = render(<TopPerformersTable data={initial} />);
+    let card = cardFor('Top Scorers');
+    fireEvent.click(within(card).getByRole('button', { name: '+2 more' }));
+    expect(within(card).getByRole('button', { name: 'Show less' })).toBeDefined();
+
+    const withSixthPlayer: AggregateStat[] = [
+      ...initial,
+      makeStat({ playerId: 6, playerName: 'Uma', goals: 5 }),
+    ];
+    rerender(<TopPerformersTable data={withSixthPlayer} />);
+    card = cardFor('Top Scorers');
+    const names = Array.from(card.querySelectorAll('span.truncate')).map(el => el.textContent);
+    expect(names).toEqual(['Uma', 'Vic', 'Wade']);
+    expect(within(card).getByRole('button', { name: '+3 more' })).toBeDefined();
+    expect(within(card).queryByRole('button', { name: 'Show less' })).toBeNull();
+  });
+
+  // Behavior Test 6 (button identity, D-13)
+  it('renders the control as a real, focusable BUTTON with no truncate class and no player-name ancestry', () => {
+    const data: AggregateStat[] = ['Alice', 'Bob', 'Carol', 'Dan'].map((name, i) =>
+      makeStat({ playerId: i + 1, playerName: name, goals: 5 })
+    );
+    render(<TopPerformersTable data={data} />);
+    const card = cardFor('Top Scorers');
+    const toggle = within(card).getByRole('button', { name: '+1 more' });
+
+    expect(toggle.tagName).toBe('BUTTON');
+    expect(toggle.getAttribute('type')).toBe('button');
+    expect(Array.from(toggle.classList)).not.toContain('truncate');
+
+    toggle.focus();
+    expect(document.activeElement).toBe(toggle);
+
+    for (const nameSpan of Array.from(card.querySelectorAll('span.truncate'))) {
+      expect(nameSpan.closest('button')).toBeNull();
+    }
   });
 });

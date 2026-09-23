@@ -492,3 +492,216 @@ describe('Show substitutions toggle (MATCH-12)', () => {
     expect(items.map(li => li.textContent)).toEqual(originalItems);
   });
 });
+
+describe('hidden-state feedback (MATCH-12, D-04/D-07/D-08/D-09/D-10)', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
+
+  it('label carries the hidden count when unchecked, and no count when checked (D-07)', async () => {
+    const events: MatchEvent[] = [
+      makeEvent({ id: 1, eventType: 'GOAL', minute: 10, playerId: 1, playerName: 'Marco Ruiz' }),
+      makeEvent({
+        id: 2,
+        eventType: 'SUBSTITUTION',
+        minute: 20,
+        playerName: 'Player A',
+        playerOutName: 'Player B',
+      }),
+      makeEvent({
+        id: 3,
+        eventType: 'SUBSTITUTION',
+        minute: 30,
+        playerName: 'Player C',
+        playerOutName: 'Player D',
+      }),
+      makeEvent({ id: 4, eventType: 'SUBSTITUTION', minute: 40, playerOutName: 'Player E' }),
+    ];
+
+    const hidden = renderTimeline(events, {
+      showSubstitutions: false,
+      onShowSubstitutionsChange: vi.fn(),
+    });
+    const hiddenCheckbox = await screen.findByRole('checkbox', { name: 'Show substitutions (3)' });
+    expect(hiddenCheckbox.getAttribute('aria-checked')).toBe('false');
+    hidden.unmount();
+
+    renderTimeline(events, { showSubstitutions: true, onShowSubstitutionsChange: vi.fn() });
+    expect(await screen.findByRole('checkbox', { name: 'Show substitutions' })).toBeTruthy();
+    expect(screen.queryByRole('checkbox', { name: /\(/ })).toBeNull();
+  });
+
+  it('clicking the checkbox calls onShowSubstitutionsChange exactly once with the negated value', async () => {
+    const events: MatchEvent[] = [
+      makeEvent({
+        id: 1,
+        eventType: 'SUBSTITUTION',
+        minute: 10,
+        playerName: 'Player A',
+        playerOutName: 'Player B',
+      }),
+    ];
+
+    const onChangeFromChecked = vi.fn();
+    const checked = renderTimeline(events, {
+      showSubstitutions: true,
+      onShowSubstitutionsChange: onChangeFromChecked,
+    });
+    fireEvent.click(await screen.findByRole('checkbox', { name: 'Show substitutions' }));
+    expect(onChangeFromChecked).toHaveBeenCalledTimes(1);
+    expect(onChangeFromChecked).toHaveBeenCalledWith(false);
+    checked.unmount();
+
+    const onChangeFromUnchecked = vi.fn();
+    renderTimeline(events, {
+      showSubstitutions: false,
+      onShowSubstitutionsChange: onChangeFromUnchecked,
+    });
+    fireEvent.click(await screen.findByRole('checkbox', { name: 'Show substitutions (1)' }));
+    expect(onChangeFromUnchecked).toHaveBeenCalledTimes(1);
+    expect(onChangeFromUnchecked).toHaveBeenCalledWith(true);
+  });
+
+  it("shows the D-08 hidden-only line when hiding subs leaves no events, keeping the checkbox visible", async () => {
+    const events: MatchEvent[] = [
+      makeEvent({
+        id: 1,
+        eventType: 'SUBSTITUTION',
+        minute: 10,
+        playerName: 'Player A',
+        playerOutName: 'Player B',
+      }),
+      makeEvent({ id: 2, eventType: 'SUBSTITUTION', minute: 20, playerOutName: 'Player C' }),
+    ];
+
+    renderTimeline(events, { showSubstitutions: false, onShowSubstitutionsChange: vi.fn() });
+
+    expect(await screen.findByText("Only substitutions recorded — they're hidden.")).toBeTruthy();
+    expect(screen.queryAllByRole('listitem')).toHaveLength(0);
+    expect(screen.getByRole('checkbox', { name: 'Show substitutions (2)' })).toBeTruthy();
+    expect(screen.queryByText('No events recorded yet.')).toBeNull();
+  });
+
+  it('renders no checkbox for a match with zero substitutions, and none for a truly empty match (D-04)', async () => {
+    const events: MatchEvent[] = [
+      makeEvent({ id: 1, eventType: 'GOAL', minute: 10, playerId: 1, playerName: 'Marco Ruiz' }),
+      makeEvent({ id: 2, eventType: 'YELLOW_CARD', minute: 20, playerName: 'Andres Vela' }),
+      makeEvent({ id: 3, eventType: 'RED_CARD', minute: 30, playerName: 'Carlos Medina' }),
+    ];
+
+    const withEvents = renderTimeline(events, {
+      showSubstitutions: true,
+      onShowSubstitutionsChange: vi.fn(),
+    });
+    await screen.findByText('Marco Ruiz');
+    expect(screen.queryByRole('checkbox')).toBeNull();
+    expect(screen.getAllByRole('listitem')).toHaveLength(3);
+    withEvents.unmount();
+
+    renderTimeline([], { showSubstitutions: true, onShowSubstitutionsChange: vi.fn() });
+    expect(await screen.findByText('No events recorded yet.')).toBeTruthy();
+    expect(screen.queryByRole('checkbox')).toBeNull();
+  });
+
+  it('the "minute not recorded" divider follows the filter (D-09)', async () => {
+    const subOnlyUntimed: MatchEvent[] = [
+      makeEvent({ id: 1, eventType: 'GOAL', minute: 34, playerId: 1, playerName: 'Marco Ruiz' }),
+      makeEvent({
+        id: 2,
+        eventType: 'SUBSTITUTION',
+        minute: null,
+        playerName: 'Player A',
+        playerOutName: 'Player B',
+      }),
+    ];
+
+    const hidden = renderTimeline(subOnlyUntimed, {
+      showSubstitutions: false,
+      onShowSubstitutionsChange: vi.fn(),
+    });
+    await screen.findByText('Marco Ruiz');
+    expect(screen.queryByText(/minute not recorded/i)).toBeNull();
+    hidden.unmount();
+
+    const shown = renderTimeline(subOnlyUntimed, {
+      showSubstitutions: true,
+      onShowSubstitutionsChange: vi.fn(),
+    });
+    await screen.findByText('Marco Ruiz');
+    expect(screen.getByText(/minute not recorded/i)).toBeTruthy();
+    shown.unmount();
+
+    const mixedUntimed: MatchEvent[] = [
+      makeEvent({ id: 1, eventType: 'GOAL', minute: 34, playerId: 1, playerName: 'Marco Ruiz' }),
+      makeEvent({ id: 2, eventType: 'YELLOW_CARD', minute: null, playerName: 'Andres Vela' }),
+      makeEvent({
+        id: 3,
+        eventType: 'SUBSTITUTION',
+        minute: null,
+        playerName: 'Player C',
+        playerOutName: 'Player D',
+      }),
+    ];
+
+    renderTimeline(mixedUntimed, { showSubstitutions: false, onShowSubstitutionsChange: vi.fn() });
+    await screen.findByText('Andres Vela');
+    expect(screen.getByText(/minute not recorded/i)).toBeTruthy();
+    const items = screen.getAllByRole('listitem');
+    expect(items[items.length - 1].textContent).toContain('Andres Vela');
+  });
+
+  it('goals (scored, own and opponent), yellow and red cards render identically in both states (SC-3, D-10)', async () => {
+    const events: MatchEvent[] = [
+      makeEvent({
+        id: 1,
+        eventType: 'GOAL',
+        minute: 5,
+        playerId: 1,
+        playerName: 'Marisol Andrade',
+        assistPlayerName: 'Tom Vance',
+      }),
+      makeEvent({
+        id: 2,
+        eventType: 'GOAL',
+        minute: 10,
+        isOwnGoal: true,
+        playerName: 'Should Not Render',
+      }),
+      makeEvent({ id: 3, eventType: 'GOAL', minute: 15 }), // opponent goal (default fields)
+      makeEvent({ id: 4, eventType: 'YELLOW_CARD', minute: 20, playerName: 'Andres Vela' }),
+      makeEvent({ id: 5, eventType: 'RED_CARD', minute: 25, playerName: 'Carlos Medina' }),
+      makeEvent({
+        id: 6,
+        eventType: 'SUBSTITUTION',
+        minute: 30,
+        playerName: 'Player A',
+        playerOutName: 'Player B',
+      }),
+      makeEvent({ id: 7, eventType: 'SUBSTITUTION', minute: 35, playerOutName: 'Player C' }),
+    ];
+
+    const hidden = renderTimeline(events, {
+      showSubstitutions: false,
+      onShowSubstitutionsChange: vi.fn(),
+    });
+    await screen.findByText('Marisol Andrade');
+    const hiddenItems = screen.getAllByRole('listitem');
+    expect(hiddenItems).toHaveLength(5);
+    expect(screen.getByText('Own goal')).toBeTruthy();
+    expect(screen.getByText('Opponent goal')).toBeTruthy();
+    expect(screen.getByText(/assist:/i)).toBeTruthy();
+    expect(screen.getByText('Yellow card')).toBeTruthy();
+    expect(screen.getByText('Red card')).toBeTruthy();
+    const hiddenTextContent = hiddenItems.map(li => li.textContent);
+    hidden.unmount();
+
+    renderTimeline(events, { showSubstitutions: true, onShowSubstitutionsChange: vi.fn() });
+    await screen.findByText('Marisol Andrade');
+    const shownItems = screen.getAllByRole('listitem');
+    expect(shownItems).toHaveLength(7);
+    // Fixtures are minute-ordered so the sub events (minutes 30, 35) sort last;
+    // the first 5 shown rows are exactly the non-substitution rows.
+    const nonSubShownTextContent = shownItems.slice(0, 5).map(li => li.textContent);
+    expect(hiddenTextContent).toEqual(nonSubShownTextContent);
+  });
+});

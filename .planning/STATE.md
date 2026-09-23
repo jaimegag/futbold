@@ -5,11 +5,11 @@ milestone_name: Stats Podium, Timeline Filter & Card Cleanup
 current_phase: 104
 current_phase_name: Match Timeline & Roster Dialog Fixes
 status: planning
-stopped_at: "Phase 103 complete; Phase 104 not yet discussed (no 104-CONTEXT.md, no 104-UI-SPEC.md)"
-last_updated: "2026-09-23T16:08:49.823Z"
+stopped_at: Phase 104 context gathered; UI-SPEC skipped (D-14) — next /gsd-plan-phase 104
+last_updated: "2026-09-23T17:36:10.962Z"
 last_activity: 2026-09-23
-last_activity_desc: Phase 103 complete, transitioned to Phase 104
-state_head: dad01074c5d78ba288df4f920808a73d447991b0
+last_activity_desc: Phase 104 context gathered (104-CONTEXT.md); UI-SPEC skipped per D-14
+state_head: ba19f5cefcf322330ac2df88227196fe83e1d02d
 progress:
   total_phases: 3
   completed_phases: 2
@@ -33,8 +33,8 @@ See: .planning/PROJECT.md (updated 2026-09-22 at the v5.3 milestone start)
 
 Phase: 104 — Match Timeline & Roster Dialog Fixes
 Plan: Not started
-Status: Ready to discuss (/gsd-discuss-phase 104; UI hint: yes, so /gsd-ui-phase 104 before planning)
-Last activity: 2026-09-23 — Phase 103 complete, transitioned to Phase 104
+Status: Ready to plan (/gsd-plan-phase 104) — context gathered; /gsd-ui-phase skipped per 104-CONTEXT.md D-14
+Last activity: 2026-09-23 — Phase 104 context gathered
 
 ## Milestone History — v5.1 (closed 2026-09-19)
 
@@ -235,9 +235,9 @@ promoted from PROJECT.md, and one Phase 80 residual. Same posture as v4.1 and v4
 
 ## Session Continuity
 
-Last session: 2026-09-23T03:56:44.819Z
-Stopped at: Phase 103 complete; Phase 104 not yet discussed (no 104-CONTEXT.md, no 104-UI-SPEC.md)
-Resume file: None
+Last session: 2026-09-23T17:36:10.926Z
+Stopped at: Phase 104 context gathered; UI-SPEC skipped (D-14) — next /gsd-plan-phase 104
+Resume file: .planning/phases/104-match-timeline-roster-dialog-fixes/104-CONTEXT.md
 
 ## Operator Next Steps
 

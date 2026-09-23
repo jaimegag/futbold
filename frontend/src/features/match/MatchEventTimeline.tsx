@@ -318,20 +318,37 @@ export function MatchEventTimeline({
   // the filtered list with no extra logic.
   const { timed, untimed } = sortEventsForTimeline(visibleEvents);
 
+  // Built once (D-07 label text included) and reused in both the card branch and the
+  // D-08 hidden-only branch below — never duplicated JSX.
+  const checkboxRow = substitutionCount > 0 && (
+    <div className="flex items-center gap-2 mb-3">
+      <Checkbox
+        id="show-substitutions"
+        checked={showSubstitutions}
+        onCheckedChange={checked => onShowSubstitutionsChange(checked === true)}
+      />
+      <Label htmlFor="show-substitutions" className="cursor-pointer">
+        Show substitutions{!showSubstitutions ? ` (${substitutionCount})` : ''}
+      </Label>
+    </div>
+  );
+
+  // D-08: hiding subs leaves nothing to show. Distinct from the true zero-events check
+  // above, which keeps its own copy and branch.
+  if (!showSubstitutions && visibleEvents.length === 0) {
+    return (
+      <div>
+        {checkboxRow}
+        <p className="text-sm text-muted-foreground">
+          Only substitutions recorded — they're hidden.
+        </p>
+      </div>
+    );
+  }
+
   return (
     <div>
-      {substitutionCount > 0 && (
-        <div className="flex items-center gap-2 mb-3">
-          <Checkbox
-            id="show-substitutions"
-            checked={showSubstitutions}
-            onCheckedChange={checked => onShowSubstitutionsChange(checked === true)}
-          />
-          <Label htmlFor="show-substitutions" className="cursor-pointer">
-            Show substitutions
-          </Label>
-        </div>
-      )}
+      {checkboxRow}
       <div className="rounded-md border overflow-hidden bg-white">
         <ul>
           {timed.map(event => (

@@ -4,17 +4,17 @@ milestone: v5.3
 milestone_name: Stats Podium, Timeline Filter & Card Cleanup
 current_phase: 104
 current_phase_name: Match Timeline & Roster Dialog Fixes
-status: planning
-stopped_at: Phase 104 planned (2 plans, 2 waves; checker passed) — next /gsd-execute-phase 104
-last_updated: "2026-09-23T18:01:30.634Z"
+status: executing
+stopped_at: Completed 104-01-PLAN.md (MATCH-12 Show substitutions toggle) — next Plan 02 (ROST-12)
+last_updated: "2026-09-23T19:45:24.224Z"
 last_activity: 2026-09-23
-last_activity_desc: Phase 104 planned — 104-01 (MATCH-12) and 104-02 (ROST-12, browser checkpoint)
-state_head: e315ce8e6263920a7baf4f8c63f80b525a47792f
+last_activity_desc: Phase 104 execution started
+state_head: 8083d83e6ddd6e4afacd2dea205973279c3723d9
 progress:
   total_phases: 3
   completed_phases: 2
   total_plans: 4
-  completed_plans: 2
+  completed_plans: 3
   percent: 67
 ---
 
@@ -25,16 +25,16 @@ progress:
 See: .planning/PROJECT.md (updated 2026-09-22 at the v5.3 milestone start)
 
 **Core value:** A manager can run their entire team — roster to results — in one place, with stats flowing in automatically from SubTime CSV exports and available to players without extra work.
-**Current focus:** Phase 103 — Trading Card Filter Consolidation
+**Current focus:** Phase 104 — Match Timeline & Roster Dialog Fixes
 
 ---
 
 ## Current Position
 
-Phase: 104 — Match Timeline & Roster Dialog Fixes — READY TO EXECUTE
-Plan: 0 of 2 complete
-Status: Ready to execute (/gsd-execute-phase 104) — 104-02 Task 2 is a browser checkpoint for the main session
-Last activity: 2026-09-23 — Phase 104 planned
+Phase: 104 (Match Timeline & Roster Dialog Fixes) — EXECUTING
+Plan: 2 of 2
+Status: Ready to execute
+Last activity: 2026-09-23 — Phase 104 execution started
 
 ## Milestone History — v5.1 (closed 2026-09-19)
 
@@ -235,9 +235,9 @@ promoted from PROJECT.md, and one Phase 80 residual. Same posture as v4.1 and v4
 
 ## Session Continuity
 
-Last session: 2026-09-23T17:36:10.926Z
-Stopped at: Phase 104 context gathered; UI-SPEC skipped (D-14) — next /gsd-plan-phase 104
-Resume file: .planning/phases/104-match-timeline-roster-dialog-fixes/104-CONTEXT.md
+Last session: 2026-09-23T19:45:24.197Z
+Stopped at: Completed 104-01-PLAN.md (MATCH-12 Show substitutions toggle) — next Plan 02 (ROST-12)
+Resume file: None
 
 ## Operator Next Steps
 
@@ -341,6 +341,7 @@ Resume file: .planning/phases/104-match-timeline-roster-dialog-fixes/104-CONTEXT
 | Phase 101 P04 | ~35min | 3 tasks | 2 files |
 | Phase 102 P01 | ~50min | 2 tasks | 2 files |
 | Phase 103 P01 | ~25min | 3 tasks | 9 files |
+| Phase 104 P01 | 45min | 3 tasks | 4 files |
 
 ## Decisions
 
@@ -461,6 +462,7 @@ Resume file: .planning/phases/104-match-timeline-roster-dialog-fixes/104-CONTEXT
 - [Phase 101]: Phase 83/TOOL-02 judged RESIDUAL, not GAP: a one-time process/decision-discipline property over a closed, archived phase has no forward accident path and no automated check beyond a checker-for-the-checker; recorded with full reasoning in 101-VALIDATION-LEDGER.md's Deep-Pass Outcome section instead of a synthetic test. — CLAUDE.md calibration rules 1 and 5: guard accidents/regressions not sabotage, and don't build a checker for the checker.
 - [Phase 103]: One useStatsFilterDefaults hook (resetKey-keyed one-shot refs, render-phase reset) replaces the three duplicated stats-filter seeding blocks in CardsPage/StatsPage/PlayerTradingCard (D-01/D-05/D-07)
 - [Phase 103]: WR-02/CARD-24 test harness deferred player 1's tournament data behind a promise (separate commit from mount) rather than pre-seeding synchronously, since synchronous pre-seed masked the defect — the pre-fix WR-01 reset effect also fires on mount and immediately re-clears the guard
+- [Phase 104]: Phase 104 Plan 01: checkbox/filter live in MatchEventTimeline (owns the events query); showSubstitutions state lives in MatchEventsSection (D-06); D-08 copy uses a literal apostrophe to match the plan's exact grep
 
 ## Deferred Items — Acknowledged at Milestone Close
 

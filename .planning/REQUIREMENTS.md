@@ -13,7 +13,7 @@
 
 ### Match Events
 
-- [ ] **MATCH-12**: A viewer of the match events timeline can toggle substitution events (including OUT-only substitutions) off and back on. Substitutions are shown by default, the toggle state is per page view only (not persisted), and goals and cards are never affected.
+- [x] **MATCH-12**: A viewer of the match events timeline can toggle substitution events (including OUT-only substitutions) off and back on. Substitutions are shown by default, the toggle state is per page view only (not persisted), and goals and cards are never affected.
 
 ### Trading Card / Cards
 
@@ -44,7 +44,7 @@ None deferred from this milestone's scoping.
 |-------------|-------|--------|
 | STAT-18 | Phase 102 | Complete |
 | STAT-19 | Phase 102 | Complete |
-| MATCH-12 | Phase 104 | Pending |
+| MATCH-12 | Phase 104 | Complete |
 | CARD-23 | Phase 103 | Complete |
 | CARD-24 | Phase 103 | Complete |
 | ROST-12 | Phase 104 | Pending |

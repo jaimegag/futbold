@@ -1,3 +1,4 @@
+import { Fragment } from 'react';
 import { avatarColorClass, initials } from '@/features/roster/PlayerAvatar';
 import { BRAND_ACCENT_TEXT_CLASS } from '@/components/ui/brand-table';
 import type { AggregateStat } from '@/types/stats';
@@ -14,42 +15,46 @@ export const TOP_PERFORMERS_EMPTY_COPY = 'No goals or assists recorded yet.';
 // and drops mb-3 onto the section wrapper instead of the heading itself.
 const SECTION_HEADING_CLASS = 'text-sm font-bold text-muted-foreground uppercase tracking-wide';
 
-interface TopPerformerRow {
-  category: string;
-  players: AggregateStat[];
+export interface PerformerRank {
+  place: number;
+  ordinal: string;
   value: number;
-  unit: string;
+  players: AggregateStat[];
 }
 
+// Co-located pure helper, exported only so the test can import it directly — mirrors
+// PositionBreakdownTable.tsx's phonePitchSizing() co-location pattern. This trips
+// react-refresh/only-export-components (a Vite fast-refresh HMR-granularity lint, not a
+// correctness rule) because a second value export sits alongside the component export.
+/* eslint-disable react-refresh/only-export-components */
+const RANK_ORDINALS = ['1st', '2nd', '3rd'] as const;
+
+export function rankPlayers(data: AggregateStat[], stat: 'goals' | 'assists'): PerformerRank[] {
+  // Filter into a new array first — never sort `data` itself. StatsPage passes the same
+  // array reference to AggregateStatsTable; an in-place sort would reorder that table too.
+  const eligible = data.filter(d => d[stat] > 0);
+  const distinctValues = Array.from(new Set(eligible.map(d => d[stat]))).sort((a, b) => b - a);
+  const topValues = distinctValues.slice(0, RANK_ORDINALS.length);
+
+  return topValues.map((value, index) => ({
+    place: index + 1,
+    ordinal: RANK_ORDINALS[index],
+    value,
+    players: eligible
+      .filter(d => d[stat] === value)
+      .sort((a, b) => a.playerName.localeCompare(b.playerName) || a.playerId - b.playerId),
+  }));
+}
+/* eslint-enable react-refresh/only-export-components */
+
 export function TopPerformersTable({ data }: TopPerformersTableProps) {
-  // D-13: hidden when no stats data
+  // 102 D-08: unchanged empty-data guard — hidden entirely when there is no stats data at all.
   if (data.length === 0) return null;
 
-  const maxGoals = Math.max(...data.map(d => d.goals));
-  const maxAssists = Math.max(...data.map(d => d.assists));
-
-  const topScorers = data.filter(d => d.goals === maxGoals);
-  const topAssisters = data.filter(d => d.assists === maxAssists);
-
-  const rows: TopPerformerRow[] = [];
-
-  if (maxGoals > 0) {
-    rows.push({
-      category: topScorers.length > 1 ? 'Top Scorers' : 'Top Scorer',
-      players: topScorers,
-      value: maxGoals,
-      unit: 'goals',
-    });
-  }
-
-  if (maxAssists > 0) {
-    rows.push({
-      category: topAssisters.length > 1 ? 'Top Assisters' : 'Top Assister',
-      players: topAssisters,
-      value: maxAssists,
-      unit: 'assists',
-    });
-  }
+  const cards = [
+    { title: 'Top Scorers', ranks: rankPlayers(data, 'goals') },
+    { title: 'Top Assisters', ranks: rankPlayers(data, 'assists') },
+  ].filter(card => card.ranks.length > 0);
 
   return (
     <div className="mt-6">
@@ -57,33 +62,48 @@ export function TopPerformersTable({ data }: TopPerformersTableProps) {
         <h2 className={SECTION_HEADING_CLASS}>Top Performers</h2>
       </div>
       <div className="grid grid-cols-[repeat(auto-fit,minmax(240px,1fr))] gap-3">
-        {rows.length === 0 ? (
+        {cards.length === 0 ? (
           <div className="bg-white border rounded-lg p-4 transition-shadow hover:shadow-sm">
             <span className="text-sm text-muted-foreground">{TOP_PERFORMERS_EMPTY_COPY}</span>
           </div>
         ) : (
-          rows.map(row => (
+          cards.map(card => (
             <div
-              key={row.category}
+              key={card.title}
               className="bg-white border rounded-lg p-4 transition-shadow hover:shadow-sm"
             >
               <div className={`text-[11px] font-bold uppercase tracking-[0.06em] mb-2.5 ${BRAND_ACCENT_TEXT_CLASS}`}>
-                {row.category}
+                {card.title}
               </div>
-              <div>
-                <span className="text-[44px] font-bold leading-none tabular-nums">{row.value}</span>
-                <span className="text-xs text-muted-foreground ml-2">{row.unit}</span>
-              </div>
-              <div className="flex flex-col gap-1 mt-2">
-                {row.players.map(player => (
-                  <span key={player.playerId} className="flex items-center gap-2 min-w-0">
-                    <span
-                      className={`shrink-0 inline-flex items-center justify-center size-6 rounded-full text-white text-[10px] font-bold ${avatarColorClass(player.playerId)}`}
-                    >
-                      {initials(player.playerName)}
-                    </span>
-                    <span className="truncate block min-w-0 text-sm">{player.playerName}</span>
-                  </span>
+              <div className="flex flex-col gap-2">
+                {card.ranks.map(rank => (
+                  <div
+                    key={rank.value}
+                    className="grid grid-cols-[2rem_2rem_1fr] items-center gap-x-2 gap-y-1"
+                  >
+                    {rank.players.map((player, playerIndex) => (
+                      <Fragment key={player.playerId}>
+                        {playerIndex === 0 ? (
+                          <span className="text-sm text-muted-foreground">{rank.ordinal}</span>
+                        ) : (
+                          <span aria-hidden="true" />
+                        )}
+                        {playerIndex === 0 ? (
+                          <span className="text-lg font-bold tabular-nums">{rank.value}</span>
+                        ) : (
+                          <span aria-hidden="true" />
+                        )}
+                        <span className="flex items-center gap-2 min-w-0">
+                          <span
+                            className={`shrink-0 inline-flex items-center justify-center size-6 rounded-full text-white text-[10px] font-bold ${avatarColorClass(player.playerId)}`}
+                          >
+                            {initials(player.playerName)}
+                          </span>
+                          <span className="truncate block min-w-0 text-sm">{player.playerName}</span>
+                        </span>
+                      </Fragment>
+                    ))}
+                  </div>
                 ))}
               </div>
             </div>

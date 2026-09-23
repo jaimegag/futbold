@@ -1,6 +1,7 @@
-import { render, screen } from '@testing-library/react';
-import { TopPerformersTable } from './TopPerformersTable';
+import { render, screen, within } from '@testing-library/react';
+import { TopPerformersTable, rankPlayers } from './TopPerformersTable';
 import { avatarColorClass } from '@/features/roster/PlayerAvatar';
+import { BRAND_ACCENT_TEXT_CLASS } from '@/components/ui/brand-table';
 import type { AggregateStat } from '@/types/stats';
 
 function makeStat(overrides: Partial<AggregateStat> & { playerId: number; playerName: string }): AggregateStat {
@@ -15,22 +16,107 @@ function makeStat(overrides: Partial<AggregateStat> & { playerId: number; player
   };
 }
 
+// Locates the card wrapper as the parent of the title node — the category label div is the
+// card wrapper's first direct child (see TopPerformersTable.tsx), so a player who appears in
+// both cards (has both goals and assists) never gets ambiguously matched.
+function cardFor(title: string): HTMLElement {
+  return screen.getByText(title).parentElement as HTMLElement;
+}
+
+// Rank-group grid divs, in DOM order, within a card. classList.contains treats the whole
+// Tailwind arbitrary-value string as one token, so no CSS-selector bracket-escaping is needed.
+function rankGroupsIn(card: HTMLElement): HTMLElement[] {
+  return Array.from(card.querySelectorAll('div')).filter(el =>
+    el.classList.contains('grid-cols-[2rem_2rem_1fr]')
+  ) as HTMLElement[];
+}
+
+describe('rankPlayers', () => {
+  it('ranks by distinct value descending; equal values merge into one rank (8, 5, 5, 3 -> 1st=8, 2nd=5 shared, 3rd=3)', () => {
+    const data: AggregateStat[] = [
+      makeStat({ playerId: 1, playerName: 'Alice', goals: 8 }),
+      makeStat({ playerId: 2, playerName: 'Bob', goals: 5 }),
+      makeStat({ playerId: 3, playerName: 'Carol', goals: 5 }),
+      makeStat({ playerId: 4, playerName: 'Dan', goals: 3 }),
+    ];
+    const ranks = rankPlayers(data, 'goals');
+    expect(ranks).toHaveLength(3);
+    expect(ranks[0]).toMatchObject({ place: 1, ordinal: '1st', value: 8 });
+    expect(ranks[0].players.map(p => p.playerId)).toEqual([1]);
+    expect(ranks[1]).toMatchObject({ place: 2, ordinal: '2nd', value: 5 });
+    expect(ranks[1].players.map(p => p.playerId)).toEqual([2, 3]);
+    expect(ranks[2]).toMatchObject({ place: 3, ordinal: '3rd', value: 3 });
+    expect(ranks[2].players.map(p => p.playerId)).toEqual([4]);
+  });
+
+  it('excludes players on 0 for that stat; an all-zero input and an empty input both return []', () => {
+    const data: AggregateStat[] = [
+      makeStat({ playerId: 1, playerName: 'Alice', goals: 0 }),
+      makeStat({ playerId: 2, playerName: 'Bob', goals: 4 }),
+    ];
+    expect(rankPlayers(data, 'goals').flatMap(r => r.players.map(p => p.playerId))).toEqual([2]);
+    expect(rankPlayers([makeStat({ playerId: 1, playerName: 'Alice', goals: 0 })], 'goals')).toEqual([]);
+    expect(rankPlayers([], 'goals')).toEqual([]);
+  });
+
+  it('returns exactly two ranks when only two distinct non-zero values exist (no placeholder rank)', () => {
+    const data: AggregateStat[] = [
+      makeStat({ playerId: 1, playerName: 'Alice', goals: 6 }),
+      makeStat({ playerId: 2, playerName: 'Bob', goals: 2 }),
+    ];
+    expect(rankPlayers(data, 'goals')).toHaveLength(2);
+  });
+
+  it('caps at the top three distinct values when five distinct values exist (9, 7, 5, 3, 1 -> only 9, 7, 5)', () => {
+    const data: AggregateStat[] = [9, 7, 5, 3, 1].map((goals, i) =>
+      makeStat({ playerId: i + 1, playerName: `P${i}`, goals })
+    );
+    expect(rankPlayers(data, 'goals').map(r => r.value)).toEqual([9, 7, 5]);
+  });
+
+  it('sorts tied players alphabetically (locale-aware, case-insensitive) with ascending playerId as the tiebreak for identical names', () => {
+    const data: AggregateStat[] = [
+      makeStat({ playerId: 3, playerName: 'Zoe', goals: 4 }),
+      makeStat({ playerId: 1, playerName: 'adam', goals: 4 }),
+      makeStat({ playerId: 2, playerName: 'Mia', goals: 4 }),
+      makeStat({ playerId: 5, playerName: 'Sam', goals: 4 }),
+      makeStat({ playerId: 4, playerName: 'Sam', goals: 4 }),
+    ];
+    const ranks = rankPlayers(data, 'goals');
+    expect(ranks[0].players.map(p => p.playerName)).toEqual(['adam', 'Mia', 'Sam', 'Sam', 'Zoe']);
+    const samIds = ranks[0].players.filter(p => p.playerName === 'Sam').map(p => p.playerId);
+    expect(samIds).toEqual([4, 5]);
+  });
+
+  it('leaves the input array order unchanged after the call', () => {
+    const data: AggregateStat[] = [
+      makeStat({ playerId: 3, playerName: 'Zoe', goals: 4 }),
+      makeStat({ playerId: 1, playerName: 'adam', goals: 8 }),
+      makeStat({ playerId: 2, playerName: 'Mia', goals: 2 }),
+    ];
+    const before = data.map(d => d.playerId);
+    rankPlayers(data, 'goals');
+    expect(data.map(d => d.playerId)).toEqual(before);
+  });
+});
+
 describe('TopPerformersTable', () => {
-  // Test 1: Single top scorer and single top assister
-  it('renders singular labels when one player leads goals and one leads assists', () => {
+  // Test 1 (rewritten per D-07): the singular/plural flip is removed — titles are always plural.
+  it('renders the fixed plural titles Top Scorers and Top Assisters even when one player leads each', () => {
     const data: AggregateStat[] = [
       makeStat({ playerId: 1, playerName: 'Alice', goals: 5, assists: 3 }),
       makeStat({ playerId: 2, playerName: 'Bob', goals: 3, assists: 1 }),
     ];
     render(<TopPerformersTable data={data} />);
-    expect(screen.getByText('Top Scorer')).toBeDefined();
-    expect(screen.getByText('Top Assister')).toBeDefined();
-    expect(screen.getAllByText('Alice').length).toBeGreaterThanOrEqual(1);
-    expect(screen.getAllByText('5').length).toBeGreaterThanOrEqual(1);
+    expect(screen.getByText('Top Scorers')).toBeDefined();
+    expect(screen.getByText('Top Assisters')).toBeDefined();
+    expect(screen.queryByText('Top Scorer')).toBeNull();
+    expect(screen.queryByText('Top Assister')).toBeNull();
+    expect(within(cardFor('Top Scorers')).getByText('Alice')).toBeDefined();
+    expect(within(cardFor('Top Scorers')).getByText('5')).toBeDefined();
   });
 
-  // Test 2 (replaces the old comma-join test): three players tied on assists stack as
-  // three separate name rows — never a single comma-joined cell.
+  // Test 2: three players tied on assists stack as three separate name rows — never comma-joined.
   it('stacks three tied assisters as three separate name rows, never comma-joined', () => {
     const data: AggregateStat[] = [
       makeStat({ playerId: 4, playerName: 'GoalLeader', goals: 10, assists: 0 }),
@@ -41,10 +127,10 @@ describe('TopPerformersTable', () => {
     render(<TopPerformersTable data={data} />);
     expect(screen.getByText('Top Assisters')).toBeDefined();
 
-    // Three distinct name nodes, one per tied player.
-    expect(screen.getByText('P1')).toBeDefined();
-    expect(screen.getByText('P2')).toBeDefined();
-    expect(screen.getByText('P3')).toBeDefined();
+    const assisterCard = cardFor('Top Assisters');
+    expect(within(assisterCard).getByText('P1')).toBeDefined();
+    expect(within(assisterCard).getByText('P2')).toBeDefined();
+    expect(within(assisterCard).getByText('P3')).toBeDefined();
 
     // Negative assertion: no single node's text is a comma-joined pair/triple — a regression
     // back to concatenation must go red here, not merely change which query matches.
@@ -53,8 +139,8 @@ describe('TopPerformersTable', () => {
     expect(screen.queryByText(/,/)).toBeNull();
   });
 
-  // Test 3: Top goals value is 0 — scorer card hidden
-  it('hides scorer card when top goals value is 0 but shows assister card if assists > 0', () => {
+  // Test 3 (flipped to plural per D-07)
+  it('hides the scorer card when all goals are 0 but shows the assister card when assists > 0', () => {
     const data: AggregateStat[] = [
       makeStat({ playerId: 1, playerName: 'Alice', goals: 0, assists: 2 }),
       makeStat({ playerId: 2, playerName: 'Bob', goals: 0, assists: 1 }),
@@ -62,59 +148,58 @@ describe('TopPerformersTable', () => {
     render(<TopPerformersTable data={data} />);
     expect(screen.queryByText('Top Scorer')).toBeNull();
     expect(screen.queryByText('Top Scorers')).toBeNull();
-    expect(screen.getByText('Top Assister')).toBeDefined();
-    expect(screen.getByText('Alice')).toBeDefined();
+    expect(screen.getByText('Top Assisters')).toBeDefined();
+    expect(within(cardFor('Top Assisters')).getByText('Alice')).toBeDefined();
   });
 
-  // Test 4: Top assists value is 0 — assister card hidden
-  it('hides assister card when top assists value is 0 but shows scorer card if goals > 0', () => {
+  // Test 4 (flipped to plural per D-07)
+  it('hides the assister card when all assists are 0 but shows the scorer card when goals > 0', () => {
     const data: AggregateStat[] = [
       makeStat({ playerId: 1, playerName: 'Alice', goals: 3, assists: 0 }),
       makeStat({ playerId: 2, playerName: 'Bob', goals: 1, assists: 0 }),
     ];
     render(<TopPerformersTable data={data} />);
-    expect(screen.getByText('Top Scorer')).toBeDefined();
+    expect(screen.getByText('Top Scorers')).toBeDefined();
     expect(screen.queryByText('Top Assister')).toBeNull();
     expect(screen.queryByText('Top Assisters')).toBeNull();
   });
 
-  // Test 5 (replaces the old "both zero returns null" test): both top values are 0 with
-  // non-empty data renders the rendered empty-state card instead of returning null (E4 empty).
+  // Test 5 (unchanged subject, D-08 empty-state card)
   it('renders the empty-state copy when both top goals and top assists are 0, with non-empty data', () => {
     const data: AggregateStat[] = [
       makeStat({ playerId: 1, playerName: 'Alice', goals: 0, assists: 0 }),
     ];
     render(<TopPerformersTable data={data} />);
     expect(screen.getByText('No goals or assists recorded yet.')).toBeDefined();
-    expect(screen.queryByText('Top Scorer')).toBeNull();
+    expect(screen.queryByText('Top Scorers')).toBeNull();
+    expect(screen.queryByText('Top Assisters')).toBeNull();
   });
 
-  // Test 6: Empty data array — component still returns null (pre-existing guard, unchanged)
+  // Test 6 (unchanged): empty data array — component still returns null.
   it('returns null for empty data', () => {
     const { container } = render(<TopPerformersTable data={[]} />);
     expect(container.firstChild).toBeNull();
   });
 
-  // Test 7: Mixed — one player leads goals (no tie), two players tie for assists
-  it('handles mixed scenario: single goal leader and tied assisters stacked as separate rows', () => {
+  // Test 7 (flipped to plural, scoped with within per D-07/D-01 note)
+  it('handles a mixed scenario: a solo goal leader and tied assisters, both card titles plural', () => {
     const data: AggregateStat[] = [
       makeStat({ playerId: 1, playerName: 'Alice', goals: 7, assists: 4 }),
       makeStat({ playerId: 2, playerName: 'Bob', goals: 3, assists: 4 }),
       makeStat({ playerId: 3, playerName: 'Carol', goals: 1, assists: 1 }),
     ];
     render(<TopPerformersTable data={data} />);
-    expect(screen.getByText('Top Scorer')).toBeDefined();
-    expect(screen.getAllByText('Alice').length).toBeGreaterThanOrEqual(1);
+    expect(screen.getByText('Top Scorers')).toBeDefined();
+    expect(within(cardFor('Top Scorers')).getByText('Alice')).toBeDefined();
     expect(screen.getByText('Top Assisters')).toBeDefined();
-    expect(screen.getByText('Bob')).toBeDefined();
+    expect(within(cardFor('Top Assisters')).getByText('Bob')).toBeDefined();
     expect(screen.queryByText('Alice, Bob')).toBeNull();
   });
 
-  // Test 8 (D-12): the truncating name node must be proven NOT the flex row and NOT a button
-  // BEFORE any class-presence assertion — a class-presence-only check passed for the whole
-  // life of the G-82-B bug (CLAUDE.md § "UI Components"), and Phase 87's CR-01 shipped broken
-  // behind an assertion that named its container positively.
-  it('renders the truncating name element as an inner SPAN that is NOT the flex row or a button (D-12)', () => {
+  // Test 8 (D-12/D-13): identity first, class presence only as confirmation — see CLAUDE.md
+  // "UI Components" (G-82-B, Phase 87 CR-01). Extended to also prove the grid row is not the
+  // truncating element.
+  it('renders the truncating name element as an inner SPAN that is NOT the flex row, grid row, or a button', () => {
     const longName = 'UltraUltraUltraUltraUltraUltra12'; // 32 characters
     const data: AggregateStat[] = [
       makeStat({ playerId: 1, playerName: longName, goals: 4, assists: 0 }),
@@ -134,30 +219,116 @@ describe('TopPerformersTable', () => {
     expect(Array.from(flexRow.classList)).toContain('flex');
     expect(Array.from(nameEl.classList)).not.toContain('flex');
 
+    // Nor the grid row that holds marker/value/name columns.
+    const gridRow = flexRow.parentElement!;
+    expect(Array.from(gridRow.classList)).toContain('grid');
+    expect(Array.from(nameEl.classList)).not.toContain('grid');
+
     // Only then, class presence — as confirmation, never as the sole assertion.
     expect(nameEl.classList.contains('truncate')).toBe(true);
   });
 
-  // Test 9 (WR-01): every tied-row avatar must route through the single shared
-  // avatarColorClass() source, never re-derive PALETTE[...] inline. Asserted against the
-  // helper's own return value — never a hardcoded palette class string — so a regression to
-  // an inline re-derivation only goes red if it disagrees with the shared helper, and a
-  // future PALETTE reorder can never make this test pass for the wrong reason.
-  it('renders each tied assister avatar with exactly avatarColorClass(playerId), the shared source (WR-01)', () => {
+  // Test 9 (D-02/WR-01): loop across all three ranks of one card — not just one tied group.
+  it('renders every rank\'s avatar with exactly avatarColorClass(playerId), across all three ranks', () => {
     const data: AggregateStat[] = [
-      makeStat({ playerId: 4, playerName: 'GoalLeader', goals: 10, assists: 0 }),
-      makeStat({ playerId: 1, playerName: 'P1', goals: 2, assists: 3 }),
-      makeStat({ playerId: 2, playerName: 'P2', goals: 2, assists: 3 }),
-      makeStat({ playerId: 3, playerName: 'P3', goals: 1, assists: 3 }),
+      makeStat({ playerId: 1, playerName: 'Alice', goals: 8 }),
+      makeStat({ playerId: 2, playerName: 'Bob', goals: 5 }),
+      makeStat({ playerId: 3, playerName: 'Carol', goals: 5 }),
+      makeStat({ playerId: 4, playerName: 'Dan', goals: 3 }),
     ];
     render(<TopPerformersTable data={data} />);
+    const card = cardFor('Top Scorers');
 
-    for (const [playerId, playerName] of [[1, 'P1'], [2, 'P2'], [3, 'P3']] as const) {
-      const nameEl = screen.getByText(playerName);
+    for (const [playerId, playerName] of [
+      [1, 'Alice'],
+      [2, 'Bob'],
+      [3, 'Carol'],
+      [4, 'Dan'],
+    ] as const) {
+      const nameEl = within(card).getByText(playerName);
       const row = nameEl.parentElement!; // the flex row holding both avatar + name spans
       const avatarEl = row.firstElementChild as HTMLElement;
       expect(avatarEl).not.toBe(nameEl);
       expect(avatarEl.classList.contains(avatarColorClass(playerId))).toBe(true);
     }
+  });
+
+  // STAT-18 core: goals 8, 5, 5, 3 render exactly one each of 1st/2nd/3rd, no 4th, correct
+  // values, and the tied 2nd-place players in alphabetical DOM order.
+  it('STAT-18: renders 1st/2nd/3rd (no 4th) with correct values and alphabetical tie order', () => {
+    const data: AggregateStat[] = [
+      makeStat({ playerId: 1, playerName: 'Alice', goals: 8 }),
+      makeStat({ playerId: 2, playerName: 'Carol', goals: 5 }),
+      makeStat({ playerId: 3, playerName: 'Bob', goals: 5 }),
+      makeStat({ playerId: 4, playerName: 'Dan', goals: 3 }),
+    ];
+    render(<TopPerformersTable data={data} />);
+    const card = cardFor('Top Scorers');
+
+    expect(within(card).getByText('1st')).toBeDefined();
+    expect(within(card).getByText('2nd')).toBeDefined();
+    expect(within(card).getByText('3rd')).toBeDefined();
+    expect(within(card).queryByText('4th')).toBeNull();
+    expect(within(card).getByText('8')).toBeDefined();
+    expect(within(card).getByText('5')).toBeDefined();
+    expect(within(card).getByText('3')).toBeDefined();
+
+    const nameSpans = Array.from(card.querySelectorAll('span.truncate')).map(el => el.textContent);
+    expect(nameSpans).toEqual(['Alice', 'Bob', 'Carol', 'Dan']);
+  });
+
+  // D-03/D-04: ordinal and value render exactly once per tied rank; every later tied row leaves
+  // two empty aria-hidden spacer cells so the name column stays aligned.
+  it('D-03/D-04: ordinal and value render once per tied rank, with empty spacer cells on later rows', () => {
+    const data: AggregateStat[] = [
+      makeStat({ playerId: 1, playerName: 'Bob', goals: 5 }),
+      makeStat({ playerId: 2, playerName: 'Amy', goals: 5 }),
+    ];
+    render(<TopPerformersTable data={data} />);
+    const card = cardFor('Top Scorers');
+
+    expect(within(card).getAllByText('1st')).toHaveLength(1);
+    expect(within(card).getAllByText('5')).toHaveLength(1);
+
+    const [rankGroup] = rankGroupsIn(card);
+    const cells = Array.from(rankGroup.children);
+    expect(cells).toHaveLength(6); // 2 tied players * 3 cells (marker, value, name row)
+    expect(cells[3].getAttribute('aria-hidden')).toBe('true');
+    expect(cells[3].textContent).toBe('');
+    expect(cells[4].getAttribute('aria-hidden')).toBe('true');
+    expect(cells[4].textContent).toBe('');
+  });
+
+  // D-01: all three ranks' markers share one className, and so do all three ranks' values — no
+  // rank is visually dominant. The marker is muted-foreground, never the brand accent color.
+  it('D-01: all rank markers and all rank values share identical classNames; markers are muted, not accent', () => {
+    const data: AggregateStat[] = [
+      makeStat({ playerId: 1, playerName: 'Alice', goals: 8 }),
+      makeStat({ playerId: 2, playerName: 'Bob', goals: 5 }),
+      makeStat({ playerId: 3, playerName: 'Carol', goals: 3 }),
+    ];
+    render(<TopPerformersTable data={data} />);
+    const card = cardFor('Top Scorers');
+
+    const markers = ['1st', '2nd', '3rd'].map(t => within(card).getByText(t));
+    const markerClassNames = markers.map(m => m.className);
+    expect(new Set(markerClassNames).size).toBe(1);
+    expect(markerClassNames[0]).toContain('text-muted-foreground');
+    expect(markerClassNames[0]).not.toContain(BRAND_ACCENT_TEXT_CLASS);
+
+    const values = ['8', '5', '3'].map(v => within(card).getByText(v));
+    const valueClassNames = values.map(v => v.className);
+    expect(new Set(valueClassNames).size).toBe(1);
+  });
+
+  // D-05: no unit word ("goals"/"assists") renders anywhere in a populated card — the title
+  // alone carries it.
+  it('D-05: no unit word renders in a populated card', () => {
+    const data: AggregateStat[] = [
+      makeStat({ playerId: 1, playerName: 'Alice', goals: 5, assists: 3 }),
+    ];
+    render(<TopPerformersTable data={data} />);
+    expect(screen.queryByText('goals')).toBeNull();
+    expect(screen.queryByText('assists')).toBeNull();
   });
 });

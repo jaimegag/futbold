@@ -6,7 +6,19 @@ import { MatchEventsSection } from './MatchEventsSection';
 // --- drives onDirtyChange so tests can put the grid into a dirty state without ---
 // --- reproducing its internals.                                                ---
 vi.mock('./MatchEventTimeline', () => ({
-  MatchEventTimeline: () => <div data-testid="timeline-stub" />,
+  MatchEventTimeline: ({
+    showSubstitutions,
+    onShowSubstitutionsChange,
+  }: {
+    showSubstitutions: boolean;
+    onShowSubstitutionsChange: (show: boolean) => void;
+  }) => (
+    <div data-testid="timeline-stub" data-show-substitutions={String(showSubstitutions)}>
+      <button type="button" onClick={() => onShowSubstitutionsChange(!showSubstitutions)}>
+        toggle subs
+      </button>
+    </div>
+  ),
 }));
 
 vi.mock('./MatchEventTable', () => ({
@@ -20,7 +32,7 @@ vi.mock('./MatchEventTable', () => ({
 }));
 
 function renderSection(canWrite: boolean) {
-  render(
+  return render(
     <MatchEventsSection
       matchId={1}
       squadPlayers={[]}
@@ -120,5 +132,63 @@ describe('MatchEventsSection dirty-grid discard-or-stay guard (D-07)', () => {
     expect(screen.queryByTestId('timeline-stub')).toBeTruthy();
     expect(screen.queryByTestId('grid-stub')).toBeNull();
     expect(screen.getByRole('button', { name: /edit events/i })).toBeTruthy();
+  });
+});
+
+describe('MatchEventsSection substitution toggle state (MATCH-12)', () => {
+  it('defaults to shown for both a viewer and a manager on first render (D-05, SC-2)', () => {
+    const viewer = renderSection(false);
+    expect(
+      screen.getByTestId('timeline-stub').getAttribute('data-show-substitutions')
+    ).toBe('true');
+    viewer.unmount();
+
+    renderSection(true);
+    expect(
+      screen.getByTestId('timeline-stub').getAttribute('data-show-substitutions')
+    ).toBe('true');
+  });
+
+  it('the hidden state survives an Edit events -> Back to timeline round trip (D-03, D-06)', () => {
+    renderSection(true);
+
+    fireEvent.click(screen.getByText('toggle subs'));
+    expect(
+      screen.getByTestId('timeline-stub').getAttribute('data-show-substitutions')
+    ).toBe('false');
+
+    // D-03: the control lives inside the timeline, so it never renders beside the grid.
+    fireEvent.click(screen.getByRole('button', { name: /edit events/i }));
+    expect(screen.queryByTestId('timeline-stub')).toBeNull();
+    expect(screen.queryByText('toggle subs')).toBeNull();
+
+    // Clean grid: "Back to timeline" never confirms.
+    fireEvent.click(screen.getByRole('button', { name: /back to timeline/i }));
+    expect(
+      screen.getByTestId('timeline-stub').getAttribute('data-show-substitutions')
+    ).toBe('false');
+  });
+
+  it('resets to shown on a fresh mount — nothing is persisted (D-06, SC-2)', () => {
+    const first = renderSection(true);
+    fireEvent.click(screen.getByText('toggle subs'));
+    expect(
+      screen.getByTestId('timeline-stub').getAttribute('data-show-substitutions')
+    ).toBe('false');
+    first.unmount();
+
+    renderSection(true);
+    expect(
+      screen.getByTestId('timeline-stub').getAttribute('data-show-substitutions')
+    ).toBe('true');
+  });
+
+  it('the toggle is not gated on canWrite — a viewer can hide substitutions too (D-05)', () => {
+    renderSection(false);
+
+    fireEvent.click(screen.getByText('toggle subs'));
+    expect(
+      screen.getByTestId('timeline-stub').getAttribute('data-show-substitutions')
+    ).toBe('false');
   });
 });

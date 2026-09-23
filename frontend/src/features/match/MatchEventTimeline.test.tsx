@@ -1,4 +1,4 @@
-import { render, screen, fireEvent } from '@testing-library/react';
+import { render, screen, fireEvent, act } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { vi } from 'vitest';
 import {
@@ -8,6 +8,7 @@ import {
 } from './MatchEventTimeline';
 import { MatchEventsSection } from './MatchEventsSection';
 import { BRAND_TABLE_HEADER_CLASS } from '@/components/ui/brand-table';
+import { queryKeys } from '@/lib/queryKeys';
 import type { MatchEvent } from '@/types/match';
 
 // --- API mock ----------------------------------------------------------------
@@ -490,6 +491,108 @@ describe('Show substitutions toggle (MATCH-12)', () => {
     fireEvent.click(checkbox);
     items = screen.getAllByRole('listitem');
     expect(items.map(li => li.textContent)).toEqual(originalItems);
+  });
+
+  it('hiding substitutions never filters the events cache the edit grid saves from (display-only, the must_haves prohibition)', async () => {
+    const events: MatchEvent[] = [
+      makeEvent({
+        id: 1,
+        eventType: 'GOAL',
+        minute: 12,
+        playerId: 1,
+        playerName: 'Marisol Andrade',
+      }),
+      makeEvent({
+        id: 2,
+        eventType: 'SUBSTITUTION',
+        minute: 41,
+        playerName: 'Tobias Kessler',
+        playerOutName: 'Emil Radcliffe',
+      }),
+      makeEvent({
+        id: 3,
+        eventType: 'SUBSTITUTION',
+        minute: 53,
+        playerOutName: 'Archie Fabrikant',
+      }),
+      makeEvent({
+        id: 4,
+        eventType: 'YELLOW_CARD',
+        minute: 60,
+        playerName: 'Andres Vela',
+      }),
+    ];
+
+    const { client } = renderSectionWithEvents(events, false);
+    const checkbox = await screen.findByRole('checkbox', { name: 'Show substitutions' });
+    fireEvent.click(checkbox);
+    await screen.findByRole('checkbox', { name: 'Show substitutions (2)' });
+
+    // MatchEventTable seeds the edit grid's rows from this same key and saves the whole
+    // match's rows on "Save events" — a filtered cache would delete hidden substitutions
+    // on the next save. The cache must still hold all four events, subs included.
+    const cached = client.getQueryData(queryKeys.matches.events(1)) as MatchEvent[];
+    expect(cached).toHaveLength(4);
+    expect(cached.filter(e => e.eventType === 'SUBSTITUTION')).toHaveLength(2);
+  });
+
+  it('a refetch while hidden keeps the new substitution hidden and updates the count (concurrency edge, MATCH-12)', async () => {
+    const events: MatchEvent[] = [
+      makeEvent({
+        id: 1,
+        eventType: 'GOAL',
+        minute: 12,
+        playerId: 1,
+        playerName: 'Marisol Andrade',
+      }),
+      makeEvent({
+        id: 2,
+        eventType: 'SUBSTITUTION',
+        minute: 41,
+        playerName: 'Tobias Kessler',
+        playerOutName: 'Emil Radcliffe',
+      }),
+      makeEvent({
+        id: 3,
+        eventType: 'SUBSTITUTION',
+        minute: 53,
+        playerOutName: 'Archie Fabrikant',
+      }),
+      makeEvent({
+        id: 4,
+        eventType: 'YELLOW_CARD',
+        minute: 60,
+        playerName: 'Andres Vela',
+      }),
+    ];
+
+    const { client } = renderSectionWithEvents(events, false);
+    const checkbox = await screen.findByRole('checkbox', { name: 'Show substitutions' });
+    fireEvent.click(checkbox);
+    await screen.findByRole('checkbox', { name: 'Show substitutions (2)' });
+
+    act(() => {
+      client.setQueryData(queryKeys.matches.events(1), [
+        ...events,
+        makeEvent({
+          id: 5,
+          eventType: 'SUBSTITUTION',
+          minute: 70,
+          playerName: 'Jae Kim',
+          playerOutName: 'Marco Ruiz',
+        }),
+      ]);
+    });
+
+    expect(screen.queryAllByRole('listitem').some(li => li.textContent?.includes('Jae Kim'))).toBe(
+      false
+    );
+    const updatedCheckbox = await screen.findByRole('checkbox', {
+      name: 'Show substitutions (3)',
+    });
+    expect(updatedCheckbox.getAttribute('aria-checked')).toBe('false');
+    expect(screen.getByText('Marisol Andrade')).toBeTruthy();
+    expect(screen.getByText('Andres Vela')).toBeTruthy();
   });
 });
 

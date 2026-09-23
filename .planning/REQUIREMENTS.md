@@ -22,7 +22,7 @@
 
 ### Roster
 
-- [ ] **ROST-12**: The PlayerForm dialog's observed still-mounted-after-close state (after a successful create and after Cancel) is diagnosed, then either fixed so no `[role="dialog"]` remains after close, or closed with evidence that it is documented, harmless Radix behaviour.
+- [x] **ROST-12**: The PlayerForm dialog's observed still-mounted-after-close state (after a successful create and after Cancel) is diagnosed, then either fixed so no `[role="dialog"]` remains after close, or closed with evidence that it is documented, harmless Radix behaviour.
 
 ## Future Requirements
 
@@ -47,7 +47,7 @@ None deferred from this milestone's scoping.
 | MATCH-12 | Phase 104 | Complete |
 | CARD-23 | Phase 103 | Complete |
 | CARD-24 | Phase 103 | Complete |
-| ROST-12 | Phase 104 | Pending |
+| ROST-12 | Phase 104 | Complete |
 
 **Coverage:**
 

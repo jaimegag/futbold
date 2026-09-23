@@ -4,17 +4,17 @@ milestone: v5.3
 milestone_name: Stats Podium, Timeline Filter & Card Cleanup
 current_phase: 104
 current_phase_name: Match Timeline & Roster Dialog Fixes
-status: executing
-stopped_at: Completed 104-01-PLAN.md (MATCH-12 Show substitutions toggle) — next Plan 02 (ROST-12)
-last_updated: "2026-09-23T19:45:24.224Z"
+status: verifying
+stopped_at: Completed 104-02-PLAN.md (ROST-12 dialog diagnosis, D-12) — Phase 104 both plans done, ready for verification
+last_updated: "2026-09-23T20:15:15.372Z"
 last_activity: 2026-09-23
 last_activity_desc: Phase 104 execution started
-state_head: 8083d83e6ddd6e4afacd2dea205973279c3723d9
+state_head: 76778209ceabba2befc8fe532be4fa9371ccc6db
 progress:
   total_phases: 3
   completed_phases: 2
   total_plans: 4
-  completed_plans: 3
+  completed_plans: 4
   percent: 67
 ---
 
@@ -33,7 +33,7 @@ See: .planning/PROJECT.md (updated 2026-09-22 at the v5.3 milestone start)
 
 Phase: 104 (Match Timeline & Roster Dialog Fixes) — EXECUTING
 Plan: 2 of 2
-Status: Ready to execute
+Status: Phase complete — ready for verification
 Last activity: 2026-09-23 — Phase 104 execution started
 
 ## Milestone History — v5.1 (closed 2026-09-19)
@@ -235,8 +235,8 @@ promoted from PROJECT.md, and one Phase 80 residual. Same posture as v4.1 and v4
 
 ## Session Continuity
 
-Last session: 2026-09-23T19:45:24.197Z
-Stopped at: Completed 104-01-PLAN.md (MATCH-12 Show substitutions toggle) — next Plan 02 (ROST-12)
+Last session: 2026-09-23T20:15:15.344Z
+Stopped at: Completed 104-02-PLAN.md (ROST-12 dialog diagnosis, D-12) — Phase 104 both plans done, ready for verification
 Resume file: None
 
 ## Operator Next Steps
@@ -342,6 +342,7 @@ Resume file: None
 | Phase 102 P01 | ~50min | 2 tasks | 2 files |
 | Phase 103 P01 | ~25min | 3 tasks | 9 files |
 | Phase 104 P01 | 45min | 3 tasks | 4 files |
+| Phase 104 P104-02 | ~25min+checkpoint+~20min | 3 tasks | 1 files |
 
 ## Decisions
 
@@ -463,6 +464,7 @@ Resume file: None
 - [Phase 103]: One useStatsFilterDefaults hook (resetKey-keyed one-shot refs, render-phase reset) replaces the three duplicated stats-filter seeding blocks in CardsPage/StatsPage/PlayerTradingCard (D-01/D-05/D-07)
 - [Phase 103]: WR-02/CARD-24 test harness deferred player 1's tournament data behind a promise (separate commit from mount) rather than pre-seeding synchronously, since synchronous pre-seed masked the defect — the pre-fix WR-01 reset effect also fires on mount and immediately re-clears the guard
 - [Phase 104]: Phase 104 Plan 01: checkbox/filter live in MatchEventTimeline (owns the events query); showSubstitutions state lives in MatchEventsSection (D-06); D-08 copy uses a literal apostrophe to match the plan's exact grep
+- [Phase 104]: [Phase 104]: 104-02: D-12 applied for ROST-12 — all six D-11 real-browser data-state readings show closed once same-tick pre-React-commit A0 artifacts are excluded (React 18 batching, not a defect); todo closed with evidence in completed/, no frontend source changed
 
 ## Deferred Items — Acknowledged at Milestone Close
 

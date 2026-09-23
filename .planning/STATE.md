@@ -2,20 +2,20 @@
 gsd_state_version: "1.0"
 milestone: v5.3
 milestone_name: Stats Podium, Timeline Filter & Card Cleanup
-current_phase: 103
-current_phase_name: Trading Card Filter Consolidation
-status: verifying
-stopped_at: Completed 103-01-PLAN.md — 3 tasks, frontend gate green, ready for /gsd-verify-work 103
-last_updated: "2026-09-23T03:56:53.582Z"
-last_activity: 2026-09-22
-last_activity_desc: Phase 103 execution started
-state_head: 704f41ddd042d4410784229bf0f4286952582837
+current_phase: 104
+current_phase_name: Match Timeline & Roster Dialog Fixes
+status: planning
+stopped_at: "Phase 103 complete; Phase 104 not yet discussed (no 104-CONTEXT.md, no 104-UI-SPEC.md)"
+last_updated: "2026-09-23T16:08:49.823Z"
+last_activity: 2026-09-23
+last_activity_desc: Phase 103 complete, transitioned to Phase 104
+state_head: dad01074c5d78ba288df4f920808a73d447991b0
 progress:
   total_phases: 3
-  completed_phases: 1
+  completed_phases: 2
   total_plans: 2
   completed_plans: 2
-  percent: 33
+  percent: 67
 ---
 
 # Project State: Futbold
@@ -31,10 +31,10 @@ See: .planning/PROJECT.md (updated 2026-09-22 at the v5.3 milestone start)
 
 ## Current Position
 
-Phase: 103 (Trading Card Filter Consolidation) — EXECUTING
-Plan: 1 of 1
-Status: Phase complete — ready for verification
-Last activity: 2026-09-22 — Phase 103 execution started
+Phase: 104 — Match Timeline & Roster Dialog Fixes
+Plan: Not started
+Status: Ready to discuss (/gsd-discuss-phase 104; UI hint: yes, so /gsd-ui-phase 104 before planning)
+Last activity: 2026-09-23 — Phase 103 complete, transitioned to Phase 104
 
 ## Milestone History — v5.1 (closed 2026-09-19)
 
@@ -236,7 +236,7 @@ promoted from PROJECT.md, and one Phase 80 residual. Same posture as v4.1 and v4
 ## Session Continuity
 
 Last session: 2026-09-23T03:56:44.819Z
-Stopped at: Completed 103-01-PLAN.md — 3 tasks, frontend gate green, ready for /gsd-verify-work 103
+Stopped at: Phase 103 complete; Phase 104 not yet discussed (no 104-CONTEXT.md, no 104-UI-SPEC.md)
 Resume file: None
 
 ## Operator Next Steps

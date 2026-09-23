@@ -57,7 +57,7 @@ Flyway migration is **V16** (still free; no schema change expected this mileston
 filter debt together with its known defects.
 
 - [x] **Phase 102: Stats Podium** - Top Scorer/Top Assister cards rank up to three places by distinct value, tie-collapse past 3, no overflow at 360px (completed 2026-09-22)
-- [ ] **Phase 103: Trading Card Filter Consolidation** - CardsPage and PlayerTradingCard share one filter definition (CARD-F1); switching cached players re-seeds the filter correctly (WR-02)
+- [x] **Phase 103: Trading Card Filter Consolidation** - CardsPage and PlayerTradingCard share one filter definition (CARD-F1); switching cached players re-seeds the filter correctly (WR-02) (completed 2026-09-23)
 - [ ] **Phase 104: Match Timeline & Roster Dialog Fixes** - Hide-subs toggle on the match events timeline; PlayerForm dialog-after-close state diagnosed and resolved
 
 <details>
@@ -159,7 +159,7 @@ the filter to the new player's defaults.
   4. Re-seeding on a cached player switch no longer depends on effect declaration order (seeding
      is keyed to the player/token context, D-103-05), proven by a test that fails on the pre-fix
      code and passes after (red-checked per the WR-02 todo)
-**Plans:** 1/1 plans executed
+**Plans:** 1/1 plans complete
 **UI hint**: yes
 
 Plans:
@@ -196,7 +196,7 @@ Plans:
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 102 — Stats Podium | 1/1 | Complete    | 2026-09-22 |
-| 103 — Trading Card Filter Consolidation | 1/1 | In Progress|  |
+| 103 — Trading Card Filter Consolidation | 1/1 | Complete    | 2026-09-23 |
 | 104 — Match Timeline & Roster Dialog Fixes | 0/TBD | Not started | - |
 
 Phases 1–101 (v0.1–v5.2): all complete — see `.planning/milestones/` for per-milestone detail.

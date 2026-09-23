@@ -11,7 +11,7 @@
  * prefix-based/partial invalidation or otherwise change runtime invalidation semantics.
  */
 
-/** Real `Tab` union from PlayerTradingCard.tsx / StatsPage.tsx — there is NO 'overall' value. */
+/** Real `StatsFilterTab` union from lib/statsFilterOptions.ts — there is NO 'overall' value. */
 type Tab = 'all-time' | 'by-season' | 'by-tournament';
 
 export const queryKeys = {

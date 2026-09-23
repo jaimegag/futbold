@@ -3,8 +3,7 @@
  *
  * D-06: season lives on Tournament, not Match — this module builds the client-side join
  * and derives filter options/selections from it. No backend change (D-06), no React import
- * (this is a pure module, deliberately not co-located as page-level exports the way
- * StatsPage.tsx does).
+ * (this is a pure module, deliberately not co-located as page-level exports).
  */
 import type { Match } from '@/types/match';
 import type { Tournament } from '@/types/tournament';
@@ -38,8 +37,8 @@ export function seasonOfMatch(match: Match, seasonById: Map<number, string | nul
  * Derives the season set from the seasons actually represented in `matches` (joined through
  * `seasonById`) — NOT from the raw tournament list — so every offered option selects at
  * least one row. Real seasons sort newest-first via the D-08 rule copied verbatim from
- * StatsPage.tsx:48. — No season is appended LAST and only when at least one match resolves
- * to a null season (D-07).
+ * `sortedSeasons` in `useStatsFilterDefaults` (lib/statsFilterOptions.ts). — No season is
+ * appended LAST and only when at least one match resolves to a null season (D-07).
  */
 export function buildSeasonOptions(
   matches: Match[],

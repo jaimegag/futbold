@@ -126,8 +126,15 @@ of a single leader, readable on narrow screens.
   5. A rank with more than 3 tied players shows the first 3 names plus "+N more", and the card
      renders with no horizontal overflow at a 360px viewport — verified in a real browser (jsdom
      cannot observe layout/overflow)
-**Plans**: TBD
+**Plans:** 1 plan
 **UI hint**: yes
+
+Plans:
+**Wave 1**
+
+- [ ] 102-01-PLAN.md — `rankPlayers` distinct-value ranking (1st/2nd/3rd) on both Top Performers
+  cards, then a per-rank "+N more" / "Show less" button that resets on data change, with a 360px
+  real-browser check (STAT-18, STAT-19)
 
 ### Phase 103: Trading Card Filter Consolidation
 **Goal**: `CardsPage`'s tab bar and `PlayerTradingCard`'s filter `Select` read their options, order,

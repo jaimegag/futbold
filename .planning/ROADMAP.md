@@ -159,13 +159,13 @@ the filter to the new player's defaults.
   4. Re-seeding on a cached player switch no longer depends on effect declaration order (seeding
      is keyed to the player/token context, D-103-05), proven by a test that fails on the pre-fix
      code and passes after (red-checked per the WR-02 todo)
-**Plans:** 1 plan
+**Plans:** 1/1 plans executed
 **UI hint**: yes
 
 Plans:
 **Wave 1**
 
-- [ ] 103-01-PLAN.md — one `useStatsFilterDefaults` hook in `lib/statsFilterOptions.ts` (with the
+- [x] 103-01-PLAN.md — one `useStatsFilterDefaults` hook in `lib/statsFilterOptions.ts` (with the
   relocated `defaultTournamentSelection`) replaces the three seeding copies; the card's one-shots
   are keyed to a `resetKey` so a cached player switch re-seeds (red-checked WR-02 tests); `/stats`
   renders `STATS_FILTER_OPTIONS` and gains the empty-tournament fallback (CARD-23, CARD-24)
@@ -196,7 +196,7 @@ Plans:
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 102 — Stats Podium | 1/1 | Complete    | 2026-09-22 |
-| 103 — Trading Card Filter Consolidation | 0/1 | Not started | - |
+| 103 — Trading Card Filter Consolidation | 1/1 | In Progress|  |
 | 104 — Match Timeline & Roster Dialog Fixes | 0/TBD | Not started | - |
 
 Phases 1–101 (v0.1–v5.2): all complete — see `.planning/milestones/` for per-milestone detail.

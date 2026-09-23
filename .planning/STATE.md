@@ -4,17 +4,17 @@ milestone: v5.3
 milestone_name: Stats Podium, Timeline Filter & Card Cleanup
 current_phase: 103
 current_phase_name: Trading Card Filter Consolidation
-status: planning
-stopped_at: Phase 103 planned (1 plan, checker passed) — next is /gsd-execute-phase 103
-last_updated: "2026-09-23T03:26:53.331Z"
+status: verifying
+stopped_at: Completed 103-01-PLAN.md — 3 tasks, frontend gate green, ready for /gsd-verify-work 103
+last_updated: "2026-09-23T03:56:53.582Z"
 last_activity: 2026-09-22
-last_activity_desc: Phase 103 planned
-state_head: ad33526fc0e0871b9a88b011642be97fc8b0586a
+last_activity_desc: Phase 103 execution started
+state_head: 704f41ddd042d4410784229bf0f4286952582837
 progress:
   total_phases: 3
   completed_phases: 1
   total_plans: 2
-  completed_plans: 1
+  completed_plans: 2
   percent: 33
 ---
 
@@ -31,10 +31,10 @@ See: .planning/PROJECT.md (updated 2026-09-22 at the v5.3 milestone start)
 
 ## Current Position
 
-Phase: 103 (Trading Card Filter Consolidation) — READY TO EXECUTE
-Plan: 103-01 — not started (1 plan, wave 1)
-Status: Planned — ready to execute (UI-SPEC skipped by D-103-08; research skipped)
-Last activity: 2026-09-22 — Phase 103 planned
+Phase: 103 (Trading Card Filter Consolidation) — EXECUTING
+Plan: 1 of 1
+Status: Phase complete — ready for verification
+Last activity: 2026-09-22 — Phase 103 execution started
 
 ## Milestone History — v5.1 (closed 2026-09-19)
 
@@ -235,9 +235,9 @@ promoted from PROJECT.md, and one Phase 80 residual. Same posture as v4.1 and v4
 
 ## Session Continuity
 
-Last session: 2026-09-23T02:38:32.725Z
-Stopped at: Phase 103 context gathered; UI-SPEC deliberately skipped (D-103-08) — next is /gsd-plan-phase 103
-Resume file: .planning/phases/103-trading-card-filter-consolidation/103-CONTEXT.md
+Last session: 2026-09-23T03:56:44.819Z
+Stopped at: Completed 103-01-PLAN.md — 3 tasks, frontend gate green, ready for /gsd-verify-work 103
+Resume file: None
 
 ## Operator Next Steps
 
@@ -340,6 +340,7 @@ Resume file: .planning/phases/103-trading-card-filter-consolidation/103-CONTEXT.
 | Phase 101 P03 | ~20min | 2 tasks | 2 files |
 | Phase 101 P04 | ~35min | 3 tasks | 2 files |
 | Phase 102 P01 | ~50min | 2 tasks | 2 files |
+| Phase 103 P01 | ~25min | 3 tasks | 9 files |
 
 ## Decisions
 
@@ -458,6 +459,8 @@ Resume file: .planning/phases/103-trading-card-filter-consolidation/103-CONTEXT.
 - [Phase 101]: 101-02: CLAUDE.md's seeds row split into dormant (stays live) and resolved (archive) verdicts; SEED-002 archived to .planning/milestones/seeds/ unversioned
 - [Phase 101]: 101-03: Corrected a genuine REQUIREMENTS Status allowlist overclaim (milestone.cjs accepts Pending/Gaps Found only, phase.cjs also accepts In Progress) rather than restamping it; marked five D-101-14 out-list residuals inline as not-re-checked against 1.14.0 instead of leaving them looking current
 - [Phase 101]: Phase 83/TOOL-02 judged RESIDUAL, not GAP: a one-time process/decision-discipline property over a closed, archived phase has no forward accident path and no automated check beyond a checker-for-the-checker; recorded with full reasoning in 101-VALIDATION-LEDGER.md's Deep-Pass Outcome section instead of a synthetic test. — CLAUDE.md calibration rules 1 and 5: guard accidents/regressions not sabotage, and don't build a checker for the checker.
+- [Phase 103]: One useStatsFilterDefaults hook (resetKey-keyed one-shot refs, render-phase reset) replaces the three duplicated stats-filter seeding blocks in CardsPage/StatsPage/PlayerTradingCard (D-01/D-05/D-07)
+- [Phase 103]: WR-02/CARD-24 test harness deferred player 1's tournament data behind a promise (separate commit from mount) rather than pre-seeding synchronously, since synchronous pre-seed masked the defect — the pre-fix WR-01 reset effect also fires on mount and immediately re-clears the guard
 
 ## Deferred Items — Acknowledged at Milestone Close
 

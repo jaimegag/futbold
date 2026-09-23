@@ -17,8 +17,8 @@
 
 ### Trading Card / Cards
 
-- [ ] **CARD-23**: The `/cards` tab bar and `PlayerTradingCard`'s filter `Select` source their three-way filter options and season seeding from one shared definition, with no user-visible behaviour change (CARD-F1).
-- [ ] **CARD-24**: Switching from one player's card to another whose data is already cached re-seeds the filter dropdowns to the new player's defaults rather than keeping the previous player's (WR-02).
+- [x] **CARD-23**: The `/cards` tab bar and `PlayerTradingCard`'s filter `Select` source their three-way filter options and season seeding from one shared definition, with no user-visible behaviour change (CARD-F1).
+- [x] **CARD-24**: Switching from one player's card to another whose data is already cached re-seeds the filter dropdowns to the new player's defaults rather than keeping the previous player's (WR-02).
 
 ### Roster
 
@@ -45,8 +45,8 @@ None deferred from this milestone's scoping.
 | STAT-18 | Phase 102 | Complete |
 | STAT-19 | Phase 102 | Complete |
 | MATCH-12 | Phase 104 | Pending |
-| CARD-23 | Phase 103 | Pending |
-| CARD-24 | Phase 103 | Pending |
+| CARD-23 | Phase 103 | Complete |
+| CARD-24 | Phase 103 | Complete |
 | ROST-12 | Phase 104 | Pending |
 
 **Coverage:**

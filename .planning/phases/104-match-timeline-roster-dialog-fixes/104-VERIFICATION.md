@@ -1,7 +1,7 @@
 ---
 phase: 104-match-timeline-roster-dialog-fixes
 verified: 2026-09-23T16:30:00Z
-status: human_needed
+status: passed
 score: 16/16 must-haves verified
 covered_files: [".planning/REQUIREMENTS.md", ".planning/phases/104-match-timeline-roster-dialog-fixes/104-01-PLAN.md", ".planning/phases/104-match-timeline-roster-dialog-fixes/104-01-SUMMARY.md", ".planning/phases/104-match-timeline-roster-dialog-fixes/104-02-PLAN.md", ".planning/phases/104-match-timeline-roster-dialog-fixes/104-02-SUMMARY.md", ".planning/phases/104-match-timeline-roster-dialog-fixes/104-CONTEXT.md", ".planning/phases/104-match-timeline-roster-dialog-fixes/104-REVIEW.md", ".planning/todos/completed/2026-09-22-playerform-dialog-remains-mounted-after-close.md", "frontend/src/features/match/MatchEventTimeline.test.tsx", "frontend/src/features/match/MatchEventTimeline.tsx", "frontend/src/features/match/MatchEventsSection.test.tsx", "frontend/src/features/match/MatchEventsSection.tsx", "frontend/src/features/roster/PlayerForm.tsx"]
 covered_digest: "v1:sha256:24c626ef4d38f7239c30d2ed2ff973c858467b063950ebe3f64bc9fb4832cb7d"
@@ -9,6 +9,7 @@ behavior_unverified: 0
 overrides_applied: 0
 behavior_unverified_items: []
 human_verification:
+
   - test: "MATCH-12 real-browser visual contract (deferred from 104-01 Task 3, no UI-SPEC per D-14). On /matches/:id at desktop width (1280px) for a match with a substitution (preferably one OUT-only), confirm the checked 'Show substitutions' checkbox sits on its own row between the 'Match Events' heading row and the timeline card; on the same URL at phone width (390px), confirm the checkbox row fits on one line with no horizontal overflow; on a match with events but zero substitutions at 1280px, confirm no checkbox renders."
     expected: "Checkbox row placed correctly at desktop width, no overflow at 390px, absent entirely for a zero-substitution match."
     why_human: "jsdom has no layout engine, so row placement and phone-width fit can only be observed in a browser. D-14 deliberately skipped the UI-SPEC that would otherwise pin this down structurally, so the real-browser check is the only contract for the visual layout."

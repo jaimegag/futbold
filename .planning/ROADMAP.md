@@ -58,7 +58,7 @@ filter debt together with its known defects.
 
 - [x] **Phase 102: Stats Podium** - Top Scorer/Top Assister cards rank up to three places by distinct value, tie-collapse past 3, no overflow at 360px (completed 2026-09-22)
 - [x] **Phase 103: Trading Card Filter Consolidation** - CardsPage and PlayerTradingCard share one filter definition (CARD-F1); switching cached players re-seeds the filter correctly (WR-02) (completed 2026-09-23)
-- [ ] **Phase 104: Match Timeline & Roster Dialog Fixes** - Hide-subs toggle on the match events timeline; PlayerForm dialog-after-close state diagnosed and resolved
+- [x] **Phase 104: Match Timeline & Roster Dialog Fixes** - Hide-subs toggle on the match events timeline; PlayerForm dialog-after-close state diagnosed and resolved (completed 2026-09-23)
 
 <details>
 <summary>✅ v5.2 Filter Defaults, Roster Ordering & Validation Backfill (Phases 100–101) — SHIPPED 2026-09-22</summary>
@@ -186,7 +186,7 @@ Plans:
   4. The `PlayerForm` dialog's `data-state` attribute is checked after a successful create and
      after Cancel — if it reads `"open"` (a real defect) the dialog is fixed to close properly; if
      it reads `"closed"` (expected Radix behaviour) the todo is closed with that evidence recorded
-**Plans:** 2/2 plans executed
+**Plans:** 2/2 plans complete
 **UI hint**: yes
 
 Plans:
@@ -211,7 +211,7 @@ Plans:
 |-------|----------------|--------|-----------|
 | 102 — Stats Podium | 1/1 | Complete    | 2026-09-22 |
 | 103 — Trading Card Filter Consolidation | 1/1 | Complete    | 2026-09-23 |
-| 104 — Match Timeline & Roster Dialog Fixes | 2/2 | In Progress|  |
+| 104 — Match Timeline & Roster Dialog Fixes | 2/2 | Complete    | 2026-09-23 |
 
 Phases 1–101 (v0.1–v5.2): all complete — see `.planning/milestones/` for per-milestone detail.
 

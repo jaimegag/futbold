@@ -56,7 +56,7 @@ Flyway migration is **V16** (still free; no schema change expected this mileston
 **Milestone goal:** Make the stats and match views more informative, and pay down the trading-card
 filter debt together with its known defects.
 
-- [ ] **Phase 102: Stats Podium** - Top Scorer/Top Assister cards rank up to three places by distinct value, tie-collapse past 3, no overflow at 360px
+- [x] **Phase 102: Stats Podium** - Top Scorer/Top Assister cards rank up to three places by distinct value, tie-collapse past 3, no overflow at 360px (completed 2026-09-22)
 - [ ] **Phase 103: Trading Card Filter Consolidation** - CardsPage and PlayerTradingCard share one filter definition (CARD-F1); switching cached players re-seeds the filter correctly (WR-02)
 - [ ] **Phase 104: Match Timeline & Roster Dialog Fixes** - Hide-subs toggle on the match events timeline; PlayerForm dialog-after-close state diagnosed and resolved
 
@@ -128,7 +128,7 @@ of a single leader, readable on narrow screens.
   5. A rank with more than 3 tied players shows the first 3 names plus "+N more", and the card
      renders with no horizontal overflow at a 360px viewport — verified in a real browser (jsdom
      cannot observe layout/overflow)
-**Plans:** 1/1 plans executed
+**Plans:** 1/1 plans complete
 **UI hint**: yes
 
 Plans:
@@ -186,7 +186,7 @@ the filter to the new player's defaults.
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 102 — Stats Podium | 1/1 | In Progress|  |
+| 102 — Stats Podium | 1/1 | Complete    | 2026-09-22 |
 | 103 — Trading Card Filter Consolidation | 0/TBD | Not started | - |
 | 104 — Match Timeline & Roster Dialog Fixes | 0/TBD | Not started | - |
 

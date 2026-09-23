@@ -11,8 +11,10 @@
  * prefix-based/partial invalidation or otherwise change runtime invalidation semantics.
  */
 
-/** Real `StatsFilterTab` union from lib/statsFilterOptions.ts — there is NO 'overall' value. */
-type Tab = 'all-time' | 'by-season' | 'by-tournament';
+import type { StatsFilterTab } from './statsFilterOptions';
+
+/** Alias for the canonical `StatsFilterTab` union from lib/statsFilterOptions.ts — there is NO 'overall' value. */
+type Tab = StatsFilterTab;
 
 export const queryKeys = {
   players: {

@@ -1,4 +1,4 @@
-import { Fragment } from 'react';
+import { Fragment, useEffect, useState } from 'react';
 import { avatarColorClass, initials } from '@/features/roster/PlayerAvatar';
 import { BRAND_ACCENT_TEXT_CLASS } from '@/components/ui/brand-table';
 import type { AggregateStat } from '@/types/stats';
@@ -28,6 +28,7 @@ export interface PerformerRank {
 // correctness rule) because a second value export sits alongside the component export.
 /* eslint-disable react-refresh/only-export-components */
 const RANK_ORDINALS = ['1st', '2nd', '3rd'] as const;
+const VISIBLE_NAMES_PER_RANK = 3;
 
 export function rankPlayers(data: AggregateStat[], stat: 'goals' | 'assists'): PerformerRank[] {
   // Filter into a new array first — never sort `data` itself. StatsPage passes the same
@@ -48,12 +49,26 @@ export function rankPlayers(data: AggregateStat[], stat: 'goals' | 'assists'): P
 /* eslint-enable react-refresh/only-export-components */
 
 export function TopPerformersTable({ data }: TopPerformersTableProps) {
+  // Both hooks BEFORE the data.length===0 early return — a hook after an early return breaks
+  // the rules of hooks, and `npm run lint` enforces that.
+  const [expandedRanks, setExpandedRanks] = useState<Record<string, boolean>>({});
+  const toggleRank = (rankKey: string) =>
+    setExpandedRanks(prev => ({ ...prev, [rankKey]: !prev[rankKey] }));
+
+  // D-12: expansion resets to collapsed whenever the data prop changes (a tournament or season
+  // filter switch) — held only in this component's state, never persisted. This is the
+  // codebase's standard reset idiom (CLAUDE.md "Form Patterns"); `react-hooks/set-state-in-effect`
+  // is off project-wide for exactly this pattern (see eslint.config.js).
+  useEffect(() => {
+    setExpandedRanks({});
+  }, [data]);
+
   // 102 D-08: unchanged empty-data guard — hidden entirely when there is no stats data at all.
   if (data.length === 0) return null;
 
   const cards = [
-    { title: 'Top Scorers', ranks: rankPlayers(data, 'goals') },
-    { title: 'Top Assisters', ranks: rankPlayers(data, 'assists') },
+    { title: 'Top Scorers', stat: 'goals' as const, ranks: rankPlayers(data, 'goals') },
+    { title: 'Top Assisters', stat: 'assists' as const, ranks: rankPlayers(data, 'assists') },
   ].filter(card => card.ranks.length > 0);
 
   return (
@@ -76,35 +91,54 @@ export function TopPerformersTable({ data }: TopPerformersTableProps) {
                 {card.title}
               </div>
               <div className="flex flex-col gap-2">
-                {card.ranks.map(rank => (
-                  <div
-                    key={rank.value}
-                    className="grid grid-cols-[2rem_2rem_1fr] items-center gap-x-2 gap-y-1"
-                  >
-                    {rank.players.map((player, playerIndex) => (
-                      <Fragment key={player.playerId}>
-                        {playerIndex === 0 ? (
-                          <span className="text-sm text-muted-foreground">{rank.ordinal}</span>
-                        ) : (
-                          <span aria-hidden="true" />
-                        )}
-                        {playerIndex === 0 ? (
-                          <span className="text-lg font-bold tabular-nums">{rank.value}</span>
-                        ) : (
-                          <span aria-hidden="true" />
-                        )}
-                        <span className="flex items-center gap-2 min-w-0">
-                          <span
-                            className={`shrink-0 inline-flex items-center justify-center size-6 rounded-full text-white text-[10px] font-bold ${avatarColorClass(player.playerId)}`}
-                          >
-                            {initials(player.playerName)}
+                {card.ranks.map(rank => {
+                  const rankKey = `${card.stat}:${rank.value}`;
+                  const isExpanded = !!expandedRanks[rankKey];
+                  const hiddenCount = rank.players.length - VISIBLE_NAMES_PER_RANK;
+                  const visiblePlayers = isExpanded
+                    ? rank.players
+                    : rank.players.slice(0, VISIBLE_NAMES_PER_RANK);
+
+                  return (
+                    <div
+                      key={rank.value}
+                      className="grid grid-cols-[2rem_2rem_1fr] items-center gap-x-2 gap-y-1"
+                    >
+                      {visiblePlayers.map((player, playerIndex) => (
+                        <Fragment key={player.playerId}>
+                          {playerIndex === 0 ? (
+                            <span className="text-sm text-muted-foreground">{rank.ordinal}</span>
+                          ) : (
+                            <span aria-hidden="true" />
+                          )}
+                          {playerIndex === 0 ? (
+                            <span className="text-lg font-bold tabular-nums">{rank.value}</span>
+                          ) : (
+                            <span aria-hidden="true" />
+                          )}
+                          <span className="flex items-center gap-2 min-w-0">
+                            <span
+                              className={`shrink-0 inline-flex items-center justify-center size-6 rounded-full text-white text-[10px] font-bold ${avatarColorClass(player.playerId)}`}
+                            >
+                              {initials(player.playerName)}
+                            </span>
+                            <span className="truncate block min-w-0 text-sm">{player.playerName}</span>
                           </span>
-                          <span className="truncate block min-w-0 text-sm">{player.playerName}</span>
-                        </span>
-                      </Fragment>
-                    ))}
-                  </div>
-                ))}
+                        </Fragment>
+                      ))}
+                      {hiddenCount > 0 && (
+                        <button
+                          type="button"
+                          aria-expanded={isExpanded}
+                          onClick={() => toggleRank(rankKey)}
+                          className="col-start-3 justify-self-start text-xs text-muted-foreground hover:text-foreground"
+                        >
+                          {isExpanded ? 'Show less' : `+${hiddenCount} more`}
+                        </button>
+                      )}
+                    </div>
+                  );
+                })}
               </div>
             </div>
           ))

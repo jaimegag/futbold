@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect, useMemo } from 'react';
+import { useState, useRef, useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { toBlob } from 'html-to-image';
 import { Share2, Download } from 'lucide-react';
@@ -8,8 +8,7 @@ import { statsApi } from '@/api/stats';
 import { queryKeys } from '@/lib/queryKeys';
 import { slugify } from '@/lib/slugify';
 import { POSITIONS } from '@/types/player';
-import { STATS_FILTER_OPTIONS } from '@/lib/statsFilterOptions';
-import { defaultTournamentSelection } from '@/features/stats/StatsPage';
+import { STATS_FILTER_OPTIONS, useStatsFilterDefaults, type StatsFilterTab } from '@/lib/statsFilterOptions';
 import { Button } from '@/components/ui/button';
 import {
   Select,
@@ -20,15 +19,13 @@ import {
 } from '@/components/ui/select';
 import { MultiSelectDropdown } from '@/components/ui/multi-select-dropdown';
 
-type Tab = 'all-time' | 'by-season' | 'by-tournament';
-
 interface PlayerTradingCardProps {
   playerId: number;
   player: { id: number; name: string; jerseyNumber: number; photoUrl: string | null };
   /** Present for external (token-based) users — routes stats fetches to the public endpoint */
   token?: string;
   /** When provided, card uses this tab value and hides its own filter Select row */
-  controlledTab?: Tab;
+  controlledTab?: StatsFilterTab;
   /** When provided alongside controlledTab='by-season', card uses these seasons; otherwise the card's own selectedSeasons wins */
   controlledSeasons?: string[];
   /** When provided alongside controlledTab='by-tournament', card uses these tournament ids; otherwise the card's own selectedTournamentIds wins */
@@ -51,10 +48,6 @@ export function PlayerTradingCard({
   controlledTournamentIds,
   showDeactivated,
 }: PlayerTradingCardProps) {
-  const [tab, setTab] = useState<Tab>('by-tournament');
-  const [selectedSeasons, setSelectedSeasons] = useState<string[]>([]);
-  const [selectedTournamentIds, setSelectedTournamentIds] = useState<string[]>([]);
-
   // SHARE-01: card image export (D-01..D-07). cardRef is attached ONLY to the
   // 357x476 shell div below — the filter row and the export button itself are
   // structurally outside it, so the exported PNG is the card alone (Pattern 2).
@@ -144,7 +137,6 @@ export function PlayerTradingCard({
   }
 
   const isControlled = controlledTab !== undefined;
-  const activeTab = isControlled ? controlledTab : tab;
 
   // D-03: token viewers fetch filter options from the public token endpoints;
   // managers use the session-protected endpoints (unchanged).
@@ -162,62 +154,28 @@ export function PlayerTradingCard({
     enabled: !isControlled,
   });
 
-  const sortedSeasons = [...seasons].sort((a, b) => b.localeCompare(a));
-
-  // Seed the default selection exactly once when options first load (self-managed / uncontrolled mode).
-  // After seeding, raw selection state is the source of truth — "Clear" empties it.
-  const seededTournaments = useRef(false);
-  useEffect(() => {
-    if (!isControlled && !seededTournaments.current && tournaments.length > 0) {
-      setSelectedTournamentIds(defaultTournamentSelection(tournaments));
-      seededTournaments.current = true;
-    }
-  }, [isControlled, tournaments]);
-
-  const seededSeasons = useRef(false);
-  useEffect(() => {
-    if (!isControlled && !seededSeasons.current && sortedSeasons.length > 0) {
-      setSelectedSeasons([sortedSeasons[0]]);
-      seededSeasons.current = true;
-    }
-  }, [isControlled, sortedSeasons]);
-
-  // D-100-05: when this player's played-in tournament list resolves successfully to
-  // empty, fall back to the All Time tab (uncontrolled mode only) rather than sitting
-  // inert on an unselectable By Tournament with no options. Gated on isSuccess so this
-  // never fires against a still-empty pre-fetch array. One-shot per player — reset in
-  // the WR-01 effect below so a second player with a non-empty list isn't stranded on
-  // a prior player's All-Time fallback tab.
-  const seededEmptyTournamentFallback = useRef(false);
-  useEffect(() => {
-    if (
-      !isControlled &&
-      !seededEmptyTournamentFallback.current &&
-      tournamentsSuccess &&
-      tournaments.length === 0
-    ) {
-      // CR-01: only override the tab the empty list actually made unusable. The filter
-      // Select is interactive from first paint, well before this query resolves, so a
-      // user can pick By Season during the loading window — reverting them there would
-      // swap the stats slice under them. The one-shot ref is consumed either way: this
-      // is a first-load default, not a standing rule, so a later deliberate switch back
-      // to By Tournament stays put (inert, showing '—') instead of bouncing away.
-      if (tab === 'by-tournament') {
-        setTab('all-time');
-      }
-      seededEmptyTournamentFallback.current = true;
-    }
-  }, [isControlled, tournamentsSuccess, tournaments, tab]);
-
   // WR-01: when the player/token context changes (card re-used without a full page
-  // reload — e.g. the manager cardView toggle between two players), clear the one-time
-  // seed guards so the filter defaults re-seed for the new player. Without this the
-  // refs stay true and the dropdowns silently fail to populate for the second player.
-  useEffect(() => {
-    seededTournaments.current = false;
-    seededSeasons.current = false;
-    seededEmptyTournamentFallback.current = false;
-  }, [token, playerId]);
+  // reload — e.g. the manager cardView toggle between two players), the resetKey
+  // changes so the filter defaults re-seed for the new player (D-05).
+  const filterResetKey = `${token ?? 'manager'}:${playerId}`;
+
+  const {
+    tab,
+    setTab,
+    selectedSeasons,
+    setSelectedSeasons,
+    selectedTournamentIds,
+    setSelectedTournamentIds,
+    sortedSeasons,
+  } = useStatsFilterDefaults({
+    tournaments,
+    seasons,
+    tournamentsSuccess,
+    enabled: !isControlled,
+    resetKey: filterResetKey,
+  });
+
+  const activeTab = isControlled ? controlledTab : tab;
 
   // Controlled: use parent-provided arrays (may be empty — honours "no filter" / selection state)
   // Uncontrolled: use seeded raw selection state (starts at default, supports clear and multi-add)
@@ -294,7 +252,7 @@ export function PlayerTradingCard({
       {/* Stats selector row — hidden when filter is controlled externally (grid mode) */}
       {!isControlled && (
         <div className="flex items-center gap-2 mb-4 max-w-[357px] mx-auto">
-          <Select value={tab} onValueChange={(v) => setTab(v as Tab)}>
+          <Select value={tab} onValueChange={(v) => setTab(v as StatsFilterTab)}>
             <SelectTrigger className="w-40"><SelectValue /></SelectTrigger>
             <SelectContent>
               {STATS_FILTER_OPTIONS.map(o => (

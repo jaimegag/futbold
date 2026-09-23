@@ -9,23 +9,15 @@ import { PlayerMatchBreakdownDialog } from './PlayerMatchBreakdownDialog';
 import { PositionBreakdownTable } from './PositionBreakdownTable';
 import { TopPerformersTable } from './TopPerformersTable';
 import { MultiSelectDropdown } from '@/components/ui/multi-select-dropdown';
-import type { Tournament } from '@/types/tournament';
+import { defaultTournamentSelection } from '@/lib/statsFilterOptions';
 
 type Tab = 'all-time' | 'by-season' | 'by-tournament';
 
-// Seeds the "By Tournament" selection (D-06): the manager-flagged active tournament if one
-// exists, else the first tournament in the list (today's pre-phase fallback), else empty.
-// Pure — no hooks, no side effects — so the seeding rule is unit-testable directly.
-// Intentional named export of a pure helper alongside the page component (92-03 Task 1) —
-// fast-refresh is unaffected in practice since this export never changes independently of
-// the component that uses it.
+// D-02: defaultTournamentSelection moved to lib/statsFilterOptions.ts. Re-exported here
+// (transitional — Task 2 deletes this and repoints CardsPage.tsx / StatsPage.test.tsx
+// directly at the lib module) so both keep resolving it through this path until then.
 // eslint-disable-next-line react-refresh/only-export-components
-export function defaultTournamentSelection(tournaments: Tournament[]): string[] {
-  if (tournaments.length === 0) return [];
-  const active = tournaments.find(t => t.isActive);
-  const chosen = active ?? tournaments[0];
-  return [String(chosen.id)];
-}
+export { defaultTournamentSelection };
 
 export function StatsPage() {
   const [tab, setTab] = useState<Tab>('by-tournament');

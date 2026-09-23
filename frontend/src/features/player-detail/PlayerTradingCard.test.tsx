@@ -1,7 +1,9 @@
 import { render, screen, waitFor, fireEvent, act } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { PlayerTradingCard } from './PlayerTradingCard';
+import { queryKeys } from '@/lib/queryKeys';
 import type { StatsResponse } from '@/api/playerView';
+import type { Tournament } from '@/types/tournament';
 
 // SHARE-01: jsdom cannot rasterize a real <canvas>, so html-to-image must be
 // mocked at the module level (RESEARCH.md Wave 0 Gaps — required, not optional).
@@ -765,5 +767,148 @@ describe('PlayerTradingCard empty-tournaments fallback vs. an explicit tab choic
     // Before the CR-01 fix this read 'All Time' — the user's choice was reverted
     // and the underlying stats query switched slices under them.
     expect(trigger.textContent).toBe('By Season');
+  });
+});
+
+// ---------------------------------------------------------------------------
+// WR-02 / CARD-24: switching the uncontrolled card to a cached player must
+// re-seed that player's filter defaults instead of keeping the previous
+// player's selection. PlayerDetailPage never unmounts the card on a :id
+// change, so this is the only path that reaches it — see the WR-02 todo.
+// ---------------------------------------------------------------------------
+describe('PlayerTradingCard cached player switch (WR-02, CARD-24)', () => {
+  beforeEach(() => {
+    // Any fetch that resolves hands the card a fresh array reference, which
+    // re-fires the pre-fix seed effect after its guard was cleared. The test
+    // would then pass against the unfixed card, which is the same trap that
+    // caught the CR-01 test's first draft (see renderWithDeferredTournaments
+    // above).
+    mockPlayerViewApi.getManagerStats.mockReturnValue(new Promise(() => {}));
+    mockPlayerViewApi.getManagerTournaments.mockReturnValue(new Promise(() => {}));
+    mockStatsApi.getSeasons.mockReturnValue(new Promise(() => {}));
+  });
+
+  const PLAYER_TWO = { id: 2, name: 'Player Two', jerseyNumber: 9, photoUrl: null };
+
+  function makeTournament(overrides: Partial<Tournament> & { id: number; name: string }): Tournament {
+    return {
+      format: 'LEAGUE',
+      season: '2025',
+      startDate: null,
+      endDate: null,
+      gameDuration: 90,
+      squadSize: null,
+      isActive: false,
+      ...overrides,
+    };
+  }
+
+  /**
+   * Renders PlayerTradingCard for player 1 on a shared QueryClient with player 2's
+   * tournaments pre-cached but player 1's held on a deferred promise, resolved only
+   * via the returned `settlePlayer1`. This mirrors a real network fetch: player 1's
+   * data lands in a commit SEPARATE from mount's own effects, which is what leaves
+   * the pre-fix guard ref set TRUE and left untouched (nothing resets it again until
+   * the player actually changes). Pre-seeding both lists synchronously settles
+   * everything inside the single mount commit, where the WR-01 reset effect ALSO
+   * always fires (on every mount) immediately after the seed effects and re-clears
+   * the guard the same commit sets it — masking the defect this test exists to catch.
+   * Returns an async switcher that rerenders the same element in place with
+   * playerId=2 — the exact PlayerDetailPage condition (same route element, the :id
+   * param mutates in place, no remount).
+   */
+  function renderSwitchable(firstList: Tournament[], secondList: Tournament[]) {
+    // staleTime: Infinity models the app's real 60-second staleTime — a player
+    // revisited inside that window is served from cache with no refetch, which
+    // is the exact WR-02 trigger condition.
+    const client = new QueryClient({
+      defaultOptions: { queries: { retry: false, staleTime: Infinity } },
+    });
+    client.setQueryData(queryKeys.stats.seasons(), ['2025', '2024']);
+    client.setQueryData(queryKeys.players.viewTournamentsManager(2), secondList);
+
+    let resolveFirst!: (value: Tournament[]) => void;
+    mockPlayerViewApi.getManagerTournaments.mockImplementation((id: number) =>
+      id === 1
+        ? new Promise<Tournament[]>(resolve => {
+            resolveFirst = resolve;
+          })
+        : Promise.resolve(secondList),
+    );
+
+    const { rerender } = render(
+      <QueryClientProvider client={client}>
+        <PlayerTradingCard playerId={1} player={PLAYER} />
+      </QueryClientProvider>,
+    );
+
+    async function settlePlayer1() {
+      resolveFirst(firstList);
+      // React Query settles across more than one microtask tick — a bare resolve
+      // can return before the effects reading the newly-arrived data have run.
+      // Flushing a macrotask inside act is what makes seeding actually observe it
+      // (same idiom as the CR-01 harness above).
+      await act(async () => {
+        await new Promise(resolve => setTimeout(resolve, 0));
+      });
+    }
+
+    async function switchToPlayer2() {
+      rerender(
+        <QueryClientProvider client={client}>
+          <PlayerTradingCard playerId={2} player={PLAYER_TWO} />
+        </QueryClientProvider>,
+      );
+      await act(async () => {
+        await new Promise(resolve => setTimeout(resolve, 0));
+      });
+    }
+
+    return { settlePlayer1, switchToPlayer2 };
+  }
+
+  it("re-seeds the tournament selection to the new player's default when that player's data is already cached", async () => {
+    const firstList: Tournament[] = [makeTournament({ id: 1, name: 'Spring League' })];
+    const secondList: Tournament[] = [
+      makeTournament({ id: 8, name: 'Autumn Cup' }),
+      makeTournament({ id: 9, name: 'Winter Cup', isActive: true }),
+    ];
+    const { settlePlayer1, switchToPlayer2 } = renderSwitchable(firstList, secondList);
+    await settlePlayer1();
+
+    const triggerBefore = await screen.findByRole('button', { name: /^Tournament\s/ });
+    expect(triggerBefore.textContent).toContain('Spring League');
+
+    await switchToPlayer2();
+
+    const combobox = await screen.findByRole('combobox');
+    expect(combobox.textContent).toBe('By Tournament');
+
+    const triggerAfter = await screen.findByRole('button', { name: /^Tournament\s/ });
+    expect(triggerAfter.textContent).toContain('Winter Cup');
+    expect(triggerAfter.textContent).not.toContain('Spring League');
+  });
+
+  it("returns to By Tournament for a cached player with tournaments after the previous player's empty list forced All Time (D-07)", async () => {
+    const firstList: Tournament[] = [];
+    const secondList: Tournament[] = [
+      makeTournament({ id: 8, name: 'Autumn Cup' }),
+      makeTournament({ id: 9, name: 'Winter Cup', isActive: true }),
+    ];
+    const { settlePlayer1, switchToPlayer2 } = renderSwitchable(firstList, secondList);
+    await settlePlayer1();
+
+    const comboboxBefore = await screen.findByRole('combobox');
+    // Control: proves the fallback actually fires, so the post-switch assertion
+    // below is a real gate and not a vacuous pass.
+    await waitFor(() => expect(comboboxBefore.textContent).toBe('All Time'));
+
+    await switchToPlayer2();
+
+    const comboboxAfter = await screen.findByRole('combobox');
+    expect(comboboxAfter.textContent).toBe('By Tournament');
+
+    const triggerAfter = await screen.findByRole('button', { name: /^Tournament\s/ });
+    expect(triggerAfter.textContent).toContain('Winter Cup');
   });
 });

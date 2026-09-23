@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, fireEvent } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { vi } from 'vitest';
 import {
@@ -6,6 +6,7 @@ import {
   sortEventsForTimeline,
   isOpponentGoal,
 } from './MatchEventTimeline';
+import { MatchEventsSection } from './MatchEventsSection';
 import { BRAND_TABLE_HEADER_CLASS } from '@/components/ui/brand-table';
 import type { MatchEvent } from '@/types/match';
 
@@ -40,14 +41,37 @@ function makeEvent(overrides: Partial<MatchEvent> & { id: number }): MatchEvent 
   };
 }
 
-function renderTimeline(events: MatchEvent[]) {
+function renderTimeline(
+  events: MatchEvent[],
+  props?: { showSubstitutions?: boolean; onShowSubstitutionsChange?: (show: boolean) => void },
+) {
   mockGetEvents.mockResolvedValue(events);
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  const showSubstitutions = props?.showSubstitutions ?? true;
+  const onShowSubstitutionsChange = props?.onShowSubstitutionsChange ?? vi.fn();
   return render(
     <QueryClientProvider client={client}>
-      <MatchEventTimeline matchId={1} />
+      <MatchEventTimeline
+        matchId={1}
+        showSubstitutions={showSubstitutions}
+        onShowSubstitutionsChange={onShowSubstitutionsChange}
+      />
     </QueryClientProvider>,
   );
+}
+
+// Renders the real MatchEventsSection + MatchEventTimeline together over a mocked events
+// API, so the MATCH-12 toggle test proves the wiring end to end, not just the timeline in
+// isolation. Returns the QueryClient so tests can inspect the cache directly (Task 3).
+function renderSectionWithEvents(events: MatchEvent[], canWrite = false) {
+  mockGetEvents.mockResolvedValue(events);
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  render(
+    <QueryClientProvider client={client}>
+      <MatchEventsSection matchId={1} squadPlayers={[]} allPlayers={[]} canWrite={canWrite} />
+    </QueryClientProvider>,
+  );
+  return { client };
 }
 
 describe('MatchEventTimeline', () => {
@@ -136,7 +160,11 @@ describe('MatchEventTimeline', () => {
       const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
       render(
         <QueryClientProvider client={client}>
-          <MatchEventTimeline matchId={1} />
+          <MatchEventTimeline
+            matchId={1}
+            showSubstitutions={true}
+            onShowSubstitutionsChange={vi.fn()}
+          />
         </QueryClientProvider>,
       );
 
@@ -393,5 +421,74 @@ describe('MatchEventTimeline', () => {
       expect(shell).toBeTruthy();
       expect(shell?.className).toContain('bg-white');
     });
+  });
+});
+
+describe('Show substitutions toggle (MATCH-12)', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
+
+  it('a viewer unchecks Show substitutions to hide every substitution, OUT-only included, and re-checks to restore the identical timeline (SC-1, D-05, D-10)', async () => {
+    const events: MatchEvent[] = [
+      makeEvent({
+        id: 1,
+        eventType: 'GOAL',
+        minute: 12,
+        playerId: 1,
+        playerName: 'Marisol Andrade',
+      }),
+      makeEvent({
+        id: 2,
+        eventType: 'SUBSTITUTION',
+        minute: 41,
+        playerName: 'Tobias Kessler',
+        playerOutName: 'Emil Radcliffe',
+      }),
+      makeEvent({
+        id: 3,
+        eventType: 'SUBSTITUTION',
+        minute: 53,
+        playerOutName: 'Archie Fabrikant',
+      }),
+      makeEvent({
+        id: 4,
+        eventType: 'YELLOW_CARD',
+        minute: 60,
+        playerName: 'Andres Vela',
+      }),
+    ];
+
+    renderSectionWithEvents(events, false);
+
+    const checkbox = await screen.findByRole('checkbox', { name: 'Show substitutions' });
+    expect(checkbox.getAttribute('aria-checked')).toBe('true');
+
+    const originalItems = screen.getAllByRole('listitem').map(li => li.textContent);
+    expect(originalItems).toHaveLength(4);
+
+    // Uncheck: every substitution disappears, OUT-only included.
+    fireEvent.click(checkbox);
+    let items = screen.getAllByRole('listitem');
+    expect(items).toHaveLength(2);
+    expect(items.some(li => li.textContent?.includes('Marisol Andrade'))).toBe(true);
+    expect(items.some(li => li.textContent?.includes('Andres Vela'))).toBe(true);
+    items.forEach(li => {
+      expect(li.textContent).not.toContain('Kessler');
+      expect(li.textContent).not.toContain('Radcliffe');
+      expect(li.textContent).not.toContain('Fabrikant');
+    });
+
+    // Re-check: identical to the original timeline, same order.
+    fireEvent.click(checkbox);
+    expect(checkbox.getAttribute('aria-checked')).toBe('true');
+    items = screen.getAllByRole('listitem');
+    expect(items.map(li => li.textContent)).toEqual(originalItems);
+
+    // Idempotency edge (MATCH-12): a second full cycle gives the same result.
+    fireEvent.click(checkbox);
+    fireEvent.click(checkbox);
+    items = screen.getAllByRole('listitem');
+    expect(items.map(li => li.textContent)).toEqual(originalItems);
   });
 });

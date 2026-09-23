@@ -27,6 +27,9 @@ interface MatchEventsSectionProps {
  *
  * `canWrite` is taken as a prop rather than read via `useCanWrite()` internally — the page owns
  * the hook call, exactly like every other child of `MatchDetailPage`.
+ *
+ * - MATCH-12 / D-06: `showSubstitutions` lives here (plain `useState`, default shown), so it
+ *   survives the timeline unmounting while the grid shows, and resets when the page remounts.
  */
 export function MatchEventsSection({
   matchId,
@@ -36,6 +39,7 @@ export function MatchEventsSection({
 }: MatchEventsSectionProps) {
   const [mode, setMode] = useState<'timeline' | 'edit'>('timeline');
   const [gridDirty, setGridDirty] = useState(false);
+  const [showSubstitutions, setShowSubstitutions] = useState(true);
 
   // Defence in depth (MATCH-09): even if `mode` were ever forced to 'edit' by a bug elsewhere,
   // a viewer still can never see the grid — the effective mode always collapses to 'timeline'
@@ -88,7 +92,11 @@ export function MatchEventsSection({
           onDirtyChange={setGridDirty}
         />
       ) : (
-        <MatchEventTimeline matchId={matchId} />
+        <MatchEventTimeline
+          matchId={matchId}
+          showSubstitutions={showSubstitutions}
+          onShowSubstitutionsChange={setShowSubstitutions}
+        />
       )}
     </>
   );

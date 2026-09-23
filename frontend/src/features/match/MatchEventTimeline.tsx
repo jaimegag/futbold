@@ -3,10 +3,15 @@ import { useQuery } from '@tanstack/react-query';
 import { RectangleVertical, ArrowLeftRight, ArrowDown } from 'lucide-react';
 import { matchesApi } from '@/api/matches';
 import { queryKeys } from '@/lib/queryKeys';
+import { Checkbox } from '@/components/ui/checkbox';
+import { Label } from '@/components/ui/label';
 import type { MatchEvent } from '@/types/match';
 
 interface MatchEventTimelineProps {
   matchId: number;
+  /** MATCH-12: whether SUBSTITUTION events (OUT-only included) are shown. Owned by MatchEventsSection. */
+  showSubstitutions: boolean;
+  onShowSubstitutionsChange: (show: boolean) => void;
 }
 
 type EventTypeKey = MatchEvent['eventType'];
@@ -68,13 +73,22 @@ function EventIcon({ eventType, outOnly = false }: { eventType: EventTypeKey; ou
 }
 
 /**
+ * MATCH-12: the single definition of "is a substitution," for the show/hide filter, the
+ * checkbox's presence check (D-04) and its hidden count (D-07). Reads the event type only,
+ * so an OUT-only substitution counts too (D-10) — `isOutOnlySubstitution` below builds on it.
+ */
+function isSubstitution(event: MatchEvent): boolean {
+  return event.eventType === 'SUBSTITUTION';
+}
+
+/**
  * D-97-01/UC-1: a SUBSTITUTION event with no incoming player (neither a resolved player nor
  * a guest name on the "on" side) — the team played a player down with nobody replacing them.
  * Single predicate reused at all three render sites (icon, primary line, sr-label) so they
  * cannot disagree on which events are OUT-only.
  */
 function isOutOnlySubstitution(event: MatchEvent): boolean {
-  return event.eventType === 'SUBSTITUTION' && !event.playerName && !event.guestPlayerName;
+  return isSubstitution(event) && !event.playerName && !event.guestPlayerName;
 }
 
 /**
@@ -251,10 +265,14 @@ function EventRow({ event }: { event: MatchEvent }) {
  * manager and public token viewer alike. Single-column (D-01), earliest-first (D-02), with
  * assists, subs-off, and own/opponent goal detail today's read-only viewer table drops.
  *
- * Not mounted anywhere yet — 76-03 wires this into MatchDetailPage and removes
- * MatchEventTable's read-only branch (D-14).
+ * Mounted once, by MatchEventsSection on /matches/:id. The MATCH-12 substitution hide state
+ * is owned there and passed in via the showSubstitutions/onShowSubstitutionsChange props.
  */
-export function MatchEventTimeline({ matchId }: MatchEventTimelineProps) {
+export function MatchEventTimeline({
+  matchId,
+  showSubstitutions,
+  onShowSubstitutionsChange,
+}: MatchEventTimelineProps) {
   const {
     data: events,
     isPending,
@@ -291,26 +309,47 @@ export function MatchEventTimeline({ matchId }: MatchEventTimelineProps) {
     return <p className="text-sm text-muted-foreground">No events recorded yet.</p>;
   }
 
-  const { timed, untimed } = sortEventsForTimeline(events);
+  // D-04/D-07/D-10: the presence check, the count, and the filter all read isSubstitution —
+  // never a second, independently-derived expression.
+  const substitutionCount = events.filter(isSubstitution).length;
+  const visibleEvents = showSubstitutions ? events : events.filter(e => !isSubstitution(e));
+
+  // Filter BEFORE partitioning (D-09), so the "minute not recorded" divider below follows
+  // the filtered list with no extra logic.
+  const { timed, untimed } = sortEventsForTimeline(visibleEvents);
 
   return (
-    <div className="rounded-md border overflow-hidden bg-white">
-      <ul>
-        {timed.map(event => (
-          <EventRow key={event.id} event={event} />
-        ))}
-        {untimed.length > 0 && (
-          <li
-            className="px-4 py-1.5 text-center text-[11px] font-medium uppercase tracking-wide text-muted-foreground bg-slate-50 border-b border-t"
-            role="separator"
-          >
-            minute not recorded
-          </li>
-        )}
-        {untimed.map(event => (
-          <EventRow key={event.id} event={event} />
-        ))}
-      </ul>
+    <div>
+      {substitutionCount > 0 && (
+        <div className="flex items-center gap-2 mb-3">
+          <Checkbox
+            id="show-substitutions"
+            checked={showSubstitutions}
+            onCheckedChange={checked => onShowSubstitutionsChange(checked === true)}
+          />
+          <Label htmlFor="show-substitutions" className="cursor-pointer">
+            Show substitutions
+          </Label>
+        </div>
+      )}
+      <div className="rounded-md border overflow-hidden bg-white">
+        <ul>
+          {timed.map(event => (
+            <EventRow key={event.id} event={event} />
+          ))}
+          {untimed.length > 0 && (
+            <li
+              className="px-4 py-1.5 text-center text-[11px] font-medium uppercase tracking-wide text-muted-foreground bg-slate-50 border-b border-t"
+              role="separator"
+            >
+              minute not recorded
+            </li>
+          )}
+          {untimed.map(event => (
+            <EventRow key={event.id} event={event} />
+          ))}
+        </ul>
+      </div>
     </div>
   );
 }

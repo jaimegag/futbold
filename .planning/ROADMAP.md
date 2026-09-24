@@ -40,16 +40,23 @@
 - ✅ **v5.1 Positions, Import Fixes & Mobile Polish** — Phases 96–99 (shipped 2026-09-19)
 - ✅ **v5.2 Filter Defaults, Roster Ordering & Validation Backfill** — Phases 100–101 (shipped 2026-09-22)
 - ✅ **v5.3 Stats Podium, Timeline Filter & Card Cleanup** — Phases 102–104 (shipped 2026-09-24)
+- 🚧 **v5.4 v5.3 Residuals & GSD Notes Refresh** — Phases 105–107 (in progress)
 
 ---
 
 ## Phases
 
+**Active milestone: v5.4 v5.3 Residuals & GSD Notes Refresh** — Phases 105–107, 7/7 requirements
+mapped. Next phase is **Phase 105**; next Flyway migration is **V16** (still free — no schema
+change is in scope this milestone). No phase has been discussed yet — the next command is
+`/gsd-discuss-phase 105`, not `/gsd-plan-phase 105`.
+
+- [ ] **Phase 105: Top Performers Podium Cleanup** - Accessible "+N more" controls, drop the unused `place` field, honest test title
+- [ ] **Phase 106: Match Timeline Substitution Accessibility & Refactor** - aria-live hidden-count announcement, browser-verified hidden-only state, unified message logic
+- [ ] **Phase 107: GSD Core Notes Refresh** - Re-check and correct the five stale D-101-14 CLAUDE.md claims
+
 _All phases 1–104 (v0.1–v5.3) are complete and archived — per-milestone detail lives in
 `.planning/milestones/`, e.g. `v5.3-ROADMAP.md` for the phases 102–104 breakdown._
-
-**No active milestone.** The next one starts at **Phase 105**; the next Flyway migration is
-**V16** (v5.3 needed no schema change, so V16 is still free). Start with `/gsd-new-milestone`.
 
 <details>
 <summary>✅ v5.3 Stats Podium, Timeline Filter & Card Cleanup (Phases 102–104) — SHIPPED 2026-09-24</summary>
@@ -115,18 +122,78 @@ Milestone audit (passed, 9/9 requirements): `.planning/milestones/v5.0-MILESTONE
 
 ---
 
+## Phase Details
+
+### Phase 105: Top Performers Podium Cleanup
+
+**Goal**: A screen-reader user can operate and tell apart every podium "+N more" control, and the
+podium's types and tests match what it actually renders.
+**Depends on**: Nothing (first phase of v5.4)
+**Requirements**: STAT-20, STAT-21, TEST-23
+**Success Criteria** (what must be TRUE):
+  1. Each podium "+N more"/"Show less" button carries an `aria-label` naming its card and rank
+     (e.g. "Show 4 more top scorers tied at 5 goals") and reports `aria-expanded` matching its
+     open/closed state.
+  2. `PerformerRank` has no `place` field, `rankPlayers` no longer computes one, and every test that
+     previously read `place` now asserts on rendered output instead — with no visible change.
+  3. The `TopPerformersTable` name-sort test's title describes what the test actually proves and no
+     longer claims "case-insensitive"; the comparator itself is unchanged.
+  4. `cd frontend && npm run lint && npm run test && npm run build` is green.
+**Plans**: TBD
+**UI hint**: yes
+
+### Phase 106: Match Timeline Substitution Accessibility & Refactor
+
+**Goal**: The "Show substitutions" toggle communicates its effect to screen-reader users, the
+hidden-only timeline state is confirmed in a real browser, and the timeline's message logic is
+structurally unified with no behavior change.
+**Depends on**: Nothing (independent of Phase 105 — different component, `MatchEventTimeline`)
+**Requirements**: MATCH-13, MATCH-14, MATCH-15
+**Success Criteria** (what must be TRUE):
+  1. `MatchEventTimeline`'s empty-state and substitutions-hidden messages are produced by one
+     state-to-message map or sub-component instead of separate early returns, and the existing
+     tests stay green without edits to their assertions.
+  2. When "Show substitutions" is unchecked on `/matches/:id`, a visually hidden
+     `aria-live="polite"` region announces "N substitutions hidden"; the region is silent while
+     substitutions are shown.
+  3. On a throwaway match containing only substitution events, the substitutions-off state is
+     confirmed in a real browser at 1280px and 390px — the message reads correctly next to the
+     checkbox row — and the throwaway match/events are removed afterward.
+  4. `cd frontend && npm run lint && npm run test && npm run build` is green.
+**Plans**: TBD
+**UI hint**: yes
+
+### Phase 107: GSD Core Notes Refresh
+
+**Goal**: CLAUDE.md's gsd-core claims accurately reflect the installed 1.14.0 tree, with no stale
+"not re-checked" markers left behind.
+**Depends on**: Nothing (docs-only, independent of Phases 105–106)
+**Requirements**: DOC-18
+**Success Criteria** (what must be TRUE):
+  1. Each of the five CLAUDE.md claims marked "Not re-checked against the installed 1.14.0"
+     (D-101-14) has been re-probed against the installed gsd-core tree, located by content rather
+     than by line number.
+  2. Every claim that still holds is updated to say so plainly; every claim that no longer holds is
+     deleted rather than reworded into something unfalsifiable.
+  3. No "not re-checked against the installed 1.14.0" marker remains anywhere in CLAUDE.md.
+  4. The `2026-09-20-claude-md-gsd-core-notes-pinned-to-1-13-0` todo is moved to
+     `.planning/todos/completed/`.
+**Plans**: TBD
+
+---
+
 ## Progress
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 102 — Stats Podium | 1/1 | Complete    | 2026-09-22 |
-| 103 — Trading Card Filter Consolidation | 1/1 | Complete    | 2026-09-23 |
-| 104 — Match Timeline & Roster Dialog Fixes | 2/2 | Complete    | 2026-09-23 |
+| 105 — Top Performers Podium Cleanup | 0/TBD | Not started | - |
+| 106 — Match Timeline Substitution Accessibility & Refactor | 0/TBD | Not started | - |
+| 107 — GSD Core Notes Refresh | 0/TBD | Not started | - |
 
-Phases 1–101 (v0.1–v5.2): all complete — see `.planning/milestones/` for per-milestone detail.
+Phases 1–104 (v0.1–v5.3): all complete — see `.planning/milestones/` for per-milestone detail.
 
-**No active milestone** — v5.3 shipped 2026-09-24. Next phase is **105**; next Flyway migration is
-**V16** (still free).
+**Active milestone: v5.4 v5.3 Residuals & GSD Notes Refresh** (Phases 105–107). Next Flyway
+migration is **V16** (still free).
 
 ---
 
@@ -184,3 +251,4 @@ _(empty)_
 - v5.2 archived: 2026-09-22
 - v5.3 started: 2026-09-22
 - v5.3 archived: 2026-09-24
+- v5.4 started: 2026-09-24

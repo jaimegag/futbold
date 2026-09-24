@@ -41,7 +41,16 @@ None deferred from this milestone's scoping.
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
+| STAT-20 | Phase 105 | Pending |
+| STAT-21 | Phase 105 | Pending |
+| TEST-23 | Phase 105 | Pending |
+| MATCH-13 | Phase 106 | Pending |
+| MATCH-14 | Phase 106 | Pending |
+| MATCH-15 | Phase 106 | Pending |
+| DOC-18 | Phase 107 | Pending |
+
+**Coverage:** 7/7 v5.4 requirements mapped to a phase. No orphans, no duplicates.
 
 ---
 *Requirements defined: 2026-09-24*
-*Last updated: 2026-09-24 after initial definition*
+*Last updated: 2026-09-24 — roadmap created (Phases 105–107), traceability filled*

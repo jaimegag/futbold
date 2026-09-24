@@ -3,10 +3,10 @@ gsd_state_version: "1.0"
 milestone: v5.4
 milestone_name: v5.3 Residuals & GSD Notes Refresh
 status: planning
-last_updated: "2026-09-24T16:06:27.889Z"
+last_updated: "2026-09-24T17:00:00.000Z"
 last_activity: 2026-09-24
 progress:
-  total_phases: 0
+  total_phases: 3
   completed_phases: 0
   total_plans: 0
   completed_plans: 0
@@ -20,16 +20,16 @@ progress:
 See: .planning/PROJECT.md (updated 2026-09-24 at the v5.4 milestone start)
 
 **Core value:** A manager can run their entire team — roster to results — in one place, with stats flowing in automatically from SubTime CSV exports and available to players without extra work.
-**Current focus:** Milestone v5.4 v5.3 Residuals & GSD Notes Refresh — defining requirements; first phase is 105, Flyway V16 still free
+**Current focus:** Milestone v5.4 v5.3 Residuals & GSD Notes Refresh — ROADMAP.md created (Phases 105–107, 7/7 requirements mapped); no phase discussed yet. Flyway V16 still free.
 
 ---
 
 ## Current Position
 
-Phase: Not started (defining requirements)
+Phase: 105 — Top Performers Podium Cleanup (not started; no `105-CONTEXT.md` yet)
 Plan: —
-Status: Defining requirements
-Last activity: 2026-09-24 — Milestone v5.4 started
+Status: Roadmap created, awaiting approval; next step is `/gsd-discuss-phase 105`, NOT `/gsd-plan-phase 105`
+Last activity: 2026-09-24 — ROADMAP.md and REQUIREMENTS.md traceability written for v5.4 (Phases 105–107)
 
 ## Milestone History — v5.1 (closed 2026-09-19)
 
@@ -94,9 +94,10 @@ promoted from PROJECT.md, and one Phase 80 residual. Same posture as v4.1 and v4
 - **`.planning/todos/pending/` holds two todos**, both `resolves_phase: null` and both tooling-only:
   the gsd-core monitor (`2026-08-03-gsd-core-audit-open-count-cap-and-milestone-name.md`) and, filed
   at v5.2 scoping, the CLAUDE.md version-staleness note
-  (`2026-09-20-claude-md-gsd-core-notes-pinned-to-1-13-0.md`). Neither is in v5.2 scope. Both
-  v4.4-targeted todos — the `scripts/__tests__` line cap and archiving finished artifacts under
-  `milestones/` — were closed by Phases 89 and 91 respectively.
+  (`2026-09-20-claude-md-gsd-core-notes-pinned-to-1-13-0.md`). **The latter is in v5.4 scope as
+  DOC-18 / Phase 107** and will be closed there. Both v4.4-targeted todos — the
+  `scripts/__tests__` line cap and archiving finished artifacts under `milestones/` — were closed
+  by Phases 89 and 91 respectively.
 - **`failsafe-binding.test.sh` is still the one plainly disproportionate suite.** TEST-18 replaced
   the global ceiling with per-suite proportionality rather than shrinking the file. Paydown
   direction is the corpus machinery (mutation appliers, fixture helpers, corpus drivers), never the
@@ -112,9 +113,9 @@ promoted from PROJECT.md, and one Phase 80 residual. Same posture as v4.1 and v4
   ROADMAP's Wave-1 line still describe the superseded pre-CR-01 badge mechanism. Recorded, not
   silently rewritten; the shipped code and test use the opposite polarity.
 - **Nyquist traceability:** phases 79, 81, 82, 83, 84, 85, 87, 92, 94 and 95 have real automated
-  coverage but no `VALIDATION.md` (86 is a deliberate partial). **v5.2 Phase 101 (TEST-22) is the
-  retroactive audit** — measurement-first: fill genuine gaps, record the rest as named residuals,
-  bounded to one gap-closure round.
+  coverage but no `VALIDATION.md` (86 is a deliberate partial). **v5.2 Phase 101 (TEST-22) closed
+  this as the retroactive audit** — measurement-first: fill genuine gaps, record the rest as named
+  residuals, bounded to one gap-closure round.
 - **gsd-core defect 2** (`milestone_name` read-path mis-binding) — **reconfirmed on 1.14.0** during
   v5.2 scoping (2026-09-20): `query progress` returned `milestone_name: null` while STATE.md line 4
   carried the name correctly. That is the **sixth** consecutive version (1.9.1 → 1.14.0), not the
@@ -126,19 +127,26 @@ promoted from PROJECT.md, and one Phase 80 residual. Same posture as v4.1 and v4
 - **CLAUDE.md's GSD section is pinned to gsd-core 1.13.0; the installed toolchain is 1.14.0.** Every
   "re-verified against 1.13.0" claim and every `transition.md:NNN` / `verify-work.md:NNN` line
   citation in that section is one version stale — documentation accuracy, not a known defect.
-  Filed as `.planning/todos/pending/2026-09-20-claude-md-gsd-core-notes-pinned-to-1-13-0.md`, to be
-  worked at the v5.2 close or the next `/gsd-update`, whichever comes first. Includes re-running
-  `83-audit-count-sweep.sh`, which CLAUDE.md mandates at every upgrade and which has not run on
-  1.14.0.
+  **In v5.4 scope as DOC-18 / Phase 107**: five specific claims carry an explicit "not re-checked
+  against the installed 1.14.0" marker (D-101-14) and will each be re-probed, updated or deleted.
+  Includes re-running `83-audit-count-sweep.sh` if that claim's re-check requires it.
 - **`SEED-001`** (dormant) — GCP identity history scrub, fires only if the repo leaves private.
-  Excluded again at v5.2 scoping (2026-09-20); trigger has not fired.
-  **`SEED-002`** (global `/matches` rework) — delivered in v5.0 Phase 94; its seed file still sits
-  in `.planning/seeds/` marked resolved rather than archived. **v5.2 Phase 101 (DOC-17) archives
-  it** and amends CLAUDE.md's classification table to distinguish dormant from resolved seeds.
+  Excluded again at v5.4 scoping (2026-09-24); trigger has not fired.
 
 ## Accumulated Context
 
 ### Carried Forward
+
+- **v5.4 roadmap (this milestone).** Three phases, 7/7 requirements mapped, `granularity: coarse`.
+  Phase 105 (STAT-20, STAT-21, TEST-23) touches `TopPerformersTable`/`rankPlayers`/`PerformerRank`
+  only. Phase 106 (MATCH-13, MATCH-14, MATCH-15) touches `MatchEventTimeline` only — the MATCH-15
+  refactor is sequenced before/with MATCH-13 so the new `aria-live` span lands on the refactored
+  message structure rather than being bolted onto the early-return shape it replaces; MATCH-14's
+  real-browser check comes after both are implemented. Phase 107 (DOC-18) is docs-only and
+  independent of the other two. Phases 105 and 106 both require the CLAUDE.md frontend gate
+  (`npm run lint && npm run test && npm run build`) and phase 106 additionally requires a real
+  browser check (jsdom cannot observe the substitutions-hidden layout). No phase has a
+  `CONTEXT.md` yet — the next step for each is `/gsd-discuss-phase`, not `/gsd-plan-phase`.
 
 - **The deploy gates now gate (v4.3).** `mvn --batch-mode verify` — what both CI workflows run —
   executes all seven `*IT.java` Testcontainers classes and fails the build when one fails, with
@@ -178,9 +186,8 @@ promoted from PROJECT.md, and one Phase 80 residual. Same posture as v4.1 and v4
   `--no-file-parallelism` — the default parallel run is flaky on this box. `npm run build`
   (`tsc -b && vite build`) is the deterministic type-check signal, green at 2,375 modules. The
   CLAUDE.md gate is mandatory for any plan touching `frontend/`:
-  `cd frontend && npm run lint && npm run test && npm run build`. **Phase 100 touches
-  `frontend/` — the gate applies there; Phase 101 applies it only if a gap-closure test touches
-  `frontend/`.**
+  `cd frontend && npm run lint && npm run test && npm run build`. **Both v5.4 Phase 105 and Phase
+  106 touch `frontend/` — the gate applies to each.**
 
 - **Backend runs always-warm** on Cloud Run (`min-instances=1`, Scenario D, v3.5); frontend stays
   scale-to-zero. Both platforms deploy **manually only** (`workflow_dispatch`), and both gate
@@ -191,8 +198,8 @@ promoted from PROJECT.md, and one Phase 80 residual. Same posture as v4.1 and v4
   importers source the single shared guard `scripts/lib/confirm-target.sh` (Phase 77, hardened
   Phase 78, query-string rejection added Phase 86).
 
-- **15 Flyway migrations applied (V1–V15); next is V16.** No schema work in v5.1; **v5.2 has no
-  schema change in scope — V16 stays free.**
+- **15 Flyway migrations applied (V1–V15); next is V16.** No schema work in v5.1 or v5.2; **v5.4
+  has no schema change in scope either — V16 stays free.**
 
 - **Shared frontend components:** `BrandTable` (`components/ui/brand-table.tsx`) and `PageShell`
   (`components/layout/PageShell.tsx`) own the table treatment and page shell; all seven manager
@@ -215,11 +222,8 @@ promoted from PROJECT.md, and one Phase 80 residual. Same posture as v4.1 and v4
   and already serves a tournaments list (Phase 50/v3.0), so there's an established pattern to
   extend.
 
-- **v5.2 CARD-21/CARD-22 touch duplicated code, not a shared component** — the three-way
-  All Time / By Season / By Tournament control exists twice: a hand-rolled tab bar in
-  `CardsPage.tsx` and a `Select` inside `PlayerTradingCard.tsx` (uncontrolled mode only). Both call
-  sites change independently; CARD-22 reaches the token-viewer path. **CARD-F1** (collapsing both
-  onto one shared definition) is deferred to a future milestone — deliberately out of v5.2 scope.
+- **CARD-F1** (two duplicate three-way stats-filter implementations) was closed in v5.3 Phase 103
+  via the single `useStatsFilterDefaults` hook — no longer open debt.
 
 - **v5.2 ROST-11 is a sort-precedence change in TanStack Table's `getSortedRowModel`**
   (`PlayerTable.tsx`), not a styling change — the existing deactivated-row styling
@@ -231,12 +235,15 @@ promoted from PROJECT.md, and one Phase 80 residual. Same posture as v4.1 and v4
 ## Session Continuity
 
 Last session: 2026-09-24
-Stopped at: Milestone v5.3 complete and archived; no active milestone
+Stopped at: ROADMAP.md and REQUIREMENTS.md traceability written for v5.4 (Phases 105–107, 7/7
+requirements mapped). No phase has a `105-CONTEXT.md`/`106-CONTEXT.md`/`107-CONTEXT.md`, so the
+next step for the first phase is `/gsd-discuss-phase 105`, NOT `/gsd-plan-phase 105`.
 Resume file: None
 
 ## Operator Next Steps
 
-- Start the next milestone with /gsd-new-milestone
+- Review and approve the v5.4 roadmap (`.planning/ROADMAP.md`, Phases 105–107)
+- Start Phase 105 with `/gsd-discuss-phase 105`
 
 ### Quick Tasks Completed
 
@@ -474,7 +481,8 @@ the v5.3 milestone audit's info-level tech debt (commit `9ae198f9`). 3 previousl
 are still suppressed and carried forward. The `override_closeout` verdict comes **only** from these
 six acknowledgements. Verification freshness was clean: 102–104 all read `passed` after
 `e31c6672` dropped the milestone-wide `REQUIREMENTS.md` from their `covered_files`. That makes this
-the first close since v4.4 that was not forced to override by staleness.
+the first close since v4.4 that was not forced to override by staleness. **All six of these residuals
+are now in v5.4 scope** (Phases 105–106; see `.planning/REQUIREMENTS.md`).
 
 | Category | Item | Status | Deferred At | Milestone |
 |----------|------|--------|-------------|-----------|
@@ -495,7 +503,7 @@ declined.
 
 | Category | Item | Status | Deferred At | Milestone |
 |----------|------|--------|-------------|-----------|
-| todos | 2026-09-20-claude-md-gsd-core-notes-pinned-to-1-13-0.md | partially discharged by Phase 101-03; remainder is named residual D-101-14 | 2026-09-22 | v5.2 |
+| todos | 2026-09-20-claude-md-gsd-core-notes-pinned-to-1-13-0.md | partially discharged by Phase 101-03; remainder is named residual D-101-14 — **now in v5.4 scope as DOC-18 / Phase 107** | 2026-09-22 | v5.2 |
 | todos | 2026-09-21-tradingcard-guard-reset-effect-order-wr-02.md | warning; dormant — no navigation moves player→player while PlayerDetailPage stays mounted | 2026-09-22 | v5.2 |
 | todos | 2026-09-22-playerform-dialog-remains-mounted-after-close.md | unknown severity; filed at this close so the finding survives 100-03-SUMMARY's archival | 2026-09-22 | v5.2 |
 

@@ -23,7 +23,10 @@ human_verification:
 **Phase Goal:** A viewer of the match events timeline can hide substitution events on demand, and
 the `PlayerForm` dialog's observed still-mounted-after-close state is diagnosed and resolved.
 **Verified:** 2026-09-23
-**Status:** human_needed
+**Status:** passed — both human-verification items closed by `104-UAT.md` (status `complete`,
+3/3 pass, 2026-09-23); see "Human Verification Required" below. This line originally read
+`human_needed`; corrected 2026-09-24 after the v5.3 milestone audit flagged the body/frontmatter
+mismatch.
 **Re-verification:** No — initial verification
 
 ## Goal Achievement
@@ -157,6 +160,11 @@ paths) — not a defect, no action required.
    pre-commit reading from the D-13 trigger is accepted, given it decided a defect-vs-no-defect
    call with no code fix. See "ROST-12 Judgment Call" above for the full reasoning this verifier
    applied.
+
+**Resolved — both items closed by `104-UAT.md` (status `complete`, 3/3 pass, 2026-09-23):**
+item 1 by UAT tests 1 (1280px placement + 390px fit on `/matches/23`) and 2 (no checkbox on a
+zero-substitution match); item 2 by UAT test 3 (D-12 "not a defect" disposition signed off). No
+human-verification item remains open.
 
 ### Gaps Summary
 

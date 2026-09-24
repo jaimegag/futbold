@@ -4,7 +4,9 @@
   "commit_docs": true,
   "model_profile": "balanced",
   "model_overrides": {
-    "gsd-debugger": "inherit"
+    "gsd-debugger": "inherit",
+    "gsd-verifier": "opus",
+    "gsd-code-reviewer": "opus"
   },
   "workflow": {
     "research": false,

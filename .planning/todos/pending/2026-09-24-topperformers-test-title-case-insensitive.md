@@ -2,7 +2,7 @@
 created: 2026-09-24T00:00:00.000Z
 title: TopPerformersTable test title claims "case-insensitive" sort; localeCompare isn't strictly (102 IN-01)
 area: frontend
-resolves_phase: null
+resolves_phase: 105
 do_at: Fold into any change to TopPerformersTable.test.tsx. Wording nit.
 files:
 

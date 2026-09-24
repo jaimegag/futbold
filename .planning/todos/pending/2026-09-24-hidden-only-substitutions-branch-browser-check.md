@@ -2,6 +2,7 @@
 audit_acknowledged:
   milestone: v5.3
   at: 2026-09-24
+resolves_phase: 106
 ---
 
 ## Problem

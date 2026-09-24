@@ -2,7 +2,7 @@
 created: 2026-09-24T00:00:00.000Z
 title: PerformerRank.place is exported but never read by rendered output (102 IN-03)
 area: frontend
-resolves_phase: null
+resolves_phase: 105
 do_at: Fold into any change to TopPerformersTable. Trivial cleanup.
 files:
 

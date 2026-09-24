@@ -5,7 +5,7 @@ title: >-
   is 1.14.0, so every "re-verified against 1.13.0" claim and every workflow line-number citation is
   one version stale
 area: tooling
-resolves_phase: null  # deliberately unmapped — not a v5.2 deliverable; v5.2 scope is fixed at 5 requirements
+resolves_phase: 107
 status: >-
   PARTIALLY CLOSED at Phase 101 Plan 03 (2026-09-21). The mechanically-checkable half (D-101-14's
   in-list) is done and CLAUDE.md is corrected: the `83-audit-count-sweep.sh` regression check

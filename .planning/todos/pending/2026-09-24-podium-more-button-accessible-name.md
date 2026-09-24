@@ -2,7 +2,7 @@
 created: 2026-09-24T00:00:00.000Z
 title: Podium "+N more" button has no accessible name carrying rank/card context (102 IN-02)
 area: frontend
-resolves_phase: null
+resolves_phase: 105
 do_at: Any frontend phase touching TopPerformersTable. Small, self-contained a11y polish.
 files:
 

@@ -2,7 +2,7 @@
 created: 2026-09-24T00:00:00.000Z
 title: MatchEventTimeline has grown to 5 render branches (104 REVIEW info)
 area: frontend
-resolves_phase: null
+resolves_phase: 106
 do_at: Only if MatchEventTimeline gains another state. No action needed until then.
 files:
 

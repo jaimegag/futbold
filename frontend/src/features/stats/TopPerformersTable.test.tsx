@@ -41,11 +41,11 @@ describe('rankPlayers', () => {
     ];
     const ranks = rankPlayers(data, 'goals');
     expect(ranks).toHaveLength(3);
-    expect(ranks[0]).toMatchObject({ place: 1, ordinal: '1st', value: 8 });
+    expect(ranks[0]).toMatchObject({ ordinal: '1st', value: 8 });
     expect(ranks[0].players.map(p => p.playerId)).toEqual([1]);
-    expect(ranks[1]).toMatchObject({ place: 2, ordinal: '2nd', value: 5 });
+    expect(ranks[1]).toMatchObject({ ordinal: '2nd', value: 5 });
     expect(ranks[1].players.map(p => p.playerId)).toEqual([2, 3]);
-    expect(ranks[2]).toMatchObject({ place: 3, ordinal: '3rd', value: 3 });
+    expect(ranks[2]).toMatchObject({ ordinal: '3rd', value: 3 });
     expect(ranks[2].players.map(p => p.playerId)).toEqual([4]);
   });
 
@@ -74,7 +74,7 @@ describe('rankPlayers', () => {
     expect(rankPlayers(data, 'goals').map(r => r.value)).toEqual([9, 7, 5]);
   });
 
-  it('sorts tied players alphabetically (locale-aware, case-insensitive) with ascending playerId as the tiebreak for identical names', () => {
+  it('sorts tied players by name with localeCompare (locale-aware, not code-unit order) and ascending playerId as the tiebreak for identical names', () => {
     const data: AggregateStat[] = [
       makeStat({ playerId: 3, playerName: 'Zoe', goals: 4 }),
       makeStat({ playerId: 1, playerName: 'adam', goals: 4 }),

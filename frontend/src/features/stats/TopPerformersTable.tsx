@@ -16,7 +16,6 @@ export const TOP_PERFORMERS_EMPTY_COPY = 'No goals or assists recorded yet.';
 const SECTION_HEADING_CLASS = 'text-sm font-bold text-muted-foreground uppercase tracking-wide';
 
 export interface PerformerRank {
-  place: number;
   ordinal: string;
   value: number;
   players: AggregateStat[];
@@ -38,7 +37,6 @@ export function rankPlayers(data: AggregateStat[], stat: 'goals' | 'assists'): P
   const topValues = distinctValues.slice(0, RANK_ORDINALS.length);
 
   return topValues.map((value, index) => ({
-    place: index + 1,
     ordinal: RANK_ORDINALS[index],
     value,
     players: eligible

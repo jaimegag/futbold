@@ -4,7 +4,6 @@ verified: 2026-09-23T15:30:00Z
 status: passed
 score: 4/4 must-haves verified
 covered_files:
-  - .planning/REQUIREMENTS.md
   - .planning/phases/103-trading-card-filter-consolidation/103-01-PLAN.md
   - .planning/phases/103-trading-card-filter-consolidation/103-01-SUMMARY.md
   - .planning/phases/103-trading-card-filter-consolidation/103-CONTEXT.md
@@ -23,7 +22,8 @@ covered_files:
   - frontend/src/lib/queryKeys.ts
   - frontend/src/lib/statsFilterOptions.test.ts
   - frontend/src/lib/statsFilterOptions.ts
-covered_digest: "v1:sha256:40852b2e8556c441d832015c86a0bc3ff5dcb2ac118ce56aae3d4ee19d3a9d96"
+covered_digest: "v1:sha256:edb633ecdbf9e7e3fbb3331e69a61d74ebc3dd0830c76a009ee9b0cda248b0fd"
+covered_files_note: "2026-09-24: .planning/REQUIREMENTS.md dropped from covered_files and covered_digest recomputed via `verification.fingerprint` (never hand-written). It is milestone-wide, and every later plan close edits it, so it staled this report with no change to any phase artifact or source file (git diff against the verification commit was empty for every other covered file). See CLAUDE.md, verification fingerprints."
 behavior_unverified: 0
 overrides_applied: 0
 re_verification:

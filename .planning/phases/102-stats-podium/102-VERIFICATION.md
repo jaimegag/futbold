@@ -3,8 +3,9 @@ phase: 102-stats-podium
 verified: 2026-09-22T22:50:00Z
 status: passed
 score: 22/22 must-haves verified
-covered_files: [".planning/REQUIREMENTS.md", ".planning/phases/102-stats-podium/102-01-PLAN.md", ".planning/phases/102-stats-podium/102-01-SUMMARY.md", ".planning/phases/102-stats-podium/102-CONTEXT.md", ".planning/phases/102-stats-podium/102-DISCUSSION-LOG.md", ".planning/phases/102-stats-podium/102-PATTERNS.md", ".planning/phases/102-stats-podium/102-REVIEW-FIX.md", ".planning/phases/102-stats-podium/102-REVIEW.md", ".planning/phases/102-stats-podium/102-UAT.md", ".planning/phases/102-stats-podium/102-UI-SPEC.md", "frontend/src/features/stats/TopPerformersTable.test.tsx", "frontend/src/features/stats/TopPerformersTable.tsx"]
-covered_digest: "v1:sha256:cc635f445515b55d7f3296edb3208d7d31a4cc976127b9e314be8c98dd0c35c0"
+covered_files: [".planning/phases/102-stats-podium/102-01-PLAN.md", ".planning/phases/102-stats-podium/102-01-SUMMARY.md", ".planning/phases/102-stats-podium/102-CONTEXT.md", ".planning/phases/102-stats-podium/102-DISCUSSION-LOG.md", ".planning/phases/102-stats-podium/102-PATTERNS.md", ".planning/phases/102-stats-podium/102-REVIEW-FIX.md", ".planning/phases/102-stats-podium/102-REVIEW.md", ".planning/phases/102-stats-podium/102-UAT.md", ".planning/phases/102-stats-podium/102-UI-SPEC.md", "frontend/src/features/stats/TopPerformersTable.test.tsx", "frontend/src/features/stats/TopPerformersTable.tsx"]
+covered_digest: "v1:sha256:08d40089df66d6bfed1375fe1db813da6632aa2f11234eecc2f4b3e65ae32e51"
+covered_files_note: "2026-09-24: .planning/REQUIREMENTS.md dropped from covered_files and covered_digest recomputed via `verification.fingerprint` (never hand-written). It is milestone-wide, and every later plan close edits it, so it staled this report with no change to any phase artifact or source file (git diff against the verification commit was empty for every other covered file). See CLAUDE.md, verification fingerprints."
 behavior_unverified: 0
 overrides_applied: 0
 re_verification:

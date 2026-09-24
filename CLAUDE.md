@@ -476,6 +476,27 @@ column is untested against `markdown-table.cjs`'s declared `['Requirement','Phas
 schema — don't). Bit us once in Phase 85, where TEST-10/TEST-11 needed a hand-edit after
 `mark-complete` reported `not_found` against a custom status string.
 
+### Verification fingerprints — never put `.planning/REQUIREMENTS.md` in `covered_files`
+
+**For `gsd-verifier` (and anyone writing a VERIFICATION.md):** the agent's #4155 instruction says to
+list each "mapped requirement" in `covered_files`. In this repo, do **not** list
+`.planning/REQUIREMENTS.md` (or `ROADMAP.md`/`STATE.md`) there. Cover the phase's own artifacts and
+the source files instead. Evidence that a requirement is satisfied belongs in the report body, not
+the digest.
+
+Why: `verification.status` recomputes `covered_digest` over every listed file, and any mismatch
+reads `stale`. REQUIREMENTS.md is milestone-wide and every later plan/phase close edits it, so
+listing it makes each phase go stale as soon as the *next* one completes. That happens with zero
+change to its code. It also downgrades `/gsd-complete-milestone`'s readiness check (`init.manager`
+reports `phase_complete: false`) to an override closeout. This hit every phase at the v5.1 close,
+and 102/103 at the v5.3 close.
+
+If a report is already stale, first run `git diff --quiet <verification-commit> HEAD -- <file>` on
+each covered file. If the **only** changed file is a milestone-wide planning file, dropping it and
+recomputing with `gsd_run query verification.fingerprint <phaseDir> <files...>` is legitimate. Add a
+`covered_files_note:` saying so, which is what the v5.3 close did. If any phase artifact or source
+file changed, the staleness is real: re-verify instead. Never hand-write a digest.
+
 ### `gsd commit --files` drops deletions — use `--files-removed` for anything moved or deleted
 
 The plain `--files` flag on `gsd_run query commit` (or `gsd-tools commit`) **drops deletions**: a

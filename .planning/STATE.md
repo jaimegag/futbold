@@ -4,18 +4,17 @@ milestone: v5.4
 milestone_name: v5.3 Residuals & GSD Notes Refresh
 current_phase: 105
 current_phase_name: Top Performers Podium Cleanup
-status: planning
-stopped_at: Phase 105 planned (1 plan, 1 wave; checker passed) — next /gsd-execute-phase 105
-last_updated: "2026-09-24T17:08:55.482Z"
+status: verifying
+stopped_at: Completed 105-01-PLAN.md — Phase 105 (single-plan) ready for verification
+last_updated: "2026-09-24T17:20:07.619Z"
 last_activity: 2026-09-24
-last_activity_desc: Phase 105 planned (105-01-PLAN.md)
-state_head: 34ffb9c9df708a372c655bae9350251b8ad5e988
+last_activity_desc: Phase 105 execution started
+state_head: 83bc623d3ff534fabdc0d334d51d4811b9ccceac
 progress:
   total_phases: 3
   completed_phases: 0
   total_plans: 1
   completed_plans: 0
-  percent: 0
 ---
 
 # Project State: Futbold
@@ -25,16 +24,16 @@ progress:
 See: .planning/PROJECT.md (updated 2026-09-24 at the v5.4 milestone start)
 
 **Core value:** A manager can run their entire team — roster to results — in one place, with stats flowing in automatically from SubTime CSV exports and available to players without extra work.
-**Current focus:** Milestone v5.4 v5.3 Residuals & GSD Notes Refresh — Phase 105 discussed (`105-CONTEXT.md`), ready to plan; Phases 106–107 not yet discussed. Flyway V16 still free.
+**Current focus:** Phase 105 — Top Performers Podium Cleanup
 
 ---
 
 ## Current Position
 
-Phase: 105 (Top Performers Podium Cleanup) — READY TO EXECUTE
-Plan: 0 of 1 complete (105-01 not started)
-Status: Ready to execute — plan-checker passed; next step is `/gsd-execute-phase 105`
-Last activity: 2026-09-24 — Phase 105 planned; `105-01-PLAN.md` committed (D-01…D-08 covered 8/8)
+Phase: 105 (Top Performers Podium Cleanup) — EXECUTING
+Plan: 1 of 1
+Status: Phase complete — ready for verification
+Last activity: 2026-09-24 — Phase 105 execution started
 
 ## Milestone History — v5.1 (closed 2026-09-19)
 
@@ -239,9 +238,9 @@ promoted from PROJECT.md, and one Phase 80 residual. Same posture as v4.1 and v4
 
 ## Session Continuity
 
-Last session: 2026-09-24T16:48:13.447Z
-Stopped at: Phase 105 context gathered; UI-SPEC skipped by D-08 — next is /gsd-plan-phase 105
-Resume file: .planning/phases/105-top-performers-podium-cleanup/105-CONTEXT.md
+Last session: 2026-09-24T17:20:02.514Z
+Stopped at: Completed 105-01-PLAN.md — Phase 105 (single-plan) ready for verification
+Resume file: None
 
 ## Operator Next Steps
 
@@ -347,6 +346,7 @@ Resume file: .planning/phases/105-top-performers-podium-cleanup/105-CONTEXT.md
 | Phase 103 P01 | ~25min | 3 tasks | 9 files |
 | Phase 104 P01 | 45min | 3 tasks | 4 files |
 | Phase 104 P104-02 | ~25min+checkpoint+~20min | 3 tasks | 1 files |
+| Phase 105 P01 | ~10min | 2 tasks | 2 files |
 
 ## Decisions
 
@@ -469,6 +469,7 @@ Resume file: .planning/phases/105-top-performers-podium-cleanup/105-CONTEXT.md
 - [Phase 103]: WR-02/CARD-24 test harness deferred player 1's tournament data behind a promise (separate commit from mount) rather than pre-seeding synchronously, since synchronous pre-seed masked the defect — the pre-fix WR-01 reset effect also fires on mount and immediately re-clears the guard
 - [Phase 104]: Phase 104 Plan 01: checkbox/filter live in MatchEventTimeline (owns the events query); showSubstitutions state lives in MatchEventsSection (D-06); D-08 copy uses a literal apostrophe to match the plan's exact grep
 - [Phase 104]: [Phase 104]: 104-02: D-12 applied for ROST-12 — all six D-11 real-browser data-state readings show closed once same-tick pre-React-commit A0 artifacts are excluded (React 18 batching, not a defect); todo closed with evidence in completed/, no frontend source changed
+- [Phase 105]: 105-01: podium toggle aria-label locks in the requirement's exact wording (D-01/D-03), knowingly accepts the WCAG 2.5.3 label-in-name gap (D-04), and drops the dead PerformerRank.place field with no new render test since STAT-18 already proves 1st/2nd/3rd rendering (D-06)
 
 ## Deferred Items — Acknowledged at Milestone Close
 

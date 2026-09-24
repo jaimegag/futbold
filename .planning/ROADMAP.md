@@ -131,6 +131,7 @@ podium's types and tests match what it actually renders.
 **Depends on**: Nothing (first phase of v5.4)
 **Requirements**: STAT-20, STAT-21, TEST-23
 **Success Criteria** (what must be TRUE):
+
   1. Each podium "+N more"/"Show less" button carries an `aria-label` naming its card and rank
      (e.g. "Show 4 more top scorers tied at 5 goals") and reports `aria-expanded` matching its
      open/closed state.
@@ -139,13 +140,14 @@ podium's types and tests match what it actually renders.
   3. The `TopPerformersTable` name-sort test's title describes what the test actually proves and no
      longer claims "case-insensitive"; the comparator itself is unchanged.
   4. `cd frontend && npm run lint && npm run test && npm run build` is green.
-**Plans**: 1 plan
+
+**Plans**: 1/1 plans executed
 **UI hint**: yes
 
 Plans:
 **Wave 1**
 
-- [ ] 105-01-PLAN.md — per-card/per-rank `aria-label` on the podium "+N more" / "Show less" toggle
+- [x] 105-01-PLAN.md — per-card/per-rank `aria-label` on the podium "+N more" / "Show less" toggle
   (tracer, red-first, 14 name queries migrated), then drop `PerformerRank.place` and rename the
   name-sort test title, with the full frontend gate (STAT-20, STAT-21, TEST-23)
 
@@ -157,6 +159,7 @@ structurally unified with no behavior change.
 **Depends on**: Nothing (independent of Phase 105 — different component, `MatchEventTimeline`)
 **Requirements**: MATCH-13, MATCH-14, MATCH-15
 **Success Criteria** (what must be TRUE):
+
   1. `MatchEventTimeline`'s empty-state and substitutions-hidden messages are produced by one
      state-to-message map or sub-component instead of separate early returns, and the existing
      tests stay green without edits to their assertions.
@@ -167,6 +170,7 @@ structurally unified with no behavior change.
      confirmed in a real browser at 1280px and 390px — the message reads correctly next to the
      checkbox row — and the throwaway match/events are removed afterward.
   4. `cd frontend && npm run lint && npm run test && npm run build` is green.
+
 **Plans**: TBD
 **UI hint**: yes
 
@@ -177,6 +181,7 @@ structurally unified with no behavior change.
 **Depends on**: Nothing (docs-only, independent of Phases 105–106)
 **Requirements**: DOC-18
 **Success Criteria** (what must be TRUE):
+
   1. Each of the five CLAUDE.md claims marked "Not re-checked against the installed 1.14.0"
      (D-101-14) has been re-probed against the installed gsd-core tree, located by content rather
      than by line number.
@@ -193,7 +198,7 @@ structurally unified with no behavior change.
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 105 — Top Performers Podium Cleanup | 0/1 | Not started | - |
+| 105 — Top Performers Podium Cleanup | 1/1 | In Progress|  |
 | 106 — Match Timeline Substitution Accessibility & Refactor | 0/TBD | Not started | - |
 | 107 — GSD Core Notes Refresh | 0/TBD | Not started | - |
 

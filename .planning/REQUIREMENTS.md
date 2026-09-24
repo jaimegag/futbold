@@ -8,9 +8,9 @@
 
 ### Stats — Top Performers
 
-- [ ] **STAT-20**: A screen-reader user on `/stats` can tell each podium "+N more"/"Show less" button apart. The accessible name gives the card and the rank (e.g. "Show 4 more top scorers tied at 5 goals"), and the button reports `aria-expanded`.
-- [ ] **STAT-21**: `PerformerRank` has no `place` field. `rankPlayers` stops computing it, and the tests that read it assert on rendered output instead, with no visible change.
-- [ ] **TEST-23**: The `TopPerformersTable` name-sort test's title describes what the test actually proves and no longer claims "case-insensitive". The comparator is unchanged.
+- [x] **STAT-20**: A screen-reader user on `/stats` can tell each podium "+N more"/"Show less" button apart. The accessible name gives the card and the rank (e.g. "Show 4 more top scorers tied at 5 goals"), and the button reports `aria-expanded`.
+- [x] **STAT-21**: `PerformerRank` has no `place` field. `rankPlayers` stops computing it, and the tests that read it assert on rendered output instead, with no visible change.
+- [x] **TEST-23**: The `TopPerformersTable` name-sort test's title describes what the test actually proves and no longer claims "case-insensitive". The comparator is unchanged.
 
 ### Match Events
 
@@ -41,9 +41,9 @@ None deferred from this milestone's scoping.
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| STAT-20 | Phase 105 | Pending |
-| STAT-21 | Phase 105 | Pending |
-| TEST-23 | Phase 105 | Pending |
+| STAT-20 | Phase 105 | Complete |
+| STAT-21 | Phase 105 | Complete |
+| TEST-23 | Phase 105 | Complete |
 | MATCH-13 | Phase 106 | Pending |
 | MATCH-14 | Phase 106 | Pending |
 | MATCH-15 | Phase 106 | Pending |

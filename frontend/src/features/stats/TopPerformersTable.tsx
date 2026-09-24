@@ -102,10 +102,17 @@ export function TopPerformersTable({ data }: TopPerformersTableProps) {
                   const visiblePlayers = isExpanded
                     ? rank.players
                     : rank.players.slice(0, VISIBLE_NAMES_PER_RANK);
+                  // IN-02 (105-REVIEW.md): only build the label when a toggle actually renders
+                  // (hiddenCount > 0) — otherwise a rank with fewer than VISIBLE_NAMES_PER_RANK
+                  // players computes a nonsensical negative-count string that happens to go
+                  // unused today, but would surface if a later edit read toggleLabel outside the
+                  // hiddenCount > 0 guard below.
                   const tiedAt = `tied at ${rank.value} ${plural(card.unit, rank.value)}`;
-                  const toggleLabel = isExpanded
-                    ? `Show less, ${plural(card.noun, rank.players.length)} ${tiedAt}`
-                    : `Show ${hiddenCount} more ${plural(card.noun, hiddenCount)} ${tiedAt}`;
+                  const toggleLabel = hiddenCount <= 0
+                    ? undefined
+                    : isExpanded
+                      ? `Show less, ${plural(card.noun, rank.players.length)} ${tiedAt}`
+                      : `Show ${hiddenCount} more ${plural(card.noun, hiddenCount)} ${tiedAt}`;
 
                   return (
                     <div

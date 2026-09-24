@@ -1,39 +1,35 @@
 ---
 gsd_state_version: "1.0"
-milestone: v5.3
-milestone_name: Stats Podium, Timeline Filter & Card Cleanup
-status: Awaiting next milestone
-stopped_at: Milestone v5.3 complete and archived; no active milestone (next phase is 105, via /gsd-new-milestone)
-last_updated: "2026-09-24T15:31:16.115Z"
+milestone: v5.4
+milestone_name: v5.3 Residuals & GSD Notes Refresh
+status: planning
+last_updated: "2026-09-24T16:06:27.889Z"
 last_activity: 2026-09-24
-last_activity_desc: Milestone v5.3 completed and archived
-state_head: e31c6672d13539c1a6fa6d2950bb294c4e9a1225
 progress:
-  total_phases: 3
-  completed_phases: 3
-  total_plans: 4
-  completed_plans: 4
-  percent: 100
-current_phase: 104
+  total_phases: 0
+  completed_phases: 0
+  total_plans: 0
+  completed_plans: 0
+  percent: 0
 ---
 
 # Project State: Futbold
 
 ## Project Reference
 
-See: .planning/PROJECT.md (updated 2026-09-24 at the v5.3 milestone close)
+See: .planning/PROJECT.md (updated 2026-09-24 at the v5.4 milestone start)
 
 **Core value:** A manager can run their entire team — roster to results — in one place, with stats flowing in automatically from SubTime CSV exports and available to players without extra work.
-**Current focus:** Planning next milestone. v5.3 shipped 2026-09-24; next phase is 105, Flyway V16 still free
+**Current focus:** Milestone v5.4 v5.3 Residuals & GSD Notes Refresh — defining requirements; first phase is 105, Flyway V16 still free
 
 ---
 
 ## Current Position
 
-Phase: Milestone v5.3 complete
+Phase: Not started (defining requirements)
 Plan: —
-Status: Awaiting next milestone
-Last activity: 2026-09-24 — Milestone v5.3 completed and archived
+Status: Defining requirements
+Last activity: 2026-09-24 — Milestone v5.4 started
 
 ## Milestone History — v5.1 (closed 2026-09-19)
 

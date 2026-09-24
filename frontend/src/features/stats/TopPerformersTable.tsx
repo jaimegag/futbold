@@ -48,6 +48,12 @@ export function rankPlayers(data: AggregateStat[], stat: 'goals' | 'assists'): P
 }
 /* eslint-enable react-refresh/only-export-components */
 
+// Local by 105 CONTEXT discretion, not a shared pluralize or i18n utility — every noun and unit
+// used in this file takes a regular -s plural.
+function plural(word: string, count: number): string {
+  return count === 1 ? word : `${word}s`;
+}
+
 export function TopPerformersTable({ data }: TopPerformersTableProps) {
   // Both hooks BEFORE the data.length===0 early return — a hook after an early return breaks
   // the rules of hooks, and `npm run lint` enforces that.
@@ -67,8 +73,8 @@ export function TopPerformersTable({ data }: TopPerformersTableProps) {
   if (data.length === 0) return null;
 
   const cards = [
-    { title: 'Top Scorers', stat: 'goals' as const, ranks: rankPlayers(data, 'goals') },
-    { title: 'Top Assisters', stat: 'assists' as const, ranks: rankPlayers(data, 'assists') },
+    { title: 'Top Scorers', stat: 'goals' as const, noun: 'top scorer', unit: 'goal', ranks: rankPlayers(data, 'goals') },
+    { title: 'Top Assisters', stat: 'assists' as const, noun: 'top assister', unit: 'assist', ranks: rankPlayers(data, 'assists') },
   ].filter(card => card.ranks.length > 0);
 
   return (
@@ -98,6 +104,10 @@ export function TopPerformersTable({ data }: TopPerformersTableProps) {
                   const visiblePlayers = isExpanded
                     ? rank.players
                     : rank.players.slice(0, VISIBLE_NAMES_PER_RANK);
+                  const tiedAt = `tied at ${rank.value} ${plural(card.unit, rank.value)}`;
+                  const toggleLabel = isExpanded
+                    ? `Show less, ${plural(card.noun, rank.players.length)} ${tiedAt}`
+                    : `Show ${hiddenCount} more ${plural(card.noun, hiddenCount)} ${tiedAt}`;
 
                   return (
                     <div
@@ -127,9 +137,16 @@ export function TopPerformersTable({ data }: TopPerformersTableProps) {
                         </Fragment>
                       ))}
                       {hiddenCount > 0 && (
+                        // STAT-20: aria-label names the toggle for its card and rank value.
+                        // D-01 (collapsed) / D-03 (expanded) give the two label forms. D-04
+                        // knowingly accepts the WCAG 2.5.3 label-in-name gap — the label omits
+                        // the visible "+N more" text, so don't "fix" this by rewording it. No
+                        // ordinal goes in the label (D-02); the rank row above already
+                        // announces it.
                         <button
                           type="button"
                           aria-expanded={isExpanded}
+                          aria-label={toggleLabel}
                           onClick={() => toggleRank(rankKey)}
                           className="col-start-3 justify-self-start text-xs text-muted-foreground hover:text-foreground"
                         >

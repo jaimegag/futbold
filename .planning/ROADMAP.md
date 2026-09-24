@@ -139,8 +139,15 @@ podium's types and tests match what it actually renders.
   3. The `TopPerformersTable` name-sort test's title describes what the test actually proves and no
      longer claims "case-insensitive"; the comparator itself is unchanged.
   4. `cd frontend && npm run lint && npm run test && npm run build` is green.
-**Plans**: TBD
+**Plans**: 1 plan
 **UI hint**: yes
+
+Plans:
+**Wave 1**
+
+- [ ] 105-01-PLAN.md — per-card/per-rank `aria-label` on the podium "+N more" / "Show less" toggle
+  (tracer, red-first, 14 name queries migrated), then drop `PerformerRank.place` and rename the
+  name-sort test title, with the full frontend gate (STAT-20, STAT-21, TEST-23)
 
 ### Phase 106: Match Timeline Substitution Accessibility & Refactor
 
@@ -186,7 +193,7 @@ structurally unified with no behavior change.
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 105 — Top Performers Podium Cleanup | 0/TBD | Not started | - |
+| 105 — Top Performers Podium Cleanup | 0/1 | Not started | - |
 | 106 — Match Timeline Substitution Accessibility & Refactor | 0/TBD | Not started | - |
 | 107 — GSD Core Notes Refresh | 0/TBD | Not started | - |
 

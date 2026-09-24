@@ -2,38 +2,38 @@
 gsd_state_version: "1.0"
 milestone: v5.3
 milestone_name: Stats Podium, Timeline Filter & Card Cleanup
-current_phase: 104
-status: completed
-stopped_at: Phase 104 complete — all phases complete
-last_updated: "2026-09-23T20:56:52.161Z"
-last_activity: 2026-09-23
-last_activity_desc: Phase 104 complete
-state_head: 40bb3aacfd158829e97229159be7b18f9dd2c2ba
+status: Awaiting next milestone
+stopped_at: Milestone v5.3 complete and archived; no active milestone (next phase is 105, via /gsd-new-milestone)
+last_updated: "2026-09-24T15:31:16.115Z"
+last_activity: 2026-09-24
+last_activity_desc: Milestone v5.3 completed and archived
+state_head: e31c6672d13539c1a6fa6d2950bb294c4e9a1225
 progress:
   total_phases: 3
   completed_phases: 3
   total_plans: 4
   completed_plans: 4
   percent: 100
+current_phase: 104
 ---
 
 # Project State: Futbold
 
 ## Project Reference
 
-See: .planning/PROJECT.md (updated 2026-09-22 at the v5.3 milestone start)
+See: .planning/PROJECT.md (updated 2026-09-24 at the v5.3 milestone close)
 
 **Core value:** A manager can run their entire team — roster to results — in one place, with stats flowing in automatically from SubTime CSV exports and available to players without extra work.
-**Current focus:** Phase 104 — Match Timeline & Roster Dialog Fixes
+**Current focus:** Planning next milestone. v5.3 shipped 2026-09-24; next phase is 105, Flyway V16 still free
 
 ---
 
 ## Current Position
 
-Phase: 104
-Plan: Not started
-Status: All phases complete
-Last activity: 2026-09-23 — Phase 104 complete
+Phase: Milestone v5.3 complete
+Plan: —
+Status: Awaiting next milestone
+Last activity: 2026-09-24 — Milestone v5.3 completed and archived
 
 ## Milestone History — v5.1 (closed 2026-09-19)
 
@@ -234,14 +234,13 @@ promoted from PROJECT.md, and one Phase 80 residual. Same posture as v4.1 and v4
 
 ## Session Continuity
 
-Last session: 2026-09-23T20:15:15.344Z
-Stopped at: Phase 104 complete — all phases complete
+Last session: 2026-09-24
+Stopped at: Milestone v5.3 complete and archived; no active milestone
 Resume file: None
 
 ## Operator Next Steps
 
-- Review and approve the v5.3 ROADMAP.md (Phases 102–104)
-- Write the Phase 102 UI contract with /gsd-ui-phase 102 (UI hint: yes), then /gsd-plan-phase 102
+- Start the next milestone with /gsd-new-milestone
 
 ### Quick Tasks Completed
 
@@ -473,6 +472,22 @@ REQUIREMENTS.md under `.planning/milestones/`.
 
 Acknowledgement suppresses an item from `audit-open` only while its observed state is unchanged;
 edit the artifact and it resurfaces at the next scan and must be acknowledged again.
+
+**v5.3 close (2026-09-24):** **6 items newly acknowledged**, all pending todos, all captured from
+the v5.3 milestone audit's info-level tech debt (commit `9ae198f9`). 3 previously acknowledged items
+are still suppressed and carried forward. The `override_closeout` verdict comes **only** from these
+six acknowledgements. Verification freshness was clean: 102–104 all read `passed` after
+`e31c6672` dropped the milestone-wide `REQUIREMENTS.md` from their `covered_files`. That makes this
+the first close since v4.4 that was not forced to override by staleness.
+
+| Category | Item | Status | Deferred At | Milestone |
+|----------|------|--------|-------------|-----------|
+| todos | 2026-09-24-podium-more-button-accessible-name.md | info; 102 IN-02 / UI-REVIEW Pillar 6 | 2026-09-24 | v5.3 |
+| todos | 2026-09-24-performer-rank-place-unused-field.md | info; 102 IN-03 | 2026-09-24 | v5.3 |
+| todos | 2026-09-24-topperformers-test-title-case-insensitive.md | info; 102 IN-01 wording nit | 2026-09-24 | v5.3 |
+| todos | 2026-09-24-show-substitutions-aria-live-count.md | info; 104 UI-REVIEW #1 | 2026-09-24 | v5.3 |
+| todos | 2026-09-24-hidden-only-substitutions-branch-browser-check.md | info; 104 UI-REVIEW #2, vitest-only | 2026-09-24 | v5.3 |
+| todos | 2026-09-24-match-event-timeline-return-paths.md | info; 104-REVIEW maintainability note | 2026-09-24 | v5.3 |
 
 **v5.2 close (2026-09-22):** **3 items newly acknowledged**, all pending todos, all
 `resolves_phase: null` — none of them a v5.2 deliverable. 2 previously acknowledged items still

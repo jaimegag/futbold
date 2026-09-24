@@ -8,6 +8,9 @@ files:
 
   - frontend/src/features/match/MatchEventTimeline.tsx
 
+audit_acknowledged:
+  milestone: v5.3
+  at: 2026-09-24
 ---
 
 ## Problem
@@ -16,7 +19,7 @@ After Phase 104's hide-subs toggle, `MatchEventTimeline` has five separate early
 paths (empty, hidden-only, etc.). This is a maintainability note from `104-REVIEW.md` (info tier,
 "no action required"), not a defect.
 
-Named residual in `.planning/v5.3-MILESTONE-AUDIT.md`.
+Named residual in `.planning/milestones/v5.3-MILESTONE-AUDIT.md`.
 
 ## Fix
 

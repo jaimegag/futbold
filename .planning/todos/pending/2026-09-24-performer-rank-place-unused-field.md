@@ -9,6 +9,9 @@ files:
   - frontend/src/features/stats/TopPerformersTable.tsx
   - frontend/src/features/stats/TopPerformersTable.test.tsx
 
+audit_acknowledged:
+  milestone: v5.3
+  at: 2026-09-24
 ---
 
 ## Problem
@@ -16,7 +19,7 @@ files:
 `PerformerRank.place` (`TopPerformersTable.tsx:19, 41`) is computed and exported, but the rendered
 card never reads it — only `TopPerformersTable.test.tsx` does. Dead-but-harmless field.
 
-Found by 102 code review (IN-03). Named residual in `.planning/v5.3-MILESTONE-AUDIT.md`.
+Found by 102 code review (IN-03). Named residual in `.planning/milestones/v5.3-MILESTONE-AUDIT.md`.
 
 ## Fix
 

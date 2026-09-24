@@ -1,5 +1,47 @@
 # Milestones
 
+## v5.3 Stats Podium, Timeline Filter & Card Cleanup (Shipped: 2026-09-24)
+
+**Phases completed:** 3 phases (102–104), 4 plans, 11 tasks
+
+**Goal:** Make the stats and match views more informative, and pay down the trading-card filter
+debt (CARD-F1) together with its known defects.
+
+**Stats:** 65 commits before the close commits, over 3 days (2026-09-22 → 2026-09-24). 16 non-planning files changed,
++1,743 / −293. Git range `8aa9603f..HEAD` (tag `v5.2` → tag `v5.3`).
+
+**Requirements:** 6/6 satisfied: STAT-18, STAT-19, CARD-23, CARD-24, MATCH-12, ROST-12. The milestone
+audit returned **`tech_debt`**: 6/6 requirements, 3/3 phases, 6/6 integration, 3/3 flows, Nyquist
+compliant on all three phases, no blockers.
+
+**Closeout:** `override_closeout`. Known verification overrides: **6 newly acknowledged, 3 carried
+forward** from prior closes (see STATE.md Deferred Items). The override comes **only** from the six
+info-level audit residuals, which were filed as todos in `9ae198f9`. **Verification freshness was
+clean**, the first close since v4.4 where that holds. Phases 102 and 103 read `stale` at the start
+of the close. For each one, `git diff` against its verification commit was empty for every covered
+file except `.planning/REQUIREMENTS.md`, which later plan closes edit. `e31c6672` dropped that
+file from all three reports' `covered_files`. It recomputed the digests with
+`verification.fingerprint` and recorded a `covered_files_note:` in each report. After that, all
+three read `passed`. **Prevention:** CLAUDE.md now has a "Verification fingerprints" rule telling
+`gsd-verifier` never to list REQUIREMENTS.md/ROADMAP.md/STATE.md there. That fixes the root cause
+behind the v5.1 and v5.2 staleness overrides.
+
+**Known gaps (non-blocking):** six info-level residuals, all tracked as pending todos. Four are
+accessibility/wording items: the podium "+N more" aria-label, `PerformerRank.place` being unused,
+the "case-insensitive" test title, and a missing aria-live count on the substitutions toggle. One
+is the hidden-only substitutions branch, which has only vitest coverage and no browser check. The
+last is a maintainability note on `MatchEventTimeline`'s return paths.
+
+**Key accomplishments:**
+
+- ROST-12 closed by diagnosis, with no source change: six real-browser close-path readings of the `PlayerForm` dialog all show `data-state=closed` after commit and a full unmount ≥1.2s later. That is expected Radix Presence exit-animation behaviour, not a defect.
+
+- `rankPlayers` pure helper drives a three-rank (1st/2nd/3rd) leaderboard on both Top Performers cards, with a per-rank "+N more"/"Show less" control that caps each rank at 3 names and resets on data change.
+- One `useStatsFilterDefaults` hook (keyed one-shot refs, resetKey-based render-phase reset) replaces the three duplicated stats-filter seeding blocks and fixes a real cached-player-switch defect (WR-02/CARD-24), with `/stats` gaining the D-04 empty-tournament All Time fallback.
+- A viewer-visible "Show substitutions" checkbox on `/matches/:id` that hides every SUBSTITUTION event (OUT-only included) via a single `isSubstitution` predicate, filtered before the existing timed/untimed partition, with state owned by `MatchEventsSection` and never persisted to the events cache.
+
+---
+
 ## v5.2 Filter Defaults, Roster Ordering & Validation Backfill (Shipped: 2026-09-22)
 
 **Phases completed:** 2 phases (100–101), 7 plans, 16 tasks

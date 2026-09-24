@@ -8,6 +8,9 @@ files:
 
   - frontend/src/features/stats/TopPerformersTable.tsx
 
+audit_acknowledged:
+  milestone: v5.3
+  at: 2026-09-24
 ---
 
 ## Problem
@@ -18,7 +21,7 @@ Several identical "+N more" buttons can appear on one page, and none carries an 
 screen-reader user hears a list of indistinguishable buttons.
 
 Found by 102 code review (IN-02) and 102-UI-REVIEW.md Pillar 6 (scored 3/4). Named residual in the
-v5.3 milestone audit (`.planning/v5.3-MILESTONE-AUDIT.md`).
+v5.3 milestone audit (`.planning/milestones/v5.3-MILESTONE-AUDIT.md`).
 
 ## Fix
 

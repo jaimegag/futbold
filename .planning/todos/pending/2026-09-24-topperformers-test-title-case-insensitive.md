@@ -8,6 +8,9 @@ files:
 
   - frontend/src/features/stats/TopPerformersTable.test.tsx
 
+audit_acknowledged:
+  milestone: v5.3
+  at: 2026-09-24
 ---
 
 ## Problem
@@ -16,7 +19,7 @@ The test at `TopPerformersTable.test.tsx:77` is titled as asserting "case-insens
 but `localeCompare` without `{ sensitivity: 'base' }` is not strictly case-insensitive. Ordering is
 still deterministic; only the title overclaims.
 
-Found by 102 code review (IN-01). Named residual in `.planning/v5.3-MILESTONE-AUDIT.md`.
+Found by 102 code review (IN-01). Named residual in `.planning/milestones/v5.3-MILESTONE-AUDIT.md`.
 
 ## Fix
 

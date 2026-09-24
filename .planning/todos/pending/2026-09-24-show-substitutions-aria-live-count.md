@@ -1,13 +1,7 @@
 ---
-created: 2026-09-24T00:00:00.000Z
-title: "Show substitutions" toggle doesn't announce the hidden count to screen readers (104 UI-REVIEW #1)
-area: frontend
-resolves_phase: null
-do_at: Any frontend phase touching MatchEventTimeline. Decide fix vs. accept as named residual.
-files:
-
-  - frontend/src/features/match/MatchEventTimeline.tsx
-
+audit_acknowledged:
+  milestone: v5.3
+  at: 2026-09-24
 ---
 
 ## Problem
@@ -18,7 +12,7 @@ necessarily the recomputed accessible name, so a screen-reader user may never he
 substitutions were hidden.
 
 Found by `104-UI-REVIEW.md` (Top 3 Priority Fixes, #1). Named residual in
-`.planning/v5.3-MILESTONE-AUDIT.md`.
+`.planning/milestones/v5.3-MILESTONE-AUDIT.md`.
 
 ## Fix
 

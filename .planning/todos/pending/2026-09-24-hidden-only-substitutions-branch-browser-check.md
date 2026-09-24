@@ -1,13 +1,7 @@
 ---
-created: 2026-09-24T00:00:00.000Z
-title: "Only substitutions recorded — they're hidden." branch never checked in a real browser (104 UI-REVIEW #2)
-area: frontend
-resolves_phase: null
-do_at: Next UAT session touching the match events timeline. One-off eyeball check, no code expected.
-files:
-
-  - frontend/src/features/match/MatchEventTimeline.tsx
-
+audit_acknowledged:
+  milestone: v5.3
+  at: 2026-09-24
 ---
 
 ## Problem
@@ -18,7 +12,7 @@ real data", and it is proven only by a vitest test — which confirms the JSX re
 muted styling and spacing read correctly next to the checkbox row. `104-UAT.md` did not exercise it.
 
 Found by `104-UI-REVIEW.md` (Top 3 Priority Fixes, #2). Named residual in
-`.planning/v5.3-MILESTONE-AUDIT.md`.
+`.planning/milestones/v5.3-MILESTONE-AUDIT.md`.
 
 ## Fix
 

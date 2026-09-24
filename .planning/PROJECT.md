@@ -4,7 +4,14 @@
 
 A web application for a soccer team manager/coach to organize their team — managing the roster, planning tournaments and matches, tracking results, player stats, and season standings — with stats flowing in automatically from SubTime CSV exports. Players can view their own stats and results via a private read-only link.
 
-**Current state (v5.2 shipped 2026-09-22):** 101 phases complete across milestones v0.1–v5.2. **The three-way stats filter now reads and defaults the same way on every surface that has one.** `/cards`, the trading card's own control (token *and* manager-session), and `/stats` all render **By Tournament, By Season, All Time** in that order and open on **By Tournament** with the manager-flagged active tournament preselected — order sourced from one shared `STATS_FILTER_OPTIONS` module and the selection from the existing `defaultTournamentSelection()` helper, falling back to All Time when a player's tournament list resolves empty. **Deactivated players sit below every active player on `/roster` under every sort state**, desktop table and `md:hidden` card stack alike, via a hidden `active` grouping column carrying an explicit `sortingFn` — a *real* column, because TanStack v8's sorted row model silently drops a `SortingState` entry whose id matches no column def. **The Nyquist traceability ledger carried since v4.2 is closed:** all ten phases lacking a `VALIDATION.md` (79, 81–85, 87, 92, 94, 95) were triaged, the single flagged requirement deep-audited and judged a named residual rather than a closeable gap, and MILESTONES.md's stale six-phase set corrected. No schema change — **V16 is still free**.
+**Current state (v5.3 shipped 2026-09-24):** 104 phases complete across milestones v0.1–v5.3. **The Top Scorer and Top Assister cards on `/stats` are a three-place leaderboard.** Ranks go by distinct value (8, 5, 5, 3 → 8, 5, 3), players on 0 are never ranked, and a rank tied more than three ways shows three names plus a "+N more"/"Show less" control, with no overflow at 360px. **The match events timeline has a "Show substitutions" toggle.** It is on by default, lives only for the page view, hides every substitution including OUT-only lines, and never touches goals or cards. **The stats-filter seeding now lives in one `useStatsFilterDefaults` hook**, which replaced three copy-pasted blocks across `/cards`, the trading card and `/stats`. That removal also fixed a real defect: switching to an already-cached player kept the previous player's filter defaults. The PlayerForm dialog "still mounted after close" observation was diagnosed in a real browser and closed as expected Radix exit-animation behaviour, with no code change. No schema change, so **V16 is still free**.
+
+<details>
+<summary>Prior state (v5.2 shipped 2026-09-22)</summary>
+
+**Prior state (v5.2 shipped 2026-09-22):** 101 phases complete across milestones v0.1–v5.2. **The three-way stats filter now reads and defaults the same way on every surface that has one.** `/cards`, the trading card's own control (token *and* manager-session), and `/stats` all render **By Tournament, By Season, All Time** in that order and open on **By Tournament** with the manager-flagged active tournament preselected — order sourced from one shared `STATS_FILTER_OPTIONS` module and the selection from the existing `defaultTournamentSelection()` helper, falling back to All Time when a player's tournament list resolves empty. **Deactivated players sit below every active player on `/roster` under every sort state**, desktop table and `md:hidden` card stack alike, via a hidden `active` grouping column carrying an explicit `sortingFn` — a *real* column, because TanStack v8's sorted row model silently drops a `SortingState` entry whose id matches no column def. **The Nyquist traceability ledger carried since v4.2 is closed:** all ten phases lacking a `VALIDATION.md` (79, 81–85, 87, 92, 94, 95) were triaged, the single flagged requirement deep-audited and judged a named residual rather than a closeable gap, and MILESTONES.md's stale six-phase set corrected. No schema change — **V16 is still free**.
+
+</details>
 
 <details>
 <summary>Prior state (v5.1 shipped 2026-09-19)</summary>
@@ -52,26 +59,38 @@ A web application for a soccer team manager/coach to organize their team — man
 
 A manager can run their entire team — roster to results — in one place, with stats flowing in automatically from SubTime CSV exports and available to players without extra work.
 
-## Current Milestone: v5.3 Stats Podium, Timeline Filter & Card Cleanup
+## Last Milestone: v5.3 Stats Podium, Timeline Filter & Card Cleanup — ✅ SHIPPED 2026-09-24
 
-**Goal:** Make the stats and match views more informative, and pay down the trading-card filter
-debt together with its known defects.
+**Goal (delivered):** Make the stats and match views more informative, and pay down the
+trading-card filter debt together with its known defects.
 
-**Target features:**
-- **Top Performers podium on `/stats`** — the Top Scorer and Top Assister cards list 1st, 2nd and
-  3rd place. Ranks are by distinct value (8, 5, 5, 3 → 1st = 8, 2nd = 5, 3rd = 3); a rank with
-  more than 3 tied players shows three names plus "+N more" so the card cannot grow unbounded;
-  players on 0 are never ranked
-- **Hide-subs toggle on the match events timeline** — substitutions shown by default; hiding them
-  is per page view only (no persistence); applies wherever the timeline renders
-- **CARD-F1** — collapse the `CardsPage` tab bar and `PlayerTradingCard`'s `Select` three-way
-  filter, plus the three copy-pasted season-seeding blocks, onto one shared definition
-- **WR-02** — stale dropdown defaults after switching players: `PlayerTradingCard`'s guard-reset
-  effect is declared after the seed effects it is meant to unblock
-- **PlayerForm dialog observed still mounted after create / Cancel** — diagnose whether it is a
-  real defect or documented Radix behaviour; fix it or close it with evidence
+**Delivered:** 3 phases (102–104), 4 plans, 11 tasks, 6/6 requirements, 65 commits over 3 days
+(2026-09-22 → 2026-09-24). 16 non-planning files changed, +1,743/−293. The milestone audit returned
+**tech_debt**: 6/6 requirements, 3/3 phases, 6/6 integration, 3/3 flows, Nyquist compliant on
+every phase, no blockers. Six info-level residuals are carried as pending todos.
 
-## Last Milestone: v5.2 Filter Defaults, Roster Ordering & Validation Backfill — ✅ SHIPPED 2026-09-22
+- **Top Performers podium (STAT-18, STAT-19).** A pure `rankPlayers` helper ranks by distinct
+  value and drives both cards. Each rank caps at three names with a per-rank "+N more"/"Show less"
+  control that resets when the data changes. There is no medal or podium styling, by design.
+  Phase 102
+- **One stats-filter seeding path (CARD-23, CARD-24).** `useStatsFilterDefaults` uses keyed
+  one-shot refs and a `resetKey` render-phase reset. It replaced three duplicated seeding blocks
+  and fixed the cached-player-switch defect (WR-02). `/stats` also gained an All Time fallback for
+  an empty tournament list (D-04). Phase 103
+- **Show substitutions toggle (MATCH-12).** A single `isSubstitution` predicate runs before the
+  timed/untimed partition. `MatchEventsSection` owns the state, and it is never written to the
+  events cache. Phase 104
+- **PlayerForm dialog closed by diagnosis (ROST-12).** Six real-browser close-path readings all show
+  `data-state=closed` after commit and a full unmount ≥1.2s later. That is Radix Presence behaving
+  as documented, so no source changed. Phase 104
+
+**What this milestone paid for.** *Verification staleness had a single, fixable cause.* The v5.1,
+v5.2 and (at first) v5.3 closes all read `stale` on phases with untouched code. The root cause was
+verifiers listing the milestone-wide `REQUIREMENTS.md` in `covered_files`, and every later plan
+close edits that file. The v5.3 close proved it with `git diff` and re-fingerprinted without the
+file. CLAUDE.md now keeps the verifier from listing it.
+
+## Previous Milestone: v5.2 Filter Defaults, Roster Ordering & Validation Backfill — ✅ SHIPPED 2026-09-22
 
 **Goal (delivered):** Fix two filter/ordering defaults that read wrong, and close the
 validation-traceability ledger carried forward since v4.2.
@@ -123,7 +142,10 @@ verification can.* Phase 100 closed carrying no `SECURITY.md`, no `VALIDATION.md
 identical pair was tracked nowhere: not in STATE.md, not in ROADMAP.md, not in its own
 VERIFICATION.md. All three were closable retroactively in place.
 
-## Previous Milestone: v5.1 Positions, Import Fixes & Mobile Polish — ✅ SHIPPED 2026-09-19
+<details>
+<summary>Historical: v5.1 Positions, Import Fixes & Mobile Polish — shipped 2026-09-19</summary>
+
+### v5.1 Positions, Import Fixes & Mobile Polish — ✅ SHIPPED 2026-09-19
 
 **Goal (delivered):** Fit the position vocabulary and CSV import to the team's 9v9 reality, and
 clear a handful of player- and manager-facing rough edges.
@@ -172,6 +194,8 @@ at 390px was. Closed by 98-03 (dot base 12→17cqw), re-measured at **7.23px** a
 table is `hidden md:block` — at 360/390px no table renders at all, so the header is unobservable
 there. Amended to ≥768px and verified at 900px (header edge 861px vs button edge 861px, delta 0px)
 rather than quietly reinterpreted.
+
+</details>
 
 <details>
 <summary>Historical: v5.0 Player-Facing Views, Stats Defaults & Matches Rework — shipped 2026-09-14</summary>
@@ -550,18 +574,17 @@ integration seams, 4/4 E2E flows, 0 blockers.
 - ✓ Deactivated players appear below every active player on `/roster` regardless of sorted column or direction, with the user's chosen ordering still applying within each group, on desktop table and `md:hidden` card stack alike — v5.2 (ROST-11)
 - ✓ Every phase in {79, 81, 82, 83, 84, 85, 87, 92, 94, 95} audited for genuine automated-coverage gaps; the one flag (Phase 83 / TOOL-02) deep-audited and recorded as a named residual, the rest recorded — v5.2 (TEST-22)
 - ✓ `SEED-002` archived out of `.planning/seeds/`, with CLAUDE.md's classification table distinguishing a dormant seed (stays live) from a resolved one (archives), and every citation repointed in the same commit as the move — v5.2 (DOC-17)
+- ✓ Top Scorer and Top Assister cards on `/stats` list up to three ranks by distinct value; players on 0 are never ranked — v5.3 (STAT-18)
+- ✓ A rank tied more than three ways shows three names plus "+N more", with no horizontal overflow at 360px — v5.3 (STAT-19)
+- ✓ The `/cards` tab bar and the trading card's `Select` source their options and season seeding from one shared definition, with no user-visible change — v5.3 (CARD-23)
+- ✓ Switching to an already-cached player re-seeds the filter dropdowns to that player's defaults — v5.3 (CARD-24)
+- ✓ Viewers can hide and re-show substitution events (OUT-only included) on the match events timeline. It is on by default, not persisted, and goals and cards are unaffected — v5.3 (MATCH-12)
+- ✓ The PlayerForm dialog's still-mounted-after-close observation was diagnosed and closed with evidence as documented Radix behaviour — v5.3 (ROST-12)
 
 ### Active
 
-**Milestone v5.3 Stats Podium, Timeline Filter & Card Cleanup** (started 2026-09-22) — tracked
-with REQ-IDs in `.planning/REQUIREMENTS.md`. Phase numbering continues from **101** (first phase is
-**102**); no schema change expected, so Flyway **V16** stays free.
-
-- [ ] Top Performers podium — 1st/2nd/3rd for scorers and assisters, big ties collapsed to "+N more"
-- [ ] Hide-subs toggle on the match events timeline (default shown, not persisted)
-- [ ] CARD-F1 — one shared three-way filter definition and season-seeding path
-- [ ] WR-02 — `PlayerTradingCard` reset-effect ordering on player switch
-- [ ] PlayerForm dialog mounted-after-close — diagnose, then fix or close with evidence
+**No active milestone** — v5.3 shipped 2026-09-24. The next milestone starts at **Phase 105**;
+Flyway **V16** is still free. Start with `/gsd-new-milestone`.
 
 **Carried forward, not yet scoped:**
 
@@ -570,10 +593,11 @@ with REQ-IDs in `.planning/REQUIREMENTS.md`. Phase numbering continues from **10
 - ~~**Nyquist traceability** — several pre-v4.4 phases have real automated coverage but no `VALIDATION.md`. Revisit only if a Nyquist audit demands it.~~ — **promoted into v5.2 scope** 2026-09-20 as TEST-22. The gap set was re-derived from disk at scoping and is **10** phases (79, 81, 82, 83, 84, 85, 87, 92, 94, 95), not the six this bullet and STATE.md recorded: 83 was omitted, and v5.0 shipped 1/4 while the note claimed the habit had held for two milestones running.
 - **Documentation drift from Phase 87's CR-01** — `87-01-PLAN.md` still describes the superseded pre-CR-01 badge mechanism. Recorded rather than silently rewritten: a shipped plan is a historical record.
 - **gsd-core defect 2** (`milestone_name` read-path mis-binding) — still open on **1.14.0, the sixth** consecutive version, deliberately **not filed upstream** (operator decision 2026-08-22). Standing monitor only.
-- ~~**CARD-F1**~~ — **promoted into v5.3 scope** 2026-09-22. Collapse the two duplicate three-way filter implementations (`CardsPage` tab bar, `PlayerTradingCard`'s `Select`) and the three copy-pasted season-seeding blocks onto one shared definition. Deferred out of v5.2 deliberately: the ask was a behaviour fix, and CARD-21/CARD-22 make the duplication *visible* without depending on removing it. Confirmed non-divergent at close — dormant debt, not an active defect.
+- ~~**CARD-F1**~~ — **promoted into v5.3 scope** 2026-09-22 and **shipped as CARD-23/CARD-24** (WR-02 fixed alongside). Collapse the two duplicate three-way filter implementations (`CardsPage` tab bar, `PlayerTradingCard`'s `Select`) and the three copy-pasted season-seeding blocks onto one shared definition. Deferred out of v5.2 deliberately: the ask was a behaviour fix, and CARD-21/CARD-22 make the duplication *visible* without depending on removing it. Confirmed non-divergent at close — dormant debt, not an active defect.
 - **TEST-F1** — keep writing a `VALIDATION.md` per phase going forward. A habit enforced at phase close, not a gate: TEST-22 cleared the backlog, it did not install an enforcement mechanism.
 - **D-101-14** — five CLAUDE.md gsd-core claims carry an explicit *not re-checked against 1.14.0* stamp (the `quick-tasks-migrate` paragraph, the `revert-phase` exact-`Complete` gate, the phase-completion line numbers, and the "five consecutive upgrades" count). Named residual, not open work.
-- ~~**`PlayerForm` dialog observed still mounted after create and after Cancel**~~ — **promoted into v5.3 scope** 2026-09-22 together with WR-02 (`PlayerTradingCard` reset-effect order). — filed as a pending todo at the v5.2 close so it survives its SUMMARY's archival. Unknown severity: a `[role="dialog"]` node surviving close may simply be Radix behaving as documented.
+- **v5.3 audit residuals** (6 pending todos, acknowledged at the v5.3 close, all info-level). Podium "+N more" button accessible name. `PerformerRank.place` unused by rendered output. A test title that says "case-insensitive". No aria-live count on the substitutions toggle. The hidden-only substitutions branch has vitest coverage only, no browser check. `MatchEventTimeline` is growing to five return paths.
+- ~~**`PlayerForm` dialog observed still mounted after create and after Cancel**~~ — **promoted into v5.3 scope** 2026-09-22 and **shipped as ROST-12** (closed by diagnosis: documented Radix behaviour) together with WR-02 (`PlayerTradingCard` reset-effect order). — filed as a pending todo at the v5.2 close so it survives its SUMMARY's archival. Unknown severity: a `[role="dialog"]` node surviving close may simply be Radix behaving as documented.
 
 <details>
 <summary>Historical: deferred candidates and their dispositions through v4.3</summary>
@@ -817,8 +841,25 @@ and the `LeagueStandingsTable` `useCanWrite()` gate — both shipped (OPS-14, VI
 | Correct a requirement's **stated order** in writing the moment the operator's real preference surfaces | CARD-21/CARD-22 were scoped By-Season-first. By-Tournament-first is what was actually wanted. Recorded as D-100-10 with a REQUIREMENTS footnote rather than reinterpreted at verification time — the same discipline as v4.4's STAT-11 and v5.1's ROST-10 | ✓ Good — v5.2 (CARD-21/22, D-100-10); third milestone running that an outcome-shaped criterion made a correction cheap |
 | Re-probe installed-tooling claims against the **installed tree**, never a changelog — and stamp what you did not check | Re-reading gsd-core 1.14.0's source disproved a CLAUDE.md claim that had survived several versions: the REQUIREMENTS Status allowlist is asymmetric between `milestone.cjs` and `phase.cjs`, not one combined list. Claims left unprobed now carry an explicit not-re-checked marker instead of an unmarked stale version number | ✓ Good — v5.2 (Phase 101-03, D-101-14/15) |
 | Run the **milestone audit** as a real gate, and close its blockers in place rather than inserting a phase | Phase 100 closed missing `SECURITY.md` and `VALIDATION.md` with a `VERIFICATION.md` measured against a superseded tree — none of it visible to that phase's own verification, and STATE.md's two named open items were both about Phase 101. All three were retroactive coverage gaps, so `/gsd-secure-phase`, `/gsd-validate-phase` and a re-verify closed them without a closure phase | ✓ Good — v5.2; the audit is the only layer that could see this |
+| Keep milestone-wide planning files (`REQUIREMENTS.md`, `ROADMAP.md`, `STATE.md`) **out of** a VERIFICATION.md's `covered_files` | Every later plan close edits them, so listing them staled each earlier phase with zero change to its code. That forced override closeouts at v5.1 and v5.2 and nearly did at v5.3. The v5.3 close proved the only changed file was REQUIREMENTS.md, re-fingerprinted via `verification.fingerprint`, and added a CLAUDE.md rule the verifier reads | ✓ Good — v5.3 close (`e31c6672`) |
+| Replace copy-pasted seeding effects with **one hook keyed on a `resetKey`**, reset in render phase | The duplicated seeding blocks hid an ordering defect (WR-02). A guard-reset effect was declared after the seed effects it was meant to unblock, so a cached player switch kept stale defaults. One keyed hook removes the ordering question entirely | ✓ Good — v5.3 (CARD-23/24) |
+| Close an "is this a bug?" item **by diagnosis with evidence** when the evidence says no | ROST-12 was scoped fix-or-close. Six real-browser readings showed Radix Presence behaving as documented, so the phase closed with a Diagnosis section and no source change rather than a speculative fix | ✓ Good — v5.3 (ROST-12) |
 
-## Current State: v5.2 complete (shipped 2026-09-22)
+## Current State: v5.3 complete (shipped 2026-09-24)
+
+**104 phases complete across v0.1–v5.3.**
+
+- v5.3 (Phases 102–104): `/stats`'s Top Scorer/Top Assister cards are a three-place leaderboard,
+  capped at three names per rank with "+N more". The match events timeline has a per-view "Show
+  substitutions" toggle. Stats-filter seeding across `/cards`, the trading card and `/stats` runs
+  through one `useStatsFilterDefaults` hook, which fixed the cached-player-switch defect. The
+  PlayerForm dialog observation was closed by diagnosis. Frontend suite at the Phase 104 close:
+  **44 files / 523 tests**. STAT-18/19, CARD-23/24, MATCH-12, ROST-12
+- **Closeout was `override_closeout` only because of six acknowledged info-level residuals.**
+  Verification freshness was clean for the first time since v4.4, after the REQUIREMENTS.md
+  `covered_files` cause was found and fixed at this close (see Key Decisions).
+
+### Previous state: v5.2 complete (shipped 2026-09-22)
 
 **101 phases complete across v0.1–v5.2.**
 
@@ -1100,3 +1141,4 @@ This document evolves at phase transitions and milestone boundaries.
 
 *2026-09-20: started milestone v5.2 Filter Defaults, Roster Ordering & Validation Backfill. Three tracks — two operator-reported UI default fixes (`/cards` tab order plus a By Season default; deactivated players pinned to the bottom of `/roster` in every sort state) and the Nyquist traceability backfill, reopened after being carried as "revisit only if an audit demands it" since v4.2. Scoped **measurement-first** by operator call: audit the gap set, fill only real coverage holes, record the rest. That set was re-derived from disk at **10** phases, not the six STATE.md recorded — the note omitted 83 and missed v5.0 shipping 1/4 while claiming two milestones running. Both card surfaces change because the three-way filter control is duplicated between `CardsPage.tsx` and `PlayerTradingCard.tsx` rather than shared, so CARD-22 reaches the token-viewer path. SEED-001 stays dormant; the gsd-core monitor todo and `failsafe-binding.test.sh` explicitly out of scope. No research pass. Phase numbering continues from 99.*
 *2026-09-22: started milestone v5.3 Stats Podium, Timeline Filter & Card Cleanup. Three carried-forward items pulled in by operator call — CARD-F1, WR-02 and the PlayerForm mounted-after-close todo — with every other carried item (SEED-001, the gsd-core monitors, D-101-14) explicitly left out. Plus two new operator asks: a hide-subs toggle on the match events timeline, and a 1st/2nd/3rd podium for Top Scorer/Top Assister where a rank with more than three tied players collapses to "+N more". No research pass. Phase numbering continues from 101.*
+*2026-09-24 after v5.3 milestone. Shipped and archived v5.3 Stats Podium, Timeline Filter & Card Cleanup (Phases 102–104, 4 plans, 6/6 requirements; milestone audit **tech_debt**, 0 blockers). Closeout was override_closeout: 6 newly acknowledged info-level residuals, 3 carried forward. Verification freshness was clean after the close found and fixed the REQUIREMENTS.md `covered_files` cause of the v5.1/v5.2 staleness overrides.*

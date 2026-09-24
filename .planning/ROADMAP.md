@@ -1,6 +1,6 @@
 # Roadmap: Futbold
 
-**Updated:** 2026-09-22
+**Updated:** 2026-09-24
 
 ---
 
@@ -39,26 +39,33 @@
 - ✅ **v5.0 Player-Facing Views, Stats Defaults & Matches Rework** — Phases 92–95 (shipped 2026-09-14)
 - ✅ **v5.1 Positions, Import Fixes & Mobile Polish** — Phases 96–99 (shipped 2026-09-19)
 - ✅ **v5.2 Filter Defaults, Roster Ordering & Validation Backfill** — Phases 100–101 (shipped 2026-09-22)
-- 🚧 **v5.3 Stats Podium, Timeline Filter & Card Cleanup** — Phases 102–104 (in progress)
+- ✅ **v5.3 Stats Podium, Timeline Filter & Card Cleanup** — Phases 102–104 (shipped 2026-09-24)
 
 ---
 
 ## Phases
 
-_All phases 1–101 (v0.1–v5.2) are complete and archived — per-milestone detail lives in
-`.planning/milestones/`, e.g. `v5.2-ROADMAP.md` for the phases 100–101 breakdown._
+_All phases 1–104 (v0.1–v5.3) are complete and archived — per-milestone detail lives in
+`.planning/milestones/`, e.g. `v5.3-ROADMAP.md` for the phases 102–104 breakdown._
 
-**Active milestone: v5.3 Stats Podium, Timeline Filter & Card Cleanup** — Phases 102–104. Next
-Flyway migration is **V16** (still free; no schema change expected this milestone).
+**No active milestone.** The next one starts at **Phase 105**; the next Flyway migration is
+**V16** (v5.3 needed no schema change, so V16 is still free). Start with `/gsd-new-milestone`.
 
-### 🚧 v5.3 Stats Podium, Timeline Filter & Card Cleanup (In Progress)
+<details>
+<summary>✅ v5.3 Stats Podium, Timeline Filter & Card Cleanup (Phases 102–104) — SHIPPED 2026-09-24</summary>
 
-**Milestone goal:** Make the stats and match views more informative, and pay down the trading-card
-filter debt together with its known defects.
+- [x] Phase 102: Stats Podium (1/1 plans) — completed 2026-09-22
+- [x] Phase 103: Trading Card Filter Consolidation (1/1 plans) — completed 2026-09-23
+- [x] Phase 104: Match Timeline & Roster Dialog Fixes (2/2 plans) — completed 2026-09-23
 
-- [x] **Phase 102: Stats Podium** - Top Scorer/Top Assister cards rank up to three places by distinct value, tie-collapse past 3, no overflow at 360px (completed 2026-09-22)
-- [x] **Phase 103: Trading Card Filter Consolidation** - CardsPage and PlayerTradingCard share one filter definition (CARD-F1); switching cached players re-seeds the filter correctly (WR-02) (completed 2026-09-23)
-- [x] **Phase 104: Match Timeline & Roster Dialog Fixes** - Hide-subs toggle on the match events timeline; PlayerForm dialog-after-close state diagnosed and resolved (completed 2026-09-23)
+**Milestone goal (delivered):** Make the stats and match views more informative, and pay down the
+trading-card filter debt together with its known defects.
+
+Full phase detail: `.planning/milestones/v5.3-ROADMAP.md`.
+Requirements (6/6): `.planning/milestones/v5.3-REQUIREMENTS.md`.
+Milestone audit (tech_debt, 0 blockers): `.planning/milestones/v5.3-MILESTONE-AUDIT.md`.
+
+</details>
 
 <details>
 <summary>✅ v5.2 Filter Defaults, Roster Ordering & Validation Backfill (Phases 100–101) — SHIPPED 2026-09-22</summary>
@@ -108,103 +115,6 @@ Milestone audit (passed, 9/9 requirements): `.planning/milestones/v5.0-MILESTONE
 
 ---
 
-## Phase Details
-
-### Phase 102: Stats Podium
-
-**Goal**: A manager on `/stats` sees ranked leaderboards for Top Scorer and Top Assister instead
-of a single leader, readable on narrow screens.
-**Depends on**: Nothing (first phase of milestone)
-**Requirements**: STAT-18, STAT-19
-**Success Criteria** (what must be TRUE):
-
-  1. The Top Scorer and Top Assister cards on `/stats` each list up to three ranks (1st, 2nd, 3rd),
-     each showing its value and the player(s) at that rank
-  2. Ranks are computed by distinct value, not by row position — e.g. values 8, 5, 5, 3 produce
-     1st = 8, 2nd = 5 (shared by both players on 5), 3rd = 3
-  3. Players with a value of 0 for that stat are never ranked
-  4. A card whose stat has fewer than three non-zero distinct values shows only the ranks that
-     exist — no empty placeholder ranks
-  5. A rank with more than 3 tied players shows the first 3 names plus "+N more", and the card
-     renders with no horizontal overflow at a 360px viewport — verified in a real browser (jsdom
-     cannot observe layout/overflow)
-**Plans:** 1/1 plans complete
-**UI hint**: yes
-
-Plans:
-**Wave 1**
-
-- [x] 102-01-PLAN.md — `rankPlayers` distinct-value ranking (1st/2nd/3rd) on both Top Performers
-  cards, then a per-rank "+N more" / "Show less" button that resets on data change, with a 360px
-  real-browser check (STAT-18, STAT-19)
-
-### Phase 103: Trading Card Filter Consolidation
-
-**Goal**: `CardsPage`'s tab bar and `PlayerTradingCard`'s filter `Select` read their options, order,
-and season-seeding from one shared definition, and switching between cached players' cards re-seeds
-the filter to the new player's defaults.
-**Depends on**: Nothing — independent of Phase 102
-**Requirements**: CARD-23, CARD-24
-**Success Criteria** (what must be TRUE):
-
-  1. `CardsPage`'s tab bar and `PlayerTradingCard`'s `Select` both source their three-way filter
-     options (By Tournament / By Season / All Time) and season-seeding logic from one shared
-     module — the three previously copy-pasted season-seeding blocks collapse to one
-  2. Filter order and default selection are unchanged from shipped v5.2 behavior (By Tournament
-     first, active tournament preselected) — re-verified after consolidation, no user-visible
-     regression
-  3. Switching from one player's card to a different player whose data is already cached in the
-     query client re-seeds the filter dropdowns to the new player's defaults, not the prior
-     player's
-  4. Re-seeding on a cached player switch no longer depends on effect declaration order (seeding
-     is keyed to the player/token context, D-103-05), proven by a test that fails on the pre-fix
-     code and passes after (red-checked per the WR-02 todo)
-**Plans:** 1/1 plans complete
-**UI hint**: yes
-
-Plans:
-**Wave 1**
-
-- [x] 103-01-PLAN.md — one `useStatsFilterDefaults` hook in `lib/statsFilterOptions.ts` (with the
-  relocated `defaultTournamentSelection`) replaces the three seeding copies; the card's one-shots
-  are keyed to a `resetKey` so a cached player switch re-seeds (red-checked WR-02 tests); `/stats`
-  renders `STATS_FILTER_OPTIONS` and gains the empty-tournament fallback (CARD-23, CARD-24)
-
-### Phase 104: Match Timeline & Roster Dialog Fixes
-
-**Goal**: A viewer of the match events timeline can hide substitution events on demand, and the
-`PlayerForm` dialog's observed still-mounted-after-close state is diagnosed and resolved.
-**Depends on**: Nothing — independent of Phases 102–103
-**Requirements**: MATCH-12, ROST-12
-**Success Criteria** (what must be TRUE):
-
-  1. A viewer of the match events timeline, wherever it renders, can toggle a "hide substitutions"
-     control that hides and re-shows substitution events, including OUT-only substitutions
-  2. Substitutions are visible by default on load; the hide state resets on revisiting or reloading
-     the page (no persistence)
-  3. Goal and card events are unaffected by the toggle in either state
-  4. The `PlayerForm` dialog's `data-state` attribute is checked after a successful create and
-     after Cancel — if it reads `"open"` (a real defect) the dialog is fixed to close properly; if
-     it reads `"closed"` (expected Radix behaviour) the todo is closed with that evidence recorded
-**Plans:** 2/2 plans complete
-**UI hint**: yes
-
-Plans:
-**Wave 1**
-
-- [x] 104-01-PLAN.md — "Show substitutions" checkbox on the match events timeline: `showSubstitutions`
-  state in `MatchEventsSection`, a type-only `isSubstitution` filter applied before the timeline's
-  partition, a count in the label while hidden, a line for matches with only substitutions, and a
-  display-only guarantee that hidden subs never leave the grid's saved rows (MATCH-12)
-
-**Wave 2** *(blocked on Wave 1 completion)*
-
-- [x] 104-02-PLAN.md — ROST-12: real-browser `data-state` readings for all five `PlayerForm` close
-  cases (a checkpoint, since the executor has no browser), then either close the todo with the evidence
-  (D-12) or fix the defect behind a red-checked regression test (D-13) (ROST-12)
-
----
-
 ## Progress
 
 | Phase | Plans Complete | Status | Completed |
@@ -215,7 +125,8 @@ Plans:
 
 Phases 1–101 (v0.1–v5.2): all complete — see `.planning/milestones/` for per-milestone detail.
 
-**Active milestone: v5.3** — started 2026-09-22. Next Flyway migration is **V16** (still free).
+**No active milestone** — v5.3 shipped 2026-09-24. Next phase is **105**; next Flyway migration is
+**V16** (still free).
 
 ---
 
@@ -272,3 +183,4 @@ _(empty)_
 - v5.2 started: 2026-09-20
 - v5.2 archived: 2026-09-22
 - v5.3 started: 2026-09-22
+- v5.3 archived: 2026-09-24

@@ -440,8 +440,12 @@ describe('TopPerformersTable "+N more" expansion', () => {
     });
 
     // Adjacency edge: every toggle rendered on the podium has a unique accessible name.
+    // IN-01 (105-REVIEW.md): pin the count independently of the uniqueness check, so a
+    // regression rendering a 4th toggle that duplicates an existing label can't hide behind a
+    // set size that still happens to equal 3.
     const allToggleLabels = screen.getAllByRole('button').map(t => t.getAttribute('aria-label'));
-    expect(new Set(allToggleLabels).size).toBe(3);
+    expect(allToggleLabels).toHaveLength(3);
+    expect(new Set(allToggleLabels).size).toBe(allToggleLabels.length);
 
     fireEvent.click(scorerToggles[0]);
 

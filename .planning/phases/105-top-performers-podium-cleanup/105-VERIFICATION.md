@@ -1,85 +1,100 @@
 ---
 phase: 105-top-performers-podium-cleanup
-verified: 2026-09-24T17:24:36Z
+verified: 2026-09-24T17:42:47Z
 status: passed
 score: 4/4 roadmap success criteria verified (15/15 plan truths, 2/2 test-tier prohibitions enforced)
 covered_files:
   - .planning/phases/105-top-performers-podium-cleanup/105-01-PLAN.md
   - .planning/phases/105-top-performers-podium-cleanup/105-01-SUMMARY.md
   - .planning/phases/105-top-performers-podium-cleanup/105-CONTEXT.md
+  - .planning/phases/105-top-performers-podium-cleanup/105-REVIEW-FIX.md
+  - .planning/phases/105-top-performers-podium-cleanup/105-REVIEW.md
   - frontend/src/features/stats/TopPerformersTable.test.tsx
   - frontend/src/features/stats/TopPerformersTable.tsx
-covered_digest: "v1:sha256:d135cedfab494bf738573d086aa34616765f0e5440fd66d3b1f616dff8286dc2"
-covered_files_note: "REQUIREMENTS.md / ROADMAP.md / STATE.md deliberately excluded per CLAUDE.md 'Verification fingerprints' rule"
+covered_digest: "v1:sha256:79a9f70bfa89386f778f52984ed5875a1e8ad2484fc1c7530d0e68cdca72db6a"
+covered_files_note: "REQUIREMENTS.md / ROADMAP.md / STATE.md deliberately excluded per CLAUDE.md 'Verification fingerprints' rule. Digest computed by `gsd-tools query verification.fingerprint`, not hand-written."
 behavior_unverified: 0
 overrides_applied: 0
+re_verification:
+  previous_status: passed
+  previous_score: 4/4
+  reason: "Prior report (verified 2026-09-24T17:24:36Z, digest d135cedf...) went stale when code-review fix commits 223c1268 (IN-02, TopPerformersTable.tsx) and 0b4216cf (IN-01, TopPerformersTable.test.tsx) changed both source files"
+  gaps_closed: []
+  gaps_remaining: []
+  regressions: []
 ---
 
 # Phase 105: Top Performers Podium Cleanup Verification Report
 
 **Phase Goal:** A screen-reader user can operate and tell apart every podium "+N more" control, and the podium's types and tests match what it actually renders.
-**Verified:** 2026-09-24T17:24:36Z
+**Verified:** 2026-09-24T17:42:47Z
 **Status:** passed
-**Re-verification:** No, this is the first verification
+**Re-verification:** Yes. The previous report had status passed and no gaps. It was re-run because two code-review fix commits changed both source files after it was written.
+
+## What Changed Since the Previous Report
+
+| Commit | File | Change | Behaviour impact |
+|---|---|---|---|
+| `223c1268` (IN-02) | `TopPerformersTable.tsx` | `toggleLabel` is now `undefined` when `hiddenCount <= 0`. Otherwise it uses the same two template strings as before. | None. The `<button>` is still rendered only under the unchanged `{hiddenCount > 0 && (...)}` guard (`tsx:146`), so no rendered toggle can get `undefined`. For every rank that has a toggle, the `Show less, …` and `Show N more …` strings are the same as before. The visible text (`tsx:158`) and `aria-expanded={isExpanded}` (`tsx:153`) are unchanged. |
+| `0b4216cf` (IN-01) | `TopPerformersTable.test.tsx` | `expect(new Set(labels).size).toBe(3)` became `expect(labels).toHaveLength(3)` followed by `expect(new Set(labels).size).toBe(labels.length)` (`test.tsx:447-448`). | Test-only. It is stricter than before: the toggle count and uniqueness are now pinned separately. |
 
 ## Goal Achievement
 
-### Observable Truths (ROADMAP success criteria)
+### Observable Truths (ROADMAP success criteria), checked against the current code
 
 | # | Truth | Status | Evidence |
 |---|-------|--------|----------|
-| 1 | Each podium "+N more"/"Show less" button has an `aria-label` naming its card and rank (e.g. "Show 4 more top scorers tied at 5 goals"), and `aria-expanded` matches its open/closed state | ✓ VERIFIED | `TopPerformersTable.tsx:105-108` builds `toggleLabel` from `card.noun`/`card.unit` plus `rank.value`/`hiddenCount`. `:147` has `aria-label={toggleLabel}` next to the untouched `aria-expanded={isExpanded}`. The STAT-20 test (`test.tsx:506-533`) asserts the exact label, `textContent` '+4 more'/'+2 more'/'Show less', and `aria-expanded` false then true. **Red-check run independently:** I removed only the `aria-label` line in a scratch worktree. The result was 7 failed and 19 passed, and the 7 failures are exactly the STAT-20 test plus Behavior Tests 1-6. Restored: 26/26 pass. |
-| 2 | `PerformerRank` has no `place`, `rankPlayers` does not compute it, the tests that read `place` assert on rendered output instead, and nothing visible changes | ✓ VERIFIED | Diff against base `e729091a` shows `place: number` and `place: index + 1` removed. Grepping for `.place` or `place:` in `frontend/src` finds nothing, and no other file imports `PerformerRank`/`rankPlayers`. The three `toMatchObject` calls kept `ordinal`/`value`. The `ordinal` is the value the component renders, and rendered 1st/2nd/3rd is asserted by the unedited STAT-18 render test (`test.tsx:258-278`, passing). This reading of "asserts on rendered output" is the operator-locked D-06. There is no visible change: only the two files changed, `StatsPage.tsx` is untouched, and every pre-existing render test passes. |
-| 3 | The name-sort test title describes what the test proves, no longer says "case-insensitive", and the comparator is unchanged | ✓ VERIFIED | `test.tsx:77` now reads "sorts tied players by name with localeCompare (locale-aware, not code-unit order) and ascending playerId as the tiebreak for identical names". `grep -c case-insensitive` returns 0. The diff shows only the title literal changed. The body (`['adam','Mia','Sam','Sam','Zoe']`, `samIds [4,5]`) and the comparator line `a.playerName.localeCompare(b.playerName) \|\| a.playerId - b.playerId` are byte-identical. |
-| 4 | `cd frontend && npm run lint && npm run test && npm run build` is green | ✓ VERIFIED | The orchestrator's post-execution gate reported lint clean, vitest 44 files / 524 tests passed, and the build succeeded. I re-ran it here: `vitest run TopPerformersTable.test.tsx` gave 26/26 passed, and `eslint` on both changed files was clean. No other file changed in the phase, so the rest of the gate result carries over. |
+| 1 | Each podium "+N more"/"Show less" button has an `aria-label` naming its card and rank (e.g. "Show 4 more top scorers tied at 5 goals"), and `aria-expanded` matches its open/closed state | ✓ VERIFIED | `tsx:110-115` builds `toggleLabel` from `card.noun`/`card.unit` plus `rank.value`/`hiddenCount`, and builds it only when `hiddenCount > 0`. `tsx:153-154` sets `aria-expanded={isExpanded}` and `aria-label={toggleLabel}`. The STAT-20 test (`test.tsx:520-536`) asserts the exact label, the `textContent` of '+4 more', '+2 more' and 'Show less', and `aria-expanded` 'false' then 'true'. **Red-check re-run on the current HEAD** in a throwaway detached worktree: deleting only the `aria-label={toggleLabel}` line gave 7 failed and 19 passed. The 7 failures were the STAT-20 test and the six expansion behaviour tests. The worktree was then removed and the main tree is untouched. |
+| 2 | `PerformerRank` has no `place`, `rankPlayers` does not compute it, the tests that read `place` assert on rendered output instead, and nothing visible changes | ✓ VERIFIED | The `PerformerRank` interface (`tsx:18-22`) contains only `ordinal`, `value` and `players`. `rankPlayers` (`tsx:32-46`) returns `{ ordinal, value, players }`. Grepping `frontend/src` for `.place` or `place:` finds nothing related (the only matches are `replace:` in unrelated files). The rendered ordinal is asserted by the unedited STAT-18 render test. D-06 is the operator-locked reading of "asserts on rendered output". Scope check: `git diff --name-only e729091a HEAD -- frontend backend` lists only the two TopPerformersTable files. |
+| 3 | The name-sort test title describes what the test proves, no longer says "case-insensitive", and the comparator is unchanged | ✓ VERIFIED | `test.tsx:77` reads "sorts tied players by name with localeCompare (locale-aware, not code-unit order) and ascending playerId as the tiebreak for identical names". `grep -c case-insensitive` returns 0. The comparator at `tsx:44` is still `a.playerName.localeCompare(b.playerName) \|\| a.playerId - b.playerId`. Neither fix commit touched it. |
+| 4 | `cd frontend && npm run lint && npm run test && npm run build` is green | ✓ VERIFIED | The orchestrator ran the full gate after both fixes: lint clean, vitest 44 files / 524 tests passed, build green. I re-ran the targeted checks here: `npx vitest run src/features/stats/TopPerformersTable.test.tsx` passed 26/26, and `npx eslint` on both files exited 0. |
 
 **Score:** 4/4 truths verified (0 present but behavior-unverified)
 
-The plan's 15 detailed must_haves.truths all fold into the four rows above, and each checks out against the code and tests:
+The plan's 15 detailed must_haves.truths fold into the four rows above. I re-checked each against the current code:
 
-- **Singular forms.** 'Show 1 more top scorer tied at 1 goal' is covered by Behavior Test 4 at `test.tsx:434-437`.
-- **Ordering.** The DOM-order array equality in the same test proves it.
-- **Adjacency.** Behavior Test 4 asserts the scorer card has exactly 2 toggles and the assister card has exactly 1, so the size-3 Set does prove uniqueness here.
-- **No ordinal and no `aria-controls`.** `grep aria-controls` returns 0, and the exact-string labels contain no ordinal.
-- **No player name in the label.** The label is built only from constants and integers.
-- **`plural()` is not exported.**
+- **Singular forms:** 'Show 1 more top scorer tied at 1 goal' is covered at `test.tsx:457`.
+- **DOM ordering and adjacency:** each toggle has a unique name. `test.tsx:447-448` now pins the count at 3 and requires uniqueness, which is stricter than the old check.
+- **No ordinal and no `aria-controls` in the label:** grepping both files for `aria-controls` returns 0.
+- **No player name in the label:** it is built only from constants and integers.
+- **`plural()` stays module-private:** `tsx:51`, and it is not in the export list.
 
 ### Prohibitions (test-tier)
 
 | Prohibition | Enforcement evidence | Disposition |
 |---|---|---|
-| The accessible name MUST NOT disagree with the visible numbers | The STAT-20 test asserts the label 'Show 4 more …' and `textContent` '+4 more' on the same element, and the same for '+2 more'. Red-checked above. | enforced, not flagged |
-| MUST NOT silently reword the collapsed label into the label-in-name form | 14 exact-string `getByRole` name queries plus the STAT-20 test would all fail on a reword. The code comment at `tsx:138-143` cites D-04. | enforced, not flagged |
+| The accessible name MUST NOT disagree with the visible numbers | The STAT-20 test asserts label 'Show 4 more …' with `textContent` '+4 more' on the same element, and the same pairing for '+2 more'. Red-checked on HEAD, as described in truth 1. | enforced, not flagged |
+| MUST NOT silently reword the collapsed label into the label-in-name form | The exact-string `getByRole` name queries (`test.tsx:368-536`) and the STAT-20 test would all fail on a reword. The D-04 code comment is still at `tsx:147-152`. | enforced, not flagged |
 
 ### Required Artifacts
 
 | Artifact | Expected | Status | Details |
 |---|---|---|---|
-| `frontend/src/features/stats/TopPerformersTable.tsx` | `plural` helper, `noun`/`unit` card fields, `toggleLabel`, `aria-label`, no `place` | ✓ VERIFIED | All present. The component is used by `StatsPage.tsx`, and the label data comes from the `cards` array and `rankPlayers`. |
-| `frontend/src/features/stats/TopPerformersTable.test.tsx` | STAT-20 tracer test, migrated name queries, renamed title, `toMatchObject` calls without `place` | ✓ VERIFIED | All present, and 26/26 pass. No query uses the old `'+N more'`/`'Show less'` name. |
+| `frontend/src/features/stats/TopPerformersTable.tsx` | `plural` helper, `noun`/`unit` card fields, `toggleLabel`, `aria-label`, no `place` | ✓ VERIFIED | All present. `StatsPage.tsx` renders it, and the label data comes from the `cards` array and `rankPlayers`. |
+| `frontend/src/features/stats/TopPerformersTable.test.tsx` | STAT-20 test, migrated name queries, renamed title, no `place` in `toMatchObject` | ✓ VERIFIED | 26/26 pass, and IN-01 is tightened. |
 
 ### Key Link Verification
 
 | From | To | Via | Status |
 |---|---|---|---|
-| `cards` noun/unit | `toggleLabel` | `plural(card.unit, rank.value)` and `plural(card.noun, …)` | ✓ WIRED (`tsx:105-108`) |
-| `toggleLabel` | the podium `<button>` | `aria-label={toggleLabel}` | ✓ WIRED (`tsx:147`). The red-check shows the tests depend on it. |
+| `cards` noun/unit | `toggleLabel` | `plural(card.unit, rank.value)` and `plural(card.noun, …)` | ✓ WIRED (`tsx:110-115`) |
+| `toggleLabel` | podium `<button>` | `aria-label={toggleLabel}` | ✓ WIRED (`tsx:154`). The red-check shows the tests depend on it. |
 | expansion tests | the button's accessible name | `getByRole('button', { name: 'Show …' })` | ✓ WIRED |
 
 ### Data-Flow Trace (Level 4)
 
 | Artifact | Data | Source | Real data | Status |
 |---|---|---|---|---|
-| toggle `aria-label` | `hiddenCount`, `rank.value` | `rankPlayers(data, stat)` over the `data` prop from `StatsPage` | yes. These are the same values that already drive the visible '+N more' and the rank value cell. | ✓ FLOWING |
+| toggle `aria-label` | `hiddenCount`, `rank.value` | `rankPlayers(data, stat)` over the `data` prop from `StatsPage` | Yes. These are the same values that drive the visible '+N more' and the rank value cell. | ✓ FLOWING |
 
 ### Behavioral Spot-Checks
 
 | Behavior | Command | Result | Status |
 |---|---|---|---|
-| Podium tests pass | `npx vitest run src/features/stats/TopPerformersTable.test.tsx` | 26 passed (26) | ✓ PASS |
-| Label tests depend on the implementation | Same command, run in a scratch worktree with the `aria-label` line removed | 7 failed, 19 passed. The failures are the STAT-20 test and Behavior Tests 1-6. | ✓ PASS (red-check confirmed) |
-| Lint | `npx eslint` on both files | clean | ✓ PASS |
-| Scope | `git diff --name-only e729091a -- frontend backend` | only the two TopPerformersTable files | ✓ PASS |
+| Podium tests pass on HEAD `c66d71c2` | `npx vitest run src/features/stats/TopPerformersTable.test.tsx` | 26 passed (26) | ✓ PASS |
+| Label tests depend on the implementation (HEAD) | same command in a detached scratch worktree with the `aria-label` line deleted | 7 failed, 19 passed: STAT-20 plus the 6 expansion tests | ✓ PASS (red-check) |
+| Lint on both files | `npx eslint TopPerformersTable.tsx TopPerformersTable.test.tsx` | exit 0, no output | ✓ PASS |
+| Phase scope | `git diff --name-only e729091a HEAD -- frontend backend` | only the two TopPerformersTable files | ✓ PASS |
 
 ### Probe Execution
 
@@ -93,31 +108,27 @@ Not applicable. This is not a migration or tooling phase, and no probe is declar
 | STAT-21 | 105-01 | No `place` field, tests assert on rendered output, no visible change | ✓ SATISFIED | Truth 2 (D-06 reading) |
 | TEST-23 | 105-01 | Honest name-sort test title, comparator unchanged | ✓ SATISFIED | Truth 3 |
 
-There are no orphaned requirements. REQUIREMENTS.md maps exactly STAT-20, STAT-21 and TEST-23 to Phase 105, and all three appear in the plan's `requirements`.
+There are no orphaned requirements. All three IDs are in the plan's `requirements` list.
 
 ### Anti-Patterns Found
 
 | File | Line | Pattern | Severity | Impact |
 |---|---|---|---|---|
-| none | - | No TBD/FIXME/XXX/TODO/HACK markers, stubs or placeholders in either file | - | - |
+| none | - | No TBD/FIXME/XXX/TODO/HACK markers in either file (grep exit 1) | - | - |
 
-Code review 105-REVIEW.md raised two Info items. Neither blocks the goal.
-- **IN-01.** The Set-size check is compared to a literal 3. It still proves uniqueness in context, because the card-scoped assertions fix the total at 3 toggles.
-- **IN-02.** `toggleLabel` is also computed for ranks that have no toggle. The string is never used today.
+Both Info findings from 105-REVIEW.md (IN-01 and IN-02) are fixed, per 105-REVIEW-FIX.md and confirmed above. No new findings.
 
 ### Human Verification Required
 
-None. I did not queue a real screen-reader check. The change is a static `aria-label` on a native `<button>` that already had `aria-expanded`. The accessible-name rule for that case is the simplest in the spec (aria-label overrides content), and jsdom's `dom-accessibility-api` applies the same rule. Keyboard operation and focus come from the native button and are unchanged, and Behavior Test 6 asserts a real focusable BUTTON. D-04, the WCAG 2.5.3 label-in-name gap for voice-control users, is an accepted operator residual, not a gap.
-
-If you want a spot-check anyway (optional, non-blocking): go to http://localhost:5173/stats, open the Top Performers section and its Top Scorers card, and use a desktop viewport of at least 1024px. You need data where one rank has 4 or more tied players. In the browser's Accessibility pane, check that the "+N more" button's name reads "Show N more top scorers tied at V goals", with expanded=false, and that after a click it reads "Show less, top scorers tied at V goals", with expanded=true.
+None needed for this verdict. The change is a static `aria-label` on a native `<button>` that already had `aria-expanded`, and the IN-02 fix leaves every rendered label unchanged. The optional screen-reader spot-check is already tracked in the pending `105-UAT.md`, which I left unedited.
 
 ### Gaps Summary
 
-None. All four roadmap success criteria hold in the code, the label tests are shown to depend on the implementation by an independent red-check, and every requirement ID is covered.
+None. The fix commits changed no rendered behaviour: the visible text, the aria-label wording on rendered toggles and `aria-expanded` are all unchanged. All four roadmap success criteria hold on HEAD `c66d71c2`, and the label tests were red-checked again against the current code.
 
-Housekeeping for the orchestrator, not a gap: the three folded todos (`2026-09-24-podium-more-button-accessible-name.md`, `2026-09-24-performer-rank-place-unused-field.md` and `2026-09-24-topperformers-test-title-case-insensitive.md`) are still in `.planning/todos/pending/`. Close them at phase completion.
+Housekeeping for the orchestrator, not a gap: the three folded todos in `.planning/todos/pending/` still need closing at phase completion.
 
 ---
 
-_Verified: 2026-09-24T17:24:36Z_
+_Verified: 2026-09-24T17:42:47Z_
 _Verifier: Claude (gsd-verifier)_

@@ -48,9 +48,9 @@
 
 **Active milestone: v5.4 v5.3 Residuals & GSD Notes Refresh** — Phases 105–107, 7/7 requirements
 mapped. Next phase is **Phase 106**; next Flyway migration is **V16** (still free — no schema
-change is in scope this milestone). Phase 105 is complete (2026-09-24). Phase 106 is not yet
-discussed (no 106-CONTEXT.md, no 106-UI-SPEC.md; UI hint yes) — the next command is
-`/gsd-discuss-phase 106`.
+change is in scope this milestone). Phase 105 is complete (2026-09-24). Phase 106 is discussed
+(106-CONTEXT.md, 2026-09-24; `/gsd-ui-phase` deliberately skipped per D-12) — the next command is
+`/gsd-plan-phase 106`.
 
 - [x] **Phase 105: Top Performers Podium Cleanup** - Accessible "+N more" controls, drop the unused `place` field, honest test title (completed 2026-09-24)
 - [ ] **Phase 106: Match Timeline Substitution Accessibility & Refactor** - aria-live hidden-count announcement, browser-verified hidden-only state, unified message logic

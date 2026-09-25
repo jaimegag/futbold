@@ -808,3 +808,57 @@ describe('hidden-state feedback (MATCH-12, D-04/D-07/D-08/D-09/D-10)', () => {
     expect(hiddenTextContent).toEqual(nonSubShownTextContent);
   });
 });
+
+describe('substitutions-hidden live region and unified message path (MATCH-13, MATCH-15)', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
+
+  it('keeps the checkbox row and its live region as the same nodes across the toggle on a substitutions-only match, announcing "2 substitutions hidden" only while hidden (D-03, D-06, D-07)', async () => {
+    const events: MatchEvent[] = [
+      makeEvent({
+        id: 1,
+        eventType: 'SUBSTITUTION',
+        minute: 41,
+        playerName: 'Tobias Kessler',
+        playerOutName: 'Emil Radcliffe',
+      }),
+      makeEvent({
+        id: 2,
+        eventType: 'SUBSTITUTION',
+        minute: 53,
+        playerOutName: 'Archie Fabrikant',
+      }),
+    ];
+
+    renderSectionWithEvents(events);
+
+    const checkbox = await screen.findByRole('checkbox', { name: 'Show substitutions' });
+    const row = checkbox.closest('div');
+    const region = screen.getByRole('status');
+
+    expect(region.getAttribute('aria-live')).toBe('polite');
+    expect(region.className).toContain('sr-only');
+    expect(region.textContent).toBe('');
+    expect(row?.contains(region)).toBe(true);
+    expect(screen.getAllByRole('listitem')).toHaveLength(2);
+
+    fireEvent.click(checkbox);
+
+    expect(await screen.findByText("Only substitutions recorded — they're hidden.")).toBeTruthy();
+    expect(screen.queryAllByRole('listitem')).toHaveLength(0);
+    expect(
+      screen.getByRole('checkbox', { name: 'Show substitutions (2)' }).closest('div'),
+    ).toBe(row);
+    expect(screen.getByRole('status')).toBe(region);
+    expect(region.textContent).toBe('2 substitutions hidden');
+
+    fireEvent.click(checkbox);
+
+    expect(await screen.findByRole('checkbox', { name: 'Show substitutions' })).toBeTruthy();
+    expect(screen.getAllByRole('listitem')).toHaveLength(2);
+    expect(screen.getByRole('checkbox', { name: 'Show substitutions' }).closest('div')).toBe(row);
+    expect(screen.getByRole('status')).toBe(region);
+    expect(region.textContent).toBe('');
+  });
+});

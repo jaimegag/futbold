@@ -261,6 +261,22 @@ function EventRow({ event }: { event: MatchEvent }) {
 }
 
 /**
+ * MATCH-15/D-01/D-02: the single home for the timeline's two non-card messages — the true-empty
+ * state and the D-08 hidden-only state. One local, non-exported sub-component so both messages
+ * live in one place instead of two separate early returns; copy and classes are byte-identical
+ * to before.
+ */
+type TimelineMessageState = 'empty' | 'hidden-only';
+
+function TimelineMessage({ state }: { state: TimelineMessageState }) {
+  return (
+    <p className="text-sm text-muted-foreground">
+      {state === 'empty' ? 'No events recorded yet.' : "Only substitutions recorded — they're hidden."}
+    </p>
+  );
+}
+
+/**
  * MATCH-07 / MATCH-08: the single read rendering of a match's events for every viewer —
  * manager and public token viewer alike. Single-column (D-01), earliest-first (D-02), with
  * assists, subs-off, and own/opponent goal detail today's read-only viewer table drops.
@@ -305,21 +321,28 @@ export function MatchEventTimeline({
     return <p className="text-sm text-muted-foreground">Loading match events...</p>;
   }
 
-  if (!events || events.length === 0) {
-    return <p className="text-sm text-muted-foreground">No events recorded yet.</p>;
-  }
+  // MATCH-15/D-01: the fallback keeps today's undefined-means-empty behaviour without a
+  // separate early return — a single render path below covers both cases.
+  const allEvents = events ?? [];
 
   // D-04/D-07/D-10: the presence check, the count, and the filter all read isSubstitution —
   // never a second, independently-derived expression.
-  const substitutionCount = events.filter(isSubstitution).length;
-  const visibleEvents = showSubstitutions ? events : events.filter(e => !isSubstitution(e));
+  const substitutionCount = allEvents.filter(isSubstitution).length;
+  const visibleEvents = showSubstitutions ? allEvents : allEvents.filter(e => !isSubstitution(e));
 
   // Filter BEFORE partitioning (D-09), so the "minute not recorded" divider below follows
   // the filtered list with no extra logic.
   const { timed, untimed } = sortEventsForTimeline(visibleEvents);
 
-  // Built once (D-07 label text included) and reused in both the card branch and the
-  // D-08 hidden-only branch below — never duplicated JSX.
+  // MATCH-13, D-05..D-08: pluralized announcement text, built once from substitutionCount so
+  // it can never disagree with the visible "(N)" label below. Silent (empty) while
+  // substitutions are shown.
+  const hiddenAnnouncement = showSubstitutions
+    ? ''
+    : `${substitutionCount} ${substitutionCount === 1 ? 'substitution' : 'substitutions'} hidden`;
+
+  // Rendered once at a stable position in the single render path below (D-03), so toggling
+  // never remounts checkboxRow or its live region.
   const checkboxRow = substitutionCount > 0 && (
     <div className="flex items-center gap-2 mb-3">
       <Checkbox
@@ -330,43 +353,47 @@ export function MatchEventTimeline({
       <Label htmlFor="show-substitutions" className="cursor-pointer">
         Show substitutions{!showSubstitutions ? ` (${substitutionCount})` : ''}
       </Label>
+      {/* MATCH-13, D-05..D-08: outside the Label so the checkbox's accessible name is
+          unchanged. Present but empty while shown, so it exists before its content changes. */}
+      <span role="status" aria-live="polite" className="sr-only">{hiddenAnnouncement}</span>
     </div>
   );
 
-  // D-08: hiding subs leaves nothing to show. Distinct from the true zero-events check
-  // above, which keeps its own copy and branch.
-  if (!showSubstitutions && visibleEvents.length === 0) {
-    return (
-      <div>
-        {checkboxRow}
-        <p className="text-sm text-muted-foreground">
-          Only substitutions recorded — they're hidden.
-        </p>
-      </div>
-    );
-  }
+  // MATCH-15/D-01/D-08: 'empty' when there are no events at all; 'hidden-only' when hiding
+  // substitutions leaves nothing to show — distinct from a true empty match, each keeping its
+  // own copy via TimelineMessage.
+  const messageState: TimelineMessageState | null =
+    allEvents.length === 0
+      ? 'empty'
+      : !showSubstitutions && visibleEvents.length === 0
+        ? 'hidden-only'
+        : null;
 
   return (
     <div>
       {checkboxRow}
-      <div className="rounded-md border overflow-hidden bg-white">
-        <ul>
-          {timed.map(event => (
-            <EventRow key={event.id} event={event} />
-          ))}
-          {untimed.length > 0 && (
-            <li
-              className="px-4 py-1.5 text-center text-[11px] font-medium uppercase tracking-wide text-muted-foreground bg-slate-50 border-b border-t"
-              role="separator"
-            >
-              minute not recorded
-            </li>
-          )}
-          {untimed.map(event => (
-            <EventRow key={event.id} event={event} />
-          ))}
-        </ul>
-      </div>
+      {messageState ? (
+        <TimelineMessage state={messageState} />
+      ) : (
+        <div className="rounded-md border overflow-hidden bg-white">
+          <ul>
+            {timed.map(event => (
+              <EventRow key={event.id} event={event} />
+            ))}
+            {untimed.length > 0 && (
+              <li
+                className="px-4 py-1.5 text-center text-[11px] font-medium uppercase tracking-wide text-muted-foreground bg-slate-50 border-b border-t"
+                role="separator"
+              >
+                minute not recorded
+              </li>
+            )}
+            {untimed.map(event => (
+              <EventRow key={event.id} event={event} />
+            ))}
+          </ul>
+        </div>
+      )}
     </div>
   );
 }

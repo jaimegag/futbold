@@ -172,8 +172,22 @@ structurally unified with no behavior change.
      checkbox row — and the throwaway match/events are removed afterward.
   4. `cd frontend && npm run lint && npm run test && npm run build` is green.
 
-**Plans**: TBD
+**Plans**: 2 plans
 **UI hint**: yes
+
+Plans:
+**Wave 1**
+
+- [ ] 106-01-PLAN.md — single post-guard render path with a local `TimelineMessage` sub-component
+  and a polite `sr-only` live region announcing "N substitutions hidden" (tracer, red-first,
+  node-identity and mutation red-checks), then the edge tests, D-04 diff proof and full frontend
+  gate (MATCH-13, MATCH-15)
+
+**Wave 2** *(blocked on Wave 1 completion)*
+
+- [ ] 106-02-PLAN.md — Claude-in-Chrome check of the substitutions-only, toggle-off state at
+  proven 1280px and 390px viewports on a `ZZ throwaway 106` match seeded through the UI, then API
+  cleanup with a before/after database snapshot (MATCH-14)
 
 ### Phase 107: GSD Core Notes Refresh
 

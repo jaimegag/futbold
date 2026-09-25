@@ -4,16 +4,16 @@ milestone: v5.4
 milestone_name: v5.3 Residuals & GSD Notes Refresh
 current_phase: 106
 current_phase_name: Match Timeline Substitution Accessibility & Refactor
-status: discussing
-stopped_at: Phase 106 context gathered (106-CONTEXT.md; UI phase skipped per D-12) — next is /gsd-plan-phase 106
-last_updated: "2026-09-25T02:59:35.865Z"
+status: planned
+stopped_at: Phase 106 planned (2 plans, 2 waves; plan-checker passed) — next is /gsd-execute-phase 106
+last_updated: "2026-09-25T03:28:04.588Z"
 last_activity: 2026-09-24
-last_activity_desc: Phase 105 complete, transitioned to Phase 106
-state_head: d38b1416822974f64e418f2c10426ac9ec6f4fc8
+last_activity_desc: Phase 106 planned (106-01, 106-02)
+state_head: f724515dfbfe61ab0926118ef7cc14fb1c4b8c64
 progress:
   total_phases: 3
   completed_phases: 1
-  total_plans: 1
+  total_plans: 2
   completed_plans: 0
   percent: 33
 ---
@@ -25,16 +25,16 @@ progress:
 See: .planning/PROJECT.md (updated 2026-09-24 at the v5.4 milestone start)
 
 **Core value:** A manager can run their entire team — roster to results — in one place, with stats flowing in automatically from SubTime CSV exports and available to players without extra work.
-**Current focus:** Phase 105 — Top Performers Podium Cleanup
+**Current focus:** Phase 106 — Match Timeline Substitution Accessibility & Refactor
 
 ---
 
 ## Current Position
 
-Phase: 106 — Match Timeline Substitution Accessibility & Refactor
+Phase: 106 (Match Timeline Substitution Accessibility & Refactor) — READY TO EXECUTE
 Plan: Not started
-Status: Ready to discuss
-Last activity: 2026-09-24 — Phase 105 complete, transitioned to Phase 106
+Status: Ready to execute
+Last activity: 2026-09-24 — Phase 106 planned (2 plans in 2 waves)
 
 ## Milestone History — v5.1 (closed 2026-09-19)
 

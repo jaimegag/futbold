@@ -172,13 +172,13 @@ structurally unified with no behavior change.
      checkbox row — and the throwaway match/events are removed afterward.
   4. `cd frontend && npm run lint && npm run test && npm run build` is green.
 
-**Plans**: 2 plans
+**Plans**: 1/2 plans executed
 **UI hint**: yes
 
 Plans:
 **Wave 1**
 
-- [ ] 106-01-PLAN.md — single post-guard render path with a local `TimelineMessage` sub-component
+- [x] 106-01-PLAN.md — single post-guard render path with a local `TimelineMessage` sub-component
   and a polite `sr-only` live region announcing "N substitutions hidden" (tracer, red-first,
   node-identity and mutation red-checks), then the edge tests, D-04 diff proof and full frontend
   gate (MATCH-13, MATCH-15)
@@ -214,7 +214,7 @@ Plans:
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 105 — Top Performers Podium Cleanup | 1/1 | Complete    | 2026-09-24 |
-| 106 — Match Timeline Substitution Accessibility & Refactor | 0/TBD | Not started | - |
+| 106 — Match Timeline Substitution Accessibility & Refactor | 1/2 | In Progress|  |
 | 107 — GSD Core Notes Refresh | 0/TBD | Not started | - |
 
 Phases 1–104 (v0.1–v5.3): all complete — see `.planning/milestones/` for per-milestone detail.

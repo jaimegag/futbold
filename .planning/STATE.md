@@ -4,18 +4,17 @@ milestone: v5.4
 milestone_name: v5.3 Residuals & GSD Notes Refresh
 current_phase: 106
 current_phase_name: Match Timeline Substitution Accessibility & Refactor
-status: planned
-stopped_at: Phase 106 planned (2 plans, 2 waves; plan-checker passed) — next is /gsd-execute-phase 106
-last_updated: "2026-09-25T03:28:04.588Z"
+status: executing
+stopped_at: Phase 106 Plan 01 complete (MATCH-13, MATCH-15) — Plan 02 (MATCH-14 real-browser check) not yet run
+last_updated: "2026-09-25T03:37:59.056Z"
 last_activity: 2026-09-24
-last_activity_desc: Phase 106 planned (106-01, 106-02)
-state_head: f724515dfbfe61ab0926118ef7cc14fb1c4b8c64
+last_activity_desc: Phase 106 execution started
+state_head: d801c0d231a9dde926f7ea9ee98c422a570337ca
 progress:
   total_phases: 3
   completed_phases: 1
   total_plans: 2
   completed_plans: 0
-  percent: 33
 ---
 
 # Project State: Futbold
@@ -31,10 +30,10 @@ See: .planning/PROJECT.md (updated 2026-09-24 at the v5.4 milestone start)
 
 ## Current Position
 
-Phase: 106 (Match Timeline Substitution Accessibility & Refactor) — READY TO EXECUTE
-Plan: Not started
+Phase: 106 (Match Timeline Substitution Accessibility & Refactor) — EXECUTING
+Plan: 2 of 2
 Status: Ready to execute
-Last activity: 2026-09-24 — Phase 106 planned (2 plans in 2 waves)
+Last activity: 2026-09-24 — Phase 106 execution started
 
 ## Milestone History — v5.1 (closed 2026-09-19)
 
@@ -239,9 +238,9 @@ promoted from PROJECT.md, and one Phase 80 residual. Same posture as v4.1 and v4
 
 ## Session Continuity
 
-Last session: 2026-09-25T02:59:35.843Z
-Stopped at: Phase 106 context gathered (106-CONTEXT.md; UI phase skipped per D-12) — next is /gsd-plan-phase 106
-Resume file: .planning/phases/106-match-timeline-substitution-accessibility-refactor/106-CONTEXT.md
+Last session: 2026-09-25T03:37:59.033Z
+Stopped at: Phase 106 Plan 01 complete (MATCH-13, MATCH-15) — Plan 02 (MATCH-14 real-browser check) not yet run
+Resume file: .planning/phases/106-match-timeline-substitution-accessibility-refactor/106-02-PLAN.md
 
 ## Operator Next Steps
 
@@ -347,6 +346,7 @@ Resume file: .planning/phases/106-match-timeline-substitution-accessibility-refa
 | Phase 104 P01 | 45min | 3 tasks | 4 files |
 | Phase 104 P104-02 | ~25min+checkpoint+~20min | 3 tasks | 1 files |
 | Phase 105 P01 | ~10min | 2 tasks | 2 files |
+| Phase 106 P01 | ~10min | 2 tasks | 2 files |
 
 ## Decisions
 
@@ -470,6 +470,7 @@ Resume file: .planning/phases/106-match-timeline-substitution-accessibility-refa
 - [Phase 104]: Phase 104 Plan 01: checkbox/filter live in MatchEventTimeline (owns the events query); showSubstitutions state lives in MatchEventsSection (D-06); D-08 copy uses a literal apostrophe to match the plan's exact grep
 - [Phase 104]: [Phase 104]: 104-02: D-12 applied for ROST-12 — all six D-11 real-browser data-state readings show closed once same-tick pre-React-commit A0 artifacts are excluded (React 18 batching, not a defect); todo closed with evidence in completed/, no frontend source changed
 - [Phase 105]: 105-01: podium toggle aria-label locks in the requirement's exact wording (D-01/D-03), knowingly accepts the WCAG 2.5.3 label-in-name gap (D-04), and drops the dead PerformerRank.place field with no new render test since STAT-18 already proves 1st/2nd/3rd rendering (D-06)
+- [Phase 106]: [Phase 106]: 106-01: TimelineMessage sub-component collapses the empty/hidden-only messages onto one render path (D-01..D-04); a present-but-empty sr-only aria-live=polite span inside checkboxRow announces '{N} substitutions hidden' reading the existing substitutionCount, proven to stay the same DOM node across the toggle via a red-first test and a branch-dependent key mutation red-check (D-03, D-05..D-08)
 
 ## Deferred Items — Acknowledged at Milestone Close
 

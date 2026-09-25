@@ -47,11 +47,12 @@
 ## Phases
 
 **Active milestone: v5.4 v5.3 Residuals & GSD Notes Refresh** — Phases 105–107, 7/7 requirements
-mapped. Next phase is **Phase 105**; next Flyway migration is **V16** (still free — no schema
-change is in scope this milestone). Phase 105 is discussed and planned (1 plan) — the next command is
-`/gsd-execute-phase 105`.
+mapped. Next phase is **Phase 106**; next Flyway migration is **V16** (still free — no schema
+change is in scope this milestone). Phase 105 is complete (2026-09-24). Phase 106 is not yet
+discussed (no 106-CONTEXT.md, no 106-UI-SPEC.md; UI hint yes) — the next command is
+`/gsd-discuss-phase 106`.
 
-- [ ] **Phase 105: Top Performers Podium Cleanup** - Accessible "+N more" controls, drop the unused `place` field, honest test title
+- [x] **Phase 105: Top Performers Podium Cleanup** - Accessible "+N more" controls, drop the unused `place` field, honest test title (completed 2026-09-24)
 - [ ] **Phase 106: Match Timeline Substitution Accessibility & Refactor** - aria-live hidden-count announcement, browser-verified hidden-only state, unified message logic
 - [ ] **Phase 107: GSD Core Notes Refresh** - Re-check and correct the five stale D-101-14 CLAUDE.md claims
 
@@ -198,7 +199,7 @@ structurally unified with no behavior change.
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 105 — Top Performers Podium Cleanup | 1/1 | In Progress|  |
+| 105 — Top Performers Podium Cleanup | 1/1 | Complete    | 2026-09-24 |
 | 106 — Match Timeline Substitution Accessibility & Refactor | 0/TBD | Not started | - |
 | 107 — GSD Core Notes Refresh | 0/TBD | Not started | - |
 

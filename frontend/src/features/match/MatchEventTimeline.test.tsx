@@ -861,4 +861,97 @@ describe('substitutions-hidden live region and unified message path (MATCH-13, M
     expect(screen.getByRole('status')).toBe(region);
     expect(region.textContent).toBe('');
   });
+
+  it('announces the pluralized count on a mixed match and follows a refetch while hidden (D-05, D-07)', async () => {
+    const events: MatchEvent[] = [
+      makeEvent({
+        id: 1,
+        eventType: 'GOAL',
+        minute: 12,
+        playerId: 1,
+        playerName: 'Marisol Andrade',
+      }),
+      makeEvent({
+        id: 2,
+        eventType: 'SUBSTITUTION',
+        minute: 41,
+        playerName: 'Tobias Kessler',
+        playerOutName: 'Emil Radcliffe',
+      }),
+      makeEvent({
+        id: 3,
+        eventType: 'SUBSTITUTION',
+        minute: 53,
+        playerOutName: 'Archie Fabrikant',
+      }),
+      makeEvent({
+        id: 4,
+        eventType: 'YELLOW_CARD',
+        minute: 60,
+        playerName: 'Andres Vela',
+      }),
+    ];
+
+    const { client } = renderSectionWithEvents(events);
+    const checkbox = await screen.findByRole('checkbox', { name: 'Show substitutions' });
+    fireEvent.click(checkbox);
+
+    expect(await screen.findByRole('checkbox', { name: 'Show substitutions (2)' })).toBeTruthy();
+    expect(screen.getByRole('status').textContent).toBe('2 substitutions hidden');
+    expect(screen.getAllByRole('listitem')).toHaveLength(2);
+
+    act(() => {
+      client.setQueryData(queryKeys.matches.events(1), [
+        ...events,
+        makeEvent({
+          id: 5,
+          eventType: 'SUBSTITUTION',
+          minute: 70,
+          playerName: 'Jae Kim',
+          playerOutName: 'Marco Ruiz',
+        }),
+      ]);
+    });
+
+    expect(await screen.findByRole('checkbox', { name: 'Show substitutions (3)' })).toBeTruthy();
+    expect(screen.getByRole('status').textContent).toBe('3 substitutions hidden');
+
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Show substitutions (3)' }));
+    expect(await screen.findByRole('checkbox', { name: 'Show substitutions' })).toBeTruthy();
+    expect(screen.getByRole('status').textContent).toBe('');
+  });
+
+  it('uses the singular form for one hidden substitution on a single-substitution match, with the hidden-only message (D-05, D-06)', async () => {
+    const events: MatchEvent[] = [
+      makeEvent({
+        id: 1,
+        eventType: 'SUBSTITUTION',
+        minute: 10,
+        playerOutName: 'Archie Fabrikant',
+      }),
+    ];
+
+    renderSectionWithEvents(events);
+    const checkbox = await screen.findByRole('checkbox', { name: 'Show substitutions' });
+    fireEvent.click(checkbox);
+
+    expect(await screen.findByText("Only substitutions recorded — they're hidden.")).toBeTruthy();
+    expect(screen.queryAllByRole('listitem')).toHaveLength(0);
+    expect(screen.getByRole('checkbox', { name: 'Show substitutions (1)' })).toBeTruthy();
+    expect(screen.getByRole('status').textContent).toBe('1 substitution hidden');
+  });
+
+  it('renders no live region for a match with no substitutions or no events (Phase 104 D-04 unchanged, MATCH-15 empty edge)', async () => {
+    const withGoal = renderTimeline([
+      makeEvent({ id: 1, eventType: 'GOAL', minute: 10, playerId: 1, playerName: 'Marco Ruiz' }),
+    ]);
+    await screen.findByText('Marco Ruiz');
+    expect(screen.queryByRole('status')).toBeNull();
+    withGoal.unmount();
+
+    renderTimeline([]);
+    await screen.findByText('No events recorded yet.');
+    expect(screen.queryByRole('status')).toBeNull();
+    expect(screen.queryByRole('checkbox')).toBeNull();
+  });
 });

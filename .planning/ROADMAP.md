@@ -172,7 +172,7 @@ structurally unified with no behavior change.
      checkbox row — and the throwaway match/events are removed afterward.
   4. `cd frontend && npm run lint && npm run test && npm run build` is green.
 
-**Plans**: 1/2 plans executed
+**Plans**: 2/2 plans executed
 **UI hint**: yes
 
 Plans:
@@ -185,7 +185,7 @@ Plans:
 
 **Wave 2** *(blocked on Wave 1 completion)*
 
-- [ ] 106-02-PLAN.md — Claude-in-Chrome check of the substitutions-only, toggle-off state at
+- [x] 106-02-PLAN.md — Claude-in-Chrome check of the substitutions-only, toggle-off state at
   proven 1280px and 390px viewports on a `ZZ throwaway 106` match seeded through the UI, then API
   cleanup with a before/after database snapshot (MATCH-14)
 
@@ -214,7 +214,7 @@ Plans:
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 105 — Top Performers Podium Cleanup | 1/1 | Complete    | 2026-09-24 |
-| 106 — Match Timeline Substitution Accessibility & Refactor | 1/2 | In Progress|  |
+| 106 — Match Timeline Substitution Accessibility & Refactor | 2/2 | In Progress|  |
 | 107 — GSD Core Notes Refresh | 0/TBD | Not started | - |
 
 Phases 1–104 (v0.1–v5.3): all complete — see `.planning/milestones/` for per-milestone detail.

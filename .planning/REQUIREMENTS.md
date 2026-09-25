@@ -15,7 +15,7 @@
 ### Match Events
 
 - [x] **MATCH-13**: When "Show substitutions" is unchecked on `/matches/:id`, a visually hidden `aria-live="polite"` region announces how many substitutions are hidden ("N substitutions hidden"). The region is silent while substitutions are shown.
-- [ ] **MATCH-14**: The substitutions-only timeline state (a match with only substitution events and the toggle off) is checked in a real browser at 1280px and 390px. The message reads correctly next to the checkbox row, and the throwaway events are removed afterwards.
+- [x] **MATCH-14**: The substitutions-only timeline state (a match with only substitution events and the toggle off) is checked in a real browser at 1280px and 390px. The message reads correctly next to the checkbox row, and the throwaway events are removed afterwards.
 - [x] **MATCH-15**: `MatchEventTimeline`'s empty-state and substitutions-hidden messages come from one state-to-message map or sub-component instead of separate early returns. Nothing visible changes, and the existing tests stay green without edits to their assertions.
 
 ### Docs / Tooling
@@ -45,7 +45,7 @@ None deferred from this milestone's scoping.
 | STAT-21 | Phase 105 | Complete |
 | TEST-23 | Phase 105 | Complete |
 | MATCH-13 | Phase 106 | Complete |
-| MATCH-14 | Phase 106 | Pending |
+| MATCH-14 | Phase 106 | Complete |
 | MATCH-15 | Phase 106 | Complete |
 | DOC-18 | Phase 107 | Pending |
 

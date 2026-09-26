@@ -31,3 +31,7 @@ Neither is a behaviour defect.
 
 These are comment-only edits, but the CLAUDE.md frontend gate still applies:
 `cd frontend && npm run lint && npm run test && npm run build`.
+
+## Resolution
+
+CLOSED at the v5.4 milestone close (2026-09-26), commit f4c1098c. Comment-only; frontend lint, build and full vitest (528/528) green.

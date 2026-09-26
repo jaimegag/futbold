@@ -35,3 +35,7 @@ accurate. The concern is upstream (`close_phase_todos` is unconditional prose in
 
 Make four wording edits in CLAUDE.md, then run `bash scripts/__tests__/doc-links.test.sh` in a clean
 worktree (per the Archive Policy's step 4) before committing.
+
+## Resolution
+
+CLOSED at the v5.4 milestone close (2026-09-26), commit ccc58b62. All four wording edits made; WR-03 needed none. The IN-03 claim was re-read against `markdown-table.cjs` `migrateQuickTasksTable` (1.14.0).

@@ -4,18 +4,17 @@ milestone: v5.5
 milestone_name: Player View Polish & Pitch
 current_phase: 108
 current_phase_name: Token View Header
-status: executing
-stopped_at: Phase 108 planned (1 plan, verified) — next /gsd-execute-phase 108
-last_updated: "2026-09-26T18:04:58.941Z"
+status: verifying
+stopped_at: Completed 108-01-PLAN.md — tests green (jsdom), D-10 real-browser pass pending /gsd-verify-work; next /gsd-verify-work 108
+last_updated: "2026-09-26T18:31:16.462Z"
 last_activity: 2026-09-26
-last_activity_desc: Phase 108 planned — 108-01-PLAN.md (2 tasks), plan-checker passed
-state_head: 04eed72b1a3bcb61d2e9b01f094515eada324703
+last_activity_desc: Phase 108 execution started
+state_head: 4d579f581d3b62c3eb3ad70ec755c028397457df
 progress:
   total_phases: 2
   completed_phases: 0
   total_plans: 1
   completed_plans: 0
-  percent: 0
 ---
 
 # Project State: Futbold
@@ -25,16 +24,16 @@ progress:
 See: .planning/PROJECT.md (updated 2026-09-26 at the v5.4 close)
 
 **Core value:** A manager can run their entire team — roster to results — in one place, with stats flowing in automatically from SubTime CSV exports and available to players without extra work.
-**Current focus:** v5.5 — Phase 108 context gathered; ready for /gsd-plan-phase 108
+**Current focus:** Phase 108 — Token View Header
 
 ---
 
 ## Current Position
 
-Phase: 108 of 109 (Token View Header) — READY TO EXECUTE
-Plan: 108-01 of 1 (not started) — plan-checker passed; run /gsd-execute-phase 108
-Status: Ready to execute
-Last activity: 2026-09-26 — Phase 108 planned (108-01-PLAN.md)
+Phase: 108 (Token View Header) — EXECUTING
+Plan: 1 of 1
+Status: Phase complete — ready for verification
+Last activity: 2026-09-26 — Phase 108 execution started
 
 ## Milestone History — v5.1 (closed 2026-09-19)
 
@@ -254,9 +253,9 @@ promoted from PROJECT.md, and one Phase 80 residual. Same posture as v4.1 and v4
 
 ## Session Continuity
 
-Last session: 2026-09-26T17:20:03.208Z
-Stopped at: Phase 108 context gathered; UI-SPEC waived (D-12) — next /gsd-plan-phase 108
-Resume file: .planning/phases/108-token-view-header/108-CONTEXT.md
+Last session: 2026-09-26T18:31:16.440Z
+Stopped at: Completed 108-01-PLAN.md — tests green (jsdom), D-10 real-browser pass pending /gsd-verify-work; next /gsd-verify-work 108
+Resume file: None
 
 ## Operator Next Steps
 
@@ -366,6 +365,7 @@ Resume file: .planning/phases/108-token-view-header/108-CONTEXT.md
 | Phase 106 P01 | ~10min | 2 tasks | 2 files |
 | Phase 107 P01 | ~55min | 3 tasks | 2 files |
 | Phase 107 P02 | ~30min | 2 tasks | 1 files |
+| Phase 108 P01 | ~20min | 2 tasks | 4 files |
 
 ## Decisions
 
@@ -494,6 +494,7 @@ Resume file: .planning/phases/108-token-view-header/108-CONTEXT.md
 - [Phase 107]: Phase 107: split two CLAUDE.md overclaims into accurate multi-writer attributions (the persisted 'ready to plan Phase X+1' string; quick-tasks-migrate's /gsd-fast vs /gsd-quick behavior) and deleted the stale 'five archived milestone buckets' figure without a replacement number
 - [Phase 107]: Re-ran every 107-01 installed-tree anchor read-only rather than trusting its ledger conclusions, since all four verification gaps traced to verdict prose written from conclusions instead of the source's matching semantics
 - [Phase 107]: Named WR-03, IN-01, IN-03, IN-04 and the IN-05 unwrapped-lines/718-line-figure remainder as residuals rather than fixing them, per CLAUDE.md calibration rule 2 (one gap-closure round)
+- [Phase 108]: Phase 108 Plan 01: asPageHeading prop (108 D-02) selects h1 vs p with one shared class string, keeping exactly one h1 per token page; nav control moved to the player row for both emphases (D-03/D-07); team-name row loses truncation and wraps (D-08)
 
 ## Deferred Items — Acknowledged at Milestone Close
 

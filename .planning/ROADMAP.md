@@ -148,6 +148,7 @@ Tournaments button no longer forces the team name to truncate.
 **Requirements**: VIEW-10, VIEW-11
 
 **Success Criteria** (what must be TRUE):
+
   1. On the token view (`/players/{id}?token=`), the player's name renders as an `<h1>` heading at
      the same weight as the manager/session-viewer layout's name heading, with the jersey number
      shown beneath it — replacing the small muted `#N — Name` line in `PlayerViewHeader`.
@@ -159,12 +160,13 @@ Tournaments button no longer forces the team name to truncate.
   4. The manager layout and the session-viewer layout — both of which already render an `<h1>` name
      today — are visually unchanged by this phase.
 
-**Plans**: 1 plan
+**Plans**: 1/1 plans executed
 
 **UI hint**: yes (UI-SPEC waived by 108-CONTEXT.md D-12)
 
 Plans:
-- [ ] 108-01-PLAN.md — Rework `PlayerViewHeader`: player name as the page `<h1>` (on `/players/{id}?token=` only) with `#N` beneath, nav control moved to the player row, team name wraps in full; red-checked jsdom tests plus a 360/390px real-browser pass
+
+- [x] 108-01-PLAN.md — Rework `PlayerViewHeader`: player name as the page `<h1>` (on `/players/{id}?token=` only) with `#N` beneath, nav control moved to the player row, team name wraps in full; red-checked jsdom tests plus a 360/390px real-browser pass
 
 ### Phase 109: Pitch View
 
@@ -177,6 +179,7 @@ the pitch diagram, not `PlayerViewHeader`)
 **Requirements**: VIEW-12, VIEW-13, VIEW-14
 
 **Success Criteria** (what must be TRUE):
+
   1. Every player page's Stats/Card toggle becomes a three-way Stats/Card/Pitch control; selecting
      Pitch renders that single player's position-minutes pitch diagram, visually matching the
      per-player pitch card `/stats` already renders (`PositionBreakdownTable`'s `PitchView`).
@@ -195,6 +198,7 @@ the pitch diagram, not `PlayerViewHeader`)
 **UI hint**: yes
 
 Plans:
+
 - [ ] 109-01: TBD (assigned during `/gsd-plan-phase 109`)
 
 ---
@@ -203,7 +207,7 @@ Plans:
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 108 — Token View Header | 0/1 | Not started | - |
+| 108 — Token View Header | 1/1 | In Progress|  |
 | 109 — Pitch View | 0/TBD | Not started | - |
 
 Phases 1–107 (v0.1–v5.4): all complete — see `.planning/milestones/` for per-milestone detail.

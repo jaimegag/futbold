@@ -7,8 +7,8 @@
 
 ### Token View Header
 
-- [ ] **VIEW-10**: A token viewer (`/players/{id}?token=`) sees the player's name as the page heading — an `<h1>` at the same weight as the manager/viewer layout — with the jersey number beneath, replacing the small muted `#N — Name` line in `PlayerViewHeader`
-- [ ] **VIEW-11**: A token viewer's Tournaments button sits on the player row (right side), so the team-name row spans the full header width; the configured team name is shown in full at 360px and 390px — wrapping to a second line if needed, never clipped with "…" — verified in a real browser, not jsdom
+- [x] **VIEW-10**: A token viewer (`/players/{id}?token=`) sees the player's name as the page heading — an `<h1>` at the same weight as the manager/viewer layout — with the jersey number beneath, replacing the small muted `#N — Name` line in `PlayerViewHeader`
+- [x] **VIEW-11**: A token viewer's Tournaments button sits on the player row (right side), so the team-name row spans the full header width; the configured team name is shown in full at 360px and 390px — wrapping to a second line if needed, never clipped with "…" — verified in a real browser, not jsdom
 
 ### Pitch View
 
@@ -32,13 +32,14 @@ None deferred from this milestone's scoping.
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| VIEW-10 | Phase 108 | Pending |
-| VIEW-11 | Phase 108 | Pending |
+| VIEW-10 | Phase 108 | Complete |
+| VIEW-11 | Phase 108 | Complete |
 | VIEW-12 | Phase 109 | Pending |
 | VIEW-13 | Phase 109 | Pending |
 | VIEW-14 | Phase 109 | Pending |
 
 **Coverage:**
+
 - v5.5 requirements: 5 total
 - Mapped to phases: 5
 - Unmapped: 0

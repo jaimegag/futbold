@@ -345,10 +345,11 @@ existence, and resuming `/gsd-execute-phase` on a phase whose verification passe
 died before marking complete finishes the job and reaches `close_phase_todos`.
 
 Verified against gsd-core 1.14.0 on 2026-09-25 in a throwaway worktree, run twice (full evidence in
-this plan's SUMMARY): run 1's three flags were all `true` with a real diff behind each; run 2
-correctly flipped `roadmap_updated`/`requirements_updated` to `false` while `state_updated` stayed
-`true` (only a timestamp changed) — a discrimination `fs.existsSync()` could never produce, and
-`cmdPhaseComplete` sets both flags only via `contentChangedAfterNormalize`. The resume-and-close
+`.planning/phases/107-gsd-core-notes-refresh/107-01-SUMMARY.md`): run 1's three flags were all
+`true` with a real diff behind each; run 2 correctly flipped `roadmap_updated`/`requirements_updated`
+to `false` while `state_updated` stayed `true` (only a timestamp changed) — a discrimination
+`fs.existsSync()` could never produce, and `cmdPhaseComplete` sets all three flags only via
+`contentChangedAfterNormalize`. The resume-and-close
 claim holds too: `execute-phase.md`'s "resuming at update_roadmap (#3684)" branch continues into
 `update_roadmap` → `auto_copy_learnings` → `close_phase_todos`. Neither touches the
 prose-delegation + interactive-confirm wall above, so **keep verifying the checkbox.**
@@ -360,13 +361,13 @@ longer skips to the positionally-last phase on a mixed-grammar roadmap (dash-sep
 **Phase N — Name**` rows mixed with colon-separated ones).
 
 Verified against gsd-core 1.14.0 on 2026-09-25. Archived-milestone-jump: **reachable here,
-confirmed live** — this plan's own probe resolved Phase 107 as `next_phase: null` /
+confirmed live** — Phase 107's probe resolved Phase 107 as `next_phase: null` /
 `is_last_phase: true`, ROADMAP diff touching only Phase 107's rows, corroborated by `phase.cjs`
 scoping its next-phase scan through `extractCurrentMilestone`. Mixed-grammar: **not reachable here**
 (zero dash-grammar rows vs sixteen colon-grammar) — source read only: the checkbox pattern's
 separator class now accepts `[—–:-]`, not colon only. The `**Requirements**:` under-select warning
-is also source-read only (this phase's own line carries a single ID). None of the three changes the
-wall above.
+is also source-read only (Phase 107's `**Requirements**:` line carries a single ID). None of the
+three changes the wall above.
 
 **Ordering does not matter.** Running `/gsd-secure-phase` before `/gsd-verify-work` does *not*
 fix it — that only satisfies the `threats_open: 0` precondition, after which you hit the same

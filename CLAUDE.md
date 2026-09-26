@@ -357,15 +357,27 @@ before the migration). Re-check them rather than trusting the citations above. D
 `transition.md` 169→165→203→203→205 (the write) and 120-122→153-157→155-157→157-159 (the
 confirm gate).
 
-**1.12.0 narrowed the blast radius without fixing the cause; 1.13.0 did not touch it either.** Two
-related things landed in 1.12.0, and both are worth knowing: `phase complete` now reports
-`roadmap_updated`/`state_updated` **honestly** (they previously read `fs.existsSync()`, so both were
-`true` for any project that merely *had* the file — a rollup that wrote nothing was
-indistinguishable from one that worked), and resuming
-`/gsd-execute-phase` on a phase whose verification passed but whose run died before marking
-complete now finishes the job, closing phase todos on that path. Neither touches the
-prose-delegation + interactive-confirm wall described above, so **keep verifying the checkbox.**
-**Not re-checked against the installed 1.14.0** — named residual, D-101-14.
+**1.12.0 narrowed the blast radius without fixing the cause; 1.13.0 did not touch it either.**
+`phase complete` reports `roadmap_updated`/`state_updated` from a real content diff, not mere file
+existence, and resuming `/gsd-execute-phase` on a phase whose verification passed but whose run
+died before marking complete finishes the job and reaches `close_phase_todos`.
+
+Verified against gsd-core 1.14.0 on 2026-09-25 by direct behavioral proof: `query phase.complete
+107` run twice inside a throwaway `git worktree` (never the live tree) with a throwaway
+completion-record fixture, since the real Phase 107 has no plan `*-SUMMARY.md` while this very
+check is running under it. Run 1 returned `roadmap_updated: true`, `state_updated: true`,
+`requirements_updated: true` with a real diff behind each; run 2, against unchanged inputs,
+correctly flipped `roadmap_updated`/`requirements_updated` to `false` (their files were
+byte-identical to the run-1 snapshot) while `state_updated` correctly stayed `true` (only
+STATE.md's own timestamp had changed) — a discrimination the old `fs.existsSync()` reporting could
+never produce, since all three files exist on both runs. Confirmed by source read too:
+`phase.cjs`'s `cmdPhaseComplete` initializes `roadmapUpdated`/`stateUpdated` to `false` next to a
+comment naming the old `fs.existsSync()` behavior as the thing being avoided, and both flags are
+set only via `contentChangedAfterNormalize`. Still holds. The resume-and-close-todos claim is
+confirmed by `execute-phase.md`: its "resuming at update_roadmap (#3684)" branch continues into the
+step sequence `update_roadmap` → `auto_copy_learnings` → `close_phase_todos`, so a resumed run does
+reach `close_phase_todos`. Still holds. Neither touches the prose-delegation + interactive-confirm
+wall described above, so **keep verifying the checkbox.**
 
 **1.13.0 fixed two ways `phase complete` picked the WRONG phase — both reachable here.** Completing
 a phase no longer jumps backwards into an archived milestone (on newest-milestone-first roadmaps the

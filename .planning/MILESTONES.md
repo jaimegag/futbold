@@ -1,5 +1,52 @@
 # Milestones
 
+## v5.4 v5.3 Residuals & GSD Notes Refresh (Shipped: 2026-09-26)
+
+**Phases completed:** 3 phases (105–107), 5 plans, 9 tasks
+
+**Goal:** Pay down the v5.3 accessibility and maintainability residuals on the stats podium and the
+match timeline, and re-check the stale gsd-core claims in CLAUDE.md against the installed 1.14.0
+tree.
+
+**Stats:** 68 commits before the close commits, over 3 days (2026-09-24 → 2026-09-26). The only
+product code changed is 4 frontend files (`TopPerformersTable`, `MatchEventTimeline`, and their
+tests): +307 / −61. No backend or schema change, so V16 is still free. Git range: tag `v5.3` → tag
+`v5.4`.
+
+**Requirements:** 7/7 satisfied: STAT-20, STAT-21, TEST-23, MATCH-13, MATCH-14, MATCH-15, DOC-18.
+The milestone audit returned **`passed`**: 7/7 requirements, 3/3 phases, 4/4 integration surfaces,
+2/2 flows. Nyquist is compliant on 105 and 106. 107 is docs-only and has no test surface.
+
+**Closeout:** `verified_closeout`. Known verification overrides: **0 newly acknowledged, 2 carried
+forward** from prior closes (see STATE.md Deferred Items). The pre-close audit found two pending
+residual todos. The operator chose to resolve them rather than acknowledge them:
+- `f4c1098c` fixed two misleading MatchEventTimeline comments.
+- `ccc58b62` fixed four Phase 107 named residuals in CLAUDE.md.
+
+These changes touched files covered by the 106 and 107 verifications, so both were re-verified
+against the diff and re-fingerprinted. The frontend suite passed 528/528. The doc-links check
+passed 6/0 in a clean worktree.
+
+**Known gaps (non-blocking):** none tracked as todos. Phase 105's podium toggle knowingly fails
+WCAG 2.5.3 label-in-name (operator decision D-04, pinned by a code comment). Revisit it only if a
+voice-control user reports it.
+
+**Key accomplishments:**
+
+- Every podium "+N more"/"Show less" toggle now has an accessible name that includes its card and
+  rank value, plus `aria-expanded`. The unused `PerformerRank.place` field is gone, and the
+  name-sort test title no longer claims "case-insensitive". There is no visible change.
+- MatchEventTimeline's empty and hidden-only messages now come from one `TimelineMessage`
+  sub-component on a single render path. A polite `sr-only` live region announces "N substitutions
+  hidden", and its DOM position stays the same across the toggle.
+- The substitutions-only, toggle-off state was confirmed in a real browser at 1280px and 390px on a
+  throwaway match. The throwaway was then removed, and a database snapshot proved it.
+- All six stale gsd-core claims in CLAUDE.md were re-probed against the installed 1.14.0 source,
+  and none of the "not re-checked" markers remain. The `status: planning` mechanism and the
+  under-select warning were corrected, and one gap-closure round was run.
+
+---
+
 ## v5.3 Stats Podium, Timeline Filter & Card Cleanup (Shipped: 2026-09-24)
 
 **Phases completed:** 3 phases (102–104), 4 plans, 11 tasks

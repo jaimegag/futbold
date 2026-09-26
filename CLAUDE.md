@@ -344,7 +344,7 @@ existence, and resuming `/gsd-execute-phase` on a phase whose verification passe
 died before marking complete finishes the job and reaches `close_phase_todos`.
 
 Verified against gsd-core 1.14.0 on 2026-09-25 in a throwaway worktree, run twice (full evidence in
-`.planning/phases/107-gsd-core-notes-refresh/107-01-SUMMARY.md`): run 1's three flags were all
+`.planning/milestones/v5.4-phases/107-gsd-core-notes-refresh/107-01-SUMMARY.md`): run 1's three flags were all
 `true` with a real diff behind each; run 2 correctly flipped `roadmap_updated`/`requirements_updated`
 to `false` while `state_updated` stayed `true` (only a timestamp changed) — a discrimination
 `fs.existsSync()` could never produce, and `cmdPhaseComplete` sets all three flags only via

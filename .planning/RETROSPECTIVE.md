@@ -4,6 +4,58 @@ Living retrospective — one section per milestone, cross-milestone trends at bo
 
 ---
 
+## Milestone: v5.4 — v5.3 Residuals & GSD Notes Refresh
+
+**Shipped:** 2026-09-26
+**Phases:** 3 (105–107) | **Plans:** 5 | **Tasks:** 9
+
+### What Was Built
+- Accessible names (card and rank value) plus `aria-expanded` on every podium "+N more"/"Show less"
+  toggle. The dead `PerformerRank.place` is gone, and the name-sort test has an honest title
+  (STAT-20/21, TEST-23)
+- A polite `sr-only` live region announcing "N substitutions hidden". The timeline's two message
+  early returns were folded into one `TimelineMessage` sub-component (MATCH-13/15)
+- A real-browser check of the substitutions-only, toggle-off state at 1280px and 390px on throwaway
+  data, removed afterwards and proven gone with psql counts (MATCH-14)
+- CLAUDE.md's gsd-core notes re-probed against the installed 1.14.0 source, with every "not
+  re-checked" marker gone (DOC-18)
+
+### What Worked
+- **A residuals-only milestone stayed small.** Seven requirements from six todos plus one doc
+  remainder. Only four product files changed. The audit passed with 0 blockers, and every phase had
+  its full artifact set.
+- **The one-round rule held under pressure.** Phase 107's verifier found a new wrong clause after
+  the single gap-closure round. The rule sent it to the user as a one-clause UAT decision rather
+  than a second planned round.
+- **Resolving at the close instead of acknowledging.** The audit's two residual todos were a
+  six-line job, so the close ended verified rather than override. That is the first
+  verified_closeout since v5.0.
+
+### What Was Inefficient
+- **Phase 107 needed a gap-closure round for a docs-only change.** Three of its re-probed claims
+  were restated wrongly on the first pass. The last over-scoped clause was introduced by that
+  round's own fix, partly copied from the verifier's gap prescription.
+- **Fixing residuals at the close staled two verifications.** The comment and wording fixes touched
+  covered files, so 106 and 107 needed a recorded re-verification before re-fingerprinting.
+
+### Patterns Established
+- A knowingly accepted accessibility gap gets pinned twice: as a decision (D-04) and as a code
+  comment where the next editor looks.
+- Throwaway browser-check data needs a before/after database snapshot, not an absence in the UI.
+- When a close-time fix touches a covered file, re-verify the diff in the report *then*
+  re-fingerprint through the CLI. Never re-stamp blind.
+
+### Key Lessons
+- A "re-checked by source read" stamp certifies only what was actually read. Stamp the clause, not
+  the paragraph.
+- A verifier's gap prescription is a draft, not a spec. Wording lifted from one reintroduced the
+  defect class it described.
+
+### Cost Observations
+- Sessions and model mix were not captured at the time; left blank rather than reconstructed.
+
+---
+
 ## Milestone: v5.3 — Stats Podium, Timeline Filter & Card Cleanup
 
 **Shipped:** 2026-09-24
@@ -1631,18 +1683,18 @@ overclaim into a real asymmetry between `milestone.cjs` (two accepted values) an
 from memory (the same norm the header note sets), the two most recent milestones are recorded here
 with first-hand figures only, and `—` where a metric was never captured at the time.
 
-| Metric | v5.0 | v5.1 | v5.2 | v5.3 |
-|--------|------|------|------|------|
-| Phases | 4 (92–95) | 4 (96–99) | 2 (100–101) | 3 (102–104) |
-| Plans | 16 | 11 | 7 | 4 |
-| Tasks | 41 | 25 | 16 | 11 |
-| Requirements | 9/9 | 8/8 | 5/5 | 6/6 |
-| Commits / span | 140 over 7 days | 115 over 4 days | 60 over 3 days | 65 over 3 days |
-| Files changed | 51 code files (+4,476/−779) | 34 non-planning files (+1,335/−208); 101 total | 9 non-planning files (+866/−58); 44 total | 16 non-planning files (+1,743/−293); 67 total |
-| Gap closure plans needed | 2 (94-04, 94-05) | 1 (98-03) — plus Phase 99 added mid-milestone from Phase 96 UAT | 0 — but three audit blockers closed post-hoc on Phase 100 (secure/validate/re-verify), which is the same cost under a different name | 0 |
-| Milestone audit | passed 9/9, integration 9/9, flows 4/4, 0 blockers | tech_debt 8/8, phases 4/4, integration 8/8, flows 4/4, **0 blockers** | **gaps_found — 3 blockers**, all Phase 100 coverage artifacts, all closed in place; re-scored 5/5, 2/2, 3/3, 4/4 | tech_debt 6/6, phases 3/3, integration 6/6, flows 3/3, **0 blockers** |
-| Closeout | verified_closeout (0 new, 3 carried) | override_closeout (0 new, 2 carried) — four stale digests, diagnosed not re-stamped | override_closeout (3 new, 2 carried) — one stale digest, cause narrowed to a single planning file | override_closeout (6 new, 3 carried) — acknowledgements only; **verification freshness clean** after the `covered_files` root-cause fix |
-| UAT | 4 phases UAT-passed | 96 (4/4), 97 (4/4), 99 (1/1); **98 has no UAT file** — its two human checks were discharged in-session and recorded in 98-VERIFICATION.md | 100 (13/13, 0 issues) and 101 (10/10) — but 100's ran *after* the phase was marked complete, prompted by the audit | 102, 103, 104 all `complete` |
+| Metric | v5.0 | v5.1 | v5.2 | v5.3 | v5.4 |
+|--------|------|------|------|------|------|
+| Phases | 4 (92–95) | 4 (96–99) | 2 (100–101) | 3 (102–104) | 3 (105–107) |
+| Plans | 16 | 11 | 7 | 4 | 5 |
+| Tasks | 41 | 25 | 16 | 11 | 9 |
+| Requirements | 9/9 | 8/8 | 5/5 | 6/6 | 7/7 |
+| Commits / span | 140 over 7 days | 115 over 4 days | 60 over 3 days | 65 over 3 days | 68 over 3 days |
+| Files changed | 51 code files (+4,476/−779) | 34 non-planning files (+1,335/−208); 101 total | 9 non-planning files (+866/−58); 44 total | 16 non-planning files (+1,743/−293); 67 total | 4 frontend files (+307/−61) plus CLAUDE.md; 53 total before the close |
+| Gap closure plans needed | 2 (94-04, 94-05) | 1 (98-03) — plus Phase 99 added mid-milestone from Phase 96 UAT | 0 — but three audit blockers closed post-hoc on Phase 100 (secure/validate/re-verify), which is the same cost under a different name | 0 | 1 (107-02, docs-only) |
+| Milestone audit | passed 9/9, integration 9/9, flows 4/4, 0 blockers | tech_debt 8/8, phases 4/4, integration 8/8, flows 4/4, **0 blockers** | **gaps_found — 3 blockers**, all Phase 100 coverage artifacts, all closed in place; re-scored 5/5, 2/2, 3/3, 4/4 | tech_debt 6/6, phases 3/3, integration 6/6, flows 3/3, **0 blockers** | **passed** 7/7, phases 3/3, integration 4/4, flows 2/2, 0 blockers |
+| Closeout | verified_closeout (0 new, 3 carried) | override_closeout (0 new, 2 carried) — four stale digests, diagnosed not re-stamped | override_closeout (3 new, 2 carried) — one stale digest, cause narrowed to a single planning file | override_closeout (6 new, 3 carried) — acknowledgements only; **verification freshness clean** after the `covered_files` root-cause fix | **verified_closeout** (0 new, 2 carried) — two residual todos fixed at the close; 106/107 re-verified and re-fingerprinted |
+| UAT | 4 phases UAT-passed | 96 (4/4), 97 (4/4), 99 (1/1); **98 has no UAT file** — its two human checks were discharged in-session and recorded in 98-VERIFICATION.md | 100 (13/13, 0 issues) and 101 (10/10) — but 100's ran *after* the phase was marked complete, prompted by the audit | 102, 103, 104 all `complete` | 105 (4/4), 106 (3/3), 107 (1/1), 0 issues |
 
 **Trend confirmed in v5.1 — the staleness question is now a solved procedure, not a judgment call.**
 v5.0 established that `verification: stale` is a fingerprint question; v5.1 closed the loop by

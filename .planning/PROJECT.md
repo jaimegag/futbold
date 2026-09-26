@@ -4,7 +4,14 @@
 
 A web application for a soccer team manager/coach to organize their team — managing the roster, planning tournaments and matches, tracking results, player stats, and season standings — with stats flowing in automatically from SubTime CSV exports. Players can view their own stats and results via a private read-only link.
 
-**Current state (v5.3 shipped 2026-09-24):** 104 phases complete across milestones v0.1–v5.3. **The Top Scorer and Top Assister cards on `/stats` are a three-place leaderboard.** Ranks go by distinct value (8, 5, 5, 3 → 8, 5, 3), players on 0 are never ranked, and a rank tied more than three ways shows three names plus a "+N more"/"Show less" control, with no overflow at 360px. **The match events timeline has a "Show substitutions" toggle.** It is on by default, lives only for the page view, hides every substitution including OUT-only lines, and never touches goals or cards. **The stats-filter seeding now lives in one `useStatsFilterDefaults` hook**, which replaced three copy-pasted blocks across `/cards`, the trading card and `/stats`. That removal also fixed a real defect: switching to an already-cached player kept the previous player's filter defaults. The PlayerForm dialog "still mounted after close" observation was diagnosed in a real browser and closed as expected Radix exit-animation behaviour, with no code change. No schema change, so **V16 is still free**.
+**Current state (v5.4 shipped 2026-09-26):** 107 phases complete across milestones v0.1–v5.4. **The v5.3 residuals are paid down with no visible change.** Every podium "+N more"/"Show less" toggle on `/stats` now has an accessible name that includes its card and rank value, plus `aria-expanded`. The unused `PerformerRank.place` field is gone, and the name-sort test title says what it proves. **The match timeline's "Show substitutions" toggle now speaks.** When it is unchecked, a polite visually hidden live region announces "N substitutions hidden". The region stays empty while substitutions are shown. The empty and hidden-only messages now come from one `TimelineMessage` sub-component on a single render path. The substitutions-only, toggle-off state was confirmed in a real browser at 1280px and 390px. **CLAUDE.md's gsd-core notes were re-probed against the installed 1.14.0 source.** No "not re-checked" markers remain, and two claims that had been stated wrongly were corrected: where `status: planning` comes from, and the `phase complete` under-select warning. Frontend suite: **44 files / 528 tests**. No schema change, so **V16 is still free**.
+
+<details>
+<summary>Prior state (v5.3 shipped 2026-09-24)</summary>
+
+**Prior state (v5.3 shipped 2026-09-24):** 104 phases complete across milestones v0.1–v5.3. **The Top Scorer and Top Assister cards on `/stats` are a three-place leaderboard.** Ranks go by distinct value (8, 5, 5, 3 → 8, 5, 3), players on 0 are never ranked, and a rank tied more than three ways shows three names plus a "+N more"/"Show less" control, with no overflow at 360px. **The match events timeline has a "Show substitutions" toggle.** It is on by default, lives only for the page view, hides every substitution including OUT-only lines, and never touches goals or cards. **The stats-filter seeding now lives in one `useStatsFilterDefaults` hook**, which replaced three copy-pasted blocks across `/cards`, the trading card and `/stats`. That removal also fixed a real defect: switching to an already-cached player kept the previous player's filter defaults. The PlayerForm dialog "still mounted after close" observation was diagnosed in a real browser and closed as expected Radix exit-animation behaviour, with no code change. No schema change, so **V16 is still free**.
+
+</details>
 
 <details>
 <summary>Prior state (v5.2 shipped 2026-09-22)</summary>
@@ -59,30 +66,41 @@ A web application for a soccer team manager/coach to organize their team — man
 
 A manager can run their entire team — roster to results — in one place, with stats flowing in automatically from SubTime CSV exports and available to players without extra work.
 
-## Current Milestone: v5.4 v5.3 Residuals & GSD Notes Refresh
+## Last Milestone: v5.4 v5.3 Residuals & GSD Notes Refresh — ✅ SHIPPED 2026-09-26
 
-**Goal:** Clear every item carried forward from v5.3 except SEED-001: the six info-level audit
-residuals, and the half of D-101-14 that was never re-checked against gsd-core 1.14.0.
+**Goal (delivered):** Clear every item carried forward from v5.3 except SEED-001: the six
+info-level audit residuals, and the half of D-101-14 that was never re-checked against gsd-core
+1.14.0.
 
-**Target features:**
-- **Podium "+N more" accessible name** — each button gets an `aria-label` naming its card and rank,
-  plus `aria-expanded`
-- **Drop `PerformerRank.place`** — operator call: drop, not render (the podium carries no
-  place labels by v5.3 design); tests that read it assert on the rendered output instead
-- **"Case-insensitive" test title** — operator call: rename it to what it proves; the comparator is
-  unchanged
-- **Show-substitutions hidden count read aloud** — a visually hidden `aria-live="polite"` span
-  announcing "N substitutions hidden"
-- **Substitutions-only timeline state, checked in a real browser** at 1280px and 390px, on a
-  throwaway match that is removed afterwards
-- **`MatchEventTimeline` render branches** — fold the empty and substitutions-hidden messages into one
-  state→message map or sub-component, with no visual change (pulled forward by operator call; the
-  todo said to wait for a sixth branch)
-- **D-101-14 remainder** — re-check the five CLAUDE.md claims marked *not re-checked against the
-  installed 1.14.0* against the installed tree, located by content rather than line number; update
-  the claims that hold and delete the ones that do not
+**Delivered:** 3 phases (105–107), 5 plans, 9 tasks, 7/7 requirements, 68 commits over 3 days
+(2026-09-24 → 2026-09-26). Only 4 product files changed, all frontend, +307/−61. The milestone
+audit returned **passed**: 7/7 requirements, 3/3 phases, 4/4 integration surfaces, 2/2 flows,
+0 blockers. The closeout was **verified**. Its two residual todos were fixed before the close rather
+than acknowledged.
 
-## Last Milestone: v5.3 Stats Podium, Timeline Filter & Card Cleanup — ✅ SHIPPED 2026-09-24
+- **Podium toggle accessible names (STAT-20, STAT-21, TEST-23).** Each toggle's `aria-label`
+  includes its card and rank value, plus `aria-expanded`. The unused `place` field is dropped, and
+  the test title was renamed to what the test proves. WCAG 2.5.3 label-in-name is knowingly
+  declined (D-04). Phase 105
+- **Substitution toggle announces itself (MATCH-13, MATCH-14, MATCH-15).** A polite `sr-only`
+  status region announces the hidden count. The two early returns were replaced by one
+  `TimelineMessage` sub-component, with existing test assertions unedited. The substitutions-only
+  state was checked in a real browser at 1280px and 390px on a throwaway match, which was then
+  removed. Phase 106
+- **gsd-core notes refresh (DOC-18).** All six D-101-14 markers were re-probed against the
+  installed tree and located by content. Three inaccurate mechanism claims were corrected after one
+  gap-closure round. The last over-scoped clause was fixed at UAT. Phase 107
+
+**What this milestone paid for.** *A mechanism stamp is only as good as the clause it sits on.*
+Phase 107 fixed three wrong claims, and in doing so introduced a new over-scoped clause
+("only…on the interactive path") under a fresh "re-checked by source read" stamp. The wording was
+partly copied from the prior verification's own gap prescription. The one-round rule
+(calibration rule 2) held: the clause was fixed at UAT instead of by opening a second round.
+*Residuals get cheaper the closer to the source they are fixed.* The close-time choice to resolve
+the two todos rather than acknowledge them cost two small commits plus a re-verification, not a
+future phase.
+
+## Previous Milestone: v5.3 Stats Podium, Timeline Filter & Card Cleanup — ✅ SHIPPED 2026-09-24
 
 **Goal (delivered):** Make the stats and match views more informative, and pay down the
 trading-card filter debt together with its known defects.
@@ -113,7 +131,10 @@ verifiers listing the milestone-wide `REQUIREMENTS.md` in `covered_files`, and e
 close edits that file. The v5.3 close proved it with `git diff` and re-fingerprinted without the
 file. CLAUDE.md now keeps the verifier from listing it.
 
-## Previous Milestone: v5.2 Filter Defaults, Roster Ordering & Validation Backfill — ✅ SHIPPED 2026-09-22
+<details>
+<summary>Historical: v5.2 Filter Defaults, Roster Ordering & Validation Backfill — shipped 2026-09-22</summary>
+
+### v5.2 Filter Defaults, Roster Ordering & Validation Backfill — ✅ SHIPPED 2026-09-22
 
 **Goal (delivered):** Fix two filter/ordering defaults that read wrong, and close the
 validation-traceability ledger carried forward since v4.2.
@@ -164,6 +185,8 @@ verification can.* Phase 100 closed carrying no `SECURITY.md`, no `VALIDATION.md
 "two open items before close" named two items that were **both about Phase 101**. Phase 100's
 identical pair was tracked nowhere: not in STATE.md, not in ROADMAP.md, not in its own
 VERIFICATION.md. All three were closable retroactively in place.
+
+</details>
 
 <details>
 <summary>Historical: v5.1 Positions, Import Fixes & Mobile Polish — shipped 2026-09-19</summary>
@@ -603,20 +626,18 @@ integration seams, 4/4 E2E flows, 0 blockers.
 - ✓ Switching to an already-cached player re-seeds the filter dropdowns to that player's defaults — v5.3 (CARD-24)
 - ✓ Viewers can hide and re-show substitution events (OUT-only included) on the match events timeline. It is on by default, not persisted, and goals and cards are unaffected — v5.3 (MATCH-12)
 - ✓ The PlayerForm dialog's still-mounted-after-close observation was diagnosed and closed with evidence as documented Radix behaviour — v5.3 (ROST-12)
+- ✓ Each podium "+N more"/"Show less" toggle has an accessible name giving its card and rank value, and reports `aria-expanded` — v5.4 (STAT-20; WCAG 2.5.3 label-in-name knowingly declined, D-04)
+- ✓ `PerformerRank` carries no `place` field, and the tests assert on rendered output instead, with no visible change — v5.4 (STAT-21)
+- ✓ The `TopPerformersTable` name-sort test title describes what it proves, and the comparator is unchanged — v5.4 (TEST-23)
+- ✓ Unchecking "Show substitutions" announces "N substitutions hidden" through a polite visually hidden live region, which stays silent while they are shown — v5.4 (MATCH-13)
+- ✓ The substitutions-only, toggle-off timeline state is confirmed in a real browser at 1280px and 390px, with the throwaway data removed — v5.4 (MATCH-14)
+- ✓ `MatchEventTimeline`'s empty and hidden-only messages come from one sub-component on one render path, with existing tests unedited — v5.4 (MATCH-15)
+- ✓ CLAUDE.md's gsd-core claims are re-checked against the installed 1.14.0 tree, and no "not re-checked" marker remains — v5.4 (DOC-18)
 
 ### Active
 
-**Milestone v5.4 v5.3 Residuals & GSD Notes Refresh** (started 2026-09-24) — tracked with REQ-IDs
-in `.planning/REQUIREMENTS.md`. Phase numbering continues from **104** (first phase is **105**); no
-schema change expected, so Flyway **V16** stays free.
-
-- [ ] Podium "+N more" button accessible name (card + rank context)
-- [ ] Drop the unused `PerformerRank.place` field
-- [ ] Rename the overclaiming "case-insensitive" test title
-- [ ] Announce the hidden substitutions count via `aria-live`
-- [ ] Real-browser check of the substitutions-only timeline state (1280px / 390px)
-- [ ] Collapse `MatchEventTimeline`'s message branches, with no visual change
-- [ ] D-101-14 remainder — re-check the five unverified CLAUDE.md gsd-core claims on 1.14.0
+**No active milestone.** v5.4 shipped 2026-09-26. The next milestone starts at **Phase 108**, and
+Flyway **V16** is still free. Start with `/gsd-new-milestone`.
 
 **Carried forward, not yet scoped:**
 
@@ -626,9 +647,10 @@ schema change expected, so Flyway **V16** stays free.
 - **Documentation drift from Phase 87's CR-01** — `87-01-PLAN.md` still describes the superseded pre-CR-01 badge mechanism. Recorded rather than silently rewritten: a shipped plan is a historical record.
 - **gsd-core defect 2** (`milestone_name` read-path mis-binding) — still open on **1.14.0, the sixth** consecutive version, deliberately **not filed upstream** (operator decision 2026-08-22). Standing monitor only.
 - ~~**CARD-F1**~~ — **promoted into v5.3 scope** 2026-09-22 and **shipped as CARD-23/CARD-24** (WR-02 fixed alongside). Collapse the two duplicate three-way filter implementations (`CardsPage` tab bar, `PlayerTradingCard`'s `Select`) and the three copy-pasted season-seeding blocks onto one shared definition. Deferred out of v5.2 deliberately: the ask was a behaviour fix, and CARD-21/CARD-22 make the duplication *visible* without depending on removing it. Confirmed non-divergent at close — dormant debt, not an active defect.
+- **Podium toggle label-in-name (WCAG 2.5.3)** — knowingly declined in v5.4 (D-04): the collapsed toggle's accessible name does not start with its visible "+N more". A code comment pins the decision. Revisit only if a voice-control user reports it.
 - **TEST-F1** — keep writing a `VALIDATION.md` per phase going forward. A habit enforced at phase close, not a gate: TEST-22 cleared the backlog, it did not install an enforcement mechanism.
-- ~~**D-101-14**~~ — **promoted into v5.4 scope** 2026-09-24. Five CLAUDE.md gsd-core claims carry an explicit *not re-checked against 1.14.0* stamp (the `quick-tasks-migrate` paragraph, the `revert-phase` exact-`Complete` gate, the phase-completion line numbers, and the "five consecutive upgrades" count). Named residual, not open work.
-- ~~**v5.3 audit residuals**~~ — **all six promoted into v5.4 scope** 2026-09-24 (`place` dropped, test title renamed, by operator call). (6 pending todos, acknowledged at the v5.3 close, all info-level). Podium "+N more" button accessible name. `PerformerRank.place` unused by rendered output. A test title that says "case-insensitive". No aria-live count on the substitutions toggle. The hidden-only substitutions branch has vitest coverage only, no browser check. `MatchEventTimeline` is growing to five return paths.
+- ~~**D-101-14**~~ — **promoted into v5.4 scope** 2026-09-24 and **shipped as DOC-18**. Five CLAUDE.md gsd-core claims carry an explicit *not re-checked against 1.14.0* stamp (the `quick-tasks-migrate` paragraph, the `revert-phase` exact-`Complete` gate, the phase-completion line numbers, and the "five consecutive upgrades" count). Named residual, not open work.
+- ~~**v5.3 audit residuals**~~ — **all six promoted into v5.4 scope** 2026-09-24 and **shipped as STAT-20/21, TEST-23, MATCH-13/14/15** (`place` dropped, test title renamed, by operator call). (6 pending todos, acknowledged at the v5.3 close, all info-level). Podium "+N more" button accessible name. `PerformerRank.place` unused by rendered output. A test title that says "case-insensitive". No aria-live count on the substitutions toggle. The hidden-only substitutions branch has vitest coverage only, no browser check. `MatchEventTimeline` is growing to five return paths.
 - ~~**`PlayerForm` dialog observed still mounted after create and after Cancel**~~ — **promoted into v5.3 scope** 2026-09-22 and **shipped as ROST-12** (closed by diagnosis: documented Radix behaviour) together with WR-02 (`PlayerTradingCard` reset-effect order). — filed as a pending todo at the v5.2 close so it survives its SUMMARY's archival. Unknown severity: a `[role="dialog"]` node surviving close may simply be Radix behaving as documented.
 
 <details>
@@ -876,8 +898,22 @@ and the `LeagueStandingsTable` `useCanWrite()` gate — both shipped (OPS-14, VI
 | Keep milestone-wide planning files (`REQUIREMENTS.md`, `ROADMAP.md`, `STATE.md`) **out of** a VERIFICATION.md's `covered_files` | Every later plan close edits them, so listing them staled each earlier phase with zero change to its code. That forced override closeouts at v5.1 and v5.2 and nearly did at v5.3. The v5.3 close proved the only changed file was REQUIREMENTS.md, re-fingerprinted via `verification.fingerprint`, and added a CLAUDE.md rule the verifier reads | ✓ Good — v5.3 close (`e31c6672`) |
 | Replace copy-pasted seeding effects with **one hook keyed on a `resetKey`**, reset in render phase | The duplicated seeding blocks hid an ordering defect (WR-02). A guard-reset effect was declared after the seed effects it was meant to unblock, so a cached player switch kept stale defaults. One keyed hook removes the ordering question entirely | ✓ Good — v5.3 (CARD-23/24) |
 | Close an "is this a bug?" item **by diagnosis with evidence** when the evidence says no | ROST-12 was scoped fix-or-close. Six real-browser readings showed Radix Presence behaving as documented, so the phase closed with a Diagnosis section and no source change rather than a speculative fix | ✓ Good — v5.3 (ROST-12) |
+| Take a **judged-acceptable accessibility gap** knowingly, and pin it where the next editor looks | The podium toggle's aria-label omits its visible "+N more" (WCAG 2.5.3). The operator picked the requirement's wording over the label-in-name form. The decision is recorded as D-04 *and* as a code comment above the button, so a later review cannot "fix" it without seeing why | ✓ Good — v5.4 (STAT-20, D-04) |
+| A real-browser check on **throwaway data** needs a before/after database snapshot, not just a delete | MATCH-14 seeded a `ZZ throwaway 106` match through the UI, checked it at proven 1280/390 viewports, then removed it through the API. Proving it was gone took psql counts on matches and events, not an absence in the UI | ✓ Good — v5.4 (MATCH-14) |
+| Resolve a residual todo **at the close** when it is cheap, even if it stales a verification | Both v5.4 residuals were a few-line edit. Fixing them staled the 106/107 fingerprints, and that was handled honestly: a re-verification of the diff was recorded in each report, then re-fingerprinted through the CLI, not re-stamped blind. That still costs less than carrying two more acknowledged items | ✓ Good — v5.4 close |
 
-## Current State: v5.3 complete (shipped 2026-09-24)
+## Current State: v5.4 complete (shipped 2026-09-26)
+
+**107 phases complete across v0.1–v5.4.**
+
+- v5.4 (Phases 105–107): the podium toggles and the substitutions toggle are now usable with a
+  screen reader. The timeline's message logic is one sub-component. CLAUDE.md's gsd-core notes are
+  re-probed against the installed 1.14.0 tree. Frontend suite: **44 files / 528 tests**.
+  STAT-20/21, TEST-23, MATCH-13/14/15, DOC-18
+- **The closeout was verified.** The two pre-close residual todos were fixed rather than
+  acknowledged. 2 items acknowledged at earlier closes are still suppressed.
+
+### Previous state: v5.3 complete (shipped 2026-09-24)
 
 **104 phases complete across v0.1–v5.3.**
 
@@ -1175,3 +1211,4 @@ This document evolves at phase transitions and milestone boundaries.
 *2026-09-22: started milestone v5.3 Stats Podium, Timeline Filter & Card Cleanup. Three carried-forward items pulled in by operator call — CARD-F1, WR-02 and the PlayerForm mounted-after-close todo — with every other carried item (SEED-001, the gsd-core monitors, D-101-14) explicitly left out. Plus two new operator asks: a hide-subs toggle on the match events timeline, and a 1st/2nd/3rd podium for Top Scorer/Top Assister where a rank with more than three tied players collapses to "+N more". No research pass. Phase numbering continues from 101.*
 *2026-09-24 after v5.3 milestone. Shipped and archived v5.3 Stats Podium, Timeline Filter & Card Cleanup (Phases 102–104, 4 plans, 6/6 requirements; milestone audit **tech_debt**, 0 blockers). Closeout was override_closeout: 6 newly acknowledged info-level residuals, 3 carried forward. Verification freshness was clean after the close found and fixed the REQUIREMENTS.md `covered_files` cause of the v5.1/v5.2 staleness overrides.*
 *2026-09-24: started milestone v5.4 v5.3 Residuals & GSD Notes Refresh. The operator pulled in every carried-forward item except SEED-001: the six info-level v5.3 audit residuals (podium "+N more" accessible name, unused `PerformerRank.place`, the "case-insensitive" test title, the aria-live count on the substitutions toggle, a browser check of the substitutions-only timeline state, and `MatchEventTimeline`'s render branches) plus the D-101-14 remainder. Operator calls made at scoping: drop `place` rather than render it, and rename the test title rather than change the comparator. The gsd-core defect-2 and REVIEW.md-frontmatter monitors, the Phase 87 plan drift and TEST-F1 stay out: they are monitors, historical records or habits, not work items. No research pass. Phase numbering continues from 104.*
+*2026-09-26 after v5.4 milestone. Shipped and archived v5.4 v5.3 Residuals & GSD Notes Refresh (Phases 105–107, 5 plans, 7/7 requirements; milestone audit **passed**, 0 blockers). Closeout was verified_closeout: 0 newly acknowledged, 2 carried forward. The two pre-close residual todos (MatchEventTimeline comments and four CLAUDE.md wording residuals) were fixed and closed rather than acknowledged, and 106/107 were re-verified and re-fingerprinted. Next phase 108; V16 free.*

@@ -2,38 +2,37 @@
 gsd_state_version: "1.0"
 milestone: v5.4
 milestone_name: v5.3 Residuals & GSD Notes Refresh
-current_phase: 107
-status: completed
-stopped_at: Phase 107 complete (UAT passed 2026-09-26); all v5.4 phases complete — next is /gsd-audit-milestone
-last_updated: "2026-09-26T05:02:46.914Z"
+status: Awaiting next milestone
+stopped_at: Milestone v5.4 shipped 2026-09-26 (tag v5.4); no active milestone — next is /gsd-new-milestone, starting at Phase 108
+last_updated: "2026-09-26T12:45:46.762Z"
 last_activity: 2026-09-26
-last_activity_desc: Phase 107 complete
-state_head: 39bc9530fb94120fd594fdbd5c7dbbfbd1e07a64
+last_activity_desc: Milestone v5.4 completed and archived
+state_head: 5186bfa2d9472bb13d580c8db65de08dd24f3735
 progress:
   total_phases: 3
   completed_phases: 3
   total_plans: 5
   completed_plans: 5
-  percent: 100
+current_phase: 107
 ---
 
 # Project State: Futbold
 
 ## Project Reference
 
-See: .planning/PROJECT.md (updated 2026-09-24 at the v5.4 milestone start)
+See: .planning/PROJECT.md (updated 2026-09-26 at the v5.4 close)
 
 **Core value:** A manager can run their entire team — roster to results — in one place, with stats flowing in automatically from SubTime CSV exports and available to players without extra work.
-**Current focus:** v5.4 milestone close — all phases complete
+**Current focus:** Planning next milestone — v5.4 shipped 2026-09-26; next phase is 108, next Flyway migration V16
 
 ---
 
 ## Current Position
 
-Phase: 107
-Plan: 2 of 2 (complete)
-Status: All phases complete
-Last activity: 2026-09-26 — Phase 107 complete
+Phase: Milestone v5.4 complete
+Plan: —
+Status: Awaiting next milestone
+Last activity: 2026-09-26 — Milestone v5.4 completed and archived
 
 ## Milestone History — v5.1 (closed 2026-09-19)
 
@@ -239,12 +238,12 @@ promoted from PROJECT.md, and one Phase 80 residual. Same posture as v4.1 and v4
 ## Session Continuity
 
 Last session: 2026-09-26T04:33:44.611Z
-Stopped at: Phase 107 complete — all phases complete
+Stopped at: Milestone v5.4 shipped 2026-09-26; no active milestone — next is /gsd-new-milestone
 Resume file: None
 
 ## Operator Next Steps
 
-- Plan Phase 106 with `/gsd-plan-phase 106` (context gathered; UI phase skipped per 106 D-12)
+- Start the next milestone with /gsd-new-milestone
 
 ### Quick Tasks Completed
 
@@ -487,13 +486,22 @@ REQUIREMENTS.md under `.planning/milestones/`.
 Acknowledgement suppresses an item from `audit-open` only while its observed state is unchanged;
 edit the artifact and it resurfaces at the next scan and must be acknowledged again.
 
+**v5.4 close (2026-09-26):** **0 items newly acknowledged. This was a `verified_closeout`.** The
+pre-close audit found two pending todos: `2026-09-25-match-event-timeline-comment-fixes.md` and
+`2026-09-26-claude-md-gsd-notes-107-residuals.md`. The operator chose to resolve them rather than
+acknowledge them. Both were fixed (`f4c1098c`, `ccc58b62`) and closed (`b745bcb7`), and the
+106/107 verifications were re-run and re-fingerprinted (all three phases read `passed`).
+2 previously acknowledged items are still suppressed and carried forward. No table rows were added
+this close.
+
 **v5.3 close (2026-09-24):** **6 items newly acknowledged**, all pending todos, all captured from
 the v5.3 milestone audit's info-level tech debt (commit `9ae198f9`). 3 previously acknowledged items
 are still suppressed and carried forward. The `override_closeout` verdict comes **only** from these
 six acknowledgements. Verification freshness was clean: 102–104 all read `passed` after
 `e31c6672` dropped the milestone-wide `REQUIREMENTS.md` from their `covered_files`. That makes this
 the first close since v4.4 that was not forced to override by staleness. **All six of these residuals
-are now in v5.4 scope** (Phases 105–106; see `.planning/REQUIREMENTS.md`).
+were taken into v5.4 scope** (Phases 105–106; see `.planning/milestones/v5.4-REQUIREMENTS.md`) and
+all shipped there.
 
 | Category | Item | Status | Deferred At | Milestone |
 |----------|------|--------|-------------|-----------|

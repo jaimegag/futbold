@@ -260,14 +260,14 @@ function EventRow({ event }: { event: MatchEvent }) {
   );
 }
 
+type TimelineMessageState = 'empty' | 'hidden-only';
+
 /**
  * MATCH-15/D-01/D-02: the single home for the timeline's two non-card messages — the true-empty
  * state and the D-08 hidden-only state. One local, non-exported sub-component so both messages
  * live in one place instead of two separate early returns; copy and classes are byte-identical
  * to before.
  */
-type TimelineMessageState = 'empty' | 'hidden-only';
-
 function TimelineMessage({ state }: { state: TimelineMessageState }) {
   return (
     <p className="text-sm text-muted-foreground">
@@ -341,8 +341,8 @@ export function MatchEventTimeline({
     ? ''
     : `${substitutionCount} ${substitutionCount === 1 ? 'substitution' : 'substitutions'} hidden`;
 
-  // Rendered once at a stable position in the single render path below (D-03), so toggling
-  // never remounts checkboxRow or its live region.
+  // Rendered once at a fixed position in the single render path below (D-03). The old
+  // two-return shape also reconciled to the same node; this makes that stability structural.
   const checkboxRow = substitutionCount > 0 && (
     <div className="flex items-center gap-2 mb-3">
       <Checkbox

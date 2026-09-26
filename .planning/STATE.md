@@ -4,18 +4,17 @@ milestone: v5.4
 milestone_name: v5.3 Residuals & GSD Notes Refresh
 current_phase: 107
 current_phase_name: GSD Core Notes Refresh
-status: planning
-stopped_at: Phase 107 planned (1 plan, 107-01-PLAN.md; plan-checker passed); not yet executed
-last_updated: "2026-09-26T02:58:10.272Z"
+status: verifying
+stopped_at: Phase 107 Plan 01 executed; CLAUDE.md GSD-section fully re-probed against gsd-core 1.14.0, zero markers remain; ready for /gsd-verify-work 107
+last_updated: "2026-09-26T03:47:12.839Z"
 last_activity: 2026-09-25
-last_activity_desc: Phase 107 planned (1 plan); next is /gsd-execute-phase 107
-state_head: 60454864545d383002d2864723b666cb562e1877
+last_activity_desc: Phase 107 execution started
+state_head: fb96cc454d06916f9d22c4e81854eec2a82da30a
 progress:
   total_phases: 3
   completed_phases: 2
   total_plans: 4
   completed_plans: 3
-  percent: 67
 ---
 
 # Project State: Futbold
@@ -25,16 +24,16 @@ progress:
 See: .planning/PROJECT.md (updated 2026-09-24 at the v5.4 milestone start)
 
 **Core value:** A manager can run their entire team — roster to results — in one place, with stats flowing in automatically from SubTime CSV exports and available to players without extra work.
-**Current focus:** Phase 107 — GSD Core Notes Refresh (not yet discussed)
+**Current focus:** Phase 107 — GSD Core Notes Refresh
 
 ---
 
 ## Current Position
 
-Phase: 107 (GSD Core Notes Refresh) — READY TO EXECUTE
-Plan: 107-01 not started (1 plan, 1 wave)
-Status: Ready to execute — next: /gsd-execute-phase 107
-Last activity: 2026-09-25 — Phase 107 context gathered and planned
+Phase: 107 (GSD Core Notes Refresh) — EXECUTING
+Plan: 1 of 1
+Status: Phase complete — ready for verification
+Last activity: 2026-09-25 — Phase 107 execution started
 
 ## Milestone History — v5.1 (closed 2026-09-19)
 
@@ -239,9 +238,9 @@ promoted from PROJECT.md, and one Phase 80 residual. Same posture as v4.1 and v4
 
 ## Session Continuity
 
-Last session: 2026-09-26T02:07:38.501Z
-Stopped at: Phase 107 context gathered
-Resume file: .planning/phases/107-gsd-core-notes-refresh/107-CONTEXT.md
+Last session: 2026-09-26T03:47:12.809Z
+Stopped at: Phase 107 Plan 01 executed; CLAUDE.md GSD-section fully re-probed against gsd-core 1.14.0, zero markers remain; ready for /gsd-verify-work 107
+Resume file: None
 
 ## Operator Next Steps
 
@@ -348,6 +347,7 @@ Resume file: .planning/phases/107-gsd-core-notes-refresh/107-CONTEXT.md
 | Phase 104 P104-02 | ~25min+checkpoint+~20min | 3 tasks | 1 files |
 | Phase 105 P01 | ~10min | 2 tasks | 2 files |
 | Phase 106 P01 | ~10min | 2 tasks | 2 files |
+| Phase 107 P01 | ~55min | 3 tasks | 2 files |
 
 ## Decisions
 
@@ -472,6 +472,8 @@ Resume file: .planning/phases/107-gsd-core-notes-refresh/107-CONTEXT.md
 - [Phase 104]: [Phase 104]: 104-02: D-12 applied for ROST-12 — all six D-11 real-browser data-state readings show closed once same-tick pre-React-commit A0 artifacts are excluded (React 18 batching, not a defect); todo closed with evidence in completed/, no frontend source changed
 - [Phase 105]: 105-01: podium toggle aria-label locks in the requirement's exact wording (D-01/D-03), knowingly accepts the WCAG 2.5.3 label-in-name gap (D-04), and drops the dead PerformerRank.place field with no new render test since STAT-18 already proves 1st/2nd/3rd rendering (D-06)
 - [Phase 106]: [Phase 106]: 106-01: TimelineMessage sub-component collapses the empty/hidden-only messages onto one render path (D-01..D-04); a present-but-empty sr-only aria-live=polite span inside checkboxRow announces '{N} substitutions hidden' reading the existing substitutionCount, proven to stay the same DOM node across the toggle via a red-first test and a branch-dependent key mutation red-check (D-03, D-05..D-08)
+- [Phase 107]: Phase 107: used a throwaway completion-record + verification-status fixture inside the D-02 probe worktree to unblock query phase.complete 107 (Phase 107 has no SUMMARY yet), producing real behavioral JSON for C3a and C4a instead of falling back to source-read-only proof
+- [Phase 107]: Phase 107: split two CLAUDE.md overclaims into accurate multi-writer attributions (the persisted 'ready to plan Phase X+1' string; quick-tasks-migrate's /gsd-fast vs /gsd-quick behavior) and deleted the stale 'five archived milestone buckets' figure without a replacement number
 
 ## Deferred Items — Acknowledged at Milestone Close
 

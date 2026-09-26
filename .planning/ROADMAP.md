@@ -204,12 +204,12 @@ Plans:
   3. No "not re-checked against the installed 1.14.0" marker remains anywhere in CLAUDE.md.
   4. The `2026-09-20-claude-md-gsd-core-notes-pinned-to-1-13-0` todo is moved to
      `.planning/todos/completed/`.
-**Plans**: 1 plan
+**Plans**: 1/1 plans executed
 
 Plans:
 **Wave 1**
 
-- [ ] 107-01-PLAN.md — re-probe all six D-101-14 markers (D-01) against the installed gsd-core
+- [x] 107-01-PLAN.md — re-probe all six D-101-14 markers (D-01) against the installed gsd-core
   1.14.0 tree. A tracer runs the phase.complete probe in a throwaway worktree for C3 end to end,
   then source reads cover C1, C2 and C4-C6. Each claim is stated plainly or deleted, with content
   anchors instead of line numbers. The folded todo moves to `completed/` via `git mv`, and
@@ -223,7 +223,7 @@ Plans:
 |-------|----------------|--------|-----------|
 | 105 — Top Performers Podium Cleanup | 1/1 | Complete    | 2026-09-24 |
 | 106 — Match Timeline Substitution Accessibility & Refactor | 2/2 | Complete    | 2026-09-25 |
-| 107 — GSD Core Notes Refresh | 0/TBD | Not started | - |
+| 107 — GSD Core Notes Refresh | 1/1 | In Progress|  |
 
 Phases 1–104 (v0.1–v5.3): all complete — see `.planning/milestones/` for per-milestone detail.
 

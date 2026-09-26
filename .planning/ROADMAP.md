@@ -159,12 +159,12 @@ Tournaments button no longer forces the team name to truncate.
   4. The manager layout and the session-viewer layout — both of which already render an `<h1>` name
      today — are visually unchanged by this phase.
 
-**Plans**: TBD
+**Plans**: 1 plan
 
-**UI hint**: yes
+**UI hint**: yes (UI-SPEC waived by 108-CONTEXT.md D-12)
 
 Plans:
-- [ ] 108-01: TBD (assigned during `/gsd-plan-phase 108`)
+- [ ] 108-01-PLAN.md — Rework `PlayerViewHeader`: player name as the page `<h1>` (on `/players/{id}?token=` only) with `#N` beneath, nav control moved to the player row, team name wraps in full; red-checked jsdom tests plus a 360/390px real-browser pass
 
 ### Phase 109: Pitch View
 
@@ -203,7 +203,7 @@ Plans:
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 108 — Token View Header | 0/TBD | Not started | - |
+| 108 — Token View Header | 0/1 | Not started | - |
 | 109 — Pitch View | 0/TBD | Not started | - |
 
 Phases 1–107 (v0.1–v5.4): all complete — see `.planning/milestones/` for per-milestone detail.

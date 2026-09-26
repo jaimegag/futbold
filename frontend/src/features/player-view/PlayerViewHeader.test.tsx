@@ -15,7 +15,7 @@ type RenderProps = {
 };
 
 function renderHeader(props: RenderProps = {}) {
-  const { container } = render(
+  const { container, unmount } = render(
     <MemoryRouter>
       <PlayerViewHeader
         playerName={props.playerName ?? 'Test Player'}
@@ -30,7 +30,7 @@ function renderHeader(props: RenderProps = {}) {
   expect(header.children.length).toBe(2);
   const teamRow = header.children[0] as HTMLElement;
   const playerRow = header.children[1] as HTMLElement;
-  return { header, teamRow, playerRow };
+  return { header, teamRow, playerRow, unmount };
 }
 
 function classesIn(el: Element): string[] {
@@ -109,6 +109,82 @@ describe('PlayerViewHeader', () => {
     for (const cls of classesIn(teamRow)) {
       expect(cls).not.toMatch(/\btruncate\b/);
       expect(cls).not.toMatch(/\btext-ellipsis\b/);
+    }
+  });
+
+  it('D-02: without asPageHeading (the two tournament token pages) the name is a p with the identical class string and the header holds no heading', () => {
+    const { unmount: unmountH1 } = renderHeader({ asPageHeading: true });
+    const h1Class = screen.getByRole('heading', { level: 1 }).getAttribute('class');
+    unmountH1();
+
+    const { playerRow } = renderHeader({
+      navLink: { label: '← My Card', href: '/players/1?token=abc' },
+    });
+
+    expect(screen.queryAllByRole('heading')).toHaveLength(0);
+    const nameEl = within(playerRow).getByText('Test Player');
+    expect(nameEl.tagName).toBe('P');
+    expect(nameEl.getAttribute('class')).toBe(h1Class);
+  });
+
+  it('D-03: the ← My Card link also sits last on the player row, never the team row', () => {
+    const { teamRow, playerRow } = renderHeader({
+      photoUrl: '/photo.jpg',
+      navLink: { label: '← My Card', href: '/players/1?token=abc' },
+    });
+
+    const link = screen.getByRole('link', { name: '← My Card' });
+    expect(playerRow.lastElementChild).toBe(link);
+    expect(teamRow.contains(link)).toBe(false);
+    expect(link.classList.contains('shrink-0')).toBe(true);
+    expect(link.classList.contains('text-muted-foreground')).toBe(true);
+    expect(link.classList.contains('hidden')).toBe(false);
+  });
+
+  it('VIEW-10 empty edge: no photo leaves the name block and nav only; no navLink leaves the name block alone', () => {
+    const { playerRow: withNav, unmount: unmountWithNav } = renderHeader({
+      photoUrl: null,
+      navLink: { label: 'Tournaments', href: '/tournaments?token=abc', emphasis: 'button' },
+    });
+    expect(withNav.children.length).toBe(2);
+    expect(withNav.querySelector('img')).toBeNull();
+
+    unmountWithNav();
+
+    const { playerRow: noNav } = renderHeader({ photoUrl: null });
+    expect(noNav.children.length).toBe(1);
+    expect(screen.queryAllByRole('link')).toHaveLength(0);
+  });
+
+  it('VIEW-10 boundary, precision and encoding edges: #1 and #99 render verbatim, and 2- and 100-character names render in full with the wrap class and nothing truncated', () => {
+    const LONG_NAME =
+      'María-José Ñúñez Østergård de la Peña y Castellanos Villanueva-Fernández Oppenheimer-Brønnøysund Åle';
+    expect(LONG_NAME.length).toBe(100);
+    expect(LONG_NAME.normalize('NFC')).toBe(LONG_NAME);
+
+    const { unmount: unmountShort } = renderHeader({
+      asPageHeading: true,
+      playerName: 'Al',
+      jerseyNumber: 1,
+    });
+    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Al');
+    expect(screen.getByText('#1')).toBeDefined();
+    unmountShort();
+
+    const { header } = renderHeader({
+      asPageHeading: true,
+      playerName: LONG_NAME,
+      jerseyNumber: 99,
+    });
+    const heading = screen.getByRole('heading', { level: 1 });
+    expect(heading.textContent).toBe(LONG_NAME);
+    expect(heading.classList.contains('break-words')).toBe(true);
+    expect(screen.getByText('#99')).toBeDefined();
+    expect(header.textContent).not.toMatch(/…/);
+    for (const cls of classesIn(header)) {
+      expect(cls).not.toMatch(/\btruncate\b/);
+      expect(cls).not.toMatch(/\btext-ellipsis\b/);
+      expect(cls).not.toMatch(/\bline-clamp\b/);
     }
   });
 });

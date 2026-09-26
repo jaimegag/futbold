@@ -1,8 +1,8 @@
 ---
 phase: 107-gsd-core-notes-refresh
 verified: 2026-09-26T04:55:00Z
-status: human_needed
-score: 14/15 must-haves verified
+status: passed
+score: 15/15 must-haves verified
 covered_files:
   - .planning/phases/107-gsd-core-notes-refresh/107-01-PLAN.md
   - .planning/phases/107-gsd-core-notes-refresh/107-01-SUMMARY.md
@@ -13,8 +13,8 @@ covered_files:
   - .planning/phases/107-gsd-core-notes-refresh/107-REVIEW.md
   - .planning/todos/completed/2026-09-20-claude-md-gsd-core-notes-pinned-to-1-13-0.md
   - CLAUDE.md
-covered_digest: "v1:sha256:7c0ccd45c531fbcbb3a0663bf2a01e9d49fb48fc64bc82d2c74a8a9d31ee44f0"
-covered_files_note: "Computed with `gsd_run query verification.fingerprint`. REQUIREMENTS.md, ROADMAP.md and STATE.md are left out on purpose, per CLAUDE.md 'Verification fingerprints'."
+covered_digest: "v1:sha256:88f0e2bb21244a73ce964ad342a3895df47f0b9a3b130304a04c36719a2059df"
+covered_files_note: "Computed with `gsd_run query verification.fingerprint`. REQUIREMENTS.md, ROADMAP.md and STATE.md are left out on purpose, per CLAUDE.md 'Verification fingerprints'. Re-fingerprinted 2026-09-26 after the UAT-1 option (b) one-clause fix to CLAUDE.md line 283 (commit 1a57eeed); doc-links 6/0 in a clean worktree."
 behavior_unverified: 0
 overrides_applied: 0
 re_verification:
@@ -46,7 +46,7 @@ human_verification:
 
 **Phase Goal:** CLAUDE.md's gsd-core claims accurately reflect the installed 1.14.0 tree, with no stale "not re-checked" markers left behind.
 **Verified:** 2026-09-26T04:55:00Z
-**Status:** human_needed (a single decision item: accept a residual or approve a one-clause fix)
+**Status:** passed. The single human item was resolved in UAT on 2026-09-26: the user picked option (b), and the one-clause fix landed in commit 1a57eeed
 **Re-verification:** Yes, after gap-closure plan 107-02
 
 Installed tree: `runtime-identity --raw` returns `{"packageName":"@opengsd/gsd-core","version":"1.14.0"}`. Everything under `~/.claude/` was read only. The only gsd-tools verbs run were `runtime-identity` and `verification.fingerprint`, and neither writes state. `git status --porcelain` is clean and `git worktree list` shows only main.

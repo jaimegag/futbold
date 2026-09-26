@@ -333,10 +333,10 @@ on 2026-09-25 by source read. The bug has now survived SIX consecutive upgrades 
 (archived toolchain → 1.9.1 → 1.10.0 → 1.11.0 → 1.12.0 → 1.13.0 → 1.14.0):
 
 1. `verify-work.md` delegates the transition as *prose* — "Read and follow `transition.md`" — not a CLI call.
-2. `mode: interactive`, and `transition.md` **blocks** on "Ready to mark done and move to Phase [X+1]?" before the write (`gsd_run query phase.complete`). `post_completion_mode` skips this gate only when the caller states completion already ran (execute-phase's auto-chain) — `verify-work.md` doesn't.
+2. `mode: interactive` (the `mode` key in `.planning/config.json`), and `transition.md` **blocks** on "Ready to mark done and move to Phase [X+1]?" before the write (`gsd_run query phase.complete`). `post_completion_mode` skips this gate only when the caller states completion already ran (execute-phase's auto-chain) — `verify-work.md` doesn't.
 3. `verify-work.md` prints "All tests passed. Phase {phase} marked complete." with nothing verifying a write occurred.
 
-`transition.md` is 718 lines; re-locate every fragment above by content, never by line number.
+`transition.md` is long and shifts between releases; re-locate every fragment above by content, never by line number.
 
 **1.12.0 narrowed the blast radius without fixing the cause; 1.13.0 did not touch it either.**
 `phase complete` reports `roadmap_updated`/`state_updated` from a real content diff, not mere file
@@ -424,8 +424,10 @@ holding a copy of `.planning/STATE.md`.
 
 **1.13.0 softened the Quick Tasks case only — the rule above is unchanged for the other three
 tables.** A `quick-tasks-migrate` command (#3730, `markdown-table.cjs`'s `migrateQuickTasksTable`)
-repairs a pre-registry Quick Tasks header onto the canonical schema, folding unmapped columns
-losslessly into `Description`, and no-ops when already canonical or absent.
+repairs an unrecognized Quick Tasks header onto the `with-status` variant — it *adds* a `Status`
+column before `Directory` — folding unmapped columns losslessly into `Description`. It no-ops when
+the header already matches either registered variant (`no-status`, which this repo uses, or
+`with-status`) or the section is absent.
 
 Verified against gsd-core 1.14.0 on 2026-09-25 by source read. **`/gsd-fast` and `/gsd-quick` don't
 run it the same way** (split from the prior single claim): `fast.md` runs it as a shell command
@@ -449,7 +451,8 @@ installed 1.14.0 source on 2026-09-21, the two forward-flip gates **do not accep
   through the `phase.cjs` path but not through the `milestone.cjs` path. This section previously
   stated one combined three-value list attributed to both files — that was wrong for
   `milestone.cjs`, which has never accepted `In Progress`.
-- `revert-phase` flips back only from an **exact** `Complete`. Verified against gsd-core 1.14.0 on
+- `revert-phase` flips back only from a cell that is `Complete` and nothing else (case-insensitive,
+  so `complete`/`COMPLETE` also match). Verified against gsd-core 1.14.0 on
   2026-09-25: `milestone.cjs`'s `cmdRequirementsRevertPhase` gates the flip on
   `/^complete$/i.test(current.trim())`; `phase.cjs` has no second revert implementation.
 

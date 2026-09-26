@@ -1,19 +1,16 @@
 ---
 gsd_state_version: "1.0"
-milestone: v5.4
-milestone_name: v5.3 Residuals & GSD Notes Refresh
-status: Awaiting next milestone
-stopped_at: Milestone v5.4 shipped 2026-09-26 (tag v5.4); no active milestone — next is /gsd-new-milestone, starting at Phase 108
-last_updated: "2026-09-26T12:45:46.762Z"
+milestone: v5.5
+milestone_name: Player View Polish & Pitch
+status: planning
+last_updated: "2026-09-26T14:15:41.268Z"
 last_activity: 2026-09-26
-last_activity_desc: Milestone v5.4 completed and archived
-state_head: 5186bfa2d9472bb13d580c8db65de08dd24f3735
 progress:
-  total_phases: 3
-  completed_phases: 3
-  total_plans: 5
-  completed_plans: 5
-current_phase: 107
+  total_phases: 0
+  completed_phases: 0
+  total_plans: 0
+  completed_plans: 0
+  percent: 0
 ---
 
 # Project State: Futbold
@@ -29,10 +26,10 @@ See: .planning/PROJECT.md (updated 2026-09-26 at the v5.4 close)
 
 ## Current Position
 
-Phase: Milestone v5.4 complete
+Phase: Not started (defining requirements)
 Plan: —
-Status: Awaiting next milestone
-Last activity: 2026-09-26 — Milestone v5.4 completed and archived
+Status: Defining requirements
+Last activity: 2026-09-26 — Milestone v5.5 started
 
 ## Milestone History — v5.1 (closed 2026-09-19)
 

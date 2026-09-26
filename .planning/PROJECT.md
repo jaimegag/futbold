@@ -66,6 +66,21 @@ A web application for a soccer team manager/coach to organize their team — man
 
 A manager can run their entire team — roster to results — in one place, with stats flowing in automatically from SubTime CSV exports and available to players without extra work.
 
+## Current Milestone: v5.5 Player View Polish & Pitch
+
+**Goal:** Give the shared player link (`/players/{id}?token=`) a clear identity header and a
+mobile-safe nav, and add a filterable Pitch view to every player page.
+
+**Target features:**
+- **Prominent player name in the token view** — heading-level name with the jersey number beneath,
+  matching the manager/viewer layout, replacing the small grey `#N — Name` line in
+  `PlayerViewHeader`
+- **Tournaments button moves to the player row (right side)** — the team-name row gets the full
+  width, so a long team name is not clipped with "…" on mobile
+- **Stats / Card / Pitch toggle** — a third view on every player page (manager, viewer, token): the
+  pitch-positions graphic for one player, with a By Tournament / By Season / All Time filter seeded
+  the same way as the Card (operator call: filtered, not all-time only)
+
 ## Last Milestone: v5.4 v5.3 Residuals & GSD Notes Refresh — ✅ SHIPPED 2026-09-26
 
 **Goal (delivered):** Clear every item carried forward from v5.3 except SEED-001: the six
@@ -636,8 +651,14 @@ integration seams, 4/4 E2E flows, 0 blockers.
 
 ### Active
 
-**No active milestone.** v5.4 shipped 2026-09-26. The next milestone starts at **Phase 108**, and
-Flyway **V16** is still free. Start with `/gsd-new-milestone`.
+**Milestone v5.5 Player View Polish & Pitch** (started 2026-09-26) — tracked with REQ-IDs in
+`.planning/REQUIREMENTS.md`. Phase numbering continues from **107** (first phase is **108**); no
+schema change expected (the filtered stats endpoints already return `positionBreakdown`), so Flyway
+**V16** stays free.
+
+- [ ] Token view shows the player name at heading prominence, like the manager/viewer layout
+- [ ] Token header's Tournaments button sits on the player row, so long team names are not clipped on mobile
+- [ ] Stats / Card / Pitch toggle on every player page, Pitch filterable by tournament / season / all time
 
 **Carried forward, not yet scoped:**
 
@@ -645,7 +666,7 @@ Flyway **V16** is still free. Start with `/gsd-new-milestone`.
 - **REVIEW.md frontmatter goes stale after `--fix`.** A gsd-core behaviour, not a repo defect — monitor, not yet filed.
 - ~~**Nyquist traceability** — several pre-v4.4 phases have real automated coverage but no `VALIDATION.md`. Revisit only if a Nyquist audit demands it.~~ — **promoted into v5.2 scope** 2026-09-20 as TEST-22. The gap set was re-derived from disk at scoping and is **10** phases (79, 81, 82, 83, 84, 85, 87, 92, 94, 95), not the six this bullet and STATE.md recorded: 83 was omitted, and v5.0 shipped 1/4 while the note claimed the habit had held for two milestones running.
 - **Documentation drift from Phase 87's CR-01** — `87-01-PLAN.md` still describes the superseded pre-CR-01 badge mechanism. Recorded rather than silently rewritten: a shipped plan is a historical record.
-- **gsd-core defect 2** (`milestone_name` read-path mis-binding) — still open on **1.14.0, the sixth** consecutive version, deliberately **not filed upstream** (operator decision 2026-08-22). Standing monitor only.
+- **gsd-core defect 2** (`milestone_name` read-path mis-binding) — still open on **1.14.0, the sixth** consecutive version, deliberately **not filed upstream** (operator decision 2026-08-22). Standing monitor only. Re-checked at v5.5 scoping (2026-09-26): 1.14.0 is still the latest npm release and `query progress` still returns `milestone_name: null`; operator re-affirmed monitor-only rather than a local patch or an upstream issue.
 - ~~**CARD-F1**~~ — **promoted into v5.3 scope** 2026-09-22 and **shipped as CARD-23/CARD-24** (WR-02 fixed alongside). Collapse the two duplicate three-way filter implementations (`CardsPage` tab bar, `PlayerTradingCard`'s `Select`) and the three copy-pasted season-seeding blocks onto one shared definition. Deferred out of v5.2 deliberately: the ask was a behaviour fix, and CARD-21/CARD-22 make the duplication *visible* without depending on removing it. Confirmed non-divergent at close — dormant debt, not an active defect.
 - **Podium toggle label-in-name (WCAG 2.5.3)** — knowingly declined in v5.4 (D-04): the collapsed toggle's accessible name does not start with its visible "+N more". A code comment pins the decision. Revisit only if a voice-control user reports it.
 - **TEST-F1** — keep writing a `VALIDATION.md` per phase going forward. A habit enforced at phase close, not a gate: TEST-22 cleared the backlog, it did not install an enforcement mechanism.
@@ -1212,3 +1233,4 @@ This document evolves at phase transitions and milestone boundaries.
 *2026-09-24 after v5.3 milestone. Shipped and archived v5.3 Stats Podium, Timeline Filter & Card Cleanup (Phases 102–104, 4 plans, 6/6 requirements; milestone audit **tech_debt**, 0 blockers). Closeout was override_closeout: 6 newly acknowledged info-level residuals, 3 carried forward. Verification freshness was clean after the close found and fixed the REQUIREMENTS.md `covered_files` cause of the v5.1/v5.2 staleness overrides.*
 *2026-09-24: started milestone v5.4 v5.3 Residuals & GSD Notes Refresh. The operator pulled in every carried-forward item except SEED-001: the six info-level v5.3 audit residuals (podium "+N more" accessible name, unused `PerformerRank.place`, the "case-insensitive" test title, the aria-live count on the substitutions toggle, a browser check of the substitutions-only timeline state, and `MatchEventTimeline`'s render branches) plus the D-101-14 remainder. Operator calls made at scoping: drop `place` rather than render it, and rename the test title rather than change the comparator. The gsd-core defect-2 and REVIEW.md-frontmatter monitors, the Phase 87 plan drift and TEST-F1 stay out: they are monitors, historical records or habits, not work items. No research pass. Phase numbering continues from 104.*
 *2026-09-26 after v5.4 milestone. Shipped and archived v5.4 v5.3 Residuals & GSD Notes Refresh (Phases 105–107, 5 plans, 7/7 requirements; milestone audit **passed**, 0 blockers). Closeout was verified_closeout: 0 newly acknowledged, 2 carried forward. The two pre-close residual todos (MatchEventTimeline comments and four CLAUDE.md wording residuals) were fixed and closed rather than acknowledged, and 106/107 were re-verified and re-fingerprinted. Next phase 108; V16 free.*
+*2026-09-26: started milestone v5.5 Player View Polish & Pitch. Three operator asks, all frontend: a prominent player name in the token view header, the Tournaments button moved down to the player row so long team names are not clipped on mobile, and a third Pitch option in the Stats/Card toggle. Operator calls at scoping: Pitch appears on all player views (the toggle is one shared `viewControls` block), carries the Card's By Tournament / By Season / All Time filter, and the button goes on the right of the player row. The gsd-core defect 2 was re-checked (still present on 1.14.0, the latest release) and kept monitor-only. SEED-001 stays dormant. No research pass. Phase numbering continues from 107.*

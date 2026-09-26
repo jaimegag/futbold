@@ -5,11 +5,11 @@ milestone_name: v5.3 Residuals & GSD Notes Refresh
 current_phase: 107
 current_phase_name: GSD Core Notes Refresh
 status: executing
-stopped_at: "Phase 107 gaps_found (4 gaps: WR-01, WR-02, WR-04, WR-05); gap-closure plan 107-02 created and checked; ready for /gsd-execute-phase 107 --gaps-only"
-last_updated: "2026-09-26T04:21:35.978Z"
-last_activity: 2026-09-25
+stopped_at: Completed 107-02-PLAN.md (gap-closure); Phase 107 verification gaps closed, re-verification pending
+last_updated: "2026-09-26T04:33:44.642Z"
+last_activity: 2026-09-26
 last_activity_desc: Phase 107 execution started
-state_head: e501d977dfa7ee40dc4ef8ca250343f56a6e697b
+state_head: d99cf2fe2f29706f2221ecbece32cc4c9d6dd999
 progress:
   total_phases: 3
   completed_phases: 2
@@ -30,10 +30,10 @@ See: .planning/PROJECT.md (updated 2026-09-24 at the v5.4 milestone start)
 
 ## Current Position
 
-Phase: 107 (GSD Core Notes Refresh) — READY TO EXECUTE
-Plan: 1 of 1
+Phase: 107 (GSD Core Notes Refresh) — EXECUTING
+Plan: 2 of 2
 Status: Ready to execute
-Last activity: 2026-09-25 — Phase 107 execution started
+Last activity: 2026-09-26 — Phase 107 execution started
 
 ## Milestone History — v5.1 (closed 2026-09-19)
 
@@ -238,8 +238,8 @@ promoted from PROJECT.md, and one Phase 80 residual. Same posture as v4.1 and v4
 
 ## Session Continuity
 
-Last session: 2026-09-26T03:47:12.809Z
-Stopped at: Phase 107 Plan 01 executed; CLAUDE.md GSD-section fully re-probed against gsd-core 1.14.0, zero markers remain; ready for /gsd-verify-work 107
+Last session: 2026-09-26T04:33:44.611Z
+Stopped at: Completed 107-02-PLAN.md (gap-closure); Phase 107 verification gaps closed, re-verification pending
 Resume file: None
 
 ## Operator Next Steps
@@ -348,6 +348,7 @@ Resume file: None
 | Phase 105 P01 | ~10min | 2 tasks | 2 files |
 | Phase 106 P01 | ~10min | 2 tasks | 2 files |
 | Phase 107 P01 | ~55min | 3 tasks | 2 files |
+| Phase 107 P02 | ~30min | 2 tasks | 1 files |
 
 ## Decisions
 
@@ -474,6 +475,8 @@ Resume file: None
 - [Phase 106]: [Phase 106]: 106-01: TimelineMessage sub-component collapses the empty/hidden-only messages onto one render path (D-01..D-04); a present-but-empty sr-only aria-live=polite span inside checkboxRow announces '{N} substitutions hidden' reading the existing substitutionCount, proven to stay the same DOM node across the toggle via a red-first test and a branch-dependent key mutation red-check (D-03, D-05..D-08)
 - [Phase 107]: Phase 107: used a throwaway completion-record + verification-status fixture inside the D-02 probe worktree to unblock query phase.complete 107 (Phase 107 has no SUMMARY yet), producing real behavioral JSON for C3a and C4a instead of falling back to source-read-only proof
 - [Phase 107]: Phase 107: split two CLAUDE.md overclaims into accurate multi-writer attributions (the persisted 'ready to plan Phase X+1' string; quick-tasks-migrate's /gsd-fast vs /gsd-quick behavior) and deleted the stale 'five archived milestone buckets' figure without a replacement number
+- [Phase 107]: Re-ran every 107-01 installed-tree anchor read-only rather than trusting its ledger conclusions, since all four verification gaps traced to verdict prose written from conclusions instead of the source's matching semantics
+- [Phase 107]: Named WR-03, IN-01, IN-03, IN-04 and the IN-05 unwrapped-lines/718-line-figure remainder as residuals rather than fixing them, per CLAUDE.md calibration rule 2 (one gap-closure round)
 
 ## Deferred Items — Acknowledged at Milestone Close
 

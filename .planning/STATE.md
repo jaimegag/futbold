@@ -6,7 +6,7 @@ status: planning
 last_updated: "2026-09-26T14:15:41.268Z"
 last_activity: 2026-09-26
 progress:
-  total_phases: 0
+  total_phases: 2
   completed_phases: 0
   total_plans: 0
   completed_plans: 0
@@ -20,16 +20,16 @@ progress:
 See: .planning/PROJECT.md (updated 2026-09-26 at the v5.4 close)
 
 **Core value:** A manager can run their entire team — roster to results — in one place, with stats flowing in automatically from SubTime CSV exports and available to players without extra work.
-**Current focus:** Planning next milestone — v5.4 shipped 2026-09-26; next phase is 108, next Flyway migration V16
+**Current focus:** v5.5 roadmap created (Phases 108-109); Phase 108 not yet discussed (no 108-CONTEXT.md)
 
 ---
 
 ## Current Position
 
-Phase: Not started (defining requirements)
-Plan: —
-Status: Defining requirements
-Last activity: 2026-09-26 — Milestone v5.5 started
+Phase: 108 of 109 (Token View Header)
+Plan: — (no plans yet — Phase 108 has no 108-CONTEXT.md; run /gsd-discuss-phase 108 next, NOT /gsd-plan-phase)
+Status: Ready to plan
+Last activity: 2026-09-26 — ROADMAP.md created for v5.5 (Phases 108-109, 5/5 requirements mapped)
 
 ## Milestone History — v5.1 (closed 2026-09-19)
 
@@ -137,7 +137,22 @@ promoted from PROJECT.md, and one Phase 80 residual. Same posture as v4.1 and v4
 
 ### Carried Forward
 
-- **v5.4 roadmap (this milestone).** Three phases, 7/7 requirements mapped, `granularity: coarse`.
+- **v5.5 roadmap (this milestone).** Two phases, 5/5 requirements mapped, `granularity: coarse`
+  (frontend-only, no schema change, V16 still free). Phase 108 (VIEW-10, VIEW-11) touches
+  `frontend/src/features/player-view/PlayerViewHeader.tsx` only — h1 player name + jersey, and
+  moving the Tournaments button onto the player row so the team name never clips at 360/390px
+  (real-browser check required, jsdom cannot observe truncation). Phase 109 (VIEW-12, VIEW-13,
+  VIEW-14) touches `frontend/src/features/player-detail/PlayerDetailPage.tsx`'s `activeView` state
+  (extend `'stats' | 'card'` to include `'pitch'`) plus the pitch diagram currently embedded in
+  `PositionBreakdownTable.tsx`'s `PitchView` (per-player grid, `/stats`-only today) and the shared
+  `useStatsFilterDefaults` / `STATS_FILTER_OPTIONS` (`frontend/src/lib/statsFilterOptions.ts`) —
+  `playerViewApi.getStats(token, params)` / `getManagerStats(playerId, params)` already return
+  `positionBreakdown`, so no backend change is needed. Independent of Phase 108 (different files).
+  Both phases require the CLAUDE.md frontend gate (`npm run lint && npm run test && npm run
+  build`); Phase 108 additionally requires a real-browser 360px/390px check. Neither phase has a
+  `CONTEXT.md` yet — the next step for each is `/gsd-discuss-phase`, not `/gsd-plan-phase`.
+
+- **v5.4 roadmap (shipped 2026-09-26).** Three phases, 7/7 requirements mapped, `granularity: coarse`.
   Phase 105 (STAT-20, STAT-21, TEST-23) touches `TopPerformersTable`/`rankPlayers`/`PerformerRank`
   only. Phase 106 (MATCH-13, MATCH-14, MATCH-15) touches `MatchEventTimeline` only — the MATCH-15
   refactor is sequenced before/with MATCH-13 so the new `aria-live` span lands on the refactored
@@ -234,13 +249,14 @@ promoted from PROJECT.md, and one Phase 80 residual. Same posture as v4.1 and v4
 
 ## Session Continuity
 
-Last session: 2026-09-26T04:33:44.611Z
-Stopped at: Milestone v5.4 shipped 2026-09-26; no active milestone — next is /gsd-new-milestone
+Last session: 2026-09-26T14:15:41.268Z
+Stopped at: v5.5 ROADMAP.md created (Phases 108-109); Phase 108 not yet discussed (no 108-CONTEXT.md, no 108-UI-SPEC.md)
 Resume file: None
 
 ## Operator Next Steps
 
-- Start the next milestone with /gsd-new-milestone
+- Review and approve the v5.5 ROADMAP.md (Phases 108-109)
+- Then discuss Phase 108 with /gsd-discuss-phase 108 (NOT /gsd-plan-phase — no 108-CONTEXT.md exists)
 
 ### Quick Tasks Completed
 

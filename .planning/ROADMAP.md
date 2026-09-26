@@ -41,16 +41,20 @@
 - ✅ **v5.2 Filter Defaults, Roster Ordering & Validation Backfill** — Phases 100–101 (shipped 2026-09-22)
 - ✅ **v5.3 Stats Podium, Timeline Filter & Card Cleanup** — Phases 102–104 (shipped 2026-09-24)
 - ✅ **v5.4 v5.3 Residuals & GSD Notes Refresh** — Phases 105–107 (shipped 2026-09-26)
+- 🚧 **v5.5 Player View Polish & Pitch** — Phases 108–109 (in progress)
 
 ---
 
 ## Phases
 
-_All phases 1–107 (v0.1–v5.4) are complete and archived — per-milestone detail lives in
+_Phases 1–107 (v0.1–v5.4) are complete and archived — per-milestone detail lives in
 `.planning/milestones/`, e.g. `v5.4-ROADMAP.md` for the phases 105–107 breakdown._
 
-**No active milestone.** The next one starts at **Phase 108**; the next Flyway migration is
-**V16** (v5.4 needed no schema change, so V16 is still free). Start with `/gsd-new-milestone`.
+**Active milestone: v5.5 Player View Polish & Pitch** (Phases 108–109). Next Flyway migration is
+**V16** — still free, since this milestone is frontend-only (no backend/schema change).
+
+- [ ] **Phase 108: Token View Header** - Prominent `<h1>` player name + jersey in the token view, Tournaments button moved to the player row so the team name never clips at 360/390px
+- [ ] **Phase 109: Pitch View** - Stats/Card/Pitch toggle on every player page, with a By Tournament/By Season/All Time filter and an explicit empty state
 
 <details>
 <summary>✅ v5.4 v5.3 Residuals & GSD Notes Refresh (Phases 105–107) — SHIPPED 2026-09-26</summary>
@@ -132,18 +136,80 @@ Milestone audit (passed, 9/9 requirements): `.planning/milestones/v5.0-MILESTONE
 
 ---
 
+## Phase Details
+
+### Phase 108: Token View Header
+
+**Goal**: A token viewer sees a clear, prominent player identity in the header, and the
+Tournaments button no longer forces the team name to truncate.
+
+**Depends on**: Nothing (first phase of v5.5)
+
+**Requirements**: VIEW-10, VIEW-11
+
+**Success Criteria** (what must be TRUE):
+  1. On the token view (`/players/{id}?token=`), the player's name renders as an `<h1>` heading at
+     the same weight as the manager/session-viewer layout's name heading, with the jersey number
+     shown beneath it — replacing the small muted `#N — Name` line in `PlayerViewHeader`.
+  2. The Tournaments button sits on the player's own row (right side, beside the name/jersey), not
+     on the team-name row — so the team-name row spans the header's full width.
+  3. At both 360px and 390px in a real browser (jsdom cannot observe this — see CLAUDE.md's
+     computed-`display` truncation rule), the configured team name (`VITE_TEAM_NAME`) displays in
+     full, wrapping to a second line if it doesn't fit, and is never clipped with an ellipsis.
+  4. The manager layout and the session-viewer layout — both of which already render an `<h1>` name
+     today — are visually unchanged by this phase.
+
+**Plans**: TBD
+
+**UI hint**: yes
+
+Plans:
+- [ ] 108-01: TBD (assigned during `/gsd-plan-phase 108`)
+
+### Phase 109: Pitch View
+
+**Goal**: Every player page — manager, session viewer, and token — offers a filterable Pitch view
+showing that one player's position minutes on the same pitch graphic `/stats` uses.
+
+**Depends on**: Nothing (independent of Phase 108 — touches `PlayerDetailPage`'s view toggle and
+the pitch diagram, not `PlayerViewHeader`)
+
+**Requirements**: VIEW-12, VIEW-13, VIEW-14
+
+**Success Criteria** (what must be TRUE):
+  1. Every player page's Stats/Card toggle becomes a three-way Stats/Card/Pitch control; selecting
+     Pitch renders that single player's position-minutes pitch diagram, visually matching the
+     per-player pitch card `/stats` already renders (`PositionBreakdownTable`'s `PitchView`).
+  2. The Pitch view has its own By Tournament / By Season / All Time filter that opens on the same
+     default the Card uses (manager-flagged active tournament preselected via
+     `defaultTournamentSelection()`, falling back to All Time when the player's tournament list is
+     empty).
+  3. A token viewer can change the Pitch filter and see new data without being bounced to login —
+     no backend change is required, since `playerViewApi.getStats(token, params)` /
+     `getManagerStats(playerId, params)` already return `positionBreakdown` for the given filter.
+  4. When the selected filter yields zero position minutes for the player, Pitch shows an explicit
+     empty-state message rather than a blank or dot-less pitch.
+
+**Plans**: TBD
+
+**UI hint**: yes
+
+Plans:
+- [ ] 109-01: TBD (assigned during `/gsd-plan-phase 109`)
+
+---
+
 ## Progress
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 105 — Top Performers Podium Cleanup | 1/1 | Complete    | 2026-09-24 |
-| 106 — Match Timeline Substitution Accessibility & Refactor | 2/2 | Complete    | 2026-09-25 |
-| 107 — GSD Core Notes Refresh | 2/2 | Complete    | 2026-09-26 |
+| 108 — Token View Header | 0/TBD | Not started | - |
+| 109 — Pitch View | 0/TBD | Not started | - |
 
-Phases 1–104 (v0.1–v5.3): all complete — see `.planning/milestones/` for per-milestone detail.
+Phases 1–107 (v0.1–v5.4): all complete — see `.planning/milestones/` for per-milestone detail.
 
-**No active milestone** — v5.4 shipped 2026-09-26. Next phase is **108**; next Flyway migration is
-**V16** (still free).
+**Active milestone: v5.5** (started 2026-09-26). Next Flyway migration is **V16** (still free — this
+milestone has no schema change in scope).
 
 ---
 
@@ -203,3 +269,4 @@ _(empty)_
 - v5.3 archived: 2026-09-24
 - v5.4 started: 2026-09-24
 - v5.4 archived: 2026-09-26
+- v5.5 started: 2026-09-26

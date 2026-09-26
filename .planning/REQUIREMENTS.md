@@ -32,17 +32,17 @@ None deferred from this milestone's scoping.
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| VIEW-10 | TBD | Pending |
-| VIEW-11 | TBD | Pending |
-| VIEW-12 | TBD | Pending |
-| VIEW-13 | TBD | Pending |
-| VIEW-14 | TBD | Pending |
+| VIEW-10 | Phase 108 | Pending |
+| VIEW-11 | Phase 108 | Pending |
+| VIEW-12 | Phase 109 | Pending |
+| VIEW-13 | Phase 109 | Pending |
+| VIEW-14 | Phase 109 | Pending |
 
 **Coverage:**
 - v5.5 requirements: 5 total
-- Mapped to phases: 0
-- Unmapped: 5 (filled by roadmap)
+- Mapped to phases: 5
+- Unmapped: 0
 
 ---
 *Requirements defined: 2026-09-26*
-*Last updated: 2026-09-26 after initial definition*
+*Last updated: 2026-09-26 after roadmap creation (Phases 108-109)*

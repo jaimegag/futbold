@@ -280,7 +280,7 @@ Absent `NN-CONTEXT.md` → the next command is `/gsd-discuss-phase NN`. Present 
 is the right entry. If the ROADMAP phase's `**UI hint**` line reads `yes`, `/gsd-ui-phase NN` sits
 *between* discuss and plan, so routing straight to plan skips two steps rather than one.
 
-**Never route from STATE.md's `status:` or `stopped_at:` wording.** The persisted "ready to plan Phase [X+1]" string has two writers, both unconditional on the next phase's `NN-CONTEXT.md`: `state-transition.cjs`'s `completePhaseCore` (via `phase.cjs`'s `cmdPhaseComplete`) writes it into `stopped_at:` whenever a next phase exists, and `transition.md`'s own `update_session_continuity_after_transition` step instructs the same into STATE.md's body for the interactive path. `state-document.cjs` then maps "ready to plan" to `status: planning` either way. Both are wrong whenever the next phase has no CONTEXT.md — the normal case right after a close.
+**Never route from STATE.md's `status:` or `stopped_at:` wording.** Whenever a next phase exists, both point at planning, and neither checks the next phase's `NN-CONTEXT.md`. `state-transition.cjs`'s `completePhaseCore` (via `phase.cjs`'s `cmdPhaseComplete`) makes two separate writes: the body `Status` field as the literal `Ready to plan`, which `state-document.cjs`'s exact-token table maps to `status: planning`, and the `## Session` `Stopped at:` line as `Phase [X] complete, ready to plan Phase [X+1]`, of which frontmatter `stopped_at` is a projection. `transition.md`'s `update_session_continuity_after_transition` step re-instructs only that `Stopped at:` line, in prose, on the interactive path. Both are wrong whenever the next phase has no CONTEXT.md — the normal case right after a close. Mechanism re-checked against gsd-core 1.14.0 on 2026-09-26 by source read.
 
 The bitter part is that GSD gets this right twice and then throws it away: `next.md`'s "Route 6:
 Phase complete, next phase exists → advance" says `/gsd-discuss-phase <next-phase>`, and
@@ -332,8 +332,7 @@ It is **not on PATH** with an npx-based install, so use the full path above (or 
 on 2026-09-25 by source read. The bug has now survived SIX consecutive upgrades verbatim**
 (archived toolchain → 1.9.1 → 1.10.0 → 1.11.0 → 1.12.0 → 1.13.0 → 1.14.0):
 
-1. `verify-work.md` delegates the transition as *prose* — "Read and follow `transition.md`" — not
-   a CLI call. Every other state mutation in both files is a direct `gsd_run query ...` call.
+1. `verify-work.md` delegates the transition as *prose* — "Read and follow `transition.md`" — not a CLI call.
 2. `mode: interactive`, and `transition.md` **blocks** on "Ready to mark done and move to Phase [X+1]?" before the write (`gsd_run query phase.complete`). `post_completion_mode` skips this gate only when the caller states completion already ran (execute-phase's auto-chain) — `verify-work.md` doesn't.
 3. `verify-work.md` prints "All tests passed. Phase {phase} marked complete." with nothing verifying a write occurred.
 
@@ -358,7 +357,9 @@ prose-delegation + interactive-confirm wall above, so **keep verifying the check
 jumps backwards into an archived milestone (on a newest-milestone-first ROADMAP.md with collapsed
 archived milestones below the active one, the collapsed archive used to leak into the scan), and no
 longer skips to the positionally-last phase on a mixed-grammar roadmap (dash-separated `- [ ]
-**Phase N — Name**` rows mixed with colon-separated ones).
+**Phase N — Name**` rows mixed with colon-separated ones). It also made `phase complete` warn when
+a ROADMAP `**Requirements**:` line under-selects REQ-IDs: a range (`REQ-01 … REQ-05`) is not
+expanded, and an ID with a glued `;`/`:` is not selected.
 
 Verified against gsd-core 1.14.0 on 2026-09-25. Archived-milestone-jump: **reachable here,
 confirmed live** — Phase 107's probe resolved Phase 107 as `next_phase: null` /
@@ -366,8 +367,8 @@ confirmed live** — Phase 107's probe resolved Phase 107 as `next_phase: null` 
 scoping its next-phase scan through `extractCurrentMilestone`. Mixed-grammar: **not reachable here**
 (zero dash-grammar rows vs sixteen colon-grammar) — source read only: the checkbox pattern's
 separator class now accepts `[—–:-]`, not colon only. The `**Requirements**:` under-select warning
-is also source-read only (Phase 107's `**Requirements**:` line carries a single ID). None of the
-three changes the wall above.
+is also source-read only (Phase 107's `**Requirements**:` line carries a single ID). None of these
+three 1.13.0 changes touches the wall above.
 
 **Ordering does not matter.** Running `/gsd-secure-phase` before `/gsd-verify-work` does *not*
 fix it — that only satisfies the `threats_open: 0` precondition, after which you hit the same
@@ -427,9 +428,9 @@ repairs a pre-registry Quick Tasks header onto the canonical schema, folding unm
 losslessly into `Description`, and no-ops when already canonical or absent.
 
 Verified against gsd-core 1.14.0 on 2026-09-25 by source read. **`/gsd-fast` and `/gsd-quick` don't
-run it the same way** (split from the prior single claim): `fast.md` runs it unconditionally every
-time; `quick.md` only as a conditional prose instruction, depending on the model recognizing a
-legacy header first. **Not permission to add a column:** `markdown-table.cjs` still rejects an
+run it the same way** (split from the prior single claim): `fast.md` runs it as a shell command
+whenever STATE.md has a Quick Tasks Completed section; `quick.md` only as a conditional prose
+instruction, depending on the model recognizing a legacy header first. **Not permission to add a column:** `markdown-table.cjs` still rejects an
 unrecognized header on every path that skips the migrator — including `/gsd-complete-milestone`'s
 table reset (`applyQuickTasksReset` calls `resetQuickTaskRows` directly, with its own independent
 rejection) — and carries no equivalent migrator for ROADMAP, REQUIREMENTS or SECURITY.

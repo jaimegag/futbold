@@ -47,13 +47,13 @@
 ## Phases
 
 **Active milestone: v5.4 v5.3 Residuals & GSD Notes Refresh** — Phases 105–107, 7/7 requirements
-mapped. Next phase is **Phase 107**; next Flyway migration is **V16** (still free — no schema
-change is in scope this milestone). Phases 105 (2026-09-24) and 106 (2026-09-25) are complete.
-Phase 107 is discussed and planned (1 plan) — the next command is `/gsd-execute-phase 107`.
+mapped. All three phases are complete; next Flyway migration is **V16** (still free — no schema
+change is in scope this milestone). Phases 105 (2026-09-24), 106 (2026-09-25) and 107 (2026-09-26) are
+complete. The milestone is ready for `/gsd-audit-milestone`, then `/gsd-complete-milestone`.
 
 - [x] **Phase 105: Top Performers Podium Cleanup** - Accessible "+N more" controls, drop the unused `place` field, honest test title (completed 2026-09-24)
 - [x] **Phase 106: Match Timeline Substitution Accessibility & Refactor** - aria-live hidden-count announcement, browser-verified hidden-only state, unified message logic (completed 2026-09-25)
-- [ ] **Phase 107: GSD Core Notes Refresh** - Re-check and correct the five stale D-101-14 CLAUDE.md claims
+- [x] **Phase 107: GSD Core Notes Refresh** - Re-check and correct the five stale D-101-14 CLAUDE.md claims (completed 2026-09-26)
 
 _All phases 1–104 (v0.1–v5.3) are complete and archived — per-milestone detail lives in
 `.planning/milestones/`, e.g. `v5.3-ROADMAP.md` for the phases 102–104 breakdown._
@@ -227,7 +227,7 @@ Plans:
 |-------|----------------|--------|-----------|
 | 105 — Top Performers Podium Cleanup | 1/1 | Complete    | 2026-09-24 |
 | 106 — Match Timeline Substitution Accessibility & Refactor | 2/2 | Complete    | 2026-09-25 |
-| 107 — GSD Core Notes Refresh | 2/2 | In Progress|  |
+| 107 — GSD Core Notes Refresh | 2/2 | Complete    | 2026-09-26 |
 
 Phases 1–104 (v0.1–v5.3): all complete — see `.planning/milestones/` for per-milestone detail.
 

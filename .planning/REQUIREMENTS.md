@@ -20,7 +20,7 @@
 
 ### Docs / Tooling
 
-- [ ] **DOC-18**: Each of the five CLAUDE.md gsd-core claims marked *"Not re-checked against the installed 1.14.0"* (D-101-14) is re-checked against the installed tree, located by content. Each one is updated if it holds or deleted if it doesn't, and no "not re-checked" marker remains. The `2026-09-20-claude-md-gsd-core-notes-pinned-to-1-13-0` todo is closed.
+- [x] **DOC-18**: Each of the five CLAUDE.md gsd-core claims marked *"Not re-checked against the installed 1.14.0"* (D-101-14) is re-checked against the installed tree, located by content. Each one is updated if it holds or deleted if it doesn't, and no "not re-checked" marker remains. The `2026-09-20-claude-md-gsd-core-notes-pinned-to-1-13-0` todo is closed.
 
 ## Future Requirements
 
@@ -47,7 +47,7 @@ None deferred from this milestone's scoping.
 | MATCH-13 | Phase 106 | Complete |
 | MATCH-14 | Phase 106 | Complete |
 | MATCH-15 | Phase 106 | Complete |
-| DOC-18 | Phase 107 | Gaps Found |
+| DOC-18 | Phase 107 | Complete |
 
 **Coverage:** 7/7 v5.4 requirements mapped to a phase. No orphans, no duplicates.
 

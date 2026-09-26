@@ -7,27 +7,31 @@ title: >-
 area: tooling
 resolves_phase: 107
 status: >-
-  PARTIALLY CLOSED at Phase 101 Plan 03 (2026-09-21). The mechanically-checkable half (D-101-14's
-  in-list) is done and CLAUDE.md is corrected: the `83-audit-count-sweep.sh` regression check
-  re-run against the installed 1.14.0 tree (10/10 PASS, unchanged from 1.13.0); the REQUIREMENTS
-  Status forward-flip allowlist re-read from the installed `milestone.cjs`/`phase.cjs` source and
-  found genuinely asymmetric (`milestone.cjs` accepts `Pending`/`Gaps Found` only; `phase.cjs` also
-  accepts `In Progress`) — CLAUDE.md's prior single combined-list claim was wrong and is now
-  corrected; every on-disk managed hook under `~/.claude/hooks/` hashed against
-  `gsd-file-manifest.json` (33/33 top-level match, 8 `hooks/lib/*` files present on disk but absent
-  from the manifest — a coverage gap, not drift); and `init.phase-op 87` re-probed, still resolving
-  the real archive path. Defect 2's consecutive-version count is corrected from "fifth" to
-  **sixth** (1.9.1 → 1.14.0) and the `--files-removed` deletion-carrying commit flag is now
-  documented in CLAUDE.md.
+  CLOSED at Phase 107 (2026-09-25). All six "not re-checked against the installed 1.14.0" markers
+  (D-101-14's five out-list residuals plus a sixth found during Phase 107 discussion — the
+  `revert-phase` exact-match claim, D-01) were re-probed against the installed gsd-core 1.14.0 tree
+  and CLAUDE.md's GSD section now carries zero such markers. Every sub-claim held on 1.14.0 — no
+  new defect was found. The corrections made were: (1) two attribution splits (the persisted
+  "ready to plan Phase [X+1]" string is written by two independent code paths, not by
+  `transition.md`'s step alone; `/gsd-fast` runs `quick-tasks-migrate` unconditionally while
+  `/gsd-quick` only conditionally, not identically); (2) the phase-completion-wall's
+  consecutive-upgrade count recounted from FIVE to SIX (1.9.1 → 1.14.0); (3) the stale "five
+  archived milestone buckets" figure deleted and replaced with a shape description, not a new
+  number, since the mixed-grammar half of the phase-picking fix is not reachable in this repo's
+  live ROADMAP; and (4) every workflow line-number citation and drift-history chain removed in
+  favor of content-anchor citations (file name + verbatim quote), per this section's own
+  "re-locate by content, not by number" standard. The GSD-section line count shrank (374 → 367).
+  One claim (`phase.complete`'s honest `roadmap_updated`/`state_updated` reporting) was proved by
+  direct behavioral proof — `query phase.complete 107` run twice inside a throwaway worktree with a
+  throwaway completion-record fixture — rather than source read alone, since the plan's own phase
+  had no SUMMARY yet to satisfy the real command's plan-coverage gate. Full evidence, the per-claim
+  ledger, and the cross-reference sweep are in this phase's 107-01 plan SUMMARY (phase directory:
+  107-gsd-core-notes-refresh).
 
-  **Remains OPEN — the prose/line-number half (D-101-14's out-list) is unchanged and explicitly
-  marked, not silently re-timestamped:** the phase-completion wall and its `verify-work.md` /
-  `transition.md` line-number citations, the `/gsd-discuss-phase` vs `/gsd-plan-phase` routing
-  divergence and its `transition.md:426`/`next.md:259` citations, the 1.12.0 "reports honestly" and
-  1.13.0 "picks the right phase" upstream-fix claims, and the `quick-tasks-migrate` (#3730)
-  auto-repair claim. All five now carry an inline "**Not re-checked against the installed 1.14.0**"
-  marker in CLAUDE.md itself rather than an unmarked stale version stamp. Full detail is in Phase
-  101 Plan 03's SUMMARY (phase directory: 101-validation-backfill-planning-hygiene).
+  Phase 101 Plan 03 (2026-09-21) closed the mechanically-checkable half first (D-101-14's in-list):
+  the `83-audit-count-sweep.sh` regression check, the REQUIREMENTS Status forward-flip allowlist
+  asymmetry, the managed-hook hash comparison, and `init.phase-op 87`. That work is unchanged by
+  this closure and is not re-litigated here.
 
   Original filing context, preserved below for provenance: recorded 2026-09-20 during
   `/gsd-new-milestone` for v5.2. `gsd_run runtime-identity --raw` reported

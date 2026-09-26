@@ -9,28 +9,52 @@ interface PlayerViewHeaderProps {
    * 93-01 D-14: a single optional nav slot reused across every token-mode header instead
    * of three bespoke ones. `emphasis` is a discriminator field, not inferred from the
    * label, so each call site declares its own intent (button = advance, link = return).
+   * 108 D-03: renders at the right end of the player row.
    */
   navLink?: { label: string; href: string; emphasis?: 'button' | 'link' };
+  /**
+   * 108 D-02: when true, the player name renders as the page's `<h1>`. Only the
+   * `/players/{id}?token=` call site sets this — the two tournament token pages
+   * already render their own `<h1>` (PageShell's title and TournamentDetailPage's
+   * tournament name), so they get a `<p>` with the same class string.
+   */
+  asPageHeading?: boolean;
 }
 
 const teamName = import.meta.env.VITE_TEAM_NAME ?? 'My Team';
 const logoUrl = import.meta.env.VITE_TEAM_LOGO_URL as string | undefined;
 
-export function PlayerViewHeader({ playerName, jerseyNumber, photoUrl, navLink }: PlayerViewHeaderProps) {
+export function PlayerViewHeader({
+  playerName,
+  jerseyNumber,
+  photoUrl,
+  navLink,
+  asPageHeading = false,
+}: PlayerViewHeaderProps) {
+  const NameTag = asPageHeading ? 'h1' : 'p';
   return (
     <header className="border-b bg-background">
-      <div className="max-w-2xl mx-auto px-4 py-3 flex items-center gap-3 justify-between">
-        <div className="flex items-center gap-3 min-w-0 flex-1">
-          {logoUrl && (
-            <img src={logoUrl} alt={teamName} className="h-8 w-8 object-contain shrink-0" />
-          )}
-          {/*
-            93-01 E1/overflow: the CLAUDE.md flex trap — truncation classes live on this
-            inner span, never on the flex row itself, so the trailing navLink control stays
-            fully visible and tappable at 360px and the team name yields. jsdom cannot
-            observe this; the real proof is the phase's browser pass.
-          */}
-          <span className="font-semibold text-lg truncate block min-w-0">{teamName}</span>
+      <div className="max-w-2xl mx-auto px-4 py-3 flex items-center gap-3">
+        {logoUrl && (
+          <img src={logoUrl} alt={teamName} className="h-8 w-8 object-contain shrink-0" />
+        )}
+        {/*
+          108 D-08: the team name now wraps in full because the nav control moved to
+          the player row below. jsdom cannot observe wrapping; the real proof is the
+          phase's real-browser pass (D-10).
+        */}
+        <span className="font-semibold text-lg">{teamName}</span>
+      </div>
+      <div className="max-w-2xl mx-auto px-4 pb-4 flex items-center gap-3">
+        {photoUrl && (
+          <img src={photoUrl} alt={playerName} className="h-12 w-12 rounded-full object-cover shrink-0" />
+        )}
+        <div className="min-w-0 flex-1">
+          {/* 108 D-02: exactly one h1 per page — only the /players/{id}?token=
+              call site sets asPageHeading. 108 D-05: the name wraps and is
+              never clipped. */}
+          <NameTag className="text-lg font-semibold break-words">{playerName}</NameTag>
+          <p className="text-sm text-muted-foreground">#{jerseyNumber}</p>
         </div>
         {navLink && (
           navLink.emphasis === 'button' ? (
@@ -46,14 +70,6 @@ export function PlayerViewHeader({ playerName, jerseyNumber, photoUrl, navLink }
             </Link>
           )
         )}
-      </div>
-      <div className="max-w-2xl mx-auto px-4 pb-4 flex items-center gap-3">
-        {photoUrl && (
-          <img src={photoUrl} alt={playerName} className="h-12 w-12 rounded-full object-cover" />
-        )}
-        <p className="text-sm text-muted-foreground">
-          #{jerseyNumber} — {playerName}
-        </p>
       </div>
     </header>
   );

@@ -182,4 +182,10 @@ describe('PlayerDetailPage view navigation (UX-07)', () => {
     fireEvent.click(historyBtn);
     expect(await screen.findByText(/Could not load match history/i)).toBeDefined();
   });
+
+  it("token layout: the player name is the page's only h1 (VIEW-10, D-02)", async () => {
+    renderPage();
+    await screen.findByRole('heading', { level: 1, name: 'Test Player' });
+    expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
+  });
 });

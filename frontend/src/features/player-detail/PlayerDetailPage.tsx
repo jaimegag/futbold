@@ -245,6 +245,7 @@ export function PlayerDetailPage() {
         jerseyNumber={player.jerseyNumber}
         photoUrl={player.photoUrl}
         navLink={{ label: 'Tournaments', href: buildTokenHref('/tournaments', token), emphasis: 'button' }}
+        asPageHeading
       />
       <main className="max-w-2xl mx-auto px-4 py-6">
         {viewControls}

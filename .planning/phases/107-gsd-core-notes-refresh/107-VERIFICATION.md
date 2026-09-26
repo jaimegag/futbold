@@ -13,8 +13,8 @@ covered_files:
   - .planning/phases/107-gsd-core-notes-refresh/107-REVIEW.md
   - .planning/todos/completed/2026-09-20-claude-md-gsd-core-notes-pinned-to-1-13-0.md
   - CLAUDE.md
-covered_digest: "v1:sha256:88f0e2bb21244a73ce964ad342a3895df47f0b9a3b130304a04c36719a2059df"
-covered_files_note: "Computed with `gsd_run query verification.fingerprint`. REQUIREMENTS.md, ROADMAP.md and STATE.md are left out on purpose, per CLAUDE.md 'Verification fingerprints'. Re-fingerprinted 2026-09-26 after the UAT-1 option (b) one-clause fix to CLAUDE.md line 283 (commit 1a57eeed); doc-links 6/0 in a clean worktree."
+covered_digest: "v1:sha256:334f3b4ad8ef718dd0cdbc89842f03f4095a623c5fbba3515673dc4db16bf8c9"
+covered_files_note: "Computed with `gsd_run query verification.fingerprint`. REQUIREMENTS.md, ROADMAP.md and STATE.md are left out on purpose, per CLAUDE.md 'Verification fingerprints'. Re-fingerprinted 2026-09-26 after the UAT-1 option (b) one-clause fix to CLAUDE.md line 283 (commit 1a57eeed); doc-links 6/0 in a clean worktree. Re-fingerprinted again 2026-09-26 at the v5.4 close after commit ccc58b62 fixed the named residuals IN-01/IN-03/IN-04/IN-05 in CLAUDE.md; re-verified against source, see the Post-close re-verification section."
 behavior_unverified: 0
 overrides_applied: 0
 re_verification:
@@ -194,3 +194,15 @@ One inaccuracy remains: the over-scoped transition.md clause at line 283 (review
 
 _Verified: 2026-09-26T04:55:00Z_
 _Verifier: Claude (gsd-verifier)_
+
+## Post-close re-verification (2026-09-26, v5.4 close)
+
+Commit `ccc58b62` edited `CLAUDE.md`, a covered file. It changed four sentences, all of them named residuals from 107-02-SUMMARY. Each edit was checked against the installed 1.14.0 tree:
+
+- **IN-01:** `.planning/config.json` has `"mode": "interactive"`, which is the source the sentence now names.
+- **IN-03:** in `markdown-table.cjs`, `migrateQuickTasksTable` returns `migrated: false` whenever `matchTableSchema` resolves to `QuickTasks`. Either registered variant (`no-status`, `with-status`) resolves that way. Otherwise it rewrites onto the `with-status` columns (`#, Description, Date, Commit, Status, Directory`).
+- **IN-04:** `/^complete$/i` is case-insensitive, and the sentence now says so. The gate citation under it is unchanged.
+- **IN-05:** the line count was removed. The "re-locate by content" instruction stays.
+
+WR-03 needed no edit. The DOC-18 verdict and the status above are unchanged. The doc-links check was re-run in a clean worktree after this commit.
+

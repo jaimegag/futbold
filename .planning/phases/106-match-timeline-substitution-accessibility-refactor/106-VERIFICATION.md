@@ -14,7 +14,8 @@ covered_files:
   - frontend/src/features/match/MatchEventTimeline.test.tsx
   - frontend/src/features/match/MatchEventTimeline.tsx
 
-covered_digest: "v1:sha256:161edba1c8527ee8c44f09344dcce9ca95ee0d712f2d0bfb4ffb77012d2e3715"
+covered_digest: "v1:sha256:13dfa641df764bfc87102b340e4c4fc68e11ac16422ad25d55ab24561a234b4d"
+covered_files_note: "Re-fingerprinted 2026-09-26 at the v5.4 close with `gsd_run query verification.fingerprint` after commit f4c1098c (todo 2026-09-25-match-event-timeline-comment-fixes: REVIEW IN-01/IN-02). Re-verified, not just re-stamped: the diff is comments plus a two-line move of the TimelineMessageState alias, no runtime change; frontend lint, build and full vitest 528/528 green. See the Post-close re-verification section."
 behavior_unverified: 0
 overrides_applied: 0
 human_verification:
@@ -151,3 +152,13 @@ Housekeeping note, not a gap: three pending todos carry `resolves_phase: 106` (`
 
 _Verified: 2026-09-25T03:48:54Z_
 _Verifier: Claude (gsd-verifier)_
+
+## Post-close re-verification (2026-09-26, v5.4 close)
+
+Commit `f4c1098c` changed `MatchEventTimeline.tsx`, a covered file, so the digest went stale. Re-verified:
+
+- Every changed line outside comments is the `type TimelineMessageState = 'empty' | 'hidden-only';` line moving two lines up to sit above the doc block (IN-02). Nothing else changes, and no runtime code is touched.
+- The IN-01 comment now says the pre-106 code did not remount the checkbox row, which matches REVIEW IN-01 and truth 7's caveat above.
+- `npm run lint` is clean, `npm run build` is clean, and `vitest run --no-file-parallelism` passes 528/528 across 44 files.
+- The truths, requirements verdicts and status above are unchanged.
+

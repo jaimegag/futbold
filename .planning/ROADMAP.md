@@ -49,7 +49,7 @@
 **Active milestone: v5.4 v5.3 Residuals & GSD Notes Refresh** — Phases 105–107, 7/7 requirements
 mapped. Next phase is **Phase 107**; next Flyway migration is **V16** (still free — no schema
 change is in scope this milestone). Phases 105 (2026-09-24) and 106 (2026-09-25) are complete.
-Phase 107 has no CONTEXT.md yet — the next command is `/gsd-discuss-phase 107`.
+Phase 107 is discussed and planned (1 plan) — the next command is `/gsd-execute-phase 107`.
 
 - [x] **Phase 105: Top Performers Podium Cleanup** - Accessible "+N more" controls, drop the unused `place` field, honest test title (completed 2026-09-24)
 - [x] **Phase 106: Match Timeline Substitution Accessibility & Refactor** - aria-live hidden-count announcement, browser-verified hidden-only state, unified message logic (completed 2026-09-25)
@@ -204,7 +204,16 @@ Plans:
   3. No "not re-checked against the installed 1.14.0" marker remains anywhere in CLAUDE.md.
   4. The `2026-09-20-claude-md-gsd-core-notes-pinned-to-1-13-0` todo is moved to
      `.planning/todos/completed/`.
-**Plans**: TBD
+**Plans**: 1 plan
+
+Plans:
+**Wave 1**
+
+- [ ] 107-01-PLAN.md — re-probe all six D-101-14 markers (D-01) against the installed gsd-core
+  1.14.0 tree. A tracer runs the phase.complete probe in a throwaway worktree for C3 end to end,
+  then source reads cover C1, C2 and C4-C6. Each claim is stated plainly or deleted, with content
+  anchors instead of line numbers. The folded todo moves to `completed/` via `git mv`, and
+  doc-links is gated in a clean worktree (DOC-18)
 
 ---
 

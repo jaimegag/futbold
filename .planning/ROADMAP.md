@@ -204,7 +204,7 @@ Plans:
   3. No "not re-checked against the installed 1.14.0" marker remains anywhere in CLAUDE.md.
   4. The `2026-09-20-claude-md-gsd-core-notes-pinned-to-1-13-0` todo is moved to
      `.planning/todos/completed/`.
-**Plans**: 1/1 plans executed
+**Plans**: 1/2 plans executed
 
 Plans:
 **Wave 1**
@@ -214,6 +214,10 @@ Plans:
   then source reads cover C1, C2 and C4-C6. Each claim is stated plainly or deleted, with content
   anchors instead of line numbers. The folded todo moves to `completed/` via `git mv`, and
   doc-links is gated in a clean worktree (DOC-18)
+- [ ] 107-02-PLAN.md — gap closure (one round): close the four 107-VERIFICATION gaps with
+  source-re-checked CLAUDE.md edits — C1 `status: planning` mechanism (WR-01), delete the C2
+  item-1 universal claim (WR-02), restore the under-select warning sentence (WR-04), explicit
+  107-01-SUMMARY citation (WR-05); remaining review items recorded as named residuals (DOC-18)
 
 ---
 

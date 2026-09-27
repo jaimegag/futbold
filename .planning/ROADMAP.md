@@ -181,7 +181,7 @@ at wide viewports — closing the two known layout rough edges on the player pag
   5. `cd frontend && npm run lint && npm run test && npm run build` all pass (CLAUDE.md frontend
      test gate).
 
-**Plans**: 1/2 plans executed
+**Plans**: 2/2 plans executed
 
 **UI hint**: yes (waived per 110 D-08 — planned with `--skip-ui`)
 
@@ -192,7 +192,7 @@ Plans:
 
 **Wave 2** *(blocked on Wave 1 completion)*
 
-- [ ] 110-02-PLAN.md — Player-page pitch keeps phone proportions at 640px and wider (VIEW-17): PositionPitchCard `sizing` prop (fluid) passed only by PlayerPitchView, /stats default path pinned, UAT ratio check and /stats before/after (wave 2, after 110-01)
+- [x] 110-02-PLAN.md — Player-page pitch keeps phone proportions at 640px and wider (VIEW-17): PositionPitchCard `sizing` prop (fluid) passed only by PlayerPitchView, /stats default path pinned, UAT ratio check and /stats before/after (wave 2, after 110-01)
 
 ### Phase 111: Copy Link Feedback
 
@@ -228,7 +228,7 @@ Plans:
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 110 — Player Page Responsive Layout | 1/2 | In Progress|  |
+| 110 — Player Page Responsive Layout | 2/2 | In Progress|  |
 | 111 — Copy Link Feedback | 0/TBD | Not started | - |
 
 Phases 1–109 (v0.1–v5.5): all complete — see `.planning/milestones/` for per-milestone detail.

@@ -698,4 +698,47 @@ describe('PlayerDetailPage Pitch view and shared filter (Phase 109)', () => {
     });
     expect(mockApi.getStats.mock.calls.length).toBe(callsBeforeClear);
   });
+
+  it('F1: VIEW-16 — below md the filter row stacks: one row holds the view Select and the dropdown, each full-width, for Tournament, Season and All Time (110 D-01, D-02, D-03)', async () => {
+    mockApi.getTournaments.mockResolvedValue([SPRING_CUP]);
+    mockApi.getSeasons.mockResolvedValue(['2025', '2024']);
+
+    renderPage();
+
+    // Tournament state (the default).
+    const tournamentButton = await screen.findByRole('button', { name: /^Tournament\s/ });
+    const combobox = screen.getByRole('combobox');
+    const row = combobox.parentElement as HTMLElement;
+    const tournamentWrapper = tournamentButton.parentElement as HTMLElement;
+    expect(tournamentWrapper.parentElement).toBe(row);
+    expect(row.classList.contains('flex')).toBe(true);
+    expect(row.classList.contains('flex-col')).toBe(true);
+    expect(row.classList.contains('md:flex-row')).toBe(true);
+    expect(row.classList.contains('w-full')).toBe(true);
+    expect(row.classList.contains('md:w-auto')).toBe(true);
+    expect(row.classList.contains('max-w-[357px]')).toBe(true);
+    expect(combobox.classList.contains('w-full')).toBe(true);
+    expect(combobox.classList.contains('md:w-40')).toBe(true);
+    expect(combobox.classList.contains('w-40')).toBe(false);
+    expect(tournamentWrapper.classList.contains('w-full')).toBe(true);
+    expect(tournamentWrapper.classList.contains('md:flex-1')).toBe(true);
+    expect(tournamentWrapper.classList.contains('md:min-w-0')).toBe(true);
+
+    // Season state (D-03) — same wrapper classes, same row.
+    await chooseFilter('By Season');
+    const seasonButton = await screen.findByRole('button', { name: /^Season\s/ });
+    const comboboxAfterSeason = screen.getByRole('combobox');
+    const seasonWrapper = seasonButton.parentElement as HTMLElement;
+    expect(seasonWrapper.parentElement).toBe(comboboxAfterSeason.parentElement);
+    expect(seasonWrapper.classList.contains('w-full')).toBe(true);
+    expect(seasonWrapper.classList.contains('md:flex-1')).toBe(true);
+    expect(seasonWrapper.classList.contains('md:min-w-0')).toBe(true);
+
+    // All Time state (D-03) — no dropdown, lone Select keeps its full-width-below-md classes.
+    await chooseFilter('All Time');
+    expect(screen.queryByRole('button', { name: /^(Season|Tournament)\s/ })).toBeNull();
+    const comboboxAllTime = screen.getByRole('combobox');
+    expect(comboboxAllTime.classList.contains('w-full')).toBe(true);
+    expect(comboboxAllTime.classList.contains('md:w-40')).toBe(true);
+  });
 });

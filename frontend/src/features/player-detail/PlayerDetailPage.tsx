@@ -185,12 +185,15 @@ export function PlayerDetailPage() {
   // 109 D-02/D-03: the card's own filter row (Select + Season/Tournament
   // MultiSelectDropdown), lifted to the page and rendered once, directly under the
   // toggle, in both layouts. The card hides its own copy when controlled, so this is
-  // the only filter row on the page.
+  // the only filter row on the page. 110 D-01/D-02: below md the row stacks, the
+  // /matches convention, so at phone widths each control spans the column and the
+  // dropdown menu, which is as wide as its trigger, gets the full column to open
+  // into; from md up the row stays side by side as Phase 109 shipped it.
   const filterRow = (
     <div className="flex flex-col items-center">
-      <div className="flex items-center gap-2 mb-4 max-w-[357px] mx-auto">
+      <div className="flex w-full max-w-[357px] flex-col gap-2 mb-4 mx-auto md:w-auto md:flex-row md:items-center">
         <Select value={filter.tab} onValueChange={(v) => filter.setTab(v as StatsFilterTab)}>
-          <SelectTrigger className="w-40"><SelectValue /></SelectTrigger>
+          <SelectTrigger className="w-full md:w-40"><SelectValue /></SelectTrigger>
           <SelectContent>
             {STATS_FILTER_OPTIONS.map(o => (
               <SelectItem key={o.id} value={o.id}>{o.label}</SelectItem>
@@ -198,7 +201,7 @@ export function PlayerDetailPage() {
           </SelectContent>
         </Select>
         {filter.tab === 'by-season' && filter.sortedSeasons.length > 0 && (
-          <div className="flex-1 min-w-0">
+          <div className="w-full md:w-auto md:flex-1 md:min-w-0">
             <MultiSelectDropdown
               fieldLabel="Season"
               options={filter.sortedSeasons.map(s => ({ value: s, label: s }))}
@@ -210,7 +213,7 @@ export function PlayerDetailPage() {
           </div>
         )}
         {filter.tab === 'by-tournament' && filter.tournaments.length > 0 && (
-          <div className="flex-1 min-w-0">
+          <div className="w-full md:w-auto md:flex-1 md:min-w-0">
             <MultiSelectDropdown
               fieldLabel="Tournament"
               options={filter.tournaments.map(t => ({ value: String(t.id), label: t.name }))}

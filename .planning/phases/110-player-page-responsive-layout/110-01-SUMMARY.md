@@ -19,7 +19,9 @@ affects: [110-02, any future player-detail filter-row change, MultiSelectDropdow
 actuals:
   tokens: 1388
   tasks: 2
-  commits: 3
+  commits: 4
+  plan_head_before: e893cecfd9bdf3254086865de6152290ae5701ec
+  plan_head_after: 82908831e22bdcf76d994225a338e197f11bfdea
 
 # Tech tracking
 tech-stack:
@@ -123,10 +125,13 @@ Each task was committed atomically:
 Between Task 1 and Task 2, the orchestrator committed a documentation-only change during the checkpoint:
 
 - `a9225600` (docs) — VIEW-16 verification width in `.planning/REQUIREMENTS.md` changed 320px → 360px, per the developer's checkpoint feedback that 320px is unrealistic (see Decisions above). Not a code change; not part of this plan's task work.
+- `988ba220` (docs) — the matching ROADMAP.md SC-1 verification-width correction (320px → 360px), companion to `a9225600`. Also orchestrator work, not a task commit.
 
 2. **Task 2: Branch A — no source change; full frontend gate green** - no code commit (branch A changes no files; see acceptance criteria below)
 
-**Plan metadata:** this commit (docs: complete 110-01 plan)
+**Plan metadata:** `82908831` (docs: complete 110-01 plan)
+
+Measured commit count for this plan (`git rev-list --count e893cecf..82908831`, per the #3968 ledger protocol): **4** — `3b44ef6c`, `a9225600`, `988ba220`, `82908831`. Only the first is a task-code commit; the middle two are the orchestrator's companion docs corrections during the checkpoint window, and the last is this plan's own metadata commit.
 
 ## Files Created/Modified
 

@@ -19,7 +19,7 @@ covered_files:
   - frontend/src/features/player-view/StatsTab.tsx
   - frontend/src/features/stats/PositionBreakdownTable.tsx
 
-covered_digest: "v1:sha256:450521ef5ac5d5a068d6f3cf1f388b29080bc6f20be13afdfd7640eefb99ce79"
+covered_digest: "v1:sha256:30a0908d305c4be8bec4aa5561f306b8ca565e409098405a1d721be80ce12338"
 covered_files_note: "Per CLAUDE.md, REQUIREMENTS.md, ROADMAP.md, STATE.md and WINDOWS.md (all milestone-wide) are deliberately excluded. Requirement evidence is in the report body. Same covered_files list as the 2026-09-27T04:05:00Z report; digest recomputed via `query verification.fingerprint` after commit 779034e5 changed usePlayerStatsFilter.ts and PlayerDetailPage.test.tsx."
 behavior_unverified: 0
 overrides_applied: 0
@@ -129,7 +129,7 @@ UAT is not re-opened. 109-UAT.md is 6/6 pass. The fixes change message text insi
 | The card and the filter share one cache entry (idempotency edge) | ✓ | `queryKeys.players.cardStats(playerId, token, tab, ids, seasons)` is unchanged by 779034e5. |
 | Keep-previous dimming on a filter change, with no spinner (D-12) | ✓ | `refreshing: statsQuery.isPlaceholderData` (`:149`). P5 and S4 pass. W1 pins no dimming on a background refetch. The scratch hook check confirms `refreshing:true` during a pending filter change. |
 | The keep-previous placeholder never shows another player's data (prohibition) | ✓ | Guard unchanged at `usePlayerStatsFilter.ts:122`. P7 passes. |
-| Nothing selected is distinct from no data, and fires no request (D-11) | ✓ (see Info residual) | `enabled: enabled && !isEmptySelection` (`:115`). C5 pins the distinct prompt. P6/S2 pin "no request" on an empty selection. The non-empty-list `empty-selection` branch (`:142`) was confirmed by a scratch hook test only, with no committed test (named residual R-109-1 below). |
+| Nothing selected is distinct from no data, and fires no request (D-11) | ✓ (see Info residual) | `enabled: enabled && !isEmptySelection` (`:115`). C5 pins the distinct prompt. P6/S2 pin "no request" on an empty selection. The non-empty-list `empty-selection` branch (`:142`) is pinned by page test D11 (`bbbc1fc9`, R-109-1 closed). |
 | Empty or failed options list gives no dead-end prompt (WR-03) | ✓ | `:135-140`. W3 (tournament list rejects → error message, no prompt). P6/S2 (empty season list → "No seasons yet."). |
 | %/% + min switch (D-08) | ✓ | C2 passes. |
 | `/stats` is unchanged (D-09) | ✓ | `PositionBreakdownTable.test.tsx` and `StatsPage.test.tsx` pass. UAT test 5 passed. |
@@ -205,16 +205,16 @@ IN-06 (per-card phone-viewport hook on `/stats`) was covered by UAT test 5 (pass
 | File | Line | Pattern | Severity | Impact |
 |------|------|---------|----------|--------|
 | (all phase files, and both files changed by 779034e5) | — | TBD/FIXME/XXX/TODO/HACK scan | — | None found |
-| `PlayerDetailPage.test.tsx` | 436-533 | P6/S2 moved to the empty-list case, which leaves the hook's non-empty-list `empty-selection` branch (`usePlayerStatsFilter.ts:142`) without a committed test | ℹ️ Info | Named residual R-109-1. Verified by a scratch test, and D-11 still holds. |
+| `PlayerDetailPage.test.tsx` | 436-533 | P6/S2 moved to the empty-list case, which leaves the hook's non-empty-list `empty-selection` branch (`usePlayerStatsFilter.ts:142`) without a committed test | ℹ️ Info | R-109-1 — CLOSED by page test D11 (`bbbc1fc9`). |
 
 ### Named Residuals
 
-- **R-109-1:** no committed page or hook test drives "non-empty option list, everything deselected → 'Select a season/tournament to see positions.'". C5 covers the component rendering and P6/S2 cover "no request". Behavior was confirmed here by an uncommitted scratch test. A one-test follow-up is optional under CLAUDE.md calibration rule 2 (one gap-closure round per phase, and that round was 779034e5).
+- **R-109-1:** no committed page or hook test drives "non-empty option list, everything deselected → 'Select a season/tournament to see positions.'". C5 covers the component rendering and P6/S2 cover "no request". Behavior was confirmed here by an uncommitted scratch test. **CLOSED 2026-09-27 by `bbbc1fc9`:** page test D11 clears every season from a non-empty list and asserts the prompt and no extra stats request. It was red-checked against two hook mutations (gate dropped: an extra request fires; `no-options` reported: the prompt is missing). The frontend gate is green: lint, 562/562 tests, build. That commit adds one test and nothing else, so the digest was recomputed via `verification.fingerprint` without a full re-verification.
 - A pre-existing issue, not from Phase 109: below 360px the Tournament dropdown menu is cropped. It was noted in UAT test 1 and filed as a todo in c4bb07ca.
 
 ### Gaps Summary
 
-There are no gaps. The logical contract is in the code and exercised by passing tests. The layout contract was confirmed by the D-15 browser pass (109-UAT.md 6/6). The WR-01..03 fixes in 779034e5 close the three review warnings without regressing any success criterion or must-have. The only observation is the Info-level coverage residual R-109-1.
+There are no gaps. The logical contract is in the code and exercised by passing tests. The layout contract was confirmed by the D-15 browser pass (109-UAT.md 6/6). The WR-01..03 fixes in 779034e5 close the three review warnings without regressing any success criterion or must-have. The Info-level coverage residual R-109-1 is closed by `bbbc1fc9`.
 
 ---
 

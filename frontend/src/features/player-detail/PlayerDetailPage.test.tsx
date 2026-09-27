@@ -122,6 +122,15 @@ const CM_STATS = makeStats({
     { position: 'ST', minutes: 40 },
   ],
 });
+// S3 (D-01): the By Season fixture — ST 180 then CM 60 of 240 total minutes (75%/25%).
+const SEASON_STATS = makeStats({
+  appearances: 4,
+  minutesPlayed: 240,
+  positionBreakdown: [
+    { position: 'ST', minutes: 180 },
+    { position: 'CM', minutes: 60 },
+  ],
+});
 
 function makeHistory(): MatchHistoryResponse {
   return {
@@ -551,5 +560,40 @@ describe('PlayerDetailPage Pitch view and shared filter (Phase 109)', () => {
     expect(screen.getByText('100')).toBeDefined();
     expect(screen.getByText('100').closest('.opacity-50')).not.toBeNull();
     expect(screen.queryByText('Loading…')).toBeNull();
+  });
+
+  it('S3: D-01: one selection drives all three views — By Season chosen on Card survives Stats, Pitch and back to Card (SC-5)', async () => {
+    mockApi.getSeasons.mockResolvedValue(['2025', '2024']);
+    mockApi.getTournaments.mockResolvedValue([SPRING_CUP]);
+    mockApi.getStats.mockImplementation(
+      (_token: string, params?: { tournamentIds?: string[]; seasons?: string[] }) => {
+        if (params?.tournamentIds?.includes('5')) return Promise.resolve(CM_STATS);
+        if (params?.seasons?.includes('2025')) return Promise.resolve(SEASON_STATS);
+        return Promise.resolve(makeStats());
+      },
+    );
+
+    renderPage();
+
+    await chooseFilter('By Season');
+    let trigger = await screen.findByRole('combobox');
+    await waitFor(() => expect(trigger.textContent).toBe('By Season'));
+    const seasonTrigger = await screen.findByRole('button', { name: /^Season\s/ });
+    await waitFor(() => expect(seasonTrigger.textContent).toContain('2025'));
+
+    await clickTab('Stats');
+    trigger = screen.getByRole('combobox');
+    expect(screen.getAllByRole('combobox')).toHaveLength(1);
+    expect(trigger.textContent).toBe('By Season');
+    await screen.findByText('240');
+    expect(mockApi.getStats).toHaveBeenCalledWith('abc123', { tournamentIds: undefined, seasons: ['2025'] });
+
+    await clickTab('Pitch');
+    expect(screen.getByRole('combobox').textContent).toBe('By Season');
+    await screen.findByText('ST · 75%');
+
+    await clickTab('Card');
+    expect(screen.getAllByRole('combobox')).toHaveLength(1);
+    expect(screen.getByRole('combobox').textContent).toBe('By Season');
   });
 });

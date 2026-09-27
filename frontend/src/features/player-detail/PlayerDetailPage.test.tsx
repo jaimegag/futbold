@@ -666,4 +666,36 @@ describe('PlayerDetailPage Pitch view and shared filter (Phase 109)', () => {
     await screen.findByText('Could not load stats for this selection.');
     expect(screen.queryByText('Select a tournament to see positions.')).toBeNull();
   });
+
+  it('D11: R-109-1 — deselecting every season from a non-empty list shows the season prompt and fires no request', async () => {
+    mockApi.getSeasons.mockResolvedValue(['2025']);
+    mockApi.getTournaments.mockResolvedValue([SPRING_CUP]);
+    mockApi.getStats.mockImplementation(
+      (_token: string, params?: { tournamentIds?: string[]; seasons?: string[] }) => {
+        if (params?.tournamentIds?.includes('5')) return Promise.resolve(CM_STATS);
+        if (params?.seasons?.includes('2025')) return Promise.resolve(SEASON_STATS);
+        return Promise.resolve(makeStats());
+      },
+    );
+
+    renderPage();
+    await clickTab('Pitch');
+    await screen.findByText('CM · 60%');
+
+    // The season list is non-empty, so By Season seeds the latest season. Wait for that
+    // seeded request, or the "nothing selected" state below is never really reached.
+    await chooseFilter('By Season');
+    await screen.findByText('ST · 75%');
+    const callsBeforeClear = mockApi.getStats.mock.calls.length;
+
+    fireEvent.click(screen.getByRole('button', { name: /^Season/ }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Clear' }));
+
+    await screen.findByText('Select a season to see positions.');
+    expect(screen.queryByText('No seasons yet.')).toBeNull();
+    await act(async () => {
+      await new Promise(resolve => setTimeout(resolve, 0));
+    });
+    expect(mockApi.getStats.mock.calls.length).toBe(callsBeforeClear);
+  });
 });

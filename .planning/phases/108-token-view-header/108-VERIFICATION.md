@@ -14,8 +14,8 @@ covered_files:
   - frontend/src/features/player-view/PlayerViewHeader.test.tsx
   - frontend/src/features/player-view/PlayerViewHeader.tsx
 
-covered_digest: "v1:sha256:5e8624bb304b3a7d028969e4226f7d91fab47604ecf483cdeeddc391603ce443"
-covered_files_note: "REQUIREMENTS.md, ROADMAP.md and STATE.md are deliberately excluded per the CLAUDE.md fingerprint rule; requirement evidence is in the report body. Same covered_files list as the 2026-09-26 report; digest recomputed via `query verification.fingerprint` after a real re-verification, because Phase 109 changed two covered source files."
+covered_digest: "v1:sha256:7b661292d7145e28ec0d3423f1dcc52a15c25c6d447ebad36da19940388f07e3"
+covered_files_note: "REQUIREMENTS.md, ROADMAP.md and STATE.md are deliberately excluded per the CLAUDE.md fingerprint rule; requirement evidence is in the report body. Same covered_files list as the 2026-09-26 report; digest recomputed via `query verification.fingerprint` after a real re-verification, because Phase 109 changed two covered source files. Recomputed again via the CLI after 29a337c4 (WR-01 fix: two classes on the team-name span plus one test), verified directly with the full frontend gate and a 360px browser check rather than a full verifier re-run."
 behavior_unverified: 0
 overrides_applied: 0
 re_verification:
@@ -46,7 +46,7 @@ human_verification_resolved:
 residuals:
   - id: WR-01
     finding: "The team-name <span> at PlayerViewHeader.tsx:46 has no min-w-0/break-words, so an unbroken team-name token wider than the row would overflow (horizontal scroll, not ellipsis)."
-    status: named residual, not fixed by design
+    status: "CLOSED 2026-09-27 by 29a337c4: span now carries min-w-0 break-words; new test red-checked against the old class list; real-browser check at 360px with an unbroken name: row scrollWidth 468 before, 360 after"
     why_not_a_gap: "SC-3 covers the configured, space-separated team name, which UAT items 1-2 proved wraps with no clipping or scroll. D-08 locked the change to removing truncate only."
 ---
 
@@ -70,7 +70,7 @@ The 2026-09-26 report (commit `58d96988`) went stale because Phase 109 changed `
 - **Tests and lint at HEAD:** `npx vitest run --no-file-parallelism src/features/player-view src/features/player-detail src/features/tournament` gives **14 files / 155 tests passed**. The count is higher than the original 9/88 because 109 added suites and tests. `npx eslint` on the 4 covered source files exits 0 with no output.
 - **Human verification is resolved:** `108-UAT.md` has status complete, 5/5 pass. After 109's changes, `109-UAT.md` test 1 re-checked the token layout at 360px, 390px and desktop, and it passed.
 
-No regressions. No gaps opened or closed. WR-01 stays a named residual.
+No regressions. No gaps opened or closed. WR-01 was later closed by `29a337c4` (see Anti-Patterns).
 
 ## Goal Achievement
 
@@ -154,7 +154,7 @@ No orphaned requirements. Only VIEW-10 and VIEW-11 map to Phase 108, and both ar
 
 | File | Line | Pattern | Severity | Impact |
 |---|---|---|---|---|
-| `PlayerViewHeader.tsx` | 46 | Team-name `<span>` has no `min-w-0` or `break-words` (review WR-01) | ⚠️ Warning (named residual, kept) | An unbroken team-name token wider than the row would overflow and cause horizontal scroll. It would not ellipsis-clip. This does not undermine SC-3, which covers the configured, space-separated name, and UAT items 1-2 proved that name wraps cleanly. D-08 locked the change to removing truncate only. The one-line fix is `break-words` / `min-w-0`, as `MatchScoreboard.tsx` does. It is recorded here and deliberately not applied. |
+| `PlayerViewHeader.tsx` | 46 | Team-name `<span>` had no `min-w-0` or `break-words` (review WR-01) | ✓ Closed | Fixed in `29a337c4` (2026-09-27): the span now carries `min-w-0 break-words`, matching the player name. New test "WR-01: the team name can shrink and break…" failed against the old class list and passes after. Real-browser check (scratch page, Tailwind CDN, 360px, name `SupercalifragilisticexpialidociousHobokenUnited FC`): row `scrollWidth` 468 with the old classes, 360 with the fix; the spaced stress name still wraps the same way. Frontend gate: lint clean, 563/563 tests, build clean. |
 | — | — | Debt markers (TBD/FIXME/XXX/TODO/HACK) | none | — |
 
 ### Human Verification
@@ -163,7 +163,7 @@ No orphaned requirements. Only VIEW-10 and VIEW-11 map to Phase 108, and both ar
 
 ### Gaps Summary
 
-There are no gaps and no regressions. Phase 109's changes to `PlayerDetailPage.tsx` sit entirely in the page body (tabs, filter row, pitch view, filtered stats). None of them renders a heading or touches either layout's header, and the page-level only-h1 guard still passes. WR-01 remains a named residual by design.
+There are no gaps and no regressions. Phase 109's changes to `PlayerDetailPage.tsx` sit entirely in the page body (tabs, filter row, pitch view, filtered stats). None of them renders a heading or touches either layout's header, and the page-level only-h1 guard still passes. WR-01 is closed by `29a337c4`.
 
 ---
 

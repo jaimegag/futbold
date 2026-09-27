@@ -41,9 +41,10 @@ export function PlayerViewHeader({
         {/*
           108 D-08: the team name now wraps in full because the nav control moved to
           the player row below. jsdom cannot observe wrapping; the real proof is the
-          phase's real-browser pass (D-10).
+          phase's real-browser pass (D-10). min-w-0 + break-words (108 WR-01) keep a
+          single long unbroken word from overflowing the row, as on the player name.
         */}
-        <span className="font-semibold text-lg">{teamName}</span>
+        <span className="font-semibold text-lg min-w-0 break-words">{teamName}</span>
       </div>
       <div className="max-w-2xl mx-auto px-4 pb-4 flex items-center gap-3">
         {photoUrl && (

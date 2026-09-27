@@ -112,6 +112,17 @@ describe('PlayerViewHeader', () => {
     }
   });
 
+  it('WR-01: the team name can shrink and break inside a long unbroken word, like the player name (D-08)', () => {
+    const { teamRow } = renderHeader({});
+
+    // Without min-w-0 the flex item keeps its longest word as a width floor, and
+    // without break-words that word cannot wrap, so it overflows the row at 360px.
+    // jsdom cannot observe the overflow; the browser check lives in 108-VERIFICATION.md.
+    const teamNameEl = within(teamRow).getByText(TEAM_NAME);
+    expect(teamNameEl.classList.contains('min-w-0')).toBe(true);
+    expect(teamNameEl.classList.contains('break-words')).toBe(true);
+  });
+
   it('D-02: without asPageHeading (the two tournament token pages) the name is a p with the identical class string and the header holds no heading', () => {
     const { unmount: unmountH1 } = renderHeader({ asPageHeading: true });
     const h1Class = screen.getByRole('heading', { level: 1 }).getAttribute('class');

@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { render, screen, waitFor, fireEvent } from '@testing-library/react';
+import { render, screen, waitFor, fireEvent, act } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { PlayerDetailPage } from './PlayerDetailPage';
 import type { StatsResponse, MatchHistoryResponse } from '@/api/playerView';
@@ -7,9 +7,12 @@ import type { Tournament } from '@/types/tournament';
 
 // --- Router mock: a player id in the path, configurable search params -------
 // Link/NavLink/useNavigate are needed because the manager layout renders <AppNav />.
+// mockId is mutable (Task 3, P7) so a test can simulate an in-app player switch
+// (/players/1 -> /players/2) without unmounting PlayerDetailPage.
+let mockId = '1';
 let mockSearch = new URLSearchParams('');
 vi.mock('react-router-dom', () => ({
-  useParams: () => ({ id: '1' }),
+  useParams: () => ({ id: mockId }),
   useSearchParams: () => [mockSearch],
   useNavigate: () => vi.fn(),
   // NavLink/Link may receive className as a function (NavLink) — drop it so React
@@ -147,11 +150,21 @@ function renderPage() {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   client.setQueryData(['stats-seasons'], []);
   client.setQueryData(['tournaments'], []);
-  return render(
+  const utils = render(
     <QueryClientProvider client={client}>
       <PlayerDetailPage />
     </QueryClientProvider>,
   );
+  // P7: re-render the SAME QueryClientProvider tree with the same client, so a test can
+  // change mockId and observe an in-app player switch without unmounting the page.
+  function rerenderPage() {
+    utils.rerender(
+      <QueryClientProvider client={client}>
+        <PlayerDetailPage />
+      </QueryClientProvider>,
+    );
+  }
+  return { ...utils, rerenderPage };
 }
 
 // Radix Tabs triggers activate on the pointerDown/mouseDown/click sequence in jsdom
@@ -166,12 +179,25 @@ async function clickTab(name: string) {
   });
 }
 
+// Radix Select's jsdom activation dance — the same switchToTab sequence
+// PlayerTradingCard.test.tsx uses for its single Select combobox.
+async function chooseFilter(label: string) {
+  const tabTrigger = await screen.findByRole('combobox');
+  fireEvent.pointerDown(tabTrigger, { button: 0, ctrlKey: false });
+  fireEvent.click(tabTrigger);
+  await waitFor(() => {
+    expect(screen.getByRole('option', { name: label })).toBeDefined();
+  });
+  fireEvent.click(screen.getByRole('option', { name: label }));
+}
+
 // Module-scoped so it applies to every describe in this file. `vi.clearAllMocks()`
 // (in the UX-07 describe's own beforeEach below) does NOT undo a `mockResolvedValue`
 // set in an earlier test — only `mockClear`'s call/result bookkeeping, never the
 // implementation — so every filter-option mock must be reset to resolve [] here on
 // every test, not just once at module load.
 beforeEach(() => {
+  mockId = '1';
   mockApi.getSeasons.mockResolvedValue([]);
   mockApi.getTournaments.mockResolvedValue([]);
   mockApi.getManagerTournaments.mockResolvedValue([]);
@@ -303,5 +329,160 @@ describe('PlayerDetailPage Pitch view and shared filter (Phase 109)', () => {
     const tournamentTrigger = screen.getByRole('button', { name: /^Tournament\s/ });
     expect(tournamentTrigger.textContent).toContain('Spring Cup');
     expect(screen.getAllByRole('combobox')).toHaveLength(1);
+  });
+
+  it('P2: manager layout — the filter opens on the manager-flagged tournament and Pitch reads the session endpoints (SC-2, D-01, D-05)', async () => {
+    mockUser = { username: 'manager' };
+    mockSearch = new URLSearchParams('');
+    mockApi.getManagerTournaments.mockResolvedValue([OLDER_CUP, SPRING_CUP]);
+    mockApi.getManagerStats.mockImplementation(
+      (_playerId: number, params?: { tournamentIds?: string[]; seasons?: string[] }) => {
+        if (params?.tournamentIds?.includes('5')) return Promise.resolve(CM_STATS);
+        return Promise.resolve(makeStats());
+      },
+    );
+
+    renderPage();
+    await clickTab('Pitch');
+    await screen.findByText('CM · 60%');
+
+    expect(mockApi.getManagerStats).toHaveBeenCalledWith(1, { tournamentIds: ['5'], seasons: undefined });
+    expect(mockApi.getManagerTournaments).toHaveBeenCalledWith(1);
+    expect(mockApi.getStats).not.toHaveBeenCalled();
+    expect(mockApi.getSeasons).not.toHaveBeenCalled();
+    expect(mockApi.getTournaments).not.toHaveBeenCalled();
+
+    const tournamentTrigger = screen.getByRole('button', { name: /^Tournament\s/ });
+    expect(tournamentTrigger.textContent).toContain('Spring Cup');
+  });
+
+  it('P3: token layout — changing the filter on Pitch stays on the token endpoints; no session or squad-wide endpoint is ever called (SC-3, D-05)', async () => {
+    mockApi.getTournaments.mockResolvedValue([SPRING_CUP]);
+    mockApi.getStats.mockImplementation(
+      (_token: string, params?: { tournamentIds?: string[]; seasons?: string[] }) => {
+        if (params?.tournamentIds?.includes('5')) return Promise.resolve(CM_STATS);
+        if (params === undefined) return Promise.resolve(makeStats());
+        return Promise.resolve(makeStats({ positionBreakdown: [{ position: 'ST', minutes: 90 }] }));
+      },
+    );
+
+    renderPage();
+    await clickTab('Pitch');
+    await screen.findByText('CM · 60%');
+
+    await chooseFilter('All Time');
+    await screen.findByText('ST · 100%');
+
+    expect(mockApi.getStats).toHaveBeenCalledWith('abc123', { tournamentIds: undefined, seasons: undefined });
+    expect(mockStatsApi.getSeasons).not.toHaveBeenCalled();
+    expect(mockStatsApi.getPositionBreakdown).not.toHaveBeenCalled();
+    expect(mockApi.getManagerTournaments).not.toHaveBeenCalled();
+    expect(mockApi.getManagerStats).not.toHaveBeenCalled();
+    expect(mockApi.getManagerMatchHistory).not.toHaveBeenCalled();
+  });
+
+  it('P4: no session and no token — the access message renders and no filter-option or stats request fires', async () => {
+    mockUser = null;
+    mockSearch = new URLSearchParams('');
+
+    renderPage();
+    await screen.findByText('You need a valid player link to view this page.');
+    // React Query's onError/settle cycle spans more than one microtask — flush a
+    // macrotask inside act before trusting the "never called" assertions below.
+    await act(async () => {
+      await new Promise(resolve => setTimeout(resolve, 0));
+    });
+
+    expect(mockStatsApi.getSeasons).not.toHaveBeenCalled();
+    expect(mockApi.getSeasons).not.toHaveBeenCalled();
+    expect(mockApi.getTournaments).not.toHaveBeenCalled();
+    expect(mockApi.getManagerTournaments).not.toHaveBeenCalled();
+    expect(mockApi.getStats).not.toHaveBeenCalled();
+    expect(mockApi.getManagerStats).not.toHaveBeenCalled();
+  });
+
+  it('P5: D-12 — switching the filter keeps the previous pitch visible and dimmed until the new data arrives', async () => {
+    mockApi.getTournaments.mockResolvedValue([SPRING_CUP]);
+    mockApi.getStats.mockImplementation(
+      (_token: string, params?: { tournamentIds?: string[]; seasons?: string[] }) => {
+        if (params?.tournamentIds?.includes('5')) return Promise.resolve(CM_STATS);
+        if (params === undefined) return Promise.resolve(makeStats());
+        return new Promise(() => {});
+      },
+    );
+
+    renderPage();
+    await clickTab('Pitch');
+    await screen.findByText('CM · 60%');
+
+    await chooseFilter('All Time');
+    const trigger = await screen.findByRole('combobox');
+    await waitFor(() => expect(trigger.textContent).toBe('All Time'));
+
+    expect(screen.getByText('CM · 60%')).toBeDefined();
+    expect(screen.getByTitle('CM: 60 min (60%)').closest('.opacity-50')).not.toBeNull();
+    expect(screen.queryByText('Loading…')).toBeNull();
+  });
+
+  it('P6: D-11 — By Season with nothing selected shows the season prompt on Pitch and fires no season-filtered request', async () => {
+    mockApi.getSeasons.mockResolvedValue([]);
+    mockApi.getTournaments.mockResolvedValue([SPRING_CUP]);
+    mockApi.getStats.mockImplementation(
+      (_token: string, params?: { tournamentIds?: string[]; seasons?: string[] }) => {
+        if (params?.tournamentIds?.includes('5')) return Promise.resolve(CM_STATS);
+        return Promise.resolve(makeStats());
+      },
+    );
+
+    renderPage();
+    await clickTab('Pitch');
+    await screen.findByText('CM · 60%');
+
+    await chooseFilter('By Season');
+    await screen.findByText('Select a season to see positions.');
+
+    for (const call of mockApi.getStats.mock.calls) {
+      const params = call[1] as { tournamentIds?: string[]; seasons?: string[] } | undefined;
+      expect(params === undefined || params.seasons === undefined).toBe(true);
+    }
+    expect(screen.queryByText('No position minutes for this selection.')).toBeNull();
+  });
+
+  it("P7: a player switch never shows the previous player's pitch as a placeholder (prohibition, D-12 guard)", async () => {
+    mockUser = { username: 'manager' };
+    mockSearch = new URLSearchParams('');
+    mockId = '1';
+
+    mockApi.getManagerTournaments.mockResolvedValue([SPRING_CUP]);
+    mockApi.getManagerStats.mockImplementation(
+      (playerId: number, params?: { tournamentIds?: string[]; seasons?: string[] }) => {
+        if (playerId === 1 && params?.tournamentIds?.includes('5')) return Promise.resolve(CM_STATS);
+        if (playerId === 1 && params === undefined) return Promise.resolve(makeStats());
+        if (playerId === 2 && params === undefined) {
+          return Promise.resolve(makeStats({ player: { ...PLAYER, id: 2, name: 'Other Player' } }));
+        }
+        if (playerId === 2 && params?.tournamentIds) return new Promise(() => {});
+        return Promise.resolve(makeStats());
+      },
+    );
+
+    const { rerenderPage } = renderPage();
+    await clickTab('Pitch');
+    await screen.findByText('CM · 60%');
+
+    mockId = '2';
+    rerenderPage();
+    await screen.findByRole('heading', { level: 1, name: 'Other Player' });
+
+    // Wait until player 2's filtered query is actually live before asserting — checking
+    // any earlier would land in the pre-seed loading window and pass vacuously.
+    await waitFor(() => {
+      expect(mockApi.getManagerStats).toHaveBeenCalledWith(2, { tournamentIds: ['5'], seasons: undefined });
+    });
+
+    await waitFor(() => {
+      expect(screen.getByText('Loading…')).toBeDefined();
+      expect(screen.queryByText('CM · 60%')).toBeNull();
+    });
   });
 });

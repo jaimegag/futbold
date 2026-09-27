@@ -5,11 +5,11 @@ milestone_name: Player View Polish & Pitch
 current_phase: 109
 current_phase_name: Pitch View
 status: planning
-stopped_at: Phase 108 complete; Phase 109 not yet discussed (no 109-CONTEXT.md, no 109-UI-SPEC.md)
-last_updated: "2026-09-27T01:18:48.693Z"
+stopped_at: Phase 109 context gathered (109-CONTEXT.md); UI-SPEC waived per D-14 — next /gsd-plan-phase 109 --skip-ui
+last_updated: "2026-09-27T02:10:34.167Z"
 last_activity: 2026-09-26
-last_activity_desc: Phase 108 complete, transitioned to Phase 109
-state_head: f3a6b11b6b4169f510535c9e07d05bd1e9389f7e
+last_activity_desc: Phase 109 context gathered
+state_head: 293c12562851bf3a89104f3c93929d8b2fccc60a
 progress:
   total_phases: 2
   completed_phases: 1
@@ -25,7 +25,7 @@ progress:
 See: .planning/PROJECT.md (updated 2026-09-26 at the v5.4 close)
 
 **Core value:** A manager can run their entire team — roster to results — in one place, with stats flowing in automatically from SubTime CSV exports and available to players without extra work.
-**Current focus:** Phase 109 — Pitch View (next: /gsd-discuss-phase 109)
+**Current focus:** Phase 109 — Pitch View (next: /gsd-plan-phase 109 --skip-ui)
 
 ---
 
@@ -34,7 +34,7 @@ See: .planning/PROJECT.md (updated 2026-09-26 at the v5.4 close)
 Phase: 109 — Pitch View
 Plan: Not started
 Status: Ready to plan
-Last activity: 2026-09-26 — Phase 108 complete, transitioned to Phase 109
+Last activity: 2026-09-26 — Phase 109 context gathered (109-CONTEXT.md, VIEW-15 added)
 
 ## Milestone History — v5.1 (closed 2026-09-19)
 
@@ -254,9 +254,9 @@ promoted from PROJECT.md, and one Phase 80 residual. Same posture as v4.1 and v4
 
 ## Session Continuity
 
-Last session: 2026-09-26T18:31:16.440Z
-Stopped at: Phase 108 complete; Phase 109 not yet discussed (no 109-CONTEXT.md, no 109-UI-SPEC.md)
-Resume file: None
+Last session: 2026-09-27T02:10:34.144Z
+Stopped at: Phase 109 context gathered (109-CONTEXT.md); UI-SPEC waived per D-14 — next /gsd-plan-phase 109 --skip-ui
+Resume file: .planning/phases/109-pitch-view/109-CONTEXT.md
 
 ## Operator Next Steps
 

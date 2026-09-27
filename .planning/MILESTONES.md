@@ -1,5 +1,39 @@
 # Milestones
 
+## v5.5 Player View Polish & Pitch (Shipped: 2026-09-27)
+
+**Phases completed:** 2 phases (108–109), 3 plans, 7 tasks
+
+**Goal:** Give the token view a real player heading and a header that fits at phone widths, and add
+a Pitch view (position minutes on the `/stats` pitch graphic) to every player page, with one shared
+By Tournament / By Season / All Time filter across Stats, Card and Pitch.
+
+**Stats:** 45 commits before the close commits, over 2 days (2026-09-26 → 2026-09-27). Product code
+is 10 frontend files: +1,424 / −134. No backend or schema change, so V16 is still free. Git range:
+tag `v5.4` → tag `v5.5`.
+
+**Requirements:** 6/6 satisfied: VIEW-10 through VIEW-15 (VIEW-15 was added at Phase 109
+discussion). The milestone audit returned **`tech_debt`**: 6/6 requirements, 2/2 phases, 7/7
+integration, 4/4 flows, Nyquist compliant on both phases. Both 108 debt items were resolved before
+close (re-verified 14/14; WR-01 fixed in `29a337c4`).
+
+**Closeout:** `override_closeout`. Known verification overrides: **1 newly acknowledged, 2 carried
+forward** (see STATE.md Deferred Items). The override comes only from the pending todo
+`2026-09-27-tournament-dropdown-cropped-below-360px.md`. It was found in 109 UAT, predates v5.5
+(`resolves_phase: null`), and is not a 109 regression. Verification freshness was clean: 108 and 109
+both read `passed`.
+
+**Known gaps (non-blocking):** the `MultiSelectDropdown` popover is cropped on the right below 360px
+(the todo above). It is shared with `/cards`, `/stats` and `/matches`.
+
+**Key accomplishments:**
+
+- Token-mode header now shows the player's name as an h1-weight heading with a muted `#N` beneath it, and the Tournaments/My Card nav control moved onto the player row so the team name gets the full header width and wraps instead of truncating.
+- A page-level shared filter now drives a Stats/Card/Pitch toggle on every player page, with Pitch rendering the player's own position minutes on the extracted /stats pitch card at trading-card width.
+- Stats now renders from the same filtered response Card and Pitch use — switching tournaments or seasons changes the totals and position bars everywhere, and one selection is proven to survive every view switch.
+
+---
+
 ## v5.4 v5.3 Residuals & GSD Notes Refresh (Shipped: 2026-09-26)
 
 **Phases completed:** 3 phases (105–107), 5 plans, 9 tasks
@@ -20,6 +54,7 @@ The milestone audit returned **`passed`**: 7/7 requirements, 3/3 phases, 4/4 int
 **Closeout:** `verified_closeout`. Known verification overrides: **0 newly acknowledged, 2 carried
 forward** from prior closes (see STATE.md Deferred Items). The pre-close audit found two pending
 residual todos. The operator chose to resolve them rather than acknowledge them:
+
 - `f4c1098c` fixed two misleading MatchEventTimeline comments.
 - `ccc58b62` fixed four Phase 107 named residuals in CLAUDE.md.
 

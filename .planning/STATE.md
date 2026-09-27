@@ -2,39 +2,37 @@
 gsd_state_version: "1.0"
 milestone: v5.5
 milestone_name: Player View Polish & Pitch
-current_phase: 109
-current_phase_name: Pitch View
-status: completed
-stopped_at: "Phase 109 complete (UAT 6/6, VALIDATION + SECURITY threats_open 0); all v5.5 phases complete — next /gsd-audit-milestone"
-last_updated: "2026-09-27T04:26:04.245Z"
+status: Awaiting next milestone
+stopped_at: Milestone v5.5 shipped 2026-09-27 (tag v5.5); no active milestone — next is /gsd-new-milestone, starting at Phase 110
+last_updated: "2026-09-27T05:16:10.978Z"
 last_activity: 2026-09-27
-last_activity_desc: Phase 109 UAT passed (6/6) and phase closed
-state_head: d005188f2bfe05ba2b8082f31fc7dfb89602d889
+last_activity_desc: Milestone v5.5 completed and archived
+state_head: fd50a3da6259c899e2f6e61c3ed436c0fcfd265a
 progress:
   total_phases: 2
   completed_phases: 2
   total_plans: 3
   completed_plans: 3
-  percent: 100
+current_phase: 109
 ---
 
 # Project State: Futbold
 
 ## Project Reference
 
-See: .planning/PROJECT.md (updated 2026-09-26 at the v5.4 close)
+See: .planning/PROJECT.md (updated 2026-09-27 at the v5.5 close)
 
 **Core value:** A manager can run their entire team — roster to results — in one place, with stats flowing in automatically from SubTime CSV exports and available to players without extra work.
-**Current focus:** Phase 109 — Pitch View
+**Current focus:** Planning next milestone — v5.5 shipped 2026-09-27; next phase is 110, next Flyway migration V16
 
 ---
 
 ## Current Position
 
-Phase: 109 (Pitch View) — COMPLETE
-Plan: 2 of 2
-Status: All v5.5 phases complete; UAT 6/6 passed, VALIDATION nyquist_compliant, SECURITY threats_open 0. Code review WR-01..03 fixed after UAT (779034e5)
-Last activity: 2026-09-27 — Phase 109 UAT passed and phase closed
+Phase: Milestone v5.5 complete
+Plan: —
+Status: Awaiting next milestone
+Last activity: 2026-09-27 — Milestone v5.5 completed and archived
 
 ## Milestone History — v5.1 (closed 2026-09-19)
 
@@ -135,6 +133,10 @@ promoted from PROJECT.md, and one Phase 80 residual. Same posture as v4.1 and v4
   **In v5.4 scope as DOC-18 / Phase 107**: five specific claims carry an explicit "not re-checked
   against the installed 1.14.0" marker (D-101-14) and will each be re-probed, updated or deleted.
   Includes re-running `83-audit-count-sweep.sh` if that claim's re-check requires it.
+- **`MultiSelectDropdown` popover cropped on the right below 360px** — pending todo
+  `2026-09-27-tournament-dropdown-cropped-below-360px.md`, found in Phase 109 UAT, pre-existing
+  (`resolves_phase: null`). Acknowledged at the v5.5 close. The component is shared with `/cards`,
+  `/stats` and `/matches`; verify any fix in a real browser.
 - **`SEED-001`** (dormant) — GCP identity history scrub, fires only if the repo leaves private.
   Excluded again at v5.4 scoping (2026-09-24); trigger has not fired.
 
@@ -255,12 +257,12 @@ promoted from PROJECT.md, and one Phase 80 residual. Same posture as v4.1 and v4
 ## Session Continuity
 
 Last session: 2026-09-27T03:51:23.531Z
-Stopped at: Phase 109 complete (UAT 6/6, VALIDATION + SECURITY threats_open 0); all v5.5 phases complete — next /gsd-audit-milestone
+Stopped at: Milestone v5.5 shipped 2026-09-27 (tag v5.5); no active milestone — next is /gsd-new-milestone, starting at Phase 110
 Resume file: None
 
 ## Operator Next Steps
 
-- Then /gsd-audit-milestone, then /gsd-complete-milestone (run the doc-link gate in a clean checkout per CLAUDE.md)
+- Start the next milestone with /gsd-new-milestone
 
 ### Quick Tasks Completed
 
@@ -509,6 +511,17 @@ REQUIREMENTS.md under `.planning/milestones/`.
 
 Acknowledgement suppresses an item from `audit-open` only while its observed state is unchanged;
 edit the artifact and it resurfaces at the next scan and must be acknowledged again.
+
+**v5.5 close (2026-09-27):** **1 item newly acknowledged**, a pending todo filed during Phase 109
+UAT with `resolves_phase: null`. It predates v5.5 and is not a deliverable of it. 2 previously
+acknowledged items are still suppressed and carried forward. The `override_closeout` verdict comes
+**only** from this one acknowledgement. Verification freshness was clean: 108 and 109 both read
+`passed` in `init.manager`, and both tech-debt items on 108 were resolved before close (re-verified
+14/14, and WR-01 fixed in `29a337c4`).
+
+| Category | Item | Status | Deferred At | Milestone |
+|----------|------|--------|-------------|-----------|
+| todos | 2026-09-27-tournament-dropdown-cropped-below-360px.md | pre-existing; `MultiSelectDropdown` popover cropped on the right below 360px; found in 109 UAT, not a 109 regression | 2026-09-27 | v5.5 |
 
 **v5.4 close (2026-09-26):** **0 items newly acknowledged. This was a `verified_closeout`.** The
 pre-close audit found two pending todos: `2026-09-25-match-event-timeline-comment-fixes.md` and

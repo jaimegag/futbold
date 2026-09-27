@@ -4,8 +4,13 @@ title: Tournament dropdown menu is cropped on the right below 360px on the playe
 area: frontend
 resolves_phase: null  # pre-existing, found during Phase 109 UAT; not a 109 regression
 files:
+
   - frontend/src/components/ui/multi-select-dropdown.tsx
   - frontend/src/features/player-detail/PlayerDetailPage.tsx
+
+audit_acknowledged:
+  milestone: v5.5
+  at: 2026-09-27
 ---
 
 ## Problem

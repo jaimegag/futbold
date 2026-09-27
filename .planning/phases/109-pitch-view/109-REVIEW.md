@@ -216,3 +216,13 @@ render is already correct.
 _Reviewed: 2026-09-26T00:00:00Z_
 _Reviewer: Claude (gsd-code-reviewer)_
 _Depth: standard_
+
+## Fix Status (2026-09-27, after UAT)
+
+| Finding | Status | Commit |
+|---------|--------|--------|
+| WR-01 | fixed: `refreshing` follows `isPlaceholderData` (test W1) | `779034e5` |
+| WR-02 | fixed: existing data wins over `isError` (test W2) | `779034e5` |
+| WR-03 | fixed: options error gives `error`, an empty list gives the new `no-options` kind ("No seasons yet." / "No tournaments yet.") (test W3; P6/S2 updated) | `779034e5` |
+
+All five tests fail against the unfixed hook. The frontend gate is green (lint, 561/561 tests, build).

@@ -33,7 +33,7 @@ See: .planning/PROJECT.md (updated 2026-09-26 at the v5.4 close)
 
 Phase: 109 (Pitch View) — COMPLETE
 Plan: 2 of 2
-Status: All v5.5 phases complete; UAT 6/6 passed, VALIDATION nyquist_compliant, SECURITY threats_open 0. Code review WR-01..03 (109-REVIEW.md) not fixed — carry as named residuals or fix before close
+Status: All v5.5 phases complete; UAT 6/6 passed, VALIDATION nyquist_compliant, SECURITY threats_open 0. Code review WR-01..03 fixed after UAT (779034e5)
 Last activity: 2026-09-27 — Phase 109 UAT passed and phase closed
 
 ## Milestone History — v5.1 (closed 2026-09-19)
@@ -260,7 +260,6 @@ Resume file: None
 
 ## Operator Next Steps
 
-- Decide 109-REVIEW.md WR-01..03 (usePlayerStatsFilter.ts): fix (WR-01/02 are ~1 line each) or record as named residuals
 - Then /gsd-audit-milestone, then /gsd-complete-milestone (run the doc-link gate in a clean checkout per CLAUDE.md)
 
 ### Quick Tasks Completed

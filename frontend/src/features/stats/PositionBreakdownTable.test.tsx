@@ -286,6 +286,25 @@ describe('PositionBreakdownTable', () => {
       // CAM's pct/denom ratio is 10/90 ≈ 0.111: dotSizeCqw ≈ 18.11 < 22.1 -> no value label.
       expect(screen.queryByText('10%')).toBeNull();
     });
+
+    it('B-SC4: /stats with no sizing prop keeps the desktop px formula and print threshold at 640px and wider (110 D-06, SC-4)', () => {
+      // matchMedia stays absent — the desktop default. PositionBreakdownTable's PitchView passes
+      // no sizing prop to PositionPitchCard, so this pins that the /stats default path is
+      // byte-unchanged by the new sizing prop (SC-4).
+      const data: PlayerPositionBreakdown[] = [
+        makeBreakdown(1, 'DefaultPlayer', { CM: 50, ST: 25, GK: 25 }),
+      ];
+      render(<PositionBreakdownTable data={data} />);
+      fireEvent.click(screen.getByText('Pitch'));
+
+      const cmDot = screen.getByText('CM').closest('div');
+      expect(cmDot?.style.width).toBe('47px');
+      expect(screen.getByText('CM').style.fontSize).toBe('8.5px');
+      expect(screen.getByText('50%').style.fontSize).toBe('7.5px');
+      // ST and GK sit at share 25/50 = 0.5: desktop size = 21 + 0.5*26 = 34px, which meets the
+      // desktop threshold (size >= 34), so both print their value.
+      expect(screen.getAllByText('25%')).toHaveLength(2);
+    });
   });
 
   describe('phone pitch sizing floor (STAT-17 gap closure)', () => {

@@ -189,4 +189,36 @@ describe('PlayerPitchView (Phase 109)', () => {
     // absence here proves the phone print threshold drove showValue, not the desktop one.
     expect(screen.queryAllByText('25%')).toHaveLength(0);
   });
+
+  it('C11: VIEW-17 adjacency edge — the player-page pitch renders identical dot and label styles on both sides of the 640px phone query (110 D-06)', () => {
+    function captureDots() {
+      return screen.getAllByTitle(/ min \(/).map(dot => [
+        dot.title,
+        dot.style.width,
+        dot.style.height,
+        ...Array.from(dot.children).map(
+          child => `${(child as HTMLElement).style.fontSize} ${child.textContent}`,
+        ),
+      ]);
+    }
+    const fixture = makeReady([
+      { position: 'CM', minutes: 50 },
+      { position: 'ST', minutes: 25 },
+      { position: 'GK', minutes: 25 },
+    ]);
+
+    mockMatchMedia(true);
+    const { unmount } = render(<PlayerPitchView state={fixture} />);
+    const phoneCapture = captureDots();
+    unmount();
+
+    mockMatchMedia(false);
+    render(<PlayerPitchView state={fixture} />);
+    const desktopCapture = captureDots();
+
+    expect(desktopCapture).toEqual(phoneCapture);
+    // Also assert the captures cannot pass by both sides being px.
+    const cmCapture = phoneCapture.find(row => (row[0] as string).startsWith('CM'));
+    expect(cmCapture?.[1]).toContain('cqw');
+  });
 });

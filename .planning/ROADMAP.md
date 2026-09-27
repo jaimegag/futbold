@@ -181,12 +181,18 @@ at wide viewports — closing the two known layout rough edges on the player pag
   5. `cd frontend && npm run lint && npm run test && npm run build` all pass (CLAUDE.md frontend
      test gate).
 
-**Plans**: TBD
+**Plans**: 2 plans
 
-**UI hint**: yes
+**UI hint**: yes (waived per 110 D-08 — planned with `--skip-ui`)
 
 Plans:
-- [ ] 110-01: TBD (assigned during `/gsd-plan-phase 110`)
+**Wave 1**
+
+- [ ] 110-01-PLAN.md — Filter row stacks below md on the player page (VIEW-16): filterRow classes pinned by F1, a blocking 320px real-browser checkpoint in manager/viewer/token layouts, the D-04 opt-in prop on MultiSelectDropdown only if that measurement still misses, /cards /stats /matches spot-checks
+
+**Wave 2** *(blocked on Wave 1 completion)*
+
+- [ ] 110-02-PLAN.md — Player-page pitch keeps phone proportions at 640px and wider (VIEW-17): PositionPitchCard `sizing` prop (fluid) passed only by PlayerPitchView, /stats default path pinned, UAT ratio check and /stats before/after (wave 2, after 110-01)
 
 ### Phase 111: Copy Link Feedback
 
@@ -222,7 +228,7 @@ Plans:
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 110 — Player Page Responsive Layout | 0/TBD | Not started | - |
+| 110 — Player Page Responsive Layout | 0/2 | Not started | - |
 | 111 — Copy Link Feedback | 0/TBD | Not started | - |
 
 Phases 1–109 (v0.1–v5.5): all complete — see `.planning/milestones/` for per-milestone detail.

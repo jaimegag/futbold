@@ -66,6 +66,24 @@ A web application for a soccer team manager/coach to organize their team — man
 
 A manager can run their entire team — roster to results — in one place, with stats flowing in automatically from SubTime CSV exports and available to players without extra work.
 
+## Current Milestone: v5.6 Player Page Responsive Polish
+
+**Goal:** Fix three rough edges on the player pages: the tournament dropdown cropped on narrow
+screens, pitch bubbles too small at 640px and wider, and a copy-link button that gives no feedback.
+
+**Target features:**
+- **Tournament dropdown on `/players/{id}` no longer cropped below 360px.** The Tournament filter
+  wraps onto its own row at narrow widths, the way `/matches` already does (operator's clue).
+  `/cards`, `/stats` and `/matches` were checked by the operator and do not crop, so they are not
+  in scope. Closes the pending todo `2026-09-27-tournament-dropdown-cropped-below-360px.md`.
+- **Player-page pitch bubbles scale with the pitch at 640px and wider.** On `/players/{id}`, the
+  bubble and label sizes follow the pitch's own width at every viewport, as they already do below
+  640px. The `/stats` pitch keeps its current sizing at every width (operator call: player page
+  only).
+- **Copy-link button gives visible feedback.** In the Player link / QR dialog, clicking Copy swaps
+  the icon to a checkmark with a "Copied" label for about 2 seconds, and says so if the copy fails.
+  No toast library (operator call).
+
 ## Last Milestone: v5.5 Player View Polish & Pitch — ✅ SHIPPED 2026-09-27
 
 **Goal (delivered):** Give the shared player link (`/players/{id}?token=`) a clear identity header
@@ -669,17 +687,22 @@ integration seams, 4/4 E2E flows, 0 blockers.
 
 ### Active
 
-**No active milestone.** v5.5 shipped 2026-09-27. The next milestone starts at **Phase 110**, and
-Flyway **V16** is still free. Start it with `/gsd-new-milestone`.
+**Milestone v5.6 Player Page Responsive Polish** (started 2026-09-27) — tracked with REQ-IDs in
+`.planning/REQUIREMENTS.md`. Phase numbering continues from **109** (first phase is **110**); all
+frontend, no schema change, so Flyway **V16** stays free.
+
+- [ ] Tournament dropdown on `/players/{id}` is fully visible below 360px, wrapping like `/matches`
+- [ ] Player-page pitch bubbles and labels scale with the pitch at 640px and wider; `/stats` unchanged
+- [ ] Copy-link button in the Player link dialog confirms success (checkmark + "Copied") and reports failure
 
 **Carried forward, not yet scoped:**
 
-- **`MultiSelectDropdown` popover cropped on the right below 360px** — pending todo `2026-09-27-tournament-dropdown-cropped-below-360px.md`, found in Phase 109 UAT, pre-existing. Acknowledged at the v5.5 close. The component is shared with `/cards`, `/stats` and `/matches`, so check all four surfaces in a real browser.
+- ~~**`MultiSelectDropdown` popover cropped on the right below 360px**~~ — **promoted into v5.6 scope** 2026-09-27. The operator verified `/cards`, `/stats` and `/matches` do not crop, so scope is `/players/{id}` only. — pending todo `2026-09-27-tournament-dropdown-cropped-below-360px.md`, found in Phase 109 UAT, pre-existing. Acknowledged at the v5.5 close. The component is shared with `/cards`, `/stats` and `/matches`, so check all four surfaces in a real browser.
 - **`SEED-001` — GCP identity history scrub** (dormant). Excluded at v4.3, v4.4, v5.0 and v5.1 scoping. Fires only if the repo leaves private.
 - **REVIEW.md frontmatter goes stale after `--fix`.** A gsd-core behaviour, not a repo defect — monitor, not yet filed.
 - ~~**Nyquist traceability** — several pre-v4.4 phases have real automated coverage but no `VALIDATION.md`. Revisit only if a Nyquist audit demands it.~~ — **promoted into v5.2 scope** 2026-09-20 as TEST-22. The gap set was re-derived from disk at scoping and is **10** phases (79, 81, 82, 83, 84, 85, 87, 92, 94, 95), not the six this bullet and STATE.md recorded: 83 was omitted, and v5.0 shipped 1/4 while the note claimed the habit had held for two milestones running.
 - **Documentation drift from Phase 87's CR-01** — `87-01-PLAN.md` still describes the superseded pre-CR-01 badge mechanism. Recorded rather than silently rewritten: a shipped plan is a historical record.
-- **gsd-core defect 2** (`milestone_name` read-path mis-binding) — still open on **1.14.0, the sixth** consecutive version, deliberately **not filed upstream** (operator decision 2026-08-22). Standing monitor only. Re-checked at v5.5 scoping (2026-09-26): 1.14.0 is still the latest npm release and `query progress` still returns `milestone_name: null`; operator re-affirmed monitor-only rather than a local patch or an upstream issue.
+- **gsd-core defect 2** (`milestone_name` read-path mis-binding) — still open on **1.15.0, the seventh** consecutive version (re-probed 2026-09-27 after the upgrade), deliberately **not filed upstream** (operator decision 2026-08-22). Standing monitor only. Re-checked at v5.5 scoping (2026-09-26): 1.14.0 is still the latest npm release and `query progress` still returns `milestone_name: null`; operator re-affirmed monitor-only rather than a local patch or an upstream issue.
 - ~~**CARD-F1**~~ — **promoted into v5.3 scope** 2026-09-22 and **shipped as CARD-23/CARD-24** (WR-02 fixed alongside). Collapse the two duplicate three-way filter implementations (`CardsPage` tab bar, `PlayerTradingCard`'s `Select`) and the three copy-pasted season-seeding blocks onto one shared definition. Deferred out of v5.2 deliberately: the ask was a behaviour fix, and CARD-21/CARD-22 make the duplication *visible* without depending on removing it. Confirmed non-divergent at close — dormant debt, not an active defect.
 - **Podium toggle label-in-name (WCAG 2.5.3)** — knowingly declined in v5.4 (D-04): the collapsed toggle's accessible name does not start with its visible "+N more". A code comment pins the decision. Revisit only if a voice-control user reports it.
 - **TEST-F1** — keep writing a `VALIDATION.md` per phase going forward. A habit enforced at phase close, not a gate: TEST-22 cleared the backlog, it did not install an enforcement mechanism.
@@ -1261,3 +1284,4 @@ This document evolves at phase transitions and milestone boundaries.
 *2026-09-26 after v5.4 milestone. Shipped and archived v5.4 v5.3 Residuals & GSD Notes Refresh (Phases 105–107, 5 plans, 7/7 requirements; milestone audit **passed**, 0 blockers). Closeout was verified_closeout: 0 newly acknowledged, 2 carried forward. The two pre-close residual todos (MatchEventTimeline comments and four CLAUDE.md wording residuals) were fixed and closed rather than acknowledged, and 106/107 were re-verified and re-fingerprinted. Next phase 108; V16 free.*
 *2026-09-26: started milestone v5.5 Player View Polish & Pitch. Three operator asks, all frontend: a prominent player name in the token view header, the Tournaments button moved down to the player row so long team names are not clipped on mobile, and a third Pitch option in the Stats/Card toggle. Operator calls at scoping: Pitch appears on all player views (the toggle is one shared `viewControls` block), carries the Card's By Tournament / By Season / All Time filter, and the button goes on the right of the player row. The gsd-core defect 2 was re-checked (still present on 1.14.0, the latest release) and kept monitor-only. SEED-001 stays dormant. No research pass. Phase numbering continues from 107.*
 *2026-09-27 after v5.5 milestone. Shipped and archived v5.5 Player View Polish & Pitch (Phases 108–109, 3 plans, 6/6 requirements; milestone audit **tech_debt**, 0 blockers). Closeout was override_closeout: 1 newly acknowledged (the pre-existing `MultiSelectDropdown` crop below 360px, found in 109 UAT), 2 carried forward. Both 108 debt items were resolved before close. Next phase 110; V16 free.*
+*2026-09-27: started milestone v5.6 Player Page Responsive Polish. Three operator asks, all frontend: the tournament dropdown crop below 360px on `/players/{id}` (the pending todo from 109 UAT), pitch bubbles and labels too small at 640px and wider on the player-page Pitch view, and no click feedback on the Player link dialog's Copy button. Operator calls at scoping: the dropdown fix follows `/matches` (the filter wraps to its own row; `/cards`, `/stats`, `/matches` verified not to crop, so out of scope); the pitch change is player page only, with `/stats` sizing unchanged; copy feedback is an inline checkmark and "Copied" label, with no toast library. SEED-001 stays dormant; gsd-core defect 2 still monitor-only (present on 1.15.0). No research pass. Phase numbering continues from 109.*

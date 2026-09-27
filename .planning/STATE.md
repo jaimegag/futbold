@@ -1,38 +1,35 @@
 ---
 gsd_state_version: "1.0"
-milestone: v5.5
-milestone_name: Player View Polish & Pitch
-status: Awaiting next milestone
-stopped_at: Milestone v5.5 shipped 2026-09-27 (tag v5.5); no active milestone — next is /gsd-new-milestone, starting at Phase 110
-last_updated: "2026-09-27T05:16:10.978Z"
+milestone: v5.6
+milestone_name: Player Page Responsive Polish
+status: planning
+last_updated: "2026-09-27T14:32:36.874Z"
 last_activity: 2026-09-27
-last_activity_desc: Milestone v5.5 completed and archived
-state_head: fd50a3da6259c899e2f6e61c3ed436c0fcfd265a
 progress:
-  total_phases: 2
-  completed_phases: 2
-  total_plans: 3
-  completed_plans: 3
-current_phase: 109
+  total_phases: 0
+  completed_phases: 0
+  total_plans: 0
+  completed_plans: 0
+  percent: 0
 ---
 
 # Project State: Futbold
 
 ## Project Reference
 
-See: .planning/PROJECT.md (updated 2026-09-27 at the v5.5 close)
+See: .planning/PROJECT.md (updated 2026-09-27 at the v5.6 start)
 
 **Core value:** A manager can run their entire team — roster to results — in one place, with stats flowing in automatically from SubTime CSV exports and available to players without extra work.
-**Current focus:** Planning next milestone — v5.5 shipped 2026-09-27; next phase is 110, next Flyway migration V16
+**Current focus:** Milestone v5.6 Player Page Responsive Polish — defining requirements; first phase is 110, V16 stays free
 
 ---
 
 ## Current Position
 
-Phase: Milestone v5.5 complete
+Phase: Not started (defining requirements)
 Plan: —
-Status: Awaiting next milestone
-Last activity: 2026-09-27 — Milestone v5.5 completed and archived
+Status: Defining requirements
+Last activity: 2026-09-27 — Milestone v5.6 started
 
 ## Milestone History — v5.1 (closed 2026-09-19)
 

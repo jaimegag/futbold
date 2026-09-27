@@ -173,7 +173,7 @@ function renderPage() {
       </QueryClientProvider>,
     );
   }
-  return { ...utils, rerenderPage };
+  return { ...utils, rerenderPage, client };
 }
 
 // Radix Tabs triggers activate on the pointerDown/mouseDown/click sequence in jsdom
@@ -433,7 +433,7 @@ describe('PlayerDetailPage Pitch view and shared filter (Phase 109)', () => {
     expect(screen.queryByText('Loading…')).toBeNull();
   });
 
-  it('P6: D-11 — By Season with nothing selected shows the season prompt on Pitch and fires no season-filtered request', async () => {
+  it('P6: D-11/WR-03 — By Season with an empty season list says so on Pitch (no dead-end prompt) and fires no season-filtered request', async () => {
     mockApi.getSeasons.mockResolvedValue([]);
     mockApi.getTournaments.mockResolvedValue([SPRING_CUP]);
     mockApi.getStats.mockImplementation(
@@ -448,7 +448,8 @@ describe('PlayerDetailPage Pitch view and shared filter (Phase 109)', () => {
     await screen.findByText('CM · 60%');
 
     await chooseFilter('By Season');
-    await screen.findByText('Select a season to see positions.');
+    await screen.findByText('No seasons yet.');
+    expect(screen.queryByText('Select a season to see positions.')).toBeNull();
 
     for (const call of mockApi.getStats.mock.calls) {
       const params = call[1] as { tournamentIds?: string[]; seasons?: string[] } | undefined;
@@ -513,7 +514,7 @@ describe('PlayerDetailPage Pitch view and shared filter (Phase 109)', () => {
     expect(screen.getByTestId('bar-fill-CM')).toBeDefined();
   });
 
-  it('S2: D-11: nothing selected shows — for every Stats total and the season prompt, and fires no season-filtered request', async () => {
+  it('S2: D-11/WR-03: an empty season list shows — for every Stats total and the no-seasons message, and fires no season-filtered request', async () => {
     mockApi.getSeasons.mockResolvedValue([]);
     mockApi.getTournaments.mockResolvedValue([SPRING_CUP]);
     mockApi.getStats.mockImplementation(
@@ -528,7 +529,8 @@ describe('PlayerDetailPage Pitch view and shared filter (Phase 109)', () => {
     await screen.findByText('100');
 
     await chooseFilter('By Season');
-    await screen.findByText('Select a season to see positions.');
+    await screen.findByText('No seasons yet.');
+    expect(screen.queryByText('Select a season to see positions.')).toBeNull();
 
     expect(screen.getAllByText('—')).toHaveLength(4);
     expect(screen.getByText('ST')).toBeDefined();
@@ -595,5 +597,73 @@ describe('PlayerDetailPage Pitch view and shared filter (Phase 109)', () => {
     await clickTab('Card');
     expect(screen.getAllByRole('combobox')).toHaveLength(1);
     expect(screen.getByRole('combobox').textContent).toBe('By Season');
+  });
+
+  it('W1: WR-01 — a background refetch of the current selection does not dim the pitch', async () => {
+    mockApi.getTournaments.mockResolvedValue([SPRING_CUP]);
+    let calls = 0;
+    mockApi.getStats.mockImplementation(
+      (_token: string, params?: { tournamentIds?: string[]; seasons?: string[] }) => {
+        if (params?.tournamentIds?.includes('5')) {
+          calls += 1;
+          return calls === 1 ? Promise.resolve(CM_STATS) : new Promise(() => {});
+        }
+        return Promise.resolve(makeStats());
+      },
+    );
+
+    const { client } = renderPage();
+    await clickTab('Pitch');
+    await screen.findByText('CM · 60%');
+
+    act(() => {
+      void client.refetchQueries({ type: 'active' });
+    });
+    // The refetch must actually be in flight, or the "not dimmed" assertion passes vacuously.
+    await waitFor(() => expect(calls).toBe(2));
+
+    expect(screen.getByText('CM · 60%')).toBeDefined();
+    expect(screen.getByTitle('CM: 60 min (60%)').closest('.opacity-50')).toBeNull();
+  });
+
+  it('W2: WR-02 — a failed background refetch keeps the pitch and Stats totals instead of an error', async () => {
+    mockApi.getTournaments.mockResolvedValue([SPRING_CUP]);
+    let calls = 0;
+    mockApi.getStats.mockImplementation(
+      (_token: string, params?: { tournamentIds?: string[]; seasons?: string[] }) => {
+        if (params?.tournamentIds?.includes('5')) {
+          calls += 1;
+          return calls === 1 ? Promise.resolve(CM_STATS) : Promise.reject(new Error('offline'));
+        }
+        return Promise.resolve(makeStats());
+      },
+    );
+
+    const { client } = renderPage();
+    await clickTab('Pitch');
+    await screen.findByText('CM · 60%');
+
+    await act(async () => {
+      await client.refetchQueries({ type: 'active' });
+    });
+    expect(calls).toBe(2);
+
+    expect(screen.queryByText('Could not load stats for this selection.')).toBeNull();
+    expect(screen.getByText('CM · 60%')).toBeDefined();
+
+    await clickTab('Stats');
+    expect(screen.getByText('100')).toBeDefined();
+    expect(screen.queryByText('Could not load stats for this selection.')).toBeNull();
+  });
+
+  it('W3: WR-03 — a failed tournament-list query reports an error, not a prompt to pick from a missing dropdown', async () => {
+    mockApi.getTournaments.mockRejectedValue(new Error('boom'));
+    mockApi.getStats.mockResolvedValue(makeStats());
+
+    renderPage();
+    await clickTab('Pitch');
+
+    await screen.findByText('Could not load stats for this selection.');
+    expect(screen.queryByText('Select a tournament to see positions.')).toBeNull();
   });
 });

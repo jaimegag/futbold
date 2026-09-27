@@ -18,10 +18,17 @@ export const EMPTY_SELECTION_PROMPT: Record<'by-tournament' | 'by-season', strin
   'by-season': 'Select a season to see positions.',
 };
 
+/** 109 WR-03: the active tab's option list loaded empty — there is nothing to select. */
+export const NO_OPTIONS_MESSAGE: Record<'by-tournament' | 'by-season', string> = {
+  'by-tournament': 'No tournaments yet.',
+  'by-season': 'No seasons yet.',
+};
+
 export type FilteredStatsState =
   | { kind: 'loading' }
   | { kind: 'error' }
   | { kind: 'empty-selection'; tab: 'by-tournament' | 'by-season' }
+  | { kind: 'no-options'; tab: 'by-tournament' | 'by-season' }
   | { kind: 'ready'; stats: StatsResponse; refreshing: boolean };
 
 export function filteredStateMessage(state: FilteredStatsState): string | null {
@@ -32,6 +39,8 @@ export function filteredStateMessage(state: FilteredStatsState): string | null {
       return 'Could not load stats for this selection.';
     case 'empty-selection':
       return EMPTY_SELECTION_PROMPT[state.tab];
+    case 'no-options':
+      return NO_OPTIONS_MESSAGE[state.tab];
     case 'ready':
       return null;
   }
@@ -113,21 +122,35 @@ export function usePlayerStatsFilter({ playerId, token, enabled }: UsePlayerStat
       previousData && previousData.player.id === playerId ? previousData : undefined,
   });
 
-  // The options query for whichever tab is active decides whether "nothing selected" is a
-  // real state (its list has already loaded) or just the pre-seed window before it has.
-  const activeTabOptionsFetched = tab === 'by-season' ? seasonsQuery.isFetched : tournamentsQuery.isFetched;
+  // The options query for whichever tab is active decides what "nothing selected" means:
+  // still loading, failed, loaded empty, or a real choice the user can make.
+  // 109 WR-03: isFetched is also true after a FAILURE, so the error and empty-list cases are
+  // checked first — otherwise the user is prompted to pick from a dropdown that isn't there.
+  const emptyTab = tab === 'by-season' ? 'by-season' : 'by-tournament';
+  const activeOptionsQuery = tab === 'by-season' ? seasonsQuery : tournamentsQuery;
+  const activeOptions = tab === 'by-season' ? seasons : tournaments;
 
   let filteredState: FilteredStatsState;
   if (isEmptySelection) {
-    filteredState = activeTabOptionsFetched
-      ? { kind: 'empty-selection', tab: tab === 'by-season' ? 'by-season' : 'by-tournament' }
-      : { kind: 'loading' };
+    if (activeOptionsQuery.isError) {
+      filteredState = { kind: 'error' };
+    } else if (!activeOptionsQuery.isFetched) {
+      filteredState = { kind: 'loading' };
+    } else if (activeOptions.length === 0) {
+      filteredState = { kind: 'no-options', tab: emptyTab };
+    } else {
+      filteredState = { kind: 'empty-selection', tab: emptyTab };
+    }
+  } else if (statsQuery.data !== undefined) {
+    // 109 WR-02: data already on screen wins over a failed background refetch (TanStack v5
+    // keeps `data` alongside `status: 'error'`), so Pitch and Stats keep agreeing with the Card.
+    // 109 WR-01: dim only while a placeholder stands in for the requested selection (D-12),
+    // not on every background refetch of data that is already current.
+    filteredState = { kind: 'ready', stats: statsQuery.data, refreshing: statsQuery.isPlaceholderData };
   } else if (statsQuery.isError) {
     filteredState = { kind: 'error' };
-  } else if (statsQuery.data === undefined) {
-    filteredState = { kind: 'loading' };
   } else {
-    filteredState = { kind: 'ready', stats: statsQuery.data, refreshing: statsQuery.isFetching };
+    filteredState = { kind: 'loading' };
   }
 
   return {

@@ -2,7 +2,7 @@
 created: 2026-09-27T00:00:00.000Z
 title: Tournament dropdown menu is cropped on the right below 360px on the player page
 area: frontend
-resolves_phase: null  # pre-existing, found during Phase 109 UAT; not a 109 regression
+resolves_phase: 110  # VIEW-16, v5.6 (was unmapped: pre-existing, found in Phase 109 UAT)
 files:
 
   - frontend/src/components/ui/multi-select-dropdown.tsx

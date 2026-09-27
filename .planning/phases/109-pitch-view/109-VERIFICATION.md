@@ -1,9 +1,10 @@
 ---
 phase: 109-pitch-view
 verified: 2026-09-27T04:05:00Z
-status: human_needed
+status: passed
 score: 5/5 roadmap success criteria verified in code and jsdom tests (layout half pending the D-15 browser pass)
 covered_files:
+
   - .planning/phases/109-pitch-view/109-01-PLAN.md
   - .planning/phases/109-pitch-view/109-01-SUMMARY.md
   - .planning/phases/109-pitch-view/109-02-PLAN.md
@@ -17,11 +18,13 @@ covered_files:
   - frontend/src/features/player-view/StatsTab.test.tsx
   - frontend/src/features/player-view/StatsTab.tsx
   - frontend/src/features/stats/PositionBreakdownTable.tsx
+
 covered_digest: "v1:sha256:3b53a793253681276e42864990d46c64150c2bbbf8d179d82facb53d712699f9"
 covered_files_note: "Per CLAUDE.md, REQUIREMENTS.md, ROADMAP.md, STATE.md and WINDOWS.md (all milestone-wide) are deliberately excluded. Requirement evidence is in the report body."
 behavior_unverified: 0
 overrides_applied: 0
 human_verification:
+
   - test: "D-15 real-browser pass, Pitch view, token layout at 360px, 390px and desktop"
     expected: "WHERE: http://localhost:5173/players/{id}?token={token} (get the link from http://localhost:5173/roster, open a player, click Get Link), logged OUT, Pitch tab, DevTools device width 360px, then 390px, then desktop (1280px or wider). Toggle and filter rows fit with no horizontal scroll. The pitch fits the 357px column and shrinks below it. Every dot is labelled and legible. Adjacent dots on the y=31 band (LCM/CAM/RCM) and the y=24 band (LW/ST/RW) stay separately readable. Switching Card and Pitch does not move the column sideways. Changing the filter (By Tournament, By Season, All Time) never redirects to /login, and the Network tab shows only /api/player/{token}/... requests (no /api/players/{id}/view/* or /api/stats/seasons)."
     why_human: "jsdom has no layout engine. Overflow, dot legibility, adjacency and the column footprint can only be seen in a real browser (CLAUDE.md UI Components; D-15)."

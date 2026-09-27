@@ -4,18 +4,18 @@ milestone: v5.5
 milestone_name: Player View Polish & Pitch
 current_phase: 109
 current_phase_name: Pitch View
-status: executing
-stopped_at: "Phase 109 executed (2/2 plans) and verified human_needed — 6 UAT items in 109-UAT.md; next /gsd-verify-work 109"
-last_updated: "2026-09-27T03:51:23.554Z"
+status: completed
+stopped_at: "Phase 109 complete (UAT 6/6, VALIDATION + SECURITY threats_open 0); all v5.5 phases complete — next /gsd-audit-milestone"
+last_updated: "2026-09-27T04:26:04.245Z"
 last_activity: 2026-09-27
-last_activity_desc: Phase 109 executed — verification human_needed, awaiting UAT
-state_head: 4abce3c84857ad6ff68114755200ade7680ac1a6
+last_activity_desc: Phase 109 UAT passed (6/6) and phase closed
+state_head: d005188f2bfe05ba2b8082f31fc7dfb89602d889
 progress:
   total_phases: 2
-  completed_phases: 1
+  completed_phases: 2
   total_plans: 3
   completed_plans: 3
-  percent: 50
+  percent: 100
 ---
 
 # Project State: Futbold
@@ -31,10 +31,10 @@ See: .planning/PROJECT.md (updated 2026-09-26 at the v5.4 close)
 
 ## Current Position
 
-Phase: 109 (Pitch View) — AWAITING UAT
+Phase: 109 (Pitch View) — COMPLETE
 Plan: 2 of 2
-Status: Both plans complete; verification human_needed (6 browser UAT items in 109-UAT.md); code review 3 warnings (109-REVIEW.md)
-Last activity: 2026-09-27 — Phase 109 executed and verified (human_needed)
+Status: All v5.5 phases complete; UAT 6/6 passed, VALIDATION nyquist_compliant, SECURITY threats_open 0. Code review WR-01..03 (109-REVIEW.md) not fixed — carry as named residuals or fix before close
+Last activity: 2026-09-27 — Phase 109 UAT passed and phase closed
 
 ## Milestone History — v5.1 (closed 2026-09-19)
 
@@ -255,13 +255,13 @@ promoted from PROJECT.md, and one Phase 80 residual. Same posture as v4.1 and v4
 ## Session Continuity
 
 Last session: 2026-09-27T03:51:23.531Z
-Stopped at: Completed 109-02-PLAN.md (Stats on shared filter + red-checks) — full frontend gate green, D-15 real-browser pass pending end-of-phase UAT
+Stopped at: Phase 109 complete (UAT 6/6, VALIDATION + SECURITY threats_open 0); all v5.5 phases complete — next /gsd-audit-milestone
 Resume file: None
 
 ## Operator Next Steps
 
-- Review and approve the v5.5 ROADMAP.md (Phases 108-109)
-- Then discuss Phase 108 with /gsd-discuss-phase 108 (NOT /gsd-plan-phase — no 108-CONTEXT.md exists)
+- Decide 109-REVIEW.md WR-01..03 (usePlayerStatsFilter.ts): fix (WR-01/02 are ~1 line each) or record as named residuals
+- Then /gsd-audit-milestone, then /gsd-complete-milestone (run the doc-link gate in a clean checkout per CLAUDE.md)
 
 ### Quick Tasks Completed
 

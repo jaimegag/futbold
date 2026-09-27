@@ -54,7 +54,7 @@ _Phases 1–107 (v0.1–v5.4) are complete and archived — per-milestone detail
 **V16** — still free, since this milestone is frontend-only (no backend/schema change).
 
 - [x] **Phase 108: Token View Header** - Prominent `<h1>` player name + jersey in the token view, Tournaments button moved to the player row so the team name never clips at 360/390px (completed 2026-09-26)
-- [ ] **Phase 109: Pitch View** - Stats/Card/Pitch toggle on every player page, with a By Tournament/By Season/All Time filter and an explicit empty state
+- [x] **Phase 109: Pitch View** - Stats/Card/Pitch toggle on every player page, with a By Tournament/By Season/All Time filter and an explicit empty state (completed 2026-09-27)
 
 <details>
 <summary>✅ v5.4 v5.3 Residuals & GSD Notes Refresh (Phases 105–107) — SHIPPED 2026-09-26</summary>
@@ -216,7 +216,7 @@ Plans:
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 108 — Token View Header | 1/1 | Complete    | 2026-09-26 |
-| 109 — Pitch View | 2/2 | In Progress|  |
+| 109 — Pitch View | 2/2 | Complete    | 2026-09-27 |
 
 Phases 1–107 (v0.1–v5.4): all complete — see `.planning/milestones/` for per-milestone detail.
 

@@ -1,6 +1,7 @@
 import { afterEach, vi } from 'vitest';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { PlayerPitchView } from './PlayerPitchView';
+import { phonePitchSizing } from '@/features/stats/PositionBreakdownTable';
 import type { FilteredStatsState } from './usePlayerStatsFilter';
 import type { PositionMinute } from '@/api/playerView';
 
@@ -155,5 +156,37 @@ describe('PlayerPitchView (Phase 109)', () => {
     render(<PlayerPitchView state={makeReady([{ position: 'CM', minutes: 60 }])} />);
     const dot = screen.getByTitle('CM: 60 min (100%)');
     expect(dot.style.width.endsWith('cqw')).toBe(true);
+  });
+
+  it('C10: VIEW-17 — at a desktop viewport the player-page pitch still takes the whole phone sizing branch: cqw dot, label and value, and the phone print threshold (110 D-06, D-07)', () => {
+    // matchMedia stays absent (the file's afterEach already deletes it), so useIsPhoneViewport
+    // reports not-phone — the desktop default. If the pitch still renders the phone branch here,
+    // it is because PlayerPitchView passed sizing fluid, not because of viewport detection.
+    render(
+      <PlayerPitchView
+        state={makeReady([
+          { position: 'CM', minutes: 50 },
+          { position: 'ST', minutes: 25 },
+          { position: 'GK', minutes: 25 },
+        ])}
+      />,
+    );
+
+    const cmDot = screen.getByTitle('CM: 50 min (50%)');
+    const expectedDotWidth = `${phonePitchSizing(1).dotCqw}cqw`;
+    expect(cmDot.style.width).toBe(expectedDotWidth);
+    expect(cmDot.style.height).toBe(cmDot.style.width);
+
+    // Encoding edge: cqw must resolve against the pitch box, not the viewport.
+    expect(cmDot.parentElement?.className).toContain('[container-type:inline-size]');
+
+    expect(screen.getByText('CM').style.fontSize.endsWith('cqw')).toBe(true);
+    expect(screen.getByText('50%').style.fontSize.endsWith('cqw')).toBe(true);
+
+    // Print-threshold discriminator (D-07): ST and GK sit at share 25/50 = 0.5. The desktop
+    // formula prints them at exactly 34px (21 + 0.5*26 = 34, which meets its own >= 34 threshold),
+    // but the phone threshold does not (17 + 0.5*10 = 22, below the 22.1 cutoff) — so their
+    // absence here proves the phone print threshold drove showValue, not the desktop one.
+    expect(screen.queryAllByText('25%')).toHaveLength(0);
   });
 });

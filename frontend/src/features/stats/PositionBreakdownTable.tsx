@@ -184,14 +184,26 @@ interface PositionPitchCardProps {
   valueMode: ValueMode;
   /** Defaults to true (this file's own PitchView). 109 D-07 sets it false on the player page. */
   showName?: boolean;
+  /**
+   * Defaults to 'viewport', which this file's own PitchView uses: its 168-330px grid cards keep
+   * the STAT-17 viewport gate, so the desktop px formula applies at 640px and wider.
+   * 110 D-06: PlayerPitchView sets 'fluid', so its single pitch, capped at 357px, always takes
+   * the phone cqw branch regardless of viewport width.
+   */
+  sizing?: 'viewport' | 'fluid';
 }
 
 // 109 D-09: extracted verbatim from PitchView's per-player card body (below) so the player
 // page reuses this exact /stats rendering — coordinates, group colours, DOT_ALPHA, desktop
 // sizing and the viewport-gated phone sizing — instead of re-implementing it. showName=false
 // (109 D-07) drops only the player-name line; the summary line and pitch box are unchanged.
-export function PositionPitchCard({ player, valueMode, showName = true }: PositionPitchCardProps) {
+// 110 D-06: or, when a caller passes sizing fluid, the phone sizing at every viewport.
+export function PositionPitchCard({ player, valueMode, showName = true, sizing = 'viewport' }: PositionPitchCardProps) {
   const isPhone = useIsPhoneViewport();
+  // 110 D-06/D-07: the whole phone branch (dot, label, value and print threshold) switches
+  // together. With the default 'viewport' sizing, phoneSizing reduces to exactly isPhone, so
+  // /stats' PitchView (which never passes sizing) is unchanged (SC-4).
+  const phoneSizing = sizing === 'fluid' || isPhone;
   const totalMins = player.positionMinutes.reduce((s, pm) => s + pm.minutes, 0);
   const entries = player.positionMinutes
     .map(pm => ({
@@ -236,10 +248,10 @@ export function PositionPitchCard({ player, valueMode, showName = true }: Positi
           // function (98-03), never shared with the desktop `size`/`fontSize` above.
           const phone = phonePitchSizing(entry.pct / denom);
 
-          const dotDimension = isPhone ? `${phone.dotCqw}cqw` : `${size}px`;
-          const labelFontSize = isPhone ? `${phone.labelCqw}cqw` : `${fontSize}px`;
-          const valueFontSize = isPhone ? `${phone.valueCqw}cqw` : `${fontSize - 1}px`;
-          const showValue = isPhone ? phone.showValue : size >= 34;
+          const dotDimension = phoneSizing ? `${phone.dotCqw}cqw` : `${size}px`;
+          const labelFontSize = phoneSizing ? `${phone.labelCqw}cqw` : `${fontSize}px`;
+          const valueFontSize = phoneSizing ? `${phone.valueCqw}cqw` : `${fontSize - 1}px`;
+          const showValue = phoneSizing ? phone.showValue : size >= 34;
           const title = `${entry.position}: ${entry.minutes} min (${entry.pct.toFixed(0)}%)`;
           return (
             <div

@@ -4,12 +4,13 @@ import { filteredStateMessage, type FilteredStatsState } from './usePlayerStatsF
 
 const NO_POSITION_MINUTES_MESSAGE = 'No position minutes for this selection.';
 
-// 109 D-06/D-07/D-10/D-11/D-12: one player's position minutes on the same /stats pitch card
-// (D-09 — PositionPitchCard, reused unchanged), capped at the trading card's 357px footprint
-// so switching Card <-> Pitch never moves the layout sideways. Zero minutes shows a muted
-// message in place of the pitch (D-10) rather than a dot-less pitch outline; "nothing
-// selected" is a distinct prompt from the caller (D-11); a filter change keeps the previous
-// pitch on screen, dimmed, until the new data arrives (D-12).
+// 109 D-06/D-07/D-10/D-11/D-12: one player's position minutes on the same /stats pitch card,
+// capped at the trading card's 357px footprint so switching Card <-> Pitch never moves the
+// layout sideways. PositionPitchCard is reused with 110 D-06's fluid sizing, so the bubbles
+// keep their phone proportions at every viewport. Zero minutes shows a muted message in place
+// of the pitch (D-10) rather than a dot-less pitch outline; "nothing selected" is a distinct
+// prompt from the caller (D-11); a filter change keeps the previous pitch on screen, dimmed,
+// until the new data arrives (D-12).
 export function PlayerPitchView({ state }: { state: FilteredStatsState }) {
   const [valueMode, setValueMode] = useState<ValueMode>('pct');
 
@@ -51,6 +52,7 @@ export function PlayerPitchView({ state }: { state: FilteredStatsState }) {
           }}
           valueMode={valueMode}
           showName={false}
+          sizing="fluid"
         />
       </div>
     </div>

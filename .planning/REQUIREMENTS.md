@@ -30,15 +30,15 @@
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| VIEW-16 | TBD | Pending |
-| VIEW-17 | TBD | Pending |
-| SHARE-03 | TBD | Pending |
+| VIEW-16 | Phase 110 | Pending |
+| VIEW-17 | Phase 110 | Pending |
+| SHARE-03 | Phase 111 | Pending |
 
 **Coverage:**
 - v5.6 requirements: 3 total
-- Mapped to phases: 0 (filled by roadmap)
-- Unmapped: 3
+- Mapped to phases: 3
+- Unmapped: 0
 
 ---
 *Requirements defined: 2026-09-27*
-*Last updated: 2026-09-27 after initial definition*
+*Last updated: 2026-09-27 after roadmap creation (3/3 requirements mapped to phases 110-111)*

@@ -42,16 +42,20 @@
 - ✅ **v5.3 Stats Podium, Timeline Filter & Card Cleanup** — Phases 102–104 (shipped 2026-09-24)
 - ✅ **v5.4 v5.3 Residuals & GSD Notes Refresh** — Phases 105–107 (shipped 2026-09-26)
 - ✅ **v5.5 Player View Polish & Pitch** — Phases 108–109 (shipped 2026-09-27)
+- 🚧 **v5.6 Player Page Responsive Polish** — Phases 110–111 (in progress)
 
 ---
 
 ## Phases
 
-_All phases 1–109 (v0.1–v5.5) are complete and archived — per-milestone detail lives in
+_Phases 1–109 (v0.1–v5.5) are complete and archived — per-milestone detail lives in
 `.planning/milestones/`, e.g. `v5.5-ROADMAP.md` for the phases 108–109 breakdown._
 
-**No active milestone.** The next one starts at **Phase 110**; the next Flyway migration is
-**V16** (v5.5 needed no schema change, so V16 is still free). Start with `/gsd-new-milestone`.
+**Active milestone: v5.6 Player Page Responsive Polish** (Phases 110–111). Next Flyway migration is
+**V16** — still free, since this milestone is frontend-only (no backend/schema change).
+
+- [ ] **Phase 110: Player Page Responsive Layout** - Tournament dropdown no longer cropped below 360px; Pitch view bubbles scale with the pitch at 640px and wider
+- [ ] **Phase 111: Copy Link Feedback** - Copy button in the Player link/QR dialog shows a checkmark + "Copied" confirmation, or a visible error on failure
 
 <details>
 <summary>✅ v5.5 Player View Polish & Pitch (Phases 108–109) — SHIPPED 2026-09-27</summary>
@@ -149,17 +153,82 @@ Milestone audit (passed, 9/9 requirements): `.planning/milestones/v5.0-MILESTONE
 
 ---
 
+## Phase Details
+
+### Phase 110: Player Page Responsive Layout
+
+**Goal**: On `/players/{id}` (manager, session-viewer, and token layouts), the Tournament filter
+dropdown is usable at narrow viewports and the Pitch view's position bubbles scale with the pitch
+at wide viewports — closing the two known layout rough edges on the player page.
+
+**Depends on**: Nothing (first phase of v5.6)
+
+**Requirements**: VIEW-16, VIEW-17
+
+**Success Criteria** (what must be TRUE):
+  1. At a real browser viewport narrower than 360px (e.g. 320px) on `/players/{id}`, in all three
+     reachable layouts (manager, session-viewer, token), opening the Tournament filter dropdown
+     shows the whole menu — not cropped on the right — because the filter moves onto its own row at
+     narrow widths, the way `/matches` already does.
+  2. `/cards`, `/stats`, and `/matches` are unmodified by this phase's dropdown fix — their filter
+     rows render exactly as before, spot-checked in a real browser.
+  3. On `/players/{id}` with Pitch selected, at 640px and wider in a real browser, the position
+     bubbles and their labels are sized relative to the pitch's own width, keeping the same visual
+     proportions the pitch already has below 640px (instead of the fixed px sizing tuned for
+     `/stats`' 168–330px grid cards).
+  4. `/stats`'s own pitch view renders identically to before this phase at every width — its default
+     (non-opt-in) sizing path is untouched, confirmed by a real-browser comparison.
+  5. `cd frontend && npm run lint && npm run test && npm run build` all pass (CLAUDE.md frontend
+     test gate).
+
+**Plans**: TBD
+
+**UI hint**: yes
+
+Plans:
+- [ ] 110-01: TBD (assigned during `/gsd-plan-phase 110`)
+
+### Phase 111: Copy Link Feedback
+
+**Goal**: Clicking Copy in the Player link / QR dialog gives the user visible confirmation of
+success or failure, with no new toast dependency.
+
+**Depends on**: Nothing (independent of Phase 110 — separate component: `GetLinkDialog`, not
+`MultiSelectDropdown` or `PositionPitchCard`)
+
+**Requirements**: SHARE-03
+
+**Success Criteria** (what must be TRUE):
+  1. In the Player link / QR dialog (reachable from `/roster` and from `/players/{id}`), clicking
+     the Copy button swaps its icon to a checkmark and its label to "Copied" for about 2 seconds,
+     then reverts to the normal Copy icon and label.
+  2. If `navigator.clipboard.writeText` rejects (clipboard write fails), the user sees a visible
+     inline error message instead of no feedback at all.
+  3. No toast library or other new dependency is introduced — the feedback renders inline inside the
+     existing dialog, matching the QR-download error pattern already in the same file.
+  4. `cd frontend && npm run lint && npm run test && npm run build` all pass (CLAUDE.md frontend
+     test gate).
+
+**Plans**: TBD
+
+**UI hint**: yes
+
+Plans:
+- [ ] 111-01: TBD (assigned during `/gsd-plan-phase 111`)
+
+---
+
 ## Progress
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 108 — Token View Header | 1/1 | Complete    | 2026-09-26 |
-| 109 — Pitch View | 2/2 | Complete    | 2026-09-27 |
+| 110 — Player Page Responsive Layout | 0/TBD | Not started | - |
+| 111 — Copy Link Feedback | 0/TBD | Not started | - |
 
-Phases 1–107 (v0.1–v5.4): all complete — see `.planning/milestones/` for per-milestone detail.
+Phases 1–109 (v0.1–v5.5): all complete — see `.planning/milestones/` for per-milestone detail.
 
-**No active milestone** — v5.5 shipped 2026-09-27. Next phase is **110**; next Flyway migration is
-**V16** (still free).
+**Active milestone: v5.6** (started 2026-09-27). Next Flyway migration is **V16** (still free — this
+milestone has no schema change in scope).
 
 ---
 
@@ -221,3 +290,4 @@ _(empty)_
 - v5.4 archived: 2026-09-26
 - v5.5 started: 2026-09-26
 - v5.5 archived: 2026-09-27
+- v5.6 started: 2026-09-27

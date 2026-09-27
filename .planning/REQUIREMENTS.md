@@ -1,0 +1,44 @@
+# Requirements: Futbold — v5.6 Player Page Responsive Polish
+
+**Defined:** 2026-09-27
+**Core Value:** A manager can run their entire team — roster to results — in one place, with stats flowing in automatically from SubTime CSV exports and available to players without extra work.
+
+## v5.6 Requirements
+
+### Player View
+
+- [ ] **VIEW-16**: On `/players/{id}` (manager, viewer and token layouts), a user at a viewport narrower than 360px can open the Tournament filter dropdown and see the whole menu, not cropped on the right. At narrow widths the filter moves onto its own row, the way `/matches` already does. Verified in a real browser at 320px, not jsdom
+- [ ] **VIEW-17**: On `/players/{id}` with Pitch selected, at viewports 640px and wider, the position bubbles and their labels are sized relative to the pitch's own width, keeping the proportions they already have below 640px. The `/stats` pitch sizing is unchanged at every width
+
+### Sharing
+
+- [ ] **SHARE-03**: In the Player link / QR dialog, clicking Copy gives visible confirmation: the icon becomes a checkmark with a "Copied" label for about 2 seconds, then returns to normal. If the clipboard write fails, the user sees an error message instead of nothing. No toast library is added
+
+## Future Requirements
+
+- **Toast notification system** — deferred; the inline checkmark and "Copied" label (SHARE-03) covers the only current need. Revisit if a second feature needs transient notifications.
+
+## Out of Scope
+
+| Feature | Reason |
+|---------|--------|
+| Dropdown changes on `/cards`, `/stats`, `/matches` | Operator verified none of them crop; `/matches` already wraps the filter and is the model for VIEW-16 |
+| `/stats` pitch sizing at 640px and wider | Operator is happy with it; the `/stats` grid cards are 168–330px wide, which the fixed-px desktop sizing was tuned for |
+| Toast library (e.g. shadcn sonner) for copy feedback | Operator chose inline confirmation; a new dependency for one message is not warranted |
+
+## Traceability
+
+| Requirement | Phase | Status |
+|-------------|-------|--------|
+| VIEW-16 | TBD | Pending |
+| VIEW-17 | TBD | Pending |
+| SHARE-03 | TBD | Pending |
+
+**Coverage:**
+- v5.6 requirements: 3 total
+- Mapped to phases: 0 (filled by roadmap)
+- Unmapped: 3
+
+---
+*Requirements defined: 2026-09-27*
+*Last updated: 2026-09-27 after initial definition*

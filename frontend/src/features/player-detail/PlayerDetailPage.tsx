@@ -17,9 +17,16 @@ import { GetLinkDialog } from '@/features/roster/GetLinkDialog';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Select, SelectTrigger, SelectContent, SelectItem, SelectValue } from '@/components/ui/select';
+import { MultiSelectDropdown } from '@/components/ui/multi-select-dropdown';
+import { STATS_FILTER_OPTIONS, type StatsFilterTab } from '@/lib/statsFilterOptions';
 import { ChevronDown, ChevronUp } from 'lucide-react';
 import { PlayerTradingCard } from './PlayerTradingCard';
+import { usePlayerStatsFilter } from './usePlayerStatsFilter';
+import { PlayerPitchView } from './PlayerPitchView';
 import type { Player } from '@/types/player';
+
+type PlayerView = 'stats' | 'card' | 'pitch';
 
 export function PlayerDetailPage() {
   const { id } = useParams<{ id: string }>();
@@ -32,7 +39,8 @@ export function PlayerDetailPage() {
 
   const [editOpen, setEditOpen] = useState(false);
   const [getLinkOpen, setGetLinkOpen] = useState(false);
-  const [activeView, setActiveView] = useState<'stats' | 'card'>('card');
+  // 109 D-13: plain useState — no URL param, no browser storage. Card stays the default.
+  const [activeView, setActiveView] = useState<PlayerView>('card');
   const [isHistoryOpen, setIsHistoryOpen] = useState(false);
   const historyRef = useRef<HTMLDivElement>(null);
 
@@ -73,6 +81,20 @@ export function PlayerDetailPage() {
     queryKey: queryKeys.players.detail(playerId),
     queryFn: () => playersApi.getById(playerId),
     enabled: isManager,
+  });
+
+  // 109 D-05: the effective token handed to the shared filter — undefined for a session
+  // (manager or viewer), the URL token otherwise. Matches what each layout already hands
+  // the card, so the filter can never route a token viewer to a session endpoint (SC-3).
+  const effectiveToken = isManager ? undefined : (token ?? undefined);
+
+  // 109 D-01: one filter selection, owned here, drives the Card, Stats and Pitch views.
+  // Called before any early return so hook order stays stable across every branch this
+  // component can take.
+  const filter = usePlayerStatsFilter({
+    playerId,
+    token: effectiveToken,
+    enabled: !authLoading && (isManager || !!token),
   });
 
   // 1. Auth still loading — show neutral spinner to prevent layout flash
@@ -124,15 +146,16 @@ export function PlayerDetailPage() {
     );
   }
 
-  // Shared view-controls cluster: labeled Stats/Card toggle (left) + separate
+  // Shared view-controls cluster: labeled Stats/Card/Pitch toggle (left) + separate
   // Match History disclosure button (right). Rendered identically in both the
-  // manager and token layouts (D-06).
+  // manager and token layouts (D-06). 109 D-13: Stats/Card/Pitch order, Card default.
   const viewControls = (
     <div className="flex items-center justify-between mb-4">
-      <Tabs value={activeView} onValueChange={(v) => setActiveView(v as 'stats' | 'card')}>
+      <Tabs value={activeView} onValueChange={(v) => setActiveView(v as PlayerView)}>
         <TabsList>
           <TabsTrigger value="stats">Stats</TabsTrigger>
           <TabsTrigger value="card">Card</TabsTrigger>
+          <TabsTrigger value="pitch">Pitch</TabsTrigger>
         </TabsList>
       </Tabs>
       <Button
@@ -143,6 +166,49 @@ export function PlayerDetailPage() {
         Match History{' '}
         {isHistoryOpen ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
       </Button>
+    </div>
+  );
+
+  // 109 D-02/D-03: the card's own filter row (Select + Season/Tournament
+  // MultiSelectDropdown), lifted to the page and rendered once, directly under the
+  // toggle, in both layouts. The card hides its own copy when controlled, so this is
+  // the only filter row on the page.
+  const filterRow = (
+    <div className="flex flex-col items-center">
+      <div className="flex items-center gap-2 mb-4 max-w-[357px] mx-auto">
+        <Select value={filter.tab} onValueChange={(v) => filter.setTab(v as StatsFilterTab)}>
+          <SelectTrigger className="w-40"><SelectValue /></SelectTrigger>
+          <SelectContent>
+            {STATS_FILTER_OPTIONS.map(o => (
+              <SelectItem key={o.id} value={o.id}>{o.label}</SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+        {filter.tab === 'by-season' && filter.sortedSeasons.length > 0 && (
+          <div className="flex-1 min-w-0">
+            <MultiSelectDropdown
+              fieldLabel="Season"
+              options={filter.sortedSeasons.map(s => ({ value: s, label: s }))}
+              selected={filter.selectedSeasons}
+              onChange={filter.setSelectedSeasons}
+              triggerClassName="w-full"
+              maxHeight={200}
+            />
+          </div>
+        )}
+        {filter.tab === 'by-tournament' && filter.tournaments.length > 0 && (
+          <div className="flex-1 min-w-0">
+            <MultiSelectDropdown
+              fieldLabel="Tournament"
+              options={filter.tournaments.map(t => ({ value: String(t.id), label: t.name }))}
+              selected={filter.selectedTournamentIds}
+              onChange={filter.setSelectedTournamentIds}
+              triggerClassName="w-full"
+              maxHeight={200}
+            />
+          </div>
+        )}
+      </div>
     </div>
   );
 
@@ -207,12 +273,18 @@ export function PlayerDetailPage() {
             </div>
           </div>
           {viewControls}
+          {filterRow}
           {activeView === 'card' ? (
             <PlayerTradingCard
               playerId={playerId}
               player={statsQuery.data.player}
               showDeactivated={isManager && playerQuery.data != null && !playerQuery.data.active}
+              controlledTab={filter.tab}
+              controlledSeasons={filter.tab === 'by-season' ? filter.selectedSeasons : []}
+              controlledTournamentIds={filter.tab === 'by-tournament' ? filter.selectedTournamentIds : []}
             />
+          ) : activeView === 'pitch' ? (
+            <PlayerPitchView state={filter.filteredState} />
           ) : (
             <StatsTab data={statsQuery.data} />
           )}
@@ -249,12 +321,18 @@ export function PlayerDetailPage() {
       />
       <main className="max-w-2xl mx-auto px-4 py-6">
         {viewControls}
+        {filterRow}
         {activeView === 'card' ? (
           <PlayerTradingCard
             playerId={playerId}
             player={statsQuery.data.player}
             token={token ?? undefined}
+            controlledTab={filter.tab}
+            controlledSeasons={filter.tab === 'by-season' ? filter.selectedSeasons : []}
+            controlledTournamentIds={filter.tab === 'by-tournament' ? filter.selectedTournamentIds : []}
           />
+        ) : activeView === 'pitch' ? (
+          <PlayerPitchView state={filter.filteredState} />
         ) : (
           <StatsTab data={statsQuery.data} />
         )}

@@ -90,7 +90,9 @@ interface PositionBreakdownTableProps {
 }
 
 type ViewMode = 'matrix' | 'pitch';
-type ValueMode = 'pct' | 'pct-min';
+// 109 D-09: exported so the player page's Pitch view (PlayerPitchView.tsx) can drive
+// the extracted PositionPitchCard/ValueModeToggle below without re-implementing them.
+export type ValueMode = 'pct' | 'pct-min';
 
 // Section-heading literal — byte-identical to TopPerformersTable.tsx's SECTION_HEADING_CLASS
 // (90-02-PLAN.md §"Shared section-heading class"). mb-3 lives on the wrapping header row here,
@@ -177,94 +179,142 @@ function useIsPhoneViewport(): boolean {
   return isPhone;
 }
 
+interface PositionPitchCardProps {
+  player: PlayerPositionBreakdown;
+  valueMode: ValueMode;
+  /** Defaults to true (this file's own PitchView). 109 D-07 sets it false on the player page. */
+  showName?: boolean;
+}
+
+// 109 D-09: extracted verbatim from PitchView's per-player card body (below) so the player
+// page reuses this exact /stats rendering — coordinates, group colours, DOT_ALPHA, desktop
+// sizing and the viewport-gated phone sizing — instead of re-implementing it. showName=false
+// (109 D-07) drops only the player-name line; the summary line and pitch box are unchanged.
+export function PositionPitchCard({ player, valueMode, showName = true }: PositionPitchCardProps) {
+  const isPhone = useIsPhoneViewport();
+  const totalMins = player.positionMinutes.reduce((s, pm) => s + pm.minutes, 0);
+  const entries = player.positionMinutes
+    .map(pm => ({
+      position: pm.position,
+      minutes: pm.minutes,
+      pct: totalMins > 0 ? (pm.minutes / totalMins) * 100 : 0,
+    }))
+    .sort((a, b) => b.pct - a.pct);
+  // Row maximum, clamped to 1 so an empty or all-zero row can never divide into NaN.
+  const rowMaxPct = entries.length > 0 ? entries[0].pct : 0;
+  const denom = rowMaxPct > 0 ? rowMaxPct : 1;
+  const topEntry = entries[0];
+
+  return (
+    <div className="bg-white border rounded-lg p-3">
+      {showName && (
+        <div className="truncate block min-w-0 text-[12.5px] font-bold">
+          {player.playerName}
+        </div>
+      )}
+      <div className="text-[11px] text-muted-foreground mb-1.5">
+        {topEntry
+          ? valueMode === 'pct-min'
+            ? `${topEntry.position} · ${topEntry.pct.toFixed(0)}% · ${topEntry.minutes}′ / ${totalMins}′`
+            : `${topEntry.position} · ${topEntry.pct.toFixed(0)}%`
+          : ''}
+      </div>
+      <div className="relative w-full aspect-[3/4] overflow-hidden rounded-md border bg-slate-50 [container-type:inline-size]">
+        <div className="absolute inset-x-0 top-1/2 h-px bg-slate-200" />
+        <div className="absolute left-[28%] right-[28%] bottom-0 h-[16%] border border-slate-200 bg-transparent" />
+        <div className="absolute left-[28%] right-[28%] top-0 h-[16%] border border-slate-200 bg-transparent" />
+        {entries.map(entry => {
+          // Skip a position code that isn't a key of PITCH — never destructure a possibly
+          // undefined coordinate pair (T-90-06).
+          if (!isPitchPosition(entry.position)) return null;
+          const [left, top] = PITCH[entry.position];
+          // Desktop (D-98-08: byte-unchanged) — kept as separate NUMERIC variables so the
+          // phone branch below never compares a unit-suffixed string against a number.
+          const size = 21 + (entry.pct / denom) * 26;
+          const fontSize = size < 30 ? 7 : 8.5;
+          // Phone (D-98-06/D-98-07/D-98-09) — derived from the single exported sizing
+          // function (98-03), never shared with the desktop `size`/`fontSize` above.
+          const phone = phonePitchSizing(entry.pct / denom);
+
+          const dotDimension = isPhone ? `${phone.dotCqw}cqw` : `${size}px`;
+          const labelFontSize = isPhone ? `${phone.labelCqw}cqw` : `${fontSize}px`;
+          const valueFontSize = isPhone ? `${phone.valueCqw}cqw` : `${fontSize - 1}px`;
+          const showValue = isPhone ? phone.showValue : size >= 34;
+          const title = `${entry.position}: ${entry.minutes} min (${entry.pct.toFixed(0)}%)`;
+          return (
+            <div
+              key={entry.position}
+              className="absolute rounded-full flex flex-col items-center justify-center"
+              style={{
+                left: `${left}%`,
+                top: `${top}%`,
+                transform: 'translate(-50%, -50%)',
+                width: dotDimension,
+                height: dotDimension,
+                backgroundColor: dotFill(entry.position, DOT_ALPHA),
+              }}
+              title={title}
+            >
+              <span className="font-bold text-foreground leading-none" style={{ fontSize: labelFontSize }}>
+                {entry.position}
+              </span>
+              {showValue && (
+                <span
+                  className="font-semibold text-foreground leading-none"
+                  style={{ fontSize: valueFontSize }}
+                >
+                  {valueMode === 'pct-min' ? `${entry.minutes}′` : `${entry.pct.toFixed(0)}%`}
+                </span>
+              )}
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+// 109 D-09: exported so the player page's Pitch view reuses the exact /stats %/% + min
+// segmented control, rather than re-implementing it.
+export function ValueModeToggle({
+  valueMode,
+  onChange,
+}: {
+  valueMode: ValueMode;
+  onChange: (mode: ValueMode) => void;
+}) {
+  return (
+    <div className="inline-flex rounded-md border overflow-hidden bg-white">
+      <button
+        type="button"
+        aria-pressed={valueMode === 'pct'}
+        className={segButtonClass(valueMode === 'pct')}
+        onClick={() => onChange('pct')}
+      >
+        %
+      </button>
+      <button
+        type="button"
+        aria-pressed={valueMode === 'pct-min'}
+        className={segButtonClass(valueMode === 'pct-min')}
+        onClick={() => onChange('pct-min')}
+      >
+        % + min
+      </button>
+    </div>
+  );
+}
+
 // The phone-width answer (STAT-14/D-09): one labelled-dot pitch card per player, on the same
 // per-row scale as the matrix. Never a stacked-bar variant, never a top-N cap, never an
 // unlabelled dot — see 90-03-PLAN.md §"Two documented divergences" and the sketch's own
 // "What to Avoid" list.
 function PitchView({ data, valueMode }: PitchViewProps) {
-  const isPhone = useIsPhoneViewport();
   return (
     <div className="grid grid-cols-[repeat(auto-fill,minmax(168px,1fr))] gap-3">
-      {data.map(player => {
-        const totalMins = player.positionMinutes.reduce((s, pm) => s + pm.minutes, 0);
-        const entries = player.positionMinutes
-          .map(pm => ({
-            position: pm.position,
-            minutes: pm.minutes,
-            pct: totalMins > 0 ? (pm.minutes / totalMins) * 100 : 0,
-          }))
-          .sort((a, b) => b.pct - a.pct);
-        // Row maximum, clamped to 1 so an empty or all-zero row can never divide into NaN.
-        const rowMaxPct = entries.length > 0 ? entries[0].pct : 0;
-        const denom = rowMaxPct > 0 ? rowMaxPct : 1;
-        const topEntry = entries[0];
-
-        return (
-          <div key={player.playerId} className="bg-white border rounded-lg p-3">
-            <div className="truncate block min-w-0 text-[12.5px] font-bold">
-              {player.playerName}
-            </div>
-            <div className="text-[11px] text-muted-foreground mb-1.5">
-              {topEntry
-                ? valueMode === 'pct-min'
-                  ? `${topEntry.position} · ${topEntry.pct.toFixed(0)}% · ${topEntry.minutes}′ / ${totalMins}′`
-                  : `${topEntry.position} · ${topEntry.pct.toFixed(0)}%`
-                : ''}
-            </div>
-            <div className="relative w-full aspect-[3/4] overflow-hidden rounded-md border bg-slate-50 [container-type:inline-size]">
-              <div className="absolute inset-x-0 top-1/2 h-px bg-slate-200" />
-              <div className="absolute left-[28%] right-[28%] bottom-0 h-[16%] border border-slate-200 bg-transparent" />
-              <div className="absolute left-[28%] right-[28%] top-0 h-[16%] border border-slate-200 bg-transparent" />
-              {entries.map(entry => {
-                // Skip a position code that isn't a key of PITCH — never destructure a possibly
-                // undefined coordinate pair (T-90-06).
-                if (!isPitchPosition(entry.position)) return null;
-                const [left, top] = PITCH[entry.position];
-                // Desktop (D-98-08: byte-unchanged) — kept as separate NUMERIC variables so the
-                // phone branch below never compares a unit-suffixed string against a number.
-                const size = 21 + (entry.pct / denom) * 26;
-                const fontSize = size < 30 ? 7 : 8.5;
-                // Phone (D-98-06/D-98-07/D-98-09) — derived from the single exported sizing
-                // function (98-03), never shared with the desktop `size`/`fontSize` above.
-                const phone = phonePitchSizing(entry.pct / denom);
-
-                const dotDimension = isPhone ? `${phone.dotCqw}cqw` : `${size}px`;
-                const labelFontSize = isPhone ? `${phone.labelCqw}cqw` : `${fontSize}px`;
-                const valueFontSize = isPhone ? `${phone.valueCqw}cqw` : `${fontSize - 1}px`;
-                const showValue = isPhone ? phone.showValue : size >= 34;
-                const title = `${entry.position}: ${entry.minutes} min (${entry.pct.toFixed(0)}%)`;
-                return (
-                  <div
-                    key={entry.position}
-                    className="absolute rounded-full flex flex-col items-center justify-center"
-                    style={{
-                      left: `${left}%`,
-                      top: `${top}%`,
-                      transform: 'translate(-50%, -50%)',
-                      width: dotDimension,
-                      height: dotDimension,
-                      backgroundColor: dotFill(entry.position, DOT_ALPHA),
-                    }}
-                    title={title}
-                  >
-                    <span className="font-bold text-foreground leading-none" style={{ fontSize: labelFontSize }}>
-                      {entry.position}
-                    </span>
-                    {showValue && (
-                      <span
-                        className="font-semibold text-foreground leading-none"
-                        style={{ fontSize: valueFontSize }}
-                      >
-                        {valueMode === 'pct-min' ? `${entry.minutes}′` : `${entry.pct.toFixed(0)}%`}
-                      </span>
-                    )}
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-        );
-      })}
+      {data.map(player => (
+        <PositionPitchCard key={player.playerId} player={player} valueMode={valueMode} />
+      ))}
     </div>
   );
 }
@@ -313,24 +363,7 @@ export function PositionBreakdownTable({ data }: PositionBreakdownTableProps) {
               Pitch
             </button>
           </div>
-          <div className="inline-flex rounded-md border overflow-hidden bg-white">
-            <button
-              type="button"
-              aria-pressed={valueMode === 'pct'}
-              className={segButtonClass(valueMode === 'pct')}
-              onClick={() => setValueMode('pct')}
-            >
-              %
-            </button>
-            <button
-              type="button"
-              aria-pressed={valueMode === 'pct-min'}
-              className={segButtonClass(valueMode === 'pct-min')}
-              onClick={() => setValueMode('pct-min')}
-            >
-              % + min
-            </button>
-          </div>
+          <ValueModeToggle valueMode={valueMode} onChange={setValueMode} />
         </div>
       </div>
 

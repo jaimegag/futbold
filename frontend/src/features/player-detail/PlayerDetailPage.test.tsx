@@ -3,6 +3,7 @@ import { render, screen, waitFor, fireEvent } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { PlayerDetailPage } from './PlayerDetailPage';
 import type { StatsResponse, MatchHistoryResponse } from '@/api/playerView';
+import type { Tournament } from '@/types/tournament';
 
 // --- Router mock: a player id in the path, configurable search params -------
 // Link/NavLink/useNavigate are needed because the manager layout renders <AppNav />.
@@ -35,6 +36,7 @@ vi.mock('@/api/playerView', () => ({
     getManagerMatchHistory: vi.fn(),
     getSeasons: vi.fn(() => Promise.resolve([])),
     getTournaments: vi.fn(() => Promise.resolve([])),
+    getManagerTournaments: vi.fn(() => Promise.resolve([])),
   },
 }));
 vi.mock('@/api/players', () => ({
@@ -52,17 +54,26 @@ vi.mock('@/api/tournaments', () => ({
 }));
 
 import { playerViewApi } from '@/api/playerView';
+import { statsApi } from '@/api/stats';
 
 const mockApi = playerViewApi as unknown as {
   getStats: ReturnType<typeof vi.fn>;
   getManagerStats: ReturnType<typeof vi.fn>;
   getMatchHistory: ReturnType<typeof vi.fn>;
   getManagerMatchHistory: ReturnType<typeof vi.fn>;
+  getSeasons: ReturnType<typeof vi.fn>;
+  getTournaments: ReturnType<typeof vi.fn>;
+  getManagerTournaments: ReturnType<typeof vi.fn>;
+};
+
+const mockStatsApi = statsApi as unknown as {
+  getSeasons: ReturnType<typeof vi.fn>;
+  getPositionBreakdown: ReturnType<typeof vi.fn>;
 };
 
 const PLAYER = { id: 1, name: 'Test Player', jerseyNumber: 7, photoUrl: null, positions: ['ST'] };
 
-function makeStats(): StatsResponse {
+function makeStats(overrides?: Partial<StatsResponse>): StatsResponse {
   return {
     player: PLAYER,
     appearances: 10,
@@ -70,8 +81,44 @@ function makeStats(): StatsResponse {
     assists: 3,
     minutesPlayed: 900,
     positionBreakdown: [],
+    ...overrides,
   };
 }
+
+// Phase 109 fixtures — a player-scoped tournament list with an active-flagged entry
+// (SC-2: the filter must default to the active-flagged tournament, not the first).
+const OLDER_CUP: Tournament = {
+  id: 3,
+  name: 'Older Cup',
+  format: 'CUP',
+  season: '2024',
+  startDate: null,
+  endDate: null,
+  gameDuration: 90,
+  squadSize: null,
+  isActive: false,
+};
+const SPRING_CUP: Tournament = {
+  id: 5,
+  name: 'Spring Cup',
+  format: 'CUP',
+  season: '2025',
+  startDate: null,
+  endDate: null,
+  gameDuration: 90,
+  squadSize: null,
+  isActive: true,
+};
+const CM_STATS = makeStats({
+  appearances: 3,
+  goals: 1,
+  assists: 2,
+  minutesPlayed: 100,
+  positionBreakdown: [
+    { position: 'CM', minutes: 60 },
+    { position: 'ST', minutes: 40 },
+  ],
+});
 
 function makeHistory(): MatchHistoryResponse {
   return {
@@ -106,6 +153,34 @@ function renderPage() {
     </QueryClientProvider>,
   );
 }
+
+// Radix Tabs triggers activate on the pointerDown/mouseDown/click sequence in jsdom
+// (see the existing Stats-toggle test below) — reused here for the Pitch tab.
+async function clickTab(name: string) {
+  const tab = await screen.findByRole('tab', { name });
+  fireEvent.pointerDown(tab, { button: 0, ctrlKey: false });
+  fireEvent.mouseDown(tab, { button: 0 });
+  fireEvent.click(tab);
+  await waitFor(() => {
+    expect(tab.getAttribute('data-state')).toBe('active');
+  });
+}
+
+// Module-scoped so it applies to every describe in this file. `vi.clearAllMocks()`
+// (in the UX-07 describe's own beforeEach below) does NOT undo a `mockResolvedValue`
+// set in an earlier test — only `mockClear`'s call/result bookkeeping, never the
+// implementation — so every filter-option mock must be reset to resolve [] here on
+// every test, not just once at module load.
+beforeEach(() => {
+  mockApi.getSeasons.mockResolvedValue([]);
+  mockApi.getTournaments.mockResolvedValue([]);
+  mockApi.getManagerTournaments.mockResolvedValue([]);
+  mockStatsApi.getSeasons.mockResolvedValue([]);
+  // jsdom does not implement these — Radix Select's pointer-based open/scroll
+  // handling needs them stubbed so fireEvent can open the listbox in tests.
+  Element.prototype.hasPointerCapture = vi.fn();
+  Element.prototype.releasePointerCapture = vi.fn();
+});
 
 describe('PlayerDetailPage view navigation (UX-07)', () => {
   beforeEach(() => {
@@ -187,5 +262,46 @@ describe('PlayerDetailPage view navigation (UX-07)', () => {
     renderPage();
     await screen.findByRole('heading', { level: 1, name: 'Test Player' });
     expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
+  });
+});
+
+describe('PlayerDetailPage Pitch view and shared filter (Phase 109)', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    Element.prototype.scrollIntoView = vi.fn();
+    mockSearch = new URLSearchParams('token=abc123');
+    mockUser = null;
+    mockApi.getStats.mockResolvedValue(makeStats());
+    mockApi.getMatchHistory.mockResolvedValue(makeHistory());
+    mockApi.getManagerStats.mockResolvedValue(makeStats());
+    mockApi.getManagerMatchHistory.mockResolvedValue(makeHistory());
+  });
+
+  it("P1: token layout — Pitch shows the player's position minutes for the manager-flagged tournament, from the token endpoint (VIEW-12, VIEW-13, D-01, D-03, D-05, D-13)", async () => {
+    mockApi.getTournaments.mockResolvedValue([OLDER_CUP, SPRING_CUP]);
+    mockApi.getStats.mockImplementation(
+      (_token: string, params?: { tournamentIds?: string[]; seasons?: string[] }) => {
+        if (params?.tournamentIds?.includes('5')) return Promise.resolve(CM_STATS);
+        return Promise.resolve(makeStats());
+      },
+    );
+
+    renderPage();
+
+    const tabs = await screen.findAllByRole('tab');
+    expect(tabs.map(t => t.textContent)).toEqual(['Stats', 'Card', 'Pitch']);
+    expect(screen.getByRole('tab', { name: 'Card' }).getAttribute('data-state')).toBe('active');
+    expect(screen.getAllByRole('combobox')).toHaveLength(1);
+
+    await clickTab('Pitch');
+    await screen.findByText('CM · 60%');
+    expect(screen.getByTitle('CM: 60 min (60%)')).toBeDefined();
+    expect(screen.getByTitle('ST: 40 min (40%)')).toBeDefined();
+
+    expect(mockApi.getStats).toHaveBeenCalledWith('abc123', { tournamentIds: ['5'], seasons: undefined });
+
+    const tournamentTrigger = screen.getByRole('button', { name: /^Tournament\s/ });
+    expect(tournamentTrigger.textContent).toContain('Spring Cup');
+    expect(screen.getAllByRole('combobox')).toHaveLength(1);
   });
 });

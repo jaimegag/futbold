@@ -196,7 +196,7 @@ the pitch diagram, not `PlayerViewHeader`)
      pick, and the Stats view shows totals for the selected filter instead of all-time (VIEW-15,
      added at Phase 109 discussion).
 
-**Plans**: 1/2 plans executed
+**Plans**: 2/2 plans executed
 
 **UI hint**: yes
 
@@ -207,7 +207,7 @@ Plans:
 
 **Wave 2** *(blocked on Wave 1 completion)*
 
-- [ ] 109-02-PLAN.md — Stats on the shared filter (VIEW-15), cross-view persistence, phase red-checks and the D-15 real-browser pass at 360/390/desktop (wave 2, after 109-01)
+- [x] 109-02-PLAN.md — Stats on the shared filter (VIEW-15), cross-view persistence, phase red-checks and the D-15 real-browser pass at 360/390/desktop (wave 2, after 109-01)
 
 ---
 
@@ -216,7 +216,7 @@ Plans:
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 108 — Token View Header | 1/1 | Complete    | 2026-09-26 |
-| 109 — Pitch View | 1/2 | In Progress|  |
+| 109 — Pitch View | 2/2 | In Progress|  |
 
 Phases 1–107 (v0.1–v5.4): all complete — see `.planning/milestones/` for per-milestone detail.
 

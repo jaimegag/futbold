@@ -12,10 +12,10 @@
 
 ### Pitch View
 
-- [ ] **VIEW-12**: Every player page (manager, viewer and token layouts) offers a Stats / Card / Pitch toggle; Pitch renders that player's position minutes on the same pitch graphic `/stats` uses
-- [ ] **VIEW-13**: The Pitch view has a By Tournament / By Season / All Time filter that opens on the same default as the Card (manager-flagged active tournament preselected, All Time fallback when the player's tournament list is empty) and works for token viewers without a login bounce
-- [ ] **VIEW-14**: When the player has no position minutes for the selected filter, Pitch shows an explicit empty state rather than a blank pitch
-- [ ] **VIEW-15**: The Stats view on every player page is driven by the same By Tournament / By Season / All Time filter as Card and Pitch — one shared selection across all three views (added at Phase 109 discussion)
+- [x] **VIEW-12**: Every player page (manager, viewer and token layouts) offers a Stats / Card / Pitch toggle; Pitch renders that player's position minutes on the same pitch graphic `/stats` uses
+- [x] **VIEW-13**: The Pitch view has a By Tournament / By Season / All Time filter that opens on the same default as the Card (manager-flagged active tournament preselected, All Time fallback when the player's tournament list is empty) and works for token viewers without a login bounce
+- [x] **VIEW-14**: When the player has no position minutes for the selected filter, Pitch shows an explicit empty state rather than a blank pitch
+- [x] **VIEW-15**: The Stats view on every player page is driven by the same By Tournament / By Season / All Time filter as Card and Pitch — one shared selection across all three views (added at Phase 109 discussion)
 
 ## Future Requirements
 
@@ -35,10 +35,10 @@ None deferred from this milestone's scoping.
 |-------------|-------|--------|
 | VIEW-10 | Phase 108 | Complete |
 | VIEW-11 | Phase 108 | Complete |
-| VIEW-12 | Phase 109 | Pending |
-| VIEW-13 | Phase 109 | Pending |
-| VIEW-14 | Phase 109 | Pending |
-| VIEW-15 | Phase 109 | Pending |
+| VIEW-12 | Phase 109 | Complete |
+| VIEW-13 | Phase 109 | Complete |
+| VIEW-14 | Phase 109 | Complete |
+| VIEW-15 | Phase 109 | Complete |
 
 **Coverage:**
 

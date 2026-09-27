@@ -5,11 +5,11 @@ milestone_name: Player View Polish & Pitch
 current_phase: 109
 current_phase_name: Pitch View
 status: executing
-stopped_at: Completed 109-01-PLAN.md (Pitch view foundation) — ready for 109-02-PLAN.md
-last_updated: "2026-09-27T03:39:38.018Z"
+stopped_at: Completed 109-02-PLAN.md (Stats on shared filter + red-checks) — full frontend gate green, D-15 real-browser pass pending end-of-phase UAT
+last_updated: "2026-09-27T03:51:23.554Z"
 last_activity: 2026-09-26
 last_activity_desc: Phase 109 Plan 01 (Pitch view foundation) complete — Plan 02 next
-state_head: 8f01c6fe483d7f6bc6a974b70a53832518120b58
+state_head: 4abce3c84857ad6ff68114755200ade7680ac1a6
 progress:
   total_phases: 2
   completed_phases: 1
@@ -253,8 +253,8 @@ promoted from PROJECT.md, and one Phase 80 residual. Same posture as v4.1 and v4
 
 ## Session Continuity
 
-Last session: 2026-09-27T03:39:37.994Z
-Stopped at: Completed 109-01-PLAN.md (Pitch view foundation) — ready for 109-02-PLAN.md
+Last session: 2026-09-27T03:51:23.531Z
+Stopped at: Completed 109-02-PLAN.md (Stats on shared filter + red-checks) — full frontend gate green, D-15 real-browser pass pending end-of-phase UAT
 Resume file: None
 
 ## Operator Next Steps
@@ -367,6 +367,7 @@ Resume file: None
 | Phase 107 P02 | ~30min | 2 tasks | 1 files |
 | Phase 108 P01 | ~20min | 2 tasks | 4 files |
 | Phase 109 P01 | 55min | 3 tasks | 6 files |
+| Phase 109 P02 | ~15min | 2 tasks | 4 files |
 
 ## Decisions
 
@@ -497,6 +498,8 @@ Resume file: None
 - [Phase 107]: Named WR-03, IN-01, IN-03, IN-04 and the IN-05 unwrapped-lines/718-line-figure remainder as residuals rather than fixing them, per CLAUDE.md calibration rule 2 (one gap-closure round)
 - [Phase 108]: Phase 108 Plan 01: asPageHeading prop (108 D-02) selects h1 vs p with one shared class string, keeping exactly one h1 per token page; nav control moved to the player row for both emphases (D-03/D-07); team-name row loses truncation and wraps (D-08)
 - [Phase 109]: 109-01: page-level shared filter (usePlayerStatsFilter) drives Card and Pitch through one cardStats cache key; placeholderData guarded on player.id to prevent cross-player leakage on an in-app switch (P7/M3a red-check).
+- [Phase 109]: 109-02: Stats view now reads the shared filtered state (usePlayerStatsFilter) instead of the page's unfiltered statsQuery — statsQuery keeps its job as the header/loading/error gate (D-04)
+- [Phase 109]: 109-02: A JSX ternary branch requiring the literal text {statsView} wraps the variable in a Fragment (<>{statsView}</>) rather than a bare reference, since a bare {statsView} inside a parenthesized branch parses as an object-literal shorthand, not a JSX expression container
 
 ## Deferred Items — Acknowledged at Milestone Close
 

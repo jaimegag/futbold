@@ -166,7 +166,7 @@ at wide viewports — closing the two known layout rough edges on the player pag
 **Requirements**: VIEW-16, VIEW-17
 
 **Success Criteria** (what must be TRUE):
-  1. At a real browser viewport narrower than 360px (e.g. 320px) on `/players/{id}`, in all three
+  1. At a real browser viewport of 360px (the narrowest common phone width) on `/players/{id}`, in all three
      reachable layouts (manager, session-viewer, token), opening the Tournament filter dropdown
      shows the whole menu — not cropped on the right — because the filter moves onto its own row at
      narrow widths, the way `/matches` already does.

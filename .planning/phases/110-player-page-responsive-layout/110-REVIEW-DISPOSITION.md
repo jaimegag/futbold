@@ -5,17 +5,17 @@ titles: json
 findings:
   - id: WR-01
     severity: warning
-    disposition: open
+    disposition: fixed
     title: "At `md` and wider the dropdown menu is still narrower than its own content (preserved from Phase 109 by `md:w-auto`)"
   - id: IN-01
     severity: info
-    disposition: open
+    disposition: deferred
     title: "`useIsPhoneViewport` still subscribes to `matchMedia` when `sizing=\"fluid\"` makes its result irrelevant"
   - id: IN-02
     severity: info
-    disposition: open
+    disposition: fixed
     title: "F1 pins class strings, not the property that failed"
-open: 3
+open: 0
 total: 3
 recorded: 2026-09-27T20:22:48.801Z
 ---
@@ -24,9 +24,9 @@ recorded: 2026-09-27T20:22:48.801Z
 
 | Finding | Severity | Disposition | Source |
 |---------|----------|-------------|--------|
-| WR-01 | warning | open | - |
-| IN-01 | info | open | - |
-| IN-02 | info | open | - |
+| WR-01 | warning | fixed | 9f2774e9: md:w-auto dropped from the filter row; live-confirmed at desktop (was: Season menu 101px, Clear 47px past edge) |
+| IN-01 | info | deferred | Named residual (CLAUDE.md calibration rule 2): one idle matchMedia listener and one extra render, no visible effect; developer chose not to fix |
+| IN-02 | info | fixed | 9f2774e9: F1 now pins the absence of md:w-auto, the class behind WR-01; red-checked |
 
 Dispositions: `open` (recorded, not yet triaged), `fixed`, `skipped`, `deferred`.
 Set `deferred` by hand and put the reason in the Source cell; both are preserved. A `|` in the reason is kept as prose and escaped on the next run.

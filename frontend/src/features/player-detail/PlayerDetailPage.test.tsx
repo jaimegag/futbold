@@ -485,4 +485,71 @@ describe('PlayerDetailPage Pitch view and shared filter (Phase 109)', () => {
       expect(screen.queryByText('CM · 60%')).toBeNull();
     });
   });
+
+  it("S1: Stats shows the selected tournament's totals, not all-time (VIEW-15, SC-5, D-04)", async () => {
+    mockApi.getTournaments.mockResolvedValue([SPRING_CUP]);
+    mockApi.getStats.mockImplementation(
+      (_token: string, params?: { tournamentIds?: string[]; seasons?: string[] }) => {
+        if (params?.tournamentIds?.includes('5')) return Promise.resolve(CM_STATS);
+        return Promise.resolve(makeStats());
+      },
+    );
+
+    renderPage();
+    await clickTab('Stats');
+    await screen.findByText('100');
+
+    expect(screen.getByText('Games').previousElementSibling?.textContent).toBe('3');
+    expect(screen.queryByText('900')).toBeNull();
+    expect(screen.getByTestId('bar-fill-CM')).toBeDefined();
+  });
+
+  it('S2: D-11: nothing selected shows — for every Stats total and the season prompt, and fires no season-filtered request', async () => {
+    mockApi.getSeasons.mockResolvedValue([]);
+    mockApi.getTournaments.mockResolvedValue([SPRING_CUP]);
+    mockApi.getStats.mockImplementation(
+      (_token: string, params?: { tournamentIds?: string[]; seasons?: string[] }) => {
+        if (params?.tournamentIds?.includes('5')) return Promise.resolve(CM_STATS);
+        return Promise.resolve(makeStats());
+      },
+    );
+
+    renderPage();
+    await clickTab('Stats');
+    await screen.findByText('100');
+
+    await chooseFilter('By Season');
+    await screen.findByText('Select a season to see positions.');
+
+    expect(screen.getAllByText('—')).toHaveLength(4);
+    expect(screen.getByText('ST')).toBeDefined();
+
+    for (const call of mockApi.getStats.mock.calls) {
+      const params = call[1] as { tournamentIds?: string[]; seasons?: string[] } | undefined;
+      expect(params === undefined || params.seasons === undefined).toBe(true);
+    }
+  });
+
+  it('S4: D-12: switching the filter keeps the previous Stats totals visible and dimmed until the new data arrives', async () => {
+    mockApi.getTournaments.mockResolvedValue([SPRING_CUP]);
+    mockApi.getStats.mockImplementation(
+      (_token: string, params?: { tournamentIds?: string[]; seasons?: string[] }) => {
+        if (params?.tournamentIds?.includes('5')) return Promise.resolve(CM_STATS);
+        if (params === undefined) return Promise.resolve(makeStats());
+        return new Promise(() => {});
+      },
+    );
+
+    renderPage();
+    await clickTab('Stats');
+    await screen.findByText('100');
+
+    await chooseFilter('All Time');
+    const trigger = await screen.findByRole('combobox');
+    await waitFor(() => expect(trigger.textContent).toBe('All Time'));
+
+    expect(screen.getByText('100')).toBeDefined();
+    expect(screen.getByText('100').closest('.opacity-50')).not.toBeNull();
+    expect(screen.queryByText('Loading…')).toBeNull();
+  });
 });

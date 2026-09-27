@@ -22,7 +22,7 @@ import { MultiSelectDropdown } from '@/components/ui/multi-select-dropdown';
 import { STATS_FILTER_OPTIONS, type StatsFilterTab } from '@/lib/statsFilterOptions';
 import { ChevronDown, ChevronUp } from 'lucide-react';
 import { PlayerTradingCard } from './PlayerTradingCard';
-import { usePlayerStatsFilter } from './usePlayerStatsFilter';
+import { usePlayerStatsFilter, filteredStateMessage } from './usePlayerStatsFilter';
 import { PlayerPitchView } from './PlayerPitchView';
 import type { Player } from '@/types/player';
 
@@ -169,6 +169,19 @@ export function PlayerDetailPage() {
     </div>
   );
 
+  // 109 D-04: the Stats view reads the same shared filtered response Card and Pitch
+  // use, instead of the page's own unfiltered statsQuery — which keeps its job as the
+  // header, loading and error gate above. Ready shows the real filtered totals (dimmed
+  // during a background refresh, D-12); every other state (loading, error,
+  // empty-selection, D-11) shows the placeholder mode with the shared message.
+  const statsView = filter.filteredState.kind === 'ready' ? (
+    <div className={filter.filteredState.refreshing ? 'transition-opacity opacity-50' : 'transition-opacity'}>
+      <StatsTab data={filter.filteredState.stats} />
+    </div>
+  ) : (
+    <StatsTab data={statsQuery.data} placeholderMessage={filteredStateMessage(filter.filteredState) ?? undefined} />
+  );
+
   // 109 D-02/D-03: the card's own filter row (Select + Season/Tournament
   // MultiSelectDropdown), lifted to the page and rendered once, directly under the
   // toggle, in both layouts. The card hides its own copy when controlled, so this is
@@ -286,7 +299,7 @@ export function PlayerDetailPage() {
           ) : activeView === 'pitch' ? (
             <PlayerPitchView state={filter.filteredState} />
           ) : (
-            <StatsTab data={statsQuery.data} />
+            <>{statsView}</>
           )}
           {historySection}
         </main>
@@ -334,7 +347,7 @@ export function PlayerDetailPage() {
         ) : activeView === 'pitch' ? (
           <PlayerPitchView state={filter.filteredState} />
         ) : (
-          <StatsTab data={statsQuery.data} />
+          <>{statsView}</>
         )}
         {historySection}
       </main>

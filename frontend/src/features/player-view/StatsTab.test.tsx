@@ -61,3 +61,37 @@ describe('StatsTab preferred-vs-actual breakdown (POS-05)', () => {
     expect(screen.getByText('No position data recorded.')).toBeDefined();
   });
 });
+
+describe('StatsTab placeholderMessage prop (109 D-11, D-12, VIEW-15)', () => {
+  it('ST1: D-11: with placeholderMessage the four totals read —, Preferred Positions stays, and the message replaces the Actual Positions bars', () => {
+    render(<StatsTab data={makeStats()} placeholderMessage="Select a season to see positions." />);
+
+    expect(screen.getAllByText('—')).toHaveLength(4);
+    expect(screen.queryByText('10')).toBeNull();
+    expect(screen.queryByText('900')).toBeNull();
+
+    expect(screen.getByText('Select a season to see positions.')).toBeDefined();
+    expect(screen.queryByText('Actual Positions')).toBeNull();
+
+    expect(screen.getByText('Preferred Positions')).toBeDefined();
+    expect(screen.getByText('ST')).toBeDefined();
+  });
+
+  it('ST2: VIEW-15 adjacency edge: a valid selection with no appearances shows real zeros, not dashes', () => {
+    render(
+      <StatsTab
+        data={makeStats({
+          appearances: 0,
+          goals: 0,
+          assists: 0,
+          minutesPlayed: 0,
+          positionBreakdown: [],
+        })}
+      />,
+    );
+
+    expect(screen.getAllByText('0')).toHaveLength(4);
+    expect(screen.queryByText('—')).toBeNull();
+    expect(screen.getByText('No position data recorded.')).toBeDefined();
+  });
+});

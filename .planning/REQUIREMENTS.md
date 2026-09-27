@@ -7,7 +7,7 @@
 
 ### Player View
 
-- [ ] **VIEW-16**: On `/players/{id}` (manager, viewer and token layouts), a user at a viewport narrower than 360px can open the Tournament filter dropdown and see the whole menu, not cropped on the right. At narrow widths the filter moves onto its own row, the way `/matches` already does. Verified in a real browser at 320px, not jsdom
+- [ ] **VIEW-16**: On `/players/{id}` (manager, viewer and token layouts), a user at a viewport narrower than 360px can open the Tournament filter dropdown and see the whole menu, not cropped on the right. At narrow widths the filter moves onto its own row, the way `/matches` already does. Verified in a real browser at 360px, not jsdom
 - [ ] **VIEW-17**: On `/players/{id}` with Pitch selected, at viewports 640px and wider, the position bubbles and their labels are sized relative to the pitch's own width, keeping the proportions they already have below 640px. The `/stats` pitch sizing is unchanged at every width
 
 ### Sharing

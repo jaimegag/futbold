@@ -196,14 +196,14 @@ the pitch diagram, not `PlayerViewHeader`)
      pick, and the Stats view shows totals for the selected filter instead of all-time (VIEW-15,
      added at Phase 109 discussion).
 
-**Plans**: 2 plans
+**Plans**: 1/2 plans executed
 
 **UI hint**: yes
 
 Plans:
 **Wave 1**
 
-- [ ] 109-01-PLAN.md — Shared page-level filter + Pitch view: Stats/Card/Pitch toggle, one filter row driving the controlled card and the /stats pitch card at 357px, empty/nothing-selected/keep-previous states, token-routing guards (VIEW-12, VIEW-13, VIEW-14)
+- [x] 109-01-PLAN.md — Shared page-level filter + Pitch view: Stats/Card/Pitch toggle, one filter row driving the controlled card and the /stats pitch card at 357px, empty/nothing-selected/keep-previous states, token-routing guards (VIEW-12, VIEW-13, VIEW-14)
 
 **Wave 2** *(blocked on Wave 1 completion)*
 
@@ -216,7 +216,7 @@ Plans:
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 108 — Token View Header | 1/1 | Complete    | 2026-09-26 |
-| 109 — Pitch View | 0/TBD | Not started | - |
+| 109 — Pitch View | 1/2 | In Progress|  |
 
 Phases 1–107 (v0.1–v5.4): all complete — see `.planning/milestones/` for per-milestone detail.
 

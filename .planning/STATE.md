@@ -5,17 +5,16 @@ milestone_name: Player View Polish & Pitch
 current_phase: 109
 current_phase_name: Pitch View
 status: executing
-stopped_at: Phase 109 planned (2 plans, 2 waves, checker passed) — next /gsd-execute-phase 109
-last_updated: "2026-09-27T03:20:51.275Z"
+stopped_at: Completed 109-01-PLAN.md (Pitch view foundation) — ready for 109-02-PLAN.md
+last_updated: "2026-09-27T03:39:38.018Z"
 last_activity: 2026-09-26
-last_activity_desc: Phase 109 execution started
-state_head: 5def8fb92419e22bb464535082239176b9481b9f
+last_activity_desc: Phase 109 Plan 01 (Pitch view foundation) complete — Plan 02 next
+state_head: 8f01c6fe483d7f6bc6a974b70a53832518120b58
 progress:
   total_phases: 2
   completed_phases: 1
   total_plans: 3
   completed_plans: 1
-  percent: 50
 ---
 
 # Project State: Futbold
@@ -32,9 +31,9 @@ See: .planning/PROJECT.md (updated 2026-09-26 at the v5.4 close)
 ## Current Position
 
 Phase: 109 (Pitch View) — EXECUTING
-Plan: 1 of 2
-Status: Executing Phase 109
-Last activity: 2026-09-26 — Phase 109 execution started
+Plan: 2 of 2
+Status: Plan 01 complete (Pitch view foundation) — Plan 02 (Stats on shared filter + browser pass) ready to execute
+Last activity: 2026-09-26 — Phase 109 Plan 01 complete
 
 ## Milestone History — v5.1 (closed 2026-09-19)
 
@@ -254,9 +253,9 @@ promoted from PROJECT.md, and one Phase 80 residual. Same posture as v4.1 and v4
 
 ## Session Continuity
 
-Last session: 2026-09-27T02:10:34.144Z
-Stopped at: Phase 109 planned (2 plans, 2 waves, checker passed) — next /gsd-execute-phase 109
-Resume file: .planning/phases/109-pitch-view/109-CONTEXT.md
+Last session: 2026-09-27T03:39:37.994Z
+Stopped at: Completed 109-01-PLAN.md (Pitch view foundation) — ready for 109-02-PLAN.md
+Resume file: None
 
 ## Operator Next Steps
 
@@ -367,6 +366,7 @@ Resume file: .planning/phases/109-pitch-view/109-CONTEXT.md
 | Phase 107 P01 | ~55min | 3 tasks | 2 files |
 | Phase 107 P02 | ~30min | 2 tasks | 1 files |
 | Phase 108 P01 | ~20min | 2 tasks | 4 files |
+| Phase 109 P01 | 55min | 3 tasks | 6 files |
 
 ## Decisions
 
@@ -496,6 +496,7 @@ Resume file: .planning/phases/109-pitch-view/109-CONTEXT.md
 - [Phase 107]: Re-ran every 107-01 installed-tree anchor read-only rather than trusting its ledger conclusions, since all four verification gaps traced to verdict prose written from conclusions instead of the source's matching semantics
 - [Phase 107]: Named WR-03, IN-01, IN-03, IN-04 and the IN-05 unwrapped-lines/718-line-figure remainder as residuals rather than fixing them, per CLAUDE.md calibration rule 2 (one gap-closure round)
 - [Phase 108]: Phase 108 Plan 01: asPageHeading prop (108 D-02) selects h1 vs p with one shared class string, keeping exactly one h1 per token page; nav control moved to the player row for both emphases (D-03/D-07); team-name row loses truncation and wraps (D-08)
+- [Phase 109]: 109-01: page-level shared filter (usePlayerStatsFilter) drives Card and Pitch through one cardStats cache key; placeholderData guarded on player.id to prevent cross-player leakage on an in-app switch (P7/M3a red-check).
 
 ## Deferred Items — Acknowledged at Milestone Close
 

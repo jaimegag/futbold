@@ -5,16 +5,17 @@ milestone_name: Player View Polish & Pitch
 current_phase: 109
 current_phase_name: Pitch View
 status: executing
-stopped_at: Completed 109-02-PLAN.md (Stats on shared filter + red-checks) — full frontend gate green, D-15 real-browser pass pending end-of-phase UAT
+stopped_at: "Phase 109 executed (2/2 plans) and verified human_needed — 6 UAT items in 109-UAT.md; next /gsd-verify-work 109"
 last_updated: "2026-09-27T03:51:23.554Z"
-last_activity: 2026-09-26
-last_activity_desc: Phase 109 Plan 01 (Pitch view foundation) complete — Plan 02 next
+last_activity: 2026-09-27
+last_activity_desc: Phase 109 executed — verification human_needed, awaiting UAT
 state_head: 4abce3c84857ad6ff68114755200ade7680ac1a6
 progress:
   total_phases: 2
   completed_phases: 1
   total_plans: 3
-  completed_plans: 1
+  completed_plans: 3
+  percent: 50
 ---
 
 # Project State: Futbold
@@ -30,10 +31,10 @@ See: .planning/PROJECT.md (updated 2026-09-26 at the v5.4 close)
 
 ## Current Position
 
-Phase: 109 (Pitch View) — EXECUTING
+Phase: 109 (Pitch View) — AWAITING UAT
 Plan: 2 of 2
-Status: Plan 01 complete (Pitch view foundation) — Plan 02 (Stats on shared filter + browser pass) ready to execute
-Last activity: 2026-09-26 — Phase 109 Plan 01 complete
+Status: Both plans complete; verification human_needed (6 browser UAT items in 109-UAT.md); code review 3 warnings (109-REVIEW.md)
+Last activity: 2026-09-27 — Phase 109 executed and verified (human_needed)
 
 ## Milestone History — v5.1 (closed 2026-09-19)
 

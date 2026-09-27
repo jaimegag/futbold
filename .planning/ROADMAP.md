@@ -176,7 +176,7 @@ showing that one player's position minutes on the same pitch graphic `/stats` us
 **Depends on**: Nothing (independent of Phase 108 — touches `PlayerDetailPage`'s view toggle and
 the pitch diagram, not `PlayerViewHeader`)
 
-**Requirements**: VIEW-12, VIEW-13, VIEW-14
+**Requirements**: VIEW-12, VIEW-13, VIEW-14, VIEW-15
 
 **Success Criteria** (what must be TRUE):
 
@@ -192,6 +192,9 @@ the pitch diagram, not `PlayerViewHeader`)
      `getManagerStats(playerId, params)` already return `positionBreakdown` for the given filter.
   4. When the selected filter yields zero position minutes for the player, Pitch shows an explicit
      empty-state message rather than a blank or dot-less pitch.
+  5. One shared filter selection drives Stats, Card and Pitch alike — switching views keeps the
+     pick, and the Stats view shows totals for the selected filter instead of all-time (VIEW-15,
+     added at Phase 109 discussion).
 
 **Plans**: TBD
 

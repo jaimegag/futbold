@@ -15,6 +15,7 @@
 - [ ] **VIEW-12**: Every player page (manager, viewer and token layouts) offers a Stats / Card / Pitch toggle; Pitch renders that player's position minutes on the same pitch graphic `/stats` uses
 - [ ] **VIEW-13**: The Pitch view has a By Tournament / By Season / All Time filter that opens on the same default as the Card (manager-flagged active tournament preselected, All Time fallback when the player's tournament list is empty) and works for token viewers without a login bounce
 - [ ] **VIEW-14**: When the player has no position minutes for the selected filter, Pitch shows an explicit empty state rather than a blank pitch
+- [ ] **VIEW-15**: The Stats view on every player page is driven by the same By Tournament / By Season / All Time filter as Card and Pitch — one shared selection across all three views (added at Phase 109 discussion)
 
 ## Future Requirements
 
@@ -37,13 +38,14 @@ None deferred from this milestone's scoping.
 | VIEW-12 | Phase 109 | Pending |
 | VIEW-13 | Phase 109 | Pending |
 | VIEW-14 | Phase 109 | Pending |
+| VIEW-15 | Phase 109 | Pending |
 
 **Coverage:**
 
-- v5.5 requirements: 5 total
-- Mapped to phases: 5
+- v5.5 requirements: 6 total
+- Mapped to phases: 6
 - Unmapped: 0
 
 ---
 *Requirements defined: 2026-09-26*
-*Last updated: 2026-09-26 after roadmap creation (Phases 108-109)*
+*Last updated: 2026-09-26 — VIEW-15 added at Phase 109 discussion*

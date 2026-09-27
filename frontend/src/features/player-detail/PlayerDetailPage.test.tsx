@@ -715,7 +715,10 @@ describe('PlayerDetailPage Pitch view and shared filter (Phase 109)', () => {
     expect(row.classList.contains('flex-col')).toBe(true);
     expect(row.classList.contains('md:flex-row')).toBe(true);
     expect(row.classList.contains('w-full')).toBe(true);
-    expect(row.classList.contains('md:w-auto')).toBe(true);
+    // 110 WR-01: no md:w-auto — from md up the row keeps its 357px width, so the
+    // dropdown (and its menu, pinned to trigger width) is never narrower than the
+    // menu's own Select all / Clear bar, whatever label is selected.
+    expect(row.classList.contains('md:w-auto')).toBe(false);
     expect(row.classList.contains('max-w-[357px]')).toBe(true);
     expect(combobox.classList.contains('w-full')).toBe(true);
     expect(combobox.classList.contains('md:w-40')).toBe(true);

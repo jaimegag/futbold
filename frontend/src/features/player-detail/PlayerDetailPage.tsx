@@ -188,10 +188,12 @@ export function PlayerDetailPage() {
   // the only filter row on the page. 110 D-01/D-02: below md the row stacks, the
   // /matches convention, so at phone widths each control spans the column and the
   // dropdown menu, which is as wide as its trigger, gets the full column to open
-  // into; from md up the row stays side by side as Phase 109 shipped it.
+  // into; from md up the row stays side by side as Phase 109 shipped it, but keeps
+  // its full 357px width (110 WR-01): sized to content, a short selection like one
+  // season left the trigger, and so the menu, narrower than its Select all / Clear bar.
   const filterRow = (
     <div className="flex flex-col items-center">
-      <div className="flex w-full max-w-[357px] flex-col gap-2 mb-4 mx-auto md:w-auto md:flex-row md:items-center">
+      <div className="flex w-full max-w-[357px] flex-col gap-2 mb-4 mx-auto md:flex-row md:items-center">
         <Select value={filter.tab} onValueChange={(v) => filter.setTab(v as StatsFilterTab)}>
           <SelectTrigger className="w-full md:w-40"><SelectValue /></SelectTrigger>
           <SelectContent>

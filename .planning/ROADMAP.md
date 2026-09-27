@@ -196,13 +196,14 @@ the pitch diagram, not `PlayerViewHeader`)
      pick, and the Stats view shows totals for the selected filter instead of all-time (VIEW-15,
      added at Phase 109 discussion).
 
-**Plans**: TBD
+**Plans**: 2 plans
 
 **UI hint**: yes
 
 Plans:
 
-- [ ] 109-01: TBD (assigned during `/gsd-plan-phase 109`)
+- [ ] 109-01-PLAN.md — Shared page-level filter + Pitch view: Stats/Card/Pitch toggle, one filter row driving the controlled card and the /stats pitch card at 357px, empty/nothing-selected/keep-previous states, token-routing guards (VIEW-12, VIEW-13, VIEW-14)
+- [ ] 109-02-PLAN.md — Stats on the shared filter (VIEW-15), cross-view persistence, phase red-checks and the D-15 real-browser pass at 360/390/desktop (wave 2, after 109-01)
 
 ---
 

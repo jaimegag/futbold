@@ -201,8 +201,12 @@ the pitch diagram, not `PlayerViewHeader`)
 **UI hint**: yes
 
 Plans:
+**Wave 1**
 
 - [ ] 109-01-PLAN.md — Shared page-level filter + Pitch view: Stats/Card/Pitch toggle, one filter row driving the controlled card and the /stats pitch card at 357px, empty/nothing-selected/keep-previous states, token-routing guards (VIEW-12, VIEW-13, VIEW-14)
+
+**Wave 2** *(blocked on Wave 1 completion)*
+
 - [ ] 109-02-PLAN.md — Stats on the shared filter (VIEW-15), cross-view persistence, phase red-checks and the D-15 real-browser pass at 360/390/desktop (wave 2, after 109-01)
 
 ---

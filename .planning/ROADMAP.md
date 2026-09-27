@@ -53,7 +53,7 @@ _Phases 1–107 (v0.1–v5.4) are complete and archived — per-milestone detail
 **Active milestone: v5.5 Player View Polish & Pitch** (Phases 108–109). Next Flyway migration is
 **V16** — still free, since this milestone is frontend-only (no backend/schema change).
 
-- [ ] **Phase 108: Token View Header** - Prominent `<h1>` player name + jersey in the token view, Tournaments button moved to the player row so the team name never clips at 360/390px
+- [x] **Phase 108: Token View Header** - Prominent `<h1>` player name + jersey in the token view, Tournaments button moved to the player row so the team name never clips at 360/390px (completed 2026-09-26)
 - [ ] **Phase 109: Pitch View** - Stats/Card/Pitch toggle on every player page, with a By Tournament/By Season/All Time filter and an explicit empty state
 
 <details>
@@ -207,7 +207,7 @@ Plans:
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 108 — Token View Header | 1/1 | In Progress|  |
+| 108 — Token View Header | 1/1 | Complete    | 2026-09-26 |
 | 109 — Pitch View | 0/TBD | Not started | - |
 
 Phases 1–107 (v0.1–v5.4): all complete — see `.planning/milestones/` for per-milestone detail.

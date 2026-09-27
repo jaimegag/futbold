@@ -1,9 +1,10 @@
 ---
 phase: 108-token-view-header
 verified: 2026-09-26T18:37:10Z
-status: human_needed
+status: passed
 score: 13/14 must-haves verified
 covered_files:
+
   - .planning/phases/108-token-view-header/108-01-PLAN.md
   - .planning/phases/108-token-view-header/108-01-SUMMARY.md
   - .planning/phases/108-token-view-header/108-CONTEXT.md
@@ -12,11 +13,13 @@ covered_files:
   - frontend/src/features/player-detail/PlayerDetailPage.tsx
   - frontend/src/features/player-view/PlayerViewHeader.test.tsx
   - frontend/src/features/player-view/PlayerViewHeader.tsx
+
 covered_digest: "v1:sha256:6aae86448862d17f61f8a56f9edd194b5255fb29904aead94abb8534ca0854d3"
 covered_files_note: "REQUIREMENTS.md, ROADMAP.md and STATE.md are deliberately excluded per the CLAUDE.md fingerprint rule; requirement evidence is in the report body."
 behavior_unverified: 0
 overrides_applied: 0
 human_verification:
+
   - test: "D-10 pass 1: the configured team name at 360px and 390px on all three token pages. WHERE: http://localhost:5173/players/{id}?token={token} (get the link as the manager from http://localhost:5173/players/{id} with the Get Link button), then http://localhost:5173/tournaments?token={token}, then http://localhost:5173/tournaments/{tournamentId}?token={token}. Use the Chrome DevTools device toolbar in Responsive mode at width 360, then 390. Launch the dev server plainly and confirm with `ps eww -p $(lsof -ti :5173) | tr ' ' '\\n' | grep VITE_` that there is no VITE_TEAM_NAME override."
     expected: "Top row: the team name shows in full, wrapping onto a second line if needed, with no ellipsis, and only the logo beside it. Player row: photo (if set), then the bold name with a muted #N beneath, then the nav control on the right ('Tournaments' on the token view, '← My Card' on both tournament pages). In the console, document.querySelectorAll('h1').length === 1 on every page: the player name on the token view, 'Tournaments' on the list, the tournament name on the detail page. document.documentElement.scrollWidth <= window.innerWidth, so there is no horizontal scroll."
     why_human: "jsdom has no layout engine. Wrapping, clipping and horizontal overflow can only be seen in a real browser (SC-3, the backstop truth)."

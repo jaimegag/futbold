@@ -3,30 +3,49 @@ phase: 110
 review: 110-REVIEW.md
 titles: json
 findings:
-  - id: WR-01
+  - id: IN-01
+    severity: info
+    disposition: open
+    title: "Test commentary still justifies assertions by a \"phone branch\" / \"desktop formula\" that no longer exists"
+  - id: IN-02
+    severity: info
+    disposition: open
+    title: "DOT_ALPHA comment claims pitch labels are \"well under 18px\", which is false for single-column and player-page cards"
+  - id: IN-03
+    severity: info
+    disposition: open
+    title: "WR-01 fix left-aligns the lone Select on the All Time tab from `md` up (was centred); not browser-checked"
+  - id: R1-WR-01
     severity: warning
     disposition: fixed
     title: "At `md` and wider the dropdown menu is still narrower than its own content (preserved from Phase 109 by `md:w-auto`)"
-  - id: IN-01
+  - id: R1-IN-01
     severity: info
     disposition: fixed
     title: "`useIsPhoneViewport` still subscribes to `matchMedia` when `sizing=\"fluid\"` makes its result irrelevant"
-  - id: IN-02
+  - id: R1-IN-02
     severity: info
     disposition: fixed
     title: "F1 pins class strings, not the property that failed"
-open: 0
-total: 3
-recorded: 2026-09-27T20:22:48.801Z
+open: 3
+total: 6
+recorded: 2026-09-28T03:05:00.000Z
 ---
 
 # Phase 110: Code Review Disposition
 
+The current `110-REVIEW.md` (re-review after 110-03, commit `243dd0d4`) reuses the ids IN-01 and IN-02 for
+different findings. The first review's rows (committed at `da23df4f`) are kept below under an `R1-` prefix so
+their recorded decisions are not dropped by the id collision.
+
 | Finding | Severity | Disposition | Source |
 |---------|----------|-------------|--------|
-| WR-01 | warning | fixed | 9f2774e9: md:w-auto dropped from the filter row; live-confirmed at desktop (was: Season menu 101px, Clear 47px past edge) |
-| IN-01 | info | fixed | dissolved by 110-03 (G-110-4 / VIEW-18), where the viewport hook was removed with the viewport gate, so no idle listener remains, e192ed97 |
-| IN-02 | info | fixed | 9f2774e9: F1 now pins the absence of md:w-auto, the class behind WR-01; red-checked |
+| IN-01 | info | open | re-review 243dd0d4: stale test comments (PlayerPitchView.test.tsx C10, PositionBreakdownTable.test.tsx phone-branch notes); assertions still valid |
+| IN-02 | info | open | re-review 243dd0d4: DOT_ALPHA comment premise false; contrast conclusion still holds |
+| IN-03 | info | open | re-review 243dd0d4: All Time tab Select left-aligned from md up; to confirm at UAT or fix with md:justify-center |
+| R1-WR-01 | warning | fixed | 9f2774e9: md:w-auto dropped from the filter row; live-confirmed at desktop (was: Season menu 101px, Clear 47px past edge) |
+| R1-IN-01 | info | fixed | dissolved by 110-03 (G-110-4 / VIEW-18), where the viewport hook was removed with the viewport gate, so no idle listener remains, e192ed97 |
+| R1-IN-02 | info | fixed | 9f2774e9: F1 now pins the absence of md:w-auto, the class behind WR-01; red-checked |
 
 Dispositions: `open` (recorded, not yet triaged), `fixed`, `skipped`, `deferred`.
 Set `deferred` by hand and put the reason in the Source cell; both are preserved. A `|` in the reason is kept as prose and escaped on the next run.

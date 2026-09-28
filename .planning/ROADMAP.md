@@ -163,7 +163,7 @@ at wide viewports — closing the two known layout rough edges on the player pag
 
 **Depends on**: Nothing (first phase of v5.6)
 
-**Requirements**: VIEW-16, VIEW-17
+**Requirements**: VIEW-16, VIEW-17, VIEW-18
 
 **Success Criteria** (what must be TRUE):
   1. At a real browser viewport of 360px (the narrowest common phone width) on `/players/{id}`, in all three
@@ -176,8 +176,10 @@ at wide viewports — closing the two known layout rough edges on the player pag
      bubbles and their labels are sized relative to the pitch's own width, keeping the same visual
      proportions the pitch already has below 640px (instead of the fixed px sizing tuned for
      `/stats`' 168–330px grid cards).
-  4. `/stats`'s own pitch view renders identically to before this phase at every width — its default
-     (non-opt-in) sizing path is untouched, confirmed by a real-browser comparison.
+  4. On `/stats` with Pitch selected, at 640px and wider in a real browser, each pitch card keeps
+     the same proportions it has below 640px (VIEW-18). Amended at UAT, 2026-09-27: this criterion
+     previously required `/stats` to stay unchanged; the operator reversed that after comparing
+     the two sizings side by side.
   5. `cd frontend && npm run lint && npm run test && npm run build` all pass (CLAUDE.md frontend
      test gate).
 

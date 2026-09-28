@@ -8,7 +8,8 @@
 ### Player View
 
 - [x] **VIEW-16**: On `/players/{id}` (manager, viewer and token layouts), a user at a viewport narrower than 360px can open the Tournament filter dropdown and see the whole menu, not cropped on the right. At narrow widths the filter moves onto its own row, the way `/matches` already does. Verified in a real browser at 360px, not jsdom
-- [x] **VIEW-17**: On `/players/{id}` with Pitch selected, at viewports 640px and wider, the position bubbles and their labels are sized relative to the pitch's own width, keeping the proportions they already have below 640px. The `/stats` pitch sizing is unchanged at every width
+- [x] **VIEW-17**: On `/players/{id}` with Pitch selected, at viewports 640px and wider, the position bubbles and their labels are sized relative to the pitch's own width, keeping the proportions they already have below 640px. (The `/stats` pitch is VIEW-18.)
+- [ ] **VIEW-18**: On `/stats` with Pitch selected, at viewports 640px and wider, each pitch card's position bubbles, labels and values are sized relative to that card's own width, keeping the proportions they have below 640px, with no switch to the fixed-px sizing at 640px. Added at Phase 110 UAT (2026-09-27): the fixed-px desktop labels read smaller and lighter than the phone ones
 
 ### Sharing
 
@@ -23,7 +24,6 @@
 | Feature | Reason |
 |---------|--------|
 | Dropdown changes on `/cards`, `/stats`, `/matches` | Operator verified none of them crop; `/matches` already wraps the filter and is the model for VIEW-16 |
-| `/stats` pitch sizing at 640px and wider | Operator is happy with it; the `/stats` grid cards are 168–330px wide, which the fixed-px desktop sizing was tuned for |
 | Toast library (e.g. shadcn sonner) for copy feedback | Operator chose inline confirmation; a new dependency for one message is not warranted |
 
 ## Traceability
@@ -32,6 +32,7 @@
 |-------------|-------|--------|
 | VIEW-16 | Phase 110 | Complete |
 | VIEW-17 | Phase 110 | Complete |
+| VIEW-18 | Phase 110 | Pending |
 | SHARE-03 | Phase 111 | Pending |
 
 **Coverage:**

@@ -13,7 +13,7 @@ findings:
     title: "DOT_ALPHA comment claims pitch labels are \"well under 18px\", which is false for single-column and player-page cards"
   - id: IN-03
     severity: info
-    disposition: open
+    disposition: skipped
     title: "WR-01 fix left-aligns the lone Select on the All Time tab from `md` up (was centred); not browser-checked"
   - id: R1-WR-01
     severity: warning
@@ -27,7 +27,7 @@ findings:
     severity: info
     disposition: fixed
     title: "F1 pins class strings, not the property that failed"
-open: 3
+open: 2
 total: 6
 recorded: 2026-09-28T03:05:00.000Z
 ---
@@ -42,7 +42,7 @@ their recorded decisions are not dropped by the id collision.
 |---------|----------|-------------|--------|
 | IN-01 | info | open | re-review 243dd0d4: stale test comments (PlayerPitchView.test.tsx C10, PositionBreakdownTable.test.tsx phone-branch notes); assertions still valid |
 | IN-02 | info | open | re-review 243dd0d4: DOT_ALPHA comment premise false; contrast conclusion still holds |
-| IN-03 | info | open | re-review 243dd0d4: All Time tab Select left-aligned from md up; to confirm at UAT or fix with md:justify-center |
+| IN-03 | info | skipped | accepted at UAT test 3 (110-UAT.md): user browser-checked the All Time tab at md+ and kept the Select left-aligned to the card; no md:justify-center |
 | R1-WR-01 | warning | fixed | 9f2774e9: md:w-auto dropped from the filter row; live-confirmed at desktop (was: Season menu 101px, Clear 47px past edge) |
 | R1-IN-01 | info | fixed | dissolved by 110-03 (G-110-4 / VIEW-18), where the viewport hook was removed with the viewport gate, so no idle listener remains, e192ed97 |
 | R1-IN-02 | info | fixed | 9f2774e9: F1 now pins the absence of md:w-auto, the class behind WR-01; red-checked |

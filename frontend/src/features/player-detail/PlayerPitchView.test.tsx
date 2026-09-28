@@ -161,7 +161,8 @@ describe('PlayerPitchView (Phase 109)', () => {
   it('C10: VIEW-17 — at a desktop viewport the player-page pitch still takes the whole phone sizing branch: cqw dot, label and value, and the phone print threshold (110 D-06, D-07)', () => {
     // matchMedia stays absent (the file's afterEach already deletes it), so useIsPhoneViewport
     // reports not-phone — the desktop default. If the pitch still renders the phone branch here,
-    // it is because PlayerPitchView passed sizing fluid, not because of viewport detection.
+    // it is because PositionPitchCard has one card-relative sizing at every viewport (110
+    // G-110-4), not because of viewport detection.
     render(
       <PlayerPitchView
         state={makeReady([

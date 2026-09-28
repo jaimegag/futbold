@@ -3,9 +3,9 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import { PositionBreakdownTable, phonePitchSizing, PHONE_PITCH_SIZING } from './PositionBreakdownTable';
 import type { PlayerPositionBreakdown } from '@/types/stats';
 
-// jsdom does not implement matchMedia — stub it per test to report phone-matching or not,
-// and always restore afterward so unrelated tests keep the default (matchMedia absent, which
-// the component treats as "not phone").
+// jsdom does not implement matchMedia — stub it per test to state a viewport and prove the
+// component's cqw sizing makes no difference either way (VIEW-18, 110 G-110-4). The component
+// itself no longer reads matchMedia; these stubs only let a test assert that fact.
 function mockMatchMedia(matches: boolean) {
   const mql = {
     matches,
@@ -236,7 +236,7 @@ describe('PositionBreakdownTable', () => {
       delete window.matchMedia;
     });
 
-    it('renders the phone-branch dot width in cqw units and the desktop branch in px', () => {
+    it('renders the /stats pitch dot width in cqw units whether or not the 640px phone query matches, with no desktop px branch (VIEW-18, 110 G-110-4)', () => {
       mockMatchMedia(true);
       const phoneData: PlayerPositionBreakdown[] = [makeBreakdown(1, 'PhonePlayer', { ST: 90 })];
       const { unmount } = render(<PositionBreakdownTable data={phoneData} />);
@@ -244,16 +244,17 @@ describe('PositionBreakdownTable', () => {
       const phoneDot = screen.getByText('ST').closest('div');
       expect(phoneDot?.style.width).toContain('cqw');
       expect(phoneDot?.style.width).not.toContain('px');
+      const phoneWidth = phoneDot?.style.width;
       unmount();
 
-      // @ts-expect-error jsdom does not implement matchMedia by default
-      delete window.matchMedia;
+      mockMatchMedia(false);
       const desktopData: PlayerPositionBreakdown[] = [makeBreakdown(2, 'DesktopPlayer', { ST: 90 })];
       render(<PositionBreakdownTable data={desktopData} />);
       fireEvent.click(screen.getByText('Pitch'));
       const desktopDot = screen.getByText('ST').closest('div');
-      expect(desktopDot?.style.width).toContain('px');
-      expect(desktopDot?.style.width).not.toContain('cqw');
+      expect(desktopDot?.style.width).toContain('cqw');
+      expect(desktopDot?.style.width).not.toContain('px');
+      expect(desktopDot?.style.width).toBe(phoneWidth);
     });
 
     it('keeps every dot labelled on the phone branch, using cqw-based label sizing, including the smallest reachable percentage', () => {
@@ -287,23 +288,26 @@ describe('PositionBreakdownTable', () => {
       expect(screen.queryByText('10%')).toBeNull();
     });
 
-    it('B-SC4: /stats with no sizing prop keeps the desktop px formula and print threshold at 640px and wider (110 D-06, SC-4)', () => {
-      // matchMedia stays absent — the desktop default. PositionBreakdownTable's PitchView passes
-      // no sizing prop to PositionPitchCard, so this pins that the /stats default path is
-      // byte-unchanged by the new sizing prop (SC-4).
+    it('B-VIEW18: /stats at a desktop viewport takes the card-relative cqw sizing — cqw dot, label and value, and the cqw print threshold (VIEW-18, 110 G-110-4, D-07)', () => {
+      // matchMedia stays absent (the describe's own afterEach deletes it) — the desktop default.
       const data: PlayerPositionBreakdown[] = [
         makeBreakdown(1, 'DefaultPlayer', { CM: 50, ST: 25, GK: 25 }),
       ];
       render(<PositionBreakdownTable data={data} />);
       fireEvent.click(screen.getByText('Pitch'));
 
-      const cmDot = screen.getByText('CM').closest('div');
-      expect(cmDot?.style.width).toBe('47px');
-      expect(screen.getByText('CM').style.fontSize).toBe('8.5px');
-      expect(screen.getByText('50%').style.fontSize).toBe('7.5px');
-      // ST and GK sit at share 25/50 = 0.5: desktop size = 21 + 0.5*26 = 34px, which meets the
-      // desktop threshold (size >= 34), so both print their value.
-      expect(screen.getAllByText('25%')).toHaveLength(2);
+      const cmDot = screen.getByTitle('CM: 50 min (50%)');
+      const expectedDotWidth = `${phonePitchSizing(1).dotCqw}cqw`;
+      expect(cmDot.style.width).toBe(expectedDotWidth);
+      expect(cmDot.style.height).toBe(cmDot.style.width);
+      expect(cmDot.parentElement?.className).toContain('[container-type:inline-size]');
+
+      expect(screen.getByText('CM').style.fontSize).toContain('cqw');
+      expect(screen.getByText('50%').style.fontSize).toContain('cqw');
+      // The pre-plan desktop formula printed ST and GK at exactly 34px (share 0.5 meets its own
+      // >= 34 threshold); the cqw threshold does not print them (22cqw is under 22.1), so this
+      // absence proves the cqw print threshold now drives /stats.
+      expect(screen.queryAllByText('25%')).toHaveLength(0);
     });
   });
 

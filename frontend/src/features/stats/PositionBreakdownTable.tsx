@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import type { PlayerPositionBreakdown } from '@/types/stats';
 import type { Position } from '@/types/player';
 import { POSITIONS } from '@/types/player';
@@ -75,14 +75,14 @@ function dotFill(position: string, alpha: number): string {
 // red, where alpha was the only colour channel and genuinely carried the data. G-90-3b made the
 // fill group-coloured, which left the ramp doing a second job on top of `size` and pushed the
 // label below AA. Measured contrast of the near-black label against the composited fill, at the
-// 7-8.5px label size (so AA small text, 4.5:1, is the bar):
+// pitch's small label sizes (well under 18px, so AA small text, 4.5:1, is still the bar):
 //
 //   alpha 1.0 (max %):  def 3.90 FAIL | fwd 4.17 FAIL | mid 6.12 | gk 6.86
 //   alpha 0.55 (this):  def 8.44      | fwd 7.85      | mid 10.35 | gk 11.14
 //
 // The failing bubbles were the LARGEST — a player's primary position, the label that matters most.
-// Nothing is lost: `size` still encodes the percentage, the % is printed inside dots >= 34px, and
-// the tooltip carries exact minutes and percentage.
+// Nothing is lost: `size` still encodes the percentage, the % is printed inside dots at or above
+// the sizing's print threshold, and the tooltip carries exact minutes and percentage.
 const DOT_ALPHA = 0.55;
 
 interface PositionBreakdownTableProps {
@@ -112,13 +112,12 @@ interface PitchViewProps {
   valueMode: ValueMode;
 }
 
-// STAT-17 (D-98-06/D-98-08): the phone/desktop split is gated on the VIEWPORT, never the pitch
-// card's own container width. PitchView's grid is fluid (`repeat(auto-fill, minmax(168px,1fr))`),
-// so a wide desktop window with many players can still produce an individual pitch card in the
-// same 168-330px range a phone produces — a container-width gate would misfire there and violate
-// the desktop-byte-unchanged requirement. Below this viewport width the phone formula always
-// applies; at and above it, the byte-unchanged desktop formula always applies.
-const PHONE_MEDIA_QUERY = '(max-width: 639.98px)';
+// VIEW-18 (110 G-110-4, operator decision at Phase 110 UAT, 2026-09-27): the pitch has one
+// card-relative cqw sizing at every viewport, which supersedes D-98-08's desktop
+// byte-unchanged rule for the pitch and 110 D-06's /stats clause. cqw resolves against each
+// pitch box's own container, so a card's proportions never depend on the viewport, and the
+// narrowest card at any viewport is the grid's 168px track minimum the 142px floor below was
+// derived for. The word "phone" in the names below is historical.
 
 // STAT-17 gap closure (98-03, WR-03): the phone dot/label/value sizing as one exported constant
 // set and one exported pure function, so a test can pin the arithmetic directly instead of
@@ -159,51 +158,19 @@ export function phonePitchSizing(share: number): {
 }
 /* eslint-enable react-refresh/only-export-components */
 
-// Reactive by design (D-98-06): a phone rotating between portrait and landscape mid-session is a
-// realistic case for a diagram being viewed on a phone, unlike PlayerTradingCard.tsx:72-81's
-// device-fixed canShareFiles probe this shape is modeled on. Defaults to false so the desktop
-// formula renders before any measurement, and so a server or test environment without
-// `matchMedia` degrades to desktop instead of crashing.
-function useIsPhoneViewport(): boolean {
-  const [isPhone, setIsPhone] = useState(false);
-
-  useEffect(() => {
-    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return;
-    const mql = window.matchMedia(PHONE_MEDIA_QUERY);
-    setIsPhone(mql.matches);
-    const handleChange = (event: MediaQueryListEvent) => setIsPhone(event.matches);
-    mql.addEventListener('change', handleChange);
-    return () => mql.removeEventListener('change', handleChange);
-  }, []);
-
-  return isPhone;
-}
-
 interface PositionPitchCardProps {
   player: PlayerPositionBreakdown;
   valueMode: ValueMode;
   /** Defaults to true (this file's own PitchView). 109 D-07 sets it false on the player page. */
   showName?: boolean;
-  /**
-   * Defaults to 'viewport', which this file's own PitchView uses: its 168-330px grid cards keep
-   * the STAT-17 viewport gate, so the desktop px formula applies at 640px and wider.
-   * 110 D-06: PlayerPitchView sets 'fluid', so its single pitch, capped at 357px, always takes
-   * the phone cqw branch regardless of viewport width.
-   */
-  sizing?: 'viewport' | 'fluid';
 }
 
 // 109 D-09: extracted verbatim from PitchView's per-player card body (below) so the player
-// page reuses this exact /stats rendering — coordinates, group colours, DOT_ALPHA, desktop
-// sizing and the viewport-gated phone sizing — instead of re-implementing it. showName=false
-// (109 D-07) drops only the player-name line; the summary line and pitch box are unchanged.
-// 110 D-06: or, when a caller passes sizing fluid, the phone sizing at every viewport.
-export function PositionPitchCard({ player, valueMode, showName = true, sizing = 'viewport' }: PositionPitchCardProps) {
-  const isPhone = useIsPhoneViewport();
-  // 110 D-06/D-07: the whole phone branch (dot, label, value and print threshold) switches
-  // together. With the default 'viewport' sizing, phoneSizing reduces to exactly isPhone, so
-  // /stats' PitchView (which never passes sizing) is unchanged (SC-4).
-  const phoneSizing = sizing === 'fluid' || isPhone;
+// page reuses this exact /stats rendering — coordinates, group colours, DOT_ALPHA, and its
+// card-relative cqw sizing, one sizing at every viewport since 110 G-110-4 / VIEW-18 — instead
+// of re-implementing it. showName=false (109 D-07) drops only the player-name line; the summary
+// line and pitch box are unchanged.
+export function PositionPitchCard({ player, valueMode, showName = true }: PositionPitchCardProps) {
   const totalMins = player.positionMinutes.reduce((s, pm) => s + pm.minutes, 0);
   const entries = player.positionMinutes
     .map(pm => ({
@@ -240,18 +207,14 @@ export function PositionPitchCard({ player, valueMode, showName = true, sizing =
           // undefined coordinate pair (T-90-06).
           if (!isPitchPosition(entry.position)) return null;
           const [left, top] = PITCH[entry.position];
-          // Desktop (D-98-08: byte-unchanged) — kept as separate NUMERIC variables so the
-          // phone branch below never compares a unit-suffixed string against a number.
-          const size = 21 + (entry.pct / denom) * 26;
-          const fontSize = size < 30 ? 7 : 8.5;
-          // Phone (D-98-06/D-98-07/D-98-09) — derived from the single exported sizing
-          // function (98-03), never shared with the desktop `size`/`fontSize` above.
+          // The one sizing (VIEW-18) — D-98-07/D-98-09 still hold: the label is a fixed
+          // fraction of the dot, and the print threshold is in the formula's own units.
           const phone = phonePitchSizing(entry.pct / denom);
 
-          const dotDimension = phoneSizing ? `${phone.dotCqw}cqw` : `${size}px`;
-          const labelFontSize = phoneSizing ? `${phone.labelCqw}cqw` : `${fontSize}px`;
-          const valueFontSize = phoneSizing ? `${phone.valueCqw}cqw` : `${fontSize - 1}px`;
-          const showValue = phoneSizing ? phone.showValue : size >= 34;
+          const dotDimension = `${phone.dotCqw}cqw`;
+          const labelFontSize = `${phone.labelCqw}cqw`;
+          const valueFontSize = `${phone.valueCqw}cqw`;
+          const showValue = phone.showValue;
           const title = `${entry.position}: ${entry.minutes} min (${entry.pct.toFixed(0)}%)`;
           return (
             <div

@@ -1,6 +1,6 @@
 import * as React from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { Copy, Download } from 'lucide-react';
+import { Check, Copy, Download } from 'lucide-react';
 import { QRCodeSVG } from 'qrcode.react';
 import {
   Dialog,
@@ -20,6 +20,8 @@ import type { Player } from '@/types/player';
 const QR_SIZE = 180;
 // Guard so a QR <svg> that never fires load/error can't leave the button spinning forever.
 const QR_RASTERIZE_TIMEOUT_MS = 10_000;
+// SHARE-03, D-01: how long the Copy button shows "Copied" before reverting.
+const COPY_FEEDBACK_TIMEOUT_MS = 2000;
 
 interface GetLinkDialogProps {
   player: Player | null;
@@ -37,6 +39,16 @@ export function GetLinkDialog({ player, open, onOpenChange }: GetLinkDialogProps
   const qrRef = React.useRef<SVGSVGElement>(null);
   const [qrDownloading, setQrDownloading] = React.useState(false);
   const [qrError, setQrError] = React.useState<string | null>(null);
+  // SHARE-03: local inline feedback for Copy, no toast (D-01, D-08).
+  const [copied, setCopied] = React.useState(false);
+  const copyTimerRef = React.useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  // D-09: a pending revert timer must not survive an unmount.
+  React.useEffect(() => {
+    return () => {
+      if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
+    };
+  }, []);
 
   const existingTokenQuery = useQuery({
     queryKey: queryKeys.players.token(player?.id as number),
@@ -77,8 +89,17 @@ export function GetLinkDialog({ player, open, onOpenChange }: GetLinkDialogProps
     ? `${window.location.origin}/players/${player.id}?token=${generatedToken}`
     : null;
 
-  const handleCopy = () => {
-    if (shareUrl) navigator.clipboard.writeText(shareUrl);
+  const handleCopy = async () => {
+    if (!shareUrl) return;
+    if (copyTimerRef.current) clearTimeout(copyTimerRef.current); // D-08
+    try {
+      await navigator.clipboard.writeText(shareUrl);
+      setCopied(true);
+      copyTimerRef.current = setTimeout(() => setCopied(false), COPY_FEEDBACK_TIMEOUT_MS);
+    } catch (err) {
+      console.error('Copy failed:', err);
+      setCopied(false);
+    }
   };
 
   // D-02/D-03/D-06: serialize the rendered QR <svg> to a PNG and trigger a browser
@@ -208,15 +229,27 @@ export function GetLinkDialog({ player, open, onOpenChange }: GetLinkDialogProps
           ) : (
             // Token exists — show URL + copy + regenerate
             <div className="space-y-3">
+              {/* SHARE-03 D-01, D-02, D-08, UC-4: the Copy button is always labelled —
+                  it swaps its icon and word for COPY_FEEDBACK_TIMEOUT_MS after a
+                  successful write, and a repeat click restarts that window. The input
+                  shrinks (min-w-0) so the 96px button never pushes the row wider than
+                  the dialog. */}
               <div className="flex gap-2">
                 <input
                   readOnly
                   value={shareUrl ?? ''}
-                  className="flex-1 rounded-md border bg-muted px-3 py-1.5 text-sm font-mono text-muted-foreground select-all"
+                  className="flex-1 min-w-0 rounded-md border bg-muted px-3 py-1.5 text-sm font-mono text-muted-foreground select-all"
                 />
-                <Button variant="outline" size="sm" onClick={handleCopy} title="Copy link">
-                  <Copy className="h-4 w-4" />
-                  <span className="sr-only">Copy</span>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="min-w-24 shrink-0"
+                  aria-live="polite"
+                  onClick={handleCopy}
+                  title="Copy link"
+                >
+                  {copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
+                  {copied ? 'Copied' : 'Copy'}
                 </Button>
               </div>
 

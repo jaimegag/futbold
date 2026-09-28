@@ -1,5 +1,5 @@
 import * as React from 'react';
-import { render, screen, waitFor, fireEvent } from '@testing-library/react';
+import { render, screen, waitFor, fireEvent, act } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { GetLinkDialog } from './GetLinkDialog';
 
@@ -234,5 +234,127 @@ describe('SHARE-02: shareable QR code', () => {
     await waitFor(() =>
       expect(screen.queryByText(/couldn't download/i)).toBeNull(),
     );
+  });
+});
+
+describe('SHARE-03: copy link feedback', () => {
+  const SHARE_URL = `${window.location.origin}/players/1?token=abc123`;
+  let writeText: ReturnType<typeof vi.fn>;
+
+  beforeEach(() => {
+    writeText = vi.fn().mockResolvedValue(undefined);
+    Object.defineProperty(window.navigator, 'clipboard', {
+      value: { writeText },
+      configurable: true,
+    });
+    mockPlayerViewApi.getExistingToken.mockResolvedValue({ token: 'abc123' });
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+    Reflect.deleteProperty(window.navigator, 'clipboard');
+  });
+
+  // Fake-timer rule for every test in this describe: find the Copy button with
+  // findByRole under real timers first, then switch to fake timers. From then on
+  // use flush() and synchronous getBy/queryBy only, never findBy or waitFor —
+  // Testing Library's async helpers hang under vi.useFakeTimers() in this repo's
+  // vitest/RTL versions (see the plan's interfaces block).
+  async function flush(ms: number) {
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(ms);
+    });
+  }
+
+  it('C0: SHARE-03 empty edge — no Copy button and no clipboard write without a token', async () => {
+    mockPlayerViewApi.getExistingToken.mockResolvedValue(null);
+
+    renderDialog();
+
+    await screen.findByRole('button', { name: /generate link/i });
+    expect(screen.queryByRole('button', { name: /^cop(y|ied)$/i })).toBeNull();
+    expect(writeText).not.toHaveBeenCalled();
+  });
+
+  it('C1: SHARE-03 — Copy shows a Check and Copied for 2000ms once the write resolves, then reverts (D-01, D-02, UC-1, UC-3, UC-4)', async () => {
+    renderDialog();
+
+    // Idle
+    const copyButton = await screen.findByRole('button', { name: /^copy$/i });
+    expect(copyButton.querySelector('svg.lucide-copy')).toBeTruthy();
+    expect(copyButton.children.length).toBe(1);
+    expect(copyButton.classList.contains('h-8')).toBe(true);
+    expect(copyButton.classList.contains('bg-background')).toBe(true);
+    expect(copyButton.classList.contains('min-w-24')).toBe(true);
+    expect(copyButton.classList.contains('shrink-0')).toBe(true);
+    expect(copyButton.getAttribute('aria-live')).toBe('polite');
+
+    const textbox = screen.getByRole('textbox') as HTMLInputElement;
+    expect(textbox.classList.contains('flex-1')).toBe(true);
+    expect(textbox.classList.contains('min-w-0')).toBe(true);
+    expect(textbox.parentElement).toBe(copyButton.parentElement);
+
+    // Pending (UC-3): writeText resolves only when we call resolveWrite below.
+    let resolveWrite: (() => void) | null = null;
+    writeText.mockImplementation(
+      () =>
+        new Promise<void>((resolve) => {
+          resolveWrite = resolve;
+        }),
+    );
+    vi.useFakeTimers();
+    fireEvent.click(copyButton);
+    await flush(0);
+
+    const pendingButton = screen.getByRole('button', { name: /^copy$/i });
+    expect((pendingButton as HTMLButtonElement).disabled).toBe(false);
+    expect(pendingButton.getAttribute('aria-busy')).toBeNull();
+    expect(writeText).toHaveBeenCalledTimes(1);
+    expect(writeText).toHaveBeenCalledWith(SHARE_URL);
+    expect(SHARE_URL).toBe(textbox.value);
+
+    // Resolve
+    await act(async () => {
+      resolveWrite?.();
+      await Promise.resolve();
+    });
+
+    const copiedButton = screen.getByRole('button', { name: /^copied$/i });
+    expect(copiedButton.querySelector('svg.lucide-check')).toBeTruthy();
+    expect(copiedButton.querySelector('svg.lucide-copy')).toBeNull();
+    expect(copiedButton.children.length).toBe(1);
+    expect(copiedButton.classList.contains('h-8')).toBe(true);
+    expect(copiedButton.classList.contains('bg-background')).toBe(true);
+
+    // Timer
+    await flush(1999);
+    expect(screen.getByRole('button', { name: /^copied$/i })).toBeTruthy();
+    await flush(1);
+    const revertedButton = screen.getByRole('button', { name: /^copy$/i });
+    expect(revertedButton.querySelector('svg.lucide-copy')).toBeTruthy();
+  });
+
+  it('C2: D-08 — a second click while Copied shows restarts the 2000ms window', async () => {
+    renderDialog();
+    const copyButton = await screen.findByRole('button', { name: /^copy$/i });
+    vi.useFakeTimers();
+
+    fireEvent.click(copyButton);
+    await flush(0);
+    expect(screen.getByRole('button', { name: /^copied$/i })).toBeTruthy();
+
+    await flush(1000);
+    fireEvent.click(screen.getByRole('button', { name: /^copied$/i }));
+    await flush(0);
+
+    // 1000ms (before second click) + 1500ms = 2500ms after the first click,
+    // but only 1500ms after the second — still under the 2000ms window.
+    await flush(1500);
+    expect(screen.getByRole('button', { name: /^copied$/i })).toBeTruthy();
+
+    await flush(500);
+    expect(screen.getByRole('button', { name: /^copy$/i })).toBeTruthy();
+
+    expect(writeText).toHaveBeenCalledTimes(2);
   });
 });

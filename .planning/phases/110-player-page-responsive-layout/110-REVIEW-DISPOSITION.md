@@ -5,11 +5,11 @@ titles: json
 findings:
   - id: IN-01
     severity: info
-    disposition: open
+    disposition: fixed
     title: "Test commentary still justifies assertions by a \"phone branch\" / \"desktop formula\" that no longer exists"
   - id: IN-02
     severity: info
-    disposition: open
+    disposition: fixed
     title: "DOT_ALPHA comment claims pitch labels are \"well under 18px\", which is false for single-column and player-page cards"
   - id: IN-03
     severity: info
@@ -27,7 +27,7 @@ findings:
     severity: info
     disposition: fixed
     title: "F1 pins class strings, not the property that failed"
-open: 2
+open: 0
 total: 6
 recorded: 2026-09-28T03:05:00.000Z
 ---
@@ -40,8 +40,8 @@ their recorded decisions are not dropped by the id collision.
 
 | Finding | Severity | Disposition | Source |
 |---------|----------|-------------|--------|
-| IN-01 | info | open | re-review 243dd0d4: stale test comments (PlayerPitchView.test.tsx C10, PositionBreakdownTable.test.tsx phone-branch notes); assertions still valid |
-| IN-02 | info | open | re-review 243dd0d4: DOT_ALPHA comment premise false; contrast conclusion still holds |
+| IN-01 | info | fixed | 89803292: C10 and threshold comments reworded to the VIEW-18 single cqw sizing; inert matchMedia mocks kept with a note that they guard a reintroduced viewport gate; assertions unchanged |
+| IN-02 | info | fixed | 89803292: DOT_ALPHA comment now states the real label range (7px to ~27px) held to the stricter 4.5:1 bar |
 | IN-03 | info | skipped | accepted at UAT test 3 (110-UAT.md): user browser-checked the All Time tab at md+ and kept the Select left-aligned to the card; no md:justify-center |
 | R1-WR-01 | warning | fixed | 9f2774e9: md:w-auto dropped from the filter row; live-confirmed at desktop (was: Season menu 101px, Clear 47px past edge) |
 | R1-IN-01 | info | fixed | dissolved by 110-03 (G-110-4 / VIEW-18), where the viewport hook was removed with the viewport gate, so no idle listener remains, e192ed97 |

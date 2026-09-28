@@ -13,7 +13,7 @@
 
 ### Sharing
 
-- [ ] **SHARE-03**: In the Player link / QR dialog, clicking Copy gives visible confirmation: the icon becomes a checkmark with a "Copied" label for about 2 seconds, then returns to normal. If the clipboard write fails, the user sees an error message instead of nothing. No toast library is added
+- [x] **SHARE-03**: In the Player link / QR dialog, clicking Copy gives visible confirmation: the icon becomes a checkmark with a "Copied" label for about 2 seconds, then returns to normal. If the clipboard write fails, the user sees an error message instead of nothing. No toast library is added
 
 ## Future Requirements
 
@@ -33,7 +33,7 @@
 | VIEW-16 | Phase 110 | Complete |
 | VIEW-17 | Phase 110 | Complete |
 | VIEW-18 | Phase 110 | Complete |
-| SHARE-03 | Phase 111 | Pending |
+| SHARE-03 | Phase 111 | Complete |
 
 **Coverage:**
 - v5.6 requirements: 3 total

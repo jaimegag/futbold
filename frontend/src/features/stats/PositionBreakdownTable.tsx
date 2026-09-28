@@ -75,7 +75,8 @@ function dotFill(position: string, alpha: number): string {
 // red, where alpha was the only colour channel and genuinely carried the data. G-90-3b made the
 // fill group-coloured, which left the ramp doing a second job on top of `size` and pushed the
 // label below AA. Measured contrast of the near-black label against the composited fill, at the
-// pitch's small label sizes (well under 18px, so AA small text, 4.5:1, is still the bar):
+// pitch's label sizes (7px at the narrowest card, up to ~27px at a 331px pitch box — held to the
+// stricter AA small-text bar, 4.5:1, throughout):
 //
 //   alpha 1.0 (max %):  def 3.90 FAIL | fwd 4.17 FAIL | mid 6.12 | gk 6.86
 //   alpha 0.55 (this):  def 8.44      | fwd 7.85      | mid 10.35 | gk 11.14

@@ -259,8 +259,9 @@ describe('PositionBreakdownTable', () => {
 
     it('keeps every dot labelled on the phone branch, using cqw-based label sizing, including the smallest reachable percentage', () => {
       // Every dot already keeps its position-code span pre-phase (D-98-07 preserves an existing
-      // behavior) — the label PRESENCE alone is not phone-specific and would pass unmodified,
-      // so this asserts the label's font-size unit too, which only the new phone branch produces.
+      // behavior) — the label PRESENCE alone would pass under any sizing, so this asserts the
+      // label's font-size unit too: cqw is the only sizing since VIEW-18. The component no longer
+      // reads matchMedia; the mock is kept as inert setup, guarding a reintroduced viewport gate.
       mockMatchMedia(true);
       const data: PlayerPositionBreakdown[] = [makeBreakdown(1, 'SubPlayer', { ST: 95, CAM: 5 })];
       render(<PositionBreakdownTable data={data} />);
@@ -272,11 +273,12 @@ describe('PositionBreakdownTable', () => {
     });
 
     it('shows the phone value label (rendered in cqw units) for a top dot and hides it for a far-below-threshold dot', () => {
-      // Today's desktop threshold (size >= 34px) happens to produce the same show/hide pattern
-      // for this data, so a presence-only assertion would pass unmodified and not prove the new
-      // phone mechanism fired. Asserting the shown label's font-size unit forces the phone branch
-      // to have actually run, while the CAM absence still proves the threshold itself is numeric
-      // rather than a unit-suffixed string comparison (which would always read false).
+      // The removed desktop px threshold (size >= 34px) produced the same show/hide pattern for
+      // this data, so a presence-only assertion could not tell the two sizings apart. Asserting
+      // the shown label's font-size unit pins the cqw sizing (the only one since VIEW-18), while
+      // the CAM absence still proves the threshold itself is numeric rather than a unit-suffixed
+      // string comparison (which would always read false). The matchMedia mock is inert setup,
+      // kept as a guard against a reintroduced viewport gate.
       mockMatchMedia(true);
       const data: PlayerPositionBreakdown[] = [makeBreakdown(1, 'ThresholdPlayer', { ST: 90, CAM: 10 })];
       render(<PositionBreakdownTable data={data} />);

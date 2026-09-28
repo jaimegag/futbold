@@ -159,10 +159,10 @@ describe('PlayerPitchView (Phase 109)', () => {
   });
 
   it('C10: VIEW-17 — at a desktop viewport the player-page pitch still takes the whole phone sizing branch: cqw dot, label and value, and the phone print threshold (110 D-06, D-07)', () => {
-    // matchMedia stays absent (the file's afterEach already deletes it), so useIsPhoneViewport
-    // reports not-phone — the desktop default. If the pitch still renders the phone branch here,
-    // it is because PositionPitchCard has one card-relative sizing at every viewport (110
-    // G-110-4), not because of viewport detection.
+    // matchMedia stays absent (the file's afterEach already deletes it) — the desktop default.
+    // PositionPitchCard no longer reads it (VIEW-18), so the cqw sizing here proves the single
+    // card-relative sizing applies at desktop (110 G-110-4); it also guards against a viewport
+    // gate being reintroduced.
     render(
       <PlayerPitchView
         state={makeReady([
@@ -184,10 +184,10 @@ describe('PlayerPitchView (Phase 109)', () => {
     expect(screen.getByText('CM').style.fontSize.endsWith('cqw')).toBe(true);
     expect(screen.getByText('50%').style.fontSize.endsWith('cqw')).toBe(true);
 
-    // Print-threshold discriminator (D-07): ST and GK sit at share 25/50 = 0.5. The desktop
-    // formula prints them at exactly 34px (21 + 0.5*26 = 34, which meets its own >= 34 threshold),
-    // but the phone threshold does not (17 + 0.5*10 = 22, below the 22.1 cutoff) — so their
-    // absence here proves the phone print threshold drove showValue, not the desktop one.
+    // Print-threshold discriminator (D-07): ST and GK sit at share 25/50 = 0.5. The removed
+    // desktop px formula printed them (21 + 0.5*26 = 34, meeting its own >= 34 threshold); the
+    // cqw threshold does not (17 + 0.5*10 = 22, below the 22.1 cutoff) — so their absence here
+    // proves the cqw print threshold drives showValue and no px threshold has come back.
     expect(screen.queryAllByText('25%')).toHaveLength(0);
   });
 

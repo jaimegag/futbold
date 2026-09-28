@@ -5,11 +5,11 @@ milestone_name: Player Page Responsive Polish
 current_phase: 110
 current_phase_name: Player Page Responsive Layout
 status: executing
-stopped_at: Phase 110 planned (2 plans, checker passed) — next /gsd-execute-phase 110
-last_updated: "2026-09-27T19:11:37.543Z"
+stopped_at: Completed 110-03-PLAN.md (VIEW-18 gap closure). Phase 110 not yet complete — /gsd-verify-work 110 must re-run UAT with the queued VIEW-18 and player-page browser checks before the ROADMAP checkbox is confirmed by hand
+last_updated: "2026-09-28T02:53:41.500Z"
 last_activity: 2026-09-27
-last_activity_desc: Phase 110 execution started
-state_head: e893cecfd9bdf3254086865de6152290ae5701ec
+last_activity_desc: Phase 110 execution resumed (wave continue)
+state_head: e192ed97222f532e779ed94c1a98d90e6320be63
 progress:
   total_phases: 2
   completed_phases: 0
@@ -31,9 +31,9 @@ See: .planning/PROJECT.md (updated 2026-09-27 at the v5.6 start)
 ## Current Position
 
 Phase: 110 (Player Page Responsive Layout) — EXECUTING
-Plan: 1 of 2
-Status: Executing Phase 110
-Last activity: 2026-09-27 — Phase 110 execution started
+Plan: 2 of 2
+Status: Ready to execute
+Last activity: 2026-09-27 — Phase 110 execution resumed (wave continue)
 
 ## Milestone History — v5.1 (closed 2026-09-19)
 
@@ -257,9 +257,9 @@ promoted from PROJECT.md, and one Phase 80 residual. Same posture as v4.1 and v4
 
 ## Session Continuity
 
-Last session: 2026-09-27T15:34:28.533Z
-Stopped at: Phase 110 planned (2 plans, checker passed) — next /gsd-execute-phase 110
-Resume file: .planning/phases/110-player-page-responsive-layout/110-CONTEXT.md
+Last session: 2026-09-28T02:53:41.472Z
+Stopped at: Completed 110-03-PLAN.md (VIEW-18 gap closure). Phase 110 not yet complete — /gsd-verify-work 110 must re-run UAT with the queued VIEW-18 and player-page browser checks before the ROADMAP checkbox is confirmed by hand
+Resume file: None
 
 ## Operator Next Steps
 
@@ -371,6 +371,7 @@ Resume file: .planning/phases/110-player-page-responsive-layout/110-CONTEXT.md
 | Phase 108 P01 | ~20min | 2 tasks | 4 files |
 | Phase 109 P01 | 55min | 3 tasks | 6 files |
 | Phase 109 P02 | ~15min | 2 tasks | 4 files |
+| Phase 110 P03 | ~20min | 2 tasks | 5 files |
 
 ## Decisions
 
@@ -503,6 +504,8 @@ Resume file: .planning/phases/110-player-page-responsive-layout/110-CONTEXT.md
 - [Phase 109]: 109-01: page-level shared filter (usePlayerStatsFilter) drives Card and Pitch through one cardStats cache key; placeholderData guarded on player.id to prevent cross-player leakage on an in-app switch (P7/M3a red-check).
 - [Phase 109]: 109-02: Stats view now reads the shared filtered state (usePlayerStatsFilter) instead of the page's unfiltered statsQuery — statsQuery keeps its job as the header/loading/error gate (D-04)
 - [Phase 109]: 109-02: A JSX ternary branch requiring the literal text {statsView} wraps the variable in a Fragment (<>{statsView}</>) rather than a bare reference, since a bare {statsView} inside a parenthesized branch parses as an object-literal shorthand, not a JSX expression container
+- [Phase 110]: Option A (fluid everywhere) then delete the now-dead viewport gate, sizing prop and desktop px formula, rather than leave them as unreachable code (VIEW-18, D-06/D-07)
+- [Phase 110]: IN-01 (idle matchMedia listener under fluid sizing) is recorded as dissolved, not just fixed — the whole viewport hook that produced it no longer exists
 
 ## Deferred Items — Acknowledged at Milestone Close
 

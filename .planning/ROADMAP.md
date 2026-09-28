@@ -183,7 +183,7 @@ at wide viewports — closing the two known layout rough edges on the player pag
   5. `cd frontend && npm run lint && npm run test && npm run build` all pass (CLAUDE.md frontend
      test gate).
 
-**Plans**: 2/3 plans executed (110-03 is the G-110-4 gap closure)
+**Plans**: 3/3 plans executed (110-03 is the G-110-4 gap closure)
 
 **UI hint**: yes (waived per 110 D-08 — planned with `--skip-ui`)
 
@@ -198,7 +198,7 @@ Plans:
 
 **Wave 3** *(gap closure, G-110-4 from UAT; runs alone under `--gaps-only`)*
 
-- [ ] 110-03-PLAN.md — /stats pitch keeps its below-640px proportions at 640px and wider (VIEW-18): PositionPitchCard gets one card-relative cqw sizing, and the viewport gate, the `sizing` prop and the desktop px formula are deleted (dissolves IN-01). The /stats tests are re-pinned red-first. UAT browser check on /stats at 639/640/1024/1440 and a player-page re-check
+- [x] 110-03-PLAN.md — /stats pitch keeps its below-640px proportions at 640px and wider (VIEW-18): PositionPitchCard gets one card-relative cqw sizing, and the viewport gate, the `sizing` prop and the desktop px formula are deleted (dissolves IN-01). The /stats tests are re-pinned red-first. UAT browser check on /stats at 639/640/1024/1440 and a player-page re-check
 
 ### Phase 111: Copy Link Feedback
 
@@ -234,7 +234,7 @@ Plans:
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 110 — Player Page Responsive Layout | 2/3 | In Progress|  |
+| 110 — Player Page Responsive Layout | 3/3 | In Progress|  |
 | 111 — Copy Link Feedback | 0/TBD | Not started | - |
 
 Phases 1–109 (v0.1–v5.5): all complete — see `.planning/milestones/` for per-milestone detail.

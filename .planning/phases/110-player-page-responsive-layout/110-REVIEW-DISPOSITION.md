@@ -9,7 +9,7 @@ findings:
     title: "At `md` and wider the dropdown menu is still narrower than its own content (preserved from Phase 109 by `md:w-auto`)"
   - id: IN-01
     severity: info
-    disposition: deferred
+    disposition: fixed
     title: "`useIsPhoneViewport` still subscribes to `matchMedia` when `sizing=\"fluid\"` makes its result irrelevant"
   - id: IN-02
     severity: info
@@ -25,7 +25,7 @@ recorded: 2026-09-27T20:22:48.801Z
 | Finding | Severity | Disposition | Source |
 |---------|----------|-------------|--------|
 | WR-01 | warning | fixed | 9f2774e9: md:w-auto dropped from the filter row; live-confirmed at desktop (was: Season menu 101px, Clear 47px past edge) |
-| IN-01 | info | deferred | Named residual (CLAUDE.md calibration rule 2): one idle matchMedia listener and one extra render, no visible effect; developer chose not to fix |
+| IN-01 | info | fixed | dissolved by 110-03 (G-110-4 / VIEW-18), where the viewport hook was removed with the viewport gate, so no idle listener remains, e192ed97 |
 | IN-02 | info | fixed | 9f2774e9: F1 now pins the absence of md:w-auto, the class behind WR-01; red-checked |
 
 Dispositions: `open` (recorded, not yet triaged), `fixed`, `skipped`, `deferred`.

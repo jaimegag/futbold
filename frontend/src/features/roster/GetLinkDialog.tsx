@@ -63,11 +63,15 @@ export function GetLinkDialog({ player, open, onOpenChange }: GetLinkDialogProps
   // Also depend on existingTokenQuery.data so we update when the query resolves.
   React.useEffect(() => {
     if (!open) {
-      // Dialog closed — reset everything
+      // Dialog closed — reset everything. Stale QR-download and copy feedback
+      // from the previous token must not survive.
       setGeneratedToken(null);
       setConfirmRegenerate(false);
       setQrError(null);
       setQrDownloading(false);
+      if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
+      setCopied(false);
+      setCopyError(null);
     } else if (existingTokenQuery.data?.token) {
       // Dialog opened and server confirms a token exists — pre-populate
       setGeneratedToken(existingTokenQuery.data.token);
@@ -79,10 +83,13 @@ export function GetLinkDialog({ player, open, onOpenChange }: GetLinkDialogProps
     onSuccess: (data) => {
       setGeneratedToken(data.token);
       setConfirmRegenerate(false);
-      // A stale QR-download error/spinner from the previous token must not survive
-      // into the freshly regenerated link's view.
+      // A stale QR-download error/spinner and copy feedback from the previous
+      // token must not survive into the freshly regenerated link's view.
       setQrError(null);
       setQrDownloading(false);
+      if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
+      setCopied(false);
+      setCopyError(null);
       queryClient.invalidateQueries({ queryKey: queryKeys.players.token(player?.id as number) });
     },
   });

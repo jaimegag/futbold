@@ -427,4 +427,87 @@ describe('SHARE-03: copy link feedback', () => {
     expect(screen.queryByRole('button', { name: /^copied$/i })).toBeNull();
     expect(consoleSpy).toHaveBeenCalled();
   });
+
+  function renderControlled() {
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    const result = render(
+      <QueryClientProvider client={client}>
+        <GetLinkDialog player={PLAYER} open onOpenChange={() => {}} />
+      </QueryClientProvider>,
+    );
+    const setOpen = (open: boolean) =>
+      result.rerender(
+        <QueryClientProvider client={client}>
+          <GetLinkDialog player={PLAYER} open={open} onOpenChange={() => {}} />
+        </QueryClientProvider>,
+      );
+    return { ...result, setOpen };
+  }
+
+  it('C5: D-09 — closing the dialog clears Copied and the copy error', async () => {
+    const { setOpen } = renderControlled();
+    const copyButton = await screen.findByRole('button', { name: /^copy$/i });
+    vi.useFakeTimers();
+
+    fireEvent.click(copyButton);
+    await flush(0);
+    expect(screen.getByRole('button', { name: /^copied$/i })).toBeTruthy();
+
+    setOpen(false);
+    await flush(0);
+    setOpen(true);
+    await flush(0);
+    expect(screen.getByRole('button', { name: /^copy$/i })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: /^copied$/i })).toBeNull();
+
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    writeText.mockRejectedValue(new Error('denied'));
+    fireEvent.click(screen.getByRole('button', { name: /^copy$/i }));
+    await flush(0);
+    expect(screen.getByRole('alert')).toBeTruthy();
+
+    setOpen(false);
+    await flush(0);
+    setOpen(true);
+    await flush(0);
+    expect(screen.getByRole('textbox')).toBeTruthy();
+    expect(screen.queryByRole('alert')).toBeNull();
+  });
+
+  it('C6: D-09 — a successful Regenerate clears Copied and the copy error once the new link shows', async () => {
+    mockPlayerViewApi.generateToken
+      .mockResolvedValueOnce({ token: 'xyz789' })
+      .mockResolvedValueOnce({ token: 'def456' });
+
+    renderDialog();
+    const copyButton = await screen.findByRole('button', { name: /^copy$/i });
+    vi.useFakeTimers();
+
+    fireEvent.click(copyButton);
+    await flush(0);
+    expect(screen.getByRole('button', { name: /^copied$/i })).toBeTruthy();
+
+    fireEvent.click(screen.getByRole('button', { name: /^regenerate$/i }));
+    mockPlayerViewApi.getExistingToken.mockResolvedValue({ token: 'xyz789' });
+    fireEvent.click(screen.getByRole('button', { name: /yes, regenerate/i }));
+    await flush(100);
+
+    expect((screen.getByRole('textbox') as HTMLInputElement).value).toContain('token=xyz789');
+    expect(screen.getByRole('button', { name: /^copy$/i })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: /^copied$/i })).toBeNull();
+
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    writeText.mockRejectedValue(new Error('denied'));
+    fireEvent.click(screen.getByRole('button', { name: /^copy$/i }));
+    await flush(0);
+    expect(screen.getByRole('alert')).toBeTruthy();
+
+    fireEvent.click(screen.getByRole('button', { name: /^regenerate$/i }));
+    mockPlayerViewApi.getExistingToken.mockResolvedValue({ token: 'def456' });
+    fireEvent.click(screen.getByRole('button', { name: /yes, regenerate/i }));
+    await flush(100);
+
+    expect((screen.getByRole('textbox') as HTMLInputElement).value).toContain('token=def456');
+    expect(screen.queryByRole('alert')).toBeNull();
+  });
 });

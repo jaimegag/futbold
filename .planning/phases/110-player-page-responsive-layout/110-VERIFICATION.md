@@ -1,7 +1,7 @@
 ---
 phase: 110-player-page-responsive-layout
 verified: 2026-09-28T03:00:58Z
-status: human_needed
+status: passed
 score: 24/26 must-haves verified
 covered_files:
   - .planning/phases/110-player-page-responsive-layout/110-01-PLAN.md
@@ -16,6 +16,7 @@ covered_files:
   - frontend/src/features/player-detail/PlayerPitchView.tsx
   - frontend/src/features/stats/PositionBreakdownTable.test.tsx
   - frontend/src/features/stats/PositionBreakdownTable.tsx
+
 covered_digest: "v2:sha256:020fe7cc03bd9c96547e1a9941c2c8649610e3355f80a58be3d687721cceab68"
 covered_files_note: "Per CLAUDE.md, REQUIREMENTS.md, ROADMAP.md and STATE.md are deliberately left out; requirement evidence is in the report body. 110-REVIEW-DISPOSITION.md is also left out because its three open info rows will be re-dispositioned after this report. Digest computed via verification.fingerprint at HEAD 352d0769."
 behavior_unverified: 0
@@ -208,6 +209,7 @@ There are no orphaned requirements: REQUIREMENTS.md maps exactly VIEW-16, VIEW-1
 UAT tests 1–3 from the previous round are done. Test 1 (SC-2) stays resolved. Test 2 (SC-3) needs a re-check because 110-03 rewrote the shared component. Test 3 (old SC-4) is superseded. Three items remain.
 
 #### 1. VIEW-18: /stats pitch proportions at 640px and wider
+
 **Test:** Follow 110-03-PLAN.md Task 2 human-check A: the q/L/C console functions, a q110 capture at 639px, and a comparison at each wider width.
 **Expected:** WHERE: http://localhost:5173/stats, manager, default filter, "Actual Positions" section, Pitch toggle, % mode, DevTools Responsive at 639, then 640, 1024 and 1440px.
 - `localStorage.getItem('q110') === q()` prints `true` at every width.
@@ -220,11 +222,13 @@ Afterwards run `localStorage.removeItem('q110')`, and confirm the working tree i
 **Why human:** jsdom cannot resolve cqw.
 
 #### 2. VIEW-17 re-check: the player-page pitch is unchanged by 110-03
+
 **Test:** Run the ratio one-liner R from 110-02-PLAN.md.
 **Expected:** WHERE: http://localhost:5173/players/{id}, manager (a player with position minutes, from http://localhost:5173/roster), Pitch tab, default filter, DevTools Responsive at 390px, then 1024px. Both lists are identical: positions, ratios to 3 decimals and 'value' marks.
 **Why human:** jsdom cannot resolve cqw.
 
 #### 3. IN-03: All Time Select alignment from md up
+
 **Test:** Look at the filter row with All Time selected.
 **Expected:** WHERE: http://localhost:5173/players/{id}, manager, Card tab, filter Select set to "All Time", DevTools Responsive at 1024px. The Select sits at the left edge of the 357px column. Accept that look and note it in the IN-03 disposition, or ask for `md:justify-center` on the row at PlayerDetailPage.tsx:196.
 **Why human:** This is a visual design choice, and it was never browser-checked.

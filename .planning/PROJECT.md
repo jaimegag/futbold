@@ -684,6 +684,9 @@ integration seams, 4/4 E2E flows, 0 blockers.
 - ✓ The Pitch view has a By Tournament / By Season / All Time filter that opens on the Card's default and works for token viewers without a login bounce — v5.5 (VIEW-13)
 - ✓ With no position minutes for the selected filter, Pitch shows an explicit empty state rather than a blank pitch — v5.5 (VIEW-14)
 - ✓ Stats, Card and Pitch share one filter selection that survives every view switch — v5.5 (VIEW-15)
+- ✓ The `/players/{id}` filter row stacks below 768px, so the Tournament and Season menus open fully inside a 360px viewport in every layout — v5.6 (VIEW-16)
+- ✓ The player-page pitch sizes its bubbles and labels relative to the pitch at every width, keeping phone proportions at 640px and wider — v5.6 (VIEW-17)
+- ✓ The `/stats` pitch cards use the same card-relative sizing at every width; the viewport-gated desktop px formula is gone — v5.6 (VIEW-18)
 
 ### Active
 
@@ -691,8 +694,6 @@ integration seams, 4/4 E2E flows, 0 blockers.
 `.planning/REQUIREMENTS.md`. Phase numbering continues from **109** (first phase is **110**); all
 frontend, no schema change, so Flyway **V16** stays free.
 
-- [ ] Tournament dropdown on `/players/{id}` is fully visible below 360px, wrapping like `/matches`
-- [ ] Player-page pitch bubbles and labels scale with the pitch at 640px and wider; `/stats` unchanged
 - [ ] Copy-link button in the Player link dialog confirms success (checkmark + "Copied") and reports failure
 
 **Carried forward, not yet scoped:**

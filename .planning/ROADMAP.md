@@ -54,7 +54,7 @@ _Phases 1–109 (v0.1–v5.5) are complete and archived — per-milestone detail
 **Active milestone: v5.6 Player Page Responsive Polish** (Phases 110–111). Next Flyway migration is
 **V16** — still free, since this milestone is frontend-only (no backend/schema change).
 
-- [ ] **Phase 110: Player Page Responsive Layout** - Tournament dropdown no longer cropped below 360px; Pitch view bubbles scale with the pitch at 640px and wider
+- [x] **Phase 110: Player Page Responsive Layout** - Tournament dropdown no longer cropped below 360px; Pitch view bubbles scale with the pitch at 640px and wider (completed 2026-09-27)
 - [ ] **Phase 111: Copy Link Feedback** - Copy button in the Player link/QR dialog shows a checkmark + "Copied" confirmation, or a visible error on failure
 
 <details>
@@ -183,7 +183,7 @@ at wide viewports — closing the two known layout rough edges on the player pag
   5. `cd frontend && npm run lint && npm run test && npm run build` all pass (CLAUDE.md frontend
      test gate).
 
-**Plans**: 3/3 plans executed (110-03 is the G-110-4 gap closure)
+**Plans**: 3/3 plans complete (110-03 is the G-110-4 gap closure)
 
 **UI hint**: yes (waived per 110 D-08 — planned with `--skip-ui`)
 
@@ -234,7 +234,7 @@ Plans:
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 110 — Player Page Responsive Layout | 3/3 | In Progress|  |
+| 110 — Player Page Responsive Layout | 3/3 | Complete    | 2026-09-27 |
 | 111 — Copy Link Feedback | 0/TBD | Not started | - |
 
 Phases 1–109 (v0.1–v5.5): all complete — see `.planning/milestones/` for per-milestone detail.

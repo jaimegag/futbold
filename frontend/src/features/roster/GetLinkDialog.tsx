@@ -41,7 +41,9 @@ export function GetLinkDialog({ player, open, onOpenChange }: GetLinkDialogProps
   const [qrError, setQrError] = React.useState<string | null>(null);
   // SHARE-03: local inline feedback for Copy, no toast (D-01, D-08).
   const [copied, setCopied] = React.useState(false);
+  const [copyError, setCopyError] = React.useState<string | null>(null);
   const copyTimerRef = React.useRef<ReturnType<typeof setTimeout> | null>(null);
+  const urlInputRef = React.useRef<HTMLInputElement>(null);
 
   // D-09: a pending revert timer must not survive an unmount.
   React.useEffect(() => {
@@ -93,12 +95,22 @@ export function GetLinkDialog({ player, open, onOpenChange }: GetLinkDialogProps
     if (!shareUrl) return;
     if (copyTimerRef.current) clearTimeout(copyTimerRef.current); // D-08
     try {
+      // D-05: an explicit guard rather than optional chaining — `navigator.clipboard
+      // ?.writeText(...)` would await `undefined`, fall into the success branch, and
+      // show "Copied" for a copy that never happened.
+      if (!navigator.clipboard) throw new Error('Clipboard API unavailable');
       await navigator.clipboard.writeText(shareUrl);
+      setCopyError(null); // D-06: a later successful copy clears the error
       setCopied(true);
       copyTimerRef.current = setTimeout(() => setCopied(false), COPY_FEEDBACK_TIMEOUT_MS);
     } catch (err) {
       console.error('Copy failed:', err);
+      setCopyError("Couldn't copy — select the link and copy it manually");
       setCopied(false);
+      // D-04: focus first — select() alone need not focus the input, and Ctrl/⌘+C
+      // copies from the focused element.
+      urlInputRef.current?.focus();
+      urlInputRef.current?.select();
     }
   };
 
@@ -236,6 +248,7 @@ export function GetLinkDialog({ player, open, onOpenChange }: GetLinkDialogProps
                   the dialog. */}
               <div className="flex gap-2">
                 <input
+                  ref={urlInputRef}
                   readOnly
                   value={shareUrl ?? ''}
                   className="flex-1 min-w-0 rounded-md border bg-muted px-3 py-1.5 text-sm font-mono text-muted-foreground select-all"
@@ -252,6 +265,15 @@ export function GetLinkDialog({ player, open, onOpenChange }: GetLinkDialogProps
                   {copied ? 'Copied' : 'Copy'}
                 </Button>
               </div>
+              {/* SHARE-03 D-03 to D-06: a failed or unavailable clipboard shows this
+                  message and selects the link for a manual copy. It stays until the
+                  next action (another Copy click, a Regenerate, or closing the
+                  dialog) — it never auto-hides. */}
+              {copyError && (
+                <p role="alert" className="text-sm text-destructive">
+                  {copyError}
+                </p>
+              )}
 
               {/* SHARE-02: client-side QR of the share link (D-01) — always visible in
                   the token-exists block only, below the URL+Copy row. Plain black-on-white

@@ -357,4 +357,74 @@ describe('SHARE-03: copy link feedback', () => {
 
     expect(writeText).toHaveBeenCalledTimes(2);
   });
+
+  it("C3: D-03/D-04/D-06 — a rejected write shows a persistent inline alert under the URL row and selects the link", async () => {
+    const consoleSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+    writeText.mockRejectedValue(new Error('Write permission denied'));
+
+    renderDialog();
+    const copyButton = await screen.findByRole('button', { name: /^copy$/i });
+    vi.useFakeTimers();
+
+    fireEvent.click(copyButton);
+    await flush(0);
+
+    const alert = screen.getByRole('alert');
+    expect(alert.textContent).toBe("Couldn't copy — select the link and copy it manually");
+    expect(alert.classList.contains('text-sm')).toBe(true);
+    expect(alert.classList.contains('text-destructive')).toBe(true);
+    expect(alert.classList.contains('truncate')).toBe(false);
+
+    const textbox = screen.getByRole('textbox') as HTMLInputElement;
+    expect(alert.previousElementSibling).toBe(textbox.parentElement);
+
+    expect(screen.queryByRole('button', { name: /^copied$/i })).toBeNull();
+    expect(screen.getByRole('button', { name: /^copy$/i })).toBeTruthy();
+
+    expect(document.activeElement).toBe(textbox);
+    expect(textbox.selectionStart).toBe(0);
+    expect(textbox.selectionEnd).toBe(textbox.value.length);
+
+    expect(alert.textContent).not.toContain('abc123');
+    expect(consoleSpy).toHaveBeenCalled();
+    for (const call of consoleSpy.mock.calls) {
+      for (const arg of call) {
+        expect(String(arg)).not.toContain('abc123');
+      }
+    }
+
+    // D-06: no auto-hide.
+    await flush(5000);
+    expect(screen.getByRole('alert')).toBeTruthy();
+
+    // A following successful click removes the alert and shows Copied.
+    writeText.mockResolvedValue(undefined);
+    fireEvent.click(screen.getByRole('button', { name: /^copy$/i }));
+    await flush(0);
+    expect(screen.queryByRole('alert')).toBeNull();
+    expect(screen.getByRole('button', { name: /^copied$/i })).toBeTruthy();
+  });
+
+  it('C4: D-05 — with no navigator.clipboard, Copy shows the same alert and selection, never Copied', async () => {
+    Object.defineProperty(window.navigator, 'clipboard', {
+      value: undefined,
+      configurable: true,
+    });
+    const consoleSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+
+    renderDialog();
+    const copyButton = await screen.findByRole('button', { name: /^copy$/i });
+    fireEvent.click(copyButton);
+
+    const alert = await screen.findByRole('alert');
+    expect(alert.textContent).toBe("Couldn't copy — select the link and copy it manually");
+
+    const textbox = screen.getByRole('textbox') as HTMLInputElement;
+    expect(document.activeElement).toBe(textbox);
+    expect(textbox.selectionStart).toBe(0);
+    expect(textbox.selectionEnd).toBe(textbox.value.length);
+
+    expect(screen.queryByRole('button', { name: /^copied$/i })).toBeNull();
+    expect(consoleSpy).toHaveBeenCalled();
+  });
 });

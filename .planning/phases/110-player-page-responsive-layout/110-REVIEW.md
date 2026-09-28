@@ -1,6 +1,6 @@
 ---
 phase: 110-player-page-responsive-layout
-reviewed: 2026-09-27T21:00:00Z
+reviewed: 2026-09-28T02:57:54Z
 depth: standard
 files_reviewed: 6
 files_reviewed_list:
@@ -12,65 +12,78 @@ files_reviewed_list:
   - frontend/src/features/stats/PositionBreakdownTable.tsx
 findings:
   critical: 0
-  warning: 1
-  info: 2
+  warning: 0
+  info: 3
   total: 3
 status: issues_found
 ---
 
-# Phase 110: Code Review Report
+# Phase 110: Code Review Report (incremental re-review)
 
-**Reviewed:** 2026-09-27T21:00:00Z
+**Reviewed:** 2026-09-28T02:57:54Z
 **Depth:** standard
 **Files Reviewed:** 6
 **Status:** issues_found
 
 ## Summary
 
-Reviewed the phase diff (`git diff df5cc47c^..HEAD`) for the six files: the `filterRow` stacking change in `PlayerDetailPage.tsx` (VIEW-16), the `sizing` prop on `PositionPitchCard` and its `sizing="fluid"` call site in `PlayerPitchView.tsx` (VIEW-17), and the new tests F1, C10, C11 and B-SC4.
+This is an incremental re-review of `git diff da23df4f..HEAD` over the six files. It covers two changes:
 
-The VIEW-17 change is correct. `phoneSizing = sizing === 'fluid' || isPhone` reduces to exactly `isPhone` for the default `'viewport'`, so `/stats`' `PitchView`, which passes no `sizing`, takes the same branches as before. All four phone-branch outputs (dot, label, value, `showValue`) switch together, as D-07 requires. The C10 print-threshold discriminator is arithmetically sound: at share 0.5 the phone branch gives 22cqw, under the 22.1 cutoff, while the desktop branch gives 34px, which meets its `>= 34` threshold. C11 would fail against the pre-change code, so it is a real red check.
+- the WR-01/IN-02 fix (`9f2774e9`): `md:w-auto` dropped from the player-page filter row, and F1 now pins that the class is absent.
+- plan 110-03 (`e192ed97`, VIEW-18): `PositionPitchCard` drops `useIsPhoneViewport`, `PHONE_MEDIA_QUERY`, the `sizing` prop and the desktop px formula, and renders `phonePitchSizing` cqw at every viewport.
 
-The VIEW-16 change is correct below `md`. tailwind-merge drops the `SelectTrigger`'s default `w-fit` in favour of `w-full`, and the `MultiSelectDropdown` trigger already truncates on an inner span, not on the `<button>`, so the CLAUDE.md truncate trap does not apply. The one substantive finding is at `md` and wider. The phase deliberately keeps Phase 109's content-sized row there (`md:w-auto`). A headless-Chrome measurement shows that this row reproduces the crop class VIEW-16 targeted: the dropdown's menu is narrower than its own action bar. This was not introduced by the phase, but the phase preserved it on the surface it was meant to fix.
+**Prior findings:**
+- **WR-01: resolved.** From `md` up the row is now `w-full max-w-[357px]`. With the Select at `md:w-40` and `gap-2`, the dropdown slot is `357 - 160 - 8 = 189px`, which clears the ~167px Select all / Clear bar measured last round.
+- **IN-02: resolved.** F1 pins the absence of `md:w-auto`.
+- **IN-01: dissolved, as the summary claims.** `useEffect` and `matchMedia` no longer appear in `PositionBreakdownTable.tsx`. No caller anywhere in `frontend/src` still passes `sizing=` or references the hook (grepped).
 
-## Warnings
+**VIEW-18 logic is correct:**
+- The four outputs (dot, label, value, `showValue`) now come from a single `phonePitchSizing(entry.pct / denom)` call, so no mixed-unit branch is left.
+- `denom` is still clamped to 1, so an all-zero row cannot produce NaN.
+- The 142px floor claim holds at every viewport. The `/stats` grid is `repeat(auto-fill, minmax(168px, 1fr))` inside `max-w-4xl`. A track can never be under 168px (a sub-168px container overflows rather than shrinking the track), and 168 − `p-3` (24) − `border` (2) = 142. `auto-fill` makes every track equal width, so all cards in one grid render identical dot sizes. Proportions are scale-invariant in cqw on the fixed `aspect-[3/4]` box, so no new dot collisions become possible at wider cards.
+- The one intended behavioural delta on desktop `/stats`: a dot at exactly share 0.5 no longer prints its value (22cqw < 22.1, where the old px formula printed at 34 ≥ 34). B-VIEW18 pins this.
 
-### WR-01: At `md` and wider the dropdown menu is still narrower than its own content (preserved from Phase 109 by `md:w-auto`)
+**Checks run:** the three affected test files pass (50/50) and `eslint` is clean on all five touched source/test files.
 
-**File:** `frontend/src/features/player-detail/PlayerDetailPage.tsx:194,204,216`
-**Issue:** From 768px up, the inner row is `md:w-auto` inside a `flex flex-col items-center` parent. The row therefore shrinks to its max-content width. The dropdown wrapper (`md:flex-1 md:min-w-0`) and its `w-full` trigger are only as wide as the selected label. `MultiSelectDropdown` pins `PopoverContent` to `var(--radix-popover-trigger-width)`, so the menu is exactly that narrow. I measured the same box model in headless Chrome at a 1024px viewport:
+**Rendering is not proven:** jsdom cannot resolve cqw, so none of these tests proves rendering. That claim rests on 110-03-SUMMARY's D7/D8 real-browser checks, which are still pending, `human_judgment: true`, with no verification recorded. VIEW-18 should not be treated as proven until that UAT runs.
 
-| Trigger label | Trigger / menu width |
-|---|---|
-| `2025` (a single season, the typical By Season state) | **81px** |
-| `Spring Cup` | **120px** |
-| Long tournament name (hits the 357px cap) | 189px |
+No blocker or warning-level defects remain. The three Info items are one stale-rationale cleanup, one factually wrong source comment, and one unverified side effect of the WR-01 fix.
 
-The menu's own action bar (`Select all` + `Clear`, ghost `sm` buttons, `px-3` container) is **~167px** wide. So for any short selection on desktop, the menu is narrower than its header row: the buttons spill past the menu border, and option labels wrap in a ~55–95px text column. This is the same "menu as wide as a too-narrow trigger" mechanism the folded todo describes. The phase fixed it only below 768px.
-
-This is pre-existing: the `md:` classes reproduce Phase 109 exactly, per D-01. The Task 1 "desktop no regression" check was correct to pass it, because it did not regress. Still, the fix is page-local and cheap, and D-04 already allows it without touching the shared component. I have not observed this in the running app. The numbers above come from a replica of the Tailwind box model, so confirm them at 1024px with By Season / `2025` selected.
-**Fix:** Give the dropdown slot a floor at `md`, so the menu always has room for its action bar. For example:
-```tsx
-<div className="w-full md:w-auto md:flex-1 md:min-w-[12rem]">
-```
-(12rem = 192px, which with the 160px Select and 8px gap fits the 357px cap.) The alternative is `md:w-full` on the row, so the dropdown always takes `357 - 160 - 8 = 189px`. The shared `MultiSelectDropdown` stays untouched either way. If you keep the current behaviour, record it as a named residual in the phase verification rather than leaving it implicit.
+## Narrative Findings (AI reviewer)
 
 ## Info
 
-### IN-01: `useIsPhoneViewport` still subscribes to `matchMedia` when `sizing="fluid"` makes its result irrelevant
+### IN-01: Test commentary still justifies assertions by a "phone branch" / "desktop formula" that no longer exists
 
-**File:** `frontend/src/features/stats/PositionBreakdownTable.tsx:202-206`
-**Issue:** With `sizing='fluid'`, `isPhone` never affects output. The hook still attaches a `change` listener and calls `setIsPhone` on mount, which costs one wasted re-render and a live listener per player-page pitch. Harmless, and the hook must stay unconditional because of the rules of hooks.
-**Fix:** Optional. Pass an `enabled` flag into the hook (`useIsPhoneViewport(sizing !== 'fluid')`) and early-return inside its effect. Otherwise leave it as is. It is not worth a change on its own.
+**File:** `frontend/src/features/player-detail/PlayerPitchView.test.tsx:162-163,187-190`; `frontend/src/features/stats/PositionBreakdownTable.test.tsx:260-263,274-279`
+**Issue:** 110-03 deleted the branch these comments reason about, but four comment blocks still describe it in the present tense:
+- C10 (`PlayerPitchView.test.tsx:162-163`) still says "so useIsPhoneViewport reports not-phone". That hook was deleted. The summary's D4 says C10's comment was updated, but only its second half was.
+- `PlayerPitchView.test.tsx:187-190` says "The desktop formula prints them at exactly 34px".
+- `PositionBreakdownTable.test.tsx:262-263` says the cqw unit is something "only the new phone branch produces".
+- `PositionBreakdownTable.test.tsx:275-278` says "Today's desktop threshold (size >= 34px) ... forces the phone branch to have actually run".
 
-### IN-02: F1 pins class strings, not the property that failed
+The `mockMatchMedia(true)` calls in those two `/stats` tests and in C9 are now inert setup: the component never reads `matchMedia`. The assertions are still sound, as regression guards against a reintroduced viewport gate, but the written reason for each one is false. A maintainer reading them would conclude a desktop px path still exists.
+**Fix:** Reword these to the past tense or to the VIEW-18 framing, e.g. C10: "matchMedia stays absent — the desktop default. PositionPitchCard no longer reads it (VIEW-18), so the cqw sizing here proves the single sizing applies at desktop." Drop the now-inert `mockMatchMedia(true)` calls in the two label/value tests, or keep them with a one-line note that they guard against a reintroduced viewport gate.
 
-**File:** `frontend/src/features/player-detail/PlayerDetailPage.test.tsx:702-743`
-**Issue:** F1 asserts which element carries `flex-col`, `md:flex-row`, `w-full`, `md:w-auto`, `max-w-[357px]` and so on. This follows CLAUDE.md's "assert which element carries the class" guidance, and jsdom cannot do better. It is still a change-detector: any equivalent class rewrite reds it, and it cannot see the `md`-and-up width problem in WR-01. The layout claim itself rests on the Task 1 real-browser checkpoint, which is the right evidence.
-**Fix:** None required. If WR-01 is fixed, pin the new `md:min-w-*` (or `md:w-full`) class on the same element F1 already locates, rather than adding a new test.
+### IN-02: DOT_ALPHA comment claims pitch labels are "well under 18px", which is false for single-column and player-page cards
+
+**File:** `frontend/src/features/stats/PositionBreakdownTable.tsx:77-78`
+**Issue:** The comment was rewritten in 110-03 to say the pitch's label sizes are "well under 18px". Under the one cqw sizing, the largest label is `0.3 × 27 = 8.1cqw`:
+- On the player page the pitch box is 357 − 26 = 331px, so the largest label is ~26.8px.
+- A single-column `/stats` card on a phone (~317px box) gives ~25.7px.
+- Only a 3–5-across desktop grid stays under 18px.
+
+The conclusion is unaffected: holding every label to AA small text (4.5:1) is conservative, since bold text of 18.66px or more only needs 3:1. The stated premise is still wrong, and it anchors the contrast derivation.
+**Fix:** "at the pitch's label sizes (7px at the narrowest card, up to ~27px at a 331px pitch box — held to the stricter AA small-text bar, 4.5:1, throughout)".
+
+### IN-03: WR-01 fix left-aligns the lone Select on the All Time tab from `md` up (was centred); not browser-checked
+
+**File:** `frontend/src/features/player-detail/PlayerDetailPage.tsx:196-197`
+**Issue:** With `md:w-auto` gone, the row is always 357px wide from `md` up. On the All Time tab, and on By Season / By Tournament with zero options, the only child is the `md:w-40` Select. It now sits at the row's left edge (`flex-row`, default `justify-start`). Before, the row shrank to 160px and the parent's `items-center` centred it. This is a visible shape change on a user-reachable tab. The WR-01 disposition records a live desktop check only for the Season menu, and F1 checks All Time classes below `md` only. Aligning with the card's left edge may well be the preferred look. This is not a defect, but it is an unrecorded side effect of the fix.
+**Fix:** Confirm the All Time look at ≥768px during the pending UAT. If centring is wanted, add `md:justify-center` to the row. With the dropdown present its `flex-1` slot absorbs the free space, so Season and Tournament are unaffected. If the left-aligned look is accepted, note it in the WR-01 disposition row.
 
 ---
 
-_Reviewed: 2026-09-27T21:00:00Z_
+_Reviewed: 2026-09-28T02:57:54Z_
 _Reviewer: Claude (gsd-code-reviewer)_
 _Depth: standard_

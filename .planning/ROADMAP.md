@@ -221,12 +221,14 @@ success or failure, with no new toast dependency.
   4. `cd frontend && npm run lint && npm run test && npm run build` all pass (CLAUDE.md frontend
      test gate).
 
-**Plans**: TBD
+**Plans**: 1 plan
 
 **UI hint**: yes
 
 Plans:
-- [ ] 111-01: TBD (assigned during `/gsd-plan-phase 111`)
+**Wave 1**
+
+- [ ] 111-01-PLAN.md — Copy button feedback in GetLinkDialog (SHARE-03). Tracer: the success path, where Check and "Copied" show for 2000ms and a repeat click restarts the window (D-01, D-02, D-08). Then the failure path: an inline role=alert error under the URL row that also selects the link, with a missing Clipboard API treated as a failure (D-03 to D-07). Then the close and Regenerate resets (D-09). Red-first tests C0 to C6, the full frontend gate, and end-of-phase browser checks at desktop and 320px
 
 ---
 
@@ -235,7 +237,7 @@ Plans:
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 110 — Player Page Responsive Layout | 3/3 | Complete    | 2026-09-27 |
-| 111 — Copy Link Feedback | 0/TBD | Not started | - |
+| 111 — Copy Link Feedback | 0/1 | Not started | - |
 
 Phases 1–109 (v0.1–v5.5): all complete — see `.planning/milestones/` for per-milestone detail.
 

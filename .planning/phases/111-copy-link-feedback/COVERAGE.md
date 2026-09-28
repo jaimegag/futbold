@@ -1,0 +1,1 @@
+No external API integration: the phase calls only the browser's built-in navigator.clipboard.writeText from one existing dialog (GetLinkDialog.tsx); it adds no external service, SDK, endpoint or dependency.

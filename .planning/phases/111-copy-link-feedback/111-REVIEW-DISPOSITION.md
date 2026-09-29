@@ -5,7 +5,7 @@ titles: json
 findings:
   - id: WR-01
     severity: warning
-    disposition: open
+    disposition: fixed
     title: "A copy that settles after close, player switch or Regenerate writes stale feedback past the D-09 reset"
   - id: IN-01
     severity: info
@@ -19,16 +19,16 @@ findings:
     severity: info
     disposition: open
     title: "`aria-live` on the button also announces the silent revert to \"Copy\""
-open: 4
+open: 3
 total: 4
-recorded: 2026-09-28T20:38:04.305Z
+recorded: 2026-09-29T00:21:05.189Z
 ---
 
 # Phase 111: Code Review Disposition
 
 | Finding | Severity | Disposition | Source |
 |---------|----------|-------------|--------|
-| WR-01 | warning | open | - |
+| WR-01 | warning | fixed | 111-REVIEW-FIX.md |
 | IN-01 | info | open | - |
 | IN-02 | info | open | - |
 | IN-03 | info | open | - |

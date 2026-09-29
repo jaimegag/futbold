@@ -544,4 +544,58 @@ describe('SHARE-03: copy link feedback', () => {
     expect(screen.getByRole('button', { name: /^copy$/i })).toBeTruthy();
     expect(screen.queryByRole('button', { name: /^copied$/i })).toBeNull();
   });
+
+  it('C8: WR-02 — a Generate that resolves after close must not write its token into a later dialog opened for a different player', async () => {
+    const PLAYER_B = { id: 2, name: 'Other Player', jerseyNumber: 9, photoUrl: null };
+    // Neither player has a link yet.
+    mockPlayerViewApi.getExistingToken.mockResolvedValue(null);
+
+    let resolveGenerate: ((value: { token: string }) => void) | null = null;
+    mockPlayerViewApi.generateToken.mockImplementation(
+      () =>
+        new Promise<{ token: string }>((resolve) => {
+          resolveGenerate = resolve;
+        }),
+    );
+
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    const result = render(
+      <QueryClientProvider client={client}>
+        <GetLinkDialog player={PLAYER} open onOpenChange={() => {}} />
+      </QueryClientProvider>,
+    );
+    const setProps = (player: typeof PLAYER | typeof PLAYER_B | null, open: boolean) =>
+      result.rerender(
+        <QueryClientProvider client={client}>
+          <GetLinkDialog player={player} open={open} onOpenChange={() => {}} />
+        </QueryClientProvider>,
+      );
+
+    fireEvent.click(await screen.findByRole('button', { name: /generate link/i }));
+    await waitFor(() =>
+      expect(mockPlayerViewApi.generateToken).toHaveBeenCalledWith(PLAYER.id),
+    );
+
+    // Close — mirrors RosterPage's onOpenChange, which nulls the player prop in
+    // the same state update that flips open to false.
+    await act(async () => {
+      setProps(null, false);
+    });
+
+    // The deferred generate for A settles only now, well after the close.
+    await act(async () => {
+      resolveGenerate?.({ token: 'a-stale-token' });
+      await Promise.resolve();
+    });
+
+    // Reopen for a different player who has no link yet.
+    await act(async () => {
+      setProps(PLAYER_B, true);
+    });
+
+    // B must see the no-token state, not A's leaked token.
+    await screen.findByRole('button', { name: /generate link/i });
+    expect(screen.queryByRole('button', { name: /^cop(y|ied)$/i })).toBeNull();
+    expect(screen.queryByText(/a-stale-token/i)).toBeNull();
+  });
 });

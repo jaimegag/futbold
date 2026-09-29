@@ -48,6 +48,12 @@ export function GetLinkDialog({ player, open, onOpenChange }: GetLinkDialogProps
   // Regenerate, or a re-click can tell it has been superseded and drop its
   // result instead of writing stale feedback.
   const copyAttemptRef = React.useRef(0);
+  // WR-02: pins the generation a Generate/Regenerate mutation was started under.
+  // Bumped whenever the dialog closes, so a response that settles after close
+  // (and possibly after the dialog reopens for a different player) can tell it
+  // has been superseded and drop its token/state write instead of leaking the
+  // previous player's link into the next dialog.
+  const dialogGenRef = React.useRef(0);
 
   // Bumps the attempt counter and clears the pending revert timer, without
   // touching `copied`/`copyError` state — used on unmount, where a setState
@@ -87,20 +93,33 @@ export function GetLinkDialog({ player, open, onOpenChange }: GetLinkDialogProps
     if (!open) {
       // Dialog closed — reset everything. Stale QR-download and copy feedback
       // from the previous token must not survive.
+      dialogGenRef.current += 1; // WR-02: supersede any in-flight generate/regenerate
       setGeneratedToken(null);
       setConfirmRegenerate(false);
       setQrError(null);
       setQrDownloading(false);
       resetCopyFeedback();
+      generateMutation.reset(); // WR-02: a stale error/data must not carry into the next open
     } else if (existingTokenQuery.data?.token) {
       // Dialog opened and server confirms a token exists — pre-populate
       setGeneratedToken(existingTokenQuery.data.token);
     }
+    // generateMutation is intentionally excluded: it is a new object every
+    // render, and this effect only needs its stable `.reset()` method on close.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, player?.id, existingTokenQuery.data, resetCopyFeedback]);
 
   const generateMutation = useMutation({
-    mutationFn: () => playerViewApi.generateToken(player!.id),
-    onSuccess: (data) => {
+    mutationFn: ({ playerId }: { playerId: number; gen: number }) =>
+      playerViewApi.generateToken(playerId),
+    onSuccess: (data, { playerId, gen }) => {
+      // WR-02: invalidate by the pinned player id the mutation was started for,
+      // not the (possibly-stale-by-close) `player` prop.
+      queryClient.invalidateQueries({ queryKey: queryKeys.players.token(playerId) });
+      // WR-02: if the dialog closed (or reopened for a different player) since
+      // this mutation started, drop the token/state write — it belongs to a
+      // dialog session that no longer exists.
+      if (gen !== dialogGenRef.current) return;
       setGeneratedToken(data.token);
       setConfirmRegenerate(false);
       // A stale QR-download error/spinner and copy feedback from the previous
@@ -108,7 +127,6 @@ export function GetLinkDialog({ player, open, onOpenChange }: GetLinkDialogProps
       setQrError(null);
       setQrDownloading(false);
       resetCopyFeedback();
-      queryClient.invalidateQueries({ queryKey: queryKeys.players.token(player?.id as number) });
     },
   });
 
@@ -237,7 +255,7 @@ export function GetLinkDialog({ player, open, onOpenChange }: GetLinkDialogProps
                 No link exists yet for this player. Generate one to share.
               </p>
               <Button
-                onClick={() => generateMutation.mutate()}
+                onClick={() => generateMutation.mutate({ playerId: player!.id, gen: dialogGenRef.current })}
                 disabled={generateMutation.isPending}
               >
                 {generateMutation.isPending ? 'Generating...' : 'Generate Link'}
@@ -255,7 +273,7 @@ export function GetLinkDialog({ player, open, onOpenChange }: GetLinkDialogProps
               <div className="flex gap-2">
                 <Button
                   variant="destructive"
-                  onClick={() => generateMutation.mutate()}
+                  onClick={() => generateMutation.mutate({ playerId: player!.id, gen: dialogGenRef.current })}
                   disabled={generateMutation.isPending}
                 >
                   {generateMutation.isPending ? 'Regenerating...' : 'Yes, regenerate'}

@@ -510,4 +510,38 @@ describe('SHARE-03: copy link feedback', () => {
     expect((screen.getByRole('textbox') as HTMLInputElement).value).toContain('token=def456');
     expect(screen.queryByRole('alert')).toBeNull();
   });
+
+  it('C7: WR-01 — a copy that resolves after close must not show Copied on reopen', async () => {
+    const { setOpen } = renderControlled();
+    const copyButton = await screen.findByRole('button', { name: /^copy$/i });
+    vi.useFakeTimers();
+
+    let resolveWrite: (() => void) | null = null;
+    writeText.mockImplementation(
+      () =>
+        new Promise<void>((resolve) => {
+          resolveWrite = resolve;
+        }),
+    );
+
+    fireEvent.click(copyButton);
+    await flush(0);
+    // Still pending — the write has not resolved yet.
+    expect(screen.getByRole('button', { name: /^copy$/i })).toBeTruthy();
+
+    setOpen(false);
+    await flush(0);
+    setOpen(true);
+    await flush(0);
+
+    // The deferred write settles only now, well after the close/reopen — the
+    // resolve must be dropped, not written as fresh "Copied" feedback.
+    await act(async () => {
+      resolveWrite?.();
+      await Promise.resolve();
+    });
+
+    expect(screen.getByRole('button', { name: /^copy$/i })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: /^copied$/i })).toBeNull();
+  });
 });

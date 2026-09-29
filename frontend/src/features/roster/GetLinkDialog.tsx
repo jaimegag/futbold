@@ -44,13 +44,35 @@ export function GetLinkDialog({ player, open, onOpenChange }: GetLinkDialogProps
   const [copyError, setCopyError] = React.useState<string | null>(null);
   const copyTimerRef = React.useRef<ReturnType<typeof setTimeout> | null>(null);
   const urlInputRef = React.useRef<HTMLInputElement>(null);
+  // WR-01: tags each copy attempt so a write that resolves after a close, a
+  // Regenerate, or a re-click can tell it has been superseded and drop its
+  // result instead of writing stale feedback.
+  const copyAttemptRef = React.useRef(0);
 
-  // D-09: a pending revert timer must not survive an unmount.
+  // Bumps the attempt counter and clears the pending revert timer, without
+  // touching `copied`/`copyError` state — used on unmount, where a setState
+  // call would be pointless.
+  const bumpCopyAttempt = React.useCallback(() => {
+    copyAttemptRef.current += 1;
+    if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
+    copyTimerRef.current = null;
+  }, []);
+
+  // Single reset path for every site that must invalidate in-flight copy
+  // feedback: dialog close, successful Regenerate, and unmount (IN-01).
+  const resetCopyFeedback = React.useCallback(() => {
+    bumpCopyAttempt();
+    setCopied(false);
+    setCopyError(null);
+  }, [bumpCopyAttempt]);
+
+  // D-09: a pending revert timer must not survive an unmount, and a write
+  // that resolves after unmount must not touch state either (WR-01).
   React.useEffect(() => {
     return () => {
-      if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
+      bumpCopyAttempt();
     };
-  }, []);
+  }, [bumpCopyAttempt]);
 
   const existingTokenQuery = useQuery({
     queryKey: queryKeys.players.token(player?.id as number),
@@ -69,14 +91,12 @@ export function GetLinkDialog({ player, open, onOpenChange }: GetLinkDialogProps
       setConfirmRegenerate(false);
       setQrError(null);
       setQrDownloading(false);
-      if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
-      setCopied(false);
-      setCopyError(null);
+      resetCopyFeedback();
     } else if (existingTokenQuery.data?.token) {
       // Dialog opened and server confirms a token exists — pre-populate
       setGeneratedToken(existingTokenQuery.data.token);
     }
-  }, [open, player?.id, existingTokenQuery.data]);
+  }, [open, player?.id, existingTokenQuery.data, resetCopyFeedback]);
 
   const generateMutation = useMutation({
     mutationFn: () => playerViewApi.generateToken(player!.id),
@@ -87,9 +107,7 @@ export function GetLinkDialog({ player, open, onOpenChange }: GetLinkDialogProps
       // token must not survive into the freshly regenerated link's view.
       setQrError(null);
       setQrDownloading(false);
-      if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
-      setCopied(false);
-      setCopyError(null);
+      resetCopyFeedback();
       queryClient.invalidateQueries({ queryKey: queryKeys.players.token(player?.id as number) });
     },
   });
@@ -101,16 +119,22 @@ export function GetLinkDialog({ player, open, onOpenChange }: GetLinkDialogProps
   const handleCopy = async () => {
     if (!shareUrl) return;
     if (copyTimerRef.current) clearTimeout(copyTimerRef.current); // D-08
+    // WR-01: tag this attempt. If a reset (close, Regenerate, unmount) or a
+    // newer click bumps the counter before the write settles, this attempt's
+    // result below is dropped instead of writing stale feedback.
+    const attempt = ++copyAttemptRef.current;
     try {
       // D-05: an explicit guard rather than optional chaining — `navigator.clipboard
       // ?.writeText(...)` would await `undefined`, fall into the success branch, and
       // show "Copied" for a copy that never happened.
       if (!navigator.clipboard) throw new Error('Clipboard API unavailable');
       await navigator.clipboard.writeText(shareUrl);
+      if (attempt !== copyAttemptRef.current) return; // superseded — drop this result
       setCopyError(null); // D-06: a later successful copy clears the error
       setCopied(true);
       copyTimerRef.current = setTimeout(() => setCopied(false), COPY_FEEDBACK_TIMEOUT_MS);
     } catch (err) {
+      if (attempt !== copyAttemptRef.current) return; // superseded — drop this result
       console.error('Copy failed:', err);
       setCopyError("Couldn't copy — select the link and copy it manually");
       setCopied(false);

@@ -237,7 +237,9 @@ export function GetLinkDialog({ player, open, onOpenChange }: GetLinkDialogProps
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>
+          {/* pr-8 clears DialogContent's absolutely-positioned close button
+              (top-4 right-4); without it a player name can run under the X. */}
+          <DialogTitle className="pr-8">
             Player Link{player ? ` — ${player.name}` : ''}
           </DialogTitle>
           <DialogDescription>
@@ -245,7 +247,13 @@ export function GetLinkDialog({ player, open, onOpenChange }: GetLinkDialogProps
           </DialogDescription>
         </DialogHeader>
 
-        <div className="space-y-4">
+        {/* G-111-4: this div is DialogContent's grid item (display:grid). Without
+            min-w-0 its automatic minimum is its content's min-content — the URL
+            row's 200px intrinsic input plus the gap plus the 96px Copy button,
+            304px — which forced the column past the 278px content box at 360px.
+            Same fix as Phase 92-04. Local on purpose: components/ui/dialog.tsx
+            is shared by every dialog. */}
+        <div className="space-y-4 min-w-0">
           {existingTokenQuery.isLoading && !generatedToken ? (
             <p className="text-sm text-muted-foreground">Checking for existing link...</p>
           ) : !generatedToken ? (
@@ -292,9 +300,10 @@ export function GetLinkDialog({ player, open, onOpenChange }: GetLinkDialogProps
             <div className="space-y-3">
               {/* SHARE-03 D-01, D-02, D-08, UC-4: the Copy button is always labelled —
                   it swaps its icon and word for COPY_FEEDBACK_TIMEOUT_MS after a
-                  successful write, and a repeat click restarts that window. The input
-                  shrinks (min-w-0) so the 96px button never pushes the row wider than
-                  the dialog. */}
+                  successful write, and a repeat click restarts that window. The
+                  input's min-w-0 lets it shrink so the 96px button never pushes the
+                  row wider than the dialog, but only because the grid item above
+                  also carries min-w-0 (G-111-4). */}
               <div className="flex gap-2">
                 <input
                   ref={urlInputRef}

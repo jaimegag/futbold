@@ -598,4 +598,35 @@ describe('SHARE-03: copy link feedback', () => {
     expect(screen.queryByRole('button', { name: /^cop(y|ied)$/i })).toBeNull();
     expect(screen.queryByText(/a-stale-token/i)).toBeNull();
   });
+
+  // G-111-4: DialogContent is display:grid with a single implicit auto column.
+  // Its grid item's default min-width:auto resolved to the URL row's min-content
+  // (input 200px intrinsic + gap + the 96px Copy button), which grew the column
+  // past the 278px content box at 360px and pushed the button past the dialog's
+  // right edge. jsdom has no layout engine, so these tests only pin which element
+  // carries each class against deletion or misplacement — the layout proof is the
+  // real-browser measurement recorded in 111-02-SUMMARY.md.
+  it('C9: G-111-4 — the DialogContent grid item holding the URL row carries min-w-0, so the row cannot widen the dialog', async () => {
+    renderDialog();
+
+    const textbox = await screen.findByRole('textbox');
+    const dialog = screen.getByRole('dialog');
+    const gridItem = Array.from(dialog.children).find((child) => child.contains(textbox));
+
+    expect(gridItem).toBeDefined();
+    // The flex row (the input's direct parent) is the wrong element — min-w-0
+    // there is inert while the grid item above it never constrains the column.
+    expect(gridItem).not.toBe(textbox.parentElement);
+    expect(gridItem?.classList.contains('min-w-0')).toBe(true);
+    // The input's own min-w-0 is still needed: it is what shrinks once the grid
+    // item is constrained.
+    expect(textbox.classList.contains('min-w-0')).toBe(true);
+  });
+
+  it('C10: G-111-4 — the dialog title carries pr-8 so a player name wraps clear of the close button', async () => {
+    renderDialog();
+
+    const title = await screen.findByRole('heading', { name: /player link/i });
+    expect(title.classList.contains('pr-8')).toBe(true);
+  });
 });

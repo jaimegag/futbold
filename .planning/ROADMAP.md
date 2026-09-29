@@ -221,7 +221,7 @@ success or failure, with no new toast dependency.
   4. `cd frontend && npm run lint && npm run test && npm run build` all pass (CLAUDE.md frontend
      test gate).
 
-**Plans**: 1/1 plans executed
+**Plans**: 1/2 plans executed (111-02 is the G-111-4 gap closure)
 
 **UI hint**: yes
 
@@ -229,6 +229,10 @@ Plans:
 **Wave 1**
 
 - [x] 111-01-PLAN.md — Copy button feedback in GetLinkDialog (SHARE-03). Tracer: the success path, where Check and "Copied" show for 2000ms and a repeat click restarts the window (D-01, D-02, D-08). Then the failure path: an inline role=alert error under the URL row that also selects the link, with a missing Clipboard API treated as a failure (D-03 to D-07). Then the close and Regenerate resets (D-09). Red-first tests C0 to C6, the full frontend gate, and end-of-phase browser checks at desktop and 320px
+
+**Wave 2** *(gap closure, G-111-4 from UAT; runs alone under `--gaps-only`)*
+
+- [ ] 111-02-PLAN.md — Copy/Copied button stays inside the Get Link dialog at 360px (G-111-4): min-w-0 on DialogContent's grid item and pr-8 on the title (Phase 92-04 pattern, dialog.tsx untouched), red-checked class-placement tests C9/C10, the frontend gate, a blocking real-browser right-edge-vs-content-box measurement at 360px and desktop in both label states, and UC-4 amended (UC-6 added)
 
 ---
 

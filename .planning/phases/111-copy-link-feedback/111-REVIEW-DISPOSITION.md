@@ -5,7 +5,7 @@ titles: json
 findings:
   - id: WR-02
     severity: warning
-    disposition: open
+    disposition: fixed
     title: "A Regenerate that settles after close writes the old player's token into the next dialog (pre-existing, same class as WR-01)"
   - id: IN-02
     severity: info
@@ -27,16 +27,16 @@ findings:
     severity: info
     disposition: open
     title: "The copy-feedback reset is duplicated at three sites"
-open: 5
+open: 4
 total: 6
-recorded: 2026-09-29T01:36:30.451Z
+recorded: 2026-09-29T01:49:11.946Z
 ---
 
 # Phase 111: Code Review Disposition
 
 | Finding | Severity | Disposition | Source |
 |---------|----------|-------------|--------|
-| WR-02 | warning | open | - |
+| WR-02 | warning | fixed | 111-REVIEW-FIX.md |
 | IN-02 | info | open | - |
 | IN-03 | info | open | - |
 | IN-04 | info | open | - |

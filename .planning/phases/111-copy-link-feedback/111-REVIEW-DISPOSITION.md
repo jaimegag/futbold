@@ -3,6 +3,22 @@ phase: 111
 review: 111-REVIEW.md
 titles: json
 findings:
+  - id: WR-02
+    severity: warning
+    disposition: open
+    title: "A Regenerate that settles after close writes the old player's token into the next dialog (pre-existing, same class as WR-01)"
+  - id: IN-02
+    severity: info
+    disposition: open
+    title: "`title=\"Copy link\"` is now redundant with the visible label (carried forward, open)"
+  - id: IN-03
+    severity: info
+    disposition: open
+    title: "`aria-live` on the button also announces the silent revert to \"Copy\" (carried forward, open)"
+  - id: IN-04
+    severity: info
+    disposition: open
+    title: "A superseded clipboard failure is now dropped before `console.error` (new, introduced by the WR-01 fix)"
   - id: WR-01
     severity: warning
     disposition: fixed
@@ -11,27 +27,21 @@ findings:
     severity: info
     disposition: open
     title: "The copy-feedback reset is duplicated at three sites"
-  - id: IN-02
-    severity: info
-    disposition: open
-    title: "`title=\"Copy link\"` is now redundant with the visible label"
-  - id: IN-03
-    severity: info
-    disposition: open
-    title: "`aria-live` on the button also announces the silent revert to \"Copy\""
-open: 3
-total: 4
-recorded: 2026-09-29T00:21:05.189Z
+open: 5
+total: 6
+recorded: 2026-09-29T01:36:30.451Z
 ---
 
 # Phase 111: Code Review Disposition
 
 | Finding | Severity | Disposition | Source |
 |---------|----------|-------------|--------|
-| WR-01 | warning | fixed | 111-REVIEW-FIX.md |
-| IN-01 | info | open | - |
+| WR-02 | warning | open | - |
 | IN-02 | info | open | - |
 | IN-03 | info | open | - |
+| IN-04 | info | open | - |
+| WR-01 | warning | fixed | 111-REVIEW-FIX.md (not in the current review) |
+| IN-01 | info | open | - (not in the current review) |
 
 Dispositions: `open` (recorded, not yet triaged), `fixed`, `skipped`, `deferred`.
 Set `deferred` by hand and put the reason in the Source cell; both are preserved. A `|` in the reason is kept as prose and escaped on the next run.

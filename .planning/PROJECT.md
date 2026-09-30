@@ -66,6 +66,24 @@ A web application for a soccer team manager/coach to organize their team — man
 
 A manager can run their entire team — roster to results — in one place, with stats flowing in automatically from SubTime CSV exports and available to players without extra work.
 
+## Current Milestone: v5.7 Roster Photo Link & Docs Refresh
+
+**Goal:** Make the roster photo open the player page like the name does, and bring the README and
+CLAUDE.md back in line with the product after 14 milestones of drift.
+
+**Target features:**
+- **Roster photo → player page** — the avatar links to `/players/{id}` in both the desktop table
+  (`columns.tsx`) and the phone card stack (`PlayerTable.tsx`), same as the name
+- **README refresh** — screenshots retaken against the synthetic `futbold_demo` dataset (dropped
+  afterwards), Features list brought up to date, Node prerequisite corrected to 20.19+ (Vite 7), a
+  Testing section, links to the DB-migration and R2 runbooks, and the GSD link pointed at gsd-core
+- **CLAUDE.md drift fixes** — the stale table/migration count and the `/p/:token` public-route note
+
+**Key context:** operator declined linking player names app-wide (only `/roster` links today) and
+the large-file refactors (`PlayerTradingCard.tsx`, `MatchEventTable.tsx`). No backend or schema
+change expected, so V16 stays free. Screenshots must use fabricated data only — the v4.0 recapture
+existed to remove real minors' PII.
+
 ## Last Milestone: v5.6 Player Page Responsive Polish — ✅ SHIPPED 2026-09-30
 
 **Goal (delivered):** Fix three rough edges on the player pages: the tournament dropdown cropped on
@@ -703,8 +721,11 @@ integration seams, 4/4 E2E flows, 0 blockers.
 
 ### Active
 
-**No active milestone.** v5.6 shipped 2026-09-30; start the next with `/gsd-new-milestone`. Phase
-numbering continues from **111** (next phase is **112**), and Flyway **V16** is still free.
+**v5.7 Roster Photo Link & Docs Refresh** (started 2026-09-30; phases from **112**; V16 free):
+
+- [ ] Roster avatar links to the player page (desktop table and phone card stack)
+- [ ] README refreshed: synthetic screenshots, current Features, Node 20.19+, Testing section, runbook links, GSD link
+- [ ] CLAUDE.md drift fixed: table/migration count, public player-view route
 
 **Carried forward, not yet scoped:**
 
@@ -1311,3 +1332,4 @@ This document evolves at phase transitions and milestone boundaries.
 *2026-09-27 after v5.5 milestone. Shipped and archived v5.5 Player View Polish & Pitch (Phases 108–109, 3 plans, 6/6 requirements; milestone audit **tech_debt**, 0 blockers). Closeout was override_closeout: 1 newly acknowledged (the pre-existing `MultiSelectDropdown` crop below 360px, found in 109 UAT), 2 carried forward. Both 108 debt items were resolved before close. Next phase 110; V16 free.*
 *2026-09-27: started milestone v5.6 Player Page Responsive Polish. Three operator asks, all frontend: the tournament dropdown crop below 360px on `/players/{id}` (the pending todo from 109 UAT), pitch bubbles and labels too small at 640px and wider on the player-page Pitch view, and no click feedback on the Player link dialog's Copy button. Operator calls at scoping: the dropdown fix follows `/matches` (the filter wraps to its own row; `/cards`, `/stats`, `/matches` verified not to crop, so out of scope); the pitch change is player page only, with `/stats` sizing unchanged; copy feedback is an inline checkmark and "Copied" label, with no toast library. SEED-001 stays dormant; gsd-core defect 2 still monitor-only (present on 1.15.0). No research pass. Phase numbering continues from 109.*
 *2026-09-30 after v5.6 milestone. Shipped and archived v5.6 Player Page Responsive Polish (Phases 110–111, 5 plans, 4/4 requirements). The first audit read **tech_debt**; Phase 111's missing VALIDATION/SECURITY/UI-REVIEW and five cheap review notes were closed before the close, and the re-audit read **passed**. Closeout was verified_closeout: the G-111-4 debug session was resolved, and 2 earlier acknowledgements carry forward. `.planning/debug/` added to the CLAUDE.md archive policy. Next phase 112; V16 free.*
+*2026-09-30: started milestone v5.7 Roster Photo Link & Docs Refresh. One operator ask (roster photo links to `/players/{id}` like the name), plus a README review and product/code-quality suggestions requested from Claude. Operator took the README refresh and CLAUDE.md drift fixes; declined app-wide player-name links and the large-file refactors. SEED-001 stays dormant; gsd-core defect 2 still monitor-only. No research pass. Phase numbering continues from 111.*

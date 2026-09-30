@@ -1,19 +1,16 @@
 ---
 gsd_state_version: "1.0"
-milestone: v5.6
-milestone_name: Player Page Responsive Polish
-status: Awaiting next milestone
-stopped_at: Milestone v5.6 shipped 2026-09-30 (tag v5.6); no active milestone — next is /gsd-new-milestone, starting at Phase 112
-last_updated: "2026-09-30T15:56:43.442Z"
+milestone: v5.7
+milestone_name: Roster Photo Link & Docs Refresh
+status: planning
+last_updated: "2026-09-30T23:21:23.225Z"
 last_activity: 2026-09-30
-last_activity_desc: Milestone v5.6 completed and archived
-state_head: 948b2bf8cfd49ca8250e3002e224c02a185bc70e
 progress:
-  total_phases: 2
-  completed_phases: 2
-  total_plans: 5
-  completed_plans: 5
-current_phase: 111
+  total_phases: 0
+  completed_phases: 0
+  total_plans: 0
+  completed_plans: 0
+  percent: 0
 ---
 
 # Project State: Futbold
@@ -29,10 +26,10 @@ See: .planning/PROJECT.md (updated 2026-09-30 at the v5.6 close)
 
 ## Current Position
 
-Phase: Milestone v5.6 complete
+Phase: Not started (defining requirements)
 Plan: —
-Status: Awaiting next milestone
-Last activity: 2026-09-30 — Milestone v5.6 completed and archived
+Status: Defining requirements
+Last activity: 2026-09-30 — Milestone v5.7 started
 
 ## Milestone History — v5.1 (closed 2026-09-19)
 

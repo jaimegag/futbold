@@ -2,38 +2,37 @@
 gsd_state_version: "1.0"
 milestone: v5.6
 milestone_name: Player Page Responsive Polish
-current_phase: 111
-status: completed
-stopped_at: "Phase 111 complete (G-111-4 closed by 111-02, re-verified passed); all v5.6 phases complete — next is /gsd-audit-milestone"
-last_updated: "2026-09-30T04:18:53.868Z"
+status: Awaiting next milestone
+stopped_at: Milestone v5.6 shipped 2026-09-30 (tag v5.6); no active milestone — next is /gsd-new-milestone, starting at Phase 112
+last_updated: "2026-09-30T15:56:43.442Z"
 last_activity: 2026-09-30
-last_activity_desc: Phase 111 complete
-state_head: d7784333084d6b57e43f76d1083c61135a178e69
+last_activity_desc: Milestone v5.6 completed and archived
+state_head: 948b2bf8cfd49ca8250e3002e224c02a185bc70e
 progress:
   total_phases: 2
   completed_phases: 2
-  total_plans: 4
-  completed_plans: 3
-  percent: 100
+  total_plans: 5
+  completed_plans: 5
+current_phase: 111
 ---
 
 # Project State: Futbold
 
 ## Project Reference
 
-See: .planning/PROJECT.md (updated 2026-09-27 at the v5.6 start)
+See: .planning/PROJECT.md (updated 2026-09-30 at the v5.6 close)
 
 **Core value:** A manager can run their entire team — roster to results — in one place, with stats flowing in automatically from SubTime CSV exports and available to players without extra work.
-**Current focus:** Phase 111 — Copy Link Feedback
+**Current focus:** Planning next milestone — v5.6 shipped 2026-09-30; next phase is 112, next Flyway migration V16
 
 ---
 
 ## Current Position
 
-Phase: 111
-Plan: Not started
-Status: All phases complete
-Last activity: 2026-09-30 — Phase 111 complete
+Phase: Milestone v5.6 complete
+Plan: —
+Status: Awaiting next milestone
+Last activity: 2026-09-30 — Milestone v5.6 completed and archived
 
 ## Milestone History — v5.1 (closed 2026-09-19)
 
@@ -95,13 +94,10 @@ promoted from PROJECT.md, and one Phase 80 residual. Same posture as v4.1 and v4
 
 ## Open Gaps Carried Forward
 
-- **`.planning/todos/pending/` holds two todos**, both `resolves_phase: null` and both tooling-only:
-  the gsd-core monitor (`2026-08-03-gsd-core-audit-open-count-cap-and-milestone-name.md`) and, filed
-  at v5.2 scoping, the CLAUDE.md version-staleness note
-  (`2026-09-20-claude-md-gsd-core-notes-pinned-to-1-13-0.md`). **The latter is in v5.4 scope as
-  DOC-18 / Phase 107** and will be closed there. Both v4.4-targeted todos — the
-  `scripts/__tests__` line cap and archiving finished artifacts under `milestones/` — were closed
-  by Phases 89 and 91 respectively.
+- **`.planning/todos/pending/` holds one todo**, `resolves_phase: null` and tooling-only: the
+  gsd-core monitor (`2026-08-03-gsd-core-audit-open-count-cap-and-milestone-name.md`), carried as an
+  acknowledged item. The CLAUDE.md version-staleness todo was closed by v5.4 Phase 107, and the
+  `MultiSelectDropdown` crop todo by v5.6 Phase 110 (VIEW-16). Both are in `todos/completed/`.
 - **`failsafe-binding.test.sh` is still the one plainly disproportionate suite.** TEST-18 replaced
   the global ceiling with per-suite proportionality rather than shrinking the file. Paydown
   direction is the corpus machinery (mutation appliers, fixture helpers, corpus drivers), never the
@@ -121,23 +117,13 @@ promoted from PROJECT.md, and one Phase 80 residual. Same posture as v4.1 and v4
   this as the retroactive audit** — measurement-first: fill genuine gaps, record the rest as named
   residuals, bounded to one gap-closure round.
 - **gsd-core defect 2** (`milestone_name` read-path mis-binding) — **reconfirmed on 1.14.0** during
-  v5.2 scoping (2026-09-20): `query progress` returned `milestone_name: null` while STATE.md line 4
-  carried the name correctly. That is the **sixth** consecutive version (1.9.1 → 1.14.0), not the
-  fifth recorded previously. Deliberately **not filed upstream** (operator decision 2026-08-22).
+  v5.2 scoping (2026-09-20) and again on 1.15.0 at the v5.5 close (2026-09-27): `query progress`
+  returned `milestone_name: null` while STATE.md line 4 carried the name correctly. That is the
+  **seventh** consecutive version (1.9.1 → 1.15.0); see CLAUDE.md for the current record. Deliberately **not filed upstream** (operator decision 2026-08-22).
   Standing monitor only. Defect 1's local `audit.cjs` patch is **retired** (fixed upstream in
   1.12.0) and defect 3 (`init.phase-op` on archived phases) is closed — the
   reapply-after-`/gsd-update` obligation for defect 1 is discharged. The 1.12.0 stale-hooks
   statusline false positive is also **retired** (fixed upstream in 1.13.0, #4092).
-- **CLAUDE.md's GSD section is pinned to gsd-core 1.13.0; the installed toolchain is 1.14.0.** Every
-  "re-verified against 1.13.0" claim and every `transition.md:NNN` / `verify-work.md:NNN` line
-  citation in that section is one version stale — documentation accuracy, not a known defect.
-  **In v5.4 scope as DOC-18 / Phase 107**: five specific claims carry an explicit "not re-checked
-  against the installed 1.14.0" marker (D-101-14) and will each be re-probed, updated or deleted.
-  Includes re-running `83-audit-count-sweep.sh` if that claim's re-check requires it.
-- **`MultiSelectDropdown` popover cropped on the right below 360px** — pending todo
-  `2026-09-27-tournament-dropdown-cropped-below-360px.md`, found in Phase 109 UAT, pre-existing
-  (`resolves_phase: null`). Acknowledged at the v5.5 close. The component is shared with `/cards`,
-  `/stats` and `/matches`; verify any fix in a real browser.
 - **`SEED-001`** (dormant) — GCP identity history scrub, fires only if the repo leaves private.
   Excluded again at v5.4 scoping (2026-09-24); trigger has not fired.
 
@@ -258,12 +244,12 @@ promoted from PROJECT.md, and one Phase 80 residual. Same posture as v4.1 and v4
 ## Session Continuity
 
 Last session: 2026-09-28T20:34:01.730Z
-Stopped at: Phase 111 complete (G-111-4 closed by 111-02, re-verified passed); all v5.6 phases complete — next is /gsd-audit-milestone
+Stopped at: Milestone v5.6 shipped 2026-09-30 (tag v5.6); no active milestone — next is /gsd-new-milestone, starting at Phase 112
 Resume file: None
 
 ## Operator Next Steps
 
-- Discuss Phase 110 with /gsd-discuss-phase 110
+- Start the next milestone with /gsd-new-milestone
 
 ### Quick Tasks Completed
 

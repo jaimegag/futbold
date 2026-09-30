@@ -1,5 +1,45 @@
 # Milestones
 
+## v5.6 Player Page Responsive Polish (Shipped: 2026-09-30)
+
+**Phases completed:** 2 phases (110–111), 5 plans, 11 tasks
+
+**Goal:** Close the player page's two layout rough edges: the Tournament filter dropdown cropped
+below 360px, and Pitch bubbles that did not scale with the pitch at wide viewports. Also give the
+Player link dialog's Copy button visible success/failure feedback.
+
+**Stats:** 86 commits before the close commits, over 4 days (2026-09-27 → 2026-09-30). Product code
+is 8 frontend files: +920 / −99, most of it `GetLinkDialog` tests. No backend or schema change, so
+V16 is still free. Git range: tag `v5.5` → tag `v5.6`.
+
+**Requirements:** 4/4 satisfied: VIEW-16, VIEW-17, VIEW-18 and SHARE-03 (VIEW-18 was added at
+Phase 110 UAT, when the operator reversed "/stats unchanged"). The first milestone audit returned
+**`tech_debt`**: Phase 111 was missing its VALIDATION, SECURITY and UI-REVIEW files, and 7 review
+notes were open. All of it was closed before the close: review IN-02/04/05/06/08 fixed in
+`9264ed54`, Nyquist tests C12–C16 added in `e5782147`, and the three files written. The re-audit
+returned **`passed`**: 4/4 requirements, 2/2 phases, 5/5 integration, 4/4 flows, Nyquist compliant
+on both phases.
+
+**Closeout:** `verified_closeout`. The pre-close audit found one open item: the G-111-4 debug
+session, still at `diagnosed` after its fix shipped. It was resolved and moved to
+`.planning/debug/resolved/` (`948b2bf8`) rather than acknowledged. **2 previously acknowledged items
+are carried forward** (one todo, one seed, from earlier closes). Verification freshness was clean:
+110 and 111 both read `passed`.
+
+**Known gaps (non-blocking):** none. Named residuals in Phase 111, deliberately not filed as todos:
+IN-07 (a second Generate can fire after close/reopen mid-request; transient error only), IN-03
+(screen readers also announce the revert to "Copy", a UI-SPEC choice), the combined step-4 360px
+measurement, and C8's mock-queue order dependence.
+
+**Key accomplishments:**
+
+- The `/players/{id}` Tournament filter moves onto its own row below `md`, the way `/matches` does, and was proven crop-free at 320/360/390px in a real browser without touching the shared `MultiSelectDropdown`.
+- The position pitch card now has one card-relative (cqw) sizing at every width, on both the player page and `/stats`. The viewport gate, sizing prop and desktop px formula were deleted, not bypassed (110-03, after the operator reversed "/stats unchanged" at UAT).
+- The Copy button in the Player link / QR dialog shows a checkmark and "Copied" for 2 seconds, or an inline "Couldn't copy" alert with the link selected for a manual copy. No toast library was added.
+- The dialog fits at 360px in both label states, including for a long unbroken player name. Proven by real-browser measurement against the dialog's content box, and pinned by 25 red-checked unit tests.
+
+---
+
 ## v5.5 Player View Polish & Pitch (Shipped: 2026-09-27)
 
 **Phases completed:** 2 phases (108–109), 3 plans, 7 tasks

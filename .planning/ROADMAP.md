@@ -1,6 +1,6 @@
 # Roadmap: Futbold
 
-**Updated:** 2026-09-27
+**Updated:** 2026-09-30
 
 ---
 
@@ -42,20 +42,33 @@
 - ✅ **v5.3 Stats Podium, Timeline Filter & Card Cleanup** — Phases 102–104 (shipped 2026-09-24)
 - ✅ **v5.4 v5.3 Residuals & GSD Notes Refresh** — Phases 105–107 (shipped 2026-09-26)
 - ✅ **v5.5 Player View Polish & Pitch** — Phases 108–109 (shipped 2026-09-27)
-- 🚧 **v5.6 Player Page Responsive Polish** — Phases 110–111 (in progress)
+- ✅ **v5.6 Player Page Responsive Polish** — Phases 110–111 (shipped 2026-09-30)
 
 ---
 
 ## Phases
 
-_Phases 1–109 (v0.1–v5.5) are complete and archived — per-milestone detail lives in
-`.planning/milestones/`, e.g. `v5.5-ROADMAP.md` for the phases 108–109 breakdown._
+_All phases 1–111 (v0.1–v5.6) are complete and archived — per-milestone detail lives in
+`.planning/milestones/`, e.g. `v5.6-ROADMAP.md` for the phases 110–111 breakdown._
 
-**Active milestone: v5.6 Player Page Responsive Polish** (Phases 110–111). Next Flyway migration is
-**V16** — still free, since this milestone is frontend-only (no backend/schema change).
+**No active milestone.** The next one starts at **Phase 112**; the next Flyway migration is
+**V16** (v5.6 needed no schema change, so V16 is still free). Start with `/gsd-new-milestone`.
 
-- [x] **Phase 110: Player Page Responsive Layout** - Tournament dropdown no longer cropped below 360px; Pitch view bubbles scale with the pitch at 640px and wider (completed 2026-09-27)
-- [x] **Phase 111: Copy Link Feedback** - Copy button in the Player link/QR dialog shows a checkmark + "Copied" confirmation, or a visible error on failure (completed 2026-09-30)
+<details>
+<summary>✅ v5.6 Player Page Responsive Polish (Phases 110–111) — SHIPPED 2026-09-30</summary>
+
+- [x] Phase 110: Player Page Responsive Layout (3/3 plans) — completed 2026-09-27
+- [x] Phase 111: Copy Link Feedback (2/2 plans) — completed 2026-09-30
+
+**Milestone goal (delivered):** The `/players/{id}` Tournament dropdown fits at 360px, the position
+pitch card sizes relative to itself at every width on the player page and `/stats`, and Copy in the
+Get Link dialog confirms success or failure inline.
+
+Full phase detail: `.planning/milestones/v5.6-ROADMAP.md`.
+Requirements (4/4): `.planning/milestones/v5.6-REQUIREMENTS.md`.
+Milestone audit (passed): `.planning/milestones/v5.6-MILESTONE-AUDIT.md`.
+
+</details>
 
 <details>
 <summary>✅ v5.5 Player View Polish & Pitch (Phases 108–109) — SHIPPED 2026-09-27</summary>
@@ -153,103 +166,6 @@ Milestone audit (passed, 9/9 requirements): `.planning/milestones/v5.0-MILESTONE
 
 ---
 
-## Phase Details
-
-### Phase 110: Player Page Responsive Layout
-
-**Goal**: On `/players/{id}` (manager, session-viewer, and token layouts), the Tournament filter
-dropdown is usable at narrow viewports and the Pitch view's position bubbles scale with the pitch
-at wide viewports — closing the two known layout rough edges on the player page.
-
-**Depends on**: Nothing (first phase of v5.6)
-
-**Requirements**: VIEW-16, VIEW-17, VIEW-18
-
-**Success Criteria** (what must be TRUE):
-  1. At a real browser viewport of 360px (the narrowest common phone width) on `/players/{id}`, in all three
-     reachable layouts (manager, session-viewer, token), opening the Tournament filter dropdown
-     shows the whole menu — not cropped on the right — because the filter moves onto its own row at
-     narrow widths, the way `/matches` already does.
-  2. `/cards`, `/stats`, and `/matches` are unmodified by this phase's dropdown fix — their filter
-     rows render exactly as before, spot-checked in a real browser.
-  3. On `/players/{id}` with Pitch selected, at 640px and wider in a real browser, the position
-     bubbles and their labels are sized relative to the pitch's own width, keeping the same visual
-     proportions the pitch already has below 640px (instead of the fixed px sizing tuned for
-     `/stats`' 168–330px grid cards).
-  4. On `/stats` with Pitch selected, at 640px and wider in a real browser, each pitch card keeps
-     the same proportions it has below 640px (VIEW-18). Amended at UAT, 2026-09-27: this criterion
-     previously required `/stats` to stay unchanged; the operator reversed that after comparing
-     the two sizings side by side.
-  5. `cd frontend && npm run lint && npm run test && npm run build` all pass (CLAUDE.md frontend
-     test gate).
-
-**Plans**: 3/3 plans complete (110-03 is the G-110-4 gap closure)
-
-**UI hint**: yes (waived per 110 D-08 — planned with `--skip-ui`)
-
-Plans:
-**Wave 1**
-
-- [x] 110-01-PLAN.md — Filter row stacks below md on the player page (VIEW-16): filterRow classes pinned by F1, a blocking 320px real-browser checkpoint in manager/viewer/token layouts, the D-04 opt-in prop on MultiSelectDropdown only if that measurement still misses, /cards /stats /matches spot-checks
-
-**Wave 2** *(blocked on Wave 1 completion)*
-
-- [x] 110-02-PLAN.md — Player-page pitch keeps phone proportions at 640px and wider (VIEW-17): PositionPitchCard `sizing` prop (fluid) passed only by PlayerPitchView, /stats default path pinned, UAT ratio check and /stats before/after (wave 2, after 110-01)
-
-**Wave 3** *(gap closure, G-110-4 from UAT; runs alone under `--gaps-only`)*
-
-- [x] 110-03-PLAN.md — /stats pitch keeps its below-640px proportions at 640px and wider (VIEW-18): PositionPitchCard gets one card-relative cqw sizing, and the viewport gate, the `sizing` prop and the desktop px formula are deleted (dissolves IN-01). The /stats tests are re-pinned red-first. UAT browser check on /stats at 639/640/1024/1440 and a player-page re-check
-
-### Phase 111: Copy Link Feedback
-
-**Goal**: Clicking Copy in the Player link / QR dialog gives the user visible confirmation of
-success or failure, with no new toast dependency.
-
-**Depends on**: Nothing (independent of Phase 110 — separate component: `GetLinkDialog`, not
-`MultiSelectDropdown` or `PositionPitchCard`)
-
-**Requirements**: SHARE-03
-
-**Success Criteria** (what must be TRUE):
-  1. In the Player link / QR dialog (reachable from `/roster` and from `/players/{id}`), clicking
-     the Copy button swaps its icon to a checkmark and its label to "Copied" for about 2 seconds,
-     then reverts to the normal Copy icon and label.
-  2. If `navigator.clipboard.writeText` rejects (clipboard write fails), the user sees a visible
-     inline error message instead of no feedback at all.
-  3. No toast library or other new dependency is introduced — the feedback renders inline inside the
-     existing dialog, matching the QR-download error pattern already in the same file.
-  4. `cd frontend && npm run lint && npm run test && npm run build` all pass (CLAUDE.md frontend
-     test gate).
-
-**Plans**: 2/2 plans complete (111-02 is the G-111-4 gap closure)
-
-**UI hint**: yes
-
-Plans:
-**Wave 1**
-
-- [x] 111-01-PLAN.md — Copy button feedback in GetLinkDialog (SHARE-03). Tracer: the success path, where Check and "Copied" show for 2000ms and a repeat click restarts the window (D-01, D-02, D-08). Then the failure path: an inline role=alert error under the URL row that also selects the link, with a missing Clipboard API treated as a failure (D-03 to D-07). Then the close and Regenerate resets (D-09). Red-first tests C0 to C6, the full frontend gate, and end-of-phase browser checks at desktop and 320px
-
-**Wave 2** *(gap closure, G-111-4 from UAT; runs alone under `--gaps-only`)*
-
-- [x] 111-02-PLAN.md — Copy/Copied button stays inside the Get Link dialog at 360px (G-111-4): min-w-0 on DialogContent's grid item and pr-8 on the title (Phase 92-04 pattern, dialog.tsx untouched), red-checked class-placement tests C9/C10, the frontend gate, a blocking real-browser right-edge-vs-content-box measurement at 360px and desktop in both label states, and UC-4 amended (UC-6 added)
-
----
-
-## Progress
-
-| Phase | Plans Complete | Status | Completed |
-|-------|----------------|--------|-----------|
-| 110 — Player Page Responsive Layout | 3/3 | Complete    | 2026-09-27 |
-| 111 — Copy Link Feedback | 2/2 | Complete    | 2026-09-30 |
-
-Phases 1–109 (v0.1–v5.5): all complete — see `.planning/milestones/` for per-milestone detail.
-
-**Active milestone: v5.6** (started 2026-09-27). Next Flyway migration is **V16** (still free — this
-milestone has no schema change in scope).
-
----
-
 ## Backlog
 
 _(empty)_
@@ -309,3 +225,4 @@ _(empty)_
 - v5.5 started: 2026-09-26
 - v5.5 archived: 2026-09-27
 - v5.6 started: 2026-09-27
+- v5.6 archived: 2026-09-30

@@ -87,28 +87,6 @@ export function GetLinkDialog({ player, open, onOpenChange }: GetLinkDialogProps
     // null return (404) is a valid result — no token exists yet
   });
 
-  // Per CLAUDE.md: always include `open` in deps for Radix Dialog reset effects.
-  // Also depend on existingTokenQuery.data so we update when the query resolves.
-  React.useEffect(() => {
-    if (!open) {
-      // Dialog closed — reset everything. Stale QR-download and copy feedback
-      // from the previous token must not survive.
-      dialogGenRef.current += 1; // WR-02: supersede any in-flight generate/regenerate
-      setGeneratedToken(null);
-      setConfirmRegenerate(false);
-      setQrError(null);
-      setQrDownloading(false);
-      resetCopyFeedback();
-      generateMutation.reset(); // WR-02: a stale error/data must not carry into the next open
-    } else if (existingTokenQuery.data?.token) {
-      // Dialog opened and server confirms a token exists — pre-populate
-      setGeneratedToken(existingTokenQuery.data.token);
-    }
-    // generateMutation is intentionally excluded: it is a new object every
-    // render, and this effect only needs its stable `.reset()` method on close.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open, player?.id, existingTokenQuery.data, resetCopyFeedback]);
-
   const generateMutation = useMutation({
     mutationFn: ({ playerId }: { playerId: number; gen: number }) =>
       playerViewApi.generateToken(playerId),
@@ -129,6 +107,29 @@ export function GetLinkDialog({ player, open, onOpenChange }: GetLinkDialogProps
       resetCopyFeedback();
     },
   });
+
+  // IN-06: `reset` is bound once in MutationObserver's constructor, so its
+  // identity is stable across renders and it can sit in the deps array below.
+  const { reset: resetGenerate } = generateMutation;
+
+  // Per CLAUDE.md: always include `open` in deps for Radix Dialog reset effects.
+  // Also depend on existingTokenQuery.data so we update when the query resolves.
+  React.useEffect(() => {
+    if (!open) {
+      // Dialog closed — reset everything. Stale QR-download and copy feedback
+      // from the previous token must not survive.
+      dialogGenRef.current += 1; // WR-02: supersede any in-flight generate/regenerate
+      setGeneratedToken(null);
+      setConfirmRegenerate(false);
+      setQrError(null);
+      setQrDownloading(false);
+      resetCopyFeedback();
+      resetGenerate(); // WR-02: a stale error/data must not carry into the next open
+    } else if (existingTokenQuery.data?.token) {
+      // Dialog opened and server confirms a token exists — pre-populate
+      setGeneratedToken(existingTokenQuery.data.token);
+    }
+  }, [open, player?.id, existingTokenQuery.data, resetCopyFeedback, resetGenerate]);
 
   const shareUrl = generatedToken && player
     ? `${window.location.origin}/players/${player.id}?token=${generatedToken}`
@@ -152,8 +153,10 @@ export function GetLinkDialog({ player, open, onOpenChange }: GetLinkDialogProps
       setCopied(true);
       copyTimerRef.current = setTimeout(() => setCopied(false), COPY_FEEDBACK_TIMEOUT_MS);
     } catch (err) {
-      if (attempt !== copyAttemptRef.current) return; // superseded — drop this result
+      // IN-04: log before the supersession guard, so a failure that settles after
+      // a close, Regenerate or re-click still leaves a diagnostic.
       console.error('Copy failed:', err);
+      if (attempt !== copyAttemptRef.current) return; // superseded — drop this result
       setCopyError("Couldn't copy — select the link and copy it manually");
       setCopied(false);
       // D-04: focus first — select() alone need not focus the input, and Ctrl/⌘+C
@@ -236,10 +239,15 @@ export function GetLinkDialog({ player, open, onOpenChange }: GetLinkDialogProps
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent>
-        <DialogHeader>
+        {/* IN-05: DialogHeader is a sibling grid item of the body div below, so it
+            needs the same min-w-0, and wrap-anywhere lets a single unbroken name
+            break instead of widening the column (G-111-4 through the header). */}
+        <DialogHeader className="min-w-0">
           {/* pr-8 clears DialogContent's absolutely-positioned close button
-              (top-4 right-4); without it a player name can run under the X. */}
-          <DialogTitle className="pr-8">
+              (top-4 right-4); without it a player name can run under the X.
+              IN-08: pl-8 below sm keeps the centred mobile title aligned with the
+              description; from sm up the header is left-aligned, so pl-0. */}
+          <DialogTitle className="pl-8 pr-8 sm:pl-0 wrap-anywhere">
             Player Link{player ? ` — ${player.name}` : ''}
           </DialogTitle>
           <DialogDescription>
@@ -317,7 +325,6 @@ export function GetLinkDialog({ player, open, onOpenChange }: GetLinkDialogProps
                   className="min-w-24 shrink-0"
                   aria-live="polite"
                   onClick={handleCopy}
-                  title="Copy link"
                 >
                   {copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
                   {copied ? 'Copied' : 'Copy'}

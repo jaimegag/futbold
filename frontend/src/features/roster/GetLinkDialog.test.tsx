@@ -288,6 +288,8 @@ describe('SHARE-03: copy link feedback', () => {
     expect(copyButton.classList.contains('min-w-24')).toBe(true);
     expect(copyButton.classList.contains('shrink-0')).toBe(true);
     expect(copyButton.getAttribute('aria-live')).toBe('polite');
+    // IN-02: no tooltip — it repeated the label and contradicted it once Copied.
+    expect(copyButton.hasAttribute('title')).toBe(false);
 
     const textbox = screen.getByRole('textbox') as HTMLInputElement;
     expect(textbox.classList.contains('flex-1')).toBe(true);
@@ -628,5 +630,25 @@ describe('SHARE-03: copy link feedback', () => {
 
     const title = await screen.findByRole('heading', { name: /player link/i });
     expect(title.classList.contains('pr-8')).toBe(true);
+    // IN-08: symmetric padding below sm keeps the centred title aligned with the
+    // description; left padding is dropped from sm up, where the header is left-aligned.
+    expect(title.classList.contains('pl-8')).toBe(true);
+    expect(title.classList.contains('sm:pl-0')).toBe(true);
+  });
+
+  // IN-05: DialogHeader is a sibling grid item of the body div. Without its own
+  // min-w-0, an unbroken name wider than the content box widens the shared column
+  // and brings G-111-4 back through the header; wrap-anywhere lets that name break.
+  it('C11: IN-05 — the header grid item carries min-w-0 and the title can break inside a word', async () => {
+    renderDialog();
+
+    const title = await screen.findByRole('heading', { name: /player link/i });
+    const dialog = screen.getByRole('dialog');
+    const headerItem = Array.from(dialog.children).find((child) => child.contains(title));
+
+    expect(headerItem).toBeDefined();
+    expect(headerItem).not.toBe(title);
+    expect(headerItem?.classList.contains('min-w-0')).toBe(true);
+    expect(title.classList.contains('wrap-anywhere')).toBe(true);
   });
 });

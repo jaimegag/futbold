@@ -221,7 +221,7 @@ success or failure, with no new toast dependency.
   4. `cd frontend && npm run lint && npm run test && npm run build` all pass (CLAUDE.md frontend
      test gate).
 
-**Plans**: 1/2 plans executed (111-02 is the G-111-4 gap closure)
+**Plans**: 2/2 plans executed (111-02 is the G-111-4 gap closure)
 
 **UI hint**: yes
 
@@ -232,7 +232,7 @@ Plans:
 
 **Wave 2** *(gap closure, G-111-4 from UAT; runs alone under `--gaps-only`)*
 
-- [ ] 111-02-PLAN.md — Copy/Copied button stays inside the Get Link dialog at 360px (G-111-4): min-w-0 on DialogContent's grid item and pr-8 on the title (Phase 92-04 pattern, dialog.tsx untouched), red-checked class-placement tests C9/C10, the frontend gate, a blocking real-browser right-edge-vs-content-box measurement at 360px and desktop in both label states, and UC-4 amended (UC-6 added)
+- [x] 111-02-PLAN.md — Copy/Copied button stays inside the Get Link dialog at 360px (G-111-4): min-w-0 on DialogContent's grid item and pr-8 on the title (Phase 92-04 pattern, dialog.tsx untouched), red-checked class-placement tests C9/C10, the frontend gate, a blocking real-browser right-edge-vs-content-box measurement at 360px and desktop in both label states, and UC-4 amended (UC-6 added)
 
 ---
 
@@ -241,7 +241,7 @@ Plans:
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 110 — Player Page Responsive Layout | 3/3 | Complete    | 2026-09-27 |
-| 111 — Copy Link Feedback | 1/1 | In Progress|  |
+| 111 — Copy Link Feedback | 2/2 | In Progress|  |
 
 Phases 1–109 (v0.1–v5.5): all complete — see `.planning/milestones/` for per-milestone detail.
 

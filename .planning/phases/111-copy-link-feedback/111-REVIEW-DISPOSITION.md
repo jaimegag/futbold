@@ -61,7 +61,7 @@ recorded: 2026-09-30T03:31:44.042Z
 | IN-08 | info | open | - |
 | WR-02 | warning | fixed | 111-REVIEW-FIX.md (not in the current review) |
 | WR-01 | warning | fixed | 111-REVIEW-FIX.md (not in the current review) |
-| IN-01 | info | open | - (not in the current review) |
+| IN-01 | info | fixed | 72406cc2 (confirmed resolved by the prior review; not in the current review) |
 
 Dispositions: `open` (recorded, not yet triaged), `fixed`, `skipped`, `deferred`.
 Set `deferred` by hand and put the reason in the Source cell; both are preserved. A `|` in the reason is kept as prose and escaped on the next run.

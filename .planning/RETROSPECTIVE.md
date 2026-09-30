@@ -4,6 +4,57 @@ Living retrospective — one section per milestone, cross-milestone trends at bo
 
 ---
 
+## Milestone: v5.6 — Player Page Responsive Polish
+
+**Shipped:** 2026-09-30
+**Phases:** 2 (110–111) | **Plans:** 5 | **Tasks:** 11
+
+### What Was Built
+- The `/players/{id}` filter row stacks below `md`, so the Tournament and Season menus open fully
+  at 320/360/390px in every layout, with the shared `MultiSelectDropdown` untouched (VIEW-16)
+- One card-relative (cqw) sizing for the position pitch card at every width, on the player page and
+  `/stats`; the viewport gate, sizing prop and desktop px formula were deleted (VIEW-17/18)
+- Copy in the Get Link dialog shows a checkmark and "Copied" for 2 seconds, or an inline error with
+  the link selected; the dialog fits at 360px in both label states, long unbroken names included
+  (SHARE-03)
+
+### What Worked
+- **A UAT reversal was absorbed as one plan that deleted code.** The operator reversed "/stats
+  unchanged" at 110 UAT. SC-4 was amended into VIEW-18 in the same commit, and 110-03 removed the
+  gate instead of adding a second branch. The earlier truths were recorded as overrides, not failures.
+- **The debug session's counterfactual sweep made G-111-4 a one-line fix.** It reproduced the
+  developer's 362px threshold exactly and tested three candidate fixes before any plan was written.
+- **Measuring against the content box, not reading a one-liner.** 111-01's UAT one-liner read green
+  while the button stuck out 2px; 111-02 was accepted only on measured `rowOver`/`buttonOver` of 0.
+
+### What Was Inefficient
+- **The artifact-coverage gap recurred on the user-facing phase.** Phase 111 reached the audit with
+  no VALIDATION.md, SECURITY.md or UI-REVIEW.md, although all three capabilities are on. Only the
+  milestone audit saw it, for the third time (v4.1 P76, v5.2 P100, v5.6 P111).
+- **Each post-verification change re-opened the report.** The review fixes and then the Nyquist
+  tests each staled 111-VERIFICATION, so it was re-verified twice in one afternoon. Doing the tests
+  and fixes first and re-verifying once would have cost one run.
+
+### Patterns Established
+- A debug session left at `diagnosed` after its fix ships blocks a verified closeout: resolve it
+  into `.planning/debug/resolved/`, don't acknowledge it. `.planning/debug/` now has policy rows.
+- "Suggested, not strict": after the one gap-closure round, cheap info-level review notes can still
+  be fixed at the close if the operator asks, each red-checked and browser-proven where layout-bound.
+
+### Key Lessons
+- The v5.5 lesson "a wrapping fix needs a test with an unbroken word" recurred in a different
+  element: IN-05 reopened G-111-4 through the *header* grid item for an unbroken name. When one grid
+  item gets `min-w-0`, check its siblings in the same track.
+- Batch post-verification work (fixes, then tests) before re-verifying, so a phase is re-verified
+  once rather than once per commit.
+
+### Cost Observations
+- Sessions: not recorded
+- Notable: the first audit read tech_debt and the re-audit read passed within one session; the
+  closing work (5 fixes, 5 tests, 3 artifacts, 2 re-verifications) outweighed Phase 111's own diff.
+
+---
+
 ## Milestone: v5.5 — Player View Polish & Pitch
 
 **Shipped:** 2026-09-27
@@ -1729,21 +1780,21 @@ overclaim into a real asymmetry between `milestone.cjs` (two accepted values) an
 | Milestone audit | — | — | — | — | — | — | — | — | — | — | — | … | passed 17/17 | passed 14/14 (after closing one artifact gap) | passed 14/14, integration 14/14, flows 4/4 | passed 12/12, integration 6/6, flows 3/3, 0 orphans | passed 12/12, 4/4 phases, integration clean, 0 broken flows, 0 orphans |
 
 **Addendum — v5.0 onward.** The wide table above still ends at v4.4; rather than back-fill it
-from memory (the same norm the header note sets), the two most recent milestones are recorded here
+from memory (the same norm the header note sets), the most recent milestones are recorded here
 with first-hand figures only, and `—` where a metric was never captured at the time.
 
-| Metric | v5.0 | v5.1 | v5.2 | v5.3 | v5.4 | v5.5 |
-|--------|------|------|------|------|------|------|
-| Phases | 4 (92–95) | 4 (96–99) | 2 (100–101) | 3 (102–104) | 3 (105–107) | 2 (108–109) |
-| Plans | 16 | 11 | 7 | 4 | 5 | 3 |
-| Tasks | 41 | 25 | 16 | 11 | 9 | 7 |
-| Requirements | 9/9 | 8/8 | 5/5 | 6/6 | 7/7 | 6/6 |
-| Commits / span | 140 over 7 days | 115 over 4 days | 60 over 3 days | 65 over 3 days | 68 over 3 days | 45 over 2 days |
-| Files changed | 51 code files (+4,476/−779) | 34 non-planning files (+1,335/−208); 101 total | 9 non-planning files (+866/−58); 44 total | 16 non-planning files (+1,743/−293); 67 total | 4 frontend files (+307/−61) plus CLAUDE.md; 53 total before the close | 10 frontend files (+1,424/−134); 39 total before the close |
-| Gap closure plans needed | 2 (94-04, 94-05) | 1 (98-03) — plus Phase 99 added mid-milestone from Phase 96 UAT | 0 — but three audit blockers closed post-hoc on Phase 100 (secure/validate/re-verify), which is the same cost under a different name | 0 | 1 (107-02, docs-only) | 0 — but review and audit residuals (109 WR-01..03, R-109-1, 108 WR-01) landed as separate commits with re-verification |
-| Milestone audit | passed 9/9, integration 9/9, flows 4/4, 0 blockers | tech_debt 8/8, phases 4/4, integration 8/8, flows 4/4, **0 blockers** | **gaps_found — 3 blockers**, all Phase 100 coverage artifacts, all closed in place; re-scored 5/5, 2/2, 3/3, 4/4 | tech_debt 6/6, phases 3/3, integration 6/6, flows 3/3, **0 blockers** | **passed** 7/7, phases 3/3, integration 4/4, flows 2/2, 0 blockers | tech_debt 6/6, phases 2/2, integration 7/7, flows 4/4, 0 blockers |
-| Closeout | verified_closeout (0 new, 3 carried) | override_closeout (0 new, 2 carried) — four stale digests, diagnosed not re-stamped | override_closeout (3 new, 2 carried) — one stale digest, cause narrowed to a single planning file | override_closeout (6 new, 3 carried) — acknowledgements only; **verification freshness clean** after the `covered_files` root-cause fix | **verified_closeout** (0 new, 2 carried) — two residual todos fixed at the close; 106/107 re-verified and re-fingerprinted | override_closeout (1 new, 2 carried) — one pre-existing todo acknowledged; **verification freshness clean** (108 re-verified 14/14 before close) |
-| UAT | 4 phases UAT-passed | 96 (4/4), 97 (4/4), 99 (1/1); **98 has no UAT file** — its two human checks were discharged in-session and recorded in 98-VERIFICATION.md | 100 (13/13, 0 issues) and 101 (10/10) — but 100's ran *after* the phase was marked complete, prompted by the audit | 102, 103, 104 all `complete` | 105 (4/4), 106 (3/3), 107 (1/1), 0 issues | 108 (5/5), 109 (6/6); 109 UAT found one pre-existing defect outside the phase |
+| Metric | v5.0 | v5.1 | v5.2 | v5.3 | v5.4 | v5.5 | v5.6 |
+|--------|------|------|------|------|------|------|------|
+| Phases | 4 (92–95) | 4 (96–99) | 2 (100–101) | 3 (102–104) | 3 (105–107) | 2 (108–109) | 2 (110–111) |
+| Plans | 16 | 11 | 7 | 4 | 5 | 3 | 5 |
+| Tasks | 41 | 25 | 16 | 11 | 9 | 7 | 11 |
+| Requirements | 9/9 | 8/8 | 5/5 | 6/6 | 7/7 | 6/6 | 4/4 |
+| Commits / span | 140 over 7 days | 115 over 4 days | 60 over 3 days | 65 over 3 days | 68 over 3 days | 45 over 2 days | 86 over 4 days |
+| Files changed | 51 code files (+4,476/−779) | 34 non-planning files (+1,335/−208); 101 total | 9 non-planning files (+866/−58); 44 total | 16 non-planning files (+1,743/−293); 67 total | 4 frontend files (+307/−61) plus CLAUDE.md; 53 total before the close | 10 frontend files (+1,424/−134); 39 total before the close | 8 frontend files (+920/−99) |
+| Gap closure plans needed | 2 (94-04, 94-05) | 1 (98-03) — plus Phase 99 added mid-milestone from Phase 96 UAT | 0 — but three audit blockers closed post-hoc on Phase 100 (secure/validate/re-verify), which is the same cost under a different name | 0 | 1 (107-02, docs-only) | 0 — but review and audit residuals (109 WR-01..03, R-109-1, 108 WR-01) landed as separate commits with re-verification | 1 (111-02, G-111-4) — plus post-audit closing work on 111: 5 review fixes, 5 Nyquist tests, 3 missing artifacts |
+| Milestone audit | passed 9/9, integration 9/9, flows 4/4, 0 blockers | tech_debt 8/8, phases 4/4, integration 8/8, flows 4/4, **0 blockers** | **gaps_found — 3 blockers**, all Phase 100 coverage artifacts, all closed in place; re-scored 5/5, 2/2, 3/3, 4/4 | tech_debt 6/6, phases 3/3, integration 6/6, flows 3/3, **0 blockers** | **passed** 7/7, phases 3/3, integration 4/4, flows 2/2, 0 blockers | tech_debt 6/6, phases 2/2, integration 7/7, flows 4/4, 0 blockers | tech_debt → **passed** after closing in-session: 4/4, phases 2/2, integration 5/5, flows 4/4 |
+| Closeout | verified_closeout (0 new, 3 carried) | override_closeout (0 new, 2 carried) — four stale digests, diagnosed not re-stamped | override_closeout (3 new, 2 carried) — one stale digest, cause narrowed to a single planning file | override_closeout (6 new, 3 carried) — acknowledgements only; **verification freshness clean** after the `covered_files` root-cause fix | **verified_closeout** (0 new, 2 carried) — two residual todos fixed at the close; 106/107 re-verified and re-fingerprinted | override_closeout (1 new, 2 carried) — one pre-existing todo acknowledged; **verification freshness clean** (108 re-verified 14/14 before close) | **verified_closeout** (0 new, 2 carried) — one debug session resolved, not acknowledged |
+| UAT | 4 phases UAT-passed | 96 (4/4), 97 (4/4), 99 (1/1); **98 has no UAT file** — its two human checks were discharged in-session and recorded in 98-VERIFICATION.md | 100 (13/13, 0 issues) and 101 (10/10) — but 100's ran *after* the phase was marked complete, prompted by the audit | 102, 103, 104 all `complete` | 105 (4/4), 106 (3/3), 107 (1/1), 0 issues | 108 (5/5), 109 (6/6); 109 UAT found one pre-existing defect outside the phase | 110 (3/3, after the G-110-4 reversal), 111 (4/5; the one issue, G-111-4, closed by 111-02) |
 
 **Trend confirmed in v5.1 — the staleness question is now a solved procedure, not a judgment call.**
 v5.0 established that `verification: stale` is a fingerprint question; v5.1 closed the loop by

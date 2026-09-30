@@ -687,6 +687,7 @@ integration seams, 4/4 E2E flows, 0 blockers.
 - ✓ The `/players/{id}` filter row stacks below 768px, so the Tournament and Season menus open fully inside a 360px viewport in every layout — v5.6 (VIEW-16)
 - ✓ The player-page pitch sizes its bubbles and labels relative to the pitch at every width, keeping phone proportions at 640px and wider — v5.6 (VIEW-17)
 - ✓ The `/stats` pitch cards use the same card-relative sizing at every width; the viewport-gated desktop px formula is gone — v5.6 (VIEW-18)
+- ✓ Copy in the Get Link dialog shows a checkmark and "Copied" for about 2 seconds, or an inline error when the clipboard write fails, with no toast library; the button stays inside the dialog at 360px — v5.6 (SHARE-03)
 
 ### Active
 

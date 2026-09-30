@@ -1,6 +1,6 @@
 ---
 phase: 111-copy-link-feedback
-verified: 2026-09-30T13:18:46Z
+verified: 2026-09-30T15:46:06Z
 status: passed
 score: 27/27 must-haves verified
 covered_files:
@@ -12,19 +12,25 @@ covered_files:
   - .planning/phases/111-copy-link-feedback/111-UI-SPEC.md
   - frontend/src/features/roster/GetLinkDialog.test.tsx
   - frontend/src/features/roster/GetLinkDialog.tsx
-covered_digest: "v2:sha256:0ce0e127e5f8e50aa184face7738a5aa165a408918ac4aefcc285d0da73afbc1"
-covered_files_note: "Planning-root docs (REQUIREMENTS/ROADMAP/STATE) deliberately excluded per CLAUDE.md. 111-REVIEW-DISPOSITION.md added this run because the residual classification below depends on it."
+covered_digest: "v2:sha256:a0be1317c998aa411089c7c904275b27e0fc89afa535d6db89354e3eee9da414"
+covered_files_note: "Planning-root docs (REQUIREMENTS/ROADMAP/STATE) deliberately excluded per CLAUDE.md. 111-REVIEW-DISPOSITION.md is covered because the residual classification below depends on it. Unchanged set on the fifth run; 111-VALIDATION.md, 111-SECURITY.md and 111-UI-REVIEW.md are cited in the body but not covered, since no verdict here depends on their bytes."
 behavior_unverified: 0
 overrides_applied: 0
 re_verification:
   previous_status: passed
   previous_score: 27/27
-  previous_verified: 2026-09-30T03:34:03Z
-  reason: "Prior report (d7784333) read stale: 9264ed54 changed both covered source files to close review items IN-02, IN-04, IN-05, IN-06 and IN-08. c3ed6848 updated 111-REVIEW-DISPOSITION.md (open 0)."
+  previous_verified: 2026-09-30T13:18:46Z
+  reason: "Prior report (2510d74c) read stale solely because e5782147 added C12-C16 to GetLinkDialog.test.tsx (+166/-0, Nyquist gap fills). GetLinkDialog.tsx is unchanged since 2510d74c. Focused re-verification: additions-only diff, gate re-run, all five new tests red-checked."
   gaps_closed: []
   gaps_remaining: []
   regressions: []
-  residuals_resolved:
+  residuals_pinned_by_e5782147:
+    - "WR-01 catch guard (M2): C12, C15"
+    - "resetGenerate() on close (W3): C13"
+    - "invalidate by pinned playerId (W4/W5): C14"
+    - "IN-04 log-before-guard order: C12, C15"
+    - "unmount timer clear (D-09 unmount half): C16"
+  residuals_resolved_prior_run_9264ed54:
     - "IN-02: redundant title=\"Copy link\" removed"
     - "IN-04: console.error now runs before the supersession guard"
     - "IN-05: DialogHeader min-w-0 + DialogTitle wrap-anywhere; the unbroken-name overflow is gone (was the coincidental-reliance item on truth 20)"
@@ -35,11 +41,48 @@ re_verification:
 # Phase 111: Copy Link Feedback Verification Report
 
 **Phase Goal:** Clicking Copy in the Player link / QR dialog gives the user visible confirmation of success or failure, with no new toast dependency.
-**Verified:** 2026-09-30T13:18:46Z (HEAD `c3ed6848`)
+**Verified:** 2026-09-30T15:46:06Z (HEAD `64c2a46e`); full must-have pass 2026-09-30T13:18:46Z (HEAD `c3ed6848`)
 **Status:** passed
-**Re-verification:** Yes, the fourth run. The prior report (2026-09-30T03:34:03Z, `passed`, 27/27, commit `d7784333`) went stale when `9264ed54` edited both covered source files. This run re-checks every must-have against HEAD and looks for regressions from that commit.
+**Re-verification:** Yes, the fifth run, and a focused one. The fourth-run report (`2510d74c`, `passed`, 27/27) went stale only because `e5782147` added tests C12–C16 to the covered test file. Everything below "Fifth Run" is the fourth run's full pass, updated where C12–C16 change a verdict.
 
-## What Changed Since the Prior Run
+## Fifth Run: Re-verification After `e5782147` (Nyquist Tests C12–C16)
+
+- **Scope, re-derived:** `git diff --stat 2510d74c HEAD` lists `GetLinkDialog.test.tsx` (+166)
+  plus three new phase docs (`111-VALIDATION.md`, `111-SECURITY.md`, `111-UI-REVIEW.md`). Nothing
+  else changed. `GetLinkDialog.tsx`, the package files and `components/ui/dialog.tsx` are untouched.
+- **Additions only:** the test-file diff has zero removed lines (the only `-` line is the `--- a/`
+  header). No existing assertion was removed or weakened. The one non-test-body addition is an
+  `import { queryKeys }` used by C14.
+- **Gate, run once at `64c2a46e`:** `npx vitest run src/features/roster/GetLinkDialog.test.tsx`
+  gives 25/25. `npm run lint` exit 0. `npm run test` exit 0, **46 files / 584 passed** (579 + 5;
+  default parallel run, no flake). `npm run build` exit 0, with only the existing >500kB chunk advisory.
+- **Red-check, all five new tests, scratch copy of `frontend/`** (the repo's `GetLinkDialog.tsx`
+  was never edited; `cmp` against the scratch original was identical and `git diff --quiet` was
+  clean afterwards):
+
+  | Mutation of `GetLinkDialog.tsx` | Result (25 tests) | New test(s) red |
+  |---------------------------------|-------------------|-----------------|
+  | none | 25 pass | — |
+  | WR-01 catch guard deleted (`:159`) | 2 fail | **C12, C15** |
+  | `resetGenerate()` on close deleted (`:127`) | 1 fail | **C13** |
+  | `onSuccess` invalidates by `player?.id` instead of pinned `playerId` (`:96`) | 1 fail | **C14** |
+  | `console.error` moved after the supersession guard (IN-04 reverted) | 2 fail | **C12, C15** |
+  | unmount cleanup `bumpCopyAttempt()` deleted (`:79`) | 1 fail | **C16** |
+
+  Each mutation reds only the new test(s) aimed at it. C0–C11 stay green under all five, so the new
+  tests add coverage without changing what the old ones prove. The WR-01 catch guard and the IN-04
+  log order are both pinned by C12 and C15 together: either mutation reds both tests.
+- **Effect on the verdict:** none on status or score. The five paths the fourth run listed as
+  "unpinned by the committed suite, behaviour proven by scratch probes" are now pinned by committed
+  tests. They are moved out of the residual table below, and the WR-01/WR-02 table and the IN-04 row
+  are updated to match.
+- **New phase artifacts since `2510d74c`, cross-checked:** `111-VALIDATION.md` (`b0fbbeed`,
+  `status: validated`, `nyquist_compliant: true`; it names C12–C16 as its gap fills, which is what
+  the table above confirms). `111-SECURITY.md` (`fc3e7ddc`, `status: verified`, `threats_open: 0`).
+  `111-UI-REVIEW.md` (`64c2a46e`, 22/24; the two 3/4 pillars cite UC-3's accepted no-pending-state
+  and the deferred IN-07, both already named residuals below). None of them contradicts a truth here.
+
+## What Changed in the Fourth Run
 
 - **Scope, re-derived:** `git diff d7784333 HEAD --stat -- frontend backend` lists only
   `GetLinkDialog.tsx` (+34/-27) and `GetLinkDialog.test.tsx` (+22). The diff over
@@ -105,7 +148,7 @@ The goal is still met at HEAD:
 | ID | Fix at HEAD | Pinned by | Red-check (this verifier, scratch copy) | Status |
 |----|-------------|-----------|------------------------------------------|--------|
 | IN-02 | No `title=` on the Copy button (`:322-328`; `grep title=` 0 matches) | C1 `hasAttribute('title') === false` | Put `title="Copy link"` back: **C1 fails alone** | ✓ RESOLVED |
-| IN-04 | `console.error` at `:158`, before the guard at `:159` | Not in the committed suite (logging only) | Scratch probe P-IN04 (a late rejection after close still logs `'Copy failed:'`, with no alert on reopen) passes at HEAD. With the old order restored, **P-IN04 fails** | ✓ RESOLVED (behaviour proven by a probe; no committed pin, see Info) |
+| IN-04 | `console.error` at `:158`, before the guard at `:159` | C12, C15 (added in `e5782147`) | Scratch probe P-IN04 passed at HEAD in the fourth run. Fifth run: with the old order restored, **C12 and C15 fail** | ✓ RESOLVED (now pinned by the committed suite) |
 | IN-05 | `DialogHeader className="min-w-0"` (`:245`), title `wrap-anywhere` (`:250`) | C11 | Removing header `min-w-0`: **C11 fails alone**. Removing `wrap-anywhere`: **C11 fails alone**. Headless Chrome 360px, 36-char unbroken name: old rowOver 89 / dialogOverflowX 65, new 0 / 0 | ✓ RESOLVED |
 | IN-06 | `useMutation` (`:90`) above the reset effect (`:117`). `const { reset: resetGenerate } = generateMutation` (`:113`) in deps (`:132`). No `eslint-disable` in the file | lint (exhaustive-deps) + the committed suite | Stability is confirmed in source: `useMutation.js` holds the observer in `useState`, and `mutationObserver.js` `bindMethods()` binds `reset` once (TanStack Query 5.90.20). Mutated to an unstable `() => generateMutation.reset()`: eslint warns, and the committed suite **crashes its worker with a V8 OOM** (8 of 20 tests never finish, from a render loop). Dropping `resetGenerate` from deps: eslint warns about the missing dependency | ✓ RESOLVED |
 | IN-08 | `pl-8 … sm:pl-0` (`:250`) | C10 | Removing `pl-8 … sm:pl-0`: **C10 fails alone**. Headless Chrome 360px, short name: title-vs-description text-centre offset old −16, new 0. At 1280px old and new are identical on every metric | ✓ RESOLVED |
@@ -120,16 +163,16 @@ IN-06 moved the close-reset effect below `useMutation`. So `useMutation`'s inter
 report relied on in its W4 note. Every guard was re-mutated at HEAD. For the paths the committed
 suite does not pin, probes P5a, P5b, P6 and P9 were rebuilt in a scratch copy.
 
-| Mutation at HEAD | Committed suite (20) | Scratch probes (6) | Verdict |
+| Mutation at HEAD | Committed suite (20 in run 4; 25 in run 5) | Scratch probes (6) | Verdict |
 |------------------|----------------------|--------------------|---------|
 | none (HEAD) | 20 pass | 6 pass | ✓ baseline |
 | WR-01 success guard `:151` deleted | **C7 fails** | — | ✓ pinned |
-| WR-01 catch guard `:159` deleted | all pass | — | ⚠️ unpinned (carried residual M2) |
+| WR-01 catch guard `:159` deleted | all pass (20); **C12, C15 fail** (25, fifth run) | — | ✓ pinned since `e5782147` |
 | WR-02 gen bump `:121` deleted | **C8 fails** | P9 fails | ✓ pinned |
 | WR-02 gen guard `:100` deleted | **C8 fails** | — | ✓ pinned |
-| `resetGenerate()` `:127` deleted (W3) | all pass | **P5a, P5b, P9 fail** | ✓ behaviour correct; unpinned by the suite (carried residual) |
-| invalidate by `player?.id` (W4) | all pass | **P6 fails** | ✓ behaviour correct. **No longer masked**, because the reorder means the close render's null-player options now reach the in-flight mutation. The shipped code pins the id through the mutation variables (`:96`), so it is unaffected. Unpinned by the suite (carried residual) |
-| unmount `bumpCopyAttempt` `:79` deleted | all pass | — | ⚠️ unpinned (the unmount half of D-09 has never had a test; noted, not a gap) |
+| `resetGenerate()` `:127` deleted (W3) | all pass (20); **C13 fails** (25, fifth run) | **P5a, P5b, P9 fail** | ✓ pinned since `e5782147` |
+| invalidate by `player?.id` (W4) | all pass (20); **C14 fails** (25, fifth run) | **P6 fails** | ✓ **No longer masked**, because the reorder means the close render's null-player options now reach the in-flight mutation. The shipped code pins the id through the mutation variables (`:96`), so it is unaffected. Pinned since `e5782147` |
+| unmount `bumpCopyAttempt` `:79` deleted | all pass (20); **C16 fails** (25, fifth run) | — | ✓ pinned since `e5782147` (C16 asserts `clearTimeout` on the exact 2000ms revert timer id) |
 
 WR-02 therefore holds at HEAD by explicit design (the pinned `playerId` plus the generation ref).
 Nothing depends on effect order. The reorder turned a masked W4 mutation into a detectable one.
@@ -153,7 +196,7 @@ None is left flagged.
 | Artifact | Expected | Status | Details |
 |----------|----------|--------|---------|
 | `frontend/src/features/roster/GetLinkDialog.tsx` | SHARE-03 feedback; the G-111-4 grid-item fix; the IN-05/IN-08 header and title classes; IN-06 deps | ✓ VERIFIED | `:24, 90-132, 138-167, 245, 250, 264, 320-341`. Rendered by both pages |
-| `frontend/src/features/roster/GetLinkDialog.test.tsx` | SHARE-03 describe C0–C11 | ✓ VERIFIED | 20/20 pass. Non-vacuous per the mutation table above |
+| `frontend/src/features/roster/GetLinkDialog.test.tsx` | SHARE-03 describe C0–C16 | ✓ VERIFIED | 25/25 pass (fifth run). Non-vacuous per the mutation tables above; C12–C16 red-checked in the fifth run |
 | `.planning/phases/111-copy-link-feedback/111-UI-SPEC.md` | UC-4 amended, UC-6 added | ✓ VERIFIED | Unchanged since the prior run |
 | `.planning/phases/111-copy-link-feedback/111-REVIEW-DISPOSITION.md` | Every finding dispositioned | ✓ VERIFIED | `open: 0`, `total: 10`. IN-02/04/05/06/08 are `fixed` (`9264ed54`), IN-03 `skipped`, IN-07 `deferred`, and the table matches the YAML |
 
@@ -181,10 +224,11 @@ None is left flagged.
 
 | Behavior | Command | Result | Status |
 |----------|---------|--------|--------|
-| Full frontend gate (run once) | `npm run lint`; `npm run test`; `npm run build` in `frontend/` | exit 0 / 0 / 0; 46 files, 579 tests | ✓ PASS |
+| Full frontend gate (run once per run) | `npm run lint`; `npm run test`; `npm run build` in `frontend/` | Run 4: exit 0 / 0 / 0, 46 files, 579 tests. Run 5 (`64c2a46e`): exit 0 / 0 / 0, 46 files, 584 tests | ✓ PASS |
+| C12–C16 non-vacuous (run 5) | 5 single-line mutations, scratch copy (Fifth Run table) | each reds exactly its targeted new test(s) | ✓ PASS |
 | New tests red on the pre-fix component | `9264ed54~1` component + HEAD test file, scratch copy | C1, C10, C11 fail; 17 pass | ✓ PASS |
 | Per-class / per-guard pins | 10 single-line mutations, scratch copy (tables above) | each fails exactly its named test | ✓ PASS |
-| WR-02 / IN-04 behaviour | 6 scratch probes (P5a, P5b, P6, P9, P-IN04, P-loop) | 6/6 at HEAD; each targeted mutation reds its probe | ✓ PASS |
+| WR-02 / IN-04 behaviour (run 4) | 6 scratch probes (P5a, P5b, P6, P9, P-IN04, P-loop) | 6/6 at HEAD; each targeted mutation reds its probe | ✓ PASS |
 | Layout at 360 / 1280 | headless Chrome, real built CSS, 360px iframe | see truths 15, 20 and IN-05/IN-08 | ✓ PASS |
 
 The scratch frontend copy, the probe file and the HTML pages were in the session scratchpad and
@@ -212,7 +256,6 @@ calibration rule 2) are:
 |----|------|---------|----------|----------|
 | IN-03 | GetLinkDialog.tsx `:326` | `aria-live` also announces the revert to "Copy" | ℹ️ Info | **Skipped** by disposition: the UI-SPEC put `aria-live` on the Button to mirror Download QR |
 | IN-07 | GetLinkDialog.tsx `:127` | `resetGenerate()` on close re-enables Generate for the same player while a POST is in flight | ℹ️ Info | **Deferred** by disposition: transient error only, and it needs a close, reopen and click inside the POST latency. The displayed link self-corrects |
-| — | GetLinkDialog.test.tsx | Unpinned by the committed suite, though behaviour is correct (proven by scratch probes): the WR-01 catch guard (M2), `resetGenerate()` (W3), invalidating by pinned id (W4/W5), IN-04's log order, and the unmount timer clear | ℹ️ Info | Carried named residuals. No new round per rule 2 |
 | — | GetLinkDialog.test.tsx | C8's once-queue order dependence | ℹ️ Info | Carried, unchanged |
 | — | 111-02-SUMMARY.md | M step 4 was one combined line for two optional sub-views | ℹ️ Info | Carried. Re-measure both views explicitly if either is ever touched |
 
@@ -235,7 +278,11 @@ It is not required.
 
 ### Gaps Summary
 
-There are no gaps and no regressions:
+There are no gaps and no regressions. The fifth run (`e5782147`, tests only) changes no verdict:
+C12–C16 are additions-only, green, and each fails on its targeted mutation. That retires the
+fourth run's "unpinned by the committed suite" residual row in full.
+
+The fourth run's findings, still standing:
 
 - All four roadmap success criteria and SHARE-03 hold at HEAD.
 - The frontend gate is green (46 files / 579 tests; lint and build clean).
@@ -250,5 +297,5 @@ residuals.
 
 ---
 
-_Verified: 2026-09-30T13:18:46Z_
+_Verified: 2026-09-30T15:46:06Z (fifth run, focused); full pass 2026-09-30T13:18:46Z_
 _Verifier: Claude (gsd-verifier)_

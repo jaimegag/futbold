@@ -2,6 +2,7 @@ import * as React from 'react';
 import { render, screen, waitFor, fireEvent, act } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { GetLinkDialog } from './GetLinkDialog';
+import { queryKeys } from '@/lib/queryKeys';
 
 // SHARE-02: mock the QR component so we can (a) assert the exact encoded value and
 // (b) still forward the ref to a real <svg> DOM node the download handler serializes.
@@ -650,5 +651,170 @@ describe('SHARE-03: copy link feedback', () => {
     expect(headerItem).not.toBe(title);
     expect(headerItem?.classList.contains('min-w-0')).toBe(true);
     expect(title.classList.contains('wrap-anywhere')).toBe(true);
+  });
+
+  it('C12: WR-01 — a copy that rejects after close must not show the alert on reopen', async () => {
+    const consoleSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const { setOpen } = renderControlled();
+    const copyButton = await screen.findByRole('button', { name: /^copy$/i });
+    vi.useFakeTimers();
+
+    let rejectWrite: ((err: Error) => void) | null = null;
+    writeText.mockImplementation(
+      () =>
+        new Promise<void>((_, reject) => {
+          rejectWrite = reject;
+        }),
+    );
+
+    fireEvent.click(copyButton);
+    await flush(0);
+    // Still pending — the write has not settled yet.
+    expect(screen.getByRole('button', { name: /^copy$/i })).toBeTruthy();
+
+    setOpen(false);
+    await flush(0);
+    setOpen(true);
+    await flush(0);
+
+    // The deferred rejection settles only now, well after the close/reopen — it
+    // must be dropped, not written as a fresh alert on the reopened dialog.
+    await act(async () => {
+      rejectWrite?.(new Error('denied'));
+      await Promise.resolve();
+    });
+
+    expect(screen.queryByRole('alert')).toBeNull();
+    expect(consoleSpy).toHaveBeenCalled();
+  });
+
+  it('C13: WR-02 resetGenerate on close — a failed Generate must not carry its error into the next open', async () => {
+    mockPlayerViewApi.getExistingToken.mockResolvedValue(null);
+    mockPlayerViewApi.generateToken.mockRejectedValueOnce(new Error('boom'));
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+
+    const { setOpen } = renderControlled();
+
+    fireEvent.click(await screen.findByRole('button', { name: /generate link/i }));
+    await screen.findByText(/boom/i);
+
+    setOpen(false);
+    setOpen(true);
+
+    await waitFor(() =>
+      expect(screen.getByRole('button', { name: /^generate link$/i })).toBeTruthy(),
+    );
+    expect(screen.queryByText(/boom/i)).toBeNull();
+  });
+
+  it("C14: WR-02 pinned-id invalidation — a deferred Generate for player A resolving after reopen for player B invalidates A's token key, not B's", async () => {
+    const PLAYER_B = { id: 2, name: 'Other Player', jerseyNumber: 9, photoUrl: null };
+    mockPlayerViewApi.getExistingToken.mockResolvedValue(null);
+
+    let resolveGenerate: ((value: { token: string }) => void) | null = null;
+    mockPlayerViewApi.generateToken.mockImplementation(
+      () =>
+        new Promise<{ token: string }>((resolve) => {
+          resolveGenerate = resolve;
+        }),
+    );
+
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    const invalidateSpy = vi.spyOn(client, 'invalidateQueries');
+    const result = render(
+      <QueryClientProvider client={client}>
+        <GetLinkDialog player={PLAYER} open onOpenChange={() => {}} />
+      </QueryClientProvider>,
+    );
+    const setProps = (player: typeof PLAYER | typeof PLAYER_B | null, open: boolean) =>
+      result.rerender(
+        <QueryClientProvider client={client}>
+          <GetLinkDialog player={player} open={open} onOpenChange={() => {}} />
+        </QueryClientProvider>,
+      );
+
+    fireEvent.click(await screen.findByRole('button', { name: /generate link/i }));
+    await waitFor(() =>
+      expect(mockPlayerViewApi.generateToken).toHaveBeenCalledWith(PLAYER.id),
+    );
+
+    // Close A's dialog and reopen for B, all before A's Generate settles.
+    await act(async () => {
+      setProps(PLAYER_B, false);
+    });
+    await act(async () => {
+      setProps(PLAYER_B, true);
+    });
+
+    await act(async () => {
+      resolveGenerate?.({ token: 'a-token' });
+      await Promise.resolve();
+    });
+
+    expect(invalidateSpy).toHaveBeenCalledWith({
+      queryKey: queryKeys.players.token(PLAYER.id),
+    });
+    expect(invalidateSpy).not.toHaveBeenCalledWith({
+      queryKey: queryKeys.players.token(PLAYER_B.id),
+    });
+  });
+
+  it('C15: IN-04 — a superseded clipboard failure still calls console.error', async () => {
+    const consoleSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+    let rejectWrite: ((err: Error) => void) | null = null;
+    writeText.mockImplementation(
+      () =>
+        new Promise<void>((_, reject) => {
+          rejectWrite = reject;
+        }),
+    );
+
+    renderDialog();
+    const copyButton = await screen.findByRole('button', { name: /^copy$/i });
+    vi.useFakeTimers();
+
+    fireEvent.click(copyButton);
+    await flush(0);
+
+    // A second click supersedes the first attempt (bumps copyAttemptRef).
+    writeText.mockResolvedValue(undefined);
+    fireEvent.click(screen.getByRole('button', { name: /^copy$/i }));
+    await flush(0);
+
+    // The first (now-superseded) attempt rejects only now.
+    await act(async () => {
+      rejectWrite?.(new Error('denied'));
+      await Promise.resolve();
+    });
+
+    expect(consoleSpy).toHaveBeenCalledWith('Copy failed:', expect.any(Error));
+    // Superseded — no alert shown despite the log.
+    expect(screen.queryByRole('alert')).toBeNull();
+  });
+
+  it('C16: D-09 — unmounting while Copied shows clears the pending revert timer', async () => {
+    const { unmount } = renderDialog();
+    const copyButton = await screen.findByRole('button', { name: /^copy$/i });
+    vi.useFakeTimers();
+
+    // Track the exact timer id the 2000ms "Copied" revert setTimeout returns,
+    // so the clearTimeout assertion below can't be satisfied by an unrelated
+    // timer (e.g. React Query internals) clearing on unmount.
+    const setTimeoutSpy = vi.spyOn(global, 'setTimeout');
+
+    fireEvent.click(copyButton);
+    await flush(0);
+    expect(screen.getByRole('button', { name: /^copied$/i })).toBeTruthy();
+
+    const revertCall = setTimeoutSpy.mock.results.find(
+      (_, i) => setTimeoutSpy.mock.calls[i][1] === 2000,
+    );
+    const revertTimerId = revertCall?.value;
+    expect(revertTimerId).toBeDefined();
+
+    const clearSpy = vi.spyOn(global, 'clearTimeout');
+    unmount();
+    // The unmount cleanup (bumpCopyAttempt) must clear this exact timer.
+    expect(clearSpy).toHaveBeenCalledWith(revertTimerId);
   });
 });

@@ -42,21 +42,21 @@ None deferred from this milestone.
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| ROST-13 | TBD | Pending |
-| ROST-14 | TBD | Pending |
-| ROST-15 | TBD | Pending |
-| ROST-16 | TBD | Pending |
-| DOC-19 | TBD | Pending |
-| DOC-20 | TBD | Pending |
-| DOC-21 | TBD | Pending |
-| DOC-22 | TBD | Pending |
-| DOC-23 | TBD | Pending |
+| ROST-13 | Phase 112 | Pending |
+| ROST-14 | Phase 112 | Pending |
+| ROST-15 | Phase 112 | Pending |
+| ROST-16 | Phase 112 | Pending |
+| DOC-19 | Phase 113 | Pending |
+| DOC-20 | Phase 113 | Pending |
+| DOC-21 | Phase 113 | Pending |
+| DOC-22 | Phase 113 | Pending |
+| DOC-23 | Phase 113 | Pending |
 
 **Coverage:**
 - v5.7 requirements: 9 total
-- Mapped to phases: 0 (roadmap pending)
-- Unmapped: 9
+- Mapped to phases: 9
+- Unmapped: 0
 
 ---
 *Requirements defined: 2026-09-30*
-*Last updated: 2026-09-30 after initial definition*
+*Last updated: 2026-09-30 after roadmap creation (9/9 requirements mapped to phases 112-113)*

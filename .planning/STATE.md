@@ -3,10 +3,11 @@ gsd_state_version: "1.0"
 milestone: v5.7
 milestone_name: Roster Photo Link & Docs Refresh
 status: planning
-last_updated: "2026-09-30T23:21:23.225Z"
+stopped_at: "Roadmap created; Phase 112 not yet discussed (no 112-CONTEXT.md, no 112-UI-SPEC.md)"
+last_updated: "2026-09-30T23:32:21.000Z"
 last_activity: 2026-09-30
 progress:
-  total_phases: 0
+  total_phases: 2
   completed_phases: 0
   total_plans: 0
   completed_plans: 0
@@ -17,19 +18,19 @@ progress:
 
 ## Project Reference
 
-See: .planning/PROJECT.md (updated 2026-09-30 at the v5.6 close)
+See: .planning/PROJECT.md (updated 2026-09-30 at the v5.7 start)
 
 **Core value:** A manager can run their entire team — roster to results — in one place, with stats flowing in automatically from SubTime CSV exports and available to players without extra work.
-**Current focus:** Planning next milestone — v5.6 shipped 2026-09-30; next phase is 112, next Flyway migration V16
+**Current focus:** Milestone v5.7 Roster Photo Link & Docs Refresh — roadmap created (Phases 112-113); first phase is 112, V16 stays free
 
 ---
 
 ## Current Position
 
-Phase: Not started (defining requirements)
+Phase: 112 (not yet discussed — no 112-CONTEXT.md)
 Plan: —
-Status: Defining requirements
-Last activity: 2026-09-30 — Milestone v5.7 started
+Status: Roadmap created; Phase 112 not yet discussed
+Last activity: 2026-09-30 — v5.7 roadmap created (Phases 112-113, 9/9 requirements mapped)
 
 ## Milestone History — v5.1 (closed 2026-09-19)
 
@@ -128,7 +129,20 @@ promoted from PROJECT.md, and one Phase 80 residual. Same posture as v4.1 and v4
 
 ### Carried Forward
 
-- **v5.5 roadmap (this milestone).** Two phases, 5/5 requirements mapped, `granularity: coarse`
+- **v5.7 roadmap (this milestone).** Two sequential phases, 9/9 requirements mapped,
+  `granularity: coarse` (frontend plus docs only, no schema change, V16 still free). Phase 112
+  (ROST-13, ROST-14, ROST-15, ROST-16) touches `frontend/src/features/roster/` only: a new
+  `PlayerAvatarLink` used at the two call sites (`columns.tsx` photo cell, `PlayerTable.tsx` card
+  row), with `PlayerAvatar.tsx` untouched because other screens reuse it. The avatar link is a
+  pointer-only duplicate of the name link (`aria-hidden` + `tabIndex={-1}`), and a deactivated
+  player's avatar renders bare, with no link. Needs a real-browser check at 1280px and 360-390px
+  (jsdom cannot observe layout). Phase 113 (DOC-19, DOC-20, DOC-21, DOC-22, DOC-23) edits
+  README.md, CLAUDE.md and `docs/images/*.png`, and depends on 112 so the roster screenshot shows
+  the final UI. It ends by dropping `futbold_demo` (on disk now) and running `doc-links.test.sh`
+  in a clean worktree. Phase 112 carries a `**UI hint**: yes`. Neither phase has a `CONTEXT.md`
+  yet, so the next step for each is `/gsd-discuss-phase`, not `/gsd-plan-phase`.
+
+- **v5.5 roadmap (shipped 2026-09-27).** Two phases, 5/5 requirements mapped, `granularity: coarse`
   (frontend-only, no schema change, V16 still free). Phase 108 (VIEW-10, VIEW-11) touches
   `frontend/src/features/player-view/PlayerViewHeader.tsx` only — h1 player name + jersey, and
   moving the Tournaments button onto the player row so the team name never clips at 360/390px
@@ -240,13 +254,16 @@ promoted from PROJECT.md, and one Phase 80 residual. Same posture as v4.1 and v4
 
 ## Session Continuity
 
-Last session: 2026-09-28T20:34:01.730Z
-Stopped at: Milestone v5.6 shipped 2026-09-30 (tag v5.6); no active milestone — next is /gsd-new-milestone, starting at Phase 112
+Last session: 2026-09-30T23:32:21.000Z
+Stopped at: Milestone v5.7 roadmap created (Phases 112-113); Phase 112 not yet discussed (no 112-CONTEXT.md, no 112-UI-SPEC.md)
 Resume file: None
 
 ## Operator Next Steps
 
-- Start the next milestone with /gsd-new-milestone
+- Discuss Phase 112 with /gsd-discuss-phase 112 (no 112-CONTEXT.md yet). Its ROADMAP entry carries
+  `**UI hint**: yes`, so /gsd-ui-phase 112 sits between discuss and plan unless the discussion
+  waives the UI-SPEC.
+- Phase 113 also needs /gsd-discuss-phase before planning.
 
 ### Quick Tasks Completed
 

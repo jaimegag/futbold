@@ -1,8 +1,10 @@
 ---
-status: diagnosed
+status: resolved
 trigger: "Phase 111 UAT test 4 (G-111-4): at 360px the Get Link dialog's Copy/Copied button sticks out past the dialog's right edge; 362px is the narrowest width where it stays inside. Measuring one-liner R passed anyway."
 created: 2026-09-29T19:44:15Z
-updated: 2026-09-29T20:10:00Z
+updated: 2026-09-30T16:10:00Z
+resolved: 2026-09-30
+resolved_by: "Phase 111 plan 111-02 (commit 2637b4eb): min-w-0 on DialogContent's grid item + pr-8 on the title; real-browser measured 0 overflow at 360px and 1280px in both label states. Header-grid-item variant (unbroken long name) closed by 9264ed54 (review IN-05). Verified in 111-VERIFICATION.md (passed 27/27)."
 goal: find_root_cause_only
 ---
 
@@ -85,3 +87,11 @@ root_cause: "AND-gate of three layout conditions: (1) GetLinkDialog's `<div clas
 fix:
 verification:
 files_changed: []
+
+## Resolution
+
+Fixed by Phase 111 gap-closure plan 111-02 (commit `2637b4eb`), using counterfactual 1 above
+(`min-w-0` on the `space-y-4` grid item), plus `pr-8` on the title. The blind spot named here, a long
+player name in the title, was later found in code review as IN-05 and closed by `9264ed54`
+(`min-w-0` on `DialogHeader`, `wrap-anywhere` on the title). Re-measured in a real browser at 360px
+with a 36-character unbroken name: rowOver 85 to 0. Session closed at the v5.6 milestone close.

@@ -202,6 +202,8 @@ unmentioned.
 | `.planning/todos/` | stays live (container) | Holds no files of its own — decomposed into the two child rows below, both of which stay live, so the directory itself is never moved or deleted as a unit. |
 | `.planning/todos/completed/` | stays live | It is the resolution half of a two-directory state machine that `/gsd-audit-uat` and the close workflow both read, and this very file cites a path inside it by name elsewhere. Archiving it breaks a live citation for no benefit. |
 | `.planning/todos/pending/` | stays live | The active work queue. |
+| `.planning/debug/` (open sessions) | stays live | Active `/gsd-debug` sessions, one file per slug; the pre-close audit (`audit-open`) lists any not yet `resolved`. First created in v5.6 (commit `b9a16fcb`, the G-111-4 diagnosis). A session left at `diagnosed` after its fix shipped blocks a verified closeout, so resolve it rather than acknowledge it. |
+| `.planning/debug/resolved/` | stays live | Where `/gsd-debug` looks up a resolved slug, so archiving it would break that lookup. It mirrors `.planning/todos/completed/`. Each session's own `resolved:`/`resolved_by:` frontmatter is the provenance record. First used at the v5.6 close. |
 | `.planning/phases/` | archived per-milestone at close | Existing behavior, unchanged by this policy — moves into `.planning/milestones/<vX.Y>-phases/`. |
 | `.planning/milestones/` | stays live | It is the archive itself. |
 | `.planning/<vX.Y>-MILESTONE-AUDIT.md` | archive | Written at the top level by `/gsd-audit-milestone` while the milestone is open, moved into `.planning/milestones/` at close — every audit from v1.2 onward already lives there (the v4.2 move is commit `be1db8c`). One file per milestone, so the top level holds at most one at a time. |

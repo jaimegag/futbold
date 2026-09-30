@@ -55,7 +55,7 @@ _Phases 1–109 (v0.1–v5.5) are complete and archived — per-milestone detail
 **V16** — still free, since this milestone is frontend-only (no backend/schema change).
 
 - [x] **Phase 110: Player Page Responsive Layout** - Tournament dropdown no longer cropped below 360px; Pitch view bubbles scale with the pitch at 640px and wider (completed 2026-09-27)
-- [ ] **Phase 111: Copy Link Feedback** - Copy button in the Player link/QR dialog shows a checkmark + "Copied" confirmation, or a visible error on failure
+- [x] **Phase 111: Copy Link Feedback** - Copy button in the Player link/QR dialog shows a checkmark + "Copied" confirmation, or a visible error on failure (completed 2026-09-30)
 
 <details>
 <summary>✅ v5.5 Player View Polish & Pitch (Phases 108–109) — SHIPPED 2026-09-27</summary>
@@ -221,7 +221,7 @@ success or failure, with no new toast dependency.
   4. `cd frontend && npm run lint && npm run test && npm run build` all pass (CLAUDE.md frontend
      test gate).
 
-**Plans**: 2/2 plans executed (111-02 is the G-111-4 gap closure)
+**Plans**: 2/2 plans complete (111-02 is the G-111-4 gap closure)
 
 **UI hint**: yes
 
@@ -241,7 +241,7 @@ Plans:
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 110 — Player Page Responsive Layout | 3/3 | Complete    | 2026-09-27 |
-| 111 — Copy Link Feedback | 2/2 | In Progress|  |
+| 111 — Copy Link Feedback | 2/2 | Complete    | 2026-09-30 |
 
 Phases 1–109 (v0.1–v5.5): all complete — see `.planning/milestones/` for per-milestone detail.
 

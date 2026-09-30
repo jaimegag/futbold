@@ -36,10 +36,10 @@
 | SHARE-03 | Phase 111 | Complete |
 
 **Coverage:**
-- v5.6 requirements: 3 total
-- Mapped to phases: 3
+- v5.6 requirements: 4 total
+- Mapped to phases: 4
 - Unmapped: 0
 
 ---
 *Requirements defined: 2026-09-27*
-*Last updated: 2026-09-27 after roadmap creation (3/3 requirements mapped to phases 110-111)*
+*Last updated: 2026-09-30 — coverage count corrected to 4 (VIEW-18 was added at Phase 110 UAT)*

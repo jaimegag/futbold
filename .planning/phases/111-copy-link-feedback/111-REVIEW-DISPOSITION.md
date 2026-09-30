@@ -3,14 +3,10 @@ phase: 111
 review: 111-REVIEW.md
 titles: json
 findings:
-  - id: WR-02
-    severity: warning
-    disposition: fixed
-    title: "A Regenerate that settles after close writes the old player's token into the next dialog (pre-existing, same class as WR-01)"
   - id: IN-02
     severity: info
     disposition: open
-    title: "`title=\"Copy link\"` is now redundant with the visible label (carried forward, open)"
+    title: "`title=\"Copy link\"` is redundant with the visible label (carried forward, open)"
   - id: IN-03
     severity: info
     disposition: open
@@ -18,7 +14,27 @@ findings:
   - id: IN-04
     severity: info
     disposition: open
-    title: "A superseded clipboard failure is now dropped before `console.error` (new, introduced by the WR-01 fix)"
+    title: "A superseded clipboard failure is dropped before `console.error` (carried forward, open)"
+  - id: IN-05
+    severity: info
+    disposition: open
+    title: "A player name with one very long unbroken word brings back the G-111-4 overflow through the header grid item (new, 111-02)"
+  - id: IN-06
+    severity: info
+    disposition: open
+    title: "A blanket `eslint-disable` covers a dependency that is actually stable (new, WR-02 fix)"
+  - id: IN-07
+    severity: info
+    disposition: open
+    title: "`generateMutation.reset()` on close re-enables Generate for the same player while the first POST is still in flight (new, WR-02 fix)"
+  - id: IN-08
+    severity: info
+    disposition: open
+    title: "With `pr-8`, the centered mobile title sits 16px left of the description (new, 111-02)"
+  - id: WR-02
+    severity: warning
+    disposition: fixed
+    title: "A Regenerate that settles after close writes the old player's token into the next dialog (pre-existing, same class as WR-01)"
   - id: WR-01
     severity: warning
     disposition: fixed
@@ -27,19 +43,23 @@ findings:
     severity: info
     disposition: open
     title: "The copy-feedback reset is duplicated at three sites"
-open: 4
-total: 6
-recorded: 2026-09-29T01:49:11.946Z
+open: 8
+total: 10
+recorded: 2026-09-30T03:31:44.042Z
 ---
 
 # Phase 111: Code Review Disposition
 
 | Finding | Severity | Disposition | Source |
 |---------|----------|-------------|--------|
-| WR-02 | warning | fixed | 111-REVIEW-FIX.md |
 | IN-02 | info | open | - |
 | IN-03 | info | open | - |
 | IN-04 | info | open | - |
+| IN-05 | info | open | - |
+| IN-06 | info | open | - |
+| IN-07 | info | open | - |
+| IN-08 | info | open | - |
+| WR-02 | warning | fixed | 111-REVIEW-FIX.md (not in the current review) |
 | WR-01 | warning | fixed | 111-REVIEW-FIX.md (not in the current review) |
 | IN-01 | info | open | - (not in the current review) |
 

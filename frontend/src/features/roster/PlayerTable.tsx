@@ -10,6 +10,7 @@ import { BrandTable } from '@/components/ui/brand-table';
 import { useState } from 'react';
 import { buildColumns } from './columns';
 import { PlayerAvatar } from './PlayerAvatar';
+import { PlayerAvatarLink } from './PlayerAvatarLink';
 import { PositionBadge } from './PositionBadge';
 import { ActualRoleBadge } from './ActualRoleBadge';
 import { PlayerRowActions } from './PlayerRowActions';
@@ -125,7 +126,12 @@ export function PlayerTable({ players, canWrite, actualRoleByPlayerId, onEdit, o
                 }
               >
                 <div className="flex items-center gap-2.5">
-                  <PlayerAvatar name={player.name} photoUrl={player.photoUrl} id={player.id} size="sm" />
+                  {/* ROST-13: active avatars link to the player page; ROST-15/D-03: deactivated get no anchor. */}
+                  {player.active ? (
+                    <PlayerAvatarLink name={player.name} photoUrl={player.photoUrl} id={player.id} size="sm" />
+                  ) : (
+                    <PlayerAvatar name={player.name} photoUrl={player.photoUrl} id={player.id} size="sm" />
+                  )}
                   <div className="flex-1 min-w-0">
                     <Link
                       to={`/players/${player.id}`}

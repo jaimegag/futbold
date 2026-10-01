@@ -197,7 +197,12 @@ keyboard or screen-reader users and without disturbing the row layout.
   5. `cd frontend && npm run lint && npm run test && npm run build` all pass (CLAUDE.md frontend
      test gate), and the new tests were red-checked against the unfixed code.
 
-**Plans**: TBD
+**Plans**: 1 plan
+
+Plans:
+**Wave 1**
+
+- [ ] 112-01-PLAN.md — Roster avatar links to `/players/{id}` (ROST-13..16). Tracer: a new `PlayerAvatarLink` (aria-hidden, tabIndex -1, maroon hover ring, plus `align-middle` so a photo avatar adds no row height) wired into the desktop photo cell, with a click-to-route test and a built-CSS check (D-01, D-02, D-04, D-05). Then the phone card stack, the deactivated-player and one-link-per-player negatives (D-03, D-06), red-first tests A1 to A6 with a base red-check and one mutation run for the deactivated negative (D-07), the full frontend gate, and end-of-phase browser checks that are the single layout verification at 1280/390/360
 
 **UI hint**: yes
 
@@ -239,7 +244,7 @@ stale notes are corrected, and no demo database or environment override is left 
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 112 — Roster Avatar Link | 0/TBD | Not started | - |
+| 112 — Roster Avatar Link | 0/1 | Not started | - |
 | 113 — README & CLAUDE.md Docs Refresh | 0/TBD | Not started | - |
 
 Phases 1–111 (v0.1–v5.6): all complete — see `.planning/milestones/` for per-milestone detail.

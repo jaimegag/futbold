@@ -1,5 +1,5 @@
 import { render, screen, fireEvent, within } from '@testing-library/react';
-import { MemoryRouter } from 'react-router-dom';
+import { MemoryRouter, useLocation } from 'react-router-dom';
 import { vi } from 'vitest';
 import { useState, type ComponentProps } from 'react';
 import { PlayerTable } from './PlayerTable';
@@ -275,8 +275,10 @@ describe('PlayerTable', () => {
     ];
 
     // Reads row order positionally off the DOM rather than looking rows up by name (which
-    // cannot observe order). The Name column's Link is the only <a> in either renderer, one
-    // per row, in document order.
+    // cannot observe order). getAllByRole('link') returns only each row's name link, in
+    // document order, in either renderer. Each active row also has an avatar link (ROST-13),
+    // but that link is aria-hidden with tabIndex -1, so role queries skip it exactly as Tab
+    // and a screen reader do.
     function namesInOrder(container: HTMLElement): string[] {
       return within(container)
         .getAllByRole('link')
@@ -572,10 +574,72 @@ describe('PlayerTable', () => {
       // getByRole would throw "unable to find role" even though the table is present.
       const tableEl = document.querySelector('table');
       expect(tableEl).not.toBeNull();
-      const order = Array.from(tableEl!.querySelectorAll('tbody a')).map(
+      // The avatar links are aria-hidden duplicates of the name links (ROST-13, D-02); exclude
+      // them so the list stays one name per row.
+      const order = Array.from(tableEl!.querySelectorAll('tbody a:not([aria-hidden="true"])')).map(
         (el) => el.textContent?.trim() ?? ''
       );
       expect(order).toEqual(['Dana Kim', 'Alex Ruiz', 'Dorian Wells']);
+    });
+  });
+
+  describe('avatar link (ROST-13..16)', () => {
+    function LocationProbe() {
+      return <div data-testid="location">{useLocation().pathname}</div>;
+    }
+
+    function renderWithLocation(players: Player[]) {
+      render(
+        <MemoryRouter initialEntries={['/roster']}>
+          <PlayerTable
+            players={players}
+            canWrite={false}
+            onEdit={vi.fn()}
+            onDeactivate={vi.fn()}
+            onReactivate={vi.fn()}
+            onDelete={vi.fn()}
+            onGetLink={vi.fn()}
+          />
+          <LocationProbe />
+        </MemoryRouter>
+      );
+    }
+
+    // Finds the anchors wrapping an avatar structurally (not by aria-hidden: the tests assert
+    // that attribute, so the helper must find its subject without depending on it).
+    function avatarLinks(container: HTMLElement): HTMLAnchorElement[] {
+      return Array.from(container.querySelectorAll('[data-slot="avatar"]'))
+        .map((el) => el.closest('a'))
+        .filter((a): a is HTMLAnchorElement => a !== null);
+    }
+
+    const alex = makePlayer({ id: 7, name: 'Alex Ruiz', jerseyNumber: 11 });
+
+    it('A1: ROST-13/14 — an active player\'s desktop avatar links to /players/{id}, hidden from AT and Tab (D-01, D-02)', () => {
+      renderWithLocation([alex]);
+      const table = screen.getByRole('table');
+      const nameLink = within(table).getByRole('link', { name: 'Alex Ruiz' });
+
+      const links = avatarLinks(table);
+      expect(links).toHaveLength(1);
+      expect(links[0].getAttribute('href')).toBe('/players/7');
+      expect(links[0].getAttribute('href')).toBe(nameLink.getAttribute('href'));
+      expect(links[0]).not.toBe(nameLink);
+      expect(links[0].getAttribute('aria-hidden')).toBe('true');
+      expect(links[0].tabIndex).toBe(-1);
+      expect(within(table).getAllByRole('link')).toHaveLength(1);
+    });
+
+    it('A2: ROST-13 — clicking the desktop avatar opens the player page', () => {
+      renderWithLocation([alex]);
+      const table = screen.getByRole('table');
+      expect(screen.getByTestId('location').textContent).toBe('/roster');
+
+      const links = avatarLinks(table);
+      expect(links).toHaveLength(1);
+      fireEvent.click(links[0]);
+
+      expect(screen.getByTestId('location').textContent).toBe('/players/7');
     });
   });
 });

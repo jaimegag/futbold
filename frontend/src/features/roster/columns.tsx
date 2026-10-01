@@ -1,6 +1,7 @@
 import { type ColumnDef, type Row } from '@tanstack/react-table';
 import { Link } from 'react-router-dom';
 import { PlayerAvatar } from './PlayerAvatar';
+import { PlayerAvatarLink } from './PlayerAvatarLink';
 import { PositionBadge } from './PositionBadge';
 import { ActualRoleBadge } from './ActualRoleBadge';
 import { PlayerRowActions } from './PlayerRowActions';
@@ -31,9 +32,14 @@ export function buildColumns(
     {
       id: 'photo',
       header: '',
-      cell: ({ row }) => (
-        <PlayerAvatar name={row.original.name} photoUrl={row.original.photoUrl} id={row.original.id} />
-      ),
+      // Active rows link the avatar to the same page as the name (ROST-13); deactivated rows
+      // render no anchor at all (ROST-15, D-03).
+      cell: ({ row }) =>
+        row.original.active ? (
+          <PlayerAvatarLink name={row.original.name} photoUrl={row.original.photoUrl} id={row.original.id} />
+        ) : (
+          <PlayerAvatar name={row.original.name} photoUrl={row.original.photoUrl} id={row.original.id} />
+        ),
     },
     {
       accessorKey: 'jerseyNumber',

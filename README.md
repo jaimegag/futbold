@@ -1,6 +1,6 @@
 # Futbold
 
-A web application for a soccer team manager to run their entire team — roster, tournaments, matches, stats, and standings — in one place. Stats flow in automatically from [SubTime](https://www.subtimeapp.com/) CSV exports. Players can view their own stats via a private read-only link.
+A web application for a soccer team manager to run their entire team — roster, tournaments, matches, stats, and standings — in one place. Stats flow in automatically from [SubTime](https://www.subtimeapp.com/) CSV exports. Players can view their own stats via a private read-only link with Stats, Card and Pitch views.
 
 ![Spring Boot](https://img.shields.io/badge/Spring_Boot-3.4-6DB33F?logo=springboot&logoColor=white)
 ![Java](https://img.shields.io/badge/Java-21-ED8B00?logo=openjdk&logoColor=white)
@@ -11,13 +11,16 @@ A web application for a soccer team manager to run their entire team — roster,
 
 ## Features
 
-- **Roster management** — add, edit, deactivate, and reactivate players with name, jersey number, positions, and photo
+- **Roster management** — add, edit, deactivate, and reactivate players with name, jersey number, photo, and preferred positions from a 16-position vocabulary (GK through ST, including LCB/RCB, LCM/RCM and LW/RW)
 - **Tournaments** — league format (standings table with W/D/L/GD) and cup format (knockout bracket with 3rd-place match support)
-- **Match tracking** — squad selection per match, goal/assist/card/substitution events with minute, and full match stats
-- **Player stats** — goals, assists, and minutes played per position; filterable by tournament or season; top scorer and top assister highlights
+- **Match tracking** — squad selection per match, goal/assist/card/substitution events with minute, full match stats, and penalty shootouts recorded with the final score (shown as `1 (3) : 1 (2)`)
+- **Match timeline** — each match page shows its events timeline in minute order (goals with assists, cards, and substitutions), with a toggle to hide substitutions
+- **Player stats** — the Stats page totals goals, assists, and minutes per player for a tournament, a season, or all time, with top scorer and top assister highlights and a per-position minutes breakdown
 - **SubTime CSV import** — import a match export from SubTime to populate stats automatically, with a player-mapping preview and conflict handling before committing
-- **Player cards** — trading card view per player with photo, position badges, jersey number, team logo, and stats selector (All Time / By Season / By Tournament)
-- **Manager auth** — username + password session login protecting all manager routes
+- **Player cards** — a trading card per player with photo, position badges, jersey number, team logo, and a By Tournament / By Season / All Time stats selector, all gathered on the `/cards` page and exportable as an image
+- **Private player link** — each player can be given a private read-only link that opens their own Stats / Card / Pitch views without a login
+- **Share link** — managers copy a player's private link, or download it as a QR code, from the roster's Get Link dialog
+- **Manager & viewer accounts** — username + password session login protects every manager route, and an optional read-only viewer account can browse the app without changing anything
 
 ## Architecture
 

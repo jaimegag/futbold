@@ -18,7 +18,7 @@ created: "2026-09-30"
 | Property | Value |
 |----------|-------|
 | **Framework** | vitest (jsdom) + Testing Library |
-| **Config file** | `frontend/vite.config.ts` |
+| **Config file** | `frontend/vitest.config.ts` |
 | **Quick run command** | `cd frontend && npx vitest run src/features/roster/PlayerTable.test.tsx` |
 | **Full suite command** | `cd frontend && npm run lint && npm run test && npm run build` |
 | **Estimated runtime** | ~2 seconds (quick), ~60 seconds (full) |

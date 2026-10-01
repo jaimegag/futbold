@@ -1,8 +1,8 @@
 ---
 phase: 112-roster-avatar-link
 verified: 2026-09-30T00:00:00Z
-status: human_needed
-score: 4/5 roadmap success criteria verified (SC-4 awaits real-browser UAT)
+status: passed
+score: 5/5 roadmap success criteria verified (SC-4 closed by browser UAT, 112-UAT.md 7/7 passed 2026-09-30)
 covered_files:
   - .planning/phases/112-roster-avatar-link/112-01-PLAN.md
   - .planning/phases/112-roster-avatar-link/112-01-SUMMARY.md
@@ -10,6 +10,7 @@ covered_files:
   - frontend/src/features/roster/PlayerTable.test.tsx
   - frontend/src/features/roster/PlayerTable.tsx
   - frontend/src/features/roster/columns.tsx
+
 covered_digest: "v2:sha256:773992a9017c407e2a37934665b23bb14474ec6233d62a3dd2c6a333cd56c219"
 behavior_unverified: 0
 overrides_applied: 0
@@ -154,31 +155,38 @@ No blockers.
 ### Human Verification Required
 
 #### 1. Desktop click, hover and decoupling
+
 **Test:** Click an active avatar, go back. Hover an active avatar, then the name. Hover a photo avatar if one exists.
 **Expected:** WHERE: http://localhost:5173/roster, manager, 1280px window. Click lands on `/players/{id}`. Avatar hover turns the ring from grey to maroon with a pointer cursor, nothing moves, and the name does not underline. Name hover underlines the name and leaves the ring grey.
 **Why human:** jsdom has no hover or rendering.
 
 #### 2. Desktop Tab order
+
 **Test:** Click the heading, Tab through two rows; optional VoiceOver Links rotor.
 **Expected:** WHERE: http://localhost:5173/roster at 1280px. Focus visits names and action buttons only, never an avatar. The rotor lists each name once.
 **Why human:** Real focus traversal and screen-reader confirmation.
 
 #### 3. Desktop row layout (one-liner D, plus S if no linked photo row)
+
 **Expected:** WHERE: http://localhost:5173/roster at 1280px, DevTools console. av 40x40; link 40x40 or null; equal rowH across single-line rows; S gives rowAfter == rowBefore.
 **Why human:** Layout.
 
 #### 4. Phone layout and tap (one-liner P at 390 then 360)
+
 **Expected:** WHERE: http://localhost:5173/roster, DevTools Responsive at 390 then 360. linked:true, 36x36 av and link, nameTruncates:true, avatarClearsName:true, docOverflowX <= 0. Tap navigates to `/players/{id}`.
 **Why human:** Layout and truncation.
 
 #### 5. Deactivated player
+
 **Expected:** WHERE: http://localhost:5173/roster at 1280px. No maroon ring, default cursor, click stays on `/roster`. Deactivate and reactivate by hand only (native confirm). Never click Delete.
 **Why human:** Visual cursor and hover; native confirm blocks automation.
 
 #### 6. Optional: reduced motion
+
 **Expected:** WHERE: http://localhost:5173/roster at 1280px with prefers-reduced-motion emulated. The ring switches colour instantly.
 
 #### 7. UAT record hygiene
+
 **Expected:** WHERE: `.planning/phases/112-roster-avatar-link/112-UAT.md`. Findings by row index only, with no real names and no screenshots of the live roster.
 
 ### Gaps Summary

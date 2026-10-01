@@ -5,7 +5,7 @@ milestone_name: Roster Photo Link & Docs Refresh
 current_phase: 112
 current_phase_name: Roster Avatar Link
 status: verifying
-stopped_at: Completed 112-01-PLAN.md; Phase 112 awaiting verification and end-of-phase browser UAT
+stopped_at: "Phase 112 executed and verified (human_needed, 4/5 SC); 7 browser UAT items in 112-UAT.md; next /gsd-verify-work 112"
 last_updated: "2026-10-01T02:14:08.476Z"
 last_activity: 2026-09-30
 last_activity_desc: Phase 112 execution started

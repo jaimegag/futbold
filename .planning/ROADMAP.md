@@ -236,13 +236,13 @@ stale notes are corrected, and no demo database or environment override is left 
      clean throwaway worktree (not the working tree), and so do `archive-policy.test.sh` and
      `seed-demo.test.sh`, which guard the same files.
 
-**Plans**: 3 plans
+**Plans**: 1/3 plans executed
 
 Plans:
 **Wave 1**
 
 - [ ] 113-01-PLAN.md — Capture the six README screenshots on Riverbend FC data (DOC-19, DOC-20). Tracer: record the pre-phase dev servers, recreate and seed futbold_demo, run the demo backend and the Riverbend FC frontend from one-shot env prefixes (live env proven with `ps eww`), and capture roster.png at 2748x1664 (D-01, D-02, D-04). Then retake global-stats, match-view and player-card (D-12), and add match-timeline (timeline section only, D-08) and pitch-view (manager Pitch tab, All Time, D-09). Each image gets a seed-allowlist name check (D-11), and a blocking operator approval of the whole set comes before any commit (D-03)
-- [ ] 113-02-PLAN.md — README prose and CLAUDE.md notes (DOC-21, DOC-22, DOC-23): the intro names Stats / Card / Pitch (D-15); the Features list becomes ten fixed bullets covering the seven shipped features once each (D-13, D-14); Node.js 20.19+, the gsd-core link, and both runbook links in the Deploy overview (D-18); a short Testing section (D-16, D-17); CLAUDE.md's public route becomes `/players/:id?token=` and its Database note gains "V10–V15 only alter, V16 is next" (D-19, D-20), with exactly two CLAUDE.md lines changed
+- [x] 113-02-PLAN.md — README prose and CLAUDE.md notes (DOC-21, DOC-22, DOC-23): the intro names Stats / Card / Pitch (D-15); the Features list becomes ten fixed bullets covering the seven shipped features once each (D-13, D-14); Node.js 20.19+, the gsd-core link, and both runbook links in the Deploy overview (D-18); a short Testing section (D-16, D-17); CLAUDE.md's public route becomes `/players/:id?token=` and its Database note gains "V10–V15 only alter, V16 is next" (D-19, D-20), with exactly two CLAUDE.md lines changed
 
 **Wave 2** *(blocked on Wave 1 completion)*
 
@@ -255,7 +255,7 @@ Plans:
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 112 — Roster Avatar Link | 1/1 | Complete    | 2026-09-30 |
-| 113 — README & CLAUDE.md Docs Refresh | 0/TBD | Not started | - |
+| 113 — README & CLAUDE.md Docs Refresh | 1/3 | In Progress|  |
 
 Phases 1–111 (v0.1–v5.6): all complete — see `.planning/milestones/` for per-milestone detail.
 

@@ -5,11 +5,11 @@ milestone_name: Roster Photo Link & Docs Refresh
 current_phase: 113
 current_phase_name: README & CLAUDE.md Docs Refresh
 status: executing
-stopped_at: Phase 113 planned (3 plans, 2 waves); ready to execute
-last_updated: "2026-10-01T13:36:20.421Z"
+stopped_at: Completed 113-02-PLAN.md
+last_updated: "2026-10-01T13:49:05.476Z"
 last_activity: 2026-10-01
-last_activity_desc: Phase 113 planned
-state_head: e88e96c25335ec1d811f0fb409fd67ecce2564e2
+last_activity_desc: Phase 113 execution started
+state_head: 3296ba6e3e6a3ba6e746aaa0c99674b2e3c01ad7
 progress:
   total_phases: 2
   completed_phases: 1
@@ -31,10 +31,10 @@ See: .planning/PROJECT.md (updated 2026-09-30 at the v5.7 start)
 
 ## Current Position
 
-Phase: 113 (README & CLAUDE.md Docs Refresh) — READY TO EXECUTE
-Plan: Not started
+Phase: 113 (README & CLAUDE.md Docs Refresh) — EXECUTING
+Plan: 2 of 3
 Status: Ready to execute
-Last activity: 2026-10-01 — Phase 113 planned (3 plans, 2 waves; plan checker passed)
+Last activity: 2026-10-01 — Phase 113 execution started
 
 ## Milestone History — v5.1 (closed 2026-09-19)
 
@@ -258,9 +258,9 @@ promoted from PROJECT.md, and one Phase 80 residual. Same posture as v4.1 and v4
 
 ## Session Continuity
 
-Last session: 2026-10-01T03:36:49.785Z
-Stopped at: Phase 113 planned (3 plans, 2 waves); ready to execute
-Resume file: .planning/phases/113-readme-claude-md-docs-refresh/113-CONTEXT.md
+Last session: 2026-10-01T13:49:05.448Z
+Stopped at: Completed 113-02-PLAN.md
+Resume file: None
 
 ## Operator Next Steps
 
@@ -378,6 +378,7 @@ Resume file: .planning/phases/113-readme-claude-md-docs-refresh/113-CONTEXT.md
 | Phase 110 P03 | ~20min | 2 tasks | 5 files |
 | Phase 111 P01 | ~10min | 3 tasks | 2 files |
 | Phase 112 P01 | 4 min | 2 tasks | 4 files |
+| Phase 113 P02 | 12min | 3 tasks | 2 files |
 
 ## Decisions
 
@@ -514,6 +515,7 @@ Resume file: .planning/phases/113-readme-claude-md-docs-refresh/113-CONTEXT.md
 - [Phase 110]: IN-01 (idle matchMedia listener under fluid sizing) is recorded as dissolved, not just fixed — the whole viewport hook that produced it no longer exists
 - [Phase 111]: SHARE-03: Copy button always labelled (Copy/Copied visible text, not sr-only); failure shows a persistent role=alert message and auto-selects the link; D-09 resets on dialog close and successful Regenerate
 - [Phase 112]: 112-01: PlayerAvatarLink takes PlayerAvatar's props and renders only the link form; active/deactivated branch lives at each call site; wrapper carries align-middle
+- [Phase 113]: 113-02: README Features kept as one flat 10-bullet list; runbook links placed once in Deploy overview; CLAUDE.md Public routes not widened (tournaments routes residual)
 
 ## Deferred Items — Acknowledged at Milestone Close
 

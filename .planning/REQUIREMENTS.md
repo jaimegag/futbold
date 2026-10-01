@@ -18,9 +18,9 @@ Milestone v5.7 Roster Photo Link & Docs Refresh. Each maps to exactly one roadma
 
 - [ ] **DOC-19**: README roster, stats and match-view screenshots are retaken on the synthetic Riverbend FC dataset (same filenames; `player-card.png` only if the card changed), and `futbold_demo` is dropped afterwards
 - [ ] **DOC-20**: README gains two new screenshots — the match events timeline and the player-page Pitch view — from the same synthetic data
-- [ ] **DOC-21**: README Features list reflects what shipped through v5.6 (private player link with Stats/Card/Pitch, share link + QR, match timeline, penalty shootouts, viewer role, `/cards`, 16 positions)
-- [ ] **DOC-22**: README prerequisites say Node 20.19+, the GSD link points to gsd-core, `docs/DB-MIGRATION.md` and `docs/CLOUDFLARE-R2-SETUP.md` are linked, and a short Testing section lists the frontend, backend and script-suite commands
-- [ ] **DOC-23**: CLAUDE.md public-routes note names `/players/:id?token=` instead of `/p/:token`, and the Database note keeps "12 tables" while adding that V10–V15 only alter tables and V16 is next
+- [x] **DOC-21**: README Features list reflects what shipped through v5.6 (private player link with Stats/Card/Pitch, share link + QR, match timeline, penalty shootouts, viewer role, `/cards`, 16 positions)
+- [x] **DOC-22**: README prerequisites say Node 20.19+, the GSD link points to gsd-core, `docs/DB-MIGRATION.md` and `docs/CLOUDFLARE-R2-SETUP.md` are linked, and a short Testing section lists the frontend, backend and script-suite commands
+- [x] **DOC-23**: CLAUDE.md public-routes note names `/players/:id?token=` instead of `/p/:token`, and the Database note keeps "12 tables" while adding that V10–V15 only alter tables and V16 is next
 
 ## Future Requirements
 
@@ -48,9 +48,9 @@ None deferred from this milestone.
 | ROST-16 | Phase 112 | Complete |
 | DOC-19 | Phase 113 | Pending |
 | DOC-20 | Phase 113 | Pending |
-| DOC-21 | Phase 113 | Pending |
-| DOC-22 | Phase 113 | Pending |
-| DOC-23 | Phase 113 | Pending |
+| DOC-21 | Phase 113 | Complete |
+| DOC-22 | Phase 113 | Complete |
+| DOC-23 | Phase 113 | Complete |
 
 **Coverage:**
 - v5.7 requirements: 9 total

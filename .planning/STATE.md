@@ -4,17 +4,17 @@ milestone: v5.7
 milestone_name: Roster Photo Link & Docs Refresh
 current_phase: 112
 current_phase_name: Roster Avatar Link
-status: executing
-stopped_at: Phase 112 planned (1 plan, verified); ready for /gsd-execute-phase 112
-last_updated: "2026-10-01T02:04:52.601Z"
+status: verifying
+stopped_at: Completed 112-01-PLAN.md; Phase 112 awaiting verification and end-of-phase browser UAT
+last_updated: "2026-10-01T02:14:08.476Z"
 last_activity: 2026-09-30
-last_activity_desc: Phase 112 planned (112-01-PLAN.md)
-state_head: 80fb6d3eac27890bbdfc9c3f244d3399ed9f5a23
+last_activity_desc: Phase 112 execution started
+state_head: 2a23a3ca02f2f89cb35f50e43ec673c36f4b28ca
 progress:
   total_phases: 2
   completed_phases: 0
   total_plans: 1
-  completed_plans: 0
+  completed_plans: 1
   percent: 0
 ---
 
@@ -25,16 +25,16 @@ progress:
 See: .planning/PROJECT.md (updated 2026-09-30 at the v5.7 start)
 
 **Core value:** A manager can run their entire team — roster to results — in one place, with stats flowing in automatically from SubTime CSV exports and available to players without extra work.
-**Current focus:** Milestone v5.7 Roster Photo Link & Docs Refresh — roadmap created (Phases 112-113); first phase is 112, V16 stays free
+**Current focus:** Phase 112 — Roster Avatar Link
 
 ---
 
 ## Current Position
 
-Phase: 112 (Roster Avatar Link) — READY TO EXECUTE
-Plan: 112-01 (1 plan, wave 1) — not started
-Status: Phase 112 planned; next /gsd-execute-phase 112
-Last activity: 2026-09-30 — Phase 112 planned (112-01-PLAN.md, checker passed after 1 revision)
+Phase: 112 (Roster Avatar Link) — EXECUTING
+Plan: 112-01 complete (1 of 1)
+Status: Plan executed; awaiting verification and end-of-phase browser UAT (hover cue, layout at 1280/390/360)
+Last activity: 2026-10-01 — Phase 112 plan 01 executed (4 commits, frontend gate green)
 
 ## Milestone History — v5.1 (closed 2026-09-19)
 
@@ -258,9 +258,9 @@ promoted from PROJECT.md, and one Phase 80 residual. Same posture as v4.1 and v4
 
 ## Session Continuity
 
-Last session: 2026-10-01T01:14:05.299Z
-Stopped at: Phase 112 UI-SPEC approved; ready for /gsd-plan-phase 112
-Resume file: .planning/phases/112-roster-avatar-link/112-UI-SPEC.md
+Last session: 2026-10-01T02:14:08.455Z
+Stopped at: Completed 112-01-PLAN.md; Phase 112 awaiting verification and end-of-phase browser UAT
+Resume file: None
 
 ## Operator Next Steps
 
@@ -377,6 +377,7 @@ Resume file: .planning/phases/112-roster-avatar-link/112-UI-SPEC.md
 | Phase 109 P02 | ~15min | 2 tasks | 4 files |
 | Phase 110 P03 | ~20min | 2 tasks | 5 files |
 | Phase 111 P01 | ~10min | 3 tasks | 2 files |
+| Phase 112 P01 | 4 min | 2 tasks | 4 files |
 
 ## Decisions
 
@@ -512,6 +513,7 @@ Resume file: .planning/phases/112-roster-avatar-link/112-UI-SPEC.md
 - [Phase 110]: Option A (fluid everywhere) then delete the now-dead viewport gate, sizing prop and desktop px formula, rather than leave them as unreachable code (VIEW-18, D-06/D-07)
 - [Phase 110]: IN-01 (idle matchMedia listener under fluid sizing) is recorded as dissolved, not just fixed — the whole viewport hook that produced it no longer exists
 - [Phase 111]: SHARE-03: Copy button always labelled (Copy/Copied visible text, not sr-only); failure shows a persistent role=alert message and auto-selects the link; D-09 resets on dialog close and successful Regenerate
+- [Phase 112]: 112-01: PlayerAvatarLink takes PlayerAvatar's props and renders only the link form; active/deactivated branch lives at each call site; wrapper carries align-middle
 
 ## Deferred Items — Acknowledged at Milestone Close
 

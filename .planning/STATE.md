@@ -5,11 +5,11 @@ milestone_name: Roster Photo Link & Docs Refresh
 current_phase: 112
 current_phase_name: Roster Avatar Link
 status: planning
-stopped_at: Phase 112 context gathered; UI-SPEC not yet written (UI hint yes) — next /gsd-ui-phase 112
-last_updated: "2026-09-30T23:40:15.506Z"
+stopped_at: Phase 112 UI-SPEC approved; ready for /gsd-plan-phase 112
+last_updated: "2026-10-01T01:14:05.318Z"
 last_activity: 2026-09-30
-last_activity_desc: Phase 112 context gathered
-state_head: 6ab115c11439c94064ac21cdd973d39ac764e892
+last_activity_desc: Phase 112 UI-SPEC approved
+state_head: c9a38243624bb71414dd9e35ae460a879c8b6eb1
 progress:
   total_phases: 2
   completed_phases: 0
@@ -258,9 +258,9 @@ promoted from PROJECT.md, and one Phase 80 residual. Same posture as v4.1 and v4
 
 ## Session Continuity
 
-Last session: 2026-09-30T23:40:15.487Z
-Stopped at: Phase 112 context gathered; UI-SPEC not yet written (UI hint yes) — next /gsd-ui-phase 112
-Resume file: .planning/phases/112-roster-avatar-link/112-CONTEXT.md
+Last session: 2026-10-01T01:14:05.299Z
+Stopped at: Phase 112 UI-SPEC approved; ready for /gsd-plan-phase 112
+Resume file: .planning/phases/112-roster-avatar-link/112-UI-SPEC.md
 
 ## Operator Next Steps
 

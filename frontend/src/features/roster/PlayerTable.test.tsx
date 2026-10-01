@@ -641,5 +641,73 @@ describe('PlayerTable', () => {
 
       expect(screen.getByTestId('location').textContent).toBe('/players/7');
     });
+
+    it('A3: ROST-13/14 — an active player\'s phone-card avatar links to /players/{id} and navigates on click (D-02)', () => {
+      renderWithLocation([alex]);
+      const cards = screen.getByTestId('roster-cards');
+      const nameLink = within(cards).getByRole('link', { name: 'Alex Ruiz' });
+
+      const links = avatarLinks(cards);
+      expect(links).toHaveLength(1);
+      expect(links[0].getAttribute('href')).toBe('/players/7');
+      expect(links[0].getAttribute('href')).toBe(nameLink.getAttribute('href'));
+      expect(links[0]).not.toBe(nameLink);
+      expect(links[0].getAttribute('aria-hidden')).toBe('true');
+      expect(links[0].tabIndex).toBe(-1);
+      expect(within(cards).getAllByRole('link')).toHaveLength(1);
+
+      fireEvent.click(links[0]);
+      expect(screen.getByTestId('location').textContent).toBe('/players/7');
+    });
+
+    it('A4: ROST-14/15 — each renderer exposes one link per player, the name, and only active rows get an avatar link pointing where their name points', () => {
+      renderWithLocation([
+        makePlayer({ id: 1, name: 'Alex Ruiz', jerseyNumber: 11, photoUrl: 'https://example.test/alex.jpg' }),
+        makePlayer({ id: 2, name: 'Dorian Wells', jerseyNumber: 6, active: false }),
+        makePlayer({ id: 3, name: 'Dana Kim', jerseyNumber: 2 }),
+        makePlayer({ id: 4, name: 'Mia Lopez', jerseyNumber: 9 }),
+        makePlayer({ id: 5, name: 'Zane Myers', jerseyNumber: 50, active: false }),
+      ]);
+
+      for (const container of [screen.getByRole('table'), screen.getByTestId('roster-cards')]) {
+        expect(
+          within(container).getAllByRole('link').map((el) => el.textContent?.trim() ?? '')
+        ).toEqual(['Dana Kim', 'Mia Lopez', 'Alex Ruiz', 'Dorian Wells', 'Zane Myers']);
+
+        const links = avatarLinks(container);
+        expect(links.map((a) => a.getAttribute('href'))).toEqual(['/players/3', '/players/4', '/players/1']);
+        for (const a of links) {
+          expect(a.getAttribute('aria-hidden')).toBe('true');
+          expect(a.tabIndex).toBe(-1);
+        }
+        expect(container.querySelectorAll('a')).toHaveLength(8);
+      }
+    });
+
+    it('A5: ROST-15 — a deactivated player\'s avatar is not a link in either renderer (D-03)', () => {
+      renderWithLocation([
+        makePlayer({ id: 2, name: 'Dorian Wells', jerseyNumber: 6, active: false }),
+        makePlayer({ id: 5, name: 'Zane Myers', jerseyNumber: 50, active: false, photoUrl: 'https://example.test/zane.jpg' }),
+      ]);
+
+      for (const container of [screen.getByRole('table'), screen.getByTestId('roster-cards')]) {
+        const avatars = container.querySelectorAll('[data-slot="avatar"]');
+        expect(avatars).toHaveLength(2);
+        for (const av of Array.from(avatars)) {
+          expect(av.closest('a')).toBeNull();
+        }
+        expect(avatarLinks(container)).toHaveLength(0);
+        expect(within(container).getAllByRole('link')).toHaveLength(2);
+      }
+
+      fireEvent.click(screen.getByRole('table').querySelector('[data-slot="avatar"]')!);
+      expect(screen.getByTestId('location').textContent).toBe('/roster');
+    });
+
+    it('A6: ROST-14/15 empty edge — an empty roster renders no anchor in either renderer', () => {
+      renderWithLocation([]);
+      expect(screen.getByRole('table').querySelectorAll('a')).toHaveLength(0);
+      expect(screen.getByTestId('roster-cards').querySelectorAll('a')).toHaveLength(0);
+    });
   });
 });

@@ -56,7 +56,7 @@ _Phases 1–111 (v0.1–v5.6) are complete and archived — per-milestone detail
 migration is **V16** — still free, since this milestone is frontend-plus-docs only (no
 backend/schema change).
 
-- [ ] **Phase 112: Roster Avatar Link** - A player's photo or initials on `/roster` opens their player page the way the name does, in the desktop table and the phone card stack, with no second tab stop
+- [x] **Phase 112: Roster Avatar Link** - A player's photo or initials on `/roster` opens their player page the way the name does, in the desktop table and the phone card stack, with no second tab stop (completed 2026-09-30)
 - [ ] **Phase 113: README & CLAUDE.md Docs Refresh** - README and CLAUDE.md brought back in line with the product through v5.6, screenshots retaken on the synthetic dataset, and the demo database dropped afterwards
 
 <details>
@@ -197,7 +197,7 @@ keyboard or screen-reader users and without disturbing the row layout.
   5. `cd frontend && npm run lint && npm run test && npm run build` all pass (CLAUDE.md frontend
      test gate), and the new tests were red-checked against the unfixed code.
 
-**Plans**: 1/1 plans executed
+**Plans**: 1/1 plans complete
 
 Plans:
 **Wave 1**
@@ -244,7 +244,7 @@ stale notes are corrected, and no demo database or environment override is left 
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 112 — Roster Avatar Link | 1/1 | In Progress|  |
+| 112 — Roster Avatar Link | 1/1 | Complete    | 2026-09-30 |
 | 113 — README & CLAUDE.md Docs Refresh | 0/TBD | Not started | - |
 
 Phases 1–111 (v0.1–v5.6): all complete — see `.planning/milestones/` for per-milestone detail.

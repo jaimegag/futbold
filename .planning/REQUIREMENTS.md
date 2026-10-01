@@ -12,7 +12,7 @@ Milestone v5.7 Roster Photo Link & Docs Refresh. Each maps to exactly one roadma
 - [x] **ROST-13**: Manager/viewer can click a player's avatar on `/roster` to open `/players/{id}` — in both the desktop table and the phone card stack
 - [x] **ROST-14**: Keyboard and screen-reader users still get exactly one link per player (the name); the avatar link is hidden from assistive tech and skipped by Tab
 - [x] **ROST-15**: A deactivated player's avatar is not a link, matching their name
-- [ ] **ROST-16**: The avatar shows a hover cue, stays a circle, and does not change row layout at desktop and 360–390px widths (verified in a real browser)
+- [x] **ROST-16**: The avatar shows a hover cue, stays a circle, and does not change row layout at desktop and 360–390px widths (verified in a real browser)
 
 ### Docs
 
@@ -45,7 +45,7 @@ None deferred from this milestone.
 | ROST-13 | Phase 112 | Complete |
 | ROST-14 | Phase 112 | Complete |
 | ROST-15 | Phase 112 | Complete |
-| ROST-16 | Phase 112 | Pending |
+| ROST-16 | Phase 112 | Complete |
 | DOC-19 | Phase 113 | Pending |
 | DOC-20 | Phase 113 | Pending |
 | DOC-21 | Phase 113 | Pending |

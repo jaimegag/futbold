@@ -2,20 +2,20 @@
 gsd_state_version: "1.0"
 milestone: v5.7
 milestone_name: Roster Photo Link & Docs Refresh
-current_phase: 112
-current_phase_name: Roster Avatar Link
-status: verifying
-stopped_at: "Phase 112 executed and verified (human_needed, 4/5 SC); 7 browser UAT items in 112-UAT.md; next /gsd-verify-work 112"
-last_updated: "2026-10-01T02:14:08.476Z"
+current_phase: 113
+current_phase_name: README & CLAUDE.md Docs Refresh
+status: planning
+stopped_at: "Phase 112 complete (UAT 7/7, verification passed, threats_open 0); Phase 113 not yet discussed (no 113-CONTEXT.md, no 113-UI-SPEC.md)"
+last_updated: "2026-10-01T03:21:17.807Z"
 last_activity: 2026-09-30
-last_activity_desc: Phase 112 execution started
-state_head: 2a23a3ca02f2f89cb35f50e43ec673c36f4b28ca
+last_activity_desc: Phase 112 complete, transitioned to Phase 113
+state_head: bf3b5bb3be3ee827f15f7c00b36a79e9473acb34
 progress:
   total_phases: 2
-  completed_phases: 0
+  completed_phases: 1
   total_plans: 1
   completed_plans: 1
-  percent: 0
+  percent: 50
 ---
 
 # Project State: Futbold
@@ -25,16 +25,16 @@ progress:
 See: .planning/PROJECT.md (updated 2026-09-30 at the v5.7 start)
 
 **Core value:** A manager can run their entire team — roster to results — in one place, with stats flowing in automatically from SubTime CSV exports and available to players without extra work.
-**Current focus:** Phase 112 — Roster Avatar Link
+**Current focus:** Phase 113 — README & CLAUDE.md Docs Refresh
 
 ---
 
 ## Current Position
 
-Phase: 112 (Roster Avatar Link) — EXECUTING
-Plan: 112-01 complete (1 of 1)
-Status: Plan executed; awaiting verification and end-of-phase browser UAT (hover cue, layout at 1280/390/360)
-Last activity: 2026-10-01 — Phase 112 plan 01 executed (4 commits, frontend gate green)
+Phase: 113 — README & CLAUDE.md Docs Refresh
+Plan: Not started
+Status: Ready to plan
+Last activity: 2026-09-30 — Phase 112 complete, transitioned to Phase 113
 
 ## Milestone History — v5.1 (closed 2026-09-19)
 
@@ -259,15 +259,15 @@ promoted from PROJECT.md, and one Phase 80 residual. Same posture as v4.1 and v4
 ## Session Continuity
 
 Last session: 2026-10-01T02:14:08.455Z
-Stopped at: Completed 112-01-PLAN.md; Phase 112 awaiting verification and end-of-phase browser UAT
+Stopped at: Phase 112 complete (UAT 7/7, verification passed, threats_open 0); Phase 113 not yet discussed (no 113-CONTEXT.md, no 113-UI-SPEC.md)
 Resume file: None
 
 ## Operator Next Steps
 
-- Discuss Phase 112 with /gsd-discuss-phase 112 (no 112-CONTEXT.md yet). Its ROADMAP entry carries
-  `**UI hint**: yes`, so /gsd-ui-phase 112 sits between discuss and plan unless the discussion
-  waives the UI-SPEC.
-- Phase 113 also needs /gsd-discuss-phase before planning.
+- Discuss Phase 113 with /gsd-discuss-phase 113 (no 113-CONTEXT.md yet), then plan it.
+- Phase 112 UI review (112-UI-REVIEW.md, 20/24) left three non-blocking warnings: hardcoded ring
+  colour literals in two files, `align-middle` missing from the UI-SPEC wrapper row, and the two
+  named residuals living only in the SUMMARY. None is scheduled.
 
 ### Quick Tasks Completed
 

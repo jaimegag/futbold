@@ -718,12 +718,12 @@ integration seams, 4/4 E2E flows, 0 blockers.
 - ✓ The player-page pitch sizes its bubbles and labels relative to the pitch at every width, keeping phone proportions at 640px and wider — v5.6 (VIEW-17)
 - ✓ The `/stats` pitch cards use the same card-relative sizing at every width; the viewport-gated desktop px formula is gone — v5.6 (VIEW-18)
 - ✓ Copy in the Get Link dialog shows a checkmark and "Copied" for about 2 seconds, or an inline error when the clipboard write fails, with no toast library; the button stays inside the dialog at 360px — v5.6 (SHARE-03)
+- ✓ On `/roster` an active player's avatar (photo or initials) opens `/players/{id}` like the name does, in the desktop table and the phone card stack; it is hidden from assistive tech and skipped by Tab, a deactivated player's avatar is not a link, and hover shifts the ring to maroon with no layout change at 1280/390/360px (browser UAT) — v5.7 (ROST-13, ROST-14, ROST-15, ROST-16)
 
 ### Active
 
 **v5.7 Roster Photo Link & Docs Refresh** (started 2026-09-30; phases from **112**; V16 free):
 
-- [ ] Roster avatar links to the player page (desktop table and phone card stack)
 - [ ] README refreshed: synthetic screenshots, current Features, Node 20.19+, Testing section, runbook links, GSD link
 - [ ] CLAUDE.md drift fixed: table/migration count, public player-view route
 

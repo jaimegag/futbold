@@ -41,7 +41,7 @@ The backend is a Spring Boot 3 REST API backed by PostgreSQL 16. The frontend is
 ## Prerequisites
 
 - **Java 21** — [sdkman](https://sdkman.io/) or [Adoptium](https://adoptium.net/)
-- **Node.js 18+** — [nvm](https://github.com/nvm-sh/nvm) or direct install
+- **Node.js 20.19+** — required by Vite 7; [nvm](https://github.com/nvm-sh/nvm) or direct install
 - **Docker Desktop** — required for the full stack via `docker-compose`
 - **Maven** — for running backend outside Docker (`mvn`)
 
@@ -122,9 +122,44 @@ The stack starts in order: Postgres → backend (port 8080) → frontend (port 8
 
 The default manager credentials are `admin` / `admin`. To change them, set `MANAGER_USERNAME` and `MANAGER_PASSWORD` environment variables before starting (or edit `docker-compose.yml` for local use). An optional read-only viewer account can also be enabled by setting `VIEWER_USERNAME` and `VIEWER_PASSWORD` — if both are left unset, no viewer account is created.
 
+## Testing
+
+These are the suites CI runs. CLAUDE.md's "Testing & Verification" section holds the detail.
+
+**Frontend**
+
+```bash
+cd frontend && npm run lint && npm run test && npm run build
+```
+
+`build` is the type-check, and `test` is a one-shot Vitest run.
+
+**Backend**
+
+```bash
+cd backend && mvn -B test
+cd backend && mvn -B verify
+```
+
+The first is unit tests only and needs no Docker. The second adds the Testcontainers integration tests and needs Docker running.
+
+**Scripts**
+
+```bash
+for t in scripts/__tests__/*.test.sh; do bash "$t"; done
+```
+
+The DB-migration integration test needs Docker plus `psql` and `pg_dump`, and `failsafe-binding.test.sh` needs mikefarah `yq` (`brew install yq`). Per-suite detail is in [scripts/__tests__/README.md](scripts/__tests__/README.md).
+
+Both deploy workflows (Cloud Run and Railway) run all three suites and deploy only when all three pass.
+
 ## Deploy
 
 Futbold runs on two platforms. **Google Cloud Run is the primary production deployment** — the backend runs always-warm (`min-instances=1`) for consistent latency, backed by Cloud SQL. **Railway is a fully maintained secondary** — same app, same CI-tested images, kept available as an alternative/fallback. Both platforms deploy via a manual GitHub Actions workflow (`workflow_dispatch`) only; neither auto-deploys on push to `main`.
+
+Two runbooks cover tasks shared by both platforms:
+- **[docs/DB-MIGRATION.md](docs/DB-MIGRATION.md)** — export and import data between Railway, Cloud SQL, and a local Postgres
+- **[docs/CLOUDFLARE-R2-SETUP.md](docs/CLOUDFLARE-R2-SETUP.md)** — store uploaded player photos in Cloudflare R2; without it the backend keeps photos on the local filesystem
 
 ## Deploy to GCP Cloud Run
 
@@ -152,6 +187,6 @@ See **[docs/RAILWAY-SETUP.md](docs/RAILWAY-SETUP.md)** for the full step-by-step
 
 ## Built with GSD
 
-This project was designed and built end-to-end using the [GSD](https://github.com/jameshounshell/get-shit-done) AI-assisted workflow. The `.planning/` folder (included in the repo) contains the full project definition, milestone roadmap, phase plans, and architectural decision log for anyone curious about how the app was conceived and built.
+This project was designed and built end-to-end using the [GSD Core](https://github.com/open-gsd/gsd-core) AI-assisted workflow (`@opengsd/gsd-core` on npm). The `.planning/` folder (included in the repo) contains the full project definition, milestone roadmap, phase plans, and architectural decision log for anyone curious about how the app was conceived and built.
 
 > **Working on this repo with Claude Code?** Set up a local `.claude/settings.json` permissions allowlist first so GSD's background executor agents can run without stalling on approval prompts. See **CLAUDE.md → "Claude Code / GSD Setup"** for the exact config (it stays local/gitignored — never committed).

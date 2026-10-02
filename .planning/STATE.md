@@ -3,19 +3,19 @@ gsd_state_version: "1.0"
 milestone: v5.7
 milestone_name: Roster Photo Link & Docs Refresh
 current_phase: 113
-current_phase_name: README & CLAUDE.md Docs Refresh
 status: completed
-stopped_at: Phase 113 complete (UAT 5/5, secured, validated); all v5.7 phases complete — next is /gsd-audit-milestone
-last_updated: "2026-10-02T04:25:12.128Z"
+stopped_at: v5.7 audited (tech_debt) and debt paid down by quick task 261002-0rt; next is /gsd-complete-milestone v5.7
+last_updated: "2026-10-02T04:41:03.676Z"
 last_activity: 2026-10-02
-last_activity_desc: Phase 113 complete
-state_head: 46031f3f869e5cdc8c840310da78c39104177783
+last_activity_desc: Completed quick task 261002-0rt (v5.7 audit tech debt)
+state_head: 046f22b0c15469b81de1dca5aac0fe24c2b1c526
 progress:
   total_phases: 2
   completed_phases: 2
   total_plans: 4
   completed_plans: 4
   percent: 100
+current_phase_name: README & CLAUDE.md Docs Refresh
 ---
 
 # Project State: Futbold
@@ -34,7 +34,7 @@ See: .planning/PROJECT.md (updated 2026-09-30 at the v5.7 start)
 Phase: 113
 Plan: Not started
 Status: All phases complete
-Last activity: 2026-10-02 — Phase 113 complete
+Last activity: 2026-10-02 - Completed quick task 261002-0rt: v5.7 audit tech debt (CI type-check + README prose)
 
 ## Milestone History — v5.1 (closed 2026-09-19)
 
@@ -276,6 +276,7 @@ Resume file: None
 | 260906-eey | F-2 (90-SECURITY.md) investigated and **dissolved** — mutation proof showed the matrix NaN risk is unreachable (`pct > 0` implies `maxPct > 0`) and the cited `not.toContain('NaN')` assertion cannot fail for style values in jsdom; the regression is already pinned by Test A. No code change; SECURITY.md F-2 amended (after Phase 90 secure-phase) | 2026-09-06 | `c45c070` | [260906-eey-pin-matrix-nan-safety](./milestones/quick/260906-eey-SUMMARY.md) |
 | 260823-d7k | Archived-phase link rot — repoint 11 dead refs after the v4.2 archive, add CI-gating `doc-links.test.sh` + milestone-close rule; de-race `assert_contains` (SIGPIPE/pipefail false FAILs) and guard it (after Phase 83, post-v4.2-close) | 2026-08-23 | `30854ae`..`eb15dd4` | [260823-d7k-archived-phase-link-rot](./milestones/quick/260823-d7k-SUMMARY.md) |
 | 260809-0rz | Cloud Run runbook region literals — replace 8 hardcoded `us-central1` command-block literals with `${REGION}`/`${SQL_INSTANCE_CONN}`, fix C-1 single-quoting defect (after Phase 79) | 2026-08-08 | `ab86716` | [260809-0rz-runbook-region-literals](./milestones/quick/260809-0rz-SUMMARY.md) |
+| 261002-0rt | v5.7 audit tech debt: CI frontend type-check now `npx tsc -b` in both workflows (old `tsc --noEmit` checked 0 files); README Testing/Prereq/Deploy prose WR-01..05 + IN-01..03; CLAUDE.md V13 backfill note | 2026-10-02 | 046f22b0 | [261002-0rt-fix-v5-7-audit-tech-debt-readme-prose-wr](./milestones/quick/261002-0rt-SUMMARY.md) |
 
 ## Performance Metrics
 

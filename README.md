@@ -15,7 +15,7 @@ A web application for a soccer team manager to run their entire team — roster,
 - **Tournaments** — league format (standings table with W/D/L/GD) and cup format (knockout bracket with 3rd-place match support)
 - **Match tracking** — squad selection per match, goal/assist/card/substitution events with minute, full match stats, and penalty shootouts recorded with the final score (shown as `1 (3) : 1 (2)`)
 - **Match timeline** — each match page shows its events timeline in minute order (goals with assists, cards, and substitutions), with a toggle to hide substitutions
-- **Player stats** — the Stats page totals goals, assists, and minutes per player for a tournament, a season, or all time, with top scorer and top assister highlights and a per-position minutes breakdown
+- **Player stats** — the Stats page totals goals, assists, and minutes per player for one or more tournaments, one or more seasons, or all time, with top scorer and top assister highlights and a per-position minutes breakdown
 - **SubTime CSV import** — import a match export from SubTime to populate stats automatically, with a player-mapping preview and conflict handling before committing
 - **Player cards** — a trading card per player with photo, position badges, jersey number, team logo, and a By Tournament / By Season / All Time stats selector, all gathered on the `/cards` page and exportable as an image
 - **Private player link** — each player can be given a private read-only link that opens their own Stats / Card / Pitch views without a login
@@ -45,7 +45,7 @@ The backend is a Spring Boot 3 REST API backed by PostgreSQL 16. The frontend is
 ## Prerequisites
 
 - **Java 21** — [sdkman](https://sdkman.io/) or [Adoptium](https://adoptium.net/)
-- **Node.js 20.19+** — required by Vite 7; [nvm](https://github.com/nvm-sh/nvm) or direct install
+- **Node.js 20.19+ or 22.13+** — 24 is recommended (CI and the frontend Docker image use it); Node 21 and 23 are not supported because the toolchain's engine ranges exclude them; [nvm](https://github.com/nvm-sh/nvm) or direct install
 - **Docker Desktop** — required for the full stack via `docker-compose`
 - **Maven** — for running backend outside Docker (`mvn`)
 
@@ -128,21 +128,21 @@ The default manager credentials are `admin` / `admin`. To change them, set `MANA
 
 ## Testing
 
-These are the suites CI runs. CLAUDE.md's "Testing & Verification" section holds the detail.
+These are the suites CI runs. Run each block from the repository root. CLAUDE.md's "Testing & Verification" section holds the detail.
 
 **Frontend**
 
 ```bash
-cd frontend && npm run lint && npm run test && npm run build
+(cd frontend && npm run lint && npm run test && npm run build)
 ```
 
-`build` is the type-check, and `test` is a one-shot Vitest run.
+`build` runs `tsc -b` (the same type-check as CI's Type-check step) and then the Vite production build, and `test` is a one-shot Vitest run.
 
 **Backend**
 
 ```bash
-cd backend && mvn -B test
-cd backend && mvn -B verify
+(cd backend && mvn -B test)
+(cd backend && mvn -B verify)
 ```
 
 The first is unit tests only and needs no Docker. The second adds the Testcontainers integration tests and needs Docker running.
@@ -150,10 +150,10 @@ The first is unit tests only and needs no Docker. The second adds the Testcontai
 **Scripts**
 
 ```bash
-for t in scripts/__tests__/*.test.sh; do bash "$t"; done
+(rc=0; for t in scripts/__tests__/*.test.sh; do bash "$t" || { echo "FAILED: $t"; rc=1; }; done; exit $rc)
 ```
 
-The DB-migration integration test needs Docker plus `psql` and `pg_dump`, and `failsafe-binding.test.sh` needs mikefarah `yq` (`brew install yq`). Per-suite detail is in [scripts/__tests__/README.md](scripts/__tests__/README.md).
+The block exits non-zero if any suite fails and prints which one. The DB-migration integration test needs Docker plus `psql` and `pg_dump` (without Docker it prints `SKIPPED` and passes locally; it hard-fails only under `CI=true`), and `failsafe-binding.test.sh` needs mikefarah `yq` (`brew install yq`). Per-suite detail is in [scripts/__tests__/README.md](scripts/__tests__/README.md).
 
 Both deploy workflows (Cloud Run and Railway) run all three suites and deploy only when all three pass.
 
@@ -162,8 +162,8 @@ Both deploy workflows (Cloud Run and Railway) run all three suites and deploy on
 Futbold runs on two platforms. **Google Cloud Run is the primary production deployment** — the backend runs always-warm (`min-instances=1`) for consistent latency, backed by Cloud SQL. **Railway is a fully maintained secondary** — same app, same CI-tested images, kept available as an alternative/fallback. Both platforms deploy via a manual GitHub Actions workflow (`workflow_dispatch`) only; neither auto-deploys on push to `main`.
 
 Two runbooks cover tasks shared by both platforms:
-- **[docs/DB-MIGRATION.md](docs/DB-MIGRATION.md)** — export and import data between Railway, Cloud SQL, and a local Postgres
-- **[docs/CLOUDFLARE-R2-SETUP.md](docs/CLOUDFLARE-R2-SETUP.md)** — store uploaded player photos in Cloudflare R2; without it the backend keeps photos on the local filesystem
+- **[docs/DB-MIGRATION.md](docs/DB-MIGRATION.md)** — copy data between Railway and Cloud SQL, or from either into a local Postgres
+- **[docs/CLOUDFLARE-R2-SETUP.md](docs/CLOUDFLARE-R2-SETUP.md)** — store uploaded player photos in Cloudflare R2; without it the backend writes photos to its local filesystem, which is fine for local dev, but on Cloud Run and Railway that is the container's ephemeral disk, wiped on every redeploy
 
 ## Deploy to GCP Cloud Run
 

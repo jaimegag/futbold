@@ -236,7 +236,7 @@ stale notes are corrected, and no demo database or environment override is left 
      clean throwaway worktree (not the working tree), and so do `archive-policy.test.sh` and
      `seed-demo.test.sh`, which guard the same files.
 
-**Plans**: 2/3 plans executed
+**Plans**: 3/3 plans executed
 
 Plans:
 **Wave 1**
@@ -246,7 +246,7 @@ Plans:
 
 **Wave 2** *(blocked on Wave 1 completion)*
 
-- [ ] 113-03-PLAN.md — Commit the approved six images together with README Screenshots row 3, Match Timeline | Pitch View, in one replace-forward commit (D-03, D-05, D-07). Run doc-links, archive-policy and seed-demo in a clean throwaway worktree, plus a phase-scope diff (SC-5, D-22). Then tear down: stop the demo stack, drop futbold_demo, restore the normal dev servers as recorded, and prove no exported VITE_/SPRING_ variable and an unchanged env-file row (D-21, SC-4)
+- [x] 113-03-PLAN.md — Commit the approved six images together with README Screenshots row 3, Match Timeline | Pitch View, in one replace-forward commit (D-03, D-05, D-07). Run doc-links, archive-policy and seed-demo in a clean throwaway worktree, plus a phase-scope diff (SC-5, D-22). Then tear down: stop the demo stack, drop futbold_demo, restore the normal dev servers as recorded, and prove no exported VITE_/SPRING_ variable and an unchanged env-file row (D-21, SC-4)
 
 ---
 
@@ -255,7 +255,7 @@ Plans:
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 112 — Roster Avatar Link | 1/1 | Complete    | 2026-09-30 |
-| 113 — README & CLAUDE.md Docs Refresh | 2/3 | In Progress|  |
+| 113 — README & CLAUDE.md Docs Refresh | 3/3 | In Progress|  |
 
 Phases 1–111 (v0.1–v5.6): all complete — see `.planning/milestones/` for per-milestone detail.
 

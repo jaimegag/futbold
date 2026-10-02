@@ -719,13 +719,15 @@ integration seams, 4/4 E2E flows, 0 blockers.
 - ✓ The `/stats` pitch cards use the same card-relative sizing at every width; the viewport-gated desktop px formula is gone — v5.6 (VIEW-18)
 - ✓ Copy in the Get Link dialog shows a checkmark and "Copied" for about 2 seconds, or an inline error when the clipboard write fails, with no toast library; the button stays inside the dialog at 360px — v5.6 (SHARE-03)
 - ✓ On `/roster` an active player's avatar (photo or initials) opens `/players/{id}` like the name does, in the desktop table and the phone card stack; it is hidden from assistive tech and skipped by Tab, a deactivated player's avatar is not a link, and hover shifts the ring to maroon with no layout change at 1280/390/360px (browser UAT) — v5.7 (ROST-13, ROST-14, ROST-15, ROST-16)
+- ✓ README describes the product through v5.6: six screenshots retaken or added on the synthetic Riverbend FC dataset (incl. match timeline and Pitch view), current Features list, Node.js 20.19+, a Testing section, both runbook links and the gsd-core link; `futbold_demo` dropped afterwards — v5.7 (DOC-19, DOC-20, DOC-21, DOC-22)
+- ✓ CLAUDE.md names `/players/:id?token=` as the public player route and states V10–V15 only alter tables, so V16 is next — v5.7 (DOC-23)
 
 ### Active
 
 **v5.7 Roster Photo Link & Docs Refresh** (started 2026-09-30; phases from **112**; V16 free):
 
-- [ ] README refreshed: synthetic screenshots, current Features, Node 20.19+, Testing section, runbook links, GSD link
-- [ ] CLAUDE.md drift fixed: table/migration count, public player-view route
+- [x] README refreshed: synthetic screenshots, current Features, Node 20.19+, Testing section, runbook links, GSD link — Phase 113 (DOC-19–DOC-22)
+- [x] CLAUDE.md drift fixed: table/migration count, public player-view route — Phase 113 (DOC-23)
 
 **Carried forward, not yet scoped:**
 
@@ -1333,3 +1335,4 @@ This document evolves at phase transitions and milestone boundaries.
 *2026-09-27: started milestone v5.6 Player Page Responsive Polish. Three operator asks, all frontend: the tournament dropdown crop below 360px on `/players/{id}` (the pending todo from 109 UAT), pitch bubbles and labels too small at 640px and wider on the player-page Pitch view, and no click feedback on the Player link dialog's Copy button. Operator calls at scoping: the dropdown fix follows `/matches` (the filter wraps to its own row; `/cards`, `/stats`, `/matches` verified not to crop, so out of scope); the pitch change is player page only, with `/stats` sizing unchanged; copy feedback is an inline checkmark and "Copied" label, with no toast library. SEED-001 stays dormant; gsd-core defect 2 still monitor-only (present on 1.15.0). No research pass. Phase numbering continues from 109.*
 *2026-09-30 after v5.6 milestone. Shipped and archived v5.6 Player Page Responsive Polish (Phases 110–111, 5 plans, 4/4 requirements). The first audit read **tech_debt**; Phase 111's missing VALIDATION/SECURITY/UI-REVIEW and five cheap review notes were closed before the close, and the re-audit read **passed**. Closeout was verified_closeout: the G-111-4 debug session was resolved, and 2 earlier acknowledgements carry forward. `.planning/debug/` added to the CLAUDE.md archive policy. Next phase 112; V16 free.*
 *2026-09-30: started milestone v5.7 Roster Photo Link & Docs Refresh. One operator ask (roster photo links to `/players/{id}` like the name), plus a README review and product/code-quality suggestions requested from Claude. Operator took the README refresh and CLAUDE.md drift fixes; declined app-wide player-name links and the large-file refactors. SEED-001 stays dormant; gsd-core defect 2 still monitor-only. No research pass. Phase numbering continues from 111.*
+*2026-10-02 after Phase 113. README & CLAUDE.md Docs Refresh complete (3 plans; UAT 5/5, threats_open 0, Nyquist-compliant). Both v5.7 phases done; next is the milestone audit.*

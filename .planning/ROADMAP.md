@@ -57,7 +57,7 @@ migration is **V16** — still free, since this milestone is frontend-plus-docs 
 backend/schema change).
 
 - [x] **Phase 112: Roster Avatar Link** - A player's photo or initials on `/roster` opens their player page the way the name does, in the desktop table and the phone card stack, with no second tab stop (completed 2026-09-30)
-- [ ] **Phase 113: README & CLAUDE.md Docs Refresh** - README and CLAUDE.md brought back in line with the product through v5.6, screenshots retaken on the synthetic dataset, and the demo database dropped afterwards
+- [x] **Phase 113: README & CLAUDE.md Docs Refresh** - README and CLAUDE.md brought back in line with the product through v5.6, screenshots retaken on the synthetic dataset, and the demo database dropped afterwards (completed 2026-10-02)
 
 <details>
 <summary>✅ v5.6 Player Page Responsive Polish (Phases 110–111) — SHIPPED 2026-09-30</summary>
@@ -236,7 +236,7 @@ stale notes are corrected, and no demo database or environment override is left 
      clean throwaway worktree (not the working tree), and so do `archive-policy.test.sh` and
      `seed-demo.test.sh`, which guard the same files.
 
-**Plans**: 3/3 plans executed
+**Plans**: 3/3 plans complete
 
 Plans:
 **Wave 1**
@@ -255,7 +255,7 @@ Plans:
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 112 — Roster Avatar Link | 1/1 | Complete    | 2026-09-30 |
-| 113 — README & CLAUDE.md Docs Refresh | 3/3 | In Progress|  |
+| 113 — README & CLAUDE.md Docs Refresh | 3/3 | Complete    | 2026-10-02 |
 
 Phases 1–111 (v0.1–v5.6): all complete — see `.planning/milestones/` for per-milestone detail.
 

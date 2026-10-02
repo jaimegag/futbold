@@ -38,6 +38,10 @@ The backend is a Spring Boot 3 REST API backed by PostgreSQL 16. The frontend is
 |-------------|------------|
 | ![Player Card](docs/images/player-card.png) | ![Match View](docs/images/match-view.png) |
 
+| Match Timeline | Pitch View |
+|----------------|------------|
+| ![Match Timeline](docs/images/match-timeline.png) | ![Pitch View](docs/images/pitch-view.png) |
+
 ## Prerequisites
 
 - **Java 21** — [sdkman](https://sdkman.io/) or [Adoptium](https://adoptium.net/)

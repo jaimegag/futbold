@@ -8,6 +8,10 @@ files:
   - frontend/src/features/roster/GetLinkDialog.test.tsx
   - frontend/src/features/stats/brandColorSingleSource.test.ts
   - frontend/src/features/player-detail/PlayerTradingCard.test.tsx
+
+audit_acknowledged:
+  milestone: v5.7
+  at: 2026-10-02
 ---
 
 ## Problem
@@ -36,7 +40,7 @@ client types added, from a scratch tsconfig (not committed). It found **27 error
 
 ## Suggested shape
 
-1. Add a `frontend/tsconfig.test.json`: include the test files, add `vitest/globals` and
+1. Add a new test tsconfig (proposed name: tsconfig.test.json, under frontend/): include the test files, add `vitest/globals` and
    `@testing-library/jest-dom` types and node types. Add it as a third reference in
    `frontend/tsconfig.json`, so `tsc -b` (build and CI) picks it up with no workflow edit.
 2. Fix the 27 errors, mostly by completing the fixtures (a shared `makePlayer()`-style factory where

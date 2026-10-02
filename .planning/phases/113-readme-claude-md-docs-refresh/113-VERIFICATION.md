@@ -1,6 +1,6 @@
 ---
 phase: 113-readme-claude-md-docs-refresh
-verified: 2026-10-01T23:30:00Z
+verified: 2026-10-02T12:00:00Z
 status: passed
 score: 5/5 roadmap success criteria verified (29/29 plan truths)
 covered_files:
@@ -18,17 +18,48 @@ covered_files:
   - docs/images/pitch-view.png
   - docs/images/player-card.png
   - docs/images/roster.png
-covered_digest: "v2:sha256:65453e535821726b53f3e3cfdc83e4b9782b2f215bcf40bdbbd0c77b295fd48c"
+covered_digest: "v2:sha256:aec7846bc066bdeeb3b1d7e348a6a654837acfcf980212b35e4187766e28450c"
 behavior_unverified: 0
 overrides_applied: 0
+re_verification:
+  previous_status: passed
+  previous_score: 5/5
+  previous_verification_commit: 10a4724f
+  trigger: "stale digest — quick task 261002-0rt (commit 046f22b0) edited README.md (12 lines) and CLAUDE.md (1 line)"
+  gaps_closed: []
+  gaps_remaining: []
+  regressions: []
 ---
 
 # Phase 113: README & CLAUDE.md Docs Refresh Verification Report
 
 **Phase Goal:** A reader of the README sees the product as it is after v5.6 — current screenshots on synthetic data, an accurate Features list, correct prerequisites and runbook links — CLAUDE.md's two stale notes are corrected, and no demo database or environment override is left behind.
-**Verified:** 2026-10-01
+**Verified:** 2026-10-01 (initial); re-verified 2026-10-02
 **Status:** passed
-**Re-verification:** No — initial verification
+**Re-verification:** Yes — digest-staleness re-check after quick task 261002-0rt; see "Re-verification 2026-10-02" below
+
+## Re-verification 2026-10-02
+
+**What changed.** The report went `stale` because quick task 261002-0rt (commit `046f22b0`, the v5.7 audit's WR-01..WR-05 fixes) edited two covered files after `10a4724f`. `git diff 10a4724f HEAD -- README.md CLAUDE.md`:
+- README Features: the Player stats bullet now says "one or more tournaments, one or more seasons, or all time". Fact-checked: `StatsPage.tsx` uses `MultiSelectDropdown` over `selectedTournamentIds`/`selectedSeasons`.
+- README Prerequisites (WR-04): "Node.js 20.19+ or 22.13+", with 24 recommended. Fact-checked: both workflows pin `node-version: '24'`, and `frontend/Dockerfile` is `FROM node:24-alpine`.
+- README Testing (WR-01, WR-02, WR-03): every block is wrapped in a subshell run from the repo root. `build` is described as `tsc -b` plus the Vite build, which matches `package.json` (`tsc -b && vite build`) and both workflows' Type-check step (`npx tsc -b`). The scripts loop now exits non-zero on any failed suite. A note on the DB-migration test's SKIPPED behavior was added.
+- README Deploy overview (WR-05): the DB-MIGRATION description was reworded, and the R2 line now warns that the container disk is ephemeral.
+- CLAUDE.md Database bullet: adds "V13's `squad_size` backfill" to the V10–V15 parenthetical. "12 application tables", all twelve names and "V16 is the next migration" are unchanged.
+
+No other covered file changed: the six PLAN/SUMMARY files and the six images are byte-identical since `10a4724f`. The only phase-dir changes are the uncovered `113-SECURITY.md`, `113-UAT.md` and `113-VALIDATION.md`.
+
+**Why it still passes.** Each criterion was re-checked against the current files:
+- SC-2 / DOC-21: all seven feature markers still appear exactly once in Features. The section holds only bullet lines. The ten-bullet order is unchanged, the Tournaments and SubTime bullets are untouched, and the stale All-Time-first order appears 0 times.
+- SC-2 / DOC-22: the prerequisite still states the 20.19+ floor, now extended rather than replaced. The GSD link is still `https://github.com/open-gsd/gsd-core`, naming `@opengsd/gsd-core`. Each runbook is linked exactly once, in the Deploy overview. Headings still run Run Locally, then Testing, then Deploy. Testing still runs frontend, backend, scripts, then the CI line, and still has the `scripts/__tests__/README.md` link. No IT class names or quarantine policy was copied in (0 hits).
+- SC-3 / DOC-23: the Public routes bullet still reads `/players/:id?token=`, and `/p/:token` appears 0 times. `git diff --numstat cff3aaec HEAD -- CLAUDE.md` is still `2 2`, because the quick task edited the same Database line. The highest migration is still V15.
+- Plan-literal drift, judged intentional and not a regression: 113-02's truth quoted the old loop literally (`for t in ...; do bash "$t"; done`) and showed the frontend/backend commands without subshell parentheses. The quick task replaced these on purpose to fix WR-02/WR-03. The roadmap contract ("lists the frontend, backend and script-suite commands") still holds, and each command is now more correct.
+- SC-5: the result is split by commit:
+  - In a clean throwaway worktree at `34752c27` (the quick task's final commit), doc-links printed `Results: 6 passed, 0 failed`.
+  - At HEAD `c129d298`, archive-policy printed `11 passed, 0 failed` and seed-demo printed `55 passed, 0 failed`. Doc-links printed `Results: 5 passed, 1 failed`.
+  - The single failure is `dead path: frontend/tsconfig.test.json`, cited by `.planning/todos/pending/2026-10-02-frontend-test-files-never-type-checked.md`. That todo was added in `c129d298`, after the quick task, and it names a file it *proposes* to create.
+  - This failure is not caused by Phase 113 or quick task 261002-0rt, and every citation in README.md and CLAUDE.md resolves. It is still a live red on a suite that gates `test-scripts`, and so both deploys. It is recorded under Gaps Summary as an out-of-phase item.
+- SC-1 and SC-4 are unaffected: the images are unchanged, and the quick task touched no runtime state.
 
 ## Goal Achievement
 
@@ -126,6 +157,7 @@ No TBD/FIXME/XXX debt markers introduced in README.md or CLAUDE.md diff. Code-re
 
 | File | Line | Finding | Severity | Impact |
 |---|---|---|---|---|
+| — | — | **2026-10-02:** WR-01..WR-05 below were resolved by quick task 261002-0rt (`046f22b0`, `6b156903`). The rows are kept as the original record | ℹ️ Info | — |
 | README.md | 131, 158 | WR-01: "These are the suites CI runs" — CI's type-check is `npx tsc --noEmit` against a solution-style `frontend/tsconfig.json` (`"files": []`, references only), confirmed in both workflows at line 68; it checks no files. README's `npm run build` is stricter than CI. | ⚠️ Warning | Prose overstates CI parity. SC-2 asks only that commands be listed, which holds. The underlying CI type-check gap is a real out-of-phase defect worth a todo. |
 | README.md | 143–146 | WR-02: two `cd backend && …` lines fail if pasted together | ⚠️ Warning | Usability; each line is correct from repo root |
 | README.md | 153 | WR-03: script loop exit status reflects only the last suite | ⚠️ Warning | Usability |
@@ -141,7 +173,9 @@ None outstanding. The one human-only judgment (image coherence and PII at README
 
 No gaps. All five roadmap success criteria hold in the codebase and live machine state, re-checked independently rather than taken from the SUMMARYs (clean-worktree suites re-run, runtime state re-probed, images viewed). The five open code-review warnings are quality issues in the new Testing/Prerequisites prose; under the project's one-gap-closure-round calibration they are candidates for a follow-up quick task or named residuals, not phase blockers. WR-01's CI type-check defect (`tsc --noEmit` checking zero files) is outside this phase's scope and is the most consequential item to capture as a todo.
 
+**2026-10-02 re-verification:** quick task 261002-0rt resolved WR-01..WR-05, and CI now runs `npx tsc -b`. Its edits caused no regression in any Phase 113 criterion. **Out-of-phase item (not a Phase 113 gap):** at HEAD `c129d298`, `doc-links.test.sh` reds on `frontend/tsconfig.test.json`. That path is cited by the pending todo `2026-10-02-frontend-test-files-never-type-checked.md`, which proposes creating the file. Fix it by creating the file, by rewording the citation so it is not a backticked concrete path, or with an `ALLOW_ABSENT` entry. Until then, `test-scripts` fails in CI and blocks both deploys.
+
 ---
 
-_Verified: 2026-10-01_
+_Verified: 2026-10-01; re-verified 2026-10-02_
 _Verifier: Claude (gsd-verifier)_

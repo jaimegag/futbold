@@ -2,39 +2,37 @@
 gsd_state_version: "1.0"
 milestone: v5.7
 milestone_name: Roster Photo Link & Docs Refresh
-current_phase: 113
-status: completed
-stopped_at: v5.7 audited (tech_debt) and debt paid down by quick task 261002-0rt; next is /gsd-complete-milestone v5.7
-last_updated: "2026-10-02T04:41:03.676Z"
+status: Awaiting next milestone
+stopped_at: Milestone v5.7 shipped 2026-10-02 (tag v5.7); no active milestone — next is /gsd-new-milestone, starting at Phase 114
+last_updated: "2026-10-03T01:42:48.868Z"
 last_activity: 2026-10-02
-last_activity_desc: Completed quick task 261002-0rt (v5.7 audit tech debt)
-state_head: 046f22b0c15469b81de1dca5aac0fe24c2b1c526
+last_activity_desc: Milestone v5.7 completed and archived
+state_head: d28fef70cef38f3e3584213ddfb5c915c48d3eef
 progress:
   total_phases: 2
   completed_phases: 2
   total_plans: 4
   completed_plans: 4
-  percent: 100
-current_phase_name: README & CLAUDE.md Docs Refresh
+current_phase: 113
 ---
 
 # Project State: Futbold
 
 ## Project Reference
 
-See: .planning/PROJECT.md (updated 2026-09-30 at the v5.7 start)
+See: .planning/PROJECT.md (updated 2026-10-02 at the v5.7 close)
 
 **Core value:** A manager can run their entire team — roster to results — in one place, with stats flowing in automatically from SubTime CSV exports and available to players without extra work.
-**Current focus:** Phase 113 — README & CLAUDE.md Docs Refresh
+**Current focus:** Planning next milestone — v5.7 shipped 2026-10-02; next phase is 114, next Flyway migration V16
 
 ---
 
 ## Current Position
 
-Phase: 113
-Plan: Not started
-Status: All phases complete
-Last activity: 2026-10-02 - Completed quick task 261002-0rt: v5.7 audit tech debt (CI type-check + README prose)
+Phase: Milestone v5.7 complete
+Plan: —
+Status: Awaiting next milestone
+Last activity: 2026-10-02 — Milestone v5.7 completed and archived
 
 ## Milestone History — v5.1 (closed 2026-09-19)
 
@@ -259,15 +257,12 @@ promoted from PROJECT.md, and one Phase 80 residual. Same posture as v4.1 and v4
 ## Session Continuity
 
 Last session: 2026-10-01T13:49:05.448Z
-Stopped at: Phase 113 complete — all phases complete
+Stopped at: Milestone v5.7 shipped 2026-10-02 (tag v5.7); no active milestone — next is /gsd-new-milestone, starting at Phase 114
 Resume file: None
 
 ## Operator Next Steps
 
-- Discuss Phase 113 with /gsd-discuss-phase 113 (no 113-CONTEXT.md yet), then plan it.
-- Phase 112 UI review (112-UI-REVIEW.md, 20/24) left three non-blocking warnings: hardcoded ring
-  colour literals in two files, `align-middle` missing from the UI-SPEC wrapper row, and the two
-  named residuals living only in the SUMMARY. None is scheduled.
+- Start the next milestone with /gsd-new-milestone
 
 ### Quick Tasks Completed
 
@@ -526,6 +521,18 @@ REQUIREMENTS.md under `.planning/milestones/`.
 
 Acknowledgement suppresses an item from `audit-open` only while its observed state is unchanged;
 edit the artifact and it resurfaces at the next scan and must be acknowledged again.
+
+**v5.7 close (2026-10-02):** **1 item newly acknowledged**, a pending todo filed after the v5.7
+audit with `resolves_phase: null`. It is a next-milestone candidate, not a v5.7 deliverable. 2
+previously acknowledged items are still suppressed and carried forward. The `override_closeout`
+verdict comes **only** from this one acknowledgement. Verification freshness: 113 had gone `stale`
+because quick task 261002-0rt edited README.md/CLAUDE.md after verification. It was re-verified
+(5/5, `d28fef70`), not just re-fingerprinted, so 112 and 113 both read `passed`. The todo was edited
+once during the close (a dead path citation reddened doc-links) and re-acknowledged.
+
+| Category | Item | Status | Deferred At | Milestone |
+|----------|------|--------|-------------|-----------|
+| todos | 2026-10-02-frontend-test-files-never-type-checked.md | test files excluded from every tsc run; 27 latent errors in 8 files, mostly stale fixtures; found after the v5.7 audit | 2026-10-02 | v5.7 |
 
 **v5.5 close (2026-09-27):** **1 item newly acknowledged**, a pending todo filed during Phase 109
 UAT with `resolves_phase: null`. It predates v5.5 and is not a deliverable of it. 2 previously

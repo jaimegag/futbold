@@ -1,6 +1,6 @@
 # Roadmap: Futbold
 
-**Updated:** 2026-09-30
+**Updated:** 2026-10-02
 
 ---
 
@@ -43,21 +43,33 @@
 - ✅ **v5.4 v5.3 Residuals & GSD Notes Refresh** — Phases 105–107 (shipped 2026-09-26)
 - ✅ **v5.5 Player View Polish & Pitch** — Phases 108–109 (shipped 2026-09-27)
 - ✅ **v5.6 Player Page Responsive Polish** — Phases 110–111 (shipped 2026-09-30)
-- 🚧 **v5.7 Roster Photo Link & Docs Refresh** — Phases 112–113 (in progress)
+- ✅ **v5.7 Roster Photo Link & Docs Refresh** — Phases 112–113 (shipped 2026-10-02)
 
 ---
 
 ## Phases
 
-_Phases 1–111 (v0.1–v5.6) are complete and archived — per-milestone detail lives in
-`.planning/milestones/`, e.g. `v5.6-ROADMAP.md` for the phases 110–111 breakdown._
+_All phases 1–113 (v0.1–v5.7) are complete and archived — per-milestone detail lives in
+`.planning/milestones/`, e.g. `v5.7-ROADMAP.md` for the phases 112–113 breakdown._
 
-**Active milestone: v5.7 Roster Photo Link & Docs Refresh** (Phases 112–113). Next Flyway
-migration is **V16** — still free, since this milestone is frontend-plus-docs only (no
-backend/schema change).
+**No active milestone.** The next one starts at **Phase 114**; the next Flyway migration is
+**V16** (v5.7 needed no schema change, so V16 is still free). Start with `/gsd-new-milestone`.
 
-- [x] **Phase 112: Roster Avatar Link** - A player's photo or initials on `/roster` opens their player page the way the name does, in the desktop table and the phone card stack, with no second tab stop (completed 2026-09-30)
-- [x] **Phase 113: README & CLAUDE.md Docs Refresh** - README and CLAUDE.md brought back in line with the product through v5.6, screenshots retaken on the synthetic dataset, and the demo database dropped afterwards (completed 2026-10-02)
+<details>
+<summary>✅ v5.7 Roster Photo Link & Docs Refresh (Phases 112–113) — SHIPPED 2026-10-02</summary>
+
+- [x] Phase 112: Roster Avatar Link (1/1 plans) — completed 2026-09-30
+- [x] Phase 113: README & CLAUDE.md Docs Refresh (3/3 plans) — completed 2026-10-02
+
+**Milestone goal (delivered):** A player's photo or initials on `/roster` opens their player page
+like the name does, with no second tab stop; README and CLAUDE.md are back in line with the product,
+with screenshots retaken on the synthetic Riverbend FC dataset.
+
+Full phase detail: `.planning/milestones/v5.7-ROADMAP.md`.
+Requirements (9/9): `.planning/milestones/v5.7-REQUIREMENTS.md`.
+Milestone audit (tech_debt, 0 blockers; debt paid down by quick task 261002-0rt): `.planning/milestones/v5.7-MILESTONE-AUDIT.md`.
+
+</details>
 
 <details>
 <summary>✅ v5.6 Player Page Responsive Polish (Phases 110–111) — SHIPPED 2026-09-30</summary>
@@ -171,99 +183,6 @@ Milestone audit (passed, 9/9 requirements): `.planning/milestones/v5.0-MILESTONE
 
 ---
 
-## Phase Details
-
-### Phase 112: Roster Avatar Link
-
-**Goal**: On `/roster`, clicking a player's photo (or initials) opens that player's page the same way
-the name does, in both the desktop table and the phone card stack, without adding a second stop for
-keyboard or screen-reader users and without disturbing the row layout.
-
-**Depends on**: Nothing (first phase of v5.7)
-
-**Requirements**: ROST-13, ROST-14, ROST-15, ROST-16
-
-**Success Criteria** (what must be TRUE):
-  1. On `/roster` at desktop width, clicking an active player's avatar opens `/players/{id}`, the
-     same destination as the name link. At phone width (the `md:hidden` card stack), tapping the
-     avatar does the same.
-  2. Tabbing through `/roster` lands on exactly one link per player (the name), and the avatar link is
-     hidden from assistive technology, so a screen reader's list of links is the same as before this
-     phase.
-  3. A deactivated player's avatar is not a link: clicking it does nothing, matching their name.
-  4. Hovering an active player's avatar shows a visible cue, the avatar stays a circle, and row
-     height and layout are unchanged at 1280px and at 360–390px, including for a long player name —
-     confirmed in a real browser, since jsdom cannot observe layout.
-  5. `cd frontend && npm run lint && npm run test && npm run build` all pass (CLAUDE.md frontend
-     test gate), and the new tests were red-checked against the unfixed code.
-
-**Plans**: 1/1 plans complete
-
-Plans:
-**Wave 1**
-
-- [x] 112-01-PLAN.md — Roster avatar links to `/players/{id}` (ROST-13..16). Tracer: a new `PlayerAvatarLink` (aria-hidden, tabIndex -1, maroon hover ring, plus `align-middle` so a photo avatar adds no row height) wired into the desktop photo cell, with a click-to-route test and a built-CSS check (D-01, D-02, D-04, D-05). Then the phone card stack, the deactivated-player and one-link-per-player negatives (D-03, D-06), red-first tests A1 to A6 with a base red-check and one mutation run for the deactivated negative (D-07), the full frontend gate, and end-of-phase browser checks that are the single layout verification at 1280/390/360
-
-**UI hint**: yes
-
-### Phase 113: README & CLAUDE.md Docs Refresh
-
-**Goal**: A reader of the README sees the product as it is after v5.6 — current screenshots on
-synthetic data, an accurate Features list, correct prerequisites and runbook links — CLAUDE.md's two
-stale notes are corrected, and no demo database or environment override is left behind.
-
-**Depends on**: Phase 112 (the retaken roster screenshot must show the final roster UI)
-
-**Requirements**: DOC-19, DOC-20, DOC-21, DOC-22, DOC-23
-
-**Success Criteria** (what must be TRUE):
-  1. The README's roster, stats and match-view screenshots (same filenames; `player-card.png` only if
-     the card changed) are retaken on the fabricated Riverbend FC dataset, and two new ones — the
-     match events timeline and the player-page Pitch view — appear alongside them. No real team name,
-     logo, player name or share link is visible in any README image.
-  2. The README Features list covers what shipped through v5.6 (private player link with
-     Stats/Card/Pitch, share link + QR, match timeline, penalty shootouts, viewer role, `/cards`, 16
-     positions), prerequisites say Node 20.19+, the GSD link points to gsd-core, `docs/DB-MIGRATION.md`
-     and `docs/CLOUDFLARE-R2-SETUP.md` are linked, and a short Testing section lists the frontend,
-     backend and script-suite commands.
-  3. CLAUDE.md's public-routes note names `/players/:id?token=` instead of `/p/:token`, and its
-     Database note still says 12 application tables while adding that V10–V15 only alter existing
-     tables and V16 is next.
-  4. `futbold_demo` is dropped and verified gone (`psql -l | grep futbold_demo` prints nothing), no
-     demo backend or frontend is left running, `frontend/.env.local` is unchanged, and no `VITE_*` or
-     `SPRING_*` variable is exported in the shell.
-  5. `bash scripts/__tests__/doc-links.test.sh` prints "Results: N passed, 0 failed" when run in a
-     clean throwaway worktree (not the working tree), and so do `archive-policy.test.sh` and
-     `seed-demo.test.sh`, which guard the same files.
-
-**Plans**: 3/3 plans complete
-
-Plans:
-**Wave 1**
-
-- [x] 113-01-PLAN.md — Capture the six README screenshots on Riverbend FC data (DOC-19, DOC-20). Tracer: record the pre-phase dev servers, recreate and seed futbold_demo, run the demo backend and the Riverbend FC frontend from one-shot env prefixes (live env proven with `ps eww`), and capture roster.png at 2748x1664 (D-01, D-02, D-04). Then retake global-stats, match-view and player-card (D-12), and add match-timeline (timeline section only, D-08) and pitch-view (manager Pitch tab, All Time, D-09). Each image gets a seed-allowlist name check (D-11), and a blocking operator approval of the whole set comes before any commit (D-03)
-- [x] 113-02-PLAN.md — README prose and CLAUDE.md notes (DOC-21, DOC-22, DOC-23): the intro names Stats / Card / Pitch (D-15); the Features list becomes ten fixed bullets covering the seven shipped features once each (D-13, D-14); Node.js 20.19+, the gsd-core link, and both runbook links in the Deploy overview (D-18); a short Testing section (D-16, D-17); CLAUDE.md's public route becomes `/players/:id?token=` and its Database note gains "V10–V15 only alter, V16 is next" (D-19, D-20), with exactly two CLAUDE.md lines changed
-
-**Wave 2** *(blocked on Wave 1 completion)*
-
-- [x] 113-03-PLAN.md — Commit the approved six images together with README Screenshots row 3, Match Timeline | Pitch View, in one replace-forward commit (D-03, D-05, D-07). Run doc-links, archive-policy and seed-demo in a clean throwaway worktree, plus a phase-scope diff (SC-5, D-22). Then tear down: stop the demo stack, drop futbold_demo, restore the normal dev servers as recorded, and prove no exported VITE_/SPRING_ variable and an unchanged env-file row (D-21, SC-4)
-
----
-
-## Progress
-
-| Phase | Plans Complete | Status | Completed |
-|-------|----------------|--------|-----------|
-| 112 — Roster Avatar Link | 1/1 | Complete    | 2026-09-30 |
-| 113 — README & CLAUDE.md Docs Refresh | 3/3 | Complete    | 2026-10-02 |
-
-Phases 1–111 (v0.1–v5.6): all complete — see `.planning/milestones/` for per-milestone detail.
-
-**Active milestone: v5.7** (started 2026-09-30). Next Flyway migration is **V16** (still free — this
-milestone has no schema change in scope).
-
----
-
 ## Backlog
 
 _(empty)_
@@ -325,3 +244,4 @@ _(empty)_
 - v5.6 started: 2026-09-27
 - v5.6 archived: 2026-09-30
 - v5.7 started: 2026-09-30
+- v5.7 archived: 2026-10-02

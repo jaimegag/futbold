@@ -1,5 +1,49 @@
 # Milestones
 
+## v5.7 Roster Photo Link & Docs Refresh (Shipped: 2026-10-02)
+
+**Phases completed:** 2 phases (112–113), 4 plans, 5 tasks
+
+**Goal:** Make a player's photo or initials on `/roster` open their player page the way the name
+does, and bring README and CLAUDE.md back in line with the product through v5.6, with screenshots
+retaken on the synthetic dataset.
+
+**Stats:** 53 commits before the close commits, over 3 days (2026-09-30 → 2026-10-02). Product code
+is 4 frontend files: +173 / −8, most of it `PlayerTable` tests. Docs: README +58 lines, CLAUDE.md 2
+lines, six screenshots (two new). Both CI workflows changed one line each (type-check). No backend or
+schema change, so V16 is still free. Git range: tag `v5.6` → tag `v5.7`.
+
+**Requirements:** 9/9 satisfied: ROST-13..16 (Phase 112) and DOC-19..23 (Phase 113). The milestone
+audit returned **`tech_debt`** with 0 blockers: 9/9 requirements, 2/2 phases, 5/5 integration, 4/4
+flows, Nyquist compliant on both phases. The debt was 5 README review warnings plus info notes. Quick
+task 261002-0rt paid all of it down before the close. WR-01's real defect was that CI's type-check
+checked zero files; it is now `npx tsc -b` in both workflows (`6b156903`). The README/CLAUDE.md
+fixes landed in `046f22b0`.
+
+**Closeout:** `override_closeout`. It comes **only** from one acknowledged pending todo,
+`2026-10-02-frontend-test-files-never-type-checked.md` (`resolves_phase: null`; filed after the
+audit as a next-milestone candidate). Verification freshness: 113 had gone `stale` because the quick
+task edited README.md/CLAUDE.md after verification. It was **re-verified, not just re-fingerprinted**
+(still 5/5, no regressions, `d28fef70`), so 112 and 113 both read `passed`. The same commit fixed a
+red `doc-links.test.sh` at `c129d298` (that todo cited a not-yet-existing file as a path).
+Known verification overrides: 1 newly acknowledged, 2 carried forward from a prior close (see
+STATE.md Deferred Items).
+
+**Known gaps (non-blocking):** none against requirements. Named residuals from the audit:
+the `tsc -b` workflow change is unproven on a real runner until the next push; "V16 is next" in
+CLAUDE.md goes stale with the next migration; test files are not type-checked (the acknowledged
+todo); README's frontend command also runs `vite build`, which CI runs only in the deploy image.
+Phase 112, by design: 36px phone avatar hit area, deactivated name link still focusable.
+
+**Key accomplishments:**
+
+- A player's photo or initials on `/roster` now opens `/players/{id}` in both the desktop table and the phone card stack. `PlayerAvatarLink` is aria-hidden and tab-skipped, so there is still one tab stop per player. Deactivated players get no link. Six red-checked tests cover it.
+- All six README screenshots were retaken on the synthetic Riverbend FC dataset, adding Match Timeline and Pitch View. Each one was name-checked against the seed allowlist, and `futbold_demo` was dropped afterwards.
+- README updates: the intro names Stats / Card / Pitch, there are ten Features bullets, Node.js 20.19+/22.13+, a gsd-core link, both runbook links and a new Testing section. CLAUDE.md now gives the public route as `/players/:id?token=` and says V16 is the next migration.
+- CI's frontend type-check now actually checks the app (`tsc -b`, 102 files instead of 0), proven by a red-check.
+
+---
+
 ## v5.6 Player Page Responsive Polish (Shipped: 2026-09-30)
 
 **Phases completed:** 2 phases (110–111), 5 plans, 11 tasks

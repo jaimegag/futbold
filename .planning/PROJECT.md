@@ -66,25 +66,39 @@ A web application for a soccer team manager/coach to organize their team — man
 
 A manager can run their entire team — roster to results — in one place, with stats flowing in automatically from SubTime CSV exports and available to players without extra work.
 
-## Current Milestone: v5.7 Roster Photo Link & Docs Refresh
+## Last Milestone: v5.7 Roster Photo Link & Docs Refresh — ✅ SHIPPED 2026-10-02
 
-**Goal:** Make the roster photo open the player page like the name does, and bring the README and
-CLAUDE.md back in line with the product after 14 milestones of drift.
+**Goal (delivered):** Make the roster photo open the player page like the name does, and bring the
+README and CLAUDE.md back in line with the product after 14 milestones of drift.
 
-**Target features:**
-- **Roster photo → player page** — the avatar links to `/players/{id}` in both the desktop table
-  (`columns.tsx`) and the phone card stack (`PlayerTable.tsx`), same as the name
-- **README refresh** — screenshots retaken against the synthetic `futbold_demo` dataset (dropped
-  afterwards), Features list brought up to date, Node prerequisite corrected to 20.19+ (Vite 7), a
-  Testing section, links to the DB-migration and R2 runbooks, and the GSD link pointed at gsd-core
-- **CLAUDE.md drift fixes** — the stale table/migration count and the `/p/:token` public-route note
+**Delivered:** 2 phases (112–113), 4 plans, 5 tasks, 9/9 requirements, 53 commits over 3 days
+(2026-09-30 → 2026-10-02). 4 product files changed, all frontend, +173/−8; README, CLAUDE.md and six
+screenshots on the docs side. No backend or schema change, so V16 is still free. The milestone audit
+returned **tech_debt** with 0 blockers (9/9 requirements, 2/2 phases, 5/5 integration, 4/4 flows).
+Quick task 261002-0rt paid the debt down before the close. The closeout was **override**, only
+because of one acknowledged todo filed after the audit (test files are never type-checked).
 
-**Key context:** operator declined linking player names app-wide (only `/roster` links today) and
-the large-file refactors (`PlayerTradingCard.tsx`, `MatchEventTable.tsx`). No backend or schema
-change expected, so V16 stays free. Screenshots must use fabricated data only — the v4.0 recapture
-existed to remove real minors' PII.
+- **Roster photo → player page (ROST-13 to ROST-16).** An active player's avatar (photo or
+  initials) on `/roster` opens `/players/{id}` in the desktop table and the phone card stack. It is
+  aria-hidden and skipped by Tab, so there is still one tab stop per player. A deactivated player's
+  avatar is not a link. Phase 112
+- **README refresh (DOC-19 to DOC-22).** Six screenshots retaken or added on the synthetic Riverbend
+  FC dataset (incl. Match Timeline and Pitch View), with `futbold_demo` dropped afterwards. The README
+  also has a current Features list, Node.js 20.19+/22.13+, a Testing section, both runbook links and
+  the gsd-core link. Phase 113
+- **CLAUDE.md drift (DOC-23).** The public route is `/players/:id?token=`, and the note says
+  V10–V15 only alter tables, so V16 is next. Phase 113
+- **CI type-check fixed (audit WR-01).** CI's `npx tsc --noEmit` against the solution-style
+  tsconfig checked zero files. It is now `npx tsc -b` (102 files), proven by a red-check. Quick task
+  261002-0rt
 
-## Last Milestone: v5.6 Player Page Responsive Polish — ✅ SHIPPED 2026-09-30
+**What this milestone paid for.** *A docs phase can find a CI defect.* Asking whether README's
+"these are the suites CI runs" was true exposed a type-check step that had silently checked nothing.
+The follow-up probe found test files are excluded entirely (27 latent errors), now a todo. *A
+re-fingerprint is not a re-verification.* The quick task's README edits made 113 go stale for a real
+reason, so the close re-verified it against the edited files rather than recomputing the digest.
+
+## Previous Milestone: v5.6 Player Page Responsive Polish — ✅ SHIPPED 2026-09-30
 
 **Goal (delivered):** Fix three rough edges on the player pages: the tournament dropdown cropped on
 narrow screens, pitch bubbles too small at 640px and wider, and a copy-link button that gave no
@@ -114,7 +128,7 @@ strict" applies to the one-fix-round rule too.* Five of seven info review notes 
 a few lines each, and one (IN-05, a long unbroken name) reopened the very overflow 111-02 had fixed.
 It was proven in a real browser before it was fixed.
 
-## Previous Milestone: v5.5 Player View Polish & Pitch — ✅ SHIPPED 2026-09-27
+### v5.5 Player View Polish & Pitch — ✅ SHIPPED 2026-09-27
 
 **Goal (delivered):** Give the shared player link (`/players/{id}?token=`) a clear identity header
 and a mobile-safe nav, and add a filterable Pitch view to every player page.
@@ -724,13 +738,13 @@ integration seams, 4/4 E2E flows, 0 blockers.
 
 ### Active
 
-**v5.7 Roster Photo Link & Docs Refresh** (started 2026-09-30; phases from **112**; V16 free):
-
-- [x] README refreshed: synthetic screenshots, current Features, Node 20.19+, Testing section, runbook links, GSD link — Phase 113 (DOC-19–DOC-22)
-- [x] CLAUDE.md drift fixed: table/migration count, public player-view route — Phase 113 (DOC-23)
+**No active milestone.** v5.7 shipped 2026-10-02; start the next with `/gsd-new-milestone`. Phase
+numbering continues from **113** (next phase is **114**), and Flyway **V16** is still free.
 
 **Carried forward, not yet scoped:**
 
+- **Frontend test files are never type-checked** — `tsconfig.app.json` excludes `*.test.ts(x)` and vitest strips types, so neither `npm run build` nor CI's `tsc -b` checks them. A probe found 27 latent errors in 8 files (mostly stale fixtures). Pending todo `2026-10-02-frontend-test-files-never-type-checked.md`, filed after the v5.7 audit and acknowledged at the v5.7 close; candidate for the next milestone.
+- **v5.7 named residuals** — the `tsc -b` workflow change is unproven on a real runner until the next push and dispatch; "V16 is next" in CLAUDE.md goes stale with the next migration (DOC-23 requires the figure); README's frontend command also runs `vite build`, which CI runs only in the deploy image; Phase 112 by design: 36px phone avatar hit area and the deactivated name link is still focusable.
 - ~~**`MultiSelectDropdown` popover cropped on the right below 360px**~~ — **promoted into v5.6 scope** 2026-09-27 and **shipped as VIEW-16**. The operator verified `/cards`, `/stats` and `/matches` do not crop, so scope is `/players/{id}` only. — pending todo `2026-09-27-tournament-dropdown-cropped-below-360px.md`, found in Phase 109 UAT, pre-existing. Acknowledged at the v5.5 close. The component is shared with `/cards`, `/stats` and `/matches`, so check all four surfaces in a real browser.
 - **v5.6 Phase 111 named residuals** — IN-07 (closing and reopening the Get Link dialog mid-request re-enables Generate, so a second POST can fire; transient error only), IN-03 (screen readers also announce the revert to "Copy", a UI-SPEC choice), the combined step-4 360px measurement, and C8's mock-queue order dependence. Deliberately not filed as todos at the v5.6 close (operator call): none is worth acting on alone.
 - **`SEED-001` — GCP identity history scrub** (dormant). Excluded at v4.3, v4.4, v5.0 and v5.1 scoping. Fires only if the repo leaves private.
@@ -999,8 +1013,21 @@ and the `LeagueStandingsTable` `useCanWrite()` gate — both shipped (OPS-14, VI
 | Amend a success criterion **at UAT** when the operator reverses it, and delete the code it protected | "/stats unchanged" (old SC-4) passed as written, but the fixed-px desktop labels read worse than the phone ones. SC-4 became VIEW-18 in the same commit as the UAT result, and 110-03 removed the viewport gate, sizing prop and px formula instead of adding a branch | ✓ Good — v5.6 (VIEW-18) |
 | A layout fix needs a **real-browser measurement against the content box**, not a one-liner that reads green | 111-01's UAT one-liner passed while the Copy button stuck out 2px at 360px. The debug session's counterfactual sweep found the grid-item `min-width:auto` cause, and 111-02 was accepted only on measured `rowOver`/`buttonOver` of 0 in both label states | ✓ Good — v5.6 (SHARE-03, G-111-4) |
 | Treat the one-fix-round calibration rule as **a default, not a ceiling**, when the remaining fixes are cheap | After the audit the operator asked which review notes were easy. Five of seven were a few lines each; IN-05 reopened G-111-4 for unbreakable names. Fixes and red-checked tests landed before the close; the rest stay named residuals | ✓ Good — v5.6 (IN-02/04/05/06/08) |
+| Check that a doc's claim about CI is **true**, not just well-worded | README's "These are the suites CI runs" read fine, but CI's `tsc --noEmit` against a solution-style tsconfig (`files: []`) checked zero files. Fixed to `tsc -b` with a red-check in the audit paydown, not by softening the sentence | ✓ Good — v5.7 (audit WR-01, quick task 261002-0rt) |
+| Re-verify a phase whose covered **source** files changed after verification; never just re-fingerprint | The quick task edited README/CLAUDE.md after 113 passed. CLAUDE.md allows a re-fingerprint only when the sole change is a milestone-wide planning file, so the close re-ran the verifier against the edited files (still 5/5) | ✓ Good — v5.7 close |
 
-## Current State: v5.6 complete (shipped 2026-09-30)
+## Current State: v5.7 complete (shipped 2026-10-02)
+
+**113 phases complete across v0.1–v5.7.**
+
+- v5.7 (Phases 112–113): the roster avatar links to the player page, README and CLAUDE.md match the
+  product again with synthetic screenshots, and CI's frontend type-check checks the app for the
+  first time (`tsc -b`). Frontend suite: **590 tests**. ROST-13 to ROST-16, DOC-19 to DOC-23
+- **The closeout was override**, because of one acknowledged todo (test files are never
+  type-checked). Phase 113 was re-verified after the debt paydown. 2 items acknowledged at earlier
+  closes are still suppressed.
+
+### Previous state: v5.6 complete (shipped 2026-09-30)
 
 **111 phases complete across v0.1–v5.6.**
 
@@ -1336,3 +1363,4 @@ This document evolves at phase transitions and milestone boundaries.
 *2026-09-30 after v5.6 milestone. Shipped and archived v5.6 Player Page Responsive Polish (Phases 110–111, 5 plans, 4/4 requirements). The first audit read **tech_debt**; Phase 111's missing VALIDATION/SECURITY/UI-REVIEW and five cheap review notes were closed before the close, and the re-audit read **passed**. Closeout was verified_closeout: the G-111-4 debug session was resolved, and 2 earlier acknowledgements carry forward. `.planning/debug/` added to the CLAUDE.md archive policy. Next phase 112; V16 free.*
 *2026-09-30: started milestone v5.7 Roster Photo Link & Docs Refresh. One operator ask (roster photo links to `/players/{id}` like the name), plus a README review and product/code-quality suggestions requested from Claude. Operator took the README refresh and CLAUDE.md drift fixes; declined app-wide player-name links and the large-file refactors. SEED-001 stays dormant; gsd-core defect 2 still monitor-only. No research pass. Phase numbering continues from 111.*
 *2026-10-02 after Phase 113. README & CLAUDE.md Docs Refresh complete (3 plans; UAT 5/5, threats_open 0, Nyquist-compliant). Both v5.7 phases done; next is the milestone audit.*
+*2026-10-02 after v5.7 milestone. Shipped and archived v5.7 Roster Photo Link & Docs Refresh (Phases 112–113, 4 plans, 9/9 requirements; milestone audit **tech_debt**, 0 blockers, paid down by quick task 261002-0rt). Closeout was override_closeout: 1 newly acknowledged (test files never type-checked, filed after the audit), 2 carried forward. Phase 113 re-verified after the paydown. The v5.7 research docs were archived as `milestones/v5.7-RESEARCH-*.md`. Next phase 114; V16 free.*

@@ -2,10 +2,14 @@
 gsd_state_version: "1.0"
 milestone: v5.8
 milestone_name: Backups & Test Types
+current_phase: 114
+current_phase_name: Cloud SQL Backups in Bootstrap & Setup Doc
 status: planning
-stopped_at: "Roadmap created; Phase 114 not yet discussed (no 114-CONTEXT.md; UI hint is no, so no UI-SPEC is needed)"
-last_updated: "2026-10-04T05:04:39.000Z"
+stopped_at: "Phase 114 context gathered (114-CONTEXT.md); ready for /gsd-plan-phase 114 (UI hint no)"
+last_updated: "2026-10-04T12:45:25.014Z"
 last_activity: 2026-10-04
+last_activity_desc: Phase 114 discussed — 114-CONTEXT.md captured
+state_head: f8a5c4a321905a445df425825c42fc87ac8c2451
 progress:
   total_phases: 2
   completed_phases: 0
@@ -27,10 +31,10 @@ See: .planning/PROJECT.md (updated 2026-10-04 at the v5.8 start)
 
 ## Current Position
 
-Phase: 114 (not yet discussed — no 114-CONTEXT.md)
+Phase: 114 (discussed — 114-CONTEXT.md captured; not yet planned)
 Plan: —
-Status: Roadmap created; Phase 114 not yet discussed
-Last activity: 2026-10-04 — v5.8 roadmap created (Phases 114-115, 5/5 requirements mapped)
+Status: Phase 114 context gathered; ready to plan
+Last activity: 2026-10-04 — Phase 114 discussed (114-CONTEXT.md)
 
 ## Milestone History — v5.1 (closed 2026-09-19)
 
@@ -272,14 +276,14 @@ promoted from PROJECT.md, and one Phase 80 residual. Same posture as v4.1 and v4
 
 ## Session Continuity
 
-Last session: 2026-10-04T05:04:39.000Z
-Stopped at: Milestone v5.8 roadmap created (Phases 114-115); Phase 114 not yet discussed (no 114-CONTEXT.md; UI hint is no, so no UI-SPEC is needed)
-Resume file: None
+Last session: 2026-10-04T12:45:24.992Z
+Stopped at: Phase 114 context gathered (114-CONTEXT.md); ready for /gsd-plan-phase 114
+Resume file: .planning/phases/114-cloud-sql-backups-in-bootstrap-setup-doc/114-CONTEXT.md
 
 ## Operator Next Steps
 
-- Discuss Phase 114 with /gsd-discuss-phase 114 (no 114-CONTEXT.md yet). Its ROADMAP entry carries
-  `**UI hint**: no`, so no /gsd-ui-phase step sits between discuss and plan.
+- Plan Phase 114 with /gsd-plan-phase 114 (114-CONTEXT.md captured 2026-10-04). Its ROADMAP entry
+  carries `**UI hint**: no`, so no /gsd-ui-phase step is needed.
 - Phase 115 also needs /gsd-discuss-phase before planning. Its last step (TEST-26) is an
   operator-run push plus `workflow_dispatch` of the Cloud Run workflow, and a green run also
   deploys.

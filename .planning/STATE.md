@@ -1,19 +1,16 @@
 ---
 gsd_state_version: "1.0"
-milestone: v5.7
-milestone_name: Roster Photo Link & Docs Refresh
-status: Awaiting next milestone
-stopped_at: Milestone v5.7 shipped 2026-10-02 (tag v5.7); no active milestone — next is /gsd-new-milestone, starting at Phase 114
-last_updated: "2026-10-03T01:42:48.868Z"
-last_activity: 2026-10-02
-last_activity_desc: Milestone v5.7 completed and archived
-state_head: d28fef70cef38f3e3584213ddfb5c915c48d3eef
+milestone: v5.8
+milestone_name: Backups & Test Types
+status: planning
+last_updated: "2026-10-04T05:00:56.308Z"
+last_activity: 2026-10-04
 progress:
-  total_phases: 2
-  completed_phases: 2
-  total_plans: 4
-  completed_plans: 4
-current_phase: 113
+  total_phases: 0
+  completed_phases: 0
+  total_plans: 0
+  completed_plans: 0
+  percent: 0
 ---
 
 # Project State: Futbold
@@ -29,10 +26,10 @@ See: .planning/PROJECT.md (updated 2026-10-02 at the v5.7 close)
 
 ## Current Position
 
-Phase: Milestone v5.7 complete
+Phase: Not started (defining requirements)
 Plan: —
-Status: Awaiting next milestone
-Last activity: 2026-10-02 — Milestone v5.7 completed and archived
+Status: Defining requirements
+Last activity: 2026-10-04 — Milestone v5.8 started
 
 ## Milestone History — v5.1 (closed 2026-09-19)
 

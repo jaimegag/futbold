@@ -66,6 +66,28 @@ A web application for a soccer team manager/coach to organize their team — man
 
 A manager can run their entire team — roster to results — in one place, with stats flowing in automatically from SubTime CSV exports and available to players without extra work.
 
+## Current Milestone: v5.8 Backups & Test Types
+
+**Goal:** Make a rebuilt GCP project come up with Cloud SQL backups on, get the frontend test files
+type-checked, and prove CI's type-check on a real runner.
+
+**Target features:**
+- **Backups survive a rebuild.** `scripts/bootstrap-gcp.sh` creates the Cloud SQL instance with
+  `--backup-start-time=10:00`. `docs/CLOUD-RUN-SETUP.md` gets a setup note and a verify step, and
+  the manual `create` command in its troubleshooting table gets the same flag. The live instance
+  was already fixed by the operator on 2026-10-04. Before that it had `enabled: false`, found while
+  reviewing Google's Backup and DR API auto-enable notice, which itself needs no action.
+- **Test files are type-checked.** A new `frontend/tsconfig.test.json` is referenced from
+  `frontend/tsconfig.json`, so `tsc -b` covers the test files with no workflow edit. The 27 latent
+  errors are fixed, mostly by completing stale test data. A deliberate type error must fail `tsc -b`.
+- **CI type-check proven on a real runner.** One operator push and one dispatch of the Cloud Run
+  workflow after the type-check change lands. This proves v5.7's `tsc -b` fix and the newly
+  checked test files on a cold runner. A green run also deploys.
+
+**Boundaries:** paydown only. No product, backend or schema change, so V16 stays free. Point-in-time
+recovery and Backup and DR vaults are out of scope. There is no new test suite or guard: the
+type-check widens an existing compiler step (CLAUDE.md calibration rule 1).
+
 ## Last Milestone: v5.7 Roster Photo Link & Docs Refresh — ✅ SHIPPED 2026-10-02
 
 **Goal (delivered):** Make the roster photo open the player page like the name does, and bring the
@@ -738,13 +760,17 @@ integration seams, 4/4 E2E flows, 0 blockers.
 
 ### Active
 
-**No active milestone.** v5.7 shipped 2026-10-02; start the next with `/gsd-new-milestone`. Phase
-numbering continues from **113** (next phase is **114**), and Flyway **V16** is still free.
+**v5.8 Backups & Test Types** (started 2026-10-04). Phase numbering continues from **113**
+(next phase is **114**), and Flyway **V16** is still free. The requirements are in
+`.planning/REQUIREMENTS.md`.
 
 **Carried forward, not yet scoped:**
 
-- **Frontend test files are never type-checked** — `tsconfig.app.json` excludes `*.test.ts(x)` and vitest strips types, so neither `npm run build` nor CI's `tsc -b` checks them. A probe found 27 latent errors in 8 files (mostly stale fixtures). Pending todo `2026-10-02-frontend-test-files-never-type-checked.md`, filed after the v5.7 audit and acknowledged at the v5.7 close; candidate for the next milestone.
-- **v5.7 named residuals** — the `tsc -b` workflow change is unproven on a real runner until the next push and dispatch; "V16 is next" in CLAUDE.md goes stale with the next migration (DOC-23 requires the figure); README's frontend command also runs `vite build`, which CI runs only in the deploy image; Phase 112 by design: 36px phone avatar hit area and the deactivated name link is still focusable.
+- ~~**Cloud SQL backups off on `futbold-db`**~~ — **promoted into v5.8 scope** 2026-10-04. Live
+  instance fixed by the operator on 2026-10-04; the bootstrap script and setup doc are what v5.8
+  changes. Pending todo `2026-10-03-enable-cloud-sql-automated-backups-in-bootstrap-and-setup-do.md`.
+- ~~**Frontend test files are never type-checked**~~ — **promoted into v5.8 scope** 2026-10-04. — `tsconfig.app.json` excludes `*.test.ts(x)` and vitest strips types, so neither `npm run build` nor CI's `tsc -b` checks them. A probe found 27 latent errors in 8 files (mostly stale fixtures). Pending todo `2026-10-02-frontend-test-files-never-type-checked.md`, filed after the v5.7 audit and acknowledged at the v5.7 close; candidate for the next milestone.
+- **v5.7 named residuals** — ~~the `tsc -b` workflow change is unproven on a real runner until the next push and dispatch~~ (**promoted into v5.8 scope** 2026-10-04); "V16 is next" in CLAUDE.md goes stale with the next migration (DOC-23 requires the figure); README's frontend command also runs `vite build`, which CI runs only in the deploy image; Phase 112 by design: 36px phone avatar hit area and the deactivated name link is still focusable.
 - ~~**`MultiSelectDropdown` popover cropped on the right below 360px**~~ — **promoted into v5.6 scope** 2026-09-27 and **shipped as VIEW-16**. The operator verified `/cards`, `/stats` and `/matches` do not crop, so scope is `/players/{id}` only. — pending todo `2026-09-27-tournament-dropdown-cropped-below-360px.md`, found in Phase 109 UAT, pre-existing. Acknowledged at the v5.5 close. The component is shared with `/cards`, `/stats` and `/matches`, so check all four surfaces in a real browser.
 - **v5.6 Phase 111 named residuals** — IN-07 (closing and reopening the Get Link dialog mid-request re-enables Generate, so a second POST can fire; transient error only), IN-03 (screen readers also announce the revert to "Copy", a UI-SPEC choice), the combined step-4 360px measurement, and C8's mock-queue order dependence. Deliberately not filed as todos at the v5.6 close (operator call): none is worth acting on alone.
 - **`SEED-001` — GCP identity history scrub** (dormant). Excluded at v4.3, v4.4, v5.0 and v5.1 scoping. Fires only if the repo leaves private.
@@ -1364,3 +1390,4 @@ This document evolves at phase transitions and milestone boundaries.
 *2026-09-30: started milestone v5.7 Roster Photo Link & Docs Refresh. One operator ask (roster photo links to `/players/{id}` like the name), plus a README review and product/code-quality suggestions requested from Claude. Operator took the README refresh and CLAUDE.md drift fixes; declined app-wide player-name links and the large-file refactors. SEED-001 stays dormant; gsd-core defect 2 still monitor-only. No research pass. Phase numbering continues from 111.*
 *2026-10-02 after Phase 113. README & CLAUDE.md Docs Refresh complete (3 plans; UAT 5/5, threats_open 0, Nyquist-compliant). Both v5.7 phases done; next is the milestone audit.*
 *2026-10-02 after v5.7 milestone. Shipped and archived v5.7 Roster Photo Link & Docs Refresh (Phases 112–113, 4 plans, 9/9 requirements; milestone audit **tech_debt**, 0 blockers, paid down by quick task 261002-0rt). Closeout was override_closeout: 1 newly acknowledged (test files never type-checked, filed after the audit), 2 carried forward. Phase 113 re-verified after the paydown. The v5.7 research docs were archived as `milestones/v5.7-RESEARCH-*.md`. Next phase 114; V16 free.*
+*2026-10-04: started milestone v5.8 Backups & Test Types. Operator took the first three paydown candidates: the Cloud SQL backup flag in `bootstrap-gcp.sh` and `CLOUD-RUN-SETUP.md` (the live instance was already fixed on 2026-10-04), type-checking the frontend test files (the acknowledged v5.7 todo), and proving `tsc -b` on a real runner with one operator dispatch of the Cloud Run workflow. SEED-001 stays dormant; gsd-core defect 2 still monitor-only. No research pass. Phase numbering continues from 113.*

@@ -3,6 +3,7 @@ created: 2026-10-04T02:09:17.358Z
 title: Enable Cloud SQL automated backups in bootstrap and setup doc
 area: tooling
 severity: major
+resolves_phase: 114
 files:
   - scripts/bootstrap-gcp.sh:119-124
   - docs/CLOUD-RUN-SETUP.md:57-114

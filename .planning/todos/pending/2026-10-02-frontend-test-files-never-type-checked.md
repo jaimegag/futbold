@@ -2,7 +2,7 @@
 created: 2026-10-02T00:00:00.000Z
 title: Frontend test files are never type-checked — 27 latent errors, mostly stale fixtures
 area: frontend
-resolves_phase: null  # unmapped — found after the v5.7 audit, candidate for the next milestone
+resolves_phase: 115
 files:
   - frontend/tsconfig.app.json
   - frontend/src/features/roster/GetLinkDialog.test.tsx

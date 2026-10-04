@@ -57,7 +57,7 @@ _Phases 1–113 (v0.1–v5.7) are complete and archived — per-milestone detail
 **V16** — still free, since this milestone is ops, docs and test-config only (no product, backend
 or schema change).
 
-- [ ] **Phase 114: Cloud SQL Backups in Bootstrap & Setup Doc** - A GCP project rebuilt from `scripts/bootstrap-gcp.sh` comes up with Cloud SQL daily backups on, and the setup doc says so, shows how to verify it, and carries the same flag in its manual `create` fallback
+- [x] **Phase 114: Cloud SQL Backups in Bootstrap & Setup Doc** - A GCP project rebuilt from `scripts/bootstrap-gcp.sh` comes up with Cloud SQL daily backups on, and the setup doc says so, shows how to verify it, and carries the same flag in its manual `create` fallback (completed 2026-10-04)
 - [ ] **Phase 115: Frontend Test Type-Checking & CI Proof** - `tsc -b` type-checks every frontend test file, the latent errors are fixed, and one real Cloud Run workflow run shows `test-frontend` green on a cold runner
 
 <details>
@@ -215,7 +215,7 @@ can recreate the instance with backups off.
   4. `bash scripts/__tests__/doc-links.test.sh` prints "Results: N passed, 0 failed" when run in a
      clean throwaway worktree (not the working tree), since the phase edits a live doc.
 
-**Plans**: 1/1 plans executed
+**Plans**: 1/1 plans complete
 
 Plans:
 **Wave 1**
@@ -259,7 +259,7 @@ a cold runner.
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 114 — Cloud SQL Backups in Bootstrap & Setup Doc | 1/1 | In Progress|  |
+| 114 — Cloud SQL Backups in Bootstrap & Setup Doc | 1/1 | Complete    | 2026-10-04 |
 | 115 — Frontend Test Type-Checking & CI Proof | 0/TBD | Not started | - |
 
 Phases 1–113 (v0.1–v5.7): all complete — see `.planning/milestones/` for per-milestone detail.

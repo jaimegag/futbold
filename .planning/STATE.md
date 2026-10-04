@@ -2,19 +2,20 @@
 gsd_state_version: "1.0"
 milestone: v5.8
 milestone_name: Backups & Test Types
-current_phase: 114
-current_phase_name: Cloud SQL Backups in Bootstrap & Setup Doc
-status: verifying
-stopped_at: Completed 114-01-PLAN.md; Phase 114 awaiting verification
-last_updated: "2026-10-04T13:05:46.663Z"
+current_phase: 115
+current_phase_name: Frontend Test Type-Checking & CI Proof
+status: planning
+stopped_at: Phase 114 complete; Phase 115 not yet discussed (no 115-CONTEXT.md, no 115-UI-SPEC.md; UI hint: no)
+last_updated: "2026-10-04T19:35:56.845Z"
 last_activity: 2026-10-04
-last_activity_desc: Phase 114 execution started
-state_head: e988cd3afd7cdc1b7058546bdc2bd7551a791edd
+last_activity_desc: Phase 114 complete, transitioned to Phase 115
+state_head: 4caf921868c1138f2c045d169c5d55e59afd4140
 progress:
   total_phases: 2
-  completed_phases: 0
+  completed_phases: 1
   total_plans: 1
-  completed_plans: 0
+  completed_plans: 1
+  percent: 50
 ---
 
 # Project State: Futbold
@@ -24,16 +25,16 @@ progress:
 See: .planning/PROJECT.md (updated 2026-10-04 at the v5.8 start)
 
 **Core value:** A manager can run their entire team — roster to results — in one place, with stats flowing in automatically from SubTime CSV exports and available to players without extra work.
-**Current focus:** Phase 114 — Cloud SQL Backups in Bootstrap & Setup Doc
+**Current focus:** Phase 115 — Frontend Test Type-Checking & CI Proof
 
 ---
 
 ## Current Position
 
-Phase: 114 (Cloud SQL Backups in Bootstrap & Setup Doc) — EXECUTING
-Plan: 1 of 1
-Status: Phase complete — ready for verification
-Last activity: 2026-10-04 — Phase 114 execution started
+Phase: 115 — Frontend Test Type-Checking & CI Proof
+Plan: Not started
+Status: Ready to plan
+Last activity: 2026-10-04 — Phase 114 complete, transitioned to Phase 115
 
 ## Milestone History — v5.1 (closed 2026-09-19)
 
@@ -276,7 +277,7 @@ promoted from PROJECT.md, and one Phase 80 residual. Same posture as v4.1 and v4
 ## Session Continuity
 
 Last session: 2026-10-04T13:05:46.640Z
-Stopped at: Completed 114-01-PLAN.md; Phase 114 awaiting verification
+Stopped at: Phase 114 complete; Phase 115 not yet discussed (no 115-CONTEXT.md, no 115-UI-SPEC.md; UI hint: no)
 Resume file: None
 
 ## Operator Next Steps

@@ -1,13 +1,14 @@
 ---
 phase: 114-cloud-sql-backups-in-bootstrap-setup-doc
 verified: 2026-10-04T14:41:49Z
-status: human_needed
+status: passed
 score: 14/15 must-haves verified
 covered_files:
   - .planning/phases/114-cloud-sql-backups-in-bootstrap-setup-doc/114-01-PLAN.md
   - .planning/phases/114-cloud-sql-backups-in-bootstrap-setup-doc/114-01-SUMMARY.md
   - docs/CLOUD-RUN-SETUP.md
   - scripts/bootstrap-gcp.sh
+
 covered_digest: "v2:sha256:f961616cff4dc3d8c49e9e0940d3bacbb4197a46f8d014342db8ae70c6d17355"
 behavior_unverified: 1
 overrides_applied: 0
@@ -21,6 +22,7 @@ re_verification:
   review_findings_closed:
     - "WR-01: no text tells the operator to re-run bootstrap-gcp.sh to recover; A-2 intro says it is not re-runnable; edition row leads with the manual create (624ed061)"
     - "IN-01: first-backup wait now reads roughly 28 hours, block still carries 10:00 UTC and 24 hours (624ed061)"
+
 behavior_unverified_items:
   - truth: "DOC-24 concurrency and interruption edge: the backup setting rides inside the single create call, so an interrupted bootstrap cannot leave an instance it created with backups off"
     test: "On a throwaway GCP project, run bootstrap-gcp.sh (or only its section 7 create) and immediately describe the instance once it exists, before any later step runs"

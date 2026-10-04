@@ -39,17 +39,17 @@ None deferred from this milestone.
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| OPS-19 | — | Pending |
-| DOC-24 | — | Pending |
-| TEST-24 | — | Pending |
-| TEST-25 | — | Pending |
-| TEST-26 | — | Pending |
+| OPS-19 | Phase 114 | Pending |
+| DOC-24 | Phase 114 | Pending |
+| TEST-24 | Phase 115 | Pending |
+| TEST-25 | Phase 115 | Pending |
+| TEST-26 | Phase 115 | Pending |
 
 **Coverage:**
 - v5.8 requirements: 5 total
-- Mapped to phases: 0 (filled by the roadmap)
-- Unmapped: 5
+- Mapped to phases: 5
+- Unmapped: 0
 
 ---
 *Requirements defined: 2026-10-04*
-*Last updated: 2026-10-04 after initial definition*
+*Last updated: 2026-10-04 after roadmap creation (5/5 requirements mapped to phases 114-115)*

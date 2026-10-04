@@ -3,10 +3,11 @@ gsd_state_version: "1.0"
 milestone: v5.8
 milestone_name: Backups & Test Types
 status: planning
-last_updated: "2026-10-04T05:00:56.308Z"
+stopped_at: "Roadmap created; Phase 114 not yet discussed (no 114-CONTEXT.md; UI hint is no, so no UI-SPEC is needed)"
+last_updated: "2026-10-04T05:04:39.000Z"
 last_activity: 2026-10-04
 progress:
-  total_phases: 0
+  total_phases: 2
   completed_phases: 0
   total_plans: 0
   completed_plans: 0
@@ -17,19 +18,19 @@ progress:
 
 ## Project Reference
 
-See: .planning/PROJECT.md (updated 2026-10-02 at the v5.7 close)
+See: .planning/PROJECT.md (updated 2026-10-04 at the v5.8 start)
 
 **Core value:** A manager can run their entire team — roster to results — in one place, with stats flowing in automatically from SubTime CSV exports and available to players without extra work.
-**Current focus:** Planning next milestone — v5.7 shipped 2026-10-02; next phase is 114, next Flyway migration V16
+**Current focus:** Milestone v5.8 Backups & Test Types — roadmap created (Phases 114-115); first phase is 114, V16 stays free
 
 ---
 
 ## Current Position
 
-Phase: Not started (defining requirements)
+Phase: 114 (not yet discussed — no 114-CONTEXT.md)
 Plan: —
-Status: Defining requirements
-Last activity: 2026-10-04 — Milestone v5.8 started
+Status: Roadmap created; Phase 114 not yet discussed
+Last activity: 2026-10-04 — v5.8 roadmap created (Phases 114-115, 5/5 requirements mapped)
 
 ## Milestone History — v5.1 (closed 2026-09-19)
 
@@ -91,10 +92,13 @@ promoted from PROJECT.md, and one Phase 80 residual. Same posture as v4.1 and v4
 
 ## Open Gaps Carried Forward
 
-- **`.planning/todos/pending/` holds one todo**, `resolves_phase: null` and tooling-only: the
-  gsd-core monitor (`2026-08-03-gsd-core-audit-open-count-cap-and-milestone-name.md`), carried as an
-  acknowledged item. The CLAUDE.md version-staleness todo was closed by v5.4 Phase 107, and the
-  `MultiSelectDropdown` crop todo by v5.6 Phase 110 (VIEW-16). Both are in `todos/completed/`.
+- **`.planning/todos/pending/` holds three todos at the v5.8 start.** One is
+  `resolves_phase: null` and tooling-only: the gsd-core monitor
+  (`2026-08-03-gsd-core-audit-open-count-cap-and-milestone-name.md`), carried as an acknowledged
+  item. The other two are v5.8's deliverables: the Cloud SQL backups todo (Phase 114) and the
+  test-files-never-type-checked todo (Phase 115). The CLAUDE.md version-staleness todo was closed
+  by v5.4 Phase 107, and the `MultiSelectDropdown` crop todo by v5.6 Phase 110 (VIEW-16). Both are
+  in `todos/completed/`.
 - **`failsafe-binding.test.sh` is still the one plainly disproportionate suite.** TEST-18 replaced
   the global ceiling with per-suite proportionality rather than shrinking the file. Paydown
   direction is the corpus machinery (mutation appliers, fixture helpers, corpus drivers), never the
@@ -128,7 +132,22 @@ promoted from PROJECT.md, and one Phase 80 residual. Same posture as v4.1 and v4
 
 ### Carried Forward
 
-- **v5.7 roadmap (this milestone).** Two sequential phases, 9/9 requirements mapped,
+- **v5.8 roadmap (this milestone).** Two independent phases, 5/5 requirements mapped,
+  `granularity: coarse` (paydown only: no product, backend or schema change, V16 still free).
+  Phase 114 (OPS-19, DOC-24) edits `scripts/bootstrap-gcp.sh` (add `--backup-start-time=10:00` to
+  the section 7 `gcloud sql instances create`) and `docs/CLOUD-RUN-SETUP.md` (an A-2 note plus a
+  verify step, and the same flag in the troubleshooting-table `create` command). There is no test or
+  guard over the script (calibration rule 1), and the live instance was already patched by the
+  operator on 2026-10-04 (`enabled: true`). Phase 115 (TEST-24, TEST-25, TEST-26) adds
+  a new `tsconfig.test.json` as a third reference in `frontend/tsconfig.json` so `tsc -b` covers
+  the test files with no workflow edit, fixes the latent errors (27 in 8 files at the 2026-10-02
+  probe; re-count at execution), and ends with an operator-run push plus `workflow_dispatch` of the
+  Cloud Run workflow (TEST-26). That proof must come after TEST-24 and TEST-25 land, and a green run
+  also deploys. Both phases carry `**UI hint**: no`. Phase 115 needs the CLAUDE.md frontend gate
+  (`npm run lint && npm run test && npm run build`). Neither phase has a `CONTEXT.md` yet, so the
+  next step for each is `/gsd-discuss-phase`, not `/gsd-plan-phase`.
+
+- **v5.7 roadmap (shipped 2026-10-02).** Two sequential phases, 9/9 requirements mapped,
   `granularity: coarse` (frontend plus docs only, no schema change, V16 still free). Phase 112
   (ROST-13, ROST-14, ROST-15, ROST-16) touches `frontend/src/features/roster/` only: a new
   `PlayerAvatarLink` used at the two call sites (`columns.tsx` photo cell, `PlayerTable.tsx` card
@@ -253,13 +272,17 @@ promoted from PROJECT.md, and one Phase 80 residual. Same posture as v4.1 and v4
 
 ## Session Continuity
 
-Last session: 2026-10-01T13:49:05.448Z
-Stopped at: Milestone v5.7 shipped 2026-10-02 (tag v5.7); no active milestone — next is /gsd-new-milestone, starting at Phase 114
+Last session: 2026-10-04T05:04:39.000Z
+Stopped at: Milestone v5.8 roadmap created (Phases 114-115); Phase 114 not yet discussed (no 114-CONTEXT.md; UI hint is no, so no UI-SPEC is needed)
 Resume file: None
 
 ## Operator Next Steps
 
-- Start the next milestone with /gsd-new-milestone
+- Discuss Phase 114 with /gsd-discuss-phase 114 (no 114-CONTEXT.md yet). Its ROADMAP entry carries
+  `**UI hint**: no`, so no /gsd-ui-phase step sits between discuss and plan.
+- Phase 115 also needs /gsd-discuss-phase before planning. Its last step (TEST-26) is an
+  operator-run push plus `workflow_dispatch` of the Cloud Run workflow, and a green run also
+  deploys.
 
 ### Quick Tasks Completed
 

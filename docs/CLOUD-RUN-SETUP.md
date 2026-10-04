@@ -66,7 +66,7 @@ export APEX_DOMAIN=<your-domain>                          # used in the script's
 bash scripts/bootstrap-gcp.sh
 ```
 
-The script performs all infrastructure provisioning in a single run (idempotent re-runs are safe for most steps):
+The script performs all infrastructure provisioning in a single run. It is **not** re-runnable: under `set -euo pipefail` it stops at the first resource that already exists (the service accounts in step 4), so after a partial failure, finish the remaining steps by hand rather than re-running it:
 
 | Step | What it does |
 |------|-------------|
@@ -98,7 +98,7 @@ settings:
     startTime: '10:00'
 ```
 
-The first backup runs in the next 10:00 UTC window, so up to about 24 hours after the instance is created. Until then the command below lists no backups, which is expected and not a fault. After the first run it lists one:
+The first backup runs in the next backup window, which opens at 10:00 UTC and lasts a few hours, so allow up to about 24 hours plus that window (roughly 28 hours) after the instance is created. Until then the command below lists no backups, which is expected and not a fault. After the first run it lists one:
 
 ```bash
 gcloud sql backups list --instance=futbold-db --project="${PROJECT_ID}"
@@ -581,7 +581,7 @@ A fresh Cloud Run revision is created that reads `MANAGER_PASSWORD:latest`. Re-r
 | Symptom | Cause | Fix |
 |---------|-------|-----|
 | `command not found: gcloud` | gcloud SDK not on PATH | Add the SDK `bin/` to `$PATH`, e.g. `export PATH="$HOME/google-cloud-sdk/bin:$PATH"`, or reinstall via https://cloud.google.com/sdk/docs/install |
-| Cloud SQL instance creation fails — "edition not supported" or "tier requires ENTERPRISE" | `db-f1-micro` on Postgres 16 requires `--edition=ENTERPRISE` (GCP enforcement since late 2024) | `bootstrap-gcp.sh` already includes `--edition=ENTERPRISE` — re-run it. To create the instance manually instead: `gcloud sql instances create futbold-db --database-version=POSTGRES_16 --tier=db-f1-micro --edition=ENTERPRISE --region=us-central1 --backup-start-time=10:00 --project="${PROJECT_ID}"` |
+| Cloud SQL instance creation fails — "edition not supported" or "tier requires ENTERPRISE" | `db-f1-micro` on Postgres 16 requires `--edition=ENTERPRISE` (GCP enforcement since late 2024) | `bootstrap-gcp.sh` already includes `--edition=ENTERPRISE`, but a re-run stops at step 4 (the service accounts already exist), so create the instance manually: `gcloud sql instances create futbold-db --database-version=POSTGRES_16 --tier=db-f1-micro --edition=ENTERPRISE --region=us-central1 --backup-start-time=10:00 --project="${PROJECT_ID}"` |
 | `gcloud sql instances describe futbold-db` shows `enabled: false` under `backupConfiguration` | The instance was created before bootstrap carried the backup flag, or by hand. `gcloud sql instances create` with no backup flag sends no backup configuration, so backups stay off, even though its `--help` says they are on by default | Optionally take a logical copy first with `scripts/db-export-cloudsql.sh` (see `docs/DB-MIGRATION.md`). Then run `gcloud sql instances patch futbold-db --backup-start-time=10:00 --project="${PROJECT_ID}"` and re-run the A-2 describe check |
 | `gcloud beta` not installed | gcloud beta component not present | Run `gcloud components install beta --quiet` |
 | `docker push` fails with unauthorized | Docker not configured for Artifact Registry | Run `gcloud auth configure-docker us-central1-docker.pkg.dev` (step A-5) |

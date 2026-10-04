@@ -4,18 +4,17 @@ milestone: v5.8
 milestone_name: Backups & Test Types
 current_phase: 114
 current_phase_name: Cloud SQL Backups in Bootstrap & Setup Doc
-status: executing
-stopped_at: "Phase 114 planned (114-01-PLAN.md, 1 plan, 1 wave, plan-check passed); ready for /gsd-execute-phase 114"
-last_updated: "2026-10-04T13:01:37.000Z"
+status: verifying
+stopped_at: Completed 114-01-PLAN.md; Phase 114 awaiting verification
+last_updated: "2026-10-04T13:05:46.663Z"
 last_activity: 2026-10-04
-last_activity_desc: Phase 114 planned — 114-01-PLAN.md
-state_head: 01074905c115f922795ad51d85823fcab59d57c0
+last_activity_desc: Phase 114 execution started
+state_head: e988cd3afd7cdc1b7058546bdc2bd7551a791edd
 progress:
   total_phases: 2
   completed_phases: 0
   total_plans: 1
   completed_plans: 0
-  percent: 0
 ---
 
 # Project State: Futbold
@@ -25,16 +24,16 @@ progress:
 See: .planning/PROJECT.md (updated 2026-10-04 at the v5.8 start)
 
 **Core value:** A manager can run their entire team — roster to results — in one place, with stats flowing in automatically from SubTime CSV exports and available to players without extra work.
-**Current focus:** Milestone v5.8 Backups & Test Types — roadmap created (Phases 114-115); first phase is 114, V16 stays free
+**Current focus:** Phase 114 — Cloud SQL Backups in Bootstrap & Setup Doc
 
 ---
 
 ## Current Position
 
-Phase: 114 (Cloud SQL Backups in Bootstrap & Setup Doc) — READY TO EXECUTE
-Plan: 114-01 (1 plan, 1 wave)
-Status: Phase 114 planned; ready to execute
-Last activity: 2026-10-04 — Phase 114 planned (114-01-PLAN.md, plan-check passed)
+Phase: 114 (Cloud SQL Backups in Bootstrap & Setup Doc) — EXECUTING
+Plan: 1 of 1
+Status: Phase complete — ready for verification
+Last activity: 2026-10-04 — Phase 114 execution started
 
 ## Milestone History — v5.1 (closed 2026-09-19)
 
@@ -276,9 +275,9 @@ promoted from PROJECT.md, and one Phase 80 residual. Same posture as v4.1 and v4
 
 ## Session Continuity
 
-Last session: 2026-10-04T12:45:24.992Z
-Stopped at: Phase 114 context gathered (114-CONTEXT.md); ready for /gsd-plan-phase 114
-Resume file: .planning/phases/114-cloud-sql-backups-in-bootstrap-setup-doc/114-CONTEXT.md
+Last session: 2026-10-04T13:05:46.640Z
+Stopped at: Completed 114-01-PLAN.md; Phase 114 awaiting verification
+Resume file: None
 
 ## Operator Next Steps
 
@@ -399,6 +398,7 @@ Resume file: .planning/phases/114-cloud-sql-backups-in-bootstrap-setup-doc/114-C
 | Phase 111 P01 | ~10min | 3 tasks | 2 files |
 | Phase 112 P01 | 4 min | 2 tasks | 4 files |
 | Phase 113 P02 | 12min | 3 tasks | 2 files |
+| Phase 114 P01 | 1 min | 3 tasks | 2 files |
 
 ## Decisions
 
@@ -536,6 +536,7 @@ Resume file: .planning/phases/114-cloud-sql-backups-in-bootstrap-setup-doc/114-C
 - [Phase 111]: SHARE-03: Copy button always labelled (Copy/Copied visible text, not sr-only); failure shows a persistent role=alert message and auto-selects the link; D-09 resets on dialog close and successful Regenerate
 - [Phase 112]: 112-01: PlayerAvatarLink takes PlayerAvatar's props and renders only the link form; active/deactivated branch lives at each call site; wrapper carries align-middle
 - [Phase 113]: 113-02: README Features kept as one flat 10-bullet list; runbook links placed once in Deploy overview; CLAUDE.md Public routes not widened (tournaments routes residual)
+- [Phase 114]: Kept --backup-start-time=10:00 as the only backup flag; Cloud SQL default 7 retained applies; patch command lives only in the Troubleshooting row
 
 ## Deferred Items — Acknowledged at Milestone Close
 

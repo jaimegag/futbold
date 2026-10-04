@@ -9,8 +9,8 @@ Milestone v5.8 Backups & Test Types. Paydown only, so it has no product, backend
 
 ### Ops & Docs
 
-- [ ] **OPS-19**: Operator can rebuild the GCP project from `scripts/bootstrap-gcp.sh` and get a Cloud SQL instance with daily automated backups on: `--backup-start-time=10:00`, with the default 7 retained.
-- [ ] **DOC-24**: Operator can follow `docs/CLOUD-RUN-SETUP.md` and see that bootstrap turns backups on. It also gives how to verify them (`gcloud sql instances describe` shows `enabled: true`; after the first run, `gcloud sql backups list` lists a backup) and the manual `create` command in the troubleshooting table, which carries the same flag.
+- [x] **OPS-19**: Operator can rebuild the GCP project from `scripts/bootstrap-gcp.sh` and get a Cloud SQL instance with daily automated backups on: `--backup-start-time=10:00`, with the default 7 retained.
+- [x] **DOC-24**: Operator can follow `docs/CLOUD-RUN-SETUP.md` and see that bootstrap turns backups on. It also gives how to verify them (`gcloud sql instances describe` shows `enabled: true`; after the first run, `gcloud sql backups list` lists a backup) and the manual `create` command in the troubleshooting table, which carries the same flag.
 
 ### Test type-checking
 
@@ -39,8 +39,8 @@ None deferred from this milestone.
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| OPS-19 | Phase 114 | Pending |
-| DOC-24 | Phase 114 | Pending |
+| OPS-19 | Phase 114 | Complete |
+| DOC-24 | Phase 114 | Complete |
 | TEST-24 | Phase 115 | Pending |
 | TEST-25 | Phase 115 | Pending |
 | TEST-26 | Phase 115 | Pending |

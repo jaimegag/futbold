@@ -215,12 +215,12 @@ can recreate the instance with backups off.
   4. `bash scripts/__tests__/doc-links.test.sh` prints "Results: N passed, 0 failed" when run in a
      clean throwaway worktree (not the working tree), since the phase edits a live doc.
 
-**Plans**: 1 plan
+**Plans**: 1/1 plans executed
 
 Plans:
 **Wave 1**
 
-- [ ] 114-01-PLAN.md — Cloud SQL daily backups in bootstrap and the setup doc (OPS-19, DOC-24). Tracer: `--backup-start-time=10:00` in the script's create command, with a comment explaining why it is load-bearing, plus the A-2 table row (D-01, D-02). Then the A-2 verify block with its describe excerpt, first-window wait, backups-list command, Troubleshooting pointer and cost line (D-02 to D-04, D-07), the new patch row and the flag in the manual create (D-05, D-06), nothing on restore (D-08), and the doc-link and identity-scrub suites green in a clean throwaway worktree (D-09)
+- [x] 114-01-PLAN.md — Cloud SQL daily backups in bootstrap and the setup doc (OPS-19, DOC-24). Tracer: `--backup-start-time=10:00` in the script's create command, with a comment explaining why it is load-bearing, plus the A-2 table row (D-01, D-02). Then the A-2 verify block with its describe excerpt, first-window wait, backups-list command, Troubleshooting pointer and cost line (D-02 to D-04, D-07), the new patch row and the flag in the manual create (D-05, D-06), nothing on restore (D-08), and the doc-link and identity-scrub suites green in a clean throwaway worktree (D-09)
 
 **UI hint**: no
 
@@ -259,7 +259,7 @@ a cold runner.
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 114 — Cloud SQL Backups in Bootstrap & Setup Doc | 0/TBD | Not started | - |
+| 114 — Cloud SQL Backups in Bootstrap & Setup Doc | 1/1 | In Progress|  |
 | 115 — Frontend Test Type-Checking & CI Proof | 0/TBD | Not started | - |
 
 Phases 1–113 (v0.1–v5.7): all complete — see `.planning/milestones/` for per-milestone detail.

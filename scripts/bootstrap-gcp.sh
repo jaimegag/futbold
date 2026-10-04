@@ -116,11 +116,15 @@ gcloud artifacts repositories create "${REPO_NAME}" \
 # ── 7. Cloud SQL instance ────────────────────────────────────────────────────
 # D-14: database and user are created via gcloud sql connect in Plan 02
 # (no secrets or credentials written to this script)
+# OPS-19: --backup-start-time turns on daily automated backups (UTC; Cloud SQL default of 7 retained).
+# It is NOT redundant: `gcloud sql instances create --help` says backups are on by default, but a
+# create with no backup flag sends no backup config, so the instance comes up with backups off.
 gcloud sql instances create "${SQL_INSTANCE}" \
   --database-version=POSTGRES_16 \
   --tier=db-f1-micro \
   --edition=ENTERPRISE \
   --region="${REGION}" \
+  --backup-start-time=10:00 \
   --project="${PROJECT_ID}"
 
 # ── 8. (manual) Domain verification in Google Search Console ─────────────────

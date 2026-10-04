@@ -76,7 +76,7 @@ The script performs all infrastructure provisioning in a single run (idempotent 
 | Deployer SA IAM | Grants `roles/artifactregistry.writer` and `roles/run.developer` at project level; `roles/iam.serviceAccountTokenCreator` (self-impersonation for WIF token exchange); `roles/iam.serviceAccountUser` on the runtime SA |
 | WIF | Creates WIF pool `github-pool` and OIDC provider `github-provider`, restricted to attribute `attribute.repository == '${GITHUB_REPO}'`; binds deployer SA to the pool |
 | Artifact Registry | Creates Docker repository `futbold` in `us-central1` |
-| Cloud SQL | Creates instance `futbold-db` (Postgres 16, `db-f1-micro`, `--edition=ENTERPRISE`, region `us-central1`) |
+| Cloud SQL | Creates instance `futbold-db` (Postgres 16, `db-f1-micro`, `--edition=ENTERPRISE`, region `us-central1`) with daily automated backups on (`--backup-start-time=10:00`, UTC; the default 7 retained) |
 
 **Important:** GCP now requires `--edition=ENTERPRISE` for all new `db-f1-micro` Postgres 16 instances (enforced since late 2024). Without this flag the instance creation will fail.
 

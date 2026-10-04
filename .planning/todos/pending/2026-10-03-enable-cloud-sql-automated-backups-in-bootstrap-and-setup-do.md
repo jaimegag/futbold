@@ -11,7 +11,8 @@ files:
 
 ## Problem
 
-The live Cloud SQL instance `futbold-db` has **no automated backups**. Found 2026-10-03 with
+The live Cloud SQL instance `futbold-db` had **no automated backups** (fixed live 2026-10-04 —
+see the end of Solution). Found 2026-10-03 with
 `gcloud sql instances describe futbold-db --format="yaml(settings.backupConfiguration)"`, which
 returned `enabled: false`. The defaults are present but unused: `retainedBackups: 7`
 (`retentionUnit: COUNT`), `startTime: 10:00` (UTC), `transactionLogRetentionDays: 7`.
@@ -50,6 +51,10 @@ is missing the flag too.
 **Live remediation is run by the operator and is not part of this todo.** First take a current
 copy with `bash scripts/db-export-cloudsql.sh`, then run
 `gcloud sql instances patch futbold-db --backup-start-time=10:00`.
+
+**Live remediation DONE 2026-10-04 (operator-run).** Pre-patch export:
+`local/cloudsql-export-20261004.sql` (12 tables, complete). After the patch, `describe` reads
+`enabled: true`, `retainedBackups: 7`, `startTime: 10:00`. Only the script and doc fix remain.
 
 Verification: `bash scripts/__tests__/doc-links.test.sh` should stay green if any cited paths
 change.

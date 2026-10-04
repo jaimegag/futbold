@@ -5,13 +5,13 @@ titles: json
 findings:
   - id: WR-01
     severity: warning
-    disposition: open
+    disposition: fixed
     title: "Edited troubleshooting row says \"re-run it\", but a re-run of `bootstrap-gcp.sh` aborts before it reaches the Cloud SQL step"
   - id: IN-01
     severity: info
-    disposition: open
+    disposition: fixed
     title: "\"Up to about 24 hours\" may understate the wait for the first backup"
-open: 2
+open: 0
 total: 2
 recorded: 2026-10-04T13:09:27.083Z
 ---
@@ -20,8 +20,8 @@ recorded: 2026-10-04T13:09:27.083Z
 
 | Finding | Severity | Disposition | Source |
 |---------|----------|-------------|--------|
-| WR-01 | warning | open | - |
-| IN-01 | info | open | - |
+| WR-01 | warning | fixed | 624ed061 |
+| IN-01 | info | fixed | 624ed061 |
 
 Dispositions: `open` (recorded, not yet triaged), `fixed`, `skipped`, `deferred`.
 Set `deferred` by hand and put the reason in the Source cell; both are preserved. A `|` in the reason is kept as prose and escaped on the next run.

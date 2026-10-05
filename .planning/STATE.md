@@ -5,11 +5,11 @@ milestone_name: Backups & Test Types
 current_phase: 115
 current_phase_name: Frontend Test Type-Checking & CI Proof
 status: executing
-stopped_at: "Phase 115 planned (2 plans, 2 waves; checker passed, 3 info advisories); next /gsd-execute-phase 115"
-last_updated: "2026-10-05T00:17:56.760Z"
+stopped_at: Completed 115-01-PLAN.md
+last_updated: "2026-10-05T01:59:25.037Z"
 last_activity: 2026-10-05
-last_activity_desc: Phase 115 planned (115-01 autonomous, 115-02 operator CI-proof checkpoint)
-state_head: 3a8f7bd3fac9b8c95b7ec80208ce0b51f6a64172
+last_activity_desc: Completed 115-01 (test files under tsc -b; 115-02 operator CI proof pending)
+state_head: 4f690674f9d4c815e0218ea72bb74d3a37114232
 progress:
   total_phases: 2
   completed_phases: 1
@@ -31,10 +31,10 @@ See: .planning/PROJECT.md (updated 2026-10-04 at the v5.8 start)
 
 ## Current Position
 
-Phase: 115 (Frontend Test Type-Checking & CI Proof) — READY TO EXECUTE
-Plan: Not started
-Status: Ready to execute
-Last activity: 2026-10-05 — Phase 115 planned (2 plans)
+Phase: 115 (Frontend Test Type-Checking & CI Proof) — EXECUTING
+Plan: 115-01 complete; 115-02 (operator CI proof) pending
+Status: Executing
+Last activity: 2026-10-05 — Completed 115-01 (test files under tsc -b)
 
 ## Milestone History — v5.1 (closed 2026-09-19)
 
@@ -276,9 +276,9 @@ promoted from PROJECT.md, and one Phase 80 residual. Same posture as v4.1 and v4
 
 ## Session Continuity
 
-Last session: 2026-10-04T23:47:05.407Z
-Stopped at: Phase 115 context gathered
-Resume file: .planning/phases/115-frontend-test-type-checking-ci-proof/115-CONTEXT.md
+Last session: 2026-10-05T01:59:25.012Z
+Stopped at: Completed 115-01-PLAN.md
+Resume file: None
 
 ## Operator Next Steps
 
@@ -400,6 +400,7 @@ Resume file: .planning/phases/115-frontend-test-type-checking-ci-proof/115-CONTE
 | Phase 112 P01 | 4 min | 2 tasks | 4 files |
 | Phase 113 P02 | 12min | 3 tasks | 2 files |
 | Phase 114 P01 | 1 min | 3 tasks | 2 files |
+| Phase 115 P01 | 82 min | 3 tasks | 10 files |
 
 ## Decisions
 
@@ -538,6 +539,7 @@ Resume file: .planning/phases/115-frontend-test-type-checking-ci-proof/115-CONTE
 - [Phase 112]: 112-01: PlayerAvatarLink takes PlayerAvatar's props and renders only the link form; active/deactivated branch lives at each call site; wrapper carries align-middle
 - [Phase 113]: 113-02: README Features kept as one flat 10-bullet list; runbook links placed once in Deploy overview; CLAUDE.md Public routes not widened (tournaments routes residual)
 - [Phase 114]: Kept --backup-start-time=10:00 as the only backup flag; Cloud SQL default 7 retained applies; patch command lives only in the Troubleshooting row
+- [Phase 115]: tsconfig.test.json extends the app config and lists CupBracketSection.test.tsx literally (TypeScript drops same-basename .tsx from wildcard include); no guard, named residual
 
 ## Deferred Items — Acknowledged at Milestone Close
 

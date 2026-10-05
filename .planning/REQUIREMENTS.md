@@ -14,8 +14,8 @@ Milestone v5.8 Backups & Test Types. Paydown only, so it has no product, backend
 
 ### Test type-checking
 
-- [ ] **TEST-24**: `tsc -b` (`npm run build` and CI's Type-check step) type-checks every frontend test file, through a `frontend/tsconfig.test.json` referenced from `frontend/tsconfig.json`, with no workflow edit. A deliberate type error in a test file makes `tsc -b` fail (red-check).
-- [ ] **TEST-25**: The latent type errors in the frontend test files are fixed, mostly by completing stale test data. The probe on 2026-10-02 found 27 errors in 8 files; the count is re-derived at execution. Afterwards `npm run lint`, `npm run test` and `npm run build` are all green.
+- [x] **TEST-24**: `tsc -b` (`npm run build` and CI's Type-check step) type-checks every frontend test file, through a `frontend/tsconfig.test.json` referenced from `frontend/tsconfig.json`, with no workflow edit. A deliberate type error in a test file makes `tsc -b` fail (red-check).
+- [x] **TEST-25**: The latent type errors in the frontend test files are fixed, mostly by completing stale test data. The probe on 2026-10-02 found 27 errors in 8 files; the count is re-derived at execution. Afterwards `npm run lint`, `npm run test` and `npm run build` are all green.
 
 ### CI proof
 
@@ -41,8 +41,8 @@ None deferred from this milestone.
 |-------------|-------|--------|
 | OPS-19 | Phase 114 | Complete |
 | DOC-24 | Phase 114 | Complete |
-| TEST-24 | Phase 115 | Pending |
-| TEST-25 | Phase 115 | Pending |
+| TEST-24 | Phase 115 | Complete |
+| TEST-25 | Phase 115 | Complete |
 | TEST-26 | Phase 115 | Pending |
 
 **Coverage:**

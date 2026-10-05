@@ -249,12 +249,12 @@ a cold runner.
      workflow shows `test-frontend` green on a real runner, and the run URL is recorded in the phase
      summary. A green run also deploys to production, which is an accepted consequence.
 
-**Plans**: 2 plans
+**Plans**: 1/2 plans executed
 
 Plans:
 **Wave 1**
 
-- [ ] 115-01-PLAN.md — Test files under `tsc -b` (TEST-24, TEST-25). Tracer: new `frontend/tsconfig.test.json` (extends the app config; `vitest/globals` + `node` types; `"exclude": []`; a literal `files` entry for `CupBracketSection.test.tsx`, which TypeScript's same-basename `.ts`/`.tsx` rule otherwise drops) as the third reference, proven to list 46/46 test files and report exactly the known errors, plus the TS1484 import and one double cast (D-01 to D-04, D-07, D-10). Then the stale fixtures and remaining casts to green (D-05 to D-07), `vitest.config.ts` into the node project (D-08), the red-check (D-09), and `npm run lint && npm run test && npm run build` (D-11)
+- [x] 115-01-PLAN.md — Test files under `tsc -b` (TEST-24, TEST-25). Tracer: new `frontend/tsconfig.test.json` (extends the app config; `vitest/globals` + `node` types; `"exclude": []`; a literal `files` entry for `CupBracketSection.test.tsx`, which TypeScript's same-basename `.ts`/`.tsx` rule otherwise drops) as the third reference, proven to list 46/46 test files and report exactly the known errors, plus the TS1484 import and one double cast (D-01 to D-04, D-07, D-10). Then the stale fixtures and remaining casts to green (D-05 to D-07), `vitest.config.ts` into the node project (D-08), the red-check (D-09), and `npm run lint && npm run test && npm run build` (D-11)
 
 **Wave 2** *(blocked on Wave 1 completion)*
 
@@ -269,7 +269,7 @@ Plans:
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 114 — Cloud SQL Backups in Bootstrap & Setup Doc | 1/1 | Complete    | 2026-10-04 |
-| 115 — Frontend Test Type-Checking & CI Proof | 0/2 | Not started | - |
+| 115 — Frontend Test Type-Checking & CI Proof | 1/2 | In Progress|  |
 
 Phases 1–113 (v0.1–v5.7): all complete — see `.planning/milestones/` for per-milestone detail.
 

@@ -61,21 +61,21 @@ import { playerViewApi } from '@/api/playerView';
 import { statsApi } from '@/api/stats';
 import { tournamentsApi } from '@/api/tournaments';
 
-const mockPlayerViewApi = playerViewApi as {
+const mockPlayerViewApi = playerViewApi as unknown as {
   getManagerStats: ReturnType<typeof vi.fn>;
   getStats: ReturnType<typeof vi.fn>;
   getSeasons: ReturnType<typeof vi.fn>;
   getTournaments: ReturnType<typeof vi.fn>;
   getManagerTournaments: ReturnType<typeof vi.fn>;
 };
-const mockStatsApi = statsApi as { getSeasons: ReturnType<typeof vi.fn> };
-const mockTournamentsApi = tournamentsApi as { getAll: ReturnType<typeof vi.fn> };
+const mockStatsApi = statsApi as unknown as { getSeasons: ReturnType<typeof vi.fn> };
+const mockTournamentsApi = tournamentsApi as unknown as { getAll: ReturnType<typeof vi.fn> };
 
 const PLAYER = { id: 1, name: 'Test Player', jerseyNumber: 7, photoUrl: null };
 
 function makeStats(goals: number): StatsResponse {
   return {
-    player: { id: 1, name: 'Test Player', jerseyNumber: 7, photoUrl: null },
+    player: { id: 1, name: 'Test Player', jerseyNumber: 7, photoUrl: null, positions: [] },
     appearances: 10,
     goals,
     assists: 3,
@@ -455,7 +455,7 @@ describe('PlayerTradingCard', () => {
       client.setQueryData(['tournaments'], []);
       const cardStatsKey = ['player-detail', 'card-stats', 1, 'manager', 'all-time'];
       client.setQueryData(cardStatsKey, {
-        player: { id: 1, name: 'Test Player', jerseyNumber: 7, photoUrl: null },
+        player: { id: 1, name: 'Test Player', jerseyNumber: 7, photoUrl: null, positions: [] },
         appearances: 0,
         goals: 0,
         assists: 0,

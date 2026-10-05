@@ -11,6 +11,7 @@ function makeTournament(overrides: Partial<Tournament> & { id: number; name: str
     season: '2024',
     endDate: null,
     gameDuration: 90,
+    squadSize: null,
     isActive: false,
     ...overrides,
   };

@@ -70,6 +70,8 @@ function makeTournament(id: number, name: string): Tournament {
     startDate: null,
     endDate: null,
     gameDuration: null,
+    squadSize: null,
+    isActive: false,
   };
 }
 

@@ -2,7 +2,7 @@ import { render, screen } from '@testing-library/react';
 import { MatchHistoryTab } from './MatchHistoryTab';
 import type { MatchHistoryResponse, MatchEntry } from '@/api/playerView';
 
-const PLAYER = { id: 1, name: 'Test Player', jerseyNumber: 7, photoUrl: null };
+const PLAYER = { id: 1, name: 'Test Player', jerseyNumber: 7, photoUrl: null, positions: [] };
 
 function makeEntry(overrides: Partial<MatchEntry> & { matchId: number }): MatchEntry {
   return {

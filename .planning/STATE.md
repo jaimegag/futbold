@@ -5,16 +5,16 @@ milestone_name: Backups & Test Types
 current_phase: 115
 current_phase_name: Frontend Test Type-Checking & CI Proof
 status: executing
-stopped_at: Completed 115-01-PLAN.md
-last_updated: "2026-10-05T01:59:25.037Z"
+stopped_at: Completed 115-02-PLAN.md
+last_updated: "2026-10-05T02:22:06.593Z"
 last_activity: 2026-10-05
-last_activity_desc: Completed 115-01 (test files under tsc -b; 115-02 operator CI proof pending)
-state_head: 4f690674f9d4c815e0218ea72bb74d3a37114232
+last_activity_desc: Completed 115-02 (Cloud Run CI proof, TEST-26; phase 115 awaiting UAT)
+state_head: 9c6834bba9fa695782f359ac7460e7295c4aa9b3
 progress:
   total_phases: 2
   completed_phases: 1
   total_plans: 2
-  completed_plans: 1
+  completed_plans: 2
   percent: 50
 ---
 
@@ -32,9 +32,11 @@ See: .planning/PROJECT.md (updated 2026-10-04 at the v5.8 start)
 ## Current Position
 
 Phase: 115 (Frontend Test Type-Checking & CI Proof) — EXECUTING
-Plan: 115-01 complete; 115-02 (operator CI proof) pending
+Current Plan: 2
+Total Plans in Phase: 2
+Plan: 115-01 and 115-02 complete (run 37254892608 green); phase 115 not yet verified (no UAT)
 Status: Executing
-Last activity: 2026-10-05 — Completed 115-01 (test files under tsc -b)
+Last activity: 2026-10-05 — Completed 115-02 (Cloud Run CI proof, TEST-26)
 
 ## Milestone History — v5.1 (closed 2026-09-19)
 
@@ -276,8 +278,8 @@ promoted from PROJECT.md, and one Phase 80 residual. Same posture as v4.1 and v4
 
 ## Session Continuity
 
-Last session: 2026-10-05T01:59:25.012Z
-Stopped at: Completed 115-01-PLAN.md
+Last session: 2026-10-05T02:22:06.569Z
+Stopped at: Completed 115-02-PLAN.md
 Resume file: None
 
 ## Operator Next Steps
@@ -401,6 +403,7 @@ Resume file: None
 | Phase 113 P02 | 12min | 3 tasks | 2 files |
 | Phase 114 P01 | 1 min | 3 tasks | 2 files |
 | Phase 115 P01 | 82 min | 3 tasks | 10 files |
+| Phase 115 P02 | 10min | 2 tasks | 0 files |
 
 ## Decisions
 

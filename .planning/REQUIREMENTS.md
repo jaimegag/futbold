@@ -19,7 +19,7 @@ Milestone v5.8 Backups & Test Types. Paydown only, so it has no product, backend
 
 ### CI proof
 
-- [ ] **TEST-26**: One operator push and dispatch of the Cloud Run workflow runs `test-frontend` green on a real runner, with the run URL recorded. That run proves v5.7's `tsc -b` change and TEST-24's widened scope. A green run also deploys.
+- [x] **TEST-26**: One operator push and dispatch of the Cloud Run workflow runs `test-frontend` green on a real runner, with the run URL recorded. That run proves v5.7's `tsc -b` change and TEST-24's widened scope. A green run also deploys.
 
 ## Future Requirements
 
@@ -43,7 +43,7 @@ None deferred from this milestone.
 | DOC-24 | Phase 114 | Complete |
 | TEST-24 | Phase 115 | Complete |
 | TEST-25 | Phase 115 | Complete |
-| TEST-26 | Phase 115 | Pending |
+| TEST-26 | Phase 115 | Complete |
 
 **Coverage:**
 - v5.8 requirements: 5 total

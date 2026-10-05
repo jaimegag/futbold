@@ -66,6 +66,39 @@ A web application for a soccer team manager/coach to organize their team — man
 
 A manager can run their entire team — roster to results — in one place, with stats flowing in automatically from SubTime CSV exports and available to players without extra work.
 
+## Current Milestone: v5.9 Position Roles, Formation Import & gsd-core 1.16
+
+**Goal:** Make recorded positions reflect the roles players actually played in 7v7 and 9v9, let the
+SubTime import handle more than one 9v9 formation, bring the GSD toolchain and the CLAUDE.md notes
+that describe it up to gsd-core 1.16.0, and close four named residuals from v5.6–v5.8.
+
+**Target features:**
+- **LW/RW are forwards.** `LW` and `RW` move from the mid group to fwd, so the forward line reads
+  LW, ST, RW. The operator is starting to use them in new 9v9 formations.
+- **LB/RB become LCB/RCB.** No real LB or RB has been played in 7v7 or 9v9. Flyway **V16** rewrites
+  match history (`player_match_position_minutes`) LB→LCB and RB→RCB, and SubTime imports for 7v7
+  and 9v9 translate LB/RB to LCB/RCB by default.
+- **CM becomes CDM, 9v9 only.** The same backfill rewrites CM→CDM only for matches in 9v9
+  tournaments (`tournaments.squad_size` 9), and 9v9 imports translate CM to CDM by default. 7v7 is
+  untouched.
+- **Formation-aware import.** A second 9v9 formation (1-3-2-3, beside the default 1-2-1-2-2-1)
+  reuses SubTime labels for different roles, and the CSV carries no formation. The phase opens
+  with an options assessment (e.g. a formation picker at import with per-formation translation)
+  and then builds the chosen option. Constraint: in create mode the CSV is parsed before a
+  tournament is picked, so any format-aware translation can only apply once the tournament is known.
+- **gsd-core 1.15.0 → 1.16.0, as one phase.** Upgrade, re-run the standing regression probes, and
+  update, shrink or retire the CLAUDE.md sections and memory notes the 1.16.0 changelog touches
+  (pending todo `2026-10-05-upgrade-gsd-core-to-1-16-0-and-re-check-claude-md-claims.md`). Re-probe
+  defect 2 (`milestone_name`) on 1.16.0 and close the standing monitor if it is fixed.
+- **Residuals:** the live fresh GCP rebuild on a throwaway project (v5.8), README's frontend command
+  also running `vite build` that CI runs only in the deploy image (v5.7), the 36px phone avatar hit
+  area (v5.7, Phase 112), and IN-07, the Get Link double POST (v5.6, Phase 111).
+
+**Boundaries:** match history only. Players' Preferred Positions are not rewritten, and LB, RB and
+CM stay in the vocabulary for 11v11 later. SEED-001 stays dormant. The backfill takes V16, so
+CLAUDE.md's "V16 is next" becomes V17. No new guards for the toolchain work (calibration rules 1
+and 5).
+
 ## Last Milestone: v5.8 Backups & Test Types — ✅ SHIPPED 2026-10-04
 
 **Goal (delivered):** Make a rebuilt GCP project come up with Cloud SQL backups on, get the frontend
@@ -771,19 +804,20 @@ integration seams, 4/4 E2E flows, 0 blockers.
 
 ### Active
 
-**No active milestone.** v5.8 shipped 2026-10-04; start the next with `/gsd-new-milestone`. Phase
-numbering continues from **115** (next phase is **116**), and Flyway **V16** is still free.
+**v5.9 Position Roles, Formation Import & gsd-core 1.16** (started 2026-10-05). Phase numbering
+continues from **115** (next phase is **116**), and this milestone's backfill takes Flyway **V16**.
+The requirements are in `.planning/REQUIREMENTS.md`.
 
 **Carried forward, not yet scoped:**
 
-- **v5.8 named residuals** — the live fresh rebuild on a throwaway GCP project was never run (optional; evidence is the SDK source read plus the operator's live `patch` with the same flag); backup atomicity with instance creation is server-side behaviour, unverified; the no-same-basename test-pair rule is held by a comment in `tsconfig.test.json` only, deliberately not a checker (calibration rules 1 and 5); IN-02's forward-compat `src/**/*.d.ts` glob was kept by operator decision.
+- **v5.8 named residuals** — the live fresh rebuild on a throwaway GCP project was never run (**promoted into v5.9 scope** 2026-10-05) (optional; evidence is the SDK source read plus the operator's live `patch` with the same flag); backup atomicity with instance creation is server-side behaviour, unverified; the no-same-basename test-pair rule is held by a comment in `tsconfig.test.json` only, deliberately not a checker (calibration rules 1 and 5); IN-02's forward-compat `src/**/*.d.ts` glob was kept by operator decision.
 - ~~**Cloud SQL backups off on `futbold-db`**~~ — **promoted into v5.8 scope** 2026-10-04. Live
   instance fixed by the operator on 2026-10-04; **shipped in Phase 114** (2026-10-04) as OPS-19/DOC-24. Todo
   `2026-10-03-enable-cloud-sql-automated-backups-in-bootstrap-and-setup-do.md` closed with it.
 - ~~**Frontend test files are never type-checked**~~ — **promoted into v5.8 scope** 2026-10-04 and **shipped as TEST-24/TEST-25**. — `tsconfig.app.json` excludes `*.test.ts(x)` and vitest strips types, so neither `npm run build` nor CI's `tsc -b` checks them. A probe found 27 latent errors in 8 files (mostly stale fixtures). Pending todo `2026-10-02-frontend-test-files-never-type-checked.md`, filed after the v5.7 audit and acknowledged at the v5.7 close; candidate for the next milestone.
-- **v5.7 named residuals** — ~~the `tsc -b` workflow change is unproven on a real runner until the next push and dispatch~~ (**promoted into v5.8 scope** 2026-10-04 and **shipped as TEST-26**); "V16 is next" in CLAUDE.md goes stale with the next migration (DOC-23 requires the figure); README's frontend command also runs `vite build`, which CI runs only in the deploy image; Phase 112 by design: 36px phone avatar hit area and the deactivated name link is still focusable.
+- **v5.7 named residuals** — ~~the `tsc -b` workflow change is unproven on a real runner until the next push and dispatch~~ (**promoted into v5.8 scope** 2026-10-04 and **shipped as TEST-26**); "V16 is next" in CLAUDE.md goes stale with the next migration (DOC-23 requires the figure); README's frontend command also runs `vite build`, which CI runs only in the deploy image (**promoted into v5.9 scope** 2026-10-05); Phase 112 by design: 36px phone avatar hit area (**promoted into v5.9 scope** 2026-10-05) and the deactivated name link is still focusable.
 - ~~**`MultiSelectDropdown` popover cropped on the right below 360px**~~ — **promoted into v5.6 scope** 2026-09-27 and **shipped as VIEW-16**. The operator verified `/cards`, `/stats` and `/matches` do not crop, so scope is `/players/{id}` only. — pending todo `2026-09-27-tournament-dropdown-cropped-below-360px.md`, found in Phase 109 UAT, pre-existing. Acknowledged at the v5.5 close. The component is shared with `/cards`, `/stats` and `/matches`, so check all four surfaces in a real browser.
-- **v5.6 Phase 111 named residuals** — IN-07 (closing and reopening the Get Link dialog mid-request re-enables Generate, so a second POST can fire; transient error only), IN-03 (screen readers also announce the revert to "Copy", a UI-SPEC choice), the combined step-4 360px measurement, and C8's mock-queue order dependence. Deliberately not filed as todos at the v5.6 close (operator call): none is worth acting on alone.
+- **v5.6 Phase 111 named residuals** — IN-07 (**promoted into v5.9 scope** 2026-10-05) (closing and reopening the Get Link dialog mid-request re-enables Generate, so a second POST can fire; transient error only), IN-03 (screen readers also announce the revert to "Copy", a UI-SPEC choice), the combined step-4 360px measurement, and C8's mock-queue order dependence. Deliberately not filed as todos at the v5.6 close (operator call): none is worth acting on alone.
 - **`SEED-001` — GCP identity history scrub** (dormant). Excluded at v4.3, v4.4, v5.0 and v5.1 scoping. Fires only if the repo leaves private.
 - **REVIEW.md frontmatter goes stale after `--fix`.** A gsd-core behaviour, not a repo defect — monitor, not yet filed.
 - ~~**Nyquist traceability** — several pre-v4.4 phases have real automated coverage but no `VALIDATION.md`. Revisit only if a Nyquist audit demands it.~~ — **promoted into v5.2 scope** 2026-09-20 as TEST-22. The gap set was re-derived from disk at scoping and is **10** phases (79, 81, 82, 83, 84, 85, 87, 92, 94, 95), not the six this bullet and STATE.md recorded: 83 was omitted, and v5.0 shipped 1/4 while the note claimed the habit had held for two milestones running.
@@ -1417,3 +1451,4 @@ This document evolves at phase transitions and milestone boundaries.
 
 *2026-10-04: Phase 114 complete (OPS-19, DOC-24). One gap-closure round fixed code-review WR-01 (the setup doc no longer says `bootstrap-gcp.sh` is safe to re-run; it stops at step 4 under `set -euo pipefail`) and IN-01 (first backup can take ~28h). UAT 3/3, threats_open 0, Nyquist-compliant. Phase 115 next.*
 *2026-10-04 after v5.8 milestone. Shipped and archived v5.8 Backups & Test Types (Phases 114–115, 3 plans, 5/5 requirements; milestone audit **tech_debt**, 0 blockers, both pre-close items resolved: Phase 115 re-verified after quick task 261004-5ta, and ADV-1 closed by Cloud Run run 37257715183). Closeout was verified_closeout; 2 earlier acknowledgements carry forward. Next phase 116; V16 free.*
+*2026-10-05: started milestone v5.9 Position Roles, Formation Import & gsd-core 1.16. Operator asks: LW/RW to the fwd group; LB/RB→LCB/RCB in match history and on 7v7/9v9 import; CM→CDM for 9v9 only; an assess-then-build formation-aware 9v9 import; the gsd-core 1.16.0 upgrade as one phase with a defect-2 re-probe; and four named residuals (GCP live rebuild, README vite build, 36px avatar hit area, IN-07). Match history only, Preferred Positions untouched. SEED-001 stays dormant. No research pass. Phase numbering continues from 115; V16 taken by the backfill.*

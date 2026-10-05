@@ -1,38 +1,35 @@
 ---
 gsd_state_version: "1.0"
-milestone: v5.8
-milestone_name: Backups & Test Types
-status: Awaiting next milestone
-stopped_at: Milestone v5.8 shipped 2026-10-04 (tag v5.8); no active milestone — next is /gsd-new-milestone, starting at Phase 116
-last_updated: "2026-10-05T03:12:14.657Z"
+milestone: v5.9
+milestone_name: Position Roles, Formation Import & gsd-core 1.16
+status: planning
+last_updated: "2026-10-05T15:30:50.378Z"
 last_activity: 2026-10-05
-last_activity_desc: Milestone v5.8 completed and archived
-state_head: 715ef5295ddab40410a4940797fbfc10dd66cbeb
 progress:
-  total_phases: 2
-  completed_phases: 2
-  total_plans: 3
-  completed_plans: 3
-current_phase: 115
+  total_phases: 0
+  completed_phases: 0
+  total_plans: 0
+  completed_plans: 0
+  percent: 0
 ---
 
 # Project State: Futbold
 
 ## Project Reference
 
-See: .planning/PROJECT.md (updated 2026-10-04 at the v5.8 close)
+See: .planning/PROJECT.md (updated 2026-10-05 at the v5.9 start)
 
 **Core value:** A manager can run their entire team — roster to results — in one place, with stats flowing in automatically from SubTime CSV exports and available to players without extra work.
-**Current focus:** Planning next milestone — v5.8 shipped 2026-10-04; next phase is 116, next Flyway migration V16
+**Current focus:** v5.9 Position Roles, Formation Import & gsd-core 1.16 — defining requirements; phases start at 116, backfill takes Flyway V16
 
 ---
 
 ## Current Position
 
-Phase: Milestone v5.8 complete
+Phase: Not started (defining requirements)
 Plan: —
-Status: Awaiting next milestone
-Last activity: 2026-10-04 — Milestone v5.8 completed and archived
+Status: Defining requirements
+Last activity: 2026-10-05 — Milestone v5.9 started
 
 ## Milestone History — v5.1 (closed 2026-09-19)
 

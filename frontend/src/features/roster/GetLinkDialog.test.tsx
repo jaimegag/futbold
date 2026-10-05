@@ -41,15 +41,16 @@ vi.mock('@/api/playerView', () => ({
   },
 }));
 import { playerViewApi } from '@/api/playerView';
+import type { Player } from '@/types/player';
 
 const mockPlayerViewApi = playerViewApi as unknown as {
   getExistingToken: ReturnType<typeof vi.fn>;
   generateToken: ReturnType<typeof vi.fn>;
 };
 
-const PLAYER = { id: 1, name: 'Test Player', jerseyNumber: 7, photoUrl: null, positions: [], active: true };
+const PLAYER: Player = { id: 1, name: 'Test Player', jerseyNumber: 7, photoUrl: null, positions: [], active: true };
 
-function renderDialog(player: typeof PLAYER | null = PLAYER) {
+function renderDialog(player: Player | null = PLAYER) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   return render(
     <QueryClientProvider client={client}>
@@ -549,7 +550,7 @@ describe('SHARE-03: copy link feedback', () => {
   });
 
   it('C8: WR-02 — a Generate that resolves after close must not write its token into a later dialog opened for a different player', async () => {
-    const PLAYER_B = { id: 2, name: 'Other Player', jerseyNumber: 9, photoUrl: null, positions: [], active: true };
+    const PLAYER_B: Player = { id: 2, name: 'Other Player', jerseyNumber: 9, photoUrl: null, positions: [], active: true };
     // Neither player has a link yet.
     mockPlayerViewApi.getExistingToken.mockResolvedValue(null);
 
@@ -567,7 +568,7 @@ describe('SHARE-03: copy link feedback', () => {
         <GetLinkDialog player={PLAYER} open onOpenChange={() => {}} />
       </QueryClientProvider>,
     );
-    const setProps = (player: typeof PLAYER | typeof PLAYER_B | null, open: boolean) =>
+    const setProps = (player: Player | null, open: boolean) =>
       result.rerender(
         <QueryClientProvider client={client}>
           <GetLinkDialog player={player} open={open} onOpenChange={() => {}} />
@@ -708,7 +709,7 @@ describe('SHARE-03: copy link feedback', () => {
   });
 
   it("C14: WR-02 pinned-id invalidation — a deferred Generate for player A resolving after reopen for player B invalidates A's token key, not B's", async () => {
-    const PLAYER_B = { id: 2, name: 'Other Player', jerseyNumber: 9, photoUrl: null, positions: [], active: true };
+    const PLAYER_B: Player = { id: 2, name: 'Other Player', jerseyNumber: 9, photoUrl: null, positions: [], active: true };
     mockPlayerViewApi.getExistingToken.mockResolvedValue(null);
 
     let resolveGenerate: ((value: { token: string }) => void) | null = null;
@@ -726,7 +727,7 @@ describe('SHARE-03: copy link feedback', () => {
         <GetLinkDialog player={PLAYER} open onOpenChange={() => {}} />
       </QueryClientProvider>,
     );
-    const setProps = (player: typeof PLAYER | typeof PLAYER_B | null, open: boolean) =>
+    const setProps = (player: Player | null, open: boolean) =>
       result.rerender(
         <QueryClientProvider client={client}>
           <GetLinkDialog player={player} open={open} onOpenChange={() => {}} />

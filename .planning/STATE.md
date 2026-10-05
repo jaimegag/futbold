@@ -4,16 +4,16 @@ milestone: v5.8
 milestone_name: Backups & Test Types
 current_phase: 115
 current_phase_name: Frontend Test Type-Checking & CI Proof
-status: planning
-stopped_at: Phase 115 context gathered (115-CONTEXT.md committed; next /gsd-plan-phase 115, UI hint: no)
-last_updated: "2026-10-04T23:47:05.431Z"
-last_activity: 2026-10-04
-last_activity_desc: Phase 115 discussed, CONTEXT.md captured
-state_head: 21058e90b55210db0198dafe0da49ea2b9af3e6b
+status: executing
+stopped_at: "Phase 115 planned (2 plans, 2 waves; checker passed, 3 info advisories); next /gsd-execute-phase 115"
+last_updated: "2026-10-05T00:17:56.760Z"
+last_activity: 2026-10-05
+last_activity_desc: Phase 115 planned (115-01 autonomous, 115-02 operator CI-proof checkpoint)
+state_head: 3a8f7bd3fac9b8c95b7ec80208ce0b51f6a64172
 progress:
   total_phases: 2
   completed_phases: 1
-  total_plans: 1
+  total_plans: 2
   completed_plans: 1
   percent: 50
 ---
@@ -31,10 +31,10 @@ See: .planning/PROJECT.md (updated 2026-10-04 at the v5.8 start)
 
 ## Current Position
 
-Phase: 115 — Frontend Test Type-Checking & CI Proof
+Phase: 115 (Frontend Test Type-Checking & CI Proof) — READY TO EXECUTE
 Plan: Not started
-Status: Ready to plan
-Last activity: 2026-10-04 — Phase 114 complete, transitioned to Phase 115
+Status: Ready to execute
+Last activity: 2026-10-05 — Phase 115 planned (2 plans)
 
 ## Milestone History — v5.1 (closed 2026-09-19)
 

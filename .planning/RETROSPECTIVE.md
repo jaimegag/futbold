@@ -4,6 +4,55 @@ Living retrospective — one section per milestone, cross-milestone trends at bo
 
 ---
 
+## Milestone: v5.8 — Backups & Test Types
+
+**Shipped:** 2026-10-04
+**Phases:** 2 (114–115) | **Plans:** 3 | **Tasks:** 6
+
+### What Was Built
+- `bootstrap-gcp.sh` creates `futbold-db` with `--backup-start-time=10:00`, so a rebuilt GCP project
+  comes up with daily backups on. `CLOUD-RUN-SETUP.md` documents it, gives a verify step, and carries
+  the flag in the manual `create` fallback and a `patch` row (OPS-19, DOC-24)
+- A third `tsc -b` reference, `frontend/tsconfig.test.json`, type-checks all 46 frontend test files.
+  The 17 latent errors in 7 files were fixed with intent-matching fixtures (TEST-24, TEST-25)
+- CI's `Type-check` step proven green on a cold runner, first at `9c6834bb` and again over the final
+  tree at `3a9b428d` (run 37257715183) (TEST-26)
+
+### What Worked
+- **Widening an existing gate instead of adding one.** The test-file check rides the `tsc -b` step
+  CI already runs. There was no workflow edit and no new suite, in line with calibration rules 1 and 5.
+- **Code review caught what the compiler could not.** WR-01 found a same-basename `.ts`/`.tsx` test
+  pair. TypeScript resolves both to one module, so the wildcard include silently dropped one file.
+- **The audit refused a stale proof.** ADV-1 flagged that the first green CI run predated the quick
+  task's tsconfig change. The close waited for a second dispatch over the final tree.
+
+### What Was Inefficient
+- **The post-review quick task staled Phase 115 again.** It changed real source files after
+  verification, so 115 had to be re-verified. That is the same shape as v5.6 and v5.7. It was cheap,
+  but it is now three milestones running.
+- **The scoping figure did not match what the phase found.** The v5.7 probe counted 27 errors in 8
+  files, and the phase found 17 in 7. Harmless, but a scoping count is worth re-deriving at plan time
+  rather than carrying forward.
+
+### Patterns Established
+- A CI proof is tied to a SHA. Any later change to what it proves needs a new dispatch, not a note
+  saying the earlier one still applies.
+- Keep test files free of a same-basename `.ts`/`.tsx` pair under a wildcard include. A comment in
+  `tsconfig.test.json` carries the rule, deliberately not a checker.
+
+### Key Lessons
+- An include glob can be green while it silently skips a file. "All N files are checked" needs a
+  count against `tsc --listFiles`, not only a passing build.
+- Live operational fixes (the 2026-10-04 `patch` on the instance) still need the repo-side change.
+  Otherwise the next rebuild silently reverts them.
+
+### Cost Observations
+- Sessions: not recorded
+- Notable: the smallest code diff yet (+4 script lines, a new tsconfig and test-fixture edits). Most
+  of the cost was proving the result: two CI dispatches and one re-verification.
+
+---
+
 ## Milestone: v5.7 — Roster Photo Link & Docs Refresh
 
 **Shipped:** 2026-10-02
@@ -1836,18 +1885,18 @@ overclaim into a real asymmetry between `milestone.cjs` (two accepted values) an
 from memory (the same norm the header note sets), the most recent milestones are recorded here
 with first-hand figures only, and `—` where a metric was never captured at the time.
 
-| Metric | v5.0 | v5.1 | v5.2 | v5.3 | v5.4 | v5.5 | v5.6 | v5.7 |
-|--------|------|------|------|------|------|------|------|------|
-| Phases | 4 (92–95) | 4 (96–99) | 2 (100–101) | 3 (102–104) | 3 (105–107) | 2 (108–109) | 2 (110–111) | 2 (112–113) |
-| Plans | 16 | 11 | 7 | 4 | 5 | 3 | 5 | 4 |
-| Tasks | 41 | 25 | 16 | 11 | 9 | 7 | 11 | 5 |
-| Requirements | 9/9 | 8/8 | 5/5 | 6/6 | 7/7 | 6/6 | 4/4 | 9/9 |
-| Commits / span | 140 over 7 days | 115 over 4 days | 60 over 3 days | 65 over 3 days | 68 over 3 days | 45 over 2 days | 86 over 4 days | 53 over 3 days |
-| Files changed | 51 code files (+4,476/−779) | 34 non-planning files (+1,335/−208); 101 total | 9 non-planning files (+866/−58); 44 total | 16 non-planning files (+1,743/−293); 67 total | 4 frontend files (+307/−61) plus CLAUDE.md; 53 total before the close | 10 frontend files (+1,424/−134); 39 total before the close | 8 frontend files (+920/−99) | 4 frontend files (+173/−8) plus README, CLAUDE.md, six screenshots and two one-line workflow edits |
-| Gap closure plans needed | 2 (94-04, 94-05) | 1 (98-03) — plus Phase 99 added mid-milestone from Phase 96 UAT | 0 — but three audit blockers closed post-hoc on Phase 100 (secure/validate/re-verify), which is the same cost under a different name | 0 | 1 (107-02, docs-only) | 0 — but review and audit residuals (109 WR-01..03, R-109-1, 108 WR-01) landed as separate commits with re-verification | 1 (111-02, G-111-4) — plus post-audit closing work on 111: 5 review fixes, 5 Nyquist tests, 3 missing artifacts | 0 — audit debt (5 README warnings, the zero-file CI type-check) paid down by quick task 261002-0rt before the close |
-| Milestone audit | passed 9/9, integration 9/9, flows 4/4, 0 blockers | tech_debt 8/8, phases 4/4, integration 8/8, flows 4/4, **0 blockers** | **gaps_found — 3 blockers**, all Phase 100 coverage artifacts, all closed in place; re-scored 5/5, 2/2, 3/3, 4/4 | tech_debt 6/6, phases 3/3, integration 6/6, flows 3/3, **0 blockers** | **passed** 7/7, phases 3/3, integration 4/4, flows 2/2, 0 blockers | tech_debt 6/6, phases 2/2, integration 7/7, flows 4/4, 0 blockers | tech_debt → **passed** after closing in-session: 4/4, phases 2/2, integration 5/5, flows 4/4 | tech_debt 9/9, phases 2/2, integration 5/5, flows 4/4, 0 blockers |
-| Closeout | verified_closeout (0 new, 3 carried) | override_closeout (0 new, 2 carried) — four stale digests, diagnosed not re-stamped | override_closeout (3 new, 2 carried) — one stale digest, cause narrowed to a single planning file | override_closeout (6 new, 3 carried) — acknowledgements only; **verification freshness clean** after the `covered_files` root-cause fix | **verified_closeout** (0 new, 2 carried) — two residual todos fixed at the close; 106/107 re-verified and re-fingerprinted | override_closeout (1 new, 2 carried) — one pre-existing todo acknowledged; **verification freshness clean** (108 re-verified 14/14 before close) | **verified_closeout** (0 new, 2 carried) — one debug session resolved, not acknowledged | override_closeout (1 new, 2 carried) — one post-audit todo acknowledged; 113 **re-verified** (not re-stamped) after the paydown staled it |
-| UAT | 4 phases UAT-passed | 96 (4/4), 97 (4/4), 99 (1/1); **98 has no UAT file** — its two human checks were discharged in-session and recorded in 98-VERIFICATION.md | 100 (13/13, 0 issues) and 101 (10/10) — but 100's ran *after* the phase was marked complete, prompted by the audit | 102, 103, 104 all `complete` | 105 (4/4), 106 (3/3), 107 (1/1), 0 issues | 108 (5/5), 109 (6/6); 109 UAT found one pre-existing defect outside the phase | 110 (3/3, after the G-110-4 reversal), 111 (4/5; the one issue, G-111-4, closed by 111-02) | 112 (7/7), 113 (5/5), 0 issues |
+| Metric | v5.0 | v5.1 | v5.2 | v5.3 | v5.4 | v5.5 | v5.6 | v5.7 | v5.8 |
+|--------|------|------|------|------|------|------|------|------|------|
+| Phases | 4 (92–95) | 4 (96–99) | 2 (100–101) | 3 (102–104) | 3 (105–107) | 2 (108–109) | 2 (110–111) | 2 (112–113) | 2 (114–115) |
+| Plans | 16 | 11 | 7 | 4 | 5 | 3 | 5 | 4 | 3 |
+| Tasks | 41 | 25 | 16 | 11 | 9 | 7 | 11 | 5 | 6 |
+| Requirements | 9/9 | 8/8 | 5/5 | 6/6 | 7/7 | 6/6 | 4/4 | 9/9 | 5/5 |
+| Commits / span | 140 over 7 days | 115 over 4 days | 60 over 3 days | 65 over 3 days | 68 over 3 days | 45 over 2 days | 86 over 4 days | 53 over 3 days | 47 over 2 days |
+| Files changed | 51 code files (+4,476/−779) | 34 non-planning files (+1,335/−208); 101 total | 9 non-planning files (+866/−58); 44 total | 16 non-planning files (+1,743/−293); 67 total | 4 frontend files (+307/−61) plus CLAUDE.md; 53 total before the close | 10 frontend files (+1,424/−134); 39 total before the close | 8 frontend files (+920/−99) | 4 frontend files (+173/−8) plus README, CLAUDE.md, six screenshots and two one-line workflow edits | 11 frontend files (+32/−16), `bootstrap-gcp.sh` +4, `CLOUD-RUN-SETUP.md` +35/−3 |
+| Gap closure plans needed | 2 (94-04, 94-05) | 1 (98-03) — plus Phase 99 added mid-milestone from Phase 96 UAT | 0 — but three audit blockers closed post-hoc on Phase 100 (secure/validate/re-verify), which is the same cost under a different name | 0 | 1 (107-02, docs-only) | 0 — but review and audit residuals (109 WR-01..03, R-109-1, 108 WR-01) landed as separate commits with re-verification | 1 (111-02, G-111-4) — plus post-audit closing work on 111: 5 review fixes, 5 Nyquist tests, 3 missing artifacts | 0 — audit debt (5 README warnings, the zero-file CI type-check) paid down by quick task 261002-0rt before the close | 0 (114 fixed WR-01/IN-01 in its one round), plus quick task 261004-5ta for 115 WR-01/IN-01 after review |
+| Milestone audit | passed 9/9, integration 9/9, flows 4/4, 0 blockers | tech_debt 8/8, phases 4/4, integration 8/8, flows 4/4, **0 blockers** | **gaps_found — 3 blockers**, all Phase 100 coverage artifacts, all closed in place; re-scored 5/5, 2/2, 3/3, 4/4 | tech_debt 6/6, phases 3/3, integration 6/6, flows 3/3, **0 blockers** | **passed** 7/7, phases 3/3, integration 4/4, flows 2/2, 0 blockers | tech_debt 6/6, phases 2/2, integration 7/7, flows 4/4, 0 blockers | tech_debt → **passed** after closing in-session: 4/4, phases 2/2, integration 5/5, flows 4/4 | tech_debt 9/9, phases 2/2, integration 5/5, flows 4/4, 0 blockers | tech_debt 5/5, phases 2/2, integration 5/5, flows 2/2, 0 blockers; both pre-close items resolved |
+| Closeout | verified_closeout (0 new, 3 carried) | override_closeout (0 new, 2 carried) — four stale digests, diagnosed not re-stamped | override_closeout (3 new, 2 carried) — one stale digest, cause narrowed to a single planning file | override_closeout (6 new, 3 carried) — acknowledgements only; **verification freshness clean** after the `covered_files` root-cause fix | **verified_closeout** (0 new, 2 carried) — two residual todos fixed at the close; 106/107 re-verified and re-fingerprinted | override_closeout (1 new, 2 carried) — one pre-existing todo acknowledged; **verification freshness clean** (108 re-verified 14/14 before close) | **verified_closeout** (0 new, 2 carried) — one debug session resolved, not acknowledged | override_closeout (1 new, 2 carried) — one post-audit todo acknowledged; 113 **re-verified** (not re-stamped) after the paydown staled it | **verified_closeout** (0 new, 2 carried). 115 **re-verified** after the quick task; ADV-1 closed by a second CI run |
+| UAT | 4 phases UAT-passed | 96 (4/4), 97 (4/4), 99 (1/1); **98 has no UAT file** — its two human checks were discharged in-session and recorded in 98-VERIFICATION.md | 100 (13/13, 0 issues) and 101 (10/10) — but 100's ran *after* the phase was marked complete, prompted by the audit | 102, 103, 104 all `complete` | 105 (4/4), 106 (3/3), 107 (1/1), 0 issues | 108 (5/5), 109 (6/6); 109 UAT found one pre-existing defect outside the phase | 110 (3/3, after the G-110-4 reversal), 111 (4/5; the one issue, G-111-4, closed by 111-02) | 112 (7/7), 113 (5/5), 0 issues | 114 (3/3), 115 (1/1), 0 issues |
 
 **Trend confirmed in v5.1 — the staleness question is now a solved procedure, not a judgment call.**
 v5.0 established that `verification: stale` is a fingerprint question; v5.1 closed the loop by

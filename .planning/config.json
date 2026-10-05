@@ -18,6 +18,7 @@
   },
   "granularity": "coarse",
   "git": {
-    "branching_strategy": "none"
+    "branching_strategy": "none",
+    "allow_default_branch_commits": true
   }
 }

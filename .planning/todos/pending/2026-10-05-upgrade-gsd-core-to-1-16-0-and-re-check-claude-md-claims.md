@@ -3,7 +3,7 @@ created: 2026-10-05T00:00:00.000Z
 title: Upgrade gsd-core 1.15.0 -> 1.16.0 and re-check the CLAUDE.md / memory claims it touches
 area: tooling
 severity: minor
-resolves_phase: null  # to be mapped when the next milestone is scoped
+resolves_phase: 118
 files:
   - CLAUDE.md
 ---

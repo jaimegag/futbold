@@ -2,41 +2,37 @@
 gsd_state_version: "1.0"
 milestone: v5.8
 milestone_name: Backups & Test Types
-current_phase: 115
-current_plan: Not started
-status: completed
-stopped_at: Phase 115 complete — all phases complete
-last_updated: "2026-10-05T02:46:05.723Z"
+status: Awaiting next milestone
+stopped_at: Milestone v5.8 shipped 2026-10-04 (tag v5.8); no active milestone — next is /gsd-new-milestone, starting at Phase 116
+last_updated: "2026-10-05T03:12:14.657Z"
 last_activity: 2026-10-05
-last_activity_desc: Phase 115 complete
-state_head: 88c33638c8335893b876defb2a8c35f9221d8aaa
+last_activity_desc: Milestone v5.8 completed and archived
+state_head: 715ef5295ddab40410a4940797fbfc10dd66cbeb
 progress:
   total_phases: 2
   completed_phases: 2
-  total_plans: 2
-  completed_plans: 2
-  percent: 100
+  total_plans: 3
+  completed_plans: 3
+current_phase: 115
 ---
 
 # Project State: Futbold
 
 ## Project Reference
 
-See: .planning/PROJECT.md (updated 2026-10-04 at the v5.8 start)
+See: .planning/PROJECT.md (updated 2026-10-04 at the v5.8 close)
 
 **Core value:** A manager can run their entire team — roster to results — in one place, with stats flowing in automatically from SubTime CSV exports and available to players without extra work.
-**Current focus:** Phase 115 — Frontend Test Type-Checking & CI Proof
+**Current focus:** Planning next milestone — v5.8 shipped 2026-10-04; next phase is 116, next Flyway migration V16
 
 ---
 
 ## Current Position
 
-Phase: 115
-Current Plan: Not started
-Total Plans in Phase: 2
-Plan: 115-01 and 115-02 complete (run 37254892608 green); UAT 1/1 passed, secured (threats_open: 0), validated (nyquist_compliant) — v5.8 ready for /gsd-audit-milestone
-Status: All phases complete
-Last activity: 2026-10-04 — Phase 115 complete
+Phase: Milestone v5.8 complete
+Plan: —
+Status: Awaiting next milestone
+Last activity: 2026-10-04 — Milestone v5.8 completed and archived
 
 ## Milestone History — v5.1 (closed 2026-09-19)
 
@@ -279,14 +275,12 @@ promoted from PROJECT.md, and one Phase 80 residual. Same posture as v4.1 and v4
 ## Session Continuity
 
 Last session: 2026-10-05T02:22:06.569Z
-Stopped at: Phase 115 complete — all phases complete
+Stopped at: Milestone v5.8 shipped 2026-10-04 (tag v5.8); no active milestone — next is /gsd-new-milestone, starting at Phase 116
 Resume file: None
 
 ## Operator Next Steps
 
-- v5.8's phases are all complete (114 and 115 verified, secured, ROADMAP `[x]`). Next:
-  /gsd-audit-milestone, then /gsd-complete-milestone (run the doc-link gate in a clean checkout
-  per CLAUDE.md's archive close procedure).
+- Start the next milestone with /gsd-new-milestone
 
 ### Quick Tasks Completed
 
@@ -551,6 +545,11 @@ REQUIREMENTS.md under `.planning/milestones/`.
 
 Acknowledgement suppresses an item from `audit-open` only while its observed state is unchanged;
 edit the artifact and it resurfaces at the next scan and must be acknowledged again.
+
+**v5.8 close (2026-10-04):** **0 items newly acknowledged** — `audit-open` was clear, and both
+phases read `passed` (115 re-verified after quick task 261004-5ta changed source files). 2
+previously acknowledged items are still suppressed and carried forward. Closeout:
+`verified_closeout`.
 
 **v5.7 close (2026-10-02):** **1 item newly acknowledged**, a pending todo filed after the v5.7
 audit with `resolves_phase: null`. It is a next-milestone candidate, not a v5.7 deliverable. 2

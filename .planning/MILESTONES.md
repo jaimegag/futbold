@@ -1,5 +1,41 @@
 # Milestones
 
+## v5.8 Backups & Test Types (Shipped: 2026-10-04)
+
+**Phases completed:** 2 phases (114–115), 3 plans, 6 tasks
+
+**Goal:** Make a rebuilt GCP project come up with Cloud SQL backups on, get the frontend test files
+type-checked, and prove CI's type-check on a real runner.
+
+**Stats:** 47 commits before the close commits, over 2 days (2026-10-03 → 2026-10-04). Outside
+`.planning/`: `scripts/bootstrap-gcp.sh` +4, `docs/CLOUD-RUN-SETUP.md` +35/−3, and 11 frontend files
++32/−16 (a new `tsconfig.test.json`, the rest test fixtures). No backend or schema change, so V16 is
+still free. Git range: tag `v5.7` → tag `v5.8`.
+
+**Requirements:** 5/5 satisfied: OPS-19, DOC-24 (Phase 114) and TEST-24..26 (Phase 115). The
+milestone audit returned **`tech_debt`** with 0 blockers: 5/5 requirements, 2/2 phases, 5/5
+integration, 2/2 flows, Nyquist compliant on both phases. Both pre-close items were resolved before
+the close. Phase 115 went stale after quick task 261004-5ta (`88c33638`, a real source change) and
+was **re-verified** (16/16). ADV-1, a CI proof that predated that change, was closed by Cloud Run
+run 37257715183 at `3a9b428d`.
+
+**Closeout:** `verified_closeout`. `audit-open` was clear and both phases read `passed`.
+Known verification overrides: 0 newly acknowledged, 2 carried forward from a prior close (see
+STATE.md Deferred Items).
+
+**Known gaps (non-blocking):** none against requirements. Named residuals from the audit: the live
+fresh rebuild on a throwaway GCP project was never run (optional human item); backup atomicity with
+instance creation is server-side and unverified; the no-same-basename test-pair rule is guarded by a
+comment only, by design; IN-02's forward-compat `src/**/*.d.ts` glob was kept by operator decision.
+
+**Key accomplishments:**
+
+- `bootstrap-gcp.sh` now creates `futbold-db` with `--backup-start-time=10:00` (daily automated backups, default 7 retained), and `CLOUD-RUN-SETUP.md` documents the setting, a describe/list verify step, the same flag in the manual create fallback, and a patch row for an existing instance with backups off.
+- New `frontend/tsconfig.test.json` (third `tsc -b` reference) type-checks all 46 frontend test files; the 17 latent errors it exposed in 7 files are fixed with intent-matching fixtures and double-casts, and the lint/test/build gate is green.
+- One Cloud Run CI/CD `workflow_dispatch` on pushed main (`9c6834bb`) ran `test-frontend` and its `Type-check` (`npx tsc -b`) step green on a real GitHub runner, over the tree that carries Plan 01's `tsconfig.test.json` (TEST-26). After quick task 261004-5ta removed a same-basename `.ts`/`.tsx` test pair, run 37257715183 at `3a9b428d` re-proved it on the final tree.
+
+---
+
 ## v5.7 Roster Photo Link & Docs Refresh (Shipped: 2026-10-02)
 
 **Phases completed:** 2 phases (112–113), 4 plans, 5 tasks

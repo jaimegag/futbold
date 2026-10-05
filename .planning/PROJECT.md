@@ -66,29 +66,37 @@ A web application for a soccer team manager/coach to organize their team — man
 
 A manager can run their entire team — roster to results — in one place, with stats flowing in automatically from SubTime CSV exports and available to players without extra work.
 
-## Current Milestone: v5.8 Backups & Test Types
+## Last Milestone: v5.8 Backups & Test Types — ✅ SHIPPED 2026-10-04
 
-**Goal:** Make a rebuilt GCP project come up with Cloud SQL backups on, get the frontend test files
-type-checked, and prove CI's type-check on a real runner.
+**Goal (delivered):** Make a rebuilt GCP project come up with Cloud SQL backups on, get the frontend
+test files type-checked, and prove CI's type-check on a real runner.
 
-**Target features:**
-- **Backups survive a rebuild.** `scripts/bootstrap-gcp.sh` creates the Cloud SQL instance with
-  `--backup-start-time=10:00`. `docs/CLOUD-RUN-SETUP.md` gets a setup note and a verify step, and
-  the manual `create` command in its troubleshooting table gets the same flag. The live instance
-  was already fixed by the operator on 2026-10-04. Before that it had `enabled: false`, found while
-  reviewing Google's Backup and DR API auto-enable notice, which itself needs no action.
-- **Test files are type-checked.** A new `frontend/tsconfig.test.json` is referenced from
-  `frontend/tsconfig.json`, so `tsc -b` covers the test files with no workflow edit. The 27 latent
-  errors are fixed, mostly by completing stale test data. A deliberate type error must fail `tsc -b`.
-- **CI type-check proven on a real runner.** One operator push and one dispatch of the Cloud Run
-  workflow after the type-check change lands. This proves v5.7's `tsc -b` fix and the newly
-  checked test files on a cold runner. A green run also deploys.
+**Delivered:** 2 phases (114–115), 3 plans, 6 tasks, 5/5 requirements, 47 commits over 2 days
+(2026-10-03 → 2026-10-04). Outside `.planning/`: `bootstrap-gcp.sh` +4 lines, `CLOUD-RUN-SETUP.md`
++35/−3, and 11 frontend files +32/−16 (one new `tsconfig.test.json`, the rest test fixtures). No
+backend or schema change, so V16 is still free. The milestone audit returned **tech_debt** with 0
+blockers (5/5 requirements, 2/2 phases, 5/5 integration, 2/2 flows). Both of its pre-close items
+were resolved before the close. The closeout was **verified**.
 
-**Boundaries:** paydown only. No product, backend or schema change, so V16 stays free. Point-in-time
-recovery and Backup and DR vaults are out of scope. There is no new test suite or guard: the
-type-check widens an existing compiler step (CLAUDE.md calibration rule 1).
+- **Backups survive a rebuild (OPS-19, DOC-24).** `bootstrap-gcp.sh` creates `futbold-db` with
+  `--backup-start-time=10:00` (daily, default 7 retained). `CLOUD-RUN-SETUP.md` says so, gives a
+  `describe`/`backups list` verify step, carries the flag in its manual `create` fallback, and has a
+  `patch` row for an existing instance with backups off. Phase 114
+- **Test files are type-checked (TEST-24, TEST-25).** A third `tsc -b` reference,
+  `frontend/tsconfig.test.json`, covers all 46 test files. The 17 latent errors it exposed in 7 files
+  were fixed with intent-matching fixtures. Quick task 261004-5ta then removed a same-basename
+  `.ts`/`.tsx` test pair that let the wildcard include silently skip one file. Phase 115
+- **CI type-check proven on a cold runner (TEST-26).** Cloud Run run 37254892608 (at `9c6834bb`)
+  and, after the quick task, run 37257715183 (at `3a9b428d`) both went green through
+  `test-frontend`'s `Type-check` step and on to deploy. Phase 115
 
-## Last Milestone: v5.7 Roster Photo Link & Docs Refresh — ✅ SHIPPED 2026-10-02
+**What this milestone paid for.** *A wildcard include can silently skip a file.* TypeScript resolves
+`Foo.ts` and `Foo.tsx` in one directory to the same module, so a `.ts`/`.tsx` test pair left one
+file unchecked. Code review found it, not the compiler. *Prove the final tree, not an earlier one.*
+The first CI proof predated the quick task's tsconfig change. The close waited for a second dispatch
+rather than calling the first one good enough.
+
+## Previous Milestone: v5.7 Roster Photo Link & Docs Refresh — ✅ SHIPPED 2026-10-02
 
 **Goal (delivered):** Make the roster photo open the player page like the name does, and bring the
 README and CLAUDE.md back in line with the product after 14 milestones of drift.
@@ -120,7 +128,7 @@ The follow-up probe found test files are excluded entirely (27 latent errors), n
 re-fingerprint is not a re-verification.* The quick task's README edits made 113 go stale for a real
 reason, so the close re-verified it against the edited files rather than recomputing the digest.
 
-## Previous Milestone: v5.6 Player Page Responsive Polish — ✅ SHIPPED 2026-09-30
+### v5.6 Player Page Responsive Polish — ✅ SHIPPED 2026-09-30
 
 **Goal (delivered):** Fix three rough edges on the player pages: the tournament dropdown cropped on
 narrow screens, pitch bubbles too small at 640px and wider, and a copy-link button that gave no
@@ -758,20 +766,22 @@ integration seams, 4/4 E2E flows, 0 blockers.
 - ✓ README describes the product through v5.6: six screenshots retaken or added on the synthetic Riverbend FC dataset (incl. match timeline and Pitch view), current Features list, Node.js 20.19+, a Testing section, both runbook links and the gsd-core link; `futbold_demo` dropped afterwards — v5.7 (DOC-19, DOC-20, DOC-21, DOC-22)
 - ✓ CLAUDE.md names `/players/:id?token=` as the public player route and states V10–V15 only alter tables, so V16 is next — v5.7 (DOC-23)
 - ✓ A GCP project rebuilt from `scripts/bootstrap-gcp.sh` comes up with Cloud SQL daily automated backups on (`--backup-start-time=10:00`, default 7 retained); `docs/CLOUD-RUN-SETUP.md` says so, gives a `describe`/`backups list` verify step, carries the same flag in its manual `create` fallback, and has a `patch` row for an existing instance with backups off — v5.8 (OPS-19, DOC-24)
+- ✓ `tsc -b` type-checks every frontend test file through a third project reference, `frontend/tsconfig.test.json`; the 17 latent errors it exposed are fixed and a deliberate type error in a test file fails the build — v5.8 (TEST-24, TEST-25)
+- ✓ CI's `test-frontend` `Type-check` step (`npx tsc -b`) ran green on a cold GitHub runner over the final tree (Cloud Run run 37257715183 at `3a9b428d`), proving v5.7's `tsc -b` fix and the newly checked test files — v5.8 (TEST-26)
 
 ### Active
 
-**v5.8 Backups & Test Types** (started 2026-10-04). Phase numbering continues from **113**
-(next phase is **114**), and Flyway **V16** is still free. The requirements are in
-`.planning/REQUIREMENTS.md`.
+**No active milestone.** v5.8 shipped 2026-10-04; start the next with `/gsd-new-milestone`. Phase
+numbering continues from **115** (next phase is **116**), and Flyway **V16** is still free.
 
 **Carried forward, not yet scoped:**
 
+- **v5.8 named residuals** — the live fresh rebuild on a throwaway GCP project was never run (optional; evidence is the SDK source read plus the operator's live `patch` with the same flag); backup atomicity with instance creation is server-side behaviour, unverified; the no-same-basename test-pair rule is held by a comment in `tsconfig.test.json` only, deliberately not a checker (calibration rules 1 and 5); IN-02's forward-compat `src/**/*.d.ts` glob was kept by operator decision.
 - ~~**Cloud SQL backups off on `futbold-db`**~~ — **promoted into v5.8 scope** 2026-10-04. Live
   instance fixed by the operator on 2026-10-04; **shipped in Phase 114** (2026-10-04) as OPS-19/DOC-24. Todo
   `2026-10-03-enable-cloud-sql-automated-backups-in-bootstrap-and-setup-do.md` closed with it.
-- ~~**Frontend test files are never type-checked**~~ — **promoted into v5.8 scope** 2026-10-04. — `tsconfig.app.json` excludes `*.test.ts(x)` and vitest strips types, so neither `npm run build` nor CI's `tsc -b` checks them. A probe found 27 latent errors in 8 files (mostly stale fixtures). Pending todo `2026-10-02-frontend-test-files-never-type-checked.md`, filed after the v5.7 audit and acknowledged at the v5.7 close; candidate for the next milestone.
-- **v5.7 named residuals** — ~~the `tsc -b` workflow change is unproven on a real runner until the next push and dispatch~~ (**promoted into v5.8 scope** 2026-10-04); "V16 is next" in CLAUDE.md goes stale with the next migration (DOC-23 requires the figure); README's frontend command also runs `vite build`, which CI runs only in the deploy image; Phase 112 by design: 36px phone avatar hit area and the deactivated name link is still focusable.
+- ~~**Frontend test files are never type-checked**~~ — **promoted into v5.8 scope** 2026-10-04 and **shipped as TEST-24/TEST-25**. — `tsconfig.app.json` excludes `*.test.ts(x)` and vitest strips types, so neither `npm run build` nor CI's `tsc -b` checks them. A probe found 27 latent errors in 8 files (mostly stale fixtures). Pending todo `2026-10-02-frontend-test-files-never-type-checked.md`, filed after the v5.7 audit and acknowledged at the v5.7 close; candidate for the next milestone.
+- **v5.7 named residuals** — ~~the `tsc -b` workflow change is unproven on a real runner until the next push and dispatch~~ (**promoted into v5.8 scope** 2026-10-04 and **shipped as TEST-26**); "V16 is next" in CLAUDE.md goes stale with the next migration (DOC-23 requires the figure); README's frontend command also runs `vite build`, which CI runs only in the deploy image; Phase 112 by design: 36px phone avatar hit area and the deactivated name link is still focusable.
 - ~~**`MultiSelectDropdown` popover cropped on the right below 360px**~~ — **promoted into v5.6 scope** 2026-09-27 and **shipped as VIEW-16**. The operator verified `/cards`, `/stats` and `/matches` do not crop, so scope is `/players/{id}` only. — pending todo `2026-09-27-tournament-dropdown-cropped-below-360px.md`, found in Phase 109 UAT, pre-existing. Acknowledged at the v5.5 close. The component is shared with `/cards`, `/stats` and `/matches`, so check all four surfaces in a real browser.
 - **v5.6 Phase 111 named residuals** — IN-07 (closing and reopening the Get Link dialog mid-request re-enables Generate, so a second POST can fire; transient error only), IN-03 (screen readers also announce the revert to "Copy", a UI-SPEC choice), the combined step-4 360px measurement, and C8's mock-queue order dependence. Deliberately not filed as todos at the v5.6 close (operator call): none is worth acting on alone.
 - **`SEED-001` — GCP identity history scrub** (dormant). Excluded at v4.3, v4.4, v5.0 and v5.1 scoping. Fires only if the repo leaves private.
@@ -1042,8 +1052,20 @@ and the `LeagueStandingsTable` `useCanWrite()` gate — both shipped (OPS-14, VI
 | Treat the one-fix-round calibration rule as **a default, not a ceiling**, when the remaining fixes are cheap | After the audit the operator asked which review notes were easy. Five of seven were a few lines each; IN-05 reopened G-111-4 for unbreakable names. Fixes and red-checked tests landed before the close; the rest stay named residuals | ✓ Good — v5.6 (IN-02/04/05/06/08) |
 | Check that a doc's claim about CI is **true**, not just well-worded | README's "These are the suites CI runs" read fine, but CI's `tsc --noEmit` against a solution-style tsconfig (`files: []`) checked zero files. Fixed to `tsc -b` with a red-check in the audit paydown, not by softening the sentence | ✓ Good — v5.7 (audit WR-01, quick task 261002-0rt) |
 | Re-verify a phase whose covered **source** files changed after verification; never just re-fingerprint | The quick task edited README/CLAUDE.md after 113 passed. CLAUDE.md allows a re-fingerprint only when the sole change is a milestone-wide planning file, so the close re-ran the verifier against the edited files (still 5/5) | ✓ Good — v5.7 close |
+| Widen an **existing** compiler step to cover test files instead of adding a test or guard | A third `tsc -b` reference (`tsconfig.test.json`) puts the test files under the same Type-check CI already runs, with no workflow edit and no new suite (calibration rule 1) | ✓ Good — v5.8 (TEST-24/25) |
+| A CI proof must run over the **final** tree; re-dispatch after any change to what it proves | The first green run (37254892608) predated quick task 261004-5ta's tsconfig change. The audit flagged it as ADV-1 and the close waited for run 37257715183 at `3a9b428d` | ✓ Good — v5.8 (TEST-26, ADV-1) |
 
-## Current State: v5.7 complete (shipped 2026-10-02)
+## Current State: v5.8 complete (shipped 2026-10-04)
+
+**115 phases complete across v0.1–v5.8.**
+
+- v5.8 (Phases 114–115): a rebuilt GCP project comes up with Cloud SQL daily backups on, every
+  frontend test file is type-checked by `tsc -b`, and CI's Type-check is proven on a cold runner.
+  Frontend suite: **590 tests** in 46 files. OPS-19, DOC-24, TEST-24 to TEST-26
+- **The closeout was verified**: audit-open was clear, both phases read `passed`. 2 items
+  acknowledged at earlier closes are still suppressed.
+
+### Previous state: v5.7 complete (shipped 2026-10-02)
 
 **113 phases complete across v0.1–v5.7.**
 
@@ -1394,3 +1416,4 @@ This document evolves at phase transitions and milestone boundaries.
 *2026-10-04: started milestone v5.8 Backups & Test Types. Operator took the first three paydown candidates: the Cloud SQL backup flag in `bootstrap-gcp.sh` and `CLOUD-RUN-SETUP.md` (the live instance was already fixed on 2026-10-04), type-checking the frontend test files (the acknowledged v5.7 todo), and proving `tsc -b` on a real runner with one operator dispatch of the Cloud Run workflow. SEED-001 stays dormant; gsd-core defect 2 still monitor-only. No research pass. Phase numbering continues from 113.*
 
 *2026-10-04: Phase 114 complete (OPS-19, DOC-24). One gap-closure round fixed code-review WR-01 (the setup doc no longer says `bootstrap-gcp.sh` is safe to re-run; it stops at step 4 under `set -euo pipefail`) and IN-01 (first backup can take ~28h). UAT 3/3, threats_open 0, Nyquist-compliant. Phase 115 next.*
+*2026-10-04 after v5.8 milestone. Shipped and archived v5.8 Backups & Test Types (Phases 114–115, 3 plans, 5/5 requirements; milestone audit **tech_debt**, 0 blockers, both pre-close items resolved: Phase 115 re-verified after quick task 261004-5ta, and ADV-1 closed by Cloud Run run 37257715183). Closeout was verified_closeout; 2 earlier acknowledgements carry forward. Next phase 116; V16 free.*

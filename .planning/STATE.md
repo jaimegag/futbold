@@ -3,10 +3,11 @@ gsd_state_version: "1.0"
 milestone: v5.9
 milestone_name: Position Roles, Formation Import & gsd-core 1.16
 status: planning
-last_updated: "2026-10-05T15:30:50.378Z"
+stopped_at: "Roadmap created; Phase 116 not yet discussed (no 116-CONTEXT.md, no 116-UI-SPEC.md; UI hint is yes, so /gsd-ui-phase sits between discuss and plan)"
+last_updated: "2026-10-05T16:08:42.000Z"
 last_activity: 2026-10-05
 progress:
-  total_phases: 0
+  total_phases: 4
   completed_phases: 0
   total_plans: 0
   completed_plans: 0
@@ -20,16 +21,16 @@ progress:
 See: .planning/PROJECT.md (updated 2026-10-05 at the v5.9 start)
 
 **Core value:** A manager can run their entire team — roster to results — in one place, with stats flowing in automatically from SubTime CSV exports and available to players without extra work.
-**Current focus:** v5.9 Position Roles, Formation Import & gsd-core 1.16 — defining requirements; phases start at 116, backfill takes Flyway V16
+**Current focus:** Milestone v5.9 Position Roles, Formation Import & gsd-core 1.16 — roadmap created (Phases 116-119); first phase is 116, which takes Flyway V16
 
 ---
 
 ## Current Position
 
-Phase: Not started (defining requirements)
+Phase: 116 (not yet discussed — no 116-CONTEXT.md)
 Plan: —
-Status: Defining requirements
-Last activity: 2026-10-05 — Milestone v5.9 started
+Status: Roadmap created; Phase 116 not yet discussed
+Last activity: 2026-10-05 — v5.9 roadmap created (Phases 116-119, 14/14 requirements mapped)
 
 ## Milestone History — v5.1 (closed 2026-09-19)
 
@@ -131,7 +132,30 @@ promoted from PROJECT.md, and one Phase 80 residual. Same posture as v4.1 and v4
 
 ### Carried Forward
 
-- **v5.8 roadmap (this milestone).** Two independent phases, 5/5 requirements mapped,
+- **v5.9 roadmap (this milestone).** Four phases, 14/14 requirements mapped, `granularity: coarse`.
+  Phase 116 (POS-09, POS-10, POS-11, IMPT-15, IMPT-16): LW/RW move to the fwd group and the forward
+  line orders LW, ST, RW, which re-opens Phase 99's pitch-faithful order (it lives in `Position.java`
+  / `POSITIONS`, `COLUMN_RANK`, the card `indexOf` sort and the enum-ordinal badge order, so all
+  need a real-browser check). Flyway **V16** rewrites `player_match_position_minutes` LB to LCB and
+  RB to RCB for every format, and CM to CDM only where the match's tournament has
+  `squad_size` 9 (7v7 CM stays; Preferred Positions untouched). Imports translate the same way.
+  Today's translation is the `POSITION_CODE_TRANSLATION` constant in `CsvImportService.parse()`
+  (LF/RF to LCM/RCM, D-96-04), but create mode parses before a tournament is picked, so the
+  format-aware part must apply once the tournament is known (attach mode already knows it at parse).
+  Phase 117 (IMPT-17, IMPT-18) depends on 116: an options assessment, an operator decision gate
+  (formation picker vs alternatives), then the build; a persisted formation would need V17. Phase
+  118 (TOOL-03, TOOL-04, DOC-25) is the gsd-core 1.15.0 to 1.16.0 upgrade on its own, Phase 107 as
+  the worked example, from pending todo
+  `2026-10-05-upgrade-gsd-core-to-1-16-0-and-re-check-claude-md-claims.md`; docs and probes only
+  (calibration rules 1 and 5). Phase 119 (OPS-20, DOC-26, ROST-17, ROST-18) is the four residuals;
+  OPS-20 is an operator-run checkpoint on a throwaway GCP project. Phases 116, 117 and 119 carry
+  `**UI hint**: yes` and need the CLAUDE.md frontend gate plus a real-browser check (jsdom cannot
+  observe layout); 116 and 117 also need `mvn -B verify`. Phase 118 carries `**UI hint**: no`.
+  Phases 118 and 119 are independent of 116/117 and of each other. No phase has a `CONTEXT.md` yet,
+  so the next step for each is `/gsd-discuss-phase`, not `/gsd-plan-phase`; for 116, 117 and 119
+  `/gsd-ui-phase` then sits between discuss and plan.
+
+- **v5.8 roadmap (shipped 2026-10-04).** Two independent phases, 5/5 requirements mapped,
   `granularity: coarse` (paydown only: no product, backend or schema change, V16 still free).
   Phase 114 (OPS-19, DOC-24) edits `scripts/bootstrap-gcp.sh` (add `--backup-start-time=10:00` to
   the section 7 `gcloud sql instances create`) and `docs/CLOUD-RUN-SETUP.md` (an A-2 note plus a
@@ -236,7 +260,8 @@ promoted from PROJECT.md, and one Phase 80 residual. Same posture as v4.1 and v4
   Phase 78, query-string rejection added Phase 86).
 
 - **15 Flyway migrations applied (V1–V15); next is V16.** No schema work in v5.1 or v5.2; **v5.4
-  has no schema change in scope either — V16 stays free.**
+  has no schema change in scope either — V16 stays free.** **v5.9 Phase 116 takes V16 (the
+  match-history backfill); V17 is next after it.**
 
 - **Shared frontend components:** `BrandTable` (`components/ui/brand-table.tsx`) and `PageShell`
   (`components/layout/PageShell.tsx`) own the table treatment and page shell; all seven manager
@@ -272,12 +297,16 @@ promoted from PROJECT.md, and one Phase 80 residual. Same posture as v4.1 and v4
 ## Session Continuity
 
 Last session: 2026-10-05T02:22:06.569Z
-Stopped at: Milestone v5.8 shipped 2026-10-04 (tag v5.8); no active milestone — next is /gsd-new-milestone, starting at Phase 116
+Stopped at: Milestone v5.9 roadmap created (Phases 116-119); Phase 116 not yet discussed (no 116-CONTEXT.md, no 116-UI-SPEC.md; UI hint is yes, so /gsd-ui-phase sits between discuss and plan)
 Resume file: None
 
 ## Operator Next Steps
 
-- Start the next milestone with /gsd-new-milestone
+- Discuss Phase 116 with /gsd-discuss-phase 116 (no 116-CONTEXT.md yet). Its ROADMAP entry carries
+  `**UI hint**: yes`, so /gsd-ui-phase 116 sits between discuss and plan.
+- Phase 117 depends on 116 and opens with an options assessment plus an operator decision before
+  any build. Phases 118 (gsd-core 1.16.0) and 119 (residuals) are independent of 116/117 and of
+  each other, and each also needs /gsd-discuss-phase first.
 
 ### Quick Tasks Completed
 

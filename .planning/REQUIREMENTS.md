@@ -51,25 +51,26 @@
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| POS-09 | TBD | Pending |
-| POS-10 | TBD | Pending |
-| POS-11 | TBD | Pending |
-| IMPT-15 | TBD | Pending |
-| IMPT-16 | TBD | Pending |
-| IMPT-17 | TBD | Pending |
-| IMPT-18 | TBD | Pending |
-| TOOL-03 | TBD | Pending |
-| TOOL-04 | TBD | Pending |
-| DOC-25 | TBD | Pending |
-| OPS-20 | TBD | Pending |
-| DOC-26 | TBD | Pending |
-| ROST-17 | TBD | Pending |
-| ROST-18 | TBD | Pending |
+| POS-09 | Phase 116 | Pending |
+| POS-10 | Phase 116 | Pending |
+| POS-11 | Phase 116 | Pending |
+| IMPT-15 | Phase 116 | Pending |
+| IMPT-16 | Phase 116 | Pending |
+| IMPT-17 | Phase 117 | Pending |
+| IMPT-18 | Phase 117 | Pending |
+| TOOL-03 | Phase 118 | Pending |
+| TOOL-04 | Phase 118 | Pending |
+| DOC-25 | Phase 118 | Pending |
+| OPS-20 | Phase 119 | Pending |
+| DOC-26 | Phase 119 | Pending |
+| ROST-17 | Phase 119 | Pending |
+| ROST-18 | Phase 119 | Pending |
 
 **Coverage:**
 - v5.9 requirements: 14 total
-- Mapped to phases: 0 (filled by roadmap)
+- Mapped to phases: 14
+- Unmapped: 0
 
 ---
 *Requirements defined: 2026-10-05*
-*Last updated: 2026-10-05 after initial definition*
+*Last updated: 2026-10-05 after roadmap creation (14/14 requirements mapped to phases 116-119)*

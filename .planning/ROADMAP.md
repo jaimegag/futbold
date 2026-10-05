@@ -1,6 +1,6 @@
 # Roadmap: Futbold
 
-**Updated:** 2026-10-04
+**Updated:** 2026-10-05
 
 ---
 
@@ -45,16 +45,23 @@
 - ✅ **v5.6 Player Page Responsive Polish** — Phases 110–111 (shipped 2026-09-30)
 - ✅ **v5.7 Roster Photo Link & Docs Refresh** — Phases 112–113 (shipped 2026-10-02)
 - ✅ **v5.8 Backups & Test Types** — Phases 114–115 (shipped 2026-10-04)
+- 🚧 **v5.9 Position Roles, Formation Import & gsd-core 1.16** — Phases 116–119 (in progress)
 
 ---
 
 ## Phases
 
-_All phases 1–115 (v0.1–v5.8) are complete and archived — per-milestone detail lives in
+_Phases 1–115 (v0.1–v5.8) are complete and archived — per-milestone detail lives in
 `.planning/milestones/`, e.g. `v5.8-ROADMAP.md` for the phases 114–115 breakdown._
 
-**No active milestone.** The next one starts at **Phase 116**; the next Flyway migration is
-**V16** (v5.8 needed no schema change, so V16 is still free). Start with `/gsd-new-milestone`.
+**Active milestone: v5.9 Position Roles, Formation Import & gsd-core 1.16** (Phases 116–119). The
+next Flyway migration is **V16**, and Phase 116 takes it (the POS-10/POS-11 match-history
+backfill), so V17 is next after that.
+
+- [ ] **Phase 116: Position Roles & Format-Aware Translation** - LW/RW read as forwards, and match history and SubTime imports read LB/RB as LCB/RCB everywhere and CM as CDM in 9v9 only, via Flyway V16
+- [ ] **Phase 117: Formation-Aware 9v9 Import** - The operator picks a formation-aware import option from a written assessment, then a 9v9 import translates SubTime labels per the chosen formation (1-2-1-2-2-1 default, 1-3-2-3) with no CSV hand-editing
+- [ ] **Phase 118: gsd-core 1.16.0 Upgrade & Notes Refresh** - gsd-core is on 1.16.0 with the standing probes re-run and recorded, defect 2 re-probed, and every CLAUDE.md section and memory note the changelog touches re-verified and updated, shrunk or retired
+- [ ] **Phase 119: Residuals Paydown** - The fresh GCP rebuild proven on a throwaway project, README's frontend command matching CI, a 44px roster avatar tap target at phone width, and no second token POST from a closed-and-reopened Get Link dialog
 
 <details>
 <summary>✅ v5.8 Backups & Test Types (Phases 114–115) — SHIPPED 2026-10-04</summary>
@@ -200,6 +207,157 @@ Milestone audit (passed, 9/9 requirements): `.planning/milestones/v5.0-MILESTONE
 
 ---
 
+## Phase Details
+
+### Phase 116: Position Roles & Format-Aware Translation
+
+**Goal**: What the app records and shows for where players played matches the roles the team
+actually uses in 7v7 and 9v9: LW and RW read as forwards, LB/RB history and imports read as LCB/RCB,
+and 9v9 central midfield reads as CDM. 7v7 CM history and every player's Preferred Positions are left
+alone.
+
+**Depends on**: Nothing (first phase of v5.9)
+
+**Requirements**: POS-09, POS-10, POS-11, IMPT-15, IMPT-16
+
+**Success Criteria** (what must be TRUE):
+  1. LW and RW show in the forward group colour on every surface that colours or groups by position
+     group (roster badges, player cards, the stats chips and position breakdown, the player-view
+     badges), and the forward line reads LW, ST, RW everywhere positions are ordered. The backend and
+     frontend vocabulary sources and their drift guards agree on the new order. Confirmed in a real
+     browser, since jsdom cannot observe colour or layout.
+  2. After Flyway V16, a match whose minutes were recorded as LB or RB reads LCB or RCB in the match
+     view and in the stats position breakdown and pitch, in every format. CM minutes in a 9v9
+     tournament (`tournaments.squad_size` 9) read CDM, and CM minutes in a 7v7 tournament are
+     unchanged. No player's Preferred Positions change, and LB, RB and CM remain in the vocabulary.
+     Proven by running V16 over a seeded database holding both formats (the `V13BackfillMigrationIT`
+     precedent).
+  3. A SubTime import into a 7v7 or 9v9 match records LB/RB minutes as LCB/RCB. A 9v9 import records
+     CM minutes as CDM, and a 7v7 import keeps CM. LF/RF still translate to LCM/RCM as in D-96-04.
+  4. In create mode the CSV is parsed before a tournament is picked, so the format is not known at
+     parse time. The translation follows the tournament finally chosen: a 9v9 tournament gives CDM, a
+     7v7 tournament keeps CM, changing the tournament before confirming changes the result, and
+     whatever the preview shows for those positions is what gets saved. Attach mode, where the
+     match's tournament is already known, behaves the same way.
+  5. `cd backend && mvn -B verify` and `cd frontend && npm run lint && npm run test && npm run build`
+     all pass (CLAUDE.md test gates), and CLAUDE.md's Database section says V17 is the next migration.
+
+**Plans**: TBD
+**UI hint**: yes
+
+### Phase 117: Formation-Aware 9v9 Import
+
+**Goal**: A manager importing a 9v9 SubTime CSV can say which formation the team played, and the
+position minutes land under that formation's roles with no hand-editing of the CSV. The phase opens
+with an options assessment and an operator decision, and builds only the option the operator picks.
+
+**Depends on**: Phase 116 (builds on its format-aware translation and its V16)
+
+**Requirements**: IMPT-17, IMPT-18
+
+**Success Criteria** (what must be TRUE):
+  1. Before any build task, a written options assessment exists. It weighs a formation picker at
+     import against at least one alternative, and says where translation applies given that create
+     mode parses the CSV before a tournament is picked. The operator picks one option, and the choice
+     is recorded in the phase's context before any import code changes.
+  2. Importing a 9v9 match, the manager can choose the formation in the import flow. 1-2-1-2-2-1 is
+     the default, and its result is exactly Phase 116's: LF/RF to LCM/RCM (D-96-04), LB/RB to
+     LCB/RCB, CM to CDM.
+  3. Choosing 1-3-2-3 translates LF/RF to LW/RW, plus any other label differences pinned down in
+     discuss-phase. Importing the same CSV under each formation stores different roles, with no
+     hand-editing of the CSV.
+  4. A 7v7 import behaves exactly as after Phase 116 (the formation choice does not change its
+     output), and in create mode the chosen formation applies once the tournament is known. The import
+     flow stays usable at 360 to 390px, confirmed in a real browser, since jsdom cannot observe
+     layout.
+  5. `cd backend && mvn -B verify` and `cd frontend && npm run lint && npm run test && npm run build`
+     all pass. If the chosen option stores a formation on a match or tournament, it takes Flyway V17
+     (V16 is Phase 116's).
+
+**Plans**: TBD
+**UI hint**: yes
+
+### Phase 118: gsd-core 1.16.0 Upgrade & Notes Refresh
+
+**Goal**: The installed GSD toolchain is 1.16.0, and every claim CLAUDE.md and the memory notes make
+about it is true on 1.16.0: re-verified, then updated, shrunk or retired, with the standing
+regression probes re-run and recorded. Docs and probes only, no new guards (CLAUDE.md calibration
+rules 1 and 5).
+
+**Depends on**: Nothing (independent of Phases 116 and 117; Phase 107 is the worked example)
+
+**Requirements**: TOOL-03, TOOL-04, DOC-25
+
+**Success Criteria** (what must be TRUE):
+  1. gsd-core 1.15.0 to 1.16.0 is installed, and the installer output is captured in the phase
+     summary, including whether it printed a local-patches notice (CLAUDE.md predicts none, since
+     `gsd-local-patches/` was deleted 2026-09-27).
+  2. The three standing regression probes are re-run on 1.16.0 with their results recorded:
+     `83-audit-count-sweep.sh` (10/10 expected), the `init.phase-op 87` probe, and the 33-hook
+     manifest hash check.
+  3. Defect 2 (the `milestone_name` read path) is re-probed on 1.16.0 in a throwaway worktree at the
+     v5.8 close commit, the only state where it reproduces. The standing monitor todo is closed if it
+     is fixed, or re-stamped with the 1.16.0 result if not.
+  4. Every CLAUDE.md section and memory note touched by the 1.16.0 changelog is re-verified by source
+     read or a throwaway-worktree probe, then updated, shrunk or retired, with its version stamp
+     refreshed. That includes a recorded probe of whether `gates.confirm_transition: false` lets
+     `/gsd-verify-work` write the phase checkbox, which would remove the "Phase completion is NOT
+     automatic" wall. The result is recorded either way.
+  5. `bash scripts/__tests__/doc-links.test.sh` prints "Results: N passed, 0 failed" in a clean
+     throwaway worktree (CLAUDE.md is a live doc), and the scratch worktrees are removed afterwards.
+
+**Plans**: TBD
+**UI hint**: no
+
+### Phase 119: Residuals Paydown
+
+**Goal**: Four named residuals carried out of v5.6 to v5.8 are closed, each against its own
+evidence: a fresh GCP bootstrap proven on a throwaway project, a README verification command that
+matches CI, a roster avatar tap target that fits a thumb, and a Get Link dialog that cannot mint a
+second token.
+
+**Depends on**: Nothing (independent of Phases 116 to 118)
+
+**Requirements**: OPS-20, DOC-26, ROST-17, ROST-18
+
+**Success Criteria** (what must be TRUE):
+  1. A fresh `scripts/bootstrap-gcp.sh` run on a throwaway GCP project brings Cloud SQL up with
+     automated backups enabled (`gcloud sql instances describe futbold-db
+     --format="yaml(settings.backupConfiguration)"` shows `enabled: true`), and the throwaway project
+     is deleted afterwards, with the deletion confirmed. This is an operator-run checkpoint: it needs
+     a billing-linked project the operator owns.
+  2. README's frontend verification command matches what CI's `test-frontend` job runs, or says what
+     the extra `vite build` adds, and `bash scripts/__tests__/doc-links.test.sh` prints "Results: N
+     passed, 0 failed" in a clean throwaway worktree.
+  3. On `/roster` at phone width (360 to 390px), the avatar link offers a tap target of at least
+     44x44px with no visual layout change to the row or card, and it is still a pointer-only
+     duplicate of the name link (one tab stop per player). Confirmed in a real browser, since jsdom
+     cannot observe layout.
+  4. Closing and reopening the Get Link dialog while a token request is in flight cannot fire a
+     second token-generation POST, proven by a regression test that was red-checked against the
+     unfixed component.
+  5. `cd frontend && npm run lint && npm run test && npm run build` all pass (CLAUDE.md frontend
+     test gate).
+
+**Plans**: TBD
+**UI hint**: yes
+
+## Progress
+
+| Phase | Plans Complete | Status | Completed |
+|-------|----------------|--------|-----------|
+| 116 — Position Roles & Format-Aware Translation | 0/0 | Not started | - |
+| 117 — Formation-Aware 9v9 Import | 0/0 | Not started | - |
+| 118 — gsd-core 1.16.0 Upgrade & Notes Refresh | 0/0 | Not started | - |
+| 119 — Residuals Paydown | 0/0 | Not started | - |
+
+Phases 1–115 (v0.1–v5.8): all complete — see `.planning/milestones/` for per-milestone detail.
+
+**Active milestone: v5.9** (started 2026-10-05). Phase 116 takes Flyway **V16**; the next free
+migration after it is **V17**.
+
+---
+
 ## Backlog
 
 _(empty)_
@@ -264,3 +422,4 @@ _(empty)_
 - v5.7 archived: 2026-10-02
 - v5.8 started: 2026-10-04
 - v5.8 archived: 2026-10-04
+- v5.9 started: 2026-10-05

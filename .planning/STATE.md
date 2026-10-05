@@ -3,19 +3,19 @@ gsd_state_version: "1.0"
 milestone: v5.8
 milestone_name: Backups & Test Types
 current_phase: 115
-current_phase_name: Frontend Test Type-Checking & CI Proof
-status: executing
-stopped_at: Completed 115-02-PLAN.md
-last_updated: "2026-10-05T02:22:06.593Z"
+current_plan: Not started
+status: completed
+stopped_at: Phase 115 complete — all phases complete
+last_updated: "2026-10-05T02:36:56.714Z"
 last_activity: 2026-10-05
-last_activity_desc: Completed 115-02 (Cloud Run CI proof, TEST-26; phase 115 awaiting UAT)
-state_head: 9c6834bba9fa695782f359ac7460e7295c4aa9b3
+last_activity_desc: Phase 115 complete
+state_head: 8c1f7e7422d283626a9723694c61e8c78ed5910a
 progress:
   total_phases: 2
-  completed_phases: 1
+  completed_phases: 2
   total_plans: 2
   completed_plans: 2
-  percent: 50
+  percent: 100
 ---
 
 # Project State: Futbold
@@ -31,12 +31,12 @@ See: .planning/PROJECT.md (updated 2026-10-04 at the v5.8 start)
 
 ## Current Position
 
-Phase: 115 (Frontend Test Type-Checking & CI Proof) — EXECUTING
-Current Plan: 2
+Phase: 115
+Current Plan: Not started
 Total Plans in Phase: 2
-Plan: 115-01 and 115-02 complete (run 37254892608 green); phase 115 not yet verified (no UAT)
-Status: Executing
-Last activity: 2026-10-05 — Completed 115-02 (Cloud Run CI proof, TEST-26)
+Plan: 115-01 and 115-02 complete (run 37254892608 green); UAT 1/1 passed, secured (threats_open: 0), validated (nyquist_compliant) — v5.8 ready for /gsd-audit-milestone
+Status: All phases complete
+Last activity: 2026-10-04 — Phase 115 complete
 
 ## Milestone History — v5.1 (closed 2026-09-19)
 
@@ -279,16 +279,14 @@ promoted from PROJECT.md, and one Phase 80 residual. Same posture as v4.1 and v4
 ## Session Continuity
 
 Last session: 2026-10-05T02:22:06.569Z
-Stopped at: Completed 115-02-PLAN.md
+Stopped at: Phase 115 complete — all phases complete
 Resume file: None
 
 ## Operator Next Steps
 
-- Plan Phase 114 with /gsd-plan-phase 114 (114-CONTEXT.md captured 2026-10-04). Its ROADMAP entry
-  carries `**UI hint**: no`, so no /gsd-ui-phase step is needed.
-- Phase 115 also needs /gsd-discuss-phase before planning. Its last step (TEST-26) is an
-  operator-run push plus `workflow_dispatch` of the Cloud Run workflow, and a green run also
-  deploys.
+- v5.8's phases are all complete (114 and 115 verified, secured, ROADMAP `[x]`). Next:
+  /gsd-audit-milestone, then /gsd-complete-milestone (run the doc-link gate in a clean checkout
+  per CLAUDE.md's archive close procedure).
 
 ### Quick Tasks Completed
 

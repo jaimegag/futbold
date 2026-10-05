@@ -21,7 +21,7 @@ vi.mock('@/api/tournaments', () => ({
 import { StatsPage } from './StatsPage';
 import { statsApi } from '@/api/stats';
 
-const mockStatsApi = statsApi as {
+const mockStatsApi = statsApi as unknown as {
   getSeasons: ReturnType<typeof vi.fn>;
   getAggregateStats: ReturnType<typeof vi.fn>;
   getPositionBreakdown: ReturnType<typeof vi.fn>;

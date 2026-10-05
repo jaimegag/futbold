@@ -1,6 +1,6 @@
 import { vi } from 'vitest';
 import { ApiError } from '@/api/client';
-import { Query, Mutation, MutationFunctionContext } from '@tanstack/react-query';
+import { Query, Mutation, type MutationFunctionContext } from '@tanstack/react-query';
 import { shouldRedirectOn401, queryClient } from './queryClient';
 
 // Helper to construct a minimal ApiError for testing

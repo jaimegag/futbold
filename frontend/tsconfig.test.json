@@ -1,0 +1,13 @@
+{
+  "extends": "./tsconfig.app.json",
+  "compilerOptions": {
+    "tsBuildInfoFile": "./node_modules/.tmp/tsconfig.test.tsbuildinfo",
+    "types": ["vite/client", "vitest/globals", "node"]
+  },
+  /* TypeScript's wildcard include drops X.test.tsx when a same-basename X.test.ts exists
+     (extension priority), so the shadowed test file is listed literally. */
+  "files": ["src/features/tournament/CupBracketSection.test.tsx"],
+  "include": ["src/**/*.test.ts", "src/**/*.test.tsx", "src/**/*.d.ts"],
+  /* Clears the parent's test exclude. Without it, tsc reports TS18003 (no inputs). */
+  "exclude": []
+}

@@ -5,17 +5,17 @@ titles: json
 findings:
   - id: WR-01
     severity: warning
-    disposition: open
+    disposition: fixed
     title: "Same-basename test pairs are still silently skipped; the `files` entry fixes only today's pair"
   - id: IN-01
     severity: info
-    disposition: open
+    disposition: fixed
     title: "`GetLinkDialog.test.tsx` PLAYER fixture is untyped, so `positions` infers as `never[]`"
   - id: IN-02
     severity: info
     disposition: open
     title: "`src/**/*.d.ts` include glob matches nothing today"
-open: 3
+open: 1
 total: 3
 recorded: 2026-10-05T02:26:16.459Z
 ---
@@ -24,8 +24,8 @@ recorded: 2026-10-05T02:26:16.459Z
 
 | Finding | Severity | Disposition | Source |
 |---------|----------|-------------|--------|
-| WR-01 | warning | open | - |
-| IN-01 | info | open | - |
+| WR-01 | warning | fixed | quick-261004-5ta `88c33638`: CupBracketSection.test.ts renamed to cupBracketPenaltyGuard.test.ts, `files` entry dropped; red-check on CupBracketSection.test.tsx reds `tsc -b` |
+| IN-01 | info | fixed | quick-261004-5ta `88c33638`: PLAYER/PLAYER_B typed `Player`, renderDialog/setProps take `Player \| null` |
 | IN-02 | info | open | - |
 
 Dispositions: `open` (recorded, not yet triaged), `fixed`, `skipped`, `deferred`.

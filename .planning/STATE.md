@@ -6,10 +6,10 @@ current_phase: 115
 current_plan: Not started
 status: completed
 stopped_at: Phase 115 complete — all phases complete
-last_updated: "2026-10-05T02:36:56.714Z"
+last_updated: "2026-10-05T02:46:05.723Z"
 last_activity: 2026-10-05
 last_activity_desc: Phase 115 complete
-state_head: 8c1f7e7422d283626a9723694c61e8c78ed5910a
+state_head: 88c33638c8335893b876defb2a8c35f9221d8aaa
 progress:
   total_phases: 2
   completed_phases: 2
@@ -296,6 +296,7 @@ Resume file: None
 | 260823-d7k | Archived-phase link rot — repoint 11 dead refs after the v4.2 archive, add CI-gating `doc-links.test.sh` + milestone-close rule; de-race `assert_contains` (SIGPIPE/pipefail false FAILs) and guard it (after Phase 83, post-v4.2-close) | 2026-08-23 | `30854ae`..`eb15dd4` | [260823-d7k-archived-phase-link-rot](./milestones/quick/260823-d7k-SUMMARY.md) |
 | 260809-0rz | Cloud Run runbook region literals — replace 8 hardcoded `us-central1` command-block literals with `${REGION}`/`${SQL_INSTANCE_CONN}`, fix C-1 single-quoting defect (after Phase 79) | 2026-08-08 | `ab86716` | [260809-0rz-runbook-region-literals](./milestones/quick/260809-0rz-SUMMARY.md) |
 | 261002-0rt | v5.7 audit tech debt: CI frontend type-check now `npx tsc -b` in both workflows (old `tsc --noEmit` checked 0 files); README Testing/Prereq/Deploy prose WR-01..05 + IN-01..03; CLAUDE.md V13 backfill note | 2026-10-02 | 046f22b0 | [261002-0rt-fix-v5-7-audit-tech-debt-readme-prose-wr](./milestones/quick/261002-0rt-SUMMARY.md) |
+| 261004-5ta | Phase 115 review WR-01 + IN-01: rename CupBracketSection.test.ts -> cupBracketPenaltyGuard.test.ts (no same-basename .ts/.tsx pair; tsconfig.test.json files entry dropped) and type GetLinkDialog fixtures as Player (after Phase 115) | 2026-10-05 | 88c33638 | — |
 
 ## Performance Metrics
 

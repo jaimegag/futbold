@@ -25,4 +25,12 @@ describe('position vocabulary drift guard', () => {
     expect(POSITIONS).toContain('LCM');
     expect(POSITIONS).toContain('RCM');
   });
+
+  it('LW and RW are forwards; LM and RM stay midfield (D-116-09)', () => {
+    expect(POSITION_GROUP.LW).toBe('fwd');
+    expect(POSITION_GROUP.RW).toBe('fwd');
+    expect(POSITION_GROUP.ST).toBe('fwd');
+    expect(POSITION_GROUP.LM).toBe('mid');
+    expect(POSITION_GROUP.RM).toBe('mid');
+  });
 });

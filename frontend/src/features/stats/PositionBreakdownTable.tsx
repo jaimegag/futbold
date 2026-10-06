@@ -8,7 +8,8 @@ import { POSITION_GROUP } from '@/features/roster/PositionBadge';
 // Pitch coordinates (x%, y%) for the full 16-code position vocabulary, copied verbatim from
 // .claude/skills/sketch-findings-futbold/references/stats-position-view.md. The type annotation
 // binds this map to the shared Position union — growing the vocabulary without adding a
-// coordinate here fails `npm run build` instead of drifting silently.
+// coordinate here fails `npm run build` instead of drifting silently. LW and RW moved up from y 24
+// to y 18 per D-116-10 (front-three arc, wingers just behind the striker).
 const PITCH: Record<Position, readonly [number, number]> = {
   GK: [50, 92],
   LCB: [34, 78],
@@ -23,8 +24,8 @@ const PITCH: Record<Position, readonly [number, number]> = {
   CAM: [50, 31],
   LCM: [32, 31],
   RCM: [68, 31],
-  LW: [16, 24],
-  RW: [84, 24],
+  LW: [16, 18],
+  RW: [84, 18],
   ST: [50, 14],
 };
 

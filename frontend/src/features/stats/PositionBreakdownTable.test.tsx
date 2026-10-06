@@ -189,6 +189,25 @@ describe('PositionBreakdownTable', () => {
     expect(cbDot?.style.backgroundColor).not.toContain('239, 68, 68');
   });
 
+  // Test F3 (D-116-09): LW and RW are forwards, so their pitch dots take the forward (red) group
+  // fill, never the midfield green. Goes through the imported POSITION_GROUP map, so this fails if
+  // the winger codes slip back to 'mid'. jsdom drops the alpha, so assert the RGB triple substring.
+  it('fills LW and RW pitch dots with the forward group colour, not midfield (D-116-09)', () => {
+    const data: PlayerPositionBreakdown[] = [
+      makeBreakdown(1, 'Wingers', { LW: 50, RW: 50 }),
+    ];
+    render(<PositionBreakdownTable data={data} />);
+    fireEvent.click(screen.getByText('Pitch'));
+
+    const lwDot = screen.getByText('LW').closest('div');
+    const rwDot = screen.getByText('RW').closest('div');
+
+    expect(lwDot?.style.backgroundColor).toContain('220, 38, 38');
+    expect(rwDot?.style.backgroundColor).toContain('220, 38, 38');
+    expect(lwDot?.style.backgroundColor).not.toContain('22, 163, 74');
+    expect(rwDot?.style.backgroundColor).not.toContain('22, 163, 74');
+  });
+
   // Test F2 (D-15 / G-90-3e): the dot fill alpha is STATIC — size alone encodes the percentage.
   // The retired ramp (`alpha = 0.34 + (pct/rowMax) * 0.66`) drove the label below WCAG AA small
   // text on the largest def and fwd dots (3.56 and 3.81 against a 4.5 bar). Asserted as an

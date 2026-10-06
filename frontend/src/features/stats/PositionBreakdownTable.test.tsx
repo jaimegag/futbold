@@ -155,11 +155,12 @@ describe('PositionBreakdownTable', () => {
       headerCellsFor([makeBreakdown(3, 'Mixed', { UNMAPPED_CODE: 95, RW: 80, GK: 10 })]),
     ).toEqual(['Player', 'GK', 'RW', 'UNMAPPED_CODE']);
 
-    // Behaviour 4 (D-99-07 flip pair): ST must render after RW under the canonical order (old
-    // order: ST 14, RW 15 — ST ranked EARLIER; canonical order: ST ranks AFTER RW). ST (the
-    // later-ranked code under the canonical order) carries the larger minutes value.
-    expect(headerCellsFor([makeBreakdown(4, 'ThreePos', { ST: 90, RW: 10, GK: 1 })])).toEqual([
-      'Player', 'GK', 'RW', 'ST',
+    // Behaviour 4 (D-116-11 flip pair, same discipline as D-99-07): ST must render before RW now
+    // that the forward line is banded. In the D-99 order RW ranked before ST; in the D-116-11
+    // order ST ranks before RW. RW (the later-ranked code) carries the larger minutes value, so a
+    // regression to any minutes-derived ordering would put RW first and this goes red.
+    expect(headerCellsFor([makeBreakdown(4, 'ThreePos', { RW: 90, ST: 10, GK: 1 })])).toEqual([
+      'Player', 'GK', 'ST', 'RW',
     ]);
   });
 

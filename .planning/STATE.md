@@ -5,16 +5,16 @@ milestone_name: Position Roles, Formation Import & gsd-core 1.16
 current_phase: 116
 current_phase_name: Position Roles & Format-Aware Translation
 status: executing
-stopped_at: Phase 116 planned (4 plans, 2 waves; checker passed, 3 info advisories); next /gsd-execute-phase 116
-last_updated: "2026-10-06T18:03:50.522Z"
+stopped_at: Completed 116-02-PLAN.md
+last_updated: "2026-10-06T18:08:40.653Z"
 last_activity: 2026-10-06
 last_activity_desc: Phase 116 execution started
-state_head: 8b03f7df469a0f3e200874c3d451c5535cb559cc
+state_head: b22af0e677fda9f9bd2a28b8bf205a11d0ae8329
 progress:
   total_phases: 4
   completed_phases: 0
   total_plans: 4
-  completed_plans: 0
+  completed_plans: 1
   percent: 0
 ---
 
@@ -32,7 +32,7 @@ See: .planning/PROJECT.md (updated 2026-10-05 at the v5.9 start)
 ## Current Position
 
 Phase: 116 (Position Roles & Format-Aware Translation) — EXECUTING
-Plan: 1 of 4
+Plan: 116-02 complete (1 of 4); 116-01 and 116-03 pending in wave 1
 Status: Executing Phase 116
 Last activity: 2026-10-06 — Phase 116 execution started
 
@@ -300,9 +300,9 @@ promoted from PROJECT.md, and one Phase 80 residual. Same posture as v4.1 and v4
 
 ## Session Continuity
 
-Last session: 2026-10-06T16:27:38.322Z
-Stopped at: Phase 116 UI-SPEC approved; next /gsd-plan-phase 116
-Resume file: .planning/phases/116-position-roles-format-aware-translation/116-UI-SPEC.md
+Last session: 2026-10-06T18:08:40.627Z
+Stopped at: Completed 116-02-PLAN.md
+Resume file: None
 
 ## Operator Next Steps
 
@@ -427,6 +427,7 @@ Resume file: .planning/phases/116-position-roles-format-aware-translation/116-UI
 | Phase 114 P01 | 1 min | 3 tasks | 2 files |
 | Phase 115 P01 | 82 min | 3 tasks | 10 files |
 | Phase 115 P02 | 10min | 2 tasks | 0 files |
+| Phase 116 P02 | 4 min | 3 tasks | 5 files |
 
 ## Decisions
 
@@ -566,6 +567,8 @@ Resume file: .planning/phases/116-position-roles-format-aware-translation/116-UI
 - [Phase 113]: 113-02: README Features kept as one flat 10-bullet list; runbook links placed once in Deploy overview; CLAUDE.md Public routes not widened (tournaments routes residual)
 - [Phase 114]: Kept --backup-start-time=10:00 as the only backup flag; Cloud SQL default 7 retained applies; patch command lives only in the Troubleshooting row
 - [Phase 115]: tsconfig.test.json extends the app config and lists CupBracketSection.test.tsx literally (TypeScript drops same-basename .tsx from wildcard include); no guard, named residual
+- [Phase 116]: D-116-01/02: SubTime labels parse verbatim; PositionLabelTranslator translates once at confirm by the final tournament squadSize (LB/RB->LCB/RCB at 7/9, CM->CDM at 9, LF/RF->LCM/RCM always)
+- [Phase 116]: D-116-05: two non-zero labels translating to one code is a 400 (zero-minute entries never collide); confirm stays @Transactional
 
 ## Deferred Items — Acknowledged at Milestone Close
 

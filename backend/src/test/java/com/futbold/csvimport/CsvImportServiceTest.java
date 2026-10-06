@@ -14,6 +14,9 @@ import com.futbold.stats.PlayerMatchStat;
 import com.futbold.tournament.Tournament;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.MethodSource;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
@@ -26,6 +29,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.stream.Stream;
 import java.util.stream.Collectors;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -316,5 +320,125 @@ class CsvImportServiceTest {
         assertThat(saved.get(8L)).isEqualTo(Map.of("CDM", 38));
         assertThat(saved.get(11L)).isEqualTo(Map.of("LM", 12, "LCM", 19));
         assertThat(saved.get(13L)).isEqualTo(Map.of("GK", 29, "LCB", 19));
+    }
+
+    // ── Format matrix, tournament-follows and attach parity (IMPT-15, IMPT-16, criterion 4) ──
+
+    private static final List<CsvImportDto.PositionMinute> ONE_ROW_OF_EVERY_LABEL = List.of(
+            new CsvImportDto.PositionMinute("GK", 1),
+            new CsvImportDto.PositionMinute("LB", 2),
+            new CsvImportDto.PositionMinute("RB", 3),
+            new CsvImportDto.PositionMinute("LM", 4),
+            new CsvImportDto.PositionMinute("CM", 5),
+            new CsvImportDto.PositionMinute("RM", 6),
+            new CsvImportDto.PositionMinute("LF", 7),
+            new CsvImportDto.PositionMinute("RF", 8),
+            new CsvImportDto.PositionMinute("ST", 9));
+
+    private static final Long PLAYER_ID = 5L;
+
+    private void stubPlayer(Long id, String name) {
+        when(playerRepository.findById(id)).thenReturn(Optional.of(Player.builder().id(id).name(name).build()));
+    }
+
+    private void stubCreateMode(long tournamentId, Integer squadSize) {
+        when(tournamentRepository.findById(tournamentId))
+                .thenReturn(Optional.of(tournamentOfSize(tournamentId, squadSize)));
+        when(matchRepository.save(any(Match.class))).thenAnswer(inv -> {
+            Match saved = inv.getArgument(0);
+            saved.setId(100L);
+            return saved;
+        });
+    }
+
+    private void stubAttachMode(long matchId, Integer squadSize) {
+        Match existing = Match.builder().id(matchId).tournament(tournamentOfSize(900L + matchId, squadSize)).build();
+        when(matchRepository.findById(matchId)).thenReturn(Optional.of(existing));
+        when(matchRepository.save(any(Match.class))).thenAnswer(inv -> inv.getArgument(0));
+    }
+
+    private CsvImportDto.ConfirmRequest createRequest(long tournamentId, CsvImportDto.MappedPlayerDto player) {
+        return new CsvImportDto.ConfirmRequest(
+                "create", null, tournamentId, java.time.LocalDate.of(2026, 9, 16), "Testopolis Rovers",
+                false, 3, 2, false, List.of(player), List.of(), List.of(), "test.csv");
+    }
+
+    private CsvImportDto.ConfirmRequest attachRequest(long matchId, CsvImportDto.MappedPlayerDto player) {
+        return new CsvImportDto.ConfirmRequest(
+                "attach", matchId, null, null, null,
+                false, 3, 2, false, List.of(player), List.of(), List.of(), "test.csv");
+    }
+
+    private CsvImportDto.MappedPlayerDto player(List<CsvImportDto.PositionMinute> positionMinutes) {
+        return new CsvImportDto.MappedPlayerDto(PLAYER_ID, 90, positionMinutes, true);
+    }
+
+    static Stream<org.junit.jupiter.params.provider.Arguments> formatMatrix() {
+        return Stream.of(
+                org.junit.jupiter.params.provider.Arguments.of(7, Map.of(
+                        "GK", 1, "LCB", 2, "RCB", 3, "LM", 4, "CM", 5, "RM", 6, "LCM", 7, "RCM", 8, "ST", 9)),
+                org.junit.jupiter.params.provider.Arguments.of(9, Map.of(
+                        "GK", 1, "LCB", 2, "RCB", 3, "LM", 4, "CDM", 5, "RM", 6, "LCM", 7, "RCM", 8, "ST", 9)),
+                org.junit.jupiter.params.provider.Arguments.of(11, Map.of(
+                        "GK", 1, "LB", 2, "RB", 3, "LM", 4, "CM", 5, "RM", 6, "LCM", 7, "RCM", 8, "ST", 9)),
+                org.junit.jupiter.params.provider.Arguments.of(null, Map.of(
+                        "GK", 1, "LCB", 2, "RCB", 3, "LM", 4, "CM", 5, "RM", 6, "LCM", 7, "RCM", 8, "ST", 9)));
+    }
+
+    @ParameterizedTest(name = "squadSize {0}")
+    @MethodSource("formatMatrix")
+    void confirm_createMode_savesTheFormatTranslatedRole(Integer squadSize, Map<String, Integer> expected) {
+        stubCreateMode(90L, squadSize);
+        stubPlayer(PLAYER_ID, "Test Player");
+
+        newService().confirm(createRequest(90L, player(ONE_ROW_OF_EVERY_LABEL)), "test.csv");
+
+        assertThat(savedPositionMinutesByPlayerId().get(PLAYER_ID)).isEqualTo(expected);
+    }
+
+    @Test
+    void confirm_createMode_sameParsedPayloadFollowsTheChosenTournament() {
+        // One identical payload, confirmed twice: the tournament chosen at confirm decides CM vs CDM.
+        List<CsvImportDto.PositionMinute> payload = List.of(new CsvImportDto.PositionMinute("CM", 5));
+        when(tournamentRepository.findById(71L)).thenReturn(Optional.of(tournamentOfSize(71L, 7)));
+        when(tournamentRepository.findById(91L)).thenReturn(Optional.of(tournamentOfSize(91L, 9)));
+        when(matchRepository.save(any(Match.class))).thenAnswer(inv -> {
+            Match saved = inv.getArgument(0);
+            saved.setId(100L);
+            return saved;
+        });
+        stubPlayer(PLAYER_ID, "Test Player");
+
+        CsvImportService service = newService();
+        service.confirm(createRequest(71L, player(payload)), "test.csv");
+        service.confirm(createRequest(91L, player(payload)), "test.csv");
+
+        ArgumentCaptor<PlayerMatchStat> captor = ArgumentCaptor.forClass(PlayerMatchStat.class);
+        verify(statRepository, org.mockito.Mockito.times(2)).save(captor.capture());
+        Map<String, Integer> first = new HashMap<>();
+        captor.getAllValues().get(0).getPositionMinutes().forEach(pm -> first.put(pm.getPosition(), pm.getMinutes()));
+        Map<String, Integer> second = new HashMap<>();
+        captor.getAllValues().get(1).getPositionMinutes().forEach(pm -> second.put(pm.getPosition(), pm.getMinutes()));
+
+        assertThat(first).isEqualTo(Map.of("CM", 5));
+        assertThat(second).isEqualTo(Map.of("CDM", 5));
+    }
+
+    @ParameterizedTest(name = "attached match squadSize {0}")
+    @ValueSource(ints = {7, 9})
+    void confirm_attachMode_translatesByTheAttachedMatchTournament(int squadSize) {
+        stubAttachMode(55L, squadSize);
+        stubPlayer(PLAYER_ID, "Test Player");
+        List<CsvImportDto.PositionMinute> payload = List.of(
+                new CsvImportDto.PositionMinute("LB", 2),
+                new CsvImportDto.PositionMinute("RB", 3),
+                new CsvImportDto.PositionMinute("CM", 5));
+
+        newService().confirm(attachRequest(55L, player(payload)), "test.csv");
+
+        Map<String, Integer> expected = squadSize == 9
+                ? Map.of("LCB", 2, "RCB", 3, "CDM", 5)
+                : Map.of("LCB", 2, "RCB", 3, "CM", 5);
+        assertThat(savedPositionMinutesByPlayerId().get(PLAYER_ID)).isEqualTo(expected);
     }
 }

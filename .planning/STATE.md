@@ -4,16 +4,16 @@ milestone: v5.9
 milestone_name: Position Roles, Formation Import & gsd-core 1.16
 current_phase: 116
 current_phase_name: Position Roles & Format-Aware Translation
-status: planning
-stopped_at: Phase 116 UI-SPEC approved; next /gsd-plan-phase 116
-last_updated: "2026-10-06T16:27:38.342Z"
+status: executing
+stopped_at: "Phase 116 planned (4 plans, 2 waves; checker passed, 3 info advisories); next /gsd-execute-phase 116"
+last_updated: "2026-10-06T17:20:27.662Z"
 last_activity: 2026-10-06
-last_activity_desc: Phase 116 UI-SPEC approved
-state_head: 8c2168344a7173345efcda6498fd2901e40e805b
+last_activity_desc: Phase 116 planned
+state_head: b7f9416fa92d95190170182f20d490fcd3b5c8d3
 progress:
   total_phases: 4
   completed_phases: 0
-  total_plans: 0
+  total_plans: 4
   completed_plans: 0
   percent: 0
 ---
@@ -31,10 +31,10 @@ See: .planning/PROJECT.md (updated 2026-10-05 at the v5.9 start)
 
 ## Current Position
 
-Phase: 116 (context gathered — 116-CONTEXT.md; no 116-UI-SPEC.md yet)
+Phase: 116 (Position Roles & Format-Aware Translation) — READY TO EXECUTE
 Plan: —
-Status: Phase 116 discussed; next is /gsd-ui-phase 116 (UI hint yes), then /gsd-plan-phase 116
-Last activity: 2026-10-05 — Phase 116 context gathered (D-116-01..11)
+Status: Ready to execute
+Last activity: 2026-10-06 — Phase 116 planned (116-01..04; 2 waves)
 
 ## Milestone History — v5.1 (closed 2026-09-19)
 

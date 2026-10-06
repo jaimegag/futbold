@@ -5,11 +5,11 @@ milestone_name: Position Roles, Formation Import & gsd-core 1.16
 current_phase: 116
 current_phase_name: Position Roles & Format-Aware Translation
 status: planning
-stopped_at: Phase 116 context gathered (116-CONTEXT.md); no 116-UI-SPEC.md yet — UI hint is yes, so /gsd-ui-phase 116 is next, then /gsd-plan-phase 116
-last_updated: "2026-10-06T02:11:19.319Z"
-last_activity: 2026-10-05
-last_activity_desc: Phase 116 context gathered
-state_head: 015634a57940aafbc41bc3ceee874dc6ff7d8111
+stopped_at: Phase 116 UI-SPEC approved; next /gsd-plan-phase 116
+last_updated: "2026-10-06T16:27:38.342Z"
+last_activity: 2026-10-06
+last_activity_desc: Phase 116 UI-SPEC approved
+state_head: 8c2168344a7173345efcda6498fd2901e40e805b
 progress:
   total_phases: 4
   completed_phases: 0
@@ -300,9 +300,9 @@ promoted from PROJECT.md, and one Phase 80 residual. Same posture as v4.1 and v4
 
 ## Session Continuity
 
-Last session: 2026-10-06T02:11:19.299Z
-Stopped at: Phase 116 context gathered (116-CONTEXT.md); no 116-UI-SPEC.md yet — UI hint is yes, so /gsd-ui-phase 116 is next, then /gsd-plan-phase 116
-Resume file: .planning/phases/116-position-roles-format-aware-translation/116-CONTEXT.md
+Last session: 2026-10-06T16:27:38.322Z
+Stopped at: Phase 116 UI-SPEC approved; next /gsd-plan-phase 116
+Resume file: .planning/phases/116-position-roles-format-aware-translation/116-UI-SPEC.md
 
 ## Operator Next Steps
 

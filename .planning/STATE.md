@@ -2,10 +2,14 @@
 gsd_state_version: "1.0"
 milestone: v5.9
 milestone_name: Position Roles, Formation Import & gsd-core 1.16
+current_phase: 116
+current_phase_name: Position Roles & Format-Aware Translation
 status: planning
-stopped_at: "Roadmap created; Phase 116 not yet discussed (no 116-CONTEXT.md, no 116-UI-SPEC.md; UI hint is yes, so /gsd-ui-phase sits between discuss and plan)"
-last_updated: "2026-10-05T16:08:42.000Z"
+stopped_at: Phase 116 context gathered (116-CONTEXT.md); no 116-UI-SPEC.md yet — UI hint is yes, so /gsd-ui-phase 116 is next, then /gsd-plan-phase 116
+last_updated: "2026-10-06T02:11:19.319Z"
 last_activity: 2026-10-05
+last_activity_desc: Phase 116 context gathered
+state_head: 015634a57940aafbc41bc3ceee874dc6ff7d8111
 progress:
   total_phases: 4
   completed_phases: 0
@@ -27,10 +31,10 @@ See: .planning/PROJECT.md (updated 2026-10-05 at the v5.9 start)
 
 ## Current Position
 
-Phase: 116 (not yet discussed — no 116-CONTEXT.md)
+Phase: 116 (context gathered — 116-CONTEXT.md; no 116-UI-SPEC.md yet)
 Plan: —
-Status: Roadmap created; Phase 116 not yet discussed
-Last activity: 2026-10-05 — v5.9 roadmap created (Phases 116-119, 14/14 requirements mapped)
+Status: Phase 116 discussed; next is /gsd-ui-phase 116 (UI hint yes), then /gsd-plan-phase 116
+Last activity: 2026-10-05 — Phase 116 context gathered (D-116-01..11)
 
 ## Milestone History — v5.1 (closed 2026-09-19)
 
@@ -296,9 +300,9 @@ promoted from PROJECT.md, and one Phase 80 residual. Same posture as v4.1 and v4
 
 ## Session Continuity
 
-Last session: 2026-10-05T02:22:06.569Z
-Stopped at: Milestone v5.9 roadmap created (Phases 116-119); Phase 116 not yet discussed (no 116-CONTEXT.md, no 116-UI-SPEC.md; UI hint is yes, so /gsd-ui-phase sits between discuss and plan)
-Resume file: None
+Last session: 2026-10-06T02:11:19.299Z
+Stopped at: Phase 116 context gathered (116-CONTEXT.md); no 116-UI-SPEC.md yet — UI hint is yes, so /gsd-ui-phase 116 is next, then /gsd-plan-phase 116
+Resume file: .planning/phases/116-position-roles-format-aware-translation/116-CONTEXT.md
 
 ## Operator Next Steps
 

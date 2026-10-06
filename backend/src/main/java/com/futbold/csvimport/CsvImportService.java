@@ -22,13 +22,6 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 public class CsvImportService {
 
-    // D-96-04: forward-only translation of SubTime's legacy 9v9 flank-forward codes into the
-    // vocabulary's advanced-midfielder codes. Exactly two entries — extend, don't grow speculatively.
-    private static final Map<String, String> POSITION_CODE_TRANSLATION = Map.of(
-            "LF", "LCM",
-            "RF", "RCM"
-    );
-
     private final PlayerRepository playerRepository;
     private final PlayerMatchStatRepository statRepository;
     private final MatchRepository matchRepository;
@@ -158,8 +151,8 @@ public class CsvImportService {
             List<CsvImportDto.PositionMinute> posMins = new ArrayList<>();
             List<CsvParser.PositionMinuteRaw> rawPosMins = row.positionMinutes();
             for (CsvParser.PositionMinuteRaw pm : rawPosMins) {
-                String translated = POSITION_CODE_TRANSLATION.getOrDefault(pm.position(), pm.position());
-                posMins.add(new CsvImportDto.PositionMinute(translated, pm.minutes()));
+                // Labels stay verbatim at parse; translation runs at confirm (D-116-01).
+                posMins.add(new CsvImportDto.PositionMinute(pm.position(), pm.minutes()));
             }
 
             return new CsvImportDto.PlayerMapping(
@@ -181,6 +174,21 @@ public class CsvImportService {
                 .trim()
                 .split("\\s+")[0]
                 .toLowerCase();
+    }
+
+    /**
+     * D-116-02: the one translation call site. Returns, in input order, one entry per non-zero
+     * minute label, carrying the format-translated code. Zero-minute entries are never written.
+     */
+    private List<CsvImportDto.PositionMinute> translatePositionMinutes(
+            List<CsvImportDto.PositionMinute> positionMinutes, int squadSize, String playerName) {
+        List<CsvImportDto.PositionMinute> result = new ArrayList<>();
+        for (CsvImportDto.PositionMinute pm : positionMinutes) {
+            if (pm.minutes() == 0) continue;
+            result.add(new CsvImportDto.PositionMinute(
+                PositionLabelTranslator.translate(pm.position(), squadSize), pm.minutes()));
+        }
+        return result;
     }
 
     @Transactional
@@ -228,12 +236,17 @@ public class CsvImportService {
         final Match finalMatch = match;
         int statsWritten = 0;
         int eventsWritten = 0;
+        // D-116-01/D-116-06: the format comes from the match's tournament, for create and attach alike.
+        int squadSize = PositionLabelTranslator.effectiveSquadSize(finalMatch.getTournament().getSquadSize());
 
         // 3. Write player stats + position minutes
         for (CsvImportDto.MappedPlayerDto p : req.players()) {
             Player player = playerRepository.findById(p.playerId())
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND,
                     "Player not found: " + p.playerId()));
+
+            List<CsvImportDto.PositionMinute> translated =
+                translatePositionMinutes(p.positionMinutes(), squadSize, player.getName());
 
             PlayerMatchStat stat = statRepository.findByMatchIdAndPlayerId(matchId, p.playerId())
                 .orElseGet(() -> PlayerMatchStat.builder()
@@ -246,8 +259,7 @@ public class CsvImportService {
             stat.setGoals(0);
             stat.setAssists(0);
             stat.getPositionMinutes().clear();
-            for (CsvImportDto.PositionMinute pm : p.positionMinutes()) {
-                if (pm.minutes() == 0) continue;
+            for (CsvImportDto.PositionMinute pm : translated) {
                 stat.getPositionMinutes().add(
                     PlayerMatchPositionMinute.builder()
                         .stat(stat)

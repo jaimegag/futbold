@@ -5,11 +5,11 @@ milestone_name: Position Roles, Formation Import & gsd-core 1.16
 current_phase: 116
 current_phase_name: Position Roles & Format-Aware Translation
 status: executing
-stopped_at: "Phase 116 planned (4 plans, 2 waves; checker passed, 3 info advisories); next /gsd-execute-phase 116"
-last_updated: "2026-10-06T17:20:27.662Z"
+stopped_at: Phase 116 planned (4 plans, 2 waves; checker passed, 3 info advisories); next /gsd-execute-phase 116
+last_updated: "2026-10-06T18:03:50.522Z"
 last_activity: 2026-10-06
-last_activity_desc: Phase 116 planned
-state_head: b7f9416fa92d95190170182f20d490fcd3b5c8d3
+last_activity_desc: Phase 116 execution started
+state_head: 8b03f7df469a0f3e200874c3d451c5535cb559cc
 progress:
   total_phases: 4
   completed_phases: 0
@@ -25,16 +25,16 @@ progress:
 See: .planning/PROJECT.md (updated 2026-10-05 at the v5.9 start)
 
 **Core value:** A manager can run their entire team — roster to results — in one place, with stats flowing in automatically from SubTime CSV exports and available to players without extra work.
-**Current focus:** Milestone v5.9 Position Roles, Formation Import & gsd-core 1.16 — roadmap created (Phases 116-119); first phase is 116, which takes Flyway V16
+**Current focus:** Phase 116 — Position Roles & Format-Aware Translation
 
 ---
 
 ## Current Position
 
-Phase: 116 (Position Roles & Format-Aware Translation) — READY TO EXECUTE
-Plan: —
-Status: Ready to execute
-Last activity: 2026-10-06 — Phase 116 planned (116-01..04; 2 waves)
+Phase: 116 (Position Roles & Format-Aware Translation) — EXECUTING
+Plan: 1 of 4
+Status: Executing Phase 116
+Last activity: 2026-10-06 — Phase 116 execution started
 
 ## Milestone History — v5.1 (closed 2026-09-19)
 

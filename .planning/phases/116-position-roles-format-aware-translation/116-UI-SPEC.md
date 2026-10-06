@@ -1,7 +1,8 @@
 ---
 phase: "116"
 slug: position-roles-format-aware-translation
-status: draft
+status: approved
+reviewed_at: "2026-10-06"
 shadcn_initialized: true
 preset: new-york / slate (existing, not changed)
 created: "2026-10-06"
@@ -189,12 +190,24 @@ existing headings ("Actual Positions", "Preferred Positions"), toggle labels (Ma
 ## UI Considerations
 
 > Orchestrator-owned. Populated by the ui-phase UI-consideration probe (Step 9.5) after checker
-> approval. Intentionally left empty by the researcher.
+> approval, 2026-10-06. Probe raised 24 candidates across 4 elements (E1 badge colour group, E2
+> position order in picker/chips, E3 stats matrix + pitch view, E4 import collision error). The
+> operator accepted resolving the 6 this phase actually changes and dismissing the other 18.
+> Error-state copy lives in `## Copywriting Contract` and is referenced here, not restated.
 
-Applicable state considerations resolved: {pending — orchestrator step 9.5}
+Applicable state considerations resolved: 24/24 (6 resolved explicit, 18 dismissed)
 
 | Category | Element(s) | Status | Resolution / Reason |
 |----------|------------|--------|---------------------|
+| populated | E1 position badge | resolved (explicit) | LW and RW badges render in the fwd (red) classes in both default and selected states on every badge surface; ST stays red; LM/RM stay green. Browser check item 1. |
+| populated | E2 picker / chips | resolved (explicit) | Preferred Positions picker and position chips list positions in canonical order ending `LCM, CAM, RCM, LW, ST, RW`, derived from `POSITIONS` (no local list). Browser check item 2. |
+| populated | E3 matrix + pitch | resolved (explicit) | Matrix header order ends `LW, ST, RW`; in pitch view LW/RW dots are red and sit at y≈18, behind ST (y=14) and above every midfield dot. Browser check items 2-3. |
+| overflow | E3 pitch view | resolved (explicit) | No LW/RW dot overlaps an LCM/RCM/LM/RM dot at the narrowest card (168px grid track) or at desktop width; a 1-2 point y nudge is allowed (see Pitch coordinates). Browser check item 3. |
+| long-text | E4 import error | resolved (explicit) | The D-116-05 collision message (Copywriting Contract, Error state), including a long player name, wraps inside the existing `text-sm text-destructive` `<p>` in `ImportDialog`; no truncation, clipping or horizontal scroll in the dialog. |
+| overflow | E4 import error | resolved (explicit) | Same as the long-text row: the dialog grows vertically to fit the wrapped message; nothing overflows the dialog width. |
+| empty, loading, error, partial, zero-one-many | E1 position badge | dismissed | Existing badge states; this phase changes only which group LW/RW map to, not how a badge renders in any state. |
+| empty, loading, error, partial, zero-one-many, long-text | E2 picker / chips | dismissed | Existing picker states; only the order of an unchanged list changes, and no new text is added. |
+| empty, loading, error, partial, zero-one-many | E3 matrix + pitch | dismissed | Existing stats-tab states (no data, fetch pending/failed, sparse positions) are untouched; columns still derive from played positions ranked by `POSITIONS.indexOf`. |
 
 ---
 
@@ -227,12 +240,12 @@ Test changes implied (not new tests): `PositionBreakdownTable.test.tsx` (~line 1
 
 ## Checker Sign-Off
 
-- [ ] Dimension 1 Copywriting: PASS
-- [ ] Dimension 2 Visuals: PASS
-- [ ] Dimension 3 Color: PASS
-- [ ] Dimension 4 Typography: PASS
-- [ ] Dimension 5 Spacing: PASS
-- [ ] Dimension 6 Registry Safety: PASS
-- [ ] Dimension 7 Inventory Provenance: PASS
+- [x] Dimension 1 Copywriting: PASS
+- [x] Dimension 2 Visuals: PASS
+- [x] Dimension 3 Color: PASS
+- [x] Dimension 4 Typography: FLAG (non-blocking — three inherited weights declared descriptively; no new typography choice)
+- [x] Dimension 5 Spacing: PASS
+- [x] Dimension 6 Registry Safety: PASS
+- [x] Dimension 7 Inventory Provenance: PASS
 
-**Approval:** pending
+**Approval:** approved 2026-10-06 (gsd-ui-checker; 6 PASS, 1 non-blocking FLAG)

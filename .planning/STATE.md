@@ -5,16 +5,16 @@ milestone_name: Position Roles, Formation Import & gsd-core 1.16
 current_phase: 116
 current_phase_name: Position Roles & Format-Aware Translation
 status: executing
-stopped_at: Completed 116-02-PLAN.md
-last_updated: "2026-10-06T18:08:40.653Z"
+stopped_at: Completed 116-03-PLAN.md
+last_updated: "2026-10-06T18:11:32.293Z"
 last_activity: 2026-10-06
 last_activity_desc: Phase 116 execution started
-state_head: b22af0e677fda9f9bd2a28b8bf205a11d0ae8329
+state_head: c1dde3d1ece2dcc7fdf886085290f116879367c8
 progress:
   total_phases: 4
   completed_phases: 0
   total_plans: 4
-  completed_plans: 1
+  completed_plans: 2
   percent: 0
 ---
 
@@ -300,8 +300,8 @@ promoted from PROJECT.md, and one Phase 80 residual. Same posture as v4.1 and v4
 
 ## Session Continuity
 
-Last session: 2026-10-06T18:08:40.627Z
-Stopped at: Completed 116-02-PLAN.md
+Last session: 2026-10-06T18:11:32.266Z
+Stopped at: Completed 116-03-PLAN.md
 Resume file: None
 
 ## Operator Next Steps
@@ -428,6 +428,7 @@ Resume file: None
 | Phase 115 P01 | 82 min | 3 tasks | 10 files |
 | Phase 115 P02 | 10min | 2 tasks | 0 files |
 | Phase 116 P02 | 4 min | 3 tasks | 5 files |
+| Phase 116 P03 | 8 min | 2 tasks | 7 files |
 
 ## Decisions
 
@@ -569,6 +570,7 @@ Resume file: None
 - [Phase 115]: tsconfig.test.json extends the app config and lists CupBracketSection.test.tsx literally (TypeScript drops same-basename .tsx from wildcard include); no guard, named residual
 - [Phase 116]: D-116-01/02: SubTime labels parse verbatim; PositionLabelTranslator translates once at confirm by the final tournament squadSize (LB/RB->LCB/RCB at 7/9, CM->CDM at 9, LF/RF->LCM/RCM always)
 - [Phase 116]: D-116-05: two non-zero labels translating to one code is a 400 (zero-minute entries never collide); confirm stays @Transactional
+- [Phase 116]: D-116-09/10/11: LW/RW join the forward group, pitch y 18, canonical order ends LW, ST, RW
 
 ## Deferred Items — Acknowledged at Milestone Close
 

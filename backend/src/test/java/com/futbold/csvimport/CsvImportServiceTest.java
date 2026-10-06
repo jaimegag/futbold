@@ -18,6 +18,8 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.ArgumentCaptor;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.server.ResponseStatusException;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.mock.web.MockMultipartFile;
@@ -33,8 +35,10 @@ import java.util.stream.Stream;
 import java.util.stream.Collectors;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.atLeastOnce;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -440,5 +444,74 @@ class CsvImportServiceTest {
                 ? Map.of("LCB", 2, "RCB", 3, "CDM", 5)
                 : Map.of("LCB", 2, "RCB", 3, "CM", 5);
         assertThat(savedPositionMinutesByPlayerId().get(PLAYER_ID)).isEqualTo(expected);
+    }
+
+    // ── D-116-05: two labels collapsing to one code is a 400, never a silent sum ─────────────
+
+    @Test
+    void confirm_rejectsTwoLabelsMappingToOneCode() {
+        stubCreateMode(70L, 7);
+        stubPlayer(PLAYER_ID, "Long-Named Test Player");
+        CsvImportDto.MappedPlayerDto p = player(List.of(
+                new CsvImportDto.PositionMinute("LB", 10),
+                new CsvImportDto.PositionMinute("LCB", 5)));
+
+        assertThatThrownBy(() -> newService().confirm(createRequest(70L, p), "test.csv"))
+                .isInstanceOf(ResponseStatusException.class)
+                .satisfies(e -> {
+                    ResponseStatusException ex = (ResponseStatusException) e;
+                    assertThat(ex.getStatusCode().value()).isEqualTo(HttpStatus.BAD_REQUEST.value());
+                    assertThat(ex.getReason()).contains("LB", "LCB", "both map to LCB",
+                            "Long-Named Test Player", "7v7",
+                            "remove one column from the CSV and re-import");
+                    assertThat(ex.getReason()).isEqualTo(
+                            "Position labels LB and LCB both map to LCB for Long-Named Test Player"
+                                    + " in this 7v7 match \u2014 remove one column from the CSV and re-import.");
+                });
+        verify(statRepository, never()).save(any(PlayerMatchStat.class));
+    }
+
+    @Test
+    void confirm_9v9CmAndCdmCollide() {
+        stubCreateMode(90L, 9);
+        stubPlayer(PLAYER_ID, "Test Player");
+        CsvImportDto.MappedPlayerDto p = player(List.of(
+                new CsvImportDto.PositionMinute("CM", 10),
+                new CsvImportDto.PositionMinute("CDM", 4)));
+
+        assertThatThrownBy(() -> newService().confirm(createRequest(90L, p), "test.csv"))
+                .isInstanceOf(ResponseStatusException.class)
+                .satisfies(e -> {
+                    ResponseStatusException ex = (ResponseStatusException) e;
+                    assertThat(ex.getStatusCode().value()).isEqualTo(HttpStatus.BAD_REQUEST.value());
+                    assertThat(ex.getReason()).contains("CM", "CDM", "9v9");
+                });
+        verify(statRepository, never()).save(any(PlayerMatchStat.class));
+    }
+
+    @Test
+    void confirm_zeroMinuteLabelNeverCollides() {
+        stubCreateMode(70L, 7);
+        stubPlayer(PLAYER_ID, "Test Player");
+        CsvImportDto.MappedPlayerDto p = player(List.of(
+                new CsvImportDto.PositionMinute("LB", 0),
+                new CsvImportDto.PositionMinute("LCB", 10)));
+
+        newService().confirm(createRequest(70L, p), "test.csv");
+
+        assertThat(savedPositionMinutesByPlayerId().get(PLAYER_ID)).isEqualTo(Map.of("LCB", 10));
+    }
+
+    @Test
+    void confirm_11v11LbAndLcbStaySeparate() {
+        stubCreateMode(110L, 11);
+        stubPlayer(PLAYER_ID, "Test Player");
+        CsvImportDto.MappedPlayerDto p = player(List.of(
+                new CsvImportDto.PositionMinute("LB", 10),
+                new CsvImportDto.PositionMinute("LCB", 5)));
+
+        newService().confirm(createRequest(110L, p), "test.csv");
+
+        assertThat(savedPositionMinutesByPlayerId().get(PLAYER_ID)).isEqualTo(Map.of("LB", 10, "LCB", 5));
     }
 }

@@ -55,6 +55,8 @@ import UI surface.
     raw `LF`/`RF` while the DB stored `LCM`/`RCM` — a preview-vs-stored divergence that is
     invisible today only because the preview renders no position labels.
 
+  **SUPERSEDED by Phase 116 (D-116-01).**
+
 - **D-96-04:** The mapping is a **named two-entry constant** (`LF`→`LCM`, `RF`→`RCM`), extensible by
   adding entries. Exactly two entries — no speculative table.
 

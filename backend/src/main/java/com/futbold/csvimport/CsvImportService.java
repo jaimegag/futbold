@@ -183,10 +183,21 @@ public class CsvImportService {
     private List<CsvImportDto.PositionMinute> translatePositionMinutes(
             List<CsvImportDto.PositionMinute> positionMinutes, int squadSize, String playerName) {
         List<CsvImportDto.PositionMinute> result = new ArrayList<>();
+        // D-116-05: first source label seen for each translated code, in submission order.
+        Map<String, String> sourceLabelByCode = new LinkedHashMap<>();
         for (CsvImportDto.PositionMinute pm : positionMinutes) {
             if (pm.minutes() == 0) continue;
-            result.add(new CsvImportDto.PositionMinute(
-                PositionLabelTranslator.translate(pm.position(), squadSize), pm.minutes()));
+            String code = PositionLabelTranslator.translate(pm.position(), squadSize);
+            String earlierLabel = sourceLabelByCode.putIfAbsent(code, pm.position());
+            if (earlierLabel != null) {
+                // Fail loud: never sum, drop or keep one of two real minute counts. Confirm is
+                // @Transactional, so a create-mode match or attach-mode wipe already written rolls back.
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "Position labels " + earlierLabel + " and " + pm.position() + " both map to " + code
+                        + " for " + playerName + " in this " + squadSize + "v" + squadSize
+                        + " match — remove one column from the CSV and re-import.");
+            }
+            result.add(new CsvImportDto.PositionMinute(code, pm.minutes()));
         }
         return result;
     }

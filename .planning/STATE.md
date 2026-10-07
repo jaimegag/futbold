@@ -4,12 +4,12 @@ milestone: v5.9
 milestone_name: Position Roles, Formation Import & gsd-core 1.16
 current_phase: 117
 current_phase_name: Formation-Aware 9v9 Import
-status: planning
-stopped_at: Phase 117 UI-SPEC approved; ready to plan Phase 117
-last_updated: "2026-10-07T13:51:54.036Z"
+status: executing
+stopped_at: Phase 117 planned (4 plans, 3 waves); ready to execute Phase 117
+last_updated: "2026-10-07T14:29:51.166Z"
 last_activity: 2026-10-07
-last_activity_desc: Phase 117 UI-SPEC approved (D-117-13 amended)
-state_head: f17581307cc94b5abc90eb92da902749d6af6215
+last_activity_desc: Phase 117 planned — 4 plans in 3 waves, checker passed (1 warning overruled)
+state_head: 1441e7bd3411a1a86b29e96c2537014e275403c3
 progress:
   total_phases: 4
   completed_phases: 1
@@ -31,10 +31,10 @@ See: .planning/PROJECT.md (updated 2026-10-05 at the v5.9 start)
 
 ## Current Position
 
-Phase: 117 — Formation-Aware 9v9 Import
+Phase: 117 (Formation-Aware 9v9 Import) — READY TO EXECUTE
 Plan: Not started
-Status: Ready to plan
-Last activity: 2026-10-06 — Phase 116 complete, transitioned to Phase 117
+Status: Ready to execute
+Last activity: 2026-10-07 — Phase 117 planned (4 plans, 3 waves)
 
 ## Milestone History — v5.1 (closed 2026-09-19)
 

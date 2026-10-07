@@ -286,8 +286,22 @@ with an options assessment and an operator decision, and builds only the option 
      all pass. If the chosen option stores a formation on a match or tournament, it takes Flyway V17
      (V16 is Phase 116's).
 
-**Plans**: TBD
+**Plans**: 4 plans
 **UI hint**: yes
+
+Plans:
+**Wave 1**
+
+- [ ] 117-01-PLAN.md — Store the formation on the match (IMPT-17's Option B per D-117-01, IMPT-18). Tracer: Flyway V17 adds a nullable `matches.formation` (CHECK on `1-2-1-2-2-1`/`1-3-2-3`), backfilled to `1-2-1-2-2-1` for 9v9 matches only (D-117-02), carried through `Match` and `MatchResponse` to `GET /api/matches`, proven by MatchControllerIT on a real Postgres; the match form neither sets nor clears it (D-117-03). Then the new `V17MatchFormationMigrationIT` (exact per-match backfill, red-checked), CLAUDE.md naming nine ITs and V18 as next, and `mvn -B verify`
+- [ ] 117-03-PLAN.md — Formation picker in the import dialog (IMPT-18). Tracer: create mode, 9v9 tournament, a shadcn Select under Tournament reading `1-2-1-2-2-1 (default)` / `1-3-2-3`, its value sent at confirm (D-117-08, D-117-10). Then attach mode starting on the stored formation, re-derivation on every selection change, absent for 7v7/11v11/unresolved formats and never sent there (D-117-09, D-117-11), the new `ImportDialog.test.tsx`, red-checks and the frontend gate
+
+**Wave 2**
+
+- [ ] 117-02-PLAN.md — Formation-aware confirm-time translation (IMPT-17 where translation applies, IMPT-18). Tracer: a 9v9 create-mode confirm under 1-3-2-3 saves LW/RW, full-back LB/RB, CM mids and ST through the single `PositionLabelTranslator.translate(label, squadSize, formation)` (D-117-04, D-117-05, D-117-07) and stores the formation (D-117-03). Then, test-first, the D-117-12 400s before any write, D-117-13 keep-stored/default, NULL outside 9v9, idempotent re-import and the LM+RM merge (D-117-06); then the (squadSize, formation) matrix, the new synthetic `test-game-9v9-1323.csv` under both formations, mutation red-checks and `mvn -B test`
+
+**Wave 3**
+
+- [ ] 117-04-PLAN.md — Real-browser and real-database verification on futbold_demo. V17 applied behind a one-shot datasource (real dev DB untouched); the same unedited fixture stores different roles under each formation and the 7v7 roles with no picker; attach mode opens on the stored formation; idempotent re-import; a rolled-back 400; the picker at 360px and 390px in both modes (scroll fix on ImportDialog only if the footer is unreachable); final `mvn -B verify` and frontend gate
 
 ### Phase 118: gsd-core 1.16.0 Upgrade & Notes Refresh
 

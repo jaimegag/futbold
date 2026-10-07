@@ -5,11 +5,11 @@ milestone_name: Position Roles, Formation Import & gsd-core 1.16
 current_phase: 117
 current_phase_name: Formation-Aware 9v9 Import
 status: planning
-stopped_at: "Phase 116 complete (UAT 6/6, verification passed, threats_open 0, Nyquist-compliant); Phase 117 not yet discussed (no 117-CONTEXT.md, no 117-UI-SPEC.md)"
-last_updated: "2026-10-07T03:21:30.805Z"
-last_activity: 2026-10-06
-last_activity_desc: Phase 116 complete, transitioned to Phase 117
-state_head: e21d31c8b4d6e9bc85282270efbb2d0247c0b30f
+stopped_at: "Phase 117 context gathered (117-CONTEXT.md committed); UI hint is yes and there is no 117-UI-SPEC.md yet, so next is gsd-ui-phase 117, then plan"
+last_updated: "2026-10-07T13:44:06.168Z"
+last_activity: 2026-10-07
+last_activity_desc: Phase 117 context gathered
+state_head: cdb6dd22ab604b7b26240a5f5db09b5bc7c7a1e0
 progress:
   total_phases: 4
   completed_phases: 1
@@ -300,9 +300,9 @@ promoted from PROJECT.md, and one Phase 80 residual. Same posture as v4.1 and v4
 
 ## Session Continuity
 
-Last session: 2026-10-07T01:41:34.124Z
-Stopped at: Phase 116 complete (UAT 6/6, verification passed, threats_open 0, Nyquist-compliant); Phase 117 not yet discussed (no 117-CONTEXT.md, no 117-UI-SPEC.md)
-Resume file: None
+Last session: 2026-10-07T13:44:06.136Z
+Stopped at: Phase 117 context gathered (117-CONTEXT.md committed); UI hint is yes and there is no 117-UI-SPEC.md yet, so next is gsd-ui-phase 117, then plan
+Resume file: .planning/phases/117-formation-aware-9v9-import/117-CONTEXT.md
 
 ## Operator Next Steps
 

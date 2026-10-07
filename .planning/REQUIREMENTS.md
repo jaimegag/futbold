@@ -9,8 +9,8 @@
 ### Positions
 
 - [ ] **POS-09**: LW and RW display as forwards — fwd group colour and grouping everywhere position groups drive display — and the forward line reads LW, ST, RW wherever positions are ordered.
-- [ ] **POS-10**: Existing match history (`player_match_position_minutes`) reads LCB/RCB where it read LB/RB, for every format, via Flyway V16. Preferred Positions are unchanged, and LB/RB stay in the vocabulary. CLAUDE.md's "V16 is next" figure moves to V17.
-- [ ] **POS-11**: Existing match history in 9v9 tournaments (`tournaments.squad_size` 9) reads CDM where it read CM. 7v7 history keeps CM.
+- [x] **POS-10**: Existing match history (`player_match_position_minutes`) reads LCB/RCB where it read LB/RB, for every format, via Flyway V16. Preferred Positions are unchanged, and LB/RB stay in the vocabulary. CLAUDE.md's "V16 is next" figure moves to V17.
+- [x] **POS-11**: Existing match history in 9v9 tournaments (`tournaments.squad_size` 9) reads CDM where it read CM. 7v7 history keeps CM.
 
 ### Import
 
@@ -52,8 +52,8 @@
 | Requirement | Phase | Status |
 |-------------|-------|--------|
 | POS-09 | Phase 116 | Pending |
-| POS-10 | Phase 116 | Pending |
-| POS-11 | Phase 116 | Pending |
+| POS-10 | Phase 116 | Complete |
+| POS-11 | Phase 116 | Complete |
 | IMPT-15 | Phase 116 | Pending |
 | IMPT-16 | Phase 116 | Pending |
 | IMPT-17 | Phase 117 | Pending |

@@ -5,16 +5,16 @@ milestone_name: Position Roles, Formation Import & gsd-core 1.16
 current_phase: 116
 current_phase_name: Position Roles & Format-Aware Translation
 status: executing
-stopped_at: Completed 116-03-PLAN.md
-last_updated: "2026-10-06T18:11:32.293Z"
+stopped_at: Completed 116-01-PLAN.md
+last_updated: "2026-10-07T01:41:34.150Z"
 last_activity: 2026-10-06
 last_activity_desc: Phase 116 execution started
-state_head: c1dde3d1ece2dcc7fdf886085290f116879367c8
+state_head: d25c2662fd36b328d7a3f364ce82e8f6227ec2e9
 progress:
   total_phases: 4
   completed_phases: 0
   total_plans: 4
-  completed_plans: 2
+  completed_plans: 3
   percent: 0
 ---
 
@@ -32,7 +32,7 @@ See: .planning/PROJECT.md (updated 2026-10-05 at the v5.9 start)
 ## Current Position
 
 Phase: 116 (Position Roles & Format-Aware Translation) — EXECUTING
-Plan: 116-02 complete (1 of 4); 116-01 and 116-03 pending in wave 1
+Plan: 116-01, 116-02 and 116-03 complete (3 of 4); 116-04 (real-browser and real-database verification) pending
 Status: Executing Phase 116
 Last activity: 2026-10-06 — Phase 116 execution started
 
@@ -300,8 +300,8 @@ promoted from PROJECT.md, and one Phase 80 residual. Same posture as v4.1 and v4
 
 ## Session Continuity
 
-Last session: 2026-10-06T18:11:32.266Z
-Stopped at: Completed 116-03-PLAN.md
+Last session: 2026-10-07T01:41:34.124Z
+Stopped at: Completed 116-01-PLAN.md
 Resume file: None
 
 ## Operator Next Steps
@@ -429,6 +429,7 @@ Resume file: None
 | Phase 115 P02 | 10min | 2 tasks | 0 files |
 | Phase 116 P02 | 4 min | 3 tasks | 5 files |
 | Phase 116 P03 | 8 min | 2 tasks | 7 files |
+| Phase 116 P01 | ~45min | 3 tasks | 4 files |
 
 ## Decisions
 
@@ -571,6 +572,7 @@ Resume file: None
 - [Phase 116]: D-116-01/02: SubTime labels parse verbatim; PositionLabelTranslator translates once at confirm by the final tournament squadSize (LB/RB->LCB/RCB at 7/9, CM->CDM at 9, LF/RF->LCM/RCM always)
 - [Phase 116]: D-116-05: two non-zero labels translating to one code is a 400 (zero-minute entries never collide); confirm stays @Transactional
 - [Phase 116]: D-116-09/10/11: LW/RW join the forward group, pitch y 18, canonical order ends LW, ST, RW
+- [Phase 116]: D-116-04 gate passed (collisions=0, null_squad_size=0, 2026-10-06): V16 plain UPDATEs, LB/RB to LCB/RCB for squad_size 7/9 (NULL as 7), CM to CDM for 9v9; Preferred Positions untouched
 
 ## Deferred Items — Acknowledged at Milestone Close
 

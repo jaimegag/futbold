@@ -242,18 +242,19 @@ alone.
   5. `cd backend && mvn -B verify` and `cd frontend && npm run lint && npm run test && npm run build`
      all pass (CLAUDE.md test gates), and CLAUDE.md's Database section says V17 is the next migration.
 
-**Plans**: 2/4 plans executed
+**Plans**: 3/4 plans executed
 
 Plans:
 **Wave 1**
 
-- [ ] 116-01-PLAN.md — Flyway V16 match-history rewrite (POS-10, POS-11). An operator gate first: the read-only prod collision pre-check, with V16 written only on a count of 0 (D-116-04). Tracer: V16 (LB/RB to LCB/RCB for squad_size 7/9 with NULL as 7, CM to CDM for 9; 11v11 and `player_positions` untouched; D-116-06 to D-116-08) proven by the new `V16PositionRewriteMigrationIT` over a database seeded at V15 with all formats. Then a mutation red-check, CLAUDE.md naming V17 as next with eight ITs, the demo seed's position minutes rewritten into post-V16 codes (no LB/RB/CM, stats 5/6 re-distributed, `player_positions` untouched), and `mvn -B verify`
+- [x] 116-01-PLAN.md — Flyway V16 match-history rewrite (POS-10, POS-11). An operator gate first: the read-only prod collision pre-check, with V16 written only on a count of 0 (D-116-04). Tracer: V16 (LB/RB to LCB/RCB for squad_size 7/9 with NULL as 7, CM to CDM for 9; 11v11 and `player_positions` untouched; D-116-06 to D-116-08) proven by the new `V16PositionRewriteMigrationIT` over a database seeded at V15 with all formats. Then a mutation red-check, CLAUDE.md naming V17 as next with eight ITs, the demo seed's position minutes rewritten into post-V16 codes (no LB/RB/CM, stats 5/6 re-distributed, `player_positions` untouched), and `mvn -B verify`
 - [x] 116-02-PLAN.md — SubTime import translation at confirm (IMPT-15, IMPT-16). Tracer: parse returns labels verbatim, and confirm translates via the new `PositionLabelTranslator.translate(label, squadSize)` using the resolved match's tournament, proven by the real 9v9 fixture round trip (D-116-01, D-116-02; supersedes D-96-03). Then the 7/9/11/NULL matrix, tournament-follows and attach parity, the D-116-05 collision 400, the D-96-03 pointer, and `mvn -B test`
 - [x] 116-03-PLAN.md — LW/RW as forwards (POS-09). Tracer: the lockstep reorder to `…, LW, ST, RW` across `Position.java`, `POSITIONS` and both drift guards, plus the Test E flip pair (D-116-11). Then LW/RW to `'fwd'` (D-116-09), the PITCH front-three arc (D-116-10), and the frontend and backend unit gates
 
 **Wave 2**
 
 - [ ] 116-04-PLAN.md — Real-browser and real-database verification on `futbold_demo` (POS-09, IMPT-15, IMPT-16): V16 applied (an old-seed `futbold_demo` records V16's loud failure once, then is repaired by re-running the fixed seed before V16 boots), forward colour and LW, ST, RW order on every named surface, the pitch arc without overlap at 168px and desktop, the D-116-05 message wrapping with no partial write, and an end-to-end import that follows the tournament finally chosen (7v7 keeps CM, 9v9 gives CDM)
+
 **UI hint**: yes
 
 ### Phase 117: Formation-Aware 9v9 Import
@@ -357,7 +358,7 @@ second token.
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 116 — Position Roles & Format-Aware Translation | 2/4 | In Progress|  |
+| 116 — Position Roles & Format-Aware Translation | 3/4 | In Progress|  |
 | 117 — Formation-Aware 9v9 Import | 0/0 | Not started | - |
 | 118 — gsd-core 1.16.0 Upgrade & Notes Refresh | 0/0 | Not started | - |
 | 119 — Residuals Paydown | 0/0 | Not started | - |

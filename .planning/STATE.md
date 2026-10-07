@@ -5,15 +5,15 @@ milestone_name: Position Roles, Formation Import & gsd-core 1.16
 current_phase: 117
 current_phase_name: Formation-Aware 9v9 Import
 status: executing
-stopped_at: Completed 117-04-PLAN.md (all 4 plans executed); Phase 117 awaits verification/UAT, not yet complete
-last_updated: "2026-10-07T15:25:28.679Z"
+stopped_at: Phase 117 gap-closure plans 117-05/117-06 planned (D-117-14, review WR-01); ready for /gsd-execute-phase 117 --gaps-only
+last_updated: "2026-10-07T16:20:47.735Z"
 last_activity: 2026-10-07
 last_activity_desc: Completed 117-04 — real-browser and futbold_demo verification, final gates green, no source change
-state_head: 51e630fc1aad96367f9d710d8ff1d2dfadf971b1
+state_head: eeaa3c1eb4d68f2c93743b852b279c7c8f671dba
 progress:
   total_phases: 4
   completed_phases: 1
-  total_plans: 4
+  total_plans: 6
   completed_plans: 4
   percent: 25
 ---
@@ -31,10 +31,10 @@ See: .planning/PROJECT.md (updated 2026-10-05 at the v5.9 start)
 
 ## Current Position
 
-Phase: 117 (Formation-Aware 9v9 Import) — EXECUTING
-Plan: 117-01 through 117-04 complete (4 of 4); phase verification and UAT pending (phase checkbox stays [ ])
-Status: Executing
-Last activity: 2026-10-07 — Completed 117-04 (real-browser and futbold_demo verification; check-4 wording routed to UAT; futbold_demo left for UAT, no server running)
+Phase: 117 (Formation-Aware 9v9 Import) — READY TO EXECUTE
+Plan: 117-01 through 117-04 complete; gap-closure plans 117-05 and 117-06 planned (4 of 6); phase checkbox stays [ ]
+Status: Ready to execute
+Last activity: 2026-10-07 — Planned gap closure for WR-01 (D-117-14: CSV-signature 400 on a formation mismatch)
 
 ## Milestone History — v5.1 (closed 2026-09-19)
 

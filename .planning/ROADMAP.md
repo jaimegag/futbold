@@ -286,7 +286,7 @@ with an options assessment and an operator decision, and builds only the option 
      all pass. If the chosen option stores a formation on a match or tournament, it takes Flyway V17
      (V16 is Phase 116's).
 
-**Plans**: 4/4 plans executed
+**Plans**: 4/6 plans executed
 **UI hint**: yes
 
 Plans:
@@ -302,6 +302,14 @@ Plans:
 **Wave 3**
 
 - [x] 117-04-PLAN.md — Real-browser and real-database verification on futbold_demo. V17 applied behind a one-shot datasource (real dev DB untouched); the same unedited fixture stores different roles under each formation and the 7v7 roles with no picker; attach mode opens on the stored formation; idempotent re-import; a rolled-back 400; the picker at 360px and 390px in both modes (scroll fix on ImportDialog only if the footer is unreachable); final `mvn -B verify` and frontend gate
+
+**Wave 4** (gap closure: D-117-14, review WR-01)
+
+- [ ] 117-05-PLAN.md — CSV-signature 400 in confirm (IMPT-18, D-117-14). Tracer: the committed 1-3-2-3 fixture confirmed under the default formation is refused before any write, with a 400 naming its CB column and the Formation picker, and still saves under 1-3-2-3. Then the reverse fixture (CM/ST under 1-3-2-3), the create/attach/keep-stored/fallback matrix, zero-minute columns ignored, a non-pair collision under 1-3-2-3, ROADMAP criterion 3 reworded, red-checks, the review disposition and `mvn -B verify`
+
+**Wave 5** (gap closure)
+
+- [ ] 117-06-PLAN.md — Real-app check on futbold_demo (browser task run by the orchestrator, or routed to UAT). A rolled-back API probe proves the live backend serves D-117-14; then WR-01's create-mode repro and an attach-mode mismatch both show the 400 verbatim in the dialog's error paragraph, with every match's rows, formation and import_log unchanged
 
 ### Phase 118: gsd-core 1.16.0 Upgrade & Notes Refresh
 

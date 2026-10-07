@@ -5,7 +5,7 @@ milestone_name: Position Roles, Formation Import & gsd-core 1.16
 current_phase: 116
 current_phase_name: Position Roles & Format-Aware Translation
 status: executing
-stopped_at: Completed 116-04-PLAN.md; all four Phase 116 plans executed, phase awaiting verification/UAT (not marked complete)
+stopped_at: "Phase 116 executed (4/4 plans), code-reviewed (0 critical, 1 warning open) and verified human_needed; 6 UAT items in 116-UAT.md; next /gsd-verify-work 116"
 last_updated: "2026-10-07T01:41:34.150Z"
 last_activity: 2026-10-06
 last_activity_desc: 116-04 real-browser and real-database verification complete

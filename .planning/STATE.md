@@ -5,11 +5,11 @@ milestone_name: Position Roles, Formation Import & gsd-core 1.16
 current_phase: 117
 current_phase_name: Formation-Aware 9v9 Import
 status: planning
-stopped_at: "Phase 117 context gathered (117-CONTEXT.md committed); UI hint is yes and there is no 117-UI-SPEC.md yet, so next is gsd-ui-phase 117, then plan"
-last_updated: "2026-10-07T13:44:06.168Z"
+stopped_at: Phase 117 UI-SPEC approved; ready to plan Phase 117
+last_updated: "2026-10-07T13:51:54.036Z"
 last_activity: 2026-10-07
-last_activity_desc: Phase 117 context gathered
-state_head: cdb6dd22ab604b7b26240a5f5db09b5bc7c7a1e0
+last_activity_desc: Phase 117 UI-SPEC approved (D-117-13 amended)
+state_head: f17581307cc94b5abc90eb92da902749d6af6215
 progress:
   total_phases: 4
   completed_phases: 1
@@ -300,9 +300,9 @@ promoted from PROJECT.md, and one Phase 80 residual. Same posture as v4.1 and v4
 
 ## Session Continuity
 
-Last session: 2026-10-07T13:44:06.136Z
-Stopped at: Phase 117 context gathered (117-CONTEXT.md committed); UI hint is yes and there is no 117-UI-SPEC.md yet, so next is gsd-ui-phase 117, then plan
-Resume file: .planning/phases/117-formation-aware-9v9-import/117-CONTEXT.md
+Last session: 2026-10-07T13:51:54.004Z
+Stopped at: Phase 117 UI-SPEC approved; ready to plan Phase 117
+Resume file: .planning/phases/117-formation-aware-9v9-import/117-UI-SPEC.md
 
 ## Operator Next Steps
 

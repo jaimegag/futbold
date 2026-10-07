@@ -242,6 +242,42 @@ public class CsvImportService {
         return PositionLabelTranslator.DEFAULT_9V9_FORMATION;
     }
 
+    /**
+     * D-117-14: the labels each 9v9 formation's SubTime export never carries, keyed by the formation
+     * in use. A 1-2-1-2-2-1 export has CM and ST columns but no CB or CF; a 1-3-2-3 export is the
+     * reverse. Non-zero minutes in one of these columns mean the CSV came from the other formation.
+     */
+    private static final Map<String, Set<String>> COLUMNS_ONLY_THE_OTHER_EXPORT_HAS = Map.of(
+        PositionLabelTranslator.FORMATION_1_2_1_2_2_1, Set.of("CB", "CF"),
+        PositionLabelTranslator.FORMATION_1_3_2_3, Set.of("CM", "ST"));
+
+    /**
+     * D-117-14 (review WR-01): refuses a 9v9 confirm whose players carry minutes in a column that only
+     * the other formation's SubTime export has, so a forgotten Formation picker cannot store a whole
+     * match under the wrong roles. Runs before confirm's first write, on the resolved formation (the
+     * request's, else the stored one, else the default; D-117-13). It only refuses: the formation is
+     * never inferred or switched from the CSV (D-117-01). Zero-minute entries are skipped, as
+     * translatePositionMinutes skips them. 9v9 only; 7v7, 11v11 and NULL-size imports are untouched.
+     */
+    private void rejectColumnsOfTheOtherFormation(
+            List<CsvImportDto.MappedPlayerDto> players, int squadSize, String formation) {
+        if (squadSize != 9) return;
+        Set<String> foreign = COLUMNS_ONLY_THE_OTHER_EXPORT_HAS.get(formation);
+        String other = PositionLabelTranslator.FORMATION_1_2_1_2_2_1.equals(formation)
+            ? PositionLabelTranslator.FORMATION_1_3_2_3
+            : PositionLabelTranslator.FORMATION_1_2_1_2_2_1;
+        for (CsvImportDto.MappedPlayerDto p : players) {
+            for (CsvImportDto.PositionMinute pm : p.positionMinutes()) {
+                if (pm.minutes() > 0 && foreign.contains(pm.position())) {
+                    throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                        "This CSV has minutes in its " + pm.position() + " column, which only a " + other
+                            + " SubTime export has, but the formation is " + formation
+                            + " — set the Formation picker to " + other + " and import again.");
+                }
+            }
+        }
+    }
+
     @Transactional
     public CsvImportDto.ConfirmResponse confirm(CsvImportDto.ConfirmRequest req, String originalFilename) {
         // 1. Validate re-import consent
@@ -254,7 +290,8 @@ public class CsvImportService {
         }
 
         // 2. Resolve the tournament (create) or the existing match (attach), then the format and the
-        // formation, all before the first write (D-117-12: every formation 400 leaves nothing written).
+        // formation, all before the first write (D-117-12: every formation 400 leaves nothing written;
+        // the D-117-14 formation-signature check below is one of them).
         Tournament tournament;
         Match existing = null;
         if ("create".equals(req.mode())) {
@@ -269,6 +306,7 @@ public class CsvImportService {
         int squadSize = PositionLabelTranslator.effectiveSquadSize(tournament.getSquadSize());
         String formation = resolveFormation(req.formation(), squadSize,
             existing != null ? existing.getFormation() : null);
+        rejectColumnsOfTheOtherFormation(req.players(), squadSize, formation);
 
         Match match;
         if (existing == null) {

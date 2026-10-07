@@ -547,15 +547,15 @@ class CsvImportServiceTest {
 
     @ParameterizedTest(name = "{0}")
     @MethodSource("cmAlongsideLmOrRm")
-    void confirm_1323_cmAlongsideLmOrRmIsStillA400(
-            String name, List<CsvImportDto.PositionMinute> payload, String first, String second) {
-        stubCreateMode(90L, 9);
-        stubPlayer(PLAYER_ID, "Test Player");
+    void confirm_1323_cmAlongsideLmOrRm_isRefusedByTheFormationCheck(
+            String name, List<CsvImportDto.PositionMinute> payload) {
+        // D-117-14 (fixes review IN-02): a non-zero CM is a 1-2-1-2-2-1 column, so under 1-3-2-3 it is
+        // refused before the D-117-06 merge can see it. Only the tournament lookup is reached.
+        when(tournamentRepository.findById(90L)).thenReturn(Optional.of(tournamentOfSize(90L, 9)));
 
         assertThatThrownBy(() -> newService().confirm(createRequest(90L, player(payload), "1-3-2-3"), "test.csv"))
-                .satisfies(e -> assertBadRequest(e, "Position labels " + first + " and " + second + " both map to CM",
-                        "9v9", "1-3-2-3", "remove one column from the CSV and re-import"));
-        verify(statRepository, never()).save(any(PlayerMatchStat.class));
+                .satisfies(e -> assertExactBadRequest(e, formationCheckReason("CM", "1-3-2-3", "1-2-1-2-2-1")));
+        verifyNothingWritten();
     }
 
     static Stream<org.junit.jupiter.params.provider.Arguments> cmAlongsideLmOrRm() {
@@ -563,10 +563,10 @@ class CsvImportServiceTest {
                 org.junit.jupiter.params.provider.Arguments.of("LM, RM, CM", List.of(
                         new CsvImportDto.PositionMinute("LM", 10),
                         new CsvImportDto.PositionMinute("RM", 5),
-                        new CsvImportDto.PositionMinute("CM", 3)), "LM", "CM"),
+                        new CsvImportDto.PositionMinute("CM", 3))),
                 org.junit.jupiter.params.provider.Arguments.of("CM, LM", List.of(
                         new CsvImportDto.PositionMinute("CM", 3),
-                        new CsvImportDto.PositionMinute("LM", 10)), "CM", "LM"));
+                        new CsvImportDto.PositionMinute("LM", 10))));
     }
 
     @Test
@@ -707,17 +707,17 @@ class CsvImportServiceTest {
             new CsvImportDto.PositionMinute("RF", 9));
 
     static Stream<org.junit.jupiter.params.provider.Arguments> formationMatrix() {
-        Map<String, Integer> sevenOrDefaultNine = Map.of(
+        // D-117-14: no 9v9 row uses this map, because CB and CF under 1-2-1-2-2-1 are now a 400
+        // (the signature matrix pins that). 7v7 and NULL-size still save CB, and CF as ST.
+        Map<String, Integer> sevenOrNullSize = Map.of(
                 "GK", 1, "LCB", 2, "CB", 3, "RCB", 4, "LM", 5, "RM", 6, "LCM", 7, "ST", 8, "RCM", 9);
         return Stream.of(
-                org.junit.jupiter.params.provider.Arguments.of(7, null, sevenOrDefaultNine),
-                org.junit.jupiter.params.provider.Arguments.of(9, null, sevenOrDefaultNine),
-                org.junit.jupiter.params.provider.Arguments.of(9, "1-2-1-2-2-1", sevenOrDefaultNine),
+                org.junit.jupiter.params.provider.Arguments.of(7, null, sevenOrNullSize),
                 org.junit.jupiter.params.provider.Arguments.of(9, "1-3-2-3", Map.of(
                         "GK", 1, "LB", 2, "CB", 3, "RB", 4, "CM", 11, "LW", 7, "ST", 8, "RW", 9)),
                 org.junit.jupiter.params.provider.Arguments.of(11, null, Map.of(
                         "GK", 1, "LB", 2, "CB", 3, "RB", 4, "LM", 5, "RM", 6, "LCM", 7, "ST", 8, "RCM", 9)),
-                org.junit.jupiter.params.provider.Arguments.of(null, null, sevenOrDefaultNine));
+                org.junit.jupiter.params.provider.Arguments.of(null, null, sevenOrNullSize));
     }
 
     @ParameterizedTest(name = "squadSize {0}, formation {1}")

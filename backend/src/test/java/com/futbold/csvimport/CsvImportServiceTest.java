@@ -356,9 +356,41 @@ class CsvImportServiceTest {
     }
 
     private void stubAttachMode(long matchId, Integer squadSize) {
-        Match existing = Match.builder().id(matchId).tournament(tournamentOfSize(900L + matchId, squadSize)).build();
+        stubAttachMode(matchId, squadSize, null);
+    }
+
+    /** Returns the existing Match so a test can read its formation after confirm (D-117-03). */
+    private Match stubAttachMode(long matchId, Integer squadSize, String storedFormation) {
+        Match existing = Match.builder().id(matchId).tournament(tournamentOfSize(900L + matchId, squadSize))
+                .formation(storedFormation).build();
         when(matchRepository.findById(matchId)).thenReturn(Optional.of(existing));
         when(matchRepository.save(any(Match.class))).thenAnswer(inv -> inv.getArgument(0));
+        return existing;
+    }
+
+    /** Every saved stat's position map, in save order (the keyed helper above keeps only the last per player). */
+    private List<Map<String, Integer>> allSavedPositionMaps() {
+        ArgumentCaptor<PlayerMatchStat> captor = ArgumentCaptor.forClass(PlayerMatchStat.class);
+        verify(statRepository, atLeastOnce()).save(captor.capture());
+        return captor.getAllValues().stream().map(stat -> {
+            Map<String, Integer> byPosition = new HashMap<>();
+            stat.getPositionMinutes().forEach(pm -> byPosition.put(pm.getPosition(), pm.getMinutes()));
+            return byPosition;
+        }).collect(Collectors.toList());
+    }
+
+    private void assertBadRequest(Throwable e, String... reasonParts) {
+        assertThat(e).isInstanceOf(ResponseStatusException.class);
+        ResponseStatusException ex = (ResponseStatusException) e;
+        assertThat(ex.getStatusCode().value()).isEqualTo(HttpStatus.BAD_REQUEST.value());
+        assertThat(ex.getReason()).contains(reasonParts);
+    }
+
+    private void verifyNothingWritten() {
+        verify(matchRepository, never()).save(any(Match.class));
+        verify(statRepository, never()).save(any(PlayerMatchStat.class));
+        verify(statRepository, never()).deleteByMatchIdAndSource(any(Long.class), any(String.class));
+        verify(matchEventRepository, never()).deleteByMatchId(any(Long.class));
     }
 
     private CsvImportDto.ConfirmRequest createRequest(long tournamentId, CsvImportDto.MappedPlayerDto player) {
@@ -481,6 +513,170 @@ class CsvImportServiceTest {
         ArgumentCaptor<Match> matchCaptor = ArgumentCaptor.forClass(Match.class);
         verify(matchRepository).save(matchCaptor.capture());
         assertThat(matchCaptor.getValue().getFormation()).isEqualTo("1-3-2-3");
+    }
+
+    // ── Edge rules: D-117-06 merge, D-117-12 rejections, D-117-13 keep-stored ────────────────
+
+    @ParameterizedTest(name = "LM/RM column order {0}")
+    @ValueSource(strings = {"LM then RM", "RM then LM"})
+    void confirm_1323_sumsOnePlayersLmAndRmIntoOneCm(String order) {
+        stubCreateMode(90L, 9);
+        stubPlayer(PLAYER_ID, "Test Player");
+        CsvImportDto.PositionMinute lm = new CsvImportDto.PositionMinute("LM", 22);
+        CsvImportDto.PositionMinute rm = new CsvImportDto.PositionMinute("RM", 18);
+        CsvImportDto.MappedPlayerDto p = player(order.startsWith("LM") ? List.of(lm, rm) : List.of(rm, lm));
+
+        newService().confirm(createRequest(90L, p, "1-3-2-3"), "test.csv");
+
+        assertThat(savedPositionMinutesByPlayerId().get(PLAYER_ID)).isEqualTo(Map.of("CM", 40));
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("cmAlongsideLmOrRm")
+    void confirm_1323_cmAlongsideLmOrRmIsStillA400(
+            String name, List<CsvImportDto.PositionMinute> payload, String first, String second) {
+        stubCreateMode(90L, 9);
+        stubPlayer(PLAYER_ID, "Test Player");
+
+        assertThatThrownBy(() -> newService().confirm(createRequest(90L, player(payload), "1-3-2-3"), "test.csv"))
+                .satisfies(e -> assertBadRequest(e, "Position labels " + first + " and " + second + " both map to CM",
+                        "9v9", "1-3-2-3", "remove one column from the CSV and re-import"));
+        verify(statRepository, never()).save(any(PlayerMatchStat.class));
+    }
+
+    static Stream<org.junit.jupiter.params.provider.Arguments> cmAlongsideLmOrRm() {
+        return Stream.of(
+                org.junit.jupiter.params.provider.Arguments.of("LM, RM, CM", List.of(
+                        new CsvImportDto.PositionMinute("LM", 10),
+                        new CsvImportDto.PositionMinute("RM", 5),
+                        new CsvImportDto.PositionMinute("CM", 3)), "LM", "CM"),
+                org.junit.jupiter.params.provider.Arguments.of("CM, LM", List.of(
+                        new CsvImportDto.PositionMinute("CM", 3),
+                        new CsvImportDto.PositionMinute("LM", 10)), "CM", "LM"));
+    }
+
+    @Test
+    void confirm_defaultFormation_lmAndRmStaySeparate() {
+        stubCreateMode(90L, 9);
+        stubPlayer(PLAYER_ID, "Test Player");
+        CsvImportDto.MappedPlayerDto p = player(List.of(
+                new CsvImportDto.PositionMinute("LM", 22),
+                new CsvImportDto.PositionMinute("RM", 18)));
+
+        newService().confirm(createRequest(90L, p, "1-2-1-2-2-1"), "test.csv");
+
+        assertThat(savedPositionMinutesByPlayerId().get(PLAYER_ID)).isEqualTo(Map.of("LM", 22, "RM", 18));
+    }
+
+    @ParameterizedTest(name = "squadSize {0}")
+    @org.junit.jupiter.params.provider.NullSource
+    @ValueSource(ints = {7, 11})
+    void confirm_rejectsAFormationForANonNineVNineMatch(Integer squadSize) {
+        when(tournamentRepository.findById(90L)).thenReturn(Optional.of(tournamentOfSize(90L, squadSize)));
+        int fmt = squadSize == null ? 7 : squadSize;
+
+        assertThatThrownBy(() -> newService().confirm(
+                createRequest(90L, player(List.of(new CsvImportDto.PositionMinute("GK", 1))), "1-3-2-3"), "test.csv"))
+                .satisfies(e -> assertBadRequest(e,
+                        "Formation '1-3-2-3' is not valid for a " + fmt + "v" + fmt + " match"
+                                + " \u2014 choose a 9v9 match or leave the formation out."));
+        verifyNothingWritten();
+    }
+
+    @ParameterizedTest(name = "[{0}]")
+    @ValueSource(strings = {"1-3-2-4", "1-3-2-3 ", " 1-3-2-3", "", "1\u20133\u20132\u20133", "4-4-2"})
+    void confirm_rejectsAnUnknownFormation(String formation) {
+        when(tournamentRepository.findById(90L)).thenReturn(Optional.of(tournamentOfSize(90L, 9)));
+
+        assertThatThrownBy(() -> newService().confirm(
+                createRequest(90L, player(List.of(new CsvImportDto.PositionMinute("GK", 1))), formation), "test.csv"))
+                .satisfies(e -> assertBadRequest(e, "Unknown formation '" + formation + "'"
+                        + " \u2014 use 1-2-1-2-2-1 or 1-3-2-3, or leave the formation out."));
+        verifyNothingWritten();
+    }
+
+    @Test
+    void confirm_attach_noFormation_keepsTheStored1323() {
+        Match existing = stubAttachMode(55L, 9, "1-3-2-3");
+        stubPlayer(PLAYER_ID, "Test Player");
+
+        newService().confirm(attachRequest(55L,
+                player(List.of(new CsvImportDto.PositionMinute("LF", 7)))), "test.csv");
+
+        assertThat(savedPositionMinutesByPlayerId().get(PLAYER_ID)).isEqualTo(Map.of("LW", 7));
+        assertThat(existing.getFormation()).isEqualTo("1-3-2-3");
+    }
+
+    @Test
+    void confirm_attach_noFormation_nothingStored_storesTheDefault() {
+        Match existing = stubAttachMode(55L, 9, null);
+        stubPlayer(PLAYER_ID, "Test Player");
+
+        newService().confirm(attachRequest(55L, player(List.of(
+                new CsvImportDto.PositionMinute("LF", 7),
+                new CsvImportDto.PositionMinute("CM", 5)))), "test.csv");
+
+        assertThat(savedPositionMinutesByPlayerId().get(PLAYER_ID)).isEqualTo(Map.of("LCM", 7, "CDM", 5));
+        assertThat(existing.getFormation()).isEqualTo("1-2-1-2-2-1");
+    }
+
+    @Test
+    void confirm_create_9v9_noFormation_storesTheDefault() {
+        stubCreateMode(90L, 9);
+        stubPlayer(PLAYER_ID, "Test Player");
+
+        newService().confirm(createRequest(90L,
+                player(List.of(new CsvImportDto.PositionMinute("GK", 1)))), "test.csv");
+
+        ArgumentCaptor<Match> matchCaptor = ArgumentCaptor.forClass(Match.class);
+        verify(matchRepository).save(matchCaptor.capture());
+        assertThat(matchCaptor.getValue().getFormation()).isEqualTo("1-2-1-2-2-1");
+    }
+
+    @Test
+    void confirm_attach_requestedFormationReplacesTheStoredOne() {
+        Match existing = stubAttachMode(55L, 9, "1-3-2-3");
+        stubPlayer(PLAYER_ID, "Test Player");
+
+        newService().confirm(attachRequest(55L,
+                player(List.of(new CsvImportDto.PositionMinute("LF", 7))), "1-2-1-2-2-1"), "test.csv");
+
+        assertThat(savedPositionMinutesByPlayerId().get(PLAYER_ID)).isEqualTo(Map.of("LCM", 7));
+        assertThat(existing.getFormation()).isEqualTo("1-2-1-2-2-1");
+    }
+
+    @Test
+    void confirm_nonNineVNine_storesNoFormation() {
+        // A 7v7 match carrying a stale 1-3-2-3 (squad size edited away from 9) is cleared to NULL.
+        Match existing = stubAttachMode(55L, 7, "1-3-2-3");
+        stubPlayer(PLAYER_ID, "Test Player");
+
+        newService().confirm(attachRequest(55L, player(List.of(
+                new CsvImportDto.PositionMinute("CM", 5),
+                new CsvImportDto.PositionMinute("LF", 7)))), "test.csv");
+
+        assertThat(savedPositionMinutesByPlayerId().get(PLAYER_ID)).isEqualTo(Map.of("CM", 5, "LCM", 7));
+        assertThat(existing.getFormation()).isNull();
+    }
+
+    @Test
+    void confirm_attach_sameRequestTwice_storesTheSameRowsAndFormation() {
+        Match existing = stubAttachMode(55L, 9, null);
+        stubPlayer(PLAYER_ID, "Test Player");
+        CsvImportDto.ConfirmRequest req = attachRequest(55L, player(List.of(
+                new CsvImportDto.PositionMinute("LF", 7),
+                new CsvImportDto.PositionMinute("LB", 3))), "1-3-2-3");
+
+        CsvImportService service = newService();
+        service.confirm(req, "test.csv");
+        assertThat(existing.getFormation()).isEqualTo("1-3-2-3");
+        service.confirm(req, "test.csv");
+        assertThat(existing.getFormation()).isEqualTo("1-3-2-3");
+
+        List<Map<String, Integer>> saved = allSavedPositionMaps();
+        assertThat(saved).hasSize(2);
+        assertThat(saved.get(0)).isEqualTo(Map.of("LW", 7, "LB", 3));
+        assertThat(saved.get(1)).isEqualTo(saved.get(0));
     }
 
     // ── D-116-05: two labels collapsing to one code is a 400, never a silent sum ─────────────

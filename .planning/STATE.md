@@ -2,19 +2,20 @@
 gsd_state_version: "1.0"
 milestone: v5.9
 milestone_name: Position Roles, Formation Import & gsd-core 1.16
-current_phase: 117
-current_phase_name: Formation-Aware 9v9 Import
-status: executing
-stopped_at: Completed 117-05-PLAN.md
-last_updated: "2026-10-07T18:23:40.299Z"
+current_phase: 118
+current_phase_name: gsd-core 1.16.0 Upgrade & Notes Refresh
+status: planning
+stopped_at: "Phase 117 complete; Phase 118 not yet discussed (no 118-CONTEXT.md; UI hint: no)"
+last_updated: "2026-10-07T23:23:52.665Z"
 last_activity: 2026-10-07
-last_activity_desc: Completed 117-05 — D-117-14 formation-signature 400, IN-01 clear, WR-01/IN-01/IN-02 fixed; mvn -B verify green
-state_head: eff4b394aaa4defc96554db5380064557437bb15
+last_activity_desc: Phase 117 complete, transitioned to Phase 118
+state_head: e7694df45f2d78846fced00488506207f35540b9
 progress:
   total_phases: 4
-  completed_phases: 1
+  completed_phases: 2
   total_plans: 6
-  completed_plans: 5
+  completed_plans: 6
+  percent: 50
 ---
 
 # Project State: Futbold
@@ -30,10 +31,10 @@ See: .planning/PROJECT.md (updated 2026-10-05 at the v5.9 start)
 
 ## Current Position
 
-Phase: 117 (Formation-Aware 9v9 Import) — EXECUTING
-Plan: 117-01 through 117-05 complete (5 of 6); 117-06 (real-app proof of the D-117-14 400) next; phase checkbox stays [ ]
-Status: Ready to execute
-Last activity: 2026-10-07 — Completed 117-05 (D-117-14 check, IN-01 clear)
+Phase: 118 — gsd-core 1.16.0 Upgrade & Notes Refresh
+Plan: Not started
+Status: Ready to discuss (no 118-CONTEXT.md)
+Last activity: 2026-10-07 — Phase 117 complete, transitioned to Phase 118
 
 ## Milestone History — v5.1 (closed 2026-09-19)
 
@@ -300,16 +301,14 @@ promoted from PROJECT.md, and one Phase 80 residual. Same posture as v4.1 and v4
 ## Session Continuity
 
 Last session: 2026-10-07T18:23:40.264Z
-Stopped at: Completed 117-05-PLAN.md
+Stopped at: Phase 117 complete; Phase 118 not yet discussed (no 118-CONTEXT.md; UI hint: no)
 Resume file: None
 
 ## Operator Next Steps
 
-- Discuss Phase 117 with /gsd-discuss-phase 117 (no 117-CONTEXT.md yet). Its ROADMAP entry carries
-  `**UI hint**: yes`, so /gsd-ui-phase 117 sits between discuss and plan. It opens with an options
-  assessment plus an operator decision (IMPT-17) before any build.
-- Phases 118 (gsd-core 1.16.0) and 119 (residuals) are independent of 117 and of each other, and
-  each also needs /gsd-discuss-phase first.
+- Phase 117 closed 2026-10-07 (UAT 2/2, verification 16/16, VALIDATION/SECURITY/UI-REVIEW committed).
+- Phases 118 (gsd-core 1.16.0, UI hint: no) and 119 (residuals, UI hint: yes) are independent of each
+  other; each needs /gsd-discuss-phase first (no CONTEXT.md for either).
 - Phase 116 code-review WR-01 (squad_size editable after position history exists) is still `open`
   in 116-REVIEW-DISPOSITION.md: triage it (named residual, deferred todo, or the reviewer's small fix).
 - Drop `futbold_demo` when done with it (CLAUDE.md); the dev backend/frontend from 116 UAT are still

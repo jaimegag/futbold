@@ -59,7 +59,7 @@ next Flyway migration is **V16**, and Phase 116 takes it (the POS-10/POS-11 matc
 backfill), so V17 is next after that.
 
 - [x] **Phase 116: Position Roles & Format-Aware Translation** - LW/RW read as forwards, and match history and SubTime imports read LB/RB as LCB/RCB everywhere and CM as CDM in 9v9 only, via Flyway V16 (completed 2026-10-06)
-- [ ] **Phase 117: Formation-Aware 9v9 Import** - The operator picks a formation-aware import option from a written assessment, then a 9v9 import translates SubTime labels per the chosen formation (1-2-1-2-2-1 default, 1-3-2-3) with no CSV hand-editing
+- [x] **Phase 117: Formation-Aware 9v9 Import** - The operator picks a formation-aware import option from a written assessment, then a 9v9 import translates SubTime labels per the chosen formation (1-2-1-2-2-1 default, 1-3-2-3) with no CSV hand-editing (completed 2026-10-07)
 - [ ] **Phase 118: gsd-core 1.16.0 Upgrade & Notes Refresh** - gsd-core is on 1.16.0 with the standing probes re-run and recorded, defect 2 re-probed, and every CLAUDE.md section and memory note the changelog touches re-verified and updated, shrunk or retired
 - [ ] **Phase 119: Residuals Paydown** - The fresh GCP rebuild proven on a throwaway project, README's frontend command matching CI, a 44px roster avatar tap target at phone width, and no second token POST from a closed-and-reopened Get Link dialog
 
@@ -288,7 +288,7 @@ with an options assessment and an operator decision, and builds only the option 
      all pass. If the chosen option stores a formation on a match or tournament, it takes Flyway V17
      (V16 is Phase 116's).
 
-**Plans**: 6/6 plans executed
+**Plans**: 6/6 plans complete
 **UI hint**: yes
 
 Plans:
@@ -383,7 +383,7 @@ second token.
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 116 — Position Roles & Format-Aware Translation | 4/4 | Complete    | 2026-10-06 |
-| 117 — Formation-Aware 9v9 Import | 6/6 | In Progress|  |
+| 117 — Formation-Aware 9v9 Import | 6/6 | Complete    | 2026-10-07 |
 | 118 — gsd-core 1.16.0 Upgrade & Notes Refresh | 0/0 | Not started | - |
 | 119 — Residuals Paydown | 0/0 | Not started | - |
 

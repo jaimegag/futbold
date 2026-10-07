@@ -54,11 +54,16 @@ export function ImportDialog({ open, onOpenChange }: Props) {
     enabled: open && mode === 'attach',
   });
 
-  // Formation is only asked for 9v9 imports (D-117-09). Tracer scope: create mode.
-  const formatTournamentId = mode === 'create' && tournamentId !== '' ? tournamentId : undefined;
+  // Formation is only asked for 9v9 imports (D-117-09). Derived at render time, so an
+  // attach selection made before the lists resolve still lands on its stored value.
+  const selectedMatch = mode === 'attach' && matchId !== '' ? matches.find(m => m.id === matchId) : undefined;
+  const formatTournamentId = mode === 'create'
+    ? (tournamentId !== '' ? tournamentId : undefined)
+    : selectedMatch?.tournamentId;
   const formatSquadSize = tournaments.find(t => t.id === formatTournamentId)?.squadSize;
   const showFormation = formatSquadSize === 9;
-  const formation: Formation = formationChoice ?? DEFAULT_FORMATION;
+  const formation: Formation = formationChoice
+    ?? (mode === 'attach' ? selectedMatch?.formation ?? DEFAULT_FORMATION : DEFAULT_FORMATION);
 
   // Reset on open/close — `open` in deps per CLAUDE.md dialog reset rule
   useEffect(() => {
@@ -251,7 +256,10 @@ export function ImportDialog({ open, onOpenChange }: Props) {
             </div>
             <div>
               <Label>Match Mode</Label>
-              <Select value={mode} onValueChange={v => setMode(v as 'create' | 'attach')}>
+              <Select
+                value={mode}
+                onValueChange={v => { setMode(v as 'create' | 'attach'); setFormationChoice(null); }}
+              >
                 <SelectTrigger className="mt-1">
                   <SelectValue />
                 </SelectTrigger>
@@ -267,7 +275,7 @@ export function ImportDialog({ open, onOpenChange }: Props) {
                 <Label>Tournament</Label>
                 <Select
                   value={tournamentId !== '' ? String(tournamentId) : ''}
-                  onValueChange={v => setTournamentId(Number(v))}
+                  onValueChange={v => { setTournamentId(Number(v)); setFormationChoice(null); }}
                 >
                   <SelectTrigger className="mt-1">
                     <SelectValue placeholder="Select tournament..." />
@@ -288,7 +296,7 @@ export function ImportDialog({ open, onOpenChange }: Props) {
                 <Label>Match</Label>
                 <Select
                   value={matchId !== '' ? String(matchId) : ''}
-                  onValueChange={v => setMatchId(Number(v))}
+                  onValueChange={v => { setMatchId(Number(v)); setFormationChoice(null); }}
                 >
                   <SelectTrigger className="mt-1">
                     <SelectValue placeholder="Select match..." />

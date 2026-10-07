@@ -127,6 +127,15 @@ async function pick(trigger: HTMLElement, optionName: string | RegExp) {
   fireEvent.click(option);
 }
 
+async function upload() {
+  const input = document.querySelector('input[type="file"]') as HTMLInputElement;
+  fireEvent.change(input, {
+    target: { files: [new File(['csv'], 'game.csv', { type: 'text/csv' })] },
+  });
+  fireEvent.click(screen.getByRole('button', { name: 'Upload & Preview' }));
+  return screen.findByRole('button', { name: 'Confirm Import' });
+}
+
 async function uploadAndConfirm(): Promise<ConfirmRequest> {
   const input = document.querySelector('input[type="file"]') as HTMLInputElement;
   fireEvent.change(input, {
@@ -136,6 +145,15 @@ async function uploadAndConfirm(): Promise<ConfirmRequest> {
   fireEvent.click(await screen.findByRole('button', { name: 'Confirm Import' }));
   await waitFor(() => expect(mockConfirm).toHaveBeenCalledTimes(1));
   return mockConfirm.mock.calls[0][0] as ConfirmRequest;
+}
+
+async function switchToAttach() {
+  await pick(comboboxes()[0], 'Attach to existing match');
+}
+
+async function pickMatch(label: RegExp) {
+  await waitFor(() => expect(mockMatches).toHaveBeenCalled());
+  await pick(comboboxes()[1], label);
 }
 
 // Wait for the tournaments query to resolve (the Tournament options only exist after it does).
@@ -176,5 +194,116 @@ describe('ImportDialog Formation picker (IMPT-18)', () => {
     expect(mockParse).toHaveBeenCalledTimes(1);
     expect(mockParse.mock.calls[0]).toHaveLength(3);
     expect(JSON.stringify(mockParse.mock.calls[0].slice(1))).not.toContain('1-3-2-3');
+  });
+
+  it.each([
+    ['Seven League (7v7)', 'Seven League'],
+    ['Eleven Cup (11v11)', 'Eleven Cup'],
+    ['Legacy League (null squad size)', 'Legacy League'],
+  ])('create mode, %s: no Formation field and confirm carries no formation', async (_label, name) => {
+    renderDialog();
+    await pickTournament(name);
+
+    expect(screen.queryByLabelText('Formation')).toBeNull();
+
+    const req = await uploadAndConfirm();
+    expect(req.formation).toBeUndefined();
+    expect('formation' in JSON.parse(JSON.stringify(req))).toBe(false);
+  });
+
+  it('no tournament selected yet (create) and no match selected yet (attach): no Formation field', async () => {
+    renderDialog();
+    await waitFor(() => expect(mockTournaments).toHaveBeenCalled());
+    expect(screen.queryByLabelText('Formation')).toBeNull();
+
+    await switchToAttach();
+    await waitFor(() => expect(mockMatches).toHaveBeenCalled());
+    expect(screen.queryByLabelText('Formation')).toBeNull();
+  });
+
+  it('create: pick 1-3-2-3 on Nine League, then switch to Seven League: field disappears and confirm sends no formation', async () => {
+    renderDialog();
+    await pickTournament('Nine League');
+    await pick(await screen.findByLabelText('Formation'), '1-3-2-3');
+    await waitFor(() => expect(screen.getByLabelText('Formation').textContent).toBe('1-3-2-3'));
+
+    await pick(comboboxes()[1], 'Seven League');
+    await waitFor(() => expect(screen.queryByLabelText('Formation')).toBeNull());
+
+    const req = await uploadAndConfirm();
+    expect(req.formation).toBeUndefined();
+    expect(req.tournamentId).toBe(2);
+  });
+
+  it('create: pick 1-3-2-3 on Nine League, then switch to Second Nine (9v9): the pick is discarded', async () => {
+    renderDialog();
+    await pickTournament('Nine League');
+    await pick(await screen.findByLabelText('Formation'), '1-3-2-3');
+    await waitFor(() => expect(screen.getByLabelText('Formation').textContent).toBe('1-3-2-3'));
+
+    await pick(comboboxes()[1], 'Second Nine');
+    await waitFor(() =>
+      expect(screen.getByLabelText('Formation').textContent).toContain('1-2-1-2-2-1 (default)'),
+    );
+  });
+
+  it('attach: Stored Flat FC (9v9, stores 1-3-2-3) opens on 1-3-2-3 and confirming untouched sends it', async () => {
+    renderDialog();
+    await switchToAttach();
+    await pickMatch(/Stored Flat FC/);
+
+    await waitFor(() => expect(screen.getByLabelText('Formation').textContent).toBe('1-3-2-3'));
+
+    const req = await uploadAndConfirm();
+    expect(req.formation).toBe('1-3-2-3');
+    expect(req.matchId).toBe(10);
+  });
+
+  it('attach: No Formation FC (9v9, stores null) opens on the default', async () => {
+    renderDialog();
+    await switchToAttach();
+    await pickMatch(/No Formation FC/);
+
+    await waitFor(() =>
+      expect(screen.getByLabelText('Formation').textContent).toContain('1-2-1-2-2-1 (default)'),
+    );
+  });
+
+  it('attach: Seven Side FC (7v7): no field and confirm carries no formation', async () => {
+    renderDialog();
+    await switchToAttach();
+    await pickMatch(/Seven Side FC/);
+
+    expect(screen.queryByLabelText('Formation')).toBeNull();
+
+    const req = await uploadAndConfirm();
+    expect(req.formation).toBeUndefined();
+    expect(req.matchId).toBe(12);
+  });
+
+  it('attach, tournaments list never resolves: no field and confirm carries no formation (UI-SPEC E2 error)', async () => {
+    mockTournaments.mockReturnValue(new Promise(() => {}));
+    renderDialog();
+    await switchToAttach();
+    await pickMatch(/Stored Flat FC/);
+
+    expect(screen.queryByLabelText('Formation')).toBeNull();
+
+    const req = await uploadAndConfirm();
+    expect(req.formation).toBeUndefined();
+    expect(req.matchId).toBe(10);
+  });
+
+  it('Back from preview keeps the pick', async () => {
+    renderDialog();
+    await pickTournament('Nine League');
+    await pick(await screen.findByLabelText('Formation'), '1-3-2-3');
+    await waitFor(() => expect(screen.getByLabelText('Formation').textContent).toBe('1-3-2-3'));
+
+    await upload();
+    fireEvent.click(screen.getByRole('button', { name: 'Back' }));
+
+    const formation = await screen.findByLabelText('Formation');
+    expect(formation.textContent).toBe('1-3-2-3');
   });
 });

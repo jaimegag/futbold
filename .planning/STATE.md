@@ -5,17 +5,16 @@ milestone_name: Position Roles, Formation Import & gsd-core 1.16
 current_phase: 117
 current_phase_name: Formation-Aware 9v9 Import
 status: executing
-stopped_at: Phase 117 gap-closure plans 117-05/117-06 planned (D-117-14, review WR-01); ready for /gsd-execute-phase 117 --gaps-only
-last_updated: "2026-10-07T16:20:47.735Z"
+stopped_at: Completed 117-05-PLAN.md
+last_updated: "2026-10-07T18:23:40.299Z"
 last_activity: 2026-10-07
-last_activity_desc: Completed 117-04 — real-browser and futbold_demo verification, final gates green, no source change
-state_head: eeaa3c1eb4d68f2c93743b852b279c7c8f671dba
+last_activity_desc: Completed 117-05 — D-117-14 formation-signature 400, IN-01 clear, WR-01/IN-01/IN-02 fixed; mvn -B verify green
+state_head: eff4b394aaa4defc96554db5380064557437bb15
 progress:
   total_phases: 4
   completed_phases: 1
   total_plans: 6
-  completed_plans: 4
-  percent: 25
+  completed_plans: 5
 ---
 
 # Project State: Futbold
@@ -31,10 +30,10 @@ See: .planning/PROJECT.md (updated 2026-10-05 at the v5.9 start)
 
 ## Current Position
 
-Phase: 117 (Formation-Aware 9v9 Import) — READY TO EXECUTE
-Plan: 117-01 through 117-04 complete; gap-closure plans 117-05 and 117-06 planned (4 of 6); phase checkbox stays [ ]
+Phase: 117 (Formation-Aware 9v9 Import) — EXECUTING
+Plan: 117-01 through 117-05 complete (5 of 6); 117-06 (real-app proof of the D-117-14 400) next; phase checkbox stays [ ]
 Status: Ready to execute
-Last activity: 2026-10-07 — Planned gap closure for WR-01 (D-117-14: CSV-signature 400 on a formation mismatch)
+Last activity: 2026-10-07 — Completed 117-05 (D-117-14 check, IN-01 clear)
 
 ## Milestone History — v5.1 (closed 2026-09-19)
 
@@ -300,8 +299,8 @@ promoted from PROJECT.md, and one Phase 80 residual. Same posture as v4.1 and v4
 
 ## Session Continuity
 
-Last session: 2026-10-07T15:25:28.646Z
-Stopped at: Completed 117-04-PLAN.md
+Last session: 2026-10-07T18:23:40.264Z
+Stopped at: Completed 117-05-PLAN.md
 Resume file: None
 
 ## Operator Next Steps
@@ -438,6 +437,7 @@ Resume file: None
 | Phase 117 P03 | 12 min | 2 tasks | 4 files |
 | Phase 117 P02 | 20 min | 3 tasks | 6 files |
 | Phase 117 P04 | 25min | 3 tasks | 0 files |
+| Phase 117 P05 | 14 min | 4 tasks | 7 files |
 
 ## Decisions
 
@@ -585,6 +585,8 @@ Resume file: None
 - [Phase 117]: 117-03: one showFormation predicate renders the import Formation picker and gates the confirm payload; value derived at render (pick, else attach-mode stored, else default)
 - [Phase 117]: 117-02: formation constants live in PositionLabelTranslator; non-9v9 confirm stores NULL formation; LM+RM carve-out fires at most once per code under 9v9 1-3-2-3
 - [Phase 117]: 117-04: no scroll fix needed; picker fits at 360/390 in both modes (footer bottom 535/640)
+- [Phase 117]: D-117-14 check only refuses a 9v9 confirm whose CSV columns contradict the chosen formation; it never infers or switches the formation
+- [Phase 117]: IN-01: squad size leaving 9 clears the tournament's match formations (9 to not-9 only); IN-02 fixed by the D-117-14 check with no message change
 
 ## Deferred Items — Acknowledged at Milestone Close
 

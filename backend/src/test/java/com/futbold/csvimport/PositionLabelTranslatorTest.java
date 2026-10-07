@@ -31,7 +31,7 @@ class PositionLabelTranslatorTest {
             "CM, 11, CM"
     })
     void translate_followsTheD11602Table(String label, int squadSize, String expected) {
-        assertThat(PositionLabelTranslator.translate(label, squadSize)).isEqualTo(expected);
+        assertThat(PositionLabelTranslator.translate(label, squadSize, null)).isEqualTo(expected);
     }
 
     @ParameterizedTest(name = "{0} passes through at {1}v{1}")
@@ -47,7 +47,7 @@ class PositionLabelTranslatorTest {
             "XYZ, 7", "XYZ, 9", "XYZ, 11"
     })
     void translate_passesEveryOtherLabelThroughVerbatim(String label, int squadSize) {
-        assertThat(PositionLabelTranslator.translate(label, squadSize)).isEqualTo(label);
+        assertThat(PositionLabelTranslator.translate(label, squadSize, null)).isEqualTo(label);
     }
 
     @Test

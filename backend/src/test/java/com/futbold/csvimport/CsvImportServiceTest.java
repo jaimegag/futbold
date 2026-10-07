@@ -315,7 +315,7 @@ class CsvImportServiceTest {
         CsvImportDto.ConfirmRequest req = new CsvImportDto.ConfirmRequest(
                 "create", null, 90L, parsed.csvMatchDate(), "Testopolis Rovers", false,
                 parsed.csvGoalsFor(), parsed.csvGoalsAgainst(), false, players, List.of(), List.of(),
-                "test-game-9v9.csv");
+                "test-game-9v9.csv", null);
 
         newService().confirm(req, "test-game-9v9.csv");
 
@@ -362,15 +362,25 @@ class CsvImportServiceTest {
     }
 
     private CsvImportDto.ConfirmRequest createRequest(long tournamentId, CsvImportDto.MappedPlayerDto player) {
+        return createRequest(tournamentId, player, null);
+    }
+
+    private CsvImportDto.ConfirmRequest createRequest(
+            long tournamentId, CsvImportDto.MappedPlayerDto player, String formation) {
         return new CsvImportDto.ConfirmRequest(
                 "create", null, tournamentId, java.time.LocalDate.of(2026, 9, 16), "Testopolis Rovers",
-                false, 3, 2, false, List.of(player), List.of(), List.of(), "test.csv");
+                false, 3, 2, false, List.of(player), List.of(), List.of(), "test.csv", formation);
     }
 
     private CsvImportDto.ConfirmRequest attachRequest(long matchId, CsvImportDto.MappedPlayerDto player) {
+        return attachRequest(matchId, player, null);
+    }
+
+    private CsvImportDto.ConfirmRequest attachRequest(
+            long matchId, CsvImportDto.MappedPlayerDto player, String formation) {
         return new CsvImportDto.ConfirmRequest(
                 "attach", matchId, null, null, null,
-                false, 3, 2, false, List.of(player), List.of(), List.of(), "test.csv");
+                false, 3, 2, false, List.of(player), List.of(), List.of(), "test.csv", formation);
     }
 
     private CsvImportDto.MappedPlayerDto player(List<CsvImportDto.PositionMinute> positionMinutes) {
@@ -444,6 +454,33 @@ class CsvImportServiceTest {
                 ? Map.of("LCB", 2, "RCB", 3, "CDM", 5)
                 : Map.of("LCB", 2, "RCB", 3, "CM", 5);
         assertThat(savedPositionMinutesByPlayerId().get(PLAYER_ID)).isEqualTo(expected);
+    }
+
+    // ── Formation-aware translation (D-117-03, D-117-04) ────────────────────────────────────
+
+    @Test
+    void confirm_createMode_1323_savesTheFormationRolesAndStoresIt() {
+        // D-117-04: 9v9 under 1-3-2-3 saves LB/RB as themselves, LM as CM, LF/RF as LW/RW, CF as ST.
+        // D-117-03: the match is created carrying the formation.
+        stubCreateMode(90L, 9);
+        stubPlayer(PLAYER_ID, "Test Player");
+        CsvImportDto.MappedPlayerDto p = player(List.of(
+                new CsvImportDto.PositionMinute("GK", 1),
+                new CsvImportDto.PositionMinute("LB", 2),
+                new CsvImportDto.PositionMinute("CB", 3),
+                new CsvImportDto.PositionMinute("RB", 4),
+                new CsvImportDto.PositionMinute("LM", 5),
+                new CsvImportDto.PositionMinute("LF", 7),
+                new CsvImportDto.PositionMinute("CF", 8),
+                new CsvImportDto.PositionMinute("RF", 9)));
+
+        newService().confirm(createRequest(90L, p, "1-3-2-3"), "test.csv");
+
+        assertThat(savedPositionMinutesByPlayerId().get(PLAYER_ID)).isEqualTo(Map.of(
+                "GK", 1, "LB", 2, "CB", 3, "RB", 4, "CM", 5, "LW", 7, "ST", 8, "RW", 9));
+        ArgumentCaptor<Match> matchCaptor = ArgumentCaptor.forClass(Match.class);
+        verify(matchRepository).save(matchCaptor.capture());
+        assertThat(matchCaptor.getValue().getFormation()).isEqualTo("1-3-2-3");
     }
 
     // ── D-116-05: two labels collapsing to one code is a 400, never a silent sum ─────────────

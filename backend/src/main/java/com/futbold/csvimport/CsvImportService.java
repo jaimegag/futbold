@@ -181,17 +181,18 @@ public class CsvImportService {
      * minute label, carrying the format-translated code. Zero-minute entries are never written.
      */
     private List<CsvImportDto.PositionMinute> translatePositionMinutes(
-            List<CsvImportDto.PositionMinute> positionMinutes, int squadSize, String playerName) {
+            List<CsvImportDto.PositionMinute> positionMinutes, int squadSize, String formation,
+            String playerName) {
         List<CsvImportDto.PositionMinute> result = new ArrayList<>();
         // D-116-05: first source label seen for each translated code, in submission order.
         Map<String, String> sourceLabelByCode = new LinkedHashMap<>();
         for (CsvImportDto.PositionMinute pm : positionMinutes) {
             if (pm.minutes() == 0) continue;
-            String code = PositionLabelTranslator.translate(pm.position(), squadSize);
+            String code = PositionLabelTranslator.translate(pm.position(), squadSize, formation);
             String earlierLabel = sourceLabelByCode.putIfAbsent(code, pm.position());
             if (earlierLabel != null) {
                 // Fail loud: never sum, drop or keep one of two real minute counts. Confirm is
-                // @Transactional, so a create-mode match or attach-mode wipe already written rolls back.
+                // transactional (the annotation below), so a create-mode match or attach-mode wipe already written rolls back.
                 throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
                     "Position labels " + earlierLabel + " and " + pm.position() + " both map to " + code
                         + " for " + playerName + " in this " + squadSize + "v" + squadSize
@@ -200,6 +201,15 @@ public class CsvImportService {
             result.add(new CsvImportDto.PositionMinute(code, pm.minutes()));
         }
         return result;
+    }
+
+    /**
+     * D-117-13 (Task 1 slice): the requested formation for a 9v9 match, else the 9v9 default, else
+     * null for any other format.
+     */
+    private String resolveFormation(String requested, int squadSize, String stored) {
+        if (squadSize != 9) return null;
+        return requested != null ? requested : PositionLabelTranslator.DEFAULT_9V9_FORMATION;
     }
 
     @Transactional
@@ -213,11 +223,25 @@ public class CsvImportService {
             }
         }
 
-        // 2. Resolve target match
-        Match match;
+        // 2. Resolve the tournament (create) or the existing match (attach), then the format and the
+        // formation, all before the first write (D-117-12: every formation 400 leaves nothing written).
+        Tournament tournament;
+        Match existing = null;
         if ("create".equals(req.mode())) {
-            Tournament tournament = tournamentRepository.findById(req.tournamentId())
+            tournament = tournamentRepository.findById(req.tournamentId())
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Tournament not found"));
+        } else {
+            existing = matchRepository.findById(req.matchId())
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Match not found"));
+            tournament = existing.getTournament();
+        }
+        // D-116-01/D-116-06: the format comes from the match's tournament, for create and attach alike.
+        int squadSize = PositionLabelTranslator.effectiveSquadSize(tournament.getSquadSize());
+        String formation = resolveFormation(req.formation(), squadSize,
+            existing != null ? existing.getFormation() : null);
+
+        Match match;
+        if (existing == null) {
             match = Match.builder()
                 .tournament(tournament)
                 .matchDate(req.matchDate())
@@ -225,16 +249,17 @@ public class CsvImportService {
                 .status(MatchStatus.COMPLETED)
                 .goalsFor(req.goalsFor())
                 .goalsAgainst(req.goalsAgainst())
+                .formation(formation)
                 .build();
             match = matchRepository.save(match);
         } else {
-            match = matchRepository.findById(req.matchId())
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Match not found"));
+            match = existing;
             if (req.updateScore()) {
                 match.setGoalsFor(req.goalsFor());
                 match.setGoalsAgainst(req.goalsAgainst());
             }
             match.setStatus(MatchStatus.COMPLETED);
+            match.setFormation(formation);
             match = matchRepository.save(match);
 
             // Stats: wipe only CSV_IMPORT rows (preserve MANUAL user-entered stats)
@@ -247,8 +272,6 @@ public class CsvImportService {
         final Match finalMatch = match;
         int statsWritten = 0;
         int eventsWritten = 0;
-        // D-116-01/D-116-06: the format comes from the match's tournament, for create and attach alike.
-        int squadSize = PositionLabelTranslator.effectiveSquadSize(finalMatch.getTournament().getSquadSize());
 
         // 3. Write player stats + position minutes
         for (CsvImportDto.MappedPlayerDto p : req.players()) {
@@ -257,7 +280,7 @@ public class CsvImportService {
                     "Player not found: " + p.playerId()));
 
             List<CsvImportDto.PositionMinute> translated =
-                translatePositionMinutes(p.positionMinutes(), squadSize, player.getName());
+                translatePositionMinutes(p.positionMinutes(), squadSize, formation, player.getName());
 
             PlayerMatchStat stat = statRepository.findByMatchIdAndPlayerId(matchId, p.playerId())
                 .orElseGet(() -> PlayerMatchStat.builder()

@@ -71,7 +71,9 @@ public class CsvImportDto {
             List<MappedPlayerDto> players, // resolved player stats
             List<ParsedGoalDto> goals,     // resolved goal events (CSV names already resolved to IDs)
             List<ParsedSubDto> subs,       // resolved sub events
-            String filename            // original CSV filename for the import log
+            String filename,           // original CSV filename for the import log
+            String formation           // 9v9 only, "1-2-1-2-2-1" or "1-3-2-3"; null keeps the stored formation,
+                                       // else 1-2-1-2-2-1 (D-117-13); non-null on a non-9v9 match is a 400 (D-117-12)
     ) {}
 
     public record MappedPlayerDto(

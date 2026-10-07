@@ -115,6 +115,18 @@ Requirements: IMPT-17 (assessment + operator pick, satisfied by D-117-01 below),
   the tournaments query fails or is still loading, the dialog cannot resolve squad size, so the
   picker is absent and nothing is sent. The original rule would then silently overwrite a stored
   `1-3-2-3` on re-import. Operator chose the backend rule over a frontend block.)*
+- **D-117-14:** **A 9v9 confirm rejects with 400 when the CSV's own columns contradict the chosen
+  formation.** Columns with non-zero minutes that only the other formation's export carries are
+  the signature: `CB`/`CF` under `1-2-1-2-2-1`, `CM`/`ST` under `1-3-2-3`. The 400 names the column
+  and points at the Formation picker, not at editing the CSV. The check runs before the first write
+  (like D-117-12), so nothing is stored. *(Added 2026-10-07 after code review WR-01. A first import in
+  create mode starts on the default, so a forgotten switch on a 1-3-2-3 export stored the wrong
+  roles silently, the same accident D-117-01 rejected Option A for. The operator chose the phase's
+  one gap-closure round (`/gsd-plan-phase 117 --gaps`) over a named residual. ROADMAP criterion 3
+  and `confirm_1323FixtureRoundTrip_storesDifferentRolesPerFormation` are amended with it: the
+  mismatched half of that round trip becomes a 400. Review IN-02, whose collision message steers
+  the operator to edit the CSV, becomes unreachable for its main cause. IN-01, a stale formation
+  after a squad-size edit, stays a named residual: nothing displays the formation yet.)*
 
 ### Claude's Discretion
 

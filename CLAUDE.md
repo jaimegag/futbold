@@ -70,7 +70,7 @@ down rather than executing it as scoped.
 - **Why this is a manual rule:** CI's `test-frontend` job gates **both** deploys — the primary `Cloud Run CI/CD` workflow and the secondary manual `Railway CI/CD` workflow — on this exact suite (type-check → lint → unit tests). Both workflows carry an identical `test-backend` / `test-frontend` / `test-scripts` job set, and both gate `deploy` on all three. GSD's automatic post-merge test gate does **not** run on this monorepo — the repo root has no `package.json`/`Makefile` to sniff, and the gate's `timeout`-wrapped command also fails on this macOS box (no `timeout` binary). So a green local milestone can still push a red test to CI (this happened once: a stale Phase 44 queryKey seed broke `PlayerTradingCard.test.tsx` and was only caught in CI). The executor/verifier must run the frontend suite explicitly.
 - **Backend tests:** `cd backend && mvn -B test` runs `*Test.java` only — the fast, unit-only
   subset, no Docker needed. CI's `test-backend` job in both workflows runs the superset
-  `mvn --batch-mode verify` (see below), which additionally executes the seven `*IT.java`
+  `mvn --batch-mode verify` (see below), which additionally executes the eight `*IT.java`
   Testcontainers integration tests. Run `mvn -B test` locally when backend code changes; on its own
   it proves nothing about IT-backed behavior.
 - **`*IT.java` integration tests DO run in CI and gate both deploys.** `backend/pom.xml` binds
@@ -80,9 +80,9 @@ down rather than executing it as scoped.
   - **Use `mvn -B verify`** (Docker required) to prove IT-backed behavior. `mvn -B test` stays the
     fast unit-only path (`*Test.java`, no Docker). `mvn -B test -Dtest=ClassName` is still useful for
     iterating on one class.
-  - **The seven ITs, all green, zero quarantined:** `MatchControllerIT`, `PlayerControllerIT`,
+  - **The eight ITs, all green, zero quarantined:** `MatchControllerIT`, `PlayerControllerIT`,
     `PlayerViewControllerIT`, `PlayerViewDeactivatedResolutionIT`, `AggregateStatsControllerIT`,
-    `TournamentControllerIT`, `V13BackfillMigrationIT`.
+    `TournamentControllerIT`, `V13BackfillMigrationIT`, `V16PositionRewriteMigrationIT`.
   - **Quarantine policy (D-03), in force for any future regression:** an `@Disabled` IT needs a
     specific written reason, a filed todo naming the class, and CI-log visibility. Enforced by
     `ledger_offenders()` in `scripts/__tests__/failsafe-binding.test.sh`, which matches `@Disabled`
@@ -720,7 +720,7 @@ Every CRUD feature follows this pattern — do not deviate:
 
 ## Database
 
-- 12 application tables across V1–V9 migrations: players, player_positions, tournaments, matches, match_squads, player_match_stats, player_match_position_minutes, match_events, player_access_tokens (V1), team_standings (V3), import_log, external_matches (V9). Do not add new tables without a new Flyway migration. V10–V15 only alter existing tables (columns, constraints, an index, V13's `squad_size` backfill and V14's position-code rename) and add none, so V16 is the next migration.
+- 12 application tables across V1–V9 migrations: players, player_positions, tournaments, matches, match_squads, player_match_stats, player_match_position_minutes, match_events, player_access_tokens (V1), team_standings (V3), import_log, external_matches (V9). Do not add new tables without a new Flyway migration. V10–V16 only alter or rewrite existing tables (columns, constraints, an index, V13's `squad_size` backfill, V14's position-code rename and V16's format-aware rewrite of player_match_position_minutes position codes) and add none, so V17 is the next migration.
 - Local dev credentials match `docker-compose.yml` (see `application-local.yml`).
 - **`futbold_demo` is throwaway — drop it when you're done with it.** `scripts/seed-demo.sh` creates and seeds a local `futbold_demo` database (fabricated "Riverbend FC" dataset) for README screenshot capture, and recreates it on demand — so there is no reason to keep it around between capture sessions. Left in place it is a live database one `SPRING_DATASOURCE_URL` override away from being mistaken for real data. Dropped 2026-07-29 after exactly that confusion; recreate with `bash scripts/seed-demo.sh` whenever screenshots need refreshing.
 

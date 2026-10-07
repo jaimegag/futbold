@@ -5,11 +5,11 @@ milestone_name: Position Roles, Formation Import & gsd-core 1.16
 current_phase: 117
 current_phase_name: Formation-Aware 9v9 Import
 status: executing
-stopped_at: Phase 117 planned (4 plans, 3 waves); ready to execute Phase 117
-last_updated: "2026-10-07T14:29:51.166Z"
+stopped_at: Completed 117-01-PLAN.md
+last_updated: "2026-10-07T14:54:33.864Z"
 last_activity: 2026-10-07
-last_activity_desc: Phase 117 planned — 4 plans in 3 waves, checker passed (1 warning overruled)
-state_head: 1441e7bd3411a1a86b29e96c2537014e275403c3
+last_activity_desc: Completed 117-01 — V17 matches.formation, API field, V17MatchFormationMigrationIT
+state_head: 389a6d648ef67d0da28367568861b2df192c9e22
 progress:
   total_phases: 4
   completed_phases: 1
@@ -25,16 +25,16 @@ progress:
 See: .planning/PROJECT.md (updated 2026-10-05 at the v5.9 start)
 
 **Core value:** A manager can run their entire team — roster to results — in one place, with stats flowing in automatically from SubTime CSV exports and available to players without extra work.
-**Current focus:** Phase 116 — Position Roles & Format-Aware Translation
+**Current focus:** Phase 117 — Formation-Aware 9v9 Import
 
 ---
 
 ## Current Position
 
-Phase: 117 (Formation-Aware 9v9 Import) — READY TO EXECUTE
-Plan: Not started
-Status: Ready to execute
-Last activity: 2026-10-07 — Phase 117 planned (4 plans, 3 waves)
+Phase: 117 (Formation-Aware 9v9 Import) — EXECUTING
+Plan: 117-01 complete (1 of 4); 117-02 and 117-03 remain
+Status: Executing
+Last activity: 2026-10-07 — Completed 117-01 (V17 matches.formation)
 
 ## Milestone History — v5.1 (closed 2026-09-19)
 
@@ -300,9 +300,9 @@ promoted from PROJECT.md, and one Phase 80 residual. Same posture as v4.1 and v4
 
 ## Session Continuity
 
-Last session: 2026-10-07T13:51:54.004Z
-Stopped at: Phase 117 UI-SPEC approved; ready to plan Phase 117
-Resume file: .planning/phases/117-formation-aware-9v9-import/117-UI-SPEC.md
+Last session: 2026-10-07T14:54:33.830Z
+Stopped at: Completed 117-01-PLAN.md
+Resume file: None
 
 ## Operator Next Steps
 
@@ -434,6 +434,7 @@ Resume file: .planning/phases/117-formation-aware-9v9-import/117-UI-SPEC.md
 | Phase 116 P02 | 4 min | 3 tasks | 5 files |
 | Phase 116 P03 | 8 min | 2 tasks | 7 files |
 | Phase 116 P01 | ~45min | 3 tasks | 4 files |
+| Phase 117 P01 | 4 min | 2 tasks | 7 files |
 
 ## Decisions
 
@@ -577,6 +578,7 @@ Resume file: .planning/phases/117-formation-aware-9v9-import/117-UI-SPEC.md
 - [Phase 116]: D-116-05: two non-zero labels translating to one code is a 400 (zero-minute entries never collide); confirm stays @Transactional
 - [Phase 116]: D-116-09/10/11: LW/RW join the forward group, pitch y 18, canonical order ends LW, ST, RW
 - [Phase 116]: D-116-04 gate passed (collisions=0, null_squad_size=0, 2026-10-06): V16 plain UPDATEs, LB/RB to LCB/RCB for squad_size 7/9 (NULL as 7), CM to CDM for 9v9; Preferred Positions untouched
+- [Phase 117]: 117-01: matches.formation stored as the formation string in VARCHAR(16) with CHECK matches_formation_check; held as plain String on Match; V17 backfills 9v9 matches only; no prod pre-check gate
 
 ## Deferred Items — Acknowledged at Milestone Close
 

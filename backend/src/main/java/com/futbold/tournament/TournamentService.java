@@ -64,6 +64,7 @@ public class TournamentService {
     @Transactional
     public TournamentDto.TournamentResponse update(Long id, TournamentDto.UpdateTournamentRequest req) {
         Tournament tournament = findOrThrow(id);
+        Integer previousSquadSize = tournament.getSquadSize();
         TournamentFormat format = parseFormat(req.format());
         tournament.setName(req.name());
         tournament.setFormat(format);
@@ -72,7 +73,14 @@ public class TournamentService {
         tournament.setEndDate(req.endDate());
         tournament.setGameDuration(req.gameDuration());
         tournament.setSquadSize(validateSquadSize(req.squadSize()));
-        return toResponse(tournamentRepository.save(tournament));
+        Tournament saved = tournamentRepository.save(tournament);
+        // D-117-14 / review IN-01: a non-9v9 match holds a NULL formation (D-117-02), so leaving 9v9
+        // clears this tournament's stored formations. A 7 -> 9 change leaves NULL, which D-117-13's
+        // fallback reads as 1-2-1-2-2-1 at the next import.
+        if (Integer.valueOf(9).equals(previousSquadSize) && !Integer.valueOf(9).equals(saved.getSquadSize())) {
+            matchRepository.clearFormationByTournamentId(id);
+        }
+        return toResponse(saved);
     }
 
     @Transactional

@@ -1,3 +1,5 @@
+import type { Formation } from './match';
+
 export interface PositionMinute {
   position: string;
   minutes: number;
@@ -82,6 +84,7 @@ export interface ConfirmRequest {
   tournamentId?: number;
   matchDate?: string;
   opponent?: string;
+  formation?: Formation;   // sent only for a 9v9 import; omitted otherwise (D-117-12, D-117-13)
   updateScore: boolean;
   goalsFor?: number;
   goalsAgainst?: number;

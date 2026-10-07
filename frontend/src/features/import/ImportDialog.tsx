@@ -12,6 +12,7 @@ import { queryKeys } from '@/lib/queryKeys';
 import type { ParseResponse, PlayerMapping, ConfirmRequest, MappedPlayerDto, ParsedGoalDto, ParsedSubDto, ConfirmResponse } from '@/types/import';
 import { useParseCsv, useConfirmImport } from './useImportMutations';
 import { ImportPreviewTable } from './ImportPreviewTable';
+import { FORMATIONS, FORMATION_LABELS, DEFAULT_FORMATION, type Formation } from '@/types/match';
 
 type Step = 'upload' | 'preview' | 'warning' | 'success';
 
@@ -34,6 +35,8 @@ export function ImportDialog({ open, onOpenChange }: Props) {
   const [editableOpponent, setEditableOpponent] = useState('');
   const [editableDate, setEditableDate] = useState('');
   const [confirmResult, setConfirmResult] = useState<ConfirmResponse | null>(null);
+  // The manager's explicit Formation pick; null = no pick since the last selection change (D-117-11).
+  const [formationChoice, setFormationChoice] = useState<Formation | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const parseMutation = useParseCsv();
@@ -51,6 +54,12 @@ export function ImportDialog({ open, onOpenChange }: Props) {
     enabled: open && mode === 'attach',
   });
 
+  // Formation is only asked for 9v9 imports (D-117-09). Tracer scope: create mode.
+  const formatTournamentId = mode === 'create' && tournamentId !== '' ? tournamentId : undefined;
+  const formatSquadSize = tournaments.find(t => t.id === formatTournamentId)?.squadSize;
+  const showFormation = formatSquadSize === 9;
+  const formation: Formation = formationChoice ?? DEFAULT_FORMATION;
+
   // Reset on open/close — `open` in deps per CLAUDE.md dialog reset rule
   useEffect(() => {
     if (!open) {
@@ -65,6 +74,7 @@ export function ImportDialog({ open, onOpenChange }: Props) {
       setEditableOpponent('');
       setEditableDate('');
       setConfirmResult(null);
+      setFormationChoice(null);
       parseMutation.reset();
       confirmMutation.reset();
       if (fileInputRef.current) fileInputRef.current.value = '';
@@ -206,6 +216,7 @@ export function ImportDialog({ open, onOpenChange }: Props) {
       tournamentId: mode === 'create' && tournamentId !== '' ? Number(tournamentId) : undefined,
       matchDate: mode === 'create' ? editableDate : undefined,
       opponent: mode === 'create' ? editableOpponent : undefined,
+      formation: showFormation ? formation : undefined,
       updateScore,
       goalsFor: parseResult.csvGoalsFor,
       goalsAgainst: parseResult.csvGoalsAgainst,
@@ -290,6 +301,25 @@ export function ImportDialog({ open, onOpenChange }: Props) {
                     ))}
                   </SelectContent>
                 </Select>
+              </div>
+            )}
+
+            {showFormation && (
+              <div>
+                <Label htmlFor="import-formation">Formation</Label>
+                <Select value={formation} onValueChange={v => setFormationChoice(v as Formation)}>
+                  <SelectTrigger id="import-formation" className="mt-1">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {FORMATIONS.map(f => (
+                      <SelectItem key={f} value={f}>
+                        {FORMATION_LABELS[f]}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+                <p className="mt-1 text-xs text-muted-foreground">Pick the formation the team played. Position minutes are stored under its roles.</p>
               </div>
             )}
 

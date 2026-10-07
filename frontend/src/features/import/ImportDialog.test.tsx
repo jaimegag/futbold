@@ -1,0 +1,180 @@
+import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { MemoryRouter } from 'react-router-dom';
+import { vi } from 'vitest';
+import { ImportDialog } from './ImportDialog';
+import type { Tournament } from '@/types/tournament';
+import type { Match } from '@/types/match';
+import type { ConfirmRequest, ParseResponse } from '@/types/import';
+
+vi.mock('@/api/tournaments', () => ({
+  tournamentsApi: { getAll: vi.fn() },
+}));
+vi.mock('@/api/matches', () => ({
+  matchesApi: { getAll: vi.fn() },
+}));
+vi.mock('@/api/imports', () => ({
+  importsApi: { parse: vi.fn(), confirm: vi.fn(), listLog: vi.fn() },
+}));
+
+import { tournamentsApi } from '@/api/tournaments';
+import { matchesApi } from '@/api/matches';
+import { importsApi } from '@/api/imports';
+
+const mockTournaments = tournamentsApi.getAll as ReturnType<typeof vi.fn>;
+const mockMatches = matchesApi.getAll as ReturnType<typeof vi.fn>;
+const mockParse = importsApi.parse as ReturnType<typeof vi.fn>;
+const mockConfirm = importsApi.confirm as ReturnType<typeof vi.fn>;
+
+function tournament(id: number, name: string, squadSize: number | null): Tournament {
+  return {
+    id,
+    name,
+    format: 'LEAGUE',
+    season: null,
+    startDate: null,
+    endDate: null,
+    gameDuration: 50,
+    squadSize,
+    isActive: true,
+  };
+}
+
+function match(
+  id: number,
+  tournamentId: number,
+  opponent: string,
+  matchDate: string,
+  formation: Match['formation'],
+): Match {
+  return {
+    id,
+    tournamentId,
+    tournamentName: 'T',
+    matchDate,
+    opponent,
+    venue: null,
+    homeAway: null,
+    status: 'COMPLETED',
+    goalsFor: null,
+    goalsAgainst: null,
+    penaltyFor: null,
+    penaltyAgainst: null,
+    round: null,
+    formation,
+    result: null,
+  };
+}
+
+const TOURNAMENTS: Tournament[] = [
+  tournament(1, 'Nine League', 9),
+  tournament(2, 'Seven League', 7),
+  tournament(3, 'Eleven Cup', 11),
+  tournament(4, 'Legacy League', null),
+  tournament(5, 'Second Nine', 9),
+];
+
+const MATCHES: Match[] = [
+  match(10, 1, 'Stored Flat FC', '2026-09-01', '1-3-2-3'),
+  match(11, 1, 'No Formation FC', '2026-09-02', null),
+  match(12, 2, 'Seven Side FC', '2026-09-03', null),
+];
+
+const PARSE_RESPONSE: ParseResponse = {
+  csvOpponent: 'Harbourside FC',
+  csvMatchDate: '2026-09-26',
+  csvGoalsFor: 3,
+  csvGoalsAgainst: 1,
+  playerMappings: [
+    {
+      csvName: 'Owen',
+      minutesPlayed: 60,
+      positionMinutes: [{ position: 'GK', minutes: 60 }],
+      status: 'MATCHED',
+      matchedPlayerId: 1,
+      matchedPlayerName: 'Owen Marsh',
+      candidates: [],
+      isStarter: true,
+    },
+  ],
+  isReimport: false,
+  manuallyEditedPlayerNames: [],
+  scoreConflict: null,
+  goalEvents: [],
+  subEvents: [],
+};
+
+function renderDialog() {
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  return render(
+    <QueryClientProvider client={client}>
+      <MemoryRouter>
+        <ImportDialog open onOpenChange={vi.fn()} />
+      </MemoryRouter>
+    </QueryClientProvider>,
+  );
+}
+
+function comboboxes() {
+  return screen.getAllByRole('combobox');
+}
+
+async function pick(trigger: HTMLElement, optionName: string | RegExp) {
+  fireEvent.pointerDown(trigger, { button: 0, ctrlKey: false });
+  fireEvent.click(trigger);
+  const option = await screen.findByRole('option', { name: optionName });
+  fireEvent.pointerUp(option);
+  fireEvent.click(option);
+}
+
+async function uploadAndConfirm(): Promise<ConfirmRequest> {
+  const input = document.querySelector('input[type="file"]') as HTMLInputElement;
+  fireEvent.change(input, {
+    target: { files: [new File(['csv'], 'game.csv', { type: 'text/csv' })] },
+  });
+  fireEvent.click(screen.getByRole('button', { name: 'Upload & Preview' }));
+  fireEvent.click(await screen.findByRole('button', { name: 'Confirm Import' }));
+  await waitFor(() => expect(mockConfirm).toHaveBeenCalledTimes(1));
+  return mockConfirm.mock.calls[0][0] as ConfirmRequest;
+}
+
+// Wait for the tournaments query to resolve (the Tournament options only exist after it does).
+async function pickTournament(name: string) {
+  await waitFor(() => expect(mockTournaments).toHaveBeenCalled());
+  // comboboxes()[1] is the Tournament trigger in create mode.
+  await pick(comboboxes()[1], name);
+}
+
+describe('ImportDialog Formation picker (IMPT-18)', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    // jsdom does not implement these; Radix Select needs them to open in tests.
+    Element.prototype.hasPointerCapture = vi.fn();
+    Element.prototype.releasePointerCapture = vi.fn();
+    Element.prototype.scrollIntoView = vi.fn();
+    mockTournaments.mockResolvedValue(TOURNAMENTS);
+    mockMatches.mockResolvedValue(MATCHES);
+    mockParse.mockResolvedValue(PARSE_RESPONSE);
+    mockConfirm.mockResolvedValue({ matchId: 99, statsWritten: 1, eventsWritten: 0 });
+  });
+
+  it('create mode, 9v9: Formation starts on the default and its pick reaches confirm', async () => {
+    renderDialog();
+    await pickTournament('Nine League');
+
+    const formation = await screen.findByLabelText('Formation');
+    expect(formation.textContent).toContain('1-2-1-2-2-1 (default)');
+
+    await pick(formation, '1-3-2-3');
+    await waitFor(() => expect(screen.getByLabelText('Formation').textContent).toBe('1-3-2-3'));
+
+    const req = await uploadAndConfirm();
+    expect(req.formation).toBe('1-3-2-3');
+    expect(req.tournamentId).toBe(1);
+
+    // D-116-01: parse never carries the formation.
+    expect(mockParse).toHaveBeenCalledTimes(1);
+    expect(mockParse.mock.calls[0]).toHaveLength(3);
+    expect(JSON.stringify(mockParse.mock.calls[0].slice(1))).not.toContain('1-3-2-3');
+  });
+});

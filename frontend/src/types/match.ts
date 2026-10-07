@@ -17,6 +17,15 @@ export const CUP_ROUND_LABELS: Record<CupRound, string> = {
   FINAL: 'Final',
 };
 
+// The two 9v9 formations a CSV import can store (D-117-02). Plan 02 owns the backend constants.
+export const FORMATIONS = ['1-2-1-2-2-1', '1-3-2-3'] as const;
+export type Formation = typeof FORMATIONS[number];
+export const DEFAULT_FORMATION: Formation = '1-2-1-2-2-1';
+export const FORMATION_LABELS: Record<Formation, string> = {
+  '1-2-1-2-2-1': '1-2-1-2-2-1 (default)',
+  '1-3-2-3': '1-3-2-3',
+};
+
 export interface Match {
   id: number;
   tournamentId: number;
@@ -31,6 +40,8 @@ export interface Match {
   penaltyFor: number | null;
   penaltyAgainst: number | null;
   round: CupRound | null;
+  // Stored per match by CSV import only (D-117-03); null or absent on a 9v9 match means 1-2-1-2-2-1 (D-117-02).
+  formation?: Formation | null;
   result: 'W' | 'D' | 'L' | null;  // derived at read time, never stored
 }
 

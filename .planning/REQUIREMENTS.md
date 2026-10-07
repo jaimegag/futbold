@@ -16,8 +16,8 @@
 
 - [x] **IMPT-15**: A SubTime import into a 7v7 or 9v9 match records LB/RB minutes as LCB/RCB.
 - [x] **IMPT-16**: A SubTime import into a 9v9 match records CM minutes as CDM; a 7v7 import keeps CM.
-- [ ] **IMPT-17**: The options for a formation-aware import are assessed — a formation picker vs alternatives, and where translation applies given that create mode parses the CSV before a tournament is picked — and the operator picks one before any build.
-- [ ] **IMPT-18**: When importing a 9v9 match, the manager can choose the formation, and SubTime labels translate per that formation's role map with no hand-editing of the CSV. 1-2-1-2-2-1 is the default and keeps SubTime LF/RF → LCM/RCM (D-96-04's behaviour); 1-3-2-3 translates LF/RF → LW/RW, plus any other label differences pinned down in discuss-phase.
+- [x] **IMPT-17**: The options for a formation-aware import are assessed — a formation picker vs alternatives, and where translation applies given that create mode parses the CSV before a tournament is picked — and the operator picks one before any build.
+- [x] **IMPT-18**: When importing a 9v9 match, the manager can choose the formation, and SubTime labels translate per that formation's role map with no hand-editing of the CSV. 1-2-1-2-2-1 is the default and keeps SubTime LF/RF → LCM/RCM (D-96-04's behaviour); 1-3-2-3 translates LF/RF → LW/RW, plus any other label differences pinned down in discuss-phase.
 
 ### Toolchain & Docs
 
@@ -56,8 +56,8 @@
 | POS-11 | Phase 116 | Complete |
 | IMPT-15 | Phase 116 | Complete |
 | IMPT-16 | Phase 116 | Complete |
-| IMPT-17 | Phase 117 | Pending |
-| IMPT-18 | Phase 117 | Pending |
+| IMPT-17 | Phase 117 | Complete |
+| IMPT-18 | Phase 117 | Complete |
 | TOOL-03 | Phase 118 | Pending |
 | TOOL-04 | Phase 118 | Pending |
 | DOC-25 | Phase 118 | Pending |

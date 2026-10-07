@@ -5,11 +5,11 @@ milestone_name: Position Roles, Formation Import & gsd-core 1.16
 current_phase: 117
 current_phase_name: Formation-Aware 9v9 Import
 status: executing
-stopped_at: Completed 117-02-PLAN.md
-last_updated: "2026-10-07T15:04:30.976Z"
+stopped_at: Completed 117-04-PLAN.md (all 4 plans executed); Phase 117 awaits verification/UAT, not yet complete
+last_updated: "2026-10-07T15:25:28.679Z"
 last_activity: 2026-10-07
-last_activity_desc: Completed 117-02 — formation-aware confirm, D-117-04 translator table, 1-3-2-3 fixture
-state_head: 2710e8f72ad2827f55681b984bf8ace34b5b04fc
+last_activity_desc: Completed 117-04 — real-browser and futbold_demo verification, final gates green, no source change
+state_head: 51e630fc1aad96367f9d710d8ff1d2dfadf971b1
 progress:
   total_phases: 4
   completed_phases: 1
@@ -32,9 +32,9 @@ See: .planning/PROJECT.md (updated 2026-10-05 at the v5.9 start)
 ## Current Position
 
 Phase: 117 (Formation-Aware 9v9 Import) — EXECUTING
-Plan: 117-01, 117-02 and 117-03 complete (3 of 4); 117-04 remains
+Plan: 117-01 through 117-04 complete (4 of 4); phase verification and UAT pending (phase checkbox stays [ ])
 Status: Executing
-Last activity: 2026-10-07 — Completed 117-02 (formation-aware confirm and the D-117-04 role table)
+Last activity: 2026-10-07 — Completed 117-04 (real-browser and futbold_demo verification; check-4 wording routed to UAT; futbold_demo left for UAT, no server running)
 
 ## Milestone History — v5.1 (closed 2026-09-19)
 
@@ -300,8 +300,8 @@ promoted from PROJECT.md, and one Phase 80 residual. Same posture as v4.1 and v4
 
 ## Session Continuity
 
-Last session: 2026-10-07T15:04:30.945Z
-Stopped at: Completed 117-02-PLAN.md
+Last session: 2026-10-07T15:25:28.646Z
+Stopped at: Completed 117-04-PLAN.md
 Resume file: None
 
 ## Operator Next Steps
@@ -437,6 +437,7 @@ Resume file: None
 | Phase 117 P01 | 4 min | 2 tasks | 7 files |
 | Phase 117 P03 | 12 min | 2 tasks | 4 files |
 | Phase 117 P02 | 20 min | 3 tasks | 6 files |
+| Phase 117 P04 | 25min | 3 tasks | 0 files |
 
 ## Decisions
 
@@ -583,6 +584,7 @@ Resume file: None
 - [Phase 117]: 117-01: matches.formation stored as the formation string in VARCHAR(16) with CHECK matches_formation_check; held as plain String on Match; V17 backfills 9v9 matches only; no prod pre-check gate
 - [Phase 117]: 117-03: one showFormation predicate renders the import Formation picker and gates the confirm payload; value derived at render (pick, else attach-mode stored, else default)
 - [Phase 117]: 117-02: formation constants live in PositionLabelTranslator; non-9v9 confirm stores NULL formation; LM+RM carve-out fires at most once per code under 9v9 1-3-2-3
+- [Phase 117]: 117-04: no scroll fix needed; picker fits at 360/390 in both modes (footer bottom 535/640)
 
 ## Deferred Items — Acknowledged at Milestone Close
 

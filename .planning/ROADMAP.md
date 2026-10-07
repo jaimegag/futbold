@@ -286,7 +286,7 @@ with an options assessment and an operator decision, and builds only the option 
      all pass. If the chosen option stores a formation on a match or tournament, it takes Flyway V17
      (V16 is Phase 116's).
 
-**Plans**: 3/4 plans executed
+**Plans**: 4/4 plans executed
 **UI hint**: yes
 
 Plans:
@@ -301,7 +301,7 @@ Plans:
 
 **Wave 3**
 
-- [ ] 117-04-PLAN.md — Real-browser and real-database verification on futbold_demo. V17 applied behind a one-shot datasource (real dev DB untouched); the same unedited fixture stores different roles under each formation and the 7v7 roles with no picker; attach mode opens on the stored formation; idempotent re-import; a rolled-back 400; the picker at 360px and 390px in both modes (scroll fix on ImportDialog only if the footer is unreachable); final `mvn -B verify` and frontend gate
+- [x] 117-04-PLAN.md — Real-browser and real-database verification on futbold_demo. V17 applied behind a one-shot datasource (real dev DB untouched); the same unedited fixture stores different roles under each formation and the 7v7 roles with no picker; attach mode opens on the stored formation; idempotent re-import; a rolled-back 400; the picker at 360px and 390px in both modes (scroll fix on ImportDialog only if the footer is unreachable); final `mvn -B verify` and frontend gate
 
 ### Phase 118: gsd-core 1.16.0 Upgrade & Notes Refresh
 
@@ -373,7 +373,7 @@ second token.
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 116 — Position Roles & Format-Aware Translation | 4/4 | Complete    | 2026-10-06 |
-| 117 — Formation-Aware 9v9 Import | 3/4 | In Progress|  |
+| 117 — Formation-Aware 9v9 Import | 4/4 | In Progress|  |
 | 118 — gsd-core 1.16.0 Upgrade & Notes Refresh | 0/0 | Not started | - |
 | 119 — Residuals Paydown | 0/0 | Not started | - |
 

@@ -23,6 +23,7 @@ public class MatchDto {
             Integer penaltyFor,
             Integer penaltyAgainst,
             String round,
+            String formation, // "1-2-1-2-2-1", "1-3-2-3" or null; read-only, set only by import (D-117-03)
             String result) {} // "W", "D", "L", or null
 
     public record CreateMatchRequest(

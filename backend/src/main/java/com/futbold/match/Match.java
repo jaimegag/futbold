@@ -53,6 +53,10 @@ public class Match {
     @Enumerated(EnumType.STRING)
     private CupRound round;
 
+    // "1-2-1-2-2-1", "1-3-2-3" or null; set only by CSV import (D-117-03); NULL on a 9v9 match is read as 1-2-1-2-2-1 (D-117-02)
+    @Column(name = "formation")
+    private String formation;
+
     @Column(name = "created_at", updatable = false)
     private LocalDateTime createdAt;
 

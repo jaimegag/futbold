@@ -309,6 +309,7 @@ public class MatchService {
             m.getPenaltyFor(),
             m.getPenaltyAgainst(),
             m.getRound() != null ? m.getRound().name() : null,
+            m.getFormation(),
             deriveResult(m));
     }
 

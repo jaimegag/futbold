@@ -44,6 +44,9 @@ class MatchControllerIT {
     @Autowired
     TestRestTemplate restTemplate;
 
+    @Autowired
+    MatchRepository matchRepository;
+
     @LocalServerPort
     int port;
 
@@ -109,6 +112,45 @@ class MatchControllerIT {
         assertThat(response.getBody().result()).isNull();
         assertThat(response.getBody().goalsFor()).isNull();
         assertThat(response.getBody().goalsAgainst()).isNull();
+    }
+
+    // D-117-02 / D-117-03 / D-117-11: a match created through the match form stores no formation
+    // (null); only import sets it (stood in for here by the repository); the API reads it back; and a
+    // match-form PUT edit never changes it.
+    @Test
+    void matchResponse_carriesStoredFormation_andTheMatchFormNeverChangesIt() {
+        Long tournamentId = createTournament();
+
+        var created = restTemplate.postForEntity(matchUrl(),
+            new MatchDto.CreateMatchRequest(tournamentId, LocalDate.of(2025, 11, 1), "Formation FC", null, null, null),
+            MatchDto.MatchResponse.class);
+        assertThat(created.getStatusCode()).isEqualTo(HttpStatus.CREATED);
+        Long matchId = created.getBody().id();
+        assertThat(created.getBody().formation()).isNull();
+
+        // Stand-in for the import write that plan 02 adds.
+        Match stored = matchRepository.findById(matchId).orElseThrow();
+        stored.setFormation("1-3-2-3");
+        matchRepository.save(stored);
+
+        var one = restTemplate.getForEntity(matchUrl() + "/" + matchId, MatchDto.MatchResponse.class);
+        assertThat(one.getBody().formation()).isEqualTo("1-3-2-3");
+
+        var all = restTemplate.exchange(matchUrl(), HttpMethod.GET, null,
+            new ParameterizedTypeReference<List<MatchDto.MatchResponse>>() {});
+        assertThat(all.getBody()).filteredOn(m -> m.id().equals(matchId))
+            .singleElement().extracting(MatchDto.MatchResponse::formation).isEqualTo("1-3-2-3");
+
+        var put = restTemplate.exchange(matchUrl() + "/" + matchId, HttpMethod.PUT,
+            new HttpEntity<>(new MatchDto.UpdateMatchRequest(
+                LocalDate.of(2025, 11, 2), "Formation FC Renamed", null, null, null)),
+            MatchDto.MatchResponse.class);
+        assertThat(put.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(put.getBody().opponent()).isEqualTo("Formation FC Renamed");
+        assertThat(put.getBody().formation()).isEqualTo("1-3-2-3");
+
+        var again = restTemplate.getForEntity(matchUrl() + "/" + matchId, MatchDto.MatchResponse.class);
+        assertThat(again.getBody().formation()).isEqualTo("1-3-2-3");
     }
 
     @Test

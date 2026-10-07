@@ -386,6 +386,20 @@ class CsvImportServiceTest {
         assertThat(ex.getReason()).contains(reasonParts);
     }
 
+    private void assertExactBadRequest(Throwable e, String exactReason) {
+        assertThat(e).isInstanceOf(ResponseStatusException.class);
+        ResponseStatusException ex = (ResponseStatusException) e;
+        assertThat(ex.getStatusCode().value()).isEqualTo(HttpStatus.BAD_REQUEST.value());
+        assertThat(ex.getReason()).isEqualTo(exactReason);
+    }
+
+    /** D-117-14's refusal reason, built from its template (the round-trip tests pin the literal text instead). */
+    private static String formationCheckReason(String column, String formation, String other) {
+        return "This CSV has minutes in its " + column + " column, which only a " + other
+                + " SubTime export has, but the formation is " + formation
+                + " \u2014 set the Formation picker to " + other + " and import again.";
+    }
+
     private void verifyNothingWritten() {
         verify(matchRepository, never()).save(any(Match.class));
         verify(statRepository, never()).save(any(PlayerMatchStat.class));
@@ -740,9 +754,10 @@ class CsvImportServiceTest {
     }
 
     @Test
-    void confirm_1323FixtureRoundTrip_storesDifferentRolesPerFormation() throws IOException {
-        // Criterion 3: one committed file, confirmed into one 9v9 tournament under each formation,
-        // saves two different exact maps with no edit to the CSV.
+    void confirm_1323FixtureRoundTrip_savesUnder1323AndIsA400UnderTheDefault() throws IOException {
+        // Criterion 3 as amended by D-117-14: the committed 1-3-2-3 file, parsed and confirmed
+        // unedited, is refused under the default formation (its CB column is the other export's)
+        // with nothing written, and saves the exact 1-3-2-3 map when 1-3-2-3 is picked.
         CsvImportDto.ParseResponse parsed = parseFixture1323Csv();
         Map<String, Long> idByCsvName = Map.of("Owen", 1L, "Theo", 2L, "Adrian", 3L, "Milo", 4L,
                 "Caspian", 5L, "Silas", 6L, "Rowan", 7L, "Jasper", 10L);
@@ -761,33 +776,24 @@ class CsvImportServiceTest {
         idByCsvName.forEach((name, id) -> stubPlayer(id, name));
 
         CsvImportService service = newService();
-        for (String formation : List.of("1-2-1-2-2-1", "1-3-2-3")) {
-            service.confirm(new CsvImportDto.ConfirmRequest(
-                    "create", null, 90L, parsed.csvMatchDate(), "Harbourside FC", false,
-                    parsed.csvGoalsFor(), parsed.csvGoalsAgainst(), false, players, List.of(), List.of(),
-                    "test-game-9v9-1323.csv", formation), "test-game-9v9-1323.csv");
-        }
+        java.util.function.Function<String, CsvImportDto.ConfirmRequest> requestUnder = formation ->
+                new CsvImportDto.ConfirmRequest(
+                        "create", null, 90L, parsed.csvMatchDate(), "Harbourside FC", false,
+                        parsed.csvGoalsFor(), parsed.csvGoalsAgainst(), false, players, List.of(), List.of(),
+                        "test-game-9v9-1323.csv", formation);
 
-        ArgumentCaptor<PlayerMatchStat> statCaptor = ArgumentCaptor.forClass(PlayerMatchStat.class);
-        verify(statRepository, org.mockito.Mockito.times(16)).save(statCaptor.capture());
-        List<Map<Long, Map<String, Integer>>> perConfirm = List.of(new HashMap<>(), new HashMap<>());
-        List<PlayerMatchStat> stats = statCaptor.getAllValues();
-        for (int i = 0; i < stats.size(); i++) {
-            Map<String, Integer> byPosition = new HashMap<>();
-            stats.get(i).getPositionMinutes().forEach(pm -> byPosition.put(pm.getPosition(), pm.getMinutes()));
-            perConfirm.get(i / 8).put(stats.get(i).getPlayer().getId(), byPosition);
-        }
+        assertThatThrownBy(() -> service.confirm(requestUnder.apply("1-2-1-2-2-1"), "test-game-9v9-1323.csv"))
+                .satisfies(e -> assertExactBadRequest(e,
+                        "This CSV has minutes in its CB column, which only a 1-3-2-3 SubTime export has, "
+                                + "but the formation is 1-2-1-2-2-1 \u2014 set the Formation picker to 1-3-2-3 "
+                                + "and import again."));
+        verifyNothingWritten();
 
-        assertThat(perConfirm.get(0)).isEqualTo(Map.of(
-                1L, Map.of("GK", 60),
-                2L, Map.of("LCB", 40, "CB", 20),
-                3L, Map.of("CB", 35, "RCB", 25),
-                4L, Map.of("LM", 22, "RM", 18),
-                5L, Map.of("RM", 30, "RCM", 15),
-                6L, Map.of("LCM", 26, "ST", 24),
-                7L, Map.of("ST", 36, "RCM", 14),
-                10L, Map.of("RCB", 15, "LM", 25)));
-        assertThat(perConfirm.get(1)).isEqualTo(Map.of(
+        service.confirm(requestUnder.apply("1-3-2-3"), "test-game-9v9-1323.csv");
+
+        Map<Long, Map<String, Integer>> saved = savedPositionMinutesByPlayerId();
+        assertThat(allSavedPositionMaps()).hasSize(8);
+        assertThat(saved).isEqualTo(Map.of(
                 1L, Map.of("GK", 60),
                 2L, Map.of("LB", 40, "CB", 20),
                 3L, Map.of("CB", 35, "RB", 25),
@@ -798,9 +804,8 @@ class CsvImportServiceTest {
                 10L, Map.of("RB", 15, "CM", 25)));
 
         ArgumentCaptor<Match> matchCaptor = ArgumentCaptor.forClass(Match.class);
-        verify(matchRepository, org.mockito.Mockito.times(2)).save(matchCaptor.capture());
-        assertThat(matchCaptor.getAllValues()).extracting(Match::getFormation)
-                .containsExactly("1-2-1-2-2-1", "1-3-2-3");
+        verify(matchRepository).save(matchCaptor.capture());
+        assertThat(matchCaptor.getValue().getFormation()).isEqualTo("1-3-2-3");
     }
 
     // ── D-116-05: two labels collapsing to one code is a 400, never a silent sum ─────────────

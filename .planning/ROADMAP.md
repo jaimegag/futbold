@@ -305,7 +305,7 @@ Plans:
 
 **Wave 4** (gap closure: D-117-14, review WR-01)
 
-- [ ] 117-05-PLAN.md — CSV-signature 400 in confirm (IMPT-18, D-117-14). Tracer: the committed 1-3-2-3 fixture confirmed under the default formation is refused before any write, with a 400 naming its CB column and the Formation picker, and still saves under 1-3-2-3. Then the reverse fixture (CM/ST under 1-3-2-3), the create/attach/keep-stored/fallback matrix, zero-minute columns ignored, a non-pair collision under 1-3-2-3, ROADMAP criterion 3 reworded, red-checks, the review disposition and `mvn -B verify`
+- [ ] 117-05-PLAN.md — CSV-signature 400 in confirm (IMPT-18, D-117-14). Tracer: the committed 1-3-2-3 fixture confirmed under the default formation is refused before any write, with a 400 naming its CB column and the Formation picker, and still saves under 1-3-2-3. Then the reverse fixture (CM/ST under 1-3-2-3), the create/attach/keep-stored/fallback matrix, zero-minute columns ignored, a non-pair collision under 1-3-2-3, ROADMAP criterion 3 reworded; review IN-01 (a squad-size edit away from 9 clears that tournament's match formations, proven in TournamentControllerIT); red-checks, the review disposition (WR-01, IN-01, IN-02 fixed) and `mvn -B verify` last
 
 **Wave 5** (gap closure)
 

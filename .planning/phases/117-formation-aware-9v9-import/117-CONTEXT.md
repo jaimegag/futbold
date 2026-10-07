@@ -125,8 +125,11 @@ Requirements: IMPT-17 (assessment + operator pick, satisfied by D-117-01 below),
   one gap-closure round (`/gsd-plan-phase 117 --gaps`) over a named residual. ROADMAP criterion 3
   and `confirm_1323FixtureRoundTrip_storesDifferentRolesPerFormation` are amended with it: the
   mismatched half of that round trip becomes a 400. Review IN-02, whose collision message steers
-  the operator to edit the CSV, becomes unreachable for its main cause. IN-01, a stale formation
-  after a squad-size edit, stays a named residual: nothing displays the formation yet.)*
+  the operator to edit the CSV, is fixed by this check: its only realistic cause, a CM column next to
+  LM/RM under 1-3-2-3, is now refused first. Review IN-01, a stale formation after a tournament's squad
+  size is edited away from 9, is fixed in the same round: changing `squadSize` away from 9 clears
+  `formation` on that tournament's matches, so D-117-02's "non-9v9 match holds NULL" stays true.
+  Operator decision, 2026-10-07, folding IN-01 into 117-05 rather than leaving it a residual.)*
 
 ### Claude's Discretion
 

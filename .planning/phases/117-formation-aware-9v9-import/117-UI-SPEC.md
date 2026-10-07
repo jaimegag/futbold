@@ -1,7 +1,8 @@
 ---
 phase: "117"
 slug: formation-aware-9v9-import
-status: draft
+status: approved
+reviewed_at: "2026-10-07"
 shadcn_initialized: true
 preset: new-york / slate (existing, not changed)
 created: "2026-10-07"
@@ -279,12 +280,58 @@ Browser (manual, required): the four checks under Responsive Contract, at 360px 
 
 ## Checker Sign-Off
 
-- [ ] Dimension 1 Copywriting: PASS
-- [ ] Dimension 2 Visuals: PASS
-- [ ] Dimension 3 Color: PASS
-- [ ] Dimension 4 Typography: PASS
-- [ ] Dimension 5 Spacing: PASS
-- [ ] Dimension 6 Registry Safety: PASS
-- [ ] Dimension 7 Inventory Provenance: PASS
+- [x] Dimension 1 Copywriting: PASS
+- [x] Dimension 2 Visuals: PASS
+- [x] Dimension 3 Color: PASS
+- [x] Dimension 4 Typography: PASS
+- [x] Dimension 5 Spacing: PASS
+- [x] Dimension 6 Registry Safety: PASS
+- [x] Dimension 7 Inventory Provenance: PASS
 
-**Approval:** pending
+**Approval:** approved 2026-10-07 (gsd-ui-checker, 7/7 PASS, no blocking issues)
+
+---
+
+## UI Considerations
+
+The UI-consideration probe ran over 4 elements and raised 21 rows: E1 the Formation field, E2 the
+visibility rule, E3 the value state (unclassified), and E4 the confirm payload. The operator
+confirmed that no element kind was missed. Most rows are already answered by sections above. The
+rest do not apply to a fixed two-item Select, and are cut with reasons. Empty/error **copy** lives
+in the Copywriting Contract; the rows below only reference it.
+
+**Resolved (explicit):**
+- E1/E2 empty: there is no empty state. The picker is absent (squad size unknown or not 9) or it
+  holds a value (Visibility; Value and initial state).
+- E1/E2 loading: the picker stays absent until the tournaments/matches lists resolve. No skeleton,
+  no spinner (Visibility).
+- E2 populated: a 9v9 tournament or match is selected, so the picker renders as the last field and
+  shows the derived value (Placement; Value table).
+- E2 partial: in attach mode, a match picked before the lists resolve lands on its stored formation
+  once they do (Value and initial state, implementation rules).
+- E2 error (tournaments query fails or is unresolved in attach mode): the picker is absent and no
+  formation is sent. The backend keeps the match's stored formation and falls back to `1-2-1-2-2-1`
+  only when none is stored (D-117-13 as amended 2026-10-07). A re-import never silently overwrites
+  a stored `1-3-2-3`. The planner must cover this with a backend test: attach confirm, no
+  formation, stored `1-3-2-3`, still `1-3-2-3` afterwards.
+- E3 value state (unclassified, reviewed manually): fully specified by the Value and initial state
+  table and its implementation rules (`!open` reset, Back keeps the choice).
+- E4 error: a 400 (rejected formation or label collision) is shown verbatim in the existing
+  `confirmMutation.isError` slot (Copywriting Contract, both error rows).
+- E4 long-text: the collision message is long. It wraps inside the existing `<p>`, which carries no
+  `truncate` and no `line-clamp`.
+- E1 overflow / long-text: the longest value is about 205px against a content box of at least
+  280px (Responsive Contract width budget). No truncation is added.
+
+**Resolved (backstop):**
+- { statement: "At 360px and 390px, the Formation field, its open list and the dialog footer are all fully visible and reachable, in both modes", verification: backstop } is covered by the four real-browser checks in the Responsive Contract.
+
+**Dismissed:**
+- E1 error, E1 partial: a static two-item Select with no data load of its own has no failure or
+  partial state. Submit failure is E4.
+- E2 overflow, zero-one-many, long-text: the region holds at most one fixed-height field. Its
+  insertion and removal is covered by Responsive check 4.
+- E4 empty, partial: the payload is either the picker value or omitted (What is sent). There is no
+  in-between.
+- E4 loading, E4 overflow: the confirm pending state and button layout are unchanged existing
+  behaviour, outside this phase.

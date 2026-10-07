@@ -109,7 +109,12 @@ Requirements: IMPT-17 (assessment + operator pick, satisfied by D-117-01 below),
 - **D-117-12:** **Confirm rejects with 400** if a formation is sent for a match whose tournament
   is not 9v9, or the value is not one of the two known formations. Fail loud on operator input;
   the dialog never sends either, so only a bug trips it.
-- **D-117-13:** **A 9v9 confirm with no formation** falls back to `1-2-1-2-2-1` and stores it.
+- **D-117-13:** **A 9v9 confirm with no formation** keeps the match's stored formation when one
+  exists, and otherwise falls back to `1-2-1-2-2-1` and stores it. *(Amended 2026-10-07 during
+  `/gsd-ui-phase 117`. The original rule was "always fall back to `1-2-1-2-2-1`". In attach mode, if
+  the tournaments query fails or is still loading, the dialog cannot resolve squad size, so the
+  picker is absent and nothing is sent. The original rule would then silently overwrite a stored
+  `1-3-2-3` on re-import. Operator chose the backend rule over a frontend block.)*
 
 ### Claude's Discretion
 

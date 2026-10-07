@@ -288,7 +288,7 @@ with an options assessment and an operator decision, and builds only the option 
      all pass. If the chosen option stores a formation on a match or tournament, it takes Flyway V17
      (V16 is Phase 116's).
 
-**Plans**: 5/6 plans executed
+**Plans**: 6/6 plans executed
 **UI hint**: yes
 
 Plans:
@@ -311,7 +311,7 @@ Plans:
 
 **Wave 5** (gap closure)
 
-- [ ] 117-06-PLAN.md — Real-app check on futbold_demo (browser task run by the orchestrator, or routed to UAT). A rolled-back API probe proves the live backend serves D-117-14; then WR-01's create-mode repro and an attach-mode mismatch both show the 400 verbatim in the dialog's error paragraph, with every match's rows, formation and import_log unchanged
+- [x] 117-06-PLAN.md — Real-app check on futbold_demo (browser task run by the orchestrator, or routed to UAT). A rolled-back API probe proves the live backend serves D-117-14; then WR-01's create-mode repro and an attach-mode mismatch both show the 400 verbatim in the dialog's error paragraph, with every match's rows, formation and import_log unchanged
 
 ### Phase 118: gsd-core 1.16.0 Upgrade & Notes Refresh
 
@@ -383,7 +383,7 @@ second token.
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 116 — Position Roles & Format-Aware Translation | 4/4 | Complete    | 2026-10-06 |
-| 117 — Formation-Aware 9v9 Import | 5/6 | In Progress|  |
+| 117 — Formation-Aware 9v9 Import | 6/6 | In Progress|  |
 | 118 — gsd-core 1.16.0 Upgrade & Notes Refresh | 0/0 | Not started | - |
 | 119 — Residuals Paydown | 0/0 | Not started | - |
 

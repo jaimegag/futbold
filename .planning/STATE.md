@@ -5,16 +5,16 @@ milestone_name: Position Roles, Formation Import & gsd-core 1.16
 current_phase: 116
 current_phase_name: Position Roles & Format-Aware Translation
 status: executing
-stopped_at: Completed 116-01-PLAN.md
+stopped_at: Completed 116-04-PLAN.md; all four Phase 116 plans executed, phase awaiting verification/UAT (not marked complete)
 last_updated: "2026-10-07T01:41:34.150Z"
 last_activity: 2026-10-06
-last_activity_desc: Phase 116 execution started
+last_activity_desc: 116-04 real-browser and real-database verification complete
 state_head: d25c2662fd36b328d7a3f364ce82e8f6227ec2e9
 progress:
   total_phases: 4
   completed_phases: 0
   total_plans: 4
-  completed_plans: 3
+  completed_plans: 4
   percent: 0
 ---
 
@@ -32,9 +32,9 @@ See: .planning/PROJECT.md (updated 2026-10-05 at the v5.9 start)
 ## Current Position
 
 Phase: 116 (Position Roles & Format-Aware Translation) — EXECUTING
-Plan: 116-01, 116-02 and 116-03 complete (3 of 4); 116-04 (real-browser and real-database verification) pending
+Plan: 116-01, 116-02, 116-03 and 116-04 complete (4 of 4); phase verification and UAT pending (116-04 flags the pitch bounding-rectangle truth for UAT)
 Status: Executing Phase 116
-Last activity: 2026-10-06 — Phase 116 execution started
+Last activity: 2026-10-06 — 116-04 real-browser and real-database verification complete
 
 ## Milestone History — v5.1 (closed 2026-09-19)
 

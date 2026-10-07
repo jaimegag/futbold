@@ -242,7 +242,7 @@ alone.
   5. `cd backend && mvn -B verify` and `cd frontend && npm run lint && npm run test && npm run build`
      all pass (CLAUDE.md test gates), and CLAUDE.md's Database section says V17 is the next migration.
 
-**Plans**: 3/4 plans executed
+**Plans**: 4/4 plans executed
 
 Plans:
 **Wave 1**
@@ -253,7 +253,7 @@ Plans:
 
 **Wave 2**
 
-- [ ] 116-04-PLAN.md — Real-browser and real-database verification on `futbold_demo` (POS-09, IMPT-15, IMPT-16): V16 applied (an old-seed `futbold_demo` records V16's loud failure once, then is repaired by re-running the fixed seed before V16 boots), forward colour and LW, ST, RW order on every named surface, the pitch arc without overlap at 168px and desktop, the D-116-05 message wrapping with no partial write, and an end-to-end import that follows the tournament finally chosen (7v7 keeps CM, 9v9 gives CDM)
+- [x] 116-04-PLAN.md — Real-browser and real-database verification on `futbold_demo` (POS-09, IMPT-15, IMPT-16): V16 applied (an old-seed `futbold_demo` records V16's loud failure once, then is repaired by re-running the fixed seed before V16 boots), forward colour and LW, ST, RW order on every named surface, the pitch arc without overlap at 168px and desktop, the D-116-05 message wrapping with no partial write, and an end-to-end import that follows the tournament finally chosen (7v7 keeps CM, 9v9 gives CDM)
 
 **UI hint**: yes
 
@@ -358,7 +358,7 @@ second token.
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 116 — Position Roles & Format-Aware Translation | 3/4 | In Progress|  |
+| 116 — Position Roles & Format-Aware Translation | 4/4 | In Progress|  |
 | 117 — Formation-Aware 9v9 Import | 0/0 | Not started | - |
 | 118 — gsd-core 1.16.0 Upgrade & Notes Refresh | 0/0 | Not started | - |
 | 119 — Residuals Paydown | 0/0 | Not started | - |

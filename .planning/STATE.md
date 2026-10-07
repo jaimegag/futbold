@@ -5,11 +5,11 @@ milestone_name: Position Roles, Formation Import & gsd-core 1.16
 current_phase: 117
 current_phase_name: Formation-Aware 9v9 Import
 status: executing
-stopped_at: Completed 117-01-PLAN.md
-last_updated: "2026-10-07T14:54:33.864Z"
+stopped_at: Completed 117-03-PLAN.md
+last_updated: "2026-10-07T14:58:33.196Z"
 last_activity: 2026-10-07
 last_activity_desc: Completed 117-01 — V17 matches.formation, API field, V17MatchFormationMigrationIT
-state_head: 389a6d648ef67d0da28367568861b2df192c9e22
+state_head: 7a1934ce6bf6e2b35bac42d6eda8ef64084425a3
 progress:
   total_phases: 4
   completed_phases: 1
@@ -300,8 +300,8 @@ promoted from PROJECT.md, and one Phase 80 residual. Same posture as v4.1 and v4
 
 ## Session Continuity
 
-Last session: 2026-10-07T14:54:33.830Z
-Stopped at: Completed 117-01-PLAN.md
+Last session: 2026-10-07T14:58:33.159Z
+Stopped at: Completed 117-03-PLAN.md
 Resume file: None
 
 ## Operator Next Steps
@@ -435,6 +435,7 @@ Resume file: None
 | Phase 116 P03 | 8 min | 2 tasks | 7 files |
 | Phase 116 P01 | ~45min | 3 tasks | 4 files |
 | Phase 117 P01 | 4 min | 2 tasks | 7 files |
+| Phase 117 P03 | 12 min | 2 tasks | 4 files |
 
 ## Decisions
 
@@ -579,6 +580,7 @@ Resume file: None
 - [Phase 116]: D-116-09/10/11: LW/RW join the forward group, pitch y 18, canonical order ends LW, ST, RW
 - [Phase 116]: D-116-04 gate passed (collisions=0, null_squad_size=0, 2026-10-06): V16 plain UPDATEs, LB/RB to LCB/RCB for squad_size 7/9 (NULL as 7), CM to CDM for 9v9; Preferred Positions untouched
 - [Phase 117]: 117-01: matches.formation stored as the formation string in VARCHAR(16) with CHECK matches_formation_check; held as plain String on Match; V17 backfills 9v9 matches only; no prod pre-check gate
+- [Phase 117]: 117-03: one showFormation predicate renders the import Formation picker and gates the confirm payload; value derived at render (pick, else attach-mode stored, else default)
 
 ## Deferred Items — Acknowledged at Milestone Close
 

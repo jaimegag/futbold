@@ -286,14 +286,14 @@ with an options assessment and an operator decision, and builds only the option 
      all pass. If the chosen option stores a formation on a match or tournament, it takes Flyway V17
      (V16 is Phase 116's).
 
-**Plans**: 1/4 plans executed
+**Plans**: 2/4 plans executed
 **UI hint**: yes
 
 Plans:
 **Wave 1**
 
 - [x] 117-01-PLAN.md — Store the formation on the match (IMPT-17's Option B per D-117-01, IMPT-18). Tracer: Flyway V17 adds a nullable `matches.formation` (CHECK on `1-2-1-2-2-1`/`1-3-2-3`), backfilled to `1-2-1-2-2-1` for 9v9 matches only (D-117-02), carried through `Match` and `MatchResponse` to `GET /api/matches`, proven by MatchControllerIT on a real Postgres; the match form neither sets nor clears it (D-117-03). Then the new `V17MatchFormationMigrationIT` (exact per-match backfill, red-checked), CLAUDE.md naming nine ITs and V18 as next, and `mvn -B verify`
-- [ ] 117-03-PLAN.md — Formation picker in the import dialog (IMPT-18). Tracer: create mode, 9v9 tournament, a shadcn Select under Tournament reading `1-2-1-2-2-1 (default)` / `1-3-2-3`, its value sent at confirm (D-117-08, D-117-10). Then attach mode starting on the stored formation, re-derivation on every selection change, absent for 7v7/11v11/unresolved formats and never sent there (D-117-09, D-117-11), the new `ImportDialog.test.tsx`, red-checks and the frontend gate
+- [x] 117-03-PLAN.md — Formation picker in the import dialog (IMPT-18). Tracer: create mode, 9v9 tournament, a shadcn Select under Tournament reading `1-2-1-2-2-1 (default)` / `1-3-2-3`, its value sent at confirm (D-117-08, D-117-10). Then attach mode starting on the stored formation, re-derivation on every selection change, absent for 7v7/11v11/unresolved formats and never sent there (D-117-09, D-117-11), the new `ImportDialog.test.tsx`, red-checks and the frontend gate
 
 **Wave 2**
 
@@ -373,7 +373,7 @@ second token.
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 116 — Position Roles & Format-Aware Translation | 4/4 | Complete    | 2026-10-06 |
-| 117 — Formation-Aware 9v9 Import | 1/4 | In Progress|  |
+| 117 — Formation-Aware 9v9 Import | 2/4 | In Progress|  |
 | 118 — gsd-core 1.16.0 Upgrade & Notes Refresh | 0/0 | Not started | - |
 | 119 — Residuals Paydown | 0/0 | Not started | - |
 

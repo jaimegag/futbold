@@ -276,8 +276,10 @@ with an options assessment and an operator decision, and builds only the option 
      the default, and its result is exactly Phase 116's: LF/RF to LCM/RCM (D-96-04), LB/RB to
      LCB/RCB, CM to CDM.
   3. Choosing 1-3-2-3 translates LF/RF to LW/RW, plus any other label differences pinned down in
-     discuss-phase. Importing the same CSV under each formation stores different roles, with no
-     hand-editing of the CSV.
+     discuss-phase, with no hand-editing of the CSV. A 9v9 CSV whose own columns contradict the
+     chosen formation (non-zero minutes in CB or CF under 1-2-1-2-2-1,
+     or in CM or ST under 1-3-2-3) is refused with a 400 that names the column and
+     points at the Formation picker, and nothing is stored (D-117-14).
   4. A 7v7 import behaves exactly as after Phase 116 (the formation choice does not change its
      output), and in create mode the chosen formation applies once the tournament is known. The import
      flow stays usable at 360 to 390px, confirmed in a real browser, since jsdom cannot observe

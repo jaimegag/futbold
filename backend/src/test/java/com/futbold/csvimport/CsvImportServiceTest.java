@@ -679,6 +679,130 @@ class CsvImportServiceTest {
         assertThat(saved.get(1)).isEqualTo(saved.get(0));
     }
 
+    // ── D-117-04 / D-117-07: the (squadSize, formation) matrix and the 1-3-2-3 fixture ───────
+
+    private static final List<CsvImportDto.PositionMinute> ONE_ROW_OF_EVERY_1323_LABEL = List.of(
+            new CsvImportDto.PositionMinute("GK", 1),
+            new CsvImportDto.PositionMinute("LB", 2),
+            new CsvImportDto.PositionMinute("CB", 3),
+            new CsvImportDto.PositionMinute("RB", 4),
+            new CsvImportDto.PositionMinute("LM", 5),
+            new CsvImportDto.PositionMinute("RM", 6),
+            new CsvImportDto.PositionMinute("LF", 7),
+            new CsvImportDto.PositionMinute("CF", 8),
+            new CsvImportDto.PositionMinute("RF", 9));
+
+    static Stream<org.junit.jupiter.params.provider.Arguments> formationMatrix() {
+        Map<String, Integer> sevenOrDefaultNine = Map.of(
+                "GK", 1, "LCB", 2, "CB", 3, "RCB", 4, "LM", 5, "RM", 6, "LCM", 7, "ST", 8, "RCM", 9);
+        return Stream.of(
+                org.junit.jupiter.params.provider.Arguments.of(7, null, sevenOrDefaultNine),
+                org.junit.jupiter.params.provider.Arguments.of(9, null, sevenOrDefaultNine),
+                org.junit.jupiter.params.provider.Arguments.of(9, "1-2-1-2-2-1", sevenOrDefaultNine),
+                org.junit.jupiter.params.provider.Arguments.of(9, "1-3-2-3", Map.of(
+                        "GK", 1, "LB", 2, "CB", 3, "RB", 4, "CM", 11, "LW", 7, "ST", 8, "RW", 9)),
+                org.junit.jupiter.params.provider.Arguments.of(11, null, Map.of(
+                        "GK", 1, "LB", 2, "CB", 3, "RB", 4, "LM", 5, "RM", 6, "LCM", 7, "ST", 8, "RCM", 9)),
+                org.junit.jupiter.params.provider.Arguments.of(null, null, sevenOrDefaultNine));
+    }
+
+    @ParameterizedTest(name = "squadSize {0}, formation {1}")
+    @MethodSource("formationMatrix")
+    void confirm_createMode_savesTheFormationTranslatedRole(
+            Integer squadSize, String formation, Map<String, Integer> expected) {
+        stubCreateMode(90L, squadSize);
+        stubPlayer(PLAYER_ID, "Test Player");
+
+        newService().confirm(createRequest(90L, player(ONE_ROW_OF_EVERY_1323_LABEL), formation), "test.csv");
+
+        assertThat(savedPositionMinutesByPlayerId().get(PLAYER_ID)).isEqualTo(expected);
+    }
+
+    private CsvImportDto.ParseResponse parseFixture1323Csv() throws IOException {
+        when(playerRepository.findByActiveTrueOrderByJerseyNumberAsc()).thenReturn(List.of());
+        byte[] bytes;
+        try (InputStream in = getClass().getClassLoader().getResourceAsStream("csvimport/test-game-9v9-1323.csv")) {
+            bytes = in.readAllBytes();
+        }
+        return newService().parse(new MockMultipartFile(
+                "file", "test-game-9v9-1323.csv", "text/csv", bytes), "create", null);
+    }
+
+    @Test
+    void parse_1323Fixture_returnsEveryLabelVerbatim() throws IOException {
+        CsvImportDto.ParseResponse parsed = parseFixture1323Csv();
+        Map<String, Map<String, Integer>> byPlayer = positionMinutesByCsvName(parsed);
+
+        assertThat(byPlayer.get("Milo")).containsEntry("LM", 22).containsEntry("RM", 18);
+        assertThat(byPlayer.get("Silas")).containsEntry("LF", 26).containsEntry("CF", 24);
+        assertThat(byPlayer.values().stream().flatMap(m -> m.keySet().stream()).collect(Collectors.toSet()))
+                .doesNotContain("LW", "RW", "LCB", "RCB", "LCM", "RCM", "CDM", "CM");
+    }
+
+    @Test
+    void confirm_1323FixtureRoundTrip_storesDifferentRolesPerFormation() throws IOException {
+        // Criterion 3: one committed file, confirmed into one 9v9 tournament under each formation,
+        // saves two different exact maps with no edit to the CSV.
+        CsvImportDto.ParseResponse parsed = parseFixture1323Csv();
+        Map<String, Long> idByCsvName = Map.of("Owen", 1L, "Theo", 2L, "Adrian", 3L, "Milo", 4L,
+                "Caspian", 5L, "Silas", 6L, "Rowan", 7L, "Jasper", 10L);
+        List<CsvImportDto.MappedPlayerDto> players = parsed.playerMappings().stream()
+                .map(m -> new CsvImportDto.MappedPlayerDto(
+                        idByCsvName.get(m.csvName()), m.minutesPlayed(), m.positionMinutes(), m.isStarter()))
+                .collect(Collectors.toList());
+        assertThat(players).hasSize(8);
+
+        when(tournamentRepository.findById(90L)).thenReturn(Optional.of(tournamentOfSize(90L, 9)));
+        when(matchRepository.save(any(Match.class))).thenAnswer(inv -> {
+            Match saved = inv.getArgument(0);
+            saved.setId(100L);
+            return saved;
+        });
+        idByCsvName.forEach((name, id) -> stubPlayer(id, name));
+
+        CsvImportService service = newService();
+        for (String formation : List.of("1-2-1-2-2-1", "1-3-2-3")) {
+            service.confirm(new CsvImportDto.ConfirmRequest(
+                    "create", null, 90L, parsed.csvMatchDate(), "Harbourside FC", false,
+                    parsed.csvGoalsFor(), parsed.csvGoalsAgainst(), false, players, List.of(), List.of(),
+                    "test-game-9v9-1323.csv", formation), "test-game-9v9-1323.csv");
+        }
+
+        ArgumentCaptor<PlayerMatchStat> statCaptor = ArgumentCaptor.forClass(PlayerMatchStat.class);
+        verify(statRepository, org.mockito.Mockito.times(16)).save(statCaptor.capture());
+        List<Map<Long, Map<String, Integer>>> perConfirm = List.of(new HashMap<>(), new HashMap<>());
+        List<PlayerMatchStat> stats = statCaptor.getAllValues();
+        for (int i = 0; i < stats.size(); i++) {
+            Map<String, Integer> byPosition = new HashMap<>();
+            stats.get(i).getPositionMinutes().forEach(pm -> byPosition.put(pm.getPosition(), pm.getMinutes()));
+            perConfirm.get(i / 8).put(stats.get(i).getPlayer().getId(), byPosition);
+        }
+
+        assertThat(perConfirm.get(0)).isEqualTo(Map.of(
+                1L, Map.of("GK", 60),
+                2L, Map.of("LCB", 40, "CB", 20),
+                3L, Map.of("CB", 35, "RCB", 25),
+                4L, Map.of("LM", 22, "RM", 18),
+                5L, Map.of("RM", 30, "RCM", 15),
+                6L, Map.of("LCM", 26, "ST", 24),
+                7L, Map.of("ST", 36, "RCM", 14),
+                10L, Map.of("RCB", 15, "LM", 25)));
+        assertThat(perConfirm.get(1)).isEqualTo(Map.of(
+                1L, Map.of("GK", 60),
+                2L, Map.of("LB", 40, "CB", 20),
+                3L, Map.of("CB", 35, "RB", 25),
+                4L, Map.of("CM", 40),
+                5L, Map.of("CM", 30, "RW", 15),
+                6L, Map.of("LW", 26, "ST", 24),
+                7L, Map.of("ST", 36, "RW", 14),
+                10L, Map.of("RB", 15, "CM", 25)));
+
+        ArgumentCaptor<Match> matchCaptor = ArgumentCaptor.forClass(Match.class);
+        verify(matchRepository, org.mockito.Mockito.times(2)).save(matchCaptor.capture());
+        assertThat(matchCaptor.getAllValues()).extracting(Match::getFormation)
+                .containsExactly("1-2-1-2-2-1", "1-3-2-3");
+    }
+
     // ── D-116-05: two labels collapsing to one code is a 400, never a silent sum ─────────────
 
     @Test

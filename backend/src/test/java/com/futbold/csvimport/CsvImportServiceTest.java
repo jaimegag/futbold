@@ -808,6 +808,125 @@ class CsvImportServiceTest {
         assertThat(matchCaptor.getValue().getFormation()).isEqualTo("1-3-2-3");
     }
 
+    // ── D-117-14: the formation-signature check, both directions and every resolution path ──
+
+    @Test
+    void confirm_9v9DefaultFixtureUnder1323_isA400AndWritesNothing() throws IOException {
+        // The committed 1-2-1-2-2-1 fixture, confirmed under 1-3-2-3: Caleb's CM 5 is the first
+        // column only a 1-2-1-2-2-1 export has.
+        CsvImportDto.ParseResponse parsed = parseFixture9v9Csv();
+        Map<String, Long> idByCsvName = Map.of("Caleb", 3L, "Hugo", 8L, "Kasper", 11L, "Milo", 13L);
+        List<CsvImportDto.MappedPlayerDto> players = parsed.playerMappings().stream()
+                .filter(m -> idByCsvName.containsKey(m.csvName()))
+                .map(m -> new CsvImportDto.MappedPlayerDto(
+                        idByCsvName.get(m.csvName()), m.minutesPlayed(), m.positionMinutes(), m.isStarter()))
+                .collect(Collectors.toList());
+        assertThat(players).hasSize(4);
+
+        when(tournamentRepository.findById(90L)).thenReturn(Optional.of(tournamentOfSize(90L, 9)));
+        CsvImportDto.ConfirmRequest req = new CsvImportDto.ConfirmRequest(
+                "create", null, 90L, parsed.csvMatchDate(), "Testopolis Rovers", false,
+                parsed.csvGoalsFor(), parsed.csvGoalsAgainst(), false, players, List.of(), List.of(),
+                "test-game-9v9.csv", "1-3-2-3");
+
+        assertThatThrownBy(() -> newService().confirm(req, "test-game-9v9.csv"))
+                .satisfies(e -> assertExactBadRequest(e,
+                        "This CSV has minutes in its CM column, which only a 1-2-1-2-2-1 SubTime export has, "
+                                + "but the formation is 1-3-2-3 \u2014 set the Formation picker to 1-2-1-2-2-1 "
+                                + "and import again."));
+        verifyNothingWritten();
+    }
+
+    private static List<CsvImportDto.PositionMinute> minutes(Object... labelThenMinutes) {
+        List<CsvImportDto.PositionMinute> list = new java.util.ArrayList<>();
+        for (int i = 0; i < labelThenMinutes.length; i += 2) {
+            list.add(new CsvImportDto.PositionMinute((String) labelThenMinutes[i], (Integer) labelThenMinutes[i + 1]));
+        }
+        return list;
+    }
+
+    static Stream<org.junit.jupiter.params.provider.Arguments> columnOnlyTheOtherExportHas() {
+        // (name, mode, stored, sent, payload, column, formation, other)
+        return Stream.of(
+                org.junit.jupiter.params.provider.Arguments.of("1 create, default, a 1-3-2-3 row set",
+                        "create", null, null, ONE_ROW_OF_EVERY_1323_LABEL, "CB", "1-2-1-2-2-1", "1-3-2-3"),
+                org.junit.jupiter.params.provider.Arguments.of("2 create, sent 1-2-1-2-2-1, CF",
+                        "create", null, "1-2-1-2-2-1", minutes("CF", 8), "CF", "1-2-1-2-2-1", "1-3-2-3"),
+                org.junit.jupiter.params.provider.Arguments.of("3 create, sent 1-3-2-3, a 1-2-1-2-2-1 row set",
+                        "create", null, "1-3-2-3", ONE_ROW_OF_EVERY_LABEL, "CM", "1-3-2-3", "1-2-1-2-2-1"),
+                org.junit.jupiter.params.provider.Arguments.of("4 create, sent 1-3-2-3, ST",
+                        "create", null, "1-3-2-3", minutes("ST", 9), "ST", "1-3-2-3", "1-2-1-2-2-1"),
+                org.junit.jupiter.params.provider.Arguments.of("5 attach, keep stored 1-3-2-3, ST",
+                        "attach", "1-3-2-3", null, minutes("LF", 7, "ST", 9), "ST", "1-3-2-3", "1-2-1-2-2-1"),
+                org.junit.jupiter.params.provider.Arguments.of("6 attach, nothing stored (fallback), CB",
+                        "attach", null, null, minutes("GK", 1, "CB", 3), "CB", "1-2-1-2-2-1", "1-3-2-3"),
+                org.junit.jupiter.params.provider.Arguments.of("7 attach, stored 1-2-1-2-2-1, sent 1-3-2-3, CM",
+                        "attach", "1-2-1-2-2-1", "1-3-2-3", minutes("CM", 5), "CM", "1-3-2-3", "1-2-1-2-2-1"));
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("columnOnlyTheOtherExportHas")
+    void confirm_9v9_columnOnlyTheOtherExportHas_isA400BeforeAnyWrite(
+            String name, String mode, String stored, String sent, List<CsvImportDto.PositionMinute> payload,
+            String column, String formation, String other) {
+        Match existing = null;
+        CsvImportDto.ConfirmRequest req;
+        if ("create".equals(mode)) {
+            // Only the tournament lookup is reached; strict stubs fail any stub the 400 never uses.
+            when(tournamentRepository.findById(90L)).thenReturn(Optional.of(tournamentOfSize(90L, 9)));
+            req = createRequest(90L, player(payload), sent);
+        } else {
+            existing = Match.builder().id(55L).tournament(tournamentOfSize(955L, 9)).formation(stored).build();
+            when(matchRepository.findById(55L)).thenReturn(Optional.of(existing));
+            req = attachRequest(55L, player(payload), sent);
+        }
+
+        assertThatThrownBy(() -> newService().confirm(req, "test.csv"))
+                .satisfies(e -> assertExactBadRequest(e, formationCheckReason(column, formation, other)));
+        verifyNothingWritten();
+        if (existing != null) {
+            assertThat(existing.getFormation()).isEqualTo(stored);
+        }
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("zeroMinuteColumnOfTheOtherExport")
+    void confirm_9v9_zeroMinuteColumnOfTheOtherExport_isIgnored(
+            String name, String sent, List<CsvImportDto.PositionMinute> payload, String expectedFormation) {
+        stubCreateMode(90L, 9);
+        stubPlayer(PLAYER_ID, "Test Player");
+
+        newService().confirm(createRequest(90L, player(payload), sent), "test.csv");
+
+        assertThat(savedPositionMinutesByPlayerId().get(PLAYER_ID)).isEqualTo(Map.of("GK", 60));
+        ArgumentCaptor<Match> matchCaptor = ArgumentCaptor.forClass(Match.class);
+        verify(matchRepository).save(matchCaptor.capture());
+        assertThat(matchCaptor.getValue().getFormation()).isEqualTo(expectedFormation);
+    }
+
+    static Stream<org.junit.jupiter.params.provider.Arguments> zeroMinuteColumnOfTheOtherExport() {
+        return Stream.of(
+                org.junit.jupiter.params.provider.Arguments.of("default, CB 0 and CF 0",
+                        null, minutes("GK", 60, "CB", 0, "CF", 0), "1-2-1-2-2-1"),
+                org.junit.jupiter.params.provider.Arguments.of("1-3-2-3, CM 0 and ST 0",
+                        "1-3-2-3", minutes("GK", 60, "CM", 0, "ST", 0), "1-3-2-3"));
+    }
+
+    @Test
+    void confirm_1323_collisionOutsideTheLmRmPair_isStillA400() {
+        // D-117-06's carve-out is only the LM+RM pair: LF and LW both map to LW under 1-3-2-3 and
+        // neither is a foreign column, so this still reaches the collision 400.
+        stubCreateMode(90L, 9);
+        stubPlayer(PLAYER_ID, "Test Player");
+
+        assertThatThrownBy(() -> newService().confirm(
+                createRequest(90L, player(minutes("LF", 10, "LW", 5)), "1-3-2-3"), "test.csv"))
+                .satisfies(e -> assertExactBadRequest(e,
+                        "Position labels LF and LW both map to LW for Test Player in this 9v9 match "
+                                + "(formation 1-3-2-3) \u2014 remove one column from the CSV and re-import."));
+        verify(statRepository, never()).save(any(PlayerMatchStat.class));
+    }
+
     // ── D-116-05: two labels collapsing to one code is a 400, never a silent sum ─────────────
 
     @Test

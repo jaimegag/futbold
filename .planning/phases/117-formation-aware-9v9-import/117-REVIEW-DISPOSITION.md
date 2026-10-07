@@ -5,11 +5,11 @@ titles: json
 findings:
   - id: IN-01
     severity: info
-    disposition: deferred
+    disposition: fixed
     title: "The 9-to-non-9 clear is lossy, and a 9 → 7 → 9 round trip cannot restore it"
   - id: IN-02
     severity: info
-    disposition: deferred
+    disposition: fixed
     title: "D-117-14 makes three translator cells unreachable from confirm, and the translator's table doesn't say so"
 open: 0
 total: 2
@@ -20,8 +20,8 @@ recorded: 2026-10-07T18:40:00Z
 
 | Finding | Severity | Disposition | Source |
 |---------|----------|-------------|--------|
-| IN-01 | info | deferred | named residual (CLAUDE.md rule 2; one gap-closure round used by 117-05/06) |
-| IN-02 | info | deferred | named residual (CLAUDE.md rule 2; one gap-closure round used by 117-05/06) |
+| IN-01 | info | fixed | operator-approved follow-up 2026-10-07: clear removed, formation gated on read in `MatchService`; TournamentControllerIT round-trip test |
+| IN-02 | info | fixed | operator-approved follow-up 2026-10-07: `PositionLabelTranslator` javadoc names the unreachable cells |
 
 Dispositions: `open` (recorded, not yet triaged), `fixed`, `skipped`, `deferred`.
 Set `deferred` by hand and put the reason in the Source cell; both are preserved.

@@ -27,6 +27,10 @@ import java.util.Set;
  * tournament with a NULL squad size is treated as 7, mirroring TournamentForm's {@code ?? 7} and
  * V13's backfill. The formation is consulted only for a 9v9 match; a NULL formation there means
  * 1-2-1-2-2-1, which is Phase 116's 9v9 map. Phase 117 built what D-116-08 forecast.
+ *
+ * <p>D-117-14: under 9v9, confirm refuses the other formation's columns before translating, so the
+ * 1-2-1-2-2-1 CB/CF cells and the 1-3-2-3 CM/ST cells are reached only by this class's own unit
+ * tests. A stray CF under 1-2-1-2-2-1 is now kept out by that 400, not by the CF -> ST mapping.
  */
 final class PositionLabelTranslator {
 

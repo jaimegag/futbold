@@ -1,7 +1,6 @@
 package com.futbold.match;
 
 import org.springframework.data.jpa.repository.JpaRepository;
-import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
@@ -22,9 +21,4 @@ public interface MatchRepository extends JpaRepository<Match, Long> {
     List<Match> findByTournamentIdAndStatus(Long tournamentId, MatchStatus status);
 
     List<Match> findByTournamentIdAndRoundIsNotNull(Long tournamentId);
-
-    /** D-117-14 / review IN-01: a non-9v9 match holds NULL, so clear one tournament's stored formations. */
-    @Modifying
-    @Query("UPDATE Match m SET m.formation = NULL WHERE m.tournament.id = :tournamentId AND m.formation IS NOT NULL")
-    int clearFormationByTournamentId(@Param("tournamentId") Long tournamentId);
 }

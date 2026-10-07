@@ -130,6 +130,11 @@ Requirements: IMPT-17 (assessment + operator pick, satisfied by D-117-01 below),
   size is edited away from 9, is fixed in the same round: changing `squadSize` away from 9 clears
   `formation` on that tournament's matches, so D-117-02's "non-9v9 match holds NULL" stays true.
   Operator decision, 2026-10-07, folding IN-01 into 117-05 rather than leaving it a residual.)*
+  *(Superseded 2026-10-07 by the re-review's IN-01, operator decision: the clear was lossy, since a
+  mistaken 9 -> 7 -> 9 edit erased every stored formation. The column is now left alone on a
+  squad-size edit, and `MatchService` reports `formation` as null while the tournament is not 9v9.
+  D-117-02's "non-9v9 match holds NULL" now holds at the API, not in the column; a correcting edit
+  back to 9 restores the stored value.)*
 
 ### Claude's Discretion
 

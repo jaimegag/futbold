@@ -309,7 +309,9 @@ public class MatchService {
             m.getPenaltyFor(),
             m.getPenaltyAgainst(),
             m.getRound() != null ? m.getRound().name() : null,
-            m.getFormation(),
+            // Review IN-01: a formation means something only while the tournament is 9v9 (D-117-02).
+            // Gated on read, not cleared on a squad-size edit, so a corrected edit restores it.
+            Integer.valueOf(9).equals(m.getTournament().getSquadSize()) ? m.getFormation() : null,
             deriveResult(m));
     }
 

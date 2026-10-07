@@ -1,6 +1,7 @@
 package com.futbold.tournament;
 
 import com.futbold.match.Match;
+import com.futbold.match.MatchDto;
 import com.futbold.match.MatchRepository;
 import org.junit.jupiter.api.*;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -122,39 +123,64 @@ class TournamentControllerIT {
         assertThat(updated.squadSize()).isEqualTo(11);
     }
 
-    // D-117-14 / review IN-01: a non-9v9 match holds a NULL formation (D-117-02), so editing a
-    // tournament's squad size away from 9 clears the formation on that tournament's matches only.
-    // 7 -> 9 leaves NULL, which D-117-13's fallback reads as 1-2-1-2-2-1 at the next import.
+    // Review IN-01 (re-review): a squad-size edit never touches the stored formation; the match API
+    // reports it only while the tournament is 9v9 (D-117-02), so a corrected edit restores it.
     @ParameterizedTest(name = "{0} -> {1}")
     @CsvSource(value = {"9, 7, NULL", "9, 11, NULL", "9, 9, 1-3-2-3", "7, 9, NULL"}, nullValues = "NULL")
-    void updateTournament_squadSizeEdit_clearsFormationOnlyWhenLeavingNine(
+    void updateTournament_squadSizeEdit_hidesFormationOnlyWhileNotNine(
             int from, int to, String expectedFormationOfA) {
-        var a = restTemplate.postForEntity(baseUrl(),
-            new TournamentDto.CreateTournamentRequest("Torneo A", "LEAGUE", "2025", null, null, 90, from),
-            TournamentDto.TournamentResponse.class).getBody();
-        var b = restTemplate.postForEntity(baseUrl(),
-            new TournamentDto.CreateTournamentRequest("Torneo B", "LEAGUE", "2025", null, null, 90, 9),
-            TournamentDto.TournamentResponse.class).getBody();
-        Match matchOfA = matchRepository.save(Match.builder()
-            .tournament(tournamentRepository.getReferenceById(a.id()))
-            .matchDate(LocalDate.of(2025, 3, 1)).opponent("Rival A")
-            .formation(from == 9 ? "1-3-2-3" : null).build());
-        Match matchOfB = matchRepository.save(Match.builder()
-            .tournament(tournamentRepository.getReferenceById(b.id()))
-            .matchDate(LocalDate.of(2025, 3, 2)).opponent("Rival B")
-            .formation("1-3-2-3").build());
+        var a = createTournament("Torneo A", from);
+        var b = createTournament("Torneo B", 9);
+        String storedOfA = from == 9 ? "1-3-2-3" : null;
+        Match matchOfA = saveMatch(a.id(), "Rival A", storedOfA);
+        Match matchOfB = saveMatch(b.id(), "Rival B", "1-3-2-3");
 
-        var updateReq = new TournamentDto.UpdateTournamentRequest(
-            "Torneo A", "LEAGUE", "2025", null, null, 90, to);
-        var response = restTemplate.exchange(baseUrl() + "/" + a.id(),
-            HttpMethod.PUT, new HttpEntity<>(updateReq), TournamentDto.TournamentResponse.class);
+        var response = updateSquadSize(a.id(), "Torneo A", to);
 
         assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
         assertThat(response.getBody().squadSize()).isEqualTo(to);
+        assertThat(apiFormation(matchOfA.getId())).isEqualTo(expectedFormationOfA);
+        assertThat(apiFormation(matchOfB.getId())).isEqualTo("1-3-2-3");
         assertThat(matchRepository.findById(matchOfA.getId()).orElseThrow().getFormation())
-            .isEqualTo(expectedFormationOfA);
-        assertThat(matchRepository.findById(matchOfB.getId()).orElseThrow().getFormation())
-            .isEqualTo("1-3-2-3");
+            .isEqualTo(storedOfA);
+    }
+
+    @Test
+    void updateTournament_squadSizeRoundTrip_nineSevenNine_restoresFormation() {
+        var a = createTournament("Torneo A", 9);
+        Match match = saveMatch(a.id(), "Rival A", "1-3-2-3");
+
+        updateSquadSize(a.id(), "Torneo A", 7);
+        assertThat(apiFormation(match.getId())).isNull();
+        updateSquadSize(a.id(), "Torneo A", 9);
+
+        assertThat(apiFormation(match.getId())).isEqualTo("1-3-2-3");
+    }
+
+    private TournamentDto.TournamentResponse createTournament(String name, int squadSize) {
+        return restTemplate.postForEntity(baseUrl(),
+            new TournamentDto.CreateTournamentRequest(name, "LEAGUE", "2025", null, null, 90, squadSize),
+            TournamentDto.TournamentResponse.class).getBody();
+    }
+
+    private Match saveMatch(Long tournamentId, String opponent, String formation) {
+        return matchRepository.save(Match.builder()
+            .tournament(tournamentRepository.getReferenceById(tournamentId))
+            .matchDate(LocalDate.of(2025, 3, 1)).opponent(opponent)
+            .formation(formation).build());
+    }
+
+    private ResponseEntity<TournamentDto.TournamentResponse> updateSquadSize(Long id, String name, int squadSize) {
+        var updateReq = new TournamentDto.UpdateTournamentRequest(name, "LEAGUE", "2025", null, null, 90, squadSize);
+        return restTemplate.exchange(baseUrl() + "/" + id,
+            HttpMethod.PUT, new HttpEntity<>(updateReq), TournamentDto.TournamentResponse.class);
+    }
+
+    private String apiFormation(Long matchId) {
+        var response = restTemplate.getForEntity(
+            "http://localhost:" + port + "/api/matches/" + matchId, MatchDto.MatchResponse.class);
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
+        return response.getBody().formation();
     }
 
     @Test

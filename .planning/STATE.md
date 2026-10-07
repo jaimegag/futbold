@@ -2,20 +2,20 @@
 gsd_state_version: "1.0"
 milestone: v5.9
 milestone_name: Position Roles, Formation Import & gsd-core 1.16
-current_phase: 116
-current_phase_name: Position Roles & Format-Aware Translation
-status: executing
-stopped_at: "Phase 116 executed (4/4 plans), code-reviewed (0 critical, 1 warning open) and verified human_needed; 6 UAT items in 116-UAT.md; next /gsd-verify-work 116"
-last_updated: "2026-10-07T01:41:34.150Z"
+current_phase: 117
+current_phase_name: Formation-Aware 9v9 Import
+status: planning
+stopped_at: "Phase 116 complete (UAT 6/6, verification passed, threats_open 0, Nyquist-compliant); Phase 117 not yet discussed (no 117-CONTEXT.md, no 117-UI-SPEC.md)"
+last_updated: "2026-10-07T03:21:30.805Z"
 last_activity: 2026-10-06
-last_activity_desc: 116-04 real-browser and real-database verification complete
-state_head: d25c2662fd36b328d7a3f364ce82e8f6227ec2e9
+last_activity_desc: Phase 116 complete, transitioned to Phase 117
+state_head: e21d31c8b4d6e9bc85282270efbb2d0247c0b30f
 progress:
   total_phases: 4
-  completed_phases: 0
+  completed_phases: 1
   total_plans: 4
   completed_plans: 4
-  percent: 0
+  percent: 25
 ---
 
 # Project State: Futbold
@@ -31,10 +31,10 @@ See: .planning/PROJECT.md (updated 2026-10-05 at the v5.9 start)
 
 ## Current Position
 
-Phase: 116 (Position Roles & Format-Aware Translation) — EXECUTING
-Plan: 116-01, 116-02, 116-03 and 116-04 complete (4 of 4); phase verification and UAT pending (116-04 flags the pitch bounding-rectangle truth for UAT)
-Status: Executing Phase 116
-Last activity: 2026-10-06 — 116-04 real-browser and real-database verification complete
+Phase: 117 — Formation-Aware 9v9 Import
+Plan: Not started
+Status: Ready to plan
+Last activity: 2026-10-06 — Phase 116 complete, transitioned to Phase 117
 
 ## Milestone History — v5.1 (closed 2026-09-19)
 
@@ -301,16 +301,20 @@ promoted from PROJECT.md, and one Phase 80 residual. Same posture as v4.1 and v4
 ## Session Continuity
 
 Last session: 2026-10-07T01:41:34.124Z
-Stopped at: Completed 116-01-PLAN.md
+Stopped at: Phase 116 complete (UAT 6/6, verification passed, threats_open 0, Nyquist-compliant); Phase 117 not yet discussed (no 117-CONTEXT.md, no 117-UI-SPEC.md)
 Resume file: None
 
 ## Operator Next Steps
 
-- Discuss Phase 116 with /gsd-discuss-phase 116 (no 116-CONTEXT.md yet). Its ROADMAP entry carries
-  `**UI hint**: yes`, so /gsd-ui-phase 116 sits between discuss and plan.
-- Phase 117 depends on 116 and opens with an options assessment plus an operator decision before
-  any build. Phases 118 (gsd-core 1.16.0) and 119 (residuals) are independent of 116/117 and of
-  each other, and each also needs /gsd-discuss-phase first.
+- Discuss Phase 117 with /gsd-discuss-phase 117 (no 117-CONTEXT.md yet). Its ROADMAP entry carries
+  `**UI hint**: yes`, so /gsd-ui-phase 117 sits between discuss and plan. It opens with an options
+  assessment plus an operator decision (IMPT-17) before any build.
+- Phases 118 (gsd-core 1.16.0) and 119 (residuals) are independent of 117 and of each other, and
+  each also needs /gsd-discuss-phase first.
+- Phase 116 code-review WR-01 (squad_size editable after position history exists) is still `open`
+  in 116-REVIEW-DISPOSITION.md: triage it (named residual, deferred todo, or the reviewer's small fix).
+- Drop `futbold_demo` when done with it (CLAUDE.md); the dev backend/frontend from 116 UAT are still
+  running against it.
 
 ### Quick Tasks Completed
 

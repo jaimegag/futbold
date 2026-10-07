@@ -1,7 +1,7 @@
 ---
 phase: 116-position-roles-format-aware-translation
 verified: 2026-10-07T02:10:00Z
-status: human_needed
+status: passed
 score: 11/17 must-haves verified
 covered_files:
   - .planning/milestones/v5.1-phases/96-position-vocabulary-import-translation/96-CONTEXT.md
@@ -27,10 +27,16 @@ covered_files:
   - frontend/src/types/player.ts
   - frontend/src/types/position.test.ts
   - scripts/seed-demo.sql
+
 covered_digest: "v2:sha256:13650792d8d6000cb0edc93e76cbca4c56805238ea693406bd7dbe00cfa541b0"
 covered_files_note: "REQUIREMENTS.md, ROADMAP.md and STATE.md are deliberately excluded (CLAUDE.md 'Verification fingerprints'). CLAUDE.md is also excluded although this phase edited it: it is a live repo-wide doc that later phases (e.g. 118) edit, so listing it would stale this report with no change to phase 116's code. Its V17 / eight-IT edits are evidenced in the report body."
 behavior_unverified: 2
-overrides_applied: 0
+overrides_applied: 1
+overrides:
+  - must_have: "UI-SPEC E3 (overflow): in a card that holds LW or RW together with LM/LCM (or RM/RCM), no LW/RW dot's bounding rectangle intersects an LCM/RCM/LM/RM dot's"
+    reason: "Rectangles are a stricter proxy than the UI-SPEC's 'no dot overlaps'. The circles are clear on real data, no 1-2 point nudge can satisfy the rectangle wording, and D-116-10 improved LW/LCM separation over the pre-phase y=24. Worst-case edge contact at equal LW/LCM shares matches the existing midfield-line tolerance (D-98)"
+    accepted_by: "operator (116-UAT.md test 3, reading (a))"
+    accepted_at: "2026-10-07T03:10:00Z"
 behavior_unverified_items:
   - truth: "D-116-04 adjacency: a stat holding both a source code and its target code (LB+LCB, RB+RCB, 9v9 CM+CDM) makes V16 abort with a PRIMARY KEY violation and Flyway rolls the whole migration back (no merge, no partial rewrite)"
     test: "Against a throwaway Postgres at V15, seed one stat holding LB and LCB in a 7v7 tournament, then run Flyway to 16"

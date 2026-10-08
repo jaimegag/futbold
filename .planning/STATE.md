@@ -5,11 +5,11 @@ milestone_name: Position Roles, Formation Import & gsd-core 1.16
 current_phase: 118
 current_phase_name: gsd-core 1.16.0 Upgrade & Notes Refresh
 status: planning
-stopped_at: "Phase 117 complete; Phase 118 not yet discussed (no 118-CONTEXT.md; UI hint: no)"
-last_updated: "2026-10-07T23:23:52.665Z"
+stopped_at: "Phase 118 context gathered; next /gsd-plan-phase 118 (118-CONTEXT.md present, UI hint: no)"
+last_updated: "2026-10-08T01:48:20.296Z"
 last_activity: 2026-10-07
-last_activity_desc: Phase 117 complete, transitioned to Phase 118
-state_head: e7694df45f2d78846fced00488506207f35540b9
+last_activity_desc: Phase 118 context gathered
+state_head: 8853162f29895d9abbcfd088d9731e2ae9e02fac
 progress:
   total_phases: 4
   completed_phases: 2
@@ -33,8 +33,8 @@ See: .planning/PROJECT.md (updated 2026-10-05 at the v5.9 start)
 
 Phase: 118 — gsd-core 1.16.0 Upgrade & Notes Refresh
 Plan: Not started
-Status: Ready to discuss (no 118-CONTEXT.md)
-Last activity: 2026-10-07 — Phase 117 complete, transitioned to Phase 118
+Status: Ready to plan (118-CONTEXT.md captured 2026-10-07)
+Last activity: 2026-10-07 — Phase 118 context gathered
 
 ## Milestone History — v5.1 (closed 2026-09-19)
 
@@ -300,9 +300,9 @@ promoted from PROJECT.md, and one Phase 80 residual. Same posture as v4.1 and v4
 
 ## Session Continuity
 
-Last session: 2026-10-07T18:23:40.264Z
-Stopped at: Phase 117 complete; Phase 118 not yet discussed (no 118-CONTEXT.md; UI hint: no)
-Resume file: None
+Last session: 2026-10-08T01:48:20.258Z
+Stopped at: Phase 118 context gathered; next /gsd-plan-phase 118 (118-CONTEXT.md present, UI hint: no)
+Resume file: .planning/phases/118-gsd-core-1-16-0-upgrade-notes-refresh/118-CONTEXT.md
 
 ## Operator Next Steps
 

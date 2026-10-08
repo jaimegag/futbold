@@ -202,7 +202,7 @@ unmentioned.
 | `.planning/todos/` | stays live (container) | Holds no files of its own — decomposed into the two child rows below, both of which stay live, so the directory itself is never moved or deleted as a unit. |
 | `.planning/todos/completed/` | stays live | It is the resolution half of a two-directory state machine that `/gsd-audit-uat` and the close workflow both read, and this very file cites a path inside it by name elsewhere. Archiving it breaks a live citation for no benefit. |
 | `.planning/todos/pending/` | stays live | The active work queue. |
-| `.planning/debug/` (open sessions) | stays live | Active `/gsd-debug` sessions, one file per slug; the pre-close audit (`audit-open`) lists any not yet `resolved`. First created in v5.6 (commit `b9a16fcb`, the G-111-4 diagnosis). A session left at `diagnosed` after its fix shipped blocks a verified closeout, so resolve it rather than acknowledge it. |
+| `.planning/debug/` (open sessions) | stays live | Active `/gsd-debug` sessions, one file per slug; the pre-close audit (`audit-open`) lists any not yet `resolved`; the debugger's own `knowledge-base.md` in that directory is a document, not a session, and `audit-open` skips it by name (`if (entry.name === DEBUG_KNOWLEDGE_BASE_FILENAME) continue;`, verified against gsd-core 1.16.0 on 2026-10-07). First created in v5.6 (commit `b9a16fcb`, the G-111-4 diagnosis). A session left at `diagnosed` after its fix shipped blocks a verified closeout, so resolve it rather than acknowledge it. |
 | `.planning/debug/resolved/` | stays live | Where `/gsd-debug` looks up a resolved slug, so archiving it would break that lookup. It mirrors `.planning/todos/completed/`. Each session's own `resolved:`/`resolved_by:` frontmatter is the provenance record. First used at the v5.6 close. |
 | `.planning/phases/` | archived per-milestone at close | Existing behavior, unchanged by this policy — moves into `.planning/milestones/<vX.Y>-phases/`. |
 | `.planning/milestones/` | stays live | It is the archive itself. |
@@ -282,16 +282,20 @@ Absent `NN-CONTEXT.md` → the next command is `/gsd-discuss-phase NN`. Present 
 is the right entry. If the ROADMAP phase's `**UI hint**` line reads `yes`, `/gsd-ui-phase NN` sits
 *between* discuss and plan, so routing straight to plan skips two steps rather than one.
 
-**Never route from STATE.md's `status:` or `stopped_at:` wording.** Whenever a next phase exists, both point at planning, and neither checks the next phase's `NN-CONTEXT.md`. `state-transition.cjs`'s `completePhaseCore` (via `phase.cjs`'s `cmdPhaseComplete`) makes two separate writes: the body `Status` field as the literal `Ready to plan`, which `state-document.cjs`'s exact-token table maps to `status: planning`, and the `## Session` `Stopped at:` line as `Phase [X] complete, ready to plan Phase [X+1]`, of which frontmatter `stopped_at` is a projection. `transition.md`'s `update_session_continuity_after_transition` step re-instructs the same `Stopped at:` line in prose (alongside `Last session:`/`Resume file:`, never `Status`) on every `transition.md` run, including execute-phase's post-completion delegation. Both are wrong whenever the next phase has no CONTEXT.md — the normal case right after a close. Mechanism re-checked against gsd-core 1.14.0 on 2026-09-26 and again against 1.15.0 on 2026-09-27 by source read (`state-transition.cjs:1668` and `:1732`, `transition.md`'s `Stopped at:` template).
+**Never route from STATE.md's `status:` or `stopped_at:` wording.** Whenever a next phase exists, both point at planning, and neither checks the next phase's `NN-CONTEXT.md`. `state-transition.cjs`'s `completePhaseCore` (via `phase.cjs`'s `cmdPhaseComplete`) makes two separate writes: the body `Status` field as the literal `Ready to plan`, which `state-document.cjs`'s exact-token table maps to `status: planning`, and the `## Session` `Stopped at:` line as `Phase [X] complete, ready to plan Phase [X+1]`, of which frontmatter `stopped_at` is a projection. `transition.md`'s `update_session_continuity_after_transition` step re-instructs the same `Stopped at:` line in prose (alongside `Last session:`/`Resume file:`, never `Status`) on every `transition.md` run, including execute-phase's post-completion delegation. Both are wrong whenever the next phase has no CONTEXT.md — the normal case right after a close. Re-checked against gsd-core 1.16.0 on 2026-10-07 by source read, and by a throwaway-worktree `phase.complete` run that wrote exactly these values (`status: planning`, `Status: Ready to plan`, `stopped_at: Phase 118 complete, ready to plan Phase 119`). Anchors: `completePhaseCore` carries `const statusValue = intent.isLastPhase ? 'All phases complete' : 'Ready to plan';` and the template literal `` `Phase ${intent.phaseNum} complete${intent.nextPhaseNum ? `, ready to plan Phase ${intent.nextPhaseNum}` : ''}` ``; `state-document.cjs` carries `'ready to plan': 'planning'`; `transition.md`'s `update_session_continuity_after_transition` template reads `Stopped at: Phase [X] complete, ready to plan Phase [X+1]`.
 
 The bitter part is that GSD gets this right twice and then throws it away: `next.md`'s "Route 6:
 Phase complete, next phase exists → advance" says `/gsd-discuss-phase <next-phase>`, and
 `transition.md`'s own `offer_next_phase` step branches on
 `ls .planning/phases/*[X+1]*/*-CONTEXT.md`. Both evaluations are in-session only. The unconditional
 "ready to plan" string is the one that gets **persisted**, so after a `/clear` it is the only signal
-a fresh session sees — and it points the wrong way. Verified against gsd-core 1.14.0 on 2026-09-25,
-and unchanged on 1.15.0 (2026-09-27), by source read (`state-transition.cjs`, `phase.cjs`, `transition.md`, `next.md`,
-`state-document.cjs`). Monitor-only, not filed upstream, per the 2026-08-22 operator decision.
+a fresh session sees — and it points the wrong way. On 1.16.0 (2026-10-07) `next.md` still reads
+`Route 6: Phase complete, next phase exists → advance` ... `→ Next action: /gsd-discuss-phase <next-phase>`,
+and `transition.md` still runs ``ls .planning/phases/*[X+1]*/*-CONTEXT.md 2>/dev/null || true``. One
+addition: that in-session `offer_next_phase` interactive block now carries the same
+`<if mode="interactive" AND="gates.confirm_transition != false">` condition as the confirmation
+described under "Phase completion" below, so with the flag off it is skipped and the persisted string is even more the only signal.
+Monitor-only, not filed upstream, per the 2026-08-22 operator decision.
 
 **Why this rule is in CLAUDE.md and not just a memory.** It has failed three times — 2026-08-28,
 2026-08-30 (right after closing Phase 86), and 2026-09-02 (right after closing Phase 89, which
@@ -330,8 +334,10 @@ REQUIREMENTS.md in one call:
 ~/.claude/gsd-core/bin/gsd_run query phase.complete N
 ```
 
-`gsd_run` is not on PATH with an npx-based install, hence the full path (or
-`node ~/.claude/gsd-core/bin/gsd-tools.cjs query phase.complete N` — identical effect).
+`gsd_run` is not on PATH with an npx-based install, hence the full path (re-checked on gsd-core
+1.16.0, 2026-10-07: `command -v gsd_run` finds nothing, and `bin/gsd_run` ends
+`exec node "$dir/gsd-tools.cjs" "$@"`), or call
+`node ~/.claude/gsd-core/bin/gsd-tools.cjs query phase.complete N` — identical effect.
 
 **The "Ready to mark done and move to Phase [X+1]?" prompt that used to stall the transition is
 switched off by config.** `.planning/config.json` carries `"gates": { "confirm_transition": false }`
@@ -345,8 +351,8 @@ worktree `config-set gates.confirm_transition false` was accepted, `config-get` 
 and `phase.complete` flipped the phase's ROADMAP checkbox with `roadmap_updated`,
 `state_updated` and `requirements_updated` all `true`
 (evidence: `.planning/phases/118-gsd-core-1-16-0-upgrade-notes-refresh/118-02-SUMMARY.md`).
-On 1.15.0 the same block was gated on `mode="interactive"` OR a custom mode, so the flag was a
-no-op under `interactive`. Two side effects: the same flag gates two display-only "Next Up"
+Per the 1.16.0 changelog (#4974/#5076), earlier versions honored `gates.*` only under a
+nonexistent `mode: custom`, so the flag was a no-op under `interactive`. Two side effects: the same flag gates two display-only "Next Up"
 blocks later in `transition.md`, which are skipped too (`verify-work.md` prints its own next-step
 list); and the incomplete-plans "safety rail" prompt is unconditional and still fires. Not yet
 observed through a real `/gsd-verify-work` close, so keep the checkbox grep above until one closes
@@ -406,13 +412,18 @@ column before `Directory` — folding unmapped columns losslessly into `Descript
 the header already matches either registered variant (`no-status`, which this repo uses, or
 `with-status`) or the section is absent.
 
-Verified against gsd-core 1.14.0 on 2026-09-25 by source read. **`/gsd-fast` and `/gsd-quick` don't
-run it the same way** (split from the prior single claim): `fast.md` runs it as a shell command
-whenever STATE.md has a Quick Tasks Completed section; `quick.md` only as a conditional prose
-instruction, depending on the model recognizing a legacy header first. **1.15.0 (#4736)
-moved `quick.md`'s Step 7c *append* onto the `quick-tasks-append` CLI** (new optional `--status`),
-so a `|` in a description is now escaped instead of corrupting the row. The *migrate* call there
-is still prose. Re-read on 1.15.0, 2026-09-27; `markdown-table.cjs` is byte-identical to 1.14.0. **Not permission to add a column:** `markdown-table.cjs` still rejects an
+Verified against gsd-core 1.16.0 on 2026-10-07 by source read. **`/gsd-fast` and `/gsd-quick` don't
+run it the same way:** `fast.md` runs it as a shell command (`gsd_run quick-tasks-migrate || true`,
+then `gsd_run quick-tasks-append --task "$TASK"`) whenever STATE.md has a Quick Tasks Completed
+section; `quick.md` only as a conditional prose instruction ("If the table already exists in a
+legacy (pre-registry) column format, first run `gsd_run quick-tasks-migrate`"), depending on the
+model recognizing a legacy header first. `quick.md` Step 7c *appends* through the
+`quick-tasks-append` CLI (`--quick-id`, `--slug`, `--task`, optional `--status`), so a `|` in a
+description is escaped instead of corrupting the row. Probed on 1.16.0: `quick-tasks-append --task
+probe-118` against a scratch copy of STATE.md returned `"variant": "no-status"` and appended
+`| 6 | probe-118 | 2026-10-07 | — | — |` at a moment when UTC was already 2026-10-08 and the
+local day was 2026-10-07, so the Date column is the operator's local day, not UTC (the earlier
+UTC-day skew, quick task `261004-5ta`, is gone). **Not permission to add a column:** `markdown-table.cjs` still rejects an
 unrecognized header on every path that skips the migrator — including `/gsd-complete-milestone`'s
 table reset (`applyQuickTasksReset` calls `resetQuickTaskRows` directly, with its own independent
 rejection) — and carries no equivalent migrator for ROADMAP, REQUIREMENTS or SECURITY.
@@ -421,29 +432,27 @@ rejection) — and carries no equivalent migrator for ROADMAP, REQUIREMENTS or S
 
 `.planning/REQUIREMENTS.md`'s traceability table (`| Requirement | Phase | Status |`) is parsed by
 the GSD CLI, not just read by humans. Two gates bound the vocabulary — and, re-read from the
-installed 1.14.0 source on 2026-09-21 and again on 1.15.0 on 2026-09-27, the two forward-flip gates **do not accept the same list**:
+installed gsd-core 1.16.0 source on 2026-10-07, the two forward-flip gates **do not accept the same list**:
 
 - `requirements mark-complete`'s forward-flip allowlist is **asymmetric across the two modules
-  that implement it**: `gsd-core/bin/lib/milestone.cjs:194` accepts only
-  `/^(pending|gaps found)$/i` — `Pending` or `Gaps Found`, **two** values, case-insensitive; while
-  `gsd-core/bin/lib/phase.cjs:3507` (was `:3344` on 1.14.0) accepts `/^(?:pending|in progress|gaps found)$/i` — the same
+  that implement it**: `gsd-core/bin/lib/milestone.cjs` (`if (/^(pending|gaps found)$/i.test(current.trim()))`)
+  accepts only `Pending` or `Gaps Found`, **two** values, case-insensitive; while
+  `gsd-core/bin/lib/phase.cjs` (`if (/^(?:pending|in progress|gaps found)$/i.test(current.trim()))`, under the
+  "#2788: accept `Gaps Found` too" comment) accepts the same
   two plus `In Progress`, **three** values. A row sitting at `In Progress` flips to `Complete`
-  through the `phase.cjs` path but not through the `milestone.cjs` path. This section previously
-  stated one combined three-value list attributed to both files — that was wrong for
-  `milestone.cjs`, which has never accepted `In Progress`.
+  through the `phase.cjs` path but not through the `milestone.cjs` path.
 - `revert-phase` flips back only from a cell that is `Complete` and nothing else (case-insensitive,
-  so `complete`/`COMPLETE` also match). Verified against gsd-core 1.14.0 on
-  2026-09-25 and 1.15.0 on 2026-09-27: `milestone.cjs`'s `cmdRequirementsRevertPhase` gates the flip on
-  `/^complete$/i.test(current.trim())`; `phase.cjs` has no second revert implementation.
+  so `complete`/`COMPLETE` also match). Verified against gsd-core 1.16.0 on
+  2026-10-07: `milestone.cjs`'s `cmdRequirementsRevertPhase` gates the flip on
+  `if (/^complete$/i.test(current.trim()))`; no `/^complete$/i` gate appears in `phase.cjs`.
 
 A cell carrying anything else — `Complete (adversarially proven, 85-05)`,
 `Already satisfied (standing criterion)` — matches neither gate and **fails silently in both
 directions**. `mark-complete` returns `updated: false` with *every* bucket empty: not
 `already_complete`, not `not_found`, not `table_unmatched`. A caller checking those buckets sees a
 clean result and concludes success, and the row can never be moved again by tooling. Verified
-against gsd-core 1.11.0 on 2026-08-29 and re-read from the installed source again on 1.14.0
-(2026-09-21) — see the asymmetric two-file breakdown above, which corrects this section's former
-single combined-list claim; the checkbox
+against gsd-core 1.11.0 on 2026-08-29 (the silent-failure behavior itself was not re-probed on 1.16.0; only the
+two allowlists above were re-read); the checkbox
 surface is rolled back to match (#2788 defect 2), so the two surfaces stay consistent while both
 stay stuck.
 
@@ -469,16 +478,24 @@ change to its code. It also downgrades `/gsd-complete-milestone`'s readiness che
 reports `phase_complete: false`) to an override closeout. This hit every phase at the v5.1 close,
 and 102/103 at the v5.3 close.
 
-**1.15.0 fixed the cause upstream (#4623), and the rule stays anyway.** Fingerprint v2 (`v2:sha256:…`,
-`verification.cjs`'s `isSharedPlanningDoc`) leaves the direct children of `.planning/` out of the
-digest by construction. A shared planning doc listed in `covered_files` is still checked for
-existence, but its bytes no longer count. It does **not** rescue existing reports. A stored digest
-recomputes under its own version, so every v1 report written before 2026-09-27 keeps v1 semantics,
-and still goes stale on a REQUIREMENTS.md edit, until it is re-fingerprinted. Listing these files
-earns nothing under v2 either, so keep them out. `verification.fingerprint` also now accepts
-`--files a,b` and repeated `--files` flags, and rejects a missing phase dir instead of digesting
-the wrong set. The `stale` status now routes to `gsd-verifier` rather than looping back into
-`/gsd-verify-work`.
+**Upstream fixed the cause (v2 in 1.15.0, #4623), and the rule stays anyway.** Verified against
+gsd-core 1.16.0 on 2026-10-07 by source read of `verification.cjs`: new fingerprints are `v3:sha256:…`
+(`const FINGERPRINT_VERSION = 3;`). `isSharedPlanningDoc` (v2) leaves the direct children of
+`.planning/` out of the digest by construction, and v3 (#5095) adds that a `*-VERIFICATION.md`
+report is "never an input to its own digest" and that the hashed set is the declared list UNIONED
+with the phase's own live `*-PLAN.md`/`*-SUMMARY.md`. A shared planning doc listed in
+`covered_files` is still checked for existence, but its bytes no longer count. It does **not**
+rescue existing reports: "A stored digest names its own version (`v<N>:sha256:…`), and
+`readVerificationStatus` recomputes under the STORED version", so a v1 report keeps v1 semantics
+(shared documents included) and still goes stale on a REQUIREMENTS.md edit until it is
+re-fingerprinted; a v1/v2 report that listed itself needs one re-fingerprint. Listing these files
+earns nothing under v2 or v3 either, so keep them out. `verification.fingerprint` accepts
+`--files a,b` and repeated `--files` flags, and rejects a missing phase dir ("phase directory not
+found: ... verification.fingerprint takes the phase directory first, then the covered files")
+instead of digesting the wrong set. A `stale` report has one route on 1.16.0: the
+`execute-phase` route, whose regenerating step is `verify_phase_goal`, which re-runs the verifier
+and regenerates the report and its digest; `/gsd-verify-work` runs the same step when the status
+is `stale` (`VERIFICATION_ROUTES`: "`stale` has ONE route: `execute-phase`").
 
 If a report is already stale, first run `git diff --quiet <verification-commit> HEAD -- <file>` on
 each covered file. If the **only** changed file is a milestone-wide planning file, dropping it and

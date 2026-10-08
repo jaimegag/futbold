@@ -342,7 +342,7 @@ rules 1 and 5).
   5. `bash scripts/__tests__/doc-links.test.sh` prints "Results: N passed, 0 failed" in a clean
      throwaway worktree (CLAUDE.md is a live doc), and the scratch worktrees are removed afterwards.
 
-**Plans**: 3/3 plans executed
+**Plans**: 3/4 plans executed
 **UI hint**: no
 
 Plans:
@@ -357,6 +357,10 @@ Plans:
 **Wave 3**
 
 - [x] 118-03-PLAN.md — Memory notes and close-out (DOC-25). Tracer: `gsd-phase-completion-not-automatic.md` taken from the 118-02 verdict through to the D-17 table. Then the D-18 duplicates (including MEMORY.md's inline archival block), the record-session note re-verified per state verb in a throwaway worktree, and every ledger-routed note. Then the D-10 text amendment (or a recorded no-op), the folded todo closed with `git mv` (D-08), and the final clean-HEAD doc-links gate with scratch cleanup (D-07)
+
+**Wave 4** (gap closure: 118-VERIFICATION gap, review WR-01)
+
+- [ ] 118-04-PLAN.md — Correct the `gates.confirm_transition` routing side effect in CLAUDE.md (DOC-25). Tracer: the installed 1.16.0 verify-work.md and transition.md anchors quoted first, then the "Phase completion" sentence rewritten to say the flag skips the only CONTEXT-aware Next Up block and verify-work's own list leads with `/gsd-plan-phase {next}`, to be overridden by the discuss-first `ls` check, and the routing paragraph's sole-signal clause replaced with both remaining signals pointing at planning; CLAUDE.md committed alone behind a clean-HEAD doc-links run. Then the discuss-first memory note, WR-01 set to fixed, and the phase-close hand-offs. Prose only, no guard
 
 ### Phase 119: Residuals Paydown
 
@@ -397,7 +401,7 @@ second token.
 |-------|----------------|--------|-----------|
 | 116 — Position Roles & Format-Aware Translation | 4/4 | Complete    | 2026-10-06 |
 | 117 — Formation-Aware 9v9 Import | 6/6 | Complete    | 2026-10-07 |
-| 118 — gsd-core 1.16.0 Upgrade & Notes Refresh | 3/3 | In Progress | - |
+| 118 — gsd-core 1.16.0 Upgrade & Notes Refresh | 3/4 | In Progress | - |
 | 119 — Residuals Paydown | 0/0 | Not started | - |
 
 Phases 1–115 (v0.1–v5.8): all complete — see `.planning/milestones/` for per-milestone detail.

@@ -20,5 +20,8 @@
   "git": {
     "branching_strategy": "none",
     "allow_default_branch_commits": true
+  },
+  "gates": {
+    "confirm_transition": false
   }
 }

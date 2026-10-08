@@ -310,10 +310,14 @@ this file, because the decision they bound happens one step earlier than plannin
 true — e.g. `Phase 89 complete; Phase 90 not yet discussed (no 90-CONTEXT.md, no 90-UI-SPEC.md)` —
 rather than leaving the template string in place for the next session to trip over.
 
-### Phase completion is NOT automatic — verify the checkbox
+### Phase completion — still verify the checkbox after `/gsd-verify-work`
 
-`/gsd-verify-work` prints **"Phase N marked complete"** whether or not the transition actually
-ran. Do not trust that message. After finishing a phase, check:
+`/gsd-verify-work` prints **"Phase N marked complete"** after delegating the transition, and nothing
+checks that the write landed — verified against gsd-core 1.16.0 on 2026-10-07 by source read of
+`verify-work.md`: `Read and follow $HOME/.claude/gsd-core/workflows/transition.md.` is followed
+directly by `All tests passed. Phase {phase} marked complete.` (1.16.0 added a
+`phase uat-passed --require-verification` pre-check before the delegation; it verifies the report,
+not the write). So after finishing a phase, check:
 
 ```bash
 grep -n "Phase N" .planning/ROADMAP.md      # want [x], not [ ]
@@ -326,87 +330,48 @@ REQUIREMENTS.md in one call:
 ~/.claude/gsd-core/bin/gsd_run query phase.complete N
 ```
 
-`gsd_run` is GSD Core's standalone launcher; it just `exec`s `node .../gsd-core/bin/gsd-tools.cjs`.
-It is **not on PATH** with an npx-based install, so use the full path above (or call
+`gsd_run` is not on PATH with an npx-based install, hence the full path (or
 `node ~/.claude/gsd-core/bin/gsd-tools.cjs query phase.complete N` — identical effect).
 
-**Why it silently fails.** Three things compound. **All three re-verified against gsd-core 1.15.0
-on 2026-09-27 by source read. The bug has now survived SEVEN consecutive upgrades verbatim**
-(archived toolchain → 1.9.1 → 1.10.0 → 1.11.0 → 1.12.0 → 1.13.0 → 1.14.0 → 1.15.0):
+**The "Ready to mark done and move to Phase [X+1]?" prompt that used to stall the transition is
+switched off by config.** `.planning/config.json` carries `"gates": { "confirm_transition": false }`
+with `mode` left `interactive`. Verified against gsd-core 1.16.0 on 2026-10-07 by source read of
+`transition.md`: the only ask between the delegation and the `phase.complete` write is
+`<if mode="interactive" AND="gates.confirm_transition != false">` guarding
+`Ask: "Phase [X] complete — all [Y] plans finished. Ready to mark done and move to Phase [X+1]?"`,
+so `false` skips it. The workflow reads the flag from the raw `config.json` (a `cat` in its
+`<config-check>`), so it must be the nested `gates.confirm_transition` key. In a throwaway
+worktree `config-set gates.confirm_transition false` was accepted, `config-get` returned `false`,
+and `phase.complete` flipped the phase's ROADMAP checkbox with `roadmap_updated`,
+`state_updated` and `requirements_updated` all `true`
+(evidence: `.planning/phases/118-gsd-core-1-16-0-upgrade-notes-refresh/118-02-SUMMARY.md`).
+On 1.15.0 the same block was gated on `mode="interactive"` OR a custom mode, so the flag was a
+no-op under `interactive`. Two side effects: the same flag gates two display-only "Next Up"
+blocks later in `transition.md`, which are skipped too (`verify-work.md` prints its own next-step
+list); and the incomplete-plans "safety rail" prompt is unconditional and still fires. Not yet
+observed through a real `/gsd-verify-work` close, so keep the checkbox grep above until one closes
+cleanly.
 
-1. `verify-work.md` delegates the transition as *prose* — "Read and follow `transition.md`" — not a CLI call.
-2. `mode: interactive` (the `mode` key in `.planning/config.json`), and `transition.md` **blocks** on "Ready to mark done and move to Phase [X+1]?" before the write (`gsd_run query phase.complete`). `post_completion_mode` skips this gate only when the caller states completion already ran (execute-phase's auto-chain) — `verify-work.md` doesn't.
-3. `verify-work.md` prints "All tests passed. Phase {phase} marked complete." with nothing verifying a write occurred.
+`phase.complete` does not touch `PROJECT.md` (re-confirmed in the 1.16.0 worktree run) — moving
+shipped requirements from Active to Validated is still manual.
 
-`transition.md` is long and shifts between releases; re-locate every fragment above by content, never by line number.
+**A phase that needs UAT never closes its own todos — check `pending/` by hand.**
+`close_phase_todos` (#2433) moves every `.planning/todos/pending/*.md` whose `resolves_phase`
+matches to `completed/`. Re-grepped on gsd-core 1.16.0 on 2026-10-07: it exists in exactly one
+place, `execute-phase.md` (`<step name="close_phase_todos">`), positioned after `verify_phase_goal`
+and `update_roadmap`. When verification returns `human_needed`, that branch says "**Do NOT advance
+the phase from this branch.** Phase completion is handled by verify-work's auto-transition after
+UAT passes" and exits before reaching it. `verify-work.md` and `transition.md` have no todo-closing
+step, and neither does `complete-milestone.md`; `new-milestone.md` *tags* `resolves_phase` but
+never closes. Turning off the confirmation above does not change this. So a phase completing
+*without* human verification closes its todos, and a phase needing UAT does not — backwards, since
+UAT-requiring phases are the ones with user-facing surface and therefore the ones with todos filed
+against them. Phase 87 had three, all correctly tagged `resolves_phase: 87`, all left in `pending/`.
 
-**1.12.0 narrowed the blast radius without fixing the cause; 1.13.0 did not touch it either.**
-`phase complete` reports `roadmap_updated`/`state_updated` from a real content diff, not mere file
-existence, and resuming `/gsd-execute-phase` on a phase whose verification passed but whose run
-died before marking complete finishes the job and reaches `close_phase_todos`.
-
-Verified against gsd-core 1.14.0 on 2026-09-25 in a throwaway worktree, run twice (full evidence in
-`.planning/milestones/v5.4-phases/107-gsd-core-notes-refresh/107-01-SUMMARY.md`): run 1's three flags were all
-`true` with a real diff behind each; run 2 correctly flipped `roadmap_updated`/`requirements_updated`
-to `false` while `state_updated` stayed `true` (only a timestamp changed) — a discrimination
-`fs.existsSync()` could never produce, and `cmdPhaseComplete` sets all three flags only via
-`contentChangedAfterNormalize`. The resume-and-close
-claim holds too: `execute-phase.md`'s "resuming at update_roadmap (#3684)" branch continues into
-`update_roadmap` → `auto_copy_learnings` → `close_phase_todos`. Neither touches the
-prose-delegation + interactive-confirm wall above, so **keep verifying the checkbox.**
-
-**1.13.0 fixed two ways `phase complete` picked the WRONG phase.** Completing a phase no longer
-jumps backwards into an archived milestone (on a newest-milestone-first ROADMAP.md with collapsed
-archived milestones below the active one, the collapsed archive used to leak into the scan), and no
-longer skips to the positionally-last phase on a mixed-grammar roadmap (dash-separated `- [ ]
-**Phase N — Name**` rows mixed with colon-separated ones). It also made `phase complete` warn when
-a ROADMAP `**Requirements**:` line under-selects REQ-IDs: a range (`REQ-01 … REQ-05`) is not
-expanded, and an ID with a glued `;`/`:` is not selected.
-
-Verified against gsd-core 1.14.0 on 2026-09-25. Archived-milestone-jump: **reachable here,
-confirmed live** — Phase 107's probe resolved Phase 107 as `next_phase: null` /
-`is_last_phase: true`, ROADMAP diff touching only Phase 107's rows, corroborated by `phase.cjs`
-scoping its next-phase scan through `extractCurrentMilestone`. Mixed-grammar: **not reachable here**
-(zero dash-grammar rows vs sixteen colon-grammar) — source read only: the checkbox pattern's
-separator class now accepts `[—–:-]`, not colon only. The `**Requirements**:` under-select warning
-is also source-read only (Phase 107's `**Requirements**:` line carries a single ID). None of these
-three 1.13.0 changes touches the wall above.
-
-**1.15.0 touched the phase-completion *predicate*, not the wall.** A verify-work skip recorded
-with a "Deferred follow-up" reason no longer blocks completion; closing a UAT session with
-deferrals offers to promote them into a `999.x` ROADMAP backlog entry. Plain unresolved skips
-still block. A UAT session where every row is blocked (0 passed) no longer flips VERIFICATION.md
-to `passed`. `phase complete` also stopped naming an already-`[x]` phase as next, stopped
-rewriting STATE.md prose outside `## Current Position`, and keeps hand-written trailing notes on
-the ROADMAP `**Plans:**` line. Changelog-and-source only, not exercised here. Steps 1–3 above are
-byte-for-byte the same text in 1.15.0's `verify-work.md` and `transition.md`.
-
-**Ordering does not matter.** Running `/gsd-secure-phase` before `/gsd-verify-work` does *not*
-fix it — that only satisfies the `threats_open: 0` precondition, after which you hit the same
-prose-instruction + interactive-confirm wall. Confirmed empirically on Phase 75 (2026-07-31).
-
-Note `phase.complete` leaves two things stale that need a manual pass: the ROADMAP line's
-original descriptive text (e.g. a "pending UAT + security verification" caveat) and STATE.md's
-`last_activity`. It also does not touch PROJECT.md — moving shipped requirements from Active to
-Validated is still manual.
-
-**A phase that needs UAT never closes its own todos — same root cause, so check `pending/` by
-hand.** `close_phase_todos` (#2433) moves every `.planning/todos/pending/*.md` whose
-`resolves_phase` matches to `completed/`, and it exists in exactly one place: `execute-phase.md`,
-positioned *after* `verify_phase_goal`. When verification returns `human_needed`, that branch says
-"Do NOT advance the phase from this branch — phase completion is handled by verify-work's
-auto-transition after UAT passes" and exits before reaching it. `verify-work.md` has no
-todo-closing step at all; neither does `transition.md` or `complete-milestone.md` (all three
-grepped 2026-08-31, re-grepped on 1.15.0 2026-09-27: `close_phase_todos` still appears only in
-`execute-phase.md`; `new-milestone.md` *tags* `resolves_phase` but never closes). So the rule inverts: a phase completing *without* human verification closes
-its todos, and a phase needing UAT does not — which is backwards, since UAT-requiring phases are
-the ones with user-facing surface and therefore the ones with todos filed against them. Phase 87
-had three, all correctly tagged `resolves_phase: 87`, all left in `pending/`.
-
-Until upstream fixes it, after any phase that went through `/gsd-verify-work`, run the workflow's
-own logic rather than moving files by hand (`awk` the `resolves_phase` out of each pending todo's
-frontmatter, `git mv` the matches, commit as `docs(phase-N): close K resolved todo(s)`) — the step
-body in `execute-phase.md` is the reference. Stale pending todos misreport `/gsd-progress` and
+After any phase that went through `/gsd-verify-work`, run the workflow's own logic rather than
+moving files by hand (`awk` the `resolves_phase` out of each pending todo's frontmatter, `git mv`
+the matches, commit as `docs(phase-N): close K resolved todo(s)`) — the step body in
+`execute-phase.md` is the reference. Stale pending todos misreport `/gsd-progress` and
 `/gsd-audit-uat` until someone notices.
 
 ### GSD parses these planning tables — don't change their column sets

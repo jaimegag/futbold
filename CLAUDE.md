@@ -556,12 +556,9 @@ The patch survived three upgrades (1.9.1 → 1.10.0 → 1.11.0) and is now redun
 **What to do at the next update instead:** run
 `bash .planning/milestones/v4.2-phases/83-gsd-core-tooling-defects/83-audit-count-sweep.sh`. It is
 now a *regression check on upstream*, not a proof our patch is live — it exits 0 only if `countReal`
-still adds the sentinel back in. Re-run on the 1.12.0 → 1.13.0 upgrade (2026-09-07): **10/10 PASS**,
-including the 6/7/9-todo sentinel cases and both idempotency/ordering checks. **Re-run again on the
-installed 1.14.0 (2026-09-21): 10/10 PASS**, same non-vacuity line (`executed 10/10 assertions,
-0 failed`) and final `=== SWEEP PASSED ===` banner, exit 0 — the upstream accumulator still holds.
-**Re-run on the 1.14.0 → 1.15.0 upgrade (2026-09-27): 10/10 PASS**, exit 0, even though `audit.cjs`
-itself changed in that release.
+still adds the sentinel back in. Re-run on the 1.15.0 → 1.16.0 upgrade (2026-10-07): **10/10 PASS**,
+`executed 10/10 assertions, 0 failed`, `=== SWEEP PASSED ===`, exit 0 — the upstream accumulator
+still holds.
 If it ever goes red,
 the recovery diff is still at
 `.planning/milestones/v4.2-phases/83-gsd-core-tooling-defects/83-audit-cjs-count-fix.patch`; apply

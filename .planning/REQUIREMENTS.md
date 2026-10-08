@@ -21,9 +21,9 @@
 
 ### Toolchain & Docs
 
-- [ ] **TOOL-03**: gsd-core is upgraded 1.15.0 → 1.16.0 with the installer output captured, and the standing regression probes are re-run and recorded: the audit-count sweep, the `init.phase-op 87` probe, and the 33-hook manifest hash check.
-- [ ] **TOOL-04**: gsd-core defect 2 (`milestone_name` read path) is re-probed on 1.16.0 in a between-milestones state (a throwaway worktree at the v5.8 close commit, since it only reproduces there); the standing monitor todo is closed if it is fixed, re-stamped if not.
-- [ ] **DOC-25**: Every CLAUDE.md section and memory note touched by the 1.16.0 changelog is re-verified, then updated, shrunk or retired, with its version stamp refreshed — including a probe of whether `gates.confirm_transition: false` removes the phase-completion wall. The doc-link gate passes in a clean worktree.
+- [x] **TOOL-03**: gsd-core is upgraded 1.15.0 → 1.16.0 with the installer output captured, and the standing regression probes are re-run and recorded: the audit-count sweep, the `init.phase-op 87` probe, and the 33-hook manifest hash check.
+- [x] **TOOL-04**: gsd-core defect 2 (`milestone_name` read path) is re-probed on 1.16.0 in a between-milestones state (a throwaway worktree at the v5.8 close commit, since it only reproduces there); the standing monitor todo is closed if it is fixed, re-stamped if not.
+- [x] **DOC-25**: Every CLAUDE.md section and memory note touched by the 1.16.0 changelog is re-verified, then updated, shrunk or retired, with its version stamp refreshed — including a probe of whether `gates.confirm_transition: false` removes the phase-completion wall. The doc-link gate passes in a clean worktree.
 
 ### Residuals
 
@@ -58,9 +58,9 @@
 | IMPT-16 | Phase 116 | Complete |
 | IMPT-17 | Phase 117 | Complete |
 | IMPT-18 | Phase 117 | Complete |
-| TOOL-03 | Phase 118 | Pending |
-| TOOL-04 | Phase 118 | Pending |
-| DOC-25 | Phase 118 | Pending |
+| TOOL-03 | Phase 118 | Complete |
+| TOOL-04 | Phase 118 | Complete |
+| DOC-25 | Phase 118 | Complete |
 | OPS-20 | Phase 119 | Pending |
 | DOC-26 | Phase 119 | Pending |
 | ROST-17 | Phase 119 | Pending |

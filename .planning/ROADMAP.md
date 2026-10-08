@@ -60,7 +60,7 @@ backfill), so V17 is next after that.
 
 - [x] **Phase 116: Position Roles & Format-Aware Translation** - LW/RW read as forwards, and match history and SubTime imports read LB/RB as LCB/RCB everywhere and CM as CDM in 9v9 only, via Flyway V16 (completed 2026-10-06)
 - [x] **Phase 117: Formation-Aware 9v9 Import** - The operator picks a formation-aware import option from a written assessment, then a 9v9 import translates SubTime labels per the chosen formation (1-2-1-2-2-1 default, 1-3-2-3) with no CSV hand-editing (completed 2026-10-07)
-- [ ] **Phase 118: gsd-core 1.16.0 Upgrade & Notes Refresh** - gsd-core is on 1.16.0 with the standing probes re-run and recorded, defect 2 re-probed, and every CLAUDE.md section and memory note the changelog touches re-verified and updated, shrunk or retired
+- [x] **Phase 118: gsd-core 1.16.0 Upgrade & Notes Refresh** - gsd-core is on 1.16.0 with the standing probes re-run and recorded, defect 2 re-probed, and every CLAUDE.md section and memory note the changelog touches re-verified and updated, shrunk or retired (completed 2026-10-08)
 - [ ] **Phase 119: Residuals Paydown** - The fresh GCP rebuild proven on a throwaway project, README's frontend command matching CI, a 44px roster avatar tap target at phone width, and no second token POST from a closed-and-reopened Get Link dialog
 
 <details>
@@ -342,7 +342,7 @@ rules 1 and 5).
   5. `bash scripts/__tests__/doc-links.test.sh` prints "Results: N passed, 0 failed" in a clean
      throwaway worktree (CLAUDE.md is a live doc), and the scratch worktrees are removed afterwards.
 
-**Plans**: 4/4 plans executed
+**Plans**: 4/4 plans complete
 **UI hint**: no
 
 Plans:
@@ -401,7 +401,7 @@ second token.
 |-------|----------------|--------|-----------|
 | 116 — Position Roles & Format-Aware Translation | 4/4 | Complete    | 2026-10-06 |
 | 117 — Formation-Aware 9v9 Import | 6/6 | Complete    | 2026-10-07 |
-| 118 — gsd-core 1.16.0 Upgrade & Notes Refresh | 4/4 | In Progress | - |
+| 118 — gsd-core 1.16.0 Upgrade & Notes Refresh | 4/4 | Complete    | 2026-10-08 |
 | 119 — Residuals Paydown | 0/0 | Not started | - |
 
 Phases 1–115 (v0.1–v5.8): all complete — see `.planning/milestones/` for per-milestone detail.

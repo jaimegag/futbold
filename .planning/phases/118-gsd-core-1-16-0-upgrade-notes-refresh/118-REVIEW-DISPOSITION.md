@@ -5,25 +5,25 @@ titles: json
 findings:
   - id: IN-01
     severity: info
-    disposition: open
+    disposition: fixed
     title: "The phase dropped the \"phase.complete leaves fields stale\" caveat even though its own evidence shows a stale field"
   - id: IN-02
     severity: info
-    disposition: open
+    disposition: fixed
     title: "The quoted `audit-open` anchor is not on one line in the source, so a literal grep for it finds nothing"
   - id: IN-03
     severity: info
-    disposition: open
+    disposition: fixed
     title: "The new override sends the milestone's last phase to `/gsd-discuss-phase` for a phase that does not exist, and Phase 119 is that phase"
   - id: IN-04
     severity: info
-    disposition: open
+    disposition: fixed
     title: "The `ls` check the override now makes mandatory misreports under zsh, which the Bash tool here runs"
   - id: WR-01
     severity: warning
     disposition: fixed
     title: "The new text treats verify-work's next-step list as a safe replacement for the routing that `confirm_transition: false` turns off, but that list goes straight to `/gsd-plan-phase`"
-open: 4
+open: 0
 total: 5
 recorded: 2026-10-08T13:51:31.703Z
 ---
@@ -32,10 +32,10 @@ recorded: 2026-10-08T13:51:31.703Z
 
 | Finding | Severity | Disposition | Source |
 |---------|----------|-------------|--------|
-| IN-01 | info | open | - |
-| IN-02 | info | open | - |
-| IN-03 | info | open | - |
-| IN-04 | info | open | - |
+| IN-01 | info | fixed | user-approved second round (2026-10-08): CLAUDE.md prose fix |
+| IN-02 | info | fixed | user-approved second round (2026-10-08): CLAUDE.md prose fix |
+| IN-03 | info | fixed | user-approved second round (2026-10-08): CLAUDE.md prose fix |
+| IN-04 | info | fixed | user-approved second round (2026-10-08): CLAUDE.md prose fix |
 | WR-01 | warning | fixed | gap plan 118-04: CLAUDE.md prose corrected, commit 2cc69946 (not in the current review) |
 
 Dispositions: `open` (recorded, not yet triaged), `fixed`, `skipped`, `deferred`.

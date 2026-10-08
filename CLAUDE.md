@@ -202,7 +202,7 @@ unmentioned.
 | `.planning/todos/` | stays live (container) | Holds no files of its own — decomposed into the two child rows below, both of which stay live, so the directory itself is never moved or deleted as a unit. |
 | `.planning/todos/completed/` | stays live | It is the resolution half of a two-directory state machine that `/gsd-audit-uat` and the close workflow both read, and this very file cites a path inside it by name elsewhere. Archiving it breaks a live citation for no benefit. |
 | `.planning/todos/pending/` | stays live | The active work queue. |
-| `.planning/debug/` (open sessions) | stays live | Active `/gsd-debug` sessions, one file per slug; the pre-close audit (`audit-open`) lists any not yet `resolved`; the debugger's own `knowledge-base.md` in that directory is a document, not a session, and `audit-open` skips it by name (`if (entry.name === DEBUG_KNOWLEDGE_BASE_FILENAME) continue;`, verified against gsd-core 1.16.0 on 2026-10-07). First created in v5.6 (commit `b9a16fcb`, the G-111-4 diagnosis). A session left at `diagnosed` after its fix shipped blocks a verified closeout, so resolve it rather than acknowledge it. |
+| `.planning/debug/` (open sessions) | stays live | Active `/gsd-debug` sessions, one file per slug; the pre-close audit (`audit-open`) lists any not yet `resolved`; the debugger's own `knowledge-base.md` in that directory is a document, not a session, and `audit-open` skips it by name (`entry.name === DEBUG_KNOWLEDGE_BASE_FILENAME`, with `const DEBUG_KNOWLEDGE_BASE_FILENAME = 'knowledge-base.md';`, verified against gsd-core 1.16.0 on 2026-10-07). First created in v5.6 (commit `b9a16fcb`, the G-111-4 diagnosis). A session left at `diagnosed` after its fix shipped blocks a verified closeout, so resolve it rather than acknowledge it. |
 | `.planning/debug/resolved/` | stays live | Where `/gsd-debug` looks up a resolved slug, so archiving it would break that lookup. It mirrors `.planning/todos/completed/`. Each session's own `resolved:`/`resolved_by:` frontmatter is the provenance record. First used at the v5.6 close. |
 | `.planning/phases/` | archived per-milestone at close | Existing behavior, unchanged by this policy — moves into `.planning/milestones/<vX.Y>-phases/`. |
 | `.planning/milestones/` | stays live | It is the archive itself. |
@@ -275,8 +275,16 @@ sets" below for why the STATE.md repointing step in this policy touches cell con
 **Before writing any "Next:" or "▶ Next Up" block that names a phase command, run this:**
 
 ```bash
-ls .planning/phases/NN-*/NN-CONTEXT.md .planning/phases/NN-*/NN-UI-SPEC.md 2>/dev/null
+find .planning/phases -maxdepth 2 \( -name 'NN-CONTEXT.md' -o -name 'NN-UI-SPEC.md' \)
 ```
+
+Use `find`, not a two-pattern `ls` glob: under zsh (the shell here) one unmatched pattern aborts the
+whole command before `ls` runs, so an existing `NN-CONTEXT.md` reads as absent whenever
+`NN-UI-SPEC.md` is missing.
+
+**If the closed phase is the milestone's last** (no later phase listed under the current milestone
+in ROADMAP.md), there is no `NN` to discuss: the next step is `/gsd-audit-milestone`, then
+`/gsd-complete-milestone`. The `ls`/`find` check above applies only when a next phase exists.
 
 Absent `NN-CONTEXT.md` → the next command is `/gsd-discuss-phase NN`. Present → `/gsd-plan-phase NN`
 is the right entry. If the ROADMAP phase's `**UI hint**` line reads `yes`, `/gsd-ui-phase NN` sits
@@ -360,13 +368,19 @@ CONTEXT.md — it prints `/gsd-discuss-phase [X+1]` when none exists. Its `ls ..
 reads the result. `verify-work.md` then prints its own next-step list, which leads with `/gsd-plan-phase {next}`, offers it
 even when the next phase has no CONTEXT.md (the normal case right after a close), and never checks. Override that list per
 "A closed phase hands off to `/gsd-discuss-phase`" above: run that section's `ls` check before naming any next-phase command,
-and with no CONTEXT.md the command is `/gsd-discuss-phase`. Unchanged: the incomplete-plans "safety rail" prompt is
+and with no CONTEXT.md the command is `/gsd-discuss-phase` — unless the closed phase is the milestone's last, in which
+case the skipped block was the milestone-close route and the next step is `/gsd-audit-milestone`, then
+`/gsd-complete-milestone`. Unchanged: the incomplete-plans "safety rail" prompt is
 unconditional and still fires. Not yet
 observed through a real `/gsd-verify-work` close, so keep the checkbox grep above until one closes
 cleanly.
 
 `phase.complete` does not touch `PROJECT.md` (re-confirmed in the 1.16.0 worktree run) — moving
-shipped requirements from Active to Validated is still manual.
+shipped requirements from Active to Validated is still manual. It also leaves STATE.md's
+`completed_plans` at its stored value while `completed_phases` advances (it reports a
+`preserved-over-disagreeing-derived` preservation warning; 118-02-SUMMARY), so hand-correct the
+progress block against the ROADMAP checkboxes — see the user memory note
+`gsd-record-session-zeroes-phase-progress.md`.
 
 **A phase that needs UAT never closes its own todos — check `pending/` by hand.**
 `close_phase_todos` (#2433) moves every `.planning/todos/pending/*.md` whose `resolves_phase`

@@ -4,17 +4,17 @@ milestone: v5.9
 milestone_name: Position Roles, Formation Import & gsd-core 1.16
 current_phase: 118
 current_phase_name: gsd-core 1.16.0 Upgrade & Notes Refresh
-status: verifying
-stopped_at: Completed 118-03-PLAN.md
-last_updated: "2026-10-08T03:55:26.701Z"
-last_activity: 2026-10-07
-last_activity_desc: Plan 118-03 complete (memory notes refreshed, folded todo closed); phase ready for verification
-state_head: bbca5b78c58c7859e1540da248943457ff7703b0
+status: executing
+stopped_at: Gap-closure plan 118-04 planned (verification gaps_found, WR-01); not yet executed
+last_updated: "2026-10-08T13:07:21.923Z"
+last_activity: 2026-10-08
+last_activity_desc: Gap-closure plan 118-04 planned and checker-verified (confirm_transition routing prose)
+state_head: 334b05aac29fdae6cbfe0304833767d8e7aa5225
 progress:
   total_phases: 4
   completed_phases: 2
-  total_plans: 9
-  completed_plans: 7
+  total_plans: 14
+  completed_plans: 13
   percent: 50
 ---
 
@@ -31,10 +31,10 @@ See: .planning/PROJECT.md (updated 2026-10-05 at the v5.9 start)
 
 ## Current Position
 
-Phase: 118 (gsd-core 1.16.0 Upgrade & Notes Refresh) — EXECUTING
-Plan: 3 of 3
-Status: Phase complete — ready for verification
-Last activity: 2026-10-07 — Plan 118-03 complete (memory notes refreshed, folded todo closed)
+Phase: 118 (gsd-core 1.16.0 Upgrade & Notes Refresh) — READY TO EXECUTE
+Plan: 4 of 4 (118-04 gap closure pending)
+Status: Ready to execute
+Last activity: 2026-10-08 — Gap-closure plan 118-04 planned (fixes verification gap / WR-01)
 
 ## Milestone History — v5.1 (closed 2026-09-19)
 

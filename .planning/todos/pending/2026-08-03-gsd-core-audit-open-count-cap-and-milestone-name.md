@@ -5,29 +5,30 @@ title: gsd-core defect 2 (milestone_name read path) — last one open; defects 1
 area: tooling
 resolves_phase: null  # deliberately unmapped — monitor-only
 status: >-
-  UPDATED 2026-09-07 against gsd-core 1.13.0. **Defect 1 (audit-open count cap) remains FIXED
-  UPSTREAM** — the 83-audit-count-sweep.sh regression check re-run on 1.13.0 passes 10/10,
-  including the 6/7/9-todo sentinel cases and both idempotency/ordering checks. The local patch
-  stays RETIRED and must not be reapplied. **Defect 3 (init.phase-op on an archived phase)
-  remains FIXED** — re-probed on 1.13.0, `query init.phase-op 87` returns the real archive path
-  with has_plans/plan_count/has_verification correct. **Defect 2 (milestone_name read path) is
-  STILL PRESENT** — re-reproduced 2026-09-07 in the between-milestones window created by the v4.4
-  close, immediately after the 1.12.0 -> 1.13.0 upgrade: `query progress` returned
-  `milestone_name: null` while STATE.md line 4 correctly carried
-  `milestone_name: Stats Product Pass & Guard Right-Sizing`. No 1.13.0 changelog entry touches
-  roadmap-parser.cjs or getMilestoneInfo. **Fifth consecutive version** (1.9.1, 1.10.0, 1.11.0,
-  1.12.0, 1.13.0). NOT to be filed upstream — operator decision 2026-08-22. This todo stays a
-  standing monitor and closes when defect 2 is fixed upstream (or the project stops caring).
-  SEPARATELY RETIRED 2026-09-07: the 1.12.0 stale-hooks statusline false positive, which this
-  monitor had picked up as a fourth local patch, is fixed upstream in 1.13.0 (#4092) — the stock
-  hook ships its `gsd-hook-version` header and hashes equal to the manifest entry, so the local
-  one-liner must NOT be reapplied and the gsd-local-patches/ backup naming it is dead.
+  UPDATED 2026-10-07 against gsd-core 1.16.0. **Defect 1 (audit-open count cap) remains FIXED
+  UPSTREAM** — the 83-audit-count-sweep.sh regression check re-run on 1.16.0 passes 10/10
+  (`executed 10/10 assertions, 0 failed`, `=== SWEEP PASSED ===`, exit 0). The local patch stays
+  RETIRED and must not be reapplied. **Defect 3 (init.phase-op on an archived phase) remains
+  FIXED** — re-probed on 1.16.0, `query init.phase-op 87` returns the real archive path with
+  has_plans/plan_count/has_verification correct. **Defect 2 (milestone_name read path) is STILL
+  PRESENT** — re-reproduced 2026-10-07 in a throwaway worktree at tag v5.8 (fc6338a5, no
+  REQUIREMENTS.md, so the between-milestones state): `query progress` returned
+  `milestone_name: null` while that checkout's STATE.md line 4 carried
+  `milestone_name: Backups & Test Types`. getMilestoneInfo still reads only `milestone:` from
+  STATE.md and scrapes ROADMAP.md for the name. **Eighth consecutive version** (1.9.1, 1.10.0,
+  1.11.0, 1.12.0, 1.13.0, 1.14.0, 1.15.0, 1.16.0). NOT to be filed upstream — operator decision
+  2026-08-22. This todo stays a standing monitor and closes when defect 2 is fixed upstream (or
+  the project stops caring). The 1.12.0 stale-hooks statusline false positive stays RETIRED
+  (fixed upstream in 1.13.0, #4092); the 1.16.0 installer printed no local-patches notice.
 do_at: >-
-  Recurring — at each milestone close and after any /gsd-update. Defect 2 is ONLY reproducible in
-  the between-milestones window, so a milestone close is the one reliable moment to test it:
-  `node ~/.claude/gsd-core/bin/gsd-tools.cjs query progress` and compare `milestone_name` against
-  STATE.md's frontmatter. Verify against the installed tree, not the tracker — both defects have
-  produced a false "looks fixed" signal once already. Also re-run
+  Recurring — after any /gsd-update, and at any time a milestone is closed. Defect 2 is ONLY
+  reproducible when no milestone is active, but a throwaway worktree at a between-milestones tag
+  (for example `git worktree add --detach "$(mktemp -d)/probe" v5.8`, which has no REQUIREMENTS.md)
+  reproduces it at any time, so no milestone close is needed to test it. In that worktree run
+  `node ~/.claude/gsd-core/bin/gsd-tools.cjs query progress --project-dir <worktree>` and compare
+  `milestone_name` against the checkout's STATE.md frontmatter by exact string equality. Verify
+  against the installed tree, not the tracker — both defects have produced a false "looks fixed"
+  signal once already. Also re-run
   `bash .planning/milestones/v4.2-phases/83-gsd-core-tooling-defects/83-audit-count-sweep.sh`,
   which is now an upstream-regression check for defect 1 rather than a proof our patch is live.
 files:

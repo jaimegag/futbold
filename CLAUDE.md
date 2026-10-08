@@ -565,9 +565,9 @@ the recovery diff is still at
 the diff, never copy a backup file over the new one (that silently reverts every other change the
 upgrade made to that file).
 
-**Also fixed in 1.12.0 — `init.phase-op` resolves archived phases** (still holding on 1.15.0,
-re-probed 2026-09-27: `node ~/.claude/gsd-core/bin/gsd-tools.cjs query init.phase-op 87 --raw`;
-`phase_dir` is now reported as an absolute path).
+**Also fixed in 1.12.0 — `init.phase-op` resolves archived phases** (still holding on 1.16.0,
+re-probed 2026-10-07: `node ~/.claude/gsd-core/bin/gsd-tools.cjs query init.phase-op 87 --raw`;
+`phase_dir` is reported as an absolute path).
 Defect 3 of the standing monitor todo is closed. `query init.phase-op 87`
 returns the real archive path (`.planning/milestones/v4.3-phases/87-frontend-fixes`),
 `phase_found: true`, `has_plans: true`, `plan_count: 2`, `has_verification: true` — identical to the
@@ -583,15 +583,16 @@ They therefore called `init.phase-op` with a blank phase, got `phase_found: fals
 lesson from that workaround still stands on its own: a multi-pattern `ls` glob aborts the whole
 command under zsh before `ls` runs, and `2>/dev/null` does not help — use `find`.)
 
-**Still broken on 1.15.0 — `milestone_name` read path (defect 2), seventh version running.**
-Re-probed live 2026-09-27, right after the v5.5 close: `query progress` returned
-`milestone_name: null` (with `milestone_version: v5.5` correct) while `.planning/STATE.md` line 4
-carried `milestone_name: Player View Polish & Pitch`. The earlier 1.14.0 capture was during v5.2
-scoping, 2026-09-20. `getMilestoneInfo`
-(`gsd-core/bin/lib/roadmap-parser.cjs`) still scrapes `ROADMAP.md` instead of reading STATE.md's
-field. Only wrong while no milestone is active, and it fails *quietly* — a workflow branching on it
-in that window gets `null`, not an error.
-Confirmed on 1.9.1, 1.10.0, 1.11.0, 1.12.0, 1.13.0, 1.14.0 and now 1.15.0 — the **seventh**
+**Still broken on 1.16.0 — `milestone_name` read path (defect 2), eighth version running.**
+Re-probed 2026-10-07 in a throwaway worktree at tag `v5.8` (`fc6338a5`, no `REQUIREMENTS.md`, so
+the between-milestones state): `query progress` returned `milestone_name: null` (with
+`milestone_version: v5.8` correct) while that checkout's `.planning/STATE.md` carried
+`milestone_name: Backups & Test Types`. `getMilestoneInfo`
+(`gsd-core/bin/lib/roadmap-parser.cjs`) still reads only `milestone:` from STATE.md and scrapes
+`ROADMAP.md` for the name. Only wrong while no milestone is active, and it fails *quietly* — a
+workflow branching on it in that window gets `null`, not an error. A worktree at a
+between-milestones tag reproduces it at any time, not only at a milestone close.
+Confirmed on 1.9.1, 1.10.0, 1.11.0, 1.12.0, 1.13.0, 1.14.0, 1.15.0 and now 1.16.0 — the **eighth**
 consecutive version.
 **Not filed upstream, by the 2026-08-22 operator decision** — standing monitor only.
 
@@ -612,39 +613,25 @@ Verified on the 1.12.0 → 1.13.0 upgrade (2026-09-07) with zero local patching:
 correctly** — it was detecting our now-obsolete header patch against the 1.12.0 manifest, and
 reapplying would have duplicated a header the release already ships. Anyone reading the backup
 later needs to know it is dead, not pending. `~/.claude/gsd-local-patches/` held exactly that one
-backup (`from_version: 1.12.0`). **This section used to predict the message
-would not recur. That was wrong.** The 1.15.0 installer (2026-09-27) printed `Local patches detected
-(from v1.12.0): hooks/gsd-node-runner.sh` and suggested `--reapply` again, even though the installed
-file hashes equal to its manifest entry. The notice is driven by the stale
-`gsd-local-patches/backup-meta.json` still sitting on disk, not by any fresh detection. **The
-directory was deleted 2026-09-27**, so the next update should print no local-patches notice. If
-one does appear, it is a fresh detection: inspect it before acting.
+backup (`from_version: 1.12.0`). The directory was deleted 2026-09-27, and the 1.16.0 installer
+(2026-10-07) printed no local-patches notice. If one ever does appear, it is a fresh detection:
+inspect it before acting, and never run `--reapply` blindly.
 
-**Re-checked again on the installed 1.15.0 (2026-09-27): 33 of 33 MATCH, same 29 + 4 split, same
-eight unmanifested `lib/` files, same lone `package.json`.** `gsd-node-runner.sh` now carries
-`# gsd-hook-version: 1.15.0`, manifest hash `f10dbf81…`. The 1.14.0 detail below still describes
-the shape.
-
-**Re-checked on the installed 1.14.0 (2026-09-21), all 33 managed hooks, not just
-`gsd-node-runner.sh`.** The checked set is every `hooks/`-prefixed entry in
+**Re-checked on the installed 1.16.0 (2026-10-07): 33 of 33 MATCH, 0 DIFFER, 0 MISSING** — all
+managed hooks, not just `gsd-node-runner.sh`. The checked set is every `hooks/`-prefixed entry in
 `gsd-file-manifest.json` — **29 directly under `~/.claude/hooks/` plus 4 under
 `~/.claude/hooks/lib/`** (`cursor-workspace.js`, `git-cmd.js`, `gsd-graphify-rebuild.sh`,
 `injection-patterns.js`), so it is *not* the same thing as "every file directly under `hooks/`".
-Each was sha256-hashed and compared against its manifest entry: **33 of 33 MATCH, zero
-DIFFER.** `gsd-node-runner.sh`'s own manifest hash is now `dd27144f…` — a *different* value from
-the `d91a24e5…` cited above, because the file's content changed somewhere in the 1.13.0 → 1.14.0
-span — but on-disk still equals the current manifest entry, so it remains unmodified stock. Eight
-of the twelve files under `~/.claude/hooks/lib/` (`cli-exit.js`, `dispatch-identity.js`,
-`exit-code-registry.js`, `filename-classification.js`, `git-probe.js`, `hook-exit.js`,
-`isolation-deny-reason.js`, `isolation-sentinel.js`) exist on disk but have **no entry in the
-manifest at all** — a manifest-coverage gap for that subdirectory, not evidence of local
-modification (there is nothing to compare them against either way); the other four are the
-manifested `lib` entries counted above.
-
-**Counting caveat, so the next reader does not chase an off-by-one:** `hooks/` holds **30** files
-directly (plus the `lib/` subdirectory) against **29** manifest entries at that level. The one
-unaccounted file is `package.json` — an npm manifest, not a hook. No manifest entry lacks a
-file on disk.
+Each was sha256-hashed (full digest) and compared against its manifest entry; take N from the
+manifest rather than assuming it. `gsd-node-runner.sh` carries `# gsd-hook-version: 1.16.0` on
+line 2, manifest hash `a37d8227…`. Eight files under `~/.claude/hooks/lib/` (`cli-exit.js`,
+`dispatch-identity.js`, `exit-code-registry.js`, `filename-classification.js`, `git-probe.js`,
+`hook-exit.js`, `isolation-deny-reason.js`, `isolation-sentinel.js`) exist on disk but have **no
+entry in the manifest at all** — a manifest-coverage gap for that subdirectory, not evidence of
+local modification (there is nothing to compare them against either way). Counting caveat, so the
+next reader does not chase an off-by-one: `hooks/` holds **30** files directly (plus the `lib/`
+subdirectory) against **29** manifest entries at that level. The one unaccounted file is
+`package.json` — an npm manifest, not a hook. No manifest entry lacks a file on disk.
 
 ### Temp / scratch files — never in the repo root
 

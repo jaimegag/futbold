@@ -342,13 +342,13 @@ rules 1 and 5).
   5. `bash scripts/__tests__/doc-links.test.sh` prints "Results: N passed, 0 failed" in a clean
      throwaway worktree (CLAUDE.md is a live doc), and the scratch worktrees are removed afterwards.
 
-**Plans**: 3 plans
+**Plans**: 1/3 plans executed
 **UI hint**: no
 
 Plans:
 **Wave 1**
 
-- [ ] 118-01-PLAN.md — Upgrade and standing probes (TOOL-03, TOOL-04). An operator `checkpoint:human-action` first: the executor snapshots the 1.15.0 tree outside the repo, then the operator runs `/gsd-update` and pastes the installer output (D-09). Tracer: install health checks or a D-11 rollback, then the audit-count sweep run, recorded verbatim, restamped in CLAUDE.md and committed behind a clean-worktree doc-links run. Then `init.phase-op 87`, the hook manifest hashes (count taken from the manifest), the local-patches outcome, a changed-file index, and defect 2 probed in a throwaway worktree at tag v5.8 (D-19), with the monitor todo closed or restamped to the eighth version
+- [x] 118-01-PLAN.md — Upgrade and standing probes (TOOL-03, TOOL-04). An operator `checkpoint:human-action` first: the executor snapshots the 1.15.0 tree outside the repo, then the operator runs `/gsd-update` and pastes the installer output (D-09). Tracer: install health checks or a D-11 rollback, then the audit-count sweep run, recorded verbatim, restamped in CLAUDE.md and committed behind a clean-worktree doc-links run. Then `init.phase-op 87`, the hook manifest hashes (count taken from the manifest), the local-patches outcome, a changed-file index, and defect 2 probed in a throwaway worktree at tag v5.8 (D-19), with the monitor todo closed or restamped to the eighth version
 
 **Wave 2**
 
@@ -397,7 +397,7 @@ second token.
 |-------|----------------|--------|-----------|
 | 116 — Position Roles & Format-Aware Translation | 4/4 | Complete    | 2026-10-06 |
 | 117 — Formation-Aware 9v9 Import | 6/6 | Complete    | 2026-10-07 |
-| 118 — gsd-core 1.16.0 Upgrade & Notes Refresh | 0/0 | Not started | - |
+| 118 — gsd-core 1.16.0 Upgrade & Notes Refresh | 1/3 | In Progress | - |
 | 119 — Residuals Paydown | 0/0 | Not started | - |
 
 Phases 1–115 (v0.1–v5.8): all complete — see `.planning/milestones/` for per-milestone detail.

@@ -5,11 +5,11 @@ milestone_name: Position Roles, Formation Import & gsd-core 1.16
 current_phase: 118
 current_phase_name: gsd-core 1.16.0 Upgrade & Notes Refresh
 status: executing
-stopped_at: "Phase 118 planned (3 plans, 3 waves, checker passed); next /gsd-execute-phase 118 — 118-01 opens at the /gsd-update human-action checkpoint"
-last_updated: "2026-10-08T03:02:39.147Z"
+stopped_at: Completed 118-01-PLAN.md; 118-02 and 118-03 not yet executed
+last_updated: "2026-10-08T03:32:46.889Z"
 last_activity: 2026-10-07
-last_activity_desc: Phase 118 planned
-state_head: 6c881c80878d14089a307a14cdf6f4b0ee570420
+last_activity_desc: Phase 118 execution started
+state_head: 165c52cf094e309e8b61ace7b42de109d5d27d32
 progress:
   total_phases: 4
   completed_phases: 2
@@ -25,16 +25,16 @@ progress:
 See: .planning/PROJECT.md (updated 2026-10-05 at the v5.9 start)
 
 **Core value:** A manager can run their entire team — roster to results — in one place, with stats flowing in automatically from SubTime CSV exports and available to players without extra work.
-**Current focus:** Phase 117 — Formation-Aware 9v9 Import
+**Current focus:** Phase 118 — gsd-core 1.16.0 Upgrade & Notes Refresh
 
 ---
 
 ## Current Position
 
-Phase: 118 — gsd-core 1.16.0 Upgrade & Notes Refresh
-Plan: Not started
-Status: Ready to execute (3 plans in 3 sequential waves; plan checker passed after one revision)
-Last activity: 2026-10-07 — Phase 118 planned
+Phase: 118 (gsd-core 1.16.0 Upgrade & Notes Refresh) — EXECUTING
+Plan: 2 of 3
+Status: Ready to execute
+Last activity: 2026-10-07 — Plan 118-01 complete (gsd-core 1.16.0 installed, probes recorded)
 
 ## Milestone History — v5.1 (closed 2026-09-19)
 
@@ -300,9 +300,9 @@ promoted from PROJECT.md, and one Phase 80 residual. Same posture as v4.1 and v4
 
 ## Session Continuity
 
-Last session: 2026-10-08T01:48:20.258Z
-Stopped at: Phase 118 context gathered; next /gsd-plan-phase 118 (118-CONTEXT.md present, UI hint: no)
-Resume file: .planning/phases/118-gsd-core-1-16-0-upgrade-notes-refresh/118-CONTEXT.md
+Last session: 2026-10-08T03:32:46.841Z
+Stopped at: Completed 118-01-PLAN.md; 118-02 and 118-03 not yet executed
+Resume file: None
 
 ## Operator Next Steps
 
@@ -437,6 +437,7 @@ Resume file: .planning/phases/118-gsd-core-1-16-0-upgrade-notes-refresh/118-CONT
 | Phase 117 P02 | 20 min | 3 tasks | 6 files |
 | Phase 117 P04 | 25min | 3 tasks | 0 files |
 | Phase 117 P05 | 14 min | 4 tasks | 7 files |
+| Phase 118 P01 | 20min | 3 tasks | 3 files |
 
 ## Decisions
 
@@ -586,6 +587,8 @@ Resume file: .planning/phases/118-gsd-core-1-16-0-upgrade-notes-refresh/118-CONT
 - [Phase 117]: 117-04: no scroll fix needed; picker fits at 360/390 in both modes (footer bottom 535/640)
 - [Phase 117]: D-117-14 check only refuses a 9v9 confirm whose CSV columns contradict the chosen formation; it never infers or switches the formation
 - [Phase 117]: IN-01: squad size leaving 9 clears the tournament's match formations (9 to not-9 only); IN-02 fixed by the D-117-14 check with no message change
+- [Phase 118]: 118-01: defect 2 not fixed on gsd-core 1.16.0 (null vs Backups & Test Types at tag v5.8); monitor todo stays pending, restamped eighth version
+- [Phase 118]: 118-01: gsd-core 1.16.0 installer printed no local-patches notice; CLAUDE.md prediction replaced with observed outcome
 
 ## Deferred Items — Acknowledged at Milestone Close
 

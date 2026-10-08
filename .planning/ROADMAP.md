@@ -342,7 +342,7 @@ rules 1 and 5).
   5. `bash scripts/__tests__/doc-links.test.sh` prints "Results: N passed, 0 failed" in a clean
      throwaway worktree (CLAUDE.md is a live doc), and the scratch worktrees are removed afterwards.
 
-**Plans**: 1/3 plans executed
+**Plans**: 2/3 plans executed
 **UI hint**: no
 
 Plans:
@@ -352,7 +352,7 @@ Plans:
 
 **Wave 2**
 
-- [ ] 118-02-PLAN.md — `gates.confirm_transition` probe and the changelog sweep (DOC-25). Tracer: an installed-source read plus a throwaway-worktree `config-set`/`config-get`/`phase.complete 118` run decides whether to adopt the flag (live `config.json` key added, wall section shrunk) or restamp the section as still broken (D-12, D-13). `close_phase_todos` is re-grepped separately (D-13a). Then the full changelog read from 1.15.0 to the installed version, intersected with a fresh claim grep (D-14), each touched CLAUDE.md claim re-verified with content anchors (D-15, D-04), and the gate-verb exit-code grep (D-16)
+- [x] 118-02-PLAN.md — `gates.confirm_transition` probe and the changelog sweep (DOC-25). Tracer: an installed-source read plus a throwaway-worktree `config-set`/`config-get`/`phase.complete 118` run decides whether to adopt the flag (live `config.json` key added, wall section shrunk) or restamp the section as still broken (D-12, D-13). `close_phase_todos` is re-grepped separately (D-13a). Then the full changelog read from 1.15.0 to the installed version, intersected with a fresh claim grep (D-14), each touched CLAUDE.md claim re-verified with content anchors (D-15, D-04), and the gate-verb exit-code grep (D-16)
 
 **Wave 3**
 
@@ -397,7 +397,7 @@ second token.
 |-------|----------------|--------|-----------|
 | 116 — Position Roles & Format-Aware Translation | 4/4 | Complete    | 2026-10-06 |
 | 117 — Formation-Aware 9v9 Import | 6/6 | Complete    | 2026-10-07 |
-| 118 — gsd-core 1.16.0 Upgrade & Notes Refresh | 1/3 | In Progress | - |
+| 118 — gsd-core 1.16.0 Upgrade & Notes Refresh | 2/3 | In Progress | - |
 | 119 — Residuals Paydown | 0/0 | Not started | - |
 
 Phases 1–115 (v0.1–v5.8): all complete — see `.planning/milestones/` for per-milestone detail.

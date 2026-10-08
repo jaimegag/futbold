@@ -3,10 +3,6 @@ phase: 118
 review: 118-REVIEW.md
 titles: json
 findings:
-  - id: WR-01
-    severity: warning
-    disposition: fixed
-    title: "The new text treats verify-work's next-step list as a safe replacement for the routing that `confirm_transition: false` turns off, but that list goes straight to `/gsd-plan-phase`"
   - id: IN-01
     severity: info
     disposition: open
@@ -15,18 +11,32 @@ findings:
     severity: info
     disposition: open
     title: "The quoted `audit-open` anchor is not on one line in the source, so a literal grep for it finds nothing"
-open: 2
-total: 3
-recorded: 2026-10-08T11:58:14.453Z
+  - id: IN-03
+    severity: info
+    disposition: open
+    title: "The new override sends the milestone's last phase to `/gsd-discuss-phase` for a phase that does not exist, and Phase 119 is that phase"
+  - id: IN-04
+    severity: info
+    disposition: open
+    title: "The `ls` check the override now makes mandatory misreports under zsh, which the Bash tool here runs"
+  - id: WR-01
+    severity: warning
+    disposition: fixed
+    title: "The new text treats verify-work's next-step list as a safe replacement for the routing that `confirm_transition: false` turns off, but that list goes straight to `/gsd-plan-phase`"
+open: 4
+total: 5
+recorded: 2026-10-08T13:51:31.703Z
 ---
 
 # Phase 118: Code Review Disposition
 
 | Finding | Severity | Disposition | Source |
 |---------|----------|-------------|--------|
-| WR-01 | warning | fixed | gap plan 118-04: CLAUDE.md prose corrected, commit 2cc69946 |
 | IN-01 | info | open | - |
 | IN-02 | info | open | - |
+| IN-03 | info | open | - |
+| IN-04 | info | open | - |
+| WR-01 | warning | fixed | gap plan 118-04: CLAUDE.md prose corrected, commit 2cc69946 (not in the current review) |
 
 Dispositions: `open` (recorded, not yet triaged), `fixed`, `skipped`, `deferred`.
 Set `deferred` by hand and put the reason in the Source cell; both are preserved. A `|` in the reason is kept as prose and escaped on the next run.

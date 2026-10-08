@@ -5,17 +5,16 @@ milestone_name: Position Roles, Formation Import & gsd-core 1.16
 current_phase: 118
 current_phase_name: gsd-core 1.16.0 Upgrade & Notes Refresh
 status: executing
-stopped_at: Gap-closure plan 118-04 planned (verification gaps_found, WR-01); not yet executed
-last_updated: "2026-10-08T13:07:21.923Z"
+stopped_at: Completed 118-04-PLAN.md
+last_updated: "2026-10-08T13:45:58.648Z"
 last_activity: 2026-10-08
-last_activity_desc: Gap-closure plan 118-04 planned and checker-verified (confirm_transition routing prose)
-state_head: 334b05aac29fdae6cbfe0304833767d8e7aa5225
+last_activity_desc: Phase 118 execution started
+state_head: 2cc6994671c3eb7b4860e2137d1dea70e5350ae6
 progress:
   total_phases: 4
   completed_phases: 2
   total_plans: 14
   completed_plans: 13
-  percent: 50
 ---
 
 # Project State: Futbold
@@ -31,10 +30,10 @@ See: .planning/PROJECT.md (updated 2026-10-05 at the v5.9 start)
 
 ## Current Position
 
-Phase: 118 (gsd-core 1.16.0 Upgrade & Notes Refresh) — READY TO EXECUTE
-Plan: 4 of 4 (118-04 gap closure pending)
+Phase: 118 (gsd-core 1.16.0 Upgrade & Notes Refresh) — EXECUTING
+Plan: 2 of 4
 Status: Ready to execute
-Last activity: 2026-10-08 — Gap-closure plan 118-04 planned (fixes verification gap / WR-01)
+Last activity: 2026-10-08 — Phase 118 execution started
 
 ## Milestone History — v5.1 (closed 2026-09-19)
 
@@ -300,8 +299,8 @@ promoted from PROJECT.md, and one Phase 80 residual. Same posture as v4.1 and v4
 
 ## Session Continuity
 
-Last session: 2026-10-08T03:55:26.651Z
-Stopped at: Completed 118-03-PLAN.md
+Last session: 2026-10-08T13:45:58.596Z
+Stopped at: Completed 118-04-PLAN.md
 Resume file: None
 
 ## Operator Next Steps
@@ -440,6 +439,7 @@ Resume file: None
 | Phase 118 P01 | 20min | 3 tasks | 3 files |
 | Phase 118 P02 | single session | 2 tasks | 3 files |
 | Phase 118 P03 | 35min | 3 tasks | 2 files |
+| Phase 118 P04 | 10min | 2 tasks | 2 files |
 
 ## Decisions
 
@@ -594,6 +594,7 @@ Resume file: None
 - [Phase 118]: 118-02: adopted gates.confirm_transition=false in config.json (mode stays interactive); checkbox grep kept because verify-work's 'marked complete' line is still unconditional; stale-report route is execute-phase, not gsd-verifier
 - [Phase 118]: No memory note retired in 118-03: each D-18 duplicate was shrunk to a hook plus a CLAUDE.md pointer because it keeps a memory-only fact or is the target of [[wikilinks]] from out-of-scope notes
 - [Phase 118]: On gsd-core 1.16.0, roadmap update-plan-progress no longer flips the phase checkbox before verification passes (#2022 gate); feedback-executor-premature-phase-complete updated accordingly
+- [Phase 118]: 118-04: Route A block is the only place that acts on next-phase CONTEXT.md under interactive mode with confirm_transition false; verify-work's /gsd-plan-phase {next} list must be overridden by the discuss-first ls check
 
 ## Deferred Items — Acknowledged at Milestone Close
 

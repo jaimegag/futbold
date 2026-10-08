@@ -4,6 +4,19 @@ title: Upgrade gsd-core 1.15.0 -> 1.16.0 and re-check the CLAUDE.md / memory cla
 area: tooling
 severity: minor
 resolves_phase: 118
+status: >-
+  CLOSED at Phase 118 (2026-10-07). gsd-core was upgraded from 1.15.0 to 1.16.0 (the installed
+  version, no D-10 amendment) and the standing probes were re-run: the audit-count sweep passed
+  10/10, init.phase-op 87 resolves the archived phase, all 33 manifest hooks match, and the
+  installer printed no local-patches notice. Defect 2 (milestone_name null between milestones)
+  is still present, now for the eighth version, so its monitor todo stays open. The
+  gates.confirm_transition probe passed all three adopt criteria and the flag is set to false in
+  config.json, which removes the phase-completion confirm prompt; the verify-work "marked
+  complete" message is still unconditional, so the checkbox grep stays. Of the changelog and
+  probe rows, 18 led to a CLAUDE.md edit or restamp (5 in Plan 01, 13 in Plan 02) and the
+  gate-verb grep found zero scripted or documented uses that assume exit 0. Memory notes: 10
+  entries changed (5 updated, 5 shrunk to a CLAUDE.md pointer, 0 retired). Evidence is in the
+  phase SUMMARYs under phase directory 118-gsd-core-1-16-0-upgrade-notes-refresh.
 files:
   - CLAUDE.md
 ---

@@ -294,7 +294,8 @@ a fresh session sees — and it points the wrong way. On 1.16.0 (2026-10-07) `ne
 and `transition.md` still runs ``ls .planning/phases/*[X+1]*/*-CONTEXT.md 2>/dev/null || true``. One
 addition: that in-session `offer_next_phase` interactive block now carries the same
 `<if mode="interactive" AND="gates.confirm_transition != false">` condition as the confirmation
-described under "Phase completion" below, so with the flag off it is skipped and the persisted string is even more the only signal.
+described under "Phase completion" below. With the flag off that block is skipped, and both signals that remain point at planning: in-session,
+`verify-work.md`'s own printed next-step list, which leads with `/gsd-plan-phase {next}` (see "Phase completion" below), and after a `/clear`, the persisted "ready to plan" string.
 Monitor-only, not filed upstream, per the 2026-08-22 operator decision.
 
 **Why this rule is in CLAUDE.md and not just a memory.** It has failed three times — 2026-08-28,
@@ -352,9 +353,15 @@ and `phase.complete` flipped the phase's ROADMAP checkbox with `roadmap_updated`
 `state_updated` and `requirements_updated` all `true`
 (evidence: `.planning/phases/118-gsd-core-1-16-0-upgrade-notes-refresh/118-02-SUMMARY.md`).
 Per the 1.16.0 changelog (#4974/#5076), earlier versions honored `gates.*` only under a
-nonexistent `mode: custom`, so the flag was a no-op under `interactive`. Two side effects: the same flag gates two display-only "Next Up"
-blocks later in `transition.md`, which are skipped too (`verify-work.md` prints its own next-step
-list); and the incomplete-plans "safety rail" prompt is unconditional and still fires. Not yet
+nonexistent `mode: custom`, so the flag was a no-op under `interactive`. Two side effects: the same flag gates the two "Next Up"
+blocks of `transition.md`'s `offer_next_phase` step (Route A and the milestone-complete route), which are skipped too. Under
+`mode: interactive`, that Route A block is the only place in the `/gsd-verify-work` path that *acts on* the next phase's
+CONTEXT.md — it prints `/gsd-discuss-phase [X+1]` when none exists. Its `ls ...CONTEXT.md` line still runs, but nothing
+reads the result. `verify-work.md` then prints its own next-step list, which leads with `/gsd-plan-phase {next}`, offers it
+even when the next phase has no CONTEXT.md (the normal case right after a close), and never checks. Override that list per
+"A closed phase hands off to `/gsd-discuss-phase`" above: run that section's `ls` check before naming any next-phase command,
+and with no CONTEXT.md the command is `/gsd-discuss-phase`. Unchanged: the incomplete-plans "safety rail" prompt is
+unconditional and still fires. Not yet
 observed through a real `/gsd-verify-work` close, so keep the checkbox grep above until one closes
 cleanly.
 

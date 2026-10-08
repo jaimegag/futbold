@@ -32,6 +32,11 @@ gate*. That is not a threat model for this project — it treats the repo owner 
    a motivated reviewer can always find one more spelling, so "the last review found something" is
    never a stopping condition. After the first gap-closure round, remaining findings are recorded as
    NAMED RESIDUALS and the phase closes. A second round needs a specific reason the user approves.
+   **Exempt: cheap prose fixes.** A remaining finding whose fix is a small wording correction to docs
+   or comments (no new test, guard, check, or behavior change) is fixed, not carried as a residual,
+   whatever round it surfaces in. The limit exists to stop rounds of new guards, not to leave a
+   known-wrong sentence in place. A finding that needs code, a test or a guard still falls under
+   the one-round limit.
 3. **Proportionality ceiling — a guard may not outgrow what it guards.** Compare with `wc -l`
    against the specific thing a file guards, never a shared repository-wide budget. A single global
    line ceiling over `scripts/__tests__/` used to serve this rule and coupled suites that guard
@@ -284,7 +289,7 @@ whole command before `ls` runs, so an existing `NN-CONTEXT.md` reads as absent w
 
 **If the closed phase is the milestone's last** (no later phase listed under the current milestone
 in ROADMAP.md), there is no `NN` to discuss: the next step is `/gsd-audit-milestone`, then
-`/gsd-complete-milestone`. The `ls`/`find` check above applies only when a next phase exists.
+`/gsd-complete-milestone`. The `find` check above applies only when a next phase exists.
 
 Absent `NN-CONTEXT.md` → the next command is `/gsd-discuss-phase NN`. Present → `/gsd-plan-phase NN`
 is the right entry. If the ROADMAP phase's `**UI hint**` line reads `yes`, `/gsd-ui-phase NN` sits
@@ -367,7 +372,7 @@ blocks of `transition.md`'s `offer_next_phase` step (Route A and the milestone-c
 CONTEXT.md — it prints `/gsd-discuss-phase [X+1]` when none exists. Its `ls ...CONTEXT.md` line still runs, but nothing
 reads the result. `verify-work.md` then prints its own next-step list, which leads with `/gsd-plan-phase {next}`, offers it
 even when the next phase has no CONTEXT.md (the normal case right after a close), and never checks. Override that list per
-"A closed phase hands off to `/gsd-discuss-phase`" above: run that section's `ls` check before naming any next-phase command,
+"A closed phase hands off to `/gsd-discuss-phase`" above: run that section's `find` check before naming any next-phase command,
 and with no CONTEXT.md the command is `/gsd-discuss-phase` — unless the closed phase is the milestone's last, in which
 case the skipped block was the milestone-close route and the next step is `/gsd-audit-milestone`, then
 `/gsd-complete-milestone`. Unchanged: the incomplete-plans "safety rail" prompt is

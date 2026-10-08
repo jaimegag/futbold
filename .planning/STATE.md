@@ -5,7 +5,7 @@ milestone_name: Position Roles, Formation Import & gsd-core 1.16
 current_phase: 119
 current_phase_name: Residuals Paydown
 status: planning
-stopped_at: Phase 118 complete, ready to plan Phase 119
+stopped_at: Phase 118 complete; Phase 119 not yet discussed (no 119-CONTEXT.md, no 119-UI-SPEC.md)
 last_updated: "2026-10-08T13:54:43.105Z"
 last_activity: 2026-10-08
 last_activity_desc: Phase 118 complete, transitioned to Phase 119
@@ -25,7 +25,7 @@ progress:
 See: .planning/PROJECT.md (updated 2026-10-05 at the v5.9 start)
 
 **Core value:** A manager can run their entire team — roster to results — in one place, with stats flowing in automatically from SubTime CSV exports and available to players without extra work.
-**Current focus:** Phase 118 — gsd-core 1.16.0 Upgrade & Notes Refresh
+**Current focus:** Phase 119 — Residuals Paydown (next: `/gsd-discuss-phase 119`)
 
 ---
 
@@ -124,7 +124,7 @@ promoted from PROJECT.md, and one Phase 80 residual. Same posture as v4.1 and v4
 - **gsd-core defect 2** (`milestone_name` read-path mis-binding) — **reconfirmed on 1.14.0** during
   v5.2 scoping (2026-09-20) and again on 1.15.0 at the v5.5 close (2026-09-27): `query progress`
   returned `milestone_name: null` while STATE.md line 4 carried the name correctly. That is the
-  **seventh** consecutive version (1.9.1 → 1.15.0); see CLAUDE.md for the current record. Deliberately **not filed upstream** (operator decision 2026-08-22).
+  **seventh** consecutive version (1.9.1 → 1.15.0), and the **eighth** on 1.16.0 (re-probed 2026-10-07, Phase 118); see CLAUDE.md for the current record. Deliberately **not filed upstream** (operator decision 2026-08-22).
   Standing monitor only. Defect 1's local `audit.cjs` patch is **retired** (fixed upstream in
   1.12.0) and defect 3 (`init.phase-op` on archived phases) is closed — the
   reapply-after-`/gsd-update` obligation for defect 1 is discharged. The 1.12.0 stale-hooks
@@ -301,7 +301,7 @@ promoted from PROJECT.md, and one Phase 80 residual. Same posture as v4.1 and v4
 ## Session Continuity
 
 Last session: 2026-10-08T13:45:58.596Z
-Stopped at: Phase 118 complete, ready to plan Phase 119
+Stopped at: Phase 118 complete; Phase 119 not yet discussed (no 119-CONTEXT.md, no 119-UI-SPEC.md)
 Resume file: None
 
 ## Operator Next Steps

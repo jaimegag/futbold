@@ -22,7 +22,9 @@ status: complete
 actuals:
   tokens: 40000
   tasks: 3
-  commits: 0
+  commits: 2
+plan_head_before: 7a37e75ec8e2401ca67e69dd73a6d3a3a9b78645
+plan_head_after: bbca5b78c58c7859e1540da248943457ff7703b0
 ---
 
 # Phase 118 Plan 03: Memory notes and close-out Summary
@@ -137,4 +139,89 @@ Per-verb verdicts: record-session correct; begin-phase correct on counters, drop
 - MEMORY.md link check: zero `DEAD-INDEX-LINK` lines; `grep -n 'phase archival commit must include' MEMORY.md` matches only the new heading line (the pointer line below it replaces the contradicting block).
 - The three D-18 duplicates each name `CLAUDE.md` in the note body; none is retired, so none needs a deleted CLAUDE.md sentence and CLAUDE.md is not edited by this plan.
 
-<!-- gsd:write-continue -->
+## D-10 and the folded todo
+
+D-10: installed 1.16.0, no amendment
+
+`cat ~/.claude/gsd-core/VERSION` printed `1.16.0`, equal to 118-01-SUMMARY's `Installed gsd-core version: 1.16.0`, so the TOOL-03, TOOL-04 and DOC-25 text and every `1.16.0` in the Phase 118 ROADMAP heading, Goal, success criteria, phase-list line and progress row stand as written. The milestone name ending "gsd-core 1.16" needs no hand-off (only 1.17.0 or later would). REQUIREMENTS.md still carries the header `| Requirement | Phase | Status |` and `Pending` in the TOOL-03, TOOL-04 and DOC-25 Status cells, untouched.
+
+Todo close (D-08), one commit carrying both sides of the move. `git show --stat --name-status HEAD` after `query commit "docs(118-03): close gsd-core upgrade todo" --files <completed path> --files-removed <pending path>`:
+
+```
+commit bbca5b78c58c7859e1540da248943457ff7703b0
+    docs(118-03): close gsd-core upgrade todo
+
+R077	.planning/todos/pending/2026-10-05-upgrade-gsd-core-to-1-16-0-and-re-check-claude-md-claims.md	.planning/todos/completed/2026-10-05-upgrade-gsd-core-to-1-16-0-and-re-check-claude-md-claims.md
+```
+
+The moved file keeps `resolves_phase: 118` and every other key; the new `status:` leads `CLOSED at Phase 118 (2026-10-07)` and states the counts from the three SUMMARYs (1.15.0 to 1.16.0; standing probes re-run; defect 2 still present; `gates.confirm_transition` adopted; 18 CLAUDE.md rows edited or restamped, 5 in Plan 01 and 13 in Plan 02; 10 memory entries, 5 updated and 5 shrunk). `git ls-files` finds it under `completed/` and not under `pending/`. The defect-2 monitor todo (`2026-08-03-gsd-core-audit-open-count-cap-and-milestone-name.md`) stays in `pending/` with `resolves_phase: null`, because 118-01 found defect 2 not fixed.
+
+## Final doc-links gate (D-07, ROADMAP SC5)
+
+Run after the todo commit: the `git status --porcelain` guard over `CLAUDE.md .planning/todos .planning/ROADMAP.md .planning/REQUIREMENTS.md .planning/config.json` printed nothing (no `UNCOMMITTED:` line), then a worktree from HEAD `bbca5b78`:
+
+```
+[scan set]
+  PASS: scan set is non-empty (11 files)
+[non-vacuity]
+  PASS: extracted 121 concrete paths (floor 40)
+[path existence]
+  PASS: all 111 checkable cited paths resolve
+        (skipped 5 gitignored, 5 allow-listed)
+
+Results: 6 passed, 0 failed
+=== DOC-LINKS PASSED ===
+```
+
+The worktree was removed (`git worktree remove --force`, `git worktree prune`); `git worktree list` shows only `/Users/jaime/workspace/futbold bbca5b78 [main]`. The metadata commit that follows (this SUMMARY, STATE.md, ROADMAP.md) touches no cited path; its own clean-HEAD run is reported in the executor's return message.
+
+## State updates
+
+`state.advance-plan` reported `advanced: false, reason: last_plan, status: ready_for_verification` and dropped the `percent` key again; `state.update-progress` refused with `phase scope is unscoped, not complete`; `state.record-metric`, two `state.add-decision` calls and `state.record-session` ran clean. STATE.md's progress block was then hand-corrected to `completed_plans: 7`, `percent: 50` (phase counters stay 2 of 4 until Phase 118 verification passes), as the record-session note instructs. `roadmap.update-plan-progress 118` set `Plans: 3/3 plans executed`, flipped the `118-03-PLAN.md` bullet and left the Phase 118 checkbox `[ ]` with the row at `In Progress`, as probed. `requirements.mark-complete` was deliberately not run: the Phase 118 checkbox and the TOOL-03, TOOL-04 and DOC-25 Status flips belong to phase completion.
+
+## Task commits
+
+```
+2ac8c614 docs(118-03): record memory note changes and state-verb re-verification   (A 118-03-SUMMARY.md, first version)
+bbca5b78 docs(118-03): close gsd-core upgrade todo                                (R todos/pending -> todos/completed)
+```
+
+No deletion other than the todo rename (`git show --first-parent --diff-filter=D` on both commits printed nothing for any other path). Task 1 and Task 2 produced no repo change other than the SUMMARY: memory is outside git, and CLAUDE.md is untouched. No frontend or backend suite applies, because nothing under `frontend/` or `backend/` changed.
+
+## Hand-offs
+
+- (a) For the phase-close pass (STATE.md is workflow-owned, PROJECT.md is a living record; neither edited here): `.planning/STATE.md` line 153 and `.planning/PROJECT.md` line 91 still name the 2026-10-05 todo as pending; it is now under `completed/`. The monitor todo stays open, so its lines are right in kind, but three lines carry the stale count from 118-01: `.planning/STATE.md` line 127 ("seventh" and 1.15.0, should be eighth and 1.16.0), `.planning/PROJECT.md` line 825 (same, re-probed 2026-10-07 at tag `v5.8`), and `.planning/PROJECT.md` line 92 (the active-milestone item "close the standing monitor if it is fixed": answered, not fixed, monitor stays open).
+- (b) `gates.confirm_transition: false` is adopted. Its first real-world confirmation is this phase's own `/gsd-verify-work` close; if that falls through, Phase 119's close. Either way, still check the ROADMAP checkbox afterwards (`grep -n "Phase 118" .planning/ROADMAP.md`).
+- (c) The ROADMAP Phase 118 checkbox and the TOOL-03, TOOL-04 and DOC-25 REQUIREMENTS Status flips belong to phase completion. They are still `[ ]` and `Pending`.
+- (d) MEMORY.md's stale `Current State` block (still describes v4.3 and v4.0) was noted and not fixed (CONTEXT Deferred Ideas).
+- (e) D-16: 118-02 found zero gate-verb hits in `scripts/` or `.github/workflows/`, so nothing is handed to the operator.
+- (f) New, from this plan: `state.planned-phase` still rewrites `progress.total_plans` to the phase's own plan count and `state.begin-phase`, `state.planned-phase` and `state.advance-plan` all drop `progress.percent`. Hand-correct STATE.md's progress block after each (also in the memory note). Monitor-only, per the 2026-08-22 operator decision.
+
+## Deviations from Plan
+
+None - plan executed exactly as written. Two notes that are not deviations: no note was retired (the plan allowed retire or shrink, and shrinking kept two memory-only facts and seven wikilinks valid), and the first SUMMARY version was committed after Task 2 because the final doc-links gate needs every tracked file committed.
+
+## Auth gates
+
+None.
+
+## Known Stubs
+
+None.
+
+## Threat Flags
+
+None. No new endpoint, auth path or schema change; nothing was installed. The only writes outside the repo were the memory-dir edits this plan exists for, and nothing under `~/.claude/` outside that directory. Probe worktrees were created and removed (`git worktree list` shows one entry).
+
+## Decisions Made
+
+- No memory note retired: each D-18 duplicate was shrunk to a hook plus a CLAUDE.md pointer.
+- `feedback-executor-premature-phase-complete.md` updated: the premature checkbox is gated on verification passing on 1.16.0 (live and worktree runs agree).
+- STATE.md progress block hand-corrected after the state verbs, per the re-verified note.
+
+## Self-Check: PASSED
+
+- FOUND: this SUMMARY, `/Users/jaime/workspace/futbold/.planning/todos/completed/2026-10-05-upgrade-gsd-core-to-1-16-0-and-re-check-claude-md-claims.md`; the pending path is absent from `git ls-files`.
+- FOUND commits: 2ac8c614, bbca5b78 (`git merge-base --is-ancestor` against HEAD).
+- Memory: every `](file.md)` link in MEMORY.md resolves; all ten D-17 rows carry verdict `updated` or `shrunk`; the contradicting inline archival block is gone.
+- Live ROADMAP Phase 118 row and the TOOL-03, TOOL-04 and DOC-25 rows still unchecked; only the main worktree is registered.

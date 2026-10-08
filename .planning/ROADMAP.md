@@ -342,7 +342,7 @@ rules 1 and 5).
   5. `bash scripts/__tests__/doc-links.test.sh` prints "Results: N passed, 0 failed" in a clean
      throwaway worktree (CLAUDE.md is a live doc), and the scratch worktrees are removed afterwards.
 
-**Plans**: 2/3 plans executed
+**Plans**: 3/3 plans executed
 **UI hint**: no
 
 Plans:
@@ -356,7 +356,7 @@ Plans:
 
 **Wave 3**
 
-- [ ] 118-03-PLAN.md — Memory notes and close-out (DOC-25). Tracer: `gsd-phase-completion-not-automatic.md` taken from the 118-02 verdict through to the D-17 table. Then the D-18 duplicates (including MEMORY.md's inline archival block), the record-session note re-verified per state verb in a throwaway worktree, and every ledger-routed note. Then the D-10 text amendment (or a recorded no-op), the folded todo closed with `git mv` (D-08), and the final clean-HEAD doc-links gate with scratch cleanup (D-07)
+- [x] 118-03-PLAN.md — Memory notes and close-out (DOC-25). Tracer: `gsd-phase-completion-not-automatic.md` taken from the 118-02 verdict through to the D-17 table. Then the D-18 duplicates (including MEMORY.md's inline archival block), the record-session note re-verified per state verb in a throwaway worktree, and every ledger-routed note. Then the D-10 text amendment (or a recorded no-op), the folded todo closed with `git mv` (D-08), and the final clean-HEAD doc-links gate with scratch cleanup (D-07)
 
 ### Phase 119: Residuals Paydown
 
@@ -397,7 +397,7 @@ second token.
 |-------|----------------|--------|-----------|
 | 116 — Position Roles & Format-Aware Translation | 4/4 | Complete    | 2026-10-06 |
 | 117 — Formation-Aware 9v9 Import | 6/6 | Complete    | 2026-10-07 |
-| 118 — gsd-core 1.16.0 Upgrade & Notes Refresh | 2/3 | In Progress | - |
+| 118 — gsd-core 1.16.0 Upgrade & Notes Refresh | 3/3 | In Progress | - |
 | 119 — Residuals Paydown | 0/0 | Not started | - |
 
 Phases 1–115 (v0.1–v5.8): all complete — see `.planning/milestones/` for per-milestone detail.

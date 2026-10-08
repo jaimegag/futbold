@@ -4,17 +4,17 @@ milestone: v5.9
 milestone_name: Position Roles, Formation Import & gsd-core 1.16
 current_phase: 118
 current_phase_name: gsd-core 1.16.0 Upgrade & Notes Refresh
-status: executing
-stopped_at: Completed 118-02-PLAN.md; 118-03 not yet executed
-last_updated: "2026-10-08T03:46:37.343Z"
+status: verifying
+stopped_at: Completed 118-03-PLAN.md
+last_updated: "2026-10-08T03:55:26.701Z"
 last_activity: 2026-10-07
-last_activity_desc: Phase 118 execution started
-state_head: 767af1af64c3e0c69a7cdaf7c1beb791d2d163f9
+last_activity_desc: Plan 118-03 complete (memory notes refreshed, folded todo closed); phase ready for verification
+state_head: bbca5b78c58c7859e1540da248943457ff7703b0
 progress:
   total_phases: 4
   completed_phases: 2
   total_plans: 9
-  completed_plans: 6
+  completed_plans: 7
   percent: 50
 ---
 
@@ -33,8 +33,8 @@ See: .planning/PROJECT.md (updated 2026-10-05 at the v5.9 start)
 
 Phase: 118 (gsd-core 1.16.0 Upgrade & Notes Refresh) — EXECUTING
 Plan: 3 of 3
-Status: Ready to execute
-Last activity: 2026-10-07 — Plan 118-02 complete (gates.confirm_transition adopted, changelog sweep recorded)
+Status: Phase complete — ready for verification
+Last activity: 2026-10-07 — Plan 118-03 complete (memory notes refreshed, folded todo closed)
 
 ## Milestone History — v5.1 (closed 2026-09-19)
 
@@ -300,8 +300,8 @@ promoted from PROJECT.md, and one Phase 80 residual. Same posture as v4.1 and v4
 
 ## Session Continuity
 
-Last session: 2026-10-08T03:46:37.292Z
-Stopped at: Completed 118-02-PLAN.md; 118-03 not yet executed
+Last session: 2026-10-08T03:55:26.651Z
+Stopped at: Completed 118-03-PLAN.md
 Resume file: None
 
 ## Operator Next Steps
@@ -439,6 +439,7 @@ Resume file: None
 | Phase 117 P05 | 14 min | 4 tasks | 7 files |
 | Phase 118 P01 | 20min | 3 tasks | 3 files |
 | Phase 118 P02 | single session | 2 tasks | 3 files |
+| Phase 118 P03 | 35min | 3 tasks | 2 files |
 
 ## Decisions
 
@@ -591,6 +592,8 @@ Resume file: None
 - [Phase 118]: 118-01: defect 2 not fixed on gsd-core 1.16.0 (null vs Backups & Test Types at tag v5.8); monitor todo stays pending, restamped eighth version
 - [Phase 118]: 118-01: gsd-core 1.16.0 installer printed no local-patches notice; CLAUDE.md prediction replaced with observed outcome
 - [Phase 118]: 118-02: adopted gates.confirm_transition=false in config.json (mode stays interactive); checkbox grep kept because verify-work's 'marked complete' line is still unconditional; stale-report route is execute-phase, not gsd-verifier
+- [Phase 118]: No memory note retired in 118-03: each D-18 duplicate was shrunk to a hook plus a CLAUDE.md pointer because it keeps a memory-only fact or is the target of [[wikilinks]] from out-of-scope notes
+- [Phase 118]: On gsd-core 1.16.0, roadmap update-plan-progress no longer flips the phase checkbox before verification passes (#2022 gate); feedback-executor-premature-phase-complete updated accordingly
 
 ## Deferred Items — Acknowledged at Milestone Close
 

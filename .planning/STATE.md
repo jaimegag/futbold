@@ -5,11 +5,11 @@ milestone_name: Position Roles, Formation Import & gsd-core 1.16
 current_phase: 119
 current_phase_name: Residuals Paydown
 status: planning
-stopped_at: "Phase 119 context gathered; UI-SPEC not yet written (next: /gsd-ui-phase 119)"
-last_updated: "2026-10-08T18:23:52.707Z"
+stopped_at: "Phase 119 UI-SPEC approved; not yet planned (next: /gsd-plan-phase 119)"
+last_updated: "2026-10-08T18:31:31.254Z"
 last_activity: 2026-10-08
 last_activity_desc: Phase 118 complete, transitioned to Phase 119
-state_head: e40d7c0b10bbb68c6928ef5ded609bf19fbfd6f0
+state_head: 3c51fa1aafa3529115606bdb66a5faeca188a742
 progress:
   total_phases: 4
   completed_phases: 3
@@ -299,9 +299,9 @@ promoted from PROJECT.md, and one Phase 80 residual. Same posture as v4.1 and v4
 
 ## Session Continuity
 
-Last session: 2026-10-08T18:23:52.640Z
-Stopped at: Phase 119 context gathered; UI-SPEC not yet written (next: /gsd-ui-phase 119)
-Resume file: .planning/phases/119-residuals-paydown/119-CONTEXT.md
+Last session: 2026-10-08T18:31:31.197Z
+Stopped at: Phase 119 UI-SPEC approved; not yet planned (next: /gsd-plan-phase 119)
+Resume file: .planning/phases/119-residuals-paydown/119-UI-SPEC.md
 
 ## Operator Next Steps
 

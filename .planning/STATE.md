@@ -4,16 +4,16 @@ milestone: v5.9
 milestone_name: Position Roles, Formation Import & gsd-core 1.16
 current_phase: 118
 current_phase_name: gsd-core 1.16.0 Upgrade & Notes Refresh
-status: planning
-stopped_at: "Phase 118 context gathered; next /gsd-plan-phase 118 (118-CONTEXT.md present, UI hint: no)"
-last_updated: "2026-10-08T01:48:20.296Z"
+status: executing
+stopped_at: "Phase 118 planned (3 plans, 3 waves, checker passed); next /gsd-execute-phase 118 — 118-01 opens at the /gsd-update human-action checkpoint"
+last_updated: "2026-10-08T03:02:39.147Z"
 last_activity: 2026-10-07
-last_activity_desc: Phase 118 context gathered
-state_head: 8853162f29895d9abbcfd088d9731e2ae9e02fac
+last_activity_desc: Phase 118 planned
+state_head: 6c881c80878d14089a307a14cdf6f4b0ee570420
 progress:
   total_phases: 4
   completed_phases: 2
-  total_plans: 6
+  total_plans: 9
   completed_plans: 6
   percent: 50
 ---
@@ -33,8 +33,8 @@ See: .planning/PROJECT.md (updated 2026-10-05 at the v5.9 start)
 
 Phase: 118 — gsd-core 1.16.0 Upgrade & Notes Refresh
 Plan: Not started
-Status: Ready to plan (118-CONTEXT.md captured 2026-10-07)
-Last activity: 2026-10-07 — Phase 118 context gathered
+Status: Ready to execute (3 plans in 3 sequential waves; plan checker passed after one revision)
+Last activity: 2026-10-07 — Phase 118 planned
 
 ## Milestone History — v5.1 (closed 2026-09-19)
 

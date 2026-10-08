@@ -342,8 +342,21 @@ rules 1 and 5).
   5. `bash scripts/__tests__/doc-links.test.sh` prints "Results: N passed, 0 failed" in a clean
      throwaway worktree (CLAUDE.md is a live doc), and the scratch worktrees are removed afterwards.
 
-**Plans**: TBD
+**Plans**: 3 plans
 **UI hint**: no
+
+Plans:
+**Wave 1**
+
+- [ ] 118-01-PLAN.md — Upgrade and standing probes (TOOL-03, TOOL-04). An operator `checkpoint:human-action` first: the executor snapshots the 1.15.0 tree outside the repo, then the operator runs `/gsd-update` and pastes the installer output (D-09). Tracer: install health checks or a D-11 rollback, then the audit-count sweep run, recorded verbatim, restamped in CLAUDE.md and committed behind a clean-worktree doc-links run. Then `init.phase-op 87`, the hook manifest hashes (count taken from the manifest), the local-patches outcome, a changed-file index, and defect 2 probed in a throwaway worktree at tag v5.8 (D-19), with the monitor todo closed or restamped to the eighth version
+
+**Wave 2**
+
+- [ ] 118-02-PLAN.md — `gates.confirm_transition` probe and the changelog sweep (DOC-25). Tracer: an installed-source read plus a throwaway-worktree `config-set`/`config-get`/`phase.complete 118` run decides whether to adopt the flag (live `config.json` key added, wall section shrunk) or restamp the section as still broken (D-12, D-13). `close_phase_todos` is re-grepped separately (D-13a). Then the full changelog read from 1.15.0 to the installed version, intersected with a fresh claim grep (D-14), each touched CLAUDE.md claim re-verified with content anchors (D-15, D-04), and the gate-verb exit-code grep (D-16)
+
+**Wave 3**
+
+- [ ] 118-03-PLAN.md — Memory notes and close-out (DOC-25). Tracer: `gsd-phase-completion-not-automatic.md` taken from the 118-02 verdict through to the D-17 table. Then the D-18 duplicates (including MEMORY.md's inline archival block), the record-session note re-verified per state verb in a throwaway worktree, and every ledger-routed note. Then the D-10 text amendment (or a recorded no-op), the folded todo closed with `git mv` (D-08), and the final clean-HEAD doc-links gate with scratch cleanup (D-07)
 
 ### Phase 119: Residuals Paydown
 

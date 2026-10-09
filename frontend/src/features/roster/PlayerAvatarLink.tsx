@@ -8,7 +8,9 @@ import { PlayerAvatar } from './PlayerAvatar';
 // maroon (no size or position change) and is not shared with the name link. align-middle stops
 // a photo avatar's baseline from adding height to a table cell. ROST-17 (D-13): an invisible,
 // absolutely positioned 44px box centred on the avatar widens the pointer target without adding
-// to layout. Deactivated rows render no anchor, so they get no extension.
+// to layout. Deactivated rows render no anchor, so they get no extension. The box paints above
+// later non-positioned siblings and overhangs the avatar by up to 4px, so every call site must
+// leave at least 4px of clearance around the avatar (PlayerTable's gap-2.5 does).
 export function PlayerAvatarLink(props: ComponentProps<typeof PlayerAvatar>) {
   return (
     <Link

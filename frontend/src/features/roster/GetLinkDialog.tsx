@@ -25,7 +25,8 @@ const COPY_FEEDBACK_TIMEOUT_MS = 2000;
 // ROST-18 (D-10): shared by the generate mutation and the per-player in-flight read below.
 const GENERATE_TOKEN_MUTATION_KEY = ['generate-player-token'] as const;
 
-type GenerateTokenVars = { playerId: number; gen: number };
+// WR-01: `regenerate` is true only for a request started from "Yes, regenerate".
+type GenerateTokenVars = { playerId: number; gen: number; regenerate: boolean };
 
 interface GetLinkDialogProps {
   player: Player | null;
@@ -116,12 +117,17 @@ export function GetLinkDialog({ player, open, onOpenChange }: GetLinkDialogProps
   });
 
   // ROST-18 (D-09, D-10): `reset()` on close detaches the observer, so in-flight
-  // state is read from the MutationCache, keyed per player.
-  const inFlightTokenPlayerIds = useMutationState({
+  // state is read from the MutationCache under one shared key and filtered to this
+  // player by each mutation's `playerId` variable. WR-01: the `regenerate` variable
+  // tells a pending Regenerate from a first Generate.
+  const inFlightTokenRequests = useMutationState({
     filters: { mutationKey: GENERATE_TOKEN_MUTATION_KEY, status: 'pending' },
-    select: (m) => (m.state.variables as GenerateTokenVars | undefined)?.playerId,
+    select: (m) => m.state.variables as GenerateTokenVars | undefined,
   });
-  const isGenerating = player != null && inFlightTokenPlayerIds.includes(player.id);
+  const isGenerating = player != null && inFlightTokenRequests.some((v) => v?.playerId === player.id);
+  const isRegenerating =
+    player != null &&
+    inFlightTokenRequests.some((v) => v?.playerId === player.id && v?.regenerate === true);
 
   // IN-06: `reset` is bound once in MutationObserver's constructor, so its
   // identity is stable across renders and it can sit in the deps array below.
@@ -143,6 +149,9 @@ export function GetLinkDialog({ player, open, onOpenChange }: GetLinkDialogProps
     } else if (existingTokenQuery.data?.token) {
       // Dialog opened and server confirms a token exists — pre-populate
       setGeneratedToken(existingTokenQuery.data.token);
+      // WR-01: the server's token for the open player changed (a successful
+      // Regenerate produces this), so a confirm step aimed at the old link ends.
+      setConfirmRegenerate(false);
     }
   }, [open, player?.id, existingTokenQuery.data, resetCopyFeedback, resetGenerate]);
 
@@ -286,14 +295,16 @@ export function GetLinkDialog({ player, open, onOpenChange }: GetLinkDialogProps
                 No link exists yet for this player. Generate one to share.
               </p>
               <Button
-                onClick={() => generateMutation.mutate({ playerId: player!.id, gen: dialogGenRef.current })}
+                onClick={() => generateMutation.mutate({ playerId: player!.id, gen: dialogGenRef.current, regenerate: false })}
                 disabled={isGenerating}
               >
                 {isGenerating ? 'Generating...' : 'Generate Link'}
               </Button>
             </div>
-          ) : confirmRegenerate ? (
-            // Confirmation step before regenerating
+          ) : confirmRegenerate || isRegenerating ? (
+            // Confirmation step before regenerating. WR-01: a pending Regenerate for
+            // this player, possibly started before a close, shows this step and never
+            // the link it will revoke.
             <div className="space-y-3">
               <p className="text-sm text-destructive font-medium">
                 The old link will stop working immediately.
@@ -304,7 +315,7 @@ export function GetLinkDialog({ player, open, onOpenChange }: GetLinkDialogProps
               <div className="flex gap-2">
                 <Button
                   variant="destructive"
-                  onClick={() => generateMutation.mutate({ playerId: player!.id, gen: dialogGenRef.current })}
+                  onClick={() => generateMutation.mutate({ playerId: player!.id, gen: dialogGenRef.current, regenerate: true })}
                   disabled={isGenerating}
                 >
                   {isGenerating ? 'Regenerating...' : 'Yes, regenerate'}

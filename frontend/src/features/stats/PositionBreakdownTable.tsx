@@ -5,8 +5,9 @@ import { POSITIONS } from '@/types/player';
 import { BRAND_ACCENT_ACTIVE_CLASS } from '@/components/ui/brand-table';
 import { POSITION_GROUP } from '@/features/roster/PositionBadge';
 
-// Pitch coordinates (x%, y%) for the full 16-code position vocabulary, copied verbatim from
-// .claude/skills/sketch-findings-futbold/references/stats-position-view.md. The type annotation
+// Pitch coordinates (x%, y%) for the full 16-code position vocabulary, originally derived from
+// .claude/skills/sketch-findings-futbold/references/stats-position-view.md; they diverge from it
+// since V14 (LWB/RWB -> LW/RW) and D-116-10 (below). The type annotation
 // binds this map to the shared Position union — growing the vocabulary without adding a
 // coordinate here fails `npm run build` instead of drifting silently. LW and RW moved up from y 24
 // to y 18 per D-116-10 (front-three arc, wingers just behind the striker).

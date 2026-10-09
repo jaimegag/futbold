@@ -201,7 +201,7 @@ Run: `bash scripts/__tests__/archive-policy.test.sh`
 
 ### `failsafe-binding.test.sh`
 
-Static enforcement that the Maven Failsafe binding making the seven Testcontainers
+Static enforcement that the Maven Failsafe binding making the Testcontainers
 ITs gate a deploy is still present, complete, and reachable from CI. **Requires a
 capability-probed mikefarah `yq` on `PATH`** (D-08): every structural verdict this
 suite makes about `backend/pom.xml` and both workflow files is decided by PARSING

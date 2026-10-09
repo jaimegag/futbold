@@ -141,7 +141,7 @@ down rather than executing it as scoped.
   defect.** `scripts/ci-classify-backend-failure.sh` (behind `if: failure()`) reports INFRASTRUCTURE,
   TEST FAILURE, MIXED or UNKNOWN with a bounded, sanitised evidence excerpt. Sanitisation neutralises
   the `::marker::` workflow-command shape; it is a targeted mitigation, not a blanket
-  "cannot inject" guarantee. **Container startup under seven containers is genuinely flaky** (two of
+  "cannot inject" guarantee. **Container startup across the full IT set is genuinely flaky** (two of
   three pre-phase local runs failed on infrastructure, not assertions), so a red build is not
   automatically a code defect. There is deliberately **no retry** — masking a real regression behind
   an auto re-run was rejected in favour of correct diagnosis.

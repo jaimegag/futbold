@@ -95,6 +95,9 @@ that describe it up to gsd-core 1.16.0, and close four named residuals from v5.6
 - **Residuals:** the live fresh GCP rebuild on a throwaway project (v5.8), README's frontend command
   also running `vite build` that CI runs only in the deploy image (v5.7), the 36px phone avatar hit
   area (v5.7, Phase 112), and IN-07, the Get Link double POST (v5.6, Phase 111).
+  **Shipped in Phase 119 (2026-10-09)** as OPS-20/DOC-26/ROST-17/ROST-18: throwaway-project
+  rebuild run with backups on and the project deleted, README's frontend paragraph matched to CI,
+  44px avatar hit area, no second token POST on reopen; UAT 4/4.
 
 **Boundaries:** match history only. Players' Preferred Positions are not rewritten, and LB, RB and
 CM stay in the vocabulary for 11v11 later. SEED-001 stays dormant. The backfill takes V16, so

@@ -1,5 +1,5 @@
 import * as React from 'react';
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { useQuery, useMutation, useMutationState, useQueryClient } from '@tanstack/react-query';
 import { Check, Copy, Download } from 'lucide-react';
 import { QRCodeSVG } from 'qrcode.react';
 import {
@@ -22,6 +22,10 @@ const QR_SIZE = 180;
 const QR_RASTERIZE_TIMEOUT_MS = 10_000;
 // SHARE-03, D-01: how long the Copy button shows "Copied" before reverting.
 const COPY_FEEDBACK_TIMEOUT_MS = 2000;
+// ROST-18 (D-10): shared by the generate mutation and the per-player in-flight read below.
+const GENERATE_TOKEN_MUTATION_KEY = ['generate-player-token'] as const;
+
+type GenerateTokenVars = { playerId: number; gen: number };
 
 interface GetLinkDialogProps {
   player: Player | null;
@@ -88,16 +92,18 @@ export function GetLinkDialog({ player, open, onOpenChange }: GetLinkDialogProps
   });
 
   const generateMutation = useMutation({
-    mutationFn: ({ playerId }: { playerId: number; gen: number }) =>
-      playerViewApi.generateToken(playerId),
+    mutationKey: GENERATE_TOKEN_MUTATION_KEY,
+    mutationFn: ({ playerId }: GenerateTokenVars) => playerViewApi.generateToken(playerId),
     onSuccess: (data, { playerId, gen }) => {
       // WR-02: invalidate by the pinned player id the mutation was started for,
       // not the (possibly-stale-by-close) `player` prop.
-      queryClient.invalidateQueries({ queryKey: queryKeys.players.token(playerId) });
+      // ROST-18 (D-09): the promise is returned so the mutation stays pending
+      // until the token refetch lands, holding "Generating..." until the link shows.
+      const invalidated = queryClient.invalidateQueries({ queryKey: queryKeys.players.token(playerId) });
       // WR-02: if the dialog closed (or reopened for a different player) since
       // this mutation started, drop the token/state write — it belongs to a
       // dialog session that no longer exists.
-      if (gen !== dialogGenRef.current) return;
+      if (gen !== dialogGenRef.current) return invalidated;
       setGeneratedToken(data.token);
       setConfirmRegenerate(false);
       // A stale QR-download error/spinner and copy feedback from the previous
@@ -105,8 +111,17 @@ export function GetLinkDialog({ player, open, onOpenChange }: GetLinkDialogProps
       setQrError(null);
       setQrDownloading(false);
       resetCopyFeedback();
+      return invalidated;
     },
   });
+
+  // ROST-18 (D-09, D-10): `reset()` on close detaches the observer, so in-flight
+  // state is read from the MutationCache, keyed per player.
+  const inFlightTokenPlayerIds = useMutationState({
+    filters: { mutationKey: GENERATE_TOKEN_MUTATION_KEY, status: 'pending' },
+    select: (m) => (m.state.variables as GenerateTokenVars | undefined)?.playerId,
+  });
+  const isGenerating = player != null && inFlightTokenPlayerIds.includes(player.id);
 
   // IN-06: `reset` is bound once in MutationObserver's constructor, so its
   // identity is stable across renders and it can sit in the deps array below.
@@ -272,9 +287,9 @@ export function GetLinkDialog({ player, open, onOpenChange }: GetLinkDialogProps
               </p>
               <Button
                 onClick={() => generateMutation.mutate({ playerId: player!.id, gen: dialogGenRef.current })}
-                disabled={generateMutation.isPending}
+                disabled={isGenerating}
               >
-                {generateMutation.isPending ? 'Generating...' : 'Generate Link'}
+                {isGenerating ? 'Generating...' : 'Generate Link'}
               </Button>
             </div>
           ) : confirmRegenerate ? (
@@ -290,14 +305,14 @@ export function GetLinkDialog({ player, open, onOpenChange }: GetLinkDialogProps
                 <Button
                   variant="destructive"
                   onClick={() => generateMutation.mutate({ playerId: player!.id, gen: dialogGenRef.current })}
-                  disabled={generateMutation.isPending}
+                  disabled={isGenerating}
                 >
-                  {generateMutation.isPending ? 'Regenerating...' : 'Yes, regenerate'}
+                  {isGenerating ? 'Regenerating...' : 'Yes, regenerate'}
                 </Button>
                 <Button
                   variant="outline"
                   onClick={() => setConfirmRegenerate(false)}
-                  disabled={generateMutation.isPending}
+                  disabled={isGenerating}
                 >
                   Cancel
                 </Button>

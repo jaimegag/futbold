@@ -5,7 +5,7 @@ titles: json
 findings:
   - id: WR-01
     severity: warning
-    disposition: open
+    disposition: fixed
     title: "Regenerate branch ignores the in-flight guard, so the old link stays copyable while a regenerate that will revoke it is in flight"
   - id: WR-02
     severity: warning
@@ -13,11 +13,11 @@ findings:
     title: "A failure that settles after a reopen is silent, including a failed refetch after a successful POST"
   - id: WR-03
     severity: warning
-    disposition: open
+    disposition: fixed
     title: "The new test block relies on its position in the file to avoid a timer leak from C16"
   - id: IN-01
     severity: info
-    disposition: open
+    disposition: fixed
     title: "Comment says the in-flight state is \"keyed per player\"; the mutation key is shared"
   - id: IN-02
     severity: info
@@ -33,9 +33,9 @@ findings:
     title: "Protection against the hit-area extension stealing taps relies on each caller's spacing"
   - id: IN-05
     severity: info
-    disposition: open
+    disposition: fixed
     title: "README sentence is one roughly 95-word clause chain, and its Railway half rests on dashboard config not in the repo"
-open: 8
+open: 4
 total: 8
 recorded: 2026-10-09T02:33:12.433Z
 ---
@@ -44,14 +44,14 @@ recorded: 2026-10-09T02:33:12.433Z
 
 | Finding | Severity | Disposition | Source |
 |---------|----------|-------------|--------|
-| WR-01 | warning | open | - |
+| WR-01 | warning | fixed | fixed in c0ef8123 (119-04) |
 | WR-02 | warning | open | - |
-| WR-03 | warning | open | - |
-| IN-01 | info | open | - |
+| WR-03 | warning | fixed | fixed in 83951b6c (119-04) |
+| IN-01 | info | fixed | fixed in c0ef8123 (119-04) |
 | IN-02 | info | open | - |
 | IN-03 | info | open | - |
 | IN-04 | info | open | - |
-| IN-05 | info | open | - |
+| IN-05 | info | fixed | fixed in c5d5e4f0 (119-04) |
 
 Dispositions: `open` (recorded, not yet triaged), `fixed`, `skipped`, `deferred`.
 Set `deferred` by hand and put the reason in the Source cell; both are preserved.

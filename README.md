@@ -136,7 +136,7 @@ These are the suites CI runs. Run each block from the repository root. CLAUDE.md
 (cd frontend && npm run lint && npm run test && npm run build)
 ```
 
-`build` runs `tsc -b` (the same type-check as CI's Type-check step) and then the Vite production build, and `test` is a one-shot Vitest run.
+`build` runs `tsc -b` (the same type-check as CI's Type-check step) and then the Vite production build, and `test` is a one-shot Vitest run; CI's `test-frontend` job runs only the type-check (`npx tsc -b`), lint and the unit tests, and the Vite production bundle is first built when `frontend/Dockerfile` builds the frontend Docker image at deploy time (in the Cloud Run deploy job's `docker build`, and on Railway's builder after the Railway job's `railway up`), so running `build` locally catches a bundle error before a deploy does.
 
 **Backend**
 

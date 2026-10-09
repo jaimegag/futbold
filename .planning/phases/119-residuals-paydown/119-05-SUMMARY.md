@@ -64,4 +64,133 @@ Script under test: 34c7c56a
 
 State files live in gitignored `local/ops20/` and are deleted at the end of Task 3.
 
+## Operator decisions
+
+Operator decision (gate 1): create
+
+The operator typed `create` in the interactive session after being shown the exact throwaway id, the region `us-central1` and the billing account's display name and id (chat only, never in a repository file). Every mutating gcloud call below named the literal id read from `local/ops20/project-id`. The id was re-checked against `^futbold-ops20-[0-9]{6}(-[a-z])?$`, confirmed different from `<original-project-id>`, and `gcloud projects describe` on it still failed immediately before the create.
+
+## Project create and billing link (verbatim, redacted)
+
+`gcloud projects create <throwaway-project-id> --name="futbold ops20 throwaway"` finished (`.done.`). Then `gcloud projects describe <throwaway-project-id> --format='value(lifecycleState,createTime,projectNumber)'`:
+
+```
+ACTIVE	2026-10-09T11:42:08.354Z	<throwaway-project-number>
+```
+
+`gcloud billing projects link <throwaway-project-id> --billing-account=<billing-account-id>`:
+
+```
+billingAccountName: billingAccounts/<billing-account-id>
+billingEnabled: true
+name: projects/<throwaway-project-id>/billingInfo
+projectId: <throwaway-project-id>
+```
+
+`gcloud billing projects describe <throwaway-project-id> --format='value(billingEnabled)'`:
+
+```
+True
+```
+
+Substitutions applied: throwaway id to `<throwaway-project-id>`, project number to `<throwaway-project-number>`, billing account to `<billing-account-id>`.
+
+## Bootstrap run (verbatim, redacted)
+
+Run from the repo root as `bash scripts/bootstrap-gcp.sh` with `CLOUDSDK_CORE_PROJECT`, `REGION`, `REPO_NAME`, `SQL_INSTANCE`, `SQL_DATABASE`, `SQL_USER`, `RUNTIME_SA_NAME`, `DEPLOYER_SA_NAME`, `WIF_POOL` and `WIF_PROVIDER` removed with `env -u`, and only `CLOUDSDK_CORE_DISABLE_PROMPTS=1`, `PROJECT_ID`, `GITHUB_REPO` (`<owner>/futbold-ops20-throwaway`) and `APEX_DOMAIN=ops20-throwaway.example` set. Before the run `git diff --quiet 34c7c56a -- scripts/bootstrap-gcp.sh` held (the script was exactly Task 1's commit), and it still held after. Exit code: 0.
+
+Last 40 lines of the log:
+
+```
+  role: roles/iam.serviceAccountTokenCreator
+etag: BwZdZtnPVq0=
+version: 1
+Updated IAM policy for serviceAccount [futbold-runtime@<throwaway-project-id>.iam.gserviceaccount.com].
+bindings:
+- members:
+  - serviceAccount:futbold-deployer@<throwaway-project-id>.iam.gserviceaccount.com
+  role: roles/iam.serviceAccountUser
+etag: BwZdZtnvPKg=
+version: 1
+Waiting for IAM permissions on the new project to propagate (attempt 1 of 30)...
+Waiting for IAM permissions on the new project to propagate (attempt 2 of 30)...
+Workload Identity Federation permissions are ready (attempt 3 of 30).
+Created workload identity pool [github-pool].
+Created workload identity pool provider [github-provider].
+Updated IAM policy for serviceAccount [futbold-deployer@<throwaway-project-id>.iam.gserviceaccount.com].
+bindings:
+- members:
+  - serviceAccount:futbold-deployer@<throwaway-project-id>.iam.gserviceaccount.com
+  role: roles/iam.serviceAccountTokenCreator
+- members:
+  - principalSet://iam.googleapis.com/projects/<throwaway-project-number>/locations/global/workloadIdentityPools/github-pool/attribute.repository/<owner>/futbold-ops20-throwaway
+  role: roles/iam.workloadIdentityUser
+etag: BwZdZtt_hp0=
+version: 1
+Create request issued for: [futbold]
+Waiting for operation [projects/<throwaway-project-id>/locations/us-central1/operations/486227c4-330b-4704-97a9-b3537414efcf] to complete...
+.................................................................done.
+Created repository [futbold].
+Creating Cloud SQL instance for POSTGRES_16...
+.................................done.
+Created [https://sqladmin.googleapis.com/sql/v1beta4/projects/<throwaway-project-id>/instances/futbold-db].
+NAME        DATABASE_VERSION  LOCATION       TIER         PRIMARY_ADDRESS  PRIVATE_ADDRESS  STATUS
+futbold-db  POSTGRES_16       us-central1-a  db-f1-micro  <instance-ip>    -                RUNNABLE
+
+Bootstrap complete. Manual step remaining:
+  Verify domain ownership for ops20-throwaway.example in Google Search Console.
+  Start this NOW — DNS TXT propagation can take up to 48 hours.
+  See: https://search.google.com/search-console
+  Add ops20-throwaway.example as a Domain property and use the registrar auto-verify flow.
+```
+
+Substitutions applied: throwaway id to `<throwaway-project-id>`, project number to `<throwaway-project-number>`, GitHub owner to `<owner>`, the instance's public address to `<instance-ip>`.
+
+Bootstrap result: completed
+
+Phase 114's `behavior_unverified` item (backups on from the moment the instance exists) is answered by the evidence below: the backup flag rides in the same `sql instances create` call, and the describe taken right after bootstrap shows it enabled.
+
+## IAM readiness wait
+
+Readiness lines from the bootstrap log (`grep -n -E '^(Waiting for IAM permissions|Workload Identity Federation permissions are ready|ERROR: IAM permissions not ready)'`, no ids occur in them):
+
+```
+162:Waiting for IAM permissions on the new project to propagate (attempt 1 of 30)...
+163:Waiting for IAM permissions on the new project to propagate (attempt 2 of 30)...
+164:Workload Identity Federation permissions are ready (attempt 3 of 30).
+```
+
+IAM readiness wait: ready at attempt 3 of 30
+
+This confirms the inferred cause from 119-03: the first two read probes were denied, the third was allowed, and the pool create that followed succeeded. The fix is evidenced on a real project, not only against the stub.
+
+The script under test is the commit named in `## Script fix proof`; the working tree's `scripts/bootstrap-gcp.sh` was unchanged since that commit throughout this run.
+
+## Backup evidence (verbatim)
+
+`gcloud sql instances describe futbold-db --project=<throwaway-project-id> --format="yaml(settings.backupConfiguration)"`, taken right after bootstrap exited 0:
+
+```
+settings:
+  backupConfiguration:
+    backupRetentionSettings:
+      retainedBackups: 7
+      retentionUnit: COUNT
+    backupTier: STANDARD
+    enabled: true
+    kind: sql#backupConfiguration
+    startTime: 10:00
+    transactionLogRetentionDays: 7
+    transactionalLogStorageState: TRANSACTIONAL_LOG_STORAGE_STATE_UNSPECIFIED
+```
+
+`gcloud sql instances describe futbold-db --project=<throwaway-project-id> --format='value(state)'`:
+
+```
+RUNNABLE
+```
+
+Substitution applied: throwaway id to `<throwaway-project-id>` in the command line only; the output carries no ids.
+
+Rendering note: this gcloud prints `startTime: 10:00` unquoted, where `docs/CLOUD-RUN-SETUP.md` line 98 and the plan's automated grep show `startTime: '10:00'` quoted. It is the same value (the 10:00 UTC backup window) under a different YAML rendering by this gcloud version, so the plan's literal-quote grep is stricter than the output it describes. The output is quoted unaltered above.
 <!-- gsd:write-continue -->

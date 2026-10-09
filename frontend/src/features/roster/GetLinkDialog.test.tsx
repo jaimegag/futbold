@@ -239,225 +239,6 @@ describe('SHARE-02: shareable QR code', () => {
   });
 });
 
-// ROST-18 (D-09 to D-12): resetGenerate() on close detaches the mutation
-// observer, so before the fix a same-player reopen read isPending as false and
-// a second token POST could be fired while the first was still in flight.
-// Placed before SHARE-03 on purpose: C16 spies on setTimeout under fake timers,
-// and the top-level restoreAllMocks then restores the fake one, so a test after
-// C16 runs on a fake clock and every waitFor/findBy below hangs.
-describe('ROST-18: Get Link reopen mid-request', () => {
-  const PLAYER_B: Player = { id: 2, name: 'Other Player', jerseyNumber: 9, photoUrl: null, positions: [], active: true };
-
-  function renderWithProps() {
-    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-    const result = render(
-      <QueryClientProvider client={client}>
-        <GetLinkDialog player={PLAYER} open onOpenChange={() => {}} />
-      </QueryClientProvider>,
-    );
-    const setProps = (player: Player | null, open: boolean) =>
-      result.rerender(
-        <QueryClientProvider client={client}>
-          <GetLinkDialog player={player} open={open} onOpenChange={() => {}} />
-        </QueryClientProvider>,
-      );
-    return { ...result, setProps };
-  }
-
-  function deferGenerate() {
-    const deferred: {
-      resolve: ((value: { token: string }) => void) | null;
-      reject: ((reason: Error) => void) | null;
-    } = { resolve: null, reject: null };
-    mockPlayerViewApi.generateToken.mockImplementation(
-      () =>
-        new Promise<{ token: string }>((resolve, reject) => {
-          deferred.resolve = resolve;
-          deferred.reject = reject;
-        }),
-    );
-    return deferred;
-  }
-
-  it('R1: a same-player reopen while its POST is in flight shows disabled "Generating...", then that request\'s link, with exactly one POST', async () => {
-    let serverToken: string | null = null;
-    let releaseRefetch: (() => void) | null = null;
-    mockPlayerViewApi.getExistingToken.mockImplementation(() => {
-      if (serverToken === null) return Promise.resolve(null);
-      const token = serverToken;
-      return new Promise<{ token: string }>((resolve) => {
-        releaseRefetch = () => resolve({ token });
-      });
-    });
-    const generate = deferGenerate();
-    const { setProps } = renderWithProps();
-
-    fireEvent.click(await screen.findByRole('button', { name: /^generate link$/i }));
-    await waitFor(() =>
-      expect(mockPlayerViewApi.generateToken).toHaveBeenCalledWith(PLAYER.id),
-    );
-
-    // Close (RosterPage nulls the player in the same update), then reopen the same player.
-    await act(async () => {
-      setProps(null, false);
-    });
-    await act(async () => {
-      setProps(PLAYER, true);
-    });
-
-    const generating = await screen.findByRole('button', { name: /^generating\.\.\.$/i });
-    expect((generating as HTMLButtonElement).disabled).toBe(true);
-    fireEvent.click(generating);
-
-    // The POST settles; its invalidation refetch is held open.
-    await act(async () => {
-      serverToken = 'tok-a';
-      generate.resolve?.({ token: 'tok-a' });
-    });
-    await waitFor(() => expect(releaseRefetch).not.toBeNull());
-
-    // Between the POST settling and the refetch landing, no enabled Generate shows.
-    const stillGenerating = screen.getByRole('button', { name: /^generating\.\.\.$/i });
-    expect((stillGenerating as HTMLButtonElement).disabled).toBe(true);
-    expect(screen.queryByRole('button', { name: /^generate link$/i })).toBeNull();
-
-    await act(async () => {
-      releaseRefetch?.();
-    });
-
-    await screen.findByRole('button', { name: /^copy$/i });
-    expect((screen.getByRole('textbox') as HTMLInputElement).value).toContain('token=tok-a');
-    expect(mockPlayerViewApi.generateToken).toHaveBeenCalledTimes(1);
-  });
-
-  it("R2: reopening for a different player while another player's POST is in flight leaves that player's Generate enabled", async () => {
-    mockPlayerViewApi.getExistingToken.mockResolvedValue(null);
-    const generate = deferGenerate();
-    const { setProps } = renderWithProps();
-
-    fireEvent.click(await screen.findByRole('button', { name: /^generate link$/i }));
-    await waitFor(() =>
-      expect(mockPlayerViewApi.generateToken).toHaveBeenCalledWith(PLAYER.id),
-    );
-
-    await act(async () => {
-      setProps(null, false);
-    });
-    await act(async () => {
-      setProps(PLAYER_B, true);
-    });
-
-    const generateB = await screen.findByRole('button', { name: /^generate link$/i });
-    expect((generateB as HTMLButtonElement).disabled).toBe(false);
-
-    // Settle A's request so nothing is left pending.
-    await act(async () => {
-      generate.resolve?.({ token: 'tok-a' });
-    });
-  });
-
-  it('R3: an in-flight POST that fails after a same-player reopen returns the button to enabled "Generate Link"', async () => {
-    mockPlayerViewApi.getExistingToken.mockResolvedValue(null);
-    vi.spyOn(console, 'error').mockImplementation(() => {});
-    const generate = deferGenerate();
-    const { setProps } = renderWithProps();
-
-    fireEvent.click(await screen.findByRole('button', { name: /^generate link$/i }));
-    await waitFor(() =>
-      expect(mockPlayerViewApi.generateToken).toHaveBeenCalledWith(PLAYER.id),
-    );
-
-    await act(async () => {
-      setProps(null, false);
-    });
-    await act(async () => {
-      setProps(PLAYER, true);
-    });
-
-    const generating = await screen.findByRole('button', { name: /^generating\.\.\.$/i });
-    expect((generating as HTMLButtonElement).disabled).toBe(true);
-
-    await act(async () => {
-      generate.reject?.(new Error('boom'));
-    });
-
-    const retry = await screen.findByRole('button', { name: /^generate link$/i });
-    expect((retry as HTMLButtonElement).disabled).toBe(false);
-  });
-
-  it('R4: a same-player reopen while its Regenerate POST is in flight shows the disabled confirm step and never the old link, then the new link with no live "Yes, regenerate" and one POST', async () => {
-    let serverToken = 'tok-old';
-    let releaseRefetch: (() => void) | null = null;
-    mockPlayerViewApi.getExistingToken.mockImplementation((id: number) => {
-      if (id === PLAYER_B.id) return Promise.resolve({ token: 'tok-b' });
-      if (serverToken === 'tok-old') return Promise.resolve({ token: 'tok-old' });
-      const token = serverToken;
-      return new Promise<{ token: string }>((resolve) => {
-        releaseRefetch = () => resolve({ token });
-      });
-    });
-    const generate = deferGenerate();
-    const { setProps } = renderWithProps();
-
-    await screen.findByRole('button', { name: /^copy$/i });
-    fireEvent.click(screen.getByRole('button', { name: /^regenerate$/i }));
-    fireEvent.click(await screen.findByRole('button', { name: /^yes, regenerate$/i }));
-    await waitFor(() =>
-      expect(mockPlayerViewApi.generateToken).toHaveBeenCalledWith(PLAYER.id),
-    );
-
-    // B step (D-10): another player's link view stays usable while A's Regenerate is in flight.
-    await act(async () => {
-      setProps(null, false);
-    });
-    await act(async () => {
-      setProps(PLAYER_B, true);
-    });
-    await screen.findByRole('button', { name: /^copy$/i });
-    expect((screen.getByRole('textbox') as HTMLInputElement).value).toContain('token=tok-b');
-    const regenerateB = screen.getByRole('button', { name: /^regenerate$/i });
-    expect((regenerateB as HTMLButtonElement).disabled).toBe(false);
-
-    // Reopen the same player: the confirm step holds, the old link is never offered.
-    await act(async () => {
-      setProps(null, false);
-    });
-    await act(async () => {
-      setProps(PLAYER, true);
-    });
-    const regenerating = await screen.findByRole('button', { name: /^regenerating\.\.\.$/i });
-    expect((regenerating as HTMLButtonElement).disabled).toBe(true);
-    expect((screen.getByRole('button', { name: /^cancel$/i }) as HTMLButtonElement).disabled).toBe(true);
-    expect(screen.queryByRole('textbox')).toBeNull();
-    expect(screen.queryByRole('button', { name: /^copy$/i })).toBeNull();
-    expect(screen.queryByRole('button', { name: /download qr/i })).toBeNull();
-    expect(screen.queryByRole('button', { name: /^regenerate$/i })).toBeNull();
-
-    // The POST settles; the token refetch is held open.
-    await act(async () => {
-      serverToken = 'tok-new';
-      generate.resolve?.({ token: 'tok-new' });
-    });
-    await waitFor(() => expect(releaseRefetch).not.toBeNull());
-    expect(
-      (screen.getByRole('button', { name: /^regenerating\.\.\.$/i }) as HTMLButtonElement).disabled,
-    ).toBe(true);
-    expect(screen.queryByRole('textbox')).toBeNull();
-
-    await act(async () => {
-      releaseRefetch?.();
-    });
-
-    // The refetch landed: the new link shows and no live "Yes, regenerate" remains.
-    await screen.findByRole('button', { name: /^copy$/i });
-    await waitFor(() =>
-      expect((screen.getByRole('textbox') as HTMLInputElement).value).toContain('token=tok-new'),
-    );
-    expect(screen.queryByRole('button', { name: /yes, regenerate/i })).toBeNull();
-    expect(mockPlayerViewApi.generateToken).toHaveBeenCalledTimes(1);
-  });
-});
-
 describe('SHARE-03: copy link feedback', () => {
   const SHARE_URL = `${window.location.origin}/players/1?token=abc123`;
   let writeText: ReturnType<typeof vi.fn>;
@@ -472,6 +253,9 @@ describe('SHARE-03: copy link feedback', () => {
   });
 
   afterEach(() => {
+    // WR-03: restore spies first, so the fake setTimeout C16's spy captured goes back,
+    // then switch to the real timers, which puts the real one back.
+    vi.restoreAllMocks();
     vi.useRealTimers();
     Reflect.deleteProperty(window.navigator, 'clipboard');
   });
@@ -1036,5 +820,221 @@ describe('SHARE-03: copy link feedback', () => {
     unmount();
     // The unmount cleanup (bumpCopyAttempt) must clear this exact timer.
     expect(clearSpy).toHaveBeenCalledWith(revertTimerId);
+  });
+});
+
+// ROST-18 (D-09 to D-12): resetGenerate() on close detaches the mutation
+// observer, so before the fix a same-player reopen read isPending as false and
+// a second token POST could be fired while the first was still in flight.
+describe('ROST-18: Get Link reopen mid-request', () => {
+  const PLAYER_B: Player = { id: 2, name: 'Other Player', jerseyNumber: 9, photoUrl: null, positions: [], active: true };
+
+  function renderWithProps() {
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    const result = render(
+      <QueryClientProvider client={client}>
+        <GetLinkDialog player={PLAYER} open onOpenChange={() => {}} />
+      </QueryClientProvider>,
+    );
+    const setProps = (player: Player | null, open: boolean) =>
+      result.rerender(
+        <QueryClientProvider client={client}>
+          <GetLinkDialog player={player} open={open} onOpenChange={() => {}} />
+        </QueryClientProvider>,
+      );
+    return { ...result, setProps };
+  }
+
+  function deferGenerate() {
+    const deferred: {
+      resolve: ((value: { token: string }) => void) | null;
+      reject: ((reason: Error) => void) | null;
+    } = { resolve: null, reject: null };
+    mockPlayerViewApi.generateToken.mockImplementation(
+      () =>
+        new Promise<{ token: string }>((resolve, reject) => {
+          deferred.resolve = resolve;
+          deferred.reject = reject;
+        }),
+    );
+    return deferred;
+  }
+
+  it('R1: a same-player reopen while its POST is in flight shows disabled "Generating...", then that request\'s link, with exactly one POST', async () => {
+    let serverToken: string | null = null;
+    let releaseRefetch: (() => void) | null = null;
+    mockPlayerViewApi.getExistingToken.mockImplementation(() => {
+      if (serverToken === null) return Promise.resolve(null);
+      const token = serverToken;
+      return new Promise<{ token: string }>((resolve) => {
+        releaseRefetch = () => resolve({ token });
+      });
+    });
+    const generate = deferGenerate();
+    const { setProps } = renderWithProps();
+
+    fireEvent.click(await screen.findByRole('button', { name: /^generate link$/i }));
+    await waitFor(() =>
+      expect(mockPlayerViewApi.generateToken).toHaveBeenCalledWith(PLAYER.id),
+    );
+
+    // Close (RosterPage nulls the player in the same update), then reopen the same player.
+    await act(async () => {
+      setProps(null, false);
+    });
+    await act(async () => {
+      setProps(PLAYER, true);
+    });
+
+    const generating = await screen.findByRole('button', { name: /^generating\.\.\.$/i });
+    expect((generating as HTMLButtonElement).disabled).toBe(true);
+    fireEvent.click(generating);
+
+    // The POST settles; its invalidation refetch is held open.
+    await act(async () => {
+      serverToken = 'tok-a';
+      generate.resolve?.({ token: 'tok-a' });
+    });
+    await waitFor(() => expect(releaseRefetch).not.toBeNull());
+
+    // Between the POST settling and the refetch landing, no enabled Generate shows.
+    const stillGenerating = screen.getByRole('button', { name: /^generating\.\.\.$/i });
+    expect((stillGenerating as HTMLButtonElement).disabled).toBe(true);
+    expect(screen.queryByRole('button', { name: /^generate link$/i })).toBeNull();
+
+    await act(async () => {
+      releaseRefetch?.();
+    });
+
+    await screen.findByRole('button', { name: /^copy$/i });
+    expect((screen.getByRole('textbox') as HTMLInputElement).value).toContain('token=tok-a');
+    expect(mockPlayerViewApi.generateToken).toHaveBeenCalledTimes(1);
+  });
+
+  it("R2: reopening for a different player while another player's POST is in flight leaves that player's Generate enabled", async () => {
+    mockPlayerViewApi.getExistingToken.mockResolvedValue(null);
+    const generate = deferGenerate();
+    const { setProps } = renderWithProps();
+
+    fireEvent.click(await screen.findByRole('button', { name: /^generate link$/i }));
+    await waitFor(() =>
+      expect(mockPlayerViewApi.generateToken).toHaveBeenCalledWith(PLAYER.id),
+    );
+
+    await act(async () => {
+      setProps(null, false);
+    });
+    await act(async () => {
+      setProps(PLAYER_B, true);
+    });
+
+    const generateB = await screen.findByRole('button', { name: /^generate link$/i });
+    expect((generateB as HTMLButtonElement).disabled).toBe(false);
+
+    // Settle A's request so nothing is left pending.
+    await act(async () => {
+      generate.resolve?.({ token: 'tok-a' });
+    });
+  });
+
+  it('R3: an in-flight POST that fails after a same-player reopen returns the button to enabled "Generate Link"', async () => {
+    mockPlayerViewApi.getExistingToken.mockResolvedValue(null);
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    const generate = deferGenerate();
+    const { setProps } = renderWithProps();
+
+    fireEvent.click(await screen.findByRole('button', { name: /^generate link$/i }));
+    await waitFor(() =>
+      expect(mockPlayerViewApi.generateToken).toHaveBeenCalledWith(PLAYER.id),
+    );
+
+    await act(async () => {
+      setProps(null, false);
+    });
+    await act(async () => {
+      setProps(PLAYER, true);
+    });
+
+    const generating = await screen.findByRole('button', { name: /^generating\.\.\.$/i });
+    expect((generating as HTMLButtonElement).disabled).toBe(true);
+
+    await act(async () => {
+      generate.reject?.(new Error('boom'));
+    });
+
+    const retry = await screen.findByRole('button', { name: /^generate link$/i });
+    expect((retry as HTMLButtonElement).disabled).toBe(false);
+  });
+
+  it('R4: a same-player reopen while its Regenerate POST is in flight shows the disabled confirm step and never the old link, then the new link with no live "Yes, regenerate" and one POST', async () => {
+    let serverToken = 'tok-old';
+    let releaseRefetch: (() => void) | null = null;
+    mockPlayerViewApi.getExistingToken.mockImplementation((id: number) => {
+      if (id === PLAYER_B.id) return Promise.resolve({ token: 'tok-b' });
+      if (serverToken === 'tok-old') return Promise.resolve({ token: 'tok-old' });
+      const token = serverToken;
+      return new Promise<{ token: string }>((resolve) => {
+        releaseRefetch = () => resolve({ token });
+      });
+    });
+    const generate = deferGenerate();
+    const { setProps } = renderWithProps();
+
+    await screen.findByRole('button', { name: /^copy$/i });
+    fireEvent.click(screen.getByRole('button', { name: /^regenerate$/i }));
+    fireEvent.click(await screen.findByRole('button', { name: /^yes, regenerate$/i }));
+    await waitFor(() =>
+      expect(mockPlayerViewApi.generateToken).toHaveBeenCalledWith(PLAYER.id),
+    );
+
+    // B step (D-10): another player's link view stays usable while A's Regenerate is in flight.
+    await act(async () => {
+      setProps(null, false);
+    });
+    await act(async () => {
+      setProps(PLAYER_B, true);
+    });
+    await screen.findByRole('button', { name: /^copy$/i });
+    expect((screen.getByRole('textbox') as HTMLInputElement).value).toContain('token=tok-b');
+    const regenerateB = screen.getByRole('button', { name: /^regenerate$/i });
+    expect((regenerateB as HTMLButtonElement).disabled).toBe(false);
+
+    // Reopen the same player: the confirm step holds, the old link is never offered.
+    await act(async () => {
+      setProps(null, false);
+    });
+    await act(async () => {
+      setProps(PLAYER, true);
+    });
+    const regenerating = await screen.findByRole('button', { name: /^regenerating\.\.\.$/i });
+    expect((regenerating as HTMLButtonElement).disabled).toBe(true);
+    expect((screen.getByRole('button', { name: /^cancel$/i }) as HTMLButtonElement).disabled).toBe(true);
+    expect(screen.queryByRole('textbox')).toBeNull();
+    expect(screen.queryByRole('button', { name: /^copy$/i })).toBeNull();
+    expect(screen.queryByRole('button', { name: /download qr/i })).toBeNull();
+    expect(screen.queryByRole('button', { name: /^regenerate$/i })).toBeNull();
+
+    // The POST settles; the token refetch is held open.
+    await act(async () => {
+      serverToken = 'tok-new';
+      generate.resolve?.({ token: 'tok-new' });
+    });
+    await waitFor(() => expect(releaseRefetch).not.toBeNull());
+    expect(
+      (screen.getByRole('button', { name: /^regenerating\.\.\.$/i }) as HTMLButtonElement).disabled,
+    ).toBe(true);
+    expect(screen.queryByRole('textbox')).toBeNull();
+
+    await act(async () => {
+      releaseRefetch?.();
+    });
+
+    // The refetch landed: the new link shows and no live "Yes, regenerate" remains.
+    await screen.findByRole('button', { name: /^copy$/i });
+    await waitFor(() =>
+      expect((screen.getByRole('textbox') as HTMLInputElement).value).toContain('token=tok-new'),
+    );
+    expect(screen.queryByRole('button', { name: /yes, regenerate/i })).toBeNull();
+    expect(mockPlayerViewApi.generateToken).toHaveBeenCalledTimes(1);
   });
 });

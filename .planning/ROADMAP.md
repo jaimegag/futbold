@@ -392,7 +392,7 @@ second token.
   5. `cd frontend && npm run lint && npm run test && npm run build` all pass (CLAUDE.md frontend
      test gate).
 
-**Plans**: 3/3 plans executed
+**Plans**: 3/5 plans executed
 **UI hint**: yes
 
 Plans:
@@ -401,6 +401,11 @@ Plans:
 - [x] 119-01-PLAN.md — Frontend residuals (ROST-18, ROST-17). Tracer: three ROST-18 reopen tests written first and red against the unfixed GetLinkDialog. The fix reads per-player in-flight state from the MutationCache (useMutationState on a shared mutation key, compared with the open player at render), and onSuccess returns its pinned-id invalidation so "Generating..." holds until the link lands. The test is red-checked against 9264ed54's component (D-12), and M1 gives the per-player case its teeth. Then a 44px invisible `before:` hit area inside PlayerAvatarLink and the frontend gate with `--no-file-parallelism`. Last, a checkpoint where Claude in the interactive session runs measurement M through a same-origin iframe at 360, 390 and 1280px: hit box, 8/8 edge probes, layout A/B and Tab order (D-15)
 - [x] 119-02-PLAN.md — README vs CI (DOC-26). Tracer: quote both workflows' test-frontend jobs, the Dockerfile's `npm run build` and both deploy paths (Cloud Run docker build, Railway builder) before the edit (D-08). Then one clause under the unchanged frontend command, saying CI runs only tsc -b, lint and unit tests and that the bundle is first built in the deploy-time Docker image build (D-07). Doc-links runs in a clean throwaway worktree before the commit
 - [x] 119-03-PLAN.md — Throwaway GCP bootstrap (OPS-20), all cloud commands run by Claude in the interactive session. Gate 1 (`checkpoint:decision`): a read-only pre-flight records the gcloud default and picks a fresh `futbold-ops20-<yymmdd>` id, the billing account and a nonexistent-repo GITHUB_REPO, then the operator confirms the create. Tracer: create, billing link, bootstrap as shipped with every override unset, and the backupConfiguration describe quoted verbatim. Gate 2: the operator confirms the delete, then DELETE_REQUESTED is proven, the gcloud default restored (MATCH) and the phase directory leak-scanned for real ids (D-01 to D-06)
+
+**Wave 2** (gap closure: 119-VERIFICATION gap OPS-20, review WR-01, WR-03, IN-01, IN-05)
+
+- [ ] 119-04-PLAN.md — Review fixes (ROST-18, DOC-26). Tracer: R4 written first and red against the unfixed GetLinkDialog. A pending Regenerate, carried as a `regenerate` mutation variable and read per player from the MutationCache, shows the existing disabled confirm step instead of the link it will revoke; the confirm flag clears when the player's token changes (WR-01). IN-01's comment is corrected. R4 is red-checked against 3615cdb0, and M2 gives its per-player step teeth. Then WR-03: SHARE-03 restores spies before real timers, ROST-18 moves after C16, a red-check proves the leak was real, and the frontend gate runs with `--no-file-parallelism`. Last, IN-05 splits README's frontend sentence and qualifies the Railway clause behind a clean-worktree doc-links run, and the four findings are set to fixed
+- [ ] 119-05-PLAN.md — OPS-20 re-run. Tracer: a bounded IAM-readiness wait (30 read-only WIF list probes, 10s apart, fail loud) before the pool create in `bootstrap-gcp.sh`, proven both ways against a stub gcloud with CLOUDSDK_CONFIG isolated, and committed. Then 119-03's throwaway procedure against the fixed script: gate 1 and the run (backupConfiguration describe quoted verbatim, readiness attempt recorded), gate 2 with DELETE_REQUESTED, MATCH and a clean leak scan (D-01 to D-06)
 
 ## Progress
 

@@ -89,6 +89,26 @@ gcloud iam service-accounts add-iam-policy-binding \
 # Numeric project number required (not project ID string) — PITFALL 14
 PROJECT_NUMBER=$(gcloud projects describe "${PROJECT_ID}" --format='value(projectNumber)')
 
+# On a brand-new project the WIF permissions lag behind project creation and the IAM API enable:
+# Phase 119 plan 03 saw PERMISSION_DENIED on iam.workloadIdentityPools.create seconds after both.
+# The list call needs the same role and has no side effect, so it is safe to repeat; the create is
+# never retried. The bound makes a real denial fail loud instead of hanging.
+IAM_READY_ATTEMPTS=30
+IAM_READY_INTERVAL_SECONDS=10
+for ((attempt = 1; attempt <= IAM_READY_ATTEMPTS; attempt++)); do
+  if probe_err=$(gcloud iam workload-identity-pools list --location=global --project="${PROJECT_ID}" 2>&1 >/dev/null); then
+    echo "Workload Identity Federation permissions are ready (attempt ${attempt} of ${IAM_READY_ATTEMPTS})."
+    break
+  fi
+  if ((attempt == IAM_READY_ATTEMPTS)); then
+    echo "ERROR: IAM permissions not ready after ${IAM_READY_ATTEMPTS} attempts (about $((IAM_READY_ATTEMPTS * IAM_READY_INTERVAL_SECONDS)) seconds)." >&2
+    echo "${probe_err}" >&2
+    exit 1
+  fi
+  echo "Waiting for IAM permissions on the new project to propagate (attempt ${attempt} of ${IAM_READY_ATTEMPTS})..."
+  sleep "${IAM_READY_INTERVAL_SECONDS}"
+done
+
 gcloud iam workload-identity-pools create "${WIF_POOL}" \
   --location=global \
   --project="${PROJECT_ID}"

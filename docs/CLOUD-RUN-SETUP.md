@@ -95,8 +95,10 @@ settings:
       retainedBackups: 7
       retentionUnit: COUNT
     enabled: true
-    startTime: '10:00'
+    startTime: 10:00
 ```
+
+Some gcloud versions print the time quoted (`startTime: '10:00'`); it is the same value.
 
 The first backup runs in the next backup window, which opens at 10:00 UTC and lasts a few hours, so allow up to about 24 hours plus that window (roughly 28 hours) after the instance is created. Until then the command below lists no backups, which is expected and not a fault. After the first run it lists one:
 

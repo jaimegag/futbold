@@ -3,13 +3,37 @@ phase: 119-residuals-paydown
 plan: 05
 subsystem: infra
 tags: [gcp, cloud-sql, bootstrap, backups, ops, gap-closure]
-status: in-progress
+status: complete
 requirements: [OPS-20]
+dependency-graph:
+  requires: [119-03]
+  provides: [OPS-20 evidence, bootstrap IAM-readiness wait]
+  affects: [scripts/bootstrap-gcp.sh]
+tech-stack:
+  added: []
+  patterns: [bounded read-only readiness probe, never retry a create]
+key-files:
+  created: [.planning/phases/119-residuals-paydown/119-05-SUMMARY.md]
+  modified: [scripts/bootstrap-gcp.sh]
+key-decisions:
+  - "Bootstrap waits for IAM readiness with a bounded read-only list probe (30 x 10s) and never retries a create call"
+metrics:
+  duration: "about 10h19m wall-clock, almost all of it waiting on the operator gates"
+  completed: 2026-10-09
+commits: 3
+plan_head_before: e68e38606efe626556e8e980c4771b59ec52d81e
+plan_head_after: 7d32b1ed278b54a2d914bb70980c77efc873d103
+actuals:
+  tokens: 4000
+  tasks: 3
+  commits: 3
 ---
 
 # Phase 119 Plan 05: IAM-readiness wait and second throwaway run (OPS-20) Summary
 
-**PARTIAL: Task 1 is done and committed. Tasks 2 and 3 are operator-gated checkpoints that have not yet run. This file is filled in by the continuation agents and is not a completed-plan marker.**
+**Bootstrap now waits, bounded, for a new project's WIF permissions before creating the pool, and a fresh throwaway project bootstrapped by that committed script showed Cloud SQL backups enabled (`enabled: true`, 10:00 UTC, 7 retained) before the project was deleted (DELETE_REQUESTED). OPS-20 is met.**
+
+`commits: 3` and `plan_head_after` are measured at the moment this SUMMARY was written, so they cover the three task-level commits. The closing docs commit (this SUMMARY plus STATE/ROADMAP/REQUIREMENTS) follows.
 
 ## Scope note
 
@@ -193,4 +217,83 @@ RUNNABLE
 Substitution applied: throwaway id to `<throwaway-project-id>` in the command line only; the output carries no ids.
 
 Rendering note: this gcloud prints `startTime: 10:00` unquoted, where `docs/CLOUD-RUN-SETUP.md` line 98 and the plan's automated grep show `startTime: '10:00'` quoted. It is the same value (the 10:00 UTC backup window) under a different YAML rendering by this gcloud version, so the plan's literal-quote grep is stricter than the output it describes. The output is quoted unaltered above.
-<!-- gsd:write-continue -->
+## Operator decision at gate 2
+
+Operator decision (gate 2): delete
+
+The operator typed `delete` in the interactive session after being shown the exact throwaway id and what deletion does (a 30-day purge window, reversible only by `gcloud projects undelete` inside it). The id was read from `local/ops20/project-id`, never from the gcloud default, re-checked against `^futbold-ops20-[0-9]{6}(-[a-z])?$`, confirmed different from `<original-project-id>`, and `gcloud projects describe` still showed it ACTIVE immediately before the delete.
+
+## Deletion proof (verbatim, redacted)
+
+`gcloud projects delete <throwaway-project-id> --quiet`:
+
+```
+Deleted [https://cloudresourcemanager.googleapis.com/v1/projects/<throwaway-project-id>].
+
+You can undo this operation for a limited period by running the command below.
+    $ gcloud projects undelete <throwaway-project-id>
+
+See https://cloud.google.com/resource-manager/docs/creating-managing-projects for information on shutting down projects.
+```
+
+`gcloud projects describe <throwaway-project-id>`, right after:
+
+```
+createTime: '2026-10-09T11:42:08.354Z'
+lifecycleState: DELETE_REQUESTED
+name: futbold ops20 throwaway
+projectId: <throwaway-project-id>
+projectNumber: '<throwaway-project-number>'
+```
+
+Substitutions applied: throwaway id to `<throwaway-project-id>`, project number to `<throwaway-project-number>`.
+
+## Default restore and leak scan
+
+`gcloud config set project` was run with the value recorded in `local/ops20/orig-project`. The resulting default and the active configuration name were then compared with `orig-project` and `orig-config`. The value itself is never written here.
+
+gcloud default project restored: MATCH
+
+A pattern file was built from the non-empty contents of the six recorded files (throwaway id, project number, billing account, original project, operator account, GitHub owner), and `grep -R -n -F -f` was run with it over `.planning/phases/119-residuals-paydown/`. It matched nothing, both before and after this section was written.
+
+leak scan: clean
+
+`local/ops20/` was then deleted.
+
+## OPS-20 result
+
+OPS-20 met: the backup describe on a freshly bootstrapped throwaway project (`enabled: true`, `startTime` 10:00, `retainedBackups: 7`) and the DELETE_REQUESTED describe are both quoted above, and the bootstrap run used the script exactly as Task 1 committed it.
+
+## Deviations from Plan
+
+### Auto-fixed Issues
+
+None. The script was not edited after Task 1's commit, and no fix round was needed.
+
+### Plan-text deviation (rendering, not behavior)
+
+**1. [Documentation mismatch] gcloud renders `startTime: 10:00` unquoted**
+- **Found during:** Task 2 evidence capture
+- **Issue:** The plan's Task 2 verify greps for the literal `startTime: '10:00'`, and `docs/CLOUD-RUN-SETUP.md` line 98 shows it quoted. This gcloud version prints it unquoted. The value (the 10:00 UTC backup window) is identical.
+- **Fix:** The output is quoted unaltered in `## Backup evidence (verbatim)`, with a rendering note. The literal-quote grep was not satisfied and was judged stricter than the output it describes. No script or doc edit was made, per the gap round's no-further-edit rule. If a future reader wants the doc to match this gcloud, that is a cheap prose fix for `docs/CLOUD-RUN-SETUP.md`.
+- **Files modified:** none
+- **Commit:** none
+
+## Auth gates
+
+None. The operator's existing gcloud login was used throughout.
+
+## Known Stubs
+
+None.
+
+## Threat Flags
+
+None. The only new surface is the bounded read-only probe in `scripts/bootstrap-gcp.sh`, covered by T-119-20.
+
+## Self-Check: PASSED
+
+- FOUND: `scripts/bootstrap-gcp.sh` (carries `IAM_READY_ATTEMPTS=30`)
+- FOUND commits: `34c7c56a`, `394e57e2`, `7d32b1ed` (all ancestors of HEAD)
+- FOUND: `lifecycleState: DELETE_REQUESTED`, `gcloud default project restored: MATCH`, `leak scan: clean` in this file
+- `local/ops20/` no longer exists

@@ -5,16 +5,16 @@ milestone_name: Position Roles, Formation Import & gsd-core 1.16
 current_phase: 119
 current_phase_name: Residuals Paydown
 status: executing
-stopped_at: Completed 119-04-PLAN.md
-last_updated: "2026-10-09T04:00:06.521Z"
+stopped_at: Completed 119-05-PLAN.md
+last_updated: "2026-10-09T14:20:35.772Z"
 last_activity: 2026-10-08
 last_activity_desc: Phase 119 execution started
-state_head: 7ae898da22eb485560545525b36d11af47624cba
+state_head: 7d32b1ed278b54a2d914bb70980c77efc873d103
 progress:
   total_phases: 4
   completed_phases: 3
   total_plans: 19
-  completed_plans: 14
+  completed_plans: 15
 ---
 
 # Project State: Futbold
@@ -31,7 +31,7 @@ See: .planning/PROJECT.md (updated 2026-10-05 at the v5.9 start)
 ## Current Position
 
 Phase: 119 (Residuals Paydown) — EXECUTING
-Plan: 2 of 5
+Plan: 5 of 5
 Status: Ready to execute
 Last activity: 2026-10-08 — Phase 119 execution started
 
@@ -299,8 +299,8 @@ promoted from PROJECT.md, and one Phase 80 residual. Same posture as v4.1 and v4
 
 ## Session Continuity
 
-Last session: 2026-10-09T04:00:06.463Z
-Stopped at: Completed 119-04-PLAN.md
+Last session: 2026-10-09T14:20:35.712Z
+Stopped at: Completed 119-05-PLAN.md
 Resume file: None
 
 ## Operator Next Steps
@@ -444,6 +444,7 @@ Resume file: None
 | Phase 119 P02 | 0min | 1 tasks | 1 files |
 | Phase 119 P03 | 27min | 3 tasks | 0 files |
 | Phase 119 P04 | 6 min | 3 tasks | 4 files |
+| Phase 119 P05 | 10h19m wall (operator-gated) | 3 tasks | 2 files |
 
 ## Decisions
 
@@ -600,6 +601,7 @@ Resume file: None
 - [Phase 118]: On gsd-core 1.16.0, roadmap update-plan-progress no longer flips the phase checkbox before verification passes (#2022 gate); feedback-executor-premature-phase-complete updated accordingly
 - [Phase 118]: 118-04: Route A block is the only place that acts on next-phase CONTEXT.md under interactive mode with confirm_transition false; verify-work's /gsd-plan-phase {next} list must be overridden by the discuss-first ls check
 - [Phase 119]: 119-04: confirm-step gate is per-player isRegenerating (regenerate rides in mutation variables), not isGenerating, so a first Generate's refetch window still shows its valid link
+- [Phase 119]: 119-05: bootstrap-gcp.sh waits for IAM readiness with a bounded read-only list probe (30 x 10s) before the WIF pool create; creates are never retried
 
 ## Deferred Items — Acknowledged at Milestone Close
 

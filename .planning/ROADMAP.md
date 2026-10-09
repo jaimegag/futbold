@@ -392,7 +392,7 @@ second token.
   5. `cd frontend && npm run lint && npm run test && npm run build` all pass (CLAUDE.md frontend
      test gate).
 
-**Plans**: 4/5 plans executed
+**Plans**: 5/5 plans executed
 **UI hint**: yes
 
 Plans:
@@ -405,7 +405,7 @@ Plans:
 **Wave 2** (gap closure: 119-VERIFICATION gap OPS-20, review WR-01, WR-03, IN-01, IN-05)
 
 - [x] 119-04-PLAN.md — Review fixes (ROST-18, DOC-26). Tracer: R4 written first and red against the unfixed GetLinkDialog. A pending Regenerate, carried as a `regenerate` mutation variable and read per player from the MutationCache, shows the existing disabled confirm step instead of the link it will revoke; the confirm flag clears when the player's token changes (WR-01). IN-01's comment is corrected. R4 is red-checked against 3615cdb0, and M2 gives its per-player step teeth. Then WR-03: SHARE-03 restores spies before real timers, ROST-18 moves after C16, a red-check proves the leak was real, and the frontend gate runs with `--no-file-parallelism`. Last, IN-05 splits README's frontend sentence and qualifies the Railway clause behind a clean-worktree doc-links run, and the four findings are set to fixed
-- [ ] 119-05-PLAN.md — OPS-20 re-run. Tracer: a bounded IAM-readiness wait (30 read-only WIF list probes, 10s apart, fail loud) before the pool create in `bootstrap-gcp.sh`, proven both ways against a stub gcloud with CLOUDSDK_CONFIG isolated, and committed. Then 119-03's throwaway procedure against the fixed script: gate 1 and the run (backupConfiguration describe quoted verbatim, readiness attempt recorded), gate 2 with DELETE_REQUESTED, MATCH and a clean leak scan (D-01 to D-06)
+- [x] 119-05-PLAN.md — OPS-20 re-run. Tracer: a bounded IAM-readiness wait (30 read-only WIF list probes, 10s apart, fail loud) before the pool create in `bootstrap-gcp.sh`, proven both ways against a stub gcloud with CLOUDSDK_CONFIG isolated, and committed. Then 119-03's throwaway procedure against the fixed script: gate 1 and the run (backupConfiguration describe quoted verbatim, readiness attempt recorded), gate 2 with DELETE_REQUESTED, MATCH and a clean leak scan (D-01 to D-06)
 
 ## Progress
 
@@ -414,7 +414,7 @@ Plans:
 | 116 — Position Roles & Format-Aware Translation | 4/4 | Complete    | 2026-10-06 |
 | 117 — Formation-Aware 9v9 Import | 6/6 | Complete    | 2026-10-07 |
 | 118 — gsd-core 1.16.0 Upgrade & Notes Refresh | 4/4 | Complete    | 2026-10-08 |
-| 119 — Residuals Paydown | 4/5 | In Progress | - |
+| 119 — Residuals Paydown | 5/5 | In Progress | - |
 
 Phases 1–115 (v0.1–v5.8): all complete — see `.planning/milestones/` for per-milestone detail.
 

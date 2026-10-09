@@ -28,7 +28,7 @@
 ### Residuals
 
 - [ ] **OPS-20**: A fresh `scripts/bootstrap-gcp.sh` run on a throwaway GCP project brings Cloud SQL up with automated backups enabled, and the throwaway project is deleted afterwards (v5.8 residual).
-- [ ] **DOC-26**: README's frontend verification command matches what CI's `test-frontend` job runs, or says what the extra `vite build` adds (v5.7 residual).
+- [x] **DOC-26**: README's frontend verification command matches what CI's `test-frontend` job runs, or says what the extra `vite build` adds (v5.7 residual).
 - [x] **ROST-17**: The roster avatar link offers a tap target of at least 44×44px at phone width, with no visual layout change (v5.7 Phase 112 residual).
 - [x] **ROST-18**: Closing and reopening the Get Link dialog while a token request is in flight cannot fire a second token-generation POST (v5.6 Phase 111 IN-07).
 
@@ -62,7 +62,7 @@
 | TOOL-04 | Phase 118 | Complete |
 | DOC-25 | Phase 118 | Complete |
 | OPS-20 | Phase 119 | Pending |
-| DOC-26 | Phase 119 | Pending |
+| DOC-26 | Phase 119 | Complete |
 | ROST-17 | Phase 119 | Complete |
 | ROST-18 | Phase 119 | Complete |
 

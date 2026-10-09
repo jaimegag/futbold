@@ -60,8 +60,16 @@ export function ImportDialog({ open, onOpenChange }: Props) {
   const formatTournamentId = mode === 'create'
     ? (tournamentId !== '' ? tournamentId : undefined)
     : selectedMatch?.tournamentId;
-  const formatSquadSize = tournaments.find(t => t.id === formatTournamentId)?.squadSize;
+  const formatTournament = tournaments.find(t => t.id === formatTournamentId);
+  const formatSquadSize = formatTournament?.squadSize;
   const showFormation = formatSquadSize === 9;
+  // Phase 116 WR-01: position codes are translated for this squad size at write time, so a
+  // tournament left on the wrong default must be visible before confirm. NULL reads as 7 (D-116-07).
+  const formatNote = formatTournament ? (
+    <p className="mt-1 text-xs text-muted-foreground">
+      {formatTournament.squadSize ?? 7}v{formatTournament.squadSize ?? 7} tournament
+    </p>
+  ) : null;
   const formation: Formation = formationChoice
     ?? (mode === 'attach' ? selectedMatch?.formation ?? DEFAULT_FORMATION : DEFAULT_FORMATION);
 
@@ -288,6 +296,7 @@ export function ImportDialog({ open, onOpenChange }: Props) {
                     ))}
                   </SelectContent>
                 </Select>
+                {formatNote}
               </div>
             )}
 
@@ -309,6 +318,7 @@ export function ImportDialog({ open, onOpenChange }: Props) {
                     ))}
                   </SelectContent>
                 </Select>
+                {formatNote}
               </div>
             )}
 

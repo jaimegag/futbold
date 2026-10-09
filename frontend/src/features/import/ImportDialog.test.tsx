@@ -307,3 +307,40 @@ describe('ImportDialog Formation picker (IMPT-18)', () => {
     expect(formation.textContent).toBe('1-3-2-3');
   });
 });
+
+// Phase 116 WR-01: the tournament's format is shown before confirm, so a 7v7 tournament left on
+// the form's default of 9 is visible before CM is written as CDM.
+describe('ImportDialog format note (116 WR-01)', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    Element.prototype.hasPointerCapture = vi.fn();
+    Element.prototype.releasePointerCapture = vi.fn();
+    Element.prototype.scrollIntoView = vi.fn();
+    mockTournaments.mockResolvedValue(TOURNAMENTS);
+    mockMatches.mockResolvedValue(MATCHES);
+  });
+
+  it.each([
+    ['Nine League', '9v9 tournament'],
+    ['Seven League', '7v7 tournament'],
+    ['Eleven Cup', '11v11 tournament'],
+    ['Legacy League', '7v7 tournament'],
+  ])('create mode, %s: shows "%s"', async (name, note) => {
+    renderDialog();
+    await pickTournament(name);
+    expect(await screen.findByText(note)).toBeTruthy();
+  });
+
+  it('attach mode shows the selected match tournament format', async () => {
+    renderDialog();
+    await switchToAttach();
+    await pickMatch(/Seven Side FC/);
+    expect(await screen.findByText('7v7 tournament')).toBeTruthy();
+  });
+
+  it('nothing selected yet: no format note', async () => {
+    renderDialog();
+    await waitFor(() => expect(mockTournaments).toHaveBeenCalled());
+    expect(screen.queryByText(/v\d+ tournament$/)).toBeNull();
+  });
+});

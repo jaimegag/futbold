@@ -1088,4 +1088,47 @@ describe('ROST-18: Get Link reopen mid-request', () => {
     expect((screen.getByRole('textbox') as HTMLInputElement).value).toContain('token=tok-a');
     expect(mockPlayerViewApi.generateToken).toHaveBeenCalledTimes(1);
   });
+
+  it('R6: WR-02 — a Regenerate that fails after a same-player reopen shows its error over the old link, and a successful retry clears it', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    let serverToken = 'tok-old';
+    mockPlayerViewApi.getExistingToken.mockImplementation(() => Promise.resolve({ token: serverToken }));
+    const generate = deferGenerate();
+    const { setProps } = renderWithProps();
+
+    await screen.findByRole('button', { name: /^copy$/i });
+    fireEvent.click(screen.getByRole('button', { name: /^regenerate$/i }));
+    fireEvent.click(await screen.findByRole('button', { name: /^yes, regenerate$/i }));
+    await waitFor(() =>
+      expect(mockPlayerViewApi.generateToken).toHaveBeenCalledWith(PLAYER.id),
+    );
+
+    await act(async () => {
+      setProps(null, false);
+    });
+    await act(async () => {
+      setProps(PLAYER, true);
+    });
+    await screen.findByRole('button', { name: /^regenerating\.\.\.$/i });
+
+    // The Regenerate fails: the old link is still valid, so it shows, with the error.
+    await act(async () => {
+      generate.reject?.(new Error('regen-failed'));
+    });
+    await screen.findByText(/regen-failed/i);
+    await screen.findByRole('button', { name: /^copy$/i });
+    expect((screen.getByRole('textbox') as HTMLInputElement).value).toContain('token=tok-old');
+
+    // Retrying and succeeding clears the earlier error.
+    mockPlayerViewApi.generateToken.mockImplementation(() => {
+      serverToken = 'tok-new';
+      return Promise.resolve({ token: 'tok-new' });
+    });
+    fireEvent.click(screen.getByRole('button', { name: /^regenerate$/i }));
+    fireEvent.click(await screen.findByRole('button', { name: /^yes, regenerate$/i }));
+    await waitFor(() =>
+      expect((screen.getByRole('textbox') as HTMLInputElement).value).toContain('token=tok-new'),
+    );
+    expect(screen.queryByText(/regen-failed/i)).toBeNull();
+  });
 });

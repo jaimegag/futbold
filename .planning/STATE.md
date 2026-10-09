@@ -4,16 +4,16 @@ milestone: v5.9
 milestone_name: Position Roles, Formation Import & gsd-core 1.16
 current_phase: 119
 current_phase_name: Residuals Paydown
-status: verifying
-stopped_at: "Completed 119-03-PLAN.md (OPS-20 not met: bootstrap failed at WIF pool create)"
-last_updated: "2026-10-09T02:18:58.329Z"
+status: executing
+stopped_at: "Phase 119 gap-closure plans 119-04 and 119-05 created (OPS-20 gap + WR-01, WR-03, IN-01, IN-05); ready to execute --gaps-only"
+last_updated: "2026-10-09T03:36:58.665Z"
 last_activity: 2026-10-08
 last_activity_desc: Phase 119 execution started
-state_head: 3809f6a4dd52e85cec210c6e6588ce2ef2600f32
+state_head: f07dc6fc117cd7b89e475bc9842e573eb5c9c1a7
 progress:
   total_phases: 4
   completed_phases: 3
-  total_plans: 17
+  total_plans: 19
   completed_plans: 14
 ---
 
@@ -30,10 +30,10 @@ See: .planning/PROJECT.md (updated 2026-10-05 at the v5.9 start)
 
 ## Current Position
 
-Phase: 119 (Residuals Paydown) — EXECUTING
-Plan: 3 of 3
-Status: Phase complete — ready for verification
-Last activity: 2026-10-08 — Phase 119 execution started
+Phase: 119 (Residuals Paydown) — READY TO EXECUTE (gap closure)
+Plan: 3 of 5
+Status: Ready to execute
+Last activity: 2026-10-08 — Phase 119 gap-closure plans 04–05 created
 
 ## Milestone History — v5.1 (closed 2026-09-19)
 

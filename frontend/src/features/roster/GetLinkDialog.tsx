@@ -59,6 +59,11 @@ export function GetLinkDialog({ player, open, onOpenChange }: GetLinkDialogProps
   // has been superseded and drop its token/state write instead of leaking the
   // previous player's link into the next dialog.
   const dialogGenRef = React.useRef(0);
+  // WR-02 (review, phase 119): the player whose dialog session is open, or null when
+  // closed. A Generate/Regenerate failure is shown in whichever session is open for
+  // its player, including one reopened after the request started.
+  const activePlayerIdRef = React.useRef<number | null>(null);
+  const [generateError, setGenerateError] = React.useState<string | null>(null);
 
   // Bumps the attempt counter and clears the pending revert timer, without
   // touching `copied`/`copyError` state — used on unmount, where a setState
@@ -114,7 +119,19 @@ export function GetLinkDialog({ player, open, onOpenChange }: GetLinkDialogProps
       resetCopyFeedback();
       return invalidated;
     },
+    // WR-02 (review, phase 119): mutation-level, so it still runs after a close has
+    // detached the observer. Logged always, shown only to an open session for the
+    // same player.
+    onError: (err, { playerId }) => {
+      console.error('Generate link failed:', err);
+      if (activePlayerIdRef.current === playerId) setGenerateError((err as Error).message);
+    },
   });
+
+  const startGenerate = (regenerate: boolean) => {
+    setGenerateError(null);
+    generateMutation.mutate({ playerId: player!.id, gen: dialogGenRef.current, regenerate });
+  };
 
   // ROST-18 (D-09, D-10): `reset()` on close detaches the observer, so in-flight
   // state is read from the MutationCache under one shared key and filtered to this
@@ -133,6 +150,17 @@ export function GetLinkDialog({ player, open, onOpenChange }: GetLinkDialogProps
   // identity is stable across renders and it can sit in the deps array below.
   const { reset: resetGenerate } = generateMutation;
 
+  // WR-02 (review, phase 119): a failed token check leaves the server state unknown.
+  // Offering Generate then could replace a link that already exists, so the dialog
+  // shows an error instead until a reopen re-checks.
+  const checkingToken =
+    existingTokenQuery.isLoading || (existingTokenQuery.isError && existingTokenQuery.isFetching);
+  const tokenCheckFailed = existingTokenQuery.isError && !existingTokenQuery.isFetching;
+
+  React.useEffect(() => {
+    activePlayerIdRef.current = open ? (player?.id ?? null) : null;
+  }, [open, player?.id]);
+
   // Per CLAUDE.md: always include `open` in deps for Radix Dialog reset effects.
   // Also depend on existingTokenQuery.data so we update when the query resolves.
   React.useEffect(() => {
@@ -141,6 +169,7 @@ export function GetLinkDialog({ player, open, onOpenChange }: GetLinkDialogProps
       // from the previous token must not survive.
       dialogGenRef.current += 1; // WR-02: supersede any in-flight generate/regenerate
       setGeneratedToken(null);
+      setGenerateError(null);
       setConfirmRegenerate(false);
       setQrError(null);
       setQrDownloading(false);
@@ -286,8 +315,12 @@ export function GetLinkDialog({ player, open, onOpenChange }: GetLinkDialogProps
             Same fix as Phase 92-04. Local on purpose: components/ui/dialog.tsx
             is shared by every dialog. */}
         <div className="space-y-4 min-w-0">
-          {existingTokenQuery.isLoading && !generatedToken ? (
+          {checkingToken && !generatedToken ? (
             <p className="text-sm text-muted-foreground">Checking for existing link...</p>
+          ) : tokenCheckFailed && !generatedToken ? (
+            <p className="text-sm text-destructive">
+              Couldn't check for an existing link — close and reopen to try again
+            </p>
           ) : !generatedToken ? (
             // No token — show generate button
             <div className="space-y-2">
@@ -295,7 +328,7 @@ export function GetLinkDialog({ player, open, onOpenChange }: GetLinkDialogProps
                 No link exists yet for this player. Generate one to share.
               </p>
               <Button
-                onClick={() => generateMutation.mutate({ playerId: player!.id, gen: dialogGenRef.current, regenerate: false })}
+                onClick={() => startGenerate(false)}
                 disabled={isGenerating}
               >
                 {isGenerating ? 'Generating...' : 'Generate Link'}
@@ -315,7 +348,7 @@ export function GetLinkDialog({ player, open, onOpenChange }: GetLinkDialogProps
               <div className="flex gap-2">
                 <Button
                   variant="destructive"
-                  onClick={() => generateMutation.mutate({ playerId: player!.id, gen: dialogGenRef.current, regenerate: true })}
+                  onClick={() => startGenerate(true)}
                   disabled={isGenerating}
                 >
                   {isGenerating ? 'Regenerating...' : 'Yes, regenerate'}
@@ -416,9 +449,9 @@ export function GetLinkDialog({ player, open, onOpenChange }: GetLinkDialogProps
             </div>
           )}
 
-          {generateMutation.error && (
+          {generateError && (
             <p className="text-sm text-destructive">
-              {(generateMutation.error as Error).message}
+              {generateError}
             </p>
           )}
         </div>

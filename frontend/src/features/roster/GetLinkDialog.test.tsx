@@ -888,7 +888,6 @@ describe('ROST-18: Get Link reopen mid-request', () => {
 
     const generating = await screen.findByRole('button', { name: /^generating\.\.\.$/i });
     expect((generating as HTMLButtonElement).disabled).toBe(true);
-    fireEvent.click(generating);
 
     // The POST settles; its invalidation refetch is held open.
     await act(async () => {
@@ -931,10 +930,13 @@ describe('ROST-18: Get Link reopen mid-request', () => {
     const generateB = await screen.findByRole('button', { name: /^generate link$/i });
     expect((generateB as HTMLButtonElement).disabled).toBe(false);
 
-    // Settle A's request so nothing is left pending.
+    // WR-02: A's request fails while B's dialog is open; B shows no error from it.
+    vi.spyOn(console, 'error').mockImplementation(() => {});
     await act(async () => {
-      generate.resolve?.({ token: 'tok-a' });
+      generate.reject?.(new Error('boom-a'));
     });
+    await waitFor(() => expect(console.error).toHaveBeenCalled());
+    expect(screen.queryByText(/boom-a/i)).toBeNull();
   });
 
   it('R3: an in-flight POST that fails after a same-player reopen returns the button to enabled "Generate Link"', async () => {
@@ -964,6 +966,8 @@ describe('ROST-18: Get Link reopen mid-request', () => {
 
     const retry = await screen.findByRole('button', { name: /^generate link$/i });
     expect((retry as HTMLButtonElement).disabled).toBe(false);
+    // WR-02: the failure is visible in the reopened session, not a silent no-op.
+    expect(screen.getByText(/boom/i)).toBeTruthy();
   });
 
   it('R4: a same-player reopen while its Regenerate POST is in flight shows the disabled confirm step and never the old link, then the new link with no live "Yes, regenerate" and one POST', async () => {
@@ -1035,6 +1039,53 @@ describe('ROST-18: Get Link reopen mid-request', () => {
       expect((screen.getByRole('textbox') as HTMLInputElement).value).toContain('token=tok-new'),
     );
     expect(screen.queryByRole('button', { name: /yes, regenerate/i })).toBeNull();
+    expect(mockPlayerViewApi.generateToken).toHaveBeenCalledTimes(1);
+  });
+
+  it('R5: WR-02 — a POST that succeeds after a same-player reopen but whose token refetch fails shows an error and no enabled Generate, then the link once a reopen re-checks', async () => {
+    let server: 'none' | 'refetch-fails' | 'has-token' = 'none';
+    mockPlayerViewApi.getExistingToken.mockImplementation(() => {
+      if (server === 'none') return Promise.resolve(null);
+      if (server === 'refetch-fails') return Promise.reject(new Error('network down'));
+      return Promise.resolve({ token: 'tok-a' });
+    });
+    const generate = deferGenerate();
+    const { setProps } = renderWithProps();
+
+    fireEvent.click(await screen.findByRole('button', { name: /^generate link$/i }));
+    await waitFor(() =>
+      expect(mockPlayerViewApi.generateToken).toHaveBeenCalledWith(PLAYER.id),
+    );
+
+    await act(async () => {
+      setProps(null, false);
+    });
+    await act(async () => {
+      setProps(PLAYER, true);
+    });
+    await screen.findByRole('button', { name: /^generating\.\.\.$/i });
+
+    // The POST succeeds on the server, but the refetch that would show its link fails.
+    await act(async () => {
+      server = 'refetch-fails';
+      generate.resolve?.({ token: 'tok-a' });
+    });
+
+    await screen.findByText(/couldn't check for an existing link/i);
+    expect(screen.queryByRole('button', { name: /^generate link$/i })).toBeNull();
+    expect(screen.queryByText(/no link exists yet/i)).toBeNull();
+    expect(mockPlayerViewApi.generateToken).toHaveBeenCalledTimes(1);
+
+    // A later reopen re-checks and shows the link the POST created, still with one POST.
+    server = 'has-token';
+    await act(async () => {
+      setProps(null, false);
+    });
+    await act(async () => {
+      setProps(PLAYER, true);
+    });
+    await screen.findByRole('button', { name: /^copy$/i });
+    expect((screen.getByRole('textbox') as HTMLInputElement).value).toContain('token=tok-a');
     expect(mockPlayerViewApi.generateToken).toHaveBeenCalledTimes(1);
   });
 });

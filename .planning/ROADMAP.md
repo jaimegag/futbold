@@ -392,13 +392,13 @@ second token.
   5. `cd frontend && npm run lint && npm run test && npm run build` all pass (CLAUDE.md frontend
      test gate).
 
-**Plans**: 3 plans
+**Plans**: 1/3 plans executed
 **UI hint**: yes
 
 Plans:
 **Wave 1**
 
-- [ ] 119-01-PLAN.md — Frontend residuals (ROST-18, ROST-17). Tracer: three ROST-18 reopen tests written first and red against the unfixed GetLinkDialog. The fix reads per-player in-flight state from the MutationCache (useMutationState on a shared mutation key, compared with the open player at render), and onSuccess returns its pinned-id invalidation so "Generating..." holds until the link lands. The test is red-checked against 9264ed54's component (D-12), and M1 gives the per-player case its teeth. Then a 44px invisible `before:` hit area inside PlayerAvatarLink and the frontend gate with `--no-file-parallelism`. Last, a checkpoint where Claude in the interactive session runs measurement M through a same-origin iframe at 360, 390 and 1280px: hit box, 8/8 edge probes, layout A/B and Tab order (D-15)
+- [x] 119-01-PLAN.md — Frontend residuals (ROST-18, ROST-17). Tracer: three ROST-18 reopen tests written first and red against the unfixed GetLinkDialog. The fix reads per-player in-flight state from the MutationCache (useMutationState on a shared mutation key, compared with the open player at render), and onSuccess returns its pinned-id invalidation so "Generating..." holds until the link lands. The test is red-checked against 9264ed54's component (D-12), and M1 gives the per-player case its teeth. Then a 44px invisible `before:` hit area inside PlayerAvatarLink and the frontend gate with `--no-file-parallelism`. Last, a checkpoint where Claude in the interactive session runs measurement M through a same-origin iframe at 360, 390 and 1280px: hit box, 8/8 edge probes, layout A/B and Tab order (D-15)
 - [ ] 119-02-PLAN.md — README vs CI (DOC-26). Tracer: quote both workflows' test-frontend jobs, the Dockerfile's `npm run build` and both deploy paths (Cloud Run docker build, Railway builder) before the edit (D-08). Then one clause under the unchanged frontend command, saying CI runs only tsc -b, lint and unit tests and that the bundle is first built in the deploy-time Docker image build (D-07). Doc-links runs in a clean throwaway worktree before the commit
 - [ ] 119-03-PLAN.md — Throwaway GCP bootstrap (OPS-20), all cloud commands run by Claude in the interactive session. Gate 1 (`checkpoint:decision`): a read-only pre-flight records the gcloud default and picks a fresh `futbold-ops20-<yymmdd>` id, the billing account and a nonexistent-repo GITHUB_REPO, then the operator confirms the create. Tracer: create, billing link, bootstrap as shipped with every override unset, and the backupConfiguration describe quoted verbatim. Gate 2: the operator confirms the delete, then DELETE_REQUESTED is proven, the gcloud default restored (MATCH) and the phase directory leak-scanned for real ids (D-01 to D-06)
 
@@ -409,7 +409,7 @@ Plans:
 | 116 — Position Roles & Format-Aware Translation | 4/4 | Complete    | 2026-10-06 |
 | 117 — Formation-Aware 9v9 Import | 6/6 | Complete    | 2026-10-07 |
 | 118 — gsd-core 1.16.0 Upgrade & Notes Refresh | 4/4 | Complete    | 2026-10-08 |
-| 119 — Residuals Paydown | 0/3 | Not started | - |
+| 119 — Residuals Paydown | 1/3 | In Progress | - |
 
 Phases 1–115 (v0.1–v5.8): all complete — see `.planning/milestones/` for per-milestone detail.
 

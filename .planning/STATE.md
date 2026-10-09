@@ -5,11 +5,11 @@ milestone_name: Position Roles, Formation Import & gsd-core 1.16
 current_phase: 119
 current_phase_name: Residuals Paydown
 status: executing
-stopped_at: "Phase 119 planned (3 plans, wave 1); not yet executed (next: /gsd-execute-phase 119)"
-last_updated: "2026-10-08T19:03:17.219Z"
+stopped_at: Completed 119-01-PLAN.md
+last_updated: "2026-10-09T01:42:52.144Z"
 last_activity: 2026-10-08
-last_activity_desc: Phase 119 planned (3 plans)
-state_head: 832ce3a76c0af0e4e18becf1c872518cd2300254
+last_activity_desc: Phase 119 execution started
+state_head: dbd663c20a707f32838100899665329211f596ab
 progress:
   total_phases: 4
   completed_phases: 3
@@ -24,16 +24,16 @@ progress:
 See: .planning/PROJECT.md (updated 2026-10-05 at the v5.9 start)
 
 **Core value:** A manager can run their entire team — roster to results — in one place, with stats flowing in automatically from SubTime CSV exports and available to players without extra work.
-**Current focus:** Phase 119 — Residuals Paydown (next: `/gsd-discuss-phase 119`)
+**Current focus:** Phase 119 — Residuals Paydown
 
 ---
 
 ## Current Position
 
-Phase: 119 (Residuals Paydown) — READY TO EXECUTE
-Plan: Not started
+Phase: 119 (Residuals Paydown) — EXECUTING
+Plan: 2 of 3
 Status: Ready to execute
-Last activity: 2026-10-08 — Phase 118 complete, transitioned to Phase 119
+Last activity: 2026-10-08 — Phase 119 execution started
 
 ## Milestone History — v5.1 (closed 2026-09-19)
 
@@ -299,9 +299,9 @@ promoted from PROJECT.md, and one Phase 80 residual. Same posture as v4.1 and v4
 
 ## Session Continuity
 
-Last session: 2026-10-08T18:31:31.197Z
-Stopped at: Phase 119 planned (3 plans, wave 1); not yet executed (next: /gsd-execute-phase 119)
-Resume file: .planning/phases/119-residuals-paydown/119-UI-SPEC.md
+Last session: 2026-10-09T01:42:52.093Z
+Stopped at: Completed 119-01-PLAN.md
+Resume file: None
 
 ## Operator Next Steps
 
@@ -440,6 +440,7 @@ Resume file: .planning/phases/119-residuals-paydown/119-UI-SPEC.md
 | Phase 118 P02 | single session | 2 tasks | 3 files |
 | Phase 118 P03 | 35min | 3 tasks | 2 files |
 | Phase 118 P04 | 10min | 2 tasks | 2 files |
+| Phase 119 P01 | 6min | 3 tasks | 3 files |
 
 ## Decisions
 

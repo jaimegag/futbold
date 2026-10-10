@@ -308,8 +308,7 @@ Resume file: None
 - Phase 117 closed 2026-10-07 (UAT 2/2, verification 16/16, VALIDATION/SECURITY/UI-REVIEW committed).
 - Phases 118 (gsd-core 1.16.0, UI hint: no) and 119 (residuals, UI hint: yes) are independent of each
   other; each needs /gsd-discuss-phase first (no CONTEXT.md for either).
-- Phase 116 code-review WR-01 (squad_size editable after position history exists) is still `open`
-  in 116-REVIEW-DISPOSITION.md: triage it (named residual, deferred todo, or the reviewer's small fix).
+- Phase 116 review findings triaged 2026-10-09 (WR-01, IN-01..03 fixed; IN-04 skipped); 116-118 re-verified passed.
 - Drop `futbold_demo` when done with it (CLAUDE.md); the dev backend/frontend from 116 UAT are still
   running against it.
 

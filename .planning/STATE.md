@@ -2,38 +2,37 @@
 gsd_state_version: "1.0"
 milestone: v5.9
 milestone_name: Position Roles, Formation Import & gsd-core 1.16
-current_phase: 119
-status: completed
-stopped_at: Phase 119 complete — all v5.9 phases complete; next /gsd-audit-milestone
-last_updated: "2026-10-09T19:14:49.703Z"
+status: Awaiting next milestone
+stopped_at: Milestone v5.9 shipped 2026-10-09 (tag v5.9); no active milestone — next is /gsd-new-milestone, starting at Phase 120
+last_updated: "2026-10-10T03:21:00.516Z"
 last_activity: 2026-10-09
-last_activity_desc: Phase 119 complete
-state_head: 185f0a365c1bd9623870e6d42cbe8e5ae0ca8e5a
+last_activity_desc: Milestone v5.9 completed and archived
+state_head: 373316206e8907b9072e07104e4a460ec4e7f801
 progress:
   total_phases: 4
   completed_phases: 4
   total_plans: 19
   completed_plans: 19
-  percent: 100
+current_phase: 119
 ---
 
 # Project State: Futbold
 
 ## Project Reference
 
-See: .planning/PROJECT.md (updated 2026-10-05 at the v5.9 start)
+See: .planning/PROJECT.md (updated 2026-10-09 at the v5.9 close)
 
 **Core value:** A manager can run their entire team — roster to results — in one place, with stats flowing in automatically from SubTime CSV exports and available to players without extra work.
-**Current focus:** Phase 119 — Residuals Paydown
+**Current focus:** Planning next milestone — v5.9 shipped 2026-10-09; next phase is 120, next Flyway migration V18
 
 ---
 
 ## Current Position
 
-Phase: 119
-Plan: Not started
-Status: All phases complete
-Last activity: 2026-10-09 — Phase 119 complete
+Phase: Milestone v5.9 complete
+Plan: —
+Status: Awaiting next milestone
+Last activity: 2026-10-09 — Milestone v5.9 completed and archived
 
 ## Milestone History — v5.1 (closed 2026-09-19)
 
@@ -95,11 +94,10 @@ promoted from PROJECT.md, and one Phase 80 residual. Same posture as v4.1 and v4
 
 ## Open Gaps Carried Forward
 
-- **`.planning/todos/pending/` holds three todos at the v5.8 start.** One is
+- **`.planning/todos/pending/` holds one todo at the v5.9 close.** It is
   `resolves_phase: null` and tooling-only: the gsd-core monitor
   (`2026-08-03-gsd-core-audit-open-count-cap-and-milestone-name.md`), carried as an acknowledged
-  item. The other two are v5.8's deliverables: the Cloud SQL backups todo (Phase 114) and the
-  test-files-never-type-checked todo (Phase 115). The CLAUDE.md version-staleness todo was closed
+  item. The CLAUDE.md version-staleness todo was closed
   by v5.4 Phase 107, and the `MultiSelectDropdown` crop todo by v5.6 Phase 110 (VIEW-16). Both are
   in `todos/completed/`.
 - **`failsafe-binding.test.sh` is still the one plainly disproportionate suite.** TEST-18 replaced
@@ -300,16 +298,12 @@ promoted from PROJECT.md, and one Phase 80 residual. Same posture as v4.1 and v4
 ## Session Continuity
 
 Last session: 2026-10-09T14:20:35.712Z
-Stopped at: Phase 119 complete — all v5.9 phases complete; next /gsd-audit-milestone
+Stopped at: Milestone v5.9 shipped 2026-10-09 (tag v5.9); no active milestone — next is /gsd-new-milestone, starting at Phase 120
 Resume file: None
 
 ## Operator Next Steps
 
-- Phase 117 closed 2026-10-07 (UAT 2/2, verification 16/16, VALIDATION/SECURITY/UI-REVIEW committed).
-- Phases 118 (gsd-core 1.16.0, UI hint: no) and 119 (residuals, UI hint: yes) are independent of each
-  other; each needs /gsd-discuss-phase first (no CONTEXT.md for either).
-- Phase 116 review findings triaged 2026-10-09 (WR-01, IN-01..03 fixed; IN-04 skipped); 116-118 re-verified passed.
-- `futbold_demo` dropped 2026-10-09; the running dev backend/frontend use the real `futbold` database.
+- Start the next milestone with /gsd-new-milestone
 
 ### Quick Tasks Completed
 
@@ -609,6 +603,13 @@ REQUIREMENTS.md under `.planning/milestones/`.
 
 Acknowledgement suppresses an item from `audit-open` only while its observed state is unchanged;
 edit the artifact and it resurfaces at the next scan and must be acknowledged again.
+
+**v5.9 close (2026-10-09):** **0 items newly acknowledged** — `audit-open` was clear, and all four
+phases read `passed` (116/117/118 re-verified after the audit cleanup, `f87d19c0`). The scan first
+crashed: gsd-core 1.16.0 rejects a VERIFICATION `status:` outside `passed | gaps_found |
+human_needed`, and archived Phases 61 and 75 read `verified`; both were normalized to `passed`
+with operator approval (`37331620`). 2 previously acknowledged items are still suppressed and
+carried forward. Closeout: `verified_closeout`.
 
 **v5.8 close (2026-10-04):** **0 items newly acknowledged** — `audit-open` was clear, and both
 phases read `passed` (115 re-verified after quick task 261004-5ta changed source files). 2

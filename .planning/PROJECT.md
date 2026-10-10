@@ -4,7 +4,14 @@
 
 A web application for a soccer team manager/coach to organize their team — managing the roster, planning tournaments and matches, tracking results, player stats, and season standings — with stats flowing in automatically from SubTime CSV exports. Players can view their own stats and results via a private read-only link.
 
-**Current state (v5.4 shipped 2026-09-26):** 107 phases complete across milestones v0.1–v5.4. **The v5.3 residuals are paid down with no visible change.** Every podium "+N more"/"Show less" toggle on `/stats` now has an accessible name that includes its card and rank value, plus `aria-expanded`. The unused `PerformerRank.place` field is gone, and the name-sort test title says what it proves. **The match timeline's "Show substitutions" toggle now speaks.** When it is unchecked, a polite visually hidden live region announces "N substitutions hidden". The region stays empty while substitutions are shown. The empty and hidden-only messages now come from one `TimelineMessage` sub-component on a single render path. The substitutions-only, toggle-off state was confirmed in a real browser at 1280px and 390px. **CLAUDE.md's gsd-core notes were re-probed against the installed 1.14.0 source.** No "not re-checked" markers remain, and two claims that had been stated wrongly were corrected: where `status: planning` comes from, and the `phase complete` under-select warning. Frontend suite: **44 files / 528 tests**. No schema change, so **V16 is still free**.
+**Current state (v5.9 shipped 2026-10-09):** 119 phases complete across milestones v0.1–v5.9. **Recorded positions match the roles the team plays.** Flyway V16 rewrote match history so LB/RB read LCB/RCB in 7v7 and 9v9 and CM reads CDM in 9v9 only; LW and RW are forwards, in LW, ST, RW order. Preferred Positions were not touched. **A 9v9 import knows its formation.** The upload step offers a Formation picker (1-2-1-2-2-1 default, 1-3-2-3), V17 stores it on `matches.formation`, SubTime labels are translated once at confirm by squad size and formation, and a CSV that contradicts the chosen formation is refused with a 400 before any write. **The toolchain is gsd-core 1.16.0**, with every CLAUDE.md claim about it re-verified and `gates.confirm_transition: false` set. **Four residuals are closed:** a fresh GCP bootstrap proven on a throwaway project (with a bounded WIF-permission wait), README's CI wording, a 44px roster avatar tap target, and a Get Link dialog that cannot mint a second token on reopen. Frontend suite: **616 tests**. Next Flyway migration is **V18**.
+
+<details>
+<summary>Prior state (v5.4 shipped 2026-09-26)</summary>
+
+**Prior state (v5.4 shipped 2026-09-26):** 107 phases complete across milestones v0.1–v5.4. **The v5.3 residuals are paid down with no visible change.** Every podium "+N more"/"Show less" toggle on `/stats` now has an accessible name that includes its card and rank value, plus `aria-expanded`. The unused `PerformerRank.place` field is gone, and the name-sort test title says what it proves. **The match timeline's "Show substitutions" toggle now speaks.** When it is unchecked, a polite visually hidden live region announces "N substitutions hidden". The region stays empty while substitutions are shown. The empty and hidden-only messages now come from one `TimelineMessage` sub-component on a single render path. The substitutions-only, toggle-off state was confirmed in a real browser at 1280px and 390px. **CLAUDE.md's gsd-core notes were re-probed against the installed 1.14.0 source.** No "not re-checked" markers remain, and two claims that had been stated wrongly were corrected: where `status: planning` comes from, and the `phase complete` under-select warning. Frontend suite: **44 files / 528 tests**. No schema change, so **V16 is still free**.
+
+</details>
 
 <details>
 <summary>Prior state (v5.3 shipped 2026-09-24)</summary>
@@ -66,45 +73,47 @@ A web application for a soccer team manager/coach to organize their team — man
 
 A manager can run their entire team — roster to results — in one place, with stats flowing in automatically from SubTime CSV exports and available to players without extra work.
 
-## Current Milestone: v5.9 Position Roles, Formation Import & gsd-core 1.16
+## Last Milestone: v5.9 Position Roles, Formation Import & gsd-core 1.16 — ✅ SHIPPED 2026-10-09
 
-**Goal:** Make recorded positions reflect the roles players actually played in 7v7 and 9v9, let the
-SubTime import handle more than one 9v9 formation, bring the GSD toolchain and the CLAUDE.md notes
-that describe it up to gsd-core 1.16.0, and close four named residuals from v5.6–v5.8.
+**Goal (delivered):** Make recorded positions reflect the roles players actually played in 7v7 and
+9v9, let the SubTime import handle more than one 9v9 formation, bring the GSD toolchain and the
+CLAUDE.md notes that describe it up to gsd-core 1.16.0, and close four named residuals from
+v5.6–v5.8.
 
-**Target features:**
-- **LW/RW are forwards.** `LW` and `RW` move from the mid group to fwd, so the forward line reads
-  LW, ST, RW. The operator is starting to use them in new 9v9 formations.
-- **LB/RB become LCB/RCB.** No real LB or RB has been played in 7v7 or 9v9. Flyway **V16** rewrites
-  match history (`player_match_position_minutes`) LB→LCB and RB→RCB, and SubTime imports for 7v7
-  and 9v9 translate LB/RB to LCB/RCB by default.
-- **CM becomes CDM, 9v9 only.** The same backfill rewrites CM→CDM only for matches in 9v9
-  tournaments (`tournaments.squad_size` 9), and 9v9 imports translate CM to CDM by default. 7v7 is
-  untouched.
-- **Formation-aware import.** A second 9v9 formation (1-3-2-3, beside the default 1-2-1-2-2-1)
-  reuses SubTime labels for different roles, and the CSV carries no formation. The phase opens
-  with an options assessment (e.g. a formation picker at import with per-formation translation)
-  and then builds the chosen option. Constraint: in create mode the CSV is parsed before a
-  tournament is picked, so any format-aware translation can only apply once the tournament is known.
-- **gsd-core 1.15.0 → 1.16.0, as one phase.** Upgrade, re-run the standing regression probes, and
-  update, shrink or retire the CLAUDE.md sections and memory notes the 1.16.0 changelog touches
-  (pending todo `2026-10-05-upgrade-gsd-core-to-1-16-0-and-re-check-claude-md-claims.md`). Re-probe
-  defect 2 (`milestone_name`) on 1.16.0 and close the standing monitor if it is fixed.
-  **Shipped in Phase 118 (2026-10-08)** as TOOL-03/TOOL-04/DOC-25: 1.16.0 installed, probes re-run,
-  defect 2 still open (eighth version), monitor kept.
-- **Residuals:** the live fresh GCP rebuild on a throwaway project (v5.8), README's frontend command
-  also running `vite build` that CI runs only in the deploy image (v5.7), the 36px phone avatar hit
-  area (v5.7, Phase 112), and IN-07, the Get Link double POST (v5.6, Phase 111).
-  **Shipped in Phase 119 (2026-10-09)** as OPS-20/DOC-26/ROST-17/ROST-18: throwaway-project
-  rebuild run with backups on and the project deleted, README's frontend paragraph matched to CI,
-  44px avatar hit area, no second token POST on reopen; UAT 4/4.
+**Delivered:** 4 phases (116–119), 19 plans, 69 tasks, 14/14 requirements, 166 commits over 5 days
+(2026-10-05 → 2026-10-09). Outside `.planning/`, 33 files in `backend/`, `frontend/` and `scripts/`
++2,520/−114. Two migrations (V16, V17), so V18 is next. The milestone audit first returned
+**tech_debt**; a same-day cleanup fixed 116 WR-01 and IN-01..03 and re-verified 116–118, and the
+audit was re-issued as **passed** (14/14 requirements, 4/4 phases, 5/5 integration, 2/2 flows). The
+closeout was **verified**.
 
-**Boundaries:** match history only. Players' Preferred Positions are not rewritten, and LB, RB and
-CM stay in the vocabulary for 11v11 later. SEED-001 stays dormant. The backfill takes V16, so
-CLAUDE.md's "V16 is next" becomes V17. No new guards for the toolchain work (calibration rules 1
-and 5).
+- **Position roles (POS-09..11, IMPT-15, IMPT-16).** V16 rewrites `player_match_position_minutes`
+  per tournament format, gated on a read-only prod collision pre-check. SubTime labels now parse
+  verbatim and are translated once at confirm by the tournament's squad size, with a 400 when two
+  labels would collapse into one code. LW/RW move to the forward group. Phase 116
+- **Formation-aware 9v9 import (IMPT-17, IMPT-18).** Option B from a written assessment: a Formation
+  picker on the upload step, shown only for 9v9, stored on `matches.formation` (V17, backfilled
+  `1-2-1-2-2-1`) and set only by import. Under 1-3-2-3, LB/RB and LW/RW stay as-is and one LM+RM pair
+  merges into CM. A forgotten switch or attach-mode mismatch is refused with D-117-14's message.
+  Phase 117
+- **gsd-core 1.16.0 (TOOL-03, TOOL-04, DOC-25).** Installed with the standing probes re-run (sweep
+  10/10, `init.phase-op 87`, 33/33 hooks). Defect 2 is still open on its eighth version. Every
+  touched CLAUDE.md section was re-verified, and `gates.confirm_transition: false` removes the
+  phase-completion prompt. Phase 118
+- **Residuals (OPS-20, DOC-26, ROST-17, ROST-18).** The first throwaway-project bootstrap failed
+  at the WIF pool create (IAM propagation lag); a bounded wait fixed it, and the second project came
+  up with Cloud SQL backups on before it was deleted. README now says what CI's `test-frontend`
+  runs. The avatar gains a layout-neutral 44px tap target. Get Link holds create and Regenerate
+  across a close and reopen, so a second token cannot be minted. Phase 119
 
-## Last Milestone: v5.8 Backups & Test Types — ✅ SHIPPED 2026-10-04
+**What this milestone paid for.** *A live run can fail where the source read passed.* v5.8 closed
+OPS-19 on an SDK source read; the first real bootstrap on a fresh project failed for a reason no
+read would show. *A stored format is a snapshot.* Positions freeze to `squad_size` at import, so
+the audit's WR-01 was fixed by showing the format at import rather than re-deriving history.
+*Toolchain upgrades change validation, not just behaviour.* 1.16.0's `audit-open` rejected two
+archived reports using an older status synonym, found only at the close.
+
+## Previous Milestone: v5.8 Backups & Test Types — ✅ SHIPPED 2026-10-04
 
 **Goal (delivered):** Make a rebuilt GCP project come up with Cloud SQL backups on, get the frontend
 test files type-checked, and prove CI's type-check on a real runner.
@@ -134,7 +143,7 @@ file unchecked. Code review found it, not the compiler. *Prove the final tree, n
 The first CI proof predated the quick task's tsconfig change. The close waited for a second dispatch
 rather than calling the first one good enough.
 
-## Previous Milestone: v5.7 Roster Photo Link & Docs Refresh — ✅ SHIPPED 2026-10-02
+### v5.7 Roster Photo Link & Docs Refresh — ✅ SHIPPED 2026-10-02
 
 **Goal (delivered):** Make the roster photo open the player page like the name does, and bring the
 README and CLAUDE.md back in line with the product after 14 milestones of drift.
@@ -806,14 +815,23 @@ integration seams, 4/4 E2E flows, 0 blockers.
 - ✓ A GCP project rebuilt from `scripts/bootstrap-gcp.sh` comes up with Cloud SQL daily automated backups on (`--backup-start-time=10:00`, default 7 retained); `docs/CLOUD-RUN-SETUP.md` says so, gives a `describe`/`backups list` verify step, carries the same flag in its manual `create` fallback, and has a `patch` row for an existing instance with backups off — v5.8 (OPS-19, DOC-24)
 - ✓ `tsc -b` type-checks every frontend test file through a third project reference, `frontend/tsconfig.test.json`; the 17 latent errors it exposed are fixed and a deliberate type error in a test file fails the build — v5.8 (TEST-24, TEST-25)
 - ✓ CI's `test-frontend` `Type-check` step (`npx tsc -b`) ran green on a cold GitHub runner over the final tree (Cloud Run run 37257715183 at `3a9b428d`), proving v5.7's `tsc -b` fix and the newly checked test files — v5.8 (TEST-26)
+- ✓ LW and RW display as forwards, and the forward line reads LW, ST, RW wherever positions are ordered — v5.9 (POS-09)
+- ✓ Match history reads LCB/RCB where it read LB/RB in 7v7 and 9v9, and CDM where it read CM in 9v9 only, via Flyway V16; Preferred Positions unchanged — v5.9 (POS-10, POS-11)
+- ✓ A SubTime import into a 7v7 or 9v9 match records LB/RB as LCB/RCB, and a 9v9 import records CM as CDM; translation runs once at confirm by squad size, with a 400 on a collision — v5.9 (IMPT-15, IMPT-16)
+- ✓ A 9v9 import offers a Formation picker (1-2-1-2-2-1 default, 1-3-2-3) chosen from a written options assessment; the formation is stored on `matches.formation` (V17), labels translate per its role map with no CSV hand-editing, and a contradicting CSV is refused before any write — v5.9 (IMPT-17, IMPT-18)
+- ✓ gsd-core is 1.16.0 with the standing probes re-run, defect 2 re-probed (still open), and every CLAUDE.md section and memory note the changelog touches re-verified; `gates.confirm_transition: false` removes the phase-completion prompt — v5.9 (TOOL-03, TOOL-04, DOC-25)
+- ✓ A fresh `bootstrap-gcp.sh` run on a throwaway GCP project brought Cloud SQL up with automated backups enabled (after a bounded WIF-permission wait was added), and the project was deleted — v5.9 (OPS-20)
+- ✓ README's frontend verification paragraph says what CI's `test-frontend` runs and where the Vite bundle is built — v5.9 (DOC-26)
+- ✓ The roster avatar link has a 44×44px tap target at phone width with no layout change, and a Get Link dialog closed and reopened mid-request cannot fire a second token POST (create or Regenerate) — v5.9 (ROST-17, ROST-18)
 
 ### Active
 
-**v5.9 Position Roles, Formation Import & gsd-core 1.16** (started 2026-10-05). Phase numbering
-continues from **115** (next phase is **116**), and this milestone's backfill takes Flyway **V16**.
-The requirements are in `.planning/REQUIREMENTS.md`.
+**No active milestone.** v5.9 shipped 2026-10-09. Phase numbering continues from **119** (next
+phase is **120**), and the next Flyway migration is **V18**. Start with `/gsd-new-milestone`.
 
 **Carried forward, not yet scoped:**
+
+- **v5.9 named residuals** (info-level, accepted at the close) — a 60s `matches.all` cache window after a 9→7→9 squad-size edit (a mismatch is still refused loudly by D-117-14); `matches.formation` stays non-NULL in the column after 9→7 with no re-import (hidden at the API by design); no committed test covers a same-session failed Regenerate (a verifier scratch proved it; rules 1 and 5); IMPT-15's wording omits the 1-3-2-3 LB/RB carve-out (D-117-04); SUMMARY requirement frontmatter keys vary (`requirements-addressed` vs `requirements`), so `summary-extract` reads empty for four requirements; 116 IN-04 (V16 collision pre-check measured on prod only), skipped as designed fail-loud.
 
 - **v5.8 named residuals** — the live fresh rebuild on a throwaway GCP project was never run (**promoted into v5.9 scope** 2026-10-05) (optional; evidence is the SDK source read plus the operator's live `patch` with the same flag); backup atomicity with instance creation is server-side behaviour, unverified; the no-same-basename test-pair rule is held by a comment in `tsconfig.test.json` only, deliberately not a checker (calibration rules 1 and 5); IN-02's forward-compat `src/**/*.d.ts` glob was kept by operator decision.
 - ~~**Cloud SQL backups off on `futbold-db`**~~ — **promoted into v5.8 scope** 2026-10-04. Live
@@ -1093,8 +1111,26 @@ and the `LeagueStandingsTable` `useCanWrite()` gate — both shipped (OPS-14, VI
 | Re-verify a phase whose covered **source** files changed after verification; never just re-fingerprint | The quick task edited README/CLAUDE.md after 113 passed. CLAUDE.md allows a re-fingerprint only when the sole change is a milestone-wide planning file, so the close re-ran the verifier against the edited files (still 5/5) | ✓ Good — v5.7 close |
 | Widen an **existing** compiler step to cover test files instead of adding a test or guard | A third `tsc -b` reference (`tsconfig.test.json`) puts the test files under the same Type-check CI already runs, with no workflow edit and no new suite (calibration rule 1) | ✓ Good — v5.8 (TEST-24/25) |
 | A CI proof must run over the **final** tree; re-dispatch after any change to what it proves | The first green run (37254892608) predated quick task 261004-5ta's tsconfig change. The audit flagged it as ADV-1 and the close waited for run 37257715183 at `3a9b428d` | ✓ Good — v5.8 (TEST-26, ADV-1) |
+| Translate SubTime labels **once, at confirm**, as a function of `(label, squadSize, formation)` | Create mode parses the CSV before a tournament is picked, so format is unknown at parse. One translation site at confirm, keyed on `tournaments.squad_size` and the picked formation, replaced per-call-site maps | ✓ Good — v5.9 (D-116-01/02, D-117-04) |
+| Gate a history-rewriting migration on a **read-only prod pre-check** before writing it | V16 could collapse two codes into one per player-match. The collision count was measured on prod Cloud SQL first (zero), so V16 needed no merge logic | ✓ Good — v5.9 (D-116-04); local DBs not pre-checked (IN-04, accepted) |
+| Store the formation on the match, **set only by import**; refuse a contradicting CSV loudly | The CSV carries no formation. Picking it at import and storing it (V17) keeps re-imports consistent; a mismatch is a 400 naming the column, never a silent re-map | ✓ Good — v5.9 (D-117-01/03/14) |
+| Prove a bootstrap change on a **real throwaway project**, not a source read | v5.8 closed OPS-19 on an SDK read. The first live run failed at the WIF pool create (IAM lag); only the second run, after a bounded wait, proved backups on | ✓ Good — v5.9 (OPS-20) |
+| Normalize an archived report's **status synonym** rather than skip the open-items scan | 1.16.0's `audit-open` rejects `status: verified`. Two fully resolved archived reports were changed to `passed` (status line only, operator-approved) so the close ran a real scan | ✓ Good — v5.9 close (`37331620`) |
 
-## Current State: v5.8 complete (shipped 2026-10-04)
+## Current State: v5.9 complete (shipped 2026-10-09)
+
+**119 phases complete across v0.1–v5.9.**
+
+- v5.9 (Phases 116–119): match history and imports use the roles the team plays (V16), a 9v9
+  import stores its formation and translates per it (V17), gsd-core is 1.16.0 with CLAUDE.md
+  re-verified, and four v5.6–v5.8 residuals are closed. Frontend suite: **616 tests**; backend
+  `mvn -B verify` green. POS-09..11, IMPT-15..18, TOOL-03, TOOL-04, DOC-25, OPS-20, DOC-26,
+  ROST-17, ROST-18
+- **The closeout was verified**: audit-open was clear (after two archived status synonyms were
+  normalized) and all four phases read `passed`. 2 items acknowledged at earlier closes are still
+  suppressed.
+
+### Previous state: v5.8 complete (shipped 2026-10-04)
 
 **115 phases complete across v0.1–v5.8.**
 
@@ -1457,3 +1493,4 @@ This document evolves at phase transitions and milestone boundaries.
 *2026-10-04: Phase 114 complete (OPS-19, DOC-24). One gap-closure round fixed code-review WR-01 (the setup doc no longer says `bootstrap-gcp.sh` is safe to re-run; it stops at step 4 under `set -euo pipefail`) and IN-01 (first backup can take ~28h). UAT 3/3, threats_open 0, Nyquist-compliant. Phase 115 next.*
 *2026-10-04 after v5.8 milestone. Shipped and archived v5.8 Backups & Test Types (Phases 114–115, 3 plans, 5/5 requirements; milestone audit **tech_debt**, 0 blockers, both pre-close items resolved: Phase 115 re-verified after quick task 261004-5ta, and ADV-1 closed by Cloud Run run 37257715183). Closeout was verified_closeout; 2 earlier acknowledgements carry forward. Next phase 116; V16 free.*
 *2026-10-05: started milestone v5.9 Position Roles, Formation Import & gsd-core 1.16. Operator asks: LW/RW to the fwd group; LB/RB→LCB/RCB in match history and on 7v7/9v9 import; CM→CDM for 9v9 only; an assess-then-build formation-aware 9v9 import; the gsd-core 1.16.0 upgrade as one phase with a defect-2 re-probe; and four named residuals (GCP live rebuild, README vite build, 36px avatar hit area, IN-07). Match history only, Preferred Positions untouched. SEED-001 stays dormant. No research pass. Phase numbering continues from 115; V16 taken by the backfill.*
+*2026-10-09 after v5.9 milestone. Shipped and archived v5.9 Position Roles, Formation Import & gsd-core 1.16 (Phases 116–119, 19 plans, 14/14 requirements; milestone audit first **tech_debt**, then **passed** after a same-day cleanup that fixed 116 WR-01/IN-01..03 and re-verified 116–118). Closeout was verified_closeout; 2 earlier acknowledgements carry forward. Next phase 120; next migration V18.*

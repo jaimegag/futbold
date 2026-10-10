@@ -364,7 +364,7 @@ so `false` skips it. The workflow reads the flag from the raw `config.json` (a `
 worktree `config-set gates.confirm_transition false` was accepted, `config-get` returned `false`,
 and `phase.complete` flipped the phase's ROADMAP checkbox with `roadmap_updated`,
 `state_updated` and `requirements_updated` all `true`
-(evidence: `.planning/phases/118-gsd-core-1-16-0-upgrade-notes-refresh/118-02-SUMMARY.md`).
+(evidence: `.planning/milestones/v5.9-phases/118-gsd-core-1-16-0-upgrade-notes-refresh/118-02-SUMMARY.md`).
 Per the 1.16.0 changelog (#4974/#5076), earlier versions honored `gates.*` only under a
 nonexistent `mode: custom`, so the flag was a no-op under `interactive`. Two side effects: the same flag gates the two "Next Up"
 blocks of `transition.md`'s `offer_next_phase` step (Route A and the milestone-complete route), which are skipped too. Under

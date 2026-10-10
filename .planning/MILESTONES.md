@@ -1,5 +1,48 @@
 # Milestones
 
+## v5.9 Position Roles, Formation Import & gsd-core 1.16 (Shipped: 2026-10-09)
+
+**Phases completed:** 4 phases (116–119), 19 plans, 69 tasks (counted from `<task>` blocks; the CLI tally of 25 undercounts)
+
+**Goal:** Make recorded positions match the roles the team plays in 7v7 and 9v9, let a 9v9 import
+say which formation was played, move the toolchain to gsd-core 1.16.0 with every CLAUDE.md claim
+about it re-checked, and close four residuals carried since v5.6.
+
+**Stats:** 166 commits before the close commits, over 5 days (2026-10-05 → 2026-10-09). 127 files
++20,644 / −348 overall; outside `.planning/`, 33 files in `backend/`, `frontend/` and `scripts/`
++2,520 / −114. Two Flyway migrations (V16 position rewrite, V17 `matches.formation`), so V18 is
+next. Git range: tag `v5.8` → tag `v5.9`.
+
+**Requirements:** 14/14 satisfied: POS-09..11, IMPT-15, IMPT-16 (Phase 116); IMPT-17, IMPT-18
+(Phase 117); TOOL-03, TOOL-04, DOC-25 (Phase 118); OPS-20, DOC-26, ROST-17, ROST-18 (Phase 119). The
+milestone audit first returned **`tech_debt`**. The operator chose cleanup option A the same day:
+116 WR-01 fixed (the import step now names the tournament's format, `7b9018a0`), IN-01..03 fixed
+(`e12dc657`), IN-04 skipped as designed fail-loud, and 116/117/118 **re-verified, not
+re-fingerprinted** (`f87d19c0`; 116 had gone stale on Phase 117's real source changes). The audit
+was re-issued as **`passed`**: 14/14 requirements, 4/4 phases, 5/5 integration, 2/2 flows.
+
+**Closeout:** `verified_closeout`. `audit-open` was clear and all four phases read `passed`.
+Known verification overrides: 0 newly acknowledged, 2 carried forward from a prior close (see
+STATE.md Deferred Items). Before the scan could run, two archived reports (Phases 61 and 75) had
+their `status: verified` normalized to `passed`, because 1.16.0's `audit-open` rejects any value
+outside `passed | gaps_found | human_needed` (`37331620`).
+
+**Known gaps (non-blocking):** none against requirements. Accepted info-level residuals: a 60s
+`matches.all` cache window after a 9→7→9 edit (a mismatch is still refused loudly by D-117-14);
+`matches.formation` stays non-NULL in the column after 9→7 with no re-import (hidden at the API);
+no committed test covers a same-session failed Regenerate (a verifier scratch proved it); IMPT-15's
+wording does not mention the 1-3-2-3 carve-out; SUMMARY requirement keys vary between plans.
+
+**Key accomplishments:**
+
+- Stored match history and imports use the team's real roles. V16 rewrites LB/RB to LCB/RCB in 7v7 and 9v9 and CM to CDM in 9v9 only, proven through real Flyway on real Postgres. SubTime labels are translated once at confirm by the tournament's squad size, with a 400 when two labels would collapse into one code. LW and RW now read as red forwards in LW, ST, RW order.
+- 9v9 imports are formation-aware. V17 adds a nullable, CHECK-constrained `matches.formation`, backfilled to `1-2-1-2-2-1`. A Formation picker shows only for 9v9 imports, and minutes land under the chosen formation's roles (1-3-2-3 keeps LB/RB and LW/RW and merges one LM+RM pair into CM). A CSV whose columns contradict the formation is refused with a 400 before any write (D-117-14).
+- gsd-core 1.16.0 installed, with every CLAUDE.md and memory claim about it re-verified, updated or retired, the standing probes re-run, and `gates.confirm_transition: false` set so the transition prompt no longer stalls a close.
+- A fresh GCP project bootstraps end to end. The first throwaway run failed at the Workload Identity pool create (PERMISSION_DENIED, IAM propagation lag). `bootstrap-gcp.sh` now waits, bounded, for WIF permissions, and a second throwaway project showed Cloud SQL backups enabled before it was deleted (OPS-20).
+- A reopened Get Link dialog can no longer mint a second token: create holds "Generating..." through the MutationCache, and Regenerate holds the disabled confirm step through a per-player `isRegenerating` gate. The roster avatar gains a layout-neutral 44px tap target, and README's CI wording now matches what `test-frontend` runs.
+
+---
+
 ## v5.8 Backups & Test Types (Shipped: 2026-10-04)
 
 **Phases completed:** 2 phases (114–115), 3 plans, 6 tasks

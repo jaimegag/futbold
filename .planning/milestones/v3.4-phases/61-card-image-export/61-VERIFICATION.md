@@ -1,7 +1,7 @@
 ---
 phase: 61-card-image-export
 verified: 2026-07-05T03:20:00Z
-status: verified
+status: passed
 score: 5/5 must-haves verified (all closed; mobile Web Share confirmed on prod 2026-07-05)
 overrides_applied: 0
 human_verification_resolved: "2026-07-05 — mobile Web Share sheet verified on the deployed prod app: native share sheet appears with the card image as a files-only payload (no URL/text, D-06). Closes UAT test 4 and the mobile half of T-61-04a."

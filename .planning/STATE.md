@@ -309,8 +309,7 @@ Resume file: None
 - Phases 118 (gsd-core 1.16.0, UI hint: no) and 119 (residuals, UI hint: yes) are independent of each
   other; each needs /gsd-discuss-phase first (no CONTEXT.md for either).
 - Phase 116 review findings triaged 2026-10-09 (WR-01, IN-01..03 fixed; IN-04 skipped); 116-118 re-verified passed.
-- Drop `futbold_demo` when done with it (CLAUDE.md); the dev backend/frontend from 116 UAT are still
-  running against it.
+- `futbold_demo` dropped 2026-10-09; the running dev backend/frontend use the real `futbold` database.
 
 ### Quick Tasks Completed
 

@@ -5,17 +5,16 @@ milestone_name: Import Guard, Card Badges & Position Map
 current_phase: 121
 current_phase_name: Trading Card Badge Cap
 status: planning
-stopped_at: Phase 120 complete; Phase 121 not yet discussed (no 121-CONTEXT.md, no 121-UI-SPEC.md; UI hint yes)
-last_updated: "2026-10-15T13:37:46.208Z"
+stopped_at: "Phase 121 context gathered (UI-SPEC waived per D-07; next: /gsd-plan-phase 121 --skip-ui)"
+last_updated: "2026-10-15T14:59:52.055Z"
 last_activity: 2026-10-15
 last_activity_desc: Phase 120 complete, transitioned to Phase 121
-state_head: c52001bfa5dad9f775b998804e12b81b071f51d0
+state_head: 2161d514b118d40b1d5daa866e987621d747dd03
 progress:
   total_phases: 3
   completed_phases: 1
   total_plans: 1
   completed_plans: 1
-  percent: 33
 ---
 
 # Project State: Futbold
@@ -299,9 +298,9 @@ promoted from PROJECT.md, and one Phase 80 residual. Same posture as v4.1 and v4
 
 ## Session Continuity
 
-Last session: 2026-10-15T12:47:28.116Z
-Stopped at: Phase 120 complete; Phase 121 not yet discussed (no 121-CONTEXT.md, no 121-UI-SPEC.md; UI hint yes)
-Resume file: None
+Last session: 2026-10-15T14:59:52.024Z
+Stopped at: Phase 121 context gathered (UI-SPEC waived per D-07; next: /gsd-plan-phase 121 --skip-ui)
+Resume file: .planning/phases/121-trading-card-badge-cap/121-CONTEXT.md
 
 ## Operator Next Steps
 

@@ -1,19 +1,16 @@
 ---
 gsd_state_version: "1.0"
-milestone: v5.9
-milestone_name: Position Roles, Formation Import & gsd-core 1.16
-status: Awaiting next milestone
-stopped_at: Milestone v5.9 shipped 2026-10-09 (tag v5.9); no active milestone — next is /gsd-new-milestone, starting at Phase 120
-last_updated: "2026-10-10T03:21:00.516Z"
-last_activity: 2026-10-09
-last_activity_desc: Milestone v5.9 completed and archived
-state_head: 373316206e8907b9072e07104e4a460ec4e7f801
+milestone: v5.10
+milestone_name: Import Guard, Card Badges & Position Map
+status: planning
+last_updated: "2026-10-15T02:13:49.279Z"
+last_activity: 2026-10-14
 progress:
-  total_phases: 4
-  completed_phases: 4
-  total_plans: 19
-  completed_plans: 19
-current_phase: 119
+  total_phases: 0
+  completed_phases: 0
+  total_plans: 0
+  completed_plans: 0
+  percent: 0
 ---
 
 # Project State: Futbold
@@ -29,10 +26,10 @@ See: .planning/PROJECT.md (updated 2026-10-09 at the v5.9 close)
 
 ## Current Position
 
-Phase: Milestone v5.9 complete
+Phase: Not started (defining requirements)
 Plan: —
-Status: Awaiting next milestone
-Last activity: 2026-10-09 — Milestone v5.9 completed and archived
+Status: Defining requirements
+Last activity: 2026-10-14 — Milestone v5.10 started
 
 ## Milestone History — v5.1 (closed 2026-09-19)
 

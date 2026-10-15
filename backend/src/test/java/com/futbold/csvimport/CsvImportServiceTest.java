@@ -445,15 +445,15 @@ class CsvImportServiceTest {
     }
 
     static Stream<Arguments> formatMatrix() {
+        // D-120-01/D-120-03: this label set is the 1-2-1-2-2-1 header, and its LF/RF minutes into an
+        // effective-7 tournament (7 or NULL) are now a 400, so only 9 and 11 remain. The 7v7
+        // translation of a real 7v7 export's columns is pinned by
+        // confirm_real7v7ExportColumns_importsWithThe7v7Translation.
         return Stream.of(
-                Arguments.of(7, Map.of(
-                        "GK", 1, "LCB", 2, "RCB", 3, "LM", 4, "CM", 5, "RM", 6, "LCM", 7, "RCM", 8, "ST", 9)),
                 Arguments.of(9, Map.of(
                         "GK", 1, "LCB", 2, "RCB", 3, "LM", 4, "CDM", 5, "RM", 6, "LCM", 7, "RCM", 8, "ST", 9)),
                 Arguments.of(11, Map.of(
-                        "GK", 1, "LB", 2, "RB", 3, "LM", 4, "CM", 5, "RM", 6, "LCM", 7, "RCM", 8, "ST", 9)),
-                Arguments.of(null, Map.of(
-                        "GK", 1, "LCB", 2, "RCB", 3, "LM", 4, "CM", 5, "RM", 6, "LCM", 7, "RCM", 8, "ST", 9)));
+                        "GK", 1, "LB", 2, "RB", 3, "LM", 4, "CM", 5, "RM", 6, "LCM", 7, "RCM", 8, "ST", 9)));
     }
 
     @ParameterizedTest(name = "squadSize {0}")
@@ -673,14 +673,16 @@ class CsvImportServiceTest {
     @Test
     void confirm_nonNineVNine_storesNoFormation() {
         // A 7v7 match carrying a stale 1-3-2-3 (squad size edited away from 9) is cleared to NULL.
+        // LB 7, not LF 7: LF minutes into a 7v7 match are now a 400 (D-120-01). Under 1-3-2-3 LB would
+        // stay LB, so the saved LCB proves the stale formation was ignored.
         Match existing = stubAttachMode(55L, 7, "1-3-2-3");
         stubPlayer(PLAYER_ID, "Test Player");
 
         newService().confirm(attachRequest(55L, player(List.of(
                 new CsvImportDto.PositionMinute("CM", 5),
-                new CsvImportDto.PositionMinute("LF", 7)))), "test.csv");
+                new CsvImportDto.PositionMinute("LB", 7)))), "test.csv");
 
-        assertThat(savedPositionMinutesByPlayerId().get(PLAYER_ID)).isEqualTo(Map.of("CM", 5, "LCM", 7));
+        assertThat(savedPositionMinutesByPlayerId().get(PLAYER_ID)).isEqualTo(Map.of("CM", 5, "LCB", 7));
         assertThat(existing.getFormation()).isNull();
     }
 
@@ -718,17 +720,16 @@ class CsvImportServiceTest {
             new CsvImportDto.PositionMinute("RF", 9));
 
     static Stream<Arguments> formationMatrix() {
-        // D-117-14: no 9v9 row uses this map, because CB and CF under 1-2-1-2-2-1 are now a 400
-        // (the signature matrix pins that). 7v7 and NULL-size still save CB, and CF as ST.
-        Map<String, Integer> sevenOrNullSize = Map.of(
-                "GK", 1, "LCB", 2, "CB", 3, "RCB", 4, "LM", 5, "RM", 6, "LCM", 7, "ST", 8, "RCM", 9);
+        // D-117-14: no 9v9 row uses the 1-2-1-2-2-1 map, because CB and CF under 1-2-1-2-2-1 are now a
+        // 400 (the signature matrix pins that). D-120-01/D-120-03: no 7v7 or NULL-size row remains,
+        // because this is the Princeton header, refused by the D-120 check; the removed (7, null) row
+        // had pinned the 2026-10-10 incident's wrong roles as a success. The (11, null) row shows
+        // 11v11 is unguarded.
         return Stream.of(
-                Arguments.of(7, null, sevenOrNullSize),
                 Arguments.of(9, "1-3-2-3", Map.of(
                         "GK", 1, "LB", 2, "CB", 3, "RB", 4, "CM", 11, "LW", 7, "ST", 8, "RW", 9)),
                 Arguments.of(11, null, Map.of(
-                        "GK", 1, "LB", 2, "CB", 3, "RB", 4, "LM", 5, "RM", 6, "LCM", 7, "ST", 8, "RCM", 9)),
-                Arguments.of(null, null, sevenOrNullSize));
+                        "GK", 1, "LB", 2, "CB", 3, "RB", 4, "LM", 5, "RM", 6, "LCM", 7, "ST", 8, "RCM", 9)));
     }
 
     @ParameterizedTest(name = "squadSize {0}, formation {1}")

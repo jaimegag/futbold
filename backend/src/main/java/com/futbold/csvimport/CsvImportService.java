@@ -252,12 +252,21 @@ public class CsvImportService {
         PositionLabelTranslator.FORMATION_1_3_2_3, Set.of("CM", "ST"));
 
     /**
+     * D-120-01: the columns only a 9v9 SubTime export carries. The real 7v7 export is
+     * GK,LB,RB,LM,CM,RM,ST; both 9v9 formations carry LF and RF (1-2-1-2-2-1 and 1-3-2-3); the 5v5
+     * export carries CB, which is why CB is not in the set (D-120-02). Exactly LF and RF, never a
+     * column count.
+     */
+    private static final Set<String> COLUMNS_ONLY_A_9V9_EXPORT_HAS = Set.of("LF", "RF");
+
+    /**
      * D-117-14 (review WR-01): refuses a 9v9 confirm whose players carry minutes in a column that only
      * the other formation's SubTime export has, so a forgotten Formation picker cannot store a whole
      * match under the wrong roles. Runs before confirm's first write, on the resolved formation (the
      * request's, else the stored one, else the default; D-117-13). It only refuses: the formation is
      * never inferred or switched from the CSV (D-117-01). Zero-minute entries are skipped, as
-     * translatePositionMinutes skips them. 9v9 only; 7v7, 11v11 and NULL-size imports are untouched.
+     * translatePositionMinutes skips them. 9v9 only; 7v7 has its own check,
+     * reject9v9ColumnsInA7v7Tournament (D-120-03), and 11v11 imports are untouched.
      */
     private void rejectColumnsOfTheOtherFormation(
             List<CsvImportDto.MappedPlayerDto> players, int squadSize, String formation) {
@@ -278,6 +287,32 @@ public class CsvImportService {
         }
     }
 
+    /**
+     * D-120-01: refuses a 7v7 confirm whose players carry non-zero minutes in the LF or RF column, which
+     * only a 9v9 SubTime export has, so a 9v9 CSV picked into a 7v7 tournament cannot be silently stored
+     * under the 7v7 roles (the 2026-10-10 Princeton incident). Zero-minute entries are skipped, as
+     * translatePositionMinutes skips them. 7v7 only (D-120-03): 9v9 belongs to
+     * rejectColumnsOfTheOtherFormation and 11v11 is deliberately unguarded. The size is the one confirm
+     * already computed through PositionLabelTranslator.effectiveSquadSize, so a NULL squad size counts
+     * as 7 (D-120-04). Runs before confirm's first write, so create and attach mode alike leave nothing
+     * written (D-120-05); the message is D-120-06's. It only refuses: the format is never inferred or
+     * switched from the CSV. The translator's 7v7 LF/RF cells (D-96-04) are now reached only by
+     * PositionLabelTranslatorTest.
+     */
+    private void reject9v9ColumnsInA7v7Tournament(List<CsvImportDto.MappedPlayerDto> players, int squadSize) {
+        if (squadSize != 7) return;
+        for (CsvImportDto.MappedPlayerDto p : players) {
+            for (CsvImportDto.PositionMinute pm : p.positionMinutes()) {
+                if (pm.minutes() > 0 && COLUMNS_ONLY_A_9V9_EXPORT_HAS.contains(pm.position())) {
+                    throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                        "This CSV has minutes in its " + pm.position()
+                            + " column, which only a 9v9 SubTime export has, but the tournament is "
+                            + squadSize + "v" + squadSize + " — pick a 9v9 tournament and import again.");
+                }
+            }
+        }
+    }
+
     @Transactional
     public CsvImportDto.ConfirmResponse confirm(CsvImportDto.ConfirmRequest req, String originalFilename) {
         // 1. Validate re-import consent
@@ -291,7 +326,7 @@ public class CsvImportService {
 
         // 2. Resolve the tournament (create) or the existing match (attach), then the format and the
         // formation, all before the first write (D-117-12: every formation 400 leaves nothing written;
-        // the D-117-14 formation-signature check below is one of them).
+        // the D-117-14 formation-signature check below is one of them, and so is the D-120-05 7v7 check).
         Tournament tournament;
         Match existing = null;
         if ("create".equals(req.mode())) {
@@ -307,6 +342,7 @@ public class CsvImportService {
         String formation = resolveFormation(req.formation(), squadSize,
             existing != null ? existing.getFormation() : null);
         rejectColumnsOfTheOtherFormation(req.players(), squadSize, formation);
+        reject9v9ColumnsInA7v7Tournament(req.players(), squadSize);
 
         Match match;
         if (existing == null) {

@@ -1,0 +1,55 @@
+# Requirements: Futbold
+
+**Defined:** 2026-10-14
+**Core Value:** A manager can run their entire team — roster to results — in one place, with stats flowing in automatically from SubTime CSV exports and available to players without extra work.
+
+## v5.10 Requirements
+
+Requirements for milestone v5.10 Import Guard, Card Badges & Position Map. Each maps to a roadmap phase.
+
+### Import
+
+- [ ] **IMPT-19**: When a manager confirms a SubTime import into a 7v7 or 11v11 tournament whose CSV carries a 9v9 signature, the import is refused with a 400 before any write, and the message names the tournament's format and tells the manager to pick a 9v9 tournament
+- [ ] **IMPT-20**: A real 7v7 SubTime export still imports into a 7v7 tournament exactly as before — the 9v9 signature is chosen against the columns a real 7v7 export carries, pinned by a unit test
+
+### Card
+
+- [ ] **CARD-25**: The trading card shows at most 6 position badges — the 6 with the most minutes, in GK→ST pitch order, a 6th-place tie broken by pitch order, no "+N" marker — so the badges stay on one row and the card's bottom labels do not shift
+- [ ] **CARD-26**: Top-4 tier colouring by share of minutes is unchanged, and a player with 6 or fewer positions sees exactly the same badges as today
+
+### Docs
+
+- [ ] **DOC-27**: `docs/POSITION-MAPPING.md` gives one table per scenario (7v7, 9v9 1-2-1-2-2-1, 9v9 1-3-2-3, 11v11) mapping each SubTime label to the stored app position, notes the 1-3-2-3 LM+RM→CM merge, verbatim pass-through labels and the formation-signature refusal, with every row checked against `PositionLabelTranslator`
+- [ ] **DOC-28**: README's SubTime import section links to `docs/POSITION-MAPPING.md`
+
+## Future Requirements
+
+None deferred.
+
+## Out of Scope
+
+| Feature | Reason |
+|---------|--------|
+| Formation change at half time | One-off (Fort Lee, 2026-10-04); handled by a hand-edited CSV plus match-page position edits — operator does not want the complexity |
+| "+N" marker for hidden card badges | Operator choice; the full breakdown stays on the Stats tab and Stats page |
+| Schema change | Not needed; Flyway V18 stays free |
+
+## Traceability
+
+| Requirement | Phase | Status |
+|-------------|-------|--------|
+| IMPT-19 | TBD | Pending |
+| IMPT-20 | TBD | Pending |
+| CARD-25 | TBD | Pending |
+| CARD-26 | TBD | Pending |
+| DOC-27 | TBD | Pending |
+| DOC-28 | TBD | Pending |
+
+**Coverage:**
+- v5.10 requirements: 6 total
+- Mapped to phases: 0
+- Unmapped: 6 ⚠️
+
+---
+*Requirements defined: 2026-10-14*
+*Last updated: 2026-10-14 after initial definition*

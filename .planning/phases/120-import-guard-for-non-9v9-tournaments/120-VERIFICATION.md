@@ -1,6 +1,6 @@
 ---
 phase: 120-import-guard-for-non-9v9-tournaments
-verified: 2026-10-15T13:36:16Z
+verified: 2026-10-15T13:45:52Z
 status: passed
 score: 10/10 must-haves verified
 covered_files:
@@ -11,16 +11,14 @@ covered_files:
   - .planning/phases/120-import-guard-for-non-9v9-tournaments/120-UAT.md
   - backend/src/main/java/com/futbold/csvimport/CsvImportService.java
   - backend/src/test/java/com/futbold/csvimport/CsvImportServiceTest.java
-covered_digest: "v3:sha256:909f3d0983faa3b343794ef7cd6f2a83cd429af728534313228b73a891538656"
+covered_digest: "v3:sha256:5b74ab81568bd53c58ddafffb84055d89ca974653bdcb5a6bc1f6d5d22bcec9e"
 behavior_unverified: 0
 overrides_applied: 0
 re_verification:
-  previous_status: human_needed
+  previous_status: passed
   previous_score: 10/10
-  reason: "Report went stale: review fix WR-01 (937bf6c3) and its Javadoc rewrap (aae46476) changed CsvImportService.java after the prior run"
-  gaps_closed:
-    - "Judgment-tier prohibition 3 (the check never infers, switches or stores a format): closed by 120-UAT.md test 1, passed 2026-10-15T13:32Z, after the WR-01 commits"
-    - "Judgment-tier prohibition 4 (no 11v11 guard, NULL test, new IT or check over the check): closed by 120-UAT.md test 2, passed 2026-10-15T13:32Z"
+  reason: "Report went stale: 5babd1c0 reflowed the reject9v9ColumnsInA7v7Tournament Javadoc in CsvImportService.java (comment-only) after the c52001bf run"
+  gaps_closed: []
   gaps_remaining: []
   regressions: []
 ---
@@ -28,9 +26,9 @@ re_verification:
 # Phase 120: Import Guard for Non-9v9 Tournaments Verification Report
 
 **Phase Goal:** A manager can no longer silently store a 9v9 SubTime export's roles under a 7v7 tournament. The import is refused loudly before anything is written, and a genuine 7v7 import behaves exactly as it does today.
-**Verified:** 2026-10-15T13:36:16Z (HEAD `472d6694`)
+**Verified:** 2026-10-15T13:45:52Z (HEAD `5babd1c0`; truths below last fully re-checked at `472d6694`)
 **Status:** passed
-**Re-verification:** Yes. The prior report (human_needed, 10/10) went stale because the WR-01 review fix changed `CsvImportService.java` afterwards. Every truth was re-checked against the current code, and the behavioral red-checks were re-run on the post-fix code.
+**Re-verification:** Yes, twice. **Latest (2026-10-15T13:45:52Z):** the `c52001bf` report went stale only because `5babd1c0` ("style(120): reflow guard Javadoc to the file's width") changed `CsvImportService.java`. `git diff c52001bf HEAD -- backend frontend` lists that one file, 6 lines out and 6 in, all inside the Javadoc of `reject9v9ColumnsInA7v7Tournament` (L294-301). `git diff -w --word-diff` shows only the leading `*` of each comment line moving: no code token changed and the line count is the same, so every L-number cited below still holds. `cd backend && mvn -B test` on `5babd1c0`: 201 run, 0 failures, 0 errors, 0 skipped, BUILD SUCCESS (CsvImportServiceTest 62/62, PositionLabelTranslatorTest 73/73, CsvParserTest 26/26). The ITs were not re-run, because a comment change cannot affect them. All truths and dispositions carry forward unchanged. **Previous (`c52001bf`):** The prior report (human_needed, 10/10) went stale because the WR-01 review fix changed `CsvImportService.java` afterwards. Every truth was re-checked against the current code, and the behavioral red-checks were re-run on the post-fix code.
 
 ## What changed since the prior run
 
@@ -119,7 +117,7 @@ There are no orphaned requirements. REQUIREMENTS.md maps only IMPT-19 and IMPT-2
 |------|------|---------|----------|--------|
 | CsvImportService.java and Test (lines added since `c25fc080`) | n/a | TBD/FIXME/XXX/TODO/HACK/PLACEHOLDER | none | No debt markers |
 | CsvImportService.java | 281 | WR-01 also changed Phase 117's `rejectColumnsOfTheOtherFormation` to `!= 0` | ℹ️ Info | A negative foreign-column cell in a 9v9 import is now refused instead of stored. 120-REVIEW-FIX.md flagged this for human confirmation. It matches the translator's skip rule and does not touch the real 7v7 path, which has no LF/RF columns. No test was added, per reviewer and calibration. Not a goal concern. |
-| CsvImportService.java | 297 | The Javadoc line is 119 characters after a commit titled "rewrap to the file's width" | ℹ️ Info | Cosmetic. The rewrap moved the overflow onto the next line instead of fixing it. The file has other lines over 110 characters (L56, L91, L237), so it enforces no hard limit. This is a cheap prose fix, exempt under calibration rule 2. |
+| CsvImportService.java | 297 | ~~The Javadoc line was 119 characters~~ | ✓ Resolved | Fixed in `5babd1c0`. The guard's Javadoc lines (L292-302) are now 84-105 characters. The change is comment-only. |
 | CsvImportService.java | 300-302 | "The translator's 7v7 LF/RF cells ... no confirm input can reach them" | ℹ️ Info | Now accurate. With `!= 0` matching the translator's `== 0` skip, any non-zero LF/RF under effective size 7 is refused first. |
 | (review) | n/a | IN-01 (attach-mode wording) and IN-02 (confirm-level NULL coverage) | ℹ️ Info | Deferred in 120-REVIEW-DISPOSITION.md with reasons (D-120-06, D-120-04). Neither affects the goal. |
 
@@ -138,5 +136,5 @@ There are no gaps and no regressions. The WR-01 fix changed the guard's predicat
 
 ---
 
-_Verified: 2026-10-15T13:36:16Z_
+_Verified: 2026-10-15T13:45:52Z (re-verified after the comment-only `5babd1c0`; prior full run 2026-10-15T13:36:16Z)_
 _Verifier: Claude (gsd-verifier)_

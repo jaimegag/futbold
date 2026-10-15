@@ -58,7 +58,7 @@ _All phases 1–119 (v0.1–v5.9) are complete and archived — per-milestone de
 **Active milestone: v5.10 Import Guard, Card Badges & Position Map** (Phases 120–122). No schema
 change is planned, so Flyway **V18** stays the next free migration (v5.9 took V16 and V17).
 
-- [ ] **Phase 120: Import Guard for Non-9v9 Tournaments** - A 9v9 SubTime export confirmed into a 7v7 or 11v11 tournament is refused with a 400 before any write, naming the tournament's format, while a real 7v7 export still imports as before
+- [ ] **Phase 120: Import Guard for Non-9v9 Tournaments** - A 9v9 SubTime export confirmed into a 7v7 tournament is refused with a 400 before any write, naming the tournament's format, while a real 7v7 export still imports as before
 - [ ] **Phase 121: Trading Card Badge Cap** - The trading card shows at most 6 position badges (most minutes, GK→ST pitch order, no "+N"), so the badge row stays on one line and the card's bottom labels never shift
 - [ ] **Phase 122: Position Mapping Doc** - A position-mapping doc under docs/ gives one SubTime-label-to-stored-position table per format and formation, checked against the translator, and the README links to it
 
@@ -229,7 +229,7 @@ Milestone audit (passed, 9/9 requirements): `.planning/milestones/v5.0-MILESTONE
 
 ### Phase 120: Import Guard for Non-9v9 Tournaments
 
-**Goal**: A manager can no longer silently store a 9v9 SubTime export's roles under a 7v7 or 11v11
+**Goal**: A manager can no longer silently store a 9v9 SubTime export's roles under a 7v7
 tournament. The import is refused loudly before anything is written, and a genuine 7v7 import behaves
 exactly as it does today.
 
@@ -241,8 +241,8 @@ exactly as it does today.
   1. Confirming an import into a 7v7 tournament with a CSV that carries a 9v9 signature returns a 400
      whose message names the tournament's format (7v7) and tells the manager to pick a 9v9
      tournament. The reference case is the 2026-10-10 Princeton 1-3-2-3 export (columns
-     GK,LB,CB,RB,LM,RM,LF,CF,RF, nine starters). The same holds for an 11v11 tournament, with the
-     message naming 11v11.
+     GK,LB,CB,RB,LM,RM,LF,CF,RF, nine starters). 11v11 tournaments are not guarded (D-120-03: no
+     11v11 export exists to choose a safe signature against).
   2. The refusal happens before any write, in create and attach mode alike: no match, stat,
      position-minute or event row is created or changed, so the manager can pick the right
      tournament and confirm again with nothing to clean up.
@@ -253,10 +253,10 @@ exactly as it does today.
 
 **Plans**: TBD
 
-_Open decision for `/gsd-discuss-phase 120`: which signature to use. The source todo suggests
-non-zero minutes in both the CB and CF columns, or nine starters; the choice must come from checking
-what a real 7v7 export carries first. Sized per CLAUDE.md calibration: one backend check beside the
-existing formation-signature check plus its unit test, no frontend change, no schema change._
+_Signature decided in `/gsd-discuss-phase 120` (120-CONTEXT.md D-120-01): non-zero minutes in the LF
+or RF column, which both 9v9 formations carry and no real 7v7 or 5v5 export does. Sized per CLAUDE.md
+calibration: one backend check beside the existing formation-signature check plus its unit test, no
+frontend change, no schema change._
 
 ### Phase 121: Trading Card Badge Cap
 

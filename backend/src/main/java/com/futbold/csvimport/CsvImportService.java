@@ -264,8 +264,9 @@ public class CsvImportService {
      * the other formation's SubTime export has, so a forgotten Formation picker cannot store a whole
      * match under the wrong roles. Runs before confirm's first write, on the resolved formation (the
      * request's, else the stored one, else the default; D-117-13). It only refuses: the formation is
-     * never inferred or switched from the CSV (D-117-01). Zero-minute entries are skipped, as
-     * translatePositionMinutes skips them. 9v9 only; 7v7 has its own check,
+     * never inferred or switched from the CSV (D-117-01). Exactly the zero-minute entries are skipped
+     * (a negative cell is not), the same predicate translatePositionMinutes skips on (review WR-01,
+     * D-120). 9v9 only; 7v7 has its own check,
      * reject9v9ColumnsInA7v7Tournament (D-120-03), and 11v11 imports are untouched.
      */
     private void rejectColumnsOfTheOtherFormation(
@@ -277,7 +278,7 @@ public class CsvImportService {
             : PositionLabelTranslator.FORMATION_1_2_1_2_2_1;
         for (CsvImportDto.MappedPlayerDto p : players) {
             for (CsvImportDto.PositionMinute pm : p.positionMinutes()) {
-                if (pm.minutes() > 0 && foreign.contains(pm.position())) {
+                if (pm.minutes() != 0 && foreign.contains(pm.position())) {
                     throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
                         "This CSV has minutes in its " + pm.position() + " column, which only a " + other
                             + " SubTime export has, but the formation is " + formation
@@ -290,20 +291,21 @@ public class CsvImportService {
     /**
      * D-120-01: refuses a 7v7 confirm whose players carry non-zero minutes in the LF or RF column, which
      * only a 9v9 SubTime export has, so a 9v9 CSV picked into a 7v7 tournament cannot be silently stored
-     * under the 7v7 roles (the 2026-10-10 Princeton incident). Zero-minute entries are skipped, as
-     * translatePositionMinutes skips them. 7v7 only (D-120-03): 9v9 belongs to
+     * under the 7v7 roles (the 2026-10-10 Princeton incident). Exactly the zero-minute entries are
+     * skipped (a negative cell is not), the same predicate translatePositionMinutes skips on (review
+     * WR-01, D-120), so no LF/RF entry the translator would store gets past it. 7v7 only (D-120-03): 9v9 belongs to
      * rejectColumnsOfTheOtherFormation and 11v11 is deliberately unguarded. The size is the one confirm
      * already computed through PositionLabelTranslator.effectiveSquadSize, so a NULL squad size counts
      * as 7 (D-120-04). Runs before confirm's first write, so create and attach mode alike leave nothing
      * written (D-120-05); the message is D-120-06's. It only refuses: the format is never inferred or
-     * switched from the CSV. The translator's 7v7 LF/RF cells (D-96-04) are now reached only by
-     * PositionLabelTranslatorTest.
+     * switched from the CSV. The translator's 7v7 LF/RF cells (D-96-04) are therefore reached only by
+     * PositionLabelTranslatorTest; no confirm input can reach them.
      */
     private void reject9v9ColumnsInA7v7Tournament(List<CsvImportDto.MappedPlayerDto> players, int squadSize) {
         if (squadSize != 7) return;
         for (CsvImportDto.MappedPlayerDto p : players) {
             for (CsvImportDto.PositionMinute pm : p.positionMinutes()) {
-                if (pm.minutes() > 0 && COLUMNS_ONLY_A_9V9_EXPORT_HAS.contains(pm.position())) {
+                if (pm.minutes() != 0 && COLUMNS_ONLY_A_9V9_EXPORT_HAS.contains(pm.position())) {
                     throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
                         "This CSV has minutes in its " + pm.position()
                             + " column, which only a 9v9 SubTime export has, but the tournament is "

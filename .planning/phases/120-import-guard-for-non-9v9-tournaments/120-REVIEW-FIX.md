@@ -24,7 +24,7 @@ IN-01 and IN-02 are Info findings and out of scope for `critical_warning`.
 
 ## Fixed Issues
 
-### WR-01: Guard skips `minutes <= 0`, but translation only skips `== 0`
+### WR-01: Guard skips `minutes <= 0`, but translation only skips `== 0`, so a negative LF/RF cell gets past the guard and is stored as LCM/RCM
 
 **Files modified:** `backend/src/main/java/com/futbold/csvimport/CsvImportService.java`
 **Commit:** 937bf6c3

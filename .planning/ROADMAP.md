@@ -1,6 +1,6 @@
 # Roadmap: Futbold
 
-**Updated:** 2026-10-09
+**Updated:** 2026-10-14
 
 ---
 
@@ -46,6 +46,7 @@
 - ✅ **v5.7 Roster Photo Link & Docs Refresh** — Phases 112–113 (shipped 2026-10-02)
 - ✅ **v5.8 Backups & Test Types** — Phases 114–115 (shipped 2026-10-04)
 - ✅ **v5.9 Position Roles, Formation Import & gsd-core 1.16** — Phases 116–119 (shipped 2026-10-09)
+- 🚧 **v5.10 Import Guard, Card Badges & Position Map** — Phases 120–122 (in progress)
 
 ---
 
@@ -54,8 +55,12 @@
 _All phases 1–119 (v0.1–v5.9) are complete and archived — per-milestone detail lives in
 `.planning/milestones/`, e.g. `v5.9-ROADMAP.md` for the phases 116–119 breakdown._
 
-**No active milestone.** The next one starts at **Phase 120**; the next Flyway migration is
-**V18** (v5.9 took V16 and V17). Start with `/gsd-new-milestone`.
+**Active milestone: v5.10 Import Guard, Card Badges & Position Map** (Phases 120–122). No schema
+change is planned, so Flyway **V18** stays the next free migration (v5.9 took V16 and V17).
+
+- [ ] **Phase 120: Import Guard for Non-9v9 Tournaments** - A 9v9 SubTime export confirmed into a 7v7 or 11v11 tournament is refused with a 400 before any write, naming the tournament's format, while a real 7v7 export still imports as before
+- [ ] **Phase 121: Trading Card Badge Cap** - The trading card shows at most 6 position badges (most minutes, GK→ST pitch order, no "+N"), so the badge row stays on one line and the card's bottom labels never shift
+- [ ] **Phase 122: Position Mapping Doc** - A position-mapping doc under docs/ gives one SubTime-label-to-stored-position table per format and formation, checked against the translator, and the README links to it
 
 <details>
 <summary>✅ v5.9 Position Roles, Formation Import & gsd-core 1.16 (Phases 116–119) — SHIPPED 2026-10-09</summary>
@@ -220,6 +225,106 @@ Milestone audit (passed, 9/9 requirements): `.planning/milestones/v5.0-MILESTONE
 
 ---
 
+## Phase Details
+
+### Phase 120: Import Guard for Non-9v9 Tournaments
+
+**Goal**: A manager can no longer silently store a 9v9 SubTime export's roles under a 7v7 or 11v11
+tournament. The import is refused loudly before anything is written, and a genuine 7v7 import behaves
+exactly as it does today.
+
+**Depends on**: Nothing (first phase of v5.10)
+
+**Requirements**: IMPT-19, IMPT-20
+
+**Success Criteria** (what must be TRUE):
+  1. Confirming an import into a 7v7 tournament with a CSV that carries a 9v9 signature returns a 400
+     whose message names the tournament's format (7v7) and tells the manager to pick a 9v9
+     tournament. The reference case is the 2026-10-10 Princeton 1-3-2-3 export (columns
+     GK,LB,CB,RB,LM,RM,LF,CF,RF, nine starters). The same holds for an 11v11 tournament, with the
+     message naming 11v11.
+  2. The refusal happens before any write, in create and attach mode alike: no match, stat,
+     position-minute or event row is created or changed, so the manager can pick the right
+     tournament and confirm again with nothing to clean up.
+  3. A real 7v7 SubTime export still imports into a 7v7 tournament exactly as before. The 9v9
+     signature was chosen against the columns a real 7v7 export carries, not guessed, and a unit
+     test using those columns pins it so a genuine 7v7 game is never refused.
+  4. `cd backend && mvn -B verify` passes (CLAUDE.md test gate).
+
+**Plans**: TBD
+
+_Open decision for `/gsd-discuss-phase 120`: which signature to use. The source todo suggests
+non-zero minutes in both the CB and CF columns, or nine starters; the choice must come from checking
+what a real 7v7 export carries first. Sized per CLAUDE.md calibration: one backend check beside the
+existing formation-signature check plus its unit test, no frontend change, no schema change._
+
+### Phase 121: Trading Card Badge Cap
+
+**Goal**: A player's trading card keeps its position badges on a single row however many positions
+the player has played, so the card's bottom labels sit in the same place on every card.
+
+**Depends on**: Nothing (independent of Phase 120)
+
+**Requirements**: CARD-25, CARD-26
+
+**Success Criteria** (what must be TRUE):
+  1. A player with more than 6 positions sees exactly 6 badges on their card: the 6 with the most
+     minutes, shown in GK→ST pitch order (not minutes order), with no "+N" marker.
+  2. When two positions tie for 6th place on minutes, the one earlier in pitch order is the one
+     shown.
+  3. The badges stay on one row and the card's bottom labels sit in the same place as on a card with
+     few positions. Confirmed in a real browser at the card's fixed size, since jsdom cannot observe
+     layout.
+  4. Top-4 tier colouring by share of minutes is unchanged, and a player with 6 or fewer positions
+     sees exactly the same badges as today.
+  5. `cd frontend && npm run lint && npm run test && npm run build` passes (CLAUDE.md test gate).
+
+**Plans**: TBD
+**UI hint**: yes
+
+### Phase 122: Position Mapping Doc
+
+**Goal**: A reader can look up what any SubTime position label becomes in the app, for every format
+and 9v9 formation, and can reach that answer from the README. Runs last so it documents the final
+behaviour, including the refusal Phase 120 adds.
+
+**Depends on**: Phase 120
+
+**Requirements**: DOC-27, DOC-28
+
+**Success Criteria** (what must be TRUE):
+  1. docs/POSITION-MAPPING.md exists with one table per scenario (7v7, 9v9 1-2-1-2-2-1, 9v9 1-3-2-3
+     and 11v11), each mapping every SubTime label to the position the app stores.
+  2. The doc explains the 1-3-2-3 LM+RM to CM merge, that labels outside the mapping pass through
+     verbatim, and the refusals that stop a CSV landing under the wrong format: the
+     formation-signature refusal and the non-9v9 refusal from Phase 120.
+  3. Every table row has been checked against `PositionLabelTranslator`, so no row states a mapping
+     the code does not make.
+  4. The README's SubTime CSV import entry links to docs/POSITION-MAPPING.md, and the link resolves
+     in a clean checkout (`bash scripts/__tests__/doc-links.test.sh`, per CLAUDE.md).
+
+**Plans**: TBD
+
+_Scope note: the README has no dedicated SubTime import section today, only the "SubTime CSV import"
+bullet under Features, so DOC-28's link lands there unless discuss-phase wants a short section.
+ROADMAP.md and STATE.md are scanned by the doc-links gate, so this file keeps the doc's path
+un-backticked until Phase 122 creates it._
+
+## Progress
+
+| Phase | Plans Complete | Status | Completed |
+|-------|----------------|--------|-----------|
+| 120 — Import Guard for Non-9v9 Tournaments | 0/TBD | Not started | - |
+| 121 — Trading Card Badge Cap | 0/TBD | Not started | - |
+| 122 — Position Mapping Doc | 0/TBD | Not started | - |
+
+Phases 1–119 (v0.1–v5.9): all complete — see `.planning/milestones/` for per-milestone detail.
+
+**Active milestone: v5.10** (started 2026-10-14). No schema change planned; the next free
+migration stays **V18**.
+
+---
+
 ## Backlog
 
 _(empty)_
@@ -286,3 +391,4 @@ _(empty)_
 - v5.8 archived: 2026-10-04
 - v5.9 started: 2026-10-05
 - v5.9 archived: 2026-10-09
+- v5.10 started: 2026-10-14

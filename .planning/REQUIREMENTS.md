@@ -38,18 +38,18 @@ None deferred.
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| IMPT-19 | TBD | Pending |
-| IMPT-20 | TBD | Pending |
-| CARD-25 | TBD | Pending |
-| CARD-26 | TBD | Pending |
-| DOC-27 | TBD | Pending |
-| DOC-28 | TBD | Pending |
+| IMPT-19 | Phase 120 | Pending |
+| IMPT-20 | Phase 120 | Pending |
+| CARD-25 | Phase 121 | Pending |
+| CARD-26 | Phase 121 | Pending |
+| DOC-27 | Phase 122 | Pending |
+| DOC-28 | Phase 122 | Pending |
 
 **Coverage:**
 - v5.10 requirements: 6 total
-- Mapped to phases: 0
-- Unmapped: 6 ⚠️
+- Mapped to phases: 6
+- Unmapped: 0
 
 ---
 *Requirements defined: 2026-10-14*
-*Last updated: 2026-10-14 after initial definition*
+*Last updated: 2026-10-14 after roadmap creation (Phases 120–122)*

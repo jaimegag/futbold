@@ -6,7 +6,7 @@ status: planning
 last_updated: "2026-10-15T02:13:49.279Z"
 last_activity: 2026-10-14
 progress:
-  total_phases: 0
+  total_phases: 3
   completed_phases: 0
   total_plans: 0
   completed_plans: 0
@@ -17,19 +17,19 @@ progress:
 
 ## Project Reference
 
-See: .planning/PROJECT.md (updated 2026-10-09 at the v5.9 close)
+See: .planning/PROJECT.md (updated 2026-10-14 at the v5.10 milestone start)
 
 **Core value:** A manager can run their entire team — roster to results — in one place, with stats flowing in automatically from SubTime CSV exports and available to players without extra work.
-**Current focus:** Planning next milestone — v5.9 shipped 2026-10-09; next phase is 120, next Flyway migration V18
+**Current focus:** Milestone v5.10 Import Guard, Card Badges & Position Map — roadmap created (Phases 120–122); next is discussing Phase 120. No schema change planned, so Flyway V18 stays the next free migration
 
 ---
 
 ## Current Position
 
-Phase: Not started (defining requirements)
+Phase: 120 of 120–122 — Import Guard for Non-9v9 Tournaments (not started; not yet discussed)
 Plan: —
-Status: Defining requirements
-Last activity: 2026-10-14 — Milestone v5.10 started
+Status: Roadmap created, ready to discuss Phase 120
+Last activity: 2026-10-14 — v5.10 roadmap created (3 phases, 6/6 requirements mapped)
 
 ## Milestone History — v5.1 (closed 2026-09-19)
 
@@ -295,12 +295,12 @@ promoted from PROJECT.md, and one Phase 80 residual. Same posture as v4.1 and v4
 ## Session Continuity
 
 Last session: 2026-10-09T14:20:35.712Z
-Stopped at: Milestone v5.9 shipped 2026-10-09 (tag v5.9); no active milestone — next is /gsd-new-milestone, starting at Phase 120
+Stopped at: v5.10 roadmap created 2026-10-14 (Phases 120–122); Phase 120 not yet discussed (no 120-CONTEXT.md, no 120-UI-SPEC.md)
 Resume file: None
 
 ## Operator Next Steps
 
-- Start the next milestone with /gsd-new-milestone
+- Discuss Phase 120 with /gsd-discuss-phase 120 (no 120-CONTEXT.md yet; Phase 120 has no UI hint)
 
 ### Quick Tasks Completed
 

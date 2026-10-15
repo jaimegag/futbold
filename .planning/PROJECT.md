@@ -839,6 +839,7 @@ integration seams, 4/4 E2E flows, 0 blockers.
 - ✓ A fresh `bootstrap-gcp.sh` run on a throwaway GCP project brought Cloud SQL up with automated backups enabled (after a bounded WIF-permission wait was added), and the project was deleted — v5.9 (OPS-20)
 - ✓ README's frontend verification paragraph says what CI's `test-frontend` runs and where the Vite bundle is built — v5.9 (DOC-26)
 - ✓ The roster avatar link has a 44×44px tap target at phone width with no layout change, and a Get Link dialog closed and reopened mid-request cannot fire a second token POST (create or Regenerate) — v5.9 (ROST-17, ROST-18)
+- ✓ A 9v9 SubTime CSV (non-zero LF/RF minutes) confirmed into a 7v7 tournament is refused with a 400 before any write, naming the tournament's format; a real 7v7 export imports exactly as before; 11v11 deliberately unguarded (D-120-03) — v5.10 Phase 120 (IMPT-19, IMPT-20)
 
 ### Active
 
@@ -846,7 +847,6 @@ integration seams, 4/4 E2E flows, 0 blockers.
 next Flyway migration stays **V18** (no schema change planned). Requirements in
 `.planning/REQUIREMENTS.md`.
 
-- [ ] A 9v9 CSV imported into a non-9v9 tournament is refused before any write
 - [ ] The trading card shows at most 6 position badges (top 6 by minutes, pitch order)
 - [ ] `docs/POSITION-MAPPING.md` documents SubTime → app positions for every format and formation
 
@@ -1516,3 +1516,4 @@ This document evolves at phase transitions and milestone boundaries.
 *2026-10-05: started milestone v5.9 Position Roles, Formation Import & gsd-core 1.16. Operator asks: LW/RW to the fwd group; LB/RB→LCB/RCB in match history and on 7v7/9v9 import; CM→CDM for 9v9 only; an assess-then-build formation-aware 9v9 import; the gsd-core 1.16.0 upgrade as one phase with a defect-2 re-probe; and four named residuals (GCP live rebuild, README vite build, 36px avatar hit area, IN-07). Match history only, Preferred Positions untouched. SEED-001 stays dormant. No research pass. Phase numbering continues from 115; V16 taken by the backfill.*
 *2026-10-09 after v5.9 milestone. Shipped and archived v5.9 Position Roles, Formation Import & gsd-core 1.16 (Phases 116–119, 19 plans, 14/14 requirements; milestone audit first **tech_debt**, then **passed** after a same-day cleanup that fixed 116 WR-01/IN-01..03 and re-verified 116–118). Closeout was verified_closeout; 2 earlier acknowledgements carry forward. Next phase 120; next migration V18.*
 *2026-10-14: started milestone v5.10 Import Guard, Card Badges & Position Map. Operator asks: the 9v9-into-non-9v9 import guard todo; cap trading-card position badges at the top 6 by minutes (pitch order, no marker) so they stay on one row now that 1-3-2-3 adds roles; a position-mapping doc covering 7v7, both 9v9 formations and 11v11, linked from README. SEED-001 stays dormant. No research pass. Phase numbering continues from 119.*
+*2026-10-15 after Phase 120 (Import Guard for Non-9v9 Tournaments): IMPT-19/IMPT-20 moved Active → Validated. UAT 2/2, verification passed after the WR-01 re-verify, VALIDATION nyquist_compliant, SECURITY threats_open 0.*

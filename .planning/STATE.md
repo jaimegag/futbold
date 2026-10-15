@@ -2,20 +2,20 @@
 gsd_state_version: "1.0"
 milestone: v5.10
 milestone_name: Import Guard, Card Badges & Position Map
-current_phase: 120
-current_phase_name: Import Guard for Non-9v9 Tournaments
-status: verifying
-stopped_at: Phase 120 executed and verified (human_needed, 2 UAT items); awaiting /gsd-verify-work 120
-last_updated: "2026-10-15T12:47:28.144Z"
+current_phase: 121
+current_phase_name: Trading Card Badge Cap
+status: planning
+stopped_at: Phase 120 complete; Phase 121 not yet discussed (no 121-CONTEXT.md, no 121-UI-SPEC.md; UI hint yes)
+last_updated: "2026-10-15T13:37:46.208Z"
 last_activity: 2026-10-15
-last_activity_desc: Phase 120 execution started
-state_head: ee79cada4dd29d47b91f5516bc689c5707ae34ff
+last_activity_desc: Phase 120 complete, transitioned to Phase 121
+state_head: c52001bfa5dad9f775b998804e12b81b071f51d0
 progress:
   total_phases: 3
-  completed_phases: 0
+  completed_phases: 1
   total_plans: 1
   completed_plans: 1
-  percent: 0
+  percent: 33
 ---
 
 # Project State: Futbold
@@ -25,16 +25,16 @@ progress:
 See: .planning/PROJECT.md (updated 2026-10-14 at the v5.10 milestone start)
 
 **Core value:** A manager can run their entire team — roster to results — in one place, with stats flowing in automatically from SubTime CSV exports and available to players without extra work.
-**Current focus:** Phase 120 — Import Guard for Non-9v9 Tournaments
+**Current focus:** Phase 121 — Trading Card Badge Cap
 
 ---
 
 ## Current Position
 
-Phase: 120 (Import Guard for Non-9v9 Tournaments) — EXECUTING
-Plan: 1 of 1
-Status: Phase complete — ready for verification
-Last activity: 2026-10-15 — Phase 120 execution started
+Phase: 121 — Trading Card Badge Cap
+Plan: Not started
+Status: Ready to plan
+Last activity: 2026-10-15 — Phase 120 complete, transitioned to Phase 121
 
 ## Milestone History — v5.1 (closed 2026-09-19)
 
@@ -300,7 +300,7 @@ promoted from PROJECT.md, and one Phase 80 residual. Same posture as v4.1 and v4
 ## Session Continuity
 
 Last session: 2026-10-15T12:47:28.116Z
-Stopped at: Phase 120 executed and verified (human_needed, 2 UAT items); awaiting /gsd-verify-work 120
+Stopped at: Phase 120 complete; Phase 121 not yet discussed (no 121-CONTEXT.md, no 121-UI-SPEC.md; UI hint yes)
 Resume file: None
 
 ## Operator Next Steps

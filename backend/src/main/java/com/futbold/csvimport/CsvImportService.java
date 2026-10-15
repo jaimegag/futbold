@@ -293,8 +293,8 @@ public class CsvImportService {
      * only a 9v9 SubTime export has, so a 9v9 CSV picked into a 7v7 tournament cannot be silently stored
      * under the 7v7 roles (the 2026-10-10 Princeton incident). Exactly the zero-minute entries are
      * skipped (a negative cell is not), the same predicate translatePositionMinutes skips on (review
-     * WR-01, D-120), so no LF/RF entry the translator would store gets past it. 7v7 only (D-120-03): 9v9 belongs to
-     * rejectColumnsOfTheOtherFormation and 11v11 is deliberately unguarded. The size is the one confirm
+     * WR-01, D-120), so no LF/RF entry the translator would store gets past it. 7v7 only (D-120-03):
+     * 9v9 belongs to rejectColumnsOfTheOtherFormation and 11v11 is deliberately unguarded. The size is the one confirm
      * already computed through PositionLabelTranslator.effectiveSquadSize, so a NULL squad size counts
      * as 7 (D-120-04). Runs before confirm's first write, so create and attach mode alike leave nothing
      * written (D-120-05); the message is D-120-06's. It only refuses: the format is never inferred or

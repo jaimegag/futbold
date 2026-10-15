@@ -7,7 +7,7 @@ import { playerViewApi } from '@/api/playerView';
 import { statsApi } from '@/api/stats';
 import { queryKeys } from '@/lib/queryKeys';
 import { slugify } from '@/lib/slugify';
-import { POSITIONS } from '@/types/player';
+import { selectCardBadges } from './cardBadges';
 import { STATS_FILTER_OPTIONS, useStatsFilterDefaults, type StatsFilterTab } from '@/lib/statsFilterOptions';
 import { Button } from '@/components/ui/button';
 import {
@@ -226,18 +226,8 @@ export function PlayerTradingCard({
     cardStats.goals === 0 &&
     cardStats.assists === 0;
 
-  const positionBreakdown = cardStats?.positionBreakdown ?? [];
-  const totalMinutes = positionBreakdown.reduce((s, pm) => s + pm.minutes, 0);
-  const badges = positionBreakdown
-    .map(pm => ({
-      position: pm.position,
-      pct: totalMinutes > 0 ? Math.round((pm.minutes / totalMinutes) * 100) : 0,
-    }))
-    .sort((a, b) => {
-      const ai = POSITIONS.indexOf(a.position as typeof POSITIONS[number]);
-      const bi = POSITIONS.indexOf(b.position as typeof POSITIONS[number]);
-      return (ai === -1 ? 999 : ai) - (bi === -1 ? 999 : bi);
-    });
+  // CARD-25: at most CARD_BADGE_CAP (6) badges by minutes, pitch order; the tiers below rank this capped list (D-03)
+  const badges = selectCardBadges(cardStats?.positionBreakdown ?? []);
   // Tier assignment: sort by pct to rank top 4 positions for primary/secondary/tertiary tiers
   const byPct = [...badges].sort((a, b) => b.pct - a.pct).slice(0, 4);
   const primaryPos = byPct[0]?.position ?? null;
@@ -432,7 +422,7 @@ export function PlayerTradingCard({
               </div>
             )}
 
-            {/* Position badge row — all positions shown; top-4 by pct get primary/secondary tiers */}
+            {/* Position badge row — at most 6 badges by minutes, in pitch order (selectCardBadges); top-4 by pct get primary/secondary tiers; flex-wrap stays as a safety net (D-06) */}
             <div className="flex gap-1 justify-center flex-wrap">
               {badges.length > 0 ? badges.map(b => {
                 const isPrimary = b.position === primaryPos;

@@ -284,7 +284,12 @@ the player has played, so the card's bottom labels sit in the same place on ever
      sees exactly the same badges as today.
   5. `cd frontend && npm run lint && npm run test && npm run build` passes (CLAUDE.md test gate).
 
-**Plans**: TBD
+**Plans**: 1 plan
+
+Plans:
+**Wave 1**
+
+- [ ] 121-01-PLAN.md — Trading card badge cap (CARD-25, CARD-26). Tracer: an 8-position player shows exactly 6 badges, written test-first (`selectCardBadges`, `CARD_BADGE_CAP = 6` in `cardBadges.ts`; top 6 by raw minutes, pitch-order display and tie-break, no "+N", % stays share of all minutes, tiers unchanged — D-01..D-04). Then a real-browser proof at 357×476 that the worst case stays on one row with the stats panel at the 2-position card's y (D-09, D-06 spacing fallback only if it wraps), the local sketch-findings correction (D-08), helper and render tests with red-checks m1–m5, and the frontend gate
 **UI hint**: yes
 
 ### Phase 122: Position Mapping Doc

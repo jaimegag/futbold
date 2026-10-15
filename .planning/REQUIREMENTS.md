@@ -9,8 +9,8 @@ Requirements for milestone v5.10 Import Guard, Card Badges & Position Map. Each 
 
 ### Import
 
-- [ ] **IMPT-19**: When a manager confirms a SubTime import into a 7v7 tournament whose CSV carries a 9v9 signature, the import is refused with a 400 before any write, and the message names the tournament's format and tells the manager to pick a 9v9 tournament
-- [ ] **IMPT-20**: A real 7v7 SubTime export still imports into a 7v7 tournament exactly as before — the 9v9 signature is chosen against the columns a real 7v7 export carries, pinned by a unit test
+- [x] **IMPT-19**: When a manager confirms a SubTime import into a 7v7 tournament whose CSV carries a 9v9 signature, the import is refused with a 400 before any write, and the message names the tournament's format and tells the manager to pick a 9v9 tournament
+- [x] **IMPT-20**: A real 7v7 SubTime export still imports into a 7v7 tournament exactly as before — the 9v9 signature is chosen against the columns a real 7v7 export carries, pinned by a unit test
 
 ### Card
 
@@ -38,8 +38,8 @@ None deferred.
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| IMPT-19 | Phase 120 | Pending |
-| IMPT-20 | Phase 120 | Pending |
+| IMPT-19 | Phase 120 | Complete |
+| IMPT-20 | Phase 120 | Complete |
 | CARD-25 | Phase 121 | Pending |
 | CARD-26 | Phase 121 | Pending |
 | DOC-27 | Phase 122 | Pending |

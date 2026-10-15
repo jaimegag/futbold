@@ -4,12 +4,12 @@ milestone: v5.10
 milestone_name: Import Guard, Card Badges & Position Map
 current_phase: 120
 current_phase_name: Import Guard for Non-9v9 Tournaments
-status: executing
-stopped_at: Phase 120 planned (1 plan, verified); not yet executed
-last_updated: "2026-10-15T04:08:02.530Z"
-last_activity: 2026-10-14
-last_activity_desc: v5.10 roadmap created (3 phases, 6/6 requirements mapped)
-state_head: 4100d78427eaef51f0da6ba65f9f6a1a33c203ee
+status: verifying
+stopped_at: Completed 120-01-PLAN.md
+last_updated: "2026-10-15T12:47:28.144Z"
+last_activity: 2026-10-15
+last_activity_desc: Phase 120 execution started
+state_head: ee79cada4dd29d47b91f5516bc689c5707ae34ff
 progress:
   total_phases: 3
   completed_phases: 0
@@ -25,16 +25,16 @@ progress:
 See: .planning/PROJECT.md (updated 2026-10-14 at the v5.10 milestone start)
 
 **Core value:** A manager can run their entire team — roster to results — in one place, with stats flowing in automatically from SubTime CSV exports and available to players without extra work.
-**Current focus:** Milestone v5.10 Import Guard, Card Badges & Position Map — roadmap created (Phases 120–122); next is discussing Phase 120. No schema change planned, so Flyway V18 stays the next free migration
+**Current focus:** Phase 120 — Import Guard for Non-9v9 Tournaments
 
 ---
 
 ## Current Position
 
-Phase: 120 (Import Guard for Non-9v9 Tournaments) — READY TO EXECUTE
-Plan: 120-01 (1 plan, 1 wave) — not started
-Status: Ready to execute
-Last activity: 2026-10-15 — Phase 120 planned (1 plan, checker passed)
+Phase: 120 (Import Guard for Non-9v9 Tournaments) — EXECUTING
+Plan: 1 of 1
+Status: Phase complete — ready for verification
+Last activity: 2026-10-15 — Phase 120 execution started
 
 ## Milestone History — v5.1 (closed 2026-09-19)
 
@@ -299,9 +299,9 @@ promoted from PROJECT.md, and one Phase 80 residual. Same posture as v4.1 and v4
 
 ## Session Continuity
 
-Last session: 2026-10-15T03:41:48.325Z
-Stopped at: Phase 120 planned (1 plan, verified); not yet executed
-Resume file: .planning/phases/120-import-guard-for-non-9v9-tournaments/120-CONTEXT.md
+Last session: 2026-10-15T12:47:28.116Z
+Stopped at: Completed 120-01-PLAN.md
+Resume file: None
 
 ## Operator Next Steps
 
@@ -439,6 +439,7 @@ Resume file: .planning/phases/120-import-guard-for-non-9v9-tournaments/120-CONTE
 | Phase 119 P03 | 27min | 3 tasks | 0 files |
 | Phase 119 P04 | 6 min | 3 tasks | 4 files |
 | Phase 119 P05 | 10h19m wall (operator-gated) | 3 tasks | 2 files |
+| Phase 120 P01 | single session | 2 tasks | 2 files |
 
 ## Decisions
 
@@ -596,6 +597,7 @@ Resume file: .planning/phases/120-import-guard-for-non-9v9-tournaments/120-CONTE
 - [Phase 118]: 118-04: Route A block is the only place that acts on next-phase CONTEXT.md under interactive mode with confirm_transition false; verify-work's /gsd-plan-phase {next} list must be overridden by the discuss-first ls check
 - [Phase 119]: 119-04: confirm-step gate is per-player isRegenerating (regenerate rides in mutation variables), not isGenerating, so a first Generate's refetch window still shows its valid link
 - [Phase 119]: 119-05: bootstrap-gcp.sh waits for IAM readiness with a bounded read-only list probe (30 x 10s) before the WIF pool create; creates are never retried
+- [Phase 120]: D-120: 9v9 signature is non-zero LF/RF minutes; guard is 7v7 only (11v11 unguarded), read via effectiveSquadSize, runs before first write
 
 ## Deferred Items — Acknowledged at Milestone Close
 

@@ -3,6 +3,7 @@ created: 2026-10-12T19:24:39.118Z
 title: Refuse a 9v9 CSV imported into a non-9v9 tournament
 area: api
 severity: minor
+resolves_phase: 120
 files:
   - backend/src/main/java/com/futbold/csvimport/CsvImportService.java:262
   - backend/src/main/java/com/futbold/csvimport/PositionLabelTranslator.java

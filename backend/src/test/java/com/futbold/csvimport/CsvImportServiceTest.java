@@ -930,7 +930,8 @@ class CsvImportServiceTest {
         // (name, mode, payload, column)
         return Stream.of(
                 Arguments.of("Princeton 1-3-2-3 header, create", "create", ONE_ROW_OF_EVERY_1323_LABEL, "LF"),
-                Arguments.of("Princeton 1-3-2-3 header, attach", "attach", ONE_ROW_OF_EVERY_1323_LABEL, "LF"));
+                Arguments.of("Princeton 1-3-2-3 header, attach", "attach", ONE_ROW_OF_EVERY_1323_LABEL, "LF"),
+                Arguments.of("1-2-1-2-2-1 header, create", "create", ONE_ROW_OF_EVERY_LABEL, "LF"));
     }
 
     @ParameterizedTest(name = "{0}")
@@ -951,6 +952,57 @@ class CsvImportServiceTest {
         assertThatThrownBy(() -> newService().confirm(req, "test.csv"))
                 .satisfies(e -> assertExactBadRequest(e, reasonFor9v9ColumnIn7v7(column)));
         verifyNothingWritten();
+    }
+
+    @Test
+    void confirm_1323FixtureInto7v7_isRefusedOnItsFirstLfOrRfMinute() throws IOException {
+        // D-120-06: the anonymised copy of the 2026-10-10 incident file, parsed and confirmed unedited
+        // into a 7v7 tournament. Its first LF/RF minute in request order is Caspian's RF 15 (before
+        // Silas's LF 26), so the reason names RF: the first offending column is the one named.
+        CsvImportDto.ParseResponse parsed = parseFixture1323Csv();
+        Map<String, Long> idByCsvName = Map.of("Owen", 1L, "Theo", 2L, "Adrian", 3L, "Milo", 4L,
+                "Caspian", 5L, "Silas", 6L, "Rowan", 7L, "Jasper", 10L);
+        List<CsvImportDto.MappedPlayerDto> players = parsed.playerMappings().stream()
+                .map(m -> new CsvImportDto.MappedPlayerDto(
+                        idByCsvName.get(m.csvName()), m.minutesPlayed(), m.positionMinutes(), m.isStarter()))
+                .collect(Collectors.toList());
+        assertThat(players).hasSize(8);
+
+        when(tournamentRepository.findById(70L)).thenReturn(Optional.of(tournamentOfSize(70L, 7)));
+        CsvImportDto.ConfirmRequest req = new CsvImportDto.ConfirmRequest(
+                "create", null, 70L, parsed.csvMatchDate(), "Harbourside FC", false,
+                parsed.csvGoalsFor(), parsed.csvGoalsAgainst(), false, players, List.of(), List.of(),
+                "test-game-9v9-1323.csv", null);
+
+        assertThatThrownBy(() -> newService().confirm(req, "test-game-9v9-1323.csv"))
+                .satisfies(e -> assertExactBadRequest(e, reasonFor9v9ColumnIn7v7("RF")));
+        verifyNothingWritten();
+    }
+
+    @Test
+    void confirm_real7v7ExportColumns_importsWithThe7v7Translation() {
+        // IMPT-20 pin (D-120-01): the real 7v7 SubTime header (GreenAsphalt, 2026-06-13; tracked as
+        // test-game.csv), the evidence the signature was chosen against, with minutes in every
+        // column. It must import with the existing 7v7 translation, not be refused.
+        stubCreateMode(70L, 7);
+        stubPlayer(PLAYER_ID, "Test Player");
+
+        newService().confirm(createRequest(70L,
+                player(minutes("GK", 1, "LB", 2, "RB", 3, "LM", 4, "CM", 5, "RM", 6, "ST", 7))), "test.csv");
+
+        assertThat(savedPositionMinutesByPlayerId().get(PLAYER_ID)).isEqualTo(
+                Map.of("GK", 1, "LCB", 2, "RCB", 3, "LM", 4, "CM", 5, "RM", 6, "ST", 7));
+    }
+
+    @Test
+    void confirm_7v7_zeroMinuteLfAndRf_isNotRefused() {
+        // D-120-01: zero-minute LF/RF entries are skipped, as translatePositionMinutes skips them.
+        stubCreateMode(70L, 7);
+        stubPlayer(PLAYER_ID, "Test Player");
+
+        newService().confirm(createRequest(70L, player(minutes("GK", 60, "LF", 0, "RF", 0))), "test.csv");
+
+        assertThat(savedPositionMinutesByPlayerId().get(PLAYER_ID)).isEqualTo(Map.of("GK", 60));
     }
 
     @Test

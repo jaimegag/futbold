@@ -5,7 +5,7 @@ milestone_name: Import Guard, Card Badges & Position Map
 current_phase: 120
 current_phase_name: Import Guard for Non-9v9 Tournaments
 status: verifying
-stopped_at: Completed 120-01-PLAN.md
+stopped_at: Phase 120 executed and verified (human_needed, 2 UAT items); awaiting /gsd-verify-work 120
 last_updated: "2026-10-15T12:47:28.144Z"
 last_activity: 2026-10-15
 last_activity_desc: Phase 120 execution started
@@ -14,7 +14,7 @@ progress:
   total_phases: 3
   completed_phases: 0
   total_plans: 1
-  completed_plans: 0
+  completed_plans: 1
   percent: 0
 ---
 
@@ -300,7 +300,7 @@ promoted from PROJECT.md, and one Phase 80 residual. Same posture as v4.1 and v4
 ## Session Continuity
 
 Last session: 2026-10-15T12:47:28.116Z
-Stopped at: Completed 120-01-PLAN.md
+Stopped at: Phase 120 executed and verified (human_needed, 2 UAT items); awaiting /gsd-verify-work 120
 Resume file: None
 
 ## Operator Next Steps

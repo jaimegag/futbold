@@ -5,7 +5,7 @@ titles: json
 findings:
   - id: WR-01
     severity: warning
-    disposition: open
+    disposition: fixed
     title: "Guard skips `minutes <= 0`, but translation only skips `== 0`, so a negative LF/RF cell gets past the guard and is stored as LCM/RCM"
   - id: IN-01
     severity: info
@@ -15,16 +15,16 @@ findings:
     severity: info
     disposition: open
     title: "Confirm-level coverage that a NULL squad size translates as 7 was removed rather than kept with a payload that has no LF/RF"
-open: 3
+open: 2
 total: 3
-recorded: 2026-10-15T12:53:11.255Z
+recorded: 2026-10-15T13:16:55.504Z
 ---
 
 # Phase 120: Code Review Disposition
 
 | Finding | Severity | Disposition | Source |
 |---------|----------|-------------|--------|
-| WR-01 | warning | open | - |
+| WR-01 | warning | fixed | 120-REVIEW-FIX.md |
 | IN-01 | info | open | - |
 | IN-02 | info | open | - |
 

@@ -58,7 +58,7 @@ _All phases 1–119 (v0.1–v5.9) are complete and archived — per-milestone de
 **Active milestone: v5.10 Import Guard, Card Badges & Position Map** (Phases 120–122). No schema
 change is planned, so Flyway **V18** stays the next free migration (v5.9 took V16 and V17).
 
-- [ ] **Phase 120: Import Guard for Non-9v9 Tournaments** - A 9v9 SubTime export confirmed into a 7v7 tournament is refused with a 400 before any write, naming the tournament's format, while a real 7v7 export still imports as before
+- [x] **Phase 120: Import Guard for Non-9v9 Tournaments** - A 9v9 SubTime export confirmed into a 7v7 tournament is refused with a 400 before any write, naming the tournament's format, while a real 7v7 export still imports as before (completed 2026-10-15)
 - [ ] **Phase 121: Trading Card Badge Cap** - The trading card shows at most 6 position badges (most minutes, GK→ST pitch order, no "+N"), so the badge row stays on one line and the card's bottom labels never shift
 - [ ] **Phase 122: Position Mapping Doc** - A position-mapping doc under docs/ gives one SubTime-label-to-stored-position table per format and formation, checked against the translator, and the README links to it
 
@@ -251,7 +251,7 @@ exactly as it does today.
      test using those columns pins it so a genuine 7v7 game is never refused.
   4. `cd backend && mvn -B verify` passes (CLAUDE.md test gate).
 
-**Plans**: 1/1 plans executed
+**Plans**: 1/1 plans complete
 
 Plans:
 **Wave 1**
@@ -319,7 +319,7 @@ un-backticked until Phase 122 creates it._
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 120 — Import Guard for Non-9v9 Tournaments | 1/1 | In Progress | - |
+| 120 — Import Guard for Non-9v9 Tournaments | 1/1 | Complete    | 2026-10-15 |
 | 121 — Trading Card Badge Cap | 0/TBD | Not started | - |
 | 122 — Position Mapping Doc | 0/TBD | Not started | - |
 

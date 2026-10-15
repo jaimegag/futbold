@@ -963,4 +963,46 @@ describe('PlayerTradingCard position badge cap (CARD-25, CARD-26)', () => {
     expect(screen.queryByLabelText(/^LB /)).toBeNull();
     expect(screen.queryByText(/^\+\d/)).toBeNull();
   });
+
+  // Tier of a rendered badge, read from its code span. Colours are compared relatively to the
+  // primary's code colour so the test does not depend on how jsdom normalises colours.
+  function tiers(labels: string[]): string[] {
+    const spans = labels.map(l => screen.getByLabelText(l).firstElementChild as HTMLElement);
+    const primary = spans.filter(sp => sp.style.fontSize === '17px');
+    expect(primary).toHaveLength(1);
+    const primaryColor = primary[0].style.color;
+    return spans.map(sp =>
+      sp.style.fontSize === '17px' ? 'primary' : sp.style.color === primaryColor ? 'secondary' : 'tertiary',
+    );
+  }
+
+  it('keeps top-4 tier styling on the shown badges for a 7+ position player (D-03)', async () => {
+    renderCardWithBreakdown(WORST_CASE);
+    const badges = await screen.findAllByLabelText(/% of minutes$/);
+    const labels = badges.map(b => b.getAttribute('aria-label') as string);
+    // DOM order LCB, RCB, CDM, LCM, CAM, RCM: CAM primary; LCM, RCM, CDM (close 4th) secondary.
+    expect(tiers(labels)).toEqual(['tertiary', 'tertiary', 'secondary', 'secondary', 'primary', 'secondary']);
+  });
+
+  it('renders a 6-position player exactly as before — same badges, percentages, order and tiers (CARD-26)', async () => {
+    renderCardWithBreakdown([
+      { position: 'ST', minutes: 100 },
+      { position: 'LB', minutes: 60 },
+      { position: 'RW', minutes: 50 },
+      { position: 'CB', minutes: 40 },
+      { position: 'GK', minutes: 30 },
+      { position: 'CM', minutes: 20 },
+    ]);
+    const badges = await screen.findAllByLabelText(/% of minutes$/);
+    const labels = badges.map(b => b.getAttribute('aria-label') as string);
+    expect(labels).toEqual([
+      'GK 10% of minutes',
+      'LB 20% of minutes',
+      'CB 13% of minutes',
+      'CM 7% of minutes',
+      'ST 33% of minutes',
+      'RW 17% of minutes',
+    ]);
+    expect(tiers(labels)).toEqual(['tertiary', 'secondary', 'secondary', 'tertiary', 'primary', 'secondary']);
+  });
 });

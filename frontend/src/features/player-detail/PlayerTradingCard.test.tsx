@@ -2,7 +2,7 @@ import { render, screen, waitFor, fireEvent, act } from '@testing-library/react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { PlayerTradingCard } from './PlayerTradingCard';
 import { queryKeys } from '@/lib/queryKeys';
-import type { StatsResponse } from '@/api/playerView';
+import type { PositionMinute, StatsResponse } from '@/api/playerView';
 import type { Tournament } from '@/types/tournament';
 
 // SHARE-01: jsdom cannot rasterize a real <canvas>, so html-to-image must be
@@ -910,5 +910,57 @@ describe('PlayerTradingCard cached player switch (WR-02, CARD-24)', () => {
 
     const triggerAfter = await screen.findByRole('button', { name: /^Tournament\s/ });
     expect(triggerAfter.textContent).toContain('Winter Cup');
+  });
+});
+
+describe('PlayerTradingCard position badge cap (CARD-25, CARD-26)', () => {
+  // D-09 worst case: the kept six (LCB, RCB, CDM, LCM, CAM, RCM) are all 3-letter codes, and so is
+  // the primary (CAM). API order is deliberately not pitch order. Total minutes = 1000.
+  const WORST_CASE: PositionMinute[] = [
+    { position: 'RCM', minutes: 150 },
+    { position: 'GK', minutes: 30 },
+    { position: 'CAM', minutes: 300 },
+    { position: 'LB', minutes: 50 },
+    { position: 'LCB', minutes: 90 },
+    { position: 'CDM', minutes: 120 },
+    { position: 'RCB', minutes: 60 },
+    { position: 'LCM', minutes: 200 },
+  ];
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+    mockPlayerViewApi.getManagerStats.mockReturnValue(new Promise(() => {}));
+  });
+
+  function renderCardWithBreakdown(breakdown: PositionMinute[]) {
+    const client = new QueryClient({
+      defaultOptions: { queries: { retry: false, staleTime: Infinity } },
+    });
+    client.setQueryData(['stats-seasons'], []);
+    client.setQueryData(['tournaments'], []);
+    client.setQueryData(queryKeys.players.cardStats(1, undefined, 'all-time', [], []), {
+      ...makeStats(0),
+      positionBreakdown: breakdown,
+    });
+    return renderCard({ client, controlledTab: 'all-time' });
+  }
+
+  it('renders exactly 6 badges for an 8-position player — the top 6 by minutes, in pitch order, no +N marker (CARD-25)', async () => {
+    // D-01: keep the 6 with the most minutes, shown in GK->ST order (not minutes order).
+    // D-02: hidden positions (GK, LB) are silently dropped, no "+N".
+    // D-04: pct is the share of ALL 1000 minutes (CAM 30, not the re-normalised 33).
+    renderCardWithBreakdown(WORST_CASE);
+    const badges = await screen.findAllByLabelText(/% of minutes$/);
+    expect(badges.map(b => b.getAttribute('aria-label'))).toEqual([
+      'LCB 9% of minutes',
+      'RCB 6% of minutes',
+      'CDM 12% of minutes',
+      'LCM 20% of minutes',
+      'CAM 30% of minutes',
+      'RCM 15% of minutes',
+    ]);
+    expect(screen.queryByLabelText(/^GK /)).toBeNull();
+    expect(screen.queryByLabelText(/^LB /)).toBeNull();
+    expect(screen.queryByText(/^\+\d/)).toBeNull();
   });
 });

@@ -402,6 +402,15 @@ class CsvImportServiceTest {
                 + " \u2014 set the Formation picker to " + other + " and import again.";
     }
 
+    /**
+     * D-120-06's refusal reason, only the column varying. The "7v7" is literal on purpose: it pins how
+     * the production string renders the format (squadSize + "v" + squadSize).
+     */
+    private static String reasonFor9v9ColumnIn7v7(String column) {
+        return "This CSV has minutes in its " + column + " column, which only a 9v9 SubTime export has, "
+                + "but the tournament is 7v7 — pick a 9v9 tournament and import again.";
+    }
+
     private void verifyNothingWritten() {
         verify(matchRepository, never()).save(any(Match.class));
         verify(statRepository, never()).save(any(PlayerMatchStat.class));
@@ -912,6 +921,35 @@ class CsvImportServiceTest {
                         null, minutes("GK", 60, "CB", 0, "CF", 0), "1-2-1-2-2-1"),
                 Arguments.of("1-3-2-3, CM 0 and ST 0",
                         "1-3-2-3", minutes("GK", 60, "CM", 0, "ST", 0), "1-3-2-3"));
+    }
+
+    // ── D-120-01/D-120-05/D-120-06: a 9v9 export confirmed into a 7v7 tournament is a 400 ────
+
+    static Stream<Arguments> nineVNineExportColumnsInto7v7() {
+        // (name, mode, payload, column)
+        return Stream.of(
+                Arguments.of("Princeton 1-3-2-3 header, create", "create", ONE_ROW_OF_EVERY_1323_LABEL, "LF"),
+                Arguments.of("Princeton 1-3-2-3 header, attach", "attach", ONE_ROW_OF_EVERY_1323_LABEL, "LF"));
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("nineVNineExportColumnsInto7v7")
+    void confirm_7v7_9v9ExportColumns_isA400BeforeAnyWrite(
+            String name, String mode, List<CsvImportDto.PositionMinute> payload, String column) {
+        // D-120-05: nothing is written in either mode. Strict stubs allow only the lookup the 400 reaches.
+        CsvImportDto.ConfirmRequest req;
+        if ("create".equals(mode)) {
+            when(tournamentRepository.findById(70L)).thenReturn(Optional.of(tournamentOfSize(70L, 7)));
+            req = createRequest(70L, player(payload));
+        } else {
+            Match existing = Match.builder().id(55L).tournament(tournamentOfSize(955L, 7)).build();
+            when(matchRepository.findById(55L)).thenReturn(Optional.of(existing));
+            req = attachRequest(55L, player(payload));
+        }
+
+        assertThatThrownBy(() -> newService().confirm(req, "test.csv"))
+                .satisfies(e -> assertExactBadRequest(e, reasonFor9v9ColumnIn7v7(column)));
+        verifyNothingWritten();
     }
 
     @Test

@@ -14,8 +14,8 @@ Requirements for milestone v5.10 Import Guard, Card Badges & Position Map. Each 
 
 ### Card
 
-- [ ] **CARD-25**: The trading card shows at most 6 position badges — the 6 with the most minutes, in GK→ST pitch order, a 6th-place tie broken by pitch order, no "+N" marker — so the badges stay on one row and the card's bottom labels do not shift
-- [ ] **CARD-26**: Top-4 tier colouring by share of minutes is unchanged, and a player with 6 or fewer positions sees exactly the same badges as today
+- [x] **CARD-25**: The trading card shows at most 6 position badges — the 6 with the most minutes, in GK→ST pitch order, a 6th-place tie broken by pitch order, no "+N" marker — so the badges stay on one row and the card's bottom labels do not shift
+- [x] **CARD-26**: Top-4 tier colouring by share of minutes is unchanged, and a player with 6 or fewer positions sees exactly the same badges as today
 
 ### Docs
 
@@ -40,8 +40,8 @@ None deferred.
 |-------------|-------|--------|
 | IMPT-19 | Phase 120 | Complete |
 | IMPT-20 | Phase 120 | Complete |
-| CARD-25 | Phase 121 | Pending |
-| CARD-26 | Phase 121 | Pending |
+| CARD-25 | Phase 121 | Complete |
+| CARD-26 | Phase 121 | Complete |
 | DOC-27 | Phase 122 | Pending |
 | DOC-28 | Phase 122 | Pending |
 

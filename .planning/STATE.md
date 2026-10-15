@@ -4,12 +4,12 @@ milestone: v5.10
 milestone_name: Import Guard, Card Badges & Position Map
 current_phase: 121
 current_phase_name: Trading Card Badge Cap
-status: executing
-stopped_at: "Phase 121 planned (1 plan, verification passed); next: /gsd-execute-phase 121"
-last_updated: "2026-10-15T16:56:11.727Z"
+status: verifying
+stopped_at: Completed 121-01-PLAN.md
+last_updated: "2026-10-15T17:12:00.695Z"
 last_activity: 2026-10-15
-last_activity_desc: Phase 121 planned (1 plan)
-state_head: 840f6aa04c76f4cdeaec9a801b8ddcb2a3e34dfd
+last_activity_desc: Phase 121 execution started
+state_head: 1fc497af116e2d9794b0fab66d80d7a5735497b9
 progress:
   total_phases: 3
   completed_phases: 1
@@ -31,10 +31,10 @@ See: .planning/PROJECT.md (updated 2026-10-14 at the v5.10 milestone start)
 
 ## Current Position
 
-Phase: 121 (Trading Card Badge Cap) — READY TO EXECUTE
-Plan: Not started
-Status: Ready to execute
-Last activity: 2026-10-15 — Phase 121 planned (1 plan)
+Phase: 121 (Trading Card Badge Cap) — EXECUTING
+Plan: 1 of 1
+Status: Phase complete — ready for verification
+Last activity: 2026-10-15 — Phase 121 execution started
 
 ## Milestone History — v5.1 (closed 2026-09-19)
 
@@ -299,9 +299,9 @@ promoted from PROJECT.md, and one Phase 80 residual. Same posture as v4.1 and v4
 
 ## Session Continuity
 
-Last session: 2026-10-15T14:59:52.024Z
-Stopped at: Phase 121 context gathered (UI-SPEC waived per D-07; next: /gsd-plan-phase 121 --skip-ui)
-Resume file: .planning/phases/121-trading-card-badge-cap/121-CONTEXT.md
+Last session: 2026-10-15T17:12:00.666Z
+Stopped at: Completed 121-01-PLAN.md
+Resume file: None
 
 ## Operator Next Steps
 
@@ -440,6 +440,7 @@ Resume file: .planning/phases/121-trading-card-badge-cap/121-CONTEXT.md
 | Phase 119 P04 | 6 min | 3 tasks | 4 files |
 | Phase 119 P05 | 10h19m wall (operator-gated) | 3 tasks | 2 files |
 | Phase 120 P01 | single session | 2 tasks | 2 files |
+| Phase 121 P01 | 8min | 3 tasks | 4 files |
 
 ## Decisions
 
@@ -598,6 +599,7 @@ Resume file: .planning/phases/121-trading-card-badge-cap/121-CONTEXT.md
 - [Phase 119]: 119-04: confirm-step gate is per-player isRegenerating (regenerate rides in mutation variables), not isGenerating, so a first Generate's refetch window still shows its valid link
 - [Phase 119]: 119-05: bootstrap-gcp.sh waits for IAM readiness with a bounded read-only list probe (30 x 10s) before the WIF pool create; creates are never retried
 - [Phase 120]: D-120: 9v9 signature is non-zero LF/RF minutes; guard is 7v7 only (11v11 unguarded), read via effectiveSquadSize, runs before first write
+- [Phase 121]: Tiers computed after the 6-badge cap (unchanged tier code reads the capped list); no D-06 spacing tightening needed, headroom 5px on macOS system-ui (A-04 residual)
 
 ## Deferred Items — Acknowledged at Milestone Close
 

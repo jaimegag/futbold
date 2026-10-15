@@ -251,7 +251,12 @@ exactly as it does today.
      test using those columns pins it so a genuine 7v7 game is never refused.
   4. `cd backend && mvn -B verify` passes (CLAUDE.md test gate).
 
-**Plans**: TBD
+**Plans**: 1 plan
+
+Plans:
+**Wave 1**
+
+- [ ] 120-01-PLAN.md — 7v7 import guard (IMPT-19, IMPT-20). Tracer: the Princeton 1-3-2-3 header into a 7v7 tournament is a 400 before any write in create and attach mode, written test-first and red-checked (`reject9v9ColumnsInA7v7Tournament`, non-zero LF/RF, D-120-01/05/06). Then the 1-2-1-2-2-1 header, the committed incident file, the real 7v7 header importing unchanged (IMPT-20 pin), zero-minute LF/RF passing, red-checks a-c, and `mvn -B verify`
 
 _Signature decided in `/gsd-discuss-phase 120` (120-CONTEXT.md D-120-01): non-zero minutes in the LF
 or RF column, which both 9v9 formations carry and no real 7v7 or 5v5 export does. Sized per CLAUDE.md
@@ -314,7 +319,7 @@ un-backticked until Phase 122 creates it._
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 120 — Import Guard for Non-9v9 Tournaments | 0/TBD | Not started | - |
+| 120 — Import Guard for Non-9v9 Tournaments | 0/1 | Not started | - |
 | 121 — Trading Card Badge Cap | 0/TBD | Not started | - |
 | 122 — Position Mapping Doc | 0/TBD | Not started | - |
 

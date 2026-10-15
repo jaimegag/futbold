@@ -2,9 +2,14 @@
 gsd_state_version: "1.0"
 milestone: v5.10
 milestone_name: Import Guard, Card Badges & Position Map
+current_phase: 120
+current_phase_name: Import Guard for Non-9v9 Tournaments
 status: planning
-last_updated: "2026-10-15T02:13:49.279Z"
+stopped_at: Phase 120 context gathered; not yet planned
+last_updated: "2026-10-15T03:41:48.350Z"
 last_activity: 2026-10-14
+last_activity_desc: v5.10 roadmap created (3 phases, 6/6 requirements mapped)
+state_head: da407d1d586b9a79373b709fe00238baccecfd98
 progress:
   total_phases: 3
   completed_phases: 0
@@ -294,9 +299,9 @@ promoted from PROJECT.md, and one Phase 80 residual. Same posture as v4.1 and v4
 
 ## Session Continuity
 
-Last session: 2026-10-09T14:20:35.712Z
-Stopped at: v5.10 roadmap created 2026-10-14 (Phases 120–122); Phase 120 not yet discussed (no 120-CONTEXT.md, no 120-UI-SPEC.md)
-Resume file: None
+Last session: 2026-10-15T03:41:48.325Z
+Stopped at: Phase 120 context gathered; not yet planned
+Resume file: .planning/phases/120-import-guard-for-non-9v9-tournaments/120-CONTEXT.md
 
 ## Operator Next Steps
 

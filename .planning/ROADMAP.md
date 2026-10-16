@@ -59,7 +59,7 @@ _All phases 1–119 (v0.1–v5.9) are complete and archived — per-milestone de
 change is planned, so Flyway **V18** stays the next free migration (v5.9 took V16 and V17).
 
 - [x] **Phase 120: Import Guard for Non-9v9 Tournaments** - A 9v9 SubTime export confirmed into a 7v7 tournament is refused with a 400 before any write, naming the tournament's format, while a real 7v7 export still imports as before (completed 2026-10-15)
-- [ ] **Phase 121: Trading Card Badge Cap** - The trading card shows at most 6 position badges (most minutes, GK→ST pitch order, no "+N"), so the badge row stays on one line and the card's bottom labels never shift
+- [x] **Phase 121: Trading Card Badge Cap** - The trading card shows at most 6 position badges (most minutes, GK→ST pitch order, no "+N"), so the badge row stays on one line and the card's bottom labels never shift (completed 2026-10-15)
 - [ ] **Phase 122: Position Mapping Doc** - A position-mapping doc under docs/ gives one SubTime-label-to-stored-position table per format and formation, checked against the translator, and the README links to it
 
 <details>
@@ -284,7 +284,7 @@ the player has played, so the card's bottom labels sit in the same place on ever
      sees exactly the same badges as today.
   5. `cd frontend && npm run lint && npm run test && npm run build` passes (CLAUDE.md test gate).
 
-**Plans**: 1/1 plans executed
+**Plans**: 1/1 plans complete
 
 Plans:
 **Wave 1**
@@ -326,7 +326,7 @@ un-backticked until Phase 122 creates it._
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 120 — Import Guard for Non-9v9 Tournaments | 1/1 | Complete    | 2026-10-15 |
-| 121 — Trading Card Badge Cap | 1/1 | In Progress | - |
+| 121 — Trading Card Badge Cap | 1/1 | Complete    | 2026-10-15 |
 | 122 — Position Mapping Doc | 0/TBD | Not started | - |
 
 Phases 1–119 (v0.1–v5.9): all complete — see `.planning/milestones/` for per-milestone detail.

@@ -1,7 +1,7 @@
 ---
 phase: 121-trading-card-badge-cap
 verified: 2026-10-15T17:19:54Z
-status: human_needed
+status: passed
 score: 11/12 must-haves verified
 covered_files:
   - .planning/phases/121-trading-card-badge-cap/121-01-PLAN.md

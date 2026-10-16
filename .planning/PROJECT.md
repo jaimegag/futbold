@@ -841,6 +841,7 @@ integration seams, 4/4 E2E flows, 0 blockers.
 - ✓ The roster avatar link has a 44×44px tap target at phone width with no layout change, and a Get Link dialog closed and reopened mid-request cannot fire a second token POST (create or Regenerate) — v5.9 (ROST-17, ROST-18)
 - ✓ A 9v9 SubTime CSV (non-zero LF/RF minutes) confirmed into a 7v7 tournament is refused with a 400 before any write, naming the tournament's format; a real 7v7 export imports exactly as before; 11v11 deliberately unguarded (D-120-03) — v5.10 Phase 120 (IMPT-19, IMPT-20)
 - ✓ The trading card shows at most 6 position badges — top 6 by raw minutes, GK→ST pitch order, a 6th-place tie broken by pitch order, no "+N"; % stays the share of all minutes; top-4 tiers and ≤6-position cards unchanged — v5.10 Phase 121 (CARD-25, CARD-26)
+- ✓ `docs/POSITION-MAPPING.md`, linked from the README's SubTime CSV import bullet, gives one SubTime column → stored position table each for 7v7, 9v9 1-2-1-2-2-1 and 9v9 1-3-2-3 (25 mapped rows checked against `PositionLabelTranslator`, one refused row each), explains the LM+RM merge, pass-through (with the CF→ST exception), the formation default and all three refusals; 11v11 is a note only until a real export exists (D-122-04) — v5.10 Phase 122 (DOC-27, DOC-28)
 
 ### Active
 
@@ -848,7 +849,7 @@ integration seams, 4/4 E2E flows, 0 blockers.
 next Flyway migration stays **V18** (no schema change planned). Requirements in
 `.planning/REQUIREMENTS.md`.
 
-- [ ] `docs/POSITION-MAPPING.md` documents SubTime → app positions for every format and formation
+_All v5.10 requirements validated — milestone ready for `/gsd-audit-milestone`._
 
 **Carried forward, not yet scoped:**
 
@@ -1518,3 +1519,4 @@ This document evolves at phase transitions and milestone boundaries.
 *2026-10-14: started milestone v5.10 Import Guard, Card Badges & Position Map. Operator asks: the 9v9-into-non-9v9 import guard todo; cap trading-card position badges at the top 6 by minutes (pitch order, no marker) so they stay on one row now that 1-3-2-3 adds roles; a position-mapping doc covering 7v7, both 9v9 formations and 11v11, linked from README. SEED-001 stays dormant. No research pass. Phase numbering continues from 119.*
 *2026-10-15 after Phase 120 (Import Guard for Non-9v9 Tournaments): IMPT-19/IMPT-20 moved Active → Validated. UAT 2/2, verification passed after the WR-01 re-verify, VALIDATION nyquist_compliant, SECURITY threats_open 0.*
 *2026-10-16 after Phase 121 (Trading Card Badge Cap): CARD-25/CARD-26 moved Active → Validated. UAT 3/3 (incl. the WR-01 non-macOS headroom check), verification passed, VALIDATION nyquist_compliant, SECURITY threats_open 0. UAT surfaced pre-fix CSV import data (match 17, 2026-03-16: 63 zero-minute position rows) that filled every All-time card to 6 badges — cleaned locally; a read-only prod check (2026-10-16) found none, so prod needed no change.*
+*2026-10-16 after Phase 122 (Position Mapping Doc): DOC-27/DOC-28 moved Active → Validated. Verification passed 9/9 (no human items), VALIDATION nyquist_compliant, SECURITY threats_open 0; all 7 code-review findings (3 warning, 4 info, all wording) fixed in 200dadc6 under rule 2. Last phase of v5.10.*

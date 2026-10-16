@@ -315,7 +315,12 @@ behaviour, including the refusal Phase 120 adds.
   4. The README's SubTime CSV import entry links to docs/POSITION-MAPPING.md, and the link resolves
      in a clean checkout (`bash scripts/__tests__/doc-links.test.sh`, per CLAUDE.md).
 
-**Plans**: TBD
+**Plans**: 1 plan
+
+Plans:
+**Wave 1**
+
+- [ ] 122-01-PLAN.md — Position mapping doc (DOC-27, DOC-28). Tracer: the 7v7 table read from the fixture's canonical header, every row proven against the translator by a one-time scratch run, linked from the README's SubTime CSV import bullet, doc-links gate green in a clean worktree (D-122-01, D-122-06, D-122-08, D-122-09). Then the two 9v9 formation tables and the 11v11 note with no mappings (D-122-02, D-122-04), and the merge, pass-through (with the CF-to-ST exception), formation default and the three refusals with fixes (D-122-03). Closing checks: exact-set row diff, verbatim refusal strings, no fixture names, scope limited to the doc plus one README line (D-122-05, D-122-07)
 
 _Scope note: the README has no dedicated SubTime import section today, only the "SubTime CSV import"
 bullet under Features, so DOC-28's link lands there unless discuss-phase wants a short section.
@@ -328,7 +333,7 @@ un-backticked until Phase 122 creates it._
 |-------|----------------|--------|-----------|
 | 120 — Import Guard for Non-9v9 Tournaments | 1/1 | Complete    | 2026-10-15 |
 | 121 — Trading Card Badge Cap | 1/1 | Complete    | 2026-10-15 |
-| 122 — Position Mapping Doc | 0/TBD | Not started | - |
+| 122 — Position Mapping Doc | 0/1 | Planned | - |
 
 Phases 1–119 (v0.1–v5.9): all complete — see `.planning/milestones/` for per-milestone detail.
 

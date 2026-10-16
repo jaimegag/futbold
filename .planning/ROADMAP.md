@@ -60,7 +60,7 @@ change is planned, so Flyway **V18** stays the next free migration (v5.9 took V1
 
 - [x] **Phase 120: Import Guard for Non-9v9 Tournaments** - A 9v9 SubTime export confirmed into a 7v7 tournament is refused with a 400 before any write, naming the tournament's format, while a real 7v7 export still imports as before (completed 2026-10-15)
 - [x] **Phase 121: Trading Card Badge Cap** - The trading card shows at most 6 position badges (most minutes, GK→ST pitch order, no "+N"), so the badge row stays on one line and the card's bottom labels never shift (completed 2026-10-15)
-- [ ] **Phase 122: Position Mapping Doc** - A position-mapping doc under docs/ gives one SubTime-label-to-stored-position table per format and formation, checked against the translator, and the README links to it
+- [x] **Phase 122: Position Mapping Doc** - A position-mapping doc under docs/ gives one SubTime-label-to-stored-position table per format and formation, checked against the translator, and the README links to it (completed 2026-10-16)
 
 <details>
 <summary>✅ v5.9 Position Roles, Formation Import & gsd-core 1.16 (Phases 116–119) — SHIPPED 2026-10-09</summary>
@@ -315,7 +315,7 @@ behaviour, including the refusal Phase 120 adds.
   4. The README's SubTime CSV import entry links to docs/POSITION-MAPPING.md, and the link resolves
      in a clean checkout (`bash scripts/__tests__/doc-links.test.sh`, per CLAUDE.md).
 
-**Plans**: 1/1 plans executed
+**Plans**: 1/1 plans complete
 
 Plans:
 **Wave 1**
@@ -333,7 +333,7 @@ un-backticked until Phase 122 creates it._
 |-------|----------------|--------|-----------|
 | 120 — Import Guard for Non-9v9 Tournaments | 1/1 | Complete    | 2026-10-15 |
 | 121 — Trading Card Badge Cap | 1/1 | Complete    | 2026-10-15 |
-| 122 — Position Mapping Doc | 1/1 | In Progress | - |
+| 122 — Position Mapping Doc | 1/1 | Complete    | 2026-10-16 |
 
 Phases 1–119 (v0.1–v5.9): all complete — see `.planning/milestones/` for per-milestone detail.
 

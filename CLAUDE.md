@@ -295,7 +295,7 @@ Absent `NN-CONTEXT.md` → the next command is `/gsd-discuss-phase NN`. Present 
 is the right entry. If the ROADMAP phase's `**UI hint**` line reads `yes`, `/gsd-ui-phase NN` sits
 *between* discuss and plan, so routing straight to plan skips two steps rather than one.
 
-**Never route from STATE.md's `status:` or `stopped_at:` wording.** Whenever a next phase exists, both point at planning, and neither checks the next phase's `NN-CONTEXT.md`. `state-transition.cjs`'s `completePhaseCore` (via `phase.cjs`'s `cmdPhaseComplete`) makes two separate writes: the body `Status` field as the literal `Ready to plan`, which `state-document.cjs`'s exact-token table maps to `status: planning`, and the `## Session` `Stopped at:` line as `Phase [X] complete, ready to plan Phase [X+1]`, of which frontmatter `stopped_at` is a projection. `transition.md`'s `update_session_continuity_after_transition` step re-instructs the same `Stopped at:` line in prose (alongside `Last session:`/`Resume file:`, never `Status`) on every `transition.md` run, including execute-phase's post-completion delegation. Both are wrong whenever the next phase has no CONTEXT.md — the normal case right after a close. Re-checked against gsd-core 1.16.0 on 2026-10-07 by source read, and by a throwaway-worktree `phase.complete` run that wrote exactly these values (`status: planning`, `Status: Ready to plan`, `stopped_at: Phase 118 complete, ready to plan Phase 119`). Anchors: `completePhaseCore` carries `const statusValue = intent.isLastPhase ? 'All phases complete' : 'Ready to plan';` and the template literal `` `Phase ${intent.phaseNum} complete${intent.nextPhaseNum ? `, ready to plan Phase ${intent.nextPhaseNum}` : ''}` ``; `state-document.cjs` carries `'ready to plan': 'planning'`; `transition.md`'s `update_session_continuity_after_transition` template reads `Stopped at: Phase [X] complete, ready to plan Phase [X+1]`.
+**Never route from STATE.md's `status:` or `stopped_at:` wording.** Whenever a next phase exists, both point at planning, and neither checks the next phase's `NN-CONTEXT.md`. `state-transition.cjs`'s `completePhaseCore` (via `phase.cjs`'s `cmdPhaseComplete`) makes two separate writes: the body `Status` field as the literal `Ready to plan`, which `state-document.cjs`'s exact-token table maps to `status: planning`, and the `## Session` `Stopped at:` line as `Phase [X] complete, ready to plan Phase [X+1]`, of which frontmatter `stopped_at` is a projection. `transition.md`'s `update_session_continuity_after_transition` step re-instructs the same `Stopped at:` line in prose (alongside `Last session:`/`Resume file:`, never `Status`) on every `transition.md` run, including execute-phase's post-completion delegation. Both are wrong whenever the next phase has no CONTEXT.md — the normal case right after a close. Re-checked against gsd-core 1.16.0 on 2026-10-07 by source read, and by a throwaway-worktree `phase.complete` run that wrote exactly these values (`status: planning`, `Status: Ready to plan`, `stopped_at: Phase 118 complete, ready to plan Phase 119`). **1.17.0 (#4824) narrowed this but did not fix it** — re-read 2026-10-16. The wording now comes from a new `nextPhaseWording(disk)` keyed on the next phase's disk status: `PLANNED`/`IN_PROGRESS` write `Ready to execute`, `EXECUTED`/`NEEDS_REVIEW` write `Phase complete — ready for verification`, and every other status (including `NOT_STARTED`) falls to the default `{ status: 'Ready to plan', currentPlan: 'Not started', stoppedAt: 'ready to plan' }`. `phase-status.cjs`'s `PHASE_STATUS` ladder (`NOT_STARTED`, `PLANNED`, `IN_PROGRESS`, `EXECUTED`, `NEEDS_REVIEW`, `COMPLETE`) has no rung for "discussed", so a next phase with no plans still reads `Ready to plan`, whether or not it has a CONTEXT.md. That is exactly the case this rule covers. Anchors (1.17.0): `completePhaseCore` carries `const statusValue = intent.isLastPhase ? 'All phases complete' : nextWording.status;` and the template literal `` `Phase ${intent.phaseNum} complete${intent.nextPhaseNum ? `, ${nextWording.stoppedAt} Phase ${intent.nextPhaseNum}` : ''}` ``; `state-document.cjs` carries `'ready to plan': 'planning'`; `transition.md`'s `update_session_continuity_after_transition` template reads `Stopped at: Phase [X] complete, ready to plan Phase [X+1]`.
 
 The bitter part is that GSD gets this right twice and then throws it away: `next.md`'s "Route 6:
 Phase complete, next phase exists → advance" says `/gsd-discuss-phase <next-phase>`, and
@@ -625,21 +625,20 @@ backup (`from_version: 1.12.0`). The directory was deleted 2026-09-27, and the 1
 (2026-10-07) printed no local-patches notice. If one ever does appear, it is a fresh detection:
 inspect it before acting, and never run `--reapply` blindly.
 
-**Re-checked on the installed 1.16.0 (2026-10-07): 33 of 33 MATCH, 0 DIFFER, 0 MISSING** — all
+**Re-checked on the installed 1.17.0 (2026-10-16): 41 of 41 MATCH, 0 DIFFER, 0 MISSING** — all
 managed hooks, not just `gsd-node-runner.sh`. The checked set is every `hooks/`-prefixed entry in
-`gsd-file-manifest.json` — **29 directly under `~/.claude/hooks/` plus 4 under
-`~/.claude/hooks/lib/`** (`cursor-workspace.js`, `git-cmd.js`, `gsd-graphify-rebuild.sh`,
-`injection-patterns.js`), so it is *not* the same thing as "every file directly under `hooks/`".
+`gsd-file-manifest.json` — **29 directly under `~/.claude/hooks/` plus all 12 under
+`~/.claude/hooks/lib/`**, so it is *not* the same thing as "every file directly under `hooks/`".
 Each was sha256-hashed (full digest) and compared against its manifest entry; take N from the
-manifest rather than assuming it. `gsd-node-runner.sh` carries `# gsd-hook-version: 1.16.0` on
-line 2, manifest hash `a37d8227…`. Eight files under `~/.claude/hooks/lib/` (`cli-exit.js`,
-`dispatch-identity.js`, `exit-code-registry.js`, `filename-classification.js`, `git-probe.js`,
-`hook-exit.js`, `isolation-deny-reason.js`, `isolation-sentinel.js`) exist on disk but have **no
-entry in the manifest at all** — a manifest-coverage gap for that subdirectory, not evidence of
-local modification (there is nothing to compare them against either way). Counting caveat, so the
-next reader does not chase an off-by-one: `hooks/` holds **30** files directly (plus the `lib/`
-subdirectory) against **29** manifest entries at that level. The one unaccounted file is
-`package.json` — an npm manifest, not a hook. No manifest entry lacks a file on disk.
+manifest rather than assuming it. `gsd-node-runner.sh` carries `# gsd-hook-version: 1.17.0` on
+line 2, manifest hash `9a78f6aa…`. On 1.16.0 the count was 33 of 33, because eight `hooks/lib/`
+files (`cli-exit.js`, `dispatch-identity.js`, `exit-code-registry.js`,
+`filename-classification.js`, `git-probe.js`, `hook-exit.js`, `isolation-deny-reason.js`,
+`isolation-sentinel.js`) had no manifest entry; 1.17.0's manifest covers every file in `lib/`, so
+that coverage gap is closed. Counting caveat, so the next reader does not chase an off-by-one:
+`hooks/` holds **30** files directly (plus the `lib/` subdirectory) against **29** manifest
+entries at that level. The one unaccounted file is `package.json` — an npm manifest, not a hook.
+No manifest entry lacks a file on disk.
 
 ### Temp / scratch files — never in the repo root
 

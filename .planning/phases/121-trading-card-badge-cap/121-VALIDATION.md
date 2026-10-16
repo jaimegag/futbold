@@ -18,7 +18,7 @@ created: "2026-10-16"
 | Property | Value |
 |----------|-------|
 | **Framework** | Vitest + React Testing Library (jsdom) |
-| **Config file** | `frontend/vite.config.ts` |
+| **Config file** | `frontend/vitest.config.ts` |
 | **Quick run command** | `cd frontend && npm run test -- src/features/player-detail/cardBadges.test.ts src/features/player-detail/PlayerTradingCard.test.tsx` |
 | **Full suite command** | `cd frontend && npm run lint && npm run test && npm run build` |
 | **Estimated runtime** | ~5 seconds (quick run) |

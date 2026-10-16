@@ -16,7 +16,7 @@ A web application for a soccer team manager to run their entire team — roster,
 - **Match tracking** — squad selection per match, goal/assist/card/substitution events with minute, full match stats, and penalty shootouts recorded with the final score (shown as `1 (3) : 1 (2)`)
 - **Match timeline** — each match page shows its events timeline in minute order (goals with assists, cards, and substitutions), with a toggle to hide substitutions
 - **Player stats** — the Stats page totals goals, assists, and minutes per player for one or more tournaments, one or more seasons, or all time, with top scorer and top assister highlights and a per-position minutes breakdown
-- **SubTime CSV import** — import a match export from SubTime to populate stats automatically, with a player-mapping preview and conflict handling before committing
+- **SubTime CSV import** — import a match export from SubTime to populate stats automatically, with a player-mapping preview and conflict handling before committing (see [docs/POSITION-MAPPING.md](docs/POSITION-MAPPING.md) for the position each SubTime column is stored as)
 - **Player cards** — a trading card per player with photo, position badges, jersey number, team logo, and a By Tournament / By Season / All Time stats selector, all gathered on the `/cards` page and exportable as an image
 - **Private player link** — each player can be given a private read-only link that opens their own Stats / Card / Pitch views without a login
 - **Share link** — managers copy a player's private link, or download it as a QR code, from the roster's Get Link dialog

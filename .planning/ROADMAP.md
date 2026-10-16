@@ -304,8 +304,9 @@ behaviour, including the refusal Phase 120 adds.
 **Requirements**: DOC-27, DOC-28
 
 **Success Criteria** (what must be TRUE):
-  1. docs/POSITION-MAPPING.md exists with one table per scenario (7v7, 9v9 1-2-1-2-2-1, 9v9 1-3-2-3
-     and 11v11), each mapping every SubTime label to the position the app stores.
+  1. docs/POSITION-MAPPING.md exists with one table per observed scenario (7v7, 9v9 1-2-1-2-2-1 and
+     9v9 1-3-2-3), each mapping every column a real export carries to the position the app stores,
+     and a note that 11v11 is documented once a real 11v11 export exists (narrowed by D-122-04).
   2. The doc explains the 1-3-2-3 LM+RM to CM merge, that labels outside the mapping pass through
      verbatim, and the refusals that stop a CSV landing under the wrong format: the
      formation-signature refusal and the non-9v9 refusal from Phase 120.

@@ -31,6 +31,51 @@ A real 7v7 SubTime export has these columns.
 
 LCB and RCB are the left and right centre-backs.
 
+## 9v9, formation 1-2-1-2-2-1
+
+A real SubTime export of a game played in the 1-2-1-2-2-1 formation has these columns. This is the
+formation shown on the import's Formation picker.
+
+| SubTime column | Stored as |
+|---|---|
+| GK | GK |
+| LB | LCB |
+| RB | RCB |
+| LM | LM |
+| CM | CDM |
+| RM | RM |
+| LF | LCM |
+| RF | RCM |
+| ST | ST |
+| CB / CF | refused (400) |
+
+CDM is the defensive midfielder. LCM and RCM are the left and right centre midfielders.
+
+## 9v9, formation 1-3-2-3
+
+A real SubTime export of a game played in the 1-3-2-3 formation has these columns. This is the
+formation shown on the import's Formation picker.
+
+| SubTime column | Stored as |
+|---|---|
+| GK | GK |
+| LB | LB |
+| CB | CB |
+| RB | RB |
+| LM | CM |
+| RM | CM |
+| LF | LW |
+| CF | ST |
+| RF | RW |
+| CM / ST | refused (400) |
+
+LW and RW are the left and right wingers.
+
+## 11v11
+
+11v11 is not documented yet. Its table will be added once a real 11v11 SubTime export exists to check
+it against.
+
 ## Source of truth
 
 The tables were checked row by row against the code when this page was written (v5.10).
@@ -41,3 +86,7 @@ The tables were checked row by row against the code when this page was written (
   LM+RM merge.
 - `backend/src/test/resources/csvimport/test-game.csv` — an anonymised real 7v7 export; the 7v7
   column list comes from it.
+- `backend/src/test/resources/csvimport/test-game-9v9.csv` — an anonymised real 9v9 export in the
+  1-2-1-2-2-1 formation.
+- `backend/src/test/resources/csvimport/test-game-9v9-1323.csv` — an anonymised real 9v9 export in the
+  1-3-2-3 formation.

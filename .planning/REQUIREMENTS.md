@@ -19,8 +19,8 @@ Requirements for milestone v5.10 Import Guard, Card Badges & Position Map. Each 
 
 ### Docs
 
-- [ ] **DOC-27**: `docs/POSITION-MAPPING.md` gives one table per observed scenario (7v7, 9v9 1-2-1-2-2-1, 9v9 1-3-2-3; 11v11 deferred until a real export exists, D-122-04) mapping each SubTime label to the stored app position, notes the 1-3-2-3 LM+RM→CM merge, verbatim pass-through labels and the formation-signature refusal, with every row checked against `PositionLabelTranslator`
-- [ ] **DOC-28**: README's SubTime import section links to `docs/POSITION-MAPPING.md`
+- [x] **DOC-27**: `docs/POSITION-MAPPING.md` gives one table per observed scenario (7v7, 9v9 1-2-1-2-2-1, 9v9 1-3-2-3; 11v11 deferred until a real export exists, D-122-04) mapping each SubTime label to the stored app position, notes the 1-3-2-3 LM+RM→CM merge, verbatim pass-through labels and the formation-signature refusal, with every row checked against `PositionLabelTranslator`
+- [x] **DOC-28**: README's SubTime import section links to `docs/POSITION-MAPPING.md`
 
 ## Future Requirements
 
@@ -42,8 +42,8 @@ None deferred.
 | IMPT-20 | Phase 120 | Complete |
 | CARD-25 | Phase 121 | Complete |
 | CARD-26 | Phase 121 | Complete |
-| DOC-27 | Phase 122 | Pending |
-| DOC-28 | Phase 122 | Pending |
+| DOC-27 | Phase 122 | Complete |
+| DOC-28 | Phase 122 | Complete |
 
 **Coverage:**
 - v5.10 requirements: 6 total

@@ -4,12 +4,12 @@ milestone: v5.10
 milestone_name: Import Guard, Card Badges & Position Map
 current_phase: 122
 current_phase_name: Position Mapping Doc
-status: executing
-stopped_at: Phase 122 context gathered; next /gsd-plan-phase 122
-last_updated: "2026-10-16T03:45:53.745Z"
+status: verifying
+stopped_at: Completed 122-01-PLAN.md
+last_updated: "2026-10-16T03:59:25.221Z"
 last_activity: 2026-10-16
-last_activity_desc: Phase 121 complete, transitioned to Phase 122
-state_head: b60945e693d333bf00f2c8050ec49c2816ff740d
+last_activity_desc: Phase 122 execution started
+state_head: 3700e22681a4ab05fa22a2ae9b24bcf75f394a12
 progress:
   total_phases: 3
   completed_phases: 2
@@ -30,10 +30,10 @@ See: .planning/PROJECT.md (updated 2026-10-14 at the v5.10 milestone start)
 
 ## Current Position
 
-Phase: 122 (Position Mapping Doc) — READY TO EXECUTE
-Plan: Not started
-Status: Ready to execute
-Last activity: 2026-10-16 — Phase 121 complete, transitioned to Phase 122
+Phase: 122 (Position Mapping Doc) — EXECUTING
+Plan: 1 of 1
+Status: Phase complete — ready for verification
+Last activity: 2026-10-15 — Phase 122 execution started
 
 ## Milestone History — v5.1 (closed 2026-09-19)
 
@@ -298,9 +298,9 @@ promoted from PROJECT.md, and one Phase 80 residual. Same posture as v4.1 and v4
 
 ## Session Continuity
 
-Last session: 2026-10-16T03:23:34.980Z
-Stopped at: Phase 122 context gathered; next /gsd-plan-phase 122
-Resume file: .planning/phases/122-position-mapping-doc/122-CONTEXT.md
+Last session: 2026-10-16T03:59:25.184Z
+Stopped at: Completed 122-01-PLAN.md
+Resume file: None
 
 ## Operator Next Steps
 
@@ -440,6 +440,7 @@ Resume file: .planning/phases/122-position-mapping-doc/122-CONTEXT.md
 | Phase 119 P05 | 10h19m wall (operator-gated) | 3 tasks | 2 files |
 | Phase 120 P01 | single session | 2 tasks | 2 files |
 | Phase 121 P01 | 8min | 3 tasks | 4 files |
+| Phase 122 P01 | 5 min | 3 tasks | 2 files |
 
 ## Decisions
 
@@ -599,6 +600,7 @@ Resume file: .planning/phases/122-position-mapping-doc/122-CONTEXT.md
 - [Phase 119]: 119-05: bootstrap-gcp.sh waits for IAM readiness with a bounded read-only list probe (30 x 10s) before the WIF pool create; creates are never retried
 - [Phase 120]: D-120: 9v9 signature is non-zero LF/RF minutes; guard is 7v7 only (11v11 unguarded), read via effectiveSquadSize, runs before first write
 - [Phase 121]: Tiers computed after the 6-badge cap (unchanged tier code reads the capped list); no D-06 spacing tightening needed, headroom 5px on macOS system-ui (A-04 residual)
+- [Phase 122]: Pass-through doc names the CF to ST exception: a CF column in a 7v7 match is stored as ST, not verbatim
 
 ## Deferred Items — Acknowledged at Milestone Close
 

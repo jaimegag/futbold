@@ -73,23 +73,38 @@ A web application for a soccer team manager/coach to organize their team — man
 
 A manager can run their entire team — roster to results — in one place, with stats flowing in automatically from SubTime CSV exports and available to players without extra work.
 
-## Current Milestone: v5.10 Import Guard, Card Badges & Position Map
+## Last Milestone: v5.10 Import Guard, Card Badges & Position Map — ✅ SHIPPED 2026-10-16
 
-**Goal:** Stop a 9v9 SubTime file being imported into a tournament of another format, keep the
-trading card's position badges on one row, and write down how SubTime position labels translate
-into stored app positions.
+**Goal (delivered):** Stop a 9v9 SubTime file being imported into a tournament of another format,
+keep the trading card's position badges on one row, and write down how SubTime position labels
+translate into stored app positions.
 
-**Target features:**
-- A non-9v9 import whose CSV carries a 9v9 signature is refused with a 400 before any write, naming
-  the tournament's format (from todo `2026-10-12-refuse-a-9v9-csv-imported-into-a-non-9v9-tournament.md`,
-  the 2026-10-10 Princeton incident). The signature is chosen against real 7v7 exports so a genuine
-  7v7 game is never refused.
-- The trading card shows at most 6 position badges: the 6 with the most minutes, in GK→ST pitch
-  order, no "+N" marker, a 6th-place tie broken by pitch order; top-4 tier colouring unchanged.
-- `docs/POSITION-MAPPING.md`, linked from README: SubTime label → stored position tables for 7v7,
-  9v9 1-2-1-2-2-1, 9v9 1-3-2-3 and 11v11, with the LM+RM merge and formation checks noted.
+**Delivered:** 3 phases (120–122), 3 plans, 11 tasks, 6/6 requirements, 71 commits before the close
+(started 2026-10-14, shipped 2026-10-16). Outside `.planning/`, 8 files in `backend/`, `frontend/`,
+`docs/` and README +605/−34. No schema change, so V18 is still free. The milestone audit returned
+**tech_debt** with 0 blockers (6/6 requirements, 3/3 phases, 5/5 integration, 4/4 flows); the
+Phase 121 items it found were resolved the same day, and what remains is deferred or record-only.
+The closeout was **verified**.
 
-## Last Milestone: v5.9 Position Roles, Formation Import & gsd-core 1.16 — ✅ SHIPPED 2026-10-09
+- **Import guard (IMPT-19, IMPT-20).** `CsvImportService.confirm` refuses a CSV with non-zero LF or
+  RF minutes confirmed into a 7v7 tournament (NULL size counts as 7) with a 400 before any write,
+  naming the tournament's format; a real 7v7 export still imports with the unchanged translation,
+  pinned by a unit test. 11v11 is deliberately unguarded (D-120-03). Phase 120
+- **Card badge cap (CARD-25, CARD-26).** A pure `selectCardBadges` helper keeps the 6 positions
+  with the most minutes, shown in GK→ST order with a pitch-order tie-break and no "+N"; tiers are
+  computed after the cap, and a real-browser check showed six badges fit one row with the original
+  spacing. Phase 121
+- **Position mapping doc (DOC-27, DOC-28).** `docs/POSITION-MAPPING.md` has one table each for 7v7,
+  9v9 1-2-1-2-2-1 and 9v9 1-3-2-3 (25 mapped rows checked against the translator), the LM+RM merge,
+  pass-through with the CF→ST exception and the three refusals verbatim; 11v11 is a note until a
+  real export exists. Linked from README. Phase 122
+
+**What this milestone paid for.** *A signature must be chosen against the real data it must not
+match.* The 9v9 guard keys on LF/RF minutes only because a real 7v7 export was read first and
+carries neither. *A browser-only claim needs a browser.* The card's one-row layout was proven by a
+real measurement and a UAT, not by a jsdom test.
+
+## Previous Milestone: v5.9 Position Roles, Formation Import & gsd-core 1.16 — ✅ SHIPPED 2026-10-09
 
 **Goal (delivered):** Make recorded positions reflect the roles players actually played in 7v7 and
 9v9, let the SubTime import handle more than one 9v9 formation, bring the GSD toolchain and the
@@ -129,7 +144,7 @@ the audit's WR-01 was fixed by showing the format at import rather than re-deriv
 *Toolchain upgrades change validation, not just behaviour.* 1.16.0's `audit-open` rejected two
 archived reports using an older status synonym, found only at the close.
 
-## Previous Milestone: v5.8 Backups & Test Types — ✅ SHIPPED 2026-10-04
+### v5.8 Backups & Test Types — ✅ SHIPPED 2026-10-04
 
 **Goal (delivered):** Make a rebuilt GCP project come up with Cloud SQL backups on, get the frontend
 test files type-checked, and prove CI's type-check on a real runner.
@@ -845,13 +860,12 @@ integration seams, 4/4 E2E flows, 0 blockers.
 
 ### Active
 
-**v5.10 Import Guard, Card Badges & Position Map** (started 2026-10-14). Phases start at **120**;
-next Flyway migration stays **V18** (no schema change planned). Requirements in
-`.planning/REQUIREMENTS.md`.
-
-_All v5.10 requirements validated — milestone ready for `/gsd-audit-milestone`._
+**No active milestone.** v5.10 shipped 2026-10-16. The next milestone starts at **Phase 123**; the
+next Flyway migration is still **V18**. Start with `/gsd-new-milestone`.
 
 **Carried forward, not yet scoped:**
+
+- **v5.10 named residuals** (deferred or record-only at the close) — 121 IN-02, the pre-existing tier ranking by rounded pct, frozen by D-03/CARD-26; 120 IN-01 and IN-02, deferred by operator decision (D-120-06 wording lock, D-120-04 NULL size is a non-case); `120-01-SUMMARY.md` uses the `requirements-addressed` key, so `summary-extract` reads empty for IMPT-19/20 (the verification report is authoritative); an optional wording tweak to the position-mapping doc's two 11v11 sentences; Phase 121's one-row layout headroom is 5px on macOS system-ui (A-04).
 
 - **v5.9 named residuals** (info-level, accepted at the close) — a 60s `matches.all` cache window after a 9→7→9 squad-size edit (a mismatch is still refused loudly by D-117-14); `matches.formation` stays non-NULL in the column after 9→7 with no re-import (hidden at the API by design); no committed test covers a same-session failed Regenerate (a verifier scratch proved it; rules 1 and 5); IMPT-15's wording omits the 1-3-2-3 LB/RB carve-out (D-117-04); SUMMARY requirement frontmatter keys vary (`requirements-addressed` vs `requirements`), so `summary-extract` reads empty for four requirements; 116 IN-04 (V16 collision pre-check measured on prod only), skipped as designed fail-loud.
 
@@ -1138,8 +1152,23 @@ and the `LeagueStandingsTable` `useCanWrite()` gate — both shipped (OPS-14, VI
 | Store the formation on the match, **set only by import**; refuse a contradicting CSV loudly | The CSV carries no formation. Picking it at import and storing it (V17) keeps re-imports consistent; a mismatch is a 400 naming the column, never a silent re-map | ✓ Good — v5.9 (D-117-01/03/14) |
 | Prove a bootstrap change on a **real throwaway project**, not a source read | v5.8 closed OPS-19 on an SDK read. The first live run failed at the WIF pool create (IAM lag); only the second run, after a bounded wait, proved backups on | ✓ Good — v5.9 (OPS-20) |
 | Normalize an archived report's **status synonym** rather than skip the open-items scan | 1.16.0's `audit-open` rejects `status: verified`. Two fully resolved archived reports were changed to `passed` (status line only, operator-approved) so the close ran a real scan | ✓ Good — v5.9 close (`37331620`) |
+| Key a format guard on a **signature the other format's real export cannot carry** | Non-zero LF/RF minutes were chosen only after reading a real 7v7 export's columns (GK,LB,RB,LM,CM,RM,ST), so a genuine 7v7 game is never refused; the guard reads the existing `effectiveSquadSize` | ✓ Good — v5.10 (D-120-01/02/04) |
+| Cap card badges in a **pure helper** and compute tiers after the cap | `selectCardBadges` is unit-testable without layout; the unchanged tier code reads the capped list, so ≤6-position cards are byte-identical | ✓ Good — v5.10 (CARD-25/26, A-02) |
+| Check every row of a mapping doc **against the code** by a one-time scratch run, not a new test | 25 mapped and 3 refused rows were proven against `translate()` once; no doc-drift guard was added (calibration rules 1 and 5) | ✓ Good — v5.10 (DOC-27, D-122-06) |
 
-## Current State: v5.9 complete (shipped 2026-10-09)
+## Current State: v5.10 complete (shipped 2026-10-16)
+
+**122 phases complete across v0.1–v5.10.**
+
+- v5.10 (Phases 120–122): a 9v9 SubTime CSV confirmed into a 7v7 tournament is refused before any
+  write, the trading card shows at most 6 position badges on one row, and
+  `docs/POSITION-MAPPING.md` documents every SubTime column's stored position per format and
+  formation. Frontend suite: **627 tests** in 48 files; backend `mvn -B test` 201 tests green.
+  IMPT-19, IMPT-20, CARD-25, CARD-26, DOC-27, DOC-28
+- **The closeout was verified**: audit-open was clear and all three phases read `passed`. 2 items
+  acknowledged at earlier closes are still suppressed.
+
+### Previous state: v5.9 complete (shipped 2026-10-09)
 
 **119 phases complete across v0.1–v5.9.**
 
@@ -1520,3 +1549,4 @@ This document evolves at phase transitions and milestone boundaries.
 *2026-10-15 after Phase 120 (Import Guard for Non-9v9 Tournaments): IMPT-19/IMPT-20 moved Active → Validated. UAT 2/2, verification passed after the WR-01 re-verify, VALIDATION nyquist_compliant, SECURITY threats_open 0.*
 *2026-10-16 after Phase 121 (Trading Card Badge Cap): CARD-25/CARD-26 moved Active → Validated. UAT 3/3 (incl. the WR-01 non-macOS headroom check), verification passed, VALIDATION nyquist_compliant, SECURITY threats_open 0. UAT surfaced pre-fix CSV import data (match 17, 2026-03-16: 63 zero-minute position rows) that filled every All-time card to 6 badges — cleaned locally; a read-only prod check (2026-10-16) found none, so prod needed no change.*
 *2026-10-16 after Phase 122 (Position Mapping Doc): DOC-27/DOC-28 moved Active → Validated. Verification passed 9/9 (no human items), VALIDATION nyquist_compliant, SECURITY threats_open 0; all 7 code-review findings (3 warning, 4 info, all wording) fixed in 200dadc6 under rule 2. Last phase of v5.10.*
+*2026-10-16 after v5.10 milestone. Shipped and archived v5.10 Import Guard, Card Badges & Position Map (Phases 120–122, 3 plans, 6/6 requirements; audit tech_debt with 0 blockers). Closeout `verified_closeout`: 0 newly acknowledged, 2 carried forward.*

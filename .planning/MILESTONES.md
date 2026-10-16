@@ -1,5 +1,41 @@
 # Milestones
 
+## v5.10 Import Guard, Card Badges & Position Map (Shipped: 2026-10-16)
+
+**Phases completed:** 3 phases (120–122), 3 plans, 11 tasks (counted from `<task>` blocks; the CLI tally of 3 undercounts)
+
+**Goal:** Stop a 9v9 SubTime file being imported into a tournament of another format, keep the
+trading card's position badges on one row, and write down how SubTime position labels translate
+into stored app positions.
+
+**Stats:** 71 commits before the close commits; milestone started 2026-10-14, shipped 2026-10-16.
+50 files +5,662 / −62 overall; outside `.planning/`, 8 files in `backend/`, `frontend/`, `docs/`
+and README +605 / −34. No schema change, so V18 is still next. Git range: tag `v5.9` → tag `v5.10`.
+
+**Requirements:** 6/6 satisfied: IMPT-19, IMPT-20 (Phase 120); CARD-25, CARD-26 (Phase 121);
+DOC-27, DOC-28 (Phase 122). The milestone audit returned **`tech_debt`** with 0 blockers (6/6
+requirements, 3/3 phases, 5/5 integration, 4/4 flows). The Phase 121 items from its first pass were
+resolved the same day: IN-01 docstring fixed (`a20758f2`), WR-01 closed by 121-UAT test 3, IN-03
+skipped by the operator, and the stale verification header corrected and re-fingerprinted.
+
+**Closeout:** `verified_closeout`. `audit-open` was clear and all three phases read `passed`.
+Known verification overrides: 0 newly acknowledged, 2 carried forward from a prior close (see
+STATE.md Deferred Items).
+
+**Known gaps (non-blocking):** none against requirements. Deferred or record-only: 121 IN-02
+(pre-existing tier ranking by rounded pct, frozen by D-03/CARD-26); 120 IN-01/IN-02 (operator
+decisions D-120-06, D-120-04); `120-01-SUMMARY.md` uses `requirements-addressed`, so
+`summary-extract` reads empty for it; an optional wording tweak to the mapping doc's two 11v11
+sentences.
+
+**Key accomplishments:**
+
+- A 9v9 SubTime CSV (non-zero LF or RF minutes) confirmed into a 7v7 tournament is refused with a 400 before any write, in create and attach mode, naming the tournament's format; a real 7v7 export (GK, LB, RB, LM, CM, RM, ST) still imports with the unchanged 7v7 translation, pinned by a unit test. 11v11 is deliberately unguarded (D-120-03).
+- PlayerTradingCard now shows at most 6 position badges (most raw minutes, GK→ST display order, pitch-order tie-break, no "+N", pct as share of all minutes), via a new pure `selectCardBadges` helper; six 3-letter badges fit on one row in a real browser with the original spacing, and tiers are computed after the cap.
+- `docs/POSITION-MAPPING.md` gives a manager-facing table each for 7v7, 9v9 1-2-1-2-2-1 and 9v9 1-3-2-3 (25 mapped and 3 refused rows, each proven against `translate()`), explains the LM+RM merge, pass-through with the CF→ST exception, the formation default and the three refusals verbatim, notes 11v11 as pending a real export, and is linked from the README.
+
+---
+
 ## v5.9 Position Roles, Formation Import & gsd-core 1.16 (Shipped: 2026-10-09)
 
 **Phases completed:** 4 phases (116–119), 19 plans, 69 tasks (counted from `<task>` blocks; the CLI tally of 25 undercounts)

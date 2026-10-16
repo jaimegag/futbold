@@ -2,38 +2,37 @@
 gsd_state_version: "1.0"
 milestone: v5.10
 milestone_name: Import Guard, Card Badges & Position Map
-current_phase: 122
-status: completed
-stopped_at: Phase 122 complete — all phases complete
-last_updated: "2026-10-16T04:13:26.799Z"
+status: Awaiting next milestone
+stopped_at: v5.10 archived 2026-10-16; no active milestone — next is /gsd-new-milestone (Phase 123)
+last_updated: "2026-10-16T14:45:53.521Z"
 last_activity: 2026-10-16
-last_activity_desc: Phase 122 complete
-state_head: 7e9a3b10ce09eb8885f3ae404fe5ad9961484abe
+last_activity_desc: Milestone v5.10 completed and archived
+state_head: 8c25fbcd8c9fed1f22ed0b2bc33da050d4f84740
 progress:
   total_phases: 3
   completed_phases: 3
   total_plans: 3
   completed_plans: 3
-  percent: 100
+current_phase: 122
 ---
 
 # Project State: Futbold
 
 ## Project Reference
 
-See: .planning/PROJECT.md (updated 2026-10-14 at the v5.10 milestone start)
+See: .planning/PROJECT.md (updated 2026-10-16 at the v5.10 close)
 
 **Core value:** A manager can run their entire team — roster to results — in one place, with stats flowing in automatically from SubTime CSV exports and available to players without extra work.
-**Current focus:** Phase 122 — Position Mapping Doc
+**Current focus:** Planning next milestone (starts at Phase 123; next Flyway migration V18)
 
 ---
 
 ## Current Position
 
-Phase: 122
-Plan: 01 of 01 complete
-Status: All phases complete
-Last activity: 2026-10-16 — Phase 122 complete
+Phase: Milestone v5.10 complete
+Plan: —
+Status: Awaiting next milestone
+Last activity: 2026-10-16 — Milestone v5.10 completed and archived
 
 ## Milestone History — v5.1 (closed 2026-09-19)
 
@@ -95,7 +94,7 @@ promoted from PROJECT.md, and one Phase 80 residual. Same posture as v4.1 and v4
 
 ## Open Gaps Carried Forward
 
-- **`.planning/todos/pending/` holds one todo at the v5.9 close.** It is
+- **`.planning/todos/pending/` holds one todo at the v5.10 close.** It is
   `resolves_phase: null` and tooling-only: the gsd-core monitor
   (`2026-08-03-gsd-core-audit-open-count-cap-and-milestone-name.md`), carried as an acknowledged
   item. The CLAUDE.md version-staleness todo was closed
@@ -134,7 +133,7 @@ promoted from PROJECT.md, and one Phase 80 residual. Same posture as v4.1 and v4
 
 ### Carried Forward
 
-- **v5.9 roadmap (this milestone).** Four phases, 14/14 requirements mapped, `granularity: coarse`.
+- **v5.9 roadmap (shipped 2026-10-09).** Four phases, 14/14 requirements mapped, `granularity: coarse`.
   Phase 116 (POS-09, POS-10, POS-11, IMPT-15, IMPT-16): LW/RW move to the fwd group and the forward
   line orders LW, ST, RW, which re-opens Phase 99's pitch-faithful order (it lives in `Position.java`
   / `POSITIONS`, `COLUMN_RANK`, the card `indexOf` sort and the enum-ordinal badge order, so all
@@ -299,12 +298,12 @@ promoted from PROJECT.md, and one Phase 80 residual. Same posture as v4.1 and v4
 ## Session Continuity
 
 Last session: 2026-10-16T03:59:25.184Z
-Stopped at: Phase 122 complete — all phases complete
+Stopped at: v5.10 archived 2026-10-16; no active milestone — next is /gsd-new-milestone (Phase 123)
 Resume file: None
 
 ## Operator Next Steps
 
-- Discuss Phase 120 with /gsd-discuss-phase 120 (no 120-CONTEXT.md yet; Phase 120 has no UI hint)
+- Start the next milestone with /gsd-new-milestone
 
 ### Quick Tasks Completed
 
@@ -610,6 +609,10 @@ REQUIREMENTS.md under `.planning/milestones/`.
 
 Acknowledgement suppresses an item from `audit-open` only while its observed state is unchanged;
 edit the artifact and it resurfaces at the next scan and must be acknowledged again.
+
+**v5.10 close (2026-10-16):** **0 items newly acknowledged** — `audit-open` was clear, and all
+three phases (120–122) read `passed`. 2 previously acknowledged items are still suppressed and
+carried forward. Closeout: `verified_closeout`.
 
 **v5.9 close (2026-10-09):** **0 items newly acknowledged** — `audit-open` was clear, and all four
 phases read `passed` (116/117/118 re-verified after the audit cleanup, `f87d19c0`). The scan first

@@ -28,8 +28,9 @@ function pitchIndex(position: string): number {
  * - D-04: each `pct` is the share of ALL minutes, hidden positions included, rounded like the
  *   Stats tab's PositionBars. The shown values may therefore sum to less than 100.
  *
- * Tiers (primary/secondary) are the caller's job and are computed over this capped list
- * (D-03): the top 4 by share are always inside the top 6 by minutes.
+ * Tiers (primary/secondary) are the caller's job and must be computed over this capped list
+ * (D-03, A-02): for exact shares the top 4 always lie inside the top 6 by minutes, but tiers rank
+ * by rounded pct, so a rounding tie can otherwise give a hidden position a tier.
  */
 export function selectCardBadges(breakdown: readonly PositionMinute[]): CardBadge[] {
   const totalMinutes = breakdown.reduce((s, pm) => s + pm.minutes, 0);

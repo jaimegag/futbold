@@ -422,7 +422,7 @@ export function PlayerTradingCard({
               </div>
             )}
 
-            {/* Position badge row — at most 6 badges by minutes, in pitch order (selectCardBadges); top-4 by pct get primary/secondary tiers; flex-wrap stays as a safety net (D-06) */}
+            {/* Position badge row — at most CARD_BADGE_CAP badges by minutes, in pitch order (selectCardBadges); top-4 by pct get primary/secondary tiers; flex-wrap stays as a safety net (D-06) */}
             <div className="flex gap-1 justify-center flex-wrap">
               {badges.length > 0 ? badges.map(b => {
                 const isPrimary = b.position === primaryPos;

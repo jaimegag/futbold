@@ -25,10 +25,11 @@
 - Do NOT backtick a path that is not tracked, such as a scratch file.
 - Position codes (`LCB`, `LM`) and "refused (400)" cells do not begin with a prefix, so they are safe.
 
-**Real-export columns** (the fixtures do not all have a column-header row):
-- `test-game-9v9-1323.csv` line 3 is a true header: `Name,  Play Time (mins), GK,LB,CB,RB,LM,RM,LF,CF,RF, Bench`
-- `test-game.csv` (7v7) and `test-game-9v9.csv` (1-2-1-2-2-1) line 3 is only `     Name,  Number, Play Time (mins)`. The rows carry `label,minutes` pairs, e.g. 7v7 `Anders  ,3,36, LM,10,RB,0,CM,4,LB,21,,` and 9v9 `Alvaro  ,4,31, RF,20,RB,11,,`.
-- So the executor must derive the 7v7 and 9v9 column sets from the union of labels across the data rows, e.g. `grep -o` over all rows. Do not copy from memory. The CONTEXT lists `GK,LB,RB,LM,CM,RM,ST` (7v7) and `GK,LB,RB,LM,CM,RM,LF,RF,ST` (9v9); confirm against the rows.
+**Real-export columns.** Every fixture has a position header row, the one `CsvParser` reads. *(This replaces an earlier draft that said two fixtures had none. That was wrong: their line 3 belongs to an earlier section of the file.)*
+- `test-game.csv` (7v7) line 15: `Name,  Play Time (mins), GK,LB,RB,LM,CM,RM,ST, Bench`
+- `test-game-9v9.csv` (1-2-1-2-2-1) line 19: `Name,  Play Time (mins), GK,LB,RB,LM,CM,RM,LF,RF,ST, Bench`
+- `test-game-9v9-1323.csv` (1-3-2-3) line 3: `Name,  Play Time (mins), GK,LB,CB,RB,LM,RM,LF,CF,RF, Bench`
+- Read the column sets from these header rows, not from memory. All three match the lists in CONTEXT D-122-01.
 
 **Refusal strings, exact** (`backend/src/main/java/com/futbold/csvimport/CsvImportService.java`). Quote with `<...>` placeholders:
 - Formation signature (9v9, lines ~281-285):

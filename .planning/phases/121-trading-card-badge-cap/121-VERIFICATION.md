@@ -10,7 +10,7 @@ covered_files:
   - frontend/src/features/player-detail/PlayerTradingCard.tsx
   - frontend/src/features/player-detail/cardBadges.test.ts
   - frontend/src/features/player-detail/cardBadges.ts
-covered_digest: "v3:sha256:f9c68de2195f3c294a11880eaf15c3d737db069869752e01c1e0aa6e91011270"
+covered_digest: "v3:sha256:007b6162de6a4133dffdf53db2ced1c0c6ce61ac161e679a41cc87289fab8c2f"
 behavior_unverified: 0
 overrides_applied: 0
 human_verification:
@@ -29,8 +29,8 @@ human_verification:
 
 **Phase Goal:** A player's trading card keeps its position badges on a single row however many positions the player has played, so the card's bottom labels sit in the same place on every card.
 **Verified:** 2026-10-15T17:19:54Z
-**Status:** human_needed
-**Re-verification:** No — initial verification
+**Status:** passed
+**Re-verification:** Yes, scoped (2026-10-16). The three human items below were closed by **121-UAT.md** (3/3 passed, test 3 on 2026-10-16), which is why the frontmatter reads `passed`; this header still said `human_needed` and is corrected here. The report then went stale because `a20758f2` (review IN-01) changed the two covered source files. `git show a20758f2 -- frontend` is comment-only: the `selectCardBadges` docstring now states the A-02 rounding caveat, and the badge-row JSX comment names `CARD_BADGE_CAP` instead of `6`. No code token changed. On `a20758f2`: `npm run lint` clean, `npm run build` green, `vitest run --no-file-parallelism` 48 files / 627 tests passed. All truths carry forward unchanged; the review dispositions are in `121-REVIEW-DISPOSITION.md` (0 open).
 
 ## Goal Achievement
 

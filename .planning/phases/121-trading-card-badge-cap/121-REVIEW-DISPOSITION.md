@@ -5,21 +5,21 @@ titles: json
 findings:
   - id: WR-01
     severity: warning
-    disposition: open
+    disposition: skipped
     title: "The one-row guarantee was measured with 5px of headroom, on one platform only"
   - id: IN-01
     severity: info
-    disposition: open
+    disposition: fixed
     title: "The docstring's \"always inside the top 6\" invariant is false under rounded pct"
   - id: IN-02
     severity: info
-    disposition: open
+    disposition: deferred
     title: "Tier primary ranks by rounded pct while the cap ranks by raw minutes (pre-existing, locked)"
   - id: IN-03
     severity: info
-    disposition: open
+    disposition: skipped
     title: "The WORST_CASE fixture is duplicated across both test files"
-open: 4
+open: 0
 total: 4
 recorded: 2026-10-15T17:16:59.004Z
 ---
@@ -28,10 +28,10 @@ recorded: 2026-10-15T17:16:59.004Z
 
 | Finding | Severity | Disposition | Source |
 |---------|----------|-------------|--------|
-| WR-01 | warning | open | - |
-| IN-01 | info | open | - |
-| IN-02 | info | open | - |
-| IN-03 | info | open | - |
+| WR-01 | warning | skipped | No code change needed: review fix option (a) taken — 121-UAT.md test 3 confirmed one row on a non-macOS font (passed 2026-10-16) |
+| IN-01 | info | fixed | a20758f2 — docstring corrected (cheap prose fix, CLAUDE.md rule 2); JSX comment names CARD_BADGE_CAP |
+| IN-02 | info | deferred | Pre-existing tier ranking frozen by D-03/CARD-26; not a phase 121 defect. If revisited, tie-break byPct on minutes (see 121-REVIEW.md) |
+| IN-03 | info | skipped | Operator decision 2026-10-16: optional fixture dedup, not pursued |
 
 Dispositions: `open` (recorded, not yet triaged), `fixed`, `skipped`, `deferred`.
 Set `deferred` by hand and put the reason in the Source cell; both are preserved. A `|` in the reason is kept as prose and escaped on the next run.

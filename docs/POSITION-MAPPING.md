@@ -16,7 +16,8 @@ store for each position column in the CSV? The answer depends on the tournament'
 
 ## 7v7
 
-A real 7v7 SubTime export has these columns.
+A real 7v7 SubTime export has the columns below, in this order. The last row lists columns it never
+has, which are refused.
 
 | SubTime column | Stored as |
 |---|---|
@@ -33,8 +34,9 @@ LCB and RCB are the left and right centre-backs.
 
 ## 9v9, formation 1-2-1-2-2-1
 
-A real SubTime export of a game played in the 1-2-1-2-2-1 formation has these columns. This is the
-formation shown on the import's Formation picker.
+A real SubTime export of a game played in the 1-2-1-2-2-1 formation has the columns below, in this
+order. The last row lists columns it never has, which are refused. Pick this formation on the
+import's Formation picker, where it is listed as "1-2-1-2-2-1 (default)".
 
 | SubTime column | Stored as |
 |---|---|
@@ -53,8 +55,9 @@ CDM is the defensive midfielder. LCM and RCM are the left and right centre midfi
 
 ## 9v9, formation 1-3-2-3
 
-A real SubTime export of a game played in the 1-3-2-3 formation has these columns. This is the
-formation shown on the import's Formation picker.
+A real SubTime export of a game played in the 1-3-2-3 formation has the columns below, in this order.
+The last row lists columns it never has, which are refused. Pick this formation on the import's
+Formation picker, where it is listed as "1-3-2-3".
 
 | SubTime column | Stored as |
 |---|---|
@@ -85,17 +88,18 @@ only case where two columns are combined. Any other two columns that end up as t
 position for one player stop the import, and the message names both columns. See
 [Two columns, one position](#two-columns-one-position).
 
-### Columns not in a table are stored as written
+### Columns not in a table are stored as written (7v7 and 9v9)
 
-A column missing from a scenario's table is stored exactly as SubTime wrote it. For example, CB in a 7v7
-match is stored as CB.
+In the three scenarios above, a column missing from the table is stored exactly as SubTime wrote it.
+For example, CB in a 7v7 match is stored as CB. This page says nothing yet about 11v11 (see
+[11v11](#11v11)).
 
 One exception: CF is always stored as ST, so a CF column in a 7v7 match is stored as ST. Under
 1-2-1-2-2-1 a CF column is refused instead (see its table).
 
 ### Which formation a 9v9 import uses
 
-- The Formation picker appears only when the tournament is 9v9. 7v7 has no formation.
+- The Formation picker appears only when the tournament is 9v9. 7v7 and 11v11 have no formation.
 - It starts on the match's saved formation when you import into an existing match. Otherwise it starts
   on 1-2-1-2-2-1, shown as "1-2-1-2-2-1 (default)".
 - The import uses whatever the picker shows. If no formation is sent, the app uses the match's saved
@@ -129,14 +133,15 @@ The message names the column and both formations. For example:
 - **Meaning:** a 9v9 game was picked into a 7v7 tournament.
 - **Why it exists:** so a 9v9 game is never stored under 7v7 roles.
 - **Fix:** pick the 9v9 tournament the game belongs to. When importing into an existing match, pick a
-  match in a 9v9 tournament. If the tournament really is 9v9 but its Squad Size says 7, or is empty
-  (which counts as 7v7), edit the tournament's Squad Size to 9 first.
+  match in a 9v9 tournament. If the tournament really is 9v9 but its Squad Size shows 7, edit the
+  tournament's Squad Size to 9 first.
 
 ### Two columns, one position
 
 `Position labels <first column> and <second column> both map to <position> for <player> in this <format> — remove one column from the CSV and re-import.`
 
-Here `<format>` reads `7v7 match` or `9v9 match (formation 1-3-2-3)`.
+Here `<format>` names the match's format, for example `7v7 match` or
+`9v9 match (formation 1-2-1-2-2-1)`. A 9v9 match always names its formation.
 
 - **Meaning:** two columns of the same player would be stored as the same position. The only
   exception is the LM and RM merge under 1-3-2-3, described above.
@@ -154,7 +159,8 @@ The two-columns-one-position refusal still does.
 The tables were checked row by row against the code when this page was written (v5.10).
 
 - `backend/src/main/java/com/futbold/csvimport/PositionLabelTranslator.java` — its `translate()` and
-  the Javadoc table above it define the mapping (D-117-04). That table is where a change is made.
+  the class Javadoc table define the mapping (D-117-04). A mapped row changes there; a refused row
+  changes in `CsvImportService`'s two refusal sets.
 - `backend/src/main/java/com/futbold/csvimport/CsvImportService.java` — holds the refusals and the
   LM+RM merge. The LM+RM merge is D-117-06, the wrong-formation refusal is D-117-14, and the 7v7
   refusal is D-120-01 and D-120-03.

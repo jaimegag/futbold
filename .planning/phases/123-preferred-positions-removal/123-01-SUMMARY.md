@@ -148,7 +148,7 @@ None.
 
 ## Threat Flags
 
-None. The only new surface is none: the plan removes a field and a table, and takes no new untrusted input.
+None. The plan removes a field and a table and takes no new untrusted input.
 
 ## User Setup Required
 

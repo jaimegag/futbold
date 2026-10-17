@@ -5,16 +5,16 @@ milestone_name: Roster Rework, Residuals & Railway Off
 current_phase: 123
 current_phase_name: Preferred Positions Removal
 status: executing
-stopped_at: Phase 123 planned (4 plans, 3 waves; checker passed after 1 revision) — next /gsd-execute-phase 123
-last_updated: "2026-10-17T22:05:33.460Z"
+stopped_at: Completed 123-01-PLAN.md (backend + V18, local and unpushed); 123-02 done; next 123-03 export and ship
+last_updated: "2026-10-17T23:18:19.769Z"
 last_activity: 2026-10-17
 last_activity_desc: Phase 123 execution started
-state_head: eb2a2382bf38cbc8135f62dcf8d830f78444375b
+state_head: d21c6dce915ca39d641ab139947adea34ea880a3
 progress:
   total_phases: 4
   completed_phases: 0
   total_plans: 4
-  completed_plans: 0
+  completed_plans: 2
 ---
 
 # Project State: Futbold
@@ -31,8 +31,8 @@ See: .planning/PROJECT.md (updated 2026-10-17 at the v6.0 start)
 ## Current Position
 
 Phase: 123 (Preferred Positions Removal) — EXECUTING
-Plan: 1 of 4
-Status: Executing Phase 123
+Plan: 3 of 4
+Status: Ready to execute Plan 03 (export checkpoint)
 Last activity: 2026-10-17 — Phase 123 execution started
 
 Progress: [░░░░░░░░░░] 0% (0/4 phases)
@@ -322,9 +322,9 @@ promoted from PROJECT.md, and one Phase 80 residual. Same posture as v4.1 and v4
 
 ## Session Continuity
 
-Last session: 2026-10-17T21:07:43.535Z
-Stopped at: Phase 123 context gathered; UI-SPEC waived (D-09) — next /gsd-plan-phase 123 --skip-ui
-Resume file: .planning/phases/123-preferred-positions-removal/123-CONTEXT.md
+Last session: 2026-10-17T23:18:19.738Z
+Stopped at: Completed 123-01-PLAN.md
+Resume file: None
 
 ## Operator Next Steps
 
@@ -466,6 +466,7 @@ Resume file: .planning/phases/123-preferred-positions-removal/123-CONTEXT.md
 | Phase 120 P01 | single session | 2 tasks | 2 files |
 | Phase 121 P01 | 8min | 3 tasks | 4 files |
 | Phase 122 P01 | 5 min | 3 tasks | 2 files |
+| Phase 123 P01 | 6 min | 3 tasks | 20 files |
 
 ## Decisions
 

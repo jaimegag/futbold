@@ -278,12 +278,12 @@ positions the app shows. The `Position` vocabulary stays, because imports and ac
      `cd backend && mvn -B verify` and `cd frontend && npm run lint && npm run test && npm run build`
      pass (CLAUDE.md test gates).
 
-**Plans**: 1/4 plans executed
+**Plans**: 2/4 plans executed
 
 Plans:
 **Wave 1**
 
-- [ ] 123-01-PLAN.md — Backend and schema (POS-12, POS-13, POS-14). Tracer: create and edit a player with name and jersey only, over raw JSON, through the trimmed `PlayerDto`/`PlayerService`/`Player` and the V18 schema (`DROP TABLE player_positions`), red-checked in `PlayerControllerIT` with a `PlayerViewControllerIT` no-`positions` assertion (D-05). Then the DB-migration suite at 11 tables with its fixture and self-checked README figure, the demo seed loading on V18, the CLAUDE.md/README/DB-MIGRATION wording, and full `mvn -B verify`
+- [x] 123-01-PLAN.md — Backend and schema (POS-12, POS-13, POS-14). Tracer: create and edit a player with name and jersey only, over raw JSON, through the trimmed `PlayerDto`/`PlayerService`/`Player` and the V18 schema (`DROP TABLE player_positions`), red-checked in `PlayerControllerIT` with a `PlayerViewControllerIT` no-`positions` assertion (D-05). Then the DB-migration suite at 11 tables with its fixture and self-checked README figure, the demo seed loading on V18, the CLAUDE.md/README/DB-MIGRATION wording, and full `mvn -B verify`
 - [x] 123-02-PLAN.md — Frontend (POS-12, POS-13). Tracer: the Add/Edit player dialogs save exactly `{name, jerseyNumber}` through the real form, mutation and fetch (new `PlayerForm.test.tsx`, D-10). Then `/roster` without the Preferred column and the mobile `Pref` row, keeping `Actual` (D-08), and the Stats tab without its Preferred Positions block (D-07). `PositionBadge.tsx` is kept for Phase 124. Frontend gate
 
 **Wave 2**
@@ -428,7 +428,7 @@ recorded as named residuals._
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 123 — Preferred Positions Removal | 1/4 | In Progress | - |
+| 123 — Preferred Positions Removal | 2/4 | In Progress | - |
 | 124 — Roster Rework | 0/TBD | Not started | - |
 | 125 — Railway Teardown & Paused Docs | 0/TBD | Not started | - |
 | 126 — Residuals Paydown | 0/TBD | Not started | - |

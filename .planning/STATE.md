@@ -2,15 +2,19 @@
 gsd_state_version: "1.0"
 milestone: v6.0
 milestone_name: Roster Rework, Residuals & Railway Off
+current_phase: 123
+current_phase_name: Preferred Positions Removal
 status: planning
-last_updated: "2026-10-17T20:10:14.000Z"
+stopped_at: Phase 123 context gathered; UI-SPEC waived (D-09) — next /gsd-plan-phase 123 --skip-ui
+last_updated: "2026-10-17T21:07:43.560Z"
 last_activity: 2026-10-17
+last_activity_desc: v6.0 roadmap created (Phases 123–126, 19/19 requirements mapped)
+state_head: a24b9be2b3f95c30605c2975bc7d7cd9c5f850c8
 progress:
   total_phases: 4
   completed_phases: 0
   total_plans: 0
   completed_plans: 0
-  percent: 0
 ---
 
 # Project State: Futbold
@@ -318,9 +322,9 @@ promoted from PROJECT.md, and one Phase 80 residual. Same posture as v4.1 and v4
 
 ## Session Continuity
 
-Last session: 2026-10-17T20:10:14.000Z
-Stopped at: v6.0 roadmap created 2026-10-17 (Phases 123–126); Phase 123 not yet discussed (no 123-CONTEXT.md, no 123-UI-SPEC.md)
-Resume file: None
+Last session: 2026-10-17T21:07:43.535Z
+Stopped at: Phase 123 context gathered; UI-SPEC waived (D-09) — next /gsd-plan-phase 123 --skip-ui
+Resume file: .planning/phases/123-preferred-positions-removal/123-CONTEXT.md
 
 ## Operator Next Steps
 

@@ -1,0 +1,90 @@
+# Requirements: Futbold
+
+**Defined:** 2026-10-17
+**Core Value:** A manager can run their entire team — roster to results — in one place, with stats flowing in automatically from SubTime CSV exports and available to players without extra work.
+
+## v6.0 Requirements
+
+Requirements for milestone v6.0 Roster Rework, Residuals & Railway Off. Each maps to one roadmap phase.
+
+### Preferred Positions Removal
+
+- [ ] **POS-12**: A manager can add or edit a player without choosing any positions — the "Main positions" field is gone from the player form
+- [ ] **POS-13**: Preferred positions no longer appear on `/roster` (desktop table and mobile card stack) or in the player view's Stats tab, and the player API no longer returns a `positions` field
+- [ ] **POS-14**: Existing preferred-position data is exported to a local file, then Flyway V18 drops the `player_positions` table; the app boots on V18 and both backend and frontend suites pass
+
+### Roster
+
+- [ ] **ROST-19**: "Actual Positions" badges carry the GK/DEF/MID/FWD group color coding that preferred positions used to have
+- [ ] **ROST-20**: Row actions are labeled text pills (Edit, Deactivate or Reactivate, Get Link, Delete) instead of icon buttons, and the mobile card stack still fits at 360px with no horizontal scroll
+- [ ] **ROST-21**: The Actions header is centered over the action pills
+- [ ] **ROST-22**: A sortable "Last appeared" column shows the date of the player's most recent match, blank for a player who has never played
+- [ ] **ROST-23**: A season tag shows the season of the earliest tournament the player was in a squad for, blank until their first squad
+- [ ] **ROST-24**: A deactivated player's name cannot be reached by keyboard — it is not in the tab order and is not exposed as a link
+
+### Railway Off
+
+- [ ] **OPS-21**: A teardown runbook (`docs/RAILWAY-TEARDOWN.md`) covers deleting the Railway project, its services and its Postgres, removing the `RAILWAY_TOKEN` GitHub secret, downgrading or cancelling the plan so cost reaches $0, and how to restart later
+- [ ] **OPS-22**: A teardown script deletes the Railway project via the Railway CLI only after the operator types the project name, then removes the GitHub secret via `gh`; a dry run makes no changes
+- [ ] **OPS-23**: `ci-railway.yml`, `docs/RAILWAY-SETUP.md`, README and CLAUDE.md describe Railway as paused, with Cloud Run as the only live deploy target
+
+### Residuals
+
+- [ ] **IMPT-21**: When a 9v9 CSV is attached to a match in a 7v7 tournament, the refusal message tells the operator to use a 9v9 tournament's match (120 IN-01)
+- [ ] **TEST-27**: A confirm-level test again proves a NULL squad size is treated as 7, by adding `null` to an existing parameterized case rather than a new test (120 IN-02)
+- [ ] **CARD-27**: When the trading card ranks positions for its tiers, a rounded-percentage tie is broken by raw minutes before pitch order, so a position with fewer minutes cannot take the primary tier (121 IN-02)
+- [ ] **MATCH-16**: A tournament's squad size can be edited only while it has no matches; once it has one, the Edit form shows squad size read-only with a note ("Squad size is fixed once matches exist — delete the matches to change it") and the backend refuses a changed size with 409 (closes the v5.9 `matches.all` cache window and leftover-formation residuals)
+- [ ] **TEST-28**: A committed test covers a Get Link Regenerate that fails within the same session (v5.9, Phase 119)
+- [ ] **DOC-29**: The position-mapping doc's two 11v11 sentences are reworded, and IMPT-15's 1-3-2-3 LB/RB carve-out is written down
+- [ ] **DOC-30**: The four archived SUMMARY files that use the `requirements-addressed` key use `requirements` instead, so `summary-extract` reads them
+
+## Future Requirements
+
+None carried. SEED-001 (GCP identity history scrub) stays dormant until the repo leaves private.
+
+## Out of Scope
+
+| Feature | Reason |
+|---------|--------|
+| Photo-missing marker on the roster | The initials avatar already makes a missing photo obvious (operator, 2026-10-17) |
+| Share-link status on the roster | Not useful enough to earn a column (operator, 2026-10-17) |
+| Manager notes / unavailable flag | Offered at scoping, not selected |
+| Re-translating existing match positions after a squad-size change | MATCH-16 removes the edit path instead; a wrong size on a tournament with matches is fixed by delete and recreate |
+| Deleting the Railway repo artifacts | Kept dormant and marked paused so a restart needs no rebuild (operator, 2026-10-17) |
+| Exporting Railway Postgres before teardown | Cloud SQL holds the real data (operator, 2026-10-17) |
+| Podium toggle label-in-name (WCAG 2.5.3) | Declined in v5.4 with a recorded reason (D-04); removed from the carried list |
+| Phase 121 one-row headroom (5px on macOS system-ui, A-04) | Closed by record: measured and passed in a real browser at UAT |
+| 116 IN-04 (V16 collision pre-check measured on prod only) | Closed by record: the pre-check fails loudly by design |
+
+## Traceability
+
+| Requirement | Phase | Status |
+|-------------|-------|--------|
+| POS-12 | TBD | Pending |
+| POS-13 | TBD | Pending |
+| POS-14 | TBD | Pending |
+| ROST-19 | TBD | Pending |
+| ROST-20 | TBD | Pending |
+| ROST-21 | TBD | Pending |
+| ROST-22 | TBD | Pending |
+| ROST-23 | TBD | Pending |
+| ROST-24 | TBD | Pending |
+| OPS-21 | TBD | Pending |
+| OPS-22 | TBD | Pending |
+| OPS-23 | TBD | Pending |
+| IMPT-21 | TBD | Pending |
+| TEST-27 | TBD | Pending |
+| CARD-27 | TBD | Pending |
+| MATCH-16 | TBD | Pending |
+| TEST-28 | TBD | Pending |
+| DOC-29 | TBD | Pending |
+| DOC-30 | TBD | Pending |
+
+**Coverage:**
+- v6.0 requirements: 19 total
+- Mapped to phases: 0 (filled by roadmap)
+- Unmapped: 19
+
+---
+*Requirements defined: 2026-10-17*
+*Last updated: 2026-10-17 after initial definition*

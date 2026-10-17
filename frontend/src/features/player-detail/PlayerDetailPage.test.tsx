@@ -74,7 +74,7 @@ const mockStatsApi = statsApi as unknown as {
   getPositionBreakdown: ReturnType<typeof vi.fn>;
 };
 
-const PLAYER = { id: 1, name: 'Test Player', jerseyNumber: 7, photoUrl: null, positions: ['ST'] };
+const PLAYER = { id: 1, name: 'Test Player', jerseyNumber: 7, photoUrl: null };
 
 function makeStats(overrides?: Partial<StatsResponse>): StatsResponse {
   return {
@@ -533,7 +533,7 @@ describe('PlayerDetailPage Pitch view and shared filter (Phase 109)', () => {
     expect(screen.queryByText('Select a season to see positions.')).toBeNull();
 
     expect(screen.getAllByText('—')).toHaveLength(4);
-    expect(screen.getByText('ST')).toBeDefined();
+    expect(screen.queryByText('Preferred Positions')).toBeNull();
 
     for (const call of mockApi.getStats.mock.calls) {
       const params = call[1] as { tournamentIds?: string[]; seasons?: string[] } | undefined;

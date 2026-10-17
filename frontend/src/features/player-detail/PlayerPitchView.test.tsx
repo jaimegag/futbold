@@ -32,7 +32,7 @@ function makeReady(positionMinutes: PositionMinute[], refreshing = false): Filte
     kind: 'ready',
     refreshing,
     stats: {
-      player: { id: 1, name: 'Test Player', jerseyNumber: 7, photoUrl: null, positions: [] },
+      player: { id: 1, name: 'Test Player', jerseyNumber: 7, photoUrl: null },
       appearances: 10,
       goals: 5,
       assists: 3,

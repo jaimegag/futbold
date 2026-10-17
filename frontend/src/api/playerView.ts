@@ -82,7 +82,6 @@ export interface PlayerInfo {
   name: string;
   jerseyNumber: number;
   photoUrl: string | null;
-  positions: string[];
 }
 
 export interface PositionMinute {

@@ -4,7 +4,7 @@ import type { StatsResponse } from '@/api/playerView';
 
 function makeStats(overrides: Partial<StatsResponse> = {}): StatsResponse {
   return {
-    player: { id: 1, name: 'Test Player', jerseyNumber: 7, photoUrl: null, positions: ['ST'] },
+    player: { id: 1, name: 'Test Player', jerseyNumber: 7, photoUrl: null },
     appearances: 10,
     goals: 5,
     assists: 3,
@@ -14,56 +14,25 @@ function makeStats(overrides: Partial<StatsResponse> = {}): StatsResponse {
   };
 }
 
-describe('StatsTab preferred-vs-actual breakdown (POS-05)', () => {
-  it('renders a Preferred Positions heading with a badge for each of the player\'s preferred positions', () => {
-    render(
-      <StatsTab
-        data={makeStats({
-          player: { id: 1, name: 'Test Player', jerseyNumber: 7, photoUrl: null, positions: ['CB', 'LW'] },
-        })}
-      />,
-    );
-    expect(screen.getByText('Preferred Positions')).toBeDefined();
-    // Both preferred positions render as distinct badges (not just concatenated text)
-    expect(screen.getByText('CB')).toBeDefined();
-    expect(screen.getByText('LW')).toBeDefined();
-  });
+describe('StatsTab shows Actual Positions only (POS-13, D-07)', () => {
+  it('ready mode: renders the Actual Positions bars and no Preferred Positions block', () => {
+    render(<StatsTab data={makeStats({ positionBreakdown: [{ position: 'CAM', minutes: 450 }] })} />);
 
-  it('renders the existing Actual Positions breakdown alongside the new Preferred Positions block', () => {
-    render(
-      <StatsTab
-        data={makeStats({
-          player: { id: 1, name: 'Test Player', jerseyNumber: 7, photoUrl: null, positions: ['ST'] },
-          positionBreakdown: [{ position: 'CAM', minutes: 450 }],
-        })}
-      />,
-    );
-    // Preferred (badge) and Actual (bar chart) both present — the whole point of POS-05.
-    expect(screen.getByText('Preferred Positions')).toBeDefined();
     expect(screen.getByText('Actual Positions')).toBeDefined();
-    // Preferred shows ST as a badge...
-    expect(screen.getByText('ST')).toBeDefined();
-    // ...while Actual shows the distinct CAM bar row — proving the two sections carry independent data.
     expect(screen.getByText('CAM')).toBeDefined();
+    expect(screen.queryByText(/Preferred/)).toBeNull();
   });
 
-  it('renders Preferred Positions section without crashing when the player has no preferred positions', () => {
-    render(
-      <StatsTab
-        data={makeStats({
-          player: { id: 1, name: 'Test Player', jerseyNumber: 7, photoUrl: null, positions: [] },
-          positionBreakdown: [],
-        })}
-      />,
-    );
-    // Heading still renders (silent empty state — no crash), just no badge chips beneath it.
-    expect(screen.getByText('Preferred Positions')).toBeDefined();
+  it('empty breakdown: shows the no-data message and no Preferred Positions block', () => {
+    render(<StatsTab data={makeStats({ positionBreakdown: [] })} />);
+
     expect(screen.getByText('No position data recorded.')).toBeDefined();
+    expect(screen.queryByText(/Preferred/)).toBeNull();
   });
 });
 
 describe('StatsTab placeholderMessage prop (109 D-11, D-12, VIEW-15)', () => {
-  it('ST1: D-11: with placeholderMessage the four totals read —, Preferred Positions stays, and the message replaces the Actual Positions bars', () => {
+  it('ST1: D-11: with placeholderMessage the four totals read —, the message replaces the Actual Positions bars, and no Preferred Positions block shows', () => {
     render(<StatsTab data={makeStats()} placeholderMessage="Select a season to see positions." />);
 
     expect(screen.getAllByText('—')).toHaveLength(4);
@@ -73,8 +42,8 @@ describe('StatsTab placeholderMessage prop (109 D-11, D-12, VIEW-15)', () => {
     expect(screen.getByText('Select a season to see positions.')).toBeDefined();
     expect(screen.queryByText('Actual Positions')).toBeNull();
 
-    expect(screen.getByText('Preferred Positions')).toBeDefined();
-    expect(screen.getByText('ST')).toBeDefined();
+    expect(screen.queryByText(/Preferred/)).toBeNull();
+    expect(screen.queryByText('ST')).toBeNull(); // bars replaced, and no preferred badge exists
   });
 
   it('ST2: VIEW-15 adjacency edge: a valid selection with no appearances shows real zeros, not dashes', () => {

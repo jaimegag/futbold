@@ -77,7 +77,7 @@ function makeTournament(id: number, name: string): Tournament {
 
 function makeIdentity() {
   return {
-    player: { id: 42, name: 'Test Player', jerseyNumber: 7, photoUrl: null, positions: ['ST'] },
+    player: { id: 42, name: 'Test Player', jerseyNumber: 7, photoUrl: null },
     appearances: 0,
     goals: 0,
     assists: 0,

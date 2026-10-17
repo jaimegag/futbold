@@ -75,7 +75,7 @@ const PLAYER = { id: 1, name: 'Test Player', jerseyNumber: 7, photoUrl: null };
 
 function makeStats(goals: number): StatsResponse {
   return {
-    player: { id: 1, name: 'Test Player', jerseyNumber: 7, photoUrl: null, positions: [] },
+    player: { id: 1, name: 'Test Player', jerseyNumber: 7, photoUrl: null },
     appearances: 10,
     goals,
     assists: 3,
@@ -455,7 +455,7 @@ describe('PlayerTradingCard', () => {
       client.setQueryData(['tournaments'], []);
       const cardStatsKey = ['player-detail', 'card-stats', 1, 'manager', 'all-time'];
       client.setQueryData(cardStatsKey, {
-        player: { id: 1, name: 'Test Player', jerseyNumber: 7, photoUrl: null, positions: [] },
+        player: { id: 1, name: 'Test Player', jerseyNumber: 7, photoUrl: null },
         appearances: 0,
         goals: 0,
         assists: 0,

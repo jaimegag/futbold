@@ -4,16 +4,16 @@ milestone: v6.0
 milestone_name: Roster Rework, Residuals & Railway Off
 current_phase: 123
 current_phase_name: Preferred Positions Removal
-status: planning
-stopped_at: Phase 123 context gathered; UI-SPEC waived (D-09) — next /gsd-plan-phase 123 --skip-ui
-last_updated: "2026-10-17T21:07:43.560Z"
+status: executing
+stopped_at: Phase 123 planned (4 plans, 3 waves; checker passed after 1 revision) — next /gsd-execute-phase 123
+last_updated: "2026-10-17T22:03:38.410Z"
 last_activity: 2026-10-17
 last_activity_desc: v6.0 roadmap created (Phases 123–126, 19/19 requirements mapped)
-state_head: a24b9be2b3f95c30605c2975bc7d7cd9c5f850c8
+state_head: db04b1bfaf0d8bfcd1fe91007dc9a6beb99b801a
 progress:
   total_phases: 4
   completed_phases: 0
-  total_plans: 0
+  total_plans: 4
   completed_plans: 0
 ---
 
@@ -30,9 +30,9 @@ See: .planning/PROJECT.md (updated 2026-10-17 at the v6.0 start)
 
 ## Current Position
 
-Phase: 123 of 126 (Preferred Positions Removal) — not started
+Phase: 123 of 126 (Preferred Positions Removal) — ready to execute
 Plan: —
-Status: Planning
+Status: Ready to execute
 Last activity: 2026-10-17 — v6.0 roadmap created (Phases 123–126, 19/19 requirements mapped)
 
 Progress: [░░░░░░░░░░] 0% (0/4 phases)

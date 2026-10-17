@@ -6,10 +6,10 @@ current_phase: 123
 current_phase_name: Preferred Positions Removal
 status: executing
 stopped_at: Phase 123 planned (4 plans, 3 waves; checker passed after 1 revision) — next /gsd-execute-phase 123
-last_updated: "2026-10-17T22:03:38.410Z"
+last_updated: "2026-10-17T22:05:33.460Z"
 last_activity: 2026-10-17
-last_activity_desc: v6.0 roadmap created (Phases 123–126, 19/19 requirements mapped)
-state_head: db04b1bfaf0d8bfcd1fe91007dc9a6beb99b801a
+last_activity_desc: Phase 123 execution started
+state_head: eb2a2382bf38cbc8135f62dcf8d830f78444375b
 progress:
   total_phases: 4
   completed_phases: 0
@@ -24,16 +24,16 @@ progress:
 See: .planning/PROJECT.md (updated 2026-10-17 at the v6.0 start)
 
 **Core value:** A manager can run their entire team — roster to results — in one place, with stats flowing in automatically from SubTime CSV exports and available to players without extra work.
-**Current focus:** v6.0 Roster Rework, Residuals & Railway Off. Phase 123 (Preferred Positions Removal) is next; it takes Flyway V18
+**Current focus:** Phase 123 — Preferred Positions Removal
 
 ---
 
 ## Current Position
 
-Phase: 123 of 126 (Preferred Positions Removal) — ready to execute
-Plan: —
-Status: Ready to execute
-Last activity: 2026-10-17 — v6.0 roadmap created (Phases 123–126, 19/19 requirements mapped)
+Phase: 123 (Preferred Positions Removal) — EXECUTING
+Plan: 1 of 4
+Status: Executing Phase 123
+Last activity: 2026-10-17 — Phase 123 execution started
 
 Progress: [░░░░░░░░░░] 0% (0/4 phases)
 

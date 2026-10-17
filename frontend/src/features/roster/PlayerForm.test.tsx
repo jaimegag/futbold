@@ -62,12 +62,9 @@ describe('PlayerForm: no position field (POS-12)', () => {
     await waitFor(() => expect(onClose).toHaveBeenCalled());
   });
 
-  it('C: edit submit sends exactly {name, jerseyNumber}; the old positions do not travel', async () => {
+  it('C: edit submit sends exactly {name, jerseyNumber}; no positions key travels', async () => {
     const fetchMock = stubFetch(200, { id: 7, name: 'New Name', jerseyNumber: 5, photoUrl: null, active: true });
-    // Player still carries `positions` until the Player type is pruned (Task 2).
-    const editingPlayer = {
-      id: 7, name: 'Old Name', jerseyNumber: 5, photoUrl: null, active: true, positions: ['ST'],
-    } as Player;
+    const editingPlayer: Player = { id: 7, name: 'Old Name', jerseyNumber: 5, photoUrl: null, active: true };
     const { onClose } = renderForm({ editingPlayer });
 
     const nameInput = screen.getByPlaceholderText('e.g. John Garcia') as HTMLInputElement;

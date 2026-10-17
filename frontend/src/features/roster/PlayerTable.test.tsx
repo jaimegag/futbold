@@ -8,7 +8,6 @@ import type { Player } from '@/types/player';
 
 function makePlayer(overrides: Partial<Player> & { id: number; name: string; jerseyNumber: number }): Player {
   return {
-    positions: [],
     photoUrl: null,
     active: true,
     ...overrides,
@@ -221,42 +220,46 @@ describe('PlayerTable', () => {
     });
   });
 
-  describe('position columns (ROST-09 / POS-04)', () => {
-    it('renders Preferred (PositionBadge) and Actual (ActualRoleBadge) chips in the desktop table', () => {
+  describe('position columns: Actual only (POS-13, D-08)', () => {
+    it('desktop table shows the Actual chip and an Actual Positions header, with no Preferred header', () => {
       renderTable({
-        players: [makePlayer({ id: 1, name: 'Alice', jerseyNumber: 7, positions: ['CB', 'RB'] })],
+        players: [makePlayer({ id: 1, name: 'Alice', jerseyNumber: 7 })],
         actualRoleByPlayerId: new Map([[1, ['ST']]]),
       });
 
       // hidden md:block / md:hidden both stay in the DOM under jsdom, so scope to the <table>.
       const table = screen.getByRole('table');
-      expect(within(table).getByText('CB')).toBeTruthy(); // preferred
-      expect(within(table).getByText('RB')).toBeTruthy(); // preferred
       expect(within(table).getByText('ST')).toBeTruthy(); // actual
+      const headers = within(table).getAllByRole('columnheader').map(h => h.textContent ?? '');
+      expect(headers).toContain('Actual Positions');
+      expect(headers.some(h => /Preferred/.test(h))).toBe(false);
     });
 
-    it('keeps Preferred and Actual as two separate columns with their exact headers', () => {
+    it('mobile card keeps the Actual label and chip and has no Pref row', () => {
       renderTable({
-        players: [makePlayer({ id: 1, name: 'Alice', jerseyNumber: 7, positions: ['GK'] })],
+        players: [makePlayer({ id: 1, name: 'Alice', jerseyNumber: 7 })],
+        actualRoleByPlayerId: new Map([[1, ['ST']]]),
       });
 
-      const headers = screen.getAllByRole('columnheader').map(h => h.textContent);
-      expect(headers).toContain('Preferred Positions');
-      expect(headers).toContain('Actual Positions');
+      const cards = within(screen.getByTestId('roster-cards'));
+      expect(cards.getByText('Actual')).toBeTruthy();
+      expect(cards.getByText('ST')).toBeTruthy();
+      expect(cards.queryByText('Pref')).toBeNull();
     });
 
-    it('renders no Actual chip for a player with no derived roles (silent empty state, D-09)', () => {
+    it('renders no Actual label or chip for a player with no derived roles (silent empty state, D-09)', () => {
       renderTable({
-        players: [makePlayer({ id: 1, name: 'Alice', jerseyNumber: 7, positions: ['CM'] })],
+        players: [makePlayer({ id: 1, name: 'Alice', jerseyNumber: 7 })],
         actualRoleByPlayerId: new Map(), // no derived roles for anyone
       });
 
       const table = screen.getByRole('table');
-      expect(within(table).getByText('CM')).toBeTruthy(); // preferred still shows
+      expect(within(table).getByText('Actual Positions')).toBeTruthy(); // header stays
       // The Actual cell renders null — no stray placeholder/em-dash text.
-      const actualHeader = within(table).getByText('Actual Positions');
-      expect(actualHeader).toBeTruthy();
       expect(within(table).queryByText('—')).toBeNull();
+      const cards = within(screen.getByTestId('roster-cards'));
+      expect(cards.queryByText('Actual')).toBeNull();
+      expect(cards.queryByText('Pref')).toBeNull();
     });
   });
 
@@ -427,7 +430,7 @@ describe('PlayerTable', () => {
       // Empty-state colSpan uses the visible leaf column count (not columns.length, which
       // would be inflated by one by the hidden grouping column).
       const cell = screen.getByRole('table').querySelector('td');
-      expect(cell?.getAttribute('colspan')).toBe('5'); // photo, #, Name, Preferred, Actual (canWrite: false)
+      expect(cell?.getAttribute('colspan')).toBe('4'); // photo, #, Name, Actual (canWrite: false)
     });
 
     it('renders a single deactivated player as the only row, in both renderers', () => {
@@ -443,20 +446,19 @@ describe('PlayerTable', () => {
       renderTable({ players: rost11Players, canWrite: false });
 
       // Negative, per CLAUDE.md § UI Components: a positive-only assertion that the expected
-      // headers exist would stay green even if a seventh (visible) column appeared.
+      // headers exist would stay green even if an extra (visible) column appeared.
       expect(screen.queryByTestId('header-active')).toBeNull();
 
-      // Visible column-header count is unchanged from the pre-phase count for canWrite: false
-      // (photo, #, Name, Preferred Positions, Actual Positions).
-      expect(screen.getAllByRole('columnheader')).toHaveLength(5);
+      // Visible column-header count for canWrite: false (photo, #, Name, Actual Positions).
+      expect(screen.getAllByRole('columnheader')).toHaveLength(4);
     });
 
     it('never renders the grouping column as a visible header when canWrite is true either', () => {
       renderTable({ players: rost11Players, canWrite: true });
 
       expect(screen.queryByTestId('header-active')).toBeNull();
-      // Pre-phase count for canWrite: true adds the Actions column.
-      expect(screen.getAllByRole('columnheader')).toHaveLength(6);
+      // canWrite: true adds the Actions column to the four above.
+      expect(screen.getAllByRole('columnheader')).toHaveLength(5);
     });
   });
 

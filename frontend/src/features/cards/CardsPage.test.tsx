@@ -27,7 +27,6 @@ vi.mock('@/features/player-detail/PlayerTradingCard', () => ({
 function makePlayer(overrides: Partial<Player> & { id: number; jerseyNumber: number }): Player {
   return {
     name: `Player ${overrides.id}`,
-    positions: [],
     photoUrl: null,
     active: true,
     ...overrides,

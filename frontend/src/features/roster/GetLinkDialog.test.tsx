@@ -48,7 +48,7 @@ const mockPlayerViewApi = playerViewApi as unknown as {
   generateToken: ReturnType<typeof vi.fn>;
 };
 
-const PLAYER: Player = { id: 1, name: 'Test Player', jerseyNumber: 7, photoUrl: null, positions: [], active: true };
+const PLAYER: Player = { id: 1, name: 'Test Player', jerseyNumber: 7, photoUrl: null, active: true };
 
 function renderDialog(player: Player | null = PLAYER) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
@@ -553,7 +553,7 @@ describe('SHARE-03: copy link feedback', () => {
   });
 
   it('C8: WR-02 — a Generate that resolves after close must not write its token into a later dialog opened for a different player', async () => {
-    const PLAYER_B: Player = { id: 2, name: 'Other Player', jerseyNumber: 9, photoUrl: null, positions: [], active: true };
+    const PLAYER_B: Player = { id: 2, name: 'Other Player', jerseyNumber: 9, photoUrl: null, active: true };
     // Neither player has a link yet.
     mockPlayerViewApi.getExistingToken.mockResolvedValue(null);
 
@@ -712,7 +712,7 @@ describe('SHARE-03: copy link feedback', () => {
   });
 
   it("C14: WR-02 pinned-id invalidation — a deferred Generate for player A resolving after reopen for player B invalidates A's token key, not B's", async () => {
-    const PLAYER_B: Player = { id: 2, name: 'Other Player', jerseyNumber: 9, photoUrl: null, positions: [], active: true };
+    const PLAYER_B: Player = { id: 2, name: 'Other Player', jerseyNumber: 9, photoUrl: null, active: true };
     mockPlayerViewApi.getExistingToken.mockResolvedValue(null);
 
     let resolveGenerate: ((value: { token: string }) => void) | null = null;
@@ -827,7 +827,7 @@ describe('SHARE-03: copy link feedback', () => {
 // observer, so before the fix a same-player reopen read isPending as false and
 // a second token POST could be fired while the first was still in flight.
 describe('ROST-18: Get Link reopen mid-request', () => {
-  const PLAYER_B: Player = { id: 2, name: 'Other Player', jerseyNumber: 9, photoUrl: null, positions: [], active: true };
+  const PLAYER_B: Player = { id: 2, name: 'Other Player', jerseyNumber: 9, photoUrl: null, active: true };
 
   function renderWithProps() {
     const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });

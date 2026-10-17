@@ -2,7 +2,6 @@ import { type ColumnDef, type Row } from '@tanstack/react-table';
 import { Link } from 'react-router-dom';
 import { PlayerAvatar } from './PlayerAvatar';
 import { PlayerAvatarLink } from './PlayerAvatarLink';
-import { PositionBadge } from './PositionBadge';
 import { ActualRoleBadge } from './ActualRoleBadge';
 import { PlayerRowActions } from './PlayerRowActions';
 import type { Player } from '@/types/player';
@@ -60,17 +59,6 @@ export function buildColumns(
         >
           {row.original.name}
         </Link>
-      ),
-    },
-    {
-      accessorKey: 'positions',
-      header: 'Preferred Positions',
-      cell: ({ row }) => (
-        <div className="flex gap-1.5 flex-wrap">
-          {row.original.positions.map(pos => (
-            <PositionBadge key={pos} position={pos} />
-          ))}
-        </div>
       ),
     },
     {

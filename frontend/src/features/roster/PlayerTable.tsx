@@ -11,7 +11,6 @@ import { useState } from 'react';
 import { buildColumns } from './columns';
 import { PlayerAvatar } from './PlayerAvatar';
 import { PlayerAvatarLink } from './PlayerAvatarLink';
-import { PositionBadge } from './PositionBadge';
 import { ActualRoleBadge } from './ActualRoleBadge';
 import { PlayerRowActions } from './PlayerRowActions';
 import type { Player } from '@/types/player';
@@ -103,7 +102,7 @@ export function PlayerTable({ players, canWrite, actualRoleByPlayerId, onEdit, o
       {/*
         Mobile card-stack (below md, D-10 — "Compact A" per APPROVED-SKETCH.md):
         avatar + name + jersey + the four action icons ride in the top row;
-        Preferred/Actual position rows (small uppercase labels) tuck underneath.
+        the Actual position row (small uppercase label) tucks underneath.
         Inactive dimming mirrors the desktop table exactly (opacity-60 bg-muted/30
         row wrapper + opacity-50 line-through pointer-events-none name link).
       */}
@@ -157,34 +156,20 @@ export function PlayerTable({ players, canWrite, actualRoleByPlayerId, onEdit, o
                     />
                   )}
                 </div>
-                {/* IN-02: only render the positions block when there's something to show,
-                    so players with no Pref/Actual data don't leave a residual gap. */}
-                {(player.positions.length > 0 || (roles && roles.length > 0)) && (
+                {/* IN-02: only render the positions block when there are actual roles,
+                    so a player without them leaves no residual gap. */}
+                {roles && roles.length > 0 && ( // silent empty state (D-09) — same as desktop
                   <div className="mt-1.5 space-y-1">
-                    {player.positions.length > 0 && (
-                      <div className="flex items-center gap-1.5">
-                        <span className="text-[9px] uppercase tracking-wide text-muted-foreground font-bold w-9 shrink-0">
-                          Pref
-                        </span>
-                        <div className="flex gap-1 flex-wrap">
-                          {player.positions.map(pos => (
-                            <PositionBadge key={pos} position={pos} />
-                          ))}
-                        </div>
+                    <div className="flex items-center gap-1.5">
+                      <span className="text-[9px] uppercase tracking-wide text-muted-foreground font-bold w-9 shrink-0">
+                        Actual
+                      </span>
+                      <div className="flex gap-1 flex-wrap">
+                        {roles.map(pos => (
+                          <ActualRoleBadge key={pos} position={pos} />
+                        ))}
                       </div>
-                    )}
-                    {roles && roles.length > 0 && ( // silent empty state (D-09) — same as desktop
-                      <div className="flex items-center gap-1.5">
-                        <span className="text-[9px] uppercase tracking-wide text-muted-foreground font-bold w-9 shrink-0">
-                          Actual
-                        </span>
-                        <div className="flex gap-1 flex-wrap">
-                          {roles.map(pos => (
-                            <ActualRoleBadge key={pos} position={pos} />
-                          ))}
-                        </div>
-                      </div>
-                    )}
+                    </div>
                   </div>
                 )}
               </div>

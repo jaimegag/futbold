@@ -6,6 +6,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.client.TestRestTemplate;
 import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.core.ParameterizedTypeReference;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.http.*;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
@@ -38,6 +39,9 @@ class PlayerControllerIT {
 
     @Autowired
     TestRestTemplate restTemplate;
+
+    @Autowired
+    JdbcTemplate jdbcTemplate;
 
     @LocalServerPort
     int port;
@@ -141,6 +145,47 @@ class PlayerControllerIT {
         assertThat(response.getStatusCode()).isEqualTo(HttpStatus.CREATED);
         assertThat(response.getBody()).isNotNull();
         assertThat(response.getBody().positions()).containsExactly("GK", "LB", "CDM", "ST");
+    }
+
+    @Test
+    void createPlayer_withNameAndJerseyOnly_returns201WithoutPositions() {
+        var body = Map.of("name", "Alice Smith", "jerseyNumber", 10);
+        var response = restTemplate.postForEntity(baseUrl(), body, Map.class);
+
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.CREATED);
+        assertThat(response.getBody()).isNotNull();
+        assertThat(response.getBody().get("name")).isEqualTo("Alice Smith");
+        assertThat(response.getBody().get("jerseyNumber")).isEqualTo(10);
+        assertThat(response.getBody().get("active")).isEqualTo(true);
+        assertThat(response.getBody()).doesNotContainKey("positions");
+    }
+
+    @Test
+    void updatePlayer_ignoresStalePositionsField() {
+        var created = restTemplate.postForEntity(baseUrl(),
+            Map.of("name", "Old Name", "jerseyNumber", 5), Map.class);
+        assertThat(created.getStatusCode()).isEqualTo(HttpStatus.CREATED);
+        Object id = created.getBody().get("id");
+
+        // A stale client bundle may still send positions; Jackson drops the unknown property.
+        var staleBody = Map.of("name", "New Name", "jerseyNumber", 6, "positions", List.of("ST"));
+        var updated = restTemplate.exchange(baseUrl() + "/" + id,
+            HttpMethod.PUT, new HttpEntity<>(staleBody), Map.class);
+
+        assertThat(updated.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(updated.getBody().get("name")).isEqualTo("New Name");
+        assertThat(updated.getBody()).doesNotContainKey("positions");
+    }
+
+    @Test
+    void v18_dropsPlayerPositionsTable() {
+        Boolean tableGone = jdbcTemplate.queryForObject(
+            "SELECT to_regclass('public.player_positions') IS NULL", Boolean.class);
+        Integer applied = jdbcTemplate.queryForObject(
+            "SELECT count(*) FROM flyway_schema_history WHERE version = '18' AND success", Integer.class);
+
+        assertThat(tableGone).isTrue();
+        assertThat(applied).isEqualTo(1);
     }
 
     @Test

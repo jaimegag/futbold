@@ -191,6 +191,7 @@ class PlayerViewControllerIT {
     }
 
     @Test
+    @SuppressWarnings("unchecked")
     void getStats_validToken_returns200WithAggregates() {
         var tokenResponse = restTemplate.postForEntity(
                 playerTokenUrl(playerId), null, PlayerViewDto.TokenResponse.class);
@@ -202,6 +203,11 @@ class PlayerViewControllerIT {
         assertThat(response.getBody()).isNotNull();
         assertThat(response.getBody().player()).isNotNull();
         assertThat(response.getBody().player().id()).isEqualTo(playerId);
+
+        // Raw JSON shape: the public player view no longer carries preferred positions.
+        var raw = restTemplate.getForEntity(playerStatsUrl(token), Map.class);
+        assertThat(raw.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat((Map<String, Object>) raw.getBody().get("player")).doesNotContainKey("positions");
     }
 
     @Test

@@ -11,7 +11,7 @@ A web application for a soccer team manager to run their entire team — roster,
 
 ## Features
 
-- **Roster management** — add, edit, deactivate, and reactivate players with name, jersey number, photo, and preferred positions from a 16-position vocabulary (GK through ST, including LCB/RCB, LCM/RCM and LW/RW)
+- **Roster management** — add, edit, deactivate, and reactivate players with name, jersey number and photo; each player's actual positions come from the minutes they played, using a 16-position vocabulary (GK through ST, including LCB/RCB, LCM/RCM and LW/RW)
 - **Tournaments** — league format (standings table with W/D/L/GD) and cup format (knockout bracket with 3rd-place match support)
 - **Match tracking** — squad selection per match, goal/assist/card/substitution events with minute, full match stats, and penalty shootouts recorded with the final score (shown as `1 (3) : 1 (2)`)
 - **Match timeline** — each match page shows its events timeline in minute order (goals with assists, cards, and substitutions), with a toggle to hide substitutions

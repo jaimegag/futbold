@@ -329,7 +329,7 @@ considered and rejected (decision D-05), for two reasons:
 - It changes a destructive script's prompt ordering. The table list comes from a query that needs
   the proxy, so an operator would be asked to type the database name *before* ever seeing which
   tables are about to be truncated.
-- Railway cannot follow. Its prompt order is asserted by the 57-assertion integration suite, which
+- Railway cannot follow. Its prompt order is asserted by the DB-migration integration suite, which
   must pass unmodified, so cloudsql would end up permanently out of step with it.
 
 **Known limits — what passing tests do NOT prove**

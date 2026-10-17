@@ -28,7 +28,6 @@ import org.testcontainers.junit.jupiter.Testcontainers;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.Map;
-import java.util.Set;
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -127,7 +126,7 @@ class PlayerViewControllerIT {
         playerRepository.deleteAll();
 
         // Create a player via API
-        var req = new PlayerDto.CreatePlayerRequest("Test Player", 99, Set.of("ST"));
+        var req = new PlayerDto.CreatePlayerRequest("Test Player", 99);
         var response = restTemplate.postForEntity(
                 "http://localhost:" + port + "/api/players",
                 req,

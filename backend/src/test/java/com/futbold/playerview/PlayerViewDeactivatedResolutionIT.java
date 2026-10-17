@@ -17,7 +17,6 @@ import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 
 import java.time.LocalDateTime;
-import java.util.Set;
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -78,7 +77,7 @@ class PlayerViewDeactivatedResolutionIT {
         playerRepository.deleteAll();
 
         // Create a player via API (starts active=true)
-        var createReq = new PlayerDto.CreatePlayerRequest("Deactivated Player", 77, Set.of("ST"));
+        var createReq = new PlayerDto.CreatePlayerRequest("Deactivated Player", 77);
         var createResponse = restTemplate.postForEntity(
                 "http://localhost:" + port + "/api/players",
                 createReq,

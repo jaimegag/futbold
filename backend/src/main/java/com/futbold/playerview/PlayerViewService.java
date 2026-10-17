@@ -86,8 +86,7 @@ public class PlayerViewService {
                 .collect(Collectors.toList());
 
         PlayerViewDto.PlayerInfo playerInfo = new PlayerViewDto.PlayerInfo(
-                player.getId(), player.getName(), player.getJerseyNumber(), player.getPhotoUrl(),
-                player.getPositions().stream().sorted().map(Enum::name).collect(Collectors.toList()));
+                player.getId(), player.getName(), player.getJerseyNumber(), player.getPhotoUrl());
 
         return new PlayerViewDto.StatsResponse(playerInfo, appearances, goals, assists, minutesPlayed, positionBreakdown);
     }
@@ -136,8 +135,7 @@ public class PlayerViewService {
         }
 
         PlayerViewDto.PlayerInfo playerInfo = new PlayerViewDto.PlayerInfo(
-                player.getId(), player.getName(), player.getJerseyNumber(), player.getPhotoUrl(),
-                player.getPositions().stream().sorted().map(Enum::name).collect(Collectors.toList()));
+                player.getId(), player.getName(), player.getJerseyNumber(), player.getPhotoUrl());
 
         return new PlayerViewDto.MatchHistoryResponse(playerInfo, matchEntries);
     }

@@ -12,7 +12,6 @@ import org.springframework.web.server.ResponseStatusException;
 
 import java.io.IOException;
 import java.util.List;
-import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
@@ -40,7 +39,6 @@ public class PlayerService {
             Player player = Player.builder()
                 .name(req.name())
                 .jerseyNumber(req.jerseyNumber())
-                .positions(parsePositions(req.positions()))
                 .active(true)
                 .build();
             return toResponse(playerRepository.save(player));
@@ -55,7 +53,6 @@ public class PlayerService {
         try {
             player.setName(req.name());
             player.setJerseyNumber(req.jerseyNumber());
-            player.setPositions(parsePositions(req.positions()));
             return toResponse(playerRepository.save(player));
         } catch (DataIntegrityViolationException e) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Jersey number already in use");
@@ -117,26 +114,9 @@ public class PlayerService {
             .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Player not found"));
     }
 
-    private Set<Position> parsePositions(Set<String> positionStrings) {
-        return positionStrings.stream()
-            .map(s -> {
-                try {
-                    return Position.valueOf(s.toUpperCase());
-                } catch (IllegalArgumentException e) {
-                    throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Unknown position: " + s);
-                }
-            })
-            .collect(Collectors.toSet());
-    }
-
     private PlayerDto.PlayerResponse toResponse(Player p) {
-        List<String> positionStrings = p.getPositions().stream()
-            .sorted()
-            .map(Position::name)
-            .collect(Collectors.toList());
         return new PlayerDto.PlayerResponse(
-            p.getId(), p.getName(), p.getJerseyNumber(),
-            positionStrings, p.getPhotoUrl(), p.isActive()
+            p.getId(), p.getName(), p.getJerseyNumber(), p.getPhotoUrl(), p.isActive()
         );
     }
 }

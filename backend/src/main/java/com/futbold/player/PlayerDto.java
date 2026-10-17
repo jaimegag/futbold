@@ -1,8 +1,6 @@
 package com.futbold.player;
 
 import jakarta.validation.constraints.*;
-import java.util.List;
-import java.util.Set;
 
 public class PlayerDto {
 
@@ -11,7 +9,6 @@ public class PlayerDto {
         Long id,
         String name,
         Integer jerseyNumber,
-        List<String> positions,
         String photoUrl,
         boolean active
     ) {}
@@ -25,11 +22,7 @@ public class PlayerDto {
         @NotNull(message = "Jersey number is required")
         @Min(value = 1, message = "Jersey number must be at least 1")
         @Max(value = 99, message = "Jersey number must be at most 99")
-        Integer jerseyNumber,
-
-        @NotEmpty(message = "At least one position is required")
-        @Size(max = 10, message = "Maximum 10 positions")
-        Set<String> positions
+        Integer jerseyNumber
     ) {}
 
     // Update request (same fields, all optional conceptually but reuse same record)
@@ -40,9 +33,6 @@ public class PlayerDto {
 
         @NotNull(message = "Jersey number is required")
         @Min(1) @Max(99)
-        Integer jerseyNumber,
-
-        @NotEmpty(message = "At least one position is required")
-        Set<String> positions
+        Integer jerseyNumber
     ) {}
 }

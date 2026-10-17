@@ -3,8 +3,6 @@ package com.futbold.player;
 import jakarta.persistence.*;
 import lombok.*;
 import java.time.LocalDateTime;
-import java.util.HashSet;
-import java.util.Set;
 
 @Entity
 @Table(name = "players")
@@ -20,13 +18,6 @@ public class Player {
 
     @Column(name = "jersey_number", nullable = false, unique = true)
     private Integer jerseyNumber;
-
-    @ElementCollection(fetch = FetchType.EAGER)
-    @CollectionTable(name = "player_positions", joinColumns = @JoinColumn(name = "player_id"))
-    @Column(name = "position")
-    @Enumerated(EnumType.STRING)
-    @Builder.Default
-    private Set<Position> positions = new HashSet<>();
 
     @Column(name = "photo_url")
     private String photoUrl;

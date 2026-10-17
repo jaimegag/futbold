@@ -16,7 +16,6 @@ import org.testcontainers.junit.jupiter.Testcontainers;
 
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 
 import static org.assertj.core.api.Assertions.*;
 
@@ -57,7 +56,7 @@ class PlayerControllerIT {
 
     @Test
     void createPlayer_returnsCreatedWithId() {
-        var req = new PlayerDto.CreatePlayerRequest("Alice Smith", 10, Set.of("ST", "LM"));
+        var req = new PlayerDto.CreatePlayerRequest("Alice Smith", 10);
         var response = restTemplate.postForEntity(baseUrl(), req, PlayerDto.PlayerResponse.class);
 
         assertThat(response.getStatusCode()).isEqualTo(HttpStatus.CREATED);
@@ -70,8 +69,8 @@ class PlayerControllerIT {
 
     @Test
     void getAllPlayers_returnsSortedByJerseyNumber() {
-        restTemplate.postForEntity(baseUrl(), new PlayerDto.CreatePlayerRequest("Bob", 9, Set.of("CM")), PlayerDto.PlayerResponse.class);
-        restTemplate.postForEntity(baseUrl(), new PlayerDto.CreatePlayerRequest("Alice", 3, Set.of("GK")), PlayerDto.PlayerResponse.class);
+        restTemplate.postForEntity(baseUrl(), new PlayerDto.CreatePlayerRequest("Bob", 9), PlayerDto.PlayerResponse.class);
+        restTemplate.postForEntity(baseUrl(), new PlayerDto.CreatePlayerRequest("Alice", 3), PlayerDto.PlayerResponse.class);
 
         var response = restTemplate.exchange(baseUrl(), HttpMethod.GET, null,
             new ParameterizedTypeReference<List<PlayerDto.PlayerResponse>>() {});
@@ -85,8 +84,8 @@ class PlayerControllerIT {
 
     @Test
     void duplicateJerseyNumber_returns409() {
-        restTemplate.postForEntity(baseUrl(), new PlayerDto.CreatePlayerRequest("Player1", 7, Set.of("CB")), PlayerDto.PlayerResponse.class);
-        var second = restTemplate.postForEntity(baseUrl(), new PlayerDto.CreatePlayerRequest("Player2", 7, Set.of("LB")), Map.class);
+        restTemplate.postForEntity(baseUrl(), new PlayerDto.CreatePlayerRequest("Player1", 7), PlayerDto.PlayerResponse.class);
+        var second = restTemplate.postForEntity(baseUrl(), new PlayerDto.CreatePlayerRequest("Player2", 7), Map.class);
 
         assertThat(second.getStatusCode()).isEqualTo(HttpStatus.CONFLICT);
     }
@@ -94,9 +93,9 @@ class PlayerControllerIT {
     @Test
     void updatePlayer_changesNameAndJersey() {
         var created = restTemplate.postForEntity(baseUrl(),
-            new PlayerDto.CreatePlayerRequest("Old Name", 5, Set.of("CM")), PlayerDto.PlayerResponse.class).getBody();
+            new PlayerDto.CreatePlayerRequest("Old Name", 5), PlayerDto.PlayerResponse.class).getBody();
 
-        var updateReq = new PlayerDto.UpdatePlayerRequest("New Name", 6, Set.of("CAM"));
+        var updateReq = new PlayerDto.UpdatePlayerRequest("New Name", 6);
         var updated = restTemplate.exchange(baseUrl() + "/" + created.id(),
             HttpMethod.PUT,
             new HttpEntity<>(updateReq),
@@ -109,7 +108,7 @@ class PlayerControllerIT {
     @Test
     void deactivatePlayer_setsActiveToFalse() {
         var created = restTemplate.postForEntity(baseUrl(),
-            new PlayerDto.CreatePlayerRequest("Player", 11, Set.of("GK")), PlayerDto.PlayerResponse.class).getBody();
+            new PlayerDto.CreatePlayerRequest("Player", 11), PlayerDto.PlayerResponse.class).getBody();
 
         var deactivated = restTemplate.exchange(
             baseUrl() + "/" + created.id() + "/deactivate",
@@ -121,7 +120,7 @@ class PlayerControllerIT {
     @Test
     void deactivatedPlayer_stillAppearsInGetAll() {
         var created = restTemplate.postForEntity(baseUrl(),
-            new PlayerDto.CreatePlayerRequest("Player", 12, Set.of("ST")), PlayerDto.PlayerResponse.class).getBody();
+            new PlayerDto.CreatePlayerRequest("Player", 12), PlayerDto.PlayerResponse.class).getBody();
         restTemplate.exchange(baseUrl() + "/" + created.id() + "/deactivate",
             HttpMethod.PATCH, null, PlayerDto.PlayerResponse.class);
 
@@ -130,21 +129,6 @@ class PlayerControllerIT {
 
         assertThat(all).hasSize(1);
         assertThat(all.get(0).active()).isFalse();
-    }
-
-    @Test
-    void createPlayer_returnsPositionsInCanonicalOrder() {
-        // D-99-04: positions come back sorted by enum ordinal (pitch order), not the order
-        // supplied on input and not alphabetical. GK, LB, CDM, ST is the canonical (enum-ordinal)
-        // order for this fixture; alphabetical order would be CDM, GK, LB, ST — the two differ,
-        // so this assertion fails if toResponse() ever sorts after mapping to name instead of
-        // before (which would produce the alphabetical order silently).
-        var req = new PlayerDto.CreatePlayerRequest("Position Order Player", 21, Set.of("ST", "GK", "CDM", "LB"));
-        var response = restTemplate.postForEntity(baseUrl(), req, PlayerDto.PlayerResponse.class);
-
-        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.CREATED);
-        assertThat(response.getBody()).isNotNull();
-        assertThat(response.getBody().positions()).containsExactly("GK", "LB", "CDM", "ST");
     }
 
     @Test

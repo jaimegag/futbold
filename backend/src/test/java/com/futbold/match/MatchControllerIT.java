@@ -20,7 +20,6 @@ import org.testcontainers.junit.jupiter.Testcontainers;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 
 import static org.assertj.core.api.Assertions.*;
 
@@ -91,7 +90,7 @@ class MatchControllerIT {
     }
 
     private Long createPlayer(String name, int jersey) {
-        var req = new PlayerDto.CreatePlayerRequest(name, jersey, Set.of("ST"));
+        var req = new PlayerDto.CreatePlayerRequest(name, jersey);
         return restTemplate.postForEntity(playerUrl(), req, PlayerDto.PlayerResponse.class)
             .getBody().id();
     }

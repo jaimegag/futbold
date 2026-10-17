@@ -24,7 +24,6 @@ import org.testcontainers.junit.jupiter.Testcontainers;
 
 import java.time.LocalDate;
 import java.util.List;
-import java.util.Set;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -124,14 +123,12 @@ class AggregateStatsControllerIT {
         Player playerA = playerRepository.save(Player.builder()
                 .name("Player A")
                 .jerseyNumber(10)
-                .positions(Set.of())
                 .build());
         playerAId = playerA.getId();
 
         Player playerB = playerRepository.save(Player.builder()
                 .name("Player B")
                 .jerseyNumber(7)
-                .positions(Set.of())
                 .build());
         playerBId = playerB.getId();
 

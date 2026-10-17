@@ -1,19 +1,16 @@
 ---
 gsd_state_version: "1.0"
-milestone: v5.10
-milestone_name: Import Guard, Card Badges & Position Map
-status: Awaiting next milestone
-stopped_at: v5.10 archived 2026-10-16; no active milestone — next is /gsd-new-milestone (Phase 123)
-last_updated: "2026-10-16T14:45:53.521Z"
-last_activity: 2026-10-16
-last_activity_desc: Milestone v5.10 completed and archived
-state_head: 8c25fbcd8c9fed1f22ed0b2bc33da050d4f84740
+milestone: v6.0
+milestone_name: Roster Rework, Residuals & Railway Off
+status: planning
+last_updated: "2026-10-17T19:32:13.489Z"
+last_activity: 2026-10-17
 progress:
-  total_phases: 3
-  completed_phases: 3
-  total_plans: 3
-  completed_plans: 3
-current_phase: 122
+  total_phases: 0
+  completed_phases: 0
+  total_plans: 0
+  completed_plans: 0
+  percent: 0
 ---
 
 # Project State: Futbold
@@ -29,10 +26,10 @@ See: .planning/PROJECT.md (updated 2026-10-16 at the v5.10 close)
 
 ## Current Position
 
-Phase: Milestone v5.10 complete
+Phase: Not started (defining requirements)
 Plan: —
-Status: Awaiting next milestone
-Last activity: 2026-10-16 — Milestone v5.10 completed and archived
+Status: Defining requirements
+Last activity: 2026-10-17 — Milestone v6.0 started
 
 ## Milestone History — v5.1 (closed 2026-09-19)
 

@@ -73,6 +73,31 @@ A web application for a soccer team manager/coach to organize their team — man
 
 A manager can run their entire team — roster to results — in one place, with stats flowing in automatically from SubTime CSV exports and available to players without extra work.
 
+## Current Milestone: v6.0 Roster Rework, Residuals & Railway Off
+
+**Goal:** Rebuild the roster around positions actually played, take Railway to zero cost, and pay
+down the carried residuals.
+
+**Target features:**
+- **Preferred positions removed entirely** — roster column, the required form field, the
+  player-view "Preferred Positions" section, the API field; data exported to a file, then
+  `player_positions` dropped in **V18**. The `Position` vocabulary stays (import and actual
+  positions use it); the SubTime import and the trading card never read preferred positions.
+- **Roster rework** — "Actual Positions" takes the color-coded group badges; row actions become
+  text pills in the freed width, with the Actions header centered over them; a **Last appeared**
+  column (most recent match date); a **season tag** derived from the earliest tournament the
+  player was in a squad for (blank until their first squad).
+- **Railway off** — a teardown runbook plus a confirm-guarded script: delete the Railway project
+  (services and Postgres, no export — Cloud SQL holds the real data), remove the `RAILWAY_TOKEN`
+  secret, and downgrade/cancel the plan so cost reaches $0. Repo artifacts (`ci-railway.yml`,
+  `docs/RAILWAY-SETUP.md`, `db-*-railway.sh`, the Railway diagram) stay, marked **paused**.
+- **Residuals** — every v5.10 and v5.9 named residual, plus the deactivated player's name link
+  that is still keyboard-focusable.
+
+**Key context:** v6.0 rather than v5.11 by operator call, since a schema table is dropped. No
+research pass. Phase numbering continues from 122. Calibration rules apply (one gap-closure round;
+guards sized to what they guard).
+
 ## Last Milestone: v5.10 Import Guard, Card Badges & Position Map — ✅ SHIPPED 2026-10-16
 
 **Goal (delivered):** Stop a 9v9 SubTime file being imported into a tournament of another format,
@@ -860,21 +885,26 @@ integration seams, 4/4 E2E flows, 0 blockers.
 
 ### Active
 
-**No active milestone.** v5.10 shipped 2026-10-16. The next milestone starts at **Phase 123**; the
-next Flyway migration is still **V18**. Start with `/gsd-new-milestone`.
+**Milestone v6.0 Roster Rework, Residuals & Railway Off** (started 2026-10-17, Phase 123 onward;
+next Flyway migration **V18**). Scoped requirements live in `.planning/REQUIREMENTS.md`.
+
+- [ ] Preferred positions removed end to end, `player_positions` dropped in V18 after an export
+- [ ] Roster: color-coded actual positions, text-pill actions under a centered header, Last appeared, derived season tag
+- [ ] Railway torn down to $0 via runbook + confirm-guarded script; repo artifacts kept and marked paused
+- [ ] v5.10 and v5.9 named residuals closed; deactivated name link not focusable
 
 **Carried forward, not yet scoped:**
 
-- **v5.10 named residuals** (deferred or record-only at the close) — 121 IN-02, the pre-existing tier ranking by rounded pct, frozen by D-03/CARD-26; 120 IN-01 and IN-02, deferred by operator decision (D-120-06 wording lock, D-120-04 NULL size is a non-case); `120-01-SUMMARY.md` uses the `requirements-addressed` key, so `summary-extract` reads empty for IMPT-19/20 (the verification report is authoritative); an optional wording tweak to the position-mapping doc's two 11v11 sentences; Phase 121's one-row layout headroom is 5px on macOS system-ui (A-04).
+- **v5.10 named residuals** (**promoted into v6.0 scope** 2026-10-17) (deferred or record-only at the close) — 121 IN-02, the pre-existing tier ranking by rounded pct, frozen by D-03/CARD-26; 120 IN-01 and IN-02, deferred by operator decision (D-120-06 wording lock, D-120-04 NULL size is a non-case); `120-01-SUMMARY.md` uses the `requirements-addressed` key, so `summary-extract` reads empty for IMPT-19/20 (the verification report is authoritative); an optional wording tweak to the position-mapping doc's two 11v11 sentences; Phase 121's one-row layout headroom is 5px on macOS system-ui (A-04).
 
-- **v5.9 named residuals** (info-level, accepted at the close) — a 60s `matches.all` cache window after a 9→7→9 squad-size edit (a mismatch is still refused loudly by D-117-14); `matches.formation` stays non-NULL in the column after 9→7 with no re-import (hidden at the API by design); no committed test covers a same-session failed Regenerate (a verifier scratch proved it; rules 1 and 5); IMPT-15's wording omits the 1-3-2-3 LB/RB carve-out (D-117-04); SUMMARY requirement frontmatter keys vary (`requirements-addressed` vs `requirements`), so `summary-extract` reads empty for four requirements; 116 IN-04 (V16 collision pre-check measured on prod only), skipped as designed fail-loud.
+- **v5.9 named residuals** (**promoted into v6.0 scope** 2026-10-17) (info-level, accepted at the close) — a 60s `matches.all` cache window after a 9→7→9 squad-size edit (a mismatch is still refused loudly by D-117-14); `matches.formation` stays non-NULL in the column after 9→7 with no re-import (hidden at the API by design); no committed test covers a same-session failed Regenerate (a verifier scratch proved it; rules 1 and 5); IMPT-15's wording omits the 1-3-2-3 LB/RB carve-out (D-117-04); SUMMARY requirement frontmatter keys vary (`requirements-addressed` vs `requirements`), so `summary-extract` reads empty for four requirements; 116 IN-04 (V16 collision pre-check measured on prod only), skipped as designed fail-loud.
 
 - **v5.8 named residuals** — the live fresh rebuild on a throwaway GCP project was never run (**promoted into v5.9 scope** 2026-10-05) (optional; evidence is the SDK source read plus the operator's live `patch` with the same flag); backup atomicity with instance creation is server-side behaviour, unverified; the no-same-basename test-pair rule is held by a comment in `tsconfig.test.json` only, deliberately not a checker (calibration rules 1 and 5); IN-02's forward-compat `src/**/*.d.ts` glob was kept by operator decision.
 - ~~**Cloud SQL backups off on `futbold-db`**~~ — **promoted into v5.8 scope** 2026-10-04. Live
   instance fixed by the operator on 2026-10-04; **shipped in Phase 114** (2026-10-04) as OPS-19/DOC-24. Todo
   `2026-10-03-enable-cloud-sql-automated-backups-in-bootstrap-and-setup-do.md` closed with it.
 - ~~**Frontend test files are never type-checked**~~ — **promoted into v5.8 scope** 2026-10-04 and **shipped as TEST-24/TEST-25**. — `tsconfig.app.json` excludes `*.test.ts(x)` and vitest strips types, so neither `npm run build` nor CI's `tsc -b` checks them. A probe found 27 latent errors in 8 files (mostly stale fixtures). Pending todo `2026-10-02-frontend-test-files-never-type-checked.md`, filed after the v5.7 audit and acknowledged at the v5.7 close; candidate for the next milestone.
-- **v5.7 named residuals** — ~~the `tsc -b` workflow change is unproven on a real runner until the next push and dispatch~~ (**promoted into v5.8 scope** 2026-10-04 and **shipped as TEST-26**); "V16 is next" in CLAUDE.md goes stale with the next migration (DOC-23 requires the figure); README's frontend command also runs `vite build`, which CI runs only in the deploy image (**promoted into v5.9 scope** 2026-10-05); Phase 112 by design: 36px phone avatar hit area (**promoted into v5.9 scope** 2026-10-05) and the deactivated name link is still focusable.
+- **v5.7 named residuals** — ~~the `tsc -b` workflow change is unproven on a real runner until the next push and dispatch~~ (**promoted into v5.8 scope** 2026-10-04 and **shipped as TEST-26**); "V16 is next" in CLAUDE.md goes stale with the next migration (DOC-23 requires the figure); README's frontend command also runs `vite build`, which CI runs only in the deploy image (**promoted into v5.9 scope** 2026-10-05); Phase 112 by design: 36px phone avatar hit area (**promoted into v5.9 scope** 2026-10-05) and the deactivated name link is still focusable (**promoted into v6.0 scope** 2026-10-17).
 - ~~**`MultiSelectDropdown` popover cropped on the right below 360px**~~ — **promoted into v5.6 scope** 2026-09-27 and **shipped as VIEW-16**. The operator verified `/cards`, `/stats` and `/matches` do not crop, so scope is `/players/{id}` only. — pending todo `2026-09-27-tournament-dropdown-cropped-below-360px.md`, found in Phase 109 UAT, pre-existing. Acknowledged at the v5.5 close. The component is shared with `/cards`, `/stats` and `/matches`, so check all four surfaces in a real browser.
 - **v5.6 Phase 111 named residuals** — IN-07 (**promoted into v5.9 scope** 2026-10-05) (closing and reopening the Get Link dialog mid-request re-enables Generate, so a second POST can fire; transient error only), IN-03 (screen readers also announce the revert to "Copy", a UI-SPEC choice), the combined step-4 360px measurement, and C8's mock-queue order dependence. Deliberately not filed as todos at the v5.6 close (operator call): none is worth acting on alone.
 - **`SEED-001` — GCP identity history scrub** (dormant). Excluded at v4.3, v4.4, v5.0 and v5.1 scoping. Fires only if the repo leaves private.
@@ -883,7 +913,6 @@ next Flyway migration is still **V18**. Start with `/gsd-new-milestone`.
 - **Documentation drift from Phase 87's CR-01** — `87-01-PLAN.md` still describes the superseded pre-CR-01 badge mechanism. Recorded rather than silently rewritten: a shipped plan is a historical record.
 - **gsd-core defect 2** (`milestone_name` read-path mis-binding) — still open on **1.16.0, the eighth** consecutive version (re-probed 2026-10-07 in Phase 118; previously 1.15.0 on 2026-09-27), deliberately **not filed upstream** (operator decision 2026-08-22). Standing monitor only. Re-checked at v5.5 scoping (2026-09-26): 1.14.0 is still the latest npm release and `query progress` still returns `milestone_name: null`; operator re-affirmed monitor-only rather than a local patch or an upstream issue.
 - ~~**CARD-F1**~~ — **promoted into v5.3 scope** 2026-09-22 and **shipped as CARD-23/CARD-24** (WR-02 fixed alongside). Collapse the two duplicate three-way filter implementations (`CardsPage` tab bar, `PlayerTradingCard`'s `Select`) and the three copy-pasted season-seeding blocks onto one shared definition. Deferred out of v5.2 deliberately: the ask was a behaviour fix, and CARD-21/CARD-22 make the duplication *visible* without depending on removing it. Confirmed non-divergent at close — dormant debt, not an active defect.
-- **Podium toggle label-in-name (WCAG 2.5.3)** — knowingly declined in v5.4 (D-04): the collapsed toggle's accessible name does not start with its visible "+N more". A code comment pins the decision. Revisit only if a voice-control user reports it.
 - **TEST-F1** — keep writing a `VALIDATION.md` per phase going forward. A habit enforced at phase close, not a gate: TEST-22 cleared the backlog, it did not install an enforcement mechanism.
 - ~~**D-101-14**~~ — **promoted into v5.4 scope** 2026-09-24 and **shipped as DOC-18**. Five CLAUDE.md gsd-core claims carry an explicit *not re-checked against 1.14.0* stamp (the `quick-tasks-migrate` paragraph, the `revert-phase` exact-`Complete` gate, the phase-completion line numbers, and the "five consecutive upgrades" count). Named residual, not open work.
 - ~~**v5.3 audit residuals**~~ — **all six promoted into v5.4 scope** 2026-09-24 and **shipped as STAT-20/21, TEST-23, MATCH-13/14/15** (`place` dropped, test title renamed, by operator call). (6 pending todos, acknowledged at the v5.3 close, all info-level). Podium "+N more" button accessible name. `PerformerRank.place` unused by rendered output. A test title that says "case-insensitive". No aria-live count on the substitutions toggle. The hidden-only substitutions branch has vitest coverage only, no browser check. `MatchEventTimeline` is growing to five return paths.
@@ -1550,3 +1579,4 @@ This document evolves at phase transitions and milestone boundaries.
 *2026-10-16 after Phase 121 (Trading Card Badge Cap): CARD-25/CARD-26 moved Active → Validated. UAT 3/3 (incl. the WR-01 non-macOS headroom check), verification passed, VALIDATION nyquist_compliant, SECURITY threats_open 0. UAT surfaced pre-fix CSV import data (match 17, 2026-03-16: 63 zero-minute position rows) that filled every All-time card to 6 badges — cleaned locally; a read-only prod check (2026-10-16) found none, so prod needed no change.*
 *2026-10-16 after Phase 122 (Position Mapping Doc): DOC-27/DOC-28 moved Active → Validated. Verification passed 9/9 (no human items), VALIDATION nyquist_compliant, SECURITY threats_open 0; all 7 code-review findings (3 warning, 4 info, all wording) fixed in 200dadc6 under rule 2. Last phase of v5.10.*
 *2026-10-16 after v5.10 milestone. Shipped and archived v5.10 Import Guard, Card Badges & Position Map (Phases 120–122, 3 plans, 6/6 requirements; audit tech_debt with 0 blockers). Closeout `verified_closeout`: 0 newly acknowledged, 2 carried forward.*
+*2026-10-17: started milestone v6.0 Roster Rework, Residuals & Railway Off. Operator asks: remove preferred positions end to end (V18 drops `player_positions` after an export); roster gets color-coded actual positions, text-pill actions under a centered header, Last appeared and a squad-derived season tag; Railway torn down to $0 with repo artifacts kept as paused; v5.10 + v5.9 residuals and the focusable deactivated name link. The podium label-in-name item was dropped from the carried list (declined with a recorded reason, D-04). SEED-001 stays dormant. No research pass. Phase numbering continues from 122.*

@@ -21,12 +21,6 @@ INSERT INTO players (name, jersey_number, active) VALUES ('Ada Fixture', 7, TRUE
 INSERT INTO players (name, jersey_number, active) VALUES ('Bo Fixture', 9, TRUE);
 INSERT INTO players (name, jersey_number, active) VALUES ('Cy Fixture', 11, FALSE);
 
--- player_positions — 4 rows, canonical 14-code vocabulary only
-INSERT INTO player_positions (player_id, position) VALUES (1, 'ST');
-INSERT INTO player_positions (player_id, position) VALUES (1, 'CAM');
-INSERT INTO player_positions (player_id, position) VALUES (2, 'CB');
-INSERT INTO player_positions (player_id, position) VALUES (3, 'GK');
-
 -- matches — 2 rows referencing tournament_id 1 (become ids 1, 2, in this order)
 INSERT INTO matches (tournament_id, match_date, opponent, home_away, status, goals_for, goals_against)
 VALUES (1, '2099-03-01', 'Fixture Rovers', 'HOME', 'COMPLETED', 3, 1);

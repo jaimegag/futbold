@@ -6,7 +6,7 @@
 -- Safe to re-run: the TRUNCATE below wipes the demo tables before reloading, and RESTART IDENTITY
 -- resets the serial sequences so the explicit ids below always insert cleanly.
 
-TRUNCATE match_events, player_match_position_minutes, player_match_stats, match_squads, matches, team_standings, player_access_tokens, player_positions, tournaments, players RESTART IDENTITY CASCADE;
+TRUNCATE match_events, player_match_position_minutes, player_match_stats, match_squads, matches, team_standings, player_access_tokens, tournaments, players RESTART IDENTITY CASCADE;
 
 -- ── players (13 rows: 12 active, 1 inactive; photo_url NULL on every row — D-10) ──────────────
 INSERT INTO players (id, name, jersey_number, photo_url, active, created_at) VALUES
@@ -23,22 +23,6 @@ INSERT INTO players (id, name, jersey_number, photo_url, active, created_at) VAL
 (11, 'Felix Amory',     11, NULL, true,  now()),
 (12, 'Otto Lindqvist',  12, NULL, true,  now()),
 (13, 'Dorian Wells',    13, NULL, false, now());
-
--- ── player_positions (preferred positions — 14-code vocabulary, spread across all 4 groups) ───
-INSERT INTO player_positions (player_id, position) VALUES
-(1,  'GK'),
-(2,  'RB'),  (2,  'RW'),
-(3,  'LB'),  (3,  'LW'),
-(4,  'CB'),  (4,  'RCB'),
-(5,  'CB'),  (5,  'LCB'),
-(6,  'CDM'), (6,  'CM'),
-(7,  'RM'),  (7,  'RW'),
-(8,  'CM'),  (8,  'CAM'),
-(9,  'ST'),
-(10, 'CAM'), (10, 'CM'),
-(11, 'LM'),  (11, 'LW'),
-(12, 'ST'),  (12, 'RM'),
-(13, 'GK');
 
 -- ── tournaments (2 rows; tournament 2 has the newer created_at → default Stats/Cards selection) ─
 INSERT INTO tournaments (id, name, format, season, start_date, end_date, created_at, game_duration, squad_size) VALUES
@@ -154,12 +138,10 @@ INSERT INTO player_match_stats (id, match_id, player_id, goals, assists, minutes
 -- decide nothing. Do not flatten this back to one position per appearance.
 -- Codes below are post-V16 (Phase 116, D-116-06/07/08): both demo tournaments are 9v9, so
 -- LB/RB/CM minutes read LCB/RCB/CDM, exactly as V16 would produce. Those three codes never
--- appear in this block. player_positions keeps them because Preferred Positions are not
--- rewritten. Stats 5 and 6 re-distributed their minutes to avoid a repeated (stat_id, position)
+-- appear in this block. Stats 5 and 6 re-distributed their minutes to avoid a repeated (stat_id, position)
 -- pair; stats 29 and 53 swap their CDM and CAM minutes.
 -- Documented properties preserved: Jasper Quinn (10) CAM > CDM > RM; Silas Orwin (6) tops at
--- actual CAM though preferred CDM and CM; Otto Lindqvist (12) tops at actual RM though preferred ST
--- — these exercise the preferred-vs-actual distinction. Minutes per stat_id still sum
+-- actual CAM; Otto Lindqvist (12) tops at actual RM. Minutes per stat_id still sum
 -- exactly to that row's minutes_played.
 INSERT INTO player_match_position_minutes (stat_id, position, minutes) VALUES
 -- match 1

@@ -238,12 +238,12 @@ assert_ephemeral_target() {
 psql "${SOURCE_URL}" -v ON_ERROR_STOP=1 -f "${SCRIPT_DIR}/db-migration-fixture.sql" >/dev/null
 
 # ── Harness self-check assertions [SC-1] ──────────────────────────────────────────
-assert_field_equals "[SC-1] source has 12 application tables" \
+assert_field_equals "[SC-1] source has 11 application tables" \
   "SELECT count(*) FROM pg_tables WHERE schemaname='public' AND tablename != 'flyway_schema_history';" \
-  "12" "${SOURCE_URL}"
-assert_field_equals "[SC-1] target has 12 application tables" \
+  "11" "${SOURCE_URL}"
+assert_field_equals "[SC-1] target has 11 application tables" \
   "SELECT count(*) FROM pg_tables WHERE schemaname='public' AND tablename != 'flyway_schema_history';" \
-  "12" "${TARGET_URL}"
+  "11" "${TARGET_URL}"
 assert_field_equals "[SC-1] source has flyway_schema_history" \
   "SELECT (to_regclass('public.flyway_schema_history') IS NOT NULL);" "t" "${SOURCE_URL}"
 assert_field_equals "[SC-1] target has flyway_schema_history" \
@@ -397,7 +397,6 @@ assert_row_count "[D-03.1] target players = 3" "players" "3" "${TARGET_URL}"
 assert_row_count "[D-03.1] target tournaments = 1" "tournaments" "1" "${TARGET_URL}"
 assert_row_count "[D-03.1] target matches = 2" "matches" "2" "${TARGET_URL}"
 assert_row_count "[D-03.1] target match_squads = 4" "match_squads" "4" "${TARGET_URL}"
-assert_row_count "[D-03.1] target player_positions = 4" "player_positions" "4" "${TARGET_URL}"
 assert_row_count "[D-03.1] target player_match_stats = 3" "player_match_stats" "3" "${TARGET_URL}"
 assert_row_count "[D-03.1] target player_match_position_minutes = 3" "player_match_position_minutes" "3" "${TARGET_URL}"
 

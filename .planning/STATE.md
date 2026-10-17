@@ -3,10 +3,10 @@ gsd_state_version: "1.0"
 milestone: v6.0
 milestone_name: Roster Rework, Residuals & Railway Off
 status: planning
-last_updated: "2026-10-17T19:32:13.489Z"
+last_updated: "2026-10-17T20:10:14.000Z"
 last_activity: 2026-10-17
 progress:
-  total_phases: 0
+  total_phases: 4
   completed_phases: 0
   total_plans: 0
   completed_plans: 0
@@ -17,19 +17,21 @@ progress:
 
 ## Project Reference
 
-See: .planning/PROJECT.md (updated 2026-10-16 at the v5.10 close)
+See: .planning/PROJECT.md (updated 2026-10-17 at the v6.0 start)
 
 **Core value:** A manager can run their entire team — roster to results — in one place, with stats flowing in automatically from SubTime CSV exports and available to players without extra work.
-**Current focus:** Planning next milestone (starts at Phase 123; next Flyway migration V18)
+**Current focus:** v6.0 Roster Rework, Residuals & Railway Off. Phase 123 (Preferred Positions Removal) is next; it takes Flyway V18
 
 ---
 
 ## Current Position
 
-Phase: Not started (defining requirements)
+Phase: 123 of 126 (Preferred Positions Removal) — not started
 Plan: —
-Status: Defining requirements
-Last activity: 2026-10-17 — Milestone v6.0 started
+Status: Planning
+Last activity: 2026-10-17 — v6.0 roadmap created (Phases 123–126, 19/19 requirements mapped)
+
+Progress: [░░░░░░░░░░] 0% (0/4 phases)
 
 ## Milestone History — v5.1 (closed 2026-09-19)
 
@@ -129,6 +131,28 @@ promoted from PROJECT.md, and one Phase 80 residual. Same posture as v4.1 and v4
 ## Accumulated Context
 
 ### Carried Forward
+
+- **v6.0 roadmap (in progress, created 2026-10-17).** Four phases, 19/19 requirements mapped,
+  `granularity: coarse`. Phase 123 (POS-12, POS-13, POS-14) removes preferred positions end to end
+  and drops `player_positions` in Flyway **V18** after an operator export to an untracked local file,
+  so **V19** is next once it lands. The table is not only app code: `scripts/__tests__/db-migration.integration.test.sh`
+  hard-codes 12 application tables and a `player_positions` row count (and its assertion count is
+  self-checked against `scripts/__tests__/README.md`), and `scripts/seed-demo.sql` truncates and
+  inserts into it, so both change with V18, as does CLAUDE.md's Database section. Phase 124
+  (ROST-19 to ROST-24) depends on 123: group colors move to Actual Positions, row actions become text
+  pills under a centered header, plus Last appeared, a season tag, and a deactivated name that is not
+  focusable. The data source for Last appeared and the season tag (new API fields or derived
+  client-side) is a discuss-phase decision. Phase 125 (OPS-21 to OPS-23) is the Railway teardown:
+  runbook, type-the-name-guarded script, paused docs, and an operator-run teardown on the live
+  project. `ci-railway.yml` is pinned by the CI guard suites, so "paused" is a comment or description
+  edit only. The new runbook and script paths stay un-backticked in ROADMAP.md and STATE.md until
+  they exist, because the doc-links gate scans both files. Phase 126 (IMPT-21, TEST-27, CARD-27,
+  MATCH-16, TEST-28, DOC-29, DOC-30) is the residuals paydown. Phases 123, 124 and 126 carry
+  `**UI hint**: yes` and need the CLAUDE.md frontend gate plus a real-browser check (jsdom cannot
+  observe layout); 123 and 126 also need `mvn -B verify`. Phase 125 carries `**UI hint**: no`.
+  Phases 125 and 126 are independent of 123/124 and of each other. No phase has a `CONTEXT.md` yet,
+  so the next step for each is `/gsd-discuss-phase`, not `/gsd-plan-phase`; for 123, 124 and 126
+  `/gsd-ui-phase` then sits between discuss and plan.
 
 - **v5.9 roadmap (shipped 2026-10-09).** Four phases, 14/14 requirements mapped, `granularity: coarse`.
   Phase 116 (POS-09, POS-10, POS-11, IMPT-15, IMPT-16): LW/RW move to the fwd group and the forward
@@ -294,13 +318,14 @@ promoted from PROJECT.md, and one Phase 80 residual. Same posture as v4.1 and v4
 
 ## Session Continuity
 
-Last session: 2026-10-16T03:59:25.184Z
-Stopped at: v5.10 archived 2026-10-16; no active milestone — next is /gsd-new-milestone (Phase 123)
+Last session: 2026-10-17T20:10:14.000Z
+Stopped at: v6.0 roadmap created 2026-10-17 (Phases 123–126); Phase 123 not yet discussed (no 123-CONTEXT.md, no 123-UI-SPEC.md)
 Resume file: None
 
 ## Operator Next Steps
 
-- Start the next milestone with /gsd-new-milestone
+- Discuss Phase 123 with /gsd-discuss-phase 123 (no 123-CONTEXT.md yet). Its UI hint is yes, so
+  /gsd-ui-phase 123 sits between discuss and plan.
 
 ### Quick Tasks Completed
 

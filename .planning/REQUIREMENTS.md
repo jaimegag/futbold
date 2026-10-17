@@ -60,31 +60,31 @@ None carried. SEED-001 (GCP identity history scrub) stays dormant until the repo
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| POS-12 | TBD | Pending |
-| POS-13 | TBD | Pending |
-| POS-14 | TBD | Pending |
-| ROST-19 | TBD | Pending |
-| ROST-20 | TBD | Pending |
-| ROST-21 | TBD | Pending |
-| ROST-22 | TBD | Pending |
-| ROST-23 | TBD | Pending |
-| ROST-24 | TBD | Pending |
-| OPS-21 | TBD | Pending |
-| OPS-22 | TBD | Pending |
-| OPS-23 | TBD | Pending |
-| IMPT-21 | TBD | Pending |
-| TEST-27 | TBD | Pending |
-| CARD-27 | TBD | Pending |
-| MATCH-16 | TBD | Pending |
-| TEST-28 | TBD | Pending |
-| DOC-29 | TBD | Pending |
-| DOC-30 | TBD | Pending |
+| POS-12 | Phase 123 | Pending |
+| POS-13 | Phase 123 | Pending |
+| POS-14 | Phase 123 | Pending |
+| ROST-19 | Phase 124 | Pending |
+| ROST-20 | Phase 124 | Pending |
+| ROST-21 | Phase 124 | Pending |
+| ROST-22 | Phase 124 | Pending |
+| ROST-23 | Phase 124 | Pending |
+| ROST-24 | Phase 124 | Pending |
+| OPS-21 | Phase 125 | Pending |
+| OPS-22 | Phase 125 | Pending |
+| OPS-23 | Phase 125 | Pending |
+| IMPT-21 | Phase 126 | Pending |
+| TEST-27 | Phase 126 | Pending |
+| CARD-27 | Phase 126 | Pending |
+| MATCH-16 | Phase 126 | Pending |
+| TEST-28 | Phase 126 | Pending |
+| DOC-29 | Phase 126 | Pending |
+| DOC-30 | Phase 126 | Pending |
 
 **Coverage:**
 - v6.0 requirements: 19 total
-- Mapped to phases: 0 (filled by roadmap)
-- Unmapped: 19
+- Mapped to phases: 19
+- Unmapped: 0
 
 ---
 *Requirements defined: 2026-10-17*
-*Last updated: 2026-10-17 after initial definition*
+*Last updated: 2026-10-17 after roadmap creation (Phases 123–126)*

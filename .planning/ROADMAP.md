@@ -1,6 +1,6 @@
 # Roadmap: Futbold
 
-**Updated:** 2026-10-16
+**Updated:** 2026-10-17
 
 ---
 
@@ -47,6 +47,7 @@
 - ✅ **v5.8 Backups & Test Types** — Phases 114–115 (shipped 2026-10-04)
 - ✅ **v5.9 Position Roles, Formation Import & gsd-core 1.16** — Phases 116–119 (shipped 2026-10-09)
 - ✅ **v5.10 Import Guard, Card Badges & Position Map** — Phases 120–122 (shipped 2026-10-16)
+- 🚧 **v6.0 Roster Rework, Residuals & Railway Off** — Phases 123–126 (in progress)
 
 ---
 
@@ -55,8 +56,15 @@
 _All phases 1–122 (v0.1–v5.10) are complete and archived — per-milestone detail lives in
 `.planning/milestones/`, e.g. `v5.10-ROADMAP.md` for the phases 120–122 breakdown._
 
-**No active milestone.** The next one starts at **Phase 123**; the next Flyway migration is still
-**V18** (v5.10 made no schema change). Start with `/gsd-new-milestone`.
+**Active milestone: v6.0 Roster Rework, Residuals & Railway Off** (Phases 123–126). Phase 123 takes
+Flyway **V18** (it drops the `player_positions` table), so **V19** is the next free migration once it
+lands; Phases 124–126 make no schema change. v6.0 rather than v5.11 by operator call, since a table
+is dropped.
+
+- [ ] **Phase 123: Preferred Positions Removal** - A manager adds and edits players with no position choice, preferred positions are gone from the roster, the player view and the player API, and Flyway V18 drops `player_positions` after its data is exported to a local file
+- [ ] **Phase 124: Roster Rework** - `/roster` is built around actual positions: color-coded group badges, labeled text-pill actions under a centered header, a sortable Last appeared column, a season tag, and no keyboard route to a deactivated player's name
+- [ ] **Phase 125: Railway Teardown & Paused Docs** - A runbook and a type-the-name-guarded script take Railway to $0, and the workflow, setup doc, README and CLAUDE.md all describe Railway as paused with Cloud Run as the only live deploy target
+- [ ] **Phase 126: Residuals Paydown** - The v5.9 and v5.10 named residuals this milestone took on are closed: 7v7 import refusal wording, a NULL-squad-size test, the card tier tie-break, squad size locked once matches exist, a failed-Regenerate test, and two doc fixes
 
 <details>
 <summary>✅ v5.10 Import Guard, Card Badges & Position Map (Phases 120–122) — SHIPPED 2026-10-16</summary>
@@ -239,6 +247,184 @@ Milestone audit (passed, 9/9 requirements): `.planning/milestones/v5.0-MILESTONE
 
 ---
 
+## Phase Details
+
+### Phase 123: Preferred Positions Removal
+
+**Goal**: A manager manages players without ever choosing preferred positions, and the data and table
+behind them are gone. Actual positions, which come from the minutes a player played, are the only
+positions the app shows. The `Position` vocabulary stays, because imports and actual positions use it.
+
+**Depends on**: Nothing (first phase of v6.0)
+
+**Requirements**: POS-12, POS-13, POS-14
+
+**Success Criteria** (what must be TRUE):
+  1. A manager can add a player with just a name and a jersey number, and edit an existing player,
+     with no "Main positions" field on the form and no position-related validation error (POS-12).
+  2. `/roster` shows no Preferred Positions in the desktop table or the mobile card stack, the player
+     view's Stats tab shows no preferred-position badges, and the player API responses carry no
+     `positions` field. The Actual Positions column, the trading card and the SubTime import behave
+     exactly as before (POS-13).
+  3. Before V18 runs, the existing preferred-position rows are written to a local file the operator
+     can open, and that file is not committed to the repo. After V18 the `player_positions` table is
+     gone and the app boots on a database that held the pre-V18 data (POS-14).
+  4. What touched the old table still works on the V18 schema: the DB-migration integration test
+     (`scripts/__tests__/db-migration.integration.test.sh`, which today hard-codes 12 application
+     tables and a `player_positions` row count) passes with Docker running, and the demo seed
+     (`scripts/seed-demo.sql`) still loads.
+  5. CLAUDE.md's Database section matches the schema: the table count is right, `player_positions` is
+     no longer listed, V18 is described as dropping it, and V19 is named as the next migration.
+     `cd backend && mvn -B verify` and `cd frontend && npm run lint && npm run test && npm run build`
+     pass (CLAUDE.md test gates).
+
+**Plans**: TBD
+**UI hint**: yes
+
+_Scope notes: Order inside the phase is stop reading and writing preferred positions, then export,
+then add V18, so no code path touches the table when it drops. The export has to run against the real
+database before V18 reaches it; which database or databases (local dev, Cloud SQL), and the file's
+location and format, are discuss-phase decisions, and the file must live somewhere untracked. Code
+that reads preferred positions today: `Player.java`, `PlayerDto`, `PlayerService`, `PlayerViewDto`
+and `PlayerViewService` on the backend; `PlayerForm`, the roster columns and the player-view
+`StatsTab` on the frontend. Criterion 4 is an accident class, not a threat: the integration test's
+fixture inserts into the table and asserts its count, and removing that assertion changes the suite's
+self-checked assertion count, which `scripts/__tests__/README.md` must match. `docs/DB-MIGRATION.md`
+row counts are a dated run record, left as written._
+
+### Phase 124: Roster Rework
+
+**Goal**: `/roster` is built around the positions a player has actually played. The width preferred
+positions freed holds labeled action pills and two new columns, so a manager sees at a glance who
+plays where, who played last, and which season a player joined.
+
+**Depends on**: Phase 123
+
+**Requirements**: ROST-19, ROST-20, ROST-21, ROST-22, ROST-23, ROST-24
+
+**Success Criteria** (what must be TRUE):
+  1. Each Actual Positions badge carries the GK/DEF/MID/FWD group color that preferred positions used
+     to have, in the desktop table and in the mobile card stack (ROST-19).
+  2. Row actions are labeled text pills (Edit, Deactivate or Reactivate, Get Link, Delete) instead of
+     icon buttons, and the Actions header is centered over them. The mobile card stack still fits at
+     360px with no horizontal scroll (ROST-20, ROST-21).
+  3. A sortable "Last appeared" column shows the date of each player's most recent match and is blank
+     for a player who has never played. A season tag shows the season of the earliest tournament the
+     player was in a squad for, and is blank until their first squad (ROST-22, ROST-23).
+  4. A deactivated player's name cannot be reached by keyboard: it is not in the tab order and is not
+     exposed as a link, while active players' names still are (ROST-24).
+  5. The layout claims are confirmed in a real browser, since jsdom cannot observe layout: header
+     centering at desktop width, pill fit, and the 360px card stack. `cd frontend && npm run lint &&
+     npm run test && npm run build` passes (CLAUDE.md test gate), plus `mvn -B verify` if the roster
+     API gains fields.
+
+**Plans**: TBD
+**UI hint**: yes
+
+_Scope notes: Phase 124 follows 123 because the color coding moves to Actual Positions once Preferred
+Positions is gone, and the freed width is what the pills and new columns use. The roster table is
+hidden below `md` and the card stack takes over (Phase 98 finding), so header centering is only
+checkable at 768px and up, while the pills must fit the card stack at 360px. Pills are buttons, so CLAUDE.md's notes on `truncate` and computed `display` apply. The data
+behind Last appeared and the season tag is not in the roster payload today; whether it arrives as
+new player API fields or is derived client-side from data the page already loads is a discuss-phase
+decision, as is what counts as having "appeared" (squad membership or recorded minutes). ROST-24 is
+the v5.7 Phase 112 residual: the avatar link was made pointer-only, but a deactivated player's name
+stayed focusable. The feature lives in `frontend/src/features/roster/`._
+
+### Phase 125: Railway Teardown & Paused Docs
+
+**Goal**: Railway costs nothing and the repo says so plainly. Cloud Run is the only live deploy
+target, Railway is paused, and a runbook says how to bring it back. The Railway artifacts stay in the
+repo so a restart needs no rebuild.
+
+**Depends on**: Nothing (independent of Phases 123 and 124)
+
+**Requirements**: OPS-21, OPS-22, OPS-23
+
+**Success Criteria** (what must be TRUE):
+  1. docs/RAILWAY-TEARDOWN.md exists and walks an operator through deleting the Railway project with
+     its services and Postgres, removing the `RAILWAY_TOKEN` GitHub secret, downgrading or cancelling
+     the plan so cost reaches $0, and restarting Railway later (OPS-21).
+  2. The teardown script, run as a dry run, prints what it would delete and changes nothing. A real
+     run refuses unless the operator types the project name, then deletes the project through the
+     Railway CLI and removes the GitHub secret through `gh` (OPS-22).
+  3. `.github/workflows/ci-railway.yml`, `docs/RAILWAY-SETUP.md`, the README and CLAUDE.md all describe
+     Railway as paused with Cloud Run as the only live deploy target, and the script guards stay green:
+     the failsafe-binding and ci-wiring suites, and `bash scripts/__tests__/doc-links.test.sh` in a
+     clean checkout (OPS-23).
+  4. The operator has run the teardown against the live project: the Railway dashboard shows no
+     project and a $0 plan, and `RAILWAY_TOKEN` is gone from the repo's GitHub secrets. This is an
+     operator-run checkpoint (the milestone goal's "cost reaches $0"), proving the artifacts above
+     work on the real account.
+
+**Plans**: TBD
+**UI hint**: no
+
+_Scope notes: The two CI guard suites parse `ci-railway.yml` (identical job set, deploy gating), so
+"paused" is a comment or description change, never a job or trigger change. `scripts/db-export-railway.sh`
+and `scripts/db-import-railway.sh` stay; the DB-migration integration test runs them. The Railway CLI
+and `gh` calls cannot be exercised without the real account, so a committed test can cover only the
+dry run and the type-the-name refusal, and CLAUDE.md calibration rules 1 and 5 bound even that. The
+new doc and script are not yet on disk, so this file keeps their paths un-backticked (ROADMAP.md and
+STATE.md are scanned by the doc-links gate); the script's name is a discuss-phase decision. Railway
+Postgres is deleted without an export by operator decision, since Cloud SQL holds the real data._
+
+### Phase 126: Residuals Paydown
+
+**Goal**: The v5.9 and v5.10 named residuals this milestone took on are closed rather than carried
+forward, each with the smallest change that closes it and no new guard.
+
+**Depends on**: Nothing (independent of Phases 123, 124 and 125)
+
+**Requirements**: IMPT-21, TEST-27, CARD-27, MATCH-16, TEST-28, DOC-29, DOC-30
+
+**Success Criteria** (what must be TRUE):
+  1. Attaching a 9v9 CSV to a match in a 7v7 tournament is refused with a message that tells the
+     operator to use a 9v9 tournament's match (IMPT-21). A confirm-level test again proves a NULL
+     squad size is treated as 7, by adding `null` to an existing parameterized case rather than a new
+     test (TEST-27).
+  2. On the trading card, when two positions tie on rounded percentage, the one with more raw minutes
+     ranks first and pitch order only breaks a remaining tie, so a position with fewer minutes cannot
+     take the primary tier (CARD-27).
+  3. A tournament with no matches lets the manager change its squad size. Once it has a match, the
+     Edit form shows squad size read-only with the note "Squad size is fixed once matches exist —
+     delete the matches to change it", and the backend refuses a changed size with 409 (MATCH-16).
+     Confirmed in a real browser.
+  4. A committed test covers a Get Link Regenerate that fails within the same session (TEST-28).
+  5. The position-mapping doc's two 11v11 sentences are reworded and IMPT-15's 1-3-2-3 LB/RB carve-out
+     is written down (DOC-29). The four archived SUMMARY files that use the `requirements-addressed`
+     key use `requirements` instead, so `summary-extract` reads them (DOC-30).
+
+**Plans**: TBD
+**UI hint**: yes
+
+_Scope notes: Gates are `cd backend && mvn -B verify`, the frontend gate (`npm run lint && npm run
+test && npm run build`) and `bash scripts/__tests__/doc-links.test.sh` in a clean checkout.
+MATCH-16 closes the v5.9 `matches.all` cache window and leftover-formation residuals by removing the
+edit path rather than re-translating existing matches (see Out of Scope in the milestone's
+requirements); it also leaves the Phase 117 behavior "squad size leaving 9 clears the match
+formations" unreachable whenever matches exist. The Edit form is the only UI in the phase. DOC-30's
+four files are the 118-01, 118-02, 118-03 and 120-01 SUMMARY files under `.planning/milestones/`,
+which the doc-links gate does not scan. Every item is a small fix or a doc edit, so CLAUDE.md
+calibration rules 1, 2 and 5 apply: no new guard, and findings after the first gap-closure round are
+recorded as named residuals._
+
+## Progress
+
+| Phase | Plans Complete | Status | Completed |
+|-------|----------------|--------|-----------|
+| 123 — Preferred Positions Removal | 0/TBD | Not started | - |
+| 124 — Roster Rework | 0/TBD | Not started | - |
+| 125 — Railway Teardown & Paused Docs | 0/TBD | Not started | - |
+| 126 — Residuals Paydown | 0/TBD | Not started | - |
+
+Phases 1–122 (v0.1–v5.10): all complete — see `.planning/milestones/` for per-milestone detail.
+
+**Active milestone: v6.0** (started 2026-10-17). Phase 123 takes Flyway V18; V19 is the next free
+migration after it. Phases 125 and 126 are independent of 123 and 124 and of each other.
+
+---
+
 ## Backlog
 
 _(empty)_
@@ -307,3 +493,4 @@ _(empty)_
 - v5.9 archived: 2026-10-09
 - v5.10 started: 2026-10-14
 - v5.10 archived: 2026-10-16
+- v6.0 started: 2026-10-17

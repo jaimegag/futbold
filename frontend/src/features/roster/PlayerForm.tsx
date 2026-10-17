@@ -11,9 +11,7 @@ import {
 } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
-import { PositionBadge } from './PositionBadge';
 import { useCreatePlayer, useUpdatePlayer, useUploadPhoto } from './usePlayerMutations';
-import { POSITIONS } from '@/types/player';
 import type { Player } from '@/types/player';
 
 // Use z.number() (not z.coerce.number()) so the Zod v4 input type stays `number`,
@@ -22,7 +20,6 @@ import type { Player } from '@/types/player';
 const playerSchema = z.object({
   name: z.string().min(2, 'Name must be at least 2 characters').max(100),
   jerseyNumber: z.number({ error: 'Jersey number is required' }).int().min(1, 'Min 1').max(99, 'Max 99'),
-  positions: z.array(z.string()).min(1, 'Select at least one position'),
 });
 
 type PlayerFormValues = z.infer<typeof playerSchema>;
@@ -42,7 +39,7 @@ export function PlayerForm({ open, onClose, editingPlayer }: PlayerFormProps) {
 
   const form = useForm<PlayerFormValues>({
     resolver: zodResolver(playerSchema),
-    defaultValues: { name: '', jerseyNumber: NaN, positions: [] },
+    defaultValues: { name: '', jerseyNumber: NaN },
   });
 
   // Populate form when editing
@@ -51,19 +48,12 @@ export function PlayerForm({ open, onClose, editingPlayer }: PlayerFormProps) {
       form.reset({
         name: editingPlayer.name,
         jerseyNumber: editingPlayer.jerseyNumber,
-        positions: editingPlayer.positions,
       });
     } else {
-      form.reset({ name: '', jerseyNumber: NaN, positions: [] });
+      form.reset({ name: '', jerseyNumber: NaN });
       if (fileInputRef.current) fileInputRef.current.value = '';
     }
   }, [open, editingPlayer, form]);
-
-  const togglePosition = (pos: string, current: string[]) => {
-    return current.includes(pos)
-      ? current.filter(p => p !== pos)
-      : [...current, pos];
-  };
 
   const onSubmit = async (values: PlayerFormValues) => {
     try {
@@ -133,33 +123,6 @@ export function PlayerForm({ open, onClose, editingPlayer }: PlayerFormProps) {
                       onFocus={onFocusSelectAll}
                     />
                   </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-
-            <FormField
-              control={form.control}
-              name="positions"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Main positions</FormLabel>
-                  <div className="flex flex-wrap gap-2 mt-1">
-                    {POSITIONS.map(pos => {
-                      const isSelected = field.value.includes(pos);
-                      return (
-                        <button
-                          key={pos}
-                          type="button"
-                          onClick={() => field.onChange(togglePosition(pos, field.value))}
-                          className={`focus:outline-none rounded transition-opacity ${isSelected ? '' : 'opacity-40 hover:opacity-70'}`}
-                          aria-pressed={isSelected}
-                        >
-                          <PositionBadge position={pos} selected={isSelected} />
-                        </button>
-                      );
-                    })}
-                  </div>
                   <FormMessage />
                 </FormItem>
               )}

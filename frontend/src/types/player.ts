@@ -19,11 +19,9 @@ export interface Player {
 export interface CreatePlayerDto {
   name: string;
   jerseyNumber: number;
-  positions: string[];
 }
 
 export interface UpdatePlayerDto {
   name: string;
   jerseyNumber: number;
-  positions: string[];
 }

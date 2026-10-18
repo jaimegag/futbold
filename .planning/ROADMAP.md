@@ -278,7 +278,7 @@ positions the app shows. The `Position` vocabulary stays, because imports and ac
      `cd backend && mvn -B verify` and `cd frontend && npm run lint && npm run test && npm run build`
      pass (CLAUDE.md test gates).
 
-**Plans**: 3/4 plans executed
+**Plans**: 4/4 plans executed
 
 Plans:
 **Wave 1**
@@ -292,7 +292,7 @@ Plans:
 
 **Wave 3**
 
-- [ ] 123-04-PLAN.md — Prod confirmation (POS-13, POS-14). Run provenance and all four jobs green, no Railway run, and the operator's Cloud SQL read showing V18 with the table gone. Prod `/roster`, the Add Player dialog and the Stats tab load with no preferred positions (D-06)
+- [x] 123-04-PLAN.md — Prod confirmation (POS-13, POS-14). Run provenance and all four jobs green, no Railway run, and the operator's Cloud SQL read showing V18 with the table gone. Prod `/roster`, the Add Player dialog and the Stats tab load with no preferred positions (D-06)
 
 **UI hint**: yes
 
@@ -428,7 +428,7 @@ recorded as named residuals._
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 123 — Preferred Positions Removal | 3/4 | In Progress | - |
+| 123 — Preferred Positions Removal | 4/4 | In Progress | - |
 | 124 — Roster Rework | 0/TBD | Not started | - |
 | 125 — Railway Teardown & Paused Docs | 0/TBD | Not started | - |
 | 126 — Residuals Paydown | 0/TBD | Not started | - |

@@ -9,9 +9,9 @@ Requirements for milestone v6.0 Roster Rework, Residuals & Railway Off. Each map
 
 ### Preferred Positions Removal
 
-- [ ] **POS-12**: A manager can add or edit a player without choosing any positions — the "Main positions" field is gone from the player form
-- [ ] **POS-13**: Preferred positions no longer appear on `/roster` (desktop table and mobile card stack) or in the player view's Stats tab, and the player API no longer returns a `positions` field
-- [ ] **POS-14**: Existing preferred-position data is exported to a local file, then Flyway V18 drops the `player_positions` table; the app boots on V18 and both backend and frontend suites pass
+- [x] **POS-12**: A manager can add or edit a player without choosing any positions — the "Main positions" field is gone from the player form
+- [x] **POS-13**: Preferred positions no longer appear on `/roster` (desktop table and mobile card stack) or in the player view's Stats tab, and the player API no longer returns a `positions` field
+- [x] **POS-14**: Existing preferred-position data is exported to a local file, then Flyway V18 drops the `player_positions` table; the app boots on V18 and both backend and frontend suites pass
 
 ### Roster
 
@@ -60,9 +60,9 @@ None carried. SEED-001 (GCP identity history scrub) stays dormant until the repo
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| POS-12 | Phase 123 | Pending |
-| POS-13 | Phase 123 | Pending |
-| POS-14 | Phase 123 | Pending |
+| POS-12 | Phase 123 | Complete |
+| POS-13 | Phase 123 | Complete |
+| POS-14 | Phase 123 | Complete |
 | ROST-19 | Phase 124 | Pending |
 | ROST-20 | Phase 124 | Pending |
 | ROST-21 | Phase 124 | Pending |

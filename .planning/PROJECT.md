@@ -882,13 +882,13 @@ integration seams, 4/4 E2E flows, 0 blockers.
 - ✓ A 9v9 SubTime CSV (non-zero LF/RF minutes) confirmed into a 7v7 tournament is refused with a 400 before any write, naming the tournament's format; a real 7v7 export imports exactly as before; 11v11 deliberately unguarded (D-120-03) — v5.10 Phase 120 (IMPT-19, IMPT-20)
 - ✓ The trading card shows at most 6 position badges — top 6 by raw minutes, GK→ST pitch order, a 6th-place tie broken by pitch order, no "+N"; % stays the share of all minutes; top-4 tiers and ≤6-position cards unchanged — v5.10 Phase 121 (CARD-25, CARD-26)
 - ✓ `docs/POSITION-MAPPING.md`, linked from the README's SubTime CSV import bullet, gives one SubTime column → stored position table each for 7v7, 9v9 1-2-1-2-2-1 and 9v9 1-3-2-3 (25 mapped rows checked against `PositionLabelTranslator`, one refused row each), explains the LM+RM merge, pass-through (with the CF→ST exception), the formation default and all three refusals; 11v11 is a note only until a real export exists (D-122-04) — v5.10 Phase 122 (DOC-27, DOC-28)
+- ✓ Preferred positions removed end to end: the Add/Edit dialogs save only name, jersey number and photo, `/roster` and the player Stats tab show Actual Positions only, the player API carries no `positions` field, and Flyway V18 dropped `player_positions` after its rows were exported to a local CSV — v6.0 Phase 123 (POS-12, POS-13, POS-14)
 
 ### Active
 
 **Milestone v6.0 Roster Rework, Residuals & Railway Off** (started 2026-10-17, Phase 123 onward;
-next Flyway migration **V18**). Scoped requirements live in `.planning/REQUIREMENTS.md`.
+next Flyway migration **V19**). Scoped requirements live in `.planning/REQUIREMENTS.md`.
 
-- [ ] Preferred positions removed end to end, `player_positions` dropped in V18 after an export
 - [ ] Roster: color-coded actual positions, text-pill actions under a centered header, Last appeared, derived season tag
 - [ ] Railway torn down to $0 via runbook + confirm-guarded script; repo artifacts kept and marked paused
 - [ ] v5.10 and v5.9 named residuals closed; deactivated name link not focusable
@@ -1580,3 +1580,4 @@ This document evolves at phase transitions and milestone boundaries.
 *2026-10-16 after Phase 122 (Position Mapping Doc): DOC-27/DOC-28 moved Active → Validated. Verification passed 9/9 (no human items), VALIDATION nyquist_compliant, SECURITY threats_open 0; all 7 code-review findings (3 warning, 4 info, all wording) fixed in 200dadc6 under rule 2. Last phase of v5.10.*
 *2026-10-16 after v5.10 milestone. Shipped and archived v5.10 Import Guard, Card Badges & Position Map (Phases 120–122, 3 plans, 6/6 requirements; audit tech_debt with 0 blockers). Closeout `verified_closeout`: 0 newly acknowledged, 2 carried forward.*
 *2026-10-17: started milestone v6.0 Roster Rework, Residuals & Railway Off. Operator asks: remove preferred positions end to end (V18 drops `player_positions` after an export); roster gets color-coded actual positions, text-pill actions under a centered header, Last appeared and a squad-derived season tag; Railway torn down to $0 with repo artifacts kept as paused; v5.10 + v5.9 residuals and the focusable deactivated name link. The podium label-in-name item was dropped from the carried list (declined with a recorded reason, D-04). SEED-001 stays dormant. No research pass. Phase numbering continues from 122.*
+*2026-10-18 after Phase 123 (Preferred Positions Removal): POS-12/POS-13/POS-14 moved Active → Validated. UAT 6/6 (three browser checks, three operator affirmations on the prod export/deploy), verification passed, SECURITY threats_open 0. V18 is applied in prod; V19 is next.*

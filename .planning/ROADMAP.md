@@ -61,7 +61,7 @@ Flyway **V18** (it drops the `player_positions` table), so **V19** is the next f
 lands; Phases 124–126 make no schema change. v6.0 rather than v5.11 by operator call, since a table
 is dropped.
 
-- [ ] **Phase 123: Preferred Positions Removal** - A manager adds and edits players with no position choice, preferred positions are gone from the roster, the player view and the player API, and Flyway V18 drops `player_positions` after its data is exported to a local file
+- [x] **Phase 123: Preferred Positions Removal** - A manager adds and edits players with no position choice, preferred positions are gone from the roster, the player view and the player API, and Flyway V18 drops `player_positions` after its data is exported to a local file (completed 2026-10-18)
 - [ ] **Phase 124: Roster Rework** - `/roster` is built around actual positions: color-coded group badges, labeled text-pill actions under a centered header, a sortable Last appeared column, a season tag, and no keyboard route to a deactivated player's name
 - [ ] **Phase 125: Railway Teardown & Paused Docs** - A runbook and a type-the-name-guarded script take Railway to $0, and the workflow, setup doc, README and CLAUDE.md all describe Railway as paused with Cloud Run as the only live deploy target
 - [ ] **Phase 126: Residuals Paydown** - The v5.9 and v5.10 named residuals this milestone took on are closed: 7v7 import refusal wording, a NULL-squad-size test, the card tier tie-break, squad size locked once matches exist, a failed-Regenerate test, and two doc fixes
@@ -278,7 +278,7 @@ positions the app shows. The `Position` vocabulary stays, because imports and ac
      `cd backend && mvn -B verify` and `cd frontend && npm run lint && npm run test && npm run build`
      pass (CLAUDE.md test gates).
 
-**Plans**: 4/4 plans executed
+**Plans**: 4/4 plans complete
 
 Plans:
 **Wave 1**
@@ -428,7 +428,7 @@ recorded as named residuals._
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 123 — Preferred Positions Removal | 4/4 | In Progress | - |
+| 123 — Preferred Positions Removal | 4/4 | Complete    | 2026-10-18 |
 | 124 — Roster Rework | 0/TBD | Not started | - |
 | 125 — Railway Teardown & Paused Docs | 0/TBD | Not started | - |
 | 126 — Residuals Paydown | 0/TBD | Not started | - |

@@ -2,40 +2,41 @@
 gsd_state_version: "1.0"
 milestone: v6.0
 milestone_name: Roster Rework, Residuals & Railway Off
-current_phase: 123
-current_phase_name: Preferred Positions Removal
-status: executing
-stopped_at: Phase 123 executed and verified human_needed (18/19, no gaps); 6 UAT items in 123-UAT.md; next /gsd-verify-work 123
-last_updated: "2026-10-17T23:18:19.769Z"
-last_activity: 2026-10-17
-last_activity_desc: Phase 123 execution started
-state_head: d21c6dce915ca39d641ab139947adea34ea880a3
+current_phase: 124
+current_phase_name: Roster Rework
+status: planning
+stopped_at: Phase 123 complete; Phase 124 not yet discussed (no 124-CONTEXT.md, no 124-UI-SPEC.md)
+last_updated: "2026-10-18T04:58:35.715Z"
+last_activity: 2026-10-18
+last_activity_desc: Phase 123 complete, transitioned to Phase 124
+state_head: 24b7940a01841852ed5723be979de37e0b7cb610
 progress:
   total_phases: 4
-  completed_phases: 0
+  completed_phases: 1
   total_plans: 4
   completed_plans: 4
+  percent: 25
 ---
 
 # Project State: Futbold
 
 ## Project Reference
 
-See: .planning/PROJECT.md (updated 2026-10-17 at the v6.0 start)
+See: .planning/PROJECT.md (updated 2026-10-18 after Phase 123)
 
 **Core value:** A manager can run their entire team — roster to results — in one place, with stats flowing in automatically from SubTime CSV exports and available to players without extra work.
-**Current focus:** Phase 123 — Preferred Positions Removal
+**Current focus:** Phase 124 — Roster Rework
 
 ---
 
 ## Current Position
 
-Phase: 123 (Preferred Positions Removal) — EXECUTING
-Plan: 4 of 4
-Status: Phase 123 awaiting UAT (/gsd-verify-work 123)
-Last activity: 2026-10-17 — Phase 123 execution started
+Phase: 124 — Roster Rework
+Plan: Not started
+Status: Ready to plan
+Last activity: 2026-10-18 — Phase 123 complete, transitioned to Phase 124
 
-Progress: [░░░░░░░░░░] 0% (0/4 phases)
+Progress: [███░░░░░░░] 25% (1/4 phases)
 
 ## Milestone History — v5.1 (closed 2026-09-19)
 
@@ -322,8 +323,8 @@ promoted from PROJECT.md, and one Phase 80 residual. Same posture as v4.1 and v4
 
 ## Session Continuity
 
-Last session: 2026-10-17T23:18:19.738Z
-Stopped at: Completed 123-01-PLAN.md
+Last session: 2026-10-18
+Stopped at: Phase 123 complete; Phase 124 not yet discussed (no 124-CONTEXT.md, no 124-UI-SPEC.md)
 Resume file: None
 
 ## Operator Next Steps

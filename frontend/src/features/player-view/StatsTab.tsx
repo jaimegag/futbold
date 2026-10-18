@@ -5,7 +5,7 @@ import { PositionBars } from './PositionBars';
  * 109 D-11/D-12: `placeholderMessage` is set when the shared page-level filter has no
  * ready stats to show — nothing selected (D-11), the first load, or a failed filtered
  * request (D-12). In that mode the four totals render `—` instead of a value, and the
- * message replaces the Actual Positions bars in place. Only `data.player` is read in
+ * message replaces the Actual Positions bars in place. Nothing from `data` is shown in
  * this mode — `data.appearances`/`goals`/`assists`/`minutesPlayed`/`positionBreakdown`
  * are ignored, since they belong to the page's unfiltered header query, not the
  * selection this message describes.

@@ -609,5 +609,17 @@ The local DB is empty — Flyway migrations haven't run yet. Start the backend o
 
 ### Shared
 
+**An export taken before V18 (Phase 123) fails partway through the reload**
+Those dumps contain a `COPY public.player_positions` block, and V18 dropped that table. The
+reload stops there with `ON_ERROR_STOP`, but the TRUNCATE has already run and the earlier
+tables have loaded: `team_standings` stays empty and every sequence stays at 1, so the next
+insert collides on its primary key. Strip the block before importing:
+
+```bash
+sed '/^COPY public\.player_positions /,/^\\\.$/d' old-export.sql > old-export-v18.sql
+```
+
+Then import `old-export-v18.sql`. Exports taken on V18 or later need nothing.
+
 **`output file already exists`**
 A `railway-export-YYYYMMDD.sql` or `cloudsql-export-YYYYMMDD.sql` for today already exists in the current directory. Remove or rename it before re-running the export script.

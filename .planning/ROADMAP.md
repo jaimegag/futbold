@@ -278,7 +278,7 @@ positions the app shows. The `Position` vocabulary stays, because imports and ac
      `cd backend && mvn -B verify` and `cd frontend && npm run lint && npm run test && npm run build`
      pass (CLAUDE.md test gates).
 
-**Plans**: 2/4 plans executed
+**Plans**: 3/4 plans executed
 
 Plans:
 **Wave 1**
@@ -288,7 +288,7 @@ Plans:
 
 **Wave 2**
 
-- [ ] 123-03-PLAN.md — Export and ship (POS-14). Operator `psql \copy` of Cloud SQL to the untracked `local/preferred-positions-<YYYYMMDD>.csv`, with counts cross-checked and the file proven gitignored (D-01–D-04). Then a blocking-human approval of the one-way deploy, then the interactive session pushes main and dispatches Cloud Run once (D-05, D-06)
+- [x] 123-03-PLAN.md — Export and ship (POS-14). Operator `psql \copy` of Cloud SQL to the untracked `local/preferred-positions-<YYYYMMDD>.csv`, with counts cross-checked and the file proven gitignored (D-01–D-04). Then a blocking-human approval of the one-way deploy, then the interactive session pushes main and dispatches Cloud Run once (D-05, D-06)
 
 **Wave 3**
 
@@ -428,7 +428,7 @@ recorded as named residuals._
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 123 — Preferred Positions Removal | 2/4 | In Progress | - |
+| 123 — Preferred Positions Removal | 3/4 | In Progress | - |
 | 124 — Roster Rework | 0/TBD | Not started | - |
 | 125 — Railway Teardown & Paused Docs | 0/TBD | Not started | - |
 | 126 — Residuals Paydown | 0/TBD | Not started | - |

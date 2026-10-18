@@ -5,7 +5,7 @@ milestone_name: Roster Rework, Residuals & Railway Off
 current_phase: 123
 current_phase_name: Preferred Positions Removal
 status: executing
-stopped_at: Completed 123-01-PLAN.md (backend + V18, local and unpushed); 123-02 done; next 123-03 export and ship
+stopped_at: Completed 123-03-PLAN.md (export approved, main pushed at 4e8d0d35, Cloud Run deploy green); next 123-04 prod confirmation
 last_updated: "2026-10-17T23:18:19.769Z"
 last_activity: 2026-10-17
 last_activity_desc: Phase 123 execution started
@@ -14,7 +14,7 @@ progress:
   total_phases: 4
   completed_phases: 0
   total_plans: 4
-  completed_plans: 2
+  completed_plans: 3
 ---
 
 # Project State: Futbold
@@ -31,8 +31,8 @@ See: .planning/PROJECT.md (updated 2026-10-17 at the v6.0 start)
 ## Current Position
 
 Phase: 123 (Preferred Positions Removal) — EXECUTING
-Plan: 3 of 4
-Status: Ready to execute Plan 03 (export checkpoint)
+Plan: 4 of 4
+Status: Executing Plan 04 (prod confirmation checkpoint)
 Last activity: 2026-10-17 — Phase 123 execution started
 
 Progress: [░░░░░░░░░░] 0% (0/4 phases)

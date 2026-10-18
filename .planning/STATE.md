@@ -5,7 +5,7 @@ milestone_name: Roster Rework, Residuals & Railway Off
 current_phase: 123
 current_phase_name: Preferred Positions Removal
 status: executing
-stopped_at: Completed 123-04-PLAN.md (prod on V18, table gone, UI confirmed); phase 123 verification next
+stopped_at: Phase 123 executed and verified human_needed (18/19, no gaps); 6 UAT items in 123-UAT.md; next /gsd-verify-work 123
 last_updated: "2026-10-17T23:18:19.769Z"
 last_activity: 2026-10-17
 last_activity_desc: Phase 123 execution started
@@ -32,7 +32,7 @@ See: .planning/PROJECT.md (updated 2026-10-17 at the v6.0 start)
 
 Phase: 123 (Preferred Positions Removal) — EXECUTING
 Plan: 4 of 4
-Status: Phase 123 plans complete; verifying
+Status: Phase 123 awaiting UAT (/gsd-verify-work 123)
 Last activity: 2026-10-17 — Phase 123 execution started
 
 Progress: [░░░░░░░░░░] 0% (0/4 phases)

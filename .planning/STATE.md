@@ -11,11 +11,11 @@ last_activity: 2026-10-19
 last_activity_desc: Phase 124 complete, transitioned to Phase 125
 state_head: 6b5a459e82fb5560be733c2e8fcfc4e4c458b14a
 progress:
-  total_phases: 4
+  total_phases: 5
   completed_phases: 2
   total_plans: 7
   completed_plans: 7
-  percent: 50
+  percent: 40
 ---
 
 # Project State: Futbold
@@ -36,7 +36,7 @@ Plan: Not started
 Status: Ready to plan
 Last activity: 2026-10-19 — Phase 124 complete, transitioned to Phase 125
 
-Progress: [█████░░░░░] 50% (2/4 phases)
+Progress: [████░░░░░░] 40% (2/5 phases)
 
 ## Milestone History — v5.1 (closed 2026-09-19)
 
@@ -761,6 +761,10 @@ gate starting v4.3. **Superseded 2026-08-22 (later same day):** operator decided
 gsd-core defects (1 and 2) will NOT be filed upstream — the todo is now a standing monitor, not an
 obligation; re-check periodically whether upstream fixes either. See the todo's own front matter
 for the current authoritative status.
+
+### Roadmap Evolution
+
+- Phase 127 added (2026-10-19): Roster Actual Positions by Last Season (ROST-25), from Phase 124 UAT — each player's own last season played, not all time
 
 ### Blockers
 

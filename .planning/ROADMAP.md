@@ -47,7 +47,7 @@
 - ✅ **v5.8 Backups & Test Types** — Phases 114–115 (shipped 2026-10-04)
 - ✅ **v5.9 Position Roles, Formation Import & gsd-core 1.16** — Phases 116–119 (shipped 2026-10-09)
 - ✅ **v5.10 Import Guard, Card Badges & Position Map** — Phases 120–122 (shipped 2026-10-16)
-- 🚧 **v6.0 Roster Rework, Residuals & Railway Off** — Phases 123–126 (in progress)
+- 🚧 **v6.0 Roster Rework, Residuals & Railway Off** — Phases 123–127 (in progress)
 
 ---
 
@@ -56,15 +56,16 @@
 _All phases 1–122 (v0.1–v5.10) are complete and archived — per-milestone detail lives in
 `.planning/milestones/`, e.g. `v5.10-ROADMAP.md` for the phases 120–122 breakdown._
 
-**Active milestone: v6.0 Roster Rework, Residuals & Railway Off** (Phases 123–126). Phase 123 takes
+**Active milestone: v6.0 Roster Rework, Residuals & Railway Off** (Phases 123–127). Phase 123 takes
 Flyway **V18** (it drops the `player_positions` table), so **V19** is the next free migration once it
-lands; Phases 124–126 make no schema change. v6.0 rather than v5.11 by operator call, since a table
+lands; Phases 124–126 make no schema change (127's is a discuss-phase decision). v6.0 rather than v5.11 by operator call, since a table
 is dropped.
 
 - [x] **Phase 123: Preferred Positions Removal** - A manager adds and edits players with no position choice, preferred positions are gone from the roster, the player view and the player API, and Flyway V18 drops `player_positions` after its data is exported to a local file (completed 2026-10-18)
 - [x] **Phase 124: Roster Rework** - `/roster` is built around actual positions: color-coded group badges, labeled text-pill actions under a centered header, a sortable Last appeared column, a season tag, and no keyboard route to a deactivated player's name (completed 2026-10-19)
 - [ ] **Phase 125: Railway Teardown & Paused Docs** - A runbook and a type-the-name-guarded script take Railway to $0, and the workflow, setup doc, README and CLAUDE.md all describe Railway as paused with Cloud Run as the only live deploy target
 - [ ] **Phase 126: Residuals Paydown** - The v5.9 and v5.10 named residuals this milestone took on are closed: 7v7 import refusal wording, a NULL-squad-size test, the card tier tie-break, squad size locked once matches exist, a failed-Regenerate test, and two doc fixes
+- [ ] **Phase 127: Roster Actual Positions by Last Season** - Each player's Actual Positions badges on `/roster` come from their own last season played instead of all time
 
 <details>
 <summary>✅ v5.10 Import Guard, Card Badges & Position Map (Phases 120–122) — SHIPPED 2026-10-16</summary>
@@ -435,6 +436,43 @@ which the doc-links gate does not scan. Every item is a small fix or a doc edit,
 calibration rules 1, 2 and 5 apply: no new guard, and findings after the first gap-closure round are
 recorded as named residuals._
 
+### Phase 127: Roster Actual Positions by Last Season
+
+**Goal**: The Actual Positions badges on `/roster` show where each player has played in their own
+most recent season, not across their whole history. A player who sat out the team's newest season
+keeps the badges from the last season they actually played.
+
+**Depends on**: Phase 124 (builds on its group-coloured Actual Positions badges, ROST-19)
+
+**Requirements**: ROST-25
+
+**Success Criteria** (what must be TRUE):
+  1. Each player's Actual Positions badges come from their position minutes in their own last
+     season played, the latest season in which they have recorded minutes. The existing selection
+     rules are unchanged: 10% share floor, top 3 (ROST-25).
+  2. A player whose last season differs from the team's newest season still shows that season's
+     badges, and a player with no minutes in any season shows none, as today.
+  3. The desktop table and the mobile card stack show the same badges in the GK/DEF/MID/FWD group
+     colours. The player-view API gains no field (T-124-01 boundary).
+  4. A test proves two players with different last seasons are each scored on their own season.
+     The frontend gate passes, plus `mvn -B verify` if the backend changes.
+
+**Plans**: TBD
+**UI hint**: no
+
+_Scope notes: Filed from Phase 124 UAT
+(.planning/todos/pending/2026-10-19-roster-actual-positions-from-each-players-last-season.md). The
+operator chose "each player's own last season" over "the team's latest season for everyone". Today
+`frontend/src/features/roster/RosterPage.tsx` makes one all-time position-breakdown query.
+`StatsService.getPositionBreakdown`'s season filter applies to the whole team, so getting each
+player's season needs a new aggregate or a per-player pick (compare `findJoinedSeasons`, Phase
+124's earliest-season query). Discuss-phase decides:
+- the null-season fallback (all time, or no badges);
+- whether a lexical MAX of the `2025-26` format is the right ordering;
+- that the player Stats tab and `/cards` stay all-time.
+
+The UI hint is no because the badge markup is unchanged; only the data behind it changes._
+
 ## Progress
 
 | Phase | Plans Complete | Status | Completed |
@@ -443,6 +481,7 @@ recorded as named residuals._
 | 124 — Roster Rework | 3/3 | Complete    | 2026-10-19 |
 | 125 — Railway Teardown & Paused Docs | 0/TBD | Not started | - |
 | 126 — Residuals Paydown | 0/TBD | Not started | - |
+| 127 — Roster Actual Positions by Last Season | 0/TBD | Not started | - |
 
 Phases 1–122 (v0.1–v5.10): all complete — see `.planning/milestones/` for per-milestone detail.
 
@@ -455,7 +494,6 @@ migration after it. Phases 125 and 126 are independent of 123 and 124 and of eac
 
 _(empty)_
 
----
 ## Milestone Log
 
 - Roadmap created: 2026-02-27

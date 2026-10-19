@@ -2,7 +2,7 @@
 created: 2026-10-19T00:00:00.000Z
 title: Roster Actual Positions scored on each player's own last season played, not all time
 area: roster
-resolves_phase: null  # not yet scoped; raised during Phase 124 UAT
+resolves_phase: 127  # ROST-25; raised during Phase 124 UAT
 ---
 
 ## Ask (operator, Phase 124 UAT, 2026-10-19)

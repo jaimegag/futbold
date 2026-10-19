@@ -2,40 +2,41 @@
 gsd_state_version: "1.0"
 milestone: v6.0
 milestone_name: Roster Rework, Residuals & Railway Off
-current_phase: 124
-current_phase_name: Roster Rework
-status: verifying
-stopped_at: "Phase 124 executed (3/3 plans), verification human_needed — 7 UAT items in 124-UAT.md; run /gsd-verify-work 124"
-last_updated: "2026-10-19T02:43:46.994Z"
-last_activity: 2026-10-18
-last_activity_desc: Phase 124 executed; verification human_needed (UAT pending)
-state_head: b716b72d4bfba6770d8479fcd912370048a1a55e
+current_phase: 125
+current_phase_name: Railway Teardown & Paused Docs
+status: planning
+stopped_at: Phase 124 complete; Phase 125 not yet discussed (no 125-CONTEXT.md, no 125-UI-SPEC.md)
+last_updated: "2026-10-19T04:13:10.819Z"
+last_activity: 2026-10-19
+last_activity_desc: Phase 124 complete, transitioned to Phase 125
+state_head: 6b5a459e82fb5560be733c2e8fcfc4e4c458b14a
 progress:
   total_phases: 4
-  completed_phases: 1
+  completed_phases: 2
   total_plans: 7
   completed_plans: 7
+  percent: 50
 ---
 
 # Project State: Futbold
 
 ## Project Reference
 
-See: .planning/PROJECT.md (updated 2026-10-18 after Phase 123)
+See: .planning/PROJECT.md (updated 2026-10-19 after Phase 124)
 
 **Core value:** A manager can run their entire team — roster to results — in one place, with stats flowing in automatically from SubTime CSV exports and available to players without extra work.
-**Current focus:** Phase 124 — Roster Rework
+**Current focus:** Phase 125 — Railway Teardown & Paused Docs
 
 ---
 
 ## Current Position
 
-Phase: 124 (Roster Rework) — EXECUTING
-Plan: 3 of 3
-Status: Phase complete — ready for verification
-Last activity: 2026-10-18 — Phase 124 execution started
+Phase: 125 — Railway Teardown & Paused Docs
+Plan: Not started
+Status: Ready to plan
+Last activity: 2026-10-19 — Phase 124 complete, transitioned to Phase 125
 
-Progress: [███░░░░░░░] 25% (1/4 phases)
+Progress: [█████░░░░░] 50% (2/4 phases)
 
 ## Milestone History — v5.1 (closed 2026-09-19)
 
@@ -322,8 +323,8 @@ promoted from PROJECT.md, and one Phase 80 residual. Same posture as v4.1 and v4
 
 ## Session Continuity
 
-Last session: 2026-10-19T02:43:46.804Z
-Stopped at: Phase 124 executed (3/3 plans), verification human_needed — 7 UAT items in 124-UAT.md; run /gsd-verify-work 124
+Last session: 2026-10-19
+Stopped at: Phase 124 complete; Phase 125 not yet discussed (no 125-CONTEXT.md, no 125-UI-SPEC.md)
 Resume file: None
 
 ## Operator Next Steps

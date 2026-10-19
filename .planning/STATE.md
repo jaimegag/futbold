@@ -5,11 +5,11 @@ milestone_name: Roster Rework, Residuals & Railway Off
 current_phase: 124
 current_phase_name: Roster Rework
 status: executing
-stopped_at: Completed 124-01-PLAN.md
-last_updated: "2026-10-19T02:34:04.753Z"
+stopped_at: Completed 124-02-PLAN.md
+last_updated: "2026-10-19T02:37:58.849Z"
 last_activity: 2026-10-18
 last_activity_desc: Phase 124 execution started
-state_head: a0ac4e328ec041ec15c08e2fd171d04338383237
+state_head: f684b0d80c4d8992bd82111d1217120288aac01c
 progress:
   total_phases: 4
   completed_phases: 1
@@ -31,7 +31,7 @@ See: .planning/PROJECT.md (updated 2026-10-18 after Phase 123)
 ## Current Position
 
 Phase: 124 (Roster Rework) — EXECUTING
-Plan: 2 of 3
+Plan: 3 of 3
 Status: Ready to execute
 Last activity: 2026-10-18 — Phase 124 execution started
 
@@ -322,8 +322,8 @@ promoted from PROJECT.md, and one Phase 80 residual. Same posture as v4.1 and v4
 
 ## Session Continuity
 
-Last session: 2026-10-19T02:34:04.576Z
-Stopped at: Completed 124-01-PLAN.md
+Last session: 2026-10-19T02:37:58.674Z
+Stopped at: Completed 124-02-PLAN.md
 Resume file: None
 
 ## Operator Next Steps
@@ -468,6 +468,7 @@ Resume file: None
 | Phase 122 P01 | 5 min | 3 tasks | 2 files |
 | Phase 123 P01 | 6 min | 3 tasks | 20 files |
 | Phase 124 P01 | 5 min | 2 tasks | 4 files |
+| Phase 124 P02 | 3 min | 2 tasks | 8 files |
 
 ## Decisions
 
@@ -629,6 +630,7 @@ Resume file: None
 - [Phase 121]: Tiers computed after the 6-badge cap (unchanged tier code reads the capped list); no D-06 spacing tightening needed, headroom 5px on macOS system-ui (A-04 residual)
 - [Phase 122]: Pass-through doc names the CF to ST exception: a CF column in a 7v7 match is stored as ST, not verbatim
 - [Phase 124]: 124-01: lastAppeared counts only stats rows with minutes_played > 0; joinedSeason is MIN(season) over any squad (SCHEDULED included), null seasons ignored; both computed in two aggregate queries and carried on every PlayerResponse path; no migration (V19 free)
+- [Phase 124]: 124-02: new nullable roster columns set sortDescFirst explicitly, sortUndefined 'last' and sortingFn 'basic'; accessors map null to undefined
 
 ## Deferred Items — Acknowledged at Milestone Close
 

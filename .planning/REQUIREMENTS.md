@@ -18,8 +18,8 @@ Requirements for milestone v6.0 Roster Rework, Residuals & Railway Off. Each map
 - [ ] **ROST-19**: "Actual Positions" badges carry the GK/DEF/MID/FWD group color coding that preferred positions used to have
 - [ ] **ROST-20**: Row actions are labeled text pills (Edit, Deactivate or Reactivate, Get Link, Delete) instead of icon buttons, and the mobile card stack still fits at 360px with no horizontal scroll
 - [ ] **ROST-21**: The Actions header is centered over the action pills
-- [ ] **ROST-22**: A sortable "Last appeared" column shows the date of the player's most recent match, blank for a player who has never played
-- [ ] **ROST-23**: A season tag shows the season of the earliest tournament the player was in a squad for, blank until their first squad
+- [x] **ROST-22**: A sortable "Last appeared" column shows the date of the player's most recent match, blank for a player who has never played
+- [x] **ROST-23**: A season tag shows the season of the earliest tournament the player was in a squad for, blank until their first squad
 - [ ] **ROST-24**: A deactivated player's name cannot be reached by keyboard — it is not in the tab order and is not exposed as a link
 
 ### Railway Off
@@ -66,8 +66,8 @@ None carried. SEED-001 (GCP identity history scrub) stays dormant until the repo
 | ROST-19 | Phase 124 | Pending |
 | ROST-20 | Phase 124 | Pending |
 | ROST-21 | Phase 124 | Pending |
-| ROST-22 | Phase 124 | Pending |
-| ROST-23 | Phase 124 | Pending |
+| ROST-22 | Phase 124 | Complete |
+| ROST-23 | Phase 124 | Complete |
 | ROST-24 | Phase 124 | Pending |
 | OPS-21 | Phase 125 | Pending |
 | OPS-22 | Phase 125 | Pending |

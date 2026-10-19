@@ -2,7 +2,7 @@
 
 This runbook documents every manual step required to provision Cloudflare R2 object storage
 for player photo uploads (Phase 27). Follow in order. All steps require the Cloudflare dashboard
-and Railway dashboard — Claude cannot automate them.
+and the settings of your deploy platform — Claude cannot automate them. On Cloud Run, the live target, the five R2 values are Secret Manager secrets (`docs/CLOUD-RUN-SETUP.md`, A-4). Railway is paused (`docs/RAILWAY-TEARDOWN.md`), so its steps below apply only after a restart.
 
 Status reference:
 - `backend/src/main/java/com/futbold/storage/R2StorageService.java` — R2 upload implementation
@@ -74,6 +74,8 @@ Player photos must be publicly readable (no signed URLs) so the frontend can loa
 
 ## 7. Set Environment Variables in Railway
 
+> **Paused:** Railway is paused. On Cloud Run, set these five values as Secret Manager secrets (`docs/CLOUD-RUN-SETUP.md`, A-4); this step applies only after a Railway restart.
+
 Add all 5 variables to the `backend` Railway service (Settings → Variables):
 
 | Variable | Value |
@@ -99,7 +101,7 @@ R2_ACCOUNT_ID=... R2_ACCESS_KEY_ID=... R2_SECRET_ACCESS_KEY=... R2_BUCKET_NAME=f
 ```
 Or export them in your shell session, then start the backend normally.
 
-**Railway (prod):**
+**Railway (paused; after a restart only):**
 After adding the 5 variables in Railway (Settings → Variables), trigger a redeploy:
 run **Actions → Railway CI/CD → Run workflow** (manual `workflow_dispatch`) or click **Redeploy** on the `backend` service.
 
@@ -114,6 +116,8 @@ In the startup logs you should see the Spring context load without errors. The a
 4. Open the R2 bucket in the Cloudflare dashboard → **Objects** tab → confirm the uploaded file appears
 
 ## 10. Verify Persistence After Redeploy
+
+On Cloud Run, the live target, redeploy with **Actions → Cloud Run CI/CD → Run workflow**; the Railway redeploy in step 2 applies only after a restart.
 
 1. Upload a photo (step 9)
 2. Railway dashboard → `backend` service → **Redeploy**
@@ -169,8 +173,8 @@ Substitute your real values for the placeholders below:
 ]
 ```
 
-- **`AllowedOrigins`** — the app's actual deployed origins (your Railway custom domain, your
-  Cloud Run custom domain) plus `http://localhost:5173` for local dev. Do not use `"*"` — this
+- **`AllowedOrigins`** — the app's actual deployed origins (your Cloud Run custom domain, and your
+  Railway custom domain only if Railway is restarted) plus `http://localhost:5173` for local dev. Do not use `"*"` — this
   bucket already serves public-read photo URLs directly (Phase 27), so CORS only gates
   *browser-JS canvas readback*, not the underlying object's public accessibility, but scoping
   is still correct practice.

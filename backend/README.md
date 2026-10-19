@@ -1,6 +1,6 @@
 # Backend
 
-Spring Boot 3 + Spring Data JPA + Flyway + PostgreSQL 16. This document covers production env vars (Railway and GCP Cloud Run) and the manual GCP setup procedure. For local development see the [root README](../README.md).
+Spring Boot 3 + Spring Data JPA + Flyway + PostgreSQL 16. This document covers production env vars (GCP Cloud Run, the live deploy target, and Railway, which is paused) and the manual GCP setup procedure. For local development see the [root README](../README.md).
 
 ## Local Development
 
@@ -14,7 +14,7 @@ This uses `application-local.yml` which connects to Homebrew Postgres on `localh
 
 ## Environment Variables
 
-All backend env vars apply to both Railway and GCP Cloud Run unless otherwise noted.
+All backend env vars apply to GCP Cloud Run, the live deploy target, and to Railway after a restart (Railway is paused), unless otherwise noted.
 
 | Variable | What it controls | Platform | Required | Where to set |
 |----------|-----------------|----------|----------|--------------|
@@ -36,6 +36,8 @@ All backend env vars apply to both Railway and GCP Cloud Run unless otherwise no
 **R2 fallback behavior:** When the `R2_*` vars are unset, the backend persists uploaded photos to the local volume at `app.upload.dir` (`uploads/photos`). Production deployments should set all five R2 vars to use durable object storage. Omit them only for local-only testing or single-instance deploys where restart survival is not required.
 
 ## Railway Setup
+
+> **Paused:** Railway is not a live deploy target; Cloud Run is. [docs/RAILWAY-TEARDOWN.md](../docs/RAILWAY-TEARDOWN.md) takes Railway to $0 and covers a restart, which follows the runbook linked below.
 
 See **[docs/RAILWAY-SETUP.md](../docs/RAILWAY-SETUP.md)** for the full step-by-step runbook. It covers creating the Railway project and Postgres plugin, configuring all backend env vars listed above, setting up custom domains, and connecting GitHub Actions for CI/CD (manual `Railway CI/CD` workflow, `workflow_dispatch`).
 

@@ -1,8 +1,8 @@
 # DB Migration Runbook
 
 This runbook covers copying data between the three Postgres targets used by this project:
-**Railway** (primary deploy), **Cloud SQL** (GCP deploy), and a **local** Postgres instance.
-Both directions between Railway and Cloud SQL are supported; local is always an import-only target.
+**Cloud SQL** (the live Cloud Run deploy), **Railway** (paused, see `docs/RAILWAY-TEARDOWN.md`), and a **local** Postgres instance.
+Both directions between Railway and Cloud SQL are supported once Railway is restarted; local is always an import-only target.
 
 ## Choose a Direction
 
@@ -440,6 +440,8 @@ only `postgres` and `futbold` — the throwaway is gone and the production datab
 
 ## Railway → Cloud SQL / Local Postgres
 
+> **Paused:** Railway is paused, and `docs/RAILWAY-TEARDOWN.md` deletes its Postgres without an export because Cloud SQL holds the real data. This direction applies only to a restarted Railway.
+
 ### Step 1 — Export from Railway
 
 Set the connection string from the Railway dashboard (project → Postgres service → Connect → **Postgres Connection URL**):
@@ -513,6 +515,8 @@ The import is **idempotent**: running it twice against the same `.sql` file prod
 ---
 
 ## Cloud SQL → Railway / Local
+
+> **Paused:** Step 2a (import into Railway) applies only after a Railway restart, and is how a restarted Railway gets its data (`docs/RAILWAY-TEARDOWN.md`, step 5). Step 2b (local Postgres) works as before.
 
 ### Step 1 — Export from Cloud SQL
 

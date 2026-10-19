@@ -1,12 +1,14 @@
 # Frontend
 
-React 19 + Vite SPA, served by Nginx in production. This document covers production env vars (Railway and GCP Cloud Run) and local development commands. For local dev configuration see the [root README](../README.md).
+React 19 + Vite SPA, served by Nginx in production. This document covers production env vars (GCP Cloud Run, the live deploy target, and Railway, which is paused) and local development commands. For local dev configuration see the [root README](../README.md).
 
 ## Environment Variables
 
 All `VITE_*` variables are **baked into the JS bundle at Docker build time** — they are passed as `--build-arg` to `frontend/Dockerfile`. Changing a value requires a rebuild and redeploy, not just a service restart.
 
 ### Railway
+
+> **Paused:** Railway is not a live deploy target; Cloud Run (below) is. These values apply only after a restart, see [docs/RAILWAY-TEARDOWN.md](../docs/RAILWAY-TEARDOWN.md).
 
 | Variable | What it controls | Required | Where to set |
 |----------|-----------------|----------|--------------|

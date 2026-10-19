@@ -13,6 +13,10 @@ export interface Player {
   jerseyNumber: number;
   photoUrl: string | null;
   active: boolean;
+  /** ISO YYYY-MM-DD of the latest match with recorded minutes, or null if never played (D-01, D-03). */
+  lastAppeared: string | null;
+  /** Season (e.g. '2025-26') of the player's earliest qualifying squad, or null (D-12). */
+  joinedSeason: string | null;
 }
 
 export interface CreatePlayerDto {

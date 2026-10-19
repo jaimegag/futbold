@@ -1,5 +1,6 @@
 import { type ColumnDef, type Row } from '@tanstack/react-table';
 import { Link } from 'react-router-dom';
+import { format, parseISO } from 'date-fns';
 import { PlayerAvatar } from './PlayerAvatar';
 import { PlayerAvatarLink } from './PlayerAvatarLink';
 import { ActualRoleBadge } from './ActualRoleBadge';
@@ -74,6 +75,26 @@ export function buildColumns(
             ))}
           </div>
         );
+      },
+    },
+    {
+      // ROST-22 / D-04: latest match with recorded minutes. A missing value (null from the API,
+      // or undefined from an old API during a deploy window) takes the dash branch before
+      // parseISO is ever called (T-124-04).
+      id: 'lastAppeared',
+      header: 'Last appeared',
+      accessorFn: (player) => player.lastAppeared ?? undefined,
+      cell: ({ getValue }) => {
+        const value = getValue<string | undefined>();
+        if (!value) {
+          return (
+            <>
+              <span aria-hidden="true">—</span>
+              <span className="sr-only">Not played yet</span>
+            </>
+          );
+        }
+        return <span className="tabular-nums">{format(parseISO(value), 'MMM d, yyyy')}</span>;
       },
     },
   ];

@@ -10,6 +10,8 @@ function makePlayer(overrides: Partial<Player> & { id: number; name: string; jer
   return {
     photoUrl: null,
     active: true,
+    lastAppeared: null,
+    joinedSeason: null,
     ...overrides,
   };
 }
@@ -249,7 +251,9 @@ describe('PlayerTable', () => {
 
     it('renders no Actual label or chip for a player with no derived roles (silent empty state, D-09)', () => {
       renderTable({
-        players: [makePlayer({ id: 1, name: 'Alice', jerseyNumber: 7 })],
+        // Last appeared / Joined are set so the only possible em dash in the table would be the
+        // Actual cell's (D-09): this negative keeps isolating that cell.
+        players: [makePlayer({ id: 1, name: 'Alice', jerseyNumber: 7, lastAppeared: '2026-03-21', joinedSeason: '2025-26' })],
         actualRoleByPlayerId: new Map(), // no derived roles for anyone
       });
 
@@ -430,7 +434,7 @@ describe('PlayerTable', () => {
       // Empty-state colSpan uses the visible leaf column count (not columns.length, which
       // would be inflated by one by the hidden grouping column).
       const cell = screen.getByRole('table').querySelector('td');
-      expect(cell?.getAttribute('colspan')).toBe('4'); // photo, #, Name, Actual (canWrite: false)
+      expect(cell?.getAttribute('colspan')).toBe('5'); // photo, #, Name, Actual, Last appeared (canWrite: false)
     });
 
     it('renders a single deactivated player as the only row, in both renderers', () => {
@@ -449,16 +453,16 @@ describe('PlayerTable', () => {
       // headers exist would stay green even if an extra (visible) column appeared.
       expect(screen.queryByTestId('header-active')).toBeNull();
 
-      // Visible column-header count for canWrite: false (photo, #, Name, Actual Positions).
-      expect(screen.getAllByRole('columnheader')).toHaveLength(4);
+      // Visible column-header count for canWrite: false (photo, #, Name, Actual Positions, Last appeared).
+      expect(screen.getAllByRole('columnheader')).toHaveLength(5);
     });
 
     it('never renders the grouping column as a visible header when canWrite is true either', () => {
       renderTable({ players: rost11Players, canWrite: true });
 
       expect(screen.queryByTestId('header-active')).toBeNull();
-      // canWrite: true adds the Actions column to the four above.
-      expect(screen.getAllByRole('columnheader')).toHaveLength(5);
+      // canWrite: true adds the Actions column to the five above.
+      expect(screen.getAllByRole('columnheader')).toHaveLength(6);
     });
   });
 

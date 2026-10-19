@@ -11,7 +11,10 @@ import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.io.IOException;
+import java.time.LocalDate;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
@@ -22,14 +25,19 @@ public class PlayerService {
     private final PlayerRepository playerRepository;
     private final StorageService storageService;
 
+    @Transactional(readOnly = true)
     public PlayerDto.PlayerResponse findById(Long id) {
-        return toResponse(findOrThrow(id));
+        Player player = findOrThrow(id);
+        return toResponse(player, loadLastAppeared());
     }
 
+    // One snapshot for the player list and the aggregate rows; two queries total, never one per player.
+    @Transactional(readOnly = true)
     public List<PlayerDto.PlayerResponse> findAll() {
+        Map<Long, LocalDate> lastAppeared = loadLastAppeared();
         return playerRepository.findAllByOrderByJerseyNumberAsc()
             .stream()
-            .map(this::toResponse)
+            .map(p -> toResponse(p, lastAppeared))
             .collect(Collectors.toList());
     }
 
@@ -41,7 +49,7 @@ public class PlayerService {
                 .jerseyNumber(req.jerseyNumber())
                 .active(true)
                 .build();
-            return toResponse(playerRepository.save(player));
+            return toResponse(playerRepository.save(player), loadLastAppeared());
         } catch (DataIntegrityViolationException e) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Jersey number already in use");
         }
@@ -53,7 +61,7 @@ public class PlayerService {
         try {
             player.setName(req.name());
             player.setJerseyNumber(req.jerseyNumber());
-            return toResponse(playerRepository.save(player));
+            return toResponse(playerRepository.save(player), loadLastAppeared());
         } catch (DataIntegrityViolationException e) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Jersey number already in use");
         }
@@ -63,14 +71,14 @@ public class PlayerService {
     public PlayerDto.PlayerResponse deactivate(Long id) {
         Player player = findOrThrow(id);
         player.setActive(false);
-        return toResponse(playerRepository.save(player));
+        return toResponse(playerRepository.save(player), loadLastAppeared());
     }
 
     @Transactional
     public PlayerDto.PlayerResponse reactivate(Long id) {
         Player player = findOrThrow(id);
         player.setActive(true);
-        return toResponse(playerRepository.save(player));
+        return toResponse(playerRepository.save(player), loadLastAppeared());
     }
 
     @Transactional
@@ -106,7 +114,7 @@ public class PlayerService {
             throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Failed to read uploaded file");
         }
 
-        return toResponse(playerRepository.save(player));
+        return toResponse(playerRepository.save(player), loadLastAppeared());
     }
 
     private Player findOrThrow(Long id) {
@@ -114,9 +122,18 @@ public class PlayerService {
             .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Player not found"));
     }
 
-    private PlayerDto.PlayerResponse toResponse(Player p) {
+    private Map<Long, LocalDate> loadLastAppeared() {
+        Map<Long, LocalDate> byPlayer = new HashMap<>();
+        for (Object[] row : playerRepository.findLastAppearedDates()) {
+            byPlayer.put((Long) row[0], (LocalDate) row[1]);
+        }
+        return byPlayer;
+    }
+
+    private PlayerDto.PlayerResponse toResponse(Player p, Map<Long, LocalDate> lastAppeared) {
         return new PlayerDto.PlayerResponse(
-            p.getId(), p.getName(), p.getJerseyNumber(), p.getPhotoUrl(), p.isActive()
+            p.getId(), p.getName(), p.getJerseyNumber(), p.getPhotoUrl(), p.isActive(),
+            lastAppeared.get(p.getId())
         );
     }
 }

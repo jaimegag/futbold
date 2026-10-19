@@ -2,6 +2,8 @@ package com.futbold.player;
 
 import jakarta.validation.constraints.*;
 
+import java.time.LocalDate;
+
 public class PlayerDto {
 
     // Response DTO
@@ -10,7 +12,8 @@ public class PlayerDto {
         String name,
         Integer jerseyNumber,
         String photoUrl,
-        boolean active
+        boolean active,
+        LocalDate lastAppeared
     ) {}
 
     // Create request

@@ -31,4 +31,20 @@ public interface PlayerRepository extends JpaRepository<Player, Long> {
             GROUP BY pms.player.id
             """)
     List<Object[]> findLastAppearedDates();
+
+    /**
+     * Lowest non-null tournament season per player among matches whose squad includes him
+     * (D-09/D-10). No match-status filter: any squad counts, SCHEDULED included. Plain string
+     * order is chronological for the YYYY and YYYY-YY shapes the tournament form accepts.
+     * Returns [playerId, String]; a player with no qualifying squad is simply absent (D-11).
+     */
+    @Query("""
+            SELECT ms.player.id, MIN(t.season)
+            FROM MatchSquad ms
+            JOIN ms.match m
+            JOIN m.tournament t
+            WHERE t.season IS NOT NULL
+            GROUP BY ms.player.id
+            """)
+    List<Object[]> findJoinedSeasons();
 }

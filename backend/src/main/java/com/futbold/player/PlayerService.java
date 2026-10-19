@@ -28,16 +28,16 @@ public class PlayerService {
     @Transactional(readOnly = true)
     public PlayerDto.PlayerResponse findById(Long id) {
         Player player = findOrThrow(id);
-        return toResponse(player, loadLastAppeared());
+        return toResponse(player, loadActivity());
     }
 
     // One snapshot for the player list and the aggregate rows; two queries total, never one per player.
     @Transactional(readOnly = true)
     public List<PlayerDto.PlayerResponse> findAll() {
-        Map<Long, LocalDate> lastAppeared = loadLastAppeared();
+        PlayerActivity activity = loadActivity();
         return playerRepository.findAllByOrderByJerseyNumberAsc()
             .stream()
-            .map(p -> toResponse(p, lastAppeared))
+            .map(p -> toResponse(p, activity))
             .collect(Collectors.toList());
     }
 
@@ -49,7 +49,7 @@ public class PlayerService {
                 .jerseyNumber(req.jerseyNumber())
                 .active(true)
                 .build();
-            return toResponse(playerRepository.save(player), loadLastAppeared());
+            return toResponse(playerRepository.save(player), loadActivity());
         } catch (DataIntegrityViolationException e) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Jersey number already in use");
         }
@@ -61,7 +61,7 @@ public class PlayerService {
         try {
             player.setName(req.name());
             player.setJerseyNumber(req.jerseyNumber());
-            return toResponse(playerRepository.save(player), loadLastAppeared());
+            return toResponse(playerRepository.save(player), loadActivity());
         } catch (DataIntegrityViolationException e) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Jersey number already in use");
         }
@@ -71,14 +71,14 @@ public class PlayerService {
     public PlayerDto.PlayerResponse deactivate(Long id) {
         Player player = findOrThrow(id);
         player.setActive(false);
-        return toResponse(playerRepository.save(player), loadLastAppeared());
+        return toResponse(playerRepository.save(player), loadActivity());
     }
 
     @Transactional
     public PlayerDto.PlayerResponse reactivate(Long id) {
         Player player = findOrThrow(id);
         player.setActive(true);
-        return toResponse(playerRepository.save(player), loadLastAppeared());
+        return toResponse(playerRepository.save(player), loadActivity());
     }
 
     @Transactional
@@ -114,7 +114,7 @@ public class PlayerService {
             throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Failed to read uploaded file");
         }
 
-        return toResponse(playerRepository.save(player), loadLastAppeared());
+        return toResponse(playerRepository.save(player), loadActivity());
     }
 
     private Player findOrThrow(Long id) {
@@ -122,18 +122,25 @@ public class PlayerService {
             .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Player not found"));
     }
 
-    private Map<Long, LocalDate> loadLastAppeared() {
-        Map<Long, LocalDate> byPlayer = new HashMap<>();
+    /** Whole-team attendance facts, each keyed by player id; an absent id reads as null (D-05/D-11). */
+    private record PlayerActivity(Map<Long, LocalDate> lastAppeared, Map<Long, String> joinedSeason) {}
+
+    private PlayerActivity loadActivity() {
+        Map<Long, LocalDate> lastAppeared = new HashMap<>();
         for (Object[] row : playerRepository.findLastAppearedDates()) {
-            byPlayer.put((Long) row[0], (LocalDate) row[1]);
+            lastAppeared.put((Long) row[0], (LocalDate) row[1]);
         }
-        return byPlayer;
+        Map<Long, String> joinedSeason = new HashMap<>();
+        for (Object[] row : playerRepository.findJoinedSeasons()) {
+            joinedSeason.put((Long) row[0], (String) row[1]);
+        }
+        return new PlayerActivity(lastAppeared, joinedSeason);
     }
 
-    private PlayerDto.PlayerResponse toResponse(Player p, Map<Long, LocalDate> lastAppeared) {
+    private PlayerDto.PlayerResponse toResponse(Player p, PlayerActivity activity) {
         return new PlayerDto.PlayerResponse(
             p.getId(), p.getName(), p.getJerseyNumber(), p.getPhotoUrl(), p.isActive(),
-            lastAppeared.get(p.getId())
+            activity.lastAppeared().get(p.getId()), activity.joinedSeason().get(p.getId())
         );
     }
 }

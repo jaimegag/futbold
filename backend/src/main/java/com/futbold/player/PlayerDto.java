@@ -13,7 +13,8 @@ public class PlayerDto {
         Integer jerseyNumber,
         String photoUrl,
         boolean active,
-        LocalDate lastAppeared
+        LocalDate lastAppeared,
+        String joinedSeason
     ) {}
 
     // Create request

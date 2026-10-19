@@ -50,8 +50,60 @@ class PlayerControllerIT {
     }
 
     @BeforeEach
-    void cleanUp(@Autowired PlayerRepository repo) {
-        repo.deleteAll();
+    void cleanUp() {
+        // Squads and stats reference players with no cascade, so deleting players first would
+        // violate the FK once a test has seeded activity. TRUNCATE ... CASCADE clears the lot.
+        jdbcTemplate.execute(
+            "TRUNCATE player_match_stats, match_squads, matches, tournaments, players CASCADE");
+    }
+
+    private Map<String, Long> seedActivity() {
+        Map<String, Long> ids = new java.util.LinkedHashMap<>();
+        String[] names = {"Regular", "UnusedSub", "SquadOnly", "NullSeasonOnly", "Never"};
+        int jersey = 10;
+        for (String name : names) {
+            var created = restTemplate.postForEntity(baseUrl(),
+                new PlayerDto.CreatePlayerRequest(name, jersey++), PlayerDto.PlayerResponse.class).getBody();
+            ids.put(name, created.id());
+        }
+        jdbcTemplate.execute("""
+            INSERT INTO tournaments (id, name, format, season) VALUES
+              (1, 'Spring League', 'LEAGUE', '2025-26'),
+              (2, 'Fall Cup',      'CUP',    '2024-25'),
+              (3, 'Friendly',      'LEAGUE', NULL)
+            """);
+        jdbcTemplate.execute("""
+            INSERT INTO matches (id, tournament_id, match_date, opponent, status) VALUES
+              (1, 1, DATE '2026-03-14', 'Opp A', 'COMPLETED'),
+              (2, 2, DATE '2025-10-04', 'Opp B', 'COMPLETED'),
+              (3, 1, DATE '2026-03-21', 'Opp C', 'COMPLETED'),
+              (4, 1, DATE '2026-05-10', 'Opp D', 'SCHEDULED'),
+              (5, 3, DATE '2026-04-01', 'Opp E', 'COMPLETED')
+            """);
+        long regular = ids.get("Regular");
+        long unusedSub = ids.get("UnusedSub");
+        long squadOnly = ids.get("SquadOnly");
+        long nullSeasonOnly = ids.get("NullSeasonOnly");
+        jdbcTemplate.update("""
+            INSERT INTO match_squads (match_id, player_id) VALUES
+              (1, ?), (2, ?), (3, ?), (5, ?), (3, ?), (4, ?), (5, ?)
+            """, regular, regular, regular, regular, unusedSub, squadOnly, nullSeasonOnly);
+        // Match 3 is inserted before match 1 so the latest date is not the latest insert.
+        jdbcTemplate.update("""
+            INSERT INTO player_match_stats (match_id, player_id, minutes_played, source) VALUES
+              (3, ?, 60, 'MANUAL'), (1, ?, 50, 'MANUAL'), (2, ?, 40, 'MANUAL'), (5, ?, 0, 'MANUAL'),
+              (3, ?, 0, 'MANUAL'), (5, ?, 70, 'MANUAL')
+            """, regular, regular, regular, regular, unusedSub, nullSeasonOnly);
+        return ids;
+    }
+
+    private Map<String, Map<String, Object>> getAllByName() {
+        var all = restTemplate.exchange(baseUrl(), HttpMethod.GET, null,
+            new ParameterizedTypeReference<List<Map<String, Object>>>() {}).getBody();
+        assertThat(all).isNotNull();
+        Map<String, Map<String, Object>> byName = new java.util.HashMap<>();
+        all.forEach(p -> byName.put((String) p.get("name"), p));
+        return byName;
     }
 
     @Test
@@ -159,6 +211,22 @@ class PlayerControllerIT {
         assertThat(updated.getStatusCode()).isEqualTo(HttpStatus.OK);
         assertThat(updated.getBody().get("name")).isEqualTo("New Name");
         assertThat(updated.getBody()).doesNotContainKey("positions");
+    }
+
+    @Test
+    void getAll_lastAppeared_isLatestMatchDateWithRecordedMinutes() {
+        seedActivity();
+
+        var byName = getAllByName();
+
+        // Latest played match is 2026-03-21; match 5 (2026-04-01) had 0 minutes (D-01).
+        assertThat(byName.get("Regular")).containsEntry("lastAppeared", "2026-03-21");
+        // A null-season tournament still counts for lastAppeared (D-02).
+        assertThat(byName.get("NullSeasonOnly")).containsEntry("lastAppeared", "2026-04-01");
+        // Squad membership and 0 minutes never count (D-01).
+        assertThat(byName.get("UnusedSub")).containsEntry("lastAppeared", null);
+        assertThat(byName.get("SquadOnly")).containsEntry("lastAppeared", null);
+        assertThat(byName.get("Never")).containsEntry("lastAppeared", null);
     }
 
     @Test

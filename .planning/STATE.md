@@ -5,17 +5,16 @@ milestone_name: Roster Rework, Residuals & Railway Off
 current_phase: 124
 current_phase_name: Roster Rework
 status: executing
-stopped_at: Phase 124 planned (3 plans, 2 waves, checker passed); next /gsd-execute-phase 124
-last_updated: "2026-10-19T02:16:27.530Z"
+stopped_at: Completed 124-01-PLAN.md
+last_updated: "2026-10-19T02:34:04.753Z"
 last_activity: 2026-10-18
-last_activity_desc: Phase 123 complete, transitioned to Phase 124
-state_head: 049f240a50f4b95c3b18c60424df3874bac4b208
+last_activity_desc: Phase 124 execution started
+state_head: a0ac4e328ec041ec15c08e2fd171d04338383237
 progress:
   total_phases: 4
   completed_phases: 1
   total_plans: 7
   completed_plans: 4
-  percent: 25
 ---
 
 # Project State: Futbold
@@ -31,10 +30,10 @@ See: .planning/PROJECT.md (updated 2026-10-18 after Phase 123)
 
 ## Current Position
 
-Phase: 124 (Roster Rework) — READY TO EXECUTE
-Plan: Not started
+Phase: 124 (Roster Rework) — EXECUTING
+Plan: 2 of 3
 Status: Ready to execute
-Last activity: 2026-10-18 — Phase 123 complete, transitioned to Phase 124
+Last activity: 2026-10-18 — Phase 124 execution started
 
 Progress: [███░░░░░░░] 25% (1/4 phases)
 
@@ -323,9 +322,9 @@ promoted from PROJECT.md, and one Phase 80 residual. Same posture as v4.1 and v4
 
 ## Session Continuity
 
-Last session: 2026-10-18T23:54:49.215Z
-Stopped at: Phase 124 UI-SPEC approved; next /gsd-plan-phase 124
-Resume file: .planning/phases/124-roster-rework/124-UI-SPEC.md
+Last session: 2026-10-19T02:34:04.576Z
+Stopped at: Completed 124-01-PLAN.md
+Resume file: None
 
 ## Operator Next Steps
 
@@ -468,6 +467,7 @@ Resume file: .planning/phases/124-roster-rework/124-UI-SPEC.md
 | Phase 121 P01 | 8min | 3 tasks | 4 files |
 | Phase 122 P01 | 5 min | 3 tasks | 2 files |
 | Phase 123 P01 | 6 min | 3 tasks | 20 files |
+| Phase 124 P01 | 5 min | 2 tasks | 4 files |
 
 ## Decisions
 
@@ -628,6 +628,7 @@ Resume file: .planning/phases/124-roster-rework/124-UI-SPEC.md
 - [Phase 120]: D-120: 9v9 signature is non-zero LF/RF minutes; guard is 7v7 only (11v11 unguarded), read via effectiveSquadSize, runs before first write
 - [Phase 121]: Tiers computed after the 6-badge cap (unchanged tier code reads the capped list); no D-06 spacing tightening needed, headroom 5px on macOS system-ui (A-04 residual)
 - [Phase 122]: Pass-through doc names the CF to ST exception: a CF column in a 7v7 match is stored as ST, not verbatim
+- [Phase 124]: 124-01: lastAppeared counts only stats rows with minutes_played > 0; joinedSeason is MIN(season) over any squad (SCHEDULED included), null seasons ignored; both computed in two aggregate queries and carried on every PlayerResponse path; no migration (V19 free)
 
 ## Deferred Items — Acknowledged at Milestone Close
 

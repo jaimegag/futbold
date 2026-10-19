@@ -19,8 +19,16 @@ findings:
     severity: info
     disposition: open
     title: "The divider before Delete can end a wrapped pill row on its own"
+  - id: WR-05
+    severity: warning
+    disposition: fixed
+    title: "Decline tests check for no PATCH/DELETE before any mutation could have sent one"
+  - id: IN-05
+    severity: info
+    disposition: open
+    title: "getAllByRole(...)[0] tests only one of the two rendered action surfaces"
 open: 4
-total: 4
+total: 6
 recorded: 2026-10-19T02:51:21.567Z
 ---
 
@@ -32,6 +40,8 @@ recorded: 2026-10-19T02:51:21.567Z
 | IN-02 | info | open | - |
 | IN-03 | info | open | - |
 | IN-04 | info | open | - |
+| WR-05 | warning | fixed | incremental review 2026-10-19; await before the negative assertions, red-checked |
+| IN-05 | info | open | incremental review 2026-10-19 |
 
 Dispositions: `open` (recorded, not yet triaged), `fixed`, `skipped`, `deferred`.
 Set `deferred` by hand and put the reason in the Source cell; both are preserved. A `|` in the reason is kept as prose and escaped on the next run.

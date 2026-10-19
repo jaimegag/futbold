@@ -148,3 +148,81 @@ shape.
 _Reviewed: 2026-10-19T02:50:17Z_
 _Reviewer: Claude (gsd-code-reviewer)_
 _Depth: standard_
+
+---
+
+## Incremental review: 2026-10-19 (c75d53ca..f254eb66, depth standard)
+
+This covers the two test files the Nyquist commit f254eb66 changed. The new findings are numbered WR-05 and IN-05 so they don't reuse the ids above. **WR-05 was fixed in this session:** both decline tests now let the mutation chain run before checking for requests. The fix was red-checked: with handlers that call confirm() and then ignore the answer, the 2 decline tests fail; against the real file, 4/4 pass.
+
+### Summary
+
+This review covers only what commit f254eb66 changed since the last review (c75d53ca): the new
+`destructive actions stay confirm()-guarded (ROST-20)` describe block and its setup changes in
+`RosterPage.test.tsx`, and two `doesNotContainKey` assertions added to `PlayerViewControllerIT`.
+
+The suite is green as committed: 4/4 in `npx vitest run src/features/roster/RosterPage.test.tsx`.
+To check whether the tests can fail, I ran them in a throwaway detached worktree, since removed,
+against a broken version of `RosterPage.tsx` that calls `confirm()` and then always calls `mutate`,
+ignoring the answer. **All 4 tests still passed.** The "declining sends no PATCH/DELETE" half of
+the two decline tests passes no matter what the code does (WR-05).
+
+Things I checked that are fine:
+- **Mock cleanup between tests:** `vi.restoreAllMocks()` restores the `window.confirm` spy,
+  `vi.unstubAllGlobals()` restores `fetch`, `canWriteMock.value` is reset in `afterEach`, and each
+  render gets a fresh `QueryClient`. R1 still runs with `canWrite=false`.
+- **Accept test:** it waits for the requests properly with `waitFor`, so it is not affected by the
+  bare-`act()` problem from the memory note.
+- **No act() warnings or stderr noise** on a real run.
+- **IT assertions are meaningful:** the backend has no `NON_NULL`/`NON_EMPTY` Jackson inclusion
+  rule, so a `lastAppeared`/`joinedSeason` field on `PlayerViewDto.PlayerInfo` would appear as a
+  key even when its value is null. If `player` were null, `doesNotContainKey` would fail on the null
+  map. Nothing to fix in the IT file.
+
+### Warnings
+
+#### WR-05: Decline tests check for "no PATCH/DELETE" before any mutation could have sent one
+
+**File:** `frontend/src/features/roster/RosterPage.test.tsx:91-92, 98-99`
+
+**Issue:** The negative assertion
+`expect(requests(fetchMock).some((r) => r.startsWith('PATCH'))).toBe(false)` runs synchronously,
+right after `fireEvent.click`. TanStack Query 5.90's `Mutation.execute` (`query-core/build/modern/mutation.js`)
+always awaits `this.options.onMutate?.(...)`, even when it is undefined, before
+`this.#retryer.start()` calls `mutationFn`. So `mutate()` returns before `fetch` is called, and at
+the moment the assertion runs the fetch log is empty whether or not the code honoured the confirm.
+
+Red-check reproduction (scratch worktree): change both handlers to
+`confirm(`...`); deactivate.mutate(player.id);` / `confirm(`...`); deletePlayer.mutate(player.id);`.
+Result: **4 passed (4)**. The `toHaveBeenCalledWith(message)` half still catches a removed
+`confirm()` call. It does not catch a handler that asks and then ignores the answer, which is what
+"declining sends no PATCH" is meant to prove. This is the same false-green pattern as the
+React Query `act()` memory note: the test passes against broken code.
+
+**Fix:** let the mutation chain run before checking that nothing was sent. Verified in the scratch
+worktree: with this change both decline tests fail against the broken handlers and all 4 pass
+against the real `RosterPage.tsx`.
+```tsx
+fireEvent.click(screen.getAllByRole('button', { name: 'Deactivate Alex Ruiz' })[0]);
+expect(confirmSpy).toHaveBeenCalledWith('Deactivate Alex Ruiz? They will remain in the roster history.');
+await new Promise((r) => setTimeout(r, 0)); // let a (wrongly) started mutation reach fetch
+expect(requests(fetchMock).some((r) => r.startsWith('PATCH'))).toBe(false);
+```
+Make the same change in the Delete decline test before its `DELETE` assertion.
+
+### Info
+
+#### IN-05: `getAllByRole(...)[0]` tests only one of the two rendered action surfaces
+
+**File:** `frontend/src/features/roster/RosterPage.test.tsx:90, 97, 104, 106`
+
+**Issue:** jsdom does not apply `md:hidden`, so both the desktop Actions cell and the mobile card
+render `PlayerRowActions`, and `[0]` always clicks the first one in DOM order. Both receive the
+same `onDeactivate`/`onDelete` props from `PlayerTable`, and `PlayerTable` cannot reach the
+mutations directly, so today there is no way for the two surfaces to behave differently. This is a
+coverage note, not a defect.
+
+**Fix (optional):** loop over every match, e.g.
+`for (const btn of screen.getAllByRole('button', { name: 'Delete Alex Ruiz' })) fireEvent.click(btn)`,
+and assert `confirmSpy` was called once per button (`toHaveBeenCalledTimes(n)`). Leave it as is if
+the one-round calibration rule applies.

@@ -63,7 +63,7 @@ is dropped.
 
 - [x] **Phase 123: Preferred Positions Removal** - A manager adds and edits players with no position choice, preferred positions are gone from the roster, the player view and the player API, and Flyway V18 drops `player_positions` after its data is exported to a local file (completed 2026-10-18)
 - [x] **Phase 124: Roster Rework** - `/roster` is built around actual positions: color-coded group badges, labeled text-pill actions under a centered header, a sortable Last appeared column, a season tag, and no keyboard route to a deactivated player's name (completed 2026-10-19)
-- [ ] **Phase 125: Railway Teardown & Paused Docs** - A runbook and a type-the-name-guarded script take Railway to $0, and the workflow, setup doc, README and CLAUDE.md all describe Railway as paused with Cloud Run as the only live deploy target
+- [ ] **Phase 125: Railway Teardown & Paused Docs** - A runbook takes Railway to $0, and the workflow, setup doc, README and CLAUDE.md all describe Railway as paused with Cloud Run as the only live deploy target
 - [ ] **Phase 126: Residuals Paydown** - The v5.9 and v5.10 named residuals this milestone took on are closed: 7v7 import refusal wording, a NULL-squad-size test, the card tier tie-break, squad size locked once matches exist, a failed-Regenerate test, and two doc fixes
 - [ ] **Phase 127: Roster Actual Positions by Last Season** - Each player's Actual Positions badges on `/roster` come from their own last season played instead of all time
 
@@ -372,9 +372,10 @@ repo so a restart needs no rebuild.
   1. docs/RAILWAY-TEARDOWN.md exists and walks an operator through deleting the Railway project with
      its services and Postgres, removing the `RAILWAY_TOKEN` GitHub secret, downgrading or cancelling
      the plan so cost reaches $0, and restarting Railway later (OPS-21).
-  2. The teardown script, run as a dry run, prints what it would delete and changes nothing. A real
-     run refuses unless the operator types the project name, then deletes the project through the
-     Railway CLI and removes the GitHub secret through `gh` (OPS-22).
+  2. The runbook deletes the project in the Railway dashboard (which itself asks for the project
+     name) and removes the `RAILWAY_TOKEN` secret with one `gh secret delete` command. No teardown
+     script ships: the operator has no Railway CLI and will not install one (OPS-22, amended at
+     discuss).
   3. `.github/workflows/ci-railway.yml`, `docs/RAILWAY-SETUP.md`, the README and CLAUDE.md all describe
      Railway as paused with Cloud Run as the only live deploy target, and the script guards stay green:
      the failsafe-binding and ci-wiring suites, and `bash scripts/__tests__/doc-links.test.sh` in a
@@ -389,11 +390,10 @@ repo so a restart needs no rebuild.
 
 _Scope notes: The two CI guard suites parse `ci-railway.yml` (identical job set, deploy gating), so
 "paused" is a comment or description change, never a job or trigger change. `scripts/db-export-railway.sh`
-and `scripts/db-import-railway.sh` stay; the DB-migration integration test runs them. The Railway CLI
-and `gh` calls cannot be exercised without the real account, so a committed test can cover only the
-dry run and the type-the-name refusal, and CLAUDE.md calibration rules 1 and 5 bound even that. The
-new doc and script are not yet on disk, so this file keeps their paths un-backticked (ROADMAP.md and
-STATE.md are scanned by the doc-links gate); the script's name is a discuss-phase decision. Railway
+and `scripts/db-import-railway.sh` stay; the DB-migration integration test runs them. Discuss
+dropped the teardown script (no Railway CLI on the operator's machine), so no committed test is added.
+The new doc is not yet on disk, so this file keeps its path un-backticked (ROADMAP.md and STATE.md are
+scanned by the doc-links gate). Railway
 Postgres is deleted without an export by operator decision, since Cloud SQL holds the real data._
 
 ### Phase 126: Residuals Paydown

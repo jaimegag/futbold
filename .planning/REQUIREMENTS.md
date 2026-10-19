@@ -26,7 +26,7 @@ Requirements for milestone v6.0 Roster Rework, Residuals & Railway Off. Each map
 ### Railway Off
 
 - [ ] **OPS-21**: A teardown runbook (`docs/RAILWAY-TEARDOWN.md`) covers deleting the Railway project, its services and its Postgres, removing the `RAILWAY_TOKEN` GitHub secret, downgrading or cancelling the plan so cost reaches $0, and how to restart later
-- [ ] **OPS-22**: A teardown script deletes the Railway project via the Railway CLI only after the operator types the project name, then removes the GitHub secret via `gh`; a dry run makes no changes
+- [ ] **OPS-22**: The teardown runbook deletes the Railway project through the Railway dashboard, which asks for the project name, and removes the `RAILWAY_TOKEN` GitHub secret with one `gh secret delete` command; no teardown script is shipped, since the operator has no Railway CLI installed (amended at Phase 125 discuss, 2026-10-19)
 - [ ] **OPS-23**: `ci-railway.yml`, `docs/RAILWAY-SETUP.md`, README and CLAUDE.md describe Railway as paused, with Cloud Run as the only live deploy target
 
 ### Residuals
@@ -89,4 +89,4 @@ None carried. SEED-001 (GCP identity history scrub) stays dormant until the repo
 
 ---
 *Requirements defined: 2026-10-17*
-*Last updated: 2026-10-19 after adding Phase 127 (ROST-25, from Phase 124 UAT)*
+*Last updated: 2026-10-19 after amending OPS-22 at Phase 125 discuss (no Railway CLI, no script)*

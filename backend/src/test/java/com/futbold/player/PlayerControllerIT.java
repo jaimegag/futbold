@@ -230,6 +230,37 @@ class PlayerControllerIT {
     }
 
     @Test
+    void getAll_joinedSeason_isLowestNonNullSeasonOfAnySquad() {
+        seedActivity();
+
+        var byName = getAllByName();
+
+        // Fall Cup 2024-25 is lower than Spring League 2025-26; the null-season Friendly is ignored (D-09).
+        assertThat(byName.get("Regular")).containsEntry("joinedSeason", "2024-25");
+        // A squad with 0 minutes still counts (D-10).
+        assertThat(byName.get("UnusedSub")).containsEntry("joinedSeason", "2025-26");
+        // The SCHEDULED match's squad counts (D-10).
+        assertThat(byName.get("SquadOnly")).containsEntry("joinedSeason", "2025-26");
+        // Only a null-season tournament, and no squad at all, both read null (D-09, D-11).
+        assertThat(byName.get("NullSeasonOnly")).containsEntry("joinedSeason", null);
+        assertThat(byName.get("Never")).containsEntry("joinedSeason", null);
+    }
+
+    @Test
+    void getById_carriesLastAppearedAndJoinedSeason() {
+        long regularId = seedActivity().get("Regular");
+
+        var fetched = restTemplate.getForEntity(baseUrl() + "/" + regularId, Map.class).getBody();
+        assertThat(fetched).containsEntry("lastAppeared", "2026-03-21");
+        assertThat(fetched).containsEntry("joinedSeason", "2024-25");
+
+        var deactivated = restTemplate.exchange(baseUrl() + "/" + regularId + "/deactivate",
+            HttpMethod.PATCH, null, Map.class).getBody();
+        assertThat(deactivated).containsEntry("lastAppeared", "2026-03-21");
+        assertThat(deactivated).containsEntry("joinedSeason", "2024-25");
+    }
+
+    @Test
     void v18_dropsPlayerPositionsTable() {
         Boolean tableGone = jdbcTemplate.queryForObject(
             "SELECT to_regclass('public.player_positions') IS NULL", Boolean.class);

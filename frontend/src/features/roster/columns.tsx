@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { format, parseISO } from 'date-fns';
 import { PlayerAvatar } from './PlayerAvatar';
 import { PlayerAvatarLink } from './PlayerAvatarLink';
-import { ActualRoleBadge } from './ActualRoleBadge';
+import { PositionBadge } from './PositionBadge';
 import { PlayerRowActions } from './PlayerRowActions';
 import type { Player } from '@/types/player';
 
@@ -69,9 +69,9 @@ export function buildColumns(
         const roles = actualRoleByPlayerId.get(row.original.id);
         if (!roles || roles.length === 0) return null; // silent empty state (D-09)
         return (
-          <div className="flex gap-1.5 flex-wrap">
+          <div className="flex flex-wrap gap-1">
             {roles.map(pos => (
-              <ActualRoleBadge key={pos} position={pos} />
+              <PositionBadge key={pos} position={pos} />
             ))}
           </div>
         );

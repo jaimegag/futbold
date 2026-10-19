@@ -391,6 +391,75 @@ describe('PlayerTable', () => {
     });
   });
 
+  describe('Actual Positions group colours (ROST-19, D-17)', () => {
+    const GROUP_PLAYERS: Player[] = [
+      makePlayer({ id: 1, name: 'Gina', jerseyNumber: 1 }),
+      makePlayer({ id: 2, name: 'Dev', jerseyNumber: 2 }),
+      makePlayer({ id: 3, name: 'Mel', jerseyNumber: 3 }),
+      makePlayer({ id: 4, name: 'Finn', jerseyNumber: 4 }),
+    ];
+    const ROLES = new Map<number, string[]>([
+      [1, ['GK']],
+      [2, ['CB', 'LCB']],
+      [3, ['CM']],
+      [4, ['ST']],
+    ]);
+    const EXPECTED: Array<[string, string[]]> = [
+      ['GK', ['bg-yellow-100', 'text-yellow-700', 'border-yellow-300']],
+      ['CB', ['bg-blue-100', 'text-blue-700', 'border-blue-300']],
+      ['LCB', ['bg-blue-100', 'text-blue-700', 'border-blue-300']],
+      ['CM', ['bg-green-100', 'text-green-700', 'border-green-300']],
+      ['ST', ['bg-red-100', 'text-red-700', 'border-red-300']],
+    ];
+
+    function badgesIn(el: HTMLElement): HTMLElement[] {
+      return Array.from(el.querySelectorAll<HTMLElement>('[data-slot="badge"]'));
+    }
+
+    it('B1: every badge carries its group classes, in both renderers, and none is bg-secondary', () => {
+      renderTable({ players: GROUP_PLAYERS, actualRoleByPlayerId: ROLES });
+
+      for (const container of [screen.getByRole('table'), screen.getByTestId('roster-cards')]) {
+        for (const [pos, classes] of EXPECTED) {
+          const badge = within(container).getByText(pos);
+          expect(badge.getAttribute('data-slot')).toBe('badge');
+          for (const cls of classes) expect(Array.from(badge.classList)).toContain(cls);
+        }
+        for (const badge of badgesIn(container)) {
+          expect(Array.from(badge.classList)).not.toContain('bg-secondary');
+        }
+      }
+    });
+
+    it('B2: adjacent same-group badges stay two separate badges, in derived order, in a wrapping gap-1 container', () => {
+      renderTable({ players: GROUP_PLAYERS, actualRoleByPlayerId: ROLES });
+
+      const tableRow = within(screen.getByRole('table'))
+        .getAllByRole('row')
+        .find((r) => within(r).queryByText('Dev'))!;
+      const card = (screen.getByTestId('roster-cards').children as HTMLCollection)[1] as HTMLElement;
+      expect(card.textContent).toContain('Dev');
+
+      for (const scope of [tableRow, card]) {
+        const badges = badgesIn(scope);
+        expect(badges.map((b) => b.textContent)).toEqual(['CB', 'LCB']);
+        const container = badges[0].parentElement!;
+        expect(badges[1].parentElement).toBe(container);
+        expect(Array.from(container.classList)).toContain('flex-wrap');
+        expect(Array.from(container.classList)).toContain('gap-1');
+      }
+    });
+
+    it('B4: the card ACTUAL label is text-xs font-medium w-14', () => {
+      renderTable({ players: GROUP_PLAYERS, actualRoleByPlayerId: ROLES });
+
+      const label = within(screen.getByTestId('roster-cards')).getAllByText('Actual')[0];
+      for (const cls of ['text-xs', 'font-medium', 'w-14']) {
+        expect(Array.from(label.classList)).toContain(cls);
+      }
+    });
+  });
+
   describe('ROST-11 — deactivated players sort below active players', () => {
     // D-100-12: two deactivated players bracket the sort range — Dorian Wells (#6, low)
     // discriminates under ascending sorts, Zane Myers (#50, high) discriminates under

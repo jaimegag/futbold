@@ -12,7 +12,7 @@ import { useState } from 'react';
 import { buildColumns } from './columns';
 import { PlayerAvatar } from './PlayerAvatar';
 import { PlayerAvatarLink } from './PlayerAvatarLink';
-import { ActualRoleBadge } from './ActualRoleBadge';
+import { PositionBadge } from './PositionBadge';
 import { PlayerRowActions } from './PlayerRowActions';
 import type { Player } from '@/types/player';
 
@@ -151,16 +151,14 @@ export function PlayerTable({ players, canWrite, actualRoleByPlayerId, onEdit, o
                 {/* IN-02: only render the positions block when there are actual roles,
                     so a player without them leaves no residual gap. */}
                 {roles && roles.length > 0 && ( // silent empty state (D-09) — same as desktop
-                  <div className="mt-1.5 space-y-1">
-                    <div className="flex items-center gap-1.5">
-                      <span className="text-[9px] uppercase tracking-wide text-muted-foreground font-bold w-9 shrink-0">
-                        Actual
-                      </span>
-                      <div className="flex gap-1 flex-wrap">
-                        {roles.map(pos => (
-                          <ActualRoleBadge key={pos} position={pos} />
-                        ))}
-                      </div>
+                  <div className="mt-2 flex items-center gap-2">
+                    <span className="text-xs uppercase tracking-wide font-medium text-muted-foreground w-14 shrink-0">
+                      Actual
+                    </span>
+                    <div className="flex gap-1 flex-wrap">
+                      {roles.map(pos => (
+                        <PositionBadge key={pos} position={pos} />
+                      ))}
                     </div>
                   </div>
                 )}

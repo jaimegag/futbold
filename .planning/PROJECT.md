@@ -87,7 +87,7 @@ down the carried residuals.
   text pills in the freed width, with the Actions header centered over them; a **Last appeared**
   column (most recent match date); a **season tag** derived from the earliest tournament the
   player was in a squad for (blank until their first squad).
-- **Railway off** — a teardown runbook plus a confirm-guarded script: delete the Railway project
+- **Railway off** — a teardown runbook with no script (amended at Phase 125 discuss, since the operator has no Railway CLI): delete the Railway project
   (services and Postgres, no export — Cloud SQL holds the real data), remove the `RAILWAY_TOKEN`
   secret, and downgrade/cancel the plan so cost reaches $0. Repo artifacts (`ci-railway.yml`,
   `docs/RAILWAY-SETUP.md`, `db-*-railway.sh`, the Railway diagram) stay, marked **paused**.

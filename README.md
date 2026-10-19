@@ -7,7 +7,6 @@ A web application for a soccer team manager to run their entire team — roster,
 ![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16-4169E1?logo=postgresql&logoColor=white)
 ![Google Cloud Run](https://img.shields.io/badge/Deployed_on-Google_Cloud_Run-4285F4?logo=googlecloud&logoColor=white)
-![Railway](https://img.shields.io/badge/Deployed_on-Railway-0B0D0E?logo=railway&logoColor=white)
 
 ## Features
 
@@ -26,7 +25,7 @@ A web application for a soccer team manager to run their entire team — roster,
 
 ![Futbold logical architecture](docs/images/arch-logical.png)
 
-The backend is a Spring Boot 3 REST API backed by PostgreSQL 16. The frontend is a React 19 SPA served by Nginx. Both run as Docker containers — locally via `docker-compose`, in production on Google Cloud Run (primary) and Railway (maintained secondary), both behind custom domains.
+The backend is a Spring Boot 3 REST API backed by PostgreSQL 16. The frontend is a React 19 SPA served by Nginx. Both run as Docker containers — locally via `docker-compose`, in production on Google Cloud Run behind custom domains. Cloud Run is the only live deploy target; Railway, the former secondary, is paused (see [Railway (paused)](#railway-paused)).
 
 ## Screenshots
 
@@ -136,7 +135,7 @@ These are the suites CI runs. Run each block from the repository root. CLAUDE.md
 (cd frontend && npm run lint && npm run test && npm run build)
 ```
 
-`build` runs `tsc -b` (the same type-check as CI's Type-check step) and then the Vite production build, and `test` is a one-shot Vitest run. CI's `test-frontend` job runs only the type-check (`npx tsc -b`), lint and the unit tests. The Vite production bundle is first built at deploy time, when `frontend/Dockerfile` builds the frontend Docker image, so running `build` locally catches a bundle error before a deploy does. On Cloud Run, the deploy job builds that image with `docker build`. On Railway, Railway's own builder builds it after the Railway job's `railway up`. That depends on the Railway `frontend` service's Root Directory and Builder settings, which live in the Railway dashboard, not in this repository. `docs/RAILWAY-SETUP.md` records them.
+`build` runs `tsc -b` (the same type-check as CI's Type-check step) and then the Vite production build, and `test` is a one-shot Vitest run. CI's `test-frontend` job runs only the type-check (`npx tsc -b`), lint and the unit tests. The Vite production bundle is first built at deploy time, when `frontend/Dockerfile` builds the frontend Docker image, so running `build` locally catches a bundle error before a deploy does. The Cloud Run deploy job builds that image with `docker build`. Railway, which is paused, built it with its own builder from the Root Directory and Builder settings of its `frontend` service, which live in the Railway dashboard; `docs/RAILWAY-SETUP.md` records them for a restart.
 
 **Backend**
 
@@ -155,13 +154,13 @@ The first is unit tests only and needs no Docker. The second adds the Testcontai
 
 The block exits non-zero if any suite fails and prints which one. The DB-migration integration test needs Docker plus `psql` and `pg_dump` (without Docker it prints `SKIPPED` and passes locally; it hard-fails only under `CI=true`), and `failsafe-binding.test.sh` needs mikefarah `yq` (`brew install yq`). Per-suite detail is in [scripts/__tests__/README.md](scripts/__tests__/README.md).
 
-Both deploy workflows (Cloud Run and Railway) run all three suites and deploy only when all three pass.
+Both deploy workflows run all three suites and deploy only when all three pass: `Cloud Run CI/CD`, the live one, and `Railway CI/CD`, which is paused.
 
 ## Deploy
 
-Futbold runs on two platforms. **Google Cloud Run is the primary production deployment** — the backend runs always-warm (`min-instances=1`) for consistent latency, backed by Cloud SQL. **Railway is a fully maintained secondary** — same app, same CI-tested images, kept available as an alternative/fallback. Both platforms deploy via a manual GitHub Actions workflow (`workflow_dispatch`) only; neither auto-deploys on push to `main`.
+Futbold runs on **Google Cloud Run**, the only live deploy target. The backend runs always-warm (`min-instances=1`) for consistent latency, backed by Cloud SQL. It deploys through a manual GitHub Actions workflow (`workflow_dispatch`) only, never on push to `main`. Railway, the former secondary platform, is paused at no cost (see [Railway (paused)](#railway-paused)).
 
-Two runbooks cover tasks shared by both platforms:
+Two runbooks cover data copies and photo storage:
 - **[docs/DB-MIGRATION.md](docs/DB-MIGRATION.md)** — copy data between Railway and Cloud SQL, or from either into a local Postgres
 - **[docs/CLOUDFLARE-R2-SETUP.md](docs/CLOUDFLARE-R2-SETUP.md)** — store uploaded player photos in Cloudflare R2; without it the backend writes photos to its local filesystem, which is fine for local dev, but on Cloud Run and Railway that is the container's ephemeral disk, wiped on every redeploy
 

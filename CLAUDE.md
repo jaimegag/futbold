@@ -5,6 +5,7 @@
 - **Backend:** Spring Boot 3, Spring Data JPA, Flyway, Postgres 16
 - **Frontend:** React 19, Vite, TanStack Query v5, TanStack Table v8, React Hook Form v5, Zod v4, shadcn/ui (new-york style, slate base), Tailwind v4
 - **Dev DB:** Homebrew postgresql@16 — Docker Desktop IS installed; `docker-compose.yml` usable locally and in CI/prod
+- **Deploy:** Google Cloud Run is the only live deploy target (`.github/workflows/ci-cloudrun.yml`). Railway is paused since Phase 125: its workflow, runbooks and scripts stay in the repo so a restart needs no rebuild. Teardown and restart steps: `docs/RAILWAY-TEARDOWN.md`.
 
 ## Package Structure
 
@@ -72,7 +73,7 @@ down rather than executing it as scoped.
 
 
 - **Frontend test gate — run it, don't assume it ran.** Any plan/phase that touches `frontend/` MUST run `cd frontend && npm run lint && npm run test` (and `npm run build` for the type-check) as part of its verification, and MUST NOT mark the plan/phase complete while that suite is red. The unit suite is `vitest run` (one-shot, non-watch).
-- **Why this is a manual rule:** CI's `test-frontend` job gates **both** deploys — the primary `Cloud Run CI/CD` workflow and the secondary manual `Railway CI/CD` workflow — on this exact suite (type-check → lint → unit tests). Both workflows carry an identical `test-backend` / `test-frontend` / `test-scripts` job set, and both gate `deploy` on all three. GSD's automatic post-merge test gate does **not** run on this monorepo — the repo root has no `package.json`/`Makefile` to sniff, and the gate's `timeout`-wrapped command also fails on this macOS box (no `timeout` binary). So a green local milestone can still push a red test to CI (this happened once: a stale Phase 44 queryKey seed broke `PlayerTradingCard.test.tsx` and was only caught in CI). The executor/verifier must run the frontend suite explicitly.
+- **Why this is a manual rule:** CI's `test-frontend` job gates **both** deploy workflows — `Cloud Run CI/CD`, the only live deploy, and the manual `Railway CI/CD`, paused since Phase 125 — on this exact suite (type-check → lint → unit tests). Both workflows carry an identical `test-backend` / `test-frontend` / `test-scripts` job set, and both gate `deploy` on all three. GSD's automatic post-merge test gate does **not** run on this monorepo — the repo root has no `package.json`/`Makefile` to sniff, and the gate's `timeout`-wrapped command also fails on this macOS box (no `timeout` binary). So a green local milestone can still push a red test to CI (this happened once: a stale Phase 44 queryKey seed broke `PlayerTradingCard.test.tsx` and was only caught in CI). The executor/verifier must run the frontend suite explicitly.
 - **Backend tests:** `cd backend && mvn -B test` runs `*Test.java` only — the fast, unit-only
   subset, no Docker needed. CI's `test-backend` job in both workflows runs the superset
   `mvn --batch-mode verify` (see below), which additionally executes the nine `*IT.java`
@@ -736,7 +737,7 @@ Every CRUD feature follows this pattern — do not deviate:
 
 nginx listens on **static port 80** (`frontend/nginx.conf`, `listen 80;`). No `$PORT` envsubst or custom CMD override in the Dockerfile — use nginx:alpine's default startup.
 
-- **Railway:** routes to EXPOSE 80 automatically. No additional config needed.
+- **Railway (paused since Phase 125; true again on a restart):** routes to EXPOSE 80 automatically. No additional config needed.
 - **Cloud Run:** requires `--port=80` in every `gcloud run deploy` for the frontend (`scripts/deploy-cloudrun.sh` and `.github/workflows/ci-cloudrun.yml`). Without it Cloud Run defaults to PORT=8080, health checks fail, and the service returns 503.
 - **Do NOT introduce dynamic PORT / envsubst** in the frontend Dockerfile. A custom CMD with `/bin/sh -c "envsubst..."` changes nginx:alpine's entrypoint behavior and causes Railway 502s even when Cloud Run tests pass — the two platforms disagree on PORT semantics.
 

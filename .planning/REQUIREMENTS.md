@@ -25,9 +25,9 @@ Requirements for milestone v6.0 Roster Rework, Residuals & Railway Off. Each map
 
 ### Railway Off
 
-- [ ] **OPS-21**: A teardown runbook (`docs/RAILWAY-TEARDOWN.md`) covers deleting the Railway project, its services and its Postgres, removing the `RAILWAY_TOKEN` GitHub secret, downgrading or cancelling the plan so cost reaches $0, and how to restart later
-- [ ] **OPS-22**: The teardown runbook deletes the Railway project through the Railway dashboard, which asks for the project name, and removes the `RAILWAY_TOKEN` GitHub secret with one `gh secret delete` command; no teardown script is shipped, since the operator has no Railway CLI installed (amended at Phase 125 discuss, 2026-10-19)
-- [ ] **OPS-23**: `ci-railway.yml`, `docs/RAILWAY-SETUP.md`, README and CLAUDE.md describe Railway as paused, with Cloud Run as the only live deploy target
+- [x] **OPS-21**: A teardown runbook (`docs/RAILWAY-TEARDOWN.md`) covers deleting the Railway project, its services and its Postgres, removing the `RAILWAY_TOKEN` GitHub secret, downgrading or cancelling the plan so cost reaches $0, and how to restart later
+- [x] **OPS-22**: The teardown runbook deletes the Railway project through the Railway dashboard, which asks for the project name, and removes the `RAILWAY_TOKEN` GitHub secret with one `gh secret delete` command; no teardown script is shipped, since the operator has no Railway CLI installed (amended at Phase 125 discuss, 2026-10-19)
+- [x] **OPS-23**: `ci-railway.yml`, `docs/RAILWAY-SETUP.md`, README and CLAUDE.md describe Railway as paused, with Cloud Run as the only live deploy target
 
 ### Residuals
 
@@ -71,9 +71,9 @@ None carried. SEED-001 (GCP identity history scrub) stays dormant until the repo
 | ROST-23 | Phase 124 | Complete |
 | ROST-24 | Phase 124 | Complete |
 | ROST-25 | Phase 127 | Pending |
-| OPS-21 | Phase 125 | Pending |
-| OPS-22 | Phase 125 | Pending |
-| OPS-23 | Phase 125 | Pending |
+| OPS-21 | Phase 125 | Complete |
+| OPS-22 | Phase 125 | Complete |
+| OPS-23 | Phase 125 | Complete |
 | IMPT-21 | Phase 126 | Pending |
 | TEST-27 | Phase 126 | Pending |
 | CARD-27 | Phase 126 | Pending |

@@ -5,11 +5,11 @@ milestone_name: Roster Rework, Residuals & Railway Off
 current_phase: 125
 current_phase_name: Railway Teardown & Paused Docs
 status: executing
-stopped_at: Phase 125 planned (2 plans, 2 waves); ready to execute, 125-02 has an operator teardown checkpoint
-last_updated: "2026-10-19T15:31:41.969Z"
+stopped_at: Completed 125-01-PLAN.md
+last_updated: "2026-10-19T16:19:42.885Z"
 last_activity: 2026-10-19
-last_activity_desc: Phase 124 complete, transitioned to Phase 125
-state_head: 7e84f9dbc60f1c5ee076f64a9fe2a029075d6d8a
+last_activity_desc: Phase 125 execution started
+state_head: 1dc4d48db3f76054988f0f8231f0628bae614bc8
 progress:
   total_phases: 5
   completed_phases: 2
@@ -31,10 +31,10 @@ See: .planning/PROJECT.md (updated 2026-10-19 after Phase 124)
 
 ## Current Position
 
-Phase: 125 (Railway Teardown & Paused Docs) — READY TO EXECUTE
-Plan: Not started
+Phase: 125 (Railway Teardown & Paused Docs) — EXECUTING
+Plan: 2 of 2
 Status: Ready to execute
-Last activity: 2026-10-19 — Phase 124 complete, transitioned to Phase 125
+Last activity: 2026-10-19 — Phase 125 execution started
 
 Progress: [████░░░░░░] 40% (2/5 phases)
 
@@ -323,9 +323,9 @@ promoted from PROJECT.md, and one Phase 80 residual. Same posture as v4.1 and v4
 
 ## Session Continuity
 
-Last session: 2026-10-19T14:51:52.552Z
-Stopped at: Phase 125 context gathered (125-CONTEXT.md); OPS-22 amended, no script
-Resume file: .planning/phases/125-railway-teardown-paused-docs/125-CONTEXT.md
+Last session: 2026-10-19T16:19:42.736Z
+Stopped at: Completed 125-01-PLAN.md
+Resume file: None
 
 ## Operator Next Steps
 
@@ -471,6 +471,7 @@ Resume file: .planning/phases/125-railway-teardown-paused-docs/125-CONTEXT.md
 | Phase 124 P01 | 5 min | 2 tasks | 4 files |
 | Phase 124 P02 | 3 min | 2 tasks | 8 files |
 | Phase 124 P03 | 5 min | 3 tasks | 9 files |
+| Phase 125 P01 | 30min | 3 tasks | 9 files |
 
 ## Decisions
 
@@ -635,6 +636,8 @@ Resume file: .planning/phases/125-railway-teardown-paused-docs/125-CONTEXT.md
 - [Phase 124]: 124-02: new nullable roster columns set sortDescFirst explicitly, sortUndefined 'last' and sortingFn 'basic'; accessors map null to undefined
 - [Phase 124]: Plan 03: pills are Button xs with h-7 px-3 rounded-full overrides; whitespace-normal on the pill container, not the Actions TableCell (BrandTable has no per-column cell class API)
 - [Phase 124]: Plan 03: deactivated player name is a plain span in both renderers; PositionBadge is the roster's only badge, ActualRoleBadge deleted
+- [Phase 125]: No Railway teardown script or test: dashboard project delete plus gh secret delete RAILWAY_TOKEN (D-01, D-02)
+- [Phase 125]: ci-railway.yml gets a PAUSED comment header only; name, triggers, jobs and steps byte-identical (D-05)
 
 ## Deferred Items — Acknowledged at Milestone Close
 

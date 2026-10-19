@@ -385,12 +385,12 @@ repo so a restart needs no rebuild.
      operator-run checkpoint (the milestone goal's "cost reaches $0"), proving the artifacts above
      work on the real account.
 
-**Plans**: 2 plans
+**Plans**: 1/2 plans executed
 
 Plans:
 **Wave 1**
 
-- [ ] 125-01-PLAN.md — Runbook and paused docs (OPS-21, OPS-22, OPS-23). Tracer: the teardown runbook (D-01–D-04), the paused header on `.github/workflows/ci-railway.yml` (D-05, byte-identical below it) and the README's `## Railway (paused)` section, committed and green through failsafe-binding, ci-wiring and doc-links in a clean worktree. Then the README, setup-runbook banner, CLAUDE.md and PROJECT.md wording (D-06–D-08), and paused notes in the DB-migration, R2, frontend and backend docs (D-07). No script, no test
+- [x] 125-01-PLAN.md — Runbook and paused docs (OPS-21, OPS-22, OPS-23). Tracer: the teardown runbook (D-01–D-04), the paused header on `.github/workflows/ci-railway.yml` (D-05, byte-identical below it) and the README's `## Railway (paused)` section, committed and green through failsafe-binding, ci-wiring and doc-links in a clean worktree. Then the README, setup-runbook banner, CLAUDE.md and PROJECT.md wording (D-06–D-08), and paused notes in the DB-migration, R2, frontend and backend docs (D-07). No script, no test
 
 **Wave 2** *(blocked on Wave 1 completion)*
 
@@ -489,7 +489,7 @@ The UI hint is no because the badge markup is unchanged; only the data behind it
 |-------|----------------|--------|-----------|
 | 123 — Preferred Positions Removal | 4/4 | Complete    | 2026-10-18 |
 | 124 — Roster Rework | 3/3 | Complete    | 2026-10-19 |
-| 125 — Railway Teardown & Paused Docs | 0/2 | Not started | - |
+| 125 — Railway Teardown & Paused Docs | 1/2 | In Progress | - |
 | 126 — Residuals Paydown | 0/TBD | Not started | - |
 | 127 — Roster Actual Positions by Last Season | 0/TBD | Not started | - |
 

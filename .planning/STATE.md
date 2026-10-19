@@ -5,16 +5,16 @@ milestone_name: Roster Rework, Residuals & Railway Off
 current_phase: 124
 current_phase_name: Roster Rework
 status: verifying
-stopped_at: Completed 124-03-PLAN.md
+stopped_at: "Phase 124 executed (3/3 plans), verification human_needed — 7 UAT items in 124-UAT.md; run /gsd-verify-work 124"
 last_updated: "2026-10-19T02:43:46.994Z"
 last_activity: 2026-10-18
-last_activity_desc: Phase 124 execution started
+last_activity_desc: Phase 124 executed; verification human_needed (UAT pending)
 state_head: b716b72d4bfba6770d8479fcd912370048a1a55e
 progress:
   total_phases: 4
   completed_phases: 1
   total_plans: 7
-  completed_plans: 4
+  completed_plans: 7
 ---
 
 # Project State: Futbold
@@ -323,7 +323,7 @@ promoted from PROJECT.md, and one Phase 80 residual. Same posture as v4.1 and v4
 ## Session Continuity
 
 Last session: 2026-10-19T02:43:46.804Z
-Stopped at: Completed 124-03-PLAN.md
+Stopped at: Phase 124 executed (3/3 plans), verification human_needed — 7 UAT items in 124-UAT.md; run /gsd-verify-work 124
 Resume file: None
 
 ## Operator Next Steps

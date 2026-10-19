@@ -132,12 +132,12 @@ export function buildColumns(
   if (canWrite) {
     cols.push({
       id: 'actions',
-      header: () => <div className="text-right">Actions</div>,
+      header: () => <div className="text-center">Actions</div>,
       enableSorting: false,
       cell: ({ row }) => (
         <PlayerRowActions
           player={row.original}
-          size="sm"
+          align="center"
           onEdit={actions.onEdit}
           onDeactivate={actions.onDeactivate}
           onReactivate={actions.onReactivate}

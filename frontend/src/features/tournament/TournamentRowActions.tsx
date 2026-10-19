@@ -4,7 +4,7 @@ import type { Tournament } from '@/types/tournament';
 
 export interface TournamentRowActionsProps {
   tournament: Tournament;
-  /** 'sm' = desktop table cell, 'xs' = mobile card (tighter). Mirrors PlayerRowActions. */
+  /** 'sm' = desktop table cell, 'xs' = mobile card (tighter). */
   size?: 'sm' | 'xs';
   onEdit: (tournament: Tournament) => void;
   onDelete: (tournament: Tournament) => void;
@@ -14,7 +14,7 @@ export interface TournamentRowActionsProps {
   isPending?: boolean;
 }
 
-// Mirrors PlayerRowActions' SIZE_CONFIG shape — a tournament has Edit + Delete today.
+// Icon-button size variants for the desktop cell and the mobile card; a tournament has Edit + Delete today.
 const SIZE_CONFIG = {
   sm: { button: 'icon-sm', divider: 'h-4 mx-1', container: 'gap-1 justify-end' },
   xs: { button: 'icon-xs', divider: 'h-3.5 mx-0.5', container: 'gap-0.5 shrink-0' },

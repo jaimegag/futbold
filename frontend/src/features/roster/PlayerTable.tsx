@@ -101,12 +101,13 @@ export function PlayerTable({ players, canWrite, actualRoleByPlayerId, onEdit, o
       />
 
       {/*
-        Mobile card-stack (below md, D-10 — "Compact A" per APPROVED-SKETCH.md):
-        avatar + name + jersey + the four action icons ride in the top row;
-        the Actual position row (small uppercase label) tucks underneath, then an
-        always-rendered muted "Last: date · season" line (D-06, D-07).
-        Inactive dimming mirrors the desktop table exactly (opacity-60 bg-muted/30
-        row wrapper + opacity-50 line-through pointer-events-none name link).
+        Mobile card-stack (below md, D-10, D-15 — "Compact A" per APPROVED-SKETCH.md). Four rows:
+        1. avatar, name (flex-1 min-w-0) and the jersey number at the far right;
+        2. the Actual position row (small uppercase label), only when roles exist;
+        3. an always-rendered muted "Last: date · season" line (D-06, D-07);
+        4. the labeled action pills, only when canWrite, left-aligned on their own row.
+        Inactive dimming mirrors the desktop table exactly (opacity-60 bg-muted/30 row
+        wrapper + opacity-50 line-through pointer-events-none name link).
       */}
       <div className="md:hidden space-y-2" data-testid="roster-cards">
         {isEmpty ? (
@@ -126,7 +127,7 @@ export function PlayerTable({ players, canWrite, actualRoleByPlayerId, onEdit, o
                     : 'bg-white rounded-md border p-3'
                 }
               >
-                <div className="flex items-center gap-2.5">
+                <div className="flex items-center gap-3">
                   {/* ROST-13: active avatars link to the player page; ROST-15/D-03: deactivated get no anchor. */}
                   {player.active ? (
                     <PlayerAvatarLink name={player.name} photoUrl={player.photoUrl} id={player.id} size="sm" />
@@ -144,19 +145,8 @@ export function PlayerTable({ players, canWrite, actualRoleByPlayerId, onEdit, o
                     >
                       {player.name}
                     </Link>
-                    <div className="text-xs text-muted-foreground">#{player.jerseyNumber}</div>
                   </div>
-                  {canWrite && (
-                    <PlayerRowActions
-                      player={player}
-                      size="xs"
-                      onEdit={onEdit}
-                      onDeactivate={onDeactivate}
-                      onReactivate={onReactivate}
-                      onDelete={onDelete}
-                      onGetLink={onGetLink}
-                    />
-                  )}
+                  <span className="text-sm font-medium text-muted-foreground tabular-nums shrink-0">#{player.jerseyNumber}</span>
                 </div>
                 {/* IN-02: only render the positions block when there are actual roles,
                     so a player without them leaves no residual gap. */}
@@ -194,6 +184,19 @@ export function PlayerTable({ players, canWrite, actualRoleByPlayerId, onEdit, o
                     </>
                   )}
                 </div>
+                {canWrite && (
+                  <div className="mt-3">
+                    <PlayerRowActions
+                      player={player}
+                      align="start"
+                      onEdit={onEdit}
+                      onDeactivate={onDeactivate}
+                      onReactivate={onReactivate}
+                      onDelete={onDelete}
+                      onGetLink={onGetLink}
+                    />
+                  </div>
+                )}
               </div>
             );
           })

@@ -192,14 +192,31 @@ describe('PlayerTable', () => {
       expect(within(cards).getByText('#9')).toBeTruthy();
     });
 
-    it('icon-only row actions expose accessible aria-labels naming the player and action (WR-03)', () => {
+    it('labeled pill actions (ROST-20, D-14, D-16)', () => {
       const handlers = renderTable({
         canWrite: true,
         players: [makePlayer({ id: 1, name: 'Alice', jerseyNumber: 7 })],
       });
 
+      const labels: Array<[string, string]> = [
+        ['Edit Alice', 'Edit'],
+        ['Deactivate Alice', 'Deactivate'],
+        ['Get Link for Alice', 'Get Link'],
+        ['Delete Alice', 'Delete'],
+      ];
+      // The visible text is the fixed label (the player name lives only in aria-label), no pill
+      // holds an icon, and truncate is never on a button (CLAUDE.md § UI Components).
+      for (const container of [screen.getByRole('table'), screen.getByTestId('roster-cards')]) {
+        for (const [name, text] of labels) {
+          const pill = within(container).getByRole('button', { name });
+          expect(pill.textContent).toBe(text);
+          expect(pill.querySelector('svg')).toBeNull();
+          expect(Array.from(pill.classList)).toContain('rounded-full');
+          expect(Array.from(pill.classList)).not.toContain('truncate');
+        }
+      }
+
       const cards = screen.getByTestId('roster-cards');
-      // Each action is icon-only, so its aria-label is the only accessible name.
       fireEvent.click(within(cards).getByRole('button', { name: 'Edit Alice' }));
       expect(handlers.onEdit).toHaveBeenCalledTimes(1);
       fireEvent.click(within(cards).getByRole('button', { name: 'Deactivate Alice' }));
@@ -210,6 +227,22 @@ describe('PlayerTable', () => {
       expect(handlers.onDelete).toHaveBeenCalledTimes(1);
     });
 
+    it('P3: the Delete pill is destructive and keeps the aria-hidden divider before it', () => {
+      renderTable({
+        canWrite: true,
+        players: [makePlayer({ id: 1, name: 'Alice', jerseyNumber: 7 })],
+      });
+
+      for (const container of [screen.getByRole('table'), screen.getByTestId('roster-cards')]) {
+        const del = within(container).getByRole('button', { name: 'Delete Alice' });
+        expect(Array.from(del.classList)).toContain('text-destructive');
+        const divider = del.previousElementSibling;
+        expect(divider?.tagName).toBe('SPAN');
+        expect(divider?.getAttribute('aria-hidden')).toBe('true');
+        expect(Array.from(divider?.classList ?? [])).toContain('bg-border');
+      }
+    });
+
     it('shows Reactivate (not Deactivate) for an inactive player and dims the card', () => {
       const handlers = renderTable({
         canWrite: true,
@@ -218,6 +251,7 @@ describe('PlayerTable', () => {
 
       const cards = screen.getByTestId('roster-cards');
       expect(within(cards).queryByRole('button', { name: 'Deactivate Cara' })).toBeNull();
+      expect(within(cards).getByRole('button', { name: 'Reactivate Cara' }).textContent).toBe('Reactivate');
       fireEvent.click(within(cards).getByRole('button', { name: 'Reactivate Cara' }));
       expect(handlers.onReactivate).toHaveBeenCalledTimes(1);
       // inactive dimming convention preserved on the card (ROST-08/SC-3)
@@ -233,10 +267,51 @@ describe('PlayerTable', () => {
       const cards = screen.getByTestId('roster-cards');
       expect(within(cards).queryByRole('button', { name: 'Edit Alice' })).toBeNull();
     });
+
+    it('C1: card rows read avatar/name/jersey, activity line, then a left-aligned pill row (D-15)', () => {
+      renderTable({
+        canWrite: true,
+        players: [makePlayer({ id: 1, name: 'Alice', jerseyNumber: 7 })],
+        actualRoleByPlayerId: new Map([[1, ['ST']]]),
+      });
+
+      const card = screen.getByTestId('roster-cards').firstElementChild as HTMLElement;
+      const row1 = card.firstElementChild as HTMLElement;
+      expect(row1.textContent).toContain('Alice');
+      expect(row1.textContent).toContain('#7');
+      expect(row1.querySelector('button')).toBeNull();
+      const jersey = within(row1).getByText('#7');
+      expect(jersey.closest('.flex-1')).toBeNull();
+      expect(Array.from(jersey.classList)).toContain('shrink-0');
+      expect(Array.from(jersey.classList)).toContain('tabular-nums');
+
+      const lastRow = card.lastElementChild as HTMLElement;
+      const pills = within(lastRow).getAllByRole('button');
+      expect(pills.map((b) => b.textContent)).toEqual(['Edit', 'Deactivate', 'Get Link', 'Delete']);
+      const pillContainer = pills[0].parentElement as HTMLElement;
+      expect(Array.from(pillContainer.classList)).toContain('justify-start');
+      expect(Array.from(lastRow.classList)).toContain('mt-3');
+
+      const activity = within(card).getByTestId('player-activity');
+      expect(
+        activity.compareDocumentPosition(lastRow) & Node.DOCUMENT_POSITION_FOLLOWING
+      ).toBeTruthy();
+    });
+
+    it('C2: with canWrite false the card has no button and ends after the activity line', () => {
+      renderTable({
+        canWrite: false,
+        players: [makePlayer({ id: 1, name: 'Alice', jerseyNumber: 7 })],
+      });
+
+      const card = screen.getByTestId('roster-cards').firstElementChild as HTMLElement;
+      expect(card.querySelector('button')).toBeNull();
+      expect(card.lastElementChild?.getAttribute('data-testid')).toBe('player-activity');
+    });
   });
 
-  describe('Actions header alignment (ROST-10)', () => {
-    it('renders the Actions header label inside a right-aligned wrapper, not on the header cell itself', () => {
+  describe('Actions header alignment (ROST-21, D-13)', () => {
+    it('H1: centres the Actions label in a wrapper (not on the th) over a centred pill container', () => {
       renderTable({
         canWrite: true,
         players: [makePlayer({ id: 1, name: 'Alice', jerseyNumber: 7 })],
@@ -245,16 +320,20 @@ describe('PlayerTable', () => {
       const actionsHeader = screen.getByTestId('header-actions');
       expect(actionsHeader.textContent).toBe('Actions');
 
-      // Positive: a right-aligned wrapper inside the header cell carries the label.
-      const alignedWrapper = actionsHeader.querySelector('.text-right');
-      expect(alignedWrapper).not.toBeNull();
+      // Positive: a centred wrapper inside the header cell carries the label.
+      const centredWrapper = actionsHeader.querySelector('.text-center');
+      expect(centredWrapper).not.toBeNull();
 
-      // Negative (the assertion this fix's own shipped-defect precedent requires, CLAUDE.md
-      // § UI Components): the element carrying the alignment class is NOT the header cell
-      // itself — the positive form of this assertion alone stayed green through a prior
-      // shipped truncation defect on this codebase.
-      expect(alignedWrapper).not.toBe(actionsHeader);
-      expect(Array.from(actionsHeader.classList)).not.toContain('text-right');
+      // Negative (CLAUDE.md § UI Components): the element carrying the alignment class is NOT
+      // the header cell itself, and nothing in the header is right-aligned any more.
+      expect(centredWrapper).not.toBe(actionsHeader);
+      expect(Array.from(actionsHeader.classList)).not.toContain('text-center');
+      expect(actionsHeader.querySelector('.text-right')).toBeNull();
+
+      // Same column, same axis: the desktop pills sit in a justify-center container.
+      const edit = within(screen.getByRole('table')).getByRole('button', { name: 'Edit Alice' });
+      expect(Array.from(edit.parentElement!.classList)).toContain('justify-center');
+      expect(Array.from(edit.parentElement!.classList)).not.toContain('justify-end');
     });
 
     it('still hides the actions column and its header entirely when canWrite is false', () => {

@@ -35,13 +35,13 @@ function renderTable(props: Partial<ComponentProps<typeof PlayerTable>> & { play
 }
 
 // Reads row order positionally off the DOM rather than looking rows up by name (which
-// cannot observe order). getAllByRole('link') returns only each row's name link, in
-// document order, in either renderer. Each active row also has an avatar link (ROST-13),
-// but that link is aria-hidden with tabIndex -1, so role queries skip it exactly as Tab
-// and a screen reader do.
-function namesInOrder(container: HTMLElement): string[] {
+// cannot observe order). Matches the leaf element whose own text is one of the fixture's names,
+// so it reads an active player's link and a deactivated player's plain span alike (ROST-24: a
+// deactivated name is no longer a link). Text queries ignore aria-hidden, so it also works while a
+// Radix dialog hides the table from role queries.
+function namesInOrder(container: HTMLElement, names: string[]): string[] {
   return within(container)
-    .getAllByRole('link')
+    .getAllByText((content, el) => el !== null && el.children.length === 0 && names.includes(content.trim()))
     .map((el) => el.textContent?.trim() ?? '');
 }
 
@@ -475,12 +475,13 @@ describe('PlayerTable', () => {
     ];
 
     const ACTIVE_NAMES = ['Alex Ruiz', 'Dana Kim', 'Mia Lopez'];
+    const ALL_NAMES = rost11Players.map((p) => p.name);
 
     it('groups deactivated players below active players under the default jersey-ascending sort, in both renderers', () => {
       renderTable({ players: rost11Players });
 
       const table = screen.getByRole('table');
-      const desktopOrder = namesInOrder(table);
+      const desktopOrder = namesInOrder(table, ALL_NAMES);
       expect(desktopOrder).toEqual([
         'Dana Kim',
         'Mia Lopez',
@@ -491,7 +492,7 @@ describe('PlayerTable', () => {
       expectNoInactiveAboveActive(desktopOrder, ACTIVE_NAMES);
 
       const cards = screen.getByTestId('roster-cards');
-      const mobileOrder = namesInOrder(cards);
+      const mobileOrder = namesInOrder(cards, ALL_NAMES);
       expect(mobileOrder).toEqual([
         'Dana Kim',
         'Mia Lopez',
@@ -515,11 +516,11 @@ describe('PlayerTable', () => {
       clickHeader('#', 2);
 
       const expected = ['Alex Ruiz', 'Mia Lopez', 'Dana Kim', 'Zane Myers', 'Dorian Wells'];
-      const desktopOrder = namesInOrder(screen.getByRole('table'));
+      const desktopOrder = namesInOrder(screen.getByRole('table'), ALL_NAMES);
       expect(desktopOrder).toEqual(expected);
       expectNoInactiveAboveActive(desktopOrder, ACTIVE_NAMES);
 
-      const mobileOrder = namesInOrder(screen.getByTestId('roster-cards'));
+      const mobileOrder = namesInOrder(screen.getByTestId('roster-cards'), ALL_NAMES);
       expect(mobileOrder).toEqual(expected);
       expectNoInactiveAboveActive(mobileOrder, ACTIVE_NAMES);
     });
@@ -531,11 +532,11 @@ describe('PlayerTable', () => {
       clickHeader('Name', 1);
 
       const expected = ['Alex Ruiz', 'Dana Kim', 'Mia Lopez', 'Dorian Wells', 'Zane Myers'];
-      const desktopOrder = namesInOrder(screen.getByRole('table'));
+      const desktopOrder = namesInOrder(screen.getByRole('table'), ALL_NAMES);
       expect(desktopOrder).toEqual(expected);
       expectNoInactiveAboveActive(desktopOrder, ACTIVE_NAMES);
 
-      const mobileOrder = namesInOrder(screen.getByTestId('roster-cards'));
+      const mobileOrder = namesInOrder(screen.getByTestId('roster-cards'), ALL_NAMES);
       expect(mobileOrder).toEqual(expected);
       expectNoInactiveAboveActive(mobileOrder, ACTIVE_NAMES);
     });
@@ -547,11 +548,11 @@ describe('PlayerTable', () => {
       clickHeader('Name', 2);
 
       const expected = ['Mia Lopez', 'Dana Kim', 'Alex Ruiz', 'Zane Myers', 'Dorian Wells'];
-      const desktopOrder = namesInOrder(screen.getByRole('table'));
+      const desktopOrder = namesInOrder(screen.getByRole('table'), ALL_NAMES);
       expect(desktopOrder).toEqual(expected);
       expectNoInactiveAboveActive(desktopOrder, ACTIVE_NAMES);
 
-      const mobileOrder = namesInOrder(screen.getByTestId('roster-cards'));
+      const mobileOrder = namesInOrder(screen.getByTestId('roster-cards'), ALL_NAMES);
       expect(mobileOrder).toEqual(expected);
       expectNoInactiveAboveActive(mobileOrder, ACTIVE_NAMES);
     });
@@ -567,11 +568,11 @@ describe('PlayerTable', () => {
       // Alex, Dana, Mia (active) then Dorian, Zane (inactive) — proving equal-comparing rows
       // (all tied on the single remaining `active` key) are not reshuffled.
       const expected = ['Alex Ruiz', 'Dana Kim', 'Mia Lopez', 'Dorian Wells', 'Zane Myers'];
-      const desktopOrder = namesInOrder(screen.getByRole('table'));
+      const desktopOrder = namesInOrder(screen.getByRole('table'), ALL_NAMES);
       expect(desktopOrder).toEqual(expected);
       expectNoInactiveAboveActive(desktopOrder, ACTIVE_NAMES);
 
-      const mobileOrder = namesInOrder(screen.getByTestId('roster-cards'));
+      const mobileOrder = namesInOrder(screen.getByTestId('roster-cards'), ALL_NAMES);
       expect(mobileOrder).toEqual(expected);
       expectNoInactiveAboveActive(mobileOrder, ACTIVE_NAMES);
 
@@ -599,8 +600,8 @@ describe('PlayerTable', () => {
         players: [makePlayer({ id: 9, name: 'Solo Player', jerseyNumber: 1, active: false })],
       });
 
-      expect(namesInOrder(screen.getByRole('table'))).toEqual(['Solo Player']);
-      expect(namesInOrder(screen.getByTestId('roster-cards'))).toEqual(['Solo Player']);
+      expect(namesInOrder(screen.getByRole('table'), ['Solo Player'])).toEqual(['Solo Player']);
+      expect(namesInOrder(screen.getByTestId('roster-cards'), ['Solo Player'])).toEqual(['Solo Player']);
     });
 
     it('never renders the grouping column as a visible header (queryByTestId negative assertion)', () => {
@@ -651,7 +652,7 @@ describe('PlayerTable', () => {
 
       expect(ariaSort('header-lastAppeared')).toBe('descending');
       for (const container of bothRenderers()) {
-        const order = namesInOrder(container);
+        const order = namesInOrder(container, ACTIVITY_PLAYERS.map((p) => p.name));
         expect(order).toEqual(['Alex Ruiz', 'Ivy Chen', 'Mia Lopez', 'Dana Kim', 'Dorian Wells', 'Zane Myers']);
         expectNoInactiveAboveActive(order, ACTIVITY_ACTIVE);
       }
@@ -663,7 +664,7 @@ describe('PlayerTable', () => {
 
       expect(ariaSort('header-lastAppeared')).toBe('ascending');
       for (const container of bothRenderers()) {
-        const order = namesInOrder(container);
+        const order = namesInOrder(container, ACTIVITY_PLAYERS.map((p) => p.name));
         expect(order).toEqual(['Mia Lopez', 'Ivy Chen', 'Alex Ruiz', 'Dana Kim', 'Dorian Wells', 'Zane Myers']);
         expectNoInactiveAboveActive(order, ACTIVITY_ACTIVE);
       }
@@ -675,7 +676,7 @@ describe('PlayerTable', () => {
 
       expect(ariaSort('header-joinedSeason')).toBe('ascending');
       for (const container of bothRenderers()) {
-        const order = namesInOrder(container);
+        const order = namesInOrder(container, ACTIVITY_PLAYERS.map((p) => p.name));
         expect(order.slice(0, 2)).toEqual(['Mia Lopez', 'Alex Ruiz']);
         // Two null rows are not ordered by contract (sortUndefined 'last' returns 1 for a pair).
         expect(order.slice(2, 4).sort()).toEqual(['Dana Kim', 'Ivy Chen']);
@@ -690,7 +691,7 @@ describe('PlayerTable', () => {
 
       expect(ariaSort('header-joinedSeason')).toBe('descending');
       for (const container of bothRenderers()) {
-        const order = namesInOrder(container);
+        const order = namesInOrder(container, ACTIVITY_PLAYERS.map((p) => p.name));
         expect(order.slice(0, 2)).toEqual(['Alex Ruiz', 'Mia Lopez']);
         expect(order.slice(2, 4).sort()).toEqual(['Dana Kim', 'Ivy Chen']);
         expect(order.slice(4)).toEqual(['Zane Myers', 'Dorian Wells']);
@@ -825,9 +826,7 @@ describe('PlayerTable', () => {
 
       // The grouping must still hold after the parent-driven re-render — a re-render that
       // silently drops the pinned sort key would put Dorian Wells back above active rows.
-      const order = within(screen.getByRole('table'))
-        .getAllByRole('link')
-        .map((el) => el.textContent?.trim() ?? '');
+      const order = namesInOrder(screen.getByRole('table'), players.map((p) => p.name));
       expect(order).toEqual(['Dana Kim', 'Alex Ruiz', 'Dorian Wells']);
     });
 
@@ -893,12 +892,49 @@ describe('PlayerTable', () => {
       // getByRole would throw "unable to find role" even though the table is present.
       const tableEl = document.querySelector('table');
       expect(tableEl).not.toBeNull();
-      // The avatar links are aria-hidden duplicates of the name links (ROST-13, D-02); exclude
-      // them so the list stays one name per row.
-      const order = Array.from(tableEl!.querySelectorAll('tbody a:not([aria-hidden="true"])')).map(
-        (el) => el.textContent?.trim() ?? ''
-      );
+      const order = namesInOrder(tableEl as HTMLElement, players.map((p) => p.name));
       expect(order).toEqual(['Dana Kim', 'Alex Ruiz', 'Dorian Wells']);
+    });
+  });
+
+  describe('deactivated name is not a link or a tab stop (ROST-24, D-20)', () => {
+    const NAME_PLAYERS: Player[] = [
+      makePlayer({ id: 1, name: 'Alice', jerseyNumber: 7 }),
+      makePlayer({ id: 3, name: 'Cara', jerseyNumber: 3, active: false }),
+    ];
+
+    it('N1: a deactivated name is a plain dimmed span out of the tab order and still exposed to AT, in both renderers', () => {
+      renderTable({ players: NAME_PLAYERS });
+
+      for (const container of [screen.getByRole('table'), screen.getByTestId('roster-cards')]) {
+        expect(within(container).queryByRole('link', { name: 'Cara' })).toBeNull();
+        const name = within(container).getByText('Cara');
+        expect(name.tagName).toBe('SPAN');
+        // Negative forms (CLAUDE.md § UI Components: assert the negative).
+        expect(name.tagName).not.toBe('A');
+        expect(name.tagName).not.toBe('BUTTON');
+        expect(name.getAttribute('tabindex')).toBeNull();
+        expect(name.getAttribute('aria-hidden')).toBeNull();
+        expect(name.closest('[aria-hidden="true"]')).toBeNull();
+        expect(Array.from(name.classList)).toContain('line-through');
+        expect(Array.from(name.classList)).toContain('opacity-50');
+      }
+      const cardName = within(screen.getByTestId('roster-cards')).getByText('Cara');
+      expect(Array.from(cardName.classList)).toContain('block');
+      expect(Array.from(cardName.classList)).toContain('truncate');
+    });
+
+    it('N2: an active name stays a link to /players/{id}, with block truncate on the card', () => {
+      renderTable({ players: NAME_PLAYERS });
+
+      for (const container of [screen.getByRole('table'), screen.getByTestId('roster-cards')]) {
+        const link = within(container).getByRole('link', { name: 'Alice' });
+        expect(link.getAttribute('href')).toBe('/players/1');
+      }
+      const cardLink = within(screen.getByTestId('roster-cards')).getByRole('link', { name: 'Alice' });
+      expect(cardLink.tagName).toBe('A');
+      expect(Array.from(cardLink.classList)).toContain('block');
+      expect(Array.from(cardLink.classList)).toContain('truncate');
     });
   });
 
@@ -979,7 +1015,7 @@ describe('PlayerTable', () => {
       expect(screen.getByTestId('location').textContent).toBe('/players/7');
     });
 
-    it('A4: ROST-14/15 — each renderer exposes one link per player, the name, and only active rows get an avatar link pointing where their name points', () => {
+    it('A4: ROST-14/15 — each renderer exposes one link per ACTIVE player, the name, and only active rows get an avatar link pointing where their name points', () => {
       renderWithLocation([
         makePlayer({ id: 1, name: 'Alex Ruiz', jerseyNumber: 11, photoUrl: 'https://example.test/alex.jpg' }),
         makePlayer({ id: 2, name: 'Dorian Wells', jerseyNumber: 6, active: false }),
@@ -991,7 +1027,9 @@ describe('PlayerTable', () => {
       for (const container of [screen.getByRole('table'), screen.getByTestId('roster-cards')]) {
         expect(
           within(container).getAllByRole('link').map((el) => el.textContent?.trim() ?? '')
-        ).toEqual(['Dana Kim', 'Mia Lopez', 'Alex Ruiz', 'Dorian Wells', 'Zane Myers']);
+        ).toEqual(['Dana Kim', 'Mia Lopez', 'Alex Ruiz']);
+        expect(within(container).queryByRole('link', { name: 'Dorian Wells' })).toBeNull();
+        expect(within(container).queryByRole('link', { name: 'Zane Myers' })).toBeNull();
 
         const links = avatarLinks(container);
         expect(links.map((a) => a.getAttribute('href'))).toEqual(['/players/3', '/players/4', '/players/1']);
@@ -999,11 +1037,12 @@ describe('PlayerTable', () => {
           expect(a.getAttribute('aria-hidden')).toBe('true');
           expect(a.tabIndex).toBe(-1);
         }
-        expect(container.querySelectorAll('a')).toHaveLength(8);
+        // three name links + three avatar links; deactivated rows hold no anchor at all
+        expect(container.querySelectorAll('a')).toHaveLength(6);
       }
     });
 
-    it('A5: ROST-15 — a deactivated player\'s avatar is not a link in either renderer (D-03)', () => {
+    it('A5: ROST-15/24 — a deactivated player\'s avatar and name are not links in either renderer (D-03, D-20)', () => {
       renderWithLocation([
         makePlayer({ id: 2, name: 'Dorian Wells', jerseyNumber: 6, active: false }),
         makePlayer({ id: 5, name: 'Zane Myers', jerseyNumber: 50, active: false, photoUrl: 'https://example.test/zane.jpg' }),
@@ -1016,7 +1055,9 @@ describe('PlayerTable', () => {
           expect(av.closest('a')).toBeNull();
         }
         expect(avatarLinks(container)).toHaveLength(0);
-        expect(within(container).getAllByRole('link')).toHaveLength(2);
+        // Neither the avatar nor the name is an anchor now (ROST-24, D-20).
+        expect(within(container).queryAllByRole('link')).toHaveLength(0);
+        expect(container.querySelectorAll('a')).toHaveLength(0);
       }
 
       fireEvent.click(screen.getByRole('table').querySelector('[data-slot="avatar"]')!);

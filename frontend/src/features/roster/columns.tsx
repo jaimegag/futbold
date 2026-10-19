@@ -49,18 +49,20 @@ export function buildColumns(
     {
       accessorKey: 'name',
       header: 'Name',
-      cell: ({ row }) => (
-        <Link
-          to={`/players/${row.original.id}`}
-          className={
-            row.original.active
-              ? 'font-medium hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-sm'
-              : 'font-medium opacity-50 line-through pointer-events-none'
-          }
-        >
-          {row.original.name}
-        </Link>
-      ),
+      // ROST-24 / D-20: active names link to the player page; a deactivated name is plain
+      // dimmed text with no anchor, tabindex or role, so it is out of the tab order but still read
+      // by assistive technology. Extends the avatar split above (ROST-15) to the name.
+      cell: ({ row }) =>
+        row.original.active ? (
+          <Link
+            to={`/players/${row.original.id}`}
+            className="font-medium hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-sm"
+          >
+            {row.original.name}
+          </Link>
+        ) : (
+          <span className="font-medium opacity-50 line-through">{row.original.name}</span>
+        ),
     },
     {
       id: 'actualRole',

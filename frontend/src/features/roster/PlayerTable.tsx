@@ -107,7 +107,7 @@ export function PlayerTable({ players, canWrite, actualRoleByPlayerId, onEdit, o
         3. an always-rendered muted "Last: date · season" line (D-06, D-07);
         4. the labeled action pills, only when canWrite, left-aligned on their own row.
         Inactive dimming mirrors the desktop table exactly (opacity-60 bg-muted/30 row
-        wrapper + opacity-50 line-through pointer-events-none name link).
+        wrapper + an opacity-50 line-through name span: plain text, not a link, ROST-24).
       */}
       <div className="md:hidden space-y-2" data-testid="roster-cards">
         {isEmpty ? (
@@ -135,16 +135,17 @@ export function PlayerTable({ players, canWrite, actualRoleByPlayerId, onEdit, o
                     <PlayerAvatar name={player.name} photoUrl={player.photoUrl} id={player.id} size="sm" />
                   )}
                   <div className="flex-1 min-w-0">
-                    <Link
-                      to={`/players/${player.id}`}
-                      className={
-                        player.active
-                          ? 'font-medium text-sm hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-sm block truncate'
-                          : 'font-medium text-sm opacity-50 line-through pointer-events-none block truncate'
-                      }
-                    >
-                      {player.name}
-                    </Link>
+                    {player.active ? (
+                      <Link
+                        to={`/players/${player.id}`}
+                        className="font-medium text-sm hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-sm block truncate"
+                      >
+                        {player.name}
+                      </Link>
+                    ) : (
+                      // ROST-24 / D-20: plain dimmed text, no anchor and no tab stop.
+                      <span className="font-medium text-sm opacity-50 line-through block truncate">{player.name}</span>
+                    )}
                   </div>
                   <span className="text-sm font-medium text-muted-foreground tabular-nums shrink-0">#{player.jerseyNumber}</span>
                 </div>

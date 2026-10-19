@@ -333,7 +333,18 @@ plays where, who played last, and which season a player joined.
      npm run test && npm run build` passes (CLAUDE.md test gate), plus `mvn -B verify` if the roster
      API gains fields.
 
-**Plans**: TBD
+**Plans**: 3 plans
+
+Plans:
+**Wave 1**
+
+- [ ] 124-01-PLAN.md — Backend (ROST-22, ROST-23). Tracer: `lastAppeared` on `GET /api/players`, the latest match date with recorded minutes (D-01–D-03), red-checked in `PlayerControllerIT` over seeded squads and stats. Then `joinedSeason`, the lowest non-null season of any squad, SCHEDULED included (D-09–D-12), on the list and every single-player response, from two aggregate queries keyed by player id. Full `mvn -B verify`
+- [ ] 124-02-PLAN.md — Frontend data columns (ROST-22, ROST-23). Tracer: a new `RosterPage.test.tsx` renders the backend's JSON through the real players query into a "Last appeared" date (D-03, D-04). Then the Joined column, null-last sorting in both directions under the pinned active grouping (D-05, D-11), and the mobile `Last: … · season` line (D-06–D-08). Frontend gate
+
+**Wave 2**
+
+- [ ] 124-03-PLAN.md — Frontend visual rework (ROST-19, ROST-20, ROST-21, ROST-24). Tracer: labeled outline pills from one `PlayerRowActions`, centred under a centred Actions header on desktop and on their own card row on mobile (D-13–D-16). Then group-coloured `PositionBadge` for Actual Positions with the neutral badge deleted (D-17–D-19), and a deactivated name as plain text out of the tab order (D-20). CLAUDE.md badge bullet, frontend gate; real-browser layout checks are handed to `/gsd-verify-work`
+
 **UI hint**: yes
 
 _Scope notes: Phase 124 follows 123 because the color coding moves to Actual Positions once Preferred
@@ -429,7 +440,7 @@ recorded as named residuals._
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 123 — Preferred Positions Removal | 4/4 | Complete    | 2026-10-18 |
-| 124 — Roster Rework | 0/TBD | Not started | - |
+| 124 — Roster Rework | 0/3 | Not started | - |
 | 125 — Railway Teardown & Paused Docs | 0/TBD | Not started | - |
 | 126 — Residuals Paydown | 0/TBD | Not started | - |
 

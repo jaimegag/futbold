@@ -1,11 +1,12 @@
-import { render, screen, within } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { MemoryRouter } from 'react-router-dom';
 import { vi } from 'vitest';
 import { RosterPage } from './RosterPage';
 
+const canWriteMock = vi.hoisted(() => ({ value: false }));
 vi.mock('@/hooks/useCanWrite', () => ({
-  useCanWrite: () => false,
+  useCanWrite: () => canWriteMock.value,
 }));
 
 // ROST-22 / D-03: the exact JSON shape Plan 01's IT pins for GET /api/players. Only fetch is
@@ -43,6 +44,8 @@ function renderPage() {
 
 afterEach(() => {
   vi.unstubAllGlobals();
+  vi.restoreAllMocks();
+  canWriteMock.value = false;
 });
 
 describe('RosterPage: Last appeared column (ROST-22, D-03, D-04)', () => {
@@ -66,5 +69,42 @@ describe('RosterPage: Last appeared column (ROST-22, D-03, D-04)', () => {
     expect(notPlayed.classList.contains('sr-only')).toBe(true);
     const dash = within(danaRow!).getAllByText('—').find((el) => el.getAttribute('aria-hidden') === 'true');
     expect(dash).toBeTruthy();
+  });
+});
+
+// Plan 124-03 prohibition: the native confirm() guards on Deactivate and Delete must stay.
+describe('RosterPage: destructive actions stay confirm()-guarded (ROST-20)', () => {
+  const requests = (fetchMock: ReturnType<typeof vi.fn>) =>
+    fetchMock.mock.calls.map((c) => `${(c[1] as RequestInit | undefined)?.method ?? 'GET'} ${String(c[0])}`);
+
+  async function setup(confirmResult: boolean) {
+    canWriteMock.value = true;
+    stubFetch();
+    const confirmSpy = vi.spyOn(window, 'confirm').mockReturnValue(confirmResult);
+    renderPage();
+    await screen.findByRole('table');
+    return { confirmSpy, fetchMock: globalThis.fetch as unknown as ReturnType<typeof vi.fn> };
+  }
+
+  it('declining the Deactivate confirm sends no PATCH, with the exact message', async () => {
+    const { confirmSpy, fetchMock } = await setup(false);
+    fireEvent.click(screen.getAllByRole('button', { name: 'Deactivate Alex Ruiz' })[0]);
+    expect(confirmSpy).toHaveBeenCalledWith('Deactivate Alex Ruiz? They will remain in the roster history.');
+    expect(requests(fetchMock).some((r) => r.startsWith('PATCH'))).toBe(false);
+  });
+
+  it('declining the Delete confirm sends no DELETE, with the exact message', async () => {
+    const { confirmSpy, fetchMock } = await setup(false);
+    fireEvent.click(screen.getAllByRole('button', { name: 'Delete Alex Ruiz' })[0]);
+    expect(confirmSpy).toHaveBeenCalledWith('Permanently delete Alex Ruiz? This cannot be undone.');
+    expect(requests(fetchMock).some((r) => r.startsWith('DELETE'))).toBe(false);
+  });
+
+  it('accepting the confirms sends the PATCH deactivate and DELETE requests', async () => {
+    const { fetchMock } = await setup(true);
+    fireEvent.click(screen.getAllByRole('button', { name: 'Deactivate Alex Ruiz' })[0]);
+    await waitFor(() => expect(requests(fetchMock).some((r) => r.startsWith('PATCH') && r.endsWith('/players/1/deactivate'))).toBe(true));
+    fireEvent.click(screen.getAllByRole('button', { name: 'Delete Alex Ruiz' })[0]);
+    await waitFor(() => expect(requests(fetchMock).some((r) => r.startsWith('DELETE') && r.endsWith('/players/1'))).toBe(true));
   });
 });

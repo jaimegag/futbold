@@ -207,6 +207,9 @@ class PlayerViewControllerIT {
         var raw = restTemplate.getForEntity(playerStatsUrl(token), Map.class);
         assertThat(raw.getStatusCode()).isEqualTo(HttpStatus.OK);
         assertThat((Map<String, Object>) raw.getBody().get("player")).doesNotContainKey("positions");
+        // Phase 124 (ROST-22/23): the roster-only lastAppeared/joinedSeason must not reach the token-reachable view.
+        assertThat((Map<String, Object>) raw.getBody().get("player")).doesNotContainKey("lastAppeared");
+        assertThat((Map<String, Object>) raw.getBody().get("player")).doesNotContainKey("joinedSeason");
     }
 
     @Test

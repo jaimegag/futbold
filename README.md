@@ -177,17 +177,12 @@ See **[docs/CLOUD-RUN-SETUP.md](docs/CLOUD-RUN-SETUP.md)** for the full runbook,
 - Verifying domain ownership and mapping custom domains (`api.*` for the backend, root for the frontend)
 - First deploy via `scripts/deploy-cloudrun.sh` and subsequent deploys via the `Cloud Run CI/CD` workflow
 
-## Deploy to Railway
+## Railway (paused)
 
-![Futbold on Railway](docs/images/arch-railway.png)
+Railway was the secondary deployment until Phase 125 (October 2026). It is paused: Cloud Run is the only live deploy target, and [docs/RAILWAY-TEARDOWN.md](docs/RAILWAY-TEARDOWN.md) takes Railway to $0 by deleting its project, services and Postgres and removing the `RAILWAY_TOKEN` secret. Everything a restart needs stays in the repo: the `Railway CI/CD` workflow (`.github/workflows/ci-railway.yml`), the `scripts/db-export-railway.sh` and `scripts/db-import-railway.sh` data scripts, and the Railway architecture diagram (`docs/diagrams/arch-railway.excalidraw`, rendered as `docs/images/arch-railway.png`).
 
-Futbold also runs as a maintained secondary production deployment on Railway. CI/CD is handled by a manual GitHub Actions workflow (`.github/workflows/ci-railway.yml`, `Railway CI/CD`) — triggered via **Actions → Railway CI/CD → Run workflow**, not on push.
-
-See **[docs/RAILWAY-SETUP.md](docs/RAILWAY-SETUP.md)** for the full step-by-step runbook and **[frontend/README.md](frontend/README.md)** for frontend env vars. The runbook covers:
-- Creating the Railway project and Postgres plugin
-- Configuring backend and frontend services with environment variables
-- Setting up custom domains (frontend + `api.*`)
-- Connecting GitHub Actions for CI/CD (manual `workflow_dispatch` test → deploy)
+- **[docs/RAILWAY-TEARDOWN.md](docs/RAILWAY-TEARDOWN.md)** — the teardown steps, and how to restart Railway
+- **[docs/RAILWAY-SETUP.md](docs/RAILWAY-SETUP.md)** — the full setup runbook a restart follows
 
 ## Built with GSD
 

@@ -1,3 +1,10 @@
+# PAUSED since Phase 125 (October 2026): Railway is switched off and costs nothing.
+# Cloud Run (.github/workflows/ci-cloudrun.yml) is the only live deploy target.
+# This file stays so Railway can be restarted without a rebuild. A manual run still
+# runs the three test jobs, then fails at the Railway deploy step once the Railway
+# project and the RAILWAY_TOKEN secret are deleted (docs/RAILWAY-TEARDOWN.md, steps 1-2).
+# How to restart Railway: docs/RAILWAY-TEARDOWN.md, step 5.
+
 name: Railway CI/CD
 
 on:

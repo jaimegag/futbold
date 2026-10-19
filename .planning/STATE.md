@@ -4,16 +4,16 @@ milestone: v6.0
 milestone_name: Roster Rework, Residuals & Railway Off
 current_phase: 125
 current_phase_name: Railway Teardown & Paused Docs
-status: planning
-stopped_at: Phase 125 context gathered (125-CONTEXT.md); OPS-22 amended, no script
-last_updated: "2026-10-19T14:51:52.720Z"
+status: executing
+stopped_at: Phase 125 planned (2 plans, 2 waves); ready to execute, 125-02 has an operator teardown checkpoint
+last_updated: "2026-10-19T15:31:41.969Z"
 last_activity: 2026-10-19
 last_activity_desc: Phase 124 complete, transitioned to Phase 125
-state_head: f74de1a57efd16b3790a270b7b8eab5a6e83c171
+state_head: 7e84f9dbc60f1c5ee076f64a9fe2a029075d6d8a
 progress:
   total_phases: 5
   completed_phases: 2
-  total_plans: 7
+  total_plans: 9
   completed_plans: 7
   percent: 40
 ---
@@ -31,9 +31,9 @@ See: .planning/PROJECT.md (updated 2026-10-19 after Phase 124)
 
 ## Current Position
 
-Phase: 125 — Railway Teardown & Paused Docs
+Phase: 125 (Railway Teardown & Paused Docs) — READY TO EXECUTE
 Plan: Not started
-Status: Ready to plan
+Status: Ready to execute
 Last activity: 2026-10-19 — Phase 124 complete, transitioned to Phase 125
 
 Progress: [████░░░░░░] 40% (2/5 phases)

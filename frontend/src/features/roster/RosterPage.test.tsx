@@ -90,6 +90,8 @@ describe('RosterPage: destructive actions stay confirm()-guarded (ROST-20)', () 
     const { confirmSpy, fetchMock } = await setup(false);
     fireEvent.click(screen.getAllByRole('button', { name: 'Deactivate Alex Ruiz' })[0]);
     expect(confirmSpy).toHaveBeenCalledWith('Deactivate Alex Ruiz? They will remain in the roster history.');
+    // mutate() defers mutationFn past onMutate, so let a wrongly-fired request reach fetch first.
+    await new Promise((r) => setTimeout(r, 0));
     expect(requests(fetchMock).some((r) => r.startsWith('PATCH'))).toBe(false);
   });
 
@@ -97,6 +99,8 @@ describe('RosterPage: destructive actions stay confirm()-guarded (ROST-20)', () 
     const { confirmSpy, fetchMock } = await setup(false);
     fireEvent.click(screen.getAllByRole('button', { name: 'Delete Alex Ruiz' })[0]);
     expect(confirmSpy).toHaveBeenCalledWith('Permanently delete Alex Ruiz? This cannot be undone.');
+    // mutate() defers mutationFn past onMutate, so let a wrongly-fired request reach fetch first.
+    await new Promise((r) => setTimeout(r, 0));
     expect(requests(fetchMock).some((r) => r.startsWith('DELETE'))).toBe(false);
   });
 

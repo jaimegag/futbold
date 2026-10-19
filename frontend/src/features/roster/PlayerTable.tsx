@@ -6,6 +6,7 @@ import {
   type OnChangeFn,
 } from '@tanstack/react-table';
 import { Link } from 'react-router-dom';
+import { format, parseISO } from 'date-fns';
 import { BrandTable } from '@/components/ui/brand-table';
 import { useState } from 'react';
 import { buildColumns } from './columns';
@@ -102,7 +103,8 @@ export function PlayerTable({ players, canWrite, actualRoleByPlayerId, onEdit, o
       {/*
         Mobile card-stack (below md, D-10 — "Compact A" per APPROVED-SKETCH.md):
         avatar + name + jersey + the four action icons ride in the top row;
-        the Actual position row (small uppercase label) tucks underneath.
+        the Actual position row (small uppercase label) tucks underneath, then an
+        always-rendered muted "Last: date · season" line (D-06, D-07).
         Inactive dimming mirrors the desktop table exactly (opacity-60 bg-muted/30
         row wrapper + opacity-50 line-through pointer-events-none name link).
       */}
@@ -172,6 +174,26 @@ export function PlayerTable({ players, canWrite, actualRoleByPlayerId, onEdit, o
                     </div>
                   </div>
                 )}
+                {/* D-06, D-07: always rendered. A missing date or season takes the dash /
+                    omitted branch before parseISO runs (T-124-04). */}
+                <div className="mt-2 text-xs text-muted-foreground" data-testid="player-activity">
+                  Last:{' '}
+                  {player.lastAppeared ? (
+                    format(parseISO(player.lastAppeared), 'MMM d, yyyy')
+                  ) : (
+                    <>
+                      <span aria-hidden="true">—</span>
+                      <span className="sr-only">Not played yet</span>
+                    </>
+                  )}
+                  {player.joinedSeason && (
+                    <>
+                      {' · '}
+                      <span className="sr-only">Joined </span>
+                      {player.joinedSeason}
+                    </>
+                  )}
+                </div>
               </div>
             );
           })

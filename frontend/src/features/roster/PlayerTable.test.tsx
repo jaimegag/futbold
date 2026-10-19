@@ -34,6 +34,51 @@ function renderTable(props: Partial<ComponentProps<typeof PlayerTable>> & { play
   return handlers;
 }
 
+// Reads row order positionally off the DOM rather than looking rows up by name (which
+// cannot observe order). getAllByRole('link') returns only each row's name link, in
+// document order, in either renderer. Each active row also has an avatar link (ROST-13),
+// but that link is aria-hidden with tabIndex -1, so role queries skip it exactly as Tab
+// and a screen reader do.
+function namesInOrder(container: HTMLElement): string[] {
+  return within(container)
+    .getAllByRole('link')
+    .map((el) => el.textContent?.trim() ?? '');
+}
+
+// Clicks the real header button (never reaches into component state), the same way the
+// pre-existing aria-sort test above does.
+function clickHeader(headerText: string, times: number): void {
+  const headers = screen.getAllByRole('columnheader');
+  const header = headers.find((h) => h.textContent?.includes(headerText));
+  const button = header?.querySelector('button');
+  if (!button) throw new Error(`No sortable header button found for "${headerText}"`);
+  for (let i = 0; i < times; i++) {
+    fireEvent.click(button);
+  }
+}
+
+// Adjacency as a property over rendered order (Test 5): the last active row's index must
+// be below the first inactive row's index — expressed once, applied to every state below,
+// rather than restating the literal expected sequence a third time.
+function expectNoInactiveAboveActive(order: string[], activeNames: string[]): void {
+  const lastActiveIndex = Math.max(...activeNames.map((n) => order.indexOf(n)));
+  const inactiveIndices = order
+    .map((name, i) => ({ name, i }))
+    .filter(({ name }) => !activeNames.includes(name))
+    .map(({ i }) => i);
+  const firstInactiveIndex = Math.min(...inactiveIndices);
+  expect(lastActiveIndex).toBeLessThan(firstInactiveIndex);
+}
+
+// Clicks a sortable header button located by its stable data-testid (SortableHeader).
+function clickHeaderByTestId(testId: string, times: number): void {
+  const button = screen.getByTestId(testId).querySelector('button');
+  if (!button) throw new Error(`No sortable header button found for "${testId}"`);
+  for (let i = 0; i < times; i++) {
+    fireEvent.click(button);
+  }
+}
+
 describe('PlayerTable', () => {
   it('sortable column header (Name) contains a button for keyboard access', () => {
     const players = [makePlayer({ id: 1, name: 'Alice', jerseyNumber: 7 })];
@@ -281,42 +326,6 @@ describe('PlayerTable', () => {
       makePlayer({ id: 5, name: 'Zane Myers', jerseyNumber: 50, active: false }),
     ];
 
-    // Reads row order positionally off the DOM rather than looking rows up by name (which
-    // cannot observe order). getAllByRole('link') returns only each row's name link, in
-    // document order, in either renderer. Each active row also has an avatar link (ROST-13),
-    // but that link is aria-hidden with tabIndex -1, so role queries skip it exactly as Tab
-    // and a screen reader do.
-    function namesInOrder(container: HTMLElement): string[] {
-      return within(container)
-        .getAllByRole('link')
-        .map((el) => el.textContent?.trim() ?? '');
-    }
-
-    // Clicks the real header button (never reaches into component state), the same way the
-    // pre-existing aria-sort test above does.
-    function clickHeader(headerText: string, times: number): void {
-      const headers = screen.getAllByRole('columnheader');
-      const header = headers.find((h) => h.textContent?.includes(headerText));
-      const button = header?.querySelector('button');
-      if (!button) throw new Error(`No sortable header button found for "${headerText}"`);
-      for (let i = 0; i < times; i++) {
-        fireEvent.click(button);
-      }
-    }
-
-    // Adjacency as a property over rendered order (Test 5): the last active row's index must
-    // be below the first inactive row's index — expressed once, applied to every state below,
-    // rather than restating the literal expected sequence a third time.
-    function expectNoInactiveAboveActive(order: string[], activeNames: string[]): void {
-      const lastActiveIndex = Math.max(...activeNames.map((n) => order.indexOf(n)));
-      const inactiveIndices = order
-        .map((name, i) => ({ name, i }))
-        .filter(({ name }) => !activeNames.includes(name))
-        .map(({ i }) => i);
-      const firstInactiveIndex = Math.min(...inactiveIndices);
-      expect(lastActiveIndex).toBeLessThan(firstInactiveIndex);
-    }
-
     const ACTIVE_NAMES = ['Alex Ruiz', 'Dana Kim', 'Mia Lopez'];
 
     it('groups deactivated players below active players under the default jersey-ascending sort, in both renderers', () => {
@@ -434,7 +443,7 @@ describe('PlayerTable', () => {
       // Empty-state colSpan uses the visible leaf column count (not columns.length, which
       // would be inflated by one by the hidden grouping column).
       const cell = screen.getByRole('table').querySelector('td');
-      expect(cell?.getAttribute('colspan')).toBe('5'); // photo, #, Name, Actual, Last appeared (canWrite: false)
+      expect(cell?.getAttribute('colspan')).toBe('6'); // photo, #, Name, Actual, Last appeared, Joined (canWrite: false)
     });
 
     it('renders a single deactivated player as the only row, in both renderers', () => {
@@ -453,16 +462,172 @@ describe('PlayerTable', () => {
       // headers exist would stay green even if an extra (visible) column appeared.
       expect(screen.queryByTestId('header-active')).toBeNull();
 
-      // Visible column-header count for canWrite: false (photo, #, Name, Actual Positions, Last appeared).
-      expect(screen.getAllByRole('columnheader')).toHaveLength(5);
+      // Visible column-header count for canWrite: false (photo, #, Name, Actual Positions, Last appeared, Joined).
+      expect(screen.getAllByRole('columnheader')).toHaveLength(6);
     });
 
     it('never renders the grouping column as a visible header when canWrite is true either', () => {
       renderTable({ players: rost11Players, canWrite: true });
 
       expect(screen.queryByTestId('header-active')).toBeNull();
-      // canWrite: true adds the Actions column to the five above.
-      expect(screen.getAllByRole('columnheader')).toHaveLength(6);
+      // canWrite: true adds the Actions column to the six above.
+      expect(screen.getAllByRole('columnheader')).toHaveLength(7);
+    });
+  });
+
+  describe('Last appeared and Joined (ROST-22, ROST-23)', () => {
+    // Input order is fixed. Index 0 deliberately has a date and no season, so both explicit
+    // sortDescFirst settings are discriminated (TanStack's auto first direction keys off the
+    // FIRST data row's value type).
+    const ACTIVITY_PLAYERS: Player[] = [
+      makePlayer({ id: 1, name: 'Ivy Chen', jerseyNumber: 4, lastAppeared: '2026-02-07', joinedSeason: null }),
+      makePlayer({ id: 2, name: 'Alex Ruiz', jerseyNumber: 11, lastAppeared: '2026-03-21', joinedSeason: '2025-26' }),
+      makePlayer({ id: 3, name: 'Dorian Wells', jerseyNumber: 6, active: false, lastAppeared: '2026-04-01', joinedSeason: '2023-24' }),
+      makePlayer({ id: 4, name: 'Dana Kim', jerseyNumber: 2, lastAppeared: null, joinedSeason: null }),
+      makePlayer({ id: 5, name: 'Mia Lopez', jerseyNumber: 9, lastAppeared: '2025-10-04', joinedSeason: '2024-25' }),
+      makePlayer({ id: 6, name: 'Zane Myers', jerseyNumber: 50, active: false, lastAppeared: null, joinedSeason: '2025-26' }),
+    ];
+    const ACTIVITY_ACTIVE = ['Ivy Chen', 'Alex Ruiz', 'Dana Kim', 'Mia Lopez'];
+
+    function ariaSort(testId: string): string | null {
+      return screen.getByTestId(testId).getAttribute('aria-sort');
+    }
+
+    function bothRenderers(): HTMLElement[] {
+      return [screen.getByRole('table'), screen.getByTestId('roster-cards')];
+    }
+
+    it('S1: Last appeared sorts most recent first on the first click, null last, deactivated below active', () => {
+      renderTable({ players: ACTIVITY_PLAYERS });
+      clickHeaderByTestId('header-lastAppeared', 1);
+
+      expect(ariaSort('header-lastAppeared')).toBe('descending');
+      for (const container of bothRenderers()) {
+        const order = namesInOrder(container);
+        expect(order).toEqual(['Alex Ruiz', 'Ivy Chen', 'Mia Lopez', 'Dana Kim', 'Dorian Wells', 'Zane Myers']);
+        expectNoInactiveAboveActive(order, ACTIVITY_ACTIVE);
+      }
+    });
+
+    it('S2: Last appeared ascending on the second click, null still last among actives and overall', () => {
+      renderTable({ players: ACTIVITY_PLAYERS });
+      clickHeaderByTestId('header-lastAppeared', 2);
+
+      expect(ariaSort('header-lastAppeared')).toBe('ascending');
+      for (const container of bothRenderers()) {
+        const order = namesInOrder(container);
+        expect(order).toEqual(['Mia Lopez', 'Ivy Chen', 'Alex Ruiz', 'Dana Kim', 'Dorian Wells', 'Zane Myers']);
+        expectNoInactiveAboveActive(order, ACTIVITY_ACTIVE);
+      }
+    });
+
+    it('S3: Joined sorts earliest first even when the first row has no season, null last, deactivated below active', () => {
+      renderTable({ players: ACTIVITY_PLAYERS });
+      clickHeaderByTestId('header-joinedSeason', 1);
+
+      expect(ariaSort('header-joinedSeason')).toBe('ascending');
+      for (const container of bothRenderers()) {
+        const order = namesInOrder(container);
+        expect(order.slice(0, 2)).toEqual(['Mia Lopez', 'Alex Ruiz']);
+        // Two null rows are not ordered by contract (sortUndefined 'last' returns 1 for a pair).
+        expect(order.slice(2, 4).sort()).toEqual(['Dana Kim', 'Ivy Chen']);
+        expect(order.slice(4)).toEqual(['Dorian Wells', 'Zane Myers']);
+        expectNoInactiveAboveActive(order, ACTIVITY_ACTIVE);
+      }
+    });
+
+    it('S4: Joined descending on the second click, null still last, deactivated below active', () => {
+      renderTable({ players: ACTIVITY_PLAYERS });
+      clickHeaderByTestId('header-joinedSeason', 2);
+
+      expect(ariaSort('header-joinedSeason')).toBe('descending');
+      for (const container of bothRenderers()) {
+        const order = namesInOrder(container);
+        expect(order.slice(0, 2)).toEqual(['Alex Ruiz', 'Mia Lopez']);
+        expect(order.slice(2, 4).sort()).toEqual(['Dana Kim', 'Ivy Chen']);
+        expect(order.slice(4)).toEqual(['Zane Myers', 'Dorian Wells']);
+        expectNoInactiveAboveActive(order, ACTIVITY_ACTIVE);
+      }
+    });
+
+    it('J1: the Joined cell shows the season as stored, or an aria-hidden dash plus sr-only text', () => {
+      renderTable({ players: ACTIVITY_PLAYERS });
+
+      const table = screen.getByRole('table');
+      const rows = within(table).getAllByRole('row');
+      const alexRow = rows.find((r) => within(r).queryByText('Alex Ruiz'))!;
+      const danaRow = rows.find((r) => within(r).queryByText('Dana Kim'))!;
+
+      expect(within(alexRow).getByText('2025-26')).toBeTruthy();
+      const notInSquad = within(danaRow).getByText('Not in a squad yet');
+      expect(notInSquad.classList.contains('sr-only')).toBe(true);
+      const dash = within(danaRow)
+        .getAllByText('—')
+        .find((el) => el.getAttribute('aria-hidden') === 'true');
+      expect(dash).toBeTruthy();
+    });
+
+    it('J1: header list is photo, #, Name, Actual Positions, Last appeared, Joined (+ Actions with canWrite)', () => {
+      renderTable({ players: ACTIVITY_PLAYERS, canWrite: false });
+      expect(screen.getAllByRole('columnheader').map((h) => h.textContent?.replace(/\s*[↑↓]$/, ''))).toEqual([
+        '', '#', 'Name', 'Actual Positions', 'Last appeared', 'Joined',
+      ]);
+    });
+
+    it('J1: neither new cell overrides the default whitespace-nowrap', () => {
+      renderTable({ players: ACTIVITY_PLAYERS });
+      const row = within(screen.getByRole('table')).getAllByRole('row').find((r) => within(r).queryByText('Alex Ruiz'))!;
+      const cells = within(row).getAllByRole('cell');
+      for (const text of ['Mar 21, 2026', '2025-26']) {
+        const cell = cells.find((c) => c.textContent === text)!;
+        expect(cell.className).toContain('whitespace-nowrap');
+        expect(cell.className).not.toMatch(/whitespace-(normal|pre|wrap)|break-/);
+      }
+    });
+  });
+
+  describe('mobile activity line (D-06, D-07)', () => {
+    const CASES: Array<{
+      label: string;
+      lastAppeared: string | null;
+      joinedSeason: string | null;
+      text: string;
+      separator: boolean;
+      dash: boolean;
+    }> = [
+      { label: 'M1 both set', lastAppeared: '2026-03-21', joinedSeason: '2025-26', text: 'Last: Mar 21, 2026', separator: true, dash: false },
+      { label: 'M2 season null', lastAppeared: '2026-02-07', joinedSeason: null, text: 'Last: Feb 7, 2026', separator: false, dash: false },
+      { label: 'M3 never played, with season', lastAppeared: null, joinedSeason: '2025-26', text: 'Last:', separator: true, dash: true },
+      { label: 'M4 neither', lastAppeared: null, joinedSeason: null, text: 'Last:', separator: false, dash: true },
+    ];
+
+    it.each(CASES)('$label', ({ lastAppeared, joinedSeason, text, separator, dash }) => {
+      renderTable({
+        canWrite: false,
+        players: [makePlayer({ id: 1, name: 'Alice', jerseyNumber: 7, lastAppeared, joinedSeason })],
+      });
+
+      const line = within(screen.getByTestId('roster-cards')).getByTestId('player-activity');
+      expect(line.textContent).toContain(text);
+      expect(line.textContent?.includes('·')).toBe(separator);
+
+      const srOnly = Array.from(line.querySelectorAll('.sr-only')).map((el) => el.textContent);
+      const dashEl = Array.from(line.querySelectorAll('[aria-hidden="true"]')).find((el) => el.textContent === '—');
+      if (dash) {
+        expect(dashEl).toBeTruthy();
+        expect(srOnly).toContain('Not played yet');
+      } else {
+        expect(dashEl).toBeUndefined();
+        expect(srOnly).not.toContain('Not played yet');
+      }
+      if (joinedSeason) {
+        expect(srOnly.some((t) => t?.trim() === 'Joined')).toBe(true);
+        expect(line.textContent).toContain(joinedSeason);
+      } else {
+        expect(srOnly.some((t) => t?.trim() === 'Joined')).toBe(false);
+      }
+      expect(line.className).toContain('text-xs');
+      expect(line.className).toContain('text-muted-foreground');
     });
   });
 

@@ -84,6 +84,13 @@ export function buildColumns(
       id: 'lastAppeared',
       header: 'Last appeared',
       accessorFn: (player) => player.lastAppeared ?? undefined,
+      // D-05: most recent first on the first click. 'basic' compares the ISO strings plainly
+      // (the 'auto' pick would choose alphanumeric for digit-bearing strings). sortUndefined
+      // 'last' puts never-played rows last in both directions; it handles undefined only,
+      // which is why the accessor maps null to undefined.
+      sortDescFirst: true,
+      sortUndefined: 'last',
+      sortingFn: 'basic',
       cell: ({ getValue }) => {
         const value = getValue<string | undefined>();
         if (!value) {
@@ -95,6 +102,29 @@ export function buildColumns(
           );
         }
         return <span className="tabular-nums">{format(parseISO(value), 'MMM d, yyyy')}</span>;
+      },
+    },
+    {
+      // ROST-23 / D-07, D-08, D-11: season of the earliest qualifying squad, shown as stored.
+      // sortDescFirst is explicit: TanStack's auto pick keys off the FIRST data row's value,
+      // and a null first row would otherwise flip the first click to descending.
+      id: 'joinedSeason',
+      header: 'Joined',
+      accessorFn: (player) => player.joinedSeason ?? undefined,
+      sortDescFirst: false,
+      sortUndefined: 'last',
+      sortingFn: 'basic',
+      cell: ({ getValue }) => {
+        const value = getValue<string | undefined>();
+        if (!value) {
+          return (
+            <>
+              <span aria-hidden="true">—</span>
+              <span className="sr-only">Not in a squad yet</span>
+            </>
+          );
+        }
+        return <span className="tabular-nums">{value}</span>;
       },
     },
   ];

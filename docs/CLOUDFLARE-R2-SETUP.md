@@ -92,7 +92,7 @@ with `IllegalStateException: Partial R2 configuration` — this is intentional (
 ## 8. Start the Backend with the 5 Env Vars
 
 The backend activates R2 whenever all 5 env vars are present at startup — this works the same
-whether running locally, in Docker, or on Railway.
+whether running locally, in Docker, on Cloud Run, or on Railway after a restart.
 
 **Local dev:**
 ```bash
@@ -100,6 +100,11 @@ R2_ACCOUNT_ID=... R2_ACCESS_KEY_ID=... R2_SECRET_ACCESS_KEY=... R2_BUCKET_NAME=f
   mvn spring-boot:run -pl backend
 ```
 Or export them in your shell session, then start the backend normally.
+
+**Cloud Run (prod):**
+The five values are Secret Manager secrets (`docs/CLOUD-RUN-SETUP.md`, A-4), and the deploy reads each
+one at `:latest`. After adding or changing a secret version, redeploy with
+**Actions → Cloud Run CI/CD → Run workflow** so the new revision picks it up.
 
 **Railway (paused; after a restart only):**
 After adding the 5 variables in Railway (Settings → Variables), trigger a redeploy:
@@ -128,9 +133,9 @@ On Cloud Run, the live target, redeploy with **Actions → Cloud Run CI/CD → R
 
 | Symptom | Cause | Fix |
 |---------|-------|-----|
-| Backend fails at startup with `Partial R2 configuration` | Some but not all 5 R2 env vars are set | Set all 5 vars in Railway (step 7) |
-| Backend fails at startup with `IllegalArgumentException` or missing bean | One var value is blank or whitespace | Check Railway variable values — none should be empty |
-| Photo upload returns 500 | Wrong `R2_ACCESS_KEY_ID` or `R2_SECRET_ACCESS_KEY` | Delete and recreate the API token (step 6), update both vars in Railway |
+| Backend fails at startup with `Partial R2 configuration` | Some but not all 5 R2 env vars are set | Set all 5 (Cloud Run: Secret Manager secrets per `docs/CLOUD-RUN-SETUP.md` A-4, then redeploy via Actions → Cloud Run CI/CD; Railway after a restart: step 7) |
+| Backend fails at startup with `IllegalArgumentException` or missing bean | One var value is blank or whitespace | Check the values — none should be empty (Cloud Run: `gcloud secrets versions access latest --secret=<NAME>` for each R2 secret, add a corrected version, then redeploy via Actions → Cloud Run CI/CD; Railway after a restart: its variables) |
+| Photo upload returns 500 | Wrong `R2_ACCESS_KEY_ID` or `R2_SECRET_ACCESS_KEY` | Delete and recreate the API token (step 6), then update both values (Cloud Run: a new version of both secrets, then redeploy via Actions → Cloud Run CI/CD; Railway after a restart: both vars) |
 | Uploaded photo returns 403 or 404 | Public access not enabled on bucket | Redo step 4 — confirm R2.dev subdomain access is allowed |
 | Photo URL is still `/api/files/photos/...` in prod | `R2_PUBLIC_URL` not set or missing — backend fell through to `LocalStorageService` | Confirm all 5 vars are set; redeploy after setting them |
 | `R2_PUBLIC_URL` has the wrong hash | Copied from the wrong place | Go to bucket Settings → Public access — copy the `pub-<hash>.r2.dev` URL shown there |

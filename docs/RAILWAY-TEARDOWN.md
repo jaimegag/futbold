@@ -66,7 +66,7 @@ Re-subscribe, rebuild, then revert the paused wording.
    - §6 the token
    - §7 the `RAILWAY_TOKEN` secret
    - §8 the first deploy
-3. Photo storage: `docs/CLOUDFLARE-R2-SETUP.md` §7 for the backend's R2 variables, and §11 to add the Railway domain back to the bucket's CORS AllowedOrigins.
+3. Photo storage: `docs/CLOUDFLARE-R2-SETUP.md` §7 for the backend's R2 variables, and §11 to check that the Railway domain is in the bucket's CORS AllowedOrigins (the teardown does not remove it), adding it if it is missing.
 4. Data: the new Railway Postgres starts empty. Copy from Cloud SQL with `docs/DB-MIGRATION.md`, section "Cloud SQL → Railway / Local" (`scripts/db-export-cloudsql.sh`, then `scripts/db-import-railway.sh`).
 5. Revert the paused wording in these files:
    - `.github/workflows/ci-railway.yml`: the PAUSED header comment above the workflow's name line.

@@ -154,7 +154,7 @@ Per the HTML Canvas spec, painting a cross-origin image onto a canvas **without*
 CORS (an `Access-Control-Allow-Origin` header on the image's GET response) taints the canvas.
 A tainted canvas throws on `toBlob()`/`toDataURL()`/`getImageData()`. Both the card background
 and the player photo are served from this R2 bucket's public URL, which is a different origin
-than the app itself (Railway/Cloud Run domain) — so the bucket must return
+than the app itself (the Cloud Run domain, or Railway's after a restart) — so the bucket must return
 `Access-Control-Allow-Origin` on those GET responses or every export attempt fails.
 
 ### The CORS policy JSON
@@ -177,6 +177,8 @@ Substitute your real values for the placeholders below:
   }
 ]
 ```
+
+Omit `https://<railway-app-domain>` unless Railway is restarted; Railway is paused (`docs/RAILWAY-TEARDOWN.md`).
 
 - **`AllowedOrigins`** — the app's actual deployed origins (your Cloud Run custom domain, and your
   Railway custom domain only if Railway is restarted) plus `http://localhost:5173` for local dev. Do not use `"*"` — this

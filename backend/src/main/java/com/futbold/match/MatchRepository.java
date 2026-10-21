@@ -20,5 +20,7 @@ public interface MatchRepository extends JpaRepository<Match, Long> {
 
     List<Match> findByTournamentIdAndStatus(Long tournamentId, MatchStatus status);
 
+    boolean existsByTournamentId(Long tournamentId);
+
     List<Match> findByTournamentIdAndRoundIsNotNull(Long tournamentId);
 }

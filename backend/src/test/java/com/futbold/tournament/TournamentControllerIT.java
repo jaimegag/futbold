@@ -121,6 +121,33 @@ class TournamentControllerIT {
         assertThat(updated.startDate()).isEqualTo(LocalDate.of(2025, 1, 10));
         assertThat(updated.endDate()).isEqualTo(LocalDate.of(2025, 6, 30));
         assertThat(updated.squadSize()).isEqualTo(11);
+        assertThat(updated.hasMatches()).isFalse();
+    }
+
+    // MATCH-16 / D-126-04: hasMatches is derived from the matches table on every response. Read as
+    // raw JSON (Map key presence), not a typed record, so the wire name itself is pinned.
+    @Test
+    @SuppressWarnings("unchecked")
+    void getTournament_hasMatches_isFalseUntilTheTournamentHasAMatch() {
+        var a = createTournament("Torneo A", 9);
+        var b = createTournament("Torneo B", 9);
+
+        var before = restTemplate.getForEntity(baseUrl() + "/" + a.id(), Map.class);
+        assertThat(before.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(before.getBody()).containsEntry("hasMatches", false);
+
+        saveMatch(a.id(), "Rival A", null);
+
+        var after = restTemplate.getForEntity(baseUrl() + "/" + a.id(), Map.class);
+        assertThat(after.getBody()).containsEntry("hasMatches", true);
+
+        var list = restTemplate.exchange(baseUrl(), HttpMethod.GET, null,
+            new ParameterizedTypeReference<List<Map<String, Object>>>() {}).getBody();
+        assertThat(list).isNotNull();
+        assertThat(list.stream().filter(r -> ((Number) r.get("id")).longValue() == a.id()).findFirst().orElseThrow())
+            .containsEntry("hasMatches", true);
+        assertThat(list.stream().filter(r -> ((Number) r.get("id")).longValue() == b.id()).findFirst().orElseThrow())
+            .containsEntry("hasMatches", false);
     }
 
     // Review IN-01 (re-review): a squad-size edit never touches the stored formation; the match API

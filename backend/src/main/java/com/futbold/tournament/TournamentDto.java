@@ -20,7 +20,8 @@ public class TournamentDto {
         LocalDate endDate,
         Integer gameDuration,
         Integer squadSize,
-        Boolean isActive
+        Boolean isActive,
+        Boolean hasMatches
     ) {}
 
     public record CreateTournamentRequest(

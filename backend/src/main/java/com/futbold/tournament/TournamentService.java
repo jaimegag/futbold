@@ -453,7 +453,10 @@ public class TournamentService {
             t.getEndDate(),
             t.getGameDuration(),
             t.getSquadSize(),
-            t.isActive()
+            t.isActive(),
+            // D-126-04: derived on every response, never stored. One exists query per tournament,
+            // acceptable for one manager with a handful of tournaments.
+            matchRepository.existsByTournamentId(t.getId())
         );
     }
 

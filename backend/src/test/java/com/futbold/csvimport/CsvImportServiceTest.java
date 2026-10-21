@@ -499,8 +499,9 @@ class CsvImportServiceTest {
     }
 
     @ParameterizedTest(name = "attached match squadSize {0}")
+    @org.junit.jupiter.params.provider.NullSource
     @ValueSource(ints = {7, 9})
-    void confirm_attachMode_translatesByTheAttachedMatchTournament(int squadSize) {
+    void confirm_attachMode_translatesByTheAttachedMatchTournament(Integer squadSize) {
         stubAttachMode(55L, squadSize);
         stubPlayer(PLAYER_ID, "Test Player");
         List<CsvImportDto.PositionMinute> payload = List.of(
@@ -510,7 +511,7 @@ class CsvImportServiceTest {
 
         newService().confirm(attachRequest(55L, player(payload)), "test.csv");
 
-        Map<String, Integer> expected = squadSize == 9
+        Map<String, Integer> expected = Integer.valueOf(9).equals(squadSize)
                 ? Map.of("LCB", 2, "RCB", 3, "CDM", 5)
                 : Map.of("LCB", 2, "RCB", 3, "CM", 5);
         assertThat(savedPositionMinutesByPlayerId().get(PLAYER_ID)).isEqualTo(expected);

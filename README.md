@@ -135,7 +135,7 @@ These are the suites CI runs. Run each block from the repository root. CLAUDE.md
 (cd frontend && npm run lint && npm run test && npm run build)
 ```
 
-`build` runs `tsc -b` (the same type-check as CI's Type-check step) and then the Vite production build, and `test` is a one-shot Vitest run. CI's `test-frontend` job runs only the type-check (`npx tsc -b`), lint and the unit tests. The Vite production bundle is first built at deploy time, when `frontend/Dockerfile` builds the frontend Docker image, so running `build` locally catches a bundle error before a deploy does. The Cloud Run deploy job builds that image with `docker build`. Railway, which is paused, built it with its own builder from the Root Directory and Builder settings of its `frontend` service, which live in the Railway dashboard; `docs/RAILWAY-SETUP.md` records them for a restart.
+`build` runs `tsc -b` (the same type-check as CI's Type-check step) and then the Vite production build, and `test` is a one-shot Vitest run. CI's `test-frontend` job runs only the type-check (`npx tsc -b`), lint and the unit tests. The Vite production bundle is first built at deploy time, when `frontend/Dockerfile` builds the frontend Docker image, so running `build` locally catches a bundle error before a deploy does. The Cloud Run deploy job builds that image with `docker build`. Railway, which is paused, built it with its own builder from the Root Directory and Builder settings of its `frontend` service, which lived in the Railway dashboard; `docs/RAILWAY-SETUP.md` records them for a restart.
 
 **Backend**
 
@@ -161,8 +161,8 @@ Both deploy workflows run all three suites and deploy only when all three pass: 
 Futbold runs on **Google Cloud Run**, the only live deploy target. The backend runs always-warm (`min-instances=1`) for consistent latency, backed by Cloud SQL. It deploys through a manual GitHub Actions workflow (`workflow_dispatch`) only, never on push to `main`. Railway, the former secondary platform, is paused at no cost (see [Railway (paused)](#railway-paused)).
 
 Two runbooks cover data copies and photo storage:
-- **[docs/DB-MIGRATION.md](docs/DB-MIGRATION.md)** — copy data between Railway and Cloud SQL, or from either into a local Postgres
-- **[docs/CLOUDFLARE-R2-SETUP.md](docs/CLOUDFLARE-R2-SETUP.md)** — store uploaded player photos in Cloudflare R2; without it the backend writes photos to its local filesystem, which is fine for local dev, but on Cloud Run and Railway that is the container's ephemeral disk, wiped on every redeploy
+- **[docs/DB-MIGRATION.md](docs/DB-MIGRATION.md)** — copy data between Railway and Cloud SQL, or from either into a local Postgres (the Railway directions apply only after a restart)
+- **[docs/CLOUDFLARE-R2-SETUP.md](docs/CLOUDFLARE-R2-SETUP.md)** — store uploaded player photos in Cloudflare R2; without it the backend writes photos to its local filesystem, which is fine for local dev, but on Cloud Run (and on Railway, if restarted) that is the container's ephemeral disk, wiped on every redeploy
 
 ## Deploy to GCP Cloud Run
 

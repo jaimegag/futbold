@@ -62,7 +62,7 @@ high; no entry is high.
 |---------|------------|-----------|-------------|------|
 | AR-125-01 | T-125-09 | Railway Postgres deleted with no export: Cloud SQL is the system of record, and a restart refills from it | operator | 2026-10-17 |
 | AR-125-02 | T-125-SC, T-125-SC2 | No package installs in either plan | operator (plan-time) | 2026-10-19 |
-| AR-125-03 | — (review WR-06) | The live R2 bucket's CORS AllowedOrigins still lists the Railway app origin. Its Railway host no longer exists, so a cross-origin read needs someone to claim that exact `*.up.railway.app` name. The review rated it small, and the R2 runbook §11 now says to omit the origin unless Railway is restarted | recorded by Claude, pending operator confirmation (low severity, non-blocking) | 2026-10-20 |
+| AR-125-03 | — (review WR-06) | The live R2 bucket's CORS AllowedOrigins still lists the Railway app origin. Its Railway host no longer exists, so a cross-origin read needs someone to claim that exact `*.up.railway.app` name. The review rated it small, and the R2 runbook §11 now says to omit the origin unless Railway is restarted | operator | 2026-10-20 |
 
 *Accepted risks do not resurface in future audit runs.*
 

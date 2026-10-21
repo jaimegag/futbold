@@ -2,8 +2,10 @@
 
 > **Paused (Phase 125, October 2026).** Railway is not a live deploy target: Cloud Run is the only
 > one (`docs/CLOUD-RUN-SETUP.md`). `docs/RAILWAY-TEARDOWN.md` takes Railway to $0 and lists what to
-> undo on a restart. The steps below are unchanged and are the restart path: follow them in order to
-> rebuild the project, its Postgres, its domains, its token and the `RAILWAY_TOKEN` secret.
+> undo on a restart. The steps below are unchanged and are the restart path. On a restart, follow
+> §2–§8 in order to rebuild the project, its Postgres, its domains, its token and the
+> `RAILWAY_TOKEN` secret. Skip §1, since the repository already exists; §9 is an optional negative
+> check. This is the same list as `docs/RAILWAY-TEARDOWN.md` step 5.
 
 This runbook documents every manual step required to make the Railway CI/CD pipeline
 (`.github/workflows/ci-railway.yml`, `name: Railway CI/CD`) deploy successfully. Follow in

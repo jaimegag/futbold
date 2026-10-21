@@ -15,6 +15,7 @@ progress:
   completed_phases: 3
   total_plans: 9
   completed_plans: 9
+  percent: 60
 ---
 
 # Project State: Futbold

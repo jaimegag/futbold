@@ -5,16 +5,16 @@ milestone_name: Roster Rework, Residuals & Railway Off
 current_phase: 126
 current_phase_name: Residuals Paydown
 status: executing
-stopped_at: Completed 126-03-PLAN.md
-last_updated: "2026-10-21T16:47:56.419Z"
+stopped_at: Completed 126-04-PLAN.md
+last_updated: "2026-10-21T16:52:15.993Z"
 last_activity: 2026-10-21
 last_activity_desc: Phase 126 execution started
-state_head: d0753fcdacc9fa229638db158f4714e8e93bace4
+state_head: acecca4419c4c35bca0dfea8c4feb69668e6f75a
 progress:
   total_phases: 5
   completed_phases: 3
   total_plans: 14
-  completed_plans: 10
+  completed_plans: 13
 ---
 
 # Project State: Futbold
@@ -31,7 +31,7 @@ See: .planning/PROJECT.md (updated 2026-10-19 after Phase 124)
 ## Current Position
 
 Phase: 126 (Residuals Paydown) — EXECUTING
-Plan: 4 of 5
+Plan: 5 of 5
 Status: Ready to execute
 Last activity: 2026-10-21 — Phase 126 execution started
 
@@ -322,8 +322,8 @@ promoted from PROJECT.md, and one Phase 80 residual. Same posture as v4.1 and v4
 
 ## Session Continuity
 
-Last session: 2026-10-21T16:47:56.156Z
-Stopped at: Completed 126-03-PLAN.md
+Last session: 2026-10-21T16:52:15.723Z
+Stopped at: Completed 126-04-PLAN.md
 Resume file: None
 
 ## Operator Next Steps
@@ -475,6 +475,7 @@ Resume file: None
 | Phase 126 P01 | 5 min | 2 tasks | 5 files |
 | Phase 126 P02 | 2 min | 2 tasks | 2 files |
 | Phase 126 P03 | 4 min | 2 tasks | 3 files |
+| Phase 126 P04 | 3 min | 3 tasks | 13 files |
 
 ## Decisions
 
@@ -646,6 +647,7 @@ Resume file: None
 - [Phase 126]: 126-01: formation-gate ITs moved onto direct repository writes standing in for hand-written SQL; MatchService read-time gate unchanged (D-126-08)
 - [Phase 126]: 126-02: attach-mode 7v7 refusal passes existing != null as a boolean into reject9v9ColumnsInA7v7Tournament; create text and predicate unchanged
 - [Phase 126]: 126-03: card tiers rank by rounded pct, then raw minutes, then pitch order (CARD-27); TEST-28 R7 is test-only, GetLinkDialog.tsx unchanged
+- [Phase 126]: 126-04: Squad Size lock is strict editingTournament?.hasMatches === true; note via FormDescription; stale-form 409 shown through the existing root error (no new error UI)
 
 ## Deferred Items — Acknowledged at Milestone Close
 

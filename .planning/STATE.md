@@ -2,20 +2,20 @@
 gsd_state_version: "1.0"
 milestone: v6.0
 milestone_name: Roster Rework, Residuals & Railway Off
-current_phase: 125
-current_phase_name: Railway Teardown & Paused Docs
-status: verifying
-stopped_at: Completed 125-02-PLAN.md
-last_updated: "2026-10-21T03:09:18.973Z"
+current_phase: 126
+current_phase_name: Residuals Paydown
+status: planning
+stopped_at: Phase 125 complete; Phase 126 not yet discussed (no 126-CONTEXT.md, no 126-UI-SPEC.md)
+last_updated: "2026-10-21T03:29:57.149Z"
 last_activity: 2026-10-20
-last_activity_desc: Phase 125 plan 02 complete (operator Railway teardown)
-state_head: 3b3025f4bd71920cba0d2820971833103256ec37
+last_activity_desc: Phase 125 complete, transitioned to Phase 126
+state_head: 1a6f7a8221b7c9bd4ea701d11db9a58cdbb8734e
 progress:
   total_phases: 5
-  completed_phases: 2
+  completed_phases: 3
   total_plans: 9
-  completed_plans: 8
-  percent: 40
+  completed_plans: 9
+  percent: 60
 ---
 
 # Project State: Futbold
@@ -25,18 +25,18 @@ progress:
 See: .planning/PROJECT.md (updated 2026-10-19 after Phase 124)
 
 **Core value:** A manager can run their entire team — roster to results — in one place, with stats flowing in automatically from SubTime CSV exports and available to players without extra work.
-**Current focus:** Phase 125 — Railway Teardown & Paused Docs
+**Current focus:** Phase 126 — Residuals Paydown (not yet discussed)
 
 ---
 
 ## Current Position
 
-Phase: 125 (Railway Teardown & Paused Docs) — EXECUTING
-Plan: 2 of 2
-Status: Phase complete — ready for verification
-Last activity: 2026-10-20 — Phase 125 plan 02 complete (operator Railway teardown)
+Phase: 126 — Residuals Paydown
+Plan: Not started
+Status: Ready to plan
+Last activity: 2026-10-20 — Phase 125 complete, transitioned to Phase 126
 
-Progress: [████░░░░░░] 40% (2/5 phases)
+Progress: [██████░░░░] 60% (2/5 phases)
 
 ## Milestone History — v5.1 (closed 2026-09-19)
 
@@ -324,7 +324,7 @@ promoted from PROJECT.md, and one Phase 80 residual. Same posture as v4.1 and v4
 ## Session Continuity
 
 Last session: 2026-10-21T03:09:18.815Z
-Stopped at: Completed 125-02-PLAN.md
+Stopped at: Phase 125 complete; Phase 126 not yet discussed (no 126-CONTEXT.md, no 126-UI-SPEC.md)
 Resume file: None
 
 ## Operator Next Steps

@@ -33,9 +33,9 @@ Requirements for milestone v6.0 Roster Rework, Residuals & Railway Off. Each map
 
 - [x] **IMPT-21**: When a 9v9 CSV is attached to a match in a 7v7 tournament, the refusal message tells the operator to use a 9v9 tournament's match (120 IN-01)
 - [x] **TEST-27**: A confirm-level test again proves a NULL squad size is treated as 7, by adding `null` to an existing parameterized case rather than a new test (120 IN-02)
-- [ ] **CARD-27**: When the trading card ranks positions for its tiers, a rounded-percentage tie is broken by raw minutes before pitch order, so a position with fewer minutes cannot take the primary tier (121 IN-02)
+- [x] **CARD-27**: When the trading card ranks positions for its tiers, a rounded-percentage tie is broken by raw minutes before pitch order, so a position with fewer minutes cannot take the primary tier (121 IN-02)
 - [ ] **MATCH-16**: A tournament's squad size can be edited only while it has no matches; once it has one, the Edit form shows squad size read-only with a note ("Squad size is fixed once matches exist — delete the matches to change it") and the backend refuses a changed size with 409 (closes the v5.9 `matches.all` cache window and leftover-formation residuals)
-- [ ] **TEST-28**: A committed test covers a Get Link Regenerate that fails within the same session (v5.9, Phase 119)
+- [x] **TEST-28**: A committed test covers a Get Link Regenerate that fails within the same session (v5.9, Phase 119)
 - [ ] **DOC-29**: The position-mapping doc's two 11v11 sentences are reworded, and IMPT-15's 1-3-2-3 LB/RB carve-out is written down
 - [ ] **DOC-30**: The four archived SUMMARY files that use the `requirements-addressed` key use `requirements` instead, so `summary-extract` reads them
 
@@ -76,9 +76,9 @@ None carried. SEED-001 (GCP identity history scrub) stays dormant until the repo
 | OPS-23 | Phase 125 | Complete |
 | IMPT-21 | Phase 126 | Complete |
 | TEST-27 | Phase 126 | Complete |
-| CARD-27 | Phase 126 | Pending |
+| CARD-27 | Phase 126 | Complete |
 | MATCH-16 | Phase 126 | Pending |
-| TEST-28 | Phase 126 | Pending |
+| TEST-28 | Phase 126 | Complete |
 | DOC-29 | Phase 126 | Pending |
 | DOC-30 | Phase 126 | Pending |
 

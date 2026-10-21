@@ -5,11 +5,11 @@ milestone_name: Roster Rework, Residuals & Railway Off
 current_phase: 126
 current_phase_name: Residuals Paydown
 status: executing
-stopped_at: Completed 126-02-PLAN.md
-last_updated: "2026-10-21T16:44:47.965Z"
+stopped_at: Completed 126-03-PLAN.md
+last_updated: "2026-10-21T16:47:56.419Z"
 last_activity: 2026-10-21
 last_activity_desc: Phase 126 execution started
-state_head: d95efa0d01dfdc8ac9478ed898faf11600e5e6ad
+state_head: d0753fcdacc9fa229638db158f4714e8e93bace4
 progress:
   total_phases: 5
   completed_phases: 3
@@ -31,7 +31,7 @@ See: .planning/PROJECT.md (updated 2026-10-19 after Phase 124)
 ## Current Position
 
 Phase: 126 (Residuals Paydown) — EXECUTING
-Plan: 3 of 5
+Plan: 4 of 5
 Status: Ready to execute
 Last activity: 2026-10-21 — Phase 126 execution started
 
@@ -322,8 +322,8 @@ promoted from PROJECT.md, and one Phase 80 residual. Same posture as v4.1 and v4
 
 ## Session Continuity
 
-Last session: 2026-10-21T16:44:47.799Z
-Stopped at: Completed 126-02-PLAN.md
+Last session: 2026-10-21T16:47:56.156Z
+Stopped at: Completed 126-03-PLAN.md
 Resume file: None
 
 ## Operator Next Steps
@@ -474,6 +474,7 @@ Resume file: None
 | Phase 125 P02 | operator-gated | 3 tasks | 0 files |
 | Phase 126 P01 | 5 min | 2 tasks | 5 files |
 | Phase 126 P02 | 2 min | 2 tasks | 2 files |
+| Phase 126 P03 | 4 min | 2 tasks | 3 files |
 
 ## Decisions
 
@@ -644,6 +645,7 @@ Resume file: None
 - [Phase 126]: 126-01: a stored NULL squad size counts as 7 in the MATCH-16 lock check (D-116-07), so NULL to 7 with matches is accepted and NULL to 9 is refused 409
 - [Phase 126]: 126-01: formation-gate ITs moved onto direct repository writes standing in for hand-written SQL; MatchService read-time gate unchanged (D-126-08)
 - [Phase 126]: 126-02: attach-mode 7v7 refusal passes existing != null as a boolean into reject9v9ColumnsInA7v7Tournament; create text and predicate unchanged
+- [Phase 126]: 126-03: card tiers rank by rounded pct, then raw minutes, then pitch order (CARD-27); TEST-28 R7 is test-only, GetLinkDialog.tsx unchanged
 
 ## Deferred Items — Acknowledged at Milestone Close
 

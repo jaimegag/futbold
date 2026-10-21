@@ -13,6 +13,7 @@ function makeTournament(overrides: Partial<Tournament> & { id: number; name: str
     gameDuration: 90,
     squadSize: null,
     isActive: false,
+    hasMatches: false,
     ...overrides,
   };
 }

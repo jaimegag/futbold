@@ -113,6 +113,7 @@ function makeTournament(format: 'LEAGUE' | 'CUP'): Tournament {
     gameDuration: null,
     squadSize: null,
     isActive: false,
+    hasMatches: false,
   };
 }
 

@@ -37,6 +37,7 @@ function tournament(id: number, name: string, squadSize: number | null): Tournam
     gameDuration: 50,
     squadSize,
     isActive: true,
+    hasMatches: false,
   };
 }
 

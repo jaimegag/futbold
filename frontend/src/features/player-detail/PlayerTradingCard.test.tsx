@@ -799,6 +799,7 @@ describe('PlayerTradingCard cached player switch (WR-02, CARD-24)', () => {
       gameDuration: 90,
       squadSize: null,
       isActive: false,
+      hasMatches: false,
       ...overrides,
     };
   }

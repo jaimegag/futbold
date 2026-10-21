@@ -72,6 +72,7 @@ function makeTournament(id: number, name: string): Tournament {
     gameDuration: null,
     squadSize: null,
     isActive: false,
+    hasMatches: false,
   };
 }
 

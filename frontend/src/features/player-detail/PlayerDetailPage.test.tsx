@@ -100,6 +100,7 @@ const OLDER_CUP: Tournament = {
   gameDuration: 90,
   squadSize: null,
   isActive: false,
+  hasMatches: false,
 };
 const SPRING_CUP: Tournament = {
   id: 5,
@@ -111,6 +112,7 @@ const SPRING_CUP: Tournament = {
   gameDuration: 90,
   squadSize: null,
   isActive: true,
+  hasMatches: false,
 };
 const CM_STATS = makeStats({
   appearances: 3,

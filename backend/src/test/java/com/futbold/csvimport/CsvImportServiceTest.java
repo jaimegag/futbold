@@ -403,12 +403,15 @@ class CsvImportServiceTest {
     }
 
     /**
-     * D-120-06's refusal reason, only the column varying. The "7v7" is literal on purpose: it pins how
+     * The 7v7 refusal reason, only the column varying; each mode has its own reason (D-126-01). Create
+     * keeps D-120-06's, attach names the match's tournament. The "7v7" is literal on purpose: it pins how
      * the production string renders the format (squadSize + "v" + squadSize).
      */
-    private static String reasonFor9v9ColumnIn7v7(String column) {
-        return "This CSV has minutes in its " + column + " column, which only a 9v9 SubTime export has, "
-                + "but the tournament is 7v7 — pick a 9v9 tournament and import again.";
+    private static String reasonFor9v9ColumnIn7v7(String column, String mode) {
+        String head = "This CSV has minutes in its " + column + " column, which only a 9v9 SubTime export has, ";
+        return "attach".equals(mode)
+                ? head + "but the match's tournament is 7v7 \u2014 import it into a 9v9 tournament's match instead."
+                : head + "but the tournament is 7v7 \u2014 pick a 9v9 tournament and import again.";
     }
 
     private void verifyNothingWritten() {
@@ -950,7 +953,7 @@ class CsvImportServiceTest {
         }
 
         assertThatThrownBy(() -> newService().confirm(req, "test.csv"))
-                .satisfies(e -> assertExactBadRequest(e, reasonFor9v9ColumnIn7v7(column)));
+                .satisfies(e -> assertExactBadRequest(e, reasonFor9v9ColumnIn7v7(column, mode)));
         verifyNothingWritten();
     }
 
@@ -975,7 +978,7 @@ class CsvImportServiceTest {
                 "test-game-9v9-1323.csv", null);
 
         assertThatThrownBy(() -> newService().confirm(req, "test-game-9v9-1323.csv"))
-                .satisfies(e -> assertExactBadRequest(e, reasonFor9v9ColumnIn7v7("RF")));
+                .satisfies(e -> assertExactBadRequest(e, reasonFor9v9ColumnIn7v7("RF", "create")));
         verifyNothingWritten();
     }
 

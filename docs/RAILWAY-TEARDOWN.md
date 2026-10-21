@@ -2,7 +2,7 @@
 
 This runbook takes the paused Railway deployment to $0 and says how to bring it back. Cloud Run is the only live deploy target. Every step is manual (Railway dashboard, DNS registrar, GitHub): no script ships and no Railway CLI is needed. Follow in order.
 
-The Railway project and its Postgres are deleted without an export, because Cloud SQL holds the real data (operator decision of 2026-10-17). Steps 1, 2 and 4 can only be undone by rebuilding Railway per step 5.
+The Railway project and its Postgres are deleted without an export, because Cloud SQL holds the real data (operator decision of 2026-10-17). Steps 1 to 4 can only be undone per step 5.
 
 Status reference:
 - `.github/workflows/ci-railway.yml` — paused and kept unchanged below its header comment, so a restart needs no change to it beyond removing that comment; the Railway project itself is rebuilt per step 5. Its deploy job is the only reader of the `RAILWAY_TOKEN` secret
@@ -55,9 +55,10 @@ At the DNS registrar, for each domain recorded in step 0 item 2:
 
 ## 5. Restart Railway
 
-Rebuild, then revert the paused wording.
+Re-subscribe, rebuild, then revert the paused wording.
 
-1. Rebuild with `docs/RAILWAY-SETUP.md`:
+1. Railway dashboard → account or workspace → Billing (or Plans): subscribe to a paid plan again, undoing step 3, before creating the project. `docs/RAILWAY-SETUP.md` has no billing step, because the original setup started on a paid account, and the free tier may not fit two services, Postgres and two custom domains.
+2. Rebuild with `docs/RAILWAY-SETUP.md`:
    - §2 the project, including reinstalling the GitHub App (§2 step 3)
    - §3 Postgres 16
    - §4 the backend service and its domain (§4 step 4)
@@ -65,9 +66,9 @@ Rebuild, then revert the paused wording.
    - §6 the token
    - §7 the `RAILWAY_TOKEN` secret
    - §8 the first deploy
-2. Photo storage: `docs/CLOUDFLARE-R2-SETUP.md` §7 for the backend's R2 variables, and §11 to add the Railway domain back to the bucket's CORS AllowedOrigins.
-3. Data: the new Railway Postgres starts empty. Copy from Cloud SQL with `docs/DB-MIGRATION.md`, section "Cloud SQL → Railway / Local" (`scripts/db-export-cloudsql.sh`, then `scripts/db-import-railway.sh`).
-4. Revert the paused wording in these files:
+3. Photo storage: `docs/CLOUDFLARE-R2-SETUP.md` §7 for the backend's R2 variables, and §11 to add the Railway domain back to the bucket's CORS AllowedOrigins.
+4. Data: the new Railway Postgres starts empty. Copy from Cloud SQL with `docs/DB-MIGRATION.md`, section "Cloud SQL → Railway / Local" (`scripts/db-export-cloudsql.sh`, then `scripts/db-import-railway.sh`).
+5. Revert the paused wording in these files:
    - `.github/workflows/ci-railway.yml`: the PAUSED header comment above the workflow's name line.
    - `docs/RAILWAY-SETUP.md`: the Paused banner under the title.
    - `README.md`: restore the Railway badge, the Railway deploy section with its `docs/images/arch-railway.png` embed, and the two-platform wording in Architecture, Testing and Deploy.

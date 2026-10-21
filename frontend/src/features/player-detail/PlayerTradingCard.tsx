@@ -228,8 +228,9 @@ export function PlayerTradingCard({
 
   // CARD-25: at most CARD_BADGE_CAP (6) badges by minutes, pitch order; the tiers below rank this capped list (D-03)
   const badges = selectCardBadges(cardStats?.positionBreakdown ?? []);
-  // Tier assignment: sort by pct to rank top 4 positions for primary/secondary/tertiary tiers
-  const byPct = [...badges].sort((a, b) => b.pct - a.pct).slice(0, 4);
+  // Tier assignment: rank by rounded pct, then raw minutes (CARD-27, D-126-03), to pick the top 4 positions
+  // for primary/secondary/tertiary tiers. A remaining tie keeps selectCardBadges' pitch order (stable sort).
+  const byPct = [...badges].sort((a, b) => b.pct - a.pct || b.minutes - a.minutes).slice(0, 4);
   const primaryPos = byPct[0]?.position ?? null;
   const secondarySet = new Set<string>();
   if (byPct[1]) secondarySet.add(byPct[1].position);

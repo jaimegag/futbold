@@ -1131,4 +1131,39 @@ describe('ROST-18: Get Link reopen mid-request', () => {
     );
     expect(screen.queryByText(/regen-failed/i)).toBeNull();
   });
+
+  it('R7: UC E4 (TEST-28) — a Regenerate that fails in the same session keeps the confirm step with "Yes, regenerate" and "Cancel" re-enabled and the error shown, never the link view', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    mockPlayerViewApi.getExistingToken.mockImplementation(() => Promise.resolve({ token: 'tok-old' }));
+    const generate = deferGenerate();
+    renderWithProps();
+
+    await screen.findByRole('button', { name: /^copy$/i });
+    fireEvent.click(screen.getByRole('button', { name: /^regenerate$/i }));
+    fireEvent.click(await screen.findByRole('button', { name: /^yes, regenerate$/i }));
+    await waitFor(() =>
+      expect(mockPlayerViewApi.generateToken).toHaveBeenCalledWith(PLAYER.id),
+    );
+    // The pending confirm step: the dialog stays open, no close or reopen (no setProps).
+    await screen.findByRole('button', { name: /^regenerating\.\.\.$/i });
+
+    await act(async () => {
+      generate.reject?.(new Error('regen-failed'));
+    });
+    await screen.findByText(/regen-failed/i);
+
+    // Still on the confirm step, with both buttons usable again.
+    await waitFor(() => {
+      const yes = screen.getByRole('button', { name: /^yes, regenerate$/i });
+      expect((yes as HTMLButtonElement).disabled).toBe(false);
+    });
+    expect(
+      (screen.getByRole('button', { name: /^cancel$/i }) as HTMLButtonElement).disabled,
+    ).toBe(false);
+    expect(screen.getByText('The old link will stop working immediately.')).toBeTruthy();
+    // The link view is not shown, and only the one POST was made.
+    expect(screen.queryByRole('button', { name: /^copy$/i })).toBeNull();
+    expect(screen.queryByRole('textbox')).toBeNull();
+    expect(mockPlayerViewApi.generateToken).toHaveBeenCalledTimes(1);
+  });
 });

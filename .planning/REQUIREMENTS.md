@@ -36,8 +36,8 @@ Requirements for milestone v6.0 Roster Rework, Residuals & Railway Off. Each map
 - [x] **CARD-27**: When the trading card ranks positions for its tiers, a rounded-percentage tie is broken by raw minutes before pitch order, so a position with fewer minutes cannot take the primary tier (121 IN-02)
 - [x] **MATCH-16**: A tournament's squad size can be edited only while it has no matches; once it has one, the Edit form shows squad size read-only with a note ("Squad size is fixed once matches exist — delete the matches to change it") and the backend refuses a changed size with 409 (closes the v5.9 `matches.all` cache window and leftover-formation residuals)
 - [x] **TEST-28**: A committed test covers a Get Link Regenerate that fails within the same session (v5.9, Phase 119)
-- [ ] **DOC-29**: The position-mapping doc's two 11v11 sentences are reworded, and IMPT-15's 1-3-2-3 LB/RB carve-out is written down
-- [ ] **DOC-30**: The four archived SUMMARY files that use the `requirements-addressed` key use `requirements-completed` instead, so `summary-extract` reads them
+- [x] **DOC-29**: The position-mapping doc's two 11v11 sentences are reworded, and IMPT-15's 1-3-2-3 LB/RB carve-out is written down
+- [x] **DOC-30**: The four archived SUMMARY files that use the `requirements-addressed` key use `requirements-completed` instead, so `summary-extract` reads them
 
 ## Future Requirements
 
@@ -79,8 +79,8 @@ None carried. SEED-001 (GCP identity history scrub) stays dormant until the repo
 | CARD-27 | Phase 126 | Complete |
 | MATCH-16 | Phase 126 | Complete |
 | TEST-28 | Phase 126 | Complete |
-| DOC-29 | Phase 126 | Pending |
-| DOC-30 | Phase 126 | Pending |
+| DOC-29 | Phase 126 | Complete |
+| DOC-30 | Phase 126 | Complete |
 
 **Coverage:**
 - v6.0 requirements: 20 total

@@ -4,12 +4,12 @@ milestone: v6.0
 milestone_name: Roster Rework, Residuals & Railway Off
 current_phase: 126
 current_phase_name: Residuals Paydown
-status: executing
-stopped_at: Completed 126-04-PLAN.md
-last_updated: "2026-10-21T16:52:15.993Z"
+status: verifying
+stopped_at: Completed 126-05-PLAN.md
+last_updated: "2026-10-21T16:55:02.535Z"
 last_activity: 2026-10-21
 last_activity_desc: Phase 126 execution started
-state_head: acecca4419c4c35bca0dfea8c4feb69668e6f75a
+state_head: 89a09a23f4f47ba28aa5bad8be914ceeb2d75808
 progress:
   total_phases: 5
   completed_phases: 3
@@ -32,7 +32,7 @@ See: .planning/PROJECT.md (updated 2026-10-19 after Phase 124)
 
 Phase: 126 (Residuals Paydown) — EXECUTING
 Plan: 5 of 5
-Status: Ready to execute
+Status: Phase complete — ready for verification
 Last activity: 2026-10-21 — Phase 126 execution started
 
 Progress: [██████░░░░] 60% (2/5 phases)
@@ -322,8 +322,8 @@ promoted from PROJECT.md, and one Phase 80 residual. Same posture as v4.1 and v4
 
 ## Session Continuity
 
-Last session: 2026-10-21T16:52:15.723Z
-Stopped at: Completed 126-04-PLAN.md
+Last session: 2026-10-21T16:55:02.264Z
+Stopped at: Completed 126-05-PLAN.md
 Resume file: None
 
 ## Operator Next Steps
@@ -476,6 +476,7 @@ Resume file: None
 | Phase 126 P02 | 2 min | 2 tasks | 2 files |
 | Phase 126 P03 | 4 min | 2 tasks | 3 files |
 | Phase 126 P04 | 3 min | 3 tasks | 13 files |
+| Phase 126 P05 | 8 min | 3 tasks | 7 files |
 
 ## Decisions
 
@@ -648,6 +649,7 @@ Resume file: None
 - [Phase 126]: 126-02: attach-mode 7v7 refusal passes existing != null as a boolean into reject9v9ColumnsInA7v7Tournament; create text and predicate unchanged
 - [Phase 126]: 126-03: card tiers rank by rounded pct, then raw minutes, then pitch order (CARD-27); TEST-28 R7 is test-only, GetLinkDialog.tsx unchanged
 - [Phase 126]: 126-04: Squad Size lock is strict editingTournament?.hasMatches === true; note via FormDescription; stale-form 409 shown through the existing root error (no new error UI)
+- [Phase 126]: 126-05: DOC-30 key is requirements-completed (operator option-a, commit a0a6cdcc), not requirements; 119-05 stays a named residual
 
 ## Deferred Items — Acknowledged at Milestone Close
 

@@ -432,7 +432,7 @@ forward, each with the smallest change that closes it and no new guard.
      is written down (DOC-29). The four archived SUMMARY files that use the `requirements-addressed`
      key use `requirements-completed` instead, so `summary-extract` reads them (DOC-30).
 
-**Plans**: 4/5 plans executed
+**Plans**: 5/5 plans executed
 
 Plans:
 **Wave 1**
@@ -444,7 +444,7 @@ Plans:
 **Wave 2** *(blocked on Wave 1 completion)*
 
 - [x] 126-04-PLAN.md — Squad size locked once matches exist, Edit form (MATCH-16). Tracer: the `Tournament` type's `hasMatches` drives a disabled Squad Size Select with the fixed-size note (D-126-04, D-126-05). Then the unlocked Edit, Add and stale-form 409 cases, the fixture field in eleven typed test fixtures, the frontend gate, and the real-browser check for a tournament with and without matches (D-126-07, end-of-phase UAT)
-- [ ] 126-05-PLAN.md — Doc fixes (DOC-29, DOC-30). Tracer: the position-mapping doc's two 11v11 sentences, the 1-3-2-3 LB/RB carve-out, both 7v7 refusal texts and the squad-size lock, green through doc-links in a clean worktree (D-126-09). Then a decision checkpoint on the SUMMARY key (`summary-extract` reads `requirements-completed`, not the `requirements` that D-126-10 names) and the four-file rename read back through `summary-extract` (D-126-10)
+- [x] 126-05-PLAN.md — Doc fixes (DOC-29, DOC-30). Tracer: the position-mapping doc's two 11v11 sentences, the 1-3-2-3 LB/RB carve-out, both 7v7 refusal texts and the squad-size lock, green through doc-links in a clean worktree (D-126-09). Then a decision checkpoint on the SUMMARY key (`summary-extract` reads `requirements-completed`, not the `requirements` that D-126-10 names) and the four-file rename read back through `summary-extract` (D-126-10)
 
 **UI hint**: yes
 
@@ -503,7 +503,7 @@ The UI hint is no because the badge markup is unchanged; only the data behind it
 | 123 — Preferred Positions Removal | 4/4 | Complete    | 2026-10-18 |
 | 124 — Roster Rework | 3/3 | Complete    | 2026-10-19 |
 | 125 — Railway Teardown & Paused Docs | 2/2 | Complete    | 2026-10-20 |
-| 126 — Residuals Paydown | 4/5 | In Progress | - |
+| 126 — Residuals Paydown | 5/5 | In Progress | - |
 | 127 — Roster Actual Positions by Last Season | 0/TBD | Not started | - |
 
 Phases 1–122 (v0.1–v5.10): all complete — see `.planning/milestones/` for per-milestone detail.

@@ -26,6 +26,9 @@ public class TournamentService {
     private final ExternalMatchRepository externalMatchRepository;
     private final MatchRepository matchRepository;
 
+    private static final String SQUAD_SIZE_FIXED_MESSAGE =
+        "Squad size is fixed once matches exist — delete the matches to change it.";
+
     public List<TournamentDto.TournamentResponse> findAll() {
         return tournamentRepository.findAllByOrderByCreatedAtDesc()
             .stream()
@@ -65,17 +68,30 @@ public class TournamentService {
     public TournamentDto.TournamentResponse update(Long id, TournamentDto.UpdateTournamentRequest req) {
         Tournament tournament = findOrThrow(id);
         TournamentFormat format = parseFormat(req.format());
+        Integer squadSize = validateSquadSize(req.squadSize());
+        // D-126-06: checked before any setter, so a refused PUT writes nothing.
+        rejectSquadSizeChangeOnceMatchesExist(tournament, squadSize);
         tournament.setName(req.name());
         tournament.setFormat(format);
         tournament.setSeason(req.season());
         tournament.setStartDate(req.startDate());
         tournament.setEndDate(req.endDate());
         tournament.setGameDuration(req.gameDuration());
-        tournament.setSquadSize(validateSquadSize(req.squadSize()));
+        tournament.setSquadSize(squadSize);
         Tournament saved = tournamentRepository.save(tournament);
-        // Review IN-01 (re-review): stored formations are left alone on a squad-size edit, so a
-        // mistaken 9 -> 7 -> 9 round trip restores them. MatchService hides them while not 9v9.
+        // Stored formations are never touched here. A squad-size change is refused once matches
+        // exist (D-126-06), so a change can only happen while there are no formations to keep.
+        // MatchService still hides a formation while the tournament is not 9v9, which covers a
+        // hand-written SQL change (D-126-08).
         return toResponse(saved);
+    }
+
+    private void rejectSquadSizeChangeOnceMatchesExist(Tournament tournament, Integer squadSize) {
+        // A stored NULL counts as 7 (D-116-07 NULL-as-7); the Edit form can only show a NULL as 7.
+        int stored = tournament.getSquadSize() == null ? 7 : tournament.getSquadSize();
+        if (stored != squadSize && matchRepository.existsByTournamentId(tournament.getId())) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, SQUAD_SIZE_FIXED_MESSAGE);
+        }
     }
 
     @Transactional

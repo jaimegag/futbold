@@ -150,11 +150,77 @@ class TournamentControllerIT {
             .containsEntry("hasMatches", false);
     }
 
-    // Review IN-01 (re-review): a squad-size edit never touches the stored formation; the match API
-    // reports it only while the tournament is 9v9 (D-117-02), so a corrected edit restores it.
+    private static final String SQUAD_SIZE_FIXED_MESSAGE =
+        "Squad size is fixed once matches exist — delete the matches to change it.";
+
+    // MATCH-16 / D-126-06: once a tournament has a match, a changed squad size is refused with 409
+    // before anything is written. A stored NULL counts as 7 (D-116-07), so NULL -> 9 is a change.
+    @ParameterizedTest(name = "{0} -> {1}")
+    @CsvSource(value = {"9, 7", "9, 11", "7, 9", "NULL, 9"}, nullValues = "NULL")
+    @SuppressWarnings("unchecked")
+    void updateTournament_withMatches_refusesAChangedSquadSize(Integer from, int to) {
+        var a = createTournament("Torneo A", from == null ? 7 : from);
+        if (from == null) {
+            writeSquadSizeDirectly(a.id(), null);
+        }
+        String storedFormation = Integer.valueOf(9).equals(from) ? "1-3-2-3" : null;
+        Match match = saveMatch(a.id(), "Rival A", storedFormation);
+
+        var response = putTournament(a.id(), "Torneo A2", to, Map.class);
+
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.CONFLICT);
+        assertThat(response.getBody()).containsEntry("error", SQUAD_SIZE_FIXED_MESSAGE);
+        // Idempotency: the refused PUT wrote nothing, and repeating it is refused again.
+        var after = restTemplate.getForEntity(baseUrl() + "/" + a.id(), Map.class);
+        assertThat(after.getBody()).containsEntry("name", "Torneo A");
+        assertThat(after.getBody()).containsEntry("squadSize", from);
+        assertThat(matchRepository.findById(match.getId()).orElseThrow().getFormation())
+            .isEqualTo(storedFormation);
+        assertThat(putTournament(a.id(), "Torneo A2", to, Map.class).getStatusCode())
+            .isEqualTo(HttpStatus.CONFLICT);
+    }
+
+    // D-126-06 adjacency edge: the same squad size is accepted, so the Edit form still saves the other
+    // fields. A stored NULL counts as 7, which is all the form can show.
+    @ParameterizedTest(name = "{0} -> {1}")
+    @CsvSource(value = {"9, 9", "NULL, 7"}, nullValues = "NULL")
+    void updateTournament_withMatches_acceptsTheSameSquadSize(Integer from, int to) {
+        var a = createTournament("Torneo A", from == null ? 7 : from);
+        if (from == null) {
+            writeSquadSizeDirectly(a.id(), null);
+        }
+        Match match = saveMatch(a.id(), "Rival A", Integer.valueOf(9).equals(from) ? "1-3-2-3" : null);
+
+        var response = putTournament(a.id(), "Torneo A2", to, TournamentDto.TournamentResponse.class);
+
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(response.getBody().name()).isEqualTo("Torneo A2");
+        assertThat(response.getBody().squadSize()).isEqualTo(to);
+        assertThat(response.getBody().hasMatches()).isTrue();
+        if (from != null) {
+            assertThat(apiFormation(match.getId())).isEqualTo("1-3-2-3");
+        }
+    }
+
+    // Empty edge: a PUT with no squad size is the 400 whether or not the tournament has matches.
+    @Test
+    void updateTournament_withMatches_missingSquadSize_stillReturns400() {
+        var a = createTournament("Torneo A", 9);
+        saveMatch(a.id(), "Rival A", "1-3-2-3");
+
+        var updateReq = new TournamentDto.UpdateTournamentRequest("Torneo A2", "LEAGUE", "2025", null, null, 90, null);
+        var response = restTemplate.exchange(baseUrl() + "/" + a.id(),
+            HttpMethod.PUT, new HttpEntity<>(updateReq), Map.class);
+
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
+    }
+
+    // Since MATCH-16 the API refuses a squad-size change once a match exists (D-126-06), so these direct
+    // repository writes stand in for the hand-written SQL that MatchService's read-time gate still
+    // covers (D-126-08). A formation means something only while the tournament is 9v9 (D-117-02).
     @ParameterizedTest(name = "{0} -> {1}")
     @CsvSource(value = {"9, 7, NULL", "9, 11, NULL", "9, 9, 1-3-2-3", "7, 9, NULL"}, nullValues = "NULL")
-    void updateTournament_squadSizeEdit_hidesFormationOnlyWhileNotNine(
+    void matchFormation_isReportedOnlyWhileTheTournamentIsNine(
             int from, int to, String expectedFormationOfA) {
         var a = createTournament("Torneo A", from);
         var b = createTournament("Torneo B", 9);
@@ -162,10 +228,8 @@ class TournamentControllerIT {
         Match matchOfA = saveMatch(a.id(), "Rival A", storedOfA);
         Match matchOfB = saveMatch(b.id(), "Rival B", "1-3-2-3");
 
-        var response = updateSquadSize(a.id(), "Torneo A", to);
+        writeSquadSizeDirectly(a.id(), to);
 
-        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
-        assertThat(response.getBody().squadSize()).isEqualTo(to);
         assertThat(apiFormation(matchOfA.getId())).isEqualTo(expectedFormationOfA);
         assertThat(apiFormation(matchOfB.getId())).isEqualTo("1-3-2-3");
         assertThat(matchRepository.findById(matchOfA.getId()).orElseThrow().getFormation())
@@ -173,13 +237,13 @@ class TournamentControllerIT {
     }
 
     @Test
-    void updateTournament_squadSizeRoundTrip_nineSevenNine_restoresFormation() {
+    void matchFormation_survivesADirectNineSevenNineRoundTrip() {
         var a = createTournament("Torneo A", 9);
         Match match = saveMatch(a.id(), "Rival A", "1-3-2-3");
 
-        updateSquadSize(a.id(), "Torneo A", 7);
+        writeSquadSizeDirectly(a.id(), 7);
         assertThat(apiFormation(match.getId())).isNull();
-        updateSquadSize(a.id(), "Torneo A", 9);
+        writeSquadSizeDirectly(a.id(), 9);
 
         assertThat(apiFormation(match.getId())).isEqualTo("1-3-2-3");
     }
@@ -197,10 +261,16 @@ class TournamentControllerIT {
             .formation(formation).build());
     }
 
-    private ResponseEntity<TournamentDto.TournamentResponse> updateSquadSize(Long id, String name, int squadSize) {
+    private <T> ResponseEntity<T> putTournament(Long id, String name, int squadSize, Class<T> responseType) {
         var updateReq = new TournamentDto.UpdateTournamentRequest(name, "LEAGUE", "2025", null, null, 90, squadSize);
         return restTemplate.exchange(baseUrl() + "/" + id,
-            HttpMethod.PUT, new HttpEntity<>(updateReq), TournamentDto.TournamentResponse.class);
+            HttpMethod.PUT, new HttpEntity<>(updateReq), responseType);
+    }
+
+    private void writeSquadSizeDirectly(Long id, Integer squadSize) {
+        Tournament tournament = tournamentRepository.findById(id).orElseThrow();
+        tournament.setSquadSize(squadSize);
+        tournamentRepository.save(tournament);
     }
 
     private String apiFormation(Long matchId) {

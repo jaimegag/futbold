@@ -5,7 +5,7 @@ This runbook takes the paused Railway deployment to $0 and says how to bring it 
 The Railway project and its Postgres are deleted without an export, because Cloud SQL holds the real data (operator decision of 2026-10-17). Steps 1, 2 and 4 can only be undone by rebuilding Railway per step 5.
 
 Status reference:
-- `.github/workflows/ci-railway.yml` — paused and kept unchanged below its header comment, so Railway can be restarted without a rebuild. Its deploy job is the only reader of the `RAILWAY_TOKEN` secret
+- `.github/workflows/ci-railway.yml` — paused and kept unchanged below its header comment, so a restart needs no change to it beyond removing that comment; the Railway project itself is rebuilt per step 5. Its deploy job is the only reader of the `RAILWAY_TOKEN` secret
 - `docs/RAILWAY-SETUP.md` — the restart path
 
 **Identifiers** used throughout (**substitute your own**; keep the real values out of the repo):

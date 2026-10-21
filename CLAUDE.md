@@ -5,7 +5,7 @@
 - **Backend:** Spring Boot 3, Spring Data JPA, Flyway, Postgres 16
 - **Frontend:** React 19, Vite, TanStack Query v5, TanStack Table v8, React Hook Form v5, Zod v4, shadcn/ui (new-york style, slate base), Tailwind v4
 - **Dev DB:** Homebrew postgresql@16 — Docker Desktop IS installed; `docker-compose.yml` usable locally and in CI/prod
-- **Deploy:** Google Cloud Run is the only live deploy target (`.github/workflows/ci-cloudrun.yml`). Railway is paused since Phase 125: its workflow, runbooks and scripts stay in the repo so a restart needs no rebuild. Teardown and restart steps: `docs/RAILWAY-TEARDOWN.md`.
+- **Deploy:** Google Cloud Run is the only live deploy target (`.github/workflows/ci-cloudrun.yml`). Railway is paused since Phase 125: its workflow, runbooks and scripts stay in the repo, so a restart needs no repo change beyond reverting the paused wording; the Railway project itself is rebuilt per `docs/RAILWAY-TEARDOWN.md`, step 5. Teardown and restart steps: `docs/RAILWAY-TEARDOWN.md`.
 
 ## Package Structure
 

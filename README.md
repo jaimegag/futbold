@@ -178,7 +178,7 @@ See **[docs/CLOUD-RUN-SETUP.md](docs/CLOUD-RUN-SETUP.md)** for the full runbook,
 
 ## Railway (paused)
 
-Railway was the secondary deployment until Phase 125 (October 2026). It is paused: Cloud Run is the only live deploy target, and [docs/RAILWAY-TEARDOWN.md](docs/RAILWAY-TEARDOWN.md) takes Railway to $0 by deleting its project, services and Postgres and removing the `RAILWAY_TOKEN` secret. Everything a restart needs stays in the repo: the `Railway CI/CD` workflow (`.github/workflows/ci-railway.yml`), the `scripts/db-export-railway.sh` and `scripts/db-import-railway.sh` data scripts, and the Railway architecture diagram (`docs/diagrams/arch-railway.excalidraw`, rendered as `docs/images/arch-railway.png`).
+Railway was the secondary deployment until Phase 125 (October 2026). It is paused: Cloud Run is the only live deploy target, and [docs/RAILWAY-TEARDOWN.md](docs/RAILWAY-TEARDOWN.md) takes Railway to $0 by deleting its project, services and Postgres and removing the `RAILWAY_TOKEN` secret. Everything in the repo that a restart needs stays in place: the `Railway CI/CD` workflow (`.github/workflows/ci-railway.yml`), the `scripts/db-export-railway.sh` and `scripts/db-import-railway.sh` data scripts, and the Railway architecture diagram (`docs/diagrams/arch-railway.excalidraw`, rendered as `docs/images/arch-railway.png`).
 
 - **[docs/RAILWAY-TEARDOWN.md](docs/RAILWAY-TEARDOWN.md)** — the teardown steps, and how to restart Railway
 - **[docs/RAILWAY-SETUP.md](docs/RAILWAY-SETUP.md)** — the full setup runbook a restart follows

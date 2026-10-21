@@ -5,17 +5,16 @@ milestone_name: Roster Rework, Residuals & Railway Off
 current_phase: 126
 current_phase_name: Residuals Paydown
 status: planning
-stopped_at: Phase 125 complete; Phase 126 not yet discussed (no 126-CONTEXT.md, no 126-UI-SPEC.md)
-last_updated: "2026-10-21T03:29:57.149Z"
+stopped_at: Phase 126 context gathered; UI hint yes — 126-UI-SPEC.md not yet written
+last_updated: "2026-10-21T12:55:39.193Z"
 last_activity: 2026-10-20
 last_activity_desc: Phase 125 complete, transitioned to Phase 126
-state_head: 1a6f7a8221b7c9bd4ea701d11db9a58cdbb8734e
+state_head: 97f58708856b2a71c8c9f278a34b3e05eb83fbf0
 progress:
   total_phases: 5
   completed_phases: 3
   total_plans: 9
   completed_plans: 9
-  percent: 60
 ---
 
 # Project State: Futbold
@@ -323,9 +322,9 @@ promoted from PROJECT.md, and one Phase 80 residual. Same posture as v4.1 and v4
 
 ## Session Continuity
 
-Last session: 2026-10-21T03:09:18.815Z
-Stopped at: Phase 125 complete; Phase 126 not yet discussed (no 126-CONTEXT.md, no 126-UI-SPEC.md)
-Resume file: None
+Last session: 2026-10-21T12:55:39.029Z
+Stopped at: Phase 126 context gathered; UI hint yes — 126-UI-SPEC.md not yet written
+Resume file: .planning/phases/126-residuals-paydown/126-CONTEXT.md
 
 ## Operator Next Steps
 

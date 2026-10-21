@@ -75,7 +75,7 @@ Re-subscribe, rebuild, then revert the paused wording.
    - `CLAUDE.md`: the `**Deploy:**` Stack bullet, the `test-frontend` gating sentence and the Railway line under "Deployment — Frontend Port".
    - `docs/DB-MIGRATION.md`, `docs/CLOUDFLARE-R2-SETUP.md`, `frontend/README.md` and `backend/README.md`: the Paused notes and the reworded intro lines.
 
-   To find them: `git log --oneline --grep='125-01'` lists the commits that made these edits, and `git show <sha>` shows each change to undo. Do not revert this runbook.
+   To find them: `git log --oneline --grep='125-01'` lists the commits that made these edits, and `git show <sha>` shows each change to undo. One of them also edits `PROJECT.md` in the planning directory: that edit records the milestone's no-script decision, not paused wording, so leave it. Do not revert this runbook.
 
 ## Troubleshooting
 

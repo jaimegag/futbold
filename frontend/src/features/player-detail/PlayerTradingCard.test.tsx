@@ -1005,4 +1005,44 @@ describe('PlayerTradingCard position badge cap (CARD-25, CARD-26)', () => {
     ]);
     expect(tiers(labels)).toEqual(['tertiary', 'secondary', 'secondary', 'tertiary', 'primary', 'secondary']);
   });
+
+  // CARD-27 (D-126-03, 121-REVIEW IN-02): the tiers rank by rounded pct, then raw minutes, then pitch
+  // order. Both rows round to CB 33% / ST 33% of 1000 minutes; the API order is deliberately not pitch order.
+  it.each([
+    {
+      name: 'equal rounded pct, more raw minutes wins the primary tier (CB 331 vs ST 334: ST primary)',
+      breakdown: [
+        { position: 'CB', minutes: 331 },
+        { position: 'ST', minutes: 334 },
+        { position: 'GK', minutes: 202 },
+        { position: 'LB', minutes: 133 },
+      ],
+      expected: ['secondary', 'tertiary', 'secondary', 'primary'],
+    },
+    {
+      name: 'equal pct and equal minutes fall to pitch order (CB 333 vs ST 333: CB primary)',
+      breakdown: [
+        { position: 'ST', minutes: 333 },
+        { position: 'CB', minutes: 333 },
+        { position: 'GK', minutes: 202 },
+        { position: 'LB', minutes: 132 },
+      ],
+      expected: ['secondary', 'tertiary', 'primary', 'secondary'],
+    },
+  ] as { name: string; breakdown: PositionMinute[]; expected: string[] }[])(
+    'breaks a rounded-pct tie on raw minutes before pitch order: $name (CARD-27)',
+    async ({ breakdown, expected }) => {
+      renderCardWithBreakdown(breakdown);
+      const badges = await screen.findAllByLabelText(/% of minutes$/);
+      const labels = badges.map(b => b.getAttribute('aria-label') as string);
+      // DOM order is pitch order: GK, LB, CB, ST.
+      expect(labels).toEqual([
+        'GK 20% of minutes',
+        'LB 13% of minutes',
+        'CB 33% of minutes',
+        'ST 33% of minutes',
+      ]);
+      expect(tiers(labels)).toEqual(expected);
+    },
+  );
 });

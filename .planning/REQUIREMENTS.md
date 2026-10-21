@@ -37,7 +37,7 @@ Requirements for milestone v6.0 Roster Rework, Residuals & Railway Off. Each map
 - [x] **MATCH-16**: A tournament's squad size can be edited only while it has no matches; once it has one, the Edit form shows squad size read-only with a note ("Squad size is fixed once matches exist — delete the matches to change it") and the backend refuses a changed size with 409 (closes the v5.9 `matches.all` cache window and leftover-formation residuals)
 - [x] **TEST-28**: A committed test covers a Get Link Regenerate that fails within the same session (v5.9, Phase 119)
 - [ ] **DOC-29**: The position-mapping doc's two 11v11 sentences are reworded, and IMPT-15's 1-3-2-3 LB/RB carve-out is written down
-- [ ] **DOC-30**: The four archived SUMMARY files that use the `requirements-addressed` key use `requirements` instead, so `summary-extract` reads them
+- [ ] **DOC-30**: The four archived SUMMARY files that use the `requirements-addressed` key use `requirements-completed` instead, so `summary-extract` reads them
 
 ## Future Requirements
 

@@ -430,7 +430,7 @@ forward, each with the smallest change that closes it and no new guard.
   4. A committed test covers a Get Link Regenerate that fails within the same session (TEST-28).
   5. The position-mapping doc's two 11v11 sentences are reworded and IMPT-15's 1-3-2-3 LB/RB carve-out
      is written down (DOC-29). The four archived SUMMARY files that use the `requirements-addressed`
-     key use `requirements` instead, so `summary-extract` reads them (DOC-30).
+     key use `requirements-completed` instead, so `summary-extract` reads them (DOC-30).
 
 **Plans**: 4/5 plans executed
 

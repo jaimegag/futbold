@@ -19,7 +19,7 @@ key-files:
 key-decisions:
   - "Defect 2 not fixed on 1.16.0 (null vs Backups & Test Types): monitor todo stays pending, restamped to the eighth version"
   - "1.16.0 installer printed no local-patches notice: prediction replaced with the observed outcome"
-requirements-addressed: [TOOL-03, TOOL-04]  # left unchecked in REQUIREMENTS.md until phase close (D-01)
+requirements-completed: [TOOL-03, TOOL-04]  # left unchecked in REQUIREMENTS.md until phase close (D-01)
 duration: continuation segment ~20min (Tasks 2-3; Task 1 was the operator checkpoint)
 completed: 2026-10-07
 status: complete

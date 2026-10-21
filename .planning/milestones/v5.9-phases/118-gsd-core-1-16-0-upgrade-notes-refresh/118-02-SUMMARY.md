@@ -16,7 +16,7 @@ key-decisions:
   - "Adopt gates.confirm_transition: false (config.json) and shrink the CLAUDE.md phase-completion section; keep the checkbox grep because verify-work's 'marked complete' message is still unconditional"
   - "close_phase_todos unchanged on 1.16.0: UAT-todos paragraph restamped on its own evidence"
   - "The 'stale routes to gsd-verifier' sentence was disproved: stale has one route, execute-phase, whose step re-runs the verifier"
-requirements-addressed: [DOC-25]  # left unchecked in REQUIREMENTS.md until phase close (D-01); Plan 03 finishes the memory half
+requirements-completed: [DOC-25]  # left unchecked in REQUIREMENTS.md until phase close (D-01); Plan 03 finishes the memory half
 duration: single session
 completed: 2026-10-07
 status: complete

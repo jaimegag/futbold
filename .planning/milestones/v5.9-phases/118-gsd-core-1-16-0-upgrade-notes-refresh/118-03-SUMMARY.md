@@ -15,7 +15,7 @@ key-files:
 key-decisions:
   - "No memory note retired: every D-18 duplicate still carries a memory-only fact or is the target of live [[wikilinks]] from out-of-scope notes, so each was shrunk to a hook plus a CLAUDE.md pointer"
   - "CLAUDE.md untouched in this plan: the only note that could have left a dangling pointer (commit-files) was shrunk, not retired"
-requirements-addressed: [DOC-25]  # left unchecked in REQUIREMENTS.md until phase close (D-01)
+requirements-completed: [DOC-25]  # left unchecked in REQUIREMENTS.md until phase close (D-01)
 duration: single session
 completed: 2026-10-07
 status: complete

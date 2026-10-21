@@ -16,7 +16,7 @@ key-decisions:
   - "Signature is exactly non-zero LF or RF minutes (D-120-01/02); 7v7 only, 11v11 deliberately unguarded (D-120-03)"
   - "Format read through confirm's existing effectiveSquadSize, so NULL counts as 7 with no new code (D-120-04)"
   - "New private method called directly after rejectColumnsOfTheOtherFormation, before the first matchRepository.save (D-120-05)"
-requirements-addressed: [IMPT-19, IMPT-20]
+requirements-completed: [IMPT-19, IMPT-20]
 duration: single session
 completed: 2026-10-15
 status: complete

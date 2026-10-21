@@ -49,7 +49,7 @@ Run these checks before anything is deleted.
 
 At the DNS registrar, for each domain recorded in step 0 item 2:
 
-1. Check where it points: `dig +short CNAME <railway-frontend-domain>`, and the same for `<railway-backend-domain>`. A target matching what Railway showed in step 0 (typically ending `.up.railway.app`) is Railway's. A target ending `.googlehosted.com` is Cloud Run's: keep it, because that hostname is live.
+1. Check where it points: `dig +short CNAME <railway-frontend-domain>`, and the same for `<railway-backend-domain>`. A target matching what Railway showed in step 0 (typically ending `.up.railway.app`) is Railway's. A target ending `.googlehosted.com` is Cloud Run's: keep it, because that hostname is live. So is an A or AAAA record on the apex domain mapped in `docs/CLOUD-RUN-SETUP.md` A-6, which `dig +short CNAME` does not show: keep those too.
 2. Delete the Railway CNAME and the TXT record Railway had you add for that domain. Why: a CNAME left pointing at a deleted Railway host can be claimed by someone else, which is subdomain takeover.
 3. Check: `dig +short CNAME <domain>` prints nothing once the TTL passes, and the step 0 Cloud Run checks still return `401` and load the frontend.
 
@@ -84,7 +84,7 @@ Re-subscribe, rebuild, then revert the paused wording.
 | `gh secret delete` says not found | Already deleted, or it is an environment secret | `gh secret list`, then `gh secret list --env production`; if it is there, run `gh secret delete RAILWAY_TOKEN --env production` |
 | `gh` returns HTTP 403 or 404 on secrets | Not authenticated, or the account has no admin rights on the repository | `gh auth status`, `gh auth login`, or the browser path in step 2 |
 | Billing still shows a paid plan after step 3 | Expected while it reads cancelled: a cancelled plan stays active until the end of the paid period. If it shows a renewal date instead, the subscription was not cancelled | Wait for the period-end date and recheck. If a renewal is scheduled, or a plan still shows after that date, redo step 3. A final invoice for past usage is expected |
-| The Cloud Run site or its `api.` host stops resolving after step 4 | A Cloud Run record (target ending `.googlehosted.com`) was deleted | Re-add it per `docs/CLOUD-RUN-SETUP.md` A-6 |
+| The Cloud Run site or its `api.` host stops resolving after step 4 | A Cloud Run record was deleted: a CNAME ending `.googlehosted.com`, or an A/AAAA record on the apex domain mapped in A-6 | Re-add it per `docs/CLOUD-RUN-SETUP.md` A-6 |
 | A `Railway CI/CD` run fails at its deploy step | Expected: the token and the project are gone | Use `Cloud Run CI/CD`; to bring Railway back, follow step 5 |
 | `dig` still shows the old CNAME | DNS caching | Wait for the TTL, or query the registrar's nameserver with `dig @<nameserver> +short CNAME <domain>` |
 | A `GCP_*` secret is missing after step 2 | The wrong secret was deleted | Recreate it per `docs/CLOUD-RUN-SETUP.md` A-8 before the next Cloud Run deploy |

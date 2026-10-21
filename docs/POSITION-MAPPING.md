@@ -74,6 +74,9 @@ Formation picker, where it is listed as "1-3-2-3".
 
 LW and RW are the left and right wingers.
 
+Under 1-3-2-3, LB and RB are stored as LB and RB. This is the one exception to IMPT-15's rule that a
+7v7 or 9v9 import stores LB as LCB and RB as RCB, which still holds in 7v7 and under 1-2-1-2-2-1.
+
 ## 11v11
 
 11v11 is not documented yet. Its table will be added once a real 11v11 SubTime export exists to check
@@ -91,8 +94,8 @@ position for one player stop the import, and the message names both columns. See
 ### Columns not in a table are stored as written (7v7 and 9v9)
 
 In the three scenarios above, a column missing from the table is stored exactly as SubTime wrote it.
-For example, CB in a 7v7 match is stored as CB. This page says nothing yet about 11v11 (see
-[11v11](#11v11)).
+For example, CB in a 7v7 match is stored as CB.
+This page lists no 11v11 mappings yet (see [11v11](#11v11)).
 
 One exception: CF is always stored as ST, so a CF column in a 7v7 match is stored as ST. Under
 1-2-1-2-2-1 a CF column is refused instead (see its table).
@@ -127,14 +130,21 @@ The message names the column and both formations. For example:
 
 ### 9v9 columns in a 7v7 tournament (7v7 only)
 
+When the import creates a new match:
+
 `This CSV has minutes in its LF column, which only a 9v9 SubTime export has, but the tournament is 7v7 — pick a 9v9 tournament and import again.`
+
+When the import goes into an existing match:
+
+`This CSV has minutes in its LF column, which only a 9v9 SubTime export has, but the match's tournament is 7v7 — import it into a 9v9 tournament's match instead.`
 
 - **Column named:** LF or RF.
 - **Meaning:** a 9v9 game was picked into a 7v7 tournament.
 - **Why it exists:** so a 9v9 game is never stored under 7v7 roles.
 - **Fix:** pick the 9v9 tournament the game belongs to. When importing into an existing match, pick a
-  match in a 9v9 tournament. If the tournament really is 9v9 but its Squad Size shows 7, edit the
-  tournament's Squad Size to 9 first.
+  match in a 9v9 tournament. If the tournament really is 9v9 but its Squad Size shows 7, edit its
+  Squad Size to 9 first. That works only while the tournament has no matches: once it has one,
+  its Squad Size is fixed, and its matches must be deleted to change it.
 
 ### Two columns, one position
 
@@ -151,8 +161,8 @@ Here `<format>` names the match's format, for example `7v7 match` or
 
 ### 11v11
 
-An 11v11 import has no format check: neither the wrong-formation refusal nor the 7v7 refusal applies.
-The two-columns-one-position refusal still does.
+Only one refusal on this page applies to an 11v11 import: the two-columns-one-position refusal.
+The wrong-formation refusal and the 7v7 refusal do not.
 
 ## Source of truth
 

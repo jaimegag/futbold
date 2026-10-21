@@ -80,6 +80,11 @@ and 5 apply: one gap-closure round, then named residuals.
   `118-02-SUMMARY.md`, `118-03-SUMMARY.md`, and
   `.planning/milestones/v5.10-phases/120-import-guard-for-non-9v9-tournaments/120-01-SUMMARY.md`.
   Check that `summary-extract` reads the requirements from each afterwards.
+  **Amended 2026-10-21 at planning (operator decision, 126-05 Task 2 = option-a):** the target key
+  is `requirements-completed`, not `requirements`. `summary-extract` reads only
+  `requirements-completed`/`requirements_completed` (gsd-core `bin/lib/commands.cjs:2914`), so the
+  literal rename would still read empty. Same four files only; 119-05 is not included. Change the one
+  word in DOC-30's wording in `.planning/REQUIREMENTS.md` and `.planning/ROADMAP.md` to match.
 
 ### Get Link Regenerate failure (TEST-28)
 - **D-126-11:** Add one case to the existing `GetLinkDialog.test.tsx`: a Regenerate whose POST

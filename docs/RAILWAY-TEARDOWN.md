@@ -18,7 +18,7 @@ Status reference:
 Run these checks before anything is deleted.
 
 1. Confirm Cloud Run is live, because after step 1 it is the only deployment.
-   - Backend: `curl -s -o /dev/null -w '%{http_code}\n' "$(gh variable get VITE_API_URL)/api/auth/me"` prints `401`.
+   - Backend: `u="$(gh variable get VITE_API_URL)"; curl -s -o /dev/null -w '%{http_code}\n' "${u%/}/api/auth/me"` prints `401`. The `${u%/}` drops a trailing slash, which would otherwise build a `//` path that the backend rejects with `400`.
    - Frontend: open the Cloud Run frontend and see the app load.
    - If either fails, stop and fix Cloud Run first (`docs/CLOUD-RUN-SETUP.md`).
 2. Record the Railway domains. Railway dashboard → project → `backend` → Settings → Networking, then the same for `frontend`. Write down each custom domain, its CNAME target and its TXT record, in notes kept outside the repo. Step 4 needs them, and the dashboard stops showing them once the project is deleted.

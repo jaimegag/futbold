@@ -432,12 +432,12 @@ forward, each with the smallest change that closes it and no new guard.
      is written down (DOC-29). The four archived SUMMARY files that use the `requirements-addressed`
      key use `requirements` instead, so `summary-extract` reads them (DOC-30).
 
-**Plans**: 5 plans
+**Plans**: 1/5 plans executed
 
 Plans:
 **Wave 1**
 
-- [ ] 126-01-PLAN.md — Squad size locked once matches exist, backend (MATCH-16). Tracer: `hasMatches` on every tournament response from a derived `existsByTournamentId`, pinned on raw JSON (D-126-04). Then the 409 on a changed size once matches exist, same size accepted and a stored NULL read as 7 (D-126-06), the two formation-gate ITs moved onto direct repository writes, the two round-trip comments reworded (D-126-08), and `mvn -B verify`. No migration
+- [x] 126-01-PLAN.md — Squad size locked once matches exist, backend (MATCH-16). Tracer: `hasMatches` on every tournament response from a derived `existsByTournamentId`, pinned on raw JSON (D-126-04). Then the 409 on a changed size once matches exist, same size accepted and a stored NULL read as 7 (D-126-06), the two formation-gate ITs moved onto direct repository writes, the two round-trip comments reworded (D-126-08), and `mvn -B verify`. No migration
 - [ ] 126-02-PLAN.md — Import residuals (IMPT-21, TEST-27). Tracer: the attach-mode 7v7 refusal wording with each mode's exact string asserted (D-126-01). Then `null` on the existing attach-mode parameterized test, red-checked, no new test method (D-126-02), and `mvn -B verify`
 - [ ] 126-03-PLAN.md — Card tie-break and Get Link test (CARD-27, TEST-28). Tracer: the tier ranking breaks a rounded-pct tie on raw minutes before pitch order, CB 331 vs ST 334 making ST primary (D-126-03). Then R7, a same-session failed Regenerate keeping the confirm step re-enabled, red-checked against two broken gates (D-126-11), and the frontend gate
 
@@ -503,7 +503,7 @@ The UI hint is no because the badge markup is unchanged; only the data behind it
 | 123 — Preferred Positions Removal | 4/4 | Complete    | 2026-10-18 |
 | 124 — Roster Rework | 3/3 | Complete    | 2026-10-19 |
 | 125 — Railway Teardown & Paused Docs | 2/2 | Complete    | 2026-10-20 |
-| 126 — Residuals Paydown | 0/TBD | Not started | - |
+| 126 — Residuals Paydown | 1/5 | In Progress | - |
 | 127 — Roster Actual Positions by Last Season | 0/TBD | Not started | - |
 
 Phases 1–122 (v0.1–v5.10): all complete — see `.planning/milestones/` for per-milestone detail.

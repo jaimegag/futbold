@@ -5,16 +5,16 @@ milestone_name: Roster Rework, Residuals & Railway Off
 current_phase: 126
 current_phase_name: Residuals Paydown
 status: executing
-stopped_at: Phase 126 planned (5 plans, 2 waves, UI-SPEC waived via --skip-ui); not yet executed
-last_updated: "2026-10-21T14:06:39.005Z"
-last_activity: 2026-10-20
-last_activity_desc: Phase 125 complete, transitioned to Phase 126
-state_head: 5d502f773df9a739989458d621537f59865f07f1
+stopped_at: Completed 126-01-PLAN.md
+last_updated: "2026-10-21T16:41:37.265Z"
+last_activity: 2026-10-21
+last_activity_desc: Phase 126 execution started
+state_head: ed787a38a4161f632164036644a332855c55ff26
 progress:
   total_phases: 5
   completed_phases: 3
   total_plans: 14
-  completed_plans: 9
+  completed_plans: 10
   percent: 60
 ---
 
@@ -25,16 +25,16 @@ progress:
 See: .planning/PROJECT.md (updated 2026-10-19 after Phase 124)
 
 **Core value:** A manager can run their entire team — roster to results — in one place, with stats flowing in automatically from SubTime CSV exports and available to players without extra work.
-**Current focus:** Phase 126 — Residuals Paydown (not yet discussed)
+**Current focus:** Phase 126 — Residuals Paydown
 
 ---
 
 ## Current Position
 
-Phase: 126 (Residuals Paydown) — READY TO EXECUTE
-Plan: Not started
+Phase: 126 (Residuals Paydown) — EXECUTING
+Plan: 2 of 5
 Status: Ready to execute
-Last activity: 2026-10-20 — Phase 125 complete, transitioned to Phase 126
+Last activity: 2026-10-21 — Phase 126 execution started
 
 Progress: [██████░░░░] 60% (2/5 phases)
 
@@ -323,9 +323,9 @@ promoted from PROJECT.md, and one Phase 80 residual. Same posture as v4.1 and v4
 
 ## Session Continuity
 
-Last session: 2026-10-21T12:55:39.029Z
-Stopped at: Phase 126 context gathered; UI hint yes — 126-UI-SPEC.md not yet written
-Resume file: .planning/phases/126-residuals-paydown/126-CONTEXT.md
+Last session: 2026-10-21T16:41:37.098Z
+Stopped at: Completed 126-01-PLAN.md
+Resume file: None
 
 ## Operator Next Steps
 
@@ -473,6 +473,7 @@ Resume file: .planning/phases/126-residuals-paydown/126-CONTEXT.md
 | Phase 124 P03 | 5 min | 3 tasks | 9 files |
 | Phase 125 P01 | 30min | 3 tasks | 9 files |
 | Phase 125 P02 | operator-gated | 3 tasks | 0 files |
+| Phase 126 P01 | 5 min | 2 tasks | 5 files |
 
 ## Decisions
 
@@ -640,6 +641,8 @@ Resume file: .planning/phases/126-residuals-paydown/126-CONTEXT.md
 - [Phase 125]: No Railway teardown script or test: dashboard project delete plus gh secret delete RAILWAY_TOKEN (D-01, D-02)
 - [Phase 125]: ci-railway.yml gets a PAUSED comment header only; name, triggers, jobs and steps byte-identical (D-05)
 - [Phase 125]: SC4 recorded as cancelled-and-lapsing: Railway plan cancelled, paid through 2026-10-28; confirm billing page shows no plan after that date (residual)
+- [Phase 126]: 126-01: a stored NULL squad size counts as 7 in the MATCH-16 lock check (D-116-07), so NULL to 7 with matches is accepted and NULL to 9 is refused 409
+- [Phase 126]: 126-01: formation-gate ITs moved onto direct repository writes standing in for hand-written SQL; MatchService read-time gate unchanged (D-126-08)
 
 ## Deferred Items — Acknowledged at Milestone Close
 

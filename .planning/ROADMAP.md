@@ -432,7 +432,20 @@ forward, each with the smallest change that closes it and no new guard.
      is written down (DOC-29). The four archived SUMMARY files that use the `requirements-addressed`
      key use `requirements` instead, so `summary-extract` reads them (DOC-30).
 
-**Plans**: TBD
+**Plans**: 5 plans
+
+Plans:
+**Wave 1**
+
+- [ ] 126-01-PLAN.md — Squad size locked once matches exist, backend (MATCH-16). Tracer: `hasMatches` on every tournament response from a derived `existsByTournamentId`, pinned on raw JSON (D-126-04). Then the 409 on a changed size once matches exist, same size accepted and a stored NULL read as 7 (D-126-06), the two formation-gate ITs moved onto direct repository writes, the two round-trip comments reworded (D-126-08), and `mvn -B verify`. No migration
+- [ ] 126-02-PLAN.md — Import residuals (IMPT-21, TEST-27). Tracer: the attach-mode 7v7 refusal wording with each mode's exact string asserted (D-126-01). Then `null` on the existing attach-mode parameterized test, red-checked, no new test method (D-126-02), and `mvn -B verify`
+- [ ] 126-03-PLAN.md — Card tie-break and Get Link test (CARD-27, TEST-28). Tracer: the tier ranking breaks a rounded-pct tie on raw minutes before pitch order, CB 331 vs ST 334 making ST primary (D-126-03). Then R7, a same-session failed Regenerate keeping the confirm step re-enabled, red-checked against two broken gates (D-126-11), and the frontend gate
+
+**Wave 2** *(blocked on Wave 1 completion)*
+
+- [ ] 126-04-PLAN.md — Squad size locked once matches exist, Edit form (MATCH-16). Tracer: the `Tournament` type's `hasMatches` drives a disabled Squad Size Select with the fixed-size note (D-126-04, D-126-05). Then the unlocked Edit, Add and stale-form 409 cases, the fixture field in eleven typed test fixtures, the frontend gate, and the real-browser check for a tournament with and without matches (D-126-07, end-of-phase UAT)
+- [ ] 126-05-PLAN.md — Doc fixes (DOC-29, DOC-30). Tracer: the position-mapping doc's two 11v11 sentences, the 1-3-2-3 LB/RB carve-out, both 7v7 refusal texts and the squad-size lock, green through doc-links in a clean worktree (D-126-09). Then a decision checkpoint on the SUMMARY key (`summary-extract` reads `requirements-completed`, not the `requirements` that D-126-10 names) and the four-file rename read back through `summary-extract` (D-126-10)
+
 **UI hint**: yes
 
 _Scope notes: Gates are `cd backend && mvn -B verify`, the frontend gate (`npm run lint && npm run

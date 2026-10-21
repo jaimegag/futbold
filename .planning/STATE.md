@@ -4,16 +4,16 @@ milestone: v6.0
 milestone_name: Roster Rework, Residuals & Railway Off
 current_phase: 126
 current_phase_name: Residuals Paydown
-status: planning
-stopped_at: Phase 126 context gathered; UI hint yes — 126-UI-SPEC.md not yet written
-last_updated: "2026-10-21T12:55:39.193Z"
+status: executing
+stopped_at: Phase 126 planned (5 plans, 2 waves, UI-SPEC waived via --skip-ui); not yet executed
+last_updated: "2026-10-21T14:06:39.005Z"
 last_activity: 2026-10-20
 last_activity_desc: Phase 125 complete, transitioned to Phase 126
-state_head: 97f58708856b2a71c8c9f278a34b3e05eb83fbf0
+state_head: 5d502f773df9a739989458d621537f59865f07f1
 progress:
   total_phases: 5
   completed_phases: 3
-  total_plans: 9
+  total_plans: 14
   completed_plans: 9
   percent: 60
 ---
@@ -31,9 +31,9 @@ See: .planning/PROJECT.md (updated 2026-10-19 after Phase 124)
 
 ## Current Position
 
-Phase: 126 — Residuals Paydown
+Phase: 126 (Residuals Paydown) — READY TO EXECUTE
 Plan: Not started
-Status: Ready to plan
+Status: Ready to execute
 Last activity: 2026-10-20 — Phase 125 complete, transitioned to Phase 126
 
 Progress: [██████░░░░] 60% (2/5 phases)

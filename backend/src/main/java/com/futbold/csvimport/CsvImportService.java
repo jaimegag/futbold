@@ -297,19 +297,25 @@ public class CsvImportService {
      * 9v9 belongs to rejectColumnsOfTheOtherFormation and 11v11 is deliberately unguarded. The size is
      * the one confirm already computed through PositionLabelTranslator.effectiveSquadSize, so a NULL
      * squad size counts as 7 (D-120-04). Runs before confirm's first write, so create and attach mode
-     * alike leave nothing written (D-120-05); the message is D-120-06's. It only refuses: the format is
+     * alike leave nothing written (D-120-05). Create mode keeps D-120-06's message; attach mode names the
+     * match's tournament and points at a 9v9 tournament's match (D-126-01). It only refuses: the format is
      * never inferred or switched from the CSV. The translator's 7v7 LF/RF cells (D-96-04) are therefore
      * reached only by PositionLabelTranslatorTest; no confirm input can reach them.
      */
-    private void reject9v9ColumnsInA7v7Tournament(List<CsvImportDto.MappedPlayerDto> players, int squadSize) {
+    private void reject9v9ColumnsInA7v7Tournament(List<CsvImportDto.MappedPlayerDto> players, int squadSize,
+                                                      boolean attach) {
         if (squadSize != 7) return;
         for (CsvImportDto.MappedPlayerDto p : players) {
             for (CsvImportDto.PositionMinute pm : p.positionMinutes()) {
                 if (pm.minutes() != 0 && COLUMNS_ONLY_A_9V9_EXPORT_HAS.contains(pm.position())) {
-                    throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
-                        "This CSV has minutes in its " + pm.position()
-                            + " column, which only a 9v9 SubTime export has, but the tournament is "
-                            + squadSize + "v" + squadSize + " — pick a 9v9 tournament and import again.");
+                    String head = "This CSV has minutes in its " + pm.position()
+                        + " column, which only a 9v9 SubTime export has, but ";
+                    String tail = attach
+                        ? "the match's tournament is " + squadSize + "v" + squadSize
+                            + " — import it into a 9v9 tournament's match instead."
+                        : "the tournament is " + squadSize + "v" + squadSize
+                            + " — pick a 9v9 tournament and import again.";
+                    throw new ResponseStatusException(HttpStatus.BAD_REQUEST, head + tail);
                 }
             }
         }
@@ -344,7 +350,7 @@ public class CsvImportService {
         String formation = resolveFormation(req.formation(), squadSize,
             existing != null ? existing.getFormation() : null);
         rejectColumnsOfTheOtherFormation(req.players(), squadSize, formation);
-        reject9v9ColumnsInA7v7Tournament(req.players(), squadSize);
+        reject9v9ColumnsInA7v7Tournament(req.players(), squadSize, existing != null);
 
         Match match;
         if (existing == null) {

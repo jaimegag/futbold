@@ -43,7 +43,7 @@ Run these checks before anything is deleted.
 ## 3. Take the Railway plan to $0
 
 1. Railway dashboard → account or workspace → Billing (or Plans), then cancel the subscription or downgrade to the free tier.
-2. Check: billing shows no active paid plan and no usage accruing. A final invoice for usage already incurred may still arrive; after the next billing date, recheck that it shows $0.
+2. Check: billing shows the subscription as cancelled, with no renewal scheduled and no usage accruing. A cancelled plan stays active, and paid, until the end of the current period, so it is still listed on the day you cancel. After that period-end date, recheck that no paid plan is listed and billing reads $0. A final invoice for usage already incurred may still arrive.
 
 ## 4. Remove the Railway DNS records
 
@@ -82,7 +82,7 @@ Rebuild, then revert the paused wording.
 |---------|-------|-----|
 | `gh secret delete` says not found | Already deleted, or it is an environment secret | `gh secret list`, then `gh secret list --env production`; if it is there, run `gh secret delete RAILWAY_TOKEN --env production` |
 | `gh` returns HTTP 403 or 404 on secrets | Not authenticated, or the account has no admin rights on the repository | `gh auth status`, `gh auth login`, or the browser path in step 2 |
-| Billing still shows a paid plan after step 1 | The subscription was not cancelled | Redo step 3. A final invoice for past usage is expected |
+| Billing still shows a paid plan after step 3 | Expected while it reads cancelled: a cancelled plan stays active until the end of the paid period. If it shows a renewal date instead, the subscription was not cancelled | Wait for the period-end date and recheck. If a renewal is scheduled, or a plan still shows after that date, redo step 3. A final invoice for past usage is expected |
 | The Cloud Run site or its `api.` host stops resolving after step 4 | A Cloud Run record (target ending `.googlehosted.com`) was deleted | Re-add it per `docs/CLOUD-RUN-SETUP.md` A-6 |
 | A `Railway CI/CD` run fails at its deploy step | Expected: the token and the project are gone | Use `Cloud Run CI/CD`; to bring Railway back, follow step 5 |
 | `dig` still shows the old CNAME | DNS caching | Wait for the TTL, or query the registrar's nameserver with `dig @<nameserver> +short CNAME <domain>` |

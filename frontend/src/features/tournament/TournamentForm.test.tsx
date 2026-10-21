@@ -142,4 +142,47 @@ describe('TournamentForm squad size lock (MATCH-16)', () => {
     expect(dto.squadSize).toBe(9);
     expect(dto.name).toBe('Copa Regional');
   });
+
+  it('leaves the squad size select enabled and the note hidden when the tournament has no matches (D-126-05)', async () => {
+    renderEditForm({ ...LOCKED, hasMatches: false });
+
+    const triggers = screen.getAllByRole('combobox');
+    const squadSizeTrigger = triggers[triggers.length - 1] as HTMLButtonElement;
+    expect(squadSizeTrigger.disabled).toBe(false);
+    expect(screen.queryByText(LOCK_NOTE)).toBeNull();
+
+    fireEvent.pointerDown(squadSizeTrigger, { button: 0, ctrlKey: false });
+    fireEvent.click(squadSizeTrigger);
+    expect(await screen.findByRole('option', { name: '7 (7v7)' })).toBeDefined();
+  });
+
+  it('leaves the Add form unlocked with no note (D-126-05)', () => {
+    renderForm();
+
+    const triggers = screen.getAllByRole('combobox');
+    expect((triggers[triggers.length - 1] as HTMLButtonElement).disabled).toBe(false);
+    expect(screen.queryByText(LOCK_NOTE)).toBeNull();
+  });
+
+  it('shows the 409 reason in the root error and keeps the dialog open when a stale form changes the size (MATCH-16)', async () => {
+    mockUpdate.mockRejectedValueOnce(new Error('Squad size is fixed once matches exist — delete the matches to change it.'));
+    const onClose = vi.fn();
+    renderEditForm({ ...LOCKED, hasMatches: false }, onClose);
+
+    const triggers = screen.getAllByRole('combobox');
+    const squadSizeTrigger = triggers[triggers.length - 1];
+    fireEvent.pointerDown(squadSizeTrigger, { button: 0, ctrlKey: false });
+    fireEvent.click(squadSizeTrigger);
+    const option11 = await screen.findByRole('option', { name: '11 (11v11)' });
+    fireEvent.pointerUp(option11);
+    fireEvent.click(option11);
+    await waitFor(() => {
+      expect(squadSizeTrigger.textContent).toContain('11');
+    });
+
+    fireEvent.click(screen.getByRole('button', { name: /save changes/i }));
+
+    expect(await screen.findByText(`${LOCK_NOTE}.`)).toBeDefined();
+    expect(onClose).not.toHaveBeenCalled();
+  });
 });

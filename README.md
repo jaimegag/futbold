@@ -158,7 +158,7 @@ Both deploy workflows run all three suites and deploy only when all three pass: 
 
 ## Deploy
 
-Futbold runs on **Google Cloud Run**, the only live deploy target. The backend runs always-warm (`min-instances=1`) for consistent latency, backed by Cloud SQL. It deploys through a manual GitHub Actions workflow (`workflow_dispatch`) only, never on push to `main`. Railway, the former secondary platform, is paused at no cost (see [Railway (paused)](#railway-paused)).
+Futbold runs on **Google Cloud Run**, the only live deploy target. The backend runs always-warm (`min-instances=1`) for consistent latency, backed by Cloud SQL. It deploys through a manual GitHub Actions workflow (`workflow_dispatch`) only, never on push to `main`. Railway, the former secondary platform, is paused, and costs $0 once its cancelled plan lapses (see [Railway (paused)](#railway-paused)).
 
 Two runbooks cover data copies and photo storage:
 - **[docs/DB-MIGRATION.md](docs/DB-MIGRATION.md)** — copy data between Railway and Cloud SQL, or from either into a local Postgres (the Railway directions apply only after a restart)
@@ -178,7 +178,7 @@ See **[docs/CLOUD-RUN-SETUP.md](docs/CLOUD-RUN-SETUP.md)** for the full runbook,
 
 ## Railway (paused)
 
-Railway was the secondary deployment until Phase 125 (October 2026). It is paused: Cloud Run is the only live deploy target, and [docs/RAILWAY-TEARDOWN.md](docs/RAILWAY-TEARDOWN.md) takes Railway to $0 by deleting its project, services and Postgres and removing the `RAILWAY_TOKEN` secret. Everything in the repo that a restart needs stays in place: the `Railway CI/CD` workflow (`.github/workflows/ci-railway.yml`), the `scripts/db-export-railway.sh` and `scripts/db-import-railway.sh` data scripts, and the Railway architecture diagram (`docs/diagrams/arch-railway.excalidraw`, rendered as `docs/images/arch-railway.png`).
+Railway was the secondary deployment until Phase 125 (October 2026). It is paused: Cloud Run is the only live deploy target, and [docs/RAILWAY-TEARDOWN.md](docs/RAILWAY-TEARDOWN.md) takes Railway to $0 by deleting its project, services and Postgres, removing the `RAILWAY_TOKEN` secret and cancelling its plan. Everything in the repo that a restart needs stays in place: the `Railway CI/CD` workflow (`.github/workflows/ci-railway.yml`), the `scripts/db-export-railway.sh` and `scripts/db-import-railway.sh` data scripts, and the Railway architecture diagram (`docs/diagrams/arch-railway.excalidraw`, rendered as `docs/images/arch-railway.png`).
 
 - **[docs/RAILWAY-TEARDOWN.md](docs/RAILWAY-TEARDOWN.md)** — the teardown steps, and how to restart Railway
 - **[docs/RAILWAY-SETUP.md](docs/RAILWAY-SETUP.md)** — the full setup runbook a restart follows

@@ -1,4 +1,5 @@
-# PAUSED since Phase 125 (October 2026): Railway is switched off and costs nothing.
+# PAUSED since Phase 125 (October 2026): Railway is switched off. Its plan is
+# cancelled, and billing reaches $0 once the cancelled plan lapses at period end.
 # Cloud Run (.github/workflows/ci-cloudrun.yml) is the only live deploy target.
 # This file stays so a Railway restart needs no repo change beyond reverting the
 # paused wording; the Railway project itself is rebuilt per docs/RAILWAY-TEARDOWN.md,

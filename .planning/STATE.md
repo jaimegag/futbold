@@ -4,17 +4,17 @@ milestone: v6.0
 milestone_name: Roster Rework, Residuals & Railway Off
 current_phase: 125
 current_phase_name: Railway Teardown & Paused Docs
-status: executing
-stopped_at: Completed 125-01-PLAN.md
-last_updated: "2026-10-19T16:19:42.885Z"
-last_activity: 2026-10-19
-last_activity_desc: Phase 125 execution started
-state_head: 1dc4d48db3f76054988f0f8231f0628bae614bc8
+status: verifying
+stopped_at: Completed 125-02-PLAN.md
+last_updated: "2026-10-21T03:09:18.973Z"
+last_activity: 2026-10-20
+last_activity_desc: Phase 125 plan 02 complete (operator Railway teardown)
+state_head: 3b3025f4bd71920cba0d2820971833103256ec37
 progress:
   total_phases: 5
   completed_phases: 2
   total_plans: 9
-  completed_plans: 7
+  completed_plans: 8
   percent: 40
 ---
 
@@ -33,8 +33,8 @@ See: .planning/PROJECT.md (updated 2026-10-19 after Phase 124)
 
 Phase: 125 (Railway Teardown & Paused Docs) — EXECUTING
 Plan: 2 of 2
-Status: Ready to execute
-Last activity: 2026-10-19 — Phase 125 execution started
+Status: Phase complete — ready for verification
+Last activity: 2026-10-20 — Phase 125 plan 02 complete (operator Railway teardown)
 
 Progress: [████░░░░░░] 40% (2/5 phases)
 
@@ -323,8 +323,8 @@ promoted from PROJECT.md, and one Phase 80 residual. Same posture as v4.1 and v4
 
 ## Session Continuity
 
-Last session: 2026-10-19T16:19:42.736Z
-Stopped at: Completed 125-01-PLAN.md
+Last session: 2026-10-21T03:09:18.815Z
+Stopped at: Completed 125-02-PLAN.md
 Resume file: None
 
 ## Operator Next Steps
@@ -472,6 +472,7 @@ Resume file: None
 | Phase 124 P02 | 3 min | 2 tasks | 8 files |
 | Phase 124 P03 | 5 min | 3 tasks | 9 files |
 | Phase 125 P01 | 30min | 3 tasks | 9 files |
+| Phase 125 P02 | operator-gated | 3 tasks | 0 files |
 
 ## Decisions
 
@@ -638,6 +639,7 @@ Resume file: None
 - [Phase 124]: Plan 03: deactivated player name is a plain span in both renderers; PositionBadge is the roster's only badge, ActualRoleBadge deleted
 - [Phase 125]: No Railway teardown script or test: dashboard project delete plus gh secret delete RAILWAY_TOKEN (D-01, D-02)
 - [Phase 125]: ci-railway.yml gets a PAUSED comment header only; name, triggers, jobs and steps byte-identical (D-05)
+- [Phase 125]: SC4 recorded as cancelled-and-lapsing: Railway plan cancelled, paid through 2026-10-28; confirm billing page shows no plan after that date (residual)
 
 ## Deferred Items — Acknowledged at Milestone Close
 

@@ -7,7 +7,7 @@ import {
   Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter,
 } from '@/components/ui/dialog';
 import {
-  Form, FormField, FormControl, FormItem, FormLabel, FormMessage,
+  Form, FormField, FormControl, FormDescription, FormItem, FormLabel, FormMessage,
 } from '@/components/ui/form';
 import {
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
@@ -52,6 +52,8 @@ interface TournamentFormProps {
 
 export function TournamentForm({ open, onClose, editingTournament }: TournamentFormProps) {
   const isEdit = editingTournament != null;
+  // Squad size is fixed once the tournament has a match (MATCH-16, D-126-05); strict true so a missing value reads unlocked
+  const squadSizeLocked = editingTournament?.hasMatches === true;
   const createMutation = useCreateTournament();
   const updateMutation = useUpdateTournament();
 
@@ -226,7 +228,7 @@ export function TournamentForm({ open, onClose, editingTournament }: TournamentF
                   <FormLabel>Squad Size</FormLabel>
                   <Select onValueChange={(v) => field.onChange(Number(v))} value={String(field.value)}>
                     <FormControl>
-                      <SelectTrigger>
+                      <SelectTrigger disabled={squadSizeLocked}>
                         <SelectValue placeholder="Select squad size" />
                       </SelectTrigger>
                     </FormControl>
@@ -236,6 +238,11 @@ export function TournamentForm({ open, onClose, editingTournament }: TournamentF
                       <SelectItem value="11">11 (11v11)</SelectItem>
                     </SelectContent>
                   </Select>
+                  {squadSizeLocked && (
+                    <FormDescription>
+                      Squad size is fixed once matches exist — delete the matches to change it
+                    </FormDescription>
+                  )}
                   <FormMessage />
                 </FormItem>
               )}

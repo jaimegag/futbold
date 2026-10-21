@@ -8,6 +8,7 @@ export interface Tournament {
   gameDuration: number | null;
   squadSize: number | null;
   isActive: boolean;
+  hasMatches: boolean;       // true once the tournament has a match, which fixes its squad size (D-126-04)
 }
 
 export interface CreateTournamentDto {

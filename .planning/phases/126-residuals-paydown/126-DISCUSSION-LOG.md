@@ -53,4 +53,4 @@ Pre-answered without discussion (fix already named by the source review): CARD-2
 
 ## Deferred Ideas
 
-None. Three keyword-matched todos were reviewed and not folded (Phase 127, Phase 125 ops follow-up, upstream monitor).
+None. Three keyword-matched todos were reviewed and none was folded. The roster one is scheduled as Phase 127. The Railway billing check is deferred past the v6.0 close because it cannot happen before 2026-10-28, and the operator will not hold the close for it. The gsd-core monitor stays open while the bug is unfixed upstream.

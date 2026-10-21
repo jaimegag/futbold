@@ -162,9 +162,17 @@ and 5 apply: one gap-closure round, then named residuals.
 None. The discussion stayed within the phase scope.
 
 ### Reviewed Todos (not folded)
-- `2026-10-19-roster-actual-positions-from-each-players-last-season.md`: this is Phase 127 (ROST-25).
-- `2026-10-28-confirm-railway-billing-shows-no-plan.md`: Phase 125 ops follow-up, dated after the billing lapse, not a code residual.
-- `2026-08-03-gsd-core-audit-open-count-cap-and-milestone-name.md`: a standing upstream monitor (defect 2), not filed by operator decision.
+Reviewed with the operator on 2026-10-21. None of the three belongs in Phase 126:
+- `2026-10-19-roster-actual-positions-from-each-players-last-season.md`: **scheduled, not
+  deferred.** It is ROST-25, Phase 127 of this milestone (`resolves_phase: 127`). Phase 127 goes
+  through UAT, which does not close its own todos (CLAUDE.md), so move it to `completed/` by hand
+  when 127 closes.
+- `2026-10-28-confirm-railway-billing-shows-no-plan.md`: **deferred past the v6.0 close.** The
+  check can't be made before the cancelled plan lapses on 2026-10-28, and the milestone closes
+  sooner. The operator decided not to hold any phase or the milestone close for it. It stays
+  pending as a dated todo.
+- `2026-08-03-gsd-core-audit-open-count-cap-and-milestone-name.md`: **stays a standing monitor**
+  for as long as defect 2 is unfixed upstream (operator, 2026-10-21, reaffirming 2026-08-22).
 
 </deferred>
 

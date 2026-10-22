@@ -217,7 +217,8 @@ class TournamentControllerIT {
 
     // Since MATCH-16 the API refuses a squad-size change once a match exists (D-126-06), so these direct
     // repository writes stand in for what MatchService's read-time gate still covers: data changed
-    // before MATCH-16 shipped, and any hand-written SQL change (D-126-08). A formation means something only while the tournament is 9v9 (D-117-02).
+    // before MATCH-16 shipped, and any hand-written SQL change (D-126-08). A formation means something
+    // only while the tournament is 9v9 (D-117-02).
     @ParameterizedTest(name = "{0} -> {1}")
     @CsvSource(value = {"9, 7, NULL", "9, 11, NULL", "9, 9, 1-3-2-3", "7, 9, NULL"}, nullValues = "NULL")
     void matchFormation_isReportedOnlyWhileTheTournamentIsNine(

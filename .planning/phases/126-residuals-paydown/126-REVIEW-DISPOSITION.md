@@ -10,7 +10,7 @@ findings:
   - id: IN-01
     severity: info
     disposition: open
-    title: "The comments say the read-time formation gate \"matters only for a hand-written SQL change\", but data written before MATCH-16 also relies on it"
+    title: "The comments say the read-time formation gate \"matters only for a hand-written SQL change\", but data written before MATCH-16 also relies on it — RESOLVED by `d9294d47`"
   - id: IN-02
     severity: info
     disposition: open
@@ -19,9 +19,13 @@ findings:
     severity: info
     disposition: open
     title: "The lock message exists in two hand-copied versions"
-open: 4
-total: 4
-recorded: 2026-10-22T01:36:39.791Z
+  - id: IN-04
+    severity: info
+    disposition: open
+    title: "The `d9294d47` rewrap left a 148-character comment line in the IT"
+open: 5
+total: 5
+recorded: 2026-10-22T02:57:00.665Z
 ---
 
 # Phase 126: Code Review Disposition
@@ -32,6 +36,7 @@ recorded: 2026-10-22T01:36:39.791Z
 | IN-01 | info | open | - |
 | IN-02 | info | open | - |
 | IN-03 | info | open | - |
+| IN-04 | info | open | - |
 
 Dispositions: `open` (recorded, not yet triaged), `fixed`, `skipped`, `deferred`.
 Set `deferred` by hand and put the reason in the Source cell; both are preserved. A `|` in the reason is kept as prose and escaped on the next run.

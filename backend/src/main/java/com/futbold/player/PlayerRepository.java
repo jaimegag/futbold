@@ -55,6 +55,9 @@ public interface PlayerRepository extends JpaRepository<Player, Long> {
      * the service can apply D-127-03/D-127-04, and no match-status filter is added (D-127-05).
      * Returns [playerId, season or null, position, Long minutes], ordered by player, season, minutes
      * descending, then position code (ties); a player with no position minutes is absent.
+     * HAVING drops a group summing to 0, so a season holding only zero-minute rows is never a
+     * player's last season (ROST-25 "recorded minutes"). Badges inside a chosen season are
+     * unaffected, because deriveActualRoles drops a zero share anyway.
      */
     @Query("""
             SELECT pms.player.id, t.season, pmpm.position, SUM(pmpm.minutes)
@@ -63,6 +66,7 @@ public interface PlayerRepository extends JpaRepository<Player, Long> {
             JOIN pms.match m
             JOIN m.tournament t
             GROUP BY pms.player.id, t.season, pmpm.position
+            HAVING SUM(pmpm.minutes) > 0
             ORDER BY pms.player.id, t.season, SUM(pmpm.minutes) DESC, pmpm.position
             """)
     List<Object[]> findSeasonPositionMinutes();

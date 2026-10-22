@@ -351,6 +351,44 @@ class PlayerControllerIT {
     }
 
     @Test
+    void getAll_lastSeasonPositionMinutes_ignoresNullSeasonNextToARealSeason() {
+        seedPositionMinutes();
+
+        var byName = getAllByName();
+
+        // D-127-03: the null-season Friendly's GK 80 is larger but never joins a real season's totals.
+        assertThat(lastSeasonMinutes(byName, "MixedNull"))
+            .extracting(m -> m.get("position"), m -> m.get("minutes"))
+            .containsExactly(tuple("RB", 25));
+    }
+
+    @Test
+    void getAll_lastSeasonPositionMinutes_fallsBackToAllMinutesWhenEverySeasonIsNull() {
+        seedPositionMinutes();
+
+        var byName = getAllByName();
+
+        // D-127-04: a player whose minutes are all null-season is scored on all of them, not left empty.
+        assertThat(lastSeasonMinutes(byName, "NullOnly"))
+            .extracting(m -> m.get("position"), m -> m.get("minutes"))
+            .containsExactly(tuple("ST", 70));
+    }
+
+    @Test
+    void getAll_lastSeasonPositionMinutes_countsOnlyRecordedMinutes() {
+        seedPositionMinutes();
+
+        var byName = getAllByName();
+
+        // ROST-25: a 2025-26 row of ST 0 is not a recorded minute, so 2024-25 stays ZeroLatest's last season.
+        assertThat(lastSeasonMinutes(byName, "ZeroLatest"))
+            .extracting(m -> m.get("position"), m -> m.get("minutes"))
+            .containsExactly(tuple("CM", 30));
+        // ROADMAP criterion 2: no minutes at all reads an empty list, never null or absent.
+        assertThat(byName.get("Never")).containsEntry("lastSeasonPositionMinutes", List.of());
+    }
+
+    @Test
     void getById_carriesLastAppearedAndJoinedSeason() {
         long regularId = seedActivity().get("Regular");
 

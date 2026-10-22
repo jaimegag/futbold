@@ -152,7 +152,9 @@ public class PlayerService {
      * per-position minutes in his own last season (D-127-01: lexical MAX of the non-null seasons,
      * the mirror of Joined's MIN). The rows already sum across tournaments sharing a season string
      * (D-127-02), and keep the query's order: minutes descending. Null-season rows are skipped for a
-     * player who has a real season (D-127-03). The result never decides on minutes_played (D-127-05).
+     * player who has a real season (D-127-03); a player whose rows are all null-season keeps all of
+     * them, one row per position, his all-time minutes (D-127-04). The result never decides on
+     * minutes_played (D-127-05).
      */
     private static Map<Long, List<StatsDto.PositionMinuteResponse>> pickLastSeasonPositionMinutes(
             List<Object[]> rows) {
@@ -167,7 +169,9 @@ public class PlayerService {
         for (Object[] row : rows) {
             Long playerId = (Long) row[0];
             String season = (String) row[1];
-            if (season == null || !season.equals(lastSeason.get(playerId))) {
+            String chosen = lastSeason.get(playerId);
+            // chosen == null: every row of this player is null-season, so keep them all (D-127-04).
+            if (chosen != null && !chosen.equals(season)) {
                 continue;
             }
             long minutes = (Long) row[3];

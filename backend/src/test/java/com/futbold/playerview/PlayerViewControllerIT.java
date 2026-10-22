@@ -210,6 +210,8 @@ class PlayerViewControllerIT {
         // Phase 124 (ROST-22/23): the roster-only lastAppeared/joinedSeason must not reach the token-reachable view.
         assertThat((Map<String, Object>) raw.getBody().get("player")).doesNotContainKey("lastAppeared");
         assertThat((Map<String, Object>) raw.getBody().get("player")).doesNotContainKey("joinedSeason");
+        // Phase 127 (ROST-25, T-124-01): the roster-only last-season minutes must not reach the token-reachable view.
+        assertThat((Map<String, Object>) raw.getBody().get("player")).doesNotContainKey("lastSeasonPositionMinutes");
     }
 
     @Test

@@ -4,12 +4,12 @@ milestone: v6.0
 milestone_name: Roster Rework, Residuals & Railway Off
 current_phase: 127
 current_phase_name: Roster Actual Positions by Last Season
-status: executing
-stopped_at: Completed 127-01-PLAN.md
-last_updated: "2026-10-22T12:59:10.289Z"
+status: verifying
+stopped_at: Completed 127-02-PLAN.md
+last_updated: "2026-10-22T13:03:10.240Z"
 last_activity: 2026-10-22
 last_activity_desc: Phase 127 execution started
-state_head: 7a62d024b3b577187569bc1119728e4c42096443
+state_head: 745770acbd699fc2f0a204140bc84dd1cb39819c
 progress:
   total_phases: 5
   completed_phases: 4
@@ -32,7 +32,7 @@ See: .planning/PROJECT.md (updated 2026-10-21 after Phase 126)
 
 Phase: 127 (Roster Actual Positions by Last Season) — EXECUTING
 Plan: 2 of 2
-Status: Ready to execute
+Status: Phase complete — ready for verification
 Last activity: 2026-10-22 — Phase 127 execution started
 
 Progress: [████████░░] 80% (4/5 phases)
@@ -322,8 +322,8 @@ promoted from PROJECT.md, and one Phase 80 residual. Same posture as v4.1 and v4
 
 ## Session Continuity
 
-Last session: 2026-10-22T12:59:10.035Z
-Stopped at: Completed 127-01-PLAN.md
+Last session: 2026-10-22T13:03:09.879Z
+Stopped at: Completed 127-02-PLAN.md
 Resume file: None
 
 ## Operator Next Steps
@@ -478,6 +478,7 @@ Resume file: None
 | Phase 126 P04 | 3 min | 3 tasks | 13 files |
 | Phase 126 P05 | 8 min | 3 tasks | 7 files |
 | Phase 127 P01 | 25min | 2 tasks | 5 files |
+| Phase 127 P02 | 10min | 2 tasks | 8 files |
 
 ## Decisions
 
@@ -652,6 +653,7 @@ Resume file: None
 - [Phase 126]: 126-04: Squad Size lock is strict editingTournament?.hasMatches === true; note via FormDescription; stale-form 409 shown through the existing root error (no new error UI)
 - [Phase 126]: 126-05: DOC-30 key is requirements-completed (operator option-a, commit a0a6cdcc), not requirements; 119-05 stays a named residual
 - [Phase 127]: Reused StatsDto.PositionMinuteResponse for lastSeasonPositionMinutes; HAVING SUM(minutes)>0 so a zero-minute newest season is never a last season
+- [Phase 127]: [127-02] Player.lastSeasonPositionMinutes required; RosterPage memo uses ?? [] so an API without the field renders empty cells; all-time breakdown query removed from /roster
 
 ## Deferred Items — Acknowledged at Milestone Close
 

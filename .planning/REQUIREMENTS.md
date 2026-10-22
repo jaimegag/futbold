@@ -21,7 +21,7 @@ Requirements for milestone v6.0 Roster Rework, Residuals & Railway Off. Each map
 - [x] **ROST-22**: A sortable "Last appeared" column shows the date of the player's most recent match, blank for a player who has never played
 - [x] **ROST-23**: A season tag shows the season of the earliest tournament the player was in a squad for, blank until their first squad
 - [x] **ROST-24**: A deactivated player's name cannot be reached by keyboard — it is not in the tab order and is not exposed as a link
-- [ ] **ROST-25**: Each player's "Actual Positions" badges are computed from their own last season played (the latest season in which they have recorded minutes), not from all time
+- [x] **ROST-25**: Each player's "Actual Positions" badges are computed from their own last season played (the latest season in which they have recorded minutes), not from all time
 
 ### Railway Off
 
@@ -70,7 +70,7 @@ None carried. SEED-001 (GCP identity history scrub) stays dormant until the repo
 | ROST-22 | Phase 124 | Complete |
 | ROST-23 | Phase 124 | Complete |
 | ROST-24 | Phase 124 | Complete |
-| ROST-25 | Phase 127 | Pending |
+| ROST-25 | Phase 127 | Complete |
 | OPS-21 | Phase 125 | Complete |
 | OPS-22 | Phase 125 | Complete |
 | OPS-23 | Phase 125 | Complete |

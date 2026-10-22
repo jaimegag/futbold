@@ -480,7 +480,7 @@ keeps the badges from the last season they actually played.
   4. A test proves two players with different last seasons are each scored on their own season.
      The frontend gate passes, plus `mvn -B verify` if the backend changes.
 
-**Plans**: 1/2 plans executed
+**Plans**: 2/2 plans executed
 
 Plans:
 **Wave 1**
@@ -489,7 +489,7 @@ Plans:
 
 **Wave 2** *(blocked on Wave 1 completion)*
 
-- [ ] 127-02-PLAN.md — Roster badges from the new field (ROST-25). Tracer: `/roster`'s Actual Positions from the players query's `lastSeasonPositionMinutes` in the table and the card stack, with the all-time breakdown request removed, red-checked against a disagreeing all-time stub (D-127-06, D-127-07). Then the field in seven typed `Player` fixtures, the `actualRole.ts` header comment, the frontend gate and the real-browser check (D-127-09, D-127-10, end-of-phase UAT)
+- [x] 127-02-PLAN.md — Roster badges from the new field (ROST-25). Tracer: `/roster`'s Actual Positions from the players query's `lastSeasonPositionMinutes` in the table and the card stack, with the all-time breakdown request removed, red-checked against a disagreeing all-time stub (D-127-06, D-127-07). Then the field in seven typed `Player` fixtures, the `actualRole.ts` header comment, the frontend gate and the real-browser check (D-127-09, D-127-10, end-of-phase UAT)
 
 **UI hint**: no
 
@@ -514,7 +514,7 @@ The UI hint is no because the badge markup is unchanged; only the data behind it
 | 124 — Roster Rework | 3/3 | Complete    | 2026-10-19 |
 | 125 — Railway Teardown & Paused Docs | 2/2 | Complete    | 2026-10-20 |
 | 126 — Residuals Paydown | 5/5 | Complete    | 2026-10-21 |
-| 127 — Roster Actual Positions by Last Season | 1/2 | In Progress | - |
+| 127 — Roster Actual Positions by Last Season | 2/2 | In Progress | - |
 
 Phases 1–122 (v0.1–v5.10): all complete — see `.planning/milestones/` for per-milestone detail.
 

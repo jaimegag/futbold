@@ -81,8 +81,8 @@ public class TournamentService {
         Tournament saved = tournamentRepository.save(tournament);
         // Stored formations are never touched here. A squad-size change is refused once matches
         // exist (D-126-06), so a change can only happen while there are no formations to keep.
-        // MatchService still hides a formation while the tournament is not 9v9, which covers a
-        // hand-written SQL change (D-126-08).
+        // MatchService still hides a formation while the tournament is not 9v9, which covers data
+        // changed before MATCH-16 shipped and any hand-written SQL change (D-126-08).
         return toResponse(saved);
     }
 

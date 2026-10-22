@@ -310,8 +310,9 @@ public class MatchService {
             m.getPenaltyAgainst(),
             m.getRound() != null ? m.getRound().name() : null,
             // Review IN-01: a formation means something only while the tournament is 9v9 (D-117-02).
-            // Gated on read, never clears the stored value; since MATCH-16 it matters only for a
-            // hand-written SQL change, as the API refuses a squad-size change once a match exists (D-126-08).
+            // Gated on read, never clears the stored value. Since MATCH-16 the API refuses a squad-size
+            // change once a match exists, so the gate covers data changed before MATCH-16 shipped and
+            // any hand-written SQL change (D-126-08).
             Integer.valueOf(9).equals(m.getTournament().getSquadSize()) ? m.getFormation() : null,
             deriveResult(m));
     }

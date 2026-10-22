@@ -4,16 +4,16 @@ milestone: v6.0
 milestone_name: Roster Rework, Residuals & Railway Off
 current_phase: 127
 current_phase_name: Roster Actual Positions by Last Season
-status: planning
-stopped_at: "Phase 127 context gathered (127-CONTEXT.md); no UI-SPEC needed (UI hint: no); next /gsd-plan-phase 127"
-last_updated: "2026-10-22T03:17:12.956Z"
-last_activity: 2026-10-21
-last_activity_desc: Phase 126 complete, transitioned to Phase 127
-state_head: 1904ea1c2469863ebcd8b5da43459b359ce08abf
+status: executing
+stopped_at: "Phase 127 planned (127-01, 127-02; checker passed, 1 info advisory); next /gsd-execute-phase 127"
+last_updated: "2026-10-22T11:19:39.519Z"
+last_activity: 2026-10-22
+last_activity_desc: Phase 127 planned (2 plans, 2 waves)
+state_head: 5fbb99f951595555867baf286dbdefcca6a6b058
 progress:
   total_phases: 5
   completed_phases: 4
-  total_plans: 14
+  total_plans: 16
   completed_plans: 14
   percent: 80
 ---
@@ -31,10 +31,10 @@ See: .planning/PROJECT.md (updated 2026-10-21 after Phase 126)
 
 ## Current Position
 
-Phase: 127 — Roster Actual Positions by Last Season
+Phase: 127 (Roster Actual Positions by Last Season) — READY TO EXECUTE
 Plan: Not started
-Status: Ready to discuss
-Last activity: 2026-10-21 — Phase 126 complete, transitioned to Phase 127
+Status: Ready to execute
+Last activity: 2026-10-22 — Phase 127 planned (2 plans, 2 waves)
 
 Progress: [████████░░] 80% (4/5 phases)
 

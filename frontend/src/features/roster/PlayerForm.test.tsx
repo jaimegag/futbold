@@ -65,7 +65,7 @@ describe('PlayerForm: no position field (POS-12)', () => {
   it('C: edit submit sends exactly {name, jerseyNumber}; no positions key travels', async () => {
     const fetchMock = stubFetch(200, { id: 7, name: 'New Name', jerseyNumber: 5, photoUrl: null, active: true });
     const editingPlayer: Player = {
-      id: 7, name: 'Old Name', jerseyNumber: 5, photoUrl: null, active: true, lastAppeared: null, joinedSeason: null,
+      id: 7, name: 'Old Name', jerseyNumber: 5, photoUrl: null, active: true, lastAppeared: null, joinedSeason: null, lastSeasonPositionMinutes: [],
     };
     const { onClose } = renderForm({ editingPlayer });
 

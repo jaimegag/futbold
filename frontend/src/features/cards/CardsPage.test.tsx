@@ -32,6 +32,7 @@ function makePlayer(overrides: Partial<Player> & { id: number; jerseyNumber: num
     active: true,
     lastAppeared: null,
     joinedSeason: null,
+    lastSeasonPositionMinutes: [],
     ...overrides,
   };
 }

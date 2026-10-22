@@ -1,6 +1,7 @@
 /**
  * Derives each player's "actual on-pitch role" from raw position minutes
- * (`player_match_position_minutes`, via `statsApi.getPositionBreakdown()`).
+ * (`player_match_position_minutes`), the players query's `lastSeasonPositionMinutes`:
+ * each player's own last season played (ROST-25).
  *
  * D-06: computed at read time from raw minutes, never by summing pre-rounded percentages.
  * D-07: positions below ACTUAL_ROLE_MIN_SHARE of the player's total minutes are dropped

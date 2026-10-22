@@ -24,8 +24,9 @@ export function RosterPage() {
   });
 
   // Actual Positions come from each player's own last season, picked server-side (ROST-25,
-  // D-127-06); the roster makes no second request for them (D-127-07). The `?? []` keeps a page
-  // that meets an API without the field rendering empty cells instead of throwing (T-124-04).
+  // D-127-06); the roster makes no second request for them (D-127-07). The type says the field is
+  // always present, but a bundle served against a pre-127 backend (deploy race) gets no key, so
+  // the runtime `?? []` renders empty cells there instead of throwing (T-124-04).
   const actualRoleByPlayerId = useMemo(() => {
     const map = new Map<number, string[]>();
     for (const p of players) {

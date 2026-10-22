@@ -33,7 +33,8 @@ public class PlayerService {
         return toResponse(player, loadActivity());
     }
 
-    // One snapshot for the player list and the aggregate rows; three queries total, never one per player.
+    // One transaction for the player list and the aggregate rows: a fixed number of statements, never
+    // one per player. READ COMMITTED gives each statement its own snapshot, which is fine for one manager.
     @Transactional(readOnly = true)
     public List<PlayerDto.PlayerResponse> findAll() {
         PlayerActivity activity = loadActivity();

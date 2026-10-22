@@ -2,7 +2,10 @@ package com.futbold.player;
 
 import jakarta.validation.constraints.*;
 
+import com.futbold.stats.StatsDto;
+
 import java.time.LocalDate;
+import java.util.List;
 
 public class PlayerDto {
 
@@ -14,7 +17,8 @@ public class PlayerDto {
         String photoUrl,
         boolean active,
         LocalDate lastAppeared,
-        String joinedSeason
+        String joinedSeason,
+        List<StatsDto.PositionMinuteResponse> lastSeasonPositionMinutes
     ) {}
 
     // Create request

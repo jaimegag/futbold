@@ -47,4 +47,23 @@ public interface PlayerRepository extends JpaRepository<Player, Long> {
             GROUP BY ms.player.id
             """)
     List<Object[]> findJoinedSeasons();
+
+    /**
+     * Per player, season and position, the summed position minutes (D-127-01, D-127-02, D-127-05).
+     * Same join as the stats package's findPositionBreakdown, but grouped by tournament season so
+     * tournaments sharing one season string merge. No WHERE clause: null-season groups come back so
+     * the service can apply D-127-03/D-127-04, and no match-status filter is added (D-127-05).
+     * Returns [playerId, season or null, position, Long minutes], ordered by player, season, minutes
+     * descending, then position code (ties); a player with no position minutes is absent.
+     */
+    @Query("""
+            SELECT pms.player.id, t.season, pmpm.position, SUM(pmpm.minutes)
+            FROM PlayerMatchPositionMinute pmpm
+            JOIN pmpm.stat pms
+            JOIN pms.match m
+            JOIN m.tournament t
+            GROUP BY pms.player.id, t.season, pmpm.position
+            ORDER BY pms.player.id, t.season, SUM(pmpm.minutes) DESC, pmpm.position
+            """)
+    List<Object[]> findSeasonPositionMinutes();
 }

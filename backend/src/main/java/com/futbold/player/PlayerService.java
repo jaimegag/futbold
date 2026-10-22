@@ -1,5 +1,6 @@
 package com.futbold.player;
 
+import com.futbold.stats.StatsDto;
 import com.futbold.storage.StorageService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -12,6 +13,7 @@ import org.springframework.web.server.ResponseStatusException;
 
 import java.io.IOException;
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -31,7 +33,7 @@ public class PlayerService {
         return toResponse(player, loadActivity());
     }
 
-    // One snapshot for the player list and the aggregate rows; two queries total, never one per player.
+    // One snapshot for the player list and the aggregate rows; three queries total, never one per player.
     @Transactional(readOnly = true)
     public List<PlayerDto.PlayerResponse> findAll() {
         PlayerActivity activity = loadActivity();
@@ -122,8 +124,14 @@ public class PlayerService {
             .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Player not found"));
     }
 
-    /** Whole-team attendance facts, each keyed by player id; an absent id reads as null (D-05/D-11). */
-    private record PlayerActivity(Map<Long, LocalDate> lastAppeared, Map<Long, String> joinedSeason) {}
+    /**
+     * Whole-team attendance facts, each keyed by player id; an absent id reads as null (D-05/D-11),
+     * except lastSeasonPositionMinutes, where an absent id reads as an empty list (D-127-06).
+     */
+    private record PlayerActivity(
+        Map<Long, LocalDate> lastAppeared,
+        Map<Long, String> joinedSeason,
+        Map<Long, List<StatsDto.PositionMinuteResponse>> lastSeasonPositionMinutes) {}
 
     private PlayerActivity loadActivity() {
         Map<Long, LocalDate> lastAppeared = new HashMap<>();
@@ -134,13 +142,46 @@ public class PlayerService {
         for (Object[] row : playerRepository.findJoinedSeasons()) {
             joinedSeason.put((Long) row[0], (String) row[1]);
         }
-        return new PlayerActivity(lastAppeared, joinedSeason);
+        Map<Long, List<StatsDto.PositionMinuteResponse>> lastSeasonPositionMinutes =
+            pickLastSeasonPositionMinutes(playerRepository.findSeasonPositionMinutes());
+        return new PlayerActivity(lastAppeared, joinedSeason, lastSeasonPositionMinutes);
+    }
+
+    /**
+     * Reduces per-season rows [playerId, season or null, position, Long minutes] to each player's
+     * per-position minutes in his own last season (D-127-01: lexical MAX of the non-null seasons,
+     * the mirror of Joined's MIN). The rows already sum across tournaments sharing a season string
+     * (D-127-02), and keep the query's order: minutes descending. Null-season rows are skipped for a
+     * player who has a real season (D-127-03). The result never decides on minutes_played (D-127-05).
+     */
+    private static Map<Long, List<StatsDto.PositionMinuteResponse>> pickLastSeasonPositionMinutes(
+            List<Object[]> rows) {
+        Map<Long, String> lastSeason = new HashMap<>();
+        for (Object[] row : rows) {
+            String season = (String) row[1];
+            if (season != null) {
+                lastSeason.merge((Long) row[0], season, (a, b) -> a.compareTo(b) >= 0 ? a : b);
+            }
+        }
+        Map<Long, List<StatsDto.PositionMinuteResponse>> result = new HashMap<>();
+        for (Object[] row : rows) {
+            Long playerId = (Long) row[0];
+            String season = (String) row[1];
+            if (season == null || !season.equals(lastSeason.get(playerId))) {
+                continue;
+            }
+            long minutes = (Long) row[3];
+            result.computeIfAbsent(playerId, k -> new ArrayList<>())
+                .add(new StatsDto.PositionMinuteResponse((String) row[2], (int) minutes));
+        }
+        return result;
     }
 
     private PlayerDto.PlayerResponse toResponse(Player p, PlayerActivity activity) {
         return new PlayerDto.PlayerResponse(
             p.getId(), p.getName(), p.getJerseyNumber(), p.getPhotoUrl(), p.isActive(),
-            activity.lastAppeared().get(p.getId()), activity.joinedSeason().get(p.getId())
+            activity.lastAppeared().get(p.getId()), activity.joinedSeason().get(p.getId()),
+            activity.lastSeasonPositionMinutes().getOrDefault(p.getId(), List.of())
         );
     }
 }

@@ -106,6 +106,92 @@ class PlayerControllerIT {
         return byName;
     }
 
+    private long insertStat(long matchId, long playerId, int minutesPlayed) {
+        // Generated id (never explicit): seedActivity's rows advance the BIGSERIAL sequence.
+        return jdbcTemplate.queryForObject("""
+            INSERT INTO player_match_stats (match_id, player_id, minutes_played, source)
+            VALUES (?, ?, ?, 'MANUAL') RETURNING id
+            """, Long.class, matchId, playerId, minutesPlayed);
+    }
+
+    private void insertPositionMinutes(long statId, String position, int minutes) {
+        jdbcTemplate.update(
+            "INSERT INTO player_match_position_minutes (stat_id, position, minutes) VALUES (?, ?, ?)",
+            statId, position, minutes);
+    }
+
+    /**
+     * Multi-season position-minute fixture (Phase 127). Tournaments: 1 Winter League and 2 Spring Cup
+     * share '2025-26', 3 Fall League '2024-25', 4 Friendly NULL, 5 Next League '2026-27'.
+     * Matches m1..m5 sit in tournaments t1, t2, t3, t4, t5 respectively.
+     */
+    private Map<String, Long> seedPositionMinutes() {
+        Map<String, Long> ids = new java.util.LinkedHashMap<>();
+        String[] names = {"Current", "Lapsed", "NullOnly", "MixedNull", "ZeroLatest", "Never"};
+        int jersey = 20;
+        for (String name : names) {
+            var created = restTemplate.postForEntity(baseUrl(),
+                new PlayerDto.CreatePlayerRequest(name, jersey++), PlayerDto.PlayerResponse.class).getBody();
+            ids.put(name, created.id());
+        }
+        jdbcTemplate.execute("""
+            INSERT INTO tournaments (id, name, format, season) VALUES
+              (1, 'Winter League', 'LEAGUE', '2025-26'),
+              (2, 'Spring Cup',    'CUP',    '2025-26'),
+              (3, 'Fall League',   'LEAGUE', '2024-25'),
+              (4, 'Friendly',      'LEAGUE', NULL),
+              (5, 'Next League',   'LEAGUE', '2026-27')
+            """);
+        jdbcTemplate.execute("""
+            INSERT INTO matches (id, tournament_id, match_date, opponent, status) VALUES
+              (1, 1, DATE '2025-11-08', 'Opp A', 'COMPLETED'),
+              (2, 2, DATE '2026-04-11', 'Opp B', 'COMPLETED'),
+              (3, 3, DATE '2024-10-05', 'Opp C', 'COMPLETED'),
+              (4, 4, DATE '2026-05-02', 'Opp D', 'COMPLETED'),
+              (5, 5, DATE '2026-09-12', 'Opp E', 'COMPLETED')
+            """);
+        long current = ids.get("Current");
+        long lapsed = ids.get("Lapsed");
+        long nullOnly = ids.get("NullOnly");
+        long mixedNull = ids.get("MixedNull");
+        long zeroLatest = ids.get("ZeroLatest");
+
+        // Current: 2024-25 GK 60; 2025-26 CB 30+20, ST 10, CM 40 across two tournaments; a 2026-27
+        // stats row (50 minutes played) with no position rows.
+        insertPositionMinutes(insertStat(3, current, 60), "GK", 60);
+        long c1 = insertStat(1, current, 40);
+        insertPositionMinutes(c1, "CB", 30);
+        insertPositionMinutes(c1, "ST", 10);
+        long c2 = insertStat(2, current, 60);
+        insertPositionMinutes(c2, "CB", 20);
+        insertPositionMinutes(c2, "CM", 40);
+        insertStat(5, current, 50);
+
+        // Lapsed: minutes only in 2024-25.
+        long l1 = insertStat(3, lapsed, 60);
+        insertPositionMinutes(l1, "LB", 45);
+        insertPositionMinutes(l1, "CM", 15);
+
+        // NullOnly: minutes only in the null-season Friendly.
+        insertPositionMinutes(insertStat(4, nullOnly, 70), "ST", 70);
+
+        // MixedNull: larger null-season minutes next to a smaller real-season one.
+        insertPositionMinutes(insertStat(4, mixedNull, 80), "GK", 80);
+        insertPositionMinutes(insertStat(1, mixedNull, 25), "RB", 25);
+
+        // ZeroLatest: 2024-25 CM 30, then a 2025-26 row recording zero minutes.
+        insertPositionMinutes(insertStat(3, zeroLatest, 30), "CM", 30);
+        insertPositionMinutes(insertStat(2, zeroLatest, 0), "ST", 0);
+
+        // Never: no stats row at all.
+        return ids;
+    }
+
+    @SuppressWarnings("unchecked")
+    private List<Map<String, Object>> lastSeasonMinutes(Map<String, Map<String, Object>> byName, String name) {
+        return (List<Map<String, Object>>) byName.get(name).get("lastSeasonPositionMinutes");
+    }
+
     @Test
     void createPlayer_returnsCreatedWithId() {
         var req = new PlayerDto.CreatePlayerRequest("Alice Smith", 10);
@@ -244,6 +330,24 @@ class PlayerControllerIT {
         // Only a null-season tournament, and no squad at all, both read null (D-09, D-11).
         assertThat(byName.get("NullSeasonOnly")).containsEntry("joinedSeason", null);
         assertThat(byName.get("Never")).containsEntry("joinedSeason", null);
+    }
+
+    @Test
+    void getAll_lastSeasonPositionMinutes_isEachPlayersOwnLastSeason() {
+        seedPositionMinutes();
+
+        var byName = getAllByName();
+
+        // D-127-01/02/05: Current's last season is 2025-26 (2024-25 GK 60 is absent). CB sums Winter
+        // League's 30 and Spring Cup's 20, which share the season string. His 2026-27 stats row has no
+        // position rows, so 2026-27 is not his last season. Minutes descending.
+        assertThat(lastSeasonMinutes(byName, "Current"))
+            .extracting(m -> m.get("position"), m -> m.get("minutes"))
+            .containsExactly(tuple("CB", 50), tuple("CM", 40), tuple("ST", 10));
+        // ROADMAP criteria 2 and 4: Lapsed is scored on his own last season 2024-25, not Current's.
+        assertThat(lastSeasonMinutes(byName, "Lapsed"))
+            .extracting(m -> m.get("position"), m -> m.get("minutes"))
+            .containsExactly(tuple("LB", 45), tuple("CM", 15));
     }
 
     @Test

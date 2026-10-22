@@ -64,7 +64,7 @@ is dropped.
 - [x] **Phase 123: Preferred Positions Removal** - A manager adds and edits players with no position choice, preferred positions are gone from the roster, the player view and the player API, and Flyway V18 drops `player_positions` after its data is exported to a local file (completed 2026-10-18)
 - [x] **Phase 124: Roster Rework** - `/roster` is built around actual positions: color-coded group badges, labeled text-pill actions under a centered header, a sortable Last appeared column, a season tag, and no keyboard route to a deactivated player's name (completed 2026-10-19)
 - [x] **Phase 125: Railway Teardown & Paused Docs** - A runbook takes Railway to $0, and the workflow, setup doc, README and CLAUDE.md all describe Railway as paused with Cloud Run as the only live deploy target (completed 2026-10-20)
-- [ ] **Phase 126: Residuals Paydown** - The v5.9 and v5.10 named residuals this milestone took on are closed: 7v7 import refusal wording, a NULL-squad-size test, the card tier tie-break, squad size locked once matches exist, a failed-Regenerate test, and two doc fixes
+- [x] **Phase 126: Residuals Paydown** - The v5.9 and v5.10 named residuals this milestone took on are closed: 7v7 import refusal wording, a NULL-squad-size test, the card tier tie-break, squad size locked once matches exist, a failed-Regenerate test, and two doc fixes (completed 2026-10-21)
 - [ ] **Phase 127: Roster Actual Positions by Last Season** - Each player's Actual Positions badges on `/roster` come from their own last season played instead of all time
 
 <details>
@@ -432,7 +432,7 @@ forward, each with the smallest change that closes it and no new guard.
      is written down (DOC-29). The four archived SUMMARY files that use the `requirements-addressed`
      key use `requirements-completed` instead, so `summary-extract` reads them (DOC-30).
 
-**Plans**: 5/5 plans executed
+**Plans**: 5/5 plans complete
 
 Plans:
 **Wave 1**
@@ -503,7 +503,7 @@ The UI hint is no because the badge markup is unchanged; only the data behind it
 | 123 — Preferred Positions Removal | 4/4 | Complete    | 2026-10-18 |
 | 124 — Roster Rework | 3/3 | Complete    | 2026-10-19 |
 | 125 — Railway Teardown & Paused Docs | 2/2 | Complete    | 2026-10-20 |
-| 126 — Residuals Paydown | 5/5 | In Progress | - |
+| 126 — Residuals Paydown | 5/5 | Complete    | 2026-10-21 |
 | 127 — Roster Actual Positions by Last Season | 0/TBD | Not started | - |
 
 Phases 1–122 (v0.1–v5.10): all complete — see `.planning/milestones/` for per-milestone detail.

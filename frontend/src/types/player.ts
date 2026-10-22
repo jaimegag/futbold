@@ -1,3 +1,5 @@
+import type { PositionMinute } from './stats';
+
 // D-99-01/D-99-03/D-116-11: pitch order — y descending (back line and forward line each banded into
 // one row), then x ascending. LW/RW (y=18) and ST (y=14) form the forward band, so the forward line is
 // banded too and reads LW, ST, RW.
@@ -17,6 +19,8 @@ export interface Player {
   lastAppeared: string | null;
   /** Season (e.g. '2025-26') of the player's earliest qualifying squad, or null (D-12). */
   joinedSeason: string | null;
+  /** Per-position minutes in the player's own last season played, picked server-side; [] when he has no recorded minutes (D-127-01 to D-127-06). Roster-only: never on the player-view API (T-124-01). */
+  lastSeasonPositionMinutes: PositionMinute[];
 }
 
 export interface CreatePlayerDto {

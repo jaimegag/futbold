@@ -11,10 +11,18 @@ vi.mock('@/hooks/useCanWrite', () => ({
 
 // ROST-22 / D-03: the exact JSON shape Plan 01's IT pins for GET /api/players. Only fetch is
 // stubbed, so the date travels through the real playersApi, useQuery and PlayerTable.
+// ROST-25 / D-127-06: lastSeasonPositionMinutes is each player's own last season, picked server-side.
+// Alex's ST is 5 of 95 minutes, under the 10% floor deriveActualRoles still applies.
 const PLAYERS = [
-  { id: 1, name: 'Alex Ruiz', jerseyNumber: 11, photoUrl: null, active: true, lastAppeared: '2026-03-21', joinedSeason: '2024-25' },
-  { id: 2, name: 'Dana Kim', jerseyNumber: 2, photoUrl: null, active: true, lastAppeared: null, joinedSeason: null },
+  {
+    id: 1, name: 'Alex Ruiz', jerseyNumber: 11, photoUrl: null, active: true, lastAppeared: '2026-03-21', joinedSeason: '2024-25',
+    lastSeasonPositionMinutes: [{ position: 'CB', minutes: 50 }, { position: 'CM', minutes: 40 }, { position: 'ST', minutes: 5 }],
+  },
+  { id: 2, name: 'Dana Kim', jerseyNumber: 2, photoUrl: null, active: true, lastAppeared: null, joinedSeason: null, lastSeasonPositionMinutes: [] },
 ];
+
+// A disagreeing all-time breakdown: only the pre-phase RosterPage requests it, and it would show GK for Alex.
+const ALL_TIME_BREAKDOWN = [{ playerId: 1, playerName: 'Alex Ruiz', positionMinutes: [{ position: 'GK', minutes: 500 }] }];
 
 function stubFetch() {
   vi.stubGlobal(
@@ -23,7 +31,11 @@ function stubFetch() {
       Promise.resolve({
         ok: true,
         status: 200,
-        json: async () => (String(url).endsWith('/api/players') ? PLAYERS : []),
+        json: async () => {
+          if (String(url).endsWith('/api/players')) return PLAYERS;
+          if (String(url).includes('/stats/position-breakdown')) return ALL_TIME_BREAKDOWN;
+          return [];
+        },
       }),
     ),
   );
@@ -69,6 +81,41 @@ describe('RosterPage: Last appeared column (ROST-22, D-03, D-04)', () => {
     expect(notPlayed.classList.contains('sr-only')).toBe(true);
     const dash = within(danaRow!).getAllByText('—').find((el) => el.getAttribute('aria-hidden') === 'true');
     expect(dash).toBeTruthy();
+  });
+});
+
+describe("RosterPage: Actual Positions from each player's own last season (ROST-25)", () => {
+  it('R2: badges come from the players query in both layouts, the floor still applies, no breakdown request', async () => {
+    stubFetch();
+    renderPage();
+
+    const table = await screen.findByRole('table');
+    const rows = within(table).getAllByRole('row');
+    const alexRow = rows.find((r) => within(r).queryByText('Alex Ruiz'))!;
+    const danaRow = rows.find((r) => within(r).queryByText('Dana Kim'))!;
+    expect(alexRow).toBeTruthy();
+    expect(danaRow).toBeTruthy();
+
+    // Badges arrive with the players query (D-127-06), so await them.
+    expect(await within(alexRow).findByText('CB')).toBeTruthy();
+    expect(within(alexRow).getByText('CM')).toBeTruthy();
+    expect(within(alexRow).queryByText('ST')).toBeNull(); // 5 of 95 minutes: under the 10% floor
+    expect(within(alexRow).queryByText('GK')).toBeNull(); // the all-time breakdown is never read
+    for (const code of ['CB', 'CM', 'ST', 'GK']) {
+      expect(within(danaRow).queryByText(code)).toBeNull(); // [] renders no badge
+    }
+
+    // ROADMAP criterion 3: the card stack matches the table.
+    const cards = screen.getByTestId('roster-cards');
+    expect(within(cards).getAllByText('CB')).toHaveLength(1);
+    expect(within(cards).getAllByText('CM')).toHaveLength(1);
+    expect(within(cards).queryByText('ST')).toBeNull();
+    expect(within(cards).queryByText('GK')).toBeNull();
+
+    // D-127-07: the roster makes no all-time breakdown request.
+    const fetchMock = globalThis.fetch as unknown as ReturnType<typeof vi.fn>;
+    const urls = fetchMock.mock.calls.map((c) => String(c[0]));
+    expect(urls.some((u) => u.includes('/stats/position-breakdown'))).toBe(false);
   });
 });
 

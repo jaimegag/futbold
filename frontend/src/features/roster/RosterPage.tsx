@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Button } from '@/components/ui/button';
 import { PageShell } from '@/components/layout/PageShell';
@@ -8,7 +8,6 @@ import { GetLinkDialog } from './GetLinkDialog';
 import { deriveActualRoles } from './actualRole';
 import { useDeactivatePlayer, useReactivatePlayer, useDeletePlayer } from './usePlayerMutations';
 import { playersApi } from '@/api/players';
-import { statsApi } from '@/api/stats';
 import { useCanWrite } from '@/hooks/useCanWrite';
 import { queryKeys } from '@/lib/queryKeys';
 import type { Player } from '@/types/player';
@@ -24,34 +23,16 @@ export function RosterPage() {
     queryFn: playersApi.getAll,
   });
 
-  // Reuses the existing all-time, all-players position-breakdown read path
-  // (no new backend endpoint, D-06) to derive each player's actual on-pitch
-  // role. Not gated on the roster's own loading/error state — the roster
-  // should render with silent empty Actual Positions cells while this is pending.
-  const { data: positionBreakdown = [], error: positionBreakdownError } = useQuery({
-    queryKey: queryKeys.stats.positionBreakdown('all-time', [], []),
-    queryFn: () => statsApi.getPositionBreakdown(),
-  });
-
-  // A failed breakdown fetch degrades to the same empty Actual Positions cells as a
-  // legitimate no-minutes player (D-09). Log it so a persistent backend failure is
-  // diagnosable rather than silently indistinguishable from the expected empty state.
-  useEffect(() => {
-    if (positionBreakdownError) {
-      console.error(
-        'Failed to load position breakdown; roster Actual Positions cells will be empty.',
-        positionBreakdownError,
-      );
-    }
-  }, [positionBreakdownError]);
-
+  // Actual Positions come from each player's own last season, picked server-side (ROST-25,
+  // D-127-06); the roster makes no second request for them (D-127-07). The `?? []` keeps a page
+  // that meets an API without the field rendering empty cells instead of throwing (T-124-04).
   const actualRoleByPlayerId = useMemo(() => {
     const map = new Map<number, string[]>();
-    for (const pb of positionBreakdown) {
-      map.set(pb.playerId, deriveActualRoles(pb.positionMinutes));
+    for (const p of players) {
+      map.set(p.id, deriveActualRoles(p.lastSeasonPositionMinutes ?? []));
     }
     return map;
-  }, [positionBreakdown]);
+  }, [players]);
 
   const deactivate = useDeactivatePlayer();
   const reactivate = useReactivatePlayer();

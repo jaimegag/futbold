@@ -5,11 +5,11 @@ milestone_name: Roster Rework, Residuals & Railway Off
 current_phase: 127
 current_phase_name: Roster Actual Positions by Last Season
 status: planning
-stopped_at: Phase 126 complete; Phase 127 not yet discussed (no 127-CONTEXT.md, no 127-UI-SPEC.md)
-last_updated: "2026-10-22T03:01:02.634Z"
+stopped_at: "Phase 127 context gathered (127-CONTEXT.md); no UI-SPEC needed (UI hint: no); next /gsd-plan-phase 127"
+last_updated: "2026-10-22T03:17:12.956Z"
 last_activity: 2026-10-21
 last_activity_desc: Phase 126 complete, transitioned to Phase 127
-state_head: 864073d1a69a659ceb4dbdf439994eb3b97685a4
+state_head: 1904ea1c2469863ebcd8b5da43459b359ce08abf
 progress:
   total_phases: 5
   completed_phases: 4
@@ -323,9 +323,9 @@ promoted from PROJECT.md, and one Phase 80 residual. Same posture as v4.1 and v4
 
 ## Session Continuity
 
-Last session: 2026-10-21T16:55:02.264Z
-Stopped at: Phase 126 complete; Phase 127 not yet discussed (no 127-CONTEXT.md, no 127-UI-SPEC.md)
-Resume file: None
+Last session: 2026-10-22T03:17:12.701Z
+Stopped at: Phase 127 context gathered (127-CONTEXT.md); no UI-SPEC needed (UI hint: no); next /gsd-plan-phase 127
+Resume file: .planning/phases/127-roster-actual-positions-by-last-season/127-CONTEXT.md
 
 ## Operator Next Steps
 

@@ -5,17 +5,16 @@ milestone_name: Roster Rework, Residuals & Railway Off
 current_phase: 127
 current_phase_name: Roster Actual Positions by Last Season
 status: executing
-stopped_at: "Phase 127 planned (127-01, 127-02; checker passed, 1 info advisory); next /gsd-execute-phase 127"
-last_updated: "2026-10-22T11:19:39.519Z"
+stopped_at: Completed 127-01-PLAN.md
+last_updated: "2026-10-22T12:59:10.289Z"
 last_activity: 2026-10-22
-last_activity_desc: Phase 127 planned (2 plans, 2 waves)
-state_head: 5fbb99f951595555867baf286dbdefcca6a6b058
+last_activity_desc: Phase 127 execution started
+state_head: 7a62d024b3b577187569bc1119728e4c42096443
 progress:
   total_phases: 5
   completed_phases: 4
   total_plans: 16
   completed_plans: 14
-  percent: 80
 ---
 
 # Project State: Futbold
@@ -31,10 +30,10 @@ See: .planning/PROJECT.md (updated 2026-10-21 after Phase 126)
 
 ## Current Position
 
-Phase: 127 (Roster Actual Positions by Last Season) — READY TO EXECUTE
-Plan: Not started
+Phase: 127 (Roster Actual Positions by Last Season) — EXECUTING
+Plan: 2 of 2
 Status: Ready to execute
-Last activity: 2026-10-22 — Phase 127 planned (2 plans, 2 waves)
+Last activity: 2026-10-22 — Phase 127 execution started
 
 Progress: [████████░░] 80% (4/5 phases)
 
@@ -323,9 +322,9 @@ promoted from PROJECT.md, and one Phase 80 residual. Same posture as v4.1 and v4
 
 ## Session Continuity
 
-Last session: 2026-10-22T03:17:12.701Z
-Stopped at: Phase 127 context gathered (127-CONTEXT.md); no UI-SPEC needed (UI hint: no); next /gsd-plan-phase 127
-Resume file: .planning/phases/127-roster-actual-positions-by-last-season/127-CONTEXT.md
+Last session: 2026-10-22T12:59:10.035Z
+Stopped at: Completed 127-01-PLAN.md
+Resume file: None
 
 ## Operator Next Steps
 
@@ -478,6 +477,7 @@ Resume file: .planning/phases/127-roster-actual-positions-by-last-season/127-CON
 | Phase 126 P03 | 4 min | 2 tasks | 3 files |
 | Phase 126 P04 | 3 min | 3 tasks | 13 files |
 | Phase 126 P05 | 8 min | 3 tasks | 7 files |
+| Phase 127 P01 | 25min | 2 tasks | 5 files |
 
 ## Decisions
 
@@ -651,6 +651,7 @@ Resume file: .planning/phases/127-roster-actual-positions-by-last-season/127-CON
 - [Phase 126]: 126-03: card tiers rank by rounded pct, then raw minutes, then pitch order (CARD-27); TEST-28 R7 is test-only, GetLinkDialog.tsx unchanged
 - [Phase 126]: 126-04: Squad Size lock is strict editingTournament?.hasMatches === true; note via FormDescription; stale-form 409 shown through the existing root error (no new error UI)
 - [Phase 126]: 126-05: DOC-30 key is requirements-completed (operator option-a, commit a0a6cdcc), not requirements; 119-05 stays a named residual
+- [Phase 127]: Reused StatsDto.PositionMinuteResponse for lastSeasonPositionMinutes; HAVING SUM(minutes)>0 so a zero-minute newest season is never a last season
 
 ## Deferred Items — Acknowledged at Milestone Close
 

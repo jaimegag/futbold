@@ -33,23 +33,34 @@ interface PlayerTableProps {
 // TanStack inverts the comparator for descending.
 const ACTIVE_GROUP_SORT: SortingState[number] = { id: 'active', desc: true };
 
+// D-128-04: pinned trailing key that orders rows tying on Last appeared or Joined (two missing
+// values) by jersey number ascending. It exists only while one of those two columns is sorted, so
+// ROST-11's input-order behavior with no user sort is untouched.
+const JERSEY_TIEBREAK_SORT: SortingState[number] = { id: 'jerseyTiebreak', desc: false };
+const ACTIVITY_SORT_IDS = new Set(['lastAppeared', 'joinedSeason']);
+
 /**
- * Normalizes any sorting state into the shape we store: the pinned grouping key first,
- * exactly once, followed by the user's own sort.
+ * Normalizes any sorting state into the shape we store: the pinned grouping key first, exactly
+ * once, followed by the user's own sort, then the pinned jersey tiebreak only while Last appeared
+ * or Joined is sorted.
  */
-function withActiveFirst(userSorting: SortingState): SortingState {
-  return [ACTIVE_GROUP_SORT, ...userSorting.filter((entry) => entry.id !== ACTIVE_GROUP_SORT.id)];
+function withPinnedKeys(userSorting: SortingState): SortingState {
+  const user = userSorting.filter(
+    (entry) => entry.id !== ACTIVE_GROUP_SORT.id && entry.id !== JERSEY_TIEBREAK_SORT.id
+  );
+  const needsTiebreak = user.some((entry) => ACTIVITY_SORT_IDS.has(entry.id));
+  return [ACTIVE_GROUP_SORT, ...user, ...(needsTiebreak ? [JERSEY_TIEBREAK_SORT] : [])];
 }
 
-const INITIAL_SORTING: SortingState = withActiveFirst([
+const INITIAL_SORTING: SortingState = withPinnedKeys([
   { id: 'jerseyNumber', desc: false }, // default sort: jersey number ascending
 ]);
 
 // Hoisted so `initialState` is not a fresh object literal on every render.
-const INITIAL_COLUMN_VISIBILITY = { active: false };
+const INITIAL_COLUMN_VISIBILITY = { active: false, jerseyTiebreak: false };
 
 export function PlayerTable({ players, canWrite, actualRoleByPlayerId, onEdit, onDeactivate, onReactivate, onDelete, onGetLink }: PlayerTableProps) {
-  // Stores the COMPOSED sorting (pinned grouping key first), NOT the user's sort alone.
+  // Stores the COMPOSED sorting (pinned keys), NOT the user's sort alone.
   //
   // This matters for more than tidiness: the previous version recomposed
   // `[ACTIVE_GROUP_SORT, ...sorting]` during every render and passed that brand-new array
@@ -60,13 +71,23 @@ export function PlayerTable({ players, canWrite, actualRoleByPlayerId, onEdit, o
   // keep the reference stable here rather than relying on a test to catch a regression.
   const [sorting, setSorting] = useState<SortingState>(INITIAL_SORTING);
 
-  const columns = buildColumns({ onEdit, onDeactivate, onReactivate, onDelete, onGetLink }, canWrite, actualRoleByPlayerId);
+  const columns = buildColumns({ onEdit, onDeactivate, onReactivate, onDelete, onGetLink }, canWrite, actualRoleByPlayerId, sorting);
 
   // TanStack hands this either a new SortingState or an updater function. Resolve it
   // against the CURRENT stored state (via the functional form, so no stale closure), then
-  // re-normalize so the pinned key stays first and is never duplicated.
+  // re-normalize so the pinned keys stay in place and are never duplicated.
+  //
+  // The updater is handed the stored sorting WITHOUT the trailing jersey tiebreak: TanStack
+  // toggles (and on the third click removes) a clicked column only when it is the last entry of
+  // the state it is handed, so a trailing pinned key would turn the third click into a replace.
   const handleSortingChange: OnChangeFn<SortingState> = (updater) => {
-    setSorting((current) => withActiveFirst(typeof updater === 'function' ? updater(current) : updater));
+    setSorting((current) =>
+      withPinnedKeys(
+        typeof updater === 'function'
+          ? updater(current.filter((entry) => entry.id !== JERSEY_TIEBREAK_SORT.id))
+          : updater
+      )
+    );
   };
 
   const table = useReactTable({

@@ -2,7 +2,9 @@ import { render, screen, fireEvent, within } from '@testing-library/react';
 import { MemoryRouter, useLocation } from 'react-router-dom';
 import { vi } from 'vitest';
 import { useState, type ComponentProps } from 'react';
+import type { Row } from '@tanstack/react-table';
 import { PlayerTable } from './PlayerTable';
+import { nullsLastSortingFn } from './columns';
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
 import type { Player } from '@/types/player';
 
@@ -679,8 +681,8 @@ describe('PlayerTable', () => {
       for (const container of bothRenderers()) {
         const order = namesInOrder(container, ACTIVITY_PLAYERS.map((p) => p.name));
         expect(order.slice(0, 2)).toEqual(['Mia Lopez', 'Alex Ruiz']);
-        // Two null rows are not ordered by contract (sortUndefined 'last' returns 1 for a pair).
-        expect(order.slice(2, 4).sort()).toEqual(['Dana Kim', 'Ivy Chen']);
+        // Two missing rows order by jersey ascending (Dana 2, then Ivy 4): D-128-04.
+        expect(order.slice(2, 4)).toEqual(['Dana Kim', 'Ivy Chen']);
         expect(order.slice(4)).toEqual(['Dorian Wells', 'Zane Myers']);
         expectNoInactiveAboveActive(order, ACTIVITY_ACTIVE);
       }
@@ -694,9 +696,64 @@ describe('PlayerTable', () => {
       for (const container of bothRenderers()) {
         const order = namesInOrder(container, ACTIVITY_PLAYERS.map((p) => p.name));
         expect(order.slice(0, 2)).toEqual(['Alex Ruiz', 'Mia Lopez']);
-        expect(order.slice(2, 4).sort()).toEqual(['Dana Kim', 'Ivy Chen']);
+        // Still jersey ascending when the column is descending: D-128-04.
+        expect(order.slice(2, 4)).toEqual(['Dana Kim', 'Ivy Chen']);
         expect(order.slice(4)).toEqual(['Zane Myers', 'Dorian Wells']);
         expectNoInactiveAboveActive(order, ACTIVITY_ACTIVE);
+      }
+    });
+
+    it('S5: two never-played actives order by jersey in both directions, and a third click still clears the sort', () => {
+      // Input order is deliberately the reverse of jersey order for the null pair (8 before 3).
+      const players = [
+        makePlayer({ id: 1, name: 'Pat Ortiz', jerseyNumber: 8, lastAppeared: null }),
+        makePlayer({ id: 2, name: 'Lee Park', jerseyNumber: 3, lastAppeared: null }),
+        makePlayer({ id: 3, name: 'Alex Ruiz', jerseyNumber: 11, lastAppeared: '2026-03-21' }),
+      ];
+      const names = players.map((p) => p.name);
+      renderTable({ players });
+
+      clickHeaderByTestId('header-lastAppeared', 1);
+      expect(ariaSort('header-lastAppeared')).toBe('descending');
+      for (const container of bothRenderers()) {
+        expect(namesInOrder(container, names)).toEqual(['Alex Ruiz', 'Lee Park', 'Pat Ortiz']);
+      }
+
+      clickHeaderByTestId('header-lastAppeared', 1);
+      expect(ariaSort('header-lastAppeared')).toBe('ascending');
+      for (const container of bothRenderers()) {
+        expect(namesInOrder(container, names)).toEqual(['Alex Ruiz', 'Lee Park', 'Pat Ortiz']);
+      }
+
+      clickHeaderByTestId('header-lastAppeared', 1);
+      expect(ariaSort('header-lastAppeared')).toBe('none');
+      for (const container of bothRenderers()) {
+        expect(namesInOrder(container, names)).toEqual(['Pat Ortiz', 'Lee Park', 'Alex Ruiz']);
+      }
+    });
+
+    it('S6: nullsLastSortingFn returns 0 for two missing rows and places a missing row last in both directions', () => {
+      const fakeRow = (value: string | null | undefined) =>
+        ({ getValue: () => value }) as unknown as Row<Player>;
+      for (const desc of [false, true]) {
+        const fn = nullsLastSortingFn('lastAppeared', desc);
+        const compare = (a: string | null | undefined, b: string | null | undefined) =>
+          fn(fakeRow(a), fakeRow(b), 'lastAppeared');
+        const lastWhenAscending = desc ? -1 : 1;
+
+        // Two missing rows: 0 in both argument orders, so the next sort key decides.
+        expect(compare(undefined, undefined)).toBe(0);
+        expect(compare(null, undefined)).toBe(0);
+        expect(compare(undefined, null)).toBe(0);
+        // A missing row against a present one: pre-flipped by direction (TanStack negates desc).
+        expect(compare(null, '2026-03-21')).toBe(lastWhenAscending);
+        expect(compare('2026-03-21', null)).toBe(-lastWhenAscending);
+        expect(compare(undefined, '2026-03-21')).toBe(lastWhenAscending);
+        expect(compare('2026-03-21', undefined)).toBe(-lastWhenAscending);
+        // Two present values compare as plain strings.
+        expect(compare('2026-03-21', '2025-10-04')).toBe(1);
+        expect(compare('2025-10-04', '2026-03-21')).toBe(-1);
+        expect(compare('2026-03-21', '2026-03-21')).toBe(0);
       }
     });
 

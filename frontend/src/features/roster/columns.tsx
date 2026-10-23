@@ -1,4 +1,4 @@
-import { type ColumnDef, type Row } from '@tanstack/react-table';
+import { type ColumnDef, type Row, type SortingFn, type SortingState } from '@tanstack/react-table';
 import { Link } from 'react-router-dom';
 import { format, parseISO } from 'date-fns';
 import { PlayerAvatar } from './PlayerAvatar';
@@ -15,11 +15,44 @@ interface ColumnActions {
   onGetLink: (player: Player) => void;
 }
 
+/**
+ * Comparator for the Last appeared and Joined columns: a missing value (null or undefined) sorts
+ * last in both directions.
+ *
+ * Two missing rows return 0, which keeps the Array.prototype.sort contract (antisymmetric) and
+ * lets the next sort key decide (124 IN-01, D-128-04). The previous undefined-placement option
+ * returned 1 for a missing pair whichever argument came first, and never reached a later key.
+ *
+ * Columns using it map a missing value to null, never undefined: TanStack's default
+ * undefined-placement (1 unless a column overrides it) runs before the sortingFn and negates
+ * itself for a descending entry, so an undefined value would never reach this comparator.
+ *
+ * The missing row's sign is pre-flipped by `desc`, because TanStack negates a non-zero comparator
+ * result for a descending sort entry. That is what keeps a missing row last in both directions
+ * (124 D-05). Present values compare as plain strings: ISO dates and YYYY-YY seasons order
+ * lexically, the same result as the 'basic' fn this replaces.
+ */
+export function nullsLastSortingFn(columnId: string, desc: boolean): SortingFn<Player> {
+  const missingFirstArg = desc ? -1 : 1;
+  return (rowA, rowB) => {
+    const a = rowA.getValue<string | null | undefined>(columnId);
+    const b = rowB.getValue<string | null | undefined>(columnId);
+    const aMissing = a === null || a === undefined;
+    const bMissing = b === null || b === undefined;
+    if (aMissing && bMissing) return 0;
+    if (aMissing) return missingFirstArg;
+    if (bMissing) return -missingFirstArg;
+    return a < b ? -1 : a > b ? 1 : 0;
+  };
+}
+
 export function buildColumns(
   actions: ColumnActions,
   canWrite: boolean,
-  actualRoleByPlayerId: Map<number, string[]> = new Map()
+  actualRoleByPlayerId: Map<number, string[]> = new Map(),
+  sorting: SortingState = []
 ): ColumnDef<Player>[] {
+  const isDesc = (columnId: string) => sorting.find((entry) => entry.id === columnId)?.desc ?? false;
   const cols: ColumnDef<Player>[] = [
     {
       // ROST-11 / D-100-08: carries the active-first grouping comparator only. Hidden via
@@ -28,6 +61,16 @@ export function buildColumns(
       header: '',
       enableHiding: true,
       sortingFn: (a: Row<Player>, b: Row<Player>) => Number(a.original.active) - Number(b.original.active),
+    },
+    {
+      // D-128-04: pinned trailing tiebreak (jersey ascending) for rows that tie on Last appeared or
+      // Joined, i.e. two missing values. Hidden through columnVisibility in PlayerTable.tsx and never
+      // rendered. PlayerTable appends it to the sort only while Last appeared or Joined is sorted.
+      id: 'jerseyTiebreak',
+      header: '',
+      enableHiding: true,
+      accessorFn: (player) => player.jerseyNumber,
+      sortingFn: 'basic',
     },
     {
       id: 'photo',
@@ -85,16 +128,15 @@ export function buildColumns(
       // parseISO is ever called (T-124-04).
       id: 'lastAppeared',
       header: 'Last appeared',
-      accessorFn: (player) => player.lastAppeared ?? undefined,
-      // D-05: most recent first on the first click. 'basic' compares the ISO strings plainly
-      // (the 'auto' pick would choose alphanumeric for digit-bearing strings). sortUndefined
-      // 'last' puts never-played rows last in both directions; it handles undefined only,
-      // which is why the accessor maps null to undefined.
+      accessorFn: (player) => player.lastAppeared ?? null,
+      // D-05: most recent first on the first click. Never-played rows sort last in both
+      // directions and in jersey order among themselves (D-05, D-128-04), via nullsLastSortingFn
+      // and PlayerTable's pinned jersey tiebreak. The comparator compares the ISO strings plainly
+      // (the 'auto' pick would choose alphanumeric for digit-bearing strings).
       sortDescFirst: true,
-      sortUndefined: 'last',
-      sortingFn: 'basic',
+      sortingFn: nullsLastSortingFn('lastAppeared', isDesc('lastAppeared')),
       cell: ({ getValue }) => {
-        const value = getValue<string | undefined>();
+        const value = getValue<string | null>();
         if (!value) {
           return (
             <>
@@ -109,15 +151,15 @@ export function buildColumns(
     {
       // ROST-23 / D-07, D-08, D-11: season of the earliest qualifying squad, shown as stored.
       // sortDescFirst is explicit: TanStack's auto pick keys off the FIRST data row's value,
-      // and a null first row would otherwise flip the first click to descending.
+      // and a null first row would otherwise flip the first click to descending. Sorts like
+      // Last appeared: missing values last in both directions, then by jersey (D-128-04).
       id: 'joinedSeason',
       header: 'Joined',
-      accessorFn: (player) => player.joinedSeason ?? undefined,
+      accessorFn: (player) => player.joinedSeason ?? null,
       sortDescFirst: false,
-      sortUndefined: 'last',
-      sortingFn: 'basic',
+      sortingFn: nullsLastSortingFn('joinedSeason', isDesc('joinedSeason')),
       cell: ({ getValue }) => {
-        const value = getValue<string | undefined>();
+        const value = getValue<string | null>();
         if (!value) {
           return (
             <>

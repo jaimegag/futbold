@@ -230,6 +230,8 @@ export function PlayerTradingCard({
   const badges = selectCardBadges(cardStats?.positionBreakdown ?? []);
   // Tier assignment: rank by rounded pct, then raw minutes (CARD-27, D-126-03), to pick the top 4 positions
   // for primary/secondary/tertiary tiers. A remaining tie keeps selectCardBadges' pitch order (stable sort).
+  // pct is a monotone function of minutes over one shared total (cardBadges.ts), so this order is effectively
+  // by minutes; the minutes key only separates positions whose rounded pct ties (126 IN-02, D-128-09).
   const byPct = [...badges].sort((a, b) => b.pct - a.pct || b.minutes - a.minutes).slice(0, 4);
   const primaryPos = byPct[0]?.position ?? null;
   const secondarySet = new Set<string>();

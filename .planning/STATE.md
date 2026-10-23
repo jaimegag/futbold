@@ -2,17 +2,18 @@
 gsd_state_version: "1.0"
 milestone: v6.0
 milestone_name: Roster Rework, Residuals & Railway Off
-current_phase: 127
-status: planning
-stopped_at: Phase 128 context gathered; next /gsd-plan-phase 128 --skip-ui
-last_updated: "2026-10-23T03:39:41.859Z"
-last_activity: 2026-10-22
-last_activity_desc: Phase 127 complete
-state_head: 3742b7fd9e2e1ec37a1b2e1074fcfe64cda39fa9
+current_phase: 128
+current_phase_name: "Address tech debt: v6.0 review residuals"
+status: executing
+stopped_at: Phase 128 planned (4 plans, 2 waves); next /gsd-execute-phase 128
+last_updated: "2026-10-23T12:02:30.757Z"
+last_activity: 2026-10-23
+last_activity_desc: Phase 128 planned
+state_head: 9b0677e9e37e95c8de659d291353c330eb45d43a
 progress:
   total_phases: 6
   completed_phases: 5
-  total_plans: 16
+  total_plans: 20
   completed_plans: 16
 ---
 
@@ -29,12 +30,12 @@ See: .planning/PROJECT.md (updated 2026-10-22 after Phase 127)
 
 ## Current Position
 
-Phase: 127
-Plan: 2/2 complete
-Status: All phases complete
-Last activity: 2026-10-22 — Phase 127 complete
+Phase: 128 (Address tech debt: v6.0 review residuals) — READY TO EXECUTE
+Plan: 0/4 complete
+Status: Ready to execute
+Last activity: 2026-10-23 — Phase 128 planned
 
-Progress: [██████████] 100% (5/5 phases)
+Progress: [████████░░] 83% (5/6 phases)
 
 ## Milestone History — v5.1 (closed 2026-09-19)
 

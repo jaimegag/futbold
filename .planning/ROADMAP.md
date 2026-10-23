@@ -518,10 +518,18 @@ that the v6.0 milestone audit carried as tech debt are fixed, or deferred with a
 
 **UI hint**: no (D-128-13; plan with `--skip-ui`)
 
-**Plans:** 0 plans
+**Plans:** 4 plans
 
 Plans:
-- [ ] TBD (run /gsd-plan-phase 128 --skip-ui to break down)
+**Wave 1**
+
+- [ ] 128-01-PLAN.md — List caches refresh after match, squad, stats, import and season writes (126 WR-01). Tracer: useDeleteMatch invalidates tournaments.all and players.all, pinned by a red-checked spy test (D-128-01, D-128-02, D-128-03). Then create, update, squad update, import confirm, stats save and reset, and tournament update, each with its spy test, and the frontend gate
+- [ ] 128-02-PLAN.md — Roster table residuals (124 IN-01, IN-04, IN-05). Tracer: Last appeared and Joined sort through one consistent nulls-last comparator with a pinned jersey tiebreak, S3/S4 tightened and S5/S6 added (D-128-04). Then the divider and Delete grouped, the confirm tests looped over both action surfaces, the frontend gate and a 360px/768px browser check (D-128-07, D-128-08, D-128-13)
+- [ ] 128-03-PLAN.md — Backend and copy residuals (124 IN-02, IN-03, 126 IN-02, IN-03). Tracer: player create answers from an empty NO_ACTIVITY snapshot, pinned on the POST response (D-128-05). Then the IT seeds on database-assigned ids with mvn -B verify (D-128-06), the tier comparator comment (D-128-09) and the byte-identical lock message (D-128-10)
+
+**Wave 2** *(blocked on Wave 1 completion)*
+
+- [ ] 128-04-PLAN.md — Dispositions set to fixed with their commits, then every stale v6.0 verification report refreshed through /gsd-execute-phase NNN, with all five reading passed and planning state restored (D-128-11, D-128-12). Not autonomous: the operator runs the refreshes in a second session
 
 _Scope notes: Filed from the v6.0 milestone audit (`.planning/v6.0-MILESTONE-AUDIT.md`, tech-debt
 decision list). Candidates for discuss-phase to bound:
@@ -544,7 +552,7 @@ The Railway billing check (2026-10-28) stays a dated operator todo and is out of
 | 125 — Railway Teardown & Paused Docs | 2/2 | Complete    | 2026-10-20 |
 | 126 — Residuals Paydown | 5/5 | Complete    | 2026-10-21 |
 | 127 — Roster Actual Positions by Last Season | 2/2 | Complete    | 2026-10-22 |
-| 128 — Address tech debt: v6.0 review residuals | 0/0 | Not started | - |
+| 128 — Address tech debt: v6.0 review residuals | 0/4 | Not started | - |
 
 Phases 1–122 (v0.1–v5.10): all complete — see `.planning/milestones/` for per-milestone detail.
 

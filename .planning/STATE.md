@@ -5,11 +5,11 @@ milestone_name: Roster Rework, Residuals & Railway Off
 current_phase: 128
 current_phase_name: "Address tech debt: v6.0 review residuals"
 status: executing
-stopped_at: Completed 128-02-PLAN.md
-last_updated: "2026-10-23T13:24:30.054Z"
+stopped_at: Completed 128-03-PLAN.md
+last_updated: "2026-10-23T13:29:58.715Z"
 last_activity: 2026-10-23
 last_activity_desc: Phase 128 execution started
-state_head: 1694289c8019146d3598f434365f8ad7cdcf2800
+state_head: c81438073ca028f1b007e27d3c76da6c3343ff86
 progress:
   total_phases: 6
   completed_phases: 5
@@ -31,7 +31,7 @@ See: .planning/PROJECT.md (updated 2026-10-22 after Phase 127)
 ## Current Position
 
 Phase: 128 (Address tech debt: v6.0 review residuals) — EXECUTING
-Plan: 3 of 4
+Plan: 4 of 4
 Status: Ready to execute
 Last activity: 2026-10-23 — Phase 128 execution started
 
@@ -322,8 +322,8 @@ promoted from PROJECT.md, and one Phase 80 residual. Same posture as v4.1 and v4
 
 ## Session Continuity
 
-Last session: 2026-10-23T13:24:29.609Z
-Stopped at: Completed 128-02-PLAN.md
+Last session: 2026-10-23T13:29:58.284Z
+Stopped at: Completed 128-03-PLAN.md
 Resume file: None
 
 ## Operator Next Steps
@@ -481,6 +481,7 @@ Resume file: None
 | Phase 127 P02 | 10min | 2 tasks | 8 files |
 | Phase 128 P01 | 5 min | 3 tasks | 8 files |
 | Phase 128 P02 | 9 min | 2 tasks | 5 files |
+| Phase 128 P03 | 5 min | 3 tasks | 6 files |
 
 ## Decisions
 
@@ -659,6 +660,7 @@ Resume file: None
 - [Phase 128]: useCreateMatch invalidates tournaments.all unconditionally (first match flips hasMatches); players.all added to 7 mutations incl. useUpdateTournament; score/status/events hooks excluded (128-01)
 - [Phase 128]: 128-02: activity-column accessors return null (not undefined) so nullsLastSortingFn runs; TanStack's default sortUndefined=1 bypasses and negates for desc
 - [Phase 128]: 128-02: jersey tiebreak is a hidden pinned trailing key, withheld from TanStack's toggle updater so the third header click still clears the sort
+- [Phase 128]: D-128-10 applied: lock note and 409 message keep the trailing period, byte-identical, keep-in-sync comments at both ends
 
 ## Deferred Items — Acknowledged at Milestone Close
 

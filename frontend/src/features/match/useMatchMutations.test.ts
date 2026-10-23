@@ -1,7 +1,13 @@
 import { renderHook, waitFor } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { createElement, type ReactNode } from 'react';
-import { useDeleteMatch, useUpdateSquad } from './useMatchMutations';
+import {
+  useCreateMatch,
+  useDeleteMatch,
+  useUpdateMatch,
+  useUpdateSquad,
+} from './useMatchMutations';
+import type { CreateMatchDto, UpdateMatchDto } from '@/types/match';
 import { queryKeys } from '@/lib/queryKeys';
 
 // Mock the matches API module so the mutation resolves without a real network call.
@@ -122,6 +128,42 @@ describe('list refresh after match changes (126 WR-01, D-128-01, D-128-02)', () 
 
     expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: queryKeys.matches.all });
     expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: queryKeys.tournaments.all });
+    expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: queryKeys.players.all });
+  });
+
+  it('useCreateMatch invalidates tournaments.all even without a tournamentId', async () => {
+    const { invalidateSpy, wrapper } = setup();
+    const { result } = renderHook(() => useCreateMatch(), { wrapper });
+
+    result.current.mutate({ dto: {} as CreateMatchDto });
+
+    await waitFor(() => expect(result.current.isSuccess).toBe(true));
+
+    expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: queryKeys.matches.all });
+    expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: queryKeys.tournaments.all });
+  });
+
+  it('useUpdateMatch invalidates players.all', async () => {
+    const { invalidateSpy, wrapper } = setup();
+    const { result } = renderHook(() => useUpdateMatch(), { wrapper });
+
+    result.current.mutate({ id: 3, dto: {} as UpdateMatchDto });
+
+    await waitFor(() => expect(result.current.isSuccess).toBe(true));
+
+    expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: queryKeys.matches.all });
+    expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: queryKeys.matches.detail(3) });
+    expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: queryKeys.players.all });
+  });
+
+  it('useUpdateSquad invalidates players.all', async () => {
+    const { invalidateSpy, wrapper } = setup();
+    const { result } = renderHook(() => useUpdateSquad(), { wrapper });
+
+    result.current.mutate({ matchId: 12, squad: [{ playerId: 101, role: 'STARTER' }] });
+
+    await waitFor(() => expect(result.current.isSuccess).toBe(true));
+
     expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: queryKeys.players.all });
   });
 });

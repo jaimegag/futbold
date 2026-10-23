@@ -16,6 +16,9 @@ export function useCreateMatch() {
       matchesApi.create(dto),
     onSuccess: (_, { tournamentId }) => {
       queryClient.invalidateQueries({ queryKey: queryKeys.matches.all });
+      // 126 WR-01 / D-128-01: a first match flips the tournament's hasMatches (Squad Size lock)
+      // whether or not the caller passed tournamentId, so this call is unconditional.
+      queryClient.invalidateQueries({ queryKey: queryKeys.tournaments.all });
       if (tournamentId) {
         queryClient.invalidateQueries({ queryKey: queryKeys.tournaments.bracket(tournamentId) });
       }
@@ -31,6 +34,8 @@ export function useUpdateMatch() {
     onSuccess: (_, { id, tournamentId }) => {
       queryClient.invalidateQueries({ queryKey: queryKeys.matches.all });
       queryClient.invalidateQueries({ queryKey: queryKeys.matches.detail(id) });
+      // D-128-02: matchDate is editable and feeds the roster's Last appeared column.
+      queryClient.invalidateQueries({ queryKey: queryKeys.players.all });
       if (tournamentId) {
         queryClient.invalidateQueries({ queryKey: queryKeys.tournaments.bracket(tournamentId) });
       }
@@ -98,6 +103,8 @@ export function useUpdateSquad() {
         queryClient.getQueryData<Array<{ playerId: number }>>(queryKeys.matches.squad(matchId)) ?? [];
 
       queryClient.invalidateQueries({ queryKey: queryKeys.matches.squad(matchId) });
+      // D-128-02: squad rows feed the roster's Joined column (joinedSeason).
+      queryClient.invalidateQueries({ queryKey: queryKeys.players.all });
 
       // 98-03 WR-01: squad membership is what defines "played in" (D-98-02), so refresh
       // every affected player's manager-mode By Tournament list rather than waiting out

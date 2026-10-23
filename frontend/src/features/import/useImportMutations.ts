@@ -32,6 +32,11 @@ export function useConfirmImport() {
       queryClient.invalidateQueries({ queryKey: queryKeys.matches.events(data.matchId) });
       queryClient.invalidateQueries({ queryKey: queryKeys.matches.squad(data.matchId) });
       queryClient.invalidateQueries({ queryKey: queryKeys.imports.log() });
+      // 126 WR-01 / D-128-01: create mode adds a match, flipping the tournament's hasMatches
+      // (Squad Size lock). D-128-02: every import writes squads and stats, which feed the
+      // roster's activity fields.
+      queryClient.invalidateQueries({ queryKey: queryKeys.tournaments.all });
+      queryClient.invalidateQueries({ queryKey: queryKeys.players.all });
     },
   });
 }

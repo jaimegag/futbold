@@ -16,7 +16,12 @@ export function useUpdateTournament() {
   return useMutation({
     mutationFn: ({ id, dto }: { id: number; dto: UpdateTournamentDto }) =>
       tournamentsApi.update(id, dto),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: queryKeys.tournaments.all }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: queryKeys.tournaments.all });
+      // D-128-02: the season feeds the roster's Joined column (joinedSeason) and the last-season
+      // grouping behind Actual Positions.
+      queryClient.invalidateQueries({ queryKey: queryKeys.players.all });
+    },
   });
 }
 

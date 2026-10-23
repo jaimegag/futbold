@@ -518,7 +518,7 @@ that the v6.0 milestone audit carried as tech debt are fixed, or deferred with a
 
 **UI hint**: no (D-128-13; plan with `--skip-ui`)
 
-**Plans:** 3/4 plans executed
+**Plans:** 4/4 plans executed
 
 Plans:
 **Wave 1**
@@ -529,7 +529,7 @@ Plans:
 
 **Wave 2** *(blocked on Wave 1 completion)*
 
-- [ ] 128-04-PLAN.md — Dispositions set to fixed with their commits, then every stale v6.0 verification report refreshed through /gsd-execute-phase NNN, with all five reading passed and planning state restored (D-128-11, D-128-12). Not autonomous: the operator runs the refreshes in a second session
+- [x] 128-04-PLAN.md — Dispositions set to fixed with their commits, then every stale v6.0 verification report refreshed through /gsd-execute-phase NNN, with all five reading passed and planning state restored (D-128-11, D-128-12). Not autonomous: the operator runs the refreshes in a second session
 
 _Scope notes: Filed from the v6.0 milestone audit (`.planning/v6.0-MILESTONE-AUDIT.md`, tech-debt
 decision list). Candidates for discuss-phase to bound:
@@ -552,7 +552,7 @@ The Railway billing check (2026-10-28) stays a dated operator todo and is out of
 | 125 — Railway Teardown & Paused Docs | 2/2 | Complete    | 2026-10-20 |
 | 126 — Residuals Paydown | 5/5 | Complete    | 2026-10-21 |
 | 127 — Roster Actual Positions by Last Season | 2/2 | Complete    | 2026-10-22 |
-| 128 — Address tech debt: v6.0 review residuals | 3/4 | In Progress | - |
+| 128 — Address tech debt: v6.0 review residuals | 4/4 | In Progress | - |
 
 Phases 1–122 (v0.1–v5.10): all complete — see `.planning/milestones/` for per-milestone detail.
 

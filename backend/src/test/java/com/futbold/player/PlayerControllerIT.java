@@ -66,34 +66,29 @@ class PlayerControllerIT {
                 new PlayerDto.CreatePlayerRequest(name, jersey++), PlayerDto.PlayerResponse.class).getBody();
             ids.put(name, created.id());
         }
-        jdbcTemplate.execute("""
-            INSERT INTO tournaments (id, name, format, season) VALUES
-              (1, 'Spring League', 'LEAGUE', '2025-26'),
-              (2, 'Fall Cup',      'CUP',    '2024-25'),
-              (3, 'Friendly',      'LEAGUE', NULL)
-            """);
-        jdbcTemplate.execute("""
-            INSERT INTO matches (id, tournament_id, match_date, opponent, status) VALUES
-              (1, 1, DATE '2026-03-14', 'Opp A', 'COMPLETED'),
-              (2, 2, DATE '2025-10-04', 'Opp B', 'COMPLETED'),
-              (3, 1, DATE '2026-03-21', 'Opp C', 'COMPLETED'),
-              (4, 1, DATE '2026-05-10', 'Opp D', 'SCHEDULED'),
-              (5, 3, DATE '2026-04-01', 'Opp E', 'COMPLETED')
-            """);
+        long t1 = insertTournament("Spring League", "LEAGUE", "2025-26");
+        long t2 = insertTournament("Fall Cup", "CUP", "2024-25");
+        long t3 = insertTournament("Friendly", "LEAGUE", null);
+        long m1 = insertMatch(t1, "2026-03-14", "Opp A", "COMPLETED");
+        long m2 = insertMatch(t2, "2025-10-04", "Opp B", "COMPLETED");
+        long m3 = insertMatch(t1, "2026-03-21", "Opp C", "COMPLETED");
+        long m4 = insertMatch(t1, "2026-05-10", "Opp D", "SCHEDULED");
+        long m5 = insertMatch(t3, "2026-04-01", "Opp E", "COMPLETED");
         long regular = ids.get("Regular");
         long unusedSub = ids.get("UnusedSub");
         long squadOnly = ids.get("SquadOnly");
         long nullSeasonOnly = ids.get("NullSeasonOnly");
         jdbcTemplate.update("""
             INSERT INTO match_squads (match_id, player_id) VALUES
-              (1, ?), (2, ?), (3, ?), (5, ?), (3, ?), (4, ?), (5, ?)
-            """, regular, regular, regular, regular, unusedSub, squadOnly, nullSeasonOnly);
+              (?, ?), (?, ?), (?, ?), (?, ?), (?, ?), (?, ?), (?, ?)
+            """, m1, regular, m2, regular, m3, regular, m5, regular, m3, unusedSub, m4, squadOnly,
+            m5, nullSeasonOnly);
         // Match 3 is inserted before match 1 so the latest date is not the latest insert.
         jdbcTemplate.update("""
             INSERT INTO player_match_stats (match_id, player_id, minutes_played, source) VALUES
-              (3, ?, 60, 'MANUAL'), (1, ?, 50, 'MANUAL'), (2, ?, 40, 'MANUAL'), (5, ?, 0, 'MANUAL'),
-              (3, ?, 0, 'MANUAL'), (5, ?, 70, 'MANUAL')
-            """, regular, regular, regular, regular, unusedSub, nullSeasonOnly);
+              (?, ?, 60, 'MANUAL'), (?, ?, 50, 'MANUAL'), (?, ?, 40, 'MANUAL'), (?, ?, 0, 'MANUAL'),
+              (?, ?, 0, 'MANUAL'), (?, ?, 70, 'MANUAL')
+            """, m3, regular, m1, regular, m2, regular, m5, regular, m3, unusedSub, m5, nullSeasonOnly);
         return ids;
     }
 
@@ -106,8 +101,22 @@ class PlayerControllerIT {
         return byName;
     }
 
+    private long insertTournament(String name, String format, String season) {
+        return jdbcTemplate.queryForObject("""
+            INSERT INTO tournaments (name, format, season) VALUES (?, ?, ?) RETURNING id
+            """, Long.class, name, format, season);
+    }
+
+    private long insertMatch(long tournamentId, String matchDate, String opponent, String status) {
+        return jdbcTemplate.queryForObject("""
+            INSERT INTO matches (tournament_id, match_date, opponent, status)
+            VALUES (?, CAST(? AS DATE), ?, ?) RETURNING id
+            """, Long.class, tournamentId, matchDate, opponent, status);
+    }
+
     private long insertStat(long matchId, long playerId, int minutesPlayed) {
-        // Generated id (never explicit): seedActivity's rows advance the BIGSERIAL sequence.
+        // Generated id (never explicit): every seed row in this class takes a generated id, so the
+        // sequences always know the highest id (124 IN-03, D-128-06).
         return jdbcTemplate.queryForObject("""
             INSERT INTO player_match_stats (match_id, player_id, minutes_played, source)
             VALUES (?, ?, ?, 'MANUAL') RETURNING id
@@ -121,8 +130,8 @@ class PlayerControllerIT {
     }
 
     /**
-     * Multi-season position-minute fixture (Phase 127). Tournaments: 1 Winter League and 2 Spring Cup
-     * share '2025-26', 3 Fall League '2024-25', 4 Friendly NULL, 5 Next League '2026-27'.
+     * Multi-season position-minute fixture (Phase 127). Tournaments: t1 Winter League and t2 Spring Cup
+     * share '2025-26', t3 Fall League '2024-25', t4 Friendly NULL, t5 Next League '2026-27'.
      * Matches m1..m5 sit in tournaments t1, t2, t3, t4, t5 respectively.
      */
     private Map<String, Long> seedPositionMinutes() {
@@ -134,22 +143,16 @@ class PlayerControllerIT {
                 new PlayerDto.CreatePlayerRequest(name, jersey++), PlayerDto.PlayerResponse.class).getBody();
             ids.put(name, created.id());
         }
-        jdbcTemplate.execute("""
-            INSERT INTO tournaments (id, name, format, season) VALUES
-              (1, 'Winter League', 'LEAGUE', '2025-26'),
-              (2, 'Spring Cup',    'CUP',    '2025-26'),
-              (3, 'Fall League',   'LEAGUE', '2024-25'),
-              (4, 'Friendly',      'LEAGUE', NULL),
-              (5, 'Next League',   'LEAGUE', '2026-27')
-            """);
-        jdbcTemplate.execute("""
-            INSERT INTO matches (id, tournament_id, match_date, opponent, status) VALUES
-              (1, 1, DATE '2025-11-08', 'Opp A', 'COMPLETED'),
-              (2, 2, DATE '2026-04-11', 'Opp B', 'COMPLETED'),
-              (3, 3, DATE '2024-10-05', 'Opp C', 'COMPLETED'),
-              (4, 4, DATE '2026-05-02', 'Opp D', 'COMPLETED'),
-              (5, 5, DATE '2026-09-12', 'Opp E', 'COMPLETED')
-            """);
+        long t1 = insertTournament("Winter League", "LEAGUE", "2025-26");
+        long t2 = insertTournament("Spring Cup", "CUP", "2025-26");
+        long t3 = insertTournament("Fall League", "LEAGUE", "2024-25");
+        long t4 = insertTournament("Friendly", "LEAGUE", null);
+        long t5 = insertTournament("Next League", "LEAGUE", "2026-27");
+        long m1 = insertMatch(t1, "2025-11-08", "Opp A", "COMPLETED");
+        long m2 = insertMatch(t2, "2026-04-11", "Opp B", "COMPLETED");
+        long m3 = insertMatch(t3, "2024-10-05", "Opp C", "COMPLETED");
+        long m4 = insertMatch(t4, "2026-05-02", "Opp D", "COMPLETED");
+        long m5 = insertMatch(t5, "2026-09-12", "Opp E", "COMPLETED");
         long current = ids.get("Current");
         long lapsed = ids.get("Lapsed");
         long nullOnly = ids.get("NullOnly");
@@ -158,30 +161,30 @@ class PlayerControllerIT {
 
         // Current: 2024-25 GK 60; 2025-26 CB 30+20, ST 10, CM 40 across two tournaments; a 2026-27
         // stats row (50 minutes played) with no position rows.
-        insertPositionMinutes(insertStat(3, current, 60), "GK", 60);
-        long c1 = insertStat(1, current, 40);
+        insertPositionMinutes(insertStat(m3, current, 60), "GK", 60);
+        long c1 = insertStat(m1, current, 40);
         insertPositionMinutes(c1, "CB", 30);
         insertPositionMinutes(c1, "ST", 10);
-        long c2 = insertStat(2, current, 60);
+        long c2 = insertStat(m2, current, 60);
         insertPositionMinutes(c2, "CB", 20);
         insertPositionMinutes(c2, "CM", 40);
-        insertStat(5, current, 50);
+        insertStat(m5, current, 50);
 
         // Lapsed: minutes only in 2024-25.
-        long l1 = insertStat(3, lapsed, 60);
+        long l1 = insertStat(m3, lapsed, 60);
         insertPositionMinutes(l1, "LB", 45);
         insertPositionMinutes(l1, "CM", 15);
 
         // NullOnly: minutes only in the null-season Friendly.
-        insertPositionMinutes(insertStat(4, nullOnly, 70), "ST", 70);
+        insertPositionMinutes(insertStat(m4, nullOnly, 70), "ST", 70);
 
         // MixedNull: larger null-season minutes next to a smaller real-season one.
-        insertPositionMinutes(insertStat(4, mixedNull, 80), "GK", 80);
-        insertPositionMinutes(insertStat(1, mixedNull, 25), "RB", 25);
+        insertPositionMinutes(insertStat(m4, mixedNull, 80), "GK", 80);
+        insertPositionMinutes(insertStat(m1, mixedNull, 25), "RB", 25);
 
         // ZeroLatest: 2024-25 CM 30, then a 2025-26 row recording zero minutes.
-        insertPositionMinutes(insertStat(3, zeroLatest, 30), "CM", 30);
-        insertPositionMinutes(insertStat(2, zeroLatest, 0), "ST", 0);
+        insertPositionMinutes(insertStat(m3, zeroLatest, 30), "CM", 30);
+        insertPositionMinutes(insertStat(m2, zeroLatest, 0), "ST", 0);
 
         // Never: no stats row at all.
         return ids;

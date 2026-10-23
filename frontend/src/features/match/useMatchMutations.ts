@@ -69,7 +69,14 @@ export function useDeleteMatch() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (id: number) => matchesApi.delete(id),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: queryKeys.matches.all }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: queryKeys.matches.all });
+      // 126 WR-01 / D-128-01: a deleted match changes the tournament's hasMatches, which drives
+      // the Squad Size lock in TournamentForm, so refresh the cached tournaments list.
+      queryClient.invalidateQueries({ queryKey: queryKeys.tournaments.all });
+      // D-128-02: the match's stats and squad rows feed the roster's activity fields.
+      queryClient.invalidateQueries({ queryKey: queryKeys.players.all });
+    },
   });
 }
 

@@ -1,12 +1,15 @@
 import { renderHook, waitFor } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { createElement, type ReactNode } from 'react';
-import { useUpdateSquad } from './useMatchMutations';
+import { useDeleteMatch, useUpdateSquad } from './useMatchMutations';
 import { queryKeys } from '@/lib/queryKeys';
 
 // Mock the matches API module so the mutation resolves without a real network call.
 vi.mock('@/api/matches', () => ({
   matchesApi: {
+    create: vi.fn(() => Promise.resolve({})),
+    update: vi.fn(() => Promise.resolve({})),
+    delete: vi.fn(() => Promise.resolve(undefined)),
     updateSquad: vi.fn(() => Promise.resolve([])),
   },
 }));
@@ -91,5 +94,34 @@ describe('useUpdateSquad (98-03 WR-01)', () => {
     expect(invalidateSpy).toHaveBeenCalledWith({
       queryKey: queryKeys.players.viewTournamentsManager(202),
     });
+  });
+});
+
+// 126 WR-01 / D-128-01 / D-128-02. TournamentForm's squadSizeLocked reads hasMatches from the
+// cached tournaments list, and the roster's activity columns read the cached players list; both
+// sat stale for the 60s staleTime after a match write. One spy case per mutation, one key each.
+describe('list refresh after match changes (126 WR-01, D-128-01, D-128-02)', () => {
+  function setup() {
+    const queryClient = new QueryClient({
+      defaultOptions: { mutations: { retry: false }, queries: { retry: false } },
+    });
+    const invalidateSpy = vi.spyOn(queryClient, 'invalidateQueries');
+    function wrapper({ children }: { children: ReactNode }) {
+      return createElement(QueryClientProvider, { client: queryClient }, children);
+    }
+    return { invalidateSpy, wrapper };
+  }
+
+  it('useDeleteMatch invalidates matches.all, tournaments.all and players.all', async () => {
+    const { invalidateSpy, wrapper } = setup();
+    const { result } = renderHook(() => useDeleteMatch(), { wrapper });
+
+    result.current.mutate(7);
+
+    await waitFor(() => expect(result.current.isSuccess).toBe(true));
+
+    expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: queryKeys.matches.all });
+    expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: queryKeys.tournaments.all });
+    expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: queryKeys.players.all });
   });
 });

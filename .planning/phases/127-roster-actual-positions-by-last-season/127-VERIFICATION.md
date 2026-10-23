@@ -1,7 +1,7 @@
 ---
 phase: 127-roster-actual-positions-by-last-season
 verified: 2026-10-22T13:13:00Z
-status: human_needed
+status: passed
 score: 15/16 must-haves verified
 covered_files:
   - .planning/phases/127-roster-actual-positions-by-last-season/127-01-PLAN.md

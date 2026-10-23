@@ -3,39 +3,39 @@ gsd_state_version: "1.0"
 milestone: v6.0
 milestone_name: Roster Rework, Residuals & Railway Off
 current_phase: 127
-current_phase_name: Roster Actual Positions by Last Season
-status: verifying
-stopped_at: Completed 127-02-PLAN.md
-last_updated: "2026-10-22T13:03:10.240Z"
+status: completed
+stopped_at: Phase 127 complete — last phase of v6.0; next is /gsd-audit-milestone, then /gsd-complete-milestone
+last_updated: "2026-10-23T03:05:05.958Z"
 last_activity: 2026-10-22
-last_activity_desc: Phase 127 execution started
-state_head: 745770acbd699fc2f0a204140bc84dd1cb39819c
+last_activity_desc: Phase 127 complete
+state_head: 5eea5baa4b5d9aa412753369e48b6863b09565d2
 progress:
   total_phases: 5
-  completed_phases: 4
+  completed_phases: 5
   total_plans: 16
-  completed_plans: 14
+  completed_plans: 16
+  percent: 100
 ---
 
 # Project State: Futbold
 
 ## Project Reference
 
-See: .planning/PROJECT.md (updated 2026-10-21 after Phase 126)
+See: .planning/PROJECT.md (updated 2026-10-22 after Phase 127)
 
 **Core value:** A manager can run their entire team — roster to results — in one place, with stats flowing in automatically from SubTime CSV exports and available to players without extra work.
-**Current focus:** Phase 127 — Roster Actual Positions by Last Season
+**Current focus:** v6.0 milestone audit and close (all five phases complete)
 
 ---
 
 ## Current Position
 
-Phase: 127 (Roster Actual Positions by Last Season) — EXECUTING
-Plan: 2 of 2
-Status: Phase complete — ready for verification
-Last activity: 2026-10-22 — Phase 127 execution started
+Phase: 127
+Plan: 2/2 complete
+Status: All phases complete
+Last activity: 2026-10-22 — Phase 127 complete
 
-Progress: [████████░░] 80% (4/5 phases)
+Progress: [██████████] 100% (5/5 phases)
 
 ## Milestone History — v5.1 (closed 2026-09-19)
 
@@ -136,7 +136,7 @@ promoted from PROJECT.md, and one Phase 80 residual. Same posture as v4.1 and v4
 
 ### Carried Forward
 
-- **v6.0 roadmap (in progress, created 2026-10-17).** Four phases, 19/19 requirements mapped,
+- **v6.0 roadmap (created 2026-10-17; all phases complete 2026-10-22).** Four phases at scoping, 19/19 requirements mapped; Phase 127 (ROST-25) added later from the Phase 124 UAT follow-up,
   `granularity: coarse`. Phase 123 (POS-12, POS-13, POS-14) removes preferred positions end to end
   and drops `player_positions` in Flyway **V18** after an operator export to an untracked local file,
   so **V19** is next once it lands. The table is not only app code: `scripts/__tests__/db-migration.integration.test.sh`
@@ -323,13 +323,13 @@ promoted from PROJECT.md, and one Phase 80 residual. Same posture as v4.1 and v4
 ## Session Continuity
 
 Last session: 2026-10-22T13:03:09.879Z
-Stopped at: Completed 127-02-PLAN.md
+Stopped at: Phase 127 complete — last phase of v6.0; next is /gsd-audit-milestone, then /gsd-complete-milestone
 Resume file: None
 
 ## Operator Next Steps
 
-- Discuss Phase 123 with /gsd-discuss-phase 123 (no 123-CONTEXT.md yet). Its UI hint is yes, so
-  /gsd-ui-phase 123 sits between discuss and plan.
+- All five v6.0 phases (123–127) are complete. Next: /gsd-audit-milestone, then
+  /gsd-complete-milestone (run the doc-link gate in a clean worktree during the close).
 
 ### Quick Tasks Completed
 

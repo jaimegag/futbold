@@ -4,17 +4,16 @@ milestone: v6.0
 milestone_name: Roster Rework, Residuals & Railway Off
 current_phase: 127
 status: planning
-stopped_at: v6.0 audited (tech_debt); Phase 128 added, not yet discussed (no 128-CONTEXT.md, no 128-UI-SPEC.md)
-last_updated: "2026-10-23T03:05:05.958Z"
+stopped_at: Phase 128 context gathered; next /gsd-plan-phase 128 --skip-ui
+last_updated: "2026-10-23T03:39:41.859Z"
 last_activity: 2026-10-22
 last_activity_desc: Phase 127 complete
-state_head: 5eea5baa4b5d9aa412753369e48b6863b09565d2
+state_head: 3742b7fd9e2e1ec37a1b2e1074fcfe64cda39fa9
 progress:
   total_phases: 6
   completed_phases: 5
   total_plans: 16
   completed_plans: 16
-  percent: 83
 ---
 
 # Project State: Futbold
@@ -322,9 +321,9 @@ promoted from PROJECT.md, and one Phase 80 residual. Same posture as v4.1 and v4
 
 ## Session Continuity
 
-Last session: 2026-10-22T13:03:09.879Z
-Stopped at: Phase 127 complete — last phase of v6.0; next is /gsd-audit-milestone, then /gsd-complete-milestone
-Resume file: None
+Last session: 2026-10-23T03:39:41.515Z
+Stopped at: Phase 128 context gathered; next /gsd-plan-phase 128 --skip-ui
+Resume file: .planning/phases/128-address-tech-debt-v6-0-review-residuals/128-CONTEXT.md
 
 ## Operator Next Steps
 

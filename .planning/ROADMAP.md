@@ -56,7 +56,7 @@
 _All phases 1–122 (v0.1–v5.10) are complete and archived — per-milestone detail lives in
 `.planning/milestones/`, e.g. `v5.10-ROADMAP.md` for the phases 120–122 breakdown._
 
-**Active milestone: v6.0 Roster Rework, Residuals & Railway Off** (Phases 123–127). Phase 123 takes
+**Active milestone: v6.0 Roster Rework, Residuals & Railway Off** (Phases 123–128). Phase 123 takes
 Flyway **V18** (it drops the `player_positions` table), so **V19** is the next free migration once it
 lands; Phases 124–126 make no schema change (127's is a discuss-phase decision). v6.0 rather than v5.11 by operator call, since a table
 is dropped.
@@ -66,6 +66,7 @@ is dropped.
 - [x] **Phase 125: Railway Teardown & Paused Docs** - A runbook takes Railway to $0, and the workflow, setup doc, README and CLAUDE.md all describe Railway as paused with Cloud Run as the only live deploy target (completed 2026-10-20)
 - [x] **Phase 126: Residuals Paydown** - The v5.9 and v5.10 named residuals this milestone took on are closed: 7v7 import refusal wording, a NULL-squad-size test, the card tier tie-break, squad size locked once matches exist, a failed-Regenerate test, and two doc fixes (completed 2026-10-21)
 - [x] **Phase 127: Roster Actual Positions by Last Season** - Each player's Actual Positions badges on `/roster` come from their own last season played instead of all time (completed 2026-10-22)
+- [ ] **Phase 128: Address tech debt: v6.0 review residuals** - The v6.0 audit's tech debt is fixed or deferred with a reason: review findings left open (126 WR-01 first) and three stale verification reports
 
 <details>
 <summary>✅ v5.10 Import Guard, Card Badges & Position Map (Phases 120–122) — SHIPPED 2026-10-16</summary>
@@ -506,6 +507,32 @@ player's season needs a new aggregate or a per-player pick (compare `findJoinedS
 
 The UI hint is no because the badge markup is unchanged; only the data behind it changes._
 
+### Phase 128: Address tech debt: v6.0 review residuals
+
+**Goal**: v6.0 closes with a clean slate. The review findings and the stale verification reports
+that the v6.0 milestone audit carried as tech debt are fixed, or deferred with a written reason.
+
+**Depends on**: Phase 127
+
+**Requirements**: TBD (set at discuss-phase)
+
+**Plans:** 0 plans
+
+Plans:
+- [ ] TBD (run /gsd-discuss-phase 128 first)
+
+_Scope notes: Filed from the v6.0 milestone audit (`.planning/v6.0-MILESTONE-AUDIT.md`, tech-debt
+decision list). Candidates for discuss-phase to bound:
+- 126 WR-01: match create/delete/import mutations don't invalidate `tournaments.all`, so the Squad
+  Size select can look editable for up to 60s and then fail on save with the 409;
+- the untriaged info findings, 124 IN-01..IN-05 and 126 IN-02/IN-03: fix each, or set `deferred`
+  with a reason;
+- the `players.all` 60s lag after match entry (optional; existing pattern);
+- re-verify Phases 123, 124 and 126, whose VERIFICATION.md reads stale after later v6.0 phases
+  edited files they cover.
+
+The Railway billing check (2026-10-28) stays a dated operator todo and is out of scope._
+
 ## Progress
 
 | Phase | Plans Complete | Status | Completed |
@@ -515,6 +542,7 @@ The UI hint is no because the badge markup is unchanged; only the data behind it
 | 125 — Railway Teardown & Paused Docs | 2/2 | Complete    | 2026-10-20 |
 | 126 — Residuals Paydown | 5/5 | Complete    | 2026-10-21 |
 | 127 — Roster Actual Positions by Last Season | 2/2 | Complete    | 2026-10-22 |
+| 128 — Address tech debt: v6.0 review residuals | 0/0 | Not started | - |
 
 Phases 1–122 (v0.1–v5.10): all complete — see `.planning/milestones/` for per-milestone detail.
 

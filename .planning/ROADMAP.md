@@ -514,12 +514,14 @@ that the v6.0 milestone audit carried as tech debt are fixed, or deferred with a
 
 **Depends on**: Phase 127
 
-**Requirements**: TBD (set at discuss-phase)
+**Requirements**: None. Tracked by review-finding ids and D-128-01..13 (`128-CONTEXT.md`)
+
+**UI hint**: no (D-128-13; plan with `--skip-ui`)
 
 **Plans:** 0 plans
 
 Plans:
-- [ ] TBD (run /gsd-discuss-phase 128 first)
+- [ ] TBD (run /gsd-plan-phase 128 --skip-ui to break down)
 
 _Scope notes: Filed from the v6.0 milestone audit (`.planning/v6.0-MILESTONE-AUDIT.md`, tech-debt
 decision list). Candidates for discuss-phase to bound:

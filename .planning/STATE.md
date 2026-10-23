@@ -5,11 +5,11 @@ milestone_name: Roster Rework, Residuals & Railway Off
 current_phase: 128
 current_phase_name: "Address tech debt: v6.0 review residuals"
 status: executing
-stopped_at: Phase 128 planned (4 plans, 2 waves); next /gsd-execute-phase 128
-last_updated: "2026-10-23T13:15:15.342Z"
+stopped_at: Completed 128-01-PLAN.md
+last_updated: "2026-10-23T13:18:58.932Z"
 last_activity: 2026-10-23
 last_activity_desc: Phase 128 execution started
-state_head: 738b5f79310f1bda8c645eaf82592120a05df043
+state_head: f43adcc7261f24a097d7127a46c3d2cd65b56bc2
 progress:
   total_phases: 6
   completed_phases: 5
@@ -31,8 +31,8 @@ See: .planning/PROJECT.md (updated 2026-10-22 after Phase 127)
 ## Current Position
 
 Phase: 128 (Address tech debt: v6.0 review residuals) — EXECUTING
-Plan: 1 of 4
-Status: Executing Phase 128
+Plan: 2 of 4
+Status: Ready to execute
 Last activity: 2026-10-23 — Phase 128 execution started
 
 Progress: [████████░░] 83% (5/6 phases)
@@ -322,9 +322,9 @@ promoted from PROJECT.md, and one Phase 80 residual. Same posture as v4.1 and v4
 
 ## Session Continuity
 
-Last session: 2026-10-23T03:39:41.515Z
-Stopped at: Phase 128 context gathered; next /gsd-plan-phase 128 --skip-ui
-Resume file: .planning/phases/128-address-tech-debt-v6-0-review-residuals/128-CONTEXT.md
+Last session: 2026-10-23T13:18:58.580Z
+Stopped at: Completed 128-01-PLAN.md
+Resume file: None
 
 ## Operator Next Steps
 
@@ -479,6 +479,7 @@ Resume file: .planning/phases/128-address-tech-debt-v6-0-review-residuals/128-CO
 | Phase 126 P05 | 8 min | 3 tasks | 7 files |
 | Phase 127 P01 | 25min | 2 tasks | 5 files |
 | Phase 127 P02 | 10min | 2 tasks | 8 files |
+| Phase 128 P01 | 5 min | 3 tasks | 8 files |
 
 ## Decisions
 
@@ -654,6 +655,7 @@ Resume file: .planning/phases/128-address-tech-debt-v6-0-review-residuals/128-CO
 - [Phase 126]: 126-05: DOC-30 key is requirements-completed (operator option-a, commit a0a6cdcc), not requirements; 119-05 stays a named residual
 - [Phase 127]: Reused StatsDto.PositionMinuteResponse for lastSeasonPositionMinutes; HAVING SUM(minutes)>0 so a zero-minute newest season is never a last season
 - [Phase 127]: [127-02] Player.lastSeasonPositionMinutes required; RosterPage memo uses ?? [] so an API without the field renders empty cells; all-time breakdown query removed from /roster
+- [Phase 128]: useCreateMatch invalidates tournaments.all unconditionally (first match flips hasMatches); players.all added to 7 mutations incl. useUpdateTournament; score/status/events hooks excluded (128-01)
 
 ## Deferred Items — Acknowledged at Milestone Close
 

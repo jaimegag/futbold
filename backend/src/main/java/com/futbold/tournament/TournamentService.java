@@ -26,6 +26,7 @@ public class TournamentService {
     private final ExternalMatchRepository externalMatchRepository;
     private final MatchRepository matchRepository;
 
+    // Keep byte-identical to the lock note in frontend/src/features/tournament/TournamentForm.tsx (D-128-10).
     private static final String SQUAD_SIZE_FIXED_MESSAGE =
         "Squad size is fixed once matches exist — delete the matches to change it.";
 

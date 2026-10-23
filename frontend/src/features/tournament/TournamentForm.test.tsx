@@ -87,7 +87,7 @@ describe('TournamentForm squad size selector (POS-01)', () => {
   });
 });
 
-const LOCK_NOTE = 'Squad size is fixed once matches exist — delete the matches to change it';
+const LOCK_NOTE = 'Squad size is fixed once matches exist — delete the matches to change it.';
 
 const LOCKED: Tournament = {
   id: 5,
@@ -165,7 +165,7 @@ describe('TournamentForm squad size lock (MATCH-16)', () => {
   });
 
   it('shows the 409 reason in the root error and keeps the dialog open when a stale form changes the size (MATCH-16)', async () => {
-    mockUpdate.mockRejectedValueOnce(new Error('Squad size is fixed once matches exist — delete the matches to change it.'));
+    mockUpdate.mockRejectedValueOnce(new Error(LOCK_NOTE));
     const onClose = vi.fn();
     renderEditForm({ ...LOCKED, hasMatches: false }, onClose);
 
@@ -182,7 +182,7 @@ describe('TournamentForm squad size lock (MATCH-16)', () => {
 
     fireEvent.click(screen.getByRole('button', { name: /save changes/i }));
 
-    expect(await screen.findByText(`${LOCK_NOTE}.`)).toBeDefined();
+    expect(await screen.findByText(LOCK_NOTE)).toBeDefined();
     expect(onClose).not.toHaveBeenCalled();
   });
 });

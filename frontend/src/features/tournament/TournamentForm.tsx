@@ -240,7 +240,8 @@ export function TournamentForm({ open, onClose, editingTournament }: TournamentF
                   </Select>
                   {squadSizeLocked && (
                     <FormDescription>
-                      Squad size is fixed once matches exist — delete the matches to change it
+                      {/* Keep byte-identical to TournamentService.SQUAD_SIZE_FIXED_MESSAGE in the backend (D-128-10). */}
+                      Squad size is fixed once matches exist — delete the matches to change it.
                     </FormDescription>
                   )}
                   <FormMessage />

@@ -5,7 +5,7 @@ titles: json
 findings:
   - id: WR-01
     severity: warning
-    disposition: open
+    disposition: fixed
     title: "`hasMatches` goes stale after a match is created, deleted or imported, because no match mutation invalidates `tournaments.all`"
   - id: IN-01
     severity: info
@@ -13,17 +13,17 @@ findings:
     title: "The comments say the read-time formation gate \"matters only for a hand-written SQL change\", but data written before MATCH-16 also relies on it — RESOLVED by `d9294d47`"
   - id: IN-02
     severity: info
-    disposition: open
+    disposition: fixed
     title: "The tier comparator's minutes tie-break makes the pct key redundant"
   - id: IN-03
     severity: info
-    disposition: open
+    disposition: fixed
     title: "The lock message exists in two hand-copied versions"
   - id: IN-04
     severity: info
     disposition: fixed
     title: "The `d9294d47` rewrap left a 148-character comment line in the IT"
-open: 3
+open: 0
 total: 5
 recorded: 2026-10-22T02:57:00.665Z
 ---
@@ -32,10 +32,10 @@ recorded: 2026-10-22T02:57:00.665Z
 
 | Finding | Severity | Disposition | Source |
 |---------|----------|-------------|--------|
-| WR-01 | warning | open | - |
+| WR-01 | warning | fixed | commits `2943968c`, `d9e31bf8`, `3f4a9a1b` |
 | IN-01 | info | fixed | commit `d9294d47` |
-| IN-02 | info | open | - |
-| IN-03 | info | open | - |
+| IN-02 | info | fixed | commit `6390b29f` |
+| IN-03 | info | fixed | commit `e3a258b0` |
 | IN-04 | info | fixed | commit `e0577a35` |
 
 Dispositions: `open` (recorded, not yet triaged), `fixed`, `skipped`, `deferred`.

@@ -5,19 +5,19 @@ titles: json
 findings:
   - id: IN-01
     severity: info
-    disposition: open
+    disposition: fixed
     title: "`sortUndefined: 'last'` makes the comparator inconsistent for two never-played/never-squadded rows"
   - id: IN-02
     severity: info
-    disposition: open
+    disposition: fixed
     title: "Every single-player endpoint computes whole-team activity to fill one response"
   - id: IN-03
     severity: info
-    disposition: open
+    disposition: fixed
     title: "IT seeds hard-coded primary keys that the sequences never learn about"
   - id: IN-04
     severity: info
-    disposition: open
+    disposition: fixed
     title: "The divider before Delete can end a wrapped pill row on its own"
   - id: WR-05
     severity: warning
@@ -25,9 +25,9 @@ findings:
     title: "Decline tests check for no PATCH/DELETE before any mutation could have sent one"
   - id: IN-05
     severity: info
-    disposition: open
+    disposition: fixed
     title: "getAllByRole(...)[0] tests only one of the two rendered action surfaces"
-open: 4
+open: 0
 total: 6
 recorded: 2026-10-19T02:51:21.567Z
 ---
@@ -36,12 +36,12 @@ recorded: 2026-10-19T02:51:21.567Z
 
 | Finding | Severity | Disposition | Source |
 |---------|----------|-------------|--------|
-| IN-01 | info | open | - |
-| IN-02 | info | open | - |
-| IN-03 | info | open | - |
-| IN-04 | info | open | - |
+| IN-01 | info | fixed | commit `75e781db` |
+| IN-02 | info | fixed | commit `c777ca49` |
+| IN-03 | info | fixed | commit `5f490250` |
+| IN-04 | info | fixed | commit `fe10460e` |
 | WR-05 | warning | fixed | incremental review 2026-10-19; await before the negative assertions, red-checked |
-| IN-05 | info | open | incremental review 2026-10-19 |
+| IN-05 | info | fixed | incremental review 2026-10-19; commit `fe10460e` |
 
 Dispositions: `open` (recorded, not yet triaged), `fixed`, `skipped`, `deferred`.
 Set `deferred` by hand and put the reason in the Source cell; both are preserved. A `|` in the reason is kept as prose and escaped on the next run.

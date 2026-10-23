@@ -18,7 +18,8 @@ export interface PlayerRowActionsProps {
 // player) and the confirm()-guarded handlers are unchanged (D-16). Never add `truncate` to a
 // pill: it is a <button>, where truncate is inert (CLAUDE.md § UI Components). `whitespace-normal`
 // on the container lets the pills wrap between buttons in a narrow Actions cell; each pill keeps
-// Button's own nowrap.
+// Button's own nowrap. The divider and Delete form one non-wrapping group, so a wrapped row never
+// ends on a lone divider (124 IN-04, D-128-07).
 const PILL = 'h-7 rounded-full px-3 text-xs font-medium shadow-none';
 
 export function PlayerRowActions({
@@ -72,16 +73,18 @@ export function PlayerRowActions({
       >
         Get Link
       </Button>
-      <span className="w-px h-4 mx-1 bg-border" aria-hidden="true" />
-      <Button
-        variant="outline"
-        size="xs"
-        aria-label={`Delete ${player.name}`}
-        className={`${PILL} text-destructive border-destructive/50 hover:text-destructive hover:bg-destructive/10`}
-        onClick={() => onDelete(player)}
-      >
-        Delete
-      </Button>
+      <span className="inline-flex items-center gap-1">
+        <span className="w-px h-4 mx-1 bg-border" aria-hidden="true" />
+        <Button
+          variant="outline"
+          size="xs"
+          aria-label={`Delete ${player.name}`}
+          className={`${PILL} text-destructive border-destructive/50 hover:text-destructive hover:bg-destructive/10`}
+          onClick={() => onDelete(player)}
+        >
+          Delete
+        </Button>
+      </span>
     </div>
   );
 }

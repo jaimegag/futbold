@@ -133,10 +133,18 @@ describe('RosterPage: destructive actions stay confirm()-guarded (ROST-20)', () 
     return { confirmSpy, fetchMock: globalThis.fetch as unknown as ReturnType<typeof vi.fn> };
   }
 
+  // jsdom ignores md:hidden, so the desktop Actions cell and the mobile card both render
+  // PlayerRowActions: every action has two buttons (124 IN-05, D-128-08). Click them all.
+  const DEACTIVATE_MESSAGE = 'Deactivate Alex Ruiz? They will remain in the roster history.';
+  const DELETE_MESSAGE = 'Permanently delete Alex Ruiz? This cannot be undone.';
+
   it('declining the Deactivate confirm sends no PATCH, with the exact message', async () => {
     const { confirmSpy, fetchMock } = await setup(false);
-    fireEvent.click(screen.getAllByRole('button', { name: 'Deactivate Alex Ruiz' })[0]);
-    expect(confirmSpy).toHaveBeenCalledWith('Deactivate Alex Ruiz? They will remain in the roster history.');
+    const buttons = screen.getAllByRole('button', { name: 'Deactivate Alex Ruiz' });
+    expect(buttons).toHaveLength(2);
+    for (const button of buttons) fireEvent.click(button);
+    expect(confirmSpy).toHaveBeenCalledTimes(buttons.length);
+    for (const call of confirmSpy.mock.calls) expect(call[0]).toBe(DEACTIVATE_MESSAGE);
     // mutate() defers mutationFn past onMutate, so let a wrongly-fired request reach fetch first.
     await new Promise((r) => setTimeout(r, 0));
     expect(requests(fetchMock).some((r) => r.startsWith('PATCH'))).toBe(false);
@@ -144,18 +152,29 @@ describe('RosterPage: destructive actions stay confirm()-guarded (ROST-20)', () 
 
   it('declining the Delete confirm sends no DELETE, with the exact message', async () => {
     const { confirmSpy, fetchMock } = await setup(false);
-    fireEvent.click(screen.getAllByRole('button', { name: 'Delete Alex Ruiz' })[0]);
-    expect(confirmSpy).toHaveBeenCalledWith('Permanently delete Alex Ruiz? This cannot be undone.');
+    const buttons = screen.getAllByRole('button', { name: 'Delete Alex Ruiz' });
+    expect(buttons).toHaveLength(2);
+    for (const button of buttons) fireEvent.click(button);
+    expect(confirmSpy).toHaveBeenCalledTimes(buttons.length);
+    for (const call of confirmSpy.mock.calls) expect(call[0]).toBe(DELETE_MESSAGE);
     // mutate() defers mutationFn past onMutate, so let a wrongly-fired request reach fetch first.
     await new Promise((r) => setTimeout(r, 0));
     expect(requests(fetchMock).some((r) => r.startsWith('DELETE'))).toBe(false);
   });
 
   it('accepting the confirms sends the PATCH deactivate and DELETE requests', async () => {
-    const { fetchMock } = await setup(true);
-    fireEvent.click(screen.getAllByRole('button', { name: 'Deactivate Alex Ruiz' })[0]);
-    await waitFor(() => expect(requests(fetchMock).some((r) => r.startsWith('PATCH') && r.endsWith('/players/1/deactivate'))).toBe(true));
-    fireEvent.click(screen.getAllByRole('button', { name: 'Delete Alex Ruiz' })[0]);
-    await waitFor(() => expect(requests(fetchMock).some((r) => r.startsWith('DELETE') && r.endsWith('/players/1'))).toBe(true));
+    const { confirmSpy, fetchMock } = await setup(true);
+    const count = (method: string, suffix: string) =>
+      requests(fetchMock).filter((r) => r.startsWith(method) && r.endsWith(suffix)).length;
+
+    const deactivateButtons = screen.getAllByRole('button', { name: 'Deactivate Alex Ruiz' });
+    for (const button of deactivateButtons) fireEvent.click(button);
+    await waitFor(() => expect(count('PATCH', '/players/1/deactivate')).toBe(deactivateButtons.length));
+    expect(confirmSpy).toHaveBeenCalledTimes(deactivateButtons.length);
+
+    const deleteButtons = screen.getAllByRole('button', { name: 'Delete Alex Ruiz' });
+    for (const button of deleteButtons) fireEvent.click(button);
+    await waitFor(() => expect(count('DELETE', '/players/1')).toBe(deleteButtons.length));
+    expect(confirmSpy).toHaveBeenCalledTimes(deactivateButtons.length + deleteButtons.length);
   });
 });

@@ -243,6 +243,14 @@ describe('PlayerTable', () => {
         expect(divider?.tagName).toBe('SPAN');
         expect(divider?.getAttribute('aria-hidden')).toBe('true');
         expect(Array.from(divider?.classList ?? [])).toContain('bg-border');
+
+        // 124 IN-04 / D-128-07: the divider and Delete share one non-wrapping group, so a wrapped
+        // pill row never ends on a lone divider. The group sits inside the flex-wrap container.
+        const group = del.parentElement;
+        expect(Array.from(group?.classList ?? [])).toEqual(expect.arrayContaining(['inline-flex', 'items-center']));
+        expect(Array.from(group?.classList ?? [])).not.toContain('flex-wrap');
+        expect(group?.contains(divider)).toBe(true);
+        expect(Array.from(group?.parentElement?.classList ?? [])).toContain('flex-wrap');
       }
     });
 

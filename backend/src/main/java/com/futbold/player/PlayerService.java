@@ -52,7 +52,7 @@ public class PlayerService {
                 .jerseyNumber(req.jerseyNumber())
                 .active(true)
                 .build();
-            return toResponse(playerRepository.save(player), loadActivity());
+            return toResponse(playerRepository.save(player), NO_ACTIVITY);
         } catch (DataIntegrityViolationException e) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Jersey number already in use");
         }
@@ -133,6 +133,12 @@ public class PlayerService {
         Map<Long, LocalDate> lastAppeared,
         Map<Long, String> joinedSeason,
         Map<Long, List<StatsDto.PositionMinuteResponse>> lastSeasonPositionMinutes) {}
+
+    // A player inserted by create has no stats or squads yet, so its activity is empty by construction.
+    // Running the whole-team aggregates only to read a key that cannot exist misled readers (124 IN-02,
+    // D-128-05).
+    private static final PlayerActivity NO_ACTIVITY =
+        new PlayerActivity(Map.of(), Map.of(), Map.of());
 
     private PlayerActivity loadActivity() {
         Map<Long, LocalDate> lastAppeared = new HashMap<>();

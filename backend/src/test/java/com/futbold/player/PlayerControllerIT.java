@@ -203,6 +203,10 @@ class PlayerControllerIT {
         assertThat(response.getBody().name()).isEqualTo("Alice Smith");
         assertThat(response.getBody().jerseyNumber()).isEqualTo(10);
         assertThat(response.getBody().active()).isTrue();
+        // A new player has no activity: null, null and an empty list, never null (D-127-06, D-128-05).
+        assertThat(response.getBody().lastAppeared()).isNull();
+        assertThat(response.getBody().joinedSeason()).isNull();
+        assertThat(response.getBody().lastSeasonPositionMinutes()).isNotNull().isEmpty();
     }
 
     @Test

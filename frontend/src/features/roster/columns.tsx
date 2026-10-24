@@ -50,7 +50,7 @@ export function buildColumns(
   actions: ColumnActions,
   canWrite: boolean,
   actualRoleByPlayerId: Map<number, string[]> = new Map(),
-  sorting: SortingState = []
+  sorting: SortingState
 ): ColumnDef<Player>[] {
   const isDesc = (columnId: string) => sorting.find((entry) => entry.id === columnId)?.desc ?? false;
   const cols: ColumnDef<Player>[] = [

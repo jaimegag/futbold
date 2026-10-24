@@ -103,6 +103,9 @@ export function useUpdateSquad() {
         queryClient.getQueryData<Array<{ playerId: number }>>(queryKeys.matches.squad(matchId)) ?? [];
 
       queryClient.invalidateQueries({ queryKey: queryKeys.matches.squad(matchId) });
+      // 128 WR-01: syncStatRowsToSquad adds/deletes this match's stat rows server-side; without
+      // this a mounted stats table keeps a removed player's row and re-creates it on its next save.
+      queryClient.invalidateQueries({ queryKey: queryKeys.stats.match(matchId) });
       // D-128-02: squad rows feed the roster's Joined column (joinedSeason).
       queryClient.invalidateQueries({ queryKey: queryKeys.players.all });
 
@@ -141,6 +144,8 @@ export function useBulkReplaceEvents() {
     }) => matchesApi.bulkReplaceEvents(matchId, events),
     onSuccess: (_, { matchId }) => {
       queryClient.invalidateQueries({ queryKey: queryKeys.matches.events(matchId) });
+      // 128 WR-01: bulkReplaceEvents recomputes event-derived goals/assists on the stat rows.
+      queryClient.invalidateQueries({ queryKey: queryKeys.stats.match(matchId) });
     },
   });
 }

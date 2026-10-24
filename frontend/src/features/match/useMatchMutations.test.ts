@@ -3,6 +3,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { createElement, type ReactNode } from 'react';
 import {
   useCreateMatch,
+  useBulkReplaceEvents,
   useDeleteMatch,
   useUpdateMatch,
   useUpdateSquad,
@@ -17,6 +18,7 @@ vi.mock('@/api/matches', () => ({
     update: vi.fn(() => Promise.resolve({})),
     delete: vi.fn(() => Promise.resolve(undefined)),
     updateSquad: vi.fn(() => Promise.resolve([])),
+    bulkReplaceEvents: vi.fn(() => Promise.resolve([])),
   },
 }));
 
@@ -165,5 +167,31 @@ describe('list refresh after match changes (126 WR-01, D-128-01, D-128-02)', () 
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
 
     expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: queryKeys.players.all });
+  });
+
+  // 128 WR-01: syncStatRowsToSquad adds/deletes this match's stat rows server-side, so a mounted
+  // PlayerStatsTable would keep a removed player's row and re-create it on its next save.
+  it('useUpdateSquad invalidates stats.match for the match', async () => {
+    const { invalidateSpy, wrapper } = setup();
+    const { result } = renderHook(() => useUpdateSquad(), { wrapper });
+
+    result.current.mutate({ matchId: 12, squad: [{ playerId: 101, role: 'STARTER' }] });
+
+    await waitFor(() => expect(result.current.isSuccess).toBe(true));
+
+    expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: queryKeys.stats.match(12) });
+  });
+
+  // 128 WR-01: bulkReplaceEvents recomputes event-derived goals/assists on the stat rows.
+  it('useBulkReplaceEvents invalidates events and stats.match for the match', async () => {
+    const { invalidateSpy, wrapper } = setup();
+    const { result } = renderHook(() => useBulkReplaceEvents(), { wrapper });
+
+    result.current.mutate({ matchId: 12, events: [] });
+
+    await waitFor(() => expect(result.current.isSuccess).toBe(true));
+
+    expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: queryKeys.matches.events(12) });
+    expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: queryKeys.stats.match(12) });
   });
 });

@@ -1,5 +1,48 @@
 # Milestones
 
+## v6.0 Roster Rework, Residuals & Railway Off (Shipped: 2026-10-23)
+
+**Phases completed:** 6 phases (123–128), 20 plans, 51 tasks (counted from `<task>` blocks; the CLI tally of 43 undercounts)
+
+**Goal:** Remove preferred positions end to end and drop their table, rebuild `/roster` around
+actual positions, take Railway to $0 while keeping it restartable, and pay down the v5.9/v5.10
+named residuals.
+
+**Stats:** 210 commits before the close commits; milestone started 2026-10-17, shipped 2026-10-23.
+190 files +19,082 / −666 overall; outside `.planning/`, 79 files in `backend/`, `frontend/`,
+`docs/`, `scripts/`, `.github/`, README and CLAUDE.md +2,585 / −630. Flyway **V18** drops
+`player_positions` (first migration to remove a table), so **V19** is next. Git range: tag `v5.10`
+→ tag `v6.0`.
+
+**Requirements:** 20/20 satisfied: POS-12, POS-13, POS-14 (Phase 123); ROST-19 to ROST-24
+(Phase 124); OPS-21, OPS-22, OPS-23 (Phase 125); IMPT-21, TEST-27, CARD-27, MATCH-16, TEST-28,
+DOC-29, DOC-30 (Phase 126); ROST-25 (Phase 127). OPS-22 was amended at Phase 125 discuss (dashboard
+delete plus one `gh secret delete`, no script). Phase 128 was inserted from the first audit
+(`tech_debt`) to clear review residuals and three stale verifications. The re-audit returned
+**`passed`** (20/20 requirements, 6/6 phases, 5/5 integration, 5/5 flows, Nyquist compliant).
+
+**Closeout:** `override_closeout`, caused **only** by the one acknowledgement below. All six phases
+read `passed` in `init.manager`. Known verification overrides: 1 newly acknowledged, 2 carried
+forward from a prior close (see STATE.md Deferred Items).
+
+**Known gaps (non-blocking):** none against requirements. One dated operator check is still open:
+confirm on or after 2026-10-28 that Railway billing shows no plan
+(`todos/pending/2026-10-28-confirm-railway-billing-shows-no-plan.md`, Phase 125 named residual).
+V18 dropped the table in the same deploy that stopped reading it, so the old revision raced the
+drop for a moment. That was harmless for one manager, and the lesson ("ship a removal as two
+deploys") is in CLAUDE.md § Database.
+
+**Key accomplishments:**
+
+- Preferred positions are gone end to end: the player form saves name and jersey only, `/roster`, the Stats tab and the player API drop them, prod's data was exported to an untracked local CSV, and Flyway V18 dropped `player_positions` in prod through a single Cloud Run deploy.
+- `/roster` rebuilt around actual positions: group-coloured `PositionBadge`s, labeled outline action pills under a centred header, sortable "Last appeared" and "Joined" columns (null-last, jersey tiebreak), a mobile `Last: date · season` line, and a deactivated name that is plain text out of the tab order.
+- Actual Positions on `/roster` now come from each player's own last season played (`lastSeasonPositionMinutes` on `GET /api/players`, one aggregate query), replacing the all-time breakdown request.
+- Railway is off and costs nothing once the cancelled plan stops billing on 2026-10-28: `docs/RAILWAY-TEARDOWN.md`, the project, the `RAILWAY_TOKEN` secret and the DNS records are deleted, every doc and `ci-railway.yml` describes Railway as paused, and Cloud Run is the only live deploy.
+- v5.9/v5.10 residuals closed: squad size locked once a tournament has matches (409 plus a disabled Edit field), attach-mode 7v7 refusal wording, NULL-as-7 test row, card tier tie-break on raw minutes, failed-Regenerate test, and position-mapping doc fixes.
+- The v6.0 review residuals were cleared in Phase 128: list caches now refresh after match, squad, stats, import and season writes; the roster comparator is consistent; IT seeds use database-assigned ids; and every stale verification report was refreshed to `passed`.
+
+---
+
 ## v5.10 Import Guard, Card Badges & Position Map (Shipped: 2026-10-16)
 
 **Phases completed:** 3 phases (120–122), 3 plans, 11 tasks (counted from `<task>` blocks; the CLI tally of 3 undercounts)

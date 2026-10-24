@@ -2,41 +2,39 @@
 gsd_state_version: "1.0"
 milestone: v6.0
 milestone_name: Roster Rework, Residuals & Railway Off
-current_phase: 128
-current_phase_name: "Address tech debt: v6.0 review residuals"
-status: completed
-stopped_at: Phase 128 complete (UAT 1/1 passed); v6.0 ready for /gsd-audit-milestone
-last_updated: "2026-10-24T02:45:20.273Z"
+status: Awaiting next milestone
+stopped_at: v6.0 archived 2026-10-23; no active milestone — next is /gsd-new-milestone (Phase 129, Flyway V19)
+last_updated: "2026-10-24T03:25:01.389Z"
 last_activity: 2026-10-23
-last_activity_desc: Phase 128 complete
-state_head: 992c8092afd31814cb0e5398fd3ede3548c926ee
+last_activity_desc: Milestone v6.0 completed and archived
+state_head: 6f5e5dbe6b6ce7c49a8b50e88185959a658f11b8
 progress:
   total_phases: 6
   completed_phases: 6
   total_plans: 20
   completed_plans: 20
   percent: 100
+current_phase: 128
+current_phase_name: "Address tech debt: v6.0 review residuals"
 ---
 
 # Project State: Futbold
 
 ## Project Reference
 
-See: .planning/PROJECT.md (updated 2026-10-22 after Phase 127)
+See: .planning/PROJECT.md (updated 2026-10-23 at the v6.0 close)
 
 **Core value:** A manager can run their entire team — roster to results — in one place, with stats flowing in automatically from SubTime CSV exports and available to players without extra work.
-**Current focus:** v6.0 milestone close — all 6 phases complete
+**Current focus:** Planning next milestone (starts at Phase 129; next Flyway migration V19)
 
 ---
 
 ## Current Position
 
-Phase: 128 (Address tech debt: v6.0 review residuals) — COMPLETE
-Plan: 4 of 4
-Status: All phases complete — milestone v6.0 ready for audit
-Last activity: 2026-10-23 — Phase 128 complete
-
-Progress: [██████████] 100% (6/6 phases)
+Phase: Milestone v6.0 complete
+Plan: —
+Status: Awaiting next milestone
+Last activity: 2026-10-23 — Milestone v6.0 completed and archived
 
 ## Milestone History — v5.1 (closed 2026-09-19)
 
@@ -98,10 +96,12 @@ promoted from PROJECT.md, and one Phase 80 residual. Same posture as v4.1 and v4
 
 ## Open Gaps Carried Forward
 
-- **`.planning/todos/pending/` holds one todo at the v5.10 close.** It is
-  `resolves_phase: null` and tooling-only: the gsd-core monitor
-  (`2026-08-03-gsd-core-audit-open-count-cap-and-milestone-name.md`), carried as an acknowledged
-  item. The CLAUDE.md version-staleness todo was closed
+- **`.planning/todos/pending/` holds two todos at the v6.0 close.** The gsd-core monitor
+  (`2026-08-03-gsd-core-audit-open-count-cap-and-milestone-name.md`), `resolves_phase: null` and
+  tooling-only, carried as an acknowledged item; and the dated operator check
+  `2026-10-28-confirm-railway-billing-shows-no-plan.md` (Phase 125 named residual, acknowledged at
+  the v6.0 close): on or after 2026-10-28, confirm Railway billing shows no plan, then move it to
+  `todos/completed/`. The CLAUDE.md version-staleness todo was closed
   by v5.4 Phase 107, and the `MultiSelectDropdown` crop todo by v5.6 Phase 110 (VIEW-16). Both are
   in `todos/completed/`.
 - **`failsafe-binding.test.sh` is still the one plainly disproportionate suite.** TEST-18 replaced
@@ -137,7 +137,7 @@ promoted from PROJECT.md, and one Phase 80 residual. Same posture as v4.1 and v4
 
 ### Carried Forward
 
-- **v6.0 roadmap (created 2026-10-17; all phases complete 2026-10-22).** Four phases at scoping, 19/19 requirements mapped; Phase 127 (ROST-25) added later from the Phase 124 UAT follow-up,
+- **v6.0 roadmap (shipped 2026-10-23; Phase 128 added from the first audit).** Four phases at scoping, 19/19 requirements mapped; Phase 127 (ROST-25) added later from the Phase 124 UAT follow-up,
   `granularity: coarse`. Phase 123 (POS-12, POS-13, POS-14) removes preferred positions end to end
   and drops `player_positions` in Flyway **V18** after an operator export to an untracked local file,
   so **V19** is next once it lands. The table is not only app code: `scripts/__tests__/db-migration.integration.test.sh`
@@ -324,13 +324,12 @@ promoted from PROJECT.md, and one Phase 80 residual. Same posture as v4.1 and v4
 ## Session Continuity
 
 Last session: 2026-10-23T15:44:49.008Z
-Stopped at: Phase 128 complete (UAT 1/1 passed); v6.0 ready for /gsd-audit-milestone
+Stopped at: v6.0 archived 2026-10-23; no active milestone — next is /gsd-new-milestone (Phase 129, Flyway V19)
 Resume file: None
 
 ## Operator Next Steps
 
-- All five v6.0 phases (123–127) are complete. Next: /gsd-audit-milestone, then
-  /gsd-complete-milestone (run the doc-link gate in a clean worktree during the close).
+- Start the next milestone with /gsd-new-milestone
 
 ### Quick Tasks Completed
 
@@ -673,6 +672,17 @@ REQUIREMENTS.md under `.planning/milestones/`.
 
 Acknowledgement suppresses an item from `audit-open` only while its observed state is unchanged;
 edit the artifact and it resurfaces at the next scan and must be acknowledged again.
+
+**v6.0 close (2026-10-23):** **1 item newly acknowledged**, the Phase 125 named residual that the
+v6.0 audit carried as its one tech-debt item: confirm on or after 2026-10-28 that Railway billing
+shows no plan. It is an operator check that cannot be done before that date. The todo stays in
+`todos/pending/`. 2 previously acknowledged items are still suppressed and carried forward. The
+`override_closeout` verdict comes **only** from this one acknowledgement. Verification freshness
+was clean: all six phases (123–128) read `passed` in `init.manager`.
+
+| Category | Item | Status | Deferred At | Milestone |
+|----------|------|--------|-------------|-----------|
+| todos | 2026-10-28-confirm-railway-billing-shows-no-plan.md | dated operator check (125 named residual); not code, due on or after 2026-10-28 | 2026-10-23 | v6.0 |
 
 **v5.10 close (2026-10-16):** **0 items newly acknowledged** — `audit-open` was clear, and all
 three phases (120–122) read `passed`. 2 previously acknowledged items are still suppressed and

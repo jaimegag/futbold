@@ -4,7 +4,7 @@
 
 A web application for a soccer team manager/coach to organize their team — managing the roster, planning tournaments and matches, tracking results, player stats, and season standings — with stats flowing in automatically from SubTime CSV exports. Players can view their own stats and results via a private read-only link.
 
-**Current state (v5.9 shipped 2026-10-09):** 119 phases complete across milestones v0.1–v5.9. **Recorded positions match the roles the team plays.** Flyway V16 rewrote match history so LB/RB read LCB/RCB in 7v7 and 9v9 and CM reads CDM in 9v9 only; LW and RW are forwards, in LW, ST, RW order. Preferred Positions were not touched. **A 9v9 import knows its formation.** The upload step offers a Formation picker (1-2-1-2-2-1 default, 1-3-2-3), V17 stores it on `matches.formation`, SubTime labels are translated once at confirm by squad size and formation, and a CSV that contradicts the chosen formation is refused with a 400 before any write. **The toolchain is gsd-core 1.16.0**, with every CLAUDE.md claim about it re-verified and `gates.confirm_transition: false` set. **Four residuals are closed:** a fresh GCP bootstrap proven on a throwaway project (with a bounded WIF-permission wait), README's CI wording, a 44px roster avatar tap target, and a Get Link dialog that cannot mint a second token on reopen. Frontend suite: **616 tests**. Next Flyway migration is **V18**.
+**Current state (v6.0 shipped 2026-10-23):** 128 phases complete across milestones v0.1–v6.0. **Preferred positions are gone.** Players carry name, jersey and photo only, and Flyway V18 dropped `player_positions` after an export. **`/roster` is built around actual positions**: group-coloured badges scored on each player's own last season played, labeled action pills under a centred header, sortable Last appeared and Joined columns, and a deactivated name with no keyboard route. **Railway is off**: torn down by runbook and documented as paused, so Cloud Run is the only live deploy. **Squad size is locked once a tournament has matches.** The v5.9, v5.10 and v6.0 review residuals are closed. Frontend suite: **673 tests**. Next Flyway migration is **V19**. (Earlier: v5.9 made recorded positions match the roles the team plays (V16) and stored a 9v9 import's formation (V17).)
 
 <details>
 <summary>Prior state (v5.4 shipped 2026-09-26)</summary>
@@ -73,32 +73,39 @@ A web application for a soccer team manager/coach to organize their team — man
 
 A manager can run their entire team — roster to results — in one place, with stats flowing in automatically from SubTime CSV exports and available to players without extra work.
 
-## Current Milestone: v6.0 Roster Rework, Residuals & Railway Off
+## Last Milestone: v6.0 Roster Rework, Residuals & Railway Off — ✅ SHIPPED 2026-10-23
 
-**Goal:** Rebuild the roster around positions actually played, take Railway to zero cost, and pay
-down the carried residuals.
+**Goal (delivered):** Rebuild the roster around positions actually played, take Railway to zero
+cost, and pay down the carried residuals.
 
-**Target features:**
-- **Preferred positions removed entirely** — roster column, the required form field, the
-  player-view "Preferred Positions" section, the API field; data exported to a file, then
-  `player_positions` dropped in **V18**. The `Position` vocabulary stays (import and actual
-  positions use it); the SubTime import and the trading card never read preferred positions.
-- **Roster rework** — "Actual Positions" takes the color-coded group badges; row actions become
-  text pills in the freed width, with the Actions header centered over them; a **Last appeared**
-  column (most recent match date); a **season tag** derived from the earliest tournament the
-  player was in a squad for (blank until their first squad).
-- **Railway off** — a teardown runbook with no script (amended at Phase 125 discuss, since the operator has no Railway CLI): delete the Railway project
-  (services and Postgres, no export — Cloud SQL holds the real data), remove the `RAILWAY_TOKEN`
-  secret, and downgrade/cancel the plan so cost reaches $0. Repo artifacts (`ci-railway.yml`,
-  `docs/RAILWAY-SETUP.md`, `db-*-railway.sh`, the Railway diagram) stay, marked **paused**.
-- **Residuals** — every v5.10 and v5.9 named residual, plus the deactivated player's name link
-  that is still keyboard-focusable.
+**Delivered:** 6 phases (123–128), 20 plans, 51 tasks, 20/20 requirements, 210 commits before the
+close (started 2026-10-17, shipped 2026-10-23). Outside `.planning/`, 79 files +2,585/−630.
+Flyway **V18** dropped `player_positions`, so **V19** is next. The first audit returned
+**tech_debt**, which inserted Phase 128. The re-audit returned **passed** (20/20 requirements, 6/6
+phases, 5/5 integration, 5/5 flows). The closeout was **override**, caused only by acknowledging
+the dated 2026-10-28 Railway billing check.
 
-**Key context:** v6.0 rather than v5.11 by operator call, since a schema table is dropped. No
-research pass. Phase numbering continues from 122. Calibration rules apply (one gap-closure round;
-guards sized to what they guard).
+- **Preferred positions removed (POS-12, POS-13, POS-14).** Name and jersey only in the form, no
+  `positions` on the API, `/roster` and the Stats tab; prod rows exported to an untracked CSV, then
+  V18 dropped the table in one Cloud Run deploy. Phase 123
+- **Roster rework (ROST-19 to ROST-25).** Group-coloured Actual Positions badges scored on each
+  player's own last season, labeled action pills under a centred header, sortable Last appeared and
+  Joined columns, and a deactivated name with no keyboard route. Phases 124, 127, 128
+- **Railway off (OPS-21, OPS-22, OPS-23).** `docs/RAILWAY-TEARDOWN.md`; the project, secret and DNS
+  deleted by the operator; every doc and `ci-railway.yml` say paused; Cloud Run is the only live
+  deploy. Phase 125
+- **Residuals (IMPT-21, TEST-27, CARD-27, MATCH-16, TEST-28, DOC-29, DOC-30).** Squad size locked
+  once matches exist, the 7v7 attach-mode wording, the card tie-break on raw minutes, two tests and
+  two doc fixes; then Phase 128 cleared the v6.0 review residuals (list-cache invalidation after
+  match, squad, stats, import and season writes). Phases 126, 128
 
-## Last Milestone: v5.10 Import Guard, Card Badges & Position Map — ✅ SHIPPED 2026-10-16
+**What this milestone paid for.** *A removal that a running client still reads ships as two
+deploys.* V18 dropped the table in the same deploy that stopped reading it, so the old revision
+raced the drop (harmless here, recorded in CLAUDE.md). *Ask the UAT what the data means.* ROST-25
+came from a Phase 124 UAT observation that all-time badges misdescribe a player who has moved
+position.
+
+## Previous Milestone: v5.10 Import Guard, Card Badges & Position Map — ✅ SHIPPED 2026-10-16
 
 **Goal (delivered):** Stop a 9v9 SubTime file being imported into a tournament of another format,
 keep the trading card's position badges on one row, and write down how SubTime position labels
@@ -129,7 +136,7 @@ match.* The 9v9 guard keys on LF/RF minutes only because a real 7v7 export was r
 carries neither. *A browser-only claim needs a browser.* The card's one-row layout was proven by a
 real measurement and a UAT, not by a jsdom test.
 
-## Previous Milestone: v5.9 Position Roles, Formation Import & gsd-core 1.16 — ✅ SHIPPED 2026-10-09
+### v5.9 Position Roles, Formation Import & gsd-core 1.16 — ✅ SHIPPED 2026-10-09
 
 **Goal (delivered):** Make recorded positions reflect the roles players actually played in 7v7 and
 9v9, let the SubTime import handle more than one 9v9 formation, bring the GSD toolchain and the
@@ -886,22 +893,21 @@ integration seams, 4/4 E2E flows, 0 blockers.
 - ✓ `/roster` is built around actual positions. The Actual Positions badges carry the GK/DEF/MID/FWD group colours. Row actions are labeled text pills (Edit, Deactivate/Reactivate, Get Link, Delete) under a centred Actions header and fit one card row at 360px. A sortable "Last appeared" column shows the latest match with minutes, and a "Joined" season comes from the earliest squad, both blank when there is no data; the player-view API does not carry them. A deactivated player's name is plain text with no keyboard route, and Deactivate/Delete stay behind confirm() — v6.0 Phase 124 (ROST-19, ROST-20, ROST-21, ROST-22, ROST-23, ROST-24)
 - ✓ The v5.10 and v5.9 named residuals are closed with the smallest change and no new guard: attaching a 9v9 CSV to a 7v7 tournament's match is refused with a match-mode message, and a confirm-level row proves a NULL squad size translates as 7; the trading card breaks a rounded-pct tie on raw minutes; squad size is read-only in the Edit form once a tournament has matches (`hasMatches` on every tournament response) and the backend refuses a changed size with 409; a committed test covers a same-session failed Regenerate; the position-mapping doc's 11v11 wording and 1-3-2-3 LB/RB carve-out are fixed, and four archived SUMMARYs use `requirements-completed` so `summary-extract` reads them — v6.0 Phase 126 (IMPT-21, TEST-27, CARD-27, MATCH-16, TEST-28, DOC-29, DOC-30)
 - ✓ `/roster`'s Actual Positions badges are scored on each player's own last season played (the latest season with recorded minutes), not all time: `GET /api/players` carries `lastSeasonPositionMinutes` from one aggregate query, the roster makes no all-time breakdown request, badges look as before, and the player-view API does not carry the field — v6.0 Phase 127 (ROST-25)
+- ✓ Railway is off: `docs/RAILWAY-TEARDOWN.md` covers teardown and restart with no script (dashboard delete plus one `gh secret delete`), the operator deleted the project, `RAILWAY_TOKEN` and the DNS records, and `ci-railway.yml`, the setup doc, README and CLAUDE.md describe Railway as paused with Cloud Run the only live deploy; the cancelled plan bills until 2026-10-28 — v6.0 Phase 125 (OPS-21, OPS-22, OPS-23)
 
 ### Active
 
-**Milestone v6.0 Roster Rework, Residuals & Railway Off** (started 2026-10-17, Phase 123 onward;
-next Flyway migration **V19**). Scoped requirements live in `.planning/REQUIREMENTS.md`.
+**No active milestone.** v6.0 shipped 2026-10-23. The next milestone starts at **Phase 129**; the
+next Flyway migration is **V19**. Start with `/gsd-new-milestone`.
 
-- [x] Roster: color-coded actual positions, text-pill actions under a centered header, Last appeared, derived season tag — shipped Phase 124
-- [ ] Railway torn down to $0 via runbook + confirm-guarded script; repo artifacts kept and marked paused
-- [x] v5.10 and v5.9 named residuals closed — shipped Phase 126 (the deactivated name link shipped in Phase 124, ROST-24)
-- [x] Actual Positions scored on the last season played — shipped Phase 127 (ROST-25, the Phase 124 UAT follow-up)
+- **Dated operator check** — on or after 2026-10-28, confirm Railway billing shows no plan (pending
+  todo `2026-10-28-confirm-railway-billing-shows-no-plan.md`, acknowledged at the v6.0 close).
 
 **Carried forward, not yet scoped:**
 
-- **v5.10 named residuals** (**promoted into v6.0 scope** 2026-10-17) (deferred or record-only at the close) — 121 IN-02, the pre-existing tier ranking by rounded pct, frozen by D-03/CARD-26; 120 IN-01 and IN-02, deferred by operator decision (D-120-06 wording lock, D-120-04 NULL size is a non-case); `120-01-SUMMARY.md` uses the `requirements-addressed` key, so `summary-extract` reads empty for IMPT-19/20 (the verification report is authoritative); an optional wording tweak to the position-mapping doc's two 11v11 sentences; Phase 121's one-row layout headroom is 5px on macOS system-ui (A-04).
+- ~~**v5.10 named residuals**~~ (**promoted into v6.0 scope** 2026-10-17 and **shipped in Phase 126**) (deferred or record-only at the close) — 121 IN-02, the pre-existing tier ranking by rounded pct, frozen by D-03/CARD-26; 120 IN-01 and IN-02, deferred by operator decision (D-120-06 wording lock, D-120-04 NULL size is a non-case); `120-01-SUMMARY.md` uses the `requirements-addressed` key, so `summary-extract` reads empty for IMPT-19/20 (the verification report is authoritative); an optional wording tweak to the position-mapping doc's two 11v11 sentences; Phase 121's one-row layout headroom is 5px on macOS system-ui (A-04).
 
-- **v5.9 named residuals** (**promoted into v6.0 scope** 2026-10-17) (info-level, accepted at the close) — a 60s `matches.all` cache window after a 9→7→9 squad-size edit (a mismatch is still refused loudly by D-117-14); `matches.formation` stays non-NULL in the column after 9→7 with no re-import (hidden at the API by design); no committed test covers a same-session failed Regenerate (a verifier scratch proved it; rules 1 and 5); IMPT-15's wording omits the 1-3-2-3 LB/RB carve-out (D-117-04); SUMMARY requirement frontmatter keys vary (`requirements-addressed` vs `requirements`), so `summary-extract` reads empty for four requirements; 116 IN-04 (V16 collision pre-check measured on prod only), skipped as designed fail-loud.
+- ~~**v5.9 named residuals**~~ (**promoted into v6.0 scope** 2026-10-17 and **shipped in Phase 126**) (info-level, accepted at the close) — a 60s `matches.all` cache window after a 9→7→9 squad-size edit (a mismatch is still refused loudly by D-117-14); `matches.formation` stays non-NULL in the column after 9→7 with no re-import (hidden at the API by design); no committed test covers a same-session failed Regenerate (a verifier scratch proved it; rules 1 and 5); IMPT-15's wording omits the 1-3-2-3 LB/RB carve-out (D-117-04); SUMMARY requirement frontmatter keys vary (`requirements-addressed` vs `requirements`), so `summary-extract` reads empty for four requirements; 116 IN-04 (V16 collision pre-check measured on prod only), skipped as designed fail-loud.
 
 - **v5.8 named residuals** — the live fresh rebuild on a throwaway GCP project was never run (**promoted into v5.9 scope** 2026-10-05) (optional; evidence is the SDK source read plus the operator's live `patch` with the same flag); backup atomicity with instance creation is server-side behaviour, unverified; the no-same-basename test-pair rule is held by a comment in `tsconfig.test.json` only, deliberately not a checker (calibration rules 1 and 5); IN-02's forward-compat `src/**/*.d.ts` glob was kept by operator decision.
 - ~~**Cloud SQL backups off on `futbold-db`**~~ — **promoted into v5.8 scope** 2026-10-04. Live
@@ -1188,8 +1194,24 @@ and the `LeagueStandingsTable` `useCanWrite()` gate — both shipped (OPS-14, VI
 | Key a format guard on a **signature the other format's real export cannot carry** | Non-zero LF/RF minutes were chosen only after reading a real 7v7 export's columns (GK,LB,RB,LM,CM,RM,ST), so a genuine 7v7 game is never refused; the guard reads the existing `effectiveSquadSize` | ✓ Good — v5.10 (D-120-01/02/04) |
 | Cap card badges in a **pure helper** and compute tiers after the cap | `selectCardBadges` is unit-testable without layout; the unchanged tier code reads the capped list, so ≤6-position cards are byte-identical | ✓ Good — v5.10 (CARD-25/26, A-02) |
 | Check every row of a mapping doc **against the code** by a one-time scratch run, not a new test | 25 mapped and 3 refused rows were proven against `translate()` once; no doc-drift guard was added (calibration rules 1 and 5) | ✓ Good — v5.10 (DOC-27, D-122-06) |
+| **Export, then drop** a removed table in one migration, with the export kept untracked | Preferred positions had no reader left; rows went to a gitignored local CSV before V18 dropped `player_positions`. The one-deploy drop raced the old revision briefly, so future removals ship as two deploys (CLAUDE.md § Database) | ⚠️ Revisit — v6.0 (D-123-01..06) |
+| Score roster positions on the **player's own last season**, picked server-side from one aggregate query | All-time minutes misdescribe a player who changed role. `lastSeasonPositionMinutes` rides `GET /api/players`, so `/roster` drops a request; zero-minute seasons are never chosen | ✓ Good — v6.0 (ROST-25, D-127-01..06) |
+| Tear Railway down **by runbook, not script** | The operator has no Railway CLI; a dashboard delete that asks for the project name plus one `gh secret delete` is the whole teardown. Repo artifacts stay, marked paused, so a restart is a revert | ✓ Good — v6.0 (OPS-22, amended at discuss) |
+| **Lock** squad size once a tournament has matches rather than re-derive formations | A 409 plus a disabled Edit field closes the v5.9 cache window and leftover-formation residuals with no migration | ✓ Good — v6.0 (MATCH-16, D-126-04..06) |
 
-## Current State: v5.10 complete (shipped 2026-10-16)
+## Current State: v6.0 complete (shipped 2026-10-23)
+
+**128 phases complete across v0.1–v6.0.**
+
+- v6.0 (Phases 123–128): preferred positions removed and `player_positions` dropped (V18),
+  `/roster` rebuilt around last-season actual positions with activity columns and labeled actions,
+  Railway torn down and documented as paused, and the v5.9/v5.10/v6.0 residuals closed. Frontend
+  suite: **673 tests**; backend `mvn -B test` 201 tests green, and ten ITs under `mvn -B verify`.
+  POS-12..14, ROST-19..25, OPS-21..23, IMPT-21, TEST-27, TEST-28, CARD-27, MATCH-16, DOC-29, DOC-30
+- **The closeout was override**, caused only by the dated Railway billing check (1 newly
+  acknowledged); 2 items acknowledged at earlier closes are still suppressed.
+
+### Previous state: v5.10 complete (shipped 2026-10-16)
 
 **122 phases complete across v0.1–v5.10.**
 
@@ -1589,3 +1611,4 @@ This document evolves at phase transitions and milestone boundaries.
 *2026-10-21 after Phase 126 (Residuals Paydown): IMPT-21, TEST-27, CARD-27, MATCH-16, TEST-28, DOC-29 and DOC-30 moved Active → Validated. UAT 5/5 (incl. the D-126-07 real-browser check), re-verification passed 5/5, VALIDATION nyquist_compliant, SECURITY threats_open 0. UI safety gate waived by operator (CONTEXT D-126-05 as the design contract). Review IN-01/IN-04 fixed under rule 2; WR-01 (no `tournaments.all` invalidation on match create/delete/import, up to 60s stale lock) left open in the disposition — did not reproduce at UAT.*
 *2026-10-22 after Phase 127 (Roster Actual Positions by Last Season): ROST-25 moved Active → Validated. UAT 2/2 (real-browser /roster check at 1280px and 390px, tie-break order accepted), verification passed, VALIDATION nyquist_compliant, SECURITY threats_open 0. No migration; V19 is still next. Last phase of v6.0.*
 *2026-10-23 after Phase 128 (Address tech debt: v6.0 review residuals): no requirement IDs. 126 WR-01 is fixed: match, squad, stats and import writes now refresh the tournaments and players lists. The roster sort puts nulls last on both surfaces, and the divider and Delete pill wrap together (D-128-07). The three stale verification reports were re-verified. UAT 1/1 (real-browser /roster pill-row check at 360px and 768px), verification passed, SECURITY threats_open 0. No migration; V19 is still next. Last phase of v6.0.*
+*2026-10-23 after v6.0 milestone: shipped and archived v6.0 Roster Rework, Residuals & Railway Off (Phases 123–128, 20 plans, 20/20 requirements; re-audit passed after Phase 128 cleared the first audit's tech debt). OPS-21..23 moved Active → Validated. Closeout `override_closeout`: 1 newly acknowledged (the 2026-10-28 Railway billing check), 2 carried forward. Next phase 129, next migration V19.*

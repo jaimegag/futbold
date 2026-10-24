@@ -3,6 +3,9 @@ created: 2026-10-20T00:00:00.000Z
 due: 2026-10-28
 title: Confirm the Railway billing page shows no plan after the cancelled subscription lapses
 area: ops
+audit_acknowledged:
+  milestone: v6.0
+  at: 2026-10-23
 ---
 
 ## Ask

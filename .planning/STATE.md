@@ -2,9 +2,14 @@
 gsd_state_version: "1.0"
 milestone: v6.1
 milestone_name: Security Posture & Dependency Upgrades
+current_phase: 129
+current_phase_name: Security Baseline & Review Policy
 status: planning
-last_updated: "2026-10-24T22:49:43.789Z"
+stopped_at: Phase 129 context gathered; next /gsd-plan-phase 129
+last_updated: "2026-10-24T23:53:47.319Z"
 last_activity: 2026-10-24
+last_activity_desc: v6.1 roadmap created (Phases 129–133, 10/10 requirements mapped)
+state_head: dfe97cee5aef7bf6587aec7d9f582b43e6c44e2b
 progress:
   total_phases: 5
   completed_phases: 0
@@ -338,9 +343,9 @@ promoted from PROJECT.md, and one Phase 80 residual. Same posture as v4.1 and v4
 
 ## Session Continuity
 
-Last session: 2026-10-23T15:44:49.008Z
-Stopped at: v6.1 roadmap created 2026-10-24 (Phases 129–133); Phase 129 not yet discussed (no 129-CONTEXT.md, no 129-UI-SPEC.md)
-Resume file: None
+Last session: 2026-10-24T23:53:47.292Z
+Stopped at: Phase 129 context gathered; next /gsd-plan-phase 129
+Resume file: .planning/phases/129-security-baseline-review-policy/129-CONTEXT.md
 
 ## Operator Next Steps
 

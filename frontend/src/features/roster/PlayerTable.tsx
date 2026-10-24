@@ -33,9 +33,9 @@ interface PlayerTableProps {
 // TanStack inverts the comparator for descending.
 const ACTIVE_GROUP_SORT: SortingState[number] = { id: 'active', desc: true };
 
-// D-128-04: pinned trailing key that orders rows tying on Last appeared or Joined (two missing
-// values) by jersey number ascending. It exists only while one of those two columns is sorted, so
-// ROST-11's input-order behavior with no user sort is untouched.
+// D-128-04: pinned trailing key that orders rows tying on Last appeared or Joined (equal dates or
+// seasons, or two missing values) by jersey number ascending. It exists only while one of those
+// two columns is sorted, so ROST-11's input-order behavior with no user sort is untouched.
 const JERSEY_TIEBREAK_SORT: SortingState[number] = { id: 'jerseyTiebreak', desc: false };
 const ACTIVITY_SORT_IDS = new Set(['lastAppeared', 'joinedSeason']);
 

@@ -64,8 +64,9 @@ export function buildColumns(
     },
     {
       // D-128-04: pinned trailing tiebreak (jersey ascending) for rows that tie on Last appeared or
-      // Joined, i.e. two missing values. Hidden through columnVisibility in PlayerTable.tsx and never
-      // rendered. PlayerTable appends it to the sort only while Last appeared or Joined is sorted.
+      // Joined (equal dates or seasons, or two missing values). Hidden through columnVisibility in
+      // PlayerTable.tsx and never rendered. PlayerTable appends it to the sort only while Last
+      // appeared or Joined is sorted.
       id: 'jerseyTiebreak',
       header: '',
       enableHiding: true,

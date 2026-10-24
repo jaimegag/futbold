@@ -1,6 +1,6 @@
 # Roadmap: Futbold
 
-**Updated:** 2026-10-23
+**Updated:** 2026-10-24
 
 ---
 
@@ -48,6 +48,7 @@
 - ✅ **v5.9 Position Roles, Formation Import & gsd-core 1.16** — Phases 116–119 (shipped 2026-10-09)
 - ✅ **v5.10 Import Guard, Card Badges & Position Map** — Phases 120–122 (shipped 2026-10-16)
 - ✅ **v6.0 Roster Rework, Residuals & Railway Off** — Phases 123–128 (shipped 2026-10-23)
+- 🚧 **v6.1 Security Posture & Dependency Upgrades** — Phases 129–133 (in progress)
 
 ---
 
@@ -56,8 +57,19 @@
 _All phases 1–128 (v0.1–v6.0) are complete and archived — per-milestone detail lives in
 `.planning/milestones/`, e.g. `v6.0-ROADMAP.md` for the phases 123–128 breakdown._
 
-**No active milestone.** The next one starts at **Phase 129**; the next Flyway migration is
-**V19** (v6.0's V18 dropped `player_positions`). Start with `/gsd-new-milestone`.
+### 🚧 v6.1 Security Posture & Dependency Upgrades
+
+**Active milestone: v6.1** (Phases 129–133, started 2026-10-24). No phase adds a Flyway migration, so **V19** stays
+the next free one. The order is measure, fix, then gate: Phase 129 records what is exposed, Phases
+130 and 131 clear the fixable findings on each stack, and Phase 132 adds the deploy gate only once
+the tree is clean, so the gate starts green instead of blocking the first deploy. Phase 133 closes
+the carried-forward residual list last, so its fixes land on the upgraded stack.
+
+- [ ] **Phase 129: Security Baseline & Review Policy** - Trivy findings for both stacks and both runtime images are recorded and triaged, SEED-001's identity exposure is inventoried with a written go/no-go, and CLAUDE.md says found defects are fixed by default
+- [ ] **Phase 130: Backend Upgrade** - The backend runs the latest Spring Boot 3.5.x with dependencies and base image bumped, all ten ITs green, and a rescan shows no untriaged fixable HIGH/CRITICAL finding
+- [ ] **Phase 131: Frontend Upgrade & Node Wording** - Frontend dependencies and base image are current within their majors, the frontend gate is green, a rescan is clean, and the README leads its Node prerequisite with 24
+- [ ] **Phase 132: Pre-Deploy Scan Gate & Close Step** - A trivy job gates every Cloud Run deploy at a settled threshold, and the milestone-close procedure records each milestone's security posture
+- [ ] **Phase 133: Carried-Forward Residuals Sweep** - Every residual PROJECT.md carries forward is re-checked and either fixed or closed with a reason, so the list ends empty
 
 <details>
 <summary>✅ v6.0 Roster Rework, Residuals & Railway Off (Phases 123–128) — SHIPPED 2026-10-23</summary>
@@ -261,11 +273,221 @@ Milestone audit (passed, 9/9 requirements): `.planning/milestones/v5.0-MILESTONE
 
 ---
 
+## Phase Details
+
+### Phase 129: Security Baseline & Review Policy
+
+**Goal**: The app's exposure is measured before anything is changed. What trivy finds in the backend
+and frontend dependencies and in both runtime images, and where real GCP identity values sit in HEAD
+and in history, are recorded and triaged into a worklist and a decision. The review policy that
+governs the rest of v6.1, found defects are fixed by default, is in place before the next phase's
+review findings arrive.
+
+**Depends on**: Nothing (first phase of v6.1)
+
+**Requirements**: SEC-01, SEC-04, DOC-32
+
+**Success Criteria** (what must be TRUE):
+  1. A baseline scan record covers all four targets: the backend Maven dependencies, the frontend npm
+     lockfile, and the `eclipse-temurin:21-jre-alpine` and `nginx:alpine` runtime images as the repo's
+     Dockerfiles build them. It names the tool version and scan date and gives each finding's
+     severity, package, installed version and fixed-in version (SEC-01).
+  2. Every finding has a disposition, either fix (saying whether DEP-01, DEP-02 or DEP-03 carries it)
+     or not-affected with a written reason, so Phases 130 and 131 start from a worklist and nothing is
+     left untriaged (SEC-01).
+  3. Every GCP identity value SEED-001 names (project id, project number, service-account addresses,
+     Cloud SQL instance name, Artifact Registry path) is inventoried in HEAD and in history, per value
+     and per path, with the commands that produce the counts so a reader can re-run them (SEC-04).
+  4. The scrub options (history rewrite, service-account rotation, a fresh project, doing nothing) are
+     compared on cost and reversibility and the assessment ends in a written go/no-go. No history is
+     rewritten: every commit that existed before the phase still has the same hash (SEC-04).
+  5. CLAUDE.md's calibration rule 2 reads in two parts. The one-round limit still bounds new guards and
+     hardening, and found defects (WR/IN review findings, UAT issues) are fixed in the current plan by
+     default, with carrying one requiring a written reason. The cheap-prose-fix exemption and the
+     named-residuals wording do not contradict it (DOC-32).
+
+**Plans**: TBD
+
+_Scope notes: Order inside the phase is DOC-32 first, so the new policy governs this phase's own
+review; then SEC-01, which is the only output Phases 130 and 131 need; then SEC-04, which gates nothing
+but Phase 133's SEED-001 bullet. Trivy is on the dev machine already, and Docker Desktop is available
+for building the two images. Where the scan record lives is a discuss-phase decision; keep it inside
+the phase directory, because a new top-level `.planning/` entry needs a classification-table row
+(CLAUDE.md close procedure step 6, enforced by `scripts/__tests__/archive-policy.test.sh`). The
+SEED-001 assessment lists real identity values, so whether the written inventory stores the values
+or only counts and paths is also a discuss-phase decision, since a document of real values adds one
+more place they live. SEED-001's own 2026-08-22 measurement (97 commits for the project id, 23 for
+the project number) is the comparison baseline; re-measure, don't trust it. The phase takes no
+untrusted external input, so a short register of realistic failure modes is enough._
+
+### Phase 130: Backend Upgrade
+
+**Goal**: The backend runs the latest Spring Boot 3.5.x with its dependencies and runtime base image
+current, and a rescan shows nothing fixable and untriaged. Spring Boot 4.0 and Spring Framework 7
+stay out of scope.
+
+**Depends on**: Phase 129
+
+**Requirements**: DEP-01, DEP-02
+
+**Success Criteria** (what must be TRUE):
+  1. The parent in `backend/pom.xml` is the latest Spring Boot 3.5.x available on the day the phase
+     runs, and `cd backend && mvn -B verify` passes with Docker running: all ten ITs CLAUDE.md lists
+     pass, none is `@Disabled` or dropped to get green, and the unit-only `mvn -B test` passes too
+     (DEP-01).
+  2. A rescan of the backend Maven dependencies and the rebuilt backend image shows no HIGH or
+     CRITICAL finding with a fix available that is not already triaged not-affected, with a reason, in
+     the Phase 129 record. The runtime base image reference is bumped or confirmed current (DEP-02).
+  3. The Failsafe binding survives the parent bump: `bash scripts/__tests__/failsafe-binding.test.sh`
+     passes, and the pom's own Failsafe comment names the version the new parent actually pins
+     (DEP-01).
+  4. After one push and Cloud Run dispatch the live site works: the manager can log in and open
+     `/roster`, a tournament and a match, and the backend's startup log shows Flyway at V18 with no
+     migration or mapping error (DEP-01).
+
+**Plans**: TBD
+
+_Scope notes: Phase 130 needs only SEC-01's triage from Phase 129, and is independent of Phase 131 (a separate stack with a separate suite), so each is revertible on its own. Order inside the phase is the Boot parent first, because its BOM moves most transitive
+versions and may clear many Phase 129 findings by itself; then explicit version bumps for what is
+left; then the base image. Java 21 stays. The Failsafe plugin and its redundant `integration-tests`
+execution must not be touched (CLAUDE.md, "What this guard structurally cannot cover" item 2); the
+pom comment that names Failsafe 3.5.2 is the one line a parent bump can make wrong, and it is a prose
+fix. Criterion 3 is the dependency-bump accident class from calibration rule 1, not a new guard. The
+phase touches `backend/` only, so the frontend gate is not required unless it ends up touching
+`frontend/`. Whether the live deploy happens here or once with Phase 131 is a discuss-phase decision,
+but the backend must have run on Cloud Run before Phase 132's gate dispatch. No schema change, so V19
+stays free._
+
+### Phase 131: Frontend Upgrade & Node Wording
+
+**Goal**: The frontend's dependencies and runtime image are current within their majors, with a major
+only where a CVE requires one, a rescan shows nothing fixable and untriaged, and the README tells a
+new contributor to use the Node version the project actually runs.
+
+**Depends on**: Phase 129
+
+**Requirements**: DEP-03, DOC-31
+
+**Success Criteria** (what must be TRUE):
+  1. `cd frontend && npm run lint && npm run test && npm run build` passes, with no test deleted,
+     skipped or weakened to get green (the CLAUDE.md frontend gate) (DEP-03).
+  2. A rescan of the npm lockfile and the rebuilt frontend image shows no HIGH or CRITICAL finding with
+     a fix available that is not already triaged not-affected, with a reason. Every major-version bump
+     names the CVE that forced it, and the `nginx:alpine` and `node:24-alpine` references are bumped
+     or confirmed current (DEP-03).
+  3. The built bundle is checked in a real browser at desktop width and at 390px: login, `/roster`,
+     `/matches`, `/stats`, `/cards` and a token player view render with no new console errors and no
+     broken layout. jsdom can observe neither (DEP-03).
+  4. README's Prerequisites bullet leads with a bolded Node.js 24 (what CI and the frontend image use),
+     then says 20.19+ and 22.13+ are also supported and 21 and 23 are not, keeping the engine-range
+     reason. The supported ranges are re-derived from the upgraded toolchain, not copied from the old
+     wording (DOC-31).
+  5. After one push and Cloud Run dispatch the live site works: the manager can log in and load
+     `/roster` and `/stats`, and a player token link opens (DEP-03).
+
+**Plans**: TBD
+**UI hint**: no
+
+_Scope notes: Phase 131 needs only SEC-01's triage from Phase 129 and is independent of Phase 130. DOC-31 lands after the bump on purpose, because the lockfile's engine ranges can move
+with it, so the README sentence is the last edit in the phase. The source is the pending todo
+`readme-node-24-primary-prerequisite` (cited by name, not by path, because the todo moves to
+`todos/completed/` when the phase closes and this file is scanned by the doc-links gate); a phase that
+passes through UAT does not close its own todos, so move it by hand. The hint is `no` because a
+dependency bump has no design contract to write; the real-browser pass in criterion 3 replaces it.
+The CLAUDE.md frontend gate is the verification, run explicitly, not assumed. No `backend/` change._
+
+### Phase 132: Pre-Deploy Scan Gate & Close Step
+
+**Goal**: A Cloud Run deploy cannot start while the tree carries a fixable finding at the threshold,
+and every future milestone close records where the security posture stands. The gate starts green
+because the upgrades landed first.
+
+**Depends on**: Phases 130 and 131
+
+**Requirements**: SEC-02, SEC-03
+
+**Success Criteria** (what must be TRUE):
+  1. A trivy job in `.github/workflows/ci-cloudrun.yml` runs on every deploy run and scans the
+     backend dependencies, the frontend dependencies and both runtime images. `deploy` lists it in
+     `needs`, so a red scan means no deploy (SEC-02).
+  2. The threshold settled in discuss (for example HIGH/CRITICAL with a fix available) is shown to
+     bite once: the job goes red against a target that carries a finding at the threshold and green on
+     the current tree, with the evidence in the phase summary. This is a one-time red-check, not a
+     committed guard (SEC-02).
+  3. After a push and a `workflow_dispatch` of Cloud Run CI/CD on a real runner, the scan job is green
+     and `deploy` proceeds. `bash scripts/__tests__/failsafe-binding.test.sh` and
+     `bash scripts/__tests__/ci-wiring.test.sh` still pass. Railway parity is decided and written
+     down: `ci-railway.yml` either carries the same job or says why it does not (SEC-02).
+  4. CLAUDE.md's milestone-close procedure has a scan step that names the command, the pass condition
+     and where the result is recorded, and MILESTONES.md states the security-posture line every
+     milestone entry carries, so v6.1's own entry is the first to record one (SEC-03).
+
+**Plans**: TBD
+
+_Scope notes: The gate is added only after both upgrades so its first run is green instead of blocking the deploy on the baseline findings. `workflow_dispatch` runs the remote workflow, so the push comes first, and a green run
+also deploys. The failsafe-binding guard already requires `deploy`'s `needs` to equal the set of every
+other job, so adding the job to `needs` is what keeps it green by construction; no new guard or corpus
+id is warranted, because a checker over the threshold's shape is the checker for the checker
+(calibration rule 5) and the CI job itself fails loudly. `ci-railway.yml` is pinned by the guard
+suites, so any change there keeps them green. The scan job must fail when the scanner cannot fetch
+its database, never skip, and its output should say which of "found something" and "could not run"
+it was. If the close-step result lands in a new top-level `.planning/` entry, CLAUDE.md close
+procedure step 6 needs a classification row; keeping it in MILESTONES.md avoids that. The close
+procedure's own text is read by `scripts/__tests__/archive-policy.test.sh`, so re-run it after the
+CLAUDE.md edit._
+
+### Phase 133: Carried-Forward Residuals Sweep
+
+**Goal**: The residuals PROJECT.md has carried forward are each settled, fixed or closed with a
+reason, so v6.1 hands over an empty list instead of a longer one.
+
+**Depends on**: Phase 132
+
+**Requirements**: DEBT-01
+
+**Success Criteria** (what must be TRUE):
+  1. Each carried-forward bullet under "Carried forward, not yet scoped" in `.planning/PROJECT.md` was
+     re-checked against current code, docs or tooling and carries a disposition: fixed, naming the
+     commit or phase, or closed with a written reason. None is left open, and the list ends empty
+     (DEBT-01).
+  2. Nothing is closed by silence. A bullet that no longer applies says why (already fixed, accepted
+     under calibration rules 1 and 5, or upstream behavior and not a repo defect), and a bullet that
+     is a real defect is fixed in this phase rather than re-carried, per the DOC-32 default (DEBT-01).
+  3. Every fix that touches `frontend/` passes `cd frontend && npm run lint && npm run test && npm run build`,
+     and every fix that touches `backend/` passes `cd backend && mvn -B verify` (DEBT-01).
+  4. The SEED-001 bullet is closed against Phase 129's written go/no-go, not by re-deciding it, and
+     `.planning/STATE.md`'s Open Gaps Carried Forward section lists nothing as open that PROJECT.md
+     has closed (DEBT-01).
+
+**Plans**: TBD
+
+_Scope notes: Sequenced last so fixes are verified on the upgraded stack and pass through the new gate; the phase also uses Phase 129's SEED-001 go/no-go and the DOC-32 policy. The open bullets at scoping (2026-10-24), to be re-derived from PROJECT.md at planning:
+the v5.8 named residuals (backup atomicity is server-side and unverified; the no-same-basename
+test-pair rule held by a comment only; the forward-compat `.d.ts` glob kept by operator decision),
+the v5.7 remainder ("V16 is next" going stale, DOC-23), the v5.6 Phase 111 residuals (IN-03, the
+combined step-4 360px measurement, C8's mock-queue order dependence), SEED-001, the REVIEW.md
+frontmatter going stale after `--fix`, the documentation drift from Phase 87's CR-01, gsd-core
+defect 2 (`milestone_name`), and TEST-F1 (the VALIDATION.md habit). Struck-through bullets are
+history and stay. The Railway billing check and the gsd-core monitor todo are out of scope by
+operator call. Closing a residual as accepted under the calibration rules is a valid disposition,
+and no test or guard is built only to close one. If a fix turns out to be a UI change, add the
+`**UI hint**` then; the sweep decides at discuss time._
+
 ## Progress
+
+| Phase | Plans Complete | Status | Completed |
+|-------|----------------|--------|-----------|
+| 129 — Security Baseline & Review Policy | 0/TBD | Not started | - |
+| 130 — Backend Upgrade | 0/TBD | Not started | - |
+| 131 — Frontend Upgrade & Node Wording | 0/TBD | Not started | - |
+| 132 — Pre-Deploy Scan Gate & Close Step | 0/TBD | Not started | - |
+| 133 — Carried-Forward Residuals Sweep | 0/TBD | Not started | - |
 
 Phases 1–128 (v0.1–v6.0): all complete — see `.planning/milestones/` for per-milestone detail.
 
-**No active milestone.** Next phase number: 129. Next Flyway migration: V19.
+**Active milestone: v6.1** (started 2026-10-24). Phases 130 and 131 are independent of each other
+(separate stacks, separate suites) and both follow 129; 132 follows both; 133 is last. No migration
+is planned, so V19 stays the next free one.
 
 ---
 
@@ -338,3 +560,4 @@ _(empty)_
 - v5.10 archived: 2026-10-16
 - v6.0 started: 2026-10-17
 - v6.0 archived: 2026-10-23
+- v6.1 started: 2026-10-24

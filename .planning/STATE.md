@@ -6,7 +6,7 @@ status: planning
 last_updated: "2026-10-24T22:49:43.789Z"
 last_activity: 2026-10-24
 progress:
-  total_phases: 0
+  total_phases: 5
   completed_phases: 0
   total_plans: 0
   completed_plans: 0
@@ -17,19 +17,21 @@ progress:
 
 ## Project Reference
 
-See: .planning/PROJECT.md (updated 2026-10-23 at the v6.0 close)
+See: .planning/PROJECT.md (updated 2026-10-24 at the v6.1 start)
 
 **Core value:** A manager can run their entire team — roster to results — in one place, with stats flowing in automatically from SubTime CSV exports and available to players without extra work.
-**Current focus:** Planning next milestone (starts at Phase 129; next Flyway migration V19)
+**Current focus:** v6.1 Security Posture & Dependency Upgrades. Phase 129 (Security Baseline & Review Policy) is next; no v6.1 phase takes a Flyway migration, so V19 stays the next free one
 
 ---
 
 ## Current Position
 
-Phase: Not started (defining requirements)
+Phase: 129 of 133 (Security Baseline & Review Policy) — not started
 Plan: —
-Status: Defining requirements
-Last activity: 2026-10-24 — Milestone v6.1 started
+Status: Planning
+Last activity: 2026-10-24 — v6.1 roadmap created (Phases 129–133, 10/10 requirements mapped)
+
+Progress: [░░░░░░░░░░] 0% (0/5 phases)
 
 ## Milestone History — v5.1 (closed 2026-09-19)
 
@@ -131,6 +133,24 @@ promoted from PROJECT.md, and one Phase 80 residual. Same posture as v4.1 and v4
 ## Accumulated Context
 
 ### Carried Forward
+
+- **v6.1 roadmap (created 2026-10-24).** Five phases, 10/10 requirements mapped, no research pass.
+  `config.json` says `granularity: coarse` (2–4 phases); five is the floor the operator's constraints
+  leave (baseline, backend, frontend, gate, residuals), so SEC-04 and DOC-32 are folded into Phase 129
+  and DOC-31 into Phase 131 instead of getting phases of their own. Phase 129 (SEC-01, SEC-04, DOC-32)
+  is the "know" phase and writes documents only: the trivy baseline of the backend and frontend
+  dependencies and both runtime images with every finding triaged, the SEED-001 identity inventory
+  with a go/no-go and no history rewrite, and the CLAUDE.md rule 2 split, which lands first so it
+  governs every later review. Phases 130 (DEP-01, DEP-02: Spring Boot 3.4.3 to the latest 3.5.x,
+  `mvn -B verify` with all ten ITs) and 131 (DEP-03, DOC-31: `npm run lint && npm run test && npm run build`
+  plus a real-browser pass) both depend only on 129 and are separate stacks, each deployed and
+  revertible alone. Phase 132 (SEC-02, SEC-03) follows both so the trivy gate starts green: a job in
+  the Cloud Run workflow that `deploy` needs, plus a scan step in the CLAUDE.md close procedure. The
+  failsafe-binding guard already requires `deploy`'s `needs` to equal every other job. Phase 133
+  (DEBT-01) sweeps PROJECT.md's carried-forward residuals to empty. No phase has a `CONTEXT.md` yet,
+  so the next step for each is `/gsd-discuss-phase`, not `/gsd-plan-phase`. No phase carries a
+  `**UI hint**: yes`. The README Node todo is DOC-31; the Railway billing todo and the gsd-core
+  monitor todo are out of scope by operator call.
 
 - **v6.0 roadmap (shipped 2026-10-23; Phase 128 added from the first audit).** Four phases at scoping, 19/19 requirements mapped; Phase 127 (ROST-25) added later from the Phase 124 UAT follow-up,
   `granularity: coarse`. Phase 123 (POS-12, POS-13, POS-14) removes preferred positions end to end
@@ -319,12 +339,13 @@ promoted from PROJECT.md, and one Phase 80 residual. Same posture as v4.1 and v4
 ## Session Continuity
 
 Last session: 2026-10-23T15:44:49.008Z
-Stopped at: v6.0 archived 2026-10-23; no active milestone — next is /gsd-new-milestone (Phase 129, Flyway V19)
+Stopped at: v6.1 roadmap created 2026-10-24 (Phases 129–133); Phase 129 not yet discussed (no 129-CONTEXT.md, no 129-UI-SPEC.md)
 Resume file: None
 
 ## Operator Next Steps
 
-- Start the next milestone with /gsd-new-milestone
+- Discuss Phase 129 with /gsd-discuss-phase 129 (no 129-CONTEXT.md yet). It has no UI hint, so
+  /gsd-ui-phase is not part of the path.
 
 ### Quick Tasks Completed
 

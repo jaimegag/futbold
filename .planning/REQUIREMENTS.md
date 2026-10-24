@@ -46,12 +46,22 @@ Milestone v6.1 Security Posture & Dependency Upgrades. Each maps to one roadmap 
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
+| SEC-01 | Phase 129 | Pending |
+| SEC-02 | Phase 132 | Pending |
+| SEC-03 | Phase 132 | Pending |
+| SEC-04 | Phase 129 | Pending |
+| DEP-01 | Phase 130 | Pending |
+| DEP-02 | Phase 130 | Pending |
+| DEP-03 | Phase 131 | Pending |
+| DOC-31 | Phase 131 | Pending |
+| DOC-32 | Phase 129 | Pending |
+| DEBT-01 | Phase 133 | Pending |
 
 **Coverage:**
 - v6.1 requirements: 10 total
-- Mapped to phases: 0
-- Unmapped: 10 ⚠️
+- Mapped to phases: 10
+- Unmapped: 0
 
 ---
 *Requirements defined: 2026-10-24*
-*Last updated: 2026-10-24 after initial definition*
+*Last updated: 2026-10-24 after roadmap creation (traceability mapped, Phases 129–133)*

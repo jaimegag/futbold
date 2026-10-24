@@ -73,6 +73,29 @@ A web application for a soccer team manager/coach to organize their team — man
 
 A manager can run their entire team — roster to results — in one place, with stats flowing in automatically from SubTime CSV exports and available to players without extra work.
 
+## Current Milestone: v6.1 Security Posture & Dependency Upgrades
+
+**Goal:** Know and fix the app's vulnerability exposure, keep it checked before every prod deploy,
+and get the facts needed to decide whether the repo can go public.
+
+**Target features:**
+- Baseline trivy scan of backend (Maven deps, `eclipse-temurin:21-jre-alpine` image) and frontend
+  (npm lockfile, `nginx:alpine` image), findings recorded and triaged
+- Backend upgrade Spring Boot 3.4.3 → latest 3.5.x plus dependency bumps; Spring Boot 4.0 deferred
+  to a later milestone
+- Frontend dependency upgrade to clear the findings (Node is already 24 in CI and Docker); stay
+  within current majors unless a CVE requires a major
+- Pre-prod scan gate: a trivy job in `ci-cloudrun.yml` gating `deploy`, plus a milestone-close scan
+  step that records security posture (threshold settled in discuss)
+- SEED-001 assessment only: inventory GCP identity values in HEAD and history, compare scrub
+  options, write a go/no-go. No history rewrite in this milestone
+- README Node.js prerequisite leads with 24 (pending todo)
+- CLAUDE.md calibration rule 2 split: the one-round limit still bounds new guards/hardening, while
+  found defects (WR/IN review findings, UAT issues) are fixed in the current plan by default and
+  carrying one needs a written reason (operator call 2026-10-24)
+- Triage sweep of the carried-forward residuals listed under Active: each one fixed or closed with
+  a reason, so the list ends empty
+
 ## Last Milestone: v6.0 Roster Rework, Residuals & Railway Off — ✅ SHIPPED 2026-10-23
 
 **Goal (delivered):** Rebuild the roster around positions actually played, take Railway to zero
@@ -897,8 +920,20 @@ integration seams, 4/4 E2E flows, 0 blockers.
 
 ### Active
 
-**No active milestone.** v6.0 shipped 2026-10-23. The next milestone starts at **Phase 129**; the
-next Flyway migration is **V19**. Start with `/gsd-new-milestone`.
+**v6.1 Security Posture & Dependency Upgrades** (started 2026-10-24). Phases start at **129**;
+the next Flyway migration is **V19**. REQ-IDs are in `.planning/REQUIREMENTS.md`.
+
+- [ ] Baseline trivy scan of backend and frontend (dependencies and container images), findings triaged
+- [ ] Backend on the latest Spring Boot 3.5.x with dependencies bumped to clear the findings; all ten ITs green
+- [ ] Frontend dependencies bumped to clear the findings, within current majors unless a CVE needs one
+- [ ] A trivy job in `ci-cloudrun.yml` gates `deploy`, and a milestone-close scan records the posture
+- [ ] SEED-001 assessed: identity exposure inventoried in HEAD and history, scrub options compared, go/no-go written up (no rewrite)
+- [ ] README leads its Node.js prerequisite with 24
+- [ ] CLAUDE.md rule 2 split: guard rounds stay bounded, found defects are folded in by default
+- [ ] Carried-forward residuals below triaged to empty (fixed, or closed with a reason)
+
+Excluded from v6.1 by operator call: the Railway billing check below (v6.1 is expected to close
+before 2026-10-28) and the gsd-core monitor todo (gsd-core was just upgraded).
 
 - **Dated operator check** — on or after 2026-10-28, confirm Railway billing shows no plan (pending
   todo `2026-10-28-confirm-railway-billing-shows-no-plan.md`, acknowledged at the v6.0 close).
@@ -1612,3 +1647,4 @@ This document evolves at phase transitions and milestone boundaries.
 *2026-10-22 after Phase 127 (Roster Actual Positions by Last Season): ROST-25 moved Active → Validated. UAT 2/2 (real-browser /roster check at 1280px and 390px, tie-break order accepted), verification passed, VALIDATION nyquist_compliant, SECURITY threats_open 0. No migration; V19 is still next. Last phase of v6.0.*
 *2026-10-23 after Phase 128 (Address tech debt: v6.0 review residuals): no requirement IDs. 126 WR-01 is fixed: match, squad, stats and import writes now refresh the tournaments and players lists. The roster sort puts nulls last on both surfaces, and the divider and Delete pill wrap together (D-128-07). The three stale verification reports were re-verified. UAT 1/1 (real-browser /roster pill-row check at 360px and 768px), verification passed, SECURITY threats_open 0. No migration; V19 is still next. Last phase of v6.0.*
 *2026-10-23 after v6.0 milestone: shipped and archived v6.0 Roster Rework, Residuals & Railway Off (Phases 123–128, 20 plans, 20/20 requirements; re-audit passed after Phase 128 cleared the first audit's tech debt). OPS-21..23 moved Active → Validated. Closeout `override_closeout`: 1 newly acknowledged (the 2026-10-28 Railway billing check), 2 carried forward. Next phase 129, next migration V19.*
+*2026-10-24 at v6.1 start: Current Milestone set to v6.1 Security Posture & Dependency Upgrades; Active rewritten to its eight target features. SEED-001 promoted for assessment only; operator set fold-in-by-default for found defects.*

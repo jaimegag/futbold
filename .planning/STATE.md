@@ -1,21 +1,16 @@
 ---
 gsd_state_version: "1.0"
-milestone: v6.0
-milestone_name: Roster Rework, Residuals & Railway Off
-status: Awaiting next milestone
-stopped_at: v6.0 archived 2026-10-23; no active milestone — next is /gsd-new-milestone (Phase 129, Flyway V19)
-last_updated: "2026-10-24T03:25:01.389Z"
-last_activity: 2026-10-23
-last_activity_desc: Milestone v6.0 completed and archived
-state_head: 6f5e5dbe6b6ce7c49a8b50e88185959a658f11b8
+milestone: v6.1
+milestone_name: Security Posture & Dependency Upgrades
+status: planning
+last_updated: "2026-10-24T22:49:43.789Z"
+last_activity: 2026-10-24
 progress:
-  total_phases: 6
-  completed_phases: 6
-  total_plans: 20
-  completed_plans: 20
-  percent: 100
-current_phase: 128
-current_phase_name: "Address tech debt: v6.0 review residuals"
+  total_phases: 0
+  completed_phases: 0
+  total_plans: 0
+  completed_plans: 0
+  percent: 0
 ---
 
 # Project State: Futbold
@@ -31,10 +26,10 @@ See: .planning/PROJECT.md (updated 2026-10-23 at the v6.0 close)
 
 ## Current Position
 
-Phase: Milestone v6.0 complete
+Phase: Not started (defining requirements)
 Plan: —
-Status: Awaiting next milestone
-Last activity: 2026-10-23 — Milestone v6.0 completed and archived
+Status: Defining requirements
+Last activity: 2026-10-24 — Milestone v6.1 started
 
 ## Milestone History — v5.1 (closed 2026-09-19)
 

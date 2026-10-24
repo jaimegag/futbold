@@ -106,7 +106,8 @@ export function useUpdateSquad() {
       // 128 WR-01: syncStatRowsToSquad adds/deletes this match's stat rows server-side; without
       // this a mounted stats table keeps a removed player's row and re-creates it on its next save.
       queryClient.invalidateQueries({ queryKey: queryKeys.stats.match(matchId) });
-      // D-128-02: squad rows feed the roster's Joined column (joinedSeason).
+      // D-128-02: squad rows feed Joined (joinedSeason), and the server-side stat-row sync on a
+      // squad save changes Last appeared and Actual Positions.
       queryClient.invalidateQueries({ queryKey: queryKeys.players.all });
 
       // 98-03 WR-01: squad membership is what defines "played in" (D-98-02), so refresh

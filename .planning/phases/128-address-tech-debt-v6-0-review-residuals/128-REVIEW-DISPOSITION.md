@@ -9,11 +9,11 @@ findings:
     title: "Squad save leaves the match stats table stale, and the next stats save re-creates a removed player's stat row"
   - id: IN-01
     severity: info
-    disposition: open
+    disposition: fixed
     title: "`nullsLastSortingFn` doc claims an undefined value \"would never reach this comparator\", which is wrong for a pair"
   - id: IN-02
     severity: info
-    disposition: open
+    disposition: fixed
     title: "Tiebreak comments say it orders only \"two missing values\"; it also orders every tie on equal present values"
   - id: IN-03
     severity: info
@@ -21,13 +21,13 @@ findings:
     title: "`buildColumns`'s `sorting = []` default silently puts missing rows first when a sort is descending"
   - id: IN-04
     severity: info
-    disposition: open
+    disposition: fixed
     title: "`useUpdateSquad` comment names only Joined, but a squad save also changes Last appeared and Actual Positions"
   - id: IN-05
     severity: info
-    disposition: open
+    disposition: fixed
     title: "Sibling of 124 IN-01 left in `TournamentTable` (outside this phase's file list)"
-open: 4
+open: 0
 total: 6
 recorded: 2026-10-24T01:18:44.107Z
 ---
@@ -36,12 +36,12 @@ recorded: 2026-10-24T01:18:44.107Z
 
 | Finding | Severity | Disposition | Source |
 |---------|----------|-------------|--------|
-| WR-01 | warning | fixed | 128-REVIEW-FIX.md |
-| IN-01 | info | open | - |
-| IN-02 | info | open | - |
-| IN-03 | info | fixed | 128-REVIEW-FIX.md |
-| IN-04 | info | open | - |
-| IN-05 | info | open | - |
+| WR-01 | warning | fixed | 128-REVIEW-FIX.md (commit `68f0520b`) |
+| IN-01 | info | fixed | orchestrator: commit `b3ea027a`, comment reworded (cheap-prose exemption); reconciled by hand, fix-report title differs |
+| IN-02 | info | fixed | orchestrator: commit `ad967817`, comments reworded (cheap-prose exemption); reconciled by hand, fix-report title differs |
+| IN-03 | info | fixed | 128-REVIEW-FIX.md (commit `d5c9e122`) |
+| IN-04 | info | fixed | orchestrator: commit `9b10cec0`, comment reworded (cheap-prose exemption); reconciled by hand, fix-report title differs |
+| IN-05 | info | fixed | orchestrator: commit `6903e25c`, operator-approved in the gap-closure round; red-checked test; reconciled by hand, fix-report title differs |
 
 Dispositions: `open` (recorded, not yet triaged), `fixed`, `skipped`, `deferred`.
 Set `deferred` by hand and put the reason in the Source cell; both are preserved. A `|` in the reason is kept as prose and escaped on the next run.

@@ -4,17 +4,18 @@ milestone: v6.0
 milestone_name: Roster Rework, Residuals & Railway Off
 current_phase: 128
 current_phase_name: "Address tech debt: v6.0 review residuals"
-status: verifying
-stopped_at: Completed 128-04-PLAN.md
-last_updated: "2026-10-23T15:44:49.074Z"
+status: completed
+stopped_at: Phase 128 complete (UAT 1/1 passed); v6.0 ready for /gsd-audit-milestone
+last_updated: "2026-10-24T02:45:20.273Z"
 last_activity: 2026-10-23
-last_activity_desc: Phase 128 execution started
-state_head: 53af90294992eeaed0cd278b50a5110793a3e52c
+last_activity_desc: Phase 128 complete
+state_head: 992c8092afd31814cb0e5398fd3ede3548c926ee
 progress:
   total_phases: 6
-  completed_phases: 5
+  completed_phases: 6
   total_plans: 20
-  completed_plans: 16
+  completed_plans: 20
+  percent: 100
 ---
 
 # Project State: Futbold
@@ -24,18 +25,18 @@ progress:
 See: .planning/PROJECT.md (updated 2026-10-22 after Phase 127)
 
 **Core value:** A manager can run their entire team — roster to results — in one place, with stats flowing in automatically from SubTime CSV exports and available to players without extra work.
-**Current focus:** Phase 128 — Address tech debt: v6.0 review residuals
+**Current focus:** v6.0 milestone close — all 6 phases complete
 
 ---
 
 ## Current Position
 
-Phase: 128 (Address tech debt: v6.0 review residuals) — EXECUTING
+Phase: 128 (Address tech debt: v6.0 review residuals) — COMPLETE
 Plan: 4 of 4
-Status: Phase complete — ready for verification
-Last activity: 2026-10-23 — Phase 128 execution started
+Status: All phases complete — milestone v6.0 ready for audit
+Last activity: 2026-10-23 — Phase 128 complete
 
-Progress: [████████░░] 83% (5/6 phases)
+Progress: [██████████] 100% (6/6 phases)
 
 ## Milestone History — v5.1 (closed 2026-09-19)
 
@@ -323,7 +324,7 @@ promoted from PROJECT.md, and one Phase 80 residual. Same posture as v4.1 and v4
 ## Session Continuity
 
 Last session: 2026-10-23T15:44:49.008Z
-Stopped at: Completed 128-04-PLAN.md
+Stopped at: Phase 128 complete (UAT 1/1 passed); v6.0 ready for /gsd-audit-milestone
 Resume file: None
 
 ## Operator Next Steps

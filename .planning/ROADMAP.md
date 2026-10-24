@@ -66,7 +66,7 @@ is dropped.
 - [x] **Phase 125: Railway Teardown & Paused Docs** - A runbook takes Railway to $0, and the workflow, setup doc, README and CLAUDE.md all describe Railway as paused with Cloud Run as the only live deploy target (completed 2026-10-20)
 - [x] **Phase 126: Residuals Paydown** - The v5.9 and v5.10 named residuals this milestone took on are closed: 7v7 import refusal wording, a NULL-squad-size test, the card tier tie-break, squad size locked once matches exist, a failed-Regenerate test, and two doc fixes (completed 2026-10-21)
 - [x] **Phase 127: Roster Actual Positions by Last Season** - Each player's Actual Positions badges on `/roster` come from their own last season played instead of all time (completed 2026-10-22)
-- [ ] **Phase 128: Address tech debt: v6.0 review residuals** - The v6.0 audit's tech debt is fixed or deferred with a reason: review findings left open (126 WR-01 first) and three stale verification reports
+- [x] **Phase 128: Address tech debt: v6.0 review residuals** - The v6.0 audit's tech debt is fixed or deferred with a reason: review findings left open (126 WR-01 first) and three stale verification reports (completed 2026-10-23)
 
 <details>
 <summary>✅ v5.10 Import Guard, Card Badges & Position Map (Phases 120–122) — SHIPPED 2026-10-16</summary>
@@ -518,7 +518,7 @@ that the v6.0 milestone audit carried as tech debt are fixed, or deferred with a
 
 **UI hint**: no (D-128-13; plan with `--skip-ui`)
 
-**Plans:** 4/4 plans executed
+**Plans:** 4/4 plans complete
 
 Plans:
 **Wave 1**
@@ -552,7 +552,7 @@ The Railway billing check (2026-10-28) stays a dated operator todo and is out of
 | 125 — Railway Teardown & Paused Docs | 2/2 | Complete    | 2026-10-20 |
 | 126 — Residuals Paydown | 5/5 | Complete    | 2026-10-21 |
 | 127 — Roster Actual Positions by Last Season | 2/2 | Complete    | 2026-10-22 |
-| 128 — Address tech debt: v6.0 review residuals | 4/4 | In Progress | - |
+| 128 — Address tech debt: v6.0 review residuals | 4/4 | Complete    | 2026-10-23 |
 
 Phases 1–122 (v0.1–v5.10): all complete — see `.planning/milestones/` for per-milestone detail.
 

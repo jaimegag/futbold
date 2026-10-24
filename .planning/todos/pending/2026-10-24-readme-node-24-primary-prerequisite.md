@@ -2,6 +2,7 @@
 created: 2026-10-24T00:00:00.000Z
 title: Lead the README's Node.js prerequisite with 24, list 20.19+/22.13+ as also supported
 area: docs
+resolves_phase: 131
 ---
 
 ## Ask

@@ -341,6 +341,7 @@ Resume file: None
 | 260809-0rz | Cloud Run runbook region literals — replace 8 hardcoded `us-central1` command-block literals with `${REGION}`/`${SQL_INSTANCE_CONN}`, fix C-1 single-quoting defect (after Phase 79) | 2026-08-08 | `ab86716` | [260809-0rz-runbook-region-literals](./milestones/quick/260809-0rz-SUMMARY.md) |
 | 261002-0rt | v5.7 audit tech debt: CI frontend type-check now `npx tsc -b` in both workflows (old `tsc --noEmit` checked 0 files); README Testing/Prereq/Deploy prose WR-01..05 + IN-01..03; CLAUDE.md V13 backfill note | 2026-10-02 | 046f22b0 | [261002-0rt-fix-v5-7-audit-tech-debt-readme-prose-wr](./milestones/quick/261002-0rt-SUMMARY.md) |
 | 261004-5ta | Phase 115 review WR-01 + IN-01: rename CupBracketSection.test.ts -> cupBracketPenaltyGuard.test.ts (no same-basename .ts/.tsx pair; tsconfig.test.json files entry dropped) and type GetLinkDialog fixtures as Player (after Phase 115) | 2026-10-05 | 88c33638 | — |
+| 261023-tb3 | v6.0 re-audit items 2 and 3: new PlayerLastSeasonTieBreakIT pins the 127 last-season minutes tie-break by position code (red-checked twice), CLAUDE.md now lists ten ITs, 124-VERIFICATION `verified:` corrected to true UTC; 125 re-verified after the CLAUDE.md edit (after the v6.0 re-audit) | 2026-10-23 | `524d1595`..`d684d47c` | [261023-tb3-v6-0-audit-items-2-3](./milestones/quick/261023-tb3-SUMMARY.md) |
 
 ## Performance Metrics
 

@@ -23,9 +23,9 @@ interface ColumnActions {
  * lets the next sort key decide (124 IN-01, D-128-04). The previous undefined-placement option
  * returned 1 for a missing pair whichever argument came first, and never reached a later key.
  *
- * Columns using it map a missing value to null, never undefined: TanStack's default
- * undefined-placement (1 unless a column overrides it) runs before the sortingFn and negates
- * itself for a descending entry, so an undefined value would never reach this comparator.
+ * Columns using it map a missing value to null, never undefined: a single undefined value would be
+ * placed by TanStack's default undefined handling before this comparator runs, which puts it first
+ * in a descending sort. That is why the accessors map a missing value to null.
  *
  * The missing row's sign is pre-flipped by `desc`, because TanStack negates a non-zero comparator
  * result for a descending sort entry. That is what keeps a missing row last in both directions

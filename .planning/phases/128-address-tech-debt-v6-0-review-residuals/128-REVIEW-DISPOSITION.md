@@ -5,7 +5,7 @@ titles: json
 findings:
   - id: WR-01
     severity: warning
-    disposition: open
+    disposition: fixed
     title: "Squad save leaves the match stats table stale, and the next stats save re-creates a removed player's stat row"
   - id: IN-01
     severity: info
@@ -17,7 +17,7 @@ findings:
     title: "Tiebreak comments say it orders only \"two missing values\"; it also orders every tie on equal present values"
   - id: IN-03
     severity: info
-    disposition: open
+    disposition: fixed
     title: "`buildColumns`'s `sorting = []` default silently puts missing rows first when a sort is descending"
   - id: IN-04
     severity: info
@@ -27,19 +27,19 @@ findings:
     severity: info
     disposition: open
     title: "Sibling of 124 IN-01 left in `TournamentTable` (outside this phase's file list)"
-open: 6
+open: 4
 total: 6
-recorded: 2026-10-23T15:55:39.931Z
+recorded: 2026-10-24T01:18:44.107Z
 ---
 
 # Phase 128: Code Review Disposition
 
 | Finding | Severity | Disposition | Source |
 |---------|----------|-------------|--------|
-| WR-01 | warning | open | - |
+| WR-01 | warning | fixed | 128-REVIEW-FIX.md |
 | IN-01 | info | open | - |
 | IN-02 | info | open | - |
-| IN-03 | info | open | - |
+| IN-03 | info | fixed | 128-REVIEW-FIX.md |
 | IN-04 | info | open | - |
 | IN-05 | info | open | - |
 

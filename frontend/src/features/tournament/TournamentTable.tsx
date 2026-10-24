@@ -3,6 +3,7 @@ import {
   getCoreRowModel,
   getSortedRowModel,
   createColumnHelper,
+  type SortingFn,
   type SortingState,
 } from '@tanstack/react-table';
 import { BrandTable, BRAND_ACCENT_ACTIVE_CLASS } from '@/components/ui/brand-table';
@@ -27,6 +28,30 @@ interface TournamentTableProps {
 }
 
 const columnHelper = createColumnHelper<Tournament>();
+
+/**
+ * Start Date comparator: a missing date sorts last in both directions, and rows that tie (equal
+ * dates, or both missing) fall back to name ascending in both directions (128 IN-05, mirrors the
+ * roster's `nullsLastSortingFn` from D-128-04).
+ *
+ * TanStack negates every non-zero comparator result for a descending entry, so each sign is
+ * pre-flipped by `desc` to cancel that. The column's accessor must map a missing date to null,
+ * never undefined: an undefined value is placed by TanStack's undefined handling and a pair of them
+ * never reaches a comparator that could order it.
+ */
+function startDateSortingFn(desc: boolean): SortingFn<Tournament> {
+  const flip = desc ? -1 : 1;
+  return (rowA, rowB) => {
+    const a = rowA.getValue<string | null>('startDate');
+    const b = rowB.getValue<string | null>('startDate');
+    if (a !== b) {
+      if (a === null) return flip;
+      if (b === null) return -flip;
+      return a < b ? -1 : 1;
+    }
+    return flip * rowA.original.name.localeCompare(rowB.original.name);
+  };
+}
 
 export function TournamentTable({
   tournaments,
@@ -77,12 +102,12 @@ export function TournamentTable({
       cell: ({ getValue }) => getValue() ?? '—',
     }),
     columnHelper.accessor(
-      (row) => row.startDate ?? undefined,
+      (row) => row.startDate ?? null,
       {
         id: 'startDate',
         header: 'Start Date',
         sortDescFirst: true,
-        sortUndefined: 'last',
+        sortingFn: startDateSortingFn(sorting.find((entry) => entry.id === 'startDate')?.desc ?? false),
         cell: ({ getValue }) => {
           const v = getValue();
           return v ? format(parseISO(v), 'MMM d, yyyy') : '—';

@@ -78,6 +78,61 @@ describe('TournamentTable', () => {
     expect(rows[rows.length - 1].textContent).toContain('No Date'); // still last
   });
 
+  // 128 IN-05 (sibling of 124 IN-01): two tournaments with no start date used to compare as "1"
+  // whichever came first, so their relative order was undefined. The tiebreak (name ascending) is
+  // direction-independent, like the roster's jersey tiebreak. Fixtures list the missing-date and
+  // equal-date pairs in reverse name order so input order cannot satisfy the assertion by accident.
+  it('orders tied start dates by name ascending, with missing dates last, in both directions', () => {
+    const tournaments: Tournament[] = [
+      makeTournament({ id: 1, name: 'Zulu Undated', startDate: null }),
+      makeTournament({ id: 2, name: 'Same Day Zulu', startDate: '2024-06-01' }),
+      makeTournament({ id: 3, name: 'Alpha Undated', startDate: null }),
+      makeTournament({ id: 4, name: 'Same Day Alpha', startDate: '2024-06-01' }),
+      makeTournament({ id: 5, name: 'Earlier Cup', startDate: '2024-01-01' }),
+    ];
+
+    render(
+      <MemoryRouter>
+        <TournamentTable
+          tournaments={tournaments}
+          canWrite={false}
+          onEdit={vi.fn()}
+          onDelete={vi.fn()}
+          onActivate={vi.fn()}
+          onDeactivate={vi.fn()}
+          pendingActiveId={null}
+        />
+      </MemoryRouter>
+    );
+
+    const bodyNames = () =>
+      screen
+        .getAllByRole('row')
+        .slice(1)
+        .map((row) => within(row).getAllByRole('button')[0].textContent);
+
+    // Default: descending by start date.
+    expect(bodyNames()).toEqual([
+      'Same Day Alpha',
+      'Same Day Zulu',
+      'Earlier Cup',
+      'Alpha Undated',
+      'Zulu Undated',
+    ]);
+
+    const dateHeader = screen.getAllByRole('columnheader').find(h => h.textContent?.match(/Start Date/));
+    fireEvent.click(dateHeader!.querySelector('button')!);
+
+    // Ascending: dated rows flip, the tied pair and the undated pair keep name-ascending order.
+    expect(bodyNames()).toEqual([
+      'Earlier Cup',
+      'Same Day Alpha',
+      'Same Day Zulu',
+      'Alpha Undated',
+      'Zulu Undated',
+    ]);
+  });
+
   it('Start Date header has aria-sort and button; Actions header has no aria-sort', () => {
     const tournaments: Tournament[] = [
       makeTournament({ id: 3, name: 'Test Cup', startDate: '2024-06-01' }),

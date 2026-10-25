@@ -71,3 +71,4 @@ justified by the trigger and not before.
 - `.planning/milestones/v4.2-MILESTONE-AUDIT.md` — the OPS-16 warning that produced this seed
 - Phase 79 (`v4.2`) — the de-hardcoding work that cleaned the deployment-facing files
 - `scripts/__tests__/identity-scrub.test.sh` — the gate that keeps the scoped files clean
+- Phase 129 (v6.1) assessment, `129-SEED-001-ASSESSMENT.md`: value inventory, scrub options and the go/no-go

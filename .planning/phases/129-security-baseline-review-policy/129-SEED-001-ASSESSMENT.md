@@ -566,3 +566,120 @@ local and read-only, and no `gh` read of logs or text was made.
 
 A history rewrite reaches none of these: they live outside the repository's git objects, so
 rewriting the repository leaves all three as they are.
+
+## Options
+
+Four remedies alone, then realistic combinations (D-13). Each is scored on effect, cost, breakage
+and reversibility (D-14). Cost is rough operator hours for one person, an estimate and not a
+measurement; there are no dollar figures, and a fresh project's only money line is linking a
+billing account to it.
+
+Facts behind the rows, all read locally (the three outside pages were read, not measured):
+
+- The deploy authenticates through Workload Identity Federation with no stored service-account key
+  (`docs/CLOUD-RUN-SETUP.md`), and `scripts/bootstrap-gcp.sh` pins the provider with
+  `attribute.repository == '${GITHUB_REPO}'` and binds the deployer to that repository only.
+- The A-8 table in `docs/CLOUD-RUN-SETUP.md` lists five GitHub Secrets (`GCP_PROJECT_ID`,
+  `GCP_PROJECT_NUMBER`, `GCP_RUNTIME_SA`, `GCP_DEPLOYER_SA`, `GCP_SQL_INSTANCE_CONN`) and eight
+  Variables (one optional) that hold the deploy identity.
+- `.planning/PROJECT.md` records that a fresh `bootstrap-gcp.sh` run on a throwaway GCP project
+  brought Cloud SQL up with automated backups and was then deleted (v5.9, OPS-20). It does not record
+  a fresh-project rebuild carried through data import, domain mappings and a deploy.
+- The repository has 3,498 commits reachable from `--all`; the first commit that introduces
+  PROJECT_ID is `e8853cbe` (2026-05-18) and 2,789 commits are not ancestors of its parent, so a
+  rewrite re-hashes about four in five commits. There are 42 tags (`local/129-pre-phase/tags.txt`).
+  Backtick-quoted commit SHAs (7 to 40 hex characters, approximate) number 8 in `CLAUDE.md`, 0 in
+  `README.md`, 2 under `docs/`, 10 in `.planning/PROJECT.md`, 93 across the live `.planning/` tree
+  (which includes those 10) and 2,296 in 567 files under `.planning/milestones/`. A rewrite orphans
+  every one of them.
+- `git-filter-repo` is not installed (`command -v git-filter-repo` prints nothing).
+- GitHub's page "Removing sensitive data from a repository" says that after a rewrite and
+  force-push the old commits may still be reachable in clones and forks, by SHA in cached views on
+  GitHub, and through pull requests that reference them; that GitHub Support can remove cached
+  views and pull-request references, but "will only assist in the removal of sensitive data in
+  cases where we determine that the risk can't be mitigated by rotating affected credentials"; and
+  that closed pull requests lose their diff view and force-push protections must be lifted.
+  Source: https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/removing-sensitive-data-from-a-repository
+- GCP's page on deleting and undeleting service accounts says a deleted service account can be
+  undeleted within 30 days, after which IAM removes it permanently and Google cannot recover it.
+  Source: https://cloud.google.com/iam/docs/service-accounts-delete-undelete
+- GCP's page on creating and managing projects says soft-deleted projects are fully deleted after
+  30 days. Source: https://cloud.google.com/resource-manager/docs/creating-managing-projects
+
+| Option | Effect on exposure | Cost (operator hours, one person) | Breakage | Reversibility |
+|---|---|---|---|---|
+| History rewrite | Removes the 13 values from every git object on every ref. Does not reach forks, clones, pull-request references, cached commit views or the GitHub-side surfaces above; GitHub Support may decline to purge those for identifiers, as the page above ties its help to credentials | 12 to 20: install the tool, write replace rules for 13 values and their variants, rewrite, re-run this inventory down to zero, force-push, re-point 42 tags, repair local clones, repoint citations, ask Support | About 2,789 of 3,498 commits get new SHAs; 42 tags move; every clone breaks; about 20 live and 2,296 archived SHA citations are orphaned; closed-PR diff views break; branch protection is lifted for the push; the tool needs installing | One-way once force-pushed. A local mirror taken first restores the old history locally, not on GitHub |
+| Service-account rotation | Retires SA_RUNTIME and SA_DEPLOYER as live targets. PROJECT_ID, PROJECT_NUMBER, SQL_*, AR_PATH, the hosts and the WIF ids stay in history; SA_COMPUTE_DEFAULT is Google-managed and cannot be rotated | 2 to 4: create two accounts, rebind IAM (project roles, self-impersonation, act-as, the WIF principal binding), redeploy both services, delete the old accounts | IAM bindings and the WIF principal binding must be redone exactly; two GitHub Secrets (`GCP_RUNTIME_SA`, `GCP_DEPLOYER_SA`) change; a missed binding fails the next deploy; a brief redeploy of both services | Reversible for 30 days: the old accounts can be undeleted within 30 days, per GCP |
+| Fresh project | Moots every GCP-side value in history: they name a project that no longer exists. Git history is left unchanged | 12 to 24: bootstrap (proven in v5.9 on a throwaway project), data move, 5 Secrets and 8 Variables, domains, verification deploys, old-project teardown | New project id and number; the deploy pipeline reconfigured end to end; Cloud SQL data moved with `scripts/db-export-cloudsql.sh` and `scripts/db-import-cloudsql.sh`; both custom-domain mappings and DNS moved; images rebuilt; `VITE_API_URL` changed if the origin changes; billing linked to the new project | Reversible while the old project exists; GCP soft-deletes projects and fully deletes them after 30 days. DNS cutover reverses by repointing |
+| Do nothing | None. All 13 values stay readable in any clone of a public repository | 0 | None | Every other option stays available, but a public history cannot be taken back once cloned |
+| Service-account rotation + history left alone | As service-account rotation alone | 2 to 4 | As service-account rotation alone | As service-account rotation alone |
+| Fresh project + history left alone | As fresh project alone | 12 to 24 | As fresh project alone | As fresh project alone |
+| History rewrite + service-account rotation | The rewrite cleans git objects, and rotation retires the SA addresses in the places the rewrite cannot reach (forks, cached views). Project id and number are still exposed there | 14 to 24 | Both sets of breakage | Rewrite half is one-way; rotation half reversible for 30 days |
+
+**The step this analysis turns on is the visibility flip.** Once the repository is public its whole
+history can be cloned at once, and a clone cannot be recalled. Any remedy must therefore finish
+before the flip, and the checks that decide whether a remedy is needed must run before it too.
+
+## Go/no-go
+
+**Question:** If the repository goes public (a listed Future Requirement), which remedy, and is it a go?
+
+**Decision:** NO-GO — going public is fine as-is for these 13 identifiers, subject to the preconditions below; no remedy in the Options table earns its cost.
+
+**Why:** Every value is an identifier, not a credential, and nothing stored in the repository
+authenticates to GCP: the deploy uses Workload Identity Federation with a provider pinned to this
+repository. The history rewrite is the costliest row and cannot finish the job, because forks,
+cached views and pull-request references survive it and GitHub ties its purge help to credentials.
+Rotation retires two of 13 labels, and a fresh project spends 12 to 24 hours hiding identifiers
+that carry no access. Doing nothing costs zero and keeps every other row available. What the flip
+cannot undo is a mistake in the premise, so the preconditions check the premise first.
+
+### Preconditions
+
+1. Re-run the Re-running the measurement block and the Discovery passes against the then-current
+   HEAD. If a label appears that this document does not list, or any count looks wrong for a reason
+   no commit explains, re-open this decision before the flip.
+2. Confirm no credential has entered the repository or its history (a key, token, password or
+   connection string with a secret in it). Secret scanning is canon and is covered by
+   `/gsd-secure-phase`; it is not minted here. A credential found overrides this NO-GO: rotate it
+   first, then re-decide.
+3. Confirm, read-only, that the Workload Identity provider's attribute condition still pins this
+   repository, that the deployer's `workloadIdentityUser` binding names only this repository, and
+   that neither service account has a user-managed key.
+4. Confirm the Cloud SQL instance has no authorized network open to the world, since its name and
+   connection name become public.
+5. Read the GitHub-side surfaces by hand before the flip: Actions run logs, issue and pull-request
+   text, and release notes. This document did not measure them (D-10), and no rewrite reaches them.
+6. If precondition 2, 3 or 4 fails and is fixed in place, no remedy from the table is needed. If the
+   operator still decides an exposed value is unacceptable, run "Service-account rotation + history
+   left alone" first (2 to 4 hours). Escalate to "Fresh project + history left alone" only if the
+   project identity itself is unacceptable. Choose a history rewrite only when a credential has to
+   be purged from git objects, and then together with rotation.
+7. Flip visibility only after preconditions 1 to 5 are done and recorded.
+
+## No history rewrite (SEC-04)
+
+No history-rewriting or remedy command was run in this phase: no `git filter-repo`,
+`git filter-branch`, force-push, tag move or rebase of a pre-phase commit, and no `gcloud` create,
+delete or IAM change. The proof compares the repository with the snapshot taken before the phase
+(`local/129-pre-phase/`, untracked):
+
+| Snapshot file | Content | Lines | sha256 |
+|---|---|---|---|
+| `head.txt` | `git rev-parse HEAD` before the phase | 1 | `564631e4ed69a4d87a2ea51d80370cb5dc640aee439d50fdcb1065b05f54a92e` |
+| `revs.txt` | `git rev-list --all`, C-locale sorted | 3488 | `670b171b5bf659274e590f4ed6abcdf0a9336cf58aba5511dba92c4ad62079c2` |
+| `tags.txt` | `git show-ref --tags` | 42 | `f51c18821a8ac4d4b98ed987abbfeb1ce2beb29c0e0614491c5300b405b242d2` |
+
+Pre-phase HEAD: `29b83c80eb99c521f0b0047630bdb72ff83ba3b0`.
+
+```bash
+P=local/129-pre-phase
+m=$(git rev-list --all | LC_ALL=C sort | LC_ALL=C comm -23 $P/revs.txt - | wc -l | tr -d ' ')
+git show-ref --tags | cmp -s - $P/tags.txt && t=same || t=changed
+git merge-base --is-ancestor "$(cat $P/head.txt)" HEAD && a=yes || a=no
+echo "pre-phase commits missing: $m; tags: $t; pre-phase HEAD is ancestor: $a"
+```
+
+Result at the time of writing: `pre-phase commits missing: 0; tags: same; pre-phase HEAD is
+ancestor: yes`. Every pre-phase commit was still reachable, the tags were byte-identical, and the
+pre-phase HEAD was an ancestor of HEAD.

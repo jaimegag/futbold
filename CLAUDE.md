@@ -51,9 +51,10 @@ gate*. That is not a threat model for this project — it treats the repo owner 
      confirmation) are shipped behavior: a gap in one is a defect under (b), and rule 1 does not
      screen it. A test-side guard that is wrong on an input it already documents or tests (it reds a
      healthy build, or passes a case its own comments, docs or test corpus say it catches) is a
-     defect under (b). The fix includes
-     the regression test that proves it; that test is part of the fix, not a new guard round, and
-     any check beyond that single regression test falls under (a). Carrying a defect forward instead
+     defect under (b). Where the defect is in behavior a test can observe, the fix includes the
+     regression test that proves it; that test is part of the fix, not a new guard round, and any
+     check beyond that single regression test falls under (a). A docs-only fix needs no test (see
+     the cheap-prose case below). Carrying a defect forward instead
      needs a written reason in the SUMMARY, VERIFICATION, UAT, REVIEW-FIX or SECURITY record that
      carries it (for example "the review itself says no fix is needed", or "this is really a new
      feature"); it is then recorded as a NAMED RESIDUAL with that reason.

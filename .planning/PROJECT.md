@@ -917,19 +917,19 @@ integration seams, 4/4 E2E flows, 0 blockers.
 - ✓ The v5.10 and v5.9 named residuals are closed with the smallest change and no new guard: attaching a 9v9 CSV to a 7v7 tournament's match is refused with a match-mode message, and a confirm-level row proves a NULL squad size translates as 7; the trading card breaks a rounded-pct tie on raw minutes; squad size is read-only in the Edit form once a tournament has matches (`hasMatches` on every tournament response) and the backend refuses a changed size with 409; a committed test covers a same-session failed Regenerate; the position-mapping doc's 11v11 wording and 1-3-2-3 LB/RB carve-out are fixed, and four archived SUMMARYs use `requirements-completed` so `summary-extract` reads them — v6.0 Phase 126 (IMPT-21, TEST-27, CARD-27, MATCH-16, TEST-28, DOC-29, DOC-30)
 - ✓ `/roster`'s Actual Positions badges are scored on each player's own last season played (the latest season with recorded minutes), not all time: `GET /api/players` carries `lastSeasonPositionMinutes` from one aggregate query, the roster makes no all-time breakdown request, badges look as before, and the player-view API does not carry the field — v6.0 Phase 127 (ROST-25)
 - ✓ Railway is off: `docs/RAILWAY-TEARDOWN.md` covers teardown and restart with no script (dashboard delete plus one `gh secret delete`), the operator deleted the project, `RAILWAY_TOKEN` and the DNS records, and `ci-railway.yml`, the setup doc, README and CLAUDE.md describe Railway as paused with Cloud Run the only live deploy; the cancelled plan bills until 2026-10-28 — v6.0 Phase 125 (OPS-21, OPS-22, OPS-23)
+- ✓ Trivy baseline of backend and frontend dependencies and both runtime images is recorded in `129-SCAN-BASELINE.md`, every finding triaged fix (with its DEP-01/02/03 carrier), not-affected (with a reachability sketch) or no-fix-upstream — v6.1 Phase 129 (SEC-01)
+- ✓ SEED-001 assessed: GCP identity exposure inventoried by label in HEAD and history, scrub options compared on cost, breakage and reversibility, go/no-go written in `129-SEED-001-ASSESSMENT.md`; no history rewritten, no real value committed — v6.1 Phase 129 (SEC-04)
+- ✓ CLAUDE.md calibration rule 2 split: (a) new guards and hardening keep the one-round limit; (b) found defects in anything the repo ships or runs are fixed by default, app-control gaps always count as defects, and a post-close fix routes to `/gsd-quick` — v6.1 Phase 129 (DOC-32)
 
 ### Active
 
 **v6.1 Security Posture & Dependency Upgrades** (started 2026-10-24). Phases start at **129**;
 the next Flyway migration is **V19**. REQ-IDs are in `.planning/REQUIREMENTS.md`.
 
-- [ ] Baseline trivy scan of backend and frontend (dependencies and container images), findings triaged
 - [ ] Backend on the latest Spring Boot 3.5.x with dependencies bumped to clear the findings; all ten ITs green
 - [ ] Frontend dependencies bumped to clear the findings, within current majors unless a CVE needs one
 - [ ] A trivy job in `ci-cloudrun.yml` gates `deploy`, and a milestone-close scan records the posture
-- [ ] SEED-001 assessed: identity exposure inventoried in HEAD and history, scrub options compared, go/no-go written up (no rewrite)
 - [ ] README leads its Node.js prerequisite with 24
-- [ ] CLAUDE.md rule 2 split: guard rounds stay bounded, found defects are folded in by default
 - [ ] Carried-forward residuals below triaged to empty (fixed, or closed with a reason)
 
 Excluded from v6.1 by operator call: the Railway billing check below (v6.1 is expected to close

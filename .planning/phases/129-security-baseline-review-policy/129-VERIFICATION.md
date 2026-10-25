@@ -1,9 +1,10 @@
 ---
 phase: 129-security-baseline-review-policy
-verified: 2026-10-25T03:19:01Z
-status: gaps_found
-score: 4/5 must-haves verified
+verified: 2026-10-25T17:31:32Z
+status: human_needed
+score: 5/5 must-haves verified
 covered_files:
+  - .planning/milestones/v4.3-phases/84-failsafe-binding-it-quarantine/84-REVIEW.md
   - .planning/phases/129-security-baseline-review-policy/129-01-PLAN.md
   - .planning/phases/129-security-baseline-review-policy/129-01-SUMMARY.md
   - .planning/phases/129-security-baseline-review-policy/129-02-PLAN.md
@@ -12,8 +13,11 @@ covered_files:
   - .planning/phases/129-security-baseline-review-policy/129-03-SUMMARY.md
   - .planning/phases/129-security-baseline-review-policy/129-04-PLAN.md
   - .planning/phases/129-security-baseline-review-policy/129-04-SUMMARY.md
+  - .planning/phases/129-security-baseline-review-policy/129-05-PLAN.md
+  - .planning/phases/129-security-baseline-review-policy/129-05-SUMMARY.md
   - .planning/phases/129-security-baseline-review-policy/129-CONTEXT.md
   - .planning/phases/129-security-baseline-review-policy/129-REVIEW-DISPOSITION.md
+  - .planning/phases/129-security-baseline-review-policy/129-REVIEW-FIX.md
   - .planning/phases/129-security-baseline-review-policy/129-REVIEW.md
   - .planning/phases/129-security-baseline-review-policy/129-SCAN-BASELINE.md
   - .planning/phases/129-security-baseline-review-policy/129-SEED-001-ASSESSMENT.md
@@ -23,181 +27,183 @@ covered_files:
   - .planning/phases/129-security-baseline-review-policy/129-trivy-frontend-lockfile.json
   - .planning/seeds/SEED-001-gcp-identity-history-scrub.md
   - CLAUDE.md
-covered_digest: "v3:sha256:7cefdecc35a4148e0b156ec6de9dd66806ea33acbe73bc86ad83de22ceaf3602"
+covered_digest: "v3:sha256:8342d8b52bf9308f3e69c04a829c193d7fb1c94a84a56a3041903a8db67b4acc"
 behavior_unverified: 0
 overrides_applied: 0
-gaps:
-  - truth: "ROADMAP SC5 (DOC-32): CLAUDE.md calibration rule 2 reads in two parts. The one-round limit still bounds new guards and hardening, and found defects (WR/IN review findings, UAT issues) are fixed in the current plan by default, with carrying one requiring a written reason. The cheap-prose-fix exemption and the named-residuals wording do not contradict it."
-    status: partial
-    reason: >-
-      The two parts exist and the prose-fix and NAMED RESIDUALS wording agree with (b), but the first clause of SC5
-      ("the one-round limit still bounds new guards and hardening") does not reliably hold as written. Clause (b)
-      defines a found defect as "a WR/IN code-review finding" and exempts it from (a) "whatever round it surfaces in".
-      In this repo, hardening proposals reach the operator as WR/IN/CR code-review findings against a guard (checked:
-      84-REVIEW.md WR-03, 84-REVIEW-GAPS.md WR-01/WR-04/IN-02, 84-REVIEW-GAPS2.md WR-01..WR-04 are all
-      "guard misses another spelling" findings). The pre-phase sentence that bounded them ("A finding that needs code,
-      a test or a guard still falls under the one-round limit") was removed and nothing replaced it, so no text says
-      which clause a guard-miss finding falls under. Rule 1 still screens the sabotage-only cases, but accidental-path
-      spelling misses, which the old text bounded, are now unbounded. That is the plan-01 prohibition "MUST NOT loosen
-      the guard side of rule 2", and its only enforcement was a phrase-presence check (RULE2-OK). The code review's
-      CR-01 is upheld on the evidence. Separately, the policy is meant to govern this phase's own review (129-CONTEXT.md,
-      DOC-32 lands first "so it governs this phase's own review"). All 8 findings in 129-REVIEW-DISPOSITION.md are still
-      `open`, and every in-repo one is a wording edit to CLAUDE.md, the cheap-prose case the new rule says is fixed in any round.
-    artifacts:
-      - path: "CLAUDE.md"
-        issue: "Rule 2(b), lines 39-46: the trigger list takes in every WR/IN finding, guard-miss findings included, and no sentence routes 'guard misses another spelling/route/shape' findings to (a) or to rule 1 first"
-      - path: ".planning/phases/129-security-baseline-review-policy/129-REVIEW-DISPOSITION.md"
-        issue: "CR-01, WR-01..WR-04, IN-01..IN-03 all `open`: none fixed, none carried with a written reason, as rule 2(b) requires"
-    missing:
-      - "One or two sentences in rule 2(b) that state the dividing line: a finding that an existing guard, test script or CI check misses another spelling, route or shape is hardening under (a), checked against rule 1 first; a guard that is wrong on its own documented accidental-path input is a defect under (b) (CR-01's proposed wording, or equivalent)"
-      - "Fix or disposition-with-reason for WR-02 (trigger list: add CR/BL, verification, security audit, milestone audit), WR-03 (route for defects found after the phase closes), WR-04 (REVIEW-FIX/SECURITY as valid carry records), IN-01 (lead-in names 2(b) as the one mandate), IN-02 (antecedent of 'it'), IN-03 (bold title states the rule). All are cheap prose fixes under rule 2's own exemption"
-      - "WR-01 (outside the repo): update the 'Amended' paragraph, description and MEMORY.md index line of feedback-test-guard-calibration.md, which still says the one-round limit bounds anything that needs code or a test, or carry it with a written reason"
-      - "Re-record 129-REVIEW-DISPOSITION.md so each finding reads fixed, or skipped/deferred with its reason"
+re_verification:
+  previous_status: gaps_found
+  previous_score: 4/5
+  gaps_closed:
+    - "ROADMAP SC5 (DOC-32): CLAUDE.md rule 2 now states where (a) ends and (b) begins; the one-round limit still bounds new guards and hardening, and the phase's own review findings (round 1: 8, round 2: 7) are all fixed"
+  gaps_remaining: []
+  regressions: []
 behavior_unverified_items: []
+human_verification:
+  - test: "Read CLAUDE.md rule 2(b) as it stands at HEAD (lines 39-61). Round 2 review fixes (59556ca3..6f5de602) rewrote it after the 129-05 Task 3 checkpoint where you approved the routing table"
+    expected: "The text says what you intend. In particular: test-side guard misses go to (a); application-control gaps (Spring Security matchers, ProtectedRoute, confirm(), the prod-import confirmation) go to (b) and rule 1 does not screen them; a post-close defect goes to a /gsd-quick task or a new phase"
+    why_human: "Plan 01 marks DOC-32 wording intent human_judgment: true. The routing table was re-checked by the verifier against the current text and every row holds, but the final wording itself was never shown at a checkpoint"
+  - test: "Spot-check a sample of the not-affected rows in 129-SCAN-BASELINE.md against each advisory's own scope, for example the react-router RSC and Framework Mode rows and the Tomcat HTTP/2, Realm and RewriteValve rows"
+    expected: "Each advisory really is limited to the feature the row says is unused"
+    why_human: "The verifier confirmed the repo side of each sampled sketch (no HTTP/2, TLS, Valve or method-security config; sync S3Client on UrlConnectionHttpClient; declarative BrowserRouter). Whether the advisory is really limited to that feature needs the advisory text, which is outside the repo"
+  - test: "Confirm no gh run/issue/pr/release/api read was made during Plan 04 (judgment-tier prohibition: MUST NOT measure GitHub-side surfaces)"
+    expected: "None was made; the assessment only lists those surfaces"
+    why_human: "unverified-prohibition, human review recommended. The executor's shell history is not visible to the verifier, and the doc's own statement is the only evidence"
 ---
 
 # Phase 129: Security Baseline & Review Policy Verification Report
 
 **Phase Goal:** The app's exposure is measured before anything is changed. What trivy finds in the backend and frontend dependencies and in both runtime images, and where real GCP identity values sit in HEAD and in history, are recorded and triaged into a worklist and a decision. The review policy that governs the rest of v6.1, found defects are fixed by default, is in place before the next phase's review findings arrive.
-**Verified:** 2026-10-25T03:19:01Z
-**Status:** gaps_found
-**Re-verification:** No. This is the initial verification.
+**Verified:** 2026-10-25T17:31:32Z
+**Status:** human_needed
+**Re-verification:** Yes. This follows gap-closure plan 129-05 and two code-review fix rounds.
 
 ## Goal Achievement
 
-The measurement half of the goal (SEC-01, SEC-04) is achieved. I checked it independently against the committed trivy JSON, the local Docker store and git, not against the SUMMARY claims. The policy half (DOC-32) is only partly achieved. The rule-2 text has its two parts, but it does not keep its own first clause (guard and hardening rounds stay bounded). The phase's own review findings against that text are also still open, although the text says they must be fixed.
+The prior report's one gap is closed. CLAUDE.md rule 2(b) at HEAD names the dividing line between hardening, bounded by (a), and found defects, which (b) fixes by default. Applied to Phase 84's 84-REVIEW.md WR-03, that line routes the finding to (a), and no sentence of rule 2 routes it to (b). Every row of the operator-approved routing table still holds under the round 2 wording. All 15 review findings across the two rounds are recorded fixed. The measurement half (SEC-01, SEC-04) did not regress: every artifact behind it is byte-identical to the previously verified commit `69414c26`, and the spot checks re-run green. The status is `human_needed`, not `passed`, for three reasons. A judgment-tier prohibition stays flagged. Advisory-scope correctness needs text from outside the repo. And the final rule 2 wording postdates the operator checkpoint.
 
 ### Observable Truths (ROADMAP success criteria)
 
 | # | Truth | Status | Evidence |
 |---|---|---|---|
-| 1 | The scan record covers all four targets (backend Maven deps, frontend lockfile, both runtime images as the Dockerfiles build them), names tool version and scan date, and gives severity, package, installed and fixed-in version per finding (SEC-01) | VERIFIED | `129-SCAN-BASELINE.md` header: trivy 0.76.1, vuln DB and Java DB timestamps, scan date 2026-10-24, scanners vuln only. The four `## Target:` sections are in the D-06 order. Every JSON reports `Trivy.Version` 0.76.1, with ArtifactName `backend/pom.xml`, `frontend/package-lock.json`, `futbold-backend:baseline` and `futbold-frontend:baseline`. I recomputed everything with an independent script: 125/163/126/1 unique (ID, pkg, version) findings, equal to each Findings line. Every row's severity and fixed-in cell match the JSON, and no JSON finding is missing from its section. In the local Docker store, both base image IDs equal the recorded digests, and each runtime base's RootFS layers are a prefix of the built image's (5 of 7 and 8 of 10) |
-| 2 | Every finding has a disposition (fix naming DEP-01/02/03, or not-affected with a reason) and Phases 130/131 start from a worklist; nothing untriaged (SEC-01) | VERIFIED | Independent check: 0 invalid dispositions, 0 empty reasons, and Fixed in reads `none` exactly where the disposition is no-fix-upstream (there are none in this baseline). CRITICAL+HIGH rows equal the JSON's CRITICAL+HIGH findings, one ID per row: 59, 64, 60 and 1. Severity, package, version and ID ordering has 0 inversions. Every `fix (DEP-0N)` package appears in its `### DEP-0N` worklist table: DEP-01 has 17 rows, DEP-02 1, DEP-03 3. I spot-checked the reachability sketches. No `S3AsyncClient` or `io.netty` appears under `backend/src`, and StorageConfig builds a sync `S3Client` on `UrlConnectionHttpClient`. The lockfile marks hono, undici and vite `dev: true` and react-router and zod as runtime, which matches how they are triaged |
-| 3 | Every SEED-001 GCP identity value is inventoried in HEAD and in history, per value and per path, with commands that reproduce the counts (SEC-04) | VERIFIED | I re-ran the doc's own re-run block against the untracked `local/seed-001-values.txt` and printed labels and counts only. All 13 labels' HEAD-file and history-commit counts match the Inventory table exactly, and the counts at HEAD equal those at the measured commit. Each label's HEAD path list equals the `git grep -lF` output at the measured commit and is C-locale sorted (13/13). All five SEED-001 classes have rows, the 2026-08-22 baseline (97 and 23) sits beside the new figures (104 and 27), and the overlap note and the Discovery table are present |
-| 4 | Scrub options compared on cost and reversibility, ending in a written go/no-go; no history rewritten (SEC-04) | VERIFIED | The Options table covers four single options and three combinations, scored on effect, operator hours, breakage and reversibility. The doc has exactly one `**Decision:** NO-GO — ...` line plus 7 preconditions. My no-rewrite check found 0 pre-phase revs missing from `git rev-list --all`. `git show-ref --tags` is byte-identical to `local/129-pre-phase/tags.txt`, and pre-phase HEAD `29b83c80` is an ancestor of HEAD. The snapshot sha256 values match the ones the doc records |
-| 5 | CLAUDE.md rule 2 reads in two parts: the one-round limit still bounds new guards and hardening, found defects are fixed by default with a written reason to carry one, and the prose-fix and named-residuals wording do not contradict it (DOC-32) | FAILED (partial) | Present: (a) and (b) bullets, "fixed in the current plan by default", the written-reason clause, and the prose exemption restated as the simplest case of (b). The diff against `29b83c80` is one hunk, and rules 1, 3, 4 and 5 are unchanged. Not held: "still bounds new guards and hardening". (b)'s definition ("a WR/IN code-review finding ... whatever round it surfaces in: the round limit in (a) does not apply") takes in guard-miss review findings, which is how hardening has arrived here (Phase 84 review files, checked). The removed sentence that bounded "a finding that needs code, a test or a guard" was not replaced by any dividing line. CR-01 is upheld. See Gaps |
+| 1 | Scan record covers all four targets, names tool version and scan date, and gives severity, package, installed and fixed-in version per finding (SEC-01) | VERIFIED (regression check) | `git diff --quiet 69414c26 HEAD` over 129-SCAN-BASELINE.md, the four trivy JSONs and the 129-01..04 PLAN/SUMMARYs: identical. Re-read: 4 `## Target:` sections. JSON: trivy 0.76.1, ArtifactNames `backend/pom.xml`, `frontend/package-lock.json`, `futbold-backend:baseline`, `futbold-frontend:baseline`. Unique (ID, pkg, version) counts are 125/163/126/1, equal to the record's Findings lines (lines 76, 177, 283, 385). The full row-by-row recompute in the prior report still applies to the unchanged bytes |
+| 2 | Every finding triaged (fix naming DEP-0N, not-affected with a reason, or no-fix-upstream) into a worklist for Phases 130/131 (SEC-01) | VERIFIED (regression check) | Bytes unchanged since the prior verification. I re-spot-checked repo-side reachability: no `http2`, `server.ssl`, Valve, rewrite or accesslog config under `backend/src/main` and the deploy files; no method-security annotations; no `S3AsyncClient` or `io.netty` use; `StorageConfig` builds a sync `S3Client` on `UrlConnectionHttpClient` (line 80); `SecurityConfig.java:88-89` disables formLogin and httpBasic; no web.xml/context.xml/server.xml; `App.tsx` uses declarative `<BrowserRouter>` with no `unstable_`/RSC import. Advisory scope is a human item |
+| 3 | Every SEED-001 GCP identity value inventoried in HEAD and history, per value and per path, with reproducible commands (SEC-04) | VERIFIED (regression check) | 129-SEED-001-ASSESSMENT.md and the seed file are unchanged since `69414c26`, where the doc's own re-run block reproduced all 13 labels. Labels-only check repeated: 0 hits for any of the 13 values in the `29b83c80..HEAD` added lines or in any phase-dir file. `bash local/129-value-gate.sh`: `VALUE-GATE: clean (13 values checked)` |
+| 4 | Scrub options compared on cost and reversibility, written go/no-go, no history rewritten (SEC-04) | VERIFIED (regression check) | One `**Decision:** NO-GO` line. No-rewrite re-run at HEAD `36550438`: 0 pre-phase revs missing from `git rev-list --all`; `git show-ref --tags` is byte-identical to `local/129-pre-phase/tags.txt`; pre-phase HEAD is an ancestor of HEAD |
+| 5 | CLAUDE.md rule 2 reads in two parts: the one-round limit still bounds new guards and hardening, found defects are fixed by default with a written reason to carry one, and the prose-fix and named-residuals wording do not contradict it (DOC-32) | VERIFIED | See "SC5 in detail" below. Two parts: present. (a) is byte-identical to `2e1285f5` and to pre-phase `29b83c80`. The dividing line routes test-side guard misses to (a) ("hardening under (a), not a defect under (b)"). "fixed in the current plan by default" and the written-reason carry clause are present. The cheap-prose bullet is "the simplest case of (b)", and (b) now says "A docs-only fix needs no test", so the two agree. NAMED RESIDUALS is used for (a)'s leftover proposals and for (b)'s carried defects, and the two uses are consistent. Across the phase, the CLAUDE.md diff touches only the lead-in and rule 2; rules 1, 3, 4 and 5 are unchanged |
 
-**Score:** 4/5 truths verified (0 present, behavior-unverified)
+**Score:** 5/5 truths verified (0 present, behavior-unverified)
 
-### Plan-level must-haves (merged; they add detail to the SCs above)
+### SC5 in detail: routing 84-REVIEW.md WR-03 under the HEAD text
 
-| Plan | Truth | Status | Evidence |
+The finding (archived `84-REVIEW.md:150`): `DISABLE_SHAPE` in `scripts/__tests__/failsafe-binding.test.sh` misses `@Test @Disabled("flaky")` on one line.
+
+What the guard claimed to cover when the finding was raised (`git show a8fefdbd:...`):
+- The guard's comment: "requires `@` to be the first non-whitespace character on the line".
+- CLAUDE.md at that commit: "the short form and the fully-qualified `@org.junit.jupiter.api.Disabled` form both count as a candidate".
+- The test corpus: Bare, FullyQualified, Conditional and Commented fixtures. 84-REVIEW.md itself says none covers the same-line case.
+- So the same-line style was neither claimed, documented nor tested.
+
+How each sentence of rule 2 at HEAD treats it:
+
+| Sentence | Applies? | Result |
+|---|---|---|
+| Dividing line: "a finding that an existing test-side guard (a script under `scripts/__tests__/` ...) misses another spelling, route or shape it does not already claim to cover is hardening under (a), not a defect under (b), and rule 1 screens it first" | Yes. The guard is a script under `scripts/__tests__/`, and the same-line shape is unclaimed | (a). Rule 1 passes it, since the style could be written by accident, so it gets one gap-closure round and then a NAMED RESIDUAL |
+| (b) opening: "A defect in anything the repo ships or runs (... scripts and tests ...)" | No. Its predicate is "a defect", and the dividing line says this is "not a defect under (b)" | — |
+| "Application controls ... a gap in one is a defect under (b)" | No. The guard is a test-side script, not an application control | — |
+| "A test-side guard that is wrong on an input it already documents or tests (it reds a healthy build, or passes a case its own comments, docs or test corpus say it catches)" | No. The same-line case is in none of the guard's comments, docs or corpus | — |
+| Cheap-prose bullet | No. The fix is a regex change | — |
+
+No sentence routes it to (b). This is time-relative by design: today's CLAUDE.md does document same-line `@Test @Disabled(...)` as covered, so a regression on it now would correctly be a (b) defect.
+
+**Operator-approved routing table (129-05 Task 3), re-checked against HEAD:**
+
+| Finding | Clause at HEAD | Deciding sentence at HEAD | Holds |
 |---|---|---|---|
-| 01 | Pre-phase snapshot `local/129-pre-phase/{head,revs,tags}.txt` exists and is used by Plan 04 | VERIFIED | Files present and gitignored. head.txt holds `29b83c80...`, revs.txt has 3488 lines, tags.txt 42. The sha256 values match 129-01-SUMMARY and the assessment |
-| 01 | Value gate `local/129-value-gate.sh` reads `local/seed-001-values.txt` (13 labels) | VERIFIED | Both files are present and untracked, and `git check-ignore` confirms `local/` is ignored. The gate is run after this report is written (see Probe Execution) |
-| 01 | Gate red-checked 0,1,1,2,2 in a throwaway worktree | VERIFIED (SUMMARY evidence only) | Not re-run here: that would mean creating a worktree, which mutates `.git`. My own deterministic value scan below gives an independent result for the property the gate protects |
-| 01 | doc-links 0 failed | VERIFIED | `bash scripts/__tests__/doc-links.test.sh`: `Results: 6 passed, 0 failed` (working tree, `git status` clean; the phase dir is not in SCAN_FILES and the seed pointer is a bare filename). `archive-policy.test.sh`: 11 passed, 0 failed |
-| 01 | DOC-32 tie-break (backstop): the fix plus its regression test count under (b), and only checks beyond that test fall under (a) | VERIFIED (direct observation of the text) | The sentence is present in CLAUDE.md:42-43. IN-02 notes its antecedent ("beyond it") is ambiguous |
-| 02 | D-03: no Secrets/Misconfigurations keys in any Result | VERIFIED | 0 in all four JSON files |
-| 02 | D-02: SEC-01 text names the three dispositions, and the Status cell stays an enum | VERIFIED | REQUIREMENTS.md SEC-01 line names fix (with carrier), not-affected with a reason, and no-fix-upstream. The traceability row reads `Complete` |
-| 02 | Ordering tie-break (backstop): within a severity, rows sort by package (C locale), then installed version, then ID | VERIFIED (direct observation) | 0 violations across the four sections, sorted on a (severity rank, package, installed, ID) byte-order key |
-| 03 | D-07: base digests recorded, images built locally under neutral tags, never pushed | VERIFIED | The base IDs in the local store equal the recorded digests. Each image's RepoDigests has a single entry, `futbold-<svc>@sha256:<image id>`, with no registry host. That is containerd's local bookkeeping, and the record explains it. The plan expected "zero RepoDigests", so read this as the record's documented deviation, not as a push |
-| 04 | Labels only: no real value in any added line or phase-dir file | VERIFIED | I scanned `git diff -U0 29b83c80 HEAD` added lines and every file in the phase dir case-insensitively for all 13 values: 0 hits each |
-| 04 | Seed pointer: one line added, status dormant | VERIFIED | The diff adds one line under `## Related` with the bare filename and removes nothing, and `status: dormant` is unchanged |
-| 04 | Inventory row order (backstop) | VERIFIED (direct observation) | PROJECT_ID, PROJECT_NUMBER, SA_* in alphabetical order, SQL_INSTANCE, SQL_CONNECTION, AR_PATH, then the discovered labels in alphabetical order |
+| 84-REVIEW.md WR-03 (same-line `@Test @Disabled`) | (a) | Dividing line, as above | Yes |
+| 84-REVIEW-GAPS.md IN-02 (`-Dit.test=` / `MAVEN_ARGS` route) | (a) | Same sentence. The skip-flag rule lives in the same `scripts/__tests__/` script, and the finding itself calls it "a latent route, not a live hole" | Yes |
+| 84-REVIEW-GAPS.md WR-04, second half (`@DisabledOnOs` and a `//` comment false-flagged as offenders) | (b) | "A test-side guard that is wrong on an input it already documents or tests (it reds a healthy build ...)". A healthy class carrying `@DisabledOnOs` reds the build | Yes |
+| A CLAUDE.md wording gap | (b), cheap-prose case | Cheap-prose bullet, plus "A docs-only fix needs no test" | Yes |
+| A defect `/gsd-audit-milestone` finds after its phase closed | (b) | "If no phase is under way, it is fixed in a `/gsd-quick` task, or in a phase added to the current milestone when the fix needs planning; between milestones, in a `/gsd-quick` task" (if another phase is under way: "fixed in the phase under way when it is found") | Yes. The route sentence changed in round 2, and the clause did not |
+
+### Plan-level must-haves (129-05, gap closure)
+
+| Truth | Status | Evidence |
+|---|---|---|
+| Rule 2(b) states where (a) ends and (b) begins | VERIFIED | `**Where (a) ends and (b) begins:**` is present. Round 2 (CR-01) narrowed "guard, test script or CI check" to "test-side guard (a script under `scripts/__tests__/`, a unit or integration test, or a CI check)" and added the application-controls sentence. This tightens the plan's truth and keeps its intent |
+| The Phase 84 WR-03 example routes to (a), and no sentence routes it to (b) | VERIFIED | See SC5 in detail. The operator confirmed it at the Task 3 checkpoint (129-05-SUMMARY: "approved") |
+| (a) byte-identical to `2e1285f5`; hunks only in the lead-in and item 2; rules 1, 3, 4, 5 unchanged | VERIFIED | `git diff 2e1285f5 HEAD -- CLAUDE.md` touches only the lead-in sentence, rule 2's title and bullet (b). (a), the cheap-prose bullet, the "Why this exists" paragraph and rules 1/3/4/5 are untouched |
+| WR-02..WR-04 and IN-01..IN-03 (round 1) fixed | VERIFIED (some later superseded) | The trigger list names any CR/BL/WR/IN finding, verification, security audit, milestone audit or UAT. The lead-in names 2(b) as "the one mandate". The tie-break reads "any check beyond that single regression test falls under (a)". The title is "Bound rounds of new guards; fix found defects by default." Round 2 deliberately replaced the post-close route ("a phase added to the current milestone" became a quick task or a new phase) and extended the carry records (+MILESTONE-AUDIT). Both changes answer review findings and keep (b)'s intent |
+| WR-01: memory mirror agrees; `feedback-milestone-clean-slate.md` untouched | VERIFIED (out of repo) | The final amendment paragraph of `/Users/jaime/.claude/projects/-Users-jaime-workspace-futbold/memory/feedback-test-guard-calibration.md` restates the test-side scope, the application-control sentence and the quick-task route, and names CLAUDE.md as the authority. The MEMORY.md index line reads "(test-guard-miss findings included)". `feedback-milestone-clean-slate.md` mtime is 2026-10-24 18:45, before the phase |
+| Disposition all fixed; REVIEW-FIX headings reconcile | VERIFIED (round 2 reshaped) | Round 1: the disposition at `aadc09d5` reads 8× `fixed`, `open: 0`, `total: 8`, and REVIEW-FIX.md keeps the round 1 entries. Round 2 (HEAD): 7× `fixed`, `open: 0`, `total: 7`. The `## Fixed Issues` `###` headings are byte-identical to 129-REVIEW.md's 7 finding headings (diff empty) |
+| doc-links 0 failed; no code changed | VERIFIED | `bash scripts/__tests__/doc-links.test.sh`: `Results: 6 passed, 0 failed` (working tree, `git status --porcelain` empty; REVIEW-FIX records a clean-worktree run at `6f5de602`, the last CLAUDE.md commit). `archive-policy.test.sh`: PASSED. `git diff --stat 29b83c80 HEAD -- backend frontend scripts .github docs` is empty, so the frontend and backend suites are not required |
+| REQUIREMENTS.md not hand-edited; DOC-32 Complete through tooling | VERIFIED | DOC-32 reads `[x]` / `Complete`. SEC-01 and SEC-04 read `[ ]` / `Gaps Found` by design until `phase.complete 129`, after `46bae000` reverted them. That is not a gap |
 
 ### Prohibitions
 
 | Prohibition | Tier | Disposition | Evidence |
 |---|---|---|---|
-| MUST NOT commit a real value, the values file or snapshots (01, 02, 03, 04) | test | verified | Value scan: 0 hits. `git ls-files local` lists nothing |
-| MUST NOT loosen the guard side of rule 2 (01) | test | **unverified, flagged** | The only enforcement was a phrase-presence check (RULE2-OK). Semantically, the removed bounding sentence plus (b)'s definition loosen the bound for accidental-path guard-miss findings. This is gap 1 |
-| MUST NOT edit `feedback-milestone-clean-slate.md` (01) | test | verified | mtime is 2026-10-24 18:45 local, before CONTEXT (19:53) and before execution (22:40) |
-| MUST NOT fix any finding; backend/ and frontend/ byte-identical (02, 03) | test | verified | `git diff --stat 29b83c80 HEAD -- backend frontend .github scripts` is empty |
-| MUST NOT run the secret/misconfig scanners (02, 03) | test | verified | 0 Secrets/Misconfigurations keys |
-| MUST NOT create files under .planning/ outside the phase dir (02) | test | verified | The phase diff touches only the phase dir plus REQUIREMENTS, ROADMAP, STATE and the seed file, all of which are planned edits |
-| MUST NOT add a CI scan job or touch .github/ (02, 03) | test | verified | The .github diff is empty |
-| MUST NOT push the images or tag them with a registry path (03) | test | verified | See plan-03 row above |
-| MUST NOT rewrite history or execute a remedy (04) | test | verified | No-rewrite check: 0 missing, tags identical, ancestor yes |
-| MUST NOT measure GitHub-side surfaces (04) | judgment | non-authoritative pass, **unverified-prohibition: human review recommended** | The doc says no `gh` read was made, and the section only lists the surfaces. A verifier cannot see the executor's shell history |
-| MUST NOT change SEED-001's status or remove lines (04) | test | verified | See the seed row above |
+| MUST NOT loosen the guard side of rule 2 (01, 05) | test | verified | Previously flagged as gap 1. (a) is unchanged, and the dividing line puts test-side guard misses back under (a). I checked this by applying the text to the cases, not by checking that a phrase is present |
+| MUST NOT add a guard, test, CI check or doc-shape check for rule 2 (05) | test | verified | `scripts/`, `.github/`, `backend/`, `frontend/` diff is empty |
+| MUST NOT edit (a), the cheap-prose bullet, "Why this exists" or rules 1/3/4/5 (05) | test | verified | The diff against `2e1285f5` shows none |
+| MUST NOT edit `feedback-milestone-clean-slate.md` (01, 05) | test | verified | mtime predates the phase |
+| MUST NOT hand-edit REQUIREMENTS.md, ROADMAP SCs, 129-REVIEW.md (05) | test | verified | The DOC-32 flip is the only REQUIREMENTS change since `69414c26` (4 lines: checkbox plus traceability cell), consistent with `requirements.mark-complete` |
+| MUST NOT commit a real GCP identity value (01-05) | test | verified | Value scan: 0 hits. Value gate: clean |
+| MUST NOT fix a finding / touch backend, frontend, .github (02, 03) | test | verified | Diff is empty |
+| MUST NOT run secret/misconfig scanners (02, 03) | test | verified | 0 Secrets/Misconfigurations keys in all four JSONs |
+| MUST NOT rewrite history (04) | test | verified | No-rewrite re-run: 0 missing, tags identical, ancestor |
+| MUST NOT change SEED-001's status (04) | test | verified | Seed file unchanged since `69414c26` |
+| MUST NOT measure GitHub-side surfaces (04) | judgment | non-authoritative pass, **unverified-prohibition: human review recommended** | Human item 3 |
 
 ### Required Artifacts
 
 | Artifact | Expected | Status | Details |
 |---|---|---|---|
-| `CLAUDE.md` | Rule 2 in two parts, containing "fixed in the current plan by default" | PARTIAL | Present and wired (read every session). The content gap is under SC5 |
-| `129-SCAN-BASELINE.md` | Header, four target sections, base images, worklist | VERIFIED | 472 lines. The recompute against the JSON passes |
-| `129-trivy-{backend-deps,frontend-lockfile,backend-image,frontend-image}.json` | Full trivy JSON per target | VERIFIED | The ArtifactNames are as planned, and `--list-all-pkgs` output is present |
-| `.planning/REQUIREMENTS.md` | SEC-01 names `no-fix-upstream` | VERIFIED | Present |
-| `129-SEED-001-ASSESSMENT.md` | Labels-only inventory, commands, discovery, options, decision, no-rewrite proof | VERIFIED | 685 lines, with `Measured at commit: 26bf1b0b...`. The re-run reproduces it exactly |
-| `.planning/seeds/SEED-001-gcp-identity-history-scrub.md` | One pointer line, still dormant | VERIFIED | Confirmed |
+| `CLAUDE.md` | Rule 2 in two parts with the dividing line; contains "fixed in the current plan by default" and "Where (a) ends and (b) begins:" | VERIFIED | Both phrases present. Read verbatim every session (wired) |
+| `129-REVIEW-FIX.md` | Per-finding fix records, `## Fixed Issues` | VERIFIED | Round 1 (8) and round 2 (7), each with a commit hash. All 6 round 2 fix commits are ancestors of HEAD |
+| `129-REVIEW-DISPOSITION.md` | `open: 0` | VERIFIED | `open: 0`, `total: 7` (round 2). The round 1 record is at `aadc09d5` |
+| `129-SCAN-BASELINE.md`, 4× `129-trivy-*.json` | Baseline and worklist | VERIFIED | Unchanged since the prior pass |
+| `129-SEED-001-ASSESSMENT.md`, SEED-001 pointer | Inventory, options, decision | VERIFIED | Unchanged since the prior pass |
 
 ### Key Link Verification
 
 | From | To | Via | Status | Details |
 |---|---|---|---|---|
-| `local/129-value-gate.sh` | `local/seed-001-values.txt` | reads LABEL=value lines | WIRED | The gate runs against it (Probe Execution) |
-| `local/129-pre-phase/revs.txt` | `129-SEED-001-ASSESSMENT.md` | no-rewrite proof plus sha256 | WIRED | The sha256 values match, and the proof command reproduces |
-| `129-SCAN-BASELINE.md` | `129-trivy-*.json` | Findings line and ID set recomputed | WIRED | Recomputed independently: exact match |
-| `129-SCAN-BASELINE.md` | Phases 130/131/132 | `## Worklist` with `### DEP-01/02/03` | WIRED | All fix rows are present under their carrier |
-| `backend/Dockerfile` | `129-trivy-backend-image.json` | local build plus trivy image | WIRED | Image ID fc2eb025 equals the recorded ID, and the layer prefix holds |
-| `129-SEED-001-ASSESSMENT.md` | `local/seed-001-values.txt` | re-run commands | WIRED | Executed, and the output matches |
-| `129-SEED-001-ASSESSMENT.md` | Phase 133 | `**Decision:**` line plus preconditions | WIRED | One decision line and seven preconditions |
+| CLAUDE.md rule 2(b) | memory `feedback-test-guard-calibration.md` | restated dividing line | WIRED | The phrase "misses another spelling, route or shape" is present in both, and the scope (test-side) matches |
+| 129-REVIEW-FIX.md | 129-REVIEW-DISPOSITION.md | `## Fixed Issues` headings matching 129-REVIEW.md | WIRED | Heading diff is empty, and all 7 rows read `fixed` |
+| 129-05 `requirements: [DOC-32]` | REQUIREMENTS.md | `requirements.mark-complete` | WIRED | DOC-32 `Complete` |
+| 129-SCAN-BASELINE.md | Phases 130/131/132 | `## Worklist` DEP-01/02/03 | WIRED | Unchanged |
+| 129-SEED-001-ASSESSMENT.md | Phase 133 | `**Decision:**` line | WIRED | Unchanged |
 
 ### Data-Flow Trace (Level 4)
 
-Not applicable. The phase delivers documents and committed tool output, and nothing in it renders dynamic data. The equivalent check is the record-to-JSON recompute above, and it passed.
+Not applicable. The phase delivers documents and committed tool output, and nothing in it renders dynamic data.
 
 ### Behavioral Spot-Checks
 
 | Behavior | Command | Result | Status |
 |---|---|---|---|
-| The record matches the JSON across 4 targets | independent python recompute (scratchpad) | 0 errors; counts 125/163/126/1 | PASS |
-| Inventory re-run reproduces the doc | the doc's own re-run block | 13/13 labels match (HEAD, history, paths) | PASS |
-| No-rewrite invariant | `comm`, `cmp` on show-ref, `merge-base --is-ancestor` | 0 missing; tags identical; ancestor | PASS |
-| Images sit on the recorded bases | `docker image inspect` RootFS prefix | PREFIX for both | PASS |
-| Doc-links gate | `bash scripts/__tests__/doc-links.test.sh` | 6 passed, 0 failed | PASS |
-| Archive policy | `bash scripts/__tests__/archive-policy.test.sh` | 11 passed, 0 failed | PASS |
+| Scan artifacts unchanged since prior verification | `git diff --quiet 69414c26 HEAD -- <baseline, assessment, JSONs, seed, 01-04 plans>` | identical | PASS |
+| JSON counts match record | python over the four JSONs | 125/163/126/1, 0 secret/misconf keys, trivy 0.76.1 | PASS |
+| No-rewrite invariant | `comm` on revs, `cmp` on show-ref, `merge-base --is-ancestor` | 0 missing; identical; ancestor | PASS |
+| Value gate | `bash local/129-value-gate.sh` | `VALUE-GATE: clean (13 values checked)` | PASS |
+| Labels-only | python scan of added lines plus phase dir | 0 hits | PASS |
+| Doc-links | `bash scripts/__tests__/doc-links.test.sh` | 6 passed, 0 failed | PASS |
+| Archive policy | `bash scripts/__tests__/archive-policy.test.sh` | PASSED | PASS |
+| Reachability repo-side sample | grep over backend/src, deploy files, frontend/src | All sampled sketches hold | PASS |
 
 ### Probe Execution
 
-No `scripts/*/tests/probe-*.sh` is declared or implied by this phase. The one phase-specific runnable check is the untracked value gate, `bash local/129-value-gate.sh`, run after this report was written. Its result is in the hand-off report: it must print `VALUE-GATE: clean`.
+No `scripts/*/tests/probe-*.sh` is declared or implied. The phase-specific runnable check is the untracked value gate. It was run above and printed `VALUE-GATE: clean (13 values checked)`.
 
 ### Requirements Coverage
 
 | Requirement | Source Plan | Description | Status | Evidence |
 |---|---|---|---|---|
-| SEC-01 | 129-02, 129-03 | Baseline trivy scan of four targets, every finding triaged (fix with carrier, not-affected with reason, no-fix-upstream) | SATISFIED | SC1 and SC2 |
-| SEC-04 | 129-01, 129-04 | SEED-001 inventory per value and path in HEAD and history, options, go/no-go, no rewrite | SATISFIED | SC3 and SC4 |
-| DOC-32 | 129-01 | Rule 2 split: the round limit still bounds new guards and hardening; found defects fixed by default with a written reason to carry | BLOCKED (partial) | SC5 gap. REQUIREMENTS.md already marks it `[x]` / `Complete`; that is premature until the gap closes |
+| SEC-01 | 129-02, 129-03 | Baseline trivy scan of four targets, every finding triaged | SATISFIED | SC1, SC2. The Status cell reads `Gaps Found` by design until `phase.complete 129` |
+| SEC-04 | 129-01, 129-04 | SEED-001 inventory, options, go/no-go, no rewrite | SATISFIED | SC3, SC4. The Status cell reads `Gaps Found` by design until `phase.complete 129` |
+| DOC-32 | 129-01, 129-05 | Rule 2 split; round limit bounds guards and hardening; found defects fixed by default, with a written reason to carry | SATISFIED | SC5. REQUIREMENTS.md reads `Complete` |
 
-No orphaned requirements: REQUIREMENTS.md maps exactly SEC-01, SEC-04 and DOC-32 to Phase 129, and all three are claimed by plans.
+No orphaned requirements. REQUIREMENTS.md maps exactly SEC-01, SEC-04 and DOC-32 to Phase 129, and plan frontmatter claims all three.
 
 ### Anti-Patterns Found
 
 | File | Line | Pattern | Severity | Impact |
 |---|---|---|---|---|
-| CLAUDE.md | 39-46 | (b)'s definition subsumes (a)'s input channel, and no dividing line is given (CR-01) | Blocker | The policy that governs v6.1 contradicts its own guard bound. Phases 130 to 133 will apply it to their reviews |
-| 129-REVIEW-DISPOSITION.md | all | 8 findings `open` against a rule that requires fix-or-reason | Blocker (self-application) | The phase installs fix-by-default and leaves its own findings unfixed |
+| — | — | No TBD/FIXME/XXX in CLAUDE.md or the phase's authored docs | — | — |
+| 129-05-PLAN.md | Tasks 1-2 verify blocks | One-shot phrase checks now miss three phrases that round 2 replaced on purpose | Info | They were landing checks for 129-05, not standing suites. 129-REVIEW-FIX.md records this. No action |
+| CLAUDE.md rule 2(b) | "already claim to cover" | Whether a guard "claims" a shape depends on its comments, docs and corpus at the time a finding is raised. For 84 WR-03 the comment's explicit first-token anchor settles it, but a broadly worded doc ("matches by SHAPE, not one literal spelling") could be read as a wider claim | Info | No action under calibration rule 2(a): round 2 was the operator's final pass, and anything further is a NAMED RESIDUAL. Recorded here as a reading note only |
 
-No TBD, FIXME or XXX markers appear in the phase's authored files. The `TODO` and `HACK` text inside the trivy JSON is advisory text from upstream, not debt.
+### Human Verification Required
 
-### Human Verification Required (applies once the gap is closed)
-
-1. **DOC-32 wording intent.** Test: read the revised rule 2 against the Phase 84 example (a WR finding saying a guard misses a legal spelling). Expected: the text plainly says whether that finding is bounded by (a) or fixed under (b). Why human: whether the prose says what the operator intends is a judgment call. Plan 01 marked this `human_judgment: true`.
-2. **Not-affected reachability sketches.** Test: spot-check a sample of the 43 backend and 95 frontend `not-affected` rows, for example the Tomcat feature-not-configured rows and the React Router RSC and framework-mode rows. Expected: each named feature really is unused at the pre-phase HEAD. Why human: the record check proves completeness and shape, not whether each reachability judgment is correct.
-3. **GitHub-side surfaces not measured (judgment-tier prohibition).** Test: confirm no `gh run/issue/pr/release/api` reads were made during Plan 04. Expected: none. Why human: the executor's shell history is not visible to the verifier.
+1. **Rule 2 final wording (post-checkpoint).** Test: read CLAUDE.md rule 2(b) at HEAD. Expected: it says what you intend for test-side guard misses (a), application-control gaps (b, not screened by rule 1), and post-close defects (`/gsd-quick` or a new phase). Why human: the wording changed in round 2 after your 129-05 approval. The verifier re-checked every routing-table row and they hold, but intent is a judgment call (plan 01 `human_judgment: true`).
+2. **Advisory scope of not-affected rows.** Test: sample the react-router RSC/Framework-Mode rows and the Tomcat HTTP/2, Realm and RewriteValve rows against each advisory's text. Expected: each advisory is limited to the feature the row says is unused. Why human: the repo side was spot-checked and holds; the advisory text is outside the repo.
+3. **GitHub-side surfaces not measured (judgment-tier prohibition).** Test: confirm no `gh` reads were made during Plan 04. Expected: none. Why human: the executor's shell history is not visible.
 
 ### Gaps Summary
 
-There is one gap, with one root cause. The DOC-32 rewrite of calibration rule 2 deleted the sentence that bounded "a finding that needs code, a test or a guard" and put no dividing line in its place. It then defined every WR/IN code-review finding as a found defect, exempt from the round limit in any round. In this repo, a guard-hardening proposal arrives as exactly such a finding, as the Phase 84 review files show. So the text does not deliver SC5's "the one-round limit still bounds new guards and hardening", and it breaks Plan 01's own prohibition against loosening the guard side. That prohibition was enforced only by a phrase-presence check.
-
-The phase's own code review found this (CR-01), along with seven smaller wording gaps (WR-02 to WR-04, IN-01 to IN-03) and one out-of-repo memory contradiction (WR-01). All eight are still `open`. Every in-repo fix is a small wording edit to CLAUDE.md, which is the cheap-prose case the new rule says to fix whatever round it surfaces in. The phase's stated design is that DOC-32 lands first "so it governs this phase's own review", so leaving them open is itself a failure of the rule in its first application. This is the phase's first gap-closure round, so calibration rule 2 permits it. No later v6.1 phase (130 to 133) covers it, so nothing is deferred.
-
-**If the operator decides the broad reading of (b) is intended** (accidental-path guard misses are defects, and rule 1 alone screens sabotage-only bypasses), SC5 can be accepted by override. The open findings still need fixing or a recorded reason under rule 2(b):
-
-```yaml
-overrides:
-  - must_have: "CLAUDE.md's calibration rule 2 reads in two parts. The one-round limit still bounds new guards and hardening"
-    reason: "Intended: a review finding that an existing guard mis-handles an accidental-path input is a defect under (b); rule 1 screens sabotage-only bypasses"
-    accepted_by: "{name}"
-    accepted_at: "{ISO timestamp}"
-```
-
-SEC-01 and SEC-04 are fully achieved and independently reproduced. Phases 130 and 131 can start from the worklist as recorded.
+None. The prior gap (SC5, DOC-32) is closed. Rule 2(b) now draws the line between test-side guard hardening, bounded by (a), and found defects, fixed by default under (b). It also routes application-control gaps to (b), so a security finding cannot be carried as a hardening residual. Applied to 84-REVIEW.md WR-03, the text routes it to (a), and no sentence routes it to (b). All eight round 1 and seven round 2 review findings are fixed, so the rule has now governed its own phase's review. SEC-01 and SEC-04 did not regress. The status is `human_needed` because of the three items above, not because of any gap.
 
 ---
 
-_Verified: 2026-10-25T03:19:01Z_
+_Verified: 2026-10-25T17:31:32Z_
 _Verifier: Claude (gsd-verifier)_

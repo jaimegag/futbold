@@ -42,11 +42,15 @@ gate*. That is not a threat model for this project — it treats the repo owner 
      phase, in the plan under way or in a fix plan added to the phase, whatever round it surfaces
      in: the round limit in (a) does not apply to it. If the phase has already closed, it is fixed
      in a phase added to the current milestone. **Where (a) ends and (b) begins:** a finding that an
-     existing guard, test script or CI check misses another spelling, route or shape it does not
-     already claim to cover is hardening under (a), not a defect under (b), and rule 1 screens it
-     first: a bypass that only a deliberate owner edit can reach is not built at all. A guard that
-     is wrong on an input it already documents or tests (it reds a healthy build, or passes a case
-     its own comments, docs or test corpus say it catches) is a defect under (b). The fix includes
+     existing test-side guard (a script under `scripts/__tests__/`, a unit or integration test, or a
+     CI check) misses another spelling, route or shape it does not already claim to cover is
+     hardening under (a), not a defect under (b), and rule 1 screens it first: a bypass that only a
+     deliberate owner edit can reach is not built at all. Application controls (authentication and
+     authorization rules, token checks, `ProtectedRoute`, `confirm()` prompts, the prod-import
+     confirmation) are shipped behavior: a gap in one is a defect under (b), and rule 1 does not
+     screen it. A test-side guard that is wrong on an input it already documents or tests (it reds a
+     healthy build, or passes a case its own comments, docs or test corpus say it catches) is a
+     defect under (b). The fix includes
      the regression test that proves it; that test is part of the fix, not a new guard round, and
      any check beyond that single regression test falls under (a). Carrying a defect forward instead
      needs a written reason in the SUMMARY, VERIFICATION, UAT, REVIEW-FIX or SECURITY record that

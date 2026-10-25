@@ -306,7 +306,7 @@ review findings arrive.
      default, with carrying one requiring a written reason. The cheap-prose-fix exemption and the
      named-residuals wording do not contradict it (DOC-32).
 
-**Plans**: 1/4 plans executed
+**Plans**: 2/4 plans executed
 
 Plans:
 **Wave 1**
@@ -315,7 +315,7 @@ Plans:
 
 **Wave 2**
 
-- [ ] 129-02-PLAN.md — Dependency scans (SEC-01). Tracer: one DB snapshot, `trivy fs --scanners vuln` over `backend/pom.xml`, JSON committed, every finding triaged fix (carrier DEP-01/DEP-02), not-affected with a reachability sketch, or no-fix-upstream, and the `129-SCAN-BASELINE.md` header, triage rules and worklist created; SEC-01's text gains the third disposition (D-01 to D-06). Then the frontend lockfile with dev dependencies, dev-only findings separated with evidence, and DEP-03 filled
+- [x] 129-02-PLAN.md — Dependency scans (SEC-01). Tracer: one DB snapshot, `trivy fs --scanners vuln` over `backend/pom.xml`, JSON committed, every finding triaged fix (carrier DEP-01/DEP-02), not-affected with a reachability sketch, or no-fix-upstream, and the `129-SCAN-BASELINE.md` header, triage rules and worklist created; SEC-01's text gains the third disposition (D-01 to D-06). Then the frontend lockfile with dev dependencies, dev-only findings separated with evidence, and DEP-03 filled
 
 **Wave 3**
 
@@ -494,7 +494,7 @@ and no test or guard is built only to close one. If a fix turns out to be a UI c
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 129 — Security Baseline & Review Policy | 1/4 | In Progress | - |
+| 129 — Security Baseline & Review Policy | 2/4 | In Progress | - |
 | 130 — Backend Upgrade | 0/TBD | Not started | - |
 | 131 — Frontend Upgrade & Node Wording | 0/TBD | Not started | - |
 | 132 — Pre-Deploy Scan Gate & Close Step | 0/TBD | Not started | - |

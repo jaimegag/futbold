@@ -5,16 +5,16 @@ milestone_name: Security Posture & Dependency Upgrades
 current_phase: 129
 current_phase_name: Security Baseline & Review Policy
 status: executing
-stopped_at: Completed 129-01-PLAN.md
-last_updated: "2026-10-25T02:43:52.206Z"
+stopped_at: Completed 129-02-PLAN.md
+last_updated: "2026-10-25T02:53:08.228Z"
 last_activity: 2026-10-24
 last_activity_desc: Phase 129 execution started
-state_head: 2e1285f5121bcf1ce7665dc140d892be7e0c448b
+state_head: 6e24b08ad6afe9da8f891e7b2147caa1484753da
 progress:
   total_phases: 5
   completed_phases: 0
   total_plans: 4
-  completed_plans: 1
+  completed_plans: 2
   percent: 0
 ---
 
@@ -32,7 +32,7 @@ See: .planning/PROJECT.md (updated 2026-10-24 at the v6.1 start)
 ## Current Position
 
 Phase: 129 (Security Baseline & Review Policy) — EXECUTING
-Plan: 2 of 4
+Plan: 3 of 4
 Status: Ready to execute
 Last activity: 2026-10-24 — Phase 129 execution started
 
@@ -343,8 +343,8 @@ promoted from PROJECT.md, and one Phase 80 residual. Same posture as v4.1 and v4
 
 ## Session Continuity
 
-Last session: 2026-10-25T02:43:52.174Z
-Stopped at: Completed 129-01-PLAN.md
+Last session: 2026-10-25T02:53:08.195Z
+Stopped at: Completed 129-02-PLAN.md
 Resume file: None
 
 ## Operator Next Steps
@@ -506,6 +506,7 @@ Resume file: None
 | Phase 128 P03 | 5 min | 3 tasks | 6 files |
 | Phase 128 P04 | n/a | 3 tasks | 6 files |
 | Phase 129 P01 | 5 min | 2 tasks | 1 files |
+| Phase 129 P02 | 9 min | 2 tasks | 4 files |
 
 ## Decisions
 
@@ -686,6 +687,9 @@ Resume file: None
 - [Phase 128]: 128-02: jersey tiebreak is a hidden pinned trailing key, withheld from TanStack's toggle updater so the third header click still clears the sort
 - [Phase 128]: D-128-10 applied: lock note and 409 message keep the trailing period, byte-identical, keep-in-sync comments at both ends
 - [Phase 129]: 129-01: SQL_INSTANCE, WIF_POOL and WIF_PROVIDER kept as bare complete identifiers in the values file; false reject beats false accept on a one-way door
+- [Phase 129]: Netty findings not-affected: only netty-nio-client brings netty; StorageConfig builds a sync S3Client on UrlConnectionHttpClient, no S3AsyncClient or io.netty use in backend/src
+- [Phase 129]: Tomcat/Spring Security findings are not-affected only where the advisory names a feature the repo does not configure; all else on Boot-managed packages is fix (DEP-01), DEP-02 empty at baseline
+- [Phase 129]: Frontend: 150 dev findings not-affected by the build-time rule, 11 of 13 runtime findings not-affected (client-only BrowserRouter SPA); DEP-03 = zod 4.3.6 and react-router CVE-2026-53669
 
 ## Deferred Items — Acknowledged at Milestone Close
 

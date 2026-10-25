@@ -5,16 +5,16 @@ milestone_name: Security Posture & Dependency Upgrades
 current_phase: 129
 current_phase_name: Security Baseline & Review Policy
 status: executing
-stopped_at: Completed 129-02-PLAN.md
-last_updated: "2026-10-25T02:53:08.228Z"
+stopped_at: Completed 129-03-PLAN.md
+last_updated: "2026-10-25T03:00:36.900Z"
 last_activity: 2026-10-24
 last_activity_desc: Phase 129 execution started
-state_head: 6e24b08ad6afe9da8f891e7b2147caa1484753da
+state_head: 1204b1360c9e9c861c5d3c3201f38d4c869e6655
 progress:
   total_phases: 5
   completed_phases: 0
   total_plans: 4
-  completed_plans: 2
+  completed_plans: 3
   percent: 0
 ---
 
@@ -32,7 +32,7 @@ See: .planning/PROJECT.md (updated 2026-10-24 at the v6.1 start)
 ## Current Position
 
 Phase: 129 (Security Baseline & Review Policy) — EXECUTING
-Plan: 3 of 4
+Plan: 4 of 4
 Status: Ready to execute
 Last activity: 2026-10-24 — Phase 129 execution started
 
@@ -343,8 +343,8 @@ promoted from PROJECT.md, and one Phase 80 residual. Same posture as v4.1 and v4
 
 ## Session Continuity
 
-Last session: 2026-10-25T02:53:08.195Z
-Stopped at: Completed 129-02-PLAN.md
+Last session: 2026-10-25T03:00:36.868Z
+Stopped at: Completed 129-03-PLAN.md
 Resume file: None
 
 ## Operator Next Steps
@@ -507,6 +507,7 @@ Resume file: None
 | Phase 128 P04 | n/a | 3 tasks | 6 files |
 | Phase 129 P01 | 5 min | 2 tasks | 1 files |
 | Phase 129 P02 | 9 min | 2 tasks | 4 files |
+| Phase 129 P03 | 12min | 2 tasks | 3 files |
 
 ## Decisions
 
@@ -690,6 +691,8 @@ Resume file: None
 - [Phase 129]: Netty findings not-affected: only netty-nio-client brings netty; StorageConfig builds a sync S3Client on UrlConnectionHttpClient, no S3AsyncClient or io.netty use in backend/src
 - [Phase 129]: Tomcat/Spring Security findings are not-affected only where the advisory names a feature the repo does not configure; all else on Boot-managed packages is fix (DEP-01), DEP-02 empty at baseline
 - [Phase 129]: Frontend: 150 dev findings not-affected by the build-time rule, 11 of 13 runtime findings not-affected (client-only BrowserRouter SPA); DEP-03 = zod 4.3.6 and react-router CVE-2026-53669
+- [Phase 129]: brotli-libs CVE-2026-111497 stays fix (DEP-02 backend base, DEP-03 nginx base), not not-affected: no verified evidence the base brotli library is unused
+- [Phase 129]: backend-image jar findings identical to backend-deps; rows carry same disposition and reason with Layer jar
 
 ## Deferred Items — Acknowledged at Milestone Close
 

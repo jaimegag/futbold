@@ -306,7 +306,7 @@ review findings arrive.
      default, with carrying one requiring a written reason. The cheap-prose-fix exemption and the
      named-residuals wording do not contradict it (DOC-32).
 
-**Plans**: 2/4 plans executed
+**Plans**: 3/4 plans executed
 
 Plans:
 **Wave 1**
@@ -319,7 +319,7 @@ Plans:
 
 **Wave 3**
 
-- [ ] 129-03-PLAN.md — Image scans and final worklist (SEC-01). Tracer: base tags pulled with digests recorded, both images built locally under neutral tags (never pushed) and proven on their bases by layer prefix, and the backend image scanned and triaged consistently with backend-deps (D-07). Then the frontend image, the finalized per-carrier worklist, and the whole-record completeness checks across all four targets
+- [x] 129-03-PLAN.md — Image scans and final worklist (SEC-01). Tracer: base tags pulled with digests recorded, both images built locally under neutral tags (never pushed) and proven on their bases by layer prefix, and the backend image scanned and triaged consistently with backend-deps (D-07). Then the frontend image, the finalized per-carrier worklist, and the whole-record completeness checks across all four targets
 
 **Wave 4**
 
@@ -494,7 +494,7 @@ and no test or guard is built only to close one. If a fix turns out to be a UI c
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 129 — Security Baseline & Review Policy | 2/4 | In Progress | - |
+| 129 — Security Baseline & Review Policy | 3/4 | In Progress | - |
 | 130 — Backend Upgrade | 0/TBD | Not started | - |
 | 131 — Frontend Upgrade & Node Wording | 0/TBD | Not started | - |
 | 132 — Pre-Deploy Scan Gate & Close Step | 0/TBD | Not started | - |

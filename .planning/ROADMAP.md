@@ -306,12 +306,12 @@ review findings arrive.
      default, with carrying one requiring a written reason. The cheap-prose-fix exemption and the
      named-residuals wording do not contradict it (DOC-32).
 
-**Plans**: 4 plans
+**Plans**: 1/4 plans executed
 
 Plans:
 **Wave 1**
 
-- [ ] 129-01-PLAN.md — Review policy and phase-start safeguards (DOC-32, SEC-04). Tracer: snapshot every pre-phase commit hash into `local/129-pre-phase/`, build the gitignored real-values file from repo discovery, and red-check a pre-commit value gate that refuses any pending line carrying a real GCP identity value (D-08, D-11). Then CLAUDE.md calibration rule 2 split into (a) the guard/hardening round limit and (b) found defects fixed in the current plan by default (D-15), committed through the gate, with doc-links green in a clean worktree
+- [x] 129-01-PLAN.md — Review policy and phase-start safeguards (DOC-32, SEC-04). Tracer: snapshot every pre-phase commit hash into `local/129-pre-phase/`, build the gitignored real-values file from repo discovery, and red-check a pre-commit value gate that refuses any pending line carrying a real GCP identity value (D-08, D-11). Then CLAUDE.md calibration rule 2 split into (a) the guard/hardening round limit and (b) found defects fixed in the current plan by default (D-15), committed through the gate, with doc-links green in a clean worktree
 
 **Wave 2**
 
@@ -494,7 +494,7 @@ and no test or guard is built only to close one. If a fix turns out to be a UI c
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 129 — Security Baseline & Review Policy | 0/TBD | Not started | - |
+| 129 — Security Baseline & Review Policy | 1/4 | In Progress | - |
 | 130 — Backend Upgrade | 0/TBD | Not started | - |
 | 131 — Frontend Upgrade & Node Wording | 0/TBD | Not started | - |
 | 132 — Pre-Deploy Scan Gate & Close Step | 0/TBD | Not started | - |

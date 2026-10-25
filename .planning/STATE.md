@@ -5,16 +5,16 @@ milestone_name: Security Posture & Dependency Upgrades
 current_phase: 129
 current_phase_name: Security Baseline & Review Policy
 status: executing
-stopped_at: Phase 129 planned (4 plans, 4 waves, checker passed); next /gsd-execute-phase 129
-last_updated: "2026-10-25T02:28:56.322Z"
+stopped_at: Completed 129-01-PLAN.md
+last_updated: "2026-10-25T02:43:52.206Z"
 last_activity: 2026-10-24
-last_activity_desc: v6.1 roadmap created (Phases 129–133, 10/10 requirements mapped)
-state_head: d345ddbf51e7c1220a960b2c2ca7c1be60daa42a
+last_activity_desc: Phase 129 execution started
+state_head: 2e1285f5121bcf1ce7665dc140d892be7e0c448b
 progress:
   total_phases: 5
   completed_phases: 0
   total_plans: 4
-  completed_plans: 0
+  completed_plans: 1
   percent: 0
 ---
 
@@ -25,16 +25,16 @@ progress:
 See: .planning/PROJECT.md (updated 2026-10-24 at the v6.1 start)
 
 **Core value:** A manager can run their entire team — roster to results — in one place, with stats flowing in automatically from SubTime CSV exports and available to players without extra work.
-**Current focus:** v6.1 Security Posture & Dependency Upgrades. Phase 129 (Security Baseline & Review Policy) is next; no v6.1 phase takes a Flyway migration, so V19 stays the next free one
+**Current focus:** Phase 129 — Security Baseline & Review Policy
 
 ---
 
 ## Current Position
 
-Phase: 129 (Security Baseline & Review Policy) — READY TO EXECUTE
-Plan: —
+Phase: 129 (Security Baseline & Review Policy) — EXECUTING
+Plan: 2 of 4
 Status: Ready to execute
-Last activity: 2026-10-24 — v6.1 roadmap created (Phases 129–133, 10/10 requirements mapped)
+Last activity: 2026-10-24 — Phase 129 execution started
 
 Progress: [░░░░░░░░░░] 0% (0/5 phases)
 
@@ -343,9 +343,9 @@ promoted from PROJECT.md, and one Phase 80 residual. Same posture as v4.1 and v4
 
 ## Session Continuity
 
-Last session: 2026-10-24T23:53:47.292Z
-Stopped at: Phase 129 context gathered; next /gsd-plan-phase 129
-Resume file: .planning/phases/129-security-baseline-review-policy/129-CONTEXT.md
+Last session: 2026-10-25T02:43:52.174Z
+Stopped at: Completed 129-01-PLAN.md
+Resume file: None
 
 ## Operator Next Steps
 
@@ -505,6 +505,7 @@ Resume file: .planning/phases/129-security-baseline-review-policy/129-CONTEXT.md
 | Phase 128 P02 | 9 min | 2 tasks | 5 files |
 | Phase 128 P03 | 5 min | 3 tasks | 6 files |
 | Phase 128 P04 | n/a | 3 tasks | 6 files |
+| Phase 129 P01 | 5 min | 2 tasks | 1 files |
 
 ## Decisions
 
@@ -684,6 +685,7 @@ Resume file: .planning/phases/129-security-baseline-review-policy/129-CONTEXT.md
 - [Phase 128]: 128-02: activity-column accessors return null (not undefined) so nullsLastSortingFn runs; TanStack's default sortUndefined=1 bypasses and negates for desc
 - [Phase 128]: 128-02: jersey tiebreak is a hidden pinned trailing key, withheld from TanStack's toggle updater so the third header click still clears the sort
 - [Phase 128]: D-128-10 applied: lock note and 409 message keep the trailing period, byte-identical, keep-in-sync comments at both ends
+- [Phase 129]: 129-01: SQL_INSTANCE, WIF_POOL and WIF_PROVIDER kept as bare complete identifiers in the values file; false reject beats false accept on a one-way door
 
 ## Deferred Items — Acknowledged at Milestone Close
 

@@ -5,7 +5,7 @@ titles: json
 findings:
   - id: CR-01
     severity: critical
-    disposition: open
+    disposition: fixed
     title: "Clause (b) swallows clause (a): a guard-bypass review finding is a \"found defect\", so Phase 84's unbounded rounds are now mandated"
   - id: WR-01
     severity: warning
@@ -35,7 +35,7 @@ findings:
     severity: info
     disposition: open
     title: "Rule 2's bold title is self-referential and contradicts its own body"
-open: 8
+open: 7
 total: 8
 recorded: 2026-10-25T03:14:29.858Z
 ---
@@ -44,7 +44,7 @@ recorded: 2026-10-25T03:14:29.858Z
 
 | Finding | Severity | Disposition | Source |
 |---------|----------|-------------|--------|
-| CR-01 | critical | open | - |
+| CR-01 | critical | fixed | 129-REVIEW-FIX.md |
 | WR-01 | warning | open | - |
 | WR-02 | warning | open | - |
 | WR-03 | warning | open | - |

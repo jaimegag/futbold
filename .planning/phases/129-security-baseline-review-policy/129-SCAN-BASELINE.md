@@ -32,6 +32,8 @@ docker build -t futbold-backend:baseline backend
 docker build -t futbold-frontend:baseline frontend
 trivy image --scanners vuln --image-src docker --skip-db-update --skip-java-db-update --list-all-pkgs --format json \
   --output .planning/phases/129-security-baseline-review-policy/129-trivy-backend-image.json futbold-backend:baseline
+trivy image --scanners vuln --image-src docker --skip-db-update --skip-java-db-update --list-all-pkgs --format json \
+  --output .planning/phases/129-security-baseline-review-policy/129-trivy-frontend-image.json futbold-frontend:baseline
 ```
 
 The backend scan aims at `backend/pom.xml`, never at `backend/`, so the stale jars in `backend/target` and `backend/uploads` are not walked; the frontend scan aims at the lockfile for the same reason. Trivy's pom analyzer covers compile and runtime scopes only, so test-scope dependencies (Testcontainers, JUnit, spring-boot-starter-test) are not in the backend-deps target; the shipped jar is covered again by the backend-image target.
@@ -376,7 +378,19 @@ Findings: 126 (CRITICAL 11, HIGH 49, MEDIUM 51, LOW 15, UNKNOWN 0)
 | LOW | org.springframework:spring-expression | 6.2.3 | 6.2.19, 7.0.8 | CVE-2026-41852 | jar | fix (DEP-01) | Highest minimal fix is 6.2.19 on the installed line; Boot 3.5.x BOM manages it. |
 | LOW | org.springframework:spring-webmvc | 6.2.3 | 6.2.17, 6.2.18, 7.0.6, 7.0.7 | CVE-2026-22735, CVE-2026-22741 | jar | fix (DEP-01) | Highest minimal fix is 6.2.18 on the installed line; Boot 3.5.x BOM manages it. |
 
+## Target: frontend-image
+
+Scope: the OS packages of nginx:alpine, as futbold-frontend:baseline built at the pre-phase HEAD. This scan sees OS packages only; it cannot see the JavaScript bundled into dist, which the frontend-lockfile target covers through its runtime rows.
+
+Findings: 1 (CRITICAL 0, HIGH 1, MEDIUM 0, LOW 0, UNKNOWN 0)
+
+| Severity | Package | Installed | Fixed in | ID | Layer | Disposition | Reason |
+|---|---|---|---|---|---|---|---|
+| HIGH | brotli-libs | 1.2.0-r1 | 1.2.1-r0 | CVE-2026-111497 | alpine | fix (DEP-03) | Fixed in 1.2.1-r0; rebuild or bump of nginx:alpine. brotli-libs is an Alpine package of the runtime base, so only a newer base image reaches it. nginx.conf enables gzip only, which does not show that the base's brotli library is unused, so this stays a fix. |
+
 ## Worklist
+
+Phase 130 reads DEP-01 and then DEP-02, the Spring Boot parent first as its scope note says: the Boot-managed rows go away with the parent bump, and anything the 3.5.x BOM cannot reach comes back on the rescan as an explicit DEP-02 bump. Phase 131 reads DEP-03, the npm rows and the nginx:alpine base image. Phase 132's threshold ("with a fix available") leaves `no-fix-upstream` rows out by construction (D-02); this baseline has none, because every finding in all four targets lists a fixed version. A package found in several targets is one row naming each of them, and a carrier with no fix row reads `None.`
 
 ### DEP-01 — Spring Boot 3.5.x parent (Phase 130)
 
@@ -420,6 +434,7 @@ Findings: 126 (CRITICAL 11, HIGH 49, MEDIUM 51, LOW 15, UNKNOWN 0)
 
 | Package | Installed | Target fixed-in | IDs | Targets | Highest severity |
 |---|---|---|---|---|---|
+| brotli-libs | 1.2.0-r1 | 1.2.1-r0 | CVE-2026-111497 | frontend-image | HIGH |
 | zod | 4.3.6 | 4.6.6 | CVE-2023-54404 | frontend-lockfile | HIGH |
 | react-router | 7.13.1 | 7.18.0 | CVE-2026-53669 | frontend-lockfile | MEDIUM |
 

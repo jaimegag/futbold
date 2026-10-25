@@ -9,10 +9,10 @@ Milestone v6.1 Security Posture & Dependency Upgrades. Each maps to one roadmap 
 
 ### Security
 
-- [x] **SEC-01**: A baseline trivy scan covers backend dependencies, frontend dependencies and both built container images (`eclipse-temurin:21-jre-alpine` runtime, `nginx:alpine` runtime); every finding is recorded and triaged as fix (naming DEP-01, DEP-02 or DEP-03), not-affected with a written reason, or no-fix-upstream (no fixed-in version; rechecked on rescan)
+- [ ] **SEC-01**: A baseline trivy scan covers backend dependencies, frontend dependencies and both built container images (`eclipse-temurin:21-jre-alpine` runtime, `nginx:alpine` runtime); every finding is recorded and triaged as fix (naming DEP-01, DEP-02 or DEP-03), not-affected with a written reason, or no-fix-upstream (no fixed-in version; rechecked on rescan)
 - [ ] **SEC-02**: A trivy job in `ci-cloudrun.yml` runs on every deploy run and `deploy` needs it; it fails at a threshold settled in discuss (e.g. HIGH/CRITICAL with a fix available); Railway workflow parity decided in discuss
 - [ ] **SEC-03**: The milestone-close procedure includes a scan step, and each milestone's MILESTONES.md entry records its security posture
-- [x] **SEC-04**: SEED-001 assessed: every GCP identity value inventoried in HEAD and in history (per value, per path), scrub options compared on cost and reversibility, and a go/no-go written; no history rewrite
+- [ ] **SEC-04**: SEED-001 assessed: every GCP identity value inventoried in HEAD and in history (per value, per path), scrub options compared on cost and reversibility, and a go/no-go written; no history rewrite
 
 ### Dependencies
 
@@ -23,7 +23,7 @@ Milestone v6.1 Security Posture & Dependency Upgrades. Each maps to one roadmap 
 ### Docs
 
 - [ ] **DOC-31**: README's Node.js prerequisite leads with 24 and lists 20.19+ / 22.13+ as also supported (21 and 23 not)
-- [x] **DOC-32**: CLAUDE.md calibration rule 2 split: the one-round limit still bounds new guards/hardening; found defects (WR/IN, UAT issues) are fixed in the current plan by default, and carrying one needs a written reason
+- [ ] **DOC-32**: CLAUDE.md calibration rule 2 split: the one-round limit still bounds new guards/hardening; found defects (WR/IN, UAT issues) are fixed in the current plan by default, and carrying one needs a written reason
 
 ### Debt
 
@@ -46,15 +46,15 @@ Milestone v6.1 Security Posture & Dependency Upgrades. Each maps to one roadmap 
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| SEC-01 | Phase 129 | Complete |
+| SEC-01 | Phase 129 | Gaps Found |
 | SEC-02 | Phase 132 | Pending |
 | SEC-03 | Phase 132 | Pending |
-| SEC-04 | Phase 129 | Complete |
+| SEC-04 | Phase 129 | Gaps Found |
 | DEP-01 | Phase 130 | Pending |
 | DEP-02 | Phase 130 | Pending |
 | DEP-03 | Phase 131 | Pending |
 | DOC-31 | Phase 131 | Pending |
-| DOC-32 | Phase 129 | Complete |
+| DOC-32 | Phase 129 | Gaps Found |
 | DEBT-01 | Phase 133 | Pending |
 
 **Coverage:**

@@ -1,6 +1,6 @@
 ---
 phase: 129-security-baseline-review-policy
-reviewed: 2026-10-24T23:30:00Z
+reviewed: 2026-10-25T16:44:39Z
 depth: standard
 files_reviewed: 1
 files_reviewed_list:
@@ -8,156 +8,203 @@ files_reviewed_list:
 findings:
   critical: 1
   warning: 4
-  info: 3
-  total: 8
+  info: 2
+  total: 7
 status: issues_found
 ---
 
 # Phase 129: Code Review Report
 
-**Reviewed:** 2026-10-24T23:30:00Z
+**Reviewed:** 2026-10-25T16:44:39Z
 **Depth:** standard
 **Files Reviewed:** 1
 **Status:** issues_found
 
 ## Summary
 
-Scope: the single CLAUDE.md hunk from `git diff 29b83c80 HEAD -- CLAUDE.md` (commit `2e1285f5`,
-DOC-32 / D-15). It rewrites Calibration rule 2 (CLAUDE.md lines 32-50) into (a) a round limit for
-new guards and hardening, and (b) fix-by-default for found defects. I read the new text against
-rules 1, 3, 4 and 5, the section lead-in (lines 17-26), every other `residual` / `gap-closure`
-mention in CLAUDE.md (only line 54, which is unaffected), and the two user-memory notes that mirror
-this rule.
+This is an incremental re-review of `git diff acff1d77 HEAD -- CLAUDE.md`. That diff is plan 129-05's
+rewrite of the Calibration lead-in (CLAUDE.md:22-23) and rule 2 (CLAUDE.md:33-54). I checked the new
+text against the eight prior findings in `129-REVIEW-FIX.md`, against rules 1, 3, 4 and 5, against the
+rest of CLAUDE.md, against the repo's actual practice (quick tasks, CI workflows,
+`SecurityConfig.java`), and against the memory mirror `feedback-test-guard-calibration.md`.
 
-The cheap-prose clause and the NAMED RESIDUALS wording agree with the new (b), as D-15 required.
-The main defect is in where the line between (a) and (b) falls. In this repo, a guard bypass reaches
-the operator as a WR/IN/CR code-review finding. Clause (b) defines such findings as defects exempt
-from the round limit. So (b) brings back the Phase 84 pattern that rule 2 was written to stop.
-Several smaller gaps in (b)'s trigger list, its routing and its record list would also lead to the
-rule being applied wrongly. One mirrored user memory now contradicts the new text.
+The prior findings are addressed as recorded:
+- The CR-01 dividing line is present.
+- The trigger list now covers CR/BL, verification, security audit and milestone audit.
+- A route for a closed phase exists.
+- REVIEW-FIX and SECURITY are accepted as carry records.
+- The lead-in, the tie-break and the title are fixed.
+- Bullet (a) is unchanged.
+- The memory mirror agrees with CLAUDE.md.
+
+As instructed, I did not re-raise the "passes a case its own comments, docs or test corpus say it
+catches" parenthetical.
+
+The new text adds problems of its own:
+- **CR-01:** The dividing line never says what "guard" means, and it uses the word "route". So a gap
+  in an application access control (a Spring Security matcher, `ProtectedRoute`, a `confirm()`
+  guard) reads as guard hardening under (a). It is then capped at one round and can be carried as a
+  residual. In a phase named "security baseline review policy", that misroutes exactly the class of
+  defect that must be fixed.
+- **WR-02:** Adding "docs" to (b)'s scope makes (b)'s mandatory regression test contradict the
+  cheap-prose bullet.
+- **WR-01:** The "shipped behavior" list leaves out CI workflows and build/deploy config.
+- **WR-03:** The closed-phase route mandates a whole new phase, where the repo's own precedent for this
+  case is a `/gsd-quick` task.
+- **WR-04:** The list of carry records leaves out the milestone-audit record, although milestone audit
+  is now a trigger.
 
 ## Narrative Findings (AI reviewer)
 
 ## Critical Issues
 
-### CR-01: Clause (b) swallows clause (a): a guard-bypass review finding is a "found defect", so Phase 84's unbounded rounds are now mandated
+### CR-01: The dividing line's unqualified "guard ... misses another ... route" sends application access-control gaps to the bounded clause (a)
 
-**File:** `CLAUDE.md:34-43` (also the rationale at `CLAUDE.md:24-26`)
-**Issue:** Clause (a) bounds "new guards and hardening". Clause (b) defines a found defect as "a
-WR/IN code-review finding" and says it is fixed "whatever round it surfaces in: the round limit in
-(a) does not apply to it". In this repo, the hardening that ran away in Phase 84 reached the
-operator as exactly those code-review findings. For example, in
-`.planning/milestones/v4.3-phases/84-failsafe-binding-it-quarantine/84-REVIEW.md` there is
-`WR-03: D-03 quarantine ledger's DISABLE_SHAPE regex misses a legal multi-annotation-per-line style`.
-In `84-REVIEW-GAPS.md` there are `WR-04: ledger_offenders misses a fully-qualified @Disabled`,
-`IN-02: The skip-flag list does not cover the -Dit.test= / MAVEN_ARGS route`, and
-`CR-02: A trailing XML comment on a boundary tag erases the boundary`. Each one is a "missed
-spelling" against a guard, which is the very thing (a)'s own rationale calls unbounded. Each one is
-also a WR/IN/CR review finding. Read literally, (b) says to fix all of them in-phase, in any round,
-and to add a regression test for each. Nothing in the new text decides which clause wins. Rule 1
-would screen out the sabotage-only bypasses, but (b) never points to rule 1. The mirrored memory
-(`feedback-milestone-clean-slate.md`) draws the line the CLAUDE.md text lacks: "fixing a found
-defect in *shipped code* is not a guard round". The CLAUDE.md version drops that qualifier. So the
-"Why this exists" paragraph at lines 24-26 now describes a failure mode that the rule below it
-directs agents to repeat.
-**Fix:** State the dividing line inside (b), and apply rule 1 first:
+**File:** `CLAUDE.md:44-49` (repeated in the memory mirror's final "Amended 2026-10-24" paragraph)
+**Issue:** The new sentence says: "a finding that an existing guard, test script or CI check misses
+another spelling, route or shape it does not already claim to cover is hardening under (a), not a
+defect under (b)". It never says what "guard" means, and three things make the broad reading the
+natural one:
+- The sentence names "test script or CI check" next to "guard", so "guard" reads as a separate and
+  wider category.
+- CLAUDE.md itself uses "guard" for application controls. `CLAUDE.md:743` says "requires `confirm()`
+  guard in UI", and the Authentication section describes `ProtectedRoute` as gating manager routes.
+- "Route" is the exact word for a web endpoint.
+
+Apply the text to a realistic security-review finding. `backend/src/main/java/com/futbold/config/SecurityConfig.java:74-75`
+ends its chain with `.requestMatchers("/api/**").authenticated()` and then `.anyRequest().permitAll()`.
+Suppose a new controller is mapped outside `/api/**`, so `permitAll` exposes it, or `/api/player/**`
+(line 64, `permitAll`) gains a non-token endpoint. Either finding is "an existing guard misses
+another route it does not already claim to cover", so the dividing line routes it to (a).
+
+Rule 1 does not rescue it either way:
+- **If the gap could arise by mistake** (and a mis-mapped controller can), rule 1 passes. The finding
+  then gets (a)'s one gap-closure round, and after that it is "recorded as NAMED RESIDUALS and the
+  phase closes". So an unauthenticated endpoint can legitimately ship as a residual.
+- **If the reader treats it as an external attacker's deliberate act**, rule 1's own test ("could
+  this happen by mistake, in a hurry, or via a dependency bump? If no, stop") says to stop.
+
+Clause (b) names "security audit" as a trigger and "application code" as shipped behavior, so it
+pulls the other way. Its general wording loses to the dividing line, which is more specific and says
+"not a defect under (b)" in so many words. Phases 130-133 inherit this rule, and Phase 132 adds a
+security gate (SEC-02).
+
+**Fix:** Limit the dividing line to test-side guards. Then say outright that application controls
+are shipped behavior. Mirror the same change in the memory amendment paragraph.
 ```markdown
-   - **(b) Found defects: fixed in the current plan by default.** A defect in shipped behavior —
-     application code, a script's runtime behavior, or docs — that a review, verification or UAT
-     turns up is fixed ... **A finding against a guard, test-script or CI check that says it misses
-     another spelling, route or shape is hardening under (a), not a defect under (b);** check it
-     against rule 1 first. A guard that is wrong on its own documented, accidental-path input
-     (it reds a healthy build, or greens the regression it exists to catch) is a defect under (b).
+     in a phase added to the current milestone. **Where (a) ends and (b) begins:** a finding that an
+     existing test-side guard (a script under `scripts/__tests__/`, a unit or integration test, or a
+     CI check) misses another spelling, route or shape it does not already claim to cover is
+     hardening under (a), not a defect under (b), and rule 1 screens it first: a bypass that only a
+     deliberate owner edit can reach is not built at all. Application controls (authentication and
+     authorization rules, token checks, `ProtectedRoute`, `confirm()` prompts, the prod-import
+     confirmation) are shipped behavior: a gap in one is a defect under (b), and rule 1 does not
+     screen it. A test-side guard that is wrong on an input it already documents or tests ...
 ```
 
 ## Warnings
 
-### WR-01: The mirrored user memory `feedback-test-guard-calibration.md` now contradicts rule 2(b)
-
-**File:** `CLAUDE.md:39-46` versus `~/.claude/projects/-Users-jaime-workspace-futbold/memory/feedback-test-guard-calibration.md` (the "Amended 2026-10-08" paragraph), and the index line in `MEMORY.md`
-**Issue:** D-15 (`129-CONTEXT.md:54`) checked only `feedback-milestone-clean-slate.md` and found it
-needed no change. The other memory mirror of rule 2 still says: "The one-round limit still bounds
-anything needing code, a test or a guard." New (b) says the opposite for found defects: a defect
-needing code plus a regression test is exempt from the round limit. That memory's `description:`
-and its `MEMORY.md` index entry still summarize the rule as "one gap-closure round then residuals
-(cheap prose fixes exempt)". Memories are recalled by relevance, as this file notes in the "Why
-this rule is in CLAUDE.md" paragraph. A session that recalls this note will apply the retired
-rule. This file is outside the repo, but it is the user-memory mirror the review brief asked about.
-**Fix:** Change the amended paragraph to: "Amended 2026-10-24 (Phase 129, DOC-32): rule 2 is split.
-The one-round limit bounds new guards and hardening only. Found defects, including ones that need
-code and a regression test, are fixed by default in any round; carrying one needs a written reason."
-Update the `description:` and the `MEMORY.md` index line to match.
-
-### WR-02: (b)'s trigger list leaves out CR/BLOCKER findings, verifier gaps and security findings
+### WR-01: The "shipped behavior" list leaves out CI workflows, build/deploy config and tests, so defects there fall into neither clause
 
 **File:** `CLAUDE.md:39-40`
-**Issue:** "A defect that a review or UAT turns up (a WR/IN code-review finding, a UAT issue)". The
-parenthetical reads as a definition, not as examples (no "e.g."). It names WR and IN but not CR
-(the gsd-code-reviewer schema also accepts `BL-`). It leaves out `gsd-verifier` gaps
-(`gaps_found` / `human_needed`), `/gsd-secure-phase` open threats, and `/gsd-audit-milestone`
-findings. The mirrored memory covers "code review, UAT or verification". Read literally, the most
-severe class of review finding has no fix-by-default rule, and verification-found defects fall back
-under (a)'s round limit.
-**Fix:** "A defect that a code review (any CR/WR/IN finding), verification, security audit,
-milestone audit or UAT turns up ..."
+**Issue:** (b) now opens with "A defect in shipped behavior (application code, a script's runtime
+behavior, or docs)". There is no "for example", so the parenthetical reads as a closed definition.
+That is the same reading the prior WR-02 objected to for the trigger list.
 
-### WR-03: (b)'s routing has no destination for defects found after the phase closes, and "the plan that found it" is not how this workflow finds defects
+These are all defects in what ships, and none of them is application code, a script, or docs:
+- `.github/workflows/*.yml`
+- `backend/pom.xml`
+- the Dockerfiles
+- `frontend/nginx.conf`
+- `application*.yml`
+- the `gcloud run deploy` flags in CLAUDE.md's "Deployment — Frontend Port" section
 
-**File:** `CLAUDE.md:40-41`
-**Issue:** "fixed in the plan that found it, or in a fix plan in the same phase". `/gsd-code-review`
-runs per phase after its plans are complete, and `/gsd-verify-work` / UAT runs after execution, so
-the plan rarely "finds" anything. Defects found after the phase has closed have no route here:
-`/gsd-audit-milestone`, a later phase's review of shared code, or the next phase's UAT. A literal
-reader must either reopen a closed phase or "carry it forward" with a reason, which is the
-debt-accumulation outcome DOC-32 set out to prevent. The mirrored memory gives the missing option:
-"or add a phase to the current milestone".
-**Fix:** "... is fixed in the current phase (in the plan under way, or in a fix plan added to the
-phase). If the phase has already closed, it is fixed in a phase added to the current milestone."
+A defect in a test that is not a guard is also outside the list. The repo has a direct precedent:
+`113-REVIEW.md` WR-01 found that CI's frontend Type-check step checked zero files. That was a defect
+in a workflow file, fixed by quick task `261002-0rt` (`.planning/milestones/quick/261002-0rt-SUMMARY.md:25`).
+Under the new text such a finding is not "shipped behavior" for (b). It is also not "a guard missing
+another spelling" for (a). So no clause routes it, or a literal reader decides it is outside the
+fix-by-default mandate.
 
-### WR-04: The carry-forward record list leaves out REVIEW-FIX.md, the artifact that actually records skipped review findings
+**Fix:** Make the list illustrative and complete: "A defect in anything the repo ships or runs
+(application code, configuration, build, CI and deploy files, scripts and tests, or docs) that a
+code review ..."
 
-**File:** `CLAUDE.md:43-46`
-**Issue:** "Carrying a defect forward instead needs a written reason in the SUMMARY, VERIFICATION or
-UAT record that carries it". When `gsd-code-fixer` skips a review finding, it records that in
-`{phase}-REVIEW-FIX.md` (front-matter `skipped:` plus a per-finding reason; for example
-`.planning/milestones/v4.3-phases/84-failsafe-binding-it-quarantine/84-REVIEW-FIX.md:8`). That file
-is not on the list. `{phase}-SECURITY.md` is also missing, for an accepted threat. A reason written
-where the tooling puts it therefore does not satisfy the rule as written. The alternative is to
-duplicate the reason into a SUMMARY, and the two copies can drift apart.
-**Fix:** "... in the SUMMARY, VERIFICATION, UAT, REVIEW-FIX or SECURITY record that carries it".
+### WR-02: Adding "docs" to (b) makes its mandatory regression test contradict the cheap-prose bullet and rule 5
+
+**File:** `CLAUDE.md:39-40` and `CLAUDE.md:49-51`, against `CLAUDE.md:55-57`
+**Issue:** Before 129-05, (b) did not name docs. It now defines its scope as including "docs" and
+then says without qualification: "The fix includes the regression test that proves it; that test is
+part of the fix". The next bullet says cheap prose fixes are "the simplest case of (b)", and it
+defines them as needing "no new test, guard, check, or behavior change".
+
+So (b) requires a regression test for every docs defect, while the cheap-prose bullet, a case of
+(b), says no test is needed. A literal reader fixing a doc wording defect would write a doc-shape
+check. Rule 5 and this phase's own plan prohibition forbid exactly that ("MUST NOT add ... doc-shape
+check", `129-05-PLAN.md:40`).
+
+**Fix:** Qualify the sentence: "Where the defect is in behavior a test can observe, the fix includes
+the regression test that proves it; that test is part of the fix ... A docs-only fix needs no test
+(see the cheap-prose case below)."
+
+### WR-03: The post-close route requires a new phase. It drops the `/gsd-quick` route the repo actually uses and has no route when no milestone is active
+
+**File:** `CLAUDE.md:43-44`
+**Issue:** "If the phase has already closed, it is fixed in a phase added to the current milestone."
+The cheap-prose bullet makes prose fixes "the simplest case of (b)", so they inherit this route too.
+Read literally, a one-word doc correction found by `/gsd-audit-milestone` after its phase closed
+needs a whole new roadmap phase (discuss, plan, execute, verify).
+
+That is not what this repo does. Quick task `261002-0rt` (`milestone_context: "v5.7 — after the v5.7
+milestone audit ..."`) fixed `113-REVIEW.md` WR-01..WR-05 and IN-01..IN-03 after Phase 113 had
+closed. The archive policy and STATE.md's Quick Tasks table exist for this kind of out-of-phase
+work. The text also gives no route when no milestone is active, the between-milestones state
+CLAUDE.md documents ("absent between milestones"). A reader there must either break the rule or
+"carry it forward", which is the debt outcome DOC-32 set out to prevent. The memory mirror repeats
+the same phase-only route.
+
+**Fix:** "If the phase has already closed, it is fixed in a `/gsd-quick` task, or in a phase added
+to the current milestone when the fix needs planning; between milestones, a quick task." Mirror the
+change in the memory amendment.
+
+### WR-04: Milestone audit is now a trigger, but its record is not an accepted carry record
+
+**File:** `CLAUDE.md:41` against `CLAUDE.md:51-52`
+**Issue:** 129-05 added "milestone audit" to (b)'s triggers (prior WR-02). It then listed the carry
+records as "the SUMMARY, VERIFICATION, UAT, REVIEW-FIX or SECURITY record". A defect that
+`/gsd-audit-milestone` finds is written to `.planning/<vX.Y>-MILESTONE-AUDIT.md`, the CLAUDE.md
+archive table's own row for it. A reason to carry it, written there, does not satisfy the rule as
+written. This is the same gap the prior WR-04 fixed for REVIEW-FIX, reintroduced for the new trigger.
+**Fix:** "... in the SUMMARY, VERIFICATION, UAT, REVIEW-FIX, SECURITY or MILESTONE-AUDIT record that
+carries it".
 
 ## Info
 
-### IN-01: The section lead-in still says these rules only *bound* meta-work, and (b) is now a mandate
+### IN-01: (b)'s bold lead still says "the current plan", and its body now routes the fix to the current phase or a later phase
 
-**File:** `CLAUDE.md:19-22`
-**Issue:** The lead-in says the rules "OVERRIDE any generic instinct toward exhaustiveness, and they
-bound *meta*-work (guards, guards-on-guards, hardening rounds)". Clause (b) is neither a bound nor
-meta-work. It requires fixing every found defect plus a regression test, so the lead-in no longer
-describes the rules beneath it.
-**Fix:** Add one clause: "... hardening rounds). Rule 2(b) is the one mandate: found defects are
-fixed by default, and do not count against the round limit."
+**File:** `CLAUDE.md:39` against `CLAUDE.md:41-44`
+**Issue:** The lead reads "fixed in the current plan by default". The body allows "a fix plan added to
+the phase" and "a phase added to the current milestone". The lead was kept on purpose because SC5 and
+DOC-32 quote it, but as written it is a known-inaccurate summary of its own bullet, which is the case
+the cheap-prose bullet says is "never left in place". The bold title of rule 2 ("fix found defects by
+default") already states the rule correctly.
+**Fix:** Change the lead to "**(b) Found defects: fixed by default, in any round.**" and keep
+"fixed in the current plan by default" traceable in the SUMMARY rather than in the rule text, or add
+"(the current phase, or the route below)" after it.
 
-### IN-02: "Only checks beyond it fall under (a)" has an ambiguous antecedent
+### IN-02: "the current phase" / "the phase" has two possible referents when a later phase finds a defect in an earlier phase's code
 
-**File:** `CLAUDE.md:42-43`
-**Issue:** "it" could refer to "the fix" or to "the regression test". The two readings bound
-differently: "beyond the fix" versus "beyond that one test".
-**Fix:** "Any check beyond that single regression test falls under (a)."
-
-### IN-03: Rule 2's bold title is self-referential and contradicts its own body
-
-**File:** `CLAUDE.md:32-33`
-**Issue:** Rules 1, 3, 4 and 5 state their rule in the bold title. Rule 2's title now describes
-itself ("Rule 2 has two parts") and says "found defects are not [bounded]", while (b) says "by
-default" and offers a written-reason exit. It also announces "two parts" and then lists three
-bullets. The memory index quotes these titles in short form, so a title that states no rule is
-easy to paraphrase wrongly.
-**Fix:** "2. **Bound rounds of new guards; fix found defects by default.**" Keep the three bullets
-as they are.
+**File:** `CLAUDE.md:41-44`
+**Issue:** Take the case the prior WR-03 named: Phase 131's review finds a defect in code that closed
+Phase 129 shipped. "Fixed in the current phase" (131, which is open) and "If the phase has already
+closed" (129, the phase whose code it is) point at different phases. So it is unclear whether to fix
+it inside 131 or to add a new phase.
+**Fix:** "... is fixed in the phase under way when it is found (in the plan under way or in a fix
+plan added to it). If no phase is under way, ..." This states the route by when the defect is found,
+not by whose code it is.
 
 ---
 
-_Reviewed: 2026-10-24T23:30:00Z_
+_Reviewed: 2026-10-25T16:44:39Z_
 _Reviewer: Claude (gsd-code-reviewer)_
 _Depth: standard_

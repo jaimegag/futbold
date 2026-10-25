@@ -36,7 +36,7 @@ gate*. That is not a threat model for this project — it treats the repo owner 
      last review found something" is never a stopping condition. After the first gap-closure round,
      remaining proposals for new guards, checks or hardening are recorded as NAMED RESIDUALS and the
      phase closes. A second round needs a specific reason the user approves.
-   - **(b) Found defects: fixed in the current plan by default.** A defect
+   - **(b) Found defects: fixed in the current plan by default (or by the route below).** A defect
      in anything the repo ships or runs (application code, configuration, build, CI and deploy files,
      scripts and tests, or docs) that a code review (any CR/BL/WR/IN finding), verification,
      security audit, milestone audit or UAT turns up is fixed in the phase under way when it is
@@ -55,10 +55,10 @@ gate*. That is not a threat model for this project — it treats the repo owner 
      defect under (b). Where the defect is in behavior a test can observe, the fix includes the
      regression test that proves it; that test is part of the fix, not a new guard round, and any
      check beyond that single regression test falls under (a). A docs-only fix needs no test (see
-     the cheap-prose case below). Carrying a defect forward instead
-     needs a written reason in the SUMMARY, VERIFICATION, UAT, REVIEW-FIX, SECURITY or
-     MILESTONE-AUDIT record that carries it (for example "the review itself says no fix is needed", or "this is really a new
-     feature"); it is then recorded as a NAMED RESIDUAL with that reason.
+     the cheap-prose case below). Carrying a defect forward instead needs a written reason in the
+     SUMMARY, VERIFICATION, UAT, REVIEW-FIX, SECURITY or MILESTONE-AUDIT record that carries it
+     (for example "the review itself says no fix is needed", or "this is really a new feature"); it
+     is then recorded as a NAMED RESIDUAL with that reason.
    - **Cheap prose fixes are the simplest case of (b).** A finding whose fix is a small wording
      correction to docs or comments (no new test, guard, check, or behavior change) is fixed, not
      carried as a residual, whatever round it surfaces in. A known-wrong sentence is never left in

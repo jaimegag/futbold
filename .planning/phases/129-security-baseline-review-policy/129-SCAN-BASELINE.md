@@ -23,13 +23,34 @@ trivy fs --scanners vuln --skip-db-update --skip-java-db-update --list-all-pkgs 
   --output .planning/phases/129-security-baseline-review-policy/129-trivy-backend-deps.json backend/pom.xml
 trivy fs --scanners vuln --skip-db-update --skip-java-db-update --include-dev-deps --list-all-pkgs --format json \
   --output .planning/phases/129-security-baseline-review-policy/129-trivy-frontend-lockfile.json frontend/package-lock.json
+docker pull eclipse-temurin:21-jre-alpine
+docker pull nginx:alpine
+docker pull maven:3-eclipse-temurin-21-alpine
+docker pull node:24-alpine
+docker image inspect <floating-tag> --format '{{join .RepoDigests ","}}'
+docker build -t futbold-backend:baseline backend
+docker build -t futbold-frontend:baseline frontend
+trivy image --scanners vuln --image-src docker --skip-db-update --skip-java-db-update --list-all-pkgs --format json \
+  --output .planning/phases/129-security-baseline-review-policy/129-trivy-backend-image.json futbold-backend:baseline
 ```
 
 The backend scan aims at `backend/pom.xml`, never at `backend/`, so the stale jars in `backend/target` and `backend/uploads` are not walked; the frontend scan aims at the lockfile for the same reason. Trivy's pom analyzer covers compile and runtime scopes only, so test-scope dependencies (Testcontainers, JUnit, spring-boot-starter-test) are not in the backend-deps target; the shipped jar is covered again by the backend-image target.
 
 ### Base images
 
-Plan 129-03 records the base-image digests with the two image builds.
+The four floating tags the Dockerfiles use, pulled explicitly (`docker pull`) and read with `docker image inspect`; the images were then built without `--pull`, so they sit on exactly these bases. Re-pulling a floating tag later may resolve to a different digest; these are the bytes this baseline measured.
+
+| Stage | Floating tag | Resolved digest |
+|---|---|---|
+| runtime | eclipse-temurin:21-jre-alpine | eclipse-temurin@sha256:b48e02e0ea88d7bfb305335df94923bdef394905f4147dccd52e873cf17b1088 |
+| runtime | nginx:alpine | nginx@sha256:a3554c0d0b48177b1413c26e01f695334428020d9df01243fbae3e11cfd17417 |
+| build | maven:3-eclipse-temurin-21-alpine | maven@sha256:2ac8cace93acab0f3261103a8c17f391ad836b23ac6899d894d3cf0611cf779b |
+| build | node:24-alpine | node@sha256:06d7adf3e0ef61a13f1d28682726366f97a15aa1888c934d3ecec86c33918b53 |
+
+Built image futbold-backend:baseline: sha256:fc2eb025ba2f03167b2937e2ee51fe692a3c1edec6faecca7d8f9db60142d4d3
+Built image futbold-frontend:baseline: sha256:5d17a1abb46439f7cdda1218ea074c7ee9c4c375a16cd52d8c6625210e6c578a
+
+Both images were built locally at the pre-phase HEAD with no build args, no registry prefix and no push. The runtime base's layer list is a prefix of the built image's layer list for each (eclipse-temurin:21-jre-alpine under futbold-backend:baseline, nginx:alpine under futbold-frontend:baseline), which proves the builds used the recorded runtime bases. Docker Desktop's containerd image store lists one local name@sha256 entry under each image's RepoDigests (the repository name carries no registry host); that is the store's own bookkeeping, not a push.
 
 ### Triage rules
 
@@ -253,43 +274,147 @@ Findings: 163 (CRITICAL 2, HIGH 62, MEDIUM 84, LOW 15, UNKNOWN 0)
 | LOW | undici | 7.24.6 | 6.27.0, 6.28.1, 7.28.0, 7.29.1, 8.5.0, 8.10.2 | CVE-2026-11525, CVE-2026-18540, CVE-2026-6733, CVE-2026-84947, CVE-2026-85008 | npm (dev) | not-affected | devDependency (lockfile dev: true) used only on the dev machine and in the Docker build stage. No frontend/src import, so it is not bundled into dist, and the nginx runtime image does not contain it. |
 | LOW | vite | 7.3.1 | 6.4.4, 7.3.7, 8.1.6, 8.2.4, 8.3.3 | CVE-2026-112945 | npm (dev) | not-affected | devDependency (lockfile dev: true) used only on the dev machine and in the Docker build stage. No frontend/src import, so it is not bundled into dist, and the nginx runtime image does not contain it. |
 
+## Target: backend-image
+
+Scope: the OS packages of eclipse-temurin:21-jre-alpine plus the jars inside app.jar, as futbold-backend:baseline built at the pre-phase HEAD. The jar findings are the same findings as backend-deps with Layer jar (same ID, package, installed version, disposition and reason); the one alpine row is new, since no dependency scan sees OS packages.
+
+Findings: 126 (CRITICAL 11, HIGH 49, MEDIUM 51, LOW 15, UNKNOWN 0)
+
+| Severity | Package | Installed | Fixed in | ID | Layer | Disposition | Reason |
+|---|---|---|---|---|---|---|---|
+| CRITICAL | io.netty:netty-handler | 4.1.118.Final | 4.2.17.Final, 4.1.137.Final | CVE-2026-75595 | jar | not-affected | Netty is on the classpath only through software.amazon.awssdk:netty-nio-client, the S3 async client's HTTP engine. StorageConfig.java:80 builds a sync S3Client on UrlConnectionHttpClient and grep finds no S3AsyncClient or io.netty use under backend/src, so no netty code runs. |
+| CRITICAL | org.apache.tomcat.embed:tomcat-embed-core | 10.1.36 | 9.0.118, 10.1.55, 11.0.22 | CVE-2026-41293 | jar | not-affected | HTTP/2 is not enabled: no server.http2 setting under backend/src/main/resources and no use-http2 flag in scripts/, ci-cloudrun.yml or docs/CLOUD-RUN-SETUP.md, so Tomcat serves HTTP/1.1 only. |
+| CRITICAL | org.apache.tomcat.embed:tomcat-embed-core | 10.1.36 | 9.0.118, 10.1.55, 11.0.22 | CVE-2026-43512 | jar | not-affected | Authentication is Spring Security (SecurityConfig.java:88-89 disables formLogin and httpBasic). The repo has no web.xml, context.xml, server.xml or Tomcat Realm, so Tomcat's own authenticators and realms are never installed. |
+| CRITICAL | org.apache.tomcat.embed:tomcat-embed-core | 10.1.36 | 9.0.118, 10.1.55, 11.0.22 | CVE-2026-43515 | jar | fix (DEP-01) | Fixed in 10.1.55 on the installed line; Boot 3.5.x BOM manages it. |
+| CRITICAL | org.apache.tomcat.embed:tomcat-embed-core | 10.1.36 | 11.0.25, 10.1.58, 9.0.121 | CVE-2026-65182 | jar | fix (DEP-01) | Fixed in 10.1.58 on the installed line; Boot 3.5.x BOM manages it. |
+| CRITICAL | org.apache.tomcat.embed:tomcat-embed-core | 10.1.36 | 11.0.25, 10.1.58, 9.0.121 | CVE-2026-65905 | jar | not-affected | Authentication is Spring Security (SecurityConfig.java:88-89 disables formLogin and httpBasic). The repo has no web.xml, context.xml, server.xml or Tomcat Realm, so Tomcat's own authenticators and realms are never installed. |
+| CRITICAL | org.apache.tomcat.embed:tomcat-embed-core | 10.1.36 | 11.0.25, 10.1.58, 9.0.121 | CVE-2026-68525 | jar | not-affected | Authentication is Spring Security (SecurityConfig.java:88-89 disables formLogin and httpBasic). The repo has no web.xml, context.xml, server.xml or Tomcat Realm, so Tomcat's own authenticators and realms are never installed. |
+| CRITICAL | org.springframework.security:spring-security-core | 6.4.3 | 6.4.6 | CVE-2025-41232 | jar | not-affected | Method-security annotation lookup is never run: grep finds no @EnableMethodSecurity, @EnableGlobalMethodSecurity, @PreAuthorize, @PostAuthorize or @Secured under backend/src, and SecurityConfig authorizes by URL matcher. |
+| CRITICAL | org.springframework.security:spring-security-web | 6.4.3 | 6.5.9, 7.0.4 | CVE-2026-22732 | jar | fix (DEP-01) | Fixed in 6.5.9 on the installed line; Boot 3.5.x BOM manages it. |
+| CRITICAL | org.springframework:spring-webmvc | 6.2.3 | 7.0.9 | CVE-2026-47884 | jar | fix (DEP-01) | Only a higher major lists a fix (7.0.9, major); Boot 3.5.x BOM manages it. |
+| CRITICAL | org.springframework:spring-webmvc | 6.2.3 | 7.0.9 | CVE-2026-47890 | jar | fix (DEP-01) | Only a higher major lists a fix (7.0.9, major); Boot 3.5.x BOM manages it. |
+| HIGH | brotli-libs | 1.2.0-r1 | 1.2.1-r0 | CVE-2026-111497 | alpine | fix (DEP-02) | Fixed in 1.2.1-r0; rebuild or bump of eclipse-temurin:21-jre-alpine. brotli-libs is an Alpine package of the runtime base, so only a newer base image reaches it, not a change to the app's own build. |
+| HIGH | com.fasterxml.jackson.core:jackson-core | 2.18.2 | 2.18.8, 2.21.4 | CVE-2026-68494 | jar | fix (DEP-01) | Fixed in 2.18.8 on the installed line; Boot 3.5.x BOM manages it. |
+| HIGH | com.fasterxml.jackson.core:jackson-core | 2.18.2 | 2.18.11, 2.21.7, 2.22.3 | CVE-2026-89407 | jar | fix (DEP-01) | Fixed in 2.18.11 on the installed line; Boot 3.5.x BOM manages it. |
+| HIGH | com.fasterxml.jackson.core:jackson-core | 2.18.2 | 2.21.7, 2.22.3, 2.18.11 | CVE-2026-89425 | jar | fix (DEP-01) | Fixed in 2.18.11 on the installed line; Boot 3.5.x BOM manages it. |
+| HIGH | com.fasterxml.jackson.core:jackson-databind | 2.18.2 | 2.18.8, 3.1.4, 2.21.4 | CVE-2026-54512 | jar | fix (DEP-01) | Fixed in 2.18.8 on the installed line; Boot 3.5.x BOM manages it. |
+| HIGH | com.fasterxml.jackson.core:jackson-databind | 2.18.2 | 2.18.8, 2.21.4, 3.1.4 | CVE-2026-54513 | jar | fix (DEP-01) | Fixed in 2.18.8 on the installed line; Boot 3.5.x BOM manages it. |
+| HIGH | com.fasterxml.jackson.core:jackson-databind | 2.18.2 | 2.18.10, 2.21.6, 2.22.2 | CVE-2026-68497 | jar | fix (DEP-01) | Fixed in 2.18.10 on the installed line; Boot 3.5.x BOM manages it. |
+| HIGH | com.fasterxml.jackson.core:jackson-databind | 2.18.2 | 2.18.11, 2.21.7, 2.22.3 | CVE-2026-91776 | jar | fix (DEP-01) | Fixed in 2.18.11 on the installed line; Boot 3.5.x BOM manages it. |
+| HIGH | com.fasterxml.jackson.core:jackson-databind | 2.18.2 | 2.21.7, 2.18.11, 2.22.3 | CVE-2026-91777 | jar | fix (DEP-01) | Fixed in 2.18.11 on the installed line; Boot 3.5.x BOM manages it. |
+| HIGH | io.netty:netty-codec | 4.1.118.Final | 4.1.133.Final | CVE-2026-42583 | jar | not-affected | Netty is on the classpath only through software.amazon.awssdk:netty-nio-client, the S3 async client's HTTP engine. StorageConfig.java:80 builds a sync S3Client on UrlConnectionHttpClient and grep finds no S3AsyncClient or io.netty use under backend/src, so no netty code runs. |
+| HIGH | io.netty:netty-codec | 4.1.118.Final | 4.1.136.Final | CVE-2026-59901 | jar | not-affected | Netty is on the classpath only through software.amazon.awssdk:netty-nio-client, the S3 async client's HTTP engine. StorageConfig.java:80 builds a sync S3Client on UrlConnectionHttpClient and grep finds no S3AsyncClient or io.netty use under backend/src, so no netty code runs. |
+| HIGH | io.netty:netty-codec-http | 4.1.118.Final | 4.1.132.Final, 4.2.10.Final | CVE-2026-33870 | jar | not-affected | Netty is on the classpath only through software.amazon.awssdk:netty-nio-client, the S3 async client's HTTP engine. StorageConfig.java:80 builds a sync S3Client on UrlConnectionHttpClient and grep finds no S3AsyncClient or io.netty use under backend/src, so no netty code runs. |
+| HIGH | io.netty:netty-codec-http | 4.1.118.Final | 4.2.13.Final, 4.1.133.Final | CVE-2026-42584 | jar | not-affected | Netty is on the classpath only through software.amazon.awssdk:netty-nio-client, the S3 async client's HTTP engine. StorageConfig.java:80 builds a sync S3Client on UrlConnectionHttpClient and grep finds no S3AsyncClient or io.netty use under backend/src, so no netty code runs. |
+| HIGH | io.netty:netty-codec-http | 4.1.118.Final | 4.2.13.Final, 4.1.133.Final | CVE-2026-42587 | jar | not-affected | Netty is on the classpath only through software.amazon.awssdk:netty-nio-client, the S3 async client's HTTP engine. StorageConfig.java:80 builds a sync S3Client on UrlConnectionHttpClient and grep finds no S3AsyncClient or io.netty use under backend/src, so no netty code runs. |
+| HIGH | io.netty:netty-codec-http | 4.1.118.Final | 4.2.16.Final, 4.1.136.Final | CVE-2026-55831 | jar | not-affected | Netty is on the classpath only through software.amazon.awssdk:netty-nio-client, the S3 async client's HTTP engine. StorageConfig.java:80 builds a sync S3Client on UrlConnectionHttpClient and grep finds no S3AsyncClient or io.netty use under backend/src, so no netty code runs. |
+| HIGH | io.netty:netty-codec-http | 4.1.118.Final | 4.2.16.Final, 4.1.136.Final | CVE-2026-55833 | jar | not-affected | Netty is on the classpath only through software.amazon.awssdk:netty-nio-client, the S3 async client's HTTP engine. StorageConfig.java:80 builds a sync S3Client on UrlConnectionHttpClient and grep finds no S3AsyncClient or io.netty use under backend/src, so no netty code runs. |
+| HIGH | io.netty:netty-codec-http | 4.1.118.Final | 4.2.16.Final, 4.1.136.Final | CVE-2026-56745 | jar | not-affected | Netty is on the classpath only through software.amazon.awssdk:netty-nio-client, the S3 async client's HTTP engine. StorageConfig.java:80 builds a sync S3Client on UrlConnectionHttpClient and grep finds no S3AsyncClient or io.netty use under backend/src, so no netty code runs. |
+| HIGH | io.netty:netty-codec-http2 | 4.1.118.Final | 4.2.4.Final, 4.1.124.Final | CVE-2025-55163 | jar | not-affected | Netty is on the classpath only through software.amazon.awssdk:netty-nio-client, the S3 async client's HTTP engine. StorageConfig.java:80 builds a sync S3Client on UrlConnectionHttpClient and grep finds no S3AsyncClient or io.netty use under backend/src, so no netty code runs. |
+| HIGH | io.netty:netty-codec-http2 | 4.1.118.Final | 4.1.132.Final, 4.2.11.Final | CVE-2026-33871 | jar | not-affected | Netty is on the classpath only through software.amazon.awssdk:netty-nio-client, the S3 async client's HTTP engine. StorageConfig.java:80 builds a sync S3Client on UrlConnectionHttpClient and grep finds no S3AsyncClient or io.netty use under backend/src, so no netty code runs. |
+| HIGH | io.netty:netty-codec-http2 | 4.1.118.Final | 4.2.13.Final, 4.1.133.Final | CVE-2026-42587 | jar | not-affected | Netty is on the classpath only through software.amazon.awssdk:netty-nio-client, the S3 async client's HTTP engine. StorageConfig.java:80 builds a sync S3Client on UrlConnectionHttpClient and grep finds no S3AsyncClient or io.netty use under backend/src, so no netty code runs. |
+| HIGH | io.netty:netty-codec-http2 | 4.1.118.Final | 4.2.16.Final, 4.1.136.Final | CVE-2026-56819 | jar | not-affected | Netty is on the classpath only through software.amazon.awssdk:netty-nio-client, the S3 async client's HTTP engine. StorageConfig.java:80 builds a sync S3Client on UrlConnectionHttpClient and grep finds no S3AsyncClient or io.netty use under backend/src, so no netty code runs. |
+| HIGH | io.netty:netty-handler | 4.1.118.Final | 4.2.15.Final, 4.1.135.Final | CVE-2026-44249 | jar | not-affected | Netty is on the classpath only through software.amazon.awssdk:netty-nio-client, the S3 async client's HTTP engine. StorageConfig.java:80 builds a sync S3Client on UrlConnectionHttpClient and grep finds no S3AsyncClient or io.netty use under backend/src, so no netty code runs. |
+| HIGH | io.netty:netty-handler | 4.1.118.Final | 4.2.15.Final, 4.1.135.Final | CVE-2026-45416 | jar | not-affected | Netty is on the classpath only through software.amazon.awssdk:netty-nio-client, the S3 async client's HTTP engine. StorageConfig.java:80 builds a sync S3Client on UrlConnectionHttpClient and grep finds no S3AsyncClient or io.netty use under backend/src, so no netty code runs. |
+| HIGH | io.netty:netty-handler | 4.1.118.Final | 4.2.15.Final, 4.1.135.Final | CVE-2026-50010 | jar | not-affected | Netty is on the classpath only through software.amazon.awssdk:netty-nio-client, the S3 async client's HTTP engine. StorageConfig.java:80 builds a sync S3Client on UrlConnectionHttpClient and grep finds no S3AsyncClient or io.netty use under backend/src, so no netty code runs. |
+| HIGH | org.apache.tomcat.embed:tomcat-embed-core | 10.1.36 | 11.0.8, 10.1.42, 9.0.106 | CVE-2025-48988 | jar | fix (DEP-01) | Fixed in 10.1.42 on the installed line; Boot 3.5.x BOM manages it. |
+| HIGH | org.apache.tomcat.embed:tomcat-embed-core | 10.1.36 | 11.0.10, 10.1.44, 9.0.108 | CVE-2025-48989 | jar | not-affected | HTTP/2 is not enabled: no server.http2 setting under backend/src/main/resources and no use-http2 flag in scripts/, ci-cloudrun.yml or docs/CLOUD-RUN-SETUP.md, so Tomcat serves HTTP/1.1 only. |
+| HIGH | org.apache.tomcat.embed:tomcat-embed-core | 10.1.36 | 11.0.9, 10.1.43, 9.0.107 | CVE-2025-52520 | jar | fix (DEP-01) | Fixed in 10.1.43 on the installed line; Boot 3.5.x BOM manages it. |
+| HIGH | org.apache.tomcat.embed:tomcat-embed-core | 10.1.36 | 9.0.107, 10.1.43, 11.0.9 | CVE-2025-53506 | jar | fix (DEP-01) | Fixed in 10.1.43 on the installed line; Boot 3.5.x BOM manages it. |
+| HIGH | org.apache.tomcat.embed:tomcat-embed-core | 10.1.36 | 11.0.11, 10.1.45, 9.0.109 | CVE-2025-55752 | jar | not-affected | No RewriteValve is configured: no rewrite.config or Valve setting under backend/src, and Boot adds none by default. |
+| HIGH | org.apache.tomcat.embed:tomcat-embed-core | 10.1.36 | 11.0.18, 10.1.52, 9.0.115 | CVE-2026-24734 | jar | not-affected | The Tomcat connector has no TLS: no server.ssl setting under backend/src, and Cloud Run terminates TLS in front of the container, so Tomcat never validates client certificates or OCSP. |
+| HIGH | org.apache.tomcat.embed:tomcat-embed-core | 10.1.36 | 9.0.116, 10.1.52, 11.0.20 | CVE-2026-24880 | jar | fix (DEP-01) | Fixed in 10.1.52 on the installed line; Boot 3.5.x BOM manages it. |
+| HIGH | org.apache.tomcat.embed:tomcat-embed-core | 10.1.36 | 9.0.116, 10.1.54, 11.0.21 | CVE-2026-34483 | jar | not-affected | No JsonAccessLogValve is configured: Boot's access log is off (server.tomcat.accesslog is unset) and no Valve setting exists under backend/src. |
+| HIGH | org.apache.tomcat.embed:tomcat-embed-core | 10.1.36 | 9.0.117, 10.1.54, 11.0.21 | CVE-2026-34487 | jar | fix (DEP-01) | Fixed in 10.1.54 on the installed line; Boot 3.5.x BOM manages it. |
+| HIGH | org.apache.tomcat.embed:tomcat-embed-core | 10.1.36 | 9.0.118, 10.1.55, 11.0.22 | CVE-2026-41284 | jar | fix (DEP-01) | Fixed in 10.1.55 on the installed line; Boot 3.5.x BOM manages it. |
+| HIGH | org.apache.tomcat.embed:tomcat-embed-core | 10.1.36 | 9.0.118, 10.1.55, 11.0.22 | CVE-2026-42498 | jar | fix (DEP-01) | Fixed in 10.1.55 on the installed line; Boot 3.5.x BOM manages it. |
+| HIGH | org.apache.tomcat.embed:tomcat-embed-core | 10.1.36 | 9.0.118, 10.1.55, 11.0.22 | CVE-2026-43513 | jar | not-affected | Authentication is Spring Security (SecurityConfig.java:88-89 disables formLogin and httpBasic). The repo has no web.xml, context.xml, server.xml or Tomcat Realm, so Tomcat's own authenticators and realms are never installed. |
+| HIGH | org.postgresql:postgresql | 42.7.5 | 42.7.7 | CVE-2025-49146 | jar | fix (DEP-01) | Fixed in 42.7.7 on the installed line; Boot 3.5.x BOM manages it. |
+| HIGH | org.postgresql:postgresql | 42.7.5 | 42.7.11 | CVE-2026-42198 | jar | fix (DEP-01) | Fixed in 42.7.11 on the installed line; Boot 3.5.x BOM manages it. |
+| HIGH | org.postgresql:postgresql | 42.7.5 | 42.7.12 | CVE-2026-54291 | jar | fix (DEP-01) | Fixed in 42.7.12 on the installed line; Boot 3.5.x BOM manages it. |
+| HIGH | org.springframework.boot:spring-boot | 3.4.3 | 3.3.11, 3.4.5 | CVE-2025-22235 | jar | fix (DEP-01) | Fixed in 3.4.5 on the installed line; Boot 3.5.x BOM manages it. |
+| HIGH | org.springframework.boot:spring-boot | 3.4.3 | 4.0.6, 3.5.14 | CVE-2026-40973 | jar | fix (DEP-01) | Fixed in 3.5.14 on the installed line; Boot 3.5.x BOM manages it. |
+| HIGH | org.springframework.data:spring-data-commons | 3.4.3 | 4.0.6, 3.5.12 | CVE-2026-41695 | jar | fix (DEP-01) | Fixed in 3.5.12 on the installed line; Boot 3.5.x BOM manages it. |
+| HIGH | org.springframework.data:spring-data-commons | 3.4.3 | 4.0.6, 3.5.12 | CVE-2026-41716 | jar | fix (DEP-01) | Fixed in 3.5.12 on the installed line; Boot 3.5.x BOM manages it. |
+| HIGH | org.springframework.security:spring-security-core | 6.4.3 | 6.4.10, 6.5.4 | CVE-2025-41248 | jar | not-affected | Method-security annotation lookup is never run: grep finds no @EnableMethodSecurity, @EnableGlobalMethodSecurity, @PreAuthorize, @PostAuthorize or @Secured under backend/src, and SecurityConfig authorizes by URL matcher. |
+| HIGH | org.springframework.security:spring-security-crypto | 6.4.3 | 6.3.8, 6.4.4, 6.2.10, 6.1.14, 6.0.16, 5.8.18, 5.7.16 | CVE-2025-22228 | jar | fix (DEP-01) | Fixed in 6.4.4 on the installed line; Boot 3.5.x BOM manages it. |
+| HIGH | org.springframework:spring-core | 6.2.3 | 6.2.11 | CVE-2025-41249 | jar | fix (DEP-01) | Fixed in 6.2.11 on the installed line; Boot 3.5.x BOM manages it. |
+| HIGH | org.springframework:spring-expression | 6.2.3 | 7.0.8, 6.2.19 | CVE-2026-41850 | jar | fix (DEP-01) | Fixed in 6.2.19 on the installed line; Boot 3.5.x BOM manages it. |
+| HIGH | org.springframework:spring-webmvc | 6.2.3 | 7.0.8, 6.2.19 | CVE-2026-41842 | jar | fix (DEP-01) | Fixed in 6.2.19 on the installed line; Boot 3.5.x BOM manages it. |
+| HIGH | org.springframework:spring-webmvc | 6.2.3 | 7.0.8, 6.2.19 | CVE-2026-41845 | jar | fix (DEP-01) | Fixed in 6.2.19 on the installed line; Boot 3.5.x BOM manages it. |
+| MEDIUM | ch.qos.logback:logback-core | 1.5.16 | 1.3.16, 1.5.19 | CVE-2025-11226 | jar | fix (DEP-01) | Highest minimal fix is 1.5.19 on the installed line; Boot 3.5.x BOM manages it. |
+| MEDIUM | com.fasterxml.jackson.core:jackson-core | 2.18.2 | 2.18.6, 2.21.1 | CVE-2026-18401 | jar | fix (DEP-01) | Highest minimal fix is 2.18.6 on the installed line; Boot 3.5.x BOM manages it. |
+| MEDIUM | com.fasterxml.jackson.core:jackson-databind | 2.18.2 | 2.18.8, 2.18.9, 2.18.10, 2.21.4, 2.21.5, 2.21.6, 2.22.1, 2.22.2, 3.1.4 | CVE-2026-19032, CVE-2026-54514, CVE-2026-54515, CVE-2026-59888, CVE-2026-59889, CVE-2026-77310, CVE-2026-83557, GHSA-mhm7-754m-9p8w | jar | fix (DEP-01) | Highest minimal fix is 2.18.10 on the installed line; Boot 3.5.x BOM manages it. |
+| MEDIUM | io.netty:netty-codec | 4.1.118.Final | 4.1.125.Final | CVE-2025-58057 | jar | not-affected | Netty is on the classpath only through software.amazon.awssdk:netty-nio-client, the S3 async client's HTTP engine. StorageConfig.java:80 builds a sync S3Client on UrlConnectionHttpClient and grep finds no S3AsyncClient or io.netty use under backend/src, so no netty code runs. |
+| MEDIUM | io.netty:netty-codec-http | 4.1.118.Final | 4.1.129.Final, 4.1.133.Final, 4.1.135.Final, 4.1.136.Final, 4.1.137.Final, 4.2.8.Final, 4.2.13.Final, 4.2.15.Final, 4.2.16.Final, 4.2.17.Final | CVE-2025-67735, CVE-2026-41417, CVE-2026-42580, CVE-2026-42581, CVE-2026-42585, CVE-2026-50020, CVE-2026-56746, CVE-2026-59898, CVE-2026-59899, CVE-2026-59903, CVE-2026-59921 | jar | not-affected | Netty is on the classpath only through software.amazon.awssdk:netty-nio-client, the S3 async client's HTTP engine. StorageConfig.java:80 builds a sync S3Client on UrlConnectionHttpClient and grep finds no S3AsyncClient or io.netty use under backend/src, so no netty code runs. |
+| MEDIUM | io.netty:netty-codec-http2 | 4.1.118.Final | 4.1.135.Final, 4.1.136.Final, 4.2.15.Final, 4.2.16.Final | CVE-2026-47244, CVE-2026-48043, CVE-2026-50560, CVE-2026-59900 | jar | not-affected | Netty is on the classpath only through software.amazon.awssdk:netty-nio-client, the S3 async client's HTTP engine. StorageConfig.java:80 builds a sync S3Client on UrlConnectionHttpClient and grep finds no S3AsyncClient or io.netty use under backend/src, so no netty code runs. |
+| MEDIUM | io.netty:netty-handler | 4.1.118.Final | 4.1.137.Final, 4.2.17.Final | CVE-2026-75596 | jar | not-affected | Netty is on the classpath only through software.amazon.awssdk:netty-nio-client, the S3 async client's HTTP engine. StorageConfig.java:80 builds a sync S3Client on UrlConnectionHttpClient and grep finds no S3AsyncClient or io.netty use under backend/src, so no netty code runs. |
+| MEDIUM | org.apache.logging.log4j:log4j-api | 2.24.3 | 2.25.5, 2.26.1 | CVE-2026-49844 | jar | fix (DEP-01) | Highest minimal fix is 2.25.5 on the installed line; Boot 3.5.x BOM manages it. |
+| MEDIUM | org.apache.tomcat.embed:tomcat-embed-core | 10.1.36 | 9.0.104, 10.1.40, 11.0.6 | CVE-2025-31650 | jar | not-affected | HTTP/2 is not enabled: no server.http2 setting under backend/src/main/resources and no use-http2 flag in scripts/, ci-cloudrun.yml or docs/CLOUD-RUN-SETUP.md, so Tomcat serves HTTP/1.1 only. |
+| MEDIUM | org.apache.tomcat.embed:tomcat-embed-core | 10.1.36 | 9.0.106, 10.1.42, 11.0.8 | CVE-2025-49124 | jar | not-affected | Affects the Windows installer, which is not part of the tomcat-embed-core jar; the runtime image is Linux (eclipse-temurin alpine). |
+| MEDIUM | org.apache.tomcat.embed:tomcat-embed-core | 10.1.36 | 9.0.106, 10.1.42, 11.0.8 | CVE-2025-49125 | jar | fix (DEP-01) | Highest minimal fix is 10.1.42 on the installed line; Boot 3.5.x BOM manages it. |
+| MEDIUM | org.apache.tomcat.embed:tomcat-embed-core | 10.1.36 | 9.0.106, 10.1.42, 11.0.8 | CVE-2025-55668 | jar | not-affected | No RewriteValve is configured: no rewrite.config or Valve setting under backend/src, and Boot adds none by default. |
+| MEDIUM | org.apache.tomcat.embed:tomcat-embed-core | 10.1.36 | 9.0.113, 10.1.50, 11.0.15 | CVE-2025-66614 | jar | not-affected | The Tomcat connector has no TLS: no server.ssl setting under backend/src, and Cloud Run terminates TLS in front of the container, so Tomcat never validates client certificates or OCSP. |
+| MEDIUM | org.apache.tomcat.embed:tomcat-embed-core | 10.1.36 | 9.0.116, 10.1.53, 11.0.20 | CVE-2026-25854 | jar | not-affected | No LoadBalancerDrainingValve is configured: no Valve setting exists under backend/src and Boot adds none by default. |
+| MEDIUM | org.springframework.boot:spring-boot-autoconfigure | 3.4.3 | 3.5.15, 4.0.7 | CVE-2026-41001 | jar | fix (DEP-01) | Highest minimal fix is 3.5.15 on the installed line; Boot 3.5.x BOM manages it. |
+| MEDIUM | org.springframework.data:spring-data-commons | 3.4.3 | 3.5.12, 4.0.6 | CVE-2026-41711, CVE-2026-41721 | jar | fix (DEP-01) | Highest minimal fix is 3.5.12 on the installed line; Boot 3.5.x BOM manages it. |
+| MEDIUM | org.springframework.security:spring-security-core | 6.4.3 | 6.4.4 | CVE-2025-22223 | jar | not-affected | Method-security annotation lookup is never run: grep finds no @EnableMethodSecurity, @EnableGlobalMethodSecurity, @PreAuthorize, @PostAuthorize or @Secured under backend/src, and SecurityConfig authorizes by URL matcher. |
+| MEDIUM | org.springframework.security:spring-security-core | 6.4.3 | 6.5.10, 7.0.5 | CVE-2026-22751 | jar | not-affected | JdbcOneTimeTokenService is not used: grep finds no oneTimeToken configuration or OneTimeToken class under backend/src. |
+| MEDIUM | org.springframework.security:spring-security-web | 6.4.3 | 6.5.11 | CVE-2026-47838 | jar | not-affected | X.509 client-certificate login is not configured: grep finds no x509 setting under backend/src, and the app has no TLS client auth. |
+| MEDIUM | org.springframework:spring-expression | 6.2.3 | 6.2.19, 7.0.8 | CVE-2026-41851 | jar | fix (DEP-01) | Highest minimal fix is 6.2.19 on the installed line; Boot 3.5.x BOM manages it. |
+| MEDIUM | org.springframework:spring-web | 6.2.3 | 6.1.21, 6.2.8, 6.2.19, 7.0.8 | CVE-2025-41234, CVE-2026-41854 | jar | fix (DEP-01) | Highest minimal fix is 6.2.19 on the installed line; Boot 3.5.x BOM manages it. |
+| MEDIUM | org.springframework:spring-webmvc | 6.2.3 | 6.2.10, 6.2.17, 6.2.18, 6.2.19, 7.0.6, 7.0.7, 7.0.8 | CVE-2025-41242, CVE-2026-22737, CVE-2026-22745, CVE-2026-41841, CVE-2026-41843, CVE-2026-41844, CVE-2026-41846, CVE-2026-41853 | jar | fix (DEP-01) | Highest minimal fix is 6.2.19 on the installed line; Boot 3.5.x BOM manages it. |
+| LOW | ch.qos.logback:logback-core | 1.5.16 | 1.5.25, 1.5.33, 1.5.34 | CVE-2026-10532, CVE-2026-1225, CVE-2026-9828 | jar | fix (DEP-01) | Highest minimal fix is 1.5.34 on the installed line; Boot 3.5.x BOM manages it. |
+| LOW | io.netty:netty-codec-http | 4.1.118.Final | 4.1.125.Final, 4.2.5.Final | CVE-2025-58056 | jar | not-affected | Netty is on the classpath only through software.amazon.awssdk:netty-nio-client, the S3 async client's HTTP engine. StorageConfig.java:80 builds a sync S3Client on UrlConnectionHttpClient and grep finds no S3AsyncClient or io.netty use under backend/src, so no netty code runs. |
+| LOW | org.apache.tomcat.embed:tomcat-embed-core | 10.1.36 | 9.0.104, 10.1.40, 11.0.6 | CVE-2025-31651 | jar | not-affected | No RewriteValve is configured: no rewrite.config or Valve setting under backend/src, and Boot adds none by default. |
+| LOW | org.apache.tomcat.embed:tomcat-embed-core | 10.1.36 | 9.0.105, 10.1.41, 11.0.7 | CVE-2025-46701 | jar | not-affected | No CGI servlet is configured: embedded Tomcat registers none and no web.xml exists in the repo. |
+| LOW | org.apache.tomcat.embed:tomcat-embed-core | 10.1.36 | 9.0.109, 9.0.110, 10.1.45, 10.1.47, 11.0.11, 11.0.12 | CVE-2025-55754, CVE-2025-61795 | jar | fix (DEP-01) | Highest minimal fix is 10.1.47 on the installed line; Boot 3.5.x BOM manages it. |
+| LOW | org.apache.tomcat.embed:tomcat-embed-core | 10.1.36 | 9.0.118, 10.1.55, 11.0.22 | CVE-2026-43514 | jar | not-affected | No AJP connector exists: embedded Tomcat starts only the HTTP connector and backend/src configures no other. |
+| LOW | org.springframework.security:spring-security-core | 6.4.3 | 6.5.10, 7.0.5 | CVE-2026-22746 | jar | fix (DEP-01) | Highest minimal fix is 6.5.10 on the installed line; Boot 3.5.x BOM manages it. |
+| LOW | org.springframework:spring-context | 6.2.3 | 6.1.20, 6.2.7 | CVE-2025-22233 | jar | fix (DEP-01) | Highest minimal fix is 6.2.7 on the installed line; Boot 3.5.x BOM manages it. |
+| LOW | org.springframework:spring-core | 6.2.3 | 6.2.19, 7.0.8 | CVE-2026-41848 | jar | fix (DEP-01) | Highest minimal fix is 6.2.19 on the installed line; Boot 3.5.x BOM manages it. |
+| LOW | org.springframework:spring-expression | 6.2.3 | 6.2.19, 7.0.8 | CVE-2026-41852 | jar | fix (DEP-01) | Highest minimal fix is 6.2.19 on the installed line; Boot 3.5.x BOM manages it. |
+| LOW | org.springframework:spring-webmvc | 6.2.3 | 6.2.17, 6.2.18, 7.0.6, 7.0.7 | CVE-2026-22735, CVE-2026-22741 | jar | fix (DEP-01) | Highest minimal fix is 6.2.18 on the installed line; Boot 3.5.x BOM manages it. |
+
 ## Worklist
 
 ### DEP-01 — Spring Boot 3.5.x parent (Phase 130)
 
 | Package | Installed | Target fixed-in | IDs | Targets | Highest severity |
 |---|---|---|---|---|---|
-| org.apache.tomcat.embed:tomcat-embed-core | 10.1.36 | 10.1.58 | CVE-2025-48988, CVE-2025-49125, CVE-2025-52520, CVE-2025-53506, CVE-2025-55754, CVE-2025-61795, CVE-2026-24880, CVE-2026-34487, CVE-2026-41284, CVE-2026-42498, CVE-2026-43515, CVE-2026-65182 | backend-deps | CRITICAL |
-| org.springframework.security:spring-security-web | 6.4.3 | 6.5.9 | CVE-2026-22732 | backend-deps | CRITICAL |
-| org.springframework:spring-webmvc | 6.2.3 | 6.2.19; 7.0.9 (major) for CVE-2026-47884, CVE-2026-47890 | CVE-2025-41242, CVE-2026-22735, CVE-2026-22737, CVE-2026-22741, CVE-2026-22745, CVE-2026-41841, CVE-2026-41842, CVE-2026-41843, CVE-2026-41844, CVE-2026-41845, CVE-2026-41846, CVE-2026-41853, CVE-2026-47884, CVE-2026-47890 | backend-deps | CRITICAL |
-| com.fasterxml.jackson.core:jackson-core | 2.18.2 | 2.18.11 | CVE-2026-18401, CVE-2026-68494, CVE-2026-89407, CVE-2026-89425 | backend-deps | HIGH |
-| com.fasterxml.jackson.core:jackson-databind | 2.18.2 | 2.18.11 | CVE-2026-19032, CVE-2026-54512, CVE-2026-54513, CVE-2026-54514, CVE-2026-54515, CVE-2026-59888, CVE-2026-59889, CVE-2026-68497, CVE-2026-77310, CVE-2026-83557, CVE-2026-91776, CVE-2026-91777, GHSA-mhm7-754m-9p8w | backend-deps | HIGH |
-| org.postgresql:postgresql | 42.7.5 | 42.7.12 | CVE-2025-49146, CVE-2026-42198, CVE-2026-54291 | backend-deps | HIGH |
-| org.springframework.boot:spring-boot | 3.4.3 | 3.5.14 | CVE-2025-22235, CVE-2026-40973 | backend-deps | HIGH |
-| org.springframework.data:spring-data-commons | 3.4.3 | 3.5.12 | CVE-2026-41695, CVE-2026-41711, CVE-2026-41716, CVE-2026-41721 | backend-deps | HIGH |
-| org.springframework.security:spring-security-crypto | 6.4.3 | 6.4.4 | CVE-2025-22228 | backend-deps | HIGH |
-| org.springframework:spring-core | 6.2.3 | 6.2.19 | CVE-2025-41249, CVE-2026-41848 | backend-deps | HIGH |
-| org.springframework:spring-expression | 6.2.3 | 6.2.19 | CVE-2026-41850, CVE-2026-41851, CVE-2026-41852 | backend-deps | HIGH |
-| ch.qos.logback:logback-core | 1.5.16 | 1.5.34 | CVE-2025-11226, CVE-2026-10532, CVE-2026-1225, CVE-2026-9828 | backend-deps | MEDIUM |
-| org.apache.logging.log4j:log4j-api | 2.24.3 | 2.25.5 | CVE-2026-49844 | backend-deps | MEDIUM |
-| org.springframework.boot:spring-boot-autoconfigure | 3.4.3 | 3.5.15 | CVE-2026-41001 | backend-deps | MEDIUM |
-| org.springframework:spring-web | 6.2.3 | 6.2.19 | CVE-2025-41234, CVE-2026-41854 | backend-deps | MEDIUM |
-| org.springframework.security:spring-security-core | 6.4.3 | 6.5.10 | CVE-2026-22746 | backend-deps | LOW |
-| org.springframework:spring-context | 6.2.3 | 6.2.7 | CVE-2025-22233 | backend-deps | LOW |
+| org.apache.tomcat.embed:tomcat-embed-core | 10.1.36 | 10.1.58 | CVE-2025-48988, CVE-2025-49125, CVE-2025-52520, CVE-2025-53506, CVE-2025-55754, CVE-2025-61795, CVE-2026-24880, CVE-2026-34487, CVE-2026-41284, CVE-2026-42498, CVE-2026-43515, CVE-2026-65182 | backend-deps, backend-image | CRITICAL |
+| org.springframework.security:spring-security-web | 6.4.3 | 6.5.9 | CVE-2026-22732 | backend-deps, backend-image | CRITICAL |
+| org.springframework:spring-webmvc | 6.2.3 | 6.2.19; 7.0.9 (major) for CVE-2026-47884, CVE-2026-47890 | CVE-2025-41242, CVE-2026-22735, CVE-2026-22737, CVE-2026-22741, CVE-2026-22745, CVE-2026-41841, CVE-2026-41842, CVE-2026-41843, CVE-2026-41844, CVE-2026-41845, CVE-2026-41846, CVE-2026-41853, CVE-2026-47884, CVE-2026-47890 | backend-deps, backend-image | CRITICAL |
+| com.fasterxml.jackson.core:jackson-core | 2.18.2 | 2.18.11 | CVE-2026-18401, CVE-2026-68494, CVE-2026-89407, CVE-2026-89425 | backend-deps, backend-image | HIGH |
+| com.fasterxml.jackson.core:jackson-databind | 2.18.2 | 2.18.11 | CVE-2026-19032, CVE-2026-54512, CVE-2026-54513, CVE-2026-54514, CVE-2026-54515, CVE-2026-59888, CVE-2026-59889, CVE-2026-68497, CVE-2026-77310, CVE-2026-83557, CVE-2026-91776, CVE-2026-91777, GHSA-mhm7-754m-9p8w | backend-deps, backend-image | HIGH |
+| org.postgresql:postgresql | 42.7.5 | 42.7.12 | CVE-2025-49146, CVE-2026-42198, CVE-2026-54291 | backend-deps, backend-image | HIGH |
+| org.springframework.boot:spring-boot | 3.4.3 | 3.5.14 | CVE-2025-22235, CVE-2026-40973 | backend-deps, backend-image | HIGH |
+| org.springframework.data:spring-data-commons | 3.4.3 | 3.5.12 | CVE-2026-41695, CVE-2026-41711, CVE-2026-41716, CVE-2026-41721 | backend-deps, backend-image | HIGH |
+| org.springframework.security:spring-security-crypto | 6.4.3 | 6.4.4 | CVE-2025-22228 | backend-deps, backend-image | HIGH |
+| org.springframework:spring-core | 6.2.3 | 6.2.19 | CVE-2025-41249, CVE-2026-41848 | backend-deps, backend-image | HIGH |
+| org.springframework:spring-expression | 6.2.3 | 6.2.19 | CVE-2026-41850, CVE-2026-41851, CVE-2026-41852 | backend-deps, backend-image | HIGH |
+| ch.qos.logback:logback-core | 1.5.16 | 1.5.34 | CVE-2025-11226, CVE-2026-10532, CVE-2026-1225, CVE-2026-9828 | backend-deps, backend-image | MEDIUM |
+| org.apache.logging.log4j:log4j-api | 2.24.3 | 2.25.5 | CVE-2026-49844 | backend-deps, backend-image | MEDIUM |
+| org.springframework.boot:spring-boot-autoconfigure | 3.4.3 | 3.5.15 | CVE-2026-41001 | backend-deps, backend-image | MEDIUM |
+| org.springframework:spring-web | 6.2.3 | 6.2.19 | CVE-2025-41234, CVE-2026-41854 | backend-deps, backend-image | MEDIUM |
+| org.springframework.security:spring-security-core | 6.4.3 | 6.5.10 | CVE-2026-22746 | backend-deps, backend-image | LOW |
+| org.springframework:spring-context | 6.2.3 | 6.2.7 | CVE-2025-22233 | backend-deps, backend-image | LOW |
 
 #### Not-affected but fixable within the current major (optional in the same bump)
 
-- io.netty:netty-handler 4.1.118.Final to 4.1.137.Final (backend-deps; CVE-2026-44249, CVE-2026-45416, CVE-2026-50010, CVE-2026-75595, CVE-2026-75596)
-- org.apache.tomcat.embed:tomcat-embed-core 10.1.36 to 10.1.58 (backend-deps; CVE-2025-31650, CVE-2025-31651, CVE-2025-46701, CVE-2025-48989, CVE-2025-49124, CVE-2025-55668, CVE-2025-55752, CVE-2025-66614, CVE-2026-24734, CVE-2026-25854, CVE-2026-34483, CVE-2026-41293, CVE-2026-43512, CVE-2026-43513, CVE-2026-43514, CVE-2026-65905, CVE-2026-68525)
-- org.springframework.security:spring-security-core 6.4.3 to 6.5.10 (backend-deps; CVE-2025-22223, CVE-2025-41232, CVE-2025-41248, CVE-2026-22751)
-- io.netty:netty-codec 4.1.118.Final to 4.1.136.Final (backend-deps; CVE-2025-58057, CVE-2026-42583, CVE-2026-59901)
-- io.netty:netty-codec-http 4.1.118.Final to 4.1.137.Final (backend-deps; CVE-2025-58056, CVE-2025-67735, CVE-2026-33870, CVE-2026-41417, CVE-2026-42580, CVE-2026-42581, CVE-2026-42584, CVE-2026-42585, CVE-2026-42587, CVE-2026-50020, CVE-2026-55831, CVE-2026-55833, CVE-2026-56745, CVE-2026-56746, CVE-2026-59898, CVE-2026-59899, CVE-2026-59903, CVE-2026-59921)
-- io.netty:netty-codec-http2 4.1.118.Final to 4.1.136.Final (backend-deps; CVE-2025-55163, CVE-2026-33871, CVE-2026-42587, CVE-2026-47244, CVE-2026-48043, CVE-2026-50560, CVE-2026-56819, CVE-2026-59900)
-- org.springframework.security:spring-security-web 6.4.3 to 6.5.11 (backend-deps; CVE-2026-47838)
+- io.netty:netty-handler 4.1.118.Final to 4.1.137.Final (backend-deps, backend-image; CVE-2026-44249, CVE-2026-45416, CVE-2026-50010, CVE-2026-75595, CVE-2026-75596)
+- org.apache.tomcat.embed:tomcat-embed-core 10.1.36 to 10.1.58 (backend-deps, backend-image; CVE-2025-31650, CVE-2025-31651, CVE-2025-46701, CVE-2025-48989, CVE-2025-49124, CVE-2025-55668, CVE-2025-55752, CVE-2025-66614, CVE-2026-24734, CVE-2026-25854, CVE-2026-34483, CVE-2026-41293, CVE-2026-43512, CVE-2026-43513, CVE-2026-43514, CVE-2026-65905, CVE-2026-68525)
+- org.springframework.security:spring-security-core 6.4.3 to 6.5.10 (backend-deps, backend-image; CVE-2025-22223, CVE-2025-41232, CVE-2025-41248, CVE-2026-22751)
+- io.netty:netty-codec 4.1.118.Final to 4.1.136.Final (backend-deps, backend-image; CVE-2025-58057, CVE-2026-42583, CVE-2026-59901)
+- io.netty:netty-codec-http 4.1.118.Final to 4.1.137.Final (backend-deps, backend-image; CVE-2025-58056, CVE-2025-67735, CVE-2026-33870, CVE-2026-41417, CVE-2026-42580, CVE-2026-42581, CVE-2026-42584, CVE-2026-42585, CVE-2026-42587, CVE-2026-50020, CVE-2026-55831, CVE-2026-55833, CVE-2026-56745, CVE-2026-56746, CVE-2026-59898, CVE-2026-59899, CVE-2026-59903, CVE-2026-59921)
+- io.netty:netty-codec-http2 4.1.118.Final to 4.1.136.Final (backend-deps, backend-image; CVE-2025-55163, CVE-2026-33871, CVE-2026-42587, CVE-2026-47244, CVE-2026-48043, CVE-2026-50560, CVE-2026-56819, CVE-2026-59900)
+- org.springframework.security:spring-security-web 6.4.3 to 6.5.11 (backend-deps, backend-image; CVE-2026-47838)
 
 ### DEP-02 — backend dependencies and base image (Phase 130)
 
-None.
+| Package | Installed | Target fixed-in | IDs | Targets | Highest severity |
+|---|---|---|---|---|---|
+| brotli-libs | 1.2.0-r1 | 1.2.1-r0 | CVE-2026-111497 | backend-image | HIGH |
 
 ### DEP-03 — frontend dependencies and base image (Phase 131)
 

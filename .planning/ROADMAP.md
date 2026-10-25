@@ -306,7 +306,7 @@ review findings arrive.
      default, with carrying one requiring a written reason. The cheap-prose-fix exemption and the
      named-residuals wording do not contradict it (DOC-32).
 
-**Plans**: 4/5 plans executed
+**Plans**: 5/5 plans executed
 
 Plans:
 **Wave 1**
@@ -327,7 +327,7 @@ Plans:
 
 **Gap closure** *(from 129-VERIFICATION.md, gaps_found 4/5)*
 
-- [ ] 129-05-PLAN.md — Rule 2 dividing line and the phase's review findings (DOC-32). Tracer: CR-01's dividing line lands in rule 2(b): a guard that misses another spelling, route or shape is hardening under (a), screened by rule 1 first, and a guard wrong on input it already documents or tests is a defect under (b). It is committed through the value gate with doc-links green in a clean worktree, the Phase 84 WR-03 example is routed to (a), and CR-01 is recorded fixed. Then WR-02 to WR-04 and IN-01 to IN-03 in CLAUDE.md, WR-01 in the out-of-repo memory mirror (edited, not committed), all eight findings fixed in `129-REVIEW-FIX.md` and the disposition record, and an operator checkpoint on the wording (D-15)
+- [x] 129-05-PLAN.md — Rule 2 dividing line and the phase's review findings (DOC-32). Tracer: CR-01's dividing line lands in rule 2(b): a guard that misses another spelling, route or shape is hardening under (a), screened by rule 1 first, and a guard wrong on input it already documents or tests is a defect under (b). It is committed through the value gate with doc-links green in a clean worktree, the Phase 84 WR-03 example is routed to (a), and CR-01 is recorded fixed. Then WR-02 to WR-04 and IN-01 to IN-03 in CLAUDE.md, WR-01 in the out-of-repo memory mirror (edited, not committed), all eight findings fixed in `129-REVIEW-FIX.md` and the disposition record, and an operator checkpoint on the wording (D-15)
 
 _Scope notes: Order inside the phase is DOC-32 first, so the new policy governs this phase's own
 review; then SEC-01, which is the only output Phases 130 and 131 need; then SEC-04, which gates nothing
@@ -498,7 +498,7 @@ and no test or guard is built only to close one. If a fix turns out to be a UI c
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 129 — Security Baseline & Review Policy | 4/5 | In Progress | - |
+| 129 — Security Baseline & Review Policy | 5/5 | In Progress | - |
 | 130 — Backend Upgrade | 0/TBD | Not started | - |
 | 131 — Frontend Upgrade & Node Wording | 0/TBD | Not started | - |
 | 132 — Pre-Deploy Scan Gate & Close Step | 0/TBD | Not started | - |

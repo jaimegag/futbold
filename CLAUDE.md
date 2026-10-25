@@ -39,10 +39,11 @@ gate*. That is not a threat model for this project — it treats the repo owner 
    - **(b) Found defects: fixed in the current plan by default.** A defect
      in anything the repo ships or runs (application code, configuration, build, CI and deploy files,
      scripts and tests, or docs) that a code review (any CR/BL/WR/IN finding), verification,
-     security audit, milestone audit or UAT turns up is fixed in the current
-     phase, in the plan under way or in a fix plan added to the phase, whatever round it surfaces
-     in: the round limit in (a) does not apply to it. If the phase has already closed, it is fixed
-     in a phase added to the current milestone. **Where (a) ends and (b) begins:** a finding that an
+     security audit, milestone audit or UAT turns up is fixed in the phase under way when it is
+     found (in the plan under way or in a fix plan added to that phase), whatever round it surfaces
+     in: the round limit in (a) does not apply to it. If no phase is under way, it is fixed in a
+     `/gsd-quick` task, or in a phase added to the current milestone when the fix needs planning;
+     between milestones, in a `/gsd-quick` task. **Where (a) ends and (b) begins:** a finding that an
      existing test-side guard (a script under `scripts/__tests__/`, a unit or integration test, or a
      CI check) misses another spelling, route or shape it does not already claim to cover is
      hardening under (a), not a defect under (b), and rule 1 screens it first: a bypass that only a

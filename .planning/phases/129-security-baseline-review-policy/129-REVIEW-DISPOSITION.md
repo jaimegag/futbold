@@ -5,33 +5,33 @@ titles: json
 findings:
   - id: CR-01
     severity: critical
-    disposition: open
+    disposition: fixed
     title: "The dividing line's unqualified \"guard ... misses another ... route\" sends application access-control gaps to the bounded clause (a)"
   - id: WR-01
     severity: warning
-    disposition: open
+    disposition: fixed
     title: "The \"shipped behavior\" list leaves out CI workflows, build/deploy config and tests, so defects there fall into neither clause"
   - id: WR-02
     severity: warning
-    disposition: open
+    disposition: fixed
     title: "Adding \"docs\" to (b) makes its mandatory regression test contradict the cheap-prose bullet and rule 5"
   - id: WR-03
     severity: warning
-    disposition: open
+    disposition: fixed
     title: "The post-close route requires a new phase. It drops the `/gsd-quick` route the repo actually uses and has no route when no milestone is active"
   - id: WR-04
     severity: warning
-    disposition: open
+    disposition: fixed
     title: "Milestone audit is now a trigger, but its record is not an accepted carry record"
   - id: IN-01
     severity: info
-    disposition: open
+    disposition: fixed
     title: "(b)'s bold lead still says \"the current plan\", and its body now routes the fix to the current phase or a later phase"
   - id: IN-02
     severity: info
-    disposition: open
+    disposition: fixed
     title: "\"the current phase\" / \"the phase\" has two possible referents when a later phase finds a defect in an earlier phase's code"
-open: 7
+open: 0
 total: 7
 recorded: 2026-10-25T17:00:00.000Z
 ---
@@ -48,13 +48,13 @@ re-review round. Any finding after this pass is a NAMED RESIDUAL (rule 2(a): one
 
 | Finding | Severity | Disposition | Source |
 |---------|----------|-------------|--------|
-| CR-01 | critical | open | 129-REVIEW.md |
-| WR-01 | warning | open | 129-REVIEW.md |
-| WR-02 | warning | open | 129-REVIEW.md |
-| WR-03 | warning | open | 129-REVIEW.md |
-| WR-04 | warning | open | 129-REVIEW.md |
-| IN-01 | info | open | 129-REVIEW.md |
-| IN-02 | info | open | 129-REVIEW.md |
+| CR-01 | critical | fixed | 129-REVIEW-FIX.md |
+| WR-01 | warning | fixed | 129-REVIEW-FIX.md |
+| WR-02 | warning | fixed | 129-REVIEW-FIX.md |
+| WR-03 | warning | fixed | 129-REVIEW-FIX.md |
+| WR-04 | warning | fixed | 129-REVIEW-FIX.md |
+| IN-01 | info | fixed | 129-REVIEW-FIX.md |
+| IN-02 | info | fixed | 129-REVIEW-FIX.md |
 
 Dispositions: `open` (recorded, not yet triaged), `fixed`, `skipped`, `deferred`.
 Set `deferred` by hand and put the reason in the Source cell; both are preserved. A `|` in the reason is kept as prose and escaped on the next run.

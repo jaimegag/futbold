@@ -19,7 +19,8 @@ Frontend features live in `frontend/src/features/<feature>/`.
 **This project has one developer and one manager user.** Test and guard work must be sized to that
 reality. These rules OVERRIDE any generic instinct toward exhaustiveness, and they bound *meta*-work
 (guards, guards-on-guards, hardening rounds) — they do NOT loosen the application test suites
-described below, which still gate as written.
+described below, which still gate as written. Rule 2(b) is the one mandate rather than a bound: found
+defects are fixed by default and do not count against the round limit.
 
 Why this exists: Phase 84 (v4.3) ran 17 plans and four adversarial rounds. Every bypass closed after
 round 2 required *deliberately editing `backend/pom.xml` or a workflow file to defeat your own deploy
@@ -29,26 +30,28 @@ gate*. That is not a threat model for this project — it treats the repo owner 
    way to trip a proposed check is a deliberate edit by the one person holding commit rights, that is
    a decision, not a threat — do not build the check. Test: *could this happen by mistake, in a hurry,
    or via a dependency bump?* If no, stop.
-2. **Rule 2 has two parts, and they bound different things: rounds of new guards are bounded, found
-   defects are not.**
+2. **Bound rounds of new guards; fix found defects by default.**
    - **(a) New guards and hardening: one gap-closure round per phase, then stop.** Adversarial review
      is unbounded by construction — a motivated reviewer can always find one more spelling, so "the
      last review found something" is never a stopping condition. After the first gap-closure round,
      remaining proposals for new guards, checks or hardening are recorded as NAMED RESIDUALS and the
      phase closes. A second round needs a specific reason the user approves.
-   - **(b) Found defects: fixed in the current plan by default.** A defect that a review or UAT turns
-     up (a WR/IN code-review finding, a UAT issue) is fixed in the plan that found it, or in a fix
-     plan in the same phase, whatever round it surfaces in: the round limit in (a) does not apply to
-     it. **Where (a) ends and (b) begins:** a finding that an existing guard, test script or CI
-     check misses another spelling, route or shape it does not already claim to cover is hardening
-     under (a), not a defect under (b), and rule 1 screens it first: a bypass that only a deliberate
-     owner edit can reach is not built at all. A guard that is wrong on an input it already
-     documents or tests (it reds a healthy build, or passes a case its own comments, docs or test
-     corpus say it catches) is a defect under (b). The fix includes the regression test that proves it; that test is part of the fix, not a new
-     guard round. Only checks beyond it fall under (a). Carrying a defect forward instead needs a
-     written reason in the SUMMARY, VERIFICATION or UAT record that carries it (for example "the
-     review itself says no fix is needed", or "this is really a new feature"); it is then recorded as
-     a NAMED RESIDUAL with that reason.
+   - **(b) Found defects: fixed in the current plan by default.** A defect in shipped behavior
+     (application code, a script's runtime behavior, or docs) that a code review (any CR/BL/WR/IN
+     finding), verification, security audit, milestone audit or UAT turns up is fixed in the current
+     phase, in the plan under way or in a fix plan added to the phase, whatever round it surfaces
+     in: the round limit in (a) does not apply to it. If the phase has already closed, it is fixed
+     in a phase added to the current milestone. **Where (a) ends and (b) begins:** a finding that an
+     existing guard, test script or CI check misses another spelling, route or shape it does not
+     already claim to cover is hardening under (a), not a defect under (b), and rule 1 screens it
+     first: a bypass that only a deliberate owner edit can reach is not built at all. A guard that
+     is wrong on an input it already documents or tests (it reds a healthy build, or passes a case
+     its own comments, docs or test corpus say it catches) is a defect under (b). The fix includes
+     the regression test that proves it; that test is part of the fix, not a new guard round, and
+     any check beyond that single regression test falls under (a). Carrying a defect forward instead
+     needs a written reason in the SUMMARY, VERIFICATION, UAT, REVIEW-FIX or SECURITY record that
+     carries it (for example "the review itself says no fix is needed", or "this is really a new
+     feature"); it is then recorded as a NAMED RESIDUAL with that reason.
    - **Cheap prose fixes are the simplest case of (b).** A finding whose fix is a small wording
      correction to docs or comments (no new test, guard, check, or behavior change) is fixed, not
      carried as a residual, whatever round it surfaces in. A known-wrong sentence is never left in

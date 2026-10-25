@@ -4,17 +4,17 @@ milestone: v6.1
 milestone_name: Security Posture & Dependency Upgrades
 current_phase: 129
 current_phase_name: Security Baseline & Review Policy
-status: executing
-stopped_at: Completed 129-03-PLAN.md
-last_updated: "2026-10-25T03:00:36.900Z"
+status: verifying
+stopped_at: Completed 129-04-PLAN.md
+last_updated: "2026-10-25T03:10:26.326Z"
 last_activity: 2026-10-24
 last_activity_desc: Phase 129 execution started
-state_head: 1204b1360c9e9c861c5d3c3201f38d4c869e6655
+state_head: dc52efe106738d8ae3d6afda52f056bab0e49e00
 progress:
   total_phases: 5
   completed_phases: 0
   total_plans: 4
-  completed_plans: 3
+  completed_plans: 4
   percent: 0
 ---
 
@@ -33,7 +33,7 @@ See: .planning/PROJECT.md (updated 2026-10-24 at the v6.1 start)
 
 Phase: 129 (Security Baseline & Review Policy) — EXECUTING
 Plan: 4 of 4
-Status: Ready to execute
+Status: Phase complete — ready for verification
 Last activity: 2026-10-24 — Phase 129 execution started
 
 Progress: [░░░░░░░░░░] 0% (0/5 phases)
@@ -343,8 +343,8 @@ promoted from PROJECT.md, and one Phase 80 residual. Same posture as v4.1 and v4
 
 ## Session Continuity
 
-Last session: 2026-10-25T03:00:36.868Z
-Stopped at: Completed 129-03-PLAN.md
+Last session: 2026-10-25T03:10:26.293Z
+Stopped at: Completed 129-04-PLAN.md
 Resume file: None
 
 ## Operator Next Steps
@@ -508,6 +508,7 @@ Resume file: None
 | Phase 129 P01 | 5 min | 2 tasks | 1 files |
 | Phase 129 P02 | 9 min | 2 tasks | 4 files |
 | Phase 129 P03 | 12min | 2 tasks | 3 files |
+| Phase 129 P04 | 25 min | 3 tasks | 2 files |
 
 ## Decisions
 
@@ -693,6 +694,7 @@ Resume file: None
 - [Phase 129]: Frontend: 150 dev findings not-affected by the build-time rule, 11 of 13 runtime findings not-affected (client-only BrowserRouter SPA); DEP-03 = zod 4.3.6 and react-router CVE-2026-53669
 - [Phase 129]: brotli-libs CVE-2026-111497 stays fix (DEP-02 backend base, DEP-03 nginx base), not not-affected: no verified evidence the base brotli library is unused
 - [Phase 129]: backend-image jar findings identical to backend-deps; rows carry same disposition and reason with Layer jar
+- [Phase 129]: SEED-001 go/no-go: NO-GO, going public is fine as-is for the 13 identifiers; seven preconditions to check before the visibility flip (129-SEED-001-ASSESSMENT.md)
 
 ## Deferred Items — Acknowledged at Milestone Close
 

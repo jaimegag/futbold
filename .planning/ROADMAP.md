@@ -306,7 +306,24 @@ review findings arrive.
      default, with carrying one requiring a written reason. The cheap-prose-fix exemption and the
      named-residuals wording do not contradict it (DOC-32).
 
-**Plans**: TBD
+**Plans**: 4 plans
+
+Plans:
+**Wave 1**
+
+- [ ] 129-01-PLAN.md — Review policy and phase-start safeguards (DOC-32, SEC-04). Tracer: snapshot every pre-phase commit hash into `local/129-pre-phase/`, build the gitignored real-values file from repo discovery, and red-check a pre-commit value gate that refuses any pending line carrying a real GCP identity value (D-08, D-11). Then CLAUDE.md calibration rule 2 split into (a) the guard/hardening round limit and (b) found defects fixed in the current plan by default (D-15), committed through the gate, with doc-links green in a clean worktree
+
+**Wave 2**
+
+- [ ] 129-02-PLAN.md — Dependency scans (SEC-01). Tracer: one DB snapshot, `trivy fs --scanners vuln` over `backend/pom.xml`, JSON committed, every finding triaged fix (carrier DEP-01/DEP-02), not-affected with a reachability sketch, or no-fix-upstream, and the `129-SCAN-BASELINE.md` header, triage rules and worklist created; SEC-01's text gains the third disposition (D-01 to D-06). Then the frontend lockfile with dev dependencies, dev-only findings separated with evidence, and DEP-03 filled
+
+**Wave 3**
+
+- [ ] 129-03-PLAN.md — Image scans and final worklist (SEC-01). Tracer: base tags pulled with digests recorded, both images built locally under neutral tags (never pushed) and proven on their bases by layer prefix, and the backend image scanned and triaged consistently with backend-deps (D-07). Then the frontend image, the finalized per-carrier worklist, and the whole-record completeness checks across all four targets
+
+**Wave 4**
+
+- [ ] 129-04-PLAN.md — SEED-001 assessment (SEC-04). Tracer: PROJECT_ID inventoried by label in HEAD and history with its 2026-08-22 baseline and re-run commands. Then every value and discovered identifier, the unmeasured GitHub-side surfaces, the options compared on cost, breakage and reversibility, the written go/no-go with preconditions, a bare-filename seed pointer (still dormant), and the closing no-rewrite and no-real-value proofs (D-08 to D-14)
 
 _Scope notes: Order inside the phase is DOC-32 first, so the new policy governs this phase's own
 review; then SEC-01, which is the only output Phases 130 and 131 need; then SEC-04, which gates nothing

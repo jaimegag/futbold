@@ -36,9 +36,10 @@ gate*. That is not a threat model for this project — it treats the repo owner 
      last review found something" is never a stopping condition. After the first gap-closure round,
      remaining proposals for new guards, checks or hardening are recorded as NAMED RESIDUALS and the
      phase closes. A second round needs a specific reason the user approves.
-   - **(b) Found defects: fixed in the current plan by default.** A defect in shipped behavior
-     (application code, a script's runtime behavior, or docs) that a code review (any CR/BL/WR/IN
-     finding), verification, security audit, milestone audit or UAT turns up is fixed in the current
+   - **(b) Found defects: fixed in the current plan by default.** A defect
+     in anything the repo ships or runs (application code, configuration, build, CI and deploy files,
+     scripts and tests, or docs) that a code review (any CR/BL/WR/IN finding), verification,
+     security audit, milestone audit or UAT turns up is fixed in the current
      phase, in the plan under way or in a fix plan added to the phase, whatever round it surfaces
      in: the round limit in (a) does not apply to it. If the phase has already closed, it is fixed
      in a phase added to the current milestone. **Where (a) ends and (b) begins:** a finding that an

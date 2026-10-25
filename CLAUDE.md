@@ -29,15 +29,25 @@ gate*. That is not a threat model for this project — it treats the repo owner 
    way to trip a proposed check is a deliberate edit by the one person holding commit rights, that is
    a decision, not a threat — do not build the check. Test: *could this happen by mistake, in a hurry,
    or via a dependency bump?* If no, stop.
-2. **One gap-closure round per phase, then stop.** Adversarial review is unbounded by construction —
-   a motivated reviewer can always find one more spelling, so "the last review found something" is
-   never a stopping condition. After the first gap-closure round, remaining findings are recorded as
-   NAMED RESIDUALS and the phase closes. A second round needs a specific reason the user approves.
-   **Exempt: cheap prose fixes.** A remaining finding whose fix is a small wording correction to docs
-   or comments (no new test, guard, check, or behavior change) is fixed, not carried as a residual,
-   whatever round it surfaces in. The limit exists to stop rounds of new guards, not to leave a
-   known-wrong sentence in place. A finding that needs code, a test or a guard still falls under
-   the one-round limit.
+2. **Rule 2 has two parts, and they bound different things: rounds of new guards are bounded, found
+   defects are not.**
+   - **(a) New guards and hardening: one gap-closure round per phase, then stop.** Adversarial review
+     is unbounded by construction — a motivated reviewer can always find one more spelling, so "the
+     last review found something" is never a stopping condition. After the first gap-closure round,
+     remaining proposals for new guards, checks or hardening are recorded as NAMED RESIDUALS and the
+     phase closes. A second round needs a specific reason the user approves.
+   - **(b) Found defects: fixed in the current plan by default.** A defect that a review or UAT turns
+     up (a WR/IN code-review finding, a UAT issue) is fixed in the plan that found it, or in a fix
+     plan in the same phase, whatever round it surfaces in: the round limit in (a) does not apply to
+     it. The fix includes the regression test that proves it; that test is part of the fix, not a new
+     guard round. Only checks beyond it fall under (a). Carrying a defect forward instead needs a
+     written reason in the SUMMARY, VERIFICATION or UAT record that carries it (for example "the
+     review itself says no fix is needed", or "this is really a new feature"); it is then recorded as
+     a NAMED RESIDUAL with that reason.
+   - **Cheap prose fixes are the simplest case of (b).** A finding whose fix is a small wording
+     correction to docs or comments (no new test, guard, check, or behavior change) is fixed, not
+     carried as a residual, whatever round it surfaces in. A known-wrong sentence is never left in
+     place.
 3. **Proportionality ceiling — a guard may not outgrow what it guards.** Compare with `wc -l`
    against the specific thing a file guards, never a shared repository-wide budget. A single global
    line ceiling over `scripts/__tests__/` used to serve this rule and coupled suites that guard

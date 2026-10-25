@@ -39,7 +39,12 @@ gate*. That is not a threat model for this project — it treats the repo owner 
    - **(b) Found defects: fixed in the current plan by default.** A defect that a review or UAT turns
      up (a WR/IN code-review finding, a UAT issue) is fixed in the plan that found it, or in a fix
      plan in the same phase, whatever round it surfaces in: the round limit in (a) does not apply to
-     it. The fix includes the regression test that proves it; that test is part of the fix, not a new
+     it. **Where (a) ends and (b) begins:** a finding that an existing guard, test script or CI
+     check misses another spelling, route or shape it does not already claim to cover is hardening
+     under (a), not a defect under (b), and rule 1 screens it first: a bypass that only a deliberate
+     owner edit can reach is not built at all. A guard that is wrong on an input it already
+     documents or tests (it reds a healthy build, or passes a case its own comments, docs or test
+     corpus say it catches) is a defect under (b). The fix includes the regression test that proves it; that test is part of the fix, not a new
      guard round. Only checks beyond it fall under (a). Carrying a defect forward instead needs a
      written reason in the SUMMARY, VERIFICATION or UAT record that carries it (for example "the
      review itself says no fix is needed", or "this is really a new feature"); it is then recorded as

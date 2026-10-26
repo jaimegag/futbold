@@ -38,9 +38,9 @@ The two floating tags the backend Dockerfile uses stay unpinned (D-08). Both wer
 | runtime | eclipse-temurin:21-jre-alpine | eclipse-temurin@sha256:b48e02e0ea88d7bfb305335df94923bdef394905f4147dccd52e873cf17b1088 | eclipse-temurin@sha256:b48e02e0ea88d7bfb305335df94923bdef394905f4147dccd52e873cf17b1088 |
 | build | maven:3-eclipse-temurin-21-alpine | maven@sha256:2ac8cace93acab0f3261103a8c17f391ad836b23ac6899d894d3cf0611cf779b | maven@sha256:2ac8cace93acab0f3261103a8c17f391ad836b23ac6899d894d3cf0611cf779b |
 
-Built image futbold-backend:rescan: sha256:fe636c7b1bd174811702e8451d48c23768d69b70ff04629219753d4b832aa451
+Built image futbold-backend:rescan: sha256:31918d78dcbace482e72c8c553473775149106ba34da926bc83a5b440d027f6f
 
-The image was built from the repo root with `docker build --pull -t futbold-backend:rescan backend`: no build args, no registry prefix, never pushed. The runtime base's layer list is a prefix of the built image's layer list, which proves the build used the recorded runtime base. Docker Desktop's containerd image store lists one local `futbold-backend@sha256` entry under the image's RepoDigests (the repository name carries no registry host); that is the store's own bookkeeping, not a push. The tags stay unpinned because the repo has no Dependabot or Renovate, so a pin would go stale silently; CI builds on a fresh runner and pulls the current tag on every deploy.
+The image was built from the repo root with `docker build --pull -t futbold-backend:rescan backend`: no build args, no registry prefix, never pushed. It was built twice: the first build (before the D-02 decision below) left the runtime stage untouched and carried brotli-libs 1.2.0-r1; the second build, recorded here, includes the runtime-stage `apk upgrade` line the D-02 decision added to `backend/Dockerfile` (see Version changes). The runtime base digest is the same for both builds. The runtime base's layer list is a prefix of the built image's layer list, which proves the build used the recorded runtime base (the apk upgrade adds a layer on top of it). Docker Desktop's containerd image store lists one local `futbold-backend@sha256` entry under the image's RepoDigests (the repository name carries no registry host); that is the store's own bookkeeping, not a push. The tags stay unpinned because the repo has no Dependabot or Renovate, so a pin would go stale silently; CI builds on a fresh runner and pulls the current tag on every deploy.
 
 ### Version changes
 
@@ -58,6 +58,7 @@ The image was built from the repo root with `docker build --pull -t futbold-back
 | log4j2.version | 2.24.3 (BOM) | 2.25.5 | log4j-api CVE-2026-49844 (MEDIUM; 2.24.x has no fix) |
 | httpcore5.version | 5.3.6 (BOM) | 5.4.4 | httpcore5 CVE-2026-54399, httpcore5-h2 CVE-2026-54428 (HIGH); arrives through the AWS SDK's apache5-client, which the app never uses |
 | httpclient5.version | 5.5.2 (BOM) | 5.6.5 | httpclient5 CVE-2026-64607 (MEDIUM); raised with httpcore5 |
+| backend/Dockerfile runtime stage | no OS-package step | `RUN apk upgrade --no-cache brotli-libs` | brotli-libs CVE-2026-111497 (HIGH), D-02 decision (fix-in-phase, user-authorized): Alpine v3.24 publishes 1.2.1-r0 but the unchanged eclipse-temurin:21-jre-alpine digest still carries 1.2.0-r1. Drop the line once the base ships brotli-libs >= 1.2.1-r0. The floating tags stay unpinned (D-08) |
 
 BOM-managed packages the Phase 129 worklist named (DEP-01), installed version in Phase 129 and now:
 
@@ -116,35 +117,33 @@ Reachability evidence for both rows, re-run at execution on 2026-10-26: `grep -r
 
 ## Target: backend-image
 
-Scope: the OS packages of eclipse-temurin:21-jre-alpine (Alpine 3.24.3) plus the jars inside app.jar, as futbold-backend:rescan built with `--pull` at the commit Plan 02 left. The jar findings are the same findings as backend-deps with Layer jar (same ID, package, installed version, disposition and reason); the one alpine row is the OS-package layer, which no dependency scan sees.
+Scope: the OS packages of eclipse-temurin:21-jre-alpine (Alpine 3.24.3) plus the jars inside app.jar, as futbold-backend:rescan built with `--pull` at the commit Plan 02 left plus the one-line runtime-stage `apk upgrade` added under the D-02 decision. The jar findings are the same findings as backend-deps with Layer jar (same ID, package, installed version, disposition and reason); the one alpine row is the OS-package layer, which no dependency scan sees.
 
-Findings: 3 (CRITICAL 2, HIGH 1, MEDIUM 0, LOW 0, UNKNOWN 0)
+Findings: 2 (CRITICAL 2, HIGH 0, MEDIUM 0, LOW 0, UNKNOWN 0)
 
-Of Phase 129's 126 findings, 123 are gone, and no netty package appears in the image scan (D-06).
+Of Phase 129's 126 findings, 124 are gone, and no netty package appears in the image scan (D-06).
 
-CVE-2026-111497 on brotli-libs is NOT gone. The freshly pulled runtime base is the same digest as Phase 129's (see Base images), so it still carries brotli-libs 1.2.0-r1, and Alpine's own v3.24 repository now lists 1.2.1-r0 as an available upgrade (checked inside the built image with `apk update` and `apk list -a brotli-libs`, container discarded). The fix exists upstream in Alpine but is not yet in the Temurin base image. The two ways to reach it are a Dockerfile `apk upgrade` line in the runtime stage or waiting for a base rebuild; the first goes past D-08's confirmed-current scope, so the row below is pending the user's D-02 decision.
+CVE-2026-111497 on brotli-libs is gone: the image now installs brotli-libs 1.2.1-r0 (`apk info -v brotli-libs` inside the built image, and the Packages list of the scan). The first rescan of this phase still showed it at 1.2.0-r1 because the freshly pulled runtime base is the same digest as Phase 129's (see Base images) and does not yet carry Alpine v3.24's 1.2.1-r0. Reachability was not affirmatively shown unused (apk info -r shows brotli-libs is required by freetype via fontconfig and font-dejavu, and by gnutls via gnupg-dirmngr; the JRE's own freetype use cannot be ruled out from the repo), so R3 applied and the user decided at the D-02 checkpoint to fix it in the phase: `backend/Dockerfile` gained `RUN apk upgrade --no-cache brotli-libs` in the runtime stage, with a comment naming the CVE and the condition for dropping it. The scan below ran against the same DB snapshot as every other scan in the phase.
 
-| Severity | Package | Installed | Fixed in | ID | Layer | Disposition | Reason |
-|---|---|---|---|---|---|---|---|
 | CRITICAL | org.springframework:spring-webmvc | 6.2.19 | 7.0.9 | CVE-2026-47884 | jar | not-affected | The vulnerable path is XsltView (RCE through an XSLT view path limitation). The reachability grep over backend/src searched for XsltView, SseEmitter, FragmentsRendering, ServerSentEvent and found none of them; the backend is a JSON REST API with no XSLT view, no Server-Sent Events and no view fragments, and backend/pom.xml declares no view-technology dependency. A bump cannot fix it: 6.2.20 fixes both webmvc CVEs but is Enterprise-only, not an OSS release (verified by the user on 2026-10-25), and trivy's only OSS fix is 7.0.9, which is Spring Framework 7 and needs Boot 4 (the Boot 4.0 Future Requirement). |
 | CRITICAL | org.springframework:spring-webmvc | 6.2.19 | 7.0.9 | CVE-2026-47890 | jar | not-affected | The vulnerable path is Server-Sent Events combined with view fragments (stream corruption). The reachability grep over backend/src searched for XsltView, SseEmitter, FragmentsRendering, ServerSentEvent and found none of them; the backend is a JSON REST API with no XSLT view, no Server-Sent Events and no view fragments, and backend/pom.xml declares no view-technology dependency. A bump cannot fix it: 6.2.20 fixes both webmvc CVEs but is Enterprise-only, not an OSS release (verified by the user on 2026-10-25), and trivy's only OSS fix is 7.0.9, which is Spring Framework 7 and needs Boot 4 (the Boot 4.0 Future Requirement). |
-| HIGH | brotli-libs | 1.2.0-r1 | 1.2.1-r0 | CVE-2026-111497 | alpine | fix (DEP-02) | Pending D-02 decision: the Brotli decoder out-of-bounds write is fixed in 1.2.1-r0, which Alpine v3.24 now publishes but the unchanged eclipse-temurin:21-jre-alpine base digest does not carry. Reachability is not affirmatively shown unused: apk info -r shows brotli-libs is required by freetype (via fontconfig, font-dejavu) and gnutls (via gnupg-dirmngr), the app calls none of them directly and grep finds no font or Brotli use under backend/src, but the JRE's own use of freetype cannot be ruled out from the repo. Unsure means fix (R3). |
 
 ## Diff against Phase 129
 
 Counts are unique (ID, package) pairs, recomputed with jq from `129-trivy-<target>.json` and `130-trivy-<target>.json`.
 
 Diff backend-deps: Phase 129 125, Phase 130 2; cleared 123, new 0, carried 2 (unique ID and package pairs)
-Diff backend-image: Phase 129 126, Phase 130 3; cleared 123, new 0, carried 3 (unique ID and package pairs)
+Diff backend-image: Phase 129 126, Phase 130 2; cleared 124, new 0, carried 2 (unique ID and package pairs)
 
 - New in backend-deps: none.
 - Carried in backend-deps: org.springframework:spring-webmvc (CVE-2026-47884, CVE-2026-47890), both D-01 not-affected.
 - New in backend-image: none.
-- Carried in backend-image: org.springframework:spring-webmvc (CVE-2026-47884, CVE-2026-47890), both D-01 not-affected; brotli-libs (CVE-2026-111497), pending D-02.
+- Carried in backend-image: org.springframework:spring-webmvc (CVE-2026-47884, CVE-2026-47890), both D-01 not-affected.
+- Cleared by a Dockerfile change rather than a dependency bump: brotli-libs CVE-2026-111497 (apk upgrade line, D-02).
 
 ## Worklist
 
-Phase 130 consumed Phase 129's DEP-01 and DEP-02 worklists. DEP-01 (the Boot-managed rows) is cleared outright by the 3.5.16 parent plus the six BOM property overrides listed under Version changes, and DEP-02's explicit bumps are in `backend/pom.xml`. A carrier with no fix row reads `None.`
+Phase 130 consumed Phase 129's DEP-01 and DEP-02 worklists. DEP-01 (the Boot-managed rows) is cleared outright by the 3.5.16 parent plus the six BOM property overrides listed under Version changes, and DEP-02's explicit bumps are in `backend/pom.xml` and its one OS-package fix (brotli-libs) is the `apk upgrade` line in `backend/Dockerfile`. A carrier with no fix row reads `None.`
 
 ### DEP-01 — Spring Boot 3.5.x parent (Phase 130)
 
@@ -152,11 +151,9 @@ None.
 
 ### DEP-02 — backend dependencies and base image (Phase 130)
 
-| Package | Installed | Target fixed-in | IDs | Targets | Highest severity |
-|---|---|---|---|---|---|
-| brotli-libs | 1.2.0-r1 | 1.2.1-r0 | CVE-2026-111497 | backend-image | HIGH |
+None.
 
-This row is pending the D-02 decision (see backend-image), not an untriaged leftover.
+The one fix row that survived the rescan, brotli-libs 1.2.0-r1 to 1.2.1-r0 (CVE-2026-111497, HIGH, backend-image), was fixed in this phase by the Dockerfile `apk upgrade` line and is gone from the final scan.
 
 ### Not-affected, fixable only in an excluded major or Enterprise line
 

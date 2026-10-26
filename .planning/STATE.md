@@ -5,16 +5,16 @@ milestone_name: Security Posture & Dependency Upgrades
 current_phase: 130
 current_phase_name: Backend Upgrade
 status: executing
-stopped_at: Phase 130 planned (4 plans, 4 waves, plan-checker passed); not yet executed
-last_updated: "2026-10-26T04:04:39.172Z"
-last_activity: 2026-10-25
-last_activity_desc: Phase 129 complete, transitioned to Phase 130
-state_head: fcaece6e5b1ddccab23b8311d16d3d9af0b6eeca
+stopped_at: Completed 130-01-PLAN.md
+last_updated: "2026-10-26T04:23:52.189Z"
+last_activity: 2026-10-26
+last_activity_desc: Phase 130 execution started
+state_head: dfe11220d887f370add4b5d7a30c90b1beed0188
 progress:
   total_phases: 5
   completed_phases: 1
   total_plans: 9
-  completed_plans: 5
+  completed_plans: 6
   percent: 20
 ---
 
@@ -31,10 +31,10 @@ See: .planning/PROJECT.md (updated 2026-10-24 at the v6.1 start)
 
 ## Current Position
 
-Phase: 130 (Backend Upgrade) — READY TO EXECUTE
-Plan: Not started
+Phase: 130 (Backend Upgrade) — EXECUTING
+Plan: 2 of 4
 Status: Ready to execute
-Last activity: 2026-10-25 — Phase 129 complete, transitioned to Phase 130
+Last activity: 2026-10-26 — Phase 130 execution started
 
 Progress: [██░░░░░░░░] 20% (1/5 phases)
 
@@ -343,9 +343,9 @@ promoted from PROJECT.md, and one Phase 80 residual. Same posture as v4.1 and v4
 
 ## Session Continuity
 
-Last session: 2026-10-26T03:04:37.336Z
-Stopped at: Phase 130 planned (4 plans, 4 waves, plan-checker passed); not yet executed
-Resume file: .planning/phases/130-backend-upgrade/130-CONTEXT.md
+Last session: 2026-10-26T04:23:52.143Z
+Stopped at: Completed 130-01-PLAN.md
+Resume file: None
 
 ## Operator Next Steps
 
@@ -510,6 +510,7 @@ Resume file: .planning/phases/130-backend-upgrade/130-CONTEXT.md
 | Phase 129 P03 | 12min | 2 tasks | 3 files |
 | Phase 129 P04 | 25 min | 3 tasks | 2 files |
 | Phase 129 P05 | 1 session | 3 tasks | 3 files |
+| Phase 130 P01 | 6min | 3 tasks | 5 files |
 
 ## Decisions
 
@@ -696,6 +697,7 @@ Resume file: .planning/phases/130-backend-upgrade/130-CONTEXT.md
 - [Phase 129]: brotli-libs CVE-2026-111497 stays fix (DEP-02 backend base, DEP-03 nginx base), not not-affected: no verified evidence the base brotli library is unused
 - [Phase 129]: backend-image jar findings identical to backend-deps; rows carry same disposition and reason with Layer jar
 - [Phase 129]: SEED-001 go/no-go: NO-GO, going public is fine as-is for the 13 identifiers; seven preconditions to check before the visibility flip (129-SEED-001-ASSESSMENT.md)
+- [Phase 130]: 130-01: parent is spring-boot-starter-parent 3.5.16 (highest 3.5.x in Maven Central metadata 2026-10-26); effective Failsafe 3.5.6; IT-count prose dropped rather than updated
 
 ## Deferred Items — Acknowledged at Milestone Close
 

@@ -368,12 +368,12 @@ stay out of scope.
      it in R2 and it renders, and the backend's startup log shows Flyway at V18 with no migration or
      mapping error (DEP-01).
 
-**Plans**: 4 plans
+**Plans**: 1/4 plans executed
 
 Plans:
 **Wave 1**
 
-- [ ] 130-01-PLAN.md — Spring Boot 3.5.x parent (DEP-01, D-10 step 1). Tracer: parent at the latest 3.5.x from Maven Central, proven by `mvn -B test`, `mvn -B clean verify` with all ten ITs clean and the Failsafe guard green (D-12). Then the Failsafe comment names the effective-POM version with the plugin node unchanged (D-11), ROADMAP criteria 2 and 4 reworded (D-03, D-07) with doc-links green in a clean worktree, and the phase's one trivy DB snapshot plus the post-parent scan that lists the residuals for Plan 02
+- [x] 130-01-PLAN.md — Spring Boot 3.5.x parent (DEP-01, D-10 step 1). Tracer: parent at the latest 3.5.x from Maven Central, proven by `mvn -B test`, `mvn -B clean verify` with all ten ITs clean and the Failsafe guard green (D-12). Then the Failsafe comment names the effective-POM version with the plugin node unchanged (D-11), ROADMAP criteria 2 and 4 reworded (D-03, D-07) with doc-links green in a clean worktree, and the phase's one trivy DB snapshot plus the post-parent scan that lists the residuals for Plan 02
 
 **Wave 2**
 
@@ -518,7 +518,7 @@ and no test or guard is built only to close one. If a fix turns out to be a UI c
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 129 — Security Baseline & Review Policy | 5/5 | Complete    | 2026-10-25 |
-| 130 — Backend Upgrade | 0/TBD | Not started | - |
+| 130 — Backend Upgrade | 1/4 | In Progress | - |
 | 131 — Frontend Upgrade & Node Wording | 0/TBD | Not started | - |
 | 132 — Pre-Deploy Scan Gate & Close Step | 0/TBD | Not started | - |
 | 133 — Carried-Forward Residuals Sweep | 0/TBD | Not started | - |

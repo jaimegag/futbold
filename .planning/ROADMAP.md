@@ -368,7 +368,7 @@ stay out of scope.
      it in R2 and it renders, and the backend's startup log shows Flyway at V18 with no migration or
      mapping error (DEP-01).
 
-**Plans**: 1/4 plans executed
+**Plans**: 2/4 plans executed
 
 Plans:
 **Wave 1**
@@ -377,7 +377,7 @@ Plans:
 
 **Wave 2**
 
-- [ ] 130-02-PLAN.md — Explicit bumps and residuals (DEP-01, DEP-02, D-10 step 2). Tracer: the R2 transport slice, AWS SDK to the latest 2.x in lockstep with netty-nio-client excluded, proven by the dependency tree and a packaged-jar boot with R2 configured (D-04, D-06). Then the Cloud SQL connector to the latest 1.x, the Testcontainers BOM import settled on evidence (D-05), BOM property overrides for every within-major residual, the full gate, and a scratch rescan with no fixable HIGH or CRITICAL left apart from D-01's two
+- [x] 130-02-PLAN.md — Explicit bumps and residuals (DEP-01, DEP-02, D-10 step 2). Tracer: the R2 transport slice, AWS SDK to the latest 2.x in lockstep with netty-nio-client excluded, proven by the dependency tree and a packaged-jar boot with R2 configured (D-04, D-06). Then the Cloud SQL connector to the latest 1.x, the Testcontainers BOM import settled on evidence (D-05), BOM property overrides for every within-major residual, the full gate, and a scratch rescan with no fixable HIGH or CRITICAL left apart from D-01's two
 
 **Wave 3**
 
@@ -518,7 +518,7 @@ and no test or guard is built only to close one. If a fix turns out to be a UI c
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 129 — Security Baseline & Review Policy | 5/5 | Complete    | 2026-10-25 |
-| 130 — Backend Upgrade | 1/4 | In Progress | - |
+| 130 — Backend Upgrade | 2/4 | In Progress | - |
 | 131 — Frontend Upgrade & Node Wording | 0/TBD | Not started | - |
 | 132 — Pre-Deploy Scan Gate & Close Step | 0/TBD | Not started | - |
 | 133 — Carried-Forward Residuals Sweep | 0/TBD | Not started | - |

@@ -5,16 +5,16 @@ milestone_name: Security Posture & Dependency Upgrades
 current_phase: 130
 current_phase_name: Backend Upgrade
 status: executing
-stopped_at: Completed 130-01-PLAN.md
-last_updated: "2026-10-26T04:23:52.189Z"
+stopped_at: Completed 130-02-PLAN.md
+last_updated: "2026-10-26T04:31:00.337Z"
 last_activity: 2026-10-26
 last_activity_desc: Phase 130 execution started
-state_head: dfe11220d887f370add4b5d7a30c90b1beed0188
+state_head: c071faaeef1ab39651a0a11cab1027576ec0f8d9
 progress:
   total_phases: 5
   completed_phases: 1
   total_plans: 9
-  completed_plans: 6
+  completed_plans: 7
   percent: 20
 ---
 
@@ -32,7 +32,7 @@ See: .planning/PROJECT.md (updated 2026-10-24 at the v6.1 start)
 ## Current Position
 
 Phase: 130 (Backend Upgrade) — EXECUTING
-Plan: 2 of 4
+Plan: 3 of 4
 Status: Ready to execute
 Last activity: 2026-10-26 — Phase 130 execution started
 
@@ -343,8 +343,8 @@ promoted from PROJECT.md, and one Phase 80 residual. Same posture as v4.1 and v4
 
 ## Session Continuity
 
-Last session: 2026-10-26T04:23:52.143Z
-Stopped at: Completed 130-01-PLAN.md
+Last session: 2026-10-26T04:31:00.291Z
+Stopped at: Completed 130-02-PLAN.md
 Resume file: None
 
 ## Operator Next Steps
@@ -511,6 +511,7 @@ Resume file: None
 | Phase 129 P04 | 25 min | 3 tasks | 2 files |
 | Phase 129 P05 | 1 session | 3 tasks | 3 files |
 | Phase 130 P01 | 6min | 3 tasks | 5 files |
+| Phase 130 P02 | 8min | 2 tasks | 1 files |
 
 ## Decisions
 
@@ -698,6 +699,7 @@ Resume file: None
 - [Phase 129]: backend-image jar findings identical to backend-deps; rows carry same disposition and reason with Layer jar
 - [Phase 129]: SEED-001 go/no-go: NO-GO, going public is fine as-is for the 13 identifiers; seven preconditions to check before the visibility flip (129-SEED-001-ASSESSMENT.md)
 - [Phase 130]: 130-01: parent is spring-boot-starter-parent 3.5.16 (highest 3.5.x in Maven Central metadata 2026-10-26); effective Failsafe 3.5.6; IT-count prose dropped rather than updated
+- [Phase 130]: 130-02: testcontainers-bom import dropped (Boot 3.5.16 BOM manages 1.21.4 = latest 1.x); six BOM property overrides (tomcat, jackson-bom, postgresql, log4j2, httpcore5, httpclient5) each with CVE + drop-condition comment; netty-nio-client excluded
 
 ## Deferred Items — Acknowledged at Milestone Close
 

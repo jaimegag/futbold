@@ -17,7 +17,7 @@ Milestone v6.1 Security Posture & Dependency Upgrades. Each maps to one roadmap 
 ### Dependencies
 
 - [ ] **DEP-01**: Backend runs the latest Spring Boot 3.5.x; `mvn -B verify` is green with all ten ITs passing
-- [ ] **DEP-02**: Backend dependencies and base image bumped so a rescan shows no untriaged fixable HIGH/CRITICAL findings
+- [x] **DEP-02**: Backend dependencies and base image bumped so a rescan shows no untriaged fixable HIGH/CRITICAL findings
 - [ ] **DEP-03**: Frontend dependencies and base image bumped (within current majors unless a CVE requires one) so a rescan shows no untriaged fixable HIGH/CRITICAL findings; `npm run lint`, `npm run test` and `npm run build` green
 
 ### Docs
@@ -51,7 +51,7 @@ Milestone v6.1 Security Posture & Dependency Upgrades. Each maps to one roadmap 
 | SEC-03 | Phase 132 | Pending |
 | SEC-04 | Phase 129 | Complete |
 | DEP-01 | Phase 130 | Pending |
-| DEP-02 | Phase 130 | Pending |
+| DEP-02 | Phase 130 | Complete |
 | DEP-03 | Phase 131 | Pending |
 | DOC-31 | Phase 131 | Pending |
 | DOC-32 | Phase 129 | Complete |

@@ -368,7 +368,7 @@ stay out of scope.
      it in R2 and it renders, and the backend's startup log shows Flyway at V18 with no migration or
      mapping error (DEP-01).
 
-**Plans**: 2/4 plans executed
+**Plans**: 3/4 plans executed
 
 Plans:
 **Wave 1**
@@ -381,7 +381,7 @@ Plans:
 
 **Wave 3**
 
-- [ ] 130-03-PLAN.md — Rescan record (DEP-02, D-03, D-08). Tracer: the backend-deps rescan committed and triaged in the new `130-RESCAN.md` under Phase 129's unchanged rules, with D-01's two spring-webmvc CRITICALs not-affected on a re-run reachability grep. Then the base tags pulled with digests beside Phase 129's, the image rebuilt with --pull under a neutral local tag and scanned (brotli gone), the diff against Phase 129 and the worklist, and a blocking D-02 checkpoint raised only for an unclear excluded-major finding
+- [x] 130-03-PLAN.md — Rescan record (DEP-02, D-03, D-08). Tracer: the backend-deps rescan committed and triaged in the new `130-RESCAN.md` under Phase 129's unchanged rules, with D-01's two spring-webmvc CRITICALs not-affected on a re-run reachability grep. Then the base tags pulled with digests beside Phase 129's, the image rebuilt with --pull under a neutral local tag and scanned (brotli gone), the diff against Phase 129 and the worklist, and a blocking D-02 checkpoint raised only for an unclear excluded-major finding
 
 **Wave 4**
 
@@ -518,7 +518,7 @@ and no test or guard is built only to close one. If a fix turns out to be a UI c
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 129 — Security Baseline & Review Policy | 5/5 | Complete    | 2026-10-25 |
-| 130 — Backend Upgrade | 2/4 | In Progress | - |
+| 130 — Backend Upgrade | 3/4 | In Progress | - |
 | 131 — Frontend Upgrade & Node Wording | 0/TBD | Not started | - |
 | 132 — Pre-Deploy Scan Gate & Close Step | 0/TBD | Not started | - |
 | 133 — Carried-Forward Residuals Sweep | 0/TBD | Not started | - |

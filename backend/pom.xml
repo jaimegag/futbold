@@ -109,13 +109,21 @@
     <dependency>
       <groupId>software.amazon.awssdk</groupId>
       <artifactId>s3</artifactId>
-      <version>2.34.0</version>
+      <version>2.57.3</version>
+      <exclusions>
+        <!-- The app uses the sync S3Client over url-connection-client; the async Netty
+             engine is dead weight. Deleting this block restores the netty jars (D-06). -->
+        <exclusion>
+          <groupId>software.amazon.awssdk</groupId>
+          <artifactId>netty-nio-client</artifactId>
+        </exclusion>
+      </exclusions>
     </dependency>
     <!-- Sync HTTP transport (required for S3Client without Netty) -->
     <dependency>
       <groupId>software.amazon.awssdk</groupId>
       <artifactId>url-connection-client</artifactId>
-      <version>2.34.0</version>
+      <version>2.57.3</version>
     </dependency>
     <!-- Cloud SQL JDBC Connector (for Google Cloud SQL on Cloud Run) -->
     <dependency>

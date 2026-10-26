@@ -366,7 +366,24 @@ stay out of scope.
      `/roster`, a tournament and a match, and the backend's startup log shows Flyway at V18 with no
      migration or mapping error (DEP-01).
 
-**Plans**: TBD
+**Plans**: 4 plans
+
+Plans:
+**Wave 1**
+
+- [ ] 130-01-PLAN.md — Spring Boot 3.5.x parent (DEP-01, D-10 step 1). Tracer: parent at the latest 3.5.x from Maven Central, proven by `mvn -B test`, `mvn -B clean verify` with all ten ITs clean and the Failsafe guard green (D-12). Then the Failsafe comment names the effective-POM version with the plugin node unchanged (D-11), ROADMAP criteria 2 and 4 reworded (D-03, D-07) with doc-links green in a clean worktree, and the phase's one trivy DB snapshot plus the post-parent scan that lists the residuals for Plan 02
+
+**Wave 2**
+
+- [ ] 130-02-PLAN.md — Explicit bumps and residuals (DEP-01, DEP-02, D-10 step 2). Tracer: the R2 transport slice, AWS SDK to the latest 2.x in lockstep with netty-nio-client excluded, proven by the dependency tree and a packaged-jar boot with R2 configured (D-04, D-06). Then the Cloud SQL connector to the latest 1.x, the Testcontainers BOM import settled on evidence (D-05), BOM property overrides for every within-major residual, the full gate, and a scratch rescan with no fixable HIGH or CRITICAL left apart from D-01's two
+
+**Wave 3**
+
+- [ ] 130-03-PLAN.md — Rescan record (DEP-02, D-03, D-08). Tracer: the backend-deps rescan committed and triaged in the new `130-RESCAN.md` under Phase 129's unchanged rules, with D-01's two spring-webmvc CRITICALs not-affected on a re-run reachability grep. Then the base tags pulled with digests beside Phase 129's, the image rebuilt with --pull under a neutral local tag and scanned (brotli gone), the diff against Phase 129 and the worklist, and a blocking D-02 checkpoint raised only for an unclear excluded-major finding
+
+**Wave 4**
+
+- [ ] 130-04-PLAN.md — Deploy (DEP-01, D-09, D-07). The interactive session pushes main and dispatches Cloud Run once; the run is checked against the pushed sha, the live revision's log shows the 3.5.x banner and Flyway at V18 with no identity value leaving `local/`, and the operator confirms login, `/roster`, a tournament, a match and an R2 photo re-upload
 
 _Scope notes: Phase 130 needs only SEC-01's triage from Phase 129, and is independent of Phase 131 (a separate stack with a separate suite), so each is revertible on its own. Order inside the phase is the Boot parent first, because its BOM moves most transitive
 versions and may clear many Phase 129 findings by itself; then explicit version bumps for what is

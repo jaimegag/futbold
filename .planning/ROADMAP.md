@@ -358,13 +358,15 @@ stay out of scope.
      (DEP-01).
   2. A rescan of the backend Maven dependencies and the rebuilt backend image shows no HIGH or
      CRITICAL finding with a fix available that is not already triaged not-affected, with a reason, in
-     the Phase 129 record. The runtime base image reference is bumped or confirmed current (DEP-02).
+     the Phase 129 baseline record or the Phase 130 rescan record (`130-RESCAN.md`). The runtime base
+     image reference is bumped or confirmed current (DEP-02).
   3. The Failsafe binding survives the parent bump: `bash scripts/__tests__/failsafe-binding.test.sh`
      passes, and the pom's own Failsafe comment names the version the new parent actually pins
      (DEP-01).
   4. After one push and Cloud Run dispatch the live site works: the manager can log in and open
-     `/roster`, a tournament and a match, and the backend's startup log shows Flyway at V18 with no
-     migration or mapping error (DEP-01).
+     `/roster`, a tournament and a match, re-uploading one existing player's photo on `/roster` stores
+     it in R2 and it renders, and the backend's startup log shows Flyway at V18 with no migration or
+     mapping error (DEP-01).
 
 **Plans**: 4 plans
 

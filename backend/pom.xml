@@ -160,7 +160,7 @@
         .planning/todos/completed/2026-08-17-no-failsafe-binding-its-never-run-in-ci.md
 
         No <version> here on purpose: spring-boot-starter-parent already pins
-        maven-failsafe-plugin at 3.5.2 via <pluginManagement>.
+        maven-failsafe-plugin at 3.5.6 via <pluginManagement>.
 
         Three things worth stating explicitly (84-REVIEW.md § WR-01 has the captured
         lifecycle log this comment summarizes):
@@ -169,7 +169,7 @@
         unnamed "default" execution binding integration-test+verify and the same
         classesDirectory below. Declaring the plugin HERE, under <build><plugins>, is what
         ACTIVATES that inherited binding — that declaration, not the local <executions>
-        block below, is what makes the seven ITs run today.
+        block below, is what makes the ITs run today.
 
         (b) DELIBERATE REDUNDANCY — DO NOT DELETE: the local <execution id="integration-tests">
         below duplicates the parent's default execution. That is intentional insurance: if a
@@ -184,7 +184,7 @@
         "Skipping execution of surefire because it has already been run for this configuration".
         The moment EITHER execution (this plugin-level <configuration> or the local
         <execution>) gains an execution-level <configuration> of its own, the checksums diverge
-        and the full seven-container Testcontainers suite runs TWICE (~+140s on CI, doubled
+        and the full Testcontainers IT suite runs TWICE (~+140s on CI, doubled
         exposure to the D-05/D-06 container-startup flakiness). Do not add an execution-level
         <configuration> to the <execution> below. scripts/__tests__/failsafe-binding.test.sh
         asserts this statically.
@@ -203,7 +203,7 @@
           <classesDirectory>${project.build.outputDirectory}</classesDirectory>
         </configuration>
         <!-- <includes> intentionally left at Failsafe's default (**/IT*.java,
-             **/*IT.java, **/*ITCase.java) — all seven *IT.java classes match it. -->
+             **/*IT.java, **/*ITCase.java) — every *IT.java class matches it. -->
         <executions>
           <execution>
             <id>integration-tests</id>

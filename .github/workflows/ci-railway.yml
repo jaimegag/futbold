@@ -39,7 +39,7 @@ jobs:
           set -o pipefail
           # No test-skipping flag (skipITs, skipTests, maven.test.skip, failIfNoSpecifiedTests) may
           # be appended to this command: any one of them makes Failsafe report skipped tests and
-          # BUILD SUCCESS while failIfNoTests never fires, silently un-gating all seven ITs.
+          # BUILD SUCCESS while failIfNoTests never fires, silently un-gating every IT.
           # scripts/__tests__/failsafe-binding.test.sh fails if one appears.
           mvn --batch-mode verify 2>&1 | tee "${RUNNER_TEMP}/backend-tests.log"
         env:

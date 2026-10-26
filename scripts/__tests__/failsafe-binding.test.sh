@@ -2,7 +2,7 @@
 set -euo pipefail
 
 # failsafe-binding.test.sh — DB-free static enforcement that the Maven Failsafe binding which makes
-# the seven Testcontainers ITs gate a deploy is still present, still complete, and still reachable
+# the Testcontainers ITs gate a deploy is still present, still complete, and still reachable
 # from CI. Phase 84, TEST-08.
 #
 # Why this suite exists: until 2026-08-25 `mvn verify` ran **zero** integration tests and still
@@ -380,14 +380,14 @@ pom_binding_offenders() {
     # child — an attribute on the element (e.g. combine.children="append") cannot hide it from a
     # key-presence test the way it hid from a fixed-string count. The plugin-level configuration
     # above (failIfNoTests, classesDirectory) is expected and legal; only an execution-level
-    # <configuration> breaks Surefire's config-checksum dedup and doubles the seven-container run.
+    # <configuration> breaks Surefire's config-checksum dedup and doubles the full IT run.
     #
     # SUBSUMED by POM-EXECUTION-KEYSET above (84-16) — an execution-level <configuration> is simply
     # a key outside that closed set — but KEPT for diagnosis, never for coverage: it names the
-    # specific, expensive consequence (the seven-container Testcontainers suite running TWICE) by
+    # specific, expensive consequence (the full Testcontainers IT suite running TWICE) by
     # its own offender code rather than folding into POM-EXECUTION-KEYSET's generic message.
     if yq -e '.executions.execution | has("configuration")' <<< "${fs_node}" >/dev/null 2>&1; then
-      echo "OFFENDER POM-EXEC-CONFIG: an execution-level <configuration> exists inside the Failsafe element — this breaks Surefire's config-checksum dedup and runs the full seven-container Testcontainers suite twice (~+140s on CI, doubled D-05/D-06 flakiness exposure)"
+      echo "OFFENDER POM-EXEC-CONFIG: an execution-level <configuration> exists inside the Failsafe element — this breaks Surefire's config-checksum dedup and runs the full Testcontainers IT suite twice (~+140s on CI, doubled D-05/D-06 flakiness exposure)"
       offenders=$((offenders + 1))
     fi
   fi
@@ -521,7 +521,7 @@ workflow_gate_offenders() {
     local skip_in_run
     skip_in_run="$(grep -cE -- "${skip_pattern}" <<< "${run_no_comments}" || true)"
     if [ "${skip_in_run:-0}" != "0" ]; then
-      echo "OFFENDER WF-SKIP-FLAG: ${wf_path} test-backend maven step passes a test-skipping flag to maven in its run: scalar — any one of these silently un-gates the seven ITs"
+      echo "OFFENDER WF-SKIP-FLAG: ${wf_path} test-backend maven step passes a test-skipping flag to maven in its run: scalar — any one of these silently un-gates the ITs"
       offenders=$((offenders + 1))
     fi
 
@@ -594,7 +594,7 @@ workflow_gate_offenders() {
 
   # ── D-09 job-graph rules (84-14) ────────────────────────────────────────────────────────────
   # The edge that makes every other rule in this suite mean something: that the deploy job
-  # actually waits on the job the seven ITs run in. Placed beside WF-PERMISSIONS: evaluated
+  # actually waits on the job the ITs run in. Placed beside WF-PERMISSIONS: evaluated
   # unconditionally on maven_found/cls_found, because this is a job-graph fact independent of the
   # test-backend job's own step contents. Every fact below is read from the parsed document
   # already held in ${doc} (D-08) — no new file read, no text matching.
@@ -2043,7 +2043,7 @@ print_results
 verify_own_assertion_count "failsafe-binding.test.sh"
 if [ "${FAIL_COUNT}" -gt 0 ] || [ "${SELF_CHECK_FAILED}" -ne 0 ]; then
   echo
-  echo "The Failsafe binding is what makes the seven Testcontainers ITs gate a deploy."
+  echo "The Failsafe binding is what makes the Testcontainers ITs gate a deploy."
   echo "A failure here means that gate is weakened or gone — see"
   echo ".planning/todos/completed/2026-08-17-no-failsafe-binding-its-never-run-in-ci.md"
   exit 1

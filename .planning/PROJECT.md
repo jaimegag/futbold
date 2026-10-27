@@ -920,13 +920,13 @@ integration seams, 4/4 E2E flows, 0 blockers.
 - ✓ Trivy baseline of backend and frontend dependencies and both runtime images is recorded in `129-SCAN-BASELINE.md`, every finding triaged fix (with its DEP-01/02/03 carrier), not-affected (with a reachability sketch) or no-fix-upstream — v6.1 Phase 129 (SEC-01)
 - ✓ SEED-001 assessed: GCP identity exposure inventoried by label in HEAD and history, scrub options compared on cost, breakage and reversibility, go/no-go written in `129-SEED-001-ASSESSMENT.md`; no history rewritten, no real value committed — v6.1 Phase 129 (SEC-04)
 - ✓ CLAUDE.md calibration rule 2 split: (a) new guards and hardening keep the one-round limit; (b) found defects in anything the repo ships or runs are fixed by default, app-control gaps always count as defects, and a post-close fix routes to `/gsd-quick` — v6.1 Phase 129 (DOC-32)
+- ✓ Backend on Spring Boot 3.5.16 (parent; explicit deps at latest within major, four BOM CVE overrides, netty-nio-client and apache5-client excluded from the S3 client, runtime image `apk upgrade`s brotli-libs) with all ten ITs green and live on Cloud Run at Flyway V18; `130-RESCAN.md` shows only the two D-01 spring-webmvc CRITICALs, not-affected (fix is Spring 7 / Enterprise-only) — v6.1 Phase 130 (DEP-01, DEP-02)
 
 ### Active
 
 **v6.1 Security Posture & Dependency Upgrades** (started 2026-10-24). Phases start at **129**;
 the next Flyway migration is **V19**. REQ-IDs are in `.planning/REQUIREMENTS.md`.
 
-- [ ] Backend on the latest Spring Boot 3.5.x with dependencies bumped to clear the findings; all ten ITs green
 - [ ] Frontend dependencies bumped to clear the findings, within current majors unless a CVE needs one
 - [ ] A trivy job in `ci-cloudrun.yml` gates `deploy`, and a milestone-close scan records the posture
 - [ ] README leads its Node.js prerequisite with 24

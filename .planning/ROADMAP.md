@@ -368,7 +368,7 @@ stay out of scope.
      it in R2 and it renders, and the backend's startup log shows Flyway at V18 with no migration or
      mapping error (DEP-01).
 
-**Plans**: 3/4 plans executed
+**Plans**: 4/4 plans executed
 
 Plans:
 **Wave 1**
@@ -385,7 +385,7 @@ Plans:
 
 **Wave 4**
 
-- [ ] 130-04-PLAN.md — Deploy (DEP-01, D-09, D-07). The interactive session pushes main and dispatches Cloud Run once; the run is checked against the pushed sha, the live revision's log shows the 3.5.x banner and Flyway at V18 with no identity value leaving `local/`, and the operator confirms login, `/roster`, a tournament, a match and an R2 photo re-upload
+- [x] 130-04-PLAN.md — Deploy (DEP-01, D-09, D-07). The interactive session pushes main and dispatches Cloud Run once; the run is checked against the pushed sha, the live revision's log shows the 3.5.x banner and Flyway at V18 with no identity value leaving `local/`, and the operator confirms login, `/roster`, a tournament, a match and an R2 photo re-upload
 
 _Scope notes: Phase 130 needs only SEC-01's triage from Phase 129, and is independent of Phase 131 (a separate stack with a separate suite), so each is revertible on its own. Order inside the phase is the Boot parent first, because its BOM moves most transitive
 versions and may clear many Phase 129 findings by itself; then explicit version bumps for what is
@@ -518,7 +518,7 @@ and no test or guard is built only to close one. If a fix turns out to be a UI c
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 129 — Security Baseline & Review Policy | 5/5 | Complete    | 2026-10-25 |
-| 130 — Backend Upgrade | 3/4 | In Progress | - |
+| 130 — Backend Upgrade | 4/4 | In Progress | - |
 | 131 — Frontend Upgrade & Node Wording | 0/TBD | Not started | - |
 | 132 — Pre-Deploy Scan Gate & Close Step | 0/TBD | Not started | - |
 | 133 — Carried-Forward Residuals Sweep | 0/TBD | Not started | - |

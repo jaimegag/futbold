@@ -8,6 +8,7 @@
   <parent>
     <groupId>org.springframework.boot</groupId>
     <artifactId>spring-boot-starter-parent</artifactId>
+    <!-- Bumping this? Re-check every *.version override under <properties>; drop any the new BOM meets or exceeds. -->
     <version>3.5.16</version>
     <relativePath/>
   </parent>

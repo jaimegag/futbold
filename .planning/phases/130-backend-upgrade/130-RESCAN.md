@@ -31,16 +31,16 @@ The backend scan aims at `backend/pom.xml`, never at `backend/`, so the stale ja
 
 ### Base images
 
-The two floating tags the backend Dockerfile uses stay unpinned (D-08). Both were pulled explicitly on 2026-10-26 and read with `docker image inspect`, and the image was then built with `--pull`, so it sits on exactly these bases. Both tags resolve to the same digest as in Phase 129: upstream has not published a new `eclipse-temurin:21-jre-alpine` or `maven:3-eclipse-temurin-21-alpine` since the baseline.
+The two floating tags the backend Dockerfile uses stay unpinned (D-08). Both were pulled explicitly on 2026-10-26 and read with `docker image inspect`, and the image was then built with `--pull`, so it sits on exactly these bases. The runtime tag resolves to the same digest as in Phase 129: upstream has not published a new `eclipse-temurin:21-jre-alpine` since the baseline. The build tag moved: after the review-fix rebuild (see below) `maven:3-eclipse-temurin-21-alpine` resolves to a newer digest than in Phase 129. The build stage is discarded and is not scanned, so that does not affect the scan.
 
 | Stage | Floating tag | Phase 129 digest | Phase 130 digest |
 |---|---|---|---|
 | runtime | eclipse-temurin:21-jre-alpine | eclipse-temurin@sha256:b48e02e0ea88d7bfb305335df94923bdef394905f4147dccd52e873cf17b1088 | eclipse-temurin@sha256:b48e02e0ea88d7bfb305335df94923bdef394905f4147dccd52e873cf17b1088 |
-| build | maven:3-eclipse-temurin-21-alpine | maven@sha256:2ac8cace93acab0f3261103a8c17f391ad836b23ac6899d894d3cf0611cf779b | maven@sha256:2ac8cace93acab0f3261103a8c17f391ad836b23ac6899d894d3cf0611cf779b |
+| build | maven:3-eclipse-temurin-21-alpine | maven@sha256:2ac8cace93acab0f3261103a8c17f391ad836b23ac6899d894d3cf0611cf779b | maven@sha256:59df013352e3a01a18592b553c380cda6399b810d4213cefc86c867b22e1029e |
 
-Built image futbold-backend:rescan: sha256:31918d78dcbace482e72c8c553473775149106ba34da926bc83a5b440d027f6f
+Built image futbold-backend:rescan: sha256:7f71e47ea82224399497bb4c1a4d3c078999a9b698276b54a7fbb67d4a99aa6f
 
-The image was built from the repo root with `docker build --pull -t futbold-backend:rescan backend`: no build args, no registry prefix, never pushed. It was built twice: the first build (before the D-02 decision below) left the runtime stage untouched and carried brotli-libs 1.2.0-r1; the second build, recorded here, includes the runtime-stage `apk upgrade` line the D-02 decision added to `backend/Dockerfile` (see Version changes). The runtime base digest is the same for both builds. The runtime base's layer list is a prefix of the built image's layer list, which proves the build used the recorded runtime base (the apk upgrade adds a layer on top of it). Docker Desktop's containerd image store lists one local `futbold-backend@sha256` entry under the image's RepoDigests (the repository name carries no registry host); that is the store's own bookkeeping, not a push. The tags stay unpinned because the repo has no Dependabot or Renovate, so a pin would go stale silently; CI builds on a fresh runner and pulls the current tag on every deploy.
+The image was built from the repo root with `docker build --pull -t futbold-backend:rescan backend`: no build args, no registry prefix, never pushed. It was built twice: the first build (before the D-02 decision below) left the runtime stage untouched and carried brotli-libs 1.2.0-r1; the second build, recorded here, includes the runtime-stage `apk upgrade` line the D-02 decision added to `backend/Dockerfile` (see Version changes). The runtime base digest is the same for both builds. A third build (`docker build --pull -t futbold-backend:rescan backend`, never pushed), run after review finding WR-01 removed apache5-client from the pom, produced the image id recorded above and the backend-image JSON beside this file; it carries the same Dockerfile as the second build, so only the jar contents changed (the httpclient5/httpcore5/httpcore5-h2 jars are gone). The runtime base's layer list is a prefix of the built image's layer list, which proves the build used the recorded runtime base (the apk upgrade adds a layer on top of it). Docker Desktop's containerd image store lists one local `futbold-backend@sha256` entry under the image's RepoDigests (the repository name carries no registry host); that is the store's own bookkeeping, not a push. The tags stay unpinned because the repo has no Dependabot or Renovate, so a pin would go stale silently; CI builds on a fresh runner and pulls the current tag on every deploy.
 
 ### Version changes
 
@@ -56,8 +56,7 @@ The image was built from the repo root with `docker build --pull -t futbold-back
 | jackson-bom.version | 2.21.4 (BOM) | 2.21.8 | jackson-core CVE-2026-89407, CVE-2026-89425; jackson-databind CVE-2026-68497, CVE-2026-91776, CVE-2026-91777 (HIGH), plus six MEDIUM ids |
 | postgresql.version | 42.7.11 (BOM) | 42.7.14 | CVE-2026-54291 (HIGH) |
 | log4j2.version | 2.24.3 (BOM) | 2.25.5 | log4j-api CVE-2026-49844 (MEDIUM; 2.24.x has no fix) |
-| httpcore5.version | 5.3.6 (BOM) | 5.4.4 | httpcore5 CVE-2026-54399, httpcore5-h2 CVE-2026-54428 (HIGH); arrives through the AWS SDK's apache5-client, which the app never uses |
-| httpclient5.version | 5.5.2 (BOM) | 5.6.5 | httpclient5 CVE-2026-64607 (MEDIUM); raised with httpcore5 |
+| software.amazon.awssdk:apache5-client | transitive of s3 (runtime) | excluded | Review finding WR-01. The app never constructs it (`StorageConfig` passes `UrlConnectionHttpClient.create()` explicitly), and it was the only path for httpclient5, httpcore5 and httpcore5-h2. The exclusion replaces the `httpcore5.version` (5.4.4) and `httpclient5.version` (5.6.5) overrides Plan 02 had added for CVE-2026-54399, CVE-2026-54428 and CVE-2026-64607, which are deleted. `dependency:tree` now shows no org.apache.httpcomponents.client5 or core5 artifact |
 | backend/Dockerfile runtime stage | no OS-package step | `RUN apk upgrade --no-cache brotli-libs` | brotli-libs CVE-2026-111497 (HIGH), D-02 decision (fix-in-phase, user-authorized): Alpine v3.24 publishes 1.2.1-r0 but the unchanged eclipse-temurin:21-jre-alpine digest still carries 1.2.0-r1. Drop the line once the base ships brotli-libs >= 1.2.1-r0. The floating tags stay unpinned (D-08) |
 
 BOM-managed packages the Phase 129 worklist named (DEP-01), installed version in Phase 129 and now:
@@ -108,6 +107,8 @@ Findings: 2 (CRITICAL 2, HIGH 0, MEDIUM 0, LOW 0, UNKNOWN 0)
 
 Of Phase 129's 125 findings, 123 are gone. The two that remain are the Spring Framework 7-only CRITICALs on spring-webmvc, which D-01 dispositions below. No netty package appears in the scan (D-06).
 
+The backend-deps target and the backend-image target were both re-recorded after review finding WR-01 (apache5-client excluded, httpcore5/httpclient5 overrides deleted): same DB snapshot, same two findings, no httpclient5, httpcore5 or apache5-client package in either scan. Only the legacy `org.apache.httpcomponents:httpclient` and `httpcore` 4.x jars remain (a Cloud SQL connector transitive); neither has a finding. This pom change landed on main after the Plan 04 deploy and ships with the next Cloud Run deploy; the live R2 proof stands, because R2 uses `UrlConnectionHttpClient`, not apache5-client.
+
 Reachability evidence for both rows, re-run at execution on 2026-10-26: `grep -rnE 'XsltView|SseEmitter|FragmentsRendering|ServerSentEvent' backend/src` printed nothing (exit 1), and `backend/pom.xml` declares no thymeleaf, freemarker, mustache, groovy-templates or jasper dependency (count 0).
 
 | Severity | Package | Installed | Fixed in | ID | Layer | Disposition | Reason |
@@ -117,7 +118,7 @@ Reachability evidence for both rows, re-run at execution on 2026-10-26: `grep -r
 
 ## Target: backend-image
 
-Scope: the OS packages of eclipse-temurin:21-jre-alpine (Alpine 3.24.3) plus the jars inside app.jar, as futbold-backend:rescan built with `--pull` at the commit Plan 02 left plus the one-line runtime-stage `apk upgrade` added under the D-02 decision. The jar findings are the same findings as backend-deps with Layer jar (same ID, package, installed version, disposition and reason); the one alpine row is the OS-package layer, which no dependency scan sees.
+Scope: the OS packages of eclipse-temurin:21-jre-alpine (Alpine 3.24.3) plus the jars inside app.jar, as futbold-backend:rescan built with `--pull` at the commit Plan 02 left plus the one-line runtime-stage `apk upgrade` added under the D-02 decision, rebuilt once more after WR-01 removed apache5-client from the pom. The jar findings are the same findings as backend-deps with Layer jar (same ID, package, installed version, disposition and reason); the one alpine row is the OS-package layer, which no dependency scan sees.
 
 Findings: 2 (CRITICAL 2, HIGH 0, MEDIUM 0, LOW 0, UNKNOWN 0)
 
@@ -143,7 +144,7 @@ Diff backend-image: Phase 129 126, Phase 130 2; cleared 124, new 0, carried 2 (u
 
 ## Worklist
 
-Phase 130 consumed Phase 129's DEP-01 and DEP-02 worklists. DEP-01 (the Boot-managed rows) is cleared outright by the 3.5.16 parent plus the six BOM property overrides listed under Version changes, and DEP-02's explicit bumps are in `backend/pom.xml` and its one OS-package fix (brotli-libs) is the `apk upgrade` line in `backend/Dockerfile`. A carrier with no fix row reads `None.`
+Phase 130 consumed Phase 129's DEP-01 and DEP-02 worklists. DEP-01 (the Boot-managed rows) is cleared outright by the 3.5.16 parent plus the four BOM property overrides and the apache5-client exclusion listed under Version changes, and DEP-02's explicit bumps are in `backend/pom.xml` and its one OS-package fix (brotli-libs) is the `apk upgrade` line in `backend/Dockerfile`. A carrier with no fix row reads `None.`
 
 ### DEP-01 — Spring Boot 3.5.x parent (Phase 130)
 

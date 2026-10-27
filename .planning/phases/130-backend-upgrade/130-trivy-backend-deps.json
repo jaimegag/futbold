@@ -3,8 +3,8 @@
   "Trivy": {
     "Version": "0.76.1"
   },
-  "ReportID": "01a1767a-ee08-74b3-9f03-37a1b3a9054d",
-  "CreatedAt": "2026-10-26T00:32:10.24831-04:00",
+  "ReportID": "01a17f20-dd9a-7a0e-b1d9-275224a1876d",
+  "CreatedAt": "2026-10-27T16:50:22.746661-04:00",
   "ArtifactName": "backend/pom.xml",
   "ArtifactType": "filesystem",
   "Results": [
@@ -68,7 +68,7 @@
           "Name": "org.flywaydb:flyway-core",
           "Identifier": {
             "PURL": "pkg:maven/org.flywaydb/flyway-core@11.7.2",
-            "UID": "99160e6482802039"
+            "UID": "1c6593c394faf28d"
           },
           "Version": "11.7.2",
           "Licenses": [
@@ -81,8 +81,8 @@
           ],
           "Locations": [
             {
-              "StartLine": 84,
-              "EndLine": 87
+              "StartLine": 76,
+              "EndLine": 79
             }
           ],
           "AnalyzedBy": "pom"
@@ -92,7 +92,7 @@
           "Name": "org.flywaydb:flyway-database-postgresql",
           "Identifier": {
             "PURL": "pkg:maven/org.flywaydb/flyway-database-postgresql@11.7.2",
-            "UID": "e81a56deb5d77896"
+            "UID": "b2100b9b518e3a9"
           },
           "Version": "11.7.2",
           "Licenses": [
@@ -104,8 +104,8 @@
           ],
           "Locations": [
             {
-              "StartLine": 88,
-              "EndLine": 91
+              "StartLine": 80,
+              "EndLine": 83
             }
           ],
           "AnalyzedBy": "pom"
@@ -115,7 +115,7 @@
           "Name": "org.postgresql:postgresql",
           "Identifier": {
             "PURL": "pkg:maven/org.postgresql/postgresql@42.7.14",
-            "UID": "e65dd88126e32084"
+            "UID": "d68494bcfb7f5bc9"
           },
           "Version": "42.7.14",
           "Licenses": [
@@ -127,8 +127,8 @@
           ],
           "Locations": [
             {
-              "StartLine": 77,
-              "EndLine": 81
+              "StartLine": 69,
+              "EndLine": 73
             }
           ],
           "AnalyzedBy": "pom"
@@ -138,7 +138,7 @@
           "Name": "org.springframework.boot:spring-boot-starter-data-jpa",
           "Identifier": {
             "PURL": "pkg:maven/org.springframework.boot/spring-boot-starter-data-jpa@3.5.16",
-            "UID": "822ac49dc5adabe7"
+            "UID": "47680a4a620e7e17"
           },
           "Version": "3.5.16",
           "Licenses": [
@@ -154,8 +154,8 @@
           ],
           "Locations": [
             {
-              "StartLine": 59,
-              "EndLine": 62
+              "StartLine": 51,
+              "EndLine": 54
             }
           ],
           "AnalyzedBy": "pom"
@@ -165,7 +165,7 @@
           "Name": "org.springframework.boot:spring-boot-starter-security",
           "Identifier": {
             "PURL": "pkg:maven/org.springframework.boot/spring-boot-starter-security@3.5.16",
-            "UID": "441b592d5f213837"
+            "UID": "b3f2f11b8408ef0a"
           },
           "Version": "3.5.16",
           "Licenses": [
@@ -180,8 +180,8 @@
           ],
           "Locations": [
             {
-              "StartLine": 71,
-              "EndLine": 74
+              "StartLine": 63,
+              "EndLine": 66
             }
           ],
           "AnalyzedBy": "pom"
@@ -191,7 +191,7 @@
           "Name": "org.springframework.boot:spring-boot-starter-validation",
           "Identifier": {
             "PURL": "pkg:maven/org.springframework.boot/spring-boot-starter-validation@3.5.16",
-            "UID": "5c94094edaa81c0b"
+            "UID": "686184842f34d6d3"
           },
           "Version": "3.5.16",
           "Licenses": [
@@ -205,8 +205,8 @@
           ],
           "Locations": [
             {
-              "StartLine": 65,
-              "EndLine": 68
+              "StartLine": 57,
+              "EndLine": 60
             }
           ],
           "AnalyzedBy": "pom"
@@ -216,7 +216,7 @@
           "Name": "org.springframework.boot:spring-boot-starter-web",
           "Identifier": {
             "PURL": "pkg:maven/org.springframework.boot/spring-boot-starter-web@3.5.16",
-            "UID": "ac3cccd65af5a361"
+            "UID": "a2ecf8ed3f96b09f"
           },
           "Version": "3.5.16",
           "Licenses": [
@@ -232,8 +232,8 @@
           ],
           "Locations": [
             {
-              "StartLine": 53,
-              "EndLine": 56
+              "StartLine": 45,
+              "EndLine": 48
             }
           ],
           "AnalyzedBy": "pom"
@@ -243,7 +243,7 @@
           "Name": "software.amazon.awssdk:s3",
           "Identifier": {
             "PURL": "pkg:maven/software.amazon.awssdk/s3@2.57.3",
-            "UID": "dbb5726cd57e7d6"
+            "UID": "f36d98ad32ca3fa3"
           },
           "Version": "2.57.3",
           "Licenses": [
@@ -252,7 +252,6 @@
           "Relationship": "direct",
           "DependsOn": [
             "software.amazon.awssdk:annotations:2.57.3::6f225815",
-            "software.amazon.awssdk:apache5-client:2.57.3::99c31318",
             "software.amazon.awssdk:arns:2.57.3::a47d4bfa",
             "software.amazon.awssdk:auth:2.57.3::51551684",
             "software.amazon.awssdk:aws-core:2.57.3::bbbb6ba6",
@@ -277,7 +276,7 @@
           ],
           "Locations": [
             {
-              "StartLine": 135,
+              "StartLine": 127,
               "EndLine": 147
             }
           ],
@@ -1859,59 +1858,6 @@
           "AnalyzedBy": "pom"
         },
         {
-          "ID": "org.apache.httpcomponents.client5:httpclient5:5.6.5::a2a70491",
-          "Name": "org.apache.httpcomponents.client5:httpclient5",
-          "Identifier": {
-            "PURL": "pkg:maven/org.apache.httpcomponents.client5/httpclient5@5.6.5",
-            "UID": "b5fc276ea93747c0"
-          },
-          "Version": "5.6.5",
-          "Licenses": [
-            "Apache-2.0"
-          ],
-          "Indirect": true,
-          "Relationship": "indirect",
-          "DependsOn": [
-            "org.apache.httpcomponents.core5:httpcore5-h2:5.4.4::44d38cdc",
-            "org.apache.httpcomponents.core5:httpcore5:5.4.4::21404117",
-            "org.slf4j:slf4j-api:2.0.18::9eccddac"
-          ],
-          "AnalyzedBy": "pom"
-        },
-        {
-          "ID": "org.apache.httpcomponents.core5:httpcore5:5.4.4::21404117",
-          "Name": "org.apache.httpcomponents.core5:httpcore5",
-          "Identifier": {
-            "PURL": "pkg:maven/org.apache.httpcomponents.core5/httpcore5@5.4.4",
-            "UID": "b58932c7bf0943b5"
-          },
-          "Version": "5.4.4",
-          "Licenses": [
-            "Apache-2.0"
-          ],
-          "Indirect": true,
-          "Relationship": "indirect",
-          "AnalyzedBy": "pom"
-        },
-        {
-          "ID": "org.apache.httpcomponents.core5:httpcore5-h2:5.4.4::44d38cdc",
-          "Name": "org.apache.httpcomponents.core5:httpcore5-h2",
-          "Identifier": {
-            "PURL": "pkg:maven/org.apache.httpcomponents.core5/httpcore5-h2@5.4.4",
-            "UID": "8c789a69637b5cb6"
-          },
-          "Version": "5.4.4",
-          "Licenses": [
-            "Apache-2.0"
-          ],
-          "Indirect": true,
-          "Relationship": "indirect",
-          "DependsOn": [
-            "org.apache.httpcomponents.core5:httpcore5:5.4.4::21404117"
-          ],
-          "AnalyzedBy": "pom"
-        },
-        {
           "ID": "org.apache.httpcomponents:httpclient:4.5.14::d602417c",
           "Name": "org.apache.httpcomponents:httpclient",
           "Identifier": {
@@ -2956,29 +2902,6 @@
           ],
           "Indirect": true,
           "Relationship": "indirect",
-          "AnalyzedBy": "pom"
-        },
-        {
-          "ID": "software.amazon.awssdk:apache5-client:2.57.3::99c31318",
-          "Name": "software.amazon.awssdk:apache5-client",
-          "Identifier": {
-            "PURL": "pkg:maven/software.amazon.awssdk/apache5-client@2.57.3",
-            "UID": "e1bc8a9bf9646bcd"
-          },
-          "Version": "2.57.3",
-          "Licenses": [
-            "Apache-2.0"
-          ],
-          "Indirect": true,
-          "Relationship": "indirect",
-          "DependsOn": [
-            "org.apache.httpcomponents.client5:httpclient5:5.6.5::a2a70491",
-            "org.apache.httpcomponents.core5:httpcore5:5.4.4::21404117",
-            "software.amazon.awssdk:annotations:2.57.3::6f225815",
-            "software.amazon.awssdk:http-client-spi:2.57.3::f89deae8",
-            "software.amazon.awssdk:metrics-spi:2.57.3::23d4706b",
-            "software.amazon.awssdk:utils:2.57.3::68a0a32e"
-          ],
           "AnalyzedBy": "pom"
         },
         {

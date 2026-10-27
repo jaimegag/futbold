@@ -3,18 +3,18 @@
   "Trivy": {
     "Version": "0.76.1"
   },
-  "ReportID": "01a17689-c330-7639-9392-e734b5053f3a",
-  "CreatedAt": "2026-10-26T00:48:22.320409-04:00",
-  "ArtifactID": "sha256:f1bf738c20f134f033055548278a3256d39793efe81606c759e3a94e5fd834f4",
+  "ReportID": "01a17f24-9369-7d9c-b8a6-e014233d5538",
+  "CreatedAt": "2026-10-27T16:54:25.897894-04:00",
+  "ArtifactID": "sha256:f7800d77be25769cae64f0deae9a6c38389af7a28fabd51eb68e40c5c6b0f8c0",
   "ArtifactName": "futbold-backend:rescan",
   "ArtifactType": "container_image",
   "Metadata": {
-    "Size": 341325312,
+    "Size": 338965504,
     "OS": {
       "Family": "alpine",
       "Name": "3.24.3"
     },
-    "ImageID": "sha256:31918d78dcbace482e72c8c553473775149106ba34da926bc83a5b440d027f6f",
+    "ImageID": "sha256:7f71e47ea82224399497bb4c1a4d3c078999a9b698276b54a7fbb67d4a99aa6f",
     "DiffIDs": [
       "sha256:a278e6f39431cd0ed74238a3d377893ad0d905d68b676bf9a65529080669756b",
       "sha256:d5f9891c96ce4720a9f54ea6fa0e22659b82e39e8841888dbf0151b6f29e2c75",
@@ -23,18 +23,18 @@
       "sha256:011768efb0d680278204543250e95fee96bb23f206a12fd9172ae401944cc19c",
       "sha256:1ebcebc3f485844d3632660fc78757269b7de5b27b84eef771847f87939ad297",
       "sha256:03d704ffbe1ab73254cb22fbb5d8439ebb28dfcf8dcf094ec563833eda0d39e0",
-      "sha256:1d8c42f848b105ef3091fdc594dd270c1524d729f92190f08fcb57ae51c88c42"
+      "sha256:ea923db91802ae83d8f06614627049480a742f640d5015724968cda53598a912"
     ],
     "RepoTags": [
       "futbold-backend:rescan"
     ],
     "RepoDigests": [
-      "futbold-backend@sha256:31918d78dcbace482e72c8c553473775149106ba34da926bc83a5b440d027f6f"
+      "futbold-backend@sha256:7f71e47ea82224399497bb4c1a4d3c078999a9b698276b54a7fbb67d4a99aa6f"
     ],
     "Reference": "futbold-backend:rescan",
     "ImageConfig": {
       "architecture": "arm64",
-      "created": "2026-10-26T04:47:39.400518048Z",
+      "created": "2026-10-27T20:53:40.267019294Z",
       "history": [
         {
           "created": "2026-10-21T22:51:39Z",
@@ -108,18 +108,18 @@
           "comment": "buildkit.dockerfile.v0"
         },
         {
-          "created": "2026-10-26T04:47:39Z",
+          "created": "2026-10-27T20:53:40Z",
           "created_by": "COPY /app/target/*.jar app.jar # buildkit",
           "comment": "buildkit.dockerfile.v0"
         },
         {
-          "created": "2026-10-26T04:47:39Z",
+          "created": "2026-10-27T20:53:40Z",
           "created_by": "EXPOSE [8080/tcp]",
           "comment": "buildkit.dockerfile.v0",
           "empty_layer": true
         },
         {
-          "created": "2026-10-26T04:47:39Z",
+          "created": "2026-10-27T20:53:40Z",
           "created_by": "ENTRYPOINT [\"java\" \"-jar\" \"app.jar\"]",
           "comment": "buildkit.dockerfile.v0",
           "empty_layer": true
@@ -136,7 +136,7 @@
           "sha256:011768efb0d680278204543250e95fee96bb23f206a12fd9172ae401944cc19c",
           "sha256:1ebcebc3f485844d3632660fc78757269b7de5b27b84eef771847f87939ad297",
           "sha256:03d704ffbe1ab73254cb22fbb5d8439ebb28dfcf8dcf094ec563833eda0d39e0",
-          "sha256:1d8c42f848b105ef3091fdc594dd270c1524d729f92190f08fcb57ae51c88c42"
+          "sha256:ea923db91802ae83d8f06614627049480a742f640d5015724968cda53598a912"
         ]
       },
       "config": {
@@ -196,9 +196,9 @@
         "DiffID": "sha256:03d704ffbe1ab73254cb22fbb5d8439ebb28dfcf8dcf094ec563833eda0d39e0"
       },
       {
-        "Size": 130594816,
-        "Digest": "sha256:b06bad05ca30856970b3f740cff88cfdc121c4b395a4d443011006d85c49ba5a",
-        "DiffID": "sha256:1d8c42f848b105ef3091fdc594dd270c1524d729f92190f08fcb57ae51c88c42"
+        "Size": 128235008,
+        "Digest": "sha256:5e06d605ebc85c6c250698d05aeb03575abdcb5e7c299fc0be4488e2e2b35ab9",
+        "DiffID": "sha256:ea923db91802ae83d8f06614627049480a742f640d5015724968cda53598a912"
       }
     ]
   },
@@ -3633,8 +3633,8 @@
             "LGPL-2.1-only"
           ],
           "Layer": {
-            "Digest": "sha256:b06bad05ca30856970b3f740cff88cfdc121c4b395a4d443011006d85c49ba5a",
-            "DiffID": "sha256:1d8c42f848b105ef3091fdc594dd270c1524d729f92190f08fcb57ae51c88c42"
+            "Digest": "sha256:5e06d605ebc85c6c250698d05aeb03575abdcb5e7c299fc0be4488e2e2b35ab9",
+            "DiffID": "sha256:ea923db91802ae83d8f06614627049480a742f640d5015724968cda53598a912"
           },
           "FilePath": "app/app.jar/BOOT-INF/lib/logback-classic-1.5.34.jar",
           "AnalyzedBy": "jar"
@@ -3651,8 +3651,8 @@
             "LGPL-2.1-only"
           ],
           "Layer": {
-            "Digest": "sha256:b06bad05ca30856970b3f740cff88cfdc121c4b395a4d443011006d85c49ba5a",
-            "DiffID": "sha256:1d8c42f848b105ef3091fdc594dd270c1524d729f92190f08fcb57ae51c88c42"
+            "Digest": "sha256:5e06d605ebc85c6c250698d05aeb03575abdcb5e7c299fc0be4488e2e2b35ab9",
+            "DiffID": "sha256:ea923db91802ae83d8f06614627049480a742f640d5015724968cda53598a912"
           },
           "FilePath": "app/app.jar/BOOT-INF/lib/logback-core-1.5.34.jar",
           "AnalyzedBy": "jar"
@@ -3668,8 +3668,8 @@
             "Apache-2.0"
           ],
           "Layer": {
-            "Digest": "sha256:b06bad05ca30856970b3f740cff88cfdc121c4b395a4d443011006d85c49ba5a",
-            "DiffID": "sha256:1d8c42f848b105ef3091fdc594dd270c1524d729f92190f08fcb57ae51c88c42"
+            "Digest": "sha256:5e06d605ebc85c6c250698d05aeb03575abdcb5e7c299fc0be4488e2e2b35ab9",
+            "DiffID": "sha256:ea923db91802ae83d8f06614627049480a742f640d5015724968cda53598a912"
           },
           "FilePath": "app/app.jar/BOOT-INF/lib/jackson-annotations-2.21.jar",
           "AnalyzedBy": "jar"
@@ -3685,8 +3685,8 @@
             "Apache-2.0"
           ],
           "Layer": {
-            "Digest": "sha256:b06bad05ca30856970b3f740cff88cfdc121c4b395a4d443011006d85c49ba5a",
-            "DiffID": "sha256:1d8c42f848b105ef3091fdc594dd270c1524d729f92190f08fcb57ae51c88c42"
+            "Digest": "sha256:5e06d605ebc85c6c250698d05aeb03575abdcb5e7c299fc0be4488e2e2b35ab9",
+            "DiffID": "sha256:ea923db91802ae83d8f06614627049480a742f640d5015724968cda53598a912"
           },
           "FilePath": "app/app.jar/BOOT-INF/lib/jackson-core-2.21.8.jar",
           "AnalyzedBy": "jar"
@@ -3702,8 +3702,8 @@
             "Apache-2.0"
           ],
           "Layer": {
-            "Digest": "sha256:b06bad05ca30856970b3f740cff88cfdc121c4b395a4d443011006d85c49ba5a",
-            "DiffID": "sha256:1d8c42f848b105ef3091fdc594dd270c1524d729f92190f08fcb57ae51c88c42"
+            "Digest": "sha256:5e06d605ebc85c6c250698d05aeb03575abdcb5e7c299fc0be4488e2e2b35ab9",
+            "DiffID": "sha256:ea923db91802ae83d8f06614627049480a742f640d5015724968cda53598a912"
           },
           "FilePath": "app/app.jar/BOOT-INF/lib/jackson-databind-2.21.8.jar",
           "AnalyzedBy": "jar"
@@ -3719,8 +3719,8 @@
             "Apache-2.0"
           ],
           "Layer": {
-            "Digest": "sha256:b06bad05ca30856970b3f740cff88cfdc121c4b395a4d443011006d85c49ba5a",
-            "DiffID": "sha256:1d8c42f848b105ef3091fdc594dd270c1524d729f92190f08fcb57ae51c88c42"
+            "Digest": "sha256:5e06d605ebc85c6c250698d05aeb03575abdcb5e7c299fc0be4488e2e2b35ab9",
+            "DiffID": "sha256:ea923db91802ae83d8f06614627049480a742f640d5015724968cda53598a912"
           },
           "FilePath": "app/app.jar/BOOT-INF/lib/jackson-dataformat-toml-2.21.8.jar",
           "AnalyzedBy": "jar"
@@ -3736,8 +3736,8 @@
             "Apache-2.0"
           ],
           "Layer": {
-            "Digest": "sha256:b06bad05ca30856970b3f740cff88cfdc121c4b395a4d443011006d85c49ba5a",
-            "DiffID": "sha256:1d8c42f848b105ef3091fdc594dd270c1524d729f92190f08fcb57ae51c88c42"
+            "Digest": "sha256:5e06d605ebc85c6c250698d05aeb03575abdcb5e7c299fc0be4488e2e2b35ab9",
+            "DiffID": "sha256:ea923db91802ae83d8f06614627049480a742f640d5015724968cda53598a912"
           },
           "FilePath": "app/app.jar/BOOT-INF/lib/jackson-datatype-jdk8-2.21.8.jar",
           "AnalyzedBy": "jar"
@@ -3753,8 +3753,8 @@
             "Apache-2.0"
           ],
           "Layer": {
-            "Digest": "sha256:b06bad05ca30856970b3f740cff88cfdc121c4b395a4d443011006d85c49ba5a",
-            "DiffID": "sha256:1d8c42f848b105ef3091fdc594dd270c1524d729f92190f08fcb57ae51c88c42"
+            "Digest": "sha256:5e06d605ebc85c6c250698d05aeb03575abdcb5e7c299fc0be4488e2e2b35ab9",
+            "DiffID": "sha256:ea923db91802ae83d8f06614627049480a742f640d5015724968cda53598a912"
           },
           "FilePath": "app/app.jar/BOOT-INF/lib/jackson-datatype-jsr310-2.21.8.jar",
           "AnalyzedBy": "jar"
@@ -3770,8 +3770,8 @@
             "Apache-2.0"
           ],
           "Layer": {
-            "Digest": "sha256:b06bad05ca30856970b3f740cff88cfdc121c4b395a4d443011006d85c49ba5a",
-            "DiffID": "sha256:1d8c42f848b105ef3091fdc594dd270c1524d729f92190f08fcb57ae51c88c42"
+            "Digest": "sha256:5e06d605ebc85c6c250698d05aeb03575abdcb5e7c299fc0be4488e2e2b35ab9",
+            "DiffID": "sha256:ea923db91802ae83d8f06614627049480a742f640d5015724968cda53598a912"
           },
           "FilePath": "app/app.jar/BOOT-INF/lib/jackson-module-parameter-names-2.21.8.jar",
           "AnalyzedBy": "jar"
@@ -3787,8 +3787,8 @@
             "Apache-2.0"
           ],
           "Layer": {
-            "Digest": "sha256:b06bad05ca30856970b3f740cff88cfdc121c4b395a4d443011006d85c49ba5a",
-            "DiffID": "sha256:1d8c42f848b105ef3091fdc594dd270c1524d729f92190f08fcb57ae51c88c42"
+            "Digest": "sha256:5e06d605ebc85c6c250698d05aeb03575abdcb5e7c299fc0be4488e2e2b35ab9",
+            "DiffID": "sha256:ea923db91802ae83d8f06614627049480a742f640d5015724968cda53598a912"
           },
           "FilePath": "app/app.jar/BOOT-INF/lib/classmate-1.7.3.jar",
           "AnalyzedBy": "jar"
@@ -3801,8 +3801,8 @@
           },
           "Version": "0.0.1-SNAPSHOT",
           "Layer": {
-            "Digest": "sha256:b06bad05ca30856970b3f740cff88cfdc121c4b395a4d443011006d85c49ba5a",
-            "DiffID": "sha256:1d8c42f848b105ef3091fdc594dd270c1524d729f92190f08fcb57ae51c88c42"
+            "Digest": "sha256:5e06d605ebc85c6c250698d05aeb03575abdcb5e7c299fc0be4488e2e2b35ab9",
+            "DiffID": "sha256:ea923db91802ae83d8f06614627049480a742f640d5015724968cda53598a912"
           },
           "FilePath": "app/app.jar",
           "AnalyzedBy": "jar"
@@ -3818,8 +3818,8 @@
             "Apache-2.0"
           ],
           "Layer": {
-            "Digest": "sha256:b06bad05ca30856970b3f740cff88cfdc121c4b395a4d443011006d85c49ba5a",
-            "DiffID": "sha256:1d8c42f848b105ef3091fdc594dd270c1524d729f92190f08fcb57ae51c88c42"
+            "Digest": "sha256:5e06d605ebc85c6c250698d05aeb03575abdcb5e7c299fc0be4488e2e2b35ab9",
+            "DiffID": "sha256:ea923db91802ae83d8f06614627049480a742f640d5015724968cda53598a912"
           },
           "FilePath": "app/app.jar/BOOT-INF/lib/jffi-1.4.3-native.jar",
           "AnalyzedBy": "jar"
@@ -3836,8 +3836,8 @@
             "LGPL-3.0-only"
           ],
           "Layer": {
-            "Digest": "sha256:b06bad05ca30856970b3f740cff88cfdc121c4b395a4d443011006d85c49ba5a",
-            "DiffID": "sha256:1d8c42f848b105ef3091fdc594dd270c1524d729f92190f08fcb57ae51c88c42"
+            "Digest": "sha256:5e06d605ebc85c6c250698d05aeb03575abdcb5e7c299fc0be4488e2e2b35ab9",
+            "DiffID": "sha256:ea923db91802ae83d8f06614627049480a742f640d5015724968cda53598a912"
           },
           "FilePath": "app/app.jar/BOOT-INF/lib/jffi-1.4.3.jar",
           "AnalyzedBy": "jar"
@@ -3853,8 +3853,8 @@
             "Apache-2.0"
           ],
           "Layer": {
-            "Digest": "sha256:b06bad05ca30856970b3f740cff88cfdc121c4b395a4d443011006d85c49ba5a",
-            "DiffID": "sha256:1d8c42f848b105ef3091fdc594dd270c1524d729f92190f08fcb57ae51c88c42"
+            "Digest": "sha256:5e06d605ebc85c6c250698d05aeb03575abdcb5e7c299fc0be4488e2e2b35ab9",
+            "DiffID": "sha256:ea923db91802ae83d8f06614627049480a742f640d5015724968cda53598a912"
           },
           "FilePath": "app/app.jar/BOOT-INF/lib/jnr-a64asm-1.0.0.jar",
           "AnalyzedBy": "jar"
@@ -3870,8 +3870,8 @@
             "Apache-2.0"
           ],
           "Layer": {
-            "Digest": "sha256:b06bad05ca30856970b3f740cff88cfdc121c4b395a4d443011006d85c49ba5a",
-            "DiffID": "sha256:1d8c42f848b105ef3091fdc594dd270c1524d729f92190f08fcb57ae51c88c42"
+            "Digest": "sha256:5e06d605ebc85c6c250698d05aeb03575abdcb5e7c299fc0be4488e2e2b35ab9",
+            "DiffID": "sha256:ea923db91802ae83d8f06614627049480a742f640d5015724968cda53598a912"
           },
           "FilePath": "app/app.jar/BOOT-INF/lib/jnr-constants-0.11.2.jar",
           "AnalyzedBy": "jar"
@@ -3887,8 +3887,8 @@
             "Apache-2.0"
           ],
           "Layer": {
-            "Digest": "sha256:b06bad05ca30856970b3f740cff88cfdc121c4b395a4d443011006d85c49ba5a",
-            "DiffID": "sha256:1d8c42f848b105ef3091fdc594dd270c1524d729f92190f08fcb57ae51c88c42"
+            "Digest": "sha256:5e06d605ebc85c6c250698d05aeb03575abdcb5e7c299fc0be4488e2e2b35ab9",
+            "DiffID": "sha256:ea923db91802ae83d8f06614627049480a742f640d5015724968cda53598a912"
           },
           "FilePath": "app/app.jar/BOOT-INF/lib/jnr-enxio-0.33.3.jar",
           "AnalyzedBy": "jar"
@@ -3904,8 +3904,8 @@
             "Apache-2.0"
           ],
           "Layer": {
-            "Digest": "sha256:b06bad05ca30856970b3f740cff88cfdc121c4b395a4d443011006d85c49ba5a",
-            "DiffID": "sha256:1d8c42f848b105ef3091fdc594dd270c1524d729f92190f08fcb57ae51c88c42"
+            "Digest": "sha256:5e06d605ebc85c6c250698d05aeb03575abdcb5e7c299fc0be4488e2e2b35ab9",
+            "DiffID": "sha256:ea923db91802ae83d8f06614627049480a742f640d5015724968cda53598a912"
           },
           "FilePath": "app/app.jar/BOOT-INF/lib/jnr-ffi-2.3.3.jar",
           "AnalyzedBy": "jar"
@@ -3923,8 +3923,8 @@
             "LGPL-2.1-only"
           ],
           "Layer": {
-            "Digest": "sha256:b06bad05ca30856970b3f740cff88cfdc121c4b395a4d443011006d85c49ba5a",
-            "DiffID": "sha256:1d8c42f848b105ef3091fdc594dd270c1524d729f92190f08fcb57ae51c88c42"
+            "Digest": "sha256:5e06d605ebc85c6c250698d05aeb03575abdcb5e7c299fc0be4488e2e2b35ab9",
+            "DiffID": "sha256:ea923db91802ae83d8f06614627049480a742f640d5015724968cda53598a912"
           },
           "FilePath": "app/app.jar/BOOT-INF/lib/jnr-posix-3.2.4.jar",
           "AnalyzedBy": "jar"
@@ -3940,8 +3940,8 @@
             "Apache-2.0"
           ],
           "Layer": {
-            "Digest": "sha256:b06bad05ca30856970b3f740cff88cfdc121c4b395a4d443011006d85c49ba5a",
-            "DiffID": "sha256:1d8c42f848b105ef3091fdc594dd270c1524d729f92190f08fcb57ae51c88c42"
+            "Digest": "sha256:5e06d605ebc85c6c250698d05aeb03575abdcb5e7c299fc0be4488e2e2b35ab9",
+            "DiffID": "sha256:ea923db91802ae83d8f06614627049480a742f640d5015724968cda53598a912"
           },
           "FilePath": "app/app.jar/BOOT-INF/lib/jnr-unixsocket-0.39.5.jar",
           "AnalyzedBy": "jar"
@@ -3957,8 +3957,8 @@
             "MIT"
           ],
           "Layer": {
-            "Digest": "sha256:b06bad05ca30856970b3f740cff88cfdc121c4b395a4d443011006d85c49ba5a",
-            "DiffID": "sha256:1d8c42f848b105ef3091fdc594dd270c1524d729f92190f08fcb57ae51c88c42"
+            "Digest": "sha256:5e06d605ebc85c6c250698d05aeb03575abdcb5e7c299fc0be4488e2e2b35ab9",
+            "DiffID": "sha256:ea923db91802ae83d8f06614627049480a742f640d5015724968cda53598a912"
           },
           "FilePath": "app/app.jar/BOOT-INF/lib/jnr-x86asm-1.0.2.jar",
           "AnalyzedBy": "jar"
@@ -3974,8 +3974,8 @@
             "Apache-2.0"
           ],
           "Layer": {
-            "Digest": "sha256:b06bad05ca30856970b3f740cff88cfdc121c4b395a4d443011006d85c49ba5a",
-            "DiffID": "sha256:1d8c42f848b105ef3091fdc594dd270c1524d729f92190f08fcb57ae51c88c42"
+            "Digest": "sha256:5e06d605ebc85c6c250698d05aeb03575abdcb5e7c299fc0be4488e2e2b35ab9",
+            "DiffID": "sha256:ea923db91802ae83d8f06614627049480a742f640d5015724968cda53598a912"
           },
           "FilePath": "app/app.jar/BOOT-INF/lib/annotations-4.1.1.4.jar",
           "AnalyzedBy": "jar"
@@ -3991,8 +3991,8 @@
             "Apache-2.0"
           ],
           "Layer": {
-            "Digest": "sha256:b06bad05ca30856970b3f740cff88cfdc121c4b395a4d443011006d85c49ba5a",
-            "DiffID": "sha256:1d8c42f848b105ef3091fdc594dd270c1524d729f92190f08fcb57ae51c88c42"
+            "Digest": "sha256:5e06d605ebc85c6c250698d05aeb03575abdcb5e7c299fc0be4488e2e2b35ab9",
+            "DiffID": "sha256:ea923db91802ae83d8f06614627049480a742f640d5015724968cda53598a912"
           },
           "FilePath": "app/app.jar/BOOT-INF/lib/google-api-client-2.9.2.jar",
           "AnalyzedBy": "jar"
@@ -4008,8 +4008,8 @@
             "Apache-2.0"
           ],
           "Layer": {
-            "Digest": "sha256:b06bad05ca30856970b3f740cff88cfdc121c4b395a4d443011006d85c49ba5a",
-            "DiffID": "sha256:1d8c42f848b105ef3091fdc594dd270c1524d729f92190f08fcb57ae51c88c42"
+            "Digest": "sha256:5e06d605ebc85c6c250698d05aeb03575abdcb5e7c299fc0be4488e2e2b35ab9",
+            "DiffID": "sha256:ea923db91802ae83d8f06614627049480a742f640d5015724968cda53598a912"
           },
           "FilePath": "app/app.jar/BOOT-INF/lib/proto-google-cloud-sql-v1-0.5.0.jar",
           "AnalyzedBy": "jar"
@@ -4025,8 +4025,8 @@
             "Apache-2.0"
           ],
           "Layer": {
-            "Digest": "sha256:b06bad05ca30856970b3f740cff88cfdc121c4b395a4d443011006d85c49ba5a",
-            "DiffID": "sha256:1d8c42f848b105ef3091fdc594dd270c1524d729f92190f08fcb57ae51c88c42"
+            "Digest": "sha256:5e06d605ebc85c6c250698d05aeb03575abdcb5e7c299fc0be4488e2e2b35ab9",
+            "DiffID": "sha256:ea923db91802ae83d8f06614627049480a742f640d5015724968cda53598a912"
           },
           "FilePath": "app/app.jar/BOOT-INF/lib/proto-google-cloud-sql-v1beta4-0.5.0.jar",
           "AnalyzedBy": "jar"
@@ -4042,8 +4042,8 @@
             "Apache-2.0"
           ],
           "Layer": {
-            "Digest": "sha256:b06bad05ca30856970b3f740cff88cfdc121c4b395a4d443011006d85c49ba5a",
-            "DiffID": "sha256:1d8c42f848b105ef3091fdc594dd270c1524d729f92190f08fcb57ae51c88c42"
+            "Digest": "sha256:5e06d605ebc85c6c250698d05aeb03575abdcb5e7c299fc0be4488e2e2b35ab9",
+            "DiffID": "sha256:ea923db91802ae83d8f06614627049480a742f640d5015724968cda53598a912"
           },
           "FilePath": "app/app.jar/BOOT-INF/lib/proto-google-common-protos-2.78.0.jar",
           "AnalyzedBy": "jar"
@@ -4059,8 +4059,8 @@
             "Apache-2.0"
           ],
           "Layer": {
-            "Digest": "sha256:b06bad05ca30856970b3f740cff88cfdc121c4b395a4d443011006d85c49ba5a",
-            "DiffID": "sha256:1d8c42f848b105ef3091fdc594dd270c1524d729f92190f08fcb57ae51c88c42"
+            "Digest": "sha256:5e06d605ebc85c6c250698d05aeb03575abdcb5e7c299fc0be4488e2e2b35ab9",
+            "DiffID": "sha256:ea923db91802ae83d8f06614627049480a742f640d5015724968cda53598a912"
           },
           "FilePath": "app/app.jar/BOOT-INF/lib/proto-google-iam-v1-1.73.0.jar",
           "AnalyzedBy": "jar"
@@ -4073,8 +4073,8 @@
           },
           "Version": "2.70.0",
           "Layer": {
-            "Digest": "sha256:b06bad05ca30856970b3f740cff88cfdc121c4b395a4d443011006d85c49ba5a",
-            "DiffID": "sha256:1d8c42f848b105ef3091fdc594dd270c1524d729f92190f08fcb57ae51c88c42"
+            "Digest": "sha256:5e06d605ebc85c6c250698d05aeb03575abdcb5e7c299fc0be4488e2e2b35ab9",
+            "DiffID": "sha256:ea923db91802ae83d8f06614627049480a742f640d5015724968cda53598a912"
           },
           "FilePath": "app/app.jar/BOOT-INF/lib/api-common-2.70.0.jar",
           "AnalyzedBy": "jar"
@@ -4087,8 +4087,8 @@
           },
           "Version": "2.87.0",
           "Layer": {
-            "Digest": "sha256:b06bad05ca30856970b3f740cff88cfdc121c4b395a4d443011006d85c49ba5a",
-            "DiffID": "sha256:1d8c42f848b105ef3091fdc594dd270c1524d729f92190f08fcb57ae51c88c42"
+            "Digest": "sha256:5e06d605ebc85c6c250698d05aeb03575abdcb5e7c299fc0be4488e2e2b35ab9",
+            "DiffID": "sha256:ea923db91802ae83d8f06614627049480a742f640d5015724968cda53598a912"
           },
           "FilePath": "app/app.jar/BOOT-INF/lib/gax-2.87.0.jar",
           "AnalyzedBy": "jar"
@@ -4101,8 +4101,8 @@
           },
           "Version": "2.87.0",
           "Layer": {
-            "Digest": "sha256:b06bad05ca30856970b3f740cff88cfdc121c4b395a4d443011006d85c49ba5a",
-            "DiffID": "sha256:1d8c42f848b105ef3091fdc594dd270c1524d729f92190f08fcb57ae51c88c42"
+            "Digest": "sha256:5e06d605ebc85c6c250698d05aeb03575abdcb5e7c299fc0be4488e2e2b35ab9",
+            "DiffID": "sha256:ea923db91802ae83d8f06614627049480a742f640d5015724968cda53598a912"
           },
           "FilePath": "app/app.jar/BOOT-INF/lib/gax-grpc-2.87.0.jar",
           "AnalyzedBy": "jar"
@@ -4115,8 +4115,8 @@
           },
           "Version": "2.87.0",
           "Layer": {
-            "Digest": "sha256:b06bad05ca30856970b3f740cff88cfdc121c4b395a4d443011006d85c49ba5a",
-            "DiffID": "sha256:1d8c42f848b105ef3091fdc594dd270c1524d729f92190f08fcb57ae51c88c42"
+            "Digest": "sha256:5e06d605ebc85c6c250698d05aeb03575abdcb5e7c299fc0be4488e2e2b35ab9",
+            "DiffID": "sha256:ea923db91802ae83d8f06614627049480a742f640d5015724968cda53598a912"
           },
           "FilePath": "app/app.jar/BOOT-INF/lib/gax-httpjson-2.87.0.jar",
           "AnalyzedBy": "jar"
@@ -4132,8 +4132,8 @@
             "Apache-2.0"
           ],
           "Layer": {
-            "Digest": "sha256:b06bad05ca30856970b3f740cff88cfdc121c4b395a4d443011006d85c49ba5a",
-            "DiffID": "sha256:1d8c42f848b105ef3091fdc594dd270c1524d729f92190f08fcb57ae51c88c42"
+            "Digest": "sha256:5e06d605ebc85c6c250698d05aeb03575abdcb5e7c299fc0be4488e2e2b35ab9",
+            "DiffID": "sha256:ea923db91802ae83d8f06614627049480a742f640d5015724968cda53598a912"
           },
           "FilePath": "app/app.jar/BOOT-INF/lib/google-api-services-sqladmin-v1beta4-rev20260929-2.0.0.jar",
           "AnalyzedBy": "jar"
@@ -4146,8 +4146,8 @@
           },
           "Version": "1.54.0",
           "Layer": {
-            "Digest": "sha256:b06bad05ca30856970b3f740cff88cfdc121c4b395a4d443011006d85c49ba5a",
-            "DiffID": "sha256:1d8c42f848b105ef3091fdc594dd270c1524d729f92190f08fcb57ae51c88c42"
+            "Digest": "sha256:5e06d605ebc85c6c250698d05aeb03575abdcb5e7c299fc0be4488e2e2b35ab9",
+            "DiffID": "sha256:ea923db91802ae83d8f06614627049480a742f640d5015724968cda53598a912"
           },
           "FilePath": "app/app.jar/BOOT-INF/lib/google-auth-library-credentials-1.54.0.jar",
           "AnalyzedBy": "jar"
@@ -4160,8 +4160,8 @@
           },
           "Version": "1.54.0",
           "Layer": {
-            "Digest": "sha256:b06bad05ca30856970b3f740cff88cfdc121c4b395a4d443011006d85c49ba5a",
-            "DiffID": "sha256:1d8c42f848b105ef3091fdc594dd270c1524d729f92190f08fcb57ae51c88c42"
+            "Digest": "sha256:5e06d605ebc85c6c250698d05aeb03575abdcb5e7c299fc0be4488e2e2b35ab9",
+            "DiffID": "sha256:ea923db91802ae83d8f06614627049480a742f640d5015724968cda53598a912"
           },
           "FilePath": "app/app.jar/BOOT-INF/lib/google-auth-library-oauth2-http-1.54.0.jar",
           "AnalyzedBy": "jar"
@@ -4174,8 +4174,8 @@
           },
           "Version": "1.11.0",
           "Layer": {
-            "Digest": "sha256:b06bad05ca30856970b3f740cff88cfdc121c4b395a4d443011006d85c49ba5a",
-            "DiffID": "sha256:1d8c42f848b105ef3091fdc594dd270c1524d729f92190f08fcb57ae51c88c42"
+            "Digest": "sha256:5e06d605ebc85c6c250698d05aeb03575abdcb5e7c299fc0be4488e2e2b35ab9",
+            "DiffID": "sha256:ea923db91802ae83d8f06614627049480a742f640d5015724968cda53598a912"
           },
           "FilePath": "app/app.jar/BOOT-INF/lib/auto-value-annotations-1.11.0.jar",
           "AnalyzedBy": "jar"
@@ -4188,8 +4188,8 @@
           },
           "Version": "1.30.2",
           "Layer": {
-            "Digest": "sha256:b06bad05ca30856970b3f740cff88cfdc121c4b395a4d443011006d85c49ba5a",
-            "DiffID": "sha256:1d8c42f848b105ef3091fdc594dd270c1524d729f92190f08fcb57ae51c88c42"
+            "Digest": "sha256:5e06d605ebc85c6c250698d05aeb03575abdcb5e7c299fc0be4488e2e2b35ab9",
+            "DiffID": "sha256:ea923db91802ae83d8f06614627049480a742f640d5015724968cda53598a912"
           },
           "FilePath": "app/app.jar/BOOT-INF/lib/jdbc-socket-factory-core-1.30.2.jar",
           "AnalyzedBy": "jar"
@@ -4202,8 +4202,8 @@
           },
           "Version": "1.30.2",
           "Layer": {
-            "Digest": "sha256:b06bad05ca30856970b3f740cff88cfdc121c4b395a4d443011006d85c49ba5a",
-            "DiffID": "sha256:1d8c42f848b105ef3091fdc594dd270c1524d729f92190f08fcb57ae51c88c42"
+            "Digest": "sha256:5e06d605ebc85c6c250698d05aeb03575abdcb5e7c299fc0be4488e2e2b35ab9",
+            "DiffID": "sha256:ea923db91802ae83d8f06614627049480a742f640d5015724968cda53598a912"
           },
           "FilePath": "app/app.jar/BOOT-INF/lib/postgres-socket-factory-1.30.2.jar",
           "AnalyzedBy": "jar"
@@ -4216,8 +4216,8 @@
           },
           "Version": "1.30.2",
           "Layer": {
-            "Digest": "sha256:b06bad05ca30856970b3f740cff88cfdc121c4b395a4d443011006d85c49ba5a",
-            "DiffID": "sha256:1d8c42f848b105ef3091fdc594dd270c1524d729f92190f08fcb57ae51c88c42"
+            "Digest": "sha256:5e06d605ebc85c6c250698d05aeb03575abdcb5e7c299fc0be4488e2e2b35ab9",
+            "DiffID": "sha256:ea923db91802ae83d8f06614627049480a742f640d5015724968cda53598a912"
           },
           "FilePath": "app/app.jar/BOOT-INF/lib/schemas-1.30.2.jar",
           "AnalyzedBy": "jar"
@@ -4233,8 +4233,8 @@
             "Apache-2.0"
           ],
           "Layer": {
-            "Digest": "sha256:b06bad05ca30856970b3f740cff88cfdc121c4b395a4d443011006d85c49ba5a",
-            "DiffID": "sha256:1d8c42f848b105ef3091fdc594dd270c1524d729f92190f08fcb57ae51c88c42"
+            "Digest": "sha256:5e06d605ebc85c6c250698d05aeb03575abdcb5e7c299fc0be4488e2e2b35ab9",
+            "DiffID": "sha256:ea923db91802ae83d8f06614627049480a742f640d5015724968cda53598a912"
           },
           "FilePath": "app/app.jar/BOOT-INF/lib/google-cloud-sql-0.5.0.jar",
           "AnalyzedBy": "jar"
@@ -4250,8 +4250,8 @@
             "Apache-2.0"
           ],
           "Layer": {
-            "Digest": "sha256:b06bad05ca30856970b3f740cff88cfdc121c4b395a4d443011006d85c49ba5a",
-            "DiffID": "sha256:1d8c42f848b105ef3091fdc594dd270c1524d729f92190f08fcb57ae51c88c42"
+            "Digest": "sha256:5e06d605ebc85c6c250698d05aeb03575abdcb5e7c299fc0be4488e2e2b35ab9",
+            "DiffID": "sha256:ea923db91802ae83d8f06614627049480a742f640d5015724968cda53598a912"
           },
           "FilePath": "app/app.jar/BOOT-INF/lib/jsr305-3.0.2.jar",
           "AnalyzedBy": "jar"
@@ -4267,8 +4267,8 @@
             "Apache-2.0"
           ],
           "Layer": {
-            "Digest": "sha256:b06bad05ca30856970b3f740cff88cfdc121c4b395a4d443011006d85c49ba5a",
-            "DiffID": "sha256:1d8c42f848b105ef3091fdc594dd270c1524d729f92190f08fcb57ae51c88c42"
+            "Digest": "sha256:5e06d605ebc85c6c250698d05aeb03575abdcb5e7c299fc0be4488e2e2b35ab9",
+            "DiffID": "sha256:ea923db91802ae83d8f06614627049480a742f640d5015724968cda53598a912"
           },
           "FilePath": "app/app.jar/BOOT-INF/lib/gson-2.13.2.jar",
           "AnalyzedBy": "jar"
@@ -4284,8 +4284,8 @@
             "Apache-2.0"
           ],
           "Layer": {
-            "Digest": "sha256:b06bad05ca30856970b3f740cff88cfdc121c4b395a4d443011006d85c49ba5a",
-            "DiffID": "sha256:1d8c42f848b105ef3091fdc594dd270c1524d729f92190f08fcb57ae51c88c42"
+            "Digest": "sha256:5e06d605ebc85c6c250698d05aeb03575abdcb5e7c299fc0be4488e2e2b35ab9",
+            "DiffID": "sha256:ea923db91802ae83d8f06614627049480a742f640d5015724968cda53598a912"
           },
           "FilePath": "app/app.jar/BOOT-INF/lib/error_prone_annotations-2.50.0.jar",
           "AnalyzedBy": "jar"
@@ -4301,8 +4301,8 @@
             "Apache-2.0"
           ],
           "Layer": {
-            "Digest": "sha256:b06bad05ca30856970b3f740cff88cfdc121c4b395a4d443011006d85c49ba5a",
-            "DiffID": "sha256:1d8c42f848b105ef3091fdc594dd270c1524d729f92190f08fcb57ae51c88c42"
+            "Digest": "sha256:5e06d605ebc85c6c250698d05aeb03575abdcb5e7c299fc0be4488e2e2b35ab9",
+            "DiffID": "sha256:ea923db91802ae83d8f06614627049480a742f640d5015724968cda53598a912"
           },
           "FilePath": "app/app.jar/BOOT-INF/lib/failureaccess-1.0.3.jar",
           "AnalyzedBy": "jar"
@@ -4318,8 +4318,8 @@
             "Apache-2.0"
           ],
           "Layer": {
-            "Digest": "sha256:b06bad05ca30856970b3f740cff88cfdc121c4b395a4d443011006d85c49ba5a",
-            "DiffID": "sha256:1d8c42f848b105ef3091fdc594dd270c1524d729f92190f08fcb57ae51c88c42"
+            "Digest": "sha256:5e06d605ebc85c6c250698d05aeb03575abdcb5e7c299fc0be4488e2e2b35ab9",
+            "DiffID": "sha256:ea923db91802ae83d8f06614627049480a742f640d5015724968cda53598a912"
           },
           "FilePath": "app/app.jar/BOOT-INF/lib/guava-33.7.2-jre.jar",
           "AnalyzedBy": "jar"
@@ -4332,8 +4332,8 @@
           },
           "Version": "9999.0-empty-to-avoid-conflict-with-guava",
           "Layer": {
-            "Digest": "sha256:b06bad05ca30856970b3f740cff88cfdc121c4b395a4d443011006d85c49ba5a",
-            "DiffID": "sha256:1d8c42f848b105ef3091fdc594dd270c1524d729f92190f08fcb57ae51c88c42"
+            "Digest": "sha256:5e06d605ebc85c6c250698d05aeb03575abdcb5e7c299fc0be4488e2e2b35ab9",
+            "DiffID": "sha256:ea923db91802ae83d8f06614627049480a742f640d5015724968cda53598a912"
           },
           "FilePath": "app/app.jar/BOOT-INF/lib/listenablefuture-9999.0-empty-to-avoid-conflict-with-guava.jar",
           "AnalyzedBy": "jar"
@@ -4349,8 +4349,8 @@
             "Apache-2.0"
           ],
           "Layer": {
-            "Digest": "sha256:b06bad05ca30856970b3f740cff88cfdc121c4b395a4d443011006d85c49ba5a",
-            "DiffID": "sha256:1d8c42f848b105ef3091fdc594dd270c1524d729f92190f08fcb57ae51c88c42"
+            "Digest": "sha256:5e06d605ebc85c6c250698d05aeb03575abdcb5e7c299fc0be4488e2e2b35ab9",
+            "DiffID": "sha256:ea923db91802ae83d8f06614627049480a742f640d5015724968cda53598a912"
           },
           "FilePath": "app/app.jar/BOOT-INF/lib/google-http-client-2.2.0.jar",
           "AnalyzedBy": "jar"
@@ -4366,8 +4366,8 @@
             "Apache-2.0"
           ],
           "Layer": {
-            "Digest": "sha256:b06bad05ca30856970b3f740cff88cfdc121c4b395a4d443011006d85c49ba5a",
-            "DiffID": "sha256:1d8c42f848b105ef3091fdc594dd270c1524d729f92190f08fcb57ae51c88c42"
+            "Digest": "sha256:5e06d605ebc85c6c250698d05aeb03575abdcb5e7c299fc0be4488e2e2b35ab9",
+            "DiffID": "sha256:ea923db91802ae83d8f06614627049480a742f640d5015724968cda53598a912"
           },
           "FilePath": "app/app.jar/BOOT-INF/lib/google-http-client-apache-v2-2.0.0.jar",
           "AnalyzedBy": "jar"
@@ -4380,8 +4380,8 @@
           },
           "Version": "2.2.0",
           "Layer": {
-            "Digest": "sha256:b06bad05ca30856970b3f740cff88cfdc121c4b395a4d443011006d85c49ba5a",
-            "DiffID": "sha256:1d8c42f848b105ef3091fdc594dd270c1524d729f92190f08fcb57ae51c88c42"
+            "Digest": "sha256:5e06d605ebc85c6c250698d05aeb03575abdcb5e7c299fc0be4488e2e2b35ab9",
+            "DiffID": "sha256:ea923db91802ae83d8f06614627049480a742f640d5015724968cda53598a912"
           },
           "FilePath": "app/app.jar/BOOT-INF/lib/google-http-client-gson-2.2.0.jar",
           "AnalyzedBy": "jar"
@@ -4397,8 +4397,8 @@
             "Apache-2.0"
           ],
           "Layer": {
-            "Digest": "sha256:b06bad05ca30856970b3f740cff88cfdc121c4b395a4d443011006d85c49ba5a",
-            "DiffID": "sha256:1d8c42f848b105ef3091fdc594dd270c1524d729f92190f08fcb57ae51c88c42"
+            "Digest": "sha256:5e06d605ebc85c6c250698d05aeb03575abdcb5e7c299fc0be4488e2e2b35ab9",
+            "DiffID": "sha256:ea923db91802ae83d8f06614627049480a742f640d5015724968cda53598a912"
           },
           "FilePath": "app/app.jar/BOOT-INF/lib/j2objc-annotations-3.0.0.jar",
           "AnalyzedBy": "jar"
@@ -4414,8 +4414,8 @@
             "Apache-2.0"
           ],
           "Layer": {
-            "Digest": "sha256:b06bad05ca30856970b3f740cff88cfdc121c4b395a4d443011006d85c49ba5a",
-            "DiffID": "sha256:1d8c42f848b105ef3091fdc594dd270c1524d729f92190f08fcb57ae51c88c42"
+            "Digest": "sha256:5e06d605ebc85c6c250698d05aeb03575abdcb5e7c299fc0be4488e2e2b35ab9",
+            "DiffID": "sha256:ea923db91802ae83d8f06614627049480a742f640d5015724968cda53598a912"
           },
           "FilePath": "app/app.jar/BOOT-INF/lib/google-oauth-client-1.39.0.jar",
           "AnalyzedBy": "jar"
@@ -4431,8 +4431,8 @@
             "BSD-3-Clause"
           ],
           "Layer": {
-            "Digest": "sha256:b06bad05ca30856970b3f740cff88cfdc121c4b395a4d443011006d85c49ba5a",
-            "DiffID": "sha256:1d8c42f848b105ef3091fdc594dd270c1524d729f92190f08fcb57ae51c88c42"
+            "Digest": "sha256:5e06d605ebc85c6c250698d05aeb03575abdcb5e7c299fc0be4488e2e2b35ab9",
+            "DiffID": "sha256:ea923db91802ae83d8f06614627049480a742f640d5015724968cda53598a912"
           },
           "FilePath": "app/app.jar/BOOT-INF/lib/protobuf-java-4.36.2.jar",
           "AnalyzedBy": "jar"
@@ -4448,8 +4448,8 @@
             "BSD-3-Clause"
           ],
           "Layer": {
-            "Digest": "sha256:b06bad05ca30856970b3f740cff88cfdc121c4b395a4d443011006d85c49ba5a",
-            "DiffID": "sha256:1d8c42f848b105ef3091fdc594dd270c1524d729f92190f08fcb57ae51c88c42"
+            "Digest": "sha256:5e06d605ebc85c6c250698d05aeb03575abdcb5e7c299fc0be4488e2e2b35ab9",
+            "DiffID": "sha256:ea923db91802ae83d8f06614627049480a742f640d5015724968cda53598a912"
           },
           "FilePath": "app/app.jar/BOOT-INF/lib/protobuf-java-util-4.33.6.jar",
           "AnalyzedBy": "jar"
@@ -4462,8 +4462,8 @@
           },
           "Version": "1.8",
           "Layer": {
-            "Digest": "sha256:b06bad05ca30856970b3f740cff88cfdc121c4b395a4d443011006d85c49ba5a",
-            "DiffID": "sha256:1d8c42f848b105ef3091fdc594dd270c1524d729f92190f08fcb57ae51c88c42"
+            "Digest": "sha256:5e06d605ebc85c6c250698d05aeb03575abdcb5e7c299fc0be4488e2e2b35ab9",
+            "DiffID": "sha256:ea923db91802ae83d8f06614627049480a742f640d5015724968cda53598a912"
           },
           "FilePath": "app/app.jar/BOOT-INF/lib/re2j-1.8.jar",
           "AnalyzedBy": "jar"
@@ -4479,8 +4479,8 @@
             "BSD-3-Clause"
           ],
           "Layer": {
-            "Digest": "sha256:b06bad05ca30856970b3f740cff88cfdc121c4b395a4d443011006d85c49ba5a",
-            "DiffID": "sha256:1d8c42f848b105ef3091fdc594dd270c1524d729f92190f08fcb57ae51c88c42"
+            "Digest": "sha256:5e06d605ebc85c6c250698d05aeb03575abdcb5e7c299fc0be4488e2e2b35ab9",
+            "DiffID": "sha256:ea923db91802ae83d8f06614627049480a742f640d5015724968cda53598a912"
           },
           "FilePath": "app/app.jar/BOOT-INF/lib/istack-commons-runtime-4.1.2.jar",
           "AnalyzedBy": "jar"
@@ -4496,8 +4496,8 @@
             "Apache-2.0"
           ],
           "Layer": {
-            "Digest": "sha256:b06bad05ca30856970b3f740cff88cfdc121c4b395a4d443011006d85c49ba5a",
-            "DiffID": "sha256:1d8c42f848b105ef3091fdc594dd270c1524d729f92190f08fcb57ae51c88c42"
+            "Digest": "sha256:5e06d605ebc85c6c250698d05aeb03575abdcb5e7c299fc0be4488e2e2b35ab9",
+            "DiffID": "sha256:ea923db91802ae83d8f06614627049480a742f640d5015724968cda53598a912"
           },
           "FilePath": "app/app.jar/BOOT-INF/lib/HikariCP-6.3.3.jar",
           "AnalyzedBy": "jar"
@@ -4513,8 +4513,8 @@
             "Apache-2.0"
           ],
           "Layer": {
-            "Digest": "sha256:b06bad05ca30856970b3f740cff88cfdc121c4b395a4d443011006d85c49ba5a",
-            "DiffID": "sha256:1d8c42f848b105ef3091fdc594dd270c1524d729f92190f08fcb57ae51c88c42"
+            "Digest": "sha256:5e06d605ebc85c6c250698d05aeb03575abdcb5e7c299fc0be4488e2e2b35ab9",
+            "DiffID": "sha256:ea923db91802ae83d8f06614627049480a742f640d5015724968cda53598a912"
           },
           "FilePath": "app/app.jar/BOOT-INF/lib/commons-codec-1.18.0.jar",
           "AnalyzedBy": "jar"
@@ -4527,8 +4527,8 @@
           },
           "Version": "0.13.0",
           "Layer": {
-            "Digest": "sha256:b06bad05ca30856970b3f740cff88cfdc121c4b395a4d443011006d85c49ba5a",
-            "DiffID": "sha256:1d8c42f848b105ef3091fdc594dd270c1524d729f92190f08fcb57ae51c88c42"
+            "Digest": "sha256:5e06d605ebc85c6c250698d05aeb03575abdcb5e7c299fc0be4488e2e2b35ab9",
+            "DiffID": "sha256:ea923db91802ae83d8f06614627049480a742f640d5015724968cda53598a912"
           },
           "FilePath": "app/app.jar/BOOT-INF/lib/common-0.13.0.jar",
           "AnalyzedBy": "jar"
@@ -4541,8 +4541,8 @@
           },
           "Version": "0.12.0",
           "Layer": {
-            "Digest": "sha256:b06bad05ca30856970b3f740cff88cfdc121c4b395a4d443011006d85c49ba5a",
-            "DiffID": "sha256:1d8c42f848b105ef3091fdc594dd270c1524d729f92190f08fcb57ae51c88c42"
+            "Digest": "sha256:5e06d605ebc85c6c250698d05aeb03575abdcb5e7c299fc0be4488e2e2b35ab9",
+            "DiffID": "sha256:ea923db91802ae83d8f06614627049480a742f640d5015724968cda53598a912"
           },
           "FilePath": "app/app.jar/BOOT-INF/lib/protobuf-0.13.0.jar",
           "AnalyzedBy": "jar"
@@ -4555,8 +4555,8 @@
           },
           "Version": "0.13.0",
           "Layer": {
-            "Digest": "sha256:b06bad05ca30856970b3f740cff88cfdc121c4b395a4d443011006d85c49ba5a",
-            "DiffID": "sha256:1d8c42f848b105ef3091fdc594dd270c1524d729f92190f08fcb57ae51c88c42"
+            "Digest": "sha256:5e06d605ebc85c6c250698d05aeb03575abdcb5e7c299fc0be4488e2e2b35ab9",
+            "DiffID": "sha256:ea923db91802ae83d8f06614627049480a742f640d5015724968cda53598a912"
           },
           "FilePath": "app/app.jar/BOOT-INF/lib/runtime-0.13.0.jar",
           "AnalyzedBy": "jar"
@@ -4572,8 +4572,8 @@
             "BSD-3-Clause"
           ],
           "Layer": {
-            "Digest": "sha256:b06bad05ca30856970b3f740cff88cfdc121c4b395a4d443011006d85c49ba5a",
-            "DiffID": "sha256:1d8c42f848b105ef3091fdc594dd270c1524d729f92190f08fcb57ae51c88c42"
+            "Digest": "sha256:5e06d605ebc85c6c250698d05aeb03575abdcb5e7c299fc0be4488e2e2b35ab9",
+            "DiffID": "sha256:ea923db91802ae83d8f06614627049480a742f640d5015724968cda53598a912"
           },
           "FilePath": "app/app.jar/BOOT-INF/lib/dnsjava-3.6.5.jar",
           "AnalyzedBy": "jar"
@@ -4586,8 +4586,8 @@
           },
           "Version": "1.83.0",
           "Layer": {
-            "Digest": "sha256:b06bad05ca30856970b3f740cff88cfdc121c4b395a4d443011006d85c49ba5a",
-            "DiffID": "sha256:1d8c42f848b105ef3091fdc594dd270c1524d729f92190f08fcb57ae51c88c42"
+            "Digest": "sha256:5e06d605ebc85c6c250698d05aeb03575abdcb5e7c299fc0be4488e2e2b35ab9",
+            "DiffID": "sha256:ea923db91802ae83d8f06614627049480a742f640d5015724968cda53598a912"
           },
           "FilePath": "app/app.jar/BOOT-INF/lib/grpc-alts-1.83.0.jar",
           "AnalyzedBy": "jar"
@@ -4600,8 +4600,8 @@
           },
           "Version": "1.84.2",
           "Layer": {
-            "Digest": "sha256:b06bad05ca30856970b3f740cff88cfdc121c4b395a4d443011006d85c49ba5a",
-            "DiffID": "sha256:1d8c42f848b105ef3091fdc594dd270c1524d729f92190f08fcb57ae51c88c42"
+            "Digest": "sha256:5e06d605ebc85c6c250698d05aeb03575abdcb5e7c299fc0be4488e2e2b35ab9",
+            "DiffID": "sha256:ea923db91802ae83d8f06614627049480a742f640d5015724968cda53598a912"
           },
           "FilePath": "app/app.jar/BOOT-INF/lib/grpc-api-1.84.2.jar",
           "AnalyzedBy": "jar"
@@ -4614,8 +4614,8 @@
           },
           "Version": "1.83.0",
           "Layer": {
-            "Digest": "sha256:b06bad05ca30856970b3f740cff88cfdc121c4b395a4d443011006d85c49ba5a",
-            "DiffID": "sha256:1d8c42f848b105ef3091fdc594dd270c1524d729f92190f08fcb57ae51c88c42"
+            "Digest": "sha256:5e06d605ebc85c6c250698d05aeb03575abdcb5e7c299fc0be4488e2e2b35ab9",
+            "DiffID": "sha256:ea923db91802ae83d8f06614627049480a742f640d5015724968cda53598a912"
           },
           "FilePath": "app/app.jar/BOOT-INF/lib/grpc-auth-1.83.0.jar",
           "AnalyzedBy": "jar"
@@ -4628,8 +4628,8 @@
           },
           "Version": "1.70.0",
           "Layer": {
-            "Digest": "sha256:b06bad05ca30856970b3f740cff88cfdc121c4b395a4d443011006d85c49ba5a",
-            "DiffID": "sha256:1d8c42f848b105ef3091fdc594dd270c1524d729f92190f08fcb57ae51c88c42"
+            "Digest": "sha256:5e06d605ebc85c6c250698d05aeb03575abdcb5e7c299fc0be4488e2e2b35ab9",
+            "DiffID": "sha256:ea923db91802ae83d8f06614627049480a742f640d5015724968cda53598a912"
           },
           "FilePath": "app/app.jar/BOOT-INF/lib/grpc-context-1.70.0.jar",
           "AnalyzedBy": "jar"
@@ -4642,8 +4642,8 @@
           },
           "Version": "1.83.0",
           "Layer": {
-            "Digest": "sha256:b06bad05ca30856970b3f740cff88cfdc121c4b395a4d443011006d85c49ba5a",
-            "DiffID": "sha256:1d8c42f848b105ef3091fdc594dd270c1524d729f92190f08fcb57ae51c88c42"
+            "Digest": "sha256:5e06d605ebc85c6c250698d05aeb03575abdcb5e7c299fc0be4488e2e2b35ab9",
+            "DiffID": "sha256:ea923db91802ae83d8f06614627049480a742f640d5015724968cda53598a912"
           },
           "FilePath": "app/app.jar/BOOT-INF/lib/grpc-core-1.83.0.jar",
           "AnalyzedBy": "jar"
@@ -4656,8 +4656,8 @@
           },
           "Version": "1.83.0",
           "Layer": {
-            "Digest": "sha256:b06bad05ca30856970b3f740cff88cfdc121c4b395a4d443011006d85c49ba5a",
-            "DiffID": "sha256:1d8c42f848b105ef3091fdc594dd270c1524d729f92190f08fcb57ae51c88c42"
+            "Digest": "sha256:5e06d605ebc85c6c250698d05aeb03575abdcb5e7c299fc0be4488e2e2b35ab9",
+            "DiffID": "sha256:ea923db91802ae83d8f06614627049480a742f640d5015724968cda53598a912"
           },
           "FilePath": "app/app.jar/BOOT-INF/lib/grpc-googleapis-1.83.0.jar",
           "AnalyzedBy": "jar"
@@ -4670,8 +4670,8 @@
           },
           "Version": "1.83.0",
           "Layer": {
-            "Digest": "sha256:b06bad05ca30856970b3f740cff88cfdc121c4b395a4d443011006d85c49ba5a",
-            "DiffID": "sha256:1d8c42f848b105ef3091fdc594dd270c1524d729f92190f08fcb57ae51c88c42"
+            "Digest": "sha256:5e06d605ebc85c6c250698d05aeb03575abdcb5e7c299fc0be4488e2e2b35ab9",
+            "DiffID": "sha256:ea923db91802ae83d8f06614627049480a742f640d5015724968cda53598a912"
           },
           "FilePath": "app/app.jar/BOOT-INF/lib/grpc-inprocess-1.83.0.jar",
           "AnalyzedBy": "jar"
@@ -4687,8 +4687,8 @@
             "Apache-2.0"
           ],
           "Layer": {
-            "Digest": "sha256:b06bad05ca30856970b3f740cff88cfdc121c4b395a4d443011006d85c49ba5a",
-            "DiffID": "sha256:1d8c42f848b105ef3091fdc594dd270c1524d729f92190f08fcb57ae51c88c42"
+            "Digest": "sha256:5e06d605ebc85c6c250698d05aeb03575abdcb5e7c299fc0be4488e2e2b35ab9",
+            "DiffID": "sha256:ea923db91802ae83d8f06614627049480a742f640d5015724968cda53598a912"
           },
           "FilePath": "app/app.jar/BOOT-INF/lib/grpc-netty-shaded-1.83.0.jar",
           "AnalyzedBy": "jar"
@@ -4701,8 +4701,8 @@
           },
           "Version": "1.83.0",
           "Layer": {
-            "Digest": "sha256:b06bad05ca30856970b3f740cff88cfdc121c4b395a4d443011006d85c49ba5a",
-            "DiffID": "sha256:1d8c42f848b105ef3091fdc594dd270c1524d729f92190f08fcb57ae51c88c42"
+            "Digest": "sha256:5e06d605ebc85c6c250698d05aeb03575abdcb5e7c299fc0be4488e2e2b35ab9",
+            "DiffID": "sha256:ea923db91802ae83d8f06614627049480a742f640d5015724968cda53598a912"
           },
           "FilePath": "app/app.jar/BOOT-INF/lib/grpc-protobuf-1.83.0.jar",
           "AnalyzedBy": "jar"
@@ -4715,8 +4715,8 @@
           },
           "Version": "1.83.0",
           "Layer": {
-            "Digest": "sha256:b06bad05ca30856970b3f740cff88cfdc121c4b395a4d443011006d85c49ba5a",
-            "DiffID": "sha256:1d8c42f848b105ef3091fdc594dd270c1524d729f92190f08fcb57ae51c88c42"
+            "Digest": "sha256:5e06d605ebc85c6c250698d05aeb03575abdcb5e7c299fc0be4488e2e2b35ab9",
+            "DiffID": "sha256:ea923db91802ae83d8f06614627049480a742f640d5015724968cda53598a912"
           },
           "FilePath": "app/app.jar/BOOT-INF/lib/grpc-protobuf-lite-1.83.0.jar",
           "AnalyzedBy": "jar"
@@ -4729,8 +4729,8 @@
           },
           "Version": "1.83.0",
           "Layer": {
-            "Digest": "sha256:b06bad05ca30856970b3f740cff88cfdc121c4b395a4d443011006d85c49ba5a",
-            "DiffID": "sha256:1d8c42f848b105ef3091fdc594dd270c1524d729f92190f08fcb57ae51c88c42"
+            "Digest": "sha256:5e06d605ebc85c6c250698d05aeb03575abdcb5e7c299fc0be4488e2e2b35ab9",
+            "DiffID": "sha256:ea923db91802ae83d8f06614627049480a742f640d5015724968cda53598a912"
           },
           "FilePath": "app/app.jar/BOOT-INF/lib/grpc-services-1.83.0.jar",
           "AnalyzedBy": "jar"
@@ -4743,8 +4743,8 @@
           },
           "Version": "1.83.0",
           "Layer": {
-            "Digest": "sha256:b06bad05ca30856970b3f740cff88cfdc121c4b395a4d443011006d85c49ba5a",
-            "DiffID": "sha256:1d8c42f848b105ef3091fdc594dd270c1524d729f92190f08fcb57ae51c88c42"
+            "Digest": "sha256:5e06d605ebc85c6c250698d05aeb03575abdcb5e7c299fc0be4488e2e2b35ab9",
+            "DiffID": "sha256:ea923db91802ae83d8f06614627049480a742f640d5015724968cda53598a912"
           },
           "FilePath": "app/app.jar/BOOT-INF/lib/grpc-stub-1.83.0.jar",
           "AnalyzedBy": "jar"
@@ -4757,8 +4757,8 @@
           },
           "Version": "1.83.0",
           "Layer": {
-            "Digest": "sha256:b06bad05ca30856970b3f740cff88cfdc121c4b395a4d443011006d85c49ba5a",
-            "DiffID": "sha256:1d8c42f848b105ef3091fdc594dd270c1524d729f92190f08fcb57ae51c88c42"
+            "Digest": "sha256:5e06d605ebc85c6c250698d05aeb03575abdcb5e7c299fc0be4488e2e2b35ab9",
+            "DiffID": "sha256:ea923db91802ae83d8f06614627049480a742f640d5015724968cda53598a912"
           },
           "FilePath": "app/app.jar/BOOT-INF/lib/grpc-util-1.83.0.jar",
           "AnalyzedBy": "jar"
@@ -4771,8 +4771,8 @@
           },
           "Version": "1.83.0",
           "Layer": {
-            "Digest": "sha256:b06bad05ca30856970b3f740cff88cfdc121c4b395a4d443011006d85c49ba5a",
-            "DiffID": "sha256:1d8c42f848b105ef3091fdc594dd270c1524d729f92190f08fcb57ae51c88c42"
+            "Digest": "sha256:5e06d605ebc85c6c250698d05aeb03575abdcb5e7c299fc0be4488e2e2b35ab9",
+            "DiffID": "sha256:ea923db91802ae83d8f06614627049480a742f640d5015724968cda53598a912"
           },
           "FilePath": "app/app.jar/BOOT-INF/lib/grpc-xds-1.83.0.jar",
           "AnalyzedBy": "jar"
@@ -4788,8 +4788,8 @@
             "Apache-2.0"
           ],
           "Layer": {
-            "Digest": "sha256:b06bad05ca30856970b3f740cff88cfdc121c4b395a4d443011006d85c49ba5a",
-            "DiffID": "sha256:1d8c42f848b105ef3091fdc594dd270c1524d729f92190f08fcb57ae51c88c42"
+            "Digest": "sha256:5e06d605ebc85c6c250698d05aeb03575abdcb5e7c299fc0be4488e2e2b35ab9",
+            "DiffID": "sha256:ea923db91802ae83d8f06614627049480a742f640d5015724968cda53598a912"
           },
           "FilePath": "app/app.jar/BOOT-INF/lib/micrometer-commons-1.15.12.jar",
           "AnalyzedBy": "jar"
@@ -4805,8 +4805,8 @@
             "Apache-2.0"
           ],
           "Layer": {
-            "Digest": "sha256:b06bad05ca30856970b3f740cff88cfdc121c4b395a4d443011006d85c49ba5a",
-            "DiffID": "sha256:1d8c42f848b105ef3091fdc594dd270c1524d729f92190f08fcb57ae51c88c42"
+            "Digest": "sha256:5e06d605ebc85c6c250698d05aeb03575abdcb5e7c299fc0be4488e2e2b35ab9",
+            "DiffID": "sha256:ea923db91802ae83d8f06614627049480a742f640d5015724968cda53598a912"
           },
           "FilePath": "app/app.jar/BOOT-INF/lib/micrometer-observation-1.15.12.jar",
           "AnalyzedBy": "jar"
@@ -4819,8 +4819,8 @@
           },
           "Version": "0.31.1",
           "Layer": {
-            "Digest": "sha256:b06bad05ca30856970b3f740cff88cfdc121c4b395a4d443011006d85c49ba5a",
-            "DiffID": "sha256:1d8c42f848b105ef3091fdc594dd270c1524d729f92190f08fcb57ae51c88c42"
+            "Digest": "sha256:5e06d605ebc85c6c250698d05aeb03575abdcb5e7c299fc0be4488e2e2b35ab9",
+            "DiffID": "sha256:ea923db91802ae83d8f06614627049480a742f640d5015724968cda53598a912"
           },
           "FilePath": "app/app.jar/BOOT-INF/lib/opencensus-api-0.31.1.jar",
           "AnalyzedBy": "jar"
@@ -4833,8 +4833,8 @@
           },
           "Version": "0.31.1",
           "Layer": {
-            "Digest": "sha256:b06bad05ca30856970b3f740cff88cfdc121c4b395a4d443011006d85c49ba5a",
-            "DiffID": "sha256:1d8c42f848b105ef3091fdc594dd270c1524d729f92190f08fcb57ae51c88c42"
+            "Digest": "sha256:5e06d605ebc85c6c250698d05aeb03575abdcb5e7c299fc0be4488e2e2b35ab9",
+            "DiffID": "sha256:ea923db91802ae83d8f06614627049480a742f640d5015724968cda53598a912"
           },
           "FilePath": "app/app.jar/BOOT-INF/lib/opencensus-contrib-http-util-0.31.1.jar",
           "AnalyzedBy": "jar"
@@ -4847,8 +4847,8 @@
           },
           "Version": "0.27.0",
           "Layer": {
-            "Digest": "sha256:b06bad05ca30856970b3f740cff88cfdc121c4b395a4d443011006d85c49ba5a",
-            "DiffID": "sha256:1d8c42f848b105ef3091fdc594dd270c1524d729f92190f08fcb57ae51c88c42"
+            "Digest": "sha256:5e06d605ebc85c6c250698d05aeb03575abdcb5e7c299fc0be4488e2e2b35ab9",
+            "DiffID": "sha256:ea923db91802ae83d8f06614627049480a742f640d5015724968cda53598a912"
           },
           "FilePath": "app/app.jar/BOOT-INF/lib/perfmark-api-0.27.0.jar",
           "AnalyzedBy": "jar"
@@ -4864,8 +4864,8 @@
             "Apache-2.0"
           ],
           "Layer": {
-            "Digest": "sha256:b06bad05ca30856970b3f740cff88cfdc121c4b395a4d443011006d85c49ba5a",
-            "DiffID": "sha256:1d8c42f848b105ef3091fdc594dd270c1524d729f92190f08fcb57ae51c88c42"
+            "Digest": "sha256:5e06d605ebc85c6c250698d05aeb03575abdcb5e7c299fc0be4488e2e2b35ab9",
+            "DiffID": "sha256:ea923db91802ae83d8f06614627049480a742f640d5015724968cda53598a912"
           },
           "FilePath": "app/app.jar/BOOT-INF/lib/jandex-3.2.0.jar",
           "AnalyzedBy": "jar"
@@ -4881,8 +4881,8 @@
             "BSD-3-Clause"
           ],
           "Layer": {
-            "Digest": "sha256:b06bad05ca30856970b3f740cff88cfdc121c4b395a4d443011006d85c49ba5a",
-            "DiffID": "sha256:1d8c42f848b105ef3091fdc594dd270c1524d729f92190f08fcb57ae51c88c42"
+            "Digest": "sha256:5e06d605ebc85c6c250698d05aeb03575abdcb5e7c299fc0be4488e2e2b35ab9",
+            "DiffID": "sha256:ea923db91802ae83d8f06614627049480a742f640d5015724968cda53598a912"
           },
           "FilePath": "app/app.jar/BOOT-INF/lib/jakarta.activation-api-2.1.4.jar",
           "AnalyzedBy": "jar"
@@ -4899,8 +4899,8 @@
             "GPL-2.0-with-classpath-exception"
           ],
           "Layer": {
-            "Digest": "sha256:b06bad05ca30856970b3f740cff88cfdc121c4b395a4d443011006d85c49ba5a",
-            "DiffID": "sha256:1d8c42f848b105ef3091fdc594dd270c1524d729f92190f08fcb57ae51c88c42"
+            "Digest": "sha256:5e06d605ebc85c6c250698d05aeb03575abdcb5e7c299fc0be4488e2e2b35ab9",
+            "DiffID": "sha256:ea923db91802ae83d8f06614627049480a742f640d5015724968cda53598a912"
           },
           "FilePath": "app/app.jar/BOOT-INF/lib/jakarta.annotation-api-2.1.1.jar",
           "AnalyzedBy": "jar"
@@ -4916,8 +4916,8 @@
             "Apache-2.0"
           ],
           "Layer": {
-            "Digest": "sha256:b06bad05ca30856970b3f740cff88cfdc121c4b395a4d443011006d85c49ba5a",
-            "DiffID": "sha256:1d8c42f848b105ef3091fdc594dd270c1524d729f92190f08fcb57ae51c88c42"
+            "Digest": "sha256:5e06d605ebc85c6c250698d05aeb03575abdcb5e7c299fc0be4488e2e2b35ab9",
+            "DiffID": "sha256:ea923db91802ae83d8f06614627049480a742f640d5015724968cda53598a912"
           },
           "FilePath": "app/app.jar/BOOT-INF/lib/jakarta.inject-api-2.0.1.jar",
           "AnalyzedBy": "jar"
@@ -4934,8 +4934,8 @@
             "BSD-3-Clause"
           ],
           "Layer": {
-            "Digest": "sha256:b06bad05ca30856970b3f740cff88cfdc121c4b395a4d443011006d85c49ba5a",
-            "DiffID": "sha256:1d8c42f848b105ef3091fdc594dd270c1524d729f92190f08fcb57ae51c88c42"
+            "Digest": "sha256:5e06d605ebc85c6c250698d05aeb03575abdcb5e7c299fc0be4488e2e2b35ab9",
+            "DiffID": "sha256:ea923db91802ae83d8f06614627049480a742f640d5015724968cda53598a912"
           },
           "FilePath": "app/app.jar/BOOT-INF/lib/jakarta.persistence-api-3.1.0.jar",
           "AnalyzedBy": "jar"
@@ -4952,8 +4952,8 @@
             "GPL-2.0-with-classpath-exception"
           ],
           "Layer": {
-            "Digest": "sha256:b06bad05ca30856970b3f740cff88cfdc121c4b395a4d443011006d85c49ba5a",
-            "DiffID": "sha256:1d8c42f848b105ef3091fdc594dd270c1524d729f92190f08fcb57ae51c88c42"
+            "Digest": "sha256:5e06d605ebc85c6c250698d05aeb03575abdcb5e7c299fc0be4488e2e2b35ab9",
+            "DiffID": "sha256:ea923db91802ae83d8f06614627049480a742f640d5015724968cda53598a912"
           },
           "FilePath": "app/app.jar/BOOT-INF/lib/jakarta.transaction-api-2.0.1.jar",
           "AnalyzedBy": "jar"
@@ -4969,8 +4969,8 @@
             "Apache-2.0"
           ],
           "Layer": {
-            "Digest": "sha256:b06bad05ca30856970b3f740cff88cfdc121c4b395a4d443011006d85c49ba5a",
-            "DiffID": "sha256:1d8c42f848b105ef3091fdc594dd270c1524d729f92190f08fcb57ae51c88c42"
+            "Digest": "sha256:5e06d605ebc85c6c250698d05aeb03575abdcb5e7c299fc0be4488e2e2b35ab9",
+            "DiffID": "sha256:ea923db91802ae83d8f06614627049480a742f640d5015724968cda53598a912"
           },
           "FilePath": "app/app.jar/BOOT-INF/lib/jakarta.validation-api-3.0.2.jar",
           "AnalyzedBy": "jar"
@@ -4986,8 +4986,8 @@
             "BSD-3-Clause"
           ],
           "Layer": {
-            "Digest": "sha256:b06bad05ca30856970b3f740cff88cfdc121c4b395a4d443011006d85c49ba5a",
-            "DiffID": "sha256:1d8c42f848b105ef3091fdc594dd270c1524d729f92190f08fcb57ae51c88c42"
+            "Digest": "sha256:5e06d605ebc85c6c250698d05aeb03575abdcb5e7c299fc0be4488e2e2b35ab9",
+            "DiffID": "sha256:ea923db91802ae83d8f06614627049480a742f640d5015724968cda53598a912"
           },
           "FilePath": "app/app.jar/BOOT-INF/lib/jakarta.xml.bind-api-4.0.5.jar",
           "AnalyzedBy": "jar"
@@ -5003,8 +5003,8 @@
             "Apache-2.0"
           ],
           "Layer": {
-            "Digest": "sha256:b06bad05ca30856970b3f740cff88cfdc121c4b395a4d443011006d85c49ba5a",
-            "DiffID": "sha256:1d8c42f848b105ef3091fdc594dd270c1524d729f92190f08fcb57ae51c88c42"
+            "Digest": "sha256:5e06d605ebc85c6c250698d05aeb03575abdcb5e7c299fc0be4488e2e2b35ab9",
+            "DiffID": "sha256:ea923db91802ae83d8f06614627049480a742f640d5015724968cda53598a912"
           },
           "FilePath": "app/app.jar/BOOT-INF/lib/byte-buddy-1.17.8.jar",
           "AnalyzedBy": "jar"
@@ -5017,61 +5017,10 @@
           },
           "Version": "4.13.2",
           "Layer": {
-            "Digest": "sha256:b06bad05ca30856970b3f740cff88cfdc121c4b395a4d443011006d85c49ba5a",
-            "DiffID": "sha256:1d8c42f848b105ef3091fdc594dd270c1524d729f92190f08fcb57ae51c88c42"
+            "Digest": "sha256:5e06d605ebc85c6c250698d05aeb03575abdcb5e7c299fc0be4488e2e2b35ab9",
+            "DiffID": "sha256:ea923db91802ae83d8f06614627049480a742f640d5015724968cda53598a912"
           },
           "FilePath": "app/app.jar/BOOT-INF/lib/antlr4-runtime-4.13.2.jar",
-          "AnalyzedBy": "jar"
-        },
-        {
-          "Name": "org.apache.httpcomponents.client5:httpclient5",
-          "Identifier": {
-            "PURL": "pkg:maven/org.apache.httpcomponents.client5/httpclient5@5.6.5",
-            "UID": "67f54be97979e7b3"
-          },
-          "Version": "5.6.5",
-          "Licenses": [
-            "Apache-2.0"
-          ],
-          "Layer": {
-            "Digest": "sha256:b06bad05ca30856970b3f740cff88cfdc121c4b395a4d443011006d85c49ba5a",
-            "DiffID": "sha256:1d8c42f848b105ef3091fdc594dd270c1524d729f92190f08fcb57ae51c88c42"
-          },
-          "FilePath": "app/app.jar/BOOT-INF/lib/httpclient5-5.6.5.jar",
-          "AnalyzedBy": "jar"
-        },
-        {
-          "Name": "org.apache.httpcomponents.core5:httpcore5",
-          "Identifier": {
-            "PURL": "pkg:maven/org.apache.httpcomponents.core5/httpcore5@5.4.4",
-            "UID": "d394f9895d9560e8"
-          },
-          "Version": "5.4.4",
-          "Licenses": [
-            "Apache-2.0"
-          ],
-          "Layer": {
-            "Digest": "sha256:b06bad05ca30856970b3f740cff88cfdc121c4b395a4d443011006d85c49ba5a",
-            "DiffID": "sha256:1d8c42f848b105ef3091fdc594dd270c1524d729f92190f08fcb57ae51c88c42"
-          },
-          "FilePath": "app/app.jar/BOOT-INF/lib/httpcore5-5.4.4.jar",
-          "AnalyzedBy": "jar"
-        },
-        {
-          "Name": "org.apache.httpcomponents.core5:httpcore5-h2",
-          "Identifier": {
-            "PURL": "pkg:maven/org.apache.httpcomponents.core5/httpcore5-h2@5.4.4",
-            "UID": "334f86c78ead06e7"
-          },
-          "Version": "5.4.4",
-          "Licenses": [
-            "Apache-2.0"
-          ],
-          "Layer": {
-            "Digest": "sha256:b06bad05ca30856970b3f740cff88cfdc121c4b395a4d443011006d85c49ba5a",
-            "DiffID": "sha256:1d8c42f848b105ef3091fdc594dd270c1524d729f92190f08fcb57ae51c88c42"
-          },
-          "FilePath": "app/app.jar/BOOT-INF/lib/httpcore5-h2-5.4.4.jar",
           "AnalyzedBy": "jar"
         },
         {
@@ -5085,8 +5034,8 @@
             "Apache-2.0"
           ],
           "Layer": {
-            "Digest": "sha256:b06bad05ca30856970b3f740cff88cfdc121c4b395a4d443011006d85c49ba5a",
-            "DiffID": "sha256:1d8c42f848b105ef3091fdc594dd270c1524d729f92190f08fcb57ae51c88c42"
+            "Digest": "sha256:5e06d605ebc85c6c250698d05aeb03575abdcb5e7c299fc0be4488e2e2b35ab9",
+            "DiffID": "sha256:ea923db91802ae83d8f06614627049480a742f640d5015724968cda53598a912"
           },
           "FilePath": "app/app.jar/BOOT-INF/lib/httpclient-4.5.14.jar",
           "AnalyzedBy": "jar"
@@ -5102,8 +5051,8 @@
             "Apache-2.0"
           ],
           "Layer": {
-            "Digest": "sha256:b06bad05ca30856970b3f740cff88cfdc121c4b395a4d443011006d85c49ba5a",
-            "DiffID": "sha256:1d8c42f848b105ef3091fdc594dd270c1524d729f92190f08fcb57ae51c88c42"
+            "Digest": "sha256:5e06d605ebc85c6c250698d05aeb03575abdcb5e7c299fc0be4488e2e2b35ab9",
+            "DiffID": "sha256:ea923db91802ae83d8f06614627049480a742f640d5015724968cda53598a912"
           },
           "FilePath": "app/app.jar/BOOT-INF/lib/httpcore-4.4.16.jar",
           "AnalyzedBy": "jar"
@@ -5119,8 +5068,8 @@
             "Apache-2.0"
           ],
           "Layer": {
-            "Digest": "sha256:b06bad05ca30856970b3f740cff88cfdc121c4b395a4d443011006d85c49ba5a",
-            "DiffID": "sha256:1d8c42f848b105ef3091fdc594dd270c1524d729f92190f08fcb57ae51c88c42"
+            "Digest": "sha256:5e06d605ebc85c6c250698d05aeb03575abdcb5e7c299fc0be4488e2e2b35ab9",
+            "DiffID": "sha256:ea923db91802ae83d8f06614627049480a742f640d5015724968cda53598a912"
           },
           "FilePath": "app/app.jar/BOOT-INF/lib/log4j-api-2.25.5.jar",
           "AnalyzedBy": "jar"
@@ -5136,8 +5085,8 @@
             "Apache-2.0"
           ],
           "Layer": {
-            "Digest": "sha256:b06bad05ca30856970b3f740cff88cfdc121c4b395a4d443011006d85c49ba5a",
-            "DiffID": "sha256:1d8c42f848b105ef3091fdc594dd270c1524d729f92190f08fcb57ae51c88c42"
+            "Digest": "sha256:5e06d605ebc85c6c250698d05aeb03575abdcb5e7c299fc0be4488e2e2b35ab9",
+            "DiffID": "sha256:ea923db91802ae83d8f06614627049480a742f640d5015724968cda53598a912"
           },
           "FilePath": "app/app.jar/BOOT-INF/lib/log4j-to-slf4j-2.25.5.jar",
           "AnalyzedBy": "jar"
@@ -5153,8 +5102,8 @@
             "Apache-2.0"
           ],
           "Layer": {
-            "Digest": "sha256:b06bad05ca30856970b3f740cff88cfdc121c4b395a4d443011006d85c49ba5a",
-            "DiffID": "sha256:1d8c42f848b105ef3091fdc594dd270c1524d729f92190f08fcb57ae51c88c42"
+            "Digest": "sha256:5e06d605ebc85c6c250698d05aeb03575abdcb5e7c299fc0be4488e2e2b35ab9",
+            "DiffID": "sha256:ea923db91802ae83d8f06614627049480a742f640d5015724968cda53598a912"
           },
           "FilePath": "app/app.jar/BOOT-INF/lib/tomcat-embed-core-10.1.61.jar",
           "AnalyzedBy": "jar"
@@ -5170,8 +5119,8 @@
             "Apache-2.0"
           ],
           "Layer": {
-            "Digest": "sha256:b06bad05ca30856970b3f740cff88cfdc121c4b395a4d443011006d85c49ba5a",
-            "DiffID": "sha256:1d8c42f848b105ef3091fdc594dd270c1524d729f92190f08fcb57ae51c88c42"
+            "Digest": "sha256:5e06d605ebc85c6c250698d05aeb03575abdcb5e7c299fc0be4488e2e2b35ab9",
+            "DiffID": "sha256:ea923db91802ae83d8f06614627049480a742f640d5015724968cda53598a912"
           },
           "FilePath": "app/app.jar/BOOT-INF/lib/tomcat-embed-el-10.1.61.jar",
           "AnalyzedBy": "jar"
@@ -5187,8 +5136,8 @@
             "Apache-2.0"
           ],
           "Layer": {
-            "Digest": "sha256:b06bad05ca30856970b3f740cff88cfdc121c4b395a4d443011006d85c49ba5a",
-            "DiffID": "sha256:1d8c42f848b105ef3091fdc594dd270c1524d729f92190f08fcb57ae51c88c42"
+            "Digest": "sha256:5e06d605ebc85c6c250698d05aeb03575abdcb5e7c299fc0be4488e2e2b35ab9",
+            "DiffID": "sha256:ea923db91802ae83d8f06614627049480a742f640d5015724968cda53598a912"
           },
           "FilePath": "app/app.jar/BOOT-INF/lib/tomcat-embed-websocket-10.1.61.jar",
           "AnalyzedBy": "jar"
@@ -5201,8 +5150,8 @@
           },
           "Version": "1.9.25.1",
           "Layer": {
-            "Digest": "sha256:b06bad05ca30856970b3f740cff88cfdc121c4b395a4d443011006d85c49ba5a",
-            "DiffID": "sha256:1d8c42f848b105ef3091fdc594dd270c1524d729f92190f08fcb57ae51c88c42"
+            "Digest": "sha256:5e06d605ebc85c6c250698d05aeb03575abdcb5e7c299fc0be4488e2e2b35ab9",
+            "DiffID": "sha256:ea923db91802ae83d8f06614627049480a742f640d5015724968cda53598a912"
           },
           "FilePath": "app/app.jar/BOOT-INF/lib/aspectjweaver-1.9.25.1.jar",
           "AnalyzedBy": "jar"
@@ -5218,8 +5167,8 @@
             "MIT"
           ],
           "Layer": {
-            "Digest": "sha256:b06bad05ca30856970b3f740cff88cfdc121c4b395a4d443011006d85c49ba5a",
-            "DiffID": "sha256:1d8c42f848b105ef3091fdc594dd270c1524d729f92190f08fcb57ae51c88c42"
+            "Digest": "sha256:5e06d605ebc85c6c250698d05aeb03575abdcb5e7c299fc0be4488e2e2b35ab9",
+            "DiffID": "sha256:ea923db91802ae83d8f06614627049480a742f640d5015724968cda53598a912"
           },
           "FilePath": "app/app.jar/BOOT-INF/lib/checker-qual-3.55.1.jar",
           "AnalyzedBy": "jar"
@@ -5232,8 +5181,8 @@
           },
           "Version": "1.27",
           "Layer": {
-            "Digest": "sha256:b06bad05ca30856970b3f740cff88cfdc121c4b395a4d443011006d85c49ba5a",
-            "DiffID": "sha256:1d8c42f848b105ef3091fdc594dd270c1524d729f92190f08fcb57ae51c88c42"
+            "Digest": "sha256:5e06d605ebc85c6c250698d05aeb03575abdcb5e7c299fc0be4488e2e2b35ab9",
+            "DiffID": "sha256:ea923db91802ae83d8f06614627049480a742f640d5015724968cda53598a912"
           },
           "FilePath": "app/app.jar/BOOT-INF/lib/animal-sniffer-annotations-1.27.jar",
           "AnalyzedBy": "jar"
@@ -5246,8 +5195,8 @@
           },
           "Version": "2.6.2",
           "Layer": {
-            "Digest": "sha256:b06bad05ca30856970b3f740cff88cfdc121c4b395a4d443011006d85c49ba5a",
-            "DiffID": "sha256:1d8c42f848b105ef3091fdc594dd270c1524d729f92190f08fcb57ae51c88c42"
+            "Digest": "sha256:5e06d605ebc85c6c250698d05aeb03575abdcb5e7c299fc0be4488e2e2b35ab9",
+            "DiffID": "sha256:ea923db91802ae83d8f06614627049480a742f640d5015724968cda53598a912"
           },
           "FilePath": "app/app.jar/BOOT-INF/lib/conscrypt-openjdk-uber-2.6.2.jar",
           "AnalyzedBy": "jar"
@@ -5263,8 +5212,8 @@
             "BSD-3-Clause"
           ],
           "Layer": {
-            "Digest": "sha256:b06bad05ca30856970b3f740cff88cfdc121c4b395a4d443011006d85c49ba5a",
-            "DiffID": "sha256:1d8c42f848b105ef3091fdc594dd270c1524d729f92190f08fcb57ae51c88c42"
+            "Digest": "sha256:5e06d605ebc85c6c250698d05aeb03575abdcb5e7c299fc0be4488e2e2b35ab9",
+            "DiffID": "sha256:ea923db91802ae83d8f06614627049480a742f640d5015724968cda53598a912"
           },
           "FilePath": "app/app.jar/BOOT-INF/lib/angus-activation-2.0.3.jar",
           "AnalyzedBy": "jar"
@@ -5280,8 +5229,8 @@
             "Apache-2.0"
           ],
           "Layer": {
-            "Digest": "sha256:b06bad05ca30856970b3f740cff88cfdc121c4b395a4d443011006d85c49ba5a",
-            "DiffID": "sha256:1d8c42f848b105ef3091fdc594dd270c1524d729f92190f08fcb57ae51c88c42"
+            "Digest": "sha256:5e06d605ebc85c6c250698d05aeb03575abdcb5e7c299fc0be4488e2e2b35ab9",
+            "DiffID": "sha256:ea923db91802ae83d8f06614627049480a742f640d5015724968cda53598a912"
           },
           "FilePath": "app/app.jar/BOOT-INF/lib/flyway-core-11.7.2.jar",
           "AnalyzedBy": "jar"
@@ -5294,8 +5243,8 @@
           },
           "Version": "11.7.2",
           "Layer": {
-            "Digest": "sha256:b06bad05ca30856970b3f740cff88cfdc121c4b395a4d443011006d85c49ba5a",
-            "DiffID": "sha256:1d8c42f848b105ef3091fdc594dd270c1524d729f92190f08fcb57ae51c88c42"
+            "Digest": "sha256:5e06d605ebc85c6c250698d05aeb03575abdcb5e7c299fc0be4488e2e2b35ab9",
+            "DiffID": "sha256:ea923db91802ae83d8f06614627049480a742f640d5015724968cda53598a912"
           },
           "FilePath": "app/app.jar/BOOT-INF/lib/flyway-database-postgresql-11.7.2.jar",
           "AnalyzedBy": "jar"
@@ -5311,8 +5260,8 @@
             "BSD-3-Clause"
           ],
           "Layer": {
-            "Digest": "sha256:b06bad05ca30856970b3f740cff88cfdc121c4b395a4d443011006d85c49ba5a",
-            "DiffID": "sha256:1d8c42f848b105ef3091fdc594dd270c1524d729f92190f08fcb57ae51c88c42"
+            "Digest": "sha256:5e06d605ebc85c6c250698d05aeb03575abdcb5e7c299fc0be4488e2e2b35ab9",
+            "DiffID": "sha256:ea923db91802ae83d8f06614627049480a742f640d5015724968cda53598a912"
           },
           "FilePath": "app/app.jar/BOOT-INF/lib/jaxb-core-4.0.9.jar",
           "AnalyzedBy": "jar"
@@ -5328,8 +5277,8 @@
             "BSD-3-Clause"
           ],
           "Layer": {
-            "Digest": "sha256:b06bad05ca30856970b3f740cff88cfdc121c4b395a4d443011006d85c49ba5a",
-            "DiffID": "sha256:1d8c42f848b105ef3091fdc594dd270c1524d729f92190f08fcb57ae51c88c42"
+            "Digest": "sha256:5e06d605ebc85c6c250698d05aeb03575abdcb5e7c299fc0be4488e2e2b35ab9",
+            "DiffID": "sha256:ea923db91802ae83d8f06614627049480a742f640d5015724968cda53598a912"
           },
           "FilePath": "app/app.jar/BOOT-INF/lib/jaxb-runtime-4.0.9.jar",
           "AnalyzedBy": "jar"
@@ -5345,8 +5294,8 @@
             "BSD-3-Clause"
           ],
           "Layer": {
-            "Digest": "sha256:b06bad05ca30856970b3f740cff88cfdc121c4b395a4d443011006d85c49ba5a",
-            "DiffID": "sha256:1d8c42f848b105ef3091fdc594dd270c1524d729f92190f08fcb57ae51c88c42"
+            "Digest": "sha256:5e06d605ebc85c6c250698d05aeb03575abdcb5e7c299fc0be4488e2e2b35ab9",
+            "DiffID": "sha256:ea923db91802ae83d8f06614627049480a742f640d5015724968cda53598a912"
           },
           "FilePath": "app/app.jar/BOOT-INF/lib/txw2-4.0.9.jar",
           "AnalyzedBy": "jar"
@@ -5359,8 +5308,8 @@
           },
           "Version": "7.0.3.Final",
           "Layer": {
-            "Digest": "sha256:b06bad05ca30856970b3f740cff88cfdc121c4b395a4d443011006d85c49ba5a",
-            "DiffID": "sha256:1d8c42f848b105ef3091fdc594dd270c1524d729f92190f08fcb57ae51c88c42"
+            "Digest": "sha256:5e06d605ebc85c6c250698d05aeb03575abdcb5e7c299fc0be4488e2e2b35ab9",
+            "DiffID": "sha256:ea923db91802ae83d8f06614627049480a742f640d5015724968cda53598a912"
           },
           "FilePath": "app/app.jar/BOOT-INF/lib/hibernate-commons-annotations-7.0.3.Final.jar",
           "AnalyzedBy": "jar"
@@ -5376,8 +5325,8 @@
             "Apache-2.0"
           ],
           "Layer": {
-            "Digest": "sha256:b06bad05ca30856970b3f740cff88cfdc121c4b395a4d443011006d85c49ba5a",
-            "DiffID": "sha256:1d8c42f848b105ef3091fdc594dd270c1524d729f92190f08fcb57ae51c88c42"
+            "Digest": "sha256:5e06d605ebc85c6c250698d05aeb03575abdcb5e7c299fc0be4488e2e2b35ab9",
+            "DiffID": "sha256:ea923db91802ae83d8f06614627049480a742f640d5015724968cda53598a912"
           },
           "FilePath": "app/app.jar/BOOT-INF/lib/hibernate-validator-8.0.3.Final.jar",
           "AnalyzedBy": "jar"
@@ -5390,8 +5339,8 @@
           },
           "Version": "6.6.53.Final",
           "Layer": {
-            "Digest": "sha256:b06bad05ca30856970b3f740cff88cfdc121c4b395a4d443011006d85c49ba5a",
-            "DiffID": "sha256:1d8c42f848b105ef3091fdc594dd270c1524d729f92190f08fcb57ae51c88c42"
+            "Digest": "sha256:5e06d605ebc85c6c250698d05aeb03575abdcb5e7c299fc0be4488e2e2b35ab9",
+            "DiffID": "sha256:ea923db91802ae83d8f06614627049480a742f640d5015724968cda53598a912"
           },
           "FilePath": "app/app.jar/BOOT-INF/lib/hibernate-core-6.6.53.Final.jar",
           "AnalyzedBy": "jar"
@@ -5407,8 +5356,8 @@
             "Apache-2.0"
           ],
           "Layer": {
-            "Digest": "sha256:b06bad05ca30856970b3f740cff88cfdc121c4b395a4d443011006d85c49ba5a",
-            "DiffID": "sha256:1d8c42f848b105ef3091fdc594dd270c1524d729f92190f08fcb57ae51c88c42"
+            "Digest": "sha256:5e06d605ebc85c6c250698d05aeb03575abdcb5e7c299fc0be4488e2e2b35ab9",
+            "DiffID": "sha256:ea923db91802ae83d8f06614627049480a742f640d5015724968cda53598a912"
           },
           "FilePath": "app/app.jar/BOOT-INF/lib/jboss-logging-3.6.3.Final.jar",
           "AnalyzedBy": "jar"
@@ -5424,8 +5373,8 @@
             "Apache-2.0"
           ],
           "Layer": {
-            "Digest": "sha256:b06bad05ca30856970b3f740cff88cfdc121c4b395a4d443011006d85c49ba5a",
-            "DiffID": "sha256:1d8c42f848b105ef3091fdc594dd270c1524d729f92190f08fcb57ae51c88c42"
+            "Digest": "sha256:5e06d605ebc85c6c250698d05aeb03575abdcb5e7c299fc0be4488e2e2b35ab9",
+            "DiffID": "sha256:ea923db91802ae83d8f06614627049480a742f640d5015724968cda53598a912"
           },
           "FilePath": "app/app.jar/BOOT-INF/lib/jspecify-1.0.1.jar",
           "AnalyzedBy": "jar"
@@ -5441,8 +5390,8 @@
             "BSD-3-Clause"
           ],
           "Layer": {
-            "Digest": "sha256:b06bad05ca30856970b3f740cff88cfdc121c4b395a4d443011006d85c49ba5a",
-            "DiffID": "sha256:1d8c42f848b105ef3091fdc594dd270c1524d729f92190f08fcb57ae51c88c42"
+            "Digest": "sha256:5e06d605ebc85c6c250698d05aeb03575abdcb5e7c299fc0be4488e2e2b35ab9",
+            "DiffID": "sha256:ea923db91802ae83d8f06614627049480a742f640d5015724968cda53598a912"
           },
           "FilePath": "app/app.jar/BOOT-INF/lib/asm-9.7.1.jar",
           "AnalyzedBy": "jar"
@@ -5458,8 +5407,8 @@
             "BSD-3-Clause"
           ],
           "Layer": {
-            "Digest": "sha256:b06bad05ca30856970b3f740cff88cfdc121c4b395a4d443011006d85c49ba5a",
-            "DiffID": "sha256:1d8c42f848b105ef3091fdc594dd270c1524d729f92190f08fcb57ae51c88c42"
+            "Digest": "sha256:5e06d605ebc85c6c250698d05aeb03575abdcb5e7c299fc0be4488e2e2b35ab9",
+            "DiffID": "sha256:ea923db91802ae83d8f06614627049480a742f640d5015724968cda53598a912"
           },
           "FilePath": "app/app.jar/BOOT-INF/lib/asm-analysis-9.10.1.jar",
           "AnalyzedBy": "jar"
@@ -5475,8 +5424,8 @@
             "BSD-3-Clause"
           ],
           "Layer": {
-            "Digest": "sha256:b06bad05ca30856970b3f740cff88cfdc121c4b395a4d443011006d85c49ba5a",
-            "DiffID": "sha256:1d8c42f848b105ef3091fdc594dd270c1524d729f92190f08fcb57ae51c88c42"
+            "Digest": "sha256:5e06d605ebc85c6c250698d05aeb03575abdcb5e7c299fc0be4488e2e2b35ab9",
+            "DiffID": "sha256:ea923db91802ae83d8f06614627049480a742f640d5015724968cda53598a912"
           },
           "FilePath": "app/app.jar/BOOT-INF/lib/asm-commons-9.10.1.jar",
           "AnalyzedBy": "jar"
@@ -5492,8 +5441,8 @@
             "BSD-3-Clause"
           ],
           "Layer": {
-            "Digest": "sha256:b06bad05ca30856970b3f740cff88cfdc121c4b395a4d443011006d85c49ba5a",
-            "DiffID": "sha256:1d8c42f848b105ef3091fdc594dd270c1524d729f92190f08fcb57ae51c88c42"
+            "Digest": "sha256:5e06d605ebc85c6c250698d05aeb03575abdcb5e7c299fc0be4488e2e2b35ab9",
+            "DiffID": "sha256:ea923db91802ae83d8f06614627049480a742f640d5015724968cda53598a912"
           },
           "FilePath": "app/app.jar/BOOT-INF/lib/asm-tree-9.10.1.jar",
           "AnalyzedBy": "jar"
@@ -5509,8 +5458,8 @@
             "BSD-3-Clause"
           ],
           "Layer": {
-            "Digest": "sha256:b06bad05ca30856970b3f740cff88cfdc121c4b395a4d443011006d85c49ba5a",
-            "DiffID": "sha256:1d8c42f848b105ef3091fdc594dd270c1524d729f92190f08fcb57ae51c88c42"
+            "Digest": "sha256:5e06d605ebc85c6c250698d05aeb03575abdcb5e7c299fc0be4488e2e2b35ab9",
+            "DiffID": "sha256:ea923db91802ae83d8f06614627049480a742f640d5015724968cda53598a912"
           },
           "FilePath": "app/app.jar/BOOT-INF/lib/asm-util-9.10.1.jar",
           "AnalyzedBy": "jar"
@@ -5526,8 +5475,8 @@
             "BSD-2-Clause"
           ],
           "Layer": {
-            "Digest": "sha256:b06bad05ca30856970b3f740cff88cfdc121c4b395a4d443011006d85c49ba5a",
-            "DiffID": "sha256:1d8c42f848b105ef3091fdc594dd270c1524d729f92190f08fcb57ae51c88c42"
+            "Digest": "sha256:5e06d605ebc85c6c250698d05aeb03575abdcb5e7c299fc0be4488e2e2b35ab9",
+            "DiffID": "sha256:ea923db91802ae83d8f06614627049480a742f640d5015724968cda53598a912"
           },
           "FilePath": "app/app.jar/BOOT-INF/lib/postgresql-42.7.14.jar",
           "AnalyzedBy": "jar"
@@ -5540,8 +5489,8 @@
           },
           "Version": "1.0.4",
           "Layer": {
-            "Digest": "sha256:b06bad05ca30856970b3f740cff88cfdc121c4b395a4d443011006d85c49ba5a",
-            "DiffID": "sha256:1d8c42f848b105ef3091fdc594dd270c1524d729f92190f08fcb57ae51c88c42"
+            "Digest": "sha256:5e06d605ebc85c6c250698d05aeb03575abdcb5e7c299fc0be4488e2e2b35ab9",
+            "DiffID": "sha256:ea923db91802ae83d8f06614627049480a742f640d5015724968cda53598a912"
           },
           "FilePath": "app/app.jar/BOOT-INF/lib/reactive-streams-1.0.4.jar",
           "AnalyzedBy": "jar"
@@ -5557,8 +5506,8 @@
             "MIT"
           ],
           "Layer": {
-            "Digest": "sha256:b06bad05ca30856970b3f740cff88cfdc121c4b395a4d443011006d85c49ba5a",
-            "DiffID": "sha256:1d8c42f848b105ef3091fdc594dd270c1524d729f92190f08fcb57ae51c88c42"
+            "Digest": "sha256:5e06d605ebc85c6c250698d05aeb03575abdcb5e7c299fc0be4488e2e2b35ab9",
+            "DiffID": "sha256:ea923db91802ae83d8f06614627049480a742f640d5015724968cda53598a912"
           },
           "FilePath": "app/app.jar/BOOT-INF/lib/jul-to-slf4j-2.0.18.jar",
           "AnalyzedBy": "jar"
@@ -5574,8 +5523,8 @@
             "MIT"
           ],
           "Layer": {
-            "Digest": "sha256:b06bad05ca30856970b3f740cff88cfdc121c4b395a4d443011006d85c49ba5a",
-            "DiffID": "sha256:1d8c42f848b105ef3091fdc594dd270c1524d729f92190f08fcb57ae51c88c42"
+            "Digest": "sha256:5e06d605ebc85c6c250698d05aeb03575abdcb5e7c299fc0be4488e2e2b35ab9",
+            "DiffID": "sha256:ea923db91802ae83d8f06614627049480a742f640d5015724968cda53598a912"
           },
           "FilePath": "app/app.jar/BOOT-INF/lib/slf4j-api-2.0.18.jar",
           "AnalyzedBy": "jar"
@@ -5591,8 +5540,8 @@
             "Apache-2.0"
           ],
           "Layer": {
-            "Digest": "sha256:b06bad05ca30856970b3f740cff88cfdc121c4b395a4d443011006d85c49ba5a",
-            "DiffID": "sha256:1d8c42f848b105ef3091fdc594dd270c1524d729f92190f08fcb57ae51c88c42"
+            "Digest": "sha256:5e06d605ebc85c6c250698d05aeb03575abdcb5e7c299fc0be4488e2e2b35ab9",
+            "DiffID": "sha256:ea923db91802ae83d8f06614627049480a742f640d5015724968cda53598a912"
           },
           "FilePath": "app/app.jar/BOOT-INF/lib/spring-boot-3.5.16.jar",
           "AnalyzedBy": "jar"
@@ -5608,8 +5557,8 @@
             "Apache-2.0"
           ],
           "Layer": {
-            "Digest": "sha256:b06bad05ca30856970b3f740cff88cfdc121c4b395a4d443011006d85c49ba5a",
-            "DiffID": "sha256:1d8c42f848b105ef3091fdc594dd270c1524d729f92190f08fcb57ae51c88c42"
+            "Digest": "sha256:5e06d605ebc85c6c250698d05aeb03575abdcb5e7c299fc0be4488e2e2b35ab9",
+            "DiffID": "sha256:ea923db91802ae83d8f06614627049480a742f640d5015724968cda53598a912"
           },
           "FilePath": "app/app.jar/BOOT-INF/lib/spring-boot-autoconfigure-3.5.16.jar",
           "AnalyzedBy": "jar"
@@ -5625,8 +5574,8 @@
             "Apache-2.0"
           ],
           "Layer": {
-            "Digest": "sha256:b06bad05ca30856970b3f740cff88cfdc121c4b395a4d443011006d85c49ba5a",
-            "DiffID": "sha256:1d8c42f848b105ef3091fdc594dd270c1524d729f92190f08fcb57ae51c88c42"
+            "Digest": "sha256:5e06d605ebc85c6c250698d05aeb03575abdcb5e7c299fc0be4488e2e2b35ab9",
+            "DiffID": "sha256:ea923db91802ae83d8f06614627049480a742f640d5015724968cda53598a912"
           },
           "FilePath": "app/app.jar/BOOT-INF/lib/spring-boot-jarmode-tools-3.5.16.jar",
           "AnalyzedBy": "jar"
@@ -5642,8 +5591,8 @@
             "Apache-2.0"
           ],
           "Layer": {
-            "Digest": "sha256:b06bad05ca30856970b3f740cff88cfdc121c4b395a4d443011006d85c49ba5a",
-            "DiffID": "sha256:1d8c42f848b105ef3091fdc594dd270c1524d729f92190f08fcb57ae51c88c42"
+            "Digest": "sha256:5e06d605ebc85c6c250698d05aeb03575abdcb5e7c299fc0be4488e2e2b35ab9",
+            "DiffID": "sha256:ea923db91802ae83d8f06614627049480a742f640d5015724968cda53598a912"
           },
           "FilePath": "app/app.jar/BOOT-INF/lib/spring-data-commons-3.5.13.jar",
           "AnalyzedBy": "jar"
@@ -5659,8 +5608,8 @@
             "Apache-2.0"
           ],
           "Layer": {
-            "Digest": "sha256:b06bad05ca30856970b3f740cff88cfdc121c4b395a4d443011006d85c49ba5a",
-            "DiffID": "sha256:1d8c42f848b105ef3091fdc594dd270c1524d729f92190f08fcb57ae51c88c42"
+            "Digest": "sha256:5e06d605ebc85c6c250698d05aeb03575abdcb5e7c299fc0be4488e2e2b35ab9",
+            "DiffID": "sha256:ea923db91802ae83d8f06614627049480a742f640d5015724968cda53598a912"
           },
           "FilePath": "app/app.jar/BOOT-INF/lib/spring-data-jpa-3.5.13.jar",
           "AnalyzedBy": "jar"
@@ -5676,8 +5625,8 @@
             "Apache-2.0"
           ],
           "Layer": {
-            "Digest": "sha256:b06bad05ca30856970b3f740cff88cfdc121c4b395a4d443011006d85c49ba5a",
-            "DiffID": "sha256:1d8c42f848b105ef3091fdc594dd270c1524d729f92190f08fcb57ae51c88c42"
+            "Digest": "sha256:5e06d605ebc85c6c250698d05aeb03575abdcb5e7c299fc0be4488e2e2b35ab9",
+            "DiffID": "sha256:ea923db91802ae83d8f06614627049480a742f640d5015724968cda53598a912"
           },
           "FilePath": "app/app.jar/BOOT-INF/lib/spring-security-config-6.5.11.jar",
           "AnalyzedBy": "jar"
@@ -5693,8 +5642,8 @@
             "Apache-2.0"
           ],
           "Layer": {
-            "Digest": "sha256:b06bad05ca30856970b3f740cff88cfdc121c4b395a4d443011006d85c49ba5a",
-            "DiffID": "sha256:1d8c42f848b105ef3091fdc594dd270c1524d729f92190f08fcb57ae51c88c42"
+            "Digest": "sha256:5e06d605ebc85c6c250698d05aeb03575abdcb5e7c299fc0be4488e2e2b35ab9",
+            "DiffID": "sha256:ea923db91802ae83d8f06614627049480a742f640d5015724968cda53598a912"
           },
           "FilePath": "app/app.jar/BOOT-INF/lib/spring-security-core-6.5.11.jar",
           "AnalyzedBy": "jar"
@@ -5710,8 +5659,8 @@
             "Apache-2.0"
           ],
           "Layer": {
-            "Digest": "sha256:b06bad05ca30856970b3f740cff88cfdc121c4b395a4d443011006d85c49ba5a",
-            "DiffID": "sha256:1d8c42f848b105ef3091fdc594dd270c1524d729f92190f08fcb57ae51c88c42"
+            "Digest": "sha256:5e06d605ebc85c6c250698d05aeb03575abdcb5e7c299fc0be4488e2e2b35ab9",
+            "DiffID": "sha256:ea923db91802ae83d8f06614627049480a742f640d5015724968cda53598a912"
           },
           "FilePath": "app/app.jar/BOOT-INF/lib/spring-security-crypto-6.5.11.jar",
           "AnalyzedBy": "jar"
@@ -5727,8 +5676,8 @@
             "Apache-2.0"
           ],
           "Layer": {
-            "Digest": "sha256:b06bad05ca30856970b3f740cff88cfdc121c4b395a4d443011006d85c49ba5a",
-            "DiffID": "sha256:1d8c42f848b105ef3091fdc594dd270c1524d729f92190f08fcb57ae51c88c42"
+            "Digest": "sha256:5e06d605ebc85c6c250698d05aeb03575abdcb5e7c299fc0be4488e2e2b35ab9",
+            "DiffID": "sha256:ea923db91802ae83d8f06614627049480a742f640d5015724968cda53598a912"
           },
           "FilePath": "app/app.jar/BOOT-INF/lib/spring-security-web-6.5.11.jar",
           "AnalyzedBy": "jar"
@@ -5745,8 +5694,8 @@
             "BSD-3-Clause"
           ],
           "Layer": {
-            "Digest": "sha256:b06bad05ca30856970b3f740cff88cfdc121c4b395a4d443011006d85c49ba5a",
-            "DiffID": "sha256:1d8c42f848b105ef3091fdc594dd270c1524d729f92190f08fcb57ae51c88c42"
+            "Digest": "sha256:5e06d605ebc85c6c250698d05aeb03575abdcb5e7c299fc0be4488e2e2b35ab9",
+            "DiffID": "sha256:ea923db91802ae83d8f06614627049480a742f640d5015724968cda53598a912"
           },
           "FilePath": "app/app.jar/BOOT-INF/lib/spring-aop-6.2.19.jar",
           "AnalyzedBy": "jar"
@@ -5763,8 +5712,8 @@
             "BSD-3-Clause"
           ],
           "Layer": {
-            "Digest": "sha256:b06bad05ca30856970b3f740cff88cfdc121c4b395a4d443011006d85c49ba5a",
-            "DiffID": "sha256:1d8c42f848b105ef3091fdc594dd270c1524d729f92190f08fcb57ae51c88c42"
+            "Digest": "sha256:5e06d605ebc85c6c250698d05aeb03575abdcb5e7c299fc0be4488e2e2b35ab9",
+            "DiffID": "sha256:ea923db91802ae83d8f06614627049480a742f640d5015724968cda53598a912"
           },
           "FilePath": "app/app.jar/BOOT-INF/lib/spring-aspects-6.2.19.jar",
           "AnalyzedBy": "jar"
@@ -5781,8 +5730,8 @@
             "BSD-3-Clause"
           ],
           "Layer": {
-            "Digest": "sha256:b06bad05ca30856970b3f740cff88cfdc121c4b395a4d443011006d85c49ba5a",
-            "DiffID": "sha256:1d8c42f848b105ef3091fdc594dd270c1524d729f92190f08fcb57ae51c88c42"
+            "Digest": "sha256:5e06d605ebc85c6c250698d05aeb03575abdcb5e7c299fc0be4488e2e2b35ab9",
+            "DiffID": "sha256:ea923db91802ae83d8f06614627049480a742f640d5015724968cda53598a912"
           },
           "FilePath": "app/app.jar/BOOT-INF/lib/spring-beans-6.2.19.jar",
           "AnalyzedBy": "jar"
@@ -5799,8 +5748,8 @@
             "BSD-3-Clause"
           ],
           "Layer": {
-            "Digest": "sha256:b06bad05ca30856970b3f740cff88cfdc121c4b395a4d443011006d85c49ba5a",
-            "DiffID": "sha256:1d8c42f848b105ef3091fdc594dd270c1524d729f92190f08fcb57ae51c88c42"
+            "Digest": "sha256:5e06d605ebc85c6c250698d05aeb03575abdcb5e7c299fc0be4488e2e2b35ab9",
+            "DiffID": "sha256:ea923db91802ae83d8f06614627049480a742f640d5015724968cda53598a912"
           },
           "FilePath": "app/app.jar/BOOT-INF/lib/spring-context-6.2.19.jar",
           "AnalyzedBy": "jar"
@@ -5817,8 +5766,8 @@
             "BSD-3-Clause"
           ],
           "Layer": {
-            "Digest": "sha256:b06bad05ca30856970b3f740cff88cfdc121c4b395a4d443011006d85c49ba5a",
-            "DiffID": "sha256:1d8c42f848b105ef3091fdc594dd270c1524d729f92190f08fcb57ae51c88c42"
+            "Digest": "sha256:5e06d605ebc85c6c250698d05aeb03575abdcb5e7c299fc0be4488e2e2b35ab9",
+            "DiffID": "sha256:ea923db91802ae83d8f06614627049480a742f640d5015724968cda53598a912"
           },
           "FilePath": "app/app.jar/BOOT-INF/lib/spring-core-6.2.19.jar",
           "AnalyzedBy": "jar"
@@ -5835,8 +5784,8 @@
             "BSD-3-Clause"
           ],
           "Layer": {
-            "Digest": "sha256:b06bad05ca30856970b3f740cff88cfdc121c4b395a4d443011006d85c49ba5a",
-            "DiffID": "sha256:1d8c42f848b105ef3091fdc594dd270c1524d729f92190f08fcb57ae51c88c42"
+            "Digest": "sha256:5e06d605ebc85c6c250698d05aeb03575abdcb5e7c299fc0be4488e2e2b35ab9",
+            "DiffID": "sha256:ea923db91802ae83d8f06614627049480a742f640d5015724968cda53598a912"
           },
           "FilePath": "app/app.jar/BOOT-INF/lib/spring-expression-6.2.19.jar",
           "AnalyzedBy": "jar"
@@ -5853,8 +5802,8 @@
             "BSD-3-Clause"
           ],
           "Layer": {
-            "Digest": "sha256:b06bad05ca30856970b3f740cff88cfdc121c4b395a4d443011006d85c49ba5a",
-            "DiffID": "sha256:1d8c42f848b105ef3091fdc594dd270c1524d729f92190f08fcb57ae51c88c42"
+            "Digest": "sha256:5e06d605ebc85c6c250698d05aeb03575abdcb5e7c299fc0be4488e2e2b35ab9",
+            "DiffID": "sha256:ea923db91802ae83d8f06614627049480a742f640d5015724968cda53598a912"
           },
           "FilePath": "app/app.jar/BOOT-INF/lib/spring-jcl-6.2.19.jar",
           "AnalyzedBy": "jar"
@@ -5871,8 +5820,8 @@
             "BSD-3-Clause"
           ],
           "Layer": {
-            "Digest": "sha256:b06bad05ca30856970b3f740cff88cfdc121c4b395a4d443011006d85c49ba5a",
-            "DiffID": "sha256:1d8c42f848b105ef3091fdc594dd270c1524d729f92190f08fcb57ae51c88c42"
+            "Digest": "sha256:5e06d605ebc85c6c250698d05aeb03575abdcb5e7c299fc0be4488e2e2b35ab9",
+            "DiffID": "sha256:ea923db91802ae83d8f06614627049480a742f640d5015724968cda53598a912"
           },
           "FilePath": "app/app.jar/BOOT-INF/lib/spring-jdbc-6.2.19.jar",
           "AnalyzedBy": "jar"
@@ -5889,8 +5838,8 @@
             "BSD-3-Clause"
           ],
           "Layer": {
-            "Digest": "sha256:b06bad05ca30856970b3f740cff88cfdc121c4b395a4d443011006d85c49ba5a",
-            "DiffID": "sha256:1d8c42f848b105ef3091fdc594dd270c1524d729f92190f08fcb57ae51c88c42"
+            "Digest": "sha256:5e06d605ebc85c6c250698d05aeb03575abdcb5e7c299fc0be4488e2e2b35ab9",
+            "DiffID": "sha256:ea923db91802ae83d8f06614627049480a742f640d5015724968cda53598a912"
           },
           "FilePath": "app/app.jar/BOOT-INF/lib/spring-orm-6.2.19.jar",
           "AnalyzedBy": "jar"
@@ -5907,8 +5856,8 @@
             "BSD-3-Clause"
           ],
           "Layer": {
-            "Digest": "sha256:b06bad05ca30856970b3f740cff88cfdc121c4b395a4d443011006d85c49ba5a",
-            "DiffID": "sha256:1d8c42f848b105ef3091fdc594dd270c1524d729f92190f08fcb57ae51c88c42"
+            "Digest": "sha256:5e06d605ebc85c6c250698d05aeb03575abdcb5e7c299fc0be4488e2e2b35ab9",
+            "DiffID": "sha256:ea923db91802ae83d8f06614627049480a742f640d5015724968cda53598a912"
           },
           "FilePath": "app/app.jar/BOOT-INF/lib/spring-tx-6.2.19.jar",
           "AnalyzedBy": "jar"
@@ -5925,8 +5874,8 @@
             "BSD-3-Clause"
           ],
           "Layer": {
-            "Digest": "sha256:b06bad05ca30856970b3f740cff88cfdc121c4b395a4d443011006d85c49ba5a",
-            "DiffID": "sha256:1d8c42f848b105ef3091fdc594dd270c1524d729f92190f08fcb57ae51c88c42"
+            "Digest": "sha256:5e06d605ebc85c6c250698d05aeb03575abdcb5e7c299fc0be4488e2e2b35ab9",
+            "DiffID": "sha256:ea923db91802ae83d8f06614627049480a742f640d5015724968cda53598a912"
           },
           "FilePath": "app/app.jar/BOOT-INF/lib/spring-web-6.2.19.jar",
           "AnalyzedBy": "jar"
@@ -5943,8 +5892,8 @@
             "BSD-3-Clause"
           ],
           "Layer": {
-            "Digest": "sha256:b06bad05ca30856970b3f740cff88cfdc121c4b395a4d443011006d85c49ba5a",
-            "DiffID": "sha256:1d8c42f848b105ef3091fdc594dd270c1524d729f92190f08fcb57ae51c88c42"
+            "Digest": "sha256:5e06d605ebc85c6c250698d05aeb03575abdcb5e7c299fc0be4488e2e2b35ab9",
+            "DiffID": "sha256:ea923db91802ae83d8f06614627049480a742f640d5015724968cda53598a912"
           },
           "FilePath": "app/app.jar/BOOT-INF/lib/spring-webmvc-6.2.19.jar",
           "AnalyzedBy": "jar"
@@ -5960,8 +5909,8 @@
             "BSD-3-Clause"
           ],
           "Layer": {
-            "Digest": "sha256:b06bad05ca30856970b3f740cff88cfdc121c4b395a4d443011006d85c49ba5a",
-            "DiffID": "sha256:1d8c42f848b105ef3091fdc594dd270c1524d729f92190f08fcb57ae51c88c42"
+            "Digest": "sha256:5e06d605ebc85c6c250698d05aeb03575abdcb5e7c299fc0be4488e2e2b35ab9",
+            "DiffID": "sha256:ea923db91802ae83d8f06614627049480a742f640d5015724968cda53598a912"
           },
           "FilePath": "app/app.jar/BOOT-INF/lib/threeten-extra-1.8.0.jar",
           "AnalyzedBy": "jar"
@@ -5977,8 +5926,8 @@
             "BSD-3-Clause"
           ],
           "Layer": {
-            "Digest": "sha256:b06bad05ca30856970b3f740cff88cfdc121c4b395a4d443011006d85c49ba5a",
-            "DiffID": "sha256:1d8c42f848b105ef3091fdc594dd270c1524d729f92190f08fcb57ae51c88c42"
+            "Digest": "sha256:5e06d605ebc85c6c250698d05aeb03575abdcb5e7c299fc0be4488e2e2b35ab9",
+            "DiffID": "sha256:ea923db91802ae83d8f06614627049480a742f640d5015724968cda53598a912"
           },
           "FilePath": "app/app.jar/BOOT-INF/lib/threetenbp-1.7.0.jar",
           "AnalyzedBy": "jar"
@@ -5994,8 +5943,8 @@
             "Apache-2.0"
           ],
           "Layer": {
-            "Digest": "sha256:b06bad05ca30856970b3f740cff88cfdc121c4b395a4d443011006d85c49ba5a",
-            "DiffID": "sha256:1d8c42f848b105ef3091fdc594dd270c1524d729f92190f08fcb57ae51c88c42"
+            "Digest": "sha256:5e06d605ebc85c6c250698d05aeb03575abdcb5e7c299fc0be4488e2e2b35ab9",
+            "DiffID": "sha256:ea923db91802ae83d8f06614627049480a742f640d5015724968cda53598a912"
           },
           "FilePath": "app/app.jar/BOOT-INF/lib/snakeyaml-2.4.jar",
           "AnalyzedBy": "jar"
@@ -6011,27 +5960,10 @@
             "Apache-2.0"
           ],
           "Layer": {
-            "Digest": "sha256:b06bad05ca30856970b3f740cff88cfdc121c4b395a4d443011006d85c49ba5a",
-            "DiffID": "sha256:1d8c42f848b105ef3091fdc594dd270c1524d729f92190f08fcb57ae51c88c42"
+            "Digest": "sha256:5e06d605ebc85c6c250698d05aeb03575abdcb5e7c299fc0be4488e2e2b35ab9",
+            "DiffID": "sha256:ea923db91802ae83d8f06614627049480a742f640d5015724968cda53598a912"
           },
           "FilePath": "app/app.jar/BOOT-INF/lib/annotations-2.57.3.jar",
-          "AnalyzedBy": "jar"
-        },
-        {
-          "Name": "software.amazon.awssdk:apache5-client",
-          "Identifier": {
-            "PURL": "pkg:maven/software.amazon.awssdk/apache5-client@2.57.3",
-            "UID": "b7b7910042074216"
-          },
-          "Version": "2.57.3",
-          "Licenses": [
-            "Apache-2.0"
-          ],
-          "Layer": {
-            "Digest": "sha256:b06bad05ca30856970b3f740cff88cfdc121c4b395a4d443011006d85c49ba5a",
-            "DiffID": "sha256:1d8c42f848b105ef3091fdc594dd270c1524d729f92190f08fcb57ae51c88c42"
-          },
-          "FilePath": "app/app.jar/BOOT-INF/lib/apache5-client-2.57.3.jar",
           "AnalyzedBy": "jar"
         },
         {
@@ -6045,8 +5977,8 @@
             "Apache-2.0"
           ],
           "Layer": {
-            "Digest": "sha256:b06bad05ca30856970b3f740cff88cfdc121c4b395a4d443011006d85c49ba5a",
-            "DiffID": "sha256:1d8c42f848b105ef3091fdc594dd270c1524d729f92190f08fcb57ae51c88c42"
+            "Digest": "sha256:5e06d605ebc85c6c250698d05aeb03575abdcb5e7c299fc0be4488e2e2b35ab9",
+            "DiffID": "sha256:ea923db91802ae83d8f06614627049480a742f640d5015724968cda53598a912"
           },
           "FilePath": "app/app.jar/BOOT-INF/lib/arns-2.57.3.jar",
           "AnalyzedBy": "jar"
@@ -6062,8 +5994,8 @@
             "Apache-2.0"
           ],
           "Layer": {
-            "Digest": "sha256:b06bad05ca30856970b3f740cff88cfdc121c4b395a4d443011006d85c49ba5a",
-            "DiffID": "sha256:1d8c42f848b105ef3091fdc594dd270c1524d729f92190f08fcb57ae51c88c42"
+            "Digest": "sha256:5e06d605ebc85c6c250698d05aeb03575abdcb5e7c299fc0be4488e2e2b35ab9",
+            "DiffID": "sha256:ea923db91802ae83d8f06614627049480a742f640d5015724968cda53598a912"
           },
           "FilePath": "app/app.jar/BOOT-INF/lib/auth-2.57.3.jar",
           "AnalyzedBy": "jar"
@@ -6079,8 +6011,8 @@
             "Apache-2.0"
           ],
           "Layer": {
-            "Digest": "sha256:b06bad05ca30856970b3f740cff88cfdc121c4b395a4d443011006d85c49ba5a",
-            "DiffID": "sha256:1d8c42f848b105ef3091fdc594dd270c1524d729f92190f08fcb57ae51c88c42"
+            "Digest": "sha256:5e06d605ebc85c6c250698d05aeb03575abdcb5e7c299fc0be4488e2e2b35ab9",
+            "DiffID": "sha256:ea923db91802ae83d8f06614627049480a742f640d5015724968cda53598a912"
           },
           "FilePath": "app/app.jar/BOOT-INF/lib/aws-core-2.57.3.jar",
           "AnalyzedBy": "jar"
@@ -6096,8 +6028,8 @@
             "Apache-2.0"
           ],
           "Layer": {
-            "Digest": "sha256:b06bad05ca30856970b3f740cff88cfdc121c4b395a4d443011006d85c49ba5a",
-            "DiffID": "sha256:1d8c42f848b105ef3091fdc594dd270c1524d729f92190f08fcb57ae51c88c42"
+            "Digest": "sha256:5e06d605ebc85c6c250698d05aeb03575abdcb5e7c299fc0be4488e2e2b35ab9",
+            "DiffID": "sha256:ea923db91802ae83d8f06614627049480a742f640d5015724968cda53598a912"
           },
           "FilePath": "app/app.jar/BOOT-INF/lib/aws-query-protocol-2.57.3.jar",
           "AnalyzedBy": "jar"
@@ -6113,8 +6045,8 @@
             "Apache-2.0"
           ],
           "Layer": {
-            "Digest": "sha256:b06bad05ca30856970b3f740cff88cfdc121c4b395a4d443011006d85c49ba5a",
-            "DiffID": "sha256:1d8c42f848b105ef3091fdc594dd270c1524d729f92190f08fcb57ae51c88c42"
+            "Digest": "sha256:5e06d605ebc85c6c250698d05aeb03575abdcb5e7c299fc0be4488e2e2b35ab9",
+            "DiffID": "sha256:ea923db91802ae83d8f06614627049480a742f640d5015724968cda53598a912"
           },
           "FilePath": "app/app.jar/BOOT-INF/lib/aws-xml-protocol-2.57.3.jar",
           "AnalyzedBy": "jar"
@@ -6130,8 +6062,8 @@
             "Apache-2.0"
           ],
           "Layer": {
-            "Digest": "sha256:b06bad05ca30856970b3f740cff88cfdc121c4b395a4d443011006d85c49ba5a",
-            "DiffID": "sha256:1d8c42f848b105ef3091fdc594dd270c1524d729f92190f08fcb57ae51c88c42"
+            "Digest": "sha256:5e06d605ebc85c6c250698d05aeb03575abdcb5e7c299fc0be4488e2e2b35ab9",
+            "DiffID": "sha256:ea923db91802ae83d8f06614627049480a742f640d5015724968cda53598a912"
           },
           "FilePath": "app/app.jar/BOOT-INF/lib/checksums-2.57.3.jar",
           "AnalyzedBy": "jar"
@@ -6147,8 +6079,8 @@
             "Apache-2.0"
           ],
           "Layer": {
-            "Digest": "sha256:b06bad05ca30856970b3f740cff88cfdc121c4b395a4d443011006d85c49ba5a",
-            "DiffID": "sha256:1d8c42f848b105ef3091fdc594dd270c1524d729f92190f08fcb57ae51c88c42"
+            "Digest": "sha256:5e06d605ebc85c6c250698d05aeb03575abdcb5e7c299fc0be4488e2e2b35ab9",
+            "DiffID": "sha256:ea923db91802ae83d8f06614627049480a742f640d5015724968cda53598a912"
           },
           "FilePath": "app/app.jar/BOOT-INF/lib/checksums-spi-2.57.3.jar",
           "AnalyzedBy": "jar"
@@ -6164,8 +6096,8 @@
             "Apache-2.0"
           ],
           "Layer": {
-            "Digest": "sha256:b06bad05ca30856970b3f740cff88cfdc121c4b395a4d443011006d85c49ba5a",
-            "DiffID": "sha256:1d8c42f848b105ef3091fdc594dd270c1524d729f92190f08fcb57ae51c88c42"
+            "Digest": "sha256:5e06d605ebc85c6c250698d05aeb03575abdcb5e7c299fc0be4488e2e2b35ab9",
+            "DiffID": "sha256:ea923db91802ae83d8f06614627049480a742f640d5015724968cda53598a912"
           },
           "FilePath": "app/app.jar/BOOT-INF/lib/crt-core-2.57.3.jar",
           "AnalyzedBy": "jar"
@@ -6181,8 +6113,8 @@
             "Apache-2.0"
           ],
           "Layer": {
-            "Digest": "sha256:b06bad05ca30856970b3f740cff88cfdc121c4b395a4d443011006d85c49ba5a",
-            "DiffID": "sha256:1d8c42f848b105ef3091fdc594dd270c1524d729f92190f08fcb57ae51c88c42"
+            "Digest": "sha256:5e06d605ebc85c6c250698d05aeb03575abdcb5e7c299fc0be4488e2e2b35ab9",
+            "DiffID": "sha256:ea923db91802ae83d8f06614627049480a742f640d5015724968cda53598a912"
           },
           "FilePath": "app/app.jar/BOOT-INF/lib/endpoints-spi-2.57.3.jar",
           "AnalyzedBy": "jar"
@@ -6198,8 +6130,8 @@
             "Apache-2.0"
           ],
           "Layer": {
-            "Digest": "sha256:b06bad05ca30856970b3f740cff88cfdc121c4b395a4d443011006d85c49ba5a",
-            "DiffID": "sha256:1d8c42f848b105ef3091fdc594dd270c1524d729f92190f08fcb57ae51c88c42"
+            "Digest": "sha256:5e06d605ebc85c6c250698d05aeb03575abdcb5e7c299fc0be4488e2e2b35ab9",
+            "DiffID": "sha256:ea923db91802ae83d8f06614627049480a742f640d5015724968cda53598a912"
           },
           "FilePath": "app/app.jar/BOOT-INF/lib/eventstream-2.57.3.jar",
           "AnalyzedBy": "jar"
@@ -6215,8 +6147,8 @@
             "Apache-2.0"
           ],
           "Layer": {
-            "Digest": "sha256:b06bad05ca30856970b3f740cff88cfdc121c4b395a4d443011006d85c49ba5a",
-            "DiffID": "sha256:1d8c42f848b105ef3091fdc594dd270c1524d729f92190f08fcb57ae51c88c42"
+            "Digest": "sha256:5e06d605ebc85c6c250698d05aeb03575abdcb5e7c299fc0be4488e2e2b35ab9",
+            "DiffID": "sha256:ea923db91802ae83d8f06614627049480a742f640d5015724968cda53598a912"
           },
           "FilePath": "app/app.jar/BOOT-INF/lib/http-auth-2.57.3.jar",
           "AnalyzedBy": "jar"
@@ -6232,8 +6164,8 @@
             "Apache-2.0"
           ],
           "Layer": {
-            "Digest": "sha256:b06bad05ca30856970b3f740cff88cfdc121c4b395a4d443011006d85c49ba5a",
-            "DiffID": "sha256:1d8c42f848b105ef3091fdc594dd270c1524d729f92190f08fcb57ae51c88c42"
+            "Digest": "sha256:5e06d605ebc85c6c250698d05aeb03575abdcb5e7c299fc0be4488e2e2b35ab9",
+            "DiffID": "sha256:ea923db91802ae83d8f06614627049480a742f640d5015724968cda53598a912"
           },
           "FilePath": "app/app.jar/BOOT-INF/lib/http-auth-aws-2.57.3.jar",
           "AnalyzedBy": "jar"
@@ -6249,8 +6181,8 @@
             "Apache-2.0"
           ],
           "Layer": {
-            "Digest": "sha256:b06bad05ca30856970b3f740cff88cfdc121c4b395a4d443011006d85c49ba5a",
-            "DiffID": "sha256:1d8c42f848b105ef3091fdc594dd270c1524d729f92190f08fcb57ae51c88c42"
+            "Digest": "sha256:5e06d605ebc85c6c250698d05aeb03575abdcb5e7c299fc0be4488e2e2b35ab9",
+            "DiffID": "sha256:ea923db91802ae83d8f06614627049480a742f640d5015724968cda53598a912"
           },
           "FilePath": "app/app.jar/BOOT-INF/lib/http-auth-aws-eventstream-2.57.3.jar",
           "AnalyzedBy": "jar"
@@ -6266,8 +6198,8 @@
             "Apache-2.0"
           ],
           "Layer": {
-            "Digest": "sha256:b06bad05ca30856970b3f740cff88cfdc121c4b395a4d443011006d85c49ba5a",
-            "DiffID": "sha256:1d8c42f848b105ef3091fdc594dd270c1524d729f92190f08fcb57ae51c88c42"
+            "Digest": "sha256:5e06d605ebc85c6c250698d05aeb03575abdcb5e7c299fc0be4488e2e2b35ab9",
+            "DiffID": "sha256:ea923db91802ae83d8f06614627049480a742f640d5015724968cda53598a912"
           },
           "FilePath": "app/app.jar/BOOT-INF/lib/http-auth-spi-2.57.3.jar",
           "AnalyzedBy": "jar"
@@ -6283,8 +6215,8 @@
             "Apache-2.0"
           ],
           "Layer": {
-            "Digest": "sha256:b06bad05ca30856970b3f740cff88cfdc121c4b395a4d443011006d85c49ba5a",
-            "DiffID": "sha256:1d8c42f848b105ef3091fdc594dd270c1524d729f92190f08fcb57ae51c88c42"
+            "Digest": "sha256:5e06d605ebc85c6c250698d05aeb03575abdcb5e7c299fc0be4488e2e2b35ab9",
+            "DiffID": "sha256:ea923db91802ae83d8f06614627049480a742f640d5015724968cda53598a912"
           },
           "FilePath": "app/app.jar/BOOT-INF/lib/http-client-spi-2.57.3.jar",
           "AnalyzedBy": "jar"
@@ -6300,8 +6232,8 @@
             "Apache-2.0"
           ],
           "Layer": {
-            "Digest": "sha256:b06bad05ca30856970b3f740cff88cfdc121c4b395a4d443011006d85c49ba5a",
-            "DiffID": "sha256:1d8c42f848b105ef3091fdc594dd270c1524d729f92190f08fcb57ae51c88c42"
+            "Digest": "sha256:5e06d605ebc85c6c250698d05aeb03575abdcb5e7c299fc0be4488e2e2b35ab9",
+            "DiffID": "sha256:ea923db91802ae83d8f06614627049480a742f640d5015724968cda53598a912"
           },
           "FilePath": "app/app.jar/BOOT-INF/lib/identity-spi-2.57.3.jar",
           "AnalyzedBy": "jar"
@@ -6317,8 +6249,8 @@
             "Apache-2.0"
           ],
           "Layer": {
-            "Digest": "sha256:b06bad05ca30856970b3f740cff88cfdc121c4b395a4d443011006d85c49ba5a",
-            "DiffID": "sha256:1d8c42f848b105ef3091fdc594dd270c1524d729f92190f08fcb57ae51c88c42"
+            "Digest": "sha256:5e06d605ebc85c6c250698d05aeb03575abdcb5e7c299fc0be4488e2e2b35ab9",
+            "DiffID": "sha256:ea923db91802ae83d8f06614627049480a742f640d5015724968cda53598a912"
           },
           "FilePath": "app/app.jar/BOOT-INF/lib/json-utils-2.57.3.jar",
           "AnalyzedBy": "jar"
@@ -6334,8 +6266,8 @@
             "Apache-2.0"
           ],
           "Layer": {
-            "Digest": "sha256:b06bad05ca30856970b3f740cff88cfdc121c4b395a4d443011006d85c49ba5a",
-            "DiffID": "sha256:1d8c42f848b105ef3091fdc594dd270c1524d729f92190f08fcb57ae51c88c42"
+            "Digest": "sha256:5e06d605ebc85c6c250698d05aeb03575abdcb5e7c299fc0be4488e2e2b35ab9",
+            "DiffID": "sha256:ea923db91802ae83d8f06614627049480a742f640d5015724968cda53598a912"
           },
           "FilePath": "app/app.jar/BOOT-INF/lib/metrics-spi-2.57.3.jar",
           "AnalyzedBy": "jar"
@@ -6351,8 +6283,8 @@
             "Apache-2.0"
           ],
           "Layer": {
-            "Digest": "sha256:b06bad05ca30856970b3f740cff88cfdc121c4b395a4d443011006d85c49ba5a",
-            "DiffID": "sha256:1d8c42f848b105ef3091fdc594dd270c1524d729f92190f08fcb57ae51c88c42"
+            "Digest": "sha256:5e06d605ebc85c6c250698d05aeb03575abdcb5e7c299fc0be4488e2e2b35ab9",
+            "DiffID": "sha256:ea923db91802ae83d8f06614627049480a742f640d5015724968cda53598a912"
           },
           "FilePath": "app/app.jar/BOOT-INF/lib/profiles-2.57.3.jar",
           "AnalyzedBy": "jar"
@@ -6368,8 +6300,8 @@
             "Apache-2.0"
           ],
           "Layer": {
-            "Digest": "sha256:b06bad05ca30856970b3f740cff88cfdc121c4b395a4d443011006d85c49ba5a",
-            "DiffID": "sha256:1d8c42f848b105ef3091fdc594dd270c1524d729f92190f08fcb57ae51c88c42"
+            "Digest": "sha256:5e06d605ebc85c6c250698d05aeb03575abdcb5e7c299fc0be4488e2e2b35ab9",
+            "DiffID": "sha256:ea923db91802ae83d8f06614627049480a742f640d5015724968cda53598a912"
           },
           "FilePath": "app/app.jar/BOOT-INF/lib/protocol-core-2.57.3.jar",
           "AnalyzedBy": "jar"
@@ -6385,8 +6317,8 @@
             "Apache-2.0"
           ],
           "Layer": {
-            "Digest": "sha256:b06bad05ca30856970b3f740cff88cfdc121c4b395a4d443011006d85c49ba5a",
-            "DiffID": "sha256:1d8c42f848b105ef3091fdc594dd270c1524d729f92190f08fcb57ae51c88c42"
+            "Digest": "sha256:5e06d605ebc85c6c250698d05aeb03575abdcb5e7c299fc0be4488e2e2b35ab9",
+            "DiffID": "sha256:ea923db91802ae83d8f06614627049480a742f640d5015724968cda53598a912"
           },
           "FilePath": "app/app.jar/BOOT-INF/lib/regions-2.57.3.jar",
           "AnalyzedBy": "jar"
@@ -6402,8 +6334,8 @@
             "Apache-2.0"
           ],
           "Layer": {
-            "Digest": "sha256:b06bad05ca30856970b3f740cff88cfdc121c4b395a4d443011006d85c49ba5a",
-            "DiffID": "sha256:1d8c42f848b105ef3091fdc594dd270c1524d729f92190f08fcb57ae51c88c42"
+            "Digest": "sha256:5e06d605ebc85c6c250698d05aeb03575abdcb5e7c299fc0be4488e2e2b35ab9",
+            "DiffID": "sha256:ea923db91802ae83d8f06614627049480a742f640d5015724968cda53598a912"
           },
           "FilePath": "app/app.jar/BOOT-INF/lib/retries-2.57.3.jar",
           "AnalyzedBy": "jar"
@@ -6419,8 +6351,8 @@
             "Apache-2.0"
           ],
           "Layer": {
-            "Digest": "sha256:b06bad05ca30856970b3f740cff88cfdc121c4b395a4d443011006d85c49ba5a",
-            "DiffID": "sha256:1d8c42f848b105ef3091fdc594dd270c1524d729f92190f08fcb57ae51c88c42"
+            "Digest": "sha256:5e06d605ebc85c6c250698d05aeb03575abdcb5e7c299fc0be4488e2e2b35ab9",
+            "DiffID": "sha256:ea923db91802ae83d8f06614627049480a742f640d5015724968cda53598a912"
           },
           "FilePath": "app/app.jar/BOOT-INF/lib/retries-spi-2.57.3.jar",
           "AnalyzedBy": "jar"
@@ -6436,8 +6368,8 @@
             "Apache-2.0"
           ],
           "Layer": {
-            "Digest": "sha256:b06bad05ca30856970b3f740cff88cfdc121c4b395a4d443011006d85c49ba5a",
-            "DiffID": "sha256:1d8c42f848b105ef3091fdc594dd270c1524d729f92190f08fcb57ae51c88c42"
+            "Digest": "sha256:5e06d605ebc85c6c250698d05aeb03575abdcb5e7c299fc0be4488e2e2b35ab9",
+            "DiffID": "sha256:ea923db91802ae83d8f06614627049480a742f640d5015724968cda53598a912"
           },
           "FilePath": "app/app.jar/BOOT-INF/lib/s3-2.57.3.jar",
           "AnalyzedBy": "jar"
@@ -6453,8 +6385,8 @@
             "Apache-2.0"
           ],
           "Layer": {
-            "Digest": "sha256:b06bad05ca30856970b3f740cff88cfdc121c4b395a4d443011006d85c49ba5a",
-            "DiffID": "sha256:1d8c42f848b105ef3091fdc594dd270c1524d729f92190f08fcb57ae51c88c42"
+            "Digest": "sha256:5e06d605ebc85c6c250698d05aeb03575abdcb5e7c299fc0be4488e2e2b35ab9",
+            "DiffID": "sha256:ea923db91802ae83d8f06614627049480a742f640d5015724968cda53598a912"
           },
           "FilePath": "app/app.jar/BOOT-INF/lib/sdk-core-2.57.3.jar",
           "AnalyzedBy": "jar"
@@ -6467,8 +6399,8 @@
           },
           "Version": "2.57.3",
           "Layer": {
-            "Digest": "sha256:b06bad05ca30856970b3f740cff88cfdc121c4b395a4d443011006d85c49ba5a",
-            "DiffID": "sha256:1d8c42f848b105ef3091fdc594dd270c1524d729f92190f08fcb57ae51c88c42"
+            "Digest": "sha256:5e06d605ebc85c6c250698d05aeb03575abdcb5e7c299fc0be4488e2e2b35ab9",
+            "DiffID": "sha256:ea923db91802ae83d8f06614627049480a742f640d5015724968cda53598a912"
           },
           "FilePath": "app/app.jar/BOOT-INF/lib/third-party-jackson-core-2.57.3.jar",
           "AnalyzedBy": "jar"
@@ -6484,8 +6416,8 @@
             "Apache-2.0"
           ],
           "Layer": {
-            "Digest": "sha256:b06bad05ca30856970b3f740cff88cfdc121c4b395a4d443011006d85c49ba5a",
-            "DiffID": "sha256:1d8c42f848b105ef3091fdc594dd270c1524d729f92190f08fcb57ae51c88c42"
+            "Digest": "sha256:5e06d605ebc85c6c250698d05aeb03575abdcb5e7c299fc0be4488e2e2b35ab9",
+            "DiffID": "sha256:ea923db91802ae83d8f06614627049480a742f640d5015724968cda53598a912"
           },
           "FilePath": "app/app.jar/BOOT-INF/lib/url-connection-client-2.57.3.jar",
           "AnalyzedBy": "jar"
@@ -6501,8 +6433,8 @@
             "Apache-2.0"
           ],
           "Layer": {
-            "Digest": "sha256:b06bad05ca30856970b3f740cff88cfdc121c4b395a4d443011006d85c49ba5a",
-            "DiffID": "sha256:1d8c42f848b105ef3091fdc594dd270c1524d729f92190f08fcb57ae51c88c42"
+            "Digest": "sha256:5e06d605ebc85c6c250698d05aeb03575abdcb5e7c299fc0be4488e2e2b35ab9",
+            "DiffID": "sha256:ea923db91802ae83d8f06614627049480a742f640d5015724968cda53598a912"
           },
           "FilePath": "app/app.jar/BOOT-INF/lib/utils-2.57.3.jar",
           "AnalyzedBy": "jar"
@@ -6518,8 +6450,8 @@
             "Apache-2.0"
           ],
           "Layer": {
-            "Digest": "sha256:b06bad05ca30856970b3f740cff88cfdc121c4b395a4d443011006d85c49ba5a",
-            "DiffID": "sha256:1d8c42f848b105ef3091fdc594dd270c1524d729f92190f08fcb57ae51c88c42"
+            "Digest": "sha256:5e06d605ebc85c6c250698d05aeb03575abdcb5e7c299fc0be4488e2e2b35ab9",
+            "DiffID": "sha256:ea923db91802ae83d8f06614627049480a742f640d5015724968cda53598a912"
           },
           "FilePath": "app/app.jar/BOOT-INF/lib/utils-lite-2.57.3.jar",
           "AnalyzedBy": "jar"
@@ -6541,8 +6473,8 @@
           "FixedVersion": "7.0.9",
           "Status": "fixed",
           "Layer": {
-            "Digest": "sha256:b06bad05ca30856970b3f740cff88cfdc121c4b395a4d443011006d85c49ba5a",
-            "DiffID": "sha256:1d8c42f848b105ef3091fdc594dd270c1524d729f92190f08fcb57ae51c88c42"
+            "Digest": "sha256:5e06d605ebc85c6c250698d05aeb03575abdcb5e7c299fc0be4488e2e2b35ab9",
+            "DiffID": "sha256:ea923db91802ae83d8f06614627049480a742f640d5015724968cda53598a912"
           },
           "SeveritySource": "ghsa",
           "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-47884",
@@ -6551,7 +6483,7 @@
             "Name": "GitHub Security Advisory Maven",
             "URL": "https://github.com/advisories?query=type%3Areviewed+ecosystem%3Amaven"
           },
-          "Fingerprint": "sha256:328ba8cc19abf6a3401d498d4ccfef03ff9b60de1d45fd1c90bc18efa11c0092",
+          "Fingerprint": "sha256:8fb95b91eaa749eda10498ac3023ca5c275bcdfb2ed2d4b24d4805ce397da785",
           "Title": "org.springframework/spring-webmvc: Spring Framework: Remote Code Execution via improper path limitation in XsltView",
           "Description": "Use of XsltView in a Spring MVC application can result in SSRF and RCE attack if the application has an \"/**\" mapping that results in view rendering, and where the view name is not explicitly specified.\nSpring Framework 7.0.0 - 7.0.8\nSpring Framework 6.2.0 - 6.2.19\nSpring Framework 6.1.0 - 6.1.28\nSpring Framework 6.0.0 - 6.0.30\nSpring Framework 5.3.0 - 5.3.49\nSpring Framework 5.2.25.RELEASE and earlier",
           "Severity": "CRITICAL",
@@ -6599,8 +6531,8 @@
           "FixedVersion": "7.0.9",
           "Status": "fixed",
           "Layer": {
-            "Digest": "sha256:b06bad05ca30856970b3f740cff88cfdc121c4b395a4d443011006d85c49ba5a",
-            "DiffID": "sha256:1d8c42f848b105ef3091fdc594dd270c1524d729f92190f08fcb57ae51c88c42"
+            "Digest": "sha256:5e06d605ebc85c6c250698d05aeb03575abdcb5e7c299fc0be4488e2e2b35ab9",
+            "DiffID": "sha256:ea923db91802ae83d8f06614627049480a742f640d5015724968cda53598a912"
           },
           "SeveritySource": "ghsa",
           "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-47890",
@@ -6609,7 +6541,7 @@
             "Name": "GitHub Security Advisory Maven",
             "URL": "https://github.com/advisories?query=type%3Areviewed+ecosystem%3Amaven"
           },
-          "Fingerprint": "sha256:309f2935cad22caee0699e73faa802c3aaf441fe00c0db03efe08768071826ca",
+          "Fingerprint": "sha256:6a340329e1499ed46411ce29f8d0cef4983a3f6c550adfc7f634cee6413100b7",
           "Title": "org.springframework/spring-webmvc: org.springframework/spring-webflux: Spring Framework: Stream corruption in Server-Sent Events (SSE) with view fragments",
           "Description": "Spring MVC and WebFlux applications are vulnerable to stream corruption when using Server-Sent Events (SSE) with view fragments.\nSpring Framework 7.0.0 - 7.0.8\nSpring Framework 6.2.0 - 6.2.19",
           "Severity": "CRITICAL",

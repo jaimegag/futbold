@@ -236,8 +236,8 @@ found, assume clean" that must not be mistaken for a real absence.
 without ever failing the build — the original defect in a new costume),
 `failIfNoTests=true`, `classesDirectory` pinned past the Spring Boot fat jar, no
 local `<version>` overriding the parent's pin, no execution-level
-`<configuration>` (attributed or bare — this would double the seven-container
-Testcontainers run), no `disabledWithoutDocker` escape hatch, and no Failsafe
+`<configuration>` (attributed or bare — this would double the full Testcontainers IT
+run), no `disabledWithoutDocker` escape hatch, and no Failsafe
 rerun knob. Every rule reasons about the Failsafe element as a PARSED SUBTREE, so
 child order inside `<plugin>` cannot hide a fact — a `<version>` or
 `<configuration>` written above `<artifactId>` is still just a key on the same map.

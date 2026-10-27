@@ -2,20 +2,20 @@
 gsd_state_version: "1.0"
 milestone: v6.1
 milestone_name: Security Posture & Dependency Upgrades
-current_phase: 130
-current_phase_name: Backend Upgrade
-status: verifying
-stopped_at: Completed 130-04-PLAN.md
-last_updated: "2026-10-27T20:35:58.189Z"
+current_phase: 131
+current_phase_name: Frontend Upgrade & Node Wording
+status: planning
+stopped_at: Phase 130 complete; Phase 131 not yet discussed (no 131-CONTEXT.md)
+last_updated: "2026-10-27T21:05:56.392Z"
 last_activity: 2026-10-27
-last_activity_desc: Plan 130-04 complete (Cloud Run deploy live, operator approved)
-state_head: f468e8a55e9509d6b8d8ca1f85a79f6d47dfedf6
+last_activity_desc: Phase 130 complete, transitioned to Phase 131
+state_head: 003660420236477487771580d5cc87c7a1191944
 progress:
   total_phases: 5
-  completed_phases: 1
+  completed_phases: 2
   total_plans: 9
   completed_plans: 9
-  percent: 20
+  percent: 40
 ---
 
 # Project State: Futbold
@@ -25,18 +25,18 @@ progress:
 See: .planning/PROJECT.md (updated 2026-10-24 at the v6.1 start)
 
 **Core value:** A manager can run their entire team — roster to results — in one place, with stats flowing in automatically from SubTime CSV exports and available to players without extra work.
-**Current focus:** Phase 130 — Backend Upgrade
+**Current focus:** Phase 131 — Frontend Upgrade & Node Wording (discuss next)
 
 ---
 
 ## Current Position
 
-Phase: 130 (Backend Upgrade) — all 4 plans executed, awaiting verification
-Plan: 4 of 4
-Status: Phase complete — ready for verification
-Last activity: 2026-10-27 — Plan 130-04 complete (Cloud Run deploy live, operator approved)
+Phase: 131 — Frontend Upgrade & Node Wording
+Plan: Not started
+Status: Ready to plan
+Last activity: 2026-10-27 — Phase 130 complete, transitioned to Phase 131
 
-Progress: [██░░░░░░░░] 20% (1/5 phases)
+Progress: [████░░░░░░] 40% (1/5 phases)
 
 ## Milestone History — v5.1 (closed 2026-09-19)
 
@@ -344,7 +344,7 @@ promoted from PROJECT.md, and one Phase 80 residual. Same posture as v4.1 and v4
 ## Session Continuity
 
 Last session: 2026-10-27T20:35:58.145Z
-Stopped at: Completed 130-04-PLAN.md
+Stopped at: Phase 130 complete; Phase 131 not yet discussed (no 131-CONTEXT.md)
 Resume file: None
 
 ## Operator Next Steps

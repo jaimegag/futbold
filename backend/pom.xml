@@ -38,15 +38,6 @@
     <!-- log4j-api: CVE-2026-49844 (MEDIUM; 2.24.x has no fix, so this is the first minor with one:
          2.25.5, same Log4j 2 major). Drop once the parent's BOM manages log4j2.version 2.25.5 or later. -->
     <log4j2.version>2.25.5</log4j2.version>
-    <!-- httpcore5 / httpcore5-h2: CVE-2026-54399, CVE-2026-54428 (HIGH; fixed in 5.4.3, so this is the
-         first minor with a fix, same HttpComponents 5 major). Arrives at runtime through the AWS SDK's
-         apache5-client; the R2 client itself uses url-connection-client. Drop once the parent's BOM
-         manages httpcore5.version 5.4.4 or later. -->
-    <httpcore5.version>5.4.4</httpcore5.version>
-    <!-- httpclient5: CVE-2026-64607 (MEDIUM; fixed in 5.6.3). Raised together with httpcore5 above,
-         since the 5.6 line is the one built against httpcore5 5.4. Drop once the parent's BOM manages
-         httpclient5.version 5.6.5 or later. -->
-    <httpclient5.version>5.6.5</httpclient5.version>
   </properties>
 
   <dependencies>
@@ -143,6 +134,14 @@
         <exclusion>
           <groupId>software.amazon.awssdk</groupId>
           <artifactId>netty-nio-client</artifactId>
+        </exclusion>
+        <!-- Also unused: StorageConfig passes UrlConnectionHttpClient explicitly, so the SDK's
+             default apache5-client (and its httpclient5/httpcore5 jars) is never constructed.
+             Deleting this exclusion restores them, and the CVE-bearing httpcore5/httpclient5
+             versions would then need BOM overrides again. -->
+        <exclusion>
+          <groupId>software.amazon.awssdk</groupId>
+          <artifactId>apache5-client</artifactId>
         </exclusion>
       </exclusions>
     </dependency>

@@ -402,6 +402,27 @@ describe('MatchDetailPage tournament badge truncation (UX-11, D-07/D-08)', () =>
     expect(badgeEl!.getAttribute('title')).toBe(longName);
   });
 
+  it('the header group holding the tournament Badge is allowed to shrink: no shrink-0, has min-w-0 (390px overflow regression)', async () => {
+    // jsdom has no layout engine, so overflow itself is verified in a browser; this pins the
+    // structural cause. A `shrink-0` group keeps its full content width, so the Badge's
+    // max-w cap and inner-span truncation never engage and the page scrolls sideways.
+    mockCanWrite = true;
+    mockGetById.mockResolvedValue(makeMatch({ tournamentName: 'EDP Futures Spring 2026' }));
+    renderPage();
+
+    const truncEl = await screen.findByText('EDP Futures Spring 2026');
+    const badgeEl = truncEl.closest('[data-slot="badge"]');
+    const group = badgeEl!.parentElement!;
+
+    expect(group.classList.contains('shrink-0')).toBe(false);
+    expect(group.classList.contains('min-w-0')).toBe(true);
+
+    // The Edit button is a button: it cannot truncate, so it must not be squeezed instead.
+    const editBtn = screen.getByRole('button', { name: /edit match/i });
+    expect(group.contains(editBtn)).toBe(true);
+    expect(editBtn.classList.contains('shrink-0')).toBe(true);
+  });
+
   it('renders the header without throwing when tournamentName is the empty string (UX-11/empty edge)', async () => {
     mockGetById.mockResolvedValue(makeMatch({ tournamentName: '' }));
     renderPage();

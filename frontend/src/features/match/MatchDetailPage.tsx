@@ -248,9 +248,12 @@ export function MatchDetailPage() {
               </Badge>
             </p>
           </div>
-          <div className="flex items-center gap-2 shrink-0 mt-1">
+          {/* Right-hand group: min-w-0 and NOT shrink-0, so the max-w-capped tournament Badge
+              below can shrink and its inner span can truncate at narrow widths (390px). With
+              shrink-0 the group kept its full content width and overflowed the page by 17px. */}
+          <div className="flex items-center gap-2 min-w-0 mt-1">
             {canWrite && (
-              <Button variant="outline" size="sm" onClick={() => setFormOpen(true)}>
+              <Button variant="outline" size="sm" className="shrink-0" onClick={() => setFormOpen(true)}>
                 <Pencil className="h-4 w-4 mr-1.5" />
                 Edit match
               </Button>

@@ -213,5 +213,31 @@ Plan 05 (push, Cloud Run dispatch, live-site check, todo closing) remains. The p
 - **Red-check:** with the fix reverted (`shrink-0` restored, Button class removed) the new test failed (`AssertionError: expected true to be false`; 1 failed, 30 passed); with the fix restored it passes (31 passed).
 - **Gate** (`FORCE_COLOR=0 NO_COLOR=1`): `npm run lint` clean, `npm run test` 53 files / 674 tests passed, `npm run build` green.
 - **Commit:** `5c9a34a1` `fix(131-04): match header no longer overflows at 390px (tournament badge truncates)`.
-- **Browser re-check at 390:** done by the orchestrator in the interactive session (no servers started here).
+- **Browser re-check at 390 (orchestrator): the first fix FAILED.** On the rebuilt dist,
+  `/matches/17` at 390 read scrollWidth **480**, worse than the 407 before. The group shrank to
+  186px, but the Badge stayed 164px wide, because `badgeVariants` (`components/ui/badge.tsx`) itself
+  carries `shrink-0`. The Badge never shrinks, so its truncation never engaged, and the jsdom test
+  stayed green because it asserted only on the group. Confirmed live: setting `flex-shrink: 1` on
+  the Badge brought scrollWidth to 390, but left a 57px badge showing about four characters.
+- **Corrective fix (orchestrator, inside Task 2's D-18 loop):**
+  - The header row became `mt-3 flex flex-wrap items-start justify-between gap-x-4 gap-y-2`. At
+    phone width the Edit button and badge group wraps under the date, and the full tournament
+    name shows untruncated. Desktop stays on one line.
+  - The Badge gained `shrink`. `cn()`/tailwind-merge resolves it over `badgeVariants`' `shrink-0`,
+    so a name too long for the wrapped line still truncates instead of overflowing.
+  - The regression test now also asserts that the Badge does NOT carry `shrink-0` and that the
+    header row carries `flex-wrap`.
+  - Red-check: with the Badge's `shrink` removed, the test fails (`expected true to be false`;
+    1 failed, 30 passed). Restored, 31 passed.
+  - Gate (`FORCE_COLOR=0 NO_COLOR=1`): lint clean, 53 files and 674 tests passed, build green.
+- **Browser verification of the corrective fix** (`vite preview` of the rebuilt dist, same-origin
+  iframe method):
+  - desktop: scrollWidth 1728 = clientWidth, header on one line, unchanged;
+  - 390: scrollWidth 390 = clientWidth, badge 164px with its text not truncated;
+  - no console errors.
+- **Observation, not fixed (outside this phase's 390px scope):** at 320px the header fits (the
+  badge truncates), but the page still overflows to scrollWidth 336. The overflow comes from the
+  score form (`Save score` and `Update status` buttons) and the minutes table (`Position Minutes`
+  header, the `w-10` minute inputs and the remove `×` button). Raised with the user as a possible
+  `/gsd-quick` task.
 - **Node-floors decision (user confirmed):** skipping optional platform-specific dependencies (`@napi-rs/lzma-linux-x64-gnu`) in the engines derivation, so the README floors stay at 20.19+ / 22.13+.

@@ -425,7 +425,7 @@ new contributor to use the Node version the project actually runs.
   5. After one push and Cloud Run dispatch the live site works: the manager can log in and load
      `/roster` and `/stats`, and a player token link opens (DEP-03).
 
-**Plans**: 3/5 plans executed
+**Plans**: 4/5 plans executed
 **UI hint**: no
 
 Plans:
@@ -443,7 +443,7 @@ Plans:
 
 **Wave 4**
 
-- [ ] 131-04-PLAN.md — Post-upgrade browser check and README (DEP-03, DOC-31, D-12 to D-14). Tracer: the final tree's gate and its dist served on :5173. Then the six-surface matrix re-run and diffed against the baseline (no new console error, no new horizontal scroll, any new defect fixed here, D-18), and the phase's last edit: the README Node bullet led by a bolded Node.js 24 with ranges derived from every `engines.node` in the upgraded lockfile, DOC-31 and criterion 4 matched, doc-links green in a clean worktree
+- [x] 131-04-PLAN.md — Post-upgrade browser check and README (DEP-03, DOC-31, D-12 to D-14). Tracer: the final tree's gate and its dist served on :5173. Then the six-surface matrix re-run and diffed against the baseline (no new console error, no new horizontal scroll, any new defect fixed here, D-18), and the phase's last edit: the README Node bullet led by a bolded Node.js 24 with ranges derived from every `engines.node` in the upgraded lockfile, DOC-31 and criterion 4 matched, doc-links green in a clean worktree
 
 **Wave 5**
 
@@ -540,7 +540,7 @@ and no test or guard is built only to close one. If a fix turns out to be a UI c
 |-------|----------------|--------|-----------|
 | 129 — Security Baseline & Review Policy | 5/5 | Complete    | 2026-10-25 |
 | 130 — Backend Upgrade | 4/4 | Complete    | 2026-10-27 |
-| 131 — Frontend Upgrade & Node Wording | 3/5 | In Progress | - |
+| 131 — Frontend Upgrade & Node Wording | 4/5 | In Progress | - |
 | 132 — Pre-Deploy Scan Gate & Close Step | 0/TBD | Not started | - |
 | 133 — Carried-Forward Residuals Sweep | 0/TBD | Not started | - |
 

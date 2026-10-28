@@ -46,3 +46,43 @@ Cell rules:
 | cards | 390 | /cards | none | none | no | Single-column card stack; scrollWidth 390 |
 | token-view | desktop | /players/4?token=<redacted> | none | none | no | Public view (logged out): header with team and player, Tournaments button, Stats/Card/Pitch tabs, trading card with position badges and 1/1/3 stats |
 | token-view | 390 | /players/4?token=<redacted> | none | none | no | Same public view stacked at 390; scrollWidth 390 |
+
+## Post-upgrade (commit a762d687)
+
+Same method and cell rules as the Baseline. The `vite preview` served the upgraded dist that Plan 04
+Task 1 built (FINAL-GATE-OK), against the same backend on :8080. Desktop innerWidth was 1728. At
+390px the same-origin iframe measured innerWidth 390. The token view used the same in-page token
+fetch, logout and iframe method as the baseline.
+
+| Surface | Width | Path | Console errors | Console warnings | Horizontal scroll | Layout |
+|---|---|---|---|---|---|---|
+| login | desktop | /login | none | none | no | Centered sign-in card with team logo, "Welcome back", username, password, Sign in; unchanged |
+| login | 390 | /login | none | none | no | Same card, full width; scrollWidth 390 |
+| roster | desktop | /roster | none | none | no | Table of 12 rows (10 active, 2 inactive dimmed), Actual Positions badges, row actions; unchanged |
+| roster | 390 | /roster | none | none | no | Card stack with hamburger nav; badges and actions wrap inside each card; scrollWidth 390 |
+| matches | desktop | /matches, /matches/17 | none | none | no | List: 7-match table with result and status pills. Detail: scoreboard 4 : 1, match info, score form, locked squad list; unchanged |
+| matches | 390 | /matches, /matches/17 | none | none | yes | List fits (scrollWidth 390). Detail still overflows to scrollWidth 407 from the same tournament Badge container (`DIV.flex items-center gap-2 shrink-0`, right edge 407). Identical to the baseline, so not caused by the upgrade |
+| stats | desktop | /stats | none | none | no | By Tournament tab, "scratchypatchy" empty-state row; unchanged |
+| stats | 390 | /stats | none | none | no | Same empty state, stacked; scrollWidth 390 |
+| cards | desktop | /cards | none | none | no | Squad Cards grid, 3 per row, photo or initials, "Save card" under each; unchanged |
+| cards | 390 | /cards | none | none | no | Single-column card stack; scrollWidth 390 |
+| token-view | desktop | /players/4?token=<redacted> | none | none | no | Public view (logged out): header, Tournaments button, Stats/Card/Pitch tabs, trading card with position badges and 1/1/3 stats; unchanged |
+| token-view | 390 | /players/4?token=<redacted> | none | none | no | Same public view stacked at 390; scrollWidth 390 |
+
+## Diff against baseline
+
+Verify output (Plan 04 Task 2):
+
+```
+rows baseline 12, post-upgrade 12
+BROWSER-DIFF-OK
+```
+
+- New console errors: none. New console warnings: none, since every row reads `none` both before
+  and after.
+- Horizontal scroll: the only `yes` row is matches at 390, which was already `yes` in the baseline
+  with the same 407px scrollWidth and the same overflowing element. No other row changed.
+- Screenshots: every surface was compared side by side with the baseline at both widths. There is
+  no new overlap, clipping or missing content.
+
+Verdict: no new console errors and no new layout breakage at desktop or 390px

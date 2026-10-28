@@ -417,6 +417,13 @@ describe('MatchDetailPage tournament badge truncation (UX-11, D-07/D-08)', () =>
     expect(group.classList.contains('shrink-0')).toBe(false);
     expect(group.classList.contains('min-w-0')).toBe(true);
 
+    // badgeVariants carries `shrink-0`; the Badge must override it, or the group can shrink
+    // while the Badge overflows it (a browser measured scrollWidth 480 at 390px that way).
+    expect(badgeEl!.classList.contains('shrink-0')).toBe(false);
+
+    // The header row wraps at phone width instead of overflowing.
+    expect(group.parentElement!.classList.contains('flex-wrap')).toBe(true);
+
     // The Edit button is a button: it cannot truncate, so it must not be squeezed instead.
     const editBtn = screen.getByRole('button', { name: /edit match/i });
     expect(group.contains(editBtn)).toBe(true);

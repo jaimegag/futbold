@@ -236,7 +236,9 @@ export function MatchDetailPage() {
         <Link to={back.to} className="text-sm text-muted-foreground hover:underline">
           &larr; {back.label}
         </Link>
-        <div className="mt-3 flex items-start justify-between gap-4">
+        {/* flex-wrap: at phone width (390px) the right-hand group drops under the date
+            instead of overflowing the page sideways; on desktop both fit on one line. */}
+        <div className="mt-3 flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
           <div>
             {/* The "vs {opponent}" heading was removed — the scoreboard below now
                 shows both team names, so it was redundant (UAT gap #12). */}
@@ -249,8 +251,9 @@ export function MatchDetailPage() {
             </p>
           </div>
           {/* Right-hand group: min-w-0 and NOT shrink-0, so the max-w-capped tournament Badge
-              below can shrink and its inner span can truncate at narrow widths (390px). With
-              shrink-0 the group kept its full content width and overflowed the page by 17px. */}
+              below can shrink and its inner span can truncate when even the wrapped line is too
+              narrow. With shrink-0 the group kept its full content width and overflowed the
+              page by 17px at 390px. */}
           <div className="flex items-center gap-2 min-w-0 mt-1">
             {canWrite && (
               <Button variant="outline" size="sm" className="shrink-0" onClick={() => setFormOpen(true)}>
@@ -263,7 +266,9 @@ export function MatchDetailPage() {
                 anonymous flex item that text-overflow never clips and min-width:auto never
                 shrinks — the same failure class as CLAUDE.md's G-82-B <button> defect, reached
                 by a different mechanism. Verified in a real browser; jsdom cannot observe it. */}
-            <Badge variant="secondary" className="max-w-[12rem] min-w-0" title={match.tournamentName}>
+            {/* `shrink` overrides badgeVariants' own `shrink-0` (components/ui/badge.tsx); without
+                it this flex item never shrinks and the truncation below never engages. */}
+            <Badge variant="secondary" className="max-w-[12rem] min-w-0 shrink" title={match.tournamentName}>
               <span className="truncate block min-w-0">{match.tournamentName}</span>
             </Badge>
           </div>

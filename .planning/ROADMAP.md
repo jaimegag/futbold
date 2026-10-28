@@ -425,7 +425,7 @@ new contributor to use the Node version the project actually runs.
   5. After one push and Cloud Run dispatch the live site works: the manager can log in and load
      `/roster` and `/stats`, and a player token link opens (DEP-03).
 
-**Plans**: 2/5 plans executed
+**Plans**: 3/5 plans executed
 **UI hint**: no
 
 Plans:
@@ -439,7 +439,7 @@ Plans:
 
 **Wave 3**
 
-- [ ] 131-03-PLAN.md — Rescan record (DEP-03, D-06, D-07). Tracer: the lockfile rescan committed and triaged in the new `131-RESCAN.md` under Phase 129's unchanged rules, with the dev-only evidence re-checked (D-03). Then a decision checkpoint if the freshly pulled nginx:alpine still carries brotli-libs 1.2.0-r1, the image rebuilt with --pull under a neutral local tag and scanned, digests beside Phase 129's, the diff and the worklist
+- [x] 131-03-PLAN.md — Rescan record (DEP-03, D-06, D-07). Tracer: the lockfile rescan committed and triaged in the new `131-RESCAN.md` under Phase 129's unchanged rules, with the dev-only evidence re-checked (D-03). Then a decision checkpoint if the freshly pulled nginx:alpine still carries brotli-libs 1.2.0-r1, the image rebuilt with --pull under a neutral local tag and scanned, digests beside Phase 129's, the diff and the worklist
 
 **Wave 4**
 
@@ -540,7 +540,7 @@ and no test or guard is built only to close one. If a fix turns out to be a UI c
 |-------|----------------|--------|-----------|
 | 129 — Security Baseline & Review Policy | 5/5 | Complete    | 2026-10-25 |
 | 130 — Backend Upgrade | 4/4 | Complete    | 2026-10-27 |
-| 131 — Frontend Upgrade & Node Wording | 2/5 | In Progress | - |
+| 131 — Frontend Upgrade & Node Wording | 3/5 | In Progress | - |
 | 132 — Pre-Deploy Scan Gate & Close Step | 0/TBD | Not started | - |
 | 133 — Carried-Forward Residuals Sweep | 0/TBD | Not started | - |
 

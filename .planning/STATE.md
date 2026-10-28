@@ -5,16 +5,16 @@ milestone_name: Security Posture & Dependency Upgrades
 current_phase: 131
 current_phase_name: Frontend Upgrade & Node Wording
 status: executing
-stopped_at: Completed 131-02-PLAN.md
-last_updated: "2026-10-28T12:13:00.318Z"
+stopped_at: Completed 131-03-PLAN.md
+last_updated: "2026-10-28T12:48:30.714Z"
 last_activity: 2026-10-28
 last_activity_desc: Phase 131 execution started
-state_head: 66c5c0df17cfbaae98ac052d83ed015c93b0fcda
+state_head: 518680537dfc2fbccfcbaaa991ae7dc7ca3e7bc7
 progress:
   total_phases: 5
   completed_phases: 2
   total_plans: 14
-  completed_plans: 11
+  completed_plans: 12
   percent: 40
 ---
 
@@ -32,7 +32,7 @@ See: .planning/PROJECT.md (updated 2026-10-24 at the v6.1 start)
 ## Current Position
 
 Phase: 131 (Frontend Upgrade & Node Wording) — EXECUTING
-Plan: 3 of 5
+Plan: 4 of 5
 Status: Ready to execute
 Last activity: 2026-10-28 — Phase 131 execution started
 
@@ -343,8 +343,8 @@ promoted from PROJECT.md, and one Phase 80 residual. Same posture as v4.1 and v4
 
 ## Session Continuity
 
-Last session: 2026-10-28T12:13:00.268Z
-Stopped at: Completed 131-02-PLAN.md
+Last session: 2026-10-28T12:48:30.662Z
+Stopped at: Completed 131-03-PLAN.md
 Resume file: None
 
 ## Operator Next Steps
@@ -516,6 +516,7 @@ Resume file: None
 | Phase 130 P04 | one session + operator check | 3 tasks | 1 files |
 | Phase 131 P01 | 60min | 2 tasks | 1 files |
 | Phase 131 P02 | 26 min | 2 tasks | 2 files |
+| Phase 131 P03 | 34 min | 3 tasks | 4 files |
 
 ## Decisions
 
@@ -707,6 +708,8 @@ Resume file: None
 - [Phase 130]: D-02: fix brotli-libs CVE-2026-111497 in the phase via RUN apk upgrade --no-cache brotli-libs in the backend runtime stage; floating tags stay unpinned (D-08); drop when base ships >= 1.2.1-r0
 - [Phase 131]: Plan 01 baseline: vitest 53 files / 673 tests green pre-upgrade; token view captured via iframe from read-only GET /api/player/{id}/token (Plan 04 repeats); /matches/17 at 390px overflows pre-existing (scrollWidth 407)
 - [Phase 131]: 131-02: tree refreshed with npm 11.21.1 via npx because npm 11.5.1 crashes (edgesOut) on any vitest 4.1.x install; lockfileVersion unchanged
+- [Phase 131]: Plan 03 Task 2 (user): fix-in-phase, RUN apk upgrade --no-cache brotli-libs in frontend/Dockerfile runtime stage for CVE-2026-111497
+- [Phase 131]: Plan 03: curl/libcurl 8.22.0-r0 image findings triaged not-affected (R2, curl never run); user to confirm or widen apk line
 
 ## Deferred Items — Acknowledged at Milestone Close
 

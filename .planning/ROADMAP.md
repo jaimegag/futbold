@@ -425,13 +425,13 @@ new contributor to use the Node version the project actually runs.
   5. After one push and Cloud Run dispatch the live site works: the manager can log in and load
      `/roster` and `/stats`, and a player token link opens (DEP-03).
 
-**Plans**: 5 plans
+**Plans**: 1/5 plans executed
 **UI hint**: no
 
 Plans:
 **Wave 1**
 
-- [ ] 131-01-PLAN.md — Pre-upgrade baseline (DEP-03, D-09, D-17). Tracer: the frontend gate green on the untouched tree with its test counts recorded, and the built dist served by `vite preview` on :5173 against the local backend (D-08). Then the interactive session captures six surfaces (login, `/roster`, `/matches` plus one match, `/stats`, `/cards`, a token view) at desktop and 390px with Claude-in-Chrome, console errors and warnings recorded, before any `frontend/package.json` change
+- [x] 131-01-PLAN.md — Pre-upgrade baseline (DEP-03, D-09, D-17). Tracer: the frontend gate green on the untouched tree with its test counts recorded, and the built dist served by `vite preview` on :5173 against the local backend (D-08). Then the interactive session captures six surfaces (login, `/roster`, `/matches` plus one match, `/stats`, `/cards`, a token view) at desktop and 390px with Claude-in-Chrome, console errors and warnings recorded, before any `frontend/package.json` change
 
 **Wave 2**
 
@@ -540,7 +540,7 @@ and no test or guard is built only to close one. If a fix turns out to be a UI c
 |-------|----------------|--------|-----------|
 | 129 — Security Baseline & Review Policy | 5/5 | Complete    | 2026-10-25 |
 | 130 — Backend Upgrade | 4/4 | Complete    | 2026-10-27 |
-| 131 — Frontend Upgrade & Node Wording | 0/5 | Not started | - |
+| 131 — Frontend Upgrade & Node Wording | 1/5 | In Progress | - |
 | 132 — Pre-Deploy Scan Gate & Close Step | 0/TBD | Not started | - |
 | 133 — Carried-Forward Residuals Sweep | 0/TBD | Not started | - |
 

@@ -5,16 +5,16 @@ milestone_name: Security Posture & Dependency Upgrades
 current_phase: 131
 current_phase_name: Frontend Upgrade & Node Wording
 status: executing
-stopped_at: Phase 131 planned (5 plans, checker passed); ready to execute
-last_updated: "2026-10-28T03:12:02.193Z"
-last_activity: 2026-10-27
-last_activity_desc: Phase 130 complete, transitioned to Phase 131
-state_head: aef3983033f8465c1bc90c750758d0831925654b
+stopped_at: Completed 131-01-PLAN.md
+last_updated: "2026-10-28T11:45:40.394Z"
+last_activity: 2026-10-28
+last_activity_desc: Phase 131 execution started
+state_head: 2bd7bb93e1f0f51bcfb9c4ecae97d10f1b04a69f
 progress:
   total_phases: 5
   completed_phases: 2
   total_plans: 14
-  completed_plans: 9
+  completed_plans: 10
   percent: 40
 ---
 
@@ -25,16 +25,16 @@ progress:
 See: .planning/PROJECT.md (updated 2026-10-24 at the v6.1 start)
 
 **Core value:** A manager can run their entire team — roster to results — in one place, with stats flowing in automatically from SubTime CSV exports and available to players without extra work.
-**Current focus:** Phase 131 — Frontend Upgrade & Node Wording (discuss next)
+**Current focus:** Phase 131 — Frontend Upgrade & Node Wording
 
 ---
 
 ## Current Position
 
-Phase: 131 (Frontend Upgrade & Node Wording) — READY TO EXECUTE
-Plan: Not started
+Phase: 131 (Frontend Upgrade & Node Wording) — EXECUTING
+Plan: 2 of 5
 Status: Ready to execute
-Last activity: 2026-10-27 — Phase 130 complete, transitioned to Phase 131
+Last activity: 2026-10-28 — Phase 131 execution started
 
 Progress: [████░░░░░░] 40% (2/5 phases)
 
@@ -343,9 +343,9 @@ promoted from PROJECT.md, and one Phase 80 residual. Same posture as v4.1 and v4
 
 ## Session Continuity
 
-Last session: 2026-10-28T01:53:21.050Z
-Stopped at: Phase 131 context gathered
-Resume file: .planning/phases/131-frontend-upgrade-node-wording/131-CONTEXT.md
+Last session: 2026-10-28T11:45:40.339Z
+Stopped at: Completed 131-01-PLAN.md
+Resume file: None
 
 ## Operator Next Steps
 
@@ -514,6 +514,7 @@ Resume file: .planning/phases/131-frontend-upgrade-node-wording/131-CONTEXT.md
 | Phase 130 P02 | 8min | 2 tasks | 1 files |
 | Phase 130 P03 | 60min | 3 tasks | 4 files |
 | Phase 130 P04 | one session + operator check | 3 tasks | 1 files |
+| Phase 131 P01 | 60min | 2 tasks | 1 files |
 
 ## Decisions
 
@@ -703,6 +704,7 @@ Resume file: .planning/phases/131-frontend-upgrade-node-wording/131-CONTEXT.md
 - [Phase 130]: 130-01: parent is spring-boot-starter-parent 3.5.16 (highest 3.5.x in Maven Central metadata 2026-10-26); effective Failsafe 3.5.6; IT-count prose dropped rather than updated
 - [Phase 130]: 130-02: testcontainers-bom import dropped (Boot 3.5.16 BOM manages 1.21.4 = latest 1.x); six BOM property overrides (tomcat, jackson-bom, postgresql, log4j2, httpcore5, httpclient5) each with CVE + drop-condition comment; netty-nio-client excluded
 - [Phase 130]: D-02: fix brotli-libs CVE-2026-111497 in the phase via RUN apk upgrade --no-cache brotli-libs in the backend runtime stage; floating tags stay unpinned (D-08); drop when base ships >= 1.2.1-r0
+- [Phase 131]: Plan 01 baseline: vitest 53 files / 673 tests green pre-upgrade; token view captured via iframe from read-only GET /api/player/{id}/token (Plan 04 repeats); /matches/17 at 390px overflows pre-existing (scrollWidth 407)
 
 ## Deferred Items — Acknowledged at Milestone Close
 

@@ -425,7 +425,7 @@ new contributor to use the Node version the project actually runs.
   5. After one push and Cloud Run dispatch the live site works: the manager can log in and load
      `/roster` and `/stats`, and a player token link opens (DEP-03).
 
-**Plans**: 1/5 plans executed
+**Plans**: 2/5 plans executed
 **UI hint**: no
 
 Plans:
@@ -435,7 +435,7 @@ Plans:
 
 **Wave 2**
 
-- [ ] 131-02-PLAN.md — Bumps and gate (DEP-03, D-01 to D-05). Tracer: zod and react-router-dom past CVE-2023-54404 and CVE-2026-53669, proven by the gate and a scratch scan under the phase's one trivy DB snapshot. Then every other direct dependency to its Wanted version with floors raised and the tree refreshed in place (`npm update --save`, no overrides, no major), the gate green with no test weakened, signatures verified, and a blocking D-04 checkpoint raised only if a runtime fixable HIGH or CRITICAL needs a major
+- [x] 131-02-PLAN.md — Bumps and gate (DEP-03, D-01 to D-05). Tracer: zod and react-router-dom past CVE-2023-54404 and CVE-2026-53669, proven by the gate and a scratch scan under the phase's one trivy DB snapshot. Then every other direct dependency to its Wanted version with floors raised and the tree refreshed in place (`npm update --save`, no overrides, no major), the gate green with no test weakened, signatures verified, and a blocking D-04 checkpoint raised only if a runtime fixable HIGH or CRITICAL needs a major
 
 **Wave 3**
 
@@ -540,7 +540,7 @@ and no test or guard is built only to close one. If a fix turns out to be a UI c
 |-------|----------------|--------|-----------|
 | 129 — Security Baseline & Review Policy | 5/5 | Complete    | 2026-10-25 |
 | 130 — Backend Upgrade | 4/4 | Complete    | 2026-10-27 |
-| 131 — Frontend Upgrade & Node Wording | 1/5 | In Progress | - |
+| 131 — Frontend Upgrade & Node Wording | 2/5 | In Progress | - |
 | 132 — Pre-Deploy Scan Gate & Close Step | 0/TBD | Not started | - |
 | 133 — Carried-Forward Residuals Sweep | 0/TBD | Not started | - |
 

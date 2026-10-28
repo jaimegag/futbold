@@ -5,16 +5,16 @@ milestone_name: Security Posture & Dependency Upgrades
 current_phase: 131
 current_phase_name: Frontend Upgrade & Node Wording
 status: executing
-stopped_at: Completed 131-01-PLAN.md
-last_updated: "2026-10-28T11:45:40.394Z"
+stopped_at: Completed 131-02-PLAN.md
+last_updated: "2026-10-28T12:13:00.318Z"
 last_activity: 2026-10-28
 last_activity_desc: Phase 131 execution started
-state_head: 2bd7bb93e1f0f51bcfb9c4ecae97d10f1b04a69f
+state_head: 66c5c0df17cfbaae98ac052d83ed015c93b0fcda
 progress:
   total_phases: 5
   completed_phases: 2
   total_plans: 14
-  completed_plans: 10
+  completed_plans: 11
   percent: 40
 ---
 
@@ -32,7 +32,7 @@ See: .planning/PROJECT.md (updated 2026-10-24 at the v6.1 start)
 ## Current Position
 
 Phase: 131 (Frontend Upgrade & Node Wording) — EXECUTING
-Plan: 2 of 5
+Plan: 3 of 5
 Status: Ready to execute
 Last activity: 2026-10-28 — Phase 131 execution started
 
@@ -343,8 +343,8 @@ promoted from PROJECT.md, and one Phase 80 residual. Same posture as v4.1 and v4
 
 ## Session Continuity
 
-Last session: 2026-10-28T11:45:40.339Z
-Stopped at: Completed 131-01-PLAN.md
+Last session: 2026-10-28T12:13:00.268Z
+Stopped at: Completed 131-02-PLAN.md
 Resume file: None
 
 ## Operator Next Steps
@@ -515,6 +515,7 @@ Resume file: None
 | Phase 130 P03 | 60min | 3 tasks | 4 files |
 | Phase 130 P04 | one session + operator check | 3 tasks | 1 files |
 | Phase 131 P01 | 60min | 2 tasks | 1 files |
+| Phase 131 P02 | 26 min | 2 tasks | 2 files |
 
 ## Decisions
 
@@ -705,6 +706,7 @@ Resume file: None
 - [Phase 130]: 130-02: testcontainers-bom import dropped (Boot 3.5.16 BOM manages 1.21.4 = latest 1.x); six BOM property overrides (tomcat, jackson-bom, postgresql, log4j2, httpcore5, httpclient5) each with CVE + drop-condition comment; netty-nio-client excluded
 - [Phase 130]: D-02: fix brotli-libs CVE-2026-111497 in the phase via RUN apk upgrade --no-cache brotli-libs in the backend runtime stage; floating tags stay unpinned (D-08); drop when base ships >= 1.2.1-r0
 - [Phase 131]: Plan 01 baseline: vitest 53 files / 673 tests green pre-upgrade; token view captured via iframe from read-only GET /api/player/{id}/token (Plan 04 repeats); /matches/17 at 390px overflows pre-existing (scrollWidth 407)
+- [Phase 131]: 131-02: tree refreshed with npm 11.21.1 via npx because npm 11.5.1 crashes (edgesOut) on any vitest 4.1.x install; lockfileVersion unchanged
 
 ## Deferred Items — Acknowledged at Milestone Close
 

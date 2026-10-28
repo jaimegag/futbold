@@ -28,6 +28,21 @@ trivy image --scanners vuln --image-src docker --skip-db-update --skip-java-db-u
 
 The lockfile scan aims at `frontend/package-lock.json`, never at `frontend/`, so `node_modules` is not walked. The built image is local only: neutral tag, no registry prefix, never pushed (Phase 129 D-07).
 
+### Base images
+
+The two floating tags the frontend Dockerfile uses, pulled explicitly (`docker pull`) and read with `docker image inspect`; the image was then built with `--pull`, so it sits on exactly these bases. Both tags resolved to the same digests as in Phase 129: upstream has not rebuilt either image in between (D-07).
+
+| Stage | Floating tag | Phase 129 digest | Phase 131 digest |
+|---|---|---|---|
+| runtime | nginx:alpine | nginx@sha256:a3554c0d0b48177b1413c26e01f695334428020d9df01243fbae3e11cfd17417 | nginx@sha256:a3554c0d0b48177b1413c26e01f695334428020d9df01243fbae3e11cfd17417 |
+| build | node:24-alpine | node@sha256:06d7adf3e0ef61a13f1d28682726366f97a15aa1888c934d3ecec86c33918b53 | node@sha256:06d7adf3e0ef61a13f1d28682726366f97a15aa1888c934d3ecec86c33918b53 |
+
+Built image futbold-frontend:rescan: sha256:e4eb834c13ce4a4471ada36d2154796ad71607305d9fe700647f2c8213d1111c
+
+The image was built locally with `docker build --pull`, no build args, no registry prefix and no push. The runtime base's layer list is a prefix of the built image's layer list (nginx:alpine under futbold-frontend:rescan), which proves the build used the recorded runtime base. Docker Desktop's containerd image store lists one local `futbold-frontend@sha256` entry under the image's RepoDigests (the repository name carries no registry host); that is the store's own bookkeeping, not a push. The build stage ran `npm ci` and `npm run build` on node:24-alpine (linux musl) from the upgraded lockfile, so the lockfile also installs on Linux. The tags stay unpinned because the repo has no Dependabot or Renovate (D-07); a re-pull is how a base is brought current.
+
+The nginx:alpine base carries brotli-libs 1.2.0-r1 (read with `apk list -I brotli-libs`; `apk info -v` prints no version on this image), and `apk policy brotli-libs` after `apk update` shows 1.2.1-r0 available from Alpine v3.24/main. With the base not rebuilt, the user chose at Task 2 to add the runtime-stage `RUN apk upgrade --no-cache brotli-libs` line (answer: fix-in-phase), the Phase 130 pattern; the built image carries brotli-libs 1.2.1-r0.
+
 ### Version changes
 
 Direct dependencies whose installed version moved (old from the pre-phase lockfile at 54fdb9a1, new from `frontend/package-lock.json`). No direct dependency changed major line, so no D-04 major was taken and no D-05 hold-back was needed.
@@ -58,6 +73,7 @@ Direct dependencies whose installed version moved (old from the pre-phase lockfi
 | typescript-eslint | 8.56.1 | 8.72.1 | Latest within major (D-01) |
 | vite | 7.3.1 | 7.3.7 | Latest within major (D-01); also clears the dev-only vite findings |
 | vitest | 4.0.18 | 4.1.12 | Latest within major (D-01); also clears CVE-2026-47429 and CVE-2026-84373 |
+| frontend/Dockerfile runtime stage (brotli-libs) | no apk upgrade line; nginx:alpine ships brotli-libs 1.2.0-r1 | `RUN apk upgrade --no-cache brotli-libs` after `FROM nginx:alpine AS runtime`; image carries 1.2.1-r0 | CVE-2026-111497 (HIGH, fixed 1.2.1-r0); user's Task 2 answer fix-in-phase. Drop the line once nginx:alpine ships brotli-libs 1.2.1-r0 or later. |
 
 Packages the Phase 129 DEP-03 worklist and its "Not-affected but fixable within the current major" list named, installed versions in Phase 129 against now (from the two JSON files' Packages lists):
 
@@ -128,7 +144,20 @@ Of Phase 129's 153 unique (ID, package) pairs, 152 are gone. The runtime fix row
 
 ## Target: frontend-image
 
-Pending: recorded when the image is built and scanned.
+Scope: the OS packages of nginx:alpine, as futbold-frontend:rescan built at the Phase 131 HEAD with the brotli-libs upgrade line (Alpine 3.24.3, 72 packages). This scan sees OS packages only; it cannot see the JavaScript bundled into dist, which the frontend-lockfile target covers through its runtime rows.
+
+Findings: 48 (CRITICAL 0, HIGH 2, MEDIUM 2, LOW 44, UNKNOWN 0)
+
+CVE-2026-111497 is gone: the installed brotli-libs is 1.2.0-r1 in the pulled base and 1.2.1-r0 in the built image (`apk list -I brotli-libs` inside futbold-frontend:rescan). The 48 findings are all new against Phase 129's single finding, and all are `curl` and `libcurl` 8.22.0-r0 (24 IDs each, fixed in 8.23.0-r0). They come from the unchanged nginx:alpine digest read against this phase's newer DB snapshot, which lists 24 curl CVEs that Phase 129's scan of the same base did not. curl is a command-line tool of the base that the app never runs; the reasoning is the same for all six rows and was checked on 2026-10-28 against the built image and the repo: `apk info -r libcurl` lists curl as the only package requiring libcurl, `ldd /usr/sbin/nginx` lists no curl library, the base's `/docker-entrypoint.sh` and `/docker-entrypoint.d` scripts never call curl, and `grep -rniE 'curl|wget|healthcheck'` over frontend/Dockerfile, frontend/nginx.conf, docker-compose.yml (its one healthcheck is postgres's `pg_isready`), ci-cloudrun.yml and scripts/deploy-cloudrun.sh finds no curl call.
+
+| Severity | Package | Installed | Fixed in | ID | Layer | Disposition | Reason |
+|---|---|---|---|---|---|---|---|
+| HIGH | curl | 8.22.0-r0 | 8.23.0-r0 | CVE-2026-92392 | alpine | not-affected | The vulnerable path is a use-after-free when curl itself uploads over HTTP/2 and the server sends RST_STREAM. The container never starts a curl process: nginx serves static files from dist, and no Dockerfile, nginx.conf, entrypoint script, healthcheck or deploy file calls curl (checked 2026-10-28). `apk upgrade --no-cache brotli-libs curl libcurl` would reach 8.23.0-r0 if this is ever reconsidered. |
+| HIGH | libcurl | 8.22.0-r0 | 8.23.0-r0 | CVE-2026-92392 | alpine | not-affected | The same HTTP/2 upload use-after-free, in the library curl links. libcurl is required only by the curl package (`apk info -r libcurl`) and nginx does not link it (`ldd /usr/sbin/nginx`), so nothing in the container loads it without a curl process, which is never started. |
+| MEDIUM | curl | 8.22.0-r0 | 8.23.0-r0 | CVE-2026-92388 | alpine | not-affected | The FTP wildcard write-callback mixup needs curl to run an FTP wildcard transfer. The container never starts a curl process (see the HIGH curl row). |
+| MEDIUM | libcurl | 8.22.0-r0 | 8.23.0-r0 | CVE-2026-92388 | alpine | not-affected | The same FTP wildcard defect, in the library curl links. Only the curl package requires libcurl and nginx does not link it (see the HIGH libcurl row). |
+| LOW | curl | 8.22.0-r0 | 8.23.0-r0 | CVE-2026-107928, CVE-2026-107929, CVE-2026-86409, CVE-2026-86410, CVE-2026-86411, CVE-2026-86412, CVE-2026-86413, CVE-2026-86414, CVE-2026-86415, CVE-2026-87861, CVE-2026-87862, CVE-2026-87863, CVE-2026-87864, CVE-2026-87865, CVE-2026-87866, CVE-2026-92386, CVE-2026-92387, CVE-2026-92389, CVE-2026-92390, CVE-2026-92391, CVE-2026-94265, CVE-2026-94266 | alpine | not-affected | Each of these needs a curl transfer to run (redirects, cookies, Negotiate, HSTS, SFTP, TFTP and similar client behaviour). The container never starts a curl process (see the HIGH curl row). |
+| LOW | libcurl | 8.22.0-r0 | 8.23.0-r0 | CVE-2026-107928, CVE-2026-107929, CVE-2026-86409, CVE-2026-86410, CVE-2026-86411, CVE-2026-86412, CVE-2026-86413, CVE-2026-86414, CVE-2026-86415, CVE-2026-87861, CVE-2026-87862, CVE-2026-87863, CVE-2026-87864, CVE-2026-87865, CVE-2026-87866, CVE-2026-92386, CVE-2026-92387, CVE-2026-92389, CVE-2026-92390, CVE-2026-92391, CVE-2026-94265, CVE-2026-94266 | alpine | not-affected | The same client-side behaviours, in the library curl links. Only the curl package requires libcurl and nginx does not link it (see the HIGH libcurl row). |
 
 ## Diff against Phase 129
 
@@ -139,6 +168,25 @@ Diff frontend-lockfile: Phase 129 153, Phase 131 2; cleared 152, new 1, carried 
 - New in frontend-lockfile: deepmerge (CVE-2026-93753), LOW, no-fix-upstream, dev-only.
 - Carried in frontend-lockfile: zod 3.25.76 (CVE-2023-54404), the shadcn-nested dev copy, not-affected. The runtime zod 4.3.6 row of Phase 129 is cleared.
 
+Diff frontend-image: Phase 129 1, Phase 131 48; cleared 1, new 48, carried 0 (unique ID and package pairs)
+
+- Cleared in frontend-image: brotli-libs (CVE-2026-111497), by the `apk upgrade --no-cache brotli-libs` runtime-stage line (installed 1.2.0-r1 in the base, 1.2.1-r0 in the built image).
+- New in frontend-image: curl and libcurl 8.22.0-r0, 24 CVE IDs each (HIGH CVE-2026-92392, MEDIUM CVE-2026-92388, 22 LOW), all fixed in 8.23.0-r0, all not-affected. The base digest is unchanged from Phase 129; the findings are new to this phase's DB snapshot.
+- Carried in frontend-image: none.
+
 ## Worklist
 
-Pending: written with the frontend-image target.
+Phase 131 reads DEP-03, the npm rows and the nginx:alpine base image. A package found in several targets is one row naming each of them, and a carrier with no fix row reads `None.`
+
+### DEP-03 — frontend dependencies and base image (Phase 131)
+
+None.
+
+Every fixable finding of both targets is `not-affected` or already fixed in this phase: zod 4.6.6 and react-router 7.18.0 by the Plan 02 sweep, brotli-libs 1.2.1-r0 by the runtime-stage `apk upgrade` line. No NAMED RESIDUAL is carried.
+
+#### Not-affected but fixable within the current major (optional in the same bump)
+
+- curl 8.22.0-r0 to 8.23.0-r0 (frontend-image; CVE-2026-107928, CVE-2026-107929, CVE-2026-86409, CVE-2026-86410, CVE-2026-86411, CVE-2026-86412, CVE-2026-86413, CVE-2026-86414, CVE-2026-86415, CVE-2026-87861, CVE-2026-87862, CVE-2026-87863, CVE-2026-87864, CVE-2026-87865, CVE-2026-87866, CVE-2026-92386, CVE-2026-92387, CVE-2026-92388, CVE-2026-92389, CVE-2026-92390, CVE-2026-92391, CVE-2026-92392, CVE-2026-94265, CVE-2026-94266). Held by the nginx:alpine base image, which pins curl 8.22.0-r0; no npm parent. Reached by `apk upgrade --no-cache brotli-libs curl libcurl`, or by a rebuilt base.
+- libcurl 8.22.0-r0 to 8.23.0-r0 (frontend-image; the same 24 IDs). Held by the same base image; required only by curl.
+
+Not listed because the fix is not within the current major: zod 3.25.76 (frontend-lockfile; CVE-2023-54404) is held by `shadcn@3.8.5` (`zod: ^3.24.1`, a devDependency) and its only fixed version, 4.6.6, is on the 4.x line. No override is used (D-03).

@@ -17,9 +17,9 @@ affects: [131-04, 131-05, 132]
 actuals:
   tokens: 203259
   tasks: 3
-  commits: 2
+  commits: 4
 plan_head_before: ca47722a61622a1cba18c3140009c54c6092bb71
-plan_head_after: 518680537dfc2fbccfcbaaa991ae7dc7ca3e7bc7
+plan_head_after: 2a808bb8db55c4e524dbe27cd4371b32c683f691
 
 tech-stack:
   added: []
@@ -37,7 +37,7 @@ key-files:
 
 key-decisions:
   - "Task 2 (user answer): fix-in-phase. Add `RUN apk upgrade --no-cache brotli-libs` after `FROM nginx:alpine AS runtime` with a CVE-2026-111497 comment and the drop condition (nginx:alpine ships brotli-libs 1.2.1-r0 or later); no other Dockerfile change"
-  - "curl and libcurl 8.22.0-r0 findings (new, from the unchanged base against the phase DB) triaged not-affected under R2: the container never starts a curl process; the fix would need a wider apk line than the user authorized"
+  - "curl and libcurl 8.22.0-r0 image findings: first triaged not-affected (R2, curl never run), then the user chose to widen the apk line instead: `RUN apk upgrade --no-cache brotli-libs curl libcurl` (CVE-2026-92392). User decision 2, delivered by the orchestrator after the first hand-back"
 
 patterns-established:
   - "R2 evidence for an unused base-image tool: apk info -r (who requires the library), ldd of the served binary, entrypoint scripts, and a grep of Dockerfile, nginx.conf, compose, workflows and deploy scripts"
@@ -85,7 +85,7 @@ status: complete
 
 # Phase 131 Plan 03: Frontend rescan and base image Summary
 
-**Lockfile and image rescanned under one trivy DB snapshot: lockfile 158 -> 2 findings (both dev-only), brotli-libs fixed to 1.2.1-r0 by the user-approved apk line, and an empty DEP-03 worklist; one new class of findings (curl 8.22.0-r0 in the unchanged nginx:alpine base) is triaged not-affected and flagged for the user**
+**Lockfile and image rescanned under one trivy DB snapshot: lockfile 158 -> 2 findings (both dev-only), image 1 -> 0 findings with brotli-libs 1.2.1-r0 and curl/libcurl 8.23.0-r0 from the user-approved runtime-stage apk line, and an empty DEP-03 worklist**
 
 ## Performance
 
@@ -98,6 +98,7 @@ status: complete
 - **Task 1 (earlier session, `ced6d333`):** lockfile scan committed and triaged, `HEADER-RULES-OK` and `LOCKFILE-RECORD-OK`. `Findings: 2 (CRITICAL 0, HIGH 1, MEDIUM 0, LOW 1, UNKNOWN 0)`: the shadcn-nested dev copy `zod 3.25.76` (CVE-2023-54404, not-affected) and `deepmerge 4.3.1` (CVE-2026-93753, LOW, no-fix-upstream, dev-only).
 - **Task 2 (user answer, no commit):** fix-in-phase, applied in Task 3.
 - **Task 3 (`51868053`):** base images pulled and recorded, `futbold-frontend:rescan` built with `--pull`, scanned, triaged and recorded; Dockerfile line added; frontend gate run.
+- **Widening (`2a808bb8`, user's second decision):** the line became `RUN apk upgrade --no-cache brotli-libs curl libcurl`; rebuilt, rescanned (0 findings), record regenerated, verifies and gate re-run (`FRONTEND-IMAGE-OK`, `RECORD-OK`, `DOCKERFILE-LINE-AND-GATE-OK`, vitest 53 files / 673 tests).
 
 ### Base images (Phase 129 digest equals Phase 131 digest for both)
 
@@ -106,7 +107,7 @@ status: complete
 | nginx:alpine | `nginx@sha256:a3554c0d0b48177b1413c26e01f695334428020d9df01243fbae3e11cfd17417` |
 | node:24-alpine | `node@sha256:06d7adf3e0ef61a13f1d28682726366f97a15aa1888c934d3ecec86c33918b53` |
 
-Upstream rebuilt neither base. Built image `futbold-frontend:rescan`: `sha256:e4eb834c13ce4a4471ada36d2154796ad71607305d9fe700647f2c8213d1111c` (manifest list; config `2f3339e2...`). Never pushed: its only RepoDigests entry is `futbold-frontend@sha256:e4eb834c...`. Layer-prefix proof against nginx:alpine passed. The build's `npm ci` ran on node:24-alpine (linux musl) from the npm 11.21.1 lockfile and added 669 packages; the lockfile installs on Linux.
+Upstream rebuilt neither base. Built image `futbold-frontend:rescan`: `sha256:4ac8f977228468438973003cf4a21166c2ada26e96256a849ccfa8c875b59b64` (manifest list, rebuilt after the user widened the apk line; the first build was e4eb834c...). Never pushed: its only RepoDigests entry is `futbold-frontend@sha256:4ac8f977...`. Layer-prefix proof against nginx:alpine passed. The build's `npm ci` ran on node:24-alpine (linux musl) from the npm 11.21.1 lockfile and added 669 packages; the lockfile installs on Linux.
 
 ### Brotli outcome
 
@@ -116,12 +117,12 @@ Pulled base: brotli-libs 1.2.0-r1 (`apk list -I brotli-libs`; `apk info -v` prin
 
 ```
 frontend-lockfile  Findings: 2 (CRITICAL 0, HIGH 1, MEDIUM 0, LOW 1, UNKNOWN 0)
-frontend-image     Findings: 48 (CRITICAL 0, HIGH 2, MEDIUM 2, LOW 44, UNKNOWN 0)
+frontend-image     Findings: 0 (CRITICAL 0, HIGH 0, MEDIUM 0, LOW 0, UNKNOWN 0)
 Diff frontend-lockfile: Phase 129 153, Phase 131 2; cleared 152, new 1, carried 1 (unique ID and package pairs)
-Diff frontend-image: Phase 129 1, Phase 131 48; cleared 1, new 48, carried 0 (unique ID and package pairs)
+Diff frontend-image: Phase 129 1, Phase 131 0; cleared 1, new 0, carried 0 (unique ID and package pairs)
 ```
 
-Verify lines printed this session: `FRONTEND-IMAGE-OK`, `RECORD-OK`, `DOCKERFILE-LINE-AND-GATE-OK`. Gate: lint exit 0, build exit 0, vitest `Test Files 53 passed (53)`, `Tests 673 passed (673)` (equal to the Plan 01 baseline; the parallel run was green, no serial re-run needed). Run with `FORCE_COLOR=0 NO_COLOR=1`.
+Verify lines printed (re-run after the widening): `FRONTEND-IMAGE-OK`, `RECORD-OK`, `DOCKERFILE-LINE-AND-GATE-OK`. Gate: lint exit 0, build exit 0, vitest `Test Files 53 passed (53)`, `Tests 673 passed (673)` (equal to the Plan 01 baseline; the parallel run was green, no serial re-run needed). Run with `FORCE_COLOR=0 NO_COLOR=1`.
 
 ### Version changes and worklist
 
@@ -130,7 +131,8 @@ No direct dependency changed major, so no D-04 major was taken. The Dockerfile r
 ## Decisions Made
 
 - **Task 2 answer from the user: fix-in-phase** for brotli-libs / CVE-2026-111497, applied exactly as Task 3 step 1 describes, mirroring the `backend/Dockerfile` Phase 130 comment style.
-- **curl and libcurl triaged `not-affected` (R2), executor judgment, needs the user's eye** (see Deviation 1).
+- **Task 2 answer from the user (first decision): fix-in-phase** for brotli-libs / CVE-2026-111497.
+- **Second user decision (after the first hand-back): widen the line to `RUN apk upgrade --no-cache brotli-libs curl libcurl`.** The executor had triaged the curl and libcurl findings not-affected (R2, no curl process ever runs); the user chose to fix them instead. The user extended plan prohibition 4's one-line scope to this one widened line. The comment now names CVE-2026-92392 and the drop condition is brotli-libs >= 1.2.1-r0 AND curl/libcurl >= 8.23.0-r0. Rebuilt with `--pull` (same base digests), rescanned under the same DB snapshot: 0 findings; the build log shows brotli-libs 1.2.0-r1 -> 1.2.1-r0, libcurl and curl 8.22.0-r0 -> 8.23.0-r0.
 
 ## Deviations from Plan
 
@@ -140,16 +142,15 @@ None.
 
 ### Findings the plan did not anticipate
 
-**1. [Judgment call, flagged for the user] 48 new curl and libcurl findings in the image scan, including one fixable HIGH**
-- **Found during:** Task 3, image scan
-- **Issue:** The plan expected the image scan to be clean once brotli-libs was upgraded. It reports `curl` and `libcurl` 8.22.0-r0, fixed in 8.23.0-r0: 1 HIGH (CVE-2026-92392, HTTP/2 upload use-after-free), 1 MEDIUM (CVE-2026-92388) and 22 LOW IDs on each package. The nginx:alpine digest is identical to Phase 129's, whose scan had only the brotli finding, so these are new to this phase's DB snapshot (the base did not change).
-- **Disposition:** `not-affected` under R2. Evidence recorded in `131-RESCAN.md` (checked 2026-10-28): `apk info -r libcurl` shows curl as the only requirer, `ldd /usr/sbin/nginx` lists no curl library, the base entrypoint scripts never call curl, and a grep of `frontend/Dockerfile`, `frontend/nginx.conf`, `docker-compose.yml` (its one healthcheck is postgres's `pg_isready`), `ci-cloudrun.yml` and `scripts/deploy-cloudrun.sh` finds no curl call. The vulnerable paths all need a curl process to run a transfer, and the container never starts one.
-- **Why not fixed:** the user authorized exactly one Dockerfile line (brotli-libs) and plan prohibition 4 forbids more. The record names the alternative: `RUN apk upgrade --no-cache brotli-libs curl libcurl` would reach 8.23.0-r0.
-- **Needs from the user:** confirm the R2 call, or reply to widen the apk line to `brotli-libs curl libcurl`. It is a one-line, reversible change and the fix is available in Alpine v3.24/main (`apk policy curl` shows 8.23.0-r0). Phase 132's "with a fix available" threshold counts a fixable HIGH, so this row may matter there; the rule is "unsure means fix", and the executor judged the evidence affirmative but did not own the Dockerfile scope.
-- **Files modified:** `131-RESCAN.md`, `131-trivy-frontend-image.json`
-- **Commit:** `51868053`
+**1. [User decision] 48 new curl and libcurl findings in the first image scan, including one fixable HIGH**
+- **Found during:** Task 3, first image scan (build with only the brotli-libs line, image `e4eb834c...`)
+- **Issue:** the scan reported `curl` and `libcurl` 8.22.0-r0, fixed in 8.23.0-r0: 1 HIGH (CVE-2026-92392), 1 MEDIUM and 22 LOW IDs on each package (48 findings). The nginx:alpine digest is identical to Phase 129, so they are new to this phase's DB snapshot.
+- **First disposition (executor):** `not-affected` under R2 (curl is the only requirer of libcurl, nginx links no curl library, no entrypoint or repo file calls curl). Flagged for the user rather than fixed, because the authorized Dockerfile scope was one brotli-libs line.
+- **Final disposition (user):** fix. The user widened the line to `RUN apk upgrade --no-cache brotli-libs curl libcurl`. The record's image section, Findings line, Diff line, Version changes row and Worklist were regenerated from the new JSON; the six not-affected curl rows are gone because nothing remains to triage.
+- **Files modified:** `frontend/Dockerfile`, `131-RESCAN.md`, `131-trivy-frontend-image.json`
+- **Commit:** `2a808bb8`
 
-**Total deviations:** 0 auto-fixed, 1 judgment call flagged. **Impact:** the DEP-03 worklist is empty by the record's own rules, but ROADMAP criterion 2 rests on the curl R2 reasoning until the user confirms it.
+**Total deviations:** 0 auto-fixed, 1 user-decided scope extension (the curl and libcurl widening). **Impact:** none on the DEP-03 outcome: the image scan is clean and the worklist is empty without any not-affected reliance for the image target.
 
 ## Issues Encountered
 
@@ -162,12 +163,12 @@ None. No source file was created or modified beyond the Dockerfile.
 
 ## Threat Flags
 
-None. The Dockerfile line adds no endpoint, auth path or trust-boundary file. Register check: T-131-07 (no fixable CRITICAL or HIGH marked not-affected without affirmative evidence; the curl call is disclosed above), T-131-08 (image never pushed, RepoDigests local only), T-131-09 (DB UpdatedAt asserted equal to the snapshot before the image scan) all hold.
+None. The Dockerfile line adds no endpoint, auth path or trust-boundary file. Register check: T-131-07 (the one fixable HIGH family the executor had marked not-affected, curl, was instead fixed on the user's decision, so no image row relies on a not-affected reason), T-131-08 (image never pushed, RepoDigests local only), T-131-09 (DB UpdatedAt asserted equal to the snapshot before the image scan) all hold.
 
 ## Next Phase Readiness
 
 - Plan 04 (browser re-check) can run against the upgraded tree; the Dockerfile change touches only the runtime image, not the dev server.
-- Open item for the user: the curl R2 call above. If widened, the apk line, the image JSON, the record's image table and the Findings/Diff lines all need regenerating (a rebuild and one scan).
+- No open item from this plan: the curl and libcurl question was settled by the user's widening decision. Criterion 2 for the image target rests on a clean scan, not on a not-affected reason.
 - `futbold-frontend:rescan` stays in the local Docker store; removing it is harmless. Scratch logs are under `local/131/` (gitignored).
 
 ---

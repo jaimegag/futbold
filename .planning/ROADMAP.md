@@ -425,8 +425,29 @@ new contributor to use the Node version the project actually runs.
   5. After one push and Cloud Run dispatch the live site works: the manager can log in and load
      `/roster` and `/stats`, and a player token link opens (DEP-03).
 
-**Plans**: TBD
+**Plans**: 5 plans
 **UI hint**: no
+
+Plans:
+**Wave 1**
+
+- [ ] 131-01-PLAN.md — Pre-upgrade baseline (DEP-03, D-09, D-17). Tracer: the frontend gate green on the untouched tree with its test counts recorded, and the built dist served by `vite preview` on :5173 against the local backend (D-08). Then the interactive session captures six surfaces (login, `/roster`, `/matches` plus one match, `/stats`, `/cards`, a token view) at desktop and 390px with Claude-in-Chrome, console errors and warnings recorded, before any `frontend/package.json` change
+
+**Wave 2**
+
+- [ ] 131-02-PLAN.md — Bumps and gate (DEP-03, D-01 to D-05). Tracer: zod and react-router-dom past CVE-2023-54404 and CVE-2026-53669, proven by the gate and a scratch scan under the phase's one trivy DB snapshot. Then every other direct dependency to its Wanted version with floors raised and the tree refreshed in place (`npm update --save`, no overrides, no major), the gate green with no test weakened, signatures verified, and a blocking D-04 checkpoint raised only if a runtime fixable HIGH or CRITICAL needs a major
+
+**Wave 3**
+
+- [ ] 131-03-PLAN.md — Rescan record (DEP-03, D-06, D-07). Tracer: the lockfile rescan committed and triaged in the new `131-RESCAN.md` under Phase 129's unchanged rules, with the dev-only evidence re-checked (D-03). Then a decision checkpoint if the freshly pulled nginx:alpine still carries brotli-libs 1.2.0-r1, the image rebuilt with --pull under a neutral local tag and scanned, digests beside Phase 129's, the diff and the worklist
+
+**Wave 4**
+
+- [ ] 131-04-PLAN.md — Post-upgrade browser check and README (DEP-03, DOC-31, D-12 to D-14). Tracer: the final tree's gate and its dist served on :5173. Then the six-surface matrix re-run and diffed against the baseline (no new console error, no new horizontal scroll, any new defect fixed here, D-18), and the phase's last edit: the README Node bullet led by a bolded Node.js 24 with ranges derived from every `engines.node` in the upgraded lockfile, DOC-31 and criterion 4 matched, doc-links green in a clean worktree
+
+**Wave 5**
+
+- [ ] 131-05-PLAN.md — Deploy and live check (DEP-03, D-15, D-16, D-19). The interactive session pushes main and dispatches Cloud Run once; the run is checked against the pushed sha; Claude-in-Chrome checks the six surfaces at desktop in the user's own Chrome, read-only, with the user logging in and supplying the token link; then the folded README todo is closed by hand
 
 _Scope notes: Phase 131 needs only SEC-01's triage from Phase 129 and is independent of Phase 130. DOC-31 lands after the bump on purpose, because the lockfile's engine ranges can move
 with it, so the README sentence is the last edit in the phase. The source is the pending todo

@@ -204,3 +204,14 @@ Plan 05 (push, Cloud Run dispatch, live-site check, todo closing) remains. The p
 ---
 *Phase: 131-frontend-upgrade-node-wording*
 *Completed: 2026-10-28*
+
+## Post-review fix (found defect, user decision)
+
+- **Defect:** `/matches/:id` at 390px overflowed horizontally by 17px (`documentElement.scrollWidth` 407 vs `clientWidth` 390). Cause: the header's right-hand group in `frontend/src/features/match/MatchDetailPage.tsx` was `flex items-center gap-2 shrink-0 mt-1`. Being `shrink-0`, it kept its full content width, so the tournament Badge's `max-w-[12rem]` cap and inner-span truncation never engaged. Pre-existing, not caused by the upgrade. The user chose to fix it in this phase (CLAUDE.md calibration rule 2(b)) before Plan 05's deploy.
+- **Fix (classes):** right-hand group `shrink-0` replaced by `min-w-0` (`flex items-center gap-2 min-w-0 mt-1`); `Edit match` Button gains `className="shrink-0"`. Why: `min-w-0` lets the group shrink below its content width, and the Badge (already `max-w-[12rem] min-w-0` with the inner `<span className="truncate block min-w-0">`) is then the only shrinkable child, so it truncates with an ellipsis. The Button is a `<button>` and cannot truncate, so it is pinned. The left column is unchanged: its default `min-width: auto` keeps the date at its longest word, so the date stays readable (it wraps but is not crushed). Desktop is unchanged because at wide widths the group already fits at content width. The inner-span truncation pattern is kept as is.
+- **Test:** `MatchDetailPage.test.tsx`, "the header group holding the tournament Badge is allowed to shrink: no shrink-0, has min-w-0 (390px overflow regression)". Asserts in the negative form: the Badge's parent group does not carry `shrink-0` and does carry `min-w-0`; the Edit button is inside it and carries `shrink-0`. jsdom has no layout, so real overflow is not observable here.
+- **Red-check:** with the fix reverted (`shrink-0` restored, Button class removed) the new test failed (`AssertionError: expected true to be false`; 1 failed, 30 passed); with the fix restored it passes (31 passed).
+- **Gate** (`FORCE_COLOR=0 NO_COLOR=1`): `npm run lint` clean, `npm run test` 53 files / 674 tests passed, `npm run build` green.
+- **Commit:** `5c9a34a1` `fix(131-04): match header no longer overflows at 390px (tournament badge truncates)`.
+- **Browser re-check at 390:** done by the orchestrator in the interactive session (no servers started here).
+- **Node-floors decision (user confirmed):** skipping optional platform-specific dependencies (`@napi-rs/lzma-linux-x64-gnu`) in the engines derivation, so the README floors stay at 20.19+ / 22.13+.

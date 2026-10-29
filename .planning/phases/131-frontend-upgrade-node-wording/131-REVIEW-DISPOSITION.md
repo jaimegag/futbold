@@ -1,0 +1,10 @@
+# Phase 131: Review Disposition
+
+Source review: `131-REVIEW.md` (not edited). Findings: 0 critical, 0 warning, 4 info. The three prose and comment fixes landed after the Plan 05 deploy. None of them changes the built bundle or the image: README.md is not in the image, the test file is not bundled, and no runtime source file changed. They ship with the next deploy without a redeploy now. Gate after the fixes: lint OK, `vitest run` 53 files and 674 tests passed, build OK.
+
+| ID | Severity | File | Disposition | Commit | Note |
+|---|---|---|---|---|---|
+| IN-01 | Info | README.md:47 | fixed | 90bae613 | The "also supported" clause now says the engine ranges accept Node 20.19+ and 22.13+, but CI does not run them, and Node 20 reached end of life in April 2026. DOC-31's lead-with-24 and 20.19+/22.13+ and not-21/23 content is unchanged. |
+| IN-02 | Info | frontend/src/features/match/MatchDetailPage.test.tsx:408 | fixed | cc79e84f | The comment now says that with a `shrink-0` group the Badge never shrinks below its 12rem cap. It no longer says the cap "never engages". Comment only. |
+| IN-03 | Info | frontend/src/features/match/MatchDetailPage.test.tsx:427 | fixed | cc79e84f | Took the reviewer's reword option. The comment states that `shrink-0` comes from buttonVariants' base classes, and that the assertion pins the Button against a shrink override, not the header fix. The redundant `className="shrink-0"` on the Edit button in MatchDetailPage.tsx stays, because dropping it changes no rendered class and would make the runtime source differ from the deployed commit. |
+| IN-04 | Info | frontend/src/features/match/MatchDetailPage.tsx:257 | residual | - | NAMED RESIDUAL. Reason: the review itself calls it cosmetic only. When the header wraps, `mt-1` adds to `gap-y-2`, giving a 12px gap, and the group sits left-aligned on phones. The 390px browser check accepted that layout (0c5909a4). Changing it alters deployed CSS and needs a fresh browser check and deploy for no functional gain. |

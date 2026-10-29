@@ -483,7 +483,7 @@ because the upgrades landed first.
      and where the result is recorded, and MILESTONES.md states the security-posture line every
      milestone entry carries, so v6.1's own entry is the first to record one (SEC-03).
 
-**Plans**: 1/3 plans executed
+**Plans**: 2/3 plans executed
 
 Plans:
 **Wave 1**
@@ -492,7 +492,7 @@ Plans:
 
 **Wave 2**
 
-- [ ] 132-02-PLAN.md — Close step and docs (SEC-03, SEC-02; D-09, D-11, D-12). CLAUDE.md Close procedure item 0 (`bash scripts/security-scan.sh --posture`, pass condition, ignore-file re-review, posture line recorded in MILESTONES.md), the position-independent MILESTONES.md posture-line rule, the four-job job-set wording in CLAUDE.md, README.md and the Railway runbook; archive-policy, clean-worktree doc-links and the full suite loop green
+- [x] 132-02-PLAN.md — Close step and docs (SEC-03, SEC-02; D-09, D-11, D-12). CLAUDE.md Close procedure item 0 (`bash scripts/security-scan.sh --posture`, pass condition, ignore-file re-review, posture line recorded in MILESTONES.md), the position-independent MILESTONES.md posture-line rule, the four-job job-set wording in CLAUDE.md, README.md and the Railway runbook; archive-policy, clean-worktree doc-links and the full suite loop green
 
 **Wave 3**
 
@@ -554,7 +554,7 @@ and no test or guard is built only to close one. If a fix turns out to be a UI c
 | 129 — Security Baseline & Review Policy | 5/5 | Complete    | 2026-10-25 |
 | 130 — Backend Upgrade | 4/4 | Complete    | 2026-10-27 |
 | 131 — Frontend Upgrade & Node Wording | 5/5 | Complete    | 2026-10-29 |
-| 132 — Pre-Deploy Scan Gate & Close Step | 1/3 | In Progress | - |
+| 132 — Pre-Deploy Scan Gate & Close Step | 2/3 | In Progress | - |
 | 133 — Carried-Forward Residuals Sweep | 0/TBD | Not started | - |
 
 Phases 1–128 (v0.1–v6.0): all complete — see `.planning/milestones/` for per-milestone detail.

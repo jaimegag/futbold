@@ -21,7 +21,7 @@ set -Eeuo pipefail
 #   exit 0  SECURITY SCAN: PASSED        no fixable HIGH/CRITICAL finding outside .trivyignore.yaml
 #   exit 1  SECURITY SCAN: FOUND         at least one fixable HIGH/CRITICAL finding (tables above)
 #   exit 2  SECURITY SCAN: COULD NOT RUN a scanner, database, Maven or image-build error (D-08)
-# A failed run can never read as PASSED: every trivy call maps its own exit code (0 clean, 2 found,
+# A failed run can never read as PASSED: every trivy call maps its own exit code (0 clean, 10 found,
 # anything else a scanner error), and an ERR trap plus an EXIT trap send every other failure,
 # signal or unset variable to COULD NOT RUN.
 # What this script is NOT: a test suite, and NOT a retry. A failed download or scan fails once, in
@@ -168,9 +168,11 @@ fi
 
 # ── 7. Scans ───────────────────────────────────────────────────────────────────
 # Every scan passes the same flags before the target. `|| rc=$?` keeps the ERR trap out of the
-# findings path: trivy exits 0 clean, 2 on findings (--exit-code 2), and 1 on every fatal error.
+# findings path: trivy exits 0 clean, 10 on findings (--exit-code 10), 1 on its own fatal errors and
+# 2 on a Go panic or runtime fatal error. 10 is used for findings because 2 would make a trivy crash
+# read as a vulnerability finding; every code other than 0 and 10 is a scanner error.
 COMMON=(--scanners vuln --severity "${SEVERITY}" --ignore-unfixed --ignorefile "${IGNOREFILE}"
-        --skip-db-update --skip-java-db-update --cache-dir "${CACHE}" --exit-code 2)
+        --skip-db-update --skip-java-db-update --cache-dir "${CACHE}" --exit-code 10)
 
 # With --posture, every target that scanned clean is scanned a second time without --ignore-unfixed
 # and with suppressed findings shown, into a JSON file the posture counts are read from.
@@ -197,7 +199,7 @@ scan() {
          fi
          POSTURE_FILES+=("${out}")
        fi ;;
-    2) FOUND=1; echo "-- ${label}: FOUND" ;;
+    10) FOUND=1; echo "-- ${label}: FOUND" ;;
     *) ERRORED=1; echo "-- ${label}: scanner error (exit ${rc})" ;;
   esac
 }

@@ -240,7 +240,8 @@ if [ "${POSTURE}" = 1 ]; then
   MATCHED="$(jq -s -r '[.[] | .Results[]?.ExperimentalModifiedFindings[]? | select(.Status == "ignored")
                        | .Finding.VulnerabilityID] | unique | .[]' "${POSTURE_FILES[@]}")"
   DB_DATE="$("${TRIVY}" version --format json --cache-dir "${CACHE}" | jq -r '.VulnerabilityDB.UpdatedAt' | cut -c1-10)"
-  ENTRIES="$(sed -n 's/^  - id: *//p' "${IGNOREFILE}")"
+  # Quotes, a trailing comment and a CR are stripped so the exact match below sees the bare id.
+  ENTRIES="$(sed -n -E 's/^  - id:[[:space:]]*"?([A-Za-z0-9._-]+)"?.*$/\1/p' "${IGNOREFILE}")"
   N_ENTRIES="$(printf '%s\n' "${ENTRIES}" | awk 'NF{n++} END{print n+0}')"
   echo
   echo "**Security posture:** trivy ${TRIVY_VERSION}, DB ${DB_DATE} — 0 fixable HIGH/CRITICAL; ${N_ENTRIES} accepted not-affected (${IGNOREFILE}); ${UNFIXED} unfixed HIGH/CRITICAL"

@@ -16,7 +16,7 @@ affects: [v6.1 milestone close]
 actuals:
   tokens: 6000
   tasks: 2
-  commits: 1
+  commits: 2
 
 key-files:
   created: [.planning/phases/132-pre-deploy-scan-gate-close-step/132-03-SUMMARY.md]
@@ -36,9 +36,18 @@ status: complete
 
 **On its first real run, Cloud Run CI/CD scanned the pushed tree, got `SECURITY SCAN: PASSED` on all four targets, and `deploy` ran only after that, as its `needs` requires.**
 
-pushed_sha: 6f66c5f54f5bcbdfcf24e9f2d6eb9d48228f32c7
+pushed_sha: b797a5ea637f6ac008447ff341d80fe0f14ab61f
 
-## Run
+## Run 2 (current proof — after the code-review fixes)
+
+The code review found WR-01, a trivy crash being reported as FOUND. The fix changed `scripts/security-scan.sh` after run 1, so `main` was pushed again and dispatched once more so the runner proof covers the fixed script.
+
+- URL: https://github.com/jaimegag/futbold/actions/runs/40950956351 (id `40950956351`, `headSha` `b797a5ea637f6ac008447ff341d80fe0f14ab61f`)
+- Conclusions: `Cloud Run CI/CD|workflow_dispatch|success|deploy=success,security-scan=success,test-backend=success,test-frontend=success,test-scripts=success`, followed by `DEPLOY_RUN_OK`
+- Scan job: `SECURITY SCAN: PASSED - no fixable HIGH/CRITICAL finding outside .trivyignore.yaml`, four `clean` lines, DB `UpdatedAt` dates the same as run 1. It ran from 20:39:22Z to 20:42:35Z (3 m 13 s). The log is at `local/132/132-03-scan-job.run2.log`.
+- There is no Railway run for this sha.
+
+## Run 1 (pre-fix tree, 6f66c5f5)
 
 - URL: https://github.com/jaimegag/futbold/actions/runs/40947481551 (id `40947481551`, one `workflow_dispatch` on `main`, `headSha` equal to the pushed sha)
 - Conclusions: `Cloud Run CI/CD|workflow_dispatch|success|deploy=success,security-scan=success,test-backend=success,test-frontend=success,test-scripts=success`, followed by `DEPLOY_RUN_OK`

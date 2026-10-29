@@ -483,7 +483,20 @@ because the upgrades landed first.
      and where the result is recorded, and MILESTONES.md states the security-posture line every
      milestone entry carries, so v6.1's own entry is the first to record one (SEC-03).
 
-**Plans**: TBD
+**Plans**: 3 plans
+
+Plans:
+**Wave 1**
+
+- [ ] 132-01-PLAN.md — Scan gate (SEC-02; D-01 to D-10, D-12). Tracer: the new scan script, scripts/security-scan.sh (pinned trivy 0.76.1 with sha256 check, fresh DBs, Maven warm-up) over `backend/pom.xml`, the first two `.trivyignore.yaml` entries, a byte-identical `security-scan` job in both workflows that `deploy` needs, and the two failsafe-binding corpus records re-anchored in the same commit (31/0, 41/0). Then the lockfile and both image targets, the zod entry and `--posture`; then the one-time red-check: FOUND in a stripped worktree, PASSED on the real tree, COULD NOT RUN on a bogus DB repository
+
+**Wave 2**
+
+- [ ] 132-02-PLAN.md — Close step and docs (SEC-03, SEC-02; D-09, D-11, D-12). CLAUDE.md Close procedure item 0 (`bash scripts/security-scan.sh --posture`, pass condition, ignore-file re-review, posture line recorded in MILESTONES.md), the position-independent MILESTONES.md posture-line rule, the four-job job-set wording in CLAUDE.md, README.md and the Railway runbook; archive-policy, clean-worktree doc-links and the full suite loop green
+
+**Wave 3**
+
+- [ ] 132-03-PLAN.md — Real-runner proof (SEC-02 criterion 3). The interactive session pushes main and dispatches Cloud Run CI/CD once; the run is checked against the pushed sha (security-scan and deploy green, all five jobs success, no Railway run) and the scan job's PASSED banner, four clean targets and DB dates are recorded
 
 _Scope notes: The gate is added only after both upgrades so its first run is green instead of blocking the deploy on the baseline findings. `workflow_dispatch` runs the remote workflow, so the push comes first, and a green run
 also deploys. The failsafe-binding guard already requires `deploy`'s `needs` to equal the set of every
@@ -541,7 +554,7 @@ and no test or guard is built only to close one. If a fix turns out to be a UI c
 | 129 — Security Baseline & Review Policy | 5/5 | Complete    | 2026-10-25 |
 | 130 — Backend Upgrade | 4/4 | Complete    | 2026-10-27 |
 | 131 — Frontend Upgrade & Node Wording | 5/5 | Complete    | 2026-10-29 |
-| 132 — Pre-Deploy Scan Gate & Close Step | 0/TBD | Not started | - |
+| 132 — Pre-Deploy Scan Gate & Close Step | 0/3 | Not started | - |
 | 133 — Carried-Forward Residuals Sweep | 0/TBD | Not started | - |
 
 Phases 1–128 (v0.1–v6.0): all complete — see `.planning/milestones/` for per-milestone detail.

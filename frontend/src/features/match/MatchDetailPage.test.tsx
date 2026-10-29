@@ -404,8 +404,9 @@ describe('MatchDetailPage tournament badge truncation (UX-11, D-07/D-08)', () =>
 
   it('the header group holding the tournament Badge is allowed to shrink: no shrink-0, has min-w-0 (390px overflow regression)', async () => {
     // jsdom has no layout engine, so overflow itself is verified in a browser; this pins the
-    // structural cause. A `shrink-0` group keeps its full content width, so the Badge's
-    // max-w cap and inner-span truncation never engage and the page scrolls sideways.
+    // structural cause. A `shrink-0` group keeps its full content width, so the Badge never
+    // shrinks below its 12rem max-w cap, the inner-span truncation never engages, and the page
+    // scrolls sideways.
     mockCanWrite = true;
     mockGetById.mockResolvedValue(makeMatch({ tournamentName: 'EDP Futures Spring 2026' }));
     renderPage();
@@ -425,6 +426,8 @@ describe('MatchDetailPage tournament badge truncation (UX-11, D-07/D-08)', () =>
     expect(group.parentElement!.classList.contains('flex-wrap')).toBe(true);
 
     // The Edit button is a button: it cannot truncate, so it must not be squeezed instead.
+    // `shrink-0` comes from buttonVariants' base classes, so this pins that the Button is not
+    // overridden to shrink; it does not guard the header fix itself (it held before the fix too).
     const editBtn = screen.getByRole('button', { name: /edit match/i });
     expect(group.contains(editBtn)).toBe(true);
     expect(editBtn.classList.contains('shrink-0')).toBe(true);

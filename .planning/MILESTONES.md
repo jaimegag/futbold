@@ -1,5 +1,7 @@
 # Milestones
 
+> **Security posture line — required in every entry from v6.1 on.** Each milestone entry from v6.1 on carries exactly one `**Security posture:**` line: the line `bash scripts/security-scan.sh --posture` prints at the close (CLAUDE.md, Planning Directory Archive Policy, Close procedure step 0), added by hand once `/gsd-complete-milestone` has written the entry. It gives the trivy version, the vulnerability-DB date, the fixable HIGH/CRITICAL count (always 0, since a red scan blocks the close), the accepted not-affected entries in `.trivyignore.yaml`, and the unfixed HIGH/CRITICAL count, for example `**Security posture:** trivy 0.76.1, DB 2026-10-29 — 0 fixable HIGH/CRITICAL; 3 accepted not-affected (.trivyignore.yaml); 2 unfixed HIGH/CRITICAL`. A count of zero is written as 0, never left out. Entries before v6.1 predate this rule and carry no such line. gsd-core inserts each new entry directly under the `# Milestones` title, so this note can end up below the newest entry; it applies to every entry from v6.1 on, wherever it sits.
+
 ## v6.0 Roster Rework, Residuals & Railway Off (Shipped: 2026-10-23)
 
 **Phases completed:** 6 phases (123–128), 20 plans, 51 tasks (counted from `<task>` blocks; the CLI tally of 43 undercounts)

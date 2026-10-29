@@ -86,3 +86,19 @@ BROWSER-DIFF-OK
   no new overlap, clipping or missing content.
 
 Verdict: no new console errors and no new layout breakage at desktop or 390px
+
+## Addendum: matches overflow fixes after the post-upgrade run
+
+The Post-upgrade row for matches at 390 above records the pre-existing 407px overflow as it stood at
+commit a762d687. Phase 131 then fixed it and a narrower one, both re-measured with the same
+same-origin iframe method against `vite preview` and the local backend, on /matches/17:
+
+- **390px header (commit 88488966).** The header row wraps, and the tournament Badge overrides
+  `badgeVariants`' `shrink-0`. At 390, scrollWidth 390; desktop unchanged. Details in
+  131-04-SUMMARY.md.
+- **320px score form and status row (commit 49676be8).** The verifier noted that the 320px overflow
+  (scrollWidth 336, from the unwrapped score form and the status row at 323) was unrecorded, and the
+  user chose to fix it in this phase. Both rows now `flex-wrap`. Results: at 320, scrollWidth 320
+  with no element past the viewport outside the stats table's own `overflow-x-auto` scroller (the
+  form wraps to two lines). At 390, scrollWidth 390, with the form still on one line. At desktop,
+  scrollWidth 1728. No console errors.

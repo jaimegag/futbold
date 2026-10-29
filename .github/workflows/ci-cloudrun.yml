@@ -116,9 +116,25 @@ jobs:
       - name: Run DB-migration integration test
         run: bash scripts/__tests__/db-migration.integration.test.sh
 
+  # Deploy gate (D-01): a red scan blocks deploy. All scan logic lives in scripts/security-scan.sh.
+  security-scan:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v5
+      - name: Set up JDK 21
+        uses: actions/setup-java@v5
+        with:
+          java-version: '21'
+          distribution: 'temurin'
+          cache: maven
+      - name: Scan dependencies and images with trivy
+        run: bash scripts/security-scan.sh
+
   deploy:
     runs-on: ubuntu-latest
-    needs: [test-backend, test-frontend, test-scripts]
+    needs: [test-backend, test-frontend, test-scripts, security-scan]
     environment: production
     permissions:
       contents: read

@@ -1805,7 +1805,7 @@ BYPASS_CORPUS=(
   'wf-classifier-path-renamed│wf│replace-in-line│scripts/ci-classify-backend-failure.sh│ci-classify-backend-failure.sh│ci-classify-backend-failure-renamed.sh│WF-CLASSIFIER-PATH'
   # 84-14 / CR-05: the exact one-token edit reproduced in 84-VERIFICATION.md — removing
   # test-backend from the deploy dependency array left the pre-84-14 suite at 28/0.
-  'wf-deploy-drops-test-backend│wf│replace-in-line│needs: [test-backend, test-frontend, test-scripts]││needs: [test-frontend, test-scripts]│WF-DEPLOY-NEEDS-BACKEND,WF-DEPLOY-NEEDS-CLOSED'
+  'wf-deploy-drops-test-backend│wf│replace-in-line│needs: [test-backend, test-frontend, test-scripts, security-scan]││needs: [test-frontend, test-scripts, security-scan]│WF-DEPLOY-NEEDS-BACKEND,WF-DEPLOY-NEEDS-CLOSED'
   # Locks the PROPERTY rather than the spelling: a job named nowhere in this suite, this plan,
   # or any prior review, added without being wired into the deploy dependency array.
   'wf-new-ungated-job│wf│before-line│  deploy:││  wf-new-ungated-job-fixture:@NL@    runs-on: ubuntu-latest@NL@    steps:@NL@      - run: echo hi@NL@│WF-DEPLOY-NEEDS-CLOSED'
@@ -1845,7 +1845,7 @@ HEALTHY_CORPUS=(
   "healthy-wf-quote-style│wf│replace-in-line│TESTCONTAINERS_RYUK_DISABLED: \"true\"│\"true\"│'true'"
   'healthy-wf-extra-step│wf│before-line│test-frontend:││      - name: Print backend job summary (unrelated, healthy addition)@NL@        run: echo "backend tests finished"@NL@'
   # The false-RED lock for WF-DEPLOY-NEEDS-CLOSED: a set comparison must be order-independent.
-  'healthy-wf-needs-reordered│wf│replace-in-line│needs: [test-backend, test-frontend, test-scripts]││needs: [test-scripts, test-backend, test-frontend]'
+  'healthy-wf-needs-reordered│wf│replace-in-line│needs: [test-backend, test-frontend, test-scripts, security-scan]││needs: [security-scan, test-scripts, test-backend, test-frontend]'
   # Locks WF-DEPLOY-UNCONDITIONAL's scope: a condition key on a job with no dependency array
   # (test-frontend) gates nothing, so the rule must stay silent on it rather than banning the key
   # across the whole file.

@@ -425,7 +425,7 @@ new contributor to use the Node version the project actually runs.
   5. After one push and Cloud Run dispatch the live site works: the manager can log in and load
      `/roster` and `/stats`, and a player token link opens (DEP-03).
 
-**Plans**: 4/5 plans executed
+**Plans**: 5/5 plans executed
 **UI hint**: no
 
 Plans:
@@ -447,7 +447,7 @@ Plans:
 
 **Wave 5**
 
-- [ ] 131-05-PLAN.md — Deploy and live check (DEP-03, D-15, D-16, D-19). The interactive session pushes main and dispatches Cloud Run once; the run is checked against the pushed sha; Claude-in-Chrome checks the six surfaces at desktop in the user's own Chrome, read-only, with the user logging in and supplying the token link; then the folded README todo is closed by hand
+- [x] 131-05-PLAN.md — Deploy and live check (DEP-03, D-15, D-16, D-19). The interactive session pushes main and dispatches Cloud Run once; the run is checked against the pushed sha; Claude-in-Chrome checks the six surfaces at desktop in the user's own Chrome, read-only, with the user logging in and supplying the token link; then the folded README todo is closed by hand
 
 _Scope notes: Phase 131 needs only SEC-01's triage from Phase 129 and is independent of Phase 130. DOC-31 lands after the bump on purpose, because the lockfile's engine ranges can move
 with it, so the README sentence is the last edit in the phase. The source is the pending todo
@@ -540,7 +540,7 @@ and no test or guard is built only to close one. If a fix turns out to be a UI c
 |-------|----------------|--------|-----------|
 | 129 — Security Baseline & Review Policy | 5/5 | Complete    | 2026-10-25 |
 | 130 — Backend Upgrade | 4/4 | Complete    | 2026-10-27 |
-| 131 — Frontend Upgrade & Node Wording | 4/5 | In Progress | - |
+| 131 — Frontend Upgrade & Node Wording | 5/5 | In Progress | - |
 | 132 — Pre-Deploy Scan Gate & Close Step | 0/TBD | Not started | - |
 | 133 — Carried-Forward Residuals Sweep | 0/TBD | Not started | - |
 

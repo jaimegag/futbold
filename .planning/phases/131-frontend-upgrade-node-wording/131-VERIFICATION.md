@@ -1,7 +1,7 @@
 ---
 phase: 131-frontend-upgrade-node-wording
 verified: 2026-10-29T13:02:27Z
-status: human_needed
+status: passed
 score: 4/5 must-haves verified
 covered_files:
   - .planning/phases/131-frontend-upgrade-node-wording/131-01-PLAN.md

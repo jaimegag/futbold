@@ -921,15 +921,15 @@ integration seams, 4/4 E2E flows, 0 blockers.
 - ✓ SEED-001 assessed: GCP identity exposure inventoried by label in HEAD and history, scrub options compared on cost, breakage and reversibility, go/no-go written in `129-SEED-001-ASSESSMENT.md`; no history rewritten, no real value committed — v6.1 Phase 129 (SEC-04)
 - ✓ CLAUDE.md calibration rule 2 split: (a) new guards and hardening keep the one-round limit; (b) found defects in anything the repo ships or runs are fixed by default, app-control gaps always count as defects, and a post-close fix routes to `/gsd-quick` — v6.1 Phase 129 (DOC-32)
 - ✓ Backend on Spring Boot 3.5.16 (parent; explicit deps at latest within major, four BOM CVE overrides, netty-nio-client and apache5-client excluded from the S3 client, runtime image `apk upgrade`s brotli-libs) with all ten ITs green and live on Cloud Run at Flyway V18; `130-RESCAN.md` shows only the two D-01 spring-webmvc CRITICALs, not-affected (fix is Spring 7 / Enterprise-only) — v6.1 Phase 130 (DEP-01, DEP-02)
+- ✓ Frontend dependencies current within their majors (zod and react-router-dom past their CVEs, every other direct dep at Wanted, no major taken), runtime image `apk upgrade`s brotli-libs, curl and libcurl, and the gate is green at 675 tests; `131-RESCAN.md` shows only the dev-only nested `shadcn` zod 3.25.76 HIGH, not-affected, and a clean image; live on Cloud Run, with the `/matches/:id` phone-width overflow fixed in-phase — v6.1 Phase 131 (DEP-03)
+- ✓ README's Node.js prerequisite leads with **Node.js 24** (what CI and the image use), then 20.19+ and 22.13+ supported and 21/23 excluded, with ranges derived from the upgraded lockfile's `engines.node` — v6.1 Phase 131 (DOC-31)
 
 ### Active
 
 **v6.1 Security Posture & Dependency Upgrades** (started 2026-10-24). Phases start at **129**;
 the next Flyway migration is **V19**. REQ-IDs are in `.planning/REQUIREMENTS.md`.
 
-- [ ] Frontend dependencies bumped to clear the findings, within current majors unless a CVE needs one
 - [ ] A trivy job in `ci-cloudrun.yml` gates `deploy`, and a milestone-close scan records the posture
-- [ ] README leads its Node.js prerequisite with 24
 - [ ] Carried-forward residuals below triaged to empty (fixed, or closed with a reason)
 
 Excluded from v6.1 by operator call: the Railway billing check below (v6.1 is expected to close

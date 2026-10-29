@@ -67,7 +67,7 @@ the carried-forward residual list last, so its fixes land on the upgraded stack.
 
 - [x] **Phase 129: Security Baseline & Review Policy** - Trivy findings for both stacks and both runtime images are recorded and triaged, SEED-001's identity exposure is inventoried with a written go/no-go, and CLAUDE.md says found defects are fixed by default (completed 2026-10-25)
 - [x] **Phase 130: Backend Upgrade** - The backend runs the latest Spring Boot 3.5.x with dependencies and base image bumped, all ten ITs green, and a rescan shows no untriaged fixable HIGH/CRITICAL finding (completed 2026-10-27)
-- [ ] **Phase 131: Frontend Upgrade & Node Wording** - Frontend dependencies and base image are current within their majors, the frontend gate is green, a rescan is clean, and the README leads its Node prerequisite with 24
+- [x] **Phase 131: Frontend Upgrade & Node Wording** - Frontend dependencies and base image are current within their majors, the frontend gate is green, a rescan is clean, and the README leads its Node prerequisite with 24 (completed 2026-10-29)
 - [ ] **Phase 132: Pre-Deploy Scan Gate & Close Step** - A trivy job gates every Cloud Run deploy at a settled threshold, and the milestone-close procedure records each milestone's security posture
 - [ ] **Phase 133: Carried-Forward Residuals Sweep** - Every residual PROJECT.md carries forward is re-checked and either fixed or closed with a reason, so the list ends empty
 
@@ -425,7 +425,7 @@ new contributor to use the Node version the project actually runs.
   5. After one push and Cloud Run dispatch the live site works: the manager can log in and load
      `/roster` and `/stats`, and a player token link opens (DEP-03).
 
-**Plans**: 5/5 plans executed
+**Plans**: 5/5 plans complete
 **UI hint**: no
 
 Plans:
@@ -540,7 +540,7 @@ and no test or guard is built only to close one. If a fix turns out to be a UI c
 |-------|----------------|--------|-----------|
 | 129 — Security Baseline & Review Policy | 5/5 | Complete    | 2026-10-25 |
 | 130 — Backend Upgrade | 4/4 | Complete    | 2026-10-27 |
-| 131 — Frontend Upgrade & Node Wording | 5/5 | In Progress | - |
+| 131 — Frontend Upgrade & Node Wording | 5/5 | Complete    | 2026-10-29 |
 | 132 — Pre-Deploy Scan Gate & Close Step | 0/TBD | Not started | - |
 | 133 — Carried-Forward Residuals Sweep | 0/TBD | Not started | - |
 

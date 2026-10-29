@@ -18,11 +18,11 @@ Milestone v6.1 Security Posture & Dependency Upgrades. Each maps to one roadmap 
 
 - [x] **DEP-01**: Backend runs the latest Spring Boot 3.5.x; `mvn -B verify` is green with all ten ITs passing
 - [x] **DEP-02**: Backend dependencies and base image bumped so a rescan shows no untriaged fixable HIGH/CRITICAL findings
-- [ ] **DEP-03**: Frontend dependencies and base image bumped (within current majors unless a CVE requires one) so a rescan shows no untriaged fixable HIGH/CRITICAL findings; `npm run lint`, `npm run test` and `npm run build` green
+- [x] **DEP-03**: Frontend dependencies and base image bumped (within current majors unless a CVE requires one) so a rescan shows no untriaged fixable HIGH/CRITICAL findings; `npm run lint`, `npm run test` and `npm run build` green
 
 ### Docs
 
-- [ ] **DOC-31**: README's Node.js prerequisite leads with 24 and lists 20.19+ / 22.13+ as also supported (21 and 23 not)
+- [x] **DOC-31**: README's Node.js prerequisite leads with 24 and lists 20.19+ / 22.13+ as also supported (21 and 23 not)
 - [x] **DOC-32**: CLAUDE.md calibration rule 2 split: the one-round limit still bounds new guards/hardening; found defects (WR/IN, UAT issues) are fixed in the current plan by default, and carrying one needs a written reason
 
 ### Debt
@@ -52,8 +52,8 @@ Milestone v6.1 Security Posture & Dependency Upgrades. Each maps to one roadmap 
 | SEC-04 | Phase 129 | Complete |
 | DEP-01 | Phase 130 | Complete |
 | DEP-02 | Phase 130 | Complete |
-| DEP-03 | Phase 131 | Pending |
-| DOC-31 | Phase 131 | Pending |
+| DEP-03 | Phase 131 | Complete |
+| DOC-31 | Phase 131 | Complete |
 | DOC-32 | Phase 129 | Complete |
 | DEBT-01 | Phase 133 | Pending |
 

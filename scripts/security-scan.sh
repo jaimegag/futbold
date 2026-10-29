@@ -34,7 +34,12 @@ set -Eeuo pipefail
 # Databases (D-08): the cache directory is a fresh temp dir on every run, locally as in CI, so a
 # failed download can never fall back to a stale local database.
 #
-# Usage: bash scripts/security-scan.sh
+# Posture (D-11, D-12): `--posture` is the milestone-close form. After a PASSED gate it also counts
+# the findings the gate lets through and prints the one-line `**Security posture:**` record for the
+# milestone's MILESTONES.md entry, plus one line per .trivyignore.yaml entry saying whether it
+# still matches a live finding. It needs jq; the CI job never passes it.
+#
+# Usage: bash scripts/security-scan.sh [--posture]
 # Implements: D-01, D-02, D-04 to D-08, D-10, D-11, D-12
 
 # ── 1. Pin ─────────────────────────────────────────────────────────────────────
@@ -82,8 +87,18 @@ trap 'exit 2' INT TERM HUP
 # The script works from the repo root wherever it is called from, including a scratch worktree.
 cd "$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 
-if [ "$#" -ne 0 ]; then
-  could_not_run "unknown argument '$1' (usage: bash scripts/security-scan.sh)"
+POSTURE=0
+case "$#" in
+  0) ;;
+  1) if [ "$1" = "--posture" ]; then
+       POSTURE=1
+     else
+       could_not_run "unknown argument '$1' (usage: bash scripts/security-scan.sh [--posture])"
+     fi ;;
+  *) could_not_run "too many arguments (usage: bash scripts/security-scan.sh [--posture])" ;;
+esac
+if [ "${POSTURE}" = 1 ] && ! command -v jq >/dev/null 2>&1; then
+  could_not_run "jq is not on PATH (needed by --posture)"
 fi
 
 WORK="$(mktemp -d)"
@@ -133,11 +148,34 @@ if ! mvn -B -q -f backend/pom.xml dependency:resolve; then
   could_not_run "mvn dependency:resolve failed on backend/pom.xml"
 fi
 
-# ── 6. Scans ───────────────────────────────────────────────────────────────────
+# ── 6. Image builds (D-06) ─────────────────────────────────────────────────────
+# The scan job builds its own images under neutral local tags and never pushes them. The deploy job
+# keeps building and pushing as before; the accepted gap is a floating base republished in the
+# minutes between the two builds. No --platform (an emulated build locally would take many minutes)
+# and no --build-arg (the VITE_ values only change the bundle, and the Dockerfile ARGs have defaults).
+if ! command -v docker >/dev/null 2>&1; then
+  could_not_run "docker is not on PATH (needed to build the images to scan)"
+fi
+if ! docker info >/dev/null 2>&1; then
+  could_not_run "the docker daemon is not reachable (needed to build the images to scan)"
+fi
+if ! docker build --pull -t futbold-scan-backend:scan backend; then
+  could_not_run "the backend image build failed (futbold-scan-backend:scan)"
+fi
+if ! docker build --pull -t futbold-scan-frontend:scan frontend; then
+  could_not_run "the frontend image build failed (futbold-scan-frontend:scan)"
+fi
+
+# ── 7. Scans ───────────────────────────────────────────────────────────────────
 # Every scan passes the same flags before the target. `|| rc=$?` keeps the ERR trap out of the
 # findings path: trivy exits 0 clean, 2 on findings (--exit-code 2), and 1 on every fatal error.
 COMMON=(--scanners vuln --severity "${SEVERITY}" --ignore-unfixed --ignorefile "${IGNOREFILE}"
         --skip-db-update --skip-java-db-update --cache-dir "${CACHE}" --exit-code 2)
+
+# With --posture, every target that scanned clean is scanned a second time without --ignore-unfixed
+# and with suppressed findings shown, into a JSON file the posture counts are read from.
+POSTURE_FILES=()
+POSTURE_N=0
 
 # scan LABEL SUBCOMMAND TARGET [EXTRA FLAGS...]
 scan() {
@@ -148,15 +186,28 @@ scan() {
   echo "== ${label}"
   "${TRIVY}" "${sub}" "${COMMON[@]}" ${1+"$@"} "${target}" || rc=$?
   case "${rc}" in
-    0) echo "-- ${label}: clean" ;;
+    0) echo "-- ${label}: clean"
+       if [ "${POSTURE}" = 1 ]; then
+         POSTURE_N=$((POSTURE_N + 1))
+         local out="${WORK}/posture-${POSTURE_N}.json"
+         if ! "${TRIVY}" "${sub}" --scanners vuln --severity "${SEVERITY}" --ignorefile "${IGNOREFILE}" \
+              --show-suppressed --format json --output "${out}" --exit-code 0 \
+              --skip-db-update --skip-java-db-update --cache-dir "${CACHE}" ${1+"$@"} "${target}"; then
+           could_not_run "the --posture pass failed on ${label}"
+         fi
+         POSTURE_FILES+=("${out}")
+       fi ;;
     2) FOUND=1; echo "-- ${label}: FOUND" ;;
     *) ERRORED=1; echo "-- ${label}: scanner error (exit ${rc})" ;;
   esac
 }
 
 scan "backend deps (backend/pom.xml)" fs backend/pom.xml
+scan "frontend deps (frontend/package-lock.json, dev included)" fs frontend/package-lock.json --include-dev-deps
+scan "backend image (built from backend/Dockerfile)" image futbold-scan-backend:scan --image-src docker
+scan "frontend image (built from frontend/Dockerfile)" image futbold-scan-frontend:scan --image-src docker
 
-# ── 7. Verdict ─────────────────────────────────────────────────────────────────
+# ── 8. Verdict ─────────────────────────────────────────────────────────────────
 # Fixed precedence: a scanner error beats a finding (nothing can be called verified), then a
 # finding, then PASSED.
 echo
@@ -175,6 +226,30 @@ if [ "${FOUND}" = 1 ]; then
   echo "SECURITY SCAN: FOUND - HIGH/CRITICAL vulnerabilities with a fix available (tables above)"
   echo "Fix the finding, or triage it not-affected into ${IGNOREFILE} with a reason."
   exit 1
+fi
+
+# ── 9. Posture line (D-12), only after a PASSED gate ───────────────────────────
+if [ "${POSTURE}" = 1 ]; then
+  # Unfixed = unique (id, package, version) triples left in the unfiltered view. Matched = ids the
+  # ignore file suppressed (trivy labels ExperimentalModifiedFindings experimental, so a pin bump
+  # re-checks this key path). Entries = the `  - id:` lines of the ignore file.
+  UNFIXED="$(jq -s '[.[] | .Results[]?.Vulnerabilities[]? | select((.Status // "") != "fixed")
+                     | [.VulnerabilityID, .PkgName, .InstalledVersion]] | unique | length' "${POSTURE_FILES[@]}")"
+  MATCHED="$(jq -s -r '[.[] | .Results[]?.ExperimentalModifiedFindings[]? | select(.Status == "ignored")
+                       | .Finding.VulnerabilityID] | unique | .[]' "${POSTURE_FILES[@]}")"
+  DB_DATE="$("${TRIVY}" version --format json --cache-dir "${CACHE}" | jq -r '.VulnerabilityDB.UpdatedAt' | cut -c1-10)"
+  ENTRIES="$(sed -n 's/^  - id: *//p' "${IGNOREFILE}")"
+  N_ENTRIES="$(printf '%s\n' "${ENTRIES}" | awk 'NF{n++} END{print n+0}')"
+  echo
+  echo "**Security posture:** trivy ${TRIVY_VERSION}, DB ${DB_DATE} — 0 fixable HIGH/CRITICAL; ${N_ENTRIES} accepted not-affected (${IGNOREFILE}); ${UNFIXED} unfixed HIGH/CRITICAL"
+  while IFS= read -r id; do
+    [ -n "${id}" ] || continue
+    if printf '%s\n' "${MATCHED}" | grep -qx -- "${id}"; then
+      echo "ignore entry ${id}: matched a live finding"
+    else
+      echo "ignore entry ${id}: matched nothing on this database"
+    fi
+  done <<< "${ENTRIES}"
 fi
 
 VERDICT="passed"

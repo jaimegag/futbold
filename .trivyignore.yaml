@@ -21,3 +21,10 @@ vulnerabilities:
       The vulnerable path is Server-Sent Events combined with view fragments. backend/src uses none
       of XsltView, SseEmitter, FragmentsRendering or ServerSentEvent. The only OSS fix is 7.0.9,
       which is Spring Framework 7 and needs Boot 4; 6.2.20 is Enterprise-only.
+  - id: CVE-2023-54404
+    purls:
+      - "pkg:npm/zod@3.25.76"
+    statement: >-
+      A nested dev-only copy under node_modules/shadcn/node_modules/zod (lockfile dev: true), never
+      bundled into dist or shipped in the nginx image. The app's runtime zod is the top-level 4.6.7.
+      The only fix, 4.6.6, is on the 4.x line, above shadcn's ^3.24.1, and no override is used.

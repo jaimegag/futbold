@@ -483,7 +483,7 @@ because the upgrades landed first.
      and where the result is recorded, and MILESTONES.md states the security-posture line every
      milestone entry carries, so v6.1's own entry is the first to record one (SEC-03).
 
-**Plans**: 2/3 plans executed
+**Plans**: 3/3 plans executed
 
 Plans:
 **Wave 1**
@@ -496,7 +496,7 @@ Plans:
 
 **Wave 3**
 
-- [ ] 132-03-PLAN.md — Real-runner proof (SEC-02 criterion 3). The interactive session pushes main and dispatches Cloud Run CI/CD once; the run is checked against the pushed sha (security-scan and deploy green, all five jobs success, no Railway run) and the scan job's PASSED banner, four clean targets and DB dates are recorded
+- [x] 132-03-PLAN.md — Real-runner proof (SEC-02 criterion 3). The interactive session pushes main and dispatches Cloud Run CI/CD once; the run is checked against the pushed sha (security-scan and deploy green, all five jobs success, no Railway run) and the scan job's PASSED banner, four clean targets and DB dates are recorded
 
 _Scope notes: The gate is added only after both upgrades so its first run is green instead of blocking the deploy on the baseline findings. `workflow_dispatch` runs the remote workflow, so the push comes first, and a green run
 also deploys. The failsafe-binding guard already requires `deploy`'s `needs` to equal the set of every
@@ -554,7 +554,7 @@ and no test or guard is built only to close one. If a fix turns out to be a UI c
 | 129 — Security Baseline & Review Policy | 5/5 | Complete    | 2026-10-25 |
 | 130 — Backend Upgrade | 4/4 | Complete    | 2026-10-27 |
 | 131 — Frontend Upgrade & Node Wording | 5/5 | Complete    | 2026-10-29 |
-| 132 — Pre-Deploy Scan Gate & Close Step | 2/3 | In Progress | - |
+| 132 — Pre-Deploy Scan Gate & Close Step | 3/3 | In Progress | - |
 | 133 — Carried-Forward Residuals Sweep | 0/TBD | Not started | - |
 
 Phases 1–128 (v0.1–v6.0): all complete — see `.planning/milestones/` for per-milestone detail.

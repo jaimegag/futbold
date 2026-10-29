@@ -10,7 +10,7 @@ Milestone v6.1 Security Posture & Dependency Upgrades. Each maps to one roadmap 
 ### Security
 
 - [x] **SEC-01**: A baseline trivy scan covers backend dependencies, frontend dependencies and both built container images (`eclipse-temurin:21-jre-alpine` runtime, `nginx:alpine` runtime); every finding is recorded and triaged as fix (naming DEP-01, DEP-02 or DEP-03), not-affected with a written reason, or no-fix-upstream (no fixed-in version; rechecked on rescan)
-- [ ] **SEC-02**: A trivy job in `ci-cloudrun.yml` runs on every deploy run and `deploy` needs it; it fails at a threshold settled in discuss (e.g. HIGH/CRITICAL with a fix available); Railway workflow parity decided in discuss
+- [x] **SEC-02**: A trivy job in `ci-cloudrun.yml` runs on every deploy run and `deploy` needs it; it fails at a threshold settled in discuss (e.g. HIGH/CRITICAL with a fix available); Railway workflow parity decided in discuss
 - [x] **SEC-03**: The milestone-close procedure includes a scan step, and each milestone's MILESTONES.md entry records its security posture
 - [x] **SEC-04**: SEED-001 assessed: every GCP identity value inventoried in HEAD and in history (per value, per path), scrub options compared on cost and reversibility, and a go/no-go written; no history rewrite
 
@@ -47,7 +47,7 @@ Milestone v6.1 Security Posture & Dependency Upgrades. Each maps to one roadmap 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
 | SEC-01 | Phase 129 | Complete |
-| SEC-02 | Phase 132 | Pending |
+| SEC-02 | Phase 132 | Complete |
 | SEC-03 | Phase 132 | Complete |
 | SEC-04 | Phase 129 | Complete |
 | DEP-01 | Phase 130 | Complete |

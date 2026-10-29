@@ -318,7 +318,10 @@ export function MatchDetailPage() {
           <h2 className="text-sm font-semibold text-muted-foreground">Update result</h2>
 
           <div className="flex flex-wrap items-end gap-6">
-            <form onSubmit={handleSubmit(onSaveScore)} className="flex items-end gap-4">
+            {/* Both rows wrap: at 320px the score inputs plus "Save score" (and the status
+                Select plus "Update status") are wider than the viewport, and an unwrapped row
+                scrolled the whole page sideways (scrollWidth 336). */}
+            <form onSubmit={handleSubmit(onSaveScore)} className="flex flex-wrap items-end gap-4">
               <div className="space-y-1">
                 <Label htmlFor="goalsFor">Goals For</Label>
                 <Input
@@ -388,7 +391,7 @@ export function MatchDetailPage() {
               <p className="text-xs text-muted-foreground w-full">Penalty shootout — scores must differ.</p>
             )}
 
-            <div className="flex items-center gap-3">
+            <div className="flex flex-wrap items-center gap-3">
               <Select
                 value={selectedStatus}
                 onValueChange={(v) =>

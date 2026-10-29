@@ -433,6 +433,20 @@ describe('MatchDetailPage tournament badge truncation (UX-11, D-07/D-08)', () =>
     expect(editBtn.classList.contains('shrink-0')).toBe(true);
   });
 
+  it('the score form and the status row wrap at phone width (320px overflow regression)', async () => {
+    // jsdom cannot measure overflow; a browser measured scrollWidth 336 at 320px from the
+    // unwrapped score form and 323 from the status row. This pins the structural fix.
+    mockCanWrite = true;
+    mockGetById.mockResolvedValue(makeMatch({}));
+    renderPage();
+
+    const saveBtn = await screen.findByRole('button', { name: /save score/i });
+    expect(saveBtn.closest('form')!.classList.contains('flex-wrap')).toBe(true);
+
+    const statusBtn = screen.getByRole('button', { name: /update status/i });
+    expect(statusBtn.parentElement!.classList.contains('flex-wrap')).toBe(true);
+  });
+
   it('renders the header without throwing when tournamentName is the empty string (UX-11/empty edge)', async () => {
     mockGetById.mockResolvedValue(makeMatch({ tournamentName: '' }));
     renderPage();

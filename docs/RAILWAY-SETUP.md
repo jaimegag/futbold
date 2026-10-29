@@ -100,10 +100,12 @@ Status reference:
 
 1. Go to **Actions → Railway CI/CD → Run workflow** (this is the only trigger — the workflow no longer runs on push)
 2. Watch GitHub → Actions tab → the Railway CI/CD workflow runs
-3. Verify all three jobs complete in order:
+3. Verify the four gate jobs pass, then `deploy` runs:
    - `test-backend` ✓
-   - `test-frontend` ✓ (parallel with backend)
-   - `deploy` ✓ (runs only after both test jobs green)
+   - `test-frontend` ✓ (parallel with the others)
+   - `test-scripts` ✓
+   - `security-scan` ✓ (trivy over the dependencies and both images, `scripts/security-scan.sh`)
+   - `deploy` ✓ (runs only after all four are green)
 4. Verify in Railway dashboard that new deployments appear for both `backend` and `frontend` services, initiated via CLI (not via GitHub webhook)
 5. Open `https://<frontend-domain>` — the app should load
 6. Open `https://api.<yourdomain>/api/auth/me` — expect `401 Unauthorized` JSON (proves backend is reachable and Spring Security is active)

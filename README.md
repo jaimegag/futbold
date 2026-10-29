@@ -154,7 +154,7 @@ The first is unit tests only and needs no Docker. The second adds the Testcontai
 
 The block exits non-zero if any suite fails and prints which one. The DB-migration integration test needs Docker plus `psql` and `pg_dump` (without Docker it prints `SKIPPED` and passes locally; it hard-fails only under `CI=true`), and `failsafe-binding.test.sh` needs mikefarah `yq` (`brew install yq`). Per-suite detail is in [scripts/__tests__/README.md](scripts/__tests__/README.md).
 
-Both deploy workflows run all three suites and deploy only when all three pass: `Cloud Run CI/CD`, the live one, and `Railway CI/CD`, which is paused.
+Both deploy workflows run all three suites plus a `security-scan` job (trivy over the backend and frontend dependencies and both images, `scripts/security-scan.sh`), and deploy only when all four jobs pass: `Cloud Run CI/CD`, the live one, and `Railway CI/CD`, which is paused.
 
 ## Deploy
 

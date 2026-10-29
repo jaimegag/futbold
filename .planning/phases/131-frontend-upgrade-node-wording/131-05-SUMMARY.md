@@ -58,3 +58,24 @@ The user's approval: "approved" (2026-10-28).
 - The todo-close commit, made by `gsd_run query commit`, carries no Co-Authored-By trailer.
 
 ## Self-Check: PASSED
+
+## Addendum: second deploy for the 320px matches fix
+
+Phase verification found that `/matches/:id` still overflowed at 320px (scrollWidth 336), and the
+user chose to fix it in Phase 131 (CLAUDE.md rule 2(b)). The fix (49676be8: the score form and the
+status row `flex-wrap`, with a red-checked regression test) passed the frontend gate (53 files,
+675 tests, lint and build green) and a local `vite preview` check. It then shipped through a second
+push and dispatch from the interactive session:
+
+pushed_sha_2: b70ddfb866b41749a718b47688ccf22a61128e6b
+
+- Push: `main` `0c5909a4..b70ddfb8`, not forced. It also carried the code-review fixes (IN-01 README, IN-02/IN-03 test comments) and the planning records.
+- Run: `ci-cloudrun.yml` via `workflow_dispatch`, id 40876143719, https://github.com/jaimegag/futbold/actions/runs/40876143719
+- Conclusions line, verbatim: `Cloud Run CI/CD|workflow_dispatch|success|deploy=success,test-backend=success,test-frontend=success,test-scripts=success`. No `ci-railway.yml` run for this SHA.
+- Live re-check: the user logged in themselves; the check was read-only. It used same-origin iframes on `/matches/:id` with a new bundle hash.
+
+| Surface | Width | Console errors | Horizontal scroll | Renders |
+|---|---|---|---|---|
+| matches /matches/:id | 320 | none | no (scrollWidth 320) | yes, the score form wraps to two lines |
+| matches /matches/:id | 390 | none | no (scrollWidth 390) | yes, the score form on one line |
+| matches /matches/:id | desktop | none | no (scrollWidth 1728) | yes, unchanged |

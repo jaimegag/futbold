@@ -5,16 +5,16 @@ milestone_name: Security Posture & Dependency Upgrades
 current_phase: 132
 current_phase_name: Pre-Deploy Scan Gate & Close Step
 status: executing
-stopped_at: Phase 132 planned (3 plans, 3 waves); ready to execute
-last_updated: "2026-10-29T19:54:20.891Z"
+stopped_at: Completed 132-01-PLAN.md
+last_updated: "2026-10-29T20:12:03.012Z"
 last_activity: 2026-10-29
 last_activity_desc: Phase 132 execution started
-state_head: fd71b5c0b5d45d99420eae91c2e0ec26f2cd06fa
+state_head: 160f1b1f2b1972d3e7ec4bae1f25adb6f1b0fd24
 progress:
   total_phases: 5
   completed_phases: 3
   total_plans: 17
-  completed_plans: 14
+  completed_plans: 15
   percent: 60
 ---
 
@@ -32,8 +32,8 @@ See: .planning/PROJECT.md (updated 2026-10-24 at the v6.1 start)
 ## Current Position
 
 Phase: 132 (Pre-Deploy Scan Gate & Close Step) — EXECUTING
-Plan: 1 of 3
-Status: Executing Phase 132
+Plan: 2 of 3
+Status: Ready to execute
 Last activity: 2026-10-29 — Phase 132 execution started
 
 Progress: [██████░░░░] 60% (3/5 phases)
@@ -343,9 +343,9 @@ promoted from PROJECT.md, and one Phase 80 residual. Same posture as v4.1 and v4
 
 ## Session Continuity
 
-Last session: 2026-10-29T16:00:52.278Z
-Stopped at: Phase 132 planned (3 plans, 3 waves); ready to execute
-Resume file: .planning/phases/132-pre-deploy-scan-gate-close-step/132-CONTEXT.md
+Last session: 2026-10-29T20:12:02.805Z
+Stopped at: Completed 132-01-PLAN.md
+Resume file: None
 
 ## Operator Next Steps
 
@@ -518,6 +518,7 @@ Resume file: .planning/phases/132-pre-deploy-scan-gate-close-step/132-CONTEXT.md
 | Phase 131 P02 | 26 min | 2 tasks | 2 files |
 | Phase 131 P03 | 34 min | 3 tasks | 4 files |
 | Phase 131 P04 | 10 min | 3 tasks | 2 files |
+| Phase 132 P01 | 25min | 3 tasks | 5 files |
 
 ## Decisions
 
@@ -711,6 +712,7 @@ Resume file: .planning/phases/132-pre-deploy-scan-gate-close-step/132-CONTEXT.md
 - [Phase 131]: 131-02: tree refreshed with npm 11.21.1 via npx because npm 11.5.1 crashes (edgesOut) on any vitest 4.1.x install; lockfileVersion unchanged
 - [Phase 131]: Plan 03 Task 2 (user): fix-in-phase, RUN apk upgrade --no-cache brotli-libs in frontend/Dockerfile runtime stage for CVE-2026-111497
 - [Phase 131]: Plan 03: curl/libcurl 8.22.0-r0 image findings triaged not-affected (R2, curl never run); user to confirm or widen apk line
+- [Phase 132]: 132-01: trivy is always the pinned sha256-verified tarball, never a PATH binary, so a local close-step pass equals a CI pass
 
 ## Deferred Items — Acknowledged at Milestone Close
 

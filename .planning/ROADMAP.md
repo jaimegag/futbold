@@ -533,7 +533,7 @@ reason, so v6.1 hands over an empty list instead of a longer one.
      `.planning/STATE.md`'s Open Gaps Carried Forward section lists nothing as open that PROJECT.md
      has closed (DEBT-01).
 
-**Plans**: 2/3 plans executed
+**Plans**: 3/3 plans executed
 
 Plans:
 **Wave 1**
@@ -543,7 +543,7 @@ Plans:
 
 **Wave 2**
 
-- [ ] 133-03-PLAN.md — The sweep (DEBT-01; D-01 to D-12). Tracer: SEED-001 closed against Phase 129's NO-GO and removed from STATE.md in one commit; the six reasoned strikes, each re-checked against current code; STATE.md Open Gaps down to the two out-of-scope todos; 133-VALIDATION.md seeded and TEST-F1 closed; the list proven empty with history intact; clean-worktree doc-links and the suite loop
+- [x] 133-03-PLAN.md — The sweep (DEBT-01; D-01 to D-12). Tracer: SEED-001 closed against Phase 129's NO-GO and removed from STATE.md in one commit; the six reasoned strikes, each re-checked against current code; STATE.md Open Gaps down to the two out-of-scope todos; 133-VALIDATION.md seeded and TEST-F1 closed; the list proven empty with history intact; clean-worktree doc-links and the suite loop
 
 _Scope notes: Sequenced last so fixes are verified on the upgraded stack and pass through the new gate; the phase also uses Phase 129's SEED-001 go/no-go and the DOC-32 policy. The open bullets at scoping (2026-10-24), to be re-derived from PROJECT.md at planning:
 the v5.8 named residuals (backup atomicity is server-side and unverified; the no-same-basename
@@ -565,7 +565,7 @@ and no test or guard is built only to close one. If a fix turns out to be a UI c
 | 130 — Backend Upgrade | 4/4 | Complete    | 2026-10-27 |
 | 131 — Frontend Upgrade & Node Wording | 5/5 | Complete    | 2026-10-29 |
 | 132 — Pre-Deploy Scan Gate & Close Step | 3/3 | Complete    | 2026-10-29 |
-| 133 — Carried-Forward Residuals Sweep | 2/3 | In Progress | - |
+| 133 — Carried-Forward Residuals Sweep | 3/3 | In Progress | - |
 
 Phases 1–128 (v0.1–v6.0): all complete — see `.planning/milestones/` for per-milestone detail.
 

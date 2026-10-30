@@ -81,7 +81,7 @@ const fakeCtx = {
 } as unknown as CanvasRenderingContext2D;
 
 beforeEach(() => {
-  vi.clearAllMocks();
+  vi.resetAllMocks();
   imageBehavior = 'load';
   vi.stubGlobal('Image', FakeImage);
   vi.spyOn(URL, 'createObjectURL').mockReturnValue('blob:mock-url');

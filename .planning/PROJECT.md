@@ -923,13 +923,13 @@ integration seams, 4/4 E2E flows, 0 blockers.
 - ✓ Backend on Spring Boot 3.5.16 (parent; explicit deps at latest within major, four BOM CVE overrides, netty-nio-client and apache5-client excluded from the S3 client, runtime image `apk upgrade`s brotli-libs) with all ten ITs green and live on Cloud Run at Flyway V18; `130-RESCAN.md` shows only the two D-01 spring-webmvc CRITICALs, not-affected (fix is Spring 7 / Enterprise-only) — v6.1 Phase 130 (DEP-01, DEP-02)
 - ✓ Frontend dependencies current within their majors (zod and react-router-dom past their CVEs, every other direct dep at Wanted, no major taken), runtime image `apk upgrade`s brotli-libs, curl and libcurl, and the gate is green at 675 tests; `131-RESCAN.md` shows only the dev-only nested `shadcn` zod 3.25.76 HIGH, not-affected, and a clean image; live on Cloud Run, with the `/matches/:id` phone-width overflow fixed in-phase — v6.1 Phase 131 (DEP-03)
 - ✓ README's Node.js prerequisite leads with **Node.js 24** (what CI and the image use), then 20.19+ and 22.13+ supported and 21/23 excluded, with ranges derived from the upgraded lockfile's `engines.node` — v6.1 Phase 131 (DOC-31)
+- ✓ Every Cloud Run deploy is gated by a `security-scan` job (`scripts/security-scan.sh`: pinned, sha256-checked trivy 0.76.1, fresh DBs, Maven warm-up) over `backend/pom.xml`, `frontend/package-lock.json` and both built images, red on a fixable HIGH/CRITICAL outside `.trivyignore.yaml`, with `deploy` needing it in both workflows; the milestone Close procedure's step 0 runs `--posture` and each MILESTONES.md entry from v6.1 on records the `**Security posture:**` line; proven on a real runner (runs 40947481551, 40950956351) — v6.1 Phase 132 (SEC-02, SEC-03)
 
 ### Active
 
 **v6.1 Security Posture & Dependency Upgrades** (started 2026-10-24). Phases start at **129**;
 the next Flyway migration is **V19**. REQ-IDs are in `.planning/REQUIREMENTS.md`.
 
-- [ ] A trivy job in `ci-cloudrun.yml` gates `deploy`, and a milestone-close scan records the posture
 - [ ] Carried-forward residuals below triaged to empty (fixed, or closed with a reason)
 
 Excluded from v6.1 by operator call: the Railway billing check below (v6.1 is expected to close
@@ -1648,3 +1648,4 @@ This document evolves at phase transitions and milestone boundaries.
 *2026-10-23 after Phase 128 (Address tech debt: v6.0 review residuals): no requirement IDs. 126 WR-01 is fixed: match, squad, stats and import writes now refresh the tournaments and players lists. The roster sort puts nulls last on both surfaces, and the divider and Delete pill wrap together (D-128-07). The three stale verification reports were re-verified. UAT 1/1 (real-browser /roster pill-row check at 360px and 768px), verification passed, SECURITY threats_open 0. No migration; V19 is still next. Last phase of v6.0.*
 *2026-10-23 after v6.0 milestone: shipped and archived v6.0 Roster Rework, Residuals & Railway Off (Phases 123–128, 20 plans, 20/20 requirements; re-audit passed after Phase 128 cleared the first audit's tech debt). OPS-21..23 moved Active → Validated. Closeout `override_closeout`: 1 newly acknowledged (the 2026-10-28 Railway billing check), 2 carried forward. Next phase 129, next migration V19.*
 *2026-10-24 at v6.1 start: Current Milestone set to v6.1 Security Posture & Dependency Upgrades; Active rewritten to its eight target features. SEED-001 promoted for assessment only; operator set fold-in-by-default for found defects.*
+*2026-10-29 after Phase 132 (Pre-Deploy Scan Gate & Close Step): SEC-02 and SEC-03 moved Active → Validated. UAT 2/2, verification passed, SECURITY threats_open 0 (17/17 closed, 4 accepted). VALIDATION.md is still draft (Nyquist audit not run).*

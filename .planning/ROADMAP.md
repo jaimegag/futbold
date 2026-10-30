@@ -68,7 +68,7 @@ the carried-forward residual list last, so its fixes land on the upgraded stack.
 - [x] **Phase 129: Security Baseline & Review Policy** - Trivy findings for both stacks and both runtime images are recorded and triaged, SEED-001's identity exposure is inventoried with a written go/no-go, and CLAUDE.md says found defects are fixed by default (completed 2026-10-25)
 - [x] **Phase 130: Backend Upgrade** - The backend runs the latest Spring Boot 3.5.x with dependencies and base image bumped, all ten ITs green, and a rescan shows no untriaged fixable HIGH/CRITICAL finding (completed 2026-10-27)
 - [x] **Phase 131: Frontend Upgrade & Node Wording** - Frontend dependencies and base image are current within their majors, the frontend gate is green, a rescan is clean, and the README leads its Node prerequisite with 24 (completed 2026-10-29)
-- [ ] **Phase 132: Pre-Deploy Scan Gate & Close Step** - A trivy job gates every Cloud Run deploy at a settled threshold, and the milestone-close procedure records each milestone's security posture
+- [x] **Phase 132: Pre-Deploy Scan Gate & Close Step** - A trivy job gates every Cloud Run deploy at a settled threshold, and the milestone-close procedure records each milestone's security posture (completed 2026-10-29)
 - [ ] **Phase 133: Carried-Forward Residuals Sweep** - Every residual PROJECT.md carries forward is re-checked and either fixed or closed with a reason, so the list ends empty
 
 <details>
@@ -483,7 +483,7 @@ because the upgrades landed first.
      and where the result is recorded, and MILESTONES.md states the security-posture line every
      milestone entry carries, so v6.1's own entry is the first to record one (SEC-03).
 
-**Plans**: 3/3 plans executed
+**Plans**: 3/3 plans complete
 
 Plans:
 **Wave 1**
@@ -554,7 +554,7 @@ and no test or guard is built only to close one. If a fix turns out to be a UI c
 | 129 — Security Baseline & Review Policy | 5/5 | Complete    | 2026-10-25 |
 | 130 — Backend Upgrade | 4/4 | Complete    | 2026-10-27 |
 | 131 — Frontend Upgrade & Node Wording | 5/5 | Complete    | 2026-10-29 |
-| 132 — Pre-Deploy Scan Gate & Close Step | 3/3 | In Progress | - |
+| 132 — Pre-Deploy Scan Gate & Close Step | 3/3 | Complete    | 2026-10-29 |
 | 133 — Carried-Forward Residuals Sweep | 0/TBD | Not started | - |
 
 Phases 1–128 (v0.1–v6.0): all complete — see `.planning/milestones/` for per-milestone detail.

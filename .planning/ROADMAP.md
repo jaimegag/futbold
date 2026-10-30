@@ -533,12 +533,12 @@ reason, so v6.1 hands over an empty list instead of a longer one.
      `.planning/STATE.md`'s Open Gaps Carried Forward section lists nothing as open that PROJECT.md
      has closed (DEBT-01).
 
-**Plans**: 3 plans
+**Plans**: 1/3 plans executed
 
 Plans:
 **Wave 1**
 
-- [ ] 133-01-PLAN.md — Get Link residuals (DEBT-01; D-05, D-06, D-07). Tracer: C8's once-queue fix (`vi.resetAllMocks()` first in the top-level `beforeEach`), red-checked in a scratch worktree (C8 unmasked against a regressed component); the frontend gate; then a checkpoint where the interactive session measures the confirm-regenerate and no-token Generate views separately at 360px in Chrome into 133-BROWSER-CHECK.md (an overflow is fixed in the plan under rule 2(b)); IN-03 unchanged
+- [x] 133-01-PLAN.md — Get Link residuals (DEBT-01; D-05, D-06, D-07). Tracer: C8's once-queue fix (`vi.resetAllMocks()` first in the top-level `beforeEach`), red-checked in a scratch worktree (C8 unmasked against a regressed component); the frontend gate; then a checkpoint where the interactive session measures the confirm-regenerate and no-token Generate views separately at 360px in Chrome into 133-BROWSER-CHECK.md (an overflow is fixed in the plan under rule 2(b)); IN-03 unchanged
 - [ ] 133-02-PLAN.md — CLAUDE.md records (DEBT-01; D-09, D-10, D-11). Tracer: gsd-core defect 2 re-probed on the installed version at tag `v6.0` and its version record rewritten, the monitor kept; the REVIEW-FIX/REVIEW-DISPOSITION reading note; clean-worktree doc-links and the full suite loop
 
 **Wave 2**
@@ -565,7 +565,7 @@ and no test or guard is built only to close one. If a fix turns out to be a UI c
 | 130 — Backend Upgrade | 4/4 | Complete    | 2026-10-27 |
 | 131 — Frontend Upgrade & Node Wording | 5/5 | Complete    | 2026-10-29 |
 | 132 — Pre-Deploy Scan Gate & Close Step | 3/3 | Complete    | 2026-10-29 |
-| 133 — Carried-Forward Residuals Sweep | 0/3 | Not started | - |
+| 133 — Carried-Forward Residuals Sweep | 1/3 | In Progress | - |
 
 Phases 1–128 (v0.1–v6.0): all complete — see `.planning/milestones/` for per-milestone detail.
 

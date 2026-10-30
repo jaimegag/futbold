@@ -105,33 +105,7 @@ promoted from PROJECT.md, and one Phase 80 residual. Same posture as v4.1 and v4
   the v6.0 close): on or after 2026-10-28, confirm Railway billing shows no plan, then move it to
   `todos/completed/`. The CLAUDE.md version-staleness todo was closed
   by v5.4 Phase 107, and the `MultiSelectDropdown` crop todo by v5.6 Phase 110 (VIEW-16). Both are
-  in `todos/completed/`.
-- **`failsafe-binding.test.sh` is still the one plainly disproportionate suite.** TEST-18 replaced
-  the global ceiling with per-suite proportionality rather than shrinking the file. Paydown
-  direction is the corpus machinery (mutation appliers, fixture helpers, corpus drivers), never the
-  verdict functions — those *are* the guard. **Paid down in v5.0 Phase 95 (TEST-20):** 2,136 →
-  2,051 lines, the corpus machinery collapsed onto a delimited-record table, every verdict function
-  byte-identical (proven by diff against the pre-phase blob, not asserted). Still the largest suite
-  in the directory; the recorded paydown direction is unchanged should it grow disproportionate
-  again. Re-derive with `wc -l` before trusting any figure here.
-- **All four v4.4 `REVIEW.md` files read `status: issues_found`** though every finding was fixed and
-  committed. `--fix` does not reconcile the review file it acted on, so frontmatter alone misreports
-  the milestone. gsd-core behaviour; monitor.
-- **Documentation drift from Phase 87's CR-01** — the archived `87-01-PLAN.md` and the archived
-  ROADMAP's Wave-1 line still describe the superseded pre-CR-01 badge mechanism. Recorded, not
-  silently rewritten; the shipped code and test use the opposite polarity.
-- **Nyquist traceability:** phases 79, 81, 82, 83, 84, 85, 87, 92, 94 and 95 have real automated
-  coverage but no `VALIDATION.md` (86 is a deliberate partial). **v5.2 Phase 101 (TEST-22) closed
-  this as the retroactive audit** — measurement-first: fill genuine gaps, record the rest as named
-  residuals, bounded to one gap-closure round.
-- **gsd-core defect 2** (`milestone_name` read-path mis-binding) — **reconfirmed on 1.14.0** during
-  v5.2 scoping (2026-09-20) and again on 1.15.0 at the v5.5 close (2026-09-27): `query progress`
-  returned `milestone_name: null` while STATE.md line 4 carried the name correctly. That is the
-  **seventh** consecutive version (1.9.1 → 1.15.0), and the **eighth** on 1.16.0 (re-probed 2026-10-07, Phase 118); see CLAUDE.md for the current record. Deliberately **not filed upstream** (operator decision 2026-08-22).
-  Standing monitor only. Defect 1's local `audit.cjs` patch is **retired** (fixed upstream in
-  1.12.0) and defect 3 (`init.phase-op` on archived phases) is closed — the
-  reapply-after-`/gsd-update` obligation for defect 1 is discharged. The 1.12.0 stale-hooks
-  statusline false positive is also **retired** (fixed upstream in 1.13.0, #4092).
+  in `todos/completed/`. The gsd-core monitor todo is also where gsd-core's `milestone_name` read-path defect stays under test until upstream fixes it (Phase 133, D-10).
 
 ## Accumulated Context
 

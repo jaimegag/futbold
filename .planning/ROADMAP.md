@@ -69,7 +69,7 @@ the carried-forward residual list last, so its fixes land on the upgraded stack.
 - [x] **Phase 130: Backend Upgrade** - The backend runs the latest Spring Boot 3.5.x with dependencies and base image bumped, all ten ITs green, and a rescan shows no untriaged fixable HIGH/CRITICAL finding (completed 2026-10-27)
 - [x] **Phase 131: Frontend Upgrade & Node Wording** - Frontend dependencies and base image are current within their majors, the frontend gate is green, a rescan is clean, and the README leads its Node prerequisite with 24 (completed 2026-10-29)
 - [x] **Phase 132: Pre-Deploy Scan Gate & Close Step** - A trivy job gates every Cloud Run deploy at a settled threshold, and the milestone-close procedure records each milestone's security posture (completed 2026-10-29)
-- [ ] **Phase 133: Carried-Forward Residuals Sweep** - Every residual PROJECT.md carries forward is re-checked and either fixed or closed with a reason, so the list ends empty
+- [x] **Phase 133: Carried-Forward Residuals Sweep** - Every residual PROJECT.md carries forward is re-checked and either fixed or closed with a reason, so the list ends empty (completed 2026-10-30)
 
 <details>
 <summary>✅ v6.0 Roster Rework, Residuals & Railway Off (Phases 123–128) — SHIPPED 2026-10-23</summary>
@@ -533,7 +533,7 @@ reason, so v6.1 hands over an empty list instead of a longer one.
      `.planning/STATE.md`'s Open Gaps Carried Forward section lists nothing as open that PROJECT.md
      has closed (DEBT-01).
 
-**Plans**: 3/3 plans executed
+**Plans**: 3/3 plans complete
 
 Plans:
 **Wave 1**
@@ -565,7 +565,7 @@ and no test or guard is built only to close one. If a fix turns out to be a UI c
 | 130 — Backend Upgrade | 4/4 | Complete    | 2026-10-27 |
 | 131 — Frontend Upgrade & Node Wording | 5/5 | Complete    | 2026-10-29 |
 | 132 — Pre-Deploy Scan Gate & Close Step | 3/3 | Complete    | 2026-10-29 |
-| 133 — Carried-Forward Residuals Sweep | 3/3 | In Progress | - |
+| 133 — Carried-Forward Residuals Sweep | 3/3 | Complete    | 2026-10-30 |
 
 Phases 1–128 (v0.1–v6.0): all complete — see `.planning/milestones/` for per-milestone detail.
 

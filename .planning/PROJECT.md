@@ -925,12 +925,13 @@ integration seams, 4/4 E2E flows, 0 blockers.
 - ✓ README's Node.js prerequisite leads with **Node.js 24** (what CI and the image use), then 20.19+ and 22.13+ supported and 21/23 excluded, with ranges derived from the upgraded lockfile's `engines.node` — v6.1 Phase 131 (DOC-31)
 - ✓ Every Cloud Run deploy is gated by a `security-scan` job (`scripts/security-scan.sh`: pinned, sha256-checked trivy 0.76.1, fresh DBs, Maven warm-up) over `backend/pom.xml`, `frontend/package-lock.json` and both built images, red on a fixable HIGH/CRITICAL outside `.trivyignore.yaml`, with `deploy` needing it in both workflows; the milestone Close procedure's step 0 runs `--posture` and each MILESTONES.md entry from v6.1 on records the `**Security posture:**` line; proven on a real runner (runs 40947481551, 40950956351) — v6.1 Phase 132 (SEC-02, SEC-03)
 
+- ✓ Every residual PROJECT.md carried forward was re-checked against current code and closed with a reason or reclassified (8 struck bullets, each marked `in Phase 133`); the carried-forward list ends empty, and gsd-core defect 2 is now a standing monitor, not a residual — v6.1 Phase 133 (DEBT-01)
+
 ### Active
 
 **v6.1 Security Posture & Dependency Upgrades** (started 2026-10-24). Phases start at **129**;
 the next Flyway migration is **V19**. REQ-IDs are in `.planning/REQUIREMENTS.md`.
 
-- [ ] Carried-forward residuals below triaged to empty (fixed, or closed with a reason)
 
 Excluded from v6.1 by operator call: the Railway billing check below (v6.1 is expected to close
 before 2026-10-28) and the gsd-core monitor todo (gsd-core was just upgraded).

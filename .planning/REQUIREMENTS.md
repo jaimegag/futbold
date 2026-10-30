@@ -27,7 +27,7 @@ Milestone v6.1 Security Posture & Dependency Upgrades. Each maps to one roadmap 
 
 ### Debt
 
-- [ ] **DEBT-01**: Every residual carried forward in PROJECT.md is re-checked against current code and either fixed or closed with a reason; the list ends empty
+- [x] **DEBT-01**: Every residual carried forward in PROJECT.md is re-checked against current code and either fixed or closed with a reason; the list ends empty
 
 ## Future Requirements
 
@@ -55,7 +55,7 @@ Milestone v6.1 Security Posture & Dependency Upgrades. Each maps to one roadmap 
 | DEP-03 | Phase 131 | Complete |
 | DOC-31 | Phase 131 | Complete |
 | DOC-32 | Phase 129 | Complete |
-| DEBT-01 | Phase 133 | Pending |
+| DEBT-01 | Phase 133 | Complete |
 
 **Coverage:**
 - v6.1 requirements: 10 total

@@ -557,6 +557,10 @@ recomputing with `gsd_run query verification.fingerprint <phaseDir> <files...>` 
 `covered_files_note:` saying so, which is what the v5.3 close did. If any phase artifact or source
 file changed, the staleness is real: re-verify instead. Never hand-write a digest.
 
+### REVIEW.md `status:` is not the record after `--fix`
+
+A code-review `--fix` pass does not reconcile the REVIEW.md it acted on, so its frontmatter keeps `status: issues_found` after every finding is fixed; all four v6.1 REVIEW.md files (Phases 129 to 132) read that. When a phase has a `NN-REVIEW-FIX.md` or `NN-REVIEW-DISPOSITION.md`, that file is the record of what happened to each finding, not REVIEW.md's `status:`. Never hand-edit a REVIEW.md to match. This is gsd-core behaviour, not a repo defect (Phase 133, D-09).
+
 ### `gsd commit --files` drops deletions — use `--files-removed` for anything moved or deleted
 
 The plain `--files` flag on `gsd_run query commit` (or `gsd-tools commit`) **drops deletions**: a

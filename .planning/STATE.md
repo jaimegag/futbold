@@ -132,8 +132,6 @@ promoted from PROJECT.md, and one Phase 80 residual. Same posture as v4.1 and v4
   1.12.0) and defect 3 (`init.phase-op` on archived phases) is closed — the
   reapply-after-`/gsd-update` obligation for defect 1 is discharged. The 1.12.0 stale-hooks
   statusline false positive is also **retired** (fixed upstream in 1.13.0, #4092).
-- **`SEED-001`** (dormant) — GCP identity history scrub, fires only if the repo leaves private.
-  Excluded again at v5.4 scoping (2026-09-24); trigger has not fired.
 
 ## Accumulated Context
 

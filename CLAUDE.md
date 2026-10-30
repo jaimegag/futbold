@@ -619,17 +619,19 @@ They therefore called `init.phase-op` with a blank phase, got `phase_found: fals
 lesson from that workaround still stands on its own: a multi-pattern `ls` glob aborts the whole
 command under zsh before `ls` runs, and `2>/dev/null` does not help — use `find`.)
 
-**Still broken on 1.16.0 — `milestone_name` read path (defect 2), eighth version running.**
-Re-probed 2026-10-07 in a throwaway worktree at tag `v5.8` (`fc6338a5`, no `REQUIREMENTS.md`, so
+**Still broken on 1.18.0 — `milestone_name` read path (defect 2), ninth version probed.**
+Re-probed 2026-10-30 in a throwaway worktree at tag `v6.0` (`fd6251fe`, no `REQUIREMENTS.md`, so
 the between-milestones state): `query progress` returned `milestone_name: null` (with
-`milestone_version: v5.8` correct) while that checkout's `.planning/STATE.md` carried
-`milestone_name: Backups & Test Types`. `getMilestoneInfo`
+`milestone_version: v6.0` correct) while that checkout's `.planning/STATE.md` carried
+`milestone_name: Roster Rework, Residuals & Railway Off`. `getMilestoneInfo`
 (`gsd-core/bin/lib/roadmap-parser.cjs`) still reads only `milestone:` from STATE.md and scrapes
 `ROADMAP.md` for the name. Only wrong while no milestone is active, and it fails *quietly* — a
 workflow branching on it in that window gets `null`, not an error. A worktree at a
 between-milestones tag reproduces it at any time, not only at a milestone close.
-Confirmed on 1.9.1, 1.10.0, 1.11.0, 1.12.0, 1.13.0, 1.14.0, 1.15.0 and now 1.16.0 — the **eighth**
-consecutive version.
+Confirmed on 1.9.1, 1.10.0, 1.11.0, 1.12.0, 1.13.0, 1.14.0, 1.15.0, 1.16.0 and now 1.18.0 — the **ninth** version probed.
+1.17.0 (installed by 2026-10-16) was never probed for this defect.
+Tracked by the pending todo `.planning/todos/pending/2026-08-03-gsd-core-audit-open-count-cap-and-milestone-name.md`
+and re-probed at every gsd-core upgrade until upstream fixes it (Phase 133, D-10).
 **Not filed upstream, by the 2026-08-22 operator decision** — standing monitor only.
 
 **RETIRED — the `⚠ stale hooks` statusline banner patch. 1.13.0 fixed it upstream (#4092).**

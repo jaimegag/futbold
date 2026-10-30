@@ -559,7 +559,7 @@ file changed, the staleness is real: re-verify instead. Never hand-write a diges
 
 ### REVIEW.md `status:` is not the record after `--fix`
 
-A code-review `--fix` pass does not reconcile the REVIEW.md it acted on, so its frontmatter keeps `status: issues_found` after every finding is fixed; all four v6.1 REVIEW.md files (Phases 129 to 132) read that. When a phase has a `NN-REVIEW-FIX.md` or `NN-REVIEW-DISPOSITION.md`, that file is the record of what happened to each finding, not REVIEW.md's `status:`. Never hand-edit a REVIEW.md to match. This is gsd-core behaviour, not a repo defect (Phase 133, D-09).
+A single `/gsd-code-review --fix` pass does not reconcile the REVIEW.md it acted on, so its frontmatter keeps `status: issues_found` after the fixes land (Phases 129 and 132 read that). Only `--fix --auto` re-runs the reviewer over the same REVIEW.md and can leave it `clean`. Findings fixed by hand, with no fixer pass at all, leave it unchanged too (Phases 130 and 131, whose dispositions also carry residuals). So REVIEW.md's `status:` is never the record of what happened to the findings. `NN-REVIEW-DISPOSITION.md`, one row per finding, is that record. `NN-REVIEW-FIX.md` covers only the fixer's pass, so where a phase has both (Phase 129), the disposition wins. Never hand-edit a REVIEW.md to match. This is gsd-core behaviour, not a repo defect (Phase 133, D-09).
 
 ### `gsd commit --files` drops deletions — use `--files-removed` for anything moved or deleted
 

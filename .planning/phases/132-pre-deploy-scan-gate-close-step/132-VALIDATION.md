@@ -3,9 +3,9 @@ phase: "132"
 slug: "pre-deploy-scan-gate-close-step"
 # status lifecycle: draft (seeded by plan-phase) → validated (set by validate-phase §6)
 # audit-milestone §5.5 distinguishes NOT-VALIDATED (draft) from PARTIAL (validated + nyquist_compliant: false) (#2117)
-status: draft
-nyquist_compliant: false
-wave_0_complete: false
+status: validated
+nyquist_compliant: true
+wave_0_complete: true
 created: "2026-10-29"
 ---
 
@@ -42,11 +42,11 @@ Filled in by the planner/executor per task. Baseline on the current tree (from R
 
 | Req / criterion | Behavior | Test Type | Automated Command | File Exists | Status |
 |-----------------|----------|-----------|-------------------|-------------|--------|
-| SEC-02 / SC1 | Scan job in both workflows; `deploy.needs` closed over all jobs | static | `yq '.jobs.deploy.needs' .github/workflows/ci-cloudrun.yml .github/workflows/ci-railway.yml` + quick run command | ✅ | ⬜ pending |
-| SEC-02 / SC2 | Threshold bites once: FOUND/exit 1 on stripped ignore file, PASSED/exit 0 on real tree, COULD NOT RUN/exit 2 on bogus DB repo | one-time manual | red-check commands in 132-RESEARCH.md; evidence into SUMMARY | ❌ W0 (script is plan work) | ⬜ pending |
-| SEC-02 / SC3 | Real runner: `security-scan` and `deploy` success, headSha = pushed commit | manual-with-evidence | `gh run view <id> --json headSha,jobs` | n/a | ⬜ pending |
-| SEC-02 / SC3 | Guards still pass | automated | failsafe-binding 31/0, ci-wiring 41/0 | ✅ | ⬜ pending |
-| SEC-03 / SC4 | Close step + posture rule exist; archive-policy and doc-links green | automated + grep | `grep -n 'security-scan.sh' CLAUDE.md`; `grep -n 'Security posture' .planning/MILESTONES.md`; `bash scripts/__tests__/archive-policy.test.sh`; clean-worktree doc-links | ✅ | ⬜ pending |
+| SEC-02 / SC1 | Scan job in both workflows; `deploy.needs` closed over all jobs | static | `yq '.jobs.deploy.needs' .github/workflows/ci-cloudrun.yml .github/workflows/ci-railway.yml` + quick run command | ✅ | ✅ green (both workflows `[test-backend, test-frontend, test-scripts, security-scan]`; 31/0, 41/0 on 2026-10-29) |
+| SEC-02 / SC2 | Threshold bites once: FOUND/exit 1 on stripped ignore file, PASSED/exit 0 on real tree, COULD NOT RUN/exit 2 on bogus DB repo | one-time manual | red-check commands in 132-RESEARCH.md; evidence into SUMMARY | ✅ (`scripts/security-scan.sh`) | ✅ green, manual one-time (`local/132/132-01-redcheck-{found,green,cnr}.log`: FOUND exit=1, PASSED exit=0, COULD NOT RUN exit=2) |
+| SEC-02 / SC3 | Real runner: `security-scan` and `deploy` success, headSha = pushed commit | manual-with-evidence | `gh run view <id> --json headSha,jobs` | n/a | ✅ green, manual-with-evidence (runs 40947481551 and 40950956351, headSha = pushed sha, all five jobs success; 132-03-SUMMARY) |
+| SEC-02 / SC3 | Guards still pass | automated | failsafe-binding 31/0, ci-wiring 41/0 | ✅ | ✅ green (re-run 2026-10-29: 31/0, 41/0) |
+| SEC-03 / SC4 | Close step + posture rule exist; archive-policy and doc-links green | automated + grep | `grep -n 'security-scan.sh' CLAUDE.md`; `grep -n 'Security posture' .planning/MILESTONES.md`; `bash scripts/__tests__/archive-policy.test.sh`; clean-worktree doc-links | ✅ | ✅ green (re-run 2026-10-29: CLAUDE.md 2 hits, MILESTONES.md 1 hit, archive-policy 11/0, doc-links 6/0 in a clean worktree of HEAD) |
 
 *Status: ⬜ pending · ✅ green · ❌ red · ⚠️ flaky*
 
@@ -69,11 +69,19 @@ Existing infrastructure covers all phase requirements. Do NOT add `scripts/__tes
 
 ## Validation Sign-Off
 
-- [ ] All tasks have `<automated>` verify or Wave 0 dependencies
-- [ ] Sampling continuity: no 3 consecutive tasks without automated verify
-- [ ] Wave 0 covers all MISSING references
-- [ ] No watch-mode flags
-- [ ] Feedback latency < 120s
-- [ ] `nyquist_compliant: true` set in frontmatter
+- [x] All tasks have `<automated>` verify or Wave 0 dependencies
+- [x] Sampling continuity: no 3 consecutive tasks without automated verify
+- [x] Wave 0 covers all MISSING references
+- [x] No watch-mode flags
+- [x] Feedback latency < 120s
+- [x] `nyquist_compliant: true` set in frontmatter
 
-**Approval:** pending
+**Approval:** validated 2026-10-29. The two manual-only rows are one-time proofs by roadmap design, with evidence recorded; no committed guard was added (calibration rule 5).
+
+## Validation Audit 2026-10-30
+
+| Metric | Count |
+|---|---|
+| Gaps found | 0 |
+| Resolved | 0 |
+| Escalated | 0 |

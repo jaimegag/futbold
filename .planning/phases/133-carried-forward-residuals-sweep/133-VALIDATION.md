@@ -3,8 +3,8 @@ phase: "133"
 slug: "carried-forward-residuals-sweep"
 # status lifecycle: draft (seeded by plan-phase) → validated (set by validate-phase §6)
 # audit-milestone §5.5 distinguishes NOT-VALIDATED (draft) from PARTIAL (validated + nyquist_compliant: false) (#2117)
-status: draft
-nyquist_compliant: false
+status: validated
+nyquist_compliant: true
 wave_0_complete: true
 created: "2026-10-30"
 ---
@@ -47,7 +47,7 @@ created: "2026-10-30"
 | 133-02-02 | 02 | 1 | DEBT-01 | T-133-05 | No dead citation in CLAUDE.md | grep + clean-worktree doc-links | `T2-NOTE-OK` and `DOCS-AND-SUITES-OK` verify, 133-02 Task 2 | ✅ | ✅ green (2026-10-30) |
 | 133-03-01 | 03 | 2 | DEBT-01 | T-133-07, T-133-08 | SEED-001 closed against the written NO-GO, seed file unchanged | grep + diff | `T1-SEED-OK` verify, 133-03 Task 1 | ✅ | ✅ green (2026-10-30) |
 | 133-03-02 | 03 | 2 | DEBT-01 | T-133-07 | Every strike carries a re-checked reason | grep + file checks | `T2-SWEEP-OK` verify, 133-03 Task 2 | ✅ | ✅ green (2026-10-30) |
-| 133-03-03 | 03 | 2 | DEBT-01 | T-133-08, T-133-09 | List empty, history byte-identical, no dead citation | diff + clean-worktree doc-links | `T3-EMPTY-OK` and `DOCS-AND-SUITES-OK` verify, 133-03 Task 3 | ✅ | ⬜ pending |
+| 133-03-03 | 03 | 2 | DEBT-01 | T-133-08, T-133-09 | List empty, history byte-identical, no dead citation | diff + clean-worktree doc-links | `T3-EMPTY-OK` and `DOCS-AND-SUITES-OK` verify, 133-03 Task 3 | ✅ | ✅ green (2026-10-30) |
 
 *Status: ⬜ pending · ✅ green · ❌ red · ⚠️ flaky*
 
@@ -69,14 +69,14 @@ Existing infrastructure covers all phase requirements.
 
 ## Validation Sign-Off
 
-- [ ] All tasks have `<automated>` verify or Wave 0 dependencies
-- [ ] Sampling continuity: no 3 consecutive tasks without automated verify
-- [ ] Wave 0 covers all MISSING references
-- [ ] No watch-mode flags
-- [ ] Feedback latency < 5s (quick)
-- [ ] `nyquist_compliant: true` set in frontmatter
+- [x] All tasks have `<automated>` verify or Wave 0 dependencies
+- [x] Sampling continuity: no 3 consecutive tasks without automated verify
+- [x] Wave 0 covers all MISSING references
+- [x] No watch-mode flags
+- [x] Feedback latency < 5s (quick)
+- [x] `nyquist_compliant: true` set in frontmatter
 
-**Approval:** pending (/gsd-validate-phase 133)
+**Approval:** validated 2026-10-30 (/gsd-validate-phase 133). 133-03-03 was green at execution (`T3-EMPTY-OK`, `DOCS-AND-SUITES-OK` in 133-03-SUMMARY) and its row was never updated. Re-checked 2026-10-30: `GetLinkDialog.test.tsx` 32/32 passed, and clean-worktree doc-links `=== DOC-LINKS PASSED ===`.
 
 ## Validation Audit 2026-10-31
 

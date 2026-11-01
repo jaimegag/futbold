@@ -97,11 +97,11 @@ promoted from PROJECT.md, and one Phase 80 residual. Same posture as v4.1 and v4
 
 ## Open Gaps Carried Forward
 
-- **`.planning/todos/pending/` holds two todos at the v6.0 close.** The gsd-core monitor
+- **`.planning/todos/pending/` holds one todo.** The gsd-core monitor
   (`2026-08-03-gsd-core-audit-open-count-cap-and-milestone-name.md`), `resolves_phase: null` and
-  tooling-only, carried as an acknowledged item; and the dated operator check
-  `2026-10-28-confirm-railway-billing-shows-no-plan.md` (Phase 125 named residual, acknowledged at
-  the v6.0 close): on or after 2026-10-28, confirm Railway billing shows no plan, then move it to
+  tooling-only, carried as an acknowledged item. The dated operator check
+  `2026-10-28-confirm-railway-billing-shows-no-plan.md` (Phase 125 named residual) was closed on
+  2026-11-01 during the v6.1 audit: the 2026-10-28 billing read $0.00, and the todo is in
   `todos/completed/`. The CLAUDE.md version-staleness todo was closed
   by v5.4 Phase 107, and the `MultiSelectDropdown` crop todo by v5.6 Phase 110 (VIEW-16). Both are
   in `todos/completed/`. The gsd-core monitor todo is also where gsd-core's `milestone_name` read-path defect stays under test until upstream fixes it (Phase 133, D-10).

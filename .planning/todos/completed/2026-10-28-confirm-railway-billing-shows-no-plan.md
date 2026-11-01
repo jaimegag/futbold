@@ -17,3 +17,9 @@ This is the phase's one named residual (125-02-SUMMARY.md § Notes; 125-VERIFICA
 On or after 2026-10-28: open Railway → billing and confirm no plan and no usage accruing, and note
 whether a final invoice was issued. If a plan still shows, follow `docs/RAILWAY-TEARDOWN.md` step 3
 and its Troubleshooting row.
+
+## Resolution
+
+Resolved 2026-11-01 (during the v6.1 milestone audit). The operator checked Railway billing and
+reported the 2026-10-28 billing as **$0.00**: the cancelled plan lapsed with nothing charged. No
+plan action under `docs/RAILWAY-TEARDOWN.md` step 3 was needed.

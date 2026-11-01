@@ -936,8 +936,10 @@ the next Flyway migration is **V19**. REQ-IDs are in `.planning/REQUIREMENTS.md`
 Excluded from v6.1 by operator call: the Railway billing check below (v6.1 is expected to close
 before 2026-10-28) and the gsd-core monitor todo (gsd-core was just upgraded).
 
-- **Dated operator check** — on or after 2026-10-28, confirm Railway billing shows no plan (pending
-  todo `2026-10-28-confirm-railway-billing-shows-no-plan.md`, acknowledged at the v6.0 close).
+- ~~**Dated operator check** — on or after 2026-10-28, confirm Railway billing shows no plan (pending
+  todo `2026-10-28-confirm-railway-billing-shows-no-plan.md`, acknowledged at the v6.0 close).~~
+  Closed 2026-11-01 during the v6.1 audit: the operator reported the 2026-10-28 billing as $0.00;
+  the todo is in `todos/completed/`.
 
 **Carried forward, not yet scoped:**
 

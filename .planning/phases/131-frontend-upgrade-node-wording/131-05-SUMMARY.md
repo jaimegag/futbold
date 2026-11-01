@@ -12,6 +12,7 @@ provides:
   - "Live check of six manager and player surfaces at desktop, user-approved"
   - "Folded todo 2026-10-24-readme-node-24-primary-prerequisite closed into completed/"
 affects: [132]
+requirements-completed: [DEP-03]  # closed by the live deploy check (ROADMAP criterion 5); DOC-31 closed in 131-04
 
 actuals:
   tasks: 3

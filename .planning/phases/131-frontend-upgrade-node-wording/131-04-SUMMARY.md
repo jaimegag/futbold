@@ -39,7 +39,7 @@ key-decisions:
   - "No D-18 fix: the post-upgrade browser check found nothing new"
   - "DOC-31 and Phase 131 criterion 4 needed no D-14 prose fix: the derived floors equal the plan-time ones"
 
-requirements-completed: []
+requirements-completed: [DOC-31]
 
 coverage:
   - id: D1

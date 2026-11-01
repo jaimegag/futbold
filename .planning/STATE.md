@@ -2,40 +2,39 @@
 gsd_state_version: "1.0"
 milestone: v6.1
 milestone_name: Security Posture & Dependency Upgrades
-current_phase: 133
-status: completed
-stopped_at: Phase 133 complete (UAT 1/1, SECURITY threats_open 0) — last v6.1 phase; next /gsd-audit-milestone
-last_updated: "2026-10-30T23:35:42.273Z"
-last_activity: 2026-10-30
-last_activity_desc: Phase 133 complete
-state_head: 5c9f9792cf3acbc52d857b02323769238946f6cf
+status: Awaiting next milestone
+stopped_at: v6.1 archived 2026-11-01; no active milestone — next is /gsd-new-milestone (Phase 134, Flyway V19)
+last_updated: "2026-11-01T23:42:05.699Z"
+last_activity: 2026-11-01
+last_activity_desc: Milestone v6.1 completed and archived
+state_head: 28bf1619f32983d28c754caf9f85fdda8d92514d
 progress:
   total_phases: 5
   completed_phases: 5
   total_plans: 20
   completed_plans: 20
   percent: 100
+current_phase: 133
+current_phase_name: "Carried-Forward Residuals Sweep"
 ---
 
 # Project State: Futbold
 
 ## Project Reference
 
-See: .planning/PROJECT.md (updated 2026-10-24 at the v6.1 start)
+See: .planning/PROJECT.md (updated 2026-11-01 at the v6.1 close)
 
 **Core value:** A manager can run their entire team — roster to results — in one place, with stats flowing in automatically from SubTime CSV exports and available to players without extra work.
-**Current focus:** Phase 133 — Carried-Forward Residuals Sweep
+**Current focus:** Planning next milestone (starts at Phase 134; next Flyway migration V19)
 
 ---
 
 ## Current Position
 
-Phase: 133
-Plan: Not started
-Status: All phases complete
-Last activity: 2026-10-30 — Phase 133 complete
-
-Progress: [██████████] 100% (5/5 phases)
+Phase: Milestone v6.1 complete
+Plan: —
+Status: Awaiting next milestone
+Last activity: 2026-11-01 — Milestone v6.1 completed and archived
 
 ## Milestone History — v5.1 (closed 2026-09-19)
 
@@ -314,14 +313,13 @@ promoted from PROJECT.md, and one Phase 80 residual. Same posture as v4.1 and v4
 
 ## Session Continuity
 
-Last session: 2026-10-30T23:40:00.000Z
-Stopped at: Phase 133 complete (UAT 1/1, SECURITY threats_open 0) — last v6.1 phase; next /gsd-audit-milestone
+Last session: 2026-11-01T23:45:00.000Z
+Stopped at: v6.1 archived 2026-11-01; no active milestone — next is /gsd-new-milestone (Phase 134, Flyway V19)
 Resume file: None
 
 ## Operator Next Steps
 
-- Discuss Phase 129 with /gsd-discuss-phase 129 (no 129-CONTEXT.md yet). It has no UI hint, so
-  /gsd-ui-phase is not part of the path.
+- Start the next milestone with /gsd-new-milestone (numbering continues at Phase 134; next Flyway migration V19)
 
 ### Quick Tasks Completed
 

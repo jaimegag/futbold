@@ -73,30 +73,41 @@ A web application for a soccer team manager/coach to organize their team — man
 
 A manager can run their entire team — roster to results — in one place, with stats flowing in automatically from SubTime CSV exports and available to players without extra work.
 
-## Current Milestone: v6.1 Security Posture & Dependency Upgrades
+## Last Milestone: v6.1 Security Posture & Dependency Upgrades — ✅ SHIPPED 2026-11-01
 
-**Goal:** Know and fix the app's vulnerability exposure, keep it checked before every prod deploy,
-and get the facts needed to decide whether the repo can go public.
+**Goal (delivered):** Know and fix the app's vulnerability exposure, keep it checked before every
+prod deploy, and get the facts needed to decide whether the repo can go public.
 
-**Target features:**
-- Baseline trivy scan of backend (Maven deps, `eclipse-temurin:21-jre-alpine` image) and frontend
-  (npm lockfile, `nginx:alpine` image), findings recorded and triaged
-- Backend upgrade Spring Boot 3.4.3 → latest 3.5.x plus dependency bumps; Spring Boot 4.0 deferred
-  to a later milestone
-- Frontend dependency upgrade to clear the findings (Node is already 24 in CI and Docker); stay
-  within current majors unless a CVE requires a major
-- Pre-prod scan gate: a trivy job in `ci-cloudrun.yml` gating `deploy`, plus a milestone-close scan
-  step that records security posture (threshold settled in discuss)
-- SEED-001 assessment only: inventory GCP identity values in HEAD and history, compare scrub
-  options, write a go/no-go. No history rewrite in this milestone
-- README Node.js prerequisite leads with 24 (pending todo)
-- CLAUDE.md calibration rule 2 split: the one-round limit still bounds new guards/hardening, while
-  found defects (WR/IN review findings, UAT issues) are fixed in the current plan by default and
-  carrying one needs a written reason (operator call 2026-10-24)
-- Triage sweep of the carried-forward residuals listed under Active: each one fixed or closed with
-  a reason, so the list ends empty
+**Delivered:** 5 phases (129–133), 20 plans, 27 tasks, 10/10 requirements, 183 commits before the
+close (started 2026-10-24, shipped 2026-11-01). Outside `.planning/`, 17 files +3,173/−2,098
+(16 files +537/−91 without the npm lockfile). No migration, so **V19** is still next. The first
+audit returned **tech_debt**; every item was fixed or re-verified the same day and the re-audit
+returned **passed** (10/10 requirements, 5/5 phases, 5/5 integration, 2/2 flows). The closeout was
+**verified**, with nothing newly acknowledged.
 
-## Last Milestone: v6.0 Roster Rework, Residuals & Railway Off — ✅ SHIPPED 2026-10-23
+- **Baseline and policy (SEC-01, SEC-04, DOC-32).** Trivy over backend deps (125 findings), the
+  frontend lockfile (163) and both runtime images, every finding triaged; SEED-001's 13 GCP identity
+  values inventoried by label with a written NO-GO on a history scrub; CLAUDE.md rule 2 split so
+  found defects are fixed by default. Phase 129
+- **Backend upgrade (DEP-01, DEP-02).** Spring Boot 3.4.3 → 3.5.16, AWS SDK 2.57.3 with the unused
+  netty engine excluded, Cloud SQL connector 1.30.2, BOM overrides and an Alpine brotli fix:
+  findings 125 → 2, both not-affected. Live on Cloud Run. Phase 130
+- **Frontend upgrade (DEP-03, DOC-31).** All 36 direct deps at the latest within-major release:
+  lockfile 158 → 2 (dev-only), image 1 → 0, no visual regression; README leads with Node.js 24.
+  Live on Cloud Run. Phase 131
+- **Scan gate (SEC-02, SEC-03).** `scripts/security-scan.sh` (sha256-pinned trivy 0.76.1, four
+  targets, red on fixable HIGH/CRITICAL) runs as a `security-scan` job that `deploy` needs in both
+  workflows; the close procedure opens with a step 0 posture scan recorded in MILESTONES.md.
+  Phase 132
+- **Residuals (DEBT-01).** All 8 carried-forward residuals closed with re-checked reasons, one by a
+  `vi.resetAllMocks()` test fix; gsd-core defect 2 reclassified as a standing monitor. Phase 133
+
+**What this milestone paid for.** *Measure, fix, then gate.* Adding the deploy gate only after both
+stacks were clean meant its first real run was green instead of blocking a deploy. *Fix found
+defects by default.* The rule 2 split landed first, so every later review finding was fixed in its
+phase rather than carried, and the carried-forward list ended empty.
+
+## Previous Milestone: v6.0 Roster Rework, Residuals & Railway Off — ✅ SHIPPED 2026-10-23
 
 **Goal (delivered):** Rebuild the roster around positions actually played, take Railway to zero
 cost, and pay down the carried residuals.
@@ -128,7 +139,7 @@ raced the drop (harmless here, recorded in CLAUDE.md). *Ask the UAT what the dat
 came from a Phase 124 UAT observation that all-time badges misdescribe a player who has moved
 position.
 
-## Previous Milestone: v5.10 Import Guard, Card Badges & Position Map — ✅ SHIPPED 2026-10-16
+### v5.10 Import Guard, Card Badges & Position Map — ✅ SHIPPED 2026-10-16
 
 **Goal (delivered):** Stop a 9v9 SubTime file being imported into a tournament of another format,
 keep the trading card's position badges on one row, and write down how SubTime position labels
@@ -929,12 +940,14 @@ integration seams, 4/4 E2E flows, 0 blockers.
 
 ### Active
 
-**v6.1 Security Posture & Dependency Upgrades** (started 2026-10-24). Phases start at **129**;
-the next Flyway migration is **V19**. REQ-IDs are in `.planning/REQUIREMENTS.md`.
+**No active milestone.** v6.1 shipped 2026-11-01 with all 10 requirements validated (above).
+The next milestone starts at **Phase 134**; the next Flyway migration is **V19**. Start with
+`/gsd-new-milestone`. The carried-forward list below is empty: every bullet is struck with its
+disposition.
 
 
-Excluded from v6.1 by operator call: the Railway billing check below (v6.1 is expected to close
-before 2026-10-28) and the gsd-core monitor todo (gsd-core was just upgraded).
+Excluded from v6.1 by operator call: the Railway billing check below (closed during the v6.1
+audit) and the gsd-core monitor todo, which stays a standing monitor in `todos/pending/`.
 
 - ~~**Dated operator check** — on or after 2026-10-28, confirm Railway billing shows no plan (pending
   todo `2026-10-28-confirm-railway-billing-shows-no-plan.md`, acknowledged at the v6.0 close).~~
@@ -1236,8 +1249,28 @@ and the `LeagueStandingsTable` `useCanWrite()` gate — both shipped (OPS-14, VI
 | Score roster positions on the **player's own last season**, picked server-side from one aggregate query | All-time minutes misdescribe a player who changed role. `lastSeasonPositionMinutes` rides `GET /api/players`, so `/roster` drops a request; zero-minute seasons are never chosen | ✓ Good — v6.0 (ROST-25, D-127-01..06) |
 | Tear Railway down **by runbook, not script** | The operator has no Railway CLI; a dashboard delete that asks for the project name plus one `gh secret delete` is the whole teardown. Repo artifacts stay, marked paused, so a restart is a revert | ✓ Good — v6.0 (OPS-22, amended at discuss) |
 | **Lock** squad size once a tournament has matches rather than re-derive formations | A 409 plus a disabled Edit field closes the v5.9 cache window and leftover-formation residuals with no migration | ✓ Good — v6.0 (MATCH-16, D-126-04..06) |
+| **Measure, fix, then gate**: baseline scan first, upgrades second, the deploy gate last | A gate added to a dirty tree would have blocked the first deploy; added after both stacks were clean, its first real run passed | ✓ Good — v6.1 (SEC-01, SEC-02) |
+| Scan threshold **HIGH/CRITICAL with a fix available**, triage not-affected into `.trivyignore.yaml` with a reason | Unfixed findings cannot be acted on and would red every deploy; LOW/MEDIUM noise is not worth a gate for a one-manager app | ✓ Good — v6.1 (SEC-02); four verdict edges rest on trivy semantics, operator-accepted |
+| Trivy as a **pinned, sha256-checked binary in one script**, no third-party Action, no retry | One command runs identically in CI and at the close; a retry would mask a real finding behind a re-run | ✓ Good — v6.1 (SEC-02, SEC-03) |
+| Upgrade **within current majors** (Spring Boot 3.5.x, not 4.0; no npm major) unless a CVE forces one | Clears the fixable findings without a migration project; the two remaining spring-webmvc CRITICALs only affect Spring Framework 7 | ✓ Good — v6.1 (DEP-01..03) |
+| SEED-001: **NO-GO on a history scrub**; going public is fine with seven recorded preconditions | A rewrite is irreversible and the 13 identifiers are not secrets; assessment only, no rewrite | ✓ Good — v6.1 (SEC-04) |
+| Calibration rule 2 split: the round limit bounds **new guards**; **found defects are fixed by default** | Carrying WR/IN findings forward kept growing the residual list; the split emptied it within one milestone | ✓ Good — v6.1 (DOC-32) |
 
-## Current State: v6.0 complete (shipped 2026-10-23)
+## Current State: v6.1 complete (shipped 2026-11-01)
+
+**133 phases complete across v0.1–v6.1.**
+
+- v6.1 (Phases 129–133): trivy baseline and triage, backend on Spring Boot 3.5.16 and frontend
+  current within its majors (no fixable HIGH/CRITICAL left untriaged), a `security-scan` job gating
+  every deploy plus a close-time posture scan, SEED-001 NO-GO written, and the carried-forward
+  residual list emptied. Frontend suite: **673 tests**; ten ITs under `mvn -B verify`. SEC-01..04,
+  DEP-01..03, DOC-31, DOC-32, DEBT-01
+- **Security posture at close:** trivy 0.76.1, DB 2026-11-01 — 0 fixable HIGH/CRITICAL;
+  3 accepted not-affected; 0 unfixed HIGH/CRITICAL
+- **The closeout was verified**: nothing newly acknowledged; 2 items acknowledged at earlier closes
+  are still suppressed.
+
+### Previous state: v6.0 complete (shipped 2026-10-23)
 
 **128 phases complete across v0.1–v6.0.**
 
@@ -1652,3 +1685,4 @@ This document evolves at phase transitions and milestone boundaries.
 *2026-10-23 after v6.0 milestone: shipped and archived v6.0 Roster Rework, Residuals & Railway Off (Phases 123–128, 20 plans, 20/20 requirements; re-audit passed after Phase 128 cleared the first audit's tech debt). OPS-21..23 moved Active → Validated. Closeout `override_closeout`: 1 newly acknowledged (the 2026-10-28 Railway billing check), 2 carried forward. Next phase 129, next migration V19.*
 *2026-10-24 at v6.1 start: Current Milestone set to v6.1 Security Posture & Dependency Upgrades; Active rewritten to its eight target features. SEED-001 promoted for assessment only; operator set fold-in-by-default for found defects.*
 *2026-10-29 after Phase 132 (Pre-Deploy Scan Gate & Close Step): SEC-02 and SEC-03 moved Active → Validated. UAT 2/2, verification passed, SECURITY threats_open 0 (17/17 closed, 4 accepted). VALIDATION nyquist_compliant.*
+*2026-11-01 after v6.1 milestone: shipped and archived v6.1 Security Posture & Dependency Upgrades (Phases 129–133, 20 plans, 10/10 requirements; re-audit passed after same-day cleanup of the first audit's tech debt). All ten requirements already in Validated; Active now reads no active milestone, carried-forward list empty. Six Key Decisions added. Closeout `verified_closeout`: 0 newly acknowledged, 2 carried forward. Next phase 134, next migration V19.*

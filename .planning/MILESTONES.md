@@ -1,5 +1,48 @@
 # Milestones
 
+## v6.1 Security Posture & Dependency Upgrades (Shipped: 2026-11-01)
+
+**Phases completed:** 5 phases (129–133), 20 plans, 27 tasks
+
+**Goal:** Measure the security posture with trivy, upgrade the backend and frontend within their
+majors until no fixable HIGH/CRITICAL finding is left untriaged, gate every deploy on a scan, and
+pay down every carried-forward residual.
+
+**Stats:** 183 commits before the close commits; milestone started 2026-10-24, shipped 2026-11-01.
+125 files +111,008 / −2,168 overall, almost all of it `.planning/` (108 files, mostly the four
+committed trivy JSON baselines); outside `.planning/`, 17 files +3,173 / −2,098, or 16 files
++537 / −91 without `frontend/package-lock.json`. No Flyway migration, so **V19** is still next. Git
+range: tag `v6.0` → tag `v6.1`.
+
+**Security posture:** trivy 0.76.1, DB 2026-11-01 — 0 fixable HIGH/CRITICAL; 3 accepted not-affected (.trivyignore.yaml); 0 unfixed HIGH/CRITICAL
+
+**Requirements:** 10/10 satisfied: SEC-01, SEC-04, DOC-32 (Phase 129); DEP-01, DEP-02
+(Phase 130); DEP-03, DOC-31 (Phase 131); SEC-02, SEC-03 (Phase 132); DEBT-01 (Phase 133). The first
+audit returned `tech_debt`; every item was fixed or re-verified on 2026-11-01 (IN-04 header gap,
+131 SUMMARY requirement keys, four stale verifications refreshed) and the re-audit returned
+**`passed`** (10/10 requirements, 5/5 phases, 5/5 integration, 2/2 flows).
+
+**Closeout:** `verified_closeout`. All five phases read `passed` in `init.manager` and
+`audit-open` found nothing open. Known verification overrides: 0 newly acknowledged, 2 carried
+forward from prior closes (see STATE.md Deferred Items), still suppressed.
+
+**Known gaps (non-blocking):** none against requirements. Named residuals: the four backstop edges
+of the scan verdict rest on trivy flag semantics with no live sample (operator-accepted in
+132-UAT); 133 IN-03, the gsd-core monitor todo, is untouched by decision D-10. SEED-001 stays
+dormant: Phase 129 wrote a NO-GO on a history scrub, with seven preconditions to check before the
+repo is ever made public.
+
+**Key accomplishments:**
+
+- A trivy baseline covers backend deps (125 findings), the frontend lockfile (163) and both runtime images, every finding triaged as fix, not-affected with a reason, or no-fix-upstream, under one DB snapshot.
+- CLAUDE.md calibration rule 2 is split: the one-round limit bounds new guards and hardening only, and found defects (any review, verification, audit or UAT finding) are fixed by default; carrying one needs a written reason.
+- Backend on Spring Boot 3.5.16 (from 3.4.3) with AWS SDK 2.57.3 (unused netty engine excluded), Cloud SQL connector 1.30.2, six BOM overrides and an Alpine brotli fix: findings 125 → 2, both spring-webmvc 7-only CRITICALs dispositioned not-affected; live on Cloud Run with an R2 photo re-upload confirmed.
+- All 36 direct frontend dependencies at their latest within-major release: lockfile findings 158 → 2 (dev-only), image 1 → 0, gate green at 53 files / 673 tests, no visual regression at desktop or 390px; README now leads with Node.js 24 (20.19+ / 22.13+ also supported).
+- `scripts/security-scan.sh` (sha256-pinned trivy, four targets, red on fixable HIGH/CRITICAL) is a `security-scan` job that `deploy` needs in both workflows, and the milestone Close procedure opens with a blocking step 0 posture scan, recorded per entry here.
+- SEED-001 assessed (13 GCP identity values inventoried, NO-GO on a scrub), and all 8 carried-forward residuals were closed with re-checked reasons, including a `vi.resetAllMocks()` fix for a masked token-regenerate test.
+
+---
+
 > **Security posture line — required in every entry from v6.1 on.** Each milestone entry from v6.1 on carries exactly one `**Security posture:**` line: the line `bash scripts/security-scan.sh --posture` prints at the close (CLAUDE.md, Planning Directory Archive Policy, Close procedure step 0), added by hand once `/gsd-complete-milestone` has written the entry. It gives the trivy version, the vulnerability-DB date, the fixable HIGH/CRITICAL count (always 0, since a red scan blocks the close), the accepted not-affected entries in `.trivyignore.yaml`, and the unfixed HIGH/CRITICAL count, for example `**Security posture:** trivy 0.76.1, DB 2026-10-29 — 0 fixable HIGH/CRITICAL; 3 accepted not-affected (.trivyignore.yaml); 2 unfixed HIGH/CRITICAL`. A count of zero is written as 0, never left out. Entries before v6.1 predate this rule and carry no such line. gsd-core inserts each new entry directly under the `# Milestones` title, so this note can end up below the newest entry; it applies to every entry from v6.1 on, wherever it sits.
 
 ## v6.0 Roster Rework, Residuals & Railway Off (Shipped: 2026-10-23)

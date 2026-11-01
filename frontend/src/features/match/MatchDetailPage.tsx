@@ -237,8 +237,10 @@ export function MatchDetailPage() {
           &larr; {back.label}
         </Link>
         {/* flex-wrap: at phone width (390px) the right-hand group drops under the date
-            instead of overflowing the page sideways; on desktop both fit on one line. */}
-        <div className="mt-3 flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
+            instead of overflowing the page sideways; on desktop both fit on one line. Once
+            wrapped, the group sits alone on its line, so justify-between left-aligns it.
+            gap-y-1 plus the group's own mt-1 gives an 8px wrapped gap (131 IN-04). */}
+        <div className="mt-3 flex flex-wrap items-start justify-between gap-x-4 gap-y-1">
           <div>
             {/* The "vs {opponent}" heading was removed — the scoreboard below now
                 shows both team names, so it was redundant (UAT gap #12). */}

@@ -51,9 +51,15 @@ Run read-only from the interactive session; labels and counts only, values staye
    set. Deployer, runtime and compute-default accounts each have 0 user-managed keys.
 4. **PASS.** The one Cloud SQL instance has `authorizedNetworks: null` (public IPv4 exists but no
    network may reach it; access is IAM-authenticated connector/proxy only).
-5. **PARTLY DONE.** Operator confirmed 2026-11-03, and `gh` agrees: 0 issues, 0 pull requests,
-   0 releases. **Still open: the GitHub Actions run logs** (111 runs), to be read for identity values
-   and players' names before the flip.
+5. **PASS (2026-11-04).** 0 issues, 0 pull requests, 0 releases (operator, confirmed by `gh`).
+   Actions: of 111 runs (2026-04-06 to 2026-11-01), 61 logs return HTTP 410 (expired by GitHub
+   retention; unreadable by anyone) and 50 were read in full: 0 real players' full names or
+   surnames, 0 trivy secret findings, secrets masked as `***`; known GCP identifiers appear in 48
+   (deploy output, covered by the NO-GO above) and discovery P1–P8 found no new identifier (the
+   two extra strings are `***`-masked fragments). The real team name appears in 64 lines of the
+   deploy job, echoed from the `VITE_TEAM_NAME` repository variable (the config check and the
+   frontend build-arg); the live login page shows the same name publicly, and no player name
+   appears with it.
 
 Operator accepted preconditions 1–4 on 2026-11-03.
 
@@ -77,7 +83,9 @@ Unlike the GCP identifiers this is personal data about children, and a history r
 edit that reaches the screenshots, fixtures and commit messages. **Decided 2026-11-03: full
 scrub** (HEAD and all history), as next-milestone work, tracked by the pending todo
 `.planning/todos/pending/2026-11-03-scrub-minors-names-from-head-and-history.md`. No visibility
-flip until that todo is closed and precondition 5's Actions-log read is recorded.
+flip until that todo is closed. Preconditions 1–5 are done and recorded as of 2026-11-04, so that
+todo is the only blocker left; re-run 1–5 against the post-scrub HEAD before the flip, since the
+rewrite changes every SHA.
 
 ## What is actually exposed
 

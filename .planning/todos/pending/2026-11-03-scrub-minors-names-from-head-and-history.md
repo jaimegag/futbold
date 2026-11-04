@@ -34,8 +34,10 @@ name is written here, and none may be written into any tracked file while doing 
   (`88403bc6`), and 1 with the team name.
 - **Clean:** the five PNGs under `.planning/milestones/v5.0-phases/92-*` and `93-*` (synthetic
   Riverbend FC data, checked by eye).
-- **Not in git, not yet read:** GitHub Actions run logs (111 runs). A rewrite cannot reach them;
-  read them for names and delete affected runs (`gh run delete`). 0 issues, 0 PRs, 0 releases.
+- **Not in git, read 2026-11-04 and clean:** GitHub Actions run logs. 61 of 111 are expired
+  (HTTP 410); the 50 readable ones carry no player name (SEED-001 precondition 5). They show the
+  real team name from the `VITE_TEAM_NAME` repo variable, which the live site shows publicly
+  anyway, so no `gh run delete` is needed. 0 issues, 0 PRs, 0 releases.
 
 ## Shape of the work
 

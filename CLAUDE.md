@@ -623,17 +623,18 @@ They therefore called `init.phase-op` with a blank phase, got `phase_found: fals
 lesson from that workaround still stands on its own: a multi-pattern `ls` glob aborts the whole
 command under zsh before `ls` runs, and `2>/dev/null` does not help — use `find`.)
 
-**Still broken on 1.18.0 — `milestone_name` read path (defect 2), ninth version probed.**
-Re-probed 2026-10-30 in a throwaway worktree at tag `v6.0` (`fd6251fe`, no `REQUIREMENTS.md`, so
-the between-milestones state): `query progress` returned `milestone_name: null` (with
-`milestone_version: v6.0` correct) while that checkout's `.planning/STATE.md` carried
-`milestone_name: Roster Rework, Residuals & Railway Off`. `getMilestoneInfo`
+**Still broken on 1.20.0 — `milestone_name` read path (defect 2), tenth version probed.**
+Re-probed 2026-11-04 in a throwaway worktree at tag `v6.1` (no `REQUIREMENTS.md`, so the
+between-milestones state): `query progress` returned `milestone_name: null` (with
+`milestone_version: v6.1` correct) while that checkout's `.planning/STATE.md` carried
+`milestone_name: Security Posture & Dependency Upgrades`. The previous probe (1.18.0, 2026-10-30,
+tag `v6.0`) read the same. `getMilestoneInfo`
 (`gsd-core/bin/lib/roadmap-parser.cjs`) still reads only `milestone:` from STATE.md and scrapes
 `ROADMAP.md` for the name. Only wrong while no milestone is active, and it fails *quietly* — a
 workflow branching on it in that window gets `null`, not an error. A worktree at a
 between-milestones tag reproduces it at any time, not only at a milestone close.
-Confirmed on 1.9.1, 1.10.0, 1.11.0, 1.12.0, 1.13.0, 1.14.0, 1.15.0, 1.16.0 and now 1.18.0 — the **ninth** version probed.
-1.17.0 (installed by 2026-10-16) was never probed for this defect.
+Confirmed on 1.9.1, 1.10.0, 1.11.0, 1.12.0, 1.13.0, 1.14.0, 1.15.0, 1.16.0, 1.18.0 and now 1.20.0 — the **tenth** version probed.
+1.17.0 (installed by 2026-10-16) and 1.19.0 (skipped: 1.18.0 → 1.20.0 directly) were never probed for this defect.
 Tracked by the pending todo `.planning/todos/pending/2026-08-03-gsd-core-audit-open-count-cap-and-milestone-name.md`
 and re-probed at every gsd-core upgrade until upstream fixes it (Phase 133, D-10).
 **Not filed upstream, by the 2026-08-22 operator decision** — standing monitor only.
@@ -672,7 +673,11 @@ files (`cli-exit.js`, `dispatch-identity.js`, `exit-code-registry.js`,
 that coverage gap is closed. Counting caveat, so the next reader does not chase an off-by-one:
 `hooks/` holds **30** files directly (plus the `lib/` subdirectory) against **29** manifest
 entries at that level. The one unaccounted file is `package.json` — an npm manifest, not a hook.
-No manifest entry lacks a file on disk.
+No manifest entry lacks a file on disk. **Re-checked on 1.20.0 (2026-11-04): 42 of 42 MATCH, 0
+DIFFER, 0 MISSING** over every `hooks/`-prefixed manifest entry (one more than 1.17.0; 1.19.0 added
+the `gsd-path-export.js` SessionStart hook, #5592), and `gsd-node-runner.sh` line 2 reads
+`# gsd-hook-version: 1.20.0`. Same run: the `83-audit-count-sweep.sh` regression check passed 10/10,
+and `transition.md` still guards its confirmation with `gates.confirm_transition != false`.
 
 ### Temp / scratch files — never in the repo root
 

@@ -22,6 +22,58 @@ Fires when **either** happens:
 
 Until then this stays dormant. There is nothing to do.
 
+## Decision — read this first when the trigger fires
+
+**Decided 2026-10-24 in v6.1 Phase 129 (SEC-04): NO-GO on any history scrub.** Going public is
+fine as-is for the 13 identity values, *subject to the preconditions*. The full inventory, the
+options compared and the seven preconditions are in
+`.planning/milestones/v6.1-phases/129-security-baseline-review-policy/129-SEED-001-ASSESSMENT.md`
+(§ Go/no-go → Preconditions). Run preconditions 1–5 against the then-current HEAD and record them
+before flipping visibility (precondition 7). The sections below are the 2026-08-22 framing that
+decision replaced; keep them for the reasoning, not as the plan.
+
+## Precondition record — 2026-11-03, HEAD `75caafa8` (tag `v6.1`)
+
+Run read-only from the interactive session; labels and counts only, values stayed in `local/`.
+
+1. **PASS — no new identity value.** All 13 labels give the same HEAD file and history commit
+   counts as the 2026-10-24 inventory (union 116 HEAD files: 101 under `.planning/milestones/`, 7
+   outside `.planning/`), and P1–P8 discovery gives the same HEAD, history and real-candidate counts.
+2. **PASS — no credential.** trivy 0.76.1 `--scanners secret` over HEAD and over all 7,016 blobs
+   reachable from every ref: 0 findings. A targeted pass over password/key/token/URL-userinfo
+   shapes found only placeholders, `${ENV}` and Secret Manager references, local/test defaults
+   (`futbold:futbold`, `admin`/`viewer` in `ViewerAuthorizationTest`), and the published Spring
+   Security docs example bcrypt hash that `application.yml` briefly carried in Phase 18. No `.env`,
+   key, keystore or credentials file was ever committed.
+3. **PASS.** The WIF provider is ACTIVE with `attributeCondition: attribute.repository ==
+   'jaimegag/futbold'` and the GitHub Actions issuer; one pool, one provider. The deployer's
+   `roles/iam.workloadIdentityUser` names only the `attribute.repository/jaimegag/futbold` principal
+   set. Deployer, runtime and compute-default accounts each have 0 user-managed keys.
+4. **PASS.** The one Cloud SQL instance has `authorizedNetworks: null` (public IPv4 exists but no
+   network may reach it; access is IAM-authenticated connector/proxy only).
+5. **NOT YET RUN** — the GitHub-side read (Actions logs, issue/PR text, release notes; 0 releases
+   exist). Operator, by hand, before the flip; include a look for players' names (below).
+
+**Not covered by this decision: minors' personal data.** The go/no-go above is about GCP
+identifiers only. Real players' names (minors) are a separate exposure, measured the same day
+against the real roster in the local database (names kept out of every output):
+
+- **In HEAD:** 9 of 12 real full names, in 18 tracked files — 17 archived planning docs under
+  `.planning/milestones/` (phases 04, 06, 29, 97, 100, 112, 124 and the v5.7 research doc) and one
+  live test, `frontend/src/features/roster/PlayerTable.test.tsx` (20 lines). The real team name sits
+  in 8 HEAD files, including `CLAUDE.md` and `LeagueStandingsTable.test.tsx`.
+- **In history only:** all 12 full names (19 commits change one); the pre-Phase-96 SubTime CSV
+  fixtures (`test-game.csv`, `csv-cleanup-dirty.csv`, fabricated in HEAD since Phase 96, TEST-21);
+  the pre-Phase-73 README screenshots (`roster.png`, `match-view.png`, left in history by Phase 73
+  D-13, "replace-forward only"); and a few commit messages (2 with a full name, 1 with the team
+  name).
+- **Clean:** the five screenshots under `.planning/milestones/v5.0-phases/92-*` and `93-*` are on
+  the synthetic Riverbend FC data.
+
+Unlike the GCP identifiers this is personal data about children, and a history rewrite is the only
+edit that reaches the screenshots, fixtures and commit messages. That question is **undecided**:
+decide it before any visibility flip, together with precondition 5.
+
 ## What is actually exposed
 
 Real GCP identity values appear in ~40 tracked files — chiefly historical
@@ -53,10 +105,10 @@ Measured 2026-08-22:
 Editing the ~40 working-tree files leaves every value recoverable with a single `git log -p`. Doing
 only that would look like remediation without being remediation — effort spent, exposure unchanged.
 
-**If the trigger fires, the fix is a history rewrite**: `git filter-repo` (or equivalent) across all
-refs, force-push, and re-tag every release tag. That is disruptive — it rewrites every commit SHA,
-breaks existing clones, and requires re-pointing any deploy pipeline pinned to a SHA. It is
-justified by the trigger and not before.
+A history rewrite (`git filter-repo` across all refs, force-push, re-tag every release tag) is the
+only edit that reaches git objects, but Phase 129 rejected it: it rewrites every SHA and breaks
+clones, and it still cannot reach forks, cached views, pull-request refs or Actions logs. It is
+reserved for purging a *credential*, together with rotation (precondition 6).
 
 ## Also consider at trigger time
 

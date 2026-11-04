@@ -51,8 +51,11 @@ Run read-only from the interactive session; labels and counts only, values staye
    set. Deployer, runtime and compute-default accounts each have 0 user-managed keys.
 4. **PASS.** The one Cloud SQL instance has `authorizedNetworks: null` (public IPv4 exists but no
    network may reach it; access is IAM-authenticated connector/proxy only).
-5. **NOT YET RUN** — the GitHub-side read (Actions logs, issue/PR text, release notes; 0 releases
-   exist). Operator, by hand, before the flip; include a look for players' names (below).
+5. **PARTLY DONE.** Operator confirmed 2026-11-03, and `gh` agrees: 0 issues, 0 pull requests,
+   0 releases. **Still open: the GitHub Actions run logs** (111 runs), to be read for identity values
+   and players' names before the flip.
+
+Operator accepted preconditions 1–4 on 2026-11-03.
 
 **Not covered by this decision: minors' personal data.** The go/no-go above is about GCP
 identifiers only. Real players' names (minors) are a separate exposure, measured the same day
@@ -71,8 +74,10 @@ against the real roster in the local database (names kept out of every output):
   the synthetic Riverbend FC data.
 
 Unlike the GCP identifiers this is personal data about children, and a history rewrite is the only
-edit that reaches the screenshots, fixtures and commit messages. That question is **undecided**:
-decide it before any visibility flip, together with precondition 5.
+edit that reaches the screenshots, fixtures and commit messages. **Decided 2026-11-03: full
+scrub** (HEAD and all history), as next-milestone work, tracked by the pending todo
+`.planning/todos/pending/2026-11-03-scrub-minors-names-from-head-and-history.md`. No visibility
+flip until that todo is closed and precondition 5's Actions-log read is recorded.
 
 ## What is actually exposed
 

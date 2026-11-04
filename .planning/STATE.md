@@ -96,7 +96,10 @@ promoted from PROJECT.md, and one Phase 80 residual. Same posture as v4.1 and v4
 
 ## Open Gaps Carried Forward
 
-- **`.planning/todos/pending/` holds one todo.** The gsd-core monitor
+- **`.planning/todos/pending/` holds two todos.** New 2026-11-03: the full scrub of real players'
+  (minors') names and the real team name from HEAD and all history
+  (`2026-11-03-scrub-minors-names-from-head-and-history.md`, operator call: next milestone; it
+  blocks any visibility flip, see SEED-001's precondition record). The gsd-core monitor
   (`2026-08-03-gsd-core-audit-open-count-cap-and-milestone-name.md`), `resolves_phase: null` and
   tooling-only, carried as an acknowledged item. The dated operator check
   `2026-10-28-confirm-railway-billing-shows-no-plan.md` (Phase 125 named residual) was closed on

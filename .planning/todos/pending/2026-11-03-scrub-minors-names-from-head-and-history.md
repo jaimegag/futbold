@@ -2,7 +2,7 @@
 created: 2026-11-03T00:00:00.000Z
 title: Full scrub of real players' (minors') names and the real team name from HEAD and all git history
 area: privacy
-resolves_phase: null  # operator call 2026-11-03: scope into the next milestone
+resolves_phase: 136  # v6.2 (Phases 134–136); closes when Phase 136 (DOC-34) records the scrub as done
 ---
 
 ## Ask

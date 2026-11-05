@@ -73,6 +73,27 @@ A web application for a soccer team manager/coach to organize their team — man
 
 A manager can run their entire team — roster to results — in one place, with stats flowing in automatically from SubTime CSV exports and available to players without extra work.
 
+## Current Milestone: v6.2 Minors' Data & Identity History Scrub
+
+**Goal:** Remove every real player's name (they are minors), the real team name and the 13 GCP
+identity values from HEAD and from every reachable git object and commit message, so the repo is
+safe to make public. Visibility stays private in this milestone.
+
+**Target features:**
+- HEAD scrub as an ordinary commit: real names and the team name replaced with the synthetic
+  Riverbend FC set (`scripts/seed-demo.sql`) in every tracked file, tests green, re-measured to 0
+- History rewrite with `git filter-repo`: `--replace-text` for names, team name and the 13 GCP
+  identity values; old screenshot and CSV blobs replaced or removed; `--replace-message` for commit
+  messages. The expressions file lives in `local/` only
+- SHA remap: the ~166 SHA citations in tracked docs repointed via filter-repo's commit-map, with
+  `doc-links.test.sh`, the failsafe ledger and verification fingerprints kept working
+- Re-measure on the rewritten repo (counts only): 0 hits in every blob of every ref and in every
+  commit message
+- Publish: force-push `main` and all tags (explicit operator approval at that step, a one-time
+  exception to the never-force push policy), clean up local branches and other clones, confirm one
+  Cloud Run dispatch, and settle what GitHub still holds for old SHAs
+- SEED-001 resolved by the same rewrite (the 13 GCP identity values folded in by operator call)
+
 ## Last Milestone: v6.1 Security Posture & Dependency Upgrades — ✅ SHIPPED 2026-11-01
 
 **Goal (delivered):** Know and fix the app's vulnerability exposure, keep it checked before every
@@ -940,11 +961,19 @@ integration seams, 4/4 E2E flows, 0 blockers.
 
 ### Active
 
-**No active milestone.** v6.1 shipped 2026-11-01 with all 10 requirements validated (above).
-The next milestone starts at **Phase 134**; the next Flyway migration is **V19**. Start with
-`/gsd-new-milestone`. The carried-forward list below is empty: every bullet is struck with its
-disposition.
+**v6.2 Minors' Data & Identity History Scrub** (started 2026-11-04). Phases start at **134**;
+the next Flyway migration is still **V19** (no schema change planned). REQ-IDs are in
+`.planning/REQUIREMENTS.md`.
 
+- [ ] No real player name or real team name in any tracked file at HEAD; tests green
+- [ ] No real player name, team name or GCP identity value in any blob of any ref or in any commit message
+- [ ] SHA citations in tracked docs resolve against the rewritten history
+- [ ] Rewritten `main` and tags published; local branches and clones cleaned up; deploy path re-confirmed
+- [ ] SEED-001 resolved by the rewrite
+
+Excluded from v6.2 by operator call: making the repo public (a later, separate decision), and the
+gsd-core monitor todo, which stays a standing monitor in `todos/pending/`. Source todo:
+`2026-11-03-scrub-minors-names-from-head-and-history.md`.
 
 Excluded from v6.1 by operator call: the Railway billing check below (closed during the v6.1
 audit) and the gsd-core monitor todo, which stays a standing monitor in `todos/pending/`.
@@ -1686,3 +1715,4 @@ This document evolves at phase transitions and milestone boundaries.
 *2026-10-24 at v6.1 start: Current Milestone set to v6.1 Security Posture & Dependency Upgrades; Active rewritten to its eight target features. SEED-001 promoted for assessment only; operator set fold-in-by-default for found defects.*
 *2026-10-29 after Phase 132 (Pre-Deploy Scan Gate & Close Step): SEC-02 and SEC-03 moved Active → Validated. UAT 2/2, verification passed, SECURITY threats_open 0 (17/17 closed, 4 accepted). VALIDATION nyquist_compliant.*
 *2026-11-01 after v6.1 milestone: shipped and archived v6.1 Security Posture & Dependency Upgrades (Phases 129–133, 20 plans, 10/10 requirements; re-audit passed after same-day cleanup of the first audit's tech debt). All ten requirements already in Validated; Active now reads no active milestone, carried-forward list empty. Six Key Decisions added. Closeout `verified_closeout`: 0 newly acknowledged, 2 carried forward. Next phase 134, next migration V19.*
+*2026-11-04 at v6.2 start: Current Milestone set to v6.2 Minors' Data & Identity History Scrub; Active rewritten to its five target outcomes. Operator calls: fold the 13 GCP identity values into the rewrite (resolves SEED-001), remap cited SHAs via the commit-map, keep the repo private.*

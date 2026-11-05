@@ -1,21 +1,16 @@
 ---
 gsd_state_version: "1.0"
-milestone: v6.1
-milestone_name: Security Posture & Dependency Upgrades
-status: Awaiting next milestone
-stopped_at: v6.1 archived 2026-11-01; no active milestone — next is /gsd-new-milestone (Phase 134, Flyway V19)
-last_updated: "2026-11-01T23:42:05.699Z"
-last_activity: 2026-11-01
-last_activity_desc: Milestone v6.1 completed and archived
-state_head: 28bf1619f32983d28c754caf9f85fdda8d92514d
+milestone: v6.2
+milestone_name: Minors' Data & Identity History Scrub
+status: planning
+last_updated: "2026-11-05T03:53:43.486Z"
+last_activity: 2026-11-04
 progress:
-  total_phases: 5
-  completed_phases: 5
-  total_plans: 20
-  completed_plans: 20
-  percent: 100
-current_phase: 133
-current_phase_name: "Carried-Forward Residuals Sweep"
+  total_phases: 0
+  completed_phases: 0
+  total_plans: 0
+  completed_plans: 0
+  percent: 0
 ---
 
 # Project State: Futbold
@@ -31,10 +26,11 @@ See: .planning/PROJECT.md (updated 2026-11-01 at the v6.1 close)
 
 ## Current Position
 
-Phase: Milestone v6.1 complete
+Phase: Not started (defining requirements)
 Plan: —
-Status: Awaiting next milestone
-Last activity: 2026-11-01 — Milestone v6.1 completed and archived
+Status: Defining requirements
+Last activity: 2026-11-04 — Milestone v6.2 started
+
 
 ## Milestone History — v5.1 (closed 2026-09-19)
 

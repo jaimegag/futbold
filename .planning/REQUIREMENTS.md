@@ -55,23 +55,26 @@ Deferred to a later milestone. Tracked but not in this roadmap.
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| PRIV-01 | TBD | Pending |
-| PRIV-02 | TBD | Pending |
-| PRIV-03 | TBD | Pending |
-| SEC-05 | TBD | Pending |
-| DOC-33 | TBD | Pending |
-| DOC-34 | TBD | Pending |
-| OPS-24 | TBD | Pending |
-| OPS-25 | TBD | Pending |
-| OPS-26 | TBD | Pending |
-| OPS-27 | TBD | Pending |
-| OPS-28 | TBD | Pending |
+| PRIV-01 | Phase 134 | Pending |
+| PRIV-02 | Phase 134 | Pending |
+| PRIV-03 | Phase 135 | Pending |
+| SEC-05 | Phase 135 | Pending |
+| DOC-33 | Phase 135 | Pending |
+| DOC-34 | Phase 136 | Pending |
+| OPS-24 | Phase 136 | Pending |
+| OPS-25 | Phase 136 | Pending |
+| OPS-26 | Phase 136 | Pending |
+| OPS-27 | Phase 136 | Pending |
+| OPS-28 | Phase 136 | Pending |
+
+OPS-24 is mapped to Phase 136, not 135: Phase 135 makes the backup, but the requirement (the backup
+exists until the publish is verified, then is deleted) is only true after the deletion.
 
 **Coverage:**
 - v1 requirements: 11 total
-- Mapped to phases: 0
-- Unmapped: 11 ⚠️
+- Mapped to phases: 11
+- Unmapped: 0
 
 ---
 *Requirements defined: 2026-11-05*
-*Last updated: 2026-11-05 after initial definition*
+*Last updated: 2026-11-05 after roadmap creation (traceability mapped, Phases 134–136)*

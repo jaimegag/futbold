@@ -1,6 +1,6 @@
 # Roadmap: Futbold
 
-**Updated:** 2026-11-01
+**Updated:** 2026-11-05
 
 ---
 
@@ -49,6 +49,7 @@
 - ✅ **v5.10 Import Guard, Card Badges & Position Map** — Phases 120–122 (shipped 2026-10-16)
 - ✅ **v6.0 Roster Rework, Residuals & Railway Off** — Phases 123–128 (shipped 2026-10-23)
 - ✅ **v6.1 Security Posture & Dependency Upgrades** — Phases 129–133 (shipped 2026-11-01)
+- 🚧 **v6.2 Minors' Data & Identity History Scrub** — Phases 134–136 (in progress)
 
 ---
 
@@ -57,8 +58,23 @@
 _All phases 1–133 (v0.1–v6.1) are complete and archived — per-milestone detail lives in
 `.planning/milestones/`, e.g. `v6.1-ROADMAP.md` for the phases 129–133 breakdown._
 
-**No active milestone.** The next one starts at **Phase 134**; the next Flyway migration is still
-**V19** (v6.1 added none). Start with `/gsd-new-milestone`.
+### 🚧 v6.2 Minors' Data & Identity History Scrub (In Progress)
+
+**Active milestone: v6.2** (Phases 134–136, started 2026-11-04). No phase adds a Flyway migration, so
+**V19** stays the next free one, and repo visibility stays private throughout. The order is measure
+and scrub HEAD, rewrite history locally, then publish. Phase 134 builds the counts-only measurement
+and takes the real player names and team name out of HEAD as ordinary commits. Phase 135 rewrites
+history from a verified backup and repoints the SHA citations in tracked docs. Phase 136 makes the
+one force-push (with explicit operator approval at that step), proves a Cloud Run deploy from the
+rewritten `main`, settles what GitHub still holds for old SHAs, and cleans up every old copy.
+
+**Standing rule for all three phases:** no real player name, real team name or GCP identity value is
+written into any tracked file, commit message or planning artifact. Counts, paths and labels only.
+The replacement expressions and the measurement live in `local/`, which is never tracked.
+
+- [ ] **Phase 134: HEAD Scrub & Counts-Only Measurement** - The operator can re-run a counts-only measurement from `local/`, and HEAD holds no real player name or team name after green, ordinary commits
+- [ ] **Phase 135: History Rewrite & Reference Repoint** - Rewritten local history holds no real name, team name or GCP identity value in any blob or commit message, tracked SHA citations resolve against it, and a restorable backup exists first
+- [ ] **Phase 136: Publish, Cleanup & Done Docs** - The rewritten history is force-pushed with approval and deploys green, GitHub-side exposure is known and recorded, every old copy is gone, and the docs say the scrub is done
 
 <details>
 <summary>✅ v6.1 Security Posture & Dependency Upgrades (Phases 129–133) — SHIPPED 2026-11-01</summary>
@@ -284,11 +300,201 @@ Milestone audit (passed, 9/9 requirements): `.planning/milestones/v5.0-MILESTONE
 
 ---
 
+## Phase Details
+
+### Phase 134: HEAD Scrub & Counts-Only Measurement
+
+**Goal**: The operator can measure, by category and without printing a single value, how much real
+player-name, team-name and GCP-identity data the repo holds in HEAD, in every blob of every ref and
+in every commit message. The tracked files at HEAD then hold no real player name and no real team
+name, because they were replaced with the synthetic Riverbend FC set as ordinary commits on top of
+the existing history. No real player name, real team name or GCP identity value is written into any
+tracked file, commit message or planning artifact along the way: counts, paths and labels only.
+
+**Depends on**: Nothing (first phase of v6.2)
+
+**Requirements**: PRIV-01, PRIV-02
+
+**Success Criteria** (what must be TRUE):
+  1. One command run from `local/` prints counts only, per category (player names, team name and
+     derived forms, GCP identity values) and per scope (HEAD, every blob of every ref, every commit
+     message). Run before any edit, it reads nonzero wherever the source todo or the Phase 129
+     inventory recorded hits, so a later 0 means something, and an empty or missing expressions list
+     makes it fail instead of reporting 0. Its output never contains an entry of the expressions
+     list, and neither the script nor the list is tracked (`git ls-files` shows neither, and
+     `local/` is gitignored) (PRIV-02).
+  2. After the scrub, the same measurement reads 0 in HEAD for player names and for the team name and
+     its derived forms (abbreviations and the custom-domain slug), across the live tests, CLAUDE.md,
+     the archived planning documents, and this phase's own plans, summaries and reviews. Every
+     replacement comes from the synthetic Riverbend FC set in `scripts/seed-demo.sql` (PRIV-01).
+  3. `cd frontend && npm run lint && npm run test && npm run build` passes, `cd backend && mvn -B verify`
+     passes with Docker running, and every `bash scripts/__tests__/*.test.sh` suite passes. No test was
+     deleted, skipped or weakened to get green: each edited test asserts the same behavior under
+     synthetic data (PRIV-01).
+  4. The scrub is ordinary commits on top of the existing `main`: every commit that existed before the
+     phase still has the same hash, and the new commit messages measure 0 (PRIV-01).
+
+**Plans**: TBD
+**UI hint**: no
+
+_Scope notes: Order inside the phase is the measurement first, then the scrub, so the baseline is on
+record before the first edit. The real-to-synthetic mapping and the expressions list are written once
+into `local/` and are the same input Phase 135's rewrite uses, so HEAD and the rewritten history carry
+identical replacements; both stay untracked, because a tracked list would be a list of the names. A
+tracked CI guard against re-introduction is out of scope (calibration rules 1 and 5), and an empty-list
+failure is a defect class (a wrong directory or a typo), not a guard against the owner. The surface the
+source todo measured on 2026-11-03 is names in 18 tracked files (one live test,
+`frontend/src/features/roster/PlayerTable.test.tsx`, plus 17 archived planning documents under
+`.planning/milestones/`) and the team name in 8 (CLAUDE.md and
+`frontend/src/features/tournament/LeagueStandingsTable.test.tsx` among them); re-measure rather than
+trust those counts. Which derived forms to list (abbreviations, initials with a surname, the
+custom-domain slug) is a discuss-phase decision, settled by checking each against the Phase 129 identity
+inventory so the two lists overlap on purpose. Text replacement touches neither file paths, ref names
+nor annotated-tag messages, so decide at discuss whether the measurement counts those too: a hit
+there is invisible to the three scopes PRIV-02 names, and Phase 135 needs different filter-repo
+options to fix one. Editing archived planning documents changes bytes that verification fingerprints
+hash, so some archived phases may read stale. Archived phases are history, and whether that matters is
+a discuss decision (CLAUDE.md, "Verification fingerprints"). The scrub commits stay local until
+Phase 136: an ordinary push would publish a HEAD without names on top of history that still holds
+them. The phase touches `frontend/` and `backend/`, so the CLAUDE.md gates are run explicitly; the
+full frontend suite is flaky under default parallelism on this box, so a `--no-file-parallelism` run
+is the true result. The hint is no: tests, docs and a local script, no screen. No schema change, so
+V19 stays free._
+
+### Phase 135: History Rewrite & Reference Repoint
+
+**Goal**: The repo's history is rewritten locally, from a verified backup, so that no blob in any ref
+and no commit message holds a real player name, the real team name or a derived form of it, or any of
+the 13 GCP identity values, and every commit SHA that a tracked doc cites resolves against the
+rewritten history. Nothing is pushed. No real player name, real team name or GCP identity value is
+written into any tracked file, commit message or planning artifact along the way: counts, paths and
+labels only.
+
+**Depends on**: Phase 134 (its measurement, its expressions list and the scrubbed HEAD)
+
+**Requirements**: PRIV-03, SEC-05, DOC-33
+
+**Success Criteria** (what must be TRUE):
+  1. Before any history is rewritten, a mirror backup of the repo (every ref, all 43 tags) exists
+     outside the repo and restores into a scratch directory with the same refs. This is a
+     precondition of the rewrite, not a deliverable that closes here: OPS-24 is mapped to Phase 136,
+     where the backup is deleted once the publish is verified.
+  2. The counts-only measurement run against the rewritten repository reads 0 for player names and
+     for the team name and its derived forms, in every blob of every ref (branches and all 43 tags)
+     and in every commit message (PRIV-03).
+  3. Every historical version of the pre-Phase-96 CSV fixtures and of the screenshots under
+     `docs/images/` is gone or is the synthetic replacement. The text measurement cannot read pixels,
+     so the images are checked by eye, including the earliest versions of the card and stats
+     screenshots (PRIV-03).
+  4. The same measurement reads 0 for all 13 GCP identity values, and straight after the rewrite the
+     HEAD tree matches the pre-rewrite tree except in files that held an identity value, so the
+     rewrite changed history and not the product. SEED-001 is then marked resolved and archived to
+     `.planning/milestones/seeds/` (SEC-05).
+  5. Every SHA citation in tracked docs that named a commit before the rewrite names a commit in the
+     rewritten history, repointed from filter-repo's commit-map; any that never resolved is listed by
+     count and reason, not silently kept. After the last post-rewrite commit,
+     `bash scripts/__tests__/doc-links.test.sh` passes in a clean checkout and the measurement still
+     reads 0 (DOC-33).
+
+**Plans**: TBD
+**UI hint**: no
+
+_Scope notes: Order inside the phase is the backup first and proven restorable, then the rewrite, then
+the measurement, then the SHA repoint and the SEED-001 archive as ordinary commits on the rewritten
+`main`, then a final measurement and the clean-checkout doc-links run. Everything committed after the
+rewrite is part of what Phase 136 publishes, so the last measurement comes last. `git filter-repo` is
+not installed (`brew install git-filter-repo`). Its inputs all live in `local/`: a `--replace-text`
+expressions file mapping each real name, the team name and the 13 identity values to the Phase 134
+synthetic replacements, and `--replace-message` for commit and tag messages. Old screenshots and CSV
+blobs have to be dropped or substituted, because text replacement cannot clean pixels, and replacing
+text inside a binary blob can corrupt it, which the tree comparison in criterion 4 would catch.
+filter-repo expects a fresh clone and refuses an in-place run without `--force`, removes the `origin`
+remote (Phase 136 re-adds it), and writes the old-to-new map to `.git/filter-repo/commit-map` with
+full 40-character SHAs. Tracked docs cite 7- and 8-character forms, so the repoint needs a prefix
+lookup, and SHA-shaped strings that are not commits (digests, fingerprints) are left alone. Whether to
+rewrite a fresh clone or this repo in place is a discuss decision, tied to what happens to the 22 local
+branches (OPS-26, Phase 136). The repoint edits archived SUMMARY files, so verification fingerprints may
+read stale, the same call as Phase 134 (CLAUDE.md, "Verification fingerprints"). The SEED-001 move
+follows the CLAUDE.md archive policy: the source todo cites the seed by path, so repoint that citation
+in the same commit as the move, and re-run `bash scripts/__tests__/archive-policy.test.sh` because the
+repoint also edits CLAUDE.md. The seed's `resolved:` record names this phase as the delivering phase;
+the push that ends the exposure on GitHub is Phase 136. Run the other `scripts/__tests__` suites after
+the repoint too. If Phase 134's baseline shows an identity value in a HEAD file whose behavior
+depends on it, replace it at the source in an ordinary commit before the rewrite instead of letting the
+rewrite change it. The phase takes no untrusted external input, so a short register of realistic
+failure modes (a missed spelling, a corrupted binary, a dangling SHA) is enough. The hint is no: no
+screen is built._
+
+### Phase 136: Publish, Cleanup & Done Docs
+
+**Goal**: The rewritten history is the only history that exists anywhere the operator controls or can
+reach. The remote carries it, the live app deploys from it, the backup and every old local copy are
+gone, and what GitHub may still hold for old SHAs is known and written down. CLAUDE.md, the SEED-001
+assessment and the source todo describe the scrub as done. No real player name, real team name or GCP
+identity value is written into any tracked file, commit message or planning artifact along the way:
+counts, paths and labels only.
+
+**Depends on**: Phase 135
+
+**Requirements**: OPS-25, OPS-27, OPS-28, OPS-24, OPS-26, DOC-34
+
+**Success Criteria** (what must be TRUE):
+  1. Rewritten `main` and all 43 tags are force-pushed only after the operator gives explicit approval
+     at the push step itself. Afterwards `git ls-remote` shows every remote ref (branch and tag) at a
+     commit of the rewritten history, none at a pre-rewrite SHA, and 43 tags (OPS-25).
+  2. One Cloud Run CI/CD `workflow_dispatch` from the rewritten `main` runs its test, scan and
+     deploy jobs green, and on the live site the manager can log in and open `/roster` (OPS-27).
+  3. The operator knows whether old commits are still fetchable from GitHub by SHA (a sample of
+     pre-rewrite SHAs from the commit-map probed against the remote, result recorded as counts), and
+     one of two things is true: a GitHub Support purge is requested and confirmed, or the remaining
+     exposure is written down as a precondition to making the repo public (OPS-28).
+  4. Only after criteria 1 and 2 hold, the Phase 135 backup is deleted (OPS-24 closes here, because
+     "deleted once the publish is verified" is only true after the deletion). Afterwards no
+     operator-controlled copy holds the old objects: the 22 local branches are deleted or rewritten,
+     the reflog is expired and unreachable objects are pruned, any other clone is deleted or
+     re-cloned from the rewritten remote, and the counts-only measurement over every object in the
+     local object store, not only the reachable ones, reads 0 in every category (OPS-24, OPS-26).
+  5. CLAUDE.md, the SEED-001 assessment from Phase 129 and the source todo describe the scrub as done:
+     what was rewritten, that pre-rewrite SHAs no longer exist, the force-push as the one-time
+     exception to the push policy, and the GitHub-side exposure from criterion 3. The doc-links gate
+     passes in a clean checkout of the final `main` (DOC-34).
+
+**Plans**: TBD
+**UI hint**: no
+
+_Scope notes: Order inside the phase is approval and push, the ref check, the dispatch, the GitHub-side
+probe, backup deletion, local cleanup, then docs. The backup is the way back until criteria 1 and 2
+hold, so its deletion is deliberately late, and after it there is no rollback. The force-push breaks
+the "only push main + tags, never force" policy once. Approval is asked at the push step itself,
+showing the ref list and counts, and cannot be given in advance by approving this milestone. Check
+first whether `main` or the tags are protected on GitHub; if so, lifting and restoring that
+protection belongs to the same approved step. filter-repo removed `origin` in Phase 135, so the remote
+is re-added before the push. `workflow_dispatch` runs the remote workflow, so the dispatch must follow
+the push, and a green run also deploys, so what goes live is the rewritten tree. OPS-28 has two
+branches: a Support purge can take days to be confirmed, so decide at discuss whether to wait or to take
+the written-down branch with the request recorded as pending; both meet the requirement as worded.
+The later make-the-repo-public todo already points at OPS-28's record, so the DOC-34 text is where it
+must be findable. DOC-34 waits for the probe, because the remaining exposure is what it describes, so
+its commit is an ordinary push on top of the rewritten `main` (the force-push is the only exception),
+measured counts-only before it is pushed. Other clones include worktrees, other machines and any
+scratch clone from Phase 135. Close the source todo by hand: its `resolves_phase` is null, so no phase
+close moves it. The phase changes no application code, so the frontend gate is not required unless it
+ends up touching `frontend/`; the dispatch's own jobs are the deploy gate. The hint is no: no screen is
+built._
+
 ## Progress
+
+| Phase | Plans Complete | Status | Completed |
+|-------|----------------|--------|-----------|
+| 134 — HEAD Scrub & Counts-Only Measurement | 0/TBD | Not started | - |
+| 135 — History Rewrite & Reference Repoint | 0/TBD | Not started | - |
+| 136 — Publish, Cleanup & Done Docs | 0/TBD | Not started | - |
 
 Phases 1–133 (v0.1–v6.1): all complete — see `.planning/milestones/` for per-milestone detail.
 
-**No active milestone.** Next phase number: 134. Next Flyway migration: V19.
+**Active milestone: v6.2** (started 2026-11-04). The three phases run in sequence: 135 needs 134's
+measurement, expressions list and scrubbed HEAD, and 136 publishes what 135 rewrote. No migration is
+planned, so V19 stays the next free one.
 
 ---
 
@@ -363,3 +569,4 @@ _(empty)_
 - v6.0 archived: 2026-10-23
 - v6.1 started: 2026-10-24
 - v6.1 archived: 2026-11-01
+- v6.2 started: 2026-11-04

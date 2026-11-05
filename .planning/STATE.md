@@ -3,10 +3,10 @@ gsd_state_version: "1.0"
 milestone: v6.2
 milestone_name: Minors' Data & Identity History Scrub
 status: planning
-last_updated: "2026-11-05T03:53:43.486Z"
-last_activity: 2026-11-04
+last_updated: "2026-11-05T18:10:00.000Z"
+last_activity: 2026-11-05
 progress:
-  total_phases: 0
+  total_phases: 3
   completed_phases: 0
   total_plans: 0
   completed_plans: 0
@@ -17,19 +17,21 @@ progress:
 
 ## Project Reference
 
-See: .planning/PROJECT.md (updated 2026-11-01 at the v6.1 close)
+See: .planning/PROJECT.md (updated 2026-11-04 at the v6.2 start)
 
 **Core value:** A manager can run their entire team — roster to results — in one place, with stats flowing in automatically from SubTime CSV exports and available to players without extra work.
-**Current focus:** Planning next milestone (starts at Phase 134; next Flyway migration V19)
+**Current focus:** v6.2 Minors' Data & Identity History Scrub. Phase 134 (HEAD Scrub & Counts-Only Measurement) is next; no v6.2 phase takes a Flyway migration, so V19 stays the next free one
 
 ---
 
 ## Current Position
 
-Phase: Not started (defining requirements)
+Phase: 134 of 136 (HEAD Scrub & Counts-Only Measurement) — not started
 Plan: —
-Status: Defining requirements
-Last activity: 2026-11-04 — Milestone v6.2 started
+Status: Planning
+Last activity: 2026-11-05 — v6.2 roadmap created (Phases 134–136, 11/11 requirements mapped)
+
+Progress: [░░░░░░░░░░] 0% (0/3 phases)
 
 
 ## Milestone History — v5.1 (closed 2026-09-19)
@@ -92,10 +94,12 @@ promoted from PROJECT.md, and one Phase 80 residual. Same posture as v4.1 and v4
 
 ## Open Gaps Carried Forward
 
-- **`.planning/todos/pending/` holds two todos.** New 2026-11-03: the full scrub of real players'
+- **`.planning/todos/pending/` holds three todos.** New 2026-11-03: the full scrub of real players'
   (minors') names and the real team name from HEAD and all history
-  (`2026-11-03-scrub-minors-names-from-head-and-history.md`, operator call: next milestone; it
-  blocks any visibility flip, see SEED-001's precondition record). The gsd-core monitor
+  (`2026-11-03-scrub-minors-names-from-head-and-history.md`, operator call: next milestone, now v6.2 Phases 134–136; it
+  blocks any visibility flip, see SEED-001's precondition record). New 2026-11-05: making the repo
+  public with a license (`2026-11-05-make-repo-public-with-license.md`, operator call: a later
+  milestone, after v6.2). The gsd-core monitor
   (`2026-08-03-gsd-core-audit-open-count-cap-and-milestone-name.md`), `resolves_phase: null` and
   tooling-only, carried as an acknowledged item. The dated operator check
   `2026-10-28-confirm-railway-billing-shows-no-plan.md` (Phase 125 named residual) was closed on
@@ -107,6 +111,25 @@ promoted from PROJECT.md, and one Phase 80 residual. Same posture as v4.1 and v4
 ## Accumulated Context
 
 ### Carried Forward
+
+- **v6.2 roadmap (created 2026-11-05).** Three phases, 11/11 requirements mapped, no research pass.
+  `config.json` says `granularity: coarse` (2–4 phases), and the order follows the work: measure and
+  scrub HEAD, rewrite history locally, then publish. Phase 134 (PRIV-01, PRIV-02) builds the
+  counts-only measurement in `local/` and replaces the real player names and team name in HEAD with
+  the synthetic Riverbend FC set from `scripts/seed-demo.sql` as ordinary commits, with the frontend
+  gate, `mvn -B verify` and every `scripts/__tests__` suite green. Phase 135 (PRIV-03, SEC-05, DOC-33)
+  takes a mirror backup, rewrites history with git filter-repo (names, team name, the 13 GCP identity
+  values, the old screenshot and CSV blobs, commit messages), re-measures to 0, repoints the tracked
+  SHA citations from filter-repo's commit-map and archives SEED-001. Phase 136 (OPS-24 to OPS-28,
+  DOC-34) is the force-push of `main` and the 43 tags with explicit operator approval at that step,
+  one Cloud Run dispatch, the GitHub-side residue question, backup deletion, local cleanup and the
+  done-docs. OPS-24 maps to Phase 136, not 135: the backup is made in 135 but only deleted once the
+  publish is verified, so the requirement is true only then. Nothing is pushed before Phase 136, and
+  visibility stays private. Standing rule for all three phases: no real player name, real team name
+  or GCP identity value in any tracked file, commit message or planning artifact; counts, paths and
+  labels only. No phase has a `CONTEXT.md` yet, so the next step for each is `/gsd-discuss-phase`,
+  not `/gsd-plan-phase`. No phase carries a `**UI hint**: yes`. The make-the-repo-public todo is
+  out of scope by operator call.
 
 - **v6.1 roadmap (created 2026-10-24).** Five phases, 10/10 requirements mapped, no research pass.
   `config.json` says `granularity: coarse` (2–4 phases); five is the floor the operator's constraints
@@ -312,13 +335,14 @@ promoted from PROJECT.md, and one Phase 80 residual. Same posture as v4.1 and v4
 
 ## Session Continuity
 
-Last session: 2026-11-01T23:45:00.000Z
-Stopped at: v6.1 archived 2026-11-01; no active milestone — next is /gsd-new-milestone (Phase 134, Flyway V19)
+Last session: 2026-11-05T18:10:00.000Z
+Stopped at: v6.2 roadmap created 2026-11-05 (Phases 134–136); Phase 134 not yet discussed (no 134-CONTEXT.md, no 134-UI-SPEC.md)
 Resume file: None
 
 ## Operator Next Steps
 
-- Start the next milestone with /gsd-new-milestone (numbering continues at Phase 134; next Flyway migration V19)
+- Discuss Phase 134 with /gsd-discuss-phase 134 (no 134-CONTEXT.md yet). It has no UI hint, so
+  /gsd-ui-phase is not part of the path.
 
 ### Quick Tasks Completed
 

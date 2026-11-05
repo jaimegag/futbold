@@ -1,0 +1,77 @@
+# Requirements: Futbold
+
+**Defined:** 2026-11-05
+**Core Value:** A manager can run their entire team — roster to results — in one place, with stats flowing in automatically from SubTime CSV exports and available to players without extra work.
+
+**Milestone:** v6.2 Minors' Data & Identity History Scrub. Source todo:
+`.planning/todos/pending/2026-11-03-scrub-minors-names-from-head-and-history.md` (exposure
+measurement and shape of the work). Phases start at **134**; no schema change, so **V19** stays free.
+
+**Standing rule for every phase:** no real player name, real team name or GCP identity value is
+written into any tracked file, commit message, plan, summary or review while doing this work.
+Counts, paths and labels only. The replacement expressions and measurement live in `local/`.
+
+## v1 Requirements
+
+### Privacy scrub
+
+- [ ] **PRIV-01**: No real player name and no real team name — including abbreviations and derived forms such as the custom-domain slug, where SEC-05 does not already cover them — appears in any tracked file at HEAD; each is replaced with the synthetic Riverbend FC set (`scripts/seed-demo.sql`), and the frontend gate, `mvn -B verify` and every `scripts/__tests__` suite stay green
+- [ ] **PRIV-02**: Operator can re-run a counts-only measurement from `local/` that reports hits by category (player names, team name and derived forms, GCP identity values) across HEAD, every blob of every ref, and every commit message, without printing any value; neither it nor its expressions list is ever tracked
+- [ ] **PRIV-03**: After the history rewrite, no blob in any ref and no commit message contains a real player name, the real team name or a derived form of it (including the pre-Phase-73 screenshots and pre-Phase-96 CSV blobs)
+
+### Identity
+
+- [ ] **SEC-05**: After the history rewrite, no blob in any ref and no commit message contains any of the 13 GCP identity values inventoried in Phase 129; SEED-001 is marked resolved and archived to `.planning/milestones/seeds/`
+
+### Docs & references
+
+- [ ] **DOC-33**: SHA citations in tracked docs (STATE.md Quick Tasks links, SUMMARY provenance, CLAUDE.md citations) resolve against the rewritten history, repointed via filter-repo's commit-map, and `doc-links.test.sh` passes in a clean checkout
+- [ ] **DOC-34**: CLAUDE.md, the SEED-001 assessment and the source todo describe the scrub as done: what was rewritten, that pre-rewrite SHAs no longer exist, and the remaining GitHub-side exposure
+
+### Publish & cleanup
+
+- [ ] **OPS-24**: A pre-rewrite mirror backup exists outside the repo until the publish is verified, then is deleted
+- [ ] **OPS-25**: Rewritten `main` and all 43 tags are force-pushed with explicit operator approval at that step, and no remote ref points to pre-rewrite history
+- [ ] **OPS-26**: The 22 local branches, the local reflog and unreachable objects, and any other clone are deleted or rewritten, so no operator-controlled copy holds the old objects
+- [ ] **OPS-27**: One Cloud Run `workflow_dispatch` from the rewritten `main` deploys green
+- [ ] **OPS-28**: Operator knows whether old commits remain reachable on GitHub by SHA after the push; either a GitHub Support purge is requested and confirmed, or the remaining exposure is written down as a precondition to going public
+
+## Future Requirements
+
+Deferred to a later milestone. Tracked but not in this roadmap.
+
+- **Make the repo public** — add a LICENSE (none exists today), re-check asset rights, run SEED-001's preconditions against the then-current HEAD, flip visibility with operator approval, and set fork-PR/branch-protection settings. Todo `.planning/todos/pending/2026-11-05-make-repo-public-with-license.md`.
+
+## Out of Scope
+
+| Feature | Reason |
+|---------|--------|
+| Making the repo public, plus a LICENSE | Operator call 2026-11-05: a later milestone (Future Requirements above) |
+| A tracked CI guard against re-introducing names | It would have to list the names; calibration rules 1 and 5. PRIV-02's `local/` measurement covers it |
+| `VITE_TEAM_NAME` repo variable and GitHub Actions logs | Every tracked reference is `${{ vars.VITE_TEAM_NAME }}` or a placeholder; the value is public on the live site; logs read clean 2026-11-04 (SEED-001 precondition 5) |
+| gsd-core monitor todo (`2026-08-03-…`) | Standing upstream monitor, D-10 |
+
+## Traceability
+
+| Requirement | Phase | Status |
+|-------------|-------|--------|
+| PRIV-01 | TBD | Pending |
+| PRIV-02 | TBD | Pending |
+| PRIV-03 | TBD | Pending |
+| SEC-05 | TBD | Pending |
+| DOC-33 | TBD | Pending |
+| DOC-34 | TBD | Pending |
+| OPS-24 | TBD | Pending |
+| OPS-25 | TBD | Pending |
+| OPS-26 | TBD | Pending |
+| OPS-27 | TBD | Pending |
+| OPS-28 | TBD | Pending |
+
+**Coverage:**
+- v1 requirements: 11 total
+- Mapped to phases: 0
+- Unmapped: 11 ⚠️
+
+---
+*Requirements defined: 2026-11-05*
+*Last updated: 2026-11-05 after initial definition*

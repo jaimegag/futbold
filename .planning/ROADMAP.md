@@ -334,8 +334,30 @@ tracked file, commit message or planning artifact along the way: counts, paths a
   4. The scrub is ordinary commits on top of the existing `main`: every commit that existed before the
      phase still has the same hash, and the new commit messages measure 0 (PRIV-01).
 
-**Plans**: TBD
+**Plans**: 6 plans
 **UI hint**: no
+
+Plans:
+**Wave 1**
+- [ ] 134-01-PLAN.md — Counts-only engine, apply and value gate in `local/` (PRIV-02). Tracer: one synthetic needle measured, swapped in a throwaway worktree, re-measured at 0 and refused by the D-11 gate; then the SC4 snapshot, every D-06 scope and D-07 unit with GCP parity in the `git log --all -S` unit, and the three D-08 refusals
+
+**Wave 2** *(blocked on Wave 1 completion)*
+- [ ] 134-02-PLAN.md — Generator and D-02 classification in `local/` (PRIV-01). Tracer: a synthetic names file generated into a filter-repo list and map, applied in a worktree and re-measured at 0; then classify, exclusions by label and path, `--broad` subtraction and the SC2 replacement-source check
+
+**Wave 3** *(blocked on Wave 2 completion)*
+- [ ] 134-03-PLAN.md — Operator writes the names file and classifies coincidental hits (checkpoint), then the counts-only baseline and the pre-edit test totals are committed before any scrub edit (PRIV-02, SC1, SC3)
+
+**Wave 4** *(blocked on Wave 3 completion)*
+- [ ] 134-04-PLAN.md — Live-file scrub (PRIV-01). Tracer: LeagueStandingsTable.test.tsx swapped, re-measured at 0, frontend gate green, committed alone; then every other live path, map held to the tests, no test weakened
+
+**Wave 5** *(blocked on Wave 4 completion)*
+- [ ] 134-05-PLAN.md — Planning docs token-swapped (D-15), CLAUDE.md swapped then reworded, with the D-16 re-fingerprint carve-out and the D-19 v4 note; doc-links green in a clean worktree
+
+**Wave 6** *(blocked on Wave 5 completion)*
+- [ ] 134-06-PLAN.md — D-16 eligibility counted (already-stale reports, 0 eligible expected), D-19 todo filed, after-table recorded, full gate equal to the baseline, SC4 proven (no pre-phase hash changed, nothing pushed)
+
+**Cross-cutting constraints:** <!-- gsd:generated -->
+- D-11: every commit passes `bash local/134-value-gate.sh` before and `--last-commit` after
 
 _Scope notes: Order inside the phase is the measurement first, then the scrub, so the baseline is on
 record before the first edit. The real-to-synthetic mapping and the expressions list are written once
@@ -486,7 +508,7 @@ built._
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 134 — HEAD Scrub & Counts-Only Measurement | 0/TBD | Not started | - |
+| 134 — HEAD Scrub & Counts-Only Measurement | 0/6 | Planned | - |
 | 135 — History Rewrite & Reference Repoint | 0/TBD | Not started | - |
 | 136 — Publish, Cleanup & Done Docs | 0/TBD | Not started | - |
 

@@ -44,9 +44,9 @@ Filled in by the planner/executor per task. Success-criterion mapping (from 134-
 
 | Criterion | Behavior | Test Type | Automated Command | File Exists | Status |
 |-----------|----------|-----------|-------------------|-------------|--------|
-| SC1 | counts-only per category × scope; no needle in output | smoke | `bash local/134-measure.sh` piped to `--selfcheck-output` (exit 0) | ❌ W0 | ⬜ pending |
+| SC1 | counts-only per category × scope; no needle in output | smoke | `bash local/134-measure.sh` exits 0; its built-in SELF-LEAK scan suppresses the output and exits 2 on any needle (proven by a path-fragment fixture in 134-01) | ❌ W0 | ⬜ pending |
 | SC1 | nonzero baseline where todo / Phase 129 recorded hits | smoke | baseline table vs RESEARCH figures | ❌ W0 | ⬜ pending |
-| SC1 | empty / missing / too-short / label-mismatch / comment-line lists exit 2 | negative | five scratch lists, assert `$? -eq 2` | ❌ W0 | ⬜ pending |
+| SC1 | missing / empty / too-short-literal lists exit 2 | negative | three scratch lists, assert `$? -eq 2` | ❌ W0 | ⬜ pending |
 | SC1 | nothing tracked | smoke | `git ls-files local \| wc -l` = 0; `git check-ignore -q local/134-*` | ✅ | ⬜ pending |
 | SC2 | HEAD reads 0 for names and team forms | smoke | `python3 -I local/134-measure.py --scope head --summary` | ❌ W0 | ⬜ pending |
 | SC2 | replacements only from `scripts/seed-demo.sql` | smoke | `python3 -I local/134-measure.py --validate` | ❌ W0 | ⬜ pending |

@@ -334,7 +334,7 @@ tracked file, commit message or planning artifact along the way: counts, paths a
   4. The scrub is ordinary commits on top of the existing `main`: every commit that existed before the
      phase still has the same hash, and the new commit messages measure 0 (PRIV-01).
 
-**Plans**: 1/6 plans executed
+**Plans**: 2/6 plans executed
 **UI hint**: no
 
 Plans:
@@ -342,7 +342,7 @@ Plans:
 - [x] 134-01-PLAN.md — Counts-only engine, apply and value gate in `local/` (PRIV-02). Tracer: one synthetic needle measured, swapped in a throwaway worktree, re-measured at 0 and refused by the D-11 gate; then the SC4 snapshot, every D-06 scope and D-07 unit with GCP parity in the `git log --all -S` unit, and the three D-08 refusals
 
 **Wave 2** *(blocked on Wave 1 completion)*
-- [ ] 134-02-PLAN.md — Generator and D-02 classification in `local/` (PRIV-01). Tracer: a synthetic names file generated into a filter-repo list and map, applied in a worktree and re-measured at 0; then classify, exclusions by label and path, `--broad` subtraction and the SC2 replacement-source check
+- [x] 134-02-PLAN.md — Generator and D-02 classification in `local/` (PRIV-01). Tracer: a synthetic names file generated into a filter-repo list and map, applied in a worktree and re-measured at 0; then classify, exclusions by label and path, `--broad` subtraction and the SC2 replacement-source check
 
 **Wave 3** *(blocked on Wave 2 completion)*
 - [ ] 134-03-PLAN.md — Operator writes the names file and classifies coincidental hits (checkpoint), then the counts-only baseline and the pre-edit test totals are committed before any scrub edit (PRIV-02, SC1, SC3)
@@ -508,7 +508,7 @@ built._
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 134 — HEAD Scrub & Counts-Only Measurement | 1/6 | In Progress | - |
+| 134 — HEAD Scrub & Counts-Only Measurement | 2/6 | In Progress | - |
 | 135 — History Rewrite & Reference Repoint | 0/TBD | Not started | - |
 | 136 — Publish, Cleanup & Done Docs | 0/TBD | Not started | - |
 

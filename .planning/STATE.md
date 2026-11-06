@@ -5,16 +5,16 @@ milestone_name: Minors' Data & Identity History Scrub
 current_phase: 134
 current_phase_name: HEAD Scrub & Counts-Only Measurement
 status: executing
-stopped_at: Completed 134-01-PLAN.md
-last_updated: "2026-11-06T13:43:50.858Z"
+stopped_at: Completed 134-02-PLAN.md
+last_updated: "2026-11-06T13:55:07.860Z"
 last_activity: 2026-11-06
 last_activity_desc: Phase 134 execution started
-state_head: 0461a12de61e716920bb9c6f3caeba63a68f95f7
+state_head: fd65198ae68e22b157407469b1ff6576ece295ba
 progress:
   total_phases: 3
   completed_phases: 0
   total_plans: 6
-  completed_plans: 1
+  completed_plans: 2
   percent: 0
 ---
 
@@ -32,7 +32,7 @@ See: .planning/PROJECT.md (updated 2026-11-04 at the v6.2 start)
 ## Current Position
 
 Phase: 134 (HEAD Scrub & Counts-Only Measurement) — EXECUTING
-Plan: 2 of 6
+Plan: 3 of 6
 Status: Ready to execute
 Last activity: 2026-11-06 — Phase 134 execution started
 
@@ -340,8 +340,8 @@ promoted from PROJECT.md, and one Phase 80 residual. Same posture as v4.1 and v4
 
 ## Session Continuity
 
-Last session: 2026-11-06T13:43:50.821Z
-Stopped at: Completed 134-01-PLAN.md
+Last session: 2026-11-06T13:55:07.822Z
+Stopped at: Completed 134-02-PLAN.md
 Resume file: None
 
 ## Operator Next Steps
@@ -518,6 +518,7 @@ Resume file: None
 | Phase 132 P01 | 25min | 3 tasks | 5 files |
 | Phase 132 P02 | 8min | 2 tasks | 4 files |
 | Phase 134 P01 | 1 session | 2 tasks | 7 files |
+| Phase 134 P02 | 30 min | 2 tasks | 2 files |
 
 ## Decisions
 
@@ -715,6 +716,7 @@ Resume file: None
 - [Phase 132]: Close-procedure security scan is step 0 so steps 1-7 keep their cited numbers
 - [Phase 134]: 134-01: value gate counts every needle per file against HEAD (not added-line grep); --last-commit checks the commit only
 - [Phase 134]: 134-01: measurement, apply and gate share one Python re bytes engine reading the filter-repo-syntax list; SELF-LEAK scan on every output
+- [Phase 134]: Plan 02: team form names FULL/WORDS/SLUG/ABBR; NARROW before X = two fixed-width look-behinds; exclusions path-scoped, subtract HEAD/worktree counts only
 
 ## Deferred Items — Acknowledged at Milestone Close
 

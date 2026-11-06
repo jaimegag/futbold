@@ -5,16 +5,16 @@ milestone_name: Minors' Data & Identity History Scrub
 current_phase: 134
 current_phase_name: HEAD Scrub & Counts-Only Measurement
 status: executing
-stopped_at: "Phase 134 planned (6 plans, 6 waves); next: /gsd-execute-phase 134"
-last_updated: "2026-11-06T13:03:05.841Z"
-last_activity: 2026-11-05
-last_activity_desc: v6.2 roadmap created (Phases 134–136, 11/11 requirements mapped)
-state_head: d3cdae3b55069f58fc3c52b95c13eefc8f626863
+stopped_at: Completed 134-01-PLAN.md
+last_updated: "2026-11-06T13:43:50.858Z"
+last_activity: 2026-11-06
+last_activity_desc: Phase 134 execution started
+state_head: 0461a12de61e716920bb9c6f3caeba63a68f95f7
 progress:
   total_phases: 3
   completed_phases: 0
   total_plans: 6
-  completed_plans: 0
+  completed_plans: 1
   percent: 0
 ---
 
@@ -25,16 +25,16 @@ progress:
 See: .planning/PROJECT.md (updated 2026-11-04 at the v6.2 start)
 
 **Core value:** A manager can run their entire team — roster to results — in one place, with stats flowing in automatically from SubTime CSV exports and available to players without extra work.
-**Current focus:** v6.2 Minors' Data & Identity History Scrub. Phase 134 (HEAD Scrub & Counts-Only Measurement) is next; no v6.2 phase takes a Flyway migration, so V19 stays the next free one
+**Current focus:** Phase 134 — HEAD Scrub & Counts-Only Measurement
 
 ---
 
 ## Current Position
 
-Phase: 134 (HEAD Scrub & Counts-Only Measurement) — READY TO EXECUTE
-Plan: —
+Phase: 134 (HEAD Scrub & Counts-Only Measurement) — EXECUTING
+Plan: 2 of 6
 Status: Ready to execute
-Last activity: 2026-11-05 — v6.2 roadmap created (Phases 134–136, 11/11 requirements mapped)
+Last activity: 2026-11-06 — Phase 134 execution started
 
 Progress: [░░░░░░░░░░] 0% (0/3 phases)
 
@@ -340,9 +340,9 @@ promoted from PROJECT.md, and one Phase 80 residual. Same posture as v4.1 and v4
 
 ## Session Continuity
 
-Last session: 2026-11-06T03:52:20.782Z
-Stopped at: Phase 134 context gathered (134-CONTEXT.md); next: /gsd-plan-phase 134
-Resume file: .planning/phases/134-head-scrub-counts-only-measurement/134-CONTEXT.md
+Last session: 2026-11-06T13:43:50.821Z
+Stopped at: Completed 134-01-PLAN.md
+Resume file: None
 
 ## Operator Next Steps
 
@@ -517,6 +517,7 @@ Resume file: .planning/phases/134-head-scrub-counts-only-measurement/134-CONTEXT
 | Phase 131 P04 | 10 min | 3 tasks | 2 files |
 | Phase 132 P01 | 25min | 3 tasks | 5 files |
 | Phase 132 P02 | 8min | 2 tasks | 4 files |
+| Phase 134 P01 | 1 session | 2 tasks | 7 files |
 
 ## Decisions
 
@@ -712,6 +713,8 @@ Resume file: .planning/phases/134-head-scrub-counts-only-measurement/134-CONTEXT
 - [Phase 131]: Plan 03: curl/libcurl 8.22.0-r0 image findings triaged not-affected (R2, curl never run); user to confirm or widen apk line
 - [Phase 132]: 132-01: trivy is always the pinned sha256-verified tarball, never a PATH binary, so a local close-step pass equals a CI pass
 - [Phase 132]: Close-procedure security scan is step 0 so steps 1-7 keep their cited numbers
+- [Phase 134]: 134-01: value gate counts every needle per file against HEAD (not added-line grep); --last-commit checks the commit only
+- [Phase 134]: 134-01: measurement, apply and gate share one Python re bytes engine reading the filter-repo-syntax list; SELF-LEAK scan on every output
 
 ## Deferred Items — Acknowledged at Milestone Close
 

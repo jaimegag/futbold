@@ -173,6 +173,24 @@ file, commit message or planning artifact, including this file. Counts, paths an
   branding reword and the token swaps there can share a commit or follow one another. Each commit
   passes the D-11 gate either way.
 
+### Post-research amendments (operator, 2026-11-05, during /gsd-plan-phase 134)
+- **D-17:** **TEAM_W12 is a team form (amends D-03).** The first two words of the team name (the
+  club's own name without age group and colour) are added as a fourth team form, label `TEAM_W12`,
+  mapped to `Riverbend FC`. Research found it in `LeagueStandingsTable.test.tsx` and one commit
+  message where the full name is absent. The first word alone (`TEAM_W1`) stays out, as D-03 had it
+  for the club token alone.
+- **D-18:** **TEAM_ABBR matching is case-sensitive (amends D-03).** Abbreviations and initials match
+  case-sensitively, word-bounded. Only an abbreviation of 3 or more letters may also be matched
+  case-insensitively. A specific casing variant goes in as its own line in the expressions file.
+  Research found that a 2-letter case-insensitive probe hit 13 HEAD files, mostly coincidental.
+- **D-19:** **D-16 carve-out lands, but 0 archived reports qualify today.** Research found all 42
+  fingerprinted archived VERIFICATION reports already `stale` from later non-scrub edits, including
+  the four D-16 named (97, 100, 112, 124). Add the carve-out text anyway (it covers the v6.2 reports
+  and Phase 135's SHA repoint), record "0 eligible" in the SUMMARY, and correct the CLAUDE.md
+  fingerprint-version note (gsd-core 1.20.0 stamps `v4:`). Do not re-fingerprint or re-verify those
+  four in this phase. File a pending todo, by phase number and path only, to fix the stale reports
+  for phases 97, 100, 112 and 124 in a later phase.
+
 ### Claude's Discretion
 - Script name, language and location under `local/`, e.g. `local/134-measure.sh`, bash, following
   `129-value-gate.sh`.

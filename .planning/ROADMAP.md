@@ -334,7 +334,7 @@ tracked file, commit message or planning artifact along the way: counts, paths a
   4. The scrub is ordinary commits on top of the existing `main`: every commit that existed before the
      phase still has the same hash, and the new commit messages measure 0 (PRIV-01).
 
-**Plans**: 2/6 plans executed
+**Plans**: 3/6 plans executed
 **UI hint**: no
 
 Plans:
@@ -345,7 +345,7 @@ Plans:
 - [x] 134-02-PLAN.md — Generator and D-02 classification in `local/` (PRIV-01). Tracer: a synthetic names file generated into a filter-repo list and map, applied in a worktree and re-measured at 0; then classify, exclusions by label and path, `--broad` subtraction and the SC2 replacement-source check
 
 **Wave 3** *(blocked on Wave 2 completion)*
-- [ ] 134-03-PLAN.md — Operator writes the names file and classifies coincidental hits (checkpoint), then the counts-only baseline and the pre-edit test totals are committed before any scrub edit (PRIV-02, SC1, SC3)
+- [x] 134-03-PLAN.md — Operator writes the names file and classifies coincidental hits (checkpoint), then the counts-only baseline and the pre-edit test totals are committed before any scrub edit (PRIV-02, SC1, SC3)
 
 **Wave 4** *(blocked on Wave 3 completion)*
 - [ ] 134-04-PLAN.md — Live-file scrub (PRIV-01). Tracer: LeagueStandingsTable.test.tsx swapped, re-measured at 0, frontend gate green, committed alone; then every other live path, map held to the tests, no test weakened
@@ -508,7 +508,7 @@ built._
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 134 — HEAD Scrub & Counts-Only Measurement | 2/6 | In Progress | - |
+| 134 — HEAD Scrub & Counts-Only Measurement | 3/6 | In Progress | - |
 | 135 — History Rewrite & Reference Repoint | 0/TBD | Not started | - |
 | 136 — Publish, Cleanup & Done Docs | 0/TBD | Not started | - |
 

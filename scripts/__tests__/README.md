@@ -421,7 +421,7 @@ case rejects, or asserts static content,
 before any database connection is attempted, so no Postgres/Docker is
 required — but a missing image asset it checks for is a counted FAIL, not a
 skip. Never modifies `scripts/seed-demo.sh`, `scripts/seed-demo.sql`,
-`README.md`, or `docs/images/` — all are read-only subjects. **55 assertions.**
+`README.md`, or `docs/images/` — all are read-only subjects. **61 assertions.**
 Run: `bash scripts/__tests__/seed-demo.test.sh`
 
 ## Prerequisites and skip behaviour

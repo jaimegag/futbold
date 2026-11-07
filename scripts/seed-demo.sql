@@ -8,7 +8,9 @@
 
 TRUNCATE match_events, player_match_position_minutes, player_match_stats, match_squads, matches, team_standings, player_access_tokens, tournaments, players RESTART IDENTITY CASCADE;
 
--- ── players (13 rows: 12 active, 1 inactive; photo_url NULL on every row — D-10) ──────────────
+-- ── players (19 rows: 12 active, 7 inactive; photo_url NULL on every row — D-10) ──────────────
+-- Ids 14-19 (Phase 134) are inactive so the 12-player squads, stats and screenshots are unchanged;
+-- they widen the synthetic pool the history scrub maps real players onto (18 real players).
 INSERT INTO players (id, name, jersey_number, photo_url, active, created_at) VALUES
 (1,  'Owen Marsh',      1,  NULL, true,  now()),
 (2,  'Theo Blackwood',  2,  NULL, true,  now()),
@@ -22,7 +24,13 @@ INSERT INTO players (id, name, jersey_number, photo_url, active, created_at) VAL
 (10, 'Jasper Quinn',    10, NULL, true,  now()),
 (11, 'Felix Amory',     11, NULL, true,  now()),
 (12, 'Otto Lindqvist',  12, NULL, true,  now()),
-(13, 'Dorian Wells',    13, NULL, false, now());
+(13, 'Dorian Wells',    13, NULL, false, now()),
+(14, 'Leander Calloway', 14, NULL, false, now()),
+(15, 'Quentin Sterling', 15, NULL, false, now()),
+(16, 'Ambrose Fairley',  16, NULL, false, now()),
+(17, 'Lorcan Kettle',    17, NULL, false, now()),
+(18, 'Evander Wren',     18, NULL, false, now()),
+(19, 'Thaddeus Merrow',  19, NULL, false, now());
 
 -- ── tournaments (2 rows; tournament 2 has the newer created_at → default Stats/Cards selection) ─
 INSERT INTO tournaments (id, name, format, season, start_date, end_date, created_at, game_duration, squad_size) VALUES

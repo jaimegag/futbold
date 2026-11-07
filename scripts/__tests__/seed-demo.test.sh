@@ -132,20 +132,22 @@ echo "=== scripts/seed-demo.sql synthetic-data regression guard (GAP 2 / DOC-11)
 
 assert_file_exists "seed-demo.sql exists" "${SEED_SQL}"
 
-# 13 synthetic players named in the Plan 73-01 roster table (read from the file, not assumed).
+# 19 synthetic players: the 13 from the Plan 73-01 roster table plus 6 inactive added in Phase 134.
 declare -a EXPECTED_PLAYERS=(
   "Owen Marsh" "Theo Blackwood" "Adrian Vale" "Milo Hartley" "Caspian Reeve"
   "Silas Orwin" "Rowan Pike" "Elias Thorn" "Nico Brandt" "Jasper Quinn"
   "Felix Amory" "Otto Lindqvist" "Dorian Wells"
+  "Leander Calloway" "Quentin Sterling" "Ambrose Fairley" "Lorcan Kettle" "Evander Wren"
+  "Thaddeus Merrow"
 )
 for name in "${EXPECTED_PLAYERS[@]}"; do
   assert_contains "seed-demo.sql contains synthetic player '${name}'" "'${name}'" "$(cat "${SEED_SQL}")"
 done
 
-# Roster size: exactly 13 single-quoted player names in the INSERT INTO players values list.
+# Roster size: exactly 19 single-quoted player names in the INSERT INTO players values list.
 # Guards against a silent addition/removal of a seeded player going unnoticed.
 ACTUAL_PLAYER_ROW_COUNT="$(awk '/INSERT INTO players/,/;/' "${SEED_SQL}" | grep -cE "^\([0-9]+,")"
-assert_eq "exactly 13 seeded players (roster-size regression guard)" "13" "${ACTUAL_PLAYER_ROW_COUNT}"
+assert_eq "exactly 19 seeded players (roster-size regression guard)" "19" "${ACTUAL_PLAYER_ROW_COUNT}"
 
 # 5 synthetic opponents named in the Plan 73-01 match table.
 declare -a EXPECTED_OPPONENTS=(

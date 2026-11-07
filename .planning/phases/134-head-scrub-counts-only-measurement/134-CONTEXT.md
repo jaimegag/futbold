@@ -24,7 +24,7 @@ file, commit message or planning artifact, including this file. Counts, paths an
 ## Implementation Decisions
 
 ### Name forms to match (PRIV-01, PRIV-02)
-- **D-01:** Each of the 12 real players is matched in five forms, each word-bounded:
+- **D-01:** Each of the 18 real players (amended 2026-11-07, see D-20) is matched in five forms, each word-bounded:
   - the **full name**, case-insensitive (this catches `first-last` slugs and test ids)
   - the **first name alone**, case-sensitive
   - the **surname alone**, case-sensitive
@@ -87,7 +87,7 @@ file, commit message or planning artifact, including this file. Counts, paths an
   are comparable.
 - **D-08:** Each run prints:
   - a **category × scope** summary table
-  - a **per-label** breakdown: P01…P12 by form, TEAM_* labels, the 13 GCP labels
+  - a **per-label** breakdown: P01…P18 by form, TEAM_* labels, the 13 GCP labels
   - **HEAD file paths** per category, which is the scrub's worklist and shows a 0 can be checked
 
   A summary-only mode prints just the table. An empty, missing or too-short expressions list fails
@@ -124,11 +124,19 @@ file, commit message or planning artifact, including this file. Counts, paths an
   real order wherever a test or doc compares them. `PlayerTable.test.tsx` (1,139 lines) has
   name-header sort tests. If no single map satisfies every order a test asserts, change the map,
   **never the assertion**. Each edited test must assert the same behavior on synthetic data
-  (success criterion 3). The pool has 13 synthetic players (12 active plus one inactive); which ones
-  are used is the planner's call.
+  (success criterion 3). The pool has 19 synthetic players (12 active plus seven inactive; ids 14-19 added 2026-11-07, see
+  D-20); which ones are used is the planner's call.
 
   **Reversibility:** costly. Phase 135's rewrite applies the same map to every historical blob, so
   changing it after Phase 135 means a second rewrite.
+- **D-20 (amended at the 134-03 checkpoint, 2026-11-07):** **18 real players, not 12.** The
+  operator confirmed 15 current players plus 3 from last season; the source todo's count of 12 came
+  from a stale local database. All 18 go in the names file as P01..P18, in any order the operator
+  picks (the map sorts by name itself, so row order only fixes the labels, which are frozen once
+  `--validate` passes). To give the map enough synthetic targets, `scripts/seed-demo.sql` gained six
+  inactive players (ids 14-19), so the demo squads, stats and screenshots are unchanged, and
+  `local/134-gen.py` now maps onto the whole pool (active and inactive). A former player with no hit
+  anywhere simply measures 0.
 - **D-13:** **Team forms map to the Riverbend FC family:**
   - full team name → `Riverbend FC` (the seed's existing identity, already used in the Phase 73
     screenshots and the v5.0 PNGs)
@@ -197,7 +205,7 @@ file, commit message or planning artifact, including this file. Counts, paths an
 - Commit granularity and the order of edits, after the baseline is committed. For example: live
   tests plus gates in one commit, archived docs in another, CLAUDE.md with the carve-out in a third.
   Every commit must keep the gates green and pass the D-11 gate.
-- Exact layout of `134-MEASUREMENT.md` and the label scheme (P01…P12 by roster id order is fine).
+- Exact layout of `134-MEASUREMENT.md` and the label scheme (P01…P18 in any operator-chosen order is fine; frozen once validated).
 - Which synthetic players fill the map, within D-12's order rule.
 - The failure-mode register stays short (calibration rule 4). The phase takes no untrusted external
   input. Realistic failure modes: a missed spelling or form, an over-broad expression that rewrites

@@ -543,7 +543,11 @@ rescue existing reports: "A stored digest names its own version (`v<N>:sha256:�
 `readVerificationStatus` recomputes under the STORED version", so a v1 report keeps v1 semantics
 (shared documents included) and still goes stale on a REQUIREMENTS.md edit until it is
 re-fingerprinted; a v1/v2 report that listed itself needs one re-fingerprint. Listing these files
-earns nothing under v2 or v3 either, so keep them out. `verification.fingerprint` accepts
+earns nothing under v2, v3 or v4 either, so keep them out. **On gsd-core 1.20.0 (re-read from
+`verification.cjs` on 2026-11-07) new and re-fingerprinted reports carry `v4:sha256:…`**:
+`const FINGERPRINT_VERSION = 4;` makes v4 (#5351) v3 with each CRLF byte pair hashed as LF, every
+other byte (a lone CR, non-UTF-8 input) preserved. A stored v3 digest still recomputes under v3
+until it is re-fingerprinted. `verification.fingerprint` accepts
 `--files a,b` and repeated `--files` flags, and rejects a missing phase dir ("phase directory not
 found: ... verification.fingerprint takes the phase directory first, then the covered files")
 instead of digesting the wrong set. A `stale` report has one route on 1.16.0: the
@@ -556,6 +560,18 @@ each covered file. If the **only** changed file is a milestone-wide planning fil
 recomputing with `gsd_run query verification.fingerprint <phaseDir> <files...>` is legitimate. Add a
 `covered_files_note:` saying so, which is what the v5.3 close did. If any phase artifact or source
 file changed, the staleness is real: re-verify instead. Never hand-write a digest.
+
+**Carve-out for v6.2's privacy rewrite (Phase 134 D-16).** An archived report may be
+re-fingerprinted, not re-verified, when every line that changed in its covered files since its
+verification commit is either (a) a v6.2 expressions-file replacement (Phase 134's privacy scrub of
+real names and team forms) or (b) a SHA repoint from Phase 135's filter-repo commit-map (DOC-33).
+The proof is mechanical, never a judgment call: `python3 -I local/134-apply.py
+--verify-replacement-only <verification-commit> <file>` prints `REPLACEMENT-ONLY: ok` for every
+changed covered file, or re-applying the commit-map to the old bytes reproduces the new bytes
+exactly. Then run `gsd_run query verification.fingerprint <phaseDir> <files...>` and add a
+`covered_files_note:` that cites the phase. Any other change to a covered file still means
+re-verify, and a digest is never hand-written. The expressions list lives in `local/`, which is
+untracked by design, so the check runs only on the machine that holds it.
 
 ### REVIEW.md `status:` is not the record after `--fix`
 
@@ -738,7 +754,7 @@ Every CRUD feature follows this pattern — do not deviate:
 - **Team branding env vars:** `VITE_TEAM_NAME` and `VITE_TEAM_LOGO_URL` (defined in `.env.local`) are available app-wide for team logo and name display (LoginPage, TradingCard, etc.). `VITE_CARD_TEMPLATE_URL` sets the full-bleed background image for PlayerTradingCard; unset = maroon radial gradient fallback.
 - **Shell env BEATS `.env.local` — and is invisible to file inspection.** Vite resolves `import.meta.env` with shell/process env taking precedence over `.env.local`. Phase 73 used this deliberately to capture README screenshots under a fabricated identity without editing any file (`VITE_TEAM_NAME='Riverbend FC' … npm run dev`, plus a `SPRING_DATASOURCE_URL` override pointing the backend at a `futbold_demo` database) — the mitigation was precisely that `.env.local` stayed byte-identical.
 
-  The cost: if a shell has those vars **exported** rather than one-shot-prefixed, every later `npm run dev` / `npm run build` in that shell silently rebrands the app while `.env.local` still reads correctly. This burned real debugging time on 2026-07-29 — the app showed "Riverbend FC" on the login page and nav while `.env.local` said `Riverbend FC`.
+  The cost: if a shell has those vars **exported** rather than one-shot-prefixed, every later `npm run dev` / `npm run build` in that shell silently rebrands the app while `.env.local` still reads correctly. This burned real debugging time on 2026-07-29 — the app showed "Riverbend FC" on the login page and nav while `.env.local` said `the real team name`.
 
   **Don't diagnose branding drift by reading `.env.local` — inspect the live process:**
   ```bash

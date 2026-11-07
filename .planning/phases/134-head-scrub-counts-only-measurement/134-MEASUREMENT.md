@@ -209,7 +209,7 @@ The 13 GCP labels (identity category, measured not scrubbed):
 
 ## Classification (D-02)
 
-`bash local/134-measure.sh --classify` over the precise list (a hit an earlier, longer line already
+`bash local/134-measure.sh --classify` over the un-narrowed list (the precise list before its NARROW rules; a hit an earlier, longer line already
 replaces is neither SWAP nor SKIP). The operator reviewed every line in their own editor: every SWAP is
 the real player, every SKIP is coincidental. Counts are hits.
 
@@ -432,6 +432,65 @@ The 13 GCP rows (project id and number, service accounts, SQL instance and conne
 path, workload-identity pool and provider, Cloud Run hosts) are measured, not scrubbed. They stay
 unchanged through this phase (SEC-05 is Phase 135), so the after-table will show them unchanged on purpose.
 Their baseline equals the Phase 129-derived research table, row for row.
+
+Finding for Phase 135 (SEC-05), by label and path only: the SQL_INSTANCE value matches 3 lines of
+`scripts/__tests__/db-migration.integration.test.sh` (lines 32, 33 and 188). Those lines are the suite's own
+throwaway-container scaffolding, not a Cloud SQL reference, so the SQL_INSTANCE needle is looser than its
+name suggests (it also matches inside an unrelated test-scaffolding name). It is a
+coincidence to classify before Phase 135 rewrites history with that value, the same way D-02 classified the
+part-name hits. The value gate flags the same string if it is typed into any tracked file, which is why this
+record does not quote it.
+
+## Pre-edit test counts
+
+Recorded on the untouched tree (HEAD `191ef799` plus this record) before any scrub edit; Plans 04 and 06
+compare against these lines. Gate facts (from `local/134/gate-baseline.txt`):
+
+| Gate | Result |
+|---|---|
+| `npm run lint` | exit 0 |
+| `npx vitest run --no-file-parallelism` | `Test Files  53 passed (53)`, `Tests  675 passed (675)` |
+| `npm run build` | exit 0 |
+| `mvn -B verify` Surefire | `Tests run: 201, Failures: 0, Errors: 0, Skipped: 0` |
+| `mvn -B verify` Failsafe | `Tests run: 119, Failures: 0, Errors: 0, Skipped: 0`; `BUILD SUCCESS` |
+| `scripts/__tests__/*.test.sh` | 13 suites, each `failed=0` (below) |
+
+| Suite | Passed | Failed |
+|---|---|---|
+| `archive-policy.test.sh` | 11 | 0 |
+| `ci-classify-backend-failure.test.sh` | 23 | 0 |
+| `ci-verify-backend-origin.test.sh` | 29 | 0 |
+| `ci-wiring.test.sh` | 41 | 0 |
+| `confirm-target.test.sh` | 143 | 0 |
+| `csv-cleanup.test.sh` | 13 | 0 |
+| `db-import-local.test.sh` | 4 | 0 |
+| `db-migration.integration.test.sh` | 56 | 0 |
+| `deploy-cloudrun-resolution.test.sh` | 41 | 0 |
+| `doc-links.test.sh` | 6 | 0 |
+| `failsafe-binding.test.sh` | 31 | 0 |
+| `identity-scrub.test.sh` | 45 | 0 |
+| `seed-demo.test.sh` | 61 | 0 |
+
+Note on `db-migration.integration.test.sh`: it ran against a live Docker daemon (no SKIPPED banner) and
+printed `Results: 56 passed, 0 failed` with its self-count OK. Immediately afterwards the Docker daemon
+stopped answering, so the suite's own cleanup (`docker rm -f` of its throwaway container) hung; the
+hung cleanup commands were killed and the suite then exited 0. One throwaway test container
+may be left over in Docker Desktop and needs removing by hand when the daemon is
+healthy (it is test scaffolding, not data). This is an environment fault, not a scrub effect.
+
+Per-file test counts for the worklist test files (the NAME and TEAM HEAD files that are tests; counted
+by `bash local/134-measure.sh --test-counts`, kept untracked in `local/134/test-counts-baseline.tsv`):
+
+| Path | Tests | Assertions | Skips |
+|---|---|---|---|
+| `frontend/src/features/import/ImportPreviewTable.test.tsx` | 3 | 10 | 0 |
+| `frontend/src/features/roster/PlayerTable.test.tsx` | 49 | 192 | 0 |
+| `frontend/src/features/tournament/LeagueStandingsTable.test.tsx` | 17 | 54 | 0 |
+
+Two further test files (`frontend/src/features/roster/PlayerForm.test.tsx` and
+`backend/src/test/java/com/futbold/player/PlayerControllerIT.java`) carry only SKIP (coincidental) hits
+excluded by NARROW rules and are therefore not in the worklist; their exclusion rows are listed under
+Classification.
 
 ## After
 

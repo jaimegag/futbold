@@ -334,7 +334,7 @@ tracked file, commit message or planning artifact along the way: counts, paths a
   4. The scrub is ordinary commits on top of the existing `main`: every commit that existed before the
      phase still has the same hash, and the new commit messages measure 0 (PRIV-01).
 
-**Plans**: 5/6 plans executed
+**Plans**: 6/6 plans executed
 **UI hint**: no
 
 Plans:
@@ -354,7 +354,7 @@ Plans:
 - [x] 134-05-PLAN.md — Planning docs token-swapped (D-15), CLAUDE.md swapped then reworded, with the D-16 re-fingerprint carve-out and the D-19 v4 note; doc-links green in a clean worktree
 
 **Wave 6** *(blocked on Wave 5 completion)*
-- [ ] 134-06-PLAN.md — D-16 eligibility counted (already-stale reports, 0 eligible expected), D-19 todo filed, after-table recorded, full gate equal to the baseline, SC4 proven (no pre-phase hash changed, nothing pushed)
+- [x] 134-06-PLAN.md — D-16 eligibility counted (already-stale reports, 0 eligible expected), D-19 todo filed, after-table recorded, full gate equal to the baseline, SC4 proven (no pre-phase hash changed, nothing pushed)
 
 **Cross-cutting constraints:** <!-- gsd:generated -->
 - D-11: every commit passes `bash local/134-value-gate.sh` before and `--last-commit` after
@@ -508,7 +508,7 @@ built._
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 134 — HEAD Scrub & Counts-Only Measurement | 5/6 | In Progress | - |
+| 134 — HEAD Scrub & Counts-Only Measurement | 6/6 | In Progress | - |
 | 135 — History Rewrite & Reference Repoint | 0/TBD | Not started | - |
 | 136 — Publish, Cleanup & Done Docs | 0/TBD | Not started | - |
 

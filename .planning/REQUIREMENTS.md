@@ -16,7 +16,7 @@ Counts, paths and labels only. The replacement expressions and measurement live 
 ### Privacy scrub
 
 - [ ] **PRIV-01**: No real player name and no real team name — including abbreviations and derived forms such as the custom-domain slug, where SEC-05 does not already cover them — appears in any tracked file at HEAD; each is replaced with the synthetic Riverbend FC set (`scripts/seed-demo.sql`), and the frontend gate, `mvn -B verify` and every `scripts/__tests__` suite stay green
-- [ ] **PRIV-02**: Operator can re-run a counts-only measurement from `local/` that reports hits by category (player names, team name and derived forms, GCP identity values) across HEAD, every blob of every ref, and every commit message, without printing any value; neither it nor its expressions list is ever tracked
+- [x] **PRIV-02**: Operator can re-run a counts-only measurement from `local/` that reports hits by category (player names, team name and derived forms, GCP identity values) across HEAD, every blob of every ref, and every commit message, without printing any value; neither it nor its expressions list is ever tracked
 - [ ] **PRIV-03**: After the history rewrite, no blob in any ref and no commit message contains a real player name, the real team name or a derived form of it (including the pre-Phase-73 screenshots and pre-Phase-96 CSV blobs)
 
 ### Identity
@@ -56,7 +56,7 @@ Deferred to a later milestone. Tracked but not in this roadmap.
 | Requirement | Phase | Status |
 |-------------|-------|--------|
 | PRIV-01 | Phase 134 | Pending |
-| PRIV-02 | Phase 134 | Pending |
+| PRIV-02 | Phase 134 | Complete |
 | PRIV-03 | Phase 135 | Pending |
 | SEC-05 | Phase 135 | Pending |
 | DOC-33 | Phase 135 | Pending |

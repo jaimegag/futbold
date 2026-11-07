@@ -4,17 +4,17 @@ milestone: v6.2
 milestone_name: Minors' Data & Identity History Scrub
 current_phase: 134
 current_phase_name: HEAD Scrub & Counts-Only Measurement
-status: executing
-stopped_at: Completed 134-05-PLAN.md
-last_updated: "2026-11-07T22:11:25.793Z"
+status: verifying
+stopped_at: Completed 134-06-PLAN.md
+last_updated: "2026-11-07T22:22:14.199Z"
 last_activity: 2026-11-06
 last_activity_desc: Phase 134 execution started
-state_head: 60d7aec8392ddf34a421515d289ed5efe51be9df
+state_head: 67d138f078a53c01de7348ff4652b41ffa5e04d6
 progress:
   total_phases: 3
   completed_phases: 0
   total_plans: 6
-  completed_plans: 5
+  completed_plans: 6
   percent: 0
 ---
 
@@ -33,7 +33,7 @@ See: .planning/PROJECT.md (updated 2026-11-04 at the v6.2 start)
 
 Phase: 134 (HEAD Scrub & Counts-Only Measurement) — EXECUTING
 Plan: 6 of 6
-Status: Ready to execute
+Status: Phase complete — ready for verification
 Last activity: 2026-11-06 — Phase 134 execution started
 
 Progress: [░░░░░░░░░░] 0% (0/3 phases)
@@ -340,8 +340,8 @@ promoted from PROJECT.md, and one Phase 80 residual. Same posture as v4.1 and v4
 
 ## Session Continuity
 
-Last session: 2026-11-07T22:11:25.755Z
-Stopped at: Completed 134-05-PLAN.md
+Last session: 2026-11-07T22:22:14.162Z
+Stopped at: Completed 134-06-PLAN.md
 Resume file: None
 
 ## Operator Next Steps
@@ -522,6 +522,7 @@ Resume file: None
 | Phase 134 P03 | 35min | 3 tasks | 1 files |
 | Phase 134 P04 | 20min | 2 tasks | 3 files |
 | Phase 134 P05 | 25min | 2 tasks | 85 files |
+| Phase 134 P06 | 25min | 2 tasks | 2 files |
 
 ## Decisions
 
@@ -722,6 +723,7 @@ Resume file: None
 - [Phase 134]: Plan 02: team form names FULL/WORDS/SLUG/ABBR; NARROW before X = two fixed-width look-behinds; exclusions path-scoped, subtract HEAD/worktree counts only
 - [Phase 134]: 134-03: TEAM_SLUG is real (production custom-domain host), no NARROW rule; 0 of 39 TEAM_SLUG HEAD files behavior-bearing
 - [Phase 134]: 134-03: TEAM_ABBR matches 12 HEAD binary files and package-lock.json; Phase 135 must decide binary handling for --replace-text
+- [Phase 134]: TEAM_ABBR HEAD residue (lockfile integrity coincidence + 12 binaries) carried to Phase 135; NAME reads 0 at HEAD
 
 ## Deferred Items — Acknowledged at Milestone Close
 

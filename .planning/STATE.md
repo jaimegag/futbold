@@ -4,16 +4,16 @@ milestone: v6.2
 milestone_name: Minors' Data & Identity History Scrub
 current_phase: 135
 current_phase_name: History Rewrite & Reference Repoint
-status: planning
-stopped_at: Phase 135 context gathered (135-CONTEXT.md); next /gsd-plan-phase 135
-last_updated: "2026-11-08T06:25:05.901Z"
+status: executing
+stopped_at: Phase 135 planned (5 plans, 5 waves, checker passed); next /gsd-execute-phase 135
+last_updated: "2026-11-08T07:47:41.752Z"
 last_activity: 2026-11-07
 last_activity_desc: Phase 134 complete, transitioned to Phase 135
-state_head: 20a940e779e252eb67b3a866a685bbc6577cbdf1
+state_head: 6d1d97968ff4001edf534a8625b5b9609d48a88b
 progress:
   total_phases: 3
   completed_phases: 1
-  total_plans: 6
+  total_plans: 11
   completed_plans: 6
   percent: 33
 ---
@@ -31,9 +31,9 @@ See: .planning/PROJECT.md (updated 2026-11-07 after Phase 134)
 
 ## Current Position
 
-Phase: 135 — History Rewrite & Reference Repoint
+Phase: 135 (History Rewrite & Reference Repoint) — READY TO EXECUTE
 Plan: Not started
-Status: Ready to plan
+Status: Ready to execute
 Last activity: 2026-11-07 — Phase 134 complete, transitioned to Phase 135
 
 Progress: [███░░░░░░░] 33% (1/3 phases)
@@ -341,8 +341,8 @@ promoted from PROJECT.md, and one Phase 80 residual. Same posture as v4.1 and v4
 ## Session Continuity
 
 Last session: 2026-11-08T06:25:05.854Z
-Stopped at: Phase 135 context gathered (135-CONTEXT.md); next /gsd-plan-phase 135
-Resume file: .planning/phases/135-history-rewrite-reference-repoint/135-CONTEXT.md
+Stopped at: Phase 135 planned (5 plans, 5 waves, checker passed); next /gsd-execute-phase 135
+Resume file: .planning/phases/135-history-rewrite-reference-repoint/135-01-PLAN.md
 
 ## Operator Next Steps
 

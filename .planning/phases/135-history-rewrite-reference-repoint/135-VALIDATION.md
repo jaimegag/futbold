@@ -40,21 +40,26 @@ created: "2026-11-08"
 
 ## Per-Task Verification Map
 
-Filled by the planner. The map from requirement and criterion to check:
+Filled by the planner. Each Automated Command cell names the success token the task's `<verify>`
+block prints; the full commands live in the PLAN files. "W0 in-task" means the untracked `local/`
+tool the command needs is created by an earlier step of the same task (Wave 0 below).
 
-| Req / Criterion | Behavior | Test Type | Automated Command | File Exists | Status |
-|-----------------|----------|-----------|-------------------|-------------|--------|
-| SC1 | Mirror backup exists outside repo and restores with identical refs | command | `for-each-ref` diff (source, mirror, restored clone), `fsck`, equal `rev-list --all --count` | ❌ W0 (inline) | ⬜ pending |
-| SC2 / PRIV-03 | NAME and TEAM read 0 in every blob, message, tag message, path and ref name | measurement | `134-measure.py` with `--values local/135-values-ten.txt`; awk asserts every scope row is 0 | ✅ tool / ❌ W0 cfg | ⬜ pending |
-| SC2 residual | `TEAM_ABBR` only in lockfile `integrity` lines and binary blobs | classifier | scratch script reusing the measure module | ❌ W0 | ⬜ pending |
-| SC3 / PRIV-03 | 1 version each of the 4 screenshots and the 2 substituted CSVs | command | distinct blob count per path; image blob count from `rev-list --objects` | ❌ W0 | ⬜ pending |
-| SC4 / SEC-05 | 10 GCP labels read 0; 3 kept labels reported nonzero by label | measurement | ten-label run (awk 0) and kept-label run (printed) | ❌ W0 | ⬜ pending |
-| SC4 tree | HEAD tree differs only in files that held one of the 10 values; `.github/` and `scripts/` blob ids unchanged | script | `ls-tree` old (mirror) against new | ❌ W0 | ⬜ pending |
-| SC4 archive | SEED-001 resolved, moved, citations repointed | suite | `doc-links.test.sh`, `archive-policy.test.sh`, CLAUDE.md two-row seeds grep, `git ls-files -- .planning/milestones/seeds/` | ✅ | ⬜ pending |
-| SC5 / DOC-33 | Every changed SHA token resolves; no old resolvable token remains | script | `local/135-repoint.py --verify` | ❌ W0 | ⬜ pending |
-| SC5 clean checkout | `doc-links.test.sh` green in a clean worktree after the last commit | suite | `git worktree add --detach "$(mktemp -d)/check" HEAD`, run, `git worktree remove --force` | ✅ | ⬜ pending |
-| SC5 final | Measurement still 0 after the last commit | measurement | same ten/NAME/TEAM run | ✅ | ⬜ pending |
-| Regression | Product unchanged | suite | frontend gate, `mvn -B verify`, all `scripts/__tests__` | ✅ | ⬜ pending |
+| Task ID | Plan | Wave | Requirement | Threat Ref | Secure Behavior | Test Type | Automated Command | File Exists | Status |
+|---------|------|------|-------------|------------|-----------------|-----------|-------------------|-------------|--------|
+| 135-01-01 | 01 | 1 | SEC-05, PRIV-03 (D-01, D-02, D-07, D-08, D-10) | T-135-01 | 10 GCP literals longest first, fakes hold no real value, callback over every HEAD byte changes only `.planning/` ten-value files and reads 0 after | tracer (script) | `python3 -I local/135-gen.py` then `python3 -I local/135-predict.py`, prints `T1-INPUTS-OK` | ❌ W0 in-task | ⬜ pending |
+| 135-01-02 | 01 | 1 | PRIV-03, SEC-05 (D-08, D-10) | T-135-02 | pre-rewrite baseline nonzero where the rewrite must act; record holds no value | measurement | `134-measure.py --list-dir local/135-measure-cfg --values local/135-values-ten.txt` etc., prints `T2-BASELINE-OK`, `T2-RECORD-OK` | ✅ tool / ❌ W0 in-task (cfg, checks) | ⬜ pending |
+| 135-02-01 | 02 | 2 | SC1 (D-04, D-05) | T-135-03 | mirror backup and an independent mirror clone match the pre-run refs, fsck clean; 21 branches deleted after | command | mirror clone + `for-each-ref` diff + fsck + counts, prints `T1-BACKUP-OK`, `T1-STATE-OK` | ✅ git | ⬜ pending |
+| 135-02-02 | 02 | 2 | D-11 checkpoint 1 | T-135-SC | package facts shown and operator `go` before install and run | checkpoint (blocking-human) | manual | n/a | ⬜ pending |
+| 135-02-03 | 02 | 2 | PRIV-03, SEC-05, SC4 tree (D-03, D-06, D-10, D-13) | T-135-04, T-135-05, T-135-06, T-135-07 | one filter-repo run; origin removed; refs main + 43 tags; HEAD tree equals the prediction; D-01 files and lockfile unchanged | command | prints `T3-REWRITE-OK`, `T3-TREE-OK`, `T3-RECORD-OK` | ✅ git / filter-repo installed in-task | ⬜ pending |
+| 135-03-01 | 03 | 3 | SC2/PRIV-03, SC4/SEC-05, SC3 (D-01, D-07, D-08, D-09, D-12) | T-135-08 | all-scope ten-run 30 of 30 rows at 0; kept labels nonzero; TEAM_ABBR only on integrity lines and binaries; 1 version per substituted path | measurement | prints `T1-TEN-ZERO-OK`, `T1-RESIDUALS-OK`, `T1-RECORD-OK` | ✅ (from 135-01) | ⬜ pending |
+| 135-03-02 | 03 | 3 | SC3 eye check, D-11 checkpoint 2 | T-135-09 | operator verdict per exported image before any repoint commit | checkpoint (blocking-human) | manual | n/a | ⬜ pending |
+| 135-03-03 | 03 | 3 | SC3 (D-12) | T-135-09 | verdicts recorded by path and version count; exports deleted | command | prints `T3-EYECHECK-OK` | ✅ | ⬜ pending |
+| 135-04-01 | 04 | 4 | DOC-33 | T-135-10 | CLAUDE.md citations repointed through the commit-map; commit is SHA-token-only; archive-policy and doc-links green | tracer (script + suites) | `local/135-repoint.py --dry-run`, `--apply CLAUDE.md`, `--verify-commit`, prints `T1-CLAUDE-REPOINT-OK` | ❌ W0 in-task | ⬜ pending |
+| 135-04-02 | 04 | 4 | DOC-33, regression | T-135-10, T-135-12 | every citation repointed, no moved old token left; frontend, `mvn -B verify`, 13 suites equal the Phase 134 baseline | script + suites | prints `T2-REPOINT-OK`, `T2-APP-GATES-OK`, `T2-SUITES-OK` | ✅ | ⬜ pending |
+| 135-04-03 | 04 | 4 | DOC-33 (Phase 134 D-16) | T-135-11 | only repoint-only reports re-fingerprinted, through `verification.fingerprint`; other digests unchanged | command | prints `T3-D16-RECORD-OK` | ✅ | ⬜ pending |
+| 135-05-01 | 05 | 5 | SEC-05 | T-135-13 | archive rehearsed in a throwaway worktree, doc-links and archive-policy green, nothing committed | tracer (suites in worktree) | prints `T1-SEED-DRYRUN-OK` | ✅ | ⬜ pending |
+| 135-05-02 | 05 | 5 | D-11 checkpoint 3 | T-135-14 | operator approves the resolved record and the move | checkpoint (blocking-human) | manual | n/a | ⬜ pending |
+| 135-05-03 | 05 | 5 | SEC-05, DOC-33, PRIV-03 (SC4 archive, SC5) | T-135-13, T-135-14, T-135-15 | archive commit with the deletion; 13 suites; repoint verify; no remote; closing ten-run 0 and clean-checkout doc-links last | suite + measurement | prints `T3-ARCHIVE-OK`, `T3-FINAL-OK`, `CLOSING-OK` | ✅ | ⬜ pending |
 
 *Status: ⬜ pending · ✅ green · ❌ red · ⚠️ flaky*
 
@@ -62,13 +67,15 @@ Filled by the planner. The map from requirement and criterion to check:
 
 ## Wave 0 Requirements
 
-- [ ] `local/135-gen.py`, `local/135-fakes.tsv`, `local/135-expressions.txt` (generated; D-02 strings)
-- [ ] `local/135-subst.tsv` generator (6 paths from `git rev-parse HEAD:<path>`; not the 9v9 CSV)
-- [ ] `local/135-file-info-callback.py`
-- [ ] `local/135-measure-cfg/`, `local/135-values-ten.txt`, `local/135-values-kept.txt`
-- [ ] `TEAM_ABBR` residual classifier and tree-comparison script (scratch, counts only)
-- [ ] `local/135-repoint.py` with `--dry-run` and `--verify`
-- [ ] Framework install: none (git-filter-repo is a tool install, gated by a human-verify checkpoint)
+All untracked under `local/`, created inside the task that first runs them (no separate Wave 0 plan):
+
+- [ ] `local/135-gen.py`, `local/135-fakes.tsv`, `local/135-expressions.txt` (generated; D-02 strings), 135-01-01
+- [ ] `local/135-subst.tsv` (6 paths from `git rev-parse HEAD:<path>`; not the 9v9 CSV, written by `135-gen.py`), 135-01-01
+- [ ] `local/135-file-info-callback.py` and `local/135-predict.py` (the predicted HEAD tree the tree comparison diffs against), 135-01-01
+- [ ] `local/135-measure-cfg/`, `local/135-values-ten.txt`, `local/135-values-kept.txt`, 135-01-01
+- [ ] `local/135-checks.py` (`abbr` TEAM_ABBR classifier, `versions`, `csv9v9`, `export-images`), 135-01-02
+- [ ] `local/135-repoint.py` with `--dry-run`, `--apply`, `--verify`, `--residual`, `--verify-commit`, `--verify-replacement-only`, `--messages`, 135-04-01
+- [ ] Framework install: none. git-filter-repo is a tool install, gated by the blocking-human `checkpoint:decision` 135-02-02 (decision type, because `workflow.human_verify_mode` defaults to end-of-phase and would suppress a `human-verify` task)
 
 ---
 
@@ -76,8 +83,8 @@ Filled by the planner. The map from requirement and criterion to check:
 
 | Behavior | Requirement | Why Manual | Test Instructions |
 |----------|-------------|------------|-------------------|
-| Every image blob reachable after the rewrite is synthetic or a diagram, including the earliest card and stats screenshots | PRIV-03 (SC3) | The text measurement cannot read pixels | D-12: export each distinct image blob from every ref into the session scratchpad, operator opens each, verdict recorded by path and version count; exports deleted afterwards |
-| Go-ahead before filter-repo, after the measurement, and before the SEED-001 archive | D-11 | Operator stop points | Checkpoints 1–3 in CONTEXT D-11 |
+| Every image blob reachable after the rewrite is synthetic or a diagram, including the earliest card and stats screenshots | PRIV-03 (SC3) | The text measurement cannot read pixels | D-12: 135-03-01 exports each distinct image blob from every ref into the executor's session scratchpad; at 135-03-02 the operator opens each and gives a verdict; 135-03-03 records it by path and version count and deletes the exports |
+| Go-ahead before filter-repo, after the measurement, and before the SEED-001 archive | D-11 | Operator stop points | Checkpoints 1–3 in CONTEXT D-11 = tasks 135-02-02, 135-03-02, 135-05-02, each a `checkpoint:decision` with `gate="blocking-human"` |
 
 ---
 

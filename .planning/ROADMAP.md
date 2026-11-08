@@ -419,8 +419,24 @@ labels only.
      `bash scripts/__tests__/doc-links.test.sh` passes in a clean checkout and the measurement still
      reads 0 (DOC-33).
 
-**Plans**: TBD
+**Plans**: 5 plans
 **UI hint**: no
+
+Plans:
+**Wave 1**
+- [ ] 135-01-PLAN.md — Rewrite inputs in `local/` and the pre-rewrite baseline (PRIV-03, SEC-05). Tracer: the 10 GCP literals and fakes (D-01, D-02), the substitution map and the real filter-repo callback run over every HEAD byte to a predicted HEAD tree measured at 0; then the counts-only baseline, the D-08 verdict and the Setup/Before record
+
+**Wave 2** *(blocked on Wave 1 completion)*
+- [ ] 135-02-PLAN.md — Mirror backup proven by restore, the 21 branches deleted, checkpoint 1 (package check and go), one in-place `git filter-repo` run, refs and commit-map proven, HEAD tree equal to the prediction (SC1, SC4 tree)
+
+**Wave 3** *(blocked on Wave 2 completion)*
+- [ ] 135-03-PLAN.md — Post-rewrite measurement in every scope at 0 for names, team forms and the 10 GCP values, kept labels nonzero by design, TEAM_ABBR residual, one version per substituted path, then checkpoint 2 with the D-12 eye check of every image (SC2, SC3, SC4)
+
+**Wave 4** *(blocked on Wave 3 completion)*
+- [ ] 135-04-PLAN.md — SHA repoint through the commit-map (DOC-33). Tracer: CLAUDE.md end to end; then every tracked file, byte-level proof per repoint commit, the full regression gate, the Phase 134 D-16 carve-out and the record
+
+**Wave 5** *(blocked on Wave 4 completion)*
+- [ ] 135-05-PLAN.md — Checkpoint 3 and the SEED-001 resolve-and-archive commit under the archive policy (SEC-05), all suites, then the closing measurement and the clean-checkout doc-links run as the last steps (SC5)
 
 _Scope notes: Order inside the phase is the backup first and proven restorable, then the rewrite, then
 the measurement, then the SHA repoint and the SEED-001 archive as ordinary commits on the rewritten
@@ -510,7 +526,7 @@ built._
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 134 — HEAD Scrub & Counts-Only Measurement | 6/6 | Complete    | 2026-11-07 |
-| 135 — History Rewrite & Reference Repoint | 0/TBD | Not started | - |
+| 135 — History Rewrite & Reference Repoint | 0/5 | Planned | - |
 | 136 — Publish, Cleanup & Done Docs | 0/TBD | Not started | - |
 
 Phases 1–133 (v0.1–v6.1): all complete — see `.planning/milestones/` for per-milestone detail.

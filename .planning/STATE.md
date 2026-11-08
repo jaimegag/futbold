@@ -5,16 +5,16 @@ milestone_name: Minors' Data & Identity History Scrub
 current_phase: 135
 current_phase_name: History Rewrite & Reference Repoint
 status: executing
-stopped_at: Phase 135 planned (5 plans, 5 waves, checker passed); next /gsd-execute-phase 135
-last_updated: "2026-11-08T07:47:41.752Z"
-last_activity: 2026-11-07
-last_activity_desc: Phase 134 complete, transitioned to Phase 135
-state_head: 6d1d97968ff4001edf534a8625b5b9609d48a88b
+stopped_at: Completed 135-01-PLAN.md
+last_updated: "2026-11-08T13:52:05.743Z"
+last_activity: 2026-11-08
+last_activity_desc: Phase 135 execution started
+state_head: e028812ecc5e3dd251fa0166e8b8395c7cec825f
 progress:
   total_phases: 3
   completed_phases: 1
   total_plans: 11
-  completed_plans: 6
+  completed_plans: 7
   percent: 33
 ---
 
@@ -25,16 +25,16 @@ progress:
 See: .planning/PROJECT.md (updated 2026-11-07 after Phase 134)
 
 **Core value:** A manager can run their entire team — roster to results — in one place, with stats flowing in automatically from SubTime CSV exports and available to players without extra work.
-**Current focus:** Phase 135 — History Rewrite & Reference Repoint (not yet discussed)
+**Current focus:** Phase 135 — History Rewrite & Reference Repoint
 
 ---
 
 ## Current Position
 
-Phase: 135 (History Rewrite & Reference Repoint) — READY TO EXECUTE
-Plan: Not started
+Phase: 135 (History Rewrite & Reference Repoint) — EXECUTING
+Plan: 2 of 5
 Status: Ready to execute
-Last activity: 2026-11-07 — Phase 134 complete, transitioned to Phase 135
+Last activity: 2026-11-08 — Phase 135 execution started
 
 Progress: [███░░░░░░░] 33% (1/3 phases)
 
@@ -340,9 +340,9 @@ promoted from PROJECT.md, and one Phase 80 residual. Same posture as v4.1 and v4
 
 ## Session Continuity
 
-Last session: 2026-11-08T06:25:05.854Z
-Stopped at: Phase 135 planned (5 plans, 5 waves, checker passed); next /gsd-execute-phase 135
-Resume file: .planning/phases/135-history-rewrite-reference-repoint/135-01-PLAN.md
+Last session: 2026-11-08T13:52:05.693Z
+Stopped at: Completed 135-01-PLAN.md
+Resume file: None
 
 ## Operator Next Steps
 
@@ -523,6 +523,7 @@ Resume file: .planning/phases/135-history-rewrite-reference-repoint/135-01-PLAN.
 | Phase 134 P04 | 20min | 2 tasks | 3 files |
 | Phase 134 P05 | 25min | 2 tasks | 85 files |
 | Phase 134 P06 | 25min | 2 tasks | 2 files |
+| Phase 135 P01 | 25 min | 2 tasks | 1 files |
 
 ## Decisions
 
@@ -724,6 +725,7 @@ Resume file: .planning/phases/135-history-rewrite-reference-repoint/135-01-PLAN.
 - [Phase 134]: 134-03: TEAM_SLUG is real (production custom-domain host), no NARROW rule; 0 of 39 TEAM_SLUG HEAD files behavior-bearing
 - [Phase 134]: 134-03: TEAM_ABBR matches 12 HEAD binary files and package-lock.json; Phase 135 must decide binary handling for --replace-text
 - [Phase 134]: TEAM_ABBR HEAD residue (lockfile integrity coincidence + 12 binaries) carried to Phase 135; NAME reads 0 at HEAD
+- [Phase 135]: D-02 fakes: project id example-project-000000, project number 000000000000, host hash example000; D-08 verdict: older test-game-9v9.csv already fabricated, stays out of the substitution map
 
 ## Deferred Items — Acknowledged at Milestone Close
 

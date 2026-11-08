@@ -1,0 +1,140 @@
+# Phase 135 — Counts-Only Measurement (PRIV-03, SEC-05)
+
+This record holds labels, counts, paths and synthetic strings only. It never holds a real player name,
+team-name form or GCP identity value: the real strings live in the untracked `local/` lists, and every
+figure below is copied from the output of the untracked tools under `local/`, each of which runs a
+SELF-LEAK scan over its own output. A line that points at a kept value says "the literal value labelled
+X". Labels are `P01`..`P18` (players), `TEAM_FULL`, `TEAM_W12`, `TEAM_SLUG`, `TEAM_ABBR` and the 13 GCP
+identity labels of Phase 134. Later plans of this phase append `## After` sections from the same tools
+and the same lists, row for row.
+
+## Setup
+
+- Measured at: commit `76bb63a9` on `main`, 2026-11-08 (HEAD tree: 2,308 entries). Plan 04's repoint maps
+  this short sha to its rewritten counterpart.
+- Refs measured (`--scope all`): heads 22, remotes 2, tags 43, stash 0, notes 0, other 0.
+- Rewrite list `local/135-expressions.txt`: 196 lines = the 10 `literal:` GCP lines first, longest real
+  value first (so each compound is replaced before the parts it contains), followed byte for byte by the
+  186 lines of `local/134-expressions.txt`. The generator's check line:
+  `GEN: gcp_lines=10 kept=3 regex_lines=186 measure_cfg_lines=184 subst_paths=6 order=desc-length compounds=ok shapes=ok`.
+- Measurement list `local/135-measure-cfg/`: the Phase 134 pair minus the 2 `TEAM_ABBR` rows, 184 lines in
+  each file (AR-134-01: that needle matches inside lockfile integrity strings and binary blobs, so it is
+  classified separately below rather than counted as a zero-check).
+- Rewritten GCP labels (10): `PROJECT_ID`, `PROJECT_NUMBER`, `SA_RUNTIME`, `SA_DEPLOYER`,
+  `SA_COMPUTE_DEFAULT`, `SQL_CONNECTION`, `AR_PATH`, `RUN_HOST_BACKEND`, `RUN_HOST_BACKEND_PN`,
+  `RUN_HOST_FRONTEND_PN`.
+- Kept GCP labels (3, D-01): `SQL_INSTANCE`, `WIF_POOL`, `WIF_PROVIDER`. They are short generic resource
+  names derived from the repo name, and they are load-bearing at HEAD: `.github/workflows/ci-cloudrun.yml`
+  (the `workload_identity_provider:` path) and `scripts/bootstrap-gcp.sh` (the `${VAR:-default}` defaults)
+  carry them as literals, and `SQL_INSTANCE` also sits in docs and script tests. Rewriting them would point
+  deploy auth at a pool that does not exist. Once the project id and number are gone they identify
+  nothing. The `SQL_CONNECTION` fake keeps the real instance name for the same reason.
+- Fakes (D-02, synthetic strings, safe to record): project id `example-project-000000`, project number
+  `000000000000`, Cloud Run host hash segment `example000`. Every compound fake (service-account emails,
+  connection name, Artifact Registry path, the three Cloud Run hosts) is built from these by replacing the
+  real project number, then the real project id, in the real compound, so compounds agree with their parts.
+- Substitution map `local/135-subst.tsv` (D-07, D-08): `docs/images/roster.png`,
+  `docs/images/match-view.png`, `docs/images/player-card.png`, `docs/images/global-stats.png`,
+  `backend/src/test/resources/csvimport/test-game.csv` and `scripts/__tests__/csv-cleanup-dirty.csv`; every
+  older version of each becomes its HEAD blob. `test-game-9v9.csv` is not in it (see the D-08 verdict).
+- Callback `local/135-file-info-callback.py` (D-10): returns the HEAD blob for a substituted path, passes
+  gitlinks through, leaves binary blobs alone (a NUL byte in the first 8,192 bytes), applies the rewrite
+  list to every other text blob, and skips lines containing `"integrity"` in any `package-lock.json`.
+- Tools: python3 3.12.5. `git-filter-repo` is not installed yet; its install is gated in Plan 02.
+- Re-run commands (all from the repo root, all untracked tools):
+  - `python3 -I local/135-gen.py`: regenerates the lists and the substitution map
+  - `python3 -I local/135-predict.py`: predicts the post-rewrite HEAD tree (about 3 minutes)
+  - `python3 -I local/134-measure.py --summary --format tsv --list-dir local/135-measure-cfg --values local/135-values-ten.txt`:
+    the ten-label measurement; the kept labels use `--values local/135-values-kept.txt` without `--summary`
+  - `python3 -I local/135-checks.py abbr | versions [--subst local/135-subst.tsv] | csv9v9 | export-images DIR`
+  - raw baseline files are kept untracked in `local/135/`
+
+## Before: category x scope
+
+Ten-label run (`META scope all`, 184 expressions, 10 values). Rows are the Phase 134 scopes; `head_files`
+and `blobs` count files and blob versions, `commits` counts commits whose diff adds or removes a needle,
+`messages` counts commit messages.
+
+| Category | head_files | head_binary_files | blobs | blobs_binary | commits | messages | tag_messages | ref_names | paths | stash_notes |
+|---|---|---|---|---|---|---|---|---|---|---|
+| NAME | 0 | 0 | 76 | 0 | 55 | 4 | 0 | 0 | 0 | 0 |
+| TEAM | 0 | 0 | 411 | 0 | 68 | 1 | 0 | 0 | 0 | 0 |
+| GCP (10 labels) | 78 | 0 | 471 | 0 | 105 | 3 | 0 | 0 | 0 | 0 |
+
+Reading: HEAD is already clean of NAME and TEAM (Phase 134), so every remaining NAME and TEAM count is
+history. The ten GCP values sit in 78 HEAD files, 471 blob versions, 105 commits and 3 commit messages, so a
+zero after the rewrite (Plan 03) is not vacuous.
+
+Kept-label run (`--values local/135-values-kept.txt`, per-label total row `*`, columns `head_files`,
+`head_hits`, `blobs`, `commits`, `messages`, `tag_messages`; reported, not asserted, because they stay):
+
+| Label | head_files | head_hits | blobs | commits | messages | tag_messages |
+|---|---|---|---|---|---|---|
+| SQL_INSTANCE | 81 | 271 | 397 | 101 | 3 | 1 |
+| WIF_POOL | 16 | 36 | 102 | 26 | 1 | 0 |
+| WIF_PROVIDER | 16 | 27 | 101 | 24 | 1 | 0 |
+
+## Before: TEAM_ABBR classification
+
+Over every blob reachable from any ref (`python3 -I local/135-checks.py abbr`), the two `TEAM_ABBR`
+expressions split into lockfile integrity lines, other text lines, and binary blobs:
+
+| Class | Blobs | Hits |
+|---|---|---|
+| Text, on a `"integrity"` line of a `package-lock.json` | 7 | 12 |
+| Text, anywhere else | 0 | 0 |
+| Binary | 22 | 70 |
+
+Reading: every text hit is an integrity line of a lockfile (the callback's per-line shield leaves them
+alone), and the binary blobs are skipped by the NUL rule, so the abbreviation needs no rewrite and
+nothing is lost by shielding it. This matches the Phase 135 research baseline (7 blobs, 12 hits; 22 blobs,
+70 hits).
+
+## Before: image and fixture versions
+
+Distinct blob versions per path across all refs (`python3 -I local/135-checks.py versions`):
+
+| Path | Versions |
+|---|---|
+| `docs/images/roster.png` | 3 |
+| `docs/images/match-view.png` | 3 |
+| `docs/images/player-card.png` | 4 |
+| `docs/images/global-stats.png` | 3 |
+| `backend/src/test/resources/csvimport/test-game.csv` | 2 |
+| `scripts/__tests__/csv-cleanup-dirty.csv` | 2 |
+| `backend/src/test/resources/csvimport/test-game-9v9.csv` | 2 |
+
+`IMAGES distinct=24` (distinct image blobs reachable from any ref, extensions `.png .jpg .jpeg .gif .webp
+.ico`). With `--subst local/135-subst.tsv`, `all_versions_equal_head_blob=no` for all 6 substituted
+paths, as expected before the rewrite; Plan 03 expects `yes` for each.
+
+## D-08 verdict for test-game-9v9.csv
+
+`CSV9V9 older_blobs=1 needle_hits=0 namelike_fields=36 namelike_not_in_head=0`
+
+The one older version has no NAME, TEAM or GCP needle hit, and every name-like field in it also occurs in
+the HEAD file, which is the Phase 134 synthetic set. **Verdict: the older version was already fabricated,
+so `test-game-9v9.csv` stays out of the substitution map** (the rewrite leaves it byte-identical, so it
+keeps 2 versions). The older versions of `test-game.csv` and `csv-cleanup-dirty.csv` are real and are
+substituted.
+
+## Predicted HEAD change
+
+`PREDICT: rev=76bb63a9 entries=2308 changed=78 outside_planning=0 d01_changed=0 lockfile_changed=no subst_changed=0 name_files_after=0 team_files_after=0 gcp_files_after=0 changed_equals_ten_value_set=yes`
+
+The real callback file, run over all 2,308 HEAD tree entries, changes 78 files: 74 under
+`.planning/milestones/` and 4 elsewhere under `.planning/`, and the changed set equals the set of HEAD
+text files that hold one of the ten values. `.github/workflows/ci-cloudrun.yml`,
+`scripts/bootstrap-gcp.sh`, `frontend/package-lock.json` and the 6 substituted paths are byte-identical
+(`d01_changed=0`, `lockfile_changed=no`, `subst_changed=0`). The transformed bytes read 0 files for NAME,
+TEAM (without `TEAM_ABBR`) and the ten GCP values. The predicted tree is kept untracked at
+`local/135/predicted-tree.txt`, with the changed paths in `local/135/expected-changed.txt`, for Plan 02's
+tree comparison.
+
+## Verification statuses before the rewrite
+
+43 tracked `*-VERIFICATION.md` reports carry a `covered_digest:` line (N = 43). Read with
+`verification.status` before the rewrite: 42 read `stale` (S = 42) and 1 reads `passed`. These are the
+inputs to Plan 04's Phase 134 D-16 carve-out: a stale report may be re-fingerprinted rather than
+re-verified only when every changed line in its covered files is a Phase 134 replacement or a Phase 135
+commit-map repoint. The per-directory rows are in `local/135/verif-before.tsv`.

@@ -72,7 +72,7 @@ rewritten `main`, settles what GitHub still holds for old SHAs, and cleans up ev
 written into any tracked file, commit message or planning artifact. Counts, paths and labels only.
 The replacement expressions and the measurement live in `local/`, which is never tracked.
 
-- [ ] **Phase 134: HEAD Scrub & Counts-Only Measurement** - The operator can re-run a counts-only measurement from `local/`, and HEAD holds no real player name or team name after green, ordinary commits
+- [x] **Phase 134: HEAD Scrub & Counts-Only Measurement** - The operator can re-run a counts-only measurement from `local/`, and HEAD holds no real player name or team name after green, ordinary commits (completed 2026-11-07)
 - [ ] **Phase 135: History Rewrite & Reference Repoint** - Rewritten local history holds no real name, team name or GCP identity value in any blob or commit message, tracked SHA citations resolve against it, and a restorable backup exists first
 - [ ] **Phase 136: Publish, Cleanup & Done Docs** - The rewritten history is force-pushed with approval and deploys green, GitHub-side exposure is known and recorded, every old copy is gone, and the docs say the scrub is done
 
@@ -334,7 +334,7 @@ tracked file, commit message or planning artifact along the way: counts, paths a
   4. The scrub is ordinary commits on top of the existing `main`: every commit that existed before the
      phase still has the same hash, and the new commit messages measure 0 (PRIV-01).
 
-**Plans**: 6/6 plans executed
+**Plans**: 6/6 plans complete
 **UI hint**: no
 
 Plans:
@@ -508,7 +508,7 @@ built._
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 134 — HEAD Scrub & Counts-Only Measurement | 6/6 | In Progress | - |
+| 134 — HEAD Scrub & Counts-Only Measurement | 6/6 | Complete    | 2026-11-07 |
 | 135 — History Rewrite & Reference Repoint | 0/TBD | Not started | - |
 | 136 — Publish, Cleanup & Done Docs | 0/TBD | Not started | - |
 

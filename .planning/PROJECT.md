@@ -958,6 +958,8 @@ integration seams, 4/4 E2E flows, 0 blockers.
 - ✓ Every Cloud Run deploy is gated by a `security-scan` job (`scripts/security-scan.sh`: pinned, sha256-checked trivy 0.76.1, fresh DBs, Maven warm-up) over `backend/pom.xml`, `frontend/package-lock.json` and both built images, red on a fixable HIGH/CRITICAL outside `.trivyignore.yaml`, with `deploy` needing it in both workflows; the milestone Close procedure's step 0 runs `--posture` and each MILESTONES.md entry from v6.1 on records the `**Security posture:**` line; proven on a real runner (runs 40947481551, 40950956351) — v6.1 Phase 132 (SEC-02, SEC-03)
 
 - ✓ Every residual PROJECT.md carried forward was re-checked against current code and closed with a reason or reclassified (8 struck bullets, each marked `in Phase 133`); the carried-forward list ends empty, and gsd-core defect 2 is now a standing monitor, not a residual — v6.1 Phase 133 (DEBT-01)
+- ✓ HEAD holds no real player name or team name: 18 players and the team forms (full name, first two words, custom-domain slug) are swapped for the synthetic Riverbend FC set across 3 live test files, 84 planning docs and CLAUDE.md, with the frontend gate, `mvn -B verify` and all 13 script suites equal to the pre-edit baseline; one accepted deviation, the team abbreviation's coincidental byte matches in a lockfile `integrity` value and 12 binary files (`134-SECURITY.md` AR-134-01) — v6.2 Phase 134 (PRIV-01)
+- ✓ A counts-only measurement in untracked `local/` reports hits by category across HEAD, every blob of every ref and every commit message without printing a value, fails loud on missing or empty lists, and reads nonzero before the scrub and 0 for names after it — v6.2 Phase 134 (PRIV-02)
 
 ### Active
 
@@ -965,7 +967,7 @@ integration seams, 4/4 E2E flows, 0 blockers.
 the next Flyway migration is still **V19** (no schema change planned). REQ-IDs are in
 `.planning/REQUIREMENTS.md`.
 
-- [ ] No real player name or real team name in any tracked file at HEAD; tests green
+- [x] No real player name or real team name in any tracked file at HEAD; tests green — Phase 134 (PRIV-01, PRIV-02)
 - [ ] No real player name, team name or GCP identity value in any blob of any ref or in any commit message
 - [ ] SHA citations in tracked docs resolve against the rewritten history
 - [ ] Rewritten `main` and tags published; local branches and clones cleaned up; deploy path re-confirmed
@@ -1716,3 +1718,4 @@ This document evolves at phase transitions and milestone boundaries.
 *2026-10-29 after Phase 132 (Pre-Deploy Scan Gate & Close Step): SEC-02 and SEC-03 moved Active → Validated. UAT 2/2, verification passed, SECURITY threats_open 0 (17/17 closed, 4 accepted). VALIDATION nyquist_compliant.*
 *2026-11-01 after v6.1 milestone: shipped and archived v6.1 Security Posture & Dependency Upgrades (Phases 129–133, 20 plans, 10/10 requirements; re-audit passed after same-day cleanup of the first audit's tech debt). All ten requirements already in Validated; Active now reads no active milestone, carried-forward list empty. Six Key Decisions added. Closeout `verified_closeout`: 0 newly acknowledged, 2 carried forward. Next phase 134, next migration V19.*
 *2026-11-04 at v6.2 start: Current Milestone set to v6.2 Minors' Data & Identity History Scrub; Active rewritten to its five target outcomes. Operator calls: fold the 13 GCP identity values into the rewrite (resolves SEED-001), remap cited SHAs via the commit-map, keep the repo private.*
+*2026-11-07 after Phase 134 (HEAD Scrub & Counts-Only Measurement): PRIV-01 and PRIV-02 moved Active → Validated. UAT 10/10, re-verification passed 8/8 (the deleted baseline record restored in c893d358), SECURITY threats_open 0 (23/23 closed, 3 accepted). Real player set amended from 12 to 18 (D-20). Carried to Phase 135: keep the team-abbreviation needle off binary blobs and lockfile `integrity` lines; classify the over-broad SQL_INSTANCE value.*

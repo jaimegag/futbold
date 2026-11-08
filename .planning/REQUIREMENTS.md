@@ -15,7 +15,7 @@ Counts, paths and labels only. The replacement expressions and measurement live 
 
 ### Privacy scrub
 
-- [ ] **PRIV-01**: No real player name and no real team name — including abbreviations and derived forms such as the custom-domain slug, where SEC-05 does not already cover them — appears in any tracked file at HEAD; each is replaced with the synthetic Riverbend FC set (`scripts/seed-demo.sql`), and the frontend gate, `mvn -B verify` and every `scripts/__tests__` suite stay green
+- [x] **PRIV-01**: No real player name and no real team name — including abbreviations and derived forms such as the custom-domain slug, where SEC-05 does not already cover them — appears in any tracked file at HEAD; each is replaced with the synthetic Riverbend FC set (`scripts/seed-demo.sql`), and the frontend gate, `mvn -B verify` and every `scripts/__tests__` suite stay green
 - [x] **PRIV-02**: Operator can re-run a counts-only measurement from `local/` that reports hits by category (player names, team name and derived forms, GCP identity values) across HEAD, every blob of every ref, and every commit message, without printing any value; neither it nor its expressions list is ever tracked
 - [ ] **PRIV-03**: After the history rewrite, no blob in any ref and no commit message contains a real player name, the real team name or a derived form of it (including the pre-Phase-73 screenshots and pre-Phase-96 CSV blobs)
 
@@ -55,7 +55,7 @@ Deferred to a later milestone. Tracked but not in this roadmap.
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| PRIV-01 | Phase 134 | Pending |
+| PRIV-01 | Phase 134 | Complete |
 | PRIV-02 | Phase 134 | Complete |
 | PRIV-03 | Phase 135 | Pending |
 | SEC-05 | Phase 135 | Pending |
@@ -69,6 +69,12 @@ Deferred to a later milestone. Tracked but not in this roadmap.
 
 OPS-24 is mapped to Phase 136, not 135: Phase 135 makes the backup, but the requirement (the backup
 exists until the publish is verified, then is deleted) is only true after the deletion.
+
+PRIV-01 is Complete with one accepted deviation (operator, 2026-11-07; `134-SECURITY.md` AR-134-01):
+the team abbreviation still matches one `integrity` value in `frontend/package-lock.json` and 12 of
+the 14 tracked binary files. These are coincidental byte matches that cannot be edited without
+corrupting the files. Phase 135's history rewrite must not apply that needle to binary blobs or to
+lockfile `integrity` lines.
 
 **Coverage:**
 - v1 requirements: 11 total

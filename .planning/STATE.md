@@ -2,41 +2,41 @@
 gsd_state_version: "1.0"
 milestone: v6.2
 milestone_name: Minors' Data & Identity History Scrub
-current_phase: 134
-current_phase_name: HEAD Scrub & Counts-Only Measurement
-status: verifying
-stopped_at: Completed 134-06-PLAN.md
-last_updated: "2026-11-07T22:22:14.199Z"
-last_activity: 2026-11-06
-last_activity_desc: Phase 134 execution started
-state_head: 67d138f078a53c01de7348ff4652b41ffa5e04d6
+current_phase: 135
+current_phase_name: History Rewrite & Reference Repoint
+status: planning
+stopped_at: Phase 134 complete; Phase 135 not yet discussed (no 135-CONTEXT.md, no 135-UI-SPEC.md)
+last_updated: "2026-11-08T04:10:55.519Z"
+last_activity: 2026-11-07
+last_activity_desc: Phase 134 complete, transitioned to Phase 135
+state_head: 1d9ebbd79b5cb93d451e67d461dc4ea4705527f4
 progress:
   total_phases: 3
-  completed_phases: 0
+  completed_phases: 1
   total_plans: 6
   completed_plans: 6
-  percent: 0
+  percent: 33
 ---
 
 # Project State: Futbold
 
 ## Project Reference
 
-See: .planning/PROJECT.md (updated 2026-11-04 at the v6.2 start)
+See: .planning/PROJECT.md (updated 2026-11-07 after Phase 134)
 
 **Core value:** A manager can run their entire team — roster to results — in one place, with stats flowing in automatically from SubTime CSV exports and available to players without extra work.
-**Current focus:** Phase 134 — HEAD Scrub & Counts-Only Measurement
+**Current focus:** Phase 135 — History Rewrite & Reference Repoint (not yet discussed)
 
 ---
 
 ## Current Position
 
-Phase: 134 (HEAD Scrub & Counts-Only Measurement) — EXECUTING
-Plan: 6 of 6
-Status: Phase complete — ready for verification
-Last activity: 2026-11-06 — Phase 134 execution started
+Phase: 135 — History Rewrite & Reference Repoint
+Plan: Not started
+Status: Ready to plan
+Last activity: 2026-11-07 — Phase 134 complete, transitioned to Phase 135
 
-Progress: [░░░░░░░░░░] 0% (0/3 phases)
+Progress: [███░░░░░░░] 33% (1/3 phases)
 
 
 ## Milestone History — v5.1 (closed 2026-09-19)
@@ -341,7 +341,7 @@ promoted from PROJECT.md, and one Phase 80 residual. Same posture as v4.1 and v4
 ## Session Continuity
 
 Last session: 2026-11-07T22:22:14.162Z
-Stopped at: Completed 134-06-PLAN.md
+Stopped at: Phase 134 complete; Phase 135 not yet discussed (no 135-CONTEXT.md, no 135-UI-SPEC.md)
 Resume file: None
 
 ## Operator Next Steps
@@ -869,4 +869,6 @@ for the current authoritative status.
 
 ### Blockers
 
-None. (The Phase 94 UX-15 live-browser-proof blocker was resolved before the v5.0 close — UX-15 is `Complete` in `.planning/milestones/v5.0-REQUIREMENTS.md` and the milestone audit passed; line removed 2026-09-15.)
+- ⚠️ [Phase 134] For Phase 135's history rewrite: keep the team-abbreviation needle off binary blobs and lockfile `integrity` lines (`134-SECURITY.md` AR-134-01), and classify the SQL_INSTANCE value, which also matches test-container scaffolding (`134-MEASUREMENT.md`).
+
+No other blockers. (The Phase 94 UX-15 live-browser-proof blocker was resolved before the v5.0 close — UX-15 is `Complete` in `.planning/milestones/v5.0-REQUIREMENTS.md` and the milestone audit passed; line removed 2026-09-15.)

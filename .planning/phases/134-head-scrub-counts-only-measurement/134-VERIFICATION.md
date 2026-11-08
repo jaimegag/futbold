@@ -1,8 +1,8 @@
 ---
 phase: 134-head-scrub-counts-only-measurement
-verified: 2026-11-07T22:05:00Z
-status: gaps_found
-score: 7/8 must-haves verified
+verified: 2026-11-08T03:55:04Z
+status: human_needed
+score: 8/8 must-haves verified
 covered_files:
   - .planning/phases/134-head-scrub-counts-only-measurement/134-01-PLAN.md
   - .planning/phases/134-head-scrub-counts-only-measurement/134-01-SUMMARY.md
@@ -24,7 +24,7 @@ covered_files:
   - frontend/src/features/roster/PlayerTable.test.tsx
   - frontend/src/features/tournament/LeagueStandingsTable.test.tsx
   - scripts/seed-demo.sql
-covered_digest: "v4:sha256:5839afa26c7b3a933cc497408b58337d1591490414ae72d4f9c74592d5473d7b"
+covered_digest: "v4:sha256:cdc7189792f258a88170d128ffd9cd64e3923aadeb89476305d10003f19565f1"
 behavior_unverified: 0
 overrides_applied: 1
 overrides:
@@ -32,16 +32,14 @@ overrides:
     reason: "TEAM_FULL, TEAM_W12 and TEAM_SLUG read 0 at HEAD. The only remaining TEAM hits are TEAM_ABBR: 1 hit inside an `integrity` hash value in frontend/package-lock.json and 12 of the repo's 14 tracked binary files (compressed image bytes). Both are byte coincidences of a short case-sensitive abbreviation, and editing either would corrupt the file. --expect-zero NAME,TEAM exiting 1 solely on TEAM_ABBR is an accepted, recorded deviation; --expect-zero NAME must exit 0 (it does)."
     accepted_by: "operator (close checkpoint)"
     accepted_at: "2026-11-07T00:00:00Z"
-gaps:
-  - truth: "D-10: 134-MEASUREMENT.md holds both the before (baseline) and the after results as a committed counts-only record (Plan 03 must_have: category x scope table, per-label x form table, D-02 classification counts and exclusion rows, HEAD worklist, cross-checks, identity note, pre-edit test counts, map by label and pool id; Plan 06 must_have: fill ## After)"
-    status: failed
-    reason: "Plan 06's commit 67d138f0 was meant to fill `## After` but replaced most of the file instead (173 insertions, 440 deletions). At HEAD the record has no Setup, Map (D-12), Baseline category x scope, Baseline per-label x form, Classification (D-02), HEAD worklist, Cross-checks, Identity category or Pre-edit test counts section. Line 8 breaks off mid-sentence inside an unclosed code span and line 13 cites 'the baseline table of 30 rows above', which no longer exists. 134-06-SUMMARY.md does not mention the deletion. The baseline survives only in git history (c5bebf4d, 77337f9e), so the HEAD record no longer shows a before next to its after, and the D-02 exclusion record by label and path that CONTEXT asks to hand to Phase 135 is gone from HEAD."
-    artifacts:
-      - path: ".planning/phases/134-head-scrub-counts-only-measurement/134-MEASUREMENT.md"
-        issue: "Baseline, map, classification, worklist, cross-check, identity and pre-edit test-count sections deleted by 67d138f0; header sentence truncated; dangling 'above' reference"
-    missing:
-      - "Restore lines 9-494 of the 77337f9e version (Setup through Pre-edit test counts; that content already passed the D-11 value gate when it was committed) above the current After subsections, repair the header sentence, and keep the After content as written"
-      - "Run `bash local/134-value-gate.sh` before the commit and `--last-commit` after, per D-11"
+re_verification:
+  previous_status: gaps_found
+  previous_score: 7/8
+  previous_report_commit: 2b088fb8
+  gaps_closed:
+    - "D-10: 134-MEASUREMENT.md holds both the before (baseline) and the after records (fixed in c893d358)"
+  gaps_remaining: []
+  regressions: []
 deferred:
   - truth: "No blob in any ref and no commit message holds a real player name or team form (history NAME 76 blobs / 55 commits / 4 messages; TEAM 418 blobs / 22 binary blobs / 79 commits / 1 message)"
     addressed_in: "Phase 135"
@@ -49,6 +47,10 @@ deferred:
   - truth: "GCP identity values at HEAD (116 files) are measured, not scrubbed"
     addressed_in: "Phase 135"
     evidence: "CONTEXT domain: GCP identity values are measured here but not scrubbed from HEAD (SEC-05, Phase 135)"
+human_verification:
+  - test: "Confirm the process-only judgment-tier prohibitions of plans 01-06: no agent read frontend/.env.local or worked around its hook, viewed pre-swap bytes of a scrub target (no git diff/show -p/log -p over them), or opened local/134-names.tsv, local/134-expressions*.txt, local/134-labels*.tsv, local/134-exclusions.tsv or local/seed-001-values.txt"
+    expected: "Operator confirms from the session transcripts or their own recollection that none of these happened (or names the exception)"
+    why_human: "These forbid reads, not writes; no repository artifact records what an agent read. Every observable output (records, summaries, messages, the value gate, the measurement) is clean"
 ---
 
 # Phase 134: HEAD Scrub & Counts-Only Measurement Verification Report
@@ -58,9 +60,9 @@ player-name, team-name and GCP-identity data the repo holds in HEAD, in every bl
 commit message. The tracked files at HEAD then hold no real player name and no real team name, replaced with
 the synthetic Riverbend FC set as ordinary commits on top of the existing history. No real value is written
 into any tracked file, commit message or planning artifact along the way.
-**Verified:** 2026-11-07
-**Status:** gaps_found
-**Re-verification:** No, initial verification
+**Verified:** 2026-11-08 (initial 2026-11-07, report `2b088fb8`)
+**Status:** human_needed
+**Re-verification:** Yes, after gap closure (`c893d358`)
 
 This report holds labels, counts and paths only, built from counts-only tool output
 (`local/134-measure.sh`, SELF-LEAK guarded). No list, names file, map, exclusions file or `frontend/.env.local`
@@ -78,10 +80,10 @@ was opened.
 | 4 | SC2: every replacement comes from the synthetic Riverbend FC set in `scripts/seed-demo.sql` | ✓ VERIFIED | `--validate` checks every player replacement against the seed players block and every team replacement against the D-13 family; prints ok. `scripts/seed-demo.sql` and `seed-demo.sh` byte-identical since the baseline commit `191ef799` |
 | 5 | SC3: frontend gate, `mvn -B verify`, every `scripts/__tests__` suite green; no test deleted, skipped or weakened | ✓ VERIFIED | Re-run: `npm run lint` exit 0, `npm run build` exit 0, `npx vitest run --no-file-parallelism` `Test Files 53 passed (53)`, `Tests 675 passed (675)` (equals baseline). `--test-counts` over the 3 edited test files reproduces `local/134/test-counts-baseline.tsv` byte for byte (3/10/0, 49/192/0, 17/54/0). Edited tests' numstat is symmetric (1/1, 21/21, 1/1); 0 added lines carry `.skip(`, `.only(`, `xit(`, `@Disabled` or `it.todo`. `doc-links.test.sh` and `archive-policy.test.sh` PASSED in a clean worktree at HEAD. Backend: not re-run (operator: optional); no `backend/` file changed during the phase, and 134-06 recorded Surefire 201 / Failsafe 119 equal to the baseline |
 | 6 | SC4: ordinary commits on `main`; every pre-phase hash unchanged; new commit messages measure 0 | ✓ VERIFIED | All 3679 pre-phase revs still reachable; 66 non-main refs unchanged (origin/main at `92e4005d`, so nothing pushed); pre-phase main `0461a12d` is an ancestor of HEAD; 17 commits since, 0 merges. Messages column NAME 4 / TEAM 1 at HEAD equals the baseline, so the 17 new messages add 0 |
-| 7 | D-10: 134-MEASUREMENT.md holds the before and the after records (counts-only) | ✗ FAILED | `67d138f0` deleted the baseline record (440 lines) while filling `## After`; see Gaps |
+| 7 | D-10: 134-MEASUREMENT.md holds the before and the after records (counts-only) | ✓ VERIFIED (gap closed in `c893d358`) | Re-verified at HEAD `c893d358`: lines 1-494 equal lines 1-494 of `77337f9e` byte for byte (`diff` empty), and lines 497 onward equal the Plan 06 After content of `67d138f0` (`diff` empty). The header sentence is whole again. Setup, Map (D-12), Baseline category x scope, Baseline per-label x form, Classification (D-02), HEAD worklist, Cross-checks, Identity category and Pre-edit test counts precede `## After` (line 495). The After text's 'baseline table of 30 rows above' (line 501) resolves to the Classification exclusion table, which has 30 rows. The stale 'Filled by Plan 06.' placeholder is gone. `--where` on the file prints nothing; `bash local/134-value-gate.sh` clean before the re-verification commit |
 | 8 | D-15/D-16/D-19: CLAUDE.md branding reword, re-fingerprint carve-out, v4 note; D-19 todo filed; 0 archived reports re-fingerprinted | ✓ VERIFIED | CLAUDE.md: carve-out paragraph (lines 564-572), `v4:sha256` / `FINGERPRINT_VERSION = 4` note (547-548), branding line 757 holds `the real team name`; `--where CLAUDE.md` 0 hits. Todo `.planning/todos/pending/2026-11-05-fix-stale-archived-verification-reports.md` present. Reports 100, 112, 124 byte-unchanged since the plan commit; report 97 changed only by token swap, 0 `covered_digest` lines changed |
 
-**Score:** 7/8 truths verified (1 via override; 0 present, behavior-unverified)
+**Score:** 8/8 truths verified (1 via override; 0 present, behavior-unverified)
 
 ### Deferred Items
 
@@ -97,7 +99,7 @@ was opened.
 | `local/134-measure.sh` / `.py` (untracked) | Counts-only engine | ✓ VERIFIED | Runs all scopes; fail-loud on missing/empty list; ignored by git |
 | `local/134-value-gate.sh` (untracked) | D-11 gate | ✓ VERIFIED | `VALUE-GATE-134: clean (186 needles, 13 values checked)` |
 | `local/134-gen.py`, lists, exclusions (untracked) | Generator, frozen lists | ✓ VERIFIED (by `--validate`) | Not opened (privacy constraint); `--validate` ok |
-| `.planning/phases/134-.../134-MEASUREMENT.md` | Before and after record | ✗ PARTIAL | After present and consistent with a fresh `--scope all` run; baseline sections deleted at HEAD |
+| `.planning/phases/134-.../134-MEASUREMENT.md` | Before and after record | ✓ VERIFIED | Baseline sections restored in `c893d358`; After consistent with a fresh `--scope all` run |
 | `frontend/src/features/roster/PlayerTable.test.tsx` | Swapped, same assertions | ✓ VERIFIED | 49 tests / 192 assertions / 0 skips, unchanged |
 | `frontend/src/features/tournament/LeagueStandingsTable.test.tsx` | Swapped tracer | ✓ VERIFIED | 17 / 54 / 0, unchanged |
 | `frontend/src/features/import/ImportPreviewTable.test.tsx` | Swapped | ✓ VERIFIED | 3 / 10 / 0, unchanged |
@@ -108,7 +110,7 @@ was opened.
 
 | From | To | Via | Status | Details |
 |------|----|-----|--------|---------|
-| `134-MEASUREMENT.md ## After` | baseline record | same tool and lists, compared row for row | ✗ NOT_WIRED at HEAD | The After compares against a baseline the file no longer contains (comparison exists only in 134-06-SUMMARY.md and in history) |
+| `134-MEASUREMENT.md ## After` | baseline record | same tool and lists, compared row for row | ✓ WIRED | Baseline tables (lines 55-209) and exclusion table precede the After tables in the same file |
 | `local/134-value-gate.sh` | `local/134-measure.py` needles | shared engine | ✓ WIRED | Gate and measurement report the same 186 needles / 13 values |
 | HEAD replacements | `scripts/seed-demo.sql` | `--validate` replacement-source check | ✓ WIRED | ok |
 
@@ -155,36 +157,37 @@ No orphaned requirement: REQUIREMENTS.md maps only PRIV-01 and PRIV-02 to Phase 
 | No assertion deleted, skipped or loosened | holds | Truth 5 |
 | `scripts/seed-demo.*` not edited by the scrub | holds | Byte-identical since `191ef799` |
 | Reports 97/100/112/124 not re-fingerprinted | holds | 0 `covered_digest` lines changed |
-| Archived docs token-swapped only (no reword) | LLM-judge holds, non-authoritative | 134-05 SUMMARY records `--verify-replacement-only` ok for 84 paths; not re-run here |
-| Process-only: no agent read `frontend/.env.local`, viewed pre-swap bytes, or opened a names/expressions file | unverifiable after the fact, flagged for human review | No artifact can show what was read; the observable outputs (records, messages) are clean |
+| Archived docs token-swapped only (no reword) | holds | Re-run: `python3 -I local/134-apply.py --verify-replacement-only e95ffdaf^ <file>` exits 0 for all 84 paths `e95ffdaf` changed (prints nothing but line numbers on failure; 0 failures) |
+| Process-only: no agent read `frontend/.env.local`, viewed pre-swap bytes, or opened a names/expressions file | unverified-prohibition, human review recommended | No artifact can show what was read; the observable outputs (records, messages) are clean. Routed to Human Verification |
 
 ### Anti-Patterns Found
 
-| File | Line | Pattern | Severity | Impact |
-|------|------|---------|----------|--------|
-| `134-MEASUREMENT.md` | 8-13 | Truncated sentence; reference to a deleted "baseline table ... above" | 🛑 Blocker (D-10 record) | Record no longer self-contained; see Gaps |
-
-0 `TBD`/`FIXME`/`XXX` markers on lines added during the phase.
+None open. The initial run's blocker (`134-MEASUREMENT.md` lines 8-13: truncated header sentence and a
+dangling "above" reference) is fixed in `c893d358`. 0 `TBD`/`FIXME`/`XXX` markers on lines added during the
+phase, including the restored lines.
 
 ### Human Verification Required
 
-None beyond the gap. The two process-only prohibitions in the table above are flagged for the operator's
-end-of-phase review and are not a separate blocker.
+### 1. Process-only prohibitions (judgment tier)
+
+**Test:** Confirm that during plans 01-06 no agent read `frontend/.env.local` or worked around its hook,
+viewed pre-swap bytes of a scrub target, or opened the names, expressions, labels, exclusions or identity
+values files under `local/`.
+**Expected:** The operator confirms that none of these happened, or names the exception.
+**Why human:** These rules forbid reads, not writes, and no repository artifact records what an agent read.
+Every observable output is clean: records, summaries, commit messages, the value gate and the measurement.
 
 ### Gaps Summary
 
-One gap, one root cause. Plan 06's edit to `134-MEASUREMENT.md` (`67d138f0`) was supposed to fill the
-`## After` placeholder. It replaced the baseline record as well: Setup, Map (D-12), both baseline tables,
-the D-02 Classification rows, the HEAD worklist, Cross-checks, the Identity note and the Pre-edit test counts
-are gone from HEAD, the header sentence is cut off mid-line, and the After text points to a baseline "above"
-that is no longer there. The numbers themselves are right: a fresh `--scope all` run matches the After
-tables, and the baseline is intact in `77337f9e`. The fix is docs-only and small, which makes it a fixed-by-default
-defect under CLAUDE.md rule 2(b): restore the deleted sections from `77337f9e` above the After
-subsections, mend the header sentence, and commit through the D-11 gate. No test is needed.
+No open gaps. The initial verification found one (D-10): `67d138f0` had deleted the baseline record from
+`134-MEASUREMENT.md` while filling `## After`. The orchestrator restored lines 1-494 verbatim from `77337f9e`
+in `c893d358` (+488/-1 against `67d138f0`) and left the After content as it was. Re-verification confirmed
+both halves byte for byte, and the value gate is clean. The regression check found nothing: since
+`246a5577` only `134-MEASUREMENT.md` and this report changed, `--expect-zero NAME` still exits 0 and
+`--validate` still prints ok.
 
-Everything else holds. The counts-only tool works and fails loud. NAME reads 0 at HEAD. Three of the four
-team forms read 0, and the TEAM_ABBR residue is the accepted coincidence. The frontend gate equals the
-baseline, the edited tests keep identical counts, and the history and refs are untouched.
+The status is `human_needed`, not `passed`, for one reason only: the judgment-tier process prohibitions
+above can't be proven from the repository.
 
 ### Named Residuals (carried forward)
 
@@ -206,5 +209,5 @@ baseline, the edited tests keep identical counts, and the history and refs are u
 
 ---
 
-_Verified: 2026-11-07_
+_Verified: 2026-11-08 (re-verification; initial 2026-11-07)_
 _Verifier: Claude (gsd-verifier)_

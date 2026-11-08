@@ -387,7 +387,7 @@ V19 stays free._
 
 **Goal**: The repo's history is rewritten locally, from a verified backup, so that no blob in any ref
 and no commit message holds a real player name, the real team name or a derived form of it, or any of
-the 13 GCP identity values, and every commit SHA that a tracked doc cites resolves against the
+the 10 project-specific GCP identity values (3 generic resource names stay, Phase 135 D-01), and every commit SHA that a tracked doc cites resolves against the
 rewritten history. Nothing is pushed. No real player name, real team name or GCP identity value is
 written into any tracked file, commit message or planning artifact along the way: counts, paths and
 labels only.
@@ -408,7 +408,8 @@ labels only.
      `docs/images/` is gone or is the synthetic replacement. The text measurement cannot read pixels,
      so the images are checked by eye, including the earliest versions of the card and stats
      screenshots (PRIV-03).
-  4. The same measurement reads 0 for all 13 GCP identity values, and straight after the rewrite the
+  4. The same measurement reads 0 for the 10 project-specific GCP identity values (the 3
+     generic resource names `SQL_INSTANCE`, `WIF_POOL`, `WIF_PROVIDER` stay, recorded by label, D-01), and straight after the rewrite the
      HEAD tree matches the pre-rewrite tree except in files that held an identity value, so the
      rewrite changed history and not the product. SEED-001 is then marked resolved and archived to
      `.planning/milestones/seeds/` (SEC-05).
@@ -426,7 +427,7 @@ the measurement, then the SHA repoint and the SEED-001 archive as ordinary commi
 `main`, then a final measurement and the clean-checkout doc-links run. Everything committed after the
 rewrite is part of what Phase 136 publishes, so the last measurement comes last. `git filter-repo` is
 not installed (`brew install git-filter-repo`). Its inputs all live in `local/`: a `--replace-text`
-expressions file mapping each real name, the team name and the 13 identity values to the Phase 134
+expressions file mapping each real name, the team name and the 10 project-specific identity values to the Phase 134
 synthetic replacements, and `--replace-message` for commit and tag messages. Old screenshots and CSV
 blobs have to be dropped or substituted, because text replacement cannot clean pixels, and replacing
 text inside a binary blob can corrupt it, which the tree comparison in criterion 4 would catch.

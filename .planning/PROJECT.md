@@ -75,15 +75,15 @@ A manager can run their entire team — roster to results — in one place, with
 
 ## Current Milestone: v6.2 Minors' Data & Identity History Scrub
 
-**Goal:** Remove every real player's name (they are minors), the real team name and the 13 GCP
-identity values from HEAD and from every reachable git object and commit message, so the repo is
+**Goal:** Remove every real player's name (they are minors), the real team name and the 10 project-specific
+GCP identity values (3 generic resource names stay, Phase 135 D-01) from HEAD and from every reachable git object and commit message, so the repo is
 safe to make public. Visibility stays private in this milestone.
 
 **Target features:**
 - HEAD scrub as an ordinary commit: real names and the team name replaced with the synthetic
   Riverbend FC set (`scripts/seed-demo.sql`) in every tracked file, tests green, re-measured to 0
-- History rewrite with `git filter-repo`: `--replace-text` for names, team name and the 13 GCP
-  identity values; old screenshot and CSV blobs replaced or removed; `--replace-message` for commit
+- History rewrite with `git filter-repo`: `--replace-text` for names, team name and the 10
+  project-specific GCP identity values; old screenshot and CSV blobs replaced or removed; `--replace-message` for commit
   messages. The expressions file lives in `local/` only
 - SHA remap: the ~166 SHA citations in tracked docs repointed via filter-repo's commit-map, with
   `doc-links.test.sh`, the failsafe ledger and verification fingerprints kept working
@@ -92,7 +92,8 @@ safe to make public. Visibility stays private in this milestone.
 - Publish: force-push `main` and all tags (explicit operator approval at that step, a one-time
   exception to the never-force push policy), clean up local branches and other clones, confirm one
   Cloud Run dispatch, and settle what GitHub still holds for old SHAs
-- SEED-001 resolved by the same rewrite (the 13 GCP identity values folded in by operator call)
+- SEED-001 resolved by the same rewrite (the GCP identity values folded in by operator call; 10 rewritten,
+  3 generic resource names kept by the 2026-11-08 call, Phase 135 D-01)
 
 ## Last Milestone: v6.1 Security Posture & Dependency Upgrades — ✅ SHIPPED 2026-11-01
 

@@ -21,7 +21,7 @@ Counts, paths and labels only. The replacement expressions and measurement live 
 
 ### Identity
 
-- [ ] **SEC-05**: After the history rewrite, no blob in any ref and no commit message contains any of the 13 GCP identity values inventoried in Phase 129; SEED-001 is marked resolved and archived to `.planning/milestones/seeds/`
+- [ ] **SEC-05**: After the history rewrite, no blob in any ref and no commit message contains any of the 10 project-specific GCP identity values inventoried in Phase 129 (the other 3, labels `SQL_INSTANCE`, `WIF_POOL` and `WIF_PROVIDER`, are generic resource names derived from the repo name that the live deploy workflow and `scripts/bootstrap-gcp.sh` use; they identify nothing once the project id and number are gone, so they stay, recorded by label; operator call 2026-11-08, Phase 135 D-01); SEED-001 is marked resolved and archived to `.planning/milestones/seeds/`
 
 ### Docs & references
 

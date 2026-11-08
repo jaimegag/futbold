@@ -138,3 +138,44 @@ tree comparison.
 inputs to Plan 04's Phase 134 D-16 carve-out: a stale report may be re-fingerprinted rather than
 re-verified only when every changed line in its covered files is a Phase 134 replacement or a Phase 135
 commit-map repoint. The per-directory rows are in `local/135/verif-before.tsv`.
+
+## Backup and rewrite
+
+- Backup: `/Users/jaime/futbold-pre-135.git`, a bare mirror (mode 700) outside the repo and every session
+  scratchpad, kept until Phase 136. `RESTORE-PROOF: ok refs=67 heads=22 tags=43 commits=3710`: an
+  independent mirror clone of it carried exactly the pre-run refs, passed fsck and had the same
+  `rev-list --all` count.
+- Branches deleted (D-04): 21 = 19 merged into main + 2 unmerged `worktree-agent-*` branches, which now
+  exist only in the backup. `refs/heads` holds only main.
+- Operator answer at D-11 checkpoint 1 (blocking-human): `go`.
+- Tool: Homebrew `git-filter-repo` 2.47.0, `git filter-repo --version` prints `a40bce548d2c` (same string
+  as the PyPI script). Source re-read (A1, D-10): `not self._file_info_callback`,
+  `def is_binary(self, contents):`, `contents[0:8192]`, `def apply_replace_text(self, contents):` and
+  `def get_replace_text` are all present once, so binary blobs are skipped when a NUL byte sits in the
+  first 8192 bytes (`ANCHORS: ok`).
+- Command, one run only, from the repo root: `git filter-repo --force --prune-empty never
+  --prune-degenerate never --replace-text --replace-message --file-info-callback`, with `FR_SUBST_MAP`
+  set. Exit 0, `Completely finished after 410.49 seconds`.
+- Counts: commit-map 3708 rows (equals the pre-run reachable count), 108 identical rows (old id equals
+  new id), 0 pruned (no all-zero row), ref-map 45 rows. Refs after: `refs/heads/main` plus the same 43 tag
+  names, 40 annotated. No remote (origin removed by filter-repo). New HEAD `a720573c` is the commit-map
+  image of the pre-run HEAD (A3: main was not replaced). No ref points at an id the maps send elsewhere,
+  the old HEAD object is gone, and `git fsck` exits 0.
+- Done by filter-repo itself: reflog expired (0 entries left), `gc` run (0 loose objects, 1 pack with
+  25545 objects, 22935 KiB), final `reset --hard` (tree clean afterwards).
+- Ledgers: 91 `.git/gsd-plan-head-before-*` ledgers; 88 named a commit in the commit-map and were
+  overwritten with the new id, 3 named commits outside main and the tags (unmapped, left as is). Their
+  pre-rewrite copies are in `local/135/ledgers-before/`. `ORIG_HEAD` and `FETCH_HEAD` were left in place:
+  stale text pointers, not refs and not gc roots. `/gsd-undo` cannot roll back across the rewrite; the
+  mirror is the rollback until Phase 136.
+- Left for Phase 136: re-add origin from the recorded URL, force-push main and the 43 tags, delete the
+  remote branches and refs, GitHub cached views, delete the backup, OPS-26 verification. Nothing was
+  pushed.
+
+## HEAD tree comparison
+
+Straight after the rewrite, `git ls-tree -r --full-tree` of the rewritten HEAD (2310 entries) equals
+`local/135/predicted-tree.txt` line for line. Against the backup's tree of the pre-run HEAD, 78 paths
+changed (the expected 78), 0 of them outside `.planning/`.
+`.github/workflows/ci-cloudrun.yml`, `scripts/bootstrap-gcp.sh` and `frontend/package-lock.json` keep
+their blob ids.

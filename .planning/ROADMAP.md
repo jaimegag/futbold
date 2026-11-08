@@ -73,7 +73,7 @@ written into any tracked file, commit message or planning artifact. Counts, path
 The replacement expressions and the measurement live in `local/`, which is never tracked.
 
 - [x] **Phase 134: HEAD Scrub & Counts-Only Measurement** - The operator can re-run a counts-only measurement from `local/`, and HEAD holds no real player name or team name after green, ordinary commits (completed 2026-11-07)
-- [ ] **Phase 135: History Rewrite & Reference Repoint** - Rewritten local history holds no real name, team name or GCP identity value in any blob or commit message, tracked SHA citations resolve against it, and a restorable backup exists first
+- [ ] **Phase 135: History Rewrite & Reference Repoint** - Rewritten local history holds no real name, team name or project-specific GCP identity value in any blob or commit message, tracked SHA citations resolve against it, and a restorable backup exists first
 - [ ] **Phase 136: Publish, Cleanup & Done Docs** - The rewritten history is force-pushed with approval and deploys green, GitHub-side exposure is known and recorded, every old copy is gone, and the docs say the scrub is done
 
 <details>

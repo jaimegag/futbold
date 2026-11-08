@@ -179,3 +179,58 @@ Straight after the rewrite, `git ls-tree -r --full-tree` of the rewritten HEAD (
 changed (the expected 78), 0 of them outside `.planning/`.
 `.github/workflows/ci-cloudrun.yml`, `scripts/bootstrap-gcp.sh` and `frontend/package-lock.json` keep
 their blob ids.
+
+## After the rewrite: category x scope
+
+Ten-label run on the rewritten repository (`META scope all`, 184 expressions, 10 values, 1 head, 43 tags,
+0 remotes, 0 stash, 0 notes). All 30 SCOPE cells read 0, so no spelling of a name, a team form or a GCP
+value is left in any blob of any ref, any commit message, any tag message (the 40 annotated tag messages
+went through `--replace-message`), any path or any ref name.
+
+| Category | head_files | head_binary_files | blobs | blobs_binary | commits | messages | tag_messages | ref_names | paths | stash_notes |
+|---|---|---|---|---|---|---|---|---|---|---|
+| NAME | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| TEAM | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| GCP (10 labels) | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+
+Before: NAME 76 blobs, TEAM 411 blobs, GCP 471 blobs (see "Before: category x scope").
+
+Kept-label run (`--values local/135-values-kept.txt`, per-label total row `*`). All three read nonzero at
+HEAD by design (D-01): they are the values the deploy auth and the bootstrap script need, so they were
+not rewritten. NAME and TEAM read 0 in the same run.
+
+| Label | head_files | head_hits | blobs | commits | messages | tag_messages | Why kept (D-01) |
+|---|---|---|---|---|---|---|---|
+| SQL_INSTANCE | 81 | 271 | 379 | 101 | 3 | 1 | the literal value labelled SQL_INSTANCE is the `${VAR:-default}` default in `scripts/bootstrap-gcp.sh` (lines 19, 24, 25 hold the three kept defaults) and is referenced across the docs and runbooks |
+| WIF_POOL | 16 | 36 | 94 | 26 | 1 | 0 | the literal value labelled WIF_POOL sits in `.github/workflows/ci-cloudrun.yml` line 194 and in `scripts/bootstrap-gcp.sh` |
+| WIF_PROVIDER | 16 | 27 | 93 | 24 | 1 | 0 | the literal value labelled WIF_PROVIDER sits in `.github/workflows/ci-cloudrun.yml` line 194 and in `scripts/bootstrap-gcp.sh` |
+
+Before (blobs only changed): SQL_INSTANCE 397, WIF_POOL 102, WIF_PROVIDER 101. Head files, hits, commits and
+messages are unchanged, as expected for values that were left alone; the blob count fell because
+older file versions were replaced or merged by the rewrite.
+
+## After: TEAM_ABBR residual
+
+Before: `ABBR integrity_blobs=7 integrity_hits=12 off_integrity_blobs=0 off_integrity_hits=0 binary_blobs=22 binary_hits=70`
+After:  `ABBR integrity_blobs=7 integrity_hits=12 off_integrity_blobs=0 off_integrity_hits=0 binary_blobs=13 binary_hits=38`
+
+AR-134-01 / D-10 holds: every remaining text hit is on an `integrity` line of a `package-lock.json` blob
+(same 7 blobs and 12 hits as before), no off-integrity text hit exists, and the binary blobs went down
+from 22 to 13 (the older screenshot versions are gone), never up.
+
+## After: image and fixture versions
+
+| Path | Versions before | Versions after |
+|---|---|---|
+| `docs/images/roster.png` | 3 | 1 |
+| `docs/images/match-view.png` | 3 | 1 |
+| `docs/images/player-card.png` | 4 | 1 |
+| `docs/images/global-stats.png` | 3 | 1 |
+| `backend/src/test/resources/csvimport/test-game.csv` | 2 | 1 |
+| `scripts/__tests__/csv-cleanup-dirty.csv` | 2 | 1 |
+| `backend/src/test/resources/csvimport/test-game-9v9.csv` | 2 | 2 |
+
+`IMAGES distinct`: 24 before, 15 after. The drop of 9 equals the older screenshot versions
+(2 + 2 + 3 + 2 over the four `docs/images` paths). With `--subst local/135-subst.tsv`,
+`all_versions_equal_head_blob=yes` for all 6 substituted paths (D-07), and `test-game-9v9.csv` keeps its 2
+versions (D-08 verdict).

@@ -234,3 +234,29 @@ from 22 to 13 (the older screenshot versions are gone), never up.
 (2 + 2 + 3 + 2 over the four `docs/images` paths). With `--subst local/135-subst.tsv`,
 `all_versions_equal_head_blob=yes` for all 6 substituted paths (D-07), and `test-game-9v9.csv` keeps its 2
 versions (D-08 verdict).
+
+## Image check (D-12)
+
+Operator response, verbatim: `approve — all synthetic or diagram`
+
+| NN | Path | Versions of path | Verdict |
+|---|---|---|---|
+| 01 | `.planning/milestones/v5.0-phases/92-stats-page-defaults-mobile-readability/92-ux14-360.png` | 1 | synthetic |
+| 02 | `.planning/milestones/v5.0-phases/92-stats-page-defaults-mobile-readability/92-ux14-390.png` | 1 | synthetic |
+| 03 | `.planning/milestones/v5.0-phases/93-player-facing-tournament-access/93-view07-scoped-360.png` | 1 | synthetic |
+| 04 | `.planning/milestones/v5.0-phases/93-player-facing-tournament-access/93-view08-detail-360.png` | 1 | synthetic |
+| 05 | `.planning/milestones/v5.0-phases/93-player-facing-tournament-access/93-view09-inert-360.png` | 1 | synthetic |
+| 06 | `docs/images/arch-gcp.png` | 1 | diagram |
+| 07 | `docs/images/arch-logical.png` | 1 | diagram |
+| 08 | `docs/images/arch-railway.png` | 1 | diagram |
+| 09 | `docs/images/futbold-arch.png` | 1 | diagram |
+| 10 | `docs/images/global-stats.png` | 1 | synthetic |
+| 11 | `docs/images/match-timeline.png` | 1 | diagram |
+| 12 | `docs/images/match-view.png` | 1 | synthetic |
+| 13 | `docs/images/pitch-view.png` | 1 | diagram |
+| 14 | `docs/images/player-card.png` | 1 | synthetic |
+| 15 | `docs/images/roster.png` | 1 | synthetic |
+
+Images checked: 15; synthetic: 9; diagram: 6.
+
+Checkpoint date: 2026-11-09.
